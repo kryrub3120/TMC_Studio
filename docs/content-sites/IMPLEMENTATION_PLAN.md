@@ -298,6 +298,19 @@ Produkty (nowe, ceny to PROPOZYCJA do decyzji D2):
   `invoice.payment_failed` → e-mail „płatność nie przeszła” (dziś tylko log).
 - Stripe Tax jak w `docs/STRIPE_TAX_SETUP.md`. Faktury i historia płatności z portalu Stripe.
 
+### Co się nie zmienia w sprzedaży TMC Studio
+
+- Plany TMC Pro i Team, ich ceny Stripe, cennik i checkout na tmcstudio.app działają dalej bez zmian. Ktoś, kto chce
+  tylko TMC Studio, kupuje je jak dziś i nie widzi nic z nowych stron.
+- Aplikacja TMC czyta dalej wyłącznie `profiles.subscription_tier`. Premium bibliotek nie zmienia tieru; Pass ustawia `pro`.
+  TMC Pro sam nie daje Premium bibliotek (opcjonalny rabat na Pass dla klientów TMC Pro = osobna decyzja).
+- Stan kodu z 2026-12-10: `create-checkout` przyjmuje tylko cztery ceny TMC (allowlista), a webhook dla nieznanej ceny
+  rzuca błąd, więc nowych produktów nie da się kupić ani nie zepsują tieru, dopóki nie wejdą zmiany z C6-2/C6-3.
+  Kolejność: najpierw wdrożony webhook z `entitlements`, potem nowe ceny w allowliście checkoutu.
+- `findActiveSubscriptionForCustomer` bierze pierwszą aktywną znaną subskrypcję; po dodaniu Passa trzeba wybierać
+  najwyższy tier (`team` > `pro`), co jest częścią C6-3.
+- Portal Stripe: do konfiguracji portalu dodać nowe produkty (zmiana planu miesiąc/rok), inaczej pozwoli tylko anulować.
+
 ## 10. E-maile (Postmark, nadawca z domeny tacticsmadeclear.store)
 
 Wygląd i treść: [Emaile]. Szablony jako pliki w repo (`docs/EMAIL_DELIVERY_AND_TEMPLATES.md`), aliasy w Postmark.
