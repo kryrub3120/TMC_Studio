@@ -41,7 +41,7 @@ Sentry i Plausible. Nie dodawaj nowych usług zewnętrznych bez decyzji zapisane
 | Claude | koordynacja, architektura, migracje Supabase, wspólne pakiety | — |
 | Codex | wdrażanie opisanych zadań, testy | architektura, migracje |
 | VS Code + tanie modele | drobne UI, teksty, tłumaczenia | baza, płatności, auth, `netlify/functions` |
-| Gemini | tłumaczenia ES, treści | kod aplikacji |
+| Gemini (wstrzymany od 2026-12-10, zadania przejął Claude) | tłumaczenia ES, treści | kod aplikacji |
 
 ## 4. Zasady pracy
 

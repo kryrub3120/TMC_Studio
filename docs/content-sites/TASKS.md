@@ -5,8 +5,14 @@ etapu N+1, dopóki zadania oznaczone **P0** z etapu N nie są zamknięte. Każde
 merge robi Krystian po zielonym CI.
 
 Właściciele zgodnie z podziałem z dokumentu „00 Integracja” na Dysku: **Claude** = baza, migracje, architektura;
-**Codex** = zadania opisane poniżej przez PR; **VS Code** (OpenRouter) = drobne UI i teksty; **Gemini** = tłumaczenia
-ES i research; **Krystian** = decyzje, treść, konta zewnętrzne (Stripe, Netlify, Supabase dashboard), merge.
+**Codex** = zadania opisane poniżej przez PR; **VS Code** (OpenRouter, np. DeepSeek) = drobne UI i teksty;
+**Krystian** = decyzje, treść, konta zewnętrzne (Stripe, Netlify, Supabase dashboard).
+Od 2026-12-10 Gemini jest wstrzymany (brak limitów): tłumaczenia ES i research przejmuje Claude.
+Przegląd i merge PR-ów po zielonym CI robi Claude (decyzja Krystiana z 2026-12-10).
+
+**Kolejka (2026-12-10).** Codex: C3-3 → C3-2 → C4-1 i C4-8 → C4-3 i C4-10 → C6-4.
+VS Code: C4-6 i C4-12 (ceny z `netlify/functions/_contentStripeConfig.ts`), C4-7.
+Claude: C2-4, C3-5, przegląd PR-ów, produkty Stripe live po E2E z C6-4. Krystian: C3-4.
 
 Rozmiar: S ≈ do pół dnia agenta, M ≈ 1–2 dni, L ≈ 3+ dni.
 
@@ -55,7 +61,7 @@ Wspólne kryteria odbioru każdej podstrony (nie powtarzam ich w zadaniach):
 | C2-1 **P0** | Claude | M | Migracja z `schema-draft.sql` → `supabase/migrations/<ts>_add_content_library.sql` (+ seed słowników). Bucket `content-thumbs` | `pnpm test:db` zielone; `supabase db push` na prod dopiero po review Krystiana; advisor security bez nowych ostrzeżeń |
 | C2-2 **P0** | Claude | M | pgTAP `supabase/tests/database/content_access.test.sql` | przypadki: anon czyta darmowe `drill_contents`/`drill_assets`, nie czyta Premium; authenticated bez subskrypcji nie czyta Premium; `rondo_premium` czyta Premium rond, nie autów; `pass` czyta oba; `past_due` czyta; `canceled` nie; nikt poza service_role nie czyta `drill_editorial` i `subscribers`; draft niewidoczny; `saved_drills`/plany tylko własne; 4. plan Free → `plan_limit_reached`, z Premium przechodzi; authenticated nie może wstawić `entitlements` |
 | C2-3 | Claude | S | Typy TS z bazy (`supabase gen types`) do `packages/content/src/db.types.ts` | typy kompilują się w `apps/rondo`, `apps/auty`, `apps/web` |
-| C2-4 | Gemini → Claude | S | `label_es` dla wszystkich słowników (migracja danych) | żaden `label_es` nie jest pusty; Krystian zatwierdza w PR |
+| C2-4 | Claude | S | `label_es` dla wszystkich słowników (migracja danych) | żaden `label_es` nie jest pusty; Krystian zatwierdza w PR |
 
 ## C3. Import i diagramy
 
@@ -107,7 +113,7 @@ Throwinpedia (`apps/auty`):
 
 | ID | Kto | Rozmiar | Zadanie | Kryteria odbioru |
 | --- | --- | --- | --- | --- |
-| C6-1 **P0** | Krystian | S | Produkty i ceny w Stripe (po D2), w tym tryb testowy; price ID (publiczne) do `_stripeConfig.ts` i konfiguracji frontu | 3 produkty × 2 cykle × PLN/EUR/USD |
+| C6-1 **P0** | Claude | S | Produkty i ceny w Stripe (po D2). **Tryb testowy zrobiony 2026-12-10**: 3 produkty × 2 cykle, PLN + EUR/USD jako waluty ceny, ID w `CONTENT_PRICE_DETAILS_TEST` (`netlify/functions/_contentStripeConfig.ts`, wybór po `STRIPE_SECRET_KEY` sk_test_/sk_live_). Zostaje: kopia do trybu live (`CONTENT_PRICE_DETAILS_LIVE`) po E2E z C6-4, produkty w portalu klienta | 3 produkty × 2 cykle × PLN/EUR/USD; `pnpm test:functions` (content-stripe-config) |
 | C6-2 **P0** | Claude | M | `create-checkout` (`product`, `cycle`, próba 7 dni raz na produkt, istniejący klient Stripe, allowlista `success_url`), `create-portal-session` (`return_url`), CORS dla 3 domen | `pnpm test:functions` z przypadkami: druga próba odrzucona, obcy origin odrzucony |
 | C6-3 **P0** | Claude | M | Webhook → `entitlements` + przeliczanie `subscription_tier` ze wszystkich subskrypcji; `trial_will_end`, `payment_failed` | testy: Pass → `pro`; anulowanie Passa przy aktywnym TMC Pro zostawia `pro`; Team ma pierwszeństwo; idempotencja po `stripe_webhook_events` |
 | C6-4 **P0** | Codex | M | Paywall i odblokowanie w przeglądarce, CTA z cennika, powrót po płatności ([S-Sukces] lub baner na stronie treści) | E2E w trybie testowym Stripe: zakup Rondopedia Premium odblokowuje R-Premium, nie T-Premium |
@@ -127,7 +133,7 @@ Throwinpedia (`apps/auty`):
 
 | ID | Kto | Zadanie | Kryteria odbioru |
 | --- | --- | --- | --- |
-| C8-1 **P0** | Krystian + Gemini | Treść minimum (D7) i tłumaczenia | liczby z D7 w statusie „Gotowe” |
+| C8-1 **P0** | Krystian + Claude | Treść minimum (D7) i tłumaczenia | liczby z D7 w statusie „Gotowe” |
 | C8-2 **P0** | Codex | QA: pełne E2E, Lighthouse ≥ 95 SEO/a11y, test „Premium nie w HTML” na wszystkich stronach Premium | raport w PR |
 | C8-3 **P0** | Krystian | Jedna prawdziwa płatność LIVE i zwrot; Search Console + sitemap dla 3 domen; cele Plausible | potwierdzenie w Dzienniku decyzji |
 | C8-4 | Claude | `CHANGELOG.md`, wersje, odhaczenie w checkliście launchu, aktualizacja `docs/INDEX.md` | |

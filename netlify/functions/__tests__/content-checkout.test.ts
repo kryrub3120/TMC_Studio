@@ -46,6 +46,8 @@ vi.mock('@supabase/supabase-js', () => ({
 import { CONTENT_PRICE_DETAILS } from '../_contentStripeConfig';
 import { handler } from '../create-checkout';
 
+// Replace the configured prices with fixed fakes, so the tests do not depend on real Stripe IDs.
+for (const key of Object.keys(CONTENT_PRICE_DETAILS)) delete CONTENT_PRICE_DETAILS[key];
 Object.assign(CONTENT_PRICE_DETAILS, {
   price_test_rondo_month: { product: 'rondo_premium', cycle: 'monthly' },
   price_test_rondo_year: { product: 'rondo_premium', cycle: 'yearly' },
