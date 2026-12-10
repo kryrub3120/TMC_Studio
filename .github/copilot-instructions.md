@@ -6,6 +6,8 @@ Zanim wygenerujesz jakikolwiek kod lub zaproponujesz zmiany, MUSISZ przeczytac i
 
 Szczegolnie wazna jest sekcja 11 - Hard Rules.
 
+Wspolne zasady dla wszystkich agentow (centrala decyzji na Dysku, podzial pracy, Rondo i Auty): `AGENTS.md`.
+
 Projekt jest w fazie MVP. Obowiazuje scisly podzial na srodowisko Dev lokalne i Prod produkcyjne.
 
 ---
