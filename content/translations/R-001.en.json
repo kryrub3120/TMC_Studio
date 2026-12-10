@@ -1,0 +1,34 @@
+{
+  "code": "R-001",
+  "locale": "en",
+  "title": "Classic 4v2 rondo",
+  "summary": "Four players keep the ball on the sides of a square against two defenders in the middle.",
+  "description": "Four players stand on the sides of a square and keep the ball from two defenders in the middle. A defender who wins the ball or forces it out swaps with the player who lost it.",
+  "area": "10x10 m (younger players: 12x12 m)",
+  "equipment": "4 cones, 2 markers, 1 ball (spare balls)",
+  "duration_note": "2–3 min per set / 1 min rest",
+  "coaching_points": [
+    "open body shape when receiving",
+    "pass to the foot further from the defender",
+    "move after the pass and communicate"
+  ],
+  "mistakes": [
+    "standing still after passing",
+    "closed body shape",
+    "passes too hard or inaccurate"
+  ],
+  "easier": [
+    "bigger area",
+    "3 touches",
+    "one defender with limited pressure"
+  ],
+  "harder": [
+    "smaller area",
+    "1–2 touches",
+    "a point for 8 passes in a row"
+  ],
+  "tags": [
+    "orientation",
+    "communication"
+  ]
+}

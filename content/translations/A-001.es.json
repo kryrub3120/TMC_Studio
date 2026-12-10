@@ -1,0 +1,70 @@
+{
+  "code": "A-001",
+  "locale": "es",
+  "title": "Saque alto A1 – el 10 descarga para el 2 que llega",
+  "summary": "Saque de banda largo en el tercio ofensivo: el 10 descarga de primeras para el lateral 2, que centra fuerte y raso.",
+  "description": "1) El 7 se mueve en dirección contraria al que saca. 2) El 10 sale a recibir para descargar. 3) Saque. 4) El 2 entra inmediatamente al espacio libre. 5) El 10 descarga de primeras para el 2. 6) El 2 centra fuerte y raso entre los 5 y los 11 metros. 7) Finalizan el 9, el 11 y el 7. 8) El 10 cubre al 2; el 6 y el 8 recogen la segunda jugada.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "El 7 se mueve en dirección contraria al que saca."
+    },
+    {
+      "n": 2,
+      "body": "El 10 sale a recibir para descargar."
+    },
+    {
+      "n": 3,
+      "body": "Saque."
+    },
+    {
+      "n": 4,
+      "body": "El 2 entra inmediatamente al espacio libre."
+    },
+    {
+      "n": 5,
+      "body": "El 10 descarga de primeras para el 2."
+    },
+    {
+      "n": 6,
+      "body": "El 2 centra fuerte y raso entre los 5 y los 11 metros."
+    },
+    {
+      "n": 7,
+      "body": "Finalizan el 9, el 11 y el 7."
+    },
+    {
+      "n": 8,
+      "body": "El 10 cubre al 2; el 6 y el 8 recogen la segunda jugada."
+    }
+  ],
+  "setup": "7 – esquina del área; 10 – donde la media luna corta el área; 9 – donde la media luna corta el área (palo lejano); 11 – esquina del área (palo lejano); 6 y 8 – segunda jugada",
+  "roles": [
+    {
+      "no": "7",
+      "task": "esquina del área"
+    },
+    {
+      "no": "10",
+      "task": "donde la media luna corta el área"
+    },
+    {
+      "no": "9",
+      "task": "donde la media luna corta el área (palo lejano)"
+    },
+    {
+      "no": "11",
+      "task": "esquina del área (palo lejano)"
+    },
+    {
+      "no": "6 i 8",
+      "task": "segunda jugada"
+    }
+  ],
+  "signal": "Balón sujeto en alto por encima de la cabeza con las dos manos",
+  "safety": "El 6 y el 8 a la segunda jugada; el 10 cubre al 2",
+  "tags": [
+    "segunda jugada",
+    "finalización"
+  ]
+}
