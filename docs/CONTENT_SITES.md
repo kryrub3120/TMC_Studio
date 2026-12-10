@@ -41,6 +41,14 @@ pnpm turbo run build --filter=@tmc/rondo
 pnpm --filter @tmc/site-kit test
 ```
 
+## Component preview
+
+Build the kit with `pnpm --filter @tmc/site-kit build`, start the site with
+`pnpm --filter @tmc/rondo dev` or `pnpm --filter @tmc/auty dev`, and open `/_kit`, `/pl/_kit`
+or `/es/_kit`. The preview uses local sample data. The account checkbox switches the header
+between guest and signed-in states. The saved cards and filters are interactive without a backend.
+The preview is available only in the Vite development server.
+
 ## Netlify setup (once per site)
 
 1. Netlify → Add new site → Import from GitHub → `kryrub3120/TMC_Studio`.

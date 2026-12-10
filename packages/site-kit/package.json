@@ -16,14 +16,20 @@
       "import": "./dist/server.js",
       "types": "./dist/server.d.ts"
     },
+    "./preview": {
+      "import": "./dist/components/KitPreview.js",
+      "types": "./dist/components/KitPreview.d.ts"
+    },
     "./prerender": "./scripts/prerender.mjs",
     "./tailwind-preset": "./tailwind-preset.js",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./preview.css": "./src/components/kit-preview.css"
   },
   "files": [
     "dist",
     "scripts",
     "src/styles.css",
+    "src/components/kit-preview.css",
     "tailwind-preset.js"
   ],
   "scripts": {
