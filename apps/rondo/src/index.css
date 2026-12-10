@@ -1,12 +1,17 @@
 @import '@tmc/site-kit/styles.css';
 
-/* Rondopedia accent; everything else comes from the TMC design tokens. */
+/* Rondopedia brand v2 (design canvas, "Marka"); everything else comes from the TMC design tokens. */
 :root {
-  --color-accent: #E8930C;
-  --color-accent-hover: #C97D06;
+  --color-accent: #FF6B2C;
+  --color-accent-hover: #F05A1A;
+  /* #FF6B2C is too light for text on white: use the darker orange (contrast 5.2:1). */
+  --color-accent-text: #C2410C;
+  --color-accent-ink: #0B1220;
 }
 
 .dark {
-  --color-accent: #F5A524;
-  --color-accent-hover: #E8930C;
+  --color-accent: #FF8A57;
+  --color-accent-hover: #FF6B2C;
+  --color-accent-text: #FF8A57;
+  --color-accent-ink: #0B1220;
 }

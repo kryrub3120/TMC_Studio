@@ -20,9 +20,16 @@ export function SiteHome({ site, language }: SiteHomeProps) {
     <div className="min-h-screen bg-bg text-text font-sans antialiased">
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <a href={pathForLanguage(language)} className="flex items-center gap-2 text-lg font-semibold">
-            <span aria-hidden="true" className="inline-block h-3 w-3 rounded-full bg-accent" />
-            {site.name}
+          <a
+            href={pathForLanguage(language)}
+            aria-label={site.name}
+            className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight"
+          >
+            <img src={site.logoMark} alt="" width={32} height={32} className="h-8 w-8" />
+            <span aria-hidden="true">
+              {site.wordmark[0]}
+              <span className="text-accent-text">{site.wordmark[1]}</span>
+            </span>
           </a>
           <nav aria-label={copy.languageLabel} className="flex gap-3 text-sm">
             {SITE_LANGUAGES.map((code) => (
