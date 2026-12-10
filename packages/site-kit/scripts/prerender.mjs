@@ -10,24 +10,20 @@
  *   await prerender(new URL('..', import.meta.url));
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { buildRedirects, buildRobots, buildSitemap, escapeMarkup as escapeHtml } from './seo.mjs';
+import { loadSlugAliases } from './slug-aliases.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-
-export const escapeHtml = (value) => String(value)
-  .replaceAll('&', '&amp;')
-  .replaceAll('"', '&quot;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;');
 
 const OG_LOCALES = { en: 'en_US', pl: 'pl_PL', es: 'es_ES' };
 
 export function buildSeoHead(site, page) {
-  const canonical = `https://${site.domain}${page.path}`;
+  const canonical = escapeHtml(page.canonical);
   const alternates = page.alternates
-    .map(({ hreflang, href }) => `<link rel="alternate" hreflang="${hreflang}" href="${href}" />`)
+    .map(({ hreflang, href }) => `<link rel="alternate" hreflang="${escapeHtml(hreflang)}" href="${escapeHtml(href)}" />`)
     .join('\n    ');
   return `<!-- site-seo-start -->
-    <meta name="robots" content="index,follow" />
+    <meta name="robots" content="${page.indexable ? 'index,follow' : 'noindex,nofollow'}" />
     <title>${escapeHtml(page.title)}</title>
     <meta name="description" content="${escapeHtml(page.description)}" />
     <link rel="canonical" href="${canonical}" />
@@ -47,15 +43,28 @@ export async function prerender(appDirUrl) {
   const distDir = join(appDir, 'dist');
   const ssrDir = join(appDir, 'dist-ssr');
   const template = await readFile(join(distDir, 'index.html'), 'utf8');
-  const { site, renderPage, getPrerenderPages } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
+  const {
+    site, renderPrerenderPage, getPrerenderPages, pathForRoute, SITE_LANGUAGES, PRIVATE_PATHS,
+    pageTranslations = [],
+  } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
-  const pages = getPrerenderPages(site);
+  const pages = getPrerenderPages(site, pageTranslations);
+  const knownPaths = new Set(['/404.html']);
+  const aliases = pages.some(({ route }) => route.name === 'rondo' || route.name === 'throwIn')
+    ? await loadSlugAliases(site)
+    : [];
   for (const page of pages) {
-    const html = template
+    if (knownPaths.has(page.path)) throw new Error(`Duplicate prerender path: ${page.path}`);
+    knownPaths.add(page.path);
+    const home = page.route.name === 'home';
+    const pageTemplate = home ? template : template.replace(/<script type="module"[^>]*><\/script>/g, '');
+    const html = pageTemplate
       .replace('<html lang="en">', `<html lang="${page.language}">`)
-      .replace(/<!-- site-seo-start -->[\s\S]*?<!-- site-seo-end -->/, buildSeoHead(site, page))
-      .replace('<div id="root"></div>', `<div id="root">${renderPage(site, page.language)}</div>`);
-    const output = page.path === '/' ? join(distDir, 'index.html') : join(distDir, page.path.slice(1), 'index.html');
+      .replace(/<!-- site-seo-start -->[\s\S]*?<!-- site-seo-end -->/, () => buildSeoHead(site, page))
+      .replace('<div id="root"></div>', () => `<div id="root">${renderPrerenderPage(site, page)}</div>`);
+    const output = page.path.endsWith('/')
+      ? join(distDir, page.path.slice(1), 'index.html')
+      : join(distDir, `${page.path.slice(1)}.html`);
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, html);
   }
@@ -66,19 +75,13 @@ export async function prerender(appDirUrl) {
     <meta name="robots" content="noindex,nofollow" />
     <title>404 | ${escapeHtml(site.name)}</title>
     <!-- site-seo-end -->`,
-  ).replace('<div id="root"></div>', `<div id="root">${renderPage(site, 'en')}</div>`);
+  ).replace(/<script type="module"[^>]*><\/script>/g, '')
+    .replace('<div id="root"></div>', () => `<div id="root"><main><h1>404</h1></main></div>`);
   await writeFile(join(distDir, '404.html'), notFound);
 
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${pages.map((page) => `  <url>
-    <loc>https://${site.domain}${page.path}</loc>
-${page.alternates.map(({ hreflang, href }) => `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${href}" />`).join('\n')}
-  </url>`).join('\n')}
-</urlset>
-`;
-  await writeFile(join(distDir, 'sitemap.xml'), sitemap);
-  await writeFile(join(distDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: https://${site.domain}/sitemap.xml\n`);
+  await writeFile(join(distDir, 'sitemap.xml'), buildSitemap(pages));
+  await writeFile(join(distDir, 'robots.txt'), buildRobots(site, SITE_LANGUAGES, PRIVATE_PATHS));
+  await writeFile(join(distDir, '_redirects'), buildRedirects(pages, aliases, pathForRoute));
 
   await rm(ssrDir, { recursive: true, force: true });
   console.log(`[prerender] ${site.domain}: ${pages.length} pages, 404, sitemap.xml, robots.txt`);

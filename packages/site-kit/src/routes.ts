@@ -1,10 +1,12 @@
+import { pathForRoute, type LocalizedRoutes } from './route-map';
+export * from './route-map';
 import { SITE_LANGUAGES, type SiteConfig, type SiteLanguage } from './types';
 
 /** English is the international default and lives at the root; other languages get a prefix. */
 export const DEFAULT_LANGUAGE: SiteLanguage = 'en';
 
 export function pathForLanguage(language: SiteLanguage): string {
-  return language === DEFAULT_LANGUAGE ? '/' : `/${language}/`;
+  return pathForRoute(language, { name: 'home' });
 }
 
 export function languageFromPath(pathname: string): SiteLanguage {
@@ -21,13 +23,23 @@ export interface HreflangLink {
   href: string;
 }
 
-/** hreflang links for the home page in every language, plus x-default. */
-export function alternatesFor(site: Pick<SiteConfig, 'domain'>): HreflangLink[] {
-  const links = SITE_LANGUAGES.map((language) => ({
-    hreflang: language,
-    href: absoluteUrl(site, pathForLanguage(language)),
-  }));
-  return [...links, { hreflang: 'x-default', href: absoluteUrl(site, pathForLanguage(DEFAULT_LANGUAGE)) }];
+/** Links only to translations that are actually published. */
+export function alternatesFor(
+  site: Pick<SiteConfig, 'domain'>,
+  routes: LocalizedRoutes = {
+    en: { name: 'home' },
+    pl: { name: 'home' },
+    es: { name: 'home' },
+  },
+): HreflangLink[] {
+  const links: HreflangLink[] = [];
+  for (const language of SITE_LANGUAGES) {
+    const route = routes[language];
+    if (route) links.push({ hreflang: language, href: absoluteUrl(site, pathForRoute(language, route)) });
+  }
+  const english = links.find((link) => link.hreflang === DEFAULT_LANGUAGE);
+  if (english) links.push({ hreflang: 'x-default', href: english.href });
+  return links;
 }
 
 /** Link to TMC Studio carrying the referring site in UTM parameters. */
