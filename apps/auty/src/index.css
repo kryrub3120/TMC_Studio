@@ -1,0 +1,12 @@
+@import '@tmc/site-kit/styles.css';
+
+/* Throwinpedia accent; everything else comes from the TMC design tokens. */
+:root {
+  --color-accent: #2563EB;
+  --color-accent-hover: #1D4ED8;
+}
+
+.dark {
+  --color-accent: #3B82F6;
+  --color-accent-hover: #2563EB;
+}

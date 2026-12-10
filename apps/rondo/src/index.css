@@ -1,0 +1,12 @@
+@import '@tmc/site-kit/styles.css';
+
+/* Rondopedia accent; everything else comes from the TMC design tokens. */
+:root {
+  --color-accent: #E8930C;
+  --color-accent-hover: #C97D06;
+}
+
+.dark {
+  --color-accent: #F5A524;
+  --color-accent-hover: #E8930C;
+}
