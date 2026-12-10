@@ -6,7 +6,7 @@ import {
   type BoardElement,
 } from '@tmc/core';
 import { renderArrow, renderPlayer } from './elements.js';
-import { escapeXml, paint } from './svg.js';
+import { escapeXml, finite, paint } from './svg.js';
 
 export interface BoardSvgOptions {
   library?: 'rondo' | 'throwin';
@@ -19,7 +19,9 @@ export interface BoardSvgOptions {
 }
 
 function pitch(board: BoardDocument): string {
-  const { width, height, padding } = board.pitchConfig;
+  const width = finite(board.pitchConfig.width, 1050);
+  const height = finite(board.pitchConfig.height, 680);
+  const padding = finite(board.pitchConfig.padding, 40);
   const settings = board.pitchSettings;
   const stripes = Array.from({ length: 5 }, (_, index) =>
     `<rect x="0" y="${index * (height + 2 * padding) / 5}" width="100%" height="20%" fill="${index % 2 ? '#288334' : '#2d8a3e'}"/>`,
@@ -65,35 +67,40 @@ function renderElement(element: BoardElement, board: BoardDocument, accent: stri
       return renderArrow(element, accent);
     case 'ball': {
       const ball = DEFAULT_BALL_DEFAULTS;
-      return `<circle cx="${element.position.x}" cy="${element.position.y}" r="${element.radius ?? ball.radius}" fill="${paint(element.color, ball.color)}" stroke="${paint(element.strokeColor, ball.strokeColor)}" stroke-width="${element.strokeWidth ?? ball.strokeWidth}"/>`;
+      return `<circle cx="${finite(element.position.x)}" cy="${finite(element.position.y)}" r="${finite(element.radius, ball.radius)}" fill="${paint(element.color, ball.color)}" stroke="${paint(element.strokeColor, ball.strokeColor)}" stroke-width="${finite(element.strokeWidth, ball.strokeWidth)}"/>`;
     }
     case 'zone': {
-      const { x, y } = element.position;
+      const x = finite(element.position.x);
+      const y = finite(element.position.y);
       const border = element.borderStyle === 'none' ? 'none' : paint(element.borderColor, '#ffffff');
-      const style = `fill="${paint(element.fillColor, '#ffffff')}" fill-opacity="${element.opacity}" stroke="${border}" stroke-width="${element.borderWidth ?? 3}"${element.borderStyle === 'dashed' ? ' stroke-dasharray="10 8"' : ''}`;
+      const style = `fill="${paint(element.fillColor, '#ffffff')}" fill-opacity="${finite(element.opacity)}" stroke="${border}" stroke-width="${finite(element.borderWidth, 3)}"${element.borderStyle === 'dashed' ? ' stroke-dasharray="10 8"' : ''}`;
       if (element.shape === 'ellipse') {
         return `<ellipse cx="${x + element.width / 2}" cy="${y + element.height / 2}" rx="${element.width / 2}" ry="${element.height / 2}" ${style}/>`;
       }
       if (element.shape === 'polygon' && element.points?.length) {
-        return `<polygon transform="translate(${x} ${y})" points="${element.points.join(' ')}" ${style}/>`;
+        return `<polygon transform="translate(${x} ${y})" points="${element.points.map((value) => finite(value)).join(' ')}" ${style}/>`;
       }
-      return `<rect x="${x}" y="${y}" width="${element.width}" height="${element.height}" ${style}/>`;
+      return `<rect x="${x}" y="${y}" width="${finite(element.width)}" height="${finite(element.height)}" ${style}/>`;
     }
     case 'text':
-      return `<text x="${element.position.x}" y="${element.position.y + element.fontSize}" fill="${paint(element.color, '#ffffff')}" font-size="${element.fontSize}" font-weight="${element.bold ? 'bold' : 'normal'}" font-style="${element.italic ? 'italic' : 'normal'}">${escapeXml(element.content)}</text>`;
+      return `<text x="${finite(element.position.x)}" y="${finite(element.position.y) + finite(element.fontSize)}" fill="${paint(element.color, '#ffffff')}" font-size="${finite(element.fontSize)}" font-weight="${element.bold ? 'bold' : 'normal'}" font-style="${element.italic ? 'italic' : 'normal'}">${escapeXml(element.content)}</text>`;
     case 'drawing':
-      return `<polyline points="${element.points.join(' ')}" fill="none" stroke="${paint(element.color, '#ffffff')}" stroke-width="${element.strokeWidth}" opacity="${element.opacity}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      return `<polyline points="${element.points.map((value) => finite(value)).join(' ')}" fill="none" stroke="${paint(element.color, '#ffffff')}" stroke-width="${finite(element.strokeWidth)}" opacity="${finite(element.opacity)}" stroke-linecap="round" stroke-linejoin="round"/>`;
     case 'equipment': {
       const shape = element.equipmentType === 'cone' ? '<path d="M0 -9 8 7H-8Z"/>' : '<rect x="-8" y="-6" width="16" height="12" rx="2"/>';
-      return `<g transform="translate(${element.position.x} ${element.position.y}) rotate(${element.rotation}) scale(${element.scale})" fill="${paint(element.color, '#ffffff')}">${shape}</g>`;
+      return `<g transform="translate(${finite(element.position.x)} ${finite(element.position.y)}) rotate(${finite(element.rotation)}) scale(${finite(element.scale, 1)})" fill="${paint(element.color, '#ffffff')}">${shape}</g>`;
     }
+    default:
+      return '';
   }
 }
 
 export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = {}): string {
   const stepIndex = options.setupOnly ? 0 : options.stepIndex ?? board.currentStepIndex;
   const elements = board.steps[stepIndex]?.elements ?? board.steps[0]?.elements ?? [];
-  const { width, height, padding } = board.pitchConfig;
+  const width = finite(board.pitchConfig.width, 1050);
+  const height = finite(board.pitchConfig.height, 680);
+  const padding = finite(board.pitchConfig.padding, 40);
   const accent = options.library === 'throwin' ? '#2b5bff' : '#ff6b2c';
   const title = options.title === undefined ? '' : `<title>${escapeXml(options.title)}</title>`;
   const content = [...elements].sort((a, b) => getElementZIndex(a) - getElementZIndex(b))

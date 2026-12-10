@@ -13,3 +13,8 @@ export function paint(value: string | undefined, fallback: string): string {
     ? value
     : fallback;
 }
+
+/** Persisted documents can contain optional numeric fields from older client versions. */
+export function finite(value: number | undefined, fallback = 0): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
