@@ -89,3 +89,18 @@ export const CONTENT_TABLES = [
   'entitlements',
   'subscribers',
 ] as const satisfies ReadonlyArray<keyof Database['public']['Tables']>;
+
+export {
+  createDictionaryLookup,
+  createSlug,
+  parseAccess,
+  parseDrillCode,
+  parseDuration,
+  parseList,
+  parseRoles,
+  parseStatus,
+  parseSteps,
+} from './sheet-fields.js';
+export type { DictionaryLookup, SheetRole, SheetStep } from './sheet-fields.js';
+export { parseDrillRow } from './sheet-row.js';
+export type { DrillRowResult, ParsedDrillRow, SheetIssue, SheetRow } from './sheet-row.js';

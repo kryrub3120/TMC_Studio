@@ -1,7 +1,18 @@
 # @tmc/content
 
-Shared types for the content libraries (Rondopedia, Throwinpedia). Sheet parsers and Supabase
-queries land here in C3-1 (`docs/content-sites/TASKS.md`).
+Shared types and spreadsheet parsers for Rondopedia and Throwinpedia.
+
+## Parsing sheet rows
+
+Create a lookup with `createDictionaryLookup(terms)` using the `dictionary_terms` rows.
+Call `parseDrillRow(cellsByHeader, library, lookup, rowNumber)` for each CSV data row.
+Use the original Polish headers and the 1-based source row number, including the header row.
+The result is `parsed`, `skipped` for invalid IDs, or `error` for invalid fields.
+Each result includes the source row number and any warnings. Unknown optional goal labels
+become tags, and comma-separated prose lists produce a warning.
+
+The parsed data contains slug candidates, localized text, library details, and the diagram
+reference. Keep existing published slugs and resolve diagram references in the importer.
 
 ## Regenerating `src/db.types.ts`
 
