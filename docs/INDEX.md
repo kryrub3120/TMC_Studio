@@ -34,6 +34,8 @@ Jesli dokument w archiwum mowi cos sprzecznego z powyzszymi plikami, wygrywa akt
 | `WEB_LAUNCH_CHECKLIST.md` | Checklista web launchu: routing, env, pre-launch verification |
 | `FEATURE_SPEC.md` | Kanoniczna specyfikacja zachowania produktu; aktywne boiska: full / half / penalty-area |
 | `ANALYTICS_AND_QA_GATE.md` | Pomocniczy gate analityki i QA |
+| `content-sites/IMPLEMENTATION_PLAN.md` | Plan wdrożenia Rondopedii, Throwinpedii i tacticsmadeclear.store (baza, RLS, import, adresy, płatności) |
+| `content-sites/TASKS.md` | Kolejność zadań C0–C8 z właścicielami i kryteriami odbioru |
 
 ---
 
