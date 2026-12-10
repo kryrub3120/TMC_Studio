@@ -1,2 +1,3 @@
-export { getPrerenderPages, renderPage } from '@tmc/site-kit/server';
+export { getPrerenderPages, renderPage, renderPrerenderPage } from '@tmc/site-kit/server';
 export { site } from './site';
+export { pathForRoute, SITE_LANGUAGES, PRIVATE_PATHS } from '@tmc/site-kit';

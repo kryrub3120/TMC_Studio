@@ -19,6 +19,20 @@ Two separate brands with their own domain, SEO and promotion, built from this mo
 - Every diagram block links to TMC Studio with `tmcStudioUrl()` (UTM `utm_source=<domain>`, `utm_campaign=drawn_in_tmc`).
 - Contact address: `support@tacticsmadeclear.store` (central mailbox, no mail on the new domains).
 
+## Publishing pages and redirects
+
+In an app's `src/entry-server.tsx`, export `pageTranslations` as a list of `PageTranslations`. Each
+item represents one page and contains only its published translations, with each language's route,
+title, description, rendered content and optional `lastModified` from the source record. The
+prerenderer uses these records for the HTML, canonical URL, hreflang and sitemap. The home pages
+are built automatically. Routes in the shared map become discoverable once an app registers content
+for them. Technical pages get `noindex` and stay out of the sitemap.
+
+For published drill pages, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the build
+environment to generate localized 301 redirects from `drill_slug_aliases`. A redirect is generated
+only when the target translation is present in the build. With both variables absent the local
+build works without Supabase.
+
 ## Commands
 
 ```bash
