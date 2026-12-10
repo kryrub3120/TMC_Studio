@@ -82,9 +82,9 @@ async function main() {
   await verifySlugs(db, plans);
   if (!values.apply) return;
 
-  for (const plan of plans) await applyRow(db, plan);
-  // A retry can trigger the builds after a hook failed following a successful write.
-  if (plans.length) await triggerBuilds();
+  const changes = plans.filter(hasChanges);
+  for (const plan of changes) await applyRow(db, plan);
+  if (changes.length) await triggerBuilds();
 }
 
 async function triggerBuilds() {

@@ -10,7 +10,7 @@ pnpm content:import --file /sciezka/moje-ronda.csv --translations /sciezka/prywa
 ```
 
 Pierwsza komenda czyta bazę i pokazuje raport. `--apply` zapisuje zmiany i
-uruchamia skonfigurowane buildy Netlify. Podaj `--reslug`, aby zmienić adresy
+uruchamia skonfigurowane buildy Netlify, jeśli dane się zmieniły. Podaj `--reslug`, aby zmienić adresy
 opublikowanych ćwiczeń i zapisać aliasy. Import zachowuje opublikowane slugi
 przy zwykłej zmianie tytułu.
 
