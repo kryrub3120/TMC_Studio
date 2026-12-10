@@ -1,0 +1,33 @@
+# Rondopedia (rondopedia.com) — separate Netlify site, same repository.
+# In Netlify: Base directory = apps/rondo. Netlify then reads this file.
+
+[build]
+  command = "cd ../.. && corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm turbo run build --filter=@tmc/rondo"
+  publish = "dist"
+  # Skip deploys when neither this app nor the shared kit changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../../packages/site-kit ../../packages/ui/src/theme ../../pnpm-lock.yaml"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PNPM_VERSION = "9"
+
+[[redirects]]
+  from = "https://www.rondopedia.com/*"
+  to = "https://rondopedia.com/:splat"
+  status = 301
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
