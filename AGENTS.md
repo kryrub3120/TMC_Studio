@@ -1,0 +1,54 @@
+# AGENTS.md — wspólne zasady dla wszystkich agentów
+
+Ten plik czyta każdy agent pracujący w tym repo: Codex, Gemini, agenci w VS Code (Copilot, OpenRouter, Cline), Claude.
+Język roboczy: polski. Właściciel: Krystian (`kryrub3120`).
+
+## 1. Zanim zaczniesz
+
+1. Przeczytaj **centralę decyzji** na Dysku Google:
+   „00 Integracja – zasady, decyzje i sposób pracy (CZYTAJ NAJPIERW)”
+   https://docs.google.com/document/d/1gaHDRf9rEnSSEyjXpCOLjD5l9p7ohv2zGOW0uiJlDrs/edit
+   (folder „TMC Centrum sterowania”). Tam są cel, architektura, podział pracy i dziennik decyzji.
+2. Przeczytaj `CLAUDE.md`: niezmienniki kodu (zapis dokumentu, migracje, sekrety, i18n) i Definition of Done
+   obowiązują **każdego** agenta, nie tylko Claude.
+3. Proces pracy agentów w repo: `docs/AGENT_ORCHESTRATION.md`. Architektura: `docs/SYSTEM_ARCHITECTURE.md`.
+   Styl UI: `docs/DESIGN_SYSTEM.md`.
+
+Jeśli nie masz dostępu do Dysku, pracuj według tego pliku i `CLAUDE.md`, a w opisie PR zaznacz,
+że centrali decyzji nie czytałeś.
+
+## 2. Zakres repo
+
+Monorepo pnpm + Turborepo rodziny Tactics Made Clear:
+
+| Aplikacja | Ścieżka | Domena |
+| --- | --- | --- |
+| TMC Studio (tablica taktyczna) | `apps/web` | tmcstudio.app |
+| Rondo (baza rond) | `apps/rondo` (planowane) | rondopedia.com |
+| Auty w ataku (baza autów) | `apps/auty` (planowane) | throwinpedia.com |
+
+Wspólne pakiety: `packages/core` (model diagramu), `packages/board` (canvas i podgląd diagramu),
+`packages/ui` (komponenty, tokeny stylu, tłumaczenia), `packages/presets`.
+
+Wszystkie aplikacje mają **jedno zaplecze**: ten sam projekt Supabase (prod `pgacjczecyfnwsaadyvj`),
+jedno konto Netlify (osobna witryna na domenę), jeden Stripe, Postmark z domeny `tacticsmadeclear.store`,
+Sentry i Plausible. Nie dodawaj nowych usług zewnętrznych bez decyzji zapisanej w centrali.
+
+## 3. Podział pracy
+
+| Agent | Zakres | Nie rusza bez osobnego zadania |
+| --- | --- | --- |
+| Claude | koordynacja, architektura, migracje Supabase, wspólne pakiety | — |
+| Codex | wdrażanie opisanych zadań, testy | architektura, migracje |
+| VS Code + tanie modele | drobne UI, teksty, tłumaczenia | baza, płatności, auth, `netlify/functions` |
+| Gemini | tłumaczenia ES, treści | kod aplikacji |
+
+## 4. Zasady pracy
+
+- Każda zmiana na osobnej gałęzi i przez pull request do `main`. Merge robi tylko właściciel, po zielonym CI.
+- Commity w konwencji Conventional Commits (`commitlint.config.js`).
+- Każdy nowy tekst w PL / EN / ES.
+- Cudze materiały tylko linkujemy. Opisy piszemy własnymi słowami, diagramy rysujemy w TMC Studio.
+- Najpierw najtańsze rozwiązanie, które działa.
+- Nowa decyzja (architektura, usługa, domena, styl) = wpis w „Dzienniku decyzji” w centrali na Dysku
+  albo prośba o wpis w opisie PR.

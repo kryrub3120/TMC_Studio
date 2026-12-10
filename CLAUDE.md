@@ -1,6 +1,7 @@
 # TMC Studio — zasady dla agentów
 
 Czytaj przed każdą zmianą. Szczegóły procesu: `docs/AGENT_ORCHESTRATION.md`.
+Wspólne zasady dla wszystkich agentów i integracji z Rondo i Autami: `AGENTS.md`.
 
 ## Bieżący cel: launch
 
