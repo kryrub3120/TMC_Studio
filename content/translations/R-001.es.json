@@ -1,0 +1,34 @@
+{
+  "code": "R-001",
+  "locale": "es",
+  "title": "Rondo clásico 4v2",
+  "summary": "Cuatro jugadores mantienen el balón en los lados de un cuadrado contra dos defensores en el centro.",
+  "description": "Cuatro jugadores se colocan en los lados de un cuadrado y mantienen el balón frente a dos defensores situados en el centro. El defensor que recupera el balón o lo saca del cuadrado se intercambia con el jugador que lo perdió.",
+  "area": "10x10 m (más pequeños: 12x12 m)",
+  "equipment": "4 conos, 2 marcadores, 1 balón (balones de reserva)",
+  "duration_note": "2–3 min por serie / 1 min de descanso",
+  "coaching_points": [
+    "perfil abierto al recibir",
+    "pase al pie más alejado del defensor",
+    "moverse después del pase y comunicar"
+  ],
+  "mistakes": [
+    "quedarse quieto después del pase",
+    "perfil cerrado",
+    "pases demasiado fuertes o imprecisos"
+  ],
+  "easier": [
+    "espacio más grande",
+    "3 toques",
+    "un defensor con presión limitada"
+  ],
+  "harder": [
+    "espacio más pequeño",
+    "1–2 toques",
+    "un punto por 8 pases seguidos"
+  ],
+  "tags": [
+    "orientación",
+    "comunicación"
+  ]
+}

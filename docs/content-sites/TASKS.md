@@ -65,7 +65,7 @@ Wspólne kryteria odbioru każdej podstrony (nie powtarzam ich w zadaniach):
 | C3-2 **P0** | Codex | M | `scripts/content/import.ts` (`pnpm content:import --file … [--apply] [--reslug]`): walidacja, raport, upsert, kopiowanie diagramu z `projects`, tłumaczenia z `content/translations`, build hooki. GitHub Action `content-import.yml` (`workflow_dispatch`, sekrety `SUPABASE_SERVICE_ROLE_KEY`, `NETLIFY_BUILD_HOOK_RONDO`, `NETLIFY_BUILD_HOOK_AUTY`) | domyślnie `--dry-run`; drugi import tego samego pliku nic nie zmienia; klucz `service_role` nigdzie poza CI i `.env.content` (w `.gitignore`) |
 | C3-3 **P0** | Codex | L | `packages/board-svg`: `BoardDocument` → SVG (boisko, zawodnicy z numerami, piłka, strzałki podań przerywane, biegi ciągłe, strefy, numery kroków), tryb `setupOnly`, PNG dla OG (`@resvg/resvg-js` w Node) | testy snapshot na 3 dokumentach; działa bez DOM; wygląd jak diagramy na [R-Rondo] i [T-Aut] |
 | C3-4 **P0** | Krystian | S | Narysować R-001, A-001, A-002 w TMC Studio, wkleić linki, uzupełnić „Dostęp”, status „Gotowe”; pierwszy import `--dry-run`, potem `--apply` | 3 ćwiczenia w bazie, miniatury w buckecie |
-| C3-5 | Gemini | S/ćw. | Tłumaczenia EN i ES jako `content/translations/{code}.{en,es}.json` | schemat JSON z `packages/content` przechodzi; Krystian zatwierdza w review |
+| C3-5 | Claude | S/ćw. | Tłumaczenia EN i ES jako `content/translations/{code}.{en,es}.json` (kształt: `packages/content/src/translations.ts`). Premium NIE w repo (publiczne): Dysk „TMC Centrum sterowania/Tłumaczenia Premium”, import czyta je przez `--translations <katalog>`. Zrobione: R-001, A-001 (repo), A-002 (Dysk) | `validateTranslationFile` bez błędów; `missingTranslationFields` puste względem wiersza z arkusza |
 
 ## C4. Strony publiczne
 
