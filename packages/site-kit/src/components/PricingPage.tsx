@@ -1,0 +1,178 @@
+import { pathForRoute } from '../routes';
+import { priceFor, yearlySavingPercent } from '../pricing';
+import type { PricingPlanCopy, SiteConfig, SiteLanguage } from '../types';
+import { SiteChrome } from './SiteChrome';
+import { SiteIcon } from './SiteIcon';
+
+interface PricingPageProps {
+  site: SiteConfig;
+  language: SiteLanguage;
+}
+
+/**
+ * Pricing page (`/premium/`): free account, the Premium of this library, the
+ * Premium of the sibling library and the Pass, with a monthly/yearly switch and
+ * an FAQ.
+ *
+ * Prices come from `pricing.ts`, the copy from `site.ts`. The switch is two radio
+ * inputs plus CSS (`:has()`), not React state: the page is prerendered without a
+ * client bundle, so it has to work in plain HTML and without JavaScript. Both
+ * cycles are in the markup and the CSS shows one of them.
+ */
+export function PricingPage({ site, language }: PricingPageProps) {
+  const copy = site.copy[language].pricing;
+  const login = pathForRoute(language, { name: 'login' });
+  const librarySaving = yearlySavingPercent('library', language);
+  const passSaving = yearlySavingPercent('pass', language);
+
+  return (
+    <SiteChrome site={site} language={language} route={{ name: 'premium' }}>
+      <div className="kit-pricing">
+        <section className="bg-[linear-gradient(var(--site-accent-soft),var(--color-bg))]">
+          <div className="site-container py-10 md:py-14">
+            <p className="text-sm font-bold uppercase tracking-wide text-accent-text">{copy.eyebrow}</p>
+            <h1 className="mt-2 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">
+              {copy.title}
+            </h1>
+            <p className="mt-4 max-w-2xl text-lg text-muted">{copy.body}</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="plans" className="site-container pb-10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="plans" className="sr-only">{copy.title}</h2>
+            <fieldset className="inline-flex rounded-lg border border-border bg-surface p-1">
+              <legend className="sr-only">{copy.cycleLabel}</legend>
+              {(['monthly', 'yearly'] as const).map((option) => (
+                <label
+                  key={option}
+                  className="cursor-pointer rounded-md px-4 py-2 text-sm font-semibold has-[:checked]:bg-[#0B1220] has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text"
+                >
+                  <input
+                    type="radio"
+                    name="billing-cycle"
+                    id={`cycle-${option}`}
+                    value={option}
+                    defaultChecked={option === 'monthly'}
+                    className="sr-only"
+                  />
+                  {option === 'monthly' ? copy.monthly : copy.yearly}
+                </label>
+              ))}
+            </fieldset>
+            <p className="text-sm font-semibold text-accent-text">
+              <span data-cycle="monthly">{copy.trialNote}</span>
+              <span data-cycle="yearly">{copy.yearlyHint.replace('{percent}', String(librarySaving))}</span>
+            </p>
+          </div>
+
+          <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <PlanCard plan={copy.free} price={copy.freePrice} href={login} tone="plain" />
+            <PlanCard
+              plan={copy.library}
+              price={priceFor('library', 'monthly', language)}
+              yearlyPrice={priceFor('library', 'yearly', language)}
+              href={login}
+              tone="brand"
+              badge={copy.libraryBadge}
+            />
+            <PlanCard
+              plan={copy.otherLibrary}
+              price={priceFor('library', 'monthly', language)}
+              yearlyPrice={priceFor('library', 'yearly', language)}
+              href={login}
+              tone="plain"
+            />
+            <PlanCard
+              plan={copy.pass}
+              price={priceFor('pass', 'monthly', language)}
+              yearlyPrice={priceFor('pass', 'yearly', language)}
+              href={login}
+              tone="dark"
+              badge={copy.passBadge}
+              note={copy.yearlyHint.replace('{percent}', String(passSaving))}
+            />
+          </div>
+
+          <p className="mt-4 text-sm text-muted">{copy.vatNote}</p>
+        </section>
+
+        <section aria-labelledby="faq" className="site-container pb-12">
+          <h2 id="faq" className="text-2xl font-extrabold tracking-tight">{copy.faqTitle}</h2>
+          <div className="mt-4 divide-y divide-border rounded-xl border border-border bg-surface">
+            {copy.faq.map((item) => (
+              <details key={item.question} className="group p-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
+                  {item.question}
+                  <span className="text-muted group-open:rotate-180"><SiteIcon name="chevron" /></span>
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+          <p className="mt-6">
+            <a href={pathForRoute(language, { name: 'home' })} className="font-semibold text-accent-text underline underline-offset-4">
+              {copy.backToLibrary}
+            </a>
+          </p>
+        </section>
+      </div>
+    </SiteChrome>
+  );
+}
+
+interface PlanCardProps {
+  plan: PricingPlanCopy;
+  price: string;
+  yearlyPrice?: string;
+  href: string;
+  tone: 'plain' | 'brand' | 'dark';
+  badge?: string;
+  note?: string;
+}
+
+const TONE: Record<PlanCardProps['tone'], { card: string; button: string; muted: string }> = {
+  plain: { card: 'border-border bg-surface', button: 'kit-button-outline', muted: 'text-muted' },
+  brand: {
+    card: 'border-[var(--site-accent-soft-border)] bg-[var(--site-accent-soft)]',
+    button: 'kit-button-brand',
+    muted: 'text-muted',
+  },
+  dark: {
+    card: 'border-[#0B1220] bg-[#0B1220] text-white',
+    button: 'bg-tmc text-[#0B1220] hover:bg-[#0FB58C]',
+    muted: 'text-[#CBD5E1]',
+  },
+};
+
+function PlanCard({ plan, price, yearlyPrice, href, tone, badge, note }: PlanCardProps) {
+  const styles = TONE[tone];
+  return (
+    <article className={`flex min-w-0 flex-col rounded-xl border p-5 ${styles.card}`}>
+      {badge && (
+        <p className="mb-2 inline-flex w-fit items-center gap-1 rounded-md bg-[#0B1220] px-2 py-1 text-xs font-bold text-white">
+          <span aria-hidden="true" className="text-[var(--site-accent-on-dark)]">★</span>
+          {badge}
+        </p>
+      )}
+      <h3 className="text-lg font-extrabold leading-tight">{plan.name}</h3>
+      <p className={`mt-1 text-sm leading-relaxed ${styles.muted}`}>{plan.tagline}</p>
+      <p className="mt-4 flex flex-wrap items-baseline gap-x-1">
+        <span className="text-3xl font-extrabold tracking-tight" data-cycle="monthly">{price}</span>
+        {yearlyPrice && (
+          <span className="text-3xl font-extrabold tracking-tight" data-cycle="yearly">{yearlyPrice}</span>
+        )}
+      </p>
+      {note && <p className="mt-1 text-xs font-semibold text-accent-text" data-cycle="yearly">{note}</p>}
+      <ul className={`mt-4 flex-1 space-y-2 text-sm ${styles.muted}`}>
+        {plan.features.map((feature) => (
+          <li key={feature} className="flex gap-2">
+            <span aria-hidden="true" className="mt-0.5 shrink-0 text-accent-text">✓</span>
+            <span>{feature}</span>
+          </li>
+        ))}
+      </ul>
+      <a href={href} className={`kit-button mt-5 w-full ${styles.button}`}>{plan.cta}</a>
+    </article>
+  );
+}

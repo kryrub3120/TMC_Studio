@@ -1,9 +1,13 @@
 export * from './components/SiteNavigation';
+export { SiteChrome, languageLinksFor } from './components/SiteChrome';
+export { PricingPage } from './components/PricingPage';
+export { NotFoundPage } from './components/NotFoundPage';
 export { DrillCard } from './components/DrillCard';
 export { FilterChip, FilterSheet } from './components/Filters';
 export { Paywall, PlanCounter } from './components/Membership';
 export * from './types';
 export * from './routes';
+export * from './pricing';
 export { SiteHome } from './components/SiteHome';
-export { SiteRoot, getPrerenderPages, type PrerenderPage, type PageTranslations } from './render';
+export { SiteRoot, KitPage, getPrerenderPages, type PrerenderPage, type PageTranslations } from './render';
 export { hydrateSite } from './client';

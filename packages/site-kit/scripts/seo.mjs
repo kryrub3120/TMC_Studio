@@ -27,7 +27,7 @@ export function buildRobots(site, languages, privatePaths) {
   return ['User-agent: *', ...rules, '', `Sitemap: https://${site.domain}/sitemap.xml`, ''].join('\n');
 }
 
-export function buildRedirects(pages, aliases, pathForRoute) {
+export function buildRedirects(pages, aliases, pathForRoute, languages = ['en', 'pl', 'es']) {
   const existing = new Set(pages.map((page) => page.path));
   const redirects = new Map();
   for (const { locale, old_slug: oldSlug, slug } of aliases) {
@@ -37,5 +37,11 @@ export function buildRedirects(pages, aliases, pathForRoute) {
     const source = pathForRoute(locale, { ...target.route, slug: oldSlug });
     if (!existing.has(source)) redirects.set(source, target.path);
   }
-  return [...redirects].sort().map(([from, to]) => `${from} ${to} 301\n`).join('');
+  // Language-specific 404 pages: Netlify serves /404.html for unknown paths, so
+  // /pl/* and /es/* get their own copy. English stays on the root 404.html.
+  for (const language of languages) {
+    if (language === 'en') continue;
+    redirects.set(`/${language}/*`, `/${language}/404.html`);
+  }
+  return [...redirects].sort().map(([from, to]) => `${from} ${to} ${from.endsWith('/*') ? 404 : 301}\n`).join('');
 }

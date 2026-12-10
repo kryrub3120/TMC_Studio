@@ -44,8 +44,8 @@ export async function prerender(appDirUrl) {
   const ssrDir = join(appDir, 'dist-ssr');
   const template = await readFile(join(distDir, 'index.html'), 'utf8');
   const {
-    site, renderPrerenderPage, getPrerenderPages, pathForRoute, SITE_LANGUAGES, PRIVATE_PATHS,
-    pageTranslations = [],
+    site, renderPrerenderPage, renderNotFoundPage, getPrerenderPages, pathForRoute, SITE_LANGUAGES,
+    PRIVATE_PATHS, pageTranslations = [],
   } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
   const pages = getPrerenderPages(site, pageTranslations);
@@ -69,20 +69,29 @@ export async function prerender(appDirUrl) {
     await writeFile(output, html);
   }
 
-  const notFound = template.replace(
-    /<!-- site-seo-start -->[\s\S]*?<!-- site-seo-end -->/,
-    `<!-- site-seo-start -->
+  // One 404 per language: Netlify serves /404.html for unknown paths and the
+  // _redirects rules below pick the language folder for /pl/* and /es/*.
+  for (const language of SITE_LANGUAGES) {
+    const path = language === 'en' ? '/404.html' : `/${language}/404.html`;
+    const copy = site.copy[language].notFound;
+    const html = template
+      .replace('<html lang="en">', `<html lang="${language}">`)
+      .replace(/<!-- site-seo-start -->[\s\S]*?<!-- site-seo-end -->/, `<!-- site-seo-start -->
     <meta name="robots" content="noindex,nofollow" />
-    <title>404 | ${escapeHtml(site.name)}</title>
-    <!-- site-seo-end -->`,
-  ).replace(/<script type="module"[^>]*><\/script>/g, '')
-    .replace('<div id="root"></div>', () => `<div id="root"><main><h1>404</h1></main></div>`);
-  await writeFile(join(distDir, '404.html'), notFound);
+    <title>${escapeHtml(copy.metaTitle)}</title>
+    <meta name="description" content="${escapeHtml(copy.metaDescription)}" />
+    <!-- site-seo-end -->`)
+      .replace(/<script type="module"[^>]*><\/script>/g, '')
+      .replace('<div id="root"></div>', () => `<div id="root">${renderNotFoundPage(site, language)}</div>`);
+    const output = join(distDir, path.slice(1));
+    await mkdir(dirname(output), { recursive: true });
+    await writeFile(output, html);
+  }
 
   await writeFile(join(distDir, 'sitemap.xml'), buildSitemap(pages));
   await writeFile(join(distDir, 'robots.txt'), buildRobots(site, SITE_LANGUAGES, PRIVATE_PATHS));
-  await writeFile(join(distDir, '_redirects'), buildRedirects(pages, aliases, pathForRoute));
+  await writeFile(join(distDir, '_redirects'), buildRedirects(pages, aliases, pathForRoute, SITE_LANGUAGES));
 
   await rm(ssrDir, { recursive: true, force: true });
-  console.log(`[prerender] ${site.domain}: ${pages.length} pages, 404, sitemap.xml, robots.txt`);
+  console.log(`[prerender] ${site.domain}: ${pages.length} pages, 404 × ${SITE_LANGUAGES.length}, sitemap.xml, robots.txt`);
 }

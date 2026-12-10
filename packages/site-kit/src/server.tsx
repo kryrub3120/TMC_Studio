@@ -1,5 +1,5 @@
 import { renderToString } from 'react-dom/server';
-import { SiteRoot, type PrerenderPage } from './render';
+import { KitPage, SiteRoot, type PrerenderPage } from './render';
 import type { SiteConfig, SiteLanguage } from './types';
 
 export { getPrerenderPages, type PrerenderPage, type PageTranslations } from './render';
@@ -9,9 +9,18 @@ export function renderPage(site: SiteConfig, language: SiteLanguage): string {
   return renderToString(<SiteRoot site={site} language={language} />);
 }
 
-/** Only the existing home needs a client bundle. Registered pages can supply their own entry later. */
+/**
+ * Renders a registered page. The home page has a client bundle and hydrates; the
+ * other pages are static HTML, so the kit renders them itself when the app did
+ * not supply `content`.
+ */
 export function renderPrerenderPage(site: SiteConfig, page: PrerenderPage): string {
-  return page.route.name === 'home'
-    ? renderPage(site, page.language)
-    : renderToString(page.content);
+  if (page.route.name === 'home') return renderPage(site, page.language);
+  if (page.content) return renderToString(page.content);
+  return renderToString(<KitPage site={site} language={page.language} route={page.route} />);
+}
+
+/** The 404 page of one language, served by Netlify for unknown paths. */
+export function renderNotFoundPage(site: SiteConfig, language: SiteLanguage): string {
+  return renderToString(<KitPage site={site} language={language} route={{ name: 'notFound' }} />);
 }

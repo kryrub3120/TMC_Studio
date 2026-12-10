@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { renderPage } from './server';
+import { renderToString } from 'react-dom/server';
+import { renderNotFoundPage, renderPage } from './server';
+import { KitPage } from './render';
 import type { SiteConfig, SiteCopy } from './types';
 
 const copy: SiteCopy = {
@@ -17,6 +19,61 @@ const copy: SiteCopy = {
   footerFamily: 'Family',
   footerContact: 'Contact',
   languageLabel: 'Language',
+  nav: {
+    navigation: 'Navigation',
+    home: 'Home',
+    library: 'Library',
+    premium: 'Premium',
+    account: 'Account',
+    signIn: 'Sign in',
+    signUp: 'Sign up',
+    help: 'Help',
+    legal: ['Terms', 'Privacy', 'Cookies', 'Refunds', 'Company'],
+    family: 'Family',
+    store: 'Store',
+    seePremium: 'See Premium',
+    studioTitle: 'Drawn in TMC Studio',
+    openStudio: 'Open TMC Studio',
+    studioBody: 'Open it in one click.',
+  },
+  pricing: {
+    metaTitle: 'Pricing',
+    metaDescription: 'Plans',
+    eyebrow: 'Plans',
+    title: 'Plans',
+    body: 'Body',
+    cycleLabel: 'Cycle',
+    monthly: 'Monthly',
+    yearly: 'Yearly',
+    yearlyHint: '{percent}% cheaper',
+    perMonth: '/ month',
+    perYear: '/ year',
+    freePrice: '$0',
+    free: { name: 'Free', tagline: 'Tagline', features: ['One'], cta: 'Start' },
+    library: { name: 'Library', tagline: 'Tagline', features: ['One'], cta: 'Start' },
+    otherLibrary: { name: 'Other', tagline: 'Tagline', features: ['One'], cta: 'Start' },
+    pass: { name: 'Pass', tagline: 'Tagline', features: ['One'], cta: 'Start' },
+    passBadge: 'Best',
+    libraryBadge: 'This',
+    trialNote: 'Trial',
+    vatNote: 'VAT',
+    faqTitle: 'FAQ',
+    faq: [{ question: 'Q', answer: 'A' }],
+    backToLibrary: 'Back',
+  },
+  notFound: {
+    metaTitle: 'Not found',
+    metaDescription: 'Missing',
+    title: 'Missing',
+    body: 'Body',
+    searchLabel: 'Search',
+    searchPlaceholder: 'Search',
+    searchButton: 'Search',
+    suggestionsTitle: 'Try',
+    suggestionHome: 'Home',
+    suggestionPremium: 'Premium',
+    suggestionSibling: 'Sibling',
+  },
 };
 
 const site: SiteConfig = {
@@ -35,5 +92,39 @@ describe('site header', () => {
     expect(html).toContain('src="/logo-mark.svg"');
     expect(html).toContain('aria-label="Rondopedia"');
     expect(html).toMatch(/Rondo<span class="text-accent-text">pedia<\/span>/);
+  });
+});
+
+describe('pricing page', () => {
+  it('renders the pricing page with the monthly and yearly prices', () => {
+    const html = renderToString(<KitPage site={site} language="pl" route={{ name: 'premium' }} />);
+    expect(html).toContain('19\u00A0zł');
+    expect(html).toContain('190\u00A0zł');
+    expect(html).toContain('49\u00A0zł');
+    expect(html).toContain('490\u00A0zł');
+    expect(html).toContain('data-cycle="monthly"');
+    expect(html).toContain('data-cycle="yearly"');
+    expect(html).toContain('type="radio"');
+  });
+
+  it('keeps the pricing page out of the Premium content', () => {
+    const html = renderToString(<KitPage site={site} language="en" route={{ name: 'premium' }} />);
+    expect(html).not.toContain('board_document');
+  });
+});
+
+describe('404 page', () => {
+  it('renders the copy of the requested language with a search box', () => {
+    const html = renderNotFoundPage(site, 'es');
+    expect(html).toContain('Missing');
+    expect(html).toContain('role="search"');
+    expect(html).toContain('name="q"');
+  });
+
+  it('links the language switcher to the home pages, not to a 404 of another language', () => {
+    const html = renderNotFoundPage(site, 'pl');
+    expect(html).toContain('href="/"');
+    expect(html).toContain('href="/pl/"');
+    expect(html).toContain('href="/es/"');
   });
 });
