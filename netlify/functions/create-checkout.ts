@@ -7,6 +7,8 @@
  * - client_reference_id set from authenticated user, NOT from body
  * - customer_id/email from user profile, NOT from body
  * - priceId validated against allowlist in _stripeConfig.ts
+ * - content products ({ product, cycle }) map to prices in _contentStripeConfig.ts;
+ *   7-day trial once per user and product, no second subscription for access the user already has
  * - successUrl/cancelUrl validated against CORS allowlist
  * - CORS restricted to allowed origins
  */
@@ -22,6 +24,15 @@ import {
   getBillingCycleFromPriceId,
   getTierFromPriceId,
 } from './_stripeConfig';
+import {
+  CONTENT_TRIAL_DAYS,
+  getContentPriceId,
+  isContentProduct,
+  productsCovering,
+  type ContentBillingCycle,
+  type ContentProduct,
+} from './_contentStripeConfig';
+import { CONTENT_SITE_ORIGINS } from './_contentSites';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
   apiVersion: '2025-12-15.clover',
@@ -50,6 +61,7 @@ const ALLOWED_PRICE_IDS: ReadonlySet<string> = new Set([
 const ALLOWED_URL_ORIGINS: ReadonlySet<string> = new Set([
   'https://tmcstudio.app',
   'https://www.tmcstudio.app',
+  ...CONTENT_SITE_ORIGINS,
   'http://localhost:5173',
   'http://localhost:8888',
 ]);
@@ -81,6 +93,46 @@ function isMissingStripeCustomer(error: unknown): error is Stripe.errors.StripeE
     error.code === 'resource_missing' &&
     (error.param === 'customer' || error.message.includes('No such customer'))
   );
+}
+
+const ACCESS_STATUSES = new Set(['active', 'trialing', 'past_due']);
+
+type ContentCheckout =
+  | { ok: true; priceId: string; trialDays: number | null }
+  | { ok: false; statusCode: number; error: string };
+
+/**
+ * Resolve a content-library checkout: price for product + cycle, trial eligibility
+ * (once per user and product, judged from every entitlements row ever written for them),
+ * and refusal when an active subscription already covers the product.
+ */
+async function resolveContentCheckout(
+  userId: string,
+  product: unknown,
+  cycle: unknown
+): Promise<ContentCheckout> {
+  if (!isContentProduct(product) || (cycle !== 'monthly' && cycle !== 'yearly')) {
+    return { ok: false, statusCode: 400, error: 'Invalid product' };
+  }
+  const priceId = getContentPriceId(product as ContentProduct, cycle as ContentBillingCycle);
+  if (!priceId) {
+    return { ok: false, statusCode: 400, error: 'Product not available yet' };
+  }
+
+  const { data: rows, error } = await supabase
+    .from('entitlements')
+    .select('product, status')
+    .eq('user_id', userId);
+  if (error) throw error;
+
+  const entitlements = (rows ?? []) as Array<{ product: string; status: string }>;
+  const covering = productsCovering(product);
+  if (entitlements.some((e) => covering.includes(e.product as ContentProduct) && ACCESS_STATUSES.has(e.status))) {
+    return { ok: false, statusCode: 409, error: 'Already subscribed' };
+  }
+
+  const hadProductBefore = entitlements.some((e) => e.product === product);
+  return { ok: true, priceId, trialDays: hadProductBefore ? null : CONTENT_TRIAL_DAYS };
 }
 
 type CheckoutLocale = 'en' | 'pl' | 'es';
@@ -163,14 +215,36 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
     // ── Parse body (only trusted fields) ─────────────────────────
     const body: {
       priceId?: string;
+      product?: string;
+      cycle?: string;
       successUrl?: string;
       cancelUrl?: string;
       locale?: string;
     } = JSON.parse(event.body || '{}');
 
-    const { priceId, successUrl, cancelUrl } = body;
+    const { successUrl, cancelUrl } = body;
     const checkoutLocale = getCheckoutLocale(body.locale);
-    const checkoutCurrency = checkoutLocale === 'pl' ? 'pln' : 'usd';
+    const isContentCheckout = body.product !== undefined;
+    // Content prices carry PLN, EUR and USD; TMC Studio prices PLN and USD.
+    const checkoutCurrency = checkoutLocale === 'pl'
+      ? 'pln'
+      : isContentCheckout && checkoutLocale === 'es' ? 'eur' : 'usd';
+
+    // ── Content products (Rondopedia / Throwinpedia Premium, Pass) ──
+    let priceId = body.priceId;
+    let trialDays: number | null = null;
+    if (isContentCheckout) {
+      const content = await resolveContentCheckout(authUser.id, body.product, body.cycle);
+      if (!content.ok) {
+        return {
+          statusCode: content.statusCode,
+          ...corsHeaders,
+          body: JSON.stringify({ error: content.error }),
+        };
+      }
+      priceId = content.priceId;
+      trialDays = content.trialDays;
+    }
 
     // ── Validate priceId ─────────────────────────────────────────
     if (!priceId) {
@@ -181,7 +255,7 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
       };
     }
 
-    if (!ALLOWED_PRICE_IDS.has(priceId)) {
+    if (!isContentCheckout && !ALLOWED_PRICE_IDS.has(priceId)) {
       return {
         statusCode: 400,
         ...corsHeaders,
@@ -214,8 +288,8 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
       .single();
 
     // ── Determine tier from priceId ──────────────────────────────
-    const tier = getTierFromPriceId(priceId);
-    const billingCycle = getBillingCycleFromPriceId(priceId);
+    const tier = isContentCheckout ? 'content' : getTierFromPriceId(priceId);
+    const billingCycle = isContentCheckout ? (body.cycle as ContentBillingCycle) : getBillingCycleFromPriceId(priceId);
     if (!billingCycle) {
       return {
         statusCode: 400,
@@ -228,9 +302,10 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
     // NOTE: client_reference_id is set from AUTH, not from body.
     // customer and customer_email are set from the profile/auth.
     const checkoutMetadata = {
-      source: 'tmc-studio-web',
+      source: isContentCheckout ? 'content-site' : 'tmc-studio-web',
       user_id: authUser.id,
       plan: tier,
+      ...(isContentCheckout ? { product: String(body.product) } : {}),
       billing_cycle: billingCycle,
       checkout_currency: checkoutCurrency,
       terms_consent_version: TERMS_CONSENT_VERSION,
@@ -276,6 +351,7 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
         : { customer_email: authUser.email || undefined }),
       subscription_data: {
         metadata: checkoutMetadata,
+        ...(trialDays ? { trial_period_days: trialDays } : {}),
       },
     };
 

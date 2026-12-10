@@ -108,7 +108,7 @@ Throwinpedia (`apps/auty`):
 | ID | Kto | Rozmiar | Zadanie | Kryteria odbioru |
 | --- | --- | --- | --- | --- |
 | C6-1 **P0** | Krystian | S | Produkty i ceny w Stripe (po D2), w tym tryb testowy; price ID (publiczne) do `_stripeConfig.ts` i konfiguracji frontu | 3 produkty × 2 cykle × PLN/EUR/USD |
-| C6-2 **P0** | Codex | M | `create-checkout` (`product`, `cycle`, próba 7 dni raz na produkt, istniejący klient Stripe, allowlista `success_url`), `create-portal-session` (`return_url`), CORS dla 3 domen | `pnpm test:functions` z przypadkami: druga próba odrzucona, obcy origin odrzucony |
+| C6-2 **P0** | Claude | M | `create-checkout` (`product`, `cycle`, próba 7 dni raz na produkt, istniejący klient Stripe, allowlista `success_url`), `create-portal-session` (`return_url`), CORS dla 3 domen | `pnpm test:functions` z przypadkami: druga próba odrzucona, obcy origin odrzucony |
 | C6-3 **P0** | Claude | M | Webhook → `entitlements` + przeliczanie `subscription_tier` ze wszystkich subskrypcji; `trial_will_end`, `payment_failed` | testy: Pass → `pro`; anulowanie Passa przy aktywnym TMC Pro zostawia `pro`; Team ma pierwszeństwo; idempotencja po `stripe_webhook_events` |
 | C6-4 **P0** | Codex | M | Paywall i odblokowanie w przeglądarce, CTA z cennika, powrót po płatności ([S-Sukces] lub baner na stronie treści) | E2E w trybie testowym Stripe: zakup Rondopedia Premium odblokowuje R-Premium, nie T-Premium |
 | C6-5 | Codex | S | Szablony Postmark 2, 3, 4, 6 z [Emaile] | podgląd w Postmark; zmienne z planu; linki z UTM |

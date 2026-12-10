@@ -1,0 +1,153 @@
+/**
+ * create-checkout for content-library products (task C6-2):
+ * { product, cycle } → configured price, 7-day trial once per product,
+ * refusal when access already exists, content-site origins allowed.
+ */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  sessionsCreate: vi.fn(),
+  getUser: vi.fn(),
+  entitlements: [] as Array<{ product: string; status: string }>,
+}));
+
+vi.hoisted(() => {
+  process.env.SUPABASE_URL = 'https://test.supabase.co';
+  process.env.SUPABASE_ANON_KEY = 'test-anon-key';
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
+  process.env.STRIPE_SECRET_KEY = 'sk_test_mock';
+});
+
+vi.mock('stripe', () => {
+  class StripeError extends Error {}
+  const MockStripe = vi.fn(() => ({ checkout: { sessions: { create: mocks.sessionsCreate } } }));
+  (MockStripe as unknown as { errors: unknown }).errors = { StripeError };
+  return { default: MockStripe };
+});
+
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: vi.fn(() => ({
+    auth: { getUser: mocks.getUser },
+    from: (table: string) => {
+      const chain = {
+        select: () => chain,
+        eq: () => chain,
+        single: async () => ({ data: { stripe_customer_id: null }, error: null }),
+        then: (resolve: (v: unknown) => unknown) =>
+          Promise.resolve(
+            table === 'entitlements' ? { data: mocks.entitlements, error: null } : { data: null, error: null },
+          ).then(resolve),
+      };
+      return chain;
+    },
+  })),
+}));
+
+import { CONTENT_PRICE_DETAILS } from '../_contentStripeConfig';
+import { handler } from '../create-checkout';
+
+Object.assign(CONTENT_PRICE_DETAILS, {
+  price_test_rondo_month: { product: 'rondo_premium', cycle: 'monthly' },
+  price_test_rondo_year: { product: 'rondo_premium', cycle: 'yearly' },
+  price_test_pass_month: { product: 'pass', cycle: 'monthly' },
+});
+
+let ip = 0;
+function request(body: Record<string, unknown>, origin = 'https://rondopedia.com') {
+  return handler({
+    httpMethod: 'POST',
+    headers: { origin, authorization: 'Bearer token', 'x-forwarded-for': `10.1.${++ip}.1` },
+    body: JSON.stringify({
+      successUrl: 'https://rondopedia.com/pl/welcome?product=rondo_premium',
+      cancelUrl: 'https://rondopedia.com/pl/premium/',
+      locale: 'pl',
+      ...body,
+    }),
+  } as never, {} as never) as Promise<{ statusCode: number; body: string; headers: Record<string, string> }>;
+}
+
+const sessionParams = () => mocks.sessionsCreate.mock.calls[0][0];
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.entitlements = [];
+  mocks.getUser.mockResolvedValue({ data: { user: { id: 'user-1', email: 'coach@example.com' } }, error: null });
+  mocks.sessionsCreate.mockResolvedValue({ id: 'cs_1', url: 'https://checkout.stripe.com/c/cs_1' });
+});
+
+describe('content checkout', () => {
+  it('first purchase: configured price, 7-day trial, metadata, content origin allowed', async () => {
+    const res = await request({ product: 'rondo_premium', cycle: 'yearly' });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['Access-Control-Allow-Origin']).toBe('https://rondopedia.com');
+    expect(sessionParams()).toMatchObject({
+      mode: 'subscription',
+      currency: 'pln',
+      line_items: [{ price: 'price_test_rondo_year', quantity: 1 }],
+      client_reference_id: 'user-1',
+      success_url: 'https://rondopedia.com/pl/welcome?product=rondo_premium',
+      subscription_data: { trial_period_days: 7, metadata: { product: 'rondo_premium', source: 'content-site' } },
+    });
+  });
+
+  it('second trial for the same product is refused (checkout without trial)', async () => {
+    mocks.entitlements = [{ product: 'rondo_premium', status: 'canceled' }];
+
+    const res = await request({ product: 'rondo_premium', cycle: 'monthly' });
+
+    expect(res.statusCode).toBe(200);
+    expect(sessionParams().subscription_data.trial_period_days).toBeUndefined();
+  });
+
+  it('a past Pass does not use up the library trial', async () => {
+    mocks.entitlements = [{ product: 'pass', status: 'canceled' }];
+
+    await request({ product: 'rondo_premium', cycle: 'monthly' });
+
+    expect(sessionParams().subscription_data.trial_period_days).toBe(7);
+  });
+
+  it('refuses a library when an active Pass already covers it', async () => {
+    mocks.entitlements = [{ product: 'pass', status: 'active' }];
+
+    const res = await request({ product: 'rondo_premium', cycle: 'monthly' });
+
+    expect(res.statusCode).toBe(409);
+    expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+  });
+
+  it('uses EUR for Spanish and USD for English', async () => {
+    await request({ product: 'pass', cycle: 'monthly', locale: 'es' });
+    await request({ product: 'pass', cycle: 'monthly', locale: 'en' });
+
+    expect(mocks.sessionsCreate.mock.calls.map((c) => c[0].currency)).toEqual(['eur', 'usd']);
+  });
+
+  it('rejects unknown products, cycles and unconfigured prices', async () => {
+    expect((await request({ product: 'gold', cycle: 'monthly' })).statusCode).toBe(400);
+    expect((await request({ product: 'rondo_premium', cycle: 'weekly' })).statusCode).toBe(400);
+    const notYet = await request({ product: 'throwin_premium', cycle: 'monthly' });
+    expect(notYet.statusCode).toBe(400);
+    expect(JSON.parse(notYet.body).error).toBe('Product not available yet');
+    expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+  });
+
+  it('rejects a success URL on a foreign origin', async () => {
+    const res = await request({ product: 'rondo_premium', cycle: 'monthly', successUrl: 'https://evil.example/welcome' });
+
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('refuses an origin that is not ours', async () => {
+    const res = await request({ product: 'rondo_premium', cycle: 'monthly' }, 'https://evil.example');
+
+    expect(res.statusCode).toBe(403);
+  });
+
+  it('a content-library price ID cannot be bought through the TMC priceId path', async () => {
+    const res = await request({ priceId: 'price_test_rondo_month' });
+
+    expect(res.statusCode).toBe(400);
+  });
+});

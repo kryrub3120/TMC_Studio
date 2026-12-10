@@ -15,6 +15,7 @@ import { createClient } from '@supabase/supabase-js';
 import { checkRateLimit } from './_rateLimit';
 import { getCorsHeaders, handlePreflight } from './_cors';
 import { verifyAuth, AuthError } from './_auth';
+import { CONTENT_SITE_ORIGINS } from './_contentSites';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
   apiVersion: '2025-12-15.clover',
@@ -31,6 +32,7 @@ const supabase = createClient(
 const ALLOWED_RETURN_ORIGINS: ReadonlySet<string> = new Set([
   'https://tmcstudio.app',
   'https://www.tmcstudio.app',
+  ...CONTENT_SITE_ORIGINS,
   'http://localhost:5173',
   'http://localhost:8888',
 ]);
