@@ -1,0 +1,103 @@
+import {
+  DEFAULT_BALL_DEFAULTS,
+  DEFAULT_LINE_SETTINGS,
+  getElementZIndex,
+  type BoardDocument,
+  type BoardElement,
+} from '@tmc/core';
+import { renderArrow, renderPlayer } from './elements.js';
+import { escapeXml, paint } from './svg.js';
+
+export interface BoardSvgOptions {
+  library?: 'rondo' | 'throwin';
+  /** Defaults to the board's active step. */
+  stepIndex?: number;
+  /** Render the first step without arrows. Suitable for public Premium previews. */
+  setupOnly?: boolean;
+  /** Optional localized accessible name. */
+  title?: string;
+}
+
+function pitch(board: BoardDocument): string {
+  const { width, height, padding } = board.pitchConfig;
+  const settings = board.pitchSettings;
+  const stripes = Array.from({ length: 5 }, (_, index) =>
+    `<rect x="0" y="${index * (height + 2 * padding) / 5}" width="100%" height="20%" fill="${index % 2 ? '#288334' : '#2d8a3e'}"/>`,
+  ).join('');
+  if (settings?.view === 'plain') return stripes;
+
+  const lines = settings?.lines ?? DEFAULT_LINE_SETTINGS;
+  const portrait = (settings?.orientation ?? (height > width ? 'portrait' : 'landscape')) === 'portrait';
+  const length = portrait ? height : width;
+  const span = portrait ? width : height;
+  const view = settings?.view ?? 'full';
+  const cropped = view === 'half' || view === 'penalty-area';
+  const ends = view === 'half-right' || view === 'attacking-third' ? [length]
+    : cropped || view === 'half-left' || view === 'defensive-third' ? [0]
+    : view === 'center' ? [] : [0, length];
+  const unit = span / 68;
+  const markings = [
+    lines.showOutline ? `<rect width="${length}" height="${span}"/>` : '',
+    !cropped && lines.showCenterLine ? `<path d="M${length / 2} 0v${span}"/>` : '',
+    !cropped && lines.showCenterCircle ? `<circle cx="${length / 2}" cy="${span / 2}" r="${9.15 * unit}"/>` : '',
+    ...ends.map((end) => {
+      const area = (depth: number, breadth: number) =>
+        `<rect x="${end === 0 ? 0 : end - depth * unit}" y="${(span - breadth * unit) / 2}" width="${depth * unit}" height="${breadth * unit}"/>`;
+      return [
+        lines.showPenaltyAreas ? area(16.5, 40.32) : '',
+        lines.showGoalAreas ? area(5.5, 18.32) : '',
+        lines.showPenaltySpots ? `<circle cx="${end === 0 ? 11 * unit : end - 11 * unit}" cy="${span / 2}" r="2" fill="#ffffff"/>` : '',
+        lines.showGoals ? `<rect x="${end === 0 ? -12 : end}" y="${(span - 7.32 * unit) / 2}" width="12" height="${7.32 * unit}"/>` : '',
+      ].join('');
+    }),
+  ].join('');
+  const transform = portrait
+    ? `translate(${padding + width} ${padding}) rotate(90)`
+    : `translate(${padding} ${padding})`;
+  return `${stripes}<g transform="${transform}" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="2">${markings}</g>`;
+}
+
+function renderElement(element: BoardElement, board: BoardDocument, accent: string): string {
+  switch (element.type) {
+    case 'player':
+      return renderPlayer(element, board.teamSettings, accent);
+    case 'arrow':
+      return renderArrow(element, accent);
+    case 'ball': {
+      const ball = DEFAULT_BALL_DEFAULTS;
+      return `<circle cx="${element.position.x}" cy="${element.position.y}" r="${element.radius ?? ball.radius}" fill="${paint(element.color, ball.color)}" stroke="${paint(element.strokeColor, ball.strokeColor)}" stroke-width="${element.strokeWidth ?? ball.strokeWidth}"/>`;
+    }
+    case 'zone': {
+      const { x, y } = element.position;
+      const border = element.borderStyle === 'none' ? 'none' : paint(element.borderColor, '#ffffff');
+      const style = `fill="${paint(element.fillColor, '#ffffff')}" fill-opacity="${element.opacity}" stroke="${border}" stroke-width="${element.borderWidth ?? 3}"${element.borderStyle === 'dashed' ? ' stroke-dasharray="10 8"' : ''}`;
+      if (element.shape === 'ellipse') {
+        return `<ellipse cx="${x + element.width / 2}" cy="${y + element.height / 2}" rx="${element.width / 2}" ry="${element.height / 2}" ${style}/>`;
+      }
+      if (element.shape === 'polygon' && element.points?.length) {
+        return `<polygon transform="translate(${x} ${y})" points="${element.points.join(' ')}" ${style}/>`;
+      }
+      return `<rect x="${x}" y="${y}" width="${element.width}" height="${element.height}" ${style}/>`;
+    }
+    case 'text':
+      return `<text x="${element.position.x}" y="${element.position.y + element.fontSize}" fill="${paint(element.color, '#ffffff')}" font-size="${element.fontSize}" font-weight="${element.bold ? 'bold' : 'normal'}" font-style="${element.italic ? 'italic' : 'normal'}">${escapeXml(element.content)}</text>`;
+    case 'drawing':
+      return `<polyline points="${element.points.join(' ')}" fill="none" stroke="${paint(element.color, '#ffffff')}" stroke-width="${element.strokeWidth}" opacity="${element.opacity}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case 'equipment': {
+      const shape = element.equipmentType === 'cone' ? '<path d="M0 -9 8 7H-8Z"/>' : '<rect x="-8" y="-6" width="16" height="12" rx="2"/>';
+      return `<g transform="translate(${element.position.x} ${element.position.y}) rotate(${element.rotation}) scale(${element.scale})" fill="${paint(element.color, '#ffffff')}">${shape}</g>`;
+    }
+  }
+}
+
+export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = {}): string {
+  const stepIndex = options.setupOnly ? 0 : options.stepIndex ?? board.currentStepIndex;
+  const elements = board.steps[stepIndex]?.elements ?? board.steps[0]?.elements ?? [];
+  const { width, height, padding } = board.pitchConfig;
+  const accent = options.library === 'throwin' ? '#2b5bff' : '#ff6b2c';
+  const title = options.title === undefined ? '' : `<title>${escapeXml(options.title)}</title>`;
+  const content = [...elements].sort((a, b) => getElementZIndex(a) - getElementZIndex(b))
+    .filter((element) => !options.setupOnly || element.type !== 'arrow')
+    .map((element) => renderElement(element, board, accent)).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width + 2 * padding} ${height + 2 * padding}" font-family="sans-serif"${title ? ' role="img"' : ' aria-hidden="true"'}>${title}${pitch(board)}${content}</svg>`;
+}

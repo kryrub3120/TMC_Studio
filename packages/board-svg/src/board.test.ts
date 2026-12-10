@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createDocument,
+  DEFAULT_PITCH_SETTINGS,
+  type BoardElement,
+} from '@tmc/core';
+import { renderBoardSvg } from './index.js';
+import { renderBoardOgPng } from './node.js';
+
+const rondo: BoardElement[] = [
+  { id: 'zone', type: 'zone', position: { x: 170, y: 90 }, width: 280, height: 280, shape: 'rect', fillColor: '#ffffff', opacity: .08, borderStyle: 'dashed' },
+  { id: 'seven', type: 'player', team: 'home', position: { x: 310, y: 90 }, number: 7 },
+  { id: 'six', type: 'player', team: 'away', position: { x: 310, y: 230 }, number: 6 },
+  { id: 'ball', type: 'ball', position: { x: 334, y: 98 }, radius: 8 },
+];
+const pass: BoardElement = {
+  id: 'pass', type: 'arrow', arrowType: 'pass', startPoint: { x: 334, y: 98 },
+  endPoint: { x: 440, y: 220 }, number: 1,
+};
+const run: BoardElement = {
+  id: 'run', type: 'arrow', arrowType: 'run', startPoint: { x: 230, y: 220 },
+  curveControl: { x: 340, y: 280 }, endPoint: { x: 340, y: 390 }, number: 2,
+};
+
+const svgLines = (svg: string) => svg.replaceAll('><', '>\n<');
+
+function diagram(view: 'plain' | 'half' | 'penalty-area', elements: BoardElement[]) {
+  const size = view === 'plain' ? { width: 600, height: 430 } : { width: 680, height: 640 };
+  const board = createDocument('Diagram', { ...size, padding: 20, gridSize: 10 });
+  board.pitchSettings = {
+    ...DEFAULT_PITCH_SETTINGS,
+    orientation: view === 'plain' ? 'landscape' : 'portrait',
+    view,
+  };
+  board.steps = [
+    { id: 'first', name: 'Setup', elements: [...elements, pass], duration: 1000 },
+    { id: 'second', name: 'Run', elements: [...elements, pass, run], duration: 1000 },
+  ];
+  board.currentStepIndex = 1;
+  return board;
+}
+
+describe('DOM-free board rendering', () => {
+  it('renders a rondo on a plain pitch', () => {
+    expect(svgLines(renderBoardSvg(diagram('plain', rondo), { stepIndex: 0 }))).toMatchSnapshot();
+  });
+
+  it('renders a numbered throw-in sequence on a half pitch', () => {
+    expect(svgLines(renderBoardSvg(diagram('half', rondo), { library: 'throwin' }))).toMatchSnapshot();
+  });
+
+  it('renders only the starting formation for a Premium preview', () => {
+    const board = diagram('penalty-area', rondo.slice(1));
+    board.steps[1].elements.push({ id: 'late', type: 'player', team: 'home', position: { x: 4, y: 4 }, number: 99 });
+    const svg = renderBoardSvg(board, { library: 'throwin', setupOnly: true, stepIndex: 1 });
+    expect(svg).not.toContain('stroke-dasharray');
+    expect(svg).not.toContain('>99<');
+    expect(svgLines(svg)).toMatchSnapshot();
+  });
+
+  it('escapes labels and blocks external SVG paint references', () => {
+    const board = diagram('plain', [
+      { id: 'test', type: 'player', team: 'home', position: { x: 1, y: 2 }, label: '<tag & "quote">', showLabel: true, color: 'url(https://example.com/paint.svg)' },
+    ]);
+    const svg = renderBoardSvg(board, { title: '<title input>' });
+    expect(svg).toContain('&lt;tag &amp; &quot;quote&quot;&gt;');
+    expect(svg).toContain('<title>&lt;title input&gt;</title>');
+    expect(svg).not.toContain('https://');
+  });
+
+  it('rasterizes a 1200×630 PNG in Node', () => {
+    const png = renderBoardOgPng(diagram('half', rondo), { library: 'throwin', setupOnly: true });
+    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect(png.readUInt32BE(16)).toBe(1200);
+    expect(png.readUInt32BE(20)).toBe(630);
+  });
+});
