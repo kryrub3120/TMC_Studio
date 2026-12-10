@@ -2,6 +2,9 @@
 
 /* Rondopedia brand v2 (design canvas, "Marka"); everything else comes from the TMC design tokens. */
 :root {
+  --site-accent-soft: #FFF1EA;
+  --site-accent-soft-border: #FFCEBB;
+  --site-accent-on-dark: #FF8A57;
   --color-accent: #FF6B2C;
   --color-accent-hover: #F05A1A;
   /* #FF6B2C is too light for text on white: use the darker orange (contrast 5.2:1). */
@@ -10,6 +13,8 @@
 }
 
 .dark {
+  --site-accent-soft: #111B2E;
+  --site-accent-soft-border: #354359;
   --color-accent: #FF8A57;
   --color-accent-hover: #FF6B2C;
   --color-accent-text: #FF8A57;

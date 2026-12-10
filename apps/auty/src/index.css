@@ -2,6 +2,9 @@
 
 /* Throwinpedia brand v2 (design canvas, "Marka"); everything else comes from the TMC design tokens. */
 :root {
+  --site-accent-soft: #EEF2FF;
+  --site-accent-soft-border: #CDD8FF;
+  --site-accent-on-dark: #8FA8FF;
   --color-accent: #2B5BFF;
   --color-accent-hover: #1F48E0;
   /* #2B5BFF on white has contrast 5.2:1, so it doubles as the text colour. */
@@ -10,6 +13,8 @@
 }
 
 .dark {
+  --site-accent-soft: #111B2E;
+  --site-accent-soft-border: #354359;
   --color-accent: #8FA8FF;
   --color-accent-hover: #6F8CFF;
   --color-accent-text: #8FA8FF;

@@ -9,3 +9,80 @@ html {
   background: var(--color-bg);
   color: var(--color-text);
 }
+
+.site-container {
+  width: min(100% - 2rem, 75rem);
+  margin-inline: auto;
+}
+
+.kit-bottom-bar {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.kit-with-bottom-bar {
+  padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+  .kit-with-bottom-bar {
+    padding-bottom: 0;
+  }
+}
+
+@layer components {
+  .kit-button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2 text-center text-sm font-semibold;
+  }
+
+  .kit-button-dark {
+    @apply bg-[#0B1220] text-white hover:bg-[#263449];
+  }
+
+  .kit-button-outline {
+    @apply border border-border bg-surface text-text hover:bg-surface2;
+  }
+
+  .kit-button-brand {
+    @apply bg-accent text-accent-ink hover:bg-accent-hover;
+  }
+
+  .kit-icon-button {
+    @apply inline-flex h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface p-2 text-text hover:bg-surface2;
+  }
+}
+
+:where(a, button, input, select, summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.kit-filter-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: min(85dvh, 42rem);
+  margin: 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+}
+
+.kit-filter-sheet::backdrop {
+  background: rgb(11 18 32 / 60%);
+}
+
+html:has(.kit-filter-sheet[open]) {
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .kit-filter-sheet {
+    inset: 0;
+    width: min(100% - 2rem, 32rem);
+    margin: auto;
+    border-radius: 1.25rem;
+  }
+}
+
+.kit-plan-meter {
+  accent-color: var(--color-accent-text);
+}
