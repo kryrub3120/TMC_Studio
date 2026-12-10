@@ -20,3 +20,32 @@
   --color-accent-text: #8FA8FF;
   --color-accent-ink: #0B1220;
 }
+
+.throwin-hero {
+  background: linear-gradient(var(--site-accent-soft), var(--color-bg));
+}
+
+.throwin-zones {
+  /* Four intervals delimited by x=36, x=69 and x=131 on the 200-unit pitch. */
+  grid-template-columns: 36fr 33fr 62fr 69fr;
+}
+
+.throwin-zone {
+  display: flex;
+  align-items: flex-end;
+  background: linear-gradient(transparent 62%, rgb(11 18 32 / 80%));
+}
+
+.throwin-zone:hover {
+  background: linear-gradient(rgb(255 255 255 / 12%), rgb(11 18 32 / 84%));
+}
+
+.throwin-zone[aria-pressed='true'] {
+  background: linear-gradient(rgb(43 91 255 / 22%), rgb(11 18 32 / 90%));
+  box-shadow: inset 0 0 0 3px #8fa8ff;
+}
+
+.throwin-zone:focus-visible {
+  outline-color: #fff;
+  outline-offset: -5px;
+}
