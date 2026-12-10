@@ -5,8 +5,14 @@ etapu N+1, dopóki zadania oznaczone **P0** z etapu N nie są zamknięte. Każde
 merge robi Krystian po zielonym CI.
 
 Właściciele zgodnie z podziałem z dokumentu „00 Integracja” na Dysku: **Claude** = baza, migracje, architektura;
-**Codex** = zadania opisane poniżej przez PR; **VS Code** (OpenRouter) = drobne UI i teksty; **Gemini** = tłumaczenia
-ES i research; **Krystian** = decyzje, treść, konta zewnętrzne (Stripe, Netlify, Supabase dashboard), merge.
+**Codex** = zadania opisane poniżej przez PR; **VS Code** (OpenRouter, np. DeepSeek) = drobne UI i teksty;
+**Krystian** = decyzje, treść, konta zewnętrzne (Stripe, Netlify, Supabase dashboard).
+Od 2026-12-10 Gemini jest wstrzymany (brak limitów): tłumaczenia ES i research przejmuje Claude.
+Przegląd i merge PR-ów po zielonym CI robi Claude (decyzja Krystiana z 2026-12-10).
+
+**Kolejka (2026-12-10).** Codex: C3-3 → C3-2 → C4-1 i C4-8 → C4-3 i C4-10 → C6-4.
+VS Code: C4-6 i C4-12 (ceny z `netlify/functions/_contentStripeConfig.ts`), C4-7.
+Claude: C2-4, C3-5, przegląd PR-ów, produkty Stripe live po E2E z C6-4. Krystian: C3-4.
 
 Rozmiar: S ≈ do pół dnia agenta, M ≈ 1–2 dni, L ≈ 3+ dni.
 
@@ -55,7 +61,7 @@ Wspólne kryteria odbioru każdej podstrony (nie powtarzam ich w zadaniach):
 | C2-1 **P0** | Claude | M | Migracja z `schema-draft.sql` → `supabase/migrations/<ts>_add_content_library.sql` (+ seed słowników). Bucket `content-thumbs` | `pnpm test:db` zielone; `supabase db push` na prod dopiero po review Krystiana; advisor security bez nowych ostrzeżeń |
 | C2-2 **P0** | Claude | M | pgTAP `supabase/tests/database/content_access.test.sql` | przypadki: anon czyta darmowe `drill_contents`/`drill_assets`, nie czyta Premium; authenticated bez subskrypcji nie czyta Premium; `rondo_premium` czyta Premium rond, nie autów; `pass` czyta oba; `past_due` czyta; `canceled` nie; nikt poza service_role nie czyta `drill_editorial` i `subscribers`; draft niewidoczny; `saved_drills`/plany tylko własne; 4. plan Free → `plan_limit_reached`, z Premium przechodzi; authenticated nie może wstawić `entitlements` |
 | C2-3 | Claude | S | Typy TS z bazy (`supabase gen types`) do `packages/content/src/db.types.ts` | typy kompilują się w `apps/rondo`, `apps/auty`, `apps/web` |
-| C2-4 | Gemini → Claude | S | `label_es` dla wszystkich słowników (migracja danych) | żaden `label_es` nie jest pusty; Krystian zatwierdza w PR |
+| C2-4 | Claude | S | `label_es` dla wszystkich słowników (migracja danych) | żaden `label_es` nie jest pusty; Krystian zatwierdza w PR |
 
 ## C3. Import i diagramy
 
@@ -65,7 +71,7 @@ Wspólne kryteria odbioru każdej podstrony (nie powtarzam ich w zadaniach):
 | C3-2 **P0** | Codex | M | `scripts/content/import.ts` (`pnpm content:import --file … [--apply] [--reslug]`): walidacja, raport, upsert, kopiowanie diagramu z `projects`, tłumaczenia z `content/translations`, build hooki. GitHub Action `content-import.yml` (`workflow_dispatch`, sekrety `SUPABASE_SERVICE_ROLE_KEY`, `NETLIFY_BUILD_HOOK_RONDO`, `NETLIFY_BUILD_HOOK_AUTY`) | domyślnie `--dry-run`; drugi import tego samego pliku nic nie zmienia; klucz `service_role` nigdzie poza CI i `.env.content` (w `.gitignore`) |
 | C3-3 **P0** | Codex | L | `packages/board-svg`: `BoardDocument` → SVG (boisko, zawodnicy z numerami, piłka, strzałki podań przerywane, biegi ciągłe, strefy, numery kroków), tryb `setupOnly`, PNG dla OG (`@resvg/resvg-js` w Node) | testy snapshot na 3 dokumentach; działa bez DOM; wygląd jak diagramy na [R-Rondo] i [T-Aut] |
 | C3-4 **P0** | Krystian | S | Narysować R-001, A-001, A-002 w TMC Studio, wkleić linki, uzupełnić „Dostęp”, status „Gotowe”; pierwszy import `--dry-run`, potem `--apply` | 3 ćwiczenia w bazie, miniatury w buckecie |
-| C3-5 | Gemini | S/ćw. | Tłumaczenia EN i ES jako `content/translations/{code}.{en,es}.json` | schemat JSON z `packages/content` przechodzi; Krystian zatwierdza w review |
+| C3-5 | Claude | S/ćw. | Tłumaczenia EN i ES jako `content/translations/{code}.{en,es}.json` | schemat JSON z `packages/content` przechodzi; Krystian zatwierdza w review |
 
 ## C4. Strony publiczne
 
@@ -127,7 +133,7 @@ Throwinpedia (`apps/auty`):
 
 | ID | Kto | Zadanie | Kryteria odbioru |
 | --- | --- | --- | --- |
-| C8-1 **P0** | Krystian + Gemini | Treść minimum (D7) i tłumaczenia | liczby z D7 w statusie „Gotowe” |
+| C8-1 **P0** | Krystian + Claude | Treść minimum (D7) i tłumaczenia | liczby z D7 w statusie „Gotowe” |
 | C8-2 **P0** | Codex | QA: pełne E2E, Lighthouse ≥ 95 SEO/a11y, test „Premium nie w HTML” na wszystkich stronach Premium | raport w PR |
 | C8-3 **P0** | Krystian | Jedna prawdziwa płatność LIVE i zwrot; Search Console + sitemap dla 3 domen; cele Plausible | potwierdzenie w Dzienniku decyzji |
 | C8-4 | Claude | `CHANGELOG.md`, wersje, odhaczenie w checkliście launchu, aktualizacja `docs/INDEX.md` | |
