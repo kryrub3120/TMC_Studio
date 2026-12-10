@@ -1,5 +1,8 @@
 -- =====================================================================
 -- SZKIC SCHEMATU (NIE MIGRACJA)
+-- 2026-12-10: przeniesiony do supabase/migrations/20261210220000_add_content_library.sql
+-- (+ uprawnienia tabel i bucket content-thumbs). Źródłem prawdy jest migracja;
+-- ten plik zostaje tylko jako opis decyzji. Zmiany schematu = nowa migracja.
 -- Rondopedia, Throwinpedia i Tactics Made Clear: biblioteka ćwiczeń,
 -- konta, plany i dostęp Premium we wspólnym projekcie Supabase TMC.
 --
