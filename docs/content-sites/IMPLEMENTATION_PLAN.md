@@ -307,7 +307,7 @@ Produkty (nowe, ceny to PROPOZYCJA do decyzji D2):
 - Stan kodu z 2026-12-10: `create-checkout` przyjmuje tylko cztery ceny TMC (allowlista), a webhook dla nieznanej ceny
   rzuca błąd, więc nowych produktów nie da się kupić ani nie zepsują tieru, dopóki nie wejdą zmiany z C6-2/C6-3.
   Kolejność: najpierw wdrożony webhook z `entitlements`, potem nowe ceny w allowliście checkoutu.
-- `findActiveSubscriptionForCustomer` bierze pierwszą aktywną znaną subskrypcję; po dodaniu Passa trzeba wybierać
+- (Zrobione w C6-3: webhook liczy tier ze wszystkich subskrypcji.) Wcześniej `findActiveSubscriptionForCustomer` brał pierwszą aktywną znaną subskrypcję; po dodaniu Passa trzeba było wybierać
   najwyższy tier (`team` > `pro`), co jest częścią C6-3.
 - Portal Stripe: do konfiguracji portalu dodać nowe produkty (zmiana planu miesiąc/rok), inaczej pozwoli tylko anulować.
 

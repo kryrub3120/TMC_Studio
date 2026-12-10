@@ -2,14 +2,19 @@
  * Stripe Webhook Handler
  * TMC Studio - Netlify Function
  * 
- * Handles Stripe subscription events and updates user profiles in Supabase
- * 
+ * Handles Stripe subscription events and updates Supabase:
+ * - profiles.subscription_tier (TMC Studio: team > pro > free; the Pass counts as pro)
+ * - entitlements (Rondopedia / Throwinpedia Premium and the Pass)
+ *
+ * Every subscription event recalculates the customer from ALL of their Stripe subscriptions
+ * (syncCustomer), so the order and number of events do not matter.
+ *
  * Events handled:
  * - checkout.session.completed → New subscription
- * - customer.subscription.updated → Plan change
- * - customer.subscription.deleted → Cancellation
+ * - customer.subscription.created / updated / deleted → Plan change, cancellation
+ * - customer.subscription.trial_will_end → Trial ends in 3 days
  * - invoice.payment_succeeded → Renewal
- * - invoice.payment_failed → Payment issue
+ * - invoice.payment_failed → Payment issue (subscription goes past_due)
  * 
  * Features:
  * - Idempotency (INSERT-first claim with safe retry recovery)
@@ -20,7 +25,12 @@
 import type { Handler, HandlerEvent, HandlerContext } from '@netlify/functions';
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
-import { getTierFromPriceId } from './_stripeConfig';
+import { getBillingCycleFromPriceId, getTierFromPriceId } from './_stripeConfig';
+import {
+  CONTENT_PRICE_DETAILS,
+  CONTENT_PRODUCT_TMC_TIER,
+  type ContentProduct,
+} from './_contentStripeConfig';
 import { checkRateLimit } from './_rateLimit';
 
 // Environment variables
@@ -71,11 +81,65 @@ function getSubscriptionPriceId(subscription: Stripe.Subscription): string | nul
   return getPrimarySubscriptionItem(subscription)?.price?.id ?? null;
 }
 
-function getKnownPaidTier(subscription: Stripe.Subscription): Exclude<SubscriptionTier, 'free'> | null {
+type PaidTier = Exclude<SubscriptionTier, 'free'>;
+
+/** What a subscription sells, read from its primary price. */
+type SubscriptionPlan =
+  | { kind: 'tmc'; tier: PaidTier; cycle: 'monthly' | 'yearly' | null }
+  | { kind: 'content'; product: ContentProduct; cycle: 'monthly' | 'yearly' };
+
+/**
+ * Statuses that keep a paid TMC tier. past_due is included so a single failed renewal
+ * does not drop a paying customer to Free while Stripe retries the card; Stripe moves
+ * the subscription to canceled/unpaid when retries run out. Same set as has_library_access().
+ */
+const TIER_GRANTING_STATUSES: ReadonlySet<Stripe.Subscription.Status> = new Set([
+  'active',
+  'trialing',
+  'past_due',
+]);
+
+const TIER_RANK: Record<PaidTier, number> = { pro: 1, team: 2 };
+
+function getSubscriptionPlan(subscription: Stripe.Subscription): SubscriptionPlan | null {
   const priceId = getSubscriptionPriceId(subscription);
   if (!priceId) return null;
-  const tier = getTierFromPriceId(priceId);
-  return tier === 'free' ? null : tier;
+
+  const tmcTier = getTierFromPriceId(priceId);
+  if (tmcTier !== 'free') {
+    return { kind: 'tmc', tier: tmcTier, cycle: getBillingCycleFromPriceId(priceId) };
+  }
+
+  const content = CONTENT_PRICE_DETAILS[priceId];
+  if (content) {
+    return { kind: 'content', product: content.product, cycle: content.cycle };
+  }
+
+  return null;
+}
+
+/** TMC Studio tier a plan grants: TMC Pro/Team directly, the Pass as Pro, library Premium none. */
+function getPlanTier(plan: SubscriptionPlan | null): PaidTier | null {
+  if (!plan) return null;
+  if (plan.kind === 'tmc') return plan.tier;
+  return CONTENT_PRODUCT_TMC_TIER[plan.product];
+}
+
+function getCustomerId(subscription: Stripe.Subscription): string {
+  const customer = subscription.customer;
+  return typeof customer === 'string' ? customer : customer.id;
+}
+
+function toIso(seconds: number | null | undefined): string | null {
+  return typeof seconds === 'number' ? new Date(seconds * 1000).toISOString() : null;
+}
+
+function getOptionalPeriodEnd(subscription: Stripe.Subscription): string | null {
+  try {
+    return getSubscriptionPeriodEnd(subscription).toISOString();
+  } catch {
+    return null;
+  }
 }
 
 function calculatePeriodEndFromStartAndPrice(subscription: Stripe.Subscription): number | null {
@@ -149,65 +213,161 @@ async function retrieveSubscription(subscriptionId: string): Promise<Stripe.Subs
   });
 }
 
-async function findActiveSubscriptionForCustomer(customerId: string): Promise<Stripe.Subscription | null> {
+async function listCustomerSubscriptions(customerId: string): Promise<Stripe.Subscription[]> {
   const subscriptions = await stripe.subscriptions.list({
     customer: customerId,
     status: 'all',
-    limit: 20,
+    limit: 100,
     expand: ['data.items.data.price'],
   });
-
-  return subscriptions.data.find((subscription) =>
-    isActivePaidStatus(subscription.status) && getKnownPaidTier(subscription) !== null
-  ) ?? null;
+  return subscriptions.data;
 }
 
-async function syncSubscriptionToProfile(
-  subscription: Stripe.Subscription,
-  preferredUserId?: string | null
-): Promise<void> {
-  const customerId = subscription.customer as string;
-  if (!getSubscriptionPriceId(subscription)) {
-    throw new Error(`No price ID found in subscription ${subscription.id}`);
-  }
+/**
+ * Pick the subscription that decides the TMC tier: highest tier wins (team > pro),
+ * then the one paid furthest ahead. Returns null when nothing grants a paid tier.
+ */
+function pickTierSubscription(
+  subscriptions: Stripe.Subscription[]
+): { subscription: Stripe.Subscription; tier: PaidTier } | null {
+  let best: { subscription: Stripe.Subscription; tier: PaidTier; periodEnd: number } | null = null;
 
-  const tier = getKnownPaidTier(subscription);
-  if (!tier) {
-    throw new Error(`Unknown paid Stripe price ID for subscription ${maskId(subscription.id)}`);
-  }
+  for (const subscription of subscriptions) {
+    if (!TIER_GRANTING_STATUSES.has(subscription.status)) continue;
+    const tier = getPlanTier(getSubscriptionPlan(subscription));
+    if (!tier) continue;
 
-  if (!isActivePaidStatus(subscription.status)) {
-    console.log(`Subscription ${maskId(subscription.id)} is ${subscription.status}; skipping paid sync`);
-    return;
-  }
-
-  const expiresAt = getSubscriptionPeriodEnd(subscription);
-
-  if (preferredUserId) {
-    await updateUserById(preferredUserId, customerId, tier, expiresAt);
-    if (tier === 'team') {
-      await ensureTeamForUser(preferredUserId, customerId);
+    const periodEndIso = getOptionalPeriodEnd(subscription);
+    const periodEnd = periodEndIso ? Date.parse(periodEndIso) : 0;
+    if (
+      !best ||
+      TIER_RANK[tier] > TIER_RANK[best.tier] ||
+      (TIER_RANK[tier] === TIER_RANK[best.tier] && periodEnd > best.periodEnd)
+    ) {
+      best = { subscription, tier, periodEnd };
     }
-    return;
   }
 
-  const profile = await updateUserByCustomerId(customerId, tier, expiresAt);
-  if (tier === 'team') {
-    await ensureTeamForUser(profile.id, customerId);
-  }
+  return best ? { subscription: best.subscription, tier: best.tier } : null;
 }
 
-async function downgradeCustomerToFreeIfNoActiveSubscription(customerId: string): Promise<void> {
-  const activeSubscription = await findActiveSubscriptionForCustomer(customerId);
-  if (activeSubscription) {
-    console.log(
-      `Skipping downgrade for customer ${maskId(customerId)}; active known subscription ${maskId(activeSubscription.id)} still exists`
-    );
-    await syncSubscriptionToProfile(activeSubscription);
-    return;
+/**
+ * Find the Supabase user for a Stripe customer.
+ * Order: client_reference_id from checkout, stored stripe_customer_id, then the Stripe customer's e-mail.
+ */
+async function resolveUserId(customerId: string, preferredUserId?: string | null): Promise<string> {
+  if (preferredUserId) return preferredUserId;
+
+  const { data: profile, error } = await supabase
+    .from('profiles')
+    .select('id')
+    .eq('stripe_customer_id', customerId)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (profile) return profile.id as string;
+
+  console.warn(`User not found for customer ${maskId(customerId)}, trying email lookup...`);
+
+  const customer = await stripe.customers.retrieve(customerId);
+  if (customer.deleted) {
+    throw new Error('Customer deleted in Stripe');
+  }
+  const email = customer.email;
+  if (!email) {
+    throw new Error('No email found for customer');
   }
 
-  await updateUserByCustomerId(customerId, 'free', null);
+  const { data: profileByEmail, error: emailError } = await supabase
+    .from('profiles')
+    .select('id')
+    .eq('email', email)
+    .maybeSingle();
+
+  if (emailError) throw emailError;
+  if (!profileByEmail) {
+    throw new Error(`User not found for customer ${maskId(customerId)} (email lookup)`);
+  }
+
+  return profileByEmail.id as string;
+}
+
+/** Write one content-library subscription to entitlements (upsert by stripe_subscription_id). */
+async function upsertEntitlement(
+  userId: string,
+  subscription: Stripe.Subscription,
+  plan: Extract<SubscriptionPlan, { kind: 'content' }>
+): Promise<void> {
+  const { error } = await supabase
+    .from('entitlements')
+    .upsert(
+      {
+        user_id: userId,
+        product: plan.product,
+        status: subscription.status,
+        stripe_subscription_id: subscription.id,
+        stripe_price_id: getSubscriptionPriceId(subscription),
+        billing_cycle: plan.cycle,
+        trial_end: toIso(subscription.trial_end),
+        current_period_end: getOptionalPeriodEnd(subscription),
+        cancel_at_period_end: subscription.cancel_at_period_end ?? false,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'stripe_subscription_id' }
+    );
+
+  if (error) throw error;
+  console.log(`Entitlement ${plan.product} for user ${maskId(userId)} is ${subscription.status}`);
+}
+
+/**
+ * Recalculate everything a Stripe customer is entitled to from ALL of their subscriptions:
+ * - every content-library subscription (Rondopedia/Throwinpedia Premium, Pass) → entitlements row;
+ * - profiles.subscription_tier = team > pro (TMC Pro or Pass) > free.
+ *
+ * Working from the full list (not from the single event) keeps a paid TMC Pro when a Pass is
+ * cancelled, and is safe against events arriving out of order or twice.
+ *
+ * If the customer has never had a subscription that affects the TMC tier (only library Premium,
+ * or prices this backend does not know), subscription_tier is left alone, so a tier set by hand
+ * (e.g. a complimentary Pro) is not wiped by buying a library.
+ */
+async function syncCustomer(customerId: string, preferredUserId?: string | null): Promise<void> {
+  const subscriptions = await listCustomerSubscriptions(customerId);
+  const userId = await resolveUserId(customerId, preferredUserId);
+
+  let hasTierSubscription = false;
+  for (const subscription of subscriptions) {
+    const plan = getSubscriptionPlan(subscription);
+    if (!plan) {
+      console.log(`Ignoring subscription ${maskId(subscription.id)} with an unknown price`);
+      continue;
+    }
+    if (getPlanTier(plan)) hasTierSubscription = true;
+    if (plan.kind === 'content') {
+      await upsertEntitlement(userId, subscription, plan);
+    }
+  }
+
+  const profileUpdate: Record<string, string | null> = { stripe_customer_id: customerId };
+  const best = pickTierSubscription(subscriptions);
+  if (hasTierSubscription) {
+    profileUpdate.subscription_tier = best?.tier ?? 'free';
+    profileUpdate.subscription_expires_at = best ? getSubscriptionPeriodEnd(best.subscription).toISOString() : null;
+  }
+
+  const { error } = await supabase.from('profiles').update(profileUpdate).eq('id', userId);
+  if (error) throw error;
+
+  if (hasTierSubscription) {
+    console.log(
+      `User ${maskId(userId)} tier ${profileUpdate.subscription_tier} (expires: ${profileUpdate.subscription_expires_at ?? 'never'})`
+    );
+  }
+
+  if (best?.tier === 'team') {
+    await ensureTeamForUser(userId, customerId);
+  }
 }
 
 /**
@@ -321,133 +481,6 @@ async function markEventError(eventId: string, errorMessage: string): Promise<vo
 }
 
 /**
- * Update user subscription by user ID (direct lookup - most reliable)
- */
-async function updateUserById(
-  userId: string,
-  customerId: string,
-  tier: SubscriptionTier,
-  expiresAt: Date | null
-): Promise<void> {
-  const { error } = await supabase
-    .from('profiles')
-    .update({
-      subscription_tier: tier,
-      subscription_expires_at: expiresAt?.toISOString() ?? null,
-      stripe_customer_id: customerId, // Store for future lookups
-    })
-    .eq('id', userId);
-
-  if (error) {
-    throw error;
-  }
-
-  console.log(`Updated user ${maskId(userId)} to ${tier} (expires: ${expiresAt?.toISOString() ?? 'never'})`);
-}
-
-/**
- * Update user subscription by Stripe customer ID (fallback)
- */
-async function updateUserByCustomerId(
-  customerId: string,
-  tier: SubscriptionTier,
-  expiresAt: Date | null
-): Promise<{ id: string }> {
-  // Try customer ID lookup first
-  const { data: profile, error: selectError } = await supabase
-    .from('profiles')
-    .select('id')
-    .eq('stripe_customer_id', customerId)
-    .single();
-
-  if (profile) {
-    const { error: updateError } = await supabase
-      .from('profiles')
-      .update({
-        subscription_tier: tier,
-        subscription_expires_at: expiresAt?.toISOString() ?? null,
-      })
-      .eq('id', profile.id);
-
-    if (updateError) {
-      throw updateError;
-    }
-
-    console.log(`Updated user ${maskId(profile.id)} to ${tier} (via customer ID)`);
-    return profile;
-  }
-
-  // Fallback: lookup by email from Stripe
-  console.warn(`User not found for customer ${maskId(customerId)}, trying email lookup...`);
-  
-  const customer = await stripe.customers.retrieve(customerId);
-  if (customer.deleted) {
-    throw new Error('Customer deleted in Stripe');
-  }
-  
-  const email = customer.email;
-  if (!email) {
-    throw new Error('No email found for customer');
-  }
-  
-  const { data: profileByEmail, error: emailError } = await supabase
-    .from('profiles')
-    .select('id')
-    .eq('email', email)
-    .single();
-  
-  if (emailError || !profileByEmail) {
-    throw new Error(`User not found for email: ${email}`);
-  }
-  
-  // Update with customer ID for future lookups
-  const { error: updateError } = await supabase
-    .from('profiles')
-    .update({
-      subscription_tier: tier,
-      subscription_expires_at: expiresAt?.toISOString() ?? null,
-      stripe_customer_id: customerId,
-    })
-    .eq('id', profileByEmail.id);
-
-  if (updateError) {
-    throw updateError;
-  }
-  
-  console.log(`Updated user ${maskId(profileByEmail.id)} to ${tier} (via email fallback)`);
-  return profileByEmail;
-}
-
-/**
- * Handle checkout.session.completed event
- * Uses client_reference_id as PRIMARY lookup method
- */
-async function handleCheckoutCompleted(session: Stripe.Checkout.Session): Promise<void> {
-  console.log('Processing checkout session:', maskId(session.id));
-
-  const subscriptionId = session.subscription as string;
-  const userId = session.client_reference_id; // Supabase user ID (from PR-PAY-2)
-
-  if (!subscriptionId) {
-    console.log('No subscription in session, skipping');
-    return;
-  }
-
-  const subscription = await retrieveSubscription(subscriptionId);
-
-  // PRIMARY: Direct user ID lookup (most reliable)
-  if (userId) {
-    console.log(`Using client_reference_id for user lookup: ${maskId(userId)}`);
-    await syncSubscriptionToProfile(subscription, userId);
-    return;
-  }
-
-  // FALLBACK: Customer ID or email lookup (for older sessions without client_reference_id)
-  console.log('No client_reference_id, falling back to customer lookup');
-  await syncSubscriptionToProfile(subscription);
-}
-
-/**
  * Create a team + team_members row for Club Premium checkout.
  * Idempotent — checks stripe_customer_id before creating.
  */
@@ -514,67 +547,71 @@ async function ensureTeamForUser(userId: string, customerId: string): Promise<vo
 }
 
 /**
- * Handle subscription updates
+ * Handle checkout.session.completed event
+ * Uses client_reference_id (Supabase user ID set by create-checkout) as the primary lookup.
  */
-async function handleSubscriptionUpdated(subscription: Stripe.Subscription): Promise<void> {
-  console.log('Processing subscription update:', maskId(subscription.id));
+async function handleCheckoutCompleted(session: Stripe.Checkout.Session): Promise<void> {
+  console.log('Processing checkout session:', maskId(session.id));
 
-  const customerId = subscription.customer as string;
-  
-  // Check subscription status
-  if (isActivePaidStatus(subscription.status)) {
-    await syncSubscriptionToProfile(subscription);
-  } else if (subscription.status === 'canceled' || subscription.status === 'unpaid') {
-    await downgradeCustomerToFreeIfNoActiveSubscription(customerId);
+  const subscriptionId = typeof session.subscription === 'string'
+    ? session.subscription
+    : session.subscription?.id;
+
+  if (!subscriptionId) {
+    console.log('No subscription in session, skipping');
+    return;
   }
+
+  const customerId = typeof session.customer === 'string'
+    ? session.customer
+    : session.customer?.id ?? getCustomerId(await retrieveSubscription(subscriptionId));
+
+  await syncCustomer(customerId, session.client_reference_id);
+}
+
+/** customer.subscription.created / updated / deleted */
+async function handleSubscriptionChanged(subscription: Stripe.Subscription): Promise<void> {
+  console.log(`Processing subscription ${maskId(subscription.id)} (${subscription.status})`);
+  await syncCustomer(getCustomerId(subscription));
 }
 
 /**
- * Handle subscription deletion (cancellation)
+ * customer.subscription.trial_will_end (3 days before the trial ends).
+ * TODO(C6-5): send the Postmark "trial ends in 3 days" e-mail (template 3 in IMPLEMENTATION_PLAN §10).
  */
-async function handleSubscriptionDeleted(subscription: Stripe.Subscription): Promise<void> {
-  console.log('Processing subscription deletion:', maskId(subscription.id));
-
-  const customerId = subscription.customer as string;
-  await downgradeCustomerToFreeIfNoActiveSubscription(customerId);
+async function handleTrialWillEnd(subscription: Stripe.Subscription): Promise<void> {
+  console.log(`Trial ends soon for subscription ${maskId(subscription.id)} (${toIso(subscription.trial_end) ?? 'unknown'})`);
+  await syncCustomer(getCustomerId(subscription));
 }
 
-/**
- * Handle successful invoice payment
- */
+/** invoice.payment_succeeded: renewal → refresh period end and access. */
 async function handleInvoicePaid(invoice: Stripe.Invoice): Promise<void> {
   console.log('Processing paid invoice:', maskId(invoice.id));
 
   const customerId = invoice.customer as string;
-  const amount = invoice.amount_paid / 100;
-  
-  console.log(`Invoice paid: ${amount} ${invoice.currency?.toUpperCase()} from customer ${maskId(customerId)}`);
+  console.log(`Invoice paid: ${invoice.amount_paid / 100} ${invoice.currency?.toUpperCase()} from customer ${maskId(customerId)}`);
 
-  const subscriptionId = getSubscriptionIdFromInvoice(invoice as StripeInvoiceWithSubscription);
-  const subscription = subscriptionId
-    ? await retrieveSubscription(subscriptionId)
-    : await findActiveSubscriptionForCustomer(customerId);
-
-  if (!subscription) {
-    console.log(`No active known subscription found for paid invoice ${maskId(invoice.id)}; skipping entitlement sync`);
+  if (!getSubscriptionIdFromInvoice(invoice as StripeInvoiceWithSubscription)) {
+    console.log(`Invoice ${maskId(invoice.id)} is not for a subscription; skipping entitlement sync`);
     return;
   }
 
-  await syncSubscriptionToProfile(subscription);
+  await syncCustomer(customerId);
 }
 
 /**
- * Handle failed invoice payment
+ * invoice.payment_failed: Stripe retries the card; the subscription becomes past_due,
+ * which keeps access for a short grace period (see has_library_access()).
+ * TODO(C6-5): send the Postmark "payment failed" e-mail (template 4).
  */
 async function handleInvoiceFailed(invoice: Stripe.Invoice): Promise<void> {
   console.log('Processing failed invoice:', maskId(invoice.id));
 
-  // Log the failure - Stripe will retry automatically
   const customerId = invoice.customer as string;
   console.warn(`Payment failed for customer ${maskId(customerId)}, attempt ${invoice.attempt_count}`);
-  
-  // Optional: Send notification email via Postmark/Resend
-  // await sendPaymentFailedEmail(customerId, invoice);
+
+  if (!getSubscriptionIdFromInvoice(invoice as StripeInvoiceWithSubscription)) return;
+  await syncCustomer(customerId);
 }
 
 /**
@@ -671,12 +708,14 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
         await handleCheckoutCompleted(stripeEvent.data.object as Stripe.Checkout.Session);
         break;
 
+      case 'customer.subscription.created':
       case 'customer.subscription.updated':
-        await handleSubscriptionUpdated(stripeEvent.data.object as Stripe.Subscription);
+      case 'customer.subscription.deleted':
+        await handleSubscriptionChanged(stripeEvent.data.object as Stripe.Subscription);
         break;
 
-      case 'customer.subscription.deleted':
-        await handleSubscriptionDeleted(stripeEvent.data.object as Stripe.Subscription);
+      case 'customer.subscription.trial_will_end':
+        await handleTrialWillEnd(stripeEvent.data.object as Stripe.Subscription);
         break;
 
       case 'invoice.payment_succeeded':
@@ -715,9 +754,11 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
 
 export {
   claimEvent,
+  getSubscriptionPlan,
   getSubscriptionIdFromInvoice,
   getSubscriptionPeriodEnd,
   getSubscriptionPriceId,
   handler,
   isActivePaidStatus,
+  pickTierSubscription,
 };
