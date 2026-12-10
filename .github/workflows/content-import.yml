@@ -1,0 +1,57 @@
+name: Content import
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: Path to the sheet CSV in the repository
+        required: true
+        type: string
+      apply:
+        description: Write changes and trigger Netlify builds
+        type: boolean
+        default: false
+      reslug:
+        description: Change published slugs and retain aliases
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: content-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '9.15.0'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Import library
+        env:
+          IMPORT_FILE: ${{ inputs.file }}
+          IMPORT_APPLY: ${{ inputs.apply }}
+          IMPORT_RESLUG: ${{ inputs.reslug }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NETLIFY_BUILD_HOOK_RONDO: ${{ secrets.NETLIFY_BUILD_HOOK_RONDO }}
+          NETLIFY_BUILD_HOOK_AUTY: ${{ secrets.NETLIFY_BUILD_HOOK_AUTY }}
+        run: |
+          file=$(realpath -- "$IMPORT_FILE")
+          [[ "$file" == "$GITHUB_WORKSPACE/"*.csv && -f "$file" ]]
+          args=(--file "$file")
+          if [[ "$IMPORT_APPLY" == true ]]; then args+=(--apply); fi
+          if [[ "$IMPORT_RESLUG" == true ]]; then args+=(--reslug); fi
+          pnpm content:import "${args[@]}"

@@ -17,6 +17,7 @@
     "test": "turbo run test",
     "test:billing": "pnpm --dir apps/web exec vitest --root ../.. run netlify/functions/__tests__/billing.security.test.ts",
     "test:functions": "pnpm --dir apps/web exec vitest --root ../.. run netlify/functions/__tests__/*.test.ts scripts/__tests__/*.test.ts",
+    "content:import": "turbo run build --filter=@tmc/content-import^... && node --env-file-if-exists=.env.content --experimental-strip-types scripts/content/import.ts",
     "check:bundle-secrets": "node scripts/check-bundle-secrets.mjs",
     "verify": "pnpm test && pnpm test:functions && pnpm typecheck && pnpm build && pnpm lint && pnpm e2e",
     "clean": "turbo run clean && rm -rf node_modules",
