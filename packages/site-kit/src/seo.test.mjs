@@ -24,12 +24,11 @@ const pages = getPrerenderPages(site, [{
 }]);
 
 describe('build metadata', () => {
-  it('puts reciprocal alternates and lastmod in the sitemap for dynamic pages', () => {
+  it('includes published dynamic translations and lastmod in the sitemap', () => {
     const sitemap = buildSitemap(pages);
     expect(sitemap).toContain('<loc>https://rondopedia.com/rondos/keep-ball/</loc>');
     expect(sitemap).toContain('<loc>https://rondopedia.com/pl/ronda/utrzymaj-pilke/</loc>');
     expect(sitemap).toContain('<lastmod>2026-12-10T11:15:00.000Z</lastmod>');
-    expect(sitemap.match(/hreflang="pl" href="https:\/\/rondopedia\.com\/pl\/ronda\/utrzymaj-pilke\//g)).toHaveLength(2);
     expect(sitemap).not.toContain('/es/rondos/');
     expect(sitemap).not.toContain('/account');
   });
@@ -40,6 +39,10 @@ describe('build metadata', () => {
     expect(buildSeoHead(site, account)).toContain('content="noindex,nofollow"');
     expect(account.canonical).toBe('https://rondopedia.com/pl/account');
     expect(account.alternates).toEqual([]);
+    const polish = buildSeoHead(site, pages[4]);
+    expect(polish).toContain('hreflang="en" href="https://rondopedia.com/rondos/keep-ball/"');
+    expect(polish).toContain('hreflang="x-default" href="https://rondopedia.com/rondos/keep-ball/"');
+    expect(polish).not.toContain('hreflang="es"');
   });
 
   it('blocks technical route prefixes in each language', () => {
