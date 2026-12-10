@@ -68,6 +68,18 @@ describe('DOM-free board rendering', () => {
     expect(svg).not.toContain('https://');
   });
 
+  it('normalizes malformed optional numbers in persisted board JSON', () => {
+    const board = diagram('plain', rondo);
+    const raw = JSON.parse(JSON.stringify(board));
+    raw.pitchConfig.padding = 'invalid padding';
+    raw.steps[0].elements[1].radius = 'invalid radius';
+    raw.steps[0].elements.at(-1).curveControl = { x: 'invalid control', y: 30 };
+    const svg = renderBoardSvg(raw, { stepIndex: 0 });
+    expect(svg).not.toMatch(/invalid|NaN/);
+    expect(svg).toContain('viewBox="0 0 680 510"');
+    expect(svg).toContain('Q0 30');
+  });
+
   it('rasterizes a 1200×630 PNG in Node', () => {
     const png = renderBoardOgPng(diagram('half', rondo), { library: 'throwin', setupOnly: true });
     expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
