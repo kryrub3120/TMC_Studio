@@ -32,8 +32,15 @@ export interface SiteConfig {
   id: string;
   /** Production domain without protocol, e.g. "rondopedia.com". */
   domain: string;
-  /** Brand name shown in the header. */
+  /** Brand name, e.g. "Rondopedia". */
   name: string;
+  /**
+   * The name split for the wordmark: the second part is drawn in the brand colour,
+   * e.g. ["Rondo", "pedia"]. Joined, it must equal `name`.
+   */
+  wordmark: [string, string];
+  /** Path of the brand mark (square SVG on navy) in the site's public folder, e.g. "/logo-mark.svg". */
+  logoMark: string;
   contactEmail: string;
   copy: Record<SiteLanguage, SiteCopy>;
 }

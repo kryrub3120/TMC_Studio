@@ -1,12 +1,17 @@
 @import '@tmc/site-kit/styles.css';
 
-/* Throwinpedia accent; everything else comes from the TMC design tokens. */
+/* Throwinpedia brand v2 (design canvas, "Marka"); everything else comes from the TMC design tokens. */
 :root {
-  --color-accent: #2563EB;
-  --color-accent-hover: #1D4ED8;
+  --color-accent: #2B5BFF;
+  --color-accent-hover: #1F48E0;
+  /* #2B5BFF on white has contrast 5.2:1, so it doubles as the text colour. */
+  --color-accent-text: #2B5BFF;
+  --color-accent-ink: #FFFFFF;
 }
 
 .dark {
-  --color-accent: #3B82F6;
-  --color-accent-hover: #2563EB;
+  --color-accent: #8FA8FF;
+  --color-accent-hover: #6F8CFF;
+  --color-accent-text: #8FA8FF;
+  --color-accent-ink: #0B1220;
 }

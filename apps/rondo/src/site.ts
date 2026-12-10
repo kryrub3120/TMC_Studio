@@ -4,6 +4,8 @@ export const site: SiteConfig = {
   id: 'rondopedia',
   domain: 'rondopedia.com',
   name: 'Rondopedia',
+  wordmark: ['Rondo', 'pedia'],
+  logoMark: '/logo-mark.svg',
   contactEmail: 'support@tacticsmadeclear.store',
   copy: {
     en: {

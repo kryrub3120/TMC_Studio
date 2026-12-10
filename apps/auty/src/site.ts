@@ -4,6 +4,8 @@ export const site: SiteConfig = {
   id: 'throwinpedia',
   domain: 'throwinpedia.com',
   name: 'Throwinpedia',
+  wordmark: ['Throwin', 'pedia'],
+  logoMark: '/logo-mark.svg',
   contactEmail: 'support@tacticsmadeclear.store',
   copy: {
     en: {
