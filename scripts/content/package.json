@@ -1,0 +1,22 @@
+{
+  "name": "@tmc/content-import",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . --ext ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.90.1",
+    "@tmc/board-svg": "workspace:*",
+    "@tmc/content": "workspace:*",
+    "@tmc/core": "workspace:*",
+    "csv-parse": "^6.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0",
+    "vitest": "^3.2.6"
+  }
+}
