@@ -5,17 +5,44 @@
  * mirrored in apps/web and packages/ui and checked by the "Stripe Config Consistency" tests.
  * These prices are sold only on the content sites and the store.
  *
- * STATUS: empty until the products are created in Stripe (task C6-1 in
- * docs/content-sites/TASKS.md). Price IDs are public, so they belong here, not in env vars.
- * Until a price is listed here, the webhook ignores subscriptions that use it.
+ * Price IDs are public, so they belong here, not in env vars. Test-mode (Sandbox) and live
+ * prices have different IDs; the set in use follows STRIPE_SECRET_KEY (sk_test_… → test).
+ * A price that is not listed for the current mode is ignored by the webhook and refused
+ * by create-checkout ("Product not available yet").
+ *
+ * Every price is multi-currency (PLN default, EUR and USD as currency options):
+ *   rondo_premium / throwin_premium: 19 PLN · 4.99 EUR · 4.99 USD per month; 190 PLN · 49 EUR · 49 USD per year
+ *   pass:                             49 PLN · 11.99 EUR · 11.99 USD per month; 490 PLN · 119 EUR · 119 USD per year
  */
 
 export type ContentProduct = 'rondo_premium' | 'throwin_premium' | 'pass';
 export type ContentBillingCycle = 'monthly' | 'yearly';
+type ContentPriceDetails = Record<string, { product: ContentProduct; cycle: ContentBillingCycle }>;
 
-export const CONTENT_PRICE_DETAILS: Record<string, { product: ContentProduct; cycle: ContentBillingCycle }> = {
-  // C6-1: add one entry per price, e.g.
-  // ['price_…']: { product: 'rondo_premium', cycle: 'monthly' },
+/** Stripe Sandbox (test mode), created 2026-12-10 (task C6-1). */
+export const CONTENT_PRICE_DETAILS_TEST: ContentPriceDetails = {
+  price_1UlFrZANogcZdSR3ub1pWxyk: { product: 'rondo_premium', cycle: 'monthly' },
+  price_1UlFrZANogcZdSR3WQm1s3pf: { product: 'rondo_premium', cycle: 'yearly' },
+  price_1UlFt3ANogcZdSR3GQcbUQIa: { product: 'throwin_premium', cycle: 'monthly' },
+  price_1UlFt3ANogcZdSR3qXsBbIVn: { product: 'throwin_premium', cycle: 'yearly' },
+  price_1UlFtxANogcZdSR3i52VdNOo: { product: 'pass', cycle: 'monthly' },
+  price_1UlFtxANogcZdSR35qEAR3OP: { product: 'pass', cycle: 'yearly' },
+};
+
+/** Live mode: empty until the products are copied to live (C6-1, after the test-mode E2E in C6-4). */
+export const CONTENT_PRICE_DETAILS_LIVE: ContentPriceDetails = {};
+
+export function isStripeTestKey(secretKey: string | undefined): boolean {
+  return !!secretKey && /^(sk|rk)_test_/.test(secretKey);
+}
+
+export function selectContentPriceDetails(secretKey: string | undefined): ContentPriceDetails {
+  return isStripeTestKey(secretKey) ? CONTENT_PRICE_DETAILS_TEST : CONTENT_PRICE_DETAILS_LIVE;
+}
+
+/** Prices for the Stripe mode of this deployment (a copy, so tests can change it safely). */
+export const CONTENT_PRICE_DETAILS: ContentPriceDetails = {
+  ...selectContentPriceDetails(process.env.STRIPE_SECRET_KEY),
 };
 
 /** The Pass includes TMC Studio Pro; the two library products do not change the TMC tier. */
