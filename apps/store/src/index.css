@@ -323,3 +323,41 @@
   .comparison-card th:first-child { width: 42%; }
   .pass-club a { margin-left: 0; }
 }
+
+.legal-draft { border-bottom: 1px solid #f1d49b; background: #fdf5e4; color: #78470a; font-size: .9rem; }
+.legal-draft > p { padding-block: .65rem; }
+.legal-page { padding-block: clamp(2.4rem, 4vw, 3.25rem) 4.5rem; }
+.legal-page .store-section-intro { max-width: 46rem; }
+.legal-version { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: 1rem; color: #475569; font-size: .9rem; }
+.legal-version time { margin-left: .25rem; }
+.legal-translation { margin-top: .75rem; color: #475569; }
+.legal-layout { display: grid; grid-template-columns: minmax(0, 15.6rem) minmax(0, 49rem); align-items: start; gap: clamp(1.7rem, 4vw, 2.5rem); margin-top: 1.75rem; }
+.legal-nav { display: grid; gap: .3rem; }
+.legal-nav a { display: block; padding: .7rem .85rem; border-radius: .75rem; background: var(--store-soft); font-weight: 650; }
+.legal-nav a:hover { background: var(--store-mint-soft); }
+.legal-nav a[aria-current="page"] { color: #fff; background: var(--store-navy); }
+.legal-summary { margin: 1.6rem 0; padding: 1.4rem 1.5rem; border-radius: 1.25rem; background: var(--store-mint-soft); }
+.legal-summary ul { display: grid; gap: .42rem; margin-top: .8rem; }
+.legal-summary li { display: flex; gap: .7rem; }
+.legal-summary li span { color: var(--color-accent-text); font-weight: 800; }
+.legal-section { display: grid; gap: .65rem; border-top: 1px solid #dae3ef; padding: 1.25rem 0 1.5rem; color: #37455b; line-height: 1.67; }
+.legal-section h3 { color: #0b1220; font-size: 1.2rem; }
+.legal-section h4 { color: #0b1220; font-weight: 750; }
+.legal-section ul { padding-left: 1.3rem; list-style: disc; }
+.legal-section a { color: var(--color-accent-text); text-decoration: underline; text-underline-offset: .15em; }
+.legal-print { padding-top: .6rem; border-top: 1px solid #dae3ef; }
+.legal-print [hidden] { display: none; }
+
+@media (max-width: 767px) {
+  .legal-layout { grid-template-columns: minmax(0, 1fr); }
+  .legal-nav { display: flex; flex-wrap: wrap; }
+  .legal-nav a { padding-inline: .65rem; font-size: .88rem; }
+  .legal-summary { padding: 1.2rem; }
+}
+
+@media print {
+  .store > header, .store > footer, .store > nav, .legal-nav, .legal-print { display: none; }
+  .legal-layout { display: block; }
+  .legal-page { width: auto; padding-block: 1rem; }
+  .legal-section h3 { break-after: avoid; }
+}

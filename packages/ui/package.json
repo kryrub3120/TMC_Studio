@@ -10,6 +10,14 @@
     ".": {
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
+    },
+    "./legal-details": {
+      "import": "./dist/legal-details.js",
+      "types": "./dist/legal-details.d.ts"
+    },
+    "./legal-locales": {
+      "import": "./dist/legal-locales.js",
+      "types": "./dist/legal-locales.d.ts"
     }
   },
   "files": ["dist"],

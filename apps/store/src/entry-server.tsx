@@ -2,7 +2,8 @@ import { SITE_LANGUAGES, type PageTranslations, type SiteRoute } from '@tmc/site
 import { site } from './config';
 import { StoreAbout } from './StoreAbout';
 import { StorePass } from './StorePass';
-import { aboutCopy, author, pricingCopy } from './site';
+import { legalDocumentInfo, StoreLegal } from './StoreLegal';
+import { aboutCopy, author, legalDocuments, legalVersion, pricingCopy } from './site';
 
 export { getPrerenderPages, renderPage, renderPrerenderPage, renderNotFoundPage } from '@tmc/site-kit/server';
 export { SITE_LANGUAGES, PRIVATE_PATHS, pathForRoute } from '@tmc/site-kit';
@@ -28,4 +29,19 @@ for (const language of SITE_LANGUAGES) {
   };
 }
 
-export const pageTranslations = [about, pass];
+const legalPages = legalDocuments.map((document) => {
+  const translations: PageTranslations = {};
+  for (const language of SITE_LANGUAGES) {
+    const { title, excerpts } = legalDocumentInfo(language, document);
+    translations[language] = {
+      route: { name: 'legal', document },
+      title: `${title} | ${site.name}`,
+      description: excerpts[0],
+      lastModified: legalVersion,
+      content: <StoreLegal site={site} language={language} document={document} />,
+    };
+  }
+  return translations;
+});
+
+export const pageTranslations = [about, pass, ...legalPages];

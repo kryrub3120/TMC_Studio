@@ -1,5 +1,5 @@
 export * from './components/SiteNavigation';
-export { SiteChrome, languageLinksFor } from './components/SiteChrome';
+export { SiteChrome, languageLinksFor, LEGAL_PATHS } from './components/SiteChrome';
 export { PricingPage } from './components/PricingPage';
 export { NotFoundPage } from './components/NotFoundPage';
 export { DrillCard } from './components/DrillCard';
