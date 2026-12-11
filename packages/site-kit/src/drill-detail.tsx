@@ -103,6 +103,13 @@ export function DrillVideo({ url, label }: { url: string; label: string }) {
   return <a className="kit-button kit-button-outline" href={url}>{label}</a>;
 }
 
+/** Opens a saved training plan as a TMC Studio session (same account, decision D6). */
+export function planStudioUrl(id: string, language: SiteLanguage, source: string): string {
+  const url = new URL(`/import/plan/${encodeURIComponent(id)}`, 'https://tmcstudio.app');
+  url.search = new URLSearchParams({ lang: language, utm_source: source }).toString();
+  return url.href;
+}
+
 export function drillStudioUrl(code: string, language: SiteLanguage, source: string): string {
   const url = new URL(`/import/drill/${encodeURIComponent(code.toLowerCase())}`, 'https://tmcstudio.app');
   url.search = new URLSearchParams({ lang: language, utm_source: source }).toString();

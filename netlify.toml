@@ -73,6 +73,11 @@
   status = 200
 
 [[redirects]]
+  from = "/import/*"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
   from = "/invite"
   to = "/spa.html"
   status = 200

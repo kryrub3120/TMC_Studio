@@ -33,6 +33,8 @@ export function WebApp() {
       <Routes>
         {renderPublicRouteElements(isTauri ? <Editor /> : undefined)}
         <Route path="/board" element={<Editor />} />
+        <Route path="/import/drill/:code" element={<Editor />} />
+        <Route path="/import/plan/:id" element={<Editor />} />
         <Route path="/app" element={<LegacyAppRedirect />} />
         <Route path="/invite" element={<InvitePage />} />
         <Route path="/download" element={<Navigate to="/board" replace />} />
