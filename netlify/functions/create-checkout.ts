@@ -333,6 +333,7 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
       ...(isContentCheckout ? { product: String(body.product) } : {}),
       billing_cycle: billingCycle,
       checkout_currency: checkoutCurrency,
+      locale: checkoutLocale,
       terms_consent_version: isContentCheckout ? CONTENT_TERMS_CONSENT_VERSION : TERMS_CONSENT_VERSION,
       withdrawal_consent_required: 'true',
       created_at: new Date().toISOString(),

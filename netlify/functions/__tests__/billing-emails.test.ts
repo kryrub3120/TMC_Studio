@@ -1,0 +1,232 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  contentEmailContext,
+  sendPaymentFailedEmail,
+  sendTrialEndingEmail,
+  sendWelcomeEmail,
+  type BillingEmailStripe,
+} from '../_billingEmails';
+import {
+  formatEmailAmount,
+  formatEmailDate,
+  languageFromAcceptLanguage,
+  renderEmail,
+  sendTransactionalEmail,
+  siteAccountUrl,
+  siteFromOrigin,
+  siteLibraryUrl,
+  type SendEmailInput,
+} from '../_postmark';
+// @ts-expect-error plain ESM build script without types
+import { buildEmailTemplatesModule } from '../../../scripts/build-email-templates.mjs';
+
+const TRIAL_END = Date.UTC(2026, 11, 17, 12) / 1000;
+
+function stripeStub(overrides: Partial<Record<string, unknown>> = {}): BillingEmailStripe {
+  return {
+    customers: { retrieve: vi.fn(async () => ({ email: 'coach@example.com', invoice_settings: {} })) },
+    paymentMethods: { retrieve: vi.fn(async () => ({ card: { brand: 'visa', last4: '4242' } })) },
+    subscriptions: {
+      retrieve: vi.fn(async () => ({
+        id: 'sub_1',
+        customer: 'cus_1',
+        metadata: { product: 'throwin_premium', locale: 'en' },
+      })),
+    },
+    invoices: { createPreview: vi.fn(async () => ({ amount_due: 1900, currency: 'pln' })) },
+    ...overrides,
+  } as BillingEmailStripe;
+}
+
+describe('e-mail templates module', () => {
+  it('matches docs/content-sites/emails (run pnpm emails:build after editing a template)', () => {
+    const current = readFileSync(join(__dirname, '../_emailTemplates.generated.ts'), 'utf8');
+    expect(current).toBe(buildEmailTemplatesModule());
+  });
+
+  it('renders every template and language with the variables the senders give', () => {
+    const vars = {
+      base_url: 'https://rondopedia.com/pl/ronda/',
+      unsubscribe_url: 'mailto:support@tacticsmadeclear.store',
+      plan_name: 'Rondopedia Premium',
+      first_payment_amount: '19 zł',
+      first_payment_date: '17 grudnia 2026',
+      card_brand: 'Visa',
+      card_last4: '4242',
+      portal_url: 'https://rondopedia.com/pl/account',
+      amount_due: '19 zł',
+      retry_date: '14 grudnia 2026',
+    };
+    for (const template of ['welcome', 'trial-ending', 'payment-failed', 'account-deleted'] as const) {
+      for (const language of ['pl', 'en', 'es'] as const) {
+        const email = renderEmail(template, language, 'rondo', vars);
+        expect(email.subject).not.toMatch(/\{\{/);
+        expect(email.htmlBody).not.toMatch(/\{\{/);
+        expect(email.textBody).not.toMatch(/\{\{/);
+        expect(email.htmlBody).toContain('#FF6B2C');
+      }
+    }
+  });
+
+  it('escapes values in HTML but not in the subject or text', () => {
+    const email = renderEmail('payment-failed', 'en', 'throwin', {
+      plan_name: 'A & B <x>',
+      amount_due: '$4.99',
+      retry_date: '14 December 2026',
+      portal_url: 'https://throwinpedia.com/account',
+    });
+    expect(email.subject).toContain('A & B <x>');
+    expect(email.htmlBody).toContain('A &amp; B &lt;x&gt;');
+    expect(email.htmlBody).not.toContain('<x>');
+  });
+
+  it('throws on a missing variable', () => {
+    expect(() => renderEmail('trial-ending', 'pl', 'rondo', {})).toThrow(/Missing e-mail variable/);
+  });
+});
+
+describe('formatting and site helpers', () => {
+  it('formats amounts per language without trailing zeros (non-breaking space before the currency)', () => {
+    expect(formatEmailAmount(1900, 'pln', 'pl')).toBe('19\u00a0zł');
+    expect(formatEmailAmount(499, 'eur', 'es')).toBe('4,99\u00a0€');
+    expect(formatEmailAmount(499, 'usd', 'en')).toBe('US$4.99');
+  });
+
+  it('formats dates in Warsaw time per language', () => {
+    expect(formatEmailDate(TRIAL_END, 'pl')).toBe('17 grudnia 2026');
+    expect(formatEmailDate(TRIAL_END, 'en')).toBe('17 December 2026');
+    expect(formatEmailDate(TRIAL_END, 'es')).toBe('17 de diciembre de 2026');
+  });
+
+  it('maps origins, languages and URLs', () => {
+    expect(siteFromOrigin('https://rondopedia.com')).toBe('rondo');
+    expect(siteFromOrigin('https://throwinpedia.com')).toBe('throwin');
+    expect(siteFromOrigin('https://tacticsmadeclear.store')).toBe('store');
+    expect(siteFromOrigin('https://tmcstudio.app')).toBe('tmc');
+    expect(siteFromOrigin(undefined)).toBe('tmc');
+    expect(languageFromAcceptLanguage('es-ES,es;q=0.9,en;q=0.8')).toBe('es');
+    expect(languageFromAcceptLanguage('de-DE')).toBe('en');
+    expect(siteLibraryUrl('rondo', 'pl')).toBe('https://rondopedia.com/pl/ronda/');
+    expect(siteLibraryUrl('rondo', 'en')).toBe('https://rondopedia.com/rondos/');
+    expect(siteAccountUrl('throwin', 'es')).toBe('https://throwinpedia.com/es/account');
+  });
+
+  it('reads product, site and language from checkout metadata', () => {
+    expect(contentEmailContext({ product: 'pass', locale: 'es' })).toEqual({ product: 'pass', site: 'store', language: 'es' });
+    expect(contentEmailContext({ product: 'rondo_premium', checkout_currency: 'pln' })?.language).toBe('pl');
+    expect(contentEmailContext({ plan: 'pro' })).toBeNull();
+    expect(contentEmailContext(null)).toBeNull();
+  });
+});
+
+describe('sendTransactionalEmail', () => {
+  const input: SendEmailInput = {
+    to: 'coach@example.com',
+    template: 'account-deleted',
+    language: 'pl',
+    site: 'throwin',
+    vars: { base_url: 'https://throwinpedia.com/pl/' },
+  };
+
+  it('posts one message to Postmark without tracking', async () => {
+    const fetchImpl = vi.fn(async () => ({ ok: true, status: 200, text: async () => '{}' }));
+    expect(await sendTransactionalEmail(input, { token: 'test-token', fetchImpl })).toBe(true);
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, { headers: Record<string, string>; body: string }];
+    expect(url).toBe('https://api.postmarkapp.com/email');
+    expect(init.headers['X-Postmark-Server-Token']).toBe('test-token');
+    const body = JSON.parse(init.body);
+    expect(body.From).toBe('Throwinpedia <support@tacticsmadeclear.store>');
+    expect(body.Subject).toBe('Twoje konto zostało usunięte');
+    expect(body.TrackOpens).toBe(false);
+    expect(body.TrackLinks).toBe('None');
+    expect(body.MessageStream).toBe('outbound');
+    expect(body.Tag).toBe('account-deleted');
+    expect(body.HtmlBody).toContain('#2B5BFF');
+  });
+
+  it('skips without a token and never throws on Postmark errors', async () => {
+    expect(await sendTransactionalEmail(input, { token: '' })).toBe(false);
+    const failing = vi.fn(async () => ({ ok: false, status: 422, text: async () => 'bad' }));
+    expect(await sendTransactionalEmail(input, { token: 't', fetchImpl: failing })).toBe(false);
+    const throwing = vi.fn(async () => { throw new Error('network'); });
+    expect(await sendTransactionalEmail(input, { token: 't', fetchImpl: throwing })).toBe(false);
+  });
+});
+
+describe('billing e-mails', () => {
+  it('welcome goes only to content checkouts, in the checkout language', async () => {
+    const send = vi.fn(async () => true);
+    await sendWelcomeEmail({ id: 'cs_1', metadata: { plan: 'pro', source: 'tmc-studio-web' }, customer_email: 'a@b.c' }, send);
+    expect(send).not.toHaveBeenCalled();
+
+    await sendWelcomeEmail(
+      { id: 'cs_2', metadata: { product: 'rondo_premium', locale: 'pl' }, customer_details: { email: 'coach@example.com' } },
+      send,
+    );
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({
+      to: 'coach@example.com',
+      template: 'welcome',
+      language: 'pl',
+      site: 'rondo',
+      vars: expect.objectContaining({ base_url: 'https://rondopedia.com/pl/ronda/' }),
+    }));
+  });
+
+  it('trial ending carries the first payment, date and card', async () => {
+    const send = vi.fn(async () => true);
+    const stripe = stripeStub();
+    await sendTrialEndingEmail(stripe, {
+      id: 'sub_1',
+      customer: 'cus_1',
+      metadata: { product: 'rondo_premium', locale: 'pl' },
+      trial_end: TRIAL_END,
+      default_payment_method: 'pm_1',
+    }, send);
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({
+      to: 'coach@example.com',
+      template: 'trial-ending',
+      vars: {
+        plan_name: 'Rondopedia Premium',
+        first_payment_amount: '19\u00a0zł',
+        first_payment_date: '17 grudnia 2026',
+        card_brand: 'Visa',
+        card_last4: '4242',
+        portal_url: 'https://rondopedia.com/pl/account',
+      },
+    }));
+  });
+
+  it('trial ending is skipped for TMC Studio plans', async () => {
+    const send = vi.fn(async () => true);
+    await sendTrialEndingEmail(stripeStub(), { id: 'sub_1', customer: 'cus_1', metadata: { plan: 'pro' }, trial_end: TRIAL_END }, send);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('payment failed is sent while Stripe will retry, never after the last attempt', async () => {
+    const send = vi.fn(async () => true);
+    const stripe = stripeStub();
+    await sendPaymentFailedEmail(stripe, { amount_due: 499, currency: 'usd', next_payment_attempt: null }, 'sub_1', send);
+    expect(send).not.toHaveBeenCalled();
+
+    await sendPaymentFailedEmail(stripe, {
+      amount_due: 499,
+      currency: 'usd',
+      customer_email: 'coach@example.com',
+      next_payment_attempt: TRIAL_END,
+    }, 'sub_1', send);
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({
+      template: 'payment-failed',
+      language: 'en',
+      site: 'throwin',
+      vars: expect.objectContaining({ amount_due: 'US$4.99', retry_date: '17 December 2026' }),
+    }));
+  });
+
+  it('a Stripe error does not escape', async () => {
+    const stripe = stripeStub({ subscriptions: { retrieve: vi.fn(async () => { throw new Error('stripe down'); }) } });
+    await expect(sendPaymentFailedEmail(stripe, { amount_due: 1, currency: 'usd', next_payment_attempt: TRIAL_END }, 'sub_1'))
+      .resolves.toBe(false);
+  });
+});
