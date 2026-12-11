@@ -21,6 +21,7 @@ interface PricingPageProps {
  */
 export function PricingPage({ site, language }: PricingPageProps) {
   const copy = site.copy[language].pricing;
+  if (!copy) return null;
   const login = pathForRoute(language, { name: 'login' });
   const librarySaving = yearlySavingPercent('library', language);
   const passSaving = yearlySavingPercent('pass', language);
