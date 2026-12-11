@@ -111,6 +111,9 @@ reset role;
 -- ---------------------------------------------------------------------------
 -- Thumbnails of club projects
 -- ---------------------------------------------------------------------------
+-- Storage (CLI 3.x images) blocks direct SQL deletes with a statement trigger
+-- unless this setting is on; RLS on storage.objects still applies below.
+set local storage.allow_delete_query = 'true';
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"33333333-3333-3333-3333-333333333333","email":"outsider@test.local","role":"authenticated"}';
 select is_empty(

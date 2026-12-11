@@ -16,6 +16,7 @@ const segments = {
   pass: ['pass/', 'pass/', 'pass/'],
   legal: ['legal/:document/', 'prawne/:document/', 'legal/:document/'],
   login: ['login', 'login', 'login'],
+  authCallback: ['auth/callback', 'auth/callback', 'auth/callback'],
   account: ['account', 'account', 'account'],
   trainingPlan: ['account/plans/:id', 'account/plans/:id', 'account/plans/:id'],
   matchPlan: ['account/match-plans/:id', 'account/match-plans/:id', 'account/match-plans/:id'],
@@ -52,10 +53,10 @@ export type SiteRoute =
   | { name: 'print'; code: string }
   | { name: Exclude<RouteName, SlugRoute | IdRoute | 'zone' | 'legal' | 'print'> };
 
-export const PRIVATE_PATHS = ['account', 'print', 'login'] as const;
+export const PRIVATE_PATHS = ['account', 'print', 'login', 'auth/callback'] as const;
 
 const technicalRoutes = new Set<RouteName>([
-  'login', 'account', 'trainingPlan', 'matchPlan', 'print', 'printPlan', 'welcome', 'notFound',
+  'login', 'authCallback', 'account', 'trainingPlan', 'matchPlan', 'print', 'printPlan', 'welcome', 'notFound',
 ]);
 
 export function isIndexableRoute(route: SiteRoute): boolean {
@@ -71,7 +72,7 @@ export function pathForRoute(language: SiteLanguage, route: SiteRoute): string {
   if ('code' in route) path = template.replace(':code', encodeSegment(route.code.toLowerCase()));
   if ('zone' in route) path = template.replace(':zone', zones[route.zone][index]);
   if ('document' in route) path = template.replace(':document', documents[route.document][index]);
-  return route.name === 'notFound' || language === 'en' ? `/${path}` : `/${language}/${path}`;
+  return route.name === 'notFound' || route.name === 'authCallback' || language === 'en' ? `/${path}` : `/${language}/${path}`;
 }
 
 function encodeSegment(value: string): string {

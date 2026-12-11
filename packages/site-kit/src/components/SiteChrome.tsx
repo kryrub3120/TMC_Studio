@@ -1,3 +1,4 @@
+import { loginPath, useSiteAuth } from '../auth';
 import type { ReactNode } from 'react';
 import { pathForLanguage, pathForRoute, type SiteRoute } from '../routes';
 import { SITE_LANGUAGES, type SiteConfig, type SiteLanguage } from '../types';
@@ -51,7 +52,8 @@ export function SiteChrome({ site, language, route, children }: SiteChromeProps)
   const nav = copy.nav;
   const home = pathForLanguage(language);
   const premium = pathForRoute(language, { name: 'premium' });
-  const login = pathForRoute(language, { name: 'login' });
+  const { session } = useSiteAuth();
+  const login = loginPath(language, route.name === 'notFound' ? home : pathForRoute(language, route));
   const account = pathForRoute(language, { name: 'account' });
 
   const links: SiteLink[] = [
@@ -117,7 +119,7 @@ export function SiteChrome({ site, language, route, children }: SiteChromeProps)
         links={[
           { label: nav.home, href: home, icon: 'grid', current: route.name === 'home' },
           { label: nav.premium, href: premium, icon: 'heart', current: route.name === 'premium' },
-          { label: nav.signIn, href: login, icon: 'user' },
+          { label: session ? nav.account : nav.signIn, href: session ? account : login, icon: 'user', current: route.name === 'account' },
         ]}
       />
     </div>

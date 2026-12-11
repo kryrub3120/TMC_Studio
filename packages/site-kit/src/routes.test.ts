@@ -59,6 +59,7 @@ const cases: [SiteRoute, string, string, string][] = [
   [{ name: 'legal', document: 'refunds' }, '/legal/refunds/', '/pl/prawne/zwroty/', '/es/legal/refunds/'],
   [{ name: 'legal', document: 'company' }, '/legal/company/', '/pl/prawne/dane-firmy/', '/es/legal/company/'],
   [{ name: 'login' }, '/login', '/pl/login', '/es/login'],
+  [{ name: 'authCallback' }, '/auth/callback', '/auth/callback', '/auth/callback'],
   [{ name: 'account' }, '/account', '/pl/account', '/es/account'],
   [{ name: 'trainingPlan', id: 'one' }, '/account/plans/one', '/pl/account/plans/one', '/es/account/plans/one'],
   [{ name: 'matchPlan', id: 'one' }, '/account/match-plans/one', '/pl/account/match-plans/one', '/es/account/match-plans/one'],
@@ -77,7 +78,7 @@ describe('the implementation plan route map', () => {
 
   it('marks technical pages as noindex', () => {
     expect(cases.filter(([route]) => !isIndexableRoute(route)).map(([route]) => route.name)).toEqual([
-      'login', 'account', 'trainingPlan', 'matchPlan', 'print', 'printPlan', 'welcome', 'notFound',
+      'login', 'authCallback', 'account', 'trainingPlan', 'matchPlan', 'print', 'printPlan', 'welcome', 'notFound',
     ]);
   });
 

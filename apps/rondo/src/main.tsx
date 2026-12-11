@@ -8,6 +8,9 @@ if (container) {
   if (import.meta.env.DEV && /^\/(?:(?:pl|es)\/)?_kit\/?$/.test(window.location.pathname)) {
     void import('./kit').then(({ renderKit }) => renderKit(container));
   } else {
-    hydrateSite(site, container);
+    hydrateSite(site, container, {
+      VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
+      VITE_SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY,
+    });
   }
 }
