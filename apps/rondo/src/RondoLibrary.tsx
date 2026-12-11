@@ -59,7 +59,7 @@ export function RondoLibrary({ site, language }: SitePageProps) {
           </div>
         </section>}
         renderCard={(drill) => <DrillCard key={drill.code} title={drill.title} href={pathForRoute(language, { name: 'rondo', slug: drill.slug })}
-          zone={drill.format} premiumLabel={drill.access === 'premium' ? copy.premium : undefined}
+          savedDrill={{ id: drill.id, language }} zone={drill.format} premiumLabel={drill.access === 'premium' ? copy.premium : undefined}
           diagram={drill.thumbnail ? <img src={drill.thumbnail} alt="" width={600} height={420} loading="lazy" /> : undefined}
           tags={[terms.rondo_type?.[drill.type], terms.rondo_goal?.[drill.goal]].filter(Boolean)}
           facts={[
