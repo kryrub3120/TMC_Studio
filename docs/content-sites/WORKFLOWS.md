@@ -100,6 +100,28 @@ Dopóki zestaw LIVE jest pusty, produkcja odpowiada „Product not available yet
    `customer.subscription.trial_will_end`, `invoice.payment_succeeded`, `invoice.payment_failed`.
 4. Zarządzanie i anulowanie: strona konta → `create-portal-session` → portal klienta Stripe.
 
+### Uruchomienie sprzedaży LIVE (checklista)
+
+Kolejność ma znaczenie: najpierw pełny test w trybie testowym (C6-4), potem LIVE.
+Wszystko w dashboardzie Stripe (konto `acct_1SnQ…`), bez API.
+
+1. **Test (Sandbox) zaliczony**: zakup, próba, `trial_will_end`, nieudana płatność, anulowanie w portalu,
+   e-maile 2/3/4 dotarły, `entitlements` i tier TMC zgodne (C6-4).
+2. **Produkty LIVE**: w trybie live utwórz 3 produkty i 6 cen jak w Sandbox (kwoty w komentarzu na górze
+   `_contentStripeConfig.ts`, PLN domyślnie + opcje EUR/USD, kod podatkowy jak w Sandbox).
+   Najprościej: „Copy to live mode” na każdym produkcie w Sandbox, potem sprawdzić kwoty i waluty.
+3. **Kod**: wpisz 6 ID cen do `CONTENT_PRICE_DETAILS_LIVE` (PR bez migracji). W tym samym PR
+   rozszerz test „covers every product in both cycles” w `content-stripe-config.test.ts` na zestaw live.
+4. **Webhook live** (`tmcstudio.app/.netlify/functions/stripe-webhook`): musi słuchać wszystkich zdarzeń
+   z punktu 3 wyżej, także `customer.subscription.trial_will_end` (TMC Studio wcześniej go nie
+   potrzebowało).
+5. **Portal klienta (live)**: dodaj 3 nowe produkty do listy produktów, na które klient może
+   przełączać plan, albo zostaw tylko anulowanie. Sprawdź linki do regulaminu i prywatności
+   (tacticsmadeclear.store).
+6. **Stripe Tax (live)**: rejestracja PL aktywna; ceny `tax_behavior` jak w Sandbox (brutto).
+7. **Test na produkcji**: jeden zakup prawdziwą kartą właściciela (najtańsza cena, potem zwrot
+   w dashboardzie), sprawdzić dostęp Premium, e-mail powitalny i portal.
+
 ## 6. E-maile
 
 | # | E-mail | Kiedy | Skąd |
@@ -138,6 +160,20 @@ Strona konta (każda witryna, `/<lang>/account`) i TMC Studio:
   `deploy-preview-<nr>--<projekt>.netlify.app`.
 - Testy: `pnpm test`, `pnpm test:functions`, `pnpm typecheck`, `pnpm lint`, `pnpm build`,
   `pnpm test:db` (RLS, pgTAP), `pnpm e2e`.
+
+### Advisor bezpieczeństwa Supabase: ostrzeżenia oczekiwane
+
+Po każdej migracji uruchom advisora (security). Stan 2026-12-11: brak błędów, a poniższe ostrzeżenia są
+**celowe**. Nie „naprawiaj” ich bez zmiany projektu, bo zepsujesz logowanie, zespoły albo zaproszenia.
+
+| Ostrzeżenie | Dlaczego zostaje |
+| --- | --- |
+| RLS bez polityk: `drill_editorial`, `subscribers`, `stripe_webhook_events`, `project_shares` | Dostęp tylko przez `service_role` (funkcje Netlify). Brak polityki = brak dostępu dla `anon` i `authenticated`. |
+| `anon` może wywołać `get_invitation_preview`, `is_org_member`, `is_org_admin` | Strona zaproszenia działa przed logowaniem (dostęp przez tajny token); dwie pozostałe wołają polityki RLS z rolą `public`, a odpowiadają tylko dla `auth.uid()`. Uzasadnienie: migracja `20260925000000_harden_function_privileges.sql`. |
+| `authenticated` może wywołać 11 funkcji `SECURITY DEFINER` (m.in. `has_library_access`, `merge_preferences`, `accept_invitation`, `transfer_ownership`) | Każda sprawdza `auth.uid()` i ma ustawiony `search_path`; to RPC używane przez aplikacje. |
+| Ochrona wyciekniętych haseł wyłączona | Dostępna dopiero w planie Pro; włączyć po przejściu na Pro. |
+
+Nowe ostrzeżenie spoza tej listy traktuj jak błąd do naprawy migracją.
 
 ## 9. Typowe zadania
 
