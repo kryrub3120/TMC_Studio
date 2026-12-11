@@ -21,12 +21,12 @@ const site = {
 const index: LibraryIndex = {
   drills: [
     {
-      code: 'R-001', access: 'free', ages: ['u12_u13'], goal: 'possession', extraGoals: [], weight: 1,
+      id: '00000000-0000-4000-8000-000000000001', code: 'R-001', access: 'free', ages: ['u12_u13'], goal: 'possession', extraGoals: [], weight: 1,
       thumbnail: null, slug: 'dziadek-4v2', title: 'Dziadek 4v2', summary: 'Cztery osoby na bokach.', area: null,
       players: 4, type: 'positional',
     },
     {
-      code: 'R-002', access: 'premium', ages: ['u12_u13'], goal: 'possession', extraGoals: [], weight: 1,
+      id: '00000000-0000-4000-8000-000000000002', code: 'R-002', access: 'premium', ages: ['u12_u13'], goal: 'possession', extraGoals: [], weight: 1,
       thumbnail: null, slug: 'premium-rondo', title: 'Premium rondo', summary: 'Zamknięte.', area: null,
       players: 4, type: 'positional',
     },

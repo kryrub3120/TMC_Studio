@@ -16,7 +16,7 @@ translations:
 
 ## Po co trzeci zawodnik
 
-Zawodnik przy piłce często nie ma czystego podania do przodu. Ma za to bliskie podanie do kolegi, który od razu może zagrać dalej. Ta druga piłka trafia do trzeciego zawodnika, który już był ustawiony przedem do gry.
+Zawodnik przy piłce często nie ma czystego podania do przodu. Ma za to bliskie podanie do kolegi, który od razu może zagrać dalej. Ta druga piłka trafia do trzeciego zawodnika, który już był ustawiony przodem do gry.
 
 W rondzie wystarczy jedna zmiana zasad, żeby zawodnicy zaczęli szukać takiej sytuacji: punkt dostaje drużyna, której podanie dociera do trzeciego zawodnika w dwóch kontaktach.
 
