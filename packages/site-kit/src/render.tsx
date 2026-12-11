@@ -15,6 +15,11 @@ export interface PrerenderPage {
   canonical: string;
   indexable: boolean;
   lastModified?: string;
+  image?: string;
+  /** Absolute URL of the RSS feed, linked from the head of blog pages. */
+  feed?: string;
+  /** ISO date of publication, used by `article:published_time`. */
+  publishedTime?: string;
   route: SiteRoute;
   content?: ReactNode;
 }
@@ -52,6 +57,12 @@ export interface PageTranslation {
   description: string;
   content?: ReactNode;
   lastModified?: string;
+  /** Absolute URL of the Open Graph image. */
+  image?: string;
+  /** Absolute URL of the RSS feed, linked from the head of blog pages. */
+  feed?: string;
+  /** ISO date of publication, used by `article:published_time`. */
+  publishedTime?: string;
 }
 
 export type PageTranslations = Partial<Record<SiteLanguage, PageTranslation>>;
