@@ -31,6 +31,8 @@ Wspólne zasady dla wszystkich agentów i integracji z Rondo i Autami: `AGENTS.m
    - dokument przed zapisem do chmury przechodzi `validateBoardDocument` (`@tmc/core`); błąd = brak zapisu w chmurze
      + zdarzenie `save.invalid_document` w Sentry (kopia lokalna zostaje).
 2. **Baza danych:** migracje tylko jako pliki w `supabase/migrations` + `supabase db push`. Nigdy ręcznie w dashboardzie ani przez MCP.
+   Na produkcję migracje wgrywa workflow `Deploy DB migrations` (`.github/workflows/deploy-migrations.yml`) po merge do `main`
+   (sekrety w środowisku GitHub `production`); ręcznie: Actions → Deploy DB migrations → Run workflow.
    Nowa funkcja `SECURITY DEFINER`: `SET search_path`, sprawdzenie `auth.uid()`, jawne `REVOKE ... FROM PUBLIC, anon`.
    Po migracji uruchom advisora Supabase (security).
    Testy RLS/funkcji: pgTAP w `supabase/tests/database`, lokalnie `pnpm db:start` (raz) i `pnpm test:db`
