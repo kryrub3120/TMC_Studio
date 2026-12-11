@@ -43,8 +43,13 @@ export function buildRedirects(pages, aliases, pathForRoute, languages = ['en', 
     if (language === 'en') continue;
     redirects.set(`/${language}/*`, `/${language}/404.html`);
   }
+  const dynamic = pages.flatMap(({ route, language, path }) => {
+    if (route.name === 'trainingPlan') return [`${pathForRoute(language, { name: 'trainingPlan', id: '*' })} ${path}.html 200\n`];
+    if (route.name === 'print') return [`${pathForRoute(language, { name: 'print', code: '*' })} ${path}.html 200\n`];
+    return [];
+  }).join('');
   const rewrites = pages
     .filter(({ route }) => ['login', 'account', 'authCallback'].includes(route.name))
     .map(({ path }) => `${path} ${path}.html 200\n`).join('');
-  return rewrites + [...redirects].sort().map(([from, to]) => `${from} ${to} ${from.endsWith('/*') ? 404 : 301}\n`).join('');
+  return rewrites + dynamic + [...redirects].sort().map(([from, to]) => `${from} ${to} ${from.endsWith('/*') ? 404 : 301}\n`).join('');
 }

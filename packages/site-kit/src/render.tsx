@@ -1,5 +1,10 @@
 import { StrictMode, type ReactNode } from 'react';
-import { AccountPage, AuthCallback, LoginPage } from './components/LoginPage';
+import { AuthCallback, LoginPage } from './components/LoginPage';
+import { PrintPage } from './components/PrintPage';
+import { printCopy } from './print-copy';
+import { TrainingPlanPage } from './components/TrainingPlanPage';
+import { planCopy } from './plan-copy';
+import { AccountPage } from './components/AccountPage';
 import { SiteHome } from './components/SiteHome';
 import { PricingPage } from './components/PricingPage';
 import { NotFoundPage } from './components/NotFoundPage';
@@ -15,6 +20,12 @@ export interface PrerenderPage {
   canonical: string;
   indexable: boolean;
   lastModified?: string;
+  image?: string;
+  /** Absolute URL of the RSS feed, linked from the head of blog pages. */
+  feed?: string;
+  /** ISO date of publication, used by `article:published_time`. */
+  publishedTime?: string;
+  interactive?: { name: string; data: unknown };
   route: SiteRoute;
   content?: ReactNode;
 }
@@ -37,7 +48,17 @@ export function KitPage({ site, language, route }: {
   const copy = site.login?.[language];
   if (copy && route.name === 'login') return <LoginPage site={site} language={language} copy={copy} />;
   if (copy && route.name === 'authCallback') return <AuthCallback site={site} language={language} copy={copy} />;
-  if (copy && route.name === 'account') return <AccountPage site={site} language={language} copy={copy} />;
+  if (copy && route.name === 'account') {
+    const Account = site.account ?? AccountPage;
+    if (site.account || site.library) return <Account site={site} language={language} />;
+  }
+  if (site.library === 'rondo' && route.name === 'trainingPlan' && 'id' in route) {
+    return <TrainingPlanPage site={site} language={language} id={route.id} />;
+  }
+  if (site.library && route.name === 'print') return <PrintPage site={site} language={language} route={route} />;
+  if (site.library && route.name === 'printPlan') {
+    return <PrintPage site={site} language={language} route={{ name: 'printPlan', id: route.id }} />;
+  }
   if (route.name === 'premium') return <PricingPage site={site} language={language} />;
   if (route.name === 'notFound') {
     const NotFound = site.notFound ?? NotFoundPage;
@@ -52,6 +73,13 @@ export interface PageTranslation {
   description: string;
   content?: ReactNode;
   lastModified?: string;
+  /** Absolute URL of the Open Graph image. */
+  image?: string;
+  /** Absolute URL of the RSS feed, linked from the head of blog pages. */
+  feed?: string;
+  /** ISO date of publication, used by `article:published_time`. */
+  publishedTime?: string;
+  interactive?: { name: string; data: unknown };
 }
 
 export type PageTranslations = Partial<Record<SiteLanguage, PageTranslation>>;
@@ -63,6 +91,8 @@ export function getPrerenderPages(site: SiteConfig, entries: readonly PageTransl
   const login: PageTranslations = {};
   const account: PageTranslations = {};
   const callback: PageTranslations = {};
+  const plan: PageTranslations = {};
+  const print: PageTranslations = {};
   for (const language of SITE_LANGUAGES) {
     home[language] = {
       route: { name: 'home' },
@@ -80,12 +110,24 @@ export function getPrerenderPages(site: SiteConfig, entries: readonly PageTransl
     const copy = site.login?.[language];
     if (copy) {
       login[language] = { route: { name: 'login' }, title: `${copy.title} · ${site.name}`, description: copy.body };
-      account[language] = { route: { name: 'account' }, title: `${site.copy[language].nav.account} · ${site.name}`, description: copy.body };
+      account[language] = { route: { name: 'account' }, title: `${site.copy[language].accountTitle ?? site.copy[language].nav.account} · ${site.name}`, description: copy.body };
+      if (site.library === 'rondo') {
+        plan[language] = {
+          route: { name: 'trainingPlan', id: 'new' },
+          title: `${planCopy[language].newPlan} · ${site.name}`, description: planCopy[language].timeline,
+        };
+      }
+      if (site.library) {
+        print[language] = {
+          route: { name: 'print', code: 'card' },
+          title: `${printCopy[language].card} · ${site.name}`, description: printCopy[language].card,
+        };
+      }
       if (language === 'en') callback.en = { route: { name: 'authCallback' }, title: copy.callbackTitle, description: copy.body };
     }
   }
 
-  return [home, premium, login, account, callback, ...entries].flatMap((translations) => {
+  return [home, premium, login, account, callback, plan, print, ...entries].flatMap((translations) => {
     const publicRoutes = Object.fromEntries(SITE_LANGUAGES.flatMap((language) => {
       const route = translations[language]?.route;
       return route && isIndexableRoute(route) ? [[language, route]] : [];

@@ -3,7 +3,6 @@ import { AUTH_RETURN_KEY, loginPath, safeNext, useSiteAuth } from '../auth';
 import { languageFromPath, pathForLanguage, pathForRoute } from '../routes';
 import type { LoginCopy, SiteConfig, SiteLanguage } from '../types';
 import { Wordmark } from './SiteNavigation';
-import { SiteChrome } from './SiteChrome';
 
 const STORE = 'https://tacticsmadeclear.store';
 const PRODUCTS = ['Rondopedia', 'Throwinpedia', 'TMC Studio'] as const;
@@ -165,34 +164,5 @@ export function AuthCallback({ site, copy }: AuthPageProps) {
         </div>
       ) : <p role="status" className="mt-4">{localized.pending}</p>}
     </main>
-  );
-}
-
-export function AccountPage({ site, language, copy }: AuthPageProps) {
-  const { client, session, ready } = useSiteAuth();
-  const [error, setError] = useState(false);
-  const path = pathForRoute(language, { name: 'account' });
-  return (
-    <SiteChrome site={site} language={language} route={{ name: 'account' }}>
-      <section className="site-container py-12">
-        <h1 className="text-3xl font-extrabold">{site.copy[language].nav.account}</h1>
-        {ready && (session ? (
-          <div className="mt-4 space-y-4">
-            <p>{session.user.email}</p>
-            <button className="kit-button kit-button-outline" type="button" onClick={async () => {
-              try {
-                const result = await client?.auth.signOut({ scope: 'local' });
-                setError(Boolean(result?.error));
-              } catch {
-                setError(true);
-              }
-            }}>{copy.signOut}</button>
-            {error && <p role="alert">{copy.error}</p>}
-          </div>
-        ) : (
-          <a className="kit-button kit-button-brand mt-4" href={loginPath(language, path)}>{site.copy[language].nav.signIn}</a>
-        ))}
-      </section>
-    </SiteChrome>
   );
 }

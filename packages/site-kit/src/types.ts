@@ -4,6 +4,11 @@ export const SITE_LANGUAGES = ['en', 'pl', 'es'] as const;
 
 export type SiteLanguage = (typeof SITE_LANGUAGES)[number];
 
+/** Tags a blog post can carry. The list is fixed so the static tag filter can be plain CSS. */
+export const BLOG_TAGS = ['methodology', 'training', 'youth', 'analysis', 'technique'] as const;
+
+export type BlogTag = (typeof BLOG_TAGS)[number];
+
 export interface SiteFeature {
   title: string;
   body: string;
@@ -14,6 +19,8 @@ export interface SiteNavCopy {
   navigation: string;
   home: string;
   library: string;
+  /** Header link to the blog. Sites without a blog leave it out. */
+  blog?: string;
   premium: string;
   account: string;
   signIn: string;
@@ -83,6 +90,35 @@ export interface NotFoundCopy {
   suggestionSibling: string;
 }
 
+/** Words of the blog list and the article page. */
+export interface BlogCopy {
+  metaTitle: string;
+  metaDescription: string;
+  title: string;
+  body: string;
+  allTags: string;
+  tagLabels: Record<BlogTag, string>;
+  inShort: string;
+  inThisArticle: string;
+  share: string;
+  shareEmail: string;
+  authorRole: string;
+  authorBio: string;
+  aboutAuthor: string;
+  /** `{count}` is replaced with the reading time in minutes. */
+  minutes: string;
+  free: string;
+  openDrill: string;
+  openThrowIn: string;
+  saveTitle: string;
+  saveBody: string;
+  saveButton: string;
+  readNext: string;
+  older: string;
+  rss: string;
+  empty: string;
+}
+
 /** All visitor-facing words of one site in one language. */
 export interface SiteCopy {
   /** <title> of the home page. */
@@ -102,7 +138,9 @@ export interface SiteCopy {
   footerContact: string;
   languageLabel: string;
   nav: SiteNavCopy;
+  accountTitle?: string;
   pricing?: PricingCopy;
+  blog?: BlogCopy;
   notFound: NotFoundCopy;
 }
 
@@ -122,9 +160,12 @@ export interface SiteConfig {
   logoMark: string;
   contactEmail: string;
   copy: Record<SiteLanguage, SiteCopy>;
+  library?: 'rondo' | 'throwin';
   login?: Record<SiteLanguage, LoginCopy>;
+  account?: ComponentType<SitePageProps>;
   home?: ComponentType<SitePageProps>;
   notFound?: ComponentType<SitePageProps>;
+  interactivePages?: Record<string, ComponentType<SitePageProps & { data: unknown }>>;
 }
 
 export interface SitePageProps {

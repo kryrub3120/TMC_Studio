@@ -2,6 +2,7 @@
 /app                  /spa.html   200
 /board                /spa.html   200
 /board/*              /spa.html   200
+/import/*             /spa.html   200
 /invite               /spa.html   200
 /auth/*               /spa.html   200
 /download             /board      301

@@ -9,7 +9,8 @@
  * - priceId validated against allowlist in _stripeConfig.ts
  * - content products ({ product, cycle }) map to prices in _contentStripeConfig.ts;
  *   7-day trial once per user and product, no second subscription for access the user already has
- * - successUrl/cancelUrl validated against CORS allowlist
+ * - successUrl/cancelUrl validated against CORS allowlist (content checkout: absolute URLs on a content site)
+ * - content checkout shows the Tactics Made Clear Terms consent, TMC Studio checkout the TMC Studio Terms
  * - CORS restricted to allowed origins
  */
 
@@ -144,6 +145,27 @@ const TERMS_CONSENT_COPY: Record<CheckoutLocale, string> = {
   es: 'Solicito el acceso inmediato al servicio digital y reconozco que, una vez iniciada la prestación, pierdo mi derecho legal de desistimiento. Acepto los Términos de TMC Studio: https://tmcstudio.app/es/terms/',
 };
 
+/**
+ * Content products are sold under the Tactics Made Clear Terms (one set for the store and both
+ * libraries, apps/store legal pages). Version = legalVersion in apps/store/src/site.ts.
+ */
+const CONTENT_TERMS_CONSENT_VERSION = '2026-12-11';
+const CONTENT_TERMS_CONSENT_COPY: Record<CheckoutLocale, string> = {
+  en: 'I request immediate access to the digital service and acknowledge that, once performance begins, I lose my statutory right of withdrawal. I accept the Tactics Made Clear Terms: https://tacticsmadeclear.store/legal/terms/',
+  pl: 'Żądam natychmiastowego rozpoczęcia świadczenia usługi cyfrowej i przyjmuję do wiadomości, że po rozpoczęciu świadczenia tracę ustawowe prawo odstąpienia. Akceptuję Regulamin Tactics Made Clear: https://tacticsmadeclear.store/pl/prawne/regulamin/',
+  es: 'Solicito el acceso inmediato al servicio digital y reconozco que, una vez iniciada la prestación, pierdo mi derecho legal de desistimiento. Acepto las Condiciones de Tactics Made Clear: https://tacticsmadeclear.store/es/legal/terms/',
+};
+
+/** Content sites send full URLs on their own domains; Stripe needs absolute URLs anyway. */
+function isAbsoluteContentUrl(url: string): boolean {
+  try {
+    return (CONTENT_SITE_ORIGINS as readonly string[]).includes(new URL(url).origin)
+      || (url.startsWith('http://localhost') && ALLOWED_URL_ORIGINS.has(new URL(url).origin));
+  } catch {
+    return false;
+  }
+}
+
 function getCheckoutLocale(value: unknown): CheckoutLocale {
   return value === 'pl' || value === 'es' ? value : 'en';
 }
@@ -272,7 +294,10 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
       };
     }
 
-    if (!isValidRedirectUrl(successUrl) || !isValidRedirectUrl(cancelUrl)) {
+    if (
+      !isValidRedirectUrl(successUrl) || !isValidRedirectUrl(cancelUrl)
+      || (isContentCheckout && (!isAbsoluteContentUrl(successUrl) || !isAbsoluteContentUrl(cancelUrl)))
+    ) {
       return {
         statusCode: 400,
         ...corsHeaders,
@@ -308,7 +333,7 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
       ...(isContentCheckout ? { product: String(body.product) } : {}),
       billing_cycle: billingCycle,
       checkout_currency: checkoutCurrency,
-      terms_consent_version: TERMS_CONSENT_VERSION,
+      terms_consent_version: isContentCheckout ? CONTENT_TERMS_CONSENT_VERSION : TERMS_CONSENT_VERSION,
       withdrawal_consent_required: 'true',
       created_at: new Date().toISOString(),
     };
@@ -333,7 +358,7 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
       consent_collection: { terms_of_service: 'required' },
       custom_text: {
         terms_of_service_acceptance: {
-          message: TERMS_CONSENT_COPY[checkoutLocale],
+          message: (isContentCheckout ? CONTENT_TERMS_CONSENT_COPY : TERMS_CONSENT_COPY)[checkoutLocale],
         },
       },
       metadata: checkoutMetadata,
