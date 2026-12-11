@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DrillCard, FilteredLibrary, SiteChrome, pathForRoute, useLibraryIndex, useLibraryQuery, type LibraryFilter, type SitePageProps } from '@tmc/site-kit';
+import { DrillCard, FilteredLibrary, SiteChrome, pathForRoute, useLibraryIndex, useLibraryQuery, type LibraryFilter, type SiteConfig, type SitePageProps } from '@tmc/site-kit';
 import { Pitch, pitchZones, type PitchZone } from './ZoneMap';
 import { homeCopy, kitCopy, throwinZoneCopy } from './site';
 
@@ -97,4 +97,8 @@ export function zoneTranslation(language: keyof typeof throwinZoneCopy, zone: Pi
   const copy = throwinZoneCopy[language];
   return { route: { name: 'zone', zone } as const, title: copy.titles[index], description: copy.intros[index],
     interactive: { name: 'zone', data: zone } };
+}
+
+export function withZonePages(site: SiteConfig): SiteConfig {
+  return { ...site, interactivePages: { ...site.interactivePages, zone: ThrowinZone } };
 }
