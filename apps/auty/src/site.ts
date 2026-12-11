@@ -1,4 +1,5 @@
 import { siteLoginCopy } from '@tmc/site-kit';
+export { throwinZoneCopy } from './zone-copy';
 import type { SiteConfig, SiteLanguage } from '@tmc/site-kit';
 import type { KitPreviewCopy } from '@tmc/site-kit/preview';
 
