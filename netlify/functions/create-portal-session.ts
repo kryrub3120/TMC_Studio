@@ -146,7 +146,8 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
 
     // Default to app settings route if no returnUrl provided
     if (!returnUrl) {
-      returnUrl = '/app';
+      // Content sites and the store have no /app route: send them back to their home page.
+      returnUrl = origin && (CONTENT_SITE_ORIGINS as readonly string[]).includes(origin) ? '/' : '/app';
     }
 
     // Validate returnUrl
