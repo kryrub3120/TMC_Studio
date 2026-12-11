@@ -1,26 +1,13 @@
 import { useEffect, useCallback, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LanguageSwitcher, useTranslation } from '@tmc/ui';
+import { COMPANY_DETAILS } from '@tmc/ui/legal-details';
 import { LocalizedLink as Link } from '../components/LocalizedLink';
 import appPackage from '../../package.json';
 
 export const LEGAL_UPDATED_AT = 'June 16, 2026';
 
-export const CONTACT_EMAILS = {
-  support: 'support@tacticsmadeclear.store',
-  privacy: 'privacy@tacticsmadeclear.store',
-  legal: 'legal@tacticsmadeclear.store',
-} as const;
-
-export const COMPANY_DETAILS = {
-  name: 'SPORTPREDICTOR SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ',
-  displayName: 'SPORTPREDICTOR SP. Z O.O.',
-  krs: '0000945245',
-  nip: '8982272393',
-  regon: '520952838',
-  address: 'Marii Curie-Skłodowskiej 12, 50-381 Wrocław, Polska',
-  registeredAt: '10 stycznia 2022 r.',
-} as const;
+export { COMPANY_DETAILS, CONTACT_EMAILS } from '@tmc/ui/legal-details';
 
 /**
  * Force DARK theme while mounted (brand v1.1 is dark-first).

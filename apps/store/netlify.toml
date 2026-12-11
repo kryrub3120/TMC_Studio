@@ -5,7 +5,7 @@
   command = "cd ../.. && corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm turbo run build --filter=@tmc/store"
   publish = "dist"
   # Skip deploys when neither this app nor the shared kit changed.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../../packages/site-kit ../../packages/ui/src/theme ../../pnpm-lock.yaml"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../../packages/site-kit ../../packages/ui ../../pnpm-lock.yaml"
 
 [build.environment]
   NODE_VERSION = "22"

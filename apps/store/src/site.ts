@@ -325,3 +325,30 @@ export const pricingCopy = {
     ],
   },
 };
+
+export const legalDocuments = ['terms', 'privacy', 'cookies', 'refunds', 'company'] as const;
+export type LegalDocument = (typeof legalDocuments)[number];
+export const legalVersion = '2026-12-11';
+
+export const legalPageCopy = {
+  pl: {
+    title: 'Dokumenty i zasady', version: 'Wersja z 11.12.2026', translation: '',
+    intro: 'Dokumenty TMC Studio, Rondopedii, Throwinpedii i sklepu.',
+    summary: 'W skrócie', print: 'Drukuj lub zapisz PDF', details: 'Dane firmy',
+    account: 'Konto i subskrypcje',
+  },
+  en: {
+    title: 'Legal documents and policies', version: 'Version dated 11.12.2026',
+    translation: 'This is a translation. The Polish version is binding.',
+    intro: 'Documents for TMC Studio, Rondopedia, Throwinpedia and the store.',
+    summary: 'At a glance', print: 'Print or save as PDF', details: 'Company details',
+    account: 'Account and subscriptions',
+  },
+  es: {
+    title: 'Documentos y políticas', version: 'Versión del 11.12.2026',
+    translation: 'Esta es una traducción. La versión en polaco es vinculante.',
+    intro: 'Documentos de TMC Studio, Rondopedia, Throwinpedia y la tienda.',
+    summary: 'En resumen', print: 'Imprimir o guardar como PDF', details: 'Datos de la empresa',
+    account: 'Cuenta y suscripciones',
+  },
+};

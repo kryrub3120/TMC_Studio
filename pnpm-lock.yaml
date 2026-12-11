@@ -133,6 +133,9 @@ importers:
       '@tmc/site-kit':
         specifier: workspace:*
         version: link:../../packages/site-kit
+      '@tmc/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       react:
         specifier: ^18.2.0
         version: 18.3.1
@@ -164,6 +167,9 @@ importers:
       vite:
         specifier: ^5.0.0
         version: 5.4.21(@types/node@20.19.27)
+      vitest:
+        specifier: ^3.2.6
+        version: 3.2.6(@types/node@20.19.27)
 
   apps/web:
     dependencies:

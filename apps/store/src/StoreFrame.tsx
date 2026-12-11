@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { languageLinksFor, MobileBottomBar, pathForRoute, SiteFooter, SiteHeader } from '@tmc/site-kit';
 import type { SitePageProps, SiteRoute } from '@tmc/site-kit';
-import { storeCopy, STUDIO_URL, tools } from './site';
+import { legalDocuments, legalPageCopy, storeCopy, STUDIO_URL, tools } from './site';
 
 export function StoreFrame({ site, language, route, children }: SitePageProps & {
   route: SiteRoute;
@@ -16,11 +16,11 @@ export function StoreFrame({ site, language, route, children }: SitePageProps & 
     { label: copy.about, href: pathForRoute(language, { name: 'about' }), current: route.name === 'about' },
   ];
   const languages = languageLinksFor(route);
-  const documents = ['terms', 'privacy', 'cookies', 'refunds', 'company'] as const;
-  const studioDocuments = [`${STUDIO_URL}/terms`, `${STUDIO_URL}/privacy`, `${STUDIO_URL}/cookies`];
-  const legalLinks = studioDocuments.map((href, index) => ({ href, label: copy.legal[index] }));
+  const legalLinks = legalDocuments.map((document, index) => ({
+    href: pathForRoute(language, { name: 'legal', document }), label: copy.legal[index],
+  }));
   const currentLabel = route.name === 'legal'
-    ? copy.legal[documents.indexOf(route.document)]
+    ? copy.legal[legalDocuments.indexOf(route.document)]
     : links.find((link) => link.current)?.label;
 
   return (
@@ -48,7 +48,7 @@ export function StoreFrame({ site, language, route, children }: SitePageProps & 
           { title: site.name, links: [links[0], { ...links[1], label: copy.passPricing }, links[2], links[3], { href: STUDIO_URL, label: copy.account }] },
           { title: copy.family, links: [...tools.map(({ name, url }) => ({ label: name, href: url })), { label: copy.store, href: home }] },
         ]}
-        help={{ title: copy.help, links: [...legalLinks, { href: `mailto:${site.contactEmail}`, label: copy.contact }] }} />
+        help={{ title: copy.help, links: [...legalLinks, { href: STUDIO_URL, label: legalPageCopy[language].account }] }} />
       <MobileBottomBar label={copy.navigation} links={[
         { ...links[0], icon: 'search' }, { ...links[2], icon: 'grid' },
         { ...links[1], icon: 'heart' }, { href: STUDIO_URL, label: copy.accountShort, icon: 'user' },

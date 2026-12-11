@@ -15,7 +15,7 @@ import {
 /** The store owns the legal documents for all three sites (plan §16). */
 const STORE_URL = 'https://tacticsmadeclear.store';
 
-const LEGAL_PATHS: Record<SiteLanguage, readonly string[]> = {
+export const LEGAL_PATHS: Record<SiteLanguage, readonly string[]> = {
   en: ['legal/terms/', 'legal/privacy/', 'legal/cookies/', 'legal/refunds/', 'legal/company/'],
   pl: ['pl/prawne/regulamin/', 'pl/prawne/prywatnosc/', 'pl/prawne/cookies/', 'pl/prawne/zwroty/', 'pl/prawne/dane-firmy/'],
   es: ['es/legal/terms/', 'es/legal/privacy/', 'es/legal/cookies/', 'es/legal/refunds/', 'es/legal/company/'],
