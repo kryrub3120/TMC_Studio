@@ -656,6 +656,18 @@ export const es: Dictionary = {
     passwordChanged: 'Contraseña cambiada',
     accountDeleted: 'Cuenta eliminada. Hasta pronto.',
   },
+  contentImport: {
+    opening: 'Abriendo el ejercicio en TMC Studio…',
+    notFound: 'Este ejercicio no está disponible. Revisa el enlace o ábrelo de nuevo desde la biblioteca.',
+    locked: 'Es un ejercicio Premium. Inicia sesión en TMC Studio con la cuenta que tiene acceso.',
+    failed: 'No se pudo abrir el ejercicio. Inténtalo de nuevo en un momento.',
+    easier: 'Más fácil',
+    harder: 'Más difícil',
+    variants: 'Variantes',
+    area: 'Espacio',
+    setup: 'Posición inicial',
+    players: '{{count}} jugadores',
+  },
   projectToast: {
     loaded: 'Proyecto cargado',
     loadFailed: 'No se pudo cargar el proyecto',

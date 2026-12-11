@@ -656,6 +656,18 @@ export const pl: Dictionary = {
     passwordChanged: 'Hasło zmienione',
     accountDeleted: 'Konto usunięte. Do zobaczenia.',
   },
+  contentImport: {
+    opening: 'Otwieram ćwiczenie w TMC Studio…',
+    notFound: 'To ćwiczenie jest niedostępne. Sprawdź link albo otwórz je ponownie z biblioteki.',
+    locked: 'To ćwiczenie Premium. Zaloguj się w TMC Studio kontem, które ma dostęp.',
+    failed: 'Nie udało się otworzyć ćwiczenia. Spróbuj za chwilę.',
+    easier: 'Łatwiej',
+    harder: 'Trudniej',
+    variants: 'Warianty',
+    area: 'Pole',
+    setup: 'Ustawienie wyjściowe',
+    players: 'zawodnicy: {{count}}',
+  },
   projectToast: {
     loaded: 'Projekt wczytany',
     loadFailed: 'Nie udało się wczytać projektu',

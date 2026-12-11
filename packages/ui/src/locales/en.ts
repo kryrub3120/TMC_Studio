@@ -852,6 +852,18 @@ export const en = {
     passwordChanged: 'Password changed',
     accountDeleted: 'Account deleted. Goodbye.',
   },
+  contentImport: {
+    opening: 'Opening the drill in TMC Studio…',
+    notFound: 'This drill is not available. Check the link or open it again from the library.',
+    locked: 'This is a Premium drill. Sign in to TMC Studio with the account that has access.',
+    failed: 'Could not open the drill. Try again in a moment.',
+    easier: 'Easier',
+    harder: 'Harder',
+    variants: 'Variations',
+    area: 'Area',
+    setup: 'Starting positions',
+    players: '{{count}} players',
+  },
   projectToast: {
     loaded: 'Project loaded',
     loadFailed: 'Failed to load project',
