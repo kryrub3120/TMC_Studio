@@ -755,3 +755,36 @@ export const rondoLibraryCopy = {
     results: (count: number) => `${count} ${count === 1 ? 'rondo' : 'rondos'}`, remove: (label: string) => `Quitar filtro: ${label}`,
   },
 };
+
+export const rondoCollectionCopy = {
+  en: {
+    title: 'Rondo collections for a full training block', intro: 'Find rondos in a planned sequence so you can build your next training block.',
+    collections: 'Collections', all: 'All', free: 'Free', premium: 'Premium', age: 'Age', access: 'Access',
+    featured: 'Featured collection', open: 'Open collection', empty: 'No collections match your filters.', noItems: 'The rondos in this collection will appear after publication.',
+    why: 'Why it’s here', plan: 'Make a training plan from this', planPending: 'Available when the training planner launches.',
+    guide: 'How to use the collection', guideItems: ['Follow the order of the rondos.', 'Repeat a rondo when the group needs more practice before progressing.'],
+    locked: 'Unlock the full collection with Rondopedia Premium',
+    collectionsCount: (count: number) => `${count} ${count === 1 ? 'collection' : 'collections'}`,
+    count: (count: number) => `${count} ${count === 1 ? 'rondo' : 'rondos'}`,
+  },
+  pl: {
+    title: 'Kolekcje rond na cały blok treningowy', intro: 'Wybierz serię rond z ustaloną kolejnością i ułóż z niej następny blok treningowy.',
+    collections: 'Kolekcje', all: 'Wszystkie', free: 'Darmowe', premium: 'Premium', age: 'Wiek', access: 'Dostęp',
+    featured: 'Polecana kolekcja', open: 'Otwórz kolekcję', empty: 'Brak kolekcji pasujących do filtrów.', noItems: 'Ronda z tej kolekcji pojawią się po publikacji.',
+    why: 'Dlaczego tutaj', plan: 'Zrób z tego plan treningu', planPending: 'Dostępne po uruchomieniu planera treningu.',
+    guide: 'Jak używać kolekcji', guideItems: ['Wykonuj ronda w podanej kolejności.', 'Powtórz rondo, jeśli grupa potrzebuje więcej czasu przed przejściem dalej.'],
+    locked: 'Odblokuj pełną kolekcję z Rondopedia Premium',
+    collectionsCount: (count: number) => `${count} ${({ one: 'kolekcja', few: 'kolekcje' } as Record<string, string>)[new Intl.PluralRules('pl').select(count)] ?? 'kolekcji'}`,
+    count: (count: number) => `${count} ${({ one: 'rondo', few: 'ronda' } as Record<string, string>)[new Intl.PluralRules('pl').select(count)] ?? 'rond'}`,
+  },
+  es: {
+    title: 'Colecciones de rondos para un bloque de entrenamiento', intro: 'Elige una serie de rondos en orden para preparar tu próximo bloque de entrenamiento.',
+    collections: 'Colecciones', all: 'Todas', free: 'Gratis', premium: 'Premium', age: 'Edad', access: 'Acceso',
+    featured: 'Colección destacada', open: 'Abrir colección', empty: 'Ninguna colección coincide con los filtros.', noItems: 'Los rondos de esta colección aparecerán tras su publicación.',
+    why: 'Por qué está aquí', plan: 'Crea un plan de entrenamiento con esta colección', planPending: 'Disponible cuando se publique el planificador de entrenamientos.',
+    guide: 'Cómo usar la colección', guideItems: ['Sigue el orden de los rondos.', 'Repite un rondo si el grupo necesita más práctica antes de avanzar.'],
+    locked: 'Desbloquea la colección completa con Rondopedia Premium',
+    collectionsCount: (count: number) => `${count} ${count === 1 ? 'colección' : 'colecciones'}`,
+    count: (count: number) => `${count} ${count === 1 ? 'rondo' : 'rondos'}`,
+  },
+};

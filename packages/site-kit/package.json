@@ -23,7 +23,8 @@
     "./prerender": "./scripts/prerender.mjs",
     "./tailwind-preset": "./tailwind-preset.js",
     "./styles.css": "./src/styles.css",
-    "./preview.css": "./src/components/kit-preview.css"
+    "./preview.css": "./src/components/kit-preview.css",
+    "./collection-pages": "./scripts/collection-pages.mjs"
   },
   "files": [
     "dist",
