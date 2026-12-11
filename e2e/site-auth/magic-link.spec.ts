@@ -34,9 +34,10 @@ function verifyLink(message: string) {
 }
 
 for (const next of ['/pl/premium/?source=email#plans', 'https://zla-strona.com']) {
-  test(`email sign-in returns safely from next=${next}`, async ({ page, request }) => {
+  test(`email sign-in returns safely from next=${next}`, async ({ page, request }, worker) => {
     const email = `site-auth-${randomUUID()}@example.com`;
-    await page.goto(`/pl/login?next=${encodeURIComponent(next)}`);
+    const returnTo = worker.project.name === 'store' && next.startsWith('/') ? '/pl/account#billing' : next;
+    await page.goto(`/pl/login?next=${encodeURIComponent(returnTo)}`);
     await page.getByLabel('Adres e-mail').fill(email);
     await page.getByRole('button', { name: 'Wyślij link do logowania' }).click();
     await expect(page.getByRole('status')).toContainText('Sprawdź skrzynkę');
@@ -48,16 +49,38 @@ for (const next of ['/pl/premium/?source=email#plans', 'https://zla-strona.com']
     }, { timeout: 20_000 }).toBeTruthy();
     await page.goto(link!);
 
-    const destination = next.startsWith('/') ? next : '/pl/account';
+    const destination = returnTo.startsWith('/') ? returnTo : '/pl/account';
     await expect(page).toHaveURL((url) => url.pathname + url.search + url.hash === destination);
     const account = page.locator('header').getByRole('link', { name: 'Moje konto', exact: true });
     await expect(account).toBeVisible();
     await page.reload();
     await expect(account).toBeVisible();
+
+    if (worker.project.name === 'store' && returnTo.startsWith('/')) {
+      await page.getByRole('link', { name: 'Dane i prywatność' }).click();
+      let deleteRequests = 0;
+      await page.route('https://tmcstudio.app/.netlify/functions/delete-account', async (route) => {
+        deleteRequests += 1;
+        expect(route.request().headers().authorization).toMatch(/^Bearer /);
+        expect(route.request().postDataJSON()).toEqual({ confirm: 'DELETE' });
+        await route.fulfill({ json: { deleted: true } });
+      });
+      const open = page.getByRole('button', { name: 'Usuń moje konto' });
+      await open.click();
+      const confirmation = page.getByRole('dialog');
+      await confirmation.getByRole('button', { name: 'Anuluj' }).click();
+      await expect(confirmation).toBeHidden();
+      expect(deleteRequests).toBe(0);
+      await open.click();
+      await confirmation.getByRole('button', { name: 'Usuń konto na stałe' }).click();
+      await expect(page).toHaveURL((url) => url.pathname === '/pl/');
+      expect(deleteRequests).toBe(1);
+    }
   });
 }
 
-test('the pricing trial leads guests back to the same localized pricing page', async ({ page }) => {
+test('the pricing trial leads guests back to the same localized pricing page', async ({ page }, worker) => {
+  test.skip(worker.project.name === 'store', 'The store has a separate Pass page.');
   await page.goto('/pl/premium/');
   const trial = page.getByRole('link', { name: 'Wypróbuj 7 dni za darmo', exact: true }).first();
   await trial.click();
