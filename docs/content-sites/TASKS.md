@@ -10,9 +10,10 @@ Właściciele zgodnie z podziałem z dokumentu „00 Integracja” na Dysku: **C
 Od 2026-12-10 Gemini jest wstrzymany (brak limitów): tłumaczenia ES i research przejmuje Claude.
 Przegląd i merge PR-ów po zielonym CI robi Claude (decyzja Krystiana z 2026-12-10).
 
-**Kolejka (2026-12-10).** Codex: C3-3 → C3-2 → C4-1 i C4-8 → C4-3 i C4-10 → C6-4.
-VS Code: C4-6 i C4-12 (ceny z `netlify/functions/_contentStripeConfig.ts`), C4-7.
-Claude: C2-4, C3-5, przegląd PR-ów, produkty Stripe live po E2E z C6-4. Krystian: C3-4.
+**Kolejka (zmiana 2026-12-11: najpierw to, czego brakuje na produkcji).** Codex sesja A: C7-1 → C7-2 → strony
+prawne z C7-4 (obecne teksty TMC Studio, wersja przed prawnikiem). Codex sesja B: C5-1 → C5-2. Potem: C4-3 i C4-10 → C6-4.
+VS Code: dopasowanie cennika i 404 do zrzutów w `docs/content-sites/design/`. Claude: przegląd i merge PR-ów, ustawienia
+Supabase Auth i Netlify, produkty Stripe live po E2E z C6-4. Krystian: C3-4.
 
 Rozmiar: S ≈ do pół dnia agenta, M ≈ 1–2 dni, L ≈ 3+ dni.
 
