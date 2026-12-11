@@ -16,4 +16,4 @@ async function collections({ indexes }) {
   return { entries: pages, updates: { collections: translations } };
 }
 
-await prerender(new URL('..', import.meta.url), { library: 'rondo', drillPages: true, loadPages: collections });
+await prerender(new URL('..', import.meta.url), { library: 'rondo', drillPages: true, loadPages: collections, blog: 'rondo' });

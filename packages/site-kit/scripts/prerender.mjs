@@ -14,6 +14,8 @@ import { buildRedirects, buildRobots, buildSitemap, escapeMarkup as escapeHtml }
 import { loadDrillPages } from './drill-pages.mjs';
 import { writeLibraryIndexes } from './library-index.mjs';
 import { loadSlugAliases } from './slug-aliases.mjs';
+import { loadBlogPosts } from './blog-posts.mjs';
+import { buildRssFeed } from './rss.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -24,31 +26,37 @@ export function buildSeoHead(site, page) {
   const alternates = page.alternates
     .map(({ hreflang, href }) => `<link rel="alternate" hreflang="${escapeHtml(hreflang)}" href="${escapeHtml(href)}" />`)
     .join('\n    ');
+  const isArticle = page.route.name === 'article';
+  const feed = page.feed
+    ? `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(`${site.name} blog`)}" href="${escapeHtml(page.feed)}" />`
+    : '';
   return `<!-- site-seo-start -->
     <meta name="robots" content="${page.indexable ? 'index,follow' : 'noindex,nofollow'}" />
     <title>${escapeHtml(page.title)}</title>
     <meta name="description" content="${escapeHtml(page.description)}" />
     <link rel="canonical" href="${canonical}" />
     ${alternates}
-    <meta property="og:type" content="website" />
+    ${feed}
+    <meta property="og:type" content="${isArticle ? 'article' : 'website'}" />
     <meta property="og:url" content="${canonical}" />
     <meta property="og:title" content="${escapeHtml(page.title)}" />
     <meta property="og:description" content="${escapeHtml(page.description)}" />
     <meta property="og:site_name" content="${escapeHtml(site.name)}" />
     <meta property="og:locale" content="${OG_LOCALES[page.language]}" />
     ${page.image ? `<meta property="og:image" content="${escapeHtml(page.image)}" />` : ''}
-    <meta name="twitter:card" content="summary" />
+    ${isArticle && page.publishedTime ? `<meta property="article:published_time" content="${escapeHtml(page.publishedTime)}" />` : ''}
+    <meta name="twitter:card" content="${page.image ? 'summary_large_image' : 'summary'}" />
     <!-- site-seo-end -->`;
 }
 
-export async function prerender(appDirUrl, { library, drillPages: includeDrillPages, loadPages } = {}) {
+export async function prerender(appDirUrl, { library, blog, drillPages: includeDrillPages, loadPages } = {}) {
   const appDir = fileURLToPath(appDirUrl);
   const distDir = join(appDir, 'dist');
   const ssrDir = join(appDir, 'dist-ssr');
   const template = await readFile(join(distDir, 'index.html'), 'utf8');
   const {
     site, renderPrerenderPage, renderNotFoundPage, getPrerenderPages, pathForRoute, SITE_LANGUAGES,
-    PRIVATE_PATHS, pageTranslations = [],
+    PRIVATE_PATHS, pageTranslations = [], buildBlogPages, blogFeedPath, postsForFeed, parseBlogPost,
   } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
   const indexes = library ? await writeLibraryIndexes(distDir, library, SITE_LANGUAGES) : undefined;
@@ -57,7 +65,11 @@ export async function prerender(appDirUrl, { library, drillPages: includeDrillPa
     Object.entries(group).map(([language, page]) => [language, { ...page, ...updates[page.route.name]?.[language] }]),
   ));
   const drillPages = includeDrillPages ? await loadDrillPages(library, indexes) : [];
-  const pages = getPrerenderPages(site, [...staticPages, ...loadedPages, ...drillPages]);
+  const blogPosts = blog ? await loadBlogPosts(appDir, SITE_LANGUAGES, parseBlogPost) : [];
+  const blogPages = blog && blogPosts.length > 0
+    ? buildBlogPages({ site, posts: blogPosts, indexes, library: blog })
+    : [];
+  const pages = getPrerenderPages(site, [...staticPages, ...loadedPages, ...drillPages, ...blogPages]);
   const knownPaths = new Set(['/404.html']);
   const aliases = pages.some(({ route }) => route.name === 'rondo' || route.name === 'throwIn')
     ? await loadSlugAliases(site)
@@ -103,6 +115,21 @@ export async function prerender(appDirUrl, { library, drillPages: includeDrillPa
   await writeFile(join(distDir, 'sitemap.xml'), buildSitemap(pages));
   await writeFile(join(distDir, 'robots.txt'), buildRobots(site, SITE_LANGUAGES, PRIVATE_PATHS));
   await writeFile(join(distDir, '_redirects'), buildRedirects(pages, aliases, pathForRoute, SITE_LANGUAGES));
+
+  if (blog && blogPosts.length > 0) {
+    for (const language of SITE_LANGUAGES) {
+      const posts = postsForFeed(blogPosts, language);
+      if (posts.length === 0) continue;
+      const feedPath = blogFeedPath(language);
+      const output = join(distDir, feedPath.slice(1));
+      await mkdir(dirname(output), { recursive: true });
+      await writeFile(output, buildRssFeed({
+        site, language, posts, feedPath,
+        articlePath: (code, slug) => pathForRoute(code, { name: 'article', slug }),
+        languageName: language,
+      }));
+    }
+  }
 
   await rm(ssrDir, { recursive: true, force: true });
   console.log(`[prerender] ${site.domain}: ${pages.length} pages, 404 × ${SITE_LANGUAGES.length}, sitemap.xml, robots.txt`);

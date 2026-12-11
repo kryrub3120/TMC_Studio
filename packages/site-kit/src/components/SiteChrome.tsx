@@ -62,6 +62,9 @@ export function SiteChrome({ site, language, route, children, languages = langua
   const links: SiteLink[] = [
     { label: nav.home, href: home, current: route.name === 'home' },
     ...libraryLinks,
+    ...(nav.blog
+      ? [{ label: nav.blog, href: pathForRoute(language, { name: 'blog' }), current: route.name === 'blog' || route.name === 'article' }]
+      : []),
     { label: nav.premium, href: premium, current: route.name === 'premium' },
   ];
 
