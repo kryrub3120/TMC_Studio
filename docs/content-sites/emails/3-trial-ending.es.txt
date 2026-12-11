@@ -1,0 +1,19 @@
+TU PRUEBA TERMINA EN 2 DÍAS
+{{site_name}}
+
+Si te quedas, no hagas nada. Si no, cancela con un clic antes del
+{{first_payment_date}} y no pagas nada.
+
+Plan: {{plan_name}}
+Primer pago: {{first_payment_amount}} el {{first_payment_date}}
+Tarjeta: {{card_brand}} •••• {{card_last4}}
+
+Gestionar suscripción:
+{{portal_url}}
+
+Siempre enviamos este recordatorio, como exigen los términos.
+
+--
+SPORTPREDICTOR sp. z o.o., Wroclaw
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=trial_ending&utm_content={{lang}}
+Mensaje sobre el pago.

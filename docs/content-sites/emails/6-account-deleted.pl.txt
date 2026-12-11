@@ -1,0 +1,15 @@
+TWOJE KONTO ZOSTAŁO USUNIĘTE
+{{site_name}}
+
+Usunęliśmy konto i dane we wszystkich narzędziach. Subskrypcje zostały
+anulowane. Faktury przechowujemy przez okres wymagany prawem.
+
+Załóż nowe konto:
+{{base_url}}?utm_source=postmark&utm_medium=email&utm_campaign=account_deleted&utm_content={{lang}}
+
+To ostatnia wiadomość od nas na ten adres.
+
+--
+SPORTPREDICTOR sp. z o.o., Wrocław
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=account_deleted&utm_content={{lang}}
+Wiadomość systemowa.

@@ -1,0 +1,17 @@
+EL PAGO NO SE HA COMPLETADO
+{{site_name}}
+
+El banco ha rechazado el pago de {{amount_due}}. Lo intentaremos de nuevo el
+{{retry_date}}. Hasta entonces Premium sigue funcionando con normalidad.
+
+Tus esquemas y planes guardados se quedan, aunque el acceso Premium termine.
+
+Actualizar tarjeta:
+{{portal_url}}
+
+El panel de Stripe se abre en una ventana segura.
+
+--
+SPORTPREDICTOR sp. z o.o., Wroclaw
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=payment_failed&utm_content={{lang}}
+Mensaje sobre el pago.

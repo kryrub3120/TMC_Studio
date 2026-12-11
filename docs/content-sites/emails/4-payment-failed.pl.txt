@@ -1,0 +1,17 @@
+PŁATNOŚĆ NIE PRZESZŁA
+{{site_name}}
+
+Bank odrzucił płatność {{amount_due}}. Spróbujemy ponownie {{retry_date}}. Do tego
+czasu Premium działa normalnie.
+
+Zapisane schematy i plany zostają, nawet jeśli dostęp Premium wygaśnie.
+
+Zaktualizuj kartę:
+{{portal_url}}
+
+Panel Stripe otwiera się w bezpiecznym oknie.
+
+--
+SPORTPREDICTOR sp. z o.o., Wrocław
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=payment_failed&utm_content={{lang}}
+Wiadomość o płatności.

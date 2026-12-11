@@ -1,0 +1,15 @@
+YOUR ACCOUNT HAS BEEN DELETED
+{{site_name}}
+
+We deleted your account and data across all the tools. Subscriptions were
+cancelled. We keep invoices for the period the law requires.
+
+Create a new account:
+{{base_url}}?utm_source=postmark&utm_medium=email&utm_campaign=account_deleted&utm_content={{lang}}
+
+This is the last message from us to this address.
+
+--
+SPORTPREDICTOR sp. z o.o., Wroclaw
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=account_deleted&utm_content={{lang}}
+System message.
