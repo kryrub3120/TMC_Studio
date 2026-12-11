@@ -143,13 +143,16 @@ bez niego e-mail jest pomijany z wpisem w logu, a płatność czy usunięcie kon
 
 Strona konta (każda witryna, `/<lang>/account`) i TMC Studio:
 
-- **Eksport danych**: `export-account-data` zwraca JSON: profil, zapisane ćwiczenia, plany treningu
-  z blokami, dostępy (`entitlements`) i zapisy na listy (`subscribers`). Projekty TMC Studio
-  eksportuje się w edytorze; pełny eksport z projektami to zadanie C5-7.
+- **Eksport danych**: `export-account-data` (`_accountExport.ts`) zwraca jeden plik JSON: profil,
+  projekty TMC Studio z dokumentami tablic, foldery, tagi, członkostwa w klubach, zapisane ćwiczenia,
+  plany treningu z blokami, dostępy (`entitlements`) i zapisy na listy (`subscribers`, po e-mailu konta,
+  bez tokenów). Odpowiedź funkcji ma limit ok. 6 MB: gdy plik byłby większy, projekty trafiają do niego
+  bez dokumentów tablic (`projects_without_documents: true`), a pełny projekt eksportuje się w edytorze.
 - **Usunięcie konta**: `delete-account` z `{ confirm: "DELETE" }` (opcjonalnie `locale`) anuluje
-  otwarte subskrypcje Stripe, usuwa organizacje właściciela, miniatury, awatary i użytkownika
-  Supabase (dane w tabelach znikają kaskadowo, `_accountDeletion.ts`), potem wysyła e-mail 6.
-  Usuwanie wpisów w `subscribers` to też C5-7.
+  otwarte subskrypcje Stripe, usuwa organizacje właściciela, miniatury, awatary, zapisy na listy
+  (`subscribers` po e-mailu, bo nie mają klucza do użytkownika) i użytkownika Supabase (reszta tabel
+  znika kaskadowo, `_accountDeletion.ts`), potem wysyła e-mail 6. Każdy krok można powtórzyć:
+  jeśli coś padnie, użytkownik zostaje, a drugie wywołanie kończy pracę.
 
 ## 8. Baza danych i wdrożenia
 

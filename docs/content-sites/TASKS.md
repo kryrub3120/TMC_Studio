@@ -15,7 +15,7 @@ C2-4 #38, C3-2 #41, C3-3 #40, C4-1 #42, C4-8 #43, C4-6/C4-7/C4-12 #44, C5-1 #48,
 C6-2 #56, C5-3 #60 (migracja na produkcji), C4-2/C4-4/C4-9/C4-10/C7-5 przez #64, C5-5 #65. W toku: C4-5/C4-11 blog #67,
 C6-5 e-maile (VS Code). Strony prawne C7-4 mają teksty TMC Studio (#50), czekają na prawnika.
 
-**Kolejka od 16:30.** Codex sesja A: C6-4 → C5-6 → C5-7. Codex sesja B: C5-4 → C7-3. VS Code: C6-5, potem przegląd tekstów ES.
+**Kolejka od 16:30.** Codex sesja A: C6-4. C5-7 robi Claude. Codex sesja B: C5-4 → C7-3. VS Code: C6-5, potem przegląd tekstów ES.
 Claude: przegląd i merge, produkty Stripe LIVE po E2E z C6-4, wgranie szablonów e-maili do Postmark.
 Krystian (na koniec, przed C8-1): C3-4.
 
@@ -112,7 +112,7 @@ Throwinpedia (`apps/auty`):
 | C5-4 | Codex | L | Plan autów na mecz [T-Plan] | jeden schemat na strefę, sygnały z ostrzeżeniem o konflikcie (ten sam sygnał w 2 strefach), ściąga sygnałów, ćwiczenia na tydzień |
 | C5-5 **P0** ✅ | Codex | M | Druk A4 [R-Druk], [T-Druk] + druk planu | podgląd 1:1 z A4, Kolor/Oszczędny, QR, jedna strona A4 w Chrome i Safari |
 | C5-6 | Codex | M | `apps/web`: trasa `/import/drill/:code` i eksport planu (plan §7, decyzja D6) | ćwiczenie otwiera się jako projekt `exercise` z wypełnionymi `exerciseDetails`; gość i limity Free działają jak dziś; teksty w `packages/ui/src/locales`; test E2E |
-| C5-7 | Codex | S | `export-account-data` + rozszerzenie testów `delete-account` | JSON zawiera nowe tabele; po usunięciu konta brak wierszy w nowych tabelach i w `subscribers` |
+| C5-7 | Claude | S | `export-account-data` + rozszerzenie testów `delete-account` | JSON zawiera nowe tabele; po usunięciu konta brak wierszy w nowych tabelach i w `subscribers` |
 
 ## C6. Płatności
 
