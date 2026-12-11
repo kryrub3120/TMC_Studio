@@ -63,9 +63,9 @@ describe('build metadata', () => {
 
   it('blocks technical route prefixes in each language', () => {
     expect(buildRobots(site, SITE_LANGUAGES, PRIVATE_PATHS)).toBe(
-      'User-agent: *\nDisallow: /account\nDisallow: /print\nDisallow: /login\n'
-      + 'Disallow: /pl/account\nDisallow: /pl/print\nDisallow: /pl/login\n'
-      + 'Disallow: /es/account\nDisallow: /es/print\nDisallow: /es/login\n\n'
+      'User-agent: *\nDisallow: /account\nDisallow: /print\nDisallow: /login\nDisallow: /auth/callback\n'
+      + 'Disallow: /pl/account\nDisallow: /pl/print\nDisallow: /pl/login\nDisallow: /pl/auth/callback\n'
+      + 'Disallow: /es/account\nDisallow: /es/print\nDisallow: /es/login\nDisallow: /es/auth/callback\n\n'
       + 'Sitemap: https://rondopedia.com/sitemap.xml\n',
     );
   });
@@ -77,7 +77,8 @@ describe('build metadata', () => {
       { locale: 'es', old_slug: 'rondo-viejo', slug: 'rondo-nuevo' },
       { locale: 'en', old_slug: '../login', slug: 'keep-ball' },
     ], pathForRoute)).toBe(
-      '/es/* /es/404.html 404\n'
+      '/pl/account /pl/account.html 200\n'
+      + '/es/* /es/404.html 404\n'
       + '/pl/* /pl/404.html 404\n'
       + '/pl/ronda/gra-na-utrzymanie/ /pl/ronda/utrzymaj-pilke/ 301\n',
     );
@@ -85,7 +86,7 @@ describe('build metadata', () => {
 
   it('serves a 404 page per language and keeps English on the root file', () => {
     const redirects = buildRedirects(pages, [], pathForRoute, SITE_LANGUAGES);
-    expect(redirects).toBe('/es/* /es/404.html 404\n/pl/* /pl/404.html 404\n');
+    expect(redirects).toBe('/pl/account /pl/account.html 200\n/es/* /es/404.html 404\n/pl/* /pl/404.html 404\n');
     expect(redirects).not.toContain('/en/*');
   });
 });

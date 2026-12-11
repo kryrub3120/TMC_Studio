@@ -30,7 +30,8 @@
     "supabase:status": "supabase projects list",
     "supabase:diff": "supabase db diff",
     "e2e": "playwright test --config=e2e/playwright.config.ts",
-    "e2e:ui": "playwright test --config=e2e/playwright.config.ts --ui"
+    "e2e:ui": "playwright test --config=e2e/playwright.config.ts --ui",
+    "e2e:site-auth": "pnpm --filter @tmc/site-kit build && playwright test --config=e2e/site-auth.config.ts"
   },
   "devDependencies": {
     "@netlify/functions": "^5.1.2",

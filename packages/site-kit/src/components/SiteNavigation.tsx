@@ -1,5 +1,6 @@
+import { useSiteAuth } from '../auth';
 import { SITE_LANGUAGES, type SiteConfig, type SiteLanguage } from '../types';
-import { pathForLanguage, tmcStudioUrl } from '../routes';
+import { pathForLanguage, pathForRoute, tmcStudioUrl } from '../routes';
 import { SiteIcon, type SiteIconName } from './SiteIcon';
 
 const languageNames: Record<SiteLanguage, string> = { en: 'English', pl: 'Polski', es: 'Español' };
@@ -65,6 +66,10 @@ function LanguageLinksList({ site, language, languages }: Pick<HeaderProps, 'sit
 
 export function SiteHeader({ site, language, languages, links = [], account, search, navigationLabel }: HeaderProps) {
   const menuLabel = navigationLabel ?? site.copy[language].languageLabel;
+  const { session } = useSiteAuth();
+  if (session && site.login) {
+    account = { account: { label: site.copy[language].nav.account, href: pathForRoute(language, { name: 'account' }) } };
+  }
   const accountLinks = account && ('account' in account ? [account.account] : [account.login, account.signup]);
   return (
     <header className="border-b border-border bg-surface">
@@ -100,7 +105,7 @@ export function SiteHeader({ site, language, languages, links = [], account, sea
                 <nav aria-label={navigationLabel} className="mb-3 border-b border-border pb-3 lg:hidden">
                   <ul className="space-y-1">
                     {[...links, ...(accountLinks ?? [])].map((link) => (
-                      <li key={link.href}>
+                      <li key={`${link.href}-${link.label}`}>
                         <a className="block rounded-md px-2 py-2 hover:bg-surface2" href={link.href}>{link.label}</a>
                       </li>
                     ))}
@@ -111,7 +116,7 @@ export function SiteHeader({ site, language, languages, links = [], account, sea
             </div>
           </details>
           {accountLinks?.map((link, index) => (
-            <a key={link.href} href={link.href}
+            <a key={`${link.href}-${link.label}`} href={link.href}
               className={index === accountLinks.length - 1 ? 'kit-button kit-button-dark hidden lg:inline-flex' : 'hidden px-1 py-2 font-semibold lg:inline-flex'}>
               {link.label}
             </a>
