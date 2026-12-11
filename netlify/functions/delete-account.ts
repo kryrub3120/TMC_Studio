@@ -77,6 +77,7 @@ export const handler: Handler = async (event: HandlerEvent) => {
         stripe: stripe as unknown as DeletionStripe | null,
       },
       authUser.id,
+      authUser.email,
     );
 
     // E-mail 6 (docs/content-sites/emails): best effort, the account is already gone.
