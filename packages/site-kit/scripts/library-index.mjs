@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 const dictionaries = {
   rondo: 'age,rondo_goal,rondo_type,level,positional,players,access',
-  throwin: 'age,throwin_goal,zone,solution_type',
+  throwin: 'age,throwin_goal,zone,solution_type,side,throw_direction,level,access',
 };
 
 export async function readRows(baseUrl, key, table, params) {
@@ -26,7 +26,7 @@ export async function writeLibraryIndexes(dist, library, languages, env = proces
   const { VITE_SUPABASE_URL: baseUrl, VITE_SUPABASE_ANON_KEY: key } = env;
   if (Boolean(baseUrl) !== Boolean(key)) throw new Error('Set both VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
   const detail = library === 'rondo' ? 'rondo_details!inner(format,players,rondo_type,positional)'
-    : 'throwin_details!inner(zone,solution_type,players_in_action)';
+    : 'throwin_details!inner(zone,solution_type,players_in_action,side,throw_direction)';
   const [rows, terms] = baseUrl ? await Promise.all([
     readRows(baseUrl, key, 'drills', {
       select: `id,code,access,age_groups,main_goal,extra_goals,sort_weight,thumb_path,level,${detail},drill_translations!inner(locale,slug,title,summary,area)`,
@@ -59,7 +59,8 @@ export async function writeLibraryIndexes(dist, library, languages, env = proces
       const details = library === 'rondo' ? {
         format: row.rondo_details.format, players: row.rondo_details.players, type: row.rondo_details.rondo_type, positional: row.rondo_details.positional,
       } : {
-        zone: row.throwin_details.zone, type: row.throwin_details.solution_type, players: row.throwin_details.players_in_action,
+        zone: row.throwin_details.zone, side: row.throwin_details.side, direction: row.throwin_details.throw_direction,
+        type: row.throwin_details.solution_type, players: row.throwin_details.players_in_action,
       };
       return [{
         id: row.id, code: row.code, access: row.access, ages: row.age_groups, goal: row.main_goal,

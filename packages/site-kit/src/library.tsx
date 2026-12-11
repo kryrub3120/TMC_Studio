@@ -21,6 +21,8 @@ export interface LibraryDrill {
   players: number | null;
   type: string;
   zone?: string;
+  side?: string | null;
+  direction?: string | null;
 }
 
 export interface LibraryIndex {
