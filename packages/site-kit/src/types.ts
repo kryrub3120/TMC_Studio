@@ -102,7 +102,7 @@ export interface SiteCopy {
   footerContact: string;
   languageLabel: string;
   nav: SiteNavCopy;
-  pricing: PricingCopy;
+  pricing?: PricingCopy;
   notFound: NotFoundCopy;
 }
 
@@ -123,7 +123,13 @@ export interface SiteConfig {
   contactEmail: string;
   copy: Record<SiteLanguage, SiteCopy>;
   login?: Record<SiteLanguage, LoginCopy>;
-  home?: ComponentType<{ site: SiteConfig; language: SiteLanguage }>;
+  home?: ComponentType<SitePageProps>;
+  notFound?: ComponentType<SitePageProps>;
+}
+
+export interface SitePageProps {
+  site: SiteConfig;
+  language: SiteLanguage;
 }
 
 export interface LoginCopy {

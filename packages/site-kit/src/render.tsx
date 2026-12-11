@@ -39,7 +39,10 @@ export function KitPage({ site, language, route }: {
   if (copy && route.name === 'authCallback') return <AuthCallback site={site} language={language} copy={copy} />;
   if (copy && route.name === 'account') return <AccountPage site={site} language={language} copy={copy} />;
   if (route.name === 'premium') return <PricingPage site={site} language={language} />;
-  if (route.name === 'notFound') return <NotFoundPage site={site} language={language} />;
+  if (route.name === 'notFound') {
+    const NotFound = site.notFound ?? NotFoundPage;
+    return <NotFound site={site} language={language} />;
+  }
   return <SiteHome site={site} language={language} />;
 }
 
@@ -66,11 +69,14 @@ export function getPrerenderPages(site: SiteConfig, entries: readonly PageTransl
       title: site.copy[language].metaTitle,
       description: site.copy[language].metaDescription,
     };
-    premium[language] = {
-      route: { name: 'premium' },
-      title: site.copy[language].pricing.metaTitle,
-      description: site.copy[language].pricing.metaDescription,
-    };
+    const pricing = site.copy[language].pricing;
+    if (pricing) {
+      premium[language] = {
+        route: { name: 'premium' },
+        title: pricing.metaTitle,
+        description: pricing.metaDescription,
+      };
+    }
     const copy = site.login?.[language];
     if (copy) {
       login[language] = { route: { name: 'login' }, title: `${copy.title} · ${site.name}`, description: copy.body };

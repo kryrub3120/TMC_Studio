@@ -79,7 +79,7 @@ export function SiteHeader({ site, language, languages, links = [], account, sea
           <nav aria-label={navigationLabel} className="hidden lg:block">
             <ul className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold">
               {links.map((link) => (
-                <li key={link.href}>
+                <li key={`${link.href}:${link.label}`}>
                   <a href={link.href} aria-current={link.current ? 'page' : undefined}
                     className="block rounded-md py-2 hover:text-accent-text aria-[current=page]:text-accent-text">
                     {link.label}
@@ -105,7 +105,7 @@ export function SiteHeader({ site, language, languages, links = [], account, sea
                 <nav aria-label={navigationLabel} className="mb-3 border-b border-border pb-3 lg:hidden">
                   <ul className="space-y-1">
                     {[...links, ...(accountLinks ?? [])].map((link) => (
-                      <li key={`${link.href}-${link.label}`}>
+                      <li key={`${link.href}:${link.label}`}>
                         <a className="block rounded-md px-2 py-2 hover:bg-surface2" href={link.href}>{link.label}</a>
                       </li>
                     ))}
@@ -116,7 +116,7 @@ export function SiteHeader({ site, language, languages, links = [], account, sea
             </div>
           </details>
           {accountLinks?.map((link, index) => (
-            <a key={`${link.href}-${link.label}`} href={link.href}
+            <a key={`${link.href}:${link.label}`} href={link.href}
               className={index === accountLinks.length - 1 ? 'kit-button kit-button-dark hidden lg:inline-flex' : 'hidden px-1 py-2 font-semibold lg:inline-flex'}>
               {link.label}
             </a>
@@ -137,11 +137,12 @@ interface FooterProps {
   language: SiteLanguage;
   languages?: LanguageLinks;
   description: string;
+  copyright?: string;
   groups?: readonly FooterGroup[];
   help: FooterGroup;
 }
 
-export function SiteFooter({ site, language, languages, description, groups = [], help }: FooterProps) {
+export function SiteFooter({ site, language, languages, description, copyright, groups = [], help }: FooterProps) {
   const copy = site.copy[language];
   return (
     <footer className="bg-[#0B1220] text-[#CBD5E1]">
@@ -156,7 +157,7 @@ export function SiteFooter({ site, language, languages, description, groups = []
             <h2 className="mb-2 text-sm font-bold text-white">{group.title}</h2>
             <ul className="space-y-2 text-sm">
               {group.links.map(({ href, label }) => (
-                <li key={href}><a className="rounded-sm hover:text-white hover:underline" href={href}>{label}</a></li>
+                <li key={`${href}:${label}`}><a className="rounded-sm hover:text-white hover:underline" href={href}>{label}</a></li>
               ))}
             </ul>
           </div>
@@ -164,7 +165,10 @@ export function SiteFooter({ site, language, languages, description, groups = []
       </div>
       <div className="border-t border-[#233047]">
         <div className="site-container flex flex-wrap items-center justify-between gap-4 py-4 text-xs text-[#A7B3C9]">
-          <a href={`mailto:${site.contactEmail}`} className="break-all hover:underline">{site.contactEmail}</a>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            {copyright && <span>{copyright}</span>}
+            <a href={`mailto:${site.contactEmail}`} className="break-all hover:underline">{site.contactEmail}</a>
+          </div>
           <LanguageLinksList site={site} language={language} languages={languages} />
         </div>
       </div>
@@ -181,7 +185,7 @@ export function MobileBottomBar({ label, links }: { label: string; links: readon
     <nav aria-label={label} className="kit-bottom-bar fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface shadow-sm lg:hidden">
       <ul className="mx-auto flex max-w-lg items-stretch">
         {links.map((link) => (
-          <li key={link.href} className="min-w-0 flex-1 basis-[calc(100%_-_4rem)] md:basis-auto">
+          <li key={`${link.href}:${link.label}`} className="min-w-0 flex-1 basis-[calc(100%_-_4rem)] md:basis-auto">
             <a href={link.href} aria-current={link.current ? 'page' : undefined}
               className="flex h-full min-h-[3.5rem] flex-col items-center justify-center gap-1 break-words px-1 text-center text-xs font-semibold text-muted hover:text-accent-text aria-[current=page]:text-accent-text">
               <SiteIcon name={link.icon} />{link.label}

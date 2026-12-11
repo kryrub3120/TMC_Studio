@@ -23,6 +23,7 @@ interface PricingPageProps {
 export function PricingPage({ site, language }: PricingPageProps) {
   const copy = site.copy[language].pricing;
   const { session } = useSiteAuth();
+  if (!copy) return null;
   const actionHref = session
     ? pathForRoute(language, { name: 'account' })
     : loginPath(language, pathForRoute(language, { name: 'premium' }));
