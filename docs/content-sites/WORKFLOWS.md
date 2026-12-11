@@ -100,6 +100,28 @@ Dopóki zestaw LIVE jest pusty, produkcja odpowiada „Product not available yet
    `customer.subscription.trial_will_end`, `invoice.payment_succeeded`, `invoice.payment_failed`.
 4. Zarządzanie i anulowanie: strona konta → `create-portal-session` → portal klienta Stripe.
 
+### Uruchomienie sprzedaży LIVE (checklista)
+
+Kolejność ma znaczenie: najpierw pełny test w trybie testowym (C6-4), potem LIVE.
+Wszystko w dashboardzie Stripe (konto `acct_1SnQ…`), bez API.
+
+1. **Test (Sandbox) zaliczony**: zakup, próba, `trial_will_end`, nieudana płatność, anulowanie w portalu,
+   e-maile 2/3/4 dotarły, `entitlements` i tier TMC zgodne (C6-4).
+2. **Produkty LIVE**: w trybie live utwórz 3 produkty i 6 cen jak w Sandbox (kwoty w komentarzu na górze
+   `_contentStripeConfig.ts`, PLN domyślnie + opcje EUR/USD, kod podatkowy jak w Sandbox).
+   Najprościej: „Copy to live mode” na każdym produkcie w Sandbox, potem sprawdzić kwoty i waluty.
+3. **Kod**: wpisz 6 ID cen do `CONTENT_PRICE_DETAILS_LIVE` (PR bez migracji). W tym samym PR
+   rozszerz test „covers every product in both cycles” w `content-stripe-config.test.ts` na zestaw live.
+4. **Webhook live** (`tmcstudio.app/.netlify/functions/stripe-webhook`): musi słuchać wszystkich zdarzeń
+   z punktu 3 wyżej, także `customer.subscription.trial_will_end` (TMC Studio wcześniej go nie
+   potrzebowało).
+5. **Portal klienta (live)**: dodaj 3 nowe produkty do listy produktów, na które klient może
+   przełączać plan, albo zostaw tylko anulowanie. Sprawdź linki do regulaminu i prywatności
+   (tacticsmadeclear.store).
+6. **Stripe Tax (live)**: rejestracja PL aktywna; ceny `tax_behavior` jak w Sandbox (brutto).
+7. **Test na produkcji**: jeden zakup prawdziwą kartą właściciela (najtańsza cena, potem zwrot
+   w dashboardzie), sprawdzić dostęp Premium, e-mail powitalny i portal.
+
 ## 6. E-maile
 
 | # | E-mail | Kiedy | Skąd |
