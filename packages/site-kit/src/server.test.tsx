@@ -23,6 +23,9 @@ const copy: SiteCopy = {
     navigation: 'Navigation',
     home: 'Home',
     library: 'Library',
+    collections: 'Collections',
+    plan: 'Plan',
+    blog: 'Blog',
     premium: 'Premium',
     account: 'Account',
     signIn: 'Sign in',
@@ -35,6 +38,8 @@ const copy: SiteCopy = {
     studioTitle: 'Drawn in TMC Studio',
     openStudio: 'Open TMC Studio',
     studioBody: 'Open it in one click.',
+    company: 'Company · NIP 1',
+    copyright: '© 2026 Company',
   },
   pricing: {
     metaTitle: 'Pricing',
@@ -45,34 +50,46 @@ const copy: SiteCopy = {
     cycleLabel: 'Cycle',
     monthly: 'Monthly',
     yearly: 'Yearly',
-    yearlyHint: '{percent}% cheaper',
-    perMonth: '/ month',
-    perYear: '/ year',
+    yearlyBadge: '2 months free',
+    yearlyHint: 'You save {percent}% a year.',
+    monthlyEquivalent: 'that is {price} a month',
     freePrice: '$0',
-    free: { name: 'Free', tagline: 'Tagline', features: ['One'], cta: 'Start' },
-    library: { name: 'Library', tagline: 'Tagline', features: ['One'], cta: 'Start' },
-    otherLibrary: { name: 'Other', tagline: 'Tagline', features: ['One'], cta: 'Start' },
-    pass: { name: 'Pass', tagline: 'Tagline', features: ['One'], cta: 'Start' },
+    free: { name: 'Free', tagline: 'Tagline', features: ['One'], cta: 'Start', periodMonthly: '', periodYearly: '' },
+    library: { name: 'Library', tagline: 'Tagline', features: ['One'], cta: 'Start', periodMonthly: '/ month', periodYearly: '/ year' },
+    otherLibrary: { name: 'Other', tagline: 'Tagline', features: ['One'], cta: 'Start', periodMonthly: '/ month', periodYearly: '/ year' },
+    pass: { name: 'Pass', tagline: 'Tagline', features: ['One'], cta: 'Start', periodMonthly: '/ month', periodYearly: '/ year' },
     passBadge: 'Best',
     libraryBadge: 'This',
     trialNote: 'Trial',
+    paymentMethods: 'Card',
     vatNote: 'VAT',
+    cancelNote: 'Cancel',
+    comparisonTitle: 'Compare',
+    comparisonFeature: 'What',
+    comparisonFree: 'Free',
+    comparisonPremium: 'Premium',
+    comparisonPass: 'Pass',
+    comparison: [{ label: 'Row', free: '✓', premium: '✓', pass: '✓' }],
+    clubTitle: 'Club',
+    clubBody: 'Body',
+    clubCta: 'Write',
     faqTitle: 'FAQ',
+    faqBody: 'Write to',
     faq: [{ question: 'Q', answer: 'A' }],
     backToLibrary: 'Back',
   },
   notFound: {
     metaTitle: 'Not found',
     metaDescription: 'Missing',
+    eyebrow: 'Error 404',
     title: 'Missing',
     body: 'Body',
     searchLabel: 'Search',
     searchPlaceholder: 'Search',
     searchButton: 'Search',
-    suggestionsTitle: 'Try',
-    suggestionHome: 'Home',
-    suggestionPremium: 'Premium',
     suggestionSibling: 'Sibling',
+    chips: ['All', 'One', 'Two', 'Home'],
+    illustrationLabel: 'Pitch marked 404',
   },
 };
 
@@ -107,6 +124,20 @@ describe('pricing page', () => {
     expect(html).toContain('type="radio"');
   });
 
+  it('starts on the yearly cycle, as in the artboards', () => {
+    const html = renderToString(<KitPage site={site} language="pl" route={{ name: 'premium' }} />);
+    expect(html).toMatch(/id="cycle-yearly"[^>]*checked/);
+    expect(html).not.toMatch(/id="cycle-monthly"[^>]*checked/);
+  });
+
+  it('renders the plan comparison table and the club banner', () => {
+    const html = renderToString(<KitPage site={site} language="pl" route={{ name: 'premium' }} />);
+    expect(html).toContain('<table');
+    expect(html).toContain('Compare');
+    expect(html).toContain('Club');
+    expect(html).toContain('mailto:support@tacticsmadeclear.store');
+  });
+
   it('keeps the pricing page out of the Premium content', () => {
     const html = renderToString(<KitPage site={site} language="en" route={{ name: 'premium' }} />);
     expect(html).not.toContain('board_document');
@@ -119,6 +150,13 @@ describe('404 page', () => {
     expect(html).toContain('Missing');
     expect(html).toContain('role="search"');
     expect(html).toContain('name="q"');
+  });
+
+  it('shows the pitch illustration and the shortcut chips', () => {
+    const html = renderNotFoundPage(site, 'pl');
+    expect(html).toContain('Pitch marked 404');
+    expect(html).toContain('Error 404');
+    expect(html).toContain('All');
   });
 
   it('links the language switcher to the home pages, not to a 404 of another language', () => {

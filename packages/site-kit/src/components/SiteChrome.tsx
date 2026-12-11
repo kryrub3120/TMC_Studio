@@ -49,18 +49,27 @@ interface SiteChromeProps {
 export function SiteChrome({ site, language, route, children }: SiteChromeProps) {
   const copy = site.copy[language];
   const nav = copy.nav;
-  const home = pathForLanguage(language);
+  const library = pathForRoute(language, { name: 'rondos' });
+  const collections = pathForRoute(language, { name: 'collections' });
   const premium = pathForRoute(language, { name: 'premium' });
   const login = pathForRoute(language, { name: 'login' });
   const account = pathForRoute(language, { name: 'account' });
 
   const links: SiteLink[] = [
-    { label: nav.home, href: home, current: route.name === 'home' },
-    { label: nav.premium, href: premium, current: route.name === 'premium' },
+    { label: nav.library, href: library, current: route.name === 'rondos' },
+    { label: nav.collections, href: collections, current: route.name === 'collections' },
+    { label: nav.premium, href: premium, current: route.name === 'premium', star: true },
   ];
 
   const groups: FooterGroup[] = [
-    { title: site.name, links },
+    {
+      title: site.name,
+      links: [
+        { label: nav.library, href: library },
+        { label: nav.collections, href: collections },
+        { label: nav.premium, href: premium },
+      ],
+    },
     {
       title: nav.family,
       links: [
@@ -111,13 +120,16 @@ export function SiteChrome({ site, language, route, children }: SiteChromeProps)
         description={copy.metaDescription}
         groups={groups}
         help={help}
+        company={nav.company}
+        copyright={nav.copyright}
       />
       <MobileBottomBar
         label={nav.navigation}
         links={[
-          { label: nav.home, href: home, icon: 'grid', current: route.name === 'home' },
+          { label: nav.library, href: library, icon: 'grid', current: route.name === 'rondos' },
+          { label: nav.collections, href: collections, icon: 'search', current: route.name === 'collections' },
           { label: nav.premium, href: premium, icon: 'heart', current: route.name === 'premium' },
-          { label: nav.signIn, href: login, icon: 'user' },
+          { label: nav.account, href: account, icon: 'user' },
         ]}
       />
     </div>

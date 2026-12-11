@@ -8,6 +8,8 @@ export interface SiteLink {
   label: string;
   href: string;
   current?: boolean;
+  /** Draws the brand star before the label, as on the Premium link in the artboards. */
+  star?: boolean;
 }
 
 export type LanguageLinks = Partial<Record<SiteLanguage, string>>;
@@ -76,7 +78,8 @@ export function SiteHeader({ site, language, languages, links = [], account, sea
               {links.map((link) => (
                 <li key={link.href}>
                   <a href={link.href} aria-current={link.current ? 'page' : undefined}
-                    className="block rounded-md py-2 hover:text-accent-text aria-[current=page]:text-accent-text">
+                    className="flex items-center gap-1.5 rounded-md py-2 hover:text-accent-text aria-[current=page]:text-accent-text">
+                    {link.star && <span aria-hidden="true" className="text-accent-text">★</span>}
                     {link.label}
                   </a>
                 </li>
@@ -134,9 +137,13 @@ interface FooterProps {
   description: string;
   groups?: readonly FooterGroup[];
   help: FooterGroup;
+  /** Company line above the copyright, e.g. name, legal form and tax id. */
+  company?: string;
+  /** Copyright line in the bottom row. */
+  copyright?: string;
 }
 
-export function SiteFooter({ site, language, languages, description, groups = [], help }: FooterProps) {
+export function SiteFooter({ site, language, languages, description, groups = [], help, company, copyright }: FooterProps) {
   const copy = site.copy[language];
   return (
     <footer className="bg-[#0B1220] text-[#CBD5E1]">
@@ -159,7 +166,11 @@ export function SiteFooter({ site, language, languages, description, groups = []
       </div>
       <div className="border-t border-[#233047]">
         <div className="site-container flex flex-wrap items-center justify-between gap-4 py-4 text-xs text-[#A7B3C9]">
-          <a href={`mailto:${site.contactEmail}`} className="break-all hover:underline">{site.contactEmail}</a>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {copyright && <span>{copyright}</span>}
+            {company && <span>{company}</span>}
+            <a href={`mailto:${site.contactEmail}`} className="break-all hover:underline">{site.contactEmail}</a>
+          </p>
           <LanguageLinksList site={site} language={language} languages={languages} />
         </div>
       </div>

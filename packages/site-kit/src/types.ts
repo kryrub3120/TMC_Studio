@@ -14,6 +14,9 @@ export interface SiteNavCopy {
   navigation: string;
   home: string;
   library: string;
+  collections: string;
+  plan: string;
+  blog: string;
   premium: string;
   account: string;
   signIn: string;
@@ -26,6 +29,18 @@ export interface SiteNavCopy {
   studioTitle: string;
   openStudio: string;
   studioBody: string;
+  /** Company line in the footer: name, legal form and tax id. */
+  company: string;
+  /** Copyright line in the footer. */
+  copyright: string;
+}
+
+/** One row of the plan comparison table. */
+export interface PricingComparisonRow {
+  label: string;
+  free: string;
+  premium: string;
+  pass: string;
 }
 
 /** One card of the pricing page. Prices come from `pricing.ts`, not from copy. */
@@ -34,6 +49,10 @@ export interface PricingPlanCopy {
   tagline: string;
   features: string[];
   cta: string;
+  /** Period after the monthly price, e.g. "/ month". */
+  periodMonthly: string;
+  /** Period after the yearly price, e.g. "/ year". */
+  periodYearly: string;
 }
 
 export interface PricingFaqItem {
@@ -51,9 +70,9 @@ export interface PricingCopy {
   cycleLabel: string;
   monthly: string;
   yearly: string;
+  yearlyBadge: string;
   yearlyHint: string;
-  perMonth: string;
-  perYear: string;
+  monthlyEquivalent: string;
   freePrice: string;
   free: PricingPlanCopy;
   library: PricingPlanCopy;
@@ -62,8 +81,20 @@ export interface PricingCopy {
   passBadge: string;
   libraryBadge: string;
   trialNote: string;
+  paymentMethods: string;
   vatNote: string;
+  cancelNote: string;
+  comparisonTitle: string;
+  comparisonFeature: string;
+  comparisonFree: string;
+  comparisonPremium: string;
+  comparisonPass: string;
+  comparison: PricingComparisonRow[];
+  clubTitle: string;
+  clubBody: string;
+  clubCta: string;
   faqTitle: string;
+  faqBody: string;
   faq: PricingFaqItem[];
   backToLibrary: string;
 }
@@ -72,15 +103,17 @@ export interface PricingCopy {
 export interface NotFoundCopy {
   metaTitle: string;
   metaDescription: string;
+  eyebrow: string;
   title: string;
   body: string;
   searchLabel: string;
   searchPlaceholder: string;
   searchButton: string;
-  suggestionsTitle: string;
-  suggestionHome: string;
-  suggestionPremium: string;
   suggestionSibling: string;
+  /** Short chip labels under the search box. */
+  chips: [string, string, string, string];
+  /** Accessible name of the pitch drawing. */
+  illustrationLabel: string;
 }
 
 /** All visitor-facing words of one site in one language. */
@@ -120,6 +153,11 @@ export interface SiteConfig {
   wordmark: [string, string];
   /** Path of the brand mark (square SVG on navy) in the site's public folder, e.g. "/logo-mark.svg". */
   logoMark: string;
+  /**
+   * Brand mark of the sibling library, shown on its plan card in the pricing
+   * comparison. Optional: a site without a sibling simply omits the card logo.
+   */
+  siblingLogoMark?: string;
   contactEmail: string;
   copy: Record<SiteLanguage, SiteCopy>;
   home?: ComponentType<{ site: SiteConfig; language: SiteLanguage }>;
