@@ -3,6 +3,7 @@ import { tmcStudioUrl } from './routes';
 import type { SiteConfig, SiteLanguage } from './types';
 
 export interface LibraryDrill {
+  id: string;
   code: string;
   access: 'free' | 'premium';
   ages: string[];

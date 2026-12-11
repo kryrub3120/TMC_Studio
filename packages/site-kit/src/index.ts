@@ -13,3 +13,4 @@ export { SiteRoot, KitPage, getPrerenderPages, type PrerenderPage, type PageTran
 export { hydrateSite } from './client';
 export * from './library';
 export { loginPath, useSiteAuth } from './auth';
+export { SaveDrillButton, SaveDrillsError } from "./saved-drills";

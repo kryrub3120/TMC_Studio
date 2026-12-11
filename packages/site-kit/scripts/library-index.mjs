@@ -29,7 +29,7 @@ export async function writeLibraryIndexes(dist, library, languages, env = proces
     : 'throwin_details!inner(zone,solution_type,players_in_action)';
   const [rows, terms] = baseUrl ? await Promise.all([
     readRows(baseUrl, key, 'drills', {
-      select: `code,access,age_groups,main_goal,extra_goals,sort_weight,thumb_path,${detail},drill_translations!inner(locale,slug,title,summary,area)`,
+      select: `id,code,access,age_groups,main_goal,extra_goals,sort_weight,thumb_path,${detail},drill_translations!inner(locale,slug,title,summary,area)`,
       library: `eq.${library}`,
       status: 'eq.ready',
       published_at: 'lte.now',
@@ -44,6 +44,7 @@ export async function writeLibraryIndexes(dist, library, languages, env = proces
   ]) : [[], []];
   const directory = join(dist, 'data');
   await mkdir(directory, { recursive: true });
+  const pages = new Map();
   for (const language of languages) {
     const labels = {};
     for (const term of terms) {
@@ -60,8 +61,14 @@ export async function writeLibraryIndexes(dist, library, languages, env = proces
       } : {
         zone: row.throwin_details.zone, type: row.throwin_details.solution_type, players: row.throwin_details.players_in_action,
       };
+      const translations = pages.get(row.id) ?? {};
+      translations[language] = {
+        route: { name: library === 'rondo' ? 'rondo' : 'throwIn', slug: text.slug },
+        title: text.title, description: text.summary,
+      };
+      pages.set(row.id, translations);
       return [{
-        code: row.code, access: row.access, ages: row.age_groups, goal: row.main_goal,
+        id: row.id, code: row.code, access: row.access, ages: row.age_groups, goal: row.main_goal,
         extraGoals: row.extra_goals, weight: row.sort_weight, thumbnail,
         slug: text.slug, title: text.title, summary: text.summary, area: text.area,
         ...details,
@@ -69,4 +76,5 @@ export async function writeLibraryIndexes(dist, library, languages, env = proces
     });
     await writeFile(join(directory, `index.${language}.json`), JSON.stringify({ drills, labels }));
   }
+  return [...pages.values()];
 }

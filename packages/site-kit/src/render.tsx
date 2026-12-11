@@ -1,5 +1,7 @@
 import { StrictMode, type ReactNode } from 'react';
-import { AccountPage, AuthCallback, LoginPage } from './components/LoginPage';
+import { AuthCallback, LoginPage } from './components/LoginPage';
+import { DrillPage } from './components/DrillPage';
+import { AccountPage } from './components/AccountPage';
 import { SiteHome } from './components/SiteHome';
 import { PricingPage } from './components/PricingPage';
 import { NotFoundPage } from './components/NotFoundPage';
@@ -37,7 +39,10 @@ export function KitPage({ site, language, route }: {
   const copy = site.login?.[language];
   if (copy && route.name === 'login') return <LoginPage site={site} language={language} copy={copy} />;
   if (copy && route.name === 'authCallback') return <AuthCallback site={site} language={language} copy={copy} />;
-  if (copy && route.name === 'account') return <AccountPage site={site} language={language} copy={copy} />;
+  if (copy && site.library && route.name === 'account') return <AccountPage site={site} language={language} />;
+  if (site.library && (route.name === 'rondo' || route.name === 'throwIn') && 'slug' in route) {
+    return <DrillPage site={site} language={language} slug={route.slug} />;
+  }
   if (route.name === 'premium') return <PricingPage site={site} language={language} />;
   if (route.name === 'notFound') {
     const NotFound = site.notFound ?? NotFoundPage;

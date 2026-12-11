@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  loginPath, useSiteAuth, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
+  loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
   pathForRoute, tmcStudioUrl, useLibraryIndex, useLibraryQuery,
   type SiteConfig, type SiteLanguage,
 } from '@tmc/site-kit';
@@ -122,11 +122,12 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
             {filtering && <button className="kit-button kit-button-outline" type="button"
               onClick={() => write({ zone: '', goal: '', type: '', q: '' })}>{copy.clear}</button>}
           </div>
+          <SaveDrillsError language={language} />
           <div aria-live="polite">
             {results.length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {results.map((drill) => (
-                  <DrillCard key={drill.code} title={drill.title} href={path({ name: 'throwIn', slug: drill.slug })}
+                  <DrillCard key={drill.code} savedDrill={{ id: drill.id, language }} title={drill.title} href={path({ name: 'throwIn', slug: drill.slug })}
                     diagram={drill.thumbnail ? <img src={drill.thumbnail} alt="" loading="lazy" width="600" height="420" /> : <Pitch />}
                     tags={[
                       labels.throwin_goal?.[drill.goal] ?? copy.goals[mainGoals.indexOf(drill.goal)],

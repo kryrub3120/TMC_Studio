@@ -122,6 +122,7 @@ export interface SiteConfig {
   logoMark: string;
   contactEmail: string;
   copy: Record<SiteLanguage, SiteCopy>;
+  library?: 'rondo' | 'throwin';
   login?: Record<SiteLanguage, LoginCopy>;
   home?: ComponentType<SitePageProps>;
   notFound?: ComponentType<SitePageProps>;

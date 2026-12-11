@@ -49,8 +49,8 @@ export async function prerender(appDirUrl, { library } = {}) {
     PRIVATE_PATHS, pageTranslations = [],
   } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
-  if (library) await writeLibraryIndexes(distDir, library, SITE_LANGUAGES);
-  const pages = getPrerenderPages(site, pageTranslations);
+  const drills = library ? await writeLibraryIndexes(distDir, library, SITE_LANGUAGES) : [];
+  const pages = getPrerenderPages(site, [...pageTranslations, ...drills]);
   const knownPaths = new Set(['/404.html']);
   const aliases = pages.some(({ route }) => route.name === 'rondo' || route.name === 'throwIn')
     ? await loadSlugAliases(site)
@@ -58,7 +58,7 @@ export async function prerender(appDirUrl, { library } = {}) {
   for (const page of pages) {
     if (knownPaths.has(page.path)) throw new Error(`Duplicate prerender path: ${page.path}`);
     knownPaths.add(page.path);
-    const interactive = page.route.name === 'home' || (site.login && ['premium', 'login', 'account', 'authCallback'].includes(page.route.name));
+    const interactive = page.route.name === 'home' || (site.login && ['premium', 'login', 'account', 'authCallback', 'rondo', 'throwIn'].includes(page.route.name));
     const pageTemplate = interactive ? template : template.replace(/<script type="module"[^>]*><\/script>/g, '');
     const html = pageTemplate
       .replace('<html lang="en">', `<html lang="${page.language}">`)
