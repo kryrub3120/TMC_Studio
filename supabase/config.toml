@@ -202,11 +202,11 @@ subject = "{{ if eq .Data.locale \"pl\" }}Potwierdź konto Tactics Made Clear{{ 
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
-subject = "Reset your TMC Studio password"
+subject = "{{ if eq .Data.locale \"pl\" }}Ustaw nowe hasło · Tactics Made Clear{{ else if eq .Data.locale \"es\" }}Crea una nueva contraseña · Tactics Made Clear{{ else }}Reset your password · Tactics Made Clear{{ end }}"
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.invite]
-subject = "You have been invited to TMC Studio"
+subject = "{{ if eq .Data.locale \"pl\" }}Zaproszenie do TMC Studio{{ else if eq .Data.locale \"es\" }}Invitación a TMC Studio{{ else }}You have been invited to TMC Studio{{ end }}"
 content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.magic_link]
@@ -214,11 +214,11 @@ subject = "{{ if eq .Data.locale \"pl\" }}Twój link do logowania · Tactics Mad
 content_path = "./supabase/templates/magic-link.html"
 
 [auth.email.template.email_change]
-subject = "Confirm your new TMC Studio email"
+subject = "{{ if eq .Data.locale \"pl\" }}Potwierdź nowy adres e-mail · Tactics Made Clear{{ else if eq .Data.locale \"es\" }}Confirma tu nuevo correo · Tactics Made Clear{{ else }}Confirm your new email · Tactics Made Clear{{ end }}"
 content_path = "./supabase/templates/email-change.html"
 
 [auth.email.template.reauthentication]
-subject = "Your TMC Studio verification code"
+subject = "{{ if eq .Data.locale \"pl\" }}Twój kod weryfikacyjny · Tactics Made Clear{{ else if eq .Data.locale \"es\" }}Tu código de verificación · Tactics Made Clear{{ else }}Your verification code · Tactics Made Clear{{ end }}"
 content_path = "./supabase/templates/reauthentication.html"
 
 [auth.sms]
