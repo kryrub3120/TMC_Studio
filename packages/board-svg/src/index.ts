@@ -12,6 +12,8 @@ export interface BoardSvgOptions {
   library?: 'rondo' | 'throwin';
   /** Defaults to the board's active step. */
   stepIndex?: number;
+  /** Emphasize the numbered action when a board shares one frame across steps. */
+  activeAction?: number;
   /** Render the first step without arrows. Suitable for public Premium previews. */
   setupOnly?: boolean;
   /** Optional localized accessible name. */
@@ -103,8 +105,14 @@ export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = 
   const padding = finite(board.pitchConfig.padding, 40);
   const accent = options.library === 'throwin' ? '#2b5bff' : '#ff6b2c';
   const title = options.title === undefined ? '' : `<title>${escapeXml(options.title)}</title>`;
+  const activeAction = elements.some((element) => element.type === 'arrow' && element.number === options.activeAction)
+    ? options.activeAction : undefined;
   const content = [...elements].sort((a, b) => getElementZIndex(a) - getElementZIndex(b))
     .filter((element) => !options.setupOnly || element.type !== 'arrow')
-    .map((element) => renderElement(element, board, accent)).join('');
+    .map((element) => {
+      const markup = renderElement(element, board, accent);
+      return activeAction !== undefined && element.type === 'arrow' && element.number !== activeAction
+        ? `<g opacity=".25">${markup}</g>` : markup;
+    }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width + 2 * padding} ${height + 2 * padding}" font-family="sans-serif"${title ? ' role="img"' : ' aria-hidden="true"'}>${title}${pitch(board)}${content}</svg>`;
 }

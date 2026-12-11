@@ -33,6 +33,7 @@ export interface DrillPageData {
   access: 'free' | 'premium';
   ages: string[];
   level: string | null;
+  innovation?: string | null;
   goal: string;
   extraGoals: string[];
   details: Record<string, string | number | null>;
@@ -82,16 +83,17 @@ export function useDrillContent(drill: DrillPageData, language: SiteLanguage, re
     ? result.state : { status: 'loading' };
 }
 
-export function DrillDiagram({ board, thumbnail, title, library, stepIndex = 0, setupOnly = false }: {
+export function DrillDiagram({ board, thumbnail, title, library, stepIndex = 0, setupOnly = false, activeAction }: {
   board?: BoardDocument | null;
   thumbnail: string | null;
   title: string;
   library: DrillPageData['library'];
   stepIndex?: number;
   setupOnly?: boolean;
+  activeAction?: number;
 }) {
   if (board) {
-    return <div className="kit-drill-diagram" dangerouslySetInnerHTML={{ __html: renderBoardSvg(board, { library, title, stepIndex, setupOnly }) }} />;
+    return <div className="kit-drill-diagram" dangerouslySetInnerHTML={{ __html: renderBoardSvg(board, { library, title, stepIndex, setupOnly, activeAction }) }} />;
   }
   return thumbnail ? <img className="block h-auto w-full" src={thumbnail} alt={title} width={600} height={420} /> : null;
 }

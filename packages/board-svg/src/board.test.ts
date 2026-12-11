@@ -58,6 +58,16 @@ describe('DOM-free board rendering', () => {
     expect(svgLines(svg)).toMatchSnapshot();
   });
 
+  it('emphasizes only the selected numbered action when both appear on one step', () => {
+    const board = diagram('half', rondo);
+    const first = renderBoardSvg(board, { library: 'throwin', activeAction: 1 });
+    const second = renderBoardSvg(board, { library: 'throwin', activeAction: 2 });
+    expect(first).toContain('<g opacity=".25"><path d="M230 220');
+    expect(second).toContain('<g opacity=".25"><path d="M334 98');
+    expect(first).not.toContain('<g opacity=".25"><path d="M334 98');
+    expect(second).not.toContain('<g opacity=".25"><path d="M230 220');
+  });
+
   it('escapes labels and blocks external SVG paint references', () => {
     const board = diagram('plain', [
       { id: 'test', type: 'player', team: 'home', position: { x: 1, y: 2 }, label: '<tag & "quote">', showLabel: true, color: 'url(https://example.com/paint.svg)' },

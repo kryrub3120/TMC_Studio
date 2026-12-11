@@ -8,7 +8,7 @@ const facts = {
 };
 const lists = {
   rondo: ['age', 'level', 'rondo_goal', 'rondo_type', 'positional', 'field_shape'],
-  throwin: ['age', 'level', 'throwin_goal', 'zone', 'side', 'solution_type', 'throw_direction'],
+  throwin: ['age', 'level', 'throwin_goal', 'zone', 'side', 'solution_type', 'throw_direction', 'innovation'],
 };
 
 /** Prerender uses the public key and never requests full Premium rows. */
@@ -27,7 +27,7 @@ export async function loadDrillPages(library, indexes, env = process.env) {
   const [rows, freeRows, terms] = await Promise.all([
     readRows(url, key, 'drills', {
       ...filters,
-      select: `id,code,access,age_groups,level,main_goal,extra_goals,updated_at,${detail}!inner(${facts[library]}),drill_translations!inner(${translation})`,
+      select: `id,code,access,age_groups,level,innovation,main_goal,extra_goals,updated_at,${detail}!inner(${facts[library]}),drill_translations!inner(${translation})`,
     }),
     readRows(url, key, 'drills', {
       ...filters,
@@ -68,7 +68,7 @@ export async function loadDrillPages(library, indexes, env = process.env) {
         name: 'drill',
         data: {
           library, id: row.id, code: row.code, access: row.access, ages: row.age_groups, level: row.level,
-          goal: row.main_goal, extraGoals: row.extra_goals, details: row[detail], text, thumbnail, related, labels,
+          innovation: row.innovation, goal: row.main_goal, extraGoals: row.extra_goals, details: row[detail], text, thumbnail, related, labels,
           slugs: Object.fromEntries(row.drill_translations.map((item) => [item.locale, item.slug])),
           full: published ? { body, board: asset?.board_document ?? null, video: asset?.video_url ?? null } : null,
         },
