@@ -65,7 +65,9 @@ same Supabase anon key, but their scopes are intentionally separate.
 
 Custom SMTP points to Postmark (`smtp.postmarkapp.com`, TLS, port 587) with the
 dedicated SMTP credentials. The From address is
-`support@tacticsmadeclear.store` and the sender name is `TMC Studio`.
+`support@tacticsmadeclear.store` and the sender name is `Tactics Made Clear`
+(one account for TMC Studio, Rondopedia and Throwinpedia, set 2026-12-11).
+Subjects in production use the same `.Data.locale` switch as `supabase/config.toml`.
 
 Paste the repository templates into Authentication -> Email Templates. Confirm
 that Site URL is `https://tmcstudio.app` and that these redirects are allowed:

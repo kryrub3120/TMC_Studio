@@ -198,7 +198,7 @@ otp_expiry = 3600
 # sender_name = "Admin"
 
 [auth.email.template.confirmation]
-subject = "Confirm your TMC Studio account"
+subject = "{{ if eq .Data.locale \"pl\" }}Potwierdź konto Tactics Made Clear{{ else if eq .Data.locale \"es\" }}Confirma tu cuenta de Tactics Made Clear{{ else }}Confirm your Tactics Made Clear account{{ end }}"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
@@ -210,7 +210,7 @@ subject = "You have been invited to TMC Studio"
 content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.magic_link]
-subject = "Your TMC Studio sign-in link"
+subject = "{{ if eq .Data.locale \"pl\" }}Twój link do logowania · Tactics Made Clear{{ else if eq .Data.locale \"es\" }}Tu enlace de acceso · Tactics Made Clear{{ else }}Your sign-in link · Tactics Made Clear{{ end }}"
 content_path = "./supabase/templates/magic-link.html"
 
 [auth.email.template.email_change]
