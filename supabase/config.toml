@@ -206,7 +206,7 @@ subject = "{{ if eq .Data.locale \"pl\" }}Ustaw nowe hasło · Tactics Made Clea
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.invite]
-subject = "{{ if eq .Data.locale \"pl\" }}Zaproszenie do TMC Studio{{ else if eq .Data.locale \"es\" }}Invitación a TMC Studio{{ else }}You have been invited to TMC Studio{{ end }}"
+subject = "{{ if eq .Data.locale \"pl\" }}Zaproszenie do TMC Studio{{ else if eq .Data.locale \"es\" }}Invitación a TMC Studio{{ else }}Your TMC Studio invitation{{ end }}"
 content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.magic_link]
