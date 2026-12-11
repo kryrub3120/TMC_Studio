@@ -36,6 +36,8 @@ Jesli dokument w archiwum mowi cos sprzecznego z powyzszymi plikami, wygrywa akt
 | `ANALYTICS_AND_QA_GATE.md` | Pomocniczy gate analityki i QA |
 | `content-sites/IMPLEMENTATION_PLAN.md` | Plan wdrożenia Rondopedii, Throwinpedii i tacticsmadeclear.store (baza, RLS, import, adresy, płatności) |
 | `content-sites/TASKS.md` | Kolejność zadań C0–C8 z właścicielami i kryteriami odbioru |
+| `content-sites/WORKFLOWS.md` | **Jak działa całość**: konto i logowanie, biblioteka, plany, „Otwórz w TMC Studio”, płatności Stripe, e-maile, konto, konfiguracja produkcji |
+| `content-sites/emails/README.md` | Szablony e-maili 2–6, zmienne, wysyłka przez Postmark |
 
 ---
 

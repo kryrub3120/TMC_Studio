@@ -22,6 +22,13 @@ import {
   type DeletionStripe,
   type DeletionSupabase,
 } from './_accountDeletion';
+import {
+  isEmailLanguage,
+  languageFromAcceptLanguage,
+  sendTransactionalEmail,
+  siteFromOrigin,
+  siteHomeUrl,
+} from './_postmark';
 
 function response(statusCode: number, cors: { headers: Record<string, string> }, body: object) {
   return { statusCode, ...cors, body: JSON.stringify(body) };
@@ -56,7 +63,8 @@ export const handler: Handler = async (event: HandlerEvent) => {
 
   try {
     const authUser = await verifyAuth(event.headers.authorization);
-    assertDeleteConfirmation(JSON.parse(event.body || '{}'));
+    const body = JSON.parse(event.body || '{}') as { locale?: unknown };
+    assertDeleteConfirmation(body);
 
     const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
     const stripe = process.env.STRIPE_SECRET_KEY
@@ -70,6 +78,19 @@ export const handler: Handler = async (event: HandlerEvent) => {
       },
       authUser.id,
     );
+
+    // E-mail 6 (docs/content-sites/emails): best effort, the account is already gone.
+    const site = siteFromOrigin(origin);
+    const language = isEmailLanguage(body.locale)
+      ? body.locale
+      : languageFromAcceptLanguage(event.headers['accept-language']);
+    await sendTransactionalEmail({
+      to: authUser.email,
+      template: 'account-deleted',
+      language,
+      site,
+      vars: { base_url: siteHomeUrl(site, language) },
+    });
     return response(200, cors, { deleted: true });
   } catch (error) {
     if (error instanceof AuthError) return response(error.statusCode, cors, { error: error.message, code: 'unauthorized' });

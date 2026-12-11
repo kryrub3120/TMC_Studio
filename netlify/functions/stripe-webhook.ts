@@ -32,6 +32,12 @@ import {
   type ContentProduct,
 } from './_contentStripeConfig';
 import { checkRateLimit } from './_rateLimit';
+import {
+  sendPaymentFailedEmail,
+  sendTrialEndingEmail,
+  sendWelcomeEmail,
+  type BillingEmailStripe,
+} from './_billingEmails';
 
 // Environment variables
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY!;
@@ -567,6 +573,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session): Promis
     : session.customer?.id ?? getCustomerId(await retrieveSubscription(subscriptionId));
 
   await syncCustomer(customerId, session.client_reference_id);
+  await sendWelcomeEmail(session);
 }
 
 /** customer.subscription.created / updated / deleted */
@@ -577,11 +584,12 @@ async function handleSubscriptionChanged(subscription: Stripe.Subscription): Pro
 
 /**
  * customer.subscription.trial_will_end (3 days before the trial ends).
- * TODO(C6-5): send the Postmark "trial ends in 3 days" e-mail (template 3 in IMPLEMENTATION_PLAN §10).
+ * Content subscriptions get e-mail 3 (docs/content-sites/emails).
  */
 async function handleTrialWillEnd(subscription: Stripe.Subscription): Promise<void> {
   console.log(`Trial ends soon for subscription ${maskId(subscription.id)} (${toIso(subscription.trial_end) ?? 'unknown'})`);
   await syncCustomer(getCustomerId(subscription));
+  await sendTrialEndingEmail(stripe as unknown as BillingEmailStripe, subscription);
 }
 
 /** invoice.payment_succeeded: renewal → refresh period end and access. */
@@ -602,7 +610,7 @@ async function handleInvoicePaid(invoice: Stripe.Invoice): Promise<void> {
 /**
  * invoice.payment_failed: Stripe retries the card; the subscription becomes past_due,
  * which keeps access for a short grace period (see has_library_access()).
- * TODO(C6-5): send the Postmark "payment failed" e-mail (template 4).
+ * Content subscriptions get e-mail 4 while Stripe will retry.
  */
 async function handleInvoiceFailed(invoice: Stripe.Invoice): Promise<void> {
   console.log('Processing failed invoice:', maskId(invoice.id));
@@ -610,8 +618,10 @@ async function handleInvoiceFailed(invoice: Stripe.Invoice): Promise<void> {
   const customerId = invoice.customer as string;
   console.warn(`Payment failed for customer ${maskId(customerId)}, attempt ${invoice.attempt_count}`);
 
-  if (!getSubscriptionIdFromInvoice(invoice as StripeInvoiceWithSubscription)) return;
+  const subscriptionId = getSubscriptionIdFromInvoice(invoice as StripeInvoiceWithSubscription);
+  if (!subscriptionId) return;
   await syncCustomer(customerId);
+  await sendPaymentFailedEmail(stripe as unknown as BillingEmailStripe, invoice, subscriptionId);
 }
 
 /**

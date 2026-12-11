@@ -13,6 +13,8 @@ Język roboczy: polski. Właściciel: Krystian (`kryrub3120`).
    obowiązują **każdego** agenta, nie tylko Claude.
 3. Proces pracy agentów w repo: `docs/AGENT_ORCHESTRATION.md`. Architektura: `docs/SYSTEM_ARCHITECTURE.md`.
    Styl UI: `docs/DESIGN_SYSTEM.md`.
+4. Jak działa całość (konto, płatności, e-maile, „Otwórz w TMC Studio”, produkcja):
+   `docs/content-sites/WORKFLOWS.md`. **PR, który zmienia opisane tam zachowanie, poprawia ten plik.**
 
 Jeśli nie masz dostępu do Dysku, pracuj według tego pliku i `CLAUDE.md`, a w opisie PR zaznacz,
 że centrali decyzji nie czytałeś.
@@ -24,8 +26,9 @@ Monorepo pnpm + Turborepo rodziny Tactics Made Clear:
 | Aplikacja | Ścieżka | Domena |
 | --- | --- | --- |
 | TMC Studio (tablica taktyczna) | `apps/web` | tmcstudio.app |
-| Rondo (baza rond) | `apps/rondo` (planowane) | rondopedia.com |
-| Auty w ataku (baza autów) | `apps/auty` (planowane) | throwinpedia.com |
+| Rondopedia (baza rond) | `apps/rondo` | rondopedia.com |
+| Throwinpedia (baza autów) | `apps/auty` | throwinpedia.com |
+| Tactics Made Clear (sklep, Pass, prawne) | `apps/store` | tacticsmadeclear.store |
 
 Wspólne pakiety: `packages/core` (model diagramu), `packages/board` (canvas i podgląd diagramu),
 `packages/ui` (komponenty, tokeny stylu, tłumaczenia), `packages/presets`.

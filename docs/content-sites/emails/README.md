@@ -12,7 +12,7 @@ jest źródłem treści i zmiennych.
 | # | E-mail | Wyzwalacz | Alias Postmark | Pliki |
 | --- | --- | --- | --- | --- |
 | 2 | Powitanie z 3 krokami | pierwszy `checkout.session.completed` dla produktu | `welcome-{pl,en,es}` | `2-welcome.{pl,en,es}.{html,txt}` |
-| 3 | Próba kończy się za 2 dni | `customer.subscription.trial_will_end` | `trial-ending-{pl,en,es}` | `3-trial-ending.{pl,en,es}.{html,txt}` |
+| 3 | Próba kończy się za 3 dni | `customer.subscription.trial_will_end` | `trial-ending-{pl,en,es}` | `3-trial-ending.{pl,en,es}.{html,txt}` |
 | 4 | Płatność nie przeszła | `invoice.payment_failed` | `payment-failed-{pl,en,es}` | `4-payment-failed.{pl,en,es}.{html,txt}` |
 | 6 | Konto usunięte | funkcja `delete-account` | `account-deleted-{pl,en,es}` | `6-account-deleted.{pl,en,es}.{html,txt}` |
 
@@ -137,16 +137,25 @@ Przykładowe dane testowe dla szablonu 3:
 }
 ```
 
-## Czego jeszcze brakuje po stronie kodu
+## Wysyłka (kod)
 
-Ten PR dodaje **tylko pliki szablonów**. Wysyłka wymaga osobnych zmian, których tu nie ma:
+Szablony **nie są wgrywane do Postmarka**. Funkcje wysyłają je przez Postmark `/email`
+z treścią w body, więc źródłem prawdy zostaje ten katalog:
 
-- `stripe-webhook.ts`: `handleTrialWillEnd` i `handleInvoiceFailed` mają `TODO(C6-5)`
-  i dziś tylko logują. Potrzebują wywołania Postmarka z danymi z subskrypcji i faktury.
-- `delete-account.ts`: nie wysyła maila; potrzebuje wywołania szablonu 6 po usunięciu danych.
-- Nowa funkcja pomocnicza (np. `_postmark.ts`) z mapowaniem języka, kolorów witryny
-  i formatowaniem kwot/dat — dziś każda funkcja robi to sama.
-- `unsubscribe_url` wymaga funkcji wypisu z tokenem (C7-3, razem z `subscribe`).
+1. Po zmianie pliku uruchom `pnpm emails:build`. Skrypt `scripts/build-email-templates.mjs`
+   zapisuje `netlify/functions/_emailTemplates.ts`; temat maila = `<title>` pliku HTML.
+   Test `billing-emails.test.ts` pada, gdy moduł nie jest aktualny.
+2. `netlify/functions/_postmark.ts` uzupełnia zmienne witryny (nazwa, kolory, `lang`), formatuje
+   kwoty i daty, escapuje wartości w HTML i wysyła (nadawca `<witryna> <support@tacticsmadeclear.store>`,
+   bez śledzenia otwarć i linków). Brak `POSTMARK_SERVER_TOKEN` albo błąd Postmarka = log, bez wyjątku.
+3. `netlify/functions/_billingEmails.ts` (wołane z `stripe-webhook.ts`):
+   - 2 po `checkout.session.completed` dla produktu treści,
+   - 3 po `customer.subscription.trial_will_end` (Stripe wysyła je 3 dni przed końcem próby),
+   - 4 po `invoice.payment_failed`, tylko gdy Stripe ma kolejną próbę (`next_payment_attempt`).
+   Witryna i język z metadanych checkoutu (`product`, `locale`, awaryjnie waluta).
+   Subskrypcje TMC Studio Pro/Team nie dostają tych maili.
+4. `delete-account.ts` wysyła 6 po usunięciu konta: witryna z nagłówka `Origin`, język z `locale`
+   w body albo z `Accept-Language`.
 
-Do czasu tych zmian szablony są gotowe do wgrania i podglądu w Postmarku, ale nie do
-automatycznej wysyłki.
+`portal_url` prowadzi do strony konta witryny (`/account`), bo sesje portalu Stripe wygasają.
+`unsubscribe_url` to na razie `mailto:` do supportu, do czasu funkcji wypisu (C7-3).
