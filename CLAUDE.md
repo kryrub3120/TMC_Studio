@@ -35,7 +35,7 @@ Wspólne zasady dla wszystkich agentów i integracji z Rondo i Autami: `AGENTS.m
    Po migracji uruchom advisora Supabase (security).
    Testy RLS/funkcji: pgTAP w `supabase/tests/database`, lokalnie `pnpm db:start` (raz) i `pnpm test:db`
    (resetuje wyłącznie lokalną bazę); w CI job „DB Tests”.
-3. **Produkcja Supabase** = `pgacjczecyfnwsaadyvj`. `pnpm supabase:link` i `.env.local` wskazują projekt dev.
+3. **Produkcja Supabase** = `pgacjczecyfnwsaadyvj`. `pnpm supabase:link-dev` i `.env.local` wskazują projekt dev; produkcja tylko jawnie `pnpm supabase:link-prod`.
 4. **i18n:** każdy nowy tekst w `packages/ui/src/locales/{en,pl,es}.ts`.
 5. **Sekrety:** nigdy `service_role`, kluczy Stripe secret ani tokenów Postmark w kodzie frontendu.
 
