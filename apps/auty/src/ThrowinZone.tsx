@@ -78,7 +78,7 @@ export function ThrowinZone({ site, language, data }: SitePageProps & { data: un
           </div>
         </section>}
         renderCard={(drill) => <DrillCard key={drill.code} title={drill.title} href={pathForRoute(language, { name: 'throwIn', slug: drill.slug })}
-          zone={drill.zone === 'several' ? labels.zone?.several ?? home.several : drill.code}
+          savedDrill={{ id: drill.id, language }} zone={drill.zone === 'several' ? labels.zone?.several ?? home.several : drill.code}
           premiumLabel={drill.access === 'premium' ? copy.premium : undefined}
           diagram={drill.thumbnail ? <img src={drill.thumbnail} alt="" width={600} height={420} loading="lazy" /> : <Pitch highlight={zone} />}
           tags={[labels.solution_type?.[drill.type]].filter(Boolean)}
