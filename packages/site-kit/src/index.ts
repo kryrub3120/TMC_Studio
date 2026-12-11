@@ -15,3 +15,4 @@ export * from './library';
 export { loginPath, useSiteAuth } from './auth';
 export * from './drill-detail';
 export { DrillActions, DrillPrint, type DrillActionCopy } from './components/DrillActions';
+export { FilteredLibrary, type LibraryFilter, type LibraryFilterCopy } from './components/FilteredLibrary';

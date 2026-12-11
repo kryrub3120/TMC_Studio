@@ -7,9 +7,9 @@ import { writeLibraryIndexes } from '../scripts/library-index.mjs';
 it('builds localized indexes from public metadata and omits unavailable translations', async () => {
   const dist = await mkdtemp(join(tmpdir(), 'tmc-index-'));
   const drill = {
-    code: 'R-001', access: 'premium', age_groups: ['u12_u13'], main_goal: 'possession',
+    code: 'R-001', level: 'intermediate', access: 'premium', age_groups: ['u12_u13'], main_goal: 'possession',
     extra_goals: [], sort_weight: 1, thumb_path: 'rondo/R-001/premium-example.svg',
-    rondo_details: { format: '4v2', players: 6, rondo_type: 'classic' },
+    rondo_details: { format: '4v2', players: 6, rondo_type: 'classic', positional: 'both' },
     drill_translations: [{ locale: 'pl', slug: 'rondo', title: 'Rondo', summary: 'Zajawka', area: null }],
     board_document: { private: true },
   };
@@ -22,7 +22,8 @@ it('builds localized indexes from public metadata and omits unavailable translat
       return Response.json(url.searchParams.get('offset') === '0' ? [drill] : []);
     }
     return Response.json(url.searchParams.get('offset') === '0'
-      ? [{ list: 'age', code: 'u12_u13', label_pl: 'U12–U13', label_en: 'U12–U13', label_es: null }]
+      ? [{ list: 'age', code: 'u12_u13', label_pl: 'U12–U13', label_en: 'U12–U13', label_es: 'Sub-12 a Sub-13' },
+        { list: 'positional', code: 'both', label_pl: 'Obie', label_en: 'Both', label_es: 'Ambos' }]
       : []);
   }));
   try {
@@ -32,12 +33,13 @@ it('builds localized indexes from public metadata and omits unavailable translat
     const load = async (locale) => JSON.parse(await readFile(join(dist, 'data', `index.${locale}.json`), 'utf8'));
     const polish = await load('pl');
     expect(polish.drills).toEqual([expect.objectContaining({
-      code: 'R-001', access: 'premium', slug: 'rondo', type: 'classic', players: 6,
+      code: 'R-001', access: 'premium', slug: 'rondo', type: 'classic', players: 6, positional: 'both', level: 'intermediate',
       thumbnail: 'https://test.example/storage/v1/object/public/content-thumbs/rondo/R-001/premium-example.svg',
     })]);
     expect(polish.drills[0]).not.toHaveProperty('board_document');
     expect((await load('en')).drills).toEqual([]);
-    expect((await load('es')).labels.age.u12_u13).toBe('U12–U13');
+    expect((await load('es')).labels.age.u12_u13).toBe('Sub-12 a Sub-13');
+    expect((await load('es')).labels.positional.both).toBe('Ambos');
   } finally {
     vi.unstubAllGlobals();
     await rm(dist, { recursive: true, force: true });

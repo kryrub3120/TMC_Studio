@@ -727,3 +727,31 @@ export const rondoCardCopy = {
       error: 'Ha ocurrido un error. Inténtalo de nuevo.' },
   },
 };
+
+export const rondoLibraryCopy = {
+  en: {
+    title: 'All rondos', intro: 'Filter by players, age, goal and rondo type. Every free rondo includes the full exercise.',
+    players: 'Players', age: 'Age', goal: 'Main goal', type: 'Rondo type', level: 'Level', positional: 'Setup', access: 'Access',
+    free: 'Free', premium: 'Premium', morePlayers: '13 and over', filters: 'Filters', clear: 'Clear filters', apply: 'Show results', close: 'Close',
+    sort: 'Sort', newest: 'Newest', best: 'Recommended', alphabetical: 'Name A–Z', more: 'Show 24 more', search: 'Search', searchHint: 'Search for 4v2, third player, jokers…',
+    empty: 'No matching rondos', suggest: 'Remove a filter or try a broader age group or goal.',
+    results: (count: number) => `${count} ${count === 1 ? 'rondo' : 'rondos'}`, remove: (label: string) => `Remove filter: ${label}`,
+  },
+  pl: {
+    title: 'Wszystkie ronda', intro: 'Filtruj jak w zeszycie trenera: zawodnicy, wiek, cel, rodzaj ronda. Każde darmowe rondo jest opisane w całości.',
+    players: 'Liczba zawodników', age: 'Wiek', goal: 'Cel główny', type: 'Rodzaj ronda', level: 'Poziom', positional: 'Ustawienie', access: 'Dostęp',
+    free: 'Darmowe', premium: 'Premium', morePlayers: '13 i więcej', filters: 'Filtry', clear: 'Wyczyść filtry', apply: 'Pokaż wyniki', close: 'Zamknij',
+    sort: 'Sortuj', newest: 'Najnowsze', best: 'Polecane', alphabetical: 'Nazwa A–Z', more: 'Pokaż kolejne 24', search: 'Szukaj', searchHint: 'Szukaj: 4v2, trzeci zawodnik, jokery…',
+    empty: 'Nie znaleziono pasujących rond', suggest: 'Usuń jeden z filtrów lub wybierz szerszą kategorię wieku albo inny cel.',
+    results: (count: number) => `${count} ${({ one: 'rondo', few: 'ronda' } as Record<string, string>)[new Intl.PluralRules('pl').select(count)] ?? 'rond'}`,
+    remove: (label: string) => `Usuń filtr: ${label}`,
+  },
+  es: {
+    title: 'Todos los rondos', intro: 'Filtra por jugadores, edad, objetivo y tipo. Cada rondo gratuito incluye el ejercicio completo.',
+    players: 'Número de jugadores', age: 'Edad', goal: 'Objetivo principal', type: 'Tipo de rondo', level: 'Nivel', positional: 'Colocación', access: 'Acceso',
+    free: 'Gratis', premium: 'Premium', morePlayers: '13 o más', filters: 'Filtros', clear: 'Borrar filtros', apply: 'Mostrar resultados', close: 'Cerrar',
+    sort: 'Ordenar', newest: 'Más recientes', best: 'Recomendados', alphabetical: 'Nombre A–Z', more: 'Ver 24 más', search: 'Buscar', searchHint: 'Busca 4v2, tercer jugador, comodines…',
+    empty: 'No se encontraron rondos', suggest: 'Elimina un filtro o prueba con un grupo de edad más amplio u otro objetivo.',
+    results: (count: number) => `${count} ${count === 1 ? 'rondo' : 'rondos'}`, remove: (label: string) => `Quitar filtro: ${label}`,
+  },
+};
