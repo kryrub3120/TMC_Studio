@@ -1,3 +1,4 @@
+import { siteLoginCopy } from '@tmc/site-kit';
 import type { SiteConfig, SiteCopy, SiteLanguage } from '@tmc/site-kit';
 
 export const STUDIO_URL = 'https://tmcstudio.app';
@@ -137,6 +138,39 @@ export const storeCopy = {
   },
 } satisfies Record<SiteLanguage, { legal: SiteCopy['nav']['legal'] } & Record<string, unknown>>;
 
+export const storeAccountCopy = {
+  en: {
+    title: 'Account and payments', tools: 'Your tools', subscriptions: 'Subscriptions', billing: 'Payments and invoices',
+    privacy: 'Data and privacy', profile: 'Profile', shared: 'One account for TMC Studio, Rondopedia and Throwinpedia',
+    manage: 'Manage', seePremium: 'See Premium', seePass: 'Explore TMC Pass',
+    pass: 'Both Premium libraries and TMC Studio Pro with TMC Pass.',
+    freeDetails: ['Free rondos, saved drills and A4 printing', 'Free routines, saved drills and A4 printing', 'Tactics and drill editor'],
+    noBilling: 'You do not have a Stripe billing account yet.', delete: 'Delete my account', cancel: 'Cancel',
+    deleteBody: 'This permanently deletes your account across all three sites and cancels your subscriptions.',
+    deleteConfirm: 'Permanently delete account', studioClub: 'Transfer ownership of your club in TMC Studio before deleting your account.',
+  },
+  pl: {
+    title: 'Konto i płatności', tools: 'Twoje narzędzia', subscriptions: 'Subskrypcje', billing: 'Płatności i faktury',
+    privacy: 'Dane i prywatność', profile: 'Profil', shared: 'Jedno konto dla TMC Studio, Rondopedii i Throwinpedii',
+    manage: 'Zarządzaj', seePremium: 'Zobacz Premium', seePass: 'Zobacz TMC Pass',
+    pass: 'Obie biblioteki Premium i TMC Studio Pro w ramach TMC Pass.',
+    freeDetails: ['Darmowe ronda w całości, zapis i druk', 'Darmowe schematy w całości, zapis i druk', 'Edytor taktyki i ćwiczeń'],
+    noBilling: 'Nie masz jeszcze konta rozliczeniowego w Stripe.', delete: 'Usuń moje konto', cancel: 'Anuluj',
+    deleteBody: 'To trwale usunie konto we wszystkich trzech serwisach i anuluje Twoje subskrypcje.',
+    deleteConfirm: 'Usuń konto na stałe', studioClub: 'Przekaż własność klubu w TMC Studio, zanim usuniesz konto.',
+  },
+  es: {
+    title: 'Cuenta y pagos', tools: 'Tus herramientas', subscriptions: 'Suscripciones', billing: 'Pagos y facturas',
+    privacy: 'Datos y privacidad', profile: 'Perfil', shared: 'Una cuenta para TMC Studio, Rondopedia y Throwinpedia',
+    manage: 'Gestionar', seePremium: 'Ver Premium', seePass: 'Explorar TMC Pass',
+    pass: 'Las dos bibliotecas Premium y TMC Studio Pro con TMC Pass.',
+    freeDetails: ['Rondos gratuitos, ejercicios guardados e impresión', 'Jugadas gratuitas, ejercicios guardados e impresión', 'Editor de tácticas y ejercicios'],
+    noBilling: 'Todavía no tienes una cuenta de facturación en Stripe.', delete: 'Eliminar mi cuenta', cancel: 'Cancelar',
+    deleteBody: 'Esto elimina tu cuenta de forma permanente en los tres sitios y cancela tus suscripciones.',
+    deleteConfirm: 'Eliminar cuenta definitivamente', studioClub: 'Transfiere tu club en TMC Studio antes de eliminar tu cuenta.',
+  },
+} satisfies Record<SiteLanguage, object>;
+
 function sharedCopy(language: SiteLanguage): SiteCopy {
   const c = storeCopy[language];
   return {
@@ -144,6 +178,7 @@ function sharedCopy(language: SiteLanguage): SiteCopy {
     tagline: c.motto, heroTitle: c.title, heroBody: c.intro,
     featuresTitle: c.productsTitle, features: [], statusTitle: c.soon, statusBody: c.ebookNote,
     tmcCtaBody: c.description, tmcCtaButton: c.signup,
+    accountTitle: storeAccountCopy[language].title,
     footerFamily: c.footerFamily, footerContact: c.contact, languageLabel: c.language,
     nav: {
       navigation: c.navigation, home: c.home, library: c.products, premium: 'Pass',
@@ -163,6 +198,11 @@ export const metadata: SiteConfig = {
   id: 'store', domain: 'tacticsmadeclear.store', name: 'Tactics Made Clear',
   wordmark: ['Tactics Made Clear', ''], logoMark: '/logo-mark.svg',
   contactEmail: CONTACT_EMAIL,
+  login: siteLoginCopy({
+    en: 'One account for TMC Studio, Rondopedia and Throwinpedia. Manage your subscriptions here too.',
+    pl: 'Jedno konto do TMC Studio, Rondopedii i Throwinpedii. Tu zarządzasz też subskrypcjami.',
+    es: 'Una cuenta para TMC Studio, Rondopedia y Throwinpedia. Gestiona también tus suscripciones aquí.',
+  }),
   copy: { en: sharedCopy('en'), pl: sharedCopy('pl'), es: sharedCopy('es') },
 };
 
