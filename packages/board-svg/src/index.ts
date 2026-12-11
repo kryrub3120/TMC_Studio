@@ -9,6 +9,7 @@ import { renderArrow, renderPlayer } from './elements.js';
 import { escapeXml, finite, paint } from './svg.js';
 
 export interface BoardSvgOptions {
+  economy?: boolean;
   library?: 'rondo' | 'throwin';
   /** Defaults to the board's active step. */
   stepIndex?: number;
@@ -20,12 +21,13 @@ export interface BoardSvgOptions {
   title?: string;
 }
 
-function pitch(board: BoardDocument): string {
+function pitch(board: BoardDocument, economy: boolean): string {
   const width = finite(board.pitchConfig.width, 1050);
   const height = finite(board.pitchConfig.height, 680);
   const padding = finite(board.pitchConfig.padding, 40);
   const settings = board.pitchSettings;
-  const stripes = Array.from({ length: 5 }, (_, index) =>
+  const markingColor = economy ? '#737373' : '#ffffff';
+  const stripes = economy ? '<rect width="100%" height="100%" fill="#ffffff"/>' : Array.from({ length: 5 }, (_, index) =>
     `<rect x="0" y="${index * (height + 2 * padding) / 5}" width="100%" height="20%" fill="${index % 2 ? '#288334' : '#2d8a3e'}"/>`,
   ).join('');
   if (settings?.view === 'plain') return stripes;
@@ -50,7 +52,7 @@ function pitch(board: BoardDocument): string {
       return [
         lines.showPenaltyAreas ? area(16.5, 40.32) : '',
         lines.showGoalAreas ? area(5.5, 18.32) : '',
-        lines.showPenaltySpots ? `<circle cx="${end === 0 ? 11 * unit : end - 11 * unit}" cy="${span / 2}" r="2" fill="#ffffff"/>` : '',
+        lines.showPenaltySpots ? `<circle cx="${end === 0 ? 11 * unit : end - 11 * unit}" cy="${span / 2}" r="2" fill="${markingColor}"/>` : '',
         lines.showGoals ? `<rect x="${end === 0 ? -12 : end}" y="${(span - 7.32 * unit) / 2}" width="12" height="${7.32 * unit}"/>` : '',
       ].join('');
     }),
@@ -58,24 +60,25 @@ function pitch(board: BoardDocument): string {
   const transform = portrait
     ? `translate(${padding + width} ${padding}) rotate(90)`
     : `translate(${padding} ${padding})`;
-  return `${stripes}<g transform="${transform}" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="2">${markings}</g>`;
+  return `${stripes}<g transform="${transform}" fill="none" stroke="${markingColor}" stroke-opacity=".7" stroke-width="2">${markings}</g>`;
 }
 
-function renderElement(element: BoardElement, board: BoardDocument, accent: string): string {
+function renderElement(element: BoardElement, board: BoardDocument, accent: string, economy: boolean): string {
+  const ink = (color?: string) => economy ? '#525252' : paint(color, '#ffffff');
   switch (element.type) {
     case 'player':
-      return renderPlayer(element, board.teamSettings, accent);
+      return renderPlayer(element, board.teamSettings, accent, economy);
     case 'arrow':
-      return renderArrow(element, accent);
+      return renderArrow(element, accent, economy);
     case 'ball': {
       const ball = DEFAULT_BALL_DEFAULTS;
-      return `<circle cx="${finite(element.position.x)}" cy="${finite(element.position.y)}" r="${finite(element.radius, ball.radius)}" fill="${paint(element.color, ball.color)}" stroke="${paint(element.strokeColor, ball.strokeColor)}" stroke-width="${finite(element.strokeWidth, ball.strokeWidth)}"/>`;
+      return `<circle cx="${finite(element.position.x)}" cy="${finite(element.position.y)}" r="${finite(element.radius, ball.radius)}" fill="${(economy ? '#ffffff' : paint(element.color, ball.color))}" stroke="${(economy ? '#525252' : paint(element.strokeColor, ball.strokeColor))}" stroke-width="${finite(element.strokeWidth, ball.strokeWidth)}"/>`;
     }
     case 'zone': {
       const x = finite(element.position.x);
       const y = finite(element.position.y);
-      const border = element.borderStyle === 'none' ? 'none' : paint(element.borderColor, '#ffffff');
-      const style = `fill="${paint(element.fillColor, '#ffffff')}" fill-opacity="${finite(element.opacity)}" stroke="${border}" stroke-width="${finite(element.borderWidth, 3)}"${element.borderStyle === 'dashed' ? ' stroke-dasharray="10 8"' : ''}`;
+      const border = element.borderStyle === 'none' ? 'none' : ink(element.borderColor);
+      const style = `fill="${ink(element.fillColor)}" fill-opacity="${finite(element.opacity)}" stroke="${border}" stroke-width="${finite(element.borderWidth, 3)}"${element.borderStyle === 'dashed' ? ' stroke-dasharray="10 8"' : ''}`;
       if (element.shape === 'ellipse') {
         return `<ellipse cx="${x + element.width / 2}" cy="${y + element.height / 2}" rx="${element.width / 2}" ry="${element.height / 2}" ${style}/>`;
       }
@@ -85,12 +88,12 @@ function renderElement(element: BoardElement, board: BoardDocument, accent: stri
       return `<rect x="${x}" y="${y}" width="${finite(element.width)}" height="${finite(element.height)}" ${style}/>`;
     }
     case 'text':
-      return `<text x="${finite(element.position.x)}" y="${finite(element.position.y) + finite(element.fontSize)}" fill="${paint(element.color, '#ffffff')}" font-size="${finite(element.fontSize)}" font-weight="${element.bold ? 'bold' : 'normal'}" font-style="${element.italic ? 'italic' : 'normal'}">${escapeXml(element.content)}</text>`;
+      return `<text x="${finite(element.position.x)}" y="${finite(element.position.y) + finite(element.fontSize)}" fill="${ink(element.color)}" font-size="${finite(element.fontSize)}" font-weight="${element.bold ? 'bold' : 'normal'}" font-style="${element.italic ? 'italic' : 'normal'}">${escapeXml(element.content)}</text>`;
     case 'drawing':
-      return `<polyline points="${element.points.map((value) => finite(value)).join(' ')}" fill="none" stroke="${paint(element.color, '#ffffff')}" stroke-width="${finite(element.strokeWidth)}" opacity="${finite(element.opacity)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      return `<polyline points="${element.points.map((value) => finite(value)).join(' ')}" fill="none" stroke="${ink(element.color)}" stroke-width="${finite(element.strokeWidth)}" opacity="${finite(element.opacity)}" stroke-linecap="round" stroke-linejoin="round"/>`;
     case 'equipment': {
       const shape = element.equipmentType === 'cone' ? '<path d="M0 -9 8 7H-8Z"/>' : '<rect x="-8" y="-6" width="16" height="12" rx="2"/>';
-      return `<g transform="translate(${finite(element.position.x)} ${finite(element.position.y)}) rotate(${finite(element.rotation)}) scale(${finite(element.scale, 1)})" fill="${paint(element.color, '#ffffff')}">${shape}</g>`;
+      return `<g transform="translate(${finite(element.position.x)} ${finite(element.position.y)}) rotate(${finite(element.rotation)}) scale(${finite(element.scale, 1)})" fill="${ink(element.color)}">${shape}</g>`;
     }
     default:
       return '';
@@ -103,6 +106,7 @@ export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = 
   const width = finite(board.pitchConfig.width, 1050);
   const height = finite(board.pitchConfig.height, 680);
   const padding = finite(board.pitchConfig.padding, 40);
+  const economy = options.economy ?? false;
   const accent = options.library === 'throwin' ? '#2b5bff' : '#ff6b2c';
   const title = options.title === undefined ? '' : `<title>${escapeXml(options.title)}</title>`;
   const activeAction = elements.some((element) => element.type === 'arrow' && element.number === options.activeAction)
@@ -110,9 +114,9 @@ export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = 
   const content = [...elements].sort((a, b) => getElementZIndex(a) - getElementZIndex(b))
     .filter((element) => !options.setupOnly || element.type !== 'arrow')
     .map((element) => {
-      const markup = renderElement(element, board, accent);
+      const markup = renderElement(element, board, accent, economy);
       return activeAction !== undefined && element.type === 'arrow' && element.number !== activeAction
         ? `<g opacity=".25">${markup}</g>` : markup;
     }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width + 2 * padding} ${height + 2 * padding}" font-family="sans-serif"${title ? ' role="img"' : ' aria-hidden="true"'}>${title}${pitch(board)}${content}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width + 2 * padding} ${height + 2 * padding}" font-family="sans-serif"${title ? ' role="img"' : ' aria-hidden="true"'}>${title}${pitch(board, economy)}${content}</svg>`;
 }

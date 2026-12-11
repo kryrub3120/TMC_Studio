@@ -6,6 +6,8 @@ export interface PlanItem {
   minutes: number | null;
   custom_title: string | null;
   notes: string | null;
+  zone?: string | null;
+  signal?: string | null;
 }
 
 export interface TrainingPlan {
@@ -15,17 +17,19 @@ export interface TrainingPlan {
   plan_date: string | null;
   age_group: string | null;
   goal: string | null;
+  notes?: string | null;
+  opponent?: string | null;
   items: PlanItem[];
 }
 
-export async function readTrainingPlan(client: SupabaseClient, id: string, signal: AbortSignal): Promise<TrainingPlan> {
+export async function readTrainingPlan(client: SupabaseClient, id: string, signal: AbortSignal, library: 'rondo' | 'throwin' = 'rondo'): Promise<TrainingPlan> {
   const { data: plan, error } = await client.from('training_plans')
-    .select('id,updated_at,name,plan_date,age_group,goal').eq('id', id).eq('library', 'rondo').abortSignal(signal).single();
+    .select('id,updated_at,name,plan_date,age_group,goal,notes,opponent').eq('id', id).eq('library', library).abortSignal(signal).single();
   if (error) throw error;
   const items: PlanItem[] = [];
   for (let offset = 0; ; offset += 500) {
     const { data, error: itemError } = await client.from('training_plan_items')
-      .select('id,drill_id,minutes,custom_title,notes')
+      .select('id,drill_id,minutes,custom_title,notes,zone,signal')
       .eq('plan_id', id).order('position').range(offset, offset + 499).abortSignal(signal);
     if (itemError) throw itemError;
     items.push(...data);

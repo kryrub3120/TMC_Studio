@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { loginPath, useSiteAuth } from '../auth';
+import { printCopy } from '../print-copy';
 import { planCopy } from '../plan-copy';
 import { accountCopy } from '../account-copy';
 import { downloadAccountData, openBillingPortal, products, useMembership, type Entitlement } from '../account';
@@ -146,6 +147,8 @@ function SavedPanel({ language, library }: { language: SiteLanguage; library: 'r
           </div>
         </a>
         <div className="flex border-t border-border">
+          <a className="inline-flex min-h-10 flex-1 items-center justify-center border-r border-border text-sm font-semibold hover:bg-surface2"
+            href={pathForRoute(language, { name: 'print', code: drill.code })}>{printCopy[language].print}</a>
           {library === 'rondo' && <a className="inline-flex min-h-10 flex-1 items-center justify-center border-r border-border text-sm font-semibold hover:bg-surface2"
             href={`${pathForRoute(language, { name: 'trainingPlan', id: 'new' })}?drill=${encodeURIComponent(drill.id)}`}>{planCopy[language].toPlan}</a>}
           <button type="button" className="min-h-10 flex-1 text-sm font-semibold text-red-700 hover:bg-surface2"
@@ -177,8 +180,10 @@ function PlansPanel({ language, library }: { language: SiteLanguage; library: 'r
   if (error) return <p role="alert">{copy.error}</p>;
   if (!plans) return <p role="status">{copy.loading}</p>;
   if (!plans.length) return <p>{copy.noPlans}</p>;
-  return <ul className="grid gap-2">{plans.map(({ id, name }) => <li className="rounded-xl border border-border bg-surface font-bold" key={id}>
+  return <ul className="grid gap-2">{plans.map(({ id, name }) => <li className="flex flex-wrap items-center justify-between rounded-xl border border-border bg-surface font-bold" key={id}>
     {library === 'rondo' ? <a href={pathForRoute(language, { name: 'trainingPlan', id })} className="block p-4 hover:underline">{name}</a>
       : <p className="p-4">{name}</p>}
+    <a className="kit-button kit-button-outline m-2"
+      href={pathForRoute(language, { name: 'printPlan', id })}>{printCopy[language].print}</a>
   </li>)}</ul>;
 }

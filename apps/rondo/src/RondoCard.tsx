@@ -154,7 +154,7 @@ export function RondoCard({ site, language, data }: SitePageProps & { data: unkn
                   <DrillDiagram board={board} thumbnail={drill.thumbnail} library="rondo" title={copy.diagram} setupOnly />
                 </div>
               )}
-              <div className="mt-3"><DrillPrint language={language} next={next} label={copy.actions.print} unlocked={Boolean(full)} /></div>
+              <div className="mt-3"><DrillPrint language={language} next={next} label={copy.actions.print} unlocked={Boolean(full)} code={drill.code} /></div>
             </div>
             {drill.related.length > 0 && <div>
               <h2 className="mb-2 font-extrabold">{copy.related}</h2>

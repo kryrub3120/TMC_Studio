@@ -65,7 +65,7 @@ export async function prerender(appDirUrl, { library, drillPages: includeDrillPa
   for (const page of pages) {
     if (knownPaths.has(page.path)) throw new Error(`Duplicate prerender path: ${page.path}`);
     knownPaths.add(page.path);
-    const interactive = page.interactive || page.route.name === 'home' || (site.login && ['premium', 'login', 'account', 'authCallback', 'trainingPlan'].includes(page.route.name));
+    const interactive = page.interactive || page.route.name === 'home' || (site.login && ['premium', 'login', 'account', 'authCallback', 'trainingPlan', 'print'].includes(page.route.name));
     const pageTemplate = interactive ? template : template.replace(/<script type="module"[^>]*><\/script>/g, '');
     const state = page.interactive
       ? `<script id="site-page" type="application/json">${JSON.stringify(page.interactive).replaceAll('<', '\\u003c')}</script>`
