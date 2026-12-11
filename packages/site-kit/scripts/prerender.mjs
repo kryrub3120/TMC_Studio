@@ -58,8 +58,8 @@ export async function prerender(appDirUrl, { library } = {}) {
   for (const page of pages) {
     if (knownPaths.has(page.path)) throw new Error(`Duplicate prerender path: ${page.path}`);
     knownPaths.add(page.path);
-    const home = page.route.name === 'home';
-    const pageTemplate = home ? template : template.replace(/<script type="module"[^>]*><\/script>/g, '');
+    const interactive = page.route.name === 'home' || (site.login && ['premium', 'login', 'account', 'authCallback'].includes(page.route.name));
+    const pageTemplate = interactive ? template : template.replace(/<script type="module"[^>]*><\/script>/g, '');
     const html = pageTemplate
       .replace('<html lang="en">', `<html lang="${page.language}">`)
       .replace(/<!-- site-seo-start -->[\s\S]*?<!-- site-seo-end -->/, () => buildSeoHead(site, page))
