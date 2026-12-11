@@ -1,5 +1,7 @@
 import { StrictMode, type ReactNode } from 'react';
 import { AuthCallback, LoginPage } from './components/LoginPage';
+import { TrainingPlanPage } from './components/TrainingPlanPage';
+import { planCopy } from './plan-copy';
 import { AccountPage } from './components/AccountPage';
 import { SiteHome } from './components/SiteHome';
 import { PricingPage } from './components/PricingPage';
@@ -44,6 +46,9 @@ export function KitPage({ site, language, route }: {
     const Account = site.account ?? AccountPage;
     if (site.account || site.library) return <Account site={site} language={language} />;
   }
+  if (site.library === 'rondo' && route.name === 'trainingPlan' && 'id' in route) {
+    return <TrainingPlanPage site={site} language={language} id={route.id} />;
+  }
   if (route.name === 'premium') return <PricingPage site={site} language={language} />;
   if (route.name === 'notFound') {
     const NotFound = site.notFound ?? NotFoundPage;
@@ -71,6 +76,7 @@ export function getPrerenderPages(site: SiteConfig, entries: readonly PageTransl
   const login: PageTranslations = {};
   const account: PageTranslations = {};
   const callback: PageTranslations = {};
+  const plan: PageTranslations = {};
   for (const language of SITE_LANGUAGES) {
     home[language] = {
       route: { name: 'home' },
@@ -89,11 +95,17 @@ export function getPrerenderPages(site: SiteConfig, entries: readonly PageTransl
     if (copy) {
       login[language] = { route: { name: 'login' }, title: `${copy.title} · ${site.name}`, description: copy.body };
       account[language] = { route: { name: 'account' }, title: `${site.copy[language].accountTitle ?? site.copy[language].nav.account} · ${site.name}`, description: copy.body };
+      if (site.library === 'rondo') {
+        plan[language] = {
+          route: { name: 'trainingPlan', id: 'new' },
+          title: `${planCopy[language].newPlan} · ${site.name}`, description: planCopy[language].timeline,
+        };
+      }
       if (language === 'en') callback.en = { route: { name: 'authCallback' }, title: copy.callbackTitle, description: copy.body };
     }
   }
 
-  return [home, premium, login, account, callback, ...entries].flatMap((translations) => {
+  return [home, premium, login, account, callback, plan, ...entries].flatMap((translations) => {
     const publicRoutes = Object.fromEntries(SITE_LANGUAGES.flatMap((language) => {
       const route = translations[language]?.route;
       return route && isIndexableRoute(route) ? [[language, route]] : [];
