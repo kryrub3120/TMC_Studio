@@ -233,8 +233,12 @@
 .about-tool small { display: block; }
 .about-training { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .about-training h2 + p { margin-top: 1rem; color: var(--store-muted-dark); }
-.training-contact { display: grid; justify-items: start; gap: 1rem; padding: 1.4rem; border: 1px solid #263349; border-radius: 1.25rem; background: var(--store-panel); }
-.training-contact > a:last-child { color: var(--store-muted-dark); }
+.training-contact { display: grid; gap: .65rem; padding: 1.4rem; border: 1px solid #263349; border-radius: 1.25rem; background: var(--store-panel); }
+.training-contact label { display: grid; gap: .4rem; font-size: .875rem; font-weight: 650; }
+.training-contact input, .training-contact textarea { min-width: 0; min-height: 2.75rem; border: 1px solid #53627a; border-radius: .75rem; padding: .65rem .85rem; background: var(--store-navy); color: #fff; font: inherit; }
+.training-contact textarea { resize: vertical; }
+.training-contact p { color: var(--store-muted-dark); font-size: .825rem; }
+.training-contact p a { text-decoration: underline; text-underline-offset: .15em; }
 
 .pass-page { background: linear-gradient(var(--store-mint-soft), #fff 27%); }
 .pass-heading { max-width: 52rem; margin-inline: auto; text-align: center; }
