@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { languageLinksFor, MobileBottomBar, pathForRoute, SiteFooter, SiteHeader } from '@tmc/site-kit';
+import { languageLinksFor, loginPath, MobileBottomBar, pathForRoute, SiteFooter, SiteHeader } from '@tmc/site-kit';
 import type { SitePageProps, SiteRoute } from '@tmc/site-kit';
-import { legalDocuments, legalPageCopy, storeCopy, STUDIO_URL, tools } from './site';
+import { legalDocuments, legalPageCopy, storeCopy, tools } from './site';
 
 export function StoreFrame({ site, language, route, children }: SitePageProps & {
   route: SiteRoute;
@@ -9,6 +9,8 @@ export function StoreFrame({ site, language, route, children }: SitePageProps & 
 }) {
   const copy = storeCopy[language];
   const home = pathForRoute(language, { name: 'home' });
+  const account = pathForRoute(language, { name: 'account' });
+  const login = loginPath(language);
   const links = [
     { label: copy.products, href: `${home}#products` },
     { label: 'Pass', href: pathForRoute(language, { name: 'pass' }), current: route.name === 'pass' },
@@ -27,7 +29,7 @@ export function StoreFrame({ site, language, route, children }: SitePageProps & 
     <div className="store kit-with-bottom-bar">
       <SiteHeader site={site} language={language} languages={languages} links={links}
         navigationLabel={copy.navigation} search={links[0]}
-        account={{ login: { label: copy.login, href: STUDIO_URL }, signup: { label: copy.signup, href: STUDIO_URL } }} />
+        account={{ login: { label: copy.login, href: login }, signup: { label: copy.signup, href: login } }} />
       <main>
         {currentLabel && (
           <div itemScope itemType="https://schema.org/BreadcrumbList">
@@ -45,13 +47,13 @@ export function StoreFrame({ site, language, route, children }: SitePageProps & 
       <SiteFooter site={site} language={language} languages={languages} description={copy.description}
         copyright="© 2026 SPORTPREDICTOR sp. z o.o. · NIP 8982272393"
         groups={[
-          { title: site.name, links: [links[0], { ...links[1], label: copy.passPricing }, links[2], links[3], { href: STUDIO_URL, label: copy.account }] },
+          { title: site.name, links: [links[0], { ...links[1], label: copy.passPricing }, links[2], links[3], { href: account, label: copy.account }] },
           { title: copy.family, links: [...tools.map(({ name, url }) => ({ label: name, href: url })), { label: copy.store, href: home }] },
         ]}
-        help={{ title: copy.help, links: [...legalLinks, { href: STUDIO_URL, label: legalPageCopy[language].account }] }} />
+        help={{ title: copy.help, links: [...legalLinks, { href: account, label: legalPageCopy[language].account }] }} />
       <MobileBottomBar label={copy.navigation} links={[
         { ...links[0], icon: 'search' }, { ...links[2], icon: 'grid' },
-        { ...links[1], icon: 'heart' }, { href: STUDIO_URL, label: copy.accountShort, icon: 'user' },
+        { ...links[1], icon: 'heart' }, { href: account, label: copy.accountShort, icon: 'user' },
       ]} />
     </div>
   );
