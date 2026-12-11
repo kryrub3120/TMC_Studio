@@ -1,4 +1,5 @@
 @import '@tmc/site-kit/styles.css';
+@import '@tmc/site-kit/print.css';
 
 /* Rondopedia brand v2 (design canvas, "Marka"); everything else comes from the TMC design tokens. */
 :root {
@@ -41,4 +42,24 @@
 .rondo-defender {
   border-color: #fff;
   background: #0b1220;
+}
+
+.collection-mark::before,
+.collection-mark::after {
+  content: '';
+  position: absolute;
+  border-radius: 100%;
+}
+
+.collection-mark::before {
+  inset: 23%;
+  border: 1px solid currentColor;
+}
+
+.collection-mark::after {
+  inset: 0;
+  margin: auto;
+  width: .5rem;
+  height: .5rem;
+  box-shadow: 0 -2.5rem currentColor, 0 2.5rem currentColor, -2.5rem 0 currentColor, 2.5rem 0 currentColor;
 }

@@ -6,7 +6,7 @@ if (!supabaseUrl || !anonKey || !['127.0.0.1', 'localhost'].includes(new URL(sup
   throw new Error('Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY from local supabase status before running site auth tests.');
 }
 
-const sites = [{ app: 'rondo', port: 4173 }, { app: 'auty', port: 4174 }];
+const sites = [{ app: 'rondo', port: 4173 }, { app: 'auty', port: 4174 }, { app: 'store', port: 4175 }];
 
 export default defineConfig({
   testMatch: '**/site-auth/magic-link.spec.ts',

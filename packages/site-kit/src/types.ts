@@ -138,6 +138,7 @@ export interface SiteCopy {
   footerContact: string;
   languageLabel: string;
   nav: SiteNavCopy;
+  accountTitle?: string;
   pricing?: PricingCopy;
   blog?: BlogCopy;
   notFound: NotFoundCopy;
@@ -159,9 +160,12 @@ export interface SiteConfig {
   logoMark: string;
   contactEmail: string;
   copy: Record<SiteLanguage, SiteCopy>;
+  library?: 'rondo' | 'throwin';
   login?: Record<SiteLanguage, LoginCopy>;
+  account?: ComponentType<SitePageProps>;
   home?: ComponentType<SitePageProps>;
   notFound?: ComponentType<SitePageProps>;
+  interactivePages?: Record<string, ComponentType<SitePageProps & { data: unknown }>>;
 }
 
 export interface SitePageProps {

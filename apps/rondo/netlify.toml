@@ -5,7 +5,7 @@
   command = "cd ../.. && corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm turbo run build --filter=@tmc/rondo"
   publish = "dist"
   # Skip deploys when neither this app nor the shared kit changed.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../../packages/site-kit ../../packages/ui/src/theme ../../pnpm-lock.yaml"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../../packages/site-kit ../../packages/board-svg ../../packages/core ../../packages/ui/src/theme ../../pnpm-lock.yaml"
 
 [build.environment]
   NODE_VERSION = "22"
@@ -25,7 +25,7 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://pgacjczecyfnwsaadyvj.supabase.co https://auth.tmcstudio.app; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://pgacjczecyfnwsaadyvj.supabase.co; connect-src 'self' https://tmcstudio.app https://pgacjczecyfnwsaadyvj.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 
 [[headers]]
   for = "/assets/*"

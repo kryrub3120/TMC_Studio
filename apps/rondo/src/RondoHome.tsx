@@ -1,23 +1,16 @@
 import { useState } from 'react';
 import {
-  loginPath, useSiteAuth, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
+  loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
   pathForRoute, tmcStudioUrl, useLibraryIndex, useLibraryQuery,
   type LibraryDrill, type SiteConfig, type SiteLanguage,
 } from '@tmc/site-kit';
+import { matchesPlayers } from './RondoLibrary';
 import { homeCopy, kitCopy } from './site';
 
-const playerRanges = [['4-6', '4–6'], ['7-9', '7–9'], ['10-12', '10–12'], ['13+', '']] as const;
+const playerRanges = [['4_6', '4–6'], ['7_9', '7–9'], ['10_12', '10–12'], ['13_up', '']] as const;
 const ages = [['u6_u8', 'U6–U8'], ['u9_u11', 'U9–U11'], ['u12_u13', 'U12–U13'],
   ['u14_u15', 'U14–U15'], ['u16_u19', 'U16–U19'], ['senior', '']] as const;
 const goals = ['possession', 'between_lines', 'press_win_ball', 'transitions'];
-
-function matchesPlayers(players: number | null, filter: string) {
-  if (!filter) return true;
-  if (players == null) return false;
-  if (filter === '13+') return players >= 13;
-  const [min, max = min] = filter.split('-').map(Number);
-  return players >= min && players <= max;
-}
 
 function goalMatches(drill: LibraryDrill, goal: string) {
   return !goal || drill.goal === goal || drill.extraGoals.includes(goal);
@@ -154,11 +147,12 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
               </select>
             </div>
           </div>
+          <SaveDrillsError language={language} />
           <div aria-live="polite">
             {results.length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {results.map((drill) => (
-                  <DrillCard key={drill.code} title={drill.title} href={path({ name: 'rondo', slug: drill.slug })}
+                  <DrillCard key={drill.code} savedDrill={{ id: drill.id, language }} title={drill.title} href={path({ name: 'rondo', slug: drill.slug })}
                     diagram={drill.thumbnail ? <img src={drill.thumbnail} alt="" loading="lazy" width="600" height="420" /> : <HeroPitch />}
                     tags={[drill.format ?? '', labels.rondo_type?.[drill.type] ?? ''].filter(Boolean)}
                     facts={facts(drill)} premiumLabel={drill.access === 'premium' ? copy.premium : undefined} />

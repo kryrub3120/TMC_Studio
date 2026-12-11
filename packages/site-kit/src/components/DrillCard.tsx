@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { SaveDrillButton } from '../saved-drills';
+import type { SiteLanguage } from '../types';
 import { SiteIcon } from './SiteIcon';
 
 interface DrillCardProps {
@@ -9,14 +11,15 @@ interface DrillCardProps {
   premiumLabel?: string;
   tags: readonly string[];
   facts: readonly string[];
+  savedDrill?: { id: string; language: SiteLanguage };
   save?: { label: string; pressed: boolean; onToggle: () => void };
 }
 
-export function DrillCard({ title, href, diagram, zone, premiumLabel, tags, facts, save }: DrillCardProps) {
+export function DrillCard({ title, href, diagram, zone, premiumLabel, tags, facts, save, savedDrill }: DrillCardProps) {
   return (
-    <article className="relative min-w-0 overflow-hidden rounded-xl border border-border bg-surface">
+    <article className="relative min-w-0 rounded-xl border border-border bg-surface">
       <a href={href} className="block h-full focus-visible:-outline-offset-4">
-        <div className="relative aspect-[10/7] overflow-hidden bg-[#2D8A3E] [&>img]:h-full [&>img]:w-full [&>img]:object-cover">
+        <div className="relative aspect-[10/7] overflow-hidden rounded-t-xl bg-[#2D8A3E] [&>img]:h-full [&>img]:w-full [&>img]:object-cover">
           {diagram}
           {(zone || premiumLabel) && (
             <div className="absolute left-2 right-14 top-2 flex flex-wrap gap-1 text-xs font-bold">
@@ -39,6 +42,7 @@ export function DrillCard({ title, href, diagram, zone, premiumLabel, tags, fact
           </ul>
         </div>
       </a>
+      {savedDrill && <div className="absolute right-2 top-2"><SaveDrillButton {...savedDrill} compact /></div>}
       {save && (
         <button type="button" aria-label={save.label} aria-pressed={save.pressed} onClick={save.onToggle}
           className="kit-icon-button absolute right-2 top-2 aria-pressed:text-accent-text">

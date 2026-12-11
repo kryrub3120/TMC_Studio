@@ -686,6 +686,25 @@ describe('Portal Security (create-portal-session.ts)', () => {
     expect(res.statusCode).toBe(200);
   });
 
+  it('returns a content-site customer to that site', async () => {
+    const stripeModule = await import('stripe');
+    const mockCreate = (stripeModule as any).__mockBillingPortalSessionsCreate;
+    mockCreate.mockClear();
+    mockCreate.mockResolvedValue({ url: 'https://billing.stripe.com/session' });
+
+    const withUrl = makeEvent({
+      headers: { origin: 'https://throwinpedia.com', 'x-forwarded-for': '127.0.0.21' },
+      body: { returnUrl: 'https://throwinpedia.com/pl/konto/' },
+    });
+    expect((await handler(withUrl, {} as any)).statusCode).toBe(200);
+    expect(mockCreate.mock.lastCall[0].return_url).toBe('https://throwinpedia.com/pl/konto/');
+
+    const withoutUrl = makeEvent({ headers: { origin: 'https://rondopedia.com', 'x-forwarded-for': '127.0.0.22' } });
+    withoutUrl.body = '{}';
+    expect((await handler(withoutUrl, {} as any)).statusCode).toBe(200);
+    expect(mockCreate.mock.lastCall[0].return_url).toBe('https://rondopedia.com/');
+  });
+
   it('uses customer from profile, not from body', async () => {
     const stripeModule = await import('stripe');
     const mockCreate = (stripeModule as any).__mockBillingPortalSessionsCreate;

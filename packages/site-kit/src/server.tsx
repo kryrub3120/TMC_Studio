@@ -18,6 +18,11 @@ export function renderPage(site: SiteConfig, language: SiteLanguage): string {
  */
 export function renderPrerenderPage(site: SiteConfig, page: PrerenderPage): string {
   if (page.route.name === 'home') return renderPage(site, page.language);
+  if (page.interactive) {
+    const Page = site.interactivePages?.[page.interactive.name];
+    if (!Page) throw new Error(`Unknown interactive page: ${page.interactive.name}`);
+    return renderToString(<Page site={site} language={page.language} data={page.interactive.data} />);
+  }
   if (page.content) return renderToString(page.content);
   return renderToString(<KitPage site={site} language={page.language} route={page.route} />);
 }

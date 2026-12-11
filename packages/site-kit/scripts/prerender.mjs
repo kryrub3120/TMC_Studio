@@ -11,6 +11,7 @@
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { buildRedirects, buildRobots, buildSitemap, escapeMarkup as escapeHtml } from './seo.mjs';
+import { loadDrillPages } from './drill-pages.mjs';
 import { writeLibraryIndexes } from './library-index.mjs';
 import { loadSlugAliases } from './slug-aliases.mjs';
 import { loadBlogPosts } from './blog-posts.mjs';
@@ -48,7 +49,7 @@ export function buildSeoHead(site, page) {
     <!-- site-seo-end -->`;
 }
 
-export async function prerender(appDirUrl, { library, blog } = {}) {
+export async function prerender(appDirUrl, { library, blog, drillPages: includeDrillPages, loadPages } = {}) {
   const appDir = fileURLToPath(appDirUrl);
   const distDir = join(appDir, 'dist');
   const ssrDir = join(appDir, 'dist-ssr');
@@ -59,11 +60,16 @@ export async function prerender(appDirUrl, { library, blog } = {}) {
   } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
   const indexes = library ? await writeLibraryIndexes(distDir, library, SITE_LANGUAGES) : undefined;
+  const { entries: loadedPages = [], updates = {} } = loadPages ? await loadPages({ indexes }) : {};
+  const staticPages = pageTranslations.map((group) => Object.fromEntries(
+    Object.entries(group).map(([language, page]) => [language, { ...page, ...updates[page.route.name]?.[language] }]),
+  ));
+  const drillPages = includeDrillPages ? await loadDrillPages(library, indexes) : [];
   const blogPosts = blog ? await loadBlogPosts(appDir, SITE_LANGUAGES, parseBlogPost) : [];
   const blogPages = blog && blogPosts.length > 0
     ? buildBlogPages({ site, posts: blogPosts, indexes, library: blog })
     : [];
-  const pages = getPrerenderPages(site, [...pageTranslations, ...blogPages]);
+  const pages = getPrerenderPages(site, [...staticPages, ...loadedPages, ...drillPages, ...blogPages]);
   const knownPaths = new Set(['/404.html']);
   const aliases = pages.some(({ route }) => route.name === 'rondo' || route.name === 'throwIn')
     ? await loadSlugAliases(site)
@@ -71,12 +77,15 @@ export async function prerender(appDirUrl, { library, blog } = {}) {
   for (const page of pages) {
     if (knownPaths.has(page.path)) throw new Error(`Duplicate prerender path: ${page.path}`);
     knownPaths.add(page.path);
-    const interactive = page.route.name === 'home' || (site.login && ['premium', 'login', 'account', 'authCallback'].includes(page.route.name));
+    const interactive = page.interactive || page.route.name === 'home' || (site.login && ['premium', 'login', 'account', 'authCallback', 'trainingPlan', 'print'].includes(page.route.name));
     const pageTemplate = interactive ? template : template.replace(/<script type="module"[^>]*><\/script>/g, '');
+    const state = page.interactive
+      ? `<script id="site-page" type="application/json">${JSON.stringify(page.interactive).replaceAll('<', '\\u003c')}</script>`
+      : '';
     const html = pageTemplate
       .replace('<html lang="en">', `<html lang="${page.language}">`)
       .replace(/<!-- site-seo-start -->[\s\S]*?<!-- site-seo-end -->/, () => buildSeoHead(site, page))
-      .replace('<div id="root"></div>', () => `<div id="root">${renderPrerenderPage(site, page)}</div>`);
+      .replace('<div id="root"></div>', () => `<div id="root">${renderPrerenderPage(site, page)}</div>${state}`);
     const output = page.path.endsWith('/')
       ? join(distDir, page.path.slice(1), 'index.html')
       : join(distDir, `${page.path.slice(1)}.html`);

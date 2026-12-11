@@ -1,0 +1,48 @@
+export const throwinZoneCopy = {
+  en: {
+    titles: ['Ultra-low zone', 'Low zone', 'Middle zone', 'High zone'],
+    intros: [
+      'Close to your penalty area, use a short option or play past the first line of pressure.',
+      'Give the thrower two options in the defensive third and keep cover behind the ball.',
+      'In midfield, choose whether to secure possession, change the point of attack or gain ground.',
+      'Near the opponent’s box, combine a lay-off and a run into the area. Keep players ready for the second ball.',
+    ],
+    focus: [['First pass', 'Give the receiver an open body position.'], ['Support', 'Keep a second option available.'], ['Cover', 'Protect the space behind the ball.']],
+    side: 'Side', goal: 'Main goal', type: 'Type of routine', direction: 'Throw direction', level: 'Level', age: 'Age', access: 'Access',
+    free: 'Free', premium: 'Premium', filters: 'Filters', apply: 'Show results', close: 'Close', sort: 'Sort',
+    newest: 'Newest', best: 'Recommended', alphabetical: 'Name A–Z', search: 'Search', more: 'Show 24 more',
+    suggest: 'Remove a filter or choose another goal.', results: (count: number) => `${count} ${count === 1 ? 'routine' : 'routines'}`,
+    remove: (label: string) => `Remove filter: ${label}`,
+  },
+  pl: {
+    titles: ['Strefa ultraniska', 'Strefa niska', 'Strefa średnia', 'Strefa wysoka'],
+    intros: [
+      'Pod własnym polem karnym skorzystaj z krótkiej opcji albo omiń pierwszą linię pressingu.',
+      'We własnej tercji daj wrzucającemu dwie opcje gry i zabezpiecz przestrzeń za piłką.',
+      'W środkowej tercji zdecyduj, czy utrzymać piłkę, zmienić stronę, czy zyskać teren.',
+      'Pod polem karnym rywala połącz zgranie z wbiegnięciem w pole karne i zabezpiecz drugą piłkę.',
+    ],
+    focus: [['Pierwsze podanie', 'Ułatw odbiorcy przyjęcie piłki w otwartej pozycji.'], ['Wsparcie', 'Zostaw drugą opcję podania.'], ['Asekuracja', 'Zabezpiecz przestrzeń za piłką.']],
+    side: 'Strona', goal: 'Cel główny', type: 'Rodzaj rozwiązania', direction: 'Kierunek wrzutu', level: 'Poziom', age: 'Wiek', access: 'Dostęp',
+    free: 'Darmowe', premium: 'Premium', filters: 'Filtry', apply: 'Pokaż wyniki', close: 'Zamknij', sort: 'Sortuj',
+    newest: 'Najnowsze', best: 'Polecane', alphabetical: 'Nazwa A–Z', search: 'Szukaj', more: 'Pokaż kolejne 24',
+    suggest: 'Usuń jeden z filtrów lub wybierz inny cel.',
+    results: (count: number) => `${count} ${({ one: 'schemat', few: 'schematy' } as Record<string, string>)[new Intl.PluralRules('pl').select(count)] ?? 'schematów'}`,
+    remove: (label: string) => `Usuń filtr: ${label}`,
+  },
+  es: {
+    titles: ['Zona ultrabaja', 'Zona baja', 'Zona media', 'Zona alta'],
+    intros: [
+      'Cerca de tu área, usa una opción corta o supera la primera línea de presión.',
+      'En el tercio defensivo, ofrece dos opciones de pase y protege el espacio detrás del balón.',
+      'En el tercio medio, decide si conservar el balón, cambiar la orientación o ganar terreno.',
+      'Cerca del área rival, combina una prolongación con una llegada al área y prepara la segunda jugada.',
+    ],
+    focus: [['Primer pase', 'Facilita una recepción con el cuerpo perfilado.'], ['Apoyo', 'Mantén una segunda opción de pase.'], ['Cobertura', 'Protege el espacio detrás del balón.']],
+    side: 'Lado', goal: 'Objetivo principal', type: 'Tipo de jugada', direction: 'Dirección del saque', level: 'Nivel', age: 'Edad', access: 'Acceso',
+    free: 'Gratis', premium: 'Premium', filters: 'Filtros', apply: 'Mostrar resultados', close: 'Cerrar', sort: 'Ordenar',
+    newest: 'Más recientes', best: 'Recomendados', alphabetical: 'Nombre A–Z', search: 'Buscar', more: 'Ver 24 más',
+    suggest: 'Elimina un filtro o selecciona otro objetivo.', results: (count: number) => `${count} ${count === 1 ? 'jugada' : 'jugadas'}`,
+    remove: (label: string) => `Quitar filtro: ${label}`,
+  },
+};
