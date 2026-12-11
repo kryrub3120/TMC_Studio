@@ -25,6 +25,7 @@ export function useMembership() {
     userId: string;
     entitlements: Entitlement[];
     hasStripe: boolean;
+    studioTier: 'free' | 'pro' | 'team';
     error: boolean;
   } | null>(null);
   useEffect(() => {
@@ -33,13 +34,13 @@ export function useMembership() {
     void Promise.all([
       client.from('entitlements').select('id,product,status,billing_cycle,trial_end,current_period_end,cancel_at_period_end')
         .eq('user_id', userId).order('created_at', { ascending: false }).abortSignal(abort.signal),
-      client.from('profiles').select('stripe_customer_id').eq('id', userId).abortSignal(abort.signal).single(),
+      client.from('profiles').select('stripe_customer_id,subscription_tier').eq('id', userId).abortSignal(abort.signal).single(),
     ]).then(([entitlements, profile]) => {
       if (abort.signal.aborted) return;
       setResult({ userId, entitlements: entitlements.data ?? [], hasStripe: Boolean(profile.data?.stripe_customer_id),
-        error: Boolean(entitlements.error || profile.error) });
+        studioTier: profile.data?.subscription_tier ?? 'free', error: Boolean(entitlements.error || profile.error) });
     }).catch(() => {
-      if (!abort.signal.aborted) setResult({ userId, entitlements: [], hasStripe: false, error: true });
+      if (!abort.signal.aborted) setResult({ userId, entitlements: [], hasStripe: false, studioTier: 'free', error: true });
     });
     return () => abort.abort();
   }, [client, ready, userId]);
@@ -47,7 +48,7 @@ export function useMembership() {
   return result?.userId === userId ? result : null;
 }
 
-type AccountAction = 'create-portal-session' | 'export-account-data';
+type AccountAction = 'create-portal-session' | 'export-account-data' | 'delete-account';
 
 export async function accountRequest(action: AccountAction, token: string, body?: object) {
   const response = await fetch(`https://tmcstudio.app/.netlify/functions/${action}`, {
@@ -55,7 +56,10 @@ export async function accountRequest(action: AccountAction, token: string, body?
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body ?? {}),
   });
-  if (!response.ok) throw new Error(`Account request failed: ${response.status}`);
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({}));
+    throw Object.assign(new Error(`Account request failed: ${response.status}`), { code: result.code });
+  }
   return response;
 }
 

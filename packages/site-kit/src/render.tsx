@@ -40,7 +40,10 @@ export function KitPage({ site, language, route }: {
   const copy = site.login?.[language];
   if (copy && route.name === 'login') return <LoginPage site={site} language={language} copy={copy} />;
   if (copy && route.name === 'authCallback') return <AuthCallback site={site} language={language} copy={copy} />;
-  if (copy && site.library && route.name === 'account') return <AccountPage site={site} language={language} />;
+  if (copy && route.name === 'account') {
+    const Account = site.account ?? AccountPage;
+    if (site.account || site.library) return <Account site={site} language={language} />;
+  }
   if (route.name === 'premium') return <PricingPage site={site} language={language} />;
   if (route.name === 'notFound') {
     const NotFound = site.notFound ?? NotFoundPage;
@@ -85,7 +88,7 @@ export function getPrerenderPages(site: SiteConfig, entries: readonly PageTransl
     const copy = site.login?.[language];
     if (copy) {
       login[language] = { route: { name: 'login' }, title: `${copy.title} · ${site.name}`, description: copy.body };
-      account[language] = { route: { name: 'account' }, title: `${site.copy[language].nav.account} · ${site.name}`, description: copy.body };
+      account[language] = { route: { name: 'account' }, title: `${site.copy[language].accountTitle ?? site.copy[language].nav.account} · ${site.name}`, description: copy.body };
       if (language === 'en') callback.en = { route: { name: 'authCallback' }, title: copy.callbackTitle, description: copy.body };
     }
   }

@@ -41,20 +41,23 @@ export function buildSeoHead(site, page) {
     <!-- site-seo-end -->`;
 }
 
-export async function prerender(appDirUrl, { library, drillPages: includeDrillPages } = {}) {
+export async function prerender(appDirUrl, { library, drillPages: includeDrillPages, loadPages } = {}) {
   const appDir = fileURLToPath(appDirUrl);
   const distDir = join(appDir, 'dist');
   const ssrDir = join(appDir, 'dist-ssr');
   const template = await readFile(join(distDir, 'index.html'), 'utf8');
   const {
     site, renderPrerenderPage, renderNotFoundPage, getPrerenderPages, pathForRoute, SITE_LANGUAGES,
-    PRIVATE_PATHS, pageTranslations = [], loadPageTranslations,
+    PRIVATE_PATHS, pageTranslations = [],
   } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
   const indexes = library ? await writeLibraryIndexes(distDir, library, SITE_LANGUAGES) : undefined;
-  const loadedPages = loadPageTranslations ? await loadPageTranslations({ indexes }) : [];
+  const { entries: loadedPages = [], updates = {} } = loadPages ? await loadPages({ indexes }) : {};
+  const staticPages = pageTranslations.map((group) => Object.fromEntries(
+    Object.entries(group).map(([language, page]) => [language, { ...page, ...updates[page.route.name]?.[language] }]),
+  ));
   const drillPages = includeDrillPages ? await loadDrillPages(library, indexes) : [];
-  const pages = getPrerenderPages(site, [...pageTranslations, ...loadedPages, ...drillPages]);
+  const pages = getPrerenderPages(site, [...staticPages, ...loadedPages, ...drillPages]);
   const knownPaths = new Set(['/404.html']);
   const aliases = pages.some(({ route }) => route.name === 'rondo' || route.name === 'throwIn')
     ? await loadSlugAliases(site)

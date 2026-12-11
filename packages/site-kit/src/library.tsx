@@ -16,9 +16,13 @@ export interface LibraryDrill {
   summary: string;
   area: string | null;
   format?: string;
+  level?: string | null;
+  positional?: string | null;
   players: number | null;
   type: string;
   zone?: string;
+  side?: string | null;
+  direction?: string | null;
 }
 
 export interface LibraryIndex {

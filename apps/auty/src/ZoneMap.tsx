@@ -1,11 +1,17 @@
 export const pitchZones = ['ultra_low', 'low', 'middle', 'high'] as const;
 export type PitchZone = typeof pitchZones[number];
 
-export function Pitch({ example = false }: { example?: boolean }) {
+const zoneBounds = {
+  ultra_low: [6, 36], low: [36, 69], middle: [69, 131], high: [131, 194],
+} as const;
+
+export function Pitch({ example = false, highlight }: { example?: boolean; highlight?: PitchZone }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 200 124" className="block h-auto w-full">
       <rect width="200" height="124" fill="#2d8a3e" />
       {[0, 44, 88, 132, 176].map((x) => <rect key={x} x={x} width="22" height="124" fill="#288334" />)}
+      {highlight && <rect x={zoneBounds[highlight][0]} y="8" width={zoneBounds[highlight][1] - zoneBounds[highlight][0]}
+        height="108" fill="#2b5bff" fillOpacity=".53" />}
       <g fill="none" stroke="#fff" strokeWidth="1.1" strokeOpacity=".88">
         <rect x="6" y="8" width="188" height="108" />
         <path d="M100 8v108M6 36h26v52H6M194 36h-26v52h26M6 54H2v16h4m188-16h4v16h-4" />

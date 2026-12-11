@@ -16,3 +16,8 @@ export { loginPath, useSiteAuth } from './auth';
 export { SaveDrillButton, SaveDrillsError } from './saved-drills';
 export * from './drill-detail';
 export { DrillActions, DrillPrint, type DrillActionCopy } from './components/DrillActions';
+export { siteLoginCopy } from './login-copy';
+export { accountCopy } from './account-copy';
+export { accountRequest, downloadAccountData, openBillingPortal, products, useMembership } from './account';
+export { AccountAction, SubscriptionRows } from './components/AccountPage';
+export { FilteredLibrary, type LibraryFilter, type LibraryFilterCopy } from './components/FilteredLibrary';
