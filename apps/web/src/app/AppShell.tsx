@@ -11,7 +11,15 @@ import { DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS } from '@tmc/core';
 import type { BoardElement, PitchBoardPreset, Team } from '@tmc/core';
 import { type ProjectFolder } from '../lib/supabase';
 import { supabase } from '../lib/supabase';
-import { contentClient, importContentDrill, parseContentImportPath, type ExerciseSeed } from '../lib/contentImport';
+import {
+  contentClient,
+  importContent,
+  parseContentImportPath,
+  savePendingContentImport,
+  takePendingContentImport,
+  type ContentImportRequest,
+  type ProjectSeed,
+} from '../lib/contentImport';
 import { logger } from '../lib/logger';
 import appPkg from '../../package.json';
 import { useAuthStore } from '../store/useAuthStore';
@@ -357,57 +365,74 @@ export function AppShell() {
     setBoardEditorOverride(false);
     await createProject(type, sourceGraphicProjectId);
   }, [createProject]);
-  // "Open in TMC Studio" on Rondopedia / Throwinpedia: /import/drill/:code?lang=pl.
-  // Step 1 reads the drill once auth is known (RLS decides what this session sees) and
-  // refreshes the project list so the Free / guest limits count real projects.
+  // "Open in TMC Studio" on Rondopedia / Throwinpedia: /import/drill/:code and /import/plan/:id.
+  // Step 1 reads the content once auth is known (RLS decides what this session sees) and
+  // refreshes the project list so the Free / guest limits count real projects. A plan, or a
+  // Premium drill opened by a guest, waits in sessionStorage until the user signs in.
   // Step 2 runs on the next render, when createProject sees that fresh list.
-  const contentImportRequest = useRef(parseContentImportPath(window.location.pathname, window.location.search));
-  const [pendingContentSeed, setPendingContentSeed] = useState<ExerciseSeed | null>(null);
+  const contentImportRequest = useRef<ContentImportRequest | null>(
+    parseContentImportPath(window.location.pathname, window.location.search),
+  );
+  const [pendingContentSeed, setPendingContentSeed] = useState<ProjectSeed | null>(null);
   useEffect(() => {
+    if (authIsLoading) return;
+    if (!contentImportRequest.current && authIsAuthenticated) contentImportRequest.current = takePendingContentImport();
     const request = contentImportRequest.current;
-    if (!request || authIsLoading) return;
+    if (!request) return;
     contentImportRequest.current = null;
     // Same pattern as the query-param intents above: the editor stays mounted, the address becomes /board.
-    window.history.replaceState({}, '', '/board');
+    if (window.location.pathname.startsWith('/import/')) window.history.replaceState({}, '', '/board');
+    const askToSignIn = () => {
+      savePendingContentImport(request);
+      showToast(t(request.kind === 'plan' ? 'contentImport.signInPlan' : 'contentImport.locked'));
+      setAuthModalOpen(true);
+    };
+    // A plan is private to its owner, so a guest signs in first.
+    if (request.kind === 'plan' && !authIsAuthenticated) {
+      askToSignIn();
+      return;
+    }
     const client = contentClient();
     if (!client) {
       showToast(t('contentImport.failed'));
       return;
     }
-    track(EVENTS.CONTENT_OPEN_BOARD, { source: request.code.startsWith('R') ? 'rondopedia' : 'throwinpedia', code: request.code });
-    showToast(t('contentImport.opening'));
+    const source = request.kind === 'plan' || request.code.startsWith('R') ? 'rondopedia' : 'throwinpedia';
+    track(EVENTS.CONTENT_OPEN_BOARD, { source, kind: request.kind });
+    showToast(t(request.kind === 'plan' ? 'contentImport.openingPlan' : 'contentImport.opening'));
     void (async () => {
       try {
-        if (useAuthStore.getState().isAuthenticated) await useBoardStore.getState().fetchCloudProjects();
-        const result = await importContentDrill(client, request, {
+        if (authIsAuthenticated) await useBoardStore.getState().fetchCloudProjects();
+        const result = await importContent(client, request, {
           easier: t('contentImport.easier'),
           harder: t('contentImport.harder'),
           variants: t('contentImport.variants'),
           area: t('contentImport.area'),
           setup: t('contentImport.setup'),
           playersCount: (count) => t('contentImport.players', { count }),
-        });
+        }, authIsAuthenticated);
         if (result.status === 'ok') {
           setPendingContentSeed(result.seed);
+        } else if (result.status === 'sign_in') {
+          askToSignIn();
         } else if (result.status === 'locked') {
           showToast(t('contentImport.locked'));
-          if (!useAuthStore.getState().isAuthenticated) setAuthModalOpen(true);
         } else {
-          showToast(t('contentImport.notFound'));
+          showToast(t(request.kind === 'plan' ? 'contentImport.planNotFound' : 'contentImport.notFound'));
         }
       } catch (error) {
         logger.error('[contentImport] failed', error);
         showToast(t('contentImport.failed'));
       }
     })();
-  }, [authIsLoading, showToast, t]);
+  }, [authIsAuthenticated, authIsLoading, showToast, t]);
   useEffect(() => {
     if (!pendingContentSeed) return;
     setPendingContentSeed(null);
     setBoardEditorOverride(false);
     // Run like a click handler, outside this effect flush: creating the document synchronously
     // inside a passive effect cascades store updates into the library drawer (React #185).
-    window.setTimeout(() => { void createProject('exercise', undefined, pendingContentSeed); }, 0);
+    window.setTimeout(() => { void createProject(pendingContentSeed.type, undefined, pendingContentSeed); }, 0);
   }, [pendingContentSeed, createProject]);
 
   const handleDeleteProject = projectsController.deleteProject;

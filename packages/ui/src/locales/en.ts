@@ -854,6 +854,9 @@ export const en = {
   },
   contentImport: {
     opening: 'Opening the drill in TMC Studio…',
+    openingPlan: 'Opening the training plan in TMC Studio…',
+    signInPlan: 'Sign in to TMC Studio with the same account to open your training plan.',
+    planNotFound: 'This training plan was not found in your account.',
     notFound: 'This drill is not available. Check the link or open it again from the library.',
     locked: 'This is a Premium drill. Sign in to TMC Studio with the account that has access.',
     failed: 'Could not open the drill. Try again in a moment.',

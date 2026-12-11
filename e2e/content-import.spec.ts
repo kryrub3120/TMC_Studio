@@ -116,4 +116,43 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
     }, USER);
     expect(names).not.toContain("R-001 Dziadek 4v2");
   });
+
+  test("a saved training plan opens as a session with its drills", async ({ page }) => {
+    await serveContent(page, {
+      ...free,
+      training_plans: [{
+        id: "22222222-2222-4222-8222-222222222222", name: "Wtorek U12", plan_date: "2026-12-15", goal: "possession",
+        notes: "Boisko B", library: "rondo",
+        training_plan_items: [
+          { position: 1, minutes: 12, notes: "Dwa kontakty", custom_title: null, drill_id: drill.id },
+          { position: 2, minutes: 20, notes: null, custom_title: "Gra 7v7", drill_id: null },
+        ],
+      }],
+      drills: [{ id: drill.id, code: "R-001", drill_translations: [{ locale: "pl", title: "Dziadek 4v2" }], drill_assets: null }],
+    });
+    await page.goto("/import/plan/22222222-2222-4222-8222-222222222222?lang=pl");
+
+    await expect(page).toHaveURL(/\/board$/);
+    await expect.poll(() => page.$$eval("input", (inputs) => inputs.map((input) => (input as HTMLInputElement).value)))
+      .toEqual(expect.arrayContaining(["R-001 Dziadek 4v2", "Gra 7v7"]));
+    await expect.poll(async () => page.evaluate((user) => {
+      const projects = JSON.parse(localStorage.getItem(`tmc-studio-dev-cloud-projects-${user}`) ?? "[]");
+      return projects
+        .filter((project: { document: { projectType?: string } }) => project.document.projectType === "session")
+        .map((project: { name: string; document: { sessionPlanDetails?: { exercises: unknown[] } } }) =>
+          `${project.name}|${project.document.sessionPlanDetails?.exercises.length}`);
+    }, USER)).toContain("Wtorek U12|2");
+  });
+});
+
+test("a guest opening a training plan is asked to sign in", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("tmc-cookie-consent", JSON.stringify({ analytics: false, ts: "e2e" }));
+    localStorage.setItem("tmc-language", "pl");
+    localStorage.setItem("tmc-ui-settings", JSON.stringify({ state: { tutorialCompleted: true, clubWelcomeSeen: true }, version: 0 }));
+  });
+  await page.goto("/import/plan/22222222-2222-4222-8222-222222222222?lang=pl");
+  await expect(page.getByText("Zaloguj się w TMC Studio tym samym kontem, żeby otworzyć plan treningu.")).toBeVisible();
+  await expect(page).toHaveURL(/\/board$/);
+  expect(await page.evaluate(() => sessionStorage.getItem("tmc-content-import"))).toContain("22222222-2222-4222-8222-222222222222");
 });

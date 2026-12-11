@@ -10,7 +10,7 @@ export const planCopy = {
     limit: 'Your Free account has reached the limit of 3 plans in this library.', changed: 'This plan has changed. Reload it to see the latest version.',
     count: (used: number) => `${used} of 3 plans`, unlimited: (used: number) => `${used} plans · Premium`,
     search: 'Browse the library', openCard: 'Rondo card', toPlan: 'Add to plan',
-    delete: 'Delete plan', confirm: 'Permanently delete this plan?', close: 'Back to plans',
+    openInStudio: 'Open in TMC Studio', delete: 'Delete plan', confirm: 'Permanently delete this plan?', close: 'Back to plans',
   },
   pl: {
     newPlan: 'Nowy plan treningu', title: 'Nazwa planu', date: 'Data', group: 'Grupa', goal: 'Cel treningu', noGoal: 'Wybierz cel',
@@ -21,7 +21,7 @@ export const planCopy = {
     limit: 'Darmowe konto ma limit 3 planów w tej bibliotece.', changed: 'Plan się zmienił. Odśwież stronę, aby wczytać najnowszą wersję.',
     count: (used: number) => `${used} z 3 planów`, unlimited: (used: number) => `${used} planów · Premium`,
     search: 'Szukaj w całej bibliotece', openCard: 'Karta ronda', toPlan: 'Do planu',
-    delete: 'Usuń plan', confirm: 'Usunąć ten plan na stałe?', close: 'Wróć do planów',
+    openInStudio: 'Otwórz w TMC Studio', delete: 'Usuń plan', confirm: 'Usunąć ten plan na stałe?', close: 'Wróć do planów',
   },
   es: {
     newPlan: 'Nuevo plan de entrenamiento', title: 'Nombre del plan', date: 'Fecha', group: 'Grupo', goal: 'Objetivo', noGoal: 'Elige un objetivo',
@@ -32,6 +32,6 @@ export const planCopy = {
     limit: 'La cuenta gratuita permite hasta 3 planes en esta biblioteca.', changed: 'El plan ha cambiado. Recarga para ver la última versión.',
     count: (used: number) => `${used} de 3 planes`, unlimited: (used: number) => `${used} planes · Premium`,
     search: 'Explorar la biblioteca', openCard: 'Ficha del rondo', toPlan: 'Añadir al plan',
-    delete: 'Eliminar plan', confirm: '¿Eliminar este plan definitivamente?', close: 'Volver a los planes',
+    openInStudio: 'Abrir en TMC Studio', delete: 'Eliminar plan', confirm: '¿Eliminar este plan definitivamente?', close: 'Volver a los planes',
   },
 } satisfies Record<SiteLanguage, object>;

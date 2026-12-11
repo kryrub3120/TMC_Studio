@@ -658,6 +658,9 @@ export const pl: Dictionary = {
   },
   contentImport: {
     opening: 'Otwieram ćwiczenie w TMC Studio…',
+    openingPlan: 'Otwieram plan treningu w TMC Studio…',
+    signInPlan: 'Zaloguj się w TMC Studio tym samym kontem, żeby otworzyć plan treningu.',
+    planNotFound: 'Nie znaleziono tego planu treningu na Twoim koncie.',
     notFound: 'To ćwiczenie jest niedostępne. Sprawdź link albo otwórz je ponownie z biblioteki.',
     locked: 'To ćwiczenie Premium. Zaloguj się w TMC Studio kontem, które ma dostęp.',
     failed: 'Nie udało się otworzyć ćwiczenia. Spróbuj za chwilę.',

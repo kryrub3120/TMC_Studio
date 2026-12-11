@@ -11,7 +11,7 @@
  */
 
 import { logger } from '../lib/logger';
-import type { ExerciseSeed } from '../lib/contentImport';
+import type { ProjectSeed } from '../lib/contentImport';
 import { useCallback, useState, useEffect } from 'react';
 import { useTranslation } from '@tmc/ui';
 import {
@@ -57,7 +57,7 @@ export interface ProjectsController {
   // Project operations
   openDrawer: () => void;
   selectProject: (id: string) => Promise<void>;
-  createProject: (type?: ProjectType, sourceGraphicProjectId?: string, seed?: ExerciseSeed) => Promise<void>;
+  createProject: (type?: ProjectType, sourceGraphicProjectId?: string, seed?: ProjectSeed) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
   deleteProjects: (ids: string[]) => Promise<void>;
   duplicateProject: (id: string) => Promise<void>;
@@ -166,7 +166,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   /**
    * Create a new project with entitlement checks
    */
-  const createProject = useCallback(async (type: ProjectType = 'graphic', sourceGraphicProjectId?: string, seed?: ExerciseSeed) => {
+  const createProject = useCallback(async (type: ProjectType = 'graphic', sourceGraphicProjectId?: string, seed?: ProjectSeed) => {
     // Calculate current project count
     let projectCount = 0;
     
@@ -272,14 +272,16 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
         description: seed?.description ?? '',
         exerciseDetails: type === 'exercise' ? {
           ...DEFAULT_EXERCISE_DETAILS,
-          ...(seed?.exerciseDetails ?? {}),
+          ...(seed?.type === 'exercise' ? seed.exerciseDetails : {}),
           ...(sourceGraphic ? { sourceGraphicProjectId: sourceGraphic.id, sourceGraphicName: sourceGraphic.name } : {}),
         } : undefined,
-        sessionPlanDetails: type === 'session' ? sessionPlanDetails : undefined,
+        sessionPlanDetails: type === 'session'
+          ? { ...sessionPlanDetails, ...(seed?.type === 'session' ? seed.sessionPlanDetails : {}) }
+          : undefined,
         squad: type === 'session' ? structuredClone(profileSquad) : state.document.squad,
         name: type === 'exercise'
           ? (seed ? seed.name : sourceGraphic ? t('projects.exerciseFromGraphicName', { name: sourceGraphic.name }) : t('projects.defaultExerciseName'))
-          : type === 'session' ? sessionName : state.document.name,
+          : type === 'session' ? (seed?.name ?? sessionName) : state.document.name,
       },
       elements: sourceBoard ? structuredClone(sourceBoard.steps[0]?.elements ?? []) : state.elements,
       selectedIds: [],

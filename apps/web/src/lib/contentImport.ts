@@ -4,33 +4,52 @@
  * `/import/drill/:code?lang=pl` reads the drill from the shared Supabase project and opens it as a new
  * exercise project. Row-level security decides what this session may read: free drills are public,
  * Premium content and diagrams come back only for an account with access.
+ *
+ * `/import/plan/:id?lang=pl` opens a saved training plan as a session (decision D6). The plan belongs
+ * to the account, so it needs the same account signed in to TMC Studio. Drills become session items
+ * with their diagram as `previewDocument`; no separate exercise projects are created, so a four-drill
+ * plan does not hit the Free limit of three exercises.
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { validateBoardDocument, type BoardDocument, type ExerciseDetails } from '@tmc/core';
+import {
+  validateBoardDocument,
+  type BoardDocument,
+  type ExerciseDetails,
+  type SessionExerciseItem,
+  type SessionPlanDetails,
+} from '@tmc/core';
 import { isDevCloudActive } from './devCloud';
 import { supabase } from './supabase';
 
 export type ContentLanguage = 'pl' | 'en' | 'es';
 
-export interface ContentImportRequest {
-  kind: 'drill';
-  code: string;
-  language: ContentLanguage;
-}
+export type ContentImportRequest =
+  | { kind: 'drill'; code: string; language: ContentLanguage }
+  | { kind: 'plan'; id: string; language: ContentLanguage };
 
-/** A ready-to-create exercise project. */
-export interface ExerciseSeed {
-  name: string;
-  description: string;
-  /** Diagram to copy into the project; null opens an empty pitch. */
-  board: BoardDocument | null;
-  exerciseDetails: ExerciseDetails;
-}
+/** A ready-to-create project: an exercise from a drill or a session from a training plan. */
+export type ProjectSeed =
+  | {
+      type: 'exercise';
+      name: string;
+      description: string;
+      /** Diagram to copy into the project; null opens an empty pitch. */
+      board: BoardDocument | null;
+      exerciseDetails: ExerciseDetails;
+    }
+  | {
+      type: 'session';
+      name: string;
+      description: string;
+      board: null;
+      sessionPlanDetails: Partial<Pick<SessionPlanDetails, 'date' | 'objectives' | 'organizationNotes' | 'exercises'>>;
+    };
 
 export type ContentImportResult =
-  | { status: 'ok'; seed: ExerciseSeed }
+  | { status: 'ok'; seed: ProjectSeed }
   | { status: 'not_found' }
-  | { status: 'locked' };
+  | { status: 'locked' }
+  | { status: 'sign_in' };
 
 /** Words the builder needs in the user's language (from packages/ui locales). */
 export interface ContentImportLabels {
@@ -44,6 +63,8 @@ export interface ContentImportLabels {
 
 const LANGUAGES: readonly ContentLanguage[] = ['pl', 'en', 'es'];
 const DRILL_CODE = /^[ra]-\d{3,4}$/i;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PENDING_KEY = 'tmc-content-import';
 
 /** Local Supabase address used only by the dev test login (E2E), where the build has no Supabase env. */
 export const DEV_CONTENT_URL = 'http://127.0.0.1:54321';
@@ -61,18 +82,40 @@ export function contentClient(): SupabaseClient | null {
 }
 
 export function parseContentImportPath(pathname: string, search: string): ContentImportRequest | null {
-  const match = /^\/import\/drill\/([^/]+)\/?$/.exec(pathname);
+  const match = /^\/import\/(drill|plan)\/([^/]+)\/?$/.exec(pathname);
   if (!match) return null;
-  let code: string;
+  let value: string;
   try {
-    code = decodeURIComponent(match[1]);
+    value = decodeURIComponent(match[2]);
   } catch {
     return null;
   }
-  if (!DRILL_CODE.test(code)) return null;
   const lang = new URLSearchParams(search).get('lang');
   const language = LANGUAGES.includes(lang as ContentLanguage) ? (lang as ContentLanguage) : 'en';
-  return { kind: 'drill', code: code.toUpperCase(), language };
+  if (match[1] === 'plan') return UUID.test(value) ? { kind: 'plan', id: value.toLowerCase(), language } : null;
+  return DRILL_CODE.test(value) ? { kind: 'drill', code: value.toUpperCase(), language } : null;
+}
+
+/** Keeps a request that needs a signed-in account across the sign-in (including the Google redirect). */
+export function savePendingContentImport(request: ContentImportRequest, storage: Storage | undefined = globalThis.sessionStorage): void {
+  try {
+    storage?.setItem(PENDING_KEY, JSON.stringify(request));
+  } catch {
+    // Private mode: the user opens the link again after signing in.
+  }
+}
+
+export function takePendingContentImport(storage: Storage | undefined = globalThis.sessionStorage): ContentImportRequest | null {
+  try {
+    const raw = storage?.getItem(PENDING_KEY) ?? null;
+    storage?.removeItem(PENDING_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as ContentImportRequest;
+    const path = value.kind === 'plan' ? `/import/plan/${value.id}` : `/import/drill/${value.code}`;
+    return parseContentImportPath(path, `?lang=${value.language}`);
+  } catch {
+    return null;
+  }
 }
 
 interface DrillRow {
@@ -139,7 +182,7 @@ function one<T>(value: T | T[] | null): T | null {
 
 export async function loadDrillImport(
   client: SupabaseClient,
-  request: ContentImportRequest,
+  request: Extract<ContentImportRequest, { kind: 'drill' }>,
 ): Promise<DrillImportData | null> {
   const drillResult = await client
     .from('drills')
@@ -249,6 +292,7 @@ export function buildExerciseSeed(data: DrillImportData, labels: ContentImportLa
   return {
     status: 'ok',
     seed: {
+      type: 'exercise',
       name: `${drill.code} ${translation.title}`,
       description,
       board,
@@ -272,12 +316,127 @@ export function buildExerciseSeed(data: DrillImportData, labels: ContentImportLa
   };
 }
 
-export async function importContentDrill(
+interface PlanItemRow {
+  position: number;
+  minutes: number | null;
+  notes: string | null;
+  custom_title: string | null;
+  drill_id: string | null;
+}
+
+interface PlanRow {
+  id: string;
+  name: string;
+  plan_date: string | null;
+  goal: string | null;
+  notes: string | null;
+  library: 'rondo' | 'throwin';
+  training_plan_items: PlanItemRow[] | null;
+}
+
+interface PlanDrillRow {
+  id: string;
+  code: string;
+  drill_translations: Array<{ locale: ContentLanguage; title: string }> | null;
+  drill_assets: { board_document: unknown } | Array<{ board_document: unknown }> | null;
+}
+
+export interface PlanImportData {
+  plan: PlanRow;
+  drills: PlanDrillRow[];
+  terms: TermRow[];
+  language: ContentLanguage;
+}
+
+export async function loadPlanImport(
+  client: SupabaseClient,
+  request: Extract<ContentImportRequest, { kind: 'plan' }>,
+): Promise<PlanImportData | null> {
+  const planResult = await client
+    .from('training_plans')
+    .select('id,name,plan_date,goal,notes,library,training_plan_items(position,minutes,notes,custom_title,drill_id)')
+    .eq('id', request.id)
+    .maybeSingle();
+  if (planResult.error) throw planResult.error;
+  const plan = planResult.data as PlanRow | null;
+  if (!plan) return null;
+
+  const drillIds = [...new Set((plan.training_plan_items ?? []).map((item) => item.drill_id).filter((id): id is string => Boolean(id)))];
+  const [drillsResult, termsResult] = await Promise.all([
+    drillIds.length
+      ? client.from('drills').select('id,code,drill_translations(locale,title),drill_assets(board_document)').in('id', drillIds)
+      : Promise.resolve({ data: [], error: null }),
+    plan.goal
+      ? client.from('dictionary_terms').select('list,code,label_pl,label_en,label_es').in('code', [plan.goal])
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (drillsResult.error) throw drillsResult.error;
+  if (termsResult.error) throw termsResult.error;
+  return {
+    plan,
+    drills: (drillsResult.data ?? []) as PlanDrillRow[],
+    terms: (termsResult.data ?? []) as TermRow[],
+    language: request.language,
+  };
+}
+
+/** Maps a training plan to a TMC Studio session (plan §7, decision D6). */
+export function buildSessionSeed(data: PlanImportData, makeId: () => string = () => crypto.randomUUID()): ContentImportResult {
+  const { plan, drills, terms, language } = data;
+  const order = [language, ...LANGUAGES.filter((candidate) => candidate !== language)];
+  const exercises: SessionExerciseItem[] = [...(plan.training_plan_items ?? [])]
+    .sort((a, b) => a.position - b.position)
+    .map((item) => {
+      const drill = item.drill_id ? drills.find((candidate) => candidate.id === item.drill_id) : undefined;
+      const title = drill
+        ? order.map((locale) => drill.drill_translations?.find((row) => row.locale === locale)?.title).find(Boolean)
+        : undefined;
+      const board = drill ? one(drill.drill_assets)?.board_document : undefined;
+      const name = drill ? `${drill.code}${title ? ` ${title}` : ''}` : (item.custom_title ?? '').trim();
+      return {
+        id: makeId(),
+        // Not a TMC project id: the item keeps its own diagram copy, like an item whose exercise was deleted.
+        projectId: drill ? `content:${drill.code}` : `content:block-${item.position}`,
+        name,
+        durationMinutes: item.minutes ?? 10,
+        notes: item.notes ?? '',
+        ...(board && validateBoardDocument(board).ok ? { previewDocument: board as BoardDocument } : {}),
+      };
+    })
+    .filter((item) => item.name);
+
+  return {
+    status: 'ok',
+    seed: {
+      type: 'session',
+      name: plan.name,
+      description: '',
+      board: null,
+      sessionPlanDetails: {
+        // Without a date the session keeps the coach's default (tomorrow or the profile offset).
+        ...(plan.plan_date ? { date: plan.plan_date } : {}),
+        objectives: plan.goal ? label(terms, ['rondo_goal', 'throwin_goal'], plan.goal, language) : '',
+        organizationNotes: plan.notes ?? '',
+        exercises,
+      },
+    },
+  };
+}
+
+export async function importContent(
   client: SupabaseClient,
   request: ContentImportRequest,
   labels: ContentImportLabels,
+  isSignedIn: boolean,
 ): Promise<ContentImportResult> {
+  if (request.kind === 'plan') {
+    // Plans are private (RLS: owner only); a guest would only ever see "not found".
+    if (!isSignedIn) return { status: 'sign_in' };
+    const plan = await loadPlanImport(client, request);
+    return plan ? buildSessionSeed(plan) : { status: 'not_found' };
+  }
   const data = await loadDrillImport(client, request);
   if (!data) return { status: 'not_found' };
-  return buildExerciseSeed(data, labels);
+  const result = buildExerciseSeed(data, labels);
+  return result.status === 'locked' && !isSignedIn ? { status: 'sign_in' } : result;
 }

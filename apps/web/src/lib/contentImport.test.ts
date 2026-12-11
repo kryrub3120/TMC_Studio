@@ -3,7 +3,10 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { createDocument } from '@tmc/core';
 import {
   buildExerciseSeed,
-  importContentDrill,
+  buildSessionSeed,
+  importContent,
+  savePendingContentImport,
+  takePendingContentImport,
   parseContentImportPath,
   type ContentImportLabels,
   type DrillImportData,
@@ -50,6 +53,26 @@ describe('parseContentImportPath', () => {
       .toEqual({ kind: 'drill', code: 'A-0012', language: 'en' });
   });
 
+  it('reads a training plan id', () => {
+    expect(parseContentImportPath('/import/plan/0D9F5C1E-1111-4111-8111-111111111111', '?lang=es'))
+      .toEqual({ kind: 'plan', id: '0d9f5c1e-1111-4111-8111-111111111111', language: 'es' });
+    expect(parseContentImportPath('/import/plan/new', '?lang=es')).toBeNull();
+  });
+
+  it('keeps a request across sign-in once', () => {
+    const values = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => { values.set(key, value); },
+      removeItem: (key: string) => { values.delete(key); },
+    } as unknown as Storage;
+    savePendingContentImport({ kind: 'drill', code: 'A-002', language: 'pl' }, storage);
+    expect(takePendingContentImport(storage)).toEqual({ kind: 'drill', code: 'A-002', language: 'pl' });
+    expect(takePendingContentImport(storage)).toBeNull();
+    storage.setItem('tmc-content-import', '{"kind":"drill","code":"../x","language":"pl"}');
+    expect(takePendingContentImport(storage)).toBeNull();
+  });
+
   it('ignores other paths and malformed codes', () => {
     expect(parseContentImportPath('/board', '')).toBeNull();
     expect(parseContentImportPath('/import/drill/x-001', '')).toBeNull();
@@ -60,8 +83,7 @@ describe('parseContentImportPath', () => {
 describe('buildExerciseSeed', () => {
   it('maps a rondo to the exercise fields', () => {
     const result = buildExerciseSeed(rondo(), labels);
-    expect(result.status).toBe('ok');
-    if (result.status !== 'ok') return;
+    if (result.status !== 'ok' || result.seed.type !== 'exercise') throw new Error(result.status);
     expect(result.seed.name).toBe('R-001 Dziadek 4v2');
     expect(result.seed.description).toBe('Cztery osoby na bokach.\n\nCzterech na zewnątrz utrzymuje piłkę.');
     expect(result.seed.board).toBeNull();
@@ -84,14 +106,14 @@ describe('buildExerciseSeed', () => {
     const board = createDocument('R-001');
     const data = rondo({ board, translation: { ...rondo().translation, locale: 'es' } });
     const result = buildExerciseSeed(data, labels);
-    if (result.status !== 'ok') throw new Error(result.status);
+    if (result.status !== 'ok' || result.seed.type !== 'exercise') throw new Error(result.status);
     expect(result.seed.exerciseDetails.objective).toBe('Conservación, Third man');
     expect(result.seed.board?.steps).toEqual(board.steps);
   });
 
   it('drops a diagram that fails validation', () => {
     const result = buildExerciseSeed(rondo({ board: { steps: 'broken' } }), labels);
-    if (result.status !== 'ok') throw new Error(result.status);
+    if (result.status !== 'ok' || result.seed.type !== 'exercise') throw new Error(result.status);
     expect(result.seed.board).toBeNull();
   });
 
@@ -102,6 +124,11 @@ describe('buildExerciseSeed', () => {
     expect(buildExerciseSeed(rondo({ content: null }), labels)).toEqual({ status: 'not_found' });
   });
 
+  it('marks exercise seeds', () => {
+    const result = buildExerciseSeed(rondo(), labels);
+    expect(result.status === 'ok' && result.seed.type).toBe('exercise');
+  });
+
   it('uses 12 minutes and the players in action for a throw-in', () => {
     const data = rondo({
       drill: {
@@ -110,7 +137,7 @@ describe('buildExerciseSeed', () => {
       },
     });
     const result = buildExerciseSeed(data, labels);
-    if (result.status !== 'ok') throw new Error(result.status);
+    if (result.status !== 'ok' || result.seed.type !== 'exercise') throw new Error(result.status);
     expect(result.seed.exerciseDetails.durationMinutes).toBe(12);
     expect(result.seed.exerciseDetails.intervalSets).toBeUndefined();
     expect(result.seed.exerciseDetails.players).toBe('zawodnicy: 4');
@@ -118,7 +145,7 @@ describe('buildExerciseSeed', () => {
   });
 });
 
-describe('importContentDrill', () => {
+describe('importContent', () => {
   function fakeClient(tables: Record<string, unknown>) {
     const calls: Array<{ table: string; filters: Array<[string, unknown]> }> = [];
     const client = {
@@ -141,7 +168,7 @@ describe('importContentDrill', () => {
 
   it('returns not_found when the drill is not visible', async () => {
     const { client } = fakeClient({});
-    await expect(importContentDrill(client, { kind: 'drill', code: 'R-999', language: 'pl' }, labels))
+    await expect(importContent(client, { kind: 'drill', code: 'R-999', language: 'pl' }, labels, true))
       .resolves.toEqual({ status: 'not_found' });
   });
 
@@ -154,11 +181,60 @@ describe('importContentDrill', () => {
       drill_assets: { board_document: null },
       dictionary_terms: terms,
     });
-    const result = await importContentDrill(client, { kind: 'drill', code: 'R-001', language: 'es' }, labels);
-    if (result.status !== 'ok') throw new Error(result.status);
+    const result = await importContent(client, { kind: 'drill', code: 'R-001', language: 'es' }, labels, false);
+    if (result.status !== 'ok' || result.seed.type !== 'exercise') throw new Error(result.status);
     expect(result.seed.name).toBe('R-001 Grandpa 4v2');
     expect(result.seed.exerciseDetails.objective).toBe('Keeping possession, Third man');
     const contentCall = calls.find((call) => call.table === 'drill_contents');
     expect(contentCall?.filters).toContainEqual(['locale', 'en']);
+  });
+});
+
+describe('training plans', () => {
+  const plan = {
+    plan: {
+      id: 'p1', name: 'Wtorek U12', plan_date: '2026-12-15', goal: 'possession', notes: 'Boisko B', library: 'rondo' as const,
+      training_plan_items: [
+        { position: 2, minutes: null, notes: null, custom_title: 'Gra 7v7', drill_id: null },
+        { position: 1, minutes: 12, notes: 'Dwa kontakty', custom_title: null, drill_id: 'd1' },
+        { position: 3, minutes: 8, notes: null, custom_title: null, drill_id: 'gone' },
+      ],
+    },
+    drills: [{
+      id: 'd1', code: 'R-001',
+      drill_translations: [{ locale: 'en' as const, title: 'Grandpa 4v2' }, { locale: 'pl' as const, title: 'Dziadek 4v2' }],
+      drill_assets: { board_document: createDocument('R-001') },
+    }],
+    terms,
+    language: 'pl' as const,
+  };
+
+  it('maps a plan to a session with diagram snapshots and no exercise projects', () => {
+    let next = 0;
+    const result = buildSessionSeed(plan, () => `item-${++next}`);
+    if (result.status !== 'ok' || result.seed.type !== 'session') throw new Error(result.status);
+    expect(result.seed.name).toBe('Wtorek U12');
+    expect(result.seed.sessionPlanDetails.date).toBe('2026-12-15');
+    expect(result.seed.sessionPlanDetails.objectives).toBe('Utrzymanie piłki');
+    expect(result.seed.sessionPlanDetails.organizationNotes).toBe('Boisko B');
+    const items = result.seed.sessionPlanDetails.exercises ?? [];
+    expect(items.map((item) => [item.name, item.durationMinutes, item.notes, item.projectId])).toEqual([
+      ['R-001 Dziadek 4v2', 12, 'Dwa kontakty', 'content:R-001'],
+      ['Gra 7v7', 10, '', 'content:block-2'],
+    ]);
+    expect(items[0].previewDocument?.name).toBe('R-001');
+    expect(items[1].previewDocument).toBeUndefined();
+  });
+
+  it('keeps the default session date when the plan has none', () => {
+    const result = buildSessionSeed({ ...plan, plan: { ...plan.plan, plan_date: null } });
+    if (result.status !== 'ok' || result.seed.type !== 'session') throw new Error(result.status);
+    expect(result.seed.sessionPlanDetails).not.toHaveProperty('date');
+  });
+
+  it('asks a guest to sign in before reading a private plan', async () => {
+    const client = { from: () => { throw new Error('no request expected'); } } as unknown as SupabaseClient;
+    await expect(importContent(client, { kind: 'plan', id: 'p1', language: 'pl' }, labels, false))
+      .resolves.toEqual({ status: 'sign_in' });
   });
 });
