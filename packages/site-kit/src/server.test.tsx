@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { renderNotFoundPage, renderPage } from './server';
 import { KitPage } from './render';
+import { createSiteAuth, SiteAuthProvider } from './auth';
 import type { SiteConfig, SiteCopy } from './types';
 
 const copy: SiteCopy = {
@@ -76,6 +77,14 @@ const copy: SiteCopy = {
   },
 };
 
+const login = {
+  title: 'Sign in', body: 'Body', google: 'Continue with Google', divider: 'or', email: 'Email',
+  emailPlaceholder: 'coach@club.com', send: 'Send link', emailSent: 'Sent', finePrint: 'Fine', consent: 'By',
+  consentAnd: 'and', back: 'Back', familyTitle: 'Family', familyDescriptions: ['R', 'T', 'S'] as const,
+  familyNote: 'Note', pending: 'Pending', error: 'Error', unavailable: 'Unavailable', callbackTitle: 'Callback',
+  callbackError: 'Failed', signOut: 'Sign out', company: 'Company',
+};
+
 const site: SiteConfig = {
   id: 'rondopedia',
   domain: 'rondopedia.com',
@@ -126,5 +135,17 @@ describe('404 page', () => {
     expect(html).toContain('href="/"');
     expect(html).toContain('href="/pl/"');
     expect(html).toContain('href="/es/"');
+  });
+});
+
+describe('login page hydration', () => {
+  it('renders the same buttons in the browser before auth is ready as in the prerendered page', () => {
+    const withLogin: SiteConfig = { ...site, login: { en: login, pl: login, es: login } };
+    const page = <KitPage site={withLogin} language="en" route={{ name: 'login' }} />;
+    const prerendered = renderToString(<SiteAuthProvider client={null}>{page}</SiteAuthProvider>);
+    const client = createSiteAuth({ VITE_SUPABASE_URL: 'https://example.supabase.co', VITE_SUPABASE_ANON_KEY: 'anon' });
+    const firstBrowserRender = renderToString(<SiteAuthProvider client={client}>{page}</SiteAuthProvider>);
+    expect(prerendered).toContain('disabled=""');
+    expect(firstBrowserRender).toBe(prerendered);
   });
 });
