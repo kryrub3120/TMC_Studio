@@ -130,7 +130,7 @@ function DeleteAccount({ language }: { language: SiteLanguage }) {
     setPending(true);
     setError('');
     try {
-      await accountRequest('delete-account', session!.access_token, { confirm: 'DELETE' });
+      await accountRequest('delete-account', session!.access_token, { confirm: 'DELETE', locale: language });
       await client!.auth.signOut({ scope: 'local' });
       location.replace(pathForRoute(language, { name: 'home' }));
     } catch (failure) {

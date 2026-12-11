@@ -1,0 +1,151 @@
+# Przepływy użytkownika i konfiguracja produkcji
+
+Jak działa całość od strony użytkownika i od strony systemu: Rondopedia, Throwinpedia,
+sklep Tactics Made Clear i TMC Studio. Ten plik opisuje **stan na `main`**. Kto zmienia
+zachowanie opisane niżej, poprawia ten plik w tym samym PR.
+
+Szczegóły, do których prowadzą sekcje:
+[IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) (plan i model danych),
+[TASKS.md](TASKS.md) (zadania C0–C8),
+[README-auth.md](README-auth.md) (lokalny test logowania),
+[emails/README.md](emails/README.md) (szablony e-maili),
+[../EMAIL_DELIVERY_AND_TEMPLATES.md](../EMAIL_DELIVERY_AND_TEMPLATES.md) (Postmark, Supabase Auth),
+[../ENTITLEMENTS.md](../ENTITLEMENTS.md) (plany TMC Studio),
+[../BILLING_SYNC_RUNBOOK.md](../BILLING_SYNC_RUNBOOK.md) (naprawa rozjazdów Stripe → baza).
+
+## 1. Mapa systemu
+
+| Część | Adres | Kod | Hosting (Netlify) |
+| --- | --- | --- | --- |
+| Rondopedia | rondopedia.com | `apps/rondo` + `packages/site-kit` | projekt `rondopedia`, base dir `apps/rondo` |
+| Throwinpedia | throwinpedia.com | `apps/auty` + `packages/site-kit` | projekt `throwinpedia`, base dir `apps/auty` |
+| Sklep, O mnie, Pass, prawne | tacticsmadeclear.store | `apps/store` + `packages/site-kit` | projekt `tmc-store`, base dir `apps/store` |
+| TMC Studio (edytor) | tmcstudio.app | `apps/web` | projekt `tmc-studio` |
+| Funkcje serwerowe (płatności, konto, e-maile) | tmcstudio.app/.netlify/functions/* | `netlify/functions` | wdrażane z `tmc-studio` |
+| Baza, logowanie | Supabase `pgacjczecyfnwsaadyvj` | `supabase/migrations` | — |
+| Płatności | Stripe (konto TMC) | `netlify/functions/create-checkout.ts`, `stripe-webhook.ts` | — |
+| E-maile | Postmark, nadawca `support@tacticsmadeclear.store` | `netlify/functions/_postmark.ts`, `supabase/templates` | — |
+
+Wszystkie strony są prerenderowane (statyczny HTML) i ożywiane w przeglądarce. Języki:
+angielski pod `/`, polski pod `/pl/`, hiszpański pod `/es/`. Strony treści pobierają
+bibliotekę z Supabase przy buildzie, więc zła `VITE_SUPABASE_URL` = nieudany deploy.
+
+## 2. Konto i logowanie
+
+**Jedno konto Tactics Made Clear** działa w TMC Studio, Rondopedii, Throwinpedii i sklepie
+(ten sam projekt Supabase). Sesja jest zapamiętywana osobno na każdej domenie, więc na
+nowej domenie trzeba zalogować się jeszcze raz, ale to wciąż to samo konto i te same zakupy.
+
+1. Użytkownik klika „Zaloguj” i wybiera Google albo link w e-mailu (bez hasła).
+2. Supabase wysyła e-mail „Tactics Made Clear” (szablony w `supabase/templates`,
+   temat zależny od `.Data.locale`: PL/EN/ES). Link działa raz przez 1 godzinę.
+3. Powrót zawsze na `https://<domena>/auth/callback` (bez prefiksu języka), dalej na stronę,
+   z której użytkownik przyszedł (PKCE, cel zapamiętany lokalnie).
+
+Konfiguracja produkcji (Supabase → Authentication):
+
+- **URL Configuration → Redirect URLs**: dokładne adresy, bez wildcardów:
+  `https://tmcstudio.app/auth/callback`, `https://tmcstudio.app/auth/reset-password`,
+  `https://rondopedia.com/auth/callback`, `https://throwinpedia.com/auth/callback`,
+  `https://tacticsmadeclear.store/auth/callback`.
+- **Emails → Templates**: „Confirm sign up” i „Magic link” = pliki z `supabase/templates`
+  (stan z 2026-12-11). Pozostałe szablony (reset hasła, zaproszenie, zmiana e-maila) nadal z marką TMC Studio.
+- **Emails → SMTP**: Postmark `smtp.postmarkapp.com:587`, nadawca „Tactics Made Clear”
+  `<support@tacticsmadeclear.store>`.
+- Netlify `rondopedia`, `throwinpedia`, `tmc-store`: `VITE_SUPABASE_URL=https://pgacjczecyfnwsaadyvj.supabase.co`,
+  `VITE_SUPABASE_ANON_KEY` = klucz anon projektu (publiczny).
+
+## 3. Biblioteka, darmowe i Premium
+
+- Darmowe ćwiczenia są w całości dostępne **bez logowania** (opis, progresje, błędy, diagram).
+- Darmowe konto daje: zapisane ćwiczenia (`saved_drills`), plany treningu (`training_plans`,
+  limit 3 plany na bibliotekę, wyzwalacz `enforce_free_plan_limit`), druk kart A4.
+- Premium (osobne kolekcje i ćwiczenia, nigdy wycięte fragmenty darmowych) widzi tylko
+  użytkownik z dostępem: RLS sprawdza `has_library_access()` na tabeli `entitlements`
+  (statusy `trialing`, `active`, `past_due`). Treść Premium nigdy nie trafia do statycznego HTML
+  ani do publicznego repozytorium.
+
+## 4. Plan treningu, druk i „Otwórz w TMC Studio”
+
+- Plan treningu: `/<lang>/account/plans/:id`. Druk: `/<lang>/print/:code` (karta ćwiczenia),
+  `/<lang>/print/plan/:id` (plan), układ A4 z CSS `@media print`.
+- **Ćwiczenie → TMC Studio**: przycisk prowadzi na `https://tmcstudio.app/import/drill/<KOD>?lang=..&utm_source=<domena>`.
+  TMC Studio czyta ćwiczenie z Supabase (`apps/web/src/lib/contentImport.ts`) i tworzy
+  **projekt ćwiczenia** z opisem, czasem, organizacją, wskazówkami, progresjami i diagramem.
+  Darmowe ćwiczenie otwiera się także gościowi (zapis lokalny). Premium bez dostępu daje komunikat.
+- **Plan treningu → TMC Studio**: `https://tmcstudio.app/import/plan/<uuid>` tworzy **sesję**
+  z blokami planu (czas, notatki, podglądy diagramów). Plan jest prywatny, więc gość
+  dostaje prośbę o zalogowanie; po zalogowaniu import rusza sam (żądanie czeka w `sessionStorage`).
+- Netlify `tmc-studio`: `/import/*` → `/spa.html`; `robots.txt` blokuje `/import/`.
+- Testy: `apps/web/src/lib/contentImport.test.ts`, E2E `e2e/content-import.spec.ts`.
+
+## 5. Płatności (Stripe)
+
+**Produkty treści**: Rondopedia Premium, Throwinpedia Premium (19 zł/mies., 190 zł/rok),
+Tactics Made Clear Pass (obie biblioteki + TMC Studio Pro, 49 zł/mies., 490 zł/rok),
+7 dni próby. Każda cena ma PLN oraz EUR i USD. ID cen są w
+`netlify/functions/_contentStripeConfig.ts`: `CONTENT_PRICE_DETAILS_TEST` (Sandbox) i
+`CONTENT_PRICE_DETAILS_LIVE`; zestaw wybiera klucz `STRIPE_SECRET_KEY` (`sk_test_` → test).
+Dopóki zestaw LIVE jest pusty, produkcja odpowiada „Product not available yet”.
+
+1. Strona woła `create-checkout` z `product`, `cycle`, `locale` i adresami powrotu
+   (dozwolone tylko domeny z `_contentSites.ts`). Waluta: `pl` → PLN, `es` → EUR, reszta → USD.
+   Metadane checkoutu (kopiowane do subskrypcji): `source=content-site`, `user_id`, `product`,
+   `billing_cycle`, `checkout_currency`, `locale`, wersja zgody na regulamin.
+2. Stripe Checkout (karta, Stripe Tax, zgoda na regulamin).
+3. `stripe-webhook` (jeden endpoint: `tmcstudio.app/.netlify/functions/stripe-webhook`),
+   idempotentnie po `event.id`, synchronizuje **wszystkie** subskrypcje klienta do
+   `entitlements` i tieru TMC Studio (Pass daje Pro). Obsługiwane zdarzenia:
+   `checkout.session.completed`, `customer.subscription.created/updated/deleted`,
+   `customer.subscription.trial_will_end`, `invoice.payment_succeeded`, `invoice.payment_failed`.
+4. Zarządzanie i anulowanie: strona konta → `create-portal-session` → portal klienta Stripe.
+
+## 6. E-maile
+
+| # | E-mail | Kiedy | Skąd |
+| --- | --- | --- | --- |
+| 1 | Link do logowania / potwierdzenie konta | logowanie, rejestracja | Supabase Auth, `supabase/templates` |
+| 2 | Powitanie | `checkout.session.completed` produktu treści | `stripe-webhook` → `_billingEmails.ts` |
+| 3 | Próba kończy się za 3 dni | `customer.subscription.trial_will_end` | jw. |
+| 4 | Płatność nie przeszła | `invoice.payment_failed`, gdy Stripe spróbuje ponownie | jw. |
+| 5 | Potwierdzenie zapisu na listę | — (C7-3) | — |
+| 6 | Konto usunięte | po `delete-account` | `delete-account.ts` |
+
+E-maile 2–6 mają kolory i nazwę witryny, z której przyszło zdarzenie (Rondopedia, Throwinpedia,
+Tactics Made Clear dla Passa, TMC Studio), oraz język klienta. Subskrypcje TMC Studio Pro/Team
+nie dostają e-maili 2–4. Treść zmienia się w `docs/content-sites/emails`, potem `pnpm emails:build`
+(szczegóły: [emails/README.md](emails/README.md)). Wysyłka wymaga `POSTMARK_SERVER_TOKEN` w Netlify `tmc-studio`;
+bez niego e-mail jest pomijany z wpisem w logu, a płatność czy usunięcie konta działa dalej.
+
+## 7. Konto: eksport i usunięcie
+
+Strona konta (każda witryna, `/<lang>/account`) i TMC Studio:
+
+- **Eksport danych**: `export-account-data` zwraca JSON: profil, zapisane ćwiczenia, plany treningu
+  z blokami, dostępy (`entitlements`) i zapisy na listy (`subscribers`). Projekty TMC Studio
+  eksportuje się w edytorze; pełny eksport z projektami to zadanie C5-7.
+- **Usunięcie konta**: `delete-account` z `{ confirm: "DELETE" }` (opcjonalnie `locale`) anuluje
+  otwarte subskrypcje Stripe, usuwa organizacje właściciela, miniatury, awatary i użytkownika
+  Supabase (dane w tabelach znikają kaskadowo, `_accountDeletion.ts`), potem wysyła e-mail 6.
+  Usuwanie wpisów w `subscribers` to też C5-7.
+
+## 8. Baza danych i wdrożenia
+
+- Migracje tylko jako pliki w `supabase/migrations`. Po merge do `main` workflow
+  **Deploy DB migrations** robi `supabase db push` na produkcję (sekrety w środowisku GitHub `production`).
+  Każdy PR z plikiem migracji wymaga zgody właściciela przed merge.
+- Strony i TMC Studio wdrażają się automatycznie z `main` (Netlify). Podglądy PR:
+  `deploy-preview-<nr>--<projekt>.netlify.app`.
+- Testy: `pnpm test`, `pnpm test:functions`, `pnpm typecheck`, `pnpm lint`, `pnpm build`,
+  `pnpm test:db` (RLS, pgTAP), `pnpm e2e`.
+
+## 9. Typowe zadania
+
+| Zadanie | Jak |
+| --- | --- |
+| Zmiana treści e-maila 2–6 | edytuj `docs/content-sites/emails/*`, `pnpm emails:build`, PR |
+| Zmiana e-maila logowania | edytuj `supabase/templates/*`, PR, potem wklej do Supabase → Emails → Templates (zgoda właściciela) |
+| Nowa domena logowania | dodaj dokładny `https://<domena>/auth/callback` w Supabase → URL Configuration (zgoda właściciela) |
+| Uruchomienie sprzedaży LIVE | utwórz produkty i ceny w Stripe (tryb live), wpisz ID w `CONTENT_PRICE_DETAILS_LIVE`, dodaj produkty do portalu klienta, PR |
+| Rozjazd Stripe → dostęp | [BILLING_SYNC_RUNBOOK.md](../BILLING_SYNC_RUNBOOK.md) |
+| Ręczne wgranie migracji | GitHub → Actions → Deploy DB migrations → Run workflow (`main`) |
