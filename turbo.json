@@ -30,6 +30,9 @@
     "@tmc/store#test": {
       "dependsOn": ["build"]
     },
+    "@tmc/site-kit#test": {
+      "dependsOn": ["^build", "build"]
+    },
     "typecheck": {
       "dependsOn": ["^build"]
     },
