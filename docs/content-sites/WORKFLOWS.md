@@ -139,6 +139,20 @@ Strona konta (każda witryna, `/<lang>/account`) i TMC Studio:
 - Testy: `pnpm test`, `pnpm test:functions`, `pnpm typecheck`, `pnpm lint`, `pnpm build`,
   `pnpm test:db` (RLS, pgTAP), `pnpm e2e`.
 
+### Advisor bezpieczeństwa Supabase: ostrzeżenia oczekiwane
+
+Po każdej migracji uruchom advisora (security). Stan 2026-12-11: brak błędów, a poniższe ostrzeżenia są
+**celowe**. Nie „naprawiaj” ich bez zmiany projektu, bo zepsujesz logowanie, zespoły albo zaproszenia.
+
+| Ostrzeżenie | Dlaczego zostaje |
+| --- | --- |
+| RLS bez polityk: `drill_editorial`, `subscribers`, `stripe_webhook_events`, `project_shares` | Dostęp tylko przez `service_role` (funkcje Netlify). Brak polityki = brak dostępu dla `anon` i `authenticated`. |
+| `anon` może wywołać `get_invitation_preview`, `is_org_member`, `is_org_admin` | Strona zaproszenia działa przed logowaniem (dostęp przez tajny token); dwie pozostałe wołają polityki RLS z rolą `public`, a odpowiadają tylko dla `auth.uid()`. Uzasadnienie: migracja `20260925000000_harden_function_privileges.sql`. |
+| `authenticated` może wywołać 11 funkcji `SECURITY DEFINER` (m.in. `has_library_access`, `merge_preferences`, `accept_invitation`, `transfer_ownership`) | Każda sprawdza `auth.uid()` i ma ustawiony `search_path`; to RPC używane przez aplikacje. |
+| Ochrona wyciekniętych haseł wyłączona | Dostępna dopiero w planie Pro; włączyć po przejściu na Pro. |
+
+Nowe ostrzeżenie spoza tej listy traktuj jak błąd do naprawy migracją.
+
 ## 9. Typowe zadania
 
 | Zadanie | Jak |
