@@ -38,6 +38,20 @@ Rondopedia · Throwinpedia) and footer, because one account works on every site
 (2026-12-11). The invite keeps "TMC Studio" in its text, because it invites to a
 TMC Studio club. Subjects are localized with the `.Data.locale` switch.
 
+Production state (2026-12-11): every template above matches the repository
+(SHA-256 checked after saving). Subjects of the security notifications, set only
+in the dashboard (Authentication -> Emails -> Security):
+
+| Notification           | Subject (pl / es / en), each ends with ` · Tactics Made Clear` |
+| ---------------------- | ------------------------------------------------------------- |
+| Password changed       | Hasło zostało zmienione / Tu contraseña ha cambiado / Your password was changed |
+| Email address changed  | Adres e-mail został zmieniony / Tu correo ha cambiado / Your email was changed |
+| Sign-in method linked  | Dodano metodę logowania / Se añadió un método de acceso / A sign-in method was added |
+| Sign-in method removed | Usunięto metodę logowania / Se eliminó un método de acceso / A sign-in method was removed |
+
+On the notification pages the dashboard shows two "Save changes" buttons: the
+first saves the on/off switch, the second saves the subject and body.
+
 Local Supabase uses these files through `supabase/config.toml`. Local email
 confirmation is enabled to match production; Inbucket captures messages at
 `http://127.0.0.1:54324`.
