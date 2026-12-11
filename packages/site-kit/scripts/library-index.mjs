@@ -6,7 +6,7 @@ const dictionaries = {
   throwin: 'age,throwin_goal,zone,solution_type',
 };
 
-async function readRows(baseUrl, key, table, params) {
+export async function readRows(baseUrl, key, table, params) {
   const url = new URL(`/rest/v1/${table}`, baseUrl);
   url.search = new URLSearchParams(params);
   const rows = [];
@@ -44,7 +44,7 @@ export async function writeLibraryIndexes(dist, library, languages, env = proces
   ]) : [[], []];
   const directory = join(dist, 'data');
   await mkdir(directory, { recursive: true });
-  const pages = new Map();
+  const indexes = {};
   for (const language of languages) {
     const labels = {};
     for (const term of terms) {
@@ -61,12 +61,6 @@ export async function writeLibraryIndexes(dist, library, languages, env = proces
       } : {
         zone: row.throwin_details.zone, type: row.throwin_details.solution_type, players: row.throwin_details.players_in_action,
       };
-      const translations = pages.get(row.id) ?? {};
-      translations[language] = {
-        route: { name: library === 'rondo' ? 'rondo' : 'throwIn', slug: text.slug },
-        title: text.title, description: text.summary,
-      };
-      pages.set(row.id, translations);
       return [{
         id: row.id, code: row.code, access: row.access, ages: row.age_groups, goal: row.main_goal,
         extraGoals: row.extra_goals, weight: row.sort_weight, thumbnail,
@@ -74,7 +68,8 @@ export async function writeLibraryIndexes(dist, library, languages, env = proces
         ...details,
       }];
     });
-    await writeFile(join(directory, `index.${language}.json`), JSON.stringify({ drills, labels }));
+    indexes[language] = { drills, labels };
+    await writeFile(join(directory, `index.${language}.json`), JSON.stringify(indexes[language]));
   }
-  return [...pages.values()];
+  return indexes;
 }

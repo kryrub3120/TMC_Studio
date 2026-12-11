@@ -1,6 +1,5 @@
 import { StrictMode, type ReactNode } from 'react';
 import { AuthCallback, LoginPage } from './components/LoginPage';
-import { DrillPage } from './components/DrillPage';
 import { AccountPage } from './components/AccountPage';
 import { SiteHome } from './components/SiteHome';
 import { PricingPage } from './components/PricingPage';
@@ -17,6 +16,8 @@ export interface PrerenderPage {
   canonical: string;
   indexable: boolean;
   lastModified?: string;
+  image?: string;
+  interactive?: { name: string; data: unknown };
   route: SiteRoute;
   content?: ReactNode;
 }
@@ -40,9 +41,6 @@ export function KitPage({ site, language, route }: {
   if (copy && route.name === 'login') return <LoginPage site={site} language={language} copy={copy} />;
   if (copy && route.name === 'authCallback') return <AuthCallback site={site} language={language} copy={copy} />;
   if (copy && site.library && route.name === 'account') return <AccountPage site={site} language={language} />;
-  if (site.library && (route.name === 'rondo' || route.name === 'throwIn') && 'slug' in route) {
-    return <DrillPage site={site} language={language} slug={route.slug} />;
-  }
   if (route.name === 'premium') return <PricingPage site={site} language={language} />;
   if (route.name === 'notFound') {
     const NotFound = site.notFound ?? NotFoundPage;
@@ -57,6 +55,8 @@ export interface PageTranslation {
   description: string;
   content?: ReactNode;
   lastModified?: string;
+  image?: string;
+  interactive?: { name: string; data: unknown };
 }
 
 export type PageTranslations = Partial<Record<SiteLanguage, PageTranslation>>;

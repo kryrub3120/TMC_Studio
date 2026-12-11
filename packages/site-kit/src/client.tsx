@@ -14,11 +14,13 @@ export function hydrateSite(site: SiteConfig, container: HTMLElement, env: SiteA
   const language = languageFromPath(pathname);
   const normalize = (path: string) => path.replace(/\/$|\.html$/g, '');
   const name = kitRoutes.find((name) => normalize(pathForRoute(language, { name })) === normalize(pathname));
-  const localPath = pathname.replace(/^\/(pl|es)\//, '/');
-  const drill = localPath.match(/^\/(rondos|ronda|throw-ins|auty|saques)\/([a-z0-9-]+)\/?$/);
-  let route: SiteRoute | undefined = name && { name };
-  if (drill && site.library) route = { name: site.library === 'rondo' ? 'rondo' : 'throwIn', slug: drill[2] };
-  const page = route ? <KitPage site={site} language={language} route={route} /> : <SiteRoot site={site} language={language} />;
+  const route: SiteRoute | undefined = name && { name };
+  const payload = document.getElementById('site-page');
+  const data = payload ? JSON.parse(payload.textContent ?? '') as { name: string; data: unknown } : undefined;
+  const Page = data && site.interactivePages?.[data.name];
+  const page = Page && data ? <Page site={site} language={language} data={data.data} />
+    : route ? <KitPage site={site} language={language} route={route} />
+    : <SiteRoot site={site} language={language} />;
   const withSaved = site.library && route?.name !== 'authCallback' && route?.name !== 'login';
   const root = (
     <StrictMode>

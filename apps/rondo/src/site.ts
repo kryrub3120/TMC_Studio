@@ -688,3 +688,42 @@ export const homeCopy = {
     blog: 'Blog', premium: 'Premium',
   },
 } satisfies Record<SiteLanguage, Record<string, string | string[]>>;
+
+export const rondoCardCopy = {
+  en: {
+    free: 'Free in full', premium: 'Premium', players: 'Players', area: 'Area', age: 'Age',
+    level: 'Level', time: 'Time', equipment: 'Equipment', setup: 'Setup', step: 'Step',
+    diagram: 'Rondo diagram', goals: 'Additional goals', description: 'Description and rules',
+    coaching: 'Coaching points', mistakes: 'Common mistakes', progression: 'Progression', easier: 'Easier', harder: 'Harder',
+    unlock: 'Unlock this rondo and the full collection', benefits: ['Step-by-step instructions', 'Progressions and coaching tips', 'Printable A4 card'],
+    printCard: 'Pitch-side card', related: 'Related rondos', video: 'Watch the video', retry: 'Try again',
+    updated: 'Last updated',
+    actions: { save: 'Save', saved: 'Saved', plan: 'Add to training plan', print: 'Print A4 card',
+      choosePlan: 'Training plan', add: 'Add', added: 'Rondo added to your plan.', noPlans: 'Open your plans. You have no training plans yet.',
+      error: 'Something went wrong. Please try again.' },
+  },
+  pl: {
+    free: 'Za darmo, w całości', premium: 'Premium', players: 'Zawodnicy', area: 'Pole', age: 'Wiek',
+    level: 'Poziom', time: 'Czas', equipment: 'Sprzęt', setup: 'Ustawienie', step: 'Krok',
+    diagram: 'Diagram ronda', goals: 'Cele dodatkowe', description: 'Opis i zasady',
+    coaching: 'Punkty coachingowe', mistakes: 'Typowe błędy', progression: 'Progresja', easier: 'Łatwiej', harder: 'Trudniej',
+    unlock: 'Odblokuj to rondo i całą kolekcję', benefits: ['Przebieg krok po kroku', 'Progresje i wskazówki trenerskie', 'Karta A4 do druku'],
+    printCard: 'Karta na boisko', related: 'Pasuje do tego treningu', video: 'Obejrzyj wideo', retry: 'Spróbuj ponownie',
+    updated: 'Ostatnia zmiana',
+    actions: { save: 'Zapisz', saved: 'Zapisano', plan: 'Dodaj do planu treningu', print: 'Drukuj kartę A4',
+      choosePlan: 'Plan treningu', add: 'Dodaj', added: 'Rondo dodane do planu.', noPlans: 'Otwórz plany. Nie masz jeszcze planów treningu.',
+      error: 'Coś poszło nie tak. Spróbuj ponownie.' },
+  },
+  es: {
+    free: 'Gratis en su totalidad', premium: 'Premium', players: 'Jugadores', area: 'Espacio', age: 'Edad',
+    level: 'Nivel', time: 'Tiempo', equipment: 'Material', setup: 'Colocación', step: 'Paso',
+    diagram: 'Diagrama del rondo', goals: 'Objetivos adicionales', description: 'Descripción y reglas',
+    coaching: 'Pautas para el entrenador', mistakes: 'Errores comunes', progression: 'Progresión', easier: 'Más fácil', harder: 'Más difícil',
+    unlock: 'Desbloquea este rondo y la colección completa', benefits: ['Instrucciones paso a paso', 'Progresiones y pautas de entrenamiento', 'Ficha A4 para imprimir'],
+    printCard: 'Ficha para el campo', related: 'Rondos relacionados', video: 'Ver vídeo', retry: 'Volver a intentar',
+    updated: 'Última actualización',
+    actions: { save: 'Guardar', saved: 'Guardado', plan: 'Añadir al plan de entrenamiento', print: 'Imprimir ficha A4',
+      choosePlan: 'Plan de entrenamiento', add: 'Añadir', added: 'Rondo añadido al plan.', noPlans: 'Abre tus planes. Aún no tienes planes de entrenamiento.',
+      error: 'Ha ocurrido un error. Inténtalo de nuevo.' },
+  },
+};

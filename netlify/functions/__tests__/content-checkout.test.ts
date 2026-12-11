@@ -141,6 +141,24 @@ describe('content checkout', () => {
     expect(res.statusCode).toBe(400);
   });
 
+  it('requires absolute success and cancel URLs on a content site', async () => {
+    expect((await request({ product: 'rondo_premium', cycle: 'monthly', successUrl: '/pl/welcome' })).statusCode).toBe(400);
+    expect((await request({ product: 'rondo_premium', cycle: 'monthly', cancelUrl: 'https://tmcstudio.app/pricing' })).statusCode).toBe(400);
+    expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+  });
+
+  it('asks for consent to the Tactics Made Clear Terms in the checkout language', async () => {
+    await request({ product: 'rondo_premium', cycle: 'monthly' });
+    await request({ product: 'pass', cycle: 'monthly', locale: 'es' });
+
+    const [pl, es] = mocks.sessionsCreate.mock.calls.map((c) => c[0]);
+    expect(pl.consent_collection).toEqual({ terms_of_service: 'required' });
+    expect(pl.custom_text.terms_of_service_acceptance.message).toContain('https://tacticsmadeclear.store/pl/prawne/regulamin/');
+    expect(pl.custom_text.terms_of_service_acceptance.message).not.toContain('tmcstudio.app');
+    expect(es.custom_text.terms_of_service_acceptance.message).toContain('https://tacticsmadeclear.store/es/legal/terms/');
+    expect(pl.metadata.terms_consent_version).toBe('2026-12-11');
+  });
+
   it('refuses an origin that is not ours', async () => {
     const res = await request({ product: 'rondo_premium', cycle: 'monthly' }, 'https://evil.example');
 
