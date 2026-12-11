@@ -1,0 +1,20 @@
+¡BIENVENIDO! TU CUENTA DE ENTRENADOR ESTÁ LISTA
+{{site_name}}
+
+Cuenta lista. ¿Por dónde empiezas?
+
+Una cuenta funciona en TMC Studio, Rondopedia y Throwinpedia. Los ejercicios
+gratuitos están completos, y todo lo que guardas se puede imprimir en una ficha
+A4 y convertir en planes de entrenamiento.
+
+El inicio más rápido: elige un rondo para tu próxima sesión e imprime la ficha.
+
+Encuentra un rondo:
+{{base_url}}?utm_source=postmark&utm_medium=email&utm_campaign=welcome&utm_content={{lang}}
+
+Responde a este correo si falta algo. Leo todos los mensajes. Krystian
+
+--
+SPORTPREDICTOR sp. z o.o., Wroclaw
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=welcome&utm_content={{lang}}
+Darse de baja de novedades: {{unsubscribe_url}}

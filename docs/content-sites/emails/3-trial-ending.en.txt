@@ -1,0 +1,19 @@
+YOUR TRIAL ENDS IN 2 DAYS
+{{site_name}}
+
+If you are staying, do nothing. If not, cancel in one click before
+{{first_payment_date}} and you pay nothing.
+
+Plan: {{plan_name}}
+First payment: {{first_payment_amount}} on {{first_payment_date}}
+Card: {{card_brand}} •••• {{card_last4}}
+
+Manage subscription:
+{{portal_url}}
+
+We always send this reminder, as the terms require.
+
+--
+SPORTPREDICTOR sp. z o.o., Wroclaw
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=trial_ending&utm_content={{lang}}
+Payment message.

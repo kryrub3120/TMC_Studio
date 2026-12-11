@@ -1,0 +1,16 @@
+TU CUENTA HA SIDO ELIMINADA
+{{site_name}}
+
+Hemos eliminado tu cuenta y tus datos en todas las herramientas. Las
+suscripciones se han cancelado. Conservamos las facturas durante el periodo
+que exige la ley.
+
+Crear una cuenta nueva:
+{{base_url}}?utm_source=postmark&utm_medium=email&utm_campaign=account_deleted&utm_content={{lang}}
+
+Este es el último mensaje que enviamos a esta dirección.
+
+--
+SPORTPREDICTOR sp. z o.o., Wroclaw
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=account_deleted&utm_content={{lang}}
+Mensaje del sistema.

@@ -1,0 +1,19 @@
+TWOJA PRÓBA KOŃCZY SIĘ ZA 2 DNI
+{{site_name}}
+
+Jeśli zostajesz, nic nie rób. Jeśli nie, anuluj jednym kliknięciem przed
+{{first_payment_date}} i nic nie zapłacisz.
+
+Plan: {{plan_name}}
+Pierwsza płatność: {{first_payment_amount}}, {{first_payment_date}}
+Karta: {{card_brand}} •••• {{card_last4}}
+
+Zarządzaj subskrypcją:
+{{portal_url}}
+
+Przypomnienie wysyłamy zawsze, zgodnie z regulaminem.
+
+--
+SPORTPREDICTOR sp. z o.o., Wrocław
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=trial_ending&utm_content={{lang}}
+Wiadomość o płatności.

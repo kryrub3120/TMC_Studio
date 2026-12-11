@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pl" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Witaj! Twoje konto trenera jest gotowe</title>
+<!--
+  Postmark template 2 — welcome after the first checkout.session.completed.
+  Alias: welcome-pl
+  Variables: site_name, accent_color, button_text_color, base_url, lang, unsubscribe_url
+  base_url must be the destination page without a query string, e.g.
+    https://rondopedia.com/pl/rondos/
+    https://throwinpedia.com/pl/auty/
+    https://tmcstudio.app/
+  Every link to our own pages carries utm_source=postmark, utm_medium=email,
+  utm_campaign=welcome and utm_content={{lang}}.
+-->
+<style>
+  body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
+  table,td{mso-table-lspace:0;mso-table-rspace:0}
+  img{border:0;height:auto;line-height:100%;outline:none;text-decoration:none;-ms-interpolation-mode:bicubic}
+  a{text-decoration:none}
+  @media (prefers-color-scheme: dark) {
+    .dm-page{background:#0B1220 !important}
+    .dm-card{background:#111827 !important;border-color:#263247 !important}
+    .dm-text{color:#E5E7EB !important}
+    .dm-muted{color:#A7B3C9 !important}
+    .dm-logo{background:#E5E7EB !important}
+    .dm-line{border-color:#263247 !important}
+  }
+  [data-ogsc] .dm-page{background:#0B1220 !important}
+  [data-ogsc] .dm-card{background:#111827 !important;border-color:#263247 !important}
+  [data-ogsc] .dm-text{color:#E5E7EB !important}
+  [data-ogsc] .dm-muted{color:#A7B3C9 !important}
+  [data-ogsc] .dm-logo{background:#E5E7EB !important}
+  [data-ogsc] .dm-line{border-color:#263247 !important}
+</style>
+</head>
+<body class="dm-page" style="margin:0;padding:0;background:#F6F7F9;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;color:#F6F7F9;">Trzy narzędzia, jedno konto, wszystko za darmo.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="dm-page" style="background:#F6F7F9;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="dm-card" style="width:100%;max-width:600px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;">
+        <tr>
+          <td height="4" bgcolor="{{accent_color}}" style="height:4px;line-height:4px;font-size:0;background:{{accent_color}};">&nbsp;</td>
+        </tr>
+        <tr>
+          <td style="padding:24px 32px 0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="32" height="32" align="center" valign="middle" class="dm-logo" bgcolor="#0B1220" style="width:32px;height:32px;background:#0B1220;border-radius:8px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:32px;color:{{accent_color}};">&#9679;</td>
+                <td class="dm-text" style="padding-left:10px;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:700;line-height:1.2;color:#0B1220;">{{site_name}}</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 32px 0;">
+            <h1 class="dm-text" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:26px;font-weight:700;line-height:1.25;color:#0B1220;">Konto gotowe. Od czego zacząć?</h1>
+            <p class="dm-muted" style="margin:16px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#475569;">Jedno konto działa w TMC Studio, Rondopedii i Throwinpedia. Darmowe ćwiczenia są w całości, a to, co zapisujesz, drukujesz kartę A4 i układasz plany.</p>
+            <p class="dm-muted" style="margin:12px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#475569;">Najszybszy start: wybierz jedno rondo na najbliższy trening i wydrukuj kartę.</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 32px 0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" bgcolor="{{accent_color}}" style="border-radius:8px;background:{{accent_color}};">
+                  <a href="{{base_url}}?utm_source=postmark&amp;utm_medium=email&amp;utm_campaign=welcome&amp;utm_content={{lang}}" style="display:inline-block;padding:14px 24px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;line-height:1.2;color:{{button_text_color}};text-decoration:none;border-radius:8px;">Znajdź rondo na trening</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 32px 0;">
+            <p class="dm-muted" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#475569;">Odpisz na tego maila, jeśli czegoś brakuje. Czytam każdą wiadomość. Krystian</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 32px 28px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td class="dm-line" style="border-top:1px solid #E2E8F0;padding-top:16px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#64748B;">
+                  <span class="dm-muted" style="color:#64748B;">SPORTPREDICTOR sp. z o.o., Wrocław &middot; <a href="https://tacticsmadeclear.store/?utm_source=postmark&amp;utm_medium=email&amp;utm_campaign=welcome&amp;utm_content={{lang}}" style="color:#64748B;text-decoration:underline;">tacticsmadeclear.store</a> &middot; <a href="{{unsubscribe_url}}" style="color:#64748B;text-decoration:underline;">wypisz się z nowości</a></span>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

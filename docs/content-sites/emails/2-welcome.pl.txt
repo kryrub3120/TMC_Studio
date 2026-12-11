@@ -1,0 +1,19 @@
+WITAJ! TWOJE KONTO TRENERA JEST GOTOWE
+{{site_name}}
+
+Konto gotowe. Od czego zacząć?
+
+Jedno konto działa w TMC Studio, Rondopedii i Throwinpedia. Darmowe ćwiczenia
+są w całości, a to, co zapisujesz, drukujesz kartę A4 i układasz plany.
+
+Najszybszy start: wybierz jedno rondo na najbliższy trening i wydrukuj kartę.
+
+Znajdź rondo na trening:
+{{base_url}}?utm_source=postmark&utm_medium=email&utm_campaign=welcome&utm_content={{lang}}
+
+Odpisz na tego maila, jeśli czegoś brakuje. Czytam każdą wiadomość. Krystian
+
+--
+SPORTPREDICTOR sp. z o.o., Wrocław
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=welcome&utm_content={{lang}}
+Wypisz się z nowości: {{unsubscribe_url}}
