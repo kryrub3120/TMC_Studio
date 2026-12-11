@@ -26,8 +26,8 @@ export const planCopy = {
   es: {
     newPlan: 'Nuevo plan de entrenamiento', title: 'Nombre del plan', date: 'Fecha', group: 'Grupo', goal: 'Objetivo', noGoal: 'Elige un objetivo',
     timeline: 'Secuencia de entrenamiento', addDrill: 'Añadir un rondo', matching: 'Según el objetivo', custom: 'Bloque propio', addCustom: 'Añadir bloque propio',
-    add: 'Añadir', inPlan: 'En el plan', noMatches: 'No hay rondos que coincidan.', pickGoal: 'Primero elige un objetivo.',
-    earlier: 'Subir', later: 'Bajar', less: 'Un minuto menos', more: 'Un minuto más', minutes: 'Minutos',
+    add: 'Añadir', inPlan: 'En el plan', noMatches: 'No hay rondos que encajen.', pickGoal: 'Primero elige un objetivo.',
+    earlier: 'Mover arriba', later: 'Mover abajo', less: 'Un minuto menos', more: 'Un minuto más', minutes: 'Minutos',
     save: 'Guardar plan', saving: 'Guardando…', saved: 'Plan guardado', unsaved: 'Cambios sin guardar', unavailable: 'Rondo no disponible',
     limit: 'La cuenta gratuita permite hasta 3 planes en esta biblioteca.', changed: 'El plan ha cambiado. Recarga para ver la última versión.',
     count: (used: number) => `${used} de 3 planes`, unlimited: (used: number) => `${used} planes · Premium`,

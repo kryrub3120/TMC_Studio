@@ -22,13 +22,13 @@ export const printCopy = {
     premium: 'Do wydruku tego ćwiczenia potrzebna jest subskrypcja Premium.',
   },
   es: {
-    card: 'Vista previa de ficha A4', plan: 'Vista previa de plan A4', back: 'Volver', color: 'Color', economy: 'Ahorro',
+    card: 'Vista previa de ficha A4', plan: 'Vista previa de plan A4', back: 'Volver', color: 'Color', economy: 'Económico',
     mode: 'Modo de impresión', pdf: 'Descargar PDF', print: 'Imprimir', notes: 'Notas del entrenador', page: 'Página 1 de 1',
     scan: 'Escanea para abrir el ejercicio', scanPlan: 'Escanea para abrir el plan', diagram: 'Diagrama del ejercicio',
     players: 'Jugadores', area: 'Espacio', duration: 'Tiempo', equipment: 'Material', age: 'Edad',
-    rules: 'Descripción y reglas', points: 'Puntos de coaching', mistakes: 'Errores habituales',
+    rules: 'Descripción y reglas', points: 'Puntos clave', mistakes: 'Errores comunes',
     progress: 'Progresiones', easier: 'Más fácil', harder: 'Más difícil', steps: 'Paso a paso', roles: 'Funciones',
-    setup: 'Colocación', signal: 'Señal', safety: 'Cobertura', variants: 'Variantes', practice: 'Práctica',
+    setup: 'Colocación', signal: 'Señal', safety: 'Cobertura', variants: 'Variantes', practice: 'Cómo entrenarlo',
     premium: 'Necesitas una suscripción Premium para imprimir este ejercicio.',
   },
 } satisfies Record<SiteLanguage, object>;
