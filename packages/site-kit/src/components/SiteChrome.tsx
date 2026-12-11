@@ -41,13 +41,15 @@ interface SiteChromeProps {
   /** Route of the page inside the chrome, used for the language switcher and `aria-current`. */
   route: SiteRoute;
   children: ReactNode;
+  languages?: LanguageLinks;
+  libraryLinks?: SiteLink[];
 }
 
 /**
  * Header, footer and phone bottom bar shared by every page that is not the home
  * page. The home page keeps its own layout until it is rebuilt in C4-1/C4-8.
  */
-export function SiteChrome({ site, language, route, children }: SiteChromeProps) {
+export function SiteChrome({ site, language, route, children, languages = languageLinksFor(route), libraryLinks = [] }: SiteChromeProps) {
   const copy = site.copy[language];
   const nav = copy.nav;
   const home = pathForLanguage(language);
@@ -58,6 +60,7 @@ export function SiteChrome({ site, language, route, children }: SiteChromeProps)
 
   const links: SiteLink[] = [
     { label: nav.home, href: home, current: route.name === 'home' },
+    ...libraryLinks,
     { label: nav.premium, href: premium, current: route.name === 'premium' },
   ];
 
@@ -90,7 +93,7 @@ export function SiteChrome({ site, language, route, children }: SiteChromeProps)
       <SiteHeader
         site={site}
         language={language}
-        languages={languageLinksFor(route)}
+        languages={languages}
         links={links}
         navigationLabel={nav.navigation}
         account={{
@@ -109,7 +112,7 @@ export function SiteChrome({ site, language, route, children }: SiteChromeProps)
       <SiteFooter
         site={site}
         language={language}
-        languages={languageLinksFor(route)}
+        languages={languages}
         description={copy.metaDescription}
         groups={groups}
         help={help}

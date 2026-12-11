@@ -14,10 +14,15 @@ export function hydrateSite(site: SiteConfig, container: HTMLElement, env: SiteA
   const normalize = (path: string) => path.replace(/\/$|\.html$/g, '');
   const name = kitRoutes.find((name) => normalize(pathForRoute(language, { name })) === normalize(pathname));
   const route: SiteRoute | undefined = name && { name };
+  const payload = document.getElementById('site-page');
+  const page = payload ? JSON.parse(payload.textContent ?? '') as { name: string; data: unknown } : undefined;
+  const Page = page && site.interactivePages?.[page.name];
   const root = (
     <StrictMode>
       <SiteAuthProvider client={site.login ? createSiteAuth(env) : null}>
-        {route ? <KitPage site={site} language={language} route={route} /> : <SiteRoot site={site} language={language} />}
+        {Page && page ? <Page site={site} language={language} data={page.data} />
+          : route ? <KitPage site={site} language={language} route={route} />
+          : <SiteRoot site={site} language={language} />}
       </SiteAuthProvider>
     </StrictMode>
   );

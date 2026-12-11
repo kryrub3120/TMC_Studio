@@ -15,6 +15,8 @@ export interface PrerenderPage {
   canonical: string;
   indexable: boolean;
   lastModified?: string;
+  image?: string;
+  interactive?: { name: string; data: unknown };
   route: SiteRoute;
   content?: ReactNode;
 }
@@ -52,6 +54,8 @@ export interface PageTranslation {
   description: string;
   content?: ReactNode;
   lastModified?: string;
+  image?: string;
+  interactive?: { name: string; data: unknown };
 }
 
 export type PageTranslations = Partial<Record<SiteLanguage, PageTranslation>>;

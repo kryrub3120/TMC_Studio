@@ -11,6 +11,7 @@
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { buildRedirects, buildRobots, buildSitemap, escapeMarkup as escapeHtml } from './seo.mjs';
+import { loadDrillPages } from './drill-pages.mjs';
 import { writeLibraryIndexes } from './library-index.mjs';
 import { loadSlugAliases } from './slug-aliases.mjs';
 import { dirname, join } from 'node:path';
@@ -35,22 +36,25 @@ export function buildSeoHead(site, page) {
     <meta property="og:description" content="${escapeHtml(page.description)}" />
     <meta property="og:site_name" content="${escapeHtml(site.name)}" />
     <meta property="og:locale" content="${OG_LOCALES[page.language]}" />
+    ${page.image ? `<meta property="og:image" content="${escapeHtml(page.image)}" />` : ''}
     <meta name="twitter:card" content="summary" />
     <!-- site-seo-end -->`;
 }
 
-export async function prerender(appDirUrl, { library } = {}) {
+export async function prerender(appDirUrl, { library, drillPages: includeDrillPages } = {}) {
   const appDir = fileURLToPath(appDirUrl);
   const distDir = join(appDir, 'dist');
   const ssrDir = join(appDir, 'dist-ssr');
   const template = await readFile(join(distDir, 'index.html'), 'utf8');
   const {
     site, renderPrerenderPage, renderNotFoundPage, getPrerenderPages, pathForRoute, SITE_LANGUAGES,
-    PRIVATE_PATHS, pageTranslations = [],
+    PRIVATE_PATHS, pageTranslations = [], loadPageTranslations,
   } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
-  if (library) await writeLibraryIndexes(distDir, library, SITE_LANGUAGES);
-  const pages = getPrerenderPages(site, pageTranslations);
+  const indexes = library ? await writeLibraryIndexes(distDir, library, SITE_LANGUAGES) : undefined;
+  const loadedPages = loadPageTranslations ? await loadPageTranslations({ indexes }) : [];
+  const drillPages = includeDrillPages ? await loadDrillPages(library, indexes) : [];
+  const pages = getPrerenderPages(site, [...pageTranslations, ...loadedPages, ...drillPages]);
   const knownPaths = new Set(['/404.html']);
   const aliases = pages.some(({ route }) => route.name === 'rondo' || route.name === 'throwIn')
     ? await loadSlugAliases(site)
@@ -58,12 +62,15 @@ export async function prerender(appDirUrl, { library } = {}) {
   for (const page of pages) {
     if (knownPaths.has(page.path)) throw new Error(`Duplicate prerender path: ${page.path}`);
     knownPaths.add(page.path);
-    const interactive = page.route.name === 'home' || (site.login && ['premium', 'login', 'account', 'authCallback'].includes(page.route.name));
+    const interactive = page.interactive || page.route.name === 'home' || (site.login && ['premium', 'login', 'account', 'authCallback'].includes(page.route.name));
     const pageTemplate = interactive ? template : template.replace(/<script type="module"[^>]*><\/script>/g, '');
+    const state = page.interactive
+      ? `<script id="site-page" type="application/json">${JSON.stringify(page.interactive).replaceAll('<', '\\u003c')}</script>`
+      : '';
     const html = pageTemplate
       .replace('<html lang="en">', `<html lang="${page.language}">`)
       .replace(/<!-- site-seo-start -->[\s\S]*?<!-- site-seo-end -->/, () => buildSeoHead(site, page))
-      .replace('<div id="root"></div>', () => `<div id="root">${renderPrerenderPage(site, page)}</div>`);
+      .replace('<div id="root"></div>', () => `<div id="root">${renderPrerenderPage(site, page)}</div>${state}`);
     const output = page.path.endsWith('/')
       ? join(distDir, page.path.slice(1), 'index.html')
       : join(distDir, `${page.path.slice(1)}.html`);
