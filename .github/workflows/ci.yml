@@ -114,7 +114,7 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: 2.47.2
+          version: 3.6.0
 
       # Local Postgres only: applies every migration from scratch, then runs
       # the pgTAP tests in supabase/tests. Never touches a hosted project.
