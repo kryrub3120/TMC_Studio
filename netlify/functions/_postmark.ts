@@ -2,7 +2,7 @@
  * Transactional e-mails (C6-5) sent through the Postmark /email API.
  *
  * Templates live in docs/content-sites/emails and are compiled into
- * _emailTemplates.generated.ts (pnpm emails:build). Values are formatted here, never in
+ * _emailTemplates.ts (pnpm emails:build). Values are formatted here, never in
  * the template: amounts with currency, dates in the recipient's language.
  *
  * Sending is best effort: a missing token or a Postmark error is logged and returns false,
@@ -13,7 +13,7 @@ import {
   EMAIL_TEMPLATES,
   type EmailLanguage,
   type EmailTemplateName,
-} from './_emailTemplates.generated';
+} from './_emailTemplates';
 
 export type { EmailLanguage, EmailTemplateName };
 export type EmailSite = 'rondo' | 'throwin' | 'store' | 'tmc';

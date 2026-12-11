@@ -42,7 +42,7 @@ function stripeStub(overrides: Partial<Record<string, unknown>> = {}): BillingEm
 
 describe('e-mail templates module', () => {
   it('matches docs/content-sites/emails (run pnpm emails:build after editing a template)', () => {
-    const current = readFileSync(join(__dirname, '../_emailTemplates.generated.ts'), 'utf8');
+    const current = readFileSync(join(__dirname, '../_emailTemplates.ts'), 'utf8');
     expect(current).toBe(buildEmailTemplatesModule());
   });
 

@@ -143,7 +143,7 @@ Szablony **nie są wgrywane do Postmarka**. Funkcje wysyłają je przez Postmark
 z treścią w body, więc źródłem prawdy zostaje ten katalog:
 
 1. Po zmianie pliku uruchom `pnpm emails:build`. Skrypt `scripts/build-email-templates.mjs`
-   zapisuje `netlify/functions/_emailTemplates.generated.ts`; temat maila = `<title>` pliku HTML.
+   zapisuje `netlify/functions/_emailTemplates.ts`; temat maila = `<title>` pliku HTML.
    Test `billing-emails.test.ts` pada, gdy moduł nie jest aktualny.
 2. `netlify/functions/_postmark.ts` uzupełnia zmienne witryny (nazwa, kolory, `lang`), formatuje
    kwoty i daty, escapuje wartości w HTML i wysyła (nadawca `<witryna> <support@tacticsmadeclear.store>`,

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds netlify/functions/_emailTemplates.generated.ts from docs/content-sites/emails.
+ * Builds netlify/functions/_emailTemplates.ts from docs/content-sites/emails.
  *
  * The HTML and text files in docs/content-sites/emails are the source of the transactional
  * e-mails (C6-5). Functions send them through the Postmark /email API with the body inlined,
@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sourceDir = join(root, 'docs/content-sites/emails');
-const outFile = join(root, 'netlify/functions/_emailTemplates.generated.ts');
+const outFile = join(root, 'netlify/functions/_emailTemplates.ts');
 
 const NAMES = {
   '2-welcome': 'welcome',
@@ -80,7 +80,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       // missing file is out of date
     }
     if (current !== next) {
-      console.error('netlify/functions/_emailTemplates.generated.ts is out of date. Run pnpm emails:build.');
+      console.error('netlify/functions/_emailTemplates.ts is out of date. Run pnpm emails:build.');
       process.exit(1);
     }
     console.log('E-mail templates module is up to date.');
