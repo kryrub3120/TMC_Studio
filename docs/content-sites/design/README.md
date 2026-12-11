@@ -13,6 +13,13 @@ truth; re-export if an artboard changes.
 | Pricing, Rondopedia (Cennik) | [Cennik.png](Cennik.png) | [Cennik-m.png](Cennik-m.png) |
 | Pricing, Throwinpedia (T-Cennik) | [T-Cennik.png](T-Cennik.png) | — |
 | 404 (R-404, T-404) | [R-404.png](R-404.png), [T-404.png](T-404.png) | — |
+| Login (R-Login, T-Login, S-Login) | [R-Login.png](R-Login.png), [T-Login.png](T-Login.png), [S-Login.png](S-Login.png) | [R-Login-m.png](R-Login-m.png) |
+| My account (R-Konto, T-Konto) | [R-Konto.png](R-Konto.png), [T-Konto.png](T-Konto.png) | [R-Konto-m.png](R-Konto-m.png) |
+| Store home (Store) | [Store.png](Store.png) | [Store-m.png](Store-m.png) |
+| About me (S-Omnie) | [S-Omnie.png](S-Omnie.png) | [S-Omnie-m.png](S-Omnie-m.png) |
+| Legal pages (Prawne) | [Prawne.png](Prawne.png) | [Prawne-m.png](Prawne-m.png) |
+| Store account and payments (S-Konto) | [S-Konto.png](S-Konto.png) | — |
+| After purchase (S-Sukces) | [S-Sukces.png](S-Sukces.png) | — |
 
 Colours, logo and copy rules: `docs/CONTENT_SITES.md` and `brand/README.md`.
 Data on the screens is sample data except R-001 (from the sheet).

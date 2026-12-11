@@ -1,3 +1,4 @@
+import { loginPath, useSiteAuth } from '../auth';
 import { pathForRoute } from '../routes';
 import { priceFor, yearlySavingPercent } from '../pricing';
 import type { PricingPlanCopy, SiteConfig, SiteLanguage } from '../types';
@@ -15,14 +16,17 @@ interface PricingPageProps {
  * an FAQ.
  *
  * Prices come from `pricing.ts`, the copy from `site.ts`. The switch is two radio
- * inputs plus CSS (`:has()`), not React state: the page is prerendered without a
- * client bundle, so it has to work in plain HTML and without JavaScript. Both
+ * inputs plus CSS (`:has()`). The prerendered pricing page needs no
+ * script for the price selector, so it works in plain HTML. Both
  * cycles are in the markup and the CSS shows one of them.
  */
 export function PricingPage({ site, language }: PricingPageProps) {
   const copy = site.copy[language].pricing;
+  const { session } = useSiteAuth();
   if (!copy) return null;
-  const login = pathForRoute(language, { name: 'login' });
+  const actionHref = session
+    ? pathForRoute(language, { name: 'account' })
+    : loginPath(language, pathForRoute(language, { name: 'premium' }));
   const librarySaving = yearlySavingPercent('library', language);
   const passSaving = yearlySavingPercent('pass', language);
 
@@ -68,12 +72,12 @@ export function PricingPage({ site, language }: PricingPageProps) {
           </div>
 
           <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <PlanCard plan={copy.free} price={copy.freePrice} href={login} tone="plain" />
+            <PlanCard plan={copy.free} price={copy.freePrice} href={actionHref} tone="plain" />
             <PlanCard
               plan={copy.library}
               price={priceFor('library', 'monthly', language)}
               yearlyPrice={priceFor('library', 'yearly', language)}
-              href={login}
+              href={actionHref}
               tone="brand"
               badge={copy.libraryBadge}
             />
@@ -81,14 +85,14 @@ export function PricingPage({ site, language }: PricingPageProps) {
               plan={copy.otherLibrary}
               price={priceFor('library', 'monthly', language)}
               yearlyPrice={priceFor('library', 'yearly', language)}
-              href={login}
+              href={actionHref}
               tone="plain"
             />
             <PlanCard
               plan={copy.pass}
               price={priceFor('pass', 'monthly', language)}
               yearlyPrice={priceFor('pass', 'yearly', language)}
-              href={login}
+              href={actionHref}
               tone="dark"
               badge={copy.passBadge}
               note={copy.yearlyHint.replace('{percent}', String(passSaving))}

@@ -122,6 +122,7 @@ export interface SiteConfig {
   logoMark: string;
   contactEmail: string;
   copy: Record<SiteLanguage, SiteCopy>;
+  login?: Record<SiteLanguage, LoginCopy>;
   home?: ComponentType<SitePageProps>;
   notFound?: ComponentType<SitePageProps>;
 }
@@ -129,4 +130,29 @@ export interface SiteConfig {
 export interface SitePageProps {
   site: SiteConfig;
   language: SiteLanguage;
+}
+
+export interface LoginCopy {
+  title: string;
+  body: string;
+  google: string;
+  divider: string;
+  email: string;
+  emailPlaceholder: string;
+  send: string;
+  emailSent: string;
+  finePrint: string;
+  consent: string;
+  consentAnd: string;
+  back: string;
+  familyTitle: string;
+  familyDescriptions: readonly [string, string, string];
+  familyNote: string;
+  pending: string;
+  error: string;
+  unavailable: string;
+  callbackTitle: string;
+  callbackError: string;
+  signOut: string;
+  company: string;
 }

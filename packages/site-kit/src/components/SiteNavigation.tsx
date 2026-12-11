@@ -1,5 +1,6 @@
+import { useSiteAuth } from '../auth';
 import { SITE_LANGUAGES, type SiteConfig, type SiteLanguage } from '../types';
-import { pathForLanguage, tmcStudioUrl } from '../routes';
+import { pathForLanguage, pathForRoute, tmcStudioUrl } from '../routes';
 import { SiteIcon, type SiteIconName } from './SiteIcon';
 
 const languageNames: Record<SiteLanguage, string> = { en: 'English', pl: 'Polski', es: 'Español' };
@@ -65,6 +66,10 @@ function LanguageLinksList({ site, language, languages }: Pick<HeaderProps, 'sit
 
 export function SiteHeader({ site, language, languages, links = [], account, search, navigationLabel }: HeaderProps) {
   const menuLabel = navigationLabel ?? site.copy[language].languageLabel;
+  const { session } = useSiteAuth();
+  if (session && site.login) {
+    account = { account: { label: site.copy[language].nav.account, href: pathForRoute(language, { name: 'account' }) } };
+  }
   const accountLinks = account && ('account' in account ? [account.account] : [account.login, account.signup]);
   return (
     <header className="border-b border-border bg-surface">

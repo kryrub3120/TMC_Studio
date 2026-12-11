@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: '.',
   testMatch: '*.spec.ts',
+  testIgnore: '**/site-auth/**',
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,

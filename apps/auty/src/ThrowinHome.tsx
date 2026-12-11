@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
+  loginPath, useSiteAuth, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
   pathForRoute, tmcStudioUrl, useLibraryIndex, useLibraryQuery,
   type SiteConfig, type SiteLanguage,
 } from '@tmc/site-kit';
@@ -50,7 +50,9 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
   const choose = (key: 'zone' | 'goal' | 'type', code: string) => write({ [key]: filters[key] === code ? '' : code });
   const zoneNames = Object.fromEntries(pitchZones.map((code, index) => [code, copy.zoneNames[index]]));
   const path = (route: Parameters<typeof pathForRoute>[1]) => pathForRoute(language, route);
-  const login = path({ name: 'login' });
+  const { session } = useSiteAuth();
+  const login = loginPath(language, path({ name: 'home' }));
+  const account = path({ name: 'account' });
   const links = [
     { label: kit.library, href: '#results' },
     { label: kit.browse, href: '#throwin-zones' },
@@ -63,7 +65,7 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
     <div className="kit-with-bottom-bar min-h-screen bg-bg text-text antialiased">
       <SiteHeader site={site} language={language} links={links} navigationLabel={kit.navigation}
         search={{ label: kit.search, href: '#throwin-search' }}
-        account={{ login: { label: kit.signIn, href: login }, signup: { label: kit.signUp, href: `${login}?mode=signup` } }} />
+        account={{ login: { label: kit.signIn, href: login }, signup: { label: kit.signUp, href: login } }} />
       <main>
         <section className="throwin-hero">
           <div className="site-container grid items-center gap-8 pb-9 pt-9 lg:grid-cols-[.94fr_1fr] lg:gap-9 lg:pt-12">
@@ -161,7 +163,7 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
         <section className="bg-[#0B1220] text-white">
           <div className="site-container flex flex-col items-start justify-between gap-5 py-12 md:flex-row md:items-center">
             <div><h2 className="text-3xl font-extrabold">{copy.accountTitle}</h2><p className="mt-2 text-slate-200">{copy.accountBody}</p></div>
-            <a className="kit-button kit-button-brand shrink-0" href={`${login}?mode=signup`}>{kit.signUp}</a>
+            <a className="kit-button kit-button-brand shrink-0" href={login}>{kit.signUp}</a>
           </div>
         </section>
         <aside className="site-container py-12">
@@ -182,8 +184,8 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
       <MobileBottomBar label={kit.navigation} links={[
         { label: kit.search, href: '#throwin-search', icon: 'search' },
         { label: kit.browse, href: '#throwin-zones', icon: 'grid' },
-        { label: kit.saved, href: `${login}?next=${encodeURIComponent(path({ name: 'account' }))}`, icon: 'heart' },
-        { label: kit.account, href: login, icon: 'user' },
+        { label: kit.saved, href: session ? `${account}#saved` : loginPath(language, `${account}#saved`), icon: 'heart' },
+        { label: session ? kit.account : kit.signIn, href: session ? account : login, icon: 'user' },
       ]} />
     </div>
   );
