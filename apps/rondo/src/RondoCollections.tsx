@@ -1,5 +1,5 @@
 import { Choice, ChoiceGroup, SiteChrome, pathForRoute, useLibraryQuery, type LibraryDrill, type SiteLanguage, type SitePageProps } from '@tmc/site-kit';
-import { kitCopy, rondoCollectionCopy } from './site';
+import { kitCopy, rondoCollectionCopy, rondoLibraryCopy } from './site';
 
 interface CollectionSummary {
   slug: string;
@@ -47,7 +47,7 @@ export function RondoCollections({ site, language, data }: SitePageProps & { dat
   const path = (slug: string) => pathForRoute(language, { name: 'collection', slug });
   return (
     <SiteChrome site={site} language={language} route={list} libraryLinks={[
-      { label: kit.library, href: pathForRoute(language, { name: 'rondos' }) },
+      { label: rondoLibraryCopy[language].title, href: pathForRoute(language, { name: 'rondos' }) },
       { label: copy.collections, href: pathForRoute(language, list), current: true },
     ]}>
       <div className="rondo-hero">
@@ -120,7 +120,7 @@ export function RondoCollection({ site, language, data }: SitePageProps & { data
   const isFree = summary.access === 'free';
   return (
     <SiteChrome site={site} language={language} route={route} libraryLinks={[
-      { label: kit.library, href: pathForRoute(language, { name: 'rondos' }) },
+      { label: rondoLibraryCopy[language].title, href: pathForRoute(language, { name: 'rondos' }) },
       { label: copy.collections, href: index, current: true },
     ]} languages={Object.fromEntries(Object.entries(slugs).map(([locale, slug]) => [
       locale, pathForRoute(locale as SiteLanguage, { name: 'collection', slug }),
