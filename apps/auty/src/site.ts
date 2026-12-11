@@ -31,6 +31,129 @@ export const site: SiteConfig = {
       footerFamily: 'Part of the Tactics Made Clear family',
       footerContact: 'Contact',
       languageLabel: 'Language',
+      nav: {
+        navigation: 'Site navigation',
+        home: 'Throw-ins',
+        library: 'Throw-ins',
+        premium: 'Premium',
+        account: 'My account',
+        signIn: 'Sign in',
+        signUp: 'Create a free account',
+        help: 'Help and legal',
+        legal: ['Terms', 'Privacy', 'Cookies', 'Refunds', 'Company details and contact'],
+        family: 'TMC family',
+        store: 'Shop and e-books',
+        seePremium: 'See Premium',
+        studioTitle: 'Every diagram was drawn in TMC Studio.',
+        openStudio: 'Open TMC Studio',
+        studioBody: 'Open it in one click, adapt the setup and show your team. The free plan has no time limit.',
+      },
+      pricing: {
+        metaTitle: 'Throwinpedia Premium: prices and plans',
+        metaDescription:
+          'Throwinpedia Premium from $4.99 a month: every throw-in routine, match video and match plans with no limit. The Pass adds Rondopedia and TMC Studio Pro.',
+        eyebrow: 'Plans',
+        title: 'One library, or both and TMC Studio Pro.',
+        body:
+          'A free account gives you saving, A4 cards and three match plans. Premium unlocks every routine and match video, with no limit on plans.',
+        cycleLabel: 'Billing cycle',
+        monthly: 'Monthly',
+        yearly: 'Yearly',
+        yearlyHint: 'Two months free: {percent}% cheaper than paying monthly.',
+        perMonth: '/ month',
+        perYear: '/ year',
+        freePrice: '$0',
+        free: {
+          name: 'Free account',
+          tagline: 'Tools for the matches you already prepare.',
+          features: [
+            'Every free routine in full, no sign-up needed to read',
+            'Save routines and print A4 cards',
+            'Up to 3 match plans',
+            'Open diagrams in TMC Studio Free',
+          ],
+          cta: 'Create a free account',
+        },
+        library: {
+          name: 'Throwinpedia Premium',
+          tagline: 'The whole library and plans without a limit.',
+          features: [
+            'Every Premium throw-in routine',
+            'Match plans with no limit',
+            'Match video for Premium routines',
+            'New routines every month',
+          ],
+          cta: 'Start 7 days free',
+        },
+        otherLibrary: {
+          name: 'Rondopedia Premium',
+          tagline: 'The same deal for rondos.',
+          features: [
+            'Every Premium rondo and collection',
+            'Training plans with no limit',
+            'Session video for Premium collections',
+            'Separate subscription, same account',
+          ],
+          cta: 'See Rondopedia Premium',
+        },
+        pass: {
+          name: 'Tactics Made Clear Pass',
+          tagline: 'Both libraries and TMC Studio Pro in one subscription.',
+          features: [
+            'Throwinpedia Premium and Rondopedia Premium',
+            'TMC Studio Pro on tmcstudio.app',
+            'One invoice, one subscription to manage',
+            'Everything above, no limit',
+          ],
+          cta: 'Start 7 days free',
+        },
+        passBadge: 'Best value',
+        libraryBadge: 'This library',
+        trialNote: '7 days free, then the price above. Cancel any time.',
+        vatNote: 'Prices include VAT. Card payments are handled by Stripe; you can cancel in the customer portal at any time.',
+        faqTitle: 'Questions about plans',
+        faq: [
+          {
+            question: 'What is free and what is Premium?',
+            answer:
+              'Every free routine is complete: setup, steps, roles, signal, coaching points and mistakes. Premium is a separate set of routines and match video, never a cut-down free routine.',
+          },
+          {
+            question: 'Do I need a separate account for each site?',
+            answer:
+              'No. One Tactics Made Clear account works on Throwinpedia, Rondopedia and TMC Studio. You sign in separately on each domain, but it is the same account and the same subscription.',
+          },
+          {
+            question: 'What happens after the 7 free days?',
+            answer:
+              'The subscription starts at the price shown above. You can cancel before the trial ends and pay nothing. The trial is available once per person and product.',
+          },
+          {
+            question: 'Can I switch between monthly and yearly?',
+            answer:
+              'Yes, in the Stripe customer portal from your account page. Stripe prorates the change, so you only pay for what you use.',
+          },
+          {
+            question: 'Does Premium replace TMC Studio Pro?',
+            answer:
+              'No. Throwinpedia Premium and Rondopedia Premium cover the libraries only. The Pass includes TMC Studio Pro, and TMC Studio Pro alone does not unlock the libraries.',
+          },
+        ],
+        backToLibrary: 'Back to the throw-ins',
+      },
+      notFound: {
+        metaTitle: 'Page not found | Throwinpedia',
+        metaDescription: 'This page does not exist. Search the throw-in library or start from the home page.',
+        title: 'We could not find that page.',
+        body: 'The link may be old or mistyped. Search the library, or start from one of the pages below.',
+        searchLabel: 'Search the throw-in library',
+        searchPlaceholder: 'Search: long throw, wall, signal…',
+        searchButton: 'Search',
+        suggestionsTitle: 'Try one of these',
+        suggestionHome: 'Start here',
+        suggestionPremium: 'See what Premium adds',
+        suggestionSibling: 'Looking for rondos? Go to Rondopedia',
+      },
     },
     pl: {
       metaTitle: 'Throwinpedia: zamień auty w okazje',
@@ -54,6 +177,129 @@ export const site: SiteConfig = {
       footerFamily: 'Część rodziny Tactics Made Clear',
       footerContact: 'Kontakt',
       languageLabel: 'Język',
+      nav: {
+        navigation: 'Nawigacja po stronie',
+        home: 'Auty',
+        library: 'Auty',
+        premium: 'Premium',
+        account: 'Moje konto',
+        signIn: 'Zaloguj',
+        signUp: 'Załóż darmowe konto',
+        help: 'Pomoc i prawo',
+        legal: ['Regulamin', 'Prywatność', 'Cookies', 'Zwroty', 'Dane firmy i kontakt'],
+        family: 'Rodzina TMC',
+        store: 'Sklep i e-booki',
+        seePremium: 'Zobacz Premium',
+        studioTitle: 'Każdy diagram narysowano w TMC Studio.',
+        openStudio: 'Otwórz TMC Studio',
+        studioBody: 'Otwórz go jednym kliknięciem, zmień ustawienie i pokaż drużynie. Plan darmowy na zawsze.',
+      },
+      pricing: {
+        metaTitle: 'Throwinpedia Premium: ceny i plany',
+        metaDescription:
+          'Throwinpedia Premium od 19 zł miesięcznie: wszystkie schematy autów, wideo meczowe i plany na mecz bez limitu. Pass dodaje Rondopedię i TMC Studio Pro.',
+        eyebrow: 'Plany',
+        title: 'Jedna biblioteka albo obie i TMC Studio Pro.',
+        body:
+          'Darmowe konto daje zapisywanie, karty A4 i trzy plany na mecz. Premium odblokowuje wszystkie schematy i wideo meczowe, bez limitu planów.',
+        cycleLabel: 'Cykl rozliczenia',
+        monthly: 'Miesięcznie',
+        yearly: 'Rocznie',
+        yearlyHint: 'Dwa miesiące gratis: {percent}% taniej niż przy płatności miesięcznej.',
+        perMonth: '/ mies.',
+        perYear: '/ rok',
+        freePrice: '0 zł',
+        free: {
+          name: 'Darmowe konto',
+          tagline: 'Narzędzia do meczów, które już przygotowujesz.',
+          features: [
+            'Każdy darmowy schemat w całości, bez logowania',
+            'Zapisane schematy i karty A4 do druku',
+            'Do 3 planów na mecz',
+            'Diagramy w TMC Studio Free',
+          ],
+          cta: 'Załóż darmowe konto',
+        },
+        library: {
+          name: 'Throwinpedia Premium',
+          tagline: 'Cała biblioteka i plany bez limitu.',
+          features: [
+            'Wszystkie schematy autów Premium',
+            'Plany na mecz bez limitu',
+            'Wideo meczowe do schematów Premium',
+            'Nowe schematy co miesiąc',
+          ],
+          cta: 'Zacznij 7 dni za darmo',
+        },
+        otherLibrary: {
+          name: 'Rondopedia Premium',
+          tagline: 'To samo dla rond.',
+          features: [
+            'Wszystkie ronda i kolekcje Premium',
+            'Plany treningu bez limitu',
+            'Wideo z treningów do kolekcji Premium',
+            'Osobna subskrypcja, to samo konto',
+          ],
+          cta: 'Zobacz Rondopedia Premium',
+        },
+        pass: {
+          name: 'Tactics Made Clear Pass',
+          tagline: 'Obie biblioteki i TMC Studio Pro w jednej subskrypcji.',
+          features: [
+            'Throwinpedia Premium i Rondopedia Premium',
+            'TMC Studio Pro na tmcstudio.app',
+            'Jedna faktura i jedna subskrypcja',
+            'Wszystko powyżej bez limitu',
+          ],
+          cta: 'Zacznij 7 dni za darmo',
+        },
+        passBadge: 'Najlepszy wybór',
+        libraryBadge: 'Ta biblioteka',
+        trialNote: '7 dni za darmo, potem cena powyżej. Rezygnacja w każdej chwili.',
+        vatNote: 'Ceny zawierają VAT. Płatności kartą obsługuje Stripe; subskrypcję anulujesz w portalu klienta w każdej chwili.',
+        faqTitle: 'Pytania o plany',
+        faq: [
+          {
+            question: 'Co jest darmowe, a co Premium?',
+            answer:
+              'Każdy darmowy schemat jest kompletny: ustawienie, kroki, role, sygnał, punkty coachingowe i błędy. Premium to osobny zestaw schematów i wideo meczowego, nigdy wycięty kawałek darmowego schematu.',
+          },
+          {
+            question: 'Czy potrzebuję osobnego konta na każdej stronie?',
+            answer:
+              'Nie. Jedno konto Tactics Made Clear działa w Throwinpedii, Rondopedii i TMC Studio. Na każdej domenie logujesz się osobno, ale to to samo konto i ta sama subskrypcja.',
+          },
+          {
+            question: 'Co się dzieje po 7 darmowych dniach?',
+            answer:
+              'Subskrypcja startuje w cenie podanej powyżej. Możesz zrezygnować przed końcem okresu próbnego i nic nie zapłacisz. Próba przysługuje raz na osobę i produkt.',
+          },
+          {
+            question: 'Czy mogę zmienić plan miesięczny na roczny?',
+            answer:
+              'Tak, w portalu klienta Stripe z poziomu strony konta. Stripe rozlicza zmianę proporcjonalnie, więc płacisz tylko za wykorzystany okres.',
+          },
+          {
+            question: 'Czy Premium zastępuje TMC Studio Pro?',
+            answer:
+              'Nie. Throwinpedia Premium i Rondopedia Premium obejmują tylko biblioteki. Pass zawiera TMC Studio Pro, ale sam TMC Studio Pro nie odblokowuje bibliotek.',
+          },
+        ],
+        backToLibrary: 'Wróć do autów',
+      },
+      notFound: {
+        metaTitle: 'Nie ma takiej strony | Throwinpedia',
+        metaDescription: 'Ta strona nie istnieje. Przeszukaj bibliotekę autów albo zacznij od strony głównej.',
+        title: 'Nie znaleźliśmy tej strony.',
+        body: 'Link może być stary albo z literówką. Przeszukaj bibliotekę albo zacznij od jednej ze stron poniżej.',
+        searchLabel: 'Przeszukaj bibliotekę autów',
+        searchPlaceholder: 'Szukaj: długi aut, ściana, sygnał…',
+        searchButton: 'Szukaj',
+        suggestionsTitle: 'Spróbuj jednej z tych stron',
+        suggestionHome: 'Zacznij tutaj',
+        suggestionPremium: 'Zobacz, co daje Premium',
+        suggestionSibling: 'Szukasz rond? Przejdź do Rondopedii',
+      },
     },
     es: {
       metaTitle: 'Throwinpedia: convierte los saques de banda en ocasiones',
@@ -77,6 +323,129 @@ export const site: SiteConfig = {
       footerFamily: 'Parte de la familia Tactics Made Clear',
       footerContact: 'Contacto',
       languageLabel: 'Idioma',
+      nav: {
+        navigation: 'Navegación del sitio',
+        home: 'Saques',
+        library: 'Saques',
+        premium: 'Premium',
+        account: 'Mi cuenta',
+        signIn: 'Iniciar sesión',
+        signUp: 'Crear una cuenta gratis',
+        help: 'Ayuda y avisos legales',
+        legal: ['Condiciones', 'Privacidad', 'Cookies', 'Reembolsos', 'Datos de la empresa y contacto'],
+        family: 'Familia TMC',
+        store: 'Tienda y libros digitales',
+        seePremium: 'Ver Premium',
+        studioTitle: 'Cada diagrama se dibujó en TMC Studio.',
+        openStudio: 'Abrir TMC Studio',
+        studioBody: 'Ábrelo con un clic, adapta la disposición y muéstraselo a tu equipo. El plan gratuito no caduca.',
+      },
+      pricing: {
+        metaTitle: 'Throwinpedia Premium: precios y planes',
+        metaDescription:
+          'Throwinpedia Premium desde 4,99 € al mes: todas las jugadas de saque, vídeo de partido y planes de partido sin límite. El Pass añade Rondopedia y TMC Studio Pro.',
+        eyebrow: 'Planes',
+        title: 'Una biblioteca, o las dos y TMC Studio Pro.',
+        body:
+          'La cuenta gratuita incluye guardar, fichas A4 y tres planes de partido. Premium desbloquea todas las jugadas y el vídeo de partido, sin límite de planes.',
+        cycleLabel: 'Ciclo de facturación',
+        monthly: 'Mensual',
+        yearly: 'Anual',
+        yearlyHint: 'Dos meses gratis: {percent}% más barato que pagando cada mes.',
+        perMonth: '/ mes',
+        perYear: '/ año',
+        freePrice: '0 €',
+        free: {
+          name: 'Cuenta gratuita',
+          tagline: 'Herramientas para los partidos que ya preparas.',
+          features: [
+            'Cada jugada gratuita completa, sin registro para leerla',
+            'Guardar jugadas e imprimir fichas A4',
+            'Hasta 3 planes de partido',
+            'Diagramas en TMC Studio Free',
+          ],
+          cta: 'Crear una cuenta gratis',
+        },
+        library: {
+          name: 'Throwinpedia Premium',
+          tagline: 'Toda la biblioteca y planes sin límite.',
+          features: [
+            'Todas las jugadas Premium de saque',
+            'Planes de partido sin límite',
+            'Vídeo de partido en las jugadas Premium',
+            'Jugadas nuevas cada mes',
+          ],
+          cta: 'Empezar 7 días gratis',
+        },
+        otherLibrary: {
+          name: 'Rondopedia Premium',
+          tagline: 'Lo mismo para los rondos.',
+          features: [
+            'Todos los rondos y colecciones Premium',
+            'Planes de entrenamiento sin límite',
+            'Vídeo de sesión en las colecciones Premium',
+            'Suscripción aparte, la misma cuenta',
+          ],
+          cta: 'Ver Rondopedia Premium',
+        },
+        pass: {
+          name: 'Tactics Made Clear Pass',
+          tagline: 'Las dos bibliotecas y TMC Studio Pro en una suscripción.',
+          features: [
+            'Throwinpedia Premium y Rondopedia Premium',
+            'TMC Studio Pro en tmcstudio.app',
+            'Una factura y una suscripción',
+            'Todo lo anterior, sin límite',
+          ],
+          cta: 'Empezar 7 días gratis',
+        },
+        passBadge: 'Mejor opción',
+        libraryBadge: 'Esta biblioteca',
+        trialNote: '7 días gratis y después el precio de arriba. Cancela cuando quieras.',
+        vatNote: 'Los precios incluyen IVA. Los pagos con tarjeta los gestiona Stripe; puedes cancelar en el portal del cliente cuando quieras.',
+        faqTitle: 'Preguntas sobre los planes',
+        faq: [
+          {
+            question: '¿Qué es gratis y qué es Premium?',
+            answer:
+              'Cada jugada gratuita está completa: disposición, pasos, roles, señal, consignas y errores. Premium es un conjunto aparte de jugadas y vídeo de partido, nunca una jugada gratuita recortada.',
+          },
+          {
+            question: '¿Necesito una cuenta distinta en cada sitio?',
+            answer:
+              'No. Una cuenta de Tactics Made Clear funciona en Throwinpedia, Rondopedia y TMC Studio. Inicias sesión por separado en cada dominio, pero es la misma cuenta y la misma suscripción.',
+          },
+          {
+            question: '¿Qué pasa después de los 7 días gratis?',
+            answer:
+              'La suscripción empieza al precio de arriba. Puedes cancelar antes de que acabe la prueba y no pagar nada. La prueba es una vez por persona y producto.',
+          },
+          {
+            question: '¿Puedo cambiar de mensual a anual?',
+            answer:
+              'Sí, en el portal del cliente de Stripe desde tu página de cuenta. Stripe prorratea el cambio, así que solo pagas lo que usas.',
+          },
+          {
+            question: '¿Premium sustituye a TMC Studio Pro?',
+            answer:
+              'No. Throwinpedia Premium y Rondopedia Premium cubren solo las bibliotecas. El Pass incluye TMC Studio Pro, pero TMC Studio Pro por sí solo no desbloquea las bibliotecas.',
+          },
+        ],
+        backToLibrary: 'Volver a los saques',
+      },
+      notFound: {
+        metaTitle: 'Página no encontrada | Throwinpedia',
+        metaDescription: 'Esta página no existe. Busca en la biblioteca de saques o empieza por la página de inicio.',
+        title: 'No encontramos esa página.',
+        body: 'Puede que el enlace sea antiguo o esté mal escrito. Busca en la biblioteca o empieza por una de las páginas de abajo.',
+        searchLabel: 'Buscar en la biblioteca de saques',
+        searchPlaceholder: 'Buscar: saque largo, pared, señal…',
+        searchButton: 'Buscar',
+        suggestionsTitle: 'Prueba una de estas',
+        suggestionHome: 'Empieza aquí',
+        suggestionPremium: 'Ver qué añade Premium',
+        suggestionSibling: '¿Buscas rondos? Ve a Rondopedia',
+      },
     },
   },
 };

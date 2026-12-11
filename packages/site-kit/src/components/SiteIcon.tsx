@@ -7,6 +7,7 @@ const paths = {
   filter: <path d="M4 6h16M7 12h10m-7 6h4" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   star: <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z" />,
+  chevron: <path d="m6 9 6 6 6-6" />,
   studio: <><rect x="3" y="5" width="18" height="14" rx="1" /><path d="M12 5v14M3 9h3v6H3m18-6h-3v6h3M7 15l4-4 3 2 3-4" /></>,
 };
 

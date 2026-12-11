@@ -9,6 +9,80 @@ export interface SiteFeature {
   body: string;
 }
 
+/** Labels shared by the header, the footer and the pages that are not the home page. */
+export interface SiteNavCopy {
+  navigation: string;
+  home: string;
+  library: string;
+  premium: string;
+  account: string;
+  signIn: string;
+  signUp: string;
+  help: string;
+  legal: [string, string, string, string, string];
+  family: string;
+  store: string;
+  seePremium: string;
+  studioTitle: string;
+  openStudio: string;
+  studioBody: string;
+}
+
+/** One card of the pricing page. Prices come from `pricing.ts`, not from copy. */
+export interface PricingPlanCopy {
+  name: string;
+  tagline: string;
+  features: string[];
+  cta: string;
+}
+
+export interface PricingFaqItem {
+  question: string;
+  answer: string;
+}
+
+/** Words of the pricing page (`/premium/`). */
+export interface PricingCopy {
+  metaTitle: string;
+  metaDescription: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+  cycleLabel: string;
+  monthly: string;
+  yearly: string;
+  yearlyHint: string;
+  perMonth: string;
+  perYear: string;
+  freePrice: string;
+  free: PricingPlanCopy;
+  library: PricingPlanCopy;
+  otherLibrary: PricingPlanCopy;
+  pass: PricingPlanCopy;
+  passBadge: string;
+  libraryBadge: string;
+  trialNote: string;
+  vatNote: string;
+  faqTitle: string;
+  faq: PricingFaqItem[];
+  backToLibrary: string;
+}
+
+/** Words of the 404 page. */
+export interface NotFoundCopy {
+  metaTitle: string;
+  metaDescription: string;
+  title: string;
+  body: string;
+  searchLabel: string;
+  searchPlaceholder: string;
+  searchButton: string;
+  suggestionsTitle: string;
+  suggestionHome: string;
+  suggestionPremium: string;
+  suggestionSibling: string;
+}
+
 /** All visitor-facing words of one site in one language. */
 export interface SiteCopy {
   /** <title> of the home page. */
@@ -27,6 +101,9 @@ export interface SiteCopy {
   footerFamily: string;
   footerContact: string;
   languageLabel: string;
+  nav: SiteNavCopy;
+  pricing: PricingCopy;
+  notFound: NotFoundCopy;
 }
 
 export interface SiteConfig {

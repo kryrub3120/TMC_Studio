@@ -5,7 +5,11 @@ import { getPrerenderPages } from './render';
 import { pathForRoute, PRIVATE_PATHS } from './routes';
 import { SITE_LANGUAGES } from './types';
 
-const copy = { metaTitle: 'Home', metaDescription: 'Home description' };
+const copy = {
+  metaTitle: 'Home',
+  metaDescription: 'Home description',
+  pricing: { metaTitle: 'Pricing', metaDescription: 'Plans' },
+};
 const site = { domain: 'rondopedia.com', copy: { en: copy, pl: copy, es: copy } };
 const pages = getPrerenderPages(site, [{
   en: {
@@ -23,6 +27,8 @@ const pages = getPrerenderPages(site, [{
   pl: { route: { name: 'account' }, title: 'Konto', description: 'Ustawienia konta' },
 }]);
 
+const pageFor = (language, name) => pages.find((page) => page.language === language && page.route.name === name);
+
 describe('build metadata', () => {
   it('includes published dynamic translations and lastmod in the sitemap', () => {
     const sitemap = buildSitemap(pages);
@@ -34,15 +40,25 @@ describe('build metadata', () => {
   });
 
   it('sets canonical, index directives and escaped title in the page head', () => {
-    expect(buildSeoHead(site, pages[3])).toContain('<title>Rondo &amp; support</title>');
-    const account = pages.at(-1);
+    expect(buildSeoHead(site, pageFor('en', 'rondo'))).toContain('<title>Rondo &amp; support</title>');
+    const account = pageFor('pl', 'account');
     expect(buildSeoHead(site, account)).toContain('content="noindex,nofollow"');
     expect(account.canonical).toBe('https://rondopedia.com/pl/account');
     expect(account.alternates).toEqual([]);
-    const polish = buildSeoHead(site, pages[4]);
+    const polish = buildSeoHead(site, pageFor('pl', 'rondo'));
     expect(polish).toContain('hreflang="en" href="https://rondopedia.com/rondos/keep-ball/"');
     expect(polish).toContain('hreflang="x-default" href="https://rondopedia.com/rondos/keep-ball/"');
     expect(polish).not.toContain('hreflang="es"');
+  });
+
+  it('publishes the pricing page in every language with its own metadata', () => {
+    const premium = pages.filter((page) => page.route.name === 'premium');
+    expect(premium.map((page) => page.path)).toEqual([
+      '/premium/', '/pl/premium/', '/es/premium/',
+    ]);
+    expect(premium.every((page) => page.indexable)).toBe(true);
+    expect(premium.every((page) => page.title === 'Pricing')).toBe(true);
+    expect(buildSitemap(pages)).toContain('<loc>https://rondopedia.com/pl/premium/</loc>');
   });
 
   it('blocks technical route prefixes in each language', () => {
@@ -60,6 +76,16 @@ describe('build metadata', () => {
       { locale: 'pl', old_slug: 'utrzymaj-pilke', slug: 'utrzymaj-pilke' },
       { locale: 'es', old_slug: 'rondo-viejo', slug: 'rondo-nuevo' },
       { locale: 'en', old_slug: '../login', slug: 'keep-ball' },
-    ], pathForRoute)).toBe('/pl/ronda/gra-na-utrzymanie/ /pl/ronda/utrzymaj-pilke/ 301\n');
+    ], pathForRoute)).toBe(
+      '/es/* /es/404.html 404\n'
+      + '/pl/* /pl/404.html 404\n'
+      + '/pl/ronda/gra-na-utrzymanie/ /pl/ronda/utrzymaj-pilke/ 301\n',
+    );
+  });
+
+  it('serves a 404 page per language and keeps English on the root file', () => {
+    const redirects = buildRedirects(pages, [], pathForRoute, SITE_LANGUAGES);
+    expect(redirects).toBe('/es/* /es/404.html 404\n/pl/* /pl/404.html 404\n');
+    expect(redirects).not.toContain('/en/*');
   });
 });

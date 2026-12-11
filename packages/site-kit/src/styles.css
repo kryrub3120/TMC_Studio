@@ -86,3 +86,29 @@ html:has(.kit-filter-sheet[open]) {
 .kit-plan-meter {
   accent-color: var(--color-accent-text);
 }
+
+/*
+ * Pricing page: the monthly/yearly switch is two radio inputs, so the page works
+ * in prerendered HTML without a client bundle. Both cycles are in the markup and
+ * only the selected one is shown.
+ */
+.kit-pricing [data-cycle] {
+  display: none;
+}
+
+.kit-pricing:has(#cycle-monthly:checked) [data-cycle='monthly'],
+.kit-pricing:has(#cycle-yearly:checked) [data-cycle='yearly'] {
+  display: inline;
+}
+
+.kit-pricing:has(#cycle-monthly:checked) p[data-cycle='monthly'],
+.kit-pricing:has(#cycle-yearly:checked) p[data-cycle='yearly'] {
+  display: block;
+}
+
+/* Without :has() support both cycles stay visible, which is still readable. */
+@supports not selector(:has(*)) {
+  .kit-pricing [data-cycle] {
+    display: inline;
+  }
+}
