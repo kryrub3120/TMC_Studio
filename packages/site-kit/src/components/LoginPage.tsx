@@ -19,6 +19,9 @@ export function LoginPage({ site, language, copy }: AuthPageProps) {
   const { client, ready } = useSiteAuth();
   const [next, setNext] = useState(pathForLanguage(language));
   const [status, setStatus] = useState<'idle' | 'pending' | 'sent' | 'error'>('idle');
+  // The prerendered page has no client, and React keeps server attributes on hydration,
+  // so the buttons must stay disabled until the provider is ready in the browser.
+  const disabled = !ready || !client || status === 'pending';
 
   useEffect(() => {
     setNext(safeNext(new URLSearchParams(location.search).get('next'), pathForLanguage(language)));
@@ -64,7 +67,7 @@ export function LoginPage({ site, language, copy }: AuthPageProps) {
         <section className="rounded-3xl border border-border bg-surface p-[30px] shadow-[0_20px_40px_-24px_#0b122066]">
           <h1 className="text-[28px] font-extrabold leading-[1.12] tracking-tight">{copy.title}</h1>
           <p className="mt-4 leading-relaxed text-muted">{copy.body}</p>
-          <button type="button" disabled={!client || status === 'pending'} onClick={() => void signIn()}
+          <button type="button" disabled={disabled} onClick={() => void signIn()}
             className="kit-button kit-button-outline mt-3 min-h-[52px] w-full disabled:opacity-70">
             <GoogleMark />{copy.google}
           </button>
@@ -73,7 +76,7 @@ export function LoginPage({ site, language, copy }: AuthPageProps) {
             <label htmlFor="login-email" className="text-sm font-bold">{copy.email}</label>
             <input id="login-email" name="email" type="email" autoComplete="email" required
               placeholder={copy.emailPlaceholder} className="min-h-[52px] w-full rounded-xl border border-border bg-surface px-3" />
-            <button type="submit" disabled={!client || status === 'pending'} className="kit-button kit-button-brand min-h-[52px] w-full disabled:opacity-70">
+            <button type="submit" disabled={disabled} className="kit-button kit-button-brand min-h-[52px] w-full disabled:opacity-70">
               {status === 'pending' ? copy.pending : copy.send}
             </button>
           </form>
