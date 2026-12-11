@@ -18,15 +18,12 @@ export interface DrillActionCopy {
   error: string;
 }
 
-export function DrillPrint({ language, next, label, unlocked, code }: {
-  language: SiteLanguage; next: string; label: string; unlocked: boolean; code?: string;
+export function DrillPrint({ language, label, unlocked, code }: {
+  language: SiteLanguage; label: string; unlocked: boolean; code: string;
 }) {
   const { session } = useSiteAuth();
   const className = 'kit-button kit-button-dark';
-  // Some card layouts pass only their canonical path, including the localized slug.
-  const slug = next.split('/').filter(Boolean).at(-1);
-  const target = code ?? slug;
-  const printPath = target ? pathForRoute(language, { name: 'print', code: target }) : next;
+  const printPath = pathForRoute(language, { name: 'print', code });
   if (!session) return <a className={className} href={loginPath(language, printPath)}>{label}</a>;
   return unlocked ? <a className={className} href={printPath}>{label}</a>
     : <button type="button" className={className} disabled>{label}</button>;
@@ -88,7 +85,7 @@ export function DrillActions({ drill, language, next, copy, unlocked }: {
   return (
     <div className="kit-drill-controls">
       <div className="flex flex-wrap gap-2">
-        <DrillPrint language={language} next={next} label={copy.print} unlocked={unlocked} code={drill.code} />
+        <DrillPrint language={language} label={copy.print} unlocked={unlocked} code={drill.code} />
         <div className="relative"><SaveDrillButton id={drill.id} language={language} /></div>
         {user ? <button type="button" className="kit-button kit-button-outline" aria-expanded={showPlans}
           disabled={busy || !unlocked} onClick={() => void openPlans()}>{copy.plan}</button>

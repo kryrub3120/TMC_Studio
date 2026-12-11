@@ -43,11 +43,9 @@ function PrintWorkspace({ site, language, route }: SitePageProps & { route: Prin
   const library = site.library!;
   const common = accountCopy[language];
   const copy = printCopy[language];
-  const drillKey = route.name === 'print' ? route.code.toLowerCase() : null;
+  const drillCode = route.name === 'print' ? route.code.toUpperCase() : null;
   const planId = route.name === 'printPlan' ? route.id : null;
-  const found = index.status === 'ready' && drillKey
-    ? index.index.drills.find(({ code }) => code.toLowerCase() === drillKey)
-      ?? index.index.drills.find(({ slug }) => slug === drillKey) : undefined;
+  const found = index.status === 'ready' && drillCode ? index.index.drills.find(({ code }) => code === drillCode) : undefined;
   const backRoute: SiteRoute = planId && library === 'rondo' ? { name: 'trainingPlan', id: planId }
     : planId ? { name: 'account' }
       : found ? { name: library === 'rondo' ? 'rondo' : 'throwIn', slug: found.slug }

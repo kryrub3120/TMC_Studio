@@ -16,7 +16,7 @@ export function hydrateSite(site: SiteConfig, container: HTMLElement, env: SiteA
   const name = kitRoutes.find((name) => normalize(pathForRoute(language, { name })) === normalize(pathname));
   const localPath = pathname.replace(/^\/(pl|es)\//, '/');
   const plan = localPath.match(/^\/account\/plans\/(new|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\/?$/i);
-  const printDrill = localPath.match(/^\/print\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i);
+  const printDrill = localPath.match(/^\/print\/([ra]-[0-9]{3,4})\/?$/i);
   const printPlan = localPath.match(/^\/print\/plan\/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\/?$/i);
   let route: SiteRoute | undefined = name && { name };
   if (site.library === 'rondo' && plan) route = { name: 'trainingPlan', id: plan[1] };
