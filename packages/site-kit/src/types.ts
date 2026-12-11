@@ -125,6 +125,7 @@ export interface SiteConfig {
   login?: Record<SiteLanguage, LoginCopy>;
   home?: ComponentType<SitePageProps>;
   notFound?: ComponentType<SitePageProps>;
+  interactivePages?: Record<string, ComponentType<SitePageProps & { data: unknown }>>;
 }
 
 export interface SitePageProps {

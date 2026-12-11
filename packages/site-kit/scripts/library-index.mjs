@@ -6,7 +6,7 @@ const dictionaries = {
   throwin: 'age,throwin_goal,zone,solution_type',
 };
 
-async function readRows(baseUrl, key, table, params) {
+export async function readRows(baseUrl, key, table, params) {
   const url = new URL(`/rest/v1/${table}`, baseUrl);
   url.search = new URLSearchParams(params);
   const rows = [];
@@ -44,6 +44,7 @@ export async function writeLibraryIndexes(dist, library, languages, env = proces
   ]) : [[], []];
   const directory = join(dist, 'data');
   await mkdir(directory, { recursive: true });
+  const indexes = {};
   for (const language of languages) {
     const labels = {};
     for (const term of terms) {
@@ -67,6 +68,8 @@ export async function writeLibraryIndexes(dist, library, languages, env = proces
         ...details,
       }];
     });
-    await writeFile(join(directory, `index.${language}.json`), JSON.stringify({ drills, labels }));
+    indexes[language] = { drills, labels };
+    await writeFile(join(directory, `index.${language}.json`), JSON.stringify(indexes[language]));
   }
+  return indexes;
 }

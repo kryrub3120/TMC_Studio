@@ -339,6 +339,12 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.90.1
         version: 2.90.1
+      '@tmc/board-svg':
+        specifier: workspace:^
+        version: link:../board-svg
+      '@tmc/core':
+        specifier: workspace:^
+        version: link:../core
     devDependencies:
       '@types/react':
         specifier: ^18.2.0

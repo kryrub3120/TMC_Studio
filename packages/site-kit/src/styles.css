@@ -112,3 +112,23 @@ html:has(.kit-filter-sheet[open]) {
     display: inline;
   }
 }
+
+.kit-drill-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body:has(.kit-drill-printable) { background: white; }
+  body:has(.kit-drill-printable) header,
+  body:has(.kit-drill-printable) footer,
+  body:has(.kit-drill-printable) nav,
+  body:has(.kit-drill-printable) main + *,
+  body:has(.kit-drill-printable) .kit-drill-controls,
+  body:has(.kit-drill-printable) .kit-drill-sidebar { display: none; }
+  body:has(.kit-drill-printable) .kit-with-bottom-bar { display: block; padding: 0; }
+  body:has(.kit-drill-printable) .kit-drill-printable { display: block; width: 100%; }
+  .kit-drill-diagram { max-width: 125mm; break-inside: avoid; print-color-adjust: exact; }
+}
