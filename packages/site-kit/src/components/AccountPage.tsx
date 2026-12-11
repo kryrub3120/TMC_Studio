@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { loginPath, useSiteAuth } from '../auth';
+import { planCopy } from '../plan-copy';
 import { accountCopy } from '../account-copy';
 import { downloadAccountData, openBillingPortal, products, useMembership, type Entitlement } from '../account';
 import { useLibraryIndex } from '../library';
@@ -63,6 +64,8 @@ export function AccountPage({ site, language }: SitePageProps) {
               {new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric' }).format(new Date(session.user.created_at))}
             </p>}
           </div>
+          {ready && session && site.library === 'rondo' && <a className="kit-button kit-button-brand md:ml-auto"
+            href={pathForRoute(language, { name: 'trainingPlan', id: 'new' })}>{planCopy[language].newPlan}</a>}
         </div>
         {ready && client && session ? <AccountDetails key={session.user.id} site={site} language={language} />
           : ready && <a className="kit-button kit-button-brand mt-4" href={loginPath(language, path)}>{nav.signIn}</a>}
@@ -142,8 +145,12 @@ function SavedPanel({ language, library }: { language: SiteLanguage; library: 'r
             </p>
           </div>
         </a>
-        <button type="button" className="min-h-10 w-full border-t border-border text-sm font-semibold text-red-700 hover:bg-surface2"
-          disabled={saved.pending.has(drill.id)} onClick={() => void saved.toggle(drill.id)}>{copy.remove}</button>
+        <div className="flex border-t border-border">
+          {library === 'rondo' && <a className="inline-flex min-h-10 flex-1 items-center justify-center border-r border-border text-sm font-semibold hover:bg-surface2"
+            href={`${pathForRoute(language, { name: 'trainingPlan', id: 'new' })}?drill=${encodeURIComponent(drill.id)}`}>{planCopy[language].toPlan}</a>}
+          <button type="button" className="min-h-10 flex-1 text-sm font-semibold text-red-700 hover:bg-surface2"
+            disabled={saved.pending.has(drill.id)} onClick={() => void saved.toggle(drill.id)}>{copy.remove}</button>
+        </div>
       </li>)}
     </ul> : <p>{copy.noSaved}</p>}
   </>;
@@ -170,5 +177,8 @@ function PlansPanel({ language, library }: { language: SiteLanguage; library: 'r
   if (error) return <p role="alert">{copy.error}</p>;
   if (!plans) return <p role="status">{copy.loading}</p>;
   if (!plans.length) return <p>{copy.noPlans}</p>;
-  return <ul className="grid gap-2">{plans.map(({ id, name }) => <li className="rounded-xl border border-border bg-surface p-4 font-bold" key={id}>{name}</li>)}</ul>;
+  return <ul className="grid gap-2">{plans.map(({ id, name }) => <li className="rounded-xl border border-border bg-surface font-bold" key={id}>
+    {library === 'rondo' ? <a href={pathForRoute(language, { name: 'trainingPlan', id })} className="block p-4 hover:underline">{name}</a>
+      : <p className="p-4">{name}</p>}
+  </li>)}</ul>;
 }

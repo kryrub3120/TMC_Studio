@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { loginPath, useSiteAuth } from '../auth';
 import type { DrillPageData } from '../drill-detail';
+import { planCopy } from '../plan-copy';
 import { pathForRoute } from '../routes';
 import type { SiteLanguage } from '../types';
 
@@ -80,8 +81,14 @@ export function DrillActions({ drill, language, next, copy, unlocked }: {
     }
   }
 
+  const planUrl = (id: string) => `${pathForRoute(language, { name: 'trainingPlan', id })}?drill=${encodeURIComponent(drill.id)}`;
+
   async function addToPlan() {
     if (!client || !plan || busy) return;
+    if (drill.library === 'rondo') {
+      location.assign(planUrl(plan));
+      return;
+    }
     setBusy(true);
     setMessage('');
     const { data, error } = await client.from('training_plan_items').select('position,drill_id').eq('plan_id', plan);
@@ -115,7 +122,7 @@ export function DrillActions({ drill, language, next, copy, unlocked }: {
       </div>
       {user && unlocked && showPlans && plans && (
         <div className="mt-3 rounded-xl border border-border p-3">
-          {plans.length ? (
+          {plans.length > 0 && (
             <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
               event.preventDefault();
               void addToPlan();
@@ -129,7 +136,9 @@ export function DrillActions({ drill, language, next, copy, unlocked }: {
               </label>
               <button type="submit" className="kit-button kit-button-brand" disabled={busy || !plan}>{copy.add}</button>
             </form>
-          ) : <a className="font-semibold underline" href={`${pathForRoute(language, { name: 'account' })}#plans`}>{copy.noPlans}</a>}
+          )}
+          {drill.library === 'rondo' ? <a className="mt-2 inline-block font-semibold underline" href={planUrl('new')}>{planCopy[language].newPlan}</a>
+            : plans.length === 0 && <a className="font-semibold underline" href={`${pathForRoute(language, { name: 'account' })}#plans`}>{copy.noPlans}</a>}
         </div>
       )}
       <p className="text-sm text-muted" role="status">{message}</p>

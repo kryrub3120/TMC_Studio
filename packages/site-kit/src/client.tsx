@@ -14,7 +14,10 @@ export function hydrateSite(site: SiteConfig, container: HTMLElement, env: SiteA
   const language = languageFromPath(pathname);
   const normalize = (path: string) => path.replace(/\/$|\.html$/g, '');
   const name = kitRoutes.find((name) => normalize(pathForRoute(language, { name })) === normalize(pathname));
-  const route: SiteRoute | undefined = name && { name };
+  const localPath = pathname.replace(/^\/(pl|es)\//, '/');
+  const plan = localPath.match(/^\/account\/plans\/(new|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\/?$/i);
+  const route: SiteRoute | undefined = site.library === 'rondo' && plan
+    ? { name: 'trainingPlan', id: plan[1] } : name && { name };
   const payload = document.getElementById('site-page');
   const data = payload ? JSON.parse(payload.textContent ?? '') as { name: string; data: unknown } : undefined;
   const Page = data && site.interactivePages?.[data.name];
@@ -29,6 +32,6 @@ export function hydrateSite(site: SiteConfig, container: HTMLElement, env: SiteA
       </SiteAuthProvider>
     </StrictMode>
   );
-  if (container.hasChildNodes()) hydrateRoot(container, root);
+  if (container.hasChildNodes() && !(plan && plan[1] !== 'new')) hydrateRoot(container, root);
   else createRoot(container).render(root);
 }
