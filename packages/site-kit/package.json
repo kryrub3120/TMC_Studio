@@ -24,14 +24,16 @@
     "./tailwind-preset": "./tailwind-preset.js",
     "./styles.css": "./src/styles.css",
     "./preview.css": "./src/components/kit-preview.css",
-    "./collection-pages": "./scripts/collection-pages.mjs"
+    "./collection-pages": "./scripts/collection-pages.mjs",
+    "./print.css": "./src/print.css"
   },
   "files": [
     "dist",
     "scripts",
     "src/styles.css",
     "src/components/kit-preview.css",
-    "tailwind-preset.js"
+    "tailwind-preset.js",
+    "src/print.css"
   ],
   "scripts": {
     "build": "tsc",
@@ -51,7 +53,8 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "typescript": "^5.3.0",
-    "vitest": "^3.2.6"
+    "vitest": "^3.2.6",
+    "@types/qrcode": "^1.5.5"
   },
   "sideEffects": [
     "*.css"
@@ -59,6 +62,7 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.90.1",
     "@tmc/board-svg": "workspace:^",
-    "@tmc/core": "workspace:^"
+    "@tmc/core": "workspace:^",
+    "qrcode": "^1.5.4"
   }
 }

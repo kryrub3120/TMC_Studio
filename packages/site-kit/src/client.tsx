@@ -16,15 +16,19 @@ export function hydrateSite(site: SiteConfig, container: HTMLElement, env: SiteA
   const name = kitRoutes.find((name) => normalize(pathForRoute(language, { name })) === normalize(pathname));
   const localPath = pathname.replace(/^\/(pl|es)\//, '/');
   const plan = localPath.match(/^\/account\/plans\/(new|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\/?$/i);
-  const route: SiteRoute | undefined = site.library === 'rondo' && plan
-    ? { name: 'trainingPlan', id: plan[1] } : name && { name };
+  const printDrill = localPath.match(/^\/print\/([ra]-[0-9]{3,4})\/?$/i);
+  const printPlan = localPath.match(/^\/print\/plan\/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\/?$/i);
+  let route: SiteRoute | undefined = name && { name };
+  if (site.library === 'rondo' && plan) route = { name: 'trainingPlan', id: plan[1] };
+  if (site.library && printDrill) route = { name: 'print', code: printDrill[1] };
+  if (site.library && printPlan) route = { name: 'printPlan', id: printPlan[1] };
   const payload = document.getElementById('site-page');
   const data = payload ? JSON.parse(payload.textContent ?? '') as { name: string; data: unknown } : undefined;
   const Page = data && site.interactivePages?.[data.name];
   const page = Page && data ? <Page site={site} language={language} data={data.data} />
     : route ? <KitPage site={site} language={language} route={route} />
     : <SiteRoot site={site} language={language} />;
-  const withSaved = site.library && route?.name !== 'authCallback' && route?.name !== 'login';
+  const withSaved = site.library && route?.name !== 'authCallback' && route?.name !== 'login' && route?.name !== 'print' && route?.name !== 'printPlan';
   const root = (
     <StrictMode>
       <SiteAuthProvider client={site.login ? createSiteAuth(env) : null}>
@@ -32,6 +36,7 @@ export function hydrateSite(site: SiteConfig, container: HTMLElement, env: SiteA
       </SiteAuthProvider>
     </StrictMode>
   );
-  if (container.hasChildNodes() && !(plan && plan[1] !== 'new')) hydrateRoot(container, root);
+  const dynamic = route?.name === 'print' || route?.name === 'printPlan' || (plan && plan[1] !== 'new');
+  if (container.hasChildNodes() && !dynamic) hydrateRoot(container, root);
   else createRoot(container).render(root);
 }

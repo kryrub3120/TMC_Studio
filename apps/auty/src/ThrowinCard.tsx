@@ -189,7 +189,7 @@ export function ThrowinCard({ site, language, data }: SitePageProps & { data: un
                 <p className="mb-2 text-xs font-bold text-[#0B1220]">{drill.text.title}</p>
                 <DrillDiagram board={board} thumbnail={drill.thumbnail} library="throwin" title={copy.diagram} setupOnly />
               </div>}
-              <div className="mt-3"><DrillPrint language={language} next={next} label={copy.actions.print} unlocked={Boolean(full)} /></div>
+              <div className="mt-3"><DrillPrint language={language} label={copy.actions.print} unlocked={Boolean(full)} code={drill.code} /></div>
             </div>
             {drill.related.length > 0 && <div>
               <h2 className="mb-2 font-extrabold">{copy.related}</h2>

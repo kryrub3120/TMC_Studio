@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { loginPath, useSiteAuth } from '../auth';
 import type { DrillPageData } from '../drill-detail';
 import { planCopy } from '../plan-copy';
+import { SaveDrillButton, SaveDrillsError } from '../saved-drills';
 import { pathForRoute } from '../routes';
 import type { SiteLanguage } from '../types';
 
@@ -17,13 +18,15 @@ export interface DrillActionCopy {
   error: string;
 }
 
-export function DrillPrint({ language, next, label, unlocked }: {
-  language: SiteLanguage; next: string; label: string; unlocked: boolean;
+export function DrillPrint({ language, label, unlocked, code }: {
+  language: SiteLanguage; label: string; unlocked: boolean; code: string;
 }) {
   const { session } = useSiteAuth();
   const className = 'kit-button kit-button-dark';
-  if (!session) return <a className={className} href={loginPath(language, next)}>{label}</a>;
-  return <button type="button" className={className} disabled={!unlocked} onClick={() => window.print()}>{label}</button>;
+  const printPath = pathForRoute(language, { name: 'print', code });
+  if (!session) return <a className={className} href={loginPath(language, printPath)}>{label}</a>;
+  return unlocked ? <a className={className} href={printPath}>{label}</a>
+    : <button type="button" className={className} disabled>{label}</button>;
 }
 
 export function DrillActions({ drill, language, next, copy, unlocked }: {
@@ -31,38 +34,11 @@ export function DrillActions({ drill, language, next, copy, unlocked }: {
 }) {
   const { client, session } = useSiteAuth();
   const user = session?.user.id;
-  const [saved, setSaved] = useState<{ user: string; value: boolean }>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [showPlans, setShowPlans] = useState(false);
   const [plans, setPlans] = useState<{ id: string; name: string }[]>();
   const [plan, setPlan] = useState('');
-  const isSaved = saved?.user === user && saved?.value;
-
-  useEffect(() => {
-    if (!client || !user) return;
-    const abort = new AbortController();
-    void client.from('saved_drills').select('drill_id').eq('user_id', user).eq('drill_id', drill.id)
-      .abortSignal(abort.signal).maybeSingle().then(({ data, error }) => {
-        if (abort.signal.aborted) return;
-        if (error) setMessage(copy.error);
-        else setSaved({ user, value: Boolean(data) });
-      });
-    return () => abort.abort();
-  }, [client, user, drill.id, copy.error]);
-
-  async function toggleSave() {
-    if (!client || !user || busy) return;
-    setBusy(true);
-    setMessage('');
-    const { error } = isSaved
-      ? await client.from('saved_drills').delete().eq('user_id', user).eq('drill_id', drill.id)
-      : await client.from('saved_drills').upsert({ user_id: user, drill_id: drill.id }, { ignoreDuplicates: true });
-    if (error) setMessage(copy.error);
-    else setSaved({ user, value: !isSaved });
-    setBusy(false);
-  }
-
   async function openPlans() {
     if (!client || !user || busy) return;
     setShowPlans(!showPlans);
@@ -109,16 +85,11 @@ export function DrillActions({ drill, language, next, copy, unlocked }: {
   return (
     <div className="kit-drill-controls">
       <div className="flex flex-wrap gap-2">
-        <DrillPrint language={language} next={next} label={copy.print} unlocked={unlocked} />
-        {user ? <>
-          <button type="button" className="kit-button kit-button-outline" aria-pressed={Boolean(isSaved)}
-            disabled={busy || saved?.user !== user} onClick={() => void toggleSave()}>{isSaved ? copy.saved : copy.save}</button>
-          <button type="button" className="kit-button kit-button-outline" aria-expanded={showPlans}
-            disabled={busy || !unlocked} onClick={() => void openPlans()}>{copy.plan}</button>
-        </> : <>
-          <a className="kit-button kit-button-outline" href={login}>{copy.save}</a>
-          <a className="kit-button kit-button-outline" href={login}>{copy.plan}</a>
-        </>}
+        <DrillPrint language={language} label={copy.print} unlocked={unlocked} code={drill.code} />
+        <div className="relative"><SaveDrillButton id={drill.id} language={language} /></div>
+        {user ? <button type="button" className="kit-button kit-button-outline" aria-expanded={showPlans}
+          disabled={busy || !unlocked} onClick={() => void openPlans()}>{copy.plan}</button>
+          : <a className="kit-button kit-button-outline" href={login}>{copy.plan}</a>}
       </div>
       {user && unlocked && showPlans && plans && (
         <div className="mt-3 rounded-xl border border-border p-3">
@@ -141,6 +112,7 @@ export function DrillActions({ drill, language, next, copy, unlocked }: {
             : plans.length === 0 && <a className="font-semibold underline" href={`${pathForRoute(language, { name: 'account' })}#plans`}>{copy.noPlans}</a>}
         </div>
       )}
+      <SaveDrillsError language={language} />
       <p className="text-sm text-muted" role="status">{message}</p>
     </div>
   );

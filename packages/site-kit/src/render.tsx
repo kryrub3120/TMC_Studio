@@ -1,5 +1,7 @@
 import { StrictMode, type ReactNode } from 'react';
 import { AuthCallback, LoginPage } from './components/LoginPage';
+import { PrintPage } from './components/PrintPage';
+import { printCopy } from './print-copy';
 import { TrainingPlanPage } from './components/TrainingPlanPage';
 import { planCopy } from './plan-copy';
 import { AccountPage } from './components/AccountPage';
@@ -49,6 +51,10 @@ export function KitPage({ site, language, route }: {
   if (site.library === 'rondo' && route.name === 'trainingPlan' && 'id' in route) {
     return <TrainingPlanPage site={site} language={language} id={route.id} />;
   }
+  if (site.library && route.name === 'print') return <PrintPage site={site} language={language} route={route} />;
+  if (site.library && route.name === 'printPlan') {
+    return <PrintPage site={site} language={language} route={{ name: 'printPlan', id: route.id }} />;
+  }
   if (route.name === 'premium') return <PricingPage site={site} language={language} />;
   if (route.name === 'notFound') {
     const NotFound = site.notFound ?? NotFoundPage;
@@ -77,6 +83,7 @@ export function getPrerenderPages(site: SiteConfig, entries: readonly PageTransl
   const account: PageTranslations = {};
   const callback: PageTranslations = {};
   const plan: PageTranslations = {};
+  const print: PageTranslations = {};
   for (const language of SITE_LANGUAGES) {
     home[language] = {
       route: { name: 'home' },
@@ -101,11 +108,17 @@ export function getPrerenderPages(site: SiteConfig, entries: readonly PageTransl
           title: `${planCopy[language].newPlan} · ${site.name}`, description: planCopy[language].timeline,
         };
       }
+      if (site.library) {
+        print[language] = {
+          route: { name: 'print', code: 'card' },
+          title: `${printCopy[language].card} · ${site.name}`, description: printCopy[language].card,
+        };
+      }
       if (language === 'en') callback.en = { route: { name: 'authCallback' }, title: copy.callbackTitle, description: copy.body };
     }
   }
 
-  return [home, premium, login, account, callback, plan, ...entries].flatMap((translations) => {
+  return [home, premium, login, account, callback, plan, print, ...entries].flatMap((translations) => {
     const publicRoutes = Object.fromEntries(SITE_LANGUAGES.flatMap((language) => {
       const route = translations[language]?.route;
       return route && isIndexableRoute(route) ? [[language, route]] : [];
