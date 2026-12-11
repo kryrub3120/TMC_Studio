@@ -31,6 +31,7 @@ export function StoreAbout({ site, language }: SitePageProps) {
   const copy = aboutCopy[language];
   const home = pathForRoute(language, { name: 'home' });
   const mailto = `mailto:${CONTACT_EMAIL}`;
+  const [organisation, email, message, send, note] = copy.trainingForm;
   return (
     <StoreFrame site={site} language={language} route={{ name: 'about' }}>
       <section className="store-dark about-hero" itemScope itemType="https://schema.org/Person">
@@ -105,10 +106,14 @@ export function StoreAbout({ site, language }: SitePageProps) {
             <h2>{copy.trainingTitle}</h2>
             <p>{copy.trainingBody}</p>
           </div>
-          <div className="training-contact">
-            <a className="kit-button kit-button-brand" href={mailto}>{copy.invite}</a>
-            <a href={mailto}>{CONTACT_EMAIL}</a>
-          </div>
+          <form className="training-contact" action={mailto} method="get" data-training-contact>
+            <label>{organisation}<input name="subject" required /></label>
+            <label>{email}<input name="email" type="email" autoComplete="email" required /></label>
+            <label>{message}<textarea name="body" rows={3} required /></label>
+            <button type="submit" className="kit-button kit-button-brand">{send}</button>
+            <p>{note} <a href={mailto}>{CONTACT_EMAIL}</a></p>
+          </form>
+          <script src="/training-contact.js" defer />
         </div>
       </section>
     </StoreFrame>

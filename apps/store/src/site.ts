@@ -200,6 +200,7 @@ export const aboutCopy = {
     bioTags: ['Licencja UEFA A', 'Doktor nauk o kulturze fizycznej, AWF Wrocław', 'Wykładowca Szkoły Trenerów PZPN (kurs Trener Analityk)', 'Założyciel działu analiz Akademii Śląska Wrocław', 'Hiszpański i angielski'],
     researchShort: 'W badaniach zajmuję się rozwojem i selekcją młodych zawodników, w tym efektem daty urodzenia.',
     homeProducts: 'Zobacz narzędzia',
+    trainingForm: ['Klub lub organizacja', 'E-mail', 'Czego potrzebujesz?', 'Wyślij zapytanie', 'Formularz otworzy szkic wiadomości w Twojej poczcie.'],
   },
   en: {
     degree: 'Dr', intro: 'I am a UEFA A licensed coach, analyst and PhD graduate of Wrocław University of Health and Sport Sciences. I have worked in academies and coaching staffs in Poland and Spain. Tactics Made Clear builds the tools I needed myself: simple, clear and ready for the pitch.',
@@ -225,6 +226,7 @@ export const aboutCopy = {
     bioTags: ['UEFA A licence', 'PhD in physical culture sciences, AWF Wrocław', 'PZPN Coaching School lecturer (Coach Analyst course)', 'Founded Śląsk Wrocław Academy’s analysis department', 'Spanish and English'],
     researchShort: 'I study the development and selection of young players, including the relative age effect.',
     homeProducts: 'Explore the tools',
+    trainingForm: ['Club or organisation', 'Email', 'What do you need?', 'Send an enquiry', 'The form opens a draft in your email app.'],
   },
   es: {
     degree: 'Dr.', intro: 'Entrenador con licencia UEFA A, analista y doctor por la Universidad de Ciencias de la Salud y del Deporte de Breslavia. He trabajado en canteras y cuerpos técnicos de Polonia y España. Tactics Made Clear reúne las herramientas que yo necesitaba: sencillas, claras y listas para el campo.',
@@ -250,6 +252,7 @@ export const aboutCopy = {
     bioTags: ['Licencia UEFA A', 'Doctor en ciencias de la cultura física, AWF Wrocław', 'Docente de la Escuela de Entrenadores de la PZPN (curso de Entrenador Analista)', 'Fundador del departamento de análisis de la Academia del Śląsk Wrocław', 'Español e inglés'],
     researchShort: 'Estudio el desarrollo y la selección de jóvenes futbolistas, incluido el efecto de la edad relativa.',
     homeProducts: 'Ver las herramientas',
+    trainingForm: ['Club u organización', 'Correo electrónico', '¿Qué necesitas?', 'Enviar consulta', 'El formulario abre un borrador en tu aplicación de correo.'],
   },
 };
 
