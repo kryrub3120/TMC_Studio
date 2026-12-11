@@ -19,9 +19,10 @@ export interface PrerenderPage {
 }
 
 export function SiteRoot({ site, language }: { site: SiteConfig; language: SiteLanguage }) {
+  const Home = site.home ?? SiteHome;
   return (
     <StrictMode>
-      <SiteHome site={site} language={language} />
+      <Home site={site} language={language} />
     </StrictMode>
   );
 }

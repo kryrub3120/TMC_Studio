@@ -11,6 +11,7 @@
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { buildRedirects, buildRobots, buildSitemap, escapeMarkup as escapeHtml } from './seo.mjs';
+import { writeLibraryIndexes } from './library-index.mjs';
 import { loadSlugAliases } from './slug-aliases.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -38,7 +39,7 @@ export function buildSeoHead(site, page) {
     <!-- site-seo-end -->`;
 }
 
-export async function prerender(appDirUrl) {
+export async function prerender(appDirUrl, { library } = {}) {
   const appDir = fileURLToPath(appDirUrl);
   const distDir = join(appDir, 'dist');
   const ssrDir = join(appDir, 'dist-ssr');
@@ -48,6 +49,7 @@ export async function prerender(appDirUrl) {
     PRIVATE_PATHS, pageTranslations = [],
   } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
+  if (library) await writeLibraryIndexes(distDir, library, SITE_LANGUAGES);
   const pages = getPrerenderPages(site, pageTranslations);
   const knownPaths = new Set(['/404.html']);
   const aliases = pages.some(({ route }) => route.name === 'rondo' || route.name === 'throwIn')

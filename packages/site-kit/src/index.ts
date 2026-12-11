@@ -11,3 +11,4 @@ export * from './pricing';
 export { SiteHome } from './components/SiteHome';
 export { SiteRoot, KitPage, getPrerenderPages, type PrerenderPage, type PageTranslations } from './render';
 export { hydrateSite } from './client';
+export * from './library';

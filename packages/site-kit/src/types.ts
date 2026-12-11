@@ -1,3 +1,5 @@
+import type { ComponentType } from 'react';
+
 export const SITE_LANGUAGES = ['en', 'pl', 'es'] as const;
 
 export type SiteLanguage = (typeof SITE_LANGUAGES)[number];
@@ -120,4 +122,5 @@ export interface SiteConfig {
   logoMark: string;
   contactEmail: string;
   copy: Record<SiteLanguage, SiteCopy>;
+  home?: ComponentType<{ site: SiteConfig; language: SiteLanguage }>;
 }

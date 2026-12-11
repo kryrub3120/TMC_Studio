@@ -20,3 +20,25 @@
   --color-accent-text: #FF8A57;
   --color-accent-ink: #0B1220;
 }
+
+.rondo-hero {
+  background: linear-gradient(var(--site-accent-soft), var(--color-bg));
+}
+
+.rondo-pitch {
+  background: repeating-linear-gradient(#2d8a3e 0 20%, #288334 20% 40%);
+}
+
+.rondo-marker {
+  position: absolute;
+  width: 7%;
+  aspect-ratio: 1;
+  border: 2px solid #0b1220;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.rondo-defender {
+  border-color: #fff;
+  background: #0b1220;
+}

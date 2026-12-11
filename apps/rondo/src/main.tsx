@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { hydrateSite } from '@tmc/site-kit';
-import { site } from './site';
+import { site } from './config';
 import './index.css';
 
 const container = document.getElementById('root');

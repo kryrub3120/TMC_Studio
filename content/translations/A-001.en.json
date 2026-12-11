@@ -1,0 +1,70 @@
+{
+  "code": "A-001",
+  "locale": "en",
+  "title": "High throw A1 – 10 lays off to overlapping 2",
+  "summary": "Long throw in the attacking third: 10 lays the ball off first time to the onrushing full-back 2, who drives a low cross.",
+  "description": "1) 7 moves away from the thrower. 2) 10 drops to receive. 3) Throw. 4) 2 runs into free space. 5) 10 lays off first time to 2. 6) 2 drives a low cross between 5 and 11 m. 7) 9, 11, 7 attack the cross. 8) 10 covers 2; 6 and 8 for the second ball.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "7 moves away from the thrower."
+    },
+    {
+      "n": 2,
+      "body": "10 drops to receive."
+    },
+    {
+      "n": 3,
+      "body": "Throw."
+    },
+    {
+      "n": 4,
+      "body": "2 runs into free space."
+    },
+    {
+      "n": 5,
+      "body": "10 lays off first time to 2."
+    },
+    {
+      "n": 6,
+      "body": "2 drives a low cross between 5 and 11 m."
+    },
+    {
+      "n": 7,
+      "body": "9, 11, 7 attack the cross."
+    },
+    {
+      "n": 8,
+      "body": "10 covers 2; 6 and 8 for the second ball."
+    }
+  ],
+  "setup": "7 – corner of the box; 10 – where the arc meets the box; 9 – where the arc meets the box (far post); 11 – corner of the box (far post); 6 and 8 – second ball",
+  "roles": [
+    {
+      "no": "7",
+      "task": "corner of the box"
+    },
+    {
+      "no": "10",
+      "task": "where the arc meets the box"
+    },
+    {
+      "no": "9",
+      "task": "where the arc meets the box (far post)"
+    },
+    {
+      "no": "11",
+      "task": "corner of the box (far post)"
+    },
+    {
+      "no": "6 i 8",
+      "task": "second ball"
+    }
+  ],
+  "signal": "Ball held high above the head with both hands",
+  "safety": "6 and 8 for the second ball; 10 covers 2",
+  "tags": [
+    "second ball",
+    "finishing"
+  ]
+}

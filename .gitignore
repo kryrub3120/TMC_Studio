@@ -25,6 +25,7 @@ pnpm-debug.log*
 # Environment
 .env
 .env.local
+.env.content
 .env.*.local
 .env.*.bak
 *.env.bak
