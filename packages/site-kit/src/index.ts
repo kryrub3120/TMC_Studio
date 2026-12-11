@@ -13,5 +13,6 @@ export { SiteRoot, KitPage, getPrerenderPages, type PrerenderPage, type PageTran
 export { hydrateSite } from './client';
 export * from './library';
 export { loginPath, useSiteAuth } from './auth';
+export { SaveDrillButton, SaveDrillsError } from './saved-drills';
 export * from './drill-detail';
 export { DrillActions, DrillPrint, type DrillActionCopy } from './components/DrillActions';

@@ -41,6 +41,7 @@ interface SiteChromeProps {
   /** Route of the page inside the chrome, used for the language switcher and `aria-current`. */
   route: SiteRoute;
   children: ReactNode;
+  showStudioBanner?: boolean;
   languages?: LanguageLinks;
   libraryLinks?: SiteLink[];
 }
@@ -49,7 +50,7 @@ interface SiteChromeProps {
  * Header, footer and phone bottom bar shared by every page that is not the home
  * page. The home page keeps its own layout until it is rebuilt in C4-1/C4-8.
  */
-export function SiteChrome({ site, language, route, children, languages = languageLinksFor(route), libraryLinks = [] }: SiteChromeProps) {
+export function SiteChrome({ site, language, route, children, languages = languageLinksFor(route), libraryLinks = [], showStudioBanner = true }: SiteChromeProps) {
   const copy = site.copy[language];
   const nav = copy.nav;
   const home = pathForLanguage(language);
@@ -102,13 +103,13 @@ export function SiteChrome({ site, language, route, children, languages = langua
         }}
       />
       <main>{children}</main>
-      <DrawnInStudio
+      {showStudioBanner && <DrawnInStudio
         site={site}
         language={language}
         title={nav.studioTitle}
         body={nav.studioBody}
         linkLabel={nav.openStudio}
-      />
+      />}
       <SiteFooter
         site={site}
         language={language}

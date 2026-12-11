@@ -29,7 +29,7 @@ export async function writeLibraryIndexes(dist, library, languages, env = proces
     : 'throwin_details!inner(zone,solution_type,players_in_action)';
   const [rows, terms] = baseUrl ? await Promise.all([
     readRows(baseUrl, key, 'drills', {
-      select: `code,access,age_groups,main_goal,extra_goals,sort_weight,thumb_path,${detail},drill_translations!inner(locale,slug,title,summary,area)`,
+      select: `id,code,access,age_groups,main_goal,extra_goals,sort_weight,thumb_path,${detail},drill_translations!inner(locale,slug,title,summary,area)`,
       library: `eq.${library}`,
       status: 'eq.ready',
       published_at: 'lte.now',
@@ -62,7 +62,7 @@ export async function writeLibraryIndexes(dist, library, languages, env = proces
         zone: row.throwin_details.zone, type: row.throwin_details.solution_type, players: row.throwin_details.players_in_action,
       };
       return [{
-        code: row.code, access: row.access, ages: row.age_groups, goal: row.main_goal,
+        id: row.id, code: row.code, access: row.access, ages: row.age_groups, goal: row.main_goal,
         extraGoals: row.extra_goals, weight: row.sort_weight, thumbnail,
         slug: text.slug, title: text.title, summary: text.summary, area: text.area,
         ...details,

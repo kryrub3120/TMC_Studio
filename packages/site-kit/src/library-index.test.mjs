@@ -7,7 +7,7 @@ import { writeLibraryIndexes } from '../scripts/library-index.mjs';
 it('builds localized indexes from public metadata and omits unavailable translations', async () => {
   const dist = await mkdtemp(join(tmpdir(), 'tmc-index-'));
   const drill = {
-    code: 'R-001', access: 'premium', age_groups: ['u12_u13'], main_goal: 'possession',
+    id: 'test-drill-id', code: 'R-001', access: 'premium', age_groups: ['u12_u13'], main_goal: 'possession',
     extra_goals: [], sort_weight: 1, thumb_path: 'rondo/R-001/premium-example.svg',
     rondo_details: { format: '4v2', players: 6, rondo_type: 'classic' },
     drill_translations: [{ locale: 'pl', slug: 'rondo', title: 'Rondo', summary: 'Zajawka', area: null }],
@@ -32,7 +32,7 @@ it('builds localized indexes from public metadata and omits unavailable translat
     const load = async (locale) => JSON.parse(await readFile(join(dist, 'data', `index.${locale}.json`), 'utf8'));
     const polish = await load('pl');
     expect(polish.drills).toEqual([expect.objectContaining({
-      code: 'R-001', access: 'premium', slug: 'rondo', type: 'classic', players: 6,
+      id: 'test-drill-id', code: 'R-001', access: 'premium', slug: 'rondo', type: 'classic', players: 6,
       thumbnail: 'https://test.example/storage/v1/object/public/content-thumbs/rondo/R-001/premium-example.svg',
     })]);
     expect(polish.drills[0]).not.toHaveProperty('board_document');

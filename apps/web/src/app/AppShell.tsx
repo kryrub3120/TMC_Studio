@@ -306,6 +306,14 @@ export function AppShell() {
     const cycle = params.get('cycle');
     const source = params.get('source');
     const formation = params.get('formation');
+    const openProfile = params.get('settings') === 'profile';
+
+    if (openProfile) {
+      setSettingsInitialTab('profile');
+      setSettingsModalOpen(true);
+      params.delete('settings');
+    }
+
 
     if (source) {
       if (formation && getFormationIds().includes(formation)) {
@@ -325,7 +333,7 @@ export function AppShell() {
       params.delete('cycle');
     }
 
-    if (source || upgrade === 'pro' || upgrade === 'team') {
+    if (source || openProfile || upgrade === 'pro' || upgrade === 'team') {
       const qs = params.toString();
       window.history.replaceState({}, '', window.location.pathname + (qs ? `?${qs}` : ''));
     }

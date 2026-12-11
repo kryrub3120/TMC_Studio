@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  loginPath, useSiteAuth, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
+  loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
   pathForRoute, tmcStudioUrl, useLibraryIndex, useLibraryQuery,
   type LibraryDrill, type SiteConfig, type SiteLanguage,
 } from '@tmc/site-kit';
@@ -154,11 +154,12 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
               </select>
             </div>
           </div>
+          <SaveDrillsError language={language} />
           <div aria-live="polite">
             {results.length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {results.map((drill) => (
-                  <DrillCard key={drill.code} title={drill.title} href={path({ name: 'rondo', slug: drill.slug })}
+                  <DrillCard key={drill.code} savedDrill={{ id: drill.id, language }} title={drill.title} href={path({ name: 'rondo', slug: drill.slug })}
                     diagram={drill.thumbnail ? <img src={drill.thumbnail} alt="" loading="lazy" width="600" height="420" /> : <HeroPitch />}
                     tags={[drill.format ?? '', labels.rondo_type?.[drill.type] ?? ''].filter(Boolean)}
                     facts={facts(drill)} premiumLabel={drill.access === 'premium' ? copy.premium : undefined} />
