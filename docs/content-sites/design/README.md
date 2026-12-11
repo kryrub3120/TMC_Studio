@@ -20,6 +20,19 @@ truth; re-export if an artboard changes.
 | Legal pages (Prawne) | [Prawne.png](Prawne.png) | [Prawne-m.png](Prawne-m.png) |
 | Store account and payments (S-Konto) | [S-Konto.png](S-Konto.png) | — |
 | After purchase (S-Sukces) | [S-Sukces.png](S-Sukces.png) | — |
+| Store account, phone (S-Konto-m) | — | [S-Konto-m.png](S-Konto-m.png) |
+| Store 404 (S-404) | [S-404.png](S-404.png) | — |
+| E-book page (S-Ebook) | [S-Ebook.png](S-Ebook.png) | [S-Ebook-m.png](S-Ebook-m.png) |
+| Premium rondo card with paywall (R-Premium) | [R-Premium.png](R-Premium.png) | — |
+| Premium throw-in card with paywall (T-Premium) | [T-Premium.png](T-Premium.png) | — |
+| Rondo library with filters (R-Biblioteka) | [R-Biblioteka.png](R-Biblioteka.png) | [R-Biblioteka-m.png](R-Biblioteka-m.png) |
+| Throw-in zone page (T-Strefa) | [T-Strefa.png](T-Strefa.png) | [T-Strefa-m.png](T-Strefa-m.png) |
+| Training plan (R-Plan, T-Plan) | [R-Plan.png](R-Plan.png), [T-Plan.png](T-Plan.png) | [R-Plan-m.png](R-Plan-m.png), [T-Plan-m.png](T-Plan-m.png) |
+| Printable A4 card (R-Druk, T-Druk) | [R-Druk.png](R-Druk.png), [T-Druk.png](T-Druk.png) | — |
+| Collections list and collection (R-Kolekcje, R-Kolekcja) | [R-Kolekcje.png](R-Kolekcje.png), [R-Kolekcja.png](R-Kolekcja.png) | — |
+| Blog list (R-Blog, T-Blog) | [R-Blog.png](R-Blog.png), [T-Blog.png](T-Blog.png) | — |
+| Article (R-Artykul, T-Artykul) | [R-Artykul.png](R-Artykul.png), [T-Artykul.png](T-Artykul.png) | [R-Artykul-m.png](R-Artykul-m.png) |
+| Transactional e-mails (Emaile) | [Emaile.png](Emaile.png) | — |
 
 Colours, logo and copy rules: `docs/CONTENT_SITES.md` and `brand/README.md`.
 Data on the screens is sample data except R-001 (from the sheet).
