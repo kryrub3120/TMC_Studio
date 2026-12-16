@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  DrillActions, DrillDiagram, DrillPrint, DrillVideo, SiteChrome, drillStudioUrl, loginPath,
+  CheckoutButton, useCheckoutReturn, DrillActions, DrillDiagram, DrillPrint, DrillVideo, SiteChrome, drillStudioUrl, loginPath,
   pathForRoute, priceFor, useDrillContent, useSiteAuth,
   type DrillPageData, type SitePageProps,
 } from '@tmc/site-kit';
@@ -23,7 +23,8 @@ export function RondoCard({ site, language, data }: SitePageProps & { data: unkn
   const [step, setStep] = useState(0);
   const [retry, setRetry] = useState(0);
   const { session } = useSiteAuth();
-  const state = useDrillContent(drill, language, retry);
+  const checkout = useCheckoutReturn(language, 'rondo_premium');
+  const state = useDrillContent(drill, language, retry, checkout.active);
   const full = state.full;
   const body = full?.body;
   const board = full?.board;
@@ -54,6 +55,7 @@ export function RondoCard({ site, language, data }: SitePageProps & { data: unkn
         { label: nav.library, href: libraryPath },
         { label: kit.browse, href: pathForRoute(language, { name: 'collections' }) },
       ]}>
+      {checkout.banner}
       <div className="site-container py-5 sm:py-8">
         <nav className="mb-4 text-sm text-muted" aria-label={nav.navigation}>
           <a href={libraryPath} className="underline">{nav.library}</a>
@@ -136,7 +138,9 @@ export function RondoCard({ site, language, data }: SitePageProps & { data: unkn
                 <div className="space-y-2 rounded-xl bg-[#152034] p-4">
                   <p className="text-sm text-slate-300">{pricing.library.name}</p>
                   <p><strong className="text-2xl">{priceFor('library', 'monthly', language)}</strong> {pricing.perMonth}</p>
-                  <a className="kit-button kit-button-brand w-full" href={pathForRoute(language, { name: 'premium' })}>{nav.seePremium}</a>
+                  <CheckoutButton language={language} product="rondo_premium" cycle="monthly"
+                    className="kit-button kit-button-brand w-full" disabled={checkout.pending || state.status !== 'locked'} />
+                  <a className="block rounded-md py-2 text-center text-sm underline" href={pathForRoute(language, { name: 'premium' })}>{nav.seePremium}</a>
                   {!session && <a className="block rounded-md py-2 text-center text-sm underline" href={loginPath(language, next)}>{nav.signIn}</a>}
                   {state.status === 'error' && <button className="kit-button kit-button-outline w-full bg-white text-[#0B1220]" type="button"
                     onClick={() => setRetry(retry + 1)}>{copy.retry}</button>}

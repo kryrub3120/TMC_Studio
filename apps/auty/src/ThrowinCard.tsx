@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  DrillActions, DrillDiagram, DrillPrint, DrillVideo, SiteChrome, drillStudioUrl, loginPath,
+  CheckoutButton, useCheckoutReturn, DrillActions, DrillDiagram, DrillPrint, DrillVideo, SiteChrome, drillStudioUrl, loginPath,
   pathForRoute, priceFor, useDrillContent, useSiteAuth,
   type DrillPageData, type SitePageProps,
 } from '@tmc/site-kit';
@@ -26,7 +26,8 @@ export function ThrowinCard({ site, language, data }: SitePageProps & { data: un
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [retry, setRetry] = useState(0);
-  const state = useDrillContent(drill, language, retry);
+  const checkout = useCheckoutReturn(language, 'throwin_premium');
+  const state = useDrillContent(drill, language, retry, checkout.active);
   const full = state.full;
   const body = full?.body;
   const board = full?.board;
@@ -72,6 +73,7 @@ export function ThrowinCard({ site, language, data }: SitePageProps & { data: un
       languages={Object.fromEntries(Object.entries(drill.slugs).map(([locale, slug]) => [
         locale, pathForRoute(locale as typeof language, { name: 'throwIn', slug }),
       ]))}>
+      {checkout.banner}
       <div className="site-container py-5 sm:py-8">
         <nav className="mb-4 text-sm text-muted" aria-label={nav.navigation}>
           <a className="underline" href={zonesPath}>{nav.library}</a>
@@ -174,7 +176,9 @@ export function ThrowinCard({ site, language, data }: SitePageProps & { data: un
                 <div className="space-y-2 rounded-xl bg-[#152034] p-4">
                   <p className="text-sm text-slate-300">{pricing.library.name}</p>
                   <p><strong className="text-2xl">{priceFor('library', 'monthly', language)}</strong> {pricing.perMonth}</p>
-                  <a className="kit-button kit-button-brand w-full" href={pathForRoute(language, { name: 'premium' })}>{nav.seePremium}</a>
+                  <CheckoutButton language={language} product="throwin_premium" cycle="monthly"
+                    className="kit-button kit-button-brand w-full" disabled={checkout.pending || state.status !== 'locked'} />
+                  <a className="block rounded-md py-2 text-center text-sm underline" href={pathForRoute(language, { name: 'premium' })}>{nav.seePremium}</a>
                   {!session && <a className="block rounded-md py-2 text-center text-sm underline" href={loginPath(language, next)}>{nav.signIn}</a>}
                   {state.status === 'error' && <button className="kit-button kit-button-outline w-full bg-white text-[#0B1220]" type="button"
                     onClick={() => setRetry(retry + 1)}>{copy.retry}</button>}
