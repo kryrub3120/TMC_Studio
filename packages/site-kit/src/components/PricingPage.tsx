@@ -1,6 +1,9 @@
+import { useState } from 'react';
+import { CheckoutButton, useCheckoutReturn } from './Checkout';
+import type { Entitlement } from '../account';
 import { loginPath, useSiteAuth } from '../auth';
 import { pathForRoute } from '../routes';
-import { priceFor, yearlySavingPercent } from '../pricing';
+import { priceFor, yearlySavingPercent, type PricingCycle } from '../pricing';
 import type { PricingPlanCopy, SiteConfig, SiteLanguage } from '../types';
 import { SiteChrome } from './SiteChrome';
 import { SiteIcon } from './SiteIcon';
@@ -23,6 +26,11 @@ interface PricingPageProps {
 export function PricingPage({ site, language }: PricingPageProps) {
   const copy = site.copy[language].pricing;
   const { session } = useSiteAuth();
+  const [cycle, setCycle] = useState<PricingCycle>('monthly');
+  const library = site.library === 'throwin' ? 'throwin_premium' : 'rondo_premium';
+  const otherLibrary = library === 'rondo_premium' ? 'throwin_premium' : 'rondo_premium';
+  const checkout = useCheckoutReturn(language, library);
+  const payment = { language, cycle, disabled: checkout.pending };
   if (!copy) return null;
   const actionHref = session
     ? pathForRoute(language, { name: 'account' })
@@ -32,6 +40,7 @@ export function PricingPage({ site, language }: PricingPageProps) {
 
   return (
     <SiteChrome site={site} language={language} route={{ name: 'premium' }}>
+      {checkout.banner}
       <div className="kit-pricing">
         <section className="bg-[linear-gradient(var(--site-accent-soft),var(--color-bg))]">
           <div className="site-container py-10 md:py-14">
@@ -58,7 +67,8 @@ export function PricingPage({ site, language }: PricingPageProps) {
                     name="billing-cycle"
                     id={`cycle-${option}`}
                     value={option}
-                    defaultChecked={option === 'monthly'}
+                    checked={cycle === option}
+                    onChange={() => setCycle(option)}
                     className="sr-only"
                   />
                   {option === 'monthly' ? copy.monthly : copy.yearly}
@@ -77,7 +87,7 @@ export function PricingPage({ site, language }: PricingPageProps) {
               plan={copy.library}
               price={priceFor('library', 'monthly', language)}
               yearlyPrice={priceFor('library', 'yearly', language)}
-              href={actionHref}
+              checkout={{ ...payment, product: library }}
               tone="brand"
               badge={copy.libraryBadge}
             />
@@ -85,14 +95,14 @@ export function PricingPage({ site, language }: PricingPageProps) {
               plan={copy.otherLibrary}
               price={priceFor('library', 'monthly', language)}
               yearlyPrice={priceFor('library', 'yearly', language)}
-              href={actionHref}
+              checkout={{ ...payment, product: otherLibrary }}
               tone="plain"
             />
             <PlanCard
               plan={copy.pass}
               price={priceFor('pass', 'monthly', language)}
               yearlyPrice={priceFor('pass', 'yearly', language)}
-              href={actionHref}
+              checkout={{ ...payment, product: 'pass' }}
               tone="dark"
               badge={copy.passBadge}
               note={copy.yearlyHint.replace('{percent}', String(passSaving))}
@@ -130,7 +140,8 @@ interface PlanCardProps {
   plan: PricingPlanCopy;
   price: string;
   yearlyPrice?: string;
-  href: string;
+  href?: string;
+  checkout?: { language: SiteLanguage; product: Entitlement['product']; cycle: PricingCycle; disabled: boolean };
   tone: 'plain' | 'brand' | 'dark';
   badge?: string;
   note?: string;
@@ -150,7 +161,7 @@ const TONE: Record<PlanCardProps['tone'], { card: string; button: string; muted:
   },
 };
 
-function PlanCard({ plan, price, yearlyPrice, href, tone, badge, note }: PlanCardProps) {
+function PlanCard({ plan, price, yearlyPrice, href, checkout, tone, badge, note }: PlanCardProps) {
   const styles = TONE[tone];
   return (
     <article className={`flex min-w-0 flex-col rounded-xl border p-5 ${styles.card}`}>
@@ -177,7 +188,9 @@ function PlanCard({ plan, price, yearlyPrice, href, tone, badge, note }: PlanCar
           </li>
         ))}
       </ul>
-      <a href={href} className={`kit-button mt-5 w-full ${styles.button}`}>{plan.cta}</a>
+      {checkout
+        ? <CheckoutButton {...checkout} className={`kit-button mt-5 w-full ${styles.button}`} />
+        : <a href={href} className={`kit-button mt-5 w-full ${styles.button}`}>{plan.cta}</a>}
     </article>
   );
 }
