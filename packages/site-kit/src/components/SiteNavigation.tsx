@@ -172,6 +172,11 @@ export function SiteFooter({ site, language, languages, description, copyright, 
           <LanguageLinksList site={site} language={language} languages={languages} />
         </div>
       </div>
+      <div className="site-container pb-4">
+        <button type="button" className="text-sm underline" data-cookie-settings>
+          {({ en: 'Cookie settings', pl: 'Ustawienia cookies', es: 'Configurar cookies' })[language]}
+        </button>
+      </div>
     </footer>
   );
 }

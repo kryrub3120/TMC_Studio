@@ -336,6 +336,9 @@ importers:
 
   packages/site-kit:
     dependencies:
+      '@sentry/browser':
+        specifier: 10.69.0
+        version: 10.69.0
       '@supabase/supabase-js':
         specifier: ^2.90.1
         version: 2.90.1

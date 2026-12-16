@@ -54,6 +54,10 @@ export async function prerender(appDirUrl, { library, blog, drillPages: includeD
   const distDir = join(appDir, 'dist');
   const ssrDir = join(appDir, 'dist-ssr');
   const template = await readFile(join(distDir, 'index.html'), 'utf8');
+  // Static content is usable immediately. Load consent and monitoring at low
+  // priority after the content, leaving the server-rendered page untouched.
+  const staticScripts = (template.match(/<script type="module"[^>]*><\/script>/g) ?? [])
+    .map(tag => tag.replace('<script ', '<script fetchpriority="low" ')).join('');
   const {
     site, renderPrerenderPage, renderNotFoundPage, getPrerenderPages, pathForRoute, SITE_LANGUAGES,
     PRIVATE_PATHS, pageTranslations = [], buildBlogPages, blogFeedPath, postsForFeed, parseBlogPost,
@@ -81,11 +85,11 @@ export async function prerender(appDirUrl, { library, blog, drillPages: includeD
     const pageTemplate = interactive ? template : template.replace(/<script type="module"[^>]*><\/script>/g, '');
     const state = page.interactive
       ? `<script id="site-page" type="application/json">${JSON.stringify(page.interactive).replaceAll('<', '\\u003c')}</script>`
-      : '';
+      : interactive ? '' : staticScripts;
     const html = pageTemplate
       .replace('<html lang="en">', `<html lang="${page.language}">`)
       .replace(/<!-- site-seo-start -->[\s\S]*?<!-- site-seo-end -->/, () => buildSeoHead(site, page))
-      .replace('<div id="root"></div>', () => `<div id="root">${renderPrerenderPage(site, page)}</div>${state}`);
+      .replace('<div id="root"></div>', () => `<div id="root"${interactive ? '' : ' data-static'}>${renderPrerenderPage(site, page)}</div>${state}`);
     const output = page.path.endsWith('/')
       ? join(distDir, page.path.slice(1), 'index.html')
       : join(distDir, `${page.path.slice(1)}.html`);
@@ -105,8 +109,7 @@ export async function prerender(appDirUrl, { library, blog, drillPages: includeD
     <title>${escapeHtml(copy.metaTitle)}</title>
     <meta name="description" content="${escapeHtml(copy.metaDescription)}" />
     <!-- site-seo-end -->`)
-      .replace(/<script type="module"[^>]*><\/script>/g, '')
-      .replace('<div id="root"></div>', () => `<div id="root">${renderNotFoundPage(site, language)}</div>`);
+      .replace('<div id="root"></div>', () => `<div id="root" data-static>${renderNotFoundPage(site, language)}</div>`);
     const output = join(distDir, path.slice(1));
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, html);
