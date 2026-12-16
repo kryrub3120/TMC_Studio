@@ -75,9 +75,15 @@ export async function prerender(appDirUrl, { library, blog, drillPages: includeD
     : [];
   const pages = getPrerenderPages(site, [...staticPages, ...loadedPages, ...drillPages, ...blogPages]);
   const knownPaths = new Set(['/404.html']);
-  const aliases = pages.some(({ route }) => route.name === 'rondo' || route.name === 'throwIn')
+  const drillAliases = pages.some(({ route }) => route.name === 'rondo' || route.name === 'throwIn')
     ? await loadSlugAliases(site)
     : [];
+  // A renamed article keeps its old address alive: the frontmatter lists the
+  // slugs it was published under and each one becomes a 301 to the new page.
+  const blogAliases = blogPosts.flatMap((post) => post.aliases.map((oldSlug) => ({
+    locale: post.language, old_slug: oldSlug, slug: post.slug, route: 'article',
+  })));
+  const aliases = [...drillAliases, ...blogAliases];
   for (const page of pages) {
     if (knownPaths.has(page.path)) throw new Error(`Duplicate prerender path: ${page.path}`);
     knownPaths.add(page.path);

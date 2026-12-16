@@ -67,6 +67,8 @@ Konfiguracja produkcji (Supabase → Authentication):
 
 ## 3. Biblioteka, darmowe i Premium
 
+Na telefonie ikona lupy w nagłówku podstrony biblioteki prowadzi do wyszukiwarki na stronie głównej danej witryny.
+
 - Darmowe ćwiczenia są w całości dostępne **bez logowania** (opis, progresje, błędy, diagram).
 - Darmowe konto daje: zapisane ćwiczenia (`saved_drills`), plany treningu (`training_plans`,
   limit 3 plany na bibliotekę, wyzwalacz `enforce_free_plan_limit`), druk kart A4.
@@ -149,9 +151,12 @@ Wszystko w dashboardzie Stripe (konto `acct_1SnQ…`), bez API.
    - Tactics Made Clear Pass `prod_VoteK7uwy1SOcA`: miesięcznie `price_1UnFr1ANogcZdSR3d4RyY9cH`, rocznie `price_1UnFr1ANogcZdSR3dRSnbYqO`
 3. **Kod**: wpisz 6 ID cen do `CONTENT_PRICE_DETAILS_LIVE` (PR bez migracji). W tym samym PR
    rozszerz test „covers every product in both cycles” w `content-stripe-config.test.ts` na zestaw live.
+   **Gotowe w PR #85**; merge dopiero w dniu testu z punktu 7, bo merge = sprzedaż na produkcji.
 4. **Webhook live** (`tmcstudio.app/.netlify/functions/stripe-webhook`): musi słuchać wszystkich zdarzeń
    z punktu 3 wyżej, także `customer.subscription.trial_will_end` (TMC Studio wcześniej go nie
-   potrzebowało).
+   potrzebowało). Stan 2026-12-16: endpoint `we_1SnR3f…` słucha 5 zdarzeń (`checkout.session.completed`,
+   `customer.subscription.updated/deleted`, `invoice.payment_succeeded/failed`); brakuje
+   `customer.subscription.created` i `customer.subscription.trial_will_end`.
 5. **Portal klienta (live)**: dodaj 3 nowe produkty do listy produktów, na które klient może
    przełączać plan, albo zostaw tylko anulowanie. Sprawdź linki do regulaminu i prywatności
    (tacticsmadeclear.store).
@@ -216,6 +221,10 @@ Strona konta (każda witryna, `/<lang>/account`) i TMC Studio:
   `deploy-preview-<nr>--<projekt>.netlify.app`.
 - Testy: `pnpm test`, `pnpm test:functions`, `pnpm typecheck`, `pnpm lint`, `pnpm build`,
   `pnpm test:db` (RLS, pgTAP), `pnpm e2e`.
+- Wydajność i dostępność: `pnpm check:lighthouse` po `pnpm build`. Skrypt serwuje
+  zbudowane `dist/` trzech stron i sprawdza strony startowe w EN, PL i ES
+  (SEO i dostępność ≥ 95). Progi: `--threshold=95`, jedna strona: `--only=rondo`.
+  Wymaga Chrome; Lighthouse i `serve` pobiera przez `npx`, więc nie są zależnościami repo.
 
 ### Advisor bezpieczeństwa Supabase: ostrzeżenia oczekiwane
 

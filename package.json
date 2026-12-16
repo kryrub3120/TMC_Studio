@@ -20,6 +20,7 @@
     "test:functions": "pnpm --dir apps/web exec vitest --root ../.. run netlify/functions/__tests__/*.test.ts scripts/__tests__/*.test.ts",
     "content:import": "turbo run build --filter=@tmc/content-import^... && node --env-file-if-exists=.env.content --experimental-strip-types scripts/content/import.ts",
     "check:bundle-secrets": "node scripts/check-bundle-secrets.mjs",
+    "check:lighthouse": "node scripts/check-lighthouse.mjs",
     "verify": "pnpm test && pnpm test:functions && pnpm typecheck && pnpm build && pnpm lint && pnpm e2e",
     "clean": "turbo run clean && rm -rf node_modules",
     "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
@@ -32,6 +33,7 @@
     "supabase:diff": "supabase db diff",
     "e2e": "playwright test --config=e2e/playwright.config.ts",
     "e2e:ui": "playwright test --config=e2e/playwright.config.ts --ui",
+    "e2e:sites": "pnpm turbo run build --filter=@tmc/site-kit && playwright test --config=e2e/sites.config.ts",
     "e2e:site-checkout": "pnpm turbo run build --filter=@tmc/site-kit && playwright test --config=e2e/site-checkout.config.ts",
     "e2e:site-a11y": "pnpm turbo run build --filter=@tmc/site-kit && node e2e/site-a11y/build.mjs && playwright test -c e2e/site-a11y",
     "e2e:site-auth": "pnpm --filter @tmc/site-kit build && playwright test --config=e2e/site-auth.config.ts"

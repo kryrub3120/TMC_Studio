@@ -98,6 +98,10 @@ export function SiteChrome({ site, language, route, children, languages = langua
         site={site}
         language={language}
         languages={languages}
+        search={site.library ? {
+          label: copy.notFound.searchLabel,
+          href: home + (site.library === 'rondo' ? '#rondo-search' : '#throwin-search'),
+        } : undefined}
         links={links}
         navigationLabel={nav.navigation}
         account={{

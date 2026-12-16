@@ -56,3 +56,17 @@
   outline-color: #fff;
   outline-offset: -5px;
 }
+
+.kit-match-header label {
+  min-width: 0;
+  color: #cbd5e1;
+  font-weight: 500;
+}
+
+.kit-match-header input {
+  margin-top: .25rem;
+  color-scheme: dark;
+  color: #fff;
+  background: #111b2e;
+  border-color: #64748b;
+}

@@ -22,6 +22,9 @@ build/
 npm-debug.log*
 pnpm-debug.log*
 
+# Lighthouse reports from scripts/check-lighthouse.mjs
+.lighthouse/
+
 # Environment
 .env
 .env.local

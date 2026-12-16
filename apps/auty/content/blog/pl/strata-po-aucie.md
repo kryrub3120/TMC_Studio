@@ -11,7 +11,7 @@ summary:
   - "Dwóch zawodników zawsze zostaje za linią piłki."
 translations:
   en: losing-the-ball-after-a-throw-in
-  es: perder-el-balón-tras-un-saque
+  es: perder-el-balon-tras-un-saque
 ---
 
 ## Dlaczego tracimy piłkę po aucie

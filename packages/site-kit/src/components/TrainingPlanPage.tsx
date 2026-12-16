@@ -170,7 +170,7 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
 
   return <form className="mt-4" onSubmit={(event) => void save(event)}>
     <fieldset disabled={busy} className="min-w-0">
-      <div className={match ? "rounded-2xl bg-[#0B1220] p-5 text-white" : "rounded-2xl border border-border bg-surface p-4 md:p-6"}>
+      <div className={match ? "kit-match-header rounded-2xl bg-[#0B1220] p-5 text-white" : "rounded-2xl border border-border bg-surface p-4 md:p-6"}>
         <h1 className="mb-4 text-2xl font-extrabold tracking-tight">{plan.id ? (plan.name || copy.title) : match ? labels.title : copy.newPlan}</h1>
         <div className="grid gap-3 md:grid-cols-3">
           <label className="text-sm font-bold md:col-span-3">{copy.title}
