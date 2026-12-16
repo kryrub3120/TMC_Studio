@@ -30,8 +30,9 @@ for (const width of [390, 1440]) {
       const store = project.name === 'store';
       const rondo = project.name === 'rondo';
       const routes = ['', store ? 'pass/' : 'premium/', 'account'];
-      // The shared drill fixture has Polish and English translations.
-      if (!store && language !== 'es') routes.push(language === 'pl'
+      if (!store) routes.push(language === 'es'
+        ? (rondo ? 'rondos/' : 'saques/') + 'ejercicio-4v2/'
+        : language === 'pl'
         ? (rondo ? 'ronda/' : 'auty/') + 'dziadek-4v2/'
         : (rondo ? 'rondos/' : 'throw-ins/') + 'classic-4v2/');
       await page.setViewportSize({ width, height: 900 });
