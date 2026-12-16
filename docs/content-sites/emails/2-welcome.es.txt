@@ -17,4 +17,4 @@ Responde a este correo si falta algo. Leo todos los mensajes. Krystian
 --
 SPORTPREDICTOR sp. z o.o., Wroclaw
 https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=welcome&utm_content={{lang}}
-Darse de baja de novedades: {{unsubscribe_url}}
+Date de baja de las novedades: {{unsubscribe_url}}

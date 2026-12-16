@@ -60,7 +60,7 @@ export function siteLoginCopy(body: Record<SiteLanguage, string>): Record<SiteLa
       send: "Enviar enlace de acceso",
       emailSent: "Revisa tu correo y abre el enlace en este mismo navegador.",
       finePrint: "Sin contraseña. El enlace caduca en una hora. No necesitas tarjeta.",
-      consent: "Al crear una cuenta, aceptas los",
+      consent: "Al crear una cuenta, aceptas las",
       consentAnd: "y la",
       back: "Volver",
       familyTitle: "Una cuenta para todas tus herramientas",
