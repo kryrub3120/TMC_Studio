@@ -15,11 +15,21 @@ import { loadDrillPages } from './drill-pages.mjs';
 import { writeLibraryIndexes } from './library-index.mjs';
 import { loadSlugAliases } from './slug-aliases.mjs';
 import { loadBlogPosts } from './blog-posts.mjs';
+import { renderShareImage, SHARE_IMAGE } from './share-image.mjs';
 import { buildRssFeed } from './rss.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const OG_LOCALES = { en: 'en_US', pl: 'pl_PL', es: 'es_ES' };
+
+function shareTags(site, image) {
+  const url = new URL(image || SHARE_IMAGE.path, `https://${site.domain}`);
+  const dimensions = image ? '' : `
+    <meta property="og:image:width" content="${SHARE_IMAGE.width}" />
+    <meta property="og:image:height" content="${SHARE_IMAGE.height}" />`;
+  return `<meta property="og:image" content="${escapeHtml(url.href)}" />${dimensions}
+    <meta name="twitter:card" content="summary_large_image" />`;
+}
 
 export function buildSeoHead(site, page) {
   const canonical = escapeHtml(page.canonical);
@@ -43,9 +53,8 @@ export function buildSeoHead(site, page) {
     <meta property="og:description" content="${escapeHtml(page.description)}" />
     <meta property="og:site_name" content="${escapeHtml(site.name)}" />
     <meta property="og:locale" content="${OG_LOCALES[page.language]}" />
-    ${page.image ? `<meta property="og:image" content="${escapeHtml(page.image)}" />` : ''}
+    ${shareTags(site, page.image)}
     ${isArticle && page.publishedTime ? `<meta property="article:published_time" content="${escapeHtml(page.publishedTime)}" />` : ''}
-    <meta name="twitter:card" content="${page.image ? 'summary_large_image' : 'summary'}" />
     <!-- site-seo-end -->`;
 }
 
@@ -63,6 +72,7 @@ export async function prerender(appDirUrl, { library, blog, drillPages: includeD
     PRIVATE_PATHS, pageTranslations = [], buildBlogPages, blogFeedPath, postsForFeed, parseBlogPost,
   } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
+  await writeFile(join(distDir, SHARE_IMAGE.path), await renderShareImage(site));
   const indexes = library ? await writeLibraryIndexes(distDir, library, SITE_LANGUAGES) : undefined;
   const { entries: loadedPages = [], updates = {} } = loadPages ? await loadPages({ indexes }) : {};
   const staticPages = pageTranslations.map((group) => Object.fromEntries(
@@ -112,6 +122,7 @@ export async function prerender(appDirUrl, { library, blog, drillPages: includeD
       .replace('<html lang="en">', `<html lang="${language}">`)
       .replace(/<!-- site-seo-start -->[\s\S]*?<!-- site-seo-end -->/, `<!-- site-seo-start -->
     <meta name="robots" content="noindex,nofollow" />
+    ${shareTags(site)}
     <title>${escapeHtml(copy.metaTitle)}</title>
     <meta name="description" content="${escapeHtml(copy.metaDescription)}" />
     <!-- site-seo-end -->`)

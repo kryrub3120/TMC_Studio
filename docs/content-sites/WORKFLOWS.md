@@ -30,6 +30,18 @@ Wszystkie strony są prerenderowane (statyczny HTML) i ożywiane w przeglądarce
 angielski pod `/`, polski pod `/pl/`, hiszpański pod `/es/`. Strony treści pobierają
 bibliotekę z Supabase przy buildzie, więc zła `VITE_SUPABASE_URL` = nieudany deploy.
 
+### Podgląd udostępnionego linku
+
+Podczas buildu każdej z trzech witryn skrypt `packages/site-kit/scripts/share-image.mjs`
+generuje `dist/og.png` (1200×630) ze znaku SVG w `brand/`, nazwy marki z `site.wordmark`
+i lokalnej czcionki Inter 800. Nie trzeba dodawać PNG do repozytorium.
+
+Prerender wpisuje do HTML bezwzględny adres HTTPS w `og:image` oraz
+`twitter:card=summary_large_image`. Miniatura ćwiczenia lub okładka kolekcji albo artykułu
+ma pierwszeństwo. Gdy strona nie ma własnej grafiki, używa `/og.png` ze swojej domeny
+i podaje `og:image:width` oraz `og:image:height`. Wszystkie trzy języki używają tej samej
+grafiki marki.
+
 ### Nawigacja klawiaturą
 
 Jeżeli baner cookies jest widoczny, Tab najpierw przechodzi przez jego odnośnik i przyciski.

@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
@@ -9,6 +9,43 @@ import { prerender } from '../scripts/prerender.mjs';
 
 const run = promisify(execFile);
 const repo = new URL('../../../', import.meta.url);
+
+async function buildPages(app, folder, domain, options) {
+  await run('pnpm', ['exec', 'vite', 'build', '--outDir', join(folder, 'dist')], { cwd: app });
+  await run('pnpm', ['exec', 'vite', 'build', '--ssr', 'src/entry-server.tsx', '--outDir', join(folder, 'dist-ssr')], { cwd: app });
+  await prerender(pathToFileURL(folder + '/'), options);
+  const dist = join(folder, 'dist');
+  const png = await readFile(join(dist, 'og.png'));
+  expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+
+  const sitemap = await readFile(join(dist, 'sitemap.xml'), 'utf8');
+  const paths = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), ([, url]) => new URL(url).pathname);
+  expect(paths).toContain('/');
+  for (const path of paths) {
+    const file = path.endsWith('/') ? path + 'index.html' : path + '.html';
+    const html = await readFile(join(dist, file), 'utf8');
+    const images = Array.from(html.matchAll(/<meta property="og:image" content="([^"]+)"/g), match => match[1]);
+    expect(images, path).toEqual([expect.stringMatching(/^https:\/\/[^/]+\/.+/)]);
+    expect(html, path).toContain('<meta name="twitter:card" content="summary_large_image"');
+    const fallback = `https://${domain}/og.png`;
+    if (path === '/') expect(images[0]).toBe(fallback);
+    if (images[0] === fallback) {
+      expect(html, path).toContain('<meta property="og:image:width" content="1200"');
+      expect(html, path).toContain('<meta property="og:image:height" content="630"');
+    }
+  }
+}
+
+it('includes a share image on every indexed store page', async () => {
+  const app = fileURLToPath(new URL('apps/store/', repo));
+  const folder = await mkdtemp(join(app, '.prerender-test-'));
+  try {
+    await buildPages(app, folder, 'tacticsmadeclear.store');
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+}, 45000);
 
 it.each([
   { appName: 'rondo', library: 'rondo', code: 'R-001', domain: 'rondopedia.com', pl: 'pl/ronda', en: 'rondos' },
@@ -50,9 +87,8 @@ it.each([
   }));
 
   try {
-    await run('pnpm', ['exec', 'vite', 'build', '--outDir', join(folder, 'dist')], { cwd: app });
-    await run('pnpm', ['exec', 'vite', 'build', '--ssr', 'src/entry-server.tsx', '--outDir', join(folder, 'dist-ssr')], { cwd: app });
-    await prerender(pathToFileURL(folder + '/'), { library, drillPages: true });
+    await symlink(join(app, 'content'), join(folder, 'content'), 'dir');
+    await buildPages(app, folder, domain, { library, drillPages: true, blog: library });
     const read = (file) => readFile(join(folder, 'dist', file), 'utf8');
     const freeHtml = await read(`${pl}/dziadek-4v2/index.html`);
     expect(freeHtml).toContain(body.description);
@@ -66,6 +102,8 @@ it.each([
     expect(freeHtml).toContain('hreflang="x-default"');
     expect(freeHtml).not.toContain('hreflang="es"');
     const premiumHtml = await read(`${pl}/test-premium/index.html`);
+    expect(premiumHtml).toContain('<meta property="og:image" content="https://test.example/storage/v1/object/public/content-thumbs/rondo/public-preview.svg"');
+    expect(premiumHtml).not.toContain('og:image:width');
     expect(premiumHtml).toContain('Publiczna zajawka');
     expect(premiumHtml).toContain('id="site-page"');
     expect(premiumHtml).not.toMatch(new RegExp(`${secret}|board_document|coaching_points`));

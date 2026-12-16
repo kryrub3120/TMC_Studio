@@ -48,6 +48,8 @@
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
+    "@expo-google-fonts/inter": "0.4.3",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
