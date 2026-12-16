@@ -190,7 +190,11 @@ bez niego e-mail jest pomijany z wpisem w logu, a płatność czy usunięcie kon
   `ebook_rondo_50`, czas, wersję zgody `ebook-50-2026-12-v1` i SHA-256 losowego tokenu.
   Po zmianie treści zgody zmień też wersję w funkcji. Aktywny zapis pozostaje bez zmian.
 - Brak `POSTMARK_SERVER_TOKEN` lub błąd wysyłki maila 5 zwraca 503. Można ponowić zapis.
-  GET `confirm-subscription?token=…` ustawia `confirmed_at` i usuwa skrót. Link działa raz przez 48 godzin.
+- Mail 5 prowadzi do `https://tacticsmadeclear.store/<lang>/ebook/confirm?token=…` (pl, en, es).
+  GET strony nie zmienia zapisu. GET starego linku do funkcji przekierowuje na tę samą stronę.
+  Dopiero „Potwierdź zapis” wysyła POST `confirm-subscription` z polami formularza `token` i `lang`.
+  Funkcja ustawia `confirmed_at` i usuwa skrót. Token działa raz przez 48 godzin od wyrażenia zgody.
+  Nieprawidłowy, wykorzystany lub wygasły token zwraca 400.
   Do powiadomienia kwalifikują się wyłącznie rekordy z `confirmed_at` i bez `unsubscribed_at`.
 - GET `unsubscribe?token=…` ustawia `unsubscribed_at` i kasuje skrót potwierdzenia. Mail 5 wypisuje
   z listy e-booka, mail 2 ze wszystkich wcześniejszych list. Wypis nie zmienia płatności ani konta.

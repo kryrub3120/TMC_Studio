@@ -158,5 +158,9 @@ z treścią w body, więc źródłem prawdy zostaje ten katalog:
 
 `portal_url` prowadzi do strony konta witryny (`/account`), bo sesje portalu Stripe wygasają.
 Mail 5 wykorzystuje jednorazowy `confirm_url` (ważny 48 godzin) i osobny `unsubscribe_url`.
+Link potwierdzenia otwiera `https://tacticsmadeclear.store/<lang>/ebook/confirm?token=…` (pl, en, es).
+Samo otwarcie przez czytelnika lub skaner poczty nie potwierdza zapisu. Dopiero przycisk
+„Potwierdź zapis” w sklepie wysyła POST do `confirm-subscription`. Starsze linki GET do funkcji
+przekierowują na tę stronę.
 Link wypisu w mailu 2 dotyczy wszystkich dotychczasowych list. W mailu 5 obejmuje tylko e-book.
 Adresy z tokenami generują funkcje. Nie dodawaj do nich parametrów śledzących.
