@@ -11,6 +11,10 @@
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
     },
+    "./checkout-locales": {
+      "import": "./dist/checkout-locales.js",
+      "types": "./dist/checkout-locales.d.ts"
+    },
     "./legal-details": {
       "import": "./dist/legal-details.js",
       "types": "./dist/legal-details.d.ts"

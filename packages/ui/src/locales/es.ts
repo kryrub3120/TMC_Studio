@@ -1836,3 +1836,11 @@ export const es: Dictionary = {
     cta: 'Abrir la pizarra',
   },
 };
+
+export const checkout = {
+  choose: 'Elegir',
+  active: 'Premium activo',
+  pending: 'Comprobando el acceso a Premium…',
+  timeout: 'Aún no hemos podido confirmar el acceso. Actualiza la página en unos instantes.',
+  error: 'No se ha podido abrir el pago. Inténtalo de nuevo.',
+};
