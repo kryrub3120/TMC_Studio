@@ -78,9 +78,25 @@ html {
   }
 }
 
-:where(a, button, input, select, summary):focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
+/* Separate the dark ring from dark surfaces and brand fills. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #0b1220;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px white;
+}
+
+:where(input, textarea)::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+@media (max-width: 1023px) {
+  html:has(.kit-bottom-bar) {
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .kit-bottom-bar a:focus-visible {
+    outline-offset: -4px;
+  }
 }
 
 .kit-filter-sheet {
@@ -253,8 +269,13 @@ html:has(.kit-filter-sheet[open]) {
   color: #fff;
 }
 
-.blog-filter > input[type='radio']:focus-visible ~ .blog-chips label {
-  outline: 2px solid currentColor;
+#blog-tag-all:focus-visible ~ .blog-chips label[for='blog-tag-all'],
+#blog-tag-methodology:focus-visible ~ .blog-chips label[for='blog-tag-methodology'],
+#blog-tag-training:focus-visible ~ .blog-chips label[for='blog-tag-training'],
+#blog-tag-youth:focus-visible ~ .blog-chips label[for='blog-tag-youth'],
+#blog-tag-analysis:focus-visible ~ .blog-chips label[for='blog-tag-analysis'],
+#blog-tag-technique:focus-visible ~ .blog-chips label[for='blog-tag-technique'] {
+  outline: 3px solid var(--color-text);
   outline-offset: 3px;
 }
 

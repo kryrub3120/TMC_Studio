@@ -60,7 +60,7 @@ function Waitlist({ language }: { language: SiteLanguage }) {
       <fieldset disabled={status === 'busy'}>
         <legend className="font-bold">{copy.language}</legend>
         <div className="my-3 flex flex-wrap gap-2">
-          {(['pl','en','es'] as const).map(locale => <label key={locale}>
+          {(['pl','en','es'] as const).map(locale => <label key={locale} lang={locale}>
             <input className="peer sr-only" type="radio" name="locale" value={locale} defaultChecked={language === locale} required />
             <span className="block cursor-pointer rounded-full border px-3 py-2 text-sm font-bold peer-checked:bg-[#0b1220] peer-checked:text-white peer-focus-visible:ring">
               {{ pl: 'Polski', en: 'English', es: 'Español' }[locale]}

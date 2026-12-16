@@ -16,8 +16,22 @@ export function hydrateSite(site: SiteConfig, container: HTMLElement, env: SiteA
   const language = languageFromPath(pathname);
   initAnalytics(site.domain);
   void initErrors(env.VITE_SENTRY_DSN).catch(() => undefined);
-  const banner = document.body.appendChild(document.createElement('div'));
+  const banner = document.createElement('div');
+  container.before(banner);
   createRoot(banner).render(<CookieConsentBanner language={language} />);
+  // The same native disclosure is also present on non-hydrated pages.
+  container.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || !(event.target instanceof Element)) return;
+    const menu = event.target.closest<HTMLDetailsElement>('details[data-site-menu][open]');
+    if (!menu) return;
+    event.preventDefault();
+    menu.open = false;
+    menu.querySelector('summary')?.focus();
+  });
+  container.addEventListener('focusin', event => {
+    const menu = container.querySelector<HTMLDetailsElement>('details[data-site-menu][open]');
+    if (menu && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+  });
   if (container.hasAttribute('data-static')) return;
   const normalize = (path: string) => path.replace(/\/$|\.html$/g, '');
   const name = kitRoutes.find((name) => normalize(pathForRoute(language, { name })) === normalize(pathname));
