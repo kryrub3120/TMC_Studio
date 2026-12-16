@@ -12,6 +12,8 @@ summary:
 translations:
   pl: strata-po-aucie
   en: losing-the-ball-after-a-throw-in
+aliases:
+  - perder-el-balón-tras-un-saque
 ---
 
 ## Por qué perdemos el balón tras un saque

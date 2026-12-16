@@ -89,4 +89,26 @@ describe('build metadata', () => {
     expect(redirects).toBe('/pl/account /pl/account.html 200\n/es/* /es/404.html 404\n/pl/* /pl/404.html 404\n');
     expect(redirects).not.toContain('/en/*');
   });
+
+  it('redirects a renamed article from its old slug, diacritics included', () => {
+    const article = getPrerenderPages(site, [{
+      es: { route: { name: 'article', slug: 'perder-el-balon-tras-un-saque' }, title: 'Balón', description: 'Salir' },
+    }]);
+    const redirects = buildRedirects(article, [
+      { locale: 'es', old_slug: 'perder-el-balón-tras-un-saque', slug: 'perder-el-balon-tras-un-saque', route: 'article' },
+    ], pathForRoute, SITE_LANGUAGES);
+    // Both the encoded and the decoded form reach the new address.
+    expect(redirects).toContain('/es/blog/perder-el-bal%C3%B3n-tras-un-saque/ /es/blog/perder-el-balon-tras-un-saque/ 301');
+    expect(redirects).toContain('/es/blog/perder-el-balón-tras-un-saque/ /es/blog/perder-el-balon-tras-un-saque/ 301');
+  });
+
+  it('ignores an article alias that would escape its path segment', () => {
+    const article = getPrerenderPages(site, [{
+      es: { route: { name: 'article', slug: 'perder-el-balon-tras-un-saque' }, title: 'Balón', description: 'Salir' },
+    }]);
+    const redirects = buildRedirects(article, [
+      { locale: 'es', old_slug: '../login', slug: 'perder-el-balon-tras-un-saque', route: 'article' },
+    ], pathForRoute, SITE_LANGUAGES);
+    expect(redirects).not.toContain('301');
+  });
 });

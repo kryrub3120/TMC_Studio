@@ -77,6 +77,27 @@ describe('parseBlogPost', () => {
     const withoutAuthor = post.replace('author: "Krystian Rubajczyk"\n', '');
     expect(parseBlogPost(withoutAuthor, { slug: 'x', language: 'pl' }).author).toBe('Krystian Rubajczyk');
   });
+
+  it('rejects a slug that is not ASCII lowercase with hyphens', () => {
+    for (const slug of ['perder-el-balón-tras-un-saque', 'Perder-El-Balon', 'perder_el_balon', 'perder--el', '-perder', 'perder-']) {
+      expect(() => parseBlogPost(post, { slug, language: 'es' })).toThrow(/must match/);
+    }
+    expect(parseBlogPost(post, { slug: 'perder-el-balon-tras-un-saque', language: 'es' }).slug)
+      .toBe('perder-el-balon-tras-un-saque');
+  });
+
+  it('rejects a translation slug that is not ASCII lowercase with hyphens', () => {
+    const broken = post.replace('es: tercer-hombre-rondo', 'es: tercer-hombre-rondó');
+    expect(() => parseBlogPost(broken, { slug: 'gra-przez-trzeciego', language: 'pl' })).toThrow(/must match/);
+  });
+
+  it('reads the legacy slugs of a renamed article', () => {
+    const renamed = post.replace('translations:', 'aliases:\n  - stary-slug\n  - gra-przez-trzeciego\ntranslations:');
+    const parsed = parseBlogPost(renamed, { slug: 'gra-przez-trzeciego', language: 'pl' });
+    // The current slug is not repeated as its own alias.
+    expect(parsed.aliases).toEqual(['stary-slug']);
+    expect(parseBlogPost(post, { slug: 'gra-przez-trzeciego', language: 'pl' }).aliases).toEqual([]);
+  });
 });
 
 describe('renderMarkdown', () => {
