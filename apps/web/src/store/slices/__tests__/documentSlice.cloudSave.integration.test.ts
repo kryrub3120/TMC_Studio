@@ -184,7 +184,7 @@ describe('cloud save integrity', () => {
   it('reports "saved" after a successful autosave', async () => {
     const store = createTestStore();
     store.getState().markDirty();
-    await flush();
+    await vi.dynamicImportSettled();
     expect(useUIStore.getState().projectSaveStatus).toBe('unsaved');
     await runAutosave(store);
     expect(store.getState().isDirty).toBe(false);
