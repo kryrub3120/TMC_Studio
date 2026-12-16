@@ -1,0 +1,104 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`DOM-free board rendering > renders a numbered throw-in sequence on a half pitch 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 680" font-family="sans-serif" aria-hidden="true">
+<rect x="0" y="0" width="100%" height="20%" fill="#2d8a3e"/>
+<rect x="0" y="136" width="100%" height="20%" fill="#288334"/>
+<rect x="0" y="272" width="100%" height="20%" fill="#2d8a3e"/>
+<rect x="0" y="408" width="100%" height="20%" fill="#288334"/>
+<rect x="0" y="544" width="100%" height="20%" fill="#2d8a3e"/>
+<g transform="translate(700 20) rotate(90)" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="2">
+<rect width="640" height="680"/>
+<rect x="0" y="138.4" width="165" height="403.2"/>
+<rect x="0" y="248.4" width="55" height="183.2"/>
+<circle cx="110" cy="340" r="2" fill="#ffffff"/>
+<rect x="-12" y="303.4" width="12" height="73.2"/>
+</g>
+<rect x="170" y="90" width="280" height="280" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-width="3" stroke-dasharray="10 8"/>
+<path d="M334 98L440 220" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 8"/>
+<g transform="translate(440 220) rotate(49.01417569541103)" fill="#ffffff">
+<path d="M0 0 -12 -6 -12 6Z"/>
+</g>
+<circle cx="387" cy="159" r="12" fill="#0b1220" stroke="#ffffff" stroke-width="2"/>
+<text x="387" y="163.9" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">1</text>
+<path d="M230 220Q340 280 340 390" fill="none" stroke="#2b5bff" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(340 390) rotate(90)" fill="#2b5bff">
+<path d="M0 0 -12 -6 -12 6Z"/>
+</g>
+<circle cx="312.5" cy="292.5" r="12" fill="#0b1220" stroke="#ffffff" stroke-width="2"/>
+<text x="312.5" y="297.4" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">2</text>
+<g transform="translate(310 90)" opacity="1">
+<g fill="#2b5bff" stroke="#0b1220" stroke-width="3">
+<circle r="18"/>
+</g>
+<text x="0" y="6.3" fill="#0b1220" font-size="18" font-weight="bold" text-anchor="middle">7</text>
+</g>
+<g transform="translate(310 230)" opacity="1">
+<g fill="#0b1220" stroke="#ffffff" stroke-width="3">
+<circle r="18"/>
+</g>
+<text x="0" y="6.3" fill="#ffffff" font-size="18" font-weight="bold" text-anchor="middle">6</text>
+</g>
+<circle cx="334" cy="98" r="8" fill="#ffffff" stroke="#1a1a1a" stroke-width="2"/>
+</svg>"
+`;
+
+exports[`DOM-free board rendering > renders a rondo on a plain pitch 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" font-family="sans-serif" aria-hidden="true">
+<rect x="0" y="0" width="100%" height="20%" fill="#2d8a3e"/>
+<rect x="0" y="94" width="100%" height="20%" fill="#288334"/>
+<rect x="0" y="188" width="100%" height="20%" fill="#2d8a3e"/>
+<rect x="0" y="282" width="100%" height="20%" fill="#288334"/>
+<rect x="0" y="376" width="100%" height="20%" fill="#2d8a3e"/>
+<rect x="170" y="90" width="280" height="280" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-width="3" stroke-dasharray="10 8"/>
+<path d="M334 98L440 220" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 8"/>
+<g transform="translate(440 220) rotate(49.01417569541103)" fill="#ffffff">
+<path d="M0 0 -12 -6 -12 6Z"/>
+</g>
+<circle cx="387" cy="159" r="12" fill="#0b1220" stroke="#ffffff" stroke-width="2"/>
+<text x="387" y="163.9" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">1</text>
+<g transform="translate(310 90)" opacity="1">
+<g fill="#ff6b2c" stroke="#0b1220" stroke-width="3">
+<circle r="18"/>
+</g>
+<text x="0" y="6.3" fill="#0b1220" font-size="18" font-weight="bold" text-anchor="middle">7</text>
+</g>
+<g transform="translate(310 230)" opacity="1">
+<g fill="#0b1220" stroke="#ffffff" stroke-width="3">
+<circle r="18"/>
+</g>
+<text x="0" y="6.3" fill="#ffffff" font-size="18" font-weight="bold" text-anchor="middle">6</text>
+</g>
+<circle cx="334" cy="98" r="8" fill="#ffffff" stroke="#1a1a1a" stroke-width="2"/>
+</svg>"
+`;
+
+exports[`DOM-free board rendering > renders only the starting formation for a Premium preview 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 680" font-family="sans-serif" aria-hidden="true">
+<rect x="0" y="0" width="100%" height="20%" fill="#2d8a3e"/>
+<rect x="0" y="136" width="100%" height="20%" fill="#288334"/>
+<rect x="0" y="272" width="100%" height="20%" fill="#2d8a3e"/>
+<rect x="0" y="408" width="100%" height="20%" fill="#288334"/>
+<rect x="0" y="544" width="100%" height="20%" fill="#2d8a3e"/>
+<g transform="translate(700 20) rotate(90)" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="2">
+<rect width="640" height="680"/>
+<rect x="0" y="138.4" width="165" height="403.2"/>
+<rect x="0" y="248.4" width="55" height="183.2"/>
+<circle cx="110" cy="340" r="2" fill="#ffffff"/>
+<rect x="-12" y="303.4" width="12" height="73.2"/>
+</g>
+<g transform="translate(310 90)" opacity="1">
+<g fill="#2b5bff" stroke="#0b1220" stroke-width="3">
+<circle r="18"/>
+</g>
+<text x="0" y="6.3" fill="#0b1220" font-size="18" font-weight="bold" text-anchor="middle">7</text>
+</g>
+<g transform="translate(310 230)" opacity="1">
+<g fill="#0b1220" stroke="#ffffff" stroke-width="3">
+<circle r="18"/>
+</g>
+<text x="0" y="6.3" fill="#ffffff" font-size="18" font-weight="bold" text-anchor="middle">6</text>
+</g>
+<circle cx="334" cy="98" r="8" fill="#ffffff" stroke="#1a1a1a" stroke-width="2"/>
+</svg>"
+`;

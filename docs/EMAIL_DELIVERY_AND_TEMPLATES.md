@@ -1,7 +1,7 @@
 # TMC Studio - email delivery and templates
 
 > Status: configured in production and represented in the repository.
-> Last updated: 2026-08-09
+> Last updated: 2026-12-11
 
 ## Architecture
 
@@ -32,6 +32,25 @@
 | Email changed alert    | `supabase/templates/email-changed.html`     |
 | Sign-in method linked  | `supabase/templates/identity-linked.html`   |
 | Sign-in method removed | `supabase/templates/identity-unlinked.html` |
+
+All templates use the neutral **Tactics Made Clear** header (subtitle: TMC Studio ·
+Rondopedia · Throwinpedia) and footer, because one account works on every site
+(2026-12-11). The invite keeps "TMC Studio" in its text, because it invites to a
+TMC Studio club. Subjects are localized with the `.Data.locale` switch.
+
+Production state (2026-12-11): every template above matches the repository
+(SHA-256 checked after saving). Subjects of the security notifications, set only
+in the dashboard (Authentication -> Emails -> Security):
+
+| Notification           | Subject (pl / es / en), each ends with ` · Tactics Made Clear` |
+| ---------------------- | ------------------------------------------------------------- |
+| Password changed       | Hasło zostało zmienione / Tu contraseña ha cambiado / Your password was changed |
+| Email address changed  | Adres e-mail został zmieniony / Tu correo ha cambiado / Your email was changed |
+| Sign-in method linked  | Dodano metodę logowania / Se añadió un método de acceso / A sign-in method was added |
+| Sign-in method removed | Usunięto metodę logowania / Se eliminó un método de acceso / A sign-in method was removed |
+
+On the notification pages the dashboard shows two "Save changes" buttons: the
+first saves the on/off switch, the second saves the subject and body.
 
 Local Supabase uses these files through `supabase/config.toml`. Local email
 confirmation is enabled to match production; Inbucket captures messages at
@@ -65,7 +84,9 @@ same Supabase anon key, but their scopes are intentionally separate.
 
 Custom SMTP points to Postmark (`smtp.postmarkapp.com`, TLS, port 587) with the
 dedicated SMTP credentials. The From address is
-`support@tacticsmadeclear.store` and the sender name is `TMC Studio`.
+`support@tacticsmadeclear.store` and the sender name is `Tactics Made Clear`
+(one account for TMC Studio, Rondopedia and Throwinpedia, set 2026-12-11).
+Subjects in production use the same `.Data.locale` switch as `supabase/config.toml`.
 
 Paste the repository templates into Authentication -> Email Templates. Confirm
 that Site URL is `https://tmcstudio.app` and that these redirects are allowed:

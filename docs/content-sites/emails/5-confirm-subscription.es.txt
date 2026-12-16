@@ -1,0 +1,15 @@
+{{site_name}}
+
+Confirma que quieres recibir el aviso
+
+Te escribiremos una sola vez, cuando publiquemos la edición en español de 50 rondos para toda la temporada.
+
+Confirmar mi inscripción
+{{confirm_url}}
+
+El enlace caduca en 48 horas. Si no te has apuntado, ignora este mensaje. Sin confirmación no enviaremos el aviso.
+
+--
+SPORTPREDICTOR sp. z o.o., Wrocław
+Darme de baja
+{{unsubscribe_url}}

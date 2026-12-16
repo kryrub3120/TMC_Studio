@@ -121,7 +121,7 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: 2.47.2
+          version: 3.6.0
 
       # Local Postgres only: applies every migration from scratch, then runs
       # the pgTAP tests in supabase/tests. Never touches a hosted project.
@@ -160,8 +160,23 @@ jobs:
       - name: Build packages
         run: pnpm build
 
+      - name: Test site kit on desktop and mobile
+        run: pnpm exec playwright test -c e2e/site-kit.config.ts
+
       - name: Run E2E tests
         run: pnpm e2e
+
+      - name: Check mobile layout on prerendered pages
+        run: pnpm exec playwright test -c e2e/content-mobile
+
+      - name: Test content checkout
+        run: pnpm e2e:site-checkout
+
+      - name: Check content accessibility
+        run: pnpm e2e:site-a11y
+
+      - name: Test localized site journeys
+        run: pnpm e2e:sites
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4

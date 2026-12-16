@@ -1,0 +1,15 @@
+{{site_name}}
+
+Potwierdź, że chcesz wiadomość o premierze
+
+Napiszemy raz, w dniu premiery polskiej wersji e-booka „50 rond na cały sezon”.
+
+Potwierdzam zapis
+{{confirm_url}}
+
+Link działa przez 48 godzin. Jeśli to nie Ty, zignoruj tę wiadomość. Bez potwierdzenia nie wyślemy powiadomienia.
+
+--
+SPORTPREDICTOR sp. z o.o., Wrocław
+Wypisz się z listy
+{{unsubscribe_url}}

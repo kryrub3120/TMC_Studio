@@ -1,0 +1,20 @@
+WELCOME! YOUR COACH ACCOUNT IS READY
+{{site_name}}
+
+Account ready. Where do you start?
+
+One account works in TMC Studio, Rondopedia and Throwinpedia. Free drills are
+complete, and everything you save can be printed as an A4 card and turned into
+training plans.
+
+Fastest start: pick one rondo for your next session and print the card.
+
+Find a rondo for training:
+{{base_url}}?utm_source=postmark&utm_medium=email&utm_campaign=welcome&utm_content={{lang}}
+
+Reply to this e-mail if anything is missing. I read every message. Krystian
+
+--
+SPORTPREDICTOR sp. z o.o., Wroclaw
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=welcome&utm_content={{lang}}
+Unsubscribe from news: {{unsubscribe_url}}

@@ -90,7 +90,7 @@ openai_api_key = "env(OPENAI_API_KEY)"
 
 # Email testing server. Emails sent with the local dev setup are not actually sent - rather, they
 # are monitored, and you can view the emails that would have been sent from the web interface.
-[inbucket]
+[local_smtp]
 enabled = true
 # Port to use for the email testing server web interface.
 port = 54324
@@ -122,7 +122,11 @@ enabled = true
 # in emails.
 site_url = "http://127.0.0.1:3000"
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["https://127.0.0.1:3000"]
+additional_redirect_urls = [
+  "https://127.0.0.1:3000",
+  "http://127.0.0.1:4173/auth/callback",
+  "http://127.0.0.1:4174/auth/callback",
+]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # Path to JWT signing key. DO NOT commit your signing keys file to git.
@@ -194,27 +198,27 @@ otp_expiry = 3600
 # sender_name = "Admin"
 
 [auth.email.template.confirmation]
-subject = "Confirm your TMC Studio account"
+subject = "{{ if eq .Data.locale \"pl\" }}Potwierdź konto Tactics Made Clear{{ else if eq .Data.locale \"es\" }}Confirma tu cuenta de Tactics Made Clear{{ else }}Confirm your Tactics Made Clear account{{ end }}"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
-subject = "Reset your TMC Studio password"
+subject = "{{ if eq .Data.locale \"pl\" }}Ustaw nowe hasło · Tactics Made Clear{{ else if eq .Data.locale \"es\" }}Crea una nueva contraseña · Tactics Made Clear{{ else }}Reset your password · Tactics Made Clear{{ end }}"
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.invite]
-subject = "You have been invited to TMC Studio"
+subject = "{{ if eq .Data.locale \"pl\" }}Zaproszenie do TMC Studio{{ else if eq .Data.locale \"es\" }}Invitación a TMC Studio{{ else }}Your TMC Studio invitation{{ end }}"
 content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.magic_link]
-subject = "Your TMC Studio sign-in link"
+subject = "{{ if eq .Data.locale \"pl\" }}Twój link do logowania · Tactics Made Clear{{ else if eq .Data.locale \"es\" }}Tu enlace de acceso · Tactics Made Clear{{ else }}Your sign-in link · Tactics Made Clear{{ end }}"
 content_path = "./supabase/templates/magic-link.html"
 
 [auth.email.template.email_change]
-subject = "Confirm your new TMC Studio email"
+subject = "{{ if eq .Data.locale \"pl\" }}Potwierdź nowy adres e-mail · Tactics Made Clear{{ else if eq .Data.locale \"es\" }}Confirma tu nuevo correo · Tactics Made Clear{{ else }}Confirm your new email · Tactics Made Clear{{ end }}"
 content_path = "./supabase/templates/email-change.html"
 
 [auth.email.template.reauthentication]
-subject = "Your TMC Studio verification code"
+subject = "{{ if eq .Data.locale \"pl\" }}Twój kod weryfikacyjny · Tactics Made Clear{{ else if eq .Data.locale \"es\" }}Tu código de verificación · Tactics Made Clear{{ else }}Your verification code · Tactics Made Clear{{ end }}"
 content_path = "./supabase/templates/reauthentication.html"
 
 [auth.sms]

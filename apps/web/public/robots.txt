@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /board
 Disallow: /invite
+Disallow: /import/
 
 Sitemap: https://tmcstudio.app/sitemap.xml

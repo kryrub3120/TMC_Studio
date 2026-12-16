@@ -7,8 +7,10 @@
  * 2. Stripe: cancel open subscriptions and delete the customer (Stripe keeps
  *    invoices it must retain for accounting);
  * 3. storage: the user's project thumbnails and avatar files;
- * 4. auth user: deleting it cascades to profiles, projects, folders,
- *    memberships and preferences.
+ * 4. mailing-list entries (`subscribers`) with the account's e-mail: they are
+ *    keyed by e-mail, not by user, so no cascade reaches them;
+ * 5. auth user: deleting it cascades to profiles, projects, folders,
+ *    memberships, preferences, saved drills, training plans and entitlements.
  *
  * Every step can be retried: a second call finishes what a failed one left.
  * Sentry holds no user identifiers (sendDefaultPii is off), so nothing to
@@ -39,6 +41,9 @@ export interface DeletionSupabase {
       in(column: string, values: string[]): {
         neq(column: string, value: string): QueryResult<Array<Record<string, unknown>>>;
       };
+    };
+    delete(): {
+      eq(column: string, value: string): QueryResult<unknown>;
     };
   };
   storage: {
@@ -86,6 +91,7 @@ export function assertDeleteConfirmation(body: unknown): void {
 export async function deleteUserAccount(
   deps: { supabase: DeletionSupabase; stripe: DeletionStripe | null },
   userId: string,
+  email?: string | null,
 ): Promise<void> {
   const { supabase, stripe } = deps;
 
@@ -144,7 +150,14 @@ export async function deleteUserAccount(
     if (removed.error) fail('avatars', removed.error);
   }
 
-  // 4. The auth user; the database cascades the rest.
+  // 4. Mailing lists (newsletter, e-book), stored by e-mail.
+  const normalizedEmail = email?.trim().toLowerCase();
+  if (normalizedEmail) {
+    const removed = await supabase.from('subscribers').delete().eq('email', normalizedEmail);
+    if (removed.error) fail('mailing lists', removed.error);
+  }
+
+  // 5. The auth user; the database cascades the rest.
   const { error } = await supabase.auth.admin.deleteUser(userId);
   if (error) fail('auth user', error);
 }

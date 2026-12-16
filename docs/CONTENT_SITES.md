@@ -1,0 +1,61 @@
+# Content sites: Rondopedia and Throwinpedia
+
+Two separate brands with their own domain, SEO and promotion, built from this monorepo and sharing the TMC backend.
+
+| App | Domain | Netlify base directory | Accent |
+| --- | --- | --- | --- |
+| `apps/rondo` (`@tmc/rondo`) | rondopedia.com | `apps/rondo` | orange `#FF6B2C`, text `#C2410C`, dark `#FF8A57` |
+| `apps/auty` (`@tmc/auty`) | throwinpedia.com | `apps/auty` | cobalt `#2B5BFF`, dark `#8FA8FF` |
+
+## How it is built
+
+- `packages/site-kit` (`@tmc/site-kit`) holds everything shared: layout, Tailwind preset on the TMC design tokens
+  (`packages/ui/src/theme/tokens.css`), routing (`/` English, `/pl/`, `/es/`), hreflang, and the build-time prerender
+  (`@tmc/site-kit/prerender`) that writes static HTML per language, `404.html`, `sitemap.xml` and `robots.txt`.
+- Each app only provides `src/site.ts` (name, wordmark split, domain, copy in EN/PL/ES), the `--color-accent*`
+  variables in `src/index.css`, `public/favicon.svg` + `public/logo-mark.svg` (brand v2, see `brand/README.md`) and its
+  `netlify.toml`.
+- Site copy lives in each app's `site.ts`, not in `packages/ui/src/locales`: those locales belong to the TMC Studio editor.
+- Every diagram block links to TMC Studio with `tmcStudioUrl()` (UTM `utm_source=<domain>`, `utm_campaign=drawn_in_tmc`).
+- Contact address: `support@tacticsmadeclear.store` (central mailbox, no mail on the new domains).
+
+## Publishing pages and redirects
+
+In an app's `src/entry-server.tsx`, export `pageTranslations` as a list of `PageTranslations`. Each
+item represents one page and contains only its published translations, with each language's route,
+title, description, rendered content and optional `lastModified` from the source record. The
+prerenderer uses these records for the HTML, canonical URL, hreflang and sitemap. The home pages
+are built automatically. Routes in the shared map become discoverable once an app registers content
+for them. Technical pages get `noindex` and stay out of the sitemap.
+
+For published drill pages, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the build
+environment to generate localized 301 redirects from `drill_slug_aliases`. A redirect is generated
+only when the target translation is present in the build. With both variables absent the local
+build works without Supabase.
+
+## Commands
+
+```bash
+pnpm --filter @tmc/rondo dev      # local dev server
+pnpm turbo run build --filter=@tmc/rondo
+pnpm --filter @tmc/site-kit test
+```
+
+## Component preview
+
+Build the kit with `pnpm --filter @tmc/site-kit build`, start the site with
+`pnpm --filter @tmc/rondo dev` or `pnpm --filter @tmc/auty dev`, and open `/_kit`, `/pl/_kit`
+or `/es/_kit`. The preview uses local sample data. The account checkbox switches the header
+between guest and signed-in states. The saved cards and filters are interactive without a backend.
+The preview is available only in the Vite development server.
+
+## Netlify setup (once per site)
+
+1. Netlify → Add new site → Import from GitHub → `kryrub3120/TMC_Studio`.
+2. Base directory: `apps/rondo` (or `apps/auty`); leave Package directory and Build command empty. Build command and
+   publish directory come from the app's `netlify.toml`. The import wizard sets Package directory instead of Base
+   directory, which breaks the `cd ../..` in the build command: fix it in Build settings after the project is created.
+   Live projects (2026-12-10): `rondopedia` and `throwinpedia` in Netlify.
+3. Domain management → add `rondopedia.com` (or `throwinpedia.com`); the domains are already in this Netlify account,
+   so DNS and the free SSL certificate are set up automatically. Keep `www` redirecting to the apex domain.
+4. No environment variables are needed until the sites read data from Supabase.

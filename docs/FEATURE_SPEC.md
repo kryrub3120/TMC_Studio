@@ -4,6 +4,11 @@
 > 
 > This document describes every user-facing interaction, default value, keyboard shortcut, and behavioral rule in TMC Studio. It serves as the canonical reference for product features, tutorials, marketing, and development.
 
+## Content site link previews
+
+Rondopedia, Throwinpedia and the Tactics Made Clear store use a 1200×630 brand image
+when a shared page has no image of its own. See [content site workflows](content-sites/WORKFLOWS.md#podgląd-udostępnionego-linku).
+
 ## Meta
 
 - **Version:** 0.9.0 (patrz `docs/VERSIONING.md`)
@@ -2251,3 +2256,9 @@ zoomThreshold: 40 (%)
 ## Document Maintenance
 
 This document must be updated whenever user-facing behavior changes. See `.github/copilot-instructions.md` for automatic update requirements.
+
+## E-book „50 rond na cały sezon” (C7-3)
+
+Link z e-maila otwiera stronę sklepu w języku wybranego wydania. Dopiero kliknięcie
+„Potwierdź zapis” potwierdza adres. Link działa raz przez 48 godzin.
+[Szczegóły procesu](content-sites/WORKFLOWS.md).

@@ -1,0 +1,36 @@
+{
+  "name": "@tmc/board-svg",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DOM-free SVG diagrams and Node PNG exports for TMC Studio boards",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "node": "./dist/node.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "lint": "eslint src --ext ts",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@tmc/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0",
+    "vitest": "^3.2.6"
+  }
+}

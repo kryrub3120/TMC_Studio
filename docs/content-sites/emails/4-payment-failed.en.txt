@@ -1,0 +1,17 @@
+PAYMENT DID NOT GO THROUGH
+{{site_name}}
+
+The bank declined the {{amount_due}} payment. We will try again on {{retry_date}}.
+Until then Premium keeps working as usual.
+
+Your saved routines and plans stay, even if Premium access ends.
+
+Update card:
+{{portal_url}}
+
+The Stripe portal opens in a secure window.
+
+--
+SPORTPREDICTOR sp. z o.o., Wroclaw
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=payment_failed&utm_content={{lang}}
+Payment message.

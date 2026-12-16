@@ -852,6 +852,21 @@ export const en = {
     passwordChanged: 'Password changed',
     accountDeleted: 'Account deleted. Goodbye.',
   },
+  contentImport: {
+    opening: 'Opening the drill in TMC Studio…',
+    openingPlan: 'Opening the training plan in TMC Studio…',
+    signInPlan: 'Sign in to TMC Studio with the same account to open your training plan.',
+    planNotFound: 'This training plan was not found in your account.',
+    notFound: 'This drill is not available. Check the link or open it again from the library.',
+    locked: 'This is a Premium drill. Sign in to TMC Studio with the account that has access.',
+    failed: 'Could not open the drill. Try again in a moment.',
+    easier: 'Easier',
+    harder: 'Harder',
+    variants: 'Variations',
+    area: 'Area',
+    setup: 'Starting positions',
+    players: '{{count}} players',
+  },
   projectToast: {
     loaded: 'Project loaded',
     loadFailed: 'Failed to load project',
@@ -2019,3 +2034,11 @@ export const en = {
 };
 
 export type Dictionary = typeof en;
+
+export const checkout = {
+  choose: 'Choose',
+  active: 'Premium is active',
+  pending: 'Checking Premium access…',
+  timeout: 'We could not confirm access yet. Refresh the page in a moment.',
+  error: 'Unable to open checkout. Please try again.',
+};

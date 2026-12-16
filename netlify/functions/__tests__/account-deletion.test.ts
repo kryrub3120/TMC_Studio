@@ -18,6 +18,7 @@ interface FakeData {
   subscriptions?: Array<{ id: string; status: string }>;
   stripeError?: { code?: string; message: string };
   deleteUserError?: string;
+  deleteRowsError?: string;
 }
 
 function fakes(data: FakeData = {}) {
@@ -44,6 +45,14 @@ function fakes(data: FakeData = {}) {
             },
             in() {
               return { neq: () => ok(Array.from({ length: data.otherMembers ?? 0 }, () => ({ organization_id: 'c' }))) };
+            },
+          };
+        },
+        delete() {
+          return {
+            eq(column: string, value: string) {
+              calls.push(`delete ${table} ${column}=${value}`);
+              return data.deleteRowsError ? Promise.resolve({ data: null, error: { message: data.deleteRowsError } }) : ok(null);
             },
           };
         },
@@ -156,5 +165,20 @@ describe('account deletion', () => {
   it('reports a failed auth deletion', async () => {
     const { supabase, stripe } = fakes({ deleteUserError: 'boom' });
     await expect(deleteUserAccount({ supabase, stripe }, USER)).rejects.toMatchObject({ code: 'deletionFailed' });
+  });
+
+  it('removes mailing-list entries by the account e-mail before the auth user', async () => {
+    const { supabase, stripe, calls } = fakes();
+    await deleteUserAccount({ supabase, stripe }, USER, ' Coach@Example.com ');
+    expect(calls).toEqual(['delete subscribers email=coach@example.com', `deleteUser ${USER}`]);
+  });
+
+  it('keeps the auth user when the mailing-list entries cannot be removed, so a retry finishes', async () => {
+    const { supabase, stripe, calls } = fakes({ deleteRowsError: 'timeout' });
+    await expect(deleteUserAccount({ supabase, stripe }, USER, 'coach@example.com')).rejects.toMatchObject({
+      code: 'deletionFailed',
+      message: 'mailing lists: timeout',
+    });
+    expect(calls).toEqual(['delete subscribers email=coach@example.com']);
   });
 });

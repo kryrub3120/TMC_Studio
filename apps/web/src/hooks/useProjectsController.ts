@@ -11,6 +11,7 @@
  */
 
 import { logger } from '../lib/logger';
+import type { ProjectSeed } from '../lib/contentImport';
 import { useCallback, useState, useEffect } from 'react';
 import { useTranslation } from '@tmc/ui';
 import {
@@ -56,7 +57,7 @@ export interface ProjectsController {
   // Project operations
   openDrawer: () => void;
   selectProject: (id: string) => Promise<void>;
-  createProject: (type?: ProjectType, sourceGraphicProjectId?: string) => Promise<void>;
+  createProject: (type?: ProjectType, sourceGraphicProjectId?: string, seed?: ProjectSeed) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
   deleteProjects: (ids: string[]) => Promise<void>;
   duplicateProject: (id: string) => Promise<void>;
@@ -165,7 +166,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   /**
    * Create a new project with entitlement checks
    */
-  const createProject = useCallback(async (type: ProjectType = 'graphic', sourceGraphicProjectId?: string) => {
+  const createProject = useCallback(async (type: ProjectType = 'graphic', sourceGraphicProjectId?: string, seed?: ProjectSeed) => {
     // Calculate current project count
     let projectCount = 0;
     
@@ -218,6 +219,8 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
           document: sourceGraphicRecord.id === cloudProjectId ? structuredClone(boardDoc) : sourceGraphicRecord.document,
         }
       : undefined;
+    // A drill opened from Rondopedia / Throwinpedia brings its own diagram and coaching fields.
+    const sourceBoard = sourceGraphic?.document ?? seed?.board ?? undefined;
 
     const sessionDate = new Date();
     const sessionDefaults = coachingProfile.sessionDefaults;
@@ -257,30 +260,33 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     useBoardStore.setState((state) => ({
       document: {
         ...state.document,
-        ...(sourceGraphic ? {
-          steps: structuredClone(sourceGraphic.document.steps),
+        ...(sourceBoard ? {
+          steps: structuredClone(sourceBoard.steps),
           currentStepIndex: 0,
-          pitchConfig: structuredClone(sourceGraphic.document.pitchConfig),
-          teamSettings: structuredClone(sourceGraphic.document.teamSettings),
-          pitchSettings: structuredClone(sourceGraphic.document.pitchSettings),
-          playerOrientationSettings: structuredClone(sourceGraphic.document.playerOrientationSettings),
+          pitchConfig: structuredClone(sourceBoard.pitchConfig),
+          teamSettings: structuredClone(sourceBoard.teamSettings),
+          pitchSettings: structuredClone(sourceBoard.pitchSettings),
+          playerOrientationSettings: structuredClone(sourceBoard.playerOrientationSettings),
         } : {}),
         projectType: type,
-        description: '',
+        description: seed?.description ?? '',
         exerciseDetails: type === 'exercise' ? {
           ...DEFAULT_EXERCISE_DETAILS,
+          ...(seed?.type === 'exercise' ? seed.exerciseDetails : {}),
           ...(sourceGraphic ? { sourceGraphicProjectId: sourceGraphic.id, sourceGraphicName: sourceGraphic.name } : {}),
         } : undefined,
-        sessionPlanDetails: type === 'session' ? sessionPlanDetails : undefined,
+        sessionPlanDetails: type === 'session'
+          ? { ...sessionPlanDetails, ...(seed?.type === 'session' ? seed.sessionPlanDetails : {}) }
+          : undefined,
         squad: type === 'session' ? structuredClone(profileSquad) : state.document.squad,
         name: type === 'exercise'
-          ? (sourceGraphic ? t('projects.exerciseFromGraphicName', { name: sourceGraphic.name }) : t('projects.defaultExerciseName'))
-          : type === 'session' ? sessionName : state.document.name,
+          ? (seed ? seed.name : sourceGraphic ? t('projects.exerciseFromGraphicName', { name: sourceGraphic.name }) : t('projects.defaultExerciseName'))
+          : type === 'session' ? (seed?.name ?? sessionName) : state.document.name,
       },
-      elements: sourceGraphic ? structuredClone(sourceGraphic.document.steps[0]?.elements ?? []) : state.elements,
+      elements: sourceBoard ? structuredClone(sourceBoard.steps[0]?.elements ?? []) : state.elements,
       selectedIds: [],
-      history: sourceGraphic ? [{ elements: structuredClone(sourceGraphic.document.steps[0]?.elements ?? []), selectedIds: [] }] : state.history,
-      historyIndex: sourceGraphic ? 0 : state.historyIndex,
+      history: sourceBoard ? [{ elements: structuredClone(sourceBoard.steps[0]?.elements ?? []), selectedIds: [] }] : state.history,
+      historyIndex: sourceBoard ? 0 : state.historyIndex,
       currentStepIndex: 0,
     }));
     showToast(t('projectToast.created'));

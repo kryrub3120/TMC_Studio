@@ -1,0 +1,65 @@
+@import '@tmc/site-kit/styles.css';
+@import '@tmc/site-kit/print.css';
+
+/* Rondopedia brand v2 (design canvas, "Marka"); everything else comes from the TMC design tokens. */
+:root {
+  --site-accent-soft: #FFF1EA;
+  --site-accent-soft-border: #FFCEBB;
+  --site-accent-on-dark: #FF8A57;
+  --color-accent: #FF6B2C;
+  --color-accent-hover: #F05A1A;
+  /* #FF6B2C is too light for text on white: use the darker orange (contrast 5.2:1). */
+  --color-accent-text: #C2410C;
+  --color-accent-ink: #0B1220;
+}
+
+.dark {
+  --site-accent-soft: #111B2E;
+  --site-accent-soft-border: #354359;
+  --color-accent: #FF8A57;
+  --color-accent-hover: #FF6B2C;
+  --color-accent-text: #FF8A57;
+  --color-accent-ink: #0B1220;
+}
+
+.rondo-hero {
+  background: linear-gradient(var(--site-accent-soft), var(--color-bg));
+}
+
+.rondo-pitch {
+  background: repeating-linear-gradient(#2d8a3e 0 20%, #288334 20% 40%);
+}
+
+.rondo-marker {
+  position: absolute;
+  width: 7%;
+  aspect-ratio: 1;
+  border: 2px solid #0b1220;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.rondo-defender {
+  border-color: #fff;
+  background: #0b1220;
+}
+
+.collection-mark::before,
+.collection-mark::after {
+  content: '';
+  position: absolute;
+  border-radius: 100%;
+}
+
+.collection-mark::before {
+  inset: 23%;
+  border: 1px solid currentColor;
+}
+
+.collection-mark::after {
+  inset: 0;
+  margin: auto;
+  width: .5rem;
+  height: .5rem;
+  box-shadow: 0 -2.5rem currentColor, 0 2.5rem currentColor, -2.5rem 0 currentColor, 2.5rem 0 currentColor;
+}

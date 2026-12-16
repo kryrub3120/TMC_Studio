@@ -67,3 +67,63 @@ jobs:
           name: production-smoke-report
           path: e2e/playwright-report/
           retention-days: 14
+
+  premium-guard:
+    # C8-2: Premium drill content must never reach anonymous visitors on production
+    # (Supabase REST as anon + prerendered Premium pages listed in the sitemaps).
+    name: Premium content guard
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       contains(github.event.deployment.environment, 'Production') &&
+       !contains(github.event.deployment.environment, 'Preview'))
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Check Premium content is not public
+        env:
+          SUPABASE_URL: https://pgacjczecyfnwsaadyvj.supabase.co
+          # Public legacy anon key of production: every visitor's browser gets it in the
+          # site bundles, so it is not a secret. The repo has no VITE_SUPABASE_ANON_KEY
+          # secret, which made this job fail before it checked anything.
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBnYWNqY3plY3lmbndzYWFkeXZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc1MjI3NDAsImV4cCI6MjA4MzA5ODc0MH0.w2IADZBnckX80lRmNu53JrE95W-UcZ1_oQfenRGyHpg
+        run: node scripts/check-premium-leak.mjs
+
+  content-sites-smoke:
+    name: Content sites smoke
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       contains(github.event.deployment.environment, 'Production') &&
+       !contains(github.event.deployment.environment, 'Preview'))
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: '9.15.0'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run anonymous content sites smoke
+        run: pnpm exec playwright test --config=e2e/production-sites/playwright.config.ts

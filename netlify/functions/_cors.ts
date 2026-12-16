@@ -6,6 +6,8 @@
  * Replaces bare Access-Control-Allow-Origin: '*' on billing functions.
  */
 
+import { CONTENT_SITE_ORIGINS } from './_contentSites';
+
 /**
  * Get the list of allowed origins from hardcoded values + env override.
  * Env var ALLOWED_ORIGINS is a comma-separated list of extra origins
@@ -21,6 +23,8 @@ function getAllowedOrigins(): string[] {
     // Production
     'https://tmcstudio.app',
     'https://www.tmcstudio.app',
+    // Content sites and store (Rondopedia, Throwinpedia, Tactics Made Clear)
+    ...CONTENT_SITE_ORIGINS,
     // Local development
     'http://localhost:5173',
     'http://localhost:8888',
