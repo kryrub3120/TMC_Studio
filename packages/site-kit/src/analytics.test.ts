@@ -1,6 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { decide, initAnalytics, track } from './analytics';
-import { accountRequest } from './account';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -38,8 +37,7 @@ it('sends one anonymous pageview on opt-in and stops immediately on withdrawal',
   }));
 });
 
-it('uses saved consent on reload and records successful checkout creation', async () => {
+it('uses saved consent on reload', () => {
   const fetch = setup('{"analytics":true}');
-  await accountRequest('create-checkout', 'secret');
-  expect(fetch.mock.calls.map(([, options]) => JSON.parse(options.body).name)).toEqual(['pageview', undefined, 'checkout_started']);
+  expect(fetch.mock.calls.map(([, options]) => JSON.parse(options.body).name)).toEqual(['pageview']);
 });

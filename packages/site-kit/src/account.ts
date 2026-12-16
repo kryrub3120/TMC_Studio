@@ -1,4 +1,3 @@
-import { track } from './analytics';
 import { useEffect, useState } from 'react';
 import { useSiteAuth } from './auth';
 import type { EntitlementStatus } from './account-copy';
@@ -61,7 +60,6 @@ export async function accountRequest(action: AccountAction, token: string, body?
     const result = await response.json().catch(() => ({}));
     throw Object.assign(new Error(`Account request failed: ${response.status}`), { code: result.code });
   }
-  if (action === 'create-checkout') track('checkout_started');
   return response;
 }
 

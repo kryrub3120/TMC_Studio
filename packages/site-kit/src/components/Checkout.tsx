@@ -1,3 +1,4 @@
+import { track } from '../analytics';
 import { useEffect, useState } from 'react';
 import { checkoutLocales } from '@tmc/ui/checkout-locales';
 import { accountRequest, products, useMembership, type Entitlement } from '../account';
@@ -41,6 +42,7 @@ export function CheckoutButton({ language, product, cycle, className, disabled }
       });
       const destination = new URL((await response.json()).url);
       if (destination.origin !== 'https://checkout.stripe.com') throw new Error('Invalid Stripe Checkout URL');
+      track('checkout_started');
       location.assign(destination.href);
     } catch {
       setStatus('error');

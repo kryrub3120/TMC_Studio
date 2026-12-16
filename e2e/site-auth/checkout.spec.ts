@@ -48,6 +48,11 @@ for (const [product, start, cycle] of [
 ] as const) {
   test(`${product} unlocks only the purchased libraries after a delayed webhook`, async ({ page }) => {
     await signIn(page);
+    const events: string[] = [];
+    await page.route('https://plausible.io/api/event', route => {
+      events.push(JSON.parse(route.request().postData()!).name);
+      return route.fulfill({ status: 202, body: '' });
+    });
     let purchased = '';
     let reads = 0;
     let successUrl = '';
@@ -81,6 +86,11 @@ for (const [product, start, cycle] of [
       return route.fulfill({ json: [] });
     });
     await page.goto(start);
+    const accept = page.getByRole('button', { name: 'Akceptuję', exact: true });
+    await expect(accept).toBeVisible();
+    expect(events).toEqual([]);
+    await accept.click();
+    await expect.poll(() => events.includes('pageview')).toBe(true);
     if (product === 'pass') {
       await page.getByText('Rocznie', { exact: true }).click();
       await page.locator('article').filter({ hasText: 'Tactics Made Clear Pass' }).getByRole('button', choose).click();
@@ -89,6 +99,7 @@ for (const [product, start, cycle] of [
     }
     await expect(page.getByText(/Sprawdzamy dostęp/)).toBeVisible();
     await expect(page.getByText(/Premium aktywne/)).toBeVisible({ timeout: 10000 });
+    expect(events.filter(name => name === 'checkout_started')).toHaveLength(1);
     const cards = [[rondo, 'rondo'], [throwin, 'throwin']];
     if (start === throwin) cards.reverse();
     for (const [url, library] of cards) {
