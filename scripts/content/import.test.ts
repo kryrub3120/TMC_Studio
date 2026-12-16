@@ -1,6 +1,7 @@
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import { createDocument } from '@tmc/core';
 import { parseDrillRow, type Database, type SheetRow } from '@tmc/content';
@@ -96,7 +97,7 @@ describe('content import', () => {
     });
     const directory = new URL('../../content/translations/', import.meta.url);
     // Inspect the repository file through the same loader used by the CLI.
-    const files = await readTranslations(directory.pathname, []);
+    const files = await readTranslations(fileURLToPath(directory), []);
     expect(await readFile(new URL('R-001.en.json', directory), 'utf8')).toContain('Classic 4v2');
     const pending = await planRow(db, parsed.row, input, 2, files, false);
     await verifySlugs(db, [pending]);
