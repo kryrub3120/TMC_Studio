@@ -4,6 +4,11 @@
 > 
 > This document describes every user-facing interaction, default value, keyboard shortcut, and behavioral rule in TMC Studio. It serves as the canonical reference for product features, tutorials, marketing, and development.
 
+## Content site link previews
+
+Rondopedia, Throwinpedia and the Tactics Made Clear store use a 1200×630 brand image
+when a shared page has no image of its own. See [content site workflows](content-sites/WORKFLOWS.md#podgląd-udostępnionego-linku).
+
 ## Meta
 
 - **Version:** 0.9.0 (patrz `docs/VERSIONING.md`)
