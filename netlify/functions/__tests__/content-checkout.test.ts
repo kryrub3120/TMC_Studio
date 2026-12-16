@@ -20,7 +20,9 @@ vi.hoisted(() => {
 
 vi.mock('stripe', () => {
   class StripeError extends Error {}
-  const MockStripe = vi.fn(() => ({ checkout: { sessions: { create: mocks.sessionsCreate } } }));
+  const MockStripe = vi.fn(function () {
+    return { checkout: { sessions: { create: mocks.sessionsCreate } } };
+  });
   (MockStripe as unknown as { errors: unknown }).errors = { StripeError };
   return { default: MockStripe };
 });

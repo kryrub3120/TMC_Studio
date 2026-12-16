@@ -27,10 +27,12 @@ vi.mock('stripe', () => {
     constructor(msg: string) { super(msg); this.name = 'StripeError'; }
   }
 
-  const MockStripe = vi.fn(() => ({
-    checkout: { sessions: { create: mockCheckoutSessionsCreate } },
-    billingPortal: { sessions: { create: mockBillingPortalSessionsCreate } },
-  }));
+  const MockStripe = vi.fn(function () {
+    return {
+      checkout: { sessions: { create: mockCheckoutSessionsCreate } },
+      billingPortal: { sessions: { create: mockBillingPortalSessionsCreate } },
+    };
+  });
 
   // Static errors property used by real Stripe SDK
   (MockStripe as any).errors = { StripeError };

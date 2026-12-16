@@ -24,11 +24,13 @@ vi.hoisted(() => {
 });
 
 vi.mock('stripe', () => ({
-  default: vi.fn(() => ({
-    webhooks: { constructEvent: mocks.constructEvent },
-    subscriptions: { retrieve: mocks.subscriptionsRetrieve, list: mocks.subscriptionsList },
-    customers: { retrieve: mocks.customersRetrieve },
-  })),
+  default: vi.fn(function () {
+    return {
+      webhooks: { constructEvent: mocks.constructEvent },
+      subscriptions: { retrieve: mocks.subscriptionsRetrieve, list: mocks.subscriptionsList },
+      customers: { retrieve: mocks.customersRetrieve },
+    };
+  }),
 }));
 
 vi.mock('../_contentStripeConfig', () => ({
