@@ -34,10 +34,25 @@ Jesli dokument w archiwum mowi cos sprzecznego z powyzszymi plikami, wygrywa akt
 | `WEB_LAUNCH_CHECKLIST.md` | Checklista web launchu: routing, env, pre-launch verification |
 | `FEATURE_SPEC.md` | Kanoniczna specyfikacja zachowania produktu; aktywne boiska: full / half / penalty-area |
 | `ANALYTICS_AND_QA_GATE.md` | Pomocniczy gate analityki i QA |
-| `content-sites/IMPLEMENTATION_PLAN.md` | Plan wdrożenia Rondopedii, Throwinpedii i tacticsmadeclear.store (baza, RLS, import, adresy, płatności) |
-| `content-sites/TASKS.md` | Kolejność zadań C0–C8 z właścicielami i kryteriami odbioru |
-| `content-sites/WORKFLOWS.md` | **Jak działa całość**: konto i logowanie, biblioteka, plany, „Otwórz w TMC Studio”, płatności Stripe, e-maile, konto, konfiguracja produkcji |
-| `content-sites/emails/README.md` | Szablony e-maili 2–6, zmienne, wysyłka przez Postmark |
+
+---
+
+## Strony treści
+
+Rondopedia, Throwinpedia i sklep Tactics Made Clear: trzy witryny w tym monorepo, wspólny backend TMC.
+
+| Dokument | Rola |
+|---|---|
+| [CONTENT_SITES.md](./CONTENT_SITES.md) | Dwie witryny treści: domeny, marki, wspólny `packages/site-kit`, publikowanie stron, konfiguracja Netlify |
+| [content-sites/WORKFLOWS.md](./content-sites/WORKFLOWS.md) | **Jak działa całość**: konto i logowanie, biblioteka, plany, „Otwórz w TMC Studio”, płatności Stripe, e-maile, konto, konfiguracja produkcji |
+| [content-sites/IMPLEMENTATION_PLAN.md](./content-sites/IMPLEMENTATION_PLAN.md) | Plan wdrożenia Rondopedii, Throwinpedii i tacticsmadeclear.store (baza, RLS, import, adresy, płatności) |
+| [content-sites/TASKS.md](./content-sites/TASKS.md) | Kolejność zadań C0–C8 z właścicielami i kryteriami odbioru |
+| [content-sites/emails/README.md](./content-sites/emails/README.md) | Szablony e-maili 2–6, zmienne, wysyłka przez Postmark |
+| [EMAIL_DELIVERY_AND_TEMPLATES.md](./EMAIL_DELIVERY_AND_TEMPLATES.md) | Dostarczanie e-maili: Supabase Auth, Postmark, szablony w repo, funkcje wysyłające |
+
+Uruchomienie, build i miejsce na teksty każdej witryny:
+[apps/rondo/README.md](../apps/rondo/README.md), [apps/auty/README.md](../apps/auty/README.md),
+[apps/store/README.md](../apps/store/README.md).
 
 ---
 
