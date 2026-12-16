@@ -241,6 +241,13 @@ Strona konta (każda witryna, `/<lang>/account`) i TMC Studio:
   zbudowane `dist/` trzech stron i sprawdza strony startowe w EN, PL i ES
   (SEO i dostępność ≥ 95). Progi: `--threshold=95`, jedna strona: `--only=rondo`.
   Wymaga Chrome; Lighthouse i `serve` pobiera przez `npx`, więc nie są zależnościami repo.
+- Ten sam gate na produkcji: `pnpm check:lighthouse --base-url=https://rondopedia.com,https://throwinpedia.com,https://tacticsmadeclear.store`.
+  `--base-url` pomija lokalny `dist/` i audytuje wdrożone strony; jeden origin = wszystkie
+  wybrane strony, trzy originy = po jednym na stronę w kolejności rondo, auty, store.
+  W CI robi to job **Lighthouse production gate** w `.github/workflows/production-smoke.yml`:
+  codziennie o 06:00 UTC (`schedule`) i ręcznie (`workflow_dispatch`), nigdy na PR ani na
+  podglądach. Czerwony job = wynik SEO albo dostępności spadł poniżej 95 na którejś stronie
+  startowej w EN, PL lub ES.
 
 ### Advisor bezpieczeństwa Supabase: ostrzeżenia oczekiwane
 

@@ -10,6 +10,11 @@
  *   node scripts/check-lighthouse.mjs                 # all three sites, en/pl/es
  *   node scripts/check-lighthouse.mjs --only=rondo    # one site
  *   node scripts/check-lighthouse.mjs --threshold=95  # override the gate
+ *   node scripts/check-lighthouse.mjs --base-url=https://rondopedia.com,https://throwinpedia.com,https://tacticsmadeclear.store
+ *
+ * With `--base-url` the gate audits deployed sites instead of the local
+ * `dist/`, so the same thresholds run against production. Pass one origin to
+ * audit every selected site on it, or one origin per site in `SITES` order.
  *
  * Lighthouse and `serve` are fetched with `npx` on first use, so the repo does
  * not carry them as dependencies. Chrome must be installed.
@@ -72,6 +77,21 @@ function argument(name, fallback, argv = process.argv) {
   return found ? found.slice(prefix.length) : fallback;
 }
 
+/**
+ * Origins from `--base-url`: one origin for every selected site, or one per
+ * site in `SITES` order. Trailing slashes are dropped so paths join cleanly.
+ */
+export function baseUrls(value, sites) {
+  if (value === undefined) return null;
+  const origins = value.split(',').map((origin) => origin.trim().replace(/\/+$/, '')).filter(Boolean);
+  if (origins.length === 0) throw new Error('--base-url needs at least one origin.');
+  if (origins.length === 1) return sites.map(() => origins[0]);
+  if (origins.length !== sites.length) {
+    throw new Error(`--base-url expects 1 or ${sites.length} origins, got ${origins.length}.`);
+  }
+  return origins;
+}
+
 /** Asks the OS for a free port so parallel runs do not collide. */
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -127,19 +147,30 @@ export async function main(argv = process.argv.slice(2)) {
     return 2;
   }
 
+  let origins;
+  try {
+    origins = baseUrls(argument('base-url', undefined, argv), sites);
+  } catch (error) {
+    console.error(error.message);
+    return 2;
+  }
+
   const work = await mkdtemp(join(tmpdir(), 'tmc-lighthouse-'));
   const results = [];
   const servers = [];
 
   try {
-    for (const site of sites) {
-      const port = await freePort();
-      const server = spawn('npx', ['--yes', 'serve', join(repo, site.app, 'dist'), '-l', String(port), '--no-clipboard'], {
-        cwd: repo, stdio: 'ignore',
-      });
-      servers.push(server);
-      const origin = `http://127.0.0.1:${port}`;
-      await waitForServer(`${origin}/`);
+    for (const [index, site] of sites.entries()) {
+      let origin = origins?.[index];
+      if (!origin) {
+        const port = await freePort();
+        const server = spawn('npx', ['--yes', 'serve', join(repo, site.app, 'dist'), '-l', String(port), '--no-clipboard'], {
+          cwd: repo, stdio: 'ignore',
+        });
+        servers.push(server);
+        origin = `http://127.0.0.1:${port}`;
+        await waitForServer(`${origin}/`);
+      }
 
       for (const language of LANGUAGES) {
         const path = homePath(language);
