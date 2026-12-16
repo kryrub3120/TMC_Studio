@@ -44,7 +44,7 @@ export function buildRedirects(pages, aliases, pathForRoute, languages = ['en', 
     redirects.set(`/${language}/*`, `/${language}/404.html`);
   }
   const dynamic = pages.flatMap(({ route, language, path }) => {
-    if (route.name === 'trainingPlan') return [`${pathForRoute(language, { name: 'trainingPlan', id: '*' })} ${path}.html 200\n`];
+    if (route.name === 'trainingPlan' || route.name === 'matchPlan') return [`${pathForRoute(language, { name: route.name, id: '*' })} ${path}.html 200\n`];
     if (route.name === 'print') return [`${pathForRoute(language, { name: 'print', code: '*' })} ${path}.html 200\n`];
     return [];
   }).join('');

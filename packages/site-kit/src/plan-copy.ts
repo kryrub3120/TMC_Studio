@@ -35,3 +35,9 @@ export const planCopy = {
     openInStudio: 'Abrir en TMC Studio', delete: 'Eliminar plan', confirm: '¿Eliminar este plan definitivamente?', close: 'Volver a los planes',
   },
 } satisfies Record<SiteLanguage, object>;
+
+export const matchCopy = {
+  pl: { replace: 'Zastąpić schemat w tej strefie?', title: 'Plan autów na mecz', opponent: 'Rywal', notes: 'Jak rywal broni przy aucie?', zones: 'Po jednym schemacie na strefę', conflict: 'Ten sygnał występuje w kilku strefach.', sheet: 'Ściąga sygnałów dla drużyny', practice: 'Przećwicz w tygodniu', choose: 'Wybierz schemat', empty: 'Wybierz schematy, aby zobaczyć ćwiczenia.', several: 'Wiele stref', hint: 'Wskazówka dla drużyny' },
+  en: { replace: 'Replace the routine in this zone?', title: 'Match throw-in plan', opponent: 'Opponent', notes: 'How do they defend throw-ins?', zones: 'One routine per zone', conflict: 'This signal is used in multiple zones.', sheet: 'Team signal sheet', practice: 'Practise this week', choose: 'Choose a routine', empty: 'Choose routines to see practice ideas.', several: 'Several zones', hint: 'Team cue' },
+  es: { replace: '¿Sustituir la jugada de esta zona?', title: 'Plan de saques de banda', opponent: 'Rival', notes: '¿Cómo defiende los saques de banda?', zones: 'Una jugada por zona', conflict: 'Esta señal se usa en varias zonas.', sheet: 'Señales del equipo', practice: 'Entrena esta semana', choose: 'Elige una jugada', empty: 'Elige jugadas para ver los ejercicios.', several: 'Varias zonas', hint: 'Indicación para el equipo' },
+};

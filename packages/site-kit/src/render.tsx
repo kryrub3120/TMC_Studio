@@ -3,7 +3,7 @@ import { AuthCallback, LoginPage } from './components/LoginPage';
 import { PrintPage } from './components/PrintPage';
 import { printCopy } from './print-copy';
 import { TrainingPlanPage } from './components/TrainingPlanPage';
-import { planCopy } from './plan-copy';
+import { matchCopy, planCopy } from './plan-copy';
 import { AccountPage } from './components/AccountPage';
 import { SiteHome } from './components/SiteHome';
 import { PricingPage } from './components/PricingPage';
@@ -52,7 +52,7 @@ export function KitPage({ site, language, route }: {
     const Account = site.account ?? AccountPage;
     if (site.account || site.library) return <Account site={site} language={language} />;
   }
-  if (site.library === 'rondo' && route.name === 'trainingPlan' && 'id' in route) {
+  if (site.library && route.name === (site.library === 'rondo' ? 'trainingPlan' : 'matchPlan') && 'id' in route) {
     return <TrainingPlanPage site={site} language={language} id={route.id} />;
   }
   if (site.library && route.name === 'print') return <PrintPage site={site} language={language} route={route} />;
@@ -111,10 +111,11 @@ export function getPrerenderPages(site: SiteConfig, entries: readonly PageTransl
     if (copy) {
       login[language] = { route: { name: 'login' }, title: `${copy.title} · ${site.name}`, description: copy.body };
       account[language] = { route: { name: 'account' }, title: `${site.copy[language].accountTitle ?? site.copy[language].nav.account} · ${site.name}`, description: copy.body };
-      if (site.library === 'rondo') {
+      if (site.library) {
+        const match = site.library === 'throwin';
         plan[language] = {
-          route: { name: 'trainingPlan', id: 'new' },
-          title: `${planCopy[language].newPlan} · ${site.name}`, description: planCopy[language].timeline,
+          route: { name: match ? 'matchPlan' : 'trainingPlan', id: 'new' },
+          title: `${match ? matchCopy[language].title : planCopy[language].newPlan} · ${site.name}`, description: match ? matchCopy[language].zones : planCopy[language].timeline,
         };
       }
       if (site.library) {

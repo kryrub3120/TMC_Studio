@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { loginPath, useSiteAuth } from '../auth';
 import type { DrillPageData } from '../drill-detail';
-import { planCopy } from '../plan-copy';
+import { matchCopy, planCopy } from '../plan-copy';
 import { SaveDrillButton, SaveDrillsError } from '../saved-drills';
 import { pathForRoute } from '../routes';
 import type { SiteLanguage } from '../types';
@@ -44,10 +44,12 @@ export function DrillActions({ drill, language, next, copy, unlocked }: {
     setShowPlans(!showPlans);
     if (showPlans) return;
     setMessage('');
+    setBusy(true);
     setPlans(undefined);
     setPlan('');
     const { data, error } = await client.from('training_plans').select('id,name')
       .eq('user_id', user).eq('library', drill.library).order('updated_at', { ascending: false });
+    setBusy(false);
     if (error) {
       setShowPlans(false);
       setMessage(copy.error);
@@ -57,29 +59,7 @@ export function DrillActions({ drill, language, next, copy, unlocked }: {
     }
   }
 
-  const planUrl = (id: string) => `${pathForRoute(language, { name: 'trainingPlan', id })}?drill=${encodeURIComponent(drill.id)}`;
-
-  async function addToPlan() {
-    if (!client || !plan || busy) return;
-    if (drill.library === 'rondo') {
-      location.assign(planUrl(plan));
-      return;
-    }
-    setBusy(true);
-    setMessage('');
-    const { data, error } = await client.from('training_plan_items').select('position,drill_id').eq('plan_id', plan);
-    const alreadyAdded = data?.some((item) => item.drill_id === drill.id);
-    const position = (data ?? []).reduce((last, item) => Math.max(last, item.position), 0) + 1;
-    const insert = error || alreadyAdded ? undefined : await client.from('training_plan_items').insert({
-      plan_id: plan, drill_id: drill.id, position, minutes: 12, zone: drill.details.zone ?? null,
-    });
-    if (error || insert?.error) setMessage(copy.error);
-    else {
-      setShowPlans(false);
-      setMessage(copy.added);
-    }
-    setBusy(false);
-  }
+  const planUrl = (id: string) => `${pathForRoute(language, { name: drill.library === 'throwin' ? 'matchPlan' : 'trainingPlan', id })}?drill=${encodeURIComponent(drill.id)}`;
 
   const login = loginPath(language, next);
   return (
@@ -96,7 +76,7 @@ export function DrillActions({ drill, language, next, copy, unlocked }: {
           {plans.length > 0 && (
             <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
               event.preventDefault();
-              void addToPlan();
+              if (plan) location.assign(planUrl(plan));
             }}>
               <label className="grid min-w-0 flex-1 gap-1 text-sm font-bold">
                 {copy.choosePlan}
@@ -108,8 +88,9 @@ export function DrillActions({ drill, language, next, copy, unlocked }: {
               <button type="submit" className="kit-button kit-button-brand" disabled={busy || !plan}>{copy.add}</button>
             </form>
           )}
-          {drill.library === 'rondo' ? <a className="mt-2 inline-block font-semibold underline" href={planUrl('new')}>{planCopy[language].newPlan}</a>
-            : plans.length === 0 && <a className="font-semibold underline" href={`${pathForRoute(language, { name: 'account' })}#plans`}>{copy.noPlans}</a>}
+          <a className="mt-2 inline-block font-semibold underline" href={planUrl('new')}>
+            {drill.library === 'throwin' ? matchCopy[language].title : planCopy[language].newPlan}
+          </a>
         </div>
       )}
       <SaveDrillsError language={language} />

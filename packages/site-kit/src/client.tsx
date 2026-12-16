@@ -22,11 +22,11 @@ export function hydrateSite(site: SiteConfig, container: HTMLElement, env: SiteA
   const normalize = (path: string) => path.replace(/\/$|\.html$/g, '');
   const name = kitRoutes.find((name) => normalize(pathForRoute(language, { name })) === normalize(pathname));
   const localPath = pathname.replace(/^\/(pl|es)\//, '/');
-  const plan = localPath.match(/^\/account\/plans\/(new|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\/?$/i);
+  const plan = localPath.match(/^\/account\/(match-)?plans\/(new|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\/?$/i);
   const printDrill = localPath.match(/^\/print\/([ra]-[0-9]{3,4})\/?$/i);
   const printPlan = localPath.match(/^\/print\/plan\/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\/?$/i);
   let route: SiteRoute | undefined = name && { name };
-  if (site.library === 'rondo' && plan) route = { name: 'trainingPlan', id: plan[1] };
+  if (plan && site.library === (plan[1] ? 'throwin' : 'rondo')) route = { name: plan[1] ? 'matchPlan' : 'trainingPlan', id: plan[2] };
   if (site.library && printDrill) route = { name: 'print', code: printDrill[1] };
   if (site.library && printPlan) route = { name: 'printPlan', id: printPlan[1] };
   const payload = document.getElementById('site-page');
@@ -43,7 +43,7 @@ export function hydrateSite(site: SiteConfig, container: HTMLElement, env: SiteA
       </SiteAuthProvider>
     </StrictMode>
   );
-  const dynamic = route?.name === 'print' || route?.name === 'printPlan' || (plan && plan[1] !== 'new');
+  const dynamic = route?.name === 'print' || route?.name === 'printPlan' || (plan && plan[2] !== 'new');
   if (container.hasChildNodes() && !dynamic) hydrateRoot(container, root);
   else createRoot(container).render(root);
 }
