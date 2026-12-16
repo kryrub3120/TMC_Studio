@@ -1,6 +1,6 @@
 {
   "name": "@tmc/store",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Tactics Made Clear (tacticsmadeclear.store) \u2014 content site of the Tactics Made Clear family",
