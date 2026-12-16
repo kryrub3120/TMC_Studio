@@ -29,7 +29,7 @@ export const accountCopy = {
     loading: 'Cargando…', error: 'Algo salió mal. Inténtalo de nuevo.',
     noSaved: 'Aún no tienes ejercicios guardados.', noPlans: 'Aún no has creado planes.',
     noSubscriptions: 'No tienes suscripciones.', portal: 'Gestionar en Stripe', export: 'Descargar mis datos',
-    deleteInStudio: 'Eliminar cuenta en TMC Studio', free: 'Plan gratuito', since: 'Cuenta desde',
+    deleteInStudio: 'Eliminar cuenta en TMC Studio', free: 'Plan gratuito', since: 'Miembro desde',
     monthly: 'Mensual', yearly: 'Anual', billingDate: 'Fin del período de facturación', accessEnds: 'Acceso hasta',
     statuses: { active: 'Activa', trialing: 'En prueba', past_due: 'Pago vencido', canceled: 'Cancelada',
       incomplete: 'Incompleta', incomplete_expired: 'Vencida', unpaid: 'Impagada', paused: 'En pausa' },

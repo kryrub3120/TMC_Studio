@@ -11,7 +11,7 @@ Tarjeta: {{card_brand}} •••• {{card_last4}}
 Gestionar suscripción:
 {{portal_url}}
 
-Siempre enviamos este recordatorio, como exigen los términos.
+Siempre enviamos este recordatorio, como exigen las condiciones.
 
 --
 SPORTPREDICTOR sp. z o.o., Wroclaw

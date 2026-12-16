@@ -4,7 +4,7 @@ EL PAGO NO SE HA COMPLETADO
 El banco ha rechazado el pago de {{amount_due}}. Lo intentaremos de nuevo el
 {{retry_date}}. Hasta entonces Premium sigue funcionando con normalidad.
 
-Tus esquemas y planes guardados se quedan, aunque el acceso Premium termine.
+Tus jugadas y planes guardados se mantienen, aunque el acceso Premium termine.
 
 Actualizar tarjeta:
 {{portal_url}}
