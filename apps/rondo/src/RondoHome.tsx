@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
+  SiteIcon, loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
   pathForRoute, tmcStudioUrl, useLibraryIndex, useLibraryQuery,
   type LibraryDrill, type SiteConfig, type SiteLanguage,
 } from '@tmc/site-kit';
@@ -81,16 +81,17 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
         search={{ label: kit.search, href: '#rondo-search' }}
         account={{ login: { label: kit.signIn, href: login }, signup: { label: kit.signUp, href: login } }} />
       <main>
-        <section className="rondo-hero">
-          <div className="site-container grid items-center gap-8 pb-9 pt-9 lg:grid-cols-[1.15fr_1fr] lg:gap-9 lg:pt-12">
+        <section className="kit-hero rondo-hero">
+          <div className="site-container grid items-center gap-8 pb-9 pt-7 lg:grid-cols-[1.15fr_1fr] lg:gap-9 lg:pt-12">
             <div className="min-w-0">
-              <h1 className="max-w-[17ch] text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.4rem]">{copy.title}</h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{copy.intro}</p>
+              <h1 className="max-w-[17ch] font-extrabold leading-[1.05]">{copy.title}</h1>
+              <p className="mt-3 max-w-xl text-base leading-normal text-muted sm:text-lg">{copy.intro}</p>
               <form id="rondo-search" key={filters.q} className="mt-4 flex min-w-0 items-center gap-2 rounded-xl border-2 border-text bg-surface p-1.5 shadow-md"
                 onSubmit={(event) => {
                   event.preventDefault();
                   write({ q: String(new FormData(event.currentTarget).get('q') ?? '').trim() });
                 }}>
+                <span className="pl-1 text-muted"><SiteIcon name="search" /></span>
                 <input type="search" name="q" defaultValue={filters.q} placeholder={copy.search} aria-label={kit.search}
                   className="min-h-11 w-full min-w-0 rounded-md bg-surface px-2 text-sm sm:text-base" />
                 <button className="kit-button kit-button-brand shrink-0" type="submit">{kit.search}</button>

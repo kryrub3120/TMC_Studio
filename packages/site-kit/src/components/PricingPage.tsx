@@ -43,24 +43,24 @@ export function PricingPage({ site, language }: PricingPageProps) {
       {checkout.banner}
       <div className="kit-pricing">
         <section className="bg-[linear-gradient(var(--site-accent-soft),var(--color-bg))]">
-          <div className="site-container py-10 md:py-14">
+          <div className="site-container pb-5 pt-9 text-center md:pt-14">
             <p className="text-sm font-bold uppercase tracking-wide text-accent-text">{copy.eyebrow}</p>
-            <h1 className="mt-2 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">
+            <h1 className="mx-auto mt-2 max-w-3xl text-balance text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">
               {copy.title}
             </h1>
-            <p className="mt-4 max-w-2xl text-lg text-muted">{copy.body}</p>
+            <p className="mx-auto mt-3 max-w-2xl text-base md:text-lg text-muted">{copy.body}</p>
           </div>
         </section>
 
         <section aria-labelledby="plans" className="site-container pb-10">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col items-center gap-3 text-center">
             <h2 id="plans" className="sr-only">{copy.title}</h2>
-            <fieldset className="inline-flex rounded-lg border border-border bg-surface p-1">
+            <fieldset className="inline-flex rounded-xl bg-surface2 p-1">
               <legend className="sr-only">{copy.cycleLabel}</legend>
               {(['monthly', 'yearly'] as const).map((option) => (
                 <label
                   key={option}
-                  className="cursor-pointer rounded-md px-4 py-2 text-sm font-semibold has-[:checked]:bg-[#0B1220] has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text"
+                  className="cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold has-[:checked]:bg-[#0B1220] has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text"
                 >
                   <input
                     type="radio"

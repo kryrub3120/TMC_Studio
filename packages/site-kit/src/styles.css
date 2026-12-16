@@ -1,4 +1,5 @@
 /* Shared styles for the TMC content sites: TMC design tokens + Tailwind. */
+@import '@fontsource-variable/inter/index.css';
 @import '../../ui/src/theme/tokens.css';
 
 @tailwind base;
@@ -11,8 +12,34 @@ html {
 }
 
 .site-container {
-  width: min(100% - 2rem, 75rem);
+  width: min(100% - 2rem, 72rem);
   margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+
+.kit-missing {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+}
+
+@media (min-width: 768px) {
+  .kit-missing { grid-template-columns: 1.1fr 1fr; gap: 4rem; }
+}
+
+.kit-hero h1 {
+  font-size: clamp(2.125rem, 4vw, 3.4rem);
+  letter-spacing: -.042em;
+  text-wrap: balance;
+}
+
+.kit-hero input { padding-inline: .25rem; }
+.kit-hero input::placeholder { color: var(--color-muted); }
+
+@media (max-width: 639px) {
+  .kit-hero fieldset button { min-height: 2.25rem; padding-inline: .65rem; font-size: .8125rem; }
+  .kit-hero fieldset > div { gap: .375rem; }
+  .kit-drill-printable h1 { font-size: 2rem; line-height: 1.1; }
 }
 
 .kit-bottom-bar {
@@ -31,7 +58,7 @@ html {
 
 @layer components {
   .kit-button {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2 text-center text-sm font-semibold;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-center text-sm font-semibold;
   }
 
   .kit-button-dark {

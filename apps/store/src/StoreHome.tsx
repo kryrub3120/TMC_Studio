@@ -1,4 +1,4 @@
-import { pathForRoute, priceFor, type SiteLanguage, type SitePageProps } from '@tmc/site-kit';
+import { MissingPitch, pathForRoute, priceFor, type SiteLanguage, type SitePageProps } from '@tmc/site-kit';
 import { Portrait, Research } from './StoreAbout';
 import { ProductLogo, StoreFrame } from './StoreFrame';
 import { aboutCopy, author, career, ebookRoute, CONTACT_EMAIL, storeCopy, STUDIO_URL, tools } from './site';
@@ -207,14 +207,17 @@ export function StoreNotFound({ site, language }: SitePageProps) {
   const copy = storeCopy[language];
   return (
     <StoreFrame site={site} language={language} route={{ name: 'notFound' }}>
-      <section className="store-section site-container">
-        <p className="store-kicker">404</p>
-        <h1>{copy.missing[0]}</h1>
-        <p className="store-section-intro">{copy.missing[1]}</p>
-        <div className="store-actions">
-          <a className="kit-button kit-button-brand" href={pathForRoute(language, { name: 'home' })}>{copy.home}</a>
-          <a className="kit-button kit-button-outline" href={pathForRoute(language, { name: 'pass' })}>{copy.passPricing}</a>
+      <section className="store-section site-container kit-missing">
+        <div>
+          <p className="store-kicker">404</p>
+          <h1>{copy.missing[0]}</h1>
+          <p className="store-section-intro">{copy.missing[1]}</p>
+          <div className="store-actions">
+            <a className="kit-button kit-button-brand" href={pathForRoute(language, { name: 'home' })}>{copy.home}</a>
+            <a className="kit-button kit-button-outline" href={pathForRoute(language, { name: 'pass' })}>{copy.passPricing}</a>
+          </div>
         </div>
+        <MissingPitch />
       </section>
     </StoreFrame>
   );

@@ -299,7 +299,7 @@
   .store > footer > .site-container { padding-block: 2.5rem 1.5rem; }
   .store-hero-grid, .store-ebook-grid, .store-home-about, .about-hero-grid, .about-career, .about-training, .pass-faq,
   .store-trio, .pass-plans, .pass-banner, .home-career { grid-template-columns: minmax(0, 1fr); }
-  .store-hero-grid { gap: 1.6rem; padding-block: 2.2rem; }
+  .store-hero-grid { gap: 2.5rem; padding-block: 2.2rem; }
   .store-hero h1 { max-width: 12em; }
   .store-section-intro { font-size: 1rem; }
   .hero-art { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; aspect-ratio: auto; }
@@ -367,7 +367,7 @@
 }
 
 .ebook-cover {
-  width: min(60vw, 19rem); aspect-ratio: .74; padding: 7%; border-radius: .4rem 1rem 1rem .4rem;
+  width: min(80vw, 19rem); aspect-ratio: .74; padding: 7%; border-radius: .4rem 1rem 1rem .4rem;
   box-shadow: inset .5rem 0 #ffffff0f, 0 1.75rem 2rem -1rem #0b122070;
   background: radial-gradient(circle at 74% 78%, #fff 0 3%, transparent 3.5%),
     radial-gradient(circle at 74% 58%, #ff6b2c 0 4%, transparent 4.5%),
