@@ -2256,3 +2256,9 @@ zoomThreshold: 40 (%)
 ## Document Maintenance
 
 This document must be updated whenever user-facing behavior changes. See `.github/copilot-instructions.md` for automatic update requirements.
+
+## E-book „50 rond na cały sezon” (C7-3)
+
+Link z e-maila otwiera stronę sklepu w języku wybranego wydania. Dopiero kliknięcie
+„Potwierdź zapis” potwierdza adres. Link działa raz przez 48 godzin.
+[Szczegóły procesu](content-sites/WORKFLOWS.md).

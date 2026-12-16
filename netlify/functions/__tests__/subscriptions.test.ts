@@ -8,6 +8,11 @@ const input = { email: ' Coach@Example.org ', locale: 'es', consent: true, websi
 const post = (body: object, ip = 'test') => subscribe({ httpMethod: 'POST', headers: {
   origin: 'https://tacticsmadeclear.store', 'x-nf-client-connection-ip': ip,
 }, body: JSON.stringify(body) } as never, {} as never);
+const submitConfirmation = (token: string, lang = 'es') => confirm({
+  httpMethod: 'POST', headers: { origin: 'https://tacticsmadeclear.store' },
+  body: new URLSearchParams({ token, lang }).toString(),
+} as never, {} as never);
+
 function visit(link: string) {
   const url = new URL(link);
   const handler = url.pathname.endsWith('/unsubscribe') ? unsubscribe : confirm;
@@ -44,17 +49,46 @@ describe('e-book double opt-in', () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  it('redirects legacy GET links without consuming the token', async () => {
+    const token = 'a'.repeat(43);
+    const response = await visit('https://tmcstudio.app/.netlify/functions/confirm-subscription?lang=pl&token=' + token);
+    expect(response?.statusCode).toBe(302);
+    expect(response?.headers?.Location).toBe('https://tacticsmadeclear.store/pl/ebook/confirm?token=' + token);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('returns 400 for a malformed POST token without querying subscribers', async () => {
+    const result = await submitConfirmation('bad', 'en');
+    expect(result?.statusCode).toBe(400);
+    expect(result?.body).toBe('This link is invalid or expired.');
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('rejects confirmation from an untrusted origin or with only a query token', async () => {
+    const token = 'a'.repeat(43);
+    const event = { httpMethod: 'POST', headers: { origin: 'https://example.org' },
+      body: new URLSearchParams({ token }).toString(), queryStringParameters: { token } };
+    expect((await confirm(event as never, {} as never))?.statusCode).toBe(403);
+    expect((await confirm({ ...event, headers: {}, body: '' } as never, {} as never))?.statusCode).toBe(400);
+    expect(request).not.toHaveBeenCalled();
+  });
+
   it('sends two distinct links, stores only a hash and confirms once within the time window', async () => {
     expect((await post(input))?.statusCode).toBe(202);
     expect(mail.Tag).toBe('confirm-subscription');
     expect(mail.HtmlBody).toContain('Confirmar mi inscripción');
     const [confirmUrl, removeUrl] = mail.TextBody.match(/https:\/\/\S+/g)!;
     const token = new URL(confirmUrl).searchParams.get('token')!;
+    expect(token).toMatch(/^[a-zA-Z0-9_-]{43}$/);
+    expect(confirmUrl).toBe('https://tacticsmadeclear.store/es/ebook/confirm?token=' + token);
     expect(row).toMatchObject({ email: 'coach@example.org', locale: 'es', list: 'ebook_rondo_50',
       confirmed_at: null, consent_version: 'ebook-50-2026-12-v1', confirm_token_hash: hash(token) });
     expect(JSON.stringify(row)).not.toContain(token);
     const issued = row.consent_at;
-    expect((await visit(confirmUrl))?.statusCode).toBe(200);
+    const result = await submitConfirmation(token);
+    expect(result?.statusCode).toBe(200);
+    expect(result?.headers?.['Access-Control-Allow-Origin']).toBe('https://tacticsmadeclear.store');
+    expect(result?.body).toBe('Suscripción confirmada. Te escribiremos el día del lanzamiento.');
     expect(query.get('confirm_token_hash')).toBe('eq.' + hash(token));
     expect(query.get('unsubscribed_at')).toBe('is.null');
     expect(query.get('confirmed_at')).toBe('is.null');
@@ -62,7 +96,7 @@ describe('e-book double opt-in', () => {
     expect(row.confirmed_at).toBeTruthy();
     expect(row.confirm_token_hash).toBeNull();
     request.mockResolvedValueOnce(Response.json([]));
-    expect((await visit(confirmUrl))?.statusCode).toBe(400);
+    expect((await submitConfirmation(token))?.statusCode).toBe(400);
     expect(removeUrl).not.toContain(token);
     expect((await visit(removeUrl.replace('token=', 'token=bad')))?.statusCode).toBe(400);
     expect((await visit(removeUrl))?.statusCode).toBe(200);
