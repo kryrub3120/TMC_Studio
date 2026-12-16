@@ -25,6 +25,7 @@ export interface PrerenderPage {
   feed?: string;
   /** ISO date of publication, used by `article:published_time`. */
   publishedTime?: string;
+  article?: { headline: string; author: string };
   interactive?: { name: string; data: unknown };
   route: SiteRoute;
   content?: ReactNode;
@@ -79,6 +80,7 @@ export interface PageTranslation {
   feed?: string;
   /** ISO date of publication, used by `article:published_time`. */
   publishedTime?: string;
+  article?: { headline: string; author: string };
   interactive?: { name: string; data: unknown };
 }
 

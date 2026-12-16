@@ -30,6 +30,23 @@ Wszystkie strony są prerenderowane (statyczny HTML) i ożywiane w przeglądarce
 angielski pod `/`, polski pod `/pl/`, hiszpański pod `/es/`. Strony treści pobierają
 bibliotekę z Supabase przy buildzie, więc zła `VITE_SUPABASE_URL` = nieudany deploy.
 
+### Dane strukturalne dla wyszukiwarek (C8-3)
+
+Podczas buildu `packages/site-kit/scripts/prerender.mjs` wstawia JSON-LD do `<head>`
+statycznego HTML w każdej opublikowanej wersji językowej.
+
+- Strony główne Rondopedii, Throwinpedii i sklepu łączą wydawcę Tactics Made Clear
+  (`Organization`) z serwisem (`WebSite`) pod głównym adresem danej domeny.
+- Karta ćwiczenia (`LearningResource`) zawiera nazwę i zajawkę z publicznego tłumaczenia,
+  język i adres kanoniczny. Pole `isAccessibleForFree` ma wartość `true` tylko dla
+  `access = free`. Dla Premium ma wartość `false`. Pełna treść i zasoby Premium
+  pozostają poza HTML, także w danych strukturalnych.
+- Artykuł bloga (`Article`) zawiera tytuł, opis, język, adres kanoniczny, autora,
+  wydawcę, datę publikacji i adres okładki, jeśli wpis ma plik graficzny.
+
+Po wdrożeniu w inspekcji adresu URL w Search Console można sprawdzić HTML strony
+na żywo. Wyszukaj `application/ld+json` i porównaj dane z treścią strony i polem Dostęp.
+
 ### Nawigacja klawiaturą
 
 Jeżeli baner cookies jest widoczny, Tab najpierw przechodzi przez jego odnośnik i przyciski.

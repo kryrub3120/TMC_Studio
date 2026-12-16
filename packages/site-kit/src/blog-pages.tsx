@@ -81,6 +81,7 @@ export function buildBlogPages({ site, posts, indexes = {}, library }: BlogPages
         title: `${post.title} | ${site.name}`,
         description: post.description,
         lastModified: post.date,
+        article: { headline: post.title, author: post.author },
         publishedTime: `${post.date}T08:00:00Z`,
         image: post.cover ? `https://${site.domain}${post.cover}` : undefined,
         feed: `https://${site.domain}${blogFeedPath(language)}`,
