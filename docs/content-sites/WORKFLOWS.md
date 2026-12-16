@@ -211,6 +211,10 @@ Strona konta (każda witryna, `/<lang>/account`) i TMC Studio:
   `deploy-preview-<nr>--<projekt>.netlify.app`.
 - Testy: `pnpm test`, `pnpm test:functions`, `pnpm typecheck`, `pnpm lint`, `pnpm build`,
   `pnpm test:db` (RLS, pgTAP), `pnpm e2e`.
+- Wydajność i dostępność: `pnpm check:lighthouse` po `pnpm build`. Skrypt serwuje
+  zbudowane `dist/` trzech stron i sprawdza strony startowe w EN, PL i ES
+  (SEO i dostępność ≥ 95). Progi: `--threshold=95`, jedna strona: `--only=rondo`.
+  Wymaga Chrome; Lighthouse i `serve` pobiera przez `npx`, więc nie są zależnościami repo.
 
 ### Advisor bezpieczeństwa Supabase: ostrzeżenia oczekiwane
 
