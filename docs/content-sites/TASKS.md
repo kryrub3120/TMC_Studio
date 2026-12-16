@@ -13,13 +13,14 @@ Przegląd i merge PR-ów po zielonym CI robi Claude (decyzja Krystiana z 2026-12
 **Stan 2026-12-16.** ✅ = zmergowane do `main` (PR): C1-1 #24/#25, C1-2 #27, C1-3 #32, C2-1/C2-2 #28, C2-3 #30,
 C2-4 #38, C3-2 #41, C3-3 #40, C4-1 #42, C4-8 #43, C4-6/C4-7/C4-12 #44, C5-1 #48, C7-1/C7-2 #49, C5-2 #54, C4-3 #55,
 C6-2 #56, C5-3 #60 (migracja na produkcji), C4-2/C4-4/C4-9/C4-10/C7-5 przez #64, C5-5 #65, C4-5/C4-11 #67,
-C5-6 #69, C6-5 #71/#72, C5-7 #74. C6-1: produkty i ceny LIVE założone 2026-12-16 (ID w `WORKFLOWS.md` §5),
+C5-6 #69, C6-5 #71/#72, C5-7 #74, C6-4 #79 (zakup z mockiem Stripe), analityka i zgoda #80, C7-3 #82. C6-1: produkty i ceny LIVE założone 2026-12-16 (ID w `WORKFLOWS.md` §5),
 do kodu trafiają po C6-4. C8-2: straż „Premium nie w HTML/API” na produkcji (job Premium content guard).
 Strony prawne C7-4 mają teksty TMC Studio (#50), czekają na prawnika.
 
-**Kolejka 2026-12-16.** Codex sesja A: C6-4. Codex sesja B: C5-4 → analityka (baner cookies, Sentry) → C7-3.
-VS Code: slug bloga ES w ASCII → Lighthouse ≥ 95 na 3 stronach (część C8-2).
-Claude: przegląd i merge, ID cen live w kodzie i reszta checklisty LIVE (`WORKFLOWS.md` §5) po C6-4.
+**Kolejka 2026-12-16 od 11:20.** Każdy agent we własnym `git worktree`. Codex A: E2E ścieżek użytkownika (C8-2),
+potem C1-4 i C3-1 (sprawdzić kryteria). Codex B: zgodność z projektem i telefon, potem dostępność (axe).
+VS Code: slug bloga ES w ASCII → Lighthouse ≥ 95. Claude: przegląd i merge, Stripe LIVE (`WORKFLOWS.md` §5),
+CHANGELOG (C8-4).
 Krystian (na koniec, przed C8-1): C3-4.
 
 Rozmiar: S ≈ do pół dnia agenta, M ≈ 1–2 dni, L ≈ 3+ dni.
@@ -124,7 +125,7 @@ Throwinpedia (`apps/auty`):
 | C6-1 **P0** | Claude | S | Produkty i ceny w Stripe (po D2). **Tryb testowy zrobiony 2026-12-10**: 3 produkty × 2 cykle, PLN + EUR/USD jako waluty ceny, ID w `CONTENT_PRICE_DETAILS_TEST` (`netlify/functions/_contentStripeConfig.ts`, wybór po `STRIPE_SECRET_KEY` sk_test_/sk_live_). Zostaje: kopia do trybu live (`CONTENT_PRICE_DETAILS_LIVE`) po E2E z C6-4, produkty w portalu klienta | 3 produkty × 2 cykle × PLN/EUR/USD; `pnpm test:functions` (content-stripe-config) |
 | C6-2 **P0** ✅ | Claude | M | **Zrobione 2026-12-11** (zgoda na Regulamin Tactics Made Clear, bezwzględne adresy powrotu, portal wraca na stronę treści). `create-checkout` (`product`, `cycle`, próba 7 dni raz na produkt, istniejący klient Stripe, allowlista `success_url`), `create-portal-session` (`return_url`), CORS dla 3 domen | `pnpm test:functions` z przypadkami: druga próba odrzucona, obcy origin odrzucony |
 | C6-3 **P0** ✅ | Claude | M | Webhook → `entitlements` + przeliczanie `subscription_tier` ze wszystkich subskrypcji; `trial_will_end`, `payment_failed` | testy: Pass → `pro`; anulowanie Passa przy aktywnym TMC Pro zostawia `pro`; Team ma pierwszeństwo; idempotencja po `stripe_webhook_events` |
-| C6-4 **P0** | Codex | M | Paywall i odblokowanie w przeglądarce, CTA z cennika, powrót po płatności ([S-Sukces] lub baner na stronie treści) | E2E w trybie testowym Stripe: zakup Rondopedia Premium odblokowuje R-Premium, nie T-Premium |
+| C6-4 **P0** ✅ | Codex | M | Paywall i odblokowanie w przeglądarce, CTA z cennika, powrót po płatności ([S-Sukces] lub baner na stronie treści) | E2E w trybie testowym Stripe: zakup Rondopedia Premium odblokowuje R-Premium, nie T-Premium |
 | C6-5 ✅ | Codex | S | Szablony Postmark 2, 3, 4, 6 z [Emaile] | podgląd w Postmark; zmienne z planu; linki z UTM |
 
 ## C7. Tactics Made Clear (sklep)
@@ -133,7 +134,7 @@ Throwinpedia (`apps/auty`):
 | --- | --- | --- | --- | --- |
 | C7-1 **P0** ✅ | Codex | S | `apps/store` w `site-kit` (po D1), akcent mięta, witryna Netlify, domena (DNS już w Netlify) | tacticsmadeclear.store z HTTPS z nowej aplikacji |
 | C7-2 **P0** ✅ | Codex | M | Start [Store], O mnie [S-Omnie], Pass [Cennik] | O mnie tylko z faktów z planu §1.7 i D8; formularz kontaktowy przez funkcję (bez ujawniania adresu e-mail) |
-| C7-3 | Codex | M | E-book [S-Ebook]: lista oczekujących, funkcje `subscribe` i `confirm-subscription`, e-mail 5 | double opt-in, rate limit, wersja zgody zapisana, wypis z linku |
+| C7-3 ✅ | Codex | M | E-book [S-Ebook]: lista oczekujących, funkcje `subscribe` i `confirm-subscription`, e-mail 5 | double opt-in, rate limit, wersja zgody zapisana, wypis z linku |
 | C7-4 **P0** | Krystian + VS Code | M | Prawne [Prawne]: treści po prawniku, kapitał zakładowy, linki w stopkach 3 stron | 5 dokumentów w PL (wiążące) + EN |
 | C7-5 ✅ | Codex | M | Konto i płatności [S-Konto] | lista subskrypcji z `entitlements` + TMC, portal Stripe, eksport danych, usunięcie konta z potwierdzeniem |
 
