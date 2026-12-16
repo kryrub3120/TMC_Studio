@@ -19,7 +19,7 @@ export const products = {
   pass: 'TMC Pass',
 };
 
-export function useMembership() {
+export function useMembership({ enabled = true, refresh = 0 } = {}) {
   const { client, ready, session } = useSiteAuth();
   const userId = session?.user.id;
   const [result, setResult] = useState<{
@@ -30,7 +30,7 @@ export function useMembership() {
     error: boolean;
   } | null>(null);
   useEffect(() => {
-    if (!client || !ready || !userId) return;
+    if (!enabled || !client || !ready || !userId) return;
     const abort = new AbortController();
     void Promise.all([
       client.from('entitlements').select('id,product,status,billing_cycle,trial_end,current_period_end,cancel_at_period_end')
@@ -44,7 +44,7 @@ export function useMembership() {
       if (!abort.signal.aborted) setResult({ userId, entitlements: [], hasStripe: false, studioTier: 'free', error: true });
     });
     return () => abort.abort();
-  }, [client, ready, userId]);
+  }, [client, ready, userId, enabled, refresh]);
 
   return result?.userId === userId ? result : null;
 }

@@ -48,7 +48,7 @@ export interface DrillPageData {
 type PreviewState = { status: 'locked' | 'loading' | 'error'; full?: undefined }
   | { status: 'unlocked'; full: FullDrill };
 
-export function useDrillContent(drill: DrillPageData, language: SiteLanguage, retry: number): PreviewState {
+export function useDrillContent(drill: DrillPageData, language: SiteLanguage, retry: number, checkoutActive = false): PreviewState {
   const { client, session } = useSiteAuth();
   const token = session?.access_token;
   const [result, setResult] = useState<{ token: string; id: string; language: SiteLanguage; state: PreviewState }>();
@@ -75,7 +75,7 @@ export function useDrillContent(drill: DrillPageData, language: SiteLanguage, re
       }
     })();
     return () => abort.abort();
-  }, [client, token, drill.id, drill.access, language, retry]);
+  }, [client, token, drill.id, drill.access, language, retry, checkoutActive]);
 
   if (drill.access === 'free' && drill.full) return { status: 'unlocked', full: drill.full };
   if (!token || !client) return { status: 'locked' };

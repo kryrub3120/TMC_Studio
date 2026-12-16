@@ -2034,3 +2034,11 @@ export const en = {
 };
 
 export type Dictionary = typeof en;
+
+export const checkout = {
+  choose: 'Choose',
+  active: 'Premium is active',
+  pending: 'Checking Premium access…',
+  timeout: 'We could not confirm access yet. Refresh the page in a moment.',
+  error: 'Unable to open checkout. Please try again.',
+};
