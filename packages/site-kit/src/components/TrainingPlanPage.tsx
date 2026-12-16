@@ -4,11 +4,12 @@ import { loginPath, useSiteAuth } from '../auth';
 import { useLibraryIndex, type LibraryDrill, type LibraryIndex } from '../library';
 import { printCopy } from '../print-copy';
 import { planStudioUrl } from '../drill-detail';
-import { planCopy } from '../plan-copy';
+import { matchCopy, planCopy } from '../plan-copy';
 import { pathForRoute } from '../routes';
 import { useSavedDrills } from '../saved-drills';
-import { movePlanItem, readTrainingPlan, saveTrainingPlan, type PlanItem, type TrainingPlan } from '../training-plan';
+import { assignZone, newItem, movePlanItem, readTrainingPlan, saveTrainingPlan, type PlanItem, type TrainingPlan } from '../training-plan';
 import type { SitePageProps } from '../types';
+import { MatchZones } from './MatchZones';
 import { PlanCounter } from './Membership';
 import { SiteChrome } from './SiteChrome';
 
@@ -17,9 +18,11 @@ const inputClass = 'min-h-11 w-full rounded-lg border border-border bg-surface p
 
 export function TrainingPlanPage({ site, language, id }: SitePageProps & { id: string }) {
   const { ready, session } = useSiteAuth();
+  const match = site.library === 'throwin';
+  const labels = matchCopy[language];
   const copy = planCopy[language];
   const common = accountCopy[language];
-  const route = { name: 'trainingPlan', id } as const;
+  const route = { name: match ? 'matchPlan' : 'trainingPlan', id } as const;
 
   return <SiteChrome site={site} language={language} route={route} showStudioBanner={false}>
     <section className="site-container py-8 md:py-12">
@@ -29,7 +32,7 @@ export function TrainingPlanPage({ site, language, id }: SitePageProps & { id: s
       {ready && session
         ? <PlanWorkspace key={session.user.id} site={site} language={language} id={id} />
         : <div className="mt-4">
-          <h1 className="text-2xl font-extrabold">{copy.newPlan}</h1>
+          <h1 className="text-2xl font-extrabold">{match ? labels.title : copy.newPlan}</h1>
           {ready ? <a className="kit-button kit-button-brand mt-3"
             href={loginPath(language, location.pathname + location.search)}>{site.copy[language].nav.signIn}</a>
             : <p role="status">{common.loading}</p>}
@@ -54,10 +57,10 @@ function PlanWorkspace({ site, language, id }: SitePageProps & { id: string }) {
     const db = client;
     async function load() {
       const [plan, count, access] = await Promise.all([
-        id === 'new' ? emptyPlan : readTrainingPlan(db, id, abort.signal),
+        id === 'new' ? emptyPlan : readTrainingPlan(db, id, abort.signal, site.library),
         db.from('training_plans').select('id', { head: true, count: 'exact' })
-          .eq('library', 'rondo').eq('user_id', userId).abortSignal(abort.signal),
-        db.rpc('has_library_access', { p_library: 'rondo' }).abortSignal(abort.signal),
+          .eq('library', site.library).eq('user_id', userId).abortSignal(abort.signal),
+        db.rpc('has_library_access', { p_library: site.library }).abortSignal(abort.signal),
       ]);
       if (count.error || access.error) throw count.error ?? access.error;
       if (abort.signal.aborted) return;
@@ -66,7 +69,7 @@ function PlanWorkspace({ site, language, id }: SitePageProps & { id: string }) {
     }
     void load().catch(() => { if (!abort.signal.aborted) setError(true); });
     return () => abort.abort();
-  }, [client, id, retry, userId]);
+  }, [client, id, retry, userId, site.library]);
 
   if (error || state.status === 'error') return <div className="mt-4">
     <p role="alert">{common.error}</p>
@@ -82,6 +85,8 @@ function PlanWorkspace({ site, language, id }: SitePageProps & { id: string }) {
 function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
   initial: TrainingPlan; quota: { used: number; premium: boolean }; index: LibraryIndex;
 }) {
+  const match = site.library === 'throwin';
+  const labels = matchCopy[language];
   const copy = planCopy[language];
   const common = accountCopy[language];
   const { client } = useSiteAuth();
@@ -107,9 +112,12 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
     addedFromCard.current = true;
     const drill = index.drills.find(({ id }) => id === new URLSearchParams(location.search).get('drill'));
     if (!drill || initial.items.some(({ drill_id }) => drill_id === drill.id)) return;
-    setPlan((current) => ({ ...current, items: [...current.items, newItem(drill)] }));
+    if (match && (!drill.zone || (drill.access === 'premium' && !quota.premium))) return;
+    if (match && initial.items.some(item => item.zone === drill.zone) && !confirm(labels.replace)) return;
+    const item = newItem(drill);
+    setPlan((current) => ({ ...current, items: match ? assignZone(current.items, drill.zone!, item) : [...current.items, item] }));
     setStatus('dirty');
-  }, [index, initial.items]);
+  }, [index, initial.items, match, labels, quota.premium]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -134,9 +142,9 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
     setStatus('saving');
     setError('');
     try {
-      const persisted = await saveTrainingPlan(client, plan);
+      const persisted = await saveTrainingPlan(client, plan, match);
       if (!plan.id) setUsed((count) => count + 1);
-      const path = pathForRoute(language, { name: 'trainingPlan', id: persisted.id });
+      const path = pathForRoute(language, { name: match ? 'matchPlan' : 'trainingPlan', id: persisted.id });
       history.replaceState(null, '', path);
       setPlan({ ...plan, ...persisted, name: plan.name.trim() });
       setStatus('saved');
@@ -162,8 +170,8 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
 
   return <form className="mt-4" onSubmit={(event) => void save(event)}>
     <fieldset disabled={busy} className="min-w-0">
-      <div className="rounded-2xl border border-border bg-surface p-4 md:p-6">
-        <h1 className="mb-4 text-2xl font-extrabold tracking-tight">{plan.id ? (plan.name || copy.title) : copy.newPlan}</h1>
+      <div className={match ? "rounded-2xl bg-[#0B1220] p-5 text-white" : "rounded-2xl border border-border bg-surface p-4 md:p-6"}>
+        <h1 className="mb-4 text-2xl font-extrabold tracking-tight">{plan.id ? (plan.name || copy.title) : match ? labels.title : copy.newPlan}</h1>
         <div className="grid gap-3 md:grid-cols-3">
           <label className="text-sm font-bold md:col-span-3">{copy.title}
             <input required maxLength={120} className={`${inputClass} mt-1`} value={plan.name} onChange={(event) => update({ name: event.target.value })} />
@@ -171,6 +179,14 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
           <label className="min-w-0 text-sm font-bold">{copy.date}
             <input type="date" className={`${inputClass} mt-1`} value={plan.plan_date ?? ''} onChange={(event) => update({ plan_date: event.target.value || null })} />
           </label>
+          {match ? <>
+            <label className="text-sm font-bold">{labels.opponent}
+              <input className={inputClass} maxLength={120} value={plan.opponent ?? ''} onChange={e => update({ opponent: e.target.value })} />
+            </label>
+            <label className="text-sm font-bold">{labels.notes}
+              <input className={inputClass} maxLength={4000} value={plan.notes ?? ''} onChange={e => update({ notes: e.target.value })} />
+            </label>
+          </> : <>
           <label className="text-sm font-bold">{copy.group}
             <input maxLength={120} className={`${inputClass} mt-1`} value={plan.age_group ?? ''} onChange={(event) => update({ age_group: event.target.value || null })} />
           </label>
@@ -179,7 +195,7 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
               <option value="">{copy.noGoal}</option>
               {Object.entries(goalLabels).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
             </select>
-          </label>
+          </label></>}
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <button type="submit" className="kit-button kit-button-brand disabled:opacity-70">{status === 'saving' ? copy.saving : copy.save}</button>
@@ -190,9 +206,13 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
           {plan.id && <button type="button" className="kit-button kit-button-outline text-red-700" onClick={() => void removePlan()}>{copy.delete}</button>}
           <span role="status" className="text-sm text-muted">{dirty ? copy.unsaved : status === 'saved' ? copy.saved : ''}</span>
         </div>
-        {error && <p className="mt-3 font-semibold text-red-700" role="alert">{error}</p>}
+        {error && <p className={match ? 'mt-3 font-semibold text-red-200' : 'mt-3 font-semibold text-red-700'} role="alert">{error}</p>}
       </div>
-      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+      {match ? <>
+        <MatchZones language={language} index={index} items={plan.items} premium={quota.premium} onChange={items => update({ items })} />
+        <PlanCounter used={used} allowance={quota.premium ? { limit: null, label: copy.unlimited(used) } :
+          { limit: 3, label: copy.count(used), atLimitMessage: copy.limit }} />
+      </> : <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
         <section className="min-w-0">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-xl font-extrabold">{copy.timeline}</h2><p aria-live="polite" className="font-bold">{total} min</p>
@@ -276,17 +296,11 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
           {!quota.premium && <a className="text-sm font-bold text-accent-text hover:underline"
             href={pathForRoute(language, { name: 'premium' })}>{site.copy[language].nav.seePremium}</a>}
         </aside>
-      </div>
+      </div>}
     </fieldset>
   </form>;
 }
 
-function newItem(drill: LibraryDrill | null): PlanItem {
-  return {
-    id: crypto.randomUUID(), drill_id: drill?.id ?? null, minutes: 10,
-    custom_title: drill ? Array.from(drill.title).slice(0, 120).join('') : null, notes: null,
-  };
-}
 
 function Candidate({ drill, language, added, onAdd }: { drill: LibraryDrill; language: SitePageProps['language']; added: boolean; onAdd: () => void }) {
   const copy = planCopy[language];
