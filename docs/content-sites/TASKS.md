@@ -13,8 +13,8 @@ Przegląd i merge PR-ów po zielonym CI robi Claude (decyzja Krystiana z 2026-12
 **Stan 2026-12-16.** ✅ = zmergowane do `main` (PR): C1-1 #24/#25, C1-2 #27, C1-3 #32, C2-1/C2-2 #28, C2-3 #30,
 C2-4 #38, C3-2 #41, C3-3 #40, C4-1 #42, C4-8 #43, C4-6/C4-7/C4-12 #44, C5-1 #48, C7-1/C7-2 #49, C5-2 #54, C4-3 #55,
 C6-2 #56, C5-3 #60 (migracja na produkcji), C4-2/C4-4/C4-9/C4-10/C7-5 przez #64, C5-5 #65, C4-5/C4-11 #67,
-C5-6 #69, C6-5 #71/#72, C5-7 #74, C6-4 #79 (zakup z mockiem Stripe), analityka i zgoda #80, C7-3 #82. C6-1: produkty i ceny LIVE założone 2026-12-16 (ID w `WORKFLOWS.md` §5),
-do kodu trafiają po C6-4. C8-2: straż „Premium nie w HTML/API” na produkcji (job Premium content guard).
+C5-6 #69, C6-5 #71/#72, C5-7 #74, C6-4 #79 (zakup z mockiem Stripe), analityka i zgoda #80, C7-3 #82, C5-4 #78 (migracja na produkcji). C6-1: produkty i ceny LIVE założone 2026-12-16
+(ID w `WORKFLOWS.md` §5), w kodzie w PR #85, który mergujemy wieczorem razem z testem zakupu LIVE. C8-2: straż „Premium nie w HTML/API” na produkcji (job Premium content guard).
 Strony prawne C7-4 mają teksty TMC Studio (#50), czekają na prawnika.
 
 **Kolejka 2026-12-16 od 11:20.** Każdy agent we własnym `git worktree`. Codex A: E2E ścieżek użytkownika (C8-2),
@@ -113,7 +113,7 @@ Throwinpedia (`apps/auty`):
 | C5-1 **P0** ✅ | Codex + Krystian | M | Logowanie [R-Login], [T-Login], [S-Login]: link na e-mail i Google; callback; powrót na stronę, z której przyszło logowanie. Krystian dodaje redirect URLs w Supabase i sprawdza szablon e-maila (plan §8) | E2E: magic link na lokalnym Supabase (Inbucket) loguje i wraca pod `next`; brak haseł |
 | C5-2 **P0** ✅ | Codex | M | Zapisywanie + Moje konto [R-Konto], [T-Konto] (Zapisane / Plany / Subskrypcja / Ustawienia) | serduszko działa na liście i karcie; stan po odświeżeniu; gość dostaje zachętę do logowania |
 | C5-3 **P0** ✅ | Codex | L | Plan treningu [R-Plan] | dodawanie z zapisanych i „Pasują do celu”, własny blok, kolejność (przeciąganie + przyciski), ± minuty, suma czasu, licznik „2 z 3”, komunikat przy `plan_limit_reached` |
-| C5-4 | Codex | L | Plan autów na mecz [T-Plan] | jeden schemat na strefę, sygnały z ostrzeżeniem o konflikcie (ten sam sygnał w 2 strefach), ściąga sygnałów, ćwiczenia na tydzień |
+| C5-4 ✅ | Codex | L | Plan autów na mecz [T-Plan] | jeden schemat na strefę, sygnały z ostrzeżeniem o konflikcie (ten sam sygnał w 2 strefach), ściąga sygnałów, ćwiczenia na tydzień |
 | C5-5 **P0** ✅ | Codex | M | Druk A4 [R-Druk], [T-Druk] + druk planu | podgląd 1:1 z A4, Kolor/Oszczędny, QR, jedna strona A4 w Chrome i Safari |
 | C5-6 ✅ | Codex | M | `apps/web`: trasa `/import/drill/:code` i eksport planu (plan §7, decyzja D6) | ćwiczenie otwiera się jako projekt `exercise` z wypełnionymi `exerciseDetails`; gość i limity Free działają jak dziś; teksty w `packages/ui/src/locales`; test E2E |
 | C5-7 ✅ | Claude | S | `export-account-data` + rozszerzenie testów `delete-account` | JSON zawiera nowe tabele; po usunięciu konta brak wierszy w nowych tabelach i w `subscribers` |
@@ -122,7 +122,7 @@ Throwinpedia (`apps/auty`):
 
 | ID | Kto | Rozmiar | Zadanie | Kryteria odbioru |
 | --- | --- | --- | --- | --- |
-| C6-1 **P0** | Claude | S | Produkty i ceny w Stripe (po D2). **Tryb testowy zrobiony 2026-12-10**: 3 produkty × 2 cykle, PLN + EUR/USD jako waluty ceny, ID w `CONTENT_PRICE_DETAILS_TEST` (`netlify/functions/_contentStripeConfig.ts`, wybór po `STRIPE_SECRET_KEY` sk_test_/sk_live_). Zostaje: kopia do trybu live (`CONTENT_PRICE_DETAILS_LIVE`) po E2E z C6-4, produkty w portalu klienta | 3 produkty × 2 cykle × PLN/EUR/USD; `pnpm test:functions` (content-stripe-config) |
+| C6-1 **P0** | Claude | S | Produkty i ceny w Stripe (po D2). **Tryb testowy zrobiony 2026-12-10**: 3 produkty × 2 cykle, PLN + EUR/USD jako waluty ceny, ID w `CONTENT_PRICE_DETAILS_TEST` (`netlify/functions/_contentStripeConfig.ts`, wybór po `STRIPE_SECRET_KEY` sk_test_/sk_live_). **Live 2026-12-16**: produkty skopiowane „Copy to live mode”, ID w `CONTENT_PRICE_DETAILS_LIVE` (PR #85). Zostaje (wieczorem z Krystianem): webhook live + `customer.subscription.created` i `trial_will_end`, produkty w portalu klienta, Stripe Tax, merge #85, zakup 19 zł i zwrot | 3 produkty × 2 cykle × PLN/EUR/USD; `pnpm test:functions` (content-stripe-config) |
 | C6-2 **P0** ✅ | Claude | M | **Zrobione 2026-12-11** (zgoda na Regulamin Tactics Made Clear, bezwzględne adresy powrotu, portal wraca na stronę treści). `create-checkout` (`product`, `cycle`, próba 7 dni raz na produkt, istniejący klient Stripe, allowlista `success_url`), `create-portal-session` (`return_url`), CORS dla 3 domen | `pnpm test:functions` z przypadkami: druga próba odrzucona, obcy origin odrzucony |
 | C6-3 **P0** ✅ | Claude | M | Webhook → `entitlements` + przeliczanie `subscription_tier` ze wszystkich subskrypcji; `trial_will_end`, `payment_failed` | testy: Pass → `pro`; anulowanie Passa przy aktywnym TMC Pro zostawia `pro`; Team ma pierwszeństwo; idempotencja po `stripe_webhook_events` |
 | C6-4 **P0** ✅ | Codex | M | Paywall i odblokowanie w przeglądarce, CTA z cennika, powrót po płatności ([S-Sukces] lub baner na stronie treści) | E2E w trybie testowym Stripe: zakup Rondopedia Premium odblokowuje R-Premium, nie T-Premium |
