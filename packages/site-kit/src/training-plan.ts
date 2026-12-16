@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { track } from './analytics';
 
 export interface PlanItem {
   id: string;
@@ -44,6 +45,7 @@ export async function saveTrainingPlan(client: SupabaseClient, plan: TrainingPla
     p_date: plan.plan_date, p_group: plan.age_group, p_goal: plan.goal, p_items: plan.items,
   });
   if (error) throw error;
+  if (!plan.id) track('plan_created');
   return { id: data.id as string, updated_at: data.updated_at as string };
 }
 

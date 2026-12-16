@@ -1,3 +1,4 @@
+import { track } from '../analytics';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AUTH_RETURN_KEY, loginPath, safeNext, useSiteAuth } from '../auth';
 import { languageFromPath, pathForLanguage, pathForRoute } from '../routes';
@@ -140,8 +141,11 @@ export function AuthCallback({ site, copy }: AuthPageProps) {
       setNext(target);
       const code = params.get('code');
       if (!client || !code) throw new Error('Missing PKCE code');
-      const { error } = await client.auth.exchangeCodeForSession(code);
+      const { data, error } = await client.auth.exchangeCodeForSession(code);
       if (error) throw error;
+      const user = data.user;
+      const first = user?.last_sign_in_at && Math.abs(Date.parse(user.last_sign_in_at) - Date.parse(user.created_at)) < 1000;
+      track(first ? 'signup' : 'login');
       localStorage.removeItem(AUTH_RETURN_KEY);
       location.replace(target);
     };

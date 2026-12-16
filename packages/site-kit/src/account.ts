@@ -1,3 +1,4 @@
+import { track } from './analytics';
 import { useEffect, useState } from 'react';
 import { useSiteAuth } from './auth';
 import type { EntitlementStatus } from './account-copy';
@@ -48,7 +49,7 @@ export function useMembership() {
   return result?.userId === userId ? result : null;
 }
 
-type AccountAction = 'create-portal-session' | 'export-account-data' | 'delete-account';
+type AccountAction = 'create-checkout' | 'create-portal-session' | 'export-account-data' | 'delete-account';
 
 export async function accountRequest(action: AccountAction, token: string, body?: object) {
   const response = await fetch(`https://tmcstudio.app/.netlify/functions/${action}`, {
@@ -60,6 +61,7 @@ export async function accountRequest(action: AccountAction, token: string, body?
     const result = await response.json().catch(() => ({}));
     throw Object.assign(new Error(`Account request failed: ${response.status}`), { code: result.code });
   }
+  if (action === 'create-checkout') track('checkout_started');
   return response;
 }
 

@@ -1,3 +1,5 @@
+import { initAnalytics, initErrors } from './analytics';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { createSiteAuth, SiteAuthProvider, type SiteAuthEnv } from './auth';
@@ -9,9 +11,14 @@ import type { SiteConfig } from './types';
 const kitRoutes = ['premium', 'login', 'authCallback', 'account'] as const;
 
 /** Hydrates the same route as the build-time render, with a client-only auth session. */
-export function hydrateSite(site: SiteConfig, container: HTMLElement, env: SiteAuthEnv = {}): void {
+export function hydrateSite(site: SiteConfig, container: HTMLElement, env: SiteAuthEnv & { VITE_SENTRY_DSN?: string } = {}): void {
   const { pathname } = window.location;
   const language = languageFromPath(pathname);
+  initAnalytics(site.domain);
+  void initErrors(env.VITE_SENTRY_DSN).catch(() => undefined);
+  const banner = document.body.appendChild(document.createElement('div'));
+  createRoot(banner).render(<CookieConsentBanner language={language} />);
+  if (container.hasAttribute('data-static')) return;
   const normalize = (path: string) => path.replace(/\/$|\.html$/g, '');
   const name = kitRoutes.find((name) => normalize(pathForRoute(language, { name })) === normalize(pathname));
   const localPath = pathname.replace(/^\/(pl|es)\//, '/');

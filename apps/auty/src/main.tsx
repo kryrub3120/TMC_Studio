@@ -10,6 +10,7 @@ if (container) {
     void import('./kit').then(({ renderKit }) => renderKit(container));
   } else {
     hydrateSite(withZonePages(site), container, {
+      VITE_SENTRY_DSN: import.meta.env.VITE_SENTRY_DSN,
       VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
       VITE_SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY,
     });

@@ -1,3 +1,4 @@
+import { track } from './analytics';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { loginPath, useSiteAuth } from './auth';
 import { accountCopy } from './account-copy';
@@ -53,6 +54,7 @@ function SavedDrillsState({ userId, children }: { userId?: string; children: Rea
         ? await client.from('saved_drills').delete().eq('user_id', userId).eq('drill_id', id)
         : await client.from('saved_drills').upsert({ user_id: userId, drill_id: id }, { ignoreDuplicates: true });
       if (result.error) throw result.error;
+      if (!remove) track('save_drill');
       setIds((current) => {
         const next = new Set(current);
         if (remove) next.delete(id);

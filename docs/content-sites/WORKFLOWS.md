@@ -178,6 +178,14 @@ Po każdej migracji uruchom advisora (security). Stan 2026-12-11: brak błędów
 
 Nowe ostrzeżenie spoza tej listy traktuj jak błąd do naprawy migracją.
 
+## Analityka i błędy w trzech witrynach
+
+Każda domena zapisuje wybór osobno w `tmc-cookie-consent`. Zmiana zgody jest dostępna w stopce.
+Plausible otrzymuje pageview i zdarzenia dopiero po zgodzie, bez query string, fragmentu i identyfikatora planu.
+Rejestrację od logowania odróżniamy na podstawie czasu utworzenia konta i pierwszego logowania w Supabase.
+`checkout_started` wymaga udanej odpowiedzi `create-checkout` (C6-4).
+Opcjonalny `VITE_SENTRY_DSN` w Netlify włącza raporty błędów po przebudowie strony. Bez DSN SDK nie jest ładowany.
+
 ## 9. Typowe zadania
 
 | Zadanie | Jak |
