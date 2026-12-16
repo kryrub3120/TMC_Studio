@@ -156,6 +156,9 @@ jobs:
       - name: Run E2E tests
         run: pnpm e2e
 
+      - name: Test site kit on desktop and mobile
+        run: pnpm exec playwright test -c e2e/site-kit.config.ts
+
       - name: Test content checkout
         run: pnpm e2e:site-checkout
 

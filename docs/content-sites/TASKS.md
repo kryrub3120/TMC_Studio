@@ -10,15 +10,15 @@ Właściciele zgodnie z podziałem z dokumentu „00 Integracja” na Dysku: **C
 Od 2026-12-10 Gemini jest wstrzymany (brak limitów): tłumaczenia ES i research przejmuje Claude.
 Przegląd i merge PR-ów po zielonym CI robi Claude (decyzja Krystiana z 2026-12-10).
 
-**Stan 2026-12-16.** ✅ = zmergowane do `main` (PR): C1-1 #24/#25, C1-2 #27, C1-3 #32, C2-1/C2-2 #28, C2-3 #30,
-C2-4 #38, C3-2 #41, C3-3 #40, C4-1 #42, C4-8 #43, C4-6/C4-7/C4-12 #44, C5-1 #48, C7-1/C7-2 #49, C5-2 #54, C4-3 #55,
+**Stan 2026-12-16.** ✅ = zmergowane do `main` (PR): C1-1 #24/#25, C1-2 #27, C1-3 #32, C1-4 #34, C2-1/C2-2 #28, C2-3 #30,
+C2-4 #38, C3-1 #35, C3-2 #41, C3-3 #40, C4-1 #42, C4-8 #43, C4-6/C4-7/C4-12 #44, C5-1 #48, C7-1/C7-2 #49, C5-2 #54, C4-3 #55,
 C6-2 #56, C5-3 #60 (migracja na produkcji), C4-2/C4-4/C4-9/C4-10/C7-5 przez #64, C5-5 #65, C4-5/C4-11 #67,
 C5-6 #69, C6-5 #71/#72, C5-7 #74, C6-4 #79 (zakup z mockiem Stripe), analityka i zgoda #80, C7-3 #82. C6-1: produkty i ceny LIVE założone 2026-12-16 (ID w `WORKFLOWS.md` §5),
 do kodu trafiają po C6-4. C8-2: straż „Premium nie w HTML/API” na produkcji (job Premium content guard).
 Strony prawne C7-4 mają teksty TMC Studio (#50), czekają na prawnika.
 
 **Kolejka 2026-12-16 od 11:20.** Każdy agent we własnym `git worktree`. Codex A: E2E ścieżek użytkownika (C8-2),
-potem C1-4 i C3-1 (sprawdzić kryteria). Codex B: zgodność z projektem i telefon, potem dostępność (axe).
+audyt C1-4 i C3-1 zakończony. Codex B: zgodność z projektem i telefon, potem dostępność (axe).
 VS Code: slug bloga ES w ASCII → Lighthouse ≥ 95. Claude: przegląd i merge, Stripe LIVE (`WORKFLOWS.md` §5),
 CHANGELOG (C8-4).
 Krystian (na koniec, przed C8-1): C3-4.
@@ -61,7 +61,7 @@ Wspólne kryteria odbioru każdej podstrony (nie powtarzam ich w zadaniach):
 | C1-1 **P0** ✅ | Krystian | S | Merge PR #24 i #25; w Netlify dwie witryny (base `apps/rondo`, `apps/auty`) i domeny (`docs/CONTENT_SITES.md`) | rondopedia.com i throwinpedia.com pokazują szkielet po HTTPS, `www` przekierowuje |
 | C1-2 **P0** ✅ | VS Code | S | Kolory v2 i logo: akcenty `#FF6B2C` / `#2B5BFF` zamiast `#E8930C` / `#2563EB`, logo SVG i favicony z [Marka] do `brand/` i `apps/*/public` | kolory jak w planie §14; logo czytelne w 16 px; kontrast AA tekstu akcentowego (`#C2410C`, `#2B5BFF` na białym) |
 | C1-3 **P0** ✅ | Codex | M | `site-kit`: tłumaczone segmenty adresów (tabela §3), `hreflang` per podstrona, sitemap ze stronami dynamicznymi, `robots.txt` blokujący `/account`, `/print`, `/login`, `_redirects` z aliasów | testy w `routes.test.ts` dla każdej trasy z §3 w 3 językach; sitemap waliduje się |
-| C1-4 **P0** | Codex | M | Wspólne komponenty `site-kit`: nagłówek (gość / zalogowany z „Moje konto”), stopka z „Pomoc i prawo”, dolny pasek na telefonie, karta ćwiczenia, chipy, dolny arkusz filtrów, paywall, licznik planów, baner „narysowano w TMC Studio” | strona `/_kit` (tylko w trybie dev) pokazuje wszystkie stany; zgodność z [R-Start], [T-Start], [R-Rondo] |
+| C1-4 **P0** ✅ | Codex | M | Wspólne komponenty `site-kit`: nagłówek (gość / zalogowany z „Moje konto”), stopka z „Pomoc i prawo”, dolny pasek na telefonie, karta ćwiczenia, chipy, dolny arkusz filtrów, paywall, licznik planów, baner „narysowano w TMC Studio” | strona `/_kit` (tylko w trybie dev) pokazuje wszystkie stany; zgodność z [R-Start], [T-Start], [R-Rondo] |
 
 ## C2. Baza danych (Claude)
 
@@ -76,7 +76,7 @@ Wspólne kryteria odbioru każdej podstrony (nie powtarzam ich w zadaniach):
 
 | ID | Kto | Rozmiar | Zadanie | Kryteria odbioru |
 | --- | --- | --- | --- | --- |
-| C3-1 **P0** | Codex | M | `packages/content`: parsery z planu §6 (listy, kroki `1)`, role `7 – …`, czas, slug z transliteracją, słowniki po etykiecie PL, statusy) | testy jednostkowe na prawdziwych wierszach R-001, A-001, A-002 (kopie w `__fixtures__`), w tym błędne ID i nieznana etykieta |
+| C3-1 **P0** ✅ | Codex | M | `packages/content`: parsery z planu §6 (listy, kroki `1)`, role `7 – …`, czas, slug z transliteracją, słowniki po etykiecie PL, statusy) | testy jednostkowe na prawdziwych wierszach R-001, A-001, A-002 (kopie w `__fixtures__`), w tym błędne ID i nieznana etykieta |
 | C3-2 **P0** ✅ | Codex | M | `scripts/content/import.ts` (`pnpm content:import --file … [--apply] [--reslug]`): walidacja, raport, upsert, kopiowanie diagramu z `projects`, tłumaczenia z `content/translations`, build hooki. GitHub Action `content-import.yml` (`workflow_dispatch`, sekrety `SUPABASE_SERVICE_ROLE_KEY`, `NETLIFY_BUILD_HOOK_RONDO`, `NETLIFY_BUILD_HOOK_AUTY`) | domyślnie `--dry-run`; drugi import tego samego pliku nic nie zmienia; klucz `service_role` nigdzie poza CI i `.env.content` (w `.gitignore`) |
 | C3-3 **P0** ✅ | Codex | L | `packages/board-svg`: `BoardDocument` → SVG (boisko, zawodnicy z numerami, piłka, strzałki podań przerywane, biegi ciągłe, strefy, numery kroków), tryb `setupOnly`, PNG dla OG (`@resvg/resvg-js` w Node) | testy snapshot na 3 dokumentach; działa bez DOM; wygląd jak diagramy na [R-Rondo] i [T-Aut] |
 | C3-4 **P0** | Krystian | S | Narysować R-001, A-001, A-002 w TMC Studio, wkleić linki, uzupełnić „Dostęp”, status „Gotowe”; pierwszy import `--dry-run`, potem `--apply` | 3 ćwiczenia w bazie, miniatury w buckecie |
