@@ -47,11 +47,11 @@ function PrintWorkspace({ site, language, route }: SitePageProps & { route: Prin
   const planId = route.name === 'printPlan' ? route.id : null;
   const found = index.status === 'ready' && drillCode ? index.index.drills.find(({ code }) => code === drillCode) : undefined;
   const backRoute: SiteRoute = planId && library === 'rondo' ? { name: 'trainingPlan', id: planId }
-    : planId ? { name: 'account' }
+    : planId ? { name: 'matchPlan', id: planId }
       : found ? { name: library === 'rondo' ? 'rondo' : 'throwIn', slug: found.slug }
         : { name: 'home' };
   const backPath = pathForRoute(language, backRoute);
-  const destination = `https://${site.domain}${planId && library === 'throwin' ? pathForRoute(language, route) : backPath}`;
+  const destination = `https://${site.domain}${backPath}`;
 
   useEffect(() => {
     if (!client || index.status !== 'ready') return;
