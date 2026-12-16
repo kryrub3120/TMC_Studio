@@ -1836,3 +1836,11 @@ export const pl: Dictionary = {
     cta: 'Otwórz tablicę',
   },
 };
+
+export const checkout = {
+  choose: 'Wybierz',
+  active: 'Premium aktywne',
+  pending: 'Sprawdzamy dostęp do Premium…',
+  timeout: 'Nie udało się jeszcze potwierdzić dostępu. Odśwież stronę za chwilę.',
+  error: 'Nie udało się otworzyć płatności. Spróbuj ponownie.',
+};
