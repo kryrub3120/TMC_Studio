@@ -5,6 +5,7 @@ import { author, ebookRoute, storeCopy, STUDIO_URL } from './site';
 
 export const book = {
   pl: {
+    confirm: 'Potwierdź zapis',
     title: '50 rond na cały sezon', wait: 'Wkrótce · lista oczekujących',
     body: 'Od U9 do seniorów. Dobierz rondo do celu treningu i dnia mikrocyklu. Przy każdym znajdziesz diagram, progresję i pytania do zawodników.',
     features: ['PDF do czytania i druku', '50 kart A4 na boisko', 'Po polsku, angielsku i hiszpańsku'],
@@ -16,6 +17,7 @@ export const book = {
     faq: [['Kiedy premiera i ile będzie kosztować e-book?', 'Datę i cenę podamy w wiadomości o premierze. Zapis jest bezpłatny.'], ['Czy muszę mieć konto?', 'Nie. Wybierz język i potwierdź adres e-mail.'], ['Jak się wypisać?', 'Kliknij link wypisu na dole wiadomości.']],
   },
   en: {
+    confirm: 'Confirm subscription',
     title: '50 Rondos for the Whole Season', wait: 'Coming soon · waiting list',
     body: 'From U9s to senior teams. Choose a rondo for your training goal and the day of the week. Each includes a diagram, a progression and questions for your players.',
     features: ['PDF for reading and printing', '50 A4 pitch cards', 'In English, Spanish and Polish'],
@@ -27,6 +29,7 @@ export const book = {
     faq: [['When will it launch and what will it cost?', 'The launch email will include the date and price. Joining the list is free.'], ['Do I need an account?', 'No. Select a language and confirm your email address.'], ['How do I unsubscribe?', 'Use the unsubscribe link at the bottom of the email.']],
   },
   es: {
+    confirm: 'Confirmar suscripción',
     title: '50 rondos para toda la temporada', wait: 'Próximamente · lista de espera',
     body: 'De sub-9 a sénior. Elige un rondo según el objetivo de la sesión y el día del microciclo. Cada uno incluye un diagrama, una progresión y preguntas para tus jugadores.',
     features: ['PDF para leer e imprimir', '50 fichas A4 para el campo', 'En español, inglés y polaco'],

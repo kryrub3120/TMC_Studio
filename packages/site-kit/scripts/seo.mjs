@@ -56,7 +56,7 @@ export function buildRedirects(pages, aliases, pathForRoute, languages = ['en', 
     return [];
   }).join('');
   const rewrites = pages
-    .filter(({ route }) => ['login', 'account', 'authCallback'].includes(route.name))
+    .filter(({ route }) => ['login', 'account', 'authCallback', 'ebookConfirm'].includes(route.name))
     .map(({ path }) => `${path} ${path}.html 200\n`).join('');
   return rewrites + dynamic + [...redirects].sort().map(([from, to]) => `${from} ${to} ${from.endsWith('/*') ? 404 : 301}\n`).join('');
 }
