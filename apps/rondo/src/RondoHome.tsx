@@ -120,7 +120,7 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
                   <span className="text-muted">{copy.free}</span>
                 </div>
               )}
-              {featured?.thumbnail ? <img src={featured.thumbnail} alt="" width="600" height="420" className="aspect-[10/7] w-full object-cover" /> : <HeroPitch />}
+              {featured?.thumbnail ? <img src={featured.thumbnail} alt={featured.title} width="600" height="420" className="aspect-[10/7] w-full object-cover" /> : <HeroPitch />}
               {featured && (
                 <div className="p-4">
                   <h2 className="break-words text-xl font-bold">{featured.title}</h2>

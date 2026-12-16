@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { consent, decide } from '../analytics';
 import { pathForRoute } from '../routes';
 import type { SiteLanguage } from '../types';
@@ -10,20 +10,37 @@ const labels = {
 };
 
 export function CookieConsentBanner({ language }: { language: SiteLanguage }) {
+  const policyLink = useRef<HTMLAnchorElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const [visible, show] = useState(() => consent() === null);
   const [body, policy, reject, accept] = labels[language];
   useEffect(() => {
-    const open = () => show(true);
+    const open = () => {
+      opener.current = document.querySelector<HTMLElement>('[data-cookie-settings]');
+      show(true);
+      policyLink.current?.focus();
+    };
     window.addEventListener('tmc-cookie-consent-reset', open);
     return () => window.removeEventListener('tmc-cookie-consent-reset', open);
   }, []);
+  useEffect(() => {
+    if (visible && opener.current) policyLink.current?.focus();
+  }, [visible]);
+
+  function choose(analytics: boolean) {
+    decide(analytics);
+    show(false);
+    opener.current?.focus();
+    opener.current = null;
+  }
+
   if (!visible) return null;
   const url = 'https://tacticsmadeclear.store' + pathForRoute(language, { name: 'legal', document: 'cookies' });
   return <aside aria-label={policy} className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-3xl rounded-xl border border-border bg-surface p-4 text-sm text-text shadow-lg print:hidden">
-    <p>{body} <a className="underline" href={url}>{policy}</a></p>
+    <p>{body} <a ref={policyLink} className="underline" href={url}>{policy}</a></p>
     <div className="mt-3 flex gap-2">
       {[reject, accept].map((label, i) => <button key={label} type="button" className="kit-button kit-button-outline flex-1"
-        onClick={() => { decide(i === 1); show(false); }}>{label}</button>)}
+        onClick={() => choose(i === 1)}>{label}</button>)}
     </div>
   </aside>;
 }

@@ -37,6 +37,12 @@
   background: linear-gradient(transparent 62%, rgb(11 18 32 / 80%));
 }
 
+/* Maintain contrast even where labels overlap white pitch markings. */
+.throwin-zone > span {
+  padding-top: .5rem;
+  background: rgb(11 18 32 / 65%);
+}
+
 .throwin-zone:hover {
   background: linear-gradient(rgb(255 255 255 / 12%), rgb(11 18 32 / 84%));
 }

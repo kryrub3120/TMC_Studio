@@ -49,7 +49,7 @@ export function ZoneMap({ title, direction, hint, names, descriptions, selected,
         <Pitch example />
         <div className="throwin-zones absolute inset-0 grid">
           {pitchZones.map((zone, index) => (
-            <button type="button" key={zone} aria-label={names[index]} aria-pressed={selected === zone}
+            <button type="button" key={zone} aria-pressed={selected === zone}
               aria-describedby="zone-map-hint" onClick={() => onSelect(zone)}
               className="throwin-zone min-w-0 text-left text-white">
               <span className="block w-full break-words px-1 pb-3 text-xs font-extrabold leading-tight sm:px-2 sm:text-sm">

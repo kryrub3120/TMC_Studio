@@ -33,9 +33,11 @@
     "e2e": "playwright test --config=e2e/playwright.config.ts",
     "e2e:ui": "playwright test --config=e2e/playwright.config.ts --ui",
     "e2e:site-checkout": "pnpm turbo run build --filter=@tmc/site-kit && playwright test --config=e2e/site-checkout.config.ts",
+    "e2e:site-a11y": "pnpm turbo run build --filter=@tmc/site-kit && node e2e/site-a11y/build.mjs && playwright test -c e2e/site-a11y",
     "e2e:site-auth": "pnpm --filter @tmc/site-kit build && playwright test --config=e2e/site-auth.config.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@netlify/functions": "^5.1.2",
     "@playwright/test": "^1.61.0",
     "@supabase/supabase-js": "^2.90.1",

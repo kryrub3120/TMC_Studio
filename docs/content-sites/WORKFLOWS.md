@@ -30,6 +30,16 @@ Wszystkie strony są prerenderowane (statyczny HTML) i ożywiane w przeglądarce
 angielski pod `/`, polski pod `/pl/`, hiszpański pod `/es/`. Strony treści pobierają
 bibliotekę z Supabase przy buildzie, więc zła `VITE_SUPABASE_URL` = nieudany deploy.
 
+### Nawigacja klawiaturą
+
+Jeżeli baner cookies jest widoczny, Tab najpierw przechodzi przez jego odnośnik i przyciski.
+Po ponownym otwarciu z poziomu stopki i dokonaniu wyboru fokus wraca do ustawień cookies.
+
+Enter lub spacja otwiera menu w nagłówku, a Tab przechodzi do kolejnych odnośników.
+Escape zamyka menu lub arkusz filtrów i przywraca fokus na przycisku otwierającym.
+W arkuszu Escape odrzuca niezastosowane zmiany. Po wyjściu tabulatorem z menu
+do kolejnej kontrolki menu zamyka się automatycznie.
+
 ## 2. Konto i logowanie
 
 **Jedno konto Tactics Made Clear** działa w TMC Studio, Rondopedii, Throwinpedii i sklepie
