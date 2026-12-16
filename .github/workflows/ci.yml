@@ -153,6 +153,9 @@ jobs:
       - name: Build packages
         run: pnpm build
 
+      - name: Test site kit on desktop and mobile
+        run: pnpm exec playwright test -c e2e/site-kit.config.ts
+
       - name: Run E2E tests
         run: pnpm e2e
 

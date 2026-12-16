@@ -141,9 +141,12 @@ Wszystko w dashboardzie Stripe (konto `acct_1SnQ…`), bez API.
    - Tactics Made Clear Pass `prod_VoteK7uwy1SOcA`: miesięcznie `price_1UnFr1ANogcZdSR3d4RyY9cH`, rocznie `price_1UnFr1ANogcZdSR3dRSnbYqO`
 3. **Kod**: wpisz 6 ID cen do `CONTENT_PRICE_DETAILS_LIVE` (PR bez migracji). W tym samym PR
    rozszerz test „covers every product in both cycles” w `content-stripe-config.test.ts` na zestaw live.
+   **Gotowe w PR #85**; merge dopiero w dniu testu z punktu 7, bo merge = sprzedaż na produkcji.
 4. **Webhook live** (`tmcstudio.app/.netlify/functions/stripe-webhook`): musi słuchać wszystkich zdarzeń
    z punktu 3 wyżej, także `customer.subscription.trial_will_end` (TMC Studio wcześniej go nie
-   potrzebowało).
+   potrzebowało). Stan 2026-12-16: endpoint `we_1SnR3f…` słucha 5 zdarzeń (`checkout.session.completed`,
+   `customer.subscription.updated/deleted`, `invoice.payment_succeeded/failed`); brakuje
+   `customer.subscription.created` i `customer.subscription.trial_will_end`.
 5. **Portal klienta (live)**: dodaj 3 nowe produkty do listy produktów, na które klient może
    przełączać plan, albo zostaw tylko anulowanie. Sprawdź linki do regulaminu i prywatności
    (tacticsmadeclear.store).
