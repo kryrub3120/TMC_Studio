@@ -162,6 +162,9 @@ jobs:
       - name: Check mobile layout on prerendered pages
         run: pnpm exec playwright test -c e2e/content-mobile
 
+      - name: Check accessibility on prerendered pages
+        run: pnpm e2e:content-axe
+
       - name: Test content checkout
         run: pnpm e2e:site-checkout
 

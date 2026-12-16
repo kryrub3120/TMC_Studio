@@ -96,7 +96,8 @@ export function SiteHeader({ site, language, languages, links = [], account, sea
             </a>
           )}
           <details className="relative">
-            <summary aria-label={menuLabel} className="kit-icon-button cursor-pointer list-none [&::-webkit-details-marker]:hidden lg:min-w-0 lg:border-0 lg:px-2">
+            <summary className="kit-icon-button cursor-pointer list-none [&::-webkit-details-marker]:hidden lg:min-w-0 lg:border-0 lg:px-2">
+              <span className="sr-only">{menuLabel}</span>
               <span className="lg:hidden"><SiteIcon name="menu" /></span>
               <span className="hidden font-semibold uppercase text-muted lg:inline">{language}</span>
             </summary>
