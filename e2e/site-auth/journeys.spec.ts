@@ -95,7 +95,7 @@ for (const lang of ["pl", "en", "es"] as const) {
     }
     expect(titles.size).toBe(5);
     await page.goto(root + "/404.html");
-    await expect(page.getByText("404", { exact: true })).toBeVisible();
+    await expect(page.getByText("404", { exact: true }).first()).toBeVisible();
   });
 
   for (const library of ["rondo", "throwin"]) {
