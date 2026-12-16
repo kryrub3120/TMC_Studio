@@ -159,6 +159,9 @@ jobs:
       - name: Test content checkout
         run: pnpm e2e:site-checkout
 
+      - name: Test localized site journeys
+        run: pnpm e2e:sites
+
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4
         if: always()
