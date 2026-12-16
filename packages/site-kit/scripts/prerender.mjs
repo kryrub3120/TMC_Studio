@@ -22,6 +22,43 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const OG_LOCALES = { en: 'en_US', pl: 'pl_PL', es: 'es_ES' };
 
+function structuredData(site, page) {
+  const publisher = {
+    '@type': 'Organization', '@id': 'https://tacticsmadeclear.store/#organization',
+    name: 'Tactics Made Clear', url: 'https://tacticsmadeclear.store/',
+  };
+  if (page.route.name === 'home') {
+    return { '@graph': [publisher, {
+      '@type': 'WebSite', name: site.name, url: `https://${site.domain}/`,
+      publisher: { '@id': publisher['@id'] },
+    }] };
+  }
+  const localized = { url: page.canonical, inLanguage: page.language };
+  if (page.interactive?.name === 'drill') {
+    // Only public translation fields belong here, never the full drill or its assets.
+    const { text, access } = page.interactive.data;
+    return {
+      '@type': 'LearningResource', ...localized, name: text.title,
+      description: text.summary, isAccessibleForFree: access === 'free',
+    };
+  }
+  if (page.route.name === 'article' && page.article) {
+    return {
+      '@type': 'Article', ...localized, headline: page.article.headline,
+      description: page.description, datePublished: page.publishedTime,
+      image: page.image && new URL(page.image, `https://${site.domain}`).href,
+      author: { '@type': 'Person', name: page.article.author }, publisher,
+    };
+  }
+}
+
+function jsonLdScript(site, page) {
+  const data = structuredData(site, page);
+  if (!data) return '';
+  const json = JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c');
+  return `<script type="application/ld+json">${json}</script>`;
+}
+
 function shareTags(site, image) {
   const url = new URL(image || SHARE_IMAGE.path, `https://${site.domain}`);
   const dimensions = image ? '' : `
@@ -55,6 +92,7 @@ export function buildSeoHead(site, page) {
     <meta property="og:locale" content="${OG_LOCALES[page.language]}" />
     ${shareTags(site, page.image)}
     ${isArticle && page.publishedTime ? `<meta property="article:published_time" content="${escapeHtml(page.publishedTime)}" />` : ''}
+    ${jsonLdScript(site, page)}
     <!-- site-seo-end -->`;
 }
 
