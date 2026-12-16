@@ -7,19 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-16
+
+**Strony treści 1.0** — pierwsze wydanie Rondopedii, Throwinpedii i sklepu Tactics Made Clear.
+Wersje `apps/rondo`, `apps/auty` i `apps/store` podbite do `1.0.0`; TMC Studio pozostaje na `0.13.1`.
+Zakres: scalone PR #25–#97. Poza wydaniem zostają #85 (ceny LIVE Stripe, draft) i #98
+(bramka Lighthouse na produkcji, otwarty); PR #57–#63 weszły przez #64, a #94 zastąpił #91.
+
 ### Added
-- **Rondopedia, Throwinpedia i sklep Tactics Made Clear** — trzy nowe witryny w monorepo (`apps/rondo`, `apps/auty`, `apps/store`) na wspólnym `packages/site-kit`, w PL, EN i ES, z prerenderem, sitemapą i `hreflang`. Szczegóły działania: `docs/content-sites/WORKFLOWS.md`.
-- **Biblioteka ćwiczeń w Supabase** — tabele ćwiczeń, tłumaczeń, treści i diagramów z RLS: darmowe ćwiczenia w całości dla gości, Premium tylko z aktywnym dostępem (`entitlements`). Import z arkuszy (`scripts/content/import.ts`).
-- **Konto na stronach treści** — logowanie magic linkiem (wspólne konto z TMC Studio), zapisane ćwiczenia, plan treningu ronda (limit 3 planów w wersji darmowej), plan autów na mecz, druk kart A4, eksport danych i usunięcie konta.
-- **„Otwórz w TMC Studio”** — ćwiczenie ze strony otwiera się w TMC Studio jako projekt ćwiczenia z diagramem (`/import/drill/<KOD>`).
-- **Premium i Pass przez Stripe** — Rondopedia Premium, Throwinpedia Premium i Tactics Made Clear Pass (z TMC Studio Pro), miesięcznie lub rocznie, w PLN, EUR i USD; checkout ze stron, webhook nadaje dostęp, powrót po płatności odblokowuje treść.
-- **E-maile Tactics Made Clear** — neutralne szablony Supabase Auth i e-maile Postmark (powitanie, koniec próby, nieudana płatność, potwierdzenie zapisu, usunięcie konta) w trzech językach.
-- **Lista oczekujących na e-book** — zapis z double opt-in, wypis jednym kliknięciem.
-- **Zgoda na analitykę** — Plausible dopiero po zgodzie, opcjonalny Sentry bez danych osobowych.
-- **Straż Premium na produkcji** — codzienny test, że treść Premium nie trafia do gości przez API ani HTML (`scripts/check-premium-leak.mjs`).
+- **Trzy witryny na wspólnym `packages/site-kit`** — Rondopedia (`rondopedia.com`), Throwinpedia (`throwinpedia.com`) i sklep (`tacticsmadeclear.store`) w PL, EN i ES, prerenderowane do statycznego HTML, z sitemapą, `hreflang`, własnymi obrazami Open Graph i osobnymi witrynami Netlify (#25, #27, #32, #34, #49, #97).
+- **Biblioteka ćwiczeń w Supabase** — tabele ćwiczeń, tłumaczeń, treści i diagramów z RLS: darmowe ćwiczenia w całości dla gości, Premium tylko z aktywnym dostępem (`entitlements`) (#28, #30, #38, #39).
+- **Import treści z arkuszy** — parsery rond i autów, import ćwiczeń i tłumaczeń z CSV, diagramy SVG i obrazy OG (#35, #40, #41).
+- **Strony startowe i katalog** — filtry na Rondopedii, mapa stref na Throwinpedii, karty ronda i autu, kolekcje, blog i artykuły, cenniki i 404 (#42, #43, #44, #55, #67).
+- **Konto Tactics Made Clear** — magic link i Google (wspólne konto z TMC Studio), Moje konto, zapisane ćwiczenia, plan treningu ronda (limit 3 planów w wersji darmowej), plan autów na mecz i ściąga sygnałów, druk A4, eksport danych i usunięcie konta (#48, #54, #60, #65, #74, #78).
+- **„Otwórz w TMC Studio”** — ćwiczenie otwiera się jako projekt ćwiczenia, plan treningu jako sesja z blokami (`/import/drill/<KOD>`, `/import/plan/<uuid>`) (#69).
+- **Premium i Pass przez Stripe** — Rondopedia Premium, Throwinpedia Premium i Tactics Made Clear Pass (z TMC Studio Pro), miesięcznie lub rocznie, w PLN, EUR i USD; checkout, portal klienta, webhook → `entitlements` i tier, paywall i odblokowanie po powrocie z płatności (#29, #33, #36, #56, #79).
+- **E-maile Tactics Made Clear** — neutralne szablony Supabase Auth i e-maile Postmark 2–6 (powitanie, koniec próby, nieudana płatność, potwierdzenie zapisu, usunięcie konta) w trzech językach (#70, #71, #72, #75, #76).
+- **Lista oczekujących na e-book „50 rond na cały sezon”** — double opt-in, wypis jednym kliknięciem, potwierdzenie dopiero po kliknięciu przycisku (#82, #96).
+- **Zgoda, analityka i monitoring** — Plausible dopiero po zgodzie, opcjonalny Sentry bez danych osobowych (#80).
+- **Dokumenty prawne sklepu** — pięć dokumentów w PL (wiążące) oraz EN i ES (#50).
 
 ### Changed
-- **Migracje na produkcję** — wgrywa je workflow „Deploy DB migrations” po merge do `main` (Supabase CLI 3).
+- **Migracje na produkcję** — wgrywa je workflow „Deploy DB migrations” po merge do `main` (Supabase CLI 3) (#47, #52).
+- **Wygląd i dostępność** — parytet wizualny z artboardami, kontrola 360 px, nawigacja klawiaturą i testy axe (#86, #91).
+
+### Fixed
+- **Logowanie** — przyciski logowania nie zostają zablokowane po hydratacji, a CSP nie odwołuje się do nieistniejącej domeny `auth.tmcstudio.app` (#51, #62).
+- **Blog ES** — ASCII slug i 301 ze starego adresu (#89).
+- **Straż Premium** — publiczny klucz anon w CI dla testu „Premium nie w HTML/API” (#92).
+
+### Internal
+- **Testy i bramki** — pełne ścieżki użytkownika w PL, EN i ES, straż „Premium nie w HTML/API” na produkcji, smoke test witryn na produkcji, audyt galerii komponentów i parserów, Lighthouse ≥ 95 na stronach startowych (#81, #84, #87, #90, #93).
+- **Dokumentacja** — plan wdrożenia, zadania C0–C8, `WORKFLOWS.md`, zrzuty designu, statusy zadań, indeks stron treści i README aplikacji (#26, #31, #37, #45, #46, #53, #68, #73, #83, #88, #95).
 
 ## [0.13.1] - 2026-09-10
 
@@ -660,7 +679,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Free and Pro tiers with Stripe integration
 - Dark/light theme support
 
-[Unreleased]: https://github.com/kryrub3120/TMC_Studio/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/kryrub3120/TMC_Studio/compare/v0.13.1...HEAD
+[1.0.0]: https://github.com/kryrub3120/TMC_Studio/compare/v0.13.1...v1.0.0
+[0.13.1]: https://github.com/kryrub3120/TMC_Studio/compare/v0.13.0...v0.13.1
+[0.13.0]: https://github.com/kryrub3120/TMC_Studio/compare/v0.11.0...v0.13.0
 [0.11.0]: https://github.com/kryrub3120/TMC_Studio/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/kryrub3120/TMC_Studio/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/kryrub3120/TMC_Studio/compare/v0.8.0...v0.9.0
