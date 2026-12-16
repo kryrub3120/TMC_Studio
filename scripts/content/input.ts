@@ -76,16 +76,8 @@ export function projectId(value: string): string {
 export type Translation = Omit<TablesInsert<'drill_translations'>, 'drill_id'>;
 export type Content = Omit<TablesInsert<'drill_contents'>, 'drill_id'>;
 
-export function localizedDrill(
-  row: ParsedDrillRow,
-  locale: 'pl' | 'en' | 'es',
-  file: DrillTranslationFile | undefined,
-  existing: { translation?: Translation; content?: Content },
-  reslug: boolean,
-  locked: boolean,
-  premium: boolean,
-) {
-  const polish: DrillSourceText = {
+export function polishSource(row: ParsedDrillRow): DrillSourceText {
+  return {
     title: row.translations.pl.title,
     description: row.translations.pl.description,
     steps: row.translations.pl.steps,
@@ -104,6 +96,18 @@ export function localizedDrill(
     practice: row.practice,
     tags: row.tags,
   };
+}
+
+export function localizedDrill(
+  row: ParsedDrillRow,
+  locale: 'pl' | 'en' | 'es',
+  file: DrillTranslationFile | undefined,
+  existing: { translation?: Translation; content?: Content },
+  reslug: boolean,
+  locked: boolean,
+  premium: boolean,
+) {
+  const polish = polishSource(row);
   const sheet = row.translations[locale];
   const previous = existing.translation;
   const previousContent = existing.content;

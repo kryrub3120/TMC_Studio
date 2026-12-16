@@ -89,6 +89,18 @@ export function parseDrillRow(
   dictionary: DictionaryLookup,
   rowNumber: number,
 ): DrillRowResult {
+  const result = inspectDrillRow(input, library, dictionary, rowNumber);
+  if (result.kind !== "error") return result;
+  return { kind: "error", rowNumber, warnings: result.warnings, errors: result.errors };
+}
+
+/** Keep partial fields for editorial checks only. Import must use parseDrillRow. */
+export function inspectDrillRow(
+  input: SheetRow,
+  library: Library,
+  dictionary: DictionaryLookup,
+  rowNumber: number,
+): DrillRowResult & ({ kind: "skipped" } | { row: ParsedDrillRow }) {
   const warnings: SheetIssue[] = [];
   const errors: SheetIssue[] = [];
   const get = (field: string) => input[field]?.trim() ?? "";
@@ -276,6 +288,6 @@ export function parseDrillRow(
   }
 
   return errors.length
-    ? { kind: "error", rowNumber, warnings, errors }
+    ? { kind: "error", rowNumber, warnings, errors, row }
     : { kind: "parsed", rowNumber, warnings, row };
 }

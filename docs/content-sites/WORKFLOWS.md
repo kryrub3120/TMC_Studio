@@ -258,3 +258,33 @@ Opcjonalny `VITE_SENTRY_DSN` w Netlify włącza raporty błędów po przebudowie
 | Uruchomienie sprzedaży LIVE | utwórz produkty i ceny w Stripe (tryb live), wpisz ID w `CONTENT_PRICE_DETAILS_LIVE`, dodaj produkty do portalu klienta, PR |
 | Rozjazd Stripe → dostęp | [BILLING_SYNC_RUNBOOK.md](../BILLING_SYNC_RUNBOOK.md) |
 | Ręczne wgranie migracji | GitHub → Actions → Deploy DB migrations → Run workflow (`main`) |
+
+### Raport braków do statusu „Gotowe” (C3-2)
+
+Pobierz zakładki „Moje ronda” i „Moje auty” jako dwa pliki CSV. Trzymaj eksporty,
+prywatne tłumaczenia i raport poza repozytorium. Z katalogu głównego projektu uruchom
+
+```sh
+pnpm -s content:import --report \
+  --file ~/Downloads/ronda.csv --file ~/Downloads/auty.csv \
+  --translations ~/Downloads/tlumaczenia-premium > ~/Downloads/braki.md
+```
+
+Możesz podać tylko jeden plik. Pomiń `--translations`, jeśli nie masz prywatnych
+tłumaczeń. Opcja `-s` wycisza nagłówek pnpm. Bez przekierowania zobaczysz Markdown
+w terminalu. Raport działa lokalnie bez kluczy Supabase, niczego nie zapisuje w bazie
+i nie wywołuje Netlify. Nie łącz go z `--apply`, `--dry-run` ani `--reslug`.
+
+Każdy wiersz z poprawnym ID jest sprawdzany tak, jakby miał status „Gotowe”.
+Tabela podaje numer wiersza CSV i kod ćwiczenia. Wskazuje brakujące lub błędne
+pola importu, w tym Dostęp (Darmowe lub Premium) i link do projektu TMC Studio
+lub jego UUID. Dodatkowo sprawdza punkty coachingowe, typowe błędy i obie
+progresje ronda (łatwiej, trudniej) lub „Warianty / decyzje” dla autu.
+
+Kolumny EN i ES podają nazwy brakujących pól JSON. Raport łączy dane z CSV
+z `content/translations` i katalogami `--translations` w kolejności podania.
+Porównuje też długości list, liczbę kroków i ról z polską wersją.
+„OK” oznacza brak wykrytych luk w danej kolumnie. Same braki nie zmieniają
+kodu wyjścia. Przed zapisem wykonaj zwykły `--dry-run` osobno dla każdego CSV.
+Dopiero on sprawdza projekt w bazie, etykiety słownikowe i rozróżnia cele
+dodatkowe od tagów wymagających tłumaczenia.
