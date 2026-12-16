@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Rondopedia, Throwinpedia i sklep Tactics Made Clear** — trzy nowe witryny w monorepo (`apps/rondo`, `apps/auty`, `apps/store`) na wspólnym `packages/site-kit`, w PL, EN i ES, z prerenderem, sitemapą i `hreflang`. Szczegóły działania: `docs/content-sites/WORKFLOWS.md`.
+- **Biblioteka ćwiczeń w Supabase** — tabele ćwiczeń, tłumaczeń, treści i diagramów z RLS: darmowe ćwiczenia w całości dla gości, Premium tylko z aktywnym dostępem (`entitlements`). Import z arkuszy (`scripts/content/import.ts`).
+- **Konto na stronach treści** — logowanie magic linkiem (wspólne konto z TMC Studio), zapisane ćwiczenia, plan treningu ronda (limit 3 planów w wersji darmowej), plan autów na mecz, druk kart A4, eksport danych i usunięcie konta.
+- **„Otwórz w TMC Studio”** — ćwiczenie ze strony otwiera się w TMC Studio jako projekt ćwiczenia z diagramem (`/import/drill/<KOD>`).
+- **Premium i Pass przez Stripe** — Rondopedia Premium, Throwinpedia Premium i Tactics Made Clear Pass (z TMC Studio Pro), miesięcznie lub rocznie, w PLN, EUR i USD; checkout ze stron, webhook nadaje dostęp, powrót po płatności odblokowuje treść.
+- **E-maile Tactics Made Clear** — neutralne szablony Supabase Auth i e-maile Postmark (powitanie, koniec próby, nieudana płatność, potwierdzenie zapisu, usunięcie konta) w trzech językach.
+- **Lista oczekujących na e-book** — zapis z double opt-in, wypis jednym kliknięciem.
+- **Zgoda na analitykę** — Plausible dopiero po zgodzie, opcjonalny Sentry bez danych osobowych.
+- **Straż Premium na produkcji** — codzienny test, że treść Premium nie trafia do gości przez API ani HTML (`scripts/check-premium-leak.mjs`).
+
+### Changed
+- **Migracje na produkcję** — wgrywa je workflow „Deploy DB migrations” po merge do `main` (Supabase CLI 3).
+
 ## [0.13.1] - 2026-09-10
 
 ### Fixed
