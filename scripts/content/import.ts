@@ -1,3 +1,4 @@
+import { renderReport } from './report.ts';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
@@ -7,10 +8,21 @@ import { readSheet, readTranslations } from './input.ts';
 
 const translationDirectory = fileURLToPath(new URL('../../content/translations/', import.meta.url));
 
+async function loadSheet(path: string) {
+  try {
+    return await readSheet(path);
+  } catch (error) {
+    // CSV parser exceptions include input cells. Keep private sheet content out of logs.
+    if (error instanceof Error && 'code' in error) throw new Error('Nie można odczytać CSV. Sprawdź plik i format eksportu.');
+    throw error;
+  }
+}
+
 async function main() {
   const { values } = parseArgs({
     options: {
-      file: { type: 'string' },
+      file: { type: 'string', multiple: true },
+      report: { type: 'boolean' },
       apply: { type: 'boolean' },
       'dry-run': { type: 'boolean' },
       reslug: { type: 'boolean' },
@@ -18,22 +30,32 @@ async function main() {
       help: { type: 'boolean' },
     },
   });
-  const usage = 'pnpm content:import --file <csv> [--dry-run | --apply] [--reslug] [--translations <katalog>]';
+  const usage = [
+    'pnpm content:import --file <csv> [--dry-run | --apply] [--reslug] [--translations <katalog>]',
+    'pnpm content:import --report --file <csv> [--file <csv>] [--translations <katalog>]',
+  ].join('\n');
   if (values.help) {
     console.log(usage);
     return;
   }
-  if (!values.file || (values.apply && values['dry-run'])) throw new Error(usage);
+  const files = values.file ?? [];
+  if (!files.length || (values.apply && values['dry-run'])) throw new Error(usage);
+  if (values.report) {
+    if (values.apply || values['dry-run'] || values.reslug || files.length > 2) throw new Error(usage);
+    const [sheets, translations] = await Promise.all([
+      Promise.all(files.map(loadSheet)),
+      readTranslations(translationDirectory, values.translations ?? []),
+    ]);
+    console.log(renderReport(sheets, translations));
+    return;
+  }
+  if (files.length !== 1) throw new Error(usage);
   const apiUrl = process.env.SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!apiUrl || !serviceKey) throw new Error('Ustaw SUPABASE_URL i SUPABASE_SERVICE_ROLE_KEY w .env.content lub w CI.');
 
   const [{ library, rows }, translations] = await Promise.all([
-    readSheet(values.file).catch((error: unknown) => {
-      // CSV parser exceptions include input cells. Keep private sheet content out of CI logs.
-      if (error instanceof Error && 'code' in error) throw new Error('Nie można odczytać CSV. Sprawdź plik i format eksportu.');
-      throw error;
-    }),
+    loadSheet(files[0]!),
     readTranslations(translationDirectory, values.translations ?? []),
   ]);
   const db = createClient<Database>(apiUrl, serviceKey, {
