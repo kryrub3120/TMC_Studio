@@ -146,3 +146,17 @@ Throwinpedia (`apps/auty`):
 | C8-2 **P0** | Codex | QA: pełne E2E, Lighthouse ≥ 95 SEO/a11y, test „Premium nie w HTML” na wszystkich stronach Premium | raport w PR |
 | C8-3 **P0** | Krystian | Jedna prawdziwa płatność LIVE i zwrot; Search Console + sitemap dla 3 domen; cele Plausible | potwierdzenie w Dzienniku decyzji |
 | C8-4 | Claude | `CHANGELOG.md`, wersje, odhaczenie w checkliście launchu, aktualizacja `docs/INDEX.md` | |
+
+## C9. Po starcie — duże skoki wersji zależności
+
+Zamknięte PR-y Dependabota z 2026-12-16 (`@dependabot ignore this major version`). Nie robimy ich przed startem:
+każdy to major z breaking changes, a część wymaga migracji kodu albo zmiany konfiguracji CI. Kolejność od
+najmniejszego ryzyka. Każde zadanie = osobny PR do `main`, zielone CI, merge robi Krystian.
+
+| ID | Kto | Rozmiar | Zadanie | Kryteria odbioru |
+| --- | --- | --- | --- | --- |
+| C9-1 | Claude | S | `actions/checkout` 4 → 7, `actions/setup-node` 4 → 7, `actions/upload-artifact` 4 → 7, `supabase/setup-cli` 1 → 3 w `.github/workflows/*` | wszystkie joby CI zielone; `deploy-migrations.yml` i `production-smoke.yml` przechodzą na `workflow_dispatch`; brak `set-output`/`save-state` |
+| C9-2 | Claude | S | `tauri-apps/tauri-action` 0 → 1 w `.github/workflows/desktop-release.yml` | `Desktop Release` zielony na tagu testowym; artefakty macOS/Windows/Linux się budują |
+| C9-3 | Claude | M | `@netlify/functions` 5 → 7 (breaking: osobny typ kontekstu dla functions/edge/servers) | `pnpm test:functions` zielone; `netlify/functions/*` kompiluje się bez `any`; deploy preview 4 witryn zielony |
+| C9-4 | Claude | M | `eslint-plugin-react-hooks` 4 → 7 (nowe reguły React Compiler: `setState` w efekcie, funkcje nieczyste w renderze) | `pnpm lint` zielone bez `eslint-disable` w `packages/site-kit` i `apps/*`; poprawki w kodzie, nie w konfiguracji |
+| C9-5 | Claude | L | `typescript` 5.9 → 7.0 (przepisanie kompilatora, brak wsparcia dla części starych flag) | `pnpm typecheck` i `pnpm build` zielone we wszystkich pakietach; `tsconfig.json` bez usuniętych opcji; `@typescript-eslint` 6 → 8 w tym samym PR |
