@@ -106,7 +106,7 @@ jobs:
           security find-identity -v -p codesigning build.keychain | grep "$APPLE_SIGNING_IDENTITY"
 
       - name: Build desktop app
-        uses: tauri-apps/tauri-action@v0
+        uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
