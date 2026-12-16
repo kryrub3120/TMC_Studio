@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error — plain ESM script without type declarations
-import { CATEGORIES, LANGUAGES, SITES, belowThreshold, homePath, scoresOf, summarize } from '../check-lighthouse.mjs';
+import { CATEGORIES, LANGUAGES, SITES, baseUrls, belowThreshold, homePath, scoresOf, summarize } from '../check-lighthouse.mjs';
 
 describe('check-lighthouse', () => {
   it('covers the three content sites and every language', () => {
@@ -43,5 +43,26 @@ describe('check-lighthouse', () => {
     expect(failures).toHaveLength(1);
     expect(failures[0]).toContain('throwinpedia.com/pl/');
     expect(failures[0]).toContain('below 95: accessibility');
+  });
+
+  it('audits the local dist when no base URL is given', () => {
+    expect(baseUrls(undefined, SITES)).toBeNull();
+  });
+
+  it('reuses one base URL for every selected site', () => {
+    expect(baseUrls('https://rondopedia.com', SITES)).toEqual([
+      'https://rondopedia.com', 'https://rondopedia.com', 'https://rondopedia.com',
+    ]);
+    expect(baseUrls('https://rondopedia.com', SITES.slice(0, 1))).toEqual(['https://rondopedia.com']);
+  });
+
+  it('maps one base URL per site in SITES order and trims trailing slashes', () => {
+    expect(baseUrls(' https://rondopedia.com/ , https://throwinpedia.com,https://tacticsmadeclear.store// ', SITES))
+      .toEqual(['https://rondopedia.com', 'https://throwinpedia.com', 'https://tacticsmadeclear.store']);
+  });
+
+  it('rejects a base URL list that does not match the selected sites', () => {
+    expect(() => baseUrls('https://a.example,https://b.example', SITES)).toThrow(/expects 1 or 3 origins/);
+    expect(() => baseUrls(' , ', SITES)).toThrow(/at least one origin/);
   });
 });
