@@ -1,0 +1,15 @@
+{{site_name}}
+
+Confirm your launch notification
+
+We’ll email you once, when the English edition of 50 Rondos for the Whole Season is released.
+
+Confirm my subscription
+{{confirm_url}}
+
+This link expires in 48 hours. If you didn’t sign up, ignore this message. We won’t send a notification without confirmation.
+
+--
+SPORTPREDICTOR sp. z o.o., Wrocław
+Unsubscribe
+{{unsubscribe_url}}

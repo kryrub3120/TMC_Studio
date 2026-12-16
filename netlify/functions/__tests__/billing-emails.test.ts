@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   contentEmailContext,
   sendPaymentFailedEmail,
@@ -21,6 +21,8 @@ import {
 } from '../_postmark';
 // @ts-expect-error plain ESM build script without types
 import { buildEmailTemplatesModule } from '../../../scripts/build-email-templates.mjs';
+
+afterEach(() => vi.unstubAllEnvs());
 
 const TRIAL_END = Date.UTC(2026, 11, 17, 12) / 1000;
 
@@ -49,7 +51,8 @@ describe('e-mail templates module', () => {
   it('renders every template and language with the variables the senders give', () => {
     const vars = {
       base_url: 'https://rondopedia.com/pl/ronda/',
-      unsubscribe_url: 'mailto:support@tacticsmadeclear.store',
+      unsubscribe_url: 'https://tmcstudio.app/.netlify/functions/unsubscribe?token=test',
+      confirm_url: 'https://tmcstudio.app/.netlify/functions/confirm-subscription?token=test',
       plan_name: 'Rondopedia Premium',
       first_payment_amount: '19 zł',
       first_payment_date: '17 grudnia 2026',
@@ -59,7 +62,7 @@ describe('e-mail templates module', () => {
       amount_due: '19 zł',
       retry_date: '14 grudnia 2026',
     };
-    for (const template of ['welcome', 'trial-ending', 'payment-failed', 'account-deleted'] as const) {
+    for (const template of ['welcome', 'trial-ending', 'payment-failed', 'confirm-subscription', 'account-deleted'] as const) {
       for (const language of ['pl', 'en', 'es'] as const) {
         const email = renderEmail(template, language, 'rondo', vars);
         expect(email.subject).not.toMatch(/\{\{/);
@@ -157,6 +160,7 @@ describe('sendTransactionalEmail', () => {
 
 describe('billing e-mails', () => {
   it('welcome goes only to content checkouts, in the checkout language', async () => {
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'local-test');
     const send = vi.fn(async () => true);
     await sendWelcomeEmail({ id: 'cs_1', metadata: { plan: 'pro', source: 'tmc-studio-web' }, customer_email: 'a@b.c' }, send);
     expect(send).not.toHaveBeenCalled();
@@ -170,7 +174,8 @@ describe('billing e-mails', () => {
       template: 'welcome',
       language: 'pl',
       site: 'rondo',
-      vars: expect.objectContaining({ base_url: 'https://rondopedia.com/pl/ronda/' }),
+      vars: expect.objectContaining({ base_url: 'https://rondopedia.com/pl/ronda/',
+        unsubscribe_url: expect.stringContaining('/unsubscribe?token=') }),
     }));
   });
 

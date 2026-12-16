@@ -1,20 +1,29 @@
 import { SITE_LANGUAGES, type PageTranslations, type SiteRoute } from '@tmc/site-kit';
 import { site } from './config';
+import { book, StoreEbook } from './StoreEbook';
 import { StoreAbout } from './StoreAbout';
 import { StorePass } from './StorePass';
 import { legalDocumentInfo, StoreLegal } from './StoreLegal';
-import { aboutCopy, author, legalDocuments, legalVersion, pricingCopy } from './site';
+import { aboutCopy, author, ebookRoute, legalDocuments, legalVersion, pricingCopy } from './site';
 
 export { getPrerenderPages, renderPage, renderPrerenderPage, renderNotFoundPage } from '@tmc/site-kit/server';
 export { SITE_LANGUAGES, PRIVATE_PATHS, pathForRoute } from '@tmc/site-kit';
 export { site };
 
+const ebook: PageTranslations = {};
 const about: PageTranslations = {};
 const pass: PageTranslations = {};
 const aboutRoute: SiteRoute = { name: 'about' };
 const passRoute: SiteRoute = { name: 'pass' };
 
 for (const language of SITE_LANGUAGES) {
+  ebook[language] = {
+    route: ebookRoute,
+    title: book[language].title + ' | ' + site.name,
+    description: book[language].body,
+    content: <StoreEbook site={site} language={language} />,
+    interactive: { name: 'ebook', data: null },
+  };
   about[language] = {
     route: aboutRoute,
     title: `${aboutCopy[language].degree} ${author} | ${site.name}`,
@@ -44,4 +53,4 @@ const legalPages = legalDocuments.map((document) => {
   return translations;
 });
 
-export const pageTranslations = [about, pass, ...legalPages];
+export const pageTranslations = [about, ebook, pass, ...legalPages];

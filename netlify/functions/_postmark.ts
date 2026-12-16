@@ -182,6 +182,7 @@ const TAGS: Record<EmailTemplateName, string> = {
   welcome: 'welcome',
   'trial-ending': 'trial-ending',
   'payment-failed': 'payment-failed',
+  'confirm-subscription': 'confirm-subscription',
   'account-deleted': 'account-deleted',
 };
 
