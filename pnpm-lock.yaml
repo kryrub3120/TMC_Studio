@@ -16,8 +16,8 @@ importers:
         specifier: ^4.14.1
         version: 4.14.1(playwright-core@1.66.0)
       '@netlify/functions':
-        specifier: ^5.1.2
-        version: 5.1.2
+        specifier: ^7.0.0
+        version: 7.0.0
       '@playwright/test':
         specifier: ^1.66.0
         version: 1.66.0
@@ -772,13 +772,21 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@netlify/functions@5.1.2':
-    resolution: {integrity: sha512-tpPiLSkQatuexH8AdAZ8RlALvT7ixOE9VhvpkzQGNvihcms8hzmvUDuSxQa7UneTj/sHsdirnXmnJ+nmf+Nx/w==}
-    engines: {node: '>=18.0.0'}
+  '@netlify/cache@4.2.3':
+    resolution: {integrity: sha512-Eq7bvmzKSziajdxx5p33PgV/Kcj5ggSjagWthttjMBd/Uyn5exCuR6ZNhuRy9yG09rv3fo29K5O9DNQS9Vs/2A==}
+    engines: {node: '>=22.12.0'}
 
-  '@netlify/types@2.3.0':
-    resolution: {integrity: sha512-5gxMWh/S7wr0uHKSTbMv4bjWmWSpwpeLYvErWeVNAPll5/QNFo9aWimMAUuh8ReLY3/fg92XAroVVu7+z27Snw==}
-    engines: {node: ^18.14.0 || >=20}
+  '@netlify/functions@7.0.0':
+    resolution: {integrity: sha512-TcpE0urAcxrIhsgjav6nU/VN6cxrYDoCB/Etwi5HL9UDIQ3NTiaSRdsavxJn/N/CY+/dmqpPKQhFtTxB0S2y2g==}
+    engines: {node: '>=22.12.0'}
+
+  '@netlify/runtime-utils@3.1.0':
+    resolution: {integrity: sha512-mzlRsXQCo9a9Y4W/jiKvPrDOgmoVu+QIsQ2Lehi7hFJD7KlvEsCucJ2i1DOgN3LpYVbo8gyrxmGZFT2Jlf6SHA==}
+    engines: {node: '>=22.12.0'}
+
+  '@netlify/types@4.0.0':
+    resolution: {integrity: sha512-3bGJwWDkGCoPCO1n2o6cwVc9v6YDBXF+2u3VFyWjuWz3oayheeLvWCWjHcq+pURm3QoXwyv7crYO6veRbCPdQw==}
+    engines: {node: '>=22.12.0'}
 
   '@nodelib/fs.scandir@2.1.5':
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
@@ -3211,11 +3219,18 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@netlify/functions@5.1.2':
+  '@netlify/cache@4.2.3':
     dependencies:
-      '@netlify/types': 2.3.0
+      '@netlify/runtime-utils': 3.1.0
 
-  '@netlify/types@2.3.0': {}
+  '@netlify/functions@7.0.0':
+    dependencies:
+      '@netlify/cache': 4.2.3
+      '@netlify/types': 4.0.0
+
+  '@netlify/runtime-utils@3.1.0': {}
+
+  '@netlify/types@4.0.0': {}
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
