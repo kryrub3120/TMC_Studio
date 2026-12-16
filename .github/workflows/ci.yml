@@ -156,6 +156,9 @@ jobs:
       - name: Run E2E tests
         run: pnpm e2e
 
+      - name: Check mobile layout on prerendered pages
+        run: pnpm exec playwright test -c e2e/content-mobile
+
       - name: Test content checkout
         run: pnpm e2e:site-checkout
 

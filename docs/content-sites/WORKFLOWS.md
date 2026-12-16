@@ -57,6 +57,8 @@ Konfiguracja produkcji (Supabase → Authentication):
 
 ## 3. Biblioteka, darmowe i Premium
 
+Na telefonie ikona lupy w nagłówku podstrony biblioteki prowadzi do wyszukiwarki na stronie głównej danej witryny.
+
 - Darmowe ćwiczenia są w całości dostępne **bez logowania** (opis, progresje, błędy, diagram).
 - Darmowe konto daje: zapisane ćwiczenia (`saved_drills`), plany treningu (`training_plans`,
   limit 3 plany na bibliotekę, wyzwalacz `enforce_free_plan_limit`), druk kart A4.
