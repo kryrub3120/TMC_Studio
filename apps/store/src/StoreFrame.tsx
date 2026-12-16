@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { languageLinksFor, loginPath, MobileBottomBar, pathForRoute, SiteFooter, SiteHeader } from '@tmc/site-kit';
 import type { SitePageProps, SiteRoute } from '@tmc/site-kit';
-import { legalDocuments, legalPageCopy, storeCopy, tools } from './site';
+import { ebookRoute, legalDocuments, legalPageCopy, storeCopy, tools } from './site';
 
 export function StoreFrame({ site, language, route, children }: SitePageProps & {
   route: SiteRoute;
@@ -14,7 +14,7 @@ export function StoreFrame({ site, language, route, children }: SitePageProps & 
   const links = [
     { label: copy.products, href: `${home}#products` },
     { label: 'Pass', href: pathForRoute(language, { name: 'pass' }), current: route.name === 'pass' },
-    { label: copy.ebooks, href: `${home}#ebooks` },
+    { label: copy.ebooks, href: pathForRoute(language, ebookRoute), current: route.name === 'ebook' },
     { label: copy.about, href: pathForRoute(language, { name: 'about' }), current: route.name === 'about' },
   ];
   const languages = languageLinksFor(route);

@@ -1,10 +1,10 @@
-# E-maile transakcyjne (Postmark) — szablony 2, 3, 4, 6
+# E-maile transakcyjne (Postmark) — szablony 2–6
 
 Szablony z artboardu [Emaile](../design/Emaile.png) z planu
 [`IMPLEMENTATION_PLAN.md`](../IMPLEMENTATION_PLAN.md) §10. Każdy szablon jest w trzech
 językach (PL/EN/ES) jako HTML i wersja tekstowa.
 
-**Te pliki nie są jeszcze wgrane do Postmarka.** Wgrywa je Claude po review. Ten katalog
+Funkcje wysyłają HTML i tekst przez API Postmark. Ten katalog
 jest źródłem treści i zmiennych.
 
 ## Pliki
@@ -14,11 +14,10 @@ jest źródłem treści i zmiennych.
 | 2 | Powitanie z 3 krokami | pierwszy `checkout.session.completed` dla produktu | `welcome-{pl,en,es}` | `2-welcome.{pl,en,es}.{html,txt}` |
 | 3 | Próba kończy się za 3 dni | `customer.subscription.trial_will_end` | `trial-ending-{pl,en,es}` | `3-trial-ending.{pl,en,es}.{html,txt}` |
 | 4 | Płatność nie przeszła | `invoice.payment_failed` | `payment-failed-{pl,en,es}` | `4-payment-failed.{pl,en,es}.{html,txt}` |
+| 5 | Potwierdzenie listy e-booka | `subscribe` | `confirm-subscription-{pl,en,es}` | `5-confirm-subscription.{pl,en,es}.{html,txt}` |
 | 6 | Konto usunięte | funkcja `delete-account` | `account-deleted-{pl,en,es}` | `6-account-deleted.{pl,en,es}.{html,txt}` |
 
-Numeracja zgodna z tabelą w planie §10. Szablony 1 (link do logowania) i 5 (potwierdzenie
-zapisu) są poza zakresem C6-5: 1 obsługuje Supabase Auth (`supabase/templates/`), 5 powstanie
-razem z funkcją `subscribe` w C7-3.
+Szablon 1 (link do logowania) obsługuje Supabase Auth (`supabase/templates/`).
 
 ## Wygląd
 
@@ -55,7 +54,7 @@ danych i nie zna walut.
 | `button_text_color` | kolor tekstu na przycisku (kontrast AA) | `#0B1220` |
 | `lang` | język odbiorcy, `pl` / `en` / `es` | `pl` |
 | `base_url` | adres docelowy bez query stringa | `https://rondopedia.com/pl/rondos/` |
-| `unsubscribe_url` | link wypisu z nowości (token) | `https://tacticsmadeclear.store/unsubscribe?token=…` |
+| `unsubscribe_url` | link wypisu z nowości (token) | `https://tmcstudio.app/.netlify/functions/unsubscribe?token=…` |
 
 ### Szablon 2 — powitanie
 
@@ -133,7 +132,7 @@ Przykładowe dane testowe dla szablonu 3:
   "card_brand": "Visa",
   "card_last4": "4242",
   "portal_url": "https://billing.stripe.com/p/session/test_example",
-  "unsubscribe_url": "https://tacticsmadeclear.store/unsubscribe?token=example"
+  "unsubscribe_url": "https://tmcstudio.app/.netlify/functions/unsubscribe?token=example"
 }
 ```
 
@@ -158,4 +157,6 @@ z treścią w body, więc źródłem prawdy zostaje ten katalog:
    w body albo z `Accept-Language`.
 
 `portal_url` prowadzi do strony konta witryny (`/account`), bo sesje portalu Stripe wygasają.
-`unsubscribe_url` to na razie `mailto:` do supportu, do czasu funkcji wypisu (C7-3).
+Mail 5 wykorzystuje jednorazowy `confirm_url` (ważny 48 godzin) i osobny `unsubscribe_url`.
+Link wypisu w mailu 2 dotyczy wszystkich dotychczasowych list. W mailu 5 obejmuje tylko e-book.
+Adresy z tokenami generują funkcje. Nie dodawaj do nich parametrów śledzących.

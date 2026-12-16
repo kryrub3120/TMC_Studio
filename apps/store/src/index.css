@@ -365,3 +365,18 @@
   .legal-page { width: auto; padding-block: 1rem; }
   .legal-section h3 { break-after: avoid; }
 }
+
+.ebook-cover {
+  width: min(60vw, 19rem); aspect-ratio: .74; padding: 7%; border-radius: .4rem 1rem 1rem .4rem;
+  box-shadow: inset .5rem 0 #ffffff0f, 0 1.75rem 2rem -1rem #0b122070;
+  background: radial-gradient(circle at 74% 78%, #fff 0 3%, transparent 3.5%),
+    radial-gradient(circle at 74% 58%, #ff6b2c 0 4%, transparent 4.5%),
+    radial-gradient(circle at 47% 78%, #ff6b2c 0 4%, transparent 4.5%),
+    radial-gradient(circle at 74% 78%, transparent 0 18.5%, #ff6b2c 19%, transparent 19.5%), #0b1220;
+}
+.ebook-page { aspect-ratio: .71; padding: 6%; border-radius: .35rem; box-shadow: 0 .4rem 1.25rem #0b122020; }
+.ebook-page::before { content: ''; display: block; width: 65%; height: 4%; margin-bottom: 6%; background: #0b1220; }
+.ebook-page div { height: 64%; background: #278642; border: 3px double white; }
+.ebook-page div:last-child { height: 19%; margin-top: 5%; background: repeating-linear-gradient(#d5dce5 0 2px, white 2px 6px); }
+.ebook-page:nth-child(2) div:first-child { background: #ffefe6; height: 42%; }
+.ebook-page:nth-child(3) div:first-child { background: linear-gradient(90deg, transparent 49%, white 49% 51%, transparent 51%), linear-gradient(#278642 49%,white 49% 51%,#278642 51%); }

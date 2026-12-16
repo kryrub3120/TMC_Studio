@@ -9,6 +9,7 @@
  * subscription. Everything is best effort: errors are logged, never thrown.
  */
 
+import { unsubscribeUrl } from './_subscriptions';
 import { isContentProduct, type ContentProduct } from './_contentStripeConfig';
 import {
   formatEmailAmount,
@@ -41,9 +42,6 @@ export const PRODUCT_NAMES: Record<ContentProduct, string> = {
   throwin_premium: 'Throwinpedia Premium',
   pass: 'Tactics Made Clear Pass',
 };
-
-/** Unsubscribing from news has no page yet (C7-3); a reply to support does it by hand. */
-export const UNSUBSCRIBE_URL = 'mailto:support@tacticsmadeclear.store?subject=Unsubscribe';
 
 /** Content product, site and language of a checkout or subscription, or null for TMC Studio plans. */
 export function contentEmailContext(metadata: Metadata): ContentEmailContext | null {
@@ -178,7 +176,7 @@ export function sendWelcomeEmail(session: CheckoutSessionLike, send: Send = send
       site: context.site,
       vars: {
         base_url: siteLibraryUrl(context.site, context.language),
-        unsubscribe_url: UNSUBSCRIBE_URL,
+        unsubscribe_url: unsubscribeUrl(to, context.language, 'all'),
       },
       metadata: { product: context.product },
     });

@@ -22,6 +22,7 @@ const NAMES = {
   '2-welcome': 'welcome',
   '3-trial-ending': 'trial-ending',
   '4-payment-failed': 'payment-failed',
+  '5-confirm-subscription': 'confirm-subscription',
   '6-account-deleted': 'account-deleted',
 };
 const LANGUAGES = ['pl', 'en', 'es'];

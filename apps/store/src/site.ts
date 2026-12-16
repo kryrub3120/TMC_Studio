@@ -206,6 +206,7 @@ export const metadata: SiteConfig = {
   copy: { en: sharedCopy('en'), pl: sharedCopy('pl'), es: sharedCopy('es') },
 };
 
+export const ebookRoute = { name: 'ebook', slug: '50-rondos' } as const;
 export const author = 'Krystian Rubajczyk';
 export const photoCredit = 'fot. Śląsk Wrocław';
 export const career = [

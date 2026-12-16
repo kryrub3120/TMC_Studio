@@ -153,7 +153,7 @@ Wszystko w dashboardzie Stripe (konto `acct_1SnQ…`), bez API.
 | 2 | Powitanie | `checkout.session.completed` produktu treści | `stripe-webhook` → `_billingEmails.ts` |
 | 3 | Próba kończy się za 3 dni | `customer.subscription.trial_will_end` | jw. |
 | 4 | Płatność nie przeszła | `invoice.payment_failed`, gdy Stripe spróbuje ponownie | jw. |
-| 5 | Potwierdzenie zapisu na listę | — (C7-3) | — |
+| 5 | Potwierdzenie zapisu na listę | zgłoszenie z formularza e-booka | `subscribe` → `_postmark.ts` |
 | 6 | Konto usunięte | po `delete-account` | `delete-account.ts` |
 
 E-maile 2–6 mają kolory i nazwę witryny, z której przyszło zdarzenie (Rondopedia, Throwinpedia,
@@ -161,6 +161,22 @@ Tactics Made Clear dla Passa, TMC Studio), oraz język klienta. Subskrypcje TMC 
 nie dostają e-maili 2–4. Treść zmienia się w `docs/content-sites/emails`, potem `pnpm emails:build`
 (szczegóły: [emails/README.md](emails/README.md)). Wysyłka wymaga `POSTMARK_SERVER_TOKEN` w Netlify `tmc-studio`;
 bez niego e-mail jest pomijany z wpisem w logu, a płatność czy usunięcie konta działa dalej.
+
+### Lista oczekujących na „50 rond na cały sezon”
+
+- Sklep → E-booki → `/ebooks/50-rondos/`, `/pl/e-booki/50-rondos/` lub `/es/ebooks/50-rondos/`.
+  Język wydania i wiadomości wybiera się w formularzu. Zgoda dotyczy jednej informacji o premierze.
+- Funkcje działają w witrynie Netlify `tmc-studio` pod `https://tmcstudio.app/.netlify/functions/`.
+  POST `subscribe` sprawdza CORS, limit żądań, pułapkę na boty i zgodę. W `subscribers` zapisuje listę
+  `ebook_rondo_50`, czas, wersję zgody `ebook-50-2026-12-v1` i SHA-256 losowego tokenu.
+  Po zmianie treści zgody zmień też wersję w funkcji. Aktywny zapis pozostaje bez zmian.
+- Brak `POSTMARK_SERVER_TOKEN` lub błąd wysyłki maila 5 zwraca 503. Można ponowić zapis.
+  GET `confirm-subscription?token=…` ustawia `confirmed_at` i usuwa skrót. Link działa raz przez 48 godzin.
+  Do powiadomienia kwalifikują się wyłącznie rekordy z `confirmed_at` i bez `unsubscribed_at`.
+- GET `unsubscribe?token=…` ustawia `unsubscribed_at` i kasuje skrót potwierdzenia. Mail 5 wypisuje
+  z listy e-booka, mail 2 ze wszystkich wcześniejszych list. Wypis nie zmienia płatności ani konta.
+  Token jest szyfrowany i uwierzytelniany kluczem wyprowadzonym z `SUPABASE_SERVICE_ROLE_KEY`.
+  Rotacja klucza unieważnia wcześniejsze linki wypisu. Sekrety i `SUPABASE_URL` są potrzebne tylko w funkcjach.
 
 ## 7. Konto: eksport i usunięcie
 

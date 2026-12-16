@@ -1,7 +1,7 @@
 import { pathForRoute, priceFor, type SiteLanguage, type SitePageProps } from '@tmc/site-kit';
 import { Portrait, Research } from './StoreAbout';
 import { ProductLogo, StoreFrame } from './StoreFrame';
-import { aboutCopy, author, career, CONTACT_EMAIL, storeCopy, STUDIO_URL, tools } from './site';
+import { aboutCopy, author, career, ebookRoute, CONTACT_EMAIL, storeCopy, STUDIO_URL, tools } from './site';
 
 function Pitch({ theme }: { theme: (typeof tools)[number]['theme'] }) {
   return (
@@ -37,15 +37,15 @@ function HeroArt({ language }: { language: SiteLanguage }) {
   );
 }
 
-function WaitingForm({ language, newsletter = false }: { language: SiteLanguage; newsletter?: boolean }) {
+function NewsletterForm({ language }: { language: SiteLanguage }) {
   const copy = storeCopy[language];
-  const id = newsletter ? 'newsletter-email' : 'ebook-email';
+  const id = 'newsletter-email';
   return (
     <form className="store-waiting">
       <label className="sr-only" htmlFor={id}>{copy.email}</label>
       <input id={id} type="email" placeholder={copy.email} disabled />
       <button type="button" className="kit-button kit-button-dark" disabled>
-        {newsletter ? copy.subscribe : copy.notify} · {copy.soon}
+        {copy.subscribe} · {copy.soon}
       </button>
     </form>
   );
@@ -151,7 +151,7 @@ export function StoreHome({ site, language }: SitePageProps) {
             <p className="store-section-intro">{copy.ebookIntro}</p>
             <ul className="store-books-list">{copy.books.map(([title, subtitle]) =>
               <li key={title}>{title} {subtitle}</li>)}</ul>
-            <WaitingForm language={language} />
+            <a className="kit-button kit-button-brand mt-4" href={pathForRoute(language, ebookRoute)}>{copy.notify} · {copy.books[0][0]}</a>
             <p className="form-note">{copy.ebookNote}</p>
           </div>
           <div className="store-books" aria-hidden="true">
@@ -196,7 +196,7 @@ export function StoreHome({ site, language }: SitePageProps) {
       <section className="store-newsletter">
         <div className="site-container store-ebook-grid">
           <div><h2>{copy.newsletterTitle}</h2><p>{copy.newsletterIntro}</p></div>
-          <WaitingForm language={language} newsletter />
+          <NewsletterForm language={language} />
         </div>
       </section>
     </StoreFrame>
