@@ -67,3 +67,29 @@ jobs:
           name: production-smoke-report
           path: e2e/playwright-report/
           retention-days: 14
+
+  premium-guard:
+    # C8-2: Premium drill content must never reach anonymous visitors on production
+    # (Supabase REST as anon + prerendered Premium pages listed in the sitemaps).
+    name: Premium content guard
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       contains(github.event.deployment.environment, 'Production') &&
+       !contains(github.event.deployment.environment, 'Preview'))
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Check Premium content is not public
+        env:
+          SUPABASE_URL: https://pgacjczecyfnwsaadyvj.supabase.co
+          # Public anon key (the same one every browser gets); kept as a secret only for convenience.
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: node scripts/check-premium-leak.mjs

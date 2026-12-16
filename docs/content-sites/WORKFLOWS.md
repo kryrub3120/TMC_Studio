@@ -64,6 +64,13 @@ Konfiguracja produkcji (Supabase → Authentication):
   użytkownik z dostępem: RLS sprawdza `has_library_access()` na tabeli `entitlements`
   (statusy `trialing`, `active`, `past_due`). Treść Premium nigdy nie trafia do statycznego HTML
   ani do publicznego repozytorium.
+- Straż na produkcji (C8-2): job **Premium content guard** w workflow `Production smoke test`
+  (po każdym wdrożeniu produkcji, codziennie 06:00 UTC i ręcznie) uruchamia
+  `scripts/check-premium-leak.mjs`. Jako anon pyta Supabase REST, czy dla ćwiczeń Premium widać
+  `drill_contents` lub `drill_assets`, i pobiera z `sitemap.xml` każdą stronę Premium na
+  rondopedia.com i throwinpedia.com, szukając znaczników pełnej treści (`board_document`,
+  `coaching_points`, `"steps":` …). Każde znalezisko = czerwony job. Lokalnie:
+  `SUPABASE_URL=… SUPABASE_ANON_KEY=… node scripts/check-premium-leak.mjs`.
 
 ## 4. Plan treningu, druk i „Otwórz w TMC Studio”
 
@@ -121,6 +128,11 @@ Wszystko w dashboardzie Stripe (konto `acct_1SnQ…`), bez API.
 2. **Produkty LIVE**: w trybie live utwórz 3 produkty i 6 cen jak w Sandbox (kwoty w komentarzu na górze
    `_contentStripeConfig.ts`, PLN domyślnie + opcje EUR/USD, kod podatkowy jak w Sandbox).
    Najprościej: „Copy to live mode” na każdym produkcie w Sandbox, potem sprawdzić kwoty i waluty.
+   **Zrobione 2026-12-16** (kwoty, EUR/USD, ceny brutto i kod podatkowy sprawdzone). Kopia dostaje
+   nowe ID; ceny live:
+   - Rondopedia Premium `prod_Votd7BkzSe6FwS`: miesięcznie `price_1UnFqCANogcZdSR3jpj9w4lJ`, rocznie `price_1UnFqCANogcZdSR3JT11v9Vr`
+   - Throwinpedia Premium `prod_VotdD980Vcpdy5`: miesięcznie `price_1UnFqdANogcZdSR34dk1ud0H`, rocznie `price_1UnFqdANogcZdSR3x46kDOkT`
+   - Tactics Made Clear Pass `prod_VoteK7uwy1SOcA`: miesięcznie `price_1UnFr1ANogcZdSR3d4RyY9cH`, rocznie `price_1UnFr1ANogcZdSR3dRSnbYqO`
 3. **Kod**: wpisz 6 ID cen do `CONTENT_PRICE_DETAILS_LIVE` (PR bez migracji). W tym samym PR
    rozszerz test „covers every product in both cycles” w `content-stripe-config.test.ts` na zestaw live.
 4. **Webhook live** (`tmcstudio.app/.netlify/functions/stripe-webhook`): musi słuchać wszystkich zdarzeń
