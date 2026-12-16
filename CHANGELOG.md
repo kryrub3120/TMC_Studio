@@ -11,13 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 **Strony treści 1.0** — pierwsze wydanie Rondopedii, Throwinpedii i sklepu Tactics Made Clear.
 Wersje `apps/rondo`, `apps/auty` i `apps/store` podbite do `1.0.0`; TMC Studio pozostaje na `0.13.1`.
-Zakres: scalone PR #25–#97. Poza wydaniem zostają #85 (ceny LIVE Stripe, draft) i #98
-(bramka Lighthouse na produkcji, otwarty); PR #57–#63 weszły przez #64, a #94 zastąpił #91.
+Zakres: scalone PR #25–#100. Poza wydaniem zostaje #85 (ceny LIVE Stripe, merge po teście zakupu);
+PR #57–#63 weszły przez #64, a #94 zastąpił #91.
 
 ### Added
-- **Trzy witryny na wspólnym `packages/site-kit`** — Rondopedia (`rondopedia.com`), Throwinpedia (`throwinpedia.com`) i sklep (`tacticsmadeclear.store`) w PL, EN i ES, prerenderowane do statycznego HTML, z sitemapą, `hreflang`, własnymi obrazami Open Graph i osobnymi witrynami Netlify (#25, #27, #32, #34, #49, #97).
+- **Trzy witryny na wspólnym `packages/site-kit`** — Rondopedia (`rondopedia.com`), Throwinpedia (`throwinpedia.com`) i sklep (`tacticsmadeclear.store`) w PL, EN i ES, prerenderowane do statycznego HTML, z sitemapą, `hreflang`, własnymi obrazami Open Graph, danymi strukturalnymi JSON-LD i osobnymi witrynami Netlify (#25, #27, #32, #34, #49, #97, #99).
 - **Biblioteka ćwiczeń w Supabase** — tabele ćwiczeń, tłumaczeń, treści i diagramów z RLS: darmowe ćwiczenia w całości dla gości, Premium tylko z aktywnym dostępem (`entitlements`) (#28, #30, #38, #39).
-- **Import treści z arkuszy** — parsery rond i autów, import ćwiczeń i tłumaczeń z CSV, diagramy SVG i obrazy OG (#35, #40, #41).
+- **Import treści z arkuszy** — parsery rond i autów, import ćwiczeń i tłumaczeń z CSV, diagramy SVG i obrazy OG, raport braków do statusu „Gotowe” (#35, #40, #41, #100).
 - **Strony startowe i katalog** — filtry na Rondopedii, mapa stref na Throwinpedii, karty ronda i autu, kolekcje, blog i artykuły, cenniki i 404 (#42, #43, #44, #55, #67).
 - **Konto Tactics Made Clear** — magic link i Google (wspólne konto z TMC Studio), Moje konto, zapisane ćwiczenia, plan treningu ronda (limit 3 planów w wersji darmowej), plan autów na mecz i ściąga sygnałów, druk A4, eksport danych i usunięcie konta (#48, #54, #60, #65, #74, #78).
 - **„Otwórz w TMC Studio”** — ćwiczenie otwiera się jako projekt ćwiczenia, plan treningu jako sesja z blokami (`/import/drill/<KOD>`, `/import/plan/<uuid>`) (#69).
@@ -37,7 +37,7 @@ Zakres: scalone PR #25–#97. Poza wydaniem zostają #85 (ceny LIVE Stripe, draf
 - **Straż Premium** — publiczny klucz anon w CI dla testu „Premium nie w HTML/API” (#92).
 
 ### Internal
-- **Testy i bramki** — pełne ścieżki użytkownika w PL, EN i ES, straż „Premium nie w HTML/API” na produkcji, smoke test witryn na produkcji, audyt galerii komponentów i parserów, Lighthouse ≥ 95 na stronach startowych (#81, #84, #87, #90, #93).
+- **Testy i bramki** — pełne ścieżki użytkownika w PL, EN i ES, straż „Premium nie w HTML/API” na produkcji, smoke test witryn na produkcji, audyt galerii komponentów i parserów, Lighthouse ≥ 95 na stronach startowych, także codziennie na produkcji (#81, #84, #87, #90, #93, #98).
 - **Dokumentacja** — plan wdrożenia, zadania C0–C8, `WORKFLOWS.md`, zrzuty designu, statusy zadań, indeks stron treści i README aplikacji (#26, #31, #37, #45, #46, #53, #68, #73, #83, #88, #95).
 
 ## [0.13.1] - 2026-09-10
