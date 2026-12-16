@@ -165,6 +165,9 @@ jobs:
       - name: Test content checkout
         run: pnpm e2e:site-checkout
 
+      - name: Check content accessibility
+        run: pnpm e2e:site-a11y
+
       - name: Test localized site journeys
         run: pnpm e2e:sites
 

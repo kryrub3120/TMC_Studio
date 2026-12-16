@@ -90,8 +90,10 @@ jobs:
       - name: Check Premium content is not public
         env:
           SUPABASE_URL: https://pgacjczecyfnwsaadyvj.supabase.co
-          # Public anon key (the same one every browser gets); kept as a secret only for convenience.
-          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          # Public legacy anon key of production: every visitor's browser gets it in the
+          # site bundles, so it is not a secret. The repo has no VITE_SUPABASE_ANON_KEY
+          # secret, which made this job fail before it checked anything.
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBnYWNqY3plY3lmbndzYWFkeXZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc1MjI3NDAsImV4cCI6MjA4MzA5ODc0MH0.w2IADZBnckX80lRmNu53JrE95W-UcZ1_oQfenRGyHpg
         run: node scripts/check-premium-leak.mjs
 
   content-sites-smoke:
