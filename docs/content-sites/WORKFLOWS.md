@@ -88,7 +88,11 @@ Tactics Made Clear Pass (obie biblioteki + TMC Studio Pro, 49 zł/mies., 490 zł
 `CONTENT_PRICE_DETAILS_LIVE`; zestaw wybiera klucz `STRIPE_SECRET_KEY` (`sk_test_` → test).
 Dopóki zestaw LIVE jest pusty, produkcja odpowiada „Product not available yet”.
 
-1. Strona woła `create-checkout` z `product`, `cycle`, `locale` i adresami powrotu
+1. „Wybierz” w cenniku uruchamia zakup wybranej biblioteki lub Passa w cyklu miesięcznym albo
+   rocznym. Na karcie Premium przycisk dotyczy widocznej oferty miesięcznej danej biblioteki.
+   Gość trafia na logowanie z powrotem do cennika w swoim języku.
+   Zalogowana przeglądarka woła `create-checkout` na tmcstudio.app z JWT, `product`, `cycle`, `locale`
+   i bezwzględnymi adresami `successUrl` i `cancelUrl` tej samej strony
    (dozwolone tylko domeny z `_contentSites.ts`). Waluta: `pl` → PLN, `es` → EUR, reszta → USD.
    Metadane checkoutu (kopiowane do subskrypcji): `source=content-site`, `user_id`, `product`,
    `billing_cycle`, `checkout_currency`, `locale`, wersja zgody na regulamin.
@@ -98,7 +102,14 @@ Dopóki zestaw LIVE jest pusty, produkcja odpowiada „Product not available yet
    `entitlements` i tieru TMC Studio (Pass daje Pro). Obsługiwane zdarzenia:
    `checkout.session.completed`, `customer.subscription.created/updated/deleted`,
    `customer.subscription.trial_will_end`, `invoice.payment_succeeded`, `invoice.payment_failed`.
-4. Zarządzanie i anulowanie: strona konta → `create-portal-session` → portal klienta Stripe.
+4. Powrót z `?checkout=success&product=…` uruchamia odświeżanie `useMembership` co ok. 2 s
+   przez maksymalnie 30 s. Baner „Premium aktywne” wymaga potwierdzenia produktu w `entitlements`.
+   Karta ponownie pobiera treść i diagram z sesją użytkownika. RLS nadal rozstrzyga o dostępie.
+   Jeśli webhook się opóźnia, strona prosi o odświeżenie. Anulowanie wraca bez parametrów.
+5. Zarządzanie i anulowanie: strona konta → `create-portal-session` → portal klienta Stripe.
+
+Test przeglądarkowy `pnpm e2e:site-checkout` symuluje funkcję, powrót ze Stripe i odpowiedzi
+Supabase. Próba w Stripe Sandbox z prawdziwym webhookiem pozostaje osobnym krokiem przed LIVE.
 
 ### Uruchomienie sprzedaży LIVE (checklista)
 

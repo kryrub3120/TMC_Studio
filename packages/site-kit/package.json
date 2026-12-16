@@ -63,6 +63,7 @@
     "@sentry/browser": "10.69.0",
     "@supabase/supabase-js": "^2.90.1",
     "@tmc/board-svg": "workspace:^",
+    "@tmc/ui": "workspace:^",
     "@tmc/core": "workspace:^",
     "qrcode": "^1.5.4"
   }
