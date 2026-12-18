@@ -27,9 +27,15 @@ test('brak poziomego scrolla na 360 px', async ({ page }, { project }) => {
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       });
       if (path === '/') {
-        await expect(page.locator('h1').first()).toHaveCSS('font-family', /Inter Variable/);
-        expect(await page.evaluate(() => Array.from(document.fonts)
-          .some(font => font.family.includes('Inter Variable') && font.status === 'loaded'))).toBe(true);
+        // Body text stays in self-hosted Inter on every site.
+        await expect(page.locator('h1 + p').first()).toHaveCSS('font-family', /Inter Variable/);
+        const loaded = (family: string) => page.evaluate((name) => Array.from(document.fonts)
+          .some(font => font.family.includes(name) && font.status === 'loaded'), family);
+        expect(await loaded('Inter Variable')).toBe(true);
+        // Zryw sites (R1/T1) draw headings in self-hosted Anton; the store keeps Inter.
+        const zryw = await page.locator('body[data-identity="zryw"]').count() > 0;
+        await expect(page.locator('h1').first()).toHaveCSS('font-family', zryw ? /^Anton/ : /Inter Variable/);
+        if (zryw) expect(await loaded('Anton')).toBe(true);
       }
       if (path === '/404.html') await expect(page.locator('main svg').filter({ hasText: '404' })).toBeVisible();
       const width = await page.evaluate(() => document.documentElement.scrollWidth);
