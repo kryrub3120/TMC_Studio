@@ -1,0 +1,121 @@
+name: DeepSeek agent
+
+# Zapas na czas, gdy Mac śpi: DeepSeek (Cline CLI przez OpenRouter) robi zadanie
+# opisane w issue i wypycha gałąź agent/deepseek/issue-<n>. PR otwiera koordynator
+# (Claude), bo PR otwarty tokenem GITHUB_TOKEN nie uruchamia CI.
+# Opis: docs/agents/REMOTE_DISPATCH.md
+
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Numer issue z opisem zadania
+        required: true
+        type: number
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: deepseek-agent-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: DeepSeek task
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'agent:deepseek'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue }}
+      DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL || 'deepseek/deepseek-chat' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: '9.15.0'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Cline CLI
+        run: npm install -g cline
+
+      - name: Build prompt from issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" --jq '"# " + .title + "\n\n" + (.body // "")' > "$RUNNER_TEMP/task.md"
+          {
+            echo "Pracujesz w repo TMC Studio na gałęzi agent/deepseek/issue-$ISSUE_NUMBER."
+            echo "Przeczytaj AGENTS.md i CLAUDE.md; ich niezmienniki i Definition of Done obowiązują Ciebie."
+            echo "Nie ruszaj supabase/migrations, netlify/functions, płatności ani auth."
+            echo "Nie pushuj i nie zmieniaj gałęzi. Commituj w konwencji Conventional Commits."
+            echo "Przed końcem uruchom testy, typecheck i lint dla zmienianych pakietów."
+            echo "Na koniec wypisz krótki raport: co zrobione, wyniki testów, co zostało."
+            echo
+            echo "Zadanie:"
+            cat "$RUNNER_TEMP/task.md"
+          } > "$RUNNER_TEMP/prompt.md"
+
+      - name: Run DeepSeek
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          git config user.name "deepseek-agent"
+          git config user.email "deepseek-agent@users.noreply.github.com"
+          git checkout -b "agent/deepseek/issue-$ISSUE_NUMBER"
+          set +e
+          cline --yolo -P openrouter -m "$DEEPSEEK_MODEL" -k "$OPENROUTER_API_KEY" -t 3000 \
+            "$(cat "$RUNNER_TEMP/prompt.md")" 2>&1 | tee "$RUNNER_TEMP/agent.log"
+          echo "AGENT_EXIT=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+
+      - name: Commit leftovers and push branch
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -m "chore(agent): niezacommitowane zmiany DeepSeeka (issue #$ISSUE_NUMBER)"
+          fi
+          if [ "$(git rev-list --count origin/main..HEAD)" -gt 0 ]; then
+            git push -u origin "agent/deepseek/issue-$ISSUE_NUMBER"
+            echo "PUSHED=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Report on issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "DeepSeek skończył (kod ${AGENT_EXIT:-?})."
+            if [ "${PUSHED:-0}" = 1 ]; then
+              echo "Gałąź: \`agent/deepseek/issue-$ISSUE_NUMBER\`. Koordynator otworzy PR po przeglądzie."
+            else
+              echo "Brak commitów, gałąź nie została wypchnięta."
+            fi
+            echo
+            echo "<details><summary>Koniec logu</summary>"
+            echo
+            echo '```'
+            tail -n 60 "$RUNNER_TEMP/agent.log" 2>/dev/null | sed 's/```/`` `/g'
+            echo '```'
+            echo "</details>"
+            echo
+            echo "Log całego przebiegu: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > "$RUNNER_TEMP/comment.md"
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/comments" -F body=@"$RUNNER_TEMP/comment.md"
