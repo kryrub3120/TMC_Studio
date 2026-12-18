@@ -51,7 +51,7 @@ export function RondoLibrary({ site, language }: SitePageProps) {
             </nav>
             <div className="grid items-end gap-4 md:grid-cols-[3fr_2fr]">
               <div>
-                <h1 className="text-4xl font-extrabold tracking-tight">{copy.title}</h1>
+                <h1 className="kit-display text-4xl font-extrabold tracking-tight">{copy.title}</h1>
                 <p className="mt-2 max-w-prose text-muted">{copy.intro}</p>
               </div>
               {search}

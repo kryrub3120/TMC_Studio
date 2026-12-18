@@ -8,6 +8,7 @@ export const site: SiteConfig = {
   name: 'Rondopedia',
   wordmark: ['Rondo', 'pedia'],
   logoMark: '/logo-mark.svg',
+  wordmarkSvg: { light: '/brand/rondopedia-on-light.svg', dark: '/brand/rondopedia-on-dark.svg', width: 146, height: 24 },
   contactEmail: 'support@tacticsmadeclear.store',
   login: siteLoginCopy({
     en: "Save rondos, print A4 cards and build training plans. Free.",
