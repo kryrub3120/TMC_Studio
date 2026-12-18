@@ -110,7 +110,9 @@ do produkcji. Zasady dla A3, R1, T1 i S1:
    elementu `.tmc-public`. Po przejściu landing → `/board` klasy `html` i `body` są takie jak przy wejściu
    bezpośrednim. Zrzut edytora (narzędzia, canvas, motyw) równy `main`.
 
-## 5. Fonty — rekomendacja do decyzji właściciela
+## 5. Fonty — decyzja właściciela
+
+**Decyzja Krystiana 18.12.2026: wariant A** (Anton w nagłówkach, nazwa marki jako krzywe SVG z Barlow Condensed).
 
 ### 5.1 Dlaczego nie kroje z wzorca
 
@@ -121,7 +123,7 @@ do produkcji. Zasady dla A3, R1, T1 i S1:
   z telefonów, więc wzorzec z macOS na Androidzie pokaże zwykły bezszeryfowy krój zamiast zwartych wersalików.
 - CSP rond, autów i sklepu ma `font-src 'self'`. Zewnętrzne fonty wymagałyby zmiany CSP i nowej usługi.
 
-### 5.2 Rekomendacja (wariant A)
+### 5.2 Wariant A (wybrany)
 
 | Rola | Krój | Licencja i źródło | Rozmiar |
 | --- | --- | --- | --- |
