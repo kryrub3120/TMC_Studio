@@ -73,3 +73,9 @@ DESIGN_BROWSER=chrome node scripts/design/brands/gallery.mjs --gest
 ```
 
 [Druga galeria](http://127.0.0.1:4650/gest.html) i test-results/design/gest/identyfikacja.html. W podglądzie aplikacji użyj parametru brand=3 dla Zrywu, brand=4 dla Razem i brand=5 dla Podpisu. Projekty znaków w gest.mjs oraz warstwa typograficzna w gest-skin.mjs pozostają odseparowane od aplikacji.
+
+## Zryw + Razem
+
+Domyślny kierunek w panelu (brand=6) łączy zaokrąglone znaki i barwy Zrywu z nagłówkami Impact z wariantu Razem. Podpisy znaków korzystają z Avenir Next Condensed Heavy Italic. Inter w interfejsie pochodzi z lokalnej zależności site-kit. Wzorcowy wygląd krojów systemowych utrwalają zrzuty z macOS. Wdrożenie na innych systemach wymaga osobnego sprawdzenia dostępności krojów i doboru odpowiedników.
+
+Przy działającym serwerze podglądu uruchom `DESIGN_BROWSER=chrome node scripts/design/brands/identity-gallery.mjs`. Generator sprawdza strony startowe i dwie karty przy 320, 390, 768 i 1440 px, a następnie zapisuje pełne strony dla telefonu i komputera do [galerii](http://127.0.0.1:4650/projekt.html). Lokalna kopia to test-results/design/identity/projekt.html. Kliknięcie znaku pobiera symbol SVG bez tekstu. Źródłem wariantu jest brands/identity.mjs. Zasoby pozostają wyłącznie w podglądzie.

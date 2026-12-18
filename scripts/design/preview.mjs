@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir, copyFile, stat } from 'node:fs/promises';
 import { join, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { identity } from './brands/identity.mjs';
 import { skin as gestSkin } from './brands/gest-skin.mjs';
 import { skin } from './brands/skin.mjs';
 import { records, rows, thumbnail } from './data.mjs';
@@ -37,6 +38,9 @@ serve(4650, async (url,res,req) => {
     const hub = await readFile(new URL('./index.html', import.meta.url));
     return res.writeHead(200,{'Content-Type':types['.html']}).end(hub);
   }
+  if (url.pathname === '/projekt.html') {
+    return res.writeHead(200,{'Content-Type':types['.html']}).end(await readFile('test-results/design/identity/projekt.html'));
+  }
   if (['/identyfikacja.html','/gest.html'].includes(url.pathname)) {
     const gallery = await readFile(url.pathname === '/gest.html' ? 'test-results/design/gest/identyfikacja.html' : 'test-results/design/brands/identyfikacja.html');
     return res.writeHead(200,{'Content-Type':types['.html']}).end(gallery);
@@ -68,9 +72,14 @@ for (const [index,app] of ['web','rondo','auty'].entries()) {
     }
   }
   serve(4651+index,async (url,res) => {
+    if (['/design-latin.woff2','/design-latin-ext.woff2'].includes(url.pathname)) {
+      const subset = url.pathname.includes('-ext') ? 'latin-ext' : 'latin';
+      const file = 'packages/site-kit/node_modules/@fontsource-variable/inter/files/inter-'+subset+'-wght-normal.woff2';
+      return res.writeHead(200,{'Content-Type':types['.woff2']}).end(await readFile(file));
+    }
     if (url.pathname === '/design-brand.css') {
       const family = url.searchParams.get('family');
-      const css = /^[345]$/.test(family) ? gestSkin(Number(family)-3,index)
+      const css = family === '6' ? identity(index) : /^[345]$/.test(family) ? gestSkin(Number(family)-3,index)
         : /^[012]$/.test(family) ? skin(Number(family),index) : '';
       return res.writeHead(200,{'Content-Type':types['.css']}).end(css);
     }
@@ -101,7 +110,7 @@ for (const [index,app] of ['web','rondo','auty'].entries()) {
         theme.rel = 'stylesheet';
         document.head.append(theme);
         function chooseBrand(family) {
-          if (!['0','1','2','3','4','5','base'].includes(family)) return;
+          if (!['0','1','2','3','4','5','6','base'].includes(family)) return;
           theme.href = '/design-brand.css?family=' + family;
         }
         chooseBrand(new URLSearchParams(location.search).get('brand'));

@@ -18,8 +18,9 @@ p{margin:12px auto;font-size:13px;text-align:center}
 <optgroup label="Rondopedia"><option value="2/pl/">Rondopedia · start</option><option value="2/pl/ronda/">Biblioteka</option><option value="2/pl/ronda/demo-r-9000/">Karta ronda</option><option value="2/pl/premium/">Premium</option></optgroup>
 <optgroup label="Throwinpedia"><option value="3/pl/">Throwinpedia · start</option><option value="3/pl/auty/demo-a-9000/">Karta autu</option><option value="3/pl/premium/">Premium</option></optgroup>
 </select>
-<select id="brand" aria-label="Identyfikacja"><option value="base">Obecny projekt</option><optgroup label="Gest + Ekipa"><option value="3">Zryw</option><option value="4">Razem</option><option value="5">Podpis</option></optgroup><option value="0">Ekipa</option><option value="1">Herb</option><option value="2">Gest</option></select>
+<select id="brand" aria-label="Identyfikacja"><option value="6">Zryw + Razem</option><option value="base">Obecny projekt</option><optgroup label="Gest + Ekipa"><option value="3">Zryw</option><option value="4">Razem</option><option value="5">Podpis</option></optgroup><option value="0">Ekipa</option><option value="1">Herb</option><option value="2">Gest</option></select>
 <select id="device" aria-label="Rozmiar"><option value="100%">Komputer</option><option value="768px">Tablet</option><option value="390px">Telefon</option><option value="320px">Mały telefon</option></select>
+<a href="/projekt.html" target="_blank" rel="noopener">Projekt ↗</a>
 <a href="/gest.html" target="_blank" rel="noopener">Gest + Ekipa ↗</a>
 <a href="/identyfikacja.html" target="_blank" rel="noopener">Pierwsza seria ↗</a>
 <a id="open" target="_blank" rel="noopener">Otwórz ↗</a>
@@ -31,7 +32,7 @@ p{margin:12px auto;font-size:13px;text-align:center}
 const frame=document.querySelector('iframe'), picker=document.querySelector('#screen'), device=document.querySelector('#device')
 const brand=document.querySelector('#brand')
 const initial = new URLSearchParams(location.search).get('brand')
-if (['0','1','2','3','4','5'].includes(initial)) brand.value=initial
+if (['0','1','2','3','4','5','6','base'].includes(initial)) brand.value=initial
 function changeBrand(){
   frame.contentWindow.postMessage({brand:brand.value},new URL(frame.src).origin)
   document.querySelector('#open').href=frame.src+'?brand='+brand.value
