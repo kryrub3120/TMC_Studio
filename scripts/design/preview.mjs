@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir, copyFile, stat } from 'node:fs/promises';
 import { join, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { skin } from './brands/skin.mjs';
 import { records, rows, thumbnail } from './data.mjs';
 
 const origin = port => 'http://127.0.0.1:' + port;
@@ -35,6 +36,10 @@ serve(4650, async (url,res,req) => {
     const hub = await readFile(new URL('./index.html', import.meta.url));
     return res.writeHead(200,{'Content-Type':types['.html']}).end(hub);
   }
+  if (url.pathname === '/identyfikacja.html') {
+    const gallery = await readFile('test-results/design/brands/identyfikacja.html');
+    return res.writeHead(200,{'Content-Type':types['.html']}).end(gallery);
+  }
   const row = rows.find(item => url.pathname.endsWith('/' + item.thumb_path));
   if (row) return res.writeHead(200,{'Content-Type':types['.svg']}).end(thumbnail(row));
   if (!url.pathname.startsWith('/rest/v1/')) return res.writeHead(404).end();
@@ -62,6 +67,11 @@ for (const [index,app] of ['web','rondo','auty'].entries()) {
     }
   }
   serve(4651+index,async (url,res) => {
+    if (url.pathname === '/design-brand.css') {
+      const family = url.searchParams.get('family');
+      const css = /^[012]$/.test(family) ? skin(Number(family),index) : '';
+      return res.writeHead(200,{'Content-Type':types['.css']}).end(css);
+    }
     const base = join(dist,url.pathname);
     let file = base;
     if (!extname(base)) {
@@ -85,6 +95,17 @@ for (const [index,app] of ['web','rondo','auty'].entries()) {
         </script>`);
       }
       data = data.toString().replace('</body>', `<script>
+        const theme = document.createElement('link');
+        theme.rel = 'stylesheet';
+        document.head.append(theme);
+        function chooseBrand(family) {
+          if (!['0','1','2','base'].includes(family)) return;
+          theme.href = '/design-brand.css?family=' + family;
+        }
+        chooseBrand(new URLSearchParams(location.search).get('brand'));
+        window.addEventListener('message', event => {
+          if (event.origin === 'http://127.0.0.1:4650' && event.source === parent) chooseBrand(event.data?.brand);
+        });
         document.addEventListener('click', event => {
           const link = event.target.closest('a');
           if (!link) return;

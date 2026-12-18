@@ -45,3 +45,20 @@ Galeria jest w test-results/design/projekt.html. Aplikacje testowe trafiają wy�
 Podgląd używa lokalnych danych odczytowych i modelu dokumentu TMC. Nie jest pełną kopią zaplecza. Konta bibliotek, prawdziwe zapisy do chmury, zakup, Premium, wysyłka wiadomości, plan i druk powiązane z kontem wymagają osobnych testów integracyjnych. Nie wprowadzaj danych logowania. Zewnętrzne linki, w tym sklep, mogą prowadzić do rzeczywistych domen.
 
 Prace nad warstwą wizualną nie obejmują zmian w core, board, zapisie, orientacji, limitach, auth, bazie ani rozliczeniach. Kolejne zmiany wyglądu porównuj z galerią. Przy zmianach zachowania aktualizuj docs/content-sites/WORKFLOWS.md. Przed wdrożeniem sprawdź CI i uzyskaj decyzję właściciela w sprawie znaków.
+
+## Trzy kierunki identyfikacji
+
+Przełącznik w panelu zmienia wyłącznie warstwę prezentacji w lokalnych stronach. „Obecny projekt” przywraca wygląd źródłowy. Wybierz na liście stronę główną jednej z trzech aplikacji. Znaki są osadzone w nagłówkach stron publicznych. Edytor pozostaje poza zakresem. Porównanie sprawdza pierwsze ekrany po odrzuceniu opcjonalnych cookies.
+
+- Ekipa — rysunkowe twarze, jasny papier, Georgia.
+- Herb — tarcze, klubowe pasy, Impact z zapasowym Arial Narrow.
+- Gest — sylwetki i ruch, mocne akcenty, Inter z zapasowym Arial Black.
+
+Przy działającym panelu wygeneruj samodzielny przegląd oraz dziewięć plików SVG. Na innych systemach dostępność fontów systemowych może zmienić wygląd. Nie dystrybuujemy fontów.
+
+```sh
+DESIGN_BROWSER=chrome node scripts/design/brands/capture.mjs
+DESIGN_BROWSER=chrome node scripts/design/brands/gallery.mjs
+```
+
+[18 widoków](http://127.0.0.1:4650/identyfikacja.html) powstaje w test-results/design/brands/identyfikacja.html i działa również z dysku. Plik zawiera wszystkie obrazy. Pobranie SVG obejmuje sam symbol. Warianty nie zmieniają produkcyjnych zasobów ani aplikacji. Zatwierdzenie rodziny, dobór fontów i wdrożenie wymagają osobnej decyzji.

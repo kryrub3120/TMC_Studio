@@ -18,7 +18,9 @@ p{margin:12px auto;font-size:13px;text-align:center}
 <optgroup label="Rondopedia"><option value="2/pl/">Rondopedia · start</option><option value="2/pl/ronda/">Biblioteka</option><option value="2/pl/ronda/demo-r-9000/">Karta ronda</option><option value="2/pl/premium/">Premium</option></optgroup>
 <optgroup label="Throwinpedia"><option value="3/pl/">Throwinpedia · start</option><option value="3/pl/auty/demo-a-9000/">Karta autu</option><option value="3/pl/premium/">Premium</option></optgroup>
 </select>
+<select id="brand" aria-label="Identyfikacja"><option value="base">Obecny projekt</option><option value="0">Ekipa</option><option value="1">Herb</option><option value="2">Gest</option></select>
 <select id="device" aria-label="Rozmiar"><option value="100%">Komputer</option><option value="768px">Tablet</option><option value="390px">Telefon</option><option value="320px">Mały telefon</option></select>
+<a href="/identyfikacja.html" target="_blank" rel="noopener">18 widoków ↗</a>
 <a id="open" target="_blank" rel="noopener">Otwórz ↗</a>
 <a href="http://127.0.0.1:4651/demo-account" target="_blank" rel="noopener">Konto demo Studio ↗</a>
 </header>
@@ -26,6 +28,15 @@ p{margin:12px auto;font-size:13px;text-align:center}
 <p>Projekt lokalny · Przykładowe ćwiczenia. Do testu importu najpierw otwórz konto demo Studio. Logowanie do bibliotek oraz płatności są poza demonstracją.</p></main>
 <script>
 const frame=document.querySelector('iframe'), picker=document.querySelector('#screen'), device=document.querySelector('#device')
+const brand=document.querySelector('#brand')
+const initial = new URLSearchParams(location.search).get('brand')
+if (['0','1','2'].includes(initial)) brand.value=initial
+function changeBrand(){
+  frame.contentWindow.postMessage({brand:brand.value},new URL(frame.src).origin)
+  document.querySelector('#open').href=frame.src+'?brand='+brand.value
+}
+frame.onload=changeBrand
+brand.onchange=changeBrand
 function load(){
   const url='http://127.0.0.1:465'+picker.value
   frame.src=url
