@@ -11,7 +11,7 @@ Język roboczy: polski. Właściciel: Krystian (`kryrub3120`).
    (folder „TMC Centrum sterowania”). Tam są cel, architektura, podział pracy i dziennik decyzji.
 2. Przeczytaj `CLAUDE.md`: niezmienniki kodu (zapis dokumentu, migracje, sekrety, i18n) i Definition of Done
    obowiązują **każdego** agenta, nie tylko Claude.
-3. Proces pracy agentów w repo: `docs/AGENT_ORCHESTRATION.md`. Architektura: `docs/SYSTEM_ARCHITECTURE.md`.
+3. Proces pracy agentów w repo: `docs/AGENT_ORCHESTRATION.md`, zdalne odpalanie Codexa i DeepSeeka: `docs/agents/REMOTE_DISPATCH.md`. Architektura: `docs/SYSTEM_ARCHITECTURE.md`.
    Styl UI: `docs/DESIGN_SYSTEM.md`.
 4. Jak działa całość (konto, płatności, e-maile, „Otwórz w TMC Studio”, produkcja):
    `docs/content-sites/WORKFLOWS.md`. **PR, który zmienia opisane tam zachowanie, poprawia ten plik.**
