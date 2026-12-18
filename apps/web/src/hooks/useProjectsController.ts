@@ -20,6 +20,7 @@ import {
   type ExerciseDetails,
   type ProjectType,
   type SessionPlanDetails,
+  hasLocalStorageDocument,
 } from '@tmc/core';
 import { useBoardStore } from '../store';
 import { useAuthStore } from '../store/useAuthStore';
@@ -97,7 +98,6 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   const authIsPro = useAuthStore((s) => s.isPro);
   const cloudProjects = useBoardStore((s) => s.cloudProjects);
   const cloudProjectId = useBoardStore((s) => s.cloudProjectId);
-  const elements = useBoardStore((s) => s.elements);
   const boardDoc = useBoardStore((s) => s.document);
   const loadFromCloud = useBoardStore((s) => s.loadFromCloud);
   const saveToCloud = useBoardStore((s) => s.saveToCloud);
@@ -177,15 +177,17 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
         projectCount += 1;
       }
     } else {
-      // For guest users: count local projects (1 if we have content, 0 otherwise)
-      projectCount = elements.length > 0 || boardDoc.steps.length > 1 ? 1 : 0;
+      // Guests have one local project once they edited the board. The untouched
+      // demo board is never stored locally, so it does not use up the limit (G1).
+      projectCount = hasLocalStorageDocument() || isDirty ? 1 : 0;
     }
 
     // Check entitlements
     const canCreate = can('createProject', { projectCount });
     
-    // Guest: soft-block at limit (prompt to sign up)
-    if (!authIsAuthenticated && canCreate !== true) {
+    // Guest: block only at the limit (prompt to sign up). Below it can() answers
+    // 'soft-prompt', which used to block a fresh guest at 0 / 1 (G1).
+    if (!authIsAuthenticated && canCreate === 'hard-block') {
       onCloseDrawer();
       onOpenLimitModal('guest-project', projectCount, 1);
       return;
@@ -305,6 +307,9 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
         logger.error('Cloud save error:', error);
         showToast(t('projectToast.cloudSaveError'));
       }
+    } else {
+      // The guest's one local project: store it so a refresh keeps it.
+      markDirty();
     }
     // Keep the library in front until the new cloud project has its own id.
     // Otherwise fast typing can race the initial create request and a second
@@ -317,7 +322,8 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     cloudProjects,
     cloudProjectId,
     clearAutoSaveTimer,
-    elements.length,
+    isDirty,
+    markDirty,
     boardDoc,
     coachingProfile,
     newDocument,

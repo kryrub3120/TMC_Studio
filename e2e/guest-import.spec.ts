@@ -171,8 +171,7 @@ for (const { domain, library, prefix } of sources) {
           expect(await readCloudProjects(page, signedIn ? user : 'guest-content')).toEqual([]);
         }
         if (freshImport) {
-          // G1: only the confirmed 1/1 outcome is expected to fail, never the data checks above.
-          test.fail(true, 'G1: demo counts as 1/1 on a fresh guest board');
+          // G1: the untouched demo board must not use up the guest limit.
           expect(imported, 'Fresh guest should see the imported exercise instead of 1/1').toBe(true);
         }
       });
@@ -213,8 +212,7 @@ for (const source of [...sources, null]) {
         'data-element-count',
         String(after.steps[1].elements.length),
       );
-      expect([2, 3]).toContain(after.steps[1].elements.length);
-      test.fail(true, 'G1: leaving before autosave loses the last player on step 2');
+      // G1: pagehide writes the local copy, so the last player survives.
       expect(after.steps[1].elements).toHaveLength(3);
     });
   }

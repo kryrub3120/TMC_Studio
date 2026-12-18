@@ -492,5 +492,25 @@ describe('adopting the local (guest) document after sign-in', () => {
     expect(store.getState().adoptLocalDocument()).toBe(false);
     expect(store.getState().isDirty).toBe(false);
   });
-});
 
+  // G1: leaving the tab within the 2 s autosave window lost the last edit.
+  it('flushLocalSave writes pending edits locally and keeps the autosave timer', () => {
+    const store = createTestStore();
+    store.setState({ elements: [marker('before-autosave')] });
+    store.getState().markDirty();
+    expect(localStorage.getItem('tmc-studio-board')).toBeNull();
+
+    store.getState().flushLocalSave();
+
+    const saved = JSON.parse(localStorage.getItem('tmc-studio-board') ?? 'null');
+    expect(saved.steps[0].elements.map((e: BoardElement) => e.id)).toEqual(['before-autosave']);
+    expect(store.getState().autoSaveTimer).not.toBeNull();
+    expect(store.getState().isDirty).toBe(true);
+  });
+
+  it('flushLocalSave leaves the untouched demo board out of local storage', () => {
+    const store = createTestStore();
+    store.getState().flushLocalSave();
+    expect(localStorage.getItem('tmc-studio-board')).toBeNull();
+  });
+});
