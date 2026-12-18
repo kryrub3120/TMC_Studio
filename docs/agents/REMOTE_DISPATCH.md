@@ -35,7 +35,9 @@ scripts/agents/dispatch.sh clean codex C9-1                # usunięcie worktree
   tylko po „tak” Krystiana.
 
 Zmienne: `DEEPSEEK_MODEL` (domyślnie `deepseek/deepseek-chat`),
-`AGENT_TIMEOUT` (sekundy, domyślnie 3600), `AGENT_LOG_DIR`, `AGENT_SKIP_INSTALL=1`.
+`AGENT_TIMEOUT` (sekundy, domyślnie 3600), `AGENT_BASE_REF` (domyślnie `origin/main`; np. `origin/<gałąź PR>`,
+gdy zadanie zależy od nie scalonego PR), `AGENT_LOG_DIR`, `AGENT_SKIP_INSTALL=1`. Skrypt ustawia
+`CLINE_TRUST_WORKSPACE=1`, bo Cline nie pracuje w folderze, którego nie oznaczono jako zaufany.
 
 ### Jednorazowa konfiguracja Maca
 

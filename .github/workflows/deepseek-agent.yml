@@ -76,6 +76,8 @@ jobs:
       - name: Run DeepSeek
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # Świeży checkout runnera nie jest oznaczony w Cline jako zaufany folder.
+          CLINE_TRUST_WORKSPACE: '1'
         run: |
           git config user.name "deepseek-agent"
           git config user.email "deepseek-agent@users.noreply.github.com"

@@ -19,6 +19,10 @@ PARENT_DIR="$(dirname "$REPO_ROOT")"
 LOG_DIR="${AGENT_LOG_DIR:-$PARENT_DIR/tmc-agent-logs}"
 DEEPSEEK_MODEL="${DEEPSEEK_MODEL:-deepseek/deepseek-chat}"
 AGENT_TIMEOUT="${AGENT_TIMEOUT:-3600}"
+# Gałąź bazowa nowego zadania (np. origin/<gałąź PR>, gdy zadanie zależy od nie scalonego PR).
+AGENT_BASE_REF="${AGENT_BASE_REF:-origin/main}"
+# Cline odmawia pracy w folderze, którego nie oznaczono jako zaufany; worktree są nasze.
+export CLINE_TRUST_WORKSPACE=1
 
 usage() {
   sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
@@ -76,8 +80,8 @@ cmd_run() {
     exit 1
   fi
 
-  git -C "$REPO_ROOT" fetch --quiet origin main
-  git -C "$REPO_ROOT" worktree add --quiet -b "$branch" "$wt" origin/main
+  git -C "$REPO_ROOT" fetch --quiet origin
+  git -C "$REPO_ROOT" worktree add --quiet -b "$branch" "$wt" "$AGENT_BASE_REF"
   if [[ "${AGENT_SKIP_INSTALL:-0}" != 1 ]]; then
     (cd "$wt" && pnpm install --frozen-lockfile --silent) >>"$log" 2>&1 || {
       echo "pnpm install nie przeszedł, szczegóły: $log" >&2
