@@ -126,12 +126,12 @@ function Players() {
 const LINE = 'rgba(255,255,255,0.5)';
 function PitchMarkings() {
   const stripes = Array.from({ length: 8 }, (_, i) => (
-    <rect key={i} x={40 + i * 121.25} y={40} width={121.25} height={600} fill={i % 2 ? '#2f9342' : '#2c8a3d'} />
+    <rect key={i} x={40 + i * 121.25} y={40} width={121.25} height={600} fill={i % 2 ? '#136455' : '#115b4e'} />
   ));
   const ln = { fill: 'none', stroke: LINE, strokeWidth: 2.5 } as const;
   return (
     <>
-      <rect x={40} y={40} width={970} height={600} rx={6} fill="#2c8a3d" />
+      <rect x={40} y={40} width={970} height={600} rx={6} fill="#115b4e" />
       <clipPath id="pf"><rect x={40} y={40} width={970} height={600} rx={6} /></clipPath>
       <g clipPath="url(#pf)">{stripes}</g>
       <rect x={40} y={40} width={970} height={600} rx={6} {...ln} />
@@ -159,76 +159,53 @@ function PitchMarkings() {
   );
 }
 
-function Pitch({ step = 0, animated = false, ariaLabel }: { step?: number; animated?: boolean; ariaLabel?: string }) {
+function Pitch({ step = 0, ariaLabel }: { step?: number; ariaLabel?: string }) {
+  const phase = STEPS[step];
   return (
-    <svg viewBox="0 0 1050 680" className="h-full w-full" role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel} xmlns="http://www.w3.org/2000/svg">
-      {animated && (
-        <style>{`
-          .pstep{opacity:0;animation:pcyc 12s ease-in-out infinite}
-          .pstep-1{animation-delay:4s}.pstep-2{animation-delay:8s}
-          @keyframes pcyc{0%,3%{opacity:0}7%,30%{opacity:1}34%,100%{opacity:0}}
-          @media (prefers-reduced-motion:reduce){.pstep{opacity:1;animation:none}.pstep-0,.pstep-1{opacity:0}}
-        `}</style>
-      )}
+    <svg viewBox="0 0 1050 680" className="h-full w-full" role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel}>
       <PitchMarkings />
       <Players />
-      {animated
-        ? STEPS.map((s, i) => (
-            <g key={i} className={`pstep pstep-${i}`}>
-              {s.arrows.map((a, j) => <Arrow key={j} a={a} />)}
-              <Ball x={s.ball.x} y={s.ball.y} />
-            </g>
-          ))
-        : (
-            <g>
-              {STEPS[step].arrows.map((a, j) => <Arrow key={j} a={a} />)}
-              <Ball x={STEPS[step].ball.x} y={STEPS[step].ball.y} />
-            </g>
-          )}
+      {phase.arrows.map((arrow, i) => <Arrow key={i} a={arrow} />)}
+      <Ball x={phase.ball.x} y={phase.ball.y} />
     </svg>
   );
 }
 
 /* ---------- App window chrome (hero) ---------- */
 
-const WIN_TOOLS = [ICONS.players, ICONS.movement, ICONS.zones, ICONS.cone, ICONS.browser, ICONS.export];
-
 function HeroDemo({ label }: { label: string }) {
+  const { t } = useTranslation();
+  const [step, setStep] = useState(1);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => setStep(value => (value + 1) % STEPS.length), 2100);
+    return () => window.clearInterval(timer);
+  }, [playing]);
   return (
-    <div className="mx-auto w-full max-w-6xl overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl ring-1 ring-white/5">
-      <div className="flex items-center gap-3 border-b border-border bg-surface2/70 px-4 py-2.5">
-        <div className="flex gap-1.5">
-          <span className="h-3 w-3 rounded-full bg-team-home/70" />
-          <span className="h-3 w-3 rounded-full bg-selection/70" />
-          <span className="h-3 w-3 rounded-full bg-accent/70" />
-        </div>
-        <span className="ml-1 text-xs font-medium text-muted">TMC Studio — Build-up 4-3-3</span>
-        <span className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-accent/30 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Zapisano
-        </span>
-        <kbd className="hidden items-center rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[11px] text-muted sm:inline-flex">⌘K</kbd>
+    <div className="studio-preview overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
+      <div className="flex items-center justify-between border-b border-border px-4 py-3 text-xs">
+        <strong>TMC Studio <span className="ml-2 font-mono text-accent">4–3–3</span></strong>
+        <span className="text-muted">PNG · GIF · PDF · SVG</span>
       </div>
-      <div className="flex items-center gap-2 border-b border-border bg-surface px-4 py-2">
-        {WIN_TOOLS.map((d, i) => (
-          <span key={i} className={`inline-flex h-8 w-8 items-center justify-center rounded-lg ${i === 1 ? 'bg-accent/15 text-accent ring-1 ring-accent/40' : 'text-muted'}`}>
-            <I d={d} className="h-4 w-4" />
-          </span>
+      <div style={{ aspectRatio: '1050/680' }}>
+        <Pitch step={step} ariaLabel={label} />
+      </div>
+      <div className="flex items-center gap-2 border-t border-border p-3">
+        <button type="button" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-bg"
+          aria-label={playing ? t('landing.hero.pauseDemo') : t('landing.hero.playDemo')}
+          onClick={() => setPlaying(value => !value)}>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d={playing ? 'M4 3H8V17H4ZM12 3H16V17H12Z' : 'M5 2L18 10L5 18Z'} />
+          </svg>
+        </button>
+        {STEPS.map((_, i) => (
+          <button type="button" key={i} aria-pressed={i === step}
+            className="min-h-11 flex-1 rounded-lg bg-surface2 text-xs font-semibold text-muted aria-pressed:bg-accent/15 aria-pressed:text-accent"
+            onClick={() => { setPlaying(false); setStep(i); }}>
+            {t('landing.hero.phase')} {i + 1}
+          </button>
         ))}
-      </div>
-      <div className="bg-bg p-3 sm:p-5">
-        <div className="mx-auto" style={{ aspectRatio: '1050/680', maxWidth: 980 }}>
-          <Pitch animated ariaLabel={label} />
-        </div>
-      </div>
-      <div className="flex items-center gap-3 border-t border-border bg-surface px-4 py-2.5">
-        <div className="flex items-center gap-2">
-          {[1, 2, 3].map((n) => (
-            <span key={n} className="flex items-center gap-1.5 text-xs font-medium text-muted">
-              <span className={`h-2 w-2 rounded-full ${n === 1 ? 'bg-accent' : 'bg-surface2'}`} /> Krok {n}
-            </span>
-          ))}
-        </div>
-        <span className="ml-auto font-mono text-xs text-muted">PNG · GIF · PDF · SVG</span>
       </div>
     </div>
   );
@@ -396,9 +373,9 @@ export function LandingPage() {
 
       {/* 1. Sticky nav */}
       <header className="sticky top-0 z-topbar border-b border-border bg-bg/80 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-8">
-          <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight text-text">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-bg"><I d={ICONS.movement} className="h-4 w-4" /></span>
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-1 px-2 py-3 sm:gap-4 sm:px-4 md:px-8">
+          <Link to="/" className="flex items-center gap-1 text-sm font-extrabold tracking-tight text-text sm:gap-2 sm:text-lg">
+            <img src="/favicon.svg" width="38" height="36" className="w-7 sm:w-10" alt="" />
             TMC&nbsp;Studio
           </Link>
           <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
@@ -407,7 +384,7 @@ export function LandingPage() {
           </nav>
           <div className="flex items-center gap-3">
             <LanguageSwitcher />
-            <Link to="/board" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg transition-colors hover:bg-accent-hover">
+            <Link to="/board" className="rounded-lg bg-accent px-2 py-2 text-center text-xs font-semibold text-bg sm:px-4 sm:text-sm transition-colors hover:bg-accent-hover">
               {t('landing.nav.openBoard')}
             </Link>
           </div>
@@ -420,23 +397,25 @@ export function LandingPage() {
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
             <div className="absolute left-1/2 top-0 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
           </div>
-          <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-16 text-center md:px-8 md:pt-24">
-            <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 text-sm font-medium text-accent">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" /> {t('landing.hero.badge')}
-            </span>
-            <h1 className="mx-auto mt-6 max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
-              {t('landing.hero.titlePre')}
-              <span className="bg-gradient-to-r from-accent to-team-away-light bg-clip-text text-transparent">{t('landing.hero.titleHighlight')}</span>
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">
-              {t('landing.hero.subtitle')}
-            </p>
-            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <CtaPrimary />
-              <CtaSecondary />
+          <div className="relative mx-auto grid max-w-7xl items-center gap-5 px-4 py-6 md:gap-8 md:px-8 lg:grid-cols-[.86fr_1.14fr] lg:py-20">
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 text-sm font-medium text-accent">
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" /> {t('landing.hero.badge')}
+              </span>
+              <h1 className="mt-5 text-[clamp(2.4rem,4.6vw,4.3rem)] font-extrabold leading-[1.02] tracking-[-.055em]">
+                {t('landing.hero.titlePre')}
+                <span className="block text-accent">{t('landing.hero.titleHighlight')}</span>
+              </h1>
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted md:text-lg">
+                {t('landing.hero.subtitle')}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <CtaPrimary />
+                <CtaSecondary />
+              </div>
+              <p className="mt-4 hidden text-sm text-muted sm:block">{t('landing.hero.trustLine')}</p>
             </div>
-            <p className="mt-4 text-sm text-muted">{t('landing.hero.trustLine')}</p>
-            <div className="mt-14">
+            <div className="min-w-0">
               <HeroDemo label={t('landing.hero.demoAlt')} />
             </div>
           </div>

@@ -23,7 +23,7 @@
 }
 
 .throwin-hero {
-  background: linear-gradient(var(--site-accent-soft), var(--color-bg));
+  background: radial-gradient(ellipse at 75% 15%, var(--site-accent-soft), transparent 68%), linear-gradient(115deg, var(--site-accent-soft), var(--color-bg));
 }
 
 .throwin-zones {
@@ -69,4 +69,13 @@
   color: #fff;
   background: #111b2e;
   border-color: #64748b;
+}
+
+@media (max-width: 639px) {
+  .throwin-zone > span {
+    font-size: clamp(.625rem, 2.85vw, .75rem);
+    padding-inline: 1px;
+    text-align: center;
+    hyphens: auto;
+  }
 }

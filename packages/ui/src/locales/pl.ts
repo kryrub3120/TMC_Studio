@@ -94,6 +94,9 @@ export const pl: Dictionary = {
         "trustLine": "Bez konta · Za darmo · Działa w przeglądarce",
         "ctaPrimary": "Otwórz tablicę — bez rejestracji",
         "ctaSecondary": "Zobacz plany",
+        "playDemo": "Odtwórz akcję",
+        "pauseDemo": "Wstrzymaj akcję",
+        "phase": "Faza",
         "demoAlt": "Animacja tworzenia taktyki",
         "badge": "Działa w przeglądarce — bez instalacji"
     },

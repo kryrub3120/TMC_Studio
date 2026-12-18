@@ -92,6 +92,9 @@ export const en = {
         "trustLine": "No account · Free · Runs in your browser",
         "ctaPrimary": "Open the board — no signup",
         "ctaSecondary": "See plans",
+        "playDemo": "Play move",
+        "pauseDemo": "Pause move",
+        "phase": "Phase",
         "demoAlt": "Animated demo of building a tactic",
         "badge": "Runs in your browser — no install"
     },
