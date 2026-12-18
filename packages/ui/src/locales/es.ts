@@ -94,6 +94,9 @@ export const es: Dictionary = {
         "trustLine": "Sin cuenta · Gratis · Funciona en el navegador",
         "ctaPrimary": "Abrir la pizarra — sin registro",
         "ctaSecondary": "Ver planes",
+        "playDemo": "Reproducir jugada",
+        "pauseDemo": "Pausar jugada",
+        "phase": "Fase",
         "demoAlt": "Demostración animada de creación de una táctica",
         "badge": "Funciona en el navegador — sin instalación"
     },
