@@ -1,15 +1,19 @@
 @import '@tmc/site-kit/styles.css';
 @import '@tmc/site-kit/print.css';
+/* Zryw + Razem (T1): kolory i nagłówki pod <body data-identity="zryw" data-product="throwinpedia">. */
+@import '@tmc/site-kit/identity.css';
 
-/* Throwinpedia brand v2 (design canvas, "Marka"); everything else comes from the TMC design tokens. */
+/* Throwinpedia brand: Zryw + Razem (T1, gest.mjs „Zryw” z ada913e). identity.css nadpisuje akcent pod data-identity;
+   tu zostają odcienie pomocnicze tej strony. */
 :root {
-  --site-accent-soft: #EEF2FF;
-  --site-accent-soft-border: #CDD8FF;
+  --site-accent-soft: #EAF0FE;
+  --site-accent-soft-border: #C5D4FB;
+  /* #8FA8FF na #101D26: 7,5:1. */
   --site-accent-on-dark: #8FA8FF;
-  --color-accent: #2B5BFF;
-  --color-accent-hover: #1F48E0;
-  /* #2B5BFF on white has contrast 5.2:1, so it doubles as the text colour. */
-  --color-accent-text: #2B5BFF;
+  --color-accent: #235BEA;
+  --color-accent-hover: #1A4BCC;
+  /* Tekst akcentu ciemniejszy niż wypełnienie: #1748BF na białym 7,7:1. */
+  --color-accent-text: #1748BF;
   --color-accent-ink: #FFFFFF;
 }
 
