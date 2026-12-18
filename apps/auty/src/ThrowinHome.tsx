@@ -68,11 +68,12 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
         account={{ login: { label: kit.signIn, href: login }, signup: { label: kit.signUp, href: login } }} />
       <main>
         <section className="kit-hero throwin-hero">
-          <div className="site-container grid items-center gap-8 pb-9 pt-7 lg:grid-cols-[.94fr_1fr] lg:gap-9 lg:pt-12">
+          <div className="site-container grid items-center gap-4 pb-6 pt-5 lg:grid-cols-[.94fr_1fr] lg:gap-9 lg:py-12">
             <div className="min-w-0">
+              <div className="mb-4 hidden items-center gap-2 text-xs font-extrabold uppercase tracking-[.14em] text-accent-text lg:flex"><span className="h-0.5 w-8 bg-accent" />{kit.library}</div>
               <h1 className="font-extrabold leading-[1.05]">{copy.title}</h1>
-              <p className="mt-3 max-w-xl text-base leading-normal text-muted sm:text-lg">{copy.intro}</p>
-              <form id="throwin-search" key={filters.q} className="mt-4 flex min-w-0 items-center gap-2 rounded-xl border-2 border-text bg-surface p-1.5 shadow-md"
+              <p className="mt-3 hidden max-w-xl text-base sm:block leading-normal text-muted sm:text-lg">{copy.intro}</p>
+              <form id="throwin-search" key={filters.q} className="mt-4 flex min-w-0 items-center gap-2 rounded-xl border border-border bg-surface p-1.5 shadow-sm focus-within:ring-2 focus-within:ring-accent"
                 onSubmit={(event) => {
                   event.preventDefault();
                   write({ q: String(new FormData(event.currentTarget).get('q') ?? '').trim() });
@@ -82,52 +83,49 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
                   className="min-h-11 w-full min-w-0 rounded-md bg-surface px-2 text-sm sm:text-base" />
                 <button className="kit-button kit-button-brand shrink-0" type="submit">{kit.search}</button>
               </form>
-              <div className="mt-4 grid gap-3">
-                <ChoiceGroup label={kit.goals}>
-                  {mainGoals.map((code, index) => (
-                    <Choice key={code} selected={filters.goal === code} onClick={() => choose('goal', code)}>{copy.goals[index]}</Choice>
-                  ))}
-                </ChoiceGroup>
-                <ChoiceGroup label={copy.solution}>
-                  {Object.keys(typeGroups).map((code, index) => (
-                    <Choice key={code} selected={filters.type === code} onClick={() => choose('type', code)}>{copy.types[index]}</Choice>
-                  ))}
-                </ChoiceGroup>
-                {state.status === 'ready' && Object.keys(labels.solution_type ?? {}).length > 0 && (
-                  <details>
-                    <summary className="cursor-pointer rounded text-sm font-bold text-accent-text">{kit.moreFilters}</summary>
-                    <div className="mt-3 grid gap-3">
-                      <ChoiceGroup label={kit.goals}>
-                        {Object.entries(labels.throwin_goal ?? {}).filter(([code]) => !mainGoals.includes(code)).map(([code, label]) => (
-                          <Choice key={code} selected={filters.goal === code} onClick={() => choose('goal', code)}>{label}</Choice>
-                        ))}
-                      </ChoiceGroup>
-                      <ChoiceGroup label={copy.solution}>
-                        {Object.entries(labels.solution_type ?? {}).filter(([code]) => code !== 'combination').map(([code, label]) => (
-                          <Choice key={code} selected={filters.type === code} onClick={() => choose('type', code)}>{label}</Choice>
-                        ))}
-                      </ChoiceGroup>
-                    </div>
-                  </details>
-                )}
-              </div>
+              <details className="mt-4">
+                <summary className="cursor-pointer text-sm font-bold text-accent-text">{kit.moreFilters} {filters.goal || filters.type ? "●" : ""}</summary>
+                <div className="mt-3 grid gap-3">
+                  <ChoiceGroup label={kit.goals}>
+                    {mainGoals.map((code, index) => (
+                      <Choice key={code} selected={filters.goal === code} onClick={() => choose('goal', code)}>{copy.goals[index]}</Choice>
+                    ))}
+                  </ChoiceGroup>
+                  <ChoiceGroup label={copy.solution}>
+                    {Object.keys(typeGroups).map((code, index) => (
+                      <Choice key={code} selected={filters.type === code} onClick={() => choose('type', code)}>{copy.types[index]}</Choice>
+                    ))}
+                  </ChoiceGroup>
+                  {state.status === 'ready' && Object.keys(labels.solution_type ?? {}).length > 0 && (
+                      <div className="mt-3 grid gap-3">
+                        <ChoiceGroup label={kit.goals}>
+                          {Object.entries(labels.throwin_goal ?? {}).filter(([code]) => !mainGoals.includes(code)).map(([code, label]) => (
+                            <Choice key={code} selected={filters.goal === code} onClick={() => choose('goal', code)}>{label}</Choice>
+                          ))}
+                        </ChoiceGroup>
+                        <ChoiceGroup label={copy.solution}>
+                          {Object.entries(labels.solution_type ?? {}).filter(([code]) => code !== 'combination').map(([code, label]) => (
+                            <Choice key={code} selected={filters.type === code} onClick={() => choose('type', code)}>{label}</Choice>
+                          ))}
+                        </ChoiceGroup>
+                      </div>
+                  )}
+                </div>
+              </details>
             </div>
             <ZoneMap title={copy.zoneTitle} direction={copy.direction} hint={copy.mapHint} names={copy.zoneNames}
               descriptions={copy.zoneDescriptions} selected={filters.zone} onSelect={(zone) => choose('zone', zone)} />
-            <nav aria-label={copy.zones} className="mt-3 flex flex-wrap gap-2">
-              {pitchZones.map((zone, index) => <a key={zone}
-                className="rounded-full border border-border bg-surface px-3 py-2 text-sm font-semibold hover:bg-surface2"
-                href={path({ name: 'zone', zone })}>{copy.zoneNames[index]}</a>)}
-            </nav>
+
           </div>
         </section>
 
-        <section id="results" className="site-container pb-14 pt-2" aria-labelledby="results-title" aria-busy={state.status === 'loading'}>
+        <section id="results" className="site-container pb-14 pt-6" aria-labelledby="results-title" aria-busy={state.status === 'loading'}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="results-title" className="text-2xl font-extrabold">{filtering ? copy.matching : kit.latest}</h2>
+            <h2 id="results-title" className="text-2xl font-extrabold">{filtering ? copy.matching : kit.latest}{filtering && state.status === 'ready' && <span className="ml-2 text-accent-text">{matches.length}</span>}</h2>
             {filtering && <button className="kit-button kit-button-outline" type="button"
               onClick={() => write({ zone: '', goal: '', type: '', q: '' })}>{copy.clear}</button>}
           </div>
+
           <SaveDrillsError language={language} />
           <div aria-live="polite">
             {results.length > 0 ? (
@@ -151,6 +149,11 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
               </div>
             )}
           </div>
+            <nav aria-label={copy.zones} className="mt-5 flex flex-wrap gap-2">
+              {pitchZones.map((zone, index) => <a key={zone}
+                className="rounded-full border border-border bg-surface px-3 py-2 text-sm font-semibold hover:bg-surface2"
+                href={path({ name: 'zone', zone })}>{copy.zoneNames[index]}</a>)}
+            </nav>
         </section>
 
         <section className="bg-surface2">

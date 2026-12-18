@@ -84,7 +84,7 @@ export function PublicPageShell({ title, description, updatedAt, children }: Pub
     <div className="min-h-screen bg-bg font-sans text-text">
       <header className="sticky top-0 z-topbar border-b border-border bg-surface/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link to="/" className="text-lg font-bold tracking-tight text-text">TMC&nbsp;Studio</Link>
+          <Link to="/" className="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-text"><img src="/favicon.svg" width="32" height="31" alt="" />TMC&nbsp;Studio</Link>
           <nav className="hidden items-center gap-5 md:flex" aria-label="Public navigation">
             <Link to="/pricing" className="text-sm font-medium text-muted hover:text-text">
               {t('landing.nav.pricing')}
