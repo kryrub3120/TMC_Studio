@@ -16,6 +16,8 @@ set -euo pipefail
 
 REPO_ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 PARENT_DIR="$(dirname "$REPO_ROOT")"
+# Prawdziwy katalog .git (gdy skrypt leży w worktree, "$REPO_ROOT/.git" jest plikiem).
+GIT_COMMON_DIR="$(cd "$REPO_ROOT" && cd "$(git rev-parse --git-common-dir)" && pwd)"
 LOG_DIR="${AGENT_LOG_DIR:-$PARENT_DIR/tmc-agent-logs}"
 DEEPSEEK_MODEL="${DEEPSEEK_MODEL:-deepseek/deepseek-chat}"
 AGENT_TIMEOUT="${AGENT_TIMEOUT:-3600}"
@@ -97,8 +99,8 @@ cmd_run() {
   case "$agent" in
     codex)
       # Logowanie ChatGPT z `codex login`, więc liczy się do abonamentu.
-      # --add-dir: worktree trzyma metadane gita w .git głównego repo, bez tego commit pada.
-      runner=(codex exec --sandbox workspace-write --add-dir "$REPO_ROOT/.git"
+      # --add-dir: worktree trzyma metadane gita we wspólnym .git, bez tego commit pada.
+      runner=(codex exec --sandbox workspace-write --add-dir "$GIT_COMMON_DIR"
         -o "$LOG_DIR/$agent-$task.report.md" -)
       ;;
     deepseek)
