@@ -165,3 +165,17 @@ node brand/zryw/check.mjs
 - [x] Zero zmian w `apps/*`, `packages/*`, `netlify/`, `supabase/`
 - [x] Zrzut arkusza w `docs/content-sites/design/`, `test-results/` niecommitowany
 - [x] Raport A2 zostaje w `thoughts/2026-12-18/`
+
+### PR
+
+[#130](https://github.com/kryrub3120/TMC_Studio/pull/130) — `feat(brand): A2 — znaki
+Zryw dla trzech produktów`, jeden commit `bc23ed8`, 18 plików, baza `main`
+(`450545e`). Arkusz osadzony w opisie PR jako obraz. **Nie scalony** — decyzja
+Krystiana.
+
+### Błąd do zapamiętania
+
+Przy próbie wstawienia obrazu do opisu PR utworzyłem przez MCP kilka plików
+`.tmp-*` w repo (commit `f977c86` i kolejne). Cofnięte przez `git reset --hard`
+do `bc23ed8` i `push --force-with-lease`. Wniosek: obraz w opisie PR wstawiać
+przez `gh pr edit --body-file`, nie przez commit pliku tymczasowego.
