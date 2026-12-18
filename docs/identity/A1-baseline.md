@@ -92,3 +92,9 @@ Wykorzystano `test` z `e2e/fixtures.ts`. Helper `devLogin` obsługuje przycisk d
 ### Wynik nowych testów
 
 `pnpm e2e public-to-board.spec.ts guest-import.spec.ts` — 22 przypadki, 15 zwykłych zaliczeń i 7 oczekiwanych niepowodzeń oznaczonych `test.fail()`. Dwa dotyczą limitu świeżego gościa, cztery utraty edycji przy imporcie, jedno utraty po odświeżeniu bez importu. Playwright raportuje 22 zaliczone zgodnie z oczekiwaniami. Oznaczenie następuje dopiero po sprawdzeniu warunków reprodukcji. Usunąć je w PR z odpowiednimi poprawkami.
+
+### Poprawka G1 (18 grudnia 2026, wieczór)
+
+- Świeży gość: limit liczy lokalny dokument (`hasLocalStorageDocument()`) albo niezapisaną zmianę, a nie elementy demo. Blokada tylko przy `hard-block`, więc 0 / 1 przepuszcza import. Zaimportowane ćwiczenie trafia do kopii lokalnej przez autozapis.
+- Zamknięcie lub opuszczenie karty (`pagehide`, `visibilitychange` → hidden) zapisuje kopię lokalną od razu (`flushLocalSave`). Zegar autozapisu do chmury zostaje bez zmian.
+- Oznaczenia `test.fail()` usunięte; 22/22 w `guest-import.spec.ts` i `public-to-board.spec.ts`.

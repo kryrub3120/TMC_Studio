@@ -59,6 +59,16 @@ export const useBoardStore = create<AppState>()(
   )
 );
 
+// G1: leaving the tab within the 2 s autosave window used to drop the last
+// edit. Keep the local copy current when the page is hidden or unloaded.
+if (typeof window !== 'undefined') {
+  const flushLocalSave = () => useBoardStore.getState().flushLocalSave();
+  window.addEventListener('pagehide', flushLocalSave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushLocalSave();
+  });
+}
+
 // Re-export for backward compatibility
 export { useBoardStore as default };
 
