@@ -127,8 +127,9 @@ const bounds = [
 /**
  * Favicona: znak na kwadracie atramentu, wyśrodkowany po obrysie.
  * `box` to bok kwadratu, w którym mieści się znak (32 - 2 * margines).
- * Kafelek jest ciemny, bo jasny akcent Studio ma 1,23:1 na białym
- * (docs/IDENTITY_A0.md §5.4). Wartość 23 dobrana na podglądzie 16/32 px.
+ * Kafelek jest ciemny, bo jasny akcent Studio ma 1,26:1 na białym
+ * (#FFFFFF; na papierze #FCFCF9 1,23:1) — docs/IDENTITY_A0.md §5.4.
+ * Wartość 23 dobrana na podglądzie 16/32 px.
  */
 function faviconFile(i, box) {
   const b = bounds[i];

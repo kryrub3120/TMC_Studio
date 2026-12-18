@@ -179,3 +179,85 @@ Przy próbie wstawienia obrazu do opisu PR utworzyłem przez MCP kilka plików
 `.tmp-*` w repo (commit `f977c86` i kolejne). Cofnięte przez `git reset --hard`
 do `bc23ed8` i `push --force-with-lease`. Wniosek: obraz w opisie PR wstawiać
 przez `gh pr edit --body-file`, nie przez commit pliku tymczasowego.
+
+---
+
+## Iteracja 3 — weryfikacja po merge #125–#129 i domknięcie PR
+
+**Data:** 2026-12-18 (sesja VS Code, `codex/identity-a2-marks`)
+
+### Co sprawdzone
+
+1. **Baza.** `git fetch origin --prune` + `git merge origin/main` → fast-forward
+   z `afdedb5` do `450545e`. Na `main` są już #125 (plan), #126, #127 (A1),
+   #128 (A3) i #129 (G1). Plan `docs/IDENTITY_ROLLOUT.md` i `docs/IDENTITY_A0.md`
+   §1/§5.4 przeczytane **z `main`**, nie z gałęzi planu.
+2. **Trzy decyzje w `brand/zryw/README.md`, sekcja „Decyzje”.** Zapisane:
+   - Studio na jasnym tle `#3F7B0A` (korpus) + `#1F7A72` (noga), oznaczone
+     „wyprowadzone, A2, 18.12”, domyślny wariant na `#101D26`;
+   - zamiana ink ↔ papier przyjęta, geometria bez zmian, `marks/<produkt>.svg`
+     bajtowo zgodny z `symbol(i)` z `ada913e`;
+   - `<title>` zamiast `aria-label`, a obok tekstowej nazwy marki `alt=""`.
+3. **Zgodność bajtowa z `ada913e`.** `check.mjs` pobiera `symbol(i)` przez
+   `git show` z rewizji i porównuje maskę alfa **oraz** bajty pliku:
+   3/3 znaki `bajtowo identyczny`, różnica maski **0 px / 1 000 000**.
+4. **Odtwarzalność.** `node brand/zryw/build.mjs` nie zmienia ani jednego pliku
+   w `brand/zryw/` (`git status` czysty) — commitowanе SVG są dokładnie tym, co
+   produkuje generator.
+5. **Kontrasty przeliczone niezależnie** (WCAG 2.x, relative luminance):
+   `#3F7B0A` 5,05:1, `#1F7A72` 5,00:1, `#AC3212` 6,35:1, `#1748BF` 7,52:1 na
+   papierze `#FCFCF9`; `#62D5CB` 9,71:1, `#FF572C` 5,43:1, `#235BEA` 3,06:1 na
+   atramencie `#101D26`. Zgodne z tabelą w README.
+6. **Zakres.** `git diff --name-only origin/main...HEAD` → 18 plików, wszystkie
+   w `brand/zryw/`, `docs/content-sites/design/` i `thoughts/2026-12-18/`.
+   `apps/*` i `packages/*`: **0 plików**. `apps/*/public/favicon.svg`
+   nietknięte. `test-results/` nietknięty w indeksie (`.gitignore:40`).
+7. **Podgląd.** `docs/content-sites/design/Zryw-A2-znaki.png` (2200×4992) ma
+   SHA-256 identyczny z `test-results/design/zryw/arkusz.png`, czyli jest
+   dokładnie tym arkuszem, który produkuje `check.mjs`.
+
+### Poprawki w tej iteracji
+
+- `brand/zryw/build.mjs`: komentarz do favicony podawał `1,23:1` jako kontrast
+  „na białym”, a `1,23:1` to wartość na papierze `#FCFCF9`. Na białym `#FFFFFF`
+  jest `1,26:1` — zgodnie z A0 §5.4. Komentarz rozdziela oba tła; kod i wynik
+  bez zmian.
+- Opis PR #130: baza `main` opisana jako „po #125 i #126”, a jest po #125–#129
+  (w tym A3 z `brand/zryw-wordmarks/`). Poprawione, żeby recenzent wiedział, że
+  nazwy marek pochodzą z A3, a ten PR dodaje wyłącznie znaki.
+
+### Evidence (iteracja 3)
+
+```sh
+git fetch origin --prune && git merge origin/main
+# Already up to date. HEAD = 450545e + bc23ed8 (1 commit przed main)
+
+node brand/zryw/build.mjs
+# Zapisano 9 znaków i 3 favicony w brand/zryw/.
+git status --short brand/        # brak zmian → pliki odtwarzalne
+
+node brand/zryw/check.mjs
+# 1. Kształt: 0 px / 1 000 000, bajtowo identyczny (3/3)
+# 2. Kontrast: TMC Studio 9,71:1 / 5,00:1; Rondopedia 5,43:1 / 6,35:1;
+#    Throwinpedia 3,06:1 / 7,52:1
+# 3. Czytelność 16/24/32/48 px: 1 składowa przy 16 px na obu tłach
+# 4. Favicony 16/32 px: pokrycie 30,1–31,6% przy 16 px, 1 składowa
+
+shasum -a 256 docs/content-sites/design/Zryw-A2-znaki.png \
+             test-results/design/zryw/arkusz.png
+# d5b8f277...  oba pliki identyczne
+
+git diff --name-only origin/main...HEAD | grep -E '^(apps|packages)/'  # brak
+```
+
+### Status DoD (iteracja 3)
+
+- [x] `git fetch` + `git merge origin/main`, plan i A0 czytane z `main`
+- [x] README: sekcja „Decyzje” z trzema decyzjami (w tym „wyprowadzone, A2, 18.12”)
+- [x] Plik kanoniczny bajtowo zgodny z `symbol(i)` z `ada913e` (3/3)
+- [x] `<title>` w wariantach; `alt=""` opisane dla R1/T1/S1
+- [x] Bez podpinania do `apps/*` i `packages/*`, favicony aplikacji nietknięte
+- [x] Raport w `thoughts/2026-12-18/`
+- [x] `sheet.png` w `docs/content-sites/design/` + obraz w opisie PR
+- [x] `test-results/` niecommitowany
+- [x] Commit `feat(brand): A2 — znaki Zryw dla trzech produktów`, PR #130, nie scalony
