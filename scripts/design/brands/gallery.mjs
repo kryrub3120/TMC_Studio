@@ -1,17 +1,18 @@
 import { chromium } from '@playwright/test';
 import { readFile,writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { families,products,mark,word,fonts } from './marks.mjs';
+const gest=process.argv.includes('--gest');
+const {families,products,mark,word,fonts,spacing}=await import(gest?'./gest.mjs':'./marks.mjs');
 
-const dir='test-results/design/brands/';
+const dir='test-results/design/'+(gest?'gest/':'brands/');
 const page=dir+'identyfikacja.html';
 const screens=await Promise.all(families.map((_,f)=>Promise.all(products.map((_,i)=>Promise.all(
   [1440,390].map(async w=>'data:image/jpeg;base64,'+(await readFile(dir+f+i+'-'+w+'.jpg')).toString('base64'))
 )))));
 const labels=families.map((fam,f)=>`<section class="family" id="f${f}">
 <div class="intro"><span>0${f+1}</span><b>${fam.name}</b><small>${fam.note}</small></div>
-${products.map((name,i)=>`<a download="${fam.name}-${name}.svg" href="data:image/svg+xml,${encodeURIComponent(mark(f,i))}" aria-label="Pobierz SVG — ${name}, ${fam.name}" style="background:${i?fam.paper:[fam.paper,fam.ink,'#171625'][f]};color:${i||!f?fam.ink:fam.paper}">
-${mark(f,i)}<div style="font:${fonts[f].replaceAll('"',"'")};letter-spacing:${['-.055em','.01em','-.075em'][f]}">${word(f,i)}</div></a>`).join('')}</section>`).join('');
+${products.map((name,i)=>`<a download="${fam.name}-${name}.svg" href="data:image/svg+xml,${encodeURIComponent(mark(f,i))}" aria-label="Pobierz SVG — ${name}, ${fam.name}" style="background:${i?fam.paper:gest?fam.ink:[fam.paper,fam.ink,'#171625'][f]};color:${i||(!gest&&!f)?fam.ink:fam.paper}">
+${mark(f,i)}<div style="font:${fonts[f].replaceAll('"',"'")};letter-spacing:${spacing?.[f]??['-.055em','.01em','-.075em'][f]}">${word(f,i)}</div></a>`).join('')}</section>`).join('');
 await writeFile(page,`<!doctype html>
 <html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trzy kierunki · Tactics Made Clear</title>
@@ -42,7 +43,7 @@ dialog{background:transparent;max-width:100%;padding:0;border:0}
 dialog::backdrop{background:#121c22de}dialog img{max-width:96vw;max-height:92vh;display:block;cursor:zoom-out}
 @media(max-width:850px){.family{grid-template-columns:repeat(3,1fr)}.intro{grid-column:1/-1;min-height:auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}.family a{min-height:108px;padding:8px 0}.family a div{font-size:clamp(10px,2.7vw,18px)!important}.family svg{width:58px;height:58px}.pair{grid-template-columns:1fr}.pair .mobile{max-width:390px;margin:auto}.intro small{font-size:12px}.intro b{font-size:20px}button{padding:8px 12px}.intro{padding:10px}.intro span{display:none}}
 </style>
-<main><header><h1>Tactics Made Clear / Identyfikacja</h1><nav>${families.map((f,i)=>'<button data-family="'+i+'">'+f.name+'</button>').join('')}</nav></header>
+<main><header><h1>Tactics Made Clear / ${gest?'Gest + Ekipa':'Identyfikacja'}</h1><nav>${families.map((f,i)=>'<button data-family="'+i+'">'+f.name+'</button>').join('')}</nav></header>
 <div id="logos">${labels}</div>
 <p>Kliknij znak, aby pobrać SVG. Wybierz kierunek u góry, aby zmienić wygląd stron poniżej.</p>
 <div id="examples"></div></main>
@@ -57,7 +58,7 @@ const dialog=document.querySelector('dialog')
 document.querySelector('#examples').onclick=e=>{if(e.target.tagName==='IMG'){dialog.querySelector('img').src=e.target.src;dialog.showModal()}}
 dialog.onclick=()=>dialog.close()
 document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{show(i); document.querySelector('#examples').scrollIntoView()})
-show(0)
+show(Number(location.hash.slice(1)) % 3 || 0)
 </script></html>`);
 const b=await chromium.launch(process.env.DESIGN_BROWSER?{channel:process.env.DESIGN_BROWSER}:{});
 try {

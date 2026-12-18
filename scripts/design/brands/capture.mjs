@@ -1,8 +1,9 @@
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { skin } from './skin.mjs';
-import { mark } from './marks.mjs';
-const folder='test-results/design/brands';
+const gest=process.argv.includes('--gest');
+const {skin}=await import(gest?'./gest-skin.mjs':'./skin.mjs');
+const {mark}=await import(gest?'./gest.mjs':'./marks.mjs');
+const folder='test-results/design/'+(gest?'gest':'brands');
 await mkdir(folder,{recursive:true});
 const b=await chromium.launch(process.env.DESIGN_BROWSER?{channel:process.env.DESIGN_BROWSER}:{});
 try {

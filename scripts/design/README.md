@@ -62,3 +62,14 @@ DESIGN_BROWSER=chrome node scripts/design/brands/gallery.mjs
 ```
 
 [18 widoków](http://127.0.0.1:4650/identyfikacja.html) powstaje w test-results/design/brands/identyfikacja.html i działa również z dysku. Plik zawiera wszystkie obrazy. Pobranie SVG obejmuje sam symbol. Warianty nie zmieniają produkcyjnych zasobów ani aplikacji. Zatwierdzenie rodziny, dobór fontów i wdrożenie wymagają osobnej decyzji.
+
+## Gest + Ekipa
+
+Druga seria łączy sylwetki z detalami twarzy i gry zespołowej. Zryw używa Avenir Next Condensed w pochyleniu, Razem ma nagłówki Impact i nazwy w Avenir Next, Podpis korzysta z DIN Condensed. Wersaliki dotyczą głównych tytułów. Kroje systemowe mogą wyglądać inaczej poza macOS. Wzorzec do oceny stanowią zrzuty w galerii.
+
+```sh
+DESIGN_BROWSER=chrome node scripts/design/brands/capture.mjs --gest
+DESIGN_BROWSER=chrome node scripts/design/brands/gallery.mjs --gest
+```
+
+[Druga galeria](http://127.0.0.1:4650/gest.html) i test-results/design/gest/identyfikacja.html. W podglądzie aplikacji użyj parametru brand=3 dla Zrywu, brand=4 dla Razem i brand=5 dla Podpisu. Projekty znaków w gest.mjs oraz warstwa typograficzna w gest-skin.mjs pozostają odseparowane od aplikacji.
