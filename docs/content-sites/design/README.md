@@ -36,3 +36,10 @@ truth; re-export if an artboard changes.
 
 Colours, logo and copy rules: `docs/CONTENT_SITES.md` and `brand/README.md`.
 Data on the screens is sample data except R-001 (from the sheet).
+
+## Brand marks (Zryw + Razem, A2)
+
+[Zryw-A2-znaki.png](Zryw-A2-znaki.png) — comparison sheet for the three product marks
+(16, 24, 32, 48 px on `#101D26` and `#FCFCF9`, plus favicons). Source files and the
+verification report: `brand/zryw/README.md`. Nothing here is wired into the apps yet;
+that belongs to R1, T1 and S1.
