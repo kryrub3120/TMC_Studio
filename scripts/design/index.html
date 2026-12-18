@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tactics Made Clear — przegląd projektu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142031;background:#eef0f4;font:15px/1.5 system-ui}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#0b1524;color:white;padding:14px 3%}
+strong{font-size:19px;letter-spacing:-.7px;margin-right:auto}
+select,button,a{font:inherit;color:inherit;padding:9px;border-radius:9px;border:1px solid #536478;background:#162337}
+button,a{cursor:pointer}a{color:#49ebbc;text-decoration:none}
+main{padding:16px 2%}iframe{display:block;width:100%;height:calc(100vh - 163px);min-height:630px;border:0;border-radius:15px;background:white;box-shadow:0 8px 26px #14203120;margin:auto}
+p{margin:12px auto;font-size:13px;text-align:center}
+</style>
+<header><strong>Tactics Made Clear</strong>
+<select id="screen" aria-label="Widok">
+<optgroup label="Studio"><option value="1/pl/">Studio · start</option><option value="1/board">Edytor</option><option value="1/pl/pricing/">Cennik Studio</option></optgroup>
+<optgroup label="Rondopedia"><option value="2/pl/">Rondopedia · start</option><option value="2/pl/ronda/">Biblioteka</option><option value="2/pl/ronda/demo-r-9000/">Karta ronda</option><option value="2/pl/premium/">Premium</option></optgroup>
+<optgroup label="Throwinpedia"><option value="3/pl/">Throwinpedia · start</option><option value="3/pl/auty/demo-a-9000/">Karta autu</option><option value="3/pl/premium/">Premium</option></optgroup>
+</select>
+<select id="device" aria-label="Rozmiar"><option value="100%">Komputer</option><option value="768px">Tablet</option><option value="390px">Telefon</option><option value="320px">Mały telefon</option></select>
+<a id="open" target="_blank" rel="noopener">Otwórz ↗</a>
+<a href="http://127.0.0.1:4651/demo-account" target="_blank" rel="noopener">Konto demo Studio ↗</a>
+</header>
+<main><iframe title="Podgląd aplikacji"></iframe>
+<p>Projekt lokalny · Przykładowe ćwiczenia. Do testu importu najpierw otwórz konto demo Studio. Logowanie do bibliotek oraz płatności są poza demonstracją.</p></main>
+<script>
+const frame=document.querySelector('iframe'), picker=document.querySelector('#screen'), device=document.querySelector('#device')
+function load(){
+  const url='http://127.0.0.1:465'+picker.value
+  frame.src=url
+  document.querySelector('#open').href=url
+}
+picker.onchange=load
+device.onchange=()=>{frame.style.maxWidth=device.value}
+load()
+</script>
+</html>

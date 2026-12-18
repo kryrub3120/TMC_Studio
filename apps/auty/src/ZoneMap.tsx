@@ -8,11 +8,11 @@ const zoneBounds = {
 export function Pitch({ example = false, highlight }: { example?: boolean; highlight?: PitchZone }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 200 124" className="block h-auto w-full">
-      <rect width="200" height="124" fill="#2d8a3e" />
-      {[0, 44, 88, 132, 176].map((x) => <rect key={x} x={x} width="22" height="124" fill="#288334" />)}
+      <rect width="200" height="124" fill="#126353" />
+      {[0, 44, 88, 132, 176].map((x) => <rect key={x} x={x} width="22" height="124" fill="#105b4c" />)}
       {highlight && <rect x={zoneBounds[highlight][0]} y="8" width={zoneBounds[highlight][1] - zoneBounds[highlight][0]}
         height="108" fill="#2b5bff" fillOpacity=".53" />}
-      <g fill="none" stroke="#fff" strokeWidth="1.1" strokeOpacity=".88">
+      <g fill="none" stroke="#fff" strokeWidth="1.1" strokeOpacity=".66">
         <rect x="6" y="8" width="188" height="108" />
         <path d="M100 8v108M6 36h26v52H6M194 36h-26v52h26M6 54H2v16h4m188-16h4v16h-4" />
         <circle cx="100" cy="62" r="14" />
@@ -20,7 +20,11 @@ export function Pitch({ example = false, highlight }: { example?: boolean; highl
       <path d="M36 8v108M69 8v108M131 8v108" fill="none" stroke="#fff" strokeWidth="1" strokeOpacity=".62" strokeDasharray="3 3" />
       {example && (
         <g stroke="#fff" strokeWidth="1.2">
-          <path d="M160 9Q173 24 176 46" fill="none" />
+          <path d="M160 9Q173 24 176 46L135 57" fill="none" strokeDasharray="3 2" />
+          <path d="M132 59L138 54L139 59Z" fill="#fff" />
+          <circle cx="126" cy="61" r="4.5" fill="#2b5bff" />
+          <circle cx="151" cy="40" r="4.5" fill="#15243b" />
+          <circle cx="180" cy="68" r="4.5" fill="#15243b" />
           <circle cx="160" cy="9" r="4.5" fill="#2b5bff" />
           <circle cx="176" cy="46" r="4.5" fill="#2b5bff" />
         </g>
@@ -46,7 +50,7 @@ export function ZoneMap({ title, direction, hint, names, descriptions, selected,
         <p className="text-sm text-muted">{direction}</p>
       </div>
       <div className="relative isolate overflow-hidden rounded-2xl shadow-lg">
-        <Pitch example />
+        <Pitch example={!selected} highlight={pitchZones.find(zone => zone === selected)} />
         <div className="throwin-zones absolute inset-0 grid">
           {pitchZones.map((zone, index) => (
             <button type="button" key={zone} aria-pressed={selected === zone}

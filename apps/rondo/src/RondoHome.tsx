@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   SiteIcon, loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
-  pathForRoute, tmcStudioUrl, useLibraryIndex, useLibraryQuery,
+  drillStudioUrl, pathForRoute, tmcStudioUrl, useLibraryIndex, useLibraryQuery,
   type LibraryDrill, type SiteConfig, type SiteLanguage,
 } from '@tmc/site-kit';
 import { matchesPlayers } from './RondoLibrary';
@@ -55,7 +55,7 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
       && goalMatches(drill, filters.goal)
       && words.every((word) => text.includes(word));
   });
-  const featured = drills.reduce<LibraryDrill | undefined>((best, drill) =>
+  const featured = matches.reduce<LibraryDrill | undefined>((best, drill) =>
     drill.access === 'free' && (!best || drill.weight > best.weight) ? drill : best, undefined);
   const results = sortedByNewest ? matches : matches.sort((a, b) => b.weight - a.weight);
   const choose = (key: 'players' | 'age' | 'goal', code: string) => write({ [key]: filters[key] === code ? '' : code });
@@ -82,11 +82,12 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
         account={{ login: { label: kit.signIn, href: login }, signup: { label: kit.signUp, href: login } }} />
       <main>
         <section className="kit-hero rondo-hero">
-          <div className="site-container grid items-center gap-8 pb-9 pt-7 lg:grid-cols-[1.15fr_1fr] lg:gap-9 lg:pt-12">
+          <div className="site-container grid items-center gap-4 pb-6 pt-5 lg:grid-cols-[1.15fr_1fr] lg:gap-9 lg:py-12">
             <div className="min-w-0">
+              <div className="mb-4 hidden items-center gap-2 text-xs font-extrabold uppercase tracking-[.14em] text-accent-text lg:flex"><span className="h-0.5 w-8 bg-accent" />{kit.library}</div>
               <h1 className="max-w-[17ch] font-extrabold leading-[1.05]">{copy.title}</h1>
-              <p className="mt-3 max-w-xl text-base leading-normal text-muted sm:text-lg">{copy.intro}</p>
-              <form id="rondo-search" key={filters.q} className="mt-4 flex min-w-0 items-center gap-2 rounded-xl border-2 border-text bg-surface p-1.5 shadow-md"
+              <p className="mt-3 hidden max-w-xl text-base sm:block leading-normal text-muted sm:text-lg">{copy.intro}</p>
+              <form id="rondo-search" key={filters.q} className="mt-4 flex min-w-0 items-center gap-2 rounded-xl border border-border bg-surface p-1.5 shadow-sm focus-within:ring-2 focus-within:ring-accent"
                 onSubmit={(event) => {
                   event.preventDefault();
                   write({ q: String(new FormData(event.currentTarget).get('q') ?? '').trim() });
@@ -102,33 +103,35 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
                     <Choice key={code} selected={filters.players === code} onClick={() => choose('players', code)}>{label || copy.morePlayers}</Choice>
                   ))}
                 </ChoiceGroup>
-                <ChoiceGroup label={copy.age}>
-                  {ages.map(([code, label]) => (
-                    <Choice key={code} selected={filters.age === code} onClick={() => choose('age', code)}>{labels.age?.[code] ?? (label || copy.allAges)}</Choice>
-                  ))}
-                </ChoiceGroup>
-                <ChoiceGroup label={kit.goals}>
-                  {goals.map((code, index) => (
-                    <Choice key={code} selected={filters.goal === code} onClick={() => choose('goal', code)}>{copy.goalLabels[index]}</Choice>
-                  ))}
-                </ChoiceGroup>
+                <div className="hidden lg:contents">
+                  <ChoiceGroup label={copy.age}>
+                    {ages.map(([code, label]) => (
+                      <Choice key={code} selected={filters.age === code} onClick={() => choose('age', code)}>{labels.age?.[code] ?? (label || copy.allAges)}</Choice>
+                    ))}
+                  </ChoiceGroup>
+                  <ChoiceGroup label={kit.goals}>
+                    {goals.map((code, index) => (
+                      <Choice key={code} selected={filters.goal === code} onClick={() => choose('goal', code)}>{copy.goalLabels[index]}</Choice>
+                    ))}
+                  </ChoiceGroup>
+                </div>
               </div>
             </div>
-            <div className="overflow-hidden rounded-3xl border border-[var(--site-accent-soft-border)] bg-surface shadow-xl">
+            <div className="hidden overflow-hidden rounded-3xl lg:block border border-[var(--site-accent-soft-border)] bg-surface shadow-xl">
               {featured && (
                 <div className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                  <span className="font-bold text-accent-text">{copy.featured}</span>
+                  <span className="font-bold text-accent-text">{filtering ? copy.matching : copy.featured}</span>
                   <span className="text-muted">{copy.free}</span>
                 </div>
               )}
               {featured?.thumbnail ? <img src={featured.thumbnail} alt={featured.title} width="600" height="420" className="aspect-[10/7] w-full object-cover" /> : <HeroPitch />}
               {featured && (
-                <div className="p-4">
+                <div className="bg-[#0B1829] p-5 text-white">
                   <h2 className="break-words text-xl font-bold">{featured.title}</h2>
-                  <p className="mt-1 text-sm text-muted">{facts(featured).join(' · ')}</p>
+                  <p className="mt-1 text-sm text-slate-300">{facts(featured).join(' · ')}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <a href={path({ name: 'rondo', slug: featured.slug })} className="kit-button kit-button-outline">{copy.open}</a>
-                    <a href={tmcStudioUrl(site, language)} className="kit-button bg-tmc text-[#0B1220]">TMC Studio</a>
+                    <a href={path({ name: 'rondo', slug: featured.slug })} className="kit-button kit-button-brand">{copy.open}</a>
+                    <a href={drillStudioUrl(featured.code, language, site.domain)} className="kit-button border border-white/30 text-white">TMC Studio ↗</a>
                   </div>
                 </div>
               )}
@@ -136,9 +139,9 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
           </div>
         </section>
 
-        <section id="results" className="site-container pb-14 pt-2" aria-labelledby="results-title" aria-busy={state.status === 'loading'}>
+        <section id="results" className="site-container pb-14 pt-6" aria-labelledby="results-title" aria-busy={state.status === 'loading'}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="results-title" className="text-2xl font-extrabold">{filtering ? copy.matching : kit.latest}</h2>
+            <h2 id="results-title" className="text-2xl font-extrabold">{filtering ? copy.matching : kit.latest}{filtering && state.status === 'ready' && <span className="ml-2 text-accent-text">{matches.length}</span>}</h2>
             <div className="flex flex-wrap gap-2">
               <a href={`${path({ name: 'rondos' })}${query.size ? `?${query}` : ''}`} className="kit-button kit-button-outline">{copy.more}</a>
               <select aria-label={copy.sort} className="min-h-11 rounded-md border border-border bg-surface px-3 text-sm font-semibold"

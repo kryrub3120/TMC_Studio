@@ -809,3 +809,34 @@ html:has(.kit-filter-sheet[open]) {
   background: var(--color-surface);
   border-color: var(--color-accent);
 }
+
+/* Library discovery and drill pages. Keep the print and account layouts independent. */
+@media screen {
+  .kit-hero h1, .kit-drill-printable h1 { letter-spacing: -.055em; }
+  .kit-hero form { border-radius: 1.15rem; }
+  .kit-hero fieldset:not(#throwin-zones) button[aria-pressed=true] {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
+  }
+  #results { scroll-margin-block-start: 5rem; }
+  #results article { box-shadow: 0 4px 16px rgb(11 18 32 / 5%); }
+  #results article:focus-within { outline: 2px solid var(--color-accent-text); }
+  .kit-drill-printable h2, #results-title { letter-spacing: -.035em; }
+  .kit-drill-diagram { overflow: hidden; border-radius: 1rem; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #results article { transition: transform 160ms ease, box-shadow 160ms ease; }
+  #results article:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgb(11 18 32 / 11%); }
+}
+@media screen and (max-width: 639px) {
+  .kit-hero h1 { font-size: clamp(1.7rem, 7.8vw, 2.1rem); }
+  .kit-hero input { font-size: 1rem; }
+  .kit-hero fieldset button { min-height: 2.75rem; }
+  #results article > a { display: grid; grid-template-columns: 38% 1fr; align-items: center; }
+  #results article > a > div:first-child { border-radius: .75rem; }
+  #results article > a > div:last-child { padding: .75rem .5rem; }
+  #results article > a > div:first-child > div { right: 0; top: auto; bottom: .25rem; left: .25rem; }
+  #results article > a h3 { font-size: .95rem; }
+  #results article > a + div { left: .25rem; right: auto; top: .25rem; }
+}

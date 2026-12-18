@@ -96,6 +96,8 @@ Konfiguracja produkcji (Supabase → Authentication):
 
 ## 3. Biblioteka, darmowe i Premium
 
+Na stronie głównej Rondopedii na komputerze wyróżnione darmowe rondo zależy od filtrów. Przycisk TMC Studio otwiera import tego ronda. Na telefonie liczba graczy jest dostępna od razu, a wiek i cel przez „Więcej filtrów” w bibliotece. W Throwinpedii wybór strefy na boisku filtruje schematy, a linki pod wynikami prowadzą na strony stref.
+
 Na telefonie ikona lupy w nagłówku podstrony biblioteki prowadzi do wyszukiwarki na stronie głównej danej witryny.
 
 - Darmowe ćwiczenia są w całości dostępne **bez logowania** (opis, progresje, błędy, diagram).

@@ -23,11 +23,11 @@
 }
 
 .rondo-hero {
-  background: linear-gradient(var(--site-accent-soft), var(--color-bg));
+  background: radial-gradient(ellipse at 75% 15%, var(--site-accent-soft), transparent 68%), linear-gradient(115deg, var(--site-accent-soft), var(--color-bg));
 }
 
 .rondo-pitch {
-  background: repeating-linear-gradient(#2d8a3e 0 20%, #288334 20% 40%);
+  background: repeating-linear-gradient(#126353 0 20%, #105b4c 20% 40%);
 }
 
 .rondo-marker {
