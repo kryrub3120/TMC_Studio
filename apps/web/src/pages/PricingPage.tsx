@@ -13,7 +13,7 @@ import type { Cycle } from '@tmc/ui';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { track, EVENTS } from '../lib/analytics';
 import { ENTITLEMENTS_BY_PLAN, type Plan } from '../lib/entitlements';
-import { usePublicDarkTheme, PublicFooter } from './PublicPageShell';
+import { usePublicDarkTheme, PublicBrand, PublicFooter } from './PublicPageShell';
 
 const PLANS: Plan[] = ['guest', 'free', 'pro', 'team'];
 
@@ -67,15 +67,15 @@ export function PricingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-bg font-sans text-text">
+    <div className="tmc-public min-h-screen bg-bg font-sans text-text">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       {/* Header */}
-      <header className="sticky top-0 z-topbar border-b border-border bg-bg/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link to="/" className="text-lg font-bold tracking-tight text-text">TMC&nbsp;Studio</Link>
-          <div className="flex items-center gap-3">
+      <header className="tmc-header sticky top-0 z-topbar border-b border-border bg-bg/80 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 px-4 py-3">
+          <PublicBrand />
+          <div className="flex items-center gap-1 sm:gap-3">
             <LanguageSwitcher />
-            <Link to="/board" className="rounded-md bg-accent px-4 py-2 text-base font-medium text-white transition-colors hover:bg-accent-hover">
+            <Link to="/board" className="tmc-open-board rounded-md bg-accent px-4 py-2 text-base font-medium text-bg transition-colors hover:bg-accent-hover">
               {t('landing.nav.openBoard')}
             </Link>
           </div>
@@ -83,11 +83,11 @@ export function PricingPage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-16">
-        <h1 className="text-center text-3xl font-bold tracking-tight md:text-5xl">{t('pricingPage.hero.title')}</h1>
+        <h1 className="tmc-display text-center text-3xl font-bold tracking-tight md:text-5xl">{t('pricingPage.hero.title')}</h1>
         <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-muted">{t('pricingPage.hero.subtitle')}</p>
 
         {/* Billing cycle toggle */}
-        <div className="mt-8 flex items-center justify-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <div className="inline-flex rounded-lg border border-border bg-surface p-1" role="group" aria-label="Billing cycle">
             {(['monthly', 'yearly'] as Cycle[]).map((c) => (
               <button
@@ -95,11 +95,11 @@ export function PricingPage() {
                 type="button"
                 onClick={() => setCycle(c)}
                 aria-current={cycle === c ? 'true' : undefined}
-                className={`rounded-md px-4 py-1.5 text-base font-medium transition-colors relative ${cycle === c ? 'bg-accent text-white' : 'text-muted hover:text-text'}`}
+                className={`rounded-md px-4 py-1.5 text-base font-medium transition-colors relative ${cycle === c ? 'bg-accent text-bg' : 'text-muted hover:text-text'}`}
               >
                 {t(`pricingPage.billing.${c}`)}
                 {c === 'yearly' && (
-                  <span className="absolute -top-2.5 -right-2.5 rounded-full bg-green-500 px-1.5 py-0.5 text-[10px] font-bold text-white leading-tight">
+                  <span className="absolute -top-2.5 -right-2.5 rounded-full tmc-saving px-1.5 py-0.5 text-[10px] font-bold text-white leading-tight">
                     Save {SAVE_PERCENT}%
                   </span>
                 )}
@@ -120,11 +120,11 @@ export function PricingPage() {
             return (
               <div key={p} className={`relative flex flex-col rounded-xl border p-6 ${highlight ? 'border-accent bg-surface ring-1 ring-accent' : 'border-border bg-surface'}`}>
                 {highlight && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-bg">
                     {t('pricing.mostPopular')}
                   </span>
                 )}
-                <h2 className="text-xl font-semibold">{m.name}</h2>
+                <h2 className="tmc-display text-xl font-semibold">{m.name}</h2>
                 <p className="mt-1 text-sm text-muted">{m.tagline}</p>
                 <div className="mt-4 flex items-end gap-1">
                   <span className="text-3xl font-bold">{m.price}</span>
@@ -132,7 +132,7 @@ export function PricingPage() {
                 </div>
                 <Link
                   to={upgradeHref}
-                  className={`mt-6 inline-flex items-center justify-center rounded-md px-4 py-2.5 text-base font-medium transition-colors ${highlight ? 'bg-accent text-white hover:bg-accent-hover' : 'border border-border text-text hover:bg-surface2'}`}
+                  className={`mt-6 inline-flex items-center justify-center rounded-md px-4 py-2.5 text-base font-medium transition-colors ${highlight ? 'bg-accent text-bg hover:bg-accent-hover' : 'border border-border text-text hover:bg-surface2'}`}
                 >
                   {m.cta}
                 </Link>
@@ -169,7 +169,7 @@ export function PricingPage() {
 
         {/* FAQ */}
         <section className="mx-auto mt-16 max-w-3xl">
-          <h2 className="text-center text-2xl font-bold tracking-tight">{t('pricingPage.faq.title')}</h2>
+          <h2 className="tmc-display text-center text-2xl font-bold tracking-tight">{t('pricingPage.faq.title')}</h2>
           <dl className="mt-8 space-y-6">
             {['1', '2', '3', '4'].map((i) => (
               <div key={i} className="rounded-lg border border-border bg-surface p-5">
@@ -182,7 +182,7 @@ export function PricingPage() {
 
         {/* Team value calculator */}
         <section className="mx-auto mt-16 max-w-3xl rounded-xl border border-border bg-surface p-8">
-          <h2 className="text-center text-2xl font-bold tracking-tight">{t('pricingPage.teamCalc.title')}</h2>
+          <h2 className="tmc-display text-center text-2xl font-bold tracking-tight">{t('pricingPage.teamCalc.title')}</h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-base text-muted">{t('pricingPage.teamCalc.subtitle')}</p>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             <div className="rounded-lg border border-border bg-surface2 p-5 text-center">
@@ -217,7 +217,7 @@ export function PricingPage() {
           <div className="mt-6 text-center">
             <Link
               to={`/board?upgrade=team&cycle=${cycle}`}
-              className="inline-flex items-center rounded-md bg-accent px-6 py-3 text-base font-medium text-white transition-colors hover:bg-accent-hover"
+              className="inline-flex items-center rounded-md bg-accent px-6 py-3 text-base font-medium text-bg transition-colors hover:bg-accent-hover"
             >
               {t('pricingPage.teamCalc.cta')}
             </Link>

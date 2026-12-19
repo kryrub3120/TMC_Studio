@@ -9,7 +9,7 @@ import {
   getGrowthPageTitle,
   type GrowthPagePath,
 } from '../seo/growthContent';
-import { PublicFooter, usePublicDarkTheme } from './PublicPageShell';
+import { PublicBrand, PublicFooter, usePublicDarkTheme } from './PublicPageShell';
 
 const uiCopy: Record<Language, {
   product: string;
@@ -116,18 +116,15 @@ export function GrowthPage({ path }: { path: GrowthPagePath }) {
   };
 
   return (
-    <div className="min-h-screen bg-bg font-sans text-text">
+    <div className="tmc-public min-h-screen bg-bg font-sans text-text">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-modal focus:rounded focus:bg-surface focus:px-3 focus:py-2">
         {page.title}
       </a>
 
-      <header className="sticky top-0 z-topbar border-b border-border bg-bg/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 md:px-8">
-          <Link to="/" className="flex shrink-0 items-center gap-2 text-base font-bold text-text sm:text-lg">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-accent text-sm font-black text-bg">T</span>
-            <span className="hidden sm:inline">TMC Studio</span>
-          </Link>
+      <header className="tmc-header sticky top-0 z-topbar border-b border-border bg-bg/90 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-3 px-4 py-3 md:px-8">
+          <PublicBrand />
           <nav className="hidden items-center gap-6 lg:flex" aria-label="Growth pages">
             <Link to="/football-tactics-board" className="text-sm font-medium text-muted hover:text-text">{copy.product}</Link>
             <Link to="/templates/4-3-3-formation" className="text-sm font-medium text-muted hover:text-text">{copy.templates}</Link>
@@ -135,7 +132,7 @@ export function GrowthPage({ path }: { path: GrowthPagePath }) {
           </nav>
           <div className="flex items-center gap-2 sm:gap-3">
             <LanguageSwitcher />
-            <Link to={boardUrl} className="rounded-md bg-accent px-3 py-2 text-sm font-semibold text-bg transition-colors hover:bg-accent-hover sm:px-4">
+            <Link to={boardUrl} className="tmc-open-board rounded-md bg-accent px-3 py-2 text-sm font-semibold text-bg transition-colors hover:bg-accent-hover sm:px-4">
               {copy.openBoard}
             </Link>
           </div>
@@ -147,7 +144,7 @@ export function GrowthPage({ path }: { path: GrowthPagePath }) {
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:px-8 md:py-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(520px,1.1fr)] lg:items-center">
             <div>
               <p className="text-sm font-semibold uppercase text-accent">{page.eyebrow}</p>
-              <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">{page.title}</h1>
+              <h1 className="tmc-display mt-4 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">{page.title}</h1>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-muted">{page.lead}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link to={boardUrl} className="inline-flex min-h-12 items-center justify-center rounded-md bg-accent px-6 py-3 text-base font-semibold text-bg transition-colors hover:bg-accent-hover">
@@ -167,7 +164,7 @@ export function GrowthPage({ path }: { path: GrowthPagePath }) {
           <div className="mx-auto max-w-6xl px-4 py-14 md:px-8 md:py-20">
             <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
               <div>
-                <h2 className="text-3xl font-bold">{page.proofTitle}</h2>
+                <h2 className="tmc-display text-3xl font-bold">{page.proofTitle}</h2>
                 <p className="mt-4 text-base leading-7 text-muted">{page.proofBody}</p>
               </div>
               <ul className="grid gap-3 sm:grid-cols-3" role="list">
@@ -184,7 +181,7 @@ export function GrowthPage({ path }: { path: GrowthPagePath }) {
 
         <section className="border-b border-border">
           <div className="mx-auto max-w-6xl px-4 py-14 md:px-8 md:py-20">
-            <h2 className="text-3xl font-bold">{copy.workflow}</h2>
+            <h2 className="tmc-display text-3xl font-bold">{copy.workflow}</h2>
             <ol className="mt-8 grid gap-8 md:grid-cols-3">
               {page.steps.map((step, index) => (
                 <li key={step.title} className="border-t-2 border-accent pt-5">
@@ -200,7 +197,7 @@ export function GrowthPage({ path }: { path: GrowthPagePath }) {
 
         <section className="bg-surface/45">
           <div className="mx-auto max-w-6xl px-4 py-14 md:px-8 md:py-20">
-            <h2 className="text-3xl font-bold">{copy.related}</h2>
+            <h2 className="tmc-display text-3xl font-bold">{copy.related}</h2>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
               {page.relatedPaths.map((relatedPath) => (
                 <Link key={relatedPath} to={relatedPath} className="group rounded-lg border border-border bg-surface p-5 transition-colors hover:border-accent/50">
