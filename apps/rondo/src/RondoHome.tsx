@@ -55,8 +55,12 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
       && goalMatches(drill, filters.goal)
       && words.every((word) => text.includes(word));
   });
-  const featured = drills.reduce<LibraryDrill | undefined>((best, drill) =>
+  // R2: while filtering, the highlighted rondo is the best free one among the results. With no free
+  // match nothing is highlighted, so a drill that does not fit the filters never looks like a result.
+  const featured = (filtering ? matches : drills).reduce<LibraryDrill | undefined>((best, drill) =>
     drill.access === 'free' && (!best || drill.weight > best.weight) ? drill : best, undefined);
+  const [moreFilters, setMoreFilters] = useState(false);
+  const showMoreFilters = moreFilters || Boolean(filters.age || filters.goal);
   const results = sortedByNewest ? matches : matches.sort((a, b) => b.weight - a.weight);
   const choose = (key: 'players' | 'age' | 'goal', code: string) => write({ [key]: filters[key] === code ? '' : code });
   const path = (route: Parameters<typeof pathForRoute>[1]) => pathForRoute(language, route);
@@ -102,6 +106,13 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
                     <Choice key={code} selected={filters.players === code} onClick={() => choose('players', code)}>{label || copy.morePlayers}</Choice>
                   ))}
                 </ChoiceGroup>
+                {/* R2: on phones the player count stays in view; age and goal open on demand. */}
+                <button type="button" className="kit-button kit-button-outline justify-self-start sm:hidden" aria-expanded={showMoreFilters}
+                  aria-controls="rondo-more-filters" onClick={() => setMoreFilters(!showMoreFilters)}>
+                  {copy.ageGoal}{filters.age || filters.goal ? ` (${[filters.age, filters.goal].filter(Boolean).length})` : ''}
+                  <span aria-hidden="true">{showMoreFilters ? '▴' : '▾'}</span>
+                </button>
+                <div id="rondo-more-filters" className={`${showMoreFilters ? 'grid' : 'hidden'} gap-3 sm:grid`}>
                 <ChoiceGroup label={copy.age}>
                   {ages.map(([code, label]) => (
                     <Choice key={code} selected={filters.age === code} onClick={() => choose('age', code)}>{labels.age?.[code] ?? (label || copy.allAges)}</Choice>
@@ -112,12 +123,13 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
                     <Choice key={code} selected={filters.goal === code} onClick={() => choose('goal', code)}>{copy.goalLabels[index]}</Choice>
                   ))}
                 </ChoiceGroup>
+                </div>
               </div>
             </div>
             <div className="overflow-hidden rounded-3xl border border-[var(--site-accent-soft-border)] bg-surface shadow-xl">
               {featured && (
                 <div className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                  <span className="font-bold text-accent-text">{copy.featured}</span>
+                  <span className="font-bold text-accent-text">{filtering ? copy.featuredMatch : copy.featured}</span>
                   <span className="text-muted">{copy.free}</span>
                 </div>
               )}
@@ -140,6 +152,8 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 id="results-title" className="text-2xl font-extrabold">{filtering ? copy.matching : kit.latest}</h2>
             <div className="flex flex-wrap gap-2">
+              {filtering && <button type="button" className="kit-button kit-button-outline"
+                onClick={() => write({ q: '', goal: '', players: '', age: '' })}>{copy.clear}</button>}
               <a href={`${path({ name: 'rondos' })}${query.size ? `?${query}` : ''}`} className="kit-button kit-button-outline">{copy.more}</a>
               <select aria-label={copy.sort} className="min-h-11 rounded-md border border-border bg-surface px-3 text-sm font-semibold"
                 value={sortedByNewest ? 'newest' : 'best'} onChange={(event) => write({ sort: event.target.value === 'newest' ? 'newest' : '' })}>
