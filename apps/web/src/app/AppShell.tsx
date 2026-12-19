@@ -20,6 +20,7 @@ import {
   type ContentImportRequest,
   type ProjectSeed,
 } from '../lib/contentImport';
+import { takeOnce } from '../lib/takeOnce';
 import { logger } from '../lib/logger';
 import appPkg from '../../package.json';
 import { useAuthStore } from '../store/useAuthStore';
@@ -426,8 +427,9 @@ export function AppShell() {
       }
     })();
   }, [authIsAuthenticated, authIsLoading, showToast, t]);
+  const startedContentSeed = useRef<ProjectSeed | null>(null);
   useEffect(() => {
-    if (!pendingContentSeed) return;
+    if (!takeOnce(startedContentSeed, pendingContentSeed)) return;
     setPendingContentSeed(null);
     setBoardEditorOverride(false);
     // Run like a click handler, outside this effect flush: creating the document synchronously
