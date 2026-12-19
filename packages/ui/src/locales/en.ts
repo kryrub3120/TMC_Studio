@@ -193,7 +193,7 @@ export const en = {
         "q4": "What formats can I export?",
         "a4": "Guest and Free: PNG and JPG. Pro adds GIF animations and PDF with all steps. Each format is one click or shortcut away.",
         "q5": "How does Pro billing work?",
-        "a5": "Pro is \$9/month or \$90/year (save 17%). You can cancel anytime — access continues until the end of the billing period. All prices include VAT for EU customers.",
+        "a5": "Pro is $9/month or $90/year (save 17%). You can cancel anytime — access continues until the end of the billing period. All prices include VAT for EU customers.",
         "q6": "Can my whole staff use Team?",
         "a6": "Yes. Team gives 5 seats with individual workspaces and shared billing. Each coach manages their own boards, and you get one invoice.",
         "q7": "Can I save multiple team setups?",
@@ -932,6 +932,8 @@ export const en = {
     renameFolderFailed: 'Failed to rename folder',
   },
   limits: {
+    replaceBoard: 'Replace the current board with this exercise',
+    replaceConfirm: 'Your current work will be permanently lost. Replace the board with this exercise?',
     guestTitle: "You've reached the Guest limit",
     freeTitle: 'Free plan limit reached',
     guestOne: 'You already have {{count}} {{resource}} — Guest mode allows only one.',

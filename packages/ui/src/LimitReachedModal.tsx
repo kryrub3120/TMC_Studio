@@ -17,6 +17,7 @@ interface LimitReachedModalProps {
   type: LimitType;
   currentCount: number;
   maxCount: number;
+  onReplaceGuestBoard?: () => void;
   onSignup: () => void;
   onUpgrade: () => void;
   onClose: () => void;
@@ -28,6 +29,7 @@ export function LimitReachedModal({
   type,
   currentCount,
   maxCount,
+  onReplaceGuestBoard,
   onSignup,
   onUpgrade,
   onClose,
@@ -85,7 +87,7 @@ export function LimitReachedModal({
       />
       
       {/* Modal */}
-      <div className="relative bg-[#1a1a2e] rounded-xl shadow-2xl w-full max-w-md mx-4 border border-white/10">
+      <div className="relative max-h-full overflow-y-auto bg-[#1a1a2e] rounded-xl shadow-2xl w-full max-w-md mx-4 border border-white/10">
         {/* Close button */}
         <button
           onClick={onClose}
@@ -157,7 +159,16 @@ export function LimitReachedModal({
               {content.primaryCTA}
             </button>
             
-            {/* Secondary CTA */}
+            {type === 'guest-project' && onReplaceGuestBoard && (
+              <button
+                onClick={() => {
+                  if (window.confirm(t('limits.replaceConfirm'))) onReplaceGuestBoard();
+                }}
+                className="w-full px-4 py-3 text-sm text-white border border-white/30 rounded-lg hover:bg-white/10"
+              >
+                {t('limits.replaceBoard')}
+              </button>
+            )}
             <button
               onClick={onSeePlans}
               className="w-full px-6 py-2 text-sm text-gray-400 hover:text-white transition-colors"

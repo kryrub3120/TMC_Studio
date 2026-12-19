@@ -195,7 +195,7 @@ export const es: Dictionary = {
         "q4": "¿Qué formatos de exportación hay?",
         "a4": "Invitado y Gratis: PNG y JPG. Pro añade animaciones GIF y PDF con todos los pasos. Cada formato está a un clic o un atajo de distancia.",
         "q5": "¿Cómo funciona la facturación de Pro?",
-        "a5": "Pro cuesta \$9/mes o \$90/año (ahorra 17%). Cancela cuando quieras — el acceso continúa hasta el final del periodo facturado. Los precios incluyen IVA para clientes de la UE.",
+        "a5": "Pro cuesta $9/mes o $90/año (ahorra 17%). Cancela cuando quieras — el acceso continúa hasta el final del periodo facturado. Los precios incluyen IVA para clientes de la UE.",
         "q6": "¿Puede usarlo todo mi equipo técnico?",
         "a6": "Sí. Team ofrece 5 plazas con espacios de trabajo individuales y facturación compartida. Cada entrenador gestiona sus pizarras y tú recibes una sola factura.",
         "q7": "¿Puedo guardar varias alineaciones?",
@@ -736,6 +736,8 @@ export const es: Dictionary = {
     renameFolderFailed: 'No se pudo renombrar la carpeta',
   },
   limits: {
+    replaceBoard: 'Sustituir la pizarra actual por este ejercicio',
+    replaceConfirm: 'Se perderá el trabajo actual de forma permanente. ¿Quieres sustituir la pizarra por este ejercicio?',
     guestTitle: 'Has alcanzado el límite Guest',
     freeTitle: 'Límite del plan Free alcanzado',
     guestOne: 'Ya tienes {{count}} {{resource}} — el modo Guest permite solo uno.',

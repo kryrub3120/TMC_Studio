@@ -148,9 +148,12 @@ i `e2e/landing-demo.spec.ts` (S2).
   Darmowe ćwiczenie otwiera się także gościowi (zapis lokalny). Premium bez dostępu daje komunikat.
 - **Plan treningu → TMC Studio**: `https://tmcstudio.app/import/plan/<uuid>` tworzy **sesję**
   z blokami planu (czas, notatki, podglądy diagramów). Plan jest prywatny, więc gość
-  dostaje prośbę o zalogowanie; po zalogowaniu import rusza sam (żądanie czeka w `sessionStorage`).
+  dostaje prośbę o zalogowanie. Po zalogowaniu import rusza sam.
+- **Limit projektów**. Żądanie importu ćwiczenia lub planu czeka do godziny w `localStorage`.
+  Studio wznawia import po zalogowaniu, zwolnieniu miejsca dla danego typu projektu lub zmianie planu na wyższy.
+  Gość może też po potwierdzeniu zastąpić lokalną tablicę darmowym ćwiczeniem. Dotychczasowa praca wtedy znika.
 - Netlify `tmc-studio`: `/import/*` → `/spa.html`; `robots.txt` blokuje `/import/`.
-- Testy: `apps/web/src/lib/contentImport.test.ts`, E2E `e2e/content-import.spec.ts`.
+- Testy: `apps/web/src/lib/contentImport.test.ts`, E2E `e2e/content-import.spec.ts` i `e2e/guest-import.spec.ts`.
 
 ## 5. Płatności (Stripe)
 
