@@ -66,8 +66,14 @@ export function ThrowinCard({ site, language, data }: SitePageProps & { data: un
     [copy.level, label('level', drill.level)],
     [copy.innovation, label('innovation', drill.innovation)],
   ];
+  const locked = drill.access === 'premium' && !full;
+  const drillLink = (
+    <a className="kit-button ml-auto bg-tmc text-[#0B1220]"
+      href={locked ? pathForRoute(language, { name: 'premium' }) : drillStudioUrl(drill.code, language, site.domain)}>
+      {locked ? copy.unlockPremium : nav.openStudio}
+    </a>
+  );
   const pricing = site.copy[language].pricing!;
-  const studio = drillStudioUrl(drill.code, language, site.domain);
   return (
     <SiteChrome site={site} language={language} route={route} libraryLinks={[{ label: homeCopy[language].zones, href: zonesPath }]}
       languages={Object.fromEntries(Object.entries(drill.slugs).map(([locale, slug]) => [
@@ -123,7 +129,7 @@ export function ThrowinCard({ site, language, data }: SitePageProps & { data: un
                       onChange={(event) => select(Number(event.target.value))} />
                   </label>
                 </>}
-                <a className="kit-button ml-auto bg-tmc text-[#0B1220]" href={studio}>{nav.openStudio}</a>
+                {drillLink}
               </div>
               <DrillDiagram board={board} thumbnail={drill.thumbnail} library="throwin" title={copy.diagram}
                 setupOnly={!active} stepIndex={board && step < board.steps.length ? step : 0} activeAction={active?.n} />

@@ -21,6 +21,7 @@ type OAuthStatus =
 
 interface AuthModalProps {
   isOpen: boolean;
+  premiumDrill?: { library: string; href: string };
   onClose: () => void;
   onSignIn: (email: string, password: string) => Promise<void>;
   onSignUp: (email: string, password: string, fullName?: string) => Promise<void>;
@@ -40,6 +41,7 @@ interface AuthModalProps {
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
+  premiumDrill,
   onClose,
   onSignIn,
   onSignUp,
@@ -176,13 +178,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       />
       
       {/* Modal */}
-      <div className="relative bg-[#1a1a2e] rounded-xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-white/10">
+      <div className="relative bg-[#1a1a2e] rounded-xl shadow-2xl w-full max-w-md mx-4 max-h-[95dvh] overflow-y-auto border border-white/10">
         {/* Header */}
         <div className="px-6 pt-6 pb-4 border-b border-white/10">
           <div className="flex justify-between items-center">
             <h2 className="text-xl font-bold text-white">
-              {mode === 'login' && t('auth.continueFree')}
-              {mode === 'register' && t('auth.continueFree')}
+              {!emailOnly && (premiumDrill
+                ? t('contentImport.premiumTitle', { library: premiumDrill.library })
+                : t('auth.continueFree'))}
               {mode === 'forgot' && t('auth.resetPassword')}
               {mode === 'link' && t('auth.signInLinkTitle')}
             </h2>
@@ -196,11 +199,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </button>
           </div>
           <p className="text-sm text-gray-400 mt-1">
-            {mode === 'login' && t('auth.signInSubtitle')}
-            {mode === 'register' && t('auth.signInSubtitle')}
+            {!emailOnly && t(premiumDrill ? 'contentImport.premiumSignIn' : 'auth.signInSubtitle')}
             {mode === 'forgot' && t('auth.resetSubtitle')}
             {mode === 'link' && t('auth.signInLinkSubtitle')}
           </p>
+          {premiumDrill && (
+            <a className="mt-2 inline-block text-sm text-blue-300 underline" href={premiumDrill.href}
+              target="_blank" rel="noopener noreferrer">
+              {t('contentImport.premiumLink')}
+            </a>
+          )}
         </div>
 
         {/* Content */}
@@ -474,7 +482,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
             )}
           </div>
-          {!emailOnly && (
+          {!emailOnly && !premiumDrill && (
             <p className="text-xs text-gray-500">
               {t('auth.freeForever')}
             </p>

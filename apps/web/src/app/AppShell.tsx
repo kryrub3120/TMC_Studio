@@ -97,7 +97,8 @@ export function AppShell() {
   const { t } = useTranslation();
 
   // Auth state
-  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModal, setAuthModalOpen] = useState<boolean | { library: string; href: string }>(false);
+  const authModalOpen = Boolean(authModal);
   const [limitReachedModalOpen, setLimitReachedModalOpen] = useState(false);
   const [limitReachedType, setLimitReachedType] = useState<'guest-step' | 'guest-project' | 'free-step' | 'free-project'>('guest-step');
   const [limitCountCurrent, setLimitCountCurrent] = useState(0);
@@ -396,14 +397,10 @@ export function AppShell() {
     setStartedFromContentImport(true);
     // Same pattern as the query-param intents above: the editor stays mounted, the address becomes /board.
     if (window.location.pathname.startsWith('/import/')) window.history.replaceState({}, '', '/board');
-    const askToSignIn = () => {
-      savePendingContentImport(request);
-      showToast(t(request.kind === 'plan' ? 'contentImport.signInPlan' : 'contentImport.locked'));
-      setAuthModalOpen(true);
-    };
-    // A plan is private to its owner, so a guest signs in first.
     if (request.kind === 'plan' && !authIsAuthenticated) {
-      askToSignIn();
+      savePendingContentImport(request);
+      showToast(t('contentImport.signInPlan'));
+      setAuthModalOpen(true);
       return;
     }
     const client = contentClient();
@@ -427,10 +424,13 @@ export function AppShell() {
         }, authIsAuthenticated);
         if (result.status === 'ok') {
           setPendingContentSeed({ request, seed: result.seed });
-        } else if (result.status === 'sign_in') {
-          askToSignIn();
-        } else if (result.status === 'locked') {
-          showToast(t('contentImport.locked'));
+        } else if (result.status === 'sign_in' || result.status === 'locked') {
+          if (result.status === 'sign_in') savePendingContentImport(request);
+          const prefix = request.language === 'en' ? '' : `/${request.language}`;
+          setAuthModalOpen({
+            library: source === 'rondopedia' ? 'Rondopedia' : 'Throwinpedia',
+            href: `https://${source}.com${prefix}/premium/`,
+          });
         } else {
           showToast(t(request.kind === 'plan' ? 'contentImport.planNotFound' : 'contentImport.notFound'));
         }
@@ -749,6 +749,7 @@ export function AppShell() {
       <ModalOrchestrator
         // Auth Modal
         authModalOpen={authModalOpen}
+        premiumDrill={typeof authModal === 'object' ? authModal : undefined}
         onCloseAuthModal={() => {
           setAuthModalOpen(false);
           clearPendingUpgrade();
