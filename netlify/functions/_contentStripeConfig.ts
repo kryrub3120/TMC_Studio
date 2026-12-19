@@ -29,8 +29,15 @@ export const CONTENT_PRICE_DETAILS_TEST: ContentPriceDetails = {
   price_1UlFtxANogcZdSR35qEAR3OP: { product: 'pass', cycle: 'yearly' },
 };
 
-/** Live mode: empty until the products are copied to live (C6-1, after the test-mode E2E in C6-4). */
-export const CONTENT_PRICE_DETAILS_LIVE: ContentPriceDetails = {};
+/** Live mode, copied from the Sandbox with "Copy to live mode" on 2026-12-16 (task C6-1). */
+export const CONTENT_PRICE_DETAILS_LIVE: ContentPriceDetails = {
+  price_1UnFqCANogcZdSR3jpj9w4lJ: { product: 'rondo_premium', cycle: 'monthly' },
+  price_1UnFqCANogcZdSR3JT11v9Vr: { product: 'rondo_premium', cycle: 'yearly' },
+  price_1UnFqdANogcZdSR34dk1ud0H: { product: 'throwin_premium', cycle: 'monthly' },
+  price_1UnFqdANogcZdSR3x46kDOkT: { product: 'throwin_premium', cycle: 'yearly' },
+  price_1UnFr1ANogcZdSR3d4RyY9cH: { product: 'pass', cycle: 'monthly' },
+  price_1UnFr1ANogcZdSR3dRSnbYqO: { product: 'pass', cycle: 'yearly' },
+};
 
 export function isStripeTestKey(secretKey: string | undefined): boolean {
   return !!secretKey && /^(sk|rk)_test_/.test(secretKey);

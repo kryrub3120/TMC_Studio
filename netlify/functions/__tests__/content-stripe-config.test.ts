@@ -36,8 +36,11 @@ describe('content Stripe prices', () => {
     for (const id of Object.keys(details)) expect(id).toMatch(/^price_/);
   });
 
-  it('test set covers every product in both cycles', () => {
-    const pairs = new Set(Object.values(CONTENT_PRICE_DETAILS_TEST).map((d) => `${d.product}/${d.cycle}`));
+  it.each([
+    ['test', CONTENT_PRICE_DETAILS_TEST],
+    ['live', CONTENT_PRICE_DETAILS_LIVE],
+  ])('%s set covers every product in both cycles', (_mode, details) => {
+    const pairs = new Set(Object.values(details).map((d) => `${d.product}/${d.cycle}`));
     for (const product of CONTENT_PRODUCTS) {
       expect(pairs.has(`${product}/monthly`)).toBe(true);
       expect(pairs.has(`${product}/yearly`)).toBe(true);
