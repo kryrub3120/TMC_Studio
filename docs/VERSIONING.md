@@ -155,7 +155,7 @@ All TMC Studio packages **share the same product version** (SemVer `0.x.y`), loc
 | `@tmc/ui` | `0.13.1` | Locked to web version |
 | `@tmc/board` | `0.13.1` | Locked to web version |
 | `@tmc/presets` | `0.13.1` | Locked to web version |
-| `@tmc/board-svg` | `0.1.0` | Independent version (export utils) |
+| `@tmc/board-svg` | `0.1.0` | Private, not bumped (server-side SVG export, released with the app that uses it) |
 | `tmc-studio` (root) | `0.13.1` | Workspace metadata only |
 
 **Exception:** If a package is publicly published to npm, it needs independent SemVer. Currently all packages are `"private": true`.
@@ -174,8 +174,10 @@ Shared packages for content sites:
 
 | Package | Current Version | Policy |
 |---------|----------------|--------|
-| `@tmc/site-kit` | `0.1.0` | Private package - recommend locking to highest content site version |
-| `@tmc/content` | `0.1.0` | Private package - version not critical |
+| `@tmc/site-kit` | `0.1.0` | Private, not bumped |
+| `@tmc/content` | `0.1.0` | Private, not bumped |
+
+Shared site packages are private workspace dependencies, so their version is not bumped; a change in them is released through the version and CHANGELOG of each site that ships it.
 
 ### 5.2 Workspace Dependencies
 
