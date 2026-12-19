@@ -11,6 +11,12 @@ const lists = {
   throwin: ['age', 'level', 'throwin_goal', 'zone', 'side', 'solution_type', 'throw_direction', 'innovation'],
 };
 
+/**
+ * Sample drills (R-9xx, A-9xx; content/samples) show how pages look before real drills exist.
+ * They stay out of search engines and the sitemap.
+ */
+export const isSampleDrill = (code) => /^[RA]-9\d\d$/.test(code);
+
 /** Prerender uses the public key and never requests full Premium rows. */
 export async function loadDrillPages(library, indexes, env = process.env) {
   const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key } = env;
@@ -62,6 +68,7 @@ export async function loadDrillPages(library, indexes, env = process.env) {
       route: { name, slug: text.slug },
       title: text.seo_title || text.title,
       description: text.seo_description || text.summary,
+      noindex: isSampleDrill(row.code),
       lastModified: [row.updated_at, text.updated_at, body?.updated_at, asset?.updated_at].sort().filter(Boolean).at(-1),
       image: thumbnail,
       interactive: {

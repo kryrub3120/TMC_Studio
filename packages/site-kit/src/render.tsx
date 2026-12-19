@@ -76,6 +76,8 @@ export interface PageTranslation {
   lastModified?: string;
   /** Absolute URL of the Open Graph image. */
   image?: string;
+  /** Keep a public page out of search engines and the sitemap (sample drills). */
+  noindex?: boolean;
   /** Absolute URL of the RSS feed, linked from the head of blog pages. */
   feed?: string;
   /** ISO date of publication, used by `article:published_time`. */
@@ -132,17 +134,18 @@ export function getPrerenderPages(site: SiteConfig, entries: readonly PageTransl
 
   return [home, premium, login, account, callback, plan, print, ...entries].flatMap((translations) => {
     const publicRoutes = Object.fromEntries(SITE_LANGUAGES.flatMap((language) => {
-      const route = translations[language]?.route;
-      return route && isIndexableRoute(route) ? [[language, route]] : [];
+      const translation = translations[language];
+      return translation && !translation.noindex && isIndexableRoute(translation.route) ? [[language, translation.route]] : [];
     }));
     const alternates = alternatesFor(site, publicRoutes);
     return SITE_LANGUAGES.flatMap((language) => {
       const translation = translations[language];
       if (!translation) return [];
       const path = pathForRoute(language, translation.route);
-      const indexable = isIndexableRoute(translation.route);
+      const { noindex, ...page } = translation;
+      const indexable = !noindex && isIndexableRoute(page.route);
       return [{
-        ...translation,
+        ...page,
         path,
         language,
         canonical: absoluteUrl(site, path),

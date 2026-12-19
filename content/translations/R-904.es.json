@@ -1,0 +1,27 @@
+{
+  "code": "R-904",
+  "locale": "es",
+  "title": "Ejemplo: Rondo de transición 3+2v3 en dos cuadrados",
+  "summary": "Conservar el balón en un cuadrado y, tras el robo, cambiar al otro: un rondo intenso para trabajar las transiciones.",
+  "description": "Tres jugadores con dos comodines conservan el balón en el primer cuadrado contra tres defensores. Tras el robo, los defensores juegan enseguida al comodín del segundo cuadrado y conservan allí el balón, mientras quienes lo perdieron presionan.",
+  "area": "2 cuadrados de 8×8 m, a 4 m de distancia",
+  "equipment": "8 conos, petos de 2 colores, balones de reserva",
+  "duration_note": "5 × 2 min / 1 min de descanso",
+  "coaching_points": [
+    "tras el robo, el primer pase va hacia delante, al segundo cuadrado",
+    "quien pierde el balón reacciona al instante y el más cercano ataca el balón",
+    "los comodines se sitúan lejos de la presión"
+  ],
+  "mistakes": [
+    "celebrar el robo en lugar de pasar rápido",
+    "presionar de uno en uno, sin coberturas"
+  ],
+  "easier": [
+    "cuadrados más grandes",
+    "solo dos jugadores van a presionar"
+  ],
+  "harder": [
+    "transición en 5 segundos o punto para el rival",
+    "el comodín tiene 1 toque"
+  ]
+}

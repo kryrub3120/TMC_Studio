@@ -1,0 +1,62 @@
+{
+  "code": "A-901",
+  "locale": "en",
+  "title": "Sample: Throw-in next to your own box – safely backwards",
+  "summary": "A safe restart near your own penalty area: throw to the centre-back, who plays straight to the goalkeeper.",
+  "description": "1) 4 drops towards goal to lose the striker. 2) 2 throws to the feet of 4, on the side away from the opponent. 3) 4 plays first time to the goalkeeper. 4) 2 steps onto the pitch to offer the next pass.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "4 drops towards goal to lose the striker."
+    },
+    {
+      "n": 2,
+      "body": "2 throws to the feet of 4, on the side away from the opponent."
+    },
+    {
+      "n": 3,
+      "body": "4 plays first time to the goalkeeper."
+    },
+    {
+      "n": 4,
+      "body": "2 steps onto the pitch to offer the next pass."
+    }
+  ],
+  "setup": "2 – thrower; 4 – corner of the penalty area; 6 – 10 m in front of the box; 7 – on the touchline, 15 m higher; 1 – in goal, ready to play with his feet",
+  "roles": [
+    {
+      "no": "2",
+      "task": "thrower"
+    },
+    {
+      "no": "4",
+      "task": "corner of the penalty area"
+    },
+    {
+      "no": "6",
+      "task": "10 m in front of the box"
+    },
+    {
+      "no": "7",
+      "task": "on the touchline, 15 m higher"
+    },
+    {
+      "no": "1",
+      "task": "in goal, ready to play with his feet"
+    }
+  ],
+  "signal": "The thrower lifts the ball above his head and calls “keeper”",
+  "safety": "6 stays in front of the box; the goalkeeper is always available",
+  "variants": [
+    "if 4 is marked, throw to 6, who lays it back to 2",
+    "if the opponent does not press, 4 turns and plays to 7"
+  ],
+  "coaching_points": [
+    "throw to the foot further from the opponent",
+    "4 receives side-on to the goal, never facing it"
+  ],
+  "mistakes": [
+    "throwing towards the middle of the goal",
+    "waiting too long before the throw"
+  ]
+}

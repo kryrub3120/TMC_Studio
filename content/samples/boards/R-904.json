@@ -1,0 +1,594 @@
+{
+  "version": "1.0.0",
+  "name": "PRZYKŁAD R-904 – Rondo z przejściem 3+2v3 w dwóch kwadratach",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "currentStepIndex": 0,
+  "steps": [
+    {
+      "id": "R-904-step-1",
+      "name": "Ustawienie",
+      "elements": [
+        {
+          "id": "zl",
+          "type": "zone",
+          "shape": "rect",
+          "position": {
+            "x": 60,
+            "y": 220
+          },
+          "width": 260,
+          "height": 260,
+          "fillColor": "#ffffff",
+          "opacity": 0.08,
+          "borderStyle": "dashed",
+          "borderColor": "#ffffff",
+          "borderWidth": 2
+        },
+        {
+          "id": "kl-c1",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 60,
+            "y": 220
+          }
+        },
+        {
+          "id": "kl-c2",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 320,
+            "y": 220
+          }
+        },
+        {
+          "id": "kl-c3",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 320,
+            "y": 480
+          }
+        },
+        {
+          "id": "kl-c4",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 60,
+            "y": 480
+          }
+        },
+        {
+          "id": "zr",
+          "type": "zone",
+          "shape": "rect",
+          "position": {
+            "x": 360,
+            "y": 220
+          },
+          "width": 260,
+          "height": 260,
+          "fillColor": "#ffffff",
+          "opacity": 0.08,
+          "borderStyle": "dashed",
+          "borderColor": "#ffffff",
+          "borderWidth": 2
+        },
+        {
+          "id": "kr-c1",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 360,
+            "y": 220
+          }
+        },
+        {
+          "id": "kr-c2",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 620,
+            "y": 220
+          }
+        },
+        {
+          "id": "kr-c3",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 620,
+            "y": 480
+          }
+        },
+        {
+          "id": "kr-c4",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 360,
+            "y": 480
+          }
+        },
+        {
+          "id": "a1",
+          "type": "player",
+          "team": "home",
+          "number": 1,
+          "position": {
+            "x": 190,
+            "y": 225
+          }
+        },
+        {
+          "id": "a2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "position": {
+            "x": 315,
+            "y": 350
+          }
+        },
+        {
+          "id": "a3",
+          "type": "player",
+          "team": "home",
+          "number": 3,
+          "position": {
+            "x": 65,
+            "y": 350
+          }
+        },
+        {
+          "id": "j1",
+          "type": "player",
+          "team": "team3",
+          "number": 10,
+          "position": {
+            "x": 190,
+            "y": 475
+          },
+          "label": "J"
+        },
+        {
+          "id": "j2",
+          "type": "player",
+          "team": "team3",
+          "number": 11,
+          "position": {
+            "x": 490,
+            "y": 350
+          },
+          "label": "J"
+        },
+        {
+          "id": "d1",
+          "type": "player",
+          "team": "away",
+          "number": 5,
+          "position": {
+            "x": 170,
+            "y": 330
+          }
+        },
+        {
+          "id": "d2",
+          "type": "player",
+          "team": "away",
+          "number": 6,
+          "position": {
+            "x": 230,
+            "y": 380
+          }
+        },
+        {
+          "id": "d3",
+          "type": "player",
+          "team": "away",
+          "number": 7,
+          "position": {
+            "x": 470,
+            "y": 270
+          }
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 205,
+            "y": 240
+          }
+        }
+      ],
+      "duration": 0.8
+    },
+    {
+      "id": "R-904-step-2",
+      "name": "Odbiór i przejście",
+      "elements": [
+        {
+          "id": "zl",
+          "type": "zone",
+          "shape": "rect",
+          "position": {
+            "x": 60,
+            "y": 220
+          },
+          "width": 260,
+          "height": 260,
+          "fillColor": "#ffffff",
+          "opacity": 0.08,
+          "borderStyle": "dashed",
+          "borderColor": "#ffffff",
+          "borderWidth": 2
+        },
+        {
+          "id": "kl-c1",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 60,
+            "y": 220
+          }
+        },
+        {
+          "id": "kl-c2",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 320,
+            "y": 220
+          }
+        },
+        {
+          "id": "kl-c3",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 320,
+            "y": 480
+          }
+        },
+        {
+          "id": "kl-c4",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 60,
+            "y": 480
+          }
+        },
+        {
+          "id": "zr",
+          "type": "zone",
+          "shape": "rect",
+          "position": {
+            "x": 360,
+            "y": 220
+          },
+          "width": 260,
+          "height": 260,
+          "fillColor": "#ffffff",
+          "opacity": 0.08,
+          "borderStyle": "dashed",
+          "borderColor": "#ffffff",
+          "borderWidth": 2
+        },
+        {
+          "id": "kr-c1",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 360,
+            "y": 220
+          }
+        },
+        {
+          "id": "kr-c2",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 620,
+            "y": 220
+          }
+        },
+        {
+          "id": "kr-c3",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 620,
+            "y": 480
+          }
+        },
+        {
+          "id": "kr-c4",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 360,
+            "y": 480
+          }
+        },
+        {
+          "id": "a1",
+          "type": "player",
+          "team": "home",
+          "number": 1,
+          "position": {
+            "x": 190,
+            "y": 225
+          }
+        },
+        {
+          "id": "a2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "position": {
+            "x": 315,
+            "y": 350
+          }
+        },
+        {
+          "id": "a3",
+          "type": "player",
+          "team": "home",
+          "number": 3,
+          "position": {
+            "x": 65,
+            "y": 350
+          }
+        },
+        {
+          "id": "j1",
+          "type": "player",
+          "team": "team3",
+          "number": 10,
+          "position": {
+            "x": 190,
+            "y": 475
+          },
+          "label": "J"
+        },
+        {
+          "id": "j2",
+          "type": "player",
+          "team": "team3",
+          "number": 11,
+          "position": {
+            "x": 490,
+            "y": 350
+          },
+          "label": "J"
+        },
+        {
+          "id": "d1",
+          "type": "player",
+          "team": "away",
+          "number": 5,
+          "position": {
+            "x": 170,
+            "y": 330
+          }
+        },
+        {
+          "id": "d2",
+          "type": "player",
+          "team": "away",
+          "number": 6,
+          "position": {
+            "x": 230,
+            "y": 380
+          }
+        },
+        {
+          "id": "d3",
+          "type": "player",
+          "team": "away",
+          "number": 7,
+          "position": {
+            "x": 470,
+            "y": 270
+          }
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 490,
+            "y": 350
+          }
+        },
+        {
+          "id": "p1",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 205,
+            "y": 240
+          },
+          "endPoint": {
+            "x": 300,
+            "y": 345
+          },
+          "number": 1,
+          "showNumber": true
+        },
+        {
+          "id": "r1",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 230,
+            "y": 380
+          },
+          "endPoint": {
+            "x": 290,
+            "y": 360
+          },
+          "number": 2,
+          "showNumber": true
+        },
+        {
+          "id": "p2",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 300,
+            "y": 355
+          },
+          "endPoint": {
+            "x": 480,
+            "y": 350
+          },
+          "number": 3,
+          "showNumber": true
+        },
+        {
+          "id": "r2",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 170,
+            "y": 330
+          },
+          "endPoint": {
+            "x": 420,
+            "y": 300
+          },
+          "number": 4,
+          "showNumber": true,
+          "curveControl": {
+            "x": 300,
+            "y": 280
+          }
+        }
+      ],
+      "duration": 0.8
+    }
+  ],
+  "pitchConfig": {
+    "width": 600,
+    "height": 600,
+    "padding": 40,
+    "gridSize": 10
+  },
+  "pitchSettings": {
+    "theme": "grass",
+    "primaryColor": "#2d8a3e",
+    "stripeColor": "#268735",
+    "lineColor": "rgba(255, 255, 255, 0.85)",
+    "showStripes": true,
+    "orientation": "landscape",
+    "view": "plain",
+    "lines": {
+      "showOutline": false,
+      "showCenterLine": false,
+      "showCenterCircle": false,
+      "showPenaltyAreas": false,
+      "showGoalAreas": false,
+      "showCornerArcs": false,
+      "showPenaltySpots": false,
+      "showGoals": false
+    }
+  },
+  "teamSettings": {
+    "home": {
+      "name": "Team 1",
+      "primaryColor": "#ef4444",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#fbbf24"
+    },
+    "away": {
+      "name": "Team 2",
+      "primaryColor": "#3b82f6",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#f97316"
+    },
+    "team3": {
+      "name": "Team 3",
+      "primaryColor": "#22c55e",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#ec4899"
+    },
+    "team4": {
+      "name": "Team 4",
+      "primaryColor": "#f97316",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#06b6d4"
+    }
+  },
+  "playerDefaults": {
+    "autoNumber": false,
+    "numberOffset": 0
+  }
+}

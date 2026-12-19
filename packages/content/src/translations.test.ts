@@ -19,7 +19,9 @@ describe('translation files', () => {
   const files = readdirSync(translationsDir).filter((name) => name.endsWith('.json'));
 
   it('exist for the free sample drills in both languages', () => {
-    expect(files.sort()).toEqual(['A-001.en.json', 'A-001.es.json', 'R-001.en.json', 'R-001.es.json']);
+    // R-9xx / A-9xx are mock drills for previewing the sites (content/samples), Premium ones included.
+    const real = files.filter((name) => !/^[RA]-9\d\d\./.test(name));
+    expect(real.sort()).toEqual(['A-001.en.json', 'A-001.es.json', 'R-001.en.json', 'R-001.es.json']);
   });
 
   it.each(files)('%s has a valid shape', (name) => {

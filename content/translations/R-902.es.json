@@ -1,0 +1,27 @@
+{
+  "code": "R-902",
+  "locale": "es",
+  "title": "Ejemplo: Rondo 4+1v2 con comodín en el centro",
+  "summary": "Cuatro jugadores exteriores y un comodín central juegan contra dos defensores; un pase por dentro suma un punto.",
+  "description": "Cuatro jugadores en los lados y un comodín en el centro juegan contra dos defensores. Un pase al comodín entre los defensores suma un punto. Quien pierde el balón pasa a defender.",
+  "area": "12×12 m",
+  "equipment": "4 conos, 2 balones, petos de 3 colores",
+  "duration_note": "4 × 3 min / 1 min de descanso",
+  "coaching_points": [
+    "el comodín se sitúa en el hueco entre los defensores",
+    "el jugador con balón mira primero hacia dentro",
+    "tras el pase al comodín, ofrécele una opción enseguida"
+  ],
+  "mistakes": [
+    "el comodín se esconde detrás de un defensor",
+    "pasar solo por fuera, sin intentar por dentro"
+  ],
+  "easier": [
+    "el comodín juega sin presión",
+    "3 toques"
+  ],
+  "harder": [
+    "el comodín solo tiene 1 toque",
+    "punto solo por el pase de primeras hacia fuera tras el comodín"
+  ]
+}

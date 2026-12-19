@@ -1,0 +1,410 @@
+{
+  "version": "1.0.0",
+  "name": "PRZYKŁAD A-904 – Aut wysoki: długi wrzut na bliższy słupek",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "currentStepIndex": 0,
+  "steps": [
+    {
+      "id": "A-904-step-1",
+      "name": "Ustawienie",
+      "elements": [
+        {
+          "id": "h2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "position": {
+            "x": 45,
+            "y": 200
+          }
+        },
+        {
+          "id": "h9",
+          "type": "player",
+          "team": "home",
+          "number": 9,
+          "position": {
+            "x": 200,
+            "y": 130
+          }
+        },
+        {
+          "id": "h5",
+          "type": "player",
+          "team": "home",
+          "number": 5,
+          "position": {
+            "x": 280,
+            "y": 150
+          }
+        },
+        {
+          "id": "h10",
+          "type": "player",
+          "team": "home",
+          "number": 10,
+          "position": {
+            "x": 300,
+            "y": 220
+          }
+        },
+        {
+          "id": "h11",
+          "type": "player",
+          "team": "home",
+          "number": 11,
+          "position": {
+            "x": 460,
+            "y": 140
+          }
+        },
+        {
+          "id": "h6",
+          "type": "player",
+          "team": "home",
+          "number": 6,
+          "position": {
+            "x": 240,
+            "y": 300
+          }
+        },
+        {
+          "id": "gk",
+          "type": "player",
+          "team": "away",
+          "number": 1,
+          "position": {
+            "x": 380,
+            "y": 55
+          },
+          "isGoalkeeper": true
+        },
+        {
+          "id": "o4",
+          "type": "player",
+          "team": "away",
+          "number": 4,
+          "position": {
+            "x": 210,
+            "y": 110
+          }
+        },
+        {
+          "id": "o5",
+          "type": "player",
+          "team": "away",
+          "number": 5,
+          "position": {
+            "x": 290,
+            "y": 130
+          }
+        },
+        {
+          "id": "o3",
+          "type": "player",
+          "team": "away",
+          "number": 3,
+          "position": {
+            "x": 450,
+            "y": 120
+          }
+        },
+        {
+          "id": "o8",
+          "type": "player",
+          "team": "away",
+          "number": 8,
+          "position": {
+            "x": 280,
+            "y": 240
+          }
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 45,
+            "y": 200
+          }
+        }
+      ],
+      "duration": 0.8
+    },
+    {
+      "id": "A-904-step-2",
+      "name": "Długi wrzut, przedłużenie, strzał",
+      "elements": [
+        {
+          "id": "h2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "position": {
+            "x": 45,
+            "y": 200
+          }
+        },
+        {
+          "id": "h9",
+          "type": "player",
+          "team": "home",
+          "number": 9,
+          "position": {
+            "x": 200,
+            "y": 130
+          }
+        },
+        {
+          "id": "h5",
+          "type": "player",
+          "team": "home",
+          "number": 5,
+          "position": {
+            "x": 280,
+            "y": 150
+          }
+        },
+        {
+          "id": "h10",
+          "type": "player",
+          "team": "home",
+          "number": 10,
+          "position": {
+            "x": 300,
+            "y": 220
+          }
+        },
+        {
+          "id": "h11",
+          "type": "player",
+          "team": "home",
+          "number": 11,
+          "position": {
+            "x": 460,
+            "y": 140
+          }
+        },
+        {
+          "id": "h6",
+          "type": "player",
+          "team": "home",
+          "number": 6,
+          "position": {
+            "x": 240,
+            "y": 300
+          }
+        },
+        {
+          "id": "gk",
+          "type": "player",
+          "team": "away",
+          "number": 1,
+          "position": {
+            "x": 380,
+            "y": 55
+          },
+          "isGoalkeeper": true
+        },
+        {
+          "id": "o4",
+          "type": "player",
+          "team": "away",
+          "number": 4,
+          "position": {
+            "x": 210,
+            "y": 110
+          }
+        },
+        {
+          "id": "o5",
+          "type": "player",
+          "team": "away",
+          "number": 5,
+          "position": {
+            "x": 290,
+            "y": 130
+          }
+        },
+        {
+          "id": "o3",
+          "type": "player",
+          "team": "away",
+          "number": 3,
+          "position": {
+            "x": 450,
+            "y": 120
+          }
+        },
+        {
+          "id": "o8",
+          "type": "player",
+          "team": "away",
+          "number": 8,
+          "position": {
+            "x": 280,
+            "y": 240
+          }
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 420,
+            "y": 70
+          }
+        },
+        {
+          "id": "r1",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 200,
+            "y": 130
+          },
+          "endPoint": {
+            "x": 220,
+            "y": 90
+          },
+          "number": 1,
+          "showNumber": true
+        },
+        {
+          "id": "p1",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 45,
+            "y": 200
+          },
+          "endPoint": {
+            "x": 220,
+            "y": 90
+          },
+          "number": 2,
+          "showNumber": true,
+          "curveControl": {
+            "x": 120,
+            "y": 80
+          }
+        },
+        {
+          "id": "p2",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 220,
+            "y": 90
+          },
+          "endPoint": {
+            "x": 420,
+            "y": 80
+          },
+          "number": 3,
+          "showNumber": true
+        },
+        {
+          "id": "r2",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 460,
+            "y": 140
+          },
+          "endPoint": {
+            "x": 420,
+            "y": 85
+          },
+          "number": 4,
+          "showNumber": true
+        },
+        {
+          "id": "s1",
+          "type": "arrow",
+          "arrowType": "shoot",
+          "startPoint": {
+            "x": 420,
+            "y": 80
+          },
+          "endPoint": {
+            "x": 380,
+            "y": 45
+          },
+          "number": 5,
+          "showNumber": true
+        },
+        {
+          "id": "r3",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 240,
+            "y": 300
+          },
+          "endPoint": {
+            "x": 260,
+            "y": 220
+          },
+          "number": 6,
+          "showNumber": true
+        }
+      ],
+      "duration": 0.8
+    }
+  ],
+  "pitchConfig": {
+    "width": 680,
+    "height": 640,
+    "padding": 40,
+    "gridSize": 10
+  },
+  "pitchSettings": {
+    "theme": "grass",
+    "primaryColor": "#2d8a3e",
+    "stripeColor": "#268735",
+    "lineColor": "rgba(255, 255, 255, 0.85)",
+    "showStripes": true,
+    "orientation": "portrait",
+    "view": "half",
+    "lines": {
+      "showOutline": true,
+      "showCenterLine": true,
+      "showCenterCircle": true,
+      "showPenaltyAreas": true,
+      "showGoalAreas": true,
+      "showCornerArcs": true,
+      "showPenaltySpots": true,
+      "showGoals": true
+    }
+  },
+  "teamSettings": {
+    "home": {
+      "name": "Team 1",
+      "primaryColor": "#ef4444",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#fbbf24"
+    },
+    "away": {
+      "name": "Team 2",
+      "primaryColor": "#3b82f6",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#f97316"
+    },
+    "team3": {
+      "name": "Team 3",
+      "primaryColor": "#22c55e",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#ec4899"
+    },
+    "team4": {
+      "name": "Team 4",
+      "primaryColor": "#f97316",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#06b6d4"
+    }
+  },
+  "playerDefaults": {
+    "autoNumber": false,
+    "numberOffset": 0
+  }
+}

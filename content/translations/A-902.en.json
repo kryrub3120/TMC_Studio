@@ -1,0 +1,62 @@
+{
+  "code": "A-902",
+  "locale": "en",
+  "title": "Sample: Low-zone throw-in – one-two and away down the line",
+  "summary": "A one-two with the central midfielder takes the thrower past the press down the line.",
+  "description": "1) 8 steps towards the opponent and comes back to the ball. 2) 3 throws to 8. 3) 8 lays it off first time behind the opponent, down the line. 4) 3 runs onto the ball and carries it forward. 5) 11 comes inside and opens the line.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "8 steps towards the opponent and comes back to the ball."
+    },
+    {
+      "n": 2,
+      "body": "3 throws to 8."
+    },
+    {
+      "n": 3,
+      "body": "8 lays it off first time behind the opponent, down the line."
+    },
+    {
+      "n": 4,
+      "body": "3 runs onto the ball and carries it forward."
+    },
+    {
+      "n": 5,
+      "body": "11 comes inside and opens the line."
+    }
+  ],
+  "setup": "3 – thrower; 8 – 10 m infield; 11 – on the touchline, 15 m higher; 6 – cover in the middle",
+  "roles": [
+    {
+      "no": "3",
+      "task": "thrower"
+    },
+    {
+      "no": "8",
+      "task": "10 m infield"
+    },
+    {
+      "no": "11",
+      "task": "on the touchline, 15 m higher"
+    },
+    {
+      "no": "6",
+      "task": "cover in the middle"
+    }
+  ],
+  "signal": "The thrower touches the ground with the ball before throwing",
+  "safety": "6 covers the middle in case of a loss",
+  "variants": [
+    "if the line is closed, 8 turns and plays to 6",
+    "if 11 is free, throw straight to 11"
+  ],
+  "coaching_points": [
+    "the lay-off matches the thrower’s run",
+    "3 sets off right after the throw, without stopping"
+  ],
+  "mistakes": [
+    "the thrower stands still after the throw",
+    "the lay-off is too hard and goes out"
+  ]
+}

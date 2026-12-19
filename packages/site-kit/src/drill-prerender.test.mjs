@@ -64,7 +64,7 @@ it.each([
   const { free, full, body, board } = await drillFixture(code, library);
   const secret = 'SYNTHETIC_PROTECTED_STEP';
   const premium = {
-    ...free, id: 'premium', code: `${code[0]}-999`, access: 'premium', thumb_path: 'rondo/public-preview.svg',
+    ...free, id: 'premium', code: `${code[0]}-099`, access: 'premium', thumb_path: 'rondo/public-preview.svg',
     drill_translations: [{ locale: 'pl', slug: 'test-premium', title: 'Test Premium', summary: 'Publiczna zajawka </script><script>test</script>', tags: [] }],
   };
   const privateRow = {

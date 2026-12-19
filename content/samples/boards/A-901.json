@@ -1,0 +1,316 @@
+{
+  "version": "1.0.0",
+  "name": "PRZYKŁAD A-901 – Aut przy własnym polu karnym: bezpiecznie do tyłu",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "currentStepIndex": 0,
+  "steps": [
+    {
+      "id": "A-901-step-1",
+      "name": "Ustawienie",
+      "elements": [
+        {
+          "id": "gk",
+          "type": "player",
+          "team": "home",
+          "number": 1,
+          "position": {
+            "x": 380,
+            "y": 60
+          },
+          "isGoalkeeper": true
+        },
+        {
+          "id": "h2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "position": {
+            "x": 45,
+            "y": 160
+          }
+        },
+        {
+          "id": "h4",
+          "type": "player",
+          "team": "home",
+          "number": 4,
+          "position": {
+            "x": 180,
+            "y": 120
+          }
+        },
+        {
+          "id": "h6",
+          "type": "player",
+          "team": "home",
+          "number": 6,
+          "position": {
+            "x": 160,
+            "y": 260
+          }
+        },
+        {
+          "id": "h7",
+          "type": "player",
+          "team": "home",
+          "number": 7,
+          "position": {
+            "x": 80,
+            "y": 300
+          }
+        },
+        {
+          "id": "o9",
+          "type": "player",
+          "team": "away",
+          "number": 9,
+          "position": {
+            "x": 120,
+            "y": 140
+          }
+        },
+        {
+          "id": "o10",
+          "type": "player",
+          "team": "away",
+          "number": 10,
+          "position": {
+            "x": 140,
+            "y": 240
+          }
+        },
+        {
+          "id": "o11",
+          "type": "player",
+          "team": "away",
+          "number": 11,
+          "position": {
+            "x": 90,
+            "y": 220
+          }
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 45,
+            "y": 160
+          }
+        }
+      ],
+      "duration": 0.8
+    },
+    {
+      "id": "A-901-step-2",
+      "name": "Wrzut do tyłu i wyjście",
+      "elements": [
+        {
+          "id": "gk",
+          "type": "player",
+          "team": "home",
+          "number": 1,
+          "position": {
+            "x": 380,
+            "y": 60
+          },
+          "isGoalkeeper": true
+        },
+        {
+          "id": "h2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "position": {
+            "x": 45,
+            "y": 160
+          }
+        },
+        {
+          "id": "h4",
+          "type": "player",
+          "team": "home",
+          "number": 4,
+          "position": {
+            "x": 180,
+            "y": 120
+          }
+        },
+        {
+          "id": "h6",
+          "type": "player",
+          "team": "home",
+          "number": 6,
+          "position": {
+            "x": 160,
+            "y": 260
+          }
+        },
+        {
+          "id": "h7",
+          "type": "player",
+          "team": "home",
+          "number": 7,
+          "position": {
+            "x": 80,
+            "y": 300
+          }
+        },
+        {
+          "id": "o9",
+          "type": "player",
+          "team": "away",
+          "number": 9,
+          "position": {
+            "x": 120,
+            "y": 140
+          }
+        },
+        {
+          "id": "o10",
+          "type": "player",
+          "team": "away",
+          "number": 10,
+          "position": {
+            "x": 140,
+            "y": 240
+          }
+        },
+        {
+          "id": "o11",
+          "type": "player",
+          "team": "away",
+          "number": 11,
+          "position": {
+            "x": 90,
+            "y": 220
+          }
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 180,
+            "y": 120
+          }
+        },
+        {
+          "id": "r1",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 180,
+            "y": 120
+          },
+          "endPoint": {
+            "x": 200,
+            "y": 100
+          },
+          "number": 1,
+          "showNumber": true
+        },
+        {
+          "id": "p1",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 45,
+            "y": 160
+          },
+          "endPoint": {
+            "x": 195,
+            "y": 105
+          },
+          "number": 2,
+          "showNumber": true
+        },
+        {
+          "id": "p2",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 200,
+            "y": 100
+          },
+          "endPoint": {
+            "x": 370,
+            "y": 70
+          },
+          "number": 3,
+          "showNumber": true
+        },
+        {
+          "id": "r2",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 45,
+            "y": 160
+          },
+          "endPoint": {
+            "x": 70,
+            "y": 200
+          },
+          "number": 4,
+          "showNumber": true
+        }
+      ],
+      "duration": 0.8
+    }
+  ],
+  "pitchConfig": {
+    "width": 680,
+    "height": 640,
+    "padding": 40,
+    "gridSize": 10
+  },
+  "pitchSettings": {
+    "theme": "grass",
+    "primaryColor": "#2d8a3e",
+    "stripeColor": "#268735",
+    "lineColor": "rgba(255, 255, 255, 0.85)",
+    "showStripes": true,
+    "orientation": "portrait",
+    "view": "half",
+    "lines": {
+      "showOutline": true,
+      "showCenterLine": true,
+      "showCenterCircle": true,
+      "showPenaltyAreas": true,
+      "showGoalAreas": true,
+      "showCornerArcs": true,
+      "showPenaltySpots": true,
+      "showGoals": true
+    }
+  },
+  "teamSettings": {
+    "home": {
+      "name": "Team 1",
+      "primaryColor": "#ef4444",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#fbbf24"
+    },
+    "away": {
+      "name": "Team 2",
+      "primaryColor": "#3b82f6",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#f97316"
+    },
+    "team3": {
+      "name": "Team 3",
+      "primaryColor": "#22c55e",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#ec4899"
+    },
+    "team4": {
+      "name": "Team 4",
+      "primaryColor": "#f97316",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#06b6d4"
+    }
+  },
+  "playerDefaults": {
+    "autoNumber": false,
+    "numberOffset": 0
+  }
+}

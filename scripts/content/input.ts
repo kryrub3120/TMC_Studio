@@ -1,5 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   createSlug,
   missingTranslationFields,
@@ -56,6 +57,27 @@ export async function readTranslations(repository: string, extraDirectories: rea
     }
   }
   return translations;
+}
+
+const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
+
+/**
+ * A diagram cell may name a board JSON committed under `content/`, e.g.
+ * `content/samples/boards/R-901.json` for the sample drills. Returns the absolute
+ * path, or null when the cell is a TMC Studio link or UUID.
+ */
+export function boardFilePath(value: string, root = repositoryRoot): string | null {
+  if (!/^content\/[\w./-]+\.json$/.test(value) || value.split('/').includes('..')) return null;
+  const path = resolve(root, value);
+  return path.startsWith(resolve(root, 'content') + sep) ? path : null;
+}
+
+export async function readBoardFile(path: string): Promise<unknown> {
+  try {
+    return JSON.parse(await readFile(path, 'utf8'));
+  } catch {
+    throw new Error('Nie można odczytać pliku diagramu JSON.');
+  }
 }
 
 export function projectId(value: string): string {

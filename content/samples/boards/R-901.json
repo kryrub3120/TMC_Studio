@@ -1,0 +1,379 @@
+{
+  "version": "1.0.0",
+  "name": "PRZYKŁAD R-901 – Rondo 4v1 na rozgrzewkę",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "currentStepIndex": 0,
+  "steps": [
+    {
+      "id": "R-901-step-1",
+      "name": "Ustawienie",
+      "elements": [
+        {
+          "id": "z",
+          "type": "zone",
+          "shape": "rect",
+          "position": {
+            "x": 140,
+            "y": 140
+          },
+          "width": 400,
+          "height": 400,
+          "fillColor": "#ffffff",
+          "opacity": 0.08,
+          "borderStyle": "dashed",
+          "borderColor": "#ffffff",
+          "borderWidth": 2
+        },
+        {
+          "id": "k-c1",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 140,
+            "y": 140
+          }
+        },
+        {
+          "id": "k-c2",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 540,
+            "y": 140
+          }
+        },
+        {
+          "id": "k-c3",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 540,
+            "y": 540
+          }
+        },
+        {
+          "id": "k-c4",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 140,
+            "y": 540
+          }
+        },
+        {
+          "id": "a1",
+          "type": "player",
+          "team": "home",
+          "number": 1,
+          "position": {
+            "x": 340,
+            "y": 150
+          }
+        },
+        {
+          "id": "a2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "position": {
+            "x": 530,
+            "y": 340
+          }
+        },
+        {
+          "id": "a3",
+          "type": "player",
+          "team": "home",
+          "number": 3,
+          "position": {
+            "x": 340,
+            "y": 530
+          }
+        },
+        {
+          "id": "a4",
+          "type": "player",
+          "team": "home",
+          "number": 4,
+          "position": {
+            "x": 150,
+            "y": 340
+          }
+        },
+        {
+          "id": "d1",
+          "type": "player",
+          "team": "away",
+          "number": 5,
+          "position": {
+            "x": 340,
+            "y": 320
+          }
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 355,
+            "y": 165
+          }
+        }
+      ],
+      "duration": 0.8
+    },
+    {
+      "id": "R-901-step-2",
+      "name": "Podanie i ruch",
+      "elements": [
+        {
+          "id": "z",
+          "type": "zone",
+          "shape": "rect",
+          "position": {
+            "x": 140,
+            "y": 140
+          },
+          "width": 400,
+          "height": 400,
+          "fillColor": "#ffffff",
+          "opacity": 0.08,
+          "borderStyle": "dashed",
+          "borderColor": "#ffffff",
+          "borderWidth": 2
+        },
+        {
+          "id": "k-c1",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 140,
+            "y": 140
+          }
+        },
+        {
+          "id": "k-c2",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 540,
+            "y": 140
+          }
+        },
+        {
+          "id": "k-c3",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 540,
+            "y": 540
+          }
+        },
+        {
+          "id": "k-c4",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 140,
+            "y": 540
+          }
+        },
+        {
+          "id": "a1",
+          "type": "player",
+          "team": "home",
+          "number": 1,
+          "position": {
+            "x": 340,
+            "y": 150
+          }
+        },
+        {
+          "id": "a2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "position": {
+            "x": 530,
+            "y": 340
+          }
+        },
+        {
+          "id": "a3",
+          "type": "player",
+          "team": "home",
+          "number": 3,
+          "position": {
+            "x": 340,
+            "y": 530
+          }
+        },
+        {
+          "id": "a4",
+          "type": "player",
+          "team": "home",
+          "number": 4,
+          "position": {
+            "x": 150,
+            "y": 340
+          }
+        },
+        {
+          "id": "d1",
+          "type": "player",
+          "team": "away",
+          "number": 5,
+          "position": {
+            "x": 340,
+            "y": 320
+          }
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 515,
+            "y": 330
+          }
+        },
+        {
+          "id": "p1",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 355,
+            "y": 165
+          },
+          "endPoint": {
+            "x": 515,
+            "y": 330
+          },
+          "number": 1,
+          "showNumber": true
+        },
+        {
+          "id": "r1",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 340,
+            "y": 320
+          },
+          "endPoint": {
+            "x": 430,
+            "y": 250
+          },
+          "number": 2,
+          "showNumber": true
+        },
+        {
+          "id": "p2",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 515,
+            "y": 350
+          },
+          "endPoint": {
+            "x": 355,
+            "y": 515
+          },
+          "number": 3,
+          "showNumber": true,
+          "curveControl": {
+            "x": 470,
+            "y": 470
+          }
+        }
+      ],
+      "duration": 0.8
+    }
+  ],
+  "pitchConfig": {
+    "width": 600,
+    "height": 600,
+    "padding": 40,
+    "gridSize": 10
+  },
+  "pitchSettings": {
+    "theme": "grass",
+    "primaryColor": "#2d8a3e",
+    "stripeColor": "#268735",
+    "lineColor": "rgba(255, 255, 255, 0.85)",
+    "showStripes": true,
+    "orientation": "landscape",
+    "view": "plain",
+    "lines": {
+      "showOutline": false,
+      "showCenterLine": false,
+      "showCenterCircle": false,
+      "showPenaltyAreas": false,
+      "showGoalAreas": false,
+      "showCornerArcs": false,
+      "showPenaltySpots": false,
+      "showGoals": false
+    }
+  },
+  "teamSettings": {
+    "home": {
+      "name": "Team 1",
+      "primaryColor": "#ef4444",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#fbbf24"
+    },
+    "away": {
+      "name": "Team 2",
+      "primaryColor": "#3b82f6",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#f97316"
+    },
+    "team3": {
+      "name": "Team 3",
+      "primaryColor": "#22c55e",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#ec4899"
+    },
+    "team4": {
+      "name": "Team 4",
+      "primaryColor": "#f97316",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#06b6d4"
+    }
+  },
+  "playerDefaults": {
+    "autoNumber": false,
+    "numberOffset": 0
+  }
+}

@@ -1,0 +1,43 @@
+# Przykładowe ćwiczenia (do podglądu stron)
+
+Osiem **nieprawdziwych** ćwiczeń, żeby zobaczyć Rondopedię i Throwinpedię z treścią, zanim powstaną
+prawdziwe rysunki: karta w bibliotece, strona ćwiczenia, diagram, wydruk, zapis i dodanie do planu,
+zajawka Premium.
+
+| Kod | Strona | Kategoria | Dostęp |
+| --- | --- | --- | --- |
+| R-901 | Rondopedia | Klasyczne 4v1, rozgrzewka | Darmowe |
+| R-902 | Rondopedia | Z jokerem 4+1v2 | Darmowe |
+| R-903 | Rondopedia | Pozycyjne 4v4+3 | Premium |
+| R-904 | Rondopedia | Z przejściem 3+2v3 | Darmowe |
+| A-901 | Throwinpedia | Strefa ultraniska | Darmowe |
+| A-902 | Throwinpedia | Strefa niska | Darmowe |
+| A-903 | Throwinpedia | Strefa średnia | Darmowe |
+| A-904 | Throwinpedia | Strefa wysoka | Premium |
+
+Jak je rozpoznać:
+
+- kody **R-9xx / A-9xx** są zarezerwowane dla przykładów, prawdziwe ćwiczenia mają R-001…R-899;
+- tytuły zaczynają się od „Przykład:” / „Sample:” / „Ejemplo:”;
+- w notatkach redakcyjnych (`drill_editorial.notes`) jest „PRZYKŁAD”;
+- strony mają `noindex` i nie trafiają do `sitemap.xml` (`isSampleDrill` w `packages/site-kit/scripts/drill-pages.mjs`).
+
+Pliki:
+
+- `rondopedia-przyklady.csv`, `throwinpedia-przyklady.csv` — w formacie eksportu zakładek „Moje ronda” / „Moje auty”;
+- `boards/{kod}.json` — diagramy (zamiast projektu w TMC Studio kolumna „Diagram” wskazuje ten plik);
+  generuje je `node --experimental-strip-types scripts/content/sample-boards.ts`, test pilnuje zgodności;
+- tłumaczenia EN/ES: `content/translations/{kod}.{en|es}.json` (to fikcyjna treść, więc także Premium mogą być w publicznym repo).
+
+## Wgranie
+
+Workflow **Content import** na `main`, plik `content/samples/rondopedia-przyklady.csv`, potem
+`content/samples/throwinpedia-przyklady.csv`; najpierw bez `apply` (raport), potem z `apply`.
+
+## Usunięcie
+
+1. W obu CSV zmień `Status` na `Duplikat / odrzucone` i uruchom import z `apply` — ćwiczenia znikają ze stron
+   (status `archived`), po przebudowie stron znikają też ich adresy.
+2. Ostatecznie można skasować wiersze `drills` o kodach `R-9xx` / `A-9xx` (treści znikają kaskadowo). Najpierw usuń
+   pozycje planów (`training_plan_items`) z tymi ćwiczeniami: pozycja bez ćwiczenia i bez własnego tytułu łamie
+   ograniczenie tabeli. Potem usuń ten katalog i pliki tłumaczeń `*-9xx.*.json`.

@@ -1,0 +1,62 @@
+{
+  "code": "A-902",
+  "locale": "es",
+  "title": "Ejemplo: Saque de banda en zona baja – pared y salida por la banda",
+  "summary": "Una pared con el mediocentro deja al que saca a la espalda de la presión, por la banda.",
+  "description": "1) El 8 da un paso hacia el rival y vuelve hacia el balón. 2) El 3 saca al 8. 3) El 8 descarga de primeras a la espalda del rival, por la banda. 4) El 3 corre hacia el balón y conduce hacia delante. 5) El 11 se mete por dentro y abre la línea.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "El 8 da un paso hacia el rival y vuelve hacia el balón."
+    },
+    {
+      "n": 2,
+      "body": "El 3 saca al 8."
+    },
+    {
+      "n": 3,
+      "body": "El 8 descarga de primeras a la espalda del rival, por la banda."
+    },
+    {
+      "n": 4,
+      "body": "El 3 corre hacia el balón y conduce hacia delante."
+    },
+    {
+      "n": 5,
+      "body": "El 11 se mete por dentro y abre la línea."
+    }
+  ],
+  "setup": "3 – saca; 8 – 10 m hacia dentro; 11 – en la banda, 15 m más arriba; 6 – cobertura en el centro",
+  "roles": [
+    {
+      "no": "3",
+      "task": "saca"
+    },
+    {
+      "no": "8",
+      "task": "10 m hacia dentro"
+    },
+    {
+      "no": "11",
+      "task": "en la banda, 15 m más arriba"
+    },
+    {
+      "no": "6",
+      "task": "cobertura en el centro"
+    }
+  ],
+  "signal": "El que saca toca el suelo con el balón antes de sacar",
+  "safety": "El 6 cubre el centro por si hay pérdida",
+  "variants": [
+    "si la línea está cerrada, el 8 gira y juega con el 6",
+    "si el 11 está libre, saque directo al 11"
+  ],
+  "coaching_points": [
+    "descarga al ritmo de la carrera del que saca",
+    "el 3 arranca justo después del saque, sin pararse"
+  ],
+  "mistakes": [
+    "el que saca se queda parado tras el saque",
+    "descarga demasiado fuerte que se va fuera"
+  ]
+}

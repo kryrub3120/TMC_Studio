@@ -1,0 +1,313 @@
+{
+  "version": "1.0.0",
+  "name": "PRZYKŁAD A-902 – Aut w strefie niskiej: ściana i wyjście wzdłuż linii",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "currentStepIndex": 0,
+  "steps": [
+    {
+      "id": "A-902-step-1",
+      "name": "Ustawienie",
+      "elements": [
+        {
+          "id": "h3",
+          "type": "player",
+          "team": "home",
+          "number": 3,
+          "position": {
+            "x": 45,
+            "y": 300
+          }
+        },
+        {
+          "id": "h8",
+          "type": "player",
+          "team": "home",
+          "number": 8,
+          "position": {
+            "x": 160,
+            "y": 260
+          }
+        },
+        {
+          "id": "h11",
+          "type": "player",
+          "team": "home",
+          "number": 11,
+          "position": {
+            "x": 80,
+            "y": 440
+          }
+        },
+        {
+          "id": "h6",
+          "type": "player",
+          "team": "home",
+          "number": 6,
+          "position": {
+            "x": 280,
+            "y": 240
+          }
+        },
+        {
+          "id": "o7",
+          "type": "player",
+          "team": "away",
+          "number": 7,
+          "position": {
+            "x": 120,
+            "y": 350
+          }
+        },
+        {
+          "id": "o8",
+          "type": "player",
+          "team": "away",
+          "number": 8,
+          "position": {
+            "x": 200,
+            "y": 310
+          }
+        },
+        {
+          "id": "o2",
+          "type": "player",
+          "team": "away",
+          "number": 2,
+          "position": {
+            "x": 140,
+            "y": 500
+          }
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 45,
+            "y": 300
+          }
+        }
+      ],
+      "duration": 0.8
+    },
+    {
+      "id": "A-902-step-2",
+      "name": "Ściana z „8” i bieg wzdłuż linii",
+      "elements": [
+        {
+          "id": "h3",
+          "type": "player",
+          "team": "home",
+          "number": 3,
+          "position": {
+            "x": 45,
+            "y": 300
+          }
+        },
+        {
+          "id": "h8",
+          "type": "player",
+          "team": "home",
+          "number": 8,
+          "position": {
+            "x": 160,
+            "y": 260
+          }
+        },
+        {
+          "id": "h11",
+          "type": "player",
+          "team": "home",
+          "number": 11,
+          "position": {
+            "x": 80,
+            "y": 440
+          }
+        },
+        {
+          "id": "h6",
+          "type": "player",
+          "team": "home",
+          "number": 6,
+          "position": {
+            "x": 280,
+            "y": 240
+          }
+        },
+        {
+          "id": "o7",
+          "type": "player",
+          "team": "away",
+          "number": 7,
+          "position": {
+            "x": 120,
+            "y": 350
+          }
+        },
+        {
+          "id": "o8",
+          "type": "player",
+          "team": "away",
+          "number": 8,
+          "position": {
+            "x": 200,
+            "y": 310
+          }
+        },
+        {
+          "id": "o2",
+          "type": "player",
+          "team": "away",
+          "number": 2,
+          "position": {
+            "x": 140,
+            "y": 500
+          }
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 70,
+            "y": 560
+          }
+        },
+        {
+          "id": "p1",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 45,
+            "y": 300
+          },
+          "endPoint": {
+            "x": 150,
+            "y": 265
+          },
+          "number": 1,
+          "showNumber": true
+        },
+        {
+          "id": "p2",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 155,
+            "y": 275
+          },
+          "endPoint": {
+            "x": 60,
+            "y": 380
+          },
+          "number": 2,
+          "showNumber": true
+        },
+        {
+          "id": "r1",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 45,
+            "y": 310
+          },
+          "endPoint": {
+            "x": 55,
+            "y": 370
+          },
+          "number": 3,
+          "showNumber": true
+        },
+        {
+          "id": "d1",
+          "type": "arrow",
+          "arrowType": "dribble",
+          "startPoint": {
+            "x": 60,
+            "y": 390
+          },
+          "endPoint": {
+            "x": 70,
+            "y": 560
+          },
+          "number": 4,
+          "showNumber": true
+        },
+        {
+          "id": "r2",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 90,
+            "y": 450
+          },
+          "endPoint": {
+            "x": 220,
+            "y": 580
+          },
+          "number": 5,
+          "showNumber": true,
+          "curveControl": {
+            "x": 200,
+            "y": 460
+          }
+        }
+      ],
+      "duration": 0.8
+    }
+  ],
+  "pitchConfig": {
+    "width": 680,
+    "height": 640,
+    "padding": 40,
+    "gridSize": 10
+  },
+  "pitchSettings": {
+    "theme": "grass",
+    "primaryColor": "#2d8a3e",
+    "stripeColor": "#268735",
+    "lineColor": "rgba(255, 255, 255, 0.85)",
+    "showStripes": true,
+    "orientation": "portrait",
+    "view": "half",
+    "lines": {
+      "showOutline": true,
+      "showCenterLine": true,
+      "showCenterCircle": true,
+      "showPenaltyAreas": true,
+      "showGoalAreas": true,
+      "showCornerArcs": true,
+      "showPenaltySpots": true,
+      "showGoals": true
+    }
+  },
+  "teamSettings": {
+    "home": {
+      "name": "Team 1",
+      "primaryColor": "#ef4444",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#fbbf24"
+    },
+    "away": {
+      "name": "Team 2",
+      "primaryColor": "#3b82f6",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#f97316"
+    },
+    "team3": {
+      "name": "Team 3",
+      "primaryColor": "#22c55e",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#ec4899"
+    },
+    "team4": {
+      "name": "Team 4",
+      "primaryColor": "#f97316",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#06b6d4"
+    }
+  },
+  "playerDefaults": {
+    "autoNumber": false,
+    "numberOffset": 0
+  }
+}

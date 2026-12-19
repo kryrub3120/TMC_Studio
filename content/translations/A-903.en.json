@@ -1,0 +1,62 @@
+{
+  "code": "A-903",
+  "locale": "en",
+  "title": "Sample: Middle-third throw-in – quick switch of play",
+  "summary": "Use the throw-in to draw the opponent to the touchline, then switch quickly to the free side.",
+  "description": "1) 6 comes inside and opens up for the throw. 2) 2 throws to 6. 3) 6 plays first time to 4. 4) 4 switches play with a long pass to 3.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "6 comes inside and opens up for the throw."
+    },
+    {
+      "n": 2,
+      "body": "2 throws to 6."
+    },
+    {
+      "n": 3,
+      "body": "6 plays first time to 4."
+    },
+    {
+      "n": 4,
+      "body": "4 switches play with a long pass to 3."
+    }
+  ],
+  "setup": "2 – thrower; 7 – on the touchline, 6 m higher; 6 – 10 m infield; 4 – centre of the pitch, 25 m from the line; 3 – wide on the far side",
+  "roles": [
+    {
+      "no": "2",
+      "task": "thrower"
+    },
+    {
+      "no": "7",
+      "task": "on the touchline, 6 m higher"
+    },
+    {
+      "no": "6",
+      "task": "10 m infield"
+    },
+    {
+      "no": "4",
+      "task": "centre of the pitch, 25 m from the line"
+    },
+    {
+      "no": "3",
+      "task": "wide on the far side"
+    }
+  ],
+  "signal": "4 shouts “switch”",
+  "safety": "7 and 2 stay near the touchline in case of a loss",
+  "variants": [
+    "if 4 is pressed, 6 plays to 2 once he steps onto the pitch",
+    "if the opponent shifts slowly, 4 carries the ball and plays later"
+  ],
+  "coaching_points": [
+    "the opponent has shifted to the throw – the far side is free",
+    "4 receives on the half-turn towards 3"
+  ],
+  "mistakes": [
+    "throwing into the crowd on the line instead of infield",
+    "switching too slowly – the opponent has time to shift"
+  ]
+}
