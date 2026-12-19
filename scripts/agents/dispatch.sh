@@ -5,7 +5,7 @@
 #   scripts/agents/dispatch.sh run <codex|deepseek> <task-id> <prompt-file>
 #   scripts/agents/dispatch.sh status
 #   scripts/agents/dispatch.sh log <codex|deepseek> <task-id>
-#   scripts/agents/dispatch.sh push <codex|deepseek> <task-id>
+#   scripts/agents/dispatch.sh push <codex|deepseek> <task-id> ["typ(zakres): opis commita"]
 #   scripts/agents/dispatch.sh clean <codex|deepseek> <task-id>
 #
 # Każde zadanie dostaje własny git worktree obok repo (../tmc-<agent>-<task-id>)
@@ -16,9 +16,15 @@ set -euo pipefail
 
 REPO_ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 PARENT_DIR="$(dirname "$REPO_ROOT")"
+# Prawdziwy katalog .git (gdy skrypt leży w worktree, "$REPO_ROOT/.git" jest plikiem).
+GIT_COMMON_DIR="$(cd "$REPO_ROOT" && cd "$(git rev-parse --git-common-dir)" && pwd)"
 LOG_DIR="${AGENT_LOG_DIR:-$PARENT_DIR/tmc-agent-logs}"
 DEEPSEEK_MODEL="${DEEPSEEK_MODEL:-deepseek/deepseek-chat}"
 AGENT_TIMEOUT="${AGENT_TIMEOUT:-3600}"
+# Gałąź bazowa nowego zadania (np. origin/<gałąź PR>, gdy zadanie zależy od nie scalonego PR).
+AGENT_BASE_REF="${AGENT_BASE_REF:-origin/main}"
+# Cline odmawia pracy w folderze, którego nie oznaczono jako zaufany; worktree są nasze.
+export CLINE_TRUST_WORKSPACE=1
 
 usage() {
   sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
@@ -48,11 +54,12 @@ rules_preamble() {
 Pracujesz w repo TMC Studio w osobnym git worktree, na już utworzonej gałęzi.
 Zanim zaczniesz, przeczytaj AGENTS.md i CLAUDE.md. Ich niezmienniki i Definition of Done obowiązują Ciebie.
 Zasady tej sesji:
-- Nie zmieniaj gałęzi, nie rób rebase ani force-push, nie pushuj (push robi koordynator).
+- Nie zmieniaj gałęzi, nie rób rebase ani force-push, nie commituj i nie pushuj: zostaw zmiany w plikach,
+  commit i push robi koordynator (sandbox i tak blokuje zapis do .git).
 - Nie ruszaj supabase/migrations, netlify/functions, płatności i auth, chyba że zadanie wprost o to prosi.
 - Każdy nowy tekst w packages/ui/src/locales/{en,pl,es}.ts albo w plikach site.ts danej strony.
 - Przed końcem uruchom testy, typecheck i lint dla pakietów, które zmieniasz, i popraw błędy.
-- Commituj w konwencji Conventional Commits (feat:, fix:, docs: ...).
+- W raporcie podaj proponowany opis commita w konwencji Conventional Commits (feat:, fix:, docs: ...).
 - Na koniec wypisz krótki raport: co zrobione, jakie polecenia testów i ich wynik, co zostało.
 
 Zadanie:
@@ -76,8 +83,8 @@ cmd_run() {
     exit 1
   fi
 
-  git -C "$REPO_ROOT" fetch --quiet origin main
-  git -C "$REPO_ROOT" worktree add --quiet -b "$branch" "$wt" origin/main
+  git -C "$REPO_ROOT" fetch --quiet origin
+  git -C "$REPO_ROOT" worktree add --quiet -b "$branch" "$wt" "$AGENT_BASE_REF"
   if [[ "${AGENT_SKIP_INSTALL:-0}" != 1 ]]; then
     (cd "$wt" && pnpm install --frozen-lockfile --silent) >>"$log" 2>&1 || {
       echo "pnpm install nie przeszedł, szczegóły: $log" >&2
@@ -93,8 +100,8 @@ cmd_run() {
   case "$agent" in
     codex)
       # Logowanie ChatGPT z `codex login`, więc liczy się do abonamentu.
-      # --add-dir: worktree trzyma metadane gita w .git głównego repo, bez tego commit pada.
-      runner=(codex exec --sandbox workspace-write --add-dir "$REPO_ROOT/.git"
+      # --add-dir: worktree trzyma metadane gita we wspólnym .git, bez tego commit pada.
+      runner=(codex exec --sandbox workspace-write --add-dir "$GIT_COMMON_DIR"
         -o "$LOG_DIR/$agent-$task.report.md" -)
       ;;
     deepseek)
@@ -140,7 +147,7 @@ cmd_status() {
     local wt commits="-"
     wt="$(worktree_path "$agent" "$task")"
     if [[ -d "$wt" ]]; then
-      commits="$(git -C "$wt" rev-list --count origin/main..HEAD 2>/dev/null || echo '?')"
+      commits="$(git -C "$wt" rev-list --count origin/main..HEAD 2>/dev/null || echo '?'), zmienione pliki: $(git -C "$wt" status --porcelain | wc -l | tr -d ' ')"
     fi
     printf '%-9s %-28s %-18s commity: %s\n' "$agent" "$task" "$state" "$commits"
   done
@@ -156,13 +163,20 @@ cmd_log() {
 cmd_push() {
   check_agent "$1"
   check_task_id "$2"
-  local wt branch
+  local wt branch msg
   wt="$(worktree_path "$1" "$2")"
   branch="$(branch_name "$1" "$2")"
+  msg="${3:-chore(agent): $1 $2}"
+  # Agenci pracują w sandboksie bez zapisu do .git, więc commit robi ten krok (poza sandboksem).
   if [[ -n "$(git -C "$wt" status --porcelain)" ]]; then
-    echo "Uwaga: w $wt są niezacommitowane zmiany, nie pushuję." >&2
+    git -C "$wt" add -A
+    git -C "$wt" commit --quiet -m "$msg"
+  fi
+  if [[ "$(git -C "$wt" rev-list --count origin/main..HEAD)" == 0 ]]; then
+    echo "Brak zmian na $branch, nic do wypchnięcia." >&2
     exit 1
   fi
+  git -C "$wt" diff --stat origin/main...HEAD
   git -C "$wt" push -u origin "$branch"
   echo "PR: https://github.com/kryrub3120/tmc_studio/compare/main...$branch?expand=1"
 }
@@ -182,7 +196,7 @@ case "$1" in
   run) [[ $# -eq 4 ]] || usage; cmd_run "$2" "$3" "$4" ;;
   status) cmd_status ;;
   log) [[ $# -eq 3 ]] || usage; cmd_log "$2" "$3" ;;
-  push) [[ $# -eq 3 ]] || usage; cmd_push "$2" "$3" ;;
+  push) [[ $# -eq 3 || $# -eq 4 ]] || usage; cmd_push "$2" "$3" "${4:-}" ;;
   clean) [[ $# -eq 3 ]] || usage; cmd_clean "$2" "$3" ;;
   *) usage ;;
 esac
