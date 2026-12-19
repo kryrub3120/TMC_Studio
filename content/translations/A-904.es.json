@@ -1,0 +1,74 @@
+{
+  "code": "A-904",
+  "locale": "es",
+  "title": "Ejemplo: Saque de banda alto – saque largo al primer palo",
+  "summary": "Un saque largo al área para prolongar en el primer palo y rematar en el segundo.",
+  "description": "1) El 9 va al primer palo y arrastra a un defensor. 2) El 2 saca largo y tenso al primer palo. 3) El 9 prolonga de cabeza hacia el segundo palo. 4) El 11 ataca el balón en el segundo palo. 5) El 11 remata. 6) El 6 recoge la segunda jugada fuera del área.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "El 9 va al primer palo y arrastra a un defensor."
+    },
+    {
+      "n": 2,
+      "body": "El 2 saca largo y tenso al primer palo."
+    },
+    {
+      "n": 3,
+      "body": "El 9 prolonga de cabeza hacia el segundo palo."
+    },
+    {
+      "n": 4,
+      "body": "El 11 ataca el balón en el segundo palo."
+    },
+    {
+      "n": 5,
+      "body": "El 11 remata."
+    },
+    {
+      "n": 6,
+      "body": "El 6 recoge la segunda jugada fuera del área."
+    }
+  ],
+  "setup": "2 – saca (saque largo); 9 – primer palo, a 9 m de la portería; 5 – centro del área pequeña; 11 – segundo palo; 10 – a 18 m de la portería; 6 – segunda jugada",
+  "roles": [
+    {
+      "no": "2",
+      "task": "saca (saque largo)"
+    },
+    {
+      "no": "9",
+      "task": "primer palo, a 9 m de la portería"
+    },
+    {
+      "no": "5",
+      "task": "centro del área pequeña"
+    },
+    {
+      "no": "11",
+      "task": "segundo palo"
+    },
+    {
+      "no": "10",
+      "task": "a 18 m de la portería"
+    },
+    {
+      "no": "6",
+      "task": "segunda jugada"
+    }
+  ],
+  "signal": "El que saca seca el balón con una toalla",
+  "safety": "El 6 y el 10 aseguran la segunda jugada; el 2 se queda cerca de la línea",
+  "variants": [
+    "si el portero sale, saque a la espalda del 5, al centro del área pequeña",
+    "si el primer palo está tapado, saque al 10 a la altura del punto de penalti"
+  ],
+  "coaching_points": [
+    "saque tenso y rápido, no bombeado",
+    "el 9 ataca el balón por delante del defensor, no espera"
+  ],
+  "mistakes": [
+    "todos corren a portería, nadie a la segunda jugada",
+    "saque bombeado: defensores y portero tienen tiempo de salir"
+  ]
+}

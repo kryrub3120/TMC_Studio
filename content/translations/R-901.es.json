@@ -1,0 +1,27 @@
+{
+  "code": "R-901",
+  "locale": "es",
+  "title": "Ejemplo: Rondo 4v1 de calentamiento",
+  "summary": "Cuatro jugadores en los lados de un cuadrado conservan el balón ante un defensor. Un inicio de sesión sencillo y con ritmo.",
+  "description": "Cuatro jugadores en los lados de un cuadrado conservan el balón y un defensor en el centro intenta robarlo. Tras el robo, el defensor cambia con el jugador que perdió el balón.",
+  "area": "8×8 m (los más pequeños: 10×10 m)",
+  "equipment": "4 conos, 1 balón, petos para el defensor",
+  "duration_note": "3 × 2 min / 30 s de descanso",
+  "coaching_points": [
+    "recibir con el pie más alejado del defensor",
+    "moverse tras el pase para abrir línea de pase",
+    "pase raso, fuerte y preciso"
+  ],
+  "mistakes": [
+    "quedarse en la esquina sin línea de pase",
+    "recibir hacia el defensor"
+  ],
+  "easier": [
+    "cuadrado más grande",
+    "toques libres"
+  ],
+  "harder": [
+    "máximo 2 toques",
+    "punto por un pase entre las piernas del defensor"
+  ]
+}

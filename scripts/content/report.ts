@@ -2,7 +2,7 @@ import {
   inspectDrillRow, missingTranslationFields, TRANSLATION_LOCALES,
   type DrillTranslationFile, type Library, type SheetRow,
 } from '@tmc/content';
-import { polishSource, projectId } from './input.ts';
+import { boardFilePath, polishSource, projectId } from './input.ts';
 
 export function renderReport(
   sheets: readonly { library: Library; rows: SheetRow[] }[],
@@ -38,7 +38,7 @@ export function renderReport(
         }
       }
       try {
-        projectId(row.diagram ?? '');
+        if (!boardFilePath(row.diagram ?? '')) projectId(row.diagram ?? '');
       } catch {
         gaps.add('Link lub UUID diagramu TMC');
       }

@@ -1,0 +1,27 @@
+{
+  "code": "R-903",
+  "locale": "en",
+  "title": "Sample: 4v4+3 positional rondo",
+  "summary": "A positional rondo for playing out of pressure: four outside players and three neutrals against four pressing defenders.",
+  "description": "Four players on the sides of a rectangle and three neutrals in the middle keep the ball against four defenders. The team in possession scores by moving the ball from one short side to the other through a neutral.",
+  "area": "16×12 m",
+  "equipment": "4 cones, bibs in 3 colours, spare balls",
+  "duration_note": "4 × 4 min / 1.5 min rest",
+  "coaching_points": [
+    "outside players stay wide to stretch the press",
+    "the neutral receives half-turned, ready to play forward",
+    "a third player is always ready for the lay-off"
+  ],
+  "mistakes": [
+    "all neutrals in one line",
+    "passing to a neutral who is marked from behind"
+  ],
+  "easier": [
+    "five neutrals",
+    "defenders may only win the ball in the middle"
+  ],
+  "harder": [
+    "neutrals play first time",
+    "teams swap roles after every regain"
+  ]
+}

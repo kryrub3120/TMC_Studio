@@ -1,0 +1,27 @@
+{
+  "code": "R-902",
+  "locale": "en",
+  "title": "Sample: 4+1v2 rondo with a central joker",
+  "summary": "Four outside players and a joker in the middle play against two defenders; a pass through the middle scores a point.",
+  "description": "Four players on the sides and a joker in the middle play against two defenders. A pass to the joker between the defenders scores a point. Whoever loses the ball becomes a defender.",
+  "area": "12×12 m",
+  "equipment": "4 cones, 2 balls, bibs in 3 colours",
+  "duration_note": "4 × 3 min / 1 min rest",
+  "coaching_points": [
+    "the joker positions himself in the gap between the defenders",
+    "the player on the ball looks inside first",
+    "after a pass to the joker give him an option at once"
+  ],
+  "mistakes": [
+    "the joker hides behind a defender",
+    "passing only around the outside, no attempts through the middle"
+  ],
+  "easier": [
+    "joker plays without pressure",
+    "3 touches"
+  ],
+  "harder": [
+    "joker has only 1 touch",
+    "a point only for a first-time pass back out after the joker"
+  ]
+}

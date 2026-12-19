@@ -1,0 +1,501 @@
+{
+  "version": "1.0.0",
+  "name": "PRZYKŁAD R-903 – Rondo pozycyjne 4v4+3",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "currentStepIndex": 0,
+  "steps": [
+    {
+      "id": "R-903-step-1",
+      "name": "Ustawienie",
+      "elements": [
+        {
+          "id": "z",
+          "type": "zone",
+          "shape": "rect",
+          "position": {
+            "x": 100,
+            "y": 160
+          },
+          "width": 480,
+          "height": 360,
+          "fillColor": "#ffffff",
+          "opacity": 0.08,
+          "borderStyle": "dashed",
+          "borderColor": "#ffffff",
+          "borderWidth": 2
+        },
+        {
+          "id": "k-c1",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 100,
+            "y": 160
+          }
+        },
+        {
+          "id": "k-c2",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 580,
+            "y": 160
+          }
+        },
+        {
+          "id": "k-c3",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 580,
+            "y": 520
+          }
+        },
+        {
+          "id": "k-c4",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 100,
+            "y": 520
+          }
+        },
+        {
+          "id": "a1",
+          "type": "player",
+          "team": "home",
+          "number": 4,
+          "position": {
+            "x": 100,
+            "y": 340
+          }
+        },
+        {
+          "id": "a2",
+          "type": "player",
+          "team": "home",
+          "number": 8,
+          "position": {
+            "x": 340,
+            "y": 160
+          }
+        },
+        {
+          "id": "a3",
+          "type": "player",
+          "team": "home",
+          "number": 9,
+          "position": {
+            "x": 580,
+            "y": 340
+          }
+        },
+        {
+          "id": "a4",
+          "type": "player",
+          "team": "home",
+          "number": 6,
+          "position": {
+            "x": 340,
+            "y": 520
+          }
+        },
+        {
+          "id": "n1",
+          "type": "player",
+          "team": "team3",
+          "number": 1,
+          "position": {
+            "x": 340,
+            "y": 340
+          },
+          "label": "N"
+        },
+        {
+          "id": "n2",
+          "type": "player",
+          "team": "team3",
+          "number": 2,
+          "position": {
+            "x": 220,
+            "y": 250
+          },
+          "label": "N"
+        },
+        {
+          "id": "n3",
+          "type": "player",
+          "team": "team3",
+          "number": 3,
+          "position": {
+            "x": 460,
+            "y": 430
+          },
+          "label": "N"
+        },
+        {
+          "id": "d1",
+          "type": "player",
+          "team": "away",
+          "number": 5,
+          "position": {
+            "x": 250,
+            "y": 330
+          }
+        },
+        {
+          "id": "d2",
+          "type": "player",
+          "team": "away",
+          "number": 7,
+          "position": {
+            "x": 430,
+            "y": 300
+          }
+        },
+        {
+          "id": "d3",
+          "type": "player",
+          "team": "away",
+          "number": 10,
+          "position": {
+            "x": 300,
+            "y": 440
+          }
+        },
+        {
+          "id": "d4",
+          "type": "player",
+          "team": "away",
+          "number": 11,
+          "position": {
+            "x": 420,
+            "y": 220
+          }
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 115,
+            "y": 355
+          }
+        }
+      ],
+      "duration": 0.8
+    },
+    {
+      "id": "R-903-step-2",
+      "name": "Wyjście spod pressingu",
+      "elements": [
+        {
+          "id": "z",
+          "type": "zone",
+          "shape": "rect",
+          "position": {
+            "x": 100,
+            "y": 160
+          },
+          "width": 480,
+          "height": 360,
+          "fillColor": "#ffffff",
+          "opacity": 0.08,
+          "borderStyle": "dashed",
+          "borderColor": "#ffffff",
+          "borderWidth": 2
+        },
+        {
+          "id": "k-c1",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 100,
+            "y": 160
+          }
+        },
+        {
+          "id": "k-c2",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 580,
+            "y": 160
+          }
+        },
+        {
+          "id": "k-c3",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 580,
+            "y": 520
+          }
+        },
+        {
+          "id": "k-c4",
+          "type": "equipment",
+          "equipmentType": "cone",
+          "variant": "standard",
+          "rotation": 0,
+          "color": "#f97316",
+          "scale": 1,
+          "position": {
+            "x": 100,
+            "y": 520
+          }
+        },
+        {
+          "id": "a1",
+          "type": "player",
+          "team": "home",
+          "number": 4,
+          "position": {
+            "x": 100,
+            "y": 340
+          }
+        },
+        {
+          "id": "a2",
+          "type": "player",
+          "team": "home",
+          "number": 8,
+          "position": {
+            "x": 340,
+            "y": 160
+          }
+        },
+        {
+          "id": "a3",
+          "type": "player",
+          "team": "home",
+          "number": 9,
+          "position": {
+            "x": 580,
+            "y": 340
+          }
+        },
+        {
+          "id": "a4",
+          "type": "player",
+          "team": "home",
+          "number": 6,
+          "position": {
+            "x": 340,
+            "y": 520
+          }
+        },
+        {
+          "id": "n1",
+          "type": "player",
+          "team": "team3",
+          "number": 1,
+          "position": {
+            "x": 340,
+            "y": 340
+          },
+          "label": "N"
+        },
+        {
+          "id": "n2",
+          "type": "player",
+          "team": "team3",
+          "number": 2,
+          "position": {
+            "x": 220,
+            "y": 250
+          },
+          "label": "N"
+        },
+        {
+          "id": "n3",
+          "type": "player",
+          "team": "team3",
+          "number": 3,
+          "position": {
+            "x": 460,
+            "y": 430
+          },
+          "label": "N"
+        },
+        {
+          "id": "d1",
+          "type": "player",
+          "team": "away",
+          "number": 5,
+          "position": {
+            "x": 250,
+            "y": 330
+          }
+        },
+        {
+          "id": "d2",
+          "type": "player",
+          "team": "away",
+          "number": 7,
+          "position": {
+            "x": 430,
+            "y": 300
+          }
+        },
+        {
+          "id": "d3",
+          "type": "player",
+          "team": "away",
+          "number": 10,
+          "position": {
+            "x": 300,
+            "y": 440
+          }
+        },
+        {
+          "id": "d4",
+          "type": "player",
+          "team": "away",
+          "number": 11,
+          "position": {
+            "x": 420,
+            "y": 220
+          }
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 565,
+            "y": 330
+          }
+        },
+        {
+          "id": "p1",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 115,
+            "y": 340
+          },
+          "endPoint": {
+            "x": 325,
+            "y": 340
+          },
+          "number": 1,
+          "showNumber": true
+        },
+        {
+          "id": "p2",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 355,
+            "y": 340
+          },
+          "endPoint": {
+            "x": 565,
+            "y": 335
+          },
+          "number": 2,
+          "showNumber": true
+        },
+        {
+          "id": "r1",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 250,
+            "y": 330
+          },
+          "endPoint": {
+            "x": 310,
+            "y": 330
+          },
+          "number": 3,
+          "showNumber": true
+        }
+      ],
+      "duration": 0.8
+    }
+  ],
+  "pitchConfig": {
+    "width": 600,
+    "height": 600,
+    "padding": 40,
+    "gridSize": 10
+  },
+  "pitchSettings": {
+    "theme": "grass",
+    "primaryColor": "#2d8a3e",
+    "stripeColor": "#268735",
+    "lineColor": "rgba(255, 255, 255, 0.85)",
+    "showStripes": true,
+    "orientation": "landscape",
+    "view": "plain",
+    "lines": {
+      "showOutline": false,
+      "showCenterLine": false,
+      "showCenterCircle": false,
+      "showPenaltyAreas": false,
+      "showGoalAreas": false,
+      "showCornerArcs": false,
+      "showPenaltySpots": false,
+      "showGoals": false
+    }
+  },
+  "teamSettings": {
+    "home": {
+      "name": "Team 1",
+      "primaryColor": "#ef4444",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#fbbf24"
+    },
+    "away": {
+      "name": "Team 2",
+      "primaryColor": "#3b82f6",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#f97316"
+    },
+    "team3": {
+      "name": "Team 3",
+      "primaryColor": "#22c55e",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#ec4899"
+    },
+    "team4": {
+      "name": "Team 4",
+      "primaryColor": "#f97316",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#06b6d4"
+    }
+  },
+  "playerDefaults": {
+    "autoNumber": false,
+    "numberOffset": 0
+  }
+}

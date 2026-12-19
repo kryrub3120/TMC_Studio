@@ -1,0 +1,62 @@
+{
+  "code": "A-903",
+  "locale": "es",
+  "title": "Ejemplo: Saque de banda en el tercio medio – cambio de orientación rápido",
+  "summary": "Aprovecha el saque para atraer al rival a la banda y cambia rápido al lado libre.",
+  "description": "1) El 6 se mete por dentro y se abre para el saque. 2) El 2 saca al 6. 3) El 6 juega de primeras con el 4. 4) El 4 cambia de orientación con un pase largo al 3.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "El 6 se mete por dentro y se abre para el saque."
+    },
+    {
+      "n": 2,
+      "body": "El 2 saca al 6."
+    },
+    {
+      "n": 3,
+      "body": "El 6 juega de primeras con el 4."
+    },
+    {
+      "n": 4,
+      "body": "El 4 cambia de orientación con un pase largo al 3."
+    }
+  ],
+  "setup": "2 – saca; 7 – en la banda, 6 m más arriba; 6 – 10 m hacia dentro; 4 – centro del campo, a 25 m de la línea; 3 – abierto en el lado contrario",
+  "roles": [
+    {
+      "no": "2",
+      "task": "saca"
+    },
+    {
+      "no": "7",
+      "task": "en la banda, 6 m más arriba"
+    },
+    {
+      "no": "6",
+      "task": "10 m hacia dentro"
+    },
+    {
+      "no": "4",
+      "task": "centro del campo, a 25 m de la línea"
+    },
+    {
+      "no": "3",
+      "task": "abierto en el lado contrario"
+    }
+  ],
+  "signal": "El 4 grita «cambio»",
+  "safety": "El 7 y el 2 se quedan cerca de la banda por si hay pérdida",
+  "variants": [
+    "si el 4 está presionado, el 6 juega con el 2 cuando entra al campo",
+    "si el rival basculea despacio, el 4 conduce y juega más tarde"
+  ],
+  "coaching_points": [
+    "el rival ha basculado hacia el saque: el lado contrario está libre",
+    "el 4 recibe orientado hacia el 3"
+  ],
+  "mistakes": [
+    "sacar a la aglomeración junto a la línea en lugar de hacia dentro",
+    "cambio demasiado lento: el rival tiene tiempo de bascular"
+  ]
+}

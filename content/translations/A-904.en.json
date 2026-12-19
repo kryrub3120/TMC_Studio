@@ -1,0 +1,74 @@
+{
+  "code": "A-904",
+  "locale": "en",
+  "title": "Sample: High throw-in – long throw to the near post",
+  "summary": "A long throw into the box for a near-post flick-on and a far-post finish.",
+  "description": "1) 9 runs to the near post, dragging a defender. 2) 2 throws long and flat to the near post. 3) 9 flicks the ball on with his head towards the far post. 4) 11 attacks the ball at the far post. 5) 11 shoots. 6) 6 collects the second ball outside the box.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "9 runs to the near post, dragging a defender."
+    },
+    {
+      "n": 2,
+      "body": "2 throws long and flat to the near post."
+    },
+    {
+      "n": 3,
+      "body": "9 flicks the ball on with his head towards the far post."
+    },
+    {
+      "n": 4,
+      "body": "11 attacks the ball at the far post."
+    },
+    {
+      "n": 5,
+      "body": "11 shoots."
+    },
+    {
+      "n": 6,
+      "body": "6 collects the second ball outside the box."
+    }
+  ],
+  "setup": "2 – thrower (long throw); 9 – near post, 9 m from goal; 5 – middle of the six-yard box; 11 – far post; 10 – 18 m from goal; 6 – second ball",
+  "roles": [
+    {
+      "no": "2",
+      "task": "thrower (long throw)"
+    },
+    {
+      "no": "9",
+      "task": "near post, 9 m from goal"
+    },
+    {
+      "no": "5",
+      "task": "middle of the six-yard box"
+    },
+    {
+      "no": "11",
+      "task": "far post"
+    },
+    {
+      "no": "10",
+      "task": "18 m from goal"
+    },
+    {
+      "no": "6",
+      "task": "second ball"
+    }
+  ],
+  "signal": "The thrower dries the ball with a towel",
+  "safety": "6 and 10 secure the second ball; 2 stays near the line",
+  "variants": [
+    "if the goalkeeper comes out, throw behind 5 into the middle of the six-yard box",
+    "if the near post is blocked, throw to 10 level with the penalty spot"
+  ],
+  "coaching_points": [
+    "a flat, fast throw, not a looping one",
+    "9 attacks the ball in front of the defender, does not wait"
+  ],
+  "mistakes": [
+    "everyone runs at goal, nobody for the second ball",
+    "a looping throw – defenders and the goalkeeper have time to come out"
+  ]
+}

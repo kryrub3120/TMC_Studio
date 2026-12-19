@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildRedirects, buildRobots, buildSitemap } from '../scripts/seo.mjs';
 import { buildSeoHead } from '../scripts/prerender.mjs';
+import { isSampleDrill } from '../scripts/drill-pages.mjs';
 import { getPrerenderPages } from './render';
 import { pathForRoute, PRIVATE_PATHS } from './routes';
 import { SITE_LANGUAGES } from './types';
@@ -49,6 +50,21 @@ describe('build metadata', () => {
     expect(polish).toContain('hreflang="en" href="https://rondopedia.com/rondos/keep-ball/"');
     expect(polish).toContain('hreflang="x-default" href="https://rondopedia.com/rondos/keep-ball/"');
     expect(polish).not.toContain('hreflang="es"');
+  });
+
+  it('keeps sample drill pages out of the sitemap and search engines', () => {
+    const [en, pl] = getPrerenderPages(site, [{
+      en: { route: { name: 'rondo', slug: 'sample-rondo' }, title: 'Sample', description: 'Sample', noindex: true },
+      pl: { route: { name: 'rondo', slug: 'przyklad-rondo' }, title: 'Przykład', description: 'Przykład', noindex: true },
+    }]).filter((page) => page.route.name === 'rondo');
+    expect(isSampleDrill('R-901')).toBe(true);
+    expect(isSampleDrill('A-904')).toBe(true);
+    expect(isSampleDrill('R-001')).toBe(false);
+    expect(en.indexable).toBe(false);
+    expect(en).not.toHaveProperty('noindex');
+    expect(pl.alternates).toEqual([]);
+    expect(buildSeoHead(site, pl)).toContain('content="noindex,nofollow"');
+    expect(buildSitemap([en, pl])).not.toContain('<loc>');
   });
 
   it('publishes the pricing page in every language with its own metadata', () => {
