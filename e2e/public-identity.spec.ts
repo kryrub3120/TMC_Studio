@@ -38,3 +38,14 @@ for (const language of ['pl', 'es']) {
     }
   });
 }
+
+test('language switcher does not wrap at 320px in Spanish', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const route of ['', 'pricing', 'privacy']) {
+    await page.goto(`/es/${route}`);
+    const languageSwitcher = page.locator('.tmc-header [role="button"][aria-label="Change language"]');
+    await expect(languageSwitcher).toBeVisible();
+    const textNode = await languageSwitcher.evaluateHandle(el => el.firstChild);
+    expect(await textNode.evaluate(node => node.getClientRects().length)).toBe(1);
+  }
+});
