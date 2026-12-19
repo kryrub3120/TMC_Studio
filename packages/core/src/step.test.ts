@@ -303,12 +303,13 @@ describe('insertStepAt', () => {
     expect(result[2]).toBe(newStep);
   });
 
-  it('handles negative index (prepends)', () => {
+  it('treats a negative index like Array.splice (inserts before the last step)', () => {
     const newStep = createStep([], 'New Step');
     const result = insertStepAt(steps, newStep, -1);
-    
+
     expect(result).toHaveLength(3);
-    expect(result[0]).toStrictEqual(newStep);
+    expect(result[1]).toStrictEqual(newStep);
+    expect(result[2]).toBe(steps[1]);
     // Verify no mutation
     expect(steps).toHaveLength(2);
   });
