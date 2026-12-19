@@ -1,7 +1,7 @@
 import { MissingPitch, pathForRoute, priceFor, type SiteLanguage, type SitePageProps } from '@tmc/site-kit';
 import { Portrait, Research } from './StoreAbout';
 import { ProductLogo, StoreFrame } from './StoreFrame';
-import { aboutCopy, author, career, ebookRoute, CONTACT_EMAIL, storeCopy, STUDIO_URL, tools } from './site';
+import { aboutCopy, author, career, ebookRoute, CONTACT_EMAIL, storeCopy, studioUrl, tools } from './site';
 
 function Pitch({ theme }: { theme: (typeof tools)[number]['theme'] }) {
   return (
@@ -67,7 +67,7 @@ export function StoreHome({ site, language }: SitePageProps) {
             <h1>{copy.heroLines[0]} <br />{copy.heroLines[1]}</h1>
             <p className="store-hero-intro">{copy.intro}</p>
             <div className="store-actions">
-              <a className="kit-button kit-button-brand" href={STUDIO_URL}>{copy.signup}</a>
+              <a className="kit-button kit-button-brand" href={studioUrl(language)}>{copy.signup}</a>
               <a className="kit-button store-outline" href={aboutPath}>{copy.byline}</a>
             </div>
             <p className="store-byline"><span aria-hidden="true">KR</span>
