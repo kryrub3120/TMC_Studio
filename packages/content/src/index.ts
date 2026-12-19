@@ -102,7 +102,7 @@ export {
   parseSteps,
 } from './sheet-fields.js';
 export type { DictionaryLookup, SheetRole, SheetStep } from './sheet-fields.js';
-export { parseDrillRow } from './sheet-row.js';
+export { inspectDrillRow, parseDrillRow } from './sheet-row.js';
 export type { DrillRowResult, ParsedDrillRow, SheetIssue, SheetRow } from './sheet-row.js';
 export { missingTranslationFields, TRANSLATION_LOCALES, validateTranslationFile } from './translations.js';
 export type { DrillSourceText, DrillTranslationFile, TranslationLocale } from './translations.js';

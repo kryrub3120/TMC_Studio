@@ -4,8 +4,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { renderBoardSvg } from '@tmc/board-svg';
 import { renderBoardOgPng } from '@tmc/board-svg/node';
 import { validateBoardDocument, type BoardDocument } from '@tmc/core';
-import type { Database, DrillTranslationFile, ParsedDrillRow, SheetRow, TablesInsert } from '@tmc/content';
-import { localizedDrill, projectId } from './input.ts';
+import type { Database, DrillTranslationFile, Json, ParsedDrillRow, SheetRow, TablesInsert } from '@tmc/content';
+import { boardFilePath, localizedDrill, projectId, readBoardFile } from './input.ts';
 
 type Client = SupabaseClient<Database>;
 type DatabaseResult<T> = { data: T; error: { message: string; code?: string } | null };
@@ -40,7 +40,8 @@ export async function planRow(
   const oldContents = old
     ? await readResult('Treści ćwiczenia', db.from('drill_contents').select('*').eq('drill_id', old.id))
     : [];
-  const sourceId = row.diagram ? projectId(row.diagram) : null;
+  const boardFile = row.diagram ? boardFilePath(row.diagram) : null;
+  const sourceId = row.diagram && !boardFile ? projectId(row.diagram) : null;
   const access = row.access ?? old?.access ?? 'free';
   const premium = access === 'premium';
   const downgrade = old?.access === 'free' && premium;
@@ -49,9 +50,12 @@ export async function planRow(
   let svg: string | undefined;
   let thumb: string | null = null;
   const warnings: string[] = [];
-  if (sourceId) {
-    const project = await readResult('Projekt TMC Studio', db.from('projects')
-      .select('document').eq('id', sourceId).maybeSingle());
+  if (sourceId || boardFile) {
+    // Sample drills keep their board in the repository instead of a TMC Studio project.
+    const project = boardFile
+      ? { document: await readBoardFile(boardFile) as Json }
+      : await readResult('Projekt TMC Studio', db.from('projects')
+        .select('document').eq('id', sourceId ?? '').maybeSingle());
     document = project?.document ?? null;
     const validation = validateBoardDocument(document);
     if (!project || !validation.ok) {

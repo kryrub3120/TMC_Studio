@@ -346,6 +346,26 @@ export async function resetPasswordForEmail(email: string) {
   return data;
 }
 
+/**
+ * Send a one-time sign-in link. Accounts created on Rondopedia / Throwinpedia
+ * use this link and have no password. The link returns to /auth/callback,
+ * which exchanges the PKCE code; a pending content import resumes on /board.
+ */
+export async function signInWithEmailLink(email: string) {
+  if (!supabase) throw new Error('Supabase not configured');
+
+  const { data, error } = await supabase.auth.signInWithOtp({
+    email,
+    options: {
+      data: { locale: getAuthEmailLocale() },
+      emailRedirectTo: buildLocalizedAuthUrl('/auth/callback'),
+    },
+  });
+
+  if (error) throw error;
+  return data;
+}
+
 /** Resend confirmation email after signUp. */
 export async function resendConfirmationEmail(email: string) {
   if (!supabase) throw new Error('Supabase not configured');

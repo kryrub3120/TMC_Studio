@@ -15,11 +15,67 @@ import { loadDrillPages } from './drill-pages.mjs';
 import { writeLibraryIndexes } from './library-index.mjs';
 import { loadSlugAliases } from './slug-aliases.mjs';
 import { loadBlogPosts } from './blog-posts.mjs';
+import { renderShareImage, SHARE_IMAGE } from './share-image.mjs';
 import { buildRssFeed } from './rss.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const OG_LOCALES = { en: 'en_US', pl: 'pl_PL', es: 'es_ES' };
+
+function structuredData(site, page) {
+  const publisher = {
+    '@type': 'Organization', '@id': 'https://tacticsmadeclear.store/#organization',
+    name: 'Tactics Made Clear', url: 'https://tacticsmadeclear.store/',
+  };
+  if (page.route.name === 'home') {
+    return { '@graph': [publisher, {
+      '@type': 'WebSite', name: site.name, url: `https://${site.domain}/`,
+      publisher: { '@id': publisher['@id'] },
+    }] };
+  }
+  const localized = { url: page.canonical, inLanguage: page.language };
+  const faq = page.route.name === 'faq' ? site.copy[page.language].faq : undefined;
+  if (faq) {
+    return {
+      '@type': 'FAQPage', ...localized, name: faq.title,
+      mainEntity: faq.sections.flatMap((section) => section.items).map(({ question, answer }) => ({
+        '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    };
+  }
+  if (page.interactive?.name === 'drill') {
+    // Only public translation fields belong here, never the full drill or its assets.
+    const { text, access } = page.interactive.data;
+    return {
+      '@type': 'LearningResource', ...localized, name: text.title,
+      description: text.summary, isAccessibleForFree: access === 'free',
+    };
+  }
+  if (page.route.name === 'article' && page.article) {
+    return {
+      '@type': 'Article', ...localized, headline: page.article.headline,
+      description: page.description, datePublished: page.publishedTime,
+      image: page.image && new URL(page.image, `https://${site.domain}`).href,
+      author: { '@type': 'Person', name: page.article.author }, publisher,
+    };
+  }
+}
+
+function jsonLdScript(site, page) {
+  const data = structuredData(site, page);
+  if (!data) return '';
+  const json = JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c');
+  return `<script type="application/ld+json">${json}</script>`;
+}
+
+function shareTags(site, image) {
+  const url = new URL(image || SHARE_IMAGE.path, `https://${site.domain}`);
+  const dimensions = image ? '' : `
+    <meta property="og:image:width" content="${SHARE_IMAGE.width}" />
+    <meta property="og:image:height" content="${SHARE_IMAGE.height}" />`;
+  return `<meta property="og:image" content="${escapeHtml(url.href)}" />${dimensions}
+    <meta name="twitter:card" content="summary_large_image" />`;
+}
 
 export function buildSeoHead(site, page) {
   const canonical = escapeHtml(page.canonical);
@@ -43,9 +99,9 @@ export function buildSeoHead(site, page) {
     <meta property="og:description" content="${escapeHtml(page.description)}" />
     <meta property="og:site_name" content="${escapeHtml(site.name)}" />
     <meta property="og:locale" content="${OG_LOCALES[page.language]}" />
-    ${page.image ? `<meta property="og:image" content="${escapeHtml(page.image)}" />` : ''}
+    ${shareTags(site, page.image)}
     ${isArticle && page.publishedTime ? `<meta property="article:published_time" content="${escapeHtml(page.publishedTime)}" />` : ''}
-    <meta name="twitter:card" content="${page.image ? 'summary_large_image' : 'summary'}" />
+    ${jsonLdScript(site, page)}
     <!-- site-seo-end -->`;
 }
 
@@ -63,6 +119,7 @@ export async function prerender(appDirUrl, { library, blog, drillPages: includeD
     PRIVATE_PATHS, pageTranslations = [], buildBlogPages, blogFeedPath, postsForFeed, parseBlogPost,
   } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
+  await writeFile(join(distDir, SHARE_IMAGE.path), await renderShareImage(site));
   const indexes = library ? await writeLibraryIndexes(distDir, library, SITE_LANGUAGES) : undefined;
   const { entries: loadedPages = [], updates = {} } = loadPages ? await loadPages({ indexes }) : {};
   const staticPages = pageTranslations.map((group) => Object.fromEntries(
@@ -75,9 +132,15 @@ export async function prerender(appDirUrl, { library, blog, drillPages: includeD
     : [];
   const pages = getPrerenderPages(site, [...staticPages, ...loadedPages, ...drillPages, ...blogPages]);
   const knownPaths = new Set(['/404.html']);
-  const aliases = pages.some(({ route }) => route.name === 'rondo' || route.name === 'throwIn')
+  const drillAliases = pages.some(({ route }) => route.name === 'rondo' || route.name === 'throwIn')
     ? await loadSlugAliases(site)
     : [];
+  // A renamed article keeps its old address alive: the frontmatter lists the
+  // slugs it was published under and each one becomes a 301 to the new page.
+  const blogAliases = blogPosts.flatMap((post) => post.aliases.map((oldSlug) => ({
+    locale: post.language, old_slug: oldSlug, slug: post.slug, route: 'article',
+  })));
+  const aliases = [...drillAliases, ...blogAliases];
   for (const page of pages) {
     if (knownPaths.has(page.path)) throw new Error(`Duplicate prerender path: ${page.path}`);
     knownPaths.add(page.path);
@@ -106,6 +169,7 @@ export async function prerender(appDirUrl, { library, blog, drillPages: includeD
       .replace('<html lang="en">', `<html lang="${language}">`)
       .replace(/<!-- site-seo-start -->[\s\S]*?<!-- site-seo-end -->/, `<!-- site-seo-start -->
     <meta name="robots" content="noindex,nofollow" />
+    ${shareTags(site)}
     <title>${escapeHtml(copy.metaTitle)}</title>
     <meta name="description" content="${escapeHtml(copy.metaDescription)}" />
     <!-- site-seo-end -->`)

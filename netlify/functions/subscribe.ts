@@ -3,7 +3,7 @@ import type { Handler } from '@netlify/functions';
 import { getCorsHeaders, handlePreflight } from './_cors';
 import { checkRateLimit } from './_rateLimit';
 import { isEmailLanguage, sendTransactionalEmail } from './_postmark';
-import { functions, hash, list, subscribers, unsubscribeUrl } from './_subscriptions';
+import { confirmationUrl, hash, list, subscribers, unsubscribeUrl } from './_subscriptions';
 
 export const handler: Handler = async event => {
   const cors = getCorsHeaders(event.headers.origin);
@@ -42,7 +42,7 @@ export const handler: Handler = async event => {
     const sent = await sendTransactionalEmail({
       to: email, language: locale, site: 'store', template: 'confirm-subscription',
       vars: {
-        confirm_url: functions + 'confirm-subscription?token=' + token + '&lang=' + locale,
+        confirm_url: confirmationUrl(locale, token),
         unsubscribe_url: unsubscribeUrl(email, locale, list, consent_at),
       },
     });

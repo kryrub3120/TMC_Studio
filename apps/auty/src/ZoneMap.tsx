@@ -11,7 +11,7 @@ export function Pitch({ example = false, highlight }: { example?: boolean; highl
       <rect width="200" height="124" fill="#2d8a3e" />
       {[0, 44, 88, 132, 176].map((x) => <rect key={x} x={x} width="22" height="124" fill="#288334" />)}
       {highlight && <rect x={zoneBounds[highlight][0]} y="8" width={zoneBounds[highlight][1] - zoneBounds[highlight][0]}
-        height="108" fill="#2b5bff" fillOpacity=".53" />}
+        height="108" fill="#235bea" fillOpacity=".53" />}
       <g fill="none" stroke="#fff" strokeWidth="1.1" strokeOpacity=".88">
         <rect x="6" y="8" width="188" height="108" />
         <path d="M100 8v108M6 36h26v52H6M194 36h-26v52h26M6 54H2v16h4m188-16h4v16h-4" />
@@ -21,15 +21,15 @@ export function Pitch({ example = false, highlight }: { example?: boolean; highl
       {example && (
         <g stroke="#fff" strokeWidth="1.2">
           <path d="M160 9Q173 24 176 46" fill="none" />
-          <circle cx="160" cy="9" r="4.5" fill="#2b5bff" />
-          <circle cx="176" cy="46" r="4.5" fill="#2b5bff" />
+          <circle cx="160" cy="9" r="4.5" fill="#235bea" />
+          <circle cx="176" cy="46" r="4.5" fill="#235bea" />
         </g>
       )}
     </svg>
   );
 }
 
-export function ZoneMap({ title, direction, hint, names, descriptions, selected, onSelect }: {
+export function ZoneMap({ title, direction, hint, names, descriptions, selected, onSelect, clearLabel, pages }: {
   title: string;
   direction: string;
   hint: string;
@@ -37,6 +37,10 @@ export function ZoneMap({ title, direction, hint, names, descriptions, selected,
   descriptions: readonly string[];
   selected: string;
   onSelect: (zone: PitchZone) => void;
+  /** Shown while a zone is selected; clears the zone filter. */
+  clearLabel?: string;
+  /** Links to the zone pages, kept apart from the filter buttons on the map (T2). */
+  pages?: { label: string; href: (zone: PitchZone) => string };
 }) {
   return (
     <fieldset id="throwin-zones" className="min-w-0">
@@ -49,7 +53,7 @@ export function ZoneMap({ title, direction, hint, names, descriptions, selected,
         <Pitch example />
         <div className="throwin-zones absolute inset-0 grid">
           {pitchZones.map((zone, index) => (
-            <button type="button" key={zone} aria-label={names[index]} aria-pressed={selected === zone}
+            <button type="button" key={zone} aria-pressed={selected === zone}
               aria-describedby="zone-map-hint" onClick={() => onSelect(zone)}
               className="throwin-zone min-w-0 text-left text-white">
               <span className="block w-full break-words px-1 pb-3 text-xs font-extrabold leading-tight sm:px-2 sm:text-sm">
@@ -60,7 +64,23 @@ export function ZoneMap({ title, direction, hint, names, descriptions, selected,
           ))}
         </div>
       </div>
-      <p className="mt-2 text-sm text-muted" id="zone-map-hint">{hint}</p>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted" id="zone-map-hint">{hint}</p>
+        {selected && clearLabel && (
+          <button type="button" className="text-sm font-bold text-accent-text underline underline-offset-4"
+            onClick={() => onSelect(selected as PitchZone)}>{clearLabel}</button>
+        )}
+      </div>
+      {pages && (
+        <nav aria-label={pages.label} className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+          <span className="font-bold">{pages.label}</span>
+          {pitchZones.map((zone, index) => (
+            <a key={zone} href={pages.href(zone)} className="font-semibold text-accent-text underline underline-offset-4">
+              {names[index]}<span aria-hidden="true"> →</span>
+            </a>
+          ))}
+        </nav>
+      )}
     </fieldset>
   );
 }

@@ -30,12 +30,19 @@ export function buildRobots(site, languages, privatePaths) {
 export function buildRedirects(pages, aliases, pathForRoute, languages = ['en', 'pl', 'es']) {
   const existing = new Set(pages.map((page) => page.path));
   const redirects = new Map();
-  for (const { locale, old_slug: oldSlug, slug } of aliases) {
+  for (const { locale, old_slug: oldSlug, slug, route: routeName } of aliases) {
+    // Drill aliases come from the database without a route; blog aliases name
+    // their route because an article slug never collides with a drill slug.
+    const names = routeName ? [routeName] : ['rondo', 'throwIn'];
     const target = pages.find((page) => page.language === locale && page.indexable
-      && ['rondo', 'throwIn'].includes(page.route.name) && page.route.slug === slug);
-    if (!target || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(oldSlug)) continue;
-    const source = pathForRoute(locale, { ...target.route, slug: oldSlug });
-    if (!existing.has(source)) redirects.set(source, target.path);
+      && names.includes(page.route.name) && page.route.slug === slug);
+    if (!target || !isSinglePathSegment(oldSlug)) continue;
+    // Drill slugs are generated ASCII. A blog slug may still carry the
+    // diacritics it was published with, so only path safety is required there.
+    if (!routeName && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(oldSlug)) continue;
+    for (const source of aliasSources(locale, target.route, oldSlug, pathForRoute)) {
+      if (!existing.has(source)) redirects.set(source, target.path);
+    }
   }
   // Language-specific 404 pages: Netlify serves /404.html for unknown paths, so
   // /pl/* and /es/* get their own copy. English stays on the root 404.html.
@@ -49,7 +56,27 @@ export function buildRedirects(pages, aliases, pathForRoute, languages = ['en', 
     return [];
   }).join('');
   const rewrites = pages
-    .filter(({ route }) => ['login', 'account', 'authCallback'].includes(route.name))
+    .filter(({ route }) => ['login', 'account', 'authCallback', 'ebookConfirm'].includes(route.name))
     .map(({ path }) => `${path} ${path}.html 200\n`).join('');
   return rewrites + dynamic + [...redirects].sort().map(([from, to]) => `${from} ${to} ${from.endsWith('/*') ? 404 : 301}\n`).join('');
+}
+
+/** A legacy slug must stay inside one path segment. */
+function isSinglePathSegment(slug) {
+  return Boolean(slug) && !/[/\\?#]/.test(slug) && slug !== '.' && slug !== '..';
+}
+
+/**
+ * Netlify matches the request path after decoding, so a legacy slug with
+ * diacritics is listed both percent-encoded and decoded. Both reach the page.
+ */
+function aliasSources(locale, route, oldSlug, pathForRoute) {
+  const encoded = pathForRoute(locale, { ...route, slug: oldSlug });
+  const sources = new Set([encoded]);
+  try {
+    sources.add(decodeURIComponent(encoded));
+  } catch {
+    // A malformed escape stays only in its encoded form.
+  }
+  return sources;
 }

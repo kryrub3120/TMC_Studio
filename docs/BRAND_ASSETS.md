@@ -217,3 +217,21 @@ convert -background none brand/favicon.svg -define icon:auto-resize=16,32,48 fav
 
 **v1.0 — 2025**
 - Pierwszy system identyfikacji (boisko + strzałka, paleta navy/teal).
+
+---
+
+## 14. Zryw + Razem (identyfikacja 2027, w trakcie wdrażania)
+
+Decyzje: `docs/IDENTITY_A0.md`, plan: `docs/IDENTITY_ROLLOUT.md`. Wzorzec: commit `ada913e`, `brand=6`.
+
+| Zasób | Miejsce | Stan |
+| --- | --- | --- |
+| Symbole 3 produktów (z `symbol(i)` w `ada913e`) | `brand/zryw/` | A2 (VS Code) |
+| Nazwy marek jako krzywe SVG (Barlow Condensed 900 italic, OFL) | `brand/zryw-wordmarks/` | A3 |
+| Favicona Studio: znak na kwadracie `#101D26` | `brand/zryw/favicons/` | A2, podpięcie w S1 |
+
+Kolory: ink `#101D26`, papier `#FCFCF9`. Studio `#ACFA68` (+ `#62D5CB`; na jasnym `#3F7B0A` / `#1F7A72`),
+Rondopedia `#FF572C` (tekst `#AC3212`), Throwinpedia `#235BEA` (tekst `#1748BF`).
+`#ACFA68` na białym ma kontrast 1,26:1, dlatego favicona Studio zawsze stoi na ciemnym kwadracie.
+
+Do czasu S1 obecne logo Studio (sekcje 1–13) zostaje w edytorze, e-mailach, og:image i aplikacji desktop.

@@ -1,0 +1,27 @@
+{
+  "code": "R-901",
+  "locale": "en",
+  "title": "Sample: 4v1 warm-up rondo",
+  "summary": "Four players on the sides of a square keep the ball from one defender. An easy, high-tempo start to the session.",
+  "description": "Four players on the sides of a square keep the ball, one defender in the middle tries to win it. After a regain the defender swaps with the player who lost the ball.",
+  "area": "8×8 m (younger players: 10×10 m)",
+  "equipment": "4 cones, 1 ball, bibs for the defender",
+  "duration_note": "3 × 2 min / 30 s rest",
+  "coaching_points": [
+    "receive with the foot further from the defender",
+    "move after the pass to open a passing angle",
+    "pass along the ground, firm and accurate"
+  ],
+  "mistakes": [
+    "standing in the corner without a passing angle",
+    "receiving towards the defender"
+  ],
+  "easier": [
+    "bigger square",
+    "unlimited touches"
+  ],
+  "harder": [
+    "maximum 2 touches",
+    "a point for a pass through the defender’s legs"
+  ]
+}

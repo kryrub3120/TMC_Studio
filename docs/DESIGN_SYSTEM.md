@@ -432,6 +432,26 @@ const SunIcon: React.FC<{ className?: string }> = ({ className }) => (
 
 ---
 
+## 15a. Identyfikacja Zryw + Razem — warstwa z jawnym włączeniem
+
+Stan: A3 (18.12.2026). Podpięcie do stron: R1 (Rondopedia), T1 (Throwinpedia), S1 (publiczne strony Studio).
+
+- **Plik:** `packages/site-kit/src/identity.css`, import `@tmc/site-kit/identity.css`. `styles.css` go nie importuje,
+  sklep też nie. Test `packages/site-kit/src/identity.test.ts` pilnuje zakresu.
+- **Włączenie:** `<body data-identity="zryw" data-product="rondopedia|throwinpedia">`. Nie na `<html>`, bo prerender
+  podmienia dosłowny `<html lang="en">`.
+- **Typografia:** nagłówki marketingowe z klasą `kit-display` → Anton 400 (SIL OFL 1.1, `@fontsource/anton`,
+  hostowany u nas, `font-display: swap`), wersaliki. Interfejs, formularze, przyciski: Inter bez zmian.
+  Font pobiera się tylko, gdy na stronie jest `.kit-display`; dla polskich znaków dochodzi podzbiór latin-ext.
+- **Nazwa marki:** krzywe SVG z `brand/zryw-wordmarks/`, klasa `kit-brand-lockup` (znak + nazwa), bez fontu.
+- **Kolory:** tokeny `--color-accent*` nadpisane tylko w zakresie `[data-identity="zryw"][data-product=…]`.
+  Murawa, drużyny, diagramy `board-svg`, eksport i wydruk bez zmian (`@media screen`).
+- **Studio (S1):** `apps/web` nie zależy od site-kit. Te same wartości w klasie `.tmc-public` na korzeniu
+  `LandingPage` i `PublicPageShell`, bez zmian w `packages/ui/src/theme/tokens.css`. Akcent `#ACFA68`,
+  tekst akcentu na jasnym `#3F7B0A`.
+- **Zakazane:** `:root`, `.dark`, selektory `body`/`button`/`h1`/`header`/`main`, `#id`, `content:url()` do podmiany
+  logo, style wstrzykiwane w przeglądarce, parametr `?brand`.
+
 ## 16. Adoption Status — Legacy Classes
 
 Niektóre komponenty wciąż używają starych, hardcoded klas Tailwind zamiast tokenów. **Nie naprawiaj tego bez osobnego zadania** — ale bądź świadomy.

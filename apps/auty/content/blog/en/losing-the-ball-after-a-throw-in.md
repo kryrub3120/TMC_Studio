@@ -11,7 +11,7 @@ summary:
   - "Two players always stay behind the line of the ball."
 translations:
   pl: strata-po-aucie
-  es: perder-el-balón-tras-un-saque
+  es: perder-el-balon-tras-un-saque
 ---
 
 ## Why we lose the ball after a throw-in

@@ -33,13 +33,23 @@ export function Wordmark({ site, language, onDark = false }: {
   return (
     <a href={pathForLanguage(language)} aria-label={site.name}
       className="inline-flex min-w-0 items-center gap-2.5 text-xl font-extrabold tracking-tight">
-      <img src={site.logoMark} alt="" width={32} height={32} />
-      <span aria-hidden="true">
-        {site.wordmark[0]}
-        {onDark
-          ? <span className="text-[var(--site-accent-on-dark)]">{site.wordmark[1]}</span>
-          : <span className="text-accent-text">{site.wordmark[1]}</span>}
-      </span>
+      {site.wordmarkSvg ? (
+        <span className="kit-brand-lockup">
+          <img src={site.logoMark} alt="" width={32} height={32} />
+          <img className="kit-brand-wordmark" src={onDark ? site.wordmarkSvg.dark : site.wordmarkSvg.light} alt=""
+            width={site.wordmarkSvg.width} height={site.wordmarkSvg.height} />
+        </span>
+      ) : (
+        <>
+          <img src={site.logoMark} alt="" width={32} height={32} />
+          <span aria-hidden="true">
+            {site.wordmark[0]}
+            {onDark
+              ? <span className="text-[var(--site-accent-on-dark)]">{site.wordmark[1]}</span>
+              : <span className="text-accent-text">{site.wordmark[1]}</span>}
+          </span>
+        </>
+      )}
     </a>
   );
 }
@@ -95,12 +105,13 @@ export function SiteHeader({ site, language, languages, links = [], account, sea
               <SiteIcon name="search" />
             </a>
           )}
-          <details className="relative">
-            <summary aria-label={menuLabel} className="kit-icon-button cursor-pointer list-none [&::-webkit-details-marker]:hidden lg:min-w-0 lg:border-0 lg:px-2">
-              <span className="lg:hidden"><SiteIcon name="menu" /></span>
+          <details data-site-menu className="relative">
+            <summary className="kit-icon-button cursor-pointer list-none [&::-webkit-details-marker]:hidden lg:min-w-0 lg:border-0 lg:px-2">
+              <span className="lg:hidden"><SiteIcon name="menu" /><span className="sr-only">{menuLabel}</span></span>
+              <span className="sr-only hidden lg:inline">{site.copy[language].languageLabel} </span>
               <span className="hidden font-semibold uppercase text-muted lg:inline">{language}</span>
             </summary>
-            <div className="absolute right-0 top-full z-30 mt-2 w-52 rounded-lg border border-border bg-surface p-4 shadow-lg">
+            <div className="absolute right-0 top-full z-40 mt-2 max-h-[calc(100dvh-6rem)] w-52 overflow-y-auto rounded-lg border border-border bg-surface p-4 shadow-lg">
               {(links.length > 0 || accountLinks) && (
                 <nav aria-label={navigationLabel} className="mb-3 border-b border-border pb-3 lg:hidden">
                   <ul className="space-y-1">

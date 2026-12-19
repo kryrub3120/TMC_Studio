@@ -30,6 +30,45 @@ Wszystkie strony są prerenderowane (statyczny HTML) i ożywiane w przeglądarce
 angielski pod `/`, polski pod `/pl/`, hiszpański pod `/es/`. Strony treści pobierają
 bibliotekę z Supabase przy buildzie, więc zła `VITE_SUPABASE_URL` = nieudany deploy.
 
+### Podgląd udostępnionego linku
+
+Podczas buildu każdej z trzech witryn skrypt `packages/site-kit/scripts/share-image.mjs`
+generuje `dist/og.png` (1200×630) ze znaku SVG w `brand/`, nazwy marki z `site.wordmark`
+i lokalnej czcionki Inter 800. Nie trzeba dodawać PNG do repozytorium.
+
+Prerender wpisuje do HTML bezwzględny adres HTTPS w `og:image` oraz
+`twitter:card=summary_large_image`. Miniatura ćwiczenia lub okładka kolekcji albo artykułu
+ma pierwszeństwo. Gdy strona nie ma własnej grafiki, używa `/og.png` ze swojej domeny
+i podaje `og:image:width` oraz `og:image:height`. Wszystkie trzy języki używają tej samej
+grafiki marki.
+
+### Dane strukturalne dla wyszukiwarek (C8-3)
+
+Podczas buildu `packages/site-kit/scripts/prerender.mjs` wstawia JSON-LD do `<head>`
+statycznego HTML w każdej opublikowanej wersji językowej.
+
+- Strony główne Rondopedii, Throwinpedii i sklepu łączą wydawcę Tactics Made Clear
+  (`Organization`) z serwisem (`WebSite`) pod głównym adresem danej domeny.
+- Karta ćwiczenia (`LearningResource`) zawiera nazwę i zajawkę z publicznego tłumaczenia,
+  język i adres kanoniczny. Pole `isAccessibleForFree` ma wartość `true` tylko dla
+  `access = free`. Dla Premium ma wartość `false`. Pełna treść i zasoby Premium
+  pozostają poza HTML, także w danych strukturalnych.
+- Artykuł bloga (`Article`) zawiera tytuł, opis, język, adres kanoniczny, autora,
+  wydawcę, datę publikacji i adres okładki, jeśli wpis ma plik graficzny.
+
+Po wdrożeniu w inspekcji adresu URL w Search Console można sprawdzić HTML strony
+na żywo. Wyszukaj `application/ld+json` i porównaj dane z treścią strony i polem Dostęp.
+
+### Nawigacja klawiaturą
+
+Jeżeli baner cookies jest widoczny, Tab najpierw przechodzi przez jego odnośnik i przyciski.
+Po ponownym otwarciu z poziomu stopki i dokonaniu wyboru fokus wraca do ustawień cookies.
+
+Enter lub spacja otwiera menu w nagłówku, a Tab przechodzi do kolejnych odnośników.
+Escape zamyka menu lub arkusz filtrów i przywraca fokus na przycisku otwierającym.
+W arkuszu Escape odrzuca niezastosowane zmiany. Po wyjściu tabulatorem z menu
+do kolejnej kontrolki menu zamyka się automatycznie.
+
 ## 2. Konto i logowanie
 
 **Jedno konto Tactics Made Clear** działa w TMC Studio, Rondopedii, Throwinpedii i sklepie
@@ -57,6 +96,8 @@ Konfiguracja produkcji (Supabase → Authentication):
 
 ## 3. Biblioteka, darmowe i Premium
 
+Na telefonie ikona lupy w nagłówku podstrony biblioteki prowadzi do wyszukiwarki na stronie głównej danej witryny.
+
 - Darmowe ćwiczenia są w całości dostępne **bez logowania** (opis, progresje, błędy, diagram).
 - Darmowe konto daje: zapisane ćwiczenia (`saved_drills`), plany treningu (`training_plans`,
   limit 3 plany na bibliotekę, wyzwalacz `enforce_free_plan_limit`), druk kart A4.
@@ -72,6 +113,27 @@ Konfiguracja produkcji (Supabase → Authentication):
   `coaching_points`, `"steps":` …). Każde znalezisko = czerwony job. Lokalnie:
   `SUPABASE_URL=… SUPABASE_ANON_KEY=… node scripts/check-premium-leak.mjs`.
 
+### Strony główne: filtry i demo
+
+- **Rondopedia (R2, PR #139).** Bez filtrów wyróżnione jest „Rondo tygodnia”, czyli darmowe
+  rondo o najwyższej wadze. Przy filtrach wyróżnia się najlepsze darmowe rondo spośród wyników
+  („Najlepsze darmowe dopasowanie”). Gdy wśród wyników nie ma darmowego ronda, nic nie jest
+  wyróżnione. Na telefonie (< 640 px) liczba zawodników jest zawsze widoczna, a wiek i cel są
+  pod przyciskiem „Wiek i cel” z licznikiem aktywnych filtrów. Sekcja otwiera się sama, gdy
+  filtr wieku lub celu jest aktywny. Przy aktywnych filtrach obok sortowania jest „Wyczyść
+  filtry”. Filtry są w URL i działa Wstecz. Teksty są w `apps/rondo/src/site.ts`.
+- **Throwinpedia (T2, PR #141).** Mapa stref tylko filtruje listę (`?zone=` w URL,
+  `aria-pressed`, działa Wstecz). Przy wybranej strefie pojawia się „Wszystkie strefy”.
+  Linki do stron stref są osobną nawigacją pod mapą („Strony stref: …”).
+- **TMC Studio, tmcstudio.app (S2, PR #142).** Demo 4-3-3 w hero nie odtwarza się samo. Widz
+  przełącza fazy przyciskami Krok 1/2/3 albo włącza Odtwórz/Pauza (faza co 2,6 s). Timer jest
+  czyszczony przy pauzie, wyjściu ze strony i ukryciu karty. Przy `prefers-reduced-motion`
+  fazy zmieniają się bez przejść. Demo nie ładuje edytora i nie zapisuje projektu
+  w localStorage. Teksty `landing.hero.demo*` są w `packages/ui/src/locales`.
+
+Te zachowania sprawdzają testy `e2e/site-auth/journeys.spec.ts` (R2, T2)
+i `e2e/landing-demo.spec.ts` (S2).
+
 ## 4. Plan treningu, druk i „Otwórz w TMC Studio”
 
 - Throwinpedia → konto → plany → `/account/match-plans/new` lub `/account/match-plans/:id` (także /pl i /es).
@@ -83,12 +145,20 @@ Konfiguracja produkcji (Supabase → Authentication):
 - **Ćwiczenie → TMC Studio**: przycisk prowadzi na `https://tmcstudio.app/import/drill/<KOD>?lang=..&utm_source=<domena>`.
   TMC Studio czyta ćwiczenie z Supabase (`apps/web/src/lib/contentImport.ts`) i tworzy
   **projekt ćwiczenia** z opisem, czasem, organizacją, wskazówkami, progresjami i diagramem.
-  Darmowe ćwiczenie otwiera się także gościowi (zapis lokalny). Premium bez dostępu daje komunikat.
+  Edytor pomija „Szybki start”, dopasowuje podgląd do elementów diagramu i pokazuje
+  orientację zawodników zgodnie z dokumentem. „Rysuj na tablicy” otwiera diagram ćwiczenia.
+  Darmowe ćwiczenie otwiera się także gościowi (zapis lokalny). Na karcie zablokowanego ćwiczenia
+  „Odblokuj w Premium” prowadzi do strony Premium danej biblioteki w wybranym języku.
+  Bezpośredni link do importu bez dostępu otwiera okno logowania z nazwą biblioteki,
+  prośbą o użycie konta z dostępem i linkiem do Premium. Gość może wznowić import po zalogowaniu.
 - **Plan treningu → TMC Studio**: `https://tmcstudio.app/import/plan/<uuid>` tworzy **sesję**
   z blokami planu (czas, notatki, podglądy diagramów). Plan jest prywatny, więc gość
-  dostaje prośbę o zalogowanie; po zalogowaniu import rusza sam (żądanie czeka w `sessionStorage`).
+  dostaje prośbę o zalogowanie. Po zalogowaniu import rusza sam.
+- **Limit projektów**. Żądanie importu ćwiczenia lub planu czeka do godziny w `localStorage`.
+  Studio wznawia import po zalogowaniu, zwolnieniu miejsca dla danego typu projektu lub zmianie planu na wyższy.
+  Gość może też po potwierdzeniu zastąpić lokalną tablicę darmowym ćwiczeniem. Dotychczasowa praca wtedy znika.
 - Netlify `tmc-studio`: `/import/*` → `/spa.html`; `robots.txt` blokuje `/import/`.
-- Testy: `apps/web/src/lib/contentImport.test.ts`, E2E `e2e/content-import.spec.ts`.
+- Testy: `apps/web/src/lib/contentImport.test.ts`, E2E `e2e/content-import.spec.ts` i `e2e/guest-import.spec.ts`.
 
 ## 5. Płatności (Stripe)
 
@@ -139,9 +209,12 @@ Wszystko w dashboardzie Stripe (konto `acct_1SnQ…`), bez API.
    - Tactics Made Clear Pass `prod_VoteK7uwy1SOcA`: miesięcznie `price_1UnFr1ANogcZdSR3d4RyY9cH`, rocznie `price_1UnFr1ANogcZdSR3dRSnbYqO`
 3. **Kod**: wpisz 6 ID cen do `CONTENT_PRICE_DETAILS_LIVE` (PR bez migracji). W tym samym PR
    rozszerz test „covers every product in both cycles” w `content-stripe-config.test.ts` na zestaw live.
+   **Gotowe w PR #85**; merge dopiero w dniu testu z punktu 7, bo merge = sprzedaż na produkcji.
 4. **Webhook live** (`tmcstudio.app/.netlify/functions/stripe-webhook`): musi słuchać wszystkich zdarzeń
    z punktu 3 wyżej, także `customer.subscription.trial_will_end` (TMC Studio wcześniej go nie
-   potrzebowało).
+   potrzebowało). Stan 2026-12-16: endpoint `we_1SnR3f…` słucha 5 zdarzeń (`checkout.session.completed`,
+   `customer.subscription.updated/deleted`, `invoice.payment_succeeded/failed`); brakuje
+   `customer.subscription.created` i `customer.subscription.trial_will_end`.
 5. **Portal klienta (live)**: dodaj 3 nowe produkty do listy produktów, na które klient może
    przełączać plan, albo zostaw tylko anulowanie. Sprawdź linki do regulaminu i prywatności
    (tacticsmadeclear.store).
@@ -175,7 +248,11 @@ bez niego e-mail jest pomijany z wpisem w logu, a płatność czy usunięcie kon
   `ebook_rondo_50`, czas, wersję zgody `ebook-50-2026-12-v1` i SHA-256 losowego tokenu.
   Po zmianie treści zgody zmień też wersję w funkcji. Aktywny zapis pozostaje bez zmian.
 - Brak `POSTMARK_SERVER_TOKEN` lub błąd wysyłki maila 5 zwraca 503. Można ponowić zapis.
-  GET `confirm-subscription?token=…` ustawia `confirmed_at` i usuwa skrót. Link działa raz przez 48 godzin.
+- Mail 5 prowadzi do `https://tacticsmadeclear.store/<lang>/ebook/confirm?token=…` (pl, en, es).
+  GET strony nie zmienia zapisu. GET starego linku do funkcji przekierowuje na tę samą stronę.
+  Dopiero „Potwierdź zapis” wysyła POST `confirm-subscription` z polami formularza `token` i `lang`.
+  Funkcja ustawia `confirmed_at` i usuwa skrót. Token działa raz przez 48 godzin od wyrażenia zgody.
+  Nieprawidłowy, wykorzystany lub wygasły token zwraca 400.
   Do powiadomienia kwalifikują się wyłącznie rekordy z `confirmed_at` i bez `unsubscribed_at`.
 - GET `unsubscribe?token=…` ustawia `unsubscribed_at` i kasuje skrót potwierdzenia. Mail 5 wypisuje
   z listy e-booka, mail 2 ze wszystkich wcześniejszych list. Wypis nie zmienia płatności ani konta.
@@ -206,6 +283,17 @@ Strona konta (każda witryna, `/<lang>/account`) i TMC Studio:
   `deploy-preview-<nr>--<projekt>.netlify.app`.
 - Testy: `pnpm test`, `pnpm test:functions`, `pnpm typecheck`, `pnpm lint`, `pnpm build`,
   `pnpm test:db` (RLS, pgTAP), `pnpm e2e`.
+- Wydajność i dostępność: `pnpm check:lighthouse` po `pnpm build`. Skrypt serwuje
+  zbudowane `dist/` trzech stron i sprawdza strony startowe w EN, PL i ES
+  (SEO i dostępność ≥ 95). Progi: `--threshold=95`, jedna strona: `--only=rondo`.
+  Wymaga Chrome; Lighthouse i `serve` pobiera przez `npx`, więc nie są zależnościami repo.
+- Ten sam gate na produkcji: `pnpm check:lighthouse --base-url=https://rondopedia.com,https://throwinpedia.com,https://tacticsmadeclear.store`.
+  `--base-url` pomija lokalny `dist/` i audytuje wdrożone strony; jeden origin = wszystkie
+  wybrane strony, trzy originy = po jednym na stronę w kolejności rondo, auty, store.
+  W CI robi to job **Lighthouse production gate** w `.github/workflows/production-smoke.yml`:
+  codziennie o 06:00 UTC (`schedule`) i ręcznie (`workflow_dispatch`), nigdy na PR ani na
+  podglądach. Czerwony job = wynik SEO albo dostępności spadł poniżej 95 na którejś stronie
+  startowej w EN, PL lub ES.
 
 ### Advisor bezpieczeństwa Supabase: ostrzeżenia oczekiwane
 
@@ -239,3 +327,33 @@ Opcjonalny `VITE_SENTRY_DSN` w Netlify włącza raporty błędów po przebudowie
 | Uruchomienie sprzedaży LIVE | utwórz produkty i ceny w Stripe (tryb live), wpisz ID w `CONTENT_PRICE_DETAILS_LIVE`, dodaj produkty do portalu klienta, PR |
 | Rozjazd Stripe → dostęp | [BILLING_SYNC_RUNBOOK.md](../BILLING_SYNC_RUNBOOK.md) |
 | Ręczne wgranie migracji | GitHub → Actions → Deploy DB migrations → Run workflow (`main`) |
+
+### Raport braków do statusu „Gotowe” (C3-2)
+
+Pobierz zakładki „Moje ronda” i „Moje auty” jako dwa pliki CSV. Trzymaj eksporty,
+prywatne tłumaczenia i raport poza repozytorium. Z katalogu głównego projektu uruchom
+
+```sh
+pnpm -s content:import --report \
+  --file ~/Downloads/ronda.csv --file ~/Downloads/auty.csv \
+  --translations ~/Downloads/tlumaczenia-premium > ~/Downloads/braki.md
+```
+
+Możesz podać tylko jeden plik. Pomiń `--translations`, jeśli nie masz prywatnych
+tłumaczeń. Opcja `-s` wycisza nagłówek pnpm. Bez przekierowania zobaczysz Markdown
+w terminalu. Raport działa lokalnie bez kluczy Supabase, niczego nie zapisuje w bazie
+i nie wywołuje Netlify. Nie łącz go z `--apply`, `--dry-run` ani `--reslug`.
+
+Każdy wiersz z poprawnym ID jest sprawdzany tak, jakby miał status „Gotowe”.
+Tabela podaje numer wiersza CSV i kod ćwiczenia. Wskazuje brakujące lub błędne
+pola importu, w tym Dostęp (Darmowe lub Premium) i link do projektu TMC Studio
+lub jego UUID. Dodatkowo sprawdza punkty coachingowe, typowe błędy i obie
+progresje ronda (łatwiej, trudniej) lub „Warianty / decyzje” dla autu.
+
+Kolumny EN i ES podają nazwy brakujących pól JSON. Raport łączy dane z CSV
+z `content/translations` i katalogami `--translations` w kolejności podania.
+Porównuje też długości list, liczbę kroków i ról z polską wersją.
+„OK” oznacza brak wykrytych luk w danej kolumnie. Same braki nie zmieniają
+kodu wyjścia. Przed zapisem wykonaj zwykły `--dry-run` osobno dla każdego CSV.
+Dopiero on sprawdza projekt w bazie, etykiety słownikowe i rozróżnia cele
+dodatkowe od tagów wymagających tłumaczenia.

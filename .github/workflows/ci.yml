@@ -38,6 +38,10 @@ jobs:
       - name: Type check
         run: pnpm typecheck
 
+      # Production dependencies only; dev tooling is handled by Dependabot.
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level=high
+
   build:
     name: Build
     runs-on: ubuntu-latest
@@ -103,6 +107,9 @@ jobs:
       - name: Run tests
         run: pnpm test
 
+      - name: Run Netlify function tests
+        run: pnpm test:functions
+
   db-tests:
     name: DB Tests
     runs-on: ubuntu-latest
@@ -153,11 +160,23 @@ jobs:
       - name: Build packages
         run: pnpm build
 
+      - name: Test site kit on desktop and mobile
+        run: pnpm exec playwright test -c e2e/site-kit.config.ts
+
       - name: Run E2E tests
         run: pnpm e2e
 
+      - name: Check mobile layout on prerendered pages
+        run: pnpm exec playwright test -c e2e/content-mobile
+
       - name: Test content checkout
         run: pnpm e2e:site-checkout
+
+      - name: Check content accessibility
+        run: pnpm e2e:site-a11y
+
+      - name: Test localized site journeys
+        run: pnpm e2e:sites
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4

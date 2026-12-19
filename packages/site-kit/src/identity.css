@@ -1,0 +1,80 @@
+/*
+ * Zryw + Razem — warstwa tożsamości z jawnym włączeniem (A3, docs/IDENTITY_A0.md §4–5).
+ *
+ * Importują ją tylko aplikacje, które się na nią zgodziły (Rondopedia, Throwinpedia):
+ *   @import '@tmc/site-kit/identity.css';
+ * i włączają atrybutem na <body> (nie na <html>: prerender podmienia dosłowny `<html lang="en">`):
+ *   <body data-identity="zryw" data-product="rondopedia">
+ *
+ * Sklep tego pliku nie importuje, więc wygląda jak dotąd. Zasady:
+ * - wszystkie reguły pod [data-identity="zryw"], bez :root, .dark, body, button, h1;
+ * - selektory po klasach komponentów, bez #id i selektorów strukturalnych;
+ * - tylko @media screen: wydruk A4, eksport i og:image zostają bez zmian;
+ * - font Anton (SIL OFL 1.1, @fontsource/anton) pobiera się dopiero, gdy na stronie jest element .kit-display.
+ */
+@import '@fontsource/anton/400.css';
+
+/* Kolory marki: gest.mjs „Zryw” z ada913e. Tekst akcentu na jasnym tle ma kontrast ≥ 6:1. */
+[data-identity='zryw'] {
+  --identity-ink: #101d26;
+  --identity-paper: #fcfcf9;
+  --identity-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+}
+
+[data-identity='zryw'][data-product='rondopedia'] {
+  --color-accent: #ff572c;
+  --color-accent-hover: #f0461b;
+  --color-accent-text: #ac3212;
+  --color-accent-ink: #101d26;
+}
+
+[data-identity='zryw'][data-product='throwinpedia'] {
+  --color-accent: #235bea;
+  --color-accent-hover: #1a4bcc;
+  --color-accent-text: #1748bf;
+  --color-accent-ink: #ffffff;
+}
+
+@media screen {
+  /* Nagłówki marketingowe: klasę kit-display nadaje JSX, nie selektor po tagu. */
+  [data-identity='zryw'] .kit-display {
+    font-family: var(--identity-display);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.04;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  /* Znak i nazwa marki jako SVG (brand/zryw-wordmarks); tekst dostępny zostaje w linku. */
+  [data-identity='zryw'] .kit-brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  [data-identity='zryw'] .kit-brand-lockup > img {
+    display: block;
+    height: 2.25rem;
+    width: auto;
+  }
+
+  [data-identity='zryw'] .kit-brand-lockup > .kit-brand-wordmark {
+    height: 1.35rem;
+  }
+
+  [data-identity='zryw'] .kit-button {
+    border-radius: 11px;
+  }
+
+  @media (max-width: 639px) {
+    [data-identity='zryw'] .kit-brand-lockup > img {
+      height: 1.8rem;
+    }
+
+    [data-identity='zryw'] .kit-brand-lockup > .kit-brand-wordmark {
+      height: 1.1rem;
+    }
+  }
+}

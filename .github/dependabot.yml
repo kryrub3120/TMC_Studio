@@ -1,0 +1,40 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      production-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+    # Duże skoki wersji odłożone do zadań C9 w docs/content-sites/TASKS.md.
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      - dependency-name: eslint-plugin-react-hooks
+        update-types: [version-update:semver-major]
+      - dependency-name: "@netlify/functions"
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # Duże skoki wersji odłożone do zadań C9 w docs/content-sites/TASKS.md.
+    ignore:
+      - dependency-name: actions/checkout
+        update-types: [version-update:semver-major]
+      - dependency-name: actions/setup-node
+        update-types: [version-update:semver-major]
+      - dependency-name: actions/upload-artifact
+        update-types: [version-update:semver-major]
+      - dependency-name: supabase/setup-cli
+        update-types: [version-update:semver-major]
+      - dependency-name: tauri-apps/tauri-action
+        update-types: [version-update:semver-major]

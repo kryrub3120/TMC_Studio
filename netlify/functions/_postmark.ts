@@ -184,6 +184,7 @@ const TAGS: Record<EmailTemplateName, string> = {
   'payment-failed': 'payment-failed',
   'confirm-subscription': 'confirm-subscription',
   'account-deleted': 'account-deleted',
+  'cancellation-scheduled': 'cancellation-scheduled',
 };
 
 export interface SendEmailInput {

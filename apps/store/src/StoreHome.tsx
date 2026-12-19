@@ -1,7 +1,7 @@
-import { pathForRoute, priceFor, type SiteLanguage, type SitePageProps } from '@tmc/site-kit';
+import { MissingPitch, pathForRoute, priceFor, type SiteLanguage, type SitePageProps } from '@tmc/site-kit';
 import { Portrait, Research } from './StoreAbout';
 import { ProductLogo, StoreFrame } from './StoreFrame';
-import { aboutCopy, author, career, ebookRoute, CONTACT_EMAIL, storeCopy, STUDIO_URL, tools } from './site';
+import { aboutCopy, author, career, ebookRoute, CONTACT_EMAIL, storeCopy, studioUrl, tools } from './site';
 
 function Pitch({ theme }: { theme: (typeof tools)[number]['theme'] }) {
   return (
@@ -67,7 +67,7 @@ export function StoreHome({ site, language }: SitePageProps) {
             <h1>{copy.heroLines[0]} <br />{copy.heroLines[1]}</h1>
             <p className="store-hero-intro">{copy.intro}</p>
             <div className="store-actions">
-              <a className="kit-button kit-button-brand" href={STUDIO_URL}>{copy.signup}</a>
+              <a className="kit-button kit-button-brand" href={studioUrl(language)}>{copy.signup}</a>
               <a className="kit-button store-outline" href={aboutPath}>{copy.byline}</a>
             </div>
             <p className="store-byline"><span aria-hidden="true">KR</span>
@@ -207,14 +207,17 @@ export function StoreNotFound({ site, language }: SitePageProps) {
   const copy = storeCopy[language];
   return (
     <StoreFrame site={site} language={language} route={{ name: 'notFound' }}>
-      <section className="store-section site-container">
-        <p className="store-kicker">404</p>
-        <h1>{copy.missing[0]}</h1>
-        <p className="store-section-intro">{copy.missing[1]}</p>
-        <div className="store-actions">
-          <a className="kit-button kit-button-brand" href={pathForRoute(language, { name: 'home' })}>{copy.home}</a>
-          <a className="kit-button kit-button-outline" href={pathForRoute(language, { name: 'pass' })}>{copy.passPricing}</a>
+      <section className="store-section site-container kit-missing">
+        <div>
+          <p className="store-kicker">404</p>
+          <h1>{copy.missing[0]}</h1>
+          <p className="store-section-intro">{copy.missing[1]}</p>
+          <div className="store-actions">
+            <a className="kit-button kit-button-brand" href={pathForRoute(language, { name: 'home' })}>{copy.home}</a>
+            <a className="kit-button kit-button-outline" href={pathForRoute(language, { name: 'pass' })}>{copy.passPricing}</a>
+          </div>
         </div>
+        <MissingPitch />
       </section>
     </StoreFrame>
   );

@@ -33,12 +33,24 @@ export function TrainingPlanPage({ site, language, id }: SitePageProps & { id: s
         ? <PlanWorkspace key={session.user.id} site={site} language={language} id={id} />
         : <div className="mt-4">
           <h1 className="text-2xl font-extrabold">{match ? labels.title : copy.newPlan}</h1>
-          {ready ? <a className="kit-button kit-button-brand mt-3"
-            href={loginPath(language, location.pathname + location.search)}>{site.copy[language].nav.signIn}</a>
+          {ready ? <GuestPlanIntro site={site} language={language} match={match} />
             : <p role="status">{common.loading}</p>}
         </div>}
     </section>
   </SiteChrome>;
+}
+
+/** Guests see what the plan is for and can start with a free account (UX-9). */
+function GuestPlanIntro({ site, language, match }: SitePageProps & { match: boolean }) {
+  const nav = site.copy[language].nav;
+  const login = loginPath(language, location.pathname + location.search);
+  return <div className="mt-3 max-w-prose">
+    <p className="text-muted">{match ? matchCopy[language].guestIntro : planCopy[language].guestIntro}</p>
+    <div className="mt-4 flex flex-wrap gap-3">
+      <a className="kit-button kit-button-brand" href={login}>{nav.signUp}</a>
+      <a className="kit-button kit-button-outline" href={login}>{planCopy[language].haveAccount}</a>
+    </div>
+  </div>;
 }
 
 function PlanWorkspace({ site, language, id }: SitePageProps & { id: string }) {
@@ -170,7 +182,7 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
 
   return <form className="mt-4" onSubmit={(event) => void save(event)}>
     <fieldset disabled={busy} className="min-w-0">
-      <div className={match ? "rounded-2xl bg-[#0B1220] p-5 text-white" : "rounded-2xl border border-border bg-surface p-4 md:p-6"}>
+      <div className={match ? "kit-match-header rounded-2xl bg-[#0B1220] p-5 text-white" : "rounded-2xl border border-border bg-surface p-4 md:p-6"}>
         <h1 className="mb-4 text-2xl font-extrabold tracking-tight">{plan.id ? (plan.name || copy.title) : match ? labels.title : copy.newPlan}</h1>
         <div className="grid gap-3 md:grid-cols-3">
           <label className="text-sm font-bold md:col-span-3">{copy.title}

@@ -6,9 +6,11 @@ import {
   type BoardElement,
 } from '@tmc/core';
 import { renderArrow, renderPlayer } from './elements.js';
+import { fittedViewBox } from './fit.js';
 import { escapeXml, finite, paint } from './svg.js';
 
 export interface BoardSvgOptions {
+  fitToElements?: boolean;
   economy?: boolean;
   library?: 'rondo' | 'throwin';
   /** Defaults to the board's active step. */
@@ -67,7 +69,7 @@ function renderElement(element: BoardElement, board: BoardDocument, accent: stri
   const ink = (color?: string) => economy ? '#525252' : paint(color, '#ffffff');
   switch (element.type) {
     case 'player':
-      return renderPlayer(element, board.teamSettings, accent, economy);
+      return renderPlayer(element, board.teamSettings, accent, economy, board.playerOrientationSettings);
     case 'arrow':
       return renderArrow(element, accent, economy);
     case 'ball': {
@@ -111,12 +113,18 @@ export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = 
   const title = options.title === undefined ? '' : `<title>${escapeXml(options.title)}</title>`;
   const activeAction = elements.some((element) => element.type === 'arrow' && element.number === options.activeAction)
     ? options.activeAction : undefined;
-  const content = [...elements].sort((a, b) => getElementZIndex(a) - getElementZIndex(b))
-    .filter((element) => !options.setupOnly || element.type !== 'arrow')
-    .map((element) => {
+  const visible = [...elements].sort((a, b) => getElementZIndex(a) - getElementZIndex(b))
+    .filter((element) => !options.setupOnly || element.type !== 'arrow');
+  const content = visible.map((element) => {
       const markup = renderElement(element, board, accent, economy);
       return activeAction !== undefined && element.type === 'arrow' && element.number !== activeAction
         ? `<g opacity=".25">${markup}</g>` : markup;
     }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width + 2 * padding} ${height + 2 * padding}" font-family="sans-serif"${title ? ' role="img"' : ' aria-hidden="true"'}>${title}${pitch(board, economy)}${content}</svg>`;
+  const fit = options.fitToElements && fittedViewBox(visible, board.playerOrientationSettings);
+  // Keep the percentage-based pitch stripes relative to the original board.
+  const background = fit
+    ? `<svg width="${width + 2 * padding}" height="${height + 2 * padding}">${pitch(board, economy)}</svg>`
+    : pitch(board, economy);
+  const viewBox = fit || `0 0 ${width + 2 * padding} ${height + 2 * padding}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" font-family="sans-serif"${title ? ' role="img"' : ' aria-hidden="true"'}>${title}${background}${content}</svg>`;
 }

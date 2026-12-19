@@ -1,0 +1,27 @@
+{
+  "code": "R-903",
+  "locale": "es",
+  "title": "Ejemplo: Rondo posicional 4v4+3",
+  "summary": "Un rondo posicional para salir de la presión: cuatro exteriores y tres comodines contra cuatro defensores que presionan.",
+  "description": "Cuatro jugadores en los lados de un rectángulo y tres comodines en el centro conservan el balón contra cuatro defensores. El equipo con balón suma un punto al llevar el balón de un lado corto al otro a través de un comodín.",
+  "area": "16×12 m",
+  "equipment": "4 conos, petos de 3 colores, balones de reserva",
+  "duration_note": "4 × 4 min / 1,5 min de descanso",
+  "coaching_points": [
+    "los exteriores bien abiertos para estirar la presión",
+    "el comodín recibe perfilado, listo para jugar hacia delante",
+    "un tercer jugador siempre listo para la descarga"
+  ],
+  "mistakes": [
+    "todos los comodines en una misma línea",
+    "pasar a un comodín marcado por la espalda"
+  ],
+  "easier": [
+    "cinco comodines",
+    "los defensores solo pueden robar en el centro"
+  ],
+  "harder": [
+    "los comodines juegan de primeras",
+    "cambio de roles tras cada robo"
+  ]
+}

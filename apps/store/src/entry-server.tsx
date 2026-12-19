@@ -1,6 +1,9 @@
-import { SITE_LANGUAGES, type PageTranslations, type SiteRoute } from '@tmc/site-kit';
+import { FaqContent, SITE_LANGUAGES, type PageTranslations, type SiteRoute } from '@tmc/site-kit';
+import { StoreFrame } from './StoreFrame';
+import { storeFaq } from './faq-copy';
 import { site } from './config';
 import { book, StoreEbook } from './StoreEbook';
+import { StoreEbookConfirm } from './StoreEbookConfirm';
 import { StoreAbout } from './StoreAbout';
 import { StorePass } from './StorePass';
 import { legalDocumentInfo, StoreLegal } from './StoreLegal';
@@ -10,13 +13,22 @@ export { getPrerenderPages, renderPage, renderPrerenderPage, renderNotFoundPage 
 export { SITE_LANGUAGES, PRIVATE_PATHS, pathForRoute } from '@tmc/site-kit';
 export { site };
 
+const ebookConfirm: PageTranslations = {};
 const ebook: PageTranslations = {};
 const about: PageTranslations = {};
 const pass: PageTranslations = {};
+const faq: PageTranslations = {};
 const aboutRoute: SiteRoute = { name: 'about' };
 const passRoute: SiteRoute = { name: 'pass' };
 
 for (const language of SITE_LANGUAGES) {
+  ebookConfirm[language] = {
+    route: { name: 'ebookConfirm' },
+    title: book[language].confirm + ' | ' + site.name,
+    description: book[language].consent,
+    content: <StoreEbookConfirm site={site} language={language} />,
+    interactive: { name: 'ebookConfirm', data: null },
+  };
   ebook[language] = {
     route: ebookRoute,
     title: book[language].title + ' | ' + site.name,
@@ -36,6 +48,16 @@ for (const language of SITE_LANGUAGES) {
     description: pricingCopy[language].body,
     content: <StorePass site={site} language={language} />,
   };
+  faq[language] = {
+    route: { name: 'faq' },
+    title: storeFaq[language].metaTitle,
+    description: storeFaq[language].metaDescription,
+    content: (
+      <StoreFrame site={site} language={language} route={{ name: 'faq' }}>
+        <FaqContent site={site} language={language} />
+      </StoreFrame>
+    ),
+  };
 }
 
 const legalPages = legalDocuments.map((document) => {
@@ -53,4 +75,4 @@ const legalPages = legalDocuments.map((document) => {
   return translations;
 });
 
-export const pageTranslations = [about, ebook, pass, ...legalPages];
+export const pageTranslations = [about, ebook, ebookConfirm, pass, faq, ...legalPages];

@@ -38,6 +38,7 @@ import { useBoardPageState, type BoardPageProps } from '../routes/useBoardPageSt
 import { useBoardPageHandlers } from './useBoardPageHandlers';
 import { useAnimationPlayback, useInterpolation, useStageEventHandlers, useContextMenuHandler } from './useBoardPageEffects';
 import { useViewportSync } from '../../hooks/useViewportSync';
+import { hasCoarsePointer, shouldShowTutorial } from './tutorialVisibility';
 import { auditShortcutConflicts } from '../../shortcuts/shortcutMap';
 
 export { type BoardPageProps } from '../routes/useBoardPageState';
@@ -174,19 +175,25 @@ export function BoardPage(props: BoardPageProps) {
     return () => setThumbnailGenerator(null);
   }, [state.stageRef]);
 
-  // Tutorial trigger (Sprint F): show once per user.
+  // Tutorial trigger (Sprint F): show once per user (rules in tutorialVisibility.ts).
   // New boards include an initial lineup, so this cannot depend on elements.length.
-  // Not when print mode, cheat sheet, or help sidebar are active
+  const tutorialModalOpen = props.tutorialModalOpen ?? false;
+  const startedFromContentImport = props.startedFromContentImport ?? false;
   useEffect(() => {
-    const canShow = !state.isPrintMode
-      && !state.cheatSheetVisible
-      && !state.helpSidebarOpen;
-    const shouldShow = canShow
-      && (state.tutorialForceVisible || !state.tutorialCompleted);
-    state.setShowTutorial(shouldShow);
+    state.setShowTutorial(shouldShowTutorial({
+      tutorialCompleted: state.tutorialCompleted,
+      forceVisible: state.tutorialForceVisible,
+      isPrintMode: state.isPrintMode,
+      cheatSheetVisible: state.cheatSheetVisible,
+      helpSidebarOpen: state.helpSidebarOpen,
+      modalOpen: tutorialModalOpen,
+      startedFromContentImport,
+      coarsePointer: hasCoarsePointer(),
+    }));
   }, [
     state.tutorialCompleted, state.tutorialForceVisible, state.isPrintMode,
     state.cheatSheetVisible, state.helpSidebarOpen, state.setShowTutorial,
+    tutorialModalOpen, startedFromContentImport,
   ]);
 
   const handleTutorialDismiss = () => {
@@ -301,7 +308,7 @@ export function BoardPage(props: BoardPageProps) {
   })();
 
   return (
-    <div className="h-screen flex flex-col bg-bg overflow-hidden">
+    <div className="board-page h-screen flex flex-col bg-bg overflow-hidden">
       {/* Top Bar */}
       <BoardTopBarSection
         tutorialMenu={tutorialMenu}

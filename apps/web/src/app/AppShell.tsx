@@ -16,10 +16,10 @@ import {
   importContent,
   parseContentImportPath,
   savePendingContentImport,
-  takePendingContentImport,
   type ContentImportRequest,
-  type ProjectSeed,
 } from '../lib/contentImport';
+import { takeImportForSession, type ProjectImport } from '../lib/projectImport';
+import { takeOnce } from '../lib/takeOnce';
 import { logger } from '../lib/logger';
 import appPkg from '../../package.json';
 import { useAuthStore } from '../store/useAuthStore';
@@ -97,7 +97,8 @@ export function AppShell() {
   const { t } = useTranslation();
 
   // Auth state
-  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModal, setAuthModalOpen] = useState<boolean | { library: string; href: string }>(false);
+  const authModalOpen = Boolean(authModal);
   const [limitReachedModalOpen, setLimitReachedModalOpen] = useState(false);
   const [limitReachedType, setLimitReachedType] = useState<'guest-step' | 'guest-project' | 'free-step' | 'free-project'>('guest-step');
   const [limitCountCurrent, setLimitCountCurrent] = useState(0);
@@ -138,6 +139,7 @@ export function AppShell() {
   const signUp = useAuthStore((s) => s.signUp);
   const signInWithGoogle = useAuthStore((s) => s.signInWithGoogle);
   const sendResetLink = useAuthStore((s) => s.sendResetLink);
+  const sendSignInLink = useAuthStore((s) => s.sendSignInLink);
   const resendConfirmation = useAuthStore((s) => s.resendConfirmation);
   const clearAuthError = useAuthStore((s) => s.clearError);
   // DEV-ONLY: see useAuthStore.devLogin
@@ -255,9 +257,11 @@ export function AppShell() {
     track(EVENTS.OPEN_BOARD);
   }, []);
 
+  const [blockedImport, setBlockedImport] = useState<ProjectImport | null>(null);
   const projectsController = useProjectsController({
     isDrawerOpen: projectsDrawerOpen,
-    onOpenLimitModal: (type, current, max) => {
+    onOpenLimitModal: (type, current, max, content) => {
+      if (content || type === 'guest-project') setBlockedImport(content ?? null);
       track(EVENTS.LIMIT_HIT, { type, current, max });
       setLimitReachedType(type);
       setLimitCountCurrent(current);
@@ -368,28 +372,35 @@ export function AppShell() {
   // "Open in TMC Studio" on Rondopedia / Throwinpedia: /import/drill/:code and /import/plan/:id.
   // Step 1 reads the content once auth is known (RLS decides what this session sees) and
   // refreshes the project list so the Free / guest limits count real projects. A plan, or a
-  // Premium drill opened by a guest, waits in sessionStorage until the user signs in.
+  // Premium drill opened by a guest, waits in localStorage until the user signs in.
   // Step 2 runs on the next render, when createProject sees that fresh list.
   const contentImportRequest = useRef<ContentImportRequest | null>(
     parseContentImportPath(window.location.pathname, window.location.search),
   );
-  const [pendingContentSeed, setPendingContentSeed] = useState<ProjectSeed | null>(null);
+  const [pendingContentSeed, setPendingContentSeed] = useState<ProjectImport | null>(null);
+  const [startedFromContentImport, setStartedFromContentImport] = useState(() => contentImportRequest.current !== null);
+  const readyImport = blockedImport && projectsController.hasProjectSpace(blockedImport.seed.type)
+    ? blockedImport.request : null;
+  const wasAuthenticated = useRef(false);
   useEffect(() => {
     if (authIsLoading) return;
-    if (!contentImportRequest.current && authIsAuthenticated) contentImportRequest.current = takePendingContentImport();
-    const request = contentImportRequest.current;
+    const request = takeImportForSession(
+      authIsAuthenticated, wasAuthenticated.current, readyImport, contentImportRequest.current,
+    );
+    wasAuthenticated.current = authIsAuthenticated;
     if (!request) return;
+    if (blockedImport) {
+      setBlockedImport(null);
+      setLimitReachedModalOpen(false);
+    }
     contentImportRequest.current = null;
+    setStartedFromContentImport(true);
     // Same pattern as the query-param intents above: the editor stays mounted, the address becomes /board.
     if (window.location.pathname.startsWith('/import/')) window.history.replaceState({}, '', '/board');
-    const askToSignIn = () => {
-      savePendingContentImport(request);
-      showToast(t(request.kind === 'plan' ? 'contentImport.signInPlan' : 'contentImport.locked'));
-      setAuthModalOpen(true);
-    };
-    // A plan is private to its owner, so a guest signs in first.
     if (request.kind === 'plan' && !authIsAuthenticated) {
-      askToSignIn();
+      savePendingContentImport(request);
+      showToast(t('contentImport.signInPlan'));
+      setAuthModalOpen(true);
       return;
     }
     const client = contentClient();
@@ -412,11 +423,14 @@ export function AppShell() {
           playersCount: (count) => t('contentImport.players', { count }),
         }, authIsAuthenticated);
         if (result.status === 'ok') {
-          setPendingContentSeed(result.seed);
-        } else if (result.status === 'sign_in') {
-          askToSignIn();
-        } else if (result.status === 'locked') {
-          showToast(t('contentImport.locked'));
+          setPendingContentSeed({ request, seed: result.seed });
+        } else if (result.status === 'sign_in' || result.status === 'locked') {
+          if (result.status === 'sign_in') savePendingContentImport(request);
+          const prefix = request.language === 'en' ? '' : `/${request.language}`;
+          setAuthModalOpen({
+            library: source === 'rondopedia' ? 'Rondopedia' : 'Throwinpedia',
+            href: `https://${source}.com${prefix}/premium/`,
+          });
         } else {
           showToast(t(request.kind === 'plan' ? 'contentImport.planNotFound' : 'contentImport.notFound'));
         }
@@ -425,14 +439,15 @@ export function AppShell() {
         showToast(t('contentImport.failed'));
       }
     })();
-  }, [authIsAuthenticated, authIsLoading, showToast, t]);
+  }, [authIsAuthenticated, authIsLoading, blockedImport, readyImport, showToast, t]);
+  const startedContentSeed = useRef<ProjectImport | null>(null);
   useEffect(() => {
-    if (!pendingContentSeed) return;
+    if (!takeOnce(startedContentSeed, pendingContentSeed)) return;
     setPendingContentSeed(null);
     setBoardEditorOverride(false);
     // Run like a click handler, outside this effect flush: creating the document synchronously
     // inside a passive effect cascades store updates into the library drawer (React #185).
-    window.setTimeout(() => { void createProject(pendingContentSeed.type, undefined, pendingContentSeed); }, 0);
+    window.setTimeout(() => { void createProject(pendingContentSeed.seed.type, undefined, pendingContentSeed); }, 0);
   }, [pendingContentSeed, createProject]);
 
   const handleDeleteProject = projectsController.deleteProject;
@@ -588,7 +603,7 @@ export function AppShell() {
       await createOrganizationApi(name);
       showToast(t('appToast.clubCreated'));
     } catch {
-      showToast(t('club.errors.createFailed'));
+      showToast(t('organizationPanel.errors.createFailed'));
       throw new Error('Failed to create club');
     }
   }, [showToast, t]);
@@ -597,6 +612,7 @@ export function AppShell() {
     <>
       {(document.projectType ?? 'graphic') === 'exercise' && !boardEditorOverride ? (
         <ExerciseWorkspace
+          skipAutoGuide={startedFromContentImport}
           project={activeProject}
           projects={projectItems}
           saveStatus={projectSaveStatus}
@@ -655,6 +671,8 @@ export function AppShell() {
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         onOpenAuthModal={() => setAuthModalOpen(true)}
+        tutorialModalOpen={authModalOpen || limitReachedModalOpen}
+        startedFromContentImport={startedFromContentImport}
         onOpenSettingsModal={(tab) => {
           setSettingsInitialTab(tab);
           setSettingsModalOpen(true);
@@ -731,6 +749,7 @@ export function AppShell() {
       <ModalOrchestrator
         // Auth Modal
         authModalOpen={authModalOpen}
+        premiumDrill={typeof authModal === 'object' ? authModal : undefined}
         onCloseAuthModal={() => {
           setAuthModalOpen(false);
           clearPendingUpgrade();
@@ -754,6 +773,7 @@ export function AppShell() {
           }
         }}
         onSendResetLink={sendResetLink}
+        onSendSignInLink={sendSignInLink}
         onResendConfirmation={resendConfirmation}
         // DEV-ONLY: "Test login" buttons in the auth modal. Remove this
         // prop (and useAuthStore.devLogin) once done testing.
@@ -799,6 +819,12 @@ export function AppShell() {
         limitCountCurrent={limitCountCurrent}
         limitCountMax={limitCountMax}
         onCloseLimitReachedModal={() => setLimitReachedModalOpen(false)}
+        onReplaceGuestBoard={!authIsAuthenticated && blockedImport?.seed.type === 'exercise' ? () => {
+          setLimitReachedModalOpen(false);
+          setBlockedImport(null);
+          setBoardEditorOverride(false);
+          void createProject('exercise', undefined, { ...blockedImport, replaceGuestBoard: true });
+        } : undefined}
         onOpenPricingModal={() => billingController.openPricingModal()}
 
         // Projects Drawer

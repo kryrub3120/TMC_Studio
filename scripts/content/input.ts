@@ -1,5 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   createSlug,
   missingTranslationFields,
@@ -58,6 +59,27 @@ export async function readTranslations(repository: string, extraDirectories: rea
   return translations;
 }
 
+const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
+
+/**
+ * A diagram cell may name a board JSON committed under `content/`, e.g.
+ * `content/samples/boards/R-901.json` for the sample drills. Returns the absolute
+ * path, or null when the cell is a TMC Studio link or UUID.
+ */
+export function boardFilePath(value: string, root = repositoryRoot): string | null {
+  if (!/^content\/[\w./-]+\.json$/.test(value) || value.split('/').includes('..')) return null;
+  const path = resolve(root, value);
+  return path.startsWith(resolve(root, 'content') + sep) ? path : null;
+}
+
+export async function readBoardFile(path: string): Promise<unknown> {
+  try {
+    return JSON.parse(await readFile(path, 'utf8'));
+  } catch {
+    throw new Error('Nie można odczytać pliku diagramu JSON.');
+  }
+}
+
 export function projectId(value: string): string {
   const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
   if (uuid.test(value)) return value.toLowerCase();
@@ -76,16 +98,8 @@ export function projectId(value: string): string {
 export type Translation = Omit<TablesInsert<'drill_translations'>, 'drill_id'>;
 export type Content = Omit<TablesInsert<'drill_contents'>, 'drill_id'>;
 
-export function localizedDrill(
-  row: ParsedDrillRow,
-  locale: 'pl' | 'en' | 'es',
-  file: DrillTranslationFile | undefined,
-  existing: { translation?: Translation; content?: Content },
-  reslug: boolean,
-  locked: boolean,
-  premium: boolean,
-) {
-  const polish: DrillSourceText = {
+export function polishSource(row: ParsedDrillRow): DrillSourceText {
+  return {
     title: row.translations.pl.title,
     description: row.translations.pl.description,
     steps: row.translations.pl.steps,
@@ -104,6 +118,18 @@ export function localizedDrill(
     practice: row.practice,
     tags: row.tags,
   };
+}
+
+export function localizedDrill(
+  row: ParsedDrillRow,
+  locale: 'pl' | 'en' | 'es',
+  file: DrillTranslationFile | undefined,
+  existing: { translation?: Translation; content?: Content },
+  reslug: boolean,
+  locked: boolean,
+  premium: boolean,
+) {
+  const polish = polishSource(row);
   const sheet = row.translations[locale];
   const previous = existing.translation;
   const previousContent = existing.content;

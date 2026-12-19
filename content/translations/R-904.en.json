@@ -1,0 +1,27 @@
+{
+  "code": "R-904",
+  "locale": "en",
+  "title": "Sample: 3+2v3 transition rondo in two squares",
+  "summary": "Keep the ball in one square, then switch to the other after a regain: an intense rondo for transitions.",
+  "description": "Three players with two jokers keep the ball in the first square against three defenders. After a regain the defenders immediately play to the joker in the second square and keep the ball there, while the team that lost it presses.",
+  "area": "2 squares 8×8 m, 4 m apart",
+  "equipment": "8 cones, bibs in 2 colours, spare balls",
+  "duration_note": "5 × 2 min / 1 min rest",
+  "coaching_points": [
+    "after the regain the first pass goes forward into the second square",
+    "the team that lost the ball reacts at once, the nearest player attacks the ball",
+    "jokers position themselves away from the press"
+  ],
+  "mistakes": [
+    "celebrating the regain instead of passing quickly",
+    "pressing one at a time without cover"
+  ],
+  "easier": [
+    "bigger squares",
+    "only two players go across to press"
+  ],
+  "harder": [
+    "transition within 5 seconds or the opponents score",
+    "the joker has 1 touch"
+  ]
+}

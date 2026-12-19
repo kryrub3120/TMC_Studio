@@ -1,10 +1,15 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Handler } from '@netlify/functions';
+import { getCorsHeaders, handlePreflight } from './_cors';
 import { isEmailLanguage, type EmailLanguage } from './_postmark';
 
 export const list = 'ebook_rondo_50';
 export const functions = 'https://tmcstudio.app/.netlify/functions/';
+export function confirmationUrl(language: EmailLanguage, token: string) {
+  return `https://tacticsmadeclear.store/${language}/ebook/confirm?token=${token}`;
+}
+
 export const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 
 function serviceKey() {
@@ -51,13 +56,26 @@ const messages = {
 
 export function subscriptionLink(action: 'confirm' | 'unsubscribe'): Handler {
   return async event => {
-    const { token, lang } = event.queryStringParameters ?? {};
-    const copy = messages[isEmailLanguage(lang) ? lang : 'en'];
-    const headers = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex',
+    const confirming = action === 'confirm';
+    const posting = confirming && event.httpMethod === 'POST';
+    const cors = posting ? getCorsHeaders(event.headers?.origin) : undefined;
+    if (cors === null) return { statusCode: 403, body: '' };
+    if (confirming && event.httpMethod === 'OPTIONS') return handlePreflight(event)!;
+
+    const { token, lang } = posting
+      ? Object.fromEntries(new URLSearchParams(event.body && event.body.length <= 2048 ? event.body : ''))
+      : event.queryStringParameters ?? {};
+    const language = isEmailLanguage(lang) ? lang : 'en';
+    const copy = messages[language];
+    const headers = { ...cors?.headers, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex',
       'Content-Type': 'text/plain; charset=utf-8' };
     const invalid = { statusCode: 400, headers, body: copy[2] };
-    if (event.httpMethod !== 'GET') return { ...invalid, statusCode: 405 };
+    if (!posting && event.httpMethod !== 'GET') return { ...invalid, statusCode: 405 };
     if (!token || !/^[\w-]{43,1024}$/.test(token)) return invalid;
+    // Previously sent emails linked directly to this function.
+    if (confirming && !posting) {
+      return { statusCode: 302, headers: { ...headers, Location: confirmationUrl(language, token) }, body: '' };
+    }
     const now = new Date().toISOString();
     try {
       if (action === 'confirm') {

@@ -6,7 +6,7 @@
 import React, { useState, useCallback } from 'react';
 import { useTranslation } from './i18n.js';
 
-type AuthMode = 'login' | 'register' | 'forgot';
+type AuthMode = 'login' | 'register' | 'forgot' | 'link';
 type OAuthStatus =
   | 'idle'
   | 'emailSubmitting'
@@ -21,11 +21,14 @@ type OAuthStatus =
 
 interface AuthModalProps {
   isOpen: boolean;
+  premiumDrill?: { library: string; href: string };
   onClose: () => void;
   onSignIn: (email: string, password: string) => Promise<void>;
   onSignUp: (email: string, password: string, fullName?: string) => Promise<void>;
   onSignInWithGoogle?: () => Promise<void>;
   onSendResetLink?: (email: string) => Promise<void>;
+  /** One-time sign-in link by e-mail (accounts from Rondopedia / Throwinpedia have no password). */
+  onSendSignInLink?: (email: string) => Promise<void>;
   onResendConfirmation?: (email: string) => Promise<void>;
   error?: string | null;
   isLoading?: boolean;
@@ -38,11 +41,13 @@ interface AuthModalProps {
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
+  premiumDrill,
   onClose,
   onSignIn,
   onSignUp,
   onSignInWithGoogle,
   onSendResetLink,
+  onSendSignInLink,
   onResendConfirmation,
   onDevLogin,
   error,
@@ -57,6 +62,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [fullName, setFullName] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  // Forgot-password and sign-in-link modes only ask for the e-mail.
+  const emailOnly = mode === 'forgot' || mode === 'link';
 
   const resetForm = useCallback(() => {
     setEmail('');
@@ -85,8 +92,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setLocalError(null);
     setSuccessMessage(null);
 
-    // Validation — forgot mode only needs email
-    if (mode === 'forgot') {
+    // Validation — forgot and link modes only need email
+    if (emailOnly) {
       if (!email) {
         setLocalError(t('auth.requiredFields'));
         return;
@@ -122,6 +129,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           setSuccessMessage(t('auth.resetEmailSent'));
           clearCredentials();
           setMode('login');
+        }
+      } else if (mode === 'link') {
+        if (onSendSignInLink) {
+          await onSendSignInLink(email);
+          setSuccessMessage(t('auth.signInLinkSent'));
+          clearCredentials();
         }
       }
     } catch (err) {
@@ -165,14 +178,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       />
       
       {/* Modal */}
-      <div className="relative bg-[#1a1a2e] rounded-xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-white/10">
+      <div className="relative bg-[#1a1a2e] rounded-xl shadow-2xl w-full max-w-md mx-4 max-h-[95dvh] overflow-y-auto border border-white/10">
         {/* Header */}
         <div className="px-6 pt-6 pb-4 border-b border-white/10">
           <div className="flex justify-between items-center">
             <h2 className="text-xl font-bold text-white">
-              {mode === 'login' && t('auth.continueFree')}
-              {mode === 'register' && t('auth.continueFree')}
+              {!emailOnly && (premiumDrill
+                ? t('contentImport.premiumTitle', { library: premiumDrill.library })
+                : t('auth.continueFree'))}
               {mode === 'forgot' && t('auth.resetPassword')}
+              {mode === 'link' && t('auth.signInLinkTitle')}
             </h2>
             <button
               onClick={onClose}
@@ -184,10 +199,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </button>
           </div>
           <p className="text-sm text-gray-400 mt-1">
-            {mode === 'login' && t('auth.signInSubtitle')}
-            {mode === 'register' && t('auth.signInSubtitle')}
+            {!emailOnly && t(premiumDrill ? 'contentImport.premiumSignIn' : 'auth.signInSubtitle')}
             {mode === 'forgot' && t('auth.resetSubtitle')}
+            {mode === 'link' && t('auth.signInLinkSubtitle')}
           </p>
+          {premiumDrill && (
+            <a className="mt-2 inline-block text-sm text-blue-300 underline" href={premiumDrill.href}
+              target="_blank" rel="noopener noreferrer">
+              {t('contentImport.premiumLink')}
+            </a>
+          )}
         </div>
 
         {/* Content */}
@@ -206,7 +227,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           )}
 
-          {googleInProgress && mode !== 'forgot' && (
+          {googleInProgress && !emailOnly && (
             <div className="mb-5 rounded-lg border border-blue-500/40 bg-blue-500/10 p-4 text-sm text-blue-100">
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 border-blue-300/30 border-t-blue-300 animate-spin" />
@@ -245,7 +266,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               import.meta.env.DEV is true. Safe to delete this block +
               onDevLogin prop + useAuthStore.devLogin once real-auth
               testing is done. */}
-          {onDevLogin && mode !== 'forgot' && (
+          {onDevLogin && !emailOnly && (
             <div className="mb-5 p-3 border border-dashed border-yellow-500/50 rounded-lg bg-yellow-500/5">
               <p className="text-[11px] uppercase tracking-wide text-yellow-400 font-semibold mb-2">
                 {t('auth.devLogin')}
@@ -277,7 +298,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           )}
 
           {/* Google Sign In */}
-          {mode !== 'forgot' && onSignInWithGoogle && (
+          {!emailOnly && onSignInWithGoogle && (
             <>
               <button
                 type="button"
@@ -345,7 +366,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               />
             </div>
 
-            {mode !== 'forgot' && (
+            {!emailOnly && (
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-1.5">
                   {t('auth.password')}
@@ -382,11 +403,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             )}
 
             {mode === 'login' && (
-              <div className="flex justify-end">
+              <div className={`flex ${onSendSignInLink ? 'justify-between' : 'justify-end'} gap-3`}>
+                {onSendSignInLink && (
+                  <button
+                    type="button"
+                    onClick={() => handleModeChange('link')}
+                    className="text-left text-sm text-blue-400 hover:text-blue-300"
+                  >
+                    {t('auth.useSignInLink')}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => handleModeChange('forgot')}
-                  className="text-sm text-blue-400 hover:text-blue-300"
+                  className="text-right text-sm text-blue-400 hover:text-blue-300"
                 >
                   {t('auth.forgotPassword')}
                 </button>
@@ -411,6 +441,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   {mode === 'login' && t('auth.signIn')}
                   {mode === 'register' && t('auth.createAccount')}
                   {mode === 'forgot' && t('auth.sendResetLink')}
+                  {mode === 'link' && t('auth.sendSignInLink')}
                 </>
               )}
             </button>
@@ -442,7 +473,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </button>
               </>
             )}
-            {mode === 'forgot' && (
+            {emailOnly && (
               <button
                 onClick={() => handleModeChange('login')}
                 className="text-blue-400 hover:text-blue-300 font-medium"
@@ -451,7 +482,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
             )}
           </div>
-          {mode !== 'forgot' && (
+          {!emailOnly && !premiumDrill && (
             <p className="text-xs text-gray-500">
               {t('auth.freeForever')}
             </p>

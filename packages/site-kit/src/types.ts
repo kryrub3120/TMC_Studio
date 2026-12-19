@@ -75,6 +75,26 @@ export interface PricingCopy {
   backToLibrary: string;
 }
 
+/** One group of questions on the FAQ page. */
+export interface FaqSection {
+  title: string;
+  items: PricingFaqItem[];
+}
+
+/** Words of the FAQ page (`/faq/`), also used for its FAQPage structured data. */
+export interface FaqCopy {
+  metaTitle: string;
+  metaDescription: string;
+  /** Footer link to the page. */
+  navLabel: string;
+  title: string;
+  body: string;
+  sections: FaqSection[];
+  contactTitle: string;
+  /** `{email}` is replaced with the site's contact address. */
+  contactBody: string;
+}
+
 /** Words of the 404 page. */
 export interface NotFoundCopy {
   metaTitle: string;
@@ -141,6 +161,7 @@ export interface SiteCopy {
   accountTitle?: string;
   pricing?: PricingCopy;
   blog?: BlogCopy;
+  faq?: FaqCopy;
   notFound: NotFoundCopy;
 }
 
@@ -158,6 +179,11 @@ export interface SiteConfig {
   wordmark: [string, string];
   /** Path of the brand mark (square SVG on navy) in the site's public folder, e.g. "/logo-mark.svg". */
   logoMark: string;
+  /**
+   * Opt-in Zryw identity (docs/IDENTITY_A0.md §4): the brand name as SVG outlines instead of text.
+   * Paths in the site's public folder, both 24 px high. Sites without it keep the text wordmark.
+   */
+  wordmarkSvg?: { light: string; dark: string; width: number; height: number };
   contactEmail: string;
   copy: Record<SiteLanguage, SiteCopy>;
   library?: 'rondo' | 'throwin';

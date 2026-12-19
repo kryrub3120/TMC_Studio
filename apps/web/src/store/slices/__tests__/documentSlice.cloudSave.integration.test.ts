@@ -184,7 +184,7 @@ describe('cloud save integrity', () => {
   it('reports "saved" after a successful autosave', async () => {
     const store = createTestStore();
     store.getState().markDirty();
-    await flush();
+    await vi.dynamicImportSettled();
     expect(useUIStore.getState().projectSaveStatus).toBe('unsaved');
     await runAutosave(store);
     expect(store.getState().isDirty).toBe(false);
@@ -492,5 +492,45 @@ describe('adopting the local (guest) document after sign-in', () => {
     expect(store.getState().adoptLocalDocument()).toBe(false);
     expect(store.getState().isDirty).toBe(false);
   });
+
+  // G1: leaving the tab within the 2 s autosave window lost the last edit.
+  it('flushLocalSave writes pending edits locally and keeps the autosave timer', () => {
+    const store = createTestStore();
+    store.setState({ elements: [marker('before-autosave')] });
+    store.getState().markDirty();
+    expect(localStorage.getItem('tmc-studio-board')).toBeNull();
+
+    store.getState().flushLocalSave();
+
+    const saved = JSON.parse(localStorage.getItem('tmc-studio-board') ?? 'null');
+    expect(saved.steps[0].elements.map((e: BoardElement) => e.id)).toEqual(['before-autosave']);
+    expect(store.getState().autoSaveTimer).not.toBeNull();
+    expect(store.getState().isDirty).toBe(true);
+  });
+
+  it('flushLocalSave leaves the untouched demo board out of local storage', () => {
+    const store = createTestStore();
+    store.getState().flushLocalSave();
+    expect(localStorage.getItem('tmc-studio-board')).toBeNull();
+  });
 });
 
+describe('new board name', () => {
+  // translate() reads the language from window.localStorage; tests run in node.
+  beforeEach(() => vi.stubGlobal('window', { localStorage }));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  it('names a new board in the coach language, not "Untitled Board"', () => {
+    localStorage.clear();
+    localStorage.setItem('tmc-language', 'pl');
+    const store = createTestStore();
+    expect(store.getState().document.name).toBe('Nowa tablica');
+
+    localStorage.setItem('tmc-language', 'es');
+    store.getState().newDocument();
+    expect(store.getState().document.name).toBe('Pizarra nueva');
+  });
+});

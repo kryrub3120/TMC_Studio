@@ -12,6 +12,33 @@ export const pl: Dictionary = {
         "description": "Zacznij za darmo, bez konta. Porównaj plany Darmowy, Pro i Zespół. Pro daje nielimitowane projekty i eksport GIF/PDF."
     }
 },
+  downloadPage: {
+    brand: 'TMC STUDIO',
+    badge: 'Aplikacja na komputer · macOS i Windows',
+    title: 'Tablica taktyczna',
+    subtitle: 'teraz na twoim komputerze',
+    description: 'Twórz ćwiczenia, animuj zagrania i eksportuj je do plików PNG, GIF lub PDF. Aplikacja działa szybko, także bez internetu.',
+    mac: 'macOS',
+    macMeta: 'Apple Silicon i Intel · .dmg',
+    windows: 'Windows',
+    windowsMeta: 'Windows 10 i 11 · instalator',
+    recommendedMac: 'Polecana na twojego Maca',
+    recommendedPC: 'Polecana na twój komputer',
+    loading: 'Ładowanie…',
+    download: 'Pobierz',
+    downloadWithSize: 'Pobierz · {{size}} MB',
+    viewReleases: 'Zobacz wersje',
+    allReleases: 'Wszystkie wersje i historia zmian',
+    loadError: 'Nie udało się automatycznie wczytać najnowszej wersji. Użyj przycisków powyżej, by przejść do listy wersji.',
+    nativeTitle: 'Szybka aplikacja na komputer',
+    nativeBody: 'Pracuj w osobnym oknie lekkiej aplikacji, bez zbędnych kart i pasków przeglądarki.',
+    offlineTitle: 'Działa bez internetu',
+    offlineBody: 'Otwórz aplikację, gdzie chcesz. Boisko załaduje się nawet bez połączenia z internetem.',
+    freeTitle: 'Bez dodatkowych opłat',
+    freeBody: 'Korzystaj z aplikacji na komputerze w ramach swojego konta. Masz dostęp do tych samych projektów.',
+    browserPrompt: 'Wolisz przeglądarkę?',
+    openWeb: 'Otwórz TMC Studio w przeglądarce',
+  },
   cookieBanner: {
     "label": "Zgoda na cookies",
     "message": "Używamy niezbędnych plików cookie, aby TMC Studio działało. Za Twoją zgodą stosujemy też cookies analityczne, by ulepszać produkt.",
@@ -57,7 +84,8 @@ export const pl: Dictionary = {
         "exportPdf": "Eksport PDF",
         "seats": "Miejsca",
         "invite": "Zapraszanie członków",
-        "unlimited": "Bez limitu"
+        "unlimited": "Bez limitu",
+        "threePerType": "3 na rodzaj"
     },
     "vatNote": "Ceny dla konsumentów w UE zawierają VAT. Firmy z ważnym numerem VAT-UE są rozliczane w procedurze odwrotnego obciążenia.",
     "faq": {
@@ -94,7 +122,15 @@ export const pl: Dictionary = {
         "trustLine": "Bez konta · Za darmo · Działa w przeglądarce",
         "ctaPrimary": "Otwórz tablicę — bez rejestracji",
         "ctaSecondary": "Zobacz plany",
-        "demoAlt": "Animacja tworzenia taktyki",
+        "demoAlt": "Tablica taktyczna: rozegranie 4-3-3 w trzech krokach",
+        "demoStepsLabel": "Fazy akcji",
+        "demoStep": "Krok {{n}}",
+        "demoPlay": "Odtwórz",
+        "demoPause": "Pauza",
+        "demoSaved": "Zapisano",
+        "demoPhase1": "Ustawienie 4-3-3",
+        "demoPhase2": "Rozegranie od bramkarza",
+        "demoPhase3": "Wejście w pole karne",
         "badge": "Działa w przeglądarce — bez instalacji"
     },
     "credibility": {
@@ -214,7 +250,11 @@ export const pl: Dictionary = {
   } },
   bugReport: { title: 'Zgłoś błąd', description: 'Opisz problem w TMC Studio i pomóż nam poprawić produkt.', community: 'TMC Studio rozwija się razem ze społecznością trenerów. Każde konkretne zgłoszenie pomaga nam szybciej poprawiać produkt dla wszystkich.', titleLabel: 'Krótki tytuł problemu', descriptionLabel: 'Co się wydarzyło?', stepsLabel: 'Jak odtworzyć problem?', expectedLabel: 'Jak powinno to działać?', emailLabel: 'E-mail do odpowiedzi (opcjonalnie)', submit: 'Wyślij zgłoszenie', sending: 'Wysyłanie…', sentTitle: 'Dziękujemy za zgłoszenie', sentBody: 'Zgłoszenie dotarło do zespołu TMC Studio. Dzięki Tobie produkt będzie lepszy.', error: 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie lub napisz na support@tacticsmadeclear.store.' },
   common: {
+    mainNavigation: 'Główna nawigacja',
+    productPages: 'Strony produktu',
+    backToSite: 'Powrót na stronę {{site}}',
     close: 'Zamknij',
+    untitledBoard: 'Nowa tablica',
     saving: 'Zapisywanie…',
     loading: 'Wczytywanie…',
     language: 'Język',
@@ -413,6 +453,8 @@ export const pl: Dictionary = {
     message: 'Jesteś offline — zmiany zsynchronizują się po powrocie online',
   },
   textEdit: {
+    bold: 'Pogrubienie (Ctrl+B)',
+    italic: 'Kursywa (Ctrl+I)',
     hint: 'Enter = zapisz · Shift+Enter = nowa linia',
   },
   shortcutsHint: {
@@ -555,6 +597,11 @@ export const pl: Dictionary = {
     commandPalette: 'Paleta poleceń',
   },
   auth: {
+    useSignInLink: 'Wyślij mi link do logowania',
+    signInLinkTitle: 'Logowanie linkiem',
+    signInLinkSubtitle: 'Wyślemy Ci jednorazowy link. Użyj go, jeśli Twoje konto powstało na Rondopedii lub Throwinpedii.',
+    sendSignInLink: 'Wyślij link',
+    signInLinkSent: 'Sprawdź skrzynkę: wysłaliśmy link do logowania. Otwórz go w tej przeglądarce.',
     continueFree: 'Kontynuuj za darmo',
     resetPassword: 'Reset hasła',
     signInSubtitle: 'Zaloguj się, aby zapisywać pracę i odblokować plan Free.',
@@ -662,7 +709,9 @@ export const pl: Dictionary = {
     signInPlan: 'Zaloguj się w TMC Studio tym samym kontem, żeby otworzyć plan treningu.',
     planNotFound: 'Nie znaleziono tego planu treningu na Twoim koncie.',
     notFound: 'To ćwiczenie jest niedostępne. Sprawdź link albo otwórz je ponownie z biblioteki.',
-    locked: 'To ćwiczenie Premium. Zaloguj się w TMC Studio kontem, które ma dostęp.',
+    premiumTitle: 'To ćwiczenie jest w {{library}} Premium',
+    premiumSignIn: 'Zaloguj się kontem z dostępem',
+    premiumLink: 'Zobacz Premium',
     failed: 'Nie udało się otworzyć ćwiczenia. Spróbuj za chwilę.',
     easier: 'Łatwiej',
     harder: 'Trudniej',
@@ -716,6 +765,8 @@ export const pl: Dictionary = {
     renameFolderFailed: 'Nie udało się zmienić nazwy folderu',
   },
   limits: {
+    replaceBoard: 'Zastąp obecną tablicę tym ćwiczeniem',
+    replaceConfirm: 'Obecna praca zniknie bezpowrotnie. Zastąpić tablicę tym ćwiczeniem?',
     guestTitle: 'Osiągnięto limit trybu Guest',
     freeTitle: 'Osiągnięto limit planu Free',
     guestOne: 'Masz już {{count}} {{resource}} — tryb Guest pozwala tylko na jeden.',
@@ -751,7 +802,7 @@ export const pl: Dictionary = {
   coaching: {
     library: 'Biblioteka', projectName: 'Nazwa projektu', saving: 'Zapisywanie…', saved: 'Zapisano', saveError: 'Błąd zapisu', help: 'Szybki przewodnik', quickStart: 'Szybki start', start: 'Zaczynamy', backToBoard: 'Wróć do tablicy',
     exercise: {
-      workspaceTitle: 'Edytor ćwiczenia', nameLabel: 'Nazwa ćwiczenia', graphic: 'Grafika taktyczna', editGraphic: 'Edytuj grafikę na tablicy', editGraphicShort: 'Edytuj', drawOnBoard: 'Wróć do tablicy i rysuj', openBoard: 'Wróć do tablicy i rysuj', backToExercise: 'Zakończ edycję grafiki', noGraphic: 'Wybierz zapisaną grafikę albo otwórz tablicę i narysuj nową.', chooseGraphic: 'Wybierz grafikę z biblioteki', downloadPdf: 'Pobierz PDF', print: 'Drukuj', pdfError: 'Nie udało się utworzyć PDF. Spróbuj ponownie.', duration: 'Czas łącznie (min)', players: 'Liczba zawodników', intervals: 'Serie i przerwy', intervalsHint: 'Opcjonalnie zaplanuj np. 2 × 7 min z minutą przerwy.', clearIntervals: 'Wyczyść', sets: 'Serie', workMinutes: 'Praca (min)', restMinutes: 'Przerwa (min)', category: 'Kategoria / faza', categoryPlaceholder: 'np. rozgrzewka, pressing, budowanie', objective: 'Cel treningowy', objectivePlaceholder: 'Czego mają nauczyć się zawodnicy?', description: 'Treść ćwiczenia', descriptionPlaceholder: 'Opisz zasady i przebieg ćwiczenia.', organization: 'Organizacja', coachingPoints: 'Kluczowe wskazówki', progression: 'Progresja / regresja', equipment: 'Sprzęt',
+      workspaceTitle: 'Edytor ćwiczenia', nameLabel: 'Nazwa ćwiczenia', graphic: 'Grafika taktyczna', editGraphic: 'Edytuj grafikę na tablicy', editGraphicShort: 'Edytuj', drawOnBoard: 'Rysuj na tablicy', changeGraphic: 'Zmień grafikę', backToExercise: 'Zakończ edycję grafiki', noGraphic: 'Wybierz zapisaną grafikę albo otwórz tablicę i narysuj nową.', chooseGraphic: 'Wybierz grafikę z biblioteki', downloadPdf: 'Pobierz PDF', print: 'Drukuj', pdfError: 'Nie udało się utworzyć PDF. Spróbuj ponownie.', duration: 'Czas łącznie (min)', players: 'Liczba zawodników', intervals: 'Serie i przerwy', intervalsHint: 'Opcjonalnie zaplanuj np. 2 × 7 min z minutą przerwy.', clearIntervals: 'Wyczyść', sets: 'Serie', workMinutes: 'Praca (min)', restMinutes: 'Przerwa (min)', category: 'Kategoria / faza', categoryPlaceholder: 'np. rozgrzewka, pressing, budowanie', objective: 'Cel treningowy', objectivePlaceholder: 'Czego mają nauczyć się zawodnicy?', description: 'Treść ćwiczenia', descriptionPlaceholder: 'Opisz zasady i przebieg ćwiczenia.', organization: 'Organizacja', coachingPoints: 'Kluczowe wskazówki', progression: 'Progresja / regresja', equipment: 'Sprzęt',
       guide: { title: 'Stwórz kompletne ćwiczenie', 1: { title: 'Dodaj grafikę', body: 'Wybierz istniejący rysunek albo wejdź do edytora tablicy i przygotuj nowe ustawienie.' }, 2: { title: 'Opisz pracę', body: 'Ustal cel, organizację, czas, liczbę zawodników i potrzebny sprzęt.' }, 3: { title: 'Zapisz i wykorzystaj', body: 'Ćwiczenie zapisuje się automatycznie i jest dostępne w każdym konspekcie.' } },
     },
     session: {
@@ -761,6 +812,7 @@ export const pl: Dictionary = {
     },
   },
   pricing: {
+    billingCycle: 'Okres rozliczeniowy',
     title: 'Wybierz, jak chcesz używać TMC Studio',
     subtitle: 'Zacznij za darmo. Przejdź wyżej tylko wtedy, gdy potrzebujesz więcej.',
     mostPopular: 'Najpopularniejszy',
@@ -933,6 +985,7 @@ export const pl: Dictionary = {
     },
   },
   faq: {
+    clearSearch: 'Wyczyść wyszukiwanie',
     title: 'Pomoc',
     subtitle: 'Znajdź odpowiedzi na najczęstsze pytania',
     search: 'Szukaj w pomocy…',
@@ -944,6 +997,7 @@ export const pl: Dictionary = {
       troubleshooting: 'Rozwiązywanie problemów',
       accountBilling: 'Konto i płatności',
       coachingWorkflow: 'Biblioteka i workflow trenera',
+      libraries: 'Rondopedia i Throwinpedia',
     },
     items: {
       addPlayer: { question: 'Jak dodać zawodnika?', answer: 'Naciśnij P, aby dodać zawodnika gospodarzy, lub Shift+P dla gości. Możesz też kliknąć prawym przyciskiem na boisku i wybrać "Dodaj zawodnika". Użyj klawiszy 1-6 dla błyskawicznych formacji.' },
@@ -966,6 +1020,9 @@ export const pl: Dictionary = {
       lineupPresets: { question: 'Jak zapisać i szybko wczytać ustawienie drużyny?', answer: 'Ustaw zawodników na boisku, otwórz Ustawienia → Skład i zapisz nazwany wariant, np. Low block. Potem wybierzesz go pod nazwą drużyny na ławce albo skrótem Option+1–9 na macOS i Alt+1–9 na Windows/Linux. Ołówek obok wyboru otwiera szybką edycję.' },
       exercisesSessions: { question: 'Jak utworzyć ćwiczenie i konspekt?', answer: 'W Projektach utwórz Grafikę, następnie Ćwiczenie i dołącz do niego grafikę. Uzupełnij organizację, coaching points i interwały. W Konspekcie dodaj ćwiczenia w kolejności, wybierz kadrę i sztab, a następnie wydrukuj lub pobierz PDF.' },
       returnFromLineupEdit: { question: 'Dokąd wracam po edycji presetu?', answer: 'TMC Studio wraca tam, skąd rozpocząłeś. Edycja uruchomiona w Ustawieniach wraca do Składu. Edycja uruchomiona z ławki zapisuje preset i pozostawia Cię na tablicy.' },
+      libraryAccount: { question: 'Czy konto TMC Studio działa w Rondopedii i Throwinpedii?', answer: 'Tak. Jedno konto Tactics Made Clear działa w TMC Studio, Rondopedii i Throwinpedii. Na każdej stronie zaloguj się tym samym kontem Google albo adresem e-mail; subskrypcje są wspólne.' },
+      libraryImport: { question: 'Jak otworzyć rondo albo schemat autu w TMC Studio?', answer: 'Na stronie ćwiczenia wybierz „Otwórz w TMC Studio”. Ćwiczenie otworzy się tutaj jako nowe ćwiczenie do edycji, a w planie Free liczy się jako jedno z trzech ćwiczeń. Plan treningu z biblioteki otwiera się jako sesja ze wszystkimi ćwiczeniami i nie zużywa limitu ćwiczeń.' },
+      libraryPass: { question: 'Czy TMC Studio Pro odblokowuje biblioteki?', answer: 'Nie. Pro obejmuje tylko TMC Studio. Tactics Made Clear Pass łączy TMC Studio Pro, Rondopedię Premium i Throwinpedię Premium w jednej subskrypcji; szczegóły na tacticsmadeclear.store. Jeśli już płacisz za Pro, napisz do nas przed zmianą, żeby nie płacić dwa razy.' },
     },
   },
   bottomSteps: {
@@ -1829,6 +1886,12 @@ export const pl: Dictionary = {
     pl: 'Polski',
     en: 'English',
     es: 'Español',
+  },
+  errorBoundary: {
+    title: 'Coś poszło nie tak',
+    body: 'Odśwież aplikację, aby kontynuować. Ostatnio zapisany projekt jest nadal dostępny na Twoim koncie.',
+    reload: 'Odśwież aplikację',
+    contact: 'Napisz do pomocy',
   },
   pageNotFound: {
     title: 'Nie znaleziono strony',

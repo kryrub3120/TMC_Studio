@@ -22,6 +22,9 @@ build/
 npm-debug.log*
 pnpm-debug.log*
 
+# Lighthouse reports from scripts/check-lighthouse.mjs
+.lighthouse/
+
 # Environment
 .env
 .env.local
@@ -49,3 +52,6 @@ supabase/.temp/
 
 # Local Netlify folder
 .netlify
+
+# Local Claude Code settings and launch configs (per developer)
+.claude/

@@ -31,6 +31,7 @@ describe('site routes', () => {
     const url = new URL(tmcStudioUrl(site, 'pl'));
     expect(url.origin).toBe('https://tmcstudio.app');
     expect(url.searchParams.get('utm_source')).toBe('rondopedia.com');
+    expect(url.searchParams.get('utm_medium')).toBe('referral');
     expect(url.searchParams.get('utm_campaign')).toBe('drawn_in_tmc');
     expect(url.searchParams.get('lang')).toBe('pl');
   });
@@ -51,6 +52,7 @@ const cases: [SiteRoute, string, string, string][] = [
   [{ name: 'article', slug: 'possession' }, '/blog/possession/', '/pl/blog/possession/', '/es/blog/possession/'],
   [{ name: 'premium' }, '/premium/', '/pl/premium/', '/es/premium/'],
   [{ name: 'about' }, '/about/', '/pl/o-mnie/', '/es/sobre-mi/'],
+  [{ name: 'faq' }, '/faq/', '/pl/faq/', '/es/preguntas-frecuentes/'],
   [{ name: 'ebook', slug: 'season' }, '/ebooks/season/', '/pl/e-booki/season/', '/es/ebooks/season/'],
   [{ name: 'pass' }, '/pass/', '/pl/pass/', '/es/pass/'],
   [{ name: 'legal', document: 'terms' }, '/legal/terms/', '/pl/prawne/regulamin/', '/es/legal/terms/'],

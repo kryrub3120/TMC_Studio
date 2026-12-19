@@ -90,6 +90,67 @@ jobs:
       - name: Check Premium content is not public
         env:
           SUPABASE_URL: https://pgacjczecyfnwsaadyvj.supabase.co
-          # Public anon key (the same one every browser gets); kept as a secret only for convenience.
-          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          # Public legacy anon key of production: every visitor's browser gets it in the
+          # site bundles, so it is not a secret. The repo has no VITE_SUPABASE_ANON_KEY
+          # secret, which made this job fail before it checked anything.
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBnYWNqY3plY3lmbndzYWFkeXZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc1MjI3NDAsImV4cCI6MjA4MzA5ODc0MH0.w2IADZBnckX80lRmNu53JrE95W-UcZ1_oQfenRGyHpg
         run: node scripts/check-premium-leak.mjs
+
+  content-sites-smoke:
+    name: Content sites smoke
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       contains(github.event.deployment.environment, 'Production') &&
+       !contains(github.event.deployment.environment, 'Preview'))
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: '9.15.0'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run anonymous content sites smoke
+        run: pnpm exec playwright test --config=e2e/production-sites/playwright.config.ts
+
+  lighthouse:
+    # C8-4: SEO and accessibility of the three content home pages in EN, PL and ES
+    # must stay at 95+ on production. Runs on the daily schedule and on demand,
+    # never on pull requests or preview deploys.
+    name: Lighthouse production gate
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: '9.15.0'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Check Lighthouse on production home pages
+        run: >-
+          pnpm check:lighthouse
+          --base-url=https://rondopedia.com,https://throwinpedia.com,https://tacticsmadeclear.store
+          --threshold=95

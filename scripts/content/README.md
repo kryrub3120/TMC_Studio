@@ -22,3 +22,5 @@ Premium przechowuj poza publicznym repozytorium i importuj lokalnie.
 Workflow **Content import** na `main` przyjmuje ścieżkę do CSV w repozytorium.
 Używa zmiennej repozytorium `SUPABASE_URL` i tych samych trzech sekretów.
 Domyślnie uruchamia próbę. Włącz opcję `apply` po sprawdzeniu raportu.
+
+[Raport braków do statusu „Gotowe”](../../docs/content-sites/WORKFLOWS.md#raport-braków-do-statusu-gotowe-c3-2) działa lokalnie z opcją `--report` bez konfiguracji Supabase.

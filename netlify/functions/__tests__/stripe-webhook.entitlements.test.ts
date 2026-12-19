@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   subscriptionsRetrieve: vi.fn(),
   subscriptionsList: vi.fn(),
   customersRetrieve: vi.fn(),
+  sendCancellation: vi.fn(async () => true),
   db: {} as Record<string, Row[]>,
 }));
 
@@ -24,11 +25,18 @@ vi.hoisted(() => {
 });
 
 vi.mock('stripe', () => ({
-  default: vi.fn(() => ({
-    webhooks: { constructEvent: mocks.constructEvent },
-    subscriptions: { retrieve: mocks.subscriptionsRetrieve, list: mocks.subscriptionsList },
-    customers: { retrieve: mocks.customersRetrieve },
-  })),
+  default: vi.fn(function () {
+    return {
+      webhooks: { constructEvent: mocks.constructEvent },
+      subscriptions: { retrieve: mocks.subscriptionsRetrieve, list: mocks.subscriptionsList },
+      customers: { retrieve: mocks.customersRetrieve },
+    };
+  }),
+}));
+
+vi.mock('../_billingEmails', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../_billingEmails')>()),
+  sendCancellationScheduledEmail: mocks.sendCancellation,
 }));
 
 vi.mock('../_contentStripeConfig', () => ({
@@ -128,8 +136,15 @@ function sub(id: string, priceId: string, status = 'active', overrides: Record<s
 }
 
 let eventCounter = 0;
-async function send(type: string, object: Record<string, unknown>, eventId = `evt_${++eventCounter}`) {
-  mocks.constructEvent.mockReturnValue({ id: eventId, type, data: { object } });
+async function send(
+  type: string,
+  object: Record<string, unknown>,
+  eventId = `evt_${++eventCounter}`,
+  previousAttributes?: Record<string, unknown>,
+) {
+  mocks.constructEvent.mockReturnValue({
+    id: eventId, type, data: { object, ...(previousAttributes ? { previous_attributes: previousAttributes } : {}) },
+  });
   return handler({
     httpMethod: 'POST',
     headers: { 'stripe-signature': 'sig', 'x-forwarded-for': `10.0.${eventCounter % 250}.1` },
@@ -230,6 +245,21 @@ describe('Pass and library Premium', () => {
 
     expect(res.statusCode).toBe(200);
     expect(entitlement('sub_throwin')).toMatchObject({ product: 'throwin_premium', billing_cycle: 'yearly', cancel_at_period_end: true });
+  });
+
+  it('an update with previous attributes hands the change to the cancellation e-mail', async () => {
+    const cancelled = sub('sub_rondo', 'price_test_rondo_month', 'active', { cancel_at_period_end: true });
+    customerHas(cancelled);
+
+    const res = await send('customer.subscription.updated', cancelled, undefined, { cancel_at_period_end: false });
+    await send('customer.subscription.created', cancelled);
+
+    expect(res.statusCode).toBe(200);
+    expect(entitlement('sub_rondo')).toMatchObject({ cancel_at_period_end: true });
+    expect(mocks.sendCancellation).toHaveBeenCalledTimes(1);
+    expect(mocks.sendCancellation).toHaveBeenCalledWith(
+      expect.anything(), expect.objectContaining({ id: 'sub_rondo' }), { cancel_at_period_end: false },
+    );
   });
 
   it('unknown prices are ignored instead of failing the event', async () => {

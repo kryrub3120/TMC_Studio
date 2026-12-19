@@ -102,6 +102,21 @@ describe('site header', () => {
     expect(html).toContain('aria-label="Rondopedia"');
     expect(html).toMatch(/Rondo<span class="text-accent-text">pedia<\/span>/);
   });
+  it('draws the Zryw name as SVG only for a site that opted in (R1)', () => {
+    const zryw: SiteConfig = {
+      ...site,
+      wordmarkSvg: { light: '/brand/rondopedia-on-light.svg', dark: '/brand/rondopedia-on-dark.svg', width: 146, height: 24 },
+    };
+    const html = renderNotFoundPage(zryw, 'en');
+    expect(html).toContain('class="kit-brand-lockup"');
+    expect(html).toContain('src="/brand/rondopedia-on-light.svg"');
+    // The footer sits on navy and uses the light-on-dark outline.
+    expect(html).toContain('src="/brand/rondopedia-on-dark.svg"');
+    expect(html).toContain('aria-label="Rondopedia"');
+    expect(html).not.toContain('text-accent-text">pedia');
+    // A site without the option (the store) keeps the text wordmark.
+    expect(renderNotFoundPage(site, 'en')).not.toContain('kit-brand-lockup');
+  });
 });
 
 describe('pricing page', () => {

@@ -2,6 +2,7 @@
  * Document Slice - Document metadata, cloud sync, autosave
  */
 
+import { translate } from "@tmc/ui";
 import { logger } from "../../lib/logger";
 import {
   noteSaveSucceeded,
@@ -248,6 +249,12 @@ export interface DocumentSlice {
   scheduleAutoSave: () => void;
   performAutoSave: () => Promise<void>;
   clearAutoSaveTimer: () => void;
+  /**
+   * Write unsaved edits to the local copy right away, without waiting for the
+   * 2 s autosave. Called when the tab is hidden or left (pagehide). The pending
+   * autosave timer is kept, so the cloud save still runs if the page survives.
+   */
+  flushLocalSave: () => void;
 }
 
 export const createDocumentSlice: StateCreator<
@@ -258,7 +265,7 @@ export const createDocumentSlice: StateCreator<
 > = (set, get) => {
   // Initialize with saved document or new document
   const savedDoc = loadFromLocalStorage();
-  const initialDoc = savedDoc ?? createDocument("Untitled Board");
+  const initialDoc = savedDoc ?? createDocument(translate("common.untitledBoard"));
 
   return {
     document: initialDoc,
@@ -334,7 +341,7 @@ export const createDocumentSlice: StateCreator<
     },
 
     newDocument: () => {
-      const doc = createDocument("Untitled Board");
+      const doc = createDocument(translate("common.untitledBoard"));
       const elements = doc.steps[0]?.elements ?? [];
       set({
         document: doc,
@@ -1112,6 +1119,12 @@ export const createDocumentSlice: StateCreator<
         clearTimeout(timer);
         set({ autoSaveTimer: null });
       }
+    },
+
+    flushLocalSave: () => {
+      // The untouched demo board is never dirty, so it is not stored here.
+      if (!get().isDirty) return;
+      get().saveDocument();
     },
 
     // ─── Squad bench actions ──────────────────────────────────────

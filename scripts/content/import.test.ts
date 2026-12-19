@@ -1,12 +1,14 @@
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
-import { createDocument } from '@tmc/core';
+import { createDocument, validateBoardDocument } from '@tmc/core';
 import { parseDrillRow, type Database, type SheetRow } from '@tmc/content';
 import { describe, expect, it } from 'vitest';
 import { applyRow, hasChanges, planRow, verifySlugs } from './database.ts';
-import { projectId, readSheet, readTranslations } from './input.ts';
+import { boardFilePath, projectId, readBoardFile, readSheet, readTranslations } from './input.ts';
+import { sampleBoards } from './sample-boards.ts';
 
 const id = '1c365dcb-82af-4b6f-b891-66967fd97c82';
 const input = {
@@ -96,7 +98,7 @@ describe('content import', () => {
     });
     const directory = new URL('../../content/translations/', import.meta.url);
     // Inspect the repository file through the same loader used by the CLI.
-    const files = await readTranslations(directory.pathname, []);
+    const files = await readTranslations(fileURLToPath(directory), []);
     expect(await readFile(new URL('R-001.en.json', directory), 'utf8')).toContain('Classic 4v2');
     const pending = await planRow(db, parsed.row, input, 2, files, false);
     await verifySlugs(db, [pending]);
@@ -113,5 +115,26 @@ describe('content import', () => {
     await applyRow(db, repeated);
     expect(writes).toBe(previousWrites);
     expect(storage).toHaveLength(2);
+  });
+
+  it('reads sample drill boards from the repository and keeps them in sync with the generator', async () => {
+    const root = fileURLToPath(new URL('../../', import.meta.url));
+    expect(boardFilePath('content/samples/boards/R-901.json', root)).toBe(join(root, 'content/samples/boards/R-901.json'));
+    expect(boardFilePath('content/../package.json', root)).toBeNull();
+    expect(boardFilePath('scripts/content/package.json', root)).toBeNull();
+    expect(boardFilePath(id, root)).toBeNull();
+    for (const [code, document] of Object.entries(sampleBoards())) {
+      const file = await readBoardFile(join(root, `content/samples/boards/${code}.json`));
+      expect(file, `${code}: run scripts/content/sample-boards.ts`).toEqual(JSON.parse(JSON.stringify(document)));
+      expect(validateBoardDocument(file).ok).toBe(true);
+    }
+    for (const name of ['rondopedia-przyklady.csv', 'throwinpedia-przyklady.csv']) {
+      const { rows } = await readSheet(join(root, 'content/samples', name));
+      expect(rows.map((row) => row.ID)).toEqual(expect.arrayContaining([expect.stringMatching(/^[RA]-9\d\d$/)]));
+      for (const row of rows) {
+        expect(row['Nazwa PL']).toMatch(/^Przykład: /);
+        expect(boardFilePath(Object.entries(row).find(([key]) => key.startsWith('Diagram'))?.[1] ?? '', root)).not.toBeNull();
+      }
+    }
   });
 });

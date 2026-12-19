@@ -1,0 +1,362 @@
+{
+  "version": "1.0.0",
+  "name": "PRZYKŁAD A-903 – Aut w środkowej tercji: szybka zmiana strony",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "currentStepIndex": 0,
+  "steps": [
+    {
+      "id": "A-903-step-1",
+      "name": "Ustawienie",
+      "elements": [
+        {
+          "id": "h2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 45,
+            "y": 500
+          },
+          "orientation": 111
+        },
+        {
+          "id": "h7",
+          "type": "player",
+          "team": "home",
+          "number": 7,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 100,
+            "y": 440
+          },
+          "orientation": 223
+        },
+        {
+          "id": "h6",
+          "type": "player",
+          "team": "home",
+          "number": 6,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 140,
+            "y": 540
+          },
+          "orientation": 110
+        },
+        {
+          "id": "h4",
+          "type": "player",
+          "team": "home",
+          "number": 4,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "orientation": 71
+        },
+        {
+          "id": "h3",
+          "type": "player",
+          "team": "home",
+          "number": 3,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 640,
+            "y": 480
+          },
+          "orientation": 268
+        },
+        {
+          "id": "o3",
+          "type": "player",
+          "team": "away",
+          "number": 3,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 90,
+            "y": 480
+          },
+          "orientation": 246
+        },
+        {
+          "id": "o11",
+          "type": "player",
+          "team": "away",
+          "number": 11,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 120,
+            "y": 510
+          },
+          "orientation": 278
+        },
+        {
+          "id": "o8",
+          "type": "player",
+          "team": "away",
+          "number": 8,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 200,
+            "y": 480
+          },
+          "orientation": 263
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 45,
+            "y": 500
+          }
+        }
+      ],
+      "duration": 0.8
+    },
+    {
+      "id": "A-903-step-2",
+      "name": "Do „6”, przez „4” na drugą stronę",
+      "elements": [
+        {
+          "id": "h2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 45,
+            "y": 500
+          },
+          "orientation": 111
+        },
+        {
+          "id": "h7",
+          "type": "player",
+          "team": "home",
+          "number": 7,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 100,
+            "y": 440
+          },
+          "orientation": 94
+        },
+        {
+          "id": "h6",
+          "type": "player",
+          "team": "home",
+          "number": 6,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 140,
+            "y": 540
+          },
+          "orientation": 110
+        },
+        {
+          "id": "h4",
+          "type": "player",
+          "team": "home",
+          "number": 4,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "orientation": 71
+        },
+        {
+          "id": "h3",
+          "type": "player",
+          "team": "home",
+          "number": 3,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 640,
+            "y": 480
+          }
+        },
+        {
+          "id": "o3",
+          "type": "player",
+          "team": "away",
+          "number": 3,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 90,
+            "y": 480
+          },
+          "orientation": 90
+        },
+        {
+          "id": "o11",
+          "type": "player",
+          "team": "away",
+          "number": 11,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 120,
+            "y": 510
+          },
+          "orientation": 87
+        },
+        {
+          "id": "o8",
+          "type": "player",
+          "team": "away",
+          "number": 8,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 200,
+            "y": 480
+          },
+          "orientation": 90
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 640,
+            "y": 480
+          }
+        },
+        {
+          "id": "r1",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 180,
+            "y": 500
+          },
+          "endPoint": {
+            "x": 140,
+            "y": 540
+          },
+          "number": 1,
+          "showNumber": true
+        },
+        {
+          "id": "p1",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 45,
+            "y": 500
+          },
+          "endPoint": {
+            "x": 135,
+            "y": 535
+          },
+          "number": 2,
+          "showNumber": true
+        },
+        {
+          "id": "p2",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 145,
+            "y": 545
+          },
+          "endPoint": {
+            "x": 295,
+            "y": 595
+          },
+          "number": 3,
+          "showNumber": true
+        },
+        {
+          "id": "p3",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 305,
+            "y": 595
+          },
+          "endPoint": {
+            "x": 635,
+            "y": 485
+          },
+          "number": 4,
+          "showNumber": true,
+          "curveControl": {
+            "x": 480,
+            "y": 600
+          }
+        }
+      ],
+      "duration": 0.8
+    }
+  ],
+  "pitchConfig": {
+    "width": 680,
+    "height": 640,
+    "padding": 40,
+    "gridSize": 10
+  },
+  "pitchSettings": {
+    "theme": "grass",
+    "primaryColor": "#2d8a3e",
+    "stripeColor": "#268735",
+    "lineColor": "rgba(255, 255, 255, 0.85)",
+    "showStripes": true,
+    "orientation": "portrait",
+    "view": "half",
+    "lines": {
+      "showOutline": true,
+      "showCenterLine": true,
+      "showCenterCircle": true,
+      "showPenaltyAreas": true,
+      "showGoalAreas": true,
+      "showCornerArcs": true,
+      "showPenaltySpots": true,
+      "showGoals": true
+    },
+    "projection": "flat"
+  },
+  "teamSettings": {
+    "home": {
+      "name": "Team 1",
+      "primaryColor": "#ef4444",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#fbbf24"
+    },
+    "away": {
+      "name": "Team 2",
+      "primaryColor": "#3b82f6",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#f97316"
+    },
+    "team3": {
+      "name": "Team 3",
+      "primaryColor": "#22c55e",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#ec4899"
+    },
+    "team4": {
+      "name": "Team 4",
+      "primaryColor": "#f97316",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#06b6d4"
+    }
+  },
+  "playerDefaults": {
+    "autoNumber": false,
+    "numberOffset": 0
+  },
+  "playerOrientationSettings": {
+    "enabled": true,
+    "showArms": true,
+    "showVision": true,
+    "zoomThreshold": 40
+  }
+}

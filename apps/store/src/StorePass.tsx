@@ -3,7 +3,7 @@ import {
   type PricingProduct, type SitePageProps,
 } from '@tmc/site-kit';
 import { ProductLogo, StoreFrame } from './StoreFrame';
-import { CONTACT_EMAIL, pricingCopy, storeCopy, STUDIO_URL } from './site';
+import { CONTACT_EMAIL, pricingCopy, storeCopy, studioUrl } from './site';
 
 const includedProducts = ['Rondopedia Premium', 'Throwinpedia Premium'];
 
@@ -57,7 +57,7 @@ export function StorePass({ site, language }: SitePageProps) {
                 {plan.product ? (
                   <PlanPrices product={plan.product} language={language} />
                 ) : <p className="plan-amount"><strong>{formatPrice(0, currency)}</strong></p>}
-                <a className={`kit-button ${plan.product === 'pass' ? 'kit-button-brand' : 'kit-button-outline'}`} href={STUDIO_URL}>
+                <a className={`kit-button ${plan.product === 'pass' ? 'kit-button-brand' : 'kit-button-outline'}`} href={studioUrl(language)}>
                   {plan.product ? common.passCta : common.signup}
                 </a>
                 <ul>

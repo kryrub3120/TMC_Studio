@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
+  SiteIcon, faqLink, loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
   pathForRoute, tmcStudioUrl, useLibraryIndex, useLibraryQuery,
   type SiteConfig, type SiteLanguage,
 } from '@tmc/site-kit';
@@ -67,16 +67,17 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
         search={{ label: kit.search, href: '#throwin-search' }}
         account={{ login: { label: kit.signIn, href: login }, signup: { label: kit.signUp, href: login } }} />
       <main>
-        <section className="throwin-hero">
-          <div className="site-container grid items-center gap-8 pb-9 pt-9 lg:grid-cols-[.94fr_1fr] lg:gap-9 lg:pt-12">
+        <section className="kit-hero throwin-hero">
+          <div className="site-container grid items-center gap-8 pb-9 pt-7 lg:grid-cols-[.94fr_1fr] lg:gap-9 lg:pt-12">
             <div className="min-w-0">
-              <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.4rem]">{copy.title}</h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{copy.intro}</p>
+              <h1 className="kit-display font-extrabold leading-[1.05]">{copy.title}</h1>
+              <p className="mt-3 max-w-xl text-base leading-normal text-muted sm:text-lg">{copy.intro}</p>
               <form id="throwin-search" key={filters.q} className="mt-4 flex min-w-0 items-center gap-2 rounded-xl border-2 border-text bg-surface p-1.5 shadow-md"
                 onSubmit={(event) => {
                   event.preventDefault();
                   write({ q: String(new FormData(event.currentTarget).get('q') ?? '').trim() });
                 }}>
+                <span className="pl-1 text-muted"><SiteIcon name="search" /></span>
                 <input type="search" name="q" defaultValue={filters.q} placeholder={copy.search} aria-label={kit.search}
                   className="min-h-11 w-full min-w-0 rounded-md bg-surface px-2 text-sm sm:text-base" />
                 <button className="kit-button kit-button-brand shrink-0" type="submit">{kit.search}</button>
@@ -112,12 +113,8 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
               </div>
             </div>
             <ZoneMap title={copy.zoneTitle} direction={copy.direction} hint={copy.mapHint} names={copy.zoneNames}
-              descriptions={copy.zoneDescriptions} selected={filters.zone} onSelect={(zone) => choose('zone', zone)} />
-            <nav aria-label={copy.zones} className="mt-3 flex flex-wrap gap-2">
-              {pitchZones.map((zone, index) => <a key={zone}
-                className="rounded-full border border-border bg-surface px-3 py-2 text-sm font-semibold hover:bg-surface2"
-                href={path({ name: 'zone', zone })}>{copy.zoneNames[index]}</a>)}
-            </nav>
+              descriptions={copy.zoneDescriptions} selected={filters.zone} onSelect={(zone) => choose('zone', zone)}
+              clearLabel={copy.allZones} pages={{ label: copy.zonePages, href: (zone) => path({ name: 'zone', zone }) }} />
           </div>
         </section>
 
@@ -154,7 +151,7 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
 
         <section className="bg-surface2">
           <div className="site-container py-12">
-            <h2 className="text-3xl font-extrabold">{copy.guideTitle}</h2>
+            <h2 className="kit-display text-3xl font-extrabold">{copy.guideTitle}</h2>
             <ol className="mt-5 grid gap-4 md:grid-cols-3">
               {copy.guide.map(([title, description], index) => (
                 <li key={title} className="rounded-2xl border border-border bg-surface p-5">
@@ -168,7 +165,7 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
         </section>
         <section className="bg-[#0B1220] text-white">
           <div className="site-container flex flex-col items-start justify-between gap-5 py-12 md:flex-row md:items-center">
-            <div><h2 className="text-3xl font-extrabold">{copy.accountTitle}</h2><p className="mt-2 text-slate-200">{copy.accountBody}</p></div>
+            <div><h2 className="kit-display text-3xl font-extrabold">{copy.accountTitle}</h2><p className="mt-2 text-slate-200">{copy.accountBody}</p></div>
             <a className="kit-button kit-button-brand shrink-0" href={login}>{kit.signUp}</a>
           </div>
         </section>
@@ -184,9 +181,9 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
         groups={[{ title: site.name, links }, { title: kit.family, links: [
           { label: 'TMC Studio', href: tmcStudioUrl(site, language) }, { label: 'Rondopedia', href: 'https://rondopedia.com' },
         ] }]}
-        help={{ title: kit.help, links: (['terms', 'privacy', 'cookies', 'refunds', 'company'] as const).map((document, index) => ({
+        help={{ title: kit.help, links: [...faqLink(site, language), ...(['terms', 'privacy', 'cookies', 'refunds', 'company'] as const).map((document, index) => ({
           label: kit.legal[index], href: `https://tacticsmadeclear.store${path({ name: 'legal', document })}`,
-        })) }} />
+        }))] }} />
       <MobileBottomBar label={kit.navigation} links={[
         { label: kit.search, href: '#throwin-search', icon: 'search' },
         { label: kit.browse, href: '#throwin-zones', icon: 'grid' },

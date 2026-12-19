@@ -1,4 +1,5 @@
 import { siteLoginCopy } from '@tmc/site-kit';
+import { rondoFaq } from './faq-copy';
 import type { SiteConfig, SiteLanguage } from '@tmc/site-kit';
 import type { KitPreviewCopy } from '@tmc/site-kit/preview';
 
@@ -8,6 +9,7 @@ export const site: SiteConfig = {
   name: 'Rondopedia',
   wordmark: ['Rondo', 'pedia'],
   logoMark: '/logo-mark.svg',
+  wordmarkSvg: { light: '/brand/rondopedia-on-light.svg', dark: '/brand/rondopedia-on-dark.svg', width: 146, height: 24 },
   contactEmail: 'support@tacticsmadeclear.store',
   login: siteLoginCopy({
     en: "Save rondos, print A4 cards and build training plans. Free.",
@@ -182,6 +184,7 @@ export const site: SiteConfig = {
         rss: 'RSS feed',
         empty: 'The first posts are being written. The RSS feed will tell you when they are up.',
       },
+      faq: rondoFaq.en,
       notFound: {
         metaTitle: 'Page not found | Rondopedia',
         metaDescription: 'This page does not exist. Search the rondo library or start from the home page.',
@@ -363,6 +366,7 @@ export const site: SiteConfig = {
         rss: 'Kanał RSS',
         empty: 'Pierwsze artykuły są w drodze. Kanał RSS powie Ci, kiedy się pojawią.',
       },
+      faq: rondoFaq.pl,
       notFound: {
         metaTitle: 'Nie ma takiej strony | Rondopedia',
         metaDescription: 'Ta strona nie istnieje. Przeszukaj bibliotekę rond albo zacznij od strony głównej.',
@@ -544,6 +548,7 @@ export const site: SiteConfig = {
         rss: 'Canal RSS',
         empty: 'Los primeros artículos están en camino. El canal RSS te avisará.',
       },
+      faq: rondoFaq.es,
       notFound: {
         metaTitle: 'Página no encontrada | Rondopedia',
         metaDescription: 'Esta página no existe. Busca en la biblioteca de rondos o empieza por la página de inicio.',
@@ -693,7 +698,7 @@ export const homeCopy = {
     morePlayers: '13 or more', playerFact: 'players', featured: 'Rondo of the week', free: 'Free', open: 'View rondo',
     matching: 'Matching rondos', more: 'More filters', sort: 'Sort rondos', best: 'Best match', newest: 'Newest',
     loading: 'Loading rondos…', empty: 'The first rondos will appear here after publication.', noMatches: 'No rondos match your filters.',
-    error: 'Could not load the rondo library.', retry: 'Try again', clear: 'Clear filters',
+    error: 'Could not load the rondo library.', retry: 'Try again', clear: 'Clear filters', ageGoal: 'Age and goal', featuredMatch: 'Top free match',
     accountTitle: 'Save, print and plan training for free.', accountBody: 'Keep favourite exercises together and take A4 drill cards to the pitch.',
     collectionsTitle: 'Collections for a full training block', collectionsBody: 'Find sets of rondos organised by training goal and progression.',
     blog: 'Blog', premium: 'Premium',
@@ -706,7 +711,7 @@ export const homeCopy = {
     morePlayers: '13 i więcej', playerFact: 'zawodników', featured: 'Rondo tygodnia', free: 'Za darmo', open: 'Zobacz rondo',
     matching: 'Pasujące ronda', more: 'Więcej filtrów', sort: 'Sortuj ronda', best: 'Najtrafniejsze', newest: 'Najnowsze',
     loading: 'Wczytywanie rond…', empty: 'Pierwsze ronda pojawią się tutaj po publikacji.', noMatches: 'Żadne rondo nie pasuje do tych filtrów.',
-    error: 'Nie udało się wczytać biblioteki rond.', retry: 'Spróbuj ponownie', clear: 'Wyczyść filtry',
+    error: 'Nie udało się wczytać biblioteki rond.', retry: 'Spróbuj ponownie', clear: 'Wyczyść filtry', ageGoal: 'Wiek i cel', featuredMatch: 'Najlepsze darmowe dopasowanie',
     accountTitle: 'Zapisuj, drukuj i układaj treningi. Za darmo.', accountBody: 'Trzymaj ulubione ćwiczenia w jednym miejscu i zabieraj karty A4 na boisko.',
     collectionsTitle: 'Kolekcje na cały blok treningowy', collectionsBody: 'Znajdź serie rond uporządkowane według celu treningowego i progresji.',
     blog: 'Blog', premium: 'Premium',
@@ -719,7 +724,7 @@ export const homeCopy = {
     morePlayers: '13 o más', playerFact: 'jugadores', featured: 'Rondo de la semana', free: 'Gratis', open: 'Ver rondo',
     matching: 'Rondos que coinciden', more: 'Más filtros', sort: 'Ordenar rondos', best: 'Más relevantes', newest: 'Más recientes',
     loading: 'Cargando rondos…', empty: 'Los primeros rondos aparecerán aquí tras su publicación.', noMatches: 'Ningún rondo coincide con estos filtros.',
-    error: 'No se pudo cargar la biblioteca de rondos.', retry: 'Reintentar', clear: 'Limpiar filtros',
+    error: 'No se pudo cargar la biblioteca de rondos.', retry: 'Reintentar', clear: 'Limpiar filtros', ageGoal: 'Edad y objetivo', featuredMatch: 'Mejor rondo gratis para tu búsqueda',
     accountTitle: 'Guarda, imprime y planifica entrenamientos gratis.', accountBody: 'Ten tus ejercicios favoritos en un solo sitio y lleva fichas A4 al campo.',
     collectionsTitle: 'Colecciones para un bloque de entrenamiento', collectionsBody: 'Encuentra series de rondos organizadas por objetivo y progresión.',
     blog: 'Blog', premium: 'Premium',
@@ -732,6 +737,7 @@ export const rondoCardCopy = {
     level: 'Level', time: 'Time', equipment: 'Equipment', setup: 'Setup', step: 'Step',
     diagram: 'Rondo diagram', goals: 'Additional goals', description: 'Description and rules',
     coaching: 'Coaching points', mistakes: 'Common mistakes', progression: 'Progression', easier: 'Easier', harder: 'Harder',
+    unlockPremium: 'Unlock with Premium',
     unlock: 'Unlock this rondo and the full collection', benefits: ['Step-by-step instructions', 'Progressions and coaching tips', 'Printable A4 card'],
     printCard: 'Pitch-side card', related: 'Related rondos', video: 'Watch the video', retry: 'Try again',
     updated: 'Last updated',
@@ -744,6 +750,7 @@ export const rondoCardCopy = {
     level: 'Poziom', time: 'Czas', equipment: 'Sprzęt', setup: 'Ustawienie', step: 'Krok',
     diagram: 'Diagram ronda', goals: 'Cele dodatkowe', description: 'Opis i zasady',
     coaching: 'Punkty coachingowe', mistakes: 'Typowe błędy', progression: 'Progresja', easier: 'Łatwiej', harder: 'Trudniej',
+    unlockPremium: 'Odblokuj w Premium',
     unlock: 'Odblokuj to rondo i całą kolekcję', benefits: ['Przebieg krok po kroku', 'Progresje i wskazówki trenerskie', 'Karta A4 do druku'],
     printCard: 'Karta na boisko', related: 'Pasuje do tego treningu', video: 'Obejrzyj wideo', retry: 'Spróbuj ponownie',
     updated: 'Ostatnia zmiana',
@@ -756,6 +763,7 @@ export const rondoCardCopy = {
     level: 'Nivel', time: 'Tiempo', equipment: 'Material', setup: 'Colocación', step: 'Paso',
     diagram: 'Diagrama del rondo', goals: 'Objetivos adicionales', description: 'Descripción y reglas',
     coaching: 'Puntos clave', mistakes: 'Errores comunes', progression: 'Progresión', easier: 'Más fácil', harder: 'Más difícil',
+    unlockPremium: 'Desbloquear con Premium',
     unlock: 'Desbloquea este rondo y la colección completa', benefits: ['Instrucciones paso a paso', 'Progresiones y puntos clave', 'Ficha A4 para imprimir'],
     printCard: 'Ficha para la banda', related: 'Rondos relacionados', video: 'Ver vídeo', retry: 'Reintentar',
     updated: 'Última actualización',

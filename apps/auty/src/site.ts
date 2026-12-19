@@ -1,4 +1,5 @@
 import { siteLoginCopy } from '@tmc/site-kit';
+import { throwinFaq } from './faq-copy';
 export { throwinZoneCopy } from './zone-copy';
 import type { SiteConfig, SiteLanguage } from '@tmc/site-kit';
 import type { KitPreviewCopy } from '@tmc/site-kit/preview';
@@ -9,6 +10,7 @@ export const site: SiteConfig = {
   name: 'Throwinpedia',
   wordmark: ['Throwin', 'pedia'],
   logoMark: '/logo-mark.svg',
+  wordmarkSvg: { light: '/brand/throwinpedia-on-light.svg', dark: '/brand/throwinpedia-on-dark.svg', width: 175, height: 24 },
   contactEmail: 'support@tacticsmadeclear.store',
   login: siteLoginCopy({
     en: "Save routines, print team sheets and plan throw-ins for your match. Free.",
@@ -183,6 +185,7 @@ export const site: SiteConfig = {
         rss: 'RSS feed',
         empty: 'The first posts are being written. The RSS feed will tell you when they are up.',
       },
+      faq: throwinFaq.en,
       notFound: {
         metaTitle: 'Page not found | Throwinpedia',
         metaDescription: 'This page does not exist. Search the throw-in library or start from the home page.',
@@ -364,6 +367,7 @@ export const site: SiteConfig = {
         rss: 'Kanał RSS',
         empty: 'Pierwsze artykuły są w drodze. Kanał RSS powie Ci, kiedy się pojawią.',
       },
+      faq: throwinFaq.pl,
       notFound: {
         metaTitle: 'Nie ma takiej strony | Throwinpedia',
         metaDescription: 'Ta strona nie istnieje. Przeszukaj bibliotekę autów albo zacznij od strony głównej.',
@@ -545,6 +549,7 @@ export const site: SiteConfig = {
         rss: 'Canal RSS',
         empty: 'Los primeros artículos están en camino. El canal RSS te avisará.',
       },
+      faq: throwinFaq.es,
       notFound: {
         metaTitle: 'Página no encontrada | Throwinpedia',
         metaDescription: 'Esta página no existe. Busca en la biblioteca de saques o empieza por la página de inicio.',
@@ -702,7 +707,7 @@ export const homeCopy = {
     matching: 'Matching routines', loading: 'Loading throw-in routines…',
     empty: 'The first routines will appear here after publication.', noMatches: 'No routines match your filters.',
     error: 'Could not load the throw-in library.', retry: 'Try again', clear: 'Clear filters',
-    players: 'players', blog: 'Blog', premium: 'Premium', zones: 'Zones',
+    players: 'players', blog: 'Blog', premium: 'Premium', zones: 'Zones', allZones: 'All zones', zonePages: 'Zone pages:',
     guideTitle: 'From the touchline to goal in three steps',
     guide: [
       ['Pick a zone and goal', 'Choose what you want to achieve from that part of the pitch.'],
@@ -724,7 +729,7 @@ export const homeCopy = {
     matching: 'Pasujące schematy', loading: 'Wczytywanie schematów…',
     empty: 'Pierwsze schematy pojawią się tutaj po publikacji.', noMatches: 'Żaden schemat nie pasuje do tych filtrów.',
     error: 'Nie udało się wczytać biblioteki autów.', retry: 'Spróbuj ponownie', clear: 'Wyczyść filtry',
-    players: 'zawodników', blog: 'Blog', premium: 'Premium', zones: 'Strefy',
+    players: 'zawodników', blog: 'Blog', premium: 'Premium', zones: 'Strefy', allZones: 'Wszystkie strefy', zonePages: 'Strony stref:',
     guideTitle: 'Od schematu do bramki w trzech krokach',
     guide: [
       ['Wybierz strefę i cel', 'Zdecyduj, co chcesz osiągnąć w tej części boiska.'],
@@ -746,7 +751,7 @@ export const homeCopy = {
     matching: 'Jugadas que coinciden', loading: 'Cargando jugadas…',
     empty: 'Las primeras jugadas aparecerán aquí tras su publicación.', noMatches: 'Ninguna jugada coincide con estos filtros.',
     error: 'No se pudo cargar la biblioteca.', retry: 'Reintentar', clear: 'Limpiar filtros',
-    players: 'jugadores', blog: 'Blog', premium: 'Premium', zones: 'Zonas',
+    players: 'jugadores', blog: 'Blog', premium: 'Premium', zones: 'Zonas', allZones: 'Todas las zonas', zonePages: 'Páginas de zonas:',
     guideTitle: 'De la banda a la portería en tres pasos',
     guide: [
       ['Elige la zona y el objetivo', 'Decide qué quieres conseguir desde esa parte del campo.'],
@@ -765,6 +770,7 @@ export const throwinCardCopy = {
     safety: 'Cover and second ball', practice: 'How to train it', coaching: 'Coaching points', mistakes: 'Common mistakes',
     diagram: 'Throw-in diagram', previous: 'Previous step', next: 'Next step', play: 'Play steps', pause: 'Pause',
     printCard: 'A4 match card', related: 'Related throw-ins', video: 'Watch the video', retry: 'Try again',
+    unlockPremium: 'Unlock with Premium',
     unlock: 'Unlock the sequence, decisions and video',
     benefits: ['Every step with a diagram and player roles', 'Variations and decisions', 'A4 match card'],
     actions: { save: 'Save', saved: 'Saved', plan: 'Add to match plan', print: 'Print match card',
@@ -778,6 +784,7 @@ export const throwinCardCopy = {
     safety: 'Zabezpieczenie', practice: 'Jak to wytrenować', coaching: 'Punkty coachingowe', mistakes: 'Typowe błędy',
     diagram: 'Diagram schematu autu', previous: 'Poprzedni krok', next: 'Następny krok', play: 'Odtwórz kroki', pause: 'Wstrzymaj',
     printCard: 'Karta meczowa A4', related: 'Inne schematy autów', video: 'Obejrzyj wideo', retry: 'Spróbuj ponownie',
+    unlockPremium: 'Odblokuj w Premium',
     unlock: 'Odblokuj przebieg, decyzje i wideo',
     benefits: ['Wszystkie kroki z diagramem i rolami', 'Warianty i decyzje', 'Karta meczowa A4'],
     actions: { save: 'Zapisz', saved: 'Zapisano', plan: 'Dodaj do planu na mecz', print: 'Drukuj kartę meczową',
@@ -791,6 +798,7 @@ export const throwinCardCopy = {
     safety: 'Cobertura y segunda jugada', practice: 'Cómo entrenarlo', coaching: 'Puntos clave', mistakes: 'Errores comunes',
     diagram: 'Diagrama del saque', previous: 'Paso anterior', next: 'Paso siguiente', play: 'Reproducir pasos', pause: 'Pausar',
     printCard: 'Ficha de partido A4', related: 'Saques de banda relacionados', video: 'Ver vídeo', retry: 'Reintentar',
+    unlockPremium: 'Desbloquear con Premium',
     unlock: 'Desbloquea la secuencia, las decisiones y el vídeo',
     benefits: ['Todos los pasos con diagrama y funciones', 'Variantes y decisiones', 'Ficha de partido A4'],
     actions: { save: 'Guardar', saved: 'Guardado', plan: 'Añadir al plan de partido', print: 'Imprimir ficha de partido',

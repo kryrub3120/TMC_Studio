@@ -26,7 +26,7 @@ export default {
         tmc: '#12CFA0',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['Inter Variable', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
       borderRadius: {
         sm: 'var(--radius-sm)',

@@ -1,7 +1,9 @@
 export * from './components/SiteNavigation';
 export { SiteChrome, languageLinksFor, LEGAL_PATHS } from './components/SiteChrome';
 export { PricingPage } from './components/PricingPage';
-export { NotFoundPage } from './components/NotFoundPage';
+export { FaqContent, FaqPage, faqEntries } from './components/FaqPage';
+export { faqLink } from './faq';
+export { MissingPitch, NotFoundPage } from './components/NotFoundPage';
 export { DrillCard } from './components/DrillCard';
 export { FilterChip, FilterSheet } from './components/Filters';
 export { Paywall, PlanCounter } from './components/Membership';
@@ -26,3 +28,4 @@ export * from './blog-pages';
 export { BlogListPage, type BlogListData } from './components/BlogListPage';
 export { ArticlePage, type ArticleData, type BlogDrillCard } from './components/ArticlePage';
 export { CheckoutButton, useCheckoutReturn } from './components/Checkout';
+export { SiteIcon } from './components/SiteIcon';

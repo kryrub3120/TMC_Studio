@@ -69,6 +69,8 @@ export interface TopBarProps {
   onDevLogin?: (tier: 'guest' | 'free' | 'pro' | 'team') => void;
   /** DEV-ONLY: see onDevLogin / useAuthStore.devClearData */
   onClearDevData?: () => void;
+  /** Optional element before the logo, e.g. a link back to the content site the coach came from. */
+  leading?: React.ReactNode;
 }
 
 /** Sun icon for light mode */
@@ -406,7 +408,7 @@ const PlayersMenu: React.FC<{
   tutorialMenu?: string | null;
 }> = ({ onAddPlayer, onOpenSquadSettings, tutorialMenu }) => {
   const [isOpen, setIsOpen] = React.useState(false);
-  React.useEffect(() => { setIsOpen(tutorialMenu === 'players'); }, [tutorialMenu]);
+  React.useLayoutEffect(() => { setIsOpen(tutorialMenu === 'players'); }, [tutorialMenu]);
   const { t } = useTranslation();
   const isTutorialOpen = tutorialMenu === 'players';
 
@@ -1144,6 +1146,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenSquadSettingsFromAccount,
   onDevLogin,
   onClearDevData,
+  leading,
 }) => {
   const { t } = useTranslation();
   const isMac = typeof navigator !== 'undefined' && navigator.platform.includes('Mac');
@@ -1182,9 +1185,10 @@ export const TopBar: React.FC<TopBarProps> = ({
   };
 
   return (
-    <header className="h-12 px-2 sm:px-4 flex items-center justify-between bg-surface border-b border-border z-topbar">
+    <header className="h-12 shrink-0 px-2 sm:px-4 flex items-center justify-between bg-surface border-b border-border z-topbar">
       {/* Left: Logo + Project */}
       <div className="flex min-w-0 max-w-[42%] shrink items-center gap-2 sm:max-w-[38%] sm:gap-3 xl:max-w-none">
+        {leading}
         {/* Logo */}
         <div className="flex items-center gap-2">
           <div className="w-6 h-6 rounded-md bg-accent flex items-center justify-center">
@@ -1237,31 +1241,33 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
           
           {/* Save status indicator (PR-L5-MINI) */}
-          {!isOnline ? (
-            <span data-testid="save-status" data-status="offline" className="hidden text-xs px-1.5 py-0.5 rounded bg-red-500/10 text-red-400 sm:inline-flex">
-              {t('topbar.offline')}
-            </span>
-          ) : isSyncing ? (
-            <div data-testid="save-status" data-status="saving" className="hidden items-center gap-1 text-xs px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 sm:flex">
-              <svg className="w-3 h-3 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-              <span>{t('topbar.saving')}</span>
-            </div>
-          ) : (
-            <span
-              data-testid="save-status"
-              data-status={isSaved ? 'saved' : 'unsaved'}
-              className={`hidden text-xs px-1.5 py-0.5 rounded sm:inline-flex ${
-                isSaved
-                  ? 'bg-accent/10 text-accent'
-                  : 'bg-orange-500/10 text-orange-500'
-              }`}
-            >
-              {isSaved ? t('topbar.saved') : t('topbar.unsaved')}
-            </span>
-          )}
+          <div className="hidden sm:flex xl:w-28 xl:shrink-0 xl:whitespace-nowrap">
+            {!isOnline ? (
+              <span data-testid="save-status" data-status="offline" className="hidden text-xs px-1.5 py-0.5 rounded bg-red-500/10 text-red-400 sm:inline-flex">
+                {t('topbar.offline')}
+              </span>
+            ) : isSyncing ? (
+              <div data-testid="save-status" data-status="saving" className="hidden items-center gap-1 text-xs px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 sm:flex">
+                <svg className="w-3 h-3 animate-spin" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                <span>{t('topbar.saving')}</span>
+              </div>
+            ) : (
+              <span
+                data-testid="save-status"
+                data-status={isSaved ? 'saved' : 'unsaved'}
+                className={`hidden text-xs px-1.5 py-0.5 rounded sm:inline-flex ${
+                  isSaved
+                    ? 'bg-accent/10 text-accent'
+                    : 'bg-orange-500/10 text-orange-500'
+                }`}
+              >
+                {isSaved ? t('topbar.saved') : t('topbar.unsaved')}
+              </span>
+            )}
+          </div>
           
           {/* Step info badge */}
           {stepInfo && (

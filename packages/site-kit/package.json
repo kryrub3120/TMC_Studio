@@ -23,6 +23,7 @@
     "./prerender": "./scripts/prerender.mjs",
     "./tailwind-preset": "./tailwind-preset.js",
     "./styles.css": "./src/styles.css",
+    "./identity.css": "./src/identity.css",
     "./preview.css": "./src/components/kit-preview.css",
     "./collection-pages": "./scripts/collection-pages.mjs",
     "./print.css": "./src/print.css"
@@ -31,6 +32,7 @@
     "dist",
     "scripts",
     "src/styles.css",
+    "src/identity.css",
     "src/components/kit-preview.css",
     "tailwind-preset.js",
     "src/print.css"
@@ -48,23 +50,27 @@
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
+    "@expo-google-fonts/inter": "0.4.3",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "typescript": "^5.3.0",
-    "vitest": "^3.2.6"
+    "vitest": "^4.1.12"
   },
   "sideEffects": [
     "*.css"
   ],
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/anton": "^5.3.1",
     "@sentry/browser": "10.69.0",
-    "@supabase/supabase-js": "^2.90.1",
+    "@supabase/supabase-js": "^2.120.0",
     "@tmc/board-svg": "workspace:^",
-    "@tmc/ui": "workspace:^",
     "@tmc/core": "workspace:^",
+    "@tmc/ui": "workspace:^",
     "qrcode": "^1.5.4"
   }
 }

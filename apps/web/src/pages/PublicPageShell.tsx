@@ -1,3 +1,4 @@
+import './public-identity.css';
 import { useEffect, useCallback, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LanguageSwitcher, useTranslation } from '@tmc/ui';
@@ -57,6 +58,15 @@ export function usePublicLightTheme() {
   }, []);
 }
 
+export function PublicBrand() {
+  return (
+    <Link to="/" className="tmc-brand" aria-label="TMC Studio">
+      <img src="/brand/mark-on-dark.svg" width="36" height="36" alt="" />
+      <img src="/brand/tmc-studio-on-dark.svg" width="138" height="24" alt="" />
+    </Link>
+  );
+}
+
 interface PublicPageShellProps {
   title: string;
   description?: string;
@@ -81,11 +91,11 @@ export function PublicPageShell({ title, description, updatedAt, children }: Pub
   }, [navigate]);
 
   return (
-    <div className="min-h-screen bg-bg font-sans text-text">
-      <header className="sticky top-0 z-topbar border-b border-border bg-surface/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link to="/" className="text-lg font-bold tracking-tight text-text">TMC&nbsp;Studio</Link>
-          <nav className="hidden items-center gap-5 md:flex" aria-label="Public navigation">
+    <div className="tmc-public min-h-screen bg-bg font-sans text-text">
+      <header className="tmc-header sticky top-0 z-topbar border-b border-border bg-surface/85 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 px-4 py-3">
+          <PublicBrand />
+          <nav className="hidden items-center gap-5 md:flex" aria-label={t('common.mainNavigation')}>
             <Link to="/pricing" className="text-sm font-medium text-muted hover:text-text">
               {t('landing.nav.pricing')}
             </Link>
@@ -96,9 +106,9 @@ export function PublicPageShell({ title, description, updatedAt, children }: Pub
               {t('footer.terms')}
             </Link>
           </nav>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             <LanguageSwitcher />
-            <Link to="/board" className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover">
+            <Link to="/board" className="tmc-open-board rounded-md bg-accent px-4 py-2 text-sm font-semibold text-bg transition-colors hover:bg-accent-hover">
               {t('landing.nav.openBoard')}
             </Link>
           </div>
@@ -111,7 +121,7 @@ export function PublicPageShell({ title, description, updatedAt, children }: Pub
             <span aria-hidden="true">←</span>
             {t('legal.back')}
           </button>
-          <h1 className="text-3xl font-bold tracking-tight text-text sm:text-5xl">{title}</h1>
+          <h1 className="tmc-display text-3xl font-bold tracking-tight text-text sm:text-5xl">{title}</h1>
           {description && <p className="mt-4 max-w-2xl text-base leading-7 text-muted">{description}</p>}
           {updatedAt && <p className="mt-4 text-sm text-muted">{t('legal.updated', { date: updatedAt })}</p>}
         </div>
@@ -179,7 +189,7 @@ export function PublicFooter() {
     <footer className="border-t border-border bg-surface/60">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 md:flex-row md:items-start md:justify-between">
         <div>
-          <div className="text-lg font-bold text-text">TMC Studio</div>
+          <PublicBrand />
           <p className="mt-2 max-w-xs text-base text-muted">{t('landing.footer.tagline')}</p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label={t('footer.label')}>

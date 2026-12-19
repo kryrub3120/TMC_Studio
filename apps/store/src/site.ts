@@ -1,7 +1,19 @@
 import { siteLoginCopy } from '@tmc/site-kit';
+import { storeFaq } from './faq-copy';
 import type { SiteConfig, SiteCopy, SiteLanguage } from '@tmc/site-kit';
 
 export const STUDIO_URL = 'https://tmcstudio.app';
+
+/** Link into TMC Studio from a store page: same language and the store as UTM source. */
+export function studioUrl(language: SiteLanguage): string {
+  const params = new URLSearchParams({
+    utm_source: 'tacticsmadeclear.store',
+    utm_medium: 'referral',
+    utm_campaign: 'store',
+    lang: language,
+  });
+  return `${STUDIO_URL}/?${params.toString()}`;
+}
 export const CONTACT_EMAIL = 'support@tacticsmadeclear.store';
 export const tools = [
   { name: 'TMC Studio', url: STUDIO_URL, logo: '/logo-mark.svg', theme: 'studio' },
@@ -179,6 +191,7 @@ function sharedCopy(language: SiteLanguage): SiteCopy {
     featuresTitle: c.productsTitle, features: [], statusTitle: c.soon, statusBody: c.ebookNote,
     tmcCtaBody: c.description, tmcCtaButton: c.signup,
     accountTitle: storeAccountCopy[language].title,
+    faq: storeFaq[language],
     footerFamily: c.footerFamily, footerContact: c.contact, languageLabel: c.language,
     nav: {
       navigation: c.navigation, home: c.home, library: c.products, premium: 'Pass',

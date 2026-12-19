@@ -10,6 +10,33 @@ export const en = {
         "description": "Start free, no account needed. Compare Free, Pro and Team plans. Upgrade to Pro for unlimited projects and GIF/PDF export."
     }
 },
+  downloadPage: {
+    brand: 'TMC STUDIO',
+    badge: 'Desktop app · macOS & Windows',
+    title: 'The tactical board,',
+    subtitle: 'now on your desktop',
+    description: 'Build drills, animate plays and export to PNG, GIF or PDF — in a fast, native window that works offline.',
+    mac: 'macOS',
+    macMeta: 'Apple Silicon & Intel · .dmg',
+    windows: 'Windows',
+    windowsMeta: 'Windows 10 & 11 · installer',
+    recommendedMac: 'Recommended for your Mac',
+    recommendedPC: 'Recommended for your PC',
+    loading: 'Loading…',
+    download: 'Download',
+    downloadWithSize: 'Download · {{size}} MB',
+    viewReleases: 'View releases',
+    allReleases: 'All releases & changelog',
+    loadError: 'Couldn’t load the latest version automatically — the buttons link to the releases page.',
+    nativeTitle: 'Native & fast',
+    nativeBody: 'Runs in a lightweight native window — no browser tab, no clutter.',
+    offlineTitle: 'Works offline',
+    offlineBody: 'Open it anywhere — the pitch loads with or without a connection.',
+    freeTitle: 'Free to use',
+    freeBody: 'The desktop app is included — same account, same projects.',
+    browserPrompt: 'Prefer the browser?',
+    openWeb: 'Open TMC Studio on the web',
+  },
   cookieBanner: {
     "label": "Cookie consent",
     "message": "We use essential cookies to run TMC Studio. With your consent we also use analytics cookies to improve the product.",
@@ -55,7 +82,8 @@ export const en = {
         "exportPdf": "PDF export",
         "seats": "Seats",
         "invite": "Invite members",
-        "unlimited": "Unlimited"
+        "unlimited": "Unlimited",
+        "threePerType": "3 per type"
     },
     "vatNote": "Prices shown for EU consumers include VAT. Business customers with a valid EU VAT ID are billed under reverse charge.",
     "faq": {
@@ -92,7 +120,15 @@ export const en = {
         "trustLine": "No account · Free · Runs in your browser",
         "ctaPrimary": "Open the board — no signup",
         "ctaSecondary": "See plans",
-        "demoAlt": "Animated demo of building a tactic",
+        "demoAlt": "Tactics board: 4-3-3 build-up in three steps",
+        "demoStepsLabel": "Phases of play",
+        "demoStep": "Step {{n}}",
+        "demoPlay": "Play",
+        "demoPause": "Pause",
+        "demoSaved": "Saved",
+        "demoPhase1": "4-3-3 shape",
+        "demoPhase2": "Build-up from the goalkeeper",
+        "demoPhase3": "Into the box",
         "badge": "Runs in your browser — no install"
     },
     "credibility": {
@@ -184,7 +220,7 @@ export const en = {
         "q4": "What formats can I export?",
         "a4": "Guest and Free: PNG and JPG. Pro adds GIF animations and PDF with all steps. Each format is one click or shortcut away.",
         "q5": "How does Pro billing work?",
-        "a5": "Pro is \$9/month or \$90/year (save 17%). You can cancel anytime — access continues until the end of the billing period. All prices include VAT for EU customers.",
+        "a5": "Pro is $9/month or $90/year (save 17%). You can cancel anytime — access continues until the end of the billing period. All prices include VAT for EU customers.",
         "q6": "Can my whole staff use Team?",
         "a6": "Yes. Team gives 5 seats with individual workspaces and shared billing. Each coach manages their own boards, and you get one invoice.",
         "q7": "Can I save multiple team setups?",
@@ -212,7 +248,11 @@ export const en = {
   } },
   bugReport: { title: 'Report a bug', description: 'Describe a TMC Studio problem and help us improve the product.', community: 'TMC Studio grows together with the coaching community. Every clear report helps us improve the product faster for everyone.', titleLabel: 'Short problem title', descriptionLabel: 'What happened?', stepsLabel: 'How can we reproduce it?', expectedLabel: 'What should have happened?', emailLabel: 'Reply email (optional)', submit: 'Send report', sending: 'Sending…', sentTitle: 'Thank you for the report', sentBody: 'Your report reached the TMC Studio team. You are helping make the product better.', error: 'The report could not be sent. Try again or email support@tacticsmadeclear.store.' },
   common: {
+    mainNavigation: 'Main navigation',
+    productPages: 'Product pages',
+    backToSite: 'Back to {{site}}',
     close: 'Close',
+    untitledBoard: 'New board',
     saving: 'Saving…',
     loading: 'Loading…',
     language: 'Language',
@@ -411,6 +451,8 @@ export const en = {
     message: 'You are offline — changes will sync when back online',
   },
   textEdit: {
+    bold: 'Bold (Ctrl+B)',
+    italic: 'Italic (Ctrl+I)',
     hint: 'Enter to save · Shift+Enter for a new line',
   },
   shortcutsHint: {
@@ -751,6 +793,11 @@ export const en = {
     commandPalette: 'Command Palette',
   },
   auth: {
+    useSignInLink: 'Email me a sign-in link',
+    signInLinkTitle: 'Sign in with a link',
+    signInLinkSubtitle: "We'll email you a one-time link. Use it if you created your account on Rondopedia or Throwinpedia.",
+    sendSignInLink: 'Send sign-in link',
+    signInLinkSent: 'Check your inbox: we sent a sign-in link. Open it in this browser.',
     continueFree: 'Continue for free',
     resetPassword: 'Reset Password',
     signInSubtitle: 'Sign in to save your work and unlock the Free plan.',
@@ -858,7 +905,9 @@ export const en = {
     signInPlan: 'Sign in to TMC Studio with the same account to open your training plan.',
     planNotFound: 'This training plan was not found in your account.',
     notFound: 'This drill is not available. Check the link or open it again from the library.',
-    locked: 'This is a Premium drill. Sign in to TMC Studio with the account that has access.',
+    premiumTitle: 'This drill is part of {{library}} Premium',
+    premiumSignIn: 'Sign in with an account that has access',
+    premiumLink: 'View Premium',
     failed: 'Could not open the drill. Try again in a moment.',
     easier: 'Easier',
     harder: 'Harder',
@@ -912,6 +961,8 @@ export const en = {
     renameFolderFailed: 'Failed to rename folder',
   },
   limits: {
+    replaceBoard: 'Replace the current board with this exercise',
+    replaceConfirm: 'Your current work will be permanently lost. Replace the board with this exercise?',
     guestTitle: "You've reached the Guest limit",
     freeTitle: 'Free plan limit reached',
     guestOne: 'You already have {{count}} {{resource}} — Guest mode allows only one.',
@@ -947,7 +998,7 @@ export const en = {
   coaching: {
     library: 'Library', projectName: 'Project name', saving: 'Saving…', saved: 'Saved', saveError: 'Save error', help: 'Quick guide', quickStart: 'Quick start', start: 'Start working', backToBoard: 'Back to board',
     exercise: {
-      workspaceTitle: 'Exercise editor', nameLabel: 'Exercise name', graphic: 'Tactical graphic', editGraphic: 'Edit graphic on board', editGraphicShort: 'Edit', drawOnBoard: 'Back to board and draw', openBoard: 'Back to board and draw', backToExercise: 'Finish graphic editing', noGraphic: 'Choose a saved graphic or open the board editor to draw one.', chooseGraphic: 'Choose graphic from library', downloadPdf: 'Download PDF', print: 'Print', pdfError: 'We could not create the PDF. Please try again.', duration: 'Total duration (min)', players: 'Players', intervals: 'Sets and rest', intervalsHint: 'Optionally plan e.g. 2 × 7 min with a one-minute break.', clearIntervals: 'Clear', sets: 'Sets', workMinutes: 'Work (min)', restMinutes: 'Rest (min)', category: 'Category / phase', categoryPlaceholder: 'e.g. warm-up, pressing, build-up', objective: 'Training objective', objectivePlaceholder: 'What should the players learn?', description: 'Exercise content', descriptionPlaceholder: 'Describe the rules and flow of the exercise.', organization: 'Organization', coachingPoints: 'Coaching points', progression: 'Progression / regressions', equipment: 'Equipment',
+      workspaceTitle: 'Exercise editor', nameLabel: 'Exercise name', graphic: 'Tactical graphic', editGraphic: 'Edit graphic on board', editGraphicShort: 'Edit', drawOnBoard: 'Draw on board', changeGraphic: 'Change graphic', backToExercise: 'Finish graphic editing', noGraphic: 'Choose a saved graphic or open the board editor to draw one.', chooseGraphic: 'Choose graphic from library', downloadPdf: 'Download PDF', print: 'Print', pdfError: 'We could not create the PDF. Please try again.', duration: 'Total duration (min)', players: 'Players', intervals: 'Sets and rest', intervalsHint: 'Optionally plan e.g. 2 × 7 min with a one-minute break.', clearIntervals: 'Clear', sets: 'Sets', workMinutes: 'Work (min)', restMinutes: 'Rest (min)', category: 'Category / phase', categoryPlaceholder: 'e.g. warm-up, pressing, build-up', objective: 'Training objective', objectivePlaceholder: 'What should the players learn?', description: 'Exercise content', descriptionPlaceholder: 'Describe the rules and flow of the exercise.', organization: 'Organization', coachingPoints: 'Coaching points', progression: 'Progression / regressions', equipment: 'Equipment',
       guide: { title: 'Create a complete exercise', 1: { title: 'Add the graphic', body: 'Choose an existing drawing or enter the board editor and prepare a new setup.' }, 2: { title: 'Describe the work', body: 'Set the objective, organization, duration, number of players and equipment.' }, 3: { title: 'Save and reuse', body: 'The exercise is saved automatically and becomes available in every session plan.' } },
     },
     session: {
@@ -957,6 +1008,7 @@ export const en = {
     },
   },
   pricing: {
+    billingCycle: 'Billing cycle',
     title: 'Choose how you want to use TMC Studio',
     subtitle: 'Start free. Upgrade only if you need more.',
     mostPopular: 'Most Popular',
@@ -1129,6 +1181,7 @@ export const en = {
     },
   },
   faq: {
+    clearSearch: 'Clear search',
     title: 'Help Center',
     subtitle: 'Find answers to common questions',
     search: 'Search help…',
@@ -1140,6 +1193,7 @@ export const en = {
       troubleshooting: 'Troubleshooting',
       accountBilling: 'Account & Billing',
       coachingWorkflow: 'Coaching library & workflow',
+      libraries: 'Rondopedia & Throwinpedia',
     },
     items: {
       addPlayer: { question: 'How do I add a player?', answer: 'Press P to add a home team player, or Shift+P for an away team player. You can also right-click on the pitch and select "Add Player". Use number keys 1-6 for instant formations.' },
@@ -1162,6 +1216,9 @@ export const en = {
       lineupPresets: { question: 'How do I save and quickly load a team setup?', answer: 'Position players, open Settings → Squad and save a named setup such as Low block. Load it under the team name on the bench or with Option+1–9 on macOS and Alt+1–9 on Windows/Linux. The pencil opens quick editing.' },
       exercisesSessions: { question: 'How do I create an exercise and session plan?', answer: 'Create a Graphic in Projects, then an Exercise and attach that graphic. Add organization, coaching points and intervals. In a Session, order exercises, select squad and staff, then print or download the PDF.' },
       returnFromLineupEdit: { question: 'Where do I return after editing a preset?', answer: 'TMC Studio returns to where you started. Editing from Settings returns to Squad. Editing from the bench saves the preset and leaves you on the board.' },
+      libraryAccount: { question: 'Does my TMC Studio account work on Rondopedia and Throwinpedia?', answer: 'Yes. One Tactics Made Clear account works in TMC Studio, Rondopedia and Throwinpedia. Sign in on each site with the same Google account or e-mail address; your subscriptions are shared.' },
+      libraryImport: { question: 'How do I open a rondo or throw-in routine in TMC Studio?', answer: 'On the drill page choose "Open in TMC Studio". The drill opens here as a new exercise you can edit, and on the Free plan it counts as one of your three exercises. A training plan from the library opens as a session with every drill inside and does not use the exercise limit.' },
+      libraryPass: { question: 'Does TMC Studio Pro unlock the libraries?', answer: 'No. Pro covers TMC Studio only. The Tactics Made Clear Pass includes TMC Studio Pro, Rondopedia Premium and Throwinpedia Premium in one subscription; see tacticsmadeclear.store. If you already pay for Pro, write to support before switching so you do not pay twice.' },
     },
   },
   bottomSteps: {
@@ -2025,6 +2082,12 @@ export const en = {
     pl: 'Polski',
     en: 'English',
     es: 'Español',
+  },
+  errorBoundary: {
+    title: 'Something went wrong',
+    body: 'Reload the application to continue. Your last saved project remains available in your account.',
+    reload: 'Reload application',
+    contact: 'Contact support',
   },
   pageNotFound: {
     title: 'Page not found',

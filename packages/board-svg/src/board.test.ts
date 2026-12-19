@@ -68,6 +68,33 @@ describe('DOM-free board rendering', () => {
     expect(second).not.toContain('<g opacity=".25"><path d="M230 220');
   });
 
+  it('draws passes as solid lines and runs as dashed lines, like the editor', () => {
+    const svg = renderBoardSvg(diagram('plain', []), { stepIndex: 1 });
+    const paths = svg.match(/<path d="M[^"]*"[^>]*stroke-linecap="round"[^>]*\/>/g) ?? [];
+    expect(paths).toHaveLength(2);
+    expect(paths[0]).not.toContain('stroke-dasharray');
+    expect(paths[1]).toContain('stroke-dasharray');
+  });
+
+  it('fits the selected step including zones and arrow endpoints, with a full pitch fallback', () => {
+    const board = diagram('plain', rondo);
+    expect(renderBoardSvg(board, { fitToElements: true, stepIndex: 0 })).toContain('viewBox="138 40 344 362"');
+    board.steps[0].elements = [];
+    expect(renderBoardSvg(board, { fitToElements: true, stepIndex: 0 })).toContain('viewBox="0 0 640 470"');
+  });
+
+  it('draws arms and the vision cone when body orientation is on', () => {
+    const board = diagram('plain', [{ id: 'p', type: 'player', team: 'home', position: { x: 100, y: 100 }, number: 4, orientation: 90 }]);
+    expect(renderBoardSvg(board)).not.toContain('fill-opacity=".28"');
+    board.playerOrientationSettings = { enabled: true, showArms: true, showVision: true, zoomThreshold: 40 };
+    const svg = renderBoardSvg(board);
+    // Facing right (90°): the wedge spans from -30° to +30° around the x axis.
+    expect(svg).toContain('<path d="M0 0L93.53 -54A108 108 0 0 1 93.53 54Z"');
+    expect(svg.match(/fill-opacity="\.72"/g)).toHaveLength(2);
+    board.steps[1].elements[0] = { ...board.steps[1].elements[0], showVision: false } as BoardElement;
+    expect(renderBoardSvg(board)).not.toContain('fill-opacity=".28"');
+  });
+
   it('escapes labels and blocks external SVG paint references', () => {
     const board = diagram('plain', [
       { id: 'test', type: 'player', team: 'home', position: { x: 1, y: 2 }, label: '<tag & "quote">', showLabel: true, color: 'url(https://example.com/paint.svg)' },

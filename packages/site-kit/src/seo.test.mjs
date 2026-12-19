@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildRedirects, buildRobots, buildSitemap } from '../scripts/seo.mjs';
 import { buildSeoHead } from '../scripts/prerender.mjs';
+import { isSampleDrill } from '../scripts/drill-pages.mjs';
 import { getPrerenderPages } from './render';
 import { pathForRoute, PRIVATE_PATHS } from './routes';
 import { SITE_LANGUAGES } from './types';
@@ -51,6 +52,21 @@ describe('build metadata', () => {
     expect(polish).not.toContain('hreflang="es"');
   });
 
+  it('keeps sample drill pages out of the sitemap and search engines', () => {
+    const [en, pl] = getPrerenderPages(site, [{
+      en: { route: { name: 'rondo', slug: 'sample-rondo' }, title: 'Sample', description: 'Sample', noindex: true },
+      pl: { route: { name: 'rondo', slug: 'przyklad-rondo' }, title: 'Przykład', description: 'Przykład', noindex: true },
+    }]).filter((page) => page.route.name === 'rondo');
+    expect(isSampleDrill('R-901')).toBe(true);
+    expect(isSampleDrill('A-904')).toBe(true);
+    expect(isSampleDrill('R-001')).toBe(false);
+    expect(en.indexable).toBe(false);
+    expect(en).not.toHaveProperty('noindex');
+    expect(pl.alternates).toEqual([]);
+    expect(buildSeoHead(site, pl)).toContain('content="noindex,nofollow"');
+    expect(buildSitemap([en, pl])).not.toContain('<loc>');
+  });
+
   it('publishes the pricing page in every language with its own metadata', () => {
     const premium = pages.filter((page) => page.route.name === 'premium');
     expect(premium.map((page) => page.path)).toEqual([
@@ -59,6 +75,31 @@ describe('build metadata', () => {
     expect(premium.every((page) => page.indexable)).toBe(true);
     expect(premium.every((page) => page.title === 'Pricing')).toBe(true);
     expect(buildSitemap(pages)).toContain('<loc>https://rondopedia.com/pl/premium/</loc>');
+  });
+
+  it('publishes the FAQ page with FAQPage structured data and a sitemap entry', () => {
+    const faq = {
+      metaTitle: 'FAQ', metaDescription: 'Answers', navLabel: 'FAQ', title: 'Questions', body: 'Body',
+      sections: [{ title: 'Basics', items: [{ question: 'Is it free?', answer: 'Yes, <all> of it.' }] }],
+      contactTitle: 'More', contactBody: 'Write to {email}.',
+    };
+    const faqSite = { domain: 'rondopedia.com', copy: { en: { ...copy, faq }, pl: { ...copy, faq }, es: { ...copy, faq } } };
+    const faqPages = getPrerenderPages(faqSite);
+    const english = faqPages.find((page) => page.route.name === 'faq' && page.language === 'en');
+    expect(faqPages.filter((page) => page.route.name === 'faq').map((page) => page.path))
+      .toEqual(['/faq/', '/pl/faq/', '/es/preguntas-frecuentes/']);
+    expect(buildSitemap(faqPages)).toContain('<loc>https://rondopedia.com/es/preguntas-frecuentes/</loc>');
+    const head = buildSeoHead(faqSite, english);
+    const json = JSON.parse(head.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1].replaceAll('\\u003c', '<'));
+    expect(json).toMatchObject({
+      '@type': 'FAQPage',
+      mainEntity: [{ '@type': 'Question', name: 'Is it free?', acceptedAnswer: { '@type': 'Answer', text: 'Yes, <all> of it.' } }],
+    });
+    expect(head).not.toContain('<all>');
+
+    // A site that renders the FAQ in its own frame registers it once, not twice.
+    const own = getPrerenderPages(faqSite, [{ en: { route: { name: 'faq' }, title: 'Own', description: 'Own' } }]);
+    expect(own.filter((page) => page.route.name === 'faq').map((page) => page.title)).toEqual(['Own']);
   });
 
   it('blocks technical route prefixes in each language', () => {
@@ -88,5 +129,27 @@ describe('build metadata', () => {
     const redirects = buildRedirects(pages, [], pathForRoute, SITE_LANGUAGES);
     expect(redirects).toBe('/pl/account /pl/account.html 200\n/es/* /es/404.html 404\n/pl/* /pl/404.html 404\n');
     expect(redirects).not.toContain('/en/*');
+  });
+
+  it('redirects a renamed article from its old slug, diacritics included', () => {
+    const article = getPrerenderPages(site, [{
+      es: { route: { name: 'article', slug: 'perder-el-balon-tras-un-saque' }, title: 'Balón', description: 'Salir' },
+    }]);
+    const redirects = buildRedirects(article, [
+      { locale: 'es', old_slug: 'perder-el-balón-tras-un-saque', slug: 'perder-el-balon-tras-un-saque', route: 'article' },
+    ], pathForRoute, SITE_LANGUAGES);
+    // Both the encoded and the decoded form reach the new address.
+    expect(redirects).toContain('/es/blog/perder-el-bal%C3%B3n-tras-un-saque/ /es/blog/perder-el-balon-tras-un-saque/ 301');
+    expect(redirects).toContain('/es/blog/perder-el-balón-tras-un-saque/ /es/blog/perder-el-balon-tras-un-saque/ 301');
+  });
+
+  it('ignores an article alias that would escape its path segment', () => {
+    const article = getPrerenderPages(site, [{
+      es: { route: { name: 'article', slug: 'perder-el-balon-tras-un-saque' }, title: 'Balón', description: 'Salir' },
+    }]);
+    const redirects = buildRedirects(article, [
+      { locale: 'es', old_slug: '../login', slug: 'perder-el-balon-tras-un-saque', route: 'article' },
+    ], pathForRoute, SITE_LANGUAGES);
+    expect(redirects).not.toContain('301');
   });
 });

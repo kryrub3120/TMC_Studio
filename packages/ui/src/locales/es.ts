@@ -12,6 +12,33 @@ export const es: Dictionary = {
         "description": "Empieza gratis, sin cuenta. Compara los planes Gratis, Pro y Equipo. Pro ofrece proyectos ilimitados y exportación GIF/PDF."
     }
 },
+  downloadPage: {
+    brand: 'TMC STUDIO',
+    badge: 'Aplicación de escritorio · macOS y Windows',
+    title: 'Tu pizarra táctica,',
+    subtitle: 'ahora en tu ordenador',
+    description: 'Crea ejercicios, anima jugadas y expórtalos en PNG, GIF o PDF desde una aplicación rápida y nativa que funciona sin conexión.',
+    mac: 'macOS',
+    macMeta: 'Apple Silicon e Intel · .dmg',
+    windows: 'Windows',
+    windowsMeta: 'Windows 10 y 11 · instalador',
+    recommendedMac: 'Recomendada para tu Mac',
+    recommendedPC: 'Recomendada para tu PC',
+    loading: 'Cargando…',
+    download: 'Descargar',
+    downloadWithSize: 'Descargar · {{size}} MB',
+    viewReleases: 'Ver versiones',
+    allReleases: 'Todas las versiones y el historial de cambios',
+    loadError: 'No se ha podido cargar la última versión automáticamente. Usa los botones de arriba para ir a la página de versiones.',
+    nativeTitle: 'Nativa y rápida',
+    nativeBody: 'Trabaja en una ventana nativa y ligera, sin pestañas del navegador ni distracciones.',
+    offlineTitle: 'Funciona sin conexión',
+    offlineBody: 'Ábrela donde quieras. El campo se carga incluso sin conexión a internet.',
+    freeTitle: 'Uso gratuito',
+    freeBody: 'La aplicación de escritorio está incluida. Usa tu cuenta de siempre y accede a tus proyectos.',
+    browserPrompt: '¿Prefieres el navegador?',
+    openWeb: 'Abre TMC Studio en la web',
+  },
   cookieBanner: {
     "label": "Consentimiento de cookies",
     "message": "Usamos cookies esenciales para que TMC Studio funcione. Con tu consentimiento también usamos cookies analíticas para mejorar el producto.",
@@ -57,7 +84,8 @@ export const es: Dictionary = {
         "exportPdf": "Exportar PDF",
         "seats": "Plazas",
         "invite": "Invitar miembros",
-        "unlimited": "Ilimitado"
+        "unlimited": "Ilimitado",
+        "threePerType": "3 por tipo"
     },
     "vatNote": "Los precios para consumidores de la UE incluyen IVA. Las empresas con un número de IVA intracomunitario válido se facturan con inversión del sujeto pasivo.",
     "faq": {
@@ -94,7 +122,15 @@ export const es: Dictionary = {
         "trustLine": "Sin cuenta · Gratis · Funciona en el navegador",
         "ctaPrimary": "Abrir la pizarra — sin registro",
         "ctaSecondary": "Ver planes",
-        "demoAlt": "Demostración animada de creación de una táctica",
+        "demoAlt": "Pizarra táctica: salida 4-3-3 en tres pasos",
+        "demoStepsLabel": "Fases de la jugada",
+        "demoStep": "Paso {{n}}",
+        "demoPlay": "Reproducir",
+        "demoPause": "Pausa",
+        "demoSaved": "Guardado",
+        "demoPhase1": "Sistema 4-3-3",
+        "demoPhase2": "Salida desde el portero",
+        "demoPhase3": "Llegada al área",
         "badge": "Funciona en el navegador — sin instalación"
     },
     "credibility": {
@@ -186,7 +222,7 @@ export const es: Dictionary = {
         "q4": "¿Qué formatos de exportación hay?",
         "a4": "Invitado y Gratis: PNG y JPG. Pro añade animaciones GIF y PDF con todos los pasos. Cada formato está a un clic o un atajo de distancia.",
         "q5": "¿Cómo funciona la facturación de Pro?",
-        "a5": "Pro cuesta \$9/mes o \$90/año (ahorra 17%). Cancela cuando quieras — el acceso continúa hasta el final del periodo facturado. Los precios incluyen IVA para clientes de la UE.",
+        "a5": "Pro cuesta $9/mes o $90/año (ahorra 17%). Cancela cuando quieras — el acceso continúa hasta el final del periodo facturado. Los precios incluyen IVA para clientes de la UE.",
         "q6": "¿Puede usarlo todo mi equipo técnico?",
         "a6": "Sí. Team ofrece 5 plazas con espacios de trabajo individuales y facturación compartida. Cada entrenador gestiona sus pizarras y tú recibes una sola factura.",
         "q7": "¿Puedo guardar varias alineaciones?",
@@ -214,7 +250,11 @@ export const es: Dictionary = {
   } },
   bugReport: { title: 'Reportar un error', description: 'Describe un problema de TMC Studio y ayúdanos a mejorar.', community: 'TMC Studio crece con la comunidad de entrenadores. Cada reporte claro nos ayuda a mejorar más rápido para todos.', titleLabel: 'Título breve', descriptionLabel: '¿Qué ocurrió?', stepsLabel: '¿Cómo reproducirlo?', expectedLabel: '¿Cómo debería funcionar?', emailLabel: 'Email de respuesta (opcional)', submit: 'Enviar reporte', sending: 'Enviando…', sentTitle: 'Gracias por el reporte', sentBody: 'El equipo de TMC Studio recibió tu reporte. Gracias por ayudarnos a mejorar.', error: 'No se pudo enviar. Inténtalo de nuevo o escribe a support@tacticsmadeclear.store.' },
   common: {
+    mainNavigation: 'Navegación principal',
+    productPages: 'Páginas del producto',
+    backToSite: 'Volver a {{site}}',
     close: 'Cerrar',
+    untitledBoard: 'Pizarra nueva',
     saving: 'Guardando…',
     loading: 'Cargando…',
     language: 'Idioma',
@@ -413,6 +453,8 @@ export const es: Dictionary = {
     message: 'Estás offline — los cambios se sincronizarán al volver online',
   },
   textEdit: {
+    bold: 'Negrita (Ctrl+B)',
+    italic: 'Cursiva (Ctrl+I)',
     hint: 'Enter para guardar · Shift+Enter para nueva línea',
   },
   shortcutsHint: {
@@ -555,6 +597,11 @@ export const es: Dictionary = {
     commandPalette: 'Paleta de comandos',
   },
   auth: {
+    useSignInLink: 'Envíame un enlace de acceso',
+    signInLinkTitle: 'Acceder con un enlace',
+    signInLinkSubtitle: 'Te enviaremos un enlace de un solo uso. Úsalo si creaste tu cuenta en Rondopedia o Throwinpedia.',
+    sendSignInLink: 'Enviar enlace',
+    signInLinkSent: 'Revisa tu correo: te enviamos un enlace de acceso. Ábrelo en este navegador.',
     continueFree: 'Continuar gratis',
     resetPassword: 'Restablecer contraseña',
     signInSubtitle: 'Inicia sesión para guardar tu trabajo y desbloquear el plan Free.',
@@ -662,7 +709,9 @@ export const es: Dictionary = {
     signInPlan: 'Inicia sesión en TMC Studio con la misma cuenta para abrir tu plan de entrenamiento.',
     planNotFound: 'No encontramos este plan de entrenamiento en tu cuenta.',
     notFound: 'Este ejercicio no está disponible. Revisa el enlace o ábrelo de nuevo desde la biblioteca.',
-    locked: 'Es un ejercicio Premium. Inicia sesión en TMC Studio con la cuenta que tiene acceso.',
+    premiumTitle: 'Este ejercicio forma parte de {{library}} Premium',
+    premiumSignIn: 'Inicia sesión con una cuenta que tenga acceso',
+    premiumLink: 'Ver Premium',
     failed: 'No se pudo abrir el ejercicio. Inténtalo de nuevo en un momento.',
     easier: 'Más fácil',
     harder: 'Más difícil',
@@ -716,6 +765,8 @@ export const es: Dictionary = {
     renameFolderFailed: 'No se pudo renombrar la carpeta',
   },
   limits: {
+    replaceBoard: 'Sustituir la pizarra actual por este ejercicio',
+    replaceConfirm: 'Se perderá el trabajo actual de forma permanente. ¿Quieres sustituir la pizarra por este ejercicio?',
     guestTitle: 'Has alcanzado el límite Guest',
     freeTitle: 'Límite del plan Free alcanzado',
     guestOne: 'Ya tienes {{count}} {{resource}} — el modo Guest permite solo uno.',
@@ -751,7 +802,7 @@ export const es: Dictionary = {
   coaching: {
     library: 'Biblioteca', projectName: 'Nombre del proyecto', saving: 'Guardando…', saved: 'Guardado', saveError: 'Error al guardar', help: 'Guía rápida', quickStart: 'Inicio rápido', start: 'Empezar', backToBoard: 'Volver a la pizarra',
     exercise: {
-      workspaceTitle: 'Editor de ejercicio', nameLabel: 'Nombre del ejercicio', graphic: 'Gráfico táctico', editGraphic: 'Editar gráfico en la pizarra', editGraphicShort: 'Editar', drawOnBoard: 'Volver a la pizarra y dibujar', openBoard: 'Volver a la pizarra y dibujar', backToExercise: 'Terminar edición del gráfico', noGraphic: 'Elige un gráfico guardado o abre la pizarra para crear uno.', chooseGraphic: 'Elegir gráfico de la biblioteca', downloadPdf: 'Descargar PDF', print: 'Imprimir', pdfError: 'No se pudo crear el PDF. Inténtalo de nuevo.', duration: 'Duración total (min)', players: 'Jugadores', intervals: 'Series y pausas', intervalsHint: 'Planifica, por ejemplo, 2 × 7 min con un minuto de pausa.', clearIntervals: 'Limpiar', sets: 'Series', workMinutes: 'Trabajo (min)', restMinutes: 'Pausa (min)', category: 'Categoría / fase', categoryPlaceholder: 'p. ej. calentamiento, presión, salida', objective: 'Objetivo', objectivePlaceholder: '¿Qué deben aprender los jugadores?', description: 'Contenido del ejercicio', descriptionPlaceholder: 'Describe las reglas y el desarrollo.', organization: 'Organización', coachingPoints: 'Puntos clave', progression: 'Progresión / regresión', equipment: 'Material',
+      workspaceTitle: 'Editor de ejercicio', nameLabel: 'Nombre del ejercicio', graphic: 'Gráfico táctico', editGraphic: 'Editar gráfico en la pizarra', editGraphicShort: 'Editar', drawOnBoard: 'Dibujar en la pizarra', changeGraphic: 'Cambiar gráfico', backToExercise: 'Terminar edición del gráfico', noGraphic: 'Elige un gráfico guardado o abre la pizarra para crear uno.', chooseGraphic: 'Elegir gráfico de la biblioteca', downloadPdf: 'Descargar PDF', print: 'Imprimir', pdfError: 'No se pudo crear el PDF. Inténtalo de nuevo.', duration: 'Duración total (min)', players: 'Jugadores', intervals: 'Series y pausas', intervalsHint: 'Planifica, por ejemplo, 2 × 7 min con un minuto de pausa.', clearIntervals: 'Limpiar', sets: 'Series', workMinutes: 'Trabajo (min)', restMinutes: 'Pausa (min)', category: 'Categoría / fase', categoryPlaceholder: 'p. ej. calentamiento, presión, salida', objective: 'Objetivo', objectivePlaceholder: '¿Qué deben aprender los jugadores?', description: 'Contenido del ejercicio', descriptionPlaceholder: 'Describe las reglas y el desarrollo.', organization: 'Organización', coachingPoints: 'Puntos clave', progression: 'Progresión / regresión', equipment: 'Material',
       guide: { title: 'Crea un ejercicio completo', 1: { title: 'Añade el gráfico', body: 'Elige un dibujo existente o prepara uno nuevo en el editor de pizarra.' }, 2: { title: 'Describe el trabajo', body: 'Define objetivo, organización, duración, jugadores y material.' }, 3: { title: 'Guarda y reutiliza', body: 'El ejercicio se guarda automáticamente y queda disponible en cada sesión.' } },
     },
     session: {
@@ -761,6 +812,7 @@ export const es: Dictionary = {
     },
   },
   pricing: {
+    billingCycle: 'Periodo de facturación',
     title: 'Elige cómo quieres usar TMC Studio',
     subtitle: 'Empieza gratis. Actualiza solo si necesitas más.',
     mostPopular: 'Más popular',
@@ -933,6 +985,7 @@ export const es: Dictionary = {
     },
   },
   faq: {
+    clearSearch: 'Borrar búsqueda',
     title: 'Centro de ayuda',
     subtitle: 'Encuentra respuestas a preguntas frecuentes',
     search: 'Buscar ayuda…',
@@ -944,6 +997,7 @@ export const es: Dictionary = {
       troubleshooting: 'Solución de problemas',
       accountBilling: 'Cuenta y facturación',
       coachingWorkflow: 'Biblioteca y flujo del entrenador',
+      libraries: 'Rondopedia y Throwinpedia',
     },
     items: {
       addPlayer: { question: '¿Cómo añado un jugador?', answer: 'Pulsa P para añadir un jugador local, o Shift+P para un visitante. También puedes hacer clic derecho en el campo y seleccionar "Añadir jugador". Usa las teclas 1-6 para formaciones instantáneas.' },
@@ -966,6 +1020,9 @@ export const es: Dictionary = {
       lineupPresets: { question: '¿Cómo guardo y cargo una alineación rápidamente?', answer: 'Coloca jugadores, abre Ajustes → Plantilla y guarda una alineación con nombre. Cárgala bajo el nombre del equipo o con Option+1–9 en macOS y Alt+1–9 en Windows/Linux. El lápiz abre la edición rápida.' },
       exercisesSessions: { question: '¿Cómo creo un ejercicio y una sesión?', answer: 'Crea un Gráfico en Proyectos, después un Ejercicio y adjunta el gráfico. Añade organización, coaching points e intervalos. En una Sesión ordena ejercicios, elige plantilla y cuerpo técnico, y exporta PDF.' },
       returnFromLineupEdit: { question: '¿A dónde vuelvo después de editar?', answer: 'TMC Studio vuelve al origen. Desde Ajustes vuelve a Plantilla; desde el banquillo guarda y permanece en la pizarra.' },
+      libraryAccount: { question: '¿Mi cuenta de TMC Studio sirve en Rondopedia y Throwinpedia?', answer: 'Sí. Una cuenta de Tactics Made Clear sirve en TMC Studio, Rondopedia y Throwinpedia. Inicia sesión en cada sitio con la misma cuenta de Google o el mismo correo; las suscripciones son compartidas.' },
+      libraryImport: { question: '¿Cómo abro un rondo o una jugada de saque en TMC Studio?', answer: 'En la página del ejercicio elige «Abrir en TMC Studio». Se abre aquí como un ejercicio nuevo que puedes editar y, en el plan Free, cuenta como uno de tus tres ejercicios. Un plan de entrenamiento de la biblioteca se abre como sesión con todos los ejercicios y no gasta el límite de ejercicios.' },
+      libraryPass: { question: '¿TMC Studio Pro desbloquea las bibliotecas?', answer: 'No. Pro cubre solo TMC Studio. Tactics Made Clear Pass incluye TMC Studio Pro, Rondopedia Premium y Throwinpedia Premium en una sola suscripción; más información en tacticsmadeclear.store. Si ya pagas Pro, escríbenos antes de cambiar para no pagar dos veces.' },
     },
   },
   bottomSteps: {
@@ -1829,6 +1886,12 @@ export const es: Dictionary = {
     pl: 'Polski',
     en: 'English',
     es: 'Español',
+  },
+  errorBoundary: {
+    title: 'Algo salió mal',
+    body: 'Recarga la aplicación para continuar. Tu último proyecto guardado sigue disponible en tu cuenta.',
+    reload: 'Recargar aplicación',
+    contact: 'Contactar con soporte',
   },
   pageNotFound: {
     title: 'Página no encontrada',

@@ -26,6 +26,11 @@ export interface BlogPostMeta {
   summary: string[];
   /** Slugs of the same article in the other languages. */
   translations: Partial<Record<SiteLanguage, string>>;
+  /**
+   * Slugs this article was published under before. Each one gets a 301 to the
+   * current address, so old links and search results keep working.
+   */
+  aliases: string[];
   readingMinutes: number;
 }
 
@@ -46,7 +51,17 @@ const WORDS_PER_MINUTE = 180;
  * the blog is supported: `key: value`, `key: [a, b]`, `key:` followed by `- item`
  * lines, and `key:` followed by indented `subkey: value` lines.
  */
+/**
+ * Slugs become public URLs, so they stay ASCII: lowercase letters, digits and
+ * single hyphens. A file named `perder-el-balón-…` would publish a URL that
+ * browsers percent-encode and that no two systems agree on.
+ */
+export const BLOG_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 export function parseBlogPost(source: string, options: { slug: string; language: SiteLanguage }): BlogPost {
+  if (!BLOG_SLUG_PATTERN.test(options.slug)) {
+    throw new Error(`Blog slug "${options.slug}" must match ${BLOG_SLUG_PATTERN} (ASCII letters, digits and hyphens).`);
+  }
   const { data, body } = splitFrontmatter(source);
   const title = requiredString(data, 'title');
   const description = requiredString(data, 'description');
@@ -65,7 +80,11 @@ export function parseBlogPost(source: string, options: { slug: string; language:
   if (rawTranslations && typeof rawTranslations === 'object' && !Array.isArray(rawTranslations)) {
     for (const language of SITE_LANGUAGES) {
       const slug = rawTranslations[language];
-      if (slug) translations[language] = slug;
+      if (!slug) continue;
+      if (!BLOG_SLUG_PATTERN.test(slug)) {
+        throw new Error(`Translation slug "${slug}" for "${language}" must match ${BLOG_SLUG_PATTERN}.`);
+      }
+      translations[language] = slug;
     }
   }
   const { blocks, headings, drillCodes } = renderMarkdown(body);
@@ -80,6 +99,7 @@ export function parseBlogPost(source: string, options: { slug: string; language:
     cover: optionalString(data, 'cover') ?? null,
     summary: stringList(data, 'summary'),
     translations,
+    aliases: stringList(data, 'aliases').filter((alias) => alias !== options.slug),
     readingMinutes: readingMinutes(body),
     blocks,
     headings,

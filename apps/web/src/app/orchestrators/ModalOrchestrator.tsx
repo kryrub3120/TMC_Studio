@@ -25,11 +25,13 @@ import { useUIStore } from '../../store/useUIStore';
 interface ModalOrchestratorProps {
   // Auth Modal
   authModalOpen: boolean;
+  premiumDrill?: { library: string; href: string };
   onCloseAuthModal: () => void;
   onSignIn: (email: string, password: string) => Promise<void>;
   onSignUp: (email: string, password: string) => Promise<void>;
   onSignInWithGoogle: () => Promise<void>;
   onSendResetLink: (email: string) => Promise<void>;
+  onSendSignInLink: (email: string) => Promise<void>;
   onResendConfirmation: (email: string) => Promise<void>;
   authError: string | null;
   authIsLoading: boolean;
@@ -56,6 +58,7 @@ interface ModalOrchestratorProps {
   limitReachedType: 'guest-step' | 'guest-project' | 'free-step' | 'free-project';
   limitCountCurrent: number;
   limitCountMax: number;
+  onReplaceGuestBoard?: () => void;
   onCloseLimitReachedModal: () => void;
   onOpenPricingModal: () => void;
   
@@ -179,11 +182,14 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
       {/* Auth Modal */}
       <AuthModal
         isOpen={props.authModalOpen}
+        key={props.premiumDrill?.library}
+        premiumDrill={props.premiumDrill}
         onClose={props.onCloseAuthModal}
         onSignIn={props.onSignIn}
         onSignUp={props.onSignUp}
         onSignInWithGoogle={props.onSignInWithGoogle}
         onSendResetLink={props.onSendResetLink}
+        onSendSignInLink={props.onSendSignInLink}
         onResendConfirmation={props.onResendConfirmation}
         onDevLogin={props.onDevLogin}
         error={props.authError}
@@ -223,6 +229,7 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
           props.onCloseLimitReachedModal();
           props.onOpenPricingModal();
         }}
+        onReplaceGuestBoard={props.onReplaceGuestBoard}
         onClose={props.onCloseLimitReachedModal}
         onSeePlans={() => {
           props.onCloseLimitReachedModal();

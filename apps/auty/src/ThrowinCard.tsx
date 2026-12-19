@@ -66,8 +66,14 @@ export function ThrowinCard({ site, language, data }: SitePageProps & { data: un
     [copy.level, label('level', drill.level)],
     [copy.innovation, label('innovation', drill.innovation)],
   ];
+  const locked = drill.access === 'premium' && !full;
+  const drillLink = (
+    <a className="kit-button ml-auto bg-tmc text-[#0B1220]"
+      href={locked ? pathForRoute(language, { name: 'premium' }) : drillStudioUrl(drill.code, language, site.domain)}>
+      {locked ? copy.unlockPremium : nav.openStudio}
+    </a>
+  );
   const pricing = site.copy[language].pricing!;
-  const studio = drillStudioUrl(drill.code, language, site.domain);
   return (
     <SiteChrome site={site} language={language} route={route} libraryLinks={[{ label: homeCopy[language].zones, href: zonesPath }]}
       languages={Object.fromEntries(Object.entries(drill.slugs).map(([locale, slug]) => [
@@ -119,11 +125,11 @@ export function ThrowinCard({ site, language, data }: SitePageProps & { data: un
                     disabled={step === last} onClick={() => select(step + 1)}>›</button>
                   <label className="min-w-24 flex-1 text-xs font-bold">
                     {copy.step} {step} / {last}
-                    <input type="range" className="block w-full accent-[#2B5BFF]" min={0} max={last} value={step}
+                    <input type="range" className="block w-full accent-[var(--color-accent)]" min={0} max={last} value={step}
                       onChange={(event) => select(Number(event.target.value))} />
                   </label>
                 </>}
-                <a className="kit-button ml-auto bg-tmc text-[#0B1220]" href={studio}>{nav.openStudio}</a>
+                {drillLink}
               </div>
               <DrillDiagram board={board} thumbnail={drill.thumbnail} library="throwin" title={copy.diagram}
                 setupOnly={!active} stepIndex={board && step < board.steps.length ? step : 0} activeAction={active?.n} />
@@ -154,7 +160,7 @@ export function ThrowinCard({ site, language, data }: SitePageProps & { data: un
                 {body.setup && <p className="mt-2 text-sm text-muted">{body.setup}</p>}
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">{body.roles.map((role, index) => (
                   <li key={index} className="flex items-start gap-2 rounded-xl bg-surface p-3 text-sm">
-                    <span className="shrink-0 rounded-full bg-[#2B5BFF] px-2 py-1 font-bold text-white">{role.no}</span>{role.task}
+                    <span className="shrink-0 rounded-full bg-[var(--color-accent)] px-2 py-1 font-bold text-white">{role.no}</span>{role.task}
                   </li>
                 ))}</ul>
               </section>}

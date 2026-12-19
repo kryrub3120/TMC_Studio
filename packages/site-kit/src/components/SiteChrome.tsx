@@ -1,6 +1,7 @@
 import { loginPath, useSiteAuth } from '../auth';
 import type { ReactNode } from 'react';
-import { pathForLanguage, pathForRoute, type SiteRoute } from '../routes';
+import { pathForLanguage, pathForRoute, tmcStudioUrl, type SiteRoute } from '../routes';
+import { faqLink } from '../faq';
 import { SITE_LANGUAGES, type SiteConfig, type SiteLanguage } from '../types';
 import {
   DrawnInStudio,
@@ -73,7 +74,7 @@ export function SiteChrome({ site, language, route, children, languages = langua
     {
       title: nav.family,
       links: [
-        { label: 'TMC Studio', href: 'https://tmcstudio.app/' },
+        { label: 'TMC Studio', href: tmcStudioUrl(site, language) },
         { label: 'Rondopedia', href: 'https://rondopedia.com/' },
         { label: 'Throwinpedia', href: 'https://throwinpedia.com/' },
         { label: nav.store, href: STORE_URL },
@@ -84,6 +85,7 @@ export function SiteChrome({ site, language, route, children, languages = langua
   const help: FooterGroup = {
     title: nav.help,
     links: [
+      ...faqLink(site, language),
       ...nav.legal.map((label, index) => ({
         label,
         href: `${STORE_URL}/${LEGAL_PATHS[language][index]}`,
@@ -98,6 +100,10 @@ export function SiteChrome({ site, language, route, children, languages = langua
         site={site}
         language={language}
         languages={languages}
+        search={site.library ? {
+          label: copy.notFound.searchLabel,
+          href: home + (site.library === 'rondo' ? '#rondo-search' : '#throwin-search'),
+        } : undefined}
         links={links}
         navigationLabel={nav.navigation}
         account={{

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
+  SiteIcon, faqLink, loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
   pathForRoute, tmcStudioUrl, useLibraryIndex, useLibraryQuery,
   type LibraryDrill, type SiteConfig, type SiteLanguage,
 } from '@tmc/site-kit';
@@ -55,8 +55,12 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
       && goalMatches(drill, filters.goal)
       && words.every((word) => text.includes(word));
   });
-  const featured = drills.reduce<LibraryDrill | undefined>((best, drill) =>
+  // R2: while filtering, the highlighted rondo is the best free one among the results. With no free
+  // match nothing is highlighted, so a drill that does not fit the filters never looks like a result.
+  const featured = (filtering ? matches : drills).reduce<LibraryDrill | undefined>((best, drill) =>
     drill.access === 'free' && (!best || drill.weight > best.weight) ? drill : best, undefined);
+  const [moreFilters, setMoreFilters] = useState(false);
+  const showMoreFilters = moreFilters || Boolean(filters.age || filters.goal);
   const results = sortedByNewest ? matches : matches.sort((a, b) => b.weight - a.weight);
   const choose = (key: 'players' | 'age' | 'goal', code: string) => write({ [key]: filters[key] === code ? '' : code });
   const path = (route: Parameters<typeof pathForRoute>[1]) => pathForRoute(language, route);
@@ -81,16 +85,17 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
         search={{ label: kit.search, href: '#rondo-search' }}
         account={{ login: { label: kit.signIn, href: login }, signup: { label: kit.signUp, href: login } }} />
       <main>
-        <section className="rondo-hero">
-          <div className="site-container grid items-center gap-8 pb-9 pt-9 lg:grid-cols-[1.15fr_1fr] lg:gap-9 lg:pt-12">
+        <section className="kit-hero rondo-hero">
+          <div className="site-container grid items-center gap-8 pb-9 pt-7 lg:grid-cols-[1.15fr_1fr] lg:gap-9 lg:pt-12">
             <div className="min-w-0">
-              <h1 className="max-w-[17ch] text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.4rem]">{copy.title}</h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{copy.intro}</p>
+              <h1 className="kit-display max-w-[17ch] font-extrabold leading-[1.05]">{copy.title}</h1>
+              <p className="mt-3 max-w-xl text-base leading-normal text-muted sm:text-lg">{copy.intro}</p>
               <form id="rondo-search" key={filters.q} className="mt-4 flex min-w-0 items-center gap-2 rounded-xl border-2 border-text bg-surface p-1.5 shadow-md"
                 onSubmit={(event) => {
                   event.preventDefault();
                   write({ q: String(new FormData(event.currentTarget).get('q') ?? '').trim() });
                 }}>
+                <span className="pl-1 text-muted"><SiteIcon name="search" /></span>
                 <input type="search" name="q" defaultValue={filters.q} placeholder={copy.search} aria-label={kit.search}
                   className="min-h-11 w-full min-w-0 rounded-md bg-surface px-2 text-sm sm:text-base" />
                 <button className="kit-button kit-button-brand shrink-0" type="submit">{kit.search}</button>
@@ -101,6 +106,13 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
                     <Choice key={code} selected={filters.players === code} onClick={() => choose('players', code)}>{label || copy.morePlayers}</Choice>
                   ))}
                 </ChoiceGroup>
+                {/* R2: on phones the player count stays in view; age and goal open on demand. */}
+                <button type="button" className="kit-button kit-button-outline justify-self-start sm:hidden" aria-expanded={showMoreFilters}
+                  aria-controls="rondo-more-filters" onClick={() => setMoreFilters(!showMoreFilters)}>
+                  {copy.ageGoal}{filters.age || filters.goal ? ` (${[filters.age, filters.goal].filter(Boolean).length})` : ''}
+                  <span aria-hidden="true">{showMoreFilters ? '▴' : '▾'}</span>
+                </button>
+                <div id="rondo-more-filters" className={`${showMoreFilters ? 'grid' : 'hidden'} gap-3 sm:grid`}>
                 <ChoiceGroup label={copy.age}>
                   {ages.map(([code, label]) => (
                     <Choice key={code} selected={filters.age === code} onClick={() => choose('age', code)}>{labels.age?.[code] ?? (label || copy.allAges)}</Choice>
@@ -111,16 +123,17 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
                     <Choice key={code} selected={filters.goal === code} onClick={() => choose('goal', code)}>{copy.goalLabels[index]}</Choice>
                   ))}
                 </ChoiceGroup>
+                </div>
               </div>
             </div>
             <div className="overflow-hidden rounded-3xl border border-[var(--site-accent-soft-border)] bg-surface shadow-xl">
               {featured && (
                 <div className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                  <span className="font-bold text-accent-text">{copy.featured}</span>
+                  <span className="font-bold text-accent-text">{filtering ? copy.featuredMatch : copy.featured}</span>
                   <span className="text-muted">{copy.free}</span>
                 </div>
               )}
-              {featured?.thumbnail ? <img src={featured.thumbnail} alt="" width="600" height="420" className="aspect-[10/7] w-full object-cover" /> : <HeroPitch />}
+              {featured?.thumbnail ? <img src={featured.thumbnail} alt={featured.title} width="600" height="420" className="aspect-[10/7] w-full object-cover" /> : <HeroPitch />}
               {featured && (
                 <div className="p-4">
                   <h2 className="break-words text-xl font-bold">{featured.title}</h2>
@@ -139,6 +152,8 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 id="results-title" className="text-2xl font-extrabold">{filtering ? copy.matching : kit.latest}</h2>
             <div className="flex flex-wrap gap-2">
+              {filtering && <button type="button" className="kit-button kit-button-outline"
+                onClick={() => write({ q: '', goal: '', players: '', age: '' })}>{copy.clear}</button>}
               <a href={`${path({ name: 'rondos' })}${query.size ? `?${query}` : ''}`} className="kit-button kit-button-outline">{copy.more}</a>
               <select aria-label={copy.sort} className="min-h-11 rounded-md border border-border bg-surface px-3 text-sm font-semibold"
                 value={sortedByNewest ? 'newest' : 'best'} onChange={(event) => write({ sort: event.target.value === 'newest' ? 'newest' : '' })}>
@@ -171,14 +186,14 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
 
         <section className="bg-surface2">
           <div className="site-container py-12">
-            <h2 className="text-3xl font-extrabold">{copy.collectionsTitle}</h2>
+            <h2 className="kit-display text-3xl font-extrabold">{copy.collectionsTitle}</h2>
             <p className="mt-2 text-muted">{copy.collectionsBody}</p>
             <a className="kit-button kit-button-outline mt-4" href={path({ name: 'collections' })}>{kit.browse}</a>
           </div>
         </section>
         <section className="bg-[#0B1220] text-white">
           <div className="site-container flex flex-col items-start justify-between gap-5 py-12 md:flex-row md:items-center">
-            <div><h2 className="text-3xl font-extrabold">{copy.accountTitle}</h2><p className="mt-2 text-slate-200">{copy.accountBody}</p></div>
+            <div><h2 className="kit-display text-3xl font-extrabold">{copy.accountTitle}</h2><p className="mt-2 text-slate-200">{copy.accountBody}</p></div>
             <a className="kit-button kit-button-brand shrink-0" href={login}>{kit.signUp}</a>
           </div>
         </section>
@@ -194,9 +209,9 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
         groups={[{ title: site.name, links }, { title: kit.family, links: [
           { label: 'TMC Studio', href: tmcStudioUrl(site, language) }, { label: 'Throwinpedia', href: 'https://throwinpedia.com' },
         ] }]}
-        help={{ title: kit.help, links: (['terms', 'privacy', 'cookies', 'refunds', 'company'] as const).map((document, index) => ({
+        help={{ title: kit.help, links: [...faqLink(site, language), ...(['terms', 'privacy', 'cookies', 'refunds', 'company'] as const).map((document, index) => ({
           label: kit.legal[index], href: `https://tacticsmadeclear.store${path({ name: 'legal', document })}`,
-        })) }} />
+        }))] }} />
       <MobileBottomBar label={kit.navigation} links={[
         { label: kit.search, href: '#rondo-search', icon: 'search' },
         { label: kit.library, href: '#results', icon: 'grid' },

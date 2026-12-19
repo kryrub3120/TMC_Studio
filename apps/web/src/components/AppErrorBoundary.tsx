@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { translate as t } from "@tmc/ui";
 import { captureException } from "../lib/monitoring";
 
 interface AppErrorBoundaryProps {
@@ -35,10 +36,9 @@ export class AppErrorBoundary extends Component<
           <p className="text-sm font-semibold text-[var(--color-accent)]">
             TMC Studio
           </p>
-          <h1 className="mt-2 text-xl font-semibold">Something went wrong</h1>
+          <h1 className="mt-2 text-xl font-semibold">{t("errorBoundary.title")}</h1>
           <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">
-            Reload the application to continue. Your last saved project remains
-            available in your account.
+            {t("errorBoundary.body")}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <button
@@ -46,13 +46,13 @@ export class AppErrorBoundary extends Component<
               className="rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-slate-950"
               onClick={() => window.location.reload()}
             >
-              Reload application
+              {t("errorBoundary.reload")}
             </button>
             <a
               className="rounded-md border border-[var(--color-border)] px-4 py-2 text-sm font-medium text-[var(--color-text)]"
               href="mailto:support@tacticsmadeclear.store?subject=TMC%20Studio%20application%20error"
             >
-              Contact support
+              {t("errorBoundary.contact")}
             </a>
           </div>
         </section>
