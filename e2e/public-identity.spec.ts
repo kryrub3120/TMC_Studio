@@ -38,3 +38,16 @@ for (const language of ['pl', 'es']) {
     }
   });
 }
+
+test('language switcher code stays on one line at 320px in Spanish', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const route of ['', 'pricing', 'privacy']) {
+    await page.goto(`/es/${route}`);
+    // LanguageSwitcher (@tmc/ui): button with the flag and the uppercase language code.
+    const code = page.locator('.tmc-header button span.uppercase').first();
+    await expect(code).toHaveText(/^es$/i);
+    const box = await code.boundingBox();
+    // text-xs = 16px line height; two lines ("E" / "S") are 32px.
+    expect(box?.height ?? 0).toBeLessThanOrEqual(20);
+  }
+});
