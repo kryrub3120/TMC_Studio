@@ -953,6 +953,7 @@ export const es: Dictionary = {
       troubleshooting: 'Solución de problemas',
       accountBilling: 'Cuenta y facturación',
       coachingWorkflow: 'Biblioteca y flujo del entrenador',
+      libraries: 'Rondopedia y Throwinpedia',
     },
     items: {
       addPlayer: { question: '¿Cómo añado un jugador?', answer: 'Pulsa P para añadir un jugador local, o Shift+P para un visitante. También puedes hacer clic derecho en el campo y seleccionar "Añadir jugador". Usa las teclas 1-6 para formaciones instantáneas.' },
@@ -975,6 +976,9 @@ export const es: Dictionary = {
       lineupPresets: { question: '¿Cómo guardo y cargo una alineación rápidamente?', answer: 'Coloca jugadores, abre Ajustes → Plantilla y guarda una alineación con nombre. Cárgala bajo el nombre del equipo o con Option+1–9 en macOS y Alt+1–9 en Windows/Linux. El lápiz abre la edición rápida.' },
       exercisesSessions: { question: '¿Cómo creo un ejercicio y una sesión?', answer: 'Crea un Gráfico en Proyectos, después un Ejercicio y adjunta el gráfico. Añade organización, coaching points e intervalos. En una Sesión ordena ejercicios, elige plantilla y cuerpo técnico, y exporta PDF.' },
       returnFromLineupEdit: { question: '¿A dónde vuelvo después de editar?', answer: 'TMC Studio vuelve al origen. Desde Ajustes vuelve a Plantilla; desde el banquillo guarda y permanece en la pizarra.' },
+      libraryAccount: { question: '¿Mi cuenta de TMC Studio sirve en Rondopedia y Throwinpedia?', answer: 'Sí. Una cuenta de Tactics Made Clear sirve en TMC Studio, Rondopedia y Throwinpedia. Inicia sesión en cada sitio con la misma cuenta de Google o el mismo correo; las suscripciones son compartidas.' },
+      libraryImport: { question: '¿Cómo abro un rondo o una jugada de saque en TMC Studio?', answer: 'En la página del ejercicio elige «Abrir en TMC Studio». Se abre aquí como un ejercicio nuevo que puedes editar y, en el plan Free, cuenta como uno de tus tres ejercicios. Un plan de entrenamiento de la biblioteca se abre como sesión con todos los ejercicios y no gasta el límite de ejercicios.' },
+      libraryPass: { question: '¿TMC Studio Pro desbloquea las bibliotecas?', answer: 'No. Pro cubre solo TMC Studio. Tactics Made Clear Pass incluye TMC Studio Pro, Rondopedia Premium y Throwinpedia Premium en una sola suscripción; más información en tacticsmadeclear.store. Si ya pagas Pro, escríbenos antes de cambiar para no pagar dos veces.' },
     },
   },
   bottomSteps: {
