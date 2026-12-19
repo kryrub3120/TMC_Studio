@@ -16,10 +16,9 @@ import {
   importContent,
   parseContentImportPath,
   savePendingContentImport,
-  takePendingContentImport,
   type ContentImportRequest,
-  type ProjectSeed,
 } from '../lib/contentImport';
+import { takeImportForSession, type ProjectImport } from '../lib/projectImport';
 import { takeOnce } from '../lib/takeOnce';
 import { logger } from '../lib/logger';
 import appPkg from '../../package.json';
@@ -257,9 +256,11 @@ export function AppShell() {
     track(EVENTS.OPEN_BOARD);
   }, []);
 
+  const [blockedImport, setBlockedImport] = useState<ProjectImport | null>(null);
   const projectsController = useProjectsController({
     isDrawerOpen: projectsDrawerOpen,
-    onOpenLimitModal: (type, current, max) => {
+    onOpenLimitModal: (type, current, max, content) => {
+      if (content || type === 'guest-project') setBlockedImport(content ?? null);
       track(EVENTS.LIMIT_HIT, { type, current, max });
       setLimitReachedType(type);
       setLimitCountCurrent(current);
@@ -370,18 +371,27 @@ export function AppShell() {
   // "Open in TMC Studio" on Rondopedia / Throwinpedia: /import/drill/:code and /import/plan/:id.
   // Step 1 reads the content once auth is known (RLS decides what this session sees) and
   // refreshes the project list so the Free / guest limits count real projects. A plan, or a
-  // Premium drill opened by a guest, waits in sessionStorage until the user signs in.
+  // Premium drill opened by a guest, waits in localStorage until the user signs in.
   // Step 2 runs on the next render, when createProject sees that fresh list.
   const contentImportRequest = useRef<ContentImportRequest | null>(
     parseContentImportPath(window.location.pathname, window.location.search),
   );
-  const [pendingContentSeed, setPendingContentSeed] = useState<ProjectSeed | null>(null);
+  const [pendingContentSeed, setPendingContentSeed] = useState<ProjectImport | null>(null);
   const [startedFromContentImport, setStartedFromContentImport] = useState(() => contentImportRequest.current !== null);
+  const readyImport = blockedImport && projectsController.hasProjectSpace(blockedImport.seed.type)
+    ? blockedImport.request : null;
+  const wasAuthenticated = useRef(false);
   useEffect(() => {
     if (authIsLoading) return;
-    if (!contentImportRequest.current && authIsAuthenticated) contentImportRequest.current = takePendingContentImport();
-    const request = contentImportRequest.current;
+    const request = takeImportForSession(
+      authIsAuthenticated, wasAuthenticated.current, readyImport, contentImportRequest.current,
+    );
+    wasAuthenticated.current = authIsAuthenticated;
     if (!request) return;
+    if (blockedImport) {
+      setBlockedImport(null);
+      setLimitReachedModalOpen(false);
+    }
     contentImportRequest.current = null;
     setStartedFromContentImport(true);
     // Same pattern as the query-param intents above: the editor stays mounted, the address becomes /board.
@@ -416,7 +426,7 @@ export function AppShell() {
           playersCount: (count) => t('contentImport.players', { count }),
         }, authIsAuthenticated);
         if (result.status === 'ok') {
-          setPendingContentSeed(result.seed);
+          setPendingContentSeed({ request, seed: result.seed });
         } else if (result.status === 'sign_in') {
           askToSignIn();
         } else if (result.status === 'locked') {
@@ -429,15 +439,15 @@ export function AppShell() {
         showToast(t('contentImport.failed'));
       }
     })();
-  }, [authIsAuthenticated, authIsLoading, showToast, t]);
-  const startedContentSeed = useRef<ProjectSeed | null>(null);
+  }, [authIsAuthenticated, authIsLoading, blockedImport, readyImport, showToast, t]);
+  const startedContentSeed = useRef<ProjectImport | null>(null);
   useEffect(() => {
     if (!takeOnce(startedContentSeed, pendingContentSeed)) return;
     setPendingContentSeed(null);
     setBoardEditorOverride(false);
     // Run like a click handler, outside this effect flush: creating the document synchronously
     // inside a passive effect cascades store updates into the library drawer (React #185).
-    window.setTimeout(() => { void createProject(pendingContentSeed.type, undefined, pendingContentSeed); }, 0);
+    window.setTimeout(() => { void createProject(pendingContentSeed.seed.type, undefined, pendingContentSeed); }, 0);
   }, [pendingContentSeed, createProject]);
 
   const handleDeleteProject = projectsController.deleteProject;
@@ -807,6 +817,12 @@ export function AppShell() {
         limitCountCurrent={limitCountCurrent}
         limitCountMax={limitCountMax}
         onCloseLimitReachedModal={() => setLimitReachedModalOpen(false)}
+        onReplaceGuestBoard={!authIsAuthenticated && blockedImport?.seed.type === 'exercise' ? () => {
+          setLimitReachedModalOpen(false);
+          setBlockedImport(null);
+          setBoardEditorOverride(false);
+          void createProject('exercise', undefined, { ...blockedImport, replaceGuestBoard: true });
+        } : undefined}
         onOpenPricingModal={() => billingController.openPricingModal()}
 
         // Projects Drawer

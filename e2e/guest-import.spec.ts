@@ -228,3 +228,25 @@ test('the first-run tutorial does not cover a drill opened from a site', async (
   await page.waitForTimeout(1500);
   await expect(page.locator('[role="dialog"]:has(.tour-card)')).toHaveCount(0);
 });
+
+test('guest can cancel and then replace the existing board with a second exercise', async ({ page }) => {
+  await setup(page, false);
+  await serveDrill(page, 'rondo', 'R-001', false);
+  const before = await guestWork(page);
+  await page.goto('/import/drill/r-001?lang=pl&utm_source=rondopedia.com');
+  const replace = page.getByRole('button', { name: 'Zastąp obecną tablicę tym ćwiczeniem' });
+  await expect(replace).toBeVisible();
+  const pending = () => page.evaluate(() => localStorage.getItem('tmc-content-import'));
+  expect(await pending()).toContain('R-001');
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await replace.click();
+  await expect(replace).toBeVisible();
+  expect(await localDocument(page)).toEqual(before);
+  page.once('dialog', (dialog) => dialog.accept());
+  await replace.click();
+  await expect(replace).toBeHidden();
+  await expect(page.getByLabel('Treść ćwiczenia')).toHaveValue('R-001\n\nG1');
+  await expect(page.getByLabel('Liczba zawodników')).toHaveValue('4v2 (zawodnicy: 6)');
+  expect(await pending()).toBeNull();
+  await expect.poll(async () => (await localDocument(page))?.name).toBe('R-001 G1');
+});

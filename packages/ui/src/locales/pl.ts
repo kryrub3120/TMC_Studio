@@ -736,6 +736,8 @@ export const pl: Dictionary = {
     renameFolderFailed: 'Nie udało się zmienić nazwy folderu',
   },
   limits: {
+    replaceBoard: 'Zastąp obecną tablicę tym ćwiczeniem',
+    replaceConfirm: 'Obecna praca zniknie bezpowrotnie. Zastąpić tablicę tym ćwiczeniem?',
     guestTitle: 'Osiągnięto limit trybu Guest',
     freeTitle: 'Osiągnięto limit planu Free',
     guestOne: 'Masz już {{count}} {{resource}} — tryb Guest pozwala tylko na jeden.',
