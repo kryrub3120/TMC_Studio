@@ -36,6 +36,10 @@ export interface BoardPageProps {
   appVersion?: string;
   /** Navigate to a legal page (privacy/terms/cookies) from the bottom bar's footer links */
   onNavigateFooter?: (path: string) => void;
+  /** Sign-in or limit dialog is open: the tutorial must not cover it. */
+  tutorialModalOpen?: boolean;
+  /** Session started from /import/...: the tutorial does not open by itself. */
+  startedFromContentImport?: boolean;
 }
 
 export function useBoardPageState(props: BoardPageProps) {

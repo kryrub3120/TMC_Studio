@@ -375,12 +375,14 @@ export function AppShell() {
     parseContentImportPath(window.location.pathname, window.location.search),
   );
   const [pendingContentSeed, setPendingContentSeed] = useState<ProjectSeed | null>(null);
+  const [startedFromContentImport, setStartedFromContentImport] = useState(() => contentImportRequest.current !== null);
   useEffect(() => {
     if (authIsLoading) return;
     if (!contentImportRequest.current && authIsAuthenticated) contentImportRequest.current = takePendingContentImport();
     const request = contentImportRequest.current;
     if (!request) return;
     contentImportRequest.current = null;
+    setStartedFromContentImport(true);
     // Same pattern as the query-param intents above: the editor stays mounted, the address becomes /board.
     if (window.location.pathname.startsWith('/import/')) window.history.replaceState({}, '', '/board');
     const askToSignIn = () => {
@@ -657,6 +659,8 @@ export function AppShell() {
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         onOpenAuthModal={() => setAuthModalOpen(true)}
+        tutorialModalOpen={authModalOpen || limitReachedModalOpen}
+        startedFromContentImport={startedFromContentImport}
         onOpenSettingsModal={(tab) => {
           setSettingsInitialTab(tab);
           setSettingsModalOpen(true);
