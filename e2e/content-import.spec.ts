@@ -77,7 +77,6 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
         version: 0,
       }));
       localStorage.setItem("tmc-ui-settings", JSON.stringify({ state: { tutorialCompleted: true, clubWelcomeSeen: true }, version: 0 }));
-      localStorage.setItem("tmc-exercise-guide-seen", "1");
     }, USER);
   });
 
@@ -87,6 +86,8 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
 
     await expect(page).toHaveURL(/\/board$/);
     await expect(page.getByLabel("Liczba zawodników")).toHaveValue("4v2 (zawodnicy: 6)");
+    await expect(page.getByRole("heading", { name: "Stwórz kompletne ćwiczenie" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Rysuj na tablicy" })).toHaveCount(1);
     await expect(page.getByLabel("Kategoria / faza")).toHaveValue("Pozycyjne");
     await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");
     await expect(page.getByLabel("Treść ćwiczenia")).toHaveValue(/Czterech utrzymuje piłkę/);
@@ -111,27 +112,48 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
     await expect(page.getByTestId("content-site-return").first()).toHaveAttribute("href", "https://rondopedia.com/pl/rondo/r-001/");
   });
 
-  test("the exercise editor fits a 390 px phone without sideways scrolling", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await serveContent(page, free);
-    await page.goto("/import/drill/r-001?lang=pl&utm_source=rondopedia.com");
+  for (const withDiagram of [false, true]) {
+    test(`the exercise editor fits a 390 px phone without sideways scrolling (${withDiagram ? "diagram" : "empty"})`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await serveContent(page, withDiagram ? {
+        ...free,
+        drill_assets: [{ board_document: {
+          version: "1.0", name: "Rondo", pitchConfig: { width: 1050, height: 680, padding: 40, gridSize: 10 },
+          playerOrientationSettings: { enabled: true, showArms: true, showVision: true, zoomThreshold: 40 },
+          steps: [{ id: "setup", elements: [
+            { id: "p", type: "player", team: "home", position: { x: 500, y: 300 }, number: 7, orientation: 90 },
+          ] }],
+        } }],
+      } : free);
+      await page.goto("/import/drill/r-001?lang=pl&utm_source=rondopedia.com");
 
-    await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");
-    await expect(page.getByTestId("content-site-return")).toBeVisible();
-    const header = await page.locator("header").first().evaluate((element) => element.scrollWidth - element.clientWidth);
-    expect(header).toBeLessThanOrEqual(0);
-    const overflow = await page.evaluate(() => {
-      const wide = [...document.querySelectorAll<HTMLElement>("main, main *")]
-        .filter((element) => element.scrollWidth > element.clientWidth + 1 && getComputedStyle(element).overflowX !== "hidden"
-          && element.clientWidth > 0)
-        .map((element) => `${element.tagName.toLowerCase()}.${element.className}`.slice(0, 120));
-      const outside = [...document.querySelectorAll<HTMLElement>("main button, main h1, main img, main svg, main canvas")]
-        .filter((element) => element.getBoundingClientRect().right > window.innerWidth + 1)
-        .map((element) => `${element.tagName.toLowerCase()} ${element.textContent?.trim().slice(0, 40) ?? ""}`);
-      return { page: document.documentElement.scrollWidth - window.innerWidth, wide, outside };
+      await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");
+      await expect(page.getByTestId("content-site-return")).toBeVisible();
+      await expect(page.getByText("Szybki start", { exact: true })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Rysuj na tablicy" })).toHaveCount(1);
+      if (withDiagram) {
+        await expect(page.getByTestId("exercise-graphic-picker")).toHaveCount(0);
+        const image = page.locator("[data-exercise-preview] img");
+        await expect(image).toBeVisible();
+        const svg = decodeURIComponent(await image.getAttribute("src") ?? "");
+        expect(svg).toContain('viewBox="360 160 280 280"');
+        expect(svg).toContain('fill-opacity=".28"');
+      }
+      const header = await page.locator("header").first().evaluate((element) => element.scrollWidth - element.clientWidth);
+      expect(header).toBeLessThanOrEqual(0);
+      const overflow = await page.evaluate(() => {
+        const wide = [...document.querySelectorAll<HTMLElement>("main, main *")]
+          .filter((element) => element.scrollWidth > element.clientWidth + 1 && getComputedStyle(element).overflowX !== "hidden"
+            && element.clientWidth > 0)
+          .map((element) => `${element.tagName.toLowerCase()}.${element.className}`.slice(0, 120));
+        const outside = [...document.querySelectorAll<HTMLElement>("main button, main h1, main img, main svg, main canvas")]
+          .filter((element) => element.getBoundingClientRect().right > window.innerWidth + 1)
+          .map((element) => `${element.tagName.toLowerCase()} ${element.textContent?.trim().slice(0, 40) ?? ""}`);
+        return { page: document.documentElement.scrollWidth - window.innerWidth, wide, outside };
+      });
+      expect(overflow).toEqual({ page: 0, wide: [], outside: [] });
     });
-    expect(overflow).toEqual({ page: 0, wide: [], outside: [] });
-  });
+  }
 
   test("a Premium rondo without access does not create a project", async ({ page }) => {
     await serveContent(page, {

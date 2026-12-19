@@ -22,6 +22,7 @@
     "@sentry/react": "^10.69.0",
     "@supabase/supabase-js": "^2.120.0",
     "@tmc/board": "workspace:*",
+    "@tmc/board-svg": "workspace:*",
     "@tmc/core": "workspace:*",
     "@tmc/presets": "workspace:*",
     "@tmc/ui": "workspace:*",
