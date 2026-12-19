@@ -96,6 +96,17 @@ Konfiguracja produkcji (Supabase → Authentication):
 
 ## 3. Biblioteka, darmowe i Premium
 
+### Strona główna Rondopedii (PR #139, R2)
+Bez filtrów wyróżnione jest „Rondo tygodnia” (darmowe rondo o najwyższej wadze). Przy filtrach wyróżnia się najlepsze darmowe rondo spośród wyników („Najlepsze darmowe dopasowanie”). Gdy wśród wyników nie ma darmowego, nic nie jest wyróżnione. Na telefonie (< 640 px) liczba zawodników jest zawsze widoczna, a wiek i cel są pod przyciskiem „Wiek i cel” z licznikiem aktywnych filtrów; sekcja otwiera się sama przy aktywnym filtrze. Przycisk „Wyczyść filtry” obok sortowania, gdy filtry są aktywne. Filtry są w URL, działa Wstecz. Teksty w `apps/rondo/src/site.ts`.
+
+### Strona główna Throwinpedii (PR #141, T2)
+Mapa stref tylko filtruje listę (`?zone=` w URL, aria-pressed, działa Wstecz). Przy wybranej strefie jest przycisk „Wszystkie strefy”. Linki do stron stref są osobną nawigacją pod mapą („Strony stref: …”).
+
+### Strona główna TMC Studio (PR #142, S2)
+Demo 4-3-3 w hero nie odtwarza się samo. Przyciski Krok 1/2/3 i Odtwórz/Pauza (co 2,6 s), timer czyszczony przy pauzie, wyjściu ze strony i ukryciu karty. `prefers-reduced-motion` bez przejść. Demo nie ładuje edytora i nie zapisuje projektu w localStorage. Teksty `landing.hero.demo*` w `packages/ui/src/locales`.
+
+Testy zachowań: `e2e/site-auth/journeys.spec.ts` (R2, T2), `e2e/landing-demo.spec.ts` (S2).
+
 Na telefonie ikona lupy w nagłówku podstrony biblioteki prowadzi do wyszukiwarki na stronie głównej danej witryny.
 
 - Darmowe ćwiczenia są w całości dostępne **bez logowania** (opis, progresje, błędy, diagram).
