@@ -380,7 +380,7 @@ export const site: SiteConfig = {
       },
     },
     es: {
-      metaTitle: 'Throwinpedia: convierte los saques de banda en ocasiones',
+      metaTitle: 'Throwinpedia: convierte los saques de banda en oportunidades',
       metaDescription:
         'Jugadas ofensivas de saque de banda para entrenadores de fútbol, ordenadas por zona del campo, con diagramas paso a paso y animaciones.',
       tagline: 'Saques de banda ofensivos para entrenadores',

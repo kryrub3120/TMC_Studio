@@ -379,7 +379,7 @@ export const site: SiteConfig = {
       },
     },
     es: {
-      metaTitle: 'Rondopedia: todos los rondos, explicados',
+      metaTitle: 'Rondopedia: cada rondo, explicado',
       metaDescription:
         'Una biblioteca creciente de rondos de fútbol con diagramas claros, pautas y progresiones. Filtra por jugadores, espacio y objetivo.',
       tagline: 'La biblioteca de rondos para entrenadores',
