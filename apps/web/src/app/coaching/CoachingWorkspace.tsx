@@ -7,6 +7,7 @@ import {
   type CoachingProfile,
   type SquadPlayer,
 } from "@tmc/core";
+import { renderBoardSvg } from "@tmc/board-svg";
 import { ProjectPreview, useTranslation, type ProjectItem } from "@tmc/ui";
 import { ContentSiteReturnLink } from "../../components/ContentSiteReturnLink";
 
@@ -27,6 +28,7 @@ interface WorkspaceBaseProps {
 interface ExerciseWorkspaceProps extends WorkspaceBaseProps {
   onUpdate: (details: ExerciseDetails, description?: string) => void;
   onAttachGraphic: (projectId: string) => void;
+  skipAutoGuide?: boolean;
   onEditBoard: () => void;
 }
 
@@ -48,12 +50,10 @@ function WorkspaceHeader({
   nameLabel,
   boardLabel,
   userInitials,
-  actions,
 }: WorkspaceBaseProps & {
   onHelp: () => void;
   nameLabel: string;
   boardLabel: string;
-  actions?: React.ReactNode;
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState(project.name);
@@ -109,7 +109,6 @@ function WorkspaceHeader({
             ? t("coaching.saveError")
             : t("coaching.saved")}
       </span>
-      {actions}
       <button
         type="button"
         onClick={onOpenSettings}
@@ -481,12 +480,25 @@ function GraphicPreview({
   projects: ProjectItem[];
   emptyLabel: string;
 }) {
+  const board = project?.document;
+  const image = useMemo(() => {
+    if (!board) return;
+    const stepIndex = board.steps[board.currentStepIndex]?.elements.length
+      ? board.currentStepIndex
+      : board.steps.findIndex((step) => step.elements.length);
+    if (stepIndex < 0) return;
+    const svg = renderBoardSvg(board, { stepIndex, fitToElements: true });
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }, [board]);
+
   return (
     <div
       data-exercise-preview
       className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-md border border-border bg-bg"
     >
-      {project ? (
+      {image ? (
+        <img src={image} alt={project?.name} className="h-full w-full bg-[#2d8a3e] object-contain" />
+      ) : project ? (
         <ProjectPreview project={project} projects={projects} />
       ) : (
         <div className="px-6 text-center">
@@ -511,6 +523,7 @@ export function ExerciseWorkspace({
   onRename,
   onUpdate,
   onAttachGraphic,
+  skipAutoGuide,
   onEditBoard,
   userInitials,
 }: ExerciseWorkspaceProps) {
@@ -524,10 +537,14 @@ export function ExerciseWorkspace({
   const detailsRef = useRef(details);
   detailsRef.current = details;
   const source = graphics.find((item) => item.id === details.sourceGraphicProjectId);
+  const preview = source ?? project;
+  const hasDiagram = Boolean(preview.thumbnailUrl || preview.document?.steps.some((step) => step.elements.length));
+  const [choosingGraphic, setChoosingGraphic] = useState(Boolean(source));
+  const showPicker = !hasDiagram || choosingGraphic;
 
   useEffect(() => {
-    if (localStorage.getItem("tmc-exercise-guide-seen") !== "1") setShowGuide(true);
-  }, []);
+    if (!skipAutoGuide && localStorage.getItem("tmc-exercise-guide-seen") !== "1") setShowGuide(true);
+  }, [skipAutoGuide]);
 
   const update = (patch: Partial<ExerciseDetails>, description = project.description) => {
     const next = { ...detailsRef.current, ...patch };
@@ -573,15 +590,6 @@ export function ExerciseWorkspace({
         nameLabel={t("coaching.exercise.nameLabel")}
         boardLabel={t("coaching.backToBoard")}
         userInitials={userInitials}
-        actions={
-          <button
-            type="button"
-            onClick={onEditBoard}
-            className="hidden h-9 rounded-md bg-accent px-4 text-sm font-semibold text-bg lg:block"
-          >
-            {t("coaching.exercise.drawOnBoard")}
-          </button>
-        }
       />
 
       <main className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
@@ -635,60 +643,57 @@ export function ExerciseWorkspace({
                   </p>
                   <h1 className="mt-1 break-words text-xl font-semibold print:text-black">{project.name}</h1>
                 </div>
-                <button
-                  type="button"
-                  onClick={onEditBoard}
-                  className="h-9 shrink-0 rounded-md border border-border px-3 text-sm font-medium hover:border-accent sm:hidden"
-                >
-                  {t("coaching.exercise.editGraphicShort")}
-                </button>
               </div>
               <GraphicPreview
-                project={source ?? project}
+                project={hasDiagram ? preview : undefined}
                 projects={projects}
                 emptyLabel={t("coaching.exercise.noGraphic")}
               />
-              <div data-pdf-hide className="mt-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-                <p className="min-w-0 text-xs font-semibold text-muted">{t("coaching.exercise.chooseGraphic")}</p>
+              {hasDiagram && graphics.length > 0 && (
                 <button
+                  data-pdf-hide
                   type="button"
-                  onClick={onEditBoard}
-                  className="h-10 rounded-md border border-border bg-surface px-4 text-sm font-medium hover:border-accent"
+                  aria-expanded={showPicker}
+                  onClick={() => setChoosingGraphic(!showPicker)}
+                  className="mt-4 rounded-md border border-border px-4 py-2 text-sm font-medium hover:border-accent print:hidden"
                 >
-                  {t("coaching.exercise.openBoard")}
+                  {t("coaching.exercise.changeGraphic")}
                 </button>
-              </div>
-              <div
-                data-pdf-hide
-                className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 print:hidden"
-                aria-label={t("coaching.exercise.chooseGraphic")}
-                data-testid="exercise-graphic-picker"
-              >
-                {graphics.map((graphic) => {
-                  const isSelected = graphic.id === details.sourceGraphicProjectId;
-                  return (
-                    <button
-                      key={graphic.id}
-                      type="button"
-                      data-testid="exercise-graphic-option"
-                      onClick={() => onAttachGraphic(graphic.id)}
-                      className={`overflow-hidden rounded-md border bg-surface text-left transition-colors ${isSelected ? "border-accent ring-1 ring-accent" : "border-border hover:border-muted"}`}
-                      aria-pressed={isSelected}
-                      aria-label={graphic.name}
-                    >
-                      <span className="block aspect-[16/10] overflow-hidden bg-bg">
-                        <ProjectPreview project={graphic} projects={projects} />
-                      </span>
-                      <span className="block truncate px-2.5 py-2 text-xs font-medium text-text">{graphic.name}</span>
-                    </button>
-                  );
-                })}
-                {graphics.length === 0 && (
-                  <p className="col-span-full rounded-md border border-dashed border-border px-4 py-8 text-center text-sm text-muted">
-                    {t("coaching.exercise.noGraphic")}
-                  </p>
-                )}
-              </div>
+              )}
+              {showPicker && graphics.length > 0 && (
+                <>
+                  <p data-pdf-hide className="mt-4 text-xs font-semibold text-muted print:hidden">{t("coaching.exercise.chooseGraphic")}</p>
+                  <div
+                    data-pdf-hide
+                    className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 print:hidden"
+                    aria-label={t("coaching.exercise.chooseGraphic")}
+                    data-testid="exercise-graphic-picker"
+                  >
+                    {graphics.map((graphic) => {
+                      const isSelected = graphic.id === details.sourceGraphicProjectId;
+                      return (
+                        <button
+                          key={graphic.id}
+                          type="button"
+                          data-testid="exercise-graphic-option"
+                          onClick={() => {
+                            onAttachGraphic(graphic.id);
+                            setChoosingGraphic(false);
+                          }}
+                          className={`overflow-hidden rounded-md border bg-surface text-left transition-colors ${isSelected ? "border-accent ring-1 ring-accent" : "border-border hover:border-muted"}`}
+                          aria-pressed={isSelected}
+                          aria-label={graphic.name}
+                        >
+                          <span className="block aspect-[16/10] overflow-hidden bg-bg">
+                            <ProjectPreview project={graphic} projects={projects} />
+                          </span>
+                          <span className="block truncate px-2.5 py-2 text-xs font-medium text-text">{graphic.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </section>
 
             <section data-exercise-details className="space-y-5 p-4 sm:p-6">

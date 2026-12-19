@@ -612,6 +612,7 @@ export function AppShell() {
     <>
       {(document.projectType ?? 'graphic') === 'exercise' && !boardEditorOverride ? (
         <ExerciseWorkspace
+          skipAutoGuide={startedFromContentImport}
           project={activeProject}
           projects={projectItems}
           saveStatus={projectSaveStatus}

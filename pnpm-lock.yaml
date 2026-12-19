@@ -198,6 +198,9 @@ importers:
       '@tmc/board':
         specifier: workspace:*
         version: link:../../packages/board
+      '@tmc/board-svg':
+        specifier: workspace:*
+        version: link:../../packages/board-svg
       '@tmc/core':
         specifier: workspace:*
         version: link:../../packages/core

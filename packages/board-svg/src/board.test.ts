@@ -76,6 +76,13 @@ describe('DOM-free board rendering', () => {
     expect(paths[1]).toContain('stroke-dasharray');
   });
 
+  it('fits the selected step including zones and arrow endpoints, with a full pitch fallback', () => {
+    const board = diagram('plain', rondo);
+    expect(renderBoardSvg(board, { fitToElements: true, stepIndex: 0 })).toContain('viewBox="138 40 344 362"');
+    board.steps[0].elements = [];
+    expect(renderBoardSvg(board, { fitToElements: true, stepIndex: 0 })).toContain('viewBox="0 0 640 470"');
+  });
+
   it('draws arms and the vision cone when body orientation is on', () => {
     const board = diagram('plain', [{ id: 'p', type: 'player', team: 'home', position: { x: 100, y: 100 }, number: 4, orientation: 90 }]);
     expect(renderBoardSvg(board)).not.toContain('fill-opacity=".28"');
