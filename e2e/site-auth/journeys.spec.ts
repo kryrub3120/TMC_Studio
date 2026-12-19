@@ -315,6 +315,15 @@ for (const lang of ["pl", "en", "es"] as const) {
 }
 
 // T2: zone buttons on the map filter the results; zone pages are separate links.
+test("a guest on the match plan page learns what it is and can start free (UX-9)", async ({ page }) => {
+  await page.goto("http://127.0.0.1:4374/pl/account/match-plans/new");
+  await expect(page.locator("h1")).toHaveText("Plan autów na mecz");
+  await expect(page.getByText(/po jednym schemacie autu na każdą strefę/)).toBeVisible();
+  const start = page.locator("main").getByRole("link", { name: "Zacznij za darmo" });
+  await expect(start).toHaveAttribute("href", /\/pl\/login\/?\?next=/);
+  await expect(page.locator("main").getByRole("link", { name: "Mam już konto" })).toBeVisible();
+});
+
 test("throwin home separates zone filters from zone pages (T2)", async ({ page }) => {
   const drill = (id: string, title: string, zone: string) => ({
     id, code: id, library: "throwin", slug: id, title, zone, access: "free", weight: 1,
