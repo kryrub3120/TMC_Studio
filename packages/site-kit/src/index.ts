@@ -1,6 +1,8 @@
 export * from './components/SiteNavigation';
 export { SiteChrome, languageLinksFor, LEGAL_PATHS } from './components/SiteChrome';
 export { PricingPage } from './components/PricingPage';
+export { FaqContent, FaqPage, faqEntries } from './components/FaqPage';
+export { faqLink } from './faq';
 export { MissingPitch, NotFoundPage } from './components/NotFoundPage';
 export { DrillCard } from './components/DrillCard';
 export { FilterChip, FilterSheet } from './components/Filters';

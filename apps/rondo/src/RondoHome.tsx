@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  SiteIcon, loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
+  SiteIcon, faqLink, loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
   pathForRoute, tmcStudioUrl, useLibraryIndex, useLibraryQuery,
   type LibraryDrill, type SiteConfig, type SiteLanguage,
 } from '@tmc/site-kit';
@@ -209,9 +209,9 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
         groups={[{ title: site.name, links }, { title: kit.family, links: [
           { label: 'TMC Studio', href: tmcStudioUrl(site, language) }, { label: 'Throwinpedia', href: 'https://throwinpedia.com' },
         ] }]}
-        help={{ title: kit.help, links: (['terms', 'privacy', 'cookies', 'refunds', 'company'] as const).map((document, index) => ({
+        help={{ title: kit.help, links: [...faqLink(site, language), ...(['terms', 'privacy', 'cookies', 'refunds', 'company'] as const).map((document, index) => ({
           label: kit.legal[index], href: `https://tacticsmadeclear.store${path({ name: 'legal', document })}`,
-        })) }} />
+        }))] }} />
       <MobileBottomBar label={kit.navigation} links={[
         { label: kit.search, href: '#rondo-search', icon: 'search' },
         { label: kit.library, href: '#results', icon: 'grid' },

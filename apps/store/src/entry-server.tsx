@@ -1,4 +1,6 @@
-import { SITE_LANGUAGES, type PageTranslations, type SiteRoute } from '@tmc/site-kit';
+import { FaqContent, SITE_LANGUAGES, type PageTranslations, type SiteRoute } from '@tmc/site-kit';
+import { StoreFrame } from './StoreFrame';
+import { storeFaq } from './faq-copy';
 import { site } from './config';
 import { book, StoreEbook } from './StoreEbook';
 import { StoreEbookConfirm } from './StoreEbookConfirm';
@@ -15,6 +17,7 @@ const ebookConfirm: PageTranslations = {};
 const ebook: PageTranslations = {};
 const about: PageTranslations = {};
 const pass: PageTranslations = {};
+const faq: PageTranslations = {};
 const aboutRoute: SiteRoute = { name: 'about' };
 const passRoute: SiteRoute = { name: 'pass' };
 
@@ -45,6 +48,16 @@ for (const language of SITE_LANGUAGES) {
     description: pricingCopy[language].body,
     content: <StorePass site={site} language={language} />,
   };
+  faq[language] = {
+    route: { name: 'faq' },
+    title: storeFaq[language].metaTitle,
+    description: storeFaq[language].metaDescription,
+    content: (
+      <StoreFrame site={site} language={language} route={{ name: 'faq' }}>
+        <FaqContent site={site} language={language} />
+      </StoreFrame>
+    ),
+  };
 }
 
 const legalPages = legalDocuments.map((document) => {
@@ -62,4 +75,4 @@ const legalPages = legalDocuments.map((document) => {
   return translations;
 });
 
-export const pageTranslations = [about, ebook, ebookConfirm, pass, ...legalPages];
+export const pageTranslations = [about, ebook, ebookConfirm, pass, faq, ...legalPages];

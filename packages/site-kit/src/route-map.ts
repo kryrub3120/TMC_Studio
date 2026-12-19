@@ -12,6 +12,7 @@ const segments = {
   article: ['blog/:slug/', 'blog/:slug/', 'blog/:slug/'],
   premium: ['premium/', 'premium/', 'premium/'],
   about: ['about/', 'o-mnie/', 'sobre-mi/'],
+  faq: ['faq/', 'faq/', 'preguntas-frecuentes/'],
   ebookConfirm: ['en/ebook/confirm', 'ebook/confirm', 'ebook/confirm'],
   ebook: ['ebooks/:slug/', 'e-booki/:slug/', 'ebooks/:slug/'],
   pass: ['pass/', 'pass/', 'pass/'],

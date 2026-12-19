@@ -34,6 +34,15 @@ function structuredData(site, page) {
     }] };
   }
   const localized = { url: page.canonical, inLanguage: page.language };
+  const faq = page.route.name === 'faq' ? site.copy[page.language].faq : undefined;
+  if (faq) {
+    return {
+      '@type': 'FAQPage', ...localized, name: faq.title,
+      mainEntity: faq.sections.flatMap((section) => section.items).map(({ question, answer }) => ({
+        '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    };
+  }
   if (page.interactive?.name === 'drill') {
     // Only public translation fields belong here, never the full drill or its assets.
     const { text, access } = page.interactive.data;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  SiteIcon, loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
+  SiteIcon, faqLink, loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
   pathForRoute, tmcStudioUrl, useLibraryIndex, useLibraryQuery,
   type SiteConfig, type SiteLanguage,
 } from '@tmc/site-kit';
@@ -181,9 +181,9 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
         groups={[{ title: site.name, links }, { title: kit.family, links: [
           { label: 'TMC Studio', href: tmcStudioUrl(site, language) }, { label: 'Rondopedia', href: 'https://rondopedia.com' },
         ] }]}
-        help={{ title: kit.help, links: (['terms', 'privacy', 'cookies', 'refunds', 'company'] as const).map((document, index) => ({
+        help={{ title: kit.help, links: [...faqLink(site, language), ...(['terms', 'privacy', 'cookies', 'refunds', 'company'] as const).map((document, index) => ({
           label: kit.legal[index], href: `https://tacticsmadeclear.store${path({ name: 'legal', document })}`,
-        })) }} />
+        }))] }} />
       <MobileBottomBar label={kit.navigation} links={[
         { label: kit.search, href: '#throwin-search', icon: 'search' },
         { label: kit.browse, href: '#throwin-zones', icon: 'grid' },

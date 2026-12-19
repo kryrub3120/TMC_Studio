@@ -51,6 +51,7 @@ const cases: [SiteRoute, string, string, string][] = [
   [{ name: 'article', slug: 'possession' }, '/blog/possession/', '/pl/blog/possession/', '/es/blog/possession/'],
   [{ name: 'premium' }, '/premium/', '/pl/premium/', '/es/premium/'],
   [{ name: 'about' }, '/about/', '/pl/o-mnie/', '/es/sobre-mi/'],
+  [{ name: 'faq' }, '/faq/', '/pl/faq/', '/es/preguntas-frecuentes/'],
   [{ name: 'ebook', slug: 'season' }, '/ebooks/season/', '/pl/e-booki/season/', '/es/ebooks/season/'],
   [{ name: 'pass' }, '/pass/', '/pl/pass/', '/es/pass/'],
   [{ name: 'legal', document: 'terms' }, '/legal/terms/', '/pl/prawne/regulamin/', '/es/legal/terms/'],
