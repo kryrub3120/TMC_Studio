@@ -45,6 +45,13 @@ export function RondoCard({ site, language, data }: SitePageProps & { data: unkn
   ];
   const stepCount = Math.max(board?.steps.length ?? 0, (body?.steps.length ?? 0) + 1);
   const steps = Array.from({ length: stepCount }, (_, index) => index === 0 ? copy.setup : `${copy.step} ${index}`);
+  const locked = drill.access === 'premium' && !full;
+  const drillLink = (
+    <a className="kit-button kit-drill-controls bg-tmc text-[#0B1220]"
+      href={locked ? pathForRoute(language, { name: 'premium' }) : drillStudioUrl(drill.code, language, site.domain)}>
+      {locked ? copy.unlockPremium : nav.openStudio}
+    </a>
+  );
   const pricing = site.copy[language].pricing!;
   return (
     <SiteChrome site={site} language={language} route={route}
@@ -96,11 +103,11 @@ export function RondoCard({ site, language, data }: SitePageProps & { data: unkn
                   stepIndex={step} setupOnly={step === 0 && steps.length > 1} />
                 <figcaption className="flex flex-wrap items-center justify-between gap-3 p-3">
                   <p className="text-sm text-muted">{body?.steps[step - 1]?.body ?? body?.setup ?? (step === 0 ? copy.setup : steps[step])}</p>
-                  <a className="kit-button kit-drill-controls bg-tmc text-[#0B1220]" href={drillStudioUrl(drill.code, language, site.domain)}>{nav.openStudio}</a>
+                  {drillLink}
                 </figcaption>
               </figure>
             )}
-            {!(board || drill.thumbnail) && <a className="kit-button kit-drill-controls bg-tmc text-[#0B1220]" href={drillStudioUrl(drill.code, language, site.domain)}>{nav.openStudio}</a>}
+            {!(board || drill.thumbnail) && drillLink}
             <DrillActions drill={drill} language={language} next={next} copy={copy.actions} unlocked={Boolean(full)} />
             {extraGoals.length > 0 && <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
               <span>{copy.goals}</span>

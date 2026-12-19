@@ -145,7 +145,10 @@ i `e2e/landing-demo.spec.ts` (S2).
 - **Ćwiczenie → TMC Studio**: przycisk prowadzi na `https://tmcstudio.app/import/drill/<KOD>?lang=..&utm_source=<domena>`.
   TMC Studio czyta ćwiczenie z Supabase (`apps/web/src/lib/contentImport.ts`) i tworzy
   **projekt ćwiczenia** z opisem, czasem, organizacją, wskazówkami, progresjami i diagramem.
-  Darmowe ćwiczenie otwiera się także gościowi (zapis lokalny). Premium bez dostępu daje komunikat.
+  Darmowe ćwiczenie otwiera się także gościowi (zapis lokalny). Na karcie zablokowanego ćwiczenia
+  „Odblokuj w Premium” prowadzi do strony Premium danej biblioteki w wybranym języku.
+  Bezpośredni link do importu bez dostępu otwiera okno logowania z nazwą biblioteki,
+  prośbą o użycie konta z dostępem i linkiem do Premium. Gość może wznowić import po zalogowaniu.
 - **Plan treningu → TMC Studio**: `https://tmcstudio.app/import/plan/<uuid>` tworzy **sesję**
   z blokami planu (czas, notatki, podglądy diagramów). Plan jest prywatny, więc gość
   dostaje prośbę o zalogowanie. Po zalogowaniu import rusza sam.

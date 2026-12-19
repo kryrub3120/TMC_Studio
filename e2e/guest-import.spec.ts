@@ -133,7 +133,7 @@ for (const { domain, library, prefix } of sources) {
         let imported = false;
         if (premium) {
           await expect(
-            page.getByText('To ćwiczenie Premium. Zaloguj się w TMC Studio kontem, które ma dostęp.'),
+            page.getByRole('heading', { name: library === 'rondo' ? 'To ćwiczenie jest w Rondopedia Premium' : 'To ćwiczenie jest w Throwinpedia Premium' }),
           ).toBeVisible();
         } else if (signedIn) {
           await expect(exercise).toHaveValue(code + '\n\nG1');
@@ -194,7 +194,7 @@ for (const source of [...sources, null]) {
       if (source) {
         await page.goto(`/import/drill/${code.toLowerCase()}?lang=pl&utm_source=${source.domain}`);
         await expect(page).toHaveURL(/\/board$/);
-        if (premium) await expect(page.getByText(/^To ćwiczenie Premium\./)).toBeVisible();
+        if (premium) await expect(page.getByRole('heading', { name: /^To ćwiczenie jest w .* Premium$/ })).toBeVisible();
         else await dismissLimit(page);
       } else {
         await page.reload();

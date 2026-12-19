@@ -25,6 +25,7 @@ import { useUIStore } from '../../store/useUIStore';
 interface ModalOrchestratorProps {
   // Auth Modal
   authModalOpen: boolean;
+  premiumDrill?: { library: string; href: string };
   onCloseAuthModal: () => void;
   onSignIn: (email: string, password: string) => Promise<void>;
   onSignUp: (email: string, password: string) => Promise<void>;
@@ -181,6 +182,8 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
       {/* Auth Modal */}
       <AuthModal
         isOpen={props.authModalOpen}
+        key={props.premiumDrill?.library}
+        premiumDrill={props.premiumDrill}
         onClose={props.onCloseAuthModal}
         onSignIn={props.onSignIn}
         onSignUp={props.onSignUp}

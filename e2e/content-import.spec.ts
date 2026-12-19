@@ -142,7 +142,10 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
     });
     await page.goto("/import/drill/r-001?lang=pl");
 
-    await expect(page.getByText("To ćwiczenie Premium. Zaloguj się w TMC Studio kontem, które ma dostęp.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "To ćwiczenie jest w Rondopedia Premium" })).toBeVisible();
+    await expect(page.getByText("Zaloguj się kontem z dostępem")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Zobacz Premium" })).toHaveAttribute("href", "https://rondopedia.com/pl/premium/");
+    await expect(page.getByText("Kontynuuj za darmo")).toHaveCount(0);
     await expect(page).toHaveURL(/\/board$/);
     const names = await page.evaluate((user) => {
       const projects = JSON.parse(localStorage.getItem(`tmc-studio-dev-cloud-projects-${user}`) ?? "[]");
@@ -189,4 +192,22 @@ test("a guest opening a training plan is asked to sign in", async ({ page }) => 
   await expect(page.getByText("Zaloguj się w TMC Studio tym samym kontem, żeby otworzyć plan treningu.")).toBeVisible();
   await expect(page).toHaveURL(/\/board$/);
   expect(await page.evaluate(() => localStorage.getItem("tmc-content-import"))).toContain("22222222-2222-4222-8222-222222222222");
+});
+
+test("a guest opening a Premium throw-in sees the library and can resume after sign-in", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("tmc-studio-dev-cloud-user", "guest-content");
+    localStorage.setItem("tmc-cookie-consent", JSON.stringify({ analytics: false, ts: "e2e" }));
+    localStorage.setItem("tmc-language", "pl");
+    localStorage.setItem("tmc-ui-settings", JSON.stringify({ state: { tutorialCompleted: true, clubWelcomeSeen: true }, version: 0 }));
+  });
+  await serveContent(page, {
+    drills: [{ ...drill, code: "A-001", library: "throwin", access: "premium", rondo_details: null }],
+    drill_translations: free.drill_translations,
+  });
+  await page.goto("/import/drill/a-001?lang=pl");
+  await expect(page.getByRole("heading", { name: "To ćwiczenie jest w Throwinpedia Premium" })).toBeVisible();
+  await expect(page.getByText("Zaloguj się kontem z dostępem")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Zobacz Premium" })).toHaveAttribute("href", "https://throwinpedia.com/pl/premium/");
+  expect(await page.evaluate(() => localStorage.getItem("tmc-content-import"))).toContain("A-001");
 });
