@@ -113,12 +113,8 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
               </div>
             </div>
             <ZoneMap title={copy.zoneTitle} direction={copy.direction} hint={copy.mapHint} names={copy.zoneNames}
-              descriptions={copy.zoneDescriptions} selected={filters.zone} onSelect={(zone) => choose('zone', zone)} />
-            <nav aria-label={copy.zones} className="mt-3 flex flex-wrap gap-2">
-              {pitchZones.map((zone, index) => <a key={zone}
-                className="rounded-full border border-border bg-surface px-3 py-2 text-sm font-semibold hover:bg-surface2"
-                href={path({ name: 'zone', zone })}>{copy.zoneNames[index]}</a>)}
-            </nav>
+              descriptions={copy.zoneDescriptions} selected={filters.zone} onSelect={(zone) => choose('zone', zone)}
+              clearLabel={copy.allZones} pages={{ label: copy.zonePages, href: (zone) => path({ name: 'zone', zone }) }} />
           </div>
         </section>
 

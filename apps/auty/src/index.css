@@ -52,7 +52,7 @@
 }
 
 .throwin-zone[aria-pressed='true'] {
-  background: linear-gradient(rgb(43 91 255 / 22%), rgb(11 18 32 / 90%));
+  background: linear-gradient(rgb(35 91 234 / 22%), rgb(11 18 32 / 90%));
   box-shadow: inset 0 0 0 3px #8fa8ff;
 }
 
