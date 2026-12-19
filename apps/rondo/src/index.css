@@ -1,16 +1,20 @@
 @import '@tmc/site-kit/styles.css';
 @import '@tmc/site-kit/print.css';
+/* Zryw + Razem (R1): kolory i nagłówki pod <body data-identity="zryw" data-product="rondopedia">. */
+@import '@tmc/site-kit/identity.css';
 
-/* Rondopedia brand v2 (design canvas, "Marka"); everything else comes from the TMC design tokens. */
+/* Rondopedia brand: Zryw + Razem (R1, gest.mjs „Zryw” z ada913e). identity.css nadpisuje akcent pod data-identity;
+   tu zostają odcienie pomocnicze tej strony. */
 :root {
-  --site-accent-soft: #FFF1EA;
-  --site-accent-soft-border: #FFCEBB;
-  --site-accent-on-dark: #FF8A57;
-  --color-accent: #FF6B2C;
-  --color-accent-hover: #F05A1A;
-  /* #FF6B2C is too light for text on white: use the darker orange (contrast 5.2:1). */
-  --color-accent-text: #C2410C;
-  --color-accent-ink: #0B1220;
+  --site-accent-soft: #FFEDE6;
+  --site-accent-soft-border: #FFC4B0;
+  /* #FF7A55 na #101D26: 6,7:1. */
+  --site-accent-on-dark: #FF7A55;
+  --color-accent: #FF572C;
+  --color-accent-hover: #F0461B;
+  /* #FF572C jest za jasny na tekst na białym: ciemniejszy #AC3212 (6,5:1). */
+  --color-accent-text: #AC3212;
+  --color-accent-ink: #101D26;
 }
 
 .dark {

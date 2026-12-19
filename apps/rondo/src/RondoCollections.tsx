@@ -29,7 +29,7 @@ const list = { name: 'collections' } as const;
 function Cover({ cover, dark }: { cover: string | null; dark?: boolean }) {
   return cover
     ? <img src={cover} alt="" width={600} height={300} loading="lazy" className="h-full w-full object-cover" />
-    : <div aria-hidden="true" className={`collection-cover grid h-full min-h-28 place-items-center ${dark ? 'bg-[#152034] text-[#FF8A57]' : 'bg-[var(--site-accent-soft)] text-accent-text'}`}>
+    : <div aria-hidden="true" className={`collection-cover grid h-full min-h-28 place-items-center ${dark ? 'bg-[#152034] text-[var(--site-accent-on-dark)]' : 'bg-[var(--site-accent-soft)] text-accent-text'}`}>
       <span className="collection-mark relative block h-20 w-20 rounded-full border border-current" />
     </div>;
 }
@@ -55,7 +55,7 @@ export function RondoCollections({ site, language, data }: SitePageProps & { dat
           <nav aria-label={kit.navigation} className="mb-3 text-sm text-muted">
             <a className="underline" href={pathForRoute(language, { name: 'home' })}>{site.name}</a> / <span aria-current="page">{copy.collections}</span>
           </nav>
-          <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight md:text-5xl">{copy.title}</h1>
+          <h1 className="kit-display max-w-3xl text-4xl font-extrabold tracking-tight md:text-5xl">{copy.title}</h1>
           <p className="mt-3 max-w-prose text-lg text-muted">{copy.intro}</p>
           <div className="mt-4 flex flex-wrap justify-between gap-3">
             <ChoiceGroup label={copy.access}>
@@ -133,7 +133,7 @@ export function RondoCollection({ site, language, data }: SitePageProps & { data
           <div className="grid gap-5 md:grid-cols-[3fr_1fr] md:items-end">
             <div>
               <p className="text-sm font-bold text-[var(--site-accent-on-dark)]">{[copy[summary.access], ...summary.ages.map((age) => ages[age]).filter(Boolean)].join(' · ')}</p>
-              <h1 className="mt-2 text-4xl font-extrabold tracking-tight md:text-5xl">{summary.title}</h1>
+              <h1 className="kit-display mt-2 text-4xl font-extrabold tracking-tight md:text-5xl">{summary.title}</h1>
               <p className="mt-3 max-w-prose text-lg text-slate-200">{summary.intro}</p>
               <p className="mt-3 text-sm text-slate-300">{copy.count(summary.count)}</p>
             </div>
