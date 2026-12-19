@@ -33,13 +33,23 @@ export function Wordmark({ site, language, onDark = false }: {
   return (
     <a href={pathForLanguage(language)} aria-label={site.name}
       className="inline-flex min-w-0 items-center gap-2.5 text-xl font-extrabold tracking-tight">
-      <img src={site.logoMark} alt="" width={32} height={32} />
-      <span aria-hidden="true">
-        {site.wordmark[0]}
-        {onDark
-          ? <span className="text-[var(--site-accent-on-dark)]">{site.wordmark[1]}</span>
-          : <span className="text-accent-text">{site.wordmark[1]}</span>}
-      </span>
+      {site.wordmarkSvg ? (
+        <span className="kit-brand-lockup">
+          <img src={site.logoMark} alt="" width={32} height={32} />
+          <img className="kit-brand-wordmark" src={onDark ? site.wordmarkSvg.dark : site.wordmarkSvg.light} alt=""
+            width={site.wordmarkSvg.width} height={site.wordmarkSvg.height} />
+        </span>
+      ) : (
+        <>
+          <img src={site.logoMark} alt="" width={32} height={32} />
+          <span aria-hidden="true">
+            {site.wordmark[0]}
+            {onDark
+              ? <span className="text-[var(--site-accent-on-dark)]">{site.wordmark[1]}</span>
+              : <span className="text-accent-text">{site.wordmark[1]}</span>}
+          </span>
+        </>
+      )}
     </a>
   );
 }

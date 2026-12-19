@@ -9,6 +9,7 @@ export const site: SiteConfig = {
   name: 'Throwinpedia',
   wordmark: ['Throwin', 'pedia'],
   logoMark: '/logo-mark.svg',
+  wordmarkSvg: { light: '/brand/throwinpedia-on-light.svg', dark: '/brand/throwinpedia-on-dark.svg', width: 175, height: 24 },
   contactEmail: 'support@tacticsmadeclear.store',
   login: siteLoginCopy({
     en: "Save routines, print team sheets and plan throw-ins for your match. Free.",

@@ -59,7 +59,7 @@ export function ThrowinZone({ site, language, data }: SitePageProps & { data: un
             <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
               <div>
                 <p className="text-sm font-bold text-accent-text">{home.zoneDescriptions[index]}</p>
-                <h1 className="mt-1 text-4xl font-extrabold tracking-tight">{title}</h1>
+                <h1 className="kit-display mt-1 text-4xl font-extrabold tracking-tight">{title}</h1>
                 <p className="mt-2 text-muted">{copy.intros[index]}</p>
                 <dl className="mt-4 grid gap-2 sm:grid-cols-3">
                   {copy.focus.map(([name, text]) => <div key={name} className="rounded-xl border border-border bg-surface p-3 text-sm">

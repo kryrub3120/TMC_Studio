@@ -119,7 +119,7 @@ export function ThrowinCard({ site, language, data }: SitePageProps & { data: un
                     disabled={step === last} onClick={() => select(step + 1)}>›</button>
                   <label className="min-w-24 flex-1 text-xs font-bold">
                     {copy.step} {step} / {last}
-                    <input type="range" className="block w-full accent-[#2B5BFF]" min={0} max={last} value={step}
+                    <input type="range" className="block w-full accent-[var(--color-accent)]" min={0} max={last} value={step}
                       onChange={(event) => select(Number(event.target.value))} />
                   </label>
                 </>}
@@ -154,7 +154,7 @@ export function ThrowinCard({ site, language, data }: SitePageProps & { data: un
                 {body.setup && <p className="mt-2 text-sm text-muted">{body.setup}</p>}
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">{body.roles.map((role, index) => (
                   <li key={index} className="flex items-start gap-2 rounded-xl bg-surface p-3 text-sm">
-                    <span className="shrink-0 rounded-full bg-[#2B5BFF] px-2 py-1 font-bold text-white">{role.no}</span>{role.task}
+                    <span className="shrink-0 rounded-full bg-[var(--color-accent)] px-2 py-1 font-bold text-white">{role.no}</span>{role.task}
                   </li>
                 ))}</ul>
               </section>}
