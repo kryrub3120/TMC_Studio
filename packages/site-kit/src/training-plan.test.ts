@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { movePlanItem, newItem, assignZone, zones } from './training-plan';
+import { movePlanItem, newItem, assignZone } from './training-plan';
 import type { LibraryDrill } from './types';
 import { type PlanItem } from './training-plan';
 
