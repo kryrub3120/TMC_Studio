@@ -1,3 +1,4 @@
+import './public-identity.css';
 /**
  * LandingPage — public marketing page at `/`.
  *
@@ -11,7 +12,7 @@ import { LocalizedLink as Link } from '../components/LocalizedLink';
 import { useTranslation, LanguageSwitcher, getDisplayPrices } from '@tmc/ui';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { track, EVENTS } from '../lib/analytics';
-import { usePublicDarkTheme, PublicFooter } from './PublicPageShell';
+import { usePublicDarkTheme, PublicBrand, PublicFooter } from './PublicPageShell';
 
 /* ---------- micro components ---------- */
 
@@ -388,26 +389,23 @@ export function LandingPage() {
   );
 
   return (
-    <div className="min-h-screen bg-bg font-sans text-text">
+    <div className="tmc-public min-h-screen bg-bg font-sans text-text">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-modal focus:rounded focus:bg-surface focus:px-3 focus:py-2">
         {t('landing.hero.ctaPrimary')}
       </a>
 
       {/* 1. Sticky nav */}
-      <header className="sticky top-0 z-topbar border-b border-border bg-bg/80 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-8">
-          <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight text-text">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-bg"><I d={ICONS.movement} className="h-4 w-4" /></span>
-            TMC&nbsp;Studio
-          </Link>
+      <header className="tmc-header sticky top-0 z-topbar border-b border-border bg-bg/80 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-4 py-3 md:px-8">
+          <PublicBrand />
           <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
             <a href="#features" className="text-sm font-medium text-muted hover:text-text">{t('landing.nav.features')}</a>
             <Link to="/pricing" className="text-sm font-medium text-muted hover:text-text">{t('landing.nav.pricing')}</Link>
           </nav>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             <LanguageSwitcher />
-            <Link to="/board" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg transition-colors hover:bg-accent-hover">
+            <Link to="/board" className="tmc-open-board rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg transition-colors hover:bg-accent-hover">
               {t('landing.nav.openBoard')}
             </Link>
           </div>
@@ -424,9 +422,9 @@ export function LandingPage() {
             <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 text-sm font-medium text-accent">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" /> {t('landing.hero.badge')}
             </span>
-            <h1 className="mx-auto mt-6 max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
+            <h1 className="tmc-display mx-auto mt-6 max-w-4xl text-4xl sm:text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
               {t('landing.hero.titlePre')}
-              <span className="bg-gradient-to-r from-accent to-team-away-light bg-clip-text text-transparent">{t('landing.hero.titleHighlight')}</span>
+              <span className="text-accent">{t('landing.hero.titleHighlight')}</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">
               {t('landing.hero.subtitle')}
@@ -460,7 +458,7 @@ export function LandingPage() {
         {/* 4. How it works */}
         <Section id="how" className="border-t border-border">
           <div className="mx-auto max-w-6xl px-4 md:px-8">
-            <h2 className="text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.how.title')}</h2>
+            <h2 className="tmc-display text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.how.title')}</h2>
             <div className="mt-12 grid gap-6 md:grid-cols-3" role="list">
               {[
                 { n:'1', k:'s1', icon:ICONS.players, kb: <Kbd>1–6</Kbd> },
@@ -487,7 +485,7 @@ export function LandingPage() {
         <Section id="features" className="border-t border-border bg-surface/40">
           <div className="mx-auto max-w-6xl px-4 md:px-8">
             <Eyebrow>{t('landing.nav.features')}</Eyebrow>
-            <h2 className="mt-3 text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.pillars.title')}</h2>
+            <h2 className="tmc-display mt-3 text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.pillars.title')}</h2>
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               <Pillar icon={ICONS.speed} title={t('landing.pillars.speedTitle')} desc={t('landing.pillars.speedDesc')} />
               <Pillar icon={ICONS.steps} title={t('landing.pillars.stepsTitle')} desc={t('landing.pillars.stepsDesc')} />
@@ -501,7 +499,7 @@ export function LandingPage() {
         <Section className="border-t border-border">
           <div className="mx-auto max-w-6xl px-4 md:px-8">
             <Eyebrow>{t('landing.workflow.eyebrow')}</Eyebrow>
-            <h2 className="mx-auto mt-3 max-w-4xl text-center text-3xl font-bold tracking-tight md:text-4xl">
+            <h2 className="tmc-display mx-auto mt-3 max-w-4xl text-center text-3xl font-bold tracking-tight md:text-4xl">
               {t('landing.workflow.title')}
             </h2>
             <p className="mx-auto mt-5 max-w-3xl text-center text-lg leading-8 text-muted">
@@ -545,7 +543,7 @@ export function LandingPage() {
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-8">
             <div>
               <IconTile d={ICONS.keyboard} />
-              <h2 className="mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.kbTitle')}</h2>
+              <h2 className="tmc-display mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.kbTitle')}</h2>
               <p className="mt-4 text-base leading-relaxed text-muted">{t('landing.spotlight.kbDesc')}</p>
               <div className="mt-6 flex flex-wrap gap-2">
                 <Kbd>⌘K</Kbd> <Kbd>P</Kbd> <Kbd>A</Kbd> <Kbd>R</Kbd> <Kbd>N</Kbd> <Kbd>1–6</Kbd>
@@ -560,7 +558,7 @@ export function LandingPage() {
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-8">
             <div className="md:order-2">
               <IconTile d={ICONS.layers} />
-              <h2 className="mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.stepsTitle')}</h2>
+              <h2 className="tmc-display mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.stepsTitle')}</h2>
               <p className="mt-4 text-base leading-relaxed text-muted">{t('landing.spotlight.stepsDesc')}</p>
             </div>
             <div className="md:order-1"><StepsMock /></div>
@@ -572,7 +570,7 @@ export function LandingPage() {
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-8">
             <div>
               <IconTile d={ICONS.browser} />
-              <h2 className="mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.syncTitle')}</h2>
+              <h2 className="tmc-display mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.syncTitle')}</h2>
               <p className="mt-4 text-base leading-relaxed text-muted">{t('landing.spotlight.syncDesc')}</p>
               <Link to="/board" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:text-accent-hover">
                 {t('landing.everywhere.cta')}
@@ -586,7 +584,7 @@ export function LandingPage() {
         {/* 7. Use cases */}
         <Section className="border-t border-border bg-surface/40">
           <div className="mx-auto max-w-6xl px-4 md:px-8">
-            <h2 className="text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.useCases.title')}</h2>
+            <h2 className="tmc-display text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.useCases.title')}</h2>
             <div className="mt-12 grid gap-6 md:grid-cols-3">
               <div className="rounded-2xl border border-border bg-surface p-6">
                 <IconTile d={ICONS.speed} />
@@ -613,7 +611,7 @@ export function LandingPage() {
         {/* 8. Pricing teaser */}
         <Section id="pricing" className="border-t border-border">
           <div className="mx-auto max-w-6xl px-4 text-center md:px-8">
-            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">{t('landing.pricingTeaser.title')}</h2>
+            <h2 className="tmc-display text-3xl font-bold tracking-tight md:text-4xl">{t('landing.pricingTeaser.title')}</h2>
             <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">{t('landing.pricingTeaser.desc')}</p>
             <div className="mt-12 grid gap-6 md:grid-cols-3">
               <div className="rounded-2xl border border-border bg-surface p-6 text-left">
@@ -673,7 +671,7 @@ export function LandingPage() {
         {/* 9. FAQ */}
         <Section className="border-t border-border bg-surface/40">
           <div className="mx-auto max-w-3xl px-4 md:px-8">
-            <h2 className="text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.faq.title')}</h2>
+            <h2 className="tmc-display text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.faq.title')}</h2>
             <dl className="mt-12 space-y-4">
               {['1','2','3','4','5','6','7','8'].map((i) => {
                 const isOpen = openFaq === i;
@@ -705,7 +703,7 @@ export function LandingPage() {
         <Section className="border-t border-border">
           <div className="relative mx-auto max-w-3xl overflow-hidden px-4 text-center md:px-8">
             <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-3xl" aria-hidden="true" />
-            <h2 className="relative text-3xl font-bold tracking-tight md:text-5xl">{t('landing.finalCta.title')}</h2>
+            <h2 className="tmc-display relative text-3xl font-bold tracking-tight md:text-5xl">{t('landing.finalCta.title')}</h2>
             <p className="relative mx-auto mt-4 max-w-xl text-lg text-muted">{t('landing.finalCta.desc')}</p>
             <div className="relative mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <CtaPrimary />

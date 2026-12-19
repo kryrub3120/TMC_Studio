@@ -1,0 +1,64 @@
+@import '@fontsource/anton/400.css';
+
+@media screen {
+  .tmc-public {
+    --color-bg: #101d26;
+    --color-surface: #182933;
+    --color-surface2: #213641;
+    --color-border: #344852;
+    --color-text: #f8faf8;
+    --color-muted: #b6c5cc;
+    --color-accent: #acfa68;
+    --color-accent-hover: #c4ff94;
+    overflow-wrap: anywhere;
+  }
+
+  .tmc-public .tmc-header {
+    background-color: var(--color-bg);
+  }
+
+  .tmc-public .tmc-saving {
+    background-color: #3f7b0a;
+  }
+
+  .tmc-public .tmc-display {
+    font-family: 'Anton', Impact, 'Arial Narrow', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.08;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  .tmc-public .tmc-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .tmc-public .tmc-header .tmc-brand {
+    width: 30vw;
+    gap: 1vw;
+  }
+
+  .tmc-public .tmc-header .tmc-brand img {
+    width: auto;
+    height: 7vw;
+  }
+
+  .tmc-public .tmc-header .tmc-brand img + img {
+    height: 3.8vw;
+  }
+
+  .tmc-public .tmc-open-board {
+    padding-inline: 0.5rem;
+    text-align: center;
+  }
+
+  .tmc-public .tmc-display {
+    hyphens: auto;
+  }
+}
