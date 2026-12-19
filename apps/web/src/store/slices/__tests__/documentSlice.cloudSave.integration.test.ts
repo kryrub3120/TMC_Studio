@@ -514,3 +514,23 @@ describe('adopting the local (guest) document after sign-in', () => {
     expect(localStorage.getItem('tmc-studio-board')).toBeNull();
   });
 });
+
+describe('new board name', () => {
+  // translate() reads the language from window.localStorage; tests run in node.
+  beforeEach(() => vi.stubGlobal('window', { localStorage }));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  it('names a new board in the coach language, not "Untitled Board"', () => {
+    localStorage.clear();
+    localStorage.setItem('tmc-language', 'pl');
+    const store = createTestStore();
+    expect(store.getState().document.name).toBe('Nowa tablica');
+
+    localStorage.setItem('tmc-language', 'es');
+    store.getState().newDocument();
+    expect(store.getState().document.name).toBe('Pizarra nueva');
+  });
+});

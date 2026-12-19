@@ -226,6 +226,7 @@ export const pl: Dictionary = {
     mainNavigation: 'Główna nawigacja',
     productPages: 'Strony produktu',
     close: 'Zamknij',
+    untitledBoard: 'Nowa tablica',
     saving: 'Zapisywanie…',
     loading: 'Wczytywanie…',
     language: 'Język',

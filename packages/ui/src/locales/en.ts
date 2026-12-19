@@ -224,6 +224,7 @@ export const en = {
     mainNavigation: 'Main navigation',
     productPages: 'Product pages',
     close: 'Close',
+    untitledBoard: 'New board',
     saving: 'Saving…',
     loading: 'Loading…',
     language: 'Language',
