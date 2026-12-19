@@ -138,7 +138,7 @@ Tactics Made Clear Pass (obie biblioteki + TMC Studio Pro, 49 zł/mies., 490 zł
 7 dni próby. Każda cena ma PLN oraz EUR i USD. ID cen są w
 `netlify/functions/_contentStripeConfig.ts`: `CONTENT_PRICE_DETAILS_TEST` (Sandbox) i
 `CONTENT_PRICE_DETAILS_LIVE`; zestaw wybiera klucz `STRIPE_SECRET_KEY` (`sk_test_` → test).
-Dopóki zestaw LIVE jest pusty, produkcja odpowiada „Product not available yet”.
+Zestaw LIVE jest wypełniony od 2026-12-16 (ceny z §5 niżej).
 
 1. „Wybierz” w cenniku uruchamia zakup wybranej biblioteki lub Passa w cyklu miesięcznym albo
    rocznym. Na karcie Premium przycisk dotyczy widocznej oferty miesięcznej danej biblioteki.
