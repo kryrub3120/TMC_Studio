@@ -137,6 +137,7 @@ export interface BlogCopy {
   older: string;
   rss: string;
   empty: string;
+  breadcrumbLabel: string;
 }
 
 /** All visitor-facing words of one site in one language. */

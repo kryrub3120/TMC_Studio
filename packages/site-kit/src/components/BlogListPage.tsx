@@ -27,7 +27,14 @@ export function formatBlogDate(date: string, language: SiteLanguage): string {
 export function blogCopy(site: SiteConfig, language: SiteLanguage): BlogCopy {
   const copy = site.copy[language].blog;
   if (!copy) throw new Error(`Site ${site.id} has no blog copy for ${language}.`);
-  return copy;
+  return {
+    ...copy,
+    breadcrumbLabel: {
+      en: 'Breadcrumb',
+      pl: 'Ścieżka nawigacji',
+      es: 'Ruta de navegación',
+    }[language],
+  };
 }
 
 export function blogPath(language: SiteLanguage): string {
@@ -192,8 +199,9 @@ export function Breadcrumbs({ site, language, items }: {
   // The blog list page passes its own label; do not repeat it in the trail.
   const tail = items.length === 1 && items[0].label === blogLabel ? [] : items;
   const trail = [{ label: site.name, href: home }, { label: blogLabel, href: blog }, ...tail];
+  const copy = blogCopy(site, language);
   return (
-    <nav aria-label="Breadcrumb" className="blog-breadcrumbs">
+    <nav aria-label={copy.breadcrumbLabel} className="blog-breadcrumbs">
       <ol>
         {trail.map((item, index) => (
           <li key={`${item.label}:${index}`}>
