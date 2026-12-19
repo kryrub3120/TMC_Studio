@@ -21,7 +21,7 @@ scripts/agents/dispatch.sh run codex C9-1 /tmp/c9-1.md     # Codex na zadanie C9
 scripts/agents/dispatch.sh run deepseek T-12 /tmp/t12.md   # DeepSeek na drobne UI
 scripts/agents/dispatch.sh status                          # kto pracuje, ile commitów
 scripts/agents/dispatch.sh log codex C9-1                  # koniec logu
-scripts/agents/dispatch.sh push codex C9-1                 # push gałęzi + link do PR
+scripts/agents/dispatch.sh push codex C9-1 "feat: ..."     # commit zmian, push gałęzi, link do PR
 scripts/agents/dispatch.sh clean codex C9-1                # usunięcie worktree
 ```
 
@@ -30,7 +30,10 @@ scripts/agents/dispatch.sh clean codex C9-1                # usunięcie worktree
   sobie gałęzi w jednym folderze).
 - Agent działa w tle, log i raport są w `../tmc-agent-logs/`.
 - Do promptu doklejane są zasady: AGENTS.md, CLAUDE.md, bez migracji/płatności/auth,
-  bez pushowania, Conventional Commits, testy przed końcem, raport.
+  bez commitów i pushowania, testy przed końcem, raport z propozycją opisu commita.
+- Agenci nie commitują: sandbox Codexa trzyma `.git` tylko do odczytu, a Cline kończy bez commita.
+  `push` commituje zmiany z worktree (poza sandboksem) z podanym opisem i wypycha gałąź.
+- Sandbox Codexa nie uruchamia Vite ani Chromium: E2E, zrzuty i metryki robi CI albo Claude.
 - Push i PR robi Claude po przeglądzie; merge po zielonym CI, migracje na produkcję
   tylko po „tak” Krystiana.
 

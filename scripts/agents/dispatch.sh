@@ -5,7 +5,7 @@
 #   scripts/agents/dispatch.sh run <codex|deepseek> <task-id> <prompt-file>
 #   scripts/agents/dispatch.sh status
 #   scripts/agents/dispatch.sh log <codex|deepseek> <task-id>
-#   scripts/agents/dispatch.sh push <codex|deepseek> <task-id>
+#   scripts/agents/dispatch.sh push <codex|deepseek> <task-id> ["typ(zakres): opis commita"]
 #   scripts/agents/dispatch.sh clean <codex|deepseek> <task-id>
 #
 # Każde zadanie dostaje własny git worktree obok repo (../tmc-<agent>-<task-id>)
@@ -54,11 +54,12 @@ rules_preamble() {
 Pracujesz w repo TMC Studio w osobnym git worktree, na już utworzonej gałęzi.
 Zanim zaczniesz, przeczytaj AGENTS.md i CLAUDE.md. Ich niezmienniki i Definition of Done obowiązują Ciebie.
 Zasady tej sesji:
-- Nie zmieniaj gałęzi, nie rób rebase ani force-push, nie pushuj (push robi koordynator).
+- Nie zmieniaj gałęzi, nie rób rebase ani force-push, nie commituj i nie pushuj: zostaw zmiany w plikach,
+  commit i push robi koordynator (sandbox i tak blokuje zapis do .git).
 - Nie ruszaj supabase/migrations, netlify/functions, płatności i auth, chyba że zadanie wprost o to prosi.
 - Każdy nowy tekst w packages/ui/src/locales/{en,pl,es}.ts albo w plikach site.ts danej strony.
 - Przed końcem uruchom testy, typecheck i lint dla pakietów, które zmieniasz, i popraw błędy.
-- Commituj w konwencji Conventional Commits (feat:, fix:, docs: ...).
+- W raporcie podaj proponowany opis commita w konwencji Conventional Commits (feat:, fix:, docs: ...).
 - Na koniec wypisz krótki raport: co zrobione, jakie polecenia testów i ich wynik, co zostało.
 
 Zadanie:
@@ -146,7 +147,7 @@ cmd_status() {
     local wt commits="-"
     wt="$(worktree_path "$agent" "$task")"
     if [[ -d "$wt" ]]; then
-      commits="$(git -C "$wt" rev-list --count origin/main..HEAD 2>/dev/null || echo '?')"
+      commits="$(git -C "$wt" rev-list --count origin/main..HEAD 2>/dev/null || echo '?'), zmienione pliki: $(git -C "$wt" status --porcelain | wc -l | tr -d ' ')"
     fi
     printf '%-9s %-28s %-18s commity: %s\n' "$agent" "$task" "$state" "$commits"
   done
@@ -162,13 +163,20 @@ cmd_log() {
 cmd_push() {
   check_agent "$1"
   check_task_id "$2"
-  local wt branch
+  local wt branch msg
   wt="$(worktree_path "$1" "$2")"
   branch="$(branch_name "$1" "$2")"
+  msg="${3:-chore(agent): $1 $2}"
+  # Agenci pracują w sandboksie bez zapisu do .git, więc commit robi ten krok (poza sandboksem).
   if [[ -n "$(git -C "$wt" status --porcelain)" ]]; then
-    echo "Uwaga: w $wt są niezacommitowane zmiany, nie pushuję." >&2
+    git -C "$wt" add -A
+    git -C "$wt" commit --quiet -m "$msg"
+  fi
+  if [[ "$(git -C "$wt" rev-list --count origin/main..HEAD)" == 0 ]]; then
+    echo "Brak zmian na $branch, nic do wypchnięcia." >&2
     exit 1
   fi
+  git -C "$wt" diff --stat origin/main...HEAD
   git -C "$wt" push -u origin "$branch"
   echo "PR: https://github.com/kryrub3120/tmc_studio/compare/main...$branch?expand=1"
 }
@@ -188,7 +196,7 @@ case "$1" in
   run) [[ $# -eq 4 ]] || usage; cmd_run "$2" "$3" "$4" ;;
   status) cmd_status ;;
   log) [[ $# -eq 3 ]] || usage; cmd_log "$2" "$3" ;;
-  push) [[ $# -eq 3 ]] || usage; cmd_push "$2" "$3" ;;
+  push) [[ $# -eq 3 || $# -eq 4 ]] || usage; cmd_push "$2" "$3" "${4:-}" ;;
   clean) [[ $# -eq 3 ]] || usage; cmd_clean "$2" "$3" ;;
   *) usage ;;
 esac
