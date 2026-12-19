@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   contentEmailContext,
+  sendCancellationScheduledEmail,
   sendPaymentFailedEmail,
   sendTrialEndingEmail,
   sendWelcomeEmail,
@@ -61,8 +62,10 @@ describe('e-mail templates module', () => {
       portal_url: 'https://rondopedia.com/pl/account',
       amount_due: '19 zł',
       retry_date: '14 grudnia 2026',
+      cta_label: 'Otwórz ronda Premium',
+      access_until: '17 grudnia 2026',
     };
-    for (const template of ['welcome', 'trial-ending', 'payment-failed', 'confirm-subscription', 'account-deleted'] as const) {
+    for (const template of ['welcome', 'trial-ending', 'payment-failed', 'confirm-subscription', 'account-deleted', 'cancellation-scheduled'] as const) {
       for (const language of ['pl', 'en', 'es'] as const) {
         const email = renderEmail(template, language, 'rondo', vars);
         expect(email.subject).not.toMatch(/\{\{/);
@@ -175,8 +178,52 @@ describe('billing e-mails', () => {
       language: 'pl',
       site: 'rondo',
       vars: expect.objectContaining({ base_url: 'https://rondopedia.com/pl/ronda/',
+        plan_name: 'Rondopedia Premium', cta_label: 'Otwórz ronda Premium',
         unsubscribe_url: expect.stringContaining('/unsubscribe?token=') }),
     }));
+  });
+
+  it('welcome names the product the coach bought, not always rondos', async () => {
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'local-test');
+    const send = vi.fn(async (_input: SendEmailInput) => true);
+    await sendWelcomeEmail(
+      { id: 'cs_3', metadata: { product: 'throwin_premium', locale: 'es' }, customer_email: 'coach@example.com' },
+      send,
+    );
+    await sendWelcomeEmail(
+      { id: 'cs_4', metadata: { product: 'pass', locale: 'en' }, customer_email: 'coach@example.com' },
+      send,
+    );
+    const [throwin, pass] = send.mock.calls.map(([input]) => input);
+    expect(throwin.vars).toMatchObject({ plan_name: 'Throwinpedia Premium', cta_label: 'Abrir saques Premium' });
+    expect(pass.vars).toMatchObject({ plan_name: 'Tactics Made Clear Pass', base_url: 'https://tacticsmadeclear.store/account' });
+    const email = renderEmail('welcome', 'es', 'throwin', throwin.vars);
+    expect(email.subject).toBe('Tu acceso a Throwinpedia Premium está activo');
+    expect(email.htmlBody).not.toMatch(/\brondos?\b/i);
+  });
+
+  it('cancellation goes once, when cancel_at_period_end turns on, with the last day of access', async () => {
+    const send = vi.fn(async (_input: SendEmailInput) => true);
+    const stripe = stripeStub();
+    const subscription = {
+      id: 'sub_1', customer: 'cus_1', cancel_at_period_end: true, cancel_at: TRIAL_END,
+      metadata: { product: 'rondo_premium', locale: 'pl' },
+    };
+    expect(await sendCancellationScheduledEmail(stripe, subscription, { cancel_at_period_end: false }, send)).toBe(true);
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({
+      to: 'coach@example.com',
+      template: 'cancellation-scheduled',
+      language: 'pl',
+      site: 'rondo',
+      vars: { plan_name: 'Rondopedia Premium', access_until: '17 grudnia 2026', portal_url: 'https://rondopedia.com/pl/account' },
+    }));
+
+    send.mockClear();
+    // Other updates of a cancelled subscription, a resume, and TMC Studio plans send nothing.
+    await sendCancellationScheduledEmail(stripe, subscription, { metadata: {} } as never, send);
+    await sendCancellationScheduledEmail(stripe, { ...subscription, cancel_at_period_end: false }, { cancel_at_period_end: true }, send);
+    await sendCancellationScheduledEmail(stripe, { ...subscription, metadata: { plan: 'pro' } }, { cancel_at_period_end: false }, send);
+    expect(send).not.toHaveBeenCalled();
   });
 
   it('trial ending carries the first payment, date and card', async () => {

@@ -5,12 +5,13 @@ const directory = new URL('../../docs/content-sites/emails/', import.meta.url);
 
 const LANGUAGES = ['pl', 'en', 'es'] as const;
 
-/** Templates 2, 3, 4 and 6 from IMPLEMENTATION_PLAN §10. */
+/** Templates 2, 3, 4, 6 and 7 from IMPLEMENTATION_PLAN §10. */
 const TEMPLATES = [
-  { id: '2-welcome', campaign: 'welcome', variables: ['base_url'] },
+  { id: '2-welcome', campaign: 'welcome', variables: ['plan_name', 'cta_label', 'base_url'] },
   { id: '3-trial-ending', campaign: 'trial_ending', variables: ['plan_name', 'first_payment_amount', 'first_payment_date', 'card_brand', 'card_last4', 'portal_url'] },
   { id: '4-payment-failed', campaign: 'payment_failed', variables: ['plan_name', 'amount_due', 'retry_date', 'portal_url'] },
   { id: '6-account-deleted', campaign: 'account_deleted', variables: ['base_url'] },
+  { id: '7-cancellation-scheduled', campaign: 'cancellation', variables: ['plan_name', 'access_until', 'portal_url'] },
 ] as const;
 
 /** Every template carries the brand, the language and the button colours. */

@@ -1,0 +1,23 @@
+ANULOWANO SUBSKRYPCJĘ {{plan_name}}
+{{site_name}}
+
+Subskrypcja anulowana
+
+Przyjęliśmy anulowanie {{plan_name}}. Nie pobierzemy już kolejnej płatności.
+
+Treści Premium zostają otwarte do {{access_until}}. Potem konto wraca do planu
+darmowego: darmowe ćwiczenia, zapisane ćwiczenia, karty A4 i plany zostają na
+koncie.
+
+Zmienisz zdanie? Wznowisz subskrypcję na stronie konta przed tą datą, bez
+nowej próby i bez utraty ustawień.
+
+Przejdź do konta:
+{{portal_url}}?utm_source=postmark&utm_medium=email&utm_campaign=cancellation&utm_content={{lang}}
+
+Jeśli możesz, odpisz w jednym zdaniu, czego zabrakło. Każda odpowiedź pomaga mi poprawić bibliotekę. Krystian
+
+--
+SPORTPREDICTOR sp. z o.o., Wrocław
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=cancellation&utm_content={{lang}}
+Wiadomość systemowa.

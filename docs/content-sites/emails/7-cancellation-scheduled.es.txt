@@ -1,0 +1,23 @@
+HAS CANCELADO TU SUSCRIPCIÓN A {{plan_name}}
+{{site_name}}
+
+Suscripción cancelada
+
+Hemos recibido la cancelación de {{plan_name}}. No haremos más cobros.
+
+El contenido Premium sigue abierto hasta el {{access_until}}. Después, la
+cuenta vuelve al plan gratuito: los ejercicios gratuitos, los guardados, las
+fichas A4 y los planes se quedan en tu cuenta.
+
+¿Has cambiado de opinión? Reactiva la suscripción desde tu cuenta antes de esa
+fecha, sin nueva prueba y sin perder nada.
+
+Ir a mi cuenta:
+{{portal_url}}?utm_source=postmark&utm_medium=email&utm_campaign=cancellation&utm_content={{lang}}
+
+Si puedes, responde con una frase sobre lo que echaste en falta. Cada respuesta me ayuda a mejorar la biblioteca. Krystian
+
+--
+SPORTPREDICTOR sp. z o.o., Wroclaw
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=cancellation&utm_content={{lang}}
+Mensaje del sistema.

@@ -1,18 +1,23 @@
-¡BIENVENIDO! TU CUENTA DE ENTRENADOR ESTÁ LISTA
+TU ACCESO A {{plan_name}} ESTÁ ACTIVO
 {{site_name}}
 
-Cuenta lista. ¿Por dónde empiezas?
+¡Gracias! Premium ya está activo.
 
-Una cuenta funciona en TMC Studio, Rondopedia y Throwinpedia. Los ejercicios
-gratuitos están completos, y todo lo que guardas se puede imprimir en una ficha
-A4 y convertir en planes de entrenamiento.
+Ya tienes acceso completo a {{plan_name}}. Es la misma cuenta en TMC Studio,
+Rondopedia y Throwinpedia: inicia sesión con este correo y el contenido
+Premium se desbloquea solo.
 
-El inicio más rápido: elige un rondo para tu próxima sesión e imprime la ficha.
+Para empezar: 1. elige un ejercicio Premium para tu próxima sesión, 2.
+guárdalo e imprime la ficha A4, 3. arma un plan con varios ejercicios y ábrelo
+en TMC Studio.
 
-Encuentra un rondo:
+Si estás en la prueba de 7 días, te avisaré del primer pago 3 días antes.
+Gestionas y cancelas la suscripción desde la página de tu cuenta.
+
+{{cta_label}}:
 {{base_url}}?utm_source=postmark&utm_medium=email&utm_campaign=welcome&utm_content={{lang}}
 
-Responde a este correo si falta algo. Leo todos los mensajes. Krystian
+Responde a este correo si falta algo o algo no funciona. Leo todos los mensajes. Krystian
 
 --
 SPORTPREDICTOR sp. z o.o., Wroclaw

@@ -1,0 +1,24 @@
+YOUR {{plan_name}} SUBSCRIPTION IS CANCELLED
+{{site_name}}
+
+Subscription cancelled
+
+We have received your cancellation of {{plan_name}}. There will be no further
+payments.
+
+Premium content stays open until {{access_until}}. After that the account goes
+back to the free plan: free drills, saved drills, A4 cards and plans stay on
+your account.
+
+Changed your mind? Resume the subscription on your account page before that
+date, with no new trial and nothing lost.
+
+Go to your account:
+{{portal_url}}?utm_source=postmark&utm_medium=email&utm_campaign=cancellation&utm_content={{lang}}
+
+If you can, reply with one sentence about what was missing. Every answer helps me improve the library. Krystian
+
+--
+SPORTPREDICTOR sp. z o.o., Wroclaw
+https://tacticsmadeclear.store/?utm_source=postmark&utm_medium=email&utm_campaign=cancellation&utm_content={{lang}}
+System message.
