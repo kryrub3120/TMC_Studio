@@ -70,3 +70,17 @@
     hyphens: auto;
   }
 }
+
+/* S2: demo 4-3-3 — łagodne wejście nowej fazy, wyłączone przy ograniczonym ruchu. */
+.tmc-demo-fade {
+  animation: tmc-demo-fade 420ms ease-out both;
+}
+
+@keyframes tmc-demo-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tmc-demo-fade { animation: none; }
+}
