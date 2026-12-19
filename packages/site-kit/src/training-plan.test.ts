@@ -67,12 +67,12 @@ describe('newItem', () => {
     expect(item.custom_title).toBeNull();
   });
 
-  it('should truncate long titles to 120 chars including emojis', () => {
-    const longTitle = 'a'.repeat(118) + '🎉🎉';
+  it('should truncate long titles to 120 characters without splitting an emoji', () => {
+    const longTitle = 'a'.repeat(119) + '🎉🎉';
     const drill: LibraryDrill = { id: 'drill1', title: longTitle } as LibraryDrill;
     const item = newItem(drill);
-    expect(item.custom_title?.length).toBe(120);
-    expect(item.custom_title).toBe('a'.repeat(118) + '🎉🎉');
+    expect(Array.from(item.custom_title ?? '')).toHaveLength(120);
+    expect(item.custom_title).toBe('a'.repeat(119) + '🎉');
   });
 
   it('should generate unique IDs', () => {
