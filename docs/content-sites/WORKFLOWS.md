@@ -140,6 +140,9 @@ i `e2e/landing-demo.spec.ts` (S2).
   Wybierz po jednym schemacie na strefę, wpisz sygnały i zapisz plan przed drukiem ściągi A4.
   Powtórzony sygnał wywołuje ostrzeżenie. Ćwiczenia na tydzień pochodzą z `drill_contents.practice` przez RLS.
   RPC `save_match_plan` zapisuje cały plan meczu i sprawdza wersję. Limit Free wynosi trzy plany na bibliotekę.
+- Rondopedia → darmowa kolekcja z ćwiczeniami → „Zrób z tego plan treningu” otwiera nowy plan.
+  Parametr `?drills=id1,id2` przekazuje ćwiczenia w kolejności kolekcji (do 30 unikalnych ID).
+  Po zalogowaniu gość wraca do tego samego adresu przez `next`.
 - Plan treningu: `/<lang>/account/plans/:id`. Druk: `/<lang>/print/:code` (karta ćwiczenia),
   `/<lang>/print/plan/:id` (plan), układ A4 z CSS `@media print`.
 - **Ćwiczenie → TMC Studio**: przycisk prowadzi na `https://tmcstudio.app/import/drill/<KOD>?lang=..&utm_source=<domena>`.

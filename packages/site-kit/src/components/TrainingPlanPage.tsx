@@ -5,6 +5,7 @@ import { useLibraryIndex, type LibraryDrill, type LibraryIndex } from '../librar
 import { printCopy } from '../print-copy';
 import { planStudioUrl } from '../drill-detail';
 import { matchCopy, planCopy } from '../plan-copy';
+import { drillIdsFromSearch } from '../plan-prefill';
 import { pathForRoute } from '../routes';
 import { useSavedDrills } from '../saved-drills';
 import { assignZone, newItem, movePlanItem, readTrainingPlan, saveTrainingPlan, type PlanItem, type TrainingPlan } from '../training-plan';
@@ -122,12 +123,24 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
   useEffect(() => {
     if (addedFromCard.current) return;
     addedFromCard.current = true;
-    const drill = index.drills.find(({ id }) => id === new URLSearchParams(location.search).get('drill'));
-    if (!drill || initial.items.some(({ drill_id }) => drill_id === drill.id)) return;
-    if (match && (!drill.zone || (drill.access === 'premium' && !quota.premium))) return;
-    if (match && initial.items.some(item => item.zone === drill.zone) && !confirm(labels.replace)) return;
-    const item = newItem(drill);
-    setPlan((current) => ({ ...current, items: match ? assignZone(current.items, drill.zone!, item) : [...current.items, item] }));
+    const ids = drillIdsFromSearch(location.search);
+    if (!ids.length) return;
+    const existing = new Set(initial.items.map(({ drill_id }) => drill_id));
+    if (match) {
+      const drill = index.drills.find(({ id }) => id === ids[0]);
+      if (!drill?.zone || existing.has(drill.id) || (drill.access === 'premium' && !quota.premium)) return;
+      const zone = drill.zone;
+      if (initial.items.some(item => item.zone === zone) && !confirm(labels.replace)) return;
+      const item = newItem(drill);
+      setPlan((current) => ({ ...current, items: assignZone(current.items, zone, item) }));
+    } else {
+      const items = ids.flatMap((id) => {
+        const drill = index.drills.find((entry) => entry.id === id);
+        return drill && !existing.has(id) ? [newItem(drill)] : [];
+      });
+      if (!items.length) return;
+      setPlan((current) => ({ ...current, items: [...current.items, ...items] }));
+    }
     setStatus('dirty');
   }, [index, initial.items, match, labels, quota.premium]);
 
