@@ -30,6 +30,12 @@ export function blogCopy(site: SiteConfig, language: SiteLanguage): BlogCopy {
   return copy;
 }
 
+const breadcrumbLabel: Record<SiteLanguage, string> = {
+  en: 'Breadcrumb',
+  pl: 'Ścieżka nawigacji',
+  es: 'Ruta de navegación',
+};
+
 export function blogPath(language: SiteLanguage): string {
   return pathForRoute(language, { name: 'blog' });
 }
@@ -193,7 +199,7 @@ export function Breadcrumbs({ site, language, items }: {
   const tail = items.length === 1 && items[0].label === blogLabel ? [] : items;
   const trail = [{ label: site.name, href: home }, { label: blogLabel, href: blog }, ...tail];
   return (
-    <nav aria-label="Breadcrumb" className="blog-breadcrumbs">
+    <nav aria-label={breadcrumbLabel[language]} className="blog-breadcrumbs">
       <ol>
         {trail.map((item, index) => (
           <li key={`${item.label}:${index}`}>
