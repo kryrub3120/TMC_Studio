@@ -301,7 +301,7 @@ export function BoardPage(props: BoardPageProps) {
   })();
 
   return (
-    <div className="h-screen flex flex-col bg-bg overflow-hidden">
+    <div className="board-page h-screen flex flex-col bg-bg overflow-hidden">
       {/* Top Bar */}
       <BoardTopBarSection
         tutorialMenu={tutorialMenu}

@@ -6,6 +6,21 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Match the editor's Inter metrics while the display=swap face loads. */
+@font-face {
+  font-family: 'Board Inter Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  font-display: swap;
+  size-adjust: 107.4%;
+  ascent-override: 90.2%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+}
+
+.board-page {
+  font-family: 'Inter', 'Board Inter Fallback', system-ui, sans-serif;
+}
+
 /* Base styles */
 @layer base {
   html {
