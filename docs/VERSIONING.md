@@ -142,7 +142,11 @@ This prevents version skew — the version number stays consistent even if some 
 
 ### 5.1 Version Alignment
 
-All packages in the monorepo **must share the same product version**.
+There are two distinct versioning cycles in the monorepo:
+
+#### TMC Studio (Product)
+
+All TMC Studio packages **share the same product version** (SemVer `0.x.y`), locked to `@tmc/web` as source of truth.
 
 | Package | Current Version | Policy |
 |---------|----------------|--------|
@@ -151,9 +155,29 @@ All packages in the monorepo **must share the same product version**.
 | `@tmc/ui` | `0.13.1` | Locked to web version |
 | `@tmc/board` | `0.13.1` | Locked to web version |
 | `@tmc/presets` | `0.13.1` | Locked to web version |
+| `@tmc/board-svg` | `0.1.0` | Private, not bumped (server-side SVG export, released with the app that uses it) |
 | `tmc-studio` (root) | `0.13.1` | Workspace metadata only |
 
 **Exception:** If a package is publicly published to npm, it needs independent SemVer. Currently all packages are `"private": true`.
+
+#### Content Sites
+
+Each content site maintains its own version (SemVer `X.Y.Z`) independent of TMC Studio:
+
+| Site | App | Current Version | Policy |
+|------|-----|----------------|--------|
+| Rondopedia | `@tmc/rondo` | `1.0.0` | Independent version |
+| Throwinpedia | `@tmc/auty` | `1.0.0` | Independent version |
+| TMC Store | `@tmc/store` | `1.0.0` | Independent version |
+
+Shared packages for content sites:
+
+| Package | Current Version | Policy |
+|---------|----------------|--------|
+| `@tmc/site-kit` | `0.1.0` | Private, not bumped |
+| `@tmc/content` | `0.1.0` | Private, not bumped |
+
+Shared site packages are private workspace dependencies, so their version is not bumped; a change in them is released through the version and CHANGELOG of each site that ships it.
 
 ### 5.2 Workspace Dependencies
 
@@ -171,6 +195,8 @@ During CI/CD, `pnpm publish` replaces `workspace:*` with the actual version.
 
 ### 5.3 Version Bump Procedure
 
+#### TMC Studio packages:
+
 ```bash
 # Bump ALL packages and tag the release
 pnpm version 0.6.0
@@ -184,6 +210,21 @@ cd apps/web && pnpm version minor
 ```
 
 **Prefer the monorepo-wide approach.** Sync all packages to avoid confusion.
+
+#### Content Sites:
+
+For each content site (rondo, auty, store), bump the version independently in its `package.json`:
+
+```bash
+cd apps/[site] && pnpm version [major|minor|patch]
+
+# Example for Rondopedia patch bump:
+cd apps/rondo && pnpm version patch
+```
+
+After bumping:
+1. Update the site's CHANGELOG.md with release notes
+2. Create a version tag in format `[site]-vX.Y.Z` (e.g. `rondo-v1.0.1`, `auty-v1.1.0`, `store-v2.0.0`)
 
 ---
 
