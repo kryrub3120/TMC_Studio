@@ -355,6 +355,7 @@ test("throwin home separates zone filters from zone pages (T2)", async ({ page }
   const pages = map.getByRole("navigation", { name: "Strony stref:" });
   await expect(pages.getByRole("link", { name: /Wysoka/ })).toHaveAttribute("href", /\/pl\/strefy\/wysoka\/?$|\/zones\/high/);
   await expect(pages.getByRole("button")).toHaveCount(0);
+});
 
 // R2: the home page highlights only a free rondo that fits the filters, and phones keep the
 // player count in view with age and goal behind one button.
