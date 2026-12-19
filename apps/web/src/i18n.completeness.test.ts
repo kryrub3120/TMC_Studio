@@ -3,6 +3,8 @@
  * non-empty string (CLAUDE.md invariant 4). A missing key shows the raw key
  * or English text to Polish and Spanish users.
  */
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { en } from '../../../packages/ui/src/locales/en';
 import { pl } from '../../../packages/ui/src/locales/pl';
@@ -46,5 +48,27 @@ describe.each([
       .filter(([key, value]) => translated.has(key) && vars(value) !== vars(translated.get(key)!))
       .map(([key]) => key);
     expect(mismatched).toEqual([]);
+  });
+});
+
+/** Literal keys passed to t('...') anywhere in apps/web/src (template keys with ${} are skipped). */
+function literalKeys(dir: string, out = new Map<string, string>()): Map<string, string> {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      literalKeys(path, out);
+    } else if (/\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name)) {
+      for (const match of readFileSync(path, 'utf8').matchAll(/\bt\(\s*(['"])([A-Za-z0-9_.]+)\1/g)) {
+        out.set(match[2], path);
+      }
+    }
+  }
+  return out;
+}
+
+describe('t() keys used in apps/web/src', () => {
+  it('all exist in English', () => {
+    const missing = [...literalKeys(join(__dirname))].filter(([key]) => !base.has(key));
+    expect(missing).toEqual([]);
   });
 });

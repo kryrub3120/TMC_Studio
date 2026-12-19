@@ -57,7 +57,8 @@ export const es: Dictionary = {
         "exportPdf": "Exportar PDF",
         "seats": "Plazas",
         "invite": "Invitar miembros",
-        "unlimited": "Ilimitado"
+        "unlimited": "Ilimitado",
+        "threePerType": "3 por tipo"
     },
     "vatNote": "Los precios para consumidores de la UE incluyen IVA. Las empresas con un número de IVA intracomunitario válido se facturan con inversión del sujeto pasivo.",
     "faq": {

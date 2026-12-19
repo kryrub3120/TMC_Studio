@@ -55,7 +55,8 @@ export const en = {
         "exportPdf": "PDF export",
         "seats": "Seats",
         "invite": "Invite members",
-        "unlimited": "Unlimited"
+        "unlimited": "Unlimited",
+        "threePerType": "3 per type"
     },
     "vatNote": "Prices shown for EU consumers include VAT. Business customers with a valid EU VAT ID are billed under reverse charge.",
     "faq": {
