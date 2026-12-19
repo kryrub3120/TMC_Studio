@@ -9,15 +9,15 @@ const sources = [
 const profiles = ['fresh guest', 'guest with two steps', 'free'] as const;
 const user = 'dev-free-user';
 
-async function setup(page: Page, free: boolean) {
+async function setup(page: Page, free: boolean, tutorialCompleted = true) {
   await page.addInitScript(
-    ({ free, user }) => {
+    ({ free, user, tutorialCompleted }) => {
       localStorage.setItem('tmc-language', 'pl');
       localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' }));
       localStorage.setItem(
         'tmc-ui-settings',
         JSON.stringify({
-          state: { tutorialCompleted: true, clubWelcomeSeen: true },
+          state: { tutorialCompleted, clubWelcomeSeen: true },
           version: 0,
         }),
       );
@@ -47,7 +47,7 @@ async function setup(page: Page, free: boolean) {
         );
       }
     },
-    { free, user },
+    { free, user, tutorialCompleted },
   );
 }
 
@@ -217,3 +217,14 @@ for (const source of [...sources, null]) {
     });
   }
 }
+
+test('the first-run tutorial does not cover a drill opened from a site', async ({ page }) => {
+  await setup(page, false, false);
+  await serveDrill(page, 'rondo', 'R-001', false);
+  await page.goto('/import/drill/r-001?lang=pl&utm_source=rondopedia.com');
+  await expect(page).toHaveURL(/\/board$/);
+  await expect(page.getByLabel('Treść ćwiczenia')).toHaveValue('R-001\n\nG1');
+  // The tour opens after its own measurements; give it time to appear if it would.
+  await page.waitForTimeout(1500);
+  await expect(page.locator('[role="dialog"]:has(.tour-card)')).toHaveCount(0);
+});
