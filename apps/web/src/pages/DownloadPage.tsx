@@ -254,17 +254,17 @@ export function DownloadPage() {
         {/* Feature strip */}
         <div className="tmc-rise tmc-d4 mt-16 grid w-full gap-8 border-t border-border pt-10 sm:grid-cols-3">
           <Feature
-            title="Native & fast"
+            title={t('downloadPage.nativeFast')}
             body="Runs in a lightweight native window — no browser tab, no clutter."
             icon={<svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M13 2 3 14h7l-1 8 10-12h-7z" /></svg>}
           />
           <Feature
-            title="Works offline"
+            title={t('downloadPage.worksOffline')}
             body="Open it anywhere — the pitch loads with or without a connection."
             icon={<svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5a7 7 0 0 1 13-3.5" /><path d="M19 11.5a7 7 0 0 1-13 3.5" /><path d="M12 7v5l3 2" /></svg>}
           />
           <Feature
-            title="Free to use"
+            title={t('downloadPage.freeToUse')}
             body="The desktop app is included — same account, same projects."
             icon={<svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m20 6-11 11-5-5" /></svg>}
           />

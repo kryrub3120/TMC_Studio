@@ -86,7 +86,7 @@ export function TextAlignToolbar({
         <button
           type="button"
           onClick={onToggleBold}
-          title="Bold (Ctrl+B)"
+          title={t('toolbar.bold')}
           className={`p-1.5 rounded-md transition-colors ${
             bold ? 'text-accent bg-surface2' : 'text-muted hover:text-text hover:bg-surface2'
           }`}
@@ -96,7 +96,7 @@ export function TextAlignToolbar({
         <button
           type="button"
           onClick={onToggleItalic}
-          title="Italic (Ctrl+I)"
+          title={t('toolbar.italic')}
           className={`p-1.5 rounded-md transition-colors ${
             italic ? 'text-accent bg-surface2' : 'text-muted hover:text-text hover:bg-surface2'
           }`}

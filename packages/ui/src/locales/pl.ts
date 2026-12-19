@@ -5,6 +5,37 @@ export const pl: Dictionary = {
   seo: {
     "landing": {
         "title": "TMC Studio — narysuj dowolną taktykę w 30 sekund",
+        "description": "Tablica taktyczna i planer treningów dla trenerów. Rysuj grafiki, twórz ćwiczenia i konspekty, a potem eksportuj PNG, GIF, PDF lub SVG."
+    },
+    "pricing": {
+        "title": "Cennik — TMC Studio",
+        "description": "Zacznij za darmo, bez konta. Porównaj plany Darmowy, Pro i Zespół. Pro daje nielimitowane projekty i eksport GIF/PDF."
+    }
+  },
+  toolbar: {
+    "bold": "Pogrubienie (Ctrl+B)",
+    "italic": "Kursywa (Ctrl+I)"
+  },
+  downloadPage: {
+    "nativeFast": "Natywne i szybkie",
+    "worksOffline": "Działa offline",
+    "freeToUse": "Za darmo"
+  },
+  ariaLabels: {
+    "publicNavigation": "Nawigacja publiczna",
+    "growthPages": "Strony wzrostu",
+    "billingCycle": "Cykl rozliczeniowy",
+    "clearSearch": "Wyczyść wyszukiwanie"
+  },
+  errorBoundary: {
+    "somethingWentWrong": "Coś poszło nie tak",
+    "reloadApplication": "Przeładuj aplikację, aby kontynuować. Twój ostatni zapisany projekt pozostaje dostępny na koncie.",
+    "reloadButton": "Przeładuj aplikację",
+    "contactSupport": "Skontaktuj się z pomocą"
+  },
+  seo: {
+    "landing": {
+        "title": "TMC Studio — narysuj dowolną taktykę w 30 sekund",
         "description": "Tablica taktyczna i planer treningów dla trenerów. Rysuj grafiki, twórz ćwiczenia i konspekty, a potem eksportuj PNG, GIF, SVG lub PDF."
     },
     "pricing": {

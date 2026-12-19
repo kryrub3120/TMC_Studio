@@ -35,10 +35,9 @@ export class AppErrorBoundary extends Component<
           <p className="text-sm font-semibold text-[var(--color-accent)]">
             TMC Studio
           </p>
-          <h1 className="mt-2 text-xl font-semibold">Something went wrong</h1>
+          <h1 className="mt-2 text-xl font-semibold">{t('errorBoundary.somethingWentWrong')}</h1>
           <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">
-            Reload the application to continue. Your last saved project remains
-            available in your account.
+            {t('errorBoundary.reloadApplication')}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <button

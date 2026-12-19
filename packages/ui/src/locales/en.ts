@@ -9,7 +9,28 @@ export const en = {
         "title": "Pricing — TMC Studio",
         "description": "Start free, no account needed. Compare Free, Pro and Team plans. Upgrade to Pro for unlimited projects and GIF/PDF export."
     }
-},
+  },
+  toolbar: {
+    "bold": "Bold (Ctrl+B)",
+    "italic": "Italic (Ctrl+I)"
+  },
+  downloadPage: {
+    "nativeFast": "Native & fast",
+    "worksOffline": "Works offline",
+    "freeToUse": "Free to use"
+  },
+  ariaLabels: {
+    "publicNavigation": "Public navigation",
+    "growthPages": "Growth pages",
+    "billingCycle": "Billing cycle",
+    "clearSearch": "Clear search"
+  },
+  errorBoundary: {
+    "somethingWentWrong": "Something went wrong",
+    "reloadApplication": "Reload the application to continue. Your last saved project remains available in your account.",
+    "reloadButton": "Reload application",
+    "contactSupport": "Contact support"
+  },
   cookieBanner: {
     "label": "Cookie consent",
     "message": "We use essential cookies to run TMC Studio. With your consent we also use analytics cookies to improve the product.",

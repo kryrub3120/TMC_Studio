@@ -11,7 +11,28 @@ export const es: Dictionary = {
         "title": "Precios — TMC Studio",
         "description": "Empieza gratis, sin cuenta. Compara los planes Gratis, Pro y Equipo. Pro ofrece proyectos ilimitados y exportación GIF/PDF."
     }
-},
+  },
+  toolbar: {
+    "bold": "Negrita (Ctrl+B)",
+    "italic": "Cursiva (Ctrl+I)"
+  },
+  downloadPage: {
+    "nativeFast": "Nativo y rápido",
+    "worksOffline": "Funciona sin conexión",
+    "freeToUse": "Gratis"
+  },
+  ariaLabels: {
+    "publicNavigation": "Navegación pública",
+    "growthPages": "Páginas de crecimiento",
+    "billingCycle": "Ciclo de facturación",
+    "clearSearch": "Borrar búsqueda"
+  },
+  errorBoundary: {
+    "somethingWentWrong": "Algo salió mal",
+    "reloadApplication": "Recarga la aplicación para continuar. Tu último proyecto guardado sigue disponible en tu cuenta.",
+    "reloadButton": "Recargar aplicación",
+    "contactSupport": "Contactar con soporte"
+  },
   cookieBanner: {
     "label": "Consentimiento de cookies",
     "message": "Usamos cookies esenciales para que TMC Studio funcione. Con tu consentimiento también usamos cookies analíticas para mejorar el producto.",

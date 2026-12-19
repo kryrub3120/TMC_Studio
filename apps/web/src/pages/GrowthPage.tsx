@@ -125,7 +125,7 @@ export function GrowthPage({ path }: { path: GrowthPagePath }) {
       <header className="tmc-header sticky top-0 z-topbar border-b border-border bg-bg/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-3 px-4 py-3 md:px-8">
           <PublicBrand />
-          <nav className="hidden items-center gap-6 lg:flex" aria-label="Growth pages">
+          <nav className="hidden items-center gap-6 lg:flex" aria-label={t('ariaLabels.growthPages')}>
             <Link to="/football-tactics-board" className="text-sm font-medium text-muted hover:text-text">{copy.product}</Link>
             <Link to="/templates/4-3-3-formation" className="text-sm font-medium text-muted hover:text-text">{copy.templates}</Link>
             <Link to="/pricing" className="text-sm font-medium text-muted hover:text-text">{copy.pricing}</Link>
