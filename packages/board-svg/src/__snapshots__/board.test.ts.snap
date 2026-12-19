@@ -15,13 +15,13 @@ exports[`DOM-free board rendering > renders a numbered throw-in sequence on a ha
 <rect x="-12" y="303.4" width="12" height="73.2"/>
 </g>
 <rect x="170" y="90" width="280" height="280" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-width="3" stroke-dasharray="10 8"/>
-<path d="M334 98L440 220" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 8"/>
+<path d="M334 98L440 220" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
 <g transform="translate(440 220) rotate(49.01417569541103)" fill="#ffffff">
 <path d="M0 0 -12 -6 -12 6Z"/>
 </g>
 <circle cx="387" cy="159" r="12" fill="#0b1220" stroke="#ffffff" stroke-width="2"/>
 <text x="387" y="163.9" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">1</text>
-<path d="M230 220Q340 280 340 390" fill="none" stroke="#2b5bff" stroke-width="4" stroke-linecap="round"/>
+<path d="M230 220Q340 280 340 390" fill="none" stroke="#2b5bff" stroke-width="4" stroke-linecap="round" stroke-dasharray="12 7"/>
 <g transform="translate(340 390) rotate(90)" fill="#2b5bff">
 <path d="M0 0 -12 -6 -12 6Z"/>
 </g>
@@ -51,7 +51,7 @@ exports[`DOM-free board rendering > renders a rondo on a plain pitch 1`] = `
 <rect x="0" y="282" width="100%" height="20%" fill="#288334"/>
 <rect x="0" y="376" width="100%" height="20%" fill="#2d8a3e"/>
 <rect x="170" y="90" width="280" height="280" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-width="3" stroke-dasharray="10 8"/>
-<path d="M334 98L440 220" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 8"/>
+<path d="M334 98L440 220" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
 <g transform="translate(440 220) rotate(49.01417569541103)" fill="#ffffff">
 <path d="M0 0 -12 -6 -12 6Z"/>
 </g>

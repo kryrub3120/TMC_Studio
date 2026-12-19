@@ -67,7 +67,7 @@ function renderElement(element: BoardElement, board: BoardDocument, accent: stri
   const ink = (color?: string) => economy ? '#525252' : paint(color, '#ffffff');
   switch (element.type) {
     case 'player':
-      return renderPlayer(element, board.teamSettings, accent, economy);
+      return renderPlayer(element, board.teamSettings, accent, economy, board.playerOrientationSettings);
     case 'arrow':
       return renderArrow(element, accent, economy);
     case 'ball': {

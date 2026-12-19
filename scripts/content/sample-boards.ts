@@ -18,6 +18,7 @@ import {
   type BoardDocument,
   type BoardElement,
   type PitchConfig,
+  type PlayerOrientationSettings,
   type PitchSettings,
   type Team,
 } from '@tmc/core';
@@ -27,11 +28,13 @@ const DATE = '2026-12-19T00:00:00.000Z';
 type Point = readonly [number, number];
 type StepSpec = { name: string; elements: BoardElement[] };
 
+// isGoalkeeper is explicit: the editor otherwise paints every number 1 in goalkeeper colours.
 const player = (id: string, team: Team, number: number, [x, y]: Point, extra: Partial<BoardElement> = {}): BoardElement =>
-  ({ id, type: 'player', team, number, position: { x, y }, ...extra }) as BoardElement;
+  // Defenders keep their arms but no vision cone, so the attackers' cones stay readable.
+  ({ id, type: 'player', team, number, isGoalkeeper: false, ...(team === 'away' ? { showVision: false } : {}), position: { x, y }, ...extra }) as BoardElement;
 const ball = (id: string, [x, y]: Point): BoardElement => ({ id, type: 'ball', position: { x, y } });
 const cone = (id: string, [x, y]: Point): BoardElement => ({
-  id, type: 'equipment', equipmentType: 'cone', variant: 'standard', rotation: 0, color: '#f97316', scale: 1, position: { x, y },
+  id, type: 'equipment', equipmentType: 'cone', variant: 'standard', rotation: 0, color: '#f97316', scale: 0.7, position: { x, y },
 });
 const square = (id: string, [x, y]: Point, width: number, height: number): BoardElement => ({
   id, type: 'zone', shape: 'rect', position: { x, y }, width, height,
@@ -44,7 +47,53 @@ const arrow = (
   ...(curve ? { curveControl: { x: curve[0], y: curve[1] } } : {}),
 });
 
-function board(code: string, name: string, pitchConfig: PitchConfig, pitchSettings: PitchSettings, steps: StepSpec[]): BoardDocument {
+/** Arms and vision cones on, as coaches draw them in TMC Studio. */
+const ORIENTATION: PlayerOrientationSettings = { enabled: true, showArms: true, showVision: true, zoomThreshold: 40 };
+
+type Vector = { x: number; y: number };
+const facing = (from: Vector, to: Vector) => (Math.round(Math.atan2(to.x - from.x, from.y - to.y) * 180 / Math.PI) + 360) % 360;
+const near = (a: Vector, b: Vector, distance: number) => Math.hypot(a.x - b.x, a.y - b.y) <= distance;
+
+/**
+ * Body orientation per step: everyone watches the ball; the player on the ball faces the target
+ * of his pass (the first pass arrow that starts at him in this or the next step). Run arrows turn
+ * the runner towards where he is going.
+ */
+function orient(steps: StepSpec[]): StepSpec[] {
+  return steps.map((step, index) => {
+    const ball = step.elements.find((element) => element.type === 'ball')?.position;
+    const arrows = [...step.elements, ...(steps[index + 1]?.elements ?? [])]
+      .filter((element): element is Extract<BoardElement, { type: 'arrow' }> => element.type === 'arrow');
+    return {
+      ...step,
+      elements: step.elements.map((element) => {
+        if (element.type !== 'player' || element.isGoalkeeper) {
+          return element.type === 'player' && ball ? { ...element, orientation: facing(element.position, ball) } : element;
+        }
+        const own = arrows.find((arrow) => arrow.arrowType !== 'pass' && near(arrow.startPoint, element.position, 20))
+          ?? arrows.find((arrow) => arrow.arrowType === 'pass' && near(arrow.startPoint, element.position, 30));
+        const target = own?.endPoint ?? ball;
+        return target && !near(target, element.position, 5) ? { ...element, orientation: facing(element.position, target) } : element;
+      }),
+    };
+  });
+}
+
+function shift(elements: BoardElement[], dx: number, dy: number): BoardElement[] {
+  const move = (point: Vector) => ({ x: point.x + dx, y: point.y + dy });
+  return elements.map((element): BoardElement => {
+    if (element.type === 'arrow') {
+      return { ...element, startPoint: move(element.startPoint), endPoint: move(element.endPoint), ...(element.curveControl ? { curveControl: move(element.curveControl) } : {}) };
+    }
+    return element.type === 'drawing' ? element : { ...element, position: move(element.position) };
+  });
+}
+
+function board(code: string, name: string, pitchConfig: PitchConfig, pitchSettings: PitchSettings, specs: StepSpec[]): BoardDocument {
+  // Rondos are drawn in a 680 × 680 box; centre it on the editor's 1050 × 680 plain pitch.
+  const steps = orient(pitchSettings.view === 'plain'
+    ? specs.map((step) => ({ ...step, elements: shift(step.elements, 225, 40) }))
+    : specs);
   return {
     version: '1.0.0',
     name: `PRZYKŁAD ${code} – ${name}`,
@@ -56,20 +105,22 @@ function board(code: string, name: string, pitchConfig: PitchConfig, pitchSettin
     pitchSettings,
     teamSettings: DEFAULT_TEAM_SETTINGS,
     playerDefaults: DEFAULT_PLAYER_DEFAULTS,
+    playerOrientationSettings: ORIENTATION,
   };
 }
 
-// Rondo: plain grass, 680 × 680 px canvas, 10 px = 0.25 m (the square is 400 px).
-const rondoPitch: PitchConfig = { width: 600, height: 600, padding: 40, gridSize: 10 };
-const rondoSettings: PitchSettings = { ...DEFAULT_PITCH_SETTINGS, view: 'plain', lines: PLAIN_PITCH_LINES };
+// Rondo: the editor's plain landscape pitch (same size TMC Studio creates). Coordinates below are
+// drawn in a 680 × 680 box and centred by board(); the 10 × 10 m square is 400 px.
+const rondoPitch: PitchConfig = getPitchDimensions('landscape', 'plain');
+const rondoSettings: PitchSettings = { ...DEFAULT_PITCH_SETTINGS, orientation: 'landscape', view: 'plain', projection: 'flat', lines: PLAIN_PITCH_LINES };
 const corners = (prefix: string, [x, y]: Point, width: number, height: number) => [
   cone(`${prefix}-c1`, [x, y]), cone(`${prefix}-c2`, [x + width, y]),
   cone(`${prefix}-c3`, [x + width, y + height]), cone(`${prefix}-c4`, [x, y + height]),
 ];
 
-// Throw-ins: attacking half in portrait, goal at the top. 10 px = 1 m, touchlines at x = 40 and x = 720.
+// Throw-ins: the editor's half-pitch board ("half-2d"), portrait, goal at the top. 10 px = 1 m, touchlines at x = 40 and x = 720.
 const halfPitch = getPitchDimensions('portrait', 'half');
-const halfSettings: PitchSettings = { ...DEFAULT_PITCH_SETTINGS, orientation: 'portrait', view: 'half' };
+const halfSettings: PitchSettings = { ...DEFAULT_PITCH_SETTINGS, orientation: 'portrait', view: 'half', projection: 'flat' };
 /** a = metres from the left touchline, b = metres from the goal line at the top. */
 const m = (a: number, b: number): Point => [40 + a * 10, 40 + b * 10];
 

@@ -26,7 +26,10 @@ Pliki:
 
 - `rondopedia-przyklady.csv`, `throwinpedia-przyklady.csv` — w formacie eksportu zakładek „Moje ronda” / „Moje auty”;
 - `boards/{kod}.json` — diagramy (zamiast projektu w TMC Studio kolumna „Diagram” wskazuje ten plik);
-  generuje je `node --experimental-strip-types scripts/content/sample-boards.ts`, test pilnuje zgodności;
+  generuje je `node --experimental-strip-types scripts/content/sample-boards.ts`, test pilnuje zgodności.
+  To zwykłe dokumenty TMC Studio (boisko „czyste” 1050×680 dla rond, połowa boiska w pionie dla autów),
+  więc „Otwórz w TMC Studio” otwiera je do edycji. Konwencje TMC: podanie = linia ciągła ze strzałką,
+  ruch = linia przerywana, numery akcji, orientacja ciała (ręce) i pole widzenia atakujących;
 - tłumaczenia EN/ES: `content/translations/{kod}.{en|es}.json` (to fikcyjna treść, więc także Premium mogą być w publicznym repo).
 
 ## Wgranie
