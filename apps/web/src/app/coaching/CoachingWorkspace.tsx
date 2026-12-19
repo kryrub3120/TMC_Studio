@@ -10,6 +10,7 @@ import {
 import { renderBoardSvg } from "@tmc/board-svg";
 import { ProjectPreview, useTranslation, type ProjectItem } from "@tmc/ui";
 import { ContentSiteReturnLink } from "../../components/ContentSiteReturnLink";
+import { fitPreviewToElements } from "../../lib/exercisePreview";
 
 type SaveStatus = "idle" | "saving" | "saved" | "unsaved" | "offline" | "error";
 
@@ -67,14 +68,14 @@ function WorkspaceHeader({
   };
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface px-2 sm:px-4 print:hidden">
-      <ContentSiteReturnLink />
+    <header className="flex h-14 shrink-0 items-center gap-1 border-b border-border bg-surface px-2 sm:gap-2 sm:px-4 print:hidden">
+      <ContentSiteReturnLink showName />
       <button
         type="button"
         onClick={onBackToBoard}
         aria-label={boardLabel}
         title={boardLabel}
-        className="flex h-9 shrink-0 items-center gap-2 rounded-md border border-border bg-surface2 px-3 text-sm font-semibold text-text hover:border-accent"
+        className="flex h-9 shrink-0 items-center gap-2 rounded-md border border-border bg-surface2 px-2.5 text-sm font-semibold text-text hover:border-accent sm:px-3"
       >
         <span aria-hidden="true">←</span>
         <span className="hidden min-[420px]:inline">{boardLabel}</span>
@@ -82,7 +83,7 @@ function WorkspaceHeader({
       <button
         type="button"
         onClick={onOpenProjects}
-        className="flex h-9 shrink-0 items-center rounded-md border border-border px-3 text-sm font-medium text-muted hover:border-accent hover:text-text"
+        className="flex h-9 shrink-0 items-center rounded-md border border-border px-2 text-sm font-medium text-muted hover:border-accent hover:text-text sm:px-3"
       >
         {t("coaching.library")}
       </button>
@@ -487,7 +488,7 @@ function GraphicPreview({
       ? board.currentStepIndex
       : board.steps.findIndex((step) => step.elements.length);
     if (stepIndex < 0) return;
-    const svg = renderBoardSvg(board, { stepIndex, fitToElements: true });
+    const svg = renderBoardSvg(board, { stepIndex, fitToElements: fitPreviewToElements(board) });
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   }, [board]);
 

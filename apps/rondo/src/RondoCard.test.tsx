@@ -18,3 +18,17 @@ it.each([
     expect(html).not.toContain('tmcstudio.app/import/drill/');
   }
 });
+
+it.each([
+  ['en', 'Edit in TMC Studio', '/rondos/test/'],
+  ['pl', 'Edytuj w TMC Studio', '/pl/ronda/test/'],
+  ['es', 'Editar en TMC Studio', '/es/rondos/test/'],
+] as const)('opens a free drill for editing and remembers its page in %s', (language, label, page) => {
+  const data = {
+    code: 'R-001', access: 'free', text: { slug: 'test', title: 'Test', tags: [] },
+    slugs: {}, details: {}, labels: {}, ages: [], extraGoals: [], related: [], thumbnail: null,
+  };
+  const html = renderToStaticMarkup(<RondoCard site={site} language={language} data={data} />);
+  const from = encodeURIComponent(page);
+  expect(html).toContain(`href="https://tmcstudio.app/import/drill/r-001?lang=${language}&amp;utm_source=rondopedia.com&amp;from=${from}">${label}</a>`);
+});

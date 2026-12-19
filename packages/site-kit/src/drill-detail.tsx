@@ -110,8 +110,14 @@ export function planStudioUrl(id: string, language: SiteLanguage, source: string
   return url.href;
 }
 
-export function drillStudioUrl(code: string, language: SiteLanguage, source: string): string {
+/**
+ * "Edit in TMC Studio" for one drill. `from` is the drill page path, so the "← Rondopedia /
+ * Throwinpedia" link in TMC Studio leads back to that page (sites send only their origin as referrer).
+ */
+export function drillStudioUrl(code: string, language: SiteLanguage, source: string, from?: string): string {
   const url = new URL(`/import/drill/${encodeURIComponent(code.toLowerCase())}`, 'https://tmcstudio.app');
-  url.search = new URLSearchParams({ lang: language, utm_source: source }).toString();
+  const params = new URLSearchParams({ lang: language, utm_source: source });
+  if (from) params.set('from', from);
+  url.search = params.toString();
   return url.href;
 }
