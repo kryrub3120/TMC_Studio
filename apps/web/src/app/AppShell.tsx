@@ -588,7 +588,7 @@ export function AppShell() {
       await createOrganizationApi(name);
       showToast(t('appToast.clubCreated'));
     } catch {
-      showToast(t('club.errors.createFailed'));
+      showToast(t('organizationPanel.errors.createFailed'));
       throw new Error('Failed to create club');
     }
   }, [showToast, t]);
