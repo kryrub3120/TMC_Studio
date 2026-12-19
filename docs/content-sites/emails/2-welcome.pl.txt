@@ -1,18 +1,22 @@
-WITAJ! TWOJE KONTO TRENERA JEST GOTOWE
+DOSTĘP DO {{plan_name}} JEST AKTYWNY
 {{site_name}}
 
-Konto gotowe. Od czego zacząć?
+Dziękuję! Premium działa od teraz.
 
-Jedno konto działa w TMC Studio, Rondopedii i Throwinpedii. Darmowe ćwiczenia
-są dostępne w całości, a z kontem zapisujesz je, drukujesz karty A4
-i układasz plany treningu.
+Masz pełny dostęp do {{plan_name}}. To to samo konto w TMC Studio, Rondopedii
+i Throwinpedii: zaloguj się tym adresem e-mail, a treści Premium odblokują się
+same.
 
-Najszybszy start: wybierz jedno rondo na najbliższy trening i wydrukuj kartę.
+Na start: 1. wybierz ćwiczenie Premium na najbliższy trening, 2. zapisz je i
+wydrukuj kartę A4, 3. ułóż z kilku ćwiczeń plan i otwórz go w TMC Studio.
 
-Znajdź rondo na trening:
+Jeśli masz 7 dni próby, przypomnę o pierwszej płatności 3 dni wcześniej.
+Subskrypcją zarządzasz na stronie konta i tam też ją anulujesz.
+
+{{cta_label}}:
 {{base_url}}?utm_source=postmark&utm_medium=email&utm_campaign=welcome&utm_content={{lang}}
 
-Odpisz na tego maila, jeśli czegoś brakuje. Czytam każdą wiadomość. Krystian
+Odpisz na tego maila, jeśli czegoś brakuje albo coś nie działa. Czytam każdą wiadomość. Krystian
 
 --
 SPORTPREDICTOR sp. z o.o., Wrocław

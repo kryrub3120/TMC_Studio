@@ -1,4 +1,5 @@
 import { siteLoginCopy } from '@tmc/site-kit';
+import { storeFaq } from './faq-copy';
 import type { SiteConfig, SiteCopy, SiteLanguage } from '@tmc/site-kit';
 
 export const STUDIO_URL = 'https://tmcstudio.app';
@@ -179,6 +180,7 @@ function sharedCopy(language: SiteLanguage): SiteCopy {
     featuresTitle: c.productsTitle, features: [], statusTitle: c.soon, statusBody: c.ebookNote,
     tmcCtaBody: c.description, tmcCtaButton: c.signup,
     accountTitle: storeAccountCopy[language].title,
+    faq: storeFaq[language],
     footerFamily: c.footerFamily, footerContact: c.contact, languageLabel: c.language,
     nav: {
       navigation: c.navigation, home: c.home, library: c.products, premium: 'Pass',

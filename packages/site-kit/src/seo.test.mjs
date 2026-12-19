@@ -77,6 +77,31 @@ describe('build metadata', () => {
     expect(buildSitemap(pages)).toContain('<loc>https://rondopedia.com/pl/premium/</loc>');
   });
 
+  it('publishes the FAQ page with FAQPage structured data and a sitemap entry', () => {
+    const faq = {
+      metaTitle: 'FAQ', metaDescription: 'Answers', navLabel: 'FAQ', title: 'Questions', body: 'Body',
+      sections: [{ title: 'Basics', items: [{ question: 'Is it free?', answer: 'Yes, <all> of it.' }] }],
+      contactTitle: 'More', contactBody: 'Write to {email}.',
+    };
+    const faqSite = { domain: 'rondopedia.com', copy: { en: { ...copy, faq }, pl: { ...copy, faq }, es: { ...copy, faq } } };
+    const faqPages = getPrerenderPages(faqSite);
+    const english = faqPages.find((page) => page.route.name === 'faq' && page.language === 'en');
+    expect(faqPages.filter((page) => page.route.name === 'faq').map((page) => page.path))
+      .toEqual(['/faq/', '/pl/faq/', '/es/preguntas-frecuentes/']);
+    expect(buildSitemap(faqPages)).toContain('<loc>https://rondopedia.com/es/preguntas-frecuentes/</loc>');
+    const head = buildSeoHead(faqSite, english);
+    const json = JSON.parse(head.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1].replaceAll('\\u003c', '<'));
+    expect(json).toMatchObject({
+      '@type': 'FAQPage',
+      mainEntity: [{ '@type': 'Question', name: 'Is it free?', acceptedAnswer: { '@type': 'Answer', text: 'Yes, <all> of it.' } }],
+    });
+    expect(head).not.toContain('<all>');
+
+    // A site that renders the FAQ in its own frame registers it once, not twice.
+    const own = getPrerenderPages(faqSite, [{ en: { route: { name: 'faq' }, title: 'Own', description: 'Own' } }]);
+    expect(own.filter((page) => page.route.name === 'faq').map((page) => page.title)).toEqual(['Own']);
+  });
+
   it('blocks technical route prefixes in each language', () => {
     expect(buildRobots(site, SITE_LANGUAGES, PRIVATE_PATHS)).toBe(
       'User-agent: *\nDisallow: /account\nDisallow: /print\nDisallow: /login\nDisallow: /auth/callback\n'

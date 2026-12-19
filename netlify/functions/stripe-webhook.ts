@@ -33,6 +33,7 @@ import {
 } from './_contentStripeConfig';
 import { checkRateLimit } from './_rateLimit';
 import {
+  sendCancellationScheduledEmail,
   sendPaymentFailedEmail,
   sendTrialEndingEmail,
   sendWelcomeEmail,
@@ -577,9 +578,20 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session): Promis
 }
 
 /** customer.subscription.created / updated / deleted */
-async function handleSubscriptionChanged(subscription: Stripe.Subscription): Promise<void> {
+async function handleSubscriptionChanged(
+  subscription: Stripe.Subscription,
+  previous?: Partial<Stripe.Subscription> | null,
+): Promise<void> {
   console.log(`Processing subscription ${maskId(subscription.id)} (${subscription.status})`);
   await syncCustomer(getCustomerId(subscription));
+  // E-mail 7 (docs/content-sites/emails) when a content subscriber cancels at period end.
+  if (previous) {
+    await sendCancellationScheduledEmail(
+      stripe as unknown as BillingEmailStripe,
+      subscription,
+      previous,
+    );
+  }
 }
 
 /**
@@ -718,8 +730,14 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
         await handleCheckoutCompleted(stripeEvent.data.object as Stripe.Checkout.Session);
         break;
 
-      case 'customer.subscription.created':
       case 'customer.subscription.updated':
+        await handleSubscriptionChanged(
+          stripeEvent.data.object as Stripe.Subscription,
+          stripeEvent.data.previous_attributes as Partial<Stripe.Subscription> | undefined,
+        );
+        break;
+
+      case 'customer.subscription.created':
       case 'customer.subscription.deleted':
         await handleSubscriptionChanged(stripeEvent.data.object as Stripe.Subscription);
         break;

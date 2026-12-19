@@ -5,15 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
-<title>Welcome! Your coach account is ready</title>
+<title>Your {{plan_name}} access is active</title>
 <!--
-  Postmark template 2 — welcome after the first checkout.session.completed.
+  Postmark template 2 — welcome after the first checkout.session.completed for a content product.
+  Variables: site_name, accent_color, button_text_color, plan_name, cta_label, base_url, lang, unsubscribe_url
+  base_url: the Premium library of the site (Pass: the account page), without a query string.
+  cta_label: button text for that page, set per site and language in _billingEmails.ts.
   Alias: welcome-en
-  Variables: site_name, accent_color, button_text_color, base_url, lang, unsubscribe_url
-  base_url must be the destination page without a query string, e.g.
-    https://rondopedia.com/rondos/
-    https://throwinpedia.com/throw-ins/
-    https://tmcstudio.app/
 -->
 <style>
   body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
@@ -37,7 +35,7 @@
 </style>
 </head>
 <body class="dm-page" style="margin:0;padding:0;background:#F6F7F9;">
-<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;color:#F6F7F9;">Three tools, one account, everything free to start.</div>
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;color:#F6F7F9;">Three steps to your first session with Premium.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="dm-page" style="background:#F6F7F9;">
   <tr>
     <td align="center" style="padding:24px 12px;">
@@ -57,9 +55,10 @@
         </tr>
         <tr>
           <td style="padding:24px 32px 0;">
-            <h1 class="dm-text" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:26px;font-weight:700;line-height:1.25;color:#0B1220;">Account ready. Where do you start?</h1>
-            <p class="dm-muted" style="margin:16px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#475569;">One account works in TMC Studio, Rondopedia and Throwinpedia. Free drills are complete, and everything you save can be printed as an A4 card and turned into training plans.</p>
-            <p class="dm-muted" style="margin:12px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#475569;">Fastest start: pick one rondo for your next session and print the card.</p>
+            <h1 class="dm-text" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:26px;font-weight:700;line-height:1.25;color:#0B1220;">Thank you! Premium is on.</h1>
+            <p class="dm-muted" style="margin:16px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#475569;">You now have full access to {{plan_name}}. It is the same account in TMC Studio, Rondopedia and Throwinpedia: sign in with this e-mail address and Premium content unlocks by itself.</p>
+            <p class="dm-muted" style="margin:12px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#475569;">To start: 1. pick a Premium drill for your next session, 2. save it and print the A4 card, 3. build a plan from a few drills and open it in TMC Studio.</p>
+            <p class="dm-muted" style="margin:12px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#475569;">If you are on the 7-day trial, I will remind you about the first payment 3 days before it. You manage and cancel the subscription on your account page.</p>
           </td>
         </tr>
         <tr>
@@ -67,7 +66,7 @@
             <table role="presentation" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td align="center" bgcolor="{{accent_color}}" style="border-radius:8px;background:{{accent_color}};">
-                  <a href="{{base_url}}?utm_source=postmark&amp;utm_medium=email&amp;utm_campaign=welcome&amp;utm_content={{lang}}" style="display:inline-block;padding:14px 24px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;line-height:1.2;color:{{button_text_color}};text-decoration:none;border-radius:8px;">Find a rondo for training</a>
+                  <a href="{{base_url}}?utm_source=postmark&amp;utm_medium=email&amp;utm_campaign=welcome&amp;utm_content={{lang}}" style="display:inline-block;padding:14px 24px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;line-height:1.2;color:{{button_text_color}};text-decoration:none;border-radius:8px;">{{cta_label}}</a>
                 </td>
               </tr>
             </table>
@@ -75,7 +74,7 @@
         </tr>
         <tr>
           <td style="padding:24px 32px 0;">
-            <p class="dm-muted" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#475569;">Reply to this e-mail if anything is missing. I read every message. Krystian</p>
+            <p class="dm-muted" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#475569;">Reply to this e-mail if anything is missing or does not work. I read every message. Krystian</p>
           </td>
         </tr>
         <tr>

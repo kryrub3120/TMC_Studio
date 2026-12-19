@@ -75,6 +75,26 @@ export interface PricingCopy {
   backToLibrary: string;
 }
 
+/** One group of questions on the FAQ page. */
+export interface FaqSection {
+  title: string;
+  items: PricingFaqItem[];
+}
+
+/** Words of the FAQ page (`/faq/`), also used for its FAQPage structured data. */
+export interface FaqCopy {
+  metaTitle: string;
+  metaDescription: string;
+  /** Footer link to the page. */
+  navLabel: string;
+  title: string;
+  body: string;
+  sections: FaqSection[];
+  contactTitle: string;
+  /** `{email}` is replaced with the site's contact address. */
+  contactBody: string;
+}
+
 /** Words of the 404 page. */
 export interface NotFoundCopy {
   metaTitle: string;
@@ -141,6 +161,7 @@ export interface SiteCopy {
   accountTitle?: string;
   pricing?: PricingCopy;
   blog?: BlogCopy;
+  faq?: FaqCopy;
   notFound: NotFoundCopy;
 }
 

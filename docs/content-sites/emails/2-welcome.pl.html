@@ -5,17 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
-<title>Witaj! Twoje konto trenera jest gotowe</title>
+<title>Dostęp do {{plan_name}} jest aktywny</title>
 <!--
-  Postmark template 2 — welcome after the first checkout.session.completed.
+  Postmark template 2 — welcome after the first checkout.session.completed for a content product.
+  Variables: site_name, accent_color, button_text_color, plan_name, cta_label, base_url, lang, unsubscribe_url
+  base_url: the Premium library of the site (Pass: the account page), without a query string.
+  cta_label: button text for that page, set per site and language in _billingEmails.ts.
   Alias: welcome-pl
-  Variables: site_name, accent_color, button_text_color, base_url, lang, unsubscribe_url
-  base_url must be the destination page without a query string, e.g.
-    https://rondopedia.com/pl/rondos/
-    https://throwinpedia.com/pl/auty/
-    https://tmcstudio.app/
-  Every link to our own pages carries utm_source=postmark, utm_medium=email,
-  utm_campaign=welcome and utm_content={{lang}}.
 -->
 <style>
   body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
@@ -39,7 +35,7 @@
 </style>
 </head>
 <body class="dm-page" style="margin:0;padding:0;background:#F6F7F9;">
-<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;color:#F6F7F9;">Trzy narzędzia, jedno konto, wszystko za darmo.</div>
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;color:#F6F7F9;">Trzy kroki na pierwszy trening z Premium.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="dm-page" style="background:#F6F7F9;">
   <tr>
     <td align="center" style="padding:24px 12px;">
@@ -59,9 +55,10 @@
         </tr>
         <tr>
           <td style="padding:24px 32px 0;">
-            <h1 class="dm-text" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:26px;font-weight:700;line-height:1.25;color:#0B1220;">Konto gotowe. Od czego zacząć?</h1>
-            <p class="dm-muted" style="margin:16px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#475569;">Jedno konto działa w TMC Studio, Rondopedii i Throwinpedii. Darmowe ćwiczenia są dostępne w całości, a z kontem zapisujesz je, drukujesz karty A4 i układasz plany treningu.</p>
-            <p class="dm-muted" style="margin:12px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#475569;">Najszybszy start: wybierz jedno rondo na najbliższy trening i wydrukuj kartę.</p>
+            <h1 class="dm-text" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:26px;font-weight:700;line-height:1.25;color:#0B1220;">Dziękuję! Premium działa od teraz.</h1>
+            <p class="dm-muted" style="margin:16px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#475569;">Masz pełny dostęp do {{plan_name}}. To to samo konto w TMC Studio, Rondopedii i Throwinpedii: zaloguj się tym adresem e-mail, a treści Premium odblokują się same.</p>
+            <p class="dm-muted" style="margin:12px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#475569;">Na start: 1. wybierz ćwiczenie Premium na najbliższy trening, 2. zapisz je i wydrukuj kartę A4, 3. ułóż z kilku ćwiczeń plan i otwórz go w TMC Studio.</p>
+            <p class="dm-muted" style="margin:12px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#475569;">Jeśli masz 7 dni próby, przypomnę o pierwszej płatności 3 dni wcześniej. Subskrypcją zarządzasz na stronie konta i tam też ją anulujesz.</p>
           </td>
         </tr>
         <tr>
@@ -69,7 +66,7 @@
             <table role="presentation" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td align="center" bgcolor="{{accent_color}}" style="border-radius:8px;background:{{accent_color}};">
-                  <a href="{{base_url}}?utm_source=postmark&amp;utm_medium=email&amp;utm_campaign=welcome&amp;utm_content={{lang}}" style="display:inline-block;padding:14px 24px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;line-height:1.2;color:{{button_text_color}};text-decoration:none;border-radius:8px;">Znajdź rondo na trening</a>
+                  <a href="{{base_url}}?utm_source=postmark&amp;utm_medium=email&amp;utm_campaign=welcome&amp;utm_content={{lang}}" style="display:inline-block;padding:14px 24px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;line-height:1.2;color:{{button_text_color}};text-decoration:none;border-radius:8px;">{{cta_label}}</a>
                 </td>
               </tr>
             </table>
@@ -77,7 +74,7 @@
         </tr>
         <tr>
           <td style="padding:24px 32px 0;">
-            <p class="dm-muted" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#475569;">Odpisz na tego maila, jeśli czegoś brakuje. Czytam każdą wiadomość. Krystian</p>
+            <p class="dm-muted" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#475569;">Odpisz na tego maila, jeśli czegoś brakuje albo coś nie działa. Czytam każdą wiadomość. Krystian</p>
           </td>
         </tr>
         <tr>

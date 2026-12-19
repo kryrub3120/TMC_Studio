@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { languageLinksFor, loginPath, MobileBottomBar, pathForRoute, SiteFooter, SiteHeader } from '@tmc/site-kit';
+import { faqLink, languageLinksFor, loginPath, MobileBottomBar, pathForRoute, SiteFooter, SiteHeader } from '@tmc/site-kit';
 import type { SitePageProps, SiteRoute } from '@tmc/site-kit';
 import { ebookRoute, legalDocuments, legalPageCopy, storeCopy, tools } from './site';
 
@@ -50,7 +50,7 @@ export function StoreFrame({ site, language, route, children }: SitePageProps & 
           { title: site.name, links: [links[0], { ...links[1], label: copy.passPricing }, links[2], links[3], { href: account, label: copy.account }] },
           { title: copy.family, links: [...tools.map(({ name, url }) => ({ label: name, href: url })), { label: copy.store, href: home }] },
         ]}
-        help={{ title: copy.help, links: [...legalLinks, { href: account, label: legalPageCopy[language].account }] }} />
+        help={{ title: copy.help, links: [...faqLink(site, language), ...legalLinks, { href: account, label: legalPageCopy[language].account }] }} />
       <MobileBottomBar label={copy.navigation} links={[
         { ...links[0], icon: 'search' }, { ...links[2], icon: 'grid' },
         { ...links[1], icon: 'heart' }, { href: account, label: copy.accountShort, icon: 'user' },

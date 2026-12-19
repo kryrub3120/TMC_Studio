@@ -8,6 +8,7 @@ import { AccountPage } from './components/AccountPage';
 import { SiteHome } from './components/SiteHome';
 import { PricingPage } from './components/PricingPage';
 import { NotFoundPage } from './components/NotFoundPage';
+import { FaqPage } from './components/FaqPage';
 import { SITE_LANGUAGES, type SiteConfig, type SiteLanguage } from './types';
 import { absoluteUrl, alternatesFor, isIndexableRoute, pathForRoute, type HreflangLink, type SiteRoute } from './routes';
 
@@ -61,6 +62,7 @@ export function KitPage({ site, language, route }: {
     return <PrintPage site={site} language={language} route={{ name: 'printPlan', id: route.id }} />;
   }
   if (route.name === 'premium') return <PricingPage site={site} language={language} />;
+  if (route.name === 'faq' && site.copy[language].faq) return <FaqPage site={site} language={language} />;
   if (route.name === 'notFound') {
     const NotFound = site.notFound ?? NotFoundPage;
     return <NotFound site={site} language={language} />;
@@ -97,6 +99,9 @@ export function getPrerenderPages(site: SiteConfig, entries: readonly PageTransl
   const callback: PageTranslations = {};
   const plan: PageTranslations = {};
   const print: PageTranslations = {};
+  const faq: PageTranslations = {};
+  // An app that renders the FAQ in its own frame registers the page itself.
+  const appFaq = entries.some((translations) => Object.values(translations).some((page) => page?.route.name === 'faq'));
   for (const language of SITE_LANGUAGES) {
     home[language] = {
       route: { name: 'home' },
@@ -110,6 +115,10 @@ export function getPrerenderPages(site: SiteConfig, entries: readonly PageTransl
         title: pricing.metaTitle,
         description: pricing.metaDescription,
       };
+    }
+    const faqCopy = site.copy[language].faq;
+    if (faqCopy && !appFaq) {
+      faq[language] = { route: { name: 'faq' }, title: faqCopy.metaTitle, description: faqCopy.metaDescription };
     }
     const copy = site.login?.[language];
     if (copy) {
@@ -132,7 +141,7 @@ export function getPrerenderPages(site: SiteConfig, entries: readonly PageTransl
     }
   }
 
-  return [home, premium, login, account, callback, plan, print, ...entries].flatMap((translations) => {
+  return [home, premium, faq, login, account, callback, plan, print, ...entries].flatMap((translations) => {
     const publicRoutes = Object.fromEntries(SITE_LANGUAGES.flatMap((language) => {
       const translation = translations[language];
       return translation && !translation.noindex && isIndexableRoute(translation.route) ? [[language, translation.route]] : [];

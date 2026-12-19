@@ -3,6 +3,7 @@
  *   2 welcome         checkout.session.completed
  *   3 trial ending    customer.subscription.trial_will_end (Stripe sends it 3 days before)
  *   4 payment failed  invoice.payment_failed, only while Stripe will retry
+ *   7 cancellation    customer.subscription.updated, when cancel_at_period_end turns on
  *
  * TMC Studio Pro/Team subscriptions get none of these (their copy is about the libraries).
  * The site and language come from the checkout metadata that create-checkout copies to the
@@ -35,6 +36,13 @@ const PRODUCT_SITE: Record<ContentProduct, EmailSite> = {
   rondo_premium: 'rondo',
   throwin_premium: 'throwin',
   pass: 'store',
+};
+
+/** Button of e-mail 2: where the welcome sends the buyer, per product and language. */
+export const WELCOME_CTA: Record<ContentProduct, Record<EmailLanguage, string>> = {
+  rondo_premium: { pl: 'Otwórz ronda Premium', en: 'Open Premium rondos', es: 'Abrir rondos Premium' },
+  throwin_premium: { pl: 'Otwórz auty Premium', en: 'Open Premium throw-ins', es: 'Abrir saques Premium' },
+  pass: { pl: 'Zobacz swoje narzędzia', en: 'See your tools', es: 'Ver tus herramientas' },
 };
 
 export const PRODUCT_NAMES: Record<ContentProduct, string> = {
@@ -89,7 +97,15 @@ export interface SubscriptionLike {
   trial_end?: number | null;
   currency?: string | null;
   default_payment_method?: string | { id: string } | null;
-  items?: { data?: Array<{ price?: { unit_amount?: number | null; currency?: string | null } | null }> };
+  cancel_at_period_end?: boolean | null;
+  cancel_at?: number | null;
+  current_period_end?: number | null;
+  items?: {
+    data?: Array<{
+      price?: { unit_amount?: number | null; currency?: string | null } | null;
+      current_period_end?: number | null;
+    }>;
+  };
 }
 
 export interface InvoiceLike {
@@ -175,7 +191,12 @@ export function sendWelcomeEmail(session: CheckoutSessionLike, send: Send = send
       language: context.language,
       site: context.site,
       vars: {
-        base_url: siteLibraryUrl(context.site, context.language),
+        plan_name: PRODUCT_NAMES[context.product],
+        cta_label: WELCOME_CTA[context.product][context.language],
+        // The Pass covers three tools; the account page lists all of them.
+        base_url: context.product === 'pass'
+          ? siteAccountUrl(context.site, context.language)
+          : siteLibraryUrl(context.site, context.language),
         unsubscribe_url: unsubscribeUrl(to, context.language, 'all'),
       },
       metadata: { product: context.product },
@@ -244,6 +265,43 @@ export function sendPaymentFailedEmail(
         plan_name: PRODUCT_NAMES[context.product],
         amount_due: formatEmailAmount(invoice.amount_due, invoice.currency, context.language),
         retry_date: formatEmailDate(invoice.next_payment_attempt, context.language),
+        portal_url: siteAccountUrl(context.site, context.language),
+      },
+      metadata: { product: context.product },
+    });
+  });
+}
+
+/**
+ * E-mail 7 when a content subscriber cancels: Stripe keeps access until the period ends
+ * (`cancel_at_period_end`). Sent only on the update that turns the flag on, so replays of
+ * other updates and resumes do not send it again.
+ */
+export function sendCancellationScheduledEmail(
+  stripe: BillingEmailStripe,
+  subscription: SubscriptionLike,
+  previous: { cancel_at_period_end?: boolean | null } | null | undefined,
+  send: Send = sendTransactionalEmail,
+): Promise<boolean> {
+  return bestEffort('Cancellation', async () => {
+    if (!subscription.cancel_at_period_end || previous?.cancel_at_period_end !== false) return false;
+    const context = contentEmailContext(subscription.metadata);
+    if (!context) return false;
+    const accessUntil = subscription.cancel_at
+      ?? subscription.items?.data?.[0]?.current_period_end
+      ?? subscription.current_period_end
+      ?? subscription.trial_end;
+    if (!accessUntil) return false;
+    const customer = await customerOf(stripe, idOf(subscription.customer));
+    if (!customer?.email) return false;
+    return send({
+      to: customer.email,
+      template: 'cancellation-scheduled',
+      language: context.language,
+      site: context.site,
+      vars: {
+        plan_name: PRODUCT_NAMES[context.product],
+        access_until: formatEmailDate(accessUntil, context.language),
         portal_url: siteAccountUrl(context.site, context.language),
       },
       metadata: { product: context.product },

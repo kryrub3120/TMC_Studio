@@ -1,6 +1,7 @@
 import { loginPath, useSiteAuth } from '../auth';
 import type { ReactNode } from 'react';
 import { pathForLanguage, pathForRoute, type SiteRoute } from '../routes';
+import { faqLink } from '../faq';
 import { SITE_LANGUAGES, type SiteConfig, type SiteLanguage } from '../types';
 import {
   DrawnInStudio,
@@ -84,6 +85,7 @@ export function SiteChrome({ site, language, route, children, languages = langua
   const help: FooterGroup = {
     title: nav.help,
     links: [
+      ...faqLink(site, language),
       ...nav.legal.map((label, index) => ({
         label,
         href: `${STORE_URL}/${LEGAL_PATHS[language][index]}`,

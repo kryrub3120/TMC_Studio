@@ -163,6 +163,18 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     ],
   },
 
+  // ─── Rondopedia & Throwinpedia (one account, Open in TMC Studio, Pass) ──
+  {
+    id: 'libraries',
+    titleKey: 'faq.categories.libraries',
+    icon: '📚',
+    items: [
+      { id: 'library-account', questionKey: 'faq.items.libraryAccount.question', answerKey: 'faq.items.libraryAccount.answer' },
+      { id: 'library-import', questionKey: 'faq.items.libraryImport.question', answerKey: 'faq.items.libraryImport.answer' },
+      { id: 'library-pass', questionKey: 'faq.items.libraryPass.question', answerKey: 'faq.items.libraryPass.answer' },
+    ],
+  },
+
   // ─── Account & Billing ───────────────────────────────────────────
   {
     id: 'account-billing',

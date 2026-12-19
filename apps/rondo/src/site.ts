@@ -1,4 +1,5 @@
 import { siteLoginCopy } from '@tmc/site-kit';
+import { rondoFaq } from './faq-copy';
 import type { SiteConfig, SiteLanguage } from '@tmc/site-kit';
 import type { KitPreviewCopy } from '@tmc/site-kit/preview';
 
@@ -183,6 +184,7 @@ export const site: SiteConfig = {
         rss: 'RSS feed',
         empty: 'The first posts are being written. The RSS feed will tell you when they are up.',
       },
+      faq: rondoFaq.en,
       notFound: {
         metaTitle: 'Page not found | Rondopedia',
         metaDescription: 'This page does not exist. Search the rondo library or start from the home page.',
@@ -364,6 +366,7 @@ export const site: SiteConfig = {
         rss: 'Kanał RSS',
         empty: 'Pierwsze artykuły są w drodze. Kanał RSS powie Ci, kiedy się pojawią.',
       },
+      faq: rondoFaq.pl,
       notFound: {
         metaTitle: 'Nie ma takiej strony | Rondopedia',
         metaDescription: 'Ta strona nie istnieje. Przeszukaj bibliotekę rond albo zacznij od strony głównej.',
@@ -545,6 +548,7 @@ export const site: SiteConfig = {
         rss: 'Canal RSS',
         empty: 'Los primeros artículos están en camino. El canal RSS te avisará.',
       },
+      faq: rondoFaq.es,
       notFound: {
         metaTitle: 'Página no encontrada | Rondopedia',
         metaDescription: 'Esta página no existe. Busca en la biblioteca de rondos o empieza por la página de inicio.',
