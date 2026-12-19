@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { useTranslation } from './i18n.js';
 
 export interface FaqSearchProps {
   value: string;
@@ -19,6 +20,7 @@ const SearchIcon: React.FC<{ className?: string }> = ({ className }) => (
 );
 
 export const FaqSearch: React.FC<FaqSearchProps> = ({ value, onChange, placeholder }) => {
+  const { t } = useTranslation();
   return (
     <div className="relative">
       <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted pointer-events-none" />
@@ -34,7 +36,7 @@ export const FaqSearch: React.FC<FaqSearchProps> = ({ value, onChange, placehold
         <button
           onClick={() => onChange('')}
           className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-muted hover:text-text transition-colors"
-          aria-label="Clear search"
+          aria-label={t('faq.clearSearch')}
         >
           <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="18" y1="6" x2="6" y2="18" />

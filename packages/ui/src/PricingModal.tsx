@@ -218,7 +218,7 @@ export function PricingModal({
 
         {/* Billing cycle toggle */}
         <div className="px-6 pt-2 pb-0 flex items-center justify-center gap-3">
-          <div className="inline-flex rounded-lg border border-border bg-surface2 p-1" role="group" aria-label="Billing cycle">
+          <div className="inline-flex rounded-lg border border-border bg-surface2 p-1" role="group" aria-label={t('pricing.billingCycle')}>
             {(['monthly', 'yearly'] as Cycle[]).map((c) => (
               <button
                 key={c}

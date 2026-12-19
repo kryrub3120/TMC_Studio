@@ -88,7 +88,7 @@ export function PricingPage() {
 
         {/* Billing cycle toggle */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <div className="inline-flex rounded-lg border border-border bg-surface p-1" role="group" aria-label="Billing cycle">
+          <div className="inline-flex rounded-lg border border-border bg-surface p-1" role="group" aria-label={t('pricing.billingCycle')}>
             {(['monthly', 'yearly'] as Cycle[]).map((c) => (
               <button
                 key={c}

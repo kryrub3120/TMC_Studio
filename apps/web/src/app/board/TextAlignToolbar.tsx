@@ -7,6 +7,7 @@
  */
 
 import type { TextAlign } from '@tmc/core';
+import { useTranslation } from '@tmc/ui';
 
 export interface TextAlignToolbarProps {
   visible: boolean;
@@ -70,6 +71,7 @@ export function TextAlignToolbar({
   onToggleBold,
   onToggleItalic,
 }: TextAlignToolbarProps) {
+  const { t } = useTranslation();
   if (!visible || !style || typeof document === 'undefined') return null;
 
   // Keep this in BoardPage's overlay tree instead of portaling to <body>.
@@ -86,7 +88,7 @@ export function TextAlignToolbar({
         <button
           type="button"
           onClick={onToggleBold}
-          title="Bold (Ctrl+B)"
+          title={t('textEdit.bold')}
           className={`p-1.5 rounded-md transition-colors ${
             bold ? 'text-accent bg-surface2' : 'text-muted hover:text-text hover:bg-surface2'
           }`}
@@ -96,7 +98,7 @@ export function TextAlignToolbar({
         <button
           type="button"
           onClick={onToggleItalic}
-          title="Italic (Ctrl+I)"
+          title={t('textEdit.italic')}
           className={`p-1.5 rounded-md transition-colors ${
             italic ? 'text-accent bg-surface2' : 'text-muted hover:text-text hover:bg-surface2'
           }`}

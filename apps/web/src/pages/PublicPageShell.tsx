@@ -95,7 +95,7 @@ export function PublicPageShell({ title, description, updatedAt, children }: Pub
       <header className="tmc-header sticky top-0 z-topbar border-b border-border bg-surface/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 px-4 py-3">
           <PublicBrand />
-          <nav className="hidden items-center gap-5 md:flex" aria-label="Public navigation">
+          <nav className="hidden items-center gap-5 md:flex" aria-label={t('common.mainNavigation')}>
             <Link to="/pricing" className="text-sm font-medium text-muted hover:text-text">
               {t('landing.nav.pricing')}
             </Link>

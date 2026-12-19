@@ -223,6 +223,8 @@ export const pl: Dictionary = {
   } },
   bugReport: { title: 'Zgłoś błąd', description: 'Opisz problem w TMC Studio i pomóż nam poprawić produkt.', community: 'TMC Studio rozwija się razem ze społecznością trenerów. Każde konkretne zgłoszenie pomaga nam szybciej poprawiać produkt dla wszystkich.', titleLabel: 'Krótki tytuł problemu', descriptionLabel: 'Co się wydarzyło?', stepsLabel: 'Jak odtworzyć problem?', expectedLabel: 'Jak powinno to działać?', emailLabel: 'E-mail do odpowiedzi (opcjonalnie)', submit: 'Wyślij zgłoszenie', sending: 'Wysyłanie…', sentTitle: 'Dziękujemy za zgłoszenie', sentBody: 'Zgłoszenie dotarło do zespołu TMC Studio. Dzięki Tobie produkt będzie lepszy.', error: 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie lub napisz na support@tacticsmadeclear.store.' },
   common: {
+    mainNavigation: 'Główna nawigacja',
+    productPages: 'Strony produktu',
     close: 'Zamknij',
     saving: 'Zapisywanie…',
     loading: 'Wczytywanie…',
@@ -422,6 +424,8 @@ export const pl: Dictionary = {
     message: 'Jesteś offline — zmiany zsynchronizują się po powrocie online',
   },
   textEdit: {
+    bold: 'Pogrubienie (Ctrl+B)',
+    italic: 'Kursywa (Ctrl+I)',
     hint: 'Enter = zapisz · Shift+Enter = nowa linia',
   },
   shortcutsHint: {
@@ -770,6 +774,7 @@ export const pl: Dictionary = {
     },
   },
   pricing: {
+    billingCycle: 'Okres rozliczeniowy',
     title: 'Wybierz, jak chcesz używać TMC Studio',
     subtitle: 'Zacznij za darmo. Przejdź wyżej tylko wtedy, gdy potrzebujesz więcej.',
     mostPopular: 'Najpopularniejszy',
@@ -942,6 +947,7 @@ export const pl: Dictionary = {
     },
   },
   faq: {
+    clearSearch: 'Wyczyść wyszukiwanie',
     title: 'Pomoc',
     subtitle: 'Znajdź odpowiedzi na najczęstsze pytania',
     search: 'Szukaj w pomocy…',
@@ -1838,6 +1844,12 @@ export const pl: Dictionary = {
     pl: 'Polski',
     en: 'English',
     es: 'Español',
+  },
+  errorBoundary: {
+    title: 'Coś poszło nie tak',
+    body: 'Odśwież aplikację, aby kontynuować. Ostatnio zapisany projekt jest nadal dostępny na Twoim koncie.',
+    reload: 'Odśwież aplikację',
+    contact: 'Napisz do pomocy',
   },
   pageNotFound: {
     title: 'Nie znaleziono strony',

@@ -223,6 +223,8 @@ export const es: Dictionary = {
   } },
   bugReport: { title: 'Reportar un error', description: 'Describe un problema de TMC Studio y ayúdanos a mejorar.', community: 'TMC Studio crece con la comunidad de entrenadores. Cada reporte claro nos ayuda a mejorar más rápido para todos.', titleLabel: 'Título breve', descriptionLabel: '¿Qué ocurrió?', stepsLabel: '¿Cómo reproducirlo?', expectedLabel: '¿Cómo debería funcionar?', emailLabel: 'Email de respuesta (opcional)', submit: 'Enviar reporte', sending: 'Enviando…', sentTitle: 'Gracias por el reporte', sentBody: 'El equipo de TMC Studio recibió tu reporte. Gracias por ayudarnos a mejorar.', error: 'No se pudo enviar. Inténtalo de nuevo o escribe a support@tacticsmadeclear.store.' },
   common: {
+    mainNavigation: 'Navegación principal',
+    productPages: 'Páginas del producto',
     close: 'Cerrar',
     saving: 'Guardando…',
     loading: 'Cargando…',
@@ -422,6 +424,8 @@ export const es: Dictionary = {
     message: 'Estás offline — los cambios se sincronizarán al volver online',
   },
   textEdit: {
+    bold: 'Negrita (Ctrl+B)',
+    italic: 'Cursiva (Ctrl+I)',
     hint: 'Enter para guardar · Shift+Enter para nueva línea',
   },
   shortcutsHint: {
@@ -770,6 +774,7 @@ export const es: Dictionary = {
     },
   },
   pricing: {
+    billingCycle: 'Periodo de facturación',
     title: 'Elige cómo quieres usar TMC Studio',
     subtitle: 'Empieza gratis. Actualiza solo si necesitas más.',
     mostPopular: 'Más popular',
@@ -942,6 +947,7 @@ export const es: Dictionary = {
     },
   },
   faq: {
+    clearSearch: 'Borrar búsqueda',
     title: 'Centro de ayuda',
     subtitle: 'Encuentra respuestas a preguntas frecuentes',
     search: 'Buscar ayuda…',
@@ -1838,6 +1844,12 @@ export const es: Dictionary = {
     pl: 'Polski',
     en: 'English',
     es: 'Español',
+  },
+  errorBoundary: {
+    title: 'Algo salió mal',
+    body: 'Recarga la aplicación para continuar. Tu último proyecto guardado sigue disponible en tu cuenta.',
+    reload: 'Recargar aplicación',
+    contact: 'Contactar con soporte',
   },
   pageNotFound: {
     title: 'Página no encontrada',

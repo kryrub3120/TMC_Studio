@@ -72,3 +72,35 @@ describe('t() keys used in apps/web/src', () => {
     expect(missing).toEqual([]);
   });
 });
+
+/**
+ * English words typed straight into aria-label, title or placeholder are read
+ * out or shown in English to Polish and Spanish users. Use t('...') instead.
+ * DownloadPage.tsx is still English-only as a whole page and is translated
+ * separately.
+ */
+const UNTRANSLATED_ALLOWED = new Set(['DownloadPage.tsx']);
+
+function hardcodedAttributes(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      hardcodedAttributes(path, out);
+    } else if (/\.tsx$/.test(name) && !/\.test\.tsx$/.test(name) && !UNTRANSLATED_ALLOWED.has(name)) {
+      for (const match of readFileSync(path, 'utf8').matchAll(/\b(?:aria-label|title|placeholder)="[A-Z][a-z][^"]*"/g)) {
+        out.push(`${path}: ${match[0]}`);
+      }
+    }
+  }
+  return out;
+}
+
+describe('UI attributes in apps/web and packages/ui', () => {
+  it('have no hardcoded English text', () => {
+    const found = [
+      ...hardcodedAttributes(join(__dirname)),
+      ...hardcodedAttributes(join(__dirname, '../../../packages/ui/src')),
+    ];
+    expect(found).toEqual([]);
+  });
+});
