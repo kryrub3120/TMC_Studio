@@ -94,7 +94,15 @@ export const es: Dictionary = {
         "trustLine": "Sin cuenta · Gratis · Funciona en el navegador",
         "ctaPrimary": "Abrir la pizarra — sin registro",
         "ctaSecondary": "Ver planes",
-        "demoAlt": "Demostración animada de creación de una táctica",
+        "demoAlt": "Pizarra táctica: salida 4-3-3 en tres pasos",
+        "demoStepsLabel": "Fases de la jugada",
+        "demoStep": "Paso {{n}}",
+        "demoPlay": "Reproducir",
+        "demoPause": "Pausa",
+        "demoSaved": "Guardado",
+        "demoPhase1": "Sistema 4-3-3",
+        "demoPhase2": "Salida desde el portero",
+        "demoPhase3": "Llegada al área",
         "badge": "Funciona en el navegador — sin instalación"
     },
     "credibility": {

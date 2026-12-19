@@ -92,7 +92,15 @@ export const en = {
         "trustLine": "No account · Free · Runs in your browser",
         "ctaPrimary": "Open the board — no signup",
         "ctaSecondary": "See plans",
-        "demoAlt": "Animated demo of building a tactic",
+        "demoAlt": "Tactics board: 4-3-3 build-up in three steps",
+        "demoStepsLabel": "Phases of play",
+        "demoStep": "Step {{n}}",
+        "demoPlay": "Play",
+        "demoPause": "Pause",
+        "demoSaved": "Saved",
+        "demoPhase1": "4-3-3 shape",
+        "demoPhase2": "Build-up from the goalkeeper",
+        "demoPhase3": "Into the box",
         "badge": "Runs in your browser — no install"
     },
     "credibility": {

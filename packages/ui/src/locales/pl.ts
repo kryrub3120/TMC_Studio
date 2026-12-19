@@ -94,7 +94,15 @@ export const pl: Dictionary = {
         "trustLine": "Bez konta · Za darmo · Działa w przeglądarce",
         "ctaPrimary": "Otwórz tablicę — bez rejestracji",
         "ctaSecondary": "Zobacz plany",
-        "demoAlt": "Animacja tworzenia taktyki",
+        "demoAlt": "Tablica taktyczna: rozegranie 4-3-3 w trzech krokach",
+        "demoStepsLabel": "Fazy akcji",
+        "demoStep": "Krok {{n}}",
+        "demoPlay": "Odtwórz",
+        "demoPause": "Pauza",
+        "demoSaved": "Zapisano",
+        "demoPhase1": "Ustawienie 4-3-3",
+        "demoPhase2": "Rozegranie od bramkarza",
+        "demoPhase3": "Wejście w pole karne",
         "badge": "Działa w przeglądarce — bez instalacji"
     },
     "credibility": {
