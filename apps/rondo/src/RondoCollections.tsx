@@ -103,12 +103,12 @@ export function RondoCollections({ site, language, data }: SitePageProps & { dat
   );
 }
 
-function PlanButton({ copy }: { copy: typeof rondoCollectionCopy[SiteLanguage] }) {
-  // TODO(C5-3): send this collection's ordered drill ids to the training planner.
-  return <div>
-    <button className="kit-button kit-button-brand disabled:cursor-not-allowed disabled:opacity-70" type="button" disabled>{copy.plan}</button>
-    <p className="mt-2 text-sm">{copy.planPending}</p>
-  </div>;
+function PlanButton({ language, items }: { language: SiteLanguage; items: CollectionData['items'] }) {
+  if (!items.length) return null;
+  const ids = [...items].sort((a, b) => a.position - b.position)
+    .map(({ drill }) => encodeURIComponent(drill.id)).join(',');
+  const href = `${pathForRoute(language, { name: 'trainingPlan', id: 'new' })}?drills=${ids}`;
+  return <a className="kit-button kit-button-brand" href={href}>{rondoCollectionCopy[language].plan}</a>;
 }
 
 export function RondoCollection({ site, language, data }: SitePageProps & { data: unknown }) {
@@ -137,7 +137,7 @@ export function RondoCollection({ site, language, data }: SitePageProps & { data
               <p className="mt-3 max-w-prose text-lg text-slate-200">{summary.intro}</p>
               <p className="mt-3 text-sm text-slate-300">{copy.count(summary.count)}</p>
             </div>
-            {isFree && <PlanButton copy={copy} />}
+            {isFree && <PlanButton language={language} items={items} />}
           </div>
         </div>
       </section>
