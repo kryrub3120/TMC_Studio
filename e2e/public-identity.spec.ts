@@ -39,13 +39,15 @@ for (const language of ['pl', 'es']) {
   });
 }
 
-test('language switcher does not wrap at 320px in Spanish', async ({ page }) => {
+test('language switcher code stays on one line at 320px in Spanish', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   for (const route of ['', 'pricing', 'privacy']) {
     await page.goto(`/es/${route}`);
-    const languageSwitcher = page.locator('.tmc-header [role="button"][aria-label="Change language"]');
-    await expect(languageSwitcher).toBeVisible();
-    const textNode = await languageSwitcher.evaluateHandle(el => el.firstChild);
-    expect(await textNode.evaluate(node => node.getClientRects().length)).toBe(1);
+    // LanguageSwitcher (@tmc/ui): button with the flag and the uppercase language code.
+    const code = page.locator('.tmc-header button span.uppercase').first();
+    await expect(code).toHaveText(/^es$/i);
+    const box = await code.boundingBox();
+    // text-xs = 16px line height; two lines ("E" / "S") are 32px.
+    expect(box?.height ?? 0).toBeLessThanOrEqual(20);
   }
 });

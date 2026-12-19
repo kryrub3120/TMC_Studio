@@ -23,11 +23,8 @@
 
   .tmc-public .tmc-header {
     background-color: var(--color-bg);
+    /* overflow-wrap: anywhere z .tmc-public łamał kod języka na „E / S” przy 320 px. */
     overflow-wrap: normal;
-  }
-
-  .tmc-public .tmc-header [role="button"][aria-label="Change language"] {
-    white-space: nowrap;
   }
 
   .tmc-public .tmc-saving {
