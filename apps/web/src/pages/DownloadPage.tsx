@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@tmc/ui';
 
 const GITHUB_REPO = 'kryrub3120/TMC_Studio';
 const RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
@@ -16,12 +17,6 @@ function detectOS(): OS {
   if (/Mac|iPhone|iPad/i.test(ua)) return 'mac';
   if (/Win/i.test(ua)) return 'windows';
   return 'other';
-}
-
-function fmtSize(bytes: number | null): string {
-  if (!bytes) return '';
-  const mb = bytes / (1024 * 1024);
-  return `${mb.toFixed(0)} MB`;
 }
 
 const AppleGlyph = () => (
@@ -53,8 +48,8 @@ function PlatformCard({
   link: Resolved;
   loading: boolean;
 }) {
+  const { t } = useTranslation();
   const href = link.url ?? RELEASES_URL;
-  const size = fmtSize(link.size);
   return (
     <div
       className={[
@@ -67,7 +62,7 @@ function PlatformCard({
     >
       {recommended && (
         <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-3 py-1 text-xs font-semibold text-[#06231b] shadow-md">
-          Recommended for your {os === 'mac' ? 'Mac' : 'PC'}
+          {os === 'mac' ? t('downloadPage.recommendedMac') : t('downloadPage.recommendedPC')}
         </span>
       )}
 
@@ -96,16 +91,18 @@ function PlatformCard({
         ].join(' ')}
       >
         {loading ? (
-          'Loading…'
+          t('downloadPage.loading')
         ) : link.url ? (
           <>
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" />
             </svg>
-            Download{size ? ` · ${size}` : ''}
+            {link.size
+              ? t('downloadPage.downloadWithSize', { size: (link.size / (1024 * 1024)).toFixed(0) })
+              : t('downloadPage.download')}
           </>
         ) : (
-          'View releases'
+          t('downloadPage.viewReleases')
         )}
       </a>
     </div>
@@ -125,6 +122,7 @@ function Feature({ icon, title, body }: { icon: React.ReactNode; title: string; 
 }
 
 export function DownloadPage() {
+  const { t } = useTranslation();
   const [links, setLinks] = useState<Links>({
     mac: { url: null, size: null },
     windows: { url: null, size: null },
@@ -194,21 +192,20 @@ export function DownloadPage() {
               <path d="M21 12 L26 9 L24 14 Z" fill="#fff" />
             </svg>
           </span>
-          <span className="text-sm font-semibold tracking-wide text-muted">TMC STUDIO</span>
+          <span className="text-sm font-semibold tracking-wide text-muted">{t('downloadPage.brand')}</span>
         </div>
 
         {/* Hero */}
         <span className="tmc-rise tmc-d1 mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-3 py-1 text-xs font-medium text-muted">
           <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-          Desktop app · macOS &amp; Windows
+          {t('downloadPage.badge')}
         </span>
         <h1 className="tmc-rise tmc-d2 max-w-2xl text-center text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-          The tactical board,
-          <br className="hidden sm:block" /> now on your desktop
+          {t('downloadPage.title')}
+          <br className="hidden sm:block" /> {t('downloadPage.subtitle')}
         </h1>
         <p className="tmc-rise tmc-d2 mt-4 max-w-xl text-center text-base leading-relaxed text-muted">
-          Build drills, animate plays and export to PNG, GIF or PDF — in a fast,
-          native window that works offline.
+          {t('downloadPage.description')}
         </p>
 
         {/* Download cards */}
@@ -217,8 +214,8 @@ export function DownloadPage() {
             os="mac"
             recommended={os === 'mac'}
             glyph={<AppleGlyph />}
-            name="macOS"
-            meta="Apple Silicon & Intel · .dmg"
+            name={t('downloadPage.mac')}
+            meta={t('downloadPage.macMeta')}
             link={links.mac}
             loading={loading}
           />
@@ -226,8 +223,8 @@ export function DownloadPage() {
             os="windows"
             recommended={os === 'windows'}
             glyph={<WindowsGlyph />}
-            name="Windows"
-            meta="Windows 10 & 11 · installer"
+            name={t('downloadPage.windows')}
+            meta={t('downloadPage.windowsMeta')}
             link={links.windows}
             loading={loading}
           />
@@ -241,40 +238,40 @@ export function DownloadPage() {
             </span>
           )}
           <a className="underline-offset-2 hover:text-accent hover:underline" href={RELEASES_URL}>
-            All releases &amp; changelog
+            {t('downloadPage.allReleases')}
           </a>
         </div>
 
         {failed && (
           <p className="tmc-rise mt-4 text-center text-sm text-muted">
-            Couldn’t load the latest version automatically — the buttons link to the releases page.
+            {t('downloadPage.loadError')}
           </p>
         )}
 
         {/* Feature strip */}
         <div className="tmc-rise tmc-d4 mt-16 grid w-full gap-8 border-t border-border pt-10 sm:grid-cols-3">
           <Feature
-            title="Native & fast"
-            body="Runs in a lightweight native window — no browser tab, no clutter."
+            title={t('downloadPage.nativeTitle')}
+            body={t('downloadPage.nativeBody')}
             icon={<svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M13 2 3 14h7l-1 8 10-12h-7z" /></svg>}
           />
           <Feature
-            title="Works offline"
-            body="Open it anywhere — the pitch loads with or without a connection."
+            title={t('downloadPage.offlineTitle')}
+            body={t('downloadPage.offlineBody')}
             icon={<svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5a7 7 0 0 1 13-3.5" /><path d="M19 11.5a7 7 0 0 1-13 3.5" /><path d="M12 7v5l3 2" /></svg>}
           />
           <Feature
-            title="Free to use"
-            body="The desktop app is included — same account, same projects."
+            title={t('downloadPage.freeTitle')}
+            body={t('downloadPage.freeBody')}
             icon={<svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m20 6-11 11-5-5" /></svg>}
           />
         </div>
 
         {/* Web fallback */}
         <p className="tmc-rise tmc-d4 mt-12 text-center text-sm text-muted">
-          Prefer the browser?{' '}
+          {t('downloadPage.browserPrompt')}{' '}
           <a className="font-medium text-accent underline-offset-2 hover:underline" href="/">
-            Open TMC Studio on the web
+            {t('downloadPage.openWeb')}
           </a>
         </p>
       </div>

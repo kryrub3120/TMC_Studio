@@ -76,17 +76,13 @@ describe('t() keys used in apps/web/src', () => {
 /**
  * English words typed straight into aria-label, title or placeholder are read
  * out or shown in English to Polish and Spanish users. Use t('...') instead.
- * DownloadPage.tsx is still English-only as a whole page and is translated
- * separately.
  */
-const UNTRANSLATED_ALLOWED = new Set(['DownloadPage.tsx']);
-
 function hardcodedAttributes(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) {
       hardcodedAttributes(path, out);
-    } else if (/\.tsx$/.test(name) && !/\.test\.tsx$/.test(name) && !UNTRANSLATED_ALLOWED.has(name)) {
+    } else if (/\.tsx$/.test(name) && !/\.test\.tsx$/.test(name)) {
       for (const match of readFileSync(path, 'utf8').matchAll(/\b(?:aria-label|title|placeholder)="[A-Z][a-z][^"]*"/g)) {
         out.push(`${path}: ${match[0]}`);
       }
