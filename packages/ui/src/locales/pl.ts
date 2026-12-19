@@ -225,6 +225,7 @@ export const pl: Dictionary = {
   common: {
     mainNavigation: 'Główna nawigacja',
     productPages: 'Strony produktu',
+    backToSite: 'Powrót na stronę {{site}}',
     close: 'Zamknij',
     untitledBoard: 'Nowa tablica',
     saving: 'Zapisywanie…',

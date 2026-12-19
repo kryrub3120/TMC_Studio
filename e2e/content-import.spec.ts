@@ -99,12 +99,27 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
     }, USER)).toContain("R-001 Dziadek 4v2|exercise");
   });
 
+  test("a coach can go back to the drill page on Rondopedia", async ({ page }) => {
+    await serveContent(page, free);
+    await page.goto("/import/drill/r-001?lang=pl&utm_source=rondopedia.com", { referer: "https://rondopedia.com/pl/rondo/r-001/" });
+
+    await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");
+    const back = page.getByRole("link", { name: "Powrót na stronę Rondopedia" });
+    await expect(back).toHaveAttribute("href", "https://rondopedia.com/pl/rondo/r-001/");
+
+    await page.goto("/board");
+    await expect(page.getByTestId("content-site-return").first()).toHaveAttribute("href", "https://rondopedia.com/pl/rondo/r-001/");
+  });
+
   test("the exercise editor fits a 390 px phone without sideways scrolling", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await serveContent(page, free);
-    await page.goto("/import/drill/r-001?lang=pl&utm_source=rondopedia");
+    await page.goto("/import/drill/r-001?lang=pl&utm_source=rondopedia.com");
 
     await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");
+    await expect(page.getByTestId("content-site-return")).toBeVisible();
+    const header = await page.locator("header").first().evaluate((element) => element.scrollWidth - element.clientWidth);
+    expect(header).toBeLessThanOrEqual(0);
     const overflow = await page.evaluate(() => {
       const wide = [...document.querySelectorAll<HTMLElement>("main, main *")]
         .filter((element) => element.scrollWidth > element.clientWidth + 1 && getComputedStyle(element).overflowX !== "hidden"

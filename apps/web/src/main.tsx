@@ -8,6 +8,7 @@ import { UpdatePrompt } from "./components/UpdatePrompt";
 import { initializeMonitoring } from "./lib/monitoring";
 import { getPublicRoute, localizePublicPath } from "./seo/publicSeo";
 import { rememberLanguageFromUrl } from "./lib/languageFromUrl";
+import { rememberContentSiteReturn } from "./lib/contentSiteReturn";
 import "./index.css";
 
 const isTauri =
@@ -16,6 +17,7 @@ const Router = isTauri ? HashRouter : BrowserRouter;
 const publicRoute = isTauri ? null : getPublicRoute(window.location.pathname);
 // Links from the content sites carry ?lang=; a localized public path (/pl/...) still wins.
 const urlLanguage = isTauri ? null : rememberLanguageFromUrl(window.location.search);
+if (!isTauri) rememberContentSiteReturn(window.location.search, document.referrer, urlLanguage);
 
 void initializeMonitoring();
 
