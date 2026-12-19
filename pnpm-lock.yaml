@@ -25,8 +25,8 @@ importers:
         specifier: ^2.120.0
         version: 2.120.0
       '@types/node':
-        specifier: ^20.10.0
-        version: 20.19.27
+        specifier: ^26.6.12
+        version: 26.6.12
       '@typescript-eslint/eslint-plugin':
         specifier: ^6.19.0
         version: 6.21.0(@typescript-eslint/parser@6.21.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1)(typescript@5.9.3)
@@ -53,7 +53,7 @@ importers:
         version: 3.10.2
       stripe:
         specifier: ^20.1.2
-        version: 20.1.2(@types/node@20.19.27)
+        version: 20.1.2(@types/node@26.6.12)
       turbo:
         specifier: ^2.11.16
         version: 2.11.16
@@ -81,7 +81,7 @@ importers:
         version: 18.3.7(@types/react@18.3.27)
       '@vitejs/plugin-react':
         specifier: ^4.2.0
-        version: 4.7.0(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+        version: 4.7.0(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
       autoprefixer:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.35)
@@ -96,10 +96,10 @@ importers:
         version: 5.9.3
       vite:
         specifier: ^6.4.6
-        version: 6.4.6(@types/node@20.19.27)(jiti@1.21.7)
+        version: 6.4.6(@types/node@26.6.12)(jiti@1.21.7)
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@20.19.27)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
 
   apps/rondo:
     dependencies:
@@ -121,7 +121,7 @@ importers:
         version: 18.3.7(@types/react@18.3.27)
       '@vitejs/plugin-react':
         specifier: ^4.2.0
-        version: 4.7.0(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+        version: 4.7.0(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
       autoprefixer:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.35)
@@ -136,10 +136,10 @@ importers:
         version: 5.9.3
       vite:
         specifier: ^6.4.6
-        version: 6.4.6(@types/node@20.19.27)(jiti@1.21.7)
+        version: 6.4.6(@types/node@26.6.12)(jiti@1.21.7)
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@20.19.27)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
 
   apps/store:
     dependencies:
@@ -164,7 +164,7 @@ importers:
         version: 18.3.7(@types/react@18.3.27)
       '@vitejs/plugin-react':
         specifier: ^4.2.0
-        version: 4.7.0(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+        version: 4.7.0(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
       autoprefixer:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.35)
@@ -179,10 +179,10 @@ importers:
         version: 5.9.3
       vite:
         specifier: ^6.4.6
-        version: 6.4.6(@types/node@20.19.27)(jiti@1.21.7)
+        version: 6.4.6(@types/node@26.6.12)(jiti@1.21.7)
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@20.19.27)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
 
   apps/web:
     dependencies:
@@ -249,7 +249,7 @@ importers:
         version: 18.3.7(@types/react@18.3.27)
       '@vitejs/plugin-react':
         specifier: ^4.2.0
-        version: 4.7.0(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+        version: 4.7.0(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
       autoprefixer:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.35)
@@ -264,10 +264,10 @@ importers:
         version: 5.9.3
       vite:
         specifier: ^6.4.6
-        version: 6.4.6(@types/node@20.19.27)(jiti@1.21.7)
+        version: 6.4.6(@types/node@26.6.12)(jiti@1.21.7)
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@20.19.27)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
 
   packages/board:
     dependencies:
@@ -307,14 +307,14 @@ importers:
         version: link:../core
     devDependencies:
       '@types/node':
-        specifier: ^20.10.0
-        version: 20.19.27
+        specifier: ^26.6.12
+        version: 26.6.12
       typescript:
         specifier: ^5.3.0
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@20.19.27)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
 
   packages/content:
     devDependencies:
@@ -322,14 +322,14 @@ importers:
         specifier: ^2.120.0
         version: 2.120.0
       '@types/node':
-        specifier: ^20.10.0
-        version: 20.19.27
+        specifier: ^26.6.12
+        version: 26.6.12
       typescript:
         specifier: ^5.3.0
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@20.19.27)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
 
   packages/core:
     devDependencies:
@@ -338,7 +338,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@20.19.27)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
 
   packages/presets:
     dependencies:
@@ -403,7 +403,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@20.19.27)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
 
   packages/ui:
     dependencies:
@@ -446,14 +446,14 @@ importers:
         version: 7.0.3
     devDependencies:
       '@types/node':
-        specifier: ^20.10.0
-        version: 20.19.27
+        specifier: ^26.6.12
+        version: 26.6.12
       typescript:
         specifier: ^5.3.0
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@20.19.27)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
 
 packages:
 
@@ -1224,8 +1224,8 @@ packages:
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
 
-  '@types/node@20.19.27':
-    resolution: {integrity: sha512-N2clP5pJhB2YnZJ3PIHFk5RkygRX5WO/5f0WC08tp0wd+sv0rsJk3MqWn3CbNmT2J505a5336jaQj4ph1AdMug==}
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
   '@types/pako@2.0.4':
     resolution: {integrity: sha512-VWDCbrLeVXJM9fihYodcLiIv0ku+AlOa/TQ1SvYOaBuyrSKgEcro95LJyIsJ4vSo6BXIxOKxiJAat04CmST9Fw==}
@@ -2775,8 +2775,8 @@ packages:
     resolution: {integrity: sha512-nWJ91DjeOkej/TA8pXQ3myruKpKEYgqvpw9lz4OPHj/NWFNluYrjbz9j01CJ8yKQd2g4jFoOkINCTW2I5LEEyw==}
     engines: {node: '>= 0.4'}
 
-  undici-types@6.21.0:
-    resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
   update-browserslist-db@1.4.0:
     resolution: {integrity: sha512-WPJuOnjI9FWDct4fB+ej4Mz8opLaw5CDcZ2t44tFZ0vIQVYWzBhWR3mkixuUj/A7+vY4V9+ApOZ2YYLwdgq46w==}
@@ -3563,9 +3563,9 @@ snapshots:
 
   '@types/json-schema@7.0.15': {}
 
-  '@types/node@20.19.27':
+  '@types/node@26.6.12':
     dependencies:
-      undici-types: 6.21.0
+      undici-types: 8.9.0
 
   '@types/pako@2.0.4': {}
 
@@ -3573,7 +3573,7 @@ snapshots:
 
   '@types/qrcode@1.5.6':
     dependencies:
-      '@types/node': 20.19.27
+      '@types/node': 26.6.12
 
   '@types/raf@3.4.3':
     optional: true
@@ -3684,7 +3684,7 @@ snapshots:
 
   '@ungap/structured-clone@1.3.0': {}
 
-  '@vitejs/plugin-react@4.7.0(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))':
+  '@vitejs/plugin-react@4.7.0(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))':
     dependencies:
       '@babel/core': 7.29.20
       '@babel/plugin-transform-react-jsx-self': 7.27.1(@babel/core@7.29.20)
@@ -3692,7 +3692,7 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-beta.27
       '@types/babel__core': 7.20.5
       react-refresh: 0.17.0
-      vite: 6.4.6(@types/node@20.19.27)(jiti@1.21.7)
+      vite: 6.4.6(@types/node@26.6.12)(jiti@1.21.7)
     transitivePeerDependencies:
       - supports-color
 
@@ -3708,7 +3708,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 4.1.12(@types/node@20.19.27)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+      vitest: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -3719,13 +3719,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.1
 
-  '@vitest/mocker@4.1.12(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))':
+  '@vitest/mocker@4.1.12(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 6.4.6(@types/node@20.19.27)(jiti@1.21.7)
+      vite: 6.4.6(@types/node@26.6.12)(jiti@1.21.7)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -5273,11 +5273,11 @@ snapshots:
 
   strip-json-comments@3.1.1: {}
 
-  stripe@20.1.2(@types/node@20.19.27):
+  stripe@20.1.2(@types/node@26.6.12):
     dependencies:
       qs: 6.17.2
     optionalDependencies:
-      '@types/node': 20.19.27
+      '@types/node': 26.6.12
 
   sucrase@3.35.1:
     dependencies:
@@ -5421,7 +5421,7 @@ snapshots:
       has-symbols: 1.1.0
       which-boxed-primitive: 1.1.1
 
-  undici-types@6.21.0: {}
+  undici-types@8.9.0: {}
 
   update-browserslist-db@1.4.0(browserslist@4.29.6):
     dependencies:
@@ -5444,7 +5444,7 @@ snapshots:
       base64-arraybuffer: 1.0.2
     optional: true
 
-  vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7):
+  vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7):
     dependencies:
       esbuild: 0.25.12
       fdir: 6.5.0(picomatch@4.0.7)
@@ -5453,14 +5453,14 @@ snapshots:
       rollup: 4.71.1
       tinyglobby: 0.2.15
     optionalDependencies:
-      '@types/node': 20.19.27
+      '@types/node': 26.6.12
       fsevents: 2.3.3
       jiti: 1.21.7
 
-  vitest@4.1.12(@types/node@20.19.27)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7)):
+  vitest@4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@6.4.6(@types/node@20.19.27)(jiti@1.21.7))
+      '@vitest/mocker': 4.1.12(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -5477,10 +5477,10 @@ snapshots:
       tinyexec: 1.5.1
       tinyglobby: 0.2.15
       tinyrainbow: 3.2.1
-      vite: 6.4.6(@types/node@20.19.27)(jiti@1.21.7)
+      vite: 6.4.6(@types/node@26.6.12)(jiti@1.21.7)
       why-is-node-running: 2.3.0
     optionalDependencies:
-      '@types/node': 20.19.27
+      '@types/node': 26.6.12
       '@vitest/coverage-v8': 4.1.12(vitest@4.1.12)
     transitivePeerDependencies:
       - msw
