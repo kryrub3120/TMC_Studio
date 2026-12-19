@@ -313,3 +313,50 @@ for (const lang of ["pl", "en", "es"] as const) {
     });
   }
 }
+
+// R2: the home page highlights only a free rondo that fits the filters, and phones keep the
+// player count in view with age and goal behind one button.
+test("rondo home highlights a matching free rondo (R2)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  const drill = (id: string, title: string, players: number, access: string, weight: number) => ({
+    id, code: id, library: "rondo", slug: id, title, players, access, weight,
+    ages: ["u12_u13"], goal: "possession", extraGoals: [], labels: {}, related: [],
+  });
+  await page.route("**/data/index.pl.json", (r) =>
+    r.fulfill({ json: { drills: [
+      drill("r-big", "Big free rondo", 11, "free", 10),
+      drill("r-small", "Small free rondo", 5, "free", 1),
+      drill("r-locked", "Big premium rondo", 16, "premium", 20),
+    ], labels: {} } }),
+  );
+  await page.goto("http://127.0.0.1:4373/pl/");
+  await page.getByRole("button", { name: "Odrzucam", exact: true }).click();
+  const hero = page.locator(".kit-hero");
+  await expect(hero.getByText("Rondo tygodnia")).toBeVisible();
+  await expect(hero.getByRole("heading", { name: "Big free rondo" })).toBeVisible();
+
+  // Age and goal are folded on a phone, the player count is not.
+  const more = page.getByRole("button", { name: /Wiek i cel/ });
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await expect(hero.getByRole("button", { name: "U12–U13" })).toBeHidden();
+  await more.click();
+  await expect(hero.getByRole("button", { name: "U12–U13" })).toBeVisible();
+
+  await hero.getByRole("button", { name: "4–6" }).click();
+  await expect(page).toHaveURL(/players=4_6/);
+  await expect(hero.getByText("Najlepsze darmowe dopasowanie")).toBeVisible();
+  await expect(hero.getByRole("heading", { name: "Small free rondo" })).toBeVisible();
+
+  // 13+ only has a Premium rondo: nothing else is highlighted as if it matched.
+  await hero.getByRole("button", { name: "13 i więcej" }).click();
+  await expect(hero.getByRole("heading", { name: /free rondo/ })).toHaveCount(0);
+  await expect(page.locator("#results").getByText("Big premium rondo")).toBeVisible();
+
+  // Back restores the previous filter; reset clears everything.
+  await page.goBack();
+  await expect(page).toHaveURL(/players=4_6/);
+  await expect(hero.getByRole("heading", { name: "Small free rondo" })).toBeVisible();
+  await page.locator("#results").getByRole("button", { name: "Wyczyść filtry" }).click();
+  await expect(page).not.toHaveURL(/players=/);
+  await expect(hero.getByText("Rondo tygodnia")).toBeVisible();
+});
