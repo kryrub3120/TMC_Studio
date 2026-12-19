@@ -7,12 +7,15 @@ import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { UpdatePrompt } from "./components/UpdatePrompt";
 import { initializeMonitoring } from "./lib/monitoring";
 import { getPublicRoute, localizePublicPath } from "./seo/publicSeo";
+import { rememberLanguageFromUrl } from "./lib/languageFromUrl";
 import "./index.css";
 
 const isTauri =
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const Router = isTauri ? HashRouter : BrowserRouter;
 const publicRoute = isTauri ? null : getPublicRoute(window.location.pathname);
+// Links from the content sites carry ?lang=; a localized public path (/pl/...) still wins.
+const urlLanguage = isTauri ? null : rememberLanguageFromUrl(window.location.search);
 
 void initializeMonitoring();
 
@@ -29,7 +32,7 @@ const tree = (
   <React.StrictMode>
     <AppErrorBoundary>
       <LanguageProvider
-        initialLanguage={publicRoute?.language}
+        initialLanguage={publicRoute?.language ?? urlLanguage ?? undefined}
         onLanguageChange={isTauri ? undefined : handleLanguageChange}
       >
         <Router>
@@ -41,8 +44,15 @@ const tree = (
   </React.StrictMode>
 );
 
+// "Open TMC Studio" on a site links to /?lang=es: open the public page in that language.
+const localizedPath = publicRoute && urlLanguage && urlLanguage !== publicRoute.language
+  ? localizePublicPath(publicRoute.basePath, urlLanguage)
+  : null;
+
 const root = document.getElementById("root")!;
-if (publicRoute && root.hasChildNodes()) {
+if (localizedPath && localizedPath !== window.location.pathname) {
+  window.location.replace(localizedPath + window.location.search + window.location.hash);
+} else if (publicRoute && root.hasChildNodes()) {
   hydrateRoot(root, tree);
 } else {
   createRoot(root).render(tree);
