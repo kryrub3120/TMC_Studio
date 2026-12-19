@@ -429,7 +429,7 @@ export function LandingPage() {
       <header className="tmc-header sticky top-0 z-topbar border-b border-border bg-bg/80 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-4 py-3 md:px-8">
           <PublicBrand />
-          <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-8 md:flex" aria-label={t('common.mainNavigation')}>
             <a href="#features" className="text-sm font-medium text-muted hover:text-text">{t('landing.nav.features')}</a>
             <Link to="/pricing" className="text-sm font-medium text-muted hover:text-text">{t('landing.nav.pricing')}</Link>
           </nav>

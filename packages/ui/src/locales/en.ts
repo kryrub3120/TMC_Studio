@@ -221,6 +221,8 @@ export const en = {
   } },
   bugReport: { title: 'Report a bug', description: 'Describe a TMC Studio problem and help us improve the product.', community: 'TMC Studio grows together with the coaching community. Every clear report helps us improve the product faster for everyone.', titleLabel: 'Short problem title', descriptionLabel: 'What happened?', stepsLabel: 'How can we reproduce it?', expectedLabel: 'What should have happened?', emailLabel: 'Reply email (optional)', submit: 'Send report', sending: 'Sending…', sentTitle: 'Thank you for the report', sentBody: 'Your report reached the TMC Studio team. You are helping make the product better.', error: 'The report could not be sent. Try again or email support@tacticsmadeclear.store.' },
   common: {
+    mainNavigation: 'Main navigation',
+    productPages: 'Product pages',
     close: 'Close',
     saving: 'Saving…',
     loading: 'Loading…',
@@ -420,6 +422,8 @@ export const en = {
     message: 'You are offline — changes will sync when back online',
   },
   textEdit: {
+    bold: 'Bold (Ctrl+B)',
+    italic: 'Italic (Ctrl+I)',
     hint: 'Enter to save · Shift+Enter for a new line',
   },
   shortcutsHint: {
@@ -966,6 +970,7 @@ export const en = {
     },
   },
   pricing: {
+    billingCycle: 'Billing cycle',
     title: 'Choose how you want to use TMC Studio',
     subtitle: 'Start free. Upgrade only if you need more.',
     mostPopular: 'Most Popular',
@@ -1138,6 +1143,7 @@ export const en = {
     },
   },
   faq: {
+    clearSearch: 'Clear search',
     title: 'Help Center',
     subtitle: 'Find answers to common questions',
     search: 'Search help…',
@@ -2038,6 +2044,12 @@ export const en = {
     pl: 'Polski',
     en: 'English',
     es: 'Español',
+  },
+  errorBoundary: {
+    title: 'Something went wrong',
+    body: 'Reload the application to continue. Your last saved project remains available in your account.',
+    reload: 'Reload application',
+    contact: 'Contact support',
   },
   pageNotFound: {
     title: 'Page not found',
