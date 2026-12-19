@@ -1,11 +1,50 @@
-import type { ArrowElement, ArrowHead, PlayerElement, Position, TeamSettings } from '@tmc/core';
+import type { ArrowElement, ArrowHead, PlayerElement, PlayerOrientationSettings, Position, TeamSettings } from '@tmc/core';
 import { escapeXml, finite, paint } from './svg.js';
 
 function centeredText(label: string, x: number, y: number, size: number, color: string): string {
   return `<text x="${x}" y="${y + size * .35}" fill="${color}" font-size="${size}" font-weight="bold" text-anchor="middle">${escapeXml(label)}</text>`;
 }
 
-export function renderPlayer(player: PlayerElement, teams: TeamSettings | undefined, accent: string, economy = false): string {
+const f = (value: number) => Math.round(value * 100) / 100;
+
+/** Vision wedge (60°, 6 × radius) as drawn by PlayerNode in the editor. Facing: 0° = up. */
+function renderVision(radius: number, facing: number, fill: string): string {
+  const reach = radius * 6;
+  const point = (degrees: number) => {
+    const rad = ((degrees - 90) * Math.PI) / 180;
+    return `${f(Math.cos(rad) * reach)} ${f(Math.sin(rad) * reach)}`;
+  };
+  return `<path d="M0 0L${point(facing - 30)}A${f(reach)} ${f(reach)} 0 0 1 ${point(facing + 30)}Z" fill="${fill}" fill-opacity=".28" stroke="${fill}" stroke-width="${f(Math.max(1, radius * .08))}"/>`;
+}
+
+/** Arms opening towards the facing direction, same geometry as PlayerNode.renderArms. */
+function renderArms(radius: number, facing: number): string {
+  const rad = ((facing - 90) * Math.PI) / 180;
+  const [fX, fY] = [Math.cos(rad), Math.sin(rad)];
+  const [sX, sY] = [Math.cos(rad + Math.PI / 2), Math.sin(rad + Math.PI / 2)];
+  const shoulder = { x: fX * -radius * .05, y: fY * -radius * .05 };
+  const arm = (side: 1 | -1) => {
+    const sx = shoulder.x + side * sX * radius * .55;
+    const sy = shoulder.y + side * sY * radius * .55;
+    const hx = fX * radius * 1.2 + side * sX * radius * 1.45;
+    const hy = fY * radius * 1.2 + side * sY * radius * 1.45;
+    const mx = (sx + hx) / 2 + side * sX * radius * .12;
+    const my = (sy + hy) / 2 + side * sY * radius * .12;
+    return { d: `M${f(sx)} ${f(sy)}Q${f(mx)} ${f(my)} ${f(hx)} ${f(hy)}`, sx, sy };
+  };
+  const arms = [arm(-1), arm(1)];
+  const core = Math.max(5, radius * .31);
+  const highlight = Math.max(2, radius * .13);
+  return `<g fill="none" stroke-linecap="round">${arms.map(({ d }) => `<path d="${d}" stroke="#080f23" stroke-opacity=".72" stroke-width="${f(core)}"/><path d="${d}" stroke="#ffffff" stroke-opacity=".34" stroke-width="${f(highlight)}"/>`).join('')}</g>${arms.map(({ sx, sy }) => `<circle cx="${f(sx)}" cy="${f(sy)}" r="${f(Math.max(2.4, radius * .15))}" fill="#ffffff" fill-opacity=".72"/>`).join('')}`;
+}
+
+export function renderPlayer(
+  player: PlayerElement,
+  teams: TeamSettings | undefined,
+  accent: string,
+  economy = false,
+  orientation?: PlayerOrientationSettings,
+): string {
   const x = finite(player.position.x);
   const y = finite(player.position.y);
   const radius = finite(player.radius, 18);
@@ -22,7 +61,11 @@ export function renderPlayer(player: PlayerElement, teams: TeamSettings | undefi
     triangle: `<path d="M0 ${-radius} ${radius} ${radius} ${-radius} ${radius}Z"/>`,
     diamond: `<path d="M0 ${-radius} ${radius} 0 0 ${radius} ${-radius} 0Z"/>`,
   };
-  return `<g transform="translate(${x} ${y})" opacity="${finite(player.opacity, 1)}"><g fill="${fill}" stroke="${stroke}" stroke-width="3">${shapes[player.shape ?? 'circle']}</g>${label ? centeredText(label, 0, 0, finite(player.fontSize, radius), textColor) : ''}</g>`;
+  // Same switches as the editor: the document toggle, then per-player vision opt-out.
+  const facing = finite(player.orientation, 0);
+  const vision = orientation?.enabled && orientation.showVision && player.showVision !== false ? renderVision(radius, facing, fill) : '';
+  const arms = orientation?.enabled && orientation.showArms ? renderArms(radius, facing) : '';
+  return `<g transform="translate(${x} ${y})" opacity="${finite(player.opacity, 1)}">${vision}<g fill="${fill}" stroke="${stroke}" stroke-width="3">${shapes[player.shape ?? 'circle']}</g>${arms}${label ? centeredText(label, 0, 0, finite(player.fontSize, radius), textColor) : ''}</g>`;
 }
 
 function arrowHead(head: ArrowHead, tip: Position, from: Position, color: string, width: number): string {
@@ -40,6 +83,7 @@ export function renderArrow(arrow: ArrowElement, accent: string, economy = false
   const start = point(arrow.startPoint);
   const end = point(arrow.endPoint);
   const control = arrow.curveControl && point(arrow.curveControl);
+  // Editor conventions (ArrowNode): pass = solid line, run = dashed line.
   const pass = arrow.arrowType === 'pass';
   const color = economy ? '#525252' : pass ? '#ffffff' : paint(arrow.color, accent);
   const width = finite(arrow.strokeWidth, 4);
@@ -49,5 +93,5 @@ export function renderArrow(arrow: ArrowElement, accent: string, economy = false
   const number = arrow.showNumber !== false && arrow.number != null
     ? `<circle cx="${x}" cy="${y}" r="12" fill="#0b1220" stroke="#ffffff" stroke-width="2"/>${centeredText(String(arrow.number), x, y, 14, '#ffffff')}`
     : '';
-  return `<path d="M${start.x} ${start.y}${path}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"${pass ? ' stroke-dasharray="10 8"' : ''}/>${arrowHead(arrow.startHead ?? 'none', start, control ?? end, color, width)}${arrowHead(arrow.endHead ?? 'arrow', end, control ?? start, color, width)}${number}`;
+  return `<path d="M${start.x} ${start.y}${path}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"${arrow.arrowType === 'run' ? ' stroke-dasharray="12 7"' : ''}/>${arrowHead(arrow.startHead ?? 'none', start, control ?? end, color, width)}${arrowHead(arrow.endHead ?? 'arrow', end, control ?? start, color, width)}${number}`;
 }
