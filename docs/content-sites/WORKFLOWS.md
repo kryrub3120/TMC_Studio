@@ -113,6 +113,27 @@ Na telefonie ikona lupy w nagłówku podstrony biblioteki prowadzi do wyszukiwar
   `coaching_points`, `"steps":` …). Każde znalezisko = czerwony job. Lokalnie:
   `SUPABASE_URL=… SUPABASE_ANON_KEY=… node scripts/check-premium-leak.mjs`.
 
+### Strony główne: filtry i demo
+
+- **Rondopedia (R2, PR #139).** Bez filtrów wyróżnione jest „Rondo tygodnia”, czyli darmowe
+  rondo o najwyższej wadze. Przy filtrach wyróżnia się najlepsze darmowe rondo spośród wyników
+  („Najlepsze darmowe dopasowanie”). Gdy wśród wyników nie ma darmowego ronda, nic nie jest
+  wyróżnione. Na telefonie (< 640 px) liczba zawodników jest zawsze widoczna, a wiek i cel są
+  pod przyciskiem „Wiek i cel” z licznikiem aktywnych filtrów. Sekcja otwiera się sama, gdy
+  filtr wieku lub celu jest aktywny. Przy aktywnych filtrach obok sortowania jest „Wyczyść
+  filtry”. Filtry są w URL i działa Wstecz. Teksty są w `apps/rondo/src/site.ts`.
+- **Throwinpedia (T2, PR #141).** Mapa stref tylko filtruje listę (`?zone=` w URL,
+  `aria-pressed`, działa Wstecz). Przy wybranej strefie pojawia się „Wszystkie strefy”.
+  Linki do stron stref są osobną nawigacją pod mapą („Strony stref: …”).
+- **TMC Studio, tmcstudio.app (S2, PR #142).** Demo 4-3-3 w hero nie odtwarza się samo. Widz
+  przełącza fazy przyciskami Krok 1/2/3 albo włącza Odtwórz/Pauza (faza co 2,6 s). Timer jest
+  czyszczony przy pauzie, wyjściu ze strony i ukryciu karty. Przy `prefers-reduced-motion`
+  fazy zmieniają się bez przejść. Demo nie ładuje edytora i nie zapisuje projektu
+  w localStorage. Teksty `landing.hero.demo*` są w `packages/ui/src/locales`.
+
+Te zachowania sprawdzają testy `e2e/site-auth/journeys.spec.ts` (R2, T2)
+i `e2e/landing-demo.spec.ts` (S2).
+
 ## 4. Plan treningu, druk i „Otwórz w TMC Studio”
 
 - Throwinpedia → konto → plany → `/account/match-plans/new` lub `/account/match-plans/:id` (także /pl i /es).
