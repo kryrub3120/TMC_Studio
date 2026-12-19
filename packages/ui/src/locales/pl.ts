@@ -57,7 +57,8 @@ export const pl: Dictionary = {
         "exportPdf": "Eksport PDF",
         "seats": "Miejsca",
         "invite": "Zapraszanie członków",
-        "unlimited": "Bez limitu"
+        "unlimited": "Bez limitu",
+        "threePerType": "3 na rodzaj"
     },
     "vatNote": "Ceny dla konsumentów w UE zawierają VAT. Firmy z ważnym numerem VAT-UE są rozliczane w procedurze odwrotnego obciążenia.",
     "faq": {

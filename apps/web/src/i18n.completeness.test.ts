@@ -26,6 +26,9 @@ describe.each([
   ['pl', pl],
   ['es', es],
 ])('%s translations', (_lang, locale) => {
+  it('has pricingPage.matrix.threePerType key', () => {
+    expect(base.has('pricingPage.matrix.threePerType')).toBe(true);
+  });
   const translated = leaves(locale as unknown as Tree);
 
   it('have every English key', () => {
