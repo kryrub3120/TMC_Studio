@@ -2,6 +2,7 @@
  * BoardTopBarSection - TopBar wiring for BoardPage
  */
 
+import { ContentSiteReturnLink } from '../../components/ContentSiteReturnLink';
 import { TopBar, type ExportFormat } from '@tmc/ui';
 import type { ArrowType, EquipmentType, EquipmentVariant, ZoneShape, Team, PitchBoardPreset } from '@tmc/core';
 
@@ -91,6 +92,7 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
 
   return (
     <TopBar
+      leading={<ContentSiteReturnLink />}
       projectName={projectName}
       isSaved={isSaved}
       focusMode={focusMode}

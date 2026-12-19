@@ -99,6 +99,18 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
     }, USER)).toContain("R-001 Dziadek 4v2|exercise");
   });
 
+  test("a coach can go back to the drill page on Rondopedia", async ({ page }) => {
+    await serveContent(page, free);
+    await page.goto("/import/drill/r-001?lang=pl&utm_source=rondopedia.com", { referer: "https://rondopedia.com/pl/rondo/r-001/" });
+
+    await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");
+    const back = page.getByRole("link", { name: "Powrót na stronę Rondopedia" });
+    await expect(back).toHaveAttribute("href", "https://rondopedia.com/pl/rondo/r-001/");
+
+    await page.goto("/board");
+    await expect(page.getByTestId("content-site-return").first()).toHaveAttribute("href", "https://rondopedia.com/pl/rondo/r-001/");
+  });
+
   test("a Premium rondo without access does not create a project", async ({ page }) => {
     await serveContent(page, {
       ...free,

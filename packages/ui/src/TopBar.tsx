@@ -69,6 +69,8 @@ export interface TopBarProps {
   onDevLogin?: (tier: 'guest' | 'free' | 'pro' | 'team') => void;
   /** DEV-ONLY: see onDevLogin / useAuthStore.devClearData */
   onClearDevData?: () => void;
+  /** Optional element before the logo, e.g. a link back to the content site the coach came from. */
+  leading?: React.ReactNode;
 }
 
 /** Sun icon for light mode */
@@ -1144,6 +1146,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenSquadSettingsFromAccount,
   onDevLogin,
   onClearDevData,
+  leading,
 }) => {
   const { t } = useTranslation();
   const isMac = typeof navigator !== 'undefined' && navigator.platform.includes('Mac');
@@ -1185,6 +1188,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     <header className="h-12 shrink-0 px-2 sm:px-4 flex items-center justify-between bg-surface border-b border-border z-topbar">
       {/* Left: Logo + Project */}
       <div className="flex min-w-0 max-w-[42%] shrink items-center gap-2 sm:max-w-[38%] sm:gap-3 xl:max-w-none">
+        {leading}
         {/* Logo */}
         <div className="flex items-center gap-2">
           <div className="w-6 h-6 rounded-md bg-accent flex items-center justify-center">

@@ -8,6 +8,7 @@ import {
   type SquadPlayer,
 } from "@tmc/core";
 import { ProjectPreview, useTranslation, type ProjectItem } from "@tmc/ui";
+import { ContentSiteReturnLink } from "../../components/ContentSiteReturnLink";
 
 type SaveStatus = "idle" | "saving" | "saved" | "unsaved" | "offline" | "error";
 
@@ -67,6 +68,7 @@ function WorkspaceHeader({
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface px-2 sm:px-4 print:hidden">
+      <ContentSiteReturnLink />
       <button
         type="button"
         onClick={onBackToBoard}

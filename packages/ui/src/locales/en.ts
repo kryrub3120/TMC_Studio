@@ -223,6 +223,7 @@ export const en = {
   common: {
     mainNavigation: 'Main navigation',
     productPages: 'Product pages',
+    backToSite: 'Back to {{site}}',
     close: 'Close',
     saving: 'Saving…',
     loading: 'Loading…',
