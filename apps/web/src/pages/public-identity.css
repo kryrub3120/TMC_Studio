@@ -1,5 +1,13 @@
 @import '@fontsource/anton/400.css';
 
+/* Zastępczy font o szerokości Antona (zmierzone ~0,71 szerokości Arial dla nagłówków PL/EN/ES),
+   żeby nagłówek zawijał się tak samo przed i po załadowaniu Antona (bez przesunięcia układu, CLS). */
+@font-face {
+  font-family: 'Anton Fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 71%;
+}
+
 @media screen {
   .tmc-public {
     --color-bg: #101d26;
@@ -22,7 +30,7 @@
   }
 
   .tmc-public .tmc-display {
-    font-family: 'Anton', Impact, 'Arial Narrow', sans-serif;
+    font-family: 'Anton', 'Anton Fallback', sans-serif;
     font-weight: 400;
     letter-spacing: 0.01em;
     line-height: 1.08;

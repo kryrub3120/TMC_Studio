@@ -1,6 +1,6 @@
 # S1 — Zryw na publicznych stronach TMC Studio
 
-**Odbiór częściowy.** Gałąź `agent/codex/S1-studio`, baza i HEAD `7d43407735135afc33b5d286ba8b3f11f83078ca`. Zmiany w worktree. Sandbox odmówił utworzenia `index.lock` przy `git add`. Brak commitu, pushowania i PR.
+Gałąź `agent/codex/S1-studio` (PR #137), baza `7d43407`. Kod: Codex przez `scripts/agents/dispatch.sh`; commit, zrzuty, pomiary i poprawka CLS: Claude (2026-12-19).
 
 ## Zakres
 
@@ -22,6 +22,22 @@ A2 jest na origin/main (historia brand/zryw obejmuje c0c9fa6). Nagłówek i stop
 | /board | 384 | 0,000094 | 48 296 | 523 047 | brak pomiaru |
 
 Chrome i Chromium zakończyły pracę przy starcie w sandboxie. Do powtórzenia [procedura A1](A1-baseline.md) na Vite preview, pięć zimnych wejść EN 1440 × 900 na trasę, mediana, PNG PL do `docs/identity/s1/`. Do potwierdzenia CLS / ≤ 0,05, identyczny obraz /board i transfer fontów 48 296 B. Brak oceny 360 px PL/ES i pełnej matrycy urządzeń, zgody, klawiatury, edycji, zapisu i eksportu z §5.
+
+## Zrzuty i pomiary po S1 (Claude, 2026-12-19)
+
+Build `pnpm turbo run build --filter=@tmc/web...`, `vite preview`, Chromium z Playwright, PL, bez zgody na cookies (baner widoczny).
+PNG w `docs/identity/s1/`: `studio-{start,pricing,privacy,board}-pl-{1440,390}.png`.
+
+| Trasa | CLS main | CLS S1 (Codex) | CLS S1 po poprawce | Pliki Antona |
+| --- | ---: | ---: | ---: | ---: |
+| /pl/ 1440 | 0 | 0,0104 | 0,0027 | 2 (latin, latin-ext) |
+| /pl/ 390 | 0 | 0,0926 | 0,0018 | 2 |
+| /pl/pricing 1440 / 390 | 0 / 0 | 0,0003 / 0 | ≤ 0,0003 | 2 |
+| /board 1440 / 390 | 0,1007 / 0,2063 | bez zmian | bez zmian | 0 |
+
+Przyczyna CLS 0,09 na telefonie: nagłówek w foncie zastępczym (Impact nie istnieje na Linux/Android) zawijał się w 3 wiersze, po załadowaniu Antona w 2. Poprawka: `@font-face 'Anton Fallback'` = lokalny Arial/Helvetica/Roboto z `size-adjust: 71%` (zmierzony stosunek szerokości Anton/Arial dla nagłówków PL/EN/ES 0,69–0,73), więc zawijanie jest takie samo przed i po foncie. `/board` nie pobiera Antona; CLS `/board` jest taki sam jak na main (nie zależy od S1).
+
+Poza zakresem S1 (błąd z main): w tabeli cennika komórka „Darmowy / Projekty” pokazuje klucz `pricingPage.matrix.threePerType` — klucz istnieje w innej sekcji locales.
 
 ## Testy i kontrola A0 §6
 
