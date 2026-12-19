@@ -119,12 +119,19 @@ export function savePendingContentImport(
 export function takePendingContentImport(
   storage: Storage | undefined = globalThis.localStorage,
   now: number = Date.now(),
+  expected?: ContentImportRequest,
 ): ContentImportRequest | null {
   try {
     const raw = storage?.getItem(PENDING_KEY) ?? null;
-    storage?.removeItem(PENDING_KEY);
     if (!raw) return null;
     const value = JSON.parse(raw) as ContentImportRequest & { savedAt?: number };
+    // A modal in an older tab must not discard a newer request from another tab.
+    if (expected) {
+      if (value.language !== expected.language || (expected.kind === 'drill'
+        ? value.kind !== 'drill' || value.code !== expected.code
+        : value.kind !== 'plan' || value.id !== expected.id)) return null;
+    }
+    storage?.removeItem(PENDING_KEY);
     if (typeof value.savedAt !== 'number' || now - value.savedAt > PENDING_CONTENT_IMPORT_TTL_MS || value.savedAt > now) return null;
     const path = value.kind === 'plan' ? `/import/plan/${value.id}` : `/import/drill/${value.code}`;
     return parseContentImportPath(path, `?lang=${value.language}`);

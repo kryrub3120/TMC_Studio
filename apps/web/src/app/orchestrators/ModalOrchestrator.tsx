@@ -57,6 +57,7 @@ interface ModalOrchestratorProps {
   limitReachedType: 'guest-step' | 'guest-project' | 'free-step' | 'free-project';
   limitCountCurrent: number;
   limitCountMax: number;
+  onReplaceGuestBoard?: () => void;
   onCloseLimitReachedModal: () => void;
   onOpenPricingModal: () => void;
   
@@ -225,6 +226,7 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
           props.onCloseLimitReachedModal();
           props.onOpenPricingModal();
         }}
+        onReplaceGuestBoard={props.onReplaceGuestBoard}
         onClose={props.onCloseLimitReachedModal}
         onSeePlans={() => {
           props.onCloseLimitReachedModal();

@@ -11,8 +11,9 @@
  */
 
 import { logger } from '../lib/logger';
-import type { ProjectSeed } from '../lib/contentImport';
-import { useCallback, useState, useEffect } from 'react';
+import { savePendingContentImport } from '../lib/contentImport';
+import { checkProjectCreation, type ProjectImport } from '../lib/projectImport';
+import { useCallback, useState, useEffect, useRef } from 'react';
 import { useTranslation } from '@tmc/ui';
 import {
   DEFAULT_EXERCISE_DETAILS,
@@ -46,7 +47,7 @@ import {
 
 export interface UseProjectsControllerParams {
   isDrawerOpen: boolean;
-  onOpenLimitModal: (type: 'guest-project' | 'free-project', current: number, max: number) => void;
+  onOpenLimitModal: (type: 'guest-project' | 'free-project', current: number, max: number, content?: ProjectImport) => void;
   onCloseDrawer: () => void;
 }
 
@@ -58,7 +59,8 @@ export interface ProjectsController {
   // Project operations
   openDrawer: () => void;
   selectProject: (id: string) => Promise<void>;
-  createProject: (type?: ProjectType, sourceGraphicProjectId?: string, seed?: ProjectSeed) => Promise<void>;
+  hasProjectSpace: (type: ProjectType) => boolean;
+  createProject: (type?: ProjectType, sourceGraphicProjectId?: string, content?: ProjectImport) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
   deleteProjects: (ids: string[]) => Promise<void>;
   duplicateProject: (id: string) => Promise<void>;
@@ -110,7 +112,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   const coachingProfile = useUIStore((s) => s.coachingProfile);
   
   // Entitlements
-  const { can } = useEntitlements();
+  const { can, plan } = useEntitlements();
   
   /**
    * Fetch folders from database
@@ -163,43 +165,31 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     }
   }, [clearAutoSaveTimer, cloudProjectId, isDirty, loadFromCloud, onCloseDrawer, saveToCloud, showToast, t]);
   
-  /**
-   * Create a new project with entitlement checks
-   */
-  const createProject = useCallback(async (type: ProjectType = 'graphic', sourceGraphicProjectId?: string, seed?: ProjectSeed) => {
-    // Calculate current project count
-    let projectCount = 0;
-    
-    if (authIsAuthenticated) {
-      // Free includes three items of each library type, rather than three total.
-      projectCount = cloudProjects.filter((project) => (project.document.projectType ?? 'graphic') === type).length;
-      if (!cloudProjectId && (boardDoc.projectType ?? 'graphic') === type) {
-        projectCount += 1;
-      }
-    } else {
-      // Guests have one local project once they edited the board. The untouched
-      // demo board is never stored locally, so it does not use up the limit (G1).
-      projectCount = hasLocalStorageDocument() || isDirty ? 1 : 0;
+  const deletedActiveId = useRef<string | null>(null);
+  const countProjects = useCallback((type: ProjectType) => {
+    // An untouched demo board does not use the guest slot.
+    if (!authIsAuthenticated) return hasLocalStorageDocument() || isDirty ? 1 : 0;
+    const saved = cloudProjects.filter((project) => (project.document.projectType ?? 'graphic') === type).length;
+    return saved + Number(!cloudProjectId && (boardDoc.projectType ?? 'graphic') === type);
+  }, [authIsAuthenticated, isDirty, cloudProjects, cloudProjectId, boardDoc.projectType]);
+
+  const hasProjectSpace = (type: ProjectType) =>
+    can('createProject', { projectCount: countProjects(type) }) !== 'hard-block';
+
+  const createProject = useCallback(async (type: ProjectType = 'graphic', sourceGraphicProjectId?: string, content?: ProjectImport) => {
+    const seed = content?.seed;
+    const projectCount = countProjects(type);
+    const canCreate = checkProjectCreation(plan, projectCount, content);
+    if (canCreate === 'cancel') {
+      showToast(t('contentImport.failed'));
+      return;
+    }
+    if (canCreate === 'hard-block') {
+      onCloseDrawer();
+      onOpenLimitModal(authIsAuthenticated ? 'free-project' : 'guest-project', projectCount, authIsAuthenticated ? 3 : 1, content);
+      return;
     }
 
-    // Check entitlements
-    const canCreate = can('createProject', { projectCount });
-    
-    // Guest: block only at the limit (prompt to sign up). Below it can() answers
-    // 'soft-prompt', which used to block a fresh guest at 0 / 1 (G1).
-    if (!authIsAuthenticated && canCreate === 'hard-block') {
-      onCloseDrawer();
-      onOpenLimitModal('guest-project', projectCount, 1);
-      return;
-    }
-    
-    // Free: hard-block at limit (show pricing modal)
-    if (authIsAuthenticated && !authIsPro && canCreate === 'hard-block') {
-      onCloseDrawer();
-      onOpenLimitModal('free-project', projectCount, 3);
-      return;
-    }
-    
     // Free: soft-prompt at approaching limit
     if (authIsAuthenticated && !authIsPro && canCreate === 'soft-prompt') {
       showToast(t('projectToast.limitFree', { count: projectCount + 1 }));
@@ -207,9 +197,18 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
 
     // Flush the current editor before switching documents. This also prevents
     // exercise/session metadata typed immediately before creation from being lost.
-    if (authIsAuthenticated && cloudProjectId) {
+    if (authIsAuthenticated && (cloudProjectId || (content && isDirty))) {
       clearAutoSaveTimer();
-      await saveToCloud();
+      // The guest board may still be awaiting its first autosave after sign-in.
+      // Conversely, saving a just-deleted active project would recreate it.
+      if (!content || !cloudProjectId || cloudProjectId !== deletedActiveId.current) {
+        const saved = await saveToCloud();
+        if (content && !saved) {
+          savePendingContentImport(content.request);
+          showToast(t('projectToast.saveCloudFailed'));
+          return;
+        }
+      }
     }
 
     const sourceGraphicRecord = sourceGraphicProjectId
@@ -316,13 +315,14 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     // project may accidentally reuse the previous id.
     onCloseDrawer();
   }, [
-    can,
+    countProjects,
+    isDirty,
+    plan,
     authIsAuthenticated,
     authIsPro,
     cloudProjects,
     cloudProjectId,
     clearAutoSaveTimer,
-    isDirty,
     markDirty,
     boardDoc,
     coachingProfile,
@@ -424,6 +424,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     await preserveSessionPreviews([id]);
     const success = await deleteProjectApi(id);
     if (success) {
+      if (id === useBoardStore.getState().cloudProjectId) deletedActiveId.current = id;
       await fetchCloudProjects();
       showToast(t('projectToast.deleted'));
     } else {
@@ -436,6 +437,8 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     if (uniqueIds.length === 0) return;
     await preserveSessionPreviews(uniqueIds);
     const results = await Promise.all(uniqueIds.map((id) => deleteProjectApi(id)));
+    const activeId = useBoardStore.getState().cloudProjectId;
+    if (activeId && results[uniqueIds.indexOf(activeId)]) deletedActiveId.current = activeId;
     await fetchCloudProjects();
     const deletedCount = results.filter(Boolean).length;
     showToast(
@@ -701,6 +704,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     // Project operations
     openDrawer,
     selectProject,
+    hasProjectSpace,
     createProject,
     deleteProject,
     deleteProjects,
