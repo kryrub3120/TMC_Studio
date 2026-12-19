@@ -313,3 +313,46 @@ for (const lang of ["pl", "en", "es"] as const) {
     });
   }
 }
+
+// T2: zone buttons on the map filter the results; zone pages are separate links.
+test("throwin home separates zone filters from zone pages (T2)", async ({ page }) => {
+  const drill = (id: string, title: string, zone: string) => ({
+    id, code: id, library: "throwin", slug: id, title, zone, access: "free", weight: 1,
+    goal: "possession", type: "short_back", extraGoals: [], ages: [], labels: {}, related: [],
+  });
+  await page.route("**/data/index.pl.json", (r) =>
+    r.fulfill({ json: { drills: [drill("a-high", "High throw", "high"), drill("a-low", "Low throw", "low")], labels: {} } }),
+  );
+  await page.goto("http://127.0.0.1:4374/pl/");
+  await page.getByRole("button", { name: "Odrzucam", exact: true }).click();
+  const map = page.locator("#throwin-zones");
+  const results = page.locator("#results");
+  const high = map.getByRole("button", { name: /^Wysoka/ });
+  await expect(high).toHaveAttribute("aria-pressed", "false");
+
+  // Keyboard: focus the zone and press Enter to filter.
+  await high.focus();
+  await page.keyboard.press("Enter");
+  await expect(high).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/zone=high/);
+  await expect(results.getByText("High throw")).toBeVisible();
+  await expect(results.getByText("Low throw")).toHaveCount(0);
+
+  // A second zone replaces the first; Back returns to it.
+  await map.getByRole("button", { name: /^Niska/ }).click();
+  await expect(page).toHaveURL(/zone=low/);
+  await page.goBack();
+  await expect(page).toHaveURL(/zone=high/);
+  await expect(high).toHaveAttribute("aria-pressed", "true");
+
+  // Clearing the zone shows everything again.
+  await map.getByRole("button", { name: "Wszystkie strefy" }).click();
+  await expect(page).not.toHaveURL(/zone=/);
+  await expect(high).toHaveAttribute("aria-pressed", "false");
+  await expect(results.getByText("Low throw")).toBeVisible();
+
+  // Zone pages are links, not filter buttons.
+  const pages = map.getByRole("navigation", { name: "Strony stref:" });
+  await expect(pages.getByRole("link", { name: /Wysoka/ })).toHaveAttribute("href", /\/pl\/strefy\/wysoka\/?$|\/zones\/high/);
+  await expect(pages.getByRole("button")).toHaveCount(0);
+});

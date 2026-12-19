@@ -703,7 +703,7 @@ export const homeCopy = {
     matching: 'Matching routines', loading: 'Loading throw-in routines…',
     empty: 'The first routines will appear here after publication.', noMatches: 'No routines match your filters.',
     error: 'Could not load the throw-in library.', retry: 'Try again', clear: 'Clear filters',
-    players: 'players', blog: 'Blog', premium: 'Premium', zones: 'Zones',
+    players: 'players', blog: 'Blog', premium: 'Premium', zones: 'Zones', allZones: 'All zones', zonePages: 'Zone pages:',
     guideTitle: 'From the touchline to goal in three steps',
     guide: [
       ['Pick a zone and goal', 'Choose what you want to achieve from that part of the pitch.'],
@@ -725,7 +725,7 @@ export const homeCopy = {
     matching: 'Pasujące schematy', loading: 'Wczytywanie schematów…',
     empty: 'Pierwsze schematy pojawią się tutaj po publikacji.', noMatches: 'Żaden schemat nie pasuje do tych filtrów.',
     error: 'Nie udało się wczytać biblioteki autów.', retry: 'Spróbuj ponownie', clear: 'Wyczyść filtry',
-    players: 'zawodników', blog: 'Blog', premium: 'Premium', zones: 'Strefy',
+    players: 'zawodników', blog: 'Blog', premium: 'Premium', zones: 'Strefy', allZones: 'Wszystkie strefy', zonePages: 'Strony stref:',
     guideTitle: 'Od schematu do bramki w trzech krokach',
     guide: [
       ['Wybierz strefę i cel', 'Zdecyduj, co chcesz osiągnąć w tej części boiska.'],
@@ -747,7 +747,7 @@ export const homeCopy = {
     matching: 'Jugadas que coinciden', loading: 'Cargando jugadas…',
     empty: 'Las primeras jugadas aparecerán aquí tras su publicación.', noMatches: 'Ninguna jugada coincide con estos filtros.',
     error: 'No se pudo cargar la biblioteca.', retry: 'Reintentar', clear: 'Limpiar filtros',
-    players: 'jugadores', blog: 'Blog', premium: 'Premium', zones: 'Zonas',
+    players: 'jugadores', blog: 'Blog', premium: 'Premium', zones: 'Zonas', allZones: 'Todas las zonas', zonePages: 'Páginas de zonas:',
     guideTitle: 'De la banda a la portería en tres pasos',
     guide: [
       ['Elige la zona y el objetivo', 'Decide qué quieres conseguir desde esa parte del campo.'],
