@@ -145,6 +145,8 @@ i `e2e/landing-demo.spec.ts` (S2).
 - **Ćwiczenie → TMC Studio**: przycisk prowadzi na `https://tmcstudio.app/import/drill/<KOD>?lang=..&utm_source=<domena>`.
   TMC Studio czyta ćwiczenie z Supabase (`apps/web/src/lib/contentImport.ts`) i tworzy
   **projekt ćwiczenia** z opisem, czasem, organizacją, wskazówkami, progresjami i diagramem.
+  Edytor pomija „Szybki start”, dopasowuje podgląd do elementów diagramu i pokazuje
+  orientację zawodników zgodnie z dokumentem. „Rysuj na tablicy” otwiera diagram ćwiczenia.
   Darmowe ćwiczenie otwiera się także gościowi (zapis lokalny). Premium bez dostępu daje komunikat.
 - **Plan treningu → TMC Studio**: `https://tmcstudio.app/import/plan/<uuid>` tworzy **sesję**
   z blokami planu (czas, notatki, podglądy diagramów). Plan jest prywatny, więc gość
