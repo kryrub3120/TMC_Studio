@@ -23,6 +23,9 @@ import { AppShell } from './app/AppShell';
  * - Steps bar
  * - Command palette
  */
+import { useLanguageFromUrl } from './hooks/useLanguageFromUrl';
+
 export default function App() {
+  useLanguageFromUrl();
   return <AppShell />;
 }
