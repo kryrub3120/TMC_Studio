@@ -28,6 +28,7 @@ import {
   getPreferences,
   updatePreferences,
   resetPasswordForEmail as supabaseResetPasswordForEmail,
+  signInWithEmailLink as supabaseSignInWithEmailLink,
   resendConfirmationEmail as supabaseResendConfirmation,
   supabase,
   type User,
@@ -52,6 +53,7 @@ interface AuthState {
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   sendResetLink: (email: string) => Promise<void>;
+  sendSignInLink: (email: string) => Promise<void>;
   resendConfirmation: (email: string) => Promise<void>;
   clearError: () => void;
   /** DEV-ONLY: instantly "log in" as a fake user with the given plan,
@@ -824,6 +826,26 @@ export const useAuthStore = create<AuthState>()(
           // Don't clear the form state — let the modal show success message
         } catch (error) {
           const message = error instanceof Error ? error.message : 'Failed to send reset link';
+          set({ isLoading: false, error: message });
+          throw error;
+        }
+      },
+
+      // Send a one-time sign-in link (accounts from the content sites have no password)
+      sendSignInLink: async (email: string) => {
+        if (!isSupabaseEnabled()) {
+          set({ error: 'auth.errorOfflineMode' });
+          // Throw so the modal does not report a link that was never sent.
+          throw new Error('auth.errorOfflineMode');
+        }
+
+        set({ isLoading: true, error: null });
+
+        try {
+          await supabaseSignInWithEmailLink(email);
+          set({ isLoading: false });
+        } catch (error) {
+          const message = error instanceof Error ? error.message : 'Failed to send sign-in link';
           set({ isLoading: false, error: message });
           throw error;
         }

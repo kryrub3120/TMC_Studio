@@ -568,6 +568,11 @@ export const es: Dictionary = {
     commandPalette: 'Paleta de comandos',
   },
   auth: {
+    useSignInLink: 'Envíame un enlace de acceso',
+    signInLinkTitle: 'Acceder con un enlace',
+    signInLinkSubtitle: 'Te enviaremos un enlace de un solo uso. Úsalo si creaste tu cuenta en Rondopedia o Throwinpedia.',
+    sendSignInLink: 'Enviar enlace',
+    signInLinkSent: 'Revisa tu correo: te enviamos un enlace de acceso. Ábrelo en este navegador.',
     continueFree: 'Continuar gratis',
     resetPassword: 'Restablecer contraseña',
     signInSubtitle: 'Inicia sesión para guardar tu trabajo y desbloquear el plan Free.',

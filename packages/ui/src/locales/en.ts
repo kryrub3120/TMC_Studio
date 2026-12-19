@@ -764,6 +764,11 @@ export const en = {
     commandPalette: 'Command Palette',
   },
   auth: {
+    useSignInLink: 'Email me a sign-in link',
+    signInLinkTitle: 'Sign in with a link',
+    signInLinkSubtitle: "We'll email you a one-time link. Use it if you created your account on Rondopedia or Throwinpedia.",
+    sendSignInLink: 'Send sign-in link',
+    signInLinkSent: 'Check your inbox: we sent a sign-in link. Open it in this browser.',
     continueFree: 'Continue for free',
     resetPassword: 'Reset Password',
     signInSubtitle: 'Sign in to save your work and unlock the Free plan.',
