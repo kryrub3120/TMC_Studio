@@ -387,6 +387,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
 }) => {
   const { t } = useTranslation();
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [measured, setMeasured] = useState(false);
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
   const [tooltipSize, setTooltipSize] = useState({ width: 360, height: 300 });
   const [targetRect, setTargetRect] = useState<TourRect | null>(null);
@@ -415,6 +416,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
     const tooltipW = Math.min(compact ? 320 : 380, vw - 24);
     const tooltipH = tooltipRef.current?.offsetHeight ?? 300;
 
+    setMeasured(true);
     setTooltipSize({ width: tooltipW, height: tooltipH });
 
     if (!rect) {
@@ -500,7 +502,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
   // Reveal the real element this step describes (open Inspector, expand Squad
   // Bench, grow the animation bar…) then re-measure as the panel animates open.
   // No auto-advance: the coach drives the tour at their own pace (Next / →).
-  useEffect(() => {
+  React.useLayoutEffect(() => {
     if (!isVisible) return;
     const step = steps[currentStepIndex];
     if (!step) return;
@@ -517,15 +519,17 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
     if (isVisible) {
       setCurrentStepIndex(0);
     } else {
+      setMeasured(false);
       clearSettle();
     }
   }, [clearSettle, isVisible]);
 
-  useEffect(() => {
-    if (!isVisible) return;
-    const frame = requestAnimationFrame(repositionTooltip);
-    return () => cancelAnimationFrame(frame);
-  }, [currentStepIndex, isVisible, repositionTooltip]);
+  // The target replaces StepDemo and the viewport sets the card width.
+  // Measure the resulting height before revealing the first positioned frame.
+  const hasTarget = targetRect !== null;
+  React.useLayoutEffect(() => {
+    if (isVisible && measured) repositionTooltip();
+  }, [hasTarget, tooltipSize.width, measured, isVisible, repositionTooltip]);
 
   const handleSkip = useCallback(() => {
     clearSettle();
@@ -649,8 +653,10 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
         ref={tooltipRef}
         className="pointer-events-auto absolute"
         style={{
-          top: tooltipPosition.top,
-          left: tooltipPosition.left,
+          visibility: measured ? 'visible' : 'hidden',
+          top: 0,
+          left: 0,
+          transform: `translate(${tooltipPosition.left}px, ${tooltipPosition.top}px)`,
           width: tooltipSize.width,
         }}
         role="dialog"
