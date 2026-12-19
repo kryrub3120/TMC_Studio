@@ -154,5 +154,5 @@ test("a guest opening a training plan is asked to sign in", async ({ page }) => 
   await page.goto("/import/plan/22222222-2222-4222-8222-222222222222?lang=pl");
   await expect(page.getByText("Zaloguj się w TMC Studio tym samym kontem, żeby otworzyć plan treningu.")).toBeVisible();
   await expect(page).toHaveURL(/\/board$/);
-  expect(await page.evaluate(() => sessionStorage.getItem("tmc-content-import"))).toContain("22222222-2222-4222-8222-222222222222");
+  expect(await page.evaluate(() => localStorage.getItem("tmc-content-import"))).toContain("22222222-2222-4222-8222-222222222222");
 });

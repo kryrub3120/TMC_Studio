@@ -87,3 +87,27 @@ test.describe('Authentication — Dev Login Flow', () => {
     await expect(page.locator('header, nav, [class*="topbar"], [class*="top-bar"], #root').first()).toBeVisible({ timeout: 5000 });
   });
 });
+
+test('a coach without a password can ask for a sign-in link', async ({ page }) => {
+  // Accounts created on Rondopedia / Throwinpedia sign in with an e-mail link only.
+  // E2E runs without Supabase, so the request itself is covered by supabaseEmailLink.test.ts;
+  // here the modal offers the link, asks only for the e-mail and never fakes success.
+  await page.addInitScript(() => {
+    localStorage.setItem('tmc-language', 'en');
+    localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' }));
+    localStorage.setItem('tmc-ui-settings', JSON.stringify({ state: { tutorialCompleted: true, clubWelcomeSeen: true }, version: 0 }));
+  });
+
+  await page.goto('/board');
+  await page.getByRole('button', { name: 'Sign In' }).first().click();
+  await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in with a link' })).toBeVisible();
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await page.getByPlaceholder('you@example.com').fill('coach@example.com');
+  await page.getByRole('button', { name: 'Send sign-in link' }).click();
+
+  await expect(page.getByText('Authentication is not available in offline mode')).toBeVisible();
+  await expect(page.getByText('Check your inbox: we sent a sign-in link. Open it in this browser.')).toHaveCount(0);
+  await page.getByRole('button', { name: /Back to sign in/i }).click();
+  await expect(page.getByRole('button', { name: 'Email me a sign-in link' })).toBeVisible();
+});

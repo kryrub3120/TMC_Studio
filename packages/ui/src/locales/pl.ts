@@ -568,6 +568,11 @@ export const pl: Dictionary = {
     commandPalette: 'Paleta poleceń',
   },
   auth: {
+    useSignInLink: 'Wyślij mi link do logowania',
+    signInLinkTitle: 'Logowanie linkiem',
+    signInLinkSubtitle: 'Wyślemy Ci jednorazowy link. Użyj go, jeśli Twoje konto powstało na Rondopedii lub Throwinpedii.',
+    sendSignInLink: 'Wyślij link',
+    signInLinkSent: 'Sprawdź skrzynkę: wysłaliśmy link do logowania. Otwórz go w tej przeglądarce.',
     continueFree: 'Kontynuuj za darmo',
     resetPassword: 'Reset hasła',
     signInSubtitle: 'Zaloguj się, aby zapisywać pracę i odblokować plan Free.',

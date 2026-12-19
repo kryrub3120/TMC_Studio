@@ -96,21 +96,36 @@ export function parseContentImportPath(pathname: string, search: string): Conten
   return DRILL_CODE.test(value) ? { kind: 'drill', code: value.toUpperCase(), language } : null;
 }
 
-/** Keeps a request that needs a signed-in account across the sign-in (including the Google redirect). */
-export function savePendingContentImport(request: ContentImportRequest, storage: Storage | undefined = globalThis.sessionStorage): void {
+/** How long a request waits for the sign-in (the e-mail link opens a new tab). */
+export const PENDING_CONTENT_IMPORT_TTL_MS = 60 * 60 * 1000;
+
+/**
+ * Keeps a request that needs a signed-in account across the sign-in: the Google
+ * redirect, and the e-mail sign-in link that opens in a new tab. localStorage is
+ * shared between tabs; the request expires after an hour.
+ */
+export function savePendingContentImport(
+  request: ContentImportRequest,
+  storage: Storage | undefined = globalThis.localStorage,
+  now: number = Date.now(),
+): void {
   try {
-    storage?.setItem(PENDING_KEY, JSON.stringify(request));
+    storage?.setItem(PENDING_KEY, JSON.stringify({ ...request, savedAt: now }));
   } catch {
     // Private mode: the user opens the link again after signing in.
   }
 }
 
-export function takePendingContentImport(storage: Storage | undefined = globalThis.sessionStorage): ContentImportRequest | null {
+export function takePendingContentImport(
+  storage: Storage | undefined = globalThis.localStorage,
+  now: number = Date.now(),
+): ContentImportRequest | null {
   try {
     const raw = storage?.getItem(PENDING_KEY) ?? null;
     storage?.removeItem(PENDING_KEY);
     if (!raw) return null;
-    const value = JSON.parse(raw) as ContentImportRequest;
+    const value = JSON.parse(raw) as ContentImportRequest & { savedAt?: number };
+    if (typeof value.savedAt !== 'number' || now - value.savedAt > PENDING_CONTENT_IMPORT_TTL_MS || value.savedAt > now) return null;
     const path = value.kind === 'plan' ? `/import/plan/${value.id}` : `/import/drill/${value.code}`;
     return parseContentImportPath(path, `?lang=${value.language}`);
   } catch {

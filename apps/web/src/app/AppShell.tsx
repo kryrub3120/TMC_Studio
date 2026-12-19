@@ -139,6 +139,7 @@ export function AppShell() {
   const signUp = useAuthStore((s) => s.signUp);
   const signInWithGoogle = useAuthStore((s) => s.signInWithGoogle);
   const sendResetLink = useAuthStore((s) => s.sendResetLink);
+  const sendSignInLink = useAuthStore((s) => s.sendSignInLink);
   const resendConfirmation = useAuthStore((s) => s.resendConfirmation);
   const clearAuthError = useAuthStore((s) => s.clearError);
   // DEV-ONLY: see useAuthStore.devLogin
@@ -760,6 +761,7 @@ export function AppShell() {
           }
         }}
         onSendResetLink={sendResetLink}
+        onSendSignInLink={sendSignInLink}
         onResendConfirmation={resendConfirmation}
         // DEV-ONLY: "Test login" buttons in the auth modal. Remove this
         // prop (and useAuthStore.devLogin) once done testing.

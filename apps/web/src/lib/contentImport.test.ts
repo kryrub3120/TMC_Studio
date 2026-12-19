@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createDocument } from '@tmc/core';
 import {
   buildExerciseSeed,
   buildSessionSeed,
   importContent,
+  PENDING_CONTENT_IMPORT_TTL_MS,
   savePendingContentImport,
   takePendingContentImport,
   parseContentImportPath,
@@ -69,7 +70,50 @@ describe('parseContentImportPath', () => {
     savePendingContentImport({ kind: 'drill', code: 'A-002', language: 'pl' }, storage);
     expect(takePendingContentImport(storage)).toEqual({ kind: 'drill', code: 'A-002', language: 'pl' });
     expect(takePendingContentImport(storage)).toBeNull();
-    storage.setItem('tmc-content-import', '{"kind":"drill","code":"../x","language":"pl"}');
+    storage.setItem('tmc-content-import', `{"kind":"drill","code":"../x","language":"pl","savedAt":${Date.now()}}`);
+    expect(takePendingContentImport(storage)).toBeNull();
+  });
+
+  it('keeps the request in localStorage so the e-mail link tab can resume it', () => {
+    const memory = () => {
+      const values = new Map<string, string>();
+      return {
+        values,
+        getItem: (key: string) => values.get(key) ?? null,
+        setItem: (key: string, value: string) => { values.set(key, value); },
+        removeItem: (key: string) => { values.delete(key); },
+      };
+    };
+    const local = memory();
+    const session = memory();
+    vi.stubGlobal('localStorage', local);
+    vi.stubGlobal('sessionStorage', session);
+    try {
+      savePendingContentImport({ kind: 'plan', id: '0d9f5c1e-1111-4111-8111-111111111111', language: 'es' });
+      expect(session.values.size).toBe(0);
+      expect(local.values.has('tmc-content-import')).toBe(true);
+      expect(takePendingContentImport()).toEqual({ kind: 'plan', id: '0d9f5c1e-1111-4111-8111-111111111111', language: 'es' });
+      expect(local.values.size).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('drops a request older than an hour', () => {
+    const values = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => { values.set(key, value); },
+      removeItem: (key: string) => { values.delete(key); },
+    } as unknown as Storage;
+    const savedAt = 1_000_000;
+    savePendingContentImport({ kind: 'drill', code: 'R-001', language: 'pl' }, storage, savedAt);
+    expect(takePendingContentImport(storage, savedAt + PENDING_CONTENT_IMPORT_TTL_MS)).toEqual({ kind: 'drill', code: 'R-001', language: 'pl' });
+    savePendingContentImport({ kind: 'drill', code: 'R-001', language: 'pl' }, storage, savedAt);
+    expect(takePendingContentImport(storage, savedAt + PENDING_CONTENT_IMPORT_TTL_MS + 1)).toBeNull();
+    expect(values.size).toBe(0);
+    // A request saved before this change (no timestamp) is not resumed.
+    storage.setItem('tmc-content-import', '{"kind":"drill","code":"R-001","language":"pl"}');
     expect(takePendingContentImport(storage)).toBeNull();
   });
 
