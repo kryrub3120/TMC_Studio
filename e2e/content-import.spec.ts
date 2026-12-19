@@ -111,6 +111,28 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
     await expect(page.getByTestId("content-site-return").first()).toHaveAttribute("href", "https://rondopedia.com/pl/rondo/r-001/");
   });
 
+  test("the exercise editor fits a 390 px phone without sideways scrolling", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await serveContent(page, free);
+    await page.goto("/import/drill/r-001?lang=pl&utm_source=rondopedia.com");
+
+    await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");
+    await expect(page.getByTestId("content-site-return")).toBeVisible();
+    const header = await page.locator("header").first().evaluate((element) => element.scrollWidth - element.clientWidth);
+    expect(header).toBeLessThanOrEqual(0);
+    const overflow = await page.evaluate(() => {
+      const wide = [...document.querySelectorAll<HTMLElement>("main, main *")]
+        .filter((element) => element.scrollWidth > element.clientWidth + 1 && getComputedStyle(element).overflowX !== "hidden"
+          && element.clientWidth > 0)
+        .map((element) => `${element.tagName.toLowerCase()}.${element.className}`.slice(0, 120));
+      const outside = [...document.querySelectorAll<HTMLElement>("main button, main h1, main img, main svg, main canvas")]
+        .filter((element) => element.getBoundingClientRect().right > window.innerWidth + 1)
+        .map((element) => `${element.tagName.toLowerCase()} ${element.textContent?.trim().slice(0, 40) ?? ""}`);
+      return { page: document.documentElement.scrollWidth - window.innerWidth, wide, outside };
+    });
+    expect(overflow).toEqual({ page: 0, wide: [], outside: [] });
+  });
+
   test("a Premium rondo without access does not create a project", async ({ page }) => {
     await serveContent(page, {
       ...free,
