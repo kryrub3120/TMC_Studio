@@ -1,3 +1,4 @@
+import './public-identity.css';
 /**
  * LandingPage — public marketing page at `/`.
  *
@@ -11,7 +12,7 @@ import { LocalizedLink as Link } from '../components/LocalizedLink';
 import { useTranslation, LanguageSwitcher, getDisplayPrices } from '@tmc/ui';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { track, EVENTS } from '../lib/analytics';
-import { usePublicDarkTheme, PublicFooter } from './PublicPageShell';
+import { usePublicDarkTheme, PublicBrand, PublicFooter } from './PublicPageShell';
 
 /* ---------- micro components ---------- */
 
@@ -159,32 +160,15 @@ function PitchMarkings() {
   );
 }
 
-function Pitch({ step = 0, animated = false, ariaLabel }: { step?: number; animated?: boolean; ariaLabel?: string }) {
+function Pitch({ step = 0, ariaLabel, fade = false }: { step?: number; ariaLabel?: string; fade?: boolean }) {
   return (
     <svg viewBox="0 0 1050 680" className="h-full w-full" role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel} xmlns="http://www.w3.org/2000/svg">
-      {animated && (
-        <style>{`
-          .pstep{opacity:0;animation:pcyc 12s ease-in-out infinite}
-          .pstep-1{animation-delay:4s}.pstep-2{animation-delay:8s}
-          @keyframes pcyc{0%,3%{opacity:0}7%,30%{opacity:1}34%,100%{opacity:0}}
-          @media (prefers-reduced-motion:reduce){.pstep{opacity:1;animation:none}.pstep-0,.pstep-1{opacity:0}}
-        `}</style>
-      )}
       <PitchMarkings />
       <Players />
-      {animated
-        ? STEPS.map((s, i) => (
-            <g key={i} className={`pstep pstep-${i}`}>
-              {s.arrows.map((a, j) => <Arrow key={j} a={a} />)}
-              <Ball x={s.ball.x} y={s.ball.y} />
-            </g>
-          ))
-        : (
-            <g>
-              {STEPS[step].arrows.map((a, j) => <Arrow key={j} a={a} />)}
-              <Ball x={STEPS[step].ball.x} y={STEPS[step].ball.y} />
-            </g>
-          )}
+      <g key={step} className={fade ? 'tmc-demo-fade' : undefined}>
+        {STEPS[step].arrows.map((a, j) => <Arrow key={j} a={a} />)}
+        <Ball x={STEPS[step].ball.x} y={STEPS[step].ball.y} />
+      </g>
     </svg>
   );
 }
@@ -193,22 +177,48 @@ function Pitch({ step = 0, animated = false, ariaLabel }: { step?: number; anima
 
 const WIN_TOOLS = [ICONS.players, ICONS.movement, ICONS.zones, ICONS.cone, ICONS.browser, ICONS.export];
 
+/** Time each phase stays on screen while the demo plays (ms). */
+const DEMO_STEP_MS = 2600;
+
 function HeroDemo({ label }: { label: string }) {
+  const { t } = useTranslation();
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const phases = [t('landing.hero.demoPhase1'), t('landing.hero.demoPhase2'), t('landing.hero.demoPhase3')];
+
+  // Plays only on demand. The timer is cleared on pause, on unmount
+  // (e.g. when the visitor opens the board) and while the tab is hidden.
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => setStep((s) => (s + 1) % STEPS.length), DEMO_STEP_MS);
+    const onHidden = () => { if (document.hidden) setPlaying(false); };
+    document.addEventListener('visibilitychange', onHidden);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onHidden);
+    };
+  }, [playing]);
+
+  const chooseStep = (n: number) => {
+    setPlaying(false);
+    setStep(n);
+  };
+
   return (
     <div className="mx-auto w-full max-w-6xl overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl ring-1 ring-white/5">
       <div className="flex items-center gap-3 border-b border-border bg-surface2/70 px-4 py-2.5">
-        <div className="flex gap-1.5">
+        <div className="flex gap-1.5" aria-hidden="true">
           <span className="h-3 w-3 rounded-full bg-team-home/70" />
           <span className="h-3 w-3 rounded-full bg-selection/70" />
           <span className="h-3 w-3 rounded-full bg-accent/70" />
         </div>
-        <span className="ml-1 text-xs font-medium text-muted">TMC Studio — Build-up 4-3-3</span>
-        <span className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-accent/30 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Zapisano
+        <span className="ml-1 min-w-0 truncate whitespace-nowrap text-xs font-medium text-muted [overflow-wrap:normal]">TMC Studio — Build-up 4-3-3</span>
+        <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-accent/30 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent [overflow-wrap:normal]">
+          <span className="h-1.5 w-1.5 rounded-full bg-accent" /> {t('landing.hero.demoSaved')}
         </span>
         <kbd className="hidden items-center rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[11px] text-muted sm:inline-flex">⌘K</kbd>
       </div>
-      <div className="flex items-center gap-2 border-b border-border bg-surface px-4 py-2">
+      <div className="flex items-center gap-2 border-b border-border bg-surface px-4 py-2" aria-hidden="true">
         {WIN_TOOLS.map((d, i) => (
           <span key={i} className={`inline-flex h-8 w-8 items-center justify-center rounded-lg ${i === 1 ? 'bg-accent/15 text-accent ring-1 ring-accent/40' : 'text-muted'}`}>
             <I d={d} className="h-4 w-4" />
@@ -216,19 +226,39 @@ function HeroDemo({ label }: { label: string }) {
         ))}
       </div>
       <div className="bg-bg p-3 sm:p-5">
-        <div className="mx-auto" style={{ aspectRatio: '1050/680', maxWidth: 980 }}>
-          <Pitch animated ariaLabel={label} />
+        <div className="mx-auto" style={{ aspectRatio: '1050/680', maxWidth: 980 }} data-testid="hero-demo-pitch" data-step={step}>
+          <Pitch step={step} fade ariaLabel={`${label}. ${t('landing.hero.demoStep', { n: step + 1 })}: ${phases[step]}`} />
         </div>
       </div>
-      <div className="flex items-center gap-3 border-t border-border bg-surface px-4 py-2.5">
-        <div className="flex items-center gap-2">
-          {[1, 2, 3].map((n) => (
-            <span key={n} className="flex items-center gap-1.5 text-xs font-medium text-muted">
-              <span className={`h-2 w-2 rounded-full ${n === 1 ? 'bg-accent' : 'bg-surface2'}`} /> Krok {n}
-            </span>
+      <div className="flex flex-wrap items-center gap-2 border-t border-border bg-surface px-3 py-2 sm:gap-3 sm:px-4">
+        <button
+          type="button"
+          onClick={() => setPlaying((p) => !p)}
+          aria-pressed={playing}
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-accent/40 bg-accent/10 px-3 text-xs font-semibold text-accent hover:bg-accent/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+            {playing ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M7 4.5v15l12-7.5z" />}
+          </svg>
+          {playing ? t('landing.hero.demoPause') : t('landing.hero.demoPlay')}
+        </button>
+        <div role="group" aria-label={t('landing.hero.demoStepsLabel')} className="flex items-center gap-1">
+          {STEPS.map((_, n) => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => chooseStep(n)}
+              aria-pressed={step === n}
+              title={phases[n]}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${step === n ? 'bg-surface2 text-text' : 'text-muted hover:text-text'}`}
+            >
+              <span className={`h-2 w-2 rounded-full ${step === n ? 'bg-accent' : 'bg-surface2 ring-1 ring-border'}`} aria-hidden="true" />
+              {t('landing.hero.demoStep', { n: n + 1 })}
+            </button>
           ))}
         </div>
-        <span className="ml-auto font-mono text-xs text-muted">PNG · GIF · PDF · SVG</span>
+        <p className="order-first basis-full px-1 text-left text-xs font-medium text-text sm:order-none sm:min-w-0 sm:flex-1 sm:basis-auto sm:truncate sm:text-right sm:font-normal sm:text-muted" aria-live="polite">{phases[step]}</p>
+        <span className="hidden font-mono text-xs text-muted lg:inline">PNG · GIF · PDF · SVG</span>
       </div>
     </div>
   );
@@ -265,13 +295,14 @@ function PaletteMock() {
 }
 
 function StepsMock() {
+  const { t } = useTranslation();
   return (
     <div className="rounded-xl border border-border bg-surface p-4 shadow-md">
       <div className="grid grid-cols-3 gap-2">
         {[0, 1, 2].map((n) => (
           <div key={n} className={`overflow-hidden rounded-lg border ${n === 2 ? 'border-accent/50 ring-1 ring-accent/30' : 'border-border'}`}>
             <div className="overflow-hidden bg-bg" style={{ aspectRatio: '1050/680' }}><Pitch step={n} /></div>
-            <div className={`px-2 py-1 text-[11px] font-medium ${n === 2 ? 'text-accent' : 'text-muted'}`}>Step {n + 1}</div>
+            <div className={`px-2 py-1 text-[11px] font-medium ${n === 2 ? 'text-accent' : 'text-muted'}`}>{t('landing.hero.demoStep', { n: n + 1 })}</div>
           </div>
         ))}
       </div>
@@ -388,26 +419,23 @@ export function LandingPage() {
   );
 
   return (
-    <div className="min-h-screen bg-bg font-sans text-text">
+    <div className="tmc-public min-h-screen bg-bg font-sans text-text">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-modal focus:rounded focus:bg-surface focus:px-3 focus:py-2">
         {t('landing.hero.ctaPrimary')}
       </a>
 
       {/* 1. Sticky nav */}
-      <header className="sticky top-0 z-topbar border-b border-border bg-bg/80 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-8">
-          <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight text-text">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-bg"><I d={ICONS.movement} className="h-4 w-4" /></span>
-            TMC&nbsp;Studio
-          </Link>
+      <header className="tmc-header sticky top-0 z-topbar border-b border-border bg-bg/80 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-4 py-3 md:px-8">
+          <PublicBrand />
           <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
             <a href="#features" className="text-sm font-medium text-muted hover:text-text">{t('landing.nav.features')}</a>
             <Link to="/pricing" className="text-sm font-medium text-muted hover:text-text">{t('landing.nav.pricing')}</Link>
           </nav>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             <LanguageSwitcher />
-            <Link to="/board" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg transition-colors hover:bg-accent-hover">
+            <Link to="/board" className="tmc-open-board rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg transition-colors hover:bg-accent-hover">
               {t('landing.nav.openBoard')}
             </Link>
           </div>
@@ -424,9 +452,9 @@ export function LandingPage() {
             <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 text-sm font-medium text-accent">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" /> {t('landing.hero.badge')}
             </span>
-            <h1 className="mx-auto mt-6 max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
+            <h1 className="tmc-display mx-auto mt-6 max-w-4xl text-4xl sm:text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
               {t('landing.hero.titlePre')}
-              <span className="bg-gradient-to-r from-accent to-team-away-light bg-clip-text text-transparent">{t('landing.hero.titleHighlight')}</span>
+              <span className="text-accent">{t('landing.hero.titleHighlight')}</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">
               {t('landing.hero.subtitle')}
@@ -460,7 +488,7 @@ export function LandingPage() {
         {/* 4. How it works */}
         <Section id="how" className="border-t border-border">
           <div className="mx-auto max-w-6xl px-4 md:px-8">
-            <h2 className="text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.how.title')}</h2>
+            <h2 className="tmc-display text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.how.title')}</h2>
             <div className="mt-12 grid gap-6 md:grid-cols-3" role="list">
               {[
                 { n:'1', k:'s1', icon:ICONS.players, kb: <Kbd>1–6</Kbd> },
@@ -487,7 +515,7 @@ export function LandingPage() {
         <Section id="features" className="border-t border-border bg-surface/40">
           <div className="mx-auto max-w-6xl px-4 md:px-8">
             <Eyebrow>{t('landing.nav.features')}</Eyebrow>
-            <h2 className="mt-3 text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.pillars.title')}</h2>
+            <h2 className="tmc-display mt-3 text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.pillars.title')}</h2>
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               <Pillar icon={ICONS.speed} title={t('landing.pillars.speedTitle')} desc={t('landing.pillars.speedDesc')} />
               <Pillar icon={ICONS.steps} title={t('landing.pillars.stepsTitle')} desc={t('landing.pillars.stepsDesc')} />
@@ -501,7 +529,7 @@ export function LandingPage() {
         <Section className="border-t border-border">
           <div className="mx-auto max-w-6xl px-4 md:px-8">
             <Eyebrow>{t('landing.workflow.eyebrow')}</Eyebrow>
-            <h2 className="mx-auto mt-3 max-w-4xl text-center text-3xl font-bold tracking-tight md:text-4xl">
+            <h2 className="tmc-display mx-auto mt-3 max-w-4xl text-center text-3xl font-bold tracking-tight md:text-4xl">
               {t('landing.workflow.title')}
             </h2>
             <p className="mx-auto mt-5 max-w-3xl text-center text-lg leading-8 text-muted">
@@ -545,7 +573,7 @@ export function LandingPage() {
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-8">
             <div>
               <IconTile d={ICONS.keyboard} />
-              <h2 className="mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.kbTitle')}</h2>
+              <h2 className="tmc-display mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.kbTitle')}</h2>
               <p className="mt-4 text-base leading-relaxed text-muted">{t('landing.spotlight.kbDesc')}</p>
               <div className="mt-6 flex flex-wrap gap-2">
                 <Kbd>⌘K</Kbd> <Kbd>P</Kbd> <Kbd>A</Kbd> <Kbd>R</Kbd> <Kbd>N</Kbd> <Kbd>1–6</Kbd>
@@ -560,7 +588,7 @@ export function LandingPage() {
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-8">
             <div className="md:order-2">
               <IconTile d={ICONS.layers} />
-              <h2 className="mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.stepsTitle')}</h2>
+              <h2 className="tmc-display mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.stepsTitle')}</h2>
               <p className="mt-4 text-base leading-relaxed text-muted">{t('landing.spotlight.stepsDesc')}</p>
             </div>
             <div className="md:order-1"><StepsMock /></div>
@@ -572,7 +600,7 @@ export function LandingPage() {
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-8">
             <div>
               <IconTile d={ICONS.browser} />
-              <h2 className="mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.syncTitle')}</h2>
+              <h2 className="tmc-display mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.syncTitle')}</h2>
               <p className="mt-4 text-base leading-relaxed text-muted">{t('landing.spotlight.syncDesc')}</p>
               <Link to="/board" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:text-accent-hover">
                 {t('landing.everywhere.cta')}
@@ -586,7 +614,7 @@ export function LandingPage() {
         {/* 7. Use cases */}
         <Section className="border-t border-border bg-surface/40">
           <div className="mx-auto max-w-6xl px-4 md:px-8">
-            <h2 className="text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.useCases.title')}</h2>
+            <h2 className="tmc-display text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.useCases.title')}</h2>
             <div className="mt-12 grid gap-6 md:grid-cols-3">
               <div className="rounded-2xl border border-border bg-surface p-6">
                 <IconTile d={ICONS.speed} />
@@ -613,7 +641,7 @@ export function LandingPage() {
         {/* 8. Pricing teaser */}
         <Section id="pricing" className="border-t border-border">
           <div className="mx-auto max-w-6xl px-4 text-center md:px-8">
-            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">{t('landing.pricingTeaser.title')}</h2>
+            <h2 className="tmc-display text-3xl font-bold tracking-tight md:text-4xl">{t('landing.pricingTeaser.title')}</h2>
             <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">{t('landing.pricingTeaser.desc')}</p>
             <div className="mt-12 grid gap-6 md:grid-cols-3">
               <div className="rounded-2xl border border-border bg-surface p-6 text-left">
@@ -673,7 +701,7 @@ export function LandingPage() {
         {/* 9. FAQ */}
         <Section className="border-t border-border bg-surface/40">
           <div className="mx-auto max-w-3xl px-4 md:px-8">
-            <h2 className="text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.faq.title')}</h2>
+            <h2 className="tmc-display text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.faq.title')}</h2>
             <dl className="mt-12 space-y-4">
               {['1','2','3','4','5','6','7','8'].map((i) => {
                 const isOpen = openFaq === i;
@@ -705,7 +733,7 @@ export function LandingPage() {
         <Section className="border-t border-border">
           <div className="relative mx-auto max-w-3xl overflow-hidden px-4 text-center md:px-8">
             <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-3xl" aria-hidden="true" />
-            <h2 className="relative text-3xl font-bold tracking-tight md:text-5xl">{t('landing.finalCta.title')}</h2>
+            <h2 className="tmc-display relative text-3xl font-bold tracking-tight md:text-5xl">{t('landing.finalCta.title')}</h2>
             <p className="relative mx-auto mt-4 max-w-xl text-lg text-muted">{t('landing.finalCta.desc')}</p>
             <div className="relative mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <CtaPrimary />
