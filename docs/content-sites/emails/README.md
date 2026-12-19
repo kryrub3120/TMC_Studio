@@ -19,6 +19,8 @@ jest źródłem treści i zmiennych.
 | 7 | Anulowanie subskrypcji (dostęp do końca okresu) | `customer.subscription.updated`, gdy `cancel_at_period_end` zmienia się na `true` | `cancellation-scheduled-{pl,en,es}` | `7-cancellation-scheduled.{pl,en,es}.{html,txt}` |
 
 Szablon 1 (link do logowania) obsługuje Supabase Auth (`supabase/templates/`).
+Szkice sekwencji marketingowych (start z kontem, e-book, nowości, powrót, próba) są w
+[`SEQUENCES.md`](SEQUENCES.md); nie są podpięte do kodu.
 
 ## Wygląd
 
