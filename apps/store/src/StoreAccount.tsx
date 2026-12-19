@@ -4,7 +4,7 @@ import {
   SubscriptionRows, useMembership, useSiteAuth, type SiteLanguage, type SitePageProps,
 } from '@tmc/site-kit';
 import { StoreFrame } from './StoreFrame';
-import { storeAccountCopy, STUDIO_URL } from './site';
+import { storeAccountCopy, studioUrl } from './site';
 
 const names = ['Rondopedia', 'Throwinpedia', 'TMC Studio'] as const;
 const colors = ['bg-[#ff6b2c]', 'bg-[#2b5bff]', 'bg-[#12cfa0]'];
@@ -89,7 +89,7 @@ function StoreAccountDetails({ site, language }: SitePageProps) {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-lg px-2 py-1 text-xs font-bold ${paid ? 'bg-[#0B1220] text-white' : 'bg-surface2 text-text'}`}>{paid ? plan : common.free}</span>
                   {paid && data.hasStripe ? <AccountAction label={copy.manage} errorLabel={common.error} action={portal} />
-                    : !paid && <a className="kit-button kit-button-dark" href={index === 2 ? STUDIO_URL : premiumLinks[index]}>{index === 2 ? 'TMC Studio' : copy.seePremium}</a>}
+                    : !paid && <a className="kit-button kit-button-dark" href={index === 2 ? studioUrl(language) : premiumLinks[index]}>{index === 2 ? 'TMC Studio' : copy.seePremium}</a>}
                 </div>
               </div>
             </li>;
