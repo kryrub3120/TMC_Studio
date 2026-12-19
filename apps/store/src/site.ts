@@ -2,7 +2,15 @@ import { siteLoginCopy } from '@tmc/site-kit';
 import { storeFaq } from './faq-copy';
 import type { SiteConfig, SiteCopy, SiteLanguage } from '@tmc/site-kit';
 
-export const STUDIO_URL = 'https://tmcstudio.app';
+export function studioUrl(language: SiteLanguage): string {
+  const params = new URLSearchParams({
+    utm_source: 'tacticsmadeclear.store',
+    utm_medium: 'referral',
+    utm_campaign: 'drawn_in_tmc',
+    lang: language,
+  });
+  return `https://tmcstudio.app/?${params.toString()}`;
+}
 export const CONTACT_EMAIL = 'support@tacticsmadeclear.store';
 export const tools = [
   { name: 'TMC Studio', url: STUDIO_URL, logo: '/logo-mark.svg', theme: 'studio' },
