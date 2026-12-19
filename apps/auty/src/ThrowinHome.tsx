@@ -70,7 +70,7 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
         <section className="kit-hero throwin-hero">
           <div className="site-container grid items-center gap-8 pb-9 pt-7 lg:grid-cols-[.94fr_1fr] lg:gap-9 lg:pt-12">
             <div className="min-w-0">
-              <h1 className="font-extrabold leading-[1.05]">{copy.title}</h1>
+              <h1 className="kit-display font-extrabold leading-[1.05]">{copy.title}</h1>
               <p className="mt-3 max-w-xl text-base leading-normal text-muted sm:text-lg">{copy.intro}</p>
               <form id="throwin-search" key={filters.q} className="mt-4 flex min-w-0 items-center gap-2 rounded-xl border-2 border-text bg-surface p-1.5 shadow-md"
                 onSubmit={(event) => {
@@ -155,7 +155,7 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
 
         <section className="bg-surface2">
           <div className="site-container py-12">
-            <h2 className="text-3xl font-extrabold">{copy.guideTitle}</h2>
+            <h2 className="kit-display text-3xl font-extrabold">{copy.guideTitle}</h2>
             <ol className="mt-5 grid gap-4 md:grid-cols-3">
               {copy.guide.map(([title, description], index) => (
                 <li key={title} className="rounded-2xl border border-border bg-surface p-5">
@@ -169,7 +169,7 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
         </section>
         <section className="bg-[#0B1220] text-white">
           <div className="site-container flex flex-col items-start justify-between gap-5 py-12 md:flex-row md:items-center">
-            <div><h2 className="text-3xl font-extrabold">{copy.accountTitle}</h2><p className="mt-2 text-slate-200">{copy.accountBody}</p></div>
+            <div><h2 className="kit-display text-3xl font-extrabold">{copy.accountTitle}</h2><p className="mt-2 text-slate-200">{copy.accountBody}</p></div>
             <a className="kit-button kit-button-brand shrink-0" href={login}>{kit.signUp}</a>
           </div>
         </section>
