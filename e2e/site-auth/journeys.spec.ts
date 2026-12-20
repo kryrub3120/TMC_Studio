@@ -403,6 +403,9 @@ test("rondo home highlights a matching free rondo (R2)", async ({ page }) => {
   const hero = page.locator(".kit-hero");
   await expect(hero.getByText("Rondo tygodnia")).toBeVisible();
   await expect(hero.getByRole("heading", { name: "Big free rondo" })).toBeVisible();
+  await expect(hero.locator("a.kit-button-studio")).toHaveAttribute(
+    "href", "https://tmcstudio.app/import/drill/r-big?lang=pl&utm_source=rondopedia.com&from=%2Fpl%2Fronda%2Fr-big%2F",
+  );
 
   // Age and goal are folded on a phone, the player count is not.
   const more = page.getByRole("button", { name: /Wiek i cel/ });
@@ -415,6 +418,9 @@ test("rondo home highlights a matching free rondo (R2)", async ({ page }) => {
   await expect(page).toHaveURL(/players=4_6/);
   await expect(hero.getByText("Najlepsze darmowe dopasowanie")).toBeVisible();
   await expect(hero.getByRole("heading", { name: "Small free rondo" })).toBeVisible();
+  await expect(hero.locator("a.kit-button-studio")).toHaveAttribute(
+    "href", "https://tmcstudio.app/import/drill/r-small?lang=pl&utm_source=rondopedia.com&from=%2Fpl%2Fronda%2Fr-small%2F",
+  );
 
   // 13+ only has a Premium rondo: nothing else is highlighted as if it matched.
   await hero.getByRole("button", { name: "13 i więcej" }).click();
