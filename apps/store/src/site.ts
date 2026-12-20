@@ -1,4 +1,4 @@
-import { siteLoginCopy } from '@tmc/site-kit';
+import { pathForLanguage, siteLoginCopy } from '@tmc/site-kit';
 import { storeFaq } from './faq-copy';
 import type { SiteConfig, SiteCopy, SiteLanguage } from '@tmc/site-kit';
 
@@ -20,6 +20,10 @@ export const tools = [
   { name: 'Rondopedia', url: 'https://rondopedia.com/', logo: '/rondopedia.svg', theme: 'rondo' },
   { name: 'Throwinpedia', url: 'https://throwinpedia.com/', logo: '/throwinpedia.svg', theme: 'throwin' },
 ] as const;
+
+export function toolUrl(tool: (typeof tools)[number], language: SiteLanguage): string {
+  return tool.theme === 'studio' ? studioUrl(language) : new URL(pathForLanguage(language), tool.url).href;
+}
 
 export const storeCopy = {
   pl: {

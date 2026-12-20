@@ -54,6 +54,7 @@ export function LoginPage({ site, language, copy }: AuthPageProps) {
   const nav = site.copy[language].nav;
   const terms = `${STORE}${pathForRoute(language, { name: 'legal', document: 'terms' })}`;
   const privacy = `${STORE}${pathForRoute(language, { name: 'legal', document: 'privacy' })}`;
+  const account = `${STORE}${pathForRoute(language, { name: 'account' })}`;
 
   return (
     <div className="bg-bg text-text">
@@ -102,7 +103,7 @@ export function LoginPage({ site, language, copy }: AuthPageProps) {
             ))}
           </ul>
           <p className="mt-4 text-sm leading-relaxed text-muted">{copy.familyNote}{' '}
-            <a className="break-words font-bold text-accent-text hover:underline" href={`${STORE}/account`}>tacticsmadeclear.store/account</a>.
+            <a className="break-words font-bold text-accent-text hover:underline" href={account}>{account.replace(/^https:\/\//, '')}</a>.
           </p>
         </aside>
       </main>

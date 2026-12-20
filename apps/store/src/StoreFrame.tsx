@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { faqLink, languageLinksFor, loginPath, MobileBottomBar, pathForRoute, SiteFooter, SiteHeader } from '@tmc/site-kit';
 import type { SitePageProps, SiteRoute } from '@tmc/site-kit';
-import { ebookRoute, legalDocuments, legalPageCopy, storeCopy, tools } from './site';
+import { ebookRoute, legalDocuments, legalPageCopy, storeCopy, tools, toolUrl } from './site';
 
 export function StoreFrame({ site, language, route, children }: SitePageProps & {
   route: SiteRoute;
@@ -48,7 +48,7 @@ export function StoreFrame({ site, language, route, children }: SitePageProps & 
         copyright="© 2026 SPORTPREDICTOR sp. z o.o. · NIP 8982272393"
         groups={[
           { title: site.name, links: [links[0], { ...links[1], label: copy.passPricing }, links[2], links[3], { href: account, label: copy.account }] },
-          { title: copy.family, links: [...tools.map(({ name, url }) => ({ label: name, href: url })), { label: copy.store, href: home }] },
+          { title: copy.family, links: [...tools.map(tool => ({ label: tool.name, href: toolUrl(tool, language) })), { label: copy.store, href: home }] },
         ]}
         help={{ title: copy.help, links: [...faqLink(site, language), ...legalLinks, { href: account, label: legalPageCopy[language].account }] }} />
       <MobileBottomBar label={copy.navigation} links={[

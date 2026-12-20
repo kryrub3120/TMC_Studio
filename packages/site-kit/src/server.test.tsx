@@ -154,6 +154,14 @@ describe('404 page', () => {
 });
 
 describe('login page hydration', () => {
+  it.each(['en', 'pl', 'es'] as const)('links to the store account in %s', language => {
+    const withLogin: SiteConfig = { ...site, login: { en: login, pl: login, es: login } };
+    const html = renderToString(<KitPage site={withLogin} language={language} route={{ name: 'login' }} />);
+    const address = 'tacticsmadeclear.store' + (language === 'en' ? '' : '/' + language) + '/account';
+    expect(html.includes('href="https://' + address + '">' + address + '</a>')).toBe(true);
+  });
+
+
   it('renders the same buttons in the browser before auth is ready as in the prerendered page', () => {
     const withLogin: SiteConfig = { ...site, login: { en: login, pl: login, es: login } };
     const page = <KitPage site={withLogin} language="en" route={{ name: 'login' }} />;
@@ -163,4 +171,15 @@ describe('login page hydration', () => {
     expect(prerendered).toContain('disabled=""');
     expect(firstBrowserRender).toBe(prerendered);
   });
+});
+
+it.each(['en', 'pl', 'es'] as const)('keeps %s in links between library and store footers', language => {
+  const path = language === 'en' ? '/' : '/' + language + '/';
+  for (const [domain, other] of [['rondopedia.com', 'throwinpedia.com'], ['throwinpedia.com', 'rondopedia.com']] as const) {
+    const html = renderToString(<KitPage site={{ ...site, domain }} language={language} route={{ name: 'premium' }} />);
+    const footer = html.split('<footer')[1].split('</footer>')[0];
+    for (const target of [other, 'tacticsmadeclear.store']) {
+      expect(footer.includes('href="https://' + target + path + '"'), target).toBe(true);
+    }
+  }
 });

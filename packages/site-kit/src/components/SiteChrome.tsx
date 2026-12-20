@@ -72,9 +72,9 @@ export function SiteChrome({ site, language, route, children, languages = langua
       title: nav.family,
       links: [
         { label: 'TMC Studio', href: tmcStudioUrl(site, language) },
-        ...(site.domain === 'rondopedia.com' ? [] : [{ label: 'Rondopedia', href: 'https://rondopedia.com/' }]),
-        ...(site.domain === 'throwinpedia.com' ? [] : [{ label: 'Throwinpedia', href: 'https://throwinpedia.com/' }]),
-        { label: nav.store, href: STORE_URL },
+        ...(site.domain === 'rondopedia.com' ? [] : [{ label: 'Rondopedia', href: 'https://rondopedia.com' + home }]),
+        ...(site.domain === 'throwinpedia.com' ? [] : [{ label: 'Throwinpedia', href: 'https://throwinpedia.com' + home }]),
+        { label: nav.store, href: STORE_URL + home },
       ],
     },
   ];
