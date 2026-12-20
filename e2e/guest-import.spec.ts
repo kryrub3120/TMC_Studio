@@ -101,7 +101,7 @@ async function serveDrill(page: Page, library: string, code: string, premium: bo
 }
 
 async function dismissLimit(page: Page) {
-  const limit = page.getByRole('heading', { name: 'Osiągnięto limit trybu Guest' });
+  const limit = page.getByRole('heading', { name: 'Osiągnięto limit bez konta' });
   await expect(limit).toBeVisible();
   await expect(page.getByText('1 / 1', { exact: true })).toBeVisible();
   // The modal's X has no accessible name.
@@ -127,7 +127,7 @@ for (const { domain, library, prefix } of sources) {
         const before = JSON.parse(raw?.value ?? 'null');
         await page.goto(`/import/drill/${code.toLowerCase()}?lang=pl&utm_source=${domain}`);
         await expect(page).toHaveURL(/\/board$/);
-        const limit = page.getByRole('heading', { name: 'Osiągnięto limit trybu Guest' });
+        const limit = page.getByRole('heading', { name: 'Osiągnięto limit bez konta' });
         const exercise = page.getByLabel('Treść ćwiczenia');
         const freshImport = !premium && profile === 'fresh guest';
         let imported = false;
