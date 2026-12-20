@@ -18,9 +18,11 @@ Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróc
 | #232 | DS-22, DS-23, DS-26: SEO FAQ i cenników, plany gościa z telefonu, stopka sklepu (testy) | CX + DS | ⏳ CI zielone, czeka na „scal 232” |
 | #233 | DS-24: język demonstracji Studio i format dat PL/EN/ES | CX + DS | ⏳ CI zielone, czeka na „scal 233” |
 | #235 | Rondo tygodnia i karty ćwiczeń prosto do edytora (iPad) | CX | ⏳ CI zielone, czeka na „scal 235” |
-| DS-27 (#236) | AV-2: hero sklepu bez zmyślonych ćwiczeń | DS | 🔄 Actions |
-| DS-28 (#237) | AV-6: „Save 17%” i plan Free w cenniku PL/ES | DS | 🔄 Actions |
-| DS-29 (#238) | AV-15: sklep bez wyłączonego newslettera | DS | 🔄 Actions |
+| #240 (DS-27) | AV-2: hero sklepu bez zmyślonych ćwiczeń | DS | 🔄 PR, CI |
+| #241 (DS-28) | AV-6: „Save 17%” i plan Free w cenniku PL/ES (ES w USD do AV-16) | DS + K | 🔄 PR, CI |
+| #242 (DS-29) | AV-15: sklep bez wyłączonego newslettera | DS | 🔄 PR, CI (konflikt w apps/store/src/site.ts z #240 — scalać po kolei) |
+| #245 (DS-30) | AV-12: import bez powtórzonego skrótu | DS | 🔄 PR, CI |
+| #246 (DS-31) | AV-14: Inter lokalnie, CSP bez Google Fonts | DS | 🔄 PR, CI |
 | #121–124 | szkice identyfikacji | — | ⛔ nie scalać (drafty referencyjne) |
 | #115, #117, #120 | Dependabot major (pnpm/action-setup 6, @types/node 26, konva 10) | — | ⛔ po starcie (C9) |
 | #118, #119 | Dependabot tailwind 4, @sentry/react 11 (CI czerwone) | K | ○ zamknąć z `@dependabot ignore this major version`, dopisać do C9 |
@@ -51,10 +53,10 @@ Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 pr
 | AV-1 | Sprzedaż Premium bibliotek tylko, gdy jest treść | KR | ✅ decyzja 20.12: zostaje otwarta, bez zmian |
 | AV-7 | Pass w cenniku i oknie ulepszenia TMC Studio | CX | ○ |
 | AV-11 | Kadrowanie diagramów kart do obrysu elementów | CX | ○ po starcie |
-| AV-12…AV-14 | Import bez duplikatu treści, kontrast landingu, Inter lokalnie | DS | ○ po starcie |
+| AV-13 | Kontrast landingu i cennika TMC | DS | ○ |
 | AV-16 | ES: ceny TMC w EUR zamiast USD | KR decyduje | ⏳ |
 
-Zrobione: AV-3, AV-10 (#197), AV-4 (#212), AV-9 (#213), AV-5 (#214), AV-8 (#215). AV-2, AV-6, AV-15 → DS-27…29.
+Zrobione: AV-3, AV-10 (#197), AV-4 (#212), AV-9 (#213), AV-5 (#214), AV-8 (#215). AV-2, AV-6, AV-15, AV-12, AV-14 → DS-27…31.
 
 ## Blokuje start sprzedaży (P0)
 
