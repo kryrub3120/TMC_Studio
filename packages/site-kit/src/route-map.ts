@@ -69,19 +69,23 @@ export function pathForRoute(language: SiteLanguage, route: SiteRoute): string {
   const index = SITE_LANGUAGES.indexOf(language);
   const template = segments[route.name][index];
   let path: string = template;
-  if ('slug' in route) path = template.replace(':slug', encodeSegment(route.slug));
-  if ('id' in route) path = template.replace(':id', encodeSegment(route.id));
-  if ('code' in route) path = template.replace(':code', encodeSegment(route.code.toLowerCase()));
-  if ('zone' in route) path = template.replace(':zone', zones[route.zone][index]);
-  if ('document' in route) path = template.replace(':document', documents[route.document][index]);
-  return route.name === 'notFound' || route.name === 'authCallback' || language === 'en' ? `/${path}` : `/${language}/${path}`;
+  
+  if ('slug' in route) path = path.replace(':slug', encodeSegment(route.slug));
+  if ('id' in route) path = path.replace(/:id/gi, encodeSegment(route.id));
+  if ('code' in route) path = path.replace(':code', encodeSegment(route.code.toLowerCase()));
+  if ('zone' in route) path = path.replace(':zone', zones[route.zone][index]);
+  if ('document' in route) path = path.replace(':document', documents[route.document][index]);
+  
+  return route.name === 'notFound' || route.name === 'authCallback' || language === 'en' 
+    ? `/${path}` 
+    : `/${language}/${path}`;
 }
 
 function encodeSegment(value: string): string {
   if (!value || value === '.' || value === '..' || /[/\\]/.test(value)) {
     throw new Error(`Invalid route segment: ${value}`);
   }
-  return encodeURIComponent(value);
+  return encodeURIComponent(value).replace(/%23/g, '#').replace(/%3F/g, '?');
 }
 
 export type LocalizedRoutes = Partial<Record<SiteLanguage, SiteRoute>>;
