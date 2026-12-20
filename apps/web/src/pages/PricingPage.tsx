@@ -9,13 +9,19 @@
 import { useState, useEffect } from 'react';
 import { LocalizedLink as Link } from '../components/LocalizedLink';
 import { useTranslation, LanguageSwitcher, getDisplayPrices, SAVE_PERCENT } from '@tmc/ui';
-import type { Cycle } from '@tmc/ui';
+import type { Cycle, Language } from '@tmc/ui';
+import { pathForRoute, priceFor } from '@tmc/site-kit';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { track, EVENTS } from '../lib/analytics';
 import { ENTITLEMENTS_BY_PLAN, type Plan } from '../lib/entitlements';
 import { usePublicDarkTheme, PublicBrand, PublicFooter } from './PublicPageShell';
 
 const PLANS: Plan[] = ['guest', 'free', 'pro', 'team'];
+
+/** Link to the Pass page on the store site, tagged for attribution on tmcstudio.app. */
+export function passStoreUrl(lang: Language): string {
+  return `https://tacticsmadeclear.store${pathForRoute(lang, { name: 'pass' })}?utm_source=tmcstudio.app&utm_medium=pricing`;
+}
 
 export function PricingPage() {
   const { t, language } = useTranslation();
@@ -221,6 +227,22 @@ export function PricingPage() {
             >
               {t('pricingPage.teamCalc.cta')}
             </Link>
+          </div>
+        </section>
+
+        {/* Pass cross-sell — links to the store site (different domain, plain <a>) */}
+        <section className="mx-auto mt-12 max-w-3xl rounded-xl border border-border bg-surface p-6 text-center">
+          <h2 className="tmc-display text-xl font-bold tracking-tight">{t('pricingPage.pass.title')}</h2>
+          <p className="mx-auto mt-2 max-w-xl text-base text-muted">
+            {t('pricingPage.pass.body', { price: priceFor('pass', 'monthly', language) })}
+          </p>
+          <div className="mt-5">
+            <a
+              href={passStoreUrl(language)}
+              className="inline-flex items-center rounded-md bg-accent px-5 py-2.5 text-base font-medium text-bg transition-colors hover:bg-accent-hover"
+            >
+              {t('pricingPage.pass.cta')}
+            </a>
           </div>
         </section>
 

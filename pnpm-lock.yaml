@@ -207,6 +207,9 @@ importers:
       '@tmc/presets':
         specifier: workspace:*
         version: link:../../packages/presets
+      '@tmc/site-kit':
+        specifier: workspace:*
+        version: link:../../packages/site-kit
       '@tmc/ui':
         specifier: workspace:*
         version: link:../../packages/ui

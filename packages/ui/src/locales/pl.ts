@@ -106,6 +106,11 @@ export const pl: Dictionary = {
         "teamPlan": "Plan Team",
         "savings": "Oszczędzasz {{amount}}{{period}}",
         "cta": "Wybierz Team"
+    },
+    "pass": {
+        "title": "Korzystasz z Rondopedii lub Throwinpedii?",
+        "body": "Pass to TMC Studio Pro i obie biblioteki Premium w jednej subskrypcji, od {{price}} / mies.",
+        "cta": "Zobacz Pass"
     }
 },
   landing: {
