@@ -148,7 +148,10 @@ i `e2e/landing-demo.spec.ts` (S2).
 - **Ćwiczenie → TMC Studio**: przycisk prowadzi na `https://tmcstudio.app/import/drill/<KOD>?lang=..&utm_source=<domena>`.
   TMC Studio czyta ćwiczenie z Supabase (`apps/web/src/lib/contentImport.ts`) i tworzy
   **projekt ćwiczenia** z opisem, czasem, organizacją, wskazówkami, progresjami i diagramem.
-  Edytor pomija „Szybki start”, dopasowuje podgląd do elementów diagramu i pokazuje
+  Import zapisuje kod ćwiczenia w `exerciseDetails.sourceDrillCode`. Edytor pomija „Szybki start”
+  i samouczek tablicy także po odświeżeniu strony lub ponownym otwarciu projektu z listy.
+  Trener nadal może uruchomić je ręcznie.
+  Edytor dopasowuje podgląd do elementów diagramu i pokazuje
   orientację zawodników zgodnie z dokumentem. „Rysuj na tablicy” otwiera diagram ćwiczenia.
   Darmowe ćwiczenie otwiera się także gościowi (zapis lokalny). Na karcie zablokowanego ćwiczenia
   „Odblokuj w Premium” prowadzi do strony Premium danej biblioteki w wybranym języku.

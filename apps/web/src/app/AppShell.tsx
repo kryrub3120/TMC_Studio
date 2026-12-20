@@ -14,6 +14,7 @@ import { supabase } from '../lib/supabase';
 import {
   contentClient,
   importContent,
+  isImportedDrill,
   parseContentImportPath,
   savePendingContentImport,
   type ContentImportRequest,
@@ -543,6 +544,7 @@ export function AppShell() {
     exerciseDetails: document.exerciseDetails,
     sessionPlanDetails: document.sessionPlanDetails,
   };
+  const importedDrill = document.projectType === 'exercise' && isImportedDrill(document.exerciseDetails);
   const workspaceUserInitials = (authUser?.full_name || authUser?.email || 'TMC')
     .split(/[\s@._-]+/)
     .filter(Boolean)
@@ -612,7 +614,7 @@ export function AppShell() {
     <>
       {(document.projectType ?? 'graphic') === 'exercise' && !boardEditorOverride ? (
         <ExerciseWorkspace
-          skipAutoGuide={startedFromContentImport}
+          skipAutoGuide={importedDrill}
           project={activeProject}
           projects={projectItems}
           saveStatus={projectSaveStatus}
@@ -672,7 +674,7 @@ export function AppShell() {
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         onOpenAuthModal={() => setAuthModalOpen(true)}
         tutorialModalOpen={authModalOpen || limitReachedModalOpen}
-        startedFromContentImport={startedFromContentImport}
+        startedFromContentImport={startedFromContentImport || importedDrill}
         onOpenSettingsModal={(tab) => {
           setSettingsInitialTab(tab);
           setSettingsModalOpen(true);
