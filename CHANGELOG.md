@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Możliwość tworzenia planu treningu z kolekcji ćwiczeń** — kolekcja tworzy plan treningu z ćwiczeń (#177)
+- **Logowanie linkiem z e-maila w TMC Studio** — dodano możliwość logowania linkiem z e-maila (#160)
+- **Plan na mecz dla gościa** — plan na mecz z opisem i darmowym kontem dla gościa (#166)
+- **Strona pobierania po polsku i hiszpańsku** — dodano tłumaczenia strony pobierania (#167)
+
+### Changed
+- **Poprawa ekranu po imporcie ćwiczenia** — usunięto szybki start po imporcie ćwiczenia (#170)
+- **Nazwa nowej tablicy w języku trenera** — nazwa nowej tablicy jest tłumaczona na język trenera (#165)
+
+### Fixed
+- **Ćwiczenie Premium bez dostępu prowadzi do odblokowania** — ćwiczenie Premium bez dostępu pokazuje ekran odblokowania (#171)
+- **Ćwiczenie nie przepada przy limicie projektów** — ćwiczenie nie jest tracone przy limicie projektów (#168)
+- **Powrót z TMC Studio na Rondopedię/Throwinpedię** — poprawiono nawigację ze stron (#164)
+- **Edytor ćwiczenia mieści się na telefonie** — poprawiono responsywność edytora ćwiczenia (#163)
+- **Linki do TMC Studio ze stopki i sklepu z językiem i UTM** — poprawiono linki ze stron (#162)
+- **Przyjmowanie języka z parametru URL w TMC Studio** — TMC Studio przyjmuje język z ?lang= ze stron (#161)
+- **Samouczek nie zasłania importu, logowania ani limitu** — poprawiono zachowanie samouczka (#159)
+
+### Internal
+- **Testy etykiet dostępności stron** — dodano testy etykiet dostępności (#180)
+- **Testy pomocników planu treningu** — dodano testy pomocników planu treningu (#179)
+- **Testy parserów arkusza** — dodano testy parserów arkusza (#181)
+- **Testy kroków i kolorów w core** — dodano testy kroków i kolorów (#178)
+
+
 ## [1.0.0] - 2026-12-16
 
 **Strony treści 1.0** — pierwsze wydanie Rondopedii, Throwinpedii i sklepu Tactics Made Clear.
