@@ -452,7 +452,7 @@ export function LandingPage() {
             <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 text-sm font-medium text-accent">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" /> {t('landing.hero.badge')}
             </span>
-            <h1 className="tmc-display mx-auto mt-6 max-w-4xl text-4xl sm:text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
+            <h1 className="tmc-display mx-auto mt-6 max-w-4xl text-4xl sm:text-5xl font-bold tracking-tight md:text-7xl">
               {t('landing.hero.titlePre')}
               <span className="text-accent">{t('landing.hero.titleHighlight')}</span>
             </h1>

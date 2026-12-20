@@ -38,13 +38,13 @@
 @media screen {
   /* Nagłówki marketingowe: klasę kit-display nadaje JSX, nie selektor po tagu. */
   [data-identity='zryw'] .kit-display {
-    font-family: var(--identity-display);
-    font-weight: 400;
-    letter-spacing: 0.01em;
-    line-height: 1.04;
-    text-transform: uppercase;
-    text-wrap: balance;
-  }
+  font-family: var(--identity-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.12;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
 
   /* Znak i nazwa marki jako SVG (brand/zryw-wordmarks); tekst dostępny zostaje w linku. */
   [data-identity='zryw'] .kit-brand-lockup {
