@@ -1,6 +1,6 @@
 # Stan projektu — dla koordynatora
 
-_Stan na 2026-12-20 14:20 (UTC+0). `main` = 6394cf7 (PR #198). Aktualizuj przy każdym kamieniu._
+_Stan na 2026-12-20 14:33 (UTC+0). `main` = 810e6b3 (PR #216). Aktualizuj przy każdym kamieniu._
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
 
@@ -45,7 +45,8 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
   Stripe, e-maile (powitanie, anulowanie…), e-book double opt-in, FAQ, og:image, JSON-LD, a11y/axe,
   Lighthouse ≥ 95, PL/EN/ES.
 - Identyfikacja „Zryw + Razem” na Rondopedii, Throwinpedii i publicznych stronach Studio (Anton + napis SVG);
-  edytor Studio i sklep bez zmian stylu.
+  sklep otrzymał identyfikację w #215. Edytor Studio zachowuje dotychczasowy styl.
+- #212 i #213 udostępniają opis planu dla gościa oraz spójne menu. #214 pozwala zastąpić niezmieniony import gościa bez pytania. Po edycji pozostaje potwierdzenie.
 - Ścieżka strona → TMC Studio („Otwórz w TMC Studio”, import ćwiczenia, limit gościa z „Zastąp”,
   logowanie linkiem e-mail, „Odblokuj w Premium”) — audyt UX UX-1…UX-9 zamknięty, poprawki z testu prod w #172.
 - Codzienne smoke na prod: Content sites smoke, Premium guard, Lighthouse — zielone.
