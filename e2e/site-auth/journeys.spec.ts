@@ -429,3 +429,36 @@ test("rondo home highlights a matching free rondo (R2)", async ({ page }) => {
   await expect(page).not.toHaveURL(/players=/);
   await expect(hero.getByText("Rondo tygodnia")).toBeVisible();
 });
+
+for (const [language, product, cycle] of [
+  ["pl", "rondo_premium", "monthly"],
+  ["en", "throwin_premium", "yearly"],
+  ["es", "pass", "monthly"],
+] as const) {
+  test("store checkout choice " + product, async ({ page }) => {
+    const prefix = language === "en" ? "" : "/" + language;
+    const url = "http://127.0.0.1:4375" + prefix + "/pass/";
+    const requests: unknown[] = [];
+    await page.route(functions + "create-checkout", async route => {
+      requests.push(route.request().postDataJSON());
+      await route.fulfill({ json: { url: "https://checkout.stripe.com/test" } });
+    });
+    await page.route("https://checkout.stripe.com/**", route =>
+      route.fulfill({ contentType: "text/html", body: "Mock checkout" }));
+    await page.addInitScript(() => localStorage.setItem("tmc-cookie-consent", '{"analytics":false}'));
+    await page.goto(url);
+    const card = page.locator("article#" + product);
+    await expect(card).toBeVisible();
+    if (cycle === "monthly") await page.locator("label:has(#cycle-monthly)").click();
+    const next = prefix + "/pass/?cycle=" + cycle + "#" + product;
+    await expect(card.getByRole("link")).toHaveAttribute("href", prefix + "/login?next=" + encodeURIComponent(next));
+    await card.getByRole("link").click();
+    await login(page, language, new URL(next, url).href);
+    await expect(page.locator("#cycle-" + cycle)).toBeChecked();
+    expect(requests).toEqual([]);
+    await card.getByRole("button").click();
+    await expect(page).toHaveURL("https://checkout.stripe.com/test");
+    expect(requests).toEqual([{ product, cycle, locale: language,
+      successUrl: url + "?checkout=success&product=" + product, cancelUrl: url }]);
+  });
+}

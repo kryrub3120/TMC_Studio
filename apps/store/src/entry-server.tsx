@@ -47,6 +47,7 @@ for (const language of SITE_LANGUAGES) {
     title: `Pass | ${site.name}`,
     description: pricingCopy[language].body,
     content: <StorePass site={site} language={language} />,
+    interactive: { name: 'pass', data: null },
   };
   faq[language] = {
     route: { name: 'faq' },

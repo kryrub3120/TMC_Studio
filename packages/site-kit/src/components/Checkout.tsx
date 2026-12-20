@@ -18,14 +18,15 @@ interface CheckoutButtonProps {
   cycle: PricingCycle;
   className: string;
   disabled?: boolean;
+  loginReturnPath?: string;
 }
 
-export function CheckoutButton({ language, product, cycle, className, disabled }: CheckoutButtonProps) {
+export function CheckoutButton({ language, product, cycle, className, disabled, loginReturnPath }: CheckoutButtonProps) {
   const { session } = useSiteAuth();
   const [status, setStatus] = useState<'idle' | 'busy' | 'error'>('idle');
   const copy = checkoutLocales[language];
   if (!session) {
-    return <a className={className} href={loginPath(language, pathForRoute(language, { name: 'premium' }))}>{copy.choose}</a>;
+    return <a className={className} href={loginPath(language, loginReturnPath ?? pathForRoute(language, { name: 'premium' }))}>{copy.choose}</a>;
   }
 
   async function start(token: string) {
