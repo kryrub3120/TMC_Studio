@@ -1,60 +1,24 @@
-import { describe, expect, it } from 'vitest'
+import { expect, it } from 'vitest';
+import { faqLink } from './faq';
+import type { SiteConfig } from './types';
 
-import { faqLink } from './faq'
-
-const TEST_SITE = {
+const site = {
   copy: {
-    en: {
-      faq: {
-        navLabel: 'FAQ',
-        path: '/faq/',
-      },
-    },
-    pl: {
-      faq: {
-        navLabel: 'FAQ',
-        path: '/pl/faq/',
-      },
-    },
-    es: {
-      faq: {
-        navLabel: 'Preguntas frecuentes',
-        path: '/es/preguntas-frecuentes/',
-      },
-    },
-    fr: {
-      faq: null,
-    },
+    en: { faq: { navLabel: 'FAQ' } },
+    pl: { faq: { navLabel: 'Pytania' } },
+    es: { faq: { navLabel: 'Preguntas frecuentes' } },
   },
-}
+} as SiteConfig;
 
-describe('faqLink', () => {
-  it('returns correct FAQ link for English', () => {
-    const result = faqLink(TEST_SITE, 'en')
-    expect(result).toEqual([{
-      label: 'FAQ',
-      href: '/faq/',
-    }])
-  })
+it.each([
+  ['en', 'FAQ', '/faq/'],
+  ['pl', 'Pytania', '/pl/faq/'],
+  ['es', 'Preguntas frecuentes', '/es/preguntas-frecuentes/'],
+] as const)('links the %s footer to the localized FAQ', (language, label, href) => {
+  expect(faqLink(site, language)).toEqual([{ label, href }]);
+});
 
-  it('returns correct FAQ link for Polish', () => {
-    const result = faqLink(TEST_SITE, 'pl')
-    expect(result).toEqual([{
-      label: 'FAQ',
-      href: '/pl/faq/',
-    }])
-  })
-
-  it('returns correct FAQ link for Spanish', () => {
-    const result = faqLink(TEST_SITE, 'es')
-    expect(result).toEqual([{
-      label: 'Preguntas frecuentes',
-      href: '/es/preguntas-frecuentes/',
-    }])
-  })
-
-  it('returns empty array when FAQ is not available', () => {
-    const result = faqLink(TEST_SITE, 'fr')
-    expect(result).toEqual([])
-  })
-})
+it('omits the link if the selected language has no FAQ', () => {
+  const withoutPolishFaq = { ...site, copy: { ...site.copy, pl: { ...site.copy.pl, faq: undefined } } };
+  expect(faqLink(withoutPolishFaq, 'pl')).toEqual([]);
+});
