@@ -31,11 +31,12 @@
     background-color: #3f7b0a;
   }
 
+  /* utility text-5xl/7xl ustawiają 1 i ucinały ogonki Ą/Ę */
   .tmc-public .tmc-display {
     font-family: 'Anton', 'Anton Fallback', sans-serif;
     font-weight: 400;
     letter-spacing: 0.01em;
-    line-height: 1.08;
+    line-height: 1.12 !important;
     text-transform: uppercase;
     text-wrap: balance;
   }
