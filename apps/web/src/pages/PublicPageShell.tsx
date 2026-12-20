@@ -6,7 +6,11 @@ import { COMPANY_DETAILS } from '@tmc/ui/legal-details';
 import { LocalizedLink as Link } from '../components/LocalizedLink';
 import appPackage from '../../package.json';
 
-export const LEGAL_UPDATED_AT = 'June 16, 2026';
+export const LEGAL_UPDATED_AT = '2026-06-16';
+
+export function formatLegalDate(date: string, language: string) {
+  return new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
+}
 
 export { COMPANY_DETAILS, CONTACT_EMAILS } from '@tmc/ui/legal-details';
 
@@ -75,7 +79,7 @@ interface PublicPageShellProps {
 }
 
 export function PublicPageShell({ title, description, updatedAt, children }: PublicPageShellProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const navigate = useNavigate();
   usePublicDarkTheme();
 
@@ -123,7 +127,7 @@ export function PublicPageShell({ title, description, updatedAt, children }: Pub
           </button>
           <h1 className="tmc-display text-3xl font-bold tracking-tight text-text sm:text-5xl">{title}</h1>
           {description && <p className="mt-4 max-w-2xl text-base leading-7 text-muted">{description}</p>}
-          {updatedAt && <p className="mt-4 text-sm text-muted">{t('legal.updated', { date: updatedAt })}</p>}
+          {updatedAt && <p className="mt-4 text-sm text-muted">{t('legal.updated', { date: formatLegalDate(updatedAt, language) })}</p>}
         </div>
 
         <div className="space-y-8">
