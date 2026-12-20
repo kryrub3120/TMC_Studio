@@ -316,16 +316,31 @@ for (const lang of ["pl", "en", "es"] as const) {
   }
 }
 
-// T2: zone buttons on the map filter the results; zone pages are separate links.
+for (const [port, title] of [[4373, "Plan treningu"], [4374, "Plan na mecz"]] as const) {
+  test(`guest sees ${title} on the Polish account page (AV-4)`, async ({ page }) => {
+    await page.goto(`http://127.0.0.1:${port}/pl/account/`);
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
+    const benefits = main.getByRole("listitem");
+    await expect(benefits).toHaveText([/Zapisz do 3 planów/, /A4/, /TMC Studio/]);
+    for (const name of ["Załóż darmowe konto", "Zaloguj"]) {
+      const link = main.getByRole("link", { name, exact: true });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", "/pl/login?next=%2Fpl%2Faccount");
+    }
+  });
+}
+
 test("a guest on the match plan page learns what it is and can start free (UX-9)", async ({ page }) => {
   await page.goto("http://127.0.0.1:4374/pl/account/match-plans/new");
-  await expect(page.locator("h1")).toHaveText("Plan autów na mecz");
+  await expect(page.locator("h1")).toHaveText("Plan na mecz");
   await expect(page.getByText(/po jednym schemacie autu na każdą strefę/)).toBeVisible();
-  const start = page.locator("main").getByRole("link", { name: "Zacznij za darmo" });
-  await expect(start).toHaveAttribute("href", /\/pl\/login\/?\?next=/);
-  await expect(page.locator("main").getByRole("link", { name: "Mam już konto" })).toBeVisible();
+  const start = page.locator("main").getByRole("link", { name: "Załóż darmowe konto" });
+  await expect(start).toHaveAttribute("href", "/pl/login?next=%2Fpl%2Faccount%2Fmatch-plans%2Fnew");
+  await expect(page.locator("main").getByRole("link", { name: "Zaloguj" })).toBeVisible();
 });
 
+// T2: zone buttons on the map filter the results; zone pages are separate links.
 test("throwin home separates zone filters from zone pages (T2)", async ({ page }) => {
   const drill = (id: string, title: string, zone: string) => ({
     id, code: id, library: "throwin", slug: id, title, zone, access: "free", weight: 1,

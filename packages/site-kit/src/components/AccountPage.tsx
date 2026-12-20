@@ -8,6 +8,7 @@ import { useLibraryIndex } from '../library';
 import { useSavedDrills } from '../saved-drills';
 import { pathForRoute } from '../routes';
 import type { SiteLanguage, SitePageProps } from '../types';
+import { GuestPlanIntro } from './GuestPlanIntro';
 import { SiteChrome } from './SiteChrome';
 
 export function AccountAction({ label, action, errorLabel }: { label: string; action: () => Promise<void>; errorLabel: string }) {
@@ -52,6 +53,13 @@ export function AccountPage({ site, language }: SitePageProps) {
   const path = pathForRoute(language, { name: 'account' });
   const copy = accountCopy[language];
   const nav = site.copy[language].nav;
+  if (ready && !session && site.library) {
+    return <SiteChrome site={site} language={language} route={{ name: 'account' }} showStudioBanner={false}>
+      <section className="site-container py-8 md:py-12">
+        <GuestPlanIntro site={site} language={language} next={path} />
+      </section>
+    </SiteChrome>;
+  }
   return (
     <SiteChrome site={site} language={language} route={{ name: 'account' }} showStudioBanner={false}>
       <section className="site-container py-8 md:py-12">
