@@ -173,7 +173,9 @@ i `e2e/landing-demo.spec.ts` (S2).
   dostaje prośbę o zalogowanie. Po zalogowaniu import rusza sam.
 - **Limit projektów**. Żądanie importu ćwiczenia lub planu czeka do godziny w `localStorage`.
   Studio wznawia import po zalogowaniu, zwolnieniu miejsca dla danego typu projektu lub zmianie planu na wyższy.
-  Gość może też po potwierdzeniu zastąpić lokalną tablicę darmowym ćwiczeniem. Dotychczasowa praca wtedy znika.
+  Kolejne darmowe ćwiczenie automatycznie zastępuje poprzedni import gościa, jeśli od importu
+  nie było edycji. Lokalna kopia zachowuje wtedy znacznik `guestImportSeq`. Po edycji, przy braku
+  znacznika lub dla innego projektu Studio pokazuje limit i wymaga potwierdzenia zastąpienia tablicy.
 - Netlify `tmc-studio`: `/import/*` → `/spa.html`; `robots.txt` blokuje `/import/`.
 - Testy: `apps/web/src/lib/contentImport.test.ts`, E2E `e2e/content-import.spec.ts` i `e2e/guest-import.spec.ts`.
 

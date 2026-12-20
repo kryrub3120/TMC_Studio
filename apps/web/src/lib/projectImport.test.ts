@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_EXERCISE_DETAILS } from '@tmc/core';
+import { createDocument, DEFAULT_EXERCISE_DETAILS } from '@tmc/core';
 import { savePendingContentImport, takePendingContentImport } from './contentImport';
 import { checkProjectCreation, takeImportForSession, type ProjectImport } from './projectImport';
 
@@ -22,6 +22,24 @@ describe('project imports at the limit', () => {
     });
   });
   afterEach(() => { vi.unstubAllGlobals(); });
+
+  it.each([
+    [4, true],
+    [5, 'hard-block'],
+  ] as const)('checks the guest import baseline before replacing at sequence %i', (changeSeq, expected) => {
+    const current = {
+      document: {
+        ...createDocument(), projectType: 'exercise' as const,
+        exerciseDetails: { ...DEFAULT_EXERCISE_DETAILS, sourceDrillCode: 'A-001' },
+      },
+      cloudProjectId: null, guestImportSeq: 4, changeSeq,
+    };
+    expect(checkProjectCreation('guest', 1, drill, current)).toBe(expected);
+    expect(takePendingContentImport()).toEqual(expected === true ? null : drill.request);
+    expect(checkProjectCreation('guest', 1, undefined, current)).toBe('hard-block');
+    expect(checkProjectCreation('guest', 1, session, current)).toBe('hard-block');
+    expect(checkProjectCreation('guest', 1, drill, { ...current, guestImportSeq: null })).toBe('hard-block');
+  });
 
   it('keeps the guest drill for sign-in exactly once', () => {
     expect(checkProjectCreation('guest', 1, drill)).toBe('hard-block');

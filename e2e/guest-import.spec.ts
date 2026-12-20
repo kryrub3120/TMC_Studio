@@ -250,3 +250,26 @@ test('guest can cancel and then replace the existing board with a second exercis
   expect(await pending()).toBeNull();
   await expect.poll(async () => (await localDocument(page))?.name).toBe('R-001 G1');
 });
+
+for (const edited of [false, true]) {
+  test(`second guest drill ${edited ? 'protects edits with the limit modal' : 'replaces an untouched import'}`, async ({ page }) => {
+    await setup(page, false);
+    await serveDrill(page, 'rondo', 'R-001', false);
+    await page.goto('/import/drill/r-001?lang=pl&utm_source=rondopedia.com');
+    const exercise = page.getByLabel('Treść ćwiczenia');
+    await expect(exercise).toHaveValue('R-001\n\nG1');
+    await serveDrill(page, 'throwin', 'A-001', false);
+    if (edited) await exercise.fill('Moja zmiana');
+    await page.goto('/import/drill/a-001?lang=pl&utm_source=throwinpedia.com');
+    await expect(page).toHaveURL(/\/board$/);
+    if (edited) {
+      await dismissLimit(page);
+      await expect(exercise).toHaveValue('Moja zmiana');
+      expect((await localDocument(page)).exerciseDetails.sourceDrillCode).toBe('R-001');
+    } else {
+      await expect(exercise).toHaveValue('A-001\n\nG1');
+      await expect(page.getByRole('heading', { name: 'Osiągnięto limit bez konta' })).toBeHidden();
+      expect((await localDocument(page)).exerciseDetails.sourceDrillCode).toBe('A-001');
+    }
+  });
+}

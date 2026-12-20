@@ -179,7 +179,8 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   const createProject = useCallback(async (type: ProjectType = 'graphic', sourceGraphicProjectId?: string, content?: ProjectImport) => {
     const seed = content?.seed;
     const projectCount = countProjects(type);
-    const canCreate = checkProjectCreation(plan, projectCount, content);
+    // AppShell defers creation to a timer. Check edits made since the render.
+    const canCreate = checkProjectCreation(plan, projectCount, content, useBoardStore.getState());
     if (canCreate === 'cancel') {
       showToast(t('contentImport.failed'));
       return;
@@ -309,6 +310,10 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     } else {
       // The guest's one local project: store it so a refresh keeps it.
       markDirty();
+      if (content?.request.kind === 'drill' && seed?.type === 'exercise') {
+        useBoardStore.setState(({ changeSeq }) => ({ guestImportSeq: changeSeq }));
+        useBoardStore.getState().saveDocument();
+      }
     }
     // Keep the library in front until the new cloud project has its own id.
     // Otherwise fast typing can race the initial create request and a second
