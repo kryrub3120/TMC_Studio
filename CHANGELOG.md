@@ -7,8 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Zmienione
-- **Analityka stron na Umami Cloud** — Rondopedia, Throwinpedia i sklep wysyłają pageview i zdarzenia do Umami Cloud (region EU, darmowy plan) zamiast płatnego Plausible; nadal dopiero po zgodzie, bez cookies, referrera i identyfikatorów. CSP, baner zgody i polityka prywatności zaktualizowane.
+Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
+
+### Added
+- **Sprzedaż Premium i Pass w trybie live** — prawdziwe ceny Stripe: Rondopedia i Throwinpedia Premium 19 zł / 190 zł, Tactics Made Clear Pass 49 zł / 490 zł, w PLN, EUR i USD (#85).
+- **Nowa identyfikacja „Zryw”** — nowe znaki, kolory i nagłówki na Rondopedii, Throwinpedii, w sklepie i na publicznych stronach TMC Studio, nowa favicona Studio; edytor bez zmian wyglądu (#128, #130, #131, #132, #137, #138).
+- **Demo taktyki 4-3-3 na stronie TMC Studio** — lekka animacja, którą widz sam przewija, bez ładowania edytora (#142).
+- **Logowanie linkiem z e-maila w TMC Studio** — konta założone na stronach (bez hasła) logują się także w TMC Studio (#160).
+- **Plan na mecz dla gościa** — Throwinpedia pokazuje plan na mecz bez konta i zachęca do darmowego konta (#166).
+- **„Zrób z tego plan treningu” w kolekcji** — kolekcja Rondopedii od razu tworzy plan treningu z jej ćwiczeń (#177).
+- **Strony FAQ i e-maile przed startem** — `/faq/` na trzech stronach, powitanie po zakupie mówi o kupionym produkcie, nowy e-mail o anulowaniu subskrypcji (#150).
+- **Strona pobierania po polsku i hiszpańsku** — gotowa, ale `/download` nadal prowadzi na tablicę do wydania aplikacji (#167, #194).
+- **Przykładowe ćwiczenia** — 4 ronda i 4 auty do podglądu stron (oznaczone „Przykład:”, poza wyszukiwarkami), jako natywne diagramy TMC Studio (#149, #154).
+
+### Changed
+- **Rondopedia i Throwinpedia łatwiejsze na telefonie** — wyróżnione rondo zgodne z filtrami, szybkie filtry, filtry stref oddzielone od stron stref (#139, #141).
+- **TMC Studio otwiera się w języku strony** — parametr `?lang=` z Rondopedii i Throwinpedii, linki ze stopki i sklepu z językiem i UTM, nazwa nowej tablicy w języku trenera (#161, #162, #165).
+- **Ćwiczenie otwarte ze strony** — ekran po imporcie bez szybkiego startu (także po odświeżeniu, #191), formularz ćwiczenia mieści się na telefonie, link powrotny prowadzi do karty ćwiczenia, przycisk „Edytuj w TMC Studio” (#163, #164, #170, #172).
+- **Premium bez dostępu** — ćwiczenie Premium otwarte bez wykupionego dostępu prowadzi do „Odblokuj w Premium” (#171).
+- **Diagramy na stronach** — podanie linią ciągłą, ruch zawodnika przerywaną, jak w TMC Studio (#154).
+- **Analityka stron na Umami Cloud** — Rondopedia, Throwinpedia i sklep wysyłają pageview i zdarzenia do Umami Cloud (region EU, darmowy plan) zamiast płatnego Plausible; nadal dopiero po zgodzie, bez cookies, referrera i identyfikatorów; CSP, baner zgody i polityka prywatności zaktualizowane (#186).
+- **Podgląd ćwiczenia w TMC Studio w kolorach drużyn z tablicy** (#192).
+- **security.txt bez prywatnego adresu** — kontakt privacy@tacticsmadeclear.store (#189).
+
+### Fixed
+- **Ćwiczenie nie przepada przy limicie projektów** — gość i konto Free nie tracą otwartego ćwiczenia, gdy limit jest pełny; import gościa tworzy projekt tylko raz (#129, #145, #168).
+- **Ostatnie zmiany zapisane przy zamknięciu karty** — zapis lokalny przy wyjściu ze strony (#129).
+- **Samouczek nie zasłania importu, logowania ani okna limitu** (#159).
+- **Podgląd autu w edytorze ćwiczenia** — całe pół boiska zamiast wyciętego fragmentu; podpisane strzałki powrotu na telefonie (#172).
+- **Tłumaczenia** — brakujące klucze w cenniku i przy tworzeniu klubu, etykiety dostępności i ekran błędu, przełącznik języka ES przy 320 px, okruszki bloga (#143, #146, #155, #180).
+- **Mniej przesunięć układu na `/board`** przy pierwszym wejściu (#153).
+- **Okno limitu bez „Guest”** po polsku i hiszpańsku (#188).
+- **Menu kontekstowe na telefonie** — „Usuń” nie wypada poza ekran (#187).
+
+### Internal
+- **Testy** — `@tmc/core` (kroki, kolory), pomocniki planu treningu, parsery arkusza, zgodność tekstów EN/PL/ES na stronach, punkt odniesienia identyfikacji i importu gościa, import w ścieżce ze spacją (#113, #127, #156, #178, #179, #181).
+- **CI i zależności** — audyt bezpieczeństwa, testy funkcji i kontrola tłumaczeń w CI, Dependabot; duże skoki wersji odłożone na po starcie (C9) (#23, #114).
+- **Dokumentacja i agenci** — plan i raport identyfikacji, osobny cykl wersji stron treści, WORKFLOWS, zdalne uruchamianie Codexa i DeepSeeka, kolejka agentów C10 (#125, #126, #133, #135, #136, #148, #185, #193).
 
 ## [1.0.0] - 2026-12-16
 
