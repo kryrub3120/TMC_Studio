@@ -37,7 +37,7 @@ scripts/agents/dispatch.sh clean codex C9-1                # usunięcie worktree
 - Push i PR robi Claude po przeglądzie; merge po zielonym CI, migracje na produkcję
   tylko po „tak” Krystiana.
 
-Zmienne: `DEEPSEEK_MODEL` (domyślnie `deepseek/deepseek-chat`),
+Zmienne: `DEEPSEEK_MODEL` (domyślnie `deepseek/deepseek-v4.1-flash-1214`),
 `AGENT_TIMEOUT` (sekundy, domyślnie 3600), `AGENT_BASE_REF` (domyślnie `origin/main`; np. `origin/<gałąź PR>`,
 gdy zadanie zależy od nie scalonego PR), `AGENT_LOG_DIR`, `AGENT_SKIP_INSTALL=1`. Skrypt ustawia
 `CLINE_TRUST_WORKSPACE=1`, bo Cline nie pracuje w folderze, którego nie oznaczono jako zaufany.
