@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import {
   SiteIcon, loginPath, SaveDrillsError, Choice, ChoiceGroup, DrillCard, SiteChrome, StudioBanner,
-  pathForRoute, tmcStudioUrl, useLibraryIndex, useLibraryQuery,
+  pathForRoute, drillStudioUrl, useLibraryIndex, useLibraryQuery,
   type LibraryDrill, type SiteConfig, type SiteLanguage,
 } from '@tmc/site-kit';
 import { matchesPlayers } from './RondoLibrary';
-import { homeCopy, kitCopy } from './site';
+import { homeCopy, kitCopy, rondoCardCopy } from './site';
 
 const playerRanges = [['4_6', '4–6'], ['7_9', '7–9'], ['10_12', '10–12'], ['13_up', '']] as const;
 const ages = [['u6_u8', 'U6–U8'], ['u9_u11', 'U9–U11'], ['u12_u13', 'U12–U13'],
@@ -128,7 +128,8 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
                   <p className="mt-1 text-sm text-muted">{facts(featured).join(' · ')}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <a href={path({ name: 'rondo', slug: featured.slug })} className="kit-button kit-button-outline">{copy.open}</a>
-                    <a href={tmcStudioUrl(site, language)} className="kit-button kit-button-studio">TMC Studio</a>
+                    <a href={drillStudioUrl(featured.code, language, site.domain, path({ name: 'rondo', slug: featured.slug }))}
+                      className="kit-button kit-button-studio">{rondoCardCopy[language].editInStudio}</a>
                   </div>
                 </div>
               )}
