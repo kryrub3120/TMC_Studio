@@ -488,7 +488,11 @@ function GraphicPreview({
       ? board.currentStepIndex
       : board.steps.findIndex((step) => step.elements.length);
     if (stepIndex < 0) return;
-    const svg = renderBoardSvg(board, { stepIndex, fitToElements: fitPreviewToElements(board) });
+    const svg = renderBoardSvg(board, {
+      stepIndex,
+      teamColors: "document",
+      fitToElements: fitPreviewToElements(board),
+    });
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   }, [board]);
 

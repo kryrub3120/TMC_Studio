@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createDocument,
   DEFAULT_PITCH_SETTINGS,
+  DEFAULT_TEAM_SETTINGS,
   type BoardElement,
 } from '@tmc/core';
 import { renderBoardSvg } from './index.js';
@@ -41,6 +42,32 @@ function diagram(view: 'plain' | 'half' | 'penalty-area', elements: BoardElement
 }
 
 describe('DOM-free board rendering', () => {
+  it('uses document team colors on request and keeps brand colors by default', () => {
+    const board = diagram('plain', rondo);
+    board.teamSettings = {
+      ...DEFAULT_TEAM_SETTINGS,
+      home: { ...DEFAULT_TEAM_SETTINGS.home, primaryColor: '#ff0000' },
+      away: { ...DEFAULT_TEAM_SETTINGS.away, primaryColor: '#0000ff' },
+    };
+    const fills = (svg: string) => Array.from(svg.matchAll(/<g fill="([^"]+)" stroke=/g), match => match[1]);
+    expect(fills(renderBoardSvg(board))).toEqual(['#ff6b2c', '#0b1220']);
+    expect(fills(renderBoardSvg(board, { teamColors: 'document' }))).toEqual(['#ff0000', '#0000ff']);
+  });
+
+  it('matches player overrides, legacy goalkeepers and missing team settings in Studio', () => {
+    const board = diagram('plain', [
+      { id: 'one', type: 'player', team: 'home', position: { x: 50, y: 50 }, number: 1, isGoalkeeper: false, color: '#123456' },
+      { id: 'keeper', type: 'player', team: 'away', position: { x: 100, y: 50 }, number: 1, color: '#123456' },
+      ...rondo.slice(1, 3),
+    ]);
+    delete board.teamSettings;
+    const svg = renderBoardSvg(board, { teamColors: 'document' });
+    expect(svg).toContain('<g fill="#123456"');
+    expect(svg).toContain(`<g fill="${DEFAULT_TEAM_SETTINGS.away.goalkeeperColor}"`);
+    expect(svg).toContain(`<g fill="${DEFAULT_TEAM_SETTINGS.home.primaryColor}"`);
+    expect(svg).toContain(`<g fill="${DEFAULT_TEAM_SETTINGS.away.primaryColor}"`);
+  });
+
   it('renders a rondo on a plain pitch', () => {
     expect(svgLines(renderBoardSvg(diagram('plain', rondo), { stepIndex: 0 }))).toMatchSnapshot();
   });
