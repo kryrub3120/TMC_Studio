@@ -4,7 +4,7 @@ import {
   pathForRoute, priceFor, useDrillContent, useSiteAuth,
   type DrillPageData, type SitePageProps,
 } from '@tmc/site-kit';
-import { kitCopy, rondoCardCopy } from './site';
+import { rondoCardCopy } from './site';
 
 function Notes({ title, items, className = '' }: { title: string; items: string[]; className?: string }) {
   return items.length > 0 && (
@@ -18,7 +18,6 @@ function Notes({ title, items, className = '' }: { title: string; items: string[
 export function RondoCard({ site, language, data }: SitePageProps & { data: unknown }) {
   const drill = data as DrillPageData;
   const copy = rondoCardCopy[language];
-  const kit = kitCopy[language];
   const nav = site.copy[language].nav;
   const [step, setStep] = useState(0);
   const [retry, setRetry] = useState(0);
@@ -57,11 +56,7 @@ export function RondoCard({ site, language, data }: SitePageProps & { data: unkn
     <SiteChrome site={site} language={language} route={route}
       languages={Object.fromEntries(Object.entries(drill.slugs).map(([locale, slug]) => [
         locale, pathForRoute(locale as typeof language, { name: 'rondo', slug }),
-      ]))}
-      libraryLinks={[
-        { label: nav.library, href: libraryPath },
-        { label: kit.browse, href: pathForRoute(language, { name: 'collections' }) },
-      ]}>
+      ]))}>
       {checkout.banner}
       <div className="site-container py-5 sm:py-8">
         <nav className="mb-4 text-sm text-muted" aria-label={nav.navigation}>

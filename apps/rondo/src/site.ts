@@ -1,9 +1,25 @@
-import { siteLoginCopy } from '@tmc/site-kit';
+import { pathForRoute, siteLoginCopy, type MobileNavItem, type SiteRoute } from '@tmc/site-kit';
 import { rondoFaq } from './faq-copy';
 import type { SiteConfig, SiteLanguage } from '@tmc/site-kit';
 import type { KitPreviewCopy } from '@tmc/site-kit/preview';
 
+function menu(language: SiteLanguage, { name }: SiteRoute, collectionCount: number): MobileNavItem[] {
+  const kit = kitCopy[language];
+  const copy = homeCopy[language];
+  return [
+    { label: kit.library, href: pathForRoute(language, { name: 'rondos' }), icon: 'grid', current: name === 'rondos' || name === 'rondo' },
+    ...(collectionCount > 0 ? [{
+      label: kit.browse, href: pathForRoute(language, { name: 'collections' }), icon: 'heart' as const,
+      current: name === 'collections' || name === 'collection',
+    }] : []),
+    { label: kit.plan, href: pathForRoute(language, { name: 'trainingPlan', id: 'new' }), icon: 'menu', current: name === 'trainingPlan' },
+    { label: copy.blog, href: pathForRoute(language, { name: 'blog' }), icon: 'rss', current: name === 'blog' || name === 'article' },
+    { label: copy.premium, href: pathForRoute(language, { name: 'premium' }), icon: 'star', current: name === 'premium' },
+  ];
+}
+
 export const site: SiteConfig = {
+  menu,
   id: 'rondopedia',
   domain: 'rondopedia.com',
   name: 'Rondopedia',
@@ -807,6 +823,7 @@ export const rondoLibraryCopy = {
 export const rondoCollectionCopy = {
   en: {
     title: 'Rondo collections for a full training block', intro: 'Find rondos in a planned sequence so you can build your next training block.',
+    comingSoon: 'Coming soon',
     collections: 'Collections', all: 'All', free: 'Free', premium: 'Premium', age: 'Age', access: 'Access',
     featured: 'Featured collection', open: 'Open collection', empty: 'No collections match your filters.', noItems: 'The rondos in this collection will appear after publication.',
     why: 'Why it’s here', plan: 'Make a training plan from this',
@@ -817,6 +834,7 @@ export const rondoCollectionCopy = {
   },
   pl: {
     title: 'Kolekcje rond na cały blok treningowy', intro: 'Wybierz serię rond z ustaloną kolejnością i ułóż z niej następny blok treningowy.',
+    comingSoon: 'Wkrótce',
     collections: 'Kolekcje', all: 'Wszystkie', free: 'Darmowe', premium: 'Premium', age: 'Wiek', access: 'Dostęp',
     featured: 'Polecana kolekcja', open: 'Otwórz kolekcję', empty: 'Brak kolekcji pasujących do filtrów.', noItems: 'Ronda z tej kolekcji pojawią się po publikacji.',
     why: 'Dlaczego tutaj', plan: 'Zrób z tego plan treningu',
@@ -827,6 +845,7 @@ export const rondoCollectionCopy = {
   },
   es: {
     title: 'Colecciones de rondos para un bloque de entrenamiento', intro: 'Elige una serie de rondos en orden para preparar tu próximo bloque de entrenamiento.',
+    comingSoon: 'Próximamente',
     collections: 'Colecciones', all: 'Todas', free: 'Gratis', premium: 'Premium', age: 'Edad', access: 'Acceso',
     featured: 'Colección destacada', open: 'Abrir colección', empty: 'Ninguna colección coincide con los filtros.', noItems: 'Los rondos de esta colección aparecerán tras su publicación.',
     why: 'Por qué está aquí', plan: 'Crea un plan de entrenamiento con esta colección',

@@ -1,10 +1,24 @@
-import { siteLoginCopy } from '@tmc/site-kit';
+import { pathForRoute, siteLoginCopy, type MobileNavItem, type SiteRoute } from '@tmc/site-kit';
 import { throwinFaq } from './faq-copy';
 export { throwinZoneCopy } from './zone-copy';
 import type { SiteConfig, SiteLanguage } from '@tmc/site-kit';
 import type { KitPreviewCopy } from '@tmc/site-kit/preview';
 
+function menu(language: SiteLanguage, { name }: SiteRoute): MobileNavItem[] {
+  const kit = kitCopy[language];
+  const copy = homeCopy[language];
+  const home = pathForRoute(language, { name: 'home' });
+  return [
+    { label: kit.library, href: home + '#results', icon: 'grid', current: name === 'home' || name === 'throwIn' },
+    { label: kit.browse, href: home + '#throwin-zones', icon: 'studio', current: name === 'zone' },
+    { label: kit.plan, href: pathForRoute(language, { name: 'matchPlan', id: 'new' }), icon: 'menu', current: name === 'matchPlan' },
+    { label: copy.blog, href: pathForRoute(language, { name: 'blog' }), icon: 'rss', current: name === 'blog' || name === 'article' },
+    { label: copy.premium, href: pathForRoute(language, { name: 'premium' }), icon: 'star', current: name === 'premium' },
+  ];
+}
+
 export const site: SiteConfig = {
+  menu,
   id: 'throwinpedia',
   domain: 'throwinpedia.com',
   name: 'Throwinpedia',

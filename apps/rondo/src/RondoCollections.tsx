@@ -1,5 +1,5 @@
 import { Choice, ChoiceGroup, SiteChrome, pathForRoute, useLibraryQuery, type LibraryDrill, type SiteLanguage, type SitePageProps } from '@tmc/site-kit';
-import { kitCopy, rondoCollectionCopy, rondoLibraryCopy } from './site';
+import { kitCopy, rondoCollectionCopy } from './site';
 
 interface CollectionSummary {
   slug: string;
@@ -39,6 +39,16 @@ export function RondoCollections({ site, language, data }: SitePageProps & { dat
   const copy = rondoCollectionCopy[language];
   const kit = kitCopy[language];
   const { query, write } = useLibraryQuery();
+  if (!entries.length) {
+    return (
+      <SiteChrome site={site} language={language} route={list}>
+        <section className="site-container py-12">
+          <h1 className="kit-display text-4xl font-extrabold">{copy.collections}</h1>
+          <p className="mt-3 text-lg text-muted">{copy.comingSoon}</p>
+        </section>
+      </SiteChrome>
+    );
+  }
   const access = query.get('access') ?? '';
   const age = query.get('age') ?? '';
   const results = entries.filter((entry) => (!access || entry.access === access) && (!age || entry.ages.includes(age)));
@@ -46,10 +56,7 @@ export function RondoCollections({ site, language, data }: SitePageProps & { dat
   const ageLabels = (keys: string[]) => keys.map((key) => ages[key]).filter(Boolean).join(' · ');
   const path = (slug: string) => pathForRoute(language, { name: 'collection', slug });
   return (
-    <SiteChrome site={site} language={language} route={list} libraryLinks={[
-      { label: rondoLibraryCopy[language].title, href: pathForRoute(language, { name: 'rondos' }) },
-      { label: copy.collections, href: pathForRoute(language, list), current: true },
-    ]}>
+    <SiteChrome site={site} language={language} route={list}>
       <div className="rondo-hero">
         <div className="site-container py-7">
           <nav aria-label={kit.navigation} className="mb-3 text-sm text-muted">
@@ -119,10 +126,7 @@ export function RondoCollection({ site, language, data }: SitePageProps & { data
   const index = pathForRoute(language, list);
   const isFree = summary.access === 'free';
   return (
-    <SiteChrome site={site} language={language} route={route} libraryLinks={[
-      { label: rondoLibraryCopy[language].title, href: pathForRoute(language, { name: 'rondos' }) },
-      { label: copy.collections, href: index, current: true },
-    ]} languages={Object.fromEntries(Object.entries(slugs).map(([locale, slug]) => [
+    <SiteChrome site={site} language={language} route={route} languages={Object.fromEntries(Object.entries(slugs).map(([locale, slug]) => [
       locale, pathForRoute(locale as SiteLanguage, { name: 'collection', slug }),
     ]))}>
       <section className="bg-[#0B1220] text-white">

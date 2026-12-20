@@ -115,13 +115,14 @@ export async function prerender(appDirUrl, { library, blog, drillPages: includeD
   const staticScripts = (template.match(/<script type="module"[^>]*><\/script>/g) ?? [])
     .map(tag => tag.replace('<script ', '<script fetchpriority="low" ')).join('');
   const {
-    site, renderPrerenderPage, renderNotFoundPage, getPrerenderPages, pathForRoute, SITE_LANGUAGES,
+    site: config, renderPrerenderPage, renderNotFoundPage, getPrerenderPages, pathForRoute, SITE_LANGUAGES,
     PRIVATE_PATHS, pageTranslations = [], buildBlogPages, blogFeedPath, postsForFeed, parseBlogPost,
   } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
-  await writeFile(join(distDir, SHARE_IMAGE.path), await renderShareImage(site));
+  await writeFile(join(distDir, SHARE_IMAGE.path), await renderShareImage(config));
   const indexes = library ? await writeLibraryIndexes(distDir, library, SITE_LANGUAGES) : undefined;
-  const { entries: loadedPages = [], updates = {} } = loadPages ? await loadPages({ indexes }) : {};
+  const { entries: loadedPages = [], updates = {}, collectionCounts } = loadPages ? await loadPages({ indexes }) : {};
+  const site = collectionCounts ? { ...config, collectionCounts } : config;
   const staticPages = pageTranslations.map((group) => Object.fromEntries(
     Object.entries(group).map(([language, page]) => [language, { ...page, ...updates[page.route.name]?.[language] }]),
   ));
@@ -149,10 +150,12 @@ export async function prerender(appDirUrl, { library, blog, drillPages: includeD
     const state = page.interactive
       ? `<script id="site-page" type="application/json">${JSON.stringify(page.interactive).replaceAll('<', '\\u003c')}</script>`
       : interactive ? '' : staticScripts;
+    const count = collectionCounts?.[page.language];
+    const countAttribute = count ? ` data-collection-count="${count}"` : '';
     const html = pageTemplate
       .replace('<html lang="en">', `<html lang="${page.language}">`)
       .replace(/<!-- site-seo-start -->[\s\S]*?<!-- site-seo-end -->/, () => buildSeoHead(site, page))
-      .replace('<div id="root"></div>', () => `<div id="root"${interactive ? '' : ' data-static'}>${renderPrerenderPage(site, page)}</div>${state}`);
+      .replace('<div id="root"></div>', () => `<div id="root"${countAttribute}${interactive ? '' : ' data-static'}>${renderPrerenderPage(site, page)}</div>${state}`);
     const output = page.path.endsWith('/')
       ? join(distDir, page.path.slice(1), 'index.html')
       : join(distDir, `${page.path.slice(1)}.html`);

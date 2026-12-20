@@ -54,12 +54,15 @@ export function Wordmark({ site, language, onDark = false }: {
   );
 }
 
-function LanguageLinksList({ site, language, languages }: Pick<HeaderProps, 'site' | 'language' | 'languages'>) {
+function LanguageLinksList({ site, language, languages, footer }: Pick<HeaderProps, 'site' | 'language' | 'languages'> & { footer?: boolean }) {
   return (
     <nav aria-label={site.copy[language].languageLabel}>
       <ul className="flex flex-wrap gap-x-3 gap-y-2">
         {SITE_LANGUAGES.map((code) => {
           const href = languages ? languages[code] : pathForLanguage(code);
+          if (footer && site.menu && code === language && href) {
+            return <li key={code}><span lang={code} aria-current="page" className="font-bold">{languageNames[code]}</span></li>;
+          }
           return href && (
             <li key={code}>
               <a href={href} hrefLang={code} lang={code} aria-current={code === language ? 'page' : undefined}
@@ -117,7 +120,7 @@ export function SiteHeader({ site, language, languages, links = [], account, sea
                   <ul className="space-y-1">
                     {[...links, ...(accountLinks ?? [])].map((link) => (
                       <li key={`${link.href}:${link.label}`}>
-                        <a className="block rounded-md px-2 py-2 hover:bg-surface2" href={link.href}>{link.label}</a>
+                        <a className="block rounded-md px-2 py-2 hover:bg-surface2" href={link.href} aria-current={link.current ? 'page' : undefined}>{link.label}</a>
                       </li>
                     ))}
                   </ul>
@@ -180,7 +183,7 @@ export function SiteFooter({ site, language, languages, description, copyright, 
             {copyright && <span>{copyright}</span>}
             <a href={`mailto:${site.contactEmail}`} className="break-all hover:underline">{site.contactEmail}</a>
           </div>
-          <LanguageLinksList site={site} language={language} languages={languages} />
+          <LanguageLinksList footer site={site} language={language} languages={languages} />
         </div>
       </div>
       <div className="site-container pb-4">
@@ -193,7 +196,7 @@ export function SiteFooter({ site, language, languages, description, copyright, 
 }
 
 export interface MobileNavItem extends SiteLink {
-  icon: Extract<SiteIconName, 'search' | 'grid' | 'heart' | 'user'>;
+  icon: SiteIconName;
 }
 
 export function MobileBottomBar({ label, links }: { label: string; links: readonly MobileNavItem[] }) {
@@ -203,7 +206,7 @@ export function MobileBottomBar({ label, links }: { label: string; links: readon
         {links.map((link) => (
           <li key={`${link.href}:${link.label}`} className="min-w-0 flex-1 basis-[calc(100%_-_4rem)] md:basis-auto">
             <a href={link.href} aria-current={link.current ? 'page' : undefined}
-              className="flex h-full min-h-[3.5rem] flex-col items-center justify-center gap-1 break-words px-1 text-center text-xs font-semibold text-muted hover:text-accent-text aria-[current=page]:text-accent-text">
+              className="flex h-full min-h-[3.5rem] flex-col items-center justify-center gap-1 [overflow-wrap:anywhere] px-1 text-center text-xs font-semibold text-muted hover:text-accent-text aria-[current=page]:text-accent-text">
               <SiteIcon name={link.icon} />{link.label}
             </a>
           </li>
