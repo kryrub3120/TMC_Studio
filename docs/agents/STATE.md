@@ -1,6 +1,6 @@
 # Stan projektu — dla koordynatora
 
-_Stan na 2026-12-20 13:53 (UTC+0). `main` = d7426c3 (PR #194). Aktualizuj przy każdym kamieniu._
+_Stan na 2026-12-20 14:20 (UTC+0). `main` = 6394cf7 (PR #198). Aktualizuj przy każdym kamieniu._
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
 
@@ -53,7 +53,7 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 - Konto testowe (Free) `social@tacticsmadeclear.store` istnieje (hasło nie w repo).
 - 8 przykładowych ćwiczeń (mocki R-901…904, A-901…904, „Przykład:”, noindex) na prod.
 
-- [CX-3 na gałęzi PR #206](https://github.com/kryrub3120/TMC_Studio/actions/runs/50633670670/job/156237956116) przeszedł 3/3 bez powtórek. Konto Free zapisało i usunęło rondo, sprawdziło licznik planów Throwinpedii oraz zapis, eksport i usunięcie projektu w Studio. Po scaleniu testy bibliotek wejdą do regularnego przebiegu.
+- [CX-3 na gałęzi PR #206](https://github.com/kryrub3120/TMC_Studio/actions/runs/50633670670/job/156237956116) przeszedł 3/3 bez powtórek. Konto Free zapisało i usunęło rondo, sprawdziło licznik planów Throwinpedii oraz zapis, eksport i usunięcie projektu w Studio. Po scaleniu testy bibliotek są w [regularnym przebiegu](https://github.com/kryrub3120/TMC_Studio/actions/runs/50636398929).
 
 ## 4. Nie zrobione (blokuje start sprzedaży)
 
@@ -67,7 +67,7 @@ Kolejka: `/TASKS.md`.
 ## 5. Agenci (stan 20.12)
 
 - **Codex**: na Macu przez `scripts/agents/dispatch.sh` (abonament ChatGPT). Ostatnio CX-1 (#191), CX-2 (#192).
-- **DeepSeek**: GitHub Actions `deepseek-agent.yml` (klucz OpenRouter w sekretach, limit kredytu na kluczu).
+- **DeepSeek**: OpenRouter `deepseek/deepseek-v4.1-flash-1214`, GitHub Actions `deepseek-agent.yml` (klucz OpenRouter w sekretach, limit kredytu na kluczu).
   Tylko bardzo proste zadania; testy po nim przeglądać. W #203 odrzucono zmianę routera spoza zakresu. W #207 odrzucono kopię licznika i sprawdzono istniejący komponent. Przy zlecaniu testów podawaj ścieżkę, rzeczywistą sygnaturę i przykład wywołania. Sprawdzaj diff oraz wyniki testów niezależnie od statusu zadania.
 - **Gemini**: wstrzymany od 10.12 (brak limitów).
 - **Claude**: koordynator do 20.12 (limity tygodniowe). Koordynację przejął Codex i działa według `COORDINATOR.md`.

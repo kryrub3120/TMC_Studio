@@ -31,6 +31,8 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **security.txt bez prywatnego adresu** — kontakt privacy@tacticsmadeclear.store (#189).
 
 ### Fixed
+- Na telefonach baner zgody zajmuje mniej miejsca w Studio, obu bibliotekach i sklepie (#197).
+- Większy odstęp między wierszami nagłówków Anton zapobiega nachodzeniu polskich znaków na kolejny wiersz (#201).
 - **Ćwiczenie nie przepada przy limicie projektów** — gość i konto Free nie tracą otwartego ćwiczenia, gdy limit jest pełny; import gościa tworzy projekt tylko raz (#129, #145, #168).
 - **Ostatnie zmiany zapisane przy zamknięciu karty** — zapis lokalny przy wyjściu ze strony (#129).
 - **Samouczek nie zasłania importu, logowania ani okna limitu** (#159).
@@ -41,6 +43,8 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Menu kontekstowe na telefonie** — „Usuń” nie wypada poza ekran (#187).
 
 ### Internal
+- Testy obejmują menu projektów, lokalizowane odnośniki FAQ, adresy planów i import do Studio oraz licznik planów (#202, #203, #207).
+- Produkcyjny test konta Free sprawdza też zapisanie i usunięcie ronda oraz otwarcie planu meczowego (#206).
 - **Testy** — `@tmc/core` (kroki, kolory), pomocniki planu treningu, parsery arkusza, zgodność tekstów EN/PL/ES na stronach, punkt odniesienia identyfikacji i importu gościa, import w ścieżce ze spacją (#113, #127, #156, #178, #179, #181).
 - **CI i zależności** — audyt bezpieczeństwa, testy funkcji i kontrola tłumaczeń w CI, Dependabot; duże skoki wersji odłożone na po starcie (C9) (#23, #114).
 - **Dokumentacja i agenci** — plan i raport identyfikacji, osobny cykl wersji stron treści, WORKFLOWS, zdalne uruchamianie Codexa i DeepSeeka, kolejka agentów C10 (#125, #126, #133, #135, #136, #148, #185, #193).
