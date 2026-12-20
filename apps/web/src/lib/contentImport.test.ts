@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { createDocument } from '@tmc/core';
+import { createDocument, DEFAULT_EXERCISE_DETAILS } from '@tmc/core';
 import {
   buildExerciseSeed,
   buildSessionSeed,
   importContent,
+  isImportedDrill,
   PENDING_CONTENT_IMPORT_TTL_MS,
   savePendingContentImport,
   takePendingContentImport,
@@ -124,6 +125,15 @@ describe('parseContentImportPath', () => {
   });
 });
 
+describe('isImportedDrill', () => {
+  it('only skips automatic guidance for exercises with a saved drill origin', () => {
+    expect(isImportedDrill()).toBe(false);
+    expect(isImportedDrill(DEFAULT_EXERCISE_DETAILS)).toBe(false);
+    expect(isImportedDrill({ ...DEFAULT_EXERCISE_DETAILS, sourceGraphicProjectId: 'graphic' })).toBe(false);
+    expect(isImportedDrill({ ...DEFAULT_EXERCISE_DETAILS, sourceDrillCode: 'R-001' })).toBe(true);
+  });
+});
+
 describe('buildExerciseSeed', () => {
   it('maps a rondo to the exercise fields', () => {
     const result = buildExerciseSeed(rondo(), labels);
@@ -132,6 +142,7 @@ describe('buildExerciseSeed', () => {
     expect(result.seed.description).toBe('Cztery osoby na bokach.\n\nCzterech na zewnątrz utrzymuje piłkę.');
     expect(result.seed.board).toBeNull();
     expect(result.seed.exerciseDetails).toEqual({
+      sourceDrillCode: 'R-001',
       durationMinutes: 11,
       intervalSets: 4,
       intervalWorkMinutes: 2,
@@ -182,6 +193,7 @@ describe('buildExerciseSeed', () => {
     });
     const result = buildExerciseSeed(data, labels);
     if (result.status !== 'ok' || result.seed.type !== 'exercise') throw new Error(result.status);
+    expect(result.seed.exerciseDetails.sourceDrillCode).toBe('A-001');
     expect(result.seed.exerciseDetails.durationMinutes).toBe(12);
     expect(result.seed.exerciseDetails.intervalSets).toBeUndefined();
     expect(result.seed.exerciseDetails.players).toBe('zawodnicy: 4');

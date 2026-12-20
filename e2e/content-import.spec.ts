@@ -98,6 +98,14 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
       const projects = JSON.parse(localStorage.getItem(`tmc-studio-dev-cloud-projects-${user}`) ?? "[]");
       return projects.map((project: { name: string; document: { projectType?: string } }) => `${project.name}|${project.document.projectType}`);
     }, USER)).toContain("R-001 Dziadek 4v2|exercise");
+
+    await page.reload();
+    await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");
+    const guide = page.getByRole("heading", { name: "Stwórz kompletne ćwiczenie" });
+    await expect(page.getByText("Szybki start", { exact: true })).toHaveCount(0);
+    await expect(guide).toHaveCount(0);
+    await page.getByRole("button", { name: "Szybki przewodnik" }).click();
+    await expect(guide).toBeVisible();
   });
 
   test("a coach can go back to the drill page on Rondopedia", async ({ page }) => {

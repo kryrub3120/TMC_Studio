@@ -272,6 +272,10 @@ function roundMinutes(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
+export function isImportedDrill(details?: ExerciseDetails): boolean {
+  return Boolean(details?.sourceDrillCode);
+}
+
 /** Maps a drill to the exercise fields TMC Studio already has (plan §7, point 2). */
 export function buildExerciseSeed(data: DrillImportData, labels: ContentImportLabels): ContentImportResult {
   const { drill, translation, content, terms } = data;
@@ -319,6 +323,7 @@ export function buildExerciseSeed(data: DrillImportData, labels: ContentImportLa
       description,
       board,
       exerciseDetails: {
+        sourceDrillCode: drill.code,
         durationMinutes,
         ...interval,
         players,

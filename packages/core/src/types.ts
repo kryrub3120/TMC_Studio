@@ -602,6 +602,8 @@ export const DEFAULT_PLAYER_DEFAULTS: PlayerDefaults = {
 export type ProjectType = 'graphic' | 'exercise' | 'session';
 
 export interface ExerciseDetails {
+  /** Original Rondopedia or Throwinpedia code, independent of the editable project name. */
+  sourceDrillCode?: string;
   /** Optional link back to the graphic copied into this exercise. */
   sourceGraphicProjectId?: string;
   sourceGraphicName?: string;
