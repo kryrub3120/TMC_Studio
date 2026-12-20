@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { accountCopy } from '../account-copy';
-import { loginPath, useSiteAuth } from '../auth';
+import { useSiteAuth } from '../auth';
 import { useLibraryIndex, type LibraryDrill, type LibraryIndex } from '../library';
 import { printCopy } from '../print-copy';
 import { planStudioUrl } from '../drill-detail';
@@ -10,6 +10,7 @@ import { pathForRoute } from '../routes';
 import { useSavedDrills } from '../saved-drills';
 import { assignZone, newItem, movePlanItem, readTrainingPlan, saveTrainingPlan, type PlanItem, type TrainingPlan } from '../training-plan';
 import type { SitePageProps } from '../types';
+import { GuestPlanIntro } from './GuestPlanIntro';
 import { MatchZones } from './MatchZones';
 import { PlanCounter } from './Membership';
 import { SiteChrome } from './SiteChrome';
@@ -32,26 +33,14 @@ export function TrainingPlanPage({ site, language, id }: SitePageProps & { id: s
       </a>
       {ready && session
         ? <PlanWorkspace key={session.user.id} site={site} language={language} id={id} />
-        : <div className="mt-4">
-          <h1 className="text-2xl font-extrabold">{match ? labels.title : copy.newPlan}</h1>
-          {ready ? <GuestPlanIntro site={site} language={language} match={match} />
-            : <p role="status">{common.loading}</p>}
-        </div>}
+        : ready
+          ? <GuestPlanIntro site={site} language={language} next={location.pathname + location.search} />
+          : <div className="mt-4">
+            <h1 className="text-2xl font-extrabold">{match ? labels.title : copy.newPlan}</h1>
+            <p role="status">{common.loading}</p>
+          </div>}
     </section>
   </SiteChrome>;
-}
-
-/** Guests see what the plan is for and can start with a free account (UX-9). */
-function GuestPlanIntro({ site, language, match }: SitePageProps & { match: boolean }) {
-  const nav = site.copy[language].nav;
-  const login = loginPath(language, location.pathname + location.search);
-  return <div className="mt-3 max-w-prose">
-    <p className="text-muted">{match ? matchCopy[language].guestIntro : planCopy[language].guestIntro}</p>
-    <div className="mt-4 flex flex-wrap gap-3">
-      <a className="kit-button kit-button-brand" href={login}>{nav.signUp}</a>
-      <a className="kit-button kit-button-outline" href={login}>{planCopy[language].haveAccount}</a>
-    </div>
-  </div>;
 }
 
 function PlanWorkspace({ site, language, id }: SitePageProps & { id: string }) {

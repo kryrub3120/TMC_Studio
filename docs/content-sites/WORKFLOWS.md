@@ -136,6 +136,9 @@ i `e2e/landing-demo.spec.ts` (S2).
 
 ## 4. Plan treningu, druk i „Otwórz w TMC Studio”
 
+- Na stronie konta i pod bezpośrednim linkiem do planu gość widzi „Plan treningu” (Rondopedia)
+  lub „Plan na mecz” (Throwinpedia), informacje o zapisie, druku A4 i eksporcie do TMC Studio.
+  „Załóż darmowe konto” i „Zaloguj” prowadzą do wspólnego formularza z parametrem `next`.
 - Throwinpedia → konto → plany → `/account/match-plans/new` lub `/account/match-plans/:id` (także /pl i /es).
   Wybierz po jednym schemacie na strefę, wpisz sygnały i zapisz plan przed drukiem ściągi A4.
   Powtórzony sygnał wywołuje ostrzeżenie. Ćwiczenia na tydzień pochodzą z `drill_contents.practice` przez RLS.

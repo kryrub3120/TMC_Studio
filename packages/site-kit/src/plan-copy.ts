@@ -11,7 +11,6 @@ export const planCopy = {
     count: (used: number) => `${used} of 3 plans`, unlimited: (used: number) => `${used} plans · Premium`,
     search: 'Browse the library', openCard: 'Rondo card', toPlan: 'Add to plan',
     openInStudio: 'Open in TMC Studio', delete: 'Delete plan', confirm: 'Permanently delete this plan?', close: 'Back to plans',
-    guestIntro: 'Line up rondos into a full session with minutes per block, then print it or open it in TMC Studio. A free account keeps up to 3 plans.', haveAccount: 'I already have an account',
   },
   pl: {
     newPlan: 'Nowy plan treningu', title: 'Nazwa planu', date: 'Data', group: 'Grupa', goal: 'Cel treningu', noGoal: 'Wybierz cel',
@@ -23,7 +22,6 @@ export const planCopy = {
     count: (used: number) => `${used} z 3 planów`, unlimited: (used: number) => `${used} planów · Premium`,
     search: 'Szukaj w całej bibliotece', openCard: 'Karta ronda', toPlan: 'Do planu',
     openInStudio: 'Otwórz w TMC Studio', delete: 'Usuń plan', confirm: 'Usunąć ten plan na stałe?', close: 'Wróć do planów',
-    guestIntro: 'Ułóż ronda w cały trening z minutami na każdy blok, a potem wydrukuj plan albo otwórz go w TMC Studio. Darmowe konto mieści do 3 planów.', haveAccount: 'Mam już konto',
   },
   es: {
     newPlan: 'Nuevo plan de entrenamiento', title: 'Nombre del plan', date: 'Fecha', group: 'Grupo', goal: 'Objetivo', noGoal: 'Elige un objetivo',
@@ -35,12 +33,35 @@ export const planCopy = {
     count: (used: number) => `${used} de 3 planes`, unlimited: (used: number) => `${used} planes · Premium`,
     search: 'Explorar la biblioteca', openCard: 'Ficha del rondo', toPlan: 'Añadir al plan',
     openInStudio: 'Abrir en TMC Studio', delete: 'Eliminar plan', confirm: '¿Eliminar este plan definitivamente?', close: 'Volver a los planes',
-    guestIntro: 'Ordena rondos en una sesión completa con minutos por bloque y luego imprímela o ábrela en TMC Studio. La cuenta gratuita guarda hasta 3 planes.', haveAccount: 'Ya tengo cuenta',
   },
 } satisfies Record<SiteLanguage, object>;
 
 export const matchCopy = {
-  pl: { replace: 'Zastąpić schemat w tej strefie?', title: 'Plan autów na mecz', opponent: 'Rywal', notes: 'Jak rywal broni przy aucie?', zones: 'Po jednym schemacie na strefę', conflict: 'Ten sygnał występuje w kilku strefach.', sheet: 'Ściąga sygnałów dla drużyny', practice: 'Przećwicz w tygodniu', choose: 'Wybierz schemat', empty: 'Wybierz schematy, aby zobaczyć ćwiczenia.', several: 'Wiele stref', hint: 'Wskazówka dla drużyny', guestIntro: 'Wybierz po jednym schemacie autu na każdą strefę boiska. Dostaniesz ściągę sygnałów dla drużyny i ćwiczenia na tydzień przed meczem. Darmowe konto mieści do 3 planów.' },
-  en: { replace: 'Replace the routine in this zone?', title: 'Match throw-in plan', opponent: 'Opponent', notes: 'How do they defend throw-ins?', zones: 'One routine per zone', conflict: 'This signal is used in multiple zones.', sheet: 'Team signal sheet', practice: 'Practise this week', choose: 'Choose a routine', empty: 'Choose routines to see practice ideas.', several: 'Several zones', hint: 'Team cue', guestIntro: 'Pick one throw-in routine for each zone of the pitch. You get a signal sheet for the team and drills for the week before the match. A free account keeps up to 3 plans.' },
-  es: { replace: '¿Sustituir la jugada de esta zona?', title: 'Plan de saques de banda', opponent: 'Rival', notes: '¿Cómo defiende los saques de banda?', zones: 'Una jugada por zona', conflict: 'Esta señal se usa en varias zonas.', sheet: 'Señales del equipo', practice: 'Entrena esta semana', choose: 'Elige una jugada', empty: 'Elige jugadas para ver los ejercicios.', several: 'Varias zonas', hint: 'Indicación para el equipo', guestIntro: 'Elige una jugada de saque de banda para cada zona del campo. Tendrás una hoja de señales para el equipo y ejercicios para la semana antes del partido. La cuenta gratuita guarda hasta 3 planes.' },
+  pl: { replace: 'Zastąpić schemat w tej strefie?', title: 'Plan autów na mecz', opponent: 'Rywal', notes: 'Jak rywal broni przy aucie?', zones: 'Po jednym schemacie na strefę', conflict: 'Ten sygnał występuje w kilku strefach.', sheet: 'Ściąga sygnałów dla drużyny', practice: 'Przećwicz w tygodniu', choose: 'Wybierz schemat', empty: 'Wybierz schematy, aby zobaczyć ćwiczenia.', several: 'Wiele stref', hint: 'Wskazówka dla drużyny' },
+  en: { replace: 'Replace the routine in this zone?', title: 'Match throw-in plan', opponent: 'Opponent', notes: 'How do they defend throw-ins?', zones: 'One routine per zone', conflict: 'This signal is used in multiple zones.', sheet: 'Team signal sheet', practice: 'Practise this week', choose: 'Choose a routine', empty: 'Choose routines to see practice ideas.', several: 'Several zones', hint: 'Team cue' },
+  es: { replace: '¿Sustituir la jugada de esta zona?', title: 'Plan de saques de banda', opponent: 'Rival', notes: '¿Cómo defiende los saques de banda?', zones: 'Una jugada por zona', conflict: 'Esta señal se usa en varias zonas.', sheet: 'Señales del equipo', practice: 'Entrena esta semana', choose: 'Elige una jugada', empty: 'Elige jugadas para ver los ejercicios.', several: 'Varias zonas', hint: 'Indicación para el equipo' },
 };
+
+export const guestPlanCopy = {
+  pl: {
+    rondo: { title: 'Plan treningu', intro: 'Ułóż ronda w kolejności i ustaw czas każdego ćwiczenia.', print: 'Wydrukuj przebieg treningu na A4.' },
+    throwin: { title: 'Plan na mecz', intro: 'Wybierz po jednym schemacie autu na każdą strefę boiska i ustal sygnały dla drużyny.', print: 'Wydrukuj ściągę z sygnałami na A4.' },
+    save: 'Zapisz do 3 planów na darmowym koncie.',
+    export: 'Wyeksportuj plan do TMC Studio.',
+    signUp: 'Załóż darmowe konto',
+  },
+  en: {
+    rondo: { title: 'Training plan', intro: 'Put your rondos in order and set the time for each drill.', print: 'Print your training schedule on A4 paper.' },
+    throwin: { title: 'Match plan', intro: 'Pick one throw-in routine for each zone of the pitch and agree on signals with your team.', print: 'Print an A4 signal sheet for your team.' },
+    save: 'Save up to 3 plans with a free account.',
+    export: 'Export your plan to TMC Studio.',
+    signUp: 'Create a free account',
+  },
+  es: {
+    rondo: { title: 'Plan de entrenamiento', intro: 'Ordena los rondos y define la duración de cada ejercicio.', print: 'Imprime la sesión en una hoja A4.' },
+    throwin: { title: 'Plan de partido', intro: 'Elige una jugada de saque de banda por zona del campo y acuerda las señales con tu equipo.', print: 'Imprime las señales del equipo en una hoja A4.' },
+    save: 'Guarda hasta 3 planes con una cuenta gratuita.',
+    export: 'Exporta tu plan a TMC Studio.',
+    signUp: 'Crear una cuenta gratis',
+  },
+} satisfies Record<SiteLanguage, object>;
