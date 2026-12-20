@@ -1,0 +1,323 @@
+import { useUIStore } from "../../store/useUIStore";
+import { useRef, useState } from "react";
+import { useTranslation } from "@tmc/ui";
+import type { PlayerElement, Position, ArrowType } from "@tmc/core";
+import { useBoardStore } from "../../store";
+
+const labels = {
+  pl: [
+    "Ruch",
+    "Podanie",
+    "Prowadzenie",
+    "Więcej",
+    "Obrót",
+    "Kopia",
+    "Usuń",
+    "Wróć",
+    "Swoi",
+    "Rywale",
+    "Piłka",
+    "Strefa",
+    "Tekst",
+    "Pachołek",
+    "Przeciągnij do celu",
+    "Anuluj",
+    "Numer",
+    "Nazwa",
+    "Zapisz",
+    "Kolor",
+    "Łuk",
+    "Rysuj",
+    "Elipsa",
+  ],
+  en: [
+    "Run",
+    "Pass",
+    "Dribble",
+    "More",
+    "Rotate",
+    "Copy",
+    "Delete",
+    "Back",
+    "Home",
+    "Away",
+    "Ball",
+    "Zone",
+    "Text",
+    "Cone",
+    "Drag to target",
+    "Cancel",
+    "Number",
+    "Name",
+    "Save",
+    "Color",
+    "Curve",
+    "Draw",
+    "Ellipse",
+  ],
+  es: [
+    "Carrera",
+    "Pase",
+    "Conducción",
+    "Más",
+    "Girar",
+    "Copiar",
+    "Borrar",
+    "Volver",
+    "Local",
+    "Rival",
+    "Balón",
+    "Zona",
+    "Texto",
+    "Cono",
+    "Arrastra al destino",
+    "Cancelar",
+    "Número",
+    "Nombre",
+    "Guardar",
+    "Color",
+    "Curva",
+    "Dibujar",
+    "Elipse",
+  ],
+};
+type Props = {
+  player?: PlayerElement;
+  origin: Position;
+  pan: Position;
+  scale: number;
+  width: number;
+  height: number;
+  close: () => void;
+};
+export function TouchTools({
+  player,
+  origin,
+  pan,
+  scale,
+  width,
+  height,
+  close,
+}: Props) {
+  const { language } = useTranslation();
+  const l = labels[language];
+  const [more, setMore] = useState(false);
+  const [arrow, setArrow] = useState<ArrowType | "curve">();
+  const [end, setEnd] = useState<Position>();
+  const pointer = useRef<number | null>(null);
+  const board = useBoardStore.getState();
+  const x = origin.x * scale + pan.x,
+    y = origin.y * scale + pan.y;
+  const button = (label: string, action: () => void, id?: string) => (
+    <button
+      type="button"
+      key={label}
+      data-testid={id}
+      className="min-h-[44px] min-w-[44px] flex-1 rounded-lg bg-white/10 px-2 active:bg-white/30"
+      onClick={action}
+    >
+      {label}
+    </button>
+  );
+  function place(action: () => void) {
+    const previous = board.cursorPosition;
+    board.setCursorPosition(origin);
+    action();
+    board.setCursorPosition(previous);
+    close();
+  }
+  function point(e: React.PointerEvent) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+  if (arrow)
+    return (
+      <div
+        data-testid="touch-draw"
+        className="absolute inset-0 z-30 touch-none"
+        onPointerDown={(e) => {
+          if (!e.isPrimary) {
+            pointer.current = null;
+            setEnd(undefined);
+            return;
+          }
+          pointer.current = e.pointerId;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setEnd(point(e));
+        }}
+        onPointerMove={(e) => {
+          if (pointer.current === e.pointerId) setEnd(point(e));
+        }}
+        onPointerCancel={() => {
+          pointer.current = null;
+          setEnd(undefined);
+        }}
+        onPointerUp={(e) => {
+          if (pointer.current !== e.pointerId) return;
+          pointer.current = null;
+          setEnd(undefined);
+          const p = point(e);
+          if (
+            p.x < 0 ||
+            p.y < 0 ||
+            p.x > width ||
+            p.y > height ||
+            Math.hypot(p.x - x, p.y - y) < 20 * scale
+          )
+            return;
+          board.startDrawing(origin);
+          board.updateDrawing({
+            x: (p.x - pan.x) / scale,
+            y: (p.y - pan.y) / scale,
+          });
+          const dx = (p.x - x) / scale,
+            dy = (p.y - y) / scale;
+          board.finishArrowDrawing(
+            arrow === "curve" ? "pass" : arrow,
+            arrow === "curve"
+              ? { x: origin.x + dx / 2 - dy / 4, y: origin.y + dy / 2 + dx / 4 }
+              : undefined,
+          );
+          close();
+        }}
+      >
+        <svg className="pointer-events-none absolute inset-0 h-full w-full">
+          <circle
+            cx={x}
+            cy={y}
+            r={22}
+            stroke="white"
+            fill="none"
+            strokeWidth={2}
+          />
+          {end && (
+            <line
+              x1={x}
+              y1={y}
+              x2={end.x}
+              y2={end.y}
+              stroke="white"
+              strokeWidth={3}
+              strokeDasharray="8 4"
+            />
+          )}
+        </svg>
+        <div
+          className="absolute left-1/2 top-2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-xl bg-slate-950 p-1 text-sm text-white"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          {l[14]}
+          {button(l[15], () => setArrow(undefined))}
+        </div>
+      </div>
+    );
+  const w = Math.min(width - 8, more ? 300 : 340);
+  const h = more ? 220 : player ? 112 : 160;
+  return (
+    <div
+      data-testid="touch-tools"
+      className="absolute z-30 flex flex-wrap gap-1 overflow-auto rounded-xl bg-slate-950 p-1 text-sm text-white shadow-xl"
+      style={{
+        width: w,
+        maxHeight: Math.min(height - 8, h),
+        left: Math.max(4, Math.min(width - w - 4, x - w / 2)),
+        top: Math.max(
+          4,
+          Math.min(height - h - 4, y > h + 40 ? y - h - 32 : y + 36),
+        ),
+      }}
+    >
+      {player ? (
+        more ? (
+          <>
+            {button("−", () => board.resizeSelected(0.9))}
+            {button("+", () => board.resizeSelected(1.1))}
+            {button(l[4], () => board.setPlayerOrientation([player.id], 45))}
+            {button(l[5], board.duplicateSelected)}
+            <form
+              className="flex w-full gap-1"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const data = new FormData(e.currentTarget);
+                const label = String(data.get("label")).trim();
+                board.updateSelectedElement({
+                  number: data.get("number")
+                    ? Number(data.get("number"))
+                    : null,
+                  label,
+                  showLabel: !!label,
+                  ...((
+                    e.currentTarget.elements.namedItem(
+                      "color",
+                    ) as HTMLInputElement
+                  ).dataset.changed
+                    ? { color: String(data.get("color")) }
+                    : {}),
+                });
+                setMore(false);
+              }}
+            >
+              <input
+                aria-label={l[16]}
+                className="w-14 rounded text-center text-black"
+                type="number"
+                name="number"
+                min="0"
+                max="99"
+                defaultValue={player.number ?? ""}
+              />
+              <input
+                aria-label={l[17]}
+                placeholder={l[17]}
+                className="min-w-0 flex-1 rounded text-black"
+                name="label"
+                maxLength={24}
+                defaultValue={player.label}
+              />
+              <input
+                aria-label={l[19]}
+                className="h-11 w-11"
+                type="color"
+                onChange={(e) => {
+                  e.target.dataset.changed = "true";
+                }}
+                name="color"
+                defaultValue={player.color ?? "#2563eb"}
+              />
+              <button type="submit">{l[18]}</button>
+            </form>
+            {button(l[6], board.deleteSelected)}
+            {button(l[7], () => setMore(false))}
+          </>
+        ) : (
+          <>
+            {(["run", "pass", "dribble"] as const).map((a, i) =>
+              button(l[i], () => setArrow(a), "touch-" + a),
+            )}
+            {button(l[20], () => setArrow("curve"), "touch-curve")}
+            {button(l[3], () => setMore(true))}
+          </>
+        )
+      ) : (
+        <>
+          {button(
+            l[8],
+            () => place(() => board.addPlayerAtCursor("home")),
+            "touch-home",
+          )}
+          {button(l[9], () => place(() => board.addPlayerAtCursor("away")))}
+          {button(l[10], () => place(board.addBallAtCursor))}
+          {button(l[11], () => place(() => board.addZoneAtCursor()))}
+          {button(l[22], () => place(() => board.addZoneAtCursor("ellipse")))}
+          {button(l[1], () => setArrow("pass"))}
+          {button(l[21], () => {
+            close();
+            useUIStore.getState().setActiveTool("drawing");
+          })}
+          {button(l[12], () => place(board.addTextAtCursor))}
+          {button(l[13], () => place(() => board.addEquipmentAtCursor("cone")))}
+        </>
+      )}
+    </div>
+  );
+}

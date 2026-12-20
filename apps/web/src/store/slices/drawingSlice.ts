@@ -32,7 +32,7 @@ export interface DrawingSlice {
   // Click-drag drawing actions
   startDrawing: (position: Position) => void;
   updateDrawing: (position: Position) => void;
-  finishArrowDrawing: (arrowType: ArrowType) => void;
+  finishArrowDrawing: (arrowType: ArrowType, curveControl?: Position) => void;
   finishZoneDrawing: (shape: ZoneShape) => void;
   cancelDrawing: () => void;
   
@@ -72,7 +72,7 @@ export const createDrawingSlice: StateCreator<
     set({ drawingEnd: position });
   },
   
-  finishArrowDrawing: (arrowType) => {
+  finishArrowDrawing: (arrowType, curveControl) => {
     const { drawingStart, drawingEnd, nextArrowShouldBeNumbered, elements, isAutoNumbering } = get();
     if (!drawingStart || !drawingEnd) return;
     
@@ -89,6 +89,7 @@ export const createDrawingSlice: StateCreator<
       ...createArrow(drawingStart, arrowType),
       startPoint: drawingStart,
       endPoint: drawingEnd,
+      ...(curveControl ? { curveControl } : {}),
     };
     const arrowDefaults = useUIStore.getState().arrowDefaults;
     arrow.strokeWidth = arrowDefaults.strokeWidth[arrowType] ?? arrow.strokeWidth;
