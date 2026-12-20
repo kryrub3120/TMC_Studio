@@ -142,6 +142,20 @@ describe('cloud save integrity', () => {
     vi.useRealTimers();
   });
 
+  it('restores the guest drill baseline only until the first edit, including pagehide saves', () => {
+    const first = createTestStore();
+    first.getState().markDirty();
+    first.setState({ guestImportSeq: first.getState().changeSeq });
+    first.getState().saveDocument();
+
+    const reloaded = createTestStore();
+    expect(reloaded.getState().guestImportSeq).toBe(reloaded.getState().changeSeq);
+    expect(reloaded.getState().document).not.toHaveProperty('guestImportSeq');
+    reloaded.getState().markDirty();
+    reloaded.getState().flushLocalSave();
+    expect(createTestStore().getState().guestImportSeq).toBeNull();
+  });
+
   it('keeps the cloud project id across a reload (no duplicate on next autosave)', async () => {
     const first = createTestStore();
     first.getState().markDirty();

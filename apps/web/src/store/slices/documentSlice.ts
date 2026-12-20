@@ -175,6 +175,8 @@ export interface DocumentSlice {
   lastThumbnailTs: number;
   /** Incremented on every markDirty(); used to detect edits made during a save. */
   changeSeq: number;
+  /** Sequence immediately after creating or restoring an untouched guest drill. */
+  guestImportSeq: number | null;
 
   // Team settings
   updateTeamSettings: (team: Team, settings: Partial<TeamSetting>) => void;
@@ -257,6 +259,15 @@ export interface DocumentSlice {
   flushLocalSave: () => void;
 }
 
+// Store the baseline atomically with the local copy. Strip it before the
+// document can reach cloud saves or file exports. Each new store starts at 0.
+function readLocalBoard() {
+  const local: (BoardDocument & { guestImportSeq?: number }) | null = loadFromLocalStorage();
+  if (!local) return null;
+  const { guestImportSeq, ...document } = local;
+  return { document, untouched: typeof guestImportSeq === "number" && Number.isSafeInteger(guestImportSeq) && guestImportSeq >= 0 };
+}
+
 export const createDocumentSlice: StateCreator<
   AppState,
   [],
@@ -264,7 +275,8 @@ export const createDocumentSlice: StateCreator<
   DocumentSlice
 > = (set, get) => {
   // Initialize with saved document or new document
-  const savedDoc = loadFromLocalStorage();
+  const local = readLocalBoard();
+  const savedDoc = local?.document ?? null;
   const initialDoc = savedDoc ?? createDocument(translate("common.untitledBoard"));
 
   return {
@@ -278,6 +290,7 @@ export const createDocumentSlice: StateCreator<
     lastSavedAt: null,
     lastThumbnailTs: 0,
     changeSeq: 0,
+    guestImportSeq: local?.untouched ? 0 : null,
     isAutoNumbering: false,
 
     saveDocument: () => {
@@ -291,17 +304,23 @@ export const createDocumentSlice: StateCreator<
         ),
         updatedAt: new Date().toISOString(),
       };
-      saveToLocalStorage(updatedDoc);
+      const { guestImportSeq, changeSeq, cloudProjectId } = get();
+      const local = !cloudProjectId && guestImportSeq === changeSeq
+        ? { ...updatedDoc, guestImportSeq }
+        : updatedDoc;
+      saveToLocalStorage(local);
       set({ document: updatedDoc });
     },
 
     loadDocument: () => {
-      const doc = loadFromLocalStorage();
-      if (!doc) return false;
+      const local = readLocalBoard();
+      if (!local) return false;
+      const doc = local.document;
 
       const elements = doc.steps[0]?.elements ?? [];
       set({
         document: doc,
+        guestImportSeq: local.untouched ? get().changeSeq : null,
         elements,
         selectedIds: [],
         history: [{ elements, selectedIds: [] }],
@@ -330,6 +349,7 @@ export const createDocumentSlice: StateCreator<
       const elements = doc.steps[0]?.elements ?? [];
       set({
         document: doc,
+        guestImportSeq: null,
         elements,
         selectedIds: [],
         history: [{ elements, selectedIds: [] }],
@@ -345,6 +365,7 @@ export const createDocumentSlice: StateCreator<
       const elements = doc.steps[0]?.elements ?? [];
       set({
         document: doc,
+        guestImportSeq: null,
         elements,
         selectedIds: [],
         history: [{ elements, selectedIds: [] }],
@@ -852,6 +873,7 @@ export const createDocumentSlice: StateCreator<
 
         set({
           document: doc,
+          guestImportSeq: null,
           elements,
           selectedIds: [],
           cloudProjectId: projectId,
