@@ -7,7 +7,7 @@ Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS*
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-20 13:39 (UTC+0)._
+_Stan na 2026-12-20 13:47 (UTC+0)._
 
 Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróciła przekierowanie /download na tablicę.
 
@@ -15,20 +15,24 @@ Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróc
 
 | PR | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
-| #197 | AV-10 baner cookies na telefonie | DS → K | 🔄 CI zielone, przegląd |
-| #190 | DS-8: `CHANGELOG.md` `[Unreleased]` od v1.0.0 | DS → K | 🔄 CI zielone → sprawdzić numery PR, scalić |
+| #201 | AV-3 odstępy w nagłówkach Anton (#195) | DS → CX | 🔄 sprawdzone reguły CSS, Vitest 2/2 |
+| #202 | SMK test menu projektów przy 1280×720 | CX | 🔄 odtwarza błąd przed #187, przechodzi po poprawce |
+| #203 | DS-9 i DS-10 linki FAQ i plany (#199, #200) | DS → CX | 🔄 230/230 testów site-kit, bez zmian routera |
+| #197 | AV-10 baner cookies na telefonie | DS → K | 🔄 poprawione odstępy i szerokości, test 390×844 przeszedł |
+| #190 | DS-8: `CHANGELOG.md` `[Unreleased]` od v1.0.0 | DS → K | 🔄 CI zielone, numery PR potwierdzone w historii |
 | #121–124 | szkice identyfikacji | — | ⛔ nie scalać (drafty referencyjne) |
 | #115, #117, #120 | Dependabot major (pnpm/action-setup 6, @types/node 26, konva 10) | — | ⛔ po starcie (C9) |
 | #118, #119 | Dependabot tailwind 4, @sentry/react 11 (CI czerwone) | K | ○ zamknąć z `@dependabot ignore this major version`, dopisać do C9 |
+
+## Wyniki integracji
+
+20.12 Codex sprawdził na produkcji A-903 i R-904 w Chromium 390×844. Podglądy w Studio załadowane, widoczna nazwa źródła, kliknięcie prowadzi do właściwej karty. Lokalnie 36/36 scenariuszy importu, biblioteki i przejść na tablicę.
 
 ## Następne
 
 | ID | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
-| AV-3 | #195 nagłówki Anton | DS → K | 🔄 gałąź gotowa, sprawdzić selektory w testach przed PR |
-| CX-3 | Smoke zalogowanego trenera na prod (TMC, Rondopedia, Throwinpedia); prompt `docs/agents/queue/CX-3.md` | CX | ○ po SMK |
-| SMK | Production smoke #50618275966 czeka na Delete przy usuwaniu projektu. Sprawdzić menu i ponowić test. Oba sekrety są ustawione. | CX | ○ priorytet |
-| RE-TEST | Ponowny test prod strona → TMC po PR #172 (podgląd autu, strzałki na telefonie, powrót do karty) | K | ○ |
+| CX-3 | Smoke zalogowanego trenera na prod (TMC, Rondopedia, Throwinpedia); prompt `docs/agents/queue/CX-3.md` | CX | ○ SMK przeszedł, kolejne są testy konta na stronach |
 | RMS | Usunąć mocki R-901…904 / A-901…904 po pierwszych 10 prawdziwych ćwiczeniach (`content/samples/README.md`) | K | ⏳ czeka na treść |
 | C8-4 | Wydanie stron: wersje, CHANGELOG z DS-8, `docs/INDEX.md`, tag (tag wypycha agent na Macu) | K | ○ po DS-8 |
 | PLAUS | tmcstudio.app ma kod Plausible bez konta — decyzja: Umami (1 witryna w planie Hobby zajęta) czy usunąć | KR decyduje, K wdraża | ⏳ |
