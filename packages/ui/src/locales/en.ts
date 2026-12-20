@@ -1019,6 +1019,7 @@ export const en = {
       perMonth: '/mo',
       perYear: '/yr',
       yearlyHint: '2 months free',
+      savePercent: 'Save {{percent}}%',
     },
     processing: 'Processing…',
     signInHint: 'Sign in with Google or email',
@@ -1030,8 +1031,8 @@ export const en = {
     plans: {
       free: {
         name: 'Free',
-        price: 'Included',
-        period: ' after sign-in',
+        price: '$0',
+        period: ' with a free account',
         microcopy: 'This is the default plan after login',
         features: '3 graphics, exercises and session plans each|Cloud sync & backup|PNG export|Organize with folders',
         cta: 'Continue for free',

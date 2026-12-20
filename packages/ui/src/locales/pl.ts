@@ -823,6 +823,7 @@ export const pl: Dictionary = {
       perMonth: '/mies.',
       perYear: '/rok',
       yearlyHint: '2 miesiące gratis',
+      savePercent: 'Oszczędzasz {{percent}}%',
     },
     processing: 'Przetwarzanie…',
     signInHint: 'Zaloguj się przez Google albo email',
@@ -834,8 +835,8 @@ export const pl: Dictionary = {
     plans: {
       free: {
         name: 'Free',
-        price: 'W cenie',
-        period: ' po zalogowaniu',
+        price: '0 zł',
+        period: ' po założeniu konta',
         microcopy: 'To domyślny plan po logowaniu',
         features: 'Po 3 grafiki, ćwiczenia i konspekty|Synchronizacja i backup w chmurze|Eksport PNG|Organizacja folderami',
         cta: 'Kontynuuj za darmo',
