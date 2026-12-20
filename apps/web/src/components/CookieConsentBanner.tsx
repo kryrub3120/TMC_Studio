@@ -70,14 +70,14 @@ export function CookieConsentBanner() {
           <button
             type="button"
             onClick={() => decide(false)}
-            className="rounded-md border border-border px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base font-medium text-text transition-colors hover:bg-surface2 flex-1"
+            className="rounded-md border border-border px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base font-medium text-text transition-colors hover:bg-surface2 flex-1 sm:flex-none"
           >
             {t('cookieBanner.reject')}
           </button>
           <button
             type="button"
             onClick={() => decide(true)}
-            className="rounded-md bg-accent px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base font-medium text-white transition-colors hover:bg-accent-hover flex-1"
+            className="rounded-md bg-accent px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base font-medium text-white transition-colors hover:bg-accent-hover flex-1 sm:flex-none"
           >
             {t('cookieBanner.accept')}
           </button>
