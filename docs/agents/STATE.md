@@ -1,6 +1,6 @@
 # Stan projektu — dla koordynatora
 
-_Stan na 2026-12-20 12:00 (UTC+0). `main` = 806887b (PR #186). Aktualizuj przy każdym kamieniu._
+_Stan na 2026-12-20 13:39 (UTC+0). `main` = d7426c3 (PR #194). Aktualizuj przy każdym kamieniu._
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
 
@@ -49,7 +49,7 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 - Ścieżka strona → TMC Studio („Otwórz w TMC Studio”, import ćwiczenia, limit gościa z „Zastąp”,
   logowanie linkiem e-mail, „Odblokuj w Premium”) — audyt UX UX-1…UX-9 zamknięty, poprawki z testu prod w #172.
 - Codzienne smoke na prod: Content sites smoke, Premium guard, Lighthouse — zielone.
-  Stary job „Production smoke” pada tylko przez brak sekretów `SMOKE_TEST_*`.
+  [Production smoke](https://github.com/kryrub3120/TMC_Studio/actions/runs/50618275966) przekroczył limit czasu przy kliknięciu Delete w `deleteProject` (e2e/production-smoke.spec.ts:29). Oba sekrety są ustawione.
 - Konto testowe (Free) `social@tacticsmadeclear.store` istnieje (hasło nie w repo).
 - 8 przykładowych ćwiczeń (mocki R-901…904, A-901…904, „Przykład:”, noindex) na prod.
 
@@ -58,7 +58,7 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 - **Treść:** w bazie prod 0 prawdziwych ćwiczeń. Krystian rysuje w TMC Studio i wkleja linki w arkuszach
   na Dysku → koordynator importuje i tłumaczy.
 - Zakup LIVE + zwrot (Krystian), prawnik, księgowa, Supabase Pro.
-- Zalogowany flow (Free/Premium) nie ma automatycznego testu — CX-3 po sekretach smoke.
+- Zalogowany flow (Free/Premium) nie ma automatycznego testu — CX-3 po naprawie SMK.
 
 Kolejka: `/TASKS.md`.
 
@@ -68,7 +68,7 @@ Kolejka: `/TASKS.md`.
 - **DeepSeek**: GitHub Actions `deepseek-agent.yml` (klucz OpenRouter w sekretach, limit kredytu na kluczu).
   Tylko bardzo proste zadania; testy po nim przeglądać. Ostatnio DS-6…DS-8 (#188–#190).
 - **Gemini**: wstrzymany od 10.12 (brak limitów).
-- **Claude**: koordynator do 20.12 (limity tygodniowe). Przejmujący model działa według `COORDINATOR.md`.
+- **Claude**: koordynator do 20.12 (limity tygodniowe). Koordynację przejął Codex i działa według `COORDINATOR.md`.
 
 ## 6. Decyzje, które warto znać (pełny Dziennik decyzji: Google Doc „00 Integracja” na Dysku)
 
