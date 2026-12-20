@@ -592,7 +592,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         : toolCursor;
 
   const [touchTarget, setTouchTarget] = useState<string | Position>();
-  const tap = useRef<{ x: number; y: number; time: number; id?: string }>();
+  const [extended, setExtended] = useState(false);
+  const tap = useRef<{ pointerId: number; x: number; y: number; time: number; id?: string }>();
   const previousTap = useRef<Position & { time: number }>();
   const editable = !isPlaying && !isPrintMode && (!activeTool || activeTool === 'select');
   const target = elements.find((el) => el.id === touchTarget);
@@ -625,6 +626,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     let node: Konva.Node | null = stage.getIntersection(point);
     while (node && node !== stage && !node.id() && !node.draggable()) node = node.getParent();
     tap.current = {
+      pointerId: e.pointerId,
       x: e.clientX,
       y: e.clientY,
       time: e.timeStamp,
@@ -634,9 +636,12 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   function finishTap(e: React.PointerEvent) {
     const start = tap.current;
     tap.current = undefined;
-    if (!start || Math.hypot(start.x - e.clientX, start.y - e.clientY) > 10) return;
+    if (!start || start.pointerId !== e.pointerId || Math.hypot(start.x - e.clientX, start.y - e.clientY) > 10) return;
     const prev = previousTap.current;
     previousTap.current = undefined;
+    // Commit on release so a held player can still be dragged without opening a panel.
+    const held = e.timeStamp - start.time >= 500;
+    setExtended(held);
     if (start.id) {
       setTouchTarget(start.id);
       return;
@@ -644,7 +649,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left,
       y = e.clientY - rect.top;
-    if (prev && e.timeStamp - prev.time < 320 && Math.hypot(prev.x - x, prev.y - y) < 24) {
+    if (held || (prev && e.timeStamp - prev.time < 320 && Math.hypot(prev.x - x, prev.y - y) < 24)) {
       const pos = { x: (x - panOffset.x) / effectiveZoom, y: (y - panOffset.y) / effectiveZoom };
       if (pos.x >= 0 && pos.y >= 0 && pos.x <= canvasWidth && pos.y <= canvasHeight) setTouchTarget(pos);
     } else previousTap.current = { x, y, time: e.timeStamp };
@@ -668,7 +673,23 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       className={`absolute inset-0 overflow-hidden flex items-center justify-center shadow-canvas rounded-[20px] border border-border/50 ${isPrintMode ? 'bg-white' : 'bg-surface/50 backdrop-blur-sm'} ${cursorClass}`}
       style={{ touchAction: 'none' }}
       onPointerDownCapture={e=>{if(!(e.target as HTMLElement).closest('[data-touch-layer]'))beginTap(e)}}
-      onPointerCancel={()=>{tap.current=undefined;previousTap.current=undefined}}
+      onPointerMoveCapture={e => {
+        const start = tap.current;
+        if (start && Math.hypot(start.x - e.clientX, start.y - e.clientY) > 10) {
+          tap.current = undefined;
+          previousTap.current = undefined;
+        }
+      }}
+      onContextMenuCapture={e => {
+        if (tap.current) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+      onPointerCancel={() => {
+        tap.current = undefined;
+        previousTap.current = undefined;
+      }}
       onPointerUpCapture={finishTap}
       onPointerDown={handleContainerPointerDown}
       onPointerMove={handleContainerPointerMove}
@@ -786,7 +807,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         )}
       </CanvasShell>
       {editable&&origin&&<div data-touch-layer="" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>
-      <TouchTools key={player?.id??'field'} origin={origin} player={player} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={()=>setTouchTarget(undefined)}/>
+      <TouchTools extended={extended} key={player?.id??'field'} origin={origin} player={player} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={()=>setTouchTarget(undefined)}/>
       </div>}
     </div>
   );

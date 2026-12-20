@@ -82,6 +82,7 @@ const labels = {
   ],
 };
 type Props = {
+  extended: boolean;
   player?: PlayerElement;
   origin: Position;
   pan: Position;
@@ -91,6 +92,7 @@ type Props = {
   close: () => void;
 };
 export function TouchTools({
+  extended,
   player,
   origin,
   pan,
@@ -101,7 +103,7 @@ export function TouchTools({
 }: Props) {
   const { language } = useTranslation();
   const l = labels[language];
-  const [more, setMore] = useState(false);
+  const [more, setMore] = useState(extended && !!player);
   const [arrow, setArrow] = useState<ArrowType | "curve">();
   const [end, setEnd] = useState<Position>();
   const pointer = useRef<number | null>(null);

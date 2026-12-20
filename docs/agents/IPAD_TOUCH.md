@@ -11,6 +11,7 @@ Wybraliśmy pływający pasek z podpisami PL/EN/ES. Pozwala odczytać znaczenie 
 | Gest | Pierwsza wersja |
 | --- | --- |
 | Stuknięcie zawodnika | Zaznaczenie i pasek. Więcej otwiera rozmiar, obrót, nazwę, numer, kolor, kopię i usuwanie. |
+| Przytrzymanie przez 500 ms i puszczenie | Więcej na zawodniku lub menu na trawie. Ruch ponad 10 px anuluje otwarcie. |
 | Dwa stuknięcia zawodnika | Dotychczasowa edycja numeru. |
 | Dwa stuknięcia wolnego boiska | Do 320 ms i 24 px. Obie drużyny, piłka, prostokąt, elipsa, tekst, pachołek, podanie i tryb rysowania. |
 | Przeciągnięcie zawodnika | Dotychczasowy ruch Konva. |
@@ -21,7 +22,7 @@ Wybraliśmy pływający pasek z podpisami PL/EN/ES. Pozwala odczytać znaczenie 
 ## Następne etapy
 
 1. Na fizycznym iPadzie wykonać IPAD_QA.md. Sprawdzić małe obiekty, klawiaturę ekranową, krzywiznę i uchwyty końców. Na telefonie sprawdzić zawijanie paska. Rozszerzyć wybór sprzętu.
-2. Jeden mechanizm rozstrzygania gestów. Przytrzymanie 500 ms otwiera Więcej, ruch ponad 10 px anuluje oczekiwanie. Przy dwóch kontaktach rozpoczynających się na zaznaczeniu i jego uchwycie skalować i obracać obiekt. W pozostałych przypadkach nawigować. Zablokować zmianę celu do podniesienia wszystkich palców. Jedna operacja historii na gest.
+2. Jeden mechanizm rozstrzygania gestów. Przy dwóch kontaktach rozpoczynających się na zaznaczeniu i jego uchwycie skalować i obracać obiekt. W pozostałych przypadkach nawigować. Zablokować zmianę celu do podniesienia wszystkich palców. Jedna operacja historii na gest.
 3. Dwa i trzy krótkie kontakty bez ruchu jako cofnij i ponów dopiero po sprawdzeniu konfliktów z iPadOS. Zostawić widoczne przyciski. Sprawdzić brak przypadkowego cofania po szczypaniu.
 4. Pencil. Sprawdzić pointerType pen na urządzeniu, tryb pisania rysikiem z nawigacją palcem, ignorowanie dłoni, wygładzanie oraz opcjonalne rozpoznawanie kształtów. Dodatkowe gesty zależą od modelu i zdarzeń dostępnych w przeglądarce.
 5. Regresja Mac i Windows, zapis i ponowne otwarcie projektu, eksport oraz dłuższa praca na pełnym boisku. Porównać wyniki z dotychczasową wersją.
