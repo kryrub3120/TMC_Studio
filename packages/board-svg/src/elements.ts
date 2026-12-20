@@ -1,3 +1,5 @@
+import { DEFAULT_TEAM_SETTINGS, resolveReadableTextColor } from '@tmc/core';
+import type { BoardSvgOptions } from './index.js';
 import type { ArrowElement, ArrowHead, PlayerElement, PlayerOrientationSettings, Position, TeamSettings } from '@tmc/core';
 import { escapeXml, finite, paint } from './svg.js';
 
@@ -44,16 +46,32 @@ export function renderPlayer(
   accent: string,
   economy = false,
   orientation?: PlayerOrientationSettings,
+  teamColors: BoardSvgOptions['teamColors'] = 'brand',
 ): string {
   const x = finite(player.position.x);
   const y = finite(player.position.y);
   const radius = finite(player.radius, 18);
   const team = teams?.[player.team];
-  const fallback = player.team === 'home' ? accent : player.team === 'away' ? '#0b1220' : team?.primaryColor;
-  const fill = economy ? (player.team === 'away' ? '#404040' : '#ffffff') : paint(player.color ?? (player.isGoalkeeper ? team?.goalkeeperColor : undefined), paint(fallback, '#0b1220'));
+  let fill: string;
+  let textColor: string;
+  if (economy) {
+    fill = player.team === 'away' ? '#404040' : '#ffffff';
+    textColor = player.team === 'away' ? '#ffffff' : '#171717';
+  } else if (teamColors === 'document') {
+    // Match PlayerNode, including the legacy number-one goalkeeper rule.
+    const defaults = DEFAULT_TEAM_SETTINGS[player.team] ?? DEFAULT_TEAM_SETTINGS.home;
+    const settings = team ?? defaults;
+    const isGoalkeeper = player.isGoalkeeper ?? player.number === 1;
+    fill = isGoalkeeper
+      ? paint(settings.goalkeeperColor, '#fbbf24')
+      : paint(player.color, paint(settings.primaryColor, defaults.primaryColor));
+    textColor = paint(player.textColor, resolveReadableTextColor(fill, paint(settings.secondaryColor, defaults.secondaryColor)));
+  } else {
+    const fallback = player.team === 'home' ? accent : player.team === 'away' ? '#0b1220' : team?.primaryColor;
+    fill = paint(player.color ?? (player.isGoalkeeper ? team?.goalkeeperColor : undefined), paint(fallback, '#0b1220'));
+    textColor = paint(player.textColor, player.team === 'home' ? '#0b1220' : '#ffffff');
+  }
   const stroke = economy ? '#404040' : player.team === 'away' ? '#ffffff' : '#0b1220';
-  const textColor = economy ? (player.team === 'away' ? '#ffffff' : '#171717')
-    : paint(player.textColor, player.team === 'home' ? '#0b1220' : '#ffffff');
   const label = player.showLabel ? player.label : player.number?.toString();
   const shapes = {
     circle: `<circle r="${radius}"/>`,

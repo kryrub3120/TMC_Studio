@@ -12,6 +12,8 @@ import { escapeXml, finite, paint } from './svg.js';
 export interface BoardSvgOptions {
   fitToElements?: boolean;
   economy?: boolean;
+  /** Use Studio player colors instead of the default library branding. */
+  teamColors?: 'brand' | 'document';
   library?: 'rondo' | 'throwin';
   /** Defaults to the board's active step. */
   stepIndex?: number;
@@ -65,11 +67,11 @@ function pitch(board: BoardDocument, economy: boolean): string {
   return `${stripes}<g transform="${transform}" fill="none" stroke="${markingColor}" stroke-opacity=".7" stroke-width="2">${markings}</g>`;
 }
 
-function renderElement(element: BoardElement, board: BoardDocument, accent: string, economy: boolean): string {
+function renderElement(element: BoardElement, board: BoardDocument, accent: string, economy: boolean, teamColors: BoardSvgOptions['teamColors']): string {
   const ink = (color?: string) => economy ? '#525252' : paint(color, '#ffffff');
   switch (element.type) {
     case 'player':
-      return renderPlayer(element, board.teamSettings, accent, economy, board.playerOrientationSettings);
+      return renderPlayer(element, board.teamSettings, accent, economy, board.playerOrientationSettings, teamColors);
     case 'arrow':
       return renderArrow(element, accent, economy);
     case 'ball': {
@@ -116,7 +118,7 @@ export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = 
   const visible = [...elements].sort((a, b) => getElementZIndex(a) - getElementZIndex(b))
     .filter((element) => !options.setupOnly || element.type !== 'arrow');
   const content = visible.map((element) => {
-      const markup = renderElement(element, board, accent, economy);
+      const markup = renderElement(element, board, accent, economy, options.teamColors);
       return activeAction !== undefined && element.type === 'arrow' && element.number !== activeAction
         ? `<g opacity=".25">${markup}</g>` : markup;
     }).join('');

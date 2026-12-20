@@ -17,7 +17,7 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Plan na mecz dla gościa** — Throwinpedia pokazuje plan na mecz bez konta i zachęca do darmowego konta (#166).
 - **„Zrób z tego plan treningu” w kolekcji** — kolekcja Rondopedii od razu tworzy plan treningu z jej ćwiczeń (#177).
 - **Strony FAQ i e-maile przed startem** — `/faq/` na trzech stronach, powitanie po zakupie mówi o kupionym produkcie, nowy e-mail o anulowaniu subskrypcji (#150).
-- **Strona pobierania po polsku i hiszpańsku** (#167).
+- **Strona pobierania po polsku i hiszpańsku** — `/download` pokazuje stronę pobierania zamiast przekierowania na tablicę (#167, #169).
 - **Przykładowe ćwiczenia** — 4 ronda i 4 auty do podglądu stron (oznaczone „Przykład:”, poza wyszukiwarkami), jako natywne diagramy TMC Studio (#149, #154).
 
 ### Changed
@@ -26,6 +26,9 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Ćwiczenie otwarte ze strony** — ekran po imporcie bez szybkiego startu, formularz ćwiczenia mieści się na telefonie, link powrotny prowadzi do karty ćwiczenia, przycisk „Edytuj w TMC Studio” (#163, #164, #170, #172).
 - **Premium bez dostępu** — ćwiczenie Premium otwarte bez wykupionego dostępu prowadzi do „Odblokuj w Premium” (#171).
 - **Diagramy na stronach** — podanie linią ciągłą, ruch zawodnika przerywaną, jak w TMC Studio (#154).
+- **Analityka stron na Umami Cloud** — Rondopedia, Throwinpedia i sklep wysyłają pageview i zdarzenia do Umami Cloud (region EU, darmowy plan) zamiast płatnego Plausible; nadal dopiero po zgodzie, bez cookies, referrera i identyfikatorów; CSP, baner zgody i polityka prywatności zaktualizowane (#186).
+- **Podgląd ćwiczenia w TMC Studio w kolorach drużyn z tablicy** (#192).
+- **security.txt bez prywatnego adresu** — kontakt privacy@tacticsmadeclear.store (#189).
 
 ### Fixed
 - **Ćwiczenie nie przepada przy limicie projektów** — gość i konto Free nie tracą otwartego ćwiczenia, gdy limit jest pełny; import gościa tworzy projekt tylko raz (#129, #145, #168).
@@ -34,11 +37,13 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Podgląd autu w edytorze ćwiczenia** — całe pół boiska zamiast wyciętego fragmentu; podpisane strzałki powrotu na telefonie (#172).
 - **Tłumaczenia** — brakujące klucze w cenniku i przy tworzeniu klubu, etykiety dostępności i ekran błędu, przełącznik języka ES przy 320 px, okruszki bloga (#143, #146, #155, #180).
 - **Mniej przesunięć układu na `/board`** przy pierwszym wejściu (#153).
+- **Okno limitu bez „Guest”** po polsku i hiszpańsku (#188).
+- **Menu kontekstowe na telefonie** — „Usuń” nie wypada poza ekran (#187).
 
 ### Internal
 - **Testy** — `@tmc/core` (kroki, kolory), pomocniki planu treningu, parsery arkusza, zgodność tekstów EN/PL/ES na stronach, punkt odniesienia identyfikacji i importu gościa, import w ścieżce ze spacją (#113, #127, #156, #178, #179, #181).
 - **CI i zależności** — audyt bezpieczeństwa, testy funkcji i kontrola tłumaczeń w CI, Dependabot; duże skoki wersji odłożone na po starcie (C9) (#23, #114).
-- **Dokumentacja i agenci** — plan i raport identyfikacji, osobny cykl wersji stron treści, WORKFLOWS, zdalne uruchamianie Codexa i DeepSeeka (#125, #126, #133, #135, #136, #148).
+- **Dokumentacja i agenci** — plan i raport identyfikacji, osobny cykl wersji stron treści, WORKFLOWS, zdalne uruchamianie Codexa i DeepSeeka, kolejka agentów C10 (#125, #126, #133, #135, #136, #148, #185).
 
 ## [1.0.0] - 2026-12-16
 

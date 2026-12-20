@@ -147,6 +147,25 @@ Throwinpedia (`apps/auty`):
 | C8-3 **P0** | Krystian | Jedna prawdziwa płatność LIVE i zwrot; Search Console + sitemap dla 3 domen; cele Plausible | potwierdzenie w Dzienniku decyzji |
 | C8-4 | Claude | `CHANGELOG.md`, wersje, odhaczenie w checkliście launchu, aktualizacja `docs/INDEX.md` | |
 
+## C10. Kolejka agentów przed startem (2026-12-20)
+
+Poza rysunkami ćwiczeń (C3-4, C8-1), edytorem i płatnościami (C6-1, C8-3). DeepSeek: issue z etykietą
+`agent:deepseek` (workflow `deepseek-agent.yml`, gałąź `agent/deepseek/issue-N`). Codex: `scripts/agents/dispatch.sh`
+na Macu, prompty w plikach projektu `prompty/codex-2026-12-20.md`. PR otwiera i przegląda Claude, scala Krystian.
+
+| ID | Kto | Rozmiar | Zadanie | Kryteria odbioru |
+| --- | --- | --- | --- | --- |
+| DS-6 | DeepSeek | S | „Guest” po polsku i hiszpańsku w oknie limitu gościa (#182) | test: `pl.limits` i `es.limits` bez słowa „Guest” |
+| DS-7 | DeepSeek | S | `security.txt` bez prywatnego Gmaila, kontakt w domenie `tacticsmadeclear.store` (#183) | test pliku: jeden `Contact`, ważne `Expires` |
+| DS-8 | DeepSeek | S | `CHANGELOG.md` → `[Unreleased]` z PR-ów po `v1.0.0` (#184) | każda linia z numerem PR; bez nie scalonych |
+| CX-1 | Codex | S | „Szybki start” nie wraca po odświeżeniu ćwiczenia z importu | E2E: import → reload → brak samouczka |
+| CX-2 | Codex | S | Kolory drużyn w podglądzie ćwiczenia jak na tablicy (`board-svg` opcja `teamColors`) | strony bez zmian; test z `teamSettings` |
+| CX-3 | Codex | M | Smoke zalogowanego trenera na produkcji (TMC, Rondopedia, Throwinpedia) | 3/3 z sekretami, skip bez nich |
+| SMK | Claude | S | Sekrety `SMOKE_TEST_*` z konta testowego, pierwszy zielony „Production smoke” | job zielony |
+| DEP | Claude | S | Zamknąć #118 i #119 (Dependabot, czerwone) z `ignore this major version` | brak czerwonych PR-ów zależności |
+| RMS | Claude | S | Usunąć przykłady R-90x/A-90x po pierwszych 10 prawdziwych ćwiczeniach | brak „Przykład:” na stronach |
+| C8-4 | Claude | S | Wydanie: wersje, CHANGELOG z DS-8, `docs/INDEX.md` | tag wydania |
+
 ## C9. Po starcie — duże skoki wersji zależności
 
 Zamknięte PR-y Dependabota z 2026-12-16 (`@dependabot ignore this major version`). Nie robimy ich przed startem:
