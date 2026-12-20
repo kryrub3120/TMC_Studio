@@ -1,6 +1,6 @@
 import { pathForRoute, type SiteLanguage, type SitePageProps } from '@tmc/site-kit';
 import { ProductLogo, StoreFrame } from './StoreFrame';
-import { aboutCopy, author, career, CONTACT_EMAIL, journals, photoCredit, storeCopy, tools } from './site';
+import { aboutCopy, author, career, CONTACT_EMAIL, journals, photoCredit, storeCopy, tools, toolUrl } from './site';
 
 declare const __HAS_PORTRAIT__: boolean;
 const authorPhoto = '/img/krystian.jpg';
@@ -91,7 +91,7 @@ export function StoreAbout({ site, language }: SitePageProps) {
           <h2 className="kit-display">{copy.tools}</h2>
           <div className="store-trio">
             {tools.map((tool, index) => (
-              <a className="store-card about-tool" href={tool.url} key={tool.name}>
+              <a className="store-card about-tool" href={toolUrl(tool, language)} key={tool.name}>
                 <ProductLogo index={index} size={48} />
                 <span><strong>{tool.name}</strong><small>{copy.toolsDescriptions[index]}</small></span>
               </a>

@@ -30,6 +30,10 @@ Wszystkie strony są prerenderowane (statyczny HTML) i ożywiane w przeglądarce
 angielski pod `/`, polski pod `/pl/`, hiszpański pod `/es/`. Strony treści pobierają
 bibliotekę z Supabase przy buildzie, więc zła `VITE_SUPABASE_URL` = nieudany deploy.
 
+Linki w stopkach między bibliotekami i sklepem oraz karty produktów na stronie głównej sklepu
+i stronie „O mnie” zachowują język. Link do konta sklepu przy logowaniu używa lokalnej ścieżki
+konta. Wejścia ze sklepu do Studio przekazują `lang` i `utm_source=tacticsmadeclear.store`.
+
 ### Podgląd udostępnionego linku
 
 Podczas buildu każdej z trzech witryn skrypt `packages/site-kit/scripts/share-image.mjs`

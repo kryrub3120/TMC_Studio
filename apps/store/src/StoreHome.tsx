@@ -1,7 +1,7 @@
 import { MissingPitch, pathForRoute, priceFor, type SiteLanguage, type SitePageProps } from '@tmc/site-kit';
 import { Portrait, Research } from './StoreAbout';
 import { ProductLogo, StoreFrame } from './StoreFrame';
-import { aboutCopy, author, career, ebookRoute, CONTACT_EMAIL, storeCopy, studioUrl, tools } from './site';
+import { aboutCopy, author, career, ebookRoute, CONTACT_EMAIL, storeCopy, studioUrl, tools, toolUrl } from './site';
 
 function Pitch({ theme }: { theme: (typeof tools)[number]['theme'] }) {
   return (
@@ -95,7 +95,7 @@ export function StoreHome({ site, language }: SitePageProps) {
                       <strong>{free}</strong>
                       {index > 0 && <span>{copy.premiumFrom.replace('{price}', priceFor('library', 'monthly', language))}</span>}
                     </div>
-                    <a className={`kit-button ${tool.theme === 'studio' ? 'kit-button-studio' : 'product-button'}`} href={tool.url}>{action}</a>
+                    <a className={`kit-button ${tool.theme === 'studio' ? 'kit-button-studio' : 'product-button'}`} href={toolUrl(tool, language)}>{action}</a>
                   </div>
                 </article>
               );
