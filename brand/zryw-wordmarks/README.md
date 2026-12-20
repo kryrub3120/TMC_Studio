@@ -9,7 +9,7 @@ na każdym systemie. Decyzja: `docs/IDENTITY_A0.md` §5 (wariant A, Krystian, 18
 | `<produkt>-on-dark.svg` | `#F8FAF8`, na tle `#101D26` (Studio) |
 | `<produkt>-on-light.svg` | `#101D26`, na jasnym tle (Rondopedia, Throwinpedia) |
 
-Produkty: `tmc-studio`, `rondopedia`, `throwinpedia`. Wersaliki i odstęp liter −0,012 em, jak we wzorcu `ada913e`.
+Produkty: `tactics-made-clear`, `tmc-studio`, `rondopedia`, `throwinpedia`. Wersaliki i odstęp liter −0,012 em, jak we wzorcu `ada913e`.
 Wysokość nominalna 24 px, proporcje z `viewBox`.
 
 ## Krój i licencja

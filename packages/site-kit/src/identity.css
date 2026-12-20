@@ -1,12 +1,12 @@
 /*
  * Zryw + Razem — warstwa tożsamości z jawnym włączeniem (A3, docs/IDENTITY_A0.md §4–5).
  *
- * Importują ją tylko aplikacje, które się na nią zgodziły (Rondopedia, Throwinpedia):
+ * Importują ją tylko aplikacje, które się na nią zgodziły (Rondopedia, Throwinpedia, sklep):
  *   @import '@tmc/site-kit/identity.css';
  * i włączają atrybutem na <body> (nie na <html>: prerender podmienia dosłowny `<html lang="en">`):
  *   <body data-identity="zryw" data-product="rondopedia">
  *
- * Sklep tego pliku nie importuje, więc wygląda jak dotąd. Zasady:
+ * Zasady:
  * - wszystkie reguły pod [data-identity="zryw"], bez :root, .dark, body, button, h1;
  * - selektory po klasach komponentów, bez #id i selektorów strukturalnych;
  * - tylko @media screen: wydruk A4, eksport i og:image zostają bez zmian;
@@ -17,6 +17,12 @@
 /* Kolory marki: gest.mjs „Zryw” z ada913e. Tekst akcentu na jasnym tle ma kontrast ≥ 6:1. */
 [data-identity='zryw'] {
   --identity-ink: #101d26;
+  --studio-dark-bg: #acfa68;
+  --studio-dark-hover: #c4ff94;
+  --studio-dark-text: #101d26;
+  --studio-light-bg: #3f7b0a;
+  --studio-light-hover: #326208;
+  --studio-light-text: #ffffff;
   --identity-paper: #fcfcf9;
   --identity-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
 }
@@ -35,7 +41,34 @@
   --color-accent-ink: #ffffff;
 }
 
+[data-identity='zryw'][data-product='store'] {
+  --color-text: var(--identity-ink);
+  --color-accent: var(--studio-dark-bg);
+  --color-accent-hover: var(--studio-dark-hover);
+  --color-accent-ink: var(--identity-ink);
+  --color-accent-text: var(--studio-light-hover);
+  --site-accent-on-dark: var(--studio-dark-bg);
+}
+
 @media screen {
+  [data-identity='zryw'] .kit-button-studio {
+    background-color: var(--studio-light-bg);
+    color: var(--studio-light-text);
+  }
+
+  [data-identity='zryw'] .kit-button-studio:hover {
+    background-color: var(--studio-light-hover);
+  }
+
+  [data-identity='zryw'] .kit-button-studio-dark {
+    background-color: var(--studio-dark-bg);
+    color: var(--studio-dark-text);
+  }
+
+  [data-identity='zryw'] .kit-button-studio-dark:hover {
+    background-color: var(--studio-dark-hover);
+  }
+
   /* Nagłówki marketingowe: klasę kit-display nadaje JSX, nie selektor po tagu. */
   [data-identity='zryw'] .kit-display {
     font-family: var(--identity-display);

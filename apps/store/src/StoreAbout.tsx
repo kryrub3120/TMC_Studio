@@ -39,7 +39,7 @@ export function StoreAbout({ site, language }: SitePageProps) {
           <Portrait language={language} variant="about" />
           <div>
             <p className="store-kicker">{storeCopy[language].about}</p>
-            <h1 itemProp="name">{copy.degree} {author}</h1>
+            <h1 className="kit-display" itemProp="name">{copy.degree} {author}</h1>
             <p className="store-hero-intro" itemProp="description">{copy.intro}</p>
             <div className="store-actions">
               <a className="kit-button kit-button-brand" href={mailto}>{copy.invite}</a>
@@ -53,7 +53,7 @@ export function StoreAbout({ site, language }: SitePageProps) {
       </section>
       <section className="store-section bg-surface">
         <div className="site-container">
-          <h2>{copy.rolesTitle}</h2>
+          <h2 className="kit-display">{copy.rolesTitle}</h2>
           <div className="store-trio">{copy.roles.map(([role, title, body]) => (
             <article className="role-card store-soft" key={role}>
               <p className="store-kicker">{role}</p><h3>{title}</h3><p>{body}</p>
@@ -64,7 +64,7 @@ export function StoreAbout({ site, language }: SitePageProps) {
       <section className="store-section store-soft">
         <div className="site-container about-career">
           <div>
-            <h2>{copy.career}</h2>
+            <h2 className="kit-display">{copy.career}</h2>
             <ol className="career-timeline">
               {career.map(([date, club], index) => (
                 <li key={date}><time>{date}</time><h3>{club}</h3><p>{copy.jobs[index]}</p></li>
@@ -72,7 +72,7 @@ export function StoreAbout({ site, language }: SitePageProps) {
             </ol>
           </div>
           <div>
-            <h2>{copy.education}</h2>
+            <h2 className="kit-display">{copy.education}</h2>
             <ul className="about-education">{copy.qualifications.map(([title, body]) => (
               <li className="store-card" key={title}><strong>{title}</strong><span>{body}</span></li>
             ))}</ul>
@@ -88,7 +88,7 @@ export function StoreAbout({ site, language }: SitePageProps) {
       </section>
       <section className="store-section bg-surface">
         <div className="site-container">
-          <h2>{copy.tools}</h2>
+          <h2 className="kit-display">{copy.tools}</h2>
           <div className="store-trio">
             {tools.map((tool, index) => (
               <a className="store-card about-tool" href={tool.url} key={tool.name}>
@@ -103,7 +103,7 @@ export function StoreAbout({ site, language }: SitePageProps) {
         <div className="site-container about-training">
           <div>
             <p className="store-kicker">{copy.training}</p>
-            <h2>{copy.trainingTitle}</h2>
+            <h2 className="kit-display">{copy.trainingTitle}</h2>
             <p>{copy.trainingBody}</p>
           </div>
           <form className="training-contact" action={mailto} method="get" data-training-contact>

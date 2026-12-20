@@ -64,7 +64,7 @@ export function StoreHome({ site, language }: SitePageProps) {
         <div className="site-container store-hero-grid">
           <div>
             <p className="store-kicker">{copy.motto}</p>
-            <h1>{copy.heroLines[0]} <br />{copy.heroLines[1]}</h1>
+            <h1 className="kit-display">{copy.heroLines[0]} <br />{copy.heroLines[1]}</h1>
             <p className="store-hero-intro">{copy.intro}</p>
             <div className="store-actions">
               <a className="kit-button kit-button-brand" href={studioUrl(language)}>{copy.signup}</a>
@@ -80,7 +80,7 @@ export function StoreHome({ site, language }: SitePageProps) {
 
       <section id="products" className="store-section bg-surface">
         <div className="site-container">
-          <h2>{copy.productsTitle}</h2>
+          <h2 className="kit-display">{copy.productsTitle}</h2>
           <p className="store-section-intro">{copy.productsIntro}</p>
           <div className="store-trio">
             {tools.map((tool, index) => {
@@ -95,7 +95,7 @@ export function StoreHome({ site, language }: SitePageProps) {
                       <strong>{free}</strong>
                       {index > 0 && <span>{copy.premiumFrom.replace('{price}', priceFor('library', 'monthly', language))}</span>}
                     </div>
-                    <a className="kit-button product-button" href={tool.url}>{action}</a>
+                    <a className={`kit-button ${tool.theme === 'studio' ? 'kit-button-studio' : 'product-button'}`} href={tool.url}>{action}</a>
                   </div>
                 </article>
               );
@@ -106,7 +106,7 @@ export function StoreHome({ site, language }: SitePageProps) {
 
       <section className="store-section store-soft">
         <div className="site-container">
-          <h2 className="max-w-2xl">{copy.workflowTitle}</h2>
+          <h2 className="kit-display max-w-2xl">{copy.workflowTitle}</h2>
           <p className="store-section-intro">{copy.workflowIntro}</p>
           <ol className="store-trio">
             {copy.steps.map(([title, body], index) => (
@@ -129,7 +129,7 @@ export function StoreHome({ site, language }: SitePageProps) {
           <div className="store-dark pass-banner">
             <div>
               <span className="pass-badge">Pass Tactics Made Clear</span>
-              <h2>{copy.passTitle}</h2>
+              <h2 className="kit-display">{copy.passTitle}</h2>
               <ul className="pass-products">
                 {[1, 2, 0].map((index) => <li key={index}><ProductLogo index={index} />{tools[index].name} {index === 0 ? 'Pro' : 'Premium'}</li>)}
               </ul>
@@ -147,7 +147,7 @@ export function StoreHome({ site, language }: SitePageProps) {
         <div className="site-container store-ebook-grid">
           <div>
             <p className="store-kicker">{copy.ebookLabel}</p>
-            <h2>{copy.ebookTitle}</h2>
+            <h2 className="kit-display">{copy.ebookTitle}</h2>
             <p className="store-section-intro">{copy.ebookIntro}</p>
             <ul className="store-books-list">{copy.books.map(([title, subtitle]) =>
               <li key={title}>{title} {subtitle}</li>)}</ul>
@@ -172,7 +172,7 @@ export function StoreHome({ site, language }: SitePageProps) {
             <Portrait language={language} variant="home" />
             <div>
               <p className="store-kicker">{copy.about}</p>
-              <h2 className="store-name">{about.degree} {author}</h2>
+              <h2 className="kit-display store-name">{about.degree} {author}</h2>
               <p className="store-section-intro">{about.homeBio}</p>
               <ul className="store-chips">{about.bioTags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
               <div className="store-section-intro store-short-bio">
@@ -195,7 +195,7 @@ export function StoreHome({ site, language }: SitePageProps) {
 
       <section className="store-newsletter">
         <div className="site-container store-ebook-grid">
-          <div><h2>{copy.newsletterTitle}</h2><p>{copy.newsletterIntro}</p></div>
+          <div><h2 className="kit-display">{copy.newsletterTitle}</h2><p>{copy.newsletterIntro}</p></div>
           <NewsletterForm language={language} />
         </div>
       </section>
@@ -210,7 +210,7 @@ export function StoreNotFound({ site, language }: SitePageProps) {
       <section className="store-section site-container kit-missing">
         <div>
           <p className="store-kicker">404</p>
-          <h1>{copy.missing[0]}</h1>
+          <h1 className="kit-display">{copy.missing[0]}</h1>
           <p className="store-section-intro">{copy.missing[1]}</p>
           <div className="store-actions">
             <a className="kit-button kit-button-brand" href={pathForRoute(language, { name: 'home' })}>{copy.home}</a>

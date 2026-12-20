@@ -9,7 +9,8 @@
 }
 
 @media screen {
-  .tmc-public {
+  .tmc-public,
+  .tmc-public ~ .tmc-cookie {
     --color-bg: #101d26;
     --color-surface: #182933;
     --color-surface2: #213641;
@@ -18,6 +19,14 @@
     --color-muted: #b6c5cc;
     --color-accent: #acfa68;
     --color-accent-hover: #c4ff94;
+  }
+
+  .tmc-public ~ .tmc-cookie {
+    background-color: var(--color-surface);
+    --cookie-accent-ink: var(--color-bg);
+  }
+
+  .tmc-public {
     overflow-wrap: anywhere;
   }
 

@@ -79,7 +79,7 @@ export function SiteHome({ site, language }: SiteHomeProps) {
             <p className="text-text">{copy.tmcCtaBody}</p>
             <a
               href={tmcStudioUrl(site, language)}
-              className="inline-flex shrink-0 items-center rounded-md bg-tmc px-4 py-2 font-semibold text-[#0B1220] hover:opacity-90"
+              className="inline-flex shrink-0 items-center rounded-md kit-button-studio px-4 py-2 font-semibold"
             >
               {copy.tmcCtaButton}
             </a>

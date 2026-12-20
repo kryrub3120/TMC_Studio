@@ -35,8 +35,29 @@ describe('identity.css (Zryw + Razem, opt-in)', () => {
     expect(outsideScreen).not.toMatch(/font-family|text-transform|border-radius/);
   });
 
-  it('is not pulled in by the shared styles or by the store', () => {
+  it('opts the store into Zryw without changing the shared stylesheet', () => {
     expect(read('./styles.css')).not.toMatch(/identity\.css/);
-    expect(read('../../../apps/store/src/index.css')).not.toMatch(/identity\.css/);
+    expect(read('../../../apps/store/src/index.css')).toContain('@tmc/site-kit/identity.css');
+    expect(read('../../../apps/store/index.html')).toContain('<body data-identity="zryw" data-product="store">');
   });
+});
+
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map(offset => {
+    const channel = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+it.each(['light', 'dark'])('keeps Studio buttons at AA contrast on %s surfaces', surface => {
+  const token = (name: string) => {
+    const value = identity.match(new RegExp(`--studio-${surface}-${name}: (#[0-9a-f]{6});`, 'i'))?.[1];
+    expect(value).toBeDefined();
+    return luminance(value!);
+  };
+  const text = token('text');
+  for (const background of [token('bg'), token('hover')]) {
+    expect((Math.max(background, text) + 0.05) / (Math.min(background, text) + 0.05)).toBeGreaterThanOrEqual(4.5);
+  }
 });

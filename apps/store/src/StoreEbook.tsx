@@ -65,7 +65,7 @@ function Waitlist({ language }: { language: SiteLanguage }) {
         <div className="my-3 flex flex-wrap gap-2">
           {(['pl','en','es'] as const).map(locale => <label key={locale} lang={locale}>
             <input className="peer sr-only" type="radio" name="locale" value={locale} defaultChecked={language === locale} required />
-            <span className="block cursor-pointer rounded-full border px-3 py-2 text-sm font-bold peer-checked:bg-[#0b1220] peer-checked:text-white peer-focus-visible:ring">
+            <span className="block cursor-pointer rounded-full border px-3 py-2 text-sm font-bold peer-checked:bg-[var(--identity-ink)] peer-checked:text-white peer-focus-visible:ring">
               {{ pl: 'Polski', en: 'English', es: 'Español' }[locale]}
             </span>
           </label>)}
@@ -86,7 +86,7 @@ function Waitlist({ language }: { language: SiteLanguage }) {
 export function StoreEbook({ site, language }: SitePageProps) {
   const copy = book[language];
   return <StoreFrame site={site} language={language} route={ebookRoute}>
-    <section className="store-section bg-gradient-to-b from-[#e4f9f3] to-white">
+    <section className="store-section bg-gradient-to-b from-[var(--store-lime-soft)] to-white">
       <div className="site-container grid items-center gap-8 md:grid-cols-[2fr_3fr]">
         <div className="ebook-cover store-dark mx-auto">
           <strong className="flex items-center gap-2"><img src="/rondopedia.svg" alt="" width="24" height="24" />Rondopedia</strong>
@@ -94,7 +94,7 @@ export function StoreEbook({ site, language }: SitePageProps) {
           <small>{author}</small>
         </div>
         <div>
-          <p className="store-kicker">{copy.wait}</p><h1>{copy.title}</h1>
+          <p className="store-kicker">{copy.wait}</p><h1 className="kit-display">{copy.title}</h1>
           <p className="store-section-intro">{copy.body}</p>
           <ul className="mt-4 flex flex-wrap gap-3 text-sm">{copy.features.map(f => <li key={f}><b className="text-accent-text">✓ </b>{f}</li>)}</ul>
           <Waitlist language={language} />
@@ -102,10 +102,10 @@ export function StoreEbook({ site, language }: SitePageProps) {
       </div>
     </section>
     <div className="site-container store-section store-ebook-grid">
-      <section><h2>{copy.chapters}</h2><ol className="store-card mt-5 divide-y">
+      <section><h2 className="kit-display">{copy.chapters}</h2><ol className="store-card mt-5 divide-y">
         {copy.contents.map((name,i) => <li className="flex gap-4 p-3 font-bold" key={name}><span className="text-accent-text">0{i+1}</span>{name}</li>)}
       </ol></section>
-      <section><h2>{copy.preview}</h2>
+      <section><h2 className="kit-display">{copy.preview}</h2>
         <div className="my-5 grid grid-cols-3 gap-3" aria-hidden="true">
           {[1,2,3].map(i => <div key={i} className="ebook-page"><div /><div /></div>)}
         </div>
@@ -113,7 +113,7 @@ export function StoreEbook({ site, language }: SitePageProps) {
       </section>
     </div>
     <section className="store-section store-soft px-4"><div className="mx-auto max-w-3xl">
-      <h2 className="mb-5">{copy.questions}</h2>
+      <h2 className="kit-display mb-5">{copy.questions}</h2>
       {copy.faq.map(([q,a]) => <details key={q} className="store-card mb-2 bg-white p-4"><summary className="cursor-pointer font-bold">{q}</summary><p className="mt-3">{a}</p></details>)}
     </div></section>
   </StoreFrame>;

@@ -7,7 +7,7 @@ import { StoreFrame } from './StoreFrame';
 import { storeAccountCopy, studioUrl } from './site';
 
 const names = ['Rondopedia', 'Throwinpedia', 'TMC Studio'] as const;
-const colors = ['bg-[#ff6b2c]', 'bg-[#2b5bff]', 'bg-[#12cfa0]'];
+const colors = ['bg-[#ff6b2c]', 'bg-[#2b5bff]', 'bg-[var(--studio-dark-bg)]'];
 const tabs = ['subscriptions', 'billing', 'privacy', 'profile'] as const;
 type Tab = (typeof tabs)[number];
 
@@ -20,11 +20,11 @@ export function StoreAccount({ site, language }: SitePageProps) {
     <section className="bg-[#f4f5f7]">
       <div className="site-container py-8 md:py-12">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
-          {ready && session && <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#0b1220] text-xl font-bold text-[var(--site-accent-on-dark)]">
+          {ready && session && <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[var(--identity-ink)] text-xl font-bold text-[var(--site-accent-on-dark)]">
             {session.user.email?.charAt(0).toUpperCase()}
           </span>}
           <div className="min-w-0">
-            <h1 className="text-3xl font-extrabold tracking-tight">{copy.title}</h1>
+            <h1 className="kit-display text-3xl font-extrabold tracking-tight">{copy.title}</h1>
             {ready && session && <p className="mt-1 break-words text-sm text-muted">{session.user.email} · {copy.shared}</p>}
           </div>
         </div>
@@ -64,12 +64,12 @@ function StoreAccountDetails({ site, language }: SitePageProps) {
   return <div className="mt-5 grid gap-5 md:grid-cols-[minmax(10rem,15rem)_1fr]">
     <nav aria-label={copy.title} className="flex flex-wrap content-start gap-1.5 md:flex-col">
       {tabs.map((name) => <a key={name} href={`#${name}`} aria-current={tab === name ? 'location' : undefined}
-        className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold hover:bg-surface2 aria-[current=location]:border-[#0B1220] aria-[current=location]:bg-[#0B1220] aria-[current=location]:text-white">
+        className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-bold hover:bg-surface2 aria-[current=location]:border-[var(--identity-ink)] aria-[current=location]:bg-[var(--identity-ink)] aria-[current=location]:text-white">
         {copy[name]}
       </a>)}
     </nav>
     <div className="min-w-0">
-      <h2 className="mb-3 text-xl font-extrabold">{tab === 'subscriptions' ? copy.tools : copy[tab]}</h2>
+      <h2 className="kit-display mb-3 text-xl font-extrabold">{tab === 'subscriptions' ? copy.tools : copy[tab]}</h2>
       {(tab === 'subscriptions' || tab === 'billing') && (!data || data.error) &&
         <p role={data?.error ? 'alert' : 'status'}>{data?.error ? common.error : common.loading}</p>}
       {tab === 'subscriptions' && data && !data.error && <>
@@ -87,16 +87,17 @@ function StoreAccountDetails({ site, language }: SitePageProps) {
                   <p className="text-sm text-muted">{paid ? plan : copy.freeDetails[index]}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`rounded-lg px-2 py-1 text-xs font-bold ${paid ? 'bg-[#0B1220] text-white' : 'bg-surface2 text-text'}`}>{paid ? plan : common.free}</span>
+                  <span className={`rounded-lg px-2 py-1 text-xs font-bold ${paid ? 'bg-[var(--identity-ink)] text-white' : 'bg-surface2 text-text'}`}>{paid ? plan : common.free}</span>
                   {paid && data.hasStripe ? <AccountAction label={copy.manage} errorLabel={common.error} action={portal} />
-                    : !paid && <a className="kit-button kit-button-dark" href={index === 2 ? studioUrl(language) : premiumLinks[index]}>{index === 2 ? 'TMC Studio' : copy.seePremium}</a>}
+                    : !paid && <a className={`kit-button ${index === 2 ? 'kit-button-studio' : 'kit-button-dark'}`}
+                      href={index === 2 ? studioUrl(language) : premiumLinks[index]}>{index === 2 ? 'TMC Studio' : copy.seePremium}</a>}
                 </div>
               </div>
             </li>;
           })}
         </ul>
         <div className="mt-4"><SubscriptionRows entitlements={entitlements} language={language} /></div>
-        {!pass && <aside className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0b1220] p-4 text-white">
+        {!pass && <aside className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--identity-ink)] p-4 text-white">
           <p>{copy.pass}</p>
           <a className="kit-button kit-button-brand" href={pathForRoute(language, { name: 'pass' })}>{copy.seePass}</a>
         </aside>}
@@ -147,7 +148,7 @@ function DeleteAccount({ language }: { language: SiteLanguage }) {
       dialog.current?.showModal();
     }}>{copy.delete}</button>
     <dialog aria-labelledby="delete-title" ref={dialog} onCancel={(event) => { if (pending) event.preventDefault(); }}
-      className="m-auto w-[min(34rem,calc(100%-2rem))] rounded-2xl border border-border bg-surface p-5 text-text backdrop:bg-[#0b122099]">
+      className="m-auto w-[min(34rem,calc(100%-2rem))] rounded-2xl border border-border bg-surface p-5 text-text backdrop:bg-[#101d2699]">
       <h3 id="delete-title" className="text-xl font-extrabold">{copy.delete}</h3>
       <p className="mt-2 text-muted">{copy.deleteBody}</p>
       {error && <p role="alert" className="mt-2 text-red-700">{error}</p>}

@@ -23,7 +23,7 @@ export default {
         'accent-text': 'var(--color-accent-text)',
         'accent-ink': 'var(--color-accent-ink)',
         pitch: 'var(--color-pitch)',
-        tmc: '#12CFA0',
+        tmc: 'var(--studio-dark-bg)',
       },
       fontFamily: {
         sans: ['Inter Variable', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
