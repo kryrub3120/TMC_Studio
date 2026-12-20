@@ -3,6 +3,7 @@
  */
 
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
 
 export interface ContextMenuItem {
   label: string;
@@ -170,7 +171,10 @@ export function ContextMenu({ x, y, items, onClose, header }: ContextMenuProps) 
     window.setTimeout(() => focusMenuItem('first'), 0);
   }, []);
 
-  return (
+  // Rendered into <body>: a `fixed` menu inside an ancestor with a transform or
+  // backdrop-filter (e.g. the projects drawer backdrop) is positioned against that
+  // ancestor, which pushed the bottom items (Delete) below the viewport.
+  return createPortal(
     <div
       ref={menuRef}
       role="menu"
@@ -216,6 +220,7 @@ export function ContextMenu({ x, y, items, onClose, header }: ContextMenuProps) 
           </button>
         </div>
       ))}
-    </div>
+    </div>,
+    document.body,
   );
 }
