@@ -105,6 +105,14 @@ Na telefonie ikona lupy w nagłówku podstrony biblioteki prowadzi do wyszukiwar
   użytkownik z dostępem: RLS sprawdza `has_library_access()` na tabeli `entitlements`
   (statusy `trialing`, `active`, `past_due`). Treść Premium nigdy nie trafia do statycznego HTML
   ani do publicznego repozytorium.
+- Test zalogowanego konta Free (CX-3) w „Production smoke test” korzysta z sekretów
+  `SMOKE_TEST_EMAIL` i `SMOKE_TEST_PASSWORD` oraz publicznego klucza anon. Studio sprawdza
+  zapis, odświeżenie i eksport PNG, a po teście usuwa projekt Smoke. Rondopedia dodaje R-901
+  (po wycofaniu próbek pierwsze darmowe rondo) do zapisanych, sprawdza konto i usuwa wpis.
+  Test nie usuwa zastanego wpisu. Throwinpedia otwiera nowy plan bez zapisu i sprawdza licznik Free.
+  Każda biblioteka używa własnej sesji tego samego konta. Testy pomijają się lokalnie bez danych
+  logowania. W Actions brak sekretów zatrzymuje zadanie. Aby nie publikować sesji, test konta
+  nie wysyła raportu HTML ani śladów Playwright.
 - Straż na produkcji (C8-2): job **Premium content guard** w workflow `Production smoke test`
   (po każdym wdrożeniu produkcji, codziennie 06:00 UTC i ręcznie) uruchamia
   `scripts/check-premium-leak.mjs`. Jako anon pyta Supabase REST, czy dla ćwiczeń Premium widać

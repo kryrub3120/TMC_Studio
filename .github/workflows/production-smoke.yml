@@ -17,6 +17,11 @@ concurrency:
 
 env:
   NODE_VERSION: '22'
+  SUPABASE_URL: https://pgacjczecyfnwsaadyvj.supabase.co
+  # Public legacy anon key of production: every visitor's browser gets it in the
+  # site bundles, so it is not a secret. The repo has no VITE_SUPABASE_ANON_KEY
+  # secret, which made this job fail before it checked anything.
+  SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBnYWNqY3plY3lmbndzYWFkeXZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc1MjI3NDAsImV4cCI6MjA4MzA5ODc0MH0.w2IADZBnckX80lRmNu53JrE95W-UcZ1_oQfenRGyHpg
   E2E_BASE_URL: https://tmcstudio.app
 
 jobs:
@@ -58,15 +63,7 @@ jobs:
             echo "::error::Set SMOKE_TEST_EMAIL and SMOKE_TEST_PASSWORD repository secrets."
             exit 1
           fi
-          pnpm exec playwright test --config=e2e/playwright.config.ts production-smoke --retries=1
-
-      - name: Upload Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: production-smoke-report
-          path: e2e/playwright-report/
-          retention-days: 14
+          pnpm exec playwright test --config=e2e/playwright.config.ts production-smoke.spec.ts production-signed-in.spec.ts --retries=1 --trace off --reporter=list
 
   premium-guard:
     # C8-2: Premium drill content must never reach anonymous visitors on production
@@ -88,12 +85,6 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Check Premium content is not public
-        env:
-          SUPABASE_URL: https://pgacjczecyfnwsaadyvj.supabase.co
-          # Public legacy anon key of production: every visitor's browser gets it in the
-          # site bundles, so it is not a secret. The repo has no VITE_SUPABASE_ANON_KEY
-          # secret, which made this job fail before it checked anything.
-          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBnYWNqY3plY3lmbndzYWFkeXZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc1MjI3NDAsImV4cCI6MjA4MzA5ODc0MH0.w2IADZBnckX80lRmNu53JrE95W-UcZ1_oQfenRGyHpg
         run: node scripts/check-premium-leak.mjs
 
   content-sites-smoke:
