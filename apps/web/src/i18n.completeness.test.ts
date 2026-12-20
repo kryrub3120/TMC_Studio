@@ -100,3 +100,15 @@ describe('UI attributes in apps/web and packages/ui', () => {
     expect(found).toEqual([]);
   });
 });
+
+describe('limit dialog wording', () => {
+  // Test produkcji 19.12: okno limitu gościa mówiło „trybu Guest” po polsku i hiszpańsku.
+  it.each([
+    ['pl', pl],
+    ['es', es],
+  ])('%s limits never say "Guest"', (_lang, locale) => {
+    for (const [key, value] of leaves(locale.limits as unknown as Tree)) {
+      expect(value, `limits.${key}`).not.toMatch(/\bGuest\b/);
+    }
+  });
+});
