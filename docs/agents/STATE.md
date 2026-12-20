@@ -1,6 +1,6 @@
 # Stan projektu — dla koordynatora
 
-_Stan na 2026-12-20 12:00 (UTC+0). `main` = 806887b (PR #186). Aktualizuj przy każdym kamieniu._
+_Stan na 2026-12-20 13:53 (UTC+0). `main` = d7426c3 (PR #194). Aktualizuj przy każdym kamieniu._
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
 
@@ -49,16 +49,18 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 - Ścieżka strona → TMC Studio („Otwórz w TMC Studio”, import ćwiczenia, limit gościa z „Zastąp”,
   logowanie linkiem e-mail, „Odblokuj w Premium”) — audyt UX UX-1…UX-9 zamknięty, poprawki z testu prod w #172.
 - Codzienne smoke na prod: Content sites smoke, Premium guard, Lighthouse — zielone.
-  Stary job „Production smoke” pada tylko przez brak sekretów `SMOKE_TEST_*`.
+  [Production smoke](https://github.com/kryrub3120/TMC_Studio/actions/runs/50632732825) po #187 przeszedł łącznie z usuwaniem projektu. Test regresji w #202.
 - Konto testowe (Free) `social@tacticsmadeclear.store` istnieje (hasło nie w repo).
 - 8 przykładowych ćwiczeń (mocki R-901…904, A-901…904, „Przykład:”, noindex) na prod.
+
+- [CX-3 na gałęzi PR #206](https://github.com/kryrub3120/TMC_Studio/actions/runs/50633670670/job/156237956116) przeszedł 3/3 bez powtórek. Konto Free zapisało i usunęło rondo, sprawdziło licznik planów Throwinpedii oraz zapis, eksport i usunięcie projektu w Studio. Po scaleniu testy bibliotek wejdą do regularnego przebiegu.
 
 ## 4. Nie zrobione (blokuje start sprzedaży)
 
 - **Treść:** w bazie prod 0 prawdziwych ćwiczeń. Krystian rysuje w TMC Studio i wkleja linki w arkuszach
   na Dysku → koordynator importuje i tłumaczy.
 - Zakup LIVE + zwrot (Krystian), prawnik, księgowa, Supabase Pro.
-- Zalogowany flow (Free/Premium) nie ma automatycznego testu — CX-3 po sekretach smoke.
+
 
 Kolejka: `/TASKS.md`.
 
@@ -66,9 +68,9 @@ Kolejka: `/TASKS.md`.
 
 - **Codex**: na Macu przez `scripts/agents/dispatch.sh` (abonament ChatGPT). Ostatnio CX-1 (#191), CX-2 (#192).
 - **DeepSeek**: GitHub Actions `deepseek-agent.yml` (klucz OpenRouter w sekretach, limit kredytu na kluczu).
-  Tylko bardzo proste zadania; testy po nim przeglądać. Ostatnio DS-6…DS-8 (#188–#190).
+  Tylko bardzo proste zadania; testy po nim przeglądać. W #203 odrzucono zmianę routera spoza zakresu. W #207 odrzucono kopię licznika i sprawdzono istniejący komponent. Przy zlecaniu testów podawaj ścieżkę, rzeczywistą sygnaturę i przykład wywołania. Sprawdzaj diff oraz wyniki testów niezależnie od statusu zadania.
 - **Gemini**: wstrzymany od 10.12 (brak limitów).
-- **Claude**: koordynator do 20.12 (limity tygodniowe). Przejmujący model działa według `COORDINATOR.md`.
+- **Claude**: koordynator do 20.12 (limity tygodniowe). Koordynację przejął Codex i działa według `COORDINATOR.md`.
 
 ## 6. Decyzje, które warto znać (pełny Dziennik decyzji: Google Doc „00 Integracja” na Dysku)
 

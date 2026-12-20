@@ -25,11 +25,23 @@ async function openLibrary(page: Page) {
 }
 
 async function deleteProject(page: Page, name: string) {
-  await library(page).getByRole('button', { name: `Project actions for ${name}` }).first().click();
+  await library(page).getByRole('button', { name: `Project actions for ${name}`, exact: true }).first().click();
   await page.getByRole('menuitem', { name: /Delete/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(library(page).getByRole('button', { name: `Project actions for ${name}` })).toHaveCount(0);
+  await expect(library(page).getByRole('button', { name: `Project actions for ${name}`, exact: true })).toHaveCount(0);
 }
+
+let createdName: string | undefined;
+
+test.afterEach(async ({ page }) => {
+  const name = createdName;
+  createdName = undefined;
+  if (!name) return;
+  await page.goto('/board');
+  await expect(viewport(page)).toBeVisible({ timeout: 30_000 });
+  await openLibrary(page);
+  await deleteProject(page, name);
+});
 
 test('sign in → new project → edit → reload → export PNG → delete', async ({ page }) => {
   test.setTimeout(180_000);
@@ -54,7 +66,7 @@ test('sign in → new project → edit → reload → export PNG → delete', as
   // Remove projects left behind by an earlier failed run.
   await openLibrary(page);
   const leftovers = await library(page)
-    .getByRole('button', { name: /^Project actions for Smoke / })
+    .getByRole('button', { name: /^Project actions for Smoke [0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$/ })
     .evaluateAll((buttons) => [...new Set(buttons.map((b) => b.getAttribute('aria-label')!.replace('Project actions for ', '')))]);
   for (const name of leftovers) await deleteProject(page, name);
 
@@ -66,6 +78,7 @@ test('sign in → new project → edit → reload → export PNG → delete', as
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type(name);
   await page.keyboard.press('Enter');
+  createdName = name;
 
   // Edit: two players.
   await page.keyboard.press('Escape');
@@ -77,6 +90,7 @@ test('sign in → new project → edit → reload → export PNG → delete', as
   await expect(viewport(page)).toHaveAttribute('data-element-count', '2');
   await expect(saveStatus(page)).toHaveAttribute('data-status', 'unsaved');
   await expect(saveStatus(page)).toHaveAttribute('data-status', 'saved', { timeout: 30_000 });
+
 
   // Reload: same project, same content, saved.
   await page.reload();
@@ -90,8 +104,4 @@ test('sign in → new project → edit → reload → export PNG → delete', as
   await page.locator('[data-tour="export-menu"] button').filter({ hasText: 'PNG' }).first().click();
   expect((await download).suggestedFilename()).toMatch(/\.png$/);
   await page.keyboard.press('Escape');
-
-  // Delete the project again.
-  await openLibrary(page);
-  await deleteProject(page, name);
 });

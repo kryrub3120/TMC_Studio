@@ -8,9 +8,9 @@ i raport (co zrobione, wyniki, propozycja opisu commita).
 
 
 
-**Stan:** job „Production smoke” (`.github/workflows/production-smoke.yml`, `e2e/production-smoke.spec.ts`)
-pada, bo nie ma sekretów `SMOKE_TEST_EMAIL` / `SMOKE_TEST_PASSWORD`. Konto testowe zakłada Claude (20.12).
-Zalogowanego flow stron i TMC nikt dotąd nie sprawdził automatycznie.
+**Stan:** 20.12 po #187 test TMC na koncie Free przeszedł (Actions 50632732825).
+Sekrety są w GitHub Actions. Wykorzystaj istniejący scenariusz Studio bez powielania logowania i tworzenia projektu.
+Do uzupełnienia pozostają sesje zalogowanego trenera na stronach.
 
 **Zrób (bez zmian w kodzie aplikacji):**
 - Przejrzyj `e2e/production-smoke.spec.ts`; dopisz w osobnym pliku `e2e/production-signed-in.spec.ts`

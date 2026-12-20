@@ -19,7 +19,7 @@ PARENT_DIR="$(dirname "$REPO_ROOT")"
 # Prawdziwy katalog .git (gdy skrypt leży w worktree, "$REPO_ROOT/.git" jest plikiem).
 GIT_COMMON_DIR="$(cd "$REPO_ROOT" && cd "$(git rev-parse --git-common-dir)" && pwd)"
 LOG_DIR="${AGENT_LOG_DIR:-$PARENT_DIR/tmc-agent-logs}"
-DEEPSEEK_MODEL="${DEEPSEEK_MODEL:-deepseek/deepseek-chat}"
+DEEPSEEK_MODEL="${DEEPSEEK_MODEL:-deepseek/deepseek-v4.1-flash-1214}"
 AGENT_TIMEOUT="${AGENT_TIMEOUT:-3600}"
 # Gałąź bazowa nowego zadania (np. origin/<gałąź PR>, gdy zadanie zależy od nie scalonego PR).
 AGENT_BASE_REF="${AGENT_BASE_REF:-origin/main}"
