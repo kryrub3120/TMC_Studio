@@ -1516,6 +1516,7 @@ export const pl: Dictionary = {
         postmark: 'do wysyłki wiadomości transakcyjnych (zaproszenia do klubu, odpowiedzi na zgłoszenia błędów)',
         google: 'do logowania kontem Google, jeśli je wybierzesz',
         plausible: 'do anonimowych statystyk użycia, wyłącznie po wyrażeniu zgody na analitykę',
+        umami: 'do anonimowych statystyk odwiedzin stron Rondopedia, Throwinpedia i sklepu (serwery w UE, bez cookies), wyłącznie po wyrażeniu zgody na analitykę',
       },
       rights: {
         title: '6. Twoje prawa',

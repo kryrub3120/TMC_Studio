@@ -1,4 +1,9 @@
+import { languageFromPath } from './routes';
+
 const key = 'tmc-cookie-consent';
+/** Umami Cloud (EU region, free Hobby plan): one website for all three sites, split by hostname. */
+export const UMAMI_ENDPOINT = 'https://cloud.umami.is/api/send';
+export const UMAMI_WEBSITE_ID = '0d614c5f-3a14-4c2b-9b89-913e17e539f0';
 let domain = '';
 type SiteEvent = 'pageview' | 'signup' | 'login' | 'save_drill' | 'plan_created' | 'print'
   | 'open_tmc_studio' | 'pricing_view' | 'checkout_started';
@@ -12,12 +17,16 @@ export function consent(): boolean | null {
 
 export function track(name: SiteEvent) {
   if (!domain || consent() !== true) return;
-  // Never send callback parameters, account identifiers or referrers.
+  // Never send callback parameters, account identifiers, referrers, titles or screen sizes.
   const path = location.pathname.replace(/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/gi, ':id');
-  void fetch('https://plausible.io/api/event', {
+  const payload = {
+    website: UMAMI_WEBSITE_ID, hostname: domain, url: path, language: languageFromPath(location.pathname),
+    ...(name === 'pageview' ? {} : { name }),
+  };
+  void fetch(UMAMI_ENDPOINT, {
     method: 'POST', credentials: 'omit', keepalive: true, referrerPolicy: 'no-referrer',
-    headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ domain, name, url: 'https://' + domain + path }),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'event', payload }),
   }).catch(() => undefined);
 }
 

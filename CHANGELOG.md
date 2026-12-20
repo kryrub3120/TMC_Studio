@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Zmienione
+- **Analityka stron na Umami Cloud** — Rondopedia, Throwinpedia i sklep wysyłają pageview i zdarzenia do Umami Cloud (region EU, darmowy plan) zamiast płatnego Plausible; nadal dopiero po zgodzie, bez cookies, referrera i identyfikatorów. CSP, baner zgody i polityka prywatności zaktualizowane.
+
 ## [1.0.0] - 2026-12-16
 
 **Strony treści 1.0** — pierwsze wydanie Rondopedii, Throwinpedii i sklepu Tactics Made Clear.
