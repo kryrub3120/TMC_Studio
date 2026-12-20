@@ -41,3 +41,33 @@ it.each([
   expect(list).toContain(message);
   expect(list).not.toContain('aria-live="polite"');
 });
+
+const planMenu = [
+  ['en', 'Training planner', '/account/plans/new', 'Collections', '/collections/'],
+  ['es', 'Plan de entrenamiento', '/es/account/plans/new', 'Colecciones', '/es/colecciones/'],
+] as const;
+
+it.each(planMenu)('links the training plan and collections in %s', (language, planLabel, planHref, collectionsLabel, collectionsHref) => {
+  const route = { name: 'rondos' } as const;
+  const withoutCollections = site.menu!(language, route, 0);
+  expect(withoutCollections).toHaveLength(4);
+  expect(withoutCollections.find(link => link.label === planLabel)).toMatchObject({ href: planHref, current: false });
+  expect(withoutCollections.map(link => link.href)).not.toContain(collectionsHref);
+
+  const withCollections = site.menu!(language, route, 1);
+  expect(withCollections).toHaveLength(5);
+  expect(withCollections.find(link => link.label === planLabel)).toMatchObject({ href: planHref, current: false });
+  expect(withCollections.find(link => link.label === collectionsLabel)).toMatchObject({ href: collectionsHref, current: false });
+});
+
+it.each(planMenu)('keeps only the training plan active on its route in %s', (language, planLabel, planHref) => {
+  const route = { name: 'trainingPlan', id: 'new' } as const;
+  const links = site.menu!(language, route, 1);
+  expect(links.find(link => link.label === planLabel)).toMatchObject({ href: planHref, current: true });
+  expect(links.filter(link => link.current).map(link => link.label)).toEqual([planLabel]);
+
+  const html = renderToStaticMarkup(
+    <SiteChrome site={{ ...site, collectionCounts: { en: 1, pl: 1, es: 1 } }} language={language} route={route}>Test</SiteChrome>,
+  );
+  expect(html.match(new RegExp(`href="${planHref}" aria-current="page"`, 'g'))).toHaveLength(3);
+});
