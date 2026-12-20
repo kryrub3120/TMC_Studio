@@ -36,9 +36,9 @@ export function CookieConsentBanner({ language }: { language: SiteLanguage }) {
 
   if (!visible) return null;
   const url = 'https://tacticsmadeclear.store' + pathForRoute(language, { name: 'legal', document: 'cookies' });
-  return <aside aria-label={policy} className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-3xl rounded-xl border border-border bg-surface p-4 text-sm text-text shadow-lg print:hidden">
+  return <aside aria-label={policy} className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-3xl rounded-xl border border-border bg-surface p-3 sm:p-4 text-xs sm:text-sm text-text shadow-lg print:hidden">
     <p>{body} <a ref={policyLink} className="underline" href={url}>{policy}</a></p>
-    <div className="mt-3 flex gap-2">
+    <div className="mt-2 sm:mt-3 flex gap-2">
       {[reject, accept].map((label, i) => <button key={label} type="button" className="kit-button kit-button-outline flex-1"
         onClick={() => choose(i === 1)}>{label}</button>)}
     </div>

@@ -61,23 +61,23 @@ export function CookieConsentBanner() {
       aria-label={t('cookieBanner.label')}
       className="fixed inset-x-0 bottom-0 z-toast border-t border-border bg-surface/95 backdrop-blur"
     >
-      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-base text-muted">
+      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between py-3 sm:py-4">
+        <p className="text-sm sm:text-base text-muted">
           {t('cookieBanner.message')}{' '}
           <Link to="/cookies" className="text-accent hover:underline">{t('cookieBanner.policy')}</Link>
         </p>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex shrink-0 gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => decide(false)}
-            className="rounded-md border border-border px-4 py-2 text-base font-medium text-text transition-colors hover:bg-surface2"
+            className="rounded-md border border-border px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base font-medium text-text transition-colors hover:bg-surface2 flex-1 sm:flex-none"
           >
             {t('cookieBanner.reject')}
           </button>
           <button
             type="button"
             onClick={() => decide(true)}
-            className="rounded-md bg-accent px-4 py-2 text-base font-medium text-white transition-colors hover:bg-accent-hover"
+            className="rounded-md bg-accent px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base font-medium text-white transition-colors hover:bg-accent-hover flex-1 sm:flex-none"
           >
             {t('cookieBanner.accept')}
           </button>
