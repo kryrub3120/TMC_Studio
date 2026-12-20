@@ -76,7 +76,8 @@ export function TermsDocument({ copy }: { copy: LegalLocale['terms'] }) {
 export function PrivacyDocument({ copy, language }: { copy: LegalLocale['privacy']; language: SiteLanguage }) {
   const { sharing } = copy;
   const processors = { Stripe: sharing.stripe, Supabase: sharing.supabase, Netlify: sharing.netlify,
-    Sentry: sharing.sentry, Postmark: sharing.postmark, Google: sharing.google, Plausible: sharing.plausible };
+    Sentry: sharing.sentry, Postmark: sharing.postmark, Google: sharing.google, Plausible: sharing.plausible,
+    Umami: sharing.umami };
   return (
     <>
       <TextSection {...copy.intro} />

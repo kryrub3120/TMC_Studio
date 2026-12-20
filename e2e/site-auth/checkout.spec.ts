@@ -49,9 +49,9 @@ for (const [product, start, cycle] of [
   test(`${product} unlocks only the purchased libraries after a delayed webhook`, async ({ page }) => {
     await signIn(page);
     const events: string[] = [];
-    await page.route('https://plausible.io/api/event', route => {
-      events.push(JSON.parse(route.request().postData()!).name);
-      return route.fulfill({ status: 202, body: '' });
+    await page.route('https://cloud.umami.is/api/send', route => {
+      events.push(JSON.parse(route.request().postData()!).payload.name ?? 'pageview');
+      return route.fulfill({ json: {} });
     });
     let purchased = '';
     let reads = 0;

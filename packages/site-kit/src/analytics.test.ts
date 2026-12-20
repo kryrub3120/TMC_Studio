@@ -31,13 +31,21 @@ it('sends one anonymous pageview on opt-in and stops immediately on withdrawal',
   decide(false);
   track('save_drill');
   expect(fetch).toHaveBeenCalledTimes(1);
-  expect(fetch).toHaveBeenCalledWith('https://plausible.io/api/event', expect.objectContaining({
+  expect(fetch).toHaveBeenCalledWith('https://cloud.umami.is/api/send', expect.objectContaining({
     credentials: 'omit', referrerPolicy: 'no-referrer',
-    body: JSON.stringify({ domain: 'rondopedia.com', name: 'pageview', url: 'https://rondopedia.com/pl/account/plans/:id' }),
   }));
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ type: 'event', payload: {
+    website: '0d614c5f-3a14-4c2b-9b89-913e17e539f0', hostname: 'rondopedia.com', url: '/pl/account/plans/:id', language: 'pl',
+  } });
 });
 
 it('uses saved consent on reload', () => {
   const fetch = setup('{"analytics":true}');
-  expect(fetch.mock.calls.map(([, options]) => JSON.parse(options.body).name)).toEqual(['pageview']);
+  expect(fetch.mock.calls.map(([, options]) => JSON.parse(options.body).payload.name ?? 'pageview')).toEqual(['pageview']);
+});
+
+it('sends custom events by name on the same website, split by hostname', () => {
+  const fetch = setup('{"analytics":true}');
+  track('checkout_started');
+  expect(JSON.parse(fetch.mock.calls[1][1].body).payload).toMatchObject({ name: 'checkout_started', hostname: 'rondopedia.com' });
 });
