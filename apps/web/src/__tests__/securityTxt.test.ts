@@ -1,50 +1,30 @@
-import { readFileSync } from 'fs';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
+// Kontakt bezpieczeństwa w publicznym pliku: bez prywatnego adresu właściciela (DS-7, #183).
+const file = readFileSync(
+  fileURLToPath(new URL('../../public/.well-known/security.txt', import.meta.url)),
+  'utf8',
+);
+const field = (name: string) =>
+  file.split('\n').filter((line) => line.startsWith(`${name}:`)).map((line) => line.slice(name.length + 1).trim());
+
 describe('security.txt', () => {
-  it('should have correct contact info', () => {
-    const file = readFileSync(
-      '/home/runner/work/TMC_Studio/TMC_Studio/apps/web/public/.well-known/security.txt',
-      'utf8'
-    );
-    const contactLines = file
-      .split('\n')
-      .filter((line) => line.startsWith('Contact:'));
-    expect(contactLines).toHaveLength(1);
-    expect(contactLines[0]).toMatch(
-      'Contact: mailto:privacy@tacticsmadeclear.store'
-    );
-    expect(file).not.toContain('gmail.com');
+  it('has one contact in the tacticsmadeclear.store domain and no Gmail', () => {
+    expect(field('Contact')).toEqual(['mailto:privacy@tacticsmadeclear.store']);
+    expect(file).not.toMatch(/gmail\.com/i);
   });
 
-  it('should have valid expiration date', () => {
-    const file = readFileSync(
-      '/home/runner/work/TMC_Studio/TMC_Studio/apps/web/public/.well-known/security.txt',
-      'utf8'
-    );
-    const expiresLine = file
-      .split('\n')
-      .find((line) => line.startsWith('Expires:'));
-    expect(expiresLine).toBeDefined();
-    const expiresDate = new Date(
-      expiresLine!.replace('Expires:', '').trim()
-    );
-    expect(expiresDate.getTime()).toBeGreaterThan(
-      new Date('2026-12-20').getTime()
-    );
-    expect(expiresDate.getTime()).toBeLessThan(
-      new Date('2027-12-20').getTime()
-    );
+  it('expires in the future, at most a year ahead (RFC 9116)', () => {
+    const [expires] = field('Expires');
+    const time = new Date(expires).getTime();
+    expect(Number.isNaN(time)).toBe(false);
+    expect(time).toBeGreaterThan(Date.now());
+    expect(time - Date.now()).toBeLessThanOrEqual(366 * 24 * 60 * 60 * 1000);
   });
 
-  it('should have correct canonical link', () => {
-    const file = readFileSync(
-      '/home/runner/work/TMC_Studio/TMC_Studio/apps/web/public/.well-known/security.txt',
-      'utf8'
-    );
-    const canonicalLine = file
-      .split('\n')
-      .find((line) => line.startsWith('Canonical:'));
-    expect(canonicalLine).toBe('Canonical: https://tmcstudio.app/.well-known/security.txt');
+  it('points Canonical at tmcstudio.app', () => {
+    expect(field('Canonical')).toEqual(['https://tmcstudio.app/.well-known/security.txt']);
   });
 });
