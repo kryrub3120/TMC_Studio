@@ -332,6 +332,17 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
     };
   }, [handleResizeMouseMove, handleResizeMouseUp]);
 
+  const activeChip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const chip = activeChip.current;
+    const strip = chip?.parentElement;
+    if (!chip || !strip || !window.matchMedia('(pointer: coarse)').matches) return;
+    const bounds = strip.getBoundingClientRect();
+    const item = chip.getBoundingClientRect();
+    if (item.right > bounds.right - 8) strip.scrollLeft += item.right - bounds.right + 8;
+    else if (item.left < bounds.left) strip.scrollLeft -= bounds.left - item.left;
+  }, [currentStepIndex, steps.length, editingIndex, collapsed, hasAnimation, isEmpty]);
+
   const barHeight = collapsed ? COLLAPSED_HEIGHT : height;
 
   return (
@@ -463,10 +474,11 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
             <div className="w-px h-6 bg-border mx-1 shrink-0" />
 
             {/* Step chips (scrollable) */}
-            <div className="flex items-center gap-1.5 overflow-x-auto flex-1 justify-center [@media(pointer:coarse)]:justify-start min-w-0" onWheel={scrollHorizontalStrip}>
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-1 justify-center [@media(pointer:coarse)]:justify-start [@media(pointer:coarse)]:pr-2 min-w-0" onWheel={scrollHorizontalStrip}>
               {steps.map((step, index) => (
                 <div
                   key={step.id}
+                  ref={index === currentStepIndex ? activeChip : undefined}
                   className={`group relative flex flex-shrink-0 items-center rounded-full transition-shadow ${
                     dropIndex === index && dragIndex !== null && dragIndex !== index ? 'ring-2 ring-accent' : ''
                   } ${dragIndex === index ? 'opacity-50' : ''}`}
@@ -501,7 +513,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                       onDoubleClick={() => handleDoubleClick(index, step.label)}
                       onKeyDown={(e) => handleChipKeyDown(e, index)}
                       title={onMoveStep && steps.length > 1 ? t('bottomSteps.moveHint') : t('bottomSteps.rename')}
-                      className={`px-2.5 py-1 [@media(pointer:coarse)]:min-h-11 rounded-full text-[11px] font-medium transition-all duration-fast
+                      className={`px-2.5 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:transition-colors rounded-full text-[11px] font-medium transition-all duration-fast
                         ${index === currentStepIndex ? 'bg-accent text-white shadow-sm' : 'bg-surface2 text-muted hover:text-text hover:bg-border'}
                         ${onDuplicateStep ? '[@media(pointer:fine)]:pr-10 [@media(pointer:fine)]:group-hover:pr-11' : onRenameStep ? '[@media(pointer:fine)]:pr-6 [@media(pointer:fine)]:group-hover:pr-7' : ''}`}>
                       {step.label || t('bottomSteps.defaultName', { number: index + 1 })}

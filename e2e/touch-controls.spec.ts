@@ -37,5 +37,11 @@ for (const width of [834, 1194]) {
     await expectTarget(active.getByRole("button").nth(2));
     await active.getByRole("button").nth(1).tap();
     await expect(board).toHaveAttribute("data-step-count", "3");
+    for (let i = 0; i < 8; i++) await page.keyboard.press("n");
+    await expect(board).toHaveAttribute("data-step-count", "11");
+    const last = page.getByTestId("step-chip-10");
+    await expect(last.getByRole("button").last()).toBeInViewport({
+      ratio: 0.99,
+    });
   });
 }
