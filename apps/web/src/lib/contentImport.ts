@@ -307,7 +307,14 @@ export function buildExerciseSeed(data: DrillImportData, labels: ContentImportLa
   ].filter(Boolean).join('\n\n');
 
   // "Treść ćwiczenia" in TMC Studio is the project description: summary + rules.
-  const description = [translation.summary.trim(), content.description.trim()].filter(Boolean).join('\n\n');
+  const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
+  const summary = translation.summary.trim();
+  const rules = content.description.trim();
+  const description = rules
+    ? normalize(rules).startsWith(normalize(summary))
+      ? rules
+      : [summary, rules].filter(Boolean).join('\n\n')
+    : summary;
   const organization = [
     translation.area ? `${labels.area}: ${translation.area}` : '',
     content.setup ? `${labels.setup}: ${content.setup}` : '',
