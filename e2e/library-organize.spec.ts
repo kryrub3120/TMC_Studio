@@ -141,3 +141,16 @@ test('folders, tags, favourites, pinning and search survive reload', async ({ pa
   await reopened.getByRole('button', { name: 'Akcje projektu Stałe fragmenty' }).first().click();
   await expect(page.getByRole('menuitem', { name: /Odepnij/ })).toBeVisible();
 });
+
+test('project Delete stays clickable at the production smoke viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await useCloudUser(page, USER_ID);
+  await seedProjects(page);
+  await openBoard(page);
+  const panel = await openLibrary(page);
+  await panel.getByRole('button', { name: 'Akcje projektu Pressing wysoki' }).first().click();
+  const remove = page.getByRole('menuitem', { name: /Usuń/ });
+  await expect(remove).toBeInViewport({ ratio: 1 });
+  await remove.click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Usuń', exact: true })).toBeVisible();
+});
