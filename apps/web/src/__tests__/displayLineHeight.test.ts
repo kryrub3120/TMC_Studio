@@ -1,29 +1,20 @@
-import { test, expect } from 'vitest';
-import { fileURLToPath } from 'url';
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
 
-const publicIdentityCSS = readFileSync(fileURLToPath(new URL('../pages/public-identity.css', import.meta.url)), 'utf8');
-const siteKitCSS = readFileSync(fileURLToPath(new URL('../../../../packages/site-kit/src/identity.css', import.meta.url)), 'utf8');
+const pages = new URL('../pages/', import.meta.url);
 
-const tsxFiles = [
-  fileURLToPath(new URL('../pages/LandingPage.tsx', import.meta.url))
-].map(path => readFileSync(path, 'utf8'));
-
-test('public-identity.css tmc-display line-height', () => {
-  const match = publicIdentityCSS.match(/line-height:\s*([\d.]+)/);
-  expect(match?.[1]).toBeDefined();
-  expect(Number(match[1])).toBeGreaterThanOrEqual(1.08);
+it('keeps room for Polish descenders in Anton display headings', () => {
+  const studio = readFileSync(new URL('public-identity.css', pages), 'utf8');
+  const sites = readFileSync(new URL('../../../../packages/site-kit/src/identity.css', import.meta.url), 'utf8');
+  expect(studio).toMatch(/\.tmc-public\s+\.tmc-display\s*\{[^}]*line-height:\s*1\.12\s*!important;/);
+  expect(sites).toMatch(/\.kit-display\s*\{[^}]*line-height:\s*1\.12;/);
 });
 
-test('site-kit kit-display line-height', () => {
-  const match = siteKitCSS.match(/line-height:\s*([\d.]+)/);
-  expect(match?.[1]).toBeDefined();
-  expect(Number(match[1])).toBeGreaterThanOrEqual(1.08);
-});
-
-test('tsx files tmc-display classes', () => {
-  tsxFiles.forEach(content => {
-    expect(content).not.toMatch(/tmc-display.*?leading-\[1\\.0\d\]/);
-    expect(content).not.toMatch(/tmc-display.*?leading-none/);
-  });
+it('avoids tight line-height utilities on Studio display headings', () => {
+  for (const file of readdirSync(pages).filter(name => name.endsWith('.tsx'))) {
+    const source = readFileSync(new URL(file, pages), 'utf8');
+    for (const [classes] of source.matchAll(/className="[^"]*\btmc-display\b[^"]*"/g)) {
+      expect(classes, file).not.toMatch(/leading-(?:none|\[1\.0\d\])/);
+    }
+  }
 });
