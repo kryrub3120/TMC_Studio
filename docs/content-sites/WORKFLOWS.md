@@ -195,6 +195,9 @@ Zestaw LIVE jest wypełniony od 2026-12-16 (ceny z §5 niżej).
 1. „Wybierz” w cenniku uruchamia zakup wybranej biblioteki lub Passa w cyklu miesięcznym albo
    rocznym. Na karcie Premium przycisk dotyczy widocznej oferty miesięcznej danej biblioteki.
    Gość trafia na logowanie z powrotem do cennika w swoim języku.
+   W sklepie na stronie Pass gość wraca po logowaniu do karty wybranej oferty z zachowanym
+   cyklem rozliczeniowym. Dopiero ponowne kliknięcie „Wybierz” otwiera płatność.
+   Oferta darmowa prowadzi do Studio. Próba przysługuje raz na konto dla danego produktu.
    Zalogowana przeglądarka woła `create-checkout` na tmcstudio.app z JWT, `product`, `cycle`, `locale`
    i bezwzględnymi adresami `successUrl` i `cancelUrl` tej samej strony
    (dozwolone tylko domeny z `_contentSites.ts`). Waluta: `pl` → PLN, `es` → EUR, reszta → USD.

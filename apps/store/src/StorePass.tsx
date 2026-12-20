@@ -1,22 +1,33 @@
+import { useEffect, useState } from 'react';
 import {
-  CONTENT_PRICES, formatPrice, PRICING_CURRENCY, priceFor, yearlySavingPercent,
+  CheckoutButton, useCheckoutReturn, pathForRoute, type PricingCycle, CONTENT_PRICES, formatPrice, PRICING_CURRENCY, priceFor, yearlySavingPercent,
   type PricingProduct, type SitePageProps,
 } from '@tmc/site-kit';
 import { ProductLogo, StoreFrame } from './StoreFrame';
 import { CONTACT_EMAIL, pricingCopy, storeCopy, studioUrl } from './site';
 
-const includedProducts = ['Rondopedia Premium', 'Throwinpedia Premium'];
+const libraries = [
+  { name: 'Rondopedia Premium', sku: 'rondo_premium' },
+  { name: 'Throwinpedia Premium', sku: 'throwin_premium' },
+] as const;
 
 export function StorePass({ site, language }: SitePageProps) {
   const copy = pricingCopy[language];
   const common = storeCopy[language];
   const currency = PRICING_CURRENCY[language];
+  const [cycle, setCycle] = useState<PricingCycle>('yearly');
+  const checkout = useCheckoutReturn(language, 'pass');
+  const passPath = pathForRoute(language, { name: 'pass' });
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('cycle') === 'monthly') setCycle('monthly');
+  }, []);
   const plans = [
     { name: copy.free, description: copy.freeBody, features: copy.freeFeatures },
-    ...includedProducts.map((name, index) => ({
-      name, description: copy.libraryBodies[index], features: copy.libraryFeatures[index], logo: index + 1, product: 'library' as const,
+    ...libraries.map(({ name, sku }, index) => ({
+      name, sku, description: copy.libraryBodies[index], features: copy.libraryFeatures[index],
+      logo: index + 1, product: 'library' as const,
     })),
-    { name: 'Pass', description: copy.passBody, features: [...includedProducts, copy.studioFeature], logo: 0, product: 'pass' as const },
+    { name: 'Pass', description: copy.passBody, features: [...libraries.map(library => library.name), copy.studioFeature], logo: 0, product: 'pass' as const, sku: 'pass' as const },
   ];
   const comparison = [
     [copy.freeFeatures[0], true, true, true],
@@ -29,6 +40,7 @@ export function StorePass({ site, language }: SitePageProps) {
 
   return (
     <StoreFrame site={site} language={language} route={{ name: 'pass' }}>
+      {checkout.banner}
       <section className="store-section pass-page kit-pricing">
         <div className="site-container">
           <div className="pass-heading">
@@ -37,10 +49,10 @@ export function StorePass({ site, language }: SitePageProps) {
             <p className="store-section-intro">{copy.body}</p>
             <fieldset>
               <legend className="sr-only">{copy.cycle}</legend>
-              {(['monthly', 'yearly'] as const).map((cycle) => (
-                <label key={cycle}>
-                  <input className="sr-only" type="radio" name="billing-cycle" id={`cycle-${cycle}`} defaultChecked={cycle === 'yearly'} />
-                  {copy[cycle]}
+              {(['monthly', 'yearly'] as const).map((option) => (
+                <label key={option}>
+                  <input className="sr-only" type="radio" name="billing-cycle" id={`cycle-${option}`} checked={cycle === option} onChange={() => setCycle(option)} />
+                  {copy[option]}
                 </label>
               ))}
             </fieldset>
@@ -48,7 +60,7 @@ export function StorePass({ site, language }: SitePageProps) {
 
           <div className="pass-plans">
             {plans.map((plan) => (
-              <article key={plan.name}
+              <article key={plan.name} id={plan.sku}
                 className={`store-card pass-plan ${plan.product === 'pass' ? 'store-dark featured-plan' : ''}`}
                 itemScope itemType="https://schema.org/Product">
                 {plan.product === 'pass' && <p className="pass-badge">{copy.badge}</p>}
@@ -57,9 +69,11 @@ export function StorePass({ site, language }: SitePageProps) {
                 {plan.product ? (
                   <PlanPrices product={plan.product} language={language} />
                 ) : <p className="plan-amount"><strong>{formatPrice(0, currency)}</strong></p>}
-                <a className={`kit-button ${plan.product === 'pass' ? 'kit-button-brand' : 'kit-button-outline'}`} href={studioUrl(language)}>
-                  {plan.product ? common.passCta : common.signup}
-                </a>
+                {plan.sku ? (
+                  <CheckoutButton language={language} product={plan.sku} cycle={cycle} disabled={checkout.pending}
+                    loginReturnPath={`${passPath}?cycle=${cycle}#${plan.sku}`}
+                    className={`kit-button ${plan.product === 'pass' ? 'kit-button-brand' : 'kit-button-outline'}`} />
+                ) : <a className="kit-button kit-button-outline" href={studioUrl(language)}>{common.signup}</a>}
                 <ul>
                   {plan.features.map((feature) => <li key={feature}><span aria-hidden="true">✓</span>{feature}</li>)}
                 </ul>
