@@ -2,7 +2,6 @@ import React, { Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
   AuthCallbackPage,
-  DownloadPage,
   InvitePage,
   NotFoundPage,
   ResetPasswordPage,
@@ -38,7 +37,7 @@ export function WebApp() {
         <Route path="/import/plan/:id" element={<Editor />} />
         <Route path="/app" element={<LegacyAppRedirect />} />
         <Route path="/invite" element={<InvitePage />} />
-        <Route path="/download" element={<DownloadPage />} />
+        <Route path="/download" element={<Navigate to="/board" replace />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
         <Route path="*" element={<NotFoundPage />} />

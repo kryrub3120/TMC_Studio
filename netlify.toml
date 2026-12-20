@@ -89,8 +89,8 @@
 
 [[redirects]]
   from = "/download"
-  to = "/spa.html"
-  status = 200
+  to = "/board"
+  status = 301
 
 [[redirects]]
   from = "/*"
