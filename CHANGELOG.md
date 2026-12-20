@@ -21,6 +21,10 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Przykładowe ćwiczenia** — 4 ronda i 4 auty do podglądu stron (oznaczone „Przykład:”, poza wyszukiwarkami), jako natywne diagramy TMC Studio (#149, #154).
 
 ### Changed
+- Goście widzą opis planu treningu lub planu meczowego i mogą wrócić do niego po zalogowaniu (#212).
+- Menu bibliotek prowadzi bezpośrednio do planów. Rondopedia ukrywa link do kolekcji, dopóki żadna nie jest dostępna (#213).
+- Drugi import gościa zastępuje niezmienione ćwiczenie. Po edycji Studio nadal pyta o potwierdzenie (#214).
+- Sklep otrzymał identyfikację Zryw, a strony rodziny TMC wspólne kolory przycisków Studio (#215).
 - **Rondopedia i Throwinpedia łatwiejsze na telefonie** — wyróżnione rondo zgodne z filtrami, szybkie filtry, filtry stref oddzielone od stron stref (#139, #141).
 - **TMC Studio otwiera się w języku strony** — parametr `?lang=` z Rondopedii i Throwinpedii, linki ze stopki i sklepu z językiem i UTM, nazwa nowej tablicy w języku trenera (#161, #162, #165).
 - **Ćwiczenie otwarte ze strony** — ekran po imporcie bez szybkiego startu (także po odświeżeniu, #191), formularz ćwiczenia mieści się na telefonie, link powrotny prowadzi do karty ćwiczenia, przycisk „Edytuj w TMC Studio” (#163, #164, #170, #172).
