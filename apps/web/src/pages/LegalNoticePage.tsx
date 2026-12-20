@@ -3,13 +3,14 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import {
   COMPANY_DETAILS,
   CONTACT_EMAILS,
+  formatLegalDate,
   LegalLink,
   LegalSection,
   PublicPageShell,
 } from './PublicPageShell';
 
 export function LegalNoticePage() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const title = t('legal.legalNotice.title');
   const description = t('legal.legalNotice.intro');
   useDocumentMeta({ title: `${title} | TMC Studio`, description, path: '/legal' });
@@ -23,7 +24,7 @@ export function LegalNoticePage() {
           KRS: {COMPANY_DETAILS.krs}{'\n'}
           NIP: {COMPANY_DETAILS.nip}{'\n'}
           REGON: {COMPANY_DETAILS.regon}{'\n'}
-          {t('legal.legalNotice.registeredAt', { date: COMPANY_DETAILS.registeredAt })}
+          {t('legal.legalNotice.registeredAt', { date: formatLegalDate(COMPANY_DETAILS.registeredAt, language) })}
         </p>
       </LegalSection>
 
