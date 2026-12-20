@@ -7,31 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
+
 ### Added
-- **Możliwość tworzenia planu treningu z kolekcji ćwiczeń** — kolekcja tworzy plan treningu z ćwiczeń (#177)
-- **Logowanie linkiem z e-maila w TMC Studio** — dodano możliwość logowania linkiem z e-maila (#160)
-- **Plan na mecz dla gościa** — plan na mecz z opisem i darmowym kontem dla gościa (#166)
-- **Strona pobierania po polsku i hiszpańsku** — dodano tłumaczenia strony pobierania (#167)
+- **Sprzedaż Premium i Pass w trybie live** — prawdziwe ceny Stripe: Rondopedia i Throwinpedia Premium 19 zł / 190 zł, Tactics Made Clear Pass 49 zł / 490 zł, w PLN, EUR i USD (#85).
+- **Nowa identyfikacja „Zryw”** — nowe znaki, kolory i nagłówki na Rondopedii, Throwinpedii, w sklepie i na publicznych stronach TMC Studio, nowa favicona Studio; edytor bez zmian wyglądu (#128, #130, #131, #132, #137, #138).
+- **Demo taktyki 4-3-3 na stronie TMC Studio** — lekka animacja, którą widz sam przewija, bez ładowania edytora (#142).
+- **Logowanie linkiem z e-maila w TMC Studio** — konta założone na stronach (bez hasła) logują się także w TMC Studio (#160).
+- **Plan na mecz dla gościa** — Throwinpedia pokazuje plan na mecz bez konta i zachęca do darmowego konta (#166).
+- **„Zrób z tego plan treningu” w kolekcji** — kolekcja Rondopedii od razu tworzy plan treningu z jej ćwiczeń (#177).
+- **Strony FAQ i e-maile przed startem** — `/faq/` na trzech stronach, powitanie po zakupie mówi o kupionym produkcie, nowy e-mail o anulowaniu subskrypcji (#150).
+- **Strona pobierania po polsku i hiszpańsku** (#167).
+- **Przykładowe ćwiczenia** — 4 ronda i 4 auty do podglądu stron (oznaczone „Przykład:”, poza wyszukiwarkami), jako natywne diagramy TMC Studio (#149, #154).
 
 ### Changed
-- **Poprawa ekranu po imporcie ćwiczenia** — usunięto szybki start po imporcie ćwiczenia (#170)
-- **Nazwa nowej tablicy w języku trenera** — nazwa nowej tablicy jest tłumaczona na język trenera (#165)
+- **Rondopedia i Throwinpedia łatwiejsze na telefonie** — wyróżnione rondo zgodne z filtrami, szybkie filtry, filtry stref oddzielone od stron stref (#139, #141).
+- **TMC Studio otwiera się w języku strony** — parametr `?lang=` z Rondopedii i Throwinpedii, linki ze stopki i sklepu z językiem i UTM, nazwa nowej tablicy w języku trenera (#161, #162, #165).
+- **Ćwiczenie otwarte ze strony** — ekran po imporcie bez szybkiego startu, formularz ćwiczenia mieści się na telefonie, link powrotny prowadzi do karty ćwiczenia, przycisk „Edytuj w TMC Studio” (#163, #164, #170, #172).
+- **Premium bez dostępu** — ćwiczenie Premium otwarte bez wykupionego dostępu prowadzi do „Odblokuj w Premium” (#171).
+- **Diagramy na stronach** — podanie linią ciągłą, ruch zawodnika przerywaną, jak w TMC Studio (#154).
 
 ### Fixed
-- **Ćwiczenie Premium bez dostępu prowadzi do odblokowania** — ćwiczenie Premium bez dostępu pokazuje ekran odblokowania (#171)
-- **Ćwiczenie nie przepada przy limicie projektów** — ćwiczenie nie jest tracone przy limicie projektów (#168)
-- **Powrót z TMC Studio na Rondopedię/Throwinpedię** — poprawiono nawigację ze stron (#164)
-- **Edytor ćwiczenia mieści się na telefonie** — poprawiono responsywność edytora ćwiczenia (#163)
-- **Linki do TMC Studio ze stopki i sklepu z językiem i UTM** — poprawiono linki ze stron (#162)
-- **Przyjmowanie języka z parametru URL w TMC Studio** — TMC Studio przyjmuje język z ?lang= ze stron (#161)
-- **Samouczek nie zasłania importu, logowania ani limitu** — poprawiono zachowanie samouczka (#159)
+- **Ćwiczenie nie przepada przy limicie projektów** — gość i konto Free nie tracą otwartego ćwiczenia, gdy limit jest pełny; import gościa tworzy projekt tylko raz (#129, #145, #168).
+- **Ostatnie zmiany zapisane przy zamknięciu karty** — zapis lokalny przy wyjściu ze strony (#129).
+- **Samouczek nie zasłania importu, logowania ani okna limitu** (#159).
+- **Podgląd autu w edytorze ćwiczenia** — całe pół boiska zamiast wyciętego fragmentu; podpisane strzałki powrotu na telefonie (#172).
+- **Tłumaczenia** — brakujące klucze w cenniku i przy tworzeniu klubu, etykiety dostępności i ekran błędu, przełącznik języka ES przy 320 px, okruszki bloga (#143, #146, #155, #180).
+- **Mniej przesunięć układu na `/board`** przy pierwszym wejściu (#153).
 
 ### Internal
-- **Testy etykiet dostępności stron** — dodano testy etykiet dostępności (#180)
-- **Testy pomocników planu treningu** — dodano testy pomocników planu treningu (#179)
-- **Testy parserów arkusza** — dodano testy parserów arkusza (#181)
-- **Testy kroków i kolorów w core** — dodano testy kroków i kolorów (#178)
-
+- **Testy** — `@tmc/core` (kroki, kolory), pomocniki planu treningu, parsery arkusza, zgodność tekstów EN/PL/ES na stronach, punkt odniesienia identyfikacji i importu gościa, import w ścieżce ze spacją (#113, #127, #156, #178, #179, #181).
+- **CI i zależności** — audyt bezpieczeństwa, testy funkcji i kontrola tłumaczeń w CI, Dependabot; duże skoki wersji odłożone na po starcie (C9) (#23, #114).
+- **Dokumentacja i agenci** — plan i raport identyfikacji, osobny cykl wersji stron treści, WORKFLOWS, zdalne uruchamianie Codexa i DeepSeeka (#125, #126, #133, #135, #136, #148).
 
 ## [1.0.0] - 2026-12-16
 
