@@ -127,6 +127,8 @@ export const pl: Dictionary = {
         "demoStep": "Krok {{n}}",
         "demoPlay": "Odtwórz",
         "demoPause": "Pauza",
+        "demoTitle": "Budowanie ataku 4-3-3",
+        "demoSearch": "Szukaj polecenia…",
         "demoSaved": "Zapisano",
         "demoPhase1": "Ustawienie 4-3-3",
         "demoPhase2": "Rozegranie od bramkarza",

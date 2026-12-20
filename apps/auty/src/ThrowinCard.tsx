@@ -67,15 +67,16 @@ export function ThrowinCard({ site, language, data }: SitePageProps & { data: un
     [copy.innovation, label('innovation', drill.innovation)],
   ];
   const locked = drill.access === 'premium' && !full;
+  const studioHref = locked ? undefined : drillStudioUrl(drill.code, language, site.domain, next);
   const drillLink = (
     <a className="kit-button ml-auto kit-button-studio"
-      href={locked ? pathForRoute(language, { name: 'premium' }) : drillStudioUrl(drill.code, language, site.domain, next)}>
+      href={studioHref ?? pathForRoute(language, { name: 'premium' })}>
       {locked ? copy.unlockPremium : copy.editInStudio}
     </a>
   );
   const pricing = site.copy[language].pricing!;
   return (
-    <SiteChrome site={site} language={language} route={route}
+    <SiteChrome site={site} language={language} route={route} studioHref={studioHref} showStudioBanner={!locked}
       languages={Object.fromEntries(Object.entries(drill.slugs).map(([locale, slug]) => [
         locale, pathForRoute(locale as typeof language, { name: 'throwIn', slug }),
       ]))}>

@@ -11,5 +11,5 @@ export const COMPANY_DETAILS = {
   nip: '8982272393',
   regon: '520952838',
   address: 'Marii Curie-Skłodowskiej 12, 50-381 Wrocław, Polska',
-  registeredAt: '10 stycznia 2022 r.',
+  registeredAt: '2022-01-10',
 } as const;

@@ -160,6 +160,9 @@ i `e2e/landing-demo.spec.ts` (S2).
   Po zalogowaniu gość wraca do tego samego adresu przez `next`.
 - Plan treningu: `/<lang>/account/plans/:id`. Druk: `/<lang>/print/:code` (karta ćwiczenia),
   `/<lang>/print/plan/:id` (plan), układ A4 z CSS `@media print`.
+- „Edytuj w TMC Studio” przy wyróżnionym rondzie otwiera dokładnie to ćwiczenie, również po zmianie filtrów.
+  Na dostępnej karcie ronda lub autu przycisk przy diagramie, dolny baner i link Studio w stopce prowadzą
+  do tego samego importu. Parametr `from` wskazuje kartę ćwiczenia. Zablokowana karta Premium nie przekazuje kodu do importu.
 - **Ćwiczenie → TMC Studio**: przycisk prowadzi na `https://tmcstudio.app/import/drill/<KOD>?lang=..&utm_source=<domena>`.
   TMC Studio czyta ćwiczenie z Supabase (`apps/web/src/lib/contentImport.ts`) i tworzy
   **projekt ćwiczenia** z opisem, czasem, organizacją, wskazówkami, progresjami i diagramem.
