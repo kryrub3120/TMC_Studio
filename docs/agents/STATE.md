@@ -87,3 +87,4 @@ Kolejka: `/TASKS.md`.
 - 19.12 Kolory drużyn: strony zostają w kolorach marki, podgląd w TMC = kolory tablicy (CX-2).
 - 20.12 Analityka stron: Umami Cloud zamiast płatnego Plausible.
 - 20.12 Koordynację może przejąć inny model — ten katalog (`docs/agents/`) jest źródłem instrukcji.
+- 20.12 AV-1: sprzedaż Premium Rondopedii i Throwinpedii zostaje otwarta mimo braku treści (decyzja Krystiana, bez flagi „Wkrótce”).

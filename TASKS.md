@@ -48,7 +48,7 @@ Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 pr
 
 | ID | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
-| AV-1 | Sprzedaż Premium bibliotek tylko, gdy jest treść (`PREMIUM_SALES_OPEN`, „Wkrótce”, checkout 400) | KR decyduje, CX wdraża | ⏳ decyzja |
+| AV-1 | Sprzedaż Premium bibliotek tylko, gdy jest treść | KR | ✅ decyzja 20.12: zostaje otwarta, bez zmian |
 | AV-7 | Pass w cenniku i oknie ulepszenia TMC Studio | CX | ○ |
 | AV-11 | Kadrowanie diagramów kart do obrysu elementów | CX | ○ po starcie |
 | AV-12…AV-14 | Import bez duplikatu treści, kontrast landingu, Inter lokalnie | DS | ○ po starcie |
