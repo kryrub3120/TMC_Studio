@@ -835,7 +835,7 @@ export const es: Dictionary = {
     plans: {
       free: {
         name: 'Free',
-        price: '0 €',
+        price: '$0',
         period: ' con cuenta gratuita',
         microcopy: 'Este es el plan predeterminado después del login',
         features: '3 gráficos, ejercicios y sesiones de cada tipo|Sincronización y backup en la nube|Exportación PNG|Organización con carpetas',
