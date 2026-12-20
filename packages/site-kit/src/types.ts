@@ -1,3 +1,5 @@
+import type { MobileNavItem } from './components/SiteNavigation';
+import type { SiteRoute } from './routes';
 import type { ComponentType } from 'react';
 
 export const SITE_LANGUAGES = ['en', 'pl', 'es'] as const;
@@ -166,6 +168,8 @@ export interface SiteCopy {
 }
 
 export interface SiteConfig {
+  menu?: (language: SiteLanguage, route: SiteRoute, collectionCount: number) => MobileNavItem[];
+  collectionCounts?: Partial<Record<SiteLanguage, number>>;
   /** Short id used in analytics and UTM parameters, e.g. "rondopedia". */
   id: string;
   /** Production domain without protocol, e.g. "rondopedia.com". */

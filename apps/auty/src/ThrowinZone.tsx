@@ -33,9 +33,7 @@ export function ThrowinZone({ site, language, data }: SitePageProps & { data: un
       matches: (drill, value) => drill.access === value },
   ];
   return (
-    <SiteChrome site={site} language={language} route={route} libraryLinks={[
-      { label: home.zones, href: zoneMap, current: true },
-    ]}>
+    <SiteChrome site={site} language={language} route={route}>
       <FilteredLibrary language={language} filters={filters} drills={drills} status={state.status}
         copy={{ ...copy, clear: home.clear, loading: home.loading, error: home.error, retry: home.retry, empty: home.noMatches, searchHint: home.search }}
         retry={() => setAttempt(attempt + 1)}

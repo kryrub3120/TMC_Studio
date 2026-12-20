@@ -4,7 +4,7 @@ import {
   pathForRoute, priceFor, useDrillContent, useSiteAuth,
   type DrillPageData, type SitePageProps,
 } from '@tmc/site-kit';
-import { homeCopy, throwinCardCopy } from './site';
+import { throwinCardCopy } from './site';
 import { pitchZones, type PitchZone } from './ZoneMap';
 
 function Detail({ title, text, items }: { title: string; text?: string | null; items?: string[] }) {
@@ -75,7 +75,7 @@ export function ThrowinCard({ site, language, data }: SitePageProps & { data: un
   );
   const pricing = site.copy[language].pricing!;
   return (
-    <SiteChrome site={site} language={language} route={route} libraryLinks={[{ label: homeCopy[language].zones, href: zonesPath }]}
+    <SiteChrome site={site} language={language} route={route}
       languages={Object.fromEntries(Object.entries(drill.slugs).map(([locale, slug]) => [
         locale, pathForRoute(locale as typeof language, { name: 'throwIn', slug }),
       ]))}>

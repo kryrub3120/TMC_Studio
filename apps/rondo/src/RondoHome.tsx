@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  SiteIcon, faqLink, loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
+  SiteIcon, loginPath, SaveDrillsError, Choice, ChoiceGroup, DrillCard, SiteChrome, StudioBanner,
   pathForRoute, tmcStudioUrl, useLibraryIndex, useLibraryQuery,
   type LibraryDrill, type SiteConfig, type SiteLanguage,
 } from '@tmc/site-kit';
@@ -69,22 +69,10 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
     drill.area,
     drill.ages.map((code) => labels.age?.[code] ?? (code === 'senior' ? copy.allAges : ages.find(([age]) => age === code)?.[1])).filter(Boolean).join(' · '),
   ].filter((fact): fact is string => Boolean(fact));
-  const links = [
-    { label: kit.library, href: path({ name: 'rondos' }) },
-    { label: kit.browse, href: path({ name: 'collections' }) },
-    { label: kit.plan, href: path({ name: 'account' }) },
-    { label: copy.blog, href: path({ name: 'blog' }) },
-    { label: copy.premium, href: path({ name: 'premium' }) },
-  ];
-  const { session } = useSiteAuth();
   const login = loginPath(language, path({ name: 'home' }));
-  const account = path({ name: 'account' });
   return (
-    <div className="kit-with-bottom-bar min-h-screen bg-bg text-text antialiased">
-      <SiteHeader site={site} language={language} links={links} navigationLabel={kit.navigation}
-        search={{ label: kit.search, href: '#rondo-search' }}
-        account={{ login: { label: kit.signIn, href: login }, signup: { label: kit.signUp, href: login } }} />
-      <main>
+    <SiteChrome site={site} language={language} route={{ name: 'home' }}
+      studioBanner={<StudioBanner site={site} language={language} title={kit.studioTitle} body={kit.studioBody} action={kit.openStudio} />}>
         <section className="kit-hero rondo-hero">
           <div className="site-container grid items-center gap-8 pb-9 pt-7 lg:grid-cols-[1.15fr_1fr] lg:gap-9 lg:pt-12">
             <div className="min-w-0">
@@ -184,13 +172,15 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
           </div>
         </section>
 
-        <section className="bg-surface2">
-          <div className="site-container py-12">
-            <h2 className="kit-display text-3xl font-extrabold">{copy.collectionsTitle}</h2>
-            <p className="mt-2 text-muted">{copy.collectionsBody}</p>
-            <a className="kit-button kit-button-outline mt-4" href={path({ name: 'collections' })}>{kit.browse}</a>
-          </div>
-        </section>
+        {(site.collectionCounts?.[language] ?? 0) > 0 && (
+          <section className="bg-surface2">
+            <div className="site-container py-12">
+              <h2 className="kit-display text-3xl font-extrabold">{copy.collectionsTitle}</h2>
+              <p className="mt-2 text-muted">{copy.collectionsBody}</p>
+              <a className="kit-button kit-button-outline mt-4" href={path({ name: 'collections' })}>{kit.browse}</a>
+            </div>
+          </section>
+        )}
         <section className="bg-[#0B1220] text-white">
           <div className="site-container flex flex-col items-start justify-between gap-5 py-12 md:flex-row md:items-center">
             <div><h2 className="kit-display text-3xl font-extrabold">{copy.accountTitle}</h2><p className="mt-2 text-slate-200">{copy.accountBody}</p></div>
@@ -203,21 +193,6 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
             <a className="kit-button kit-button-brand shrink-0" href={path({ name: 'premium' })}>{kit.seePremium}</a>
           </div>
         </aside>
-      </main>
-      <StudioBanner site={site} language={language} title={kit.studioTitle} body={kit.studioBody} action={kit.openStudio} />
-      <SiteFooter site={site} language={language} description={site.copy[language].metaDescription}
-        groups={[{ title: site.name, links }, { title: kit.family, links: [
-          { label: 'TMC Studio', href: tmcStudioUrl(site, language) }, { label: 'Throwinpedia', href: 'https://throwinpedia.com' },
-        ] }]}
-        help={{ title: kit.help, links: [...faqLink(site, language), ...(['terms', 'privacy', 'cookies', 'refunds', 'company'] as const).map((document, index) => ({
-          label: kit.legal[index], href: `https://tacticsmadeclear.store${path({ name: 'legal', document })}`,
-        }))] }} />
-      <MobileBottomBar label={kit.navigation} links={[
-        { label: kit.search, href: '#rondo-search', icon: 'search' },
-        { label: kit.library, href: '#results', icon: 'grid' },
-        { label: kit.saved, href: session ? `${account}#saved` : loginPath(language, `${account}#saved`), icon: 'heart' },
-        { label: session ? kit.account : kit.signIn, href: session ? account : login, icon: 'user' },
-      ]} />
-    </div>
+    </SiteChrome>
   );
 }

@@ -44,14 +44,11 @@ interface SiteChromeProps {
   children: ReactNode;
   showStudioBanner?: boolean;
   languages?: LanguageLinks;
-  libraryLinks?: SiteLink[];
+  studioBanner?: ReactNode;
 }
 
-/**
- * Header, footer and phone bottom bar shared by every page that is not the home
- * page. The home page keeps its own layout until it is rebuilt in C4-1/C4-8.
- */
-export function SiteChrome({ site, language, route, children, languages = languageLinksFor(route), libraryLinks = [], showStudioBanner = true }: SiteChromeProps) {
+/** Shared header, footer and phone navigation. */
+export function SiteChrome({ site, language, route, children, languages = languageLinksFor(route), studioBanner, showStudioBanner = true }: SiteChromeProps) {
   const copy = site.copy[language];
   const nav = copy.nav;
   const home = pathForLanguage(language);
@@ -60,9 +57,9 @@ export function SiteChrome({ site, language, route, children, languages = langua
   const login = loginPath(language, route.name === 'notFound' ? home : pathForRoute(language, route));
   const account = pathForRoute(language, { name: 'account' });
 
-  const links: SiteLink[] = [
+  const menu = site.menu?.(language, route, site.collectionCounts?.[language] ?? 0);
+  const links: SiteLink[] = menu ?? [
     { label: nav.home, href: home, current: route.name === 'home' },
-    ...libraryLinks,
     ...(nav.blog
       ? [{ label: nav.blog, href: pathForRoute(language, { name: 'blog' }), current: route.name === 'blog' || route.name === 'article' }]
       : []),
@@ -75,8 +72,8 @@ export function SiteChrome({ site, language, route, children, languages = langua
       title: nav.family,
       links: [
         { label: 'TMC Studio', href: tmcStudioUrl(site, language) },
-        { label: 'Rondopedia', href: 'https://rondopedia.com/' },
-        { label: 'Throwinpedia', href: 'https://throwinpedia.com/' },
+        ...(site.domain === 'rondopedia.com' ? [] : [{ label: 'Rondopedia', href: 'https://rondopedia.com/' }]),
+        ...(site.domain === 'throwinpedia.com' ? [] : [{ label: 'Throwinpedia', href: 'https://throwinpedia.com/' }]),
         { label: nav.store, href: STORE_URL },
       ],
     },
@@ -112,13 +109,13 @@ export function SiteChrome({ site, language, route, children, languages = langua
         }}
       />
       <main>{children}</main>
-      {showStudioBanner && <DrawnInStudio
+      {showStudioBanner && (studioBanner ?? <DrawnInStudio
         site={site}
         language={language}
         title={nav.studioTitle}
         body={nav.studioBody}
         linkLabel={nav.openStudio}
-      />}
+      />)}
       <SiteFooter
         site={site}
         language={language}
@@ -129,7 +126,7 @@ export function SiteChrome({ site, language, route, children, languages = langua
       />
       <MobileBottomBar
         label={nav.navigation}
-        links={[
+        links={menu ?? [
           { label: nav.home, href: home, icon: 'grid', current: route.name === 'home' },
           { label: nav.premium, href: premium, icon: 'heart', current: route.name === 'premium' },
           { label: session ? nav.account : nav.signIn, href: session ? account : login, icon: 'user', current: route.name === 'account' },

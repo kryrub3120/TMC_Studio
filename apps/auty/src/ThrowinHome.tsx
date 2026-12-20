@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
-  SiteIcon, faqLink, loginPath, useSiteAuth, SaveDrillsError, Choice, ChoiceGroup, DrillCard, MobileBottomBar, SiteFooter, SiteHeader, StudioBanner,
-  pathForRoute, tmcStudioUrl, useLibraryIndex, useLibraryQuery,
+  SiteIcon, loginPath, SaveDrillsError, Choice, ChoiceGroup, DrillCard, SiteChrome, StudioBanner,
+  pathForRoute, useLibraryIndex, useLibraryQuery,
   type SiteConfig, type SiteLanguage,
 } from '@tmc/site-kit';
 import { Pitch, pitchZones, ZoneMap } from './ZoneMap';
@@ -50,23 +50,11 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
   const choose = (key: 'zone' | 'goal' | 'type', code: string) => write({ [key]: filters[key] === code ? '' : code });
   const zoneNames = Object.fromEntries(pitchZones.map((code, index) => [code, copy.zoneNames[index]]));
   const path = (route: Parameters<typeof pathForRoute>[1]) => pathForRoute(language, route);
-  const { session } = useSiteAuth();
   const login = loginPath(language, path({ name: 'home' }));
-  const account = path({ name: 'account' });
-  const links = [
-    { label: kit.library, href: '#results' },
-    { label: kit.browse, href: '#throwin-zones' },
-    { label: kit.plan, href: path({ name: 'account' }) },
-    { label: copy.blog, href: path({ name: 'blog' }) },
-    { label: copy.premium, href: path({ name: 'premium' }) },
-  ];
 
   return (
-    <div className="kit-with-bottom-bar min-h-screen bg-bg text-text antialiased">
-      <SiteHeader site={site} language={language} links={links} navigationLabel={kit.navigation}
-        search={{ label: kit.search, href: '#throwin-search' }}
-        account={{ login: { label: kit.signIn, href: login }, signup: { label: kit.signUp, href: login } }} />
-      <main>
+    <SiteChrome site={site} language={language} route={{ name: 'home' }}
+      studioBanner={<StudioBanner site={site} language={language} title={kit.studioTitle} body={kit.studioBody} action={kit.openStudio} />}>
         <section className="kit-hero throwin-hero">
           <div className="site-container grid items-center gap-8 pb-9 pt-7 lg:grid-cols-[.94fr_1fr] lg:gap-9 lg:pt-12">
             <div className="min-w-0">
@@ -175,21 +163,6 @@ export function ThrowinHome({ site, language }: { site: SiteConfig; language: Si
             <a className="kit-button kit-button-brand shrink-0" href={path({ name: 'premium' })}>{kit.seePremium}</a>
           </div>
         </aside>
-      </main>
-      <StudioBanner site={site} language={language} title={kit.studioTitle} body={kit.studioBody} action={kit.openStudio} />
-      <SiteFooter site={site} language={language} description={site.copy[language].metaDescription}
-        groups={[{ title: site.name, links }, { title: kit.family, links: [
-          { label: 'TMC Studio', href: tmcStudioUrl(site, language) }, { label: 'Rondopedia', href: 'https://rondopedia.com' },
-        ] }]}
-        help={{ title: kit.help, links: [...faqLink(site, language), ...(['terms', 'privacy', 'cookies', 'refunds', 'company'] as const).map((document, index) => ({
-          label: kit.legal[index], href: `https://tacticsmadeclear.store${path({ name: 'legal', document })}`,
-        }))] }} />
-      <MobileBottomBar label={kit.navigation} links={[
-        { label: kit.search, href: '#throwin-search', icon: 'search' },
-        { label: kit.browse, href: '#throwin-zones', icon: 'grid' },
-        { label: kit.saved, href: session ? `${account}#saved` : loginPath(language, `${account}#saved`), icon: 'heart' },
-        { label: session ? kit.account : kit.signIn, href: session ? account : login, icon: 'user' },
-      ]} />
-    </div>
+    </SiteChrome>
   );
 }

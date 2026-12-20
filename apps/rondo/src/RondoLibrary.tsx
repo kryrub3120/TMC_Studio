@@ -37,10 +37,7 @@ export function RondoLibrary({ site, language }: SitePageProps) {
     { key: 'access', label: copy.access, options: Object.entries(terms.access ?? { free: copy.free, premium: copy.premium }), matches: (drill, value) => drill.access === value },
   ];
   return (
-    <SiteChrome site={site} language={language} route={route} libraryLinks={[
-      { label: copy.title, href: pathForRoute(language, route), current: true },
-      { label: kit.browse, href: pathForRoute(language, { name: 'collections' }) },
-    ]}>
+    <SiteChrome site={site} language={language} route={route}>
       <FilteredLibrary language={language} filters={filters} copy={{ ...copy, loading: home.loading, error: home.error, retry: home.retry }}
         drills={state.status === 'ready' ? state.index.drills : []} status={state.status} retry={() => setAttempt(attempt + 1)}
         searchText={(drill) => [drill.title, drill.format, drill.summary, terms.rondo_goal?.[drill.goal], terms.rondo_type?.[drill.type]].join(' ')}
