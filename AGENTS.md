@@ -3,6 +3,14 @@
 Ten plik czyta każdy agent pracujący w tym repo: Codex, Gemini, agenci w VS Code (Copilot, OpenRouter, Cline), Claude.
 Język roboczy: polski. Właściciel: Krystian (`kryrub3120`).
 
+## 0. Koordynator
+
+Projekt prowadzi jeden agent-koordynator (do 20.12.2026 Claude; może go zastąpić Codex lub inny model).
+Jeśli masz **koordynować** — planować, rozdzielać zadania, przeglądać i scalać PR-y — zacznij od
+`docs/agents/COORDINATOR.md`, potem `docs/agents/STATE.md` (stan) i `TASKS.md` (bieżąca kolejka).
+Prompt startowy: `docs/agents/HANDOFF_PROMPT.md`. Jeśli dostałeś jedno **zadanie wykonawcze**,
+trzymaj się jego opisu (`docs/agents/queue/<ID>.md` albo issue) i zasad poniżej.
+
 ## 1. Zanim zaczniesz
 
 1. Przeczytaj **centralę decyzji** na Dysku Google:
@@ -41,14 +49,17 @@ Sentry, Plausible (tmcstudio.app) i Umami Cloud (strony i sklep, region EU, darm
 
 | Agent | Zakres | Nie rusza bez osobnego zadania |
 | --- | --- | --- |
-| Claude | koordynacja, architektura, migracje Supabase, wspólne pakiety | — |
-| Codex | wdrażanie opisanych zadań, testy | architektura, migracje |
-| VS Code + tanie modele | drobne UI, teksty, tłumaczenia | baza, płatności, auth, `netlify/functions` |
+| Koordynator (Claude albo model, który przejął rolę) | koordynacja, architektura, migracje Supabase, wspólne pakiety, przegląd i scalanie PR, tłumaczenia ES | — |
+| Codex (Mac: `scripts/agents/dispatch.sh`, albo chatgpt.com/codex) | wdrażanie opisanych zadań, testy | architektura, migracje |
+| DeepSeek (GitHub Actions, etykieta `agent:deepseek`) i inne tanie modele | drobne UI, teksty, testy kluczy | baza, płatności, auth, `netlify/functions` |
 | Gemini (wstrzymany od 2026-12-10, zadania przejął Claude) | tłumaczenia ES, treści | kod aplikacji |
 
 ## 4. Zasady pracy
 
-- Każda zmiana na osobnej gałęzi i przez pull request do `main`. Merge robi tylko właściciel, po zielonym CI.
+- Każda zmiana na osobnej gałęzi i przez pull request do `main`. Scala koordynator po zielonym CI i przeglądzie
+  (gdy narzędzie blokuje merge — po „scal N” Krystiana). PR z migracją i każda zmiana produkcji: tylko po „tak” Krystiana.
+  Agent wykonawca nie scala swoich PR-ów i po otwarciu PR nie robi rebase ani force-push.
+- Żadnych haseł, kluczy ani tokenów w repo, promptach i raportach.
 - Commity w konwencji Conventional Commits (`commitlint.config.js`).
 - Każdy nowy tekst w PL / EN / ES.
 - Cudze materiały tylko linkujemy. Opisy piszemy własnymi słowami, diagramy rysujemy w TMC Studio.

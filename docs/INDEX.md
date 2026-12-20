@@ -60,6 +60,10 @@ Uruchomienie, build i miejsce na teksty każdej witryny:
 
 | Dokument | Rola |
 |---|---|
+| `agents/COORDINATOR.md` | Rola koordynatora projektu (Claude, Codex lub inny model): zasady, agenci, pułapki |
+| `agents/STATE.md`, `../TASKS.md` | Aktualny stan projektu i bieżąca kolejka zadań |
+| `agents/HANDOFF_PROMPT.md` | Prompt „przejmij koordynację” dla nowego modelu |
+| `agents/REMOTE_DISPATCH.md` | Odpalanie Codexa i DeepSeeka (Mac, GitHub Actions) |
 | `AGENT_ORCHESTRATION.md` | Jak uzywac `Delivery` i `MasterAutopilot` |
 | `.github/copilot-instructions.md` | Zasady techniczne i workflow |
 | `.github/agents/` | Definicje agentow |
