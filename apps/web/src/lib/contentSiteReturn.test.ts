@@ -35,6 +35,22 @@ describe('contentSiteReturnFrom', () => {
   });
 });
 
+describe('from: the drill page that sent the coach', () => {
+  it('goes back to that page even when the referrer is only the origin', () => {
+    expect(contentSiteReturnFrom('?lang=pl&utm_source=rondopedia.com&from=%2Fpl%2Fronda%2Fprzyklad%2F', 'https://rondopedia.com/', 'pl'))
+      .toEqual({ name: 'Rondopedia', href: 'https://rondopedia.com/pl/ronda/przyklad/' });
+    expect(contentSiteReturnFrom('?utm_source=throwinpedia.com&from=/es/saques/x/', '', 'es')?.href)
+      .toBe('https://throwinpedia.com/es/saques/x/');
+  });
+
+  it('never leaves the site named in utm_source', () => {
+    for (const from of ['//evil.example/x', '/\\evil.example', 'https://evil.example/', 'javascript:alert(1)', '/a b']) {
+      expect(contentSiteReturnFrom(`?utm_source=rondopedia.com&from=${encodeURIComponent(from)}`, '', 'pl')?.href)
+        .toBe('https://rondopedia.com/pl/');
+    }
+  });
+});
+
 describe('remember / read', () => {
   it('keeps the link for the visit and rejects tampered values', () => {
     const storage = memoryStorage();

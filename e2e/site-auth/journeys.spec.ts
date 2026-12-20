@@ -240,7 +240,9 @@ for (const lang of ["pl", "en", "es"] as const) {
         "?lang=" +
         lang +
         "&utm_source=" +
-        (rondo ? "rondopedia.com" : "throwinpedia.com");
+        (rondo ? "rondopedia.com" : "throwinpedia.com") +
+        "&from=" +
+        encodeURIComponent(new URL(free).pathname);
       await page.route(studio, (r) =>
         r.fulfill({ contentType: "text/html", body: "Studio" }),
       );

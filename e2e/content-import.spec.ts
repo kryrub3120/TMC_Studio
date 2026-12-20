@@ -112,6 +112,14 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
     await expect(page.getByTestId("content-site-return").first()).toHaveAttribute("href", "https://rondopedia.com/pl/rondo/r-001/");
   });
 
+  test("\"Edit in TMC Studio\" leads back to its drill page when the site sends only its origin", async ({ page }) => {
+    await serveContent(page, free);
+    await page.goto("/import/drill/r-001?lang=pl&utm_source=rondopedia.com&from=%2Fpl%2Fronda%2Fdziadek%2F", { referer: "https://rondopedia.com/" });
+
+    await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");
+    await expect(page.getByTestId("content-site-return").first()).toHaveAttribute("href", "https://rondopedia.com/pl/ronda/dziadek/");
+  });
+
   for (const withDiagram of [false, true]) {
     test(`the exercise editor fits a 390 px phone without sideways scrolling (${withDiagram ? "diagram" : "empty"})`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
@@ -129,6 +137,8 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
 
       await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");
       await expect(page.getByTestId("content-site-return")).toBeVisible();
+      // Two bare "←" next to each other were ambiguous on a phone: the site keeps its name.
+      await expect(page.getByTestId("content-site-return")).toContainText("Rondopedia", { useInnerText: true });
       await expect(page.getByText("Szybki start", { exact: true })).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Rysuj na tablicy" })).toHaveCount(1);
       if (withDiagram) {

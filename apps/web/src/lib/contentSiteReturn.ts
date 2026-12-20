@@ -26,7 +26,8 @@ function homePath(language: Language | null): string {
 
 /**
  * Works out where "← Rondopedia / Throwinpedia" should lead. Only an entry tagged
- * `utm_source=rondopedia.com|throwinpedia.com` counts. The referrer is used when it is
+ * `utm_source=rondopedia.com|throwinpedia.com` counts. A `from` path (the drill page that
+ * sent the coach) wins; otherwise the referrer is used when it is
  * a page of that same site (sites send only the origin by default, so a bare origin
  * falls back to the home page in the link's language).
  */
@@ -36,6 +37,12 @@ export function contentSiteReturnFrom(search: string, referrer: string, language
   if (!domain) return null;
 
   let href = `https://${domain}${homePath(language)}`;
+  // "Edit in TMC Studio" names the drill page itself: a same-site path only.
+  const from = new URLSearchParams(search).get('from');
+  if (from && /^\/(?![/\\])[^\\\s]*$/.test(from)) {
+    const url = new URL(from, `https://${domain}`);
+    if (url.hostname === domain) return { name: SITES[domain], href: url.href };
+  }
   try {
     const from = new URL(referrer);
     if (from.protocol === 'https:' && siteDomain(from.hostname) === domain && from.pathname !== '/') {

@@ -18,3 +18,17 @@ it.each([
     expect(html).not.toContain('tmcstudio.app/import/drill/');
   }
 });
+
+it.each([
+  ['en', 'Edit in TMC Studio', '/throw-ins/test/'],
+  ['pl', 'Edytuj w TMC Studio', '/pl/auty/test/'],
+  ['es', 'Editar en TMC Studio', '/es/saques/test/'],
+] as const)('opens a free drill for editing and remembers its page in %s', (language, label, page) => {
+  const data = {
+    code: 'A-001', access: 'free', text: { slug: 'test', title: 'Test', tags: [] },
+    slugs: {}, details: {}, labels: {}, ages: [], extraGoals: [], related: [], thumbnail: null,
+  };
+  const html = renderToStaticMarkup(<ThrowinCard site={site} language={language} data={data} />);
+  const from = encodeURIComponent(page);
+  expect(html).toContain(`href="https://tmcstudio.app/import/drill/a-001?lang=${language}&amp;utm_source=throwinpedia.com&amp;from=${from}">${label}</a>`);
+});
