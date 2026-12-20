@@ -7,7 +7,7 @@ Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS*
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-20 14:33 (UTC+0)._
+_Stan na 2026-12-20 19:20 (UTC+0). Koordynację po Codexie przejął Claude (20.12 19:00)._
 
 Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróciła przekierowanie /download na tablicę.
 
@@ -15,12 +15,19 @@ Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróc
 
 | PR | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
-| #219 | LINKS, DS-15–17 (#210, #217, #218) język między domenami i w linku do konta sklepu | CX + DS | 🔄 draft, lokalnie 87 linków na 18 stronach oraz 14 scenariuszy przeglądarkowych |
+| #232 | DS-22, DS-23, DS-26: SEO FAQ i cenników, plany gościa z telefonu, stopka sklepu (testy) | CX + DS | ⏳ CI zielone, czeka na „scal 232” |
+| #233 | DS-24: język demonstracji Studio i format dat PL/EN/ES | CX + DS | ⏳ CI zielone, czeka na „scal 233” |
+| #235 | Rondo tygodnia i karty ćwiczeń prosto do edytora (iPad) | CX | ⏳ CI zielone, czeka na „scal 235” |
+| DS-27 (#236) | AV-2: hero sklepu bez zmyślonych ćwiczeń | DS | 🔄 Actions |
+| DS-28 (#237) | AV-6: „Save 17%” i plan Free w cenniku PL/ES | DS | 🔄 Actions |
+| DS-29 (#238) | AV-15: sklep bez wyłączonego newslettera | DS | 🔄 Actions |
 | #121–124 | szkice identyfikacji | — | ⛔ nie scalać (drafty referencyjne) |
 | #115, #117, #120 | Dependabot major (pnpm/action-setup 6, @types/node 26, konva 10) | — | ⛔ po starcie (C9) |
 | #118, #119 | Dependabot tailwind 4, @sentry/react 11 (CI czerwone) | K | ○ zamknąć z `@dependabot ignore this major version`, dopisać do C9 |
 
 ## Wyniki integracji
+
+20.12 18:38 scalone #219, #220, #225, #226 (Codex).
 
 20.12 scalone #190, #197, #198, #201–203, #206–207 i #209. AV-3 i AV-10 sprawdzone przy 390 px na produkcji.
 Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 przeszły build, typy, testy pakietów, 28 scenariuszy Studio i 14 scenariuszy stron oraz 27 testów dostępności.
@@ -36,6 +43,18 @@ Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 pr
 | C8-4 | Wydanie stron: wersje, CHANGELOG z DS-8, `docs/INDEX.md`, tag (tag wypycha agent na Macu) | K | 🔄 changelog i indeks uzupełnione po DS-14 (#211), wersje i tagi po akceptacji zakresu wydania |
 | PLAUS | tmcstudio.app ma kod Plausible bez konta — decyzja: Umami (1 witryna w planie Hobby zajęta) czy usunąć | KR decyduje, K wdraża | ⏳ |
 | LEGAL@ | Alias `legal@tacticsmadeclear.store` nie istnieje (strony go podają) + przekierowanie `support@` na Gmail | KR „tak”, K w DirectAdmin | ⏳ |
+
+## Audyt 20.12 — pozostałe AV
+
+| ID | Zadanie | Kto | Status |
+| --- | --- | --- | --- |
+| AV-1 | Sprzedaż Premium bibliotek tylko, gdy jest treść (`PREMIUM_SALES_OPEN`, „Wkrótce”, checkout 400) | KR decyduje, CX wdraża | ⏳ decyzja |
+| AV-7 | Pass w cenniku i oknie ulepszenia TMC Studio | CX | ○ |
+| AV-11 | Kadrowanie diagramów kart do obrysu elementów | CX | ○ po starcie |
+| AV-12…AV-14 | Import bez duplikatu treści, kontrast landingu, Inter lokalnie | DS | ○ po starcie |
+| AV-16 | ES: ceny TMC w EUR zamiast USD | KR decyduje | ⏳ |
+
+Zrobione: AV-3, AV-10 (#197), AV-4 (#212), AV-9 (#213), AV-5 (#214), AV-8 (#215). AV-2, AV-6, AV-15 → DS-27…29.
 
 ## Blokuje start sprzedaży (P0)
 
