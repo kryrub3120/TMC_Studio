@@ -18,13 +18,13 @@
 }
 
 .board-page {
-  font-family: 'Inter', 'Board Inter Fallback', system-ui, sans-serif;
+  font-family: 'Inter Variable', 'Inter', 'Board Inter Fallback', system-ui, sans-serif;
 }
 
 /* Base styles */
 @layer base {
   html {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

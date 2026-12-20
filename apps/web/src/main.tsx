@@ -9,6 +9,7 @@ import { initializeMonitoring } from "./lib/monitoring";
 import { getPublicRoute, localizePublicPath } from "./seo/publicSeo";
 import { rememberLanguageFromUrl } from "./lib/languageFromUrl";
 import { rememberContentSiteReturn } from "./lib/contentSiteReturn";
+import "@fontsource-variable/inter";
 import "./index.css";
 
 const isTauri =
