@@ -46,7 +46,10 @@ Rondopedia, Throwinpedia i sklep Tactics Made Clear: trzy witryny w tym monorepo
 | [CONTENT_SITES.md](./CONTENT_SITES.md) | Dwie witryny treści: domeny, marki, wspólny `packages/site-kit`, publikowanie stron, konfiguracja Netlify |
 | [content-sites/WORKFLOWS.md](./content-sites/WORKFLOWS.md) | **Jak działa całość**: konto i logowanie, biblioteka, plany, „Otwórz w TMC Studio”, płatności Stripe, e-maile, konto, konfiguracja produkcji |
 | [content-sites/IMPLEMENTATION_PLAN.md](./content-sites/IMPLEMENTATION_PLAN.md) | Plan wdrożenia Rondopedii, Throwinpedii i tacticsmadeclear.store (baza, RLS, import, adresy, płatności) |
-| [content-sites/TASKS.md](./content-sites/TASKS.md) | Kolejność zadań C0–C8 z właścicielami i kryteriami odbioru |
+| [content-sites/TASKS.md](./content-sites/TASKS.md) | Kolejność zadań C0–C10 z właścicielami i kryteriami odbioru |
+| [content-sites/C8-2-QA.md](./content-sites/C8-2-QA.md) | Kontrola jakości przed startem stron |
+| [content-sites/README-auth.md](./content-sites/README-auth.md) | Logowanie i konfiguracja konta |
+| [content-sites/emails/SEQUENCES.md](./content-sites/emails/SEQUENCES.md) | Plan sekwencji e-mailowych |
 | [content-sites/emails/README.md](./content-sites/emails/README.md) | Szablony e-maili 2–6, zmienne, wysyłka przez Postmark |
 | [EMAIL_DELIVERY_AND_TEMPLATES.md](./EMAIL_DELIVERY_AND_TEMPLATES.md) | Dostarczanie e-maili: Supabase Auth, Postmark, szablony w repo, funkcje wysyłające |
 
