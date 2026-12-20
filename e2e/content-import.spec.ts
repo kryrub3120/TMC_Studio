@@ -98,6 +98,7 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
       const projects = JSON.parse(localStorage.getItem(`tmc-studio-dev-cloud-projects-${user}`) ?? "[]");
       return projects.map((project: { name: string; document: { projectType?: string } }) => `${project.name}|${project.document.projectType}`);
     }, USER)).toContain("R-001 Dziadek 4v2|exercise");
+
   });
 
   test("a coach can go back to the drill page on Rondopedia", async ({ page }) => {
@@ -242,4 +243,30 @@ test("a guest opening a Premium throw-in sees the library and can resume after s
   await expect(page.getByText("Zaloguj się kontem z dostępem")).toBeVisible();
   await expect(page.getByRole("link", { name: "Zobacz Premium" })).toHaveAttribute("href", "https://throwinpedia.com/pl/premium/");
   expect(await page.evaluate(() => localStorage.getItem("tmc-content-import"))).toContain("A-001");
+});
+
+test("a guest's imported drill does not bring back the guide after a reload (CX-1)", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("tmc-content-import-initialized") === "1") return;
+    sessionStorage.setItem("tmc-content-import-initialized", "1");
+    localStorage.clear();
+    localStorage.setItem("tmc-studio-dev-cloud-user", "guest-content");
+    localStorage.setItem("tmc-cookie-consent", JSON.stringify({ analytics: false, ts: "e2e" }));
+    localStorage.setItem("tmc-language", "pl");
+    localStorage.setItem("tmc-ui-settings", JSON.stringify({ state: { tutorialCompleted: true, clubWelcomeSeen: true }, version: 0 }));
+  });
+  await serveContent(page, free);
+  await page.goto("/import/drill/r-001?lang=pl&utm_source=rondopedia");
+  await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");
+  // Guests keep their work in the local recovery copy; wait for it before reloading.
+  await expect.poll(() => page.evaluate(() =>
+    JSON.parse(localStorage.getItem("tmc-studio-board") ?? "null")?.projectType)).toBe("exercise");
+
+  await page.reload();
+  await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");
+  const guide = page.getByRole("heading", { name: "Stwórz kompletne ćwiczenie" });
+  await expect(page.getByText("Szybki start", { exact: true })).toHaveCount(0);
+  await expect(guide).toHaveCount(0);
+  await page.getByRole("button", { name: "Szybki przewodnik" }).click();
+  await expect(guide).toBeVisible();
 });

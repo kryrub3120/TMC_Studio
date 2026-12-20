@@ -548,7 +548,7 @@ export function ExerciseWorkspace({
   const showPicker = !hasDiagram || choosingGraphic;
 
   useEffect(() => {
-    if (!skipAutoGuide && localStorage.getItem("tmc-exercise-guide-seen") !== "1") setShowGuide(true);
+    setShowGuide(!skipAutoGuide && localStorage.getItem("tmc-exercise-guide-seen") !== "1");
   }, [skipAutoGuide]);
 
   const update = (patch: Partial<ExerciseDetails>, description = project.description) => {

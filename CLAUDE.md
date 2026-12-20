@@ -3,23 +3,18 @@
 Czytaj przed każdą zmianą. Szczegóły procesu: `docs/AGENT_ORCHESTRATION.md`.
 Wspólne zasady dla wszystkich agentów i integracji z Rondo i Autami: `AGENTS.md`.
 
-## Bieżący cel: launch
+## Bieżący cel: start sprzedaży (stan 2026-12-20)
 
-- Plan i pełna checklista (P0/P1/P2, etapy E1–E4): dokument „TMC Studio — audyt i plan wdrożenia”
-  https://claude.ai/code/artifact/42984cc2-d597-4fdf-b590-b30adf0549bf (zakładka „Checklista launchu”).
-- Zasada: nie zaczynaj etapu N+1, dopóki P0 z etapu N nie są zamknięte.
-- Stan na 2026-09-26:
-  - Na `main`: E1 zapis (#5), naprawa E2E w CI + plik migracji miniatur (#7), E2E zapisu i animacji (#6),
-    monitoring zapisów w Sentry (#8).
-  - Migracje produkcji zgodne z repo do 20260925011411 włącznie.
-  - PR #9 (zespoły: dostęp Team dla członków, odrzucanie zaproszeń, ochrona właściciela projektu, testy RLS):
-    migracja `20260926000000` NIE jest jeszcze na produkcji — najpierw `supabase db push`, potem merge #9.
-  - Ochrona `main`: wymagane checki Lint & Type Check, Build, Run Tests, E2E Tests (DB Tests dodać po merge #9).
-  - Sentry: uptime tmcstudio.app co 1 min + alert e-mail na nowe/eskalujące błędy; alerty `module:save`
-    do skonfigurowania (`docs/ERROR_MONITORING.md`).
-- Następne kroki: migracja #9 na prod → merge #9 → scenariusz `docs/TEAM_SCENARIO.md` na produkcji → reszta E2.
+- Koordynacja projektu (rola, zasady Krystiana, pułapki, lista „tylko Krystian”): `docs/agents/COORDINATOR.md`.
+  Stan: `docs/agents/STATE.md`. Bieżąca kolejka: `TASKS.md`. Plan etapów C0–C10: `docs/content-sites/TASKS.md`.
+  Prompt „przejmij koordynację” dla innego modelu: `docs/agents/HANDOFF_PROMPT.md`.
+- Kod stron i TMC Studio gotowy (v1.0.0, sprzedaż Stripe LIVE włączona). Blokuje: treść (ćwiczenia rysuje Krystian,
+  import robi koordynator), zakup LIVE + zwrot, prawnik, księgowa, Supabase Pro.
+- Komunikacja z Krystianem po polsku i krótko; przy każdym zadaniu podaj, kto je robi.
 - Lokalnie: Playwright 1.61 nie importuje lokalnych modułów specs na Node 22.15.0 — E2E uruchamiaj na Node 20
   albo nowszym 22.x. Projekt dev Supabase jest wstrzymany.
+- Historia (wrzesień 2026, launch TMC Studio): checklista w dokumencie „TMC Studio — audyt i plan wdrożenia”
+  https://claude.ai/code/artifact/42984cc2-d597-4fdf-b590-b30adf0549bf.
 
 ## Niezmienniki (łamanie = błąd P0)
 

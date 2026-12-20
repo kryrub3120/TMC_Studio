@@ -14,44 +14,12 @@ test.describe("Public routing", () => {
     ).toHaveAttribute("href", "/board");
   });
 
-  test("/download shows the desktop download page", async ({ page }) => {
-    await page.route("https://api.github.com/**", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          tag_name: "v9.9.9",
-          assets: [
-            {
-              name: "TMC.Studio_9.9.9_universal.dmg",
-              browser_download_url: "https://example.com/tmc.dmg",
-              size: 10 * 1024 * 1024,
-            },
-            {
-              name: "TMC.Studio_9.9.9_x64-setup.exe",
-              browser_download_url: "https://example.com/tmc-setup.exe",
-              size: 8 * 1024 * 1024,
-            },
-          ],
-        }),
-      }),
-    );
-
+  test("/download leads to the board until the desktop app ships", async ({
+    page,
+  }) => {
     await page.goto("/download");
 
-    await expect(page).toHaveURL(/\/download$/);
-    await expect(
-      page.getByRole("heading", {
-        name: /The tactical board|Tablica taktyczna|pizarra táctica/i,
-      }),
-    ).toBeVisible();
-    await expect(page.getByText("v9.9.9")).toBeVisible();
-    await expect(
-      page.locator('a[href="https://example.com/tmc.dmg"]'),
-    ).toBeVisible();
-    await expect(
-      page.locator('a[href="https://example.com/tmc-setup.exe"]'),
-    ).toBeVisible();
+    await expect(page).toHaveURL(/\/board/);
   });
 
   test("legacy /app URL keeps checkout query parameters", async ({ page }) => {
