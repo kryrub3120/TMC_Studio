@@ -33,7 +33,7 @@ export function StoreLegal({ site, language, document }: SitePageProps & { docum
     <StoreFrame site={site} language={language} route={{ name: 'legal', document }}>
       <div className="legal-draft"><p className="site-container">{source.draftBanner}</p></div>
       <div className="site-container legal-page">
-        <h1>{copy.title}</h1>
+        <h1 className="kit-display">{copy.title}</h1>
         <p className="store-section-intro">{copy.intro}</p>
         <div className="legal-version">
           <ProductLogo index={0} /><ProductLogo index={1} /><ProductLogo index={2} />
@@ -51,7 +51,7 @@ export function StoreLegal({ site, language, document }: SitePageProps & { docum
             </ul>
           </nav>
           <article className="legal-document">
-            <h2>{title}</h2>
+            <h2 className="kit-display">{title}</h2>
             <div className="legal-summary">
               <h3>{copy.summary}</h3>
               <ul>

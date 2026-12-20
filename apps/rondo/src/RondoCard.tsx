@@ -47,7 +47,7 @@ export function RondoCard({ site, language, data }: SitePageProps & { data: unkn
   const steps = Array.from({ length: stepCount }, (_, index) => index === 0 ? copy.setup : `${copy.step} ${index}`);
   const locked = drill.access === 'premium' && !full;
   const drillLink = (
-    <a className="kit-button kit-drill-controls bg-tmc text-[#0B1220]"
+    <a className="kit-button kit-drill-controls kit-button-studio"
       href={locked ? pathForRoute(language, { name: 'premium' }) : drillStudioUrl(drill.code, language, site.domain, next)}>
       {locked ? copy.unlockPremium : copy.editInStudio}
     </a>

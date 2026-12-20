@@ -33,7 +33,7 @@ export function StorePass({ site, language }: SitePageProps) {
         <div className="site-container">
           <div className="pass-heading">
             <p className="store-kicker">{copy.eyebrow}</p>
-            <h1>{copy.title}</h1>
+            <h1 className="kit-display">{copy.title}</h1>
             <p className="store-section-intro">{copy.body}</p>
             <fieldset>
               <legend className="sr-only">{copy.cycle}</legend>
@@ -52,7 +52,7 @@ export function StorePass({ site, language }: SitePageProps) {
                 className={`store-card pass-plan ${plan.product === 'pass' ? 'store-dark featured-plan' : ''}`}
                 itemScope itemType="https://schema.org/Product">
                 {plan.product === 'pass' && <p className="pass-badge">{copy.badge}</p>}
-                <h2 itemProp="name">{plan.logo !== undefined && <ProductLogo index={plan.logo} />}{plan.name}</h2>
+                <h2 className="kit-display" itemProp="name">{plan.logo !== undefined && <ProductLogo index={plan.logo} />}{plan.name}</h2>
                 <p itemProp="description">{plan.description}</p>
                 {plan.product ? (
                   <PlanPrices product={plan.product} language={language} />
@@ -74,7 +74,7 @@ export function StorePass({ site, language }: SitePageProps) {
 
       <section className="store-section store-soft">
         <div className="site-container">
-          <h2 id="comparison-heading">{copy.comparison}</h2>
+          <h2 className="kit-display" id="comparison-heading">{copy.comparison}</h2>
           <div className="store-card comparison-card">
             <table aria-labelledby="comparison-heading">
               <thead><tr>{[copy.features, copy.free, 'Premium', 'Pass'].map((plan) => <th scope="col" key={plan}>{plan}</th>)}</tr></thead>
@@ -100,7 +100,7 @@ export function StorePass({ site, language }: SitePageProps) {
 
       <section className="store-section bg-surface">
         <div className="site-container pass-faq">
-          <div><h2>{copy.faq}</h2><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></div>
+          <div><h2 className="kit-display">{copy.faq}</h2><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></div>
           <div>{copy.questions.map(([question, answer]) => (
             <details className="store-card" key={question}>
               <summary>{question}</summary><p>{answer}</p>

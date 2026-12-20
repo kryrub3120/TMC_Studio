@@ -59,7 +59,7 @@ export function CookieConsentBanner() {
     <div
       role="region"
       aria-label={t('cookieBanner.label')}
-      className="fixed inset-x-0 bottom-0 z-toast border-t border-border bg-surface/95 backdrop-blur"
+      className="tmc-cookie fixed inset-x-0 bottom-0 z-toast border-t border-border bg-surface/95 backdrop-blur"
     >
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-base text-muted">
@@ -77,7 +77,7 @@ export function CookieConsentBanner() {
           <button
             type="button"
             onClick={() => decide(true)}
-            className="rounded-md bg-accent px-4 py-2 text-base font-medium text-white transition-colors hover:bg-accent-hover"
+            className="rounded-md bg-accent px-4 py-2 text-base font-medium text-[color:var(--cookie-accent-ink,white)] transition-colors hover:bg-accent-hover"
           >
             {t('cookieBanner.accept')}
           </button>

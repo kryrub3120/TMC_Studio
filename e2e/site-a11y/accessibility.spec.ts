@@ -54,6 +54,24 @@ for (const width of [390, 1440]) {
           await expect(page.locator('[tabindex]:not([tabindex="0"]):not([tabindex="-1"])')).toHaveCount(0);
           await expect(page.locator('img:not([alt])')).toHaveCount(0);
           await page.evaluate(() => document.fonts.ready.then(() => undefined));
+          if (store && !route) {
+            await expect(page.locator('main h1')).toHaveCSS('font-family', /Anton/);
+            for (const section of ['header', 'footer']) {
+              const wordmark = page.locator(`${section} .kit-brand-wordmark`);
+              await expect(wordmark).toBeVisible();
+              await expect.poll(() => wordmark.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+            }
+          }
+          if (!route || route.includes('4v2')) {
+            const studio = page.locator('a.kit-button-studio').first();
+            await expect(studio).toHaveCSS('background-color', 'rgb(63, 123, 10)');
+            await expect(studio).toHaveCSS('color', 'rgb(255, 255, 255)');
+          }
+          if (route === 'premium/') {
+            const pass = page.locator('.kit-button-studio-dark');
+            await expect(pass).toHaveCSS('background-color', 'rgb(172, 250, 104)');
+            await expect(pass).toHaveCSS('color', 'rgb(16, 29, 38)');
+          }
           const { violations } = await new AxeBuilder({ page }).analyze();
           const blocking = violations.filter(v => v.impact === 'serious' || v.impact === 'critical');
           expect.soft(blocking.map(v => ({

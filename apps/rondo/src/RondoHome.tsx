@@ -140,7 +140,7 @@ export function RondoHome({ site, language }: { site: SiteConfig; language: Site
                   <p className="mt-1 text-sm text-muted">{facts(featured).join(' · ')}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <a href={path({ name: 'rondo', slug: featured.slug })} className="kit-button kit-button-outline">{copy.open}</a>
-                    <a href={tmcStudioUrl(site, language)} className="kit-button bg-tmc text-[#0B1220]">TMC Studio</a>
+                    <a href={tmcStudioUrl(site, language)} className="kit-button kit-button-studio">TMC Studio</a>
                   </div>
                 </div>
               )}

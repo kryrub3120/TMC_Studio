@@ -35,7 +35,7 @@ export function StoreEbookConfirm({ site, language }: SitePageProps) {
 
   return <StoreFrame site={site} language={language} route={{ name: 'ebookConfirm' }}>
     <section className="site-container store-section text-center">
-      <h1>{copy.title}</h1>
+      <h1 className="kit-display">{copy.title}</h1>
       {!done && <>
         <p className="store-section-intro">{copy.consent}</p>
         <button type="button" className="kit-button kit-button-brand mt-4" disabled={busy} onClick={confirm}>

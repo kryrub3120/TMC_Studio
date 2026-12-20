@@ -110,7 +110,7 @@ export function StudioBanner({ site, language, title, body, action }: {
           <h2 className="text-xl font-bold">{title}</h2>
           <p className="mt-1 text-muted">{body}</p>
         </div>
-        <a className="kit-button shrink-0 bg-tmc text-[#0B1220]" href={tmcStudioUrl(site, language)}>{action}</a>
+        <a className="kit-button shrink-0 kit-button-studio" href={tmcStudioUrl(site, language)}>{action}</a>
       </div>
     </aside>
   );

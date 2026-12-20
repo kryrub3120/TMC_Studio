@@ -68,7 +68,7 @@ export function ThrowinCard({ site, language, data }: SitePageProps & { data: un
   ];
   const locked = drill.access === 'premium' && !full;
   const drillLink = (
-    <a className="kit-button ml-auto bg-tmc text-[#0B1220]"
+    <a className="kit-button ml-auto kit-button-studio"
       href={locked ? pathForRoute(language, { name: 'premium' }) : drillStudioUrl(drill.code, language, site.domain, next)}>
       {locked ? copy.unlockPremium : copy.editInStudio}
     </a>

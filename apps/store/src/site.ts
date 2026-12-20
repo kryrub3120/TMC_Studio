@@ -210,6 +210,7 @@ function sharedCopy(language: SiteLanguage): SiteCopy {
 export const metadata: SiteConfig = {
   id: 'store', domain: 'tacticsmadeclear.store', name: 'Tactics Made Clear',
   wordmark: ['Tactics Made Clear', ''], logoMark: '/logo-mark.svg',
+  wordmarkSvg: { light: '/brand/tactics-made-clear-on-light.svg', dark: '/brand/tactics-made-clear-on-dark.svg', width: 252, height: 24 },
   contactEmail: CONTACT_EMAIL,
   login: siteLoginCopy({
     en: 'One account for TMC Studio, Rondopedia and Throwinpedia. Manage your subscriptions here too.',

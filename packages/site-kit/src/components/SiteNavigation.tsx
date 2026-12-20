@@ -224,14 +224,14 @@ export function DrawnInStudio({ site, language, title, body, linkLabel, href = t
   return (
     <section className="border-t border-border bg-surface2">
       <div className="site-container flex flex-wrap items-center gap-4 py-6 md:flex-nowrap">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-[#0B1220] text-tmc">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-[var(--identity-ink)] text-tmc">
           <SiteIcon name="studio" />
         </span>
         <div className="min-w-0 flex-1 basis-[calc(100%_-_4rem)] md:basis-auto">
           <h2 className="font-bold">{title}</h2>
           {body && <p className="mt-1 text-sm text-muted">{body}</p>}
         </div>
-        <a href={href} className="kit-button bg-tmc text-[#0B1220] hover:bg-[#0FB58C] md:ml-auto">
+        <a href={href} className="kit-button kit-button-studio md:ml-auto">
           {linkLabel ?? site.copy[language].tmcCtaButton}
         </a>
       </div>

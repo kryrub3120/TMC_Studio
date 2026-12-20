@@ -226,7 +226,7 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
           <button type="submit" className="kit-button kit-button-brand disabled:opacity-70">{status === 'saving' ? copy.saving : copy.save}</button>
           {plan.id && !dirty && <a className="kit-button kit-button-outline"
             href={pathForRoute(language, { name: 'printPlan', id: plan.id })}>{printCopy[language].print} A4</a>}
-          {plan.id && !dirty && <a className="kit-button bg-tmc text-[#0B1220]"
+          {plan.id && !dirty && <a className={`kit-button ${match ? 'kit-button-studio-dark' : 'kit-button-studio'}`}
             href={planStudioUrl(plan.id, language, site.domain)}>{copy.openInStudio}</a>}
           {plan.id && <button type="button" className="kit-button kit-button-outline text-red-700" onClick={() => void removePlan()}>{copy.delete}</button>}
           <span role="status" className="text-sm text-muted">{dirty ? copy.unsaved : status === 'saved' ? copy.saved : ''}</span>

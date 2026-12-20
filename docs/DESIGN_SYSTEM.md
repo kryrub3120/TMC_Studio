@@ -434,11 +434,11 @@ const SunIcon: React.FC<{ className?: string }> = ({ className }) => (
 
 ## 15a. Identyfikacja Zryw + Razem — warstwa z jawnym włączeniem
 
-Stan: A3 (18.12.2026). Podpięcie do stron: R1 (Rondopedia), T1 (Throwinpedia), S1 (publiczne strony Studio).
+Stan: A3 (18.12.2026). Podpięcie do stron: R1 (Rondopedia), T1 (Throwinpedia), S1 (publiczne strony Studio), AV-8 (sklep i przyciski Studio).
 
-- **Plik:** `packages/site-kit/src/identity.css`, import `@tmc/site-kit/identity.css`. `styles.css` go nie importuje,
-  sklep też nie. Test `packages/site-kit/src/identity.test.ts` pilnuje zakresu.
-- **Włączenie:** `<body data-identity="zryw" data-product="rondopedia|throwinpedia">`. Nie na `<html>`, bo prerender
+- **Plik:** `packages/site-kit/src/identity.css`, import `@tmc/site-kit/identity.css`. `styles.css` go nie importuje.
+  Test `packages/site-kit/src/identity.test.ts` pilnuje zakresu.
+- **Włączenie:** `<body data-identity="zryw" data-product="rondopedia|throwinpedia|store">`. Nie na `<html>`, bo prerender
   podmienia dosłowny `<html lang="en">`.
 - **Typografia:** nagłówki marketingowe z klasą `kit-display` → Anton 400 (SIL OFL 1.1, `@fontsource/anton`,
   hostowany u nas, `font-display: swap`), wersaliki. Interfejs, formularze, przyciski: Inter bez zmian.

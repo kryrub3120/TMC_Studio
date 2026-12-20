@@ -156,7 +156,7 @@ const TONE: Record<PlanCardProps['tone'], { card: string; button: string; muted:
   },
   dark: {
     card: 'border-[#0B1220] bg-[#0B1220] text-white',
-    button: 'bg-tmc text-[#0B1220] hover:bg-[#0FB58C]',
+    button: 'kit-button-studio-dark',
     muted: 'text-[#CBD5E1]',
   },
 };
