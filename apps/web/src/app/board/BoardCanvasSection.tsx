@@ -276,6 +276,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   // ─── Space key tracking ──────────────────────────────────────────────
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && e.target instanceof Element && e.target.closest('[data-touch-layer] button')) return;
       if (e.code === 'Space' && !e.repeat) {
         // Don't prevent default here — let useKeyboardShortcuts handle that
         setSpaceHeld(true);
@@ -614,6 +615,11 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const tap = useRef<{ pointerId: number; x: number; y: number; time: number; id?: string }>();
   const previousTap = useRef<Position & { time: number }>();
   const editable = !isPlaying && !isPrintMode && (!activeTool || activeTool === 'select');
+  useEffect(() => {
+    tap.current = undefined;
+    previousTap.current = undefined;
+    setTouchTarget(undefined);
+  }, [currentStepIndex, editable]);
   const target = elements.find((el) => el.id === touchTarget);
   const player =
     target &&

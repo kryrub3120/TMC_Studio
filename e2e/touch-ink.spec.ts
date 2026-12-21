@@ -136,3 +136,30 @@ test("marker tool remains active through undo and redo", async ({ page }) => {
   await expect(board).toHaveAttribute("data-element-count", "1");
   await expect(page.getByTestId("touch-ink")).toBeVisible();
 });
+
+test("rotation keeps the input filter and marker, without double toggling taps", async ({
+  page,
+}) => {
+  await openTools(page);
+  await page.getByTestId("touch-ink-start").tap();
+  const pen = page.getByTestId("ink-pen");
+  const marker = page.getByRole("button", { name: "Marker", exact: true });
+  await pen.tap();
+  await marker.tap();
+  await page.setViewportSize({ width: 834, height: 1194 });
+  await expect
+    .poll(() =>
+      page
+        .getByTestId("touch-ink")
+        .evaluate((canvas: HTMLCanvasElement) => canvas.height > canvas.width),
+    )
+    .toBe(true);
+  await expect(pen).toHaveAttribute("aria-pressed", "true");
+  await expect(marker).toHaveAttribute("aria-pressed", "true");
+  await pen.tap();
+  await expect(pen).toHaveAttribute("aria-pressed", "false");
+  await pen.press("Space");
+  await expect(pen).toHaveAttribute("aria-pressed", "true");
+  await pen.click();
+  await expect(pen).toHaveAttribute("aria-pressed", "false");
+});

@@ -192,7 +192,6 @@ export function TouchTools({
   if (ink)
     return (
       <TouchInk
-        key={width + "-" + height}
         pan={pan}
         scale={scale}
         width={width}
