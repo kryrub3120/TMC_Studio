@@ -64,7 +64,7 @@ export function CookieConsentBanner() {
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between py-3 sm:py-4">
         <p className="text-sm sm:text-base text-muted">
           {t('cookieBanner.message')}{' '}
-          <Link to="/cookies" className="text-accent hover:underline">{t('cookieBanner.policy')}</Link>
+          <Link to="/cookies" className="text-text underline">{t('cookieBanner.policy')}</Link>
         </p>
         <div className="flex shrink-0 gap-2 w-full sm:w-auto">
           <button
@@ -77,7 +77,7 @@ export function CookieConsentBanner() {
           <button
             type="button"
             onClick={() => decide(true)}
-            className="rounded-md bg-accent px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base font-medium text-[color:var(--cookie-accent-ink,white)] transition-colors hover:bg-accent-hover flex-1 sm:flex-none"
+            className="rounded-md bg-accent px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base font-medium text-[color:var(--cookie-accent-ink,#0b1220)] transition-colors hover:bg-accent-hover flex-1 sm:flex-none"
           >
             {t('cookieBanner.accept')}
           </button>
