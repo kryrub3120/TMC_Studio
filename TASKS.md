@@ -7,21 +7,17 @@ Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS*
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-20 23:25 (UTC+0). Koordynację ponownie prowadzi Codex._
+_Stan na 2026-12-21 04:54 (UTC+0). Koordynację ponownie prowadzi Codex._
 
 Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróciła przekierowanie /download na tablicę.
 
-## Teraz — otwarte PR-y do przeglądu i scalenia
+## Teraz — iPad i pozostałe poprawki audytowe
 
 | PR | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
-| #249 | iPad — po imporcie z diagramem otwórz boisko zamiast karty | CX | 🔄 lokalnie 6/6 testów Chromium i WebKit, CI w PR |
-| #248 (DS-32) | AV-7 — Pass w publicznym cenniku Studio | DS + K | 🔄 build i 5/5 testów lokalnie, CI w PR |
-| #240 (DS-27) | AV-2: hero sklepu bez zmyślonych ćwiczeń | DS | 🔄 CI zielone 20.12, do przeglądu |
-| #241 (DS-28) | AV-6: „Save 17%” i plan Free w cenniku PL/ES (ES w USD do AV-16) | DS + K | 🔄 CI zielone 20.12, do przeglądu |
-| #242 (DS-29) | AV-15: sklep bez wyłączonego newslettera | DS | 🔄 CI zielone 20.12, do przeglądu (konflikt w apps/store/src/site.ts z #240 — scalać po kolei) |
-| #245 (DS-30) | AV-12: import bez powtórzonego skrótu | DS | 🔄 CI zielone 20.12, do przeglądu |
-| #246 (DS-31) | AV-14: Inter lokalnie, CSP bez Google Fonts | DS | 🔄 CI zielone 20.12, do przeglądu |
+| #250 | iPad — testy na fizycznym urządzeniu według docs/agents/IPAD_MORNING.md | KR | ⏳ |
+| #258 | iPad — etykiety narzędzi i rozdzielenie skrótów od zoomu | CX | 🔄 PR |
+| #257 | AV-7 — Pass w oknie ulepszenia | CX + DS | 🔄 PR |
 | #121–124 | szkice identyfikacji | — | ⛔ nie scalać (drafty referencyjne) |
 | #115, #117, #120 | Dependabot major (pnpm/action-setup 6, @types/node 26, konva 10) | — | ⛔ po starcie (C9) |
 | #118, #119 | Dependabot tailwind 4, @sentry/react 11 (CI czerwone) | K | ○ zamknąć z `@dependabot ignore this major version`, dopisać do C9 |
@@ -29,7 +25,9 @@ Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróc
 ## Wyniki integracji
 
 20.12 po 19:00 scalono #232 (SEO i ścieżki mobilne), #233 (języki Studio) oraz #235 (odnośniki do importu).
-Na produkcji WebKit potwierdził adresy importu dla R-904 i A-903. Samo /board nadal pokazuje kartę ćwiczenia do czasu wdrożenia #249.
+21.12 scalono #249 i #245. Na produkcji WebKit potwierdził otwarcie edytowalnej tablicy z R-904 i A-903.
+Scalono #240, #241, #242, #246 i #248. Zmiany dotyczą sklepu, tłumaczeń, fontów i Pass w publicznym cenniku.
+Tablica dotykowa #253, #254, #255 i #256 jest na main. Produkcja 4/4 w przebiegu 50730756105. W WebKit z profilem iPada sprawdzono menu i włączenie trybu rysika w pionie i poziomie. Wielodotyk i Pencil wymagają weryfikacji sprzętowej.
 
 
 20.12 18:38 scalone #219, #220, #225, #226 (Codex).
@@ -54,12 +52,12 @@ Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 pr
 | ID | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
 | AV-1 | Sprzedaż Premium bibliotek tylko, gdy jest treść | KR | ✅ decyzja 20.12: zostaje otwarta, bez zmian |
-| AV-7 | Pass w cenniku i oknie ulepszenia TMC Studio | CX | 🔄 cennik #248, okno pozostaje do zrobienia |
+| AV-7 | Pass w cenniku i oknie ulepszenia TMC Studio | CX | 🔄 cennik #248 wdrożony, okno w #257 |
 | AV-11 | Kadrowanie diagramów kart do obrysu elementów | CX | ○ po starcie |
 | AV-13 | Kontrast landingu i cennika TMC | DS | ○ |
 | AV-16 | ES: ceny TMC w EUR zamiast USD | KR decyduje | ⏳ |
 
-Zrobione: AV-3, AV-10 (#197), AV-4 (#212), AV-9 (#213), AV-5 (#214), AV-8 (#215). AV-2, AV-6, AV-15, AV-12, AV-14 → DS-27…31.
+Zrobione: AV-3, AV-10 (#197), AV-4 (#212), AV-9 (#213), AV-5 (#214), AV-8 (#215). AV-2, AV-6, AV-15, AV-12, AV-14 wdrożone (#240–242, #245, #246).
 
 ## Blokuje start sprzedaży (P0)
 

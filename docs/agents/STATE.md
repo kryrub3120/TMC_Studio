@@ -1,6 +1,6 @@
 # Stan projektu — dla koordynatora
 
-_Stan na 2026-12-20 23:25 (UTC+0). `main` = cab262e (PR #235). Aktualizuj przy każdym kamieniu._
+_Stan na 2026-12-21 04:54 (UTC+0). `main` = 9e9b700 (PR #242). Aktualizuj przy każdym kamieniu._
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
 
@@ -57,6 +57,9 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 - [CX-3 na gałęzi PR #206](https://github.com/kryrub3120/TMC_Studio/actions/runs/50633670670/job/156237956116) przeszedł 3/3 bez powtórek. Konto Free zapisało i usunęło rondo, sprawdziło licznik planów Throwinpedii oraz zapis, eksport i usunięcie projektu w Studio. Po scaleniu testy bibliotek są w [regularnym przebiegu](https://github.com/kryrub3120/TMC_Studio/actions/runs/50636398929).
 
 - Po #235 wszystkie trzy linki Studio na dostępnych kartach R-904 i A-903 prowadzą do właściwego importu. [Testy produkcji](https://github.com/kryrub3120/TMC_Studio/actions/runs/50694256405).
+
+- 21.12 po #249 WebKit potwierdził edytowalne boisko dla R-904 i A-903. #253–256 wdrożyły menu dotykowe, gesty, filtr rysika, sprzęt i poprawkę zapisu historii. [Produkcja 4/4](https://github.com/kryrub3120/TMC_Studio/actions/runs/50730756105). Do weryfikacji na urządzeniu według [porannej checklisty](IPAD_MORNING.md).
+- Kolejka zadań i stan bieżący są w #234 i #250. Po błędzie instalacji Cline w Actions działający wariant to lokalne `scripts/agents/dispatch.sh` z DeepSeek przez OpenRouter.
 
 ## 4. Nie zrobione (blokuje start sprzedaży)
 
