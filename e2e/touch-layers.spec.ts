@@ -47,16 +47,28 @@ test("changing steps closes field tools and ink", async ({ page }) => {
 test("double tap cannot edit the number of a locked player", async ({
   page,
 }) => {
-  const { board, doubleTap } = await prepare(page);
+  const { board, doubleTap, x, y } = await prepare(page);
   await doubleTap();
   await page.getByTestId("touch-home").tap();
   await expect(board).toHaveAttribute("data-selected-count", "1");
   await page.keyboard.press("Shift+l");
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done())),
+      ),
+  );
   await doubleTap();
+  await expect(page.getByTestId("touch-delete")).toHaveCount(0);
+  await page.mouse.dblclick(x, y);
   const number = page.locator('input[inputmode="numeric"][maxlength="2"]');
   await expect(number).toHaveCount(0);
   await page.keyboard.press("Shift+l");
   await doubleTap();
+  await expect(page.getByTestId("touch-pass")).toBeVisible();
+  await expect(number).toHaveCount(0);
+  // A real mouse keeps its double-click shortcut on a hybrid device.
+  await page.mouse.dblclick(x, y);
   await expect(number).toBeVisible();
 });
 

@@ -212,8 +212,10 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
     onSelect(player.id, addToSelection);
   };
 
-  const handleDblClick = () => {
-    if (isLocked) return;
+  const handleDblClick = (event: Konva.KonvaEventObject<MouseEvent>) => {
+    // Touch edits are explicit in the player menu. Ignore compatibility clicks.
+    const source = event.evt as MouseEvent & { sourceCapabilities?: { firesTouchEvents: boolean } };
+    if (isLocked || source.sourceCapabilities?.firesTouchEvents) return;
     onQuickEditNumber?.(player.id, player.number);
   };
 
@@ -598,7 +600,6 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
       onDblClick={handleDblClick}
       onMouseEnter={isLocked ? cursorDefault : cursorGrab}
       onMouseLeave={cursorDefault}
-      onDblTap={handleDblClick}
       onMouseDown={handleMouseDown}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}

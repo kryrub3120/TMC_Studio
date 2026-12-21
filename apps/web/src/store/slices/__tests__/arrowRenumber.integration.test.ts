@@ -143,6 +143,27 @@ describe('deleteSelected — real store', () => {
     store = createTestStore();
   });
 
+  it('protects locked members, cleans groups and restores the entire edit with one undo', () => {
+    const groups = [
+      { id: 'group', name: 'Group', memberIds: ['p1', 'p2'], locked: false, visible: true },
+      { id: 'locked', name: 'Locked', memberIds: ['p3', 'p4'], locked: true, visible: true },
+    ];
+    const elements = [makePlayer('p1'), makePlayer('p2'), makePlayer('p3'), makePlayer('p4'), { ...makePlayer('p5'), locked: true }];
+    store.setState({ groups, elements, selectedIds: ['p1', 'p2', 'p3', 'p4', 'p5'] });
+    store.getState().pushHistory();
+    const before = store.getState().historyIndex;
+    store.getState().deleteSelected();
+    expect(store.getState().elements.map((e) => e.id)).toEqual(['p3', 'p4', 'p5']);
+    expect(store.getState().groups).toEqual([groups[1]]);
+    expect(store.getState().historyIndex).toBe(before + 1);
+    store.setState({ selectedIds: ['p3', 'p5'] });
+    store.getState().deleteSelected();
+    expect(store.getState().historyIndex).toBe(before + 1);
+    store.getState().undo();
+    expect(store.getState().elements).toEqual(elements);
+    expect(store.getState().groups).toEqual(groups);
+  });
+
   it('deletes one arrow and renumbers the rest', () => {
     store.setState({
       elements: [

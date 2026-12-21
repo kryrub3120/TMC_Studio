@@ -15,10 +15,12 @@ import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRe
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings } from '@tmc/core';
+import { TouchDelete } from './TouchActions';
 import { TouchTools } from './TouchTools';
 import { CanvasShell } from '../../components/CanvasShell';
 import { BoardCanvas } from '../../components/Canvas/BoardCanvas';
 import { CanvasAdapter } from './canvas/CanvasAdapter';
+import { hasCoarsePointer } from './tutorialVisibility';
 import { useUIStore, ZOOM_MIN, ZOOM_MAX } from '../../store/useUIStore';
 import { useBoardStore } from '../../store';
 import { zoomToCursorPan, clampPanOffset, centerPanOffset } from '../../utils/viewportUtils';
@@ -187,7 +189,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   } = props;
 
   const setZoom = useUIStore((s) => s.setZoom);
-  const viewportLocked = useUIStore((s) => s.viewportLocked); // ETAP 4
+  const viewportLocked = useUIStore(isViewLocked);
   const snapEnabled = useUIStore((s) => s.snapEnabled);
 
   // ─── zoomRef: always-fresh snapshot for ResizeObserver callback ────
@@ -223,7 +225,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           // fitZoom already scales the board to the available container. Keep
           // user zoom independent so the two factors are never applied twice.
           const curZoom = zoomRef.current;
-          if (curZoom > 1) {
+          if (curZoom > 1 && !(useUIStore.getState().focusMode && hasCoarsePointer())) {
             useUIStore.getState().setZoom(1);
             const newPanX = (cw - canvasWidth * newFitZoom) / 2;
             const newPanY = (ch - canvasHeight * newFitZoom) / 2;
@@ -333,7 +335,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const handleContainerPointerDown = useCallback((e: React.PointerEvent) => {
     // Space+drag panning
     if (spaceHeld) {
-      if (useUIStore.getState().viewportLocked) return;
+      if (isViewLocked(useUIStore.getState())) return;
       isPanningRef.current = true;
       onViewportPanStart?.();
       panStartRef.current = { x: e.clientX, y: e.clientY };
@@ -347,7 +349,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     // Natural panning: candidate when zoomed in enough (> 1.1 threshold to avoid accidental pan at fit)
     // fitZoom may be > 1 on large screens even though the user never zoomed.
     // Natural panning is only appropriate after an explicit user zoom.
-    if (zoom > 1.05 && !useUIStore.getState().viewportLocked && canStartNaturalPan(e)) {
+    if (zoom > 1.05 && !isViewLocked(useUIStore.getState()) && canStartNaturalPan(e)) {
       isNaturalPanCandidateRef.current = true;
       isNaturalPanRef.current = false;
       setShowGrabCursor(false);
@@ -359,7 +361,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const handleContainerPointerMove = useCallback((e: React.PointerEvent) => {
     // Space+drag panning
     if (isPanningRef.current) {
-      if (useUIStore.getState().viewportLocked) {
+      if (isViewLocked(useUIStore.getState())) {
         isPanningRef.current = false;
         return;
       }
@@ -371,7 +373,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     }
 
     // Natural panning candidate → active after threshold
-    if (isNaturalPanCandidateRef.current && !useUIStore.getState().viewportLocked) {
+    if (isNaturalPanCandidateRef.current && !isViewLocked(useUIStore.getState())) {
       const dx = e.clientX - naturalPanStartRef.current.x;
       const dy = e.clientY - naturalPanStartRef.current.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
@@ -422,7 +424,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       if (!e.ctrlKey && !e.metaKey) return;
       if (e.altKey) return;
       // ETAP 4: lock prevents wheel zoom
-      if (useUIStore.getState().viewportLocked) return;
+      if (isViewLocked(useUIStore.getState())) return;
       e.preventDefault();
       e.stopPropagation();
 
@@ -611,6 +613,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         : toolCursor;
 
   const [touchTarget, setTouchTarget] = useState<string | Position>();
+  const [touchPoint, setTouchPoint] = useState<Position>();
   const [extended, setExtended] = useState(false);
   const tap = useRef<{ pointerId: number; x: number; y: number; time: number; id?: string }>();
   const previousTap = useRef<Position & { time: number }>();
@@ -630,6 +633,14 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       ? target
       : undefined;
   const origin = player?.position ?? (typeof touchTarget === 'object' ? touchTarget : undefined);
+  const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
+  const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
+  const trashPosition = singleTap ? {
+    left: Math.max(34, Math.min(containerSize.width - 34, singleTap.x * effectiveZoom + panOffset.x)),
+    top: singleTap.y * effectiveZoom + panOffset.y > 100
+      ? Math.min(containerSize.height - 60, singleTap.y * effectiveZoom + panOffset.y - 94)
+      : Math.max(8, singleTap.y * effectiveZoom + panOffset.y + 42),
+  } : undefined;
   function beginTap(e: React.PointerEvent) {
     tap.current = undefined;
     setTouchTarget(undefined);
@@ -666,15 +677,16 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     // Commit on release so a held player can still be dragged without opening a panel.
     const held = e.timeStamp - start.time >= 500;
     setExtended(held);
-    if (start.id) {
-      setTouchTarget(start.id);
-      return;
-    }
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left,
       y = e.clientY - rect.top;
+    const pos = { x: (x - panOffset.x) / effectiveZoom, y: (y - panOffset.y) / effectiveZoom };
+    if (start.id) {
+      setTouchPoint(pos);
+      setTouchTarget(start.id);
+      return;
+    }
     if (held || (prev && e.timeStamp - prev.time < 320 && Math.hypot(prev.x - x, prev.y - y) < 24)) {
-      const pos = { x: (x - panOffset.x) / effectiveZoom, y: (y - panOffset.y) / effectiveZoom };
       if (pos.x >= 0 && pos.y >= 0 && pos.x <= canvasWidth && pos.y <= canvasHeight) setTouchTarget(pos);
     } else previousTap.current = { x, y, time: e.timeStamp };
   }
@@ -687,6 +699,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       data-element-count={elements.length}
       data-home-player-count={elements.filter((element) => isPlayerElement(element) && element.team === 'home').length}
       data-selected-count={selectedIds.length}
+      data-view-locked={viewportLocked}
       data-user-zoom={zoom.toFixed(3)}
       data-pan-x={panOffset.x.toFixed(2)}
       data-pan-y={panOffset.y.toFixed(2)}
@@ -830,9 +843,21 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           />
         )}
       </CanvasShell>
+      {editable && !origin && deletableCount > 0 && !marqueeStart && (
+        <div data-touch-layer="" style={trashPosition} className="absolute left-1/2 top-3 z-30 hidden -translate-x-1/2 [@media(pointer:coarse)]:block"
+          onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+          <TouchDelete count={deletableCount} close={() => setTouchTarget(undefined)} />
+        </div>
+      )}
       {editable&&origin&&<div data-touch-layer="" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>
       <TouchTools extended={extended} key={player?.id??'field'} origin={origin} player={player} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={()=>setTouchTarget(undefined)}/>
       </div>}
     </div>
   );
+}
+
+
+// Focus only overrides the effective lock. Keep the saved preference intact.
+function isViewLocked(state: ReturnType<typeof useUIStore.getState>) {
+  return state.viewportLocked || (state.focusMode && hasCoarsePointer());
 }

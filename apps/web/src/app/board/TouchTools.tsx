@@ -1,3 +1,4 @@
+import { PlayerWheel, TouchDelete } from "./TouchActions";
 import { PlayerTransform } from "./PlayerTransform";
 import { TouchInk } from "./TouchInk";
 import { TouchArrowPreview } from "./TouchArrowPreview";
@@ -195,7 +196,7 @@ export function TouchTools({
       key={label}
       data-testid={id}
       aria-label={name}
-      className="min-h-[44px] min-w-[44px] grow shrink-0 whitespace-nowrap rounded-lg bg-white/10 px-2 active:bg-white/30"
+      className="min-h-[44px] min-w-[44px] grow shrink-0 whitespace-nowrap rounded-full bg-white/10 px-2 active:bg-white/30"
       onClick={action}
     >
       {label}
@@ -306,7 +307,27 @@ export function TouchTools({
         </div>
       </div>
     );
-  const w = Math.min(width - 8, more ? 300 : 340);
+  if (player && !more)
+    return (
+      <PlayerWheel
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        close={close}
+        name={names.player}
+        actions={[
+          { icon: "run", label: l[0], run: () => setArrow("run") },
+          { icon: "pass", label: l[1], run: () => setArrow("pass") },
+          { icon: "dribble", label: l[2], run: () => setArrow("dribble") },
+          { icon: "curve", label: l[20], run: () => setArrow("curve") },
+          { icon: "copy", label: l[5], run: board.duplicateSelected },
+          { icon: "scale", label: l[23], run: () => setTransform(true) },
+          { icon: "more", label: l[3], run: () => setMore(true) },
+        ]}
+      />
+    );
+  const w = Math.min(width - 8, more ? 324 : 340);
   // Anchor the near edge to the tapped spot. Each locale wraps into its own
   // number of rows, so a fixed height can cover the player or clip actions.
   const above = y > height / 2;
@@ -319,7 +340,7 @@ export function TouchTools({
       onKeyDown={(e) => {
         if (e.key === "Escape") close();
       }}
-      className="absolute z-30 flex flex-wrap gap-1 overflow-auto rounded-xl bg-slate-950 p-1 text-sm text-white shadow-xl"
+      className="absolute z-30 flex flex-wrap gap-1 overflow-auto rounded-[28px] bg-slate-950 p-2 text-sm text-white shadow-xl"
       style={{
         width: w,
         maxHeight: Math.max(52, available),
@@ -328,89 +349,81 @@ export function TouchTools({
       }}
     >
       {player ? (
-        more ? (
-          <>
-            {button(
-              "−",
-              () => board.resizeSelected(0.9),
-              undefined,
-              names.smaller,
-            )}
-            {button(
-              "+",
-              () => board.resizeSelected(1.1),
-              undefined,
-              names.larger,
-            )}
-            {button(l[4], () => board.setPlayerOrientation([player.id], 45))}
-            {button(l[5], board.duplicateSelected)}
-            <form
-              className="flex w-full gap-1"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const data = new FormData(e.currentTarget);
-                const label = String(data.get("label")).trim();
-                board.updateSelectedElement({
-                  number: data.get("number")
-                    ? Number(data.get("number"))
-                    : null,
-                  label,
-                  showLabel: !!label,
-                  ...((
-                    e.currentTarget.elements.namedItem(
-                      "color",
-                    ) as HTMLInputElement
-                  ).dataset.changed
-                    ? { color: String(data.get("color")) }
-                    : {}),
-                });
-                setMore(false);
+        <>
+          <TouchDelete close={close} />
+          {button(
+            "−",
+            () => board.resizeSelected(0.9),
+            undefined,
+            names.smaller,
+          )}
+          {button(
+            "+",
+            () => board.resizeSelected(1.1),
+            undefined,
+            names.larger,
+          )}
+          {button(l[4], () => board.setPlayerOrientation([player.id], 45))}
+          {button(l[5], board.duplicateSelected)}
+          <form
+            className="flex w-full items-center gap-1"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const data = new FormData(e.currentTarget);
+              const label = String(data.get("label")).trim();
+              board.updateSelectedElement({
+                number: data.get("number") ? Number(data.get("number")) : null,
+                label,
+                showLabel: !!label,
+                ...((
+                  e.currentTarget.elements.namedItem(
+                    "color",
+                  ) as HTMLInputElement
+                ).dataset.changed
+                  ? { color: String(data.get("color")) }
+                  : {}),
+              });
+              setMore(false);
+            }}
+          >
+            <input
+              aria-label={l[16]}
+              className="h-11 w-14 rounded-xl text-center text-base text-black"
+              type="number"
+              name="number"
+              inputMode="numeric"
+              enterKeyHint="done"
+              min="0"
+              max="99"
+              defaultValue={player.number ?? ""}
+            />
+            <input
+              aria-label={l[17]}
+              placeholder={l[17]}
+              className="h-11 min-w-0 flex-1 rounded-xl px-2 text-base text-black"
+              name="label"
+              maxLength={24}
+              defaultValue={player.label}
+            />
+            <input
+              aria-label={l[19]}
+              className="h-11 w-11"
+              type="color"
+              onChange={(e) => {
+                e.target.dataset.changed = "true";
               }}
+              name="color"
+              defaultValue={player.color ?? "#2563eb"}
+            />
+            <button
+              className="min-h-11 rounded-xl bg-emerald-300 px-2 font-semibold text-slate-950"
+              type="submit"
             >
-              <input
-                aria-label={l[16]}
-                className="w-14 rounded text-center text-base text-black"
-                type="number"
-                name="number"
-                inputMode="numeric"
-                enterKeyHint="done"
-                min="0"
-                max="99"
-                defaultValue={player.number ?? ""}
-              />
-              <input
-                aria-label={l[17]}
-                placeholder={l[17]}
-                className="min-w-0 flex-1 rounded text-base text-black"
-                name="label"
-                maxLength={24}
-                defaultValue={player.label}
-              />
-              <input
-                aria-label={l[19]}
-                className="h-11 w-11"
-                type="color"
-                onChange={(e) => {
-                  e.target.dataset.changed = "true";
-                }}
-                name="color"
-                defaultValue={player.color ?? "#2563eb"}
-              />
-              <button type="submit">{l[18]}</button>
-            </form>
-            {button(l[6], board.deleteSelected)}
-            {button(l[7], () => setMore(false))}
-          </>
-        ) : (
-          <>
-            {(["run", "pass", "dribble"] as const).map((a, i) =>
-              button(l[i], () => setArrow(a), "touch-" + a),
-            )}
-            {button(l[20], () => setArrow("curve"), "touch-curve")}
-            {button(l[23], () => setTransform(true), "touch-scale")}
-            {button(l[3], () => setMore(true))}
-          </>
-        )
+              {l[18]}
+            </button>
+          </form>
+          {button(l[7], () => setMore(false))}
+        </>
       ) : equipment ? (
         <>
           {equipmentTypes.map((type, i) =>

@@ -98,7 +98,11 @@ export function useTouchGestures(options: TouchGesturesOptions) {
       }
       if (e.touches.length === 2) {
         // ✅ IMPERATIVE read — stale closure proof
-        if (useUIStore.getState().viewportLocked) return;
+        if (locked || useUIStore.getState().viewportLocked) {
+          pinchStateRef.current.active = false;
+          if (e.cancelable) e.preventDefault();
+          return;
+        }
         e.preventDefault();
         const t1 = e.touches[0];
         const t2 = e.touches[1];
@@ -125,7 +129,11 @@ export function useTouchGestures(options: TouchGesturesOptions) {
       }
       if (e.touches.length === 2) {
         // ✅ IMPERATIVE read — catch mid-pinch lock toggle
-        if (useUIStore.getState().viewportLocked) return;
+        if (locked || useUIStore.getState().viewportLocked) {
+          pinchStateRef.current.active = false;
+          if (e.cancelable) e.preventDefault();
+          return;
+        }
         e.preventDefault();
 
         const t1 = e.touches[0];

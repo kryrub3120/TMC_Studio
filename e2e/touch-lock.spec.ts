@@ -75,6 +75,22 @@ test("locked view blocks pinch zoom and after unlocking zoom works, selection an
   };
 
   await expect(board).toHaveAttribute("data-selected-count", "1");
+  const checkFocus = async (priorLock: string) => {
+    await page.getByTestId("touch-enter-focus").tap();
+    await nextFrame(page);
+    const view = () => board.evaluate(({ dataset }) => [
+      dataset.userZoom, dataset.panX, dataset.panY,
+    ]);
+    const before = await view();
+    await pinch();
+    await nextFrame(page);
+    expect(await view()).toEqual(before);
+    await page.getByTestId("touch-exit-focus").tap();
+    await expect(lockButton).toHaveAttribute("aria-pressed", priorLock);
+    await nextFrame(page);
+  };
+  await checkFocus("true");
+
   const lockedZoom = (await board.getAttribute("data-user-zoom"))!;
   await pinch();
   await expect(board).toHaveAttribute("data-user-zoom", lockedZoom);
@@ -85,6 +101,7 @@ test("locked view blocks pinch zoom and after unlocking zoom works, selection an
   // Unlock the view; pinch must zoom again without touching the selection.
   await lockButton.tap({ timeout: 3000 });
   await expect(lockButton).toHaveAttribute("aria-pressed", "false");
+  await checkFocus("false");
   await pinch();
   await expect(board).not.toHaveAttribute("data-user-zoom", lockedZoom, {
     timeout: 2000,
