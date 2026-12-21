@@ -73,7 +73,6 @@ export const SHORTCUT_SECTIONS: HelpSection[] = [
     title: 'Steps & Playback',
     items: [
       { id: 'prev-next-step', key: '←/→', description: 'Prev/Next Step' },
-      { id: 'play-pause', key: 'Space', description: 'Play/Pause' },
       { id: 'new-step', key: 'N', description: 'New Step' },
       { id: 'delete-step', key: 'X', description: 'Delete Step' },
     ],

@@ -223,7 +223,6 @@ const StepsDemo = () => {
       </div>
       {/* Playback controls */}
       <div className="mt-2 flex items-center gap-2 text-[10px] text-muted">
-        <span className="rounded bg-surface2 px-1.5 py-0.5 font-mono">Space</span>
         <span>{t('tutorial.demos.play')}</span>
         <span className="text-border">|</span>
         <span className="rounded bg-surface2 px-1.5 py-0.5 font-mono">N</span>

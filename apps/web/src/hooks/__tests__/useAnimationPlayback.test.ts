@@ -1,9 +1,64 @@
 /**
  * Tests for useAnimationPlayback
  */
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-import { easeInOutCubic } from '../useAnimationPlayback';
+import { easeInOutCubic, useAnimationPlayback } from '../useAnimationPlayback';
+
+// Minimal hook harness: the hook only uses useEffect + useRef, so mocking
+// those two hooks lets us render it in the node test environment and run the
+// effect when its dependencies change.
+const hookHarness = vi.hoisted(() => {
+  type Effect = { fn: () => void | (() => void); deps?: unknown[] };
+  let refs: Array<{ current: unknown }> = [];
+  let refIndex = 0;
+  let pending: Effect | null = null;
+  let prevDeps: unknown[] | undefined;
+  let cleanup: (() => void) | undefined;
+  let mounted = false;
+
+  return {
+    reset() {
+      refs = [];
+      refIndex = 0;
+      pending = null;
+      prevDeps = undefined;
+      cleanup = undefined;
+      mounted = false;
+    },
+    useRef<T>(initial: T): { current: T } {
+      const index = refIndex++;
+      if (!refs[index]) refs[index] = { current: initial };
+      return refs[index] as { current: T };
+    },
+    useEffect(fn: () => void | (() => void), deps?: unknown[]) {
+      pending = { fn, deps };
+    },
+    render(hook: () => void) {
+      refIndex = 0;
+      pending = null;
+      hook();
+      const effect = pending;
+      if (!effect) return;
+      const depsChanged =
+        !mounted ||
+        !prevDeps ||
+        !effect.deps ||
+        effect.deps.length !== prevDeps.length ||
+        effect.deps.some((dep, index) => !Object.is(dep, prevDeps![index]));
+      if (!depsChanged) return;
+      cleanup?.();
+      prevDeps = effect.deps;
+      mounted = true;
+      cleanup = effect.fn() ?? undefined;
+    },
+  };
+});
+
+vi.mock('react', () => ({
+  useEffect: hookHarness.useEffect,
+  useRef: hookHarness.useRef,
+}));
 
 describe('easeInOutCubic', () => {
   it('should return 0 for t=0', () => {
@@ -86,5 +141,81 @@ describe('Animation playback logic', () => {
     }
     expect(onPause).toHaveBeenCalled();
     expect(onSetProgress).toHaveBeenCalledWith(0);
+  });
+});
+
+describe('useAnimationPlayback - starting on the last step', () => {
+  const createPlayback = (initial: { currentStepIndex: number; stepsCount: number }) => {
+    const state = {
+      isPlaying: false,
+      isLooping: false,
+      stepDurationSec: 1,
+      ...initial,
+    };
+    const callbacks = {
+      onSetProgress: vi.fn(),
+      onNextStep: vi.fn(),
+      onGoToStep: vi.fn(),
+      onPause: vi.fn(),
+    };
+    const getCurrentStepIndex = () => state.currentStepIndex;
+    const getStepsCount = () => state.stepsCount;
+    const render = () =>
+      hookHarness.render(() =>
+        useAnimationPlayback({
+          isPlaying: state.isPlaying,
+          isLooping: state.isLooping,
+          stepDurationSec: state.stepDurationSec,
+          getCurrentStepIndex,
+          getStepsCount,
+          ...callbacks,
+        })
+      );
+    return { state, callbacks, render };
+  };
+
+  beforeEach(() => {
+    hookHarness.reset();
+    vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('calls onGoToStep(0) when playback starts on the last of 3 steps', () => {
+    const { state, callbacks, render } = createPlayback({ currentStepIndex: 2, stepsCount: 3 });
+
+    render();
+    state.isPlaying = true;
+    render();
+
+    expect(callbacks.onGoToStep).toHaveBeenCalledWith(0);
+    expect(callbacks.onGoToStep).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not restart when playback starts on the middle step', () => {
+    const { state, callbacks, render } = createPlayback({ currentStepIndex: 1, stepsCount: 3 });
+
+    render();
+    state.isPlaying = true;
+    render();
+
+    expect(callbacks.onGoToStep).not.toHaveBeenCalled();
+  });
+
+  it('does not restart when stepDurationSec changes while playing the last step', () => {
+    const { state, callbacks, render } = createPlayback({ currentStepIndex: 2, stepsCount: 3 });
+
+    render();
+    state.isPlaying = true;
+    render();
+    expect(callbacks.onGoToStep).toHaveBeenCalledTimes(1);
+
+    state.stepDurationSec = 2;
+    render();
+
+    expect(callbacks.onGoToStep).toHaveBeenCalledTimes(1);
   });
 });

@@ -6,7 +6,7 @@
  * Pure hook with no store imports - caller provides all state and callbacks.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { ANIMATION_ENABLED } from '../config/featureFlags';
 
 /**
@@ -41,6 +41,10 @@ export function useAnimationPlayback(opts: UseAnimationPlaybackOptions): void {
     onPause,
   } = opts;
 
+  // Track playback transitions so speed/loop changes mid-playback do not
+  // look like a fresh start.
+  const wasPlayingRef = useRef(false);
+
   useEffect(() => {
     // Twardy guard MVP: gdy moduł animacji jest wyłączony, pętla RAF
     // ani onSetProgress nie uruchamiają się wcale (K3).
@@ -48,6 +52,7 @@ export function useAnimationPlayback(opts: UseAnimationPlaybackOptions): void {
 
     // If not playing, reset progress and exit
     if (!isPlaying) {
+      wasPlayingRef.current = false;
       onSetProgress(0);
       return;
     }
@@ -58,6 +63,15 @@ export function useAnimationPlayback(opts: UseAnimationPlaybackOptions): void {
       onPause();
       onSetProgress(0);
       return;
+    }
+
+    const justStarted = !wasPlayingRef.current;
+    wasPlayingRef.current = true;
+
+    // Playback started on the last step: restart from the first step so the
+    // play button visibly does something.
+    if (justStarted && getCurrentStepIndex() >= stepsCount - 1) {
+      onGoToStep(0);
     }
     
     let startTime: number | null = null;
