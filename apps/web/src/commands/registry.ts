@@ -12,6 +12,7 @@
 
 import { useBoardStore } from '../store';
 import { useUIStore } from '../store/useUIStore';
+import { usePlaybackStore } from '../store/usePlaybackStore';
 import type { CommandRegistry } from './types';
 import { createBoardCommands } from './board';
 
@@ -32,9 +33,8 @@ export function createCommandRegistry(): CommandRegistry {
       play: () => useUIStore.getState().play(),
       pause: () => useUIStore.getState().pause(),
       stop: () => {
-        const ui = useUIStore.getState();
-        ui.pause();
-        ui.setAnimationProgress(0);
+        useUIStore.getState().pause();
+        usePlaybackStore.getState().setAnimationProgress(0);
       },
     },
     

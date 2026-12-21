@@ -84,7 +84,7 @@ test("an active drawing tool cannot add arrows during playback", async ({
   await page.keyboard.press("ArrowLeft");
   await expect(board).toHaveAttribute("data-step-index", "0");
   await page.keyboard.press("a");
-  await page.getByTitle("Odtwórz (Space)").tap();
+  await page.getByTitle("Odtwórz", { exact: true }).tap();
   await expect(board).toHaveAttribute("data-playing", "true");
   const input = await page.context().newCDPSession(page);
   await input.send("Input.dispatchTouchEvent", {

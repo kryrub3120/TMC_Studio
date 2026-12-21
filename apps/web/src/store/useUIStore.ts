@@ -159,9 +159,6 @@ interface UIState {
   isLooping: boolean;
   stepDuration: number;
   
-  // Animation state (0 = at currentStep, 1 = at nextStep)
-  animationProgress: number;
-  
   // Online/offline state (PR-L5-MINI)
   isOnline: boolean;
   lastSaveFailureAt: number | null;
@@ -265,7 +262,6 @@ interface UIState {
   pause: () => void;
   toggleLoop: () => void;
   setStepDuration: (duration: number) => void;
-  setAnimationProgress: (progress: number) => void;
   
   // Actions - Online/offline (PR-L5-MINI)
   setOnline: (online: boolean) => void;
@@ -451,7 +447,6 @@ export const useUIStore = create<UIState>()(
       isPlaying: false,
       isLooping: false,
       stepDuration: 0.8,
-      animationProgress: 0,
       isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
       lastSaveFailureAt: null,
       projectSaveStatus: 'saved',
@@ -737,14 +732,13 @@ export const useUIStore = create<UIState>()(
       setViewportLock: (locked) => set({ viewportLocked: locked }),
       
       // Playback actions
-      play: () => set({ isPlaying: true, animationProgress: 0 }),
+      play: () => set({ isPlaying: true }),
       pause: () => set({ isPlaying: false }),
       toggleLoop: () => set((s) => ({ isLooping: !s.isLooping })),
       setStepDuration: (duration) => {
         set({ stepDuration: Math.max(0.1, Math.min(5, duration)) });
         queueSync({ stepDuration: Math.max(0.1, Math.min(5, duration)) });
       },
-      setAnimationProgress: (progress) => set({ animationProgress: Math.max(0, Math.min(1, progress)) }),
       
       // Online/offline actions (PR-L5-MINI)
       setOnline: (online) => {

@@ -24,6 +24,11 @@ export interface BoardElementBase {
   zIndex?: number; // Optional for backward compatibility - PR-UX-2
   /** Optional element lock. Missing/false means the element is editable/movable. */
   locked?: boolean;
+  /**
+   * How the element travels INTO this step: points between its place in the
+   * previous step and `position`. Missing = a straight line.
+   */
+  motionPath?: Position[];
 }
 
 /** Player element on the board */

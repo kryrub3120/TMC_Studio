@@ -82,6 +82,9 @@ export interface CanvasAdapterProps {
   onStageMouseUp: () => void;
   onStageDblClick?: (e: any) => void;
   onContextMenu: (e: Konva.KonvaEventObject<PointerEvent>) => void;
+  /** Element drags as they bubble to the stage (mouse, finger or pencil). */
+  onStageDragStart?: (e: Konva.KonvaEventObject<DragEvent>) => void;
+  onStageDragMove?: (e: Konva.KonvaEventObject<DragEvent>) => void;
   
   // Element event handlers
   onElementSelect: (id: string, addToSelection: boolean) => void;
@@ -150,6 +153,8 @@ export function CanvasAdapter(props: CanvasAdapterProps) {
     onStageMouseUp,
     onStageDblClick,
     onContextMenu,
+    onStageDragStart,
+    onStageDragMove,
     onElementSelect,
     onElementDragEnd,
     onElementDragStart,
@@ -207,6 +212,8 @@ export function CanvasAdapter(props: CanvasAdapterProps) {
       onDblClick={onStageDblClick}
       onDblTap={onStageDblClick}
       onContextMenu={onContextMenu}
+      onDragStart={onStageDragStart}
+      onDragMove={onStageDragMove}
     >
       <CanvasElements
         canvasWidth={canvasWidth}

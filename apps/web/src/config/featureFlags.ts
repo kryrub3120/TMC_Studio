@@ -39,3 +39,11 @@ function parseFlag(value: string | boolean | undefined): boolean {
 export const ANIMATION_ENABLED: boolean = import.meta.env.VITE_ANIMATION_ENABLED === undefined
   ? true
   : parseFlag(import.meta.env.VITE_ANIMATION_ENABLED);
+
+/**
+ * Quick animation (drag = recorded run, 2.5D playback, MP4).
+ *
+ * Off until the whole mode is complete. The flag only gates CREATING the new
+ * data; documents that already contain motion paths always play correctly.
+ */
+export const QUICK_ANIMATION_ENABLED: boolean = parseFlag(import.meta.env.VITE_QUICK_ANIMATION);

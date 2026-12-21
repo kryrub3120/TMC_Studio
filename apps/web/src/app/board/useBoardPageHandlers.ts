@@ -47,7 +47,8 @@ export interface BoardPageHandlersInput {
   pasteClipboard: () => void;
   updateSelectedElement: (updates: Partial<PlayerElementType>) => void;
   updateTextContent: (id: string, content: string) => void;
-  moveElementById: (id: string, position: Position) => void;
+  commitElementDrag: (id: string, position: Position, trail?: readonly Position[]) => void;
+  takeDragTrail?: (id: string) => Position[];
   pushHistory: () => void;
   undo: () => void;
   redo: () => void;
@@ -121,7 +122,8 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
     pasteClipboard,
     updateSelectedElement,
     updateTextContent,
-    moveElementById,
+    commitElementDrag,
+    takeDragTrail,
     pushHistory,
     undo,
     redo,
@@ -197,10 +199,9 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
   // cmdRegistry.history.commitUserAction once the new canvas path is active.
   const handleElementDragEnd = useCallback(
     (id: string, position: Position) => {
-      moveElementById(id, position);
-      pushHistory();
+      commitElementDrag(id, position, takeDragTrail?.(id));
     },
-    [moveElementById, pushHistory]
+    [commitElementDrag, takeDragTrail]
   );
 
   // Update element handler

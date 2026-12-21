@@ -11,6 +11,9 @@ export * from './board.js';
 // Step management
 export * from './step.js';
 
+// Motion paths between steps
+export * from './motionPath.js';
+
 // Serialization
 export * from './serialization.js';
 
@@ -19,3 +22,6 @@ export * from './colorUtils.js';
 
 // Validation before cloud save
 export * from './validation.js';
+
+// Formation transitions (animation)
+export * from './formationTransition.js';

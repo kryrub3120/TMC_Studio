@@ -169,21 +169,21 @@ test.describe('Step operations', () => {
     await expectSteps(page, 3, 0);
 
     const viewport = boardViewport(page);
-    await page.getByTitle('Odtwórz (Space)').click();
+    await page.getByTitle('Odtwórz', { exact: true }).click();
     await expect(viewport).toHaveAttribute('data-playing', 'true');
     await expect(viewport).toHaveAttribute('data-step-index', '1');
-    await page.getByTitle('Pauza (Space)').click();
+    await page.getByTitle('Pauza', { exact: true }).click();
     await expect(viewport).toHaveAttribute('data-playing', 'false');
     const pausedAt = await viewport.getAttribute('data-step-index');
     await page.waitForTimeout(1500);
     await expect(viewport).toHaveAttribute('data-step-index', pausedAt ?? '1');
 
     await page.getByTitle('Pętla (L)').click();
-    await page.getByTitle('Odtwórz (Space)').click();
+    await page.getByTitle('Odtwórz', { exact: true }).click();
     await expect(viewport).toHaveAttribute('data-step-index', '2');
     await expect(viewport).toHaveAttribute('data-step-index', '0', { timeout: 15_000 });
     await expect(viewport).toHaveAttribute('data-playing', 'true');
-    await page.getByTitle('Pauza (Space)').click();
+    await page.getByTitle('Pauza', { exact: true }).click();
     await expect(viewport).toHaveAttribute('data-playing', 'false');
   });
 
@@ -197,7 +197,7 @@ test.describe('Step operations', () => {
 
     /** Milliseconds from Play until the board shows step 2. */
     const timeToNextStep = async () => {
-      await page.getByTitle('Odtwórz (Space)').click();
+      await page.getByTitle('Odtwórz', { exact: true }).click();
       const start = Date.now();
       await expect(viewport).toHaveAttribute('data-step-index', '1', { timeout: 5000 });
       const elapsed = Date.now() - start;

@@ -36,6 +36,8 @@ import { TextAlignToolbar } from './TextAlignToolbar';
 import { CanvasContextMenuOverlay, FocusModeExitBar } from './BoardOverlays';
 import { useBoardPageState, type BoardPageProps } from '../routes/useBoardPageState';
 import { useBoardPageHandlers } from './useBoardPageHandlers';
+import { useDragTrail } from '../../hooks/useDragTrail';
+import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useAnimationPlayback, useInterpolation, useStageEventHandlers, useContextMenuHandler } from './useBoardPageEffects';
 import { useViewportSync } from '../../hooks/useViewportSync';
 import { hasCoarsePointer, shouldShowTutorial } from './tutorialVisibility';
@@ -66,6 +68,7 @@ export function BoardPage(props: BoardPageProps) {
 
   // State hook
   const state = useBoardPageState(props);
+  const isExportingAnimation = usePlaybackStore((s) => s.isExporting);
   const touchFocus = state.focusMode && hasCoarsePointer();
 
   // Board (pitch) selection from the TopBar dropdown. Switching a board resets
@@ -103,8 +106,10 @@ export function BoardPage(props: BoardPageProps) {
   }, [state.elements.length]);
   
   // Handlers hook
+  const dragTrail = useDragTrail();
   const handlers = useBoardPageHandlers({
     ...state,
+    takeDragTrail: dragTrail.take,
     handleExportPNG: state.exportController.exportPNG,
     handleExportAllSteps: state.exportController.exportAllSteps,
     handleExportGIF: state.exportController.exportGIF,
@@ -118,7 +123,7 @@ export function BoardPage(props: BoardPageProps) {
 
   // Animation playback
   useAnimationPlayback({
-    isPlaying: state.isPlaying,
+    isPlaying: state.isPlaying && !isExportingAnimation,
     isLooping: state.isLooping,
     stepDuration: state.stepDuration,
     stepsCount: state.stepsData.length,
@@ -134,6 +139,7 @@ export function BoardPage(props: BoardPageProps) {
     progress01: state.animationProgress,
     currentStepIndex: state.currentStepIndex,
     steps: state.boardDoc.steps,
+    currentElements: state.elements,
   });
 
   // Stage event handlers
@@ -467,6 +473,8 @@ export function BoardPage(props: BoardPageProps) {
             onElementSelect={handlers.handleElementSelect}
             onElementDragEnd={handlers.handleElementDragEnd}
             onElementDragStart={(id, mouseX, mouseY) => state.canvasEventsController.startMultiDrag(id, mouseX ?? 0, mouseY ?? 0)}
+            onStageDragStart={dragTrail.start}
+            onStageDragMove={dragTrail.move}
             onResizeZone={state.resizeZone}
             onUpdateZonePoints={state.updateZonePoints}
             onRotateEquipment={(id, delta) => {

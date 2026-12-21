@@ -6,8 +6,9 @@
  */
 
 import { useMemo, useCallback } from 'react';
-import { hasPosition, isZoneElement, isArrowElement } from '@tmc/core';
+import { hasPosition, isZoneElement, isArrowElement, isBallElement, positionAlongPath } from '@tmc/core';
 import type { BoardElement } from '@tmc/core';
+import { ballCarrier } from '../store/slices/elementDrag';
 
 /**
  * Options for animation interpolation
@@ -17,6 +18,8 @@ export interface UseAnimationInterpolationOptions<TStepElements> {
   progress01: number; // 0..1
   currentStepIndex: number;
   steps: Array<{ elements: TStepElements }>;
+  /** Live canvas of the current step; `steps` can lag behind the last edit. */
+  currentElements?: BoardElement[];
 }
 
 /**
@@ -70,7 +73,33 @@ export function interpolatePosition(
 ): Point {
   const nextEl = findNext(nextStepElements, elementId);
   if (!nextEl || !hasPosition(nextEl as never)) return currentPos;
-  return lerpPoint(currentPos, (nextEl as { position: Point }).position, progress01);
+  const { position, motionPath } = nextEl as { position: Point; motionPath?: Point[] };
+  return positionAlongPath(currentPos, motionPath, position, progress01);
+}
+
+/**
+ * A ball at the feet of the same player in both steps runs with that player,
+ * bends included. Null for anything else.
+ */
+export function interpolateCarriedBall(
+  current: readonly BoardElement[],
+  next: readonly BoardElement[] | null,
+  elementId: string,
+  currentPos: Point,
+  progress01: number,
+): Point | null {
+  const ball = next?.find((e) => e.id === elementId);
+  if (!next || !ball || !isBallElement(ball) || ball.motionPath) return null;
+  const from = ballCarrier(current, currentPos);
+  const to = from && ballCarrier(next, ball.position);
+  if (!from || !to || from.id !== to.id || !hasPosition(from) || !hasPosition(to)) return null;
+  const feet = interpolatePosition(next as unknown[], from.id, from.position, progress01);
+  const offset = lerpPoint(
+    { x: currentPos.x - from.position.x, y: currentPos.y - from.position.y },
+    { x: ball.position.x - to.position.x, y: ball.position.y - to.position.y },
+    progress01,
+  );
+  return { x: feet.x + offset.x, y: feet.y + offset.y };
 }
 
 /** Zone position and size `progress01` of the way to the next step. */
@@ -140,7 +169,7 @@ export function arrivingElements<T extends { id: string }>(current: readonly T[]
 export function useAnimationInterpolation(
   opts: UseAnimationInterpolationOptions<any>
 ): UseAnimationInterpolationResult {
-  const { isPlaying, progress01, currentStepIndex, steps } = opts;
+  const { isPlaying, progress01, currentStepIndex, steps, currentElements } = opts;
 
   // Compute next step elements
   const nextStepElements = useMemo(() => {
@@ -151,7 +180,7 @@ export function useAnimationInterpolation(
 
   const idle = !isPlaying || progress01 === 0 || !nextStepElements;
 
-  const currentStepElements = steps[currentStepIndex]?.elements as Array<{ id: string }> | undefined;
+  const currentStepElements = (currentElements ?? steps[currentStepIndex]?.elements) as BoardElement[] | undefined;
   const currentIds = useMemo(
     () => new Set((currentStepElements ?? []).map((e) => e.id)),
     [currentStepElements]
@@ -174,8 +203,11 @@ export function useAnimationInterpolation(
 
   const getInterpolatedPosition = useCallback(
     (elementId: string, currentPos: Point): Point =>
-      idle ? currentPos : interpolatePosition(nextStepElements, elementId, currentPos, progress01),
-    [idle, progress01, nextStepElements]
+      idle
+        ? currentPos
+        : interpolateCarriedBall(currentStepElements ?? [], nextStepElements, elementId, currentPos, progress01) ??
+          interpolatePosition(nextStepElements, elementId, currentPos, progress01),
+    [idle, progress01, currentStepElements, nextStepElements]
   );
 
   const getInterpolatedZone = useCallback(
