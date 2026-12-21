@@ -332,12 +332,25 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
     };
   }, [handleResizeMouseMove, handleResizeMouseUp]);
 
+  const activeChip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const chip = activeChip.current;
+    const strip = chip?.parentElement;
+    if (!chip || !strip || !window.matchMedia('(pointer: coarse)').matches) return;
+    const bounds = strip.getBoundingClientRect();
+    const item = chip.getBoundingClientRect();
+    if (item.right > bounds.right - 8) strip.scrollLeft += item.right - bounds.right + 8;
+    else if (item.left < bounds.left) strip.scrollLeft -= bounds.left - item.left;
+  }, [currentStepIndex, steps.length, editingIndex, collapsed, hasAnimation, isEmpty]);
+
   const barHeight = collapsed ? COLLAPSED_HEIGHT : height;
 
   return (
     <footer
       data-tour="timeline"
-      className="w-full shrink-0 flex flex-col relative bg-surface border-t border-border shadow-[0_-2px_12px_rgba(0,0,0,0.12)] z-bottombar overflow-hidden"
+      className={`w-full shrink-0 flex flex-col relative bg-surface border-t border-border shadow-[0_-2px_12px_rgba(0,0,0,0.12)] z-bottombar overflow-hidden ${
+        collapsed ? '' : '[@media(pointer:coarse)]:min-h-[68px]'
+      }`}
       style={{ height: barHeight, transition: dragStateRef.current ? 'none' : 'height 0.15s ease-out' }}
     >
       {/* DRAG HANDLE — top edge, drag to resize the bar's height */}
@@ -369,7 +382,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
         <button
           onClick={onUndo}
           disabled={!canUndo}
-          className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center justify-center shrink-0 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:h-11"
           title={t('smartBottom.undo')}
         >
           <UndoIcon className="w-4 h-4" />
@@ -377,7 +390,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
         <button
           onClick={onRedo}
           disabled={!canRedo}
-          className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center justify-center shrink-0 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:h-11"
           title={t('smartBottom.redo')}
         >
           <RedoIcon className="w-4 h-4" />
@@ -461,11 +474,12 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
             <div className="w-px h-6 bg-border mx-1 shrink-0" />
 
             {/* Step chips (scrollable) */}
-            <div className="flex items-center gap-1.5 overflow-x-auto flex-1 justify-center min-w-0" onWheel={scrollHorizontalStrip}>
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-1 justify-center [@media(pointer:coarse)]:justify-start [@media(pointer:coarse)]:pr-2 min-w-0" onWheel={scrollHorizontalStrip}>
               {steps.map((step, index) => (
                 <div
                   key={step.id}
-                  className={`group relative flex-shrink-0 rounded-full transition-shadow ${
+                  ref={index === currentStepIndex ? activeChip : undefined}
+                  className={`group relative flex flex-shrink-0 items-center rounded-full transition-shadow ${
                     dropIndex === index && dragIndex !== null && dragIndex !== index ? 'ring-2 ring-accent' : ''
                   } ${dragIndex === index ? 'opacity-50' : ''}`}
                   draggable={!!onMoveStep && editingIndex === null && steps.length > 1}
@@ -499,26 +513,30 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                       onDoubleClick={() => handleDoubleClick(index, step.label)}
                       onKeyDown={(e) => handleChipKeyDown(e, index)}
                       title={onMoveStep && steps.length > 1 ? t('bottomSteps.moveHint') : t('bottomSteps.rename')}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all duration-fast
+                      className={`px-2.5 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:transition-colors rounded-full text-[11px] font-medium transition-all duration-fast
                         ${index === currentStepIndex ? 'bg-accent text-white shadow-sm' : 'bg-surface2 text-muted hover:text-text hover:bg-border'}
-                        ${onDuplicateStep ? 'pr-10 group-hover:pr-11' : onRenameStep ? 'pr-6 group-hover:pr-7' : ''}`}>
+                        ${onDuplicateStep ? '[@media(pointer:fine)]:pr-10 [@media(pointer:fine)]:group-hover:pr-11' : onRenameStep ? '[@media(pointer:fine)]:pr-6 [@media(pointer:fine)]:group-hover:pr-7' : ''}`}>
                       {step.label || t('bottomSteps.defaultName', { number: index + 1 })}
                     </button>
                   )}
                   {editingIndex !== index && (
-                    <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-fast">
+                    <div className={`absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-opacity duration-fast ${
+                      index === currentStepIndex
+                        ? '[@media(pointer:coarse)]:static [@media(pointer:coarse)]:translate-y-0 [@media(pointer:coarse)]:opacity-100 [@media(pointer:coarse)]:pointer-events-auto'
+                        : '[@media(pointer:coarse)]:hidden'
+                    }`}>
                       {onDuplicateStep && (
                         <button onClick={(e) => { e.stopPropagation(); onDuplicateStep(index); }}
                           title={t('bottomSteps.duplicate')} aria-label={t('bottomSteps.duplicate')}
-                          className="w-3.5 h-3.5 rounded-full flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10">
-                          <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
+                          className="w-3.5 h-3.5 shrink-0 rounded-full flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:h-11">
+                          <svg className="w-2.5 h-2.5 [@media(pointer:coarse)]:w-4 [@media(pointer:coarse)]:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
                         </button>
                       )}
                       {steps.length > 1 && (
                         <button onClick={(e) => { e.stopPropagation(); onDeleteStep?.(index); }}
                           title={t('bottomSteps.delete')} aria-label={t('bottomSteps.delete')}
-                          className="w-3.5 h-3.5 rounded-full flex items-center justify-center text-muted hover:text-red-400 hover:bg-red-500/10">
-                          <svg className="w-2 h-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                          className="w-3.5 h-3.5 shrink-0 rounded-full flex items-center justify-center text-muted hover:text-red-400 hover:bg-red-500/10 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:h-11">
+                          <svg className="w-2 h-2 [@media(pointer:coarse)]:w-4 [@media(pointer:coarse)]:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                         </button>
                       )}
                     </div>
