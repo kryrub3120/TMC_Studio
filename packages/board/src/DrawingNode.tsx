@@ -9,6 +9,7 @@ import type { DrawingElement } from '@tmc/core';
 export interface DrawingNodeProps {
   drawing: DrawingElement;
   isSelected?: boolean;
+  touchScale?: number;
   onSelect?: (id: string, addToSelection: boolean) => void;
 }
 
@@ -17,6 +18,7 @@ export const DrawingNode: React.FC<DrawingNodeProps> = ({
   drawing,
   isSelected = false,
   onSelect,
+  touchScale,
 }) => {
   const { id, drawingType, points, color, strokeWidth, opacity } = drawing;
 
@@ -54,8 +56,8 @@ export const DrawingNode: React.FC<DrawingNodeProps> = ({
           onSelect(id, false);
         }
       }}
-      // Cursor
-      // hitStrokeWidth={Math.max(strokeWidth * 2, 10)} // Easier to select thin lines
+      // A wider hit path leaves the actual stroke and export unchanged.
+      hitStrokeWidth={touchScale ? Math.max(effectiveStrokeWidth, 28 / touchScale) : 'auto'}
     />
   );
 };

@@ -15,6 +15,7 @@ type Props = {
   width: number;
   height: number;
   close: () => void;
+  selectInkAt: (x: number, y: number) => boolean;
 };
 type Stroke = {
   id: number;
@@ -24,7 +25,7 @@ type Stroke = {
   y: number;
 };
 
-export function TouchInk({ pan, scale, width, height, close }: Props) {
+export function TouchInk({ pan, scale, width, height, close, selectInkAt }: Props) {
   const { language } = useTranslation();
   const words = copy[language];
   const [penOnly, setPenOnly] = useState(false);
@@ -109,6 +110,9 @@ export function TouchInk({ pan, scale, width, height, close }: Props) {
           if (!current || current.id !== e.pointerId) return;
           append(e.currentTarget, e.nativeEvent);
           clear(e.currentTarget);
+          const [sx, sy] = current.points;
+          const tiny = current.points.every((v, i) => Math.abs(v - (i % 2 ? sy : sx)) * scale < 5);
+          if (tiny && selectInkAt(current.x, current.y)) return;
           if (current.points.length >= 4)
             useBoardStore.getState().finishFreehandDrawing({
               points: compactStroke(current.points, scale),

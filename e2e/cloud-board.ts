@@ -84,9 +84,12 @@ export function saveStatus(page: Page) {
 }
 
 /** Open the board and wait until it can take keyboard input. */
-export async function openBoard(page: Page): Promise<void> {
+export async function openBoard(page: Page, mode: 'editor' | 'default' = 'editor'): Promise<void> {
   await page.goto('/board');
   await expect(boardViewport(page)).toBeVisible();
+  // Existing editor workflows exercise the full toolbar and cloud badge.
+  const exit = page.getByTestId('touch-exit-focus');
+  if (mode === 'editor' && await exit.isVisible()) await exit.tap();
   await page.keyboard.press('Escape');
 }
 

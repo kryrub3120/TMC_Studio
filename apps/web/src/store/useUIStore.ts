@@ -410,7 +410,10 @@ export const useUIStore = create<UIState>()(
       // Initial state
       theme: 'dark',
       themeMode: 'dark',
-      focusMode: false,
+      // Start tablets on the pitch. Manual exit lasts for this session, including rotation.
+      focusMode: typeof window !== 'undefined' && !!window.matchMedia?.(
+        '(pointer: coarse) and (min-width: 700px) and (min-height: 550px)'
+      ).matches,
       isPrintMode: false, // Print mode is UI-only, not persisted
       inspectorOpen: getInitialInspectorState(),
       inspectorActiveTab: 'props',

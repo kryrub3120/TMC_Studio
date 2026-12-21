@@ -2,6 +2,16 @@
 
 Trener ma ustawić dwóch zawodników, piłkę, podanie i ruch, poprawić kierunek i cofnąć ostatnią zmianę bez klawiatury i szukania narzędzi na brzegu ekranu. Podczas testu mierzymy czas, liczbę błędnych gestów i koniecznych powrotów do paska. Powtarzamy w pionie, poziomie i przy linii bocznej.
 
+## Tryb Focus na tablecie
+
+Przy starcie z głównym wskaźnikiem dotykowym i oknem co najmniej 700 × 550 px tablica otwiera się w Focus. Odblokowanie działa do przeładowania strony. Obrót ekranu zachowuje wybór trenera.
+
+- Znak zapytania u góry po lewej otwiera ściągę gestów. Na dole są Cofnij i Ponów.
+- Stuknij „Skład · Formacje” albo przeciągnij ten przycisk w górę. Wybierz drużynę, zawodnika z kadry lub zapisanego ustawienia i miejsce na boisku. Całe ustawienie lub formacja zastępuje zawodników wybranej drużyny po potwierdzeniu. Blokada zawodnika chroni przed taką zamianą.
+- „Wyczyść tablicę” na dole panelu wymaga potwierdzenia. Usuwa odblokowane elementy bieżącego kroku. Sprawdź Cofnij, Ponów i zachowanie innych kroków.
+- Stuknij kreskę również podczas rysowania, użyj czerwonego kosza i cofnij. Sprawdź cienką linię i marker.
+- Stuknij dwa razy zawodnika z wachlarzem, wybierz „Więcej”, potem „Ukryj wizję”. Sprawdź po zapisie i ponownym otwarciu.
+
 ## Audyt i pierwszy prototyp
 
 BoardCanvasSection otacza aktywny CanvasAdapter. Konva rozpoznaje tap i drag zawodnika. PlayerNode otwiera szybką edycję numeru tylko przy dwukliku myszą. Dotychczas useTouchGestures równocześnie wywoływał dopasowanie widoku już przy drugim kontakcie. Zostawiamy dopasowanie przyciskiem. Pan liczymy od początkowego środka obu palców, bo wcześniejsze dodawanie ostatniego przyrostu do pozycji początkowej gubiło część ruchu.

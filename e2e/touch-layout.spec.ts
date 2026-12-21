@@ -33,6 +33,7 @@ for (const [lang, label] of [
     await page.setViewportSize({ width: 834, height: 1194 });
     await useCloudUser(page, "dev-e2e-layout");
     await page.goto("/board?lang=" + lang);
+    await page.getByTestId("touch-exit-focus").tap();
     const board = boardViewport(page);
     await expect(board).not.toHaveAttribute("data-pan-x", "0.00");
     await expect(board).toBeVisible();

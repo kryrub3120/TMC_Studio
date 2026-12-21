@@ -15,6 +15,7 @@ import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRe
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings } from '@tmc/core';
+import { CoachDock } from './CoachDock';
 import { SelectionTrash } from './SelectionTrash';
 import { TouchTools } from './TouchTools';
 import { CanvasShell } from '../../components/CanvasShell';
@@ -28,6 +29,8 @@ import { zoomToCursorPan, clampPanOffset, centerPanOffset } from '../../utils/vi
 import { useTouchGestures } from '../../hooks/useTouchGestures';
 
 export interface BoardCanvasSectionProps {
+  coachPro: boolean;
+  onManageSquad: () => void;
   // Canvas config
   stageRef: React.RefObject<Konva.Stage>;
   canvasWidth: number;
@@ -646,6 +649,14 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const origin = menuPlayer?.position ?? (typeof touchTarget === 'object' ? touchTarget : undefined);
   const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
+  function selectInkAt(x: number, y: number) {
+    const nodeId = stageRef.current?.getIntersection({ x, y })?.id();
+    const drawing = elements.find((el) => el.type === 'drawing' && 'drawing-' + el.id === nodeId);
+    if (!drawing) return false;
+    onElementSelect(drawing.id, false);
+    setTouchTarget(undefined);
+    return true;
+  }
   function changeFocusZoom(step: number) {
     const next = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom + step));
     const x = containerSize.width / 2;
@@ -865,6 +876,10 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           />
         )}
       </CanvasShell>
+      {touchFocus && editable && (!origin || !!player) && (
+        <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
+          pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
+      )}
       {touchFocus && !isPrintMode && (
         <div data-touch-layer="" data-testid="focus-zoom"
           className="absolute bottom-4 right-4 z-20 flex items-center rounded-full border border-white/25 bg-slate-950/95 text-white shadow-lg"
@@ -883,7 +898,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           touch={singleTap} close={() => setTouchTarget(undefined)} />
       )}
       {editable&&origin&&<div data-touch-layer="" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>
-      <TouchTools extended={extended} key={player?.id??'field'} origin={origin} player={player} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={()=>setTouchTarget(undefined)}/>
+      <TouchTools selectInkAt={selectInkAt} extended={extended} key={player?.id??'field'} origin={origin} player={player} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={()=>setTouchTarget(undefined)}/>
       </div>}
     </div>
   );

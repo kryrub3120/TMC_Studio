@@ -419,6 +419,8 @@ export function BoardPage(props: BoardPageProps) {
         {/* Canvas area */}
       <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative">
           <BoardCanvasSection
+            coachPro={state.authIsPro}
+            onManageSquad={() => onOpenSettingsModal('squad')}
             stageRef={state.stageRef}
             canvasWidth={state.canvasWidth}
             canvasHeight={state.canvasHeight}
