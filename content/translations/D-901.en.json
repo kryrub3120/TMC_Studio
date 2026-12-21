@@ -1,0 +1,59 @@
+{
+  "code": "D-901",
+  "locale": "en",
+  "title": "Sample: Opponent’s goal kick – press to one side",
+  "summary": "Let the goalkeeper play short, cut off the other side and win the ball by the touchline.",
+  "description": "1) The goalkeeper plays to their 5. Our 9 runs in a curve and cuts off the pass to the other side. 2) The ball goes to the full-back. Our 11 presses, 10 closes the pass inside. 3) The full-back looks for their 8. Our 10 wins the ball and the back line steps up.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "The goalkeeper plays to their 5. Our 9 runs in a curve and cuts off the pass to the other side."
+    },
+    {
+      "n": 2,
+      "body": "The ball goes to the full-back. Our 11 presses, 10 closes the pass inside."
+    },
+    {
+      "n": 3,
+      "body": "The full-back looks for their 8. Our 10 wins the ball and the back line steps up."
+    }
+  ],
+  "setup": "9 – cuts off the other side; 11 – presses the full-back; 10 – closes the pass inside; 1 – high, ready for the long ball",
+  "roles": [
+    {
+      "no": "9",
+      "task": "cuts off the other side"
+    },
+    {
+      "no": "11",
+      "task": "presses the full-back"
+    },
+    {
+      "no": "10",
+      "task": "closes the pass inside"
+    },
+    {
+      "no": "1",
+      "task": "high, ready for the long ball"
+    }
+  ],
+  "signal": "The goalkeeper’s first pass to a centre-back",
+  "safety": "4 and 5 watch the striker, 1 covers the long ball",
+  "area": "full pitch",
+  "equipment": "bibs in two colours, 6 balls",
+  "duration_note": "4 × 4 min / 1 min rest",
+  "coaching_points": [
+    "run in a curve, not straight",
+    "the whole team shifts while the ball travels"
+  ],
+  "mistakes": [
+    "9 goes too early and opens the centre",
+    "the back line stays deep"
+  ],
+  "easier": [
+    "the opponent always starts to one agreed side"
+  ],
+  "harder": [
+    "the opponent’s goalkeeper may play long"
+  ]
+}

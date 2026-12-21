@@ -17,6 +17,12 @@
       "env": ["VITE_SUPABASE_URL", "VITE_SUPABASE_ANON_KEY", "VITE_SENTRY_DSN"],
       "cache": false
     },
+    "@tmc/defenso#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"],
+      "env": ["VITE_SUPABASE_URL", "VITE_SUPABASE_ANON_KEY", "VITE_SENTRY_DSN"],
+      "cache": false
+    },
     "dev": {
       "cache": false,
       "persistent": true

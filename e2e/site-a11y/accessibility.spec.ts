@@ -24,17 +24,19 @@ test.beforeEach(async ({ page }, { project }) => {
 });
 
 for (const width of [390, 1440]) {
-  for (const language of ['en', 'pl', 'es']) {
+  for (const language of ['en', 'pl', 'es'] as const) {
     test(`axe · ${language} · ${width}px`, async ({ page }, { project }) => {
       const prefix = language === 'en' ? '/' : '/' + language + '/';
       const store = project.name === 'store';
-      const rondo = project.name === 'rondo';
-      const routes = ['', store ? 'pass/' : 'premium/', 'account'];
-      if (!store) routes.push(language === 'es'
-        ? (rondo ? 'rondos/' : 'saques/') + 'ejercicio-4v2/'
-        : language === 'pl'
-        ? (rondo ? 'ronda/' : 'auty/') + 'dziadek-4v2/'
-        : (rondo ? 'rondos/' : 'throw-ins/') + 'classic-4v2/');
+      const routes = store ? ['', 'pass/', 'account']
+        // Defensopedia has no price list; its section page takes that place.
+        : ['', project.name === 'defenso' ? { en: 'phases/high-press/', pl: 'dzialy/obrona-wysoka/', es: 'fases/presion-alta/' }[language] : 'premium/', 'account'];
+      const drills = {
+        rondo: { en: 'rondos/', pl: 'ronda/', es: 'rondos/' },
+        auty: { en: 'throw-ins/', pl: 'auty/', es: 'saques/' },
+        defenso: { en: 'drills/', pl: 'cwiczenia/', es: 'ejercicios/' },
+      }[project.name]?.[language];
+      if (drills) routes.push(drills + { en: 'classic-4v2/', pl: 'dziadek-4v2/', es: 'ejercicio-4v2/' }[language]);
       await page.setViewportSize({ width, height: 900 });
       for (const route of routes) {
         const path = prefix + route;
@@ -98,7 +100,7 @@ for (const width of [390, 1440]) {
       await expect(trigger).toHaveCSS('outline-style', 'solid');
     }
     if (width === 390 && project.name !== 'store') {
-      await page.goto(project.name === 'rondo' ? '/pl/ronda/' : '/pl/strefy/wysoka/');
+      await page.goto({ rondo: '/pl/ronda/', auty: '/pl/strefy/wysoka/', defenso: '/pl/dzialy/obrona-wysoka/' }[project.name]!);
       const filters = page.locator('button[aria-haspopup="dialog"]').first();
       await filters.focus();
       await page.keyboard.press('Enter');

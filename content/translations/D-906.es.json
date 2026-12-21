@@ -1,0 +1,55 @@
+{
+  "code": "D-906",
+  "locale": "es",
+  "title": "Ejemplo: Bloque bajo – la línea de medios delante del área",
+  "summary": "Los cuatro medios presionan el balón delante del área sin abrir el centro.",
+  "description": "1) Pase a su 10. Nuestro 6 salta, el 8 y el 7 se cierran. 2) El balón va a la banda. Nuestro 7 presiona y todo el bloque bascula. 3) El rival busca un pase interior. Nuestro 6 lo intercepta.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "Pase a su 10. Nuestro 6 salta, el 8 y el 7 se cierran."
+    },
+    {
+      "n": 2,
+      "body": "El balón va a la banda. Nuestro 7 presiona y todo el bloque bascula."
+    },
+    {
+      "n": 3,
+      "body": "El rival busca un pase interior. Nuestro 6 lo intercepta."
+    }
+  ],
+  "setup": "6 – salta y vuelve a la línea; 8 – cubre el hueco del 6; 7 – presiona en la banda",
+  "roles": [
+    {
+      "no": "6",
+      "task": "salta y vuelve a la línea"
+    },
+    {
+      "no": "8",
+      "task": "cubre el hueco del 6"
+    },
+    {
+      "no": "7",
+      "task": "presiona en la banda"
+    }
+  ],
+  "signal": "El rival recibe a distancia de tiro",
+  "safety": "siempre tres medios detrás del que salta",
+  "area": "40 × 68 m",
+  "equipment": "petos de dos colores, 6 balones",
+  "duration_note": "6 × 2 min / 1 min de descanso",
+  "coaching_points": [
+    "primero el centro, luego el balón",
+    "pasos cortos ante el rival"
+  ],
+  "mistakes": [
+    "dos saltan al mismo balón",
+    "los medios se meten en la línea defensiva"
+  ],
+  "easier": [
+    "6v6 en un espacio más estrecho"
+  ],
+  "harder": [
+    "el rival puede tirar desde cualquier posición"
+  ]
+}

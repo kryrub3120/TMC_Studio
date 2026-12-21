@@ -1,0 +1,63 @@
+@import '@tmc/site-kit/styles.css';
+@import '@tmc/site-kit/print.css';
+/* Zryw + Razem (Defensopedia): kolory i nagłówki pod <body data-identity="zryw" data-product="defensopedia">. */
+@import '@tmc/site-kit/identity.css';
+
+/* Kolory Defensopedii (fiolet z rodziny Zryw). identity.css nadpisuje akcent pod data-identity;
+   tu zostają odcienie pomocnicze tej strony. */
+:root {
+  --site-accent-soft: #F2ECFE;
+  --site-accent-soft-border: #D9C8FB;
+  /* #B99AFF na #101D26: 7,4:1. */
+  --site-accent-on-dark: #B99AFF;
+  --color-accent: #7A3FF2;
+  --color-accent-hover: #6529D9;
+  /* Tekst akcentu ciemniejszy niż wypełnienie. */
+  --color-accent-text: #5A22C7;
+  --color-accent-ink: #FFFFFF;
+}
+
+.dark {
+  --site-accent-soft: #1C1730;
+  --site-accent-soft-border: #40365C;
+  --color-accent: #B99AFF;
+  --color-accent-hover: #A67BFF;
+  --color-accent-text: #B99AFF;
+  --color-accent-ink: #0B1220;
+}
+
+.defence-hero {
+  background: linear-gradient(var(--site-accent-soft), var(--color-bg));
+}
+
+/* 44 px touch target with a smaller visible disc. */
+.defence-marker {
+  position: absolute;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  transform: translate(-50%, -50%);
+}
+
+.defence-marker > span:first-child {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  background: #6529d9;
+  font-weight: 800;
+}
+
+.defence-marker:hover > span:first-child {
+  color: #101d26;
+  background: #fff;
+}
+
+.defence-marker:focus-visible {
+  outline-color: #fff;
+  outline-offset: -4px;
+}

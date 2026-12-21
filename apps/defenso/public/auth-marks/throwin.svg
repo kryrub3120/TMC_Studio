@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img">
+  <title>Throwinpedia</title>
+  <rect width="32" height="32" rx="6" fill="#101d26"/>
+  <g transform="translate(16 16) scale(0.2527) translate(-52.75 -48.50)"><circle cx="65" cy="13" r="10" fill="#235bea"/><circle cx="48" cy="46" r="10" fill="#fcfcf9"/><path d="M39 17L20 31Q25 47 39 64L28 87" stroke="#fcfcf9" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M85 28Q79 47 60 64L61 86" stroke="#235bea" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+</svg>

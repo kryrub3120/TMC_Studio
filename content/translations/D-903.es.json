@@ -1,0 +1,55 @@
+{
+  "code": "D-903",
+  "locale": "es",
+  "title": "Ejemplo: Del bloque medio a la presión alta tras un pase atrás",
+  "summary": "El pase atrás es la señal: todo el equipo avanza unido, no solo los delanteros.",
+  "description": "1) Su 6 juega atrás. Nuestro 9 salta al balón y el 10 tapa al 6. 2) Todas las líneas avanzan juntas unos 12 metros, también el portero. 3) El balón va al lateral. Nuestro 7 presiona en la banda, el 2 y el 6 cierran.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "Su 6 juega atrás. Nuestro 9 salta al balón y el 10 tapa al 6."
+    },
+    {
+      "n": 2,
+      "body": "Todas las líneas avanzan juntas unos 12 metros, también el portero."
+    },
+    {
+      "n": 3,
+      "body": "El balón va al lateral. Nuestro 7 presiona en la banda, el 2 y el 6 cierran."
+    }
+  ],
+  "setup": "9 – da la señal y salta primero; 4 – dirige la subida de la línea; 1 – reduce la distancia con la línea",
+  "roles": [
+    {
+      "no": "9",
+      "task": "da la señal y salta primero"
+    },
+    {
+      "no": "4",
+      "task": "dirige la subida de la línea"
+    },
+    {
+      "no": "1",
+      "task": "reduce la distancia con la línea"
+    }
+  ],
+  "signal": "Pase atrás del rival y el grito “arriba”",
+  "safety": "4 y 5 controlan al delantero mientras suben",
+  "area": "campo completo",
+  "equipment": "petos de dos colores, 6 balones",
+  "duration_note": "4 × 5 min / 2 min de descanso",
+  "coaching_points": [
+    "mantener la misma distancia entre líneas",
+    "correr mientras el rival mira al suelo o atrás"
+  ],
+  "mistakes": [
+    "solo presiona la delantera y queda un hueco detrás",
+    "saltar cuando el balón va hacia delante"
+  ],
+  "easier": [
+    "el entrenador da la señal"
+  ],
+  "harder": [
+    "el rival puede amagar el pase atrás"
+  ]
+}

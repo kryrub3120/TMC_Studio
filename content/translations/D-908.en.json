@@ -1,0 +1,59 @@
+{
+  "code": "D-908",
+  "locale": "en",
+  "title": "Sample: The funnel after losing the ball 6v5",
+  "summary": "The nearest player slows the counter down while the others run back towards the centre.",
+  "description": "1) The ball is lost in midfield. Our 8 goes to the ball, 6 blocks the direct way. 2) 4 and 5 drop in front of the ball, 2 and 11 sprint inside. 3) The centre is closed and the opponent has to play wide.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "The ball is lost in midfield. Our 8 goes to the ball, 6 blocks the direct way."
+    },
+    {
+      "n": 2,
+      "body": "4 and 5 drop in front of the ball, 2 and 11 sprint inside."
+    },
+    {
+      "n": 3,
+      "body": "The centre is closed and the opponent has to play wide."
+    }
+  ],
+  "setup": "8 – delays the attack; 6 – blocks the way to goal; 4 – controls the retreat of the line; 2 – recovers inside, not to the flank",
+  "roles": [
+    {
+      "no": "8",
+      "task": "delays the attack"
+    },
+    {
+      "no": "6",
+      "task": "blocks the way to goal"
+    },
+    {
+      "no": "4",
+      "task": "controls the retreat of the line"
+    },
+    {
+      "no": "2",
+      "task": "recovers inside, not to the flank"
+    }
+  ],
+  "signal": "The ball is lost, call “recover”",
+  "safety": "4 and 5 drop while there is no pressure on the ball",
+  "area": "70 × 68 m",
+  "equipment": "bibs in two colours, 6 balls",
+  "duration_note": "8 repetitions / 60 s rest",
+  "coaching_points": [
+    "sprint for the first three seconds",
+    "run back towards your goal, not to an opponent"
+  ],
+  "mistakes": [
+    "a centre-back steps to the ball without cover",
+    "wingers jog back"
+  ],
+  "easier": [
+    "the opponent starts with four players"
+  ],
+  "harder": [
+    "the opponent has 10 seconds to shoot"
+  ]
+}

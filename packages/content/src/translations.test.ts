@@ -19,8 +19,8 @@ describe('translation files', () => {
   const files = readdirSync(translationsDir).filter((name) => name.endsWith('.json'));
 
   it('exist for the free sample drills in both languages', () => {
-    // R-9xx / A-9xx are mock drills for previewing the sites (content/samples), Premium ones included.
-    const real = files.filter((name) => !/^[RA]-9\d\d\./.test(name));
+    // R-9xx / A-9xx / D-9xx are mock drills for previewing the sites (content/samples), Premium ones included.
+    const real = files.filter((name) => !/^[RAD]-9\d\d\./.test(name));
     expect(real.sort()).toEqual(['A-001.en.json', 'A-001.es.json', 'R-001.en.json', 'R-001.es.json']);
   });
 
@@ -31,7 +31,7 @@ describe('translation files', () => {
   it('rejects wrong shapes', () => {
     expect(validateTranslationFile([])).toEqual(['file must hold a JSON object']);
     expect(validateTranslationFile({ code: 'R-1', locale: 'de', title: '', extra: 1 }, 'x.json')).toEqual([
-      'code must look like R-001 or A-001',
+      'code must look like R-001, A-001 or D-001',
       'locale must be en or es',
       'unknown field: extra',
       'title must be non-empty text',

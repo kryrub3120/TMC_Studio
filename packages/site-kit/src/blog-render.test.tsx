@@ -68,7 +68,7 @@ const articleData: ArticleData = {
     thumbnail: null, library: 'rondo',
   }],
   related: [],
-  feed: 'https://rondopedia.com/blog/rss.xml',
+  feed: 'https://rondopedia.com/blog/rss.xml', languages: {},
 };
 
 describe('ArticlePage', () => {

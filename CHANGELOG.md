@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 
 ### Added
+- **Defensopedia, trzecia biblioteka (przed uruchomieniem)** — ćwiczenia obronne w 10 działach, od rzutu od bramki rywala do roli bramkarza: strona `apps/defenso` po angielsku, polsku i hiszpańsku, plany treningu, druk A4, blog i 10 przykładów. Pozostałe strony jeszcze do niej nie linkują.
 - **Sprzedaż Premium i Pass w trybie live** — prawdziwe ceny Stripe: Rondopedia i Throwinpedia Premium 19 zł / 190 zł, Tactics Made Clear Pass 49 zł / 490 zł, w PLN, EUR i USD (#85).
 - **Nowa identyfikacja „Zryw”** — nowe znaki, kolory i nagłówki na Rondopedii, Throwinpedii, w sklepie i na publicznych stronach TMC Studio, nowa favicona Studio; edytor bez zmian wyglądu (#128, #130, #131, #132, #137, #138).
 - **Demo taktyki 4-3-3 na stronie TMC Studio** — lekka animacja, którą widz sam przewija, bez ładowania edytora (#142).
@@ -45,6 +46,7 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 
 ### Fixed
 - **Ręce zawodników i płynniejsze odtwarzanie** — nowe „otwarte ramiona” w kolorze koszulki nie zasłaniają numeru (tablica i diagramy na stronach). Podczas animacji ustawienie ciała, pole widzenia, obrót i wielkość elementów zmieniają się płynnie zamiast przeskakiwać przy zmianie kroku.
+- **Wpis na blogu: zmiana języka i „Więcej o autorze”** — przełącznik prowadzi do tłumaczenia wpisu, a link o autorze do strony w sklepie, nie do nieistniejącego adresu.
 - **Animacje w TMC Studio** — GIF pokazuje płynny ruch między krokami we właściwym tempie, „Odtwórz” na ostatnim kroku zaczyna od początku, odtwarzanie nie zapisuje ustawień w każdej klatce, a podpowiedzi nie obiecują już spacji.
 - Na telefonach baner zgody zajmuje mniej miejsca w Studio, obu bibliotekach i sklepie (#197).
 - Większy odstęp między wierszami nagłówków Anton zapobiega nachodzeniu polskich znaków na kolejny wiersz (#201).

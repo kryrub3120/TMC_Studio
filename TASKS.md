@@ -55,6 +55,16 @@ Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 pr
 | PLAUS | tmcstudio.app ma kod Plausible bez konta — decyzja: Umami (1 witryna w planie Hobby zajęta) czy usunąć | KR decyduje, K wdraża | ⏳ |
 | LEGAL@ | Alias `legal@tacticsmadeclear.store` nie istnieje (strony go podają) + przekierowanie `support@` na Gmail | KR „tak”, K w DirectAdmin | ⏳ |
 
+## Defensopedia (trzecia biblioteka, decyzja KR 21.12)
+
+| ID | Zadanie | Kto | Status |
+| --- | --- | --- | --- |
+| DEF-1 | Baza, strona `apps/defenso`, 10 przykładów | K | 🔄 PR, czeka na „scal” |
+| DEF-2 | Uruchomienie według `docs/CONTENT_SITES.md` (Launching Defensopedia) | K | ○ po DEF-1 |
+| DEF-3 | TMC Admin: obsługa rodzaju `defence` w szkicach i rolach | DS | ○ po DEF-1 |
+| DEF-4 | Treść merytoryczna: opisy działów i prawdziwe ćwiczenia | KR | ⏳ |
+| DEF-5 | Cena Premium Defensopedii i udział w Pass | KR | ⏳ |
+
 ## Audyt 20.12 — pozostałe AV
 
 | ID | Zadanie | Kto | Status |

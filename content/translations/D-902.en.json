@@ -1,0 +1,59 @@
+{
+  "code": "D-902",
+  "locale": "en",
+  "title": "Sample: High press 6v6 – the front three",
+  "summary": "The front three wait for a square pass, then press together towards the touchline.",
+  "description": "1) Their 4 plays square to 5. Our 9 goes to the ball and blocks the return pass. 2) The ball goes wide. Our 7 presses, 8 and 6 close the centre. 3) Our 7 wins the ball and plays straight to 9 in front of goal.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "Their 4 plays square to 5. Our 9 goes to the ball and blocks the return pass."
+    },
+    {
+      "n": 2,
+      "body": "The ball goes wide. Our 7 presses, 8 and 6 close the centre."
+    },
+    {
+      "n": 3,
+      "body": "Our 7 wins the ball and plays straight to 9 in front of goal."
+    }
+  ],
+  "setup": "9 – first presser; 7 – presses the full-back; 11 – tucks in on the far side; 6 – guards the centre behind the three",
+  "roles": [
+    {
+      "no": "9",
+      "task": "first presser"
+    },
+    {
+      "no": "7",
+      "task": "presses the full-back"
+    },
+    {
+      "no": "11",
+      "task": "tucks in on the far side"
+    },
+    {
+      "no": "6",
+      "task": "guards the centre behind the three"
+    }
+  ],
+  "signal": "A square pass between the centre-backs",
+  "safety": "6 and 10 stay behind the ball",
+  "area": "half pitch, 52 × 60 m",
+  "equipment": "bibs in two colours, 6 balls",
+  "duration_note": "5 × 3 min / 1 min rest",
+  "coaching_points": [
+    "start as the pass is played, not after the first touch",
+    "after the regain think forward first"
+  ],
+  "mistakes": [
+    "one player presses alone",
+    "pressing from the wrong side and opening the centre"
+  ],
+  "easier": [
+    "the opponent may play only three passes in their zone"
+  ],
+  "harder": [
+    "a goal counts only within 8 seconds of the regain"
+  ]
+}

@@ -9,6 +9,7 @@ const searchDirs = [
   'packages/site-kit/src',
   'apps/rondo/src',
   'apps/auty/src',
+  'apps/defenso/src',
   'apps/store/src',
 ];
 // Dev-only kit preview page, not shipped to visitors.

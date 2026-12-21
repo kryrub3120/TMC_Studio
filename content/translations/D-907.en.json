@@ -1,0 +1,67 @@
+{
+  "code": "D-907",
+  "locale": "en",
+  "title": "Sample: Defending the box – cross and cut-back",
+  "summary": "The winger reaches the byline. The back line protects the goal and 6 takes the cut-back.",
+  "description": "1) Their 11 runs to the byline. Our 2 closes the shot, 4, 5 and 3 drop in front of goal. 2) A cut-back to their 8. Our 6 blocks the shot. 3) The ball is cleared wide. The whole line leaves the box.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "Their 11 runs to the byline. Our 2 closes the shot, 4, 5 and 3 drop in front of goal."
+    },
+    {
+      "n": 2,
+      "body": "A cut-back to their 8. Our 6 blocks the shot."
+    },
+    {
+      "n": 3,
+      "body": "The ball is cleared wide. The whole line leaves the box."
+    }
+  ],
+  "setup": "2 – delays the cross; 4 – near post; 5 – centre of the goal; 3 – far post; 6 – cut-back area; 1 – comes for the ball in the six-yard box",
+  "roles": [
+    {
+      "no": "2",
+      "task": "delays the cross"
+    },
+    {
+      "no": "4",
+      "task": "near post"
+    },
+    {
+      "no": "5",
+      "task": "centre of the goal"
+    },
+    {
+      "no": "3",
+      "task": "far post"
+    },
+    {
+      "no": "6",
+      "task": "cut-back area"
+    },
+    {
+      "no": "1",
+      "task": "comes for the ball in the six-yard box"
+    }
+  ],
+  "signal": "The winger gets past the defender and looks into the box",
+  "safety": "6 stays level with the penalty spot",
+  "area": "the box and 15 m in front of it",
+  "equipment": "bibs in two colours, 6 balls",
+  "duration_note": "4 × 6 repetitions / 90 s rest",
+  "coaching_points": [
+    "see the ball and the opponent at the same time",
+    "clear high and wide"
+  ],
+  "mistakes": [
+    "everyone drops into the six-yard box",
+    "nobody steps out after the clearance"
+  ],
+  "easier": [
+    "unopposed cross, opponent without 8"
+  ],
+  "harder": [
+    "a second ball from the coach right after the clearance"
+  ]
+}

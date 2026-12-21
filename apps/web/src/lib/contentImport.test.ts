@@ -4,6 +4,7 @@ import { createDocument, DEFAULT_EXERCISE_DETAILS } from '@tmc/core';
 import {
   buildExerciseSeed,
   buildSessionSeed,
+  contentImportSource,
   importContent,
   isImportedDrill,
   PENDING_CONTENT_IMPORT_TTL_MS,
@@ -226,6 +227,29 @@ describe('buildExerciseSeed', () => {
     expect(result.seed.exerciseDetails.intervalSets).toBeUndefined();
     expect(result.seed.exerciseDetails.players).toBe('zawodnicy: 4');
     expect(result.seed.exerciseDetails.category).toBe('short');
+  });
+
+  it('files a defending drill under its section', () => {
+    const data = rondo({
+      drill: {
+        id: 'd3', code: 'D-001', library: 'defence', access: 'free', main_goal: 'win_ball', extra_goals: [],
+        rondo_details: null, throwin_details: null,
+        defence_details: { phase: 'low', format: '8v8', players: 16, work_min: 3, rest_min: 1, sets: 4 },
+      },
+      terms: [{ list: 'defence_phase', code: 'low', label_pl: 'Obrona niska', label_en: 'Low block', label_es: 'Bloque bajo' }],
+    });
+    const result = buildExerciseSeed(data, labels);
+    if (result.status !== 'ok' || result.seed.type !== 'exercise') throw new Error(result.status);
+    expect(result.seed.exerciseDetails).toMatchObject({ sourceDrillCode: 'D-001', category: 'Obrona niska', players: '8v8 (zawodnicy: 16)' });
+  });
+});
+
+describe('contentImportSource', () => {
+  it('names the library of the drill and where its Premium is sold', () => {
+    const source = (code: string) => contentImportSource({ kind: 'drill', code, language: 'pl' }, null);
+    expect(source('R-001')).toEqual({ name: 'Rondopedia', premiumHref: 'https://rondopedia.com/pl/premium/' });
+    expect(source('A-001')).toEqual({ name: 'Throwinpedia', premiumHref: 'https://throwinpedia.com/pl/premium/' });
+    expect(source('D-001')).toEqual({ name: 'Defensopedia', premiumHref: 'https://tacticsmadeclear.store/pl/pass/' });
   });
 });
 

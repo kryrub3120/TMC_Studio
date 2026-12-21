@@ -1,0 +1,55 @@
+{
+  "code": "D-906",
+  "locale": "en",
+  "title": "Sample: Low block – midfield line in front of the box",
+  "summary": "The midfield four press the ball in front of the box without opening the centre.",
+  "description": "1) A pass to their 10. Our 6 jumps out, 8 and 7 tuck in. 2) The ball goes wide. Our 7 presses and the whole block shifts. 3) The opponent looks for a pass inside. Our 6 cuts it out.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "A pass to their 10. Our 6 jumps out, 8 and 7 tuck in."
+    },
+    {
+      "n": 2,
+      "body": "The ball goes wide. Our 7 presses and the whole block shifts."
+    },
+    {
+      "n": 3,
+      "body": "The opponent looks for a pass inside. Our 6 cuts it out."
+    }
+  ],
+  "setup": "6 – jumps out and returns to the line; 8 – covers the space left by 6; 7 – presses in the wide area",
+  "roles": [
+    {
+      "no": "6",
+      "task": "jumps out and returns to the line"
+    },
+    {
+      "no": "8",
+      "task": "covers the space left by 6"
+    },
+    {
+      "no": "7",
+      "task": "presses in the wide area"
+    }
+  ],
+  "signal": "The opponent receives within shooting range",
+  "safety": "always three midfielders behind the player who jumps out",
+  "area": "40 × 68 m",
+  "equipment": "bibs in two colours, 6 balls",
+  "duration_note": "6 × 2 min / 1 min rest",
+  "coaching_points": [
+    "the centre first, then the ball",
+    "short steps in front of the opponent"
+  ],
+  "mistakes": [
+    "two players jump to the same ball",
+    "the midfield drops onto the back line"
+  ],
+  "easier": [
+    "6v6 on a narrower area"
+  ],
+  "harder": [
+    "the opponent may shoot from anywhere"
+  ]
+}

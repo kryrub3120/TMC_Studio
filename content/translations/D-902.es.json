@@ -1,0 +1,59 @@
+{
+  "code": "D-902",
+  "locale": "es",
+  "title": "Ejemplo: Presión alta 6v6 – los tres de arriba",
+  "summary": "Los tres de arriba esperan un pase horizontal y presionan juntos hacia la banda.",
+  "description": "1) Su 4 juega en horizontal al 5. Nuestro 9 salta y tapa el pase de vuelta. 2) El balón va al lateral. Nuestro 7 presiona, el 8 y el 6 cierran el centro. 3) Nuestro 7 roba y juega enseguida con el 9 delante de la portería.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "Su 4 juega en horizontal al 5. Nuestro 9 salta y tapa el pase de vuelta."
+    },
+    {
+      "n": 2,
+      "body": "El balón va al lateral. Nuestro 7 presiona, el 8 y el 6 cierran el centro."
+    },
+    {
+      "n": 3,
+      "body": "Nuestro 7 roba y juega enseguida con el 9 delante de la portería."
+    }
+  ],
+  "setup": "9 – primer jugador que presiona; 7 – presiona al lateral; 11 – se cierra en el lado contrario; 6 – vigila el centro detrás de los tres",
+  "roles": [
+    {
+      "no": "9",
+      "task": "primer jugador que presiona"
+    },
+    {
+      "no": "7",
+      "task": "presiona al lateral"
+    },
+    {
+      "no": "11",
+      "task": "se cierra en el lado contrario"
+    },
+    {
+      "no": "6",
+      "task": "vigila el centro detrás de los tres"
+    }
+  ],
+  "signal": "Pase horizontal entre los centrales",
+  "safety": "6 y 10 quedan por detrás del balón",
+  "area": "medio campo, 52 × 60 m",
+  "equipment": "petos de dos colores, 6 balones",
+  "duration_note": "5 × 3 min / 1 min de descanso",
+  "coaching_points": [
+    "arrancar con el pase, no tras el control",
+    "tras el robo, mirar primero hacia delante"
+  ],
+  "mistakes": [
+    "un jugador presiona solo",
+    "presionar por fuera y abrir el centro"
+  ],
+  "easier": [
+    "el rival solo puede dar tres pases en su zona"
+  ],
+  "harder": [
+    "el gol solo vale en 8 segundos tras el robo"
+  ]
+}

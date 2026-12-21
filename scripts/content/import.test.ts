@@ -128,9 +128,9 @@ describe('content import', () => {
       expect(file, `${code}: run scripts/content/sample-boards.ts`).toEqual(JSON.parse(JSON.stringify(document)));
       expect(validateBoardDocument(file).ok).toBe(true);
     }
-    for (const name of ['rondopedia-przyklady.csv', 'throwinpedia-przyklady.csv']) {
+    for (const name of ['rondopedia-przyklady.csv', 'throwinpedia-przyklady.csv', 'defensopedia-przyklady.csv']) {
       const { rows } = await readSheet(join(root, 'content/samples', name));
-      expect(rows.map((row) => row.ID)).toEqual(expect.arrayContaining([expect.stringMatching(/^[RA]-9\d\d$/)]));
+      expect(rows.map((row) => row.ID)).toEqual(expect.arrayContaining([expect.stringMatching(/^[RAD]-9\d\d$/)]));
       for (const row of rows) {
         expect(row['Nazwa PL']).toMatch(/^Przykład: /);
         expect(boardFilePath(Object.entries(row).find(([key]) => key.startsWith('Diagram'))?.[1] ?? '', root)).not.toBeNull();

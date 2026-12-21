@@ -175,8 +175,8 @@ describe('login page hydration', () => {
 
 it.each(['en', 'pl', 'es'] as const)('keeps %s in links between library and store footers', language => {
   const path = language === 'en' ? '/' : '/' + language + '/';
-  for (const [domain, other] of [['rondopedia.com', 'throwinpedia.com'], ['throwinpedia.com', 'rondopedia.com']] as const) {
-    const html = renderToString(<KitPage site={{ ...site, domain }} language={language} route={{ name: 'premium' }} />);
+  for (const [id, other] of [['rondopedia', 'throwinpedia.com'], ['throwinpedia', 'rondopedia.com'], ['defensopedia', 'rondopedia.com']] as const) {
+    const html = renderToString(<KitPage site={{ ...site, id, domain: `${id}.com` }} language={language} route={{ name: 'premium' }} />);
     const footer = html.split('<footer')[1].split('</footer>')[0];
     for (const target of [other, 'tacticsmadeclear.store']) {
       expect(footer.includes('href="https://' + target + path + '"'), target).toBe(true);

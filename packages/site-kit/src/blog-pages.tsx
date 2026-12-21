@@ -61,6 +61,10 @@ export function buildBlogPages({ site, posts, indexes = {}, library }: BlogPages
 
   for (const group of groupTranslations(posts)) {
     const translations: PageTranslations = {};
+    const languages = Object.fromEntries(SITE_LANGUAGES.map((code) => {
+      const post = group.get(code);
+      return [code, pathForRoute(code, post ? { name: 'article', slug: post.slug } : { name: 'blog' })];
+    }));
     for (const [language, post] of group) {
       const copy = site.copy[language].blog;
       if (!copy) continue;
@@ -76,6 +80,7 @@ export function buildBlogPages({ site, posts, indexes = {}, library }: BlogPages
         drills,
         related,
         feed: `https://${site.domain}${blogFeedPath(language)}`,
+        languages,
       };
       translations[language] = {
         route: { name: 'article', slug: post.slug },

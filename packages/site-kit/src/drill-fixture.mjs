@@ -10,6 +10,7 @@ export async function drillFixture(code, library) {
     main_goal: 'possession', extra_goals: [], sort_weight: 1, updated_at: '2026-12-10T00:00:00Z',
     throwin_details: { zone: 'high', players_in_action: Number(fixture['Zawodnicy w akcji']), solution_type: 'long' },
     rondo_details: { format: fixture.Format, players: Number(fixture['Liczba graczy']), rondo_type: 'classic' },
+    defence_details: { phase: 'goal_kick', unit: 'team', format: fixture.Format, players: Number(fixture['Liczba graczy']) },
     drill_translations: [
       { locale: 'pl', slug: 'dziadek-4v2', title: fixture['Nazwa PL'], summary: 'Publiczny opis', tags: [] },
       { locale: 'en', slug: 'classic-4v2', title: fixture['Name EN'], summary: 'Public summary', tags: [] },

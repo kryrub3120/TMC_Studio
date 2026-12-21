@@ -1,6 +1,8 @@
+import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { buildBlogPages, blogFeedPath, postsForFeed } from './blog-pages';
 import { parseBlogPost } from './blog';
+import type { ArticleData } from './components/ArticlePage';
 import type { LibraryIndex } from './library';
 import type { SiteConfig } from './types';
 
@@ -70,6 +72,14 @@ describe('buildBlogPages', () => {
     expect(Object.keys(listEntries[0]).sort()).toEqual(['en', 'es', 'pl']);
     expect(articleEntries).toHaveLength(1);
     expect(Object.keys(articleEntries[0]).sort()).toEqual(['en', 'es', 'pl']);
+  });
+
+  it('switches language to the translated post, or to the blog where there is none', () => {
+    const indexes = { en: index, pl: index, es: index };
+    const article = (list: typeof posts) => buildBlogPages({ site, posts: list, indexes, library: 'rondo' })
+      .flatMap((entry) => entry.pl?.route.name === 'article' ? [entry.pl.content as ReactElement<{ data: ArticleData }>] : [])[0].props.data;
+    expect(article(posts).languages).toEqual({ en: '/blog/third-man/', pl: '/pl/blog/gra-przez-trzeciego/', es: '/es/blog/tercer-hombre/' });
+    expect(article(posts.slice(0, 1)).languages).toEqual({ en: '/blog/', pl: '/pl/blog/gra-przez-trzeciego/', es: '/es/blog/' });
   });
 
   it('groups translations so hreflang lists every language', () => {

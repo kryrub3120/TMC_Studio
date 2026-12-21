@@ -43,6 +43,7 @@ Monorepo pnpm + Turborepo rodziny Tactics Made Clear:
 | TMC Studio (tablica taktyczna) | `apps/web` | tmcstudio.app |
 | Rondopedia (baza rond) | `apps/rondo` | rondopedia.com |
 | Throwinpedia (baza autów) | `apps/auty` | throwinpedia.com |
+| Defensopedia (baza ćwiczeń obronnych, przed uruchomieniem) | `apps/defenso` | defensopedia.com |
 | Tactics Made Clear (sklep, Pass, prawne) | `apps/store` | tacticsmadeclear.store |
 
 Wspólne pakiety: `packages/core` (model diagramu), `packages/board` (canvas i podgląd diagramu),
