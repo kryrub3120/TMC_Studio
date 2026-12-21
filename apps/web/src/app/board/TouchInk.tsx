@@ -1,3 +1,4 @@
+import { compactStroke } from "./compactStroke";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "@tmc/ui";
 import type { Position } from "@tmc/core";
@@ -110,7 +111,7 @@ export function TouchInk({ pan, scale, width, height, close }: Props) {
           clear(e.currentTarget);
           if (current.points.length >= 4)
             useBoardStore.getState().finishFreehandDrawing({
-              points: current.points,
+              points: compactStroke(current.points, scale),
               type: marker ? "highlighter" : "freehand",
             });
         }}
