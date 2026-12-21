@@ -273,3 +273,25 @@ for (const edited of [false, true]) {
     }
   });
 }
+
+for (const { domain, library, prefix } of sources) {
+  test('tablet opens the editable ' + library + ' diagram for a new guest', async ({ page }) => {
+    await page.setViewportSize({ width: 834, height: 1194 });
+    await setup(page, false, false);
+    await serveDrill(page, library, prefix + '-001', false);
+    await page.route('http://127.0.0.1:54321/rest/v1/drill_assets**', route => route.fulfill({
+      json: [{ board_document: {
+        version: '1.0', name: 'Tablet drill', pitchConfig: { width: 1050, height: 680, padding: 40, gridSize: 10 },
+        steps: [{ id: 'setup', elements: [
+          { id: 'p', type: 'player', team: 'home', position: { x: 500, y: 300 }, number: 7 },
+        ] }],
+      } }],
+    }));
+    await page.goto('/import/drill/' + prefix.toLowerCase() + '-001?lang=pl&utm_source=' + domain);
+    await expect(boardViewport(page)).toHaveAttribute('data-element-count', '1');
+    await expect(boardViewport(page).locator('canvas').first()).toBeVisible();
+    await expect(page.getByText('Szybki start', { exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Zakończ edycję grafiki' }).click();
+    await expect(page.getByLabel('Treść ćwiczenia')).toHaveValue(prefix + '-001\n\nG1');
+  });
+}

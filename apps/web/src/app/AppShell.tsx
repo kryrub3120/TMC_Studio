@@ -259,7 +259,9 @@ export function AppShell() {
   }, []);
 
   const [blockedImport, setBlockedImport] = useState<ProjectImport | null>(null);
+  const openImportedBoard = useCallback(() => setBoardEditorOverride(true), []);
   const projectsController = useProjectsController({
+    onDrillBoardReady: openImportedBoard,
     isDrawerOpen: projectsDrawerOpen,
     onOpenLimitModal: (type, current, max, content) => {
       if (content || type === 'guest-project') setBlockedImport(content ?? null);
