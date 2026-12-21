@@ -55,3 +55,23 @@ test('place individual squad and saved lineup players in Focus', async ({ page }
   await page.getByTestId('focus-place').tap({ position: { x: 420, y: 380 } });
   await expect(board).toHaveAttribute('data-element-count', String(count + 2));
 });
+
+test('after clearing in portrait the middle of the pitch accepts a double tap', async ({ page }) => {
+  await page.setViewportSize({ width: 834, height: 1194 });
+  await useCloudUser(page, 'dev-e2e-clear-pitch');
+  await openBoard(page, 'default');
+  const board = boardViewport(page);
+  await page.getByTestId('focus-open').tap();
+  await page.getByTestId('focus-clear').tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Wyczyść tablicę' }).tap();
+  await expect(board).toHaveAttribute('data-element-count', '0');
+  await expect(page.getByText('Zacznij planszę', { exact: true })).toBeHidden();
+  const box = (await board.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.touchscreen.tap(x, y);
+  await page.touchscreen.tap(x, y);
+  await page.getByTestId('touch-ink-start').tap();
+  await expect(page.getByTestId('touch-ink')).toBeVisible();
+  await expect(board).toHaveAttribute('data-element-count', '0');
+});
