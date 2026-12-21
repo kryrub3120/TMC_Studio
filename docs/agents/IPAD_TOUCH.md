@@ -6,7 +6,7 @@ Trener ma ustawić dwóch zawodników, piłkę, podanie i ruch, poprawić kierun
 
 BoardCanvasSection otacza aktywny CanvasAdapter. Konva rozpoznaje tap i drag zawodnika. PlayerNode otwiera szybką edycję numeru tylko przy dwukliku myszą. Dotychczas useTouchGestures równocześnie wywoływał dopasowanie widoku już przy drugim kontakcie. Zostawiamy dopasowanie przyciskiem. Pan liczymy od początkowego środka obu palców, bo wcześniejsze dodawanie ostatniego przyrostu do pozycji początkowej gubiło część ruchu.
 
-Po teście na iPadzie menu zawodnika układa się w koło z ikonami i podpisami w PL, EN i ES. Przy krawędzi te same przyciski trafiają do dwóch rzędów. Czerwony kosz usuwa zaznaczenie jednym stuknięciem. Po zaznaczeniu ramką widać go u góry boiska wraz z liczbą elementów do usunięcia. Elementy zablokowane zostają. Jedno cofnięcie przywraca usunięte elementy.
+Po teście na iPadzie menu zawodnika układa się w koło z ikonami i podpisami w PL, EN i ES. Przy krawędzi te same przyciski trafiają do dwóch rzędów. Czerwony kosz usuwa zaznaczenie jednym stuknięciem. Poza menu zawodnika kosz pojawia się pod zaznaczeniem lub z boku, omija komunikaty i przyciski powiększenia. Podczas przeciągania znika. Po zaznaczeniu ramką pokazuje liczbę elementów do usunięcia. Elementy zablokowane zostają. Jedno cofnięcie przywraca usunięte elementy.
 
 | Gest | Działanie |
 | --- | --- |

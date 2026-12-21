@@ -15,7 +15,7 @@ import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRe
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings } from '@tmc/core';
-import { TouchDelete } from './TouchActions';
+import { SelectionTrash } from './SelectionTrash';
 import { TouchTools } from './TouchTools';
 import { CanvasShell } from '../../components/CanvasShell';
 import { BoardCanvas } from '../../components/Canvas/BoardCanvas';
@@ -619,6 +619,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
 
   const [touchTarget, setTouchTarget] = useState<string | Position>();
   const [touchPoint, setTouchPoint] = useState<Position>();
+  const [touchDragging, setTouchDragging] = useState(false);
   const [extended, setExtended] = useState(false);
   const tap = useRef<{ pointerId: number; x: number; y: number; time: number; id?: string }>();
   const previousTap = useRef<Position & { time: number; id?: string }>();
@@ -645,12 +646,6 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const origin = menuPlayer?.position ?? (typeof touchTarget === 'object' ? touchTarget : undefined);
   const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
-  const trashPosition = singleTap && target?.type !== 'equipment' && target?.type !== 'zone' && !hasRotationGrip ? {
-    left: Math.max(34, Math.min(containerSize.width - 34, singleTap.x * effectiveZoom + panOffset.x)),
-    top: singleTap.y * effectiveZoom + panOffset.y > 100
-      ? Math.min(containerSize.height - 60, singleTap.y * effectiveZoom + panOffset.y - 94)
-      : Math.max(8, singleTap.y * effectiveZoom + panOffset.y + 42),
-  } : undefined;
   function changeFocusZoom(step: number) {
     const next = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom + step));
     const x = containerSize.width / 2;
@@ -687,6 +682,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     };
   }
   function finishTap(e: React.PointerEvent) {
+    setTouchDragging(false);
     const start = tap.current;
     tap.current = undefined;
     if (!start || start.pointerId !== e.pointerId || Math.hypot(start.x - e.clientX, start.y - e.clientY) > 10) return;
@@ -704,7 +700,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     if (start.id) {
       setDoubleTapped(!!repeated);
       if (!held && !repeated) previousTap.current = { x: start.x, y: start.y, time: e.timeStamp, id: start.id };
-      setTouchPoint(pos);
+      setTouchPoint({ x: e.clientX, y: e.clientY });
       setTouchTarget(start.id);
       return;
     }
@@ -735,6 +731,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       onPointerMoveCapture={e => {
         const start = tap.current;
         if (start && Math.hypot(start.x - e.clientX, start.y - e.clientY) > 10) {
+          setTouchDragging(true);
           tap.current = undefined;
           previousTap.current = undefined;
         }
@@ -746,6 +743,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         }
       }}
       onPointerCancel={() => {
+        setTouchDragging(false);
         tap.current = undefined;
         previousTap.current = undefined;
       }}
@@ -880,11 +878,9 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             onClick={() => changeFocusZoom(ZOOM_STEP)}>+</button>
         </div>
       )}
-      {editable && !origin && deletableCount > 0 && !marqueeStart && (
-        <div data-touch-layer="" style={trashPosition} className="absolute left-1/2 top-3 z-30 hidden -translate-x-1/2 [@media(pointer:coarse)]:block"
-          onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
-          <TouchDelete count={deletableCount} close={() => setTouchTarget(undefined)} />
-        </div>
+      {editable && !origin && deletableCount > 0 && !marqueeStart && !touchDragging && hasCoarsePointer() && (
+        <SelectionTrash stageRef={stageRef} ids={selectedIds} count={deletableCount}
+          touch={singleTap} close={() => setTouchTarget(undefined)} />
       )}
       {editable&&origin&&<div data-touch-layer="" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>
       <TouchTools extended={extended} key={player?.id??'field'} origin={origin} player={player} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={()=>setTouchTarget(undefined)}/>

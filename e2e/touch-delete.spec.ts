@@ -82,6 +82,12 @@ test("one-finger marquee selects two players and touch delete removes both until
   await expect(board).toHaveAttribute("data-selected-count", "2");
 
   await expect(page.getByTestId("touch-delete")).toHaveText("2");
+  await expect(page.getByTestId("touch-delete")).toBeVisible();
+  const trash = (await page.getByTestId("touch-delete").boundingBox())!;
+  expect(trash.x).toBeGreaterThan(firstX);
+  expect(trash.x + trash.width).toBeLessThan(secondX);
+  expect(trash.y).toBeGreaterThan(y + 20);
+  expect(trash.y).toBeLessThan(y + 130);
   await page.getByTestId("touch-delete").tap({ timeout: 3000 });
   await expect(board).toHaveAttribute("data-element-count", "0");
   await page.keyboard.press("Control+z");
