@@ -14,7 +14,6 @@ import type { Position, BoardElement } from '@tmc/core';
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { useAnimationPlayback as useAnimationPlaybackCore } from '../../hooks/useAnimationPlayback';
-import { useAnimationInterpolation } from '../../hooks/useAnimationInterpolation';
 import { getCanvasWorldCoords } from '../../utils/viewportUtils';
 
 // Animation playback hook (wrapper for backward compatibility)
@@ -57,9 +56,6 @@ export function useAnimationPlayback(input: AnimationPlaybackInput) {
     onPause: pause,
   });
 }
-
-// Re-export interpolation hook for backward compatibility
-export { useAnimationInterpolation as useInterpolation };
 
 // Stage event handlers hook
 export interface StageEventHandlersInput {

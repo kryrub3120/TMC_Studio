@@ -31,7 +31,7 @@ export function fittedViewBox(elements: BoardElement[], orientation?: PlayerOrie
         case 'player': {
           const vision = orientation?.enabled && orientation.showVision && element.showVision !== false;
           const arms = orientation?.enabled && orientation.showArms;
-          include(x, y, finite(element.radius, 18) * (vision ? 6 : arms ? 2 : 1));
+          include(x, y, finite(element.radius, 18) * (vision ? 6 : arms ? 2.3 : 1));
           break;
         }
         case 'text':

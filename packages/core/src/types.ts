@@ -47,6 +47,11 @@ export interface PlayerElement extends BoardElementBase {
   color?: string; // Per-player fill color override (if undefined, uses team color)
   orientation?: number; // Player body orientation in degrees (0-359, 0 = north/top). undefined = feature OFF for this player
   /**
+   * Did the coach choose `orientation`? New players get 0 without anyone
+   * choosing it. Missing (older documents) = chosen when it is not 0.
+   */
+  directionSet?: boolean;
+  /**
    * Per-player vision override.
    * - undefined: inherit global (show if playerOrientationSettings.showVision === true)
    * - false:     explicitly hidden for this player (overrides global ON)

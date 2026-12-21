@@ -1,54 +1,25 @@
 /**
- * useAnimationInterpolation - Animation interpolation hook
- * 
- * Provides interpolation functions for animating elements between steps.
- * Handles position, zone, and arrow endpoint interpolation.
+ * Where elements are between two animation steps.
+ *
+ * Pure functions: positions, directions, sizes, zones, arrow ends and fading. The board applies
+ * them during playback (see app/board/canvas/PlaybackMotion).
  */
 
-import { useMemo, useCallback } from 'react';
-import { hasPosition, isZoneElement, isArrowElement, isBallElement, positionAlongPath } from '@tmc/core';
-import type { BoardElement } from '@tmc/core';
+import {
+  directionTo,
+  hasPosition,
+  hasSetDirection,
+  isArrowElement,
+  isBallElement,
+  isPlayerElement,
+  isZoneElement,
+  positionAlongPath,
+  standingDirection,
+  turnTowards,
+  watchedBall,
+} from '@tmc/core';
+import type { BoardElement, PlayerElement } from '@tmc/core';
 import { ballCarrier } from '../store/slices/elementDrag';
-
-/**
- * Options for animation interpolation
- */
-export interface UseAnimationInterpolationOptions<TStepElements> {
-  isPlaying: boolean;
-  progress01: number; // 0..1
-  currentStepIndex: number;
-  steps: Array<{ elements: TStepElements }>;
-  /** Live canvas of the current step; `steps` can lag behind the last edit. */
-  currentElements?: BoardElement[];
-}
-
-/**
- * Result of animation interpolation
- */
-export interface UseAnimationInterpolationResult {
-  nextStepElements: any[] | null;
-
-  /** Elements that exist only in the next step; drawn fading in during the transition. */
-  appearingElements: BoardElement[];
-
-  /** 1 for elements in both steps; fades out elements leaving and fades in elements arriving. */
-  getFadeOpacity: (elementId: string) => number;
-
-  getInterpolatedPosition: (elementId: string, currentPos: { x: number; y: number }) => { x: number; y: number };
-
-  getInterpolatedZone: (
-    elementId: string,
-    currentPos: { x: number; y: number },
-    currentWidth: number,
-    currentHeight: number
-  ) => { position: { x: number; y: number }; width: number; height: number };
-
-  getInterpolatedArrowEndpoints: (
-    elementId: string,
-    currentStart: { x: number; y: number },
-    currentEnd: { x: number; y: number }
-  ) => { start: { x: number; y: number }; end: { x: number; y: number } };
-}
 
 type Point = { x: number; y: number };
 
@@ -140,22 +111,6 @@ export function interpolateArrowEndpoints(
   };
 }
 
-/**
- * Opacity of an element during the transition to the next step: an element
- * missing from the next step fades out, one new in the next step fades in.
- */
-export function transitionOpacity(
-  elementId: string,
-  currentIds: ReadonlySet<string>,
-  nextIds: ReadonlySet<string> | null,
-  progress01: number,
-): number {
-  if (!nextIds) return 1;
-  if (!nextIds.has(elementId)) return 1 - progress01;
-  if (!currentIds.has(elementId)) return progress01;
-  return 1;
-}
-
 /** Elements of the next step that the current step does not have. */
 export function arrivingElements<T extends { id: string }>(current: readonly T[], next: readonly T[] | null): T[] {
   if (!next) return [];
@@ -164,74 +119,126 @@ export function arrivingElements<T extends { id: string }>(current: readonly T[]
 }
 
 /**
- * Hook for interpolating element positions during animation playback
+ * How far an element is from its place in the current step, and how visible,
+ * for any progress. Zones and arrows only fade: they are drawn at their
+ * interpolated shape (see interpolateZone and interpolateArrowEndpoints).
  */
-export function useAnimationInterpolation(
-  opts: UseAnimationInterpolationOptions<any>
-): UseAnimationInterpolationResult {
-  const { isPlaying, progress01, currentStepIndex, steps, currentElements } = opts;
-
-  // Compute next step elements
-  const nextStepElements = useMemo(() => {
-    const nextIndex = currentStepIndex + 1;
-    if (nextIndex >= steps.length) return null;
-    return steps[nextIndex]?.elements ?? null;
-  }, [currentStepIndex, steps]);
-
-  const idle = !isPlaying || progress01 === 0 || !nextStepElements;
-
-  const currentStepElements = (currentElements ?? steps[currentStepIndex]?.elements) as BoardElement[] | undefined;
-  const currentIds = useMemo(
-    () => new Set((currentStepElements ?? []).map((e) => e.id)),
-    [currentStepElements]
-  );
-  const nextIds = useMemo(
-    () => (nextStepElements ? new Set((nextStepElements as Array<{ id: string }>).map((e) => e.id)) : null),
-    [nextStepElements]
-  );
-
-  const appearingElements = useMemo(
-    (): BoardElement[] =>
-      idle ? [] : (arrivingElements(currentStepElements ?? [], nextStepElements) as BoardElement[]),
-    [idle, currentStepElements, nextStepElements]
-  );
-
-  const getFadeOpacity = useCallback(
-    (elementId: string) => (idle ? 1 : transitionOpacity(elementId, currentIds, nextIds, progress01)),
-    [idle, currentIds, nextIds, progress01]
-  );
-
-  const getInterpolatedPosition = useCallback(
-    (elementId: string, currentPos: Point): Point =>
-      idle
-        ? currentPos
-        : interpolateCarriedBall(currentStepElements ?? [], nextStepElements, elementId, currentPos, progress01) ??
-          interpolatePosition(nextStepElements, elementId, currentPos, progress01),
-    [idle, progress01, currentStepElements, nextStepElements]
-  );
-
-  const getInterpolatedZone = useCallback(
-    (elementId: string, currentPos: Point, currentWidth: number, currentHeight: number) =>
-      idle
-        ? { position: currentPos, width: currentWidth, height: currentHeight }
-        : interpolateZone(nextStepElements, elementId, currentPos, currentWidth, currentHeight, progress01),
-    [idle, progress01, nextStepElements]
-  );
-
-  const getInterpolatedArrowEndpoints = useCallback(
-    (elementId: string, currentStart: Point, currentEnd: Point) =>
-      idle
-        ? { start: currentStart, end: currentEnd }
-        : interpolateArrowEndpoints(nextStepElements, elementId, currentStart, currentEnd, progress01),
-    [idle, progress01, nextStepElements]
-  );
-
-  return {
-    nextStepElements,
-    appearingElements,
-    getFadeOpacity,
-    getInterpolatedPosition,
-    getInterpolatedZone,
-    getInterpolatedArrowEndpoints,
+export function elementMotion(
+  element: BoardElement,
+  current: readonly BoardElement[],
+  next: readonly BoardElement[] | null,
+): (progress01: number) => { x: number; y: number; opacity: number } {
+  const { id } = element;
+  const stays = current.some((e) => e.id === id);
+  const continues = !next || next.some((e) => e.id === id);
+  const opacityAt = (t: number) => (!continues ? 1 - t : stays ? 1 : t);
+  if (!next || !stays || !continues || !hasPosition(element) || isZoneElement(element)) {
+    return (t) => ({ x: 0, y: 0, opacity: opacityAt(t) });
+  }
+  const from = element.position;
+  return (t) => {
+    if (t === 0) return { x: 0, y: 0, opacity: 1 };
+    const at =
+      interpolateCarriedBall(current, next, id, from, t) ?? interpolatePosition(next as unknown[], id, from, t);
+    return { x: at.x - from.x, y: at.y - from.y, opacity: 1 };
   };
+}
+
+/** Runs shorter than this do not turn a player. */
+const MIN_TURNING_RUN = 36;
+/** Up to this far a player goes backwards rather than turn their back on the ball. */
+const MAX_BACKWARDS_RUN = 110;
+
+const smoothstep = (x: number): number => {
+  const t = Math.max(0, Math.min(1, x));
+  return t * t * (3 - 2 * t);
+};
+
+function runLength(from: Point, via: readonly Point[] = [], to: Point): number {
+  const points = [from, ...via, to];
+  return points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - points[i].x, p.y - points[i].y), 0);
+}
+
+/**
+ * Direction a player faces on the way to the next step (see core/facing).
+ * With `auto`, players without a direction watch the ball and face their run.
+ */
+export function facingMotion(
+  player: PlayerElement,
+  current: readonly BoardElement[],
+  next: readonly BoardElement[] | null,
+  auto: boolean,
+): (progress01: number) => number {
+  const standing = (p: PlayerElement, elements: readonly BoardElement[]) =>
+    auto ? standingDirection(p, elements) : p.orientation ?? 0;
+  const arrival = next?.find((e) => e.id === player.id);
+  const from = standing(player, current);
+  if (!next || !arrival || !isPlayerElement(arrival) || !current.some((e) => e.id === player.id)) return () => from;
+  const to = standing(arrival, next);
+  if (!auto || hasSetDirection(player) || hasSetDirection(arrival)) {
+    return (t) => turnTowards(from, to, t);
+  }
+
+  const ball = watchedBall(current, player.position);
+  const run = runLength(player.position, arrival.motionPath, arrival.position);
+  const at = (t: number) => positionAlongPath(player.position, arrival.motionPath, arrival.position, t);
+  const ballMotion = ball ? elementMotion(ball, current, next) : undefined;
+  const watching = (t: number, position: Point): number => {
+    if (!ball || !ballMotion) return turnTowards(from, to, t);
+    const moved = ballMotion(t);
+    return directionTo(position, { x: ball.position.x + moved.x, y: ball.position.y + moved.y }) ?? from;
+  };
+  return (t) => {
+    if (t <= 0) return from;
+    if (t >= 1) return to;
+    const look = watching(t, at(t));
+    const running = run < MIN_TURNING_RUN ? undefined : directionTo(at(Math.max(0, t - 0.03)), at(Math.min(1, t + 0.03)));
+    if (running === undefined) return look;
+    const away = Math.abs(((running - look + 540) % 360) - 180);
+    if (away > 110 && run < MAX_BACKWARDS_RUN) return look;
+    return turnTowards(look, running, smoothstep(t / 0.22) * (1 - smoothstep((t - 0.72) / 0.28)));
+  };
+}
+
+/** What a missing size means, for elements that get one only in one of the steps. */
+const DEFAULT_LOOK: Record<string, Record<string, number>> = {
+  player: { radius: 18, opacity: 1, fontSize: 14 },
+  ball: { radius: 11 },
+};
+const LOOK_KEYS = ['radius', 'scale', 'fontSize', 'opacity', 'rotation', 'points'] as const;
+
+type Look = Partial<Record<(typeof LOOK_KEYS)[number], unknown>> & { type?: string };
+
+/** Size, rotation or outline differs in the next step, so the element is drawn on every frame. */
+export function changesLook(element: BoardElement, next: readonly BoardElement[] | null): boolean {
+  const target = next?.find((e) => e.id === element.id) as Look | undefined;
+  if (!target || target.type !== element.type) return false;
+  const defaults = DEFAULT_LOOK[element.type] ?? {};
+  return LOOK_KEYS.some((key) => {
+    const a = (element as Look)[key] ?? defaults[key];
+    const b = target[key] ?? defaults[key];
+    return a !== b && JSON.stringify(a) !== JSON.stringify(b);
+  });
+}
+
+/** The element with its size, rotation and outline `progress01` of the way to the next step. */
+export function interpolateLook<T extends BoardElement>(
+  element: T,
+  next: readonly BoardElement[] | null,
+  progress01: number,
+): T {
+  const target = next?.find((e) => e.id === element.id) as Look | undefined;
+  if (progress01 === 0 || !target || target.type !== element.type) return element;
+  const defaults = DEFAULT_LOOK[element.type] ?? {};
+  const look: Record<string, unknown> = {};
+  for (const key of LOOK_KEYS) {
+    const a = (element as Look)[key] ?? defaults[key];
+    const b = target[key] ?? defaults[key];
+    if (typeof a === 'number' && typeof b === 'number') {
+      look[key] = key === 'rotation' ? turnTowards(a, b, progress01) : a + (b - a) * progress01;
+    } else if (Array.isArray(a) && Array.isArray(b) && a.length === b.length) {
+      look[key] = a.map((n: number, i) => n + (b[i] - n) * progress01);
+    }
+  }
+  return { ...element, ...look };
 }

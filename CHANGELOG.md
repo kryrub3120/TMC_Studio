@@ -44,6 +44,7 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Sklep bez wyłączonej sekcji newslettera** — usunięto nieaktywną sekcję ze strony głównej (#242).
 
 ### Fixed
+- **Ręce zawodników i płynniejsze odtwarzanie** — nowe „otwarte ramiona” w kolorze koszulki nie zasłaniają numeru (tablica i diagramy na stronach). Podczas animacji ustawienie ciała, pole widzenia, obrót i wielkość elementów zmieniają się płynnie zamiast przeskakiwać przy zmianie kroku.
 - **Animacje w TMC Studio** — GIF pokazuje płynny ruch między krokami we właściwym tempie, „Odtwórz” na ostatnim kroku zaczyna od początku, odtwarzanie nie zapisuje ustawień w każdej klatce, a podpowiedzi nie obiecują już spacji.
 - Na telefonach baner zgody zajmuje mniej miejsca w Studio, obu bibliotekach i sklepie (#197).
 - Większy odstęp między wierszami nagłówków Anton zapobiega nachodzeniu polskich znaków na kolejny wiersz (#201).

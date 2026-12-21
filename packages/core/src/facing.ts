@@ -1,0 +1,52 @@
+/**
+ * Which way players face, in degrees: 0 = up the board, clockwise.
+ *
+ * A direction set by the coach always wins. Without one, an animated player
+ * watches the ball and turns towards the run while running.
+ */
+
+import { isBallElement } from './types.js';
+import type { BallElement, BoardElement, PlayerElement, Position } from './types.js';
+
+const normalize = (degrees: number): number => ((degrees % 360) + 360) % 360;
+
+/** From `from` to `to` the shorter way round, `t` (0..1) of the turn. */
+export function turnTowards(from: number, to: number, t: number): number {
+  const difference = normalize(to - from + 180) - 180;
+  return normalize(from + difference * t);
+}
+
+/** Direction from one place to another; undefined when they are the same place. */
+export function directionTo(from: Position, to: Position): number | undefined {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  if (Math.hypot(dx, dy) < 1) return undefined;
+  return normalize((Math.atan2(dy, dx) * 180) / Math.PI + 90);
+}
+
+/** The ball a player at `position` watches: the nearest single ball. */
+export function watchedBall(elements: readonly BoardElement[], position: Position): BallElement | undefined {
+  let best: BallElement | undefined;
+  let bestDistance = Infinity;
+  for (const element of elements) {
+    if (!isBallElement(element) || element.variant === 'cluster') continue;
+    const d = Math.hypot(element.position.x - position.x, element.position.y - position.y);
+    if (d < bestDistance) {
+      best = element;
+      bestDistance = d;
+    }
+  }
+  return best;
+}
+
+/** The coach turned this player, so nothing else may. */
+export function hasSetDirection(player: PlayerElement): boolean {
+  return player.directionSet ?? (player.orientation ?? 0) !== 0;
+}
+
+/** Direction of a standing player: set by the coach, or towards the ball. */
+export function standingDirection(player: PlayerElement, elements: readonly BoardElement[]): number {
+  if (hasSetDirection(player)) return player.orientation ?? 0;
+  const ball = watchedBall(elements, player.position);
+  return (ball ? directionTo(player.position, ball.position) : undefined) ?? 0;
+}

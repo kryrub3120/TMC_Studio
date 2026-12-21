@@ -9,7 +9,7 @@
  * Never shows github/external links. Pure utility.
  */
 
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useRef, useCallback, useEffect, useLayoutEffect } from 'react';
 import type { StepInfo, Duration } from './BottomStepsBar.js';
 import { useTranslation } from './i18n.js';
 import { scrollHorizontalStrip } from './horizontalWheel.js';
@@ -150,8 +150,8 @@ export interface SmartBottomBarProps {
   /** Step counter for editing mode */
   stepInfo?: string;
   
-  /** Animation progress 0-1 (for progress bar) */
-  animationProgress?: number;
+  /** Reports the animation progress 0-1; the bar follows it without rendering again. */
+  subscribeProgress?: (onProgress: (progress: number) => void) => () => void;
 
   /** Resizable height (px). Drag handle on top edge adjusts this. */
   height?: number;
@@ -217,6 +217,23 @@ const QuickActionBtn: React.FC<{
 
 // ─── Component ────────────────────────────────────────────────
 
+const PlaybackProgress: React.FC<{
+  step: number;
+  steps: number;
+  subscribe?: SmartBottomBarProps['subscribeProgress'];
+}> = ({ step, steps, subscribe }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const show = (progress: number) => {
+      if (ref.current) ref.current.style.transform = `scaleX(${(step + progress) / steps})`;
+    };
+    if (subscribe) return subscribe(show);
+    show(0);
+    return undefined;
+  }, [step, steps, subscribe]);
+  return <div ref={ref} className="h-full w-full origin-left bg-accent" />;
+};
+
 export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
   elementCount,
   canUndo,
@@ -246,7 +263,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
   onToggleLoop,
   onDurationChange,
   stepInfo,
-  animationProgress = 0,
+  subscribeProgress,
   height = DEFAULT_HEIGHT,
   minHeight = DEFAULT_MIN_HEIGHT,
   maxHeight = DEFAULT_MAX_HEIGHT,
@@ -568,10 +585,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
         <div className="flex items-center gap-3 text-[11px] text-muted tabular-nums shrink-0">
           {/* Mini progress bar */}
           <div className="w-16 h-1.5 bg-surface2 rounded-full overflow-hidden hidden md:block">
-            <div
-              className="h-full bg-accent rounded-full transition-[width] duration-75"
-              style={{ width: `${(currentStepIndex + animationProgress) / steps.length * 100}%` }}
-            />
+            <PlaybackProgress step={currentStepIndex} steps={steps.length} subscribe={subscribeProgress} />
           </div>
           <span className="hidden sm:block">{currentStepIndex + 1}/{steps.length}</span>
         </div>

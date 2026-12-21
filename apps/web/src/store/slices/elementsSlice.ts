@@ -39,11 +39,13 @@ import {
   isPlayerElement,
   isArrowElement,
   isTextElement,
+  standingDirection,
 } from '@tmc/core';
 import type { AppState } from '../types';
 import { getFormationById, getAbsolutePositions } from '@tmc/presets';
 import { SHARED_COLORS } from '@tmc/ui';
 import { useUIStore } from '../useUIStore';
+import { hasAutoFacing } from '../../utils/autoFacing';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { applyElementDrag } from './elementDrag';
 import { track, EVENTS } from '../../lib/analytics';
@@ -1262,9 +1264,10 @@ export const createElementsSlice: StateCreator<
     set((state) => ({
       elements: state.elements.map((el) => {
         if (ids.includes(el.id) && isPlayerElement(el)) {
-          const current = el.orientation ?? 0;
+          // Turn from the direction the coach sees.
+          const current = hasAutoFacing(state.document) ? standingDirection(el, state.elements) : el.orientation ?? 0;
           const newOrientation = ((current + delta) % 360 + 360) % 360;
-          return { ...el, orientation: newOrientation };
+          return { ...el, orientation: newOrientation, directionSet: true };
         }
         return el;
       }),
@@ -1276,7 +1279,7 @@ export const createElementsSlice: StateCreator<
     set((state) => ({
       elements: state.elements.map((el) => {
         if (ids.includes(el.id) && isPlayerElement(el)) {
-          return { ...el, orientation: 0 };
+          return { ...el, orientation: 0, directionSet: false };
         }
         return el;
       }),
@@ -1330,7 +1333,7 @@ export const createElementsSlice: StateCreator<
     set((state) => ({
       elements: state.elements.map((el) => {
         if (el.id === id && isPlayerElement(el)) {
-          return { ...el, orientation };
+          return { ...el, orientation, directionSet: true };
         }
         return el;
       }),
@@ -1342,7 +1345,7 @@ export const createElementsSlice: StateCreator<
     set((state) => ({
       elements: state.elements.map((el) => {
         if (el.id === id && isPlayerElement(el)) {
-          return { ...el, orientation };
+          return { ...el, orientation, directionSet: true };
         }
         return el;
       }),
