@@ -15,6 +15,13 @@ it('has the menu of a library without its own price list', () => {
 it.each(SITE_LANGUAGES)('links every section from the map and from the list on the %s home page', (language) => {
   expect(phases).toHaveLength(10);
   const html = renderToStaticMarkup(<site.home site={site} language={language} />);
+  const markers = [...html.matchAll(/<a\b[^>]*class="defence-marker"[^>]*>/g)].map(([tag]) => tag);
+  expect(markers).toHaveLength(phases.length);
+  phases.forEach((phase, index) => {
+    expect(markers[index]).toContain(`href="${pathForRoute(language, { name: 'phase', phase })}"`);
+    expect(markers[index]).toContain(`data-phase="${phase}"`);
+    expect(markers[index]).not.toMatch(/\sstyle=/);
+  });
   for (const phase of phases) {
     const links = html.split(`href="${pathForRoute(language, { name: 'phase', phase })}"`).length - 1;
     expect(links, phase).toBe(2);

@@ -53,12 +53,12 @@ describe('links into TMC Studio from the store build', () => {
     }
   });
 
-  it.each(SITE_LANGUAGES)('%s home and About pages link to the Rondopedia and Throwinpedia main pages', async (language) => {
+  it.each(SITE_LANGUAGES)('%s home and About pages link to all three library homepages', async (language) => {
     const expectedPath: Record<SiteLanguage, string> = { en: '/', pl: '/pl/', es: '/es/' };
     for (const route of [{ name: 'home' }, { name: 'about' }] as const) {
       const path = pathForRoute(language, route);
       const html = await readFile(new URL(pageFile(path), dist), 'utf8');
-      for (const host of ['rondopedia.com', 'throwinpedia.com']) {
+      for (const host of ['rondopedia.com', 'throwinpedia.com', 'defensopedia.com']) {
         const links = linksTo(html, host)
           .filter((url) => MAIN_PAGE_PATHS.has(url.pathname));
         expect(links.length, `${host} on ${path}`).toBeGreaterThan(0);

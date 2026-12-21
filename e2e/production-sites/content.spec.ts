@@ -7,6 +7,7 @@ const languages = ['en', 'pl', 'es'] as const;
 const sites = {
   'rondopedia.com': 'rondo',
   'throwinpedia.com': 'throwIn',
+  'defensopedia.com': 'defenceDrill',
   'tacticsmadeclear.store': 'store',
 } as const;
 
@@ -62,6 +63,16 @@ for (const [domain, site] of Object.entries(sites)) {
 
       test('homepage and hreflang', async ({ page }) => {
         await visit(page, home, language);
+        if (site === 'defenceDrill') {
+          const markers = page.locator('.defence-marker');
+          await expect(markers).toHaveCount(10);
+          const separated = await markers.evaluateAll(links => {
+            const boxes = links.map(link => link.getBoundingClientRect());
+            return boxes.every((a, i) => boxes.slice(i + 1).every(b =>
+              a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top));
+          });
+          expect(separated).toBe(true);
+        }
         for (const alternate of languages) {
           const link = page.locator(`head link[rel="alternate"][hreflang="${alternate}"]`);
           await expect(link).toHaveAttribute('href', origin + pathForRoute(alternate, { name: 'home' }));
@@ -69,6 +80,12 @@ for (const [domain, site] of Object.entries(sites)) {
       });
 
       test('pricing', async ({ page }) => {
+        if (site === 'defenceDrill') {
+          await visit(page, home, language);
+          const pass = 'https://tacticsmadeclear.store' + pathForRoute(language, { name: 'pass' });
+          await expect(page.locator(`footer a[href="${pass}"]`)).toHaveCount(1);
+          return;
+        }
         const path = pathForRoute(language, { name: site === 'store' ? 'pass' : 'premium' });
         await visit(page, origin + path, language);
       });

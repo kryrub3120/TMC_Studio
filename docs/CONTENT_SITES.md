@@ -22,7 +22,7 @@ the live sites. Its own site still works, so it can be built and checked before 
    sites, then add the domain `defensopedia.com`.
 4. Add `https://defensopedia.com/auth/callback` to the Supabase redirect URLs.
 5. Add the build hook as the GitHub secret `NETLIFY_BUILD_HOOK_DEFENSO`.
-6. Set `published: true` in `libraries.ts` and add the site to the production smoke and Lighthouse checks.
+6. Verify `published: true` in `libraries.ts` and check the production smoke, Premium guard and Lighthouse results.
 
 Defensopedia has no Premium product of its own yet. Premium drills open with the Tactics Made Clear Pass.
 

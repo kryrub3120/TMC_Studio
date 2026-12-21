@@ -108,8 +108,8 @@ export const pl: Dictionary = {
         "cta": "Wybierz Team"
     },
     "pass": {
-        "title": "Korzystasz z Rondopedii lub Throwinpedii?",
-        "body": "Pass to TMC Studio Pro i obie biblioteki Premium w jednej subskrypcji, od {{price}} / mies.",
+        "title": "Korzystasz z Rondopedii, Throwinpedii lub Defensopedii?",
+        "body": "Pass to TMC Studio Pro i trzy biblioteki Premium w jednej subskrypcji, od {{price}} / mies.",
         "cta": "Zobacz Pass"
     }
 },
@@ -606,7 +606,7 @@ export const pl: Dictionary = {
   auth: {
     useSignInLink: 'Wyślij mi link do logowania',
     signInLinkTitle: 'Logowanie linkiem',
-    signInLinkSubtitle: 'Wyślemy Ci jednorazowy link. Użyj go, jeśli Twoje konto powstało na Rondopedii lub Throwinpedii.',
+    signInLinkSubtitle: 'Wyślemy Ci jednorazowy link. Użyj go, jeśli Twoje konto powstało na Rondopedii, Throwinpedii lub Defensopedii.',
     sendSignInLink: 'Wyślij link',
     signInLinkSent: 'Sprawdź skrzynkę: wysłaliśmy link do logowania. Otwórz go w tej przeglądarce.',
     continueFree: 'Kontynuuj za darmo',
@@ -836,7 +836,7 @@ export const pl: Dictionary = {
     signInHint: 'Zaloguj się przez Google albo email',
     footer: 'Możesz używać TMC Studio za darmo na zawsze.',
     footerSecond: 'Przejdź wyżej dopiero, gdy trafisz na realny limit.',
-    passLink: 'Korzystasz z Rondopedii lub Throwinpedii? Zobacz Pass',
+    passLink: 'Korzystasz z Rondopedii, Throwinpedii lub Defensopedii? Zobacz Pass',
     checkoutFailed: 'Checkout nieudany. Spróbuj ponownie.',
     checkoutSessionFailed: 'Nie udało się utworzyć sesji checkout',
     genericError: 'Coś poszło nie tak',
@@ -1006,7 +1006,7 @@ export const pl: Dictionary = {
       troubleshooting: 'Rozwiązywanie problemów',
       accountBilling: 'Konto i płatności',
       coachingWorkflow: 'Biblioteka i workflow trenera',
-      libraries: 'Rondopedia i Throwinpedia',
+      libraries: 'Rondopedia, Throwinpedia i Defensopedia',
     },
     items: {
       addPlayer: { question: 'Jak dodać zawodnika?', answer: 'Naciśnij P, aby dodać zawodnika gospodarzy, lub Shift+P dla gości. Możesz też kliknąć prawym przyciskiem na boisku i wybrać "Dodaj zawodnika". Użyj klawiszy 1-6 dla błyskawicznych formacji.' },
@@ -1029,9 +1029,9 @@ export const pl: Dictionary = {
       lineupPresets: { question: 'Jak zapisać i szybko wczytać ustawienie drużyny?', answer: 'Ustaw zawodników na boisku, otwórz Ustawienia → Skład i zapisz nazwany wariant, np. Low block. Potem wybierzesz go pod nazwą drużyny na ławce albo skrótem Option+1–9 na macOS i Alt+1–9 na Windows/Linux. Ołówek obok wyboru otwiera szybką edycję.' },
       exercisesSessions: { question: 'Jak utworzyć ćwiczenie i konspekt?', answer: 'W Projektach utwórz Grafikę, następnie Ćwiczenie i dołącz do niego grafikę. Uzupełnij organizację, coaching points i interwały. W Konspekcie dodaj ćwiczenia w kolejności, wybierz kadrę i sztab, a następnie wydrukuj lub pobierz PDF.' },
       returnFromLineupEdit: { question: 'Dokąd wracam po edycji presetu?', answer: 'TMC Studio wraca tam, skąd rozpocząłeś. Edycja uruchomiona w Ustawieniach wraca do Składu. Edycja uruchomiona z ławki zapisuje preset i pozostawia Cię na tablicy.' },
-      libraryAccount: { question: 'Czy konto TMC Studio działa w Rondopedii i Throwinpedii?', answer: 'Tak. Jedno konto Tactics Made Clear działa w TMC Studio, Rondopedii i Throwinpedii. Na każdej stronie zaloguj się tym samym kontem Google albo adresem e-mail; subskrypcje są wspólne.' },
+      libraryAccount: { question: 'Czy konto TMC Studio działa w Rondopedii, Throwinpedii i Defensopedii?', answer: 'Tak. Jedno konto Tactics Made Clear działa w TMC Studio, Rondopedii, Throwinpedii i Defensopedii. Na każdej stronie zaloguj się tym samym kontem Google albo adresem e-mail; subskrypcje są wspólne.' },
       libraryImport: { question: 'Jak otworzyć rondo albo schemat autu w TMC Studio?', answer: 'Na stronie ćwiczenia wybierz „Otwórz w TMC Studio”. Ćwiczenie otworzy się tutaj jako nowe ćwiczenie do edycji, a w planie Free liczy się jako jedno z trzech ćwiczeń. Plan treningu z biblioteki otwiera się jako sesja ze wszystkimi ćwiczeniami i nie zużywa limitu ćwiczeń.' },
-      libraryPass: { question: 'Czy TMC Studio Pro odblokowuje biblioteki?', answer: 'Nie. Pro obejmuje tylko TMC Studio. Tactics Made Clear Pass łączy TMC Studio Pro, Rondopedię Premium i Throwinpedię Premium w jednej subskrypcji; szczegóły na tacticsmadeclear.store. Jeśli już płacisz za Pro, napisz do nas przed zmianą, żeby nie płacić dwa razy.' },
+      libraryPass: { question: 'Czy TMC Studio Pro odblokowuje biblioteki?', answer: 'Nie. Pro obejmuje tylko TMC Studio. Tactics Made Clear Pass łączy TMC Studio Pro, Rondopedię Premium, Throwinpedię Premium i Defensopedię Premium w jednej subskrypcji; szczegóły na tacticsmadeclear.store. Jeśli już płacisz za Pro, napisz do nas przed zmianą, żeby nie płacić dwa razy.' },
     },
   },
   motionBar: { label: 'Animacja', add: 'Ruch', arms: 'Ręce', vision: 'Wzrok', outline: 'Obrys', outlineHint: 'Obrys drużyny w tym ruchu', caption: 'Podpis', captionHint: 'Co mają zapamiętać zawodnicy?', done: 'Gotowe' },

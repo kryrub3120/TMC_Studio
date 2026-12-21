@@ -5,6 +5,7 @@ const languages = ['en', 'pl', 'es'] as const;
 const sites = {
   'rondopedia.com': 'rondo',
   'throwinpedia.com': 'throwIn',
+  'defensopedia.com': 'defenceDrill',
   'tacticsmadeclear.store': 'store',
 } as const;
 
@@ -29,7 +30,8 @@ for (const [domain, site] of Object.entries(sites)) {
   const origin = `https://${domain}`;
   const pages: { label: string; route: SiteRoute }[] = [
     { label: 'faq', route: { name: 'faq' } },
-    { label: site === 'store' ? 'pass' : 'premium', route: { name: site === 'store' ? 'pass' : 'premium' } },
+    site === 'defenceDrill' ? { label: 'phase', route: { name: 'phase', phase: 'high' } }
+      : { label: site === 'store' ? 'pass' : 'premium', route: { name: site === 'store' ? 'pass' : 'premium' } },
   ];
 
   for (const language of languages) {

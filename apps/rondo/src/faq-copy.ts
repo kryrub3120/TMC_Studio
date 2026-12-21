@@ -100,7 +100,7 @@ export const rondoFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'What is the difference between Premium, the Pass and TMC Studio Pro?',
             answer:
-              'Rondopedia Premium unlocks this library only. The Tactics Made Clear Pass includes Rondopedia Premium, Throwinpedia Premium and TMC Studio Pro in one subscription. TMC Studio Pro alone does not unlock the libraries.',
+              'Rondopedia Premium unlocks this library only. The Tactics Made Clear Pass includes Rondopedia Premium, Throwinpedia Premium, Defensopedia Premium and TMC Studio Pro in one subscription. TMC Studio Pro alone does not unlock the libraries.',
           },
         ],
       },
@@ -110,7 +110,7 @@ export const rondoFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'Is it the same account as TMC Studio and Throwinpedia?',
             answer:
-              'Yes. One Tactics Made Clear account works on Rondopedia, Throwinpedia and TMC Studio. You sign in separately on each site, but it is the same account and the same subscriptions.',
+              'Yes. One Tactics Made Clear account works on Rondopedia, Throwinpedia, Defensopedia and TMC Studio. You sign in separately on each site, but it is the same account and the same subscriptions.',
           },
           {
             question: 'How do I download or delete my data?',
@@ -226,7 +226,7 @@ export const rondoFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'Czym różnią się Premium, Pass i TMC Studio Pro?',
             answer:
-              'Rondopedia Premium odblokowuje tylko tę bibliotekę. Tactics Made Clear Pass obejmuje Rondopedię Premium, Throwinpedię Premium i TMC Studio Pro w jednej subskrypcji. Samo TMC Studio Pro nie odblokowuje bibliotek.',
+              'Rondopedia Premium odblokowuje tylko tę bibliotekę. Tactics Made Clear Pass obejmuje Rondopedię Premium, Throwinpedię Premium, Defensopedię Premium i TMC Studio Pro w jednej subskrypcji. Samo TMC Studio Pro nie odblokowuje bibliotek.',
           },
         ],
       },
@@ -236,7 +236,7 @@ export const rondoFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'Czy to to samo konto co w TMC Studio i Throwinpedii?',
             answer:
-              'Tak. Jedno konto Tactics Made Clear działa w Rondopedii, Throwinpedii i TMC Studio. Na każdej stronie logujesz się osobno, ale to to samo konto i te same subskrypcje.',
+              'Tak. Jedno konto Tactics Made Clear działa w Rondopedii, Throwinpedii, Defensopedii i TMC Studio. Na każdej stronie logujesz się osobno, ale to to samo konto i te same subskrypcje.',
           },
           {
             question: 'Jak pobrać albo usunąć swoje dane?',
@@ -352,7 +352,7 @@ export const rondoFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: '¿Qué diferencia hay entre Premium, el Pass y TMC Studio Pro?',
             answer:
-              'Rondopedia Premium desbloquea solo esta biblioteca. Tactics Made Clear Pass incluye Rondopedia Premium, Throwinpedia Premium y TMC Studio Pro en una sola suscripción. TMC Studio Pro por sí solo no desbloquea las bibliotecas.',
+              'Rondopedia Premium desbloquea solo esta biblioteca. Tactics Made Clear Pass incluye Rondopedia Premium, Throwinpedia Premium, Defensopedia Premium y TMC Studio Pro en una sola suscripción. TMC Studio Pro por sí solo no desbloquea las bibliotecas.',
           },
         ],
       },
@@ -362,7 +362,7 @@ export const rondoFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: '¿Es la misma cuenta que en TMC Studio y Throwinpedia?',
             answer:
-              'Sí. Una cuenta de Tactics Made Clear sirve para Rondopedia, Throwinpedia y TMC Studio. Inicias sesión en cada sitio por separado, pero es la misma cuenta y las mismas suscripciones.',
+              'Sí. Una cuenta de Tactics Made Clear sirve para Rondopedia, Throwinpedia, Defensopedia y TMC Studio. Inicias sesión en cada sitio por separado, pero es la misma cuenta y las mismas suscripciones.',
           },
           {
             question: '¿Cómo descargo o elimino mis datos?',

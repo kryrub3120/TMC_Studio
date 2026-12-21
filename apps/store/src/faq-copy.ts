@@ -5,7 +5,7 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
   en: {
     metaTitle: 'Questions and answers | Tactics Made Clear',
     metaDescription:
-      'One account for TMC Studio, Rondopedia and Throwinpedia: what is free, what the Pass includes, invoices for clubs, the e-book and how to contact us.',
+      'One account for TMC Studio and the three libraries — Rondopedia, Throwinpedia and Defensopedia: what is free, what the Pass includes, invoices for clubs, the e-book and how to contact us.',
     navLabel: 'Questions and answers',
     title: 'Questions and answers',
     body: 'Tactics Made Clear is a family of tools for football coaches. Here is how they fit together and how to buy, manage and cancel.',
@@ -16,17 +16,17 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'What is Tactics Made Clear?',
             answer:
-              'Three tools for coaches: TMC Studio, a tactics board and drill editor with animation; Rondopedia, a free library of rondos; and Throwinpedia, free throw-in routines by pitch zone. This store is where the account, the Pass and the e-books live.',
+              'TMC Studio, a tactics board and drill editor with animation, and three free libraries: Rondopedia with rondos, Throwinpedia with throw-in routines by pitch zone and Defensopedia with defending drills in ten sections. This store is where the account, the Pass and the e-books live.',
           },
           {
             question: 'Do I need a separate account for each tool?',
             answer:
-              'No. One account works in all three tools and here. You sign in separately on each site, but it is the same account, the same subscriptions and the same invoices.',
+              'No. One account works in TMC Studio, all three libraries and here. You sign in separately on each site, but it is the same account, the same subscriptions and the same invoices.',
           },
           {
             question: 'What can I do for free?',
             answer:
-              'Use every free rondo and throw-in routine in full without signing in. With a free account you also save drills, print A4 cards, build up to 3 plans per library and draw your own drills in TMC Studio Free (up to 3 projects).',
+              'Use every free rondo, throw-in routine and defending drill in full without signing in. With a free account you also save drills, print A4 cards, build up to 3 plans per library and draw your own drills in TMC Studio Free (up to 3 projects).',
           },
           {
             question: 'How do I sign in?',
@@ -41,7 +41,7 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'What does the Pass include?',
             answer:
-              'Rondopedia Premium, Throwinpedia Premium and TMC Studio Pro in one subscription, with one invoice. It costs less than buying the parts separately.',
+              'Rondopedia Premium, Throwinpedia Premium, Defensopedia Premium and TMC Studio Pro in one subscription, with one invoice. Defensopedia Premium comes only with the Pass. Rondopedia Premium and Throwinpedia Premium can also be bought separately.',
           },
           {
             question: 'I already pay for TMC Studio Pro. Can I switch to the Pass?',
@@ -111,7 +111,7 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
   pl: {
     metaTitle: 'Pytania i odpowiedzi | Tactics Made Clear',
     metaDescription:
-      'Jedno konto do TMC Studio, Rondopedii i Throwinpedii: co jest za darmo, co obejmuje Pass, faktury dla klubów, e-book i kontakt.',
+      'Jedno konto do TMC Studio i trzech bibliotek — Rondopedii, Throwinpedii i Defensopedii: co jest za darmo, co obejmuje Pass, faktury dla klubów, e-book i kontakt.',
     navLabel: 'Pytania i odpowiedzi',
     title: 'Pytania i odpowiedzi',
     body: 'Tactics Made Clear to rodzina narzędzi dla trenerów piłki nożnej. Tu sprawdzisz, jak się łączą i jak kupić, zarządzać i anulować.',
@@ -122,17 +122,17 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'Czym jest Tactics Made Clear?',
             answer:
-              'To trzy narzędzia dla trenerów: TMC Studio, czyli tablica taktyczna i edytor ćwiczeń z animacją; Rondopedia, darmowa biblioteka rond; oraz Throwinpedia, darmowe schematy autów według stref boiska. W tym sklepie są konto, Pass i e-booki.',
+              'TMC Studio, czyli tablica taktyczna i edytor ćwiczeń z animacją, oraz trzy darmowe biblioteki: Rondopedia z rondami, Throwinpedia ze schematami autów według stref boiska i Defensopedia z ćwiczeniami obronnymi w dziesięciu działach. W tym sklepie są konto, Pass i e-booki.',
           },
           {
             question: 'Czy potrzebuję osobnego konta do każdego narzędzia?',
             answer:
-              'Nie. Jedno konto działa we wszystkich trzech narzędziach i tutaj. Na każdej stronie logujesz się osobno, ale to to samo konto, te same subskrypcje i te same faktury.',
+              'Nie. Jedno konto działa w TMC Studio, we wszystkich trzech bibliotekach i tutaj. Na każdej stronie logujesz się osobno, ale to to samo konto, te same subskrypcje i te same faktury.',
           },
           {
             question: 'Co mogę robić za darmo?',
             answer:
-              'Korzystać w całości ze wszystkich darmowych rond i schematów autów, bez logowania. Z darmowym kontem dodatkowo zapisujesz ćwiczenia, drukujesz karty A4, układasz do 3 planów w każdej bibliotece i rysujesz własne ćwiczenia w TMC Studio Free (do 3 projektów).',
+              'Korzystać w całości ze wszystkich darmowych rond, schematów autów i ćwiczeń obronnych, bez logowania. Z darmowym kontem dodatkowo zapisujesz ćwiczenia, drukujesz karty A4, układasz do 3 planów w każdej bibliotece i rysujesz własne ćwiczenia w TMC Studio Free (do 3 projektów).',
           },
           {
             question: 'Jak się zalogować?',
@@ -147,7 +147,7 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'Co obejmuje Pass?',
             answer:
-              'Rondopedię Premium, Throwinpedię Premium i TMC Studio Pro w jednej subskrypcji, z jedną fakturą. Kosztuje mniej niż te części kupione osobno.',
+              'Rondopedię Premium, Throwinpedię Premium, Defensopedię Premium i TMC Studio Pro w jednej subskrypcji, z jedną fakturą. Defensopedia Premium jest tylko w Passie. Rondopedię Premium i Throwinpedię Premium kupisz też osobno.',
           },
           {
             question: 'Płacę już za TMC Studio Pro. Mogę przejść na Pass?',
@@ -217,7 +217,7 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
   es: {
     metaTitle: 'Preguntas frecuentes | Tactics Made Clear',
     metaDescription:
-      'Una cuenta para TMC Studio, Rondopedia y Throwinpedia: qué es gratis, qué incluye el Pass, facturas para clubes, el libro digital y cómo contactarnos.',
+      'Una cuenta para TMC Studio y las tres bibliotecas — Rondopedia, Throwinpedia y Defensopedia: qué es gratis, qué incluye el Pass, facturas para clubes, el libro digital y cómo contactarnos.',
     navLabel: 'Preguntas frecuentes',
     title: 'Preguntas frecuentes',
     body: 'Tactics Made Clear es una familia de herramientas para entrenadores de fútbol. Aquí verás cómo encajan y cómo comprar, gestionar y cancelar.',
@@ -228,17 +228,17 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: '¿Qué es Tactics Made Clear?',
             answer:
-              'Tres herramientas para entrenadores: TMC Studio, una pizarra táctica y editor de ejercicios con animación; Rondopedia, una biblioteca gratuita de rondos; y Throwinpedia, jugadas de saque de banda gratuitas por zona del campo. En esta tienda están la cuenta, el Pass y los libros digitales.',
+              'TMC Studio, una pizarra táctica y editor de ejercicios con animación, y tres bibliotecas gratuitas: Rondopedia con rondos, Throwinpedia con jugadas de saque de banda por zona del campo y Defensopedia con ejercicios defensivos en diez fases. En esta tienda están la cuenta, el Pass y los libros digitales.',
           },
           {
             question: '¿Necesito una cuenta para cada herramienta?',
             answer:
-              'No. Una cuenta sirve para las tres herramientas y para esta tienda. Inicias sesión en cada sitio por separado, pero es la misma cuenta, las mismas suscripciones y las mismas facturas.',
+              'No. Una cuenta sirve para TMC Studio, las tres bibliotecas y esta tienda. Inicias sesión en cada sitio por separado, pero es la misma cuenta, las mismas suscripciones y las mismas facturas.',
           },
           {
             question: '¿Qué puedo hacer gratis?',
             answer:
-              'Usar completos todos los rondos y jugadas de saque gratuitos, sin iniciar sesión. Con una cuenta gratuita además guardas ejercicios, imprimes fichas A4, preparas hasta 3 planes por biblioteca y dibujas tus propios ejercicios en TMC Studio Free (hasta 3 proyectos).',
+              'Usar completos todos los rondos, jugadas de saque y ejercicios defensivos gratuitos, sin iniciar sesión. Con una cuenta gratuita además guardas ejercicios, imprimes fichas A4, preparas hasta 3 planes por biblioteca y dibujas tus propios ejercicios en TMC Studio Free (hasta 3 proyectos).',
           },
           {
             question: '¿Cómo inicio sesión?',
@@ -253,7 +253,7 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: '¿Qué incluye el Pass?',
             answer:
-              'Rondopedia Premium, Throwinpedia Premium y TMC Studio Pro en una sola suscripción, con una sola factura. Cuesta menos que comprar cada parte por separado.',
+              'Rondopedia Premium, Throwinpedia Premium, Defensopedia Premium y TMC Studio Pro en una sola suscripción, con una sola factura. Defensopedia Premium solo viene con el Pass. Rondopedia Premium y Throwinpedia Premium también se compran por separado.',
           },
           {
             question: 'Ya pago TMC Studio Pro. ¿Puedo pasarme al Pass?',

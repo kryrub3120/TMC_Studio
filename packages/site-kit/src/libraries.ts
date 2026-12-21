@@ -27,8 +27,7 @@ export function planRoute(library: LibraryCode, id: string): { name: 'trainingPl
 const family = [
   { id: 'rondopedia', name: 'Rondopedia', mark: 'rondo', url: 'https://rondopedia.com', published: true },
   { id: 'throwinpedia', name: 'Throwinpedia', mark: 'throwin', url: 'https://throwinpedia.com', published: true },
-  // Turn on when defensopedia.com is live: every site then links to it.
-  { id: 'defensopedia', name: 'Defensopedia', mark: 'defence', url: 'https://defensopedia.com', published: false },
+  { id: 'defensopedia', name: 'Defensopedia', mark: 'defence', url: 'https://defensopedia.com', published: true },
 ] as const;
 
 /** Libraries of the TMC family that this site may show. An unpublished one appears only on its own pages. */

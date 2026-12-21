@@ -75,6 +75,7 @@ export function SiteChrome({ site, language, route, children, languages = langua
       links: [
         { label: 'TMC Studio', href: studioHref },
         ...familyLibraries(site).filter(({ id }) => id !== site.id).map(({ name, url }) => ({ label: name, href: url + home })),
+        { label: 'TMC Pass', href: STORE_URL + pathForRoute(language, { name: 'pass' }) },
         { label: nav.store, href: STORE_URL + home },
       ],
     },

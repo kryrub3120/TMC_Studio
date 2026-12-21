@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { CATEGORIES, LANGUAGES, SITES, baseUrls, belowThreshold, homePath, scoresOf, summarize } from '../check-lighthouse.mjs';
 
 describe('check-lighthouse', () => {
-  it('covers the three content sites and every language', () => {
-    expect(SITES.map((site: { id: string }) => site.id)).toEqual(['rondo', 'auty', 'store']);
+  it('covers the four content sites and every language', () => {
+    expect(SITES.map((site: { id: string }) => site.id)).toEqual(['rondo', 'auty', 'defenso', 'store']);
     expect(SITES.map((site: { domain: string }) => site.domain)).toEqual([
-      'rondopedia.com', 'throwinpedia.com', 'tacticsmadeclear.store',
+      'rondopedia.com', 'throwinpedia.com', 'defensopedia.com', 'tacticsmadeclear.store',
     ]);
     expect(LANGUAGES).toEqual(['en', 'pl', 'es']);
     expect(CATEGORIES).toEqual(['seo', 'accessibility']);
@@ -51,18 +51,18 @@ describe('check-lighthouse', () => {
 
   it('reuses one base URL for every selected site', () => {
     expect(baseUrls('https://rondopedia.com', SITES)).toEqual([
-      'https://rondopedia.com', 'https://rondopedia.com', 'https://rondopedia.com',
+      ...SITES.map(() => 'https://rondopedia.com'),
     ]);
     expect(baseUrls('https://rondopedia.com', SITES.slice(0, 1))).toEqual(['https://rondopedia.com']);
   });
 
   it('maps one base URL per site in SITES order and trims trailing slashes', () => {
-    expect(baseUrls(' https://rondopedia.com/ , https://throwinpedia.com,https://tacticsmadeclear.store// ', SITES))
-      .toEqual(['https://rondopedia.com', 'https://throwinpedia.com', 'https://tacticsmadeclear.store']);
+    expect(baseUrls(' https://rondopedia.com/ , https://throwinpedia.com,https://defensopedia.com,https://tacticsmadeclear.store// ', SITES))
+      .toEqual(['https://rondopedia.com', 'https://throwinpedia.com', 'https://defensopedia.com', 'https://tacticsmadeclear.store']);
   });
 
   it('rejects a base URL list that does not match the selected sites', () => {
-    expect(() => baseUrls('https://a.example,https://b.example', SITES)).toThrow(/expects 1 or 3 origins/);
+    expect(() => baseUrls('https://a.example,https://b.example', SITES)).toThrow(/expects 1 or 4 origins/);
     expect(() => baseUrls(' , ', SITES)).toThrow(/at least one origin/);
   });
 });

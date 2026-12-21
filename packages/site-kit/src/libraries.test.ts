@@ -3,8 +3,8 @@ import { drillRoute, familyLibraries, planRoute, premiumUrl } from './libraries'
 import { pathForRoute } from './routes';
 import type { SiteConfig } from './types';
 
-it('shows an unpublished library only on its own site', () => {
-  expect(familyLibraries({ id: 'rondopedia' }).map(({ name }) => name)).toEqual(['Rondopedia', 'Throwinpedia']);
+it('links all three live libraries across the family', () => {
+  expect(familyLibraries({ id: 'rondopedia' }).map(({ name }) => name)).toEqual(['Rondopedia', 'Throwinpedia', 'Defensopedia']);
   expect(familyLibraries({ id: 'defensopedia' }).map(({ name }) => name)).toEqual(['Rondopedia', 'Throwinpedia', 'Defensopedia']);
 });
 

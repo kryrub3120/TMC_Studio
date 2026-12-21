@@ -17,7 +17,7 @@
 /** Words that only appear when the full drill body or board was rendered. */
 export const LEAK_MARKERS = /board_document|coaching_points|"steps"\s*:|data-drill-steps|data-coaching-points/;
 
-const DEFAULT_SITES = { rondo: 'rondopedia.com', throwin: 'throwinpedia.com' };
+const DEFAULT_SITES = { rondo: 'rondopedia.com', throwin: 'throwinpedia.com', defence: 'defensopedia.com' };
 
 export function parseSites(value) {
   if (!value) return { ...DEFAULT_SITES };

@@ -16,7 +16,7 @@ export const homeCopy = {
   en: {
     title: 'Teach your team to defend together.',
     intro: 'Defending drills sorted by where and when you defend: from the opponent’s goal kick to your own box. Pick a section on the pitch.',
-    search: 'Search', searchHint: 'Search: press, cover, 1v1, crosses…',
+    search: 'Search', searchHint: 'Pressing, 1v1…',
     mapTitle: 'Where do you want to defend?', direction: 'Your goal is on the left',
     mapHint: 'Pick a number to open the section. The same numbers are in the list below.',
     phases: 'Sections', phasesTitle: 'Ten sections of defending', fieldPhases: 'From the opponent’s goal to yours', rolePhases: 'Transition and roles',
@@ -37,7 +37,7 @@ export const homeCopy = {
   pl: {
     title: 'Naucz drużynę bronić razem.',
     intro: 'Ćwiczenia obronne ułożone według tego, gdzie i kiedy bronisz: od rzutu od bramki rywala po własne pole karne. Wybierz dział na boisku.',
-    search: 'Szukaj', searchHint: 'Szukaj: pressing, asekuracja, 1v1…',
+    search: 'Szukaj', searchHint: 'Pressing, 1v1…',
     mapTitle: 'Gdzie chcesz bronić?', direction: 'Twoja bramka jest po lewej',
     mapHint: 'Wybierz numer, żeby otworzyć dział. Te same numery są na liście poniżej.',
     phases: 'Działy', phasesTitle: 'Dziesięć działów obrony', fieldPhases: 'Od bramki rywala do własnej', rolePhases: 'Faza przejściowa i role',
@@ -58,7 +58,7 @@ export const homeCopy = {
   es: {
     title: 'Enseña a tu equipo a defender unido.',
     intro: 'Ejercicios defensivos ordenados según dónde y cuándo defiendes: desde el saque de meta rival hasta tu propia área. Elige una fase en el campo.',
-    search: 'Buscar', searchHint: 'Buscar: presión, cobertura, 1v1…',
+    search: 'Buscar', searchHint: 'Presión, 1v1…',
     mapTitle: '¿Dónde quieres defender?', direction: 'Tu portería está a la izquierda',
     mapHint: 'Elige un número para abrir la fase. Los mismos números están en la lista de abajo.',
     phases: 'Fases', phasesTitle: 'Diez fases de la defensa', fieldPhases: 'De la portería rival a la tuya', rolePhases: 'Transición y funciones',
