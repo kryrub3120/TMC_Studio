@@ -14,7 +14,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.0",
+    "@supabase/supabase-js": "^2.120.1",
     "@tmc/board-svg": "workspace:*",
     "@tmc/core": "workspace:*",
     "react": "^18.2.0",
