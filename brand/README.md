@@ -39,3 +39,4 @@ zwykłym tekstem HTML (`site.wordmark` w `apps/*/src/site.ts`).
 |-------|-------------|-----------------|------------|------------------------|
 | Rondopedia | `#FF6B2C` | `#C2410C` | `#FF8A57` | `#0B1220` |
 | Throwinpedia | `#2B5BFF` | `#2B5BFF` | `#8FA8FF` | `#FFFFFF` |
+| Defensopedia | `#7A3FF2` | `#5A22C7` | `#B99AFF` | `#FFFFFF` |

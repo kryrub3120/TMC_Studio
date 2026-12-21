@@ -7,7 +7,7 @@ INSERT INTO auth.users (id, email, aud, role) VALUES
   ('b1000000-0000-0000-0000-000000000001', 'coach@plan.test', 'authenticated', 'authenticated'),
   ('b1000000-0000-0000-0000-000000000002', 'other@plan.test', 'authenticated', 'authenticated');
 
-SELECT ok(NOT has_function_privilege('anon', 'public.save_training_plan(uuid,timestamptz,text,date,text,text,jsonb)', 'execute'),
+SELECT ok(NOT has_function_privilege('anon', 'public.save_training_plan(uuid,timestamptz,text,date,text,text,jsonb,text)', 'execute'),
   'guests cannot save plans');
 
 SET LOCAL ROLE authenticated;

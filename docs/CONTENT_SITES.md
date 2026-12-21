@@ -1,11 +1,30 @@
-# Content sites: Rondopedia and Throwinpedia
+# Content sites: Rondopedia, Throwinpedia and Defensopedia
 
-Two separate brands with their own domain, SEO and promotion, built from this monorepo and sharing the TMC backend.
+Three separate brands with their own domain, SEO and promotion, built from this monorepo and sharing the TMC backend.
 
 | App | Domain | Netlify base directory | Accent |
 | --- | --- | --- | --- |
 | `apps/rondo` (`@tmc/rondo`) | rondopedia.com | `apps/rondo` | orange `#FF6B2C`, text `#C2410C`, dark `#FF8A57` |
 | `apps/auty` (`@tmc/auty`) | throwinpedia.com | `apps/auty` | cobalt `#2B5BFF`, dark `#8FA8FF` |
+| `apps/defenso` (`@tmc/defenso`) | defensopedia.com (not live yet) | `apps/defenso` | violet `#7A3FF2`, text `#5A22C7`, dark `#B99AFF` |
+
+## Library registry
+
+`packages/site-kit/src/libraries.ts` lists the libraries. `published: false` keeps a library out of the family links on
+the live sites. Its own site still works, so it can be built and checked before launch.
+
+### Launching Defensopedia
+
+1. Merge the pull request: the migration `20261222090000_add_defence_library.sql` is applied by `Deploy DB migrations`.
+   Run the Supabase security advisor afterwards.
+2. Run `Content import` for `content/samples/defensopedia-przyklady.csv`, first as a report, then with `apply`.
+3. Create the Netlify site with base directory `apps/defenso` and the same `VITE_SUPABASE_*` variables as the other
+   sites, then add the domain `defensopedia.com`.
+4. Add `https://defensopedia.com/auth/callback` to the Supabase redirect URLs.
+5. Add the build hook as the GitHub secret `NETLIFY_BUILD_HOOK_DEFENSO`.
+6. Set `published: true` in `libraries.ts` and add the site to the production smoke and Lighthouse checks.
+
+Defensopedia has no Premium product of its own yet. Premium drills open with the Tactics Made Clear Pass.
 
 ## How it is built
 

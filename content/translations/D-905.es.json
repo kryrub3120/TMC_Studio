@@ -1,0 +1,55 @@
+{
+  "code": "D-905",
+  "locale": "es",
+  "title": "Ejemplo: Del bloque bajo al medio – salir del área",
+  "summary": "Cuando el rival juega atrás, las dos líneas salen juntas del área y presionan al receptor.",
+  "description": "1) Su 8 juega atrás. Nuestro 6 y nuestro 7 acortan enseguida. 2) Las dos líneas salen juntas 12–13 metros. 3) El rival juega en horizontal. Nuestro 8 presiona al receptor, el 6 y el 11 cubren.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "Su 8 juega atrás. Nuestro 6 y nuestro 7 acortan enseguida."
+    },
+    {
+      "n": 2,
+      "body": "Las dos líneas salen juntas 12–13 metros."
+    },
+    {
+      "n": 3,
+      "body": "El rival juega en horizontal. Nuestro 8 presiona al receptor, el 6 y el 11 cubren."
+    }
+  ],
+  "setup": "4 – da la orden de salir; 6 – acorta primero; 8 – presiona el segundo pase",
+  "roles": [
+    {
+      "no": "4",
+      "task": "da la orden de salir"
+    },
+    {
+      "no": "6",
+      "task": "acorta primero"
+    },
+    {
+      "no": "8",
+      "task": "presiona el segundo pase"
+    }
+  ],
+  "signal": "Pase atrás fuera de la zona de tiro y el grito “salimos”",
+  "safety": "la línea se detiene cuando el rival levanta la cabeza para un pase largo",
+  "area": "55 × 68 m",
+  "equipment": "petos de dos colores, 6 balones",
+  "duration_note": "5 × 3 min / 90 s de descanso",
+  "coaching_points": [
+    "salen todos o ninguno",
+    "último paso más lento, de perfil"
+  ],
+  "mistakes": [
+    "la línea defensiva se queda en el área",
+    "su delantero queda solo a la espalda"
+  ],
+  "easier": [
+    "espacio más pequeño y rival sin delantero"
+  ],
+  "harder": [
+    "el rival puede jugar a la espalda de inmediato"
+  ]
+}

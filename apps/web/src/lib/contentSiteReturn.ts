@@ -4,6 +4,7 @@ import type { Language } from '@tmc/ui';
 const SITES = {
   'rondopedia.com': 'Rondopedia',
   'throwinpedia.com': 'Throwinpedia',
+  'defensopedia.com': 'Defensopedia',
 } as const;
 
 type SiteDomain = keyof typeof SITES;
@@ -25,8 +26,8 @@ function homePath(language: Language | null): string {
 }
 
 /**
- * Works out where "← Rondopedia / Throwinpedia" should lead. Only an entry tagged
- * `utm_source=rondopedia.com|throwinpedia.com` counts. A `from` path (the drill page that
+ * Works out where "← Rondopedia / Throwinpedia / Defensopedia" should lead. Only an entry tagged
+ * `utm_source=rondopedia.com|throwinpedia.com|defensopedia.com` counts. A `from` path (the drill page that
  * sent the coach) wins; otherwise the referrer is used when it is
  * a page of that same site (sites send only the origin by default, so a bare origin
  * falls back to the home page in the link's language).

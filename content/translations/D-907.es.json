@@ -1,0 +1,67 @@
+{
+  "code": "D-907",
+  "locale": "es",
+  "title": "Ejemplo: Defensa del área – centro y pase atrás",
+  "summary": "El extremo llega a la línea de fondo. La línea protege la portería y el 6 vigila el pase atrás.",
+  "description": "1) Su 11 va a la línea de fondo. Nuestro 2 cierra el tiro, 4, 5 y 3 bajan ante la portería. 2) Pase atrás a su 8. Nuestro 6 bloquea el tiro. 3) Despeje a la banda. Toda la línea sale del área.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "Su 11 va a la línea de fondo. Nuestro 2 cierra el tiro, 4, 5 y 3 bajan ante la portería."
+    },
+    {
+      "n": 2,
+      "body": "Pase atrás a su 8. Nuestro 6 bloquea el tiro."
+    },
+    {
+      "n": 3,
+      "body": "Despeje a la banda. Toda la línea sale del área."
+    }
+  ],
+  "setup": "2 – retrasa el centro; 4 – primer palo; 5 – centro de la portería; 3 – segundo palo; 6 – zona del pase atrás; 1 – sale al balón en el área pequeña",
+  "roles": [
+    {
+      "no": "2",
+      "task": "retrasa el centro"
+    },
+    {
+      "no": "4",
+      "task": "primer palo"
+    },
+    {
+      "no": "5",
+      "task": "centro de la portería"
+    },
+    {
+      "no": "3",
+      "task": "segundo palo"
+    },
+    {
+      "no": "6",
+      "task": "zona del pase atrás"
+    },
+    {
+      "no": "1",
+      "task": "sale al balón en el área pequeña"
+    }
+  ],
+  "signal": "El extremo supera al defensor y mira al área",
+  "safety": "el 6 queda a la altura del punto de penalti",
+  "area": "el área y 15 m por delante",
+  "equipment": "petos de dos colores, 6 balones",
+  "duration_note": "4 × 6 repeticiones / 90 s de descanso",
+  "coaching_points": [
+    "ver el balón y al rival a la vez",
+    "despejar alto y a la banda"
+  ],
+  "mistakes": [
+    "todos se meten en el área pequeña",
+    "nadie sale tras el despeje"
+  ],
+  "easier": [
+    "centro sin oposición, rival sin el 8"
+  ],
+  "harder": [
+    "segundo balón del entrenador justo tras el despeje"
+  ]
+}

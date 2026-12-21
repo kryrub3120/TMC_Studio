@@ -1,5 +1,5 @@
 /**
- * @tmc/content — shared types for the content libraries (Rondopedia, Throwinpedia).
+ * @tmc/content — shared types for the content libraries (Rondopedia, Throwinpedia, Defensopedia).
  *
  * `Database` is generated from Supabase (db.types.ts). Postgres CHECK constraints come out as
  * plain `string`, so the unions below narrow them; db.types.test.ts keeps them in step with
@@ -9,7 +9,7 @@ import type { Database, Tables } from './db.types';
 
 export type { Database, Json, Tables, TablesInsert, TablesUpdate } from './db.types';
 
-export const LIBRARIES = ['rondo', 'throwin'] as const;
+export const LIBRARIES = ['rondo', 'throwin', 'defence'] as const;
 export type Library = (typeof LIBRARIES)[number];
 
 export const LOCALES = ['pl', 'en', 'es'] as const;
@@ -51,6 +51,7 @@ export type DrillTranslation = Omit<Tables<'drill_translations'>, 'locale'> & { 
 export type DrillContent = Omit<Tables<'drill_contents'>, 'locale'> & { locale: ContentLocale };
 export type RondoDetails = Tables<'rondo_details'>;
 export type ThrowinDetails = Tables<'throwin_details'>;
+export type DefenceDetails = Tables<'defence_details'>;
 export type DrillAssets = Tables<'drill_assets'>;
 export type DictionaryTerm = Tables<'dictionary_terms'>;
 export type Collection = Omit<Tables<'collections'>, 'library' | 'access' | 'status'> & {
@@ -69,13 +70,14 @@ export type Entitlement = Omit<Tables<'entitlements'>, 'product' | 'status' | 'b
   billing_cycle: 'monthly' | 'yearly' | null;
 };
 
-/** Content-library tables added by migration 20261210220000_add_content_library. */
+/** Content-library tables added by migrations 20261210220000 and 20261222090000 (defence_details). */
 export const CONTENT_TABLES = [
   'dictionary_terms',
   'drills',
   'drill_editorial',
   'rondo_details',
   'throwin_details',
+  'defence_details',
   'drill_assets',
   'drill_translations',
   'drill_contents',

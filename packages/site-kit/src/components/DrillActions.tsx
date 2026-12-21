@@ -1,3 +1,4 @@
+import { planRoute } from '../libraries';
 import { useState } from 'react';
 import { loginPath, useSiteAuth } from '../auth';
 import type { DrillPageData } from '../drill-detail';
@@ -59,7 +60,7 @@ export function DrillActions({ drill, language, next, copy, unlocked }: {
     }
   }
 
-  const planUrl = (id: string) => `${pathForRoute(language, { name: drill.library === 'throwin' ? 'matchPlan' : 'trainingPlan', id })}?drill=${encodeURIComponent(drill.id)}`;
+  const planUrl = (id: string) => `${pathForRoute(language, planRoute(drill.library, id))}?drill=${encodeURIComponent(drill.id)}`;
 
   const login = loginPath(language, next);
   return (

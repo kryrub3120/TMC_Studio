@@ -1,0 +1,55 @@
+{
+  "code": "D-903",
+  "locale": "en",
+  "title": "Sample: From mid block to high press after a back pass",
+  "summary": "The back pass is the trigger: the whole team moves up together, not only the strikers.",
+  "description": "1) Their 6 plays back. Our 9 goes to the ball, 10 screens their 6. 2) All lines step up together by about 12 metres, the goalkeeper too. 3) The ball goes to the full-back. Our 7 presses by the line, 2 and 6 close in.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "Their 6 plays back. Our 9 goes to the ball, 10 screens their 6."
+    },
+    {
+      "n": 2,
+      "body": "All lines step up together by about 12 metres, the goalkeeper too."
+    },
+    {
+      "n": 3,
+      "body": "The ball goes to the full-back. Our 7 presses by the line, 2 and 6 close in."
+    }
+  ],
+  "setup": "9 – gives the trigger and goes first; 4 – leads the back line up; 1 – closes the gap to the line",
+  "roles": [
+    {
+      "no": "9",
+      "task": "gives the trigger and goes first"
+    },
+    {
+      "no": "4",
+      "task": "leads the back line up"
+    },
+    {
+      "no": "1",
+      "task": "closes the gap to the line"
+    }
+  ],
+  "signal": "The opponent’s back pass and the call “up”",
+  "safety": "4 and 5 keep control of the striker on the way up",
+  "area": "full pitch",
+  "equipment": "bibs in two colours, 6 balls",
+  "duration_note": "4 × 5 min / 2 min rest",
+  "coaching_points": [
+    "keep the same distance between the lines",
+    "run while the opponent looks down or back"
+  ],
+  "mistakes": [
+    "only the front presses and a gap opens behind",
+    "jumping when the ball goes forward"
+  ],
+  "easier": [
+    "the coach calls the trigger"
+  ],
+  "harder": [
+    "the opponent may fake the back pass"
+  ]
+}

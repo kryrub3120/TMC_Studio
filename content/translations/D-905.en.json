@@ -1,0 +1,55 @@
+{
+  "code": "D-905",
+  "locale": "en",
+  "title": "Sample: From low block to mid block – leaving the box",
+  "summary": "When the opponent plays back, both lines leave the box together and press the receiver.",
+  "description": "1) Their 8 plays back. Our 6 and 7 close the distance at once. 2) Both lines move out together by 12–13 metres. 3) The opponent plays square. Our 8 presses the receiver, 6 and 11 cover.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "Their 8 plays back. Our 6 and 7 close the distance at once."
+    },
+    {
+      "n": 2,
+      "body": "Both lines move out together by 12–13 metres."
+    },
+    {
+      "n": 3,
+      "body": "The opponent plays square. Our 8 presses the receiver, 6 and 11 cover."
+    }
+  ],
+  "setup": "4 – gives the call to move out; 6 – closes down first; 8 – presses the second pass",
+  "roles": [
+    {
+      "no": "4",
+      "task": "gives the call to move out"
+    },
+    {
+      "no": "6",
+      "task": "closes down first"
+    },
+    {
+      "no": "8",
+      "task": "presses the second pass"
+    }
+  ],
+  "signal": "A pass back out of shooting range and the call “out”",
+  "safety": "the line stops when the opponent looks up for a long pass",
+  "area": "55 × 68 m",
+  "equipment": "bibs in two colours, 6 balls",
+  "duration_note": "5 × 3 min / 90 s rest",
+  "coaching_points": [
+    "everyone goes or nobody goes",
+    "slow down on the last step, side-on"
+  ],
+  "mistakes": [
+    "the back line stays in the box",
+    "their striker is left alone behind the line"
+  ],
+  "easier": [
+    "smaller area and no opposing striker"
+  ],
+  "harder": [
+    "the opponent may play in behind at once"
+  ]
+}

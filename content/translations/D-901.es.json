@@ -1,0 +1,59 @@
+{
+  "code": "D-901",
+  "locale": "es",
+  "title": "Ejemplo: Saque de meta rival – presión hacia un lado",
+  "summary": "Deja jugar en corto al portero, cierra el otro lado y roba junto a la banda.",
+  "description": "1) El portero juega con su 5. Nuestro 9 salta en curva y corta el pase al otro lado. 2) El balón va al lateral. Nuestro 11 presiona y el 10 cierra el pase interior. 3) El lateral busca a su 8. Nuestro 10 roba y la línea defensiva avanza.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "El portero juega con su 5. Nuestro 9 salta en curva y corta el pase al otro lado."
+    },
+    {
+      "n": 2,
+      "body": "El balón va al lateral. Nuestro 11 presiona y el 10 cierra el pase interior."
+    },
+    {
+      "n": 3,
+      "body": "El lateral busca a su 8. Nuestro 10 roba y la línea defensiva avanza."
+    }
+  ],
+  "setup": "9 – corta el otro lado; 11 – presiona al lateral; 10 – cierra el pase interior; 1 – alto, preparado para el balón largo",
+  "roles": [
+    {
+      "no": "9",
+      "task": "corta el otro lado"
+    },
+    {
+      "no": "11",
+      "task": "presiona al lateral"
+    },
+    {
+      "no": "10",
+      "task": "cierra el pase interior"
+    },
+    {
+      "no": "1",
+      "task": "alto, preparado para el balón largo"
+    }
+  ],
+  "signal": "El primer pase del portero a un central",
+  "safety": "4 y 5 vigilan al delantero, 1 cubre el balón largo",
+  "area": "campo completo",
+  "equipment": "petos de dos colores, 6 balones",
+  "duration_note": "4 × 4 min / 1 min de descanso",
+  "coaching_points": [
+    "carrera en curva, no recta",
+    "todo el equipo bascula mientras viaja el balón"
+  ],
+  "mistakes": [
+    "el 9 salta pronto y abre el centro",
+    "la línea defensiva se queda baja"
+  ],
+  "easier": [
+    "el rival siempre empieza por un lado acordado"
+  ],
+  "harder": [
+    "el portero rival puede jugar en largo"
+  ]
+}

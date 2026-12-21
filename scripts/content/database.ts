@@ -35,7 +35,7 @@ export async function planRow(
   reslug: boolean,
 ) {
   const old = await readResult('Ćwiczenie', db.from('drills')
-    .select('*, rondo_details(*), throwin_details(*), drill_assets(*), drill_editorial(*), drill_translations(*)')
+    .select('*, rondo_details(*), throwin_details(*), defence_details(*), drill_assets(*), drill_editorial(*), drill_translations(*)')
     .eq('code', row.code).maybeSingle());
   const oldContents = old
     ? await readResult('Treści ćwiczenia', db.from('drill_contents').select('*').eq('drill_id', old.id))
@@ -78,6 +78,10 @@ export async function planRow(
     table: 'rondo_details' as const,
     desired: { ...row.details, format: row.details.format!, players: row.details.players!, rondo_type: row.details.rondo_type! },
     changed: changed(old?.rondo_details, row.details),
+  } : row.library === 'defence' ? {
+    table: 'defence_details' as const,
+    desired: { ...row.details, phase: row.details.phase!, unit: row.details.unit!, players: row.details.players! },
+    changed: changed(old?.defence_details, row.details),
   } : {
     table: 'throwin_details' as const,
     desired: { ...row.details, zone: row.details.zone!, side: row.details.side!, solution_type: row.details.solution_type! },
@@ -187,6 +191,8 @@ export async function applyRow(db: Client, plan: ImportPlan) {
   if (details.changed) {
     if (details.table === 'rondo_details') {
       await readResult('Szczegóły ronda', db.from('rondo_details').upsert({ drill_id: drillId, ...details.desired }));
+    } else if (details.table === 'defence_details') {
+      await readResult('Szczegóły obrony', db.from('defence_details').upsert({ drill_id: drillId, ...details.desired }));
     } else {
       await readResult('Szczegóły autu', db.from('throwin_details').upsert({ drill_id: drillId, ...details.desired }));
     }

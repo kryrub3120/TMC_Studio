@@ -1,0 +1,55 @@
+{
+  "code": "D-910",
+  "locale": "es",
+  "title": "Ejemplo: Portero detrás de la línea – pase a la espalda",
+  "summary": "El portero se ajusta a la línea, decide en el pase a la espalda e inicia el ataque.",
+  "description": "1) Su 10 conduce. La línea retrocede y el portero también. 2) Pase a la espalda. El portero grita “mía” y llega antes que el 9. 3) El portero juega con el 2 en el lado libre.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "Su 10 conduce. La línea retrocede y el portero también."
+    },
+    {
+      "n": 2,
+      "body": "Pase a la espalda. El portero grita “mía” y llega antes que el 9."
+    },
+    {
+      "n": 3,
+      "body": "El portero juega con el 2 en el lado libre."
+    }
+  ],
+  "setup": "1 – ajusta la distancia a la línea y decide; 4 – reacciona al aviso; 5 – cubre la portería cuando sale el portero",
+  "roles": [
+    {
+      "no": "1",
+      "task": "ajusta la distancia a la línea y decide"
+    },
+    {
+      "no": "4",
+      "task": "reacciona al aviso"
+    },
+    {
+      "no": "5",
+      "task": "cubre la portería cuando sale el portero"
+    }
+  ],
+  "signal": "El portero grita “mía” o “juega”",
+  "safety": "el 5 corre hacia la portería cuando sale el portero",
+  "area": "45 × 50 m con portería",
+  "equipment": "petos de dos colores, 6 balones",
+  "duration_note": "4 × 5 repeticiones / 60 s de descanso",
+  "coaching_points": [
+    "una palabra, alta y pronto",
+    "sin parar tras la decisión"
+  ],
+  "mistakes": [
+    "el portero se queda en la línea de gol",
+    "cambiar la decisión a mitad de camino"
+  ],
+  "easier": [
+    "el pase a la espalda sale de un solo punto"
+  ],
+  "harder": [
+    "el rival también puede tirar de lejos"
+  ]
+}

@@ -5,8 +5,10 @@
   # Base directory (root of monorepo)
   base = "/"
   
-  # Build command - force install devDependencies for build tools
-  command = "corepack enable && pnpm install --prod=false && pnpm run build"
+  # Build command - force install devDependencies for build tools.
+  # Builds only the Studio and its packages: the content sites have their own Netlify sites, and their builds read
+  # the production database, so a problem there must not stop a Studio deploy.
+  command = "corepack enable && pnpm install --prod=false && pnpm turbo run build --filter=@tmc/web"
   
   # Output directory (Vite build output)
   publish = "apps/web/dist"

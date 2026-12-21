@@ -1,7 +1,7 @@
 // Build-only read of public metadata. The inner joins apply the same RLS
 // visibility as the published drill pages, including translation completeness.
 export async function loadSlugAliases(site, env = process.env) {
-  const library = { rondopedia: 'rondo', throwinpedia: 'throwin' }[site.id];
+  const library = { rondopedia: 'rondo', throwinpedia: 'throwin', defensopedia: 'defence' }[site.id];
   const { VITE_SUPABASE_URL: baseUrl, VITE_SUPABASE_ANON_KEY: key } = env;
   if (!library || (!baseUrl && !key)) return [];
   if (!baseUrl || !key) throw new Error('Set both VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');

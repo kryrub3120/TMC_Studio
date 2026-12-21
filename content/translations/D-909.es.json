@@ -1,0 +1,47 @@
+{
+  "code": "D-909",
+  "locale": "es",
+  "title": "Ejemplo: 1v1 en la banda",
+  "summary": "Acércate mientras viaja el balón, frena a tiempo y lleva al extremo hacia la banda.",
+  "description": "1) Su 3 pasa al 11. Nuestro 2 corre mientras viaja el balón. 2) Nuestro 2 frena a dos metros y se perfila por dentro. 3) El extremo va por la banda. Nuestro 2 se mete entre el balón y el rival.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "Su 3 pasa al 11. Nuestro 2 corre mientras viaja el balón."
+    },
+    {
+      "n": 2,
+      "body": "Nuestro 2 frena a dos metros y se perfila por dentro."
+    },
+    {
+      "n": 3,
+      "body": "El extremo va por la banda. Nuestro 2 se mete entre el balón y el rival."
+    }
+  ],
+  "setup": "2 – defensor",
+  "roles": [
+    {
+      "no": "2",
+      "task": "defensor"
+    }
+  ],
+  "signal": "El pase al extremo",
+  "safety": "el interior siempre cerrado, la banda es el segundo defensor",
+  "area": "25 × 15 m",
+  "equipment": "petos de dos colores, 6 balones",
+  "duration_note": "3 × 6 repeticiones / 60 s de descanso",
+  "coaching_points": [
+    "mirar el balón, no el cuerpo del rival",
+    "posición baja, peso en la punta de los pies"
+  ],
+  "mistakes": [
+    "llegar sin frenar",
+    "colocarse de frente"
+  ],
+  "easier": [
+    "el extremo solo puede ir por la banda"
+  ],
+  "harder": [
+    "entra un segundo atacante, 1v2 durante 5 segundos"
+  ]
+}

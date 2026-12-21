@@ -109,6 +109,7 @@ describe('formatting and site helpers', () => {
   it('maps origins, languages and URLs', () => {
     expect(siteFromOrigin('https://rondopedia.com')).toBe('rondo');
     expect(siteFromOrigin('https://throwinpedia.com')).toBe('throwin');
+    expect(siteFromOrigin('https://defensopedia.com')).toBe('defence');
     expect(siteFromOrigin('https://tacticsmadeclear.store')).toBe('store');
     expect(siteFromOrigin('https://tmcstudio.app')).toBe('tmc');
     expect(siteFromOrigin(undefined)).toBe('tmc');

@@ -494,7 +494,7 @@ Ta sama karta                    Google / Supabase
 
 | Aspect | Configuration |
 |--------|--------------|
-| Build command | `corepack enable && pnpm install --prod=false && pnpm run build` |
+| Build command | `corepack enable && pnpm install --prod=false && pnpm turbo run build --filter=@tmc/web` |
 | Publish dir | `apps/web/dist` |
 | Node / pnpm | Node 22.15.0 / pnpm 9 |
 | Env vars | Set in **Netlify Dashboard** → Site Settings → Environment Variables (NOT in repo) |

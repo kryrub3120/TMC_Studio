@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { renderBoardSvg } from '@tmc/board-svg';
 import type { BoardDocument } from '@tmc/core';
 import { useSiteAuth } from './auth';
+import type { LibraryCode } from './libraries';
 import type { LibraryDrill, LibraryIndex } from './library';
 import type { SiteLanguage } from './types';
 
@@ -27,7 +28,7 @@ export interface FullDrill {
 }
 
 export interface DrillPageData {
-  library: 'rondo' | 'throwin';
+  library: LibraryCode;
   id: string;
   code: string;
   access: 'free' | 'premium';

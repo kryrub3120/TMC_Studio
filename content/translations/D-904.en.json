@@ -1,0 +1,55 @@
+{
+  "code": "D-904",
+  "locale": "en",
+  "title": "Sample: Mid block 8v8 – shifting two lines",
+  "summary": "Two lines of four shift with the ball, keep the centre closed and step up on the back pass.",
+  "description": "1) The opponent plays square. Both lines shift together with the ball. 2) The ball goes wide. Our 7 presses, the others stay narrow. 3) The opponent plays back. Both lines step up 5–6 metres.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "The opponent plays square. Both lines shift together with the ball."
+    },
+    {
+      "n": 2,
+      "body": "The ball goes wide. Our 7 presses, the others stay narrow."
+    },
+    {
+      "n": 3,
+      "body": "The opponent plays back. Both lines step up 5–6 metres."
+    }
+  ],
+  "setup": "7 – presses the full-back; 6 – covers 7; 4 – sets the back line",
+  "roles": [
+    {
+      "no": "7",
+      "task": "presses the full-back"
+    },
+    {
+      "no": "6",
+      "task": "covers 7"
+    },
+    {
+      "no": "4",
+      "task": "sets the back line"
+    }
+  ],
+  "signal": "Every opponent pass starts a shift",
+  "safety": "the far full-back stays level with the centre-backs",
+  "area": "60 × 68 m",
+  "equipment": "bibs in two colours, 6 balls",
+  "duration_note": "6 × 3 min / 1 min rest",
+  "coaching_points": [
+    "shift while the ball travels",
+    "no more than 12 metres between the lines"
+  ],
+  "mistakes": [
+    "the midfield line is too wide",
+    "nobody steps up after the back pass"
+  ],
+  "easier": [
+    "the opponent must take at least two touches"
+  ],
+  "harder": [
+    "the opponent scores with a pass between the lines"
+  ]
+}

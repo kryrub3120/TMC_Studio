@@ -1,0 +1,1500 @@
+{
+  "version": "1.0.0",
+  "name": "PRZYKŁAD D-903 – Skok ze średniej do wysokiej po podaniu do tyłu",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "currentStepIndex": 0,
+  "steps": [
+    {
+      "id": "D-903-step-1",
+      "name": "Ustawienie",
+      "elements": [
+        {
+          "id": "h1",
+          "type": "player",
+          "team": "home",
+          "number": 1,
+          "isGoalkeeper": true,
+          "position": {
+            "x": 160,
+            "y": 380
+          },
+          "orientation": 91
+        },
+        {
+          "id": "h2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 420,
+            "y": 600
+          },
+          "orientation": 52
+        },
+        {
+          "id": "h4",
+          "type": "player",
+          "team": "home",
+          "number": 4,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 400,
+            "y": 450
+          },
+          "orientation": 78
+        },
+        {
+          "id": "h5",
+          "type": "player",
+          "team": "home",
+          "number": 5,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 400,
+            "y": 310
+          },
+          "orientation": 105
+        },
+        {
+          "id": "h3",
+          "type": "player",
+          "team": "home",
+          "number": 3,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 420,
+            "y": 160
+          },
+          "orientation": 130
+        },
+        {
+          "id": "h7",
+          "type": "player",
+          "team": "home",
+          "number": 7,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 550,
+            "y": 580
+          },
+          "orientation": 36
+        },
+        {
+          "id": "h6",
+          "type": "player",
+          "team": "home",
+          "number": 6,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 530,
+            "y": 440
+          },
+          "orientation": 73
+        },
+        {
+          "id": "h8",
+          "type": "player",
+          "team": "home",
+          "number": 8,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 530,
+            "y": 320
+          },
+          "orientation": 114
+        },
+        {
+          "id": "h11",
+          "type": "player",
+          "team": "home",
+          "number": 11,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 550,
+            "y": 180
+          },
+          "orientation": 146
+        },
+        {
+          "id": "h9",
+          "type": "player",
+          "team": "home",
+          "number": 9,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 660,
+            "y": 340
+          },
+          "orientation": 141
+        },
+        {
+          "id": "h10",
+          "type": "player",
+          "team": "home",
+          "number": 10,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 640,
+            "y": 440
+          },
+          "orientation": 51
+        },
+        {
+          "id": "o1",
+          "type": "player",
+          "team": "away",
+          "number": 1,
+          "isGoalkeeper": true,
+          "showVision": false,
+          "position": {
+            "x": 1020,
+            "y": 380
+          },
+          "orientation": 268
+        },
+        {
+          "id": "o4",
+          "type": "player",
+          "team": "away",
+          "number": 4,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 800,
+            "y": 300
+          },
+          "orientation": 231
+        },
+        {
+          "id": "o5",
+          "type": "player",
+          "team": "away",
+          "number": 5,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 800,
+            "y": 480
+          },
+          "orientation": 309
+        },
+        {
+          "id": "o2",
+          "type": "player",
+          "team": "away",
+          "number": 2,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 720,
+            "y": 120
+          },
+          "orientation": 186
+        },
+        {
+          "id": "o3",
+          "type": "player",
+          "team": "away",
+          "number": 3,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 720,
+            "y": 640
+          },
+          "orientation": 353
+        },
+        {
+          "id": "o6",
+          "type": "player",
+          "team": "away",
+          "number": 6,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 700,
+            "y": 390
+          },
+          "orientation": 132
+        },
+        {
+          "id": "o8",
+          "type": "player",
+          "team": "away",
+          "number": 8,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 610,
+            "y": 260
+          },
+          "orientation": 148
+        },
+        {
+          "id": "o10",
+          "type": "player",
+          "team": "away",
+          "number": 10,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 610,
+            "y": 500
+          },
+          "orientation": 36
+        },
+        {
+          "id": "o7",
+          "type": "player",
+          "team": "away",
+          "number": 7,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 500,
+            "y": 120
+          },
+          "orientation": 145
+        },
+        {
+          "id": "o9",
+          "type": "player",
+          "team": "away",
+          "number": 9,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 460,
+            "y": 380
+          },
+          "orientation": 92
+        },
+        {
+          "id": "o11",
+          "type": "player",
+          "team": "away",
+          "number": 11,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 500,
+            "y": 640
+          },
+          "orientation": 37
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 690,
+            "y": 390
+          }
+        }
+      ],
+      "duration": 0.8
+    },
+    {
+      "id": "D-903-step-2",
+      "name": "Podanie do tyłu: sygnał",
+      "elements": [
+        {
+          "id": "h1",
+          "type": "player",
+          "team": "home",
+          "number": 1,
+          "isGoalkeeper": true,
+          "position": {
+            "x": 160,
+            "y": 380
+          },
+          "orientation": 98
+        },
+        {
+          "id": "h2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 420,
+            "y": 600
+          },
+          "orientation": 95
+        },
+        {
+          "id": "h4",
+          "type": "player",
+          "team": "home",
+          "number": 4,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 400,
+            "y": 450
+          },
+          "orientation": 99
+        },
+        {
+          "id": "h5",
+          "type": "player",
+          "team": "home",
+          "number": 5,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 400,
+            "y": 310
+          },
+          "orientation": 104
+        },
+        {
+          "id": "h3",
+          "type": "player",
+          "team": "home",
+          "number": 3,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 420,
+            "y": 160
+          },
+          "orientation": 108
+        },
+        {
+          "id": "h7",
+          "type": "player",
+          "team": "home",
+          "number": 7,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 550,
+            "y": 580
+          },
+          "orientation": 99
+        },
+        {
+          "id": "h6",
+          "type": "player",
+          "team": "home",
+          "number": 6,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 530,
+            "y": 440
+          },
+          "orientation": 110
+        },
+        {
+          "id": "h8",
+          "type": "player",
+          "team": "home",
+          "number": 8,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 530,
+            "y": 320
+          },
+          "orientation": 110
+        },
+        {
+          "id": "h11",
+          "type": "player",
+          "team": "home",
+          "number": 11,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 550,
+            "y": 180
+          },
+          "orientation": 126
+        },
+        {
+          "id": "h9",
+          "type": "player",
+          "team": "home",
+          "number": 9,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 740,
+            "y": 440
+          },
+          "orientation": 104
+        },
+        {
+          "id": "h10",
+          "type": "player",
+          "team": "home",
+          "number": 10,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 690,
+            "y": 400
+          },
+          "orientation": 124
+        },
+        {
+          "id": "o1",
+          "type": "player",
+          "team": "away",
+          "number": 1,
+          "isGoalkeeper": true,
+          "showVision": false,
+          "position": {
+            "x": 1020,
+            "y": 380
+          },
+          "orientation": 249
+        },
+        {
+          "id": "o4",
+          "type": "player",
+          "team": "away",
+          "number": 4,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 800,
+            "y": 300
+          },
+          "orientation": 183
+        },
+        {
+          "id": "o5",
+          "type": "player",
+          "team": "away",
+          "number": 5,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 800,
+            "y": 480
+          },
+          "orientation": 315
+        },
+        {
+          "id": "o2",
+          "type": "player",
+          "team": "away",
+          "number": 2,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 720,
+            "y": 120
+          },
+          "orientation": 169
+        },
+        {
+          "id": "o3",
+          "type": "player",
+          "team": "away",
+          "number": 3,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 720,
+            "y": 640
+          },
+          "orientation": 22
+        },
+        {
+          "id": "o6",
+          "type": "player",
+          "team": "away",
+          "number": 6,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 700,
+            "y": 390
+          },
+          "orientation": 132
+        },
+        {
+          "id": "o8",
+          "type": "player",
+          "team": "away",
+          "number": 8,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 610,
+            "y": 260
+          },
+          "orientation": 139
+        },
+        {
+          "id": "o10",
+          "type": "player",
+          "team": "away",
+          "number": 10,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 610,
+            "y": 500
+          },
+          "orientation": 81
+        },
+        {
+          "id": "o7",
+          "type": "player",
+          "team": "away",
+          "number": 7,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 500,
+            "y": 120
+          },
+          "orientation": 140
+        },
+        {
+          "id": "o9",
+          "type": "player",
+          "team": "away",
+          "number": 9,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 460,
+            "y": 380
+          },
+          "orientation": 105
+        },
+        {
+          "id": "o11",
+          "type": "player",
+          "team": "away",
+          "number": 11,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 500,
+            "y": 640
+          },
+          "orientation": 60
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 790,
+            "y": 470
+          }
+        },
+        {
+          "id": "run-1-h9",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 660,
+            "y": 340
+          },
+          "endPoint": {
+            "x": 727.5,
+            "y": 424.4
+          },
+          "number": 1,
+          "showNumber": false
+        },
+        {
+          "id": "run-1-h10",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 640,
+            "y": 440
+          },
+          "endPoint": {
+            "x": 674.4,
+            "y": 412.5
+          },
+          "number": 1,
+          "showNumber": false
+        },
+        {
+          "id": "ball-1",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 690,
+            "y": 390
+          },
+          "endPoint": {
+            "x": 774.4,
+            "y": 457.5
+          },
+          "number": 1,
+          "showNumber": true
+        }
+      ],
+      "duration": 0.8
+    },
+    {
+      "id": "D-903-step-3",
+      "name": "Cała drużyna rusza wyżej",
+      "elements": [
+        {
+          "id": "h1",
+          "type": "player",
+          "team": "home",
+          "number": 1,
+          "isGoalkeeper": true,
+          "position": {
+            "x": 280,
+            "y": 380
+          },
+          "orientation": 100
+        },
+        {
+          "id": "h2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 540,
+            "y": 610
+          },
+          "orientation": 99
+        },
+        {
+          "id": "h4",
+          "type": "player",
+          "team": "home",
+          "number": 4,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 520,
+            "y": 470
+          },
+          "orientation": 90
+        },
+        {
+          "id": "h5",
+          "type": "player",
+          "team": "home",
+          "number": 5,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 520,
+            "y": 340
+          },
+          "orientation": 116
+        },
+        {
+          "id": "h3",
+          "type": "player",
+          "team": "home",
+          "number": 3,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 540,
+            "y": 200
+          },
+          "orientation": 137
+        },
+        {
+          "id": "h7",
+          "type": "player",
+          "team": "home",
+          "number": 7,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 680,
+            "y": 600
+          },
+          "orientation": 109
+        },
+        {
+          "id": "h6",
+          "type": "player",
+          "team": "home",
+          "number": 6,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 640,
+            "y": 480
+          },
+          "orientation": 149
+        },
+        {
+          "id": "h8",
+          "type": "player",
+          "team": "home",
+          "number": 8,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 640,
+            "y": 360
+          },
+          "orientation": 126
+        },
+        {
+          "id": "h11",
+          "type": "player",
+          "team": "home",
+          "number": 11,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 660,
+            "y": 260
+          },
+          "orientation": 148
+        },
+        {
+          "id": "h9",
+          "type": "player",
+          "team": "home",
+          "number": 9,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 780,
+            "y": 450
+          },
+          "orientation": 197
+        },
+        {
+          "id": "h10",
+          "type": "player",
+          "team": "home",
+          "number": 10,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 690,
+            "y": 400
+          },
+          "orientation": 125
+        },
+        {
+          "id": "o1",
+          "type": "player",
+          "team": "away",
+          "number": 1,
+          "isGoalkeeper": true,
+          "showVision": false,
+          "position": {
+            "x": 1020,
+            "y": 380
+          },
+          "orientation": 249
+        },
+        {
+          "id": "o4",
+          "type": "player",
+          "team": "away",
+          "number": 4,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 800,
+            "y": 300
+          },
+          "orientation": 183
+        },
+        {
+          "id": "o5",
+          "type": "player",
+          "team": "away",
+          "number": 5,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 800,
+            "y": 480
+          },
+          "orientation": 207
+        },
+        {
+          "id": "o2",
+          "type": "player",
+          "team": "away",
+          "number": 2,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 720,
+            "y": 120
+          },
+          "orientation": 169
+        },
+        {
+          "id": "o3",
+          "type": "player",
+          "team": "away",
+          "number": 3,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 720,
+            "y": 640
+          },
+          "orientation": 135
+        },
+        {
+          "id": "o6",
+          "type": "player",
+          "team": "away",
+          "number": 6,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 700,
+            "y": 390
+          },
+          "orientation": 132
+        },
+        {
+          "id": "o8",
+          "type": "player",
+          "team": "away",
+          "number": 8,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 610,
+            "y": 260
+          },
+          "orientation": 139
+        },
+        {
+          "id": "o10",
+          "type": "player",
+          "team": "away",
+          "number": 10,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 610,
+            "y": 500
+          },
+          "orientation": 81
+        },
+        {
+          "id": "o7",
+          "type": "player",
+          "team": "away",
+          "number": 7,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 500,
+            "y": 120
+          },
+          "orientation": 140
+        },
+        {
+          "id": "o9",
+          "type": "player",
+          "team": "away",
+          "number": 9,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 460,
+            "y": 380
+          },
+          "orientation": 105
+        },
+        {
+          "id": "o11",
+          "type": "player",
+          "team": "away",
+          "number": 11,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 500,
+            "y": 640
+          },
+          "orientation": 60
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 790,
+            "y": 470
+          }
+        },
+        {
+          "id": "run-2-h9",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 740,
+            "y": 440
+          },
+          "endPoint": {
+            "x": 766.7,
+            "y": 446.7
+          },
+          "number": 2,
+          "showNumber": true
+        },
+        {
+          "id": "run-2-h7",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 550,
+            "y": 580
+          },
+          "endPoint": {
+            "x": 660.2,
+            "y": 597
+          },
+          "number": 2,
+          "showNumber": false
+        },
+        {
+          "id": "run-2-h6",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 530,
+            "y": 440
+          },
+          "endPoint": {
+            "x": 621.2,
+            "y": 473.2
+          },
+          "number": 2,
+          "showNumber": false
+        },
+        {
+          "id": "run-2-h8",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 530,
+            "y": 320
+          },
+          "endPoint": {
+            "x": 621.2,
+            "y": 353.2
+          },
+          "number": 2,
+          "showNumber": false
+        },
+        {
+          "id": "run-2-h11",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 550,
+            "y": 180
+          },
+          "endPoint": {
+            "x": 643.8,
+            "y": 248.2
+          },
+          "number": 2,
+          "showNumber": false
+        },
+        {
+          "id": "run-2-h2",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 420,
+            "y": 600
+          },
+          "endPoint": {
+            "x": 520.1,
+            "y": 608.3
+          },
+          "number": 2,
+          "showNumber": false
+        },
+        {
+          "id": "run-2-h4",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 400,
+            "y": 450
+          },
+          "endPoint": {
+            "x": 500.3,
+            "y": 466.7
+          },
+          "number": 2,
+          "showNumber": false
+        },
+        {
+          "id": "run-2-h5",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 400,
+            "y": 310
+          },
+          "endPoint": {
+            "x": 500.6,
+            "y": 335.1
+          },
+          "number": 2,
+          "showNumber": false
+        },
+        {
+          "id": "run-2-h3",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 420,
+            "y": 160
+          },
+          "endPoint": {
+            "x": 521,
+            "y": 193.7
+          },
+          "number": 2,
+          "showNumber": false
+        },
+        {
+          "id": "run-2-h1",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 160,
+            "y": 380
+          },
+          "endPoint": {
+            "x": 260,
+            "y": 380
+          },
+          "number": 2,
+          "showNumber": false
+        }
+      ],
+      "duration": 0.8
+    },
+    {
+      "id": "D-903-step-4",
+      "name": "Odbiór przy linii",
+      "elements": [
+        {
+          "id": "h1",
+          "type": "player",
+          "team": "home",
+          "number": 1,
+          "isGoalkeeper": true,
+          "position": {
+            "x": 280,
+            "y": 380
+          },
+          "orientation": 121
+        },
+        {
+          "id": "h2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 600,
+            "y": 620
+          },
+          "orientation": 99
+        },
+        {
+          "id": "h4",
+          "type": "player",
+          "team": "home",
+          "number": 4,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 520,
+            "y": 470
+          },
+          "orientation": 130
+        },
+        {
+          "id": "h5",
+          "type": "player",
+          "team": "home",
+          "number": 5,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 520,
+            "y": 340
+          },
+          "orientation": 146
+        },
+        {
+          "id": "h3",
+          "type": "player",
+          "team": "home",
+          "number": 3,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 540,
+            "y": 200
+          },
+          "orientation": 158
+        },
+        {
+          "id": "h7",
+          "type": "player",
+          "team": "home",
+          "number": 7,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 710,
+            "y": 610
+          },
+          "orientation": 162
+        },
+        {
+          "id": "h6",
+          "type": "player",
+          "team": "home",
+          "number": 6,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 670,
+            "y": 530
+          },
+          "orientation": 156
+        },
+        {
+          "id": "h8",
+          "type": "player",
+          "team": "home",
+          "number": 8,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 640,
+            "y": 360
+          },
+          "orientation": 164
+        },
+        {
+          "id": "h11",
+          "type": "player",
+          "team": "home",
+          "number": 11,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 660,
+            "y": 260
+          },
+          "orientation": 171
+        },
+        {
+          "id": "h9",
+          "type": "player",
+          "team": "home",
+          "number": 9,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 780,
+            "y": 450
+          },
+          "orientation": 197
+        },
+        {
+          "id": "h10",
+          "type": "player",
+          "team": "home",
+          "number": 10,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 690,
+            "y": 400
+          },
+          "orientation": 173
+        },
+        {
+          "id": "o1",
+          "type": "player",
+          "team": "away",
+          "number": 1,
+          "isGoalkeeper": true,
+          "showVision": false,
+          "position": {
+            "x": 1020,
+            "y": 380
+          },
+          "orientation": 229
+        },
+        {
+          "id": "o4",
+          "type": "player",
+          "team": "away",
+          "number": 4,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 800,
+            "y": 300
+          },
+          "orientation": 193
+        },
+        {
+          "id": "o5",
+          "type": "player",
+          "team": "away",
+          "number": 5,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 800,
+            "y": 480
+          },
+          "orientation": 207
+        },
+        {
+          "id": "o2",
+          "type": "player",
+          "team": "away",
+          "number": 2,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 720,
+            "y": 120
+          },
+          "orientation": 180
+        },
+        {
+          "id": "o3",
+          "type": "player",
+          "team": "away",
+          "number": 3,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 730,
+            "y": 650
+          }
+        },
+        {
+          "id": "o6",
+          "type": "player",
+          "team": "away",
+          "number": 6,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 700,
+            "y": 390
+          },
+          "orientation": 175
+        },
+        {
+          "id": "o8",
+          "type": "player",
+          "team": "away",
+          "number": 8,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 610,
+            "y": 260
+          },
+          "orientation": 164
+        },
+        {
+          "id": "o10",
+          "type": "player",
+          "team": "away",
+          "number": 10,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 610,
+            "y": 500
+          },
+          "orientation": 142
+        },
+        {
+          "id": "o7",
+          "type": "player",
+          "team": "away",
+          "number": 7,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 500,
+            "y": 120
+          },
+          "orientation": 157
+        },
+        {
+          "id": "o9",
+          "type": "player",
+          "team": "away",
+          "number": 9,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 460,
+            "y": 380
+          },
+          "orientation": 135
+        },
+        {
+          "id": "o11",
+          "type": "player",
+          "team": "away",
+          "number": 11,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 500,
+            "y": 640
+          },
+          "orientation": 90
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 720,
+            "y": 640
+          }
+        },
+        {
+          "id": "run-3-h7",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 680,
+            "y": 600
+          },
+          "endPoint": {
+            "x": 700,
+            "y": 606.7
+          },
+          "number": 3,
+          "showNumber": false
+        },
+        {
+          "id": "run-3-h2",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 540,
+            "y": 610
+          },
+          "endPoint": {
+            "x": 580.3,
+            "y": 616.7
+          },
+          "number": 3,
+          "showNumber": false
+        },
+        {
+          "id": "run-3-h6",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 640,
+            "y": 480
+          },
+          "endPoint": {
+            "x": 660,
+            "y": 513.3
+          },
+          "number": 3,
+          "showNumber": false
+        },
+        {
+          "id": "run-3-o3",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 720,
+            "y": 640
+          },
+          "endPoint": {
+            "x": 726.7,
+            "y": 646.7
+          },
+          "number": 3,
+          "showNumber": false
+        },
+        {
+          "id": "ball-3",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 790,
+            "y": 470
+          },
+          "endPoint": {
+            "x": 727.6,
+            "y": 621.5
+          },
+          "number": 3,
+          "showNumber": true
+        }
+      ],
+      "duration": 0.8
+    }
+  ],
+  "pitchConfig": {
+    "width": 1050,
+    "height": 680,
+    "padding": 40,
+    "gridSize": 10
+  },
+  "pitchSettings": {
+    "theme": "grass",
+    "primaryColor": "#2d8a3e",
+    "stripeColor": "#268735",
+    "lineColor": "rgba(255, 255, 255, 0.85)",
+    "showStripes": true,
+    "orientation": "landscape",
+    "view": "full",
+    "lines": {
+      "showOutline": true,
+      "showCenterLine": true,
+      "showCenterCircle": true,
+      "showPenaltyAreas": true,
+      "showGoalAreas": true,
+      "showCornerArcs": true,
+      "showPenaltySpots": true,
+      "showGoals": true
+    },
+    "projection": "flat"
+  },
+  "teamSettings": {
+    "home": {
+      "name": "Team 1",
+      "primaryColor": "#ef4444",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#fbbf24"
+    },
+    "away": {
+      "name": "Team 2",
+      "primaryColor": "#3b82f6",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#f97316"
+    },
+    "team3": {
+      "name": "Team 3",
+      "primaryColor": "#22c55e",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#ec4899"
+    },
+    "team4": {
+      "name": "Team 4",
+      "primaryColor": "#f97316",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#06b6d4"
+    }
+  },
+  "playerDefaults": {
+    "autoNumber": false,
+    "numberOffset": 0
+  },
+  "playerOrientationSettings": {
+    "enabled": true,
+    "showArms": true,
+    "showVision": true,
+    "zoomThreshold": 40
+  }
+}

@@ -8,6 +8,7 @@ export const SHARE_IMAGE = { path: '/og.png', width: 1200, height: 630 };
 const brands = {
   rondopedia: { mark: 'rondopedia/logo-mark.svg', accent: '#FF8A57' },
   throwinpedia: { mark: 'throwinpedia/logo-mark.svg', accent: '#8FA8FF' },
+  defensopedia: { mark: 'defensopedia/logo-mark.svg', accent: '#B99AFF' },
   store: { mark: 'logo-mark.svg', accent: '#2EE6A6' },
 };
 

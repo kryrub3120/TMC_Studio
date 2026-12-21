@@ -1,3 +1,4 @@
+import type { LibraryCode } from './libraries';
 import type { LibraryDrill } from './library';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { track } from './analytics';
@@ -24,7 +25,7 @@ export interface TrainingPlan {
   items: PlanItem[];
 }
 
-export async function readTrainingPlan(client: SupabaseClient, id: string, signal: AbortSignal, library: 'rondo' | 'throwin' = 'rondo'): Promise<TrainingPlan> {
+export async function readTrainingPlan(client: SupabaseClient, id: string, signal: AbortSignal, library: LibraryCode = 'rondo'): Promise<TrainingPlan> {
   const { data: plan, error } = await client.from('training_plans')
     .select('id,updated_at,name,plan_date,age_group,goal,notes,opponent').eq('id', id).eq('library', library).abortSignal(signal).single();
   if (error) throw error;
@@ -40,12 +41,13 @@ export async function readTrainingPlan(client: SupabaseClient, id: string, signa
   return { ...plan, items };
 }
 
-export async function saveTrainingPlan(client: SupabaseClient, plan: TrainingPlan, match = false) {
+export async function saveTrainingPlan(client: SupabaseClient, plan: TrainingPlan, library: LibraryCode = 'rondo') {
+  const match = library === 'throwin';
   const { data, error } = await client.rpc(match ? 'save_match_plan' : 'save_training_plan', {
     p_id: plan.id, p_expected_updated_at: plan.updated_at, p_name: plan.name,
     p_date: plan.plan_date, p_items: plan.items,
     ...(match ? { p_opponent: plan.opponent ?? null, p_notes: plan.notes ?? null }
-      : { p_group: plan.age_group, p_goal: plan.goal }),
+      : { p_group: plan.age_group, p_goal: plan.goal, ...(library === 'rondo' ? {} : { p_library: library }) }),
   });
   if (error) throw error;
   if (!plan.id) track('plan_created');

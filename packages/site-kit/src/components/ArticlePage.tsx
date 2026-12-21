@@ -1,8 +1,10 @@
+import type { LibraryCode } from '../libraries';
 import type { ReactNode } from 'react';
 import type { SiteConfig, SiteLanguage } from '../types';
 import { pathForRoute } from '../routes';
 import { SiteChrome } from './SiteChrome';
 import { SiteIcon } from './SiteIcon';
+import type { LanguageLinks } from './SiteNavigation';
 import { articlePath, blogCopy, blogPath, Breadcrumbs, formatBlogDate } from './BlogListPage';
 import type { BlogPost, BlogPostMeta } from '../blog';
 
@@ -13,7 +15,7 @@ export interface BlogDrillCard {
   summary: string;
   href: string;
   thumbnail: string | null;
-  library: 'rondo' | 'throwin';
+  library: LibraryCode;
 }
 
 export interface ArticleData {
@@ -24,6 +26,8 @@ export interface ArticleData {
   related: BlogPostMeta[];
   /** Absolute URL of the RSS feed. */
   feed: string;
+  /** Addresses of the same post in the other languages; the blog list where there is none. */
+  languages: LanguageLinks;
 }
 
 interface ArticlePageProps {
@@ -41,7 +45,7 @@ export function ArticlePage({ site, language, data }: ArticlePageProps) {
   const shareBody = encodeURIComponent(`${post.description}\n\n${shareUrl}`);
 
   return (
-    <SiteChrome site={site} language={language} route={{ name: 'article', slug: post.slug }}>
+    <SiteChrome site={site} language={language} route={{ name: 'article', slug: post.slug }} languages={data.languages}>
       <article className="article-page">
         <div className="site-container">
           <Breadcrumbs site={site} language={language} items={[
@@ -95,7 +99,7 @@ export function ArticlePage({ site, language, data }: ArticlePageProps) {
                 <div>
                   <p className="article-author">{post.author}</p>
                   <p>{copy.authorBio}</p>
-                  <a href={pathForRoute(language, { name: 'about' })}>{copy.aboutAuthor}</a>
+                  <a href={`https://tacticsmadeclear.store${pathForRoute(language, { name: 'about' })}`}>{copy.aboutAuthor}</a>
                 </div>
               </footer>
             </div>
@@ -172,7 +176,7 @@ function DrillEmbed({ drill, copy }: { drill: BlogDrillCard | undefined; copy: R
         <h2>{drill.title}</h2>
         <p>{drill.summary}</p>
         <a href={drill.href}>
-          {drill.library === 'rondo' ? copy.openDrill : copy.openThrowIn}
+          {{ rondo: copy.openDrill, throwin: copy.openThrowIn, defence: copy.openDefence }[drill.library]}
           <span aria-hidden="true">→</span>
         </a>
       </div>

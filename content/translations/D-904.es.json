@@ -1,0 +1,55 @@
+{
+  "code": "D-904",
+  "locale": "es",
+  "title": "Ejemplo: Bloque medio 8v8 – bascular dos líneas",
+  "summary": "Dos líneas de cuatro basculan con el balón, cierran el centro y avanzan con el pase atrás.",
+  "description": "1) El rival juega en horizontal. Las dos líneas basculan juntas con el balón. 2) El balón va a la banda. Nuestro 7 presiona y el resto se cierra. 3) El rival juega atrás. Las dos líneas avanzan 5–6 metros.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "El rival juega en horizontal. Las dos líneas basculan juntas con el balón."
+    },
+    {
+      "n": 2,
+      "body": "El balón va a la banda. Nuestro 7 presiona y el resto se cierra."
+    },
+    {
+      "n": 3,
+      "body": "El rival juega atrás. Las dos líneas avanzan 5–6 metros."
+    }
+  ],
+  "setup": "7 – presiona al lateral; 6 – cubre al 7; 4 – ordena la línea defensiva",
+  "roles": [
+    {
+      "no": "7",
+      "task": "presiona al lateral"
+    },
+    {
+      "no": "6",
+      "task": "cubre al 7"
+    },
+    {
+      "no": "4",
+      "task": "ordena la línea defensiva"
+    }
+  ],
+  "signal": "Cada pase rival inicia una basculación",
+  "safety": "el lateral lejano queda a la altura de los centrales",
+  "area": "60 × 68 m",
+  "equipment": "petos de dos colores, 6 balones",
+  "duration_note": "6 × 3 min / 1 min de descanso",
+  "coaching_points": [
+    "bascular mientras viaja el balón",
+    "no más de 12 metros entre líneas"
+  ],
+  "mistakes": [
+    "la línea de medios es demasiado ancha",
+    "nadie avanza tras el pase atrás"
+  ],
+  "easier": [
+    "el rival debe dar al menos dos toques"
+  ],
+  "harder": [
+    "el rival puntúa con un pase entre líneas"
+  ]
+}

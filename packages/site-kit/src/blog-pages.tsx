@@ -1,6 +1,7 @@
 import { byDateDesc, type BlogPost, type BlogPostMeta } from './blog';
 import { ArticlePage, type ArticleData, type BlogDrillCard } from './components/ArticlePage';
 import { BlogListPage, type BlogListData } from './components/BlogListPage';
+import { drillRoute, type LibraryCode } from './libraries';
 import type { PageTranslations } from './render';
 import { pathForRoute } from './routes';
 import { SITE_LANGUAGES, type SiteConfig, type SiteLanguage } from './types';
@@ -14,7 +15,7 @@ export interface BlogPagesOptions {
   /** Library indexes written by `writeLibraryIndexes`, keyed by language. */
   indexes?: Partial<Record<SiteLanguage, LibraryIndex>>;
   /** Which library the site publishes; decides the drill link route. */
-  library: 'rondo' | 'throwin';
+  library: LibraryCode;
 }
 
 export function blogFeedPath(language: SiteLanguage): string {
@@ -60,6 +61,10 @@ export function buildBlogPages({ site, posts, indexes = {}, library }: BlogPages
 
   for (const group of groupTranslations(posts)) {
     const translations: PageTranslations = {};
+    const languages = Object.fromEntries(SITE_LANGUAGES.map((code) => {
+      const post = group.get(code);
+      return [code, pathForRoute(code, post ? { name: 'article', slug: post.slug } : { name: 'blog' })];
+    }));
     for (const [language, post] of group) {
       const copy = site.copy[language].blog;
       if (!copy) continue;
@@ -75,6 +80,7 @@ export function buildBlogPages({ site, posts, indexes = {}, library }: BlogPages
         drills,
         related,
         feed: `https://${site.domain}${blogFeedPath(language)}`,
+        languages,
       };
       translations[language] = {
         route: { name: 'article', slug: post.slug },
@@ -148,7 +154,7 @@ function sharedTags(a: BlogPost, b: BlogPost): number {
   return a.tags.filter((tag) => b.tags.includes(tag)).length;
 }
 
-function resolveDrills(post: BlogPost, index: LibraryIndex | undefined, language: SiteLanguage, library: 'rondo' | 'throwin'): BlogDrillCard[] {
+function resolveDrills(post: BlogPost, index: LibraryIndex | undefined, language: SiteLanguage, library: LibraryCode): BlogDrillCard[] {
   if (!index) {
     if (post.drillCodes.length > 0) {
       console.warn(`[blog] ${post.language}/${post.slug}: no library index, drill cards skipped (${post.drillCodes.join(', ')}).`);
@@ -171,15 +177,13 @@ function resolveDrills(post: BlogPost, index: LibraryIndex | undefined, language
   return cards;
 }
 
-function toDrillCard(drill: LibraryDrill, language: SiteLanguage, library: 'rondo' | 'throwin'): BlogDrillCard {
+function toDrillCard(drill: LibraryDrill, language: SiteLanguage, library: LibraryCode): BlogDrillCard {
   return {
     code: drill.code,
     title: drill.title,
     summary: drill.summary,
     thumbnail: drill.thumbnail,
     library,
-    href: pathForRoute(language, library === 'rondo'
-      ? { name: 'rondo', slug: drill.slug }
-      : { name: 'throwIn', slug: drill.slug }),
+    href: pathForRoute(language, drillRoute(library, drill.slug)),
   };
 }

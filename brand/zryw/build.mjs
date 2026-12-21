@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * A2 — znaki „Zryw + Razem” dla trzech produktów.
+ * A2 — znaki „Zryw + Razem” dla czterech produktów.
  *
  * Źródło geometrii: rewizja ada913e33b9d9436c13a8126b72a9469d3860382,
  * plik scripts/design/brands/identity.mjs, funkcja symbol(i), wariant brand=6.
@@ -47,16 +47,19 @@ const palettes = {
     tmcStudio: { accent: '#acfa68', second: '#62d5cb', neutral: PAPER },
     rondopedia: { accent: '#ff572c', second: '#ff572c', neutral: INK },
     throwinpedia: { accent: '#235bea', second: '#235bea', neutral: INK },
+    defensopedia: { accent: '#7a3ff2', second: '#7a3ff2', neutral: INK },
   },
   dark: {
     tmcStudio: { accent: '#acfa68', second: '#62d5cb', neutral: PAPER },
     rondopedia: { accent: '#ff572c', second: '#ff572c', neutral: PAPER },
     throwinpedia: { accent: '#235bea', second: '#235bea', neutral: PAPER },
+    defensopedia: { accent: '#9a6bff', second: '#9a6bff', neutral: PAPER },
   },
   light: {
     tmcStudio: { accent: '#3f7b0a', second: '#1f7a72', neutral: INK },
     rondopedia: { accent: '#ac3212', second: '#ac3212', neutral: INK },
     throwinpedia: { accent: '#1748bf', second: '#1748bf', neutral: INK },
+    defensopedia: { accent: '#5a22c7', second: '#5a22c7', neutral: INK },
   },
 };
 
@@ -64,6 +67,7 @@ const products = [
   { slug: 'tmc-studio', key: 'tmcStudio', name: 'TMC Studio' },
   { slug: 'rondopedia', key: 'rondopedia', name: 'Rondopedia' },
   { slug: 'throwinpedia', key: 'throwinpedia', name: 'Throwinpedia' },
+  { slug: 'defensopedia', key: 'defensopedia', name: 'Defensopedia' },
 ];
 
 const circle = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
@@ -90,6 +94,10 @@ function art(i, v) {
       circle(48, 46, 10, v.neutral) +
       stroke('M39 17L20 31Q25 47 39 64L28 87', 14, v.neutral) +
       stroke('M85 28Q79 47 60 64L61 86', 15, v.accent),
+    // Defensopedia — obrońca w niskiej pozycji, ręce szeroko (nowy znak, 2026-12-21; nie pochodzi z ada913e).
+    circle(50, 15, 10.5, v.accent) +
+      stroke('M12 51Q24 35 50 36Q76 35 88 51', 14, v.accent) +
+      stroke('M27 88L30 67L50 56L70 67L73 88', 14, v.neutral),
   ];
   return parts[i];
 }
@@ -122,6 +130,7 @@ const bounds = [
   { x: 5, y: 4.5, w: 88, h: 87.5 },
   { x: 7.5, y: 7, w: 89.95, h: 84.6 },
   { x: 13, y: 3, w: 79.5, h: 91 },
+  { x: 5, y: 4.5, w: 90, h: 90.5 },
 ];
 
 /**
@@ -161,4 +170,4 @@ for (const [i, product] of products.entries()) {
   writeFileSync(join(here, 'favicons', `${product.slug}.svg`), faviconFile(i, 23));
 }
 
-console.log('Zapisano 9 znaków i 3 favicony w brand/zryw/.');
+console.log('Zapisano 12 znaków i 4 favicony w brand/zryw/.');

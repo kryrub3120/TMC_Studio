@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import rondo from "./__fixtures__/R-001.json";
 import throwin1 from "./__fixtures__/A-001.json";
 import throwin2 from "./__fixtures__/A-002.json";
+import defence from "./__fixtures__/D-001.json";
 import {
   createDictionaryLookup,
   createSlug,
@@ -14,13 +15,9 @@ import {
   parseSteps,
 } from "./index.js";
 
-const migration = readFileSync(
-  new URL(
-    "../../../supabase/migrations/20261210220000_add_content_library.sql",
-    import.meta.url,
-  ),
-  "utf8",
-);
+const migration = ["20261210220000_add_content_library", "20261222090000_add_defence_library"]
+  .map((name) => readFileSync(new URL(`../../../supabase/migrations/${name}.sql`, import.meta.url), "utf8"))
+  .join("\n");
 const terms = [
   ...migration.matchAll(
     /^\s*\('([a-z_]+)',\s*'([a-z0-9_]+)',\s*\d+,\s*'([^']+)',/gm,
@@ -70,6 +67,27 @@ describe("drill rows from the sheets", () => {
         },
       ]),
     });
+  });
+
+  it("parses a defending drill with its section, unit, format and players", () => {
+    const result = parseDrillRow(defence, "defence", dictionary, 2);
+    expect(result).toMatchObject({
+      kind: "parsed",
+      row: {
+        code: "D-001",
+        library: "defence",
+        access: "free",
+        main_goal: "steer",
+        extra_goals: ["win_ball"],
+        details: { phase: "goal_kick", unit: "team", format: "11v11", players: 22, work_min: 4, rest_min: 1, sets: 4 },
+        roles: [{ no: "9" }, { no: "11" }, { no: "10" }, { no: "1" }],
+        translations: { pl: { steps: [{ n: 1 }, { n: 2 }, { n: 3 }] }, en: { steps: [{ n: 1 }, { n: 2 }, { n: 3 }] } },
+      },
+    });
+    expect(parseDrillRow({ ...defence, Dział: "" }, "defence", dictionary, 2)).toMatchObject({
+      kind: "error", errors: [{ field: "Dział", code: "required" }],
+    });
+    expect(parseDrillRow({ ...defence, ID: "A-001" }, "defence", dictionary, 2)).toMatchObject({ kind: "skipped" });
   });
 
   it("parses A-001 in Polish and English, including numbered steps and grouped roles", () => {

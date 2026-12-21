@@ -32,7 +32,7 @@ async function main() {
   });
   const usage = [
     'pnpm content:import --file <csv> [--dry-run | --apply] [--reslug] [--translations <katalog>]',
-    'pnpm content:import --report --file <csv> [--file <csv>] [--translations <katalog>]',
+    'pnpm content:import --report --file <csv> [--file <csv>…] [--translations <katalog>]',
   ].join('\n');
   if (values.help) {
     console.log(usage);
@@ -41,7 +41,7 @@ async function main() {
   const files = values.file ?? [];
   if (!files.length || (values.apply && values['dry-run'])) throw new Error(usage);
   if (values.report) {
-    if (values.apply || values['dry-run'] || values.reslug || files.length > 2) throw new Error(usage);
+    if (values.apply || values['dry-run'] || values.reslug || files.length > 3) throw new Error(usage);
     const [sheets, translations] = await Promise.all([
       Promise.all(files.map(loadSheet)),
       readTranslations(translationDirectory, values.translations ?? []),
@@ -110,7 +110,7 @@ async function main() {
 }
 
 async function triggerBuilds() {
-  const hooks = ['NETLIFY_BUILD_HOOK_RONDO', 'NETLIFY_BUILD_HOOK_AUTY'] as const;
+  const hooks = ['NETLIFY_BUILD_HOOK_RONDO', 'NETLIFY_BUILD_HOOK_AUTY', 'NETLIFY_BUILD_HOOK_DEFENSO'] as const;
   const results = await Promise.allSettled(hooks.map(async (name) => {
     const hook = process.env[name];
     if (!hook) {

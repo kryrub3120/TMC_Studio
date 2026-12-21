@@ -1,0 +1,403 @@
+{
+  "version": "1.0.0",
+  "name": "PRZYKŁAD D-909 – 1v1 w bocznym sektorze",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "currentStepIndex": 0,
+  "steps": [
+    {
+      "id": "D-909-step-1",
+      "name": "Ustawienie",
+      "elements": [
+        {
+          "id": "h2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 540,
+            "y": 180
+          },
+          "orientation": 158
+        },
+        {
+          "id": "o11",
+          "type": "player",
+          "team": "away",
+          "number": 11,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 630,
+            "y": 340
+          },
+          "orientation": 236
+        },
+        {
+          "id": "o3",
+          "type": "player",
+          "team": "away",
+          "number": 3,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 500,
+            "y": 430
+          },
+          "orientation": 52
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 510,
+            "y": 420
+          }
+        }
+      ],
+      "duration": 0.8
+    },
+    {
+      "id": "D-909-step-2",
+      "name": "Dojście w czasie podania",
+      "elements": [
+        {
+          "id": "h2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 585,
+            "y": 290
+          },
+          "orientation": 40
+        },
+        {
+          "id": "o11",
+          "type": "player",
+          "team": "away",
+          "number": 11,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 630,
+            "y": 340
+          },
+          "orientation": 24
+        },
+        {
+          "id": "o3",
+          "type": "player",
+          "team": "away",
+          "number": 3,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 500,
+            "y": 430
+          },
+          "orientation": 52
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 630,
+            "y": 330
+          }
+        },
+        {
+          "id": "run-1-h2",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 540,
+            "y": 180
+          },
+          "endPoint": {
+            "x": 577.4,
+            "y": 271.5
+          },
+          "number": 1,
+          "showNumber": false
+        },
+        {
+          "id": "ball-1",
+          "type": "arrow",
+          "arrowType": "pass",
+          "startPoint": {
+            "x": 510,
+            "y": 420
+          },
+          "endPoint": {
+            "x": 614,
+            "y": 342
+          },
+          "number": 1,
+          "showNumber": true
+        }
+      ],
+      "duration": 0.8
+    },
+    {
+      "id": "D-909-step-3",
+      "name": "Hamowanie i ustawienie bokiem",
+      "elements": [
+        {
+          "id": "h2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 610,
+            "y": 260
+          },
+          "orientation": 33
+        },
+        {
+          "id": "o11",
+          "type": "player",
+          "team": "away",
+          "number": 11,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 650,
+            "y": 295
+          },
+          "orientation": 17
+        },
+        {
+          "id": "o3",
+          "type": "player",
+          "team": "away",
+          "number": 3,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 500,
+            "y": 430
+          },
+          "orientation": 46
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 650,
+            "y": 284
+          }
+        },
+        {
+          "id": "run-2-h2",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 585,
+            "y": 290
+          },
+          "endPoint": {
+            "x": 601.7,
+            "y": 270
+          },
+          "number": 2,
+          "showNumber": false
+        },
+        {
+          "id": "run-2-o11",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 630,
+            "y": 340
+          },
+          "endPoint": {
+            "x": 643.3,
+            "y": 310
+          },
+          "number": 2,
+          "showNumber": false
+        },
+        {
+          "id": "ball-2",
+          "type": "arrow",
+          "arrowType": "dribble",
+          "startPoint": {
+            "x": 630,
+            "y": 330
+          },
+          "endPoint": {
+            "x": 643.3,
+            "y": 299.3
+          },
+          "number": 2,
+          "showNumber": true
+        }
+      ],
+      "duration": 0.8
+    },
+    {
+      "id": "D-909-step-4",
+      "name": "Odbiór przy linii",
+      "elements": [
+        {
+          "id": "h2",
+          "type": "player",
+          "team": "home",
+          "number": 2,
+          "isGoalkeeper": false,
+          "position": {
+            "x": 655,
+            "y": 190
+          },
+          "orientation": 45
+        },
+        {
+          "id": "o11",
+          "type": "player",
+          "team": "away",
+          "number": 11,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 675,
+            "y": 215
+          },
+          "orientation": 344
+        },
+        {
+          "id": "o3",
+          "type": "player",
+          "team": "away",
+          "number": 3,
+          "isGoalkeeper": false,
+          "showVision": false,
+          "position": {
+            "x": 500,
+            "y": 430
+          },
+          "orientation": 33
+        },
+        {
+          "id": "b",
+          "type": "ball",
+          "position": {
+            "x": 665,
+            "y": 180
+          }
+        },
+        {
+          "id": "run-3-h2",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 610,
+            "y": 260
+          },
+          "endPoint": {
+            "x": 644.2,
+            "y": 206.8
+          },
+          "number": 3,
+          "showNumber": false
+        },
+        {
+          "id": "run-3-o11",
+          "type": "arrow",
+          "arrowType": "run",
+          "startPoint": {
+            "x": 650,
+            "y": 295
+          },
+          "endPoint": {
+            "x": 669,
+            "y": 234.1
+          },
+          "number": 3,
+          "showNumber": false
+        },
+        {
+          "id": "ball-3",
+          "type": "arrow",
+          "arrowType": "dribble",
+          "startPoint": {
+            "x": 650,
+            "y": 284
+          },
+          "endPoint": {
+            "x": 662.1,
+            "y": 199.8
+          },
+          "number": 3,
+          "showNumber": true
+        }
+      ],
+      "duration": 0.8
+    }
+  ],
+  "pitchConfig": {
+    "width": 680,
+    "height": 430,
+    "padding": 40,
+    "gridSize": 10
+  },
+  "pitchSettings": {
+    "theme": "grass",
+    "primaryColor": "#2d8a3e",
+    "stripeColor": "#268735",
+    "lineColor": "rgba(255, 255, 255, 0.85)",
+    "showStripes": true,
+    "orientation": "portrait",
+    "view": "penalty-area",
+    "lines": {
+      "showOutline": true,
+      "showCenterLine": true,
+      "showCenterCircle": true,
+      "showPenaltyAreas": true,
+      "showGoalAreas": true,
+      "showCornerArcs": true,
+      "showPenaltySpots": true,
+      "showGoals": true
+    },
+    "projection": "flat"
+  },
+  "teamSettings": {
+    "home": {
+      "name": "Team 1",
+      "primaryColor": "#ef4444",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#fbbf24"
+    },
+    "away": {
+      "name": "Team 2",
+      "primaryColor": "#3b82f6",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#f97316"
+    },
+    "team3": {
+      "name": "Team 3",
+      "primaryColor": "#22c55e",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#ec4899"
+    },
+    "team4": {
+      "name": "Team 4",
+      "primaryColor": "#f97316",
+      "secondaryColor": "#ffffff",
+      "goalkeeperColor": "#06b6d4"
+    }
+  },
+  "playerDefaults": {
+    "autoNumber": false,
+    "numberOffset": 0
+  },
+  "playerOrientationSettings": {
+    "enabled": true,
+    "showArms": true,
+    "showVision": true,
+    "zoomThreshold": 40
+  }
+}

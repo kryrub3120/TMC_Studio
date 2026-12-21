@@ -1,0 +1,55 @@
+{
+  "code": "D-910",
+  "locale": "en",
+  "title": "Sample: Goalkeeper behind the line – ball in behind",
+  "summary": "The goalkeeper adjusts to the line, decides on the through ball and starts the attack.",
+  "description": "1) Their 10 carries the ball. The line drops and the goalkeeper drops with it. 2) A ball in behind. The goalkeeper calls “mine” and gets there before 9. 3) The goalkeeper plays out to 2 on the free side.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "Their 10 carries the ball. The line drops and the goalkeeper drops with it."
+    },
+    {
+      "n": 2,
+      "body": "A ball in behind. The goalkeeper calls “mine” and gets there before 9."
+    },
+    {
+      "n": 3,
+      "body": "The goalkeeper plays out to 2 on the free side."
+    }
+  ],
+  "setup": "1 – sets the distance to the line and decides; 4 – reacts to the call; 5 – covers the goal when the goalkeeper comes out",
+  "roles": [
+    {
+      "no": "1",
+      "task": "sets the distance to the line and decides"
+    },
+    {
+      "no": "4",
+      "task": "reacts to the call"
+    },
+    {
+      "no": "5",
+      "task": "covers the goal when the goalkeeper comes out"
+    }
+  ],
+  "signal": "The goalkeeper calls “mine” or “play it”",
+  "safety": "5 runs towards goal when the goalkeeper comes out",
+  "area": "45 × 50 m with a goal",
+  "equipment": "bibs in two colours, 6 balls",
+  "duration_note": "4 × 5 repetitions / 60 s rest",
+  "coaching_points": [
+    "one word, loud and early",
+    "no stopping after the decision"
+  ],
+  "mistakes": [
+    "the goalkeeper stays on the goal line",
+    "changing the decision halfway"
+  ],
+  "easier": [
+    "the through ball comes from one spot"
+  ],
+  "harder": [
+    "the opponent may also shoot from distance"
+  ]
+}

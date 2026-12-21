@@ -41,6 +41,13 @@
   --color-accent-ink: #ffffff;
 }
 
+[data-identity='zryw'][data-product='defensopedia'] {
+  --color-accent: #7a3ff2;
+  --color-accent-hover: #6529d9;
+  --color-accent-text: #5a22c7;
+  --color-accent-ink: #ffffff;
+}
+
 [data-identity='zryw'][data-product='store'] {
   --color-text: var(--identity-ink);
   --color-accent: var(--studio-dark-bg);

@@ -1,13 +1,13 @@
 import { track } from '../analytics';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AUTH_RETURN_KEY, loginPath, safeNext, useSiteAuth } from '../auth';
+import { familyLibraries } from '../libraries';
 import { languageFromPath, pathForLanguage, pathForRoute } from '../routes';
 import type { LoginCopy, SiteConfig, SiteLanguage } from '../types';
 import { Wordmark } from './SiteNavigation';
 
 const STORE = 'https://tacticsmadeclear.store';
-const PRODUCTS = ['Rondopedia', 'Throwinpedia', 'TMC Studio'] as const;
-const MARKS = ['rondo', 'throwin', 'studio'] as const;
+const STUDIO = { name: 'TMC Studio', mark: 'studio' } as const;
 
 interface AuthPageProps {
   site: SiteConfig;
@@ -92,12 +92,12 @@ export function LoginPage({ site, language, copy }: AuthPageProps) {
         <aside>
           <h2 className="text-2xl font-extrabold leading-tight">{copy.familyTitle}</h2>
           <ul className="mt-4 grid gap-2.5">
-            {PRODUCTS.map((name, index) => (
+            {[...familyLibraries(site), STUDIO].map(({ name, mark }) => (
               <li key={name} className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3.5">
-                <img src={`/auth-marks/${MARKS[index]}.svg`} alt="" width={32} height={32} />
+                <img src={`/auth-marks/${mark}.svg`} alt="" width={32} height={32} />
                 <div>
                   <p className="font-bold leading-tight">{name}</p>
-                  <p className="text-sm leading-tight text-muted">{copy.familyDescriptions[index]}</p>
+                  <p className="text-sm leading-tight text-muted">{copy.familyDescriptions[mark]}</p>
                 </div>
               </li>
             ))}

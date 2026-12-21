@@ -1,0 +1,59 @@
+{
+  "code": "D-908",
+  "locale": "es",
+  "title": "Ejemplo: El embudo tras la pérdida 6v5",
+  "summary": "El jugador más cercano frena el contraataque y los demás vuelven hacia el centro.",
+  "description": "1) Pérdida en el medio. Nuestro 8 va al balón, el 6 cierra el camino directo. 2) 4 y 5 retroceden ante el balón, 2 y 11 corren hacia dentro. 3) El centro está cerrado y el rival tiene que jugar a la banda.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "Pérdida en el medio. Nuestro 8 va al balón, el 6 cierra el camino directo."
+    },
+    {
+      "n": 2,
+      "body": "4 y 5 retroceden ante el balón, 2 y 11 corren hacia dentro."
+    },
+    {
+      "n": 3,
+      "body": "El centro está cerrado y el rival tiene que jugar a la banda."
+    }
+  ],
+  "setup": "8 – retrasa el ataque; 6 – cierra el camino a portería; 4 – dirige el repliegue; 2 – vuelve hacia dentro, no a su banda",
+  "roles": [
+    {
+      "no": "8",
+      "task": "retrasa el ataque"
+    },
+    {
+      "no": "6",
+      "task": "cierra el camino a portería"
+    },
+    {
+      "no": "4",
+      "task": "dirige el repliegue"
+    },
+    {
+      "no": "2",
+      "task": "vuelve hacia dentro, no a su banda"
+    }
+  ],
+  "signal": "Pérdida del balón, grito “volvemos”",
+  "safety": "4 y 5 retroceden mientras no haya presión sobre el balón",
+  "area": "70 × 68 m",
+  "equipment": "petos de dos colores, 6 balones",
+  "duration_note": "8 repeticiones / 60 s de descanso",
+  "coaching_points": [
+    "los tres primeros segundos a máxima velocidad",
+    "volver hacia tu portería, no hacia un rival"
+  ],
+  "mistakes": [
+    "un central sale al balón sin cobertura",
+    "los extremos vuelven trotando"
+  ],
+  "easier": [
+    "el rival empieza con cuatro"
+  ],
+  "harder": [
+    "el rival tiene 10 segundos para tirar"
+  ]
+}

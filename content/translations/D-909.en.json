@@ -1,0 +1,47 @@
+{
+  "code": "D-909",
+  "locale": "en",
+  "title": "Sample: 1v1 in the wide area",
+  "summary": "Approach while the ball travels, slow down in time and guide the winger to the touchline.",
+  "description": "1) Their 3 passes to 11. Our 2 runs while the ball travels. 2) Our 2 slows down two metres away and stands side-on, on the inside. 3) The winger goes down the line. Our 2 steps between the ball and the opponent.",
+  "steps": [
+    {
+      "n": 1,
+      "body": "Their 3 passes to 11. Our 2 runs while the ball travels."
+    },
+    {
+      "n": 2,
+      "body": "Our 2 slows down two metres away and stands side-on, on the inside."
+    },
+    {
+      "n": 3,
+      "body": "The winger goes down the line. Our 2 steps between the ball and the opponent."
+    }
+  ],
+  "setup": "2 – defender",
+  "roles": [
+    {
+      "no": "2",
+      "task": "defender"
+    }
+  ],
+  "signal": "The pass to the winger",
+  "safety": "the inside is always closed, the touchline is the second defender",
+  "area": "25 × 15 m",
+  "equipment": "bibs in two colours, 6 balls",
+  "duration_note": "3 × 6 repetitions / 60 s rest",
+  "coaching_points": [
+    "eyes on the ball, not on the opponent’s body",
+    "stay low, weight on the balls of the feet"
+  ],
+  "mistakes": [
+    "running in without slowing down",
+    "standing square"
+  ],
+  "easier": [
+    "the winger may only go down the line"
+  ],
+  "harder": [
+    "a second attacker joins, 1v2 for 5 seconds"
+  ]
+}

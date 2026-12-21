@@ -8,7 +8,7 @@ import { drillFixture } from '../../packages/site-kit/src/drill-fixture.mjs';
 // Keep synthetic sessions and content out of the deployable dist directories.
 process.env.VITE_SUPABASE_URL = 'http://localhost:55888';
 process.env.VITE_SUPABASE_ANON_KEY = 'test';
-for (const app of ['rondo', 'auty', 'store']) {
+for (const app of ['rondo', 'auty', 'defenso', 'store']) {
   const cwd = join(process.cwd(), 'apps', app);
   const output = join(cwd, 'test-results', 'a11y');
   const build = (dir, ...args) => execFileSync('pnpm', [
@@ -16,10 +16,10 @@ for (const app of ['rondo', 'auty', 'store']) {
   ], { cwd, stdio: 'inherit' });
   build('dist');
   build('dist-ssr', '--ssr', 'src/entry-server.tsx');
-  const library = { rondo: 'rondo', auty: 'throwin' }[app];
-  const fixture = library && await drillFixture(app === 'rondo' ? 'R-001' : 'A-001', library);
+  const library = { rondo: 'rondo', auty: 'throwin', defenso: 'defence' }[app];
+  const fixture = library && await drillFixture({ rondo: 'R-001', throwin: 'A-001', defence: 'D-001' }[library], library);
   if (fixture) {
-    const es = JSON.parse(await readFile(new URL(`../../content/translations/${fixture.free.code}.es.json`, import.meta.url), 'utf8'));
+    const es = JSON.parse(await readFile(new URL(`../../content/translations/${library === 'defence' ? 'D-901' : fixture.free.code}.es.json`, import.meta.url), 'utf8'));
     const text = { locale: 'es', slug: 'ejercicio-4v2', title: es.title, summary: es.summary, tags: [] };
     fixture.free.drill_translations.push(text);
     fixture.full.drill_translations.push({ ...text, drill_contents: { ...fixture.body, ...es } });

@@ -29,13 +29,18 @@ export function parseAccess(value: string): Access | undefined {
   return accessLevels.get(normalizeLabel(value));
 }
 
+const codePatterns: Record<Library, RegExp> = {
+  rondo: /^R-[0-9]{3}$/,
+  throwin: /^A-[0-9]{3}$/,
+  defence: /^D-[0-9]{3}$/,
+};
+
 export function parseDrillCode(
   value: string,
   library: Library,
 ): string | undefined {
-  const pattern = library === "rondo" ? /^R-[0-9]{3}$/ : /^A-[0-9]{3}$/;
   const code = value.trim();
-  return pattern.test(code) ? code : undefined;
+  return codePatterns[library].test(code) ? code : undefined;
 }
 
 export function createSlug(title: string): string {

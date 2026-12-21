@@ -1,8 +1,9 @@
 # Import biblioteki
 
-Eksportuj zakładkę „Moje ronda” albo „Moje auty” jako CSV. W lokalnym pliku
+Eksportuj zakładkę „Moje ronda”, „Moje auty” albo „Moja obrona” jako CSV.
+Wzór kolumn dla obrony: `content/samples/defensopedia-przyklady.csv`. W lokalnym pliku
 `.env.content` ustaw `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` i opcjonalnie
-`NETLIFY_BUILD_HOOK_RONDO` oraz `NETLIFY_BUILD_HOOK_AUTY`.
+`NETLIFY_BUILD_HOOK_RONDO`, `NETLIFY_BUILD_HOOK_AUTY` oraz `NETLIFY_BUILD_HOOK_DEFENSO`.
 
 ```sh
 pnpm content:import --file /sciezka/moje-ronda.csv
@@ -20,7 +21,7 @@ mają pierwszeństwo. Tłumaczenia Premium i eksporty zawierające pełną treś
 Premium przechowuj poza publicznym repozytorium i importuj lokalnie.
 
 Workflow **Content import** na `main` przyjmuje ścieżkę do CSV w repozytorium.
-Używa zmiennej repozytorium `SUPABASE_URL` i tych samych trzech sekretów.
+Używa zmiennej repozytorium `SUPABASE_URL` i tych samych sekretów.
 Domyślnie uruchamia próbę. Włącz opcję `apply` po sprawdzeniu raportu.
 
 [Raport braków do statusu „Gotowe”](../../docs/content-sites/WORKFLOWS.md#raport-braków-do-statusu-gotowe-c3-2) działa lokalnie z opcją `--report` bez konfiguracji Supabase.

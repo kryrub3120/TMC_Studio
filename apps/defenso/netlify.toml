@@ -1,0 +1,33 @@
+# Defensopedia (defensopedia.com) — separate Netlify site, same repository.
+# In Netlify: Base directory = apps/defenso. Netlify then reads this file.
+
+[build]
+  command = "cd ../.. && corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm turbo run build --filter=@tmc/defenso"
+  publish = "dist"
+  # Skip deploys when neither this app nor the shared kit changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../../packages/site-kit ../../packages/board-svg ../../packages/core ../../packages/ui/src/theme ../../packages/ui/src/locales ../../packages/ui/src/checkout-locales.ts ../../pnpm-lock.yaml"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PNPM_VERSION = "9"
+
+[[redirects]]
+  from = "https://www.defensopedia.com/*"
+  to = "https://defensopedia.com/:splat"
+  status = 301
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://pgacjczecyfnwsaadyvj.supabase.co; connect-src 'self' https://tmcstudio.app https://pgacjczecyfnwsaadyvj.supabase.co https://cloud.umami.is https://o4511564108726272.ingest.de.sentry.io; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
