@@ -158,6 +158,8 @@ interface UIState {
   isPlaying: boolean;
   isLooping: boolean;
   stepDuration: number;
+  /** GIF export drives animationProgress frame by frame (not persisted). */
+  isExportingAnimation: boolean;
   
   // Animation state (0 = at currentStep, 1 = at nextStep)
   animationProgress: number;
@@ -266,6 +268,7 @@ interface UIState {
   toggleLoop: () => void;
   setStepDuration: (duration: number) => void;
   setAnimationProgress: (progress: number) => void;
+  setIsExportingAnimation: (exporting: boolean) => void;
   
   // Actions - Online/offline (PR-L5-MINI)
   setOnline: (online: boolean) => void;
@@ -451,6 +454,7 @@ export const useUIStore = create<UIState>()(
       isPlaying: false,
       isLooping: false,
       stepDuration: 0.8,
+      isExportingAnimation: false,
       animationProgress: 0,
       isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
       lastSaveFailureAt: null,
@@ -745,6 +749,7 @@ export const useUIStore = create<UIState>()(
         queueSync({ stepDuration: Math.max(0.1, Math.min(5, duration)) });
       },
       setAnimationProgress: (progress) => set({ animationProgress: Math.max(0, Math.min(1, progress)) }),
+      setIsExportingAnimation: (exporting) => set({ isExportingAnimation: exporting }),
       
       // Online/offline actions (PR-L5-MINI)
       setOnline: (online) => {

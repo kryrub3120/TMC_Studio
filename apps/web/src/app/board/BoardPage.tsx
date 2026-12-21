@@ -66,6 +66,7 @@ export function BoardPage(props: BoardPageProps) {
 
   // State hook
   const state = useBoardPageState(props);
+  const isExportingAnimation = useUIStore((s) => s.isExportingAnimation);
   const touchFocus = state.focusMode && hasCoarsePointer();
 
   // Board (pitch) selection from the TopBar dropdown. Switching a board resets
@@ -118,7 +119,7 @@ export function BoardPage(props: BoardPageProps) {
 
   // Animation playback
   useAnimationPlayback({
-    isPlaying: state.isPlaying,
+    isPlaying: state.isPlaying && !isExportingAnimation,
     isLooping: state.isLooping,
     stepDuration: state.stepDuration,
     stepsCount: state.stepsData.length,

@@ -7,6 +7,7 @@
 
 import type Konva from 'konva';
 import { exportPNG, exportJPG, exportGIF, exportPDF, exportSVG } from '../utils/exportUtils';
+import { buildGifTimeline } from '../utils/gifTimeline';
 
 export interface ExportProgressCallback {
   (percent: number): void;
@@ -75,10 +76,17 @@ class ExportService {
       throw new Error('Need at least 2 steps to create an animated GIF');
     }
     
+    const timeline = buildGifTimeline(totalSteps, stepDuration);
+    let lastStep = -1;
     await exportGIF(
       captureFrame,
-      goToStep,
-      totalSteps,
+      timeline,
+      async (stepIndex) => {
+        if (stepIndex !== lastStep) {
+          goToStep(stepIndex);
+          lastStep = stepIndex;
+        }
+      },
       { filename, stepDuration },
       onProgress
     );

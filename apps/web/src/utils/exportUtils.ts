@@ -6,6 +6,8 @@
  * to enable code splitting and reduce initial bundle size
  */
 
+import type { GifTimelineFrame } from './gifTimeline';
+
 export interface ExportOptions {
   filename: string;
   pixelRatio?: number;
@@ -86,65 +88,54 @@ async function getImageData(dataUrl: string): Promise<{ data: Uint8ClampedArray;
 
 /**
  * Export all steps as animated GIF using gifenc (lazy loaded)
+ *
+ * Frames are captured, encoded and discarded one by one so long animations
+ * do not keep every RGBA buffer in memory.
  */
 export async function exportGIF(
   captureFrame: () => Promise<string>,
-  goToStep: (index: number) => void,
-  totalSteps: number,
+  timeline: GifTimelineFrame[],
+  showFrame: (stepIndex: number, progress: number) => void | Promise<void>,
   options: ExportOptions,
   onProgress?: (percent: number) => void
 ): Promise<void> {
-  if (totalSteps < 2) {
-    throw new Error('Need at least 2 steps for GIF');
+  if (timeline.length === 0) {
+    throw new Error('No frames to export');
   }
 
   // Lazy load gifenc (code splitting)
   const { GIFEncoder, quantize, applyPalette } = await import('gifenc');
 
-  // Capture all frames first
-  const frames: { data: Uint8ClampedArray; width: number; height: number }[] = [];
-  
-  for (let i = 0; i < totalSteps; i++) {
-    goToStep(i);
-    await new Promise((r) => setTimeout(r, 100)); // Wait for render
-    
+  const gif = GIFEncoder();
+  let palette: number[][] | null = null;
+  let width = 0;
+  let height = 0;
+
+  for (let i = 0; i < timeline.length; i++) {
+    const frame = timeline[i];
+
+    await showFrame(frame.stepIndex, frame.progress);
+
     const dataUrl = await captureFrame();
     const frameData = await getImageData(dataUrl);
-    frames.push(frameData);
-    
-    onProgress?.((i + 1) / totalSteps * 50); // 0-50% for capture
-  }
 
-  if (frames.length === 0) {
-    throw new Error('No frames to export');
-  }
+    if (!palette) {
+      width = frameData.width;
+      height = frameData.height;
+      // One palette computed from the first frame keeps colors consistent
+      // and avoids re-quantizing every frame.
+      palette = quantize(frameData.data, 256);
+    }
 
-  const { width, height } = frames[0];
-  const delayMs = Math.round((options.stepDuration ?? 0.8) * 1000);
-  
-  // Create GIF encoder
-  const gif = GIFEncoder();
+    const indexed = applyPalette(frameData.data, palette);
 
-  // Process each frame
-  for (let i = 0; i < frames.length; i++) {
-    const frame = frames[i];
-    
-    // Convert RGBA to RGB array for quantize
-    const rgba = frame.data;
-    
-    // Quantize colors (reduce to 256 color palette)
-    const palette = quantize(rgba, 256);
-    
-    // Apply palette to get indexed pixels
-    const indexed = applyPalette(rgba, palette);
-    
-    // Write frame (delay in centiseconds)
+    // gifenc expects delay in milliseconds (it converts to centiseconds itself).
     gif.writeFrame(indexed, width, height, {
-      palette,
-      delay: Math.round(delayMs / 10), // gifenc uses centiseconds
+      ...(i === 0 ? { palette } : {}),
+      delay: frame.delayMs,
     });
-    
-    onProgress?.(50 + (i + 1) / frames.length * 50); // 50-100% for encoding
+
+    onProgress?.((i + 1) / timeline.length * 100);
   }
 
   // Finish and download

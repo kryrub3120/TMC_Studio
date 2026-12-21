@@ -22,6 +22,7 @@ import {
   exportSVG as exportSVGUtil,
   exportJPG as exportJPGUtil,
 } from '../utils/exportUtils';
+import { buildGifTimeline } from '../utils/gifTimeline';
 
 export interface UseExportControllerParams {
   stageRef: RefObject<Konva.Stage>;
@@ -52,6 +53,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
   const goToStep = useBoardStore((s) => s.goToStep);
   const stepDuration = useUIStore((s) => s.stepDuration);
   const showToast = useUIStore((s) => s.showToast);
+  const setIsExportingAnimation = useUIStore((s) => s.setIsExportingAnimation);
 
   // Entitlements
   const { can } = useEntitlements();
@@ -161,18 +163,29 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     }
 
     const originalStep = currentStepIndex;
+    const timeline = buildGifTimeline(boardDoc.steps.length, stepDuration);
     showToast(t('exportToast.gifCreating'));
 
     const gifPR = Math.max(2, Math.ceil(canvasWidth / (stageRef.current?.width() ?? canvasWidth)));
 
+    // Keep the playback loop off while we drive progress manually.
+    setIsExportingAnimation(true);
+
+    const showFrame = async (stepIndex: number, progress: number) => {
+      if (useBoardStore.getState().currentStepIndex !== stepIndex) {
+        goToStep(stepIndex);
+      }
+      useUIStore.setState({ isPlaying: true, animationProgress: progress });
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      });
+    };
+
     try {
       await exportGIFUtil(
-        async () => {
-          await new Promise((r) => setTimeout(r, 50));
-          return stageRef.current?.toDataURL({ pixelRatio: gifPR }) ?? '';
-        },
-        goToStep,
-        boardDoc.steps.length,
+        async () => stageRef.current?.toDataURL({ pixelRatio: gifPR }) ?? '',
+        timeline,
+        showFrame,
         { filename: boardDoc.name || 'tactics', stepDuration },
         (percent: number) => {
           if (percent === 50) showToast(t('exportToast.gifEncoding'));
@@ -183,10 +196,15 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     } catch (error) {
       showToast(t('exportToast.gifFailed'));
       logger.error('GIF export error:', error);
+    } finally {
+      useUIStore.setState({
+        isPlaying: false,
+        animationProgress: 0,
+        isExportingAnimation: false,
+      });
+      goToStep(originalStep);
     }
-
-    goToStep(originalStep);
-  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, stepDuration, showToast, canvasWidth, t]);
+  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, stepDuration, showToast, canvasWidth, t, setIsExportingAnimation]);
 
   /**
    * Export multi-page PDF (Pro feature)
