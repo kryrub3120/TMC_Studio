@@ -218,7 +218,7 @@ export interface ElementsSlice {
   scaleSelectedEquipmentBy: (factor: number) => void;
   
   // Freehand drawing
-  finishFreehandDrawing: () => void;
+  finishFreehandDrawing: (stroke?: { points: number[]; type: 'freehand' | 'highlighter' }) => void;
   cancelFreehandDrawing: () => void;
   clearAllDrawings: () => void;
   
@@ -1093,8 +1093,9 @@ export const createElementsSlice: StateCreator<
     get().pushHistory();
   },
   
-  finishFreehandDrawing: () => {
-    const { freehandPoints, freehandType } = get();
+  finishFreehandDrawing: (stroke) => {
+    const freehandPoints = stroke?.points ?? get().freehandPoints;
+    const freehandType = stroke?.type ?? get().freehandType;
     if (!freehandPoints || freehandPoints.length < 4 || !freehandType) {
       set({ freehandPoints: null, freehandType: null });
       return;
