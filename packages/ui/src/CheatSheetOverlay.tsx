@@ -220,7 +220,7 @@ export const CheatSheetOverlay: React.FC<CheatSheetOverlayProps> = ({
   const activeGroup = tabDefs.find(t => t.id === activeTab);
 
   return (
-    <div className="absolute bottom-4 right-4 z-cheatsheet flex flex-col items-end pointer-events-none">
+    <div className="absolute bottom-4 [@media(pointer:coarse)]:bottom-20 right-4 z-cheatsheet flex flex-col items-end pointer-events-none">
       {/* Expanded Shortcuts Panel */}
       {expanded && (
         <>
@@ -310,7 +310,7 @@ export const CheatSheetOverlay: React.FC<CheatSheetOverlayProps> = ({
       {/* Floating Trigger Button - always visible */}
       <button
         onClick={handleToggle}
-        className="pointer-events-auto z-cheatsheet p-2 rounded-full bg-surface/95 backdrop-blur-md border border-border shadow-md hover:bg-surface2 hover:border-accent/50 transition-all duration-fast active:scale-95"
+        data-testid="shortcut-trigger" className="pointer-events-auto z-cheatsheet [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:grid [@media(pointer:coarse)]:place-items-center p-2 rounded-full bg-surface/95 backdrop-blur-md border border-border shadow-md hover:bg-surface2 hover:border-accent/50 transition-all duration-fast active:scale-95"
         title={expanded ? t('cheatsheet.closeShortcuts') : t('cheatsheet.keyboardShortcuts')}
         aria-label={expanded ? t('cheatsheet.closeAria') : t('cheatsheet.showAria')}
       >
