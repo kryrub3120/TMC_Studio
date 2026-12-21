@@ -81,3 +81,48 @@ for (const touch of [false, true]) {
     });
   });
 }
+
+test.describe('Focus', () => {
+  test.use({ hasTouch: true, viewport: { width: 1194, height: 834 } });
+
+  test('formation, move, second formation and playback without leaving Focus', async ({ page }) => {
+    const user = 'dev-e2e-quick-focus';
+    await useCloudUser(page, user);
+    await openBoard(page);
+    await clearBoard(page);
+    if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
+    const viewport = boardViewport(page);
+    const formation = async (id: string) => {
+      await page.getByTestId('focus-open').tap();
+      await page.getByTestId('focus-formations').tap();
+      await page.getByTestId(`focus-formation-${id}`).tap();
+    };
+
+    await expect(page.getByTestId('motion-play')).toBeDisabled();
+    await formation('4-3-3');
+    await expect(viewport).toHaveAttribute('data-element-count', '11');
+    await page.getByTestId('motion-add').tap();
+    await expect(viewport).toHaveAttribute('data-step-index', '1');
+    await formation('4-4-2');
+    await expect(viewport).toHaveAttribute('data-element-count', '11');
+    await page.getByTestId('motion-arms').tap();
+    await page.getByTestId('motion-vision').tap();
+    await expect(page.getByTestId('motion-vision')).toHaveAttribute('aria-pressed', 'true');
+    // Focus has no save badge, so wait for the project itself.
+    await expect.poll(async () => {
+      const { document } = await expectSingleCloudProject(page, user);
+      return [document.steps.length, document.steps[1]?.elements.length];
+    }, { timeout: 15_000 }).toEqual([2, 11]);
+
+    const { document } = await expectSingleCloudProject(page, user);
+    const ids = document.steps.map((step) => step.elements.map((e) => e.id).sort());
+    expect(ids[1]).toEqual(ids[0]);
+
+    await page.getByTestId('motion-vision').tap();
+    await expect(page.getByTestId('motion-vision')).toHaveAttribute('aria-pressed', 'false');
+    await page.getByTestId('motion-play').tap();
+    await expect(viewport).toHaveAttribute('data-playing', 'true');
+    await expect(viewport).toHaveAttribute('data-playing', 'false', { timeout: 10_000 });
+    await expect(viewport).toHaveAttribute('data-step-index', '1');
+  });
+});

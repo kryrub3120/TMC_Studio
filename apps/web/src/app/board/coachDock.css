@@ -31,3 +31,24 @@
 @media (max-width: 680px) {
   .coach-bar { left: 8px; bottom: 72px; transform: none; }
 }
+
+/* Animation in Focus: one row on an iPad, its own row on narrower screens. */
+.coach-motion { position: absolute; bottom: 14px; left: 494px; max-width: calc(100% - 660px); display: flex; align-items: center; gap: 3px; padding: 3px; }
+.coach-motion button { flex: none; display: flex; align-items: center; justify-content: center; border-radius: 99px; padding: 0 12px; white-space: nowrap; touch-action: manipulation; min-height: 44px; min-width: 44px; }
+.coach-motion button:disabled { opacity: .43; }
+.coach-motion button[aria-pressed=true] { background: #75efd033; color: #75efd0; }
+.coach-motion .coach-play { background: #75efd0; color: #092d28; min-width: 52px; }
+.coach-steps { display: flex; gap: 3px; overflow-x: auto; min-width: 47px; scrollbar-width: none; overscroll-behavior: contain; }
+.coach-steps button[aria-pressed=true] { background: #f8fafc; color: #0b1425; }
+.coach-divider { flex: none; width: 1px; height: 24px; margin: 0 3px; background: #ffffff38; }
+/* The TMC Studio mark stays visible to the left of both bars. */
+@media (min-width: 1101px) {
+  .coach-dock.with-motion .coach-bar { left: 150px; transform: none; }
+}
+@media (max-width: 1100px) {
+  .coach-motion { left: 12px; bottom: 74px; max-width: calc(100% - 24px); }
+}
+@media (max-width: 680px) {
+  .coach-motion { left: 8px; bottom: 130px; max-width: calc(100% - 16px); }
+  .coach-motion button { padding: 0 9px; }
+}

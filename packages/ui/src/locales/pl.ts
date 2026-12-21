@@ -1034,6 +1034,7 @@ export const pl: Dictionary = {
       libraryPass: { question: 'Czy TMC Studio Pro odblokowuje biblioteki?', answer: 'Nie. Pro obejmuje tylko TMC Studio. Tactics Made Clear Pass łączy TMC Studio Pro, Rondopedię Premium i Throwinpedię Premium w jednej subskrypcji; szczegóły na tacticsmadeclear.store. Jeśli już płacisz za Pro, napisz do nas przed zmianą, żeby nie płacić dwa razy.' },
     },
   },
+  motionBar: { label: 'Animacja', add: 'Ruch', arms: 'Ręce', vision: 'Wzrok' },
   bottomSteps: {
     previous: 'Poprzedni krok (←)',
     play: 'Odtwórz',

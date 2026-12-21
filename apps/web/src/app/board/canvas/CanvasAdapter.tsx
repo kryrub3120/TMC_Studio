@@ -109,6 +109,7 @@ export interface CanvasAdapterProps {
   
   /** Elements of the step playback is moving to; null on the last step. */
   nextStepElements: BoardElement[] | null;
+  previousStepElements?: BoardElement[];
   autoFacing: boolean;
 }
 
@@ -168,6 +169,7 @@ export function CanvasAdapter(props: CanvasAdapterProps) {
     onOrientationPreview,
     onOrientationCommit,
     nextStepElements,
+    previousStepElements,
     autoFacing,
   } = props;
 
@@ -223,6 +225,7 @@ export function CanvasAdapter(props: CanvasAdapterProps) {
         polygonPoints={polygonPoints}
         polygonCursor={polygonCursor}
         nextStepElements={nextStepElements}
+        previousStepElements={previousStepElements}
         autoFacing={autoFacing}
         onElementSelect={onElementSelect}
         onElementDragEnd={onElementDragEnd}

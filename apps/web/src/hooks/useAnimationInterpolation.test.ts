@@ -127,6 +127,13 @@ describe('facingMotion', () => {
     expect(motion(1)).toBe(180);
   });
 
+  it('watches the opponents when there is no ball', () => {
+    const from = player(0, 0);
+    const others = [player(200, -50, { id: 'o1', team: 'away' }), player(200, 50, { id: 'o2', team: 'away' })];
+    expect(facingMotion(from, [from, player(-300, 0, { id: 'mate' }), ...others], null, true)(0)).toBe(90);
+    expect(facingMotion(from, [from, player(-300, 0, { id: 'mate' })], null, true)(0)).toBe(0);
+  });
+
   it('faces the run, then the ball again', () => {
     const from = player(0, 0);
     const motion = facingMotion(from, [from, ball(0, -500)], [player(300, 0), ball(300, -500)], true);

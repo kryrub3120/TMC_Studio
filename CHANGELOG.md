@@ -21,6 +21,7 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Przykładowe ćwiczenia** — 4 ronda i 4 auty do podglądu stron (oznaczone „Przykład:”, poza wyszukiwarkami), jako natywne diagramy TMC Studio (#149, #154).
 - **Panel redakcyjny TMC Admin (wewnętrzny)** — prywatne szkice w chmurze, edytor ćwiczeń i prototyp forum taktycznego z osadzoną tablicą Studio (#273, #275, #279).
 - **Pass w cenniku i oknie ulepszenia** — karta zachęty na stronie cennika oraz odnośnik do przetłumaczonej strony Pass (#248, #257).
+- **Animacja bez wychodzenia z Focusa** (za flagą, wyłączone do wydania) — pasek z odtwarzaniem, ruchami i przełącznikami Ręce oraz Wzrok, żółte strzałki biegów, a zmiana formacji w kolejnym ruchu przesuwa zawodników najkrótszą drogą zamiast ich podmieniać.
 
 ### Changed
 - Goście widzą opis planu treningu lub planu meczowego i mogą wrócić do niego po zalogowaniu (#212).

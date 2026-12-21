@@ -6,12 +6,15 @@
  */
 
 import {
+  assignToTargets,
   isBallElement,
   isPlayerElement,
   moveElement,
   motionPathFromTrail,
   type BoardElement,
+  type PlayerElement,
   type Position,
+  type Team,
 } from '@tmc/core';
 
 /** The ball this close to a player's centre is at the player's feet. */
@@ -90,4 +93,47 @@ export function applyElementDrag(
     }
   }
   return replace(result);
+}
+
+/**
+ * The team runs to a new formation: every player gets the place that keeps the
+ * runs short, the goalkeeper stays in goal and a ball at their feet goes along.
+ * Places without a player get a new one; players without a place stay put.
+ */
+export function runToFormation(
+  elements: BoardElement[],
+  previousStep: readonly BoardElement[],
+  team: Team,
+  formation: readonly PlayerElement[],
+  isLocked: (id: string) => boolean,
+): BoardElement[] {
+  const players = elements.filter((e): e is PlayerElement => isPlayerElement(e) && e.team === team && !isLocked(e.id));
+  // Runs start where the player stood in the previous step.
+  const start = (player: PlayerElement): Position => {
+    const before = previousStep.find((e) => e.id === player.id);
+    return before && isPlayerElement(before) ? before.position : player.position;
+  };
+  const isKeeper = (player: PlayerElement) => player.isGoalkeeper === true;
+  const places = new Map<string, Position>();
+  const missing: PlayerElement[] = [];
+  for (const keeper of [true, false]) {
+    const group = players.filter((p) => isKeeper(p) === keeper);
+    const targets = formation.filter((p) => isKeeper(p) === keeper);
+    const assigned = assignToTargets(group.map((p) => ({ id: p.id, position: start(p) })), targets.map((p) => p.position));
+    assigned.forEach((place, id) => places.set(id, place));
+    const taken = [...assigned.values()];
+    missing.push(...targets.filter(({ position }) => !taken.some((p) => p.x === position.x && p.y === position.y)));
+  }
+
+  const moved = elements.map((element) => {
+    const place = places.get(element.id);
+    if (place && isPlayerElement(element)) return withPath({ ...element, position: place }, undefined);
+    if (!isBallElement(element) || element.variant === 'cluster' || isLocked(element.id)) return element;
+    const carrier = ballCarrier(elements, element.position);
+    const target = carrier && places.get(carrier.id);
+    if (!target || !isPlayerElement(carrier)) return element;
+    const { x, y } = element.position;
+    return withPath({ ...element, position: { x: x + target.x - carrier.position.x, y: y + target.y - carrier.position.y } }, undefined);
+  });
+  return [...moved, ...missing];
 }

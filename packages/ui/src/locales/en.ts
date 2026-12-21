@@ -1230,6 +1230,7 @@ export const en = {
       libraryPass: { question: 'Does TMC Studio Pro unlock the libraries?', answer: 'No. Pro covers TMC Studio only. The Tactics Made Clear Pass includes TMC Studio Pro, Rondopedia Premium and Throwinpedia Premium in one subscription; see tacticsmadeclear.store. If you already pay for Pro, write to support before switching so you do not pay twice.' },
     },
   },
+  motionBar: { label: 'Animation', add: 'Move', arms: 'Arms', vision: 'Vision' },
   bottomSteps: {
     previous: 'Previous Step (←)',
     play: 'Play',
