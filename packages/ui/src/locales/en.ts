@@ -125,6 +125,8 @@ export const en = {
         "demoStep": "Step {{n}}",
         "demoPlay": "Play",
         "demoPause": "Pause",
+        "demoTitle": "Build-up 4-3-3",
+        "demoSearch": "Search commands…",
         "demoSaved": "Saved",
         "demoPhase1": "4-3-3 shape",
         "demoPhase2": "Build-up from the goalkeeper",

@@ -30,5 +30,8 @@ it.each([
   };
   const html = renderToStaticMarkup(<ThrowinCard site={site} language={language} data={data} />);
   const from = encodeURIComponent(page);
-  expect(html).toContain(`href="https://tmcstudio.app/import/drill/a-001?lang=${language}&amp;utm_source=throwinpedia.com&amp;from=${from}">${label}</a>`);
+  const target = `https://tmcstudio.app/import/drill/a-001?lang=${language}&amp;utm_source=throwinpedia.com&amp;from=${from}`;
+  expect(html).toContain(`href="${target}">${label}</a>`);
+  const studioLinks = [...html.matchAll(/href="(https:\/\/tmcstudio\.app\/[^"]*)"/g)].map(match => match[1]);
+  expect(studioLinks).toEqual([target, target, target]);
 });

@@ -45,10 +45,11 @@ interface SiteChromeProps {
   showStudioBanner?: boolean;
   languages?: LanguageLinks;
   studioBanner?: ReactNode;
+  studioHref?: string;
 }
 
 /** Shared header, footer and phone navigation. */
-export function SiteChrome({ site, language, route, children, languages = languageLinksFor(route), studioBanner, showStudioBanner = true }: SiteChromeProps) {
+export function SiteChrome({ site, language, route, children, languages = languageLinksFor(route), studioBanner, studioHref = tmcStudioUrl(site, language), showStudioBanner = true }: SiteChromeProps) {
   const copy = site.copy[language];
   const nav = copy.nav;
   const home = pathForLanguage(language);
@@ -71,7 +72,7 @@ export function SiteChrome({ site, language, route, children, languages = langua
     {
       title: nav.family,
       links: [
-        { label: 'TMC Studio', href: tmcStudioUrl(site, language) },
+        { label: 'TMC Studio', href: studioHref },
         ...(site.domain === 'rondopedia.com' ? [] : [{ label: 'Rondopedia', href: 'https://rondopedia.com' + home }]),
         ...(site.domain === 'throwinpedia.com' ? [] : [{ label: 'Throwinpedia', href: 'https://throwinpedia.com' + home }]),
         { label: nav.store, href: STORE_URL + home },
@@ -114,6 +115,7 @@ export function SiteChrome({ site, language, route, children, languages = langua
         language={language}
         title={nav.studioTitle}
         body={nav.studioBody}
+        href={studioHref}
         linkLabel={nav.openStudio}
       />)}
       <SiteFooter

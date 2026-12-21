@@ -136,6 +136,13 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
       } : free);
       await page.goto("/import/drill/r-001?lang=pl&utm_source=rondopedia.com");
 
+      if (withDiagram) {
+        const board = page.getByTestId("board-viewport");
+        await expect(board).toHaveAttribute("data-element-count", "1");
+        await expect(board.locator("canvas").first()).toBeVisible();
+        await expect(page.getByTestId("content-site-return").first()).toBeVisible();
+        await page.getByRole("button", { name: "Zakończ edycję grafiki" }).click();
+      }
       await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");
       await expect(page.getByTestId("content-site-return")).toBeVisible();
       // Two bare "←" next to each other were ambiguous on a phone: the site keeps its name.

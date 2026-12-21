@@ -45,15 +45,16 @@ export function RondoCard({ site, language, data }: SitePageProps & { data: unkn
   const stepCount = Math.max(board?.steps.length ?? 0, (body?.steps.length ?? 0) + 1);
   const steps = Array.from({ length: stepCount }, (_, index) => index === 0 ? copy.setup : `${copy.step} ${index}`);
   const locked = drill.access === 'premium' && !full;
+  const studioHref = locked ? undefined : drillStudioUrl(drill.code, language, site.domain, next);
   const drillLink = (
     <a className="kit-button kit-drill-controls kit-button-studio"
-      href={locked ? pathForRoute(language, { name: 'premium' }) : drillStudioUrl(drill.code, language, site.domain, next)}>
+      href={studioHref ?? pathForRoute(language, { name: 'premium' })}>
       {locked ? copy.unlockPremium : copy.editInStudio}
     </a>
   );
   const pricing = site.copy[language].pricing!;
   return (
-    <SiteChrome site={site} language={language} route={route}
+    <SiteChrome site={site} language={language} route={route} studioHref={studioHref} showStudioBanner={!locked}
       languages={Object.fromEntries(Object.entries(drill.slugs).map(([locale, slug]) => [
         locale, pathForRoute(locale as typeof language, { name: 'rondo', slug }),
       ]))}>
