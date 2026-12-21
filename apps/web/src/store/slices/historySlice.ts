@@ -107,6 +107,7 @@ export const createHistorySlice: StateCreator<
       groups: structuredClone(entry.groups ?? []),
       historyIndex: newIndex,
     });
+    get().markDirty();
   },
   
   redo: () => {
@@ -122,6 +123,7 @@ export const createHistorySlice: StateCreator<
       groups: structuredClone(entry.groups ?? []),
       historyIndex: newIndex,
     });
+    get().markDirty();
   },
   
   clearHistory: () => {
