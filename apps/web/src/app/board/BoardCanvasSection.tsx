@@ -763,7 +763,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       onPointerMove={handleContainerPointerMove}
       onPointerUp={handleContainerPointerUp}
     >
-      <CanvasShell emptyStateOverlay={emptyStateOverlay}>
+      <CanvasShell emptyStateOverlay={touchFocus ? null : emptyStateOverlay}>
         {useNewCanvas ? (
           <BoardCanvas
             ref={stageRef}
