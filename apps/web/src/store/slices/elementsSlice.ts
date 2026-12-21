@@ -768,6 +768,11 @@ export const createElementsSlice: StateCreator<
     if (selectedIds.length !== 1) return;
     
     const id = selectedIds[0];
+    const current = elements.find(el => el.id === id);
+    if (!current || !isPlayerElement(current)) return;
+    // Blurring quick edit without changing the number must not consume an undo step.
+    const keys = Object.keys(updates) as (keyof PlayerElement)[];
+    if (keys.every(key => Object.is(current[key], updates[key]))) return;
     set({
       elements: elements.map((el) => {
         if (el.id === id && isPlayerElement(el)) {

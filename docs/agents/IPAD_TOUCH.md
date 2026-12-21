@@ -17,12 +17,13 @@ Wybraliśmy pływający pasek z podpisami PL/EN/ES. Pozwala odczytać znaczenie 
 | Przeciągnięcie zawodnika | Dotychczasowy ruch Konva. |
 | Ruch, podanie, prowadzenie albo łuk | Początek w środku zawodnika. Przeciągnij lub wskaż cel. Łuk jest podaniem z punktem kontrolnym. Po zatwierdzeniu strzałka jest zaznaczona. |
 | Drugi palec podczas szybkiego rysowania lub przerwanie | Porzucenie podglądu bez zapisu. Anuluj wraca do paska. |
+| Skala i obrót | Wybierz na pasku zawodnika. Rozstaw palców zmienia rozmiar (40–250%), obrót zmienia kierunek. Odrywając palce zatwierdzasz jeden krok historii. Trzeci palec lub przerwanie anuluje podgląd. |
 | Szczypanie i przesuwanie dwoma palcami | Nawigacja widoku poza szybkim rysowaniem, z zachowaniem blokady widoku. |
 
 ## Następne etapy
 
 1. Na fizycznym iPadzie wykonać IPAD_QA.md. Sprawdzić małe obiekty, klawiaturę ekranową, krzywiznę i uchwyty końców. Na telefonie sprawdzić zawijanie paska. Rozszerzyć wybór sprzętu.
-2. Jeden mechanizm rozstrzygania gestów. Przy dwóch kontaktach rozpoczynających się na zaznaczeniu i jego uchwycie skalować i obracać obiekt. W pozostałych przypadkach nawigować. Zablokować zmianę celu do podniesienia wszystkich palców. Jedna operacja historii na gest.
+2. Jeden mechanizm rozstrzygania gestów. Po testach ocenić bezpośredni gest na zaznaczeniu bez wyboru trybu. Zablokować zmianę celu do podniesienia wszystkich palców. Jedna operacja historii na gest.
 3. Dwa i trzy krótkie kontakty bez ruchu jako cofnij i ponów dopiero po sprawdzeniu konfliktów z iPadOS. Zostawić widoczne przyciski. Sprawdzić brak przypadkowego cofania po szczypaniu.
 4. Pencil. Sprawdzić pointerType pen na urządzeniu, tryb pisania rysikiem z nawigacją palcem, ignorowanie dłoni, wygładzanie oraz opcjonalne rozpoznawanie kształtów. Dodatkowe gesty zależą od modelu i zdarzeń dostępnych w przeglądarce.
 5. Regresja Mac i Windows, zapis i ponowne otwarcie projektu, eksport oraz dłuższa praca na pełnym boisku. Porównać wyniki z dotychczasową wersją.

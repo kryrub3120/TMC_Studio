@@ -1,3 +1,4 @@
+import { PlayerTransform } from "./PlayerTransform";
 import { useUIStore } from "../../store/useUIStore";
 import { useRef, useState } from "react";
 import { useTranslation } from "@tmc/ui";
@@ -29,6 +30,7 @@ const labels = {
     "Łuk",
     "Rysuj",
     "Elipsa",
+    "Skala i obrót",
   ],
   en: [
     "Run",
@@ -54,6 +56,7 @@ const labels = {
     "Curve",
     "Draw",
     "Ellipse",
+    "Scale & rotate",
   ],
   es: [
     "Carrera",
@@ -79,6 +82,7 @@ const labels = {
     "Curva",
     "Dibujar",
     "Elipse",
+    "Escala y giro",
   ],
 };
 type Props = {
@@ -104,6 +108,7 @@ export function TouchTools({
   const { language } = useTranslation();
   const l = labels[language];
   const [more, setMore] = useState(extended && !!player);
+  const [transform, setTransform] = useState(false);
   const [arrow, setArrow] = useState<ArrowType | "curve">();
   const [end, setEnd] = useState<Position>();
   const pointer = useRef<number | null>(null);
@@ -132,6 +137,17 @@ export function TouchTools({
     const rect = e.currentTarget.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
+  if (transform && player)
+    return (
+      <PlayerTransform
+        player={player}
+        x={x}
+        y={y}
+        scale={scale}
+        cancel={l[15]}
+        close={() => setTransform(false)}
+      />
+    );
   if (arrow)
     return (
       <div
@@ -297,6 +313,7 @@ export function TouchTools({
               button(l[i], () => setArrow(a), "touch-" + a),
             )}
             {button(l[20], () => setArrow("curve"), "touch-curve")}
+            {button(l[23], () => setTransform(true), "touch-scale")}
             {button(l[3], () => setMore(true))}
           </>
         )

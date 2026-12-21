@@ -106,3 +106,73 @@ test("hold for options, cancel a drawing with a second finger", async ({
   await expect(board).toHaveAttribute("data-element-count", "1");
   await expect(page.getByTestId("touch-draw")).toBeVisible();
 });
+
+test("two fingers resize and rotate one player as a single undoable edit", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Multi-touch input via CDP");
+  await useCloudUser(page, "dev-e2e-transform");
+  await openBoard(page);
+  const board = boardViewport(page);
+  await expect(board).not.toHaveAttribute("data-pan-x", "0.00");
+  await clearBoard(page);
+  const box = (await board.boundingBox())!;
+  const x = Math.round(box.x + box.width * 0.23),
+    y = Math.round(box.y + box.height / 2);
+  await page.touchscreen.tap(x, y);
+  await page.touchscreen.tap(x, y);
+  await page.getByTestId("touch-home").tap({ timeout: 3000 });
+  const panel = page.getByTestId("touch-transform");
+  async function show() {
+    await page.evaluate(
+      () =>
+        new Promise<void>((r) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => r())),
+        ),
+    );
+    await page.touchscreen.tap(x, y);
+    await page.getByTestId("touch-scale").tap({ timeout: 3000 });
+  }
+  await show();
+  const before = await board.getAttribute("data-user-zoom");
+  const input = await page.context().newCDPSession(page);
+  const start = () =>
+    input.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [
+        { x: x - 50, y, id: 1 },
+        { x: x + 50, y, id: 2 },
+      ],
+    });
+  const move = () =>
+    input.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [
+        { x, y: y - 75, id: 1 },
+        { x, y: y + 75, id: 2 },
+      ],
+    });
+  await start();
+  await move();
+  await expect(panel.locator("output")).toHaveText("150% · 90°");
+  await input.send("Input.dispatchTouchEvent", {
+    type: "touchCancel",
+    touchPoints: [],
+  });
+  await expect(panel.locator("output")).toHaveText("100% · 0°");
+  await start();
+  await move();
+  await input.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect(panel).toBeHidden();
+  await expect(board).toHaveAttribute("data-user-zoom", before!);
+  await show();
+  await expect(panel.locator("output")).toHaveText("150% · 90°");
+  await panel.getByRole("button").tap();
+  await page.keyboard.press("Control+z");
+  await show();
+  await expect(panel.locator("output")).toHaveText("100% · 0°");
+});
