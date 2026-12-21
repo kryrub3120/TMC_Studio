@@ -154,6 +154,7 @@ const equipmentTypes: EquipmentType[] = [
   "pole",
 ];
 type Props = {
+  selectInkAt: (x: number, y: number) => boolean;
   extended: boolean;
   player?: PlayerElement;
   origin: Position;
@@ -164,6 +165,7 @@ type Props = {
   close: () => void;
 };
 export function TouchTools({
+  selectInkAt,
   extended,
   player,
   origin,
@@ -184,6 +186,13 @@ export function TouchTools({
   const [end, setEnd] = useState<Position>();
   const pointer = useRef<number | null>(null);
   const board = useBoardStore.getState();
+  const orientation = useBoardStore((s) => s.document.playerOrientationSettings);
+  const showingVision = !!(orientation?.enabled && orientation.showVision && player?.showVision !== false);
+  const visionLabels = {
+    pl: ["Pokaż wizję", "Ukryj wizję"],
+    en: ["Show vision", "Hide vision"],
+    es: ["Mostrar visión", "Ocultar visión"],
+  }[language];
   const x = origin.x * scale + pan.x,
     y = origin.y * scale + pan.y;
   const button = (
@@ -230,6 +239,7 @@ export function TouchTools({
   if (ink)
     return (
       <TouchInk
+        selectInkAt={selectInkAt}
         pan={pan}
         scale={scale}
         width={width}
@@ -368,6 +378,19 @@ export function TouchTools({
           )}
           {button(l[4], () => board.setPlayerOrientation([player.id], 45))}
           {button(l[5], board.duplicateSelected)}
+          <button type="button" className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-emerald-300/15 font-semibold text-emerald-200"
+            data-testid="touch-vision-toggle" onClick={() => {
+              if (board.isElementLocked(player.id)) return;
+              if (!showingVision) board.updatePlayerOrientationSettings({ enabled: true, showVision: true });
+              board.setPlayerVision([player.id], !showingVision);
+              close();
+            }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>
+              {showingVision && <path d="M3 3L21 21"/>}
+            </svg>
+            {visionLabels[showingVision ? 1 : 0]}
+          </button>
           <form
             className="flex w-full items-center gap-1"
             onSubmit={(e) => {

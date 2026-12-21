@@ -426,6 +426,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
         <DrawingNode
           key={drawing.id}
           drawing={drawing}
+          touchScale={typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? groupZoom : undefined}
           isSelected={selectedIds.includes(drawing.id)}
           onSelect={onElementSelect}
         />

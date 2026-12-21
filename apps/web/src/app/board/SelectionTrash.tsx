@@ -36,7 +36,7 @@ export function SelectionTrash({ stageRef, ids, count, touch, close }: Props) {
         bottom: canvas.top + Math.max(...boxes.map((r) => r.y + r.height)),
       } : viewport;
       const obstacles = Array.from(document.querySelectorAll(
-        '.z-toast, [data-testid="focus-zoom"], [data-testid="zoom-widget"], [data-testid="touch-exit-focus"], [data-testid="shortcut-trigger"], .board-page .z-floating'
+        '.z-toast, .coach-pill, [data-testid="focus-zoom"], [data-testid="zoom-widget"], [data-testid="touch-exit-focus"], [data-testid="shortcut-trigger"], .board-page .z-floating'
       ), (node) => node.getBoundingClientRect()).filter((r) => r.width && r.height);
       const point = trashPlacement(viewport, bounds, obstacles, touch);
       button.style.left = (point.x - viewport.left - board.clientLeft) + 'px';

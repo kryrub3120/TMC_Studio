@@ -15,6 +15,7 @@ type Props = {
   width: number;
   height: number;
   close: () => void;
+  selectInkAt: (x: number, y: number) => boolean;
 };
 type Stroke = {
   id: number;
@@ -24,18 +25,18 @@ type Stroke = {
   y: number;
 };
 
-export function TouchInk({ pan, scale, width, height, close }: Props) {
+export function TouchInk({ pan, scale, width, height, close, selectInkAt }: Props) {
   const { language } = useTranslation();
   const words = copy[language];
   const [penOnly, setPenOnly] = useState(false);
   const [marker, setMarker] = useState(false);
-  const penTap = useRef<number>();
+  const toolbarTap = useRef<number>();
   const stroke = useRef<Stroke>();
   // Resizing clears the native canvas. Drop only the interrupted stroke,
   // preserving the input filter and marker across rotations.
   useLayoutEffect(() => {
     stroke.current = undefined;
-    penTap.current = undefined;
+    toolbarTap.current = undefined;
   }, [width, height]);
   const canRedo = useBoardStore((s) => s.historyIndex < s.history.length - 1);
   const canUndo = useBoardStore((s) => s.historyIndex > 0);
@@ -67,6 +68,27 @@ export function TouchInk({ pan, scale, width, height, close }: Props) {
     ctx.strokeStyle = marker ? "#ffff0066" : "#ff0000";
     ctx.lineWidth = (marker ? 20 : 3) * scale;
     ctx.stroke();
+  }
+  // Browsers can drop the compatibility click immediately after a finger
+  // stroke. Handle touch release once, retaining mouse and keyboard clicks.
+  function activate(action: () => void): React.ButtonHTMLAttributes<HTMLButtonElement> {
+    return {
+      onPointerDown(e) {
+        toolbarTap.current = e.isPrimary && e.pointerType !== "mouse" && !stroke.current
+          ? e.pointerId : undefined;
+      },
+      onPointerCancel() { toolbarTap.current = undefined; },
+      onPointerUp(e) {
+        if (toolbarTap.current !== e.pointerId || stroke.current) return;
+        const box = e.currentTarget.getBoundingClientRect();
+        if (e.clientX >= box.left && e.clientX <= box.right &&
+            e.clientY >= box.top && e.clientY <= box.bottom) action();
+      },
+      onClick(e) {
+        if (!stroke.current && (e.detail === 0 || toolbarTap.current === undefined)) action();
+        toolbarTap.current = undefined;
+      },
+    };
   }
   const cls =
     "touch-manipulation min-h-11 min-w-11 rounded-lg px-2 aria-pressed:bg-blue-600 disabled:opacity-40";
@@ -109,6 +131,9 @@ export function TouchInk({ pan, scale, width, height, close }: Props) {
           if (!current || current.id !== e.pointerId) return;
           append(e.currentTarget, e.nativeEvent);
           clear(e.currentTarget);
+          const [sx, sy] = current.points;
+          const tiny = current.points.every((v, i) => Math.abs(v - (i % 2 ? sy : sx)) * scale < 5);
+          if (tiny && selectInkAt(current.x, current.y)) return;
           if (current.points.length >= 4)
             useBoardStore.getState().finishFreehandDrawing({
               points: compactStroke(current.points, scale),
@@ -122,71 +147,34 @@ export function TouchInk({ pan, scale, width, height, close }: Props) {
           data-testid="ink-pen"
           aria-pressed={penOnly}
           aria-label={words[4]}
-          onPointerDown={(e) => {
-            penTap.current =
-              e.isPrimary && e.pointerType !== "mouse" && !stroke.current
-                ? e.pointerId
-                : undefined;
-          }}
-          onPointerCancel={() => {
-            penTap.current = undefined;
-          }}
-          onPointerUp={(e) => {
-            // A fast tap after a stroke may not produce a compatibility click.
-            if (penTap.current !== e.pointerId || stroke.current) return;
-            const box = e.currentTarget.getBoundingClientRect();
-            if (
-              e.clientX >= box.left &&
-              e.clientX <= box.right &&
-              e.clientY >= box.top &&
-              e.clientY <= box.bottom
-            )
-              setPenOnly((value) => !value);
-          }}
-          onClick={(e) => {
-            // Keyboard and assistive activation have no preceding pointer press.
-            if (
-              !stroke.current &&
-              (e.detail === 0 || penTap.current === undefined)
-            )
-              setPenOnly((value) => !value);
-            penTap.current = undefined;
-          }}
+          {...activate(() => setPenOnly(value => !value))}
         >
           {penOnly ? words[4] : words[0]}
         </button>
         <button
           className={cls}
           aria-pressed={marker}
-          onClick={() => {
-            if (!stroke.current) setMarker(!marker);
-          }}
+          {...activate(() => setMarker(!marker))}
         >
           {words[1]}
         </button>
         <button
           className={cls}
           disabled={!canUndo}
-          onClick={() => {
-            if (!stroke.current) useBoardStore.getState().undo();
-          }}
+          {...activate(() => useBoardStore.getState().undo())}
         >
           {words[2]}
         </button>
         <button
           className={cls}
           disabled={!canRedo}
-          onClick={() => {
-            if (!stroke.current) useBoardStore.getState().redo();
-          }}
+          {...activate(() => useBoardStore.getState().redo())}
         >
           {words[5]}
         </button>
         <button
           className={cls}
-          onClick={() => {
-            if (!stroke.current) close();
-          }}
+          {...activate(() => close())}
         >
           {words[3]}
         </button>

@@ -77,6 +77,7 @@ test("two ink strokes from the field menu persist after save and reload", async 
     "data-element-count",
     "2",
   );
+  await page.getByTestId("touch-exit-focus").tap();
   await expect(saveStatus(page)).toHaveAttribute("data-status", "saved");
 
   const reloaded = await expectSingleCloudProject(page, userId);
