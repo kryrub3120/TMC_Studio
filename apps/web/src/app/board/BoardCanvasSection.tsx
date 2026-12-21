@@ -16,6 +16,8 @@ import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings } from '@tmc/core';
 import { CoachDock } from './CoachDock';
+import { MotionBar } from './MotionBar';
+import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { SelectionTrash } from './SelectionTrash';
 import { TouchTools } from './TouchTools';
 import { CanvasShell } from '../../components/CanvasShell';
@@ -74,6 +76,9 @@ export interface BoardCanvasSectionProps {
   
   // Animation state
   nextStepElements: BoardElement[] | null;
+  previousStepElements?: BoardElement[];
+  /** Players joined by the team shape in this step. */
+  stepOutline?: readonly string[];
   autoFacing: boolean;
   
   // Empty state overlay
@@ -181,6 +186,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     onOrientationPreview,
     onOrientationCommit,
     nextStepElements,
+    previousStepElements,
+    stepOutline,
     autoFacing,
     useNewCanvas = false,
     activeCanvasInteraction,
@@ -864,6 +871,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             onOrientationPreview={onOrientationPreview}
             onOrientationCommit={onOrientationCommit}
             nextStepElements={nextStepElements}
+            previousStepElements={previousStepElements}
+            stepOutline={stepOutline}
             autoFacing={autoFacing}
           />
         )}
@@ -871,6 +880,11 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       {touchFocus && editable && (!origin || !!player) && (
         <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
           pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
+      )}
+      {QUICK_ANIMATION_ENABLED && touchFocus && !isPrintMode && (!origin || !!player) && (
+        <div data-touch-layer="" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+          <MotionBar dismissTools={() => setTouchTarget(undefined)} />
+        </div>
       )}
       {touchFocus && !isPrintMode && (
         <div data-touch-layer="" data-testid="focus-zoom"

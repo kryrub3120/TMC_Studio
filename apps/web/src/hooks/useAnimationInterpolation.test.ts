@@ -9,6 +9,7 @@ import {
   interpolateLook,
   interpolatePosition,
   interpolateZone,
+  passMotion,
 } from './useAnimationInterpolation';
 
 const next = [
@@ -96,6 +97,33 @@ describe('elementMotion', () => {
   });
 });
 
+describe('passMotion', () => {
+  const man = (id: string, x: number, y: number) =>
+    ({ id, type: 'player', team: 'home', position: { x, y } }) as BoardElement;
+  const ball = (x: number, y: number, extra = {}) => ({ id: 'b', type: 'ball', position: { x, y }, ...extra }) as BoardElement;
+
+  it('keeps the ball with the passer first and meets the receiver in the run', () => {
+    const current = [man('a', 0, 0), man('c', 300, 0), ball(10, 0)];
+    const next = [man('a', 0, 100), man('c', 300, 200), ball(290, 200)];
+    const pass = passMotion(current[2], current, next)!;
+    expect(pass.at(0.1)).toEqual({ x: 10, y: 10 });
+    expect(pass.at(0.95).x).toBeCloseTo(290);
+    expect(pass.at(0.95).y).toBeCloseTo(190);
+    expect(pass.at(1)).toEqual({ x: 290, y: 200 });
+    expect([pass.flight(0), pass.flight(1)]).toEqual([0, 0]);
+    expect(pass.flight(0.5)).toBeCloseTo(0.5);
+    const moved = elementMotion(current[2], current, next)(1);
+    expect(moved).toEqual({ x: 280, y: 200, opacity: 1 });
+  });
+
+  it('is not a pass when the ball is carried, follows a drawn path or has no players', () => {
+    const current = [man('a', 0, 0), man('c', 300, 0), ball(10, 0)];
+    expect(passMotion(current[2], current, [man('a', 200, 0), ball(210, 0)])).toBeNull();
+    expect(passMotion(current[2], current, [man('a', 0, 0), man('c', 300, 0), ball(290, 0, { motionPath: [{ x: 100, y: 90 }] })])).toBeNull();
+    expect(passMotion(ball(0, 0), [ball(0, 0)], [ball(300, 0)])).toBeNull();
+  });
+});
+
 describe('facingMotion', () => {
   const player = (x: number, y: number, extra = {}) =>
     ({ id: 'p', type: 'player', team: 'home', number: 1, position: { x, y }, ...extra }) as PlayerElement;
@@ -125,6 +153,13 @@ describe('facingMotion', () => {
     expect(motion(0)).toBe(90);
     expect(motion(0.5)).toBeCloseTo(135);
     expect(motion(1)).toBe(180);
+  });
+
+  it('watches the opponents when there is no ball', () => {
+    const from = player(0, 0);
+    const others = [player(200, -50, { id: 'o1', team: 'away' }), player(200, 50, { id: 'o2', team: 'away' })];
+    expect(facingMotion(from, [from, player(-300, 0, { id: 'mate' }), ...others], null, true)(0)).toBe(90);
+    expect(facingMotion(from, [from, player(-300, 0, { id: 'mate' })], null, true)(0)).toBe(0);
   });
 
   it('faces the run, then the ball again', () => {

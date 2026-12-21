@@ -147,6 +147,13 @@ function getTeamColors(
   };
 }
 
+/** Colours of a player as drawn on the board. */
+export function playerColors(player: PlayerElement, teamSettings?: TeamSettings): TeamColors {
+  const isGoalkeeper = resolveIsGoalkeeper(player.isGoalkeeper, player.number);
+  const colors = getTeamColors(player.team, teamSettings, isGoalkeeper, player.color);
+  return player.textColor ? { ...colors, text: player.textColor } : colors;
+}
+
 const PLAYER_RADIUS = 18;
 const SELECTED_STROKE_WIDTH = 3;
 const NORMAL_STROKE_WIDTH = 2;

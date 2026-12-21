@@ -1,0 +1,728 @@
+/**
+ * Draws one moment of the animation in 2.5D on a canvas. The same drawing is
+ * used for the show on the screen and for every frame of the video, so it
+ * depends only on the time, never on the frame before.
+ */
+
+import { pitchGoals, playerColors, type PitchGoal, type TeamColors } from '@tmc/board';
+import {
+  armShape,
+  hasPosition,
+  isArrowElement,
+  isBallElement,
+  isDrawingElement,
+  isEquipmentElement,
+  isPlayerElement,
+  isTextElement,
+  isZoneElement,
+  type BallElement,
+  type BoardElement,
+  type PitchConfig,
+  type PitchSettings,
+  type PlayerElement,
+  type PlayerOrientationSettings,
+  type Position,
+  type TeamSettings,
+  type ZoneElement,
+} from '@tmc/core';
+import {
+  arrivingElements,
+  changesLook,
+  elementMotion,
+  facingMotion,
+  interpolateLook,
+  interpolateZone,
+  passMotion,
+  type PassMotion,
+} from '../hooks/useAnimationInterpolation';
+import { easeInOutCubic } from '../hooks/useAnimationPlayback';
+import { bestTilt, createCamera, type Camera, type Frame, type ScreenPoint } from './camera';
+import { drawMark } from './drawMark';
+import { frameOf, hullOf } from './framing';
+import type { StageAssets } from './StageSource';
+import { buildTimeline, INTRO_MS, type Moment, type Timeline } from './timeline';
+
+export interface ShowStep {
+  elements: BoardElement[];
+  title?: string;
+  outline?: readonly string[];
+}
+
+export interface Show {
+  steps: ShowStep[];
+  pitchConfig: PitchConfig;
+  pitchSettings: PitchSettings;
+  teamSettings?: TeamSettings;
+  orientation?: PlayerOrientationSettings;
+  /** Players without a direction watch the ball and face their run. */
+  autoFacing: boolean;
+  stepDuration: number;
+  /** The TMC Studio mark in the corner. */
+  mark: boolean;
+}
+
+interface Actor {
+  element: BoardElement;
+  motion: (progress: number) => { x: number; y: number; opacity: number };
+  facing?: (progress: number) => number;
+  pass: PassMotion | null;
+  reshapes: boolean;
+  colors?: TeamColors;
+}
+
+const PLAYER_RADIUS = 18;
+/** In perspective the far players shrink, so all are drawn a little bigger. */
+const PLAYER_SIZE = 1.14;
+const BALL_RADIUS = 11;
+const VISION_REACH = 6;
+const GOAL_HEIGHT = 0.34;
+const FONT = 'Inter, system-ui, sans-serif';
+const TITLE_FONT = 'Anton, Impact, "Arial Narrow", sans-serif';
+const TRAIL_MS = 0.2;
+
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+
+/** Hex colour mixed with black (negative amount) or white. Other formats stay as they are. */
+export function shade(color: string, amount: number): string {
+  const hex = /^#([0-9a-f]{6})$/i.exec(color.trim())?.[1];
+  if (!hex) return color;
+  const target = amount < 0 ? 0 : 255;
+  const channel = (at: number) => {
+    const value = parseInt(hex.slice(at, at + 2), 16);
+    return Math.round(value + (target - value) * Math.abs(amount));
+  };
+  return `rgb(${channel(0)},${channel(2)},${channel(4)})`;
+}
+
+function bodyOutline(shape: PlayerElement['shape']): readonly (readonly [number, number])[] | null {
+  switch (shape) {
+    case 'square': return [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    case 'triangle': return [[0, 1.11], [0.96, -0.56], [-0.96, -0.56]];
+    case 'diamond': return [[0, 1], [1, 0], [0, -1], [-1, 0]];
+    default: return null;
+  }
+}
+
+export class ShowRenderer {
+  readonly timeline: Timeline;
+  private readonly frame: Frame;
+  private readonly goals: PitchGoal[];
+  private readonly actors: Actor[][];
+  private width = 0;
+  private height = 0;
+  private ratio = 1;
+  private tilt = 0;
+  private camera!: Camera;
+  private texture: { region: Frame; ratio: number; pitch: HTMLCanvasElement; markings: Map<number, HTMLCanvasElement> } | null = null;
+  /** The ground in perspective, ready to copy while the camera stands still. */
+  private ground: HTMLCanvasElement | null = null;
+  private markings = new Map<number, HTMLCanvasElement>();
+  private blend: HTMLCanvasElement | null = null;
+
+  constructor(
+    private readonly show: Show,
+    private readonly assets: StageAssets,
+  ) {
+    const { steps, pitchConfig, pitchSettings, teamSettings, autoFacing } = show;
+    this.frame = frameOf(steps, pitchConfig);
+    this.goals = pitchGoals(pitchConfig, pitchSettings);
+    this.timeline = buildTimeline(
+      steps.map((step) => ({ elements: step.elements, emphasized: !!step.title || !!step.outline?.length })),
+      show.stepDuration,
+    );
+    this.actors = steps.map(({ elements }, i) => {
+      const next = steps[i + 1]?.elements ?? null;
+      return [...elements, ...arrivingElements(elements, next)].map((element) => ({
+        element,
+        motion: elementMotion(element, elements, next),
+        facing: isPlayerElement(element) ? facingMotion(element, elements, next, autoFacing) : undefined,
+        pass: passMotion(element, elements, next),
+        reshapes: changesLook(element, next),
+        colors: isPlayerElement(element) ? playerColors(element, teamSettings) : undefined,
+      }));
+    });
+  }
+
+  /** Size of the picture in CSS pixels; `ratio` = canvas pixels per CSS pixel. */
+  resize(width: number, height: number, ratio: number): void {
+    if (width === this.width && height === this.height && ratio === this.ratio) return;
+    this.width = width;
+    this.height = height;
+    this.ratio = ratio;
+    this.tilt = bestTilt(this.frame, width, height);
+    this.texture = null;
+    this.forgetGround();
+  }
+
+  private forgetGround(): void {
+    this.ground = null;
+    this.markings.clear();
+  }
+
+  draw(ctx: CanvasRenderingContext2D, ms: number, { intro = true }: { intro?: boolean } = {}): Moment {
+    const moment = this.timeline.at(ms);
+    const { width, height, ratio } = this;
+    const arrival = intro ? easeInOutCubic(clamp01(ms / INTRO_MS)) : 1;
+    const tilt = this.tilt * arrival;
+    if (!this.camera || this.camera.tilt !== tilt || !this.ground) {
+      this.camera = createCamera({ frame: this.frame, width, height, tilt });
+      this.forgetGround();
+    }
+    const moving = arrival < 1;
+    this.ground ??= this.warpGround(moving);
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(this.ground, 0, 0);
+    this.drawMarkings(ctx, moment, moving);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    const { index, progress } = moment;
+    const actors = this.actors[index];
+    const next = this.show.steps[index + 1]?.elements ?? null;
+    for (const actor of actors) if (isZoneElement(actor.element)) this.drawZone(ctx, actor, next, progress);
+    this.drawOutline(ctx, index, index, progress, moment.emphasis);
+    if (next) this.drawOutline(ctx, index + 1, index, progress, moment.nextEmphasis);
+    if (moment.time > 0) this.drawTrails(ctx, actors, moment.time);
+
+    const standing: { y: number; draw: () => void }[] = [];
+    const above: (() => void)[] = [];
+    const vision: (() => void)[] = [];
+    for (const actor of actors) {
+      const { element } = actor;
+      if (isZoneElement(element) || isArrowElement(element) || isDrawingElement(element) || !hasPosition(element)) continue;
+      const moved = actor.motion(progress);
+      if (moved.opacity <= 0.01) continue;
+      const place = { x: element.position.x + moved.x, y: element.position.y + moved.y };
+      const at = this.camera.project(place.x, place.y);
+      if (isPlayerElement(element)) {
+        const player = actor.reshapes ? interpolateLook(element, next, progress) : element;
+        const facing = actor.facing?.(progress) ?? 0;
+        const alpha = moved.opacity * (player.opacity ?? 1);
+        if (this.seesVision(player)) vision.push(() => this.drawVision(ctx, player, place, facing, actor.colors!, alpha));
+        standing.push({ y: at.y, draw: () => this.drawPlayer(ctx, player, at, facing, actor.colors!, alpha) });
+      } else if (isBallElement(element) && element.variant !== 'cluster') {
+        const lift = this.ballLift(actor, progress);
+        // The ball belongs in front of the player who has it.
+        standing.push({ y: at.y + 3 * at.scale, draw: () => this.drawBall(ctx, element, place, lift, moved.opacity) });
+      } else {
+        const look = actor.reshapes ? interpolateLook(element, next, progress) : element;
+        const draw = () => this.drawSprite(ctx, element, look, at, moved.opacity);
+        if (isTextElement(element)) above.push(draw);
+        else standing.push({ y: at.y, draw });
+      }
+    }
+    for (const goal of this.goals) {
+      const at = this.camera.project(goal.center.x, goal.center.y);
+      standing.push({ y: at.y, draw: () => this.drawGoal(ctx, goal) });
+    }
+    vision.forEach((draw) => draw());
+    standing.sort((a, b) => a.y - b.y).forEach(({ draw }) => draw());
+    above.forEach((draw) => draw());
+
+    this.drawTitles(ctx, moment);
+    if (this.show.mark) drawMark(ctx, width, height, moment.ending);
+    return moment;
+  }
+
+  // ---- ground ---------------------------------------------------------------
+
+  private sources() {
+    if (this.texture) return this.texture;
+    const { frame, width, height } = this;
+    const { pitchConfig } = this.show;
+    // The tilted camera sees some grass beside the framed area, too.
+    const roomX = (frame.x1 - frame.x0) * 0.6;
+    const roomY = (frame.y1 - frame.y0) * 0.6;
+    const region = {
+      x0: Math.floor(Math.max(0, frame.x0 - roomX)),
+      y0: Math.floor(Math.max(0, frame.y0 - roomY)),
+      x1: Math.ceil(Math.min(pitchConfig.width + 2 * pitchConfig.padding, frame.x1 + roomX)),
+      y1: Math.ceil(Math.min(pitchConfig.height + 2 * pitchConfig.padding, frame.y1 + roomY)),
+    };
+    const flat = createCamera({ frame, width, height, tilt: 0 }).project(0, 0).scale;
+    const area = (region.x1 - region.x0) * (region.y1 - region.y0);
+    const ratio = Math.min(flat * this.ratio * 1.25, Math.sqrt(6_000_000 / area));
+    this.texture = { region, ratio, pitch: this.upright(this.assets.pitch(region, ratio)), markings: new Map() };
+    return this.texture;
+  }
+
+  /** For a turned camera the board is turned first, so that rows stay rows. */
+  private upright(source: HTMLCanvasElement): HTMLCanvasElement {
+    if (!this.camera.turned || source.width === 0) return source;
+    const turned = document.createElement('canvas');
+    turned.width = source.height;
+    turned.height = source.width;
+    const ctx = turned.getContext('2d')!;
+    ctx.setTransform(0, -1, 1, 0, 0, source.width);
+    ctx.drawImage(source, 0, 0);
+    return turned;
+  }
+
+  private screenCanvas(): HTMLCanvasElement {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(this.width * this.ratio);
+    canvas.height = Math.round(this.height * this.ratio);
+    return canvas;
+  }
+
+  /** Every row of the screen shows one straight line of the board, so copying rows is exact. */
+  private warp(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, coarse: boolean): void {
+    if (source.width === 0 || source.height === 0) return;
+    const { region, ratio: sourceRatio } = this.sources();
+    const { camera, ratio } = this;
+    const step = coarse ? 3 : 1;
+    const rows = ctx.canvas.height;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    const line = (row: number) => {
+      const seen = camera.row(row / ratio);
+      if (!seen) return null;
+      const from = camera.turned ? region.x1 - seen.along : seen.along - region.y0;
+      return { y: from * sourceRatio, scale: seen.scale };
+    };
+    for (let row = 0; row < rows; row += step) {
+      const top = line(row);
+      const bottom = line(row + step);
+      if (!top || !bottom || bottom.y <= 0 || top.y >= source.height) continue;
+      const y0 = Math.max(0, top.y);
+      const y1 = Math.min(source.height, bottom.y);
+      const scale = (top.scale + bottom.scale) / 2;
+      const left = (camera.rowStart(scale) + (camera.turned ? region.y0 : region.x0) * scale) * ratio;
+      ctx.drawImage(source, 0, y0, source.width, Math.max(0.01, y1 - y0), left, row, (source.width / sourceRatio) * scale * ratio, step);
+    }
+  }
+
+  private warpGround(coarse: boolean): HTMLCanvasElement {
+    const canvas = this.screenCanvas();
+    const ctx = canvas.getContext('2d')!;
+    const grass = this.show.pitchSettings.primaryColor;
+    ctx.fillStyle = shade(grass, this.show.pitchSettings.view === 'plain' ? 0 : -0.22);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    this.warp(ctx, this.sources().pitch, coarse);
+    // Evening light: the far end is a little darker, the middle a little brighter.
+    const depth = Math.sin(this.camera.tilt);
+    const haze = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    haze.addColorStop(0, `rgba(6,20,24,${0.42 * depth})`);
+    haze.addColorStop(0.38, `rgba(6,20,24,${0.04 * depth})`);
+    haze.addColorStop(1, `rgba(6,20,24,${0.12 * depth})`);
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas;
+  }
+
+  private stepMarkings(step: number, coarse: boolean): HTMLCanvasElement | null {
+    const { steps } = this.show;
+    if (!steps[step]?.elements.some((e) => isArrowElement(e) || isDrawingElement(e))) return null;
+    const ready = this.markings.get(step);
+    if (ready) return ready;
+    const textures = this.sources();
+    let source = textures.markings.get(step);
+    if (!source) {
+      source = this.upright(this.assets.markings(step, textures.region, textures.ratio));
+      // Two steps are on the screen at most; more would fill the memory of a phone.
+      if (textures.markings.size > 1) textures.markings.delete(textures.markings.keys().next().value!);
+      textures.markings.set(step, source);
+    }
+    const canvas = this.screenCanvas();
+    this.warp(canvas.getContext('2d')!, source, coarse);
+    if (this.markings.size > 1) this.markings.delete(this.markings.keys().next().value!);
+    this.markings.set(step, canvas);
+    return canvas;
+  }
+
+  /** Arrows and drawings of this step turn into those of the next one. */
+  private drawMarkings(ctx: CanvasRenderingContext2D, { index, time }: Moment, coarse: boolean): void {
+    const now = this.stepMarkings(index, coarse);
+    const share = clamp01((time - 0.15) / 0.5);
+    const next = coarse || time === 0 ? null : this.stepMarkings(index + 1, coarse);
+    if (share === 0 || (!now && !next)) {
+      if (now) ctx.drawImage(now, 0, 0);
+      return;
+    }
+    // Added up on a canvas of their own, so an arrow in both steps does not flicker.
+    this.blend ??= this.screenCanvas();
+    if (this.blend.width !== ctx.canvas.width || this.blend.height !== ctx.canvas.height) this.blend = this.screenCanvas();
+    const blend = this.blend.getContext('2d')!;
+    blend.globalCompositeOperation = 'source-over';
+    blend.clearRect(0, 0, this.blend.width, this.blend.height);
+    blend.globalCompositeOperation = 'lighter';
+    if (now) { blend.globalAlpha = 1 - share; blend.drawImage(now, 0, 0); }
+    if (next) { blend.globalAlpha = share; blend.drawImage(next, 0, 0); }
+    blend.globalAlpha = 1;
+    ctx.drawImage(this.blend, 0, 0);
+  }
+
+  private trace(ctx: CanvasRenderingContext2D, points: readonly Position[], closed: boolean): void {
+    ctx.beginPath();
+    points.forEach((point, i) => {
+      const { x, y } = this.camera.project(point.x, point.y);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    if (closed) ctx.closePath();
+  }
+
+  private drawZone(ctx: CanvasRenderingContext2D, actor: Actor, next: BoardElement[] | null, progress: number): void {
+    const { opacity } = actor.motion(progress);
+    if (opacity <= 0.01) return;
+    const element = actor.element as ZoneElement;
+    const zone = progress === 0 ? element : {
+      ...interpolateLook(element, next, progress),
+      ...interpolateZone(next, element.id, element.position, element.width, element.height, progress),
+    };
+    const { position: { x, y }, width, height } = zone;
+    let points: Position[];
+    if (zone.shape === 'polygon' && zone.points?.length) {
+      points = [];
+      for (let i = 0; i + 1 < zone.points.length; i += 2) points.push({ x: x + zone.points[i], y: y + zone.points[i + 1] });
+    } else if (zone.shape === 'ellipse') {
+      points = Array.from({ length: 48 }, (_, i) => {
+        const a = (i / 48) * Math.PI * 2;
+        return { x: x + (width / 2) * (1 + Math.cos(a)), y: y + (height / 2) * (1 + Math.sin(a)) };
+      });
+    } else {
+      points = [{ x, y }, { x: x + width, y }, { x: x + width, y: y + height }, { x, y: y + height }];
+    }
+    ctx.save();
+    this.trace(ctx, points, true);
+    ctx.globalAlpha = opacity * zone.opacity;
+    ctx.fillStyle = zone.fillColor;
+    ctx.fill();
+    if (zone.borderStyle !== 'none') {
+      const line = (zone.borderWidth ?? 3) * this.camera.project(x + width / 2, y + height / 2).scale;
+      ctx.globalAlpha = opacity;
+      ctx.strokeStyle = zone.borderColor || shade(zone.fillColor, -0.3);
+      ctx.lineWidth = line;
+      ctx.lineJoin = 'round';
+      if (zone.borderStyle === 'dashed') ctx.setLineDash([line * 2, line]);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /** The shape of the team in step `step`, following the players in the move from step `index`. */
+  private drawOutline(ctx: CanvasRenderingContext2D, step: number, index: number, progress: number, visible: number): void {
+    const ids = this.show.steps[step]?.outline;
+    if (!ids?.length || visible <= 0) return;
+    const places = this.actors[index].flatMap(({ element, motion }) => {
+      if (!isPlayerElement(element) || !ids.includes(element.id)) return [];
+      const { x, y } = motion(progress);
+      return [{ x: element.position.x + x, y: element.position.y + y }];
+    });
+    if (places.length < 2) return;
+    const hull = places.length === 2 ? places : hullOf(places);
+    const corners = hull.map((p) => this.camera.project(p.x, p.y));
+    const length = corners.reduce((sum, p, i) => {
+      const q = corners[(i + 1) % corners.length];
+      return sum + Math.hypot(q.x - p.x, q.y - p.y);
+    }, 0);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, visible * 1.4);
+    this.trace(ctx, hull, true);
+    ctx.fillStyle = 'rgba(117,239,208,0.26)';
+    ctx.fill();
+    ctx.setLineDash([length * visible, length]);
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(2, 3.2 * corners[0].scale);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  private drawTrails(ctx: CanvasRenderingContext2D, actors: readonly Actor[], time: number): void {
+    const samples = 12;
+    ctx.save();
+    for (const { element, motion } of actors) {
+      if (!isPlayerElement(element)) continue;
+      const places = Array.from({ length: samples + 1 }, (_, i) => {
+        const past = motion(easeInOutCubic(clamp01(time - TRAIL_MS * (1 - i / samples))));
+        return { x: element.position.x + past.x, y: element.position.y + past.y };
+      });
+      const moved = Math.hypot(places[samples].x - places[0].x, places[samples].y - places[0].y);
+      if (moved < 12) continue;
+      // One shape that widens towards the player and fades towards its end.
+      const seen = places.map((p) => this.camera.project(p.x, p.y));
+      const width = (element.radius ?? PLAYER_RADIUS) * 0.62;
+      const sides = seen.map((p, i) => {
+        const from = seen[Math.max(0, i - 1)];
+        const to = seen[Math.min(samples, i + 1)];
+        const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+        const half = (width * p.scale * i) / samples / length;
+        return { x: -(to.y - from.y) * half, y: (to.x - from.x) * half };
+      });
+      const glow = ctx.createLinearGradient(seen[0].x, seen[0].y, seen[samples].x, seen[samples].y);
+      glow.addColorStop(0, 'rgba(255,228,92,0)');
+      glow.addColorStop(1, `rgba(255,228,92,${Math.min(1, moved / 50) * 0.6})`);
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      seen.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x + sides[i].x, p.y + sides[i].y)));
+      for (let i = samples; i > 0; i -= 1) ctx.lineTo(seen[i].x - sides[i].x, seen[i].y - sides[i].y);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ---- players and things ----------------------------------------------------
+
+  private seesVision(player: PlayerElement): boolean {
+    const { orientation } = this.show;
+    return orientation?.enabled === true && orientation.showVision === true && player.showVision !== false;
+  }
+
+  private drawVision(ctx: CanvasRenderingContext2D, player: PlayerElement, at: Position, facing: number, colors: TeamColors, alpha: number): void {
+    const reach = (player.radius ?? PLAYER_RADIUS) * VISION_REACH;
+    const points = [at];
+    for (let i = 0; i <= 12; i += 1) {
+      const angle = ((facing - 90 - 30 + i * 5) * Math.PI) / 180;
+      points.push({ x: at.x + Math.cos(angle) * reach, y: at.y + Math.sin(angle) * reach });
+    }
+    ctx.save();
+    this.trace(ctx, points, true);
+    ctx.globalAlpha = alpha * 0.3;
+    ctx.fillStyle = colors.fill;
+    ctx.fill();
+    ctx.globalAlpha = alpha * 0.8;
+    ctx.strokeStyle = colors.fill;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  private drawPlayer(ctx: CanvasRenderingContext2D, player: PlayerElement, at: ScreenPoint, facing: number, colors: TeamColors, alpha: number): void {
+    const { squash, tilt, look } = this.camera;
+    // Never smaller than readable on a phone.
+    const radius = Math.max((player.radius ?? PLAYER_RADIUS) * PLAYER_SIZE * at.scale, 8);
+    const thickness = radius * 0.62 * Math.sin(tilt);
+    const { orientation } = this.show;
+    const outline = bodyOutline(player.shape);
+    const body = (lift: number, grow = 0) => {
+      const r = radius + grow;
+      ctx.beginPath();
+      if (!outline) ctx.ellipse(at.x, at.y - lift, r, r * squash, 0, 0, Math.PI * 2);
+      else {
+        outline.forEach(([right, away], i) => {
+          const x = at.x + right * r;
+          const y = at.y - lift - away * r * squash;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+      }
+    };
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.lineJoin = 'round';
+    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    ctx.beginPath();
+    ctx.ellipse(at.x + radius * 0.2, at.y + radius * 0.2, radius * 1.04, radius * squash * (outline ? 0.92 : 1.02), 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const side = shade(colors.fill, -0.42);
+    if (orientation?.enabled && orientation.showArms) {
+      const angle = ((facing - 90) * Math.PI) / 180;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      const place = (x: number, y: number, lift: number): [number, number] => {
+        const seen = look(x * cos - y * sin, x * sin + y * cos);
+        return [at.x + seen.right, at.y - seen.away * squash - lift];
+      };
+      const arms = ([-1, 1] as const).map((s) => armShape(radius, s, player.shape));
+      for (const [lift, fill, stroke] of [[thickness * 0.2, side, side], [thickness * 0.75, colors.fill, shade(colors.fill, -0.55)]] as const) {
+        for (const { outline: arm, hand } of arms) {
+          ctx.beginPath();
+          for (let i = 0; i < arm.length; i += 2) {
+            const [x, y] = place(arm[i], arm[i + 1], lift);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = Math.max(1, radius * 0.09);
+          ctx.stroke();
+          ctx.fill();
+          if (fill === side) continue;
+          const [x, y] = place(hand.x, hand.y, lift);
+          ctx.beginPath();
+          ctx.ellipse(x, y, radius * 0.2, radius * 0.2 * ((1 + squash) / 2), 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.stroke();
+          ctx.fill();
+        }
+      }
+    }
+
+    ctx.fillStyle = side;
+    const layers = Math.max(1, Math.ceil(thickness / 1.5));
+    for (let i = 0; i < layers; i += 1) {
+      body((thickness * i) / layers);
+      ctx.fill();
+    }
+    body(thickness);
+    ctx.fillStyle = colors.fill;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+    ctx.lineWidth = Math.max(1, radius * 0.07);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (player.number != null) {
+      const size = ((player.fontSize ?? 14) / (player.radius ?? PLAYER_RADIUS)) * radius * 1.12;
+      ctx.font = `700 ${size}px ${FONT}`;
+      ctx.fillStyle = colors.text;
+      ctx.fillText(String(player.number), at.x, at.y - thickness + size * 0.05);
+    }
+    if (player.label && player.showLabel === true) {
+      const size = Math.max(10, radius * 0.62);
+      ctx.font = `700 ${size}px ${FONT}`;
+      const text = player.label;
+      const width = ctx.measureText(text).width + size;
+      const y = at.y + radius * squash + size * 0.98;
+      ctx.beginPath();
+      ctx.roundRect(at.x - width / 2, y - size * 0.75, width, size * 1.5, size * 0.75);
+      ctx.fillStyle = 'rgba(8,16,30,0.8)';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(text, at.x, y + size * 0.05);
+    }
+    ctx.restore();
+  }
+
+  /** Long passes fly, short ones roll. */
+  private ballLift({ pass }: Actor, progress: number): number {
+    if (!pass || pass.length < 170) return 0;
+    return Math.sin(Math.PI * pass.flight(progress)) * Math.min(85, pass.length * 0.17);
+  }
+
+  private drawBall(ctx: CanvasRenderingContext2D, ball: BallElement, place: Position, lift: number, alpha: number): void {
+    const ground = this.camera.project(place.x, place.y);
+    const air = this.camera.project(place.x, place.y, lift);
+    const radius = Math.max((ball.radius ?? BALL_RADIUS) * 0.82 * ground.scale * (1 + lift / 260), 4.5);
+    const y = air.y - radius * 0.55 * Math.sin(this.camera.tilt);
+    ctx.save();
+    ctx.globalAlpha = alpha * (0.42 - Math.min(0.2, lift / 400));
+    ctx.fillStyle = '#000000';
+    ctx.beginPath();
+    ctx.ellipse(ground.x + radius * 0.2, ground.y + radius * 0.15, radius, radius * this.camera.squash, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = alpha;
+    const dark = ball.strokeColor ?? '#1a1a1a';
+    ctx.fillStyle = ball.color ?? '#ffffff';
+    ctx.strokeStyle = dark;
+    ctx.lineWidth = Math.max(1.2, radius * 0.16);
+    ctx.beginPath();
+    ctx.arc(air.x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // The ball rolls: its spots turn with the distance.
+    const roll = (place.x + place.y) / 26;
+    ctx.beginPath();
+    for (let i = 0; i < 5; i += 1) {
+      const a = roll + (i * Math.PI * 2) / 5;
+      const x = air.x + Math.cos(a) * radius * 0.42;
+      const dy = y + Math.sin(a) * radius * 0.42;
+      if (i === 0) ctx.moveTo(x, dy);
+      else ctx.lineTo(x, dy);
+    }
+    ctx.closePath();
+    ctx.fillStyle = dark;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  private drawSprite(ctx: CanvasRenderingContext2D, element: BoardElement, look: BoardElement, at: ScreenPoint, alpha: number): void {
+    const sprite = this.assets.sprite(element);
+    if (!sprite) return;
+    const { squash } = this.camera;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(at.x, at.y);
+    let scale = at.scale;
+    if (isEquipmentElement(look) && isEquipmentElement(element)) {
+      scale *= look.scale / (element.scale || 1);
+      const lies = look.equipmentType === 'ladder' || look.equipmentType === 'hoop' || Math.abs(((look.rotation + 540) % 360) - 180) > 20;
+      if (lies) {
+        ctx.scale(1, squash);
+        ctx.rotate(((look.rotation - (this.camera.turned ? 90 : 0)) * Math.PI) / 180);
+      }
+    } else if (isTextElement(look) && isTextElement(element)) {
+      // Text stays readable at the far end, too.
+      scale = Math.max(scale * (look.fontSize / element.fontSize), 11 / element.fontSize);
+    }
+    ctx.scale(scale, scale);
+    ctx.drawImage(sprite.image, sprite.x, sprite.y, sprite.width, sprite.height);
+    ctx.restore();
+  }
+
+  private drawGoal(ctx: CanvasRenderingContext2D, { center, out, mouthWidth }: PitchGoal): void {
+    const half = mouthWidth / 2;
+    const tall = mouthWidth * GOAL_HEIGHT;
+    const deep = mouthWidth * 0.22;
+    const corner = (side: number, back: number, height: number) =>
+      this.camera.project(center.x - out.y * half * side + out.x * back, center.y + out.x * half * side + out.y * back, height);
+    const line = (points: ScreenPoint[], width: number, alpha: number) => {
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = Math.max(1, width * points[0].scale);
+      ctx.beginPath();
+      points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.stroke();
+    };
+    ctx.save();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = 0; i <= 8; i += 1) {
+      const side = -1 + i / 4;
+      line([corner(side, 0, tall), corner(side, deep, 0)], 0.8, 0.35);
+    }
+    for (let i = 1; i <= 3; i += 1) {
+      const part = i / 4;
+      line([corner(-1, deep * part, tall * (1 - part)), corner(1, deep * part, tall * (1 - part))], 0.8, 0.35);
+    }
+    line([corner(-1, 0, 0), corner(-1, deep, 0), corner(1, deep, 0), corner(1, 0, 0)], 1.2, 0.6);
+    line([corner(-1, 0, 0), corner(-1, 0, tall), corner(1, 0, tall), corner(1, 0, 0)], 3.4, 1);
+    ctx.restore();
+  }
+
+  // ---- titles -----------------------------------------------------------------
+
+  private drawTitles(ctx: CanvasRenderingContext2D, { index, emphasis, nextEmphasis }: Moment): void {
+    const { steps } = this.show;
+    const title = steps[index]?.title;
+    const next = steps[index + 1]?.title;
+    // The same words in two phases stay on the screen.
+    if (title && title === next) this.drawTitle(ctx, title, index === 0 ? Math.max(emphasis, nextEmphasis) : 1);
+    else {
+      if (title) this.drawTitle(ctx, title, emphasis);
+      if (next) this.drawTitle(ctx, next, nextEmphasis);
+    }
+  }
+
+  private drawTitle(ctx: CanvasRenderingContext2D, title: string, visible: number): void {
+    if (visible <= 0) return;
+    const { width, height } = this;
+    const wide = width > height * 1.05;
+    const room = wide ? width * 0.56 : width - 32;
+    ctx.save();
+    let size = Math.min(width * 0.085, height * 0.09);
+    ctx.font = `400 ${size}px ${TITLE_FONT}`;
+    size *= Math.min(1, room / ctx.measureText(title).width);
+    ctx.font = `400 ${size}px ${TITLE_FONT}`;
+    ctx.globalAlpha = Math.min(1, visible);
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = wide ? 'right' : 'center';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = size * 0.14;
+    ctx.strokeStyle = 'rgba(11,18,32,0.8)';
+    const mark = Math.max(15, Math.min(width, height) * 0.036);
+    const x = wide ? width - mark * 1.2 : width / 2;
+    const y = height - (wide ? mark : mark * 2.9) + (1 - visible) * size * 0.3;
+    ctx.strokeText(title, x, y);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(title, x, y);
+    ctx.restore();
+  }
+}

@@ -906,6 +906,42 @@ function renderPitchMarkings(
   );
 }
 
+/** A goal of the pitch in board coordinates. `out` points away from the field. */
+export interface PitchGoal {
+  center: { x: number; y: number };
+  out: { x: number; y: number };
+  mouthWidth: number;
+}
+
+/** Where the drawn goals stand, for views that show them upright. */
+export function pitchGoals(config: PitchConfig, settings: PitchSettings): PitchGoal[] {
+  const { width, height, padding } = config;
+  const { view } = settings;
+  if (view === 'plain' || !(settings.lines ?? DEFAULT_LINE_SETTINGS).showGoals) return [];
+  const isPortrait = settings.orientation === 'portrait';
+  const goal = (x: number, y: number, outX: number, outY: number, mouthWidth: number): PitchGoal => ({
+    center: { x: x + padding, y: y + padding },
+    out: { x: outX, y: outY },
+    mouthWidth,
+  });
+  if (view === 'half' || view === 'penalty-area') {
+    const frame = getRegionFrame(view, width, height, isPortrait);
+    const mouth = M.goalMouthHalfW * 2 * frame.scale;
+    return isPortrait
+      ? [goal(frame.lateralCenter, frame.goalLine, 0, -1, mouth)]
+      : [goal(frame.goalLine, frame.lateralCenter, 1, 0, mouth)];
+  }
+  const mouth = (isPortrait ? width : height) * 0.12;
+  if (isPortrait) {
+    if (view === 'half-left' || view === 'half-right') return [];
+    return [goal(width / 2, 0, 0, -1, mouth), goal(width / 2, height, 0, 1, mouth)];
+  }
+  return [
+    ...(view === 'half-right' ? [] : [goal(0, height / 2, -1, 0, mouth)]),
+    ...(view === 'half-left' ? [] : [goal(width, height / 2, 1, 0, mouth)]),
+  ];
+}
+
 /** Football pitch with standard markings */
 export const Pitch: React.FC<PitchProps> = ({ config, pitchSettings, gridVisible = false }) => {
   const { width, height, padding, gridSize } = config;

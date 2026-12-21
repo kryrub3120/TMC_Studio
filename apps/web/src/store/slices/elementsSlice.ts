@@ -22,6 +22,7 @@ import type {
 import {
   DEFAULT_PITCH_CONFIG,
   DEFAULT_PLAYER_DEFAULTS,
+  isDefaultStepName,
   DEFAULT_TEAM_SETTINGS,
   getPitchDimensions,
   createPlayer,
@@ -42,12 +43,13 @@ import {
   standingDirection,
 } from '@tmc/core';
 import type { AppState } from '../types';
-import { getFormationById, getAbsolutePositions } from '@tmc/presets';
+import { formations, getFormationById, getAbsolutePositions } from '@tmc/presets';
 import { SHARED_COLORS } from '@tmc/ui';
 import { useUIStore } from '../useUIStore';
 import { hasAutoFacing } from '../../utils/autoFacing';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
-import { applyElementDrag } from './elementDrag';
+import { applyElementDrag, runToFormation } from './elementDrag';
+import { withCurrentStepElements } from './documentSlice';
 import { track, EVENTS } from '../../lib/analytics';
 
 const getGridSize = () => useUIStore.getState().gridSize ?? DEFAULT_PITCH_CONFIG.gridSize;
@@ -247,6 +249,8 @@ export interface ElementsSlice {
   // Per-player vision toggle
   togglePlayerVision: (ids: ElementId[]) => void;
   setPlayerVision: (ids: ElementId[], value: boolean) => void;
+  /** Vision of the given players (none = everyone) in the whole animation. */
+  showVisionInAllSteps: (ids: ElementId[], value: boolean) => void;
   
   // ALT+Drag rotation (preview/commit pattern)
   previewPlayerOrientationAbsolute: (id: ElementId, orientation: number) => void;
@@ -1200,6 +1204,19 @@ export const createElementsSlice: StateCreator<
       });
     });
     
+    const { currentStepIndex } = get();
+    const previous = QUICK_ANIMATION_ENABLED && currentStepIndex > 0 ? document.steps[currentStepIndex - 1]?.elements : undefined;
+    if (previous && elements.length > filteredElements.length) {
+      set({ elements: runToFormation(elements, previous, team, newPlayers, get().isElementLocked), selectedIds: [] });
+      // The formation is the title of the move, unless the coach gave it another one.
+      const name = document.steps[currentStepIndex]?.name;
+      if (team === 'home' && (isDefaultStepName(name) || formations.some((f) => f.shortName === name))) {
+        get().renameStep(currentStepIndex, formation.shortName);
+      }
+      get().pushHistory();
+      return;
+    }
+
     set({
       elements: [...filteredElements, ...newPlayers],
       selectedIds: newPlayers.map((p: BoardElement) => p.id),
@@ -1328,6 +1345,32 @@ export const createElementsSlice: StateCreator<
     get().pushHistory();
   },
   
+  // A view setting, like the arms, so it is not a step in the undo history.
+  showVisionInAllSteps: (ids, value) => {
+    const { document, currentStepIndex, elements, history } = get();
+    const wasOn = document.playerOrientationSettings?.enabled === true && document.playerOrientationSettings.showVision === true;
+    const everyone = ids.length === 0;
+    const apply = (list: BoardElement[]): BoardElement[] =>
+      list.map((el) => {
+        if (!isPlayerElement(el)) return el;
+        if (everyone || ids.includes(el.id)) return { ...el, showVision: value };
+        // Turning vision on for a few players must not turn it on for the rest.
+        return value && !wasOn ? { ...el, showVision: false } : el;
+      });
+    set({
+      elements: apply(elements),
+      history: history.map((entry) => ({ ...entry, elements: apply(entry.elements) })),
+      document: {
+        ...document,
+        steps: withCurrentStepElements(document.steps, currentStepIndex, elements).map((step) => ({
+          ...step,
+          elements: apply(step.elements),
+        })),
+      },
+    });
+    get().updatePlayerOrientationSettings(value ? { enabled: true, showVision: true } : everyone ? { showVision: false } : {});
+  },
+
   // ALT+Drag rotation — preview/commit pattern
   previewPlayerOrientationAbsolute: (id, orientation) => {
     set((state) => ({

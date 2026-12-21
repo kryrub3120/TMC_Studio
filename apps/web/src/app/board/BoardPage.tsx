@@ -24,8 +24,9 @@ import type { TutorialStep } from '@tmc/ui';
 import type { PitchBoardPreset, TextElement } from '@tmc/core';
 import { getPitchBoardId, DEFAULT_PITCH_SETTINGS, FREE_SQUAD_LIMIT, PREMIUM_SQUAD_PER_TEAM_LIMIT, isTextElement } from '@tmc/core';
 import { getCanvasContextMenuItems, getContextMenuHeader } from '../../utils/canvasContextMenu';
-import { ANIMATION_ENABLED } from '../../config/featureFlags';
+import { ANIMATION_ENABLED, QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { useBoardStore } from '../../store';
+import { ShowHost } from '../../stage/ShowHost';
 import { useUIStore } from '../../store/useUIStore';
 import { setThumbnailGenerator } from '../../store/slices/documentSlice';
 
@@ -48,6 +49,10 @@ export { type BoardPageProps } from '../routes/useBoardPageState';
 
 export function BoardPage(props: BoardPageProps) {
   const { t } = useTranslation();
+  const openShow = () => {
+    state.pause();
+    usePlaybackStore.getState().setShowOpen(true);
+  };
   // Dev-time shortcut audit
   useEffect(() => { auditShortcutConflicts(); }, []);
   const {
@@ -444,6 +449,8 @@ export function BoardPage(props: BoardPageProps) {
             polygonPoints={state.drawingController.polygonPoints}
             polygonCursor={state.drawingController.polygonCursor}
             nextStepElements={state.boardDoc.steps[state.currentStepIndex + 1]?.elements ?? null}
+            previousStepElements={QUICK_ANIMATION_ENABLED ? state.boardDoc.steps[state.currentStepIndex - 1]?.elements : undefined}
+            stepOutline={state.boardDoc.steps[state.currentStepIndex]?.outline}
             autoFacing={hasAutoFacing(state.boardDoc)}
             emptyStateOverlay={
               <EmptyStateOverlay
@@ -499,6 +506,8 @@ export function BoardPage(props: BoardPageProps) {
               TMC STUDIO
             </div>
           )}
+
+          {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} mark={!state.authIsPro} />}
 
           {/* Shortcuts Hint (one-time) */}
           {!state.focusMode && (
@@ -725,6 +734,7 @@ export function BoardPage(props: BoardPageProps) {
         onRenameStep={state.renameStep}
         onPlay={state.play}
         onPause={state.pause}
+        onOpenShow={QUICK_ANIMATION_ENABLED ? openShow : undefined}
         onPrevStep={state.prevStep}
         onNextStep={state.nextStep}
         onToggleLoop={state.toggleLoop}

@@ -39,7 +39,7 @@ export const EVENTS = {
   CONTENT_OPEN_BOARD: 'content_open_board',
 } as const;
 
-type ExportType = 'png' | 'jpg' | 'gif' | 'pdf' | 'svg';
+type ExportType = 'png' | 'jpg' | 'gif' | 'pdf' | 'svg' | 'video';
 
 let boardSessionStart: number | null = null;
 let firstExportFired = false;

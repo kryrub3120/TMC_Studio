@@ -141,6 +141,8 @@ export interface SmartBottomBarProps {
   onMoveStep?: (from: number, to: number) => void;
   onRenameStep?: (index: number, newName: string) => void;
   onPlay?: () => void;
+  /** Opens the 2.5D show; without it the button is hidden. */
+  onOpenShow?: () => void;
   onPause?: () => void;
   onPrevStep?: () => void;
   onNextStep?: () => void;
@@ -257,6 +259,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
   onMoveStep,
   onRenameStep,
   onPlay,
+  onOpenShow,
   onPause,
   onPrevStep,
   onNextStep,
@@ -463,6 +466,13 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                 title={isPlaying ? t('bottomSteps.pause') : t('bottomSteps.play')}>
                 {isPlaying ? <PauseIcon className="w-3.5 h-3.5" /> : <PlayIcon className="w-3.5 h-3.5" />}
               </button>
+              {onOpenShow && (
+                <button onClick={onOpenShow} data-testid="open-show"
+                  className="px-2 py-1 rounded-md text-xs font-semibold text-accent bg-accent/10 hover:bg-accent/20 transition-colors [@media(pointer:coarse)]:min-h-11"
+                >
+                  {t('show.open')}
+                </button>
+              )}
               <button onClick={onNextStep} disabled={currentStepIndex === steps.length - 1}
                 className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                 title={t('bottomSteps.next')}>

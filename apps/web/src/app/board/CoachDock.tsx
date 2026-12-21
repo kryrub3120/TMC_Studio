@@ -5,6 +5,7 @@ import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { TouchGestureGuide } from './TouchGestureGuide';
+import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import './coachDock.css';
 
 const words = {
@@ -69,6 +70,8 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
   const lineups = presets.flatMap((p, index) => p?.team === team ? [{ ...p, index }] : []);
   const current = elements.filter(el => isPlayerElement(el) && el.team === team);
   const locked = current.some(el => store.isElementLocked(el.id));
+  // In a later step the players run to the new formation instead of being replaced.
+  const runs = useBoardStore(s => QUICK_ANIMATION_ENABLED && s.currentStepIndex > 0);
   const close = () => setPanel(undefined);
   const open = (next: Panel) => {
     dismissTools();
@@ -94,9 +97,9 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
     });
   }
 
-  function replace(title: string, action: () => void) {
+  function replace(title: string, action: () => void, moves = false) {
     if (locked) return;
-    if (current.length) confirm(title, l.replace, action);
+    if (current.length && !(runs && moves)) confirm(title, l.replace, action);
     else { close(); action(); }
   }
 
@@ -135,7 +138,7 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
   );
 
   return (
-    <div data-touch-layer="" className="coach-dock" onPointerDown={e => e.stopPropagation()}
+    <div data-touch-layer="" className={'coach-dock ' + (QUICK_ANIMATION_ENABLED ? 'with-motion' : '')} onPointerDown={e => e.stopPropagation()}
       onPointerUp={e => e.stopPropagation()}>
       <button type="button" className="coach-pill coach-help" aria-label={l.help}
         data-testid="focus-help" onClick={() => open('help')}>?</button>
@@ -216,7 +219,7 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
               <div className="grid grid-cols-3 gap-2">
                 {formations.map(f => (
                   <button key={f.id} type="button" disabled={locked} data-testid={'focus-formation-' + f.id}
-                    onClick={() => replace(f.shortName, () => store.applyFormation(f.id, team))}>
+                    onClick={() => replace(f.shortName, () => store.applyFormation(f.id, team), true)}>
                     <svg viewBox="0 0 110 70" width="100%" height="64" aria-hidden="true">
                       <rect x="3" y="3" width="104" height="64" rx="4" fill="#125342" stroke="#548d80"/>
                       <path d="M3 21H16V49H3M107 21H94V49H107M55 3V67" fill="none" stroke="#548d80"/>

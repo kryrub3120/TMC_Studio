@@ -1,0 +1,89 @@
+/** Which part of the board the camera shows, and the shape of a team. */
+
+import {
+  isArrowElement,
+  isDrawingElement,
+  isTextElement,
+  isZoneElement,
+  type BoardElement,
+  type PitchConfig,
+  type Position,
+} from '@tmc/core';
+import type { Frame } from './camera';
+
+/** Room around the exercise for arms, labels and the ball in the air. */
+const ROOM = 48;
+const MIN_WIDTH = 320;
+const MIN_HEIGHT = 240;
+/** An exercise that uses most of the board is shown with the whole board. */
+const WHOLE_BOARD = 0.68;
+/** Of the empty edge around the pitch, this much stays outside the picture. */
+const EDGE = 0.45;
+
+function* placesOf(element: BoardElement): Generator<Position> {
+  if (isArrowElement(element)) {
+    yield element.startPoint;
+    yield element.endPoint;
+  } else if (isDrawingElement(element)) {
+    for (let i = 0; i + 1 < element.points.length; i += 2) yield { x: element.points[i], y: element.points[i + 1] };
+  } else {
+    yield element.position;
+    if (isZoneElement(element)) yield { x: element.position.x + element.width, y: element.position.y + element.height };
+    else if (isTextElement(element)) {
+      // Close enough without measuring: texts are short labels.
+      const width = element.boxWidth ?? element.content.length * element.fontSize * 0.62;
+      yield { x: element.position.x + width, y: element.position.y + element.fontSize };
+    } else if (element.motionPath) yield* element.motionPath;
+  }
+}
+
+/** Grow to at least `size` around the middle, without leaving `min`..`max`. */
+function widen(from: number, to: number, size: number, min: number, max: number): [number, number] {
+  const missing = Math.max(0, size - (to - from)) / 2;
+  let a = from - missing;
+  let b = to + missing;
+  if (a < min) { b += min - a; a = min; }
+  if (b > max) { a -= b - max; b = max; }
+  return [Math.max(min, a), Math.min(max, b)];
+}
+
+/** The part of the board used in any step, so the camera never has to move. */
+export function frameOf(steps: readonly { elements: readonly BoardElement[] }[], pitch: PitchConfig): Frame {
+  const width = pitch.width + 2 * pitch.padding;
+  const height = pitch.height + 2 * pitch.padding;
+  const edge = pitch.padding * EDGE;
+  const board = { x0: edge, y0: edge, x1: width - edge, y1: height - edge };
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const step of steps) {
+    for (const element of step.elements) {
+      for (const { x, y } of placesOf(element)) {
+        x0 = Math.min(x0, x - ROOM);
+        y0 = Math.min(y0, y - ROOM);
+        x1 = Math.max(x1, x + ROOM);
+        y1 = Math.max(y1, y + ROOM);
+      }
+    }
+  }
+  if (!Number.isFinite(x0) || !Number.isFinite(y0)) return board;
+  if (x1 - x0 > width * WHOLE_BOARD && y1 - y0 > height * WHOLE_BOARD) return board;
+  // The exercise may stand on the edge of the board, e.g. a player at a throw-in.
+  const [left, right] = widen(x0, x1, MIN_WIDTH, Math.min(0, x0), Math.max(width, x1));
+  const [top, bottom] = widen(y0, y1, MIN_HEIGHT, Math.min(0, y0), Math.max(height, y1));
+  return { x0: left, y0: top, x1: right, y1: bottom };
+}
+
+/** Convex outline around the given places. */
+export function hullOf(places: readonly Position[]): Position[] {
+  const points = [...places].sort((a, b) => a.x - b.x || a.y - b.y);
+  const cross = (o: Position, a: Position, b: Position) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const half = (list: Position[]) => {
+    const side: Position[] = [];
+    for (const p of list) {
+      while (side.length > 1 && cross(side[side.length - 2], side[side.length - 1], p) <= 0) side.pop();
+      side.push(p);
+    }
+    side.pop();
+    return side;
+  };
+  return [...half(points), ...half([...points].reverse())];
+}

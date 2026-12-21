@@ -2,10 +2,11 @@
  * Which way players face, in degrees: 0 = up the board, clockwise.
  *
  * A direction set by the coach always wins. Without one, an animated player
- * watches the ball and turns towards the run while running.
+ * watches the ball (without a ball: the opponents) and turns towards the run
+ * while running.
  */
 
-import { isBallElement } from './types.js';
+import { isBallElement, isPlayerElement } from './types.js';
 import type { BallElement, BoardElement, PlayerElement, Position } from './types.js';
 
 const normalize = (degrees: number): number => ((degrees % 360) + 360) % 360;
@@ -44,9 +45,19 @@ export function hasSetDirection(player: PlayerElement): boolean {
   return player.directionSet ?? (player.orientation ?? 0) !== 0;
 }
 
-/** Direction of a standing player: set by the coach, or towards the ball. */
+/** The middle of the other team; undefined without opponents. */
+function opponentsCentre(elements: readonly BoardElement[], player: PlayerElement): Position | undefined {
+  const opponents = elements.filter((e): e is PlayerElement => isPlayerElement(e) && e.team !== player.team);
+  if (opponents.length === 0) return undefined;
+  return {
+    x: opponents.reduce((sum, p) => sum + p.position.x, 0) / opponents.length,
+    y: opponents.reduce((sum, p) => sum + p.position.y, 0) / opponents.length,
+  };
+}
+
+/** Direction of a standing player: set by the coach, or towards the ball or the opponents. */
 export function standingDirection(player: PlayerElement, elements: readonly BoardElement[]): number {
   if (hasSetDirection(player)) return player.orientation ?? 0;
-  const ball = watchedBall(elements, player.position);
-  return (ball ? directionTo(player.position, ball.position) : undefined) ?? 0;
+  const watched = watchedBall(elements, player.position)?.position ?? opponentsCentre(elements, player);
+  return (watched ? directionTo(player.position, watched) : undefined) ?? 0;
 }

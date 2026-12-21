@@ -10,6 +10,7 @@ import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrienta
 import { isPlayerElement, isBallElement, isArrowElement, isZoneElement, isTextElement, isDrawingElement, isEquipmentElement, standingDirection } from '@tmc/core';
 import { arrivingElements, changesLook, interpolateArrowEndpoints, interpolateLook, interpolateZone } from '../../../hooks/useAnimationInterpolation';
 import { MovingGroup, WithProgress } from './PlaybackMotion';
+import { RunTrails, TeamOutline } from './RunTrails';
 import { Pitch, PlayerNode, BallNode, ArrowNode, ZoneNode, TextNode, ArrowPreview, ZonePreview, PolygonPreview, SelectionBox, DrawingNode, EquipmentNode } from '@tmc/board';
 
 export interface CanvasElementsProps {
@@ -54,9 +55,13 @@ export interface CanvasElementsProps {
   polygonCursor: Position | null;
   
   /** Elements of the step playback is moving to; null on the last step. */
-  /** Players without a direction watch the ball (documents with an animation). */
-  autoFacing: boolean;
   nextStepElements: BoardElement[] | null;
+  /** Elements of the previous step, to show the runs into this one. */
+  previousStepElements?: BoardElement[];
+  /** Players joined by the team shape in this step. */
+  stepOutline?: readonly string[];
+  /** Players without a direction watch the ball or the opponents (documents with an animation). */
+  autoFacing: boolean;
   
   // True Virtual Canvas: Group transform applied to Layer
   groupZoom?: number;
@@ -111,6 +116,8 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     drawingEnd,
     freehandPoints,
     nextStepElements,
+    previousStepElements,
+    stepOutline,
     autoFacing,
     groupZoom = 1,
     groupPanX = 0,
@@ -281,6 +288,11 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
 
     <Layer {...view}>
       {zones.filter((zone) => zone !== editingZone).map(renderZone)}
+
+      {stepOutline && !isPlaying && !isPrintMode && <TeamOutline ids={stepOutline} elements={elements} />}
+      {previousStepElements && !isPlaying && !isPrintMode && (
+        <RunTrails previous={previousStepElements} current={elements} />
+      )}
 
       {/* Arrows */}
       {arrows.filter((arrow) => arrow !== editingArrow).map(renderArrow)}
