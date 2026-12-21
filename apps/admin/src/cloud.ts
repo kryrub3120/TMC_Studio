@@ -1,0 +1,421 @@
+import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
+import type { Draft, Lang } from './types';
+import { draftValidationProblem } from './storage';
+
+/**
+ * TMC Admin cloud client.
+ *
+ * The browser only ever holds the public (anonymous) Supabase key. Every
+ * authorization decision and every draft mutation is made by the public RPC
+ * functions (`admin_access`, `admin_list_drafts`, `admin_save_draft`), which
+ * check the signed-in user on the server. Drafts are never persisted in
+ * browser storage here.
+ */
+
+export type CloudSession = {
+  userId: string;
+  email: string;
+  owner: boolean;
+  kinds: Draft['kind'][];
+  list: () => Promise<Draft[]>;
+  save: (draft: Draft) => Promise<Draft>;
+  signOut: () => Promise<void>;
+};
+
+export type CloudErrorCode =
+  | 'disabled'
+  | 'missing-config'
+  | 'insecure'
+  | 'invalid-input'
+  | 'invalid-draft'
+  | 'invalid-response'
+  | 'unauthenticated'
+  | 'session-expired'
+  | 'no-access'
+  | 'conflict'
+  | 'rate-limited'
+  | 'network'
+  | 'unavailable';
+
+/** Safe, value-free error. Messages are stable codes, never provider text. */
+export class CloudError extends Error {
+  readonly code: CloudErrorCode;
+
+  constructor(code: CloudErrorCode, message: string = code) {
+    super(message);
+    this.name = 'CloudError';
+    this.code = code;
+  }
+}
+
+export function isCloudError(error: unknown): error is CloudError {
+  return error instanceof CloudError;
+}
+
+export type CloudBlockReason = 'disabled' | 'missing-config' | 'insecure';
+
+export type CloudConfig =
+  | { ok: true; url: string; anonKey: string; redirectTo?: string }
+  | { ok: false; reason: CloudBlockReason };
+
+export interface CloudEnvironment {
+  VITE_ADMIN_CLOUD?: string;
+  VITE_SUPABASE_URL?: string;
+  VITE_SUPABASE_ANON_KEY?: string;
+}
+
+export interface CloudLocation {
+  protocol: string;
+  hostname: string;
+  origin: string;
+}
+
+export interface CloudClientConfig {
+  url: string;
+  anonKey: string;
+}
+
+export interface EmailOtpOptions {
+  redirectTo?: string;
+  lang?: Lang;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isSecureHttpsUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return (
+      parsed.protocol === 'https:' &&
+      parsed.hostname !== '' &&
+      parsed.username === '' &&
+      parsed.password === ''
+    );
+  } catch {
+    return false;
+  }
+}
+
+function readBuildEnv(): CloudEnvironment {
+  const env = import.meta.env as unknown as CloudEnvironment | undefined;
+  return env ?? {};
+}
+
+function readBrowserLocation(): CloudLocation | null {
+  if (typeof window === 'undefined' || !window.location) return null;
+  const { protocol, hostname, origin } = window.location;
+  return { protocol, hostname, origin };
+}
+
+function isSecurePage(location: CloudLocation | null): boolean {
+  // Outside a browser (unit tests, SSR) there is no page origin to downgrade.
+  if (!location) return true;
+  return location.protocol === 'https:';
+}
+
+/**
+ * Resolves cloud configuration. Cloud stays disabled unless it is explicitly
+ * enabled with `VITE_ADMIN_CLOUD=true` and both Supabase values are present
+ * over HTTPS. The returned reason never contains configuration values.
+ */
+export function resolveCloudConfig(
+  env: CloudEnvironment = readBuildEnv(),
+  location: CloudLocation | null = readBrowserLocation(),
+): CloudConfig {
+  if (env.VITE_ADMIN_CLOUD !== 'true') return { ok: false, reason: 'disabled' };
+
+  const rawUrl = typeof env.VITE_SUPABASE_URL === 'string' ? env.VITE_SUPABASE_URL.trim() : '';
+  const anonKey = typeof env.VITE_SUPABASE_ANON_KEY === 'string' ? env.VITE_SUPABASE_ANON_KEY.trim() : '';
+  if (!rawUrl || !anonKey) return { ok: false, reason: 'missing-config' };
+
+  if (!isSecureHttpsUrl(rawUrl)) return { ok: false, reason: 'insecure' };
+  if (!isSecurePage(location)) return { ok: false, reason: 'insecure' };
+
+  const url = new URL(rawUrl).origin;
+  const redirectTo =
+    location && location.origin && location.origin !== 'null' ? `${location.origin}/` : undefined;
+  return { ok: true, url, anonKey, ...(redirectTo ? { redirectTo } : {}) };
+}
+
+/** Creates the public browser client. Never pass service keys here. */
+export function createCloudClient(config: CloudClientConfig): SupabaseClient {
+  if (!config || typeof config.url !== 'string' || !isSecureHttpsUrl(config.url)) {
+    throw new CloudError('insecure');
+  }
+  if (typeof config.anonKey !== 'string' || config.anonKey.trim() === '') {
+    throw new CloudError('missing-config');
+  }
+  return createClient(config.url, config.anonKey.trim(), {
+    auth: {
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true,
+      storageKey: 'tmc-admin-auth-token',
+      flowType: 'pkce',
+    },
+    global: {
+      headers: {
+        'X-Client-Info': 'tmc-admin',
+      },
+    },
+  });
+}
+
+interface ProviderErrorFields {
+  name: string;
+  message: string;
+  code: string;
+  status: number | null;
+}
+
+function providerErrorFields(error: unknown): ProviderErrorFields {
+  if (!isRecord(error)) {
+    return { name: '', message: typeof error === 'string' ? error : '', code: '', status: null };
+  }
+  return {
+    name: typeof error.name === 'string' ? error.name : '',
+    message: typeof error.message === 'string' ? error.message : '',
+    code:
+      typeof error.code === 'string' || typeof error.code === 'number' ? String(error.code) : '',
+    status: typeof error.status === 'number' ? error.status : null,
+  };
+}
+
+export function isConflictError(error: unknown): boolean {
+  const fields = providerErrorFields(error);
+  return fields.code === '40001' || fields.message === 'conflict';
+}
+
+export function isNoAccessError(error: unknown): boolean {
+  return providerErrorFields(error).code === '42501';
+}
+
+export function isSessionExpiredError(error: unknown): boolean {
+  const fields = providerErrorFields(error);
+  return (
+    fields.code === 'PGRST301' ||
+    fields.code === 'PGRST303' ||
+    fields.status === 401 ||
+    /jwt expired|token is expired|invalid jwt/i.test(fields.message)
+  );
+}
+
+/** Maps provider/SQL errors to a safe error without leaking raw details. */
+export function toCloudError(
+  error: unknown,
+  fallback: CloudErrorCode = 'unavailable',
+): CloudError {
+  if (isCloudError(error)) return error;
+  if (isNoAccessError(error)) return new CloudError('no-access');
+  if (isConflictError(error)) return new CloudError('conflict', 'conflict');
+  if (isSessionExpiredError(error)) return new CloudError('session-expired');
+
+  const fields = providerErrorFields(error);
+  if (
+    fields.status === 429 ||
+    /rate.?limit/i.test(fields.code) ||
+    /rate.?limit/i.test(fields.message)
+  ) {
+    return new CloudError('rate-limited');
+  }
+  if (
+    fields.name === 'AuthRetryableFetchError' ||
+    fields.status === 0 ||
+    /failed to fetch|network|fetch/i.test(fields.message)
+  ) {
+    return new CloudError('network');
+  }
+  return new CloudError(fallback);
+}
+
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+export function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+/**
+ * Sends a one-time e-mail sign-in link to an existing TMC account.
+ * Account creation is disabled (`shouldCreateUser: false`).
+ */
+export async function requestEmailOtp(
+  client: SupabaseClient,
+  rawEmail: string,
+  options: EmailOtpOptions = {},
+): Promise<void> {
+  const email = normalizeEmail(typeof rawEmail === 'string' ? rawEmail : '');
+  if (!isValidEmail(email)) throw new CloudError('invalid-input');
+  if (options.redirectTo && !isSecureHttpsUrl(options.redirectTo)) {
+    throw new CloudError('insecure');
+  }
+
+  const authOptions: {
+    shouldCreateUser: false;
+    emailRedirectTo?: string;
+    data?: { locale: Lang };
+  } = { shouldCreateUser: false };
+  if (options.redirectTo) authOptions.emailRedirectTo = options.redirectTo;
+  if (options.lang) authOptions.data = { locale: options.lang };
+
+  try {
+    const { error } = await client.auth.signInWithOtp({ email, options: authOptions });
+    if (error) throw toCloudError(error, 'unavailable');
+  } catch (error) {
+    throw toCloudError(error, 'unavailable');
+  }
+}
+
+export function sessionExpiresAtMs(session: Pick<Session, 'expires_at'>): number | null {
+  const expiresAt = session.expires_at;
+  if (typeof expiresAt !== 'number' || !Number.isFinite(expiresAt)) return null;
+  return expiresAt * 1000;
+}
+
+export function isSessionExpired(
+  session: Pick<Session, 'expires_at'> | null | undefined,
+  nowMs: number = Date.now(),
+): boolean {
+  if (!session) return true;
+  const expiresAt = sessionExpiresAtMs(session);
+  return expiresAt !== null && expiresAt <= nowMs;
+}
+
+
+interface AdminAccess {
+  owner: boolean;
+  kinds: Draft['kind'][];
+}
+
+function parseAdminAccess(data: unknown): AdminAccess {
+  if (!isRecord(data) || typeof data.owner !== 'boolean' || !Array.isArray(data.kinds)) {
+    throw new CloudError('invalid-response');
+  }
+  const kinds: Draft['kind'][] = [];
+  for (const rawKind of data.kinds) {
+    if (typeof rawKind !== 'string') throw new CloudError('invalid-response');
+    if ((rawKind === 'rondo' || rawKind === 'throwin') && !kinds.includes(rawKind)) {
+      kinds.push(rawKind);
+    }
+  }
+  return { owner: data.owner, kinds };
+}
+
+async function fetchAdminAccess(client: SupabaseClient): Promise<AdminAccess> {
+  let result: { data: unknown; error: unknown };
+  try {
+    result = await client.rpc('admin_access');
+  } catch (error) {
+    throw toCloudError(error);
+  }
+  if (result.error) throw toCloudError(result.error);
+  return parseAdminAccess(result.data);
+}
+
+async function requireActiveSession(
+  client: SupabaseClient,
+  expectedUserId: string,
+): Promise<Session> {
+  let session: Session | null;
+  try {
+    const { data, error } = await client.auth.getSession();
+    if (error) throw toCloudError(error, 'session-expired');
+    session = data.session;
+  } catch (error) {
+    throw toCloudError(error, 'session-expired');
+  }
+  if (!session) throw new CloudError('session-expired');
+  if (isSessionExpired(session)) throw new CloudError('session-expired');
+  if (session.user?.id !== expectedUserId) throw new CloudError('session-expired');
+  return session;
+}
+
+function parseDraftResponse(data: unknown): Draft {
+  if (draftValidationProblem(data) !== null) throw new CloudError('invalid-response');
+  return data as Draft;
+}
+
+/**
+ * Verifies the current account through `admin_access` and builds the shared
+ * CloudSession. Access is denied when the account is neither an owner nor
+ * assigned to any library.
+ */
+export async function createCloudSession(
+  client: SupabaseClient,
+  knownSession?: Session | null,
+): Promise<CloudSession> {
+  let session: Session | null;
+  if (knownSession === undefined) {
+    try {
+      const { data, error } = await client.auth.getSession();
+      if (error) throw toCloudError(error, 'unauthenticated');
+      session = data.session;
+    } catch (error) {
+      throw toCloudError(error, 'unauthenticated');
+    }
+  } else {
+    session = knownSession;
+  }
+
+  if (!session) throw new CloudError('unauthenticated');
+  if (isSessionExpired(session)) throw new CloudError('session-expired');
+
+  const userId = typeof session.user?.id === 'string' ? session.user.id : '';
+  const email = typeof session.user?.email === 'string' ? session.user.email : '';
+  if (!userId || !email) throw new CloudError('unauthenticated');
+
+  const access = await fetchAdminAccess(client);
+  if (!access.owner && access.kinds.length === 0) throw new CloudError('no-access');
+
+  const list = async (): Promise<Draft[]> => {
+    await requireActiveSession(client, userId);
+    let result: { data: unknown; error: unknown };
+    try {
+      result = await client.rpc('admin_list_drafts');
+    } catch (error) {
+      throw toCloudError(error);
+    }
+    if (result.error) throw toCloudError(result.error);
+    if (!Array.isArray(result.data)) throw new CloudError('invalid-response');
+    return result.data.map(parseDraftResponse);
+  };
+
+  const save = async (draft: Draft): Promise<Draft> => {
+    if (draftValidationProblem(draft) !== null) throw new CloudError('invalid-draft');
+    await requireActiveSession(client, userId);
+    let result: { data: unknown; error: unknown };
+    try {
+      result = await client.rpc('admin_save_draft', { p_draft: draft });
+    } catch (error) {
+      throw toCloudError(error);
+    }
+    if (result.error) {
+      if (isConflictError(result.error)) throw new CloudError('conflict', 'conflict');
+      throw toCloudError(result.error);
+    }
+    return parseDraftResponse(result.data);
+  };
+
+  const signOut = async (): Promise<void> => {
+    try {
+      const { error } = await client.auth.signOut({ scope: 'local' });
+      if (error) throw toCloudError(error, 'network');
+    } catch (error) {
+      throw toCloudError(error, 'network');
+    }
+  };
+
+  return {
+    userId,
+    email,
+    owner: access.owner,
+    kinds: access.kinds,
+    list,
+    save,
+    signOut,
+  };
+}
+

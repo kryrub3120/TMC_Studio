@@ -1,19 +1,21 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Editor } from "./Editor";
-import { Preview } from "./Preview";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CloudGate } from "./CloudGate";
+import { CloudWorkspace } from "./CloudWorkspace";
+import {
+  Brand,
+  LangSwitch,
+  WorkspaceLayout,
+  useAdminTheme,
+} from "./CloudWorkspaceShared";
 import { Forum } from "./Forum";
-import { StudioLink } from "./StudioLink";
 import { loadDrafts, saveDraft } from "./storage";
 import type { Draft, Lang } from "./types";
 import {
   COPY,
-  LANGS,
-  LANG_NAMES,
   createEmptyDraft,
   draftFingerprint,
   duplicateDraft,
   errorMessage,
-  filterDrafts,
   newDraftId,
   readStoredLang,
   storeLang,
@@ -21,10 +23,12 @@ import {
 import "./shell.css";
 import "./dark.css";
 import "./tablet.css";
-import { BoardDialog } from "./BoardDialog";
 import { tools } from "./boardCopy";
 
 const AUTOSAVE_DELAY_MS = 600;
+const KINDS: readonly Draft["kind"][] = ["rondo", "throwin"];
+const CLOUD_ENABLED = import.meta.env.VITE_ADMIN_CLOUD === "true";
+const IPAD_PREVIEW = import.meta.env.MODE === "ipad-preview";
 
 type Tab = "edit" | "forum";
 type SaveState = "idle" | "pending" | "saved" | "error";
@@ -34,47 +38,6 @@ interface SaveStatus {
   message?: string;
 }
 
-function LangSwitch({
-  lang,
-  onChange,
-}: {
-  lang: Lang;
-  onChange: (lang: Lang) => void;
-}) {
-  const copy = COPY[lang];
-  return (
-    <div className="adm-lang" role="group" aria-label={copy.languageLabel}>
-      {LANGS.map((code) => (
-        <button
-          key={code}
-          type="button"
-          className={`adm-lang-btn${code === lang ? " is-active" : ""}`}
-          aria-pressed={code === lang}
-          title={LANG_NAMES[code]}
-          onClick={() => onChange(code)}
-        >
-          {code.toUpperCase()}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function Brand({ lang }: { lang: Lang }) {
-  const copy = COPY[lang];
-  return (
-    <div className="adm-brand">
-      <span className="adm-brand-mark" aria-hidden="true">
-        TMC
-      </span>
-      <span className="adm-brand-text">
-        <span className="adm-brand-name">{copy.appName}</span>
-        <span className="adm-brand-sub">{copy.tagline}</span>
-      </span>
-    </div>
-  );
-}
-
 export function App() {
   const [lang, setLang] = useState<Lang>(() => readStoredLang());
   const handleLang = useCallback((next: Lang) => {
@@ -82,7 +45,22 @@ export function App() {
     storeLang(next);
   }, []);
 
-  if (!import.meta.env.DEV && import.meta.env.MODE !== "ipad-preview") {
+  if (CLOUD_ENABLED && !IPAD_PREVIEW) {
+    return (
+      <CloudGate lang={lang}>
+        {(session) => (
+          <CloudWorkspace
+            key={session.userId}
+            lang={lang}
+            onLangChange={handleLang}
+            session={session}
+          />
+        )}
+      </CloudGate>
+    );
+  }
+
+  if (!import.meta.env.DEV && !IPAD_PREVIEW) {
     const copy = COPY[lang];
     return (
       <div className="adm-root" lang={lang}>
@@ -114,31 +92,12 @@ function DevWorkspace({
 }) {
   const copy = COPY[lang];
   const t = tools[lang];
+  const { dark, toggle } = useAdminTheme();
   const [drawing, setDrawing] = useState(false);
-  const [dark, setDark] = useState(() => {
-    try {
-      const theme = localStorage.getItem("tmc-admin-theme");
-      return theme
-        ? theme === "dark"
-        : matchMedia("(prefers-color-scheme: dark)").matches;
-    } catch {
-      return false;
-    }
-  });
-  useEffect(() => {
-    const theme = dark ? "dark" : "light";
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem("tmc-admin-theme", theme);
-    } catch {
-      /* session only */
-    }
-  }, [dark]);
   const [tab, setTab] = useState<Tab>("edit");
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [query, setQuery] = useState("");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [save, setSave] = useState<SaveStatus>({ state: "idle" });
@@ -280,10 +239,6 @@ function DevWorkspace({
     commitSave(draft, ++saveSeq.current);
   };
 
-  const visibleDrafts = useMemo(
-    () => filterDrafts(drafts, query),
-    [drafts, query],
-  );
   const statusText =
     save.state === "error"
       ? `${copy.autosave.errorPrefix}${save.message ?? ""}`
@@ -311,7 +266,7 @@ function DevWorkspace({
         <button
           type="button"
           className="adm-btn"
-          onClick={() => setDark(!dark)}
+          onClick={toggle}
         >
           {dark ? "☀ " + t.light : "☾ " + t.dark}
         </button>
@@ -323,204 +278,36 @@ function DevWorkspace({
           <Forum lang={lang} />
         </main>
       ) : (
-        <div className="adm-workspace">
-          <aside className="adm-sidebar" aria-label={copy.list.heading}>
-            <div className="adm-sidebar-head">
-              <div className="adm-sidebar-title">
-                <h2>{copy.list.heading}</h2>
-                <span className="adm-count">
-                  {visibleDrafts.length}/{drafts.length}
-                </span>
-              </div>
-              <div className="adm-field">
-                <label className="adm-label" htmlFor="adm-search">
-                  {copy.list.searchLabel}
-                </label>
-                <input
-                  id="adm-search"
-                  className="adm-input"
-                  type="search"
-                  value={query}
-                  placeholder={copy.list.searchPlaceholder}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-              </div>
-              <div className="adm-actions">
-                {(["rondo", "throwin"] as const).map((kind) => (
-                  <button
-                    key={kind}
-                    type="button"
-                    className="adm-btn adm-btn-primary"
-                    onClick={() => createDraft(kind)}
-                  >
-                    + {copy.list.kinds[kind]}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  className="adm-btn"
-                  onClick={duplicateSelected}
-                  disabled={!draft}
-                >
-                  {copy.list.duplicateButton}
-                </button>
-              </div>
-            </div>
-            <div className="adm-list">
-              {drafts.length === 0 && (
-                <div className="adm-list-empty">
-                  <strong>{copy.list.empty}</strong>
-                  <span>{copy.list.emptyHint}</span>
-                </div>
-              )}
-              {drafts.length > 0 && visibleDrafts.length === 0 && (
-                <div className="adm-list-empty">
-                  <strong>{copy.list.noResults}</strong>
-                </div>
-              )}
-              {visibleDrafts.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`adm-item${item.id === selectedId ? " is-active" : ""}`}
-                  aria-current={item.id === selectedId ? "true" : undefined}
-                  onClick={() => selectDraft(item.id)}
-                >
-                  <span className="adm-item-title">
-                    {item.title.trim() || copy.list.untitled}
-                  </span>
-                  <span className="adm-item-meta">
-                    <span className="adm-chip">
-                      {copy.list.kinds[item.kind]}
-                    </span>
-                    <span
-                      className={`adm-chip${item.access === "premium" ? " adm-chip-premium" : ""}`}
-                    >
-                      {copy.list.access[item.access]}
-                    </span>
-                    <span className="adm-rev">
-                      {copy.list.revisionPrefix} {item.revision}
-                    </span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </aside>
-          <main className="adm-editor-area">
-            <div className="adm-dev-notice" role="note">
-              {copy.devNotice}
-            </div>
-            {loadError && (
-              <div className="adm-alert" role="alert">
-                {copy.errors.load}
-                {loadError}
-              </div>
-            )}
-            {actionError && (
-              <div className="adm-alert" role="alert">
-                {actionError}
-              </div>
-            )}
-            <div className="adm-savebar">
-              <span
-                className={`adm-save-status is-${save.state}`}
-                role="status"
-                aria-live="polite"
-              >
-                <span className="adm-dot" aria-hidden="true" />
-                {statusText}
-              </span>
-              {draft && (
-                <div className="adm-quick">
-                  <button
-                    className="adm-btn"
-                    onClick={() => {
-                      if (flushCurrent()) setDrawing(true);
-                    }}
-                  >
-                    {draft.board ? t.edit : t.draw}
-                  </button>
-                  <button
-                    className="adm-btn adm-btn-primary"
-                    onClick={retrySave}
-                  >
-                    {t.save}
-                  </button>
-                </div>
-              )}
-              {drawing && draft && (
-                <BoardDialog
-                  draft={draft}
-                  lang={lang}
-                  error={save.message}
-                  close={() => setDrawing(false)}
-                  save={(board) => {
-                    const next = { ...draft, board, projectId: null };
-                    if (commitSave(next, ++saveSeq.current)) setDrawing(false);
-                  }}
-                />
-              )}
-              {save.state === "error" && draft && (
-                <button
-                  type="button"
-                  className="adm-btn adm-btn-sm"
-                  onClick={retrySave}
-                >
-                  {copy.autosave.retry}
-                </button>
-              )}
-            </div>
-            {draft ? (
-              <div className="adm-editor-stack">
-                <details className="adm-studio-strip">
-                  <summary>{t.file}</summary>
-                  <StudioLink draft={draft} lang={lang} onChange={setDraft} />
-                </details>
-                <div className="adm-columns">
-                  <section
-                    className="adm-panel"
-                    aria-label={copy.editor.heading}
-                  >
-                    <header className="adm-panel-head">
-                      <h2>{copy.editor.heading}</h2>
-                    </header>
-                    <div className="adm-panel-body">
-                      <Editor draft={draft} lang={lang} onChange={setDraft} />
-                    </div>
-                  </section>
-                  <section
-                    className="adm-panel"
-                    aria-label={copy.preview.heading}
-                  >
-                    <header className="adm-panel-head">
-                      <h2>{copy.preview.heading}</h2>
-                    </header>
-                    <div className="adm-panel-body">
-                      <Preview draft={draft} lang={lang} />
-                    </div>
-                  </section>
-                </div>
-              </div>
-            ) : (
-              <div className="adm-empty">
-                <div className="adm-empty-card">
-                  <h2>{copy.emptyState.title}</h2>
-                  <p>{copy.emptyState.body}</p>
-                  {(["rondo", "throwin"] as const).map((kind) => (
-                    <button
-                      key={kind}
-                      type="button"
-                      className="adm-btn adm-btn-primary"
-                      onClick={() => createDraft(kind)}
-                    >
-                      + {copy.list.kinds[kind]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </main>
-        </div>
+        <WorkspaceLayout
+          lang={lang}
+          copy={copy}
+          drafts={drafts}
+          selectedId={selectedId}
+          draft={draft}
+          notice={copy.devNotice}
+          loadError={loadError ? `${copy.errors.load}${loadError}` : null}
+          actionError={actionError}
+          status={{ state: save.state, text: statusText }}
+          retryVisible={save.state === "error" && draft !== null}
+          retryLabel={copy.autosave.retry}
+          onSelect={selectDraft}
+          onCreate={createDraft}
+          onDuplicate={duplicateSelected}
+          allowedKinds={KINDS}
+          onDraftChange={setDraft}
+          onManualSave={retrySave}
+          drawing={drawing}
+          onOpenDrawing={() => {
+            if (flushCurrent()) setDrawing(true);
+          }}
+          onCloseDrawing={() => setDrawing(false)}
+          onSaveBoard={(board) => {
+            if (!draft) return false;
+            const next = { ...draft, board, projectId: null };
+            return commitSave(next, ++saveSeq.current);
+          }}
+          boardError={save.message}
+        />
       )}
     </div>
   );
