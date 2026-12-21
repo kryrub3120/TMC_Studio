@@ -1032,6 +1032,7 @@ export const en = {
     signInHint: 'Sign in with Google or email',
     footer: 'You can use TMC Studio for free forever.',
     footerSecond: 'Upgrade only when you hit a real limit.',
+    passLink: 'Using Rondopedia or Throwinpedia? See the Pass',
     checkoutFailed: 'Checkout failed. Please try again.',
     checkoutSessionFailed: 'Failed to create checkout session',
     genericError: 'Something went wrong',
