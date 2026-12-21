@@ -82,7 +82,7 @@ export const createStepsSlice: StateCreator<
       currentStepIndex: newStepIndex,
       elements: newElements,
       selectedIds: [],
-      history: [{ elements: cloneElements(newElements), selectedIds: [] }],
+      history: [{ elements: cloneElements(newElements), selectedIds: [], groups: structuredClone(get().groups) }],
       historyIndex: 0,
     });
     // Step changes skip pushHistory, so schedule the autosave here.
@@ -111,7 +111,7 @@ export const createStepsSlice: StateCreator<
       currentStepIndex: newIndex,
       elements: structuredClone(newElements),
       selectedIds: [],
-      history: [{ elements: structuredClone(newElements), selectedIds: [] }],
+      history: [{ elements: structuredClone(newElements), selectedIds: [], groups: structuredClone(get().groups) }],
       historyIndex: 0,
     });
     get().markDirty();
@@ -138,7 +138,7 @@ export const createStepsSlice: StateCreator<
       currentStepIndex: index + 1,
       elements: structuredClone(copy.elements),
       selectedIds: [],
-      history: [{ elements: structuredClone(copy.elements), selectedIds: [] }],
+      history: [{ elements: structuredClone(copy.elements), selectedIds: [], groups: structuredClone(get().groups) }],
       historyIndex: 0,
     });
     get().markDirty();
@@ -217,7 +217,7 @@ export const createStepsSlice: StateCreator<
       currentStepIndex: index,
       elements: newElements,
       selectedIds: [],
-      history: [{ elements: cloneElements(newElements), selectedIds: [] }],
+      history: [{ elements: cloneElements(newElements), selectedIds: [], groups: structuredClone(get().groups) }],
       historyIndex: 0,
     });
   },
