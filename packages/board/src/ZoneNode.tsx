@@ -387,10 +387,11 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
 
   const touchCorners = isSelected && typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
   // Stay within each corner's quadrant so the centre remains draggable.
+  const handleRadius = touchCorners ? 9 : 6;
   const cornerHit = touchCorners ? (ctx: Konva.Context, shape: Konva.Shape) => {
-    const radius = Math.min(22 / shape.getAbsoluteScale().x, displayWidth * 0.45, displayHeight * 0.45);
+    const radius = Math.min(26 / shape.getAbsoluteScale().x, displayWidth * 0.48, displayHeight * 0.48);
     ctx.beginPath();
-    ctx.arc(6, 6, Math.max(6, radius - 1), 0, Math.PI * 2, false);
+    ctx.arc(handleRadius, handleRadius, Math.max(handleRadius, radius - 1), 0, Math.PI * 2, false);
     ctx.closePath();
     ctx.fillStrokeShape(shape);
   } : undefined;
@@ -502,7 +503,7 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
                 />
               ))}
             </>
-          ) : zone.shape === 'rect' ? (
+          ) : zone.shape === 'rect' || touchCorners ? (
             <Rect
               width={displayWidth}
               height={displayHeight}
@@ -529,14 +530,14 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
           {!isLocked && !isPolygon && handles.filter(({ pos }) => !touchCorners || pos.length === 2).map(({ pos, x, y, cursor }) => (
             <Rect
               key={pos}
-              x={x - 6}
-              y={y - 6}
-              width={12}
-              height={12}
+              x={x - handleRadius}
+              y={y - handleRadius}
+              width={handleRadius * 2}
+              height={handleRadius * 2}
               fill="#fff"
               stroke="#3b82f6"
               strokeWidth={2}
-              cornerRadius={touchCorners ? 6 : 2}
+              cornerRadius={touchCorners ? handleRadius : 2}
               hitFunc={cornerHit}
               onTouchStart={(e) => handleResizeStart(pos, e)}
               onMouseDown={(e) => handleResizeStart(pos, e)}

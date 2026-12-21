@@ -6,6 +6,7 @@
 import React, { useRef, useState, memo, useEffect } from 'react';
 import { Group, Circle, Rect, RegularPolygon, Line, Text, Wedge, Arc } from 'react-konva';
 import type Konva from 'konva';
+import { rotationFromTouch, roundHandleHit, useHandleTouch } from './useHandleTouch';
 import { cursorGrab, cursorDefault, applyGrabbing, applyGrab } from './cursorUtils';
 import type { PlayerElement, Position, PitchConfig, TeamSettings, PlayerOrientationSettings, Team } from '@tmc/core';
 import {
@@ -199,7 +200,19 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   const showVision = orientationMasterOn && globalShowVision && player.showVision !== false;
 
   // Konva: 0deg = RIGHT. My: 0deg = UP.
-  const facingDeg = player.orientation ?? 0;
+  const [touchFacing, setTouchFacing] = useState<number | null>(null);
+  const allowRotation = !isLocked && !isPrintMode && !!onOrientationCommit;
+  const trackRotation = useHandleTouch<number>(allowRotation);
+  const rotateTouch = (e: Konva.KonvaEventObject<TouchEvent>) => {
+    const node = groupRef.current;
+    if (!node || !allowRotation || e.evt.touches.length !== 1) return;
+    if (!isSelected) onSelect(player.id, false);
+    const start = player.orientation ?? 0;
+    trackRotation(e, rotationFromTouch(node, e.evt.touches[0], start), setTouchFacing, (angle) => {
+      if (angle !== start) onOrientationCommit?.(player.id, angle);
+    });
+  };
+  const facingDeg = touchFacing ?? player.orientation ?? 0;
   const facingKonva = facingDeg - 90;
 
   // Numer zawodnika to identyfikator, nie kierunek — nigdy się nie obraca,
@@ -273,7 +286,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   // --- ALT+DRAG ROTATION HANDLERS (CORRECTIONS #1-6) ---
   // Core rotation-drag start (used by ALT+drag on body AND by dragging the vision cone).
   const startRotationDrag = (e: Konva.KonvaEventObject<MouseEvent>) => {
-    if (!onOrientationPreview) return;
+    if (!onOrientationPreview || isLocked) return;
     
     e.cancelBubble = true;
     
@@ -594,7 +607,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
       x={player.position.x}
       y={player.position.y}
       opacity={player.opacity ?? 1}
-      draggable={!multiDragActive && !isLocked}
+      draggable={!multiDragActive && !isLocked && touchFacing === null}
       onClick={handleClick}
       onTap={handleClick}
       onDblClick={handleDblClick}
@@ -712,7 +725,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
       {/* ROTATION HIT ZONE — annular vision wedge, excludes the body centre so the
           player can still be dragged to move. Active only when selected: grab the
           cone and drag to rotate (no modifier). ALT+drag on the body works too. */}
-      {onOrientationPreview && showVision && (
+      {onOrientationPreview && !isLocked && showVision && (
         <Arc
           x={0}
           y={0}
@@ -726,6 +739,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
           listening={true}
           hitStrokeWidth={0}
           onMouseDown={handleVisionRotateStart}
+          onTouchStart={rotateTouch}
           onMouseEnter={(e) => {
             const c = e.target.getStage()?.container();
             if (c) c.style.cursor = 'grab';
@@ -736,6 +750,15 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
           }}
           perfectDrawEnabled={false}
         />
+      )}
+      {allowRotation && isSelected && (showVision || showArms) &&
+        typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches && (
+        <Group rotation={facingKonva}>
+          <Circle x={r * (showVision ? 6 : 2.6)} radius={10} fill="#065f46" stroke="white" strokeWidth={2}
+            hitFunc={roundHandleHit} onTouchStart={rotateTouch} onMouseDown={handleVisionRotateStart} />
+          <Line x={r * (showVision ? 6 : 2.6)} points={[-2,-4, 3,0, -2,4]}
+            stroke="white" strokeWidth={2.5} listening={false} lineCap="round" lineJoin="round" />
+        </Group>
       )}
     </Group>
   );
@@ -778,6 +801,7 @@ export const PlayerNode = memo(PlayerNodeComponent, (prevProps, nextProps) => {
     prevProps.player.showVision === nextProps.player.showVision && // Per-player vision toggle
     prevProps.isPrintMode === nextProps.isPrintMode &&
     prevProps.isSelected === nextProps.isSelected &&
+    prevProps.isLocked === nextProps.isLocked &&
     prevProps.snapEnabled === nextProps.snapEnabled &&
     prevProps.zoom === nextProps.zoom &&
     prevProps.onOrientationPreview === nextProps.onOrientationPreview &&
