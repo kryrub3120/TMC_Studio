@@ -100,7 +100,7 @@ export function PricingPage() {
                 {t(`pricingPage.billing.${c}`)}
                 {c === 'yearly' && (
                   <span className="absolute -top-2.5 -right-2.5 rounded-full tmc-saving px-1.5 py-0.5 text-[10px] font-bold text-white leading-tight">
-                    Save {SAVE_PERCENT}%
+                    {t('pricing.billing.savePercent', { percent: SAVE_PERCENT })}
                   </span>
                 )}
               </button>
