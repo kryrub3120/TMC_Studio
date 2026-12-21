@@ -19,6 +19,8 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Strony FAQ i e-maile przed startem** — `/faq/` na trzech stronach, powitanie po zakupie mówi o kupionym produkcie, nowy e-mail o anulowaniu subskrypcji (#150).
 - **Strona pobierania po polsku i hiszpańsku** — gotowa, ale `/download` nadal prowadzi na tablicę do wydania aplikacji (#167, #194).
 - **Przykładowe ćwiczenia** — 4 ronda i 4 auty do podglądu stron (oznaczone „Przykład:”, poza wyszukiwarkami), jako natywne diagramy TMC Studio (#149, #154).
+- **Panel redakcyjny TMC Admin (wewnętrzny)** — prywatne szkice w chmurze, edytor ćwiczeń i prototyp forum taktycznego z osadzoną tablicą Studio (#273, #275, #279).
+- **Pass w cenniku i oknie ulepszenia** — karta zachęty na stronie cennika oraz odnośnik do przetłumaczonej strony Pass (#248, #257).
 
 ### Changed
 - Goście widzą opis planu treningu lub planu meczowego i mogą wrócić do niego po zalogowaniu (#212).
@@ -33,6 +35,13 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Analityka stron na Umami Cloud** — Rondopedia, Throwinpedia i sklep wysyłają pageview i zdarzenia do Umami Cloud (region EU, darmowy plan) zamiast płatnego Plausible; nadal dopiero po zgodzie, bez cookies, referrera i identyfikatorów; CSP, baner zgody i polityka prywatności zaktualizowane (#186).
 - **Podgląd ćwiczenia w TMC Studio w kolorach drużyn z tablicy** (#192).
 - **security.txt bez prywatnego adresu** — kontakt privacy@tacticsmadeclear.store (#189).
+- **Tablet i tablica dotykowa: menu i gesty** — menu przy zawodniku i menu kołowe, szybkie rysowanie, kosz zaznaczenia obok wyboru, Focus na starcie i blokada Focus na tablecie z dostępnym pustym boiskiem (#253, #269, #272, #276).
+- **Tablet i tablica dotykowa: rysik i marker** — obsługa rysika i markera z zachowaniem trybu po obrocie, podpisane kontrolki dotykowe w przyciskach, uchwyt podania nad zawodnikiem i skróty z dala od zoomu (#256, #258, #262, #263, #267).
+- **Tablet i tablica dotykowa: obrót i uchwyty** — obrót sprzętu i uchwyty sprzętu, zmiana rozmiaru strefy i elipsy za róg, edycja końców i krzywych strzałek, zachowanie zaznaczenia przy szczypaniu oraz mniej próbek długich pociągnięć (#259, #261, #268, #270, #271).
+- **Tablet i tablica dotykowa: historia i edycja** — Focus na starcie, skład i formacje, edycja linii, widoczne akcje kroku, zoom i formatowanie tekstu oraz historia gestami z zaplanowanym autosave po cofnięciu i ponowieniu (#254, #255, #274).
+- **Czcionka Inter ładowana lokalnie** — zamiast Google Fonts (#246).
+- **Otwórz w TMC Studio** — wybrane ćwiczenie otwiera się bezpośrednio w edytorze Studio (#235).
+- **Sklep bez wyłączonej sekcji newslettera** — usunięto nieaktywną sekcję ze strony głównej (#242).
 
 ### Fixed
 - Na telefonach baner zgody zajmuje mniej miejsca w Studio, obu bibliotekach i sklepie (#197).
@@ -45,6 +54,12 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Mniej przesunięć układu na `/board`** przy pierwszym wejściu (#153).
 - **Okno limitu bez „Guest”** po polsku i hiszpańsku (#188).
 - **Menu kontekstowe na telefonie** — „Usuń” nie wypada poza ekran (#187).
+- **Baner cookies** — lepszy kontrast i podkreślony odnośnik do polityki prywatności (#260).
+- **Cennik PL/ES** — plakietka oszczędności i plan Free (#241).
+- **Hero sklepu** — neutralne podpisy zamiast zmyślonych ćwiczeń (#240).
+- **Opis importowanego ćwiczenia** — bez powtórzonego skrótu (#245).
+- **Import ćwiczenia z diagramem** — od razu pokazuje edytowalną tablicę (#249).
+- **Strony prawne** — makiety Studio i daty w języku strony (#233).
 
 ### Internal
 - Testy obejmują menu projektów, lokalizowane odnośniki FAQ, adresy planów i import do Studio oraz licznik planów (#202, #203, #207).
