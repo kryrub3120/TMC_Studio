@@ -836,6 +836,7 @@ export const pl: Dictionary = {
     signInHint: 'Zaloguj się przez Google albo email',
     footer: 'Możesz używać TMC Studio za darmo na zawsze.',
     footerSecond: 'Przejdź wyżej dopiero, gdy trafisz na realny limit.',
+    passLink: 'Korzystasz z Rondopedii lub Throwinpedii? Zobacz Pass',
     checkoutFailed: 'Checkout nieudany. Spróbuj ponownie.',
     checkoutSessionFailed: 'Nie udało się utworzyć sesji checkout',
     genericError: 'Coś poszło nie tak',

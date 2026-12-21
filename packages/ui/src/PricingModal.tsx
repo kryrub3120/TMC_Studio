@@ -34,6 +34,13 @@ interface Plan {
   cta: string;
 }
 
+/** Public Pass page on the store site, localized to the user's studio language. */
+function getPassUrl(language: string): string {
+  if (language === 'pl') return 'https://tacticsmadeclear.store/pl/pass/';
+  if (language === 'es') return 'https://tacticsmadeclear.store/es/pass/';
+  return 'https://tacticsmadeclear.store/pass/';
+}
+
 function getPlans(cycle: Cycle, language: string, t: (key: string) => string): Plan[] {
   const prices = getDisplayPrices(language);
   return [
@@ -388,6 +395,16 @@ export function PricingModal({
           <p className="text-sm text-muted">
             {t('pricing.footer')}<br />
             {t('pricing.footerSecond')}
+          </p>
+          <p className="mt-2 text-sm text-muted">
+            <a
+              href={getPassUrl(language)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center underline underline-offset-2 hover:text-text transition-colors"
+            >
+              {t('pricing.passLink')}
+            </a>
           </p>
         </div>
       </div>
