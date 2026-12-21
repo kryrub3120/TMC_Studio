@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tmcStudioUrl } from '../routes';
 import { SITE_LANGUAGES, type SiteConfig, type SiteLanguage } from '../types';
 import { DrillCard } from './DrillCard';
 import { FilterChip, FilterSheet } from './Filters';
@@ -185,7 +186,7 @@ export function KitPreview({ site, language, copy }: { site: SiteConfig; languag
         groups={[
           { title: site.name, links: nav },
           { title: copy.family, links: [
-            { label: 'TMC Studio', href: 'https://tmcstudio.app/' },
+            { label: 'TMC Studio', href: tmcStudioUrl(site, language) },
             { label: 'Rondopedia', href: 'https://rondopedia.com/' },
             { label: 'Throwinpedia', href: 'https://throwinpedia.com/' },
             { label: copy.store, href: store },

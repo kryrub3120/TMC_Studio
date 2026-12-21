@@ -24,6 +24,14 @@ for (const lang of ['en', 'pl', 'es'] as const) {
     await expect(page.locator('meter[value="2"][max="3"]')).toBeVisible();
     await expect(page.locator('meter[value="3"][max="3"]')).toBeVisible();
     await expect(page.locator('main + section a[href^="https://tmcstudio.app"]')).toBeVisible();
+    // "Open TMC Studio" must open the board, also for a guest, never the TMC home page.
+    const studioLinks = await page.locator('a[href^="https://tmcstudio.app"]').evaluateAll(links =>
+      links.map(link => new URL((link as HTMLAnchorElement).href)));
+    expect(studioLinks.length).toBeGreaterThan(0);
+    for (const url of studioLinks) {
+      expect(url.pathname, url.href).toMatch(/^\/(board|import\/drill\/[a-z0-9-]+)$/);
+      expect(url.searchParams.get('lang'), url.href).toBe(lang);
+    }
     await expect(page.locator('main + section h2')).toContainText(
       {
         pl: 'narysowano w TMC Studio',

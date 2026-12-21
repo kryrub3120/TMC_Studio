@@ -50,5 +50,6 @@ export function tmcStudioUrl(site: Pick<SiteConfig, 'domain'>, language: SiteLan
     utm_campaign: 'drawn_in_tmc',
     lang: language,
   });
-  return `https://tmcstudio.app/?${params.toString()}`;
+  // "Open TMC Studio" opens the board straight away, also for a guest, not the marketing page.
+  return `https://tmcstudio.app/board?${params.toString()}`;
 }

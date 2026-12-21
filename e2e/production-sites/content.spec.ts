@@ -99,6 +99,33 @@ for (const [domain, site] of Object.entries(sites)) {
           await visit(page, origin + path, language);
           await expect(page.locator('article h1')).toHaveText(drill.title);
         });
+
+        // "Edit in TMC Studio" on a free drill opens that drill on the board for a guest,
+        // on desktop and phone, never the TMC Studio home page.
+        for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+          test(`guest opens a free drill in TMC Studio (${viewport.width}px)`, async ({ request, page }) => {
+            const response = await request.get(`${origin}/data/index.${language}.json`);
+            const { drills }: LibraryIndex = await response.json();
+            const drill = drills.find(item => item.access === 'free');
+            test.skip(!drill, 'No free drill');
+            await page.setViewportSize(viewport);
+            await page.goto(origin + pathForRoute(language, { name: site, slug: drill!.slug }));
+            const studio = page.locator('a[href^="https://tmcstudio.app/import/drill/"]:visible').first();
+            await expect(studio).toHaveAttribute('href', new RegExp(`/import/drill/${drill!.code.toLowerCase()}\\?lang=${language}&`));
+            await studio.click();
+            await expect(page).toHaveURL(/^https:\/\/tmcstudio\.app\/board/, { timeout: 30_000 });
+            await expect(page.getByText(drill!.title).first()).toBeVisible({ timeout: 30_000 });
+          });
+        }
+
+        test('guest "Open TMC Studio" goes to the board', async ({ page }) => {
+          await page.goto(home);
+          const studio = page.locator('a[href^="https://tmcstudio.app/board?"]').first();
+          await expect(studio).toHaveAttribute('href', new RegExp(`lang=${language}`));
+          await page.goto((await studio.getAttribute('href'))!);
+          await expect(page).toHaveURL(/^https:\/\/tmcstudio\.app\/board/);
+          await expect(page.locator('canvas').first()).toBeVisible({ timeout: 30_000 });
+        });
       }
     });
   }
