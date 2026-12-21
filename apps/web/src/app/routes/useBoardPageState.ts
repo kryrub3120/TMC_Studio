@@ -10,6 +10,7 @@ import { useTranslation, type InspectorElement, type ElementInList, type Setting
 import { useBoardStore } from '../../store';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useUIStore, useInitializeTheme } from '../../store/useUIStore';
+import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useEntitlements, useExportController, useCanvasEventsController, useDrawingController, useCanvasInteraction, useKeyboardShortcuts } from '../../hooks';
 import { useCanvasContextMenu } from '../../hooks/useCanvasContextMenu';
 import { useTextEditController } from '../../hooks/useTextEditController';
@@ -222,12 +223,12 @@ export function useBoardPageState(props: BoardPageProps) {
   const isPlaying = useUIStore((s) => s.isPlaying);
   const isLooping = useUIStore((s) => s.isLooping);
   const stepDuration = useUIStore((s) => s.stepDuration);
-  const animationProgress = useUIStore((s) => s.animationProgress);
+  const animationProgress = usePlaybackStore((s) => s.animationProgress);
   const play = useUIStore((s) => s.play);
   const pause = useUIStore((s) => s.pause);
   const toggleLoop = useUIStore((s) => s.toggleLoop);
   const setStepDuration = useUIStore((s) => s.setStepDuration);
-  const setAnimationProgress = useUIStore((s) => s.setAnimationProgress);
+  const setAnimationProgress = usePlaybackStore((s) => s.setAnimationProgress);
 
   // Normalizacja orientacji (kontrakt: showVision musi być jawnym boolean; undefined => false)
   const playerOrientationSettings = useMemo(() => {
