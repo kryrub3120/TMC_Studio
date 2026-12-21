@@ -368,8 +368,9 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
       {onToggleCollapsed && (
         <button
           onClick={onToggleCollapsed}
-          className="absolute top-0 right-3 -translate-y-full px-2 py-0.5 rounded-t-md bg-surface border border-border border-b-0 text-muted hover:text-text transition-colors text-[10px] z-10"
+          className="absolute top-0 right-3 -translate-y-full px-2 py-0.5 rounded-t-md bg-surface border border-border border-b-0 text-muted hover:text-text transition-colors text-[10px] z-10 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           title={collapsed ? t('smartBottom.expand') : t('smartBottom.collapse')}
+          aria-label={collapsed ? t('smartBottom.expand') : t('smartBottom.collapse')}
         >
           {collapsed ? '▲' : '▼'}
         </button>
@@ -436,22 +437,22 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
             {/* Playback controls */}
             <div className="flex items-center gap-0.5 shrink-0">
               <button onClick={onPrevStep} disabled={currentStepIndex === 0}
-                className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                 title={t('bottomSteps.previous')}>
                 <SkipBackIcon className="w-3.5 h-3.5" />
               </button>
               <button onClick={isPlaying ? onPause : onPlay}
-                className="p-1.5 rounded-md bg-accent text-white hover:bg-accent-hover transition-colors"
+                className="p-1.5 rounded-md bg-accent text-white hover:bg-accent-hover transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                 title={isPlaying ? t('bottomSteps.pause') : t('bottomSteps.play')}>
                 {isPlaying ? <PauseIcon className="w-3.5 h-3.5" /> : <PlayIcon className="w-3.5 h-3.5" />}
               </button>
               <button onClick={onNextStep} disabled={currentStepIndex === steps.length - 1}
-                className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                 title={t('bottomSteps.next')}>
                 <SkipForwardIcon className="w-3.5 h-3.5" />
               </button>
               <button onClick={onToggleLoop}
-                className={`p-1.5 rounded-md transition-colors ${isLooping ? 'text-accent bg-accent/10' : 'text-muted hover:text-text hover:bg-surface2'}`}
+                className={`p-1.5 rounded-md transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${isLooping ? 'text-accent bg-accent/10' : 'text-muted hover:text-text hover:bg-surface2'}`}
                 title={t('bottomSteps.loop')}>
                 <LoopIcon className="w-3.5 h-3.5" />
               </button>
@@ -462,7 +463,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                 onChange={(e) => onDurationChange?.(Number(e.target.value))}
                 aria-label={t('bottomSteps.duration')}
                 title={t('bottomSteps.duration')}
-                className="ml-1 px-1 py-1 rounded-md text-[11px] text-muted hover:text-text bg-surface border border-border transition-colors cursor-pointer"
+                className="ml-1 px-1 py-1 rounded-md text-[11px] text-muted hover:text-text bg-surface border border-border transition-colors cursor-pointer [@media(pointer:coarse)]:min-h-11"
               >
                 {DURATION_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -545,7 +546,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
               ))}
               {/* Add step */}
               <button onClick={onAddStep}
-                className="shrink-0 w-6 h-6 rounded-full border-2 border-dashed border-border text-muted hover:border-accent hover:text-accent transition-colors flex items-center justify-center"
+                className="shrink-0 w-6 h-6 rounded-full border-2 border-dashed border-border text-muted hover:border-accent hover:text-accent transition-colors flex items-center justify-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                 title={t('bottomSteps.add')}>
                 <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
               </button>
