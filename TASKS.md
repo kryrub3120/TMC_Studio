@@ -7,7 +7,7 @@ Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS*
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-21 04:54 (UTC+0). Koordynację ponownie prowadzi Codex._
+_Stan na 2026-12-21 05:21 (UTC+0). Koordynację ponownie prowadzi Codex._
 
 Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróciła przekierowanie /download na tablicę.
 
@@ -16,8 +16,8 @@ Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróc
 | PR | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
 | #250 | iPad — testy na fizycznym urządzeniu według docs/agents/IPAD_MORNING.md | KR | ⏳ |
-| #258 | iPad — etykiety narzędzi i rozdzielenie skrótów od zoomu | CX | 🔄 PR |
-| #257 | AV-7 — Pass w oknie ulepszenia | CX + DS | 🔄 PR |
+| #258 | iPad — etykiety narzędzi i rozdzielenie skrótów od zoomu | CX | ✅ main |
+| #257 | AV-7 — Pass w oknie ulepszenia | CX + DS | ✅ main |
 | #121–124 | szkice identyfikacji | — | ⛔ nie scalać (drafty referencyjne) |
 | #115, #117, #120 | Dependabot major (pnpm/action-setup 6, @types/node 26, konva 10) | — | ⛔ po starcie (C9) |
 | #118, #119 | Dependabot tailwind 4, @sentry/react 11 (CI czerwone) | K | ○ zamknąć z `@dependabot ignore this major version`, dopisać do C9 |
@@ -52,7 +52,7 @@ Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 pr
 | ID | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
 | AV-1 | Sprzedaż Premium bibliotek tylko, gdy jest treść | KR | ✅ decyzja 20.12: zostaje otwarta, bez zmian |
-| AV-7 | Pass w cenniku i oknie ulepszenia TMC Studio | CX | 🔄 cennik #248 wdrożony, okno w #257 |
+| AV-7 | Pass w cenniku i oknie ulepszenia TMC Studio | CX | ✅ cennik #248 i okno #257 |
 | AV-11 | Kadrowanie diagramów kart do obrysu elementów | CX | ○ po starcie |
 | AV-13 | Kontrast landingu i cennika TMC | DS | ○ |
 | AV-16 | ES: ceny TMC w EUR zamiast USD | KR decyduje | ⏳ |
