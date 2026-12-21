@@ -63,6 +63,9 @@ importers:
 
   apps/admin:
     dependencies:
+      '@supabase/supabase-js':
+        specifier: ^2.120.0
+        version: 2.120.0
       '@tmc/board-svg':
         specifier: workspace:*
         version: link:../../packages/board-svg
