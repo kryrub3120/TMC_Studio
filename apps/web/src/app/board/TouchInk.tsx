@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "@tmc/ui";
 import type { Position } from "@tmc/core";
 import { useBoardStore } from "../../store";
@@ -28,7 +28,14 @@ export function TouchInk({ pan, scale, width, height, close }: Props) {
   const words = copy[language];
   const [penOnly, setPenOnly] = useState(false);
   const [marker, setMarker] = useState(false);
+  const penTap = useRef<number>();
   const stroke = useRef<Stroke>();
+  // Resizing clears the native canvas. Drop only the interrupted stroke,
+  // preserving the input filter and marker across rotations.
+  useLayoutEffect(() => {
+    stroke.current = undefined;
+    penTap.current = undefined;
+  }, [width, height]);
   const canRedo = useBoardStore((s) => s.historyIndex < s.history.length - 1);
   const canUndo = useBoardStore((s) => s.historyIndex > 0);
 
@@ -61,7 +68,7 @@ export function TouchInk({ pan, scale, width, height, close }: Props) {
     ctx.stroke();
   }
   const cls =
-    "min-h-11 min-w-11 rounded-lg px-2 aria-pressed:bg-blue-600 disabled:opacity-40";
+    "touch-manipulation min-h-11 min-w-11 rounded-lg px-2 aria-pressed:bg-blue-600 disabled:opacity-40";
   return (
     <div className="absolute inset-0 z-30">
       <canvas
@@ -113,8 +120,36 @@ export function TouchInk({ pan, scale, width, height, close }: Props) {
           className={cls}
           data-testid="ink-pen"
           aria-pressed={penOnly}
-          onClick={() => {
-            if (!stroke.current) setPenOnly(!penOnly);
+          aria-label={words[4]}
+          onPointerDown={(e) => {
+            penTap.current =
+              e.isPrimary && e.pointerType !== "mouse" && !stroke.current
+                ? e.pointerId
+                : undefined;
+          }}
+          onPointerCancel={() => {
+            penTap.current = undefined;
+          }}
+          onPointerUp={(e) => {
+            // A fast tap after a stroke may not produce a compatibility click.
+            if (penTap.current !== e.pointerId || stroke.current) return;
+            const box = e.currentTarget.getBoundingClientRect();
+            if (
+              e.clientX >= box.left &&
+              e.clientX <= box.right &&
+              e.clientY >= box.top &&
+              e.clientY <= box.bottom
+            )
+              setPenOnly((value) => !value);
+          }}
+          onClick={(e) => {
+            // Keyboard and assistive activation have no preceding pointer press.
+            if (
+              !stroke.current &&
+              (e.detail === 0 || penTap.current === undefined)
+            )
+              setPenOnly((value) => !value);
+            penTap.current = undefined;
           }}
         >
           {penOnly ? words[4] : words[0]}
@@ -146,7 +181,12 @@ export function TouchInk({ pan, scale, width, height, close }: Props) {
         >
           {words[5]}
         </button>
-        <button className={cls} onClick={close}>
+        <button
+          className={cls}
+          onClick={() => {
+            if (!stroke.current) close();
+          }}
+        >
           {words[3]}
         </button>
       </div>

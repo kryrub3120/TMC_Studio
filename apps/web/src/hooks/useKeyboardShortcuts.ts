@@ -157,6 +157,7 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
   
   // Main keyboard event handler
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    if (e.code === 'Space' && e.target instanceof Element && e.target.closest('[data-touch-layer] button')) return;
     const isCmd = e.metaKey || e.ctrlKey;
     const target = e.target as HTMLElement;
     
