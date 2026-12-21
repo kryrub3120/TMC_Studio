@@ -1,0 +1,235 @@
+/* TMC Admin cloud gate — login, access checks and the signed-in account strip. */
+
+.adm-cloud-gate {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(16px, 4vw, 40px);
+  background: var(--color-bg, #f6f8fc);
+  color: var(--color-text, #0b1220);
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.adm-cloud-gate * {
+  box-sizing: border-box;
+}
+
+.adm-cloud-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(460px, 100%);
+  padding: clamp(24px, 4vw, 36px);
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #d7dfea);
+  border-radius: var(--radius-xl, 16px);
+  box-shadow: var(--shadow-lg, 0 10px 15px -3px rgba(11, 18, 32, 0.1));
+}
+
+.adm-cloud-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted, #516079);
+}
+
+.adm-cloud-title {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 26px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.adm-cloud-body {
+  margin: 0;
+  color: var(--color-muted, #516079);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.adm-cloud-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.adm-cloud-label {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.adm-cloud-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--color-text, #0b1220);
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #d7dfea);
+  border-radius: var(--radius-md, 8px);
+  transition:
+    border-color var(--transition-fast, 150ms ease),
+    box-shadow var(--transition-fast, 150ms ease);
+}
+
+.adm-cloud-input::placeholder {
+  color: var(--color-muted, #516079);
+  opacity: 0.75;
+}
+
+.adm-cloud-input:focus {
+  outline: none;
+  border-color: var(--color-accent, #12cfa0);
+  box-shadow: 0 0 0 3px var(--color-accent-soft, rgba(18, 207, 160, 0.12));
+}
+
+.adm-cloud-input:disabled {
+  opacity: 0.65;
+}
+
+.adm-cloud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 16px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-text, #0b1220);
+  background: var(--color-surface2, #f1f4fa);
+  border: 1px solid var(--color-border, #d7dfea);
+  border-radius: var(--radius-md, 8px);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast, 150ms ease),
+    border-color var(--transition-fast, 150ms ease),
+    opacity var(--transition-fast, 150ms ease);
+}
+
+.adm-cloud-btn:hover:not(:disabled) {
+  border-color: var(--color-accent, #12cfa0);
+}
+
+.adm-cloud-btn:focus-visible {
+  outline: 3px solid var(--color-accent, #12cfa0);
+  outline-offset: 2px;
+}
+
+.adm-cloud-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.adm-cloud-btn-primary {
+  color: var(--color-accent-ink, #04241b);
+  background: var(--color-accent, #12cfa0);
+  border-color: transparent;
+}
+
+.adm-cloud-btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover, #0fb58c);
+  border-color: transparent;
+}
+
+.adm-cloud-btn-sm {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.adm-cloud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.adm-cloud-hint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-muted, #516079);
+}
+
+.adm-cloud-note {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  background: var(--color-accent-soft, rgba(18, 207, 160, 0.12));
+  border: 1px solid rgba(18, 207, 160, 0.4);
+  border-radius: var(--radius-md, 8px);
+}
+
+.adm-cloud-alert {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-danger, #c0392b);
+  background: var(--color-danger-soft, rgba(192, 57, 43, 0.1));
+  border: 1px solid rgba(192, 57, 43, 0.35);
+  border-radius: var(--radius-md, 8px);
+}
+
+.adm-cloud-spinner {
+  width: 26px;
+  height: 26px;
+  margin-top: 4px;
+  border: 3px solid var(--color-border, #d7dfea);
+  border-top-color: var(--color-accent, #12cfa0);
+  border-radius: 50%;
+  animation: adm-cloud-spin 0.9s linear infinite;
+}
+
+@keyframes adm-cloud-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-cloud-spinner {
+    animation: none;
+  }
+}
+@media (max-width: 1050px) {
+  .adm-cloud-header .adm-pill[title],
+  .adm-cloud-header .adm-brand {
+    display: none;
+  }
+  .adm-cloud-header > .adm-brand-text {
+    min-width: 0;
+    flex: 1;
+  }
+}
+@media (max-width: 700px) {
+  .adm-cloud-header {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 6px;
+    gap: 6px;
+  }
+  .adm-cloud-header > .adm-brand-text {
+    flex-basis: 50%;
+  }
+}

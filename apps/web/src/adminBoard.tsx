@@ -1,3 +1,4 @@
+import { useUIStore } from "./store/useUIStore";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { LanguageProvider, type Language } from "@tmc/ui";
@@ -10,6 +11,7 @@ import "./index.css";
 
 // Local preview only. Never mount AppShell, restore a cloud project or initialize auth.
 function openBoard(board: BoardDocument | null, title: string, lang: Language) {
+  useUIStore.setState({ focusMode: false });
   const doc = board ? structuredClone(board) : createDocument(title);
   if (!board) doc.steps[0].elements = [];
   const currentStepIndex = doc.steps[doc.currentStepIndex]
@@ -21,6 +23,12 @@ function openBoard(board: BoardDocument | null, title: string, lang: Language) {
     currentStepIndex,
     elements,
     cloudProjectId: null,
+    // This frame edits the parent draft only. Never persist its contents to
+    // Studio's guest slot or restore another user's previously open document.
+    saveDocument: () => undefined,
+    loadDocument: () => false,
+    scheduleAutoSave: () => undefined,
+    manualSave: async () => false,
     selectedIds: [],
     history: [{ elements, selectedIds: [] }],
     historyIndex: 0,
@@ -28,9 +36,9 @@ function openBoard(board: BoardDocument | null, title: string, lang: Language) {
   const localOnly = () =>
     window.alert(
       {
-        pl: "Tryb lokalny. Użyj „Zapisz i wróć” u góry panelu.",
-        en: "Local mode. Use Save and return above.",
-        es: "Modo local. Usa Guardar y volver arriba.",
+        pl: "Użyj „Zapisz i wróć” u góry panelu.",
+        en: "Use Save and return above.",
+        es: "Usa Guardar y volver arriba.",
       }[lang],
     );
   createRoot(document.getElementById("root")!).render(
