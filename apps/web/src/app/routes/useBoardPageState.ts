@@ -223,7 +223,6 @@ export function useBoardPageState(props: BoardPageProps) {
   const isPlaying = useUIStore((s) => s.isPlaying);
   const isLooping = useUIStore((s) => s.isLooping);
   const stepDuration = useUIStore((s) => s.stepDuration);
-  const animationProgress = usePlaybackStore((s) => s.animationProgress);
   const play = useUIStore((s) => s.play);
   const pause = useUIStore((s) => s.pause);
   const toggleLoop = useUIStore((s) => s.toggleLoop);
@@ -621,7 +620,6 @@ export function useBoardPageState(props: BoardPageProps) {
     isPlaying,
     isLooping,
     stepDuration,
-    animationProgress,
     play,
     pause,
     toggleLoop,

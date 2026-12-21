@@ -13,6 +13,8 @@ export * from './step.js';
 
 // Motion paths between steps
 export * from './motionPath.js';
+export * from './facing.js';
+export * from './playerArms.js';
 
 // Serialization
 export * from './serialization.js';

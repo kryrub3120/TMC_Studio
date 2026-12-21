@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import type { BoardElement, PlayerElement } from '@tmc/core';
 import {
   arrivingElements,
+  changesLook,
+  elementMotion,
+  facingMotion,
   interpolateArrowEndpoints,
+  interpolateLook,
   interpolatePosition,
   interpolateZone,
-  transitionOpacity,
 } from './useAnimationInterpolation';
 
 const next = [
@@ -60,30 +64,7 @@ describe('animation interpolation between steps', () => {
   });
 });
 
-describe('elements appearing and disappearing between steps', () => {
-  const current = new Set(['stays', 'leaves']);
-  const nextIds = new Set(['stays', 'arrives']);
-
-  it('fades out an element that is not in the next step', () => {
-    expect(transitionOpacity('leaves', current, nextIds, 0)).toBe(1);
-    expect(transitionOpacity('leaves', current, nextIds, 0.25)).toBe(0.75);
-    expect(transitionOpacity('leaves', current, nextIds, 1)).toBe(0);
-  });
-
-  it('fades in an element that is new in the next step', () => {
-    expect(transitionOpacity('arrives', current, nextIds, 0)).toBe(0);
-    expect(transitionOpacity('arrives', current, nextIds, 0.6)).toBe(0.6);
-    expect(transitionOpacity('arrives', current, nextIds, 1)).toBe(1);
-  });
-
-  it('keeps elements present in both steps fully visible', () => {
-    expect(transitionOpacity('stays', current, nextIds, 0.5)).toBe(1);
-  });
-
-  it('does not fade anything on the last step', () => {
-    expect(transitionOpacity('leaves', current, null, 0.5)).toBe(1);
-  });
-
+describe('arrivingElements', () => {
   it('lists only the elements that arrive in the next step', () => {
     const a = { id: 'stays' };
     const b = { id: 'arrives' };
@@ -92,3 +73,103 @@ describe('elements appearing and disappearing between steps', () => {
   });
 });
 
+describe('elementMotion', () => {
+  const at = (id: string, x: number, extra = {}): BoardElement =>
+    ({ id, type: 'player', team: 'home', number: 1, position: { x, y: 0 }, ...extra }) as BoardElement;
+  const current = [at('a', 0), at('leaves', 5)];
+  const next = [at('a', 100, { motionPath: [{ x: 0, y: 50 }, { x: 100, y: 50 }] }), at('arrives', 7)];
+
+  it('moves along the run and stands still at the start', () => {
+    const motion = elementMotion(current[0], current, next);
+    expect(motion(0)).toEqual({ x: 0, y: 0, opacity: 1 });
+    expect(motion(0.5)).toEqual({ x: 50, y: 50, opacity: 1 });
+    expect(motion(1)).toEqual({ x: 100, y: 0, opacity: 1 });
+  });
+
+  it('fades elements that leave or arrive without moving them', () => {
+    expect(elementMotion(current[1], current, next)(0.25)).toEqual({ x: 0, y: 0, opacity: 0.75 });
+    expect(elementMotion(next[1], current, next)(0.25)).toEqual({ x: 0, y: 0, opacity: 0.25 });
+  });
+
+  it('does nothing on the last step', () => {
+    expect(elementMotion(current[0], current, null)(0.5)).toEqual({ x: 0, y: 0, opacity: 1 });
+  });
+});
+
+describe('facingMotion', () => {
+  const player = (x: number, y: number, extra = {}) =>
+    ({ id: 'p', type: 'player', team: 'home', number: 1, position: { x, y }, ...extra }) as PlayerElement;
+  const ball = (x: number, y: number) => ({ id: 'b', type: 'ball', position: { x, y } }) as BoardElement;
+
+  it('turns the shorter way between the directions set by the coach', () => {
+    const from = player(0, 0, { orientation: 350 });
+    const motion = facingMotion(from, [from], [player(300, 0, { orientation: 30 })], true);
+    expect([motion(0), motion(0.5), motion(1)]).toEqual([350, 10, 30]);
+  });
+
+  it('keeps an unset direction facing up unless the document animates it', () => {
+    const from = player(0, 0);
+    expect(facingMotion(from, [from, ball(100, 0)], [player(300, 0), ball(100, 0)], false)(0.5)).toBe(0);
+  });
+
+  it('treats the default 0 of a new player as not chosen, and a chosen 0 as chosen', () => {
+    const elements = (extra: object) => [player(0, 0, { orientation: 0, ...extra }), ball(100, 0)];
+    const [fresh, turned] = [elements({}), elements({ directionSet: true })];
+    expect(facingMotion(fresh[0] as PlayerElement, fresh, null, true)(0)).toBe(90);
+    expect(facingMotion(turned[0] as PlayerElement, turned, null, true)(0)).toBe(0);
+  });
+
+  it('watches the ball while standing', () => {
+    const from = player(0, 0);
+    const motion = facingMotion(from, [from, ball(100, 0)], [player(0, 0), ball(0, 100)], true);
+    expect(motion(0)).toBe(90);
+    expect(motion(0.5)).toBeCloseTo(135);
+    expect(motion(1)).toBe(180);
+  });
+
+  it('faces the run, then the ball again', () => {
+    const from = player(0, 0);
+    const motion = facingMotion(from, [from, ball(0, -500)], [player(300, 0), ball(300, -500)], true);
+    expect([motion(0), motion(0.5), motion(1)]).toEqual([0, 90, 0]);
+  });
+
+  it('goes a short way backwards without turning away from the ball', () => {
+    const from = player(0, 0);
+    const motion = facingMotion(from, [from, ball(0, -500)], [player(0, 80), ball(0, -500)], true);
+    expect(motion(0.5)).toBe(0);
+  });
+
+  it('agrees with the next step at the end, so nothing jumps', () => {
+    const from = player(10, 20);
+    const next = [player(200, 90), ball(40, 300)];
+    expect(facingMotion(from, [from, ball(-50, 7)], next, true)(1)).toBe(
+      facingMotion(next[0] as PlayerElement, next, null, true)(0),
+    );
+  });
+});
+
+describe('interpolateLook', () => {
+  const cone = (extra: object) =>
+    ({ id: 'e', type: 'equipment', position: { x: 0, y: 0 }, rotation: 0, scale: 1, ...extra }) as BoardElement;
+
+  it('turns and resizes equipment instead of switching at the step change', () => {
+    const next = [cone({ rotation: 270, scale: 2 })];
+    expect(changesLook(cone({}), next)).toBe(true);
+    expect(interpolateLook(cone({}), next, 0.5)).toMatchObject({ rotation: 315, scale: 1.5 });
+  });
+
+  it('uses the default size when only one step has a size', () => {
+    const p = { id: 'p', type: 'player', position: { x: 0, y: 0 } } as BoardElement;
+    expect(interpolateLook(p, [{ ...p, radius: 36 } as BoardElement], 0.5)).toMatchObject({ radius: 27 });
+  });
+
+  it('reshapes a drawn zone with the same number of points', () => {
+    const zone = { id: 'z', type: 'zone', position: { x: 0, y: 0 }, points: [0, 0, 10, 10] } as unknown as BoardElement;
+    const next = [{ ...zone, points: [0, 0, 20, 30] } as BoardElement];
+    expect(interpolateLook(zone, next, 0.5)).toMatchObject({ points: [0, 0, 15, 20] });
+  });
+
+  it('leaves an element that only moves alone', () => {
+    expect(changesLook(cone({}), [cone({ position: { x: 90, y: 0 } })])).toBe(false);
+  });
+});

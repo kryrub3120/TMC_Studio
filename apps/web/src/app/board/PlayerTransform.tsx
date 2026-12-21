@@ -110,7 +110,9 @@ export function PlayerTransform({
           state.selectedIds[0] === player.id &&
           !state.isElementLocked(player.id)
         ) {
-          state.updateSelectedElement(draft.current);
+          state.updateSelectedElement(
+            draft.current.orientation === undefined ? draft.current : { ...draft.current, directionSet: true },
+          );
         }
         reset();
         close();

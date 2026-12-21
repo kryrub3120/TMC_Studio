@@ -117,7 +117,8 @@ describe('DOM-free board rendering', () => {
     const svg = renderBoardSvg(board);
     // Facing right (90°): the wedge spans from -30° to +30° around the x axis.
     expect(svg).toContain('<path d="M0 0L93.53 -54A108 108 0 0 1 93.53 54Z"');
-    expect(svg.match(/fill-opacity="\.72"/g)).toHaveLength(2);
+    // Both arms, turned right and drawn before the body, so they never cover the number.
+    expect(svg).toMatch(/<g transform="rotate\(0\)"[^>]*><polygon.*<polygon.*<\/g><g fill/);
     board.steps[1].elements[0] = { ...board.steps[1].elements[0], showVision: false } as BoardElement;
     expect(renderBoardSvg(board)).not.toContain('fill-opacity=".28"');
   });

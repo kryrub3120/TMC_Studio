@@ -43,6 +43,7 @@ import {
   importDocument,
   hasLocalStorageDocument,
   isArrowElement,
+  hasSetDirection,
   isPlayerElement,
   validateBoardDocument,
 } from "@tmc/core";
@@ -509,6 +510,8 @@ export const createDocumentSlice: StateCreator<
               const currentOrientation = (el as any).orientation ?? 0;
               next.orientation =
                 (((currentOrientation + rotationDelta) % 360) + 360) % 360;
+              // Turning the pitch is not the coach turning the player.
+              next.directionSet = hasSetDirection(el);
             } else if (
               "orientation" in el &&
               (el as any).orientation !== undefined

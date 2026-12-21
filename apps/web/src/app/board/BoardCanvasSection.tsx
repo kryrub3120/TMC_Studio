@@ -73,8 +73,8 @@ export interface BoardCanvasSectionProps {
   polygonCursor: Position | null;
   
   // Animation state
-  animationProgress: number;
   nextStepElements: BoardElement[] | null;
+  autoFacing: boolean;
   
   // Empty state overlay
   emptyStateOverlay: ReactNode;
@@ -108,14 +108,6 @@ export interface BoardCanvasSectionProps {
   onOrientationPreview: (id: string, orientation: number) => void;
   onOrientationCommit: (id: string, orientation: number) => void;
   
-  // Interpolation helpers
-  getInterpolatedPosition: (elementId: string, currentPos: Position) => Position;
-  getInterpolatedZone: (elementId: string, currentPos: Position, width: number, height: number) => { position: Position; width: number; height: number };
-  getInterpolatedArrowEndpoints: (elementId: string, start: Position, end: Position) => { start: Position; end: Position };
-  /** Fade factor of an element while the animation moves to the next step. */
-  getFadeOpacity: (elementId: string) => number;
-  /** Elements that exist only in the next step (drawn fading in). */
-  appearingElements: BoardElement[];
   
   // Feature flag
   useNewCanvas?: boolean;
@@ -188,11 +180,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     pushHistory,
     onOrientationPreview,
     onOrientationCommit,
-    getInterpolatedPosition,
-    getInterpolatedZone,
-    getInterpolatedArrowEndpoints,
-    getFadeOpacity,
-    appearingElements,
+    nextStepElements,
+    autoFacing,
     useNewCanvas = false,
     activeCanvasInteraction,
     viewportTransformRef,
@@ -874,11 +863,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             pushHistory={pushHistory}
             onOrientationPreview={onOrientationPreview}
             onOrientationCommit={onOrientationCommit}
-            getInterpolatedPosition={getInterpolatedPosition}
-            getInterpolatedZone={getInterpolatedZone}
-            getInterpolatedArrowEndpoints={getInterpolatedArrowEndpoints}
-            getFadeOpacity={getFadeOpacity}
-            appearingElements={appearingElements}
+            nextStepElements={nextStepElements}
+            autoFacing={autoFacing}
           />
         )}
       </CanvasShell>

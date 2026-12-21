@@ -23,7 +23,7 @@
  * NO store imports. Bundles interpolators and passes props to CanvasElements.
  */
 
-import { useMemo } from 'react';
+
 import { Stage } from 'react-konva';
 import type Konva from 'konva';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings } from '@tmc/core';
@@ -107,14 +107,9 @@ export interface CanvasAdapterProps {
   onOrientationPreview: (id: string, orientation: number) => void;
   onOrientationCommit: (id: string, orientation: number) => void;
   
-  // Interpolation helpers
-  getInterpolatedPosition: (elementId: string, currentPos: Position) => Position;
-  getInterpolatedZone: (elementId: string, currentPos: Position, width: number, height: number) => { position: Position; width: number; height: number };
-  getInterpolatedArrowEndpoints: (elementId: string, start: Position, end: Position) => { start: Position; end: Position };
-  /** Fade factor of an element while the animation moves to the next step. */
-  getFadeOpacity: (elementId: string) => number;
-  /** Elements that exist only in the next step (drawn fading in). */
-  appearingElements: BoardElement[];
+  /** Elements of the step playback is moving to; null on the last step. */
+  nextStepElements: BoardElement[] | null;
+  autoFacing: boolean;
 }
 
 export function CanvasAdapter(props: CanvasAdapterProps) {
@@ -172,24 +167,9 @@ export function CanvasAdapter(props: CanvasAdapterProps) {
     pushHistory,
     onOrientationPreview,
     onOrientationCommit,
-    getInterpolatedPosition,
-    getInterpolatedZone,
-    getInterpolatedArrowEndpoints,
-    getFadeOpacity,
-    appearingElements,
+    nextStepElements,
+    autoFacing,
   } = props;
-
-  // Bundle interpolators into stable object for memoization
-  const interpolators = useMemo(
-    () => ({
-      getInterpolatedPosition,
-      getInterpolatedZone,
-      getInterpolatedArrowEndpoints,
-      getFadeOpacity,
-      appearingElements,
-    }),
-    [getInterpolatedPosition, getInterpolatedZone, getInterpolatedArrowEndpoints, getFadeOpacity, appearingElements]
-  );
 
   return (
     // Stage fills the viewport container — scale=1, no pan transform on Stage
@@ -242,7 +222,8 @@ export function CanvasAdapter(props: CanvasAdapterProps) {
         freehandPoints={freehandPoints}
         polygonPoints={polygonPoints}
         polygonCursor={polygonCursor}
-        interpolators={interpolators}
+        nextStepElements={nextStepElements}
+        autoFacing={autoFacing}
         onElementSelect={onElementSelect}
         onElementDragEnd={onElementDragEnd}
         onElementDragStart={onElementDragStart}

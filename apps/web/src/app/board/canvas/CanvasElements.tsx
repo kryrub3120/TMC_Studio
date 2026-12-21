@@ -1,13 +1,15 @@
 /**
  * CanvasElements - Pure rendering component for legacy Konva canvas
- * NO store imports, NO hooks (except memo), receives all data via props
+ * Receives all data via props; only PlaybackMotion listens to the playback progress.
  */
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useMemo } from 'react';
 import { Group, Layer, Line, Rect, Transformer } from 'react-konva';
 import type Konva from 'konva';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, EquipmentElement } from '@tmc/core';
-import { isPlayerElement, isBallElement, isArrowElement, isZoneElement, isTextElement, isDrawingElement, isEquipmentElement } from '@tmc/core';
+import { isPlayerElement, isBallElement, isArrowElement, isZoneElement, isTextElement, isDrawingElement, isEquipmentElement, standingDirection } from '@tmc/core';
+import { arrivingElements, changesLook, interpolateArrowEndpoints, interpolateLook, interpolateZone } from '../../../hooks/useAnimationInterpolation';
+import { MovingGroup, WithProgress } from './PlaybackMotion';
 import { Pitch, PlayerNode, BallNode, ArrowNode, ZoneNode, TextNode, ArrowPreview, ZonePreview, PolygonPreview, SelectionBox, DrawingNode, EquipmentNode } from '@tmc/board';
 
 export interface CanvasElementsProps {
@@ -51,14 +53,10 @@ export interface CanvasElementsProps {
   polygonPoints: number[] | null;
   polygonCursor: Position | null;
   
-  // Interpolators (stable object)
-  interpolators: {
-    getInterpolatedPosition: (elementId: string, currentPos: Position) => Position;
-    getInterpolatedZone: (elementId: string, currentPos: Position, width: number, height: number) => { position: Position; width: number; height: number };
-    getInterpolatedArrowEndpoints: (elementId: string, start: Position, end: Position) => { start: Position; end: Position };
-    getFadeOpacity: (elementId: string) => number;
-    appearingElements: BoardElement[];
-  };
+  /** Elements of the step playback is moving to; null on the last step. */
+  /** Players without a direction watch the ball (documents with an animation). */
+  autoFacing: boolean;
+  nextStepElements: BoardElement[] | null;
   
   // True Virtual Canvas: Group transform applied to Layer
   groupZoom?: number;
@@ -112,7 +110,8 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     polygonCursor,
     drawingEnd,
     freehandPoints,
-    interpolators,
+    nextStepElements,
+    autoFacing,
     groupZoom = 1,
     groupPanX = 0,
     groupPanY = 0,
@@ -135,19 +134,32 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     onOrientationCommit,
   } = props;
 
-  const { getInterpolatedPosition, getInterpolatedZone, getInterpolatedArrowEndpoints, getFadeOpacity, appearingElements } = interpolators;
-
   // During playback the next step's new elements are drawn too, fading in,
-  // while elements that leave fade out (see useAnimationInterpolation).
-  const renderedElements = isPlaying && appearingElements.length > 0 ? [...elements, ...appearingElements] : elements;
-  const fade = (id: string, node: JSX.Element): JSX.Element =>
+  // while elements that leave fade out (see PlaybackMotion).
+  const appearingElements = useMemo(
+    () => (isPlaying ? arrivingElements(elements, nextStepElements) : []),
+    [isPlaying, elements, nextStepElements],
+  );
+  const renderedElements = appearingElements.length > 0 ? [...elements, ...appearingElements] : elements;
+  const moving = (element: BoardElement, node: JSX.Element): JSX.Element =>
     isPlaying ? (
-      <Group key={id} opacity={getFadeOpacity(id)} listening={false}>
+      <MovingGroup key={element.id} element={element} current={elements} next={nextStepElements} autoFacing={autoFacing}>
         {node}
-      </Group>
+      </MovingGroup>
     ) : (
       node
     );
+  /** Changes between the steps, so it has to be drawn anew on every frame. */
+  const reshapes = (element: BoardElement): boolean => {
+    const next = isPlaying ? nextStepElements?.find((e) => e.id === element.id) : undefined;
+    return next !== undefined && next !== element;
+  };
+
+  /** An element that only moves is drawn once; one that grows or turns, on every frame. */
+  const resizing = <T extends BoardElement>(element: T, draw: (element: T) => JSX.Element): JSX.Element =>
+    isPlaying && changesLook(element, nextStepElements)
+      ? moving(element, <WithProgress active>{(t) => draw(interpolateLook(element, nextStepElements, t))}</WithProgress>)
+      : moving(element, draw(element));
 
   const transformerRef = useRef<Konva.Transformer>(null);
   const lockedSelectedElements = elements.filter((el) => selectedIds.includes(el.id) && isElementLocked(el.id));
@@ -203,12 +215,10 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     ? zones.find((zone) => zone.id === selectedIds[0] && zone.shape !== 'polygon' && !isElementLocked(zone.id))
     : undefined;
   const renderZone = (zone: (typeof zones)[number]) => {
-    const interpolated = getInterpolatedZone(zone.id, zone.position, zone.width, zone.height);
-    const animatedZone = { ...zone, position: interpolated.position, width: interpolated.width, height: interpolated.height };
-    return fade(zone.id, (
+    const draw = (progress: number) => (
       <ZoneNode
         key={zone.id}
-        zone={animatedZone}
+        zone={progress === 0 ? zone : { ...interpolateLook(zone, nextStepElements, progress), ...interpolateZone(nextStepElements, zone.id, zone.position, zone.width, zone.height, progress) }}
         pitchConfig={pitchConfig}
         isSelected={!isPlaying && selectedIds.includes(zone.id)}
         isLocked={isElementLocked(zone.id)}
@@ -218,18 +228,21 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
         onResize={onResizeZone}
         onUpdatePoints={isPlaying ? undefined : onUpdateZonePoints}
       />
-    ));
+    );
+    return isPlaying ? moving(zone, <WithProgress active={reshapes(zone)}>{draw}</WithProgress>) : draw(0);
   };
   const editingArrow = touchSelection
     ? arrows.find((arrow) => arrow.id === selectedIds[0] && !isElementLocked(arrow.id))
     : undefined;
   const renderArrow = (arrow: (typeof arrows)[number]) => {
-    const endpoints = getInterpolatedArrowEndpoints(arrow.id, arrow.startPoint, arrow.endPoint);
-    const animatedArrow = { ...arrow, startPoint: endpoints.start, endPoint: endpoints.end };
-    return fade(arrow.id, (
+    const between = (progress: number) => {
+      const { start, end } = interpolateArrowEndpoints(nextStepElements, arrow.id, arrow.startPoint, arrow.endPoint, progress);
+      return { ...arrow, startPoint: start, endPoint: end };
+    };
+    const draw = (progress: number) => (
       <ArrowNode
         key={arrow.id}
-        arrow={animatedArrow}
+        arrow={progress === 0 ? arrow : between(progress)}
         pitchConfig={pitchConfig}
         isSelected={!isPlaying && selectedIds.includes(arrow.id)}
         isLocked={isElementLocked(arrow.id)}
@@ -242,16 +255,16 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
           pushHistory();
         }}
       />
-    ));
+    );
+    return isPlaying ? moving(arrow, <WithProgress active={reshapes(arrow)}>{draw}</WithProgress>) : draw(0);
   };
 
+  const view = { x: groupPanX, y: groupPanY, scaleX: groupZoom, scaleY: groupZoom };
+
   return (
-    <Layer
-      x={groupPanX}
-      y={groupPanY}
-      scaleX={groupZoom}
-      scaleY={groupZoom}
-    >
+    <>
+    {/* The pitch has its own layer, so playback and dragging do not redraw it on every frame. */}
+    <Layer {...view}>
       {isPrintMode && (
         <Rect
           x={0}
@@ -264,7 +277,9 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
       )}
 
       <Pitch config={pitchConfig} pitchSettings={pitchSettings} gridVisible={gridVisible} />
+    </Layer>
 
+    <Layer {...view}>
       {zones.filter((zone) => zone !== editingZone).map(renderZone)}
 
       {/* Arrows */}
@@ -281,11 +296,10 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
             (layerVisibility.homePlayers || layerVisibility.awayPlayers))
         )
         .map((player) => {
-          const animatedPlayer = { ...player, position: getInterpolatedPosition(player.id, player.position) };
-          return fade(player.id, (
+          return resizing(player, (shown) => (
             <PlayerNode
               key={player.id}
-              player={animatedPlayer}
+              player={autoFacing ? { ...shown, orientation: standingDirection(player, elements) } : shown}
               pitchConfig={pitchConfig}
               teamSettings={teamSettings}
               playerOrientationSettings={playerOrientationSettings}
@@ -309,11 +323,10 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
         .filter(isBallElement)
         .filter((ball) => !hiddenByGroup.has(ball.id))
         .map((ball) => {
-          const animatedBall = { ...ball, position: getInterpolatedPosition(ball.id, ball.position) };
-          return fade(ball.id, (
+          return resizing(ball, (shown) => (
             <BallNode
               key={ball.id}
-              ball={animatedBall}
+              ball={shown}
               pitchConfig={pitchConfig}
               isSelected={!isPlaying && selectedIds.includes(ball.id)}
               isLocked={isElementLocked(ball.id)}
@@ -329,11 +342,10 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
       {renderedElements
         .filter(isEquipmentElement)
         .map((equipment) => {
-          const animatedEquipment = { ...equipment, position: getInterpolatedPosition(equipment.id, equipment.position) };
-          return fade(equipment.id, (
+          return resizing(equipment, (shown) => (
             <EquipmentNode
               key={equipment.id}
-              element={animatedEquipment as EquipmentElement}
+              element={shown as EquipmentElement}
               isSelected={!isPlaying && selectedIds.includes(equipment.id)}
               isLocked={isElementLocked(equipment.id)}
               isPrintMode={isPrintMode}
@@ -352,11 +364,10 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
       {layerVisibility.labels && renderedElements
         .filter(isTextElement)
         .map((textEl) => {
-          const animatedText = { ...textEl, position: getInterpolatedPosition(textEl.id, textEl.position) };
-          return fade(textEl.id, (
+          return resizing(textEl, (shown) => (
             <TextNode
               key={textEl.id}
-              text={animatedText}
+              text={shown}
               pitchConfig={pitchConfig}
               isPrintMode={isPrintMode}
               isSelected={!isPlaying && selectedIds.includes(textEl.id)}
@@ -422,7 +433,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
       )}
 
       {/* Freehand drawings */}
-      {renderedElements.filter(isDrawingElement).map((drawing) => fade(drawing.id,
+      {renderedElements.filter(isDrawingElement).map((drawing) => moving(drawing,
         <DrawingNode
           key={drawing.id}
           drawing={drawing}
@@ -486,5 +497,6 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
         />
       )}
     </Layer>
+    </>
   );
 });

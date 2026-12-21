@@ -26,3 +26,9 @@ export const usePlaybackStore = create<PlaybackState>()((set, get) => ({
   isExporting: false,
   setIsExporting: (isExporting) => set({ isExporting }),
 }));
+
+/** Calls back with the current progress and then on every change, outside React. */
+export function subscribeToProgress(onProgress: (progress: number) => void): () => void {
+  onProgress(usePlaybackStore.getState().animationProgress);
+  return usePlaybackStore.subscribe((state) => onProgress(state.animationProgress));
+}

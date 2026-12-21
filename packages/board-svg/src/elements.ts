@@ -1,4 +1,4 @@
-import { DEFAULT_TEAM_SETTINGS, resolveReadableTextColor } from '@tmc/core';
+import { armShape, DEFAULT_TEAM_SETTINGS, resolveReadableTextColor } from '@tmc/core';
 import type { BoardSvgOptions } from './index.js';
 import type { ArrowElement, ArrowHead, PlayerElement, PlayerOrientationSettings, Position, TeamSettings } from '@tmc/core';
 import { escapeXml, finite, paint } from './svg.js';
@@ -19,25 +19,14 @@ function renderVision(radius: number, facing: number, fill: string): string {
   return `<path d="M0 0L${point(facing - 30)}A${f(reach)} ${f(reach)} 0 0 1 ${point(facing + 30)}Z" fill="${fill}" fill-opacity=".28" stroke="${fill}" stroke-width="${f(Math.max(1, radius * .08))}"/>`;
 }
 
-/** Arms opening towards the facing direction, same geometry as PlayerNode.renderArms. */
-function renderArms(radius: number, facing: number): string {
-  const rad = ((facing - 90) * Math.PI) / 180;
-  const [fX, fY] = [Math.cos(rad), Math.sin(rad)];
-  const [sX, sY] = [Math.cos(rad + Math.PI / 2), Math.sin(rad + Math.PI / 2)];
-  const shoulder = { x: fX * -radius * .05, y: fY * -radius * .05 };
-  const arm = (side: 1 | -1) => {
-    const sx = shoulder.x + side * sX * radius * .55;
-    const sy = shoulder.y + side * sY * radius * .55;
-    const hx = fX * radius * 1.2 + side * sX * radius * 1.45;
-    const hy = fY * radius * 1.2 + side * sY * radius * 1.45;
-    const mx = (sx + hx) / 2 + side * sX * radius * .12;
-    const my = (sy + hy) / 2 + side * sY * radius * .12;
-    return { d: `M${f(sx)} ${f(sy)}Q${f(mx)} ${f(my)} ${f(hx)} ${f(hy)}`, sx, sy };
-  };
-  const arms = [arm(-1), arm(1)];
-  const core = Math.max(5, radius * .31);
-  const highlight = Math.max(2, radius * .13);
-  return `<g fill="none" stroke-linecap="round">${arms.map(({ d }) => `<path d="${d}" stroke="#080f23" stroke-opacity=".72" stroke-width="${f(core)}"/><path d="${d}" stroke="#ffffff" stroke-opacity=".34" stroke-width="${f(highlight)}"/>`).join('')}</g>${arms.map(({ sx, sy }) => `<circle cx="${f(sx)}" cy="${f(sy)}" r="${f(Math.max(2.4, radius * .15))}" fill="#ffffff" fill-opacity=".72"/>`).join('')}`;
+/** Open arms in the shirt colour, the same shape as in the editor. */
+function renderArms(radius: number, facing: number, shape: PlayerElement['shape'], fill: string, stroke: string): string {
+  const arms = ([-1, 1] as const).map((side) => {
+    const { outline, hand } = armShape(radius, side, shape);
+    const points = outline.map(f).join(' ');
+    return `<polygon points="${points}"/><circle cx="${f(hand.x)}" cy="${f(hand.y)}" r="${f(radius * .19)}" fill="#ffffff"/>`;
+  });
+  return `<g transform="rotate(${f(facing - 90)})" fill="${fill}" stroke="${stroke}" stroke-width="${f(Math.max(1.5, radius * .11))}" stroke-linejoin="round">${arms.join('')}</g>`;
 }
 
 export function renderPlayer(
@@ -82,8 +71,8 @@ export function renderPlayer(
   // Same switches as the editor: the document toggle, then per-player vision opt-out.
   const facing = finite(player.orientation, 0);
   const vision = orientation?.enabled && orientation.showVision && player.showVision !== false ? renderVision(radius, facing, fill) : '';
-  const arms = orientation?.enabled && orientation.showArms ? renderArms(radius, facing) : '';
-  return `<g transform="translate(${x} ${y})" opacity="${finite(player.opacity, 1)}">${vision}<g fill="${fill}" stroke="${stroke}" stroke-width="3">${shapes[player.shape ?? 'circle']}</g>${arms}${label ? centeredText(label, 0, 0, finite(player.fontSize, radius), textColor) : ''}</g>`;
+  const arms = orientation?.enabled && orientation.showArms ? renderArms(radius, facing, player.shape, fill, stroke) : '';
+  return `<g transform="translate(${x} ${y})" opacity="${finite(player.opacity, 1)}">${vision}${arms}<g fill="${fill}" stroke="${stroke}" stroke-width="3">${shapes[player.shape ?? 'circle']}</g>${label ? centeredText(label, 0, 0, finite(player.fontSize, radius), textColor) : ''}</g>`;
 }
 
 function arrowHead(head: ArrowHead, tip: Position, from: Position, color: string, width: number): string {

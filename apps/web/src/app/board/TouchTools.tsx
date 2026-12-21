@@ -11,7 +11,9 @@ import type {
   ArrowType,
   EquipmentType,
 } from "@tmc/core";
+import { standingDirection } from "@tmc/core";
 import { useBoardStore } from "../../store";
+import { hasAutoFacing } from "../../utils/autoFacing";
 
 const accessible = {
   pl: {
@@ -228,7 +230,7 @@ export function TouchTools({
   if (transform && player)
     return (
       <PlayerTransform
-        player={player}
+        player={hasAutoFacing(board.document) ? { ...player, orientation: standingDirection(player, board.elements) } : player}
         x={x}
         y={y}
         scale={scale}

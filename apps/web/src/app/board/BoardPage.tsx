@@ -37,8 +37,9 @@ import { CanvasContextMenuOverlay, FocusModeExitBar } from './BoardOverlays';
 import { useBoardPageState, type BoardPageProps } from '../routes/useBoardPageState';
 import { useBoardPageHandlers } from './useBoardPageHandlers';
 import { useDragTrail } from '../../hooks/useDragTrail';
-import { usePlaybackStore } from '../../store/usePlaybackStore';
-import { useAnimationPlayback, useInterpolation, useStageEventHandlers, useContextMenuHandler } from './useBoardPageEffects';
+import { subscribeToProgress, usePlaybackStore } from '../../store/usePlaybackStore';
+import { useAnimationPlayback, useStageEventHandlers, useContextMenuHandler } from './useBoardPageEffects';
+import { hasAutoFacing } from '../../utils/autoFacing';
 import { useViewportSync } from '../../hooks/useViewportSync';
 import { hasCoarsePointer, shouldShowTutorial } from './tutorialVisibility';
 import { auditShortcutConflicts } from '../../shortcuts/shortcutMap';
@@ -131,15 +132,6 @@ export function BoardPage(props: BoardPageProps) {
     goToStep: state.goToStep,
     nextStep: state.nextStep,
     setAnimationProgress: state.setAnimationProgress,
-  });
-
-  // Interpolation helpers
-  const interpolation = useInterpolation({
-    isPlaying: state.isPlaying,
-    progress01: state.animationProgress,
-    currentStepIndex: state.currentStepIndex,
-    steps: state.boardDoc.steps,
-    currentElements: state.elements,
   });
 
   // Stage event handlers
@@ -451,8 +443,8 @@ export function BoardPage(props: BoardPageProps) {
             freehandPoints={state.drawingController.freehandPoints}
             polygonPoints={state.drawingController.polygonPoints}
             polygonCursor={state.drawingController.polygonCursor}
-            animationProgress={state.animationProgress}
-            nextStepElements={interpolation.nextStepElements}
+            nextStepElements={state.boardDoc.steps[state.currentStepIndex + 1]?.elements ?? null}
+            autoFacing={hasAutoFacing(state.boardDoc)}
             emptyStateOverlay={
               <EmptyStateOverlay
                 isVisible={state.elements.length === 0}
@@ -494,11 +486,6 @@ export function BoardPage(props: BoardPageProps) {
             pushHistory={state.pushHistory}
             onOrientationPreview={handlers.handleOrientationPreview}
             onOrientationCommit={handlers.handleOrientationCommit}
-            getInterpolatedPosition={interpolation.getInterpolatedPosition}
-            getInterpolatedZone={interpolation.getInterpolatedZone}
-            getInterpolatedArrowEndpoints={interpolation.getInterpolatedArrowEndpoints}
-            getFadeOpacity={interpolation.getFadeOpacity}
-            appearingElements={interpolation.appearingElements}
             useNewCanvas={state.USE_NEW_CANVAS}
             activeCanvasInteraction={state.activeCanvasInteraction}
             viewportTransformRef={viewportTransformRef}
@@ -742,7 +729,7 @@ export function BoardPage(props: BoardPageProps) {
         onNextStep={state.nextStep}
         onToggleLoop={state.toggleLoop}
         onDurationChange={state.setStepDuration}
-        animationProgress={state.animationProgress}
+        subscribeProgress={subscribeToProgress}
         stepInfo={state.boardDoc.steps.length > 1 ? t('bottomSteps.counter', { current: state.currentStepIndex + 1, total: state.boardDoc.steps.length }) : undefined}
         height={state.bottomBarHeight}
         onHeightChange={state.setBottomBarHeight}

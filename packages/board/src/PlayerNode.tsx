@@ -3,13 +3,14 @@
  * Performance optimized with React.memo
  */
 
-import React, { useRef, useState, memo, useEffect } from 'react';
+import React, { Fragment, useRef, useState, memo, useEffect } from 'react';
 import { Group, Circle, Rect, RegularPolygon, Line, Text, Wedge, Arc } from 'react-konva';
 import type Konva from 'konva';
 import { rotationFromTouch, roundHandleHit, useHandleTouch } from './useHandleTouch';
 import { cursorGrab, cursorDefault, applyGrabbing, applyGrab } from './cursorUtils';
 import type { PlayerElement, Position, PitchConfig, TeamSettings, PlayerOrientationSettings, Team } from '@tmc/core';
 import {
+  armShape,
   snapToGrid,
   clampToBounds,
   DEFAULT_TEAM_SETTINGS,
@@ -46,6 +47,9 @@ function measureTextWidth(text: string, fontSize: number, fontStyle: string, fon
 }
 
 const MAX_LABEL_PILL_WIDTH = 160;
+/** Name of the Konva nodes that turn with the player (arms, vision). 0 degrees = facing right. */
+export const FACING_NODE = 'facing';
+
 const ORIENTATION_DRAG_SENSITIVITY = 1.35;
 const norm360 = (a: number) => ((a % 360) + 360) % 360;
 
@@ -406,133 +410,23 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // --- BODY ORIENTATION GEOMETRY ---
-  // Premium tactical notation: shoulders + short curved arms, scaled to each player shape.
+  // --- BODY ORIENTATION ---
+  // Open arms in the shirt colour, coming out from under the disc.
   const renderArms = () => {
     if (!showArms) return null;
-
-    const rad = (facingKonva * Math.PI) / 180;
-    const fX = Math.cos(rad);
-    const fY = Math.sin(rad);
-
-    const sideRad = rad + Math.PI / 2;
-    const sX = Math.cos(sideRad);
-    const sY = Math.sin(sideRad);
-
-    const shape = player.shape ?? 'circle';
-    const shapeReach = shape === 'triangle'
-      ? 1.12
-      : shape === 'diamond'
-        ? 1.08
-        : shape === 'square'
-          ? 1.03
-          : 1;
-
-    // Long arms forming a V that OPENS TOWARD the facing/vision direction:
-    // shoulders sit at the player's sides, hands reach far forward + outward.
-    const shoulderForward = -r * 0.05;            // shoulders ~at centre, a touch back
-    const shoulderSide = r * 0.55 * shapeReach;   // attach at the player's sides
-    const handForward = r * 1.20;                 // hands well in front (toward vision)
-    const handSide = r * 1.45 * shapeReach;       // hands spread wide → open V
-    const elbowBow = r * 0.12;                     // slight outward bow → clearly bent
-
-    const sx = fX * shoulderForward;
-    const sy = fY * shoulderForward;
-
-    // Shoulders (left/right)
-    const slx = sx - sX * shoulderSide;
-    const sly = sy - sY * shoulderSide;
-    const srx = sx + sX * shoulderSide;
-    const sry = sy + sY * shoulderSide;
-
-    // Hands: forward (toward vision) + outward
-    const elx = fX * handForward - sX * handSide;
-    const ely = fY * handForward - sY * handSide;
-    const erx = fX * handForward + sX * handSide;
-    const ery = fY * handForward + sY * handSide;
-
-    // Elbows: midpoint of shoulder->hand, bowed slightly outward
-    const mlx = (slx + elx) / 2 - sX * elbowBow;
-    const mly = (sly + ely) / 2 - sY * elbowBow;
-    const mrx = (srx + erx) / 2 + sX * elbowBow;
-    const mry = (sry + ery) / 2 + sY * elbowBow;
-
-    const chestStartX = -sX * r * 0.22 - fX * r * 0.18;
-    const chestStartY = -sY * r * 0.22 - fY * r * 0.18;
-    const chestEndX = fX * r * 0.42;
-    const chestEndY = fY * r * 0.42;
-
-    const core = 'rgba(8, 15, 35, 0.72)';
-    const highlight = 'rgba(255,255,255,0.34)';
-    const shoulderGlow = 'rgba(255,255,255,0.72)';
-
+    const outline = { stroke: colors.stroke, strokeWidth: Math.max(1.5, r * 0.11), listening: false, perfectDrawEnabled: false };
     return (
-      <>
-        <Line
-          points={[chestStartX, chestStartY, chestEndX, chestEndY]}
-          stroke="rgba(255,255,255,0.5)"
-          strokeWidth={Math.max(2, r * 0.13)}
-          lineCap="round"
-          listening={false}
-          perfectDrawEnabled={false}
-        />
-        <Line
-          points={[slx, sly, mlx, mly, elx, ely]}
-          stroke={core}
-          strokeWidth={Math.max(5, r * 0.31)}
-          lineCap="round"
-          lineJoin="round"
-          tension={0.45}
-          listening={false}
-          perfectDrawEnabled={false}
-        />
-        <Line
-          points={[srx, sry, mrx, mry, erx, ery]}
-          stroke={core}
-          strokeWidth={Math.max(5, r * 0.31)}
-          lineCap="round"
-          lineJoin="round"
-          tension={0.45}
-          listening={false}
-          perfectDrawEnabled={false}
-        />
-        <Line
-          points={[slx, sly, mlx, mly, elx, ely]}
-          stroke={highlight}
-          strokeWidth={Math.max(2, r * 0.13)}
-          lineCap="round"
-          lineJoin="round"
-          tension={0.45}
-          listening={false}
-          perfectDrawEnabled={false}
-        />
-        <Line
-          points={[srx, sry, mrx, mry, erx, ery]}
-          stroke={highlight}
-          strokeWidth={Math.max(2, r * 0.13)}
-          lineCap="round"
-          lineJoin="round"
-          tension={0.45}
-          listening={false}
-          perfectDrawEnabled={false}
-        />
-        <Circle
-          x={slx}
-          y={sly}
-          radius={Math.max(2.4, r * 0.15)}
-          fill={shoulderGlow}
-          listening={false}
-          perfectDrawEnabled={false}
-        />
-        <Circle
-          x={srx}
-          y={sry}
-          radius={Math.max(2.4, r * 0.15)}
-          fill={shoulderGlow}
-          listening={false}
-          perfectDrawEnabled={false}
-        />
-      </>
+      <Group name={FACING_NODE} rotation={facingKonva} listening={false}>
+        {([-1, 1] as const).map((side) => {
+          const arm = armShape(r, side, player.shape);
+          return (
+            <Fragment key={side}>
+              <Line points={arm.outline} closed lineJoin="round" fill={colors.fill} {...outline} />
+              <Circle x={arm.hand.x} y={arm.hand.y} radius={r * 0.19} fill="#ffffff" {...outline} />
+            </Fragment>
+          );
+        })}
+      </Group>
     );
   };
 
@@ -545,20 +439,22 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
     const visionStrokeWidth = Math.max(1, r * 0.08);
 
     return (
-      <Wedge
-        x={0}
-        y={0}
-        radius={visionRadius}
-        angle={60}
-        rotation={facingKonva - 30}
-        fill={colors.fill}
-        opacity={0.28}
-        stroke={colors.fill}
-        strokeWidth={visionStrokeWidth}
-        strokeEnabled={true}
-        listening={false}
-        perfectDrawEnabled={false}
-      />
+      <Group name={FACING_NODE} rotation={facingKonva} listening={false}>
+        <Wedge
+          x={0}
+          y={0}
+          radius={visionRadius}
+          angle={60}
+          rotation={-30}
+          fill={colors.fill}
+          opacity={0.28}
+          stroke={colors.fill}
+          strokeWidth={visionStrokeWidth}
+          strokeEnabled={true}
+          listening={false}
+          perfectDrawEnabled={false}
+        />
+      </Group>
     );
   };
 
@@ -636,11 +532,11 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
       {/* VISION (behind) */}
       {renderVision()}
 
+      {/* ARMS (under the body, so they never cover the number) */}
+      {renderArms()}
+
       {/* BODY */}
       {renderBodyShape()}
-
-      {/* ARMS (on top of body so circles don't hide them) */}
-      {renderArms()}
 
       {/* NUMBER (on top) — rotates with body, flips for readability */}
       {/* Numer zawodnika jest osobnym mechanizmem — NIE jest podpisem */}
