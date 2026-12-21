@@ -689,4 +689,3 @@ REVOKE ALL ON FUNCTION public.admin_save_draft(JSONB) FROM PUBLIC, anon, authent
 GRANT EXECUTE ON FUNCTION public.admin_access() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_list_drafts() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_save_draft(JSONB) TO authenticated;
-

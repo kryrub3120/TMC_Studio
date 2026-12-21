@@ -552,4 +552,3 @@ select is((select count(*)::int from public.admin_drafts where id='local-rondo-1
 select throws_ok($$update public.admin_drafts set author_id='e1000000-0000-0000-0000-000000000006' where id='local-rondo-1'$$,'22023',null,'orphaned draft cannot be claimed');
 select * from finish();
 rollback;
-
