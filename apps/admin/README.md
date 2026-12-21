@@ -4,11 +4,11 @@
 Uruchom w katalogu repozytorium po pnpm install.
 
 ```sh
-pnpm exec turbo run build --filter=@tmc/board-svg
+pnpm exec turbo run build --filter=@tmc/board-svg --filter=@tmc/web^...
 pnpm --filter @tmc/admin dev --host 127.0.0.1 --strictPort
 ```
 
-Otwórz http://127.0.0.1:3100/. Wybierz „+ Rondo” lub „+ Wrzut z autu”. Dodaj plik JSON wyeksportowany ze Studio albo próbkę z content/samples/boards. W drugiej konsoli uruchom `node apps/admin/smoke.cjs` z katalogu repozytorium (Playwright z Chromium).
+Otwórz http://127.0.0.1:3100/. Wybierz „+ Rondo” lub „+ Wrzut z autu”. „Rysuj w TMC” otwiera tablicę bieżącego szkicu. „Zapisz i wróć” zapisuje rysunek lokalnie bez używania sesji Studio. Test iPada uruchom przez `node apps/admin/ipad.cjs` (WebKit). Opcjonalnie dodaj plik JSON wyeksportowany ze Studio albo próbkę z content/samples/boards. W drugiej konsoli uruchom `node apps/admin/smoke.cjs` z katalogu repozytorium (Playwright z Chromium).
 
 Tylko dane testowe. Używaj jednej karty. Szkice i forum działają w lokalnej pamięci przeglądarki, bez kopii na serwerze. Zmiana języka dotyczy interfejsu. Każdy użytkownik tego profilu przeglądarki widzi też lokalną moderację. Build produkcyjny wyświetla ekran informacyjny. Brak podłączenia do kont, publicznej biblioteki i arkuszy.
 

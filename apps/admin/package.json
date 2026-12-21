@@ -5,7 +5,7 @@
   "type": "module",
   "description": "TMC Admin — local content workspace for Rondopedia and Throwinpedia drills",
   "scripts": {
-    "dev": "vite",
+    "dev": "node ../web/build-admin-board.mjs && vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "vitest run",
