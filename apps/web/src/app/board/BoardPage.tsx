@@ -37,6 +37,7 @@ import { CanvasContextMenuOverlay, FocusModeExitBar } from './BoardOverlays';
 import { useBoardPageState, type BoardPageProps } from '../routes/useBoardPageState';
 import { useBoardPageHandlers } from './useBoardPageHandlers';
 import { useDragTrail } from '../../hooks/useDragTrail';
+import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useAnimationPlayback, useInterpolation, useStageEventHandlers, useContextMenuHandler } from './useBoardPageEffects';
 import { useViewportSync } from '../../hooks/useViewportSync';
 import { hasCoarsePointer, shouldShowTutorial } from './tutorialVisibility';
@@ -67,6 +68,7 @@ export function BoardPage(props: BoardPageProps) {
 
   // State hook
   const state = useBoardPageState(props);
+  const isExportingAnimation = usePlaybackStore((s) => s.isExporting);
   const touchFocus = state.focusMode && hasCoarsePointer();
 
   // Board (pitch) selection from the TopBar dropdown. Switching a board resets
@@ -121,7 +123,7 @@ export function BoardPage(props: BoardPageProps) {
 
   // Animation playback
   useAnimationPlayback({
-    isPlaying: state.isPlaying,
+    isPlaying: state.isPlaying && !isExportingAnimation,
     isLooping: state.isLooping,
     stepDuration: state.stepDuration,
     stepsCount: state.stepsData.length,

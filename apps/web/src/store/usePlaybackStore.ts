@@ -9,6 +9,9 @@ interface PlaybackState {
   /** Animation progress (0 = at currentStep, 1 = at nextStep) */
   animationProgress: number;
   setAnimationProgress: (progress: number) => void;
+  /** An export is showing the frames one by one, so the playback loop must stay off. */
+  isExporting: boolean;
+  setIsExporting: (exporting: boolean) => void;
 }
 
 export const usePlaybackStore = create<PlaybackState>()((set, get) => ({
@@ -19,4 +22,7 @@ export const usePlaybackStore = create<PlaybackState>()((set, get) => ({
     if (get().animationProgress === clamped) return;
     set({ animationProgress: clamped });
   },
+
+  isExporting: false,
+  setIsExporting: (isExporting) => set({ isExporting }),
 }));

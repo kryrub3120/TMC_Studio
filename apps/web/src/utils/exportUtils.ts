@@ -6,6 +6,8 @@
  * to enable code splitting and reduce initial bundle size
  */
 
+import type { GifTimelineFrame } from './gifTimeline';
+
 export interface ExportOptions {
   filename: string;
   pixelRatio?: number;
@@ -84,67 +86,70 @@ async function getImageData(dataUrl: string): Promise<{ data: Uint8ClampedArray;
   });
 }
 
-/**
- * Export all steps as animated GIF using gifenc (lazy loaded)
- */
+const PALETTE_SAMPLE_PIXELS = 400_000;
+
+/** Every n-th RGBA pixel, at most `limit` of them. */
+function samplePixels(rgba: Uint8ClampedArray, limit: number): Uint8ClampedArray {
+  const total = rgba.length / 4;
+  // Odd stride, so it does not follow the columns of an even-width image.
+  const stride = Math.max(1, Math.ceil(total / Math.max(1, limit))) | 1;
+  const out = new Uint8ClampedArray(Math.ceil(total / stride) * 4);
+  for (let i = 0, o = 0; i < total; i += stride, o += 4) {
+    out.set(rgba.subarray(i * 4, i * 4 + 4), o);
+  }
+  return out;
+}
+
+function joinPixels(parts: Uint8ClampedArray[]): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(parts.reduce((sum, part) => sum + part.length, 0));
+  let offset = 0;
+  for (const part of parts) {
+    out.set(part, offset);
+    offset += part.length;
+  }
+  return out;
+}
+
+/** Export all steps as animated GIF using gifenc (lazy loaded). */
 export async function exportGIF(
   captureFrame: () => Promise<string>,
-  goToStep: (index: number) => void,
-  totalSteps: number,
+  timeline: GifTimelineFrame[],
+  showFrame: (stepIndex: number, progress: number) => void | Promise<void>,
   options: ExportOptions,
   onProgress?: (percent: number) => void
 ): Promise<void> {
-  if (totalSteps < 2) {
-    throw new Error('Need at least 2 steps for GIF');
+  if (timeline.length === 0) {
+    throw new Error('No frames to export');
   }
 
   // Lazy load gifenc (code splitting)
   const { GIFEncoder, quantize, applyPalette } = await import('gifenc');
 
-  // Capture all frames first
-  const frames: { data: Uint8ClampedArray; width: number; height: number }[] = [];
-  
-  for (let i = 0; i < totalSteps; i++) {
-    goToStep(i);
-    await new Promise((r) => setTimeout(r, 100)); // Wait for render
-    
-    const dataUrl = await captureFrame();
-    const frameData = await getImageData(dataUrl);
-    frames.push(frameData);
-    
-    onProgress?.((i + 1) / totalSteps * 50); // 0-50% for capture
-  }
+  const capture = async (frame: GifTimelineFrame) => {
+    await showFrame(frame.stepIndex, frame.progress);
+    return getImageData(await captureFrame());
+  };
 
-  if (frames.length === 0) {
-    throw new Error('No frames to export');
+  // One palette for the whole animation: colours do not flicker, and it is
+  // built from every step, because elements can appear in a later one.
+  const stills = timeline.filter((frame) => frame.progress === 0);
+  const samples: Uint8ClampedArray[] = [];
+  for (const [i, still] of stills.entries()) {
+    const { data } = await capture(still);
+    samples.push(samplePixels(data, Math.floor(PALETTE_SAMPLE_PIXELS / stills.length)));
+    onProgress?.(((i + 1) / stills.length) * 20);
   }
+  const palette = quantize(joinPixels(samples), 256);
 
-  const { width, height } = frames[0];
-  const delayMs = Math.round((options.stepDuration ?? 0.8) * 1000);
-  
-  // Create GIF encoder
+  // Frames are encoded one by one, so long animations do not fill the memory.
   const gif = GIFEncoder();
-
-  // Process each frame
-  for (let i = 0; i < frames.length; i++) {
-    const frame = frames[i];
-    
-    // Convert RGBA to RGB array for quantize
-    const rgba = frame.data;
-    
-    // Quantize colors (reduce to 256 color palette)
-    const palette = quantize(rgba, 256);
-    
-    // Apply palette to get indexed pixels
-    const indexed = applyPalette(rgba, palette);
-    
-    // Write frame (delay in centiseconds)
-    gif.writeFrame(indexed, width, height, {
-      palette,
-      delay: Math.round(delayMs / 10), // gifenc uses centiseconds
+  for (const [i, frame] of timeline.entries()) {
+    const { data, width, height } = await capture(frame);
+    gif.writeFrame(applyPalette(data, palette), width, height, {
+      ...(i === 0 ? { palette } : {}),
+      delay: frame.delayMs, // Milliseconds; gifenc converts them itself.
     });
-    
-    onProgress?.(50 + (i + 1) / frames.length * 50); // 50-100% for encoding
+    onProgress?.(20 + ((i + 1) / timeline.length) * 80);
   }
 
   // Finish and download
