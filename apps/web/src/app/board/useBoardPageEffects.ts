@@ -8,7 +8,7 @@
  * that returns the current { panX, panY, zoom } without causing re-renders.
  */
 
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import type Konva from 'konva';
 import type { Position, BoardElement } from '@tmc/core';
 import { useBoardStore } from '../../store';
@@ -73,6 +73,7 @@ export interface StageEventHandlersInput {
     handleStageMouseDown: (pos: Position, clickedOnInteractive: boolean) => void;
     handleStageMouseMove: (pos: Position) => void;
     handleStageMouseUp: () => void;
+    cancelMarquee: () => void;
   };
   activeTool: string | null;
   clearSelection: () => void;
@@ -90,8 +91,19 @@ export interface StageEventHandlersInput {
 export function useStageEventHandlers(input: StageEventHandlersInput) {
   const { drawingController, canvasEventsController, activeTool, clearSelection, marqueeStart, getViewportTransform } = input;
 
+  // A second finger changes the gesture from selection to navigation. Keep
+  // suppressing stage taps until the next press, including when zoom is locked.
+  const navigating = useRef(false);
   const handleStageMouseDown = useCallback(
     (e: any) => {
+      navigating.current = (e.evt.touches?.length ?? 0) > 1;
+      if (navigating.current) {
+        canvasEventsController.cancelMarquee();
+        const state = useBoardStore.getState();
+        if (state.drawingStart) state.cancelDrawing();
+        if (state.freehandPoints) state.cancelFreehandDrawing();
+        return;
+      }
       const stage = e.target.getStage();
       // ✅ ETAP 1: Convert Stage screen coords → world coords via True Virtual Canvas formula.
       // Stage has scale=1, x=0, y=0. Zoom/pan live on the root Group.
@@ -121,6 +133,7 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
 
   const handleStageMouseMove = useCallback(
     (e: any) => {
+      if (navigating.current) return;
       const stage = e.target.getStage();
       // ✅ ETAP 1: Convert Stage screen coords → world coords via True Virtual Canvas formula.
       const { panX, panY, zoom } = getViewportTransform();
@@ -135,6 +148,7 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
 
   const handleStageMouseUp = useCallback(
     () => {
+      if (navigating.current) return;
       const handled = drawingController.handleDrawingMouseUp();
       if (handled) return;
       
@@ -145,7 +159,7 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
 
   const handleStageClick = useCallback(
     (e: Konva.KonvaEventObject<MouseEvent>) => {
-      if (activeTool) return;
+      if (navigating.current || activeTool) return;
       if (e.evt.button === 2) return;
       
       const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform);
@@ -164,6 +178,7 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
   // Double-click: finish polygon on empty space, or switch inspector to Properties tab on element
   const handleStageDblClick = useCallback(
     (e: any) => {
+      if (navigating.current) return;
       const target = e.target;
       const stage = target.getStage();
       const isStage = target === stage;

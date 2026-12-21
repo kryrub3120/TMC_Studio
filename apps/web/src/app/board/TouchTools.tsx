@@ -319,9 +319,11 @@ export function TouchTools({
             >
               <input
                 aria-label={l[16]}
-                className="w-14 rounded text-center text-black"
+                className="w-14 rounded text-center text-base text-black"
                 type="number"
                 name="number"
+                inputMode="numeric"
+                enterKeyHint="done"
                 min="0"
                 max="99"
                 defaultValue={player.number ?? ""}
@@ -329,7 +331,7 @@ export function TouchTools({
               <input
                 aria-label={l[17]}
                 placeholder={l[17]}
-                className="min-w-0 flex-1 rounded text-black"
+                className="min-w-0 flex-1 rounded text-base text-black"
                 name="label"
                 maxLength={24}
                 defaultValue={player.label}

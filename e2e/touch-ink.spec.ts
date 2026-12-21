@@ -52,7 +52,10 @@ test("ink accepts consecutive strokes, ignores a finger in pen mode and cancels 
   await touch();
   await touch();
   await expect(board).toHaveAttribute("data-element-count", "2");
-  await page.getByTestId("ink-pen").tap();
+  const pen = page.getByTestId("ink-pen");
+  await pen.tap();
+  // Wait for React to confirm the mode before injecting raw CDP events.
+  await expect(pen).toHaveAttribute("aria-pressed", "true");
   await touch();
   await expect(board).toHaveAttribute("data-element-count", "2");
   for (const type of ["mousePressed", "mouseMoved", "mouseReleased"] as const) {
