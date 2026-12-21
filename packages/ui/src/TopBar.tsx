@@ -335,6 +335,7 @@ const ToolMenuButton: React.FC<{
     onClick={onClick}
     className={`
       flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-sm transition-all duration-fast active:scale-95
+      [@media(pointer:coarse)]:min-h-11
       ${isOpen ? 'border-accent/80 bg-accent/10 text-text shadow-[0_0_0_1px_rgba(46,230,166,.25)]' : 'border-border bg-surface2 text-muted hover:border-accent/50 hover:text-text'}
     `}
     title={title}
@@ -914,6 +915,7 @@ const IconButton: React.FC<{
     title={title}
     className={`
       p-2 rounded-md transition-all duration-fast
+      [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11
       hover:bg-surface2 active:scale-95
       ${active ? 'bg-surface2 text-accent' : 'text-muted hover:text-text'}
     `}
@@ -943,7 +945,7 @@ const AccountMenu: React.FC<{
     return (
       <button
         onClick={onOpenAccount}
-        className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg transition-colors"
+        className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11"
         title={t('topbar.signIn')}
         aria-label={t('topbar.signIn')}
       >
@@ -961,7 +963,7 @@ const AccountMenu: React.FC<{
       <button
         data-tour="premium"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 p-1 rounded-md hover:bg-surface2 transition-colors"
+        className="flex items-center gap-2 p-1 rounded-md hover:bg-surface2 transition-colors [@media(pointer:coarse)]:min-h-11"
         title={t('topbar.account')}
       >
         {/* Avatar circle */}
@@ -1290,6 +1292,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             text-muted text-sm
             hover:border-accent/50 hover:text-text
             transition-all duration-fast
+            [@media(pointer:coarse)]:min-h-11
           "
         >
           <CommandIcon className="w-3.5 h-3.5" />
@@ -1350,7 +1353,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {onToggleInspector && (
           <button
             onClick={onToggleInspector}
-            className="xl:hidden p-2 rounded-md transition-all duration-fast hover:bg-surface2 active:scale-95 text-muted hover:text-text"
+            className="xl:hidden p-2 rounded-md transition-all duration-fast hover:bg-surface2 active:scale-95 text-muted hover:text-text [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             title={t('topbar.toggleInspector')}
           >
             <PanelRightIcon className="w-4 h-4" />
