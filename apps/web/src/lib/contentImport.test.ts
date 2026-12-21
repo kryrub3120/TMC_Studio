@@ -184,6 +184,34 @@ describe('buildExerciseSeed', () => {
     expect(result.status === 'ok' && result.seed.type).toBe('exercise');
   });
 
+  it('does not repeat the summary when the description equals it', () => {
+    const data = rondo({
+      translation: { ...rondo().translation, summary: 'Cztery osoby na bokach.' },
+      content: { ...rondo().content!, description: '  CZTERY   osoby na bokach. ' },
+    });
+    const result = buildExerciseSeed(data, labels);
+    if (result.status !== 'ok' || result.seed.type !== 'exercise') throw new Error(result.status);
+    expect(result.seed.description).toBe('CZTERY   osoby na bokach.');
+    expect(result.seed.description.match(/cztery/gi)).toHaveLength(1);
+  });
+
+  it('does not repeat the summary when the description starts with it', () => {
+    const data = rondo({
+      translation: { ...rondo().translation, summary: 'Cztery osoby na bokach.' },
+      content: { ...rondo().content!, description: 'Cztery osoby na bokach.\n\nCzterech na zewnątrz utrzymuje piłkę.' },
+    });
+    const result = buildExerciseSeed(data, labels);
+    if (result.status !== 'ok' || result.seed.type !== 'exercise') throw new Error(result.status);
+    expect(result.seed.description).toBe('Cztery osoby na bokach.\n\nCzterech na zewnątrz utrzymuje piłkę.');
+    expect(result.seed.description.match(/cztery osoby na bokach/gi)).toHaveLength(1);
+  });
+
+  it('keeps the summary and a different description separated by a blank line', () => {
+    const result = buildExerciseSeed(rondo(), labels);
+    if (result.status !== 'ok' || result.seed.type !== 'exercise') throw new Error(result.status);
+    expect(result.seed.description).toBe('Cztery osoby na bokach.\n\nCzterech na zewnątrz utrzymuje piłkę.');
+  });
+
   it('uses 12 minutes and the players in action for a throw-in', () => {
     const data = rondo({
       drill: {
