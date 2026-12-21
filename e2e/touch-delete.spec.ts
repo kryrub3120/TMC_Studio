@@ -139,7 +139,11 @@ test("portrait focus mode keeps the corner menu reachable and the ball has its o
   await useCloudUser(page, "dev-e2e-edge-delete");
   await openBoard(page);
   await clearBoard(page);
-  await page.getByTestId("touch-enter-focus").tap({ timeout: 3000 });
+  const focusButton = page.getByTestId("touch-enter-focus");
+  const buttonBox = (await focusButton.boundingBox())!;
+  expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(834);
+  expect(buttonBox.x).toBeGreaterThan(700);
+  await focusButton.tap({ timeout: 3000 });
   await expect(page.getByTestId("touch-exit-focus")).toBeVisible();
   const board = boardViewport(page);
   await nextFrame(page);

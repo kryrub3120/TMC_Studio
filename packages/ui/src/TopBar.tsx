@@ -1314,12 +1314,6 @@ export const TopBar: React.FC<TopBarProps> = ({
           </IconButton>
         </div>
 
-        <button type="button" data-testid="touch-enter-focus" onClick={onToggleFocus}
-          title={t('topbar.focusMode')}
-          className="hidden h-11 shrink-0 items-center gap-1.5 rounded-full bg-emerald-300 px-3 text-sm font-bold text-slate-950 md:[@media(pointer:coarse)]:flex">
-          <FocusIcon className="h-5 w-5" /> Focus
-        </button>
-
         {/* Theme Toggle */}
         <div className="hidden md:block">
           <IconButton
@@ -1377,6 +1371,12 @@ export const TopBar: React.FC<TopBarProps> = ({
           onDevLogin={onDevLogin}
           onClearDevData={onClearDevData}
         />
+
+        <button type="button" data-testid="touch-enter-focus" onClick={onToggleFocus}
+          title={t('topbar.focusMode')}
+          className="hidden h-11 shrink-0 items-center gap-1.5 rounded-full bg-emerald-300 px-3 text-sm font-bold text-slate-950 md:[@media(pointer:coarse)]:flex">
+          <FocusIcon className="h-5 w-5" /> Focus
+        </button>
       </div>
     </header>
   );
