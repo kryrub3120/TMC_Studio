@@ -1,0 +1,95 @@
+import { test, expect, type Page } from "@playwright/test";
+import {
+  openBoard,
+  clearBoard,
+  useCloudUser,
+  boardViewport,
+} from "./cloud-board";
+
+test.use({ hasTouch: true, viewport: { width: 1194, height: 834 } });
+
+async function nextFrame(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+}
+
+test("locked view blocks pinch zoom and after unlocking zoom works, selection and player count stay stable", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Multi-touch input via CDP");
+  await useCloudUser(page, "dev-e2e-touch-lock");
+  await openBoard(page);
+  const board = boardViewport(page);
+  await expect(board).not.toHaveAttribute("data-pan-x", "0.00");
+  await clearBoard(page);
+  const box = (await board.boundingBox())!;
+  const x = Math.round(box.x + box.width * 0.23),
+    y = Math.round(box.y + box.height / 2);
+
+  // Place two home players with the touch menu.
+  for (const offset of [0, 180]) {
+    await page.touchscreen.tap(x + offset, y);
+    await page.touchscreen.tap(x + offset, y);
+    await page.getByTestId("touch-home").tap({ timeout: 3000 });
+  }
+  await expect(board).toHaveAttribute("data-home-player-count", "2");
+  await expect(board).toHaveAttribute("data-element-count", "2");
+  await nextFrame(page);
+
+  // Tap the first player to select it.
+  await page.touchscreen.tap(x, y);
+  await expect(board).toHaveAttribute("data-selected-count", "1");
+
+  const lockButton = page.locator(
+    '[data-testid="zoom-widget"] button[aria-pressed]',
+  );
+  await lockButton.tap({ timeout: 3000 });
+  await expect(lockButton).toHaveAttribute("aria-pressed", "true");
+
+  const input = await page.context().newCDPSession(page);
+  const pinch = async () => {
+    const start = [
+      { x: x - 80, y: y - 80, id: 1 },
+      { x: x + 120, y: y + 120, id: 2 },
+    ];
+    await input.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: start,
+    });
+    await input.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [
+        { x: x + 80, y: y + 80, id: 1 },
+        { x: x + 320, y: y + 320, id: 2 },
+      ],
+    });
+    await input.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  };
+
+  await expect(board).toHaveAttribute("data-selected-count", "1");
+  const lockedZoom = (await board.getAttribute("data-user-zoom"))!;
+  await pinch();
+  await expect(board).toHaveAttribute("data-user-zoom", lockedZoom);
+  await expect(board).toHaveAttribute("data-home-player-count", "2");
+  await expect(board).toHaveAttribute("data-element-count", "2");
+  await expect(board).toHaveAttribute("data-selected-count", "1");
+
+  // Unlock the view; pinch must zoom again without touching the selection.
+  await lockButton.tap({ timeout: 3000 });
+  await expect(lockButton).toHaveAttribute("aria-pressed", "false");
+  await pinch();
+  await expect(board).not.toHaveAttribute("data-user-zoom", lockedZoom, {
+    timeout: 2000,
+  });
+  await expect(board).toHaveAttribute("data-home-player-count", "2");
+  await expect(board).toHaveAttribute("data-element-count", "2");
+  await expect(board).toHaveAttribute("data-selected-count", "1");
+});
