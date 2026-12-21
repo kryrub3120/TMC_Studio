@@ -161,7 +161,7 @@ export function TouchTools({
       type="button"
       key={label}
       data-testid={id}
-      className="min-h-[44px] min-w-[44px] flex-1 rounded-lg bg-white/10 px-2 active:bg-white/30"
+      className="min-h-[44px] min-w-[44px] grow shrink-0 whitespace-nowrap rounded-lg bg-white/10 px-2 active:bg-white/30"
       onClick={action}
     >
       {label}
@@ -272,19 +272,19 @@ export function TouchTools({
       </div>
     );
   const w = Math.min(width - 8, more ? 300 : 340);
-  const h = more ? 220 : player ? 112 : 160;
+  // Anchor the near edge to the tapped spot. Each locale wraps into its own
+  // number of rows, so a fixed height can cover the player or clip actions.
+  const above = y > height / 2;
+  const available = (above ? y : height - y) - 40;
   return (
     <div
       data-testid="touch-tools"
       className="absolute z-30 flex flex-wrap gap-1 overflow-auto rounded-xl bg-slate-950 p-1 text-sm text-white shadow-xl"
       style={{
         width: w,
-        maxHeight: Math.min(height - 8, h),
+        maxHeight: Math.max(52, available),
         left: Math.max(4, Math.min(width - w - 4, x - w / 2)),
-        top: Math.max(
-          4,
-          Math.min(height - h - 4, y > h + 40 ? y - h - 32 : y + 36),
-        ),
+        ...(above ? { bottom: height - y + 36 } : { top: y + 36 }),
       }}
     >
       {player ? (
