@@ -104,6 +104,11 @@ export const en = {
         "teamPlan": "Team plan",
         "savings": "Save {{amount}}{{period}}",
         "cta": "Go Team"
+    },
+    "pass": {
+        "title": "Using Rondopedia or Throwinpedia?",
+        "body": "The Pass bundles TMC Studio Pro and both Premium libraries in one subscription, from {{price}} / month.",
+        "cta": "See the Pass"
     }
 },
   landing: {

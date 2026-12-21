@@ -26,6 +26,7 @@
     "@tmc/board-svg": "workspace:*",
     "@tmc/core": "workspace:*",
     "@tmc/presets": "workspace:*",
+    "@tmc/site-kit": "workspace:*",
     "@tmc/ui": "workspace:*",
     "gifenc": "^1.0.3",
     "jspdf": "^4.2.1",
