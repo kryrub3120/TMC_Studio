@@ -7,7 +7,7 @@ Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS*
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-21 05:21 (UTC+0). Koordynację ponownie prowadzi Codex._
+_Stan na 2026-12-21 06:33 (UTC+0). Koordynację ponownie prowadzi Codex._
 
 Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróciła przekierowanie /download na tablicę.
 
@@ -16,6 +16,9 @@ Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróc
 | PR | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
 | #250 | iPad — testy na fizycznym urządzeniu według docs/agents/IPAD_MORNING.md | KR | ⏳ |
+| #262 | Zmiana kroku zamyka menu. Obrót ekranu zachowuje tryb rysika i markera. Blokada chroni numer i tekst. | CX + DS | ✅ main |
+| #260 | AV-13 — kontrast banera cookies i podkreślenie linku | CX + DS | ✅ main |
+| #259 | Pinch przy blokadzie widoku, klawiatura numeryczna i test zapisu kresek | CX + DS | ✅ main |
 | #258 | iPad — etykiety narzędzi i rozdzielenie skrótów od zoomu | CX | ✅ main |
 | #257 | AV-7 — Pass w oknie ulepszenia | CX + DS | ✅ main |
 | #121–124 | szkice identyfikacji | — | ⛔ nie scalać (drafty referencyjne) |
@@ -54,7 +57,7 @@ Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 pr
 | AV-1 | Sprzedaż Premium bibliotek tylko, gdy jest treść | KR | ✅ decyzja 20.12: zostaje otwarta, bez zmian |
 | AV-7 | Pass w cenniku i oknie ulepszenia TMC Studio | CX | ✅ cennik #248 i okno #257 |
 | AV-11 | Kadrowanie diagramów kart do obrysu elementów | CX | ○ po starcie |
-| AV-13 | Kontrast landingu i cennika TMC | DS | ○ |
+| AV-13 | Kontrast landingu i cennika TMC | CX + DS | Baner poprawiony w #260. Pozostałe elementy wymagają oddzielnej weryfikacji. |
 | AV-16 | ES: ceny TMC w EUR zamiast USD | KR decyduje | ⏳ |
 
 Zrobione: AV-3, AV-10 (#197), AV-4 (#212), AV-9 (#213), AV-5 (#214), AV-8 (#215). AV-2, AV-6, AV-15, AV-12, AV-14 wdrożone (#240–242, #245, #246).

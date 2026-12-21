@@ -1,6 +1,6 @@
 # Stan projektu — dla koordynatora
 
-_Stan na 2026-12-21 05:21 (UTC+0). `main` = dd731b2 (PR #257). Aktualizuj przy każdym kamieniu._
+_Stan na 2026-12-21 06:33 (UTC+0). `main` = 921548a (PR #262). Aktualizuj przy każdym kamieniu._
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
 
@@ -58,6 +58,7 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 
 - Po #235 wszystkie trzy linki Studio na dostępnych kartach R-904 i A-903 prowadzą do właściwego importu. [Testy produkcji](https://github.com/kryrub3120/TMC_Studio/actions/runs/50694256405).
 
+- 21.12 po #259 i #260 przeszły [cztery kontrole produkcji](https://github.com/kryrub3120/TMC_Studio/actions/runs/50741244108). #262 poprawił przełączanie trybu rysika po rysowaniu, zmianę orientacji, blokadę edycji i zamykanie narzędzi przy zmianie kroku. Przerwana kreska jest odrzucana. Przy testach na sprzęcie sprawdź zachowanie rysika i dłoni.
 - 21.12 po #249 WebKit potwierdził edytowalne boisko dla R-904 i A-903. #258 rozdzielił skróty od zoomu, #257 dodał link do Pass. #253–256 wdrożyły menu dotykowe, gesty, filtr rysika, sprzęt i poprawkę zapisu historii. [Produkcja 4/4](https://github.com/kryrub3120/TMC_Studio/actions/runs/50730756105). Do weryfikacji na urządzeniu według [porannej checklisty](IPAD_MORNING.md).
 - Kolejka zadań i stan bieżący są w #234 i #250. Po błędzie instalacji Cline w Actions działający wariant to lokalne `scripts/agents/dispatch.sh` z DeepSeek przez OpenRouter.
 
