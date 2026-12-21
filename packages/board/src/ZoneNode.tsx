@@ -2,7 +2,7 @@
  * ZoneNode - Konva Zone component with resize handles (rect/ellipse) and
  * polygon vertex editing.
  *
- * - rect/ellipse: 8-point resize handles (manual mouse tracking).
+ * - rect/ellipse: 8 handles with a mouse, four larger corners on touch.
  * - polygon: draggable vertex handles; double-click an edge to add a vertex;
  *   right-click a vertex to remove it. The whole shape drags as a group.
  */
@@ -72,6 +72,9 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
   // Resize state (rect/ellipse)
   const [activeHandle, setActiveHandle] = useState<HandlePosition | null>(null);
   const resizeDataRef = useRef<{
+    touchId?: number;
+    scale: Position;
+    latest?: { x: number; y: number; width: number; height: number };
     startMouseX: number;
     startMouseY: number;
     startZoneX: number;
@@ -110,8 +113,8 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
     const data = resizeDataRef.current;
     if (!data) return null;
 
-    const dx = mouseX - data.startMouseX;
-    const dy = mouseY - data.startMouseY;
+    const dx = (mouseX - data.startMouseX) / data.scale.x;
+    const dy = (mouseY - data.startMouseY) / data.scale.y;
     const minSize = 20;
 
     let x = data.startZoneX;
@@ -160,39 +163,47 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!activeHandle) return;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const stage = groupRef.current?.getStage();
-      if (!stage) return;
-
-      const rect = stage.container().getBoundingClientRect();
-      const mouseX = e.clientX - rect.left;
-      const mouseY = e.clientY - rect.top;
-
-      const bounds = calculateBounds(activeHandle, mouseX, mouseY);
-      if (bounds) {
-        setPreviewBounds(bounds);
-      }
-    };
-
-    const handleMouseUp = () => {
-      if (previewBounds && onResize) {
-        onResize(zone.id, { x: previewBounds.x, y: previewBounds.y }, previewBounds.width, previewBounds.height);
-      }
+    const drag = resizeDataRef.current;
+    if (!activeHandle || !drag) return;
+    const finish = (commit = false) => {
+      if (resizeDataRef.current !== drag) return;
+      resizeDataRef.current = null;
       setActiveHandle(null);
       setPreviewBounds(null);
-      resizeDataRef.current = null;
+      const bounds = drag.latest;
+      if (commit && bounds && (bounds.width !== drag.startWidth || bounds.height !== drag.startHeight)) {
+        onResize?.(zone.id, { x: bounds.x, y: bounds.y }, bounds.width, bounds.height);
+      }
     };
+    const cancel = () => finish();
+    if (!isSelected || isLocked) return cancel();
 
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+    const move = (point: Touch | MouseEvent) => {
+      if (resizeDataRef.current !== drag) return;
+      const bounds = calculateBounds(activeHandle, point.clientX, point.clientY);
+      if (!bounds) return;
+      drag.latest = bounds;
+      setPreviewBounds(bounds);
     };
-  }, [activeHandle, calculateBounds, previewBounds, zone.id, onResize]);
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal, capture: true };
+    window.addEventListener('blur', cancel, options);
+    if (drag.touchId === undefined) {
+      window.addEventListener('mousemove', move, options);
+      window.addEventListener('mouseup', () => finish(true), options);
+    } else {
+      window.addEventListener('touchstart', cancel, options);
+      window.addEventListener('touchcancel', cancel, options);
+      window.addEventListener('touchmove', (event) => {
+        if (event.touches.length !== 1 || event.touches[0].identifier !== drag.touchId) return cancel();
+        move(event.touches[0]);
+      }, options);
+      window.addEventListener('touchend', (event) => {
+        finish(event.touches.length === 0 && event.changedTouches[0]?.identifier === drag.touchId);
+      }, options);
+    }
+    return () => listeners.abort();
+  }, [activeHandle, calculateBounds, isSelected, isLocked, zone.id, onResize]);
 
   const handleClick = useCallback(
     (e: Konva.KonvaEventObject<MouseEvent>) => {
@@ -246,20 +257,17 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
   );
 
   const handleResizeStart = useCallback(
-    (handle: HandlePosition, e: Konva.KonvaEventObject<MouseEvent>) => {
+    (handle: HandlePosition, e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
       e.cancelBubble = true;
-      if (isLocked) return;
-
-      const stage = e.target.getStage();
-      if (!stage) return;
-
-      const rect = stage.container().getBoundingClientRect();
-      const mouseX = e.evt.clientX - rect.left;
-      const mouseY = e.evt.clientY - rect.top;
-
+      if (isLocked || resizeDataRef.current) return;
+      const touches = 'touches' in e.evt ? e.evt.touches : undefined;
+      if (touches && touches.length !== 1) return;
+      const point = 'touches' in e.evt ? e.evt.touches[0] : e.evt;
       resizeDataRef.current = {
-        startMouseX: mouseX,
-        startMouseY: mouseY,
+        touchId: touches?.[0].identifier,
+        scale: e.target.getAbsoluteScale(),
+        startMouseX: point.clientX,
+        startMouseY: point.clientY,
         startZoneX: zone.position.x,
         startZoneY: zone.position.y,
         startWidth: zone.width,
@@ -376,6 +384,16 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
     listening: false as const,
     perfectDrawEnabled: false,
   };
+
+  const touchCorners = isSelected && typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+  // Stay within each corner's quadrant so the centre remains draggable.
+  const cornerHit = touchCorners ? (ctx: Konva.Context, shape: Konva.Shape) => {
+    const radius = Math.min(22 / shape.getAbsoluteScale().x, displayWidth * 0.45, displayHeight * 0.45);
+    ctx.beginPath();
+    ctx.arc(6, 6, Math.max(6, radius - 1), 0, Math.PI * 2, false);
+    ctx.closePath();
+    ctx.fillStrokeShape(shape);
+  } : undefined;
 
   // Resize handle positions (rect/ellipse)
   const handles: Array<{ pos: HandlePosition; x: number; y: number; cursor: string }> = [
@@ -508,7 +526,7 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
           )}
 
           {/* Resize handles - only for rect/ellipse */}
-          {!isLocked && !isPolygon && handles.map(({ pos, x, y, cursor }) => (
+          {!isLocked && !isPolygon && handles.filter(({ pos }) => !touchCorners || pos.length === 2).map(({ pos, x, y, cursor }) => (
             <Rect
               key={pos}
               x={x - 6}
@@ -518,7 +536,9 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
               fill="#fff"
               stroke="#3b82f6"
               strokeWidth={2}
-              cornerRadius={2}
+              cornerRadius={touchCorners ? 6 : 2}
+              hitFunc={cornerHit}
+              onTouchStart={(e) => handleResizeStart(pos, e)}
               onMouseDown={(e) => handleResizeStart(pos, e)}
               onMouseEnter={(e) => {
                 const container = e.target.getStage()?.container();
