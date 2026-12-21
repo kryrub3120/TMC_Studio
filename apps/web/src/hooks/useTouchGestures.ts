@@ -1,9 +1,6 @@
 /**
  * useTouchGestures - Touch gesture handler for canvas interactions
  * 
- * Provides pinch-to-zoom (delta-based), two-finger pan,
- * single tap → select, and double tap → zoom-to-fit.
- * 
  * Delta-based pinch: tracks cumulative delta from pinch start
  * rather than ratio between successive frames, giving smoother
  * and more predictable zoom behavior.
@@ -26,17 +23,11 @@ export interface TouchGesturesOptions {
   panOffset: { x: number; y: number };
   /** Pan offset setter */
   setPanOffset: (offset: { x: number; y: number }) => void;
-  /** Single tap callback (maps to stage click / select) */
-  onSingleTap?: () => void;
-  /** Double tap → zoom-to-fit callback */
-  onDoubleTap?: () => void;
   /** Viewport lock — when true, pinch zoom & two-finger pan are disabled (PR-UX-3 ETAP 4) */
   locked?: boolean;
 }
 
 const PINCH_ZOOM_SENSITIVITY_BASE = 0.005;
-const DOUBLE_TAP_DELAY = 300; // ms
-const DOUBLE_TAP_DISTANCE_THRESHOLD = 30; // px — max movement allowed between taps
 const PAN_CLAMP_MARGIN = 200;
 
 export function useTouchGestures(options: TouchGesturesOptions) {
@@ -48,8 +39,6 @@ export function useTouchGestures(options: TouchGesturesOptions) {
     fitZoom,
     panOffset,
     setPanOffset,
-    onSingleTap,
-    onDoubleTap,
     locked = false,
   } = options;
 
@@ -59,15 +48,8 @@ export function useTouchGestures(options: TouchGesturesOptions) {
     startDist: number;
     startZoom: number;
     startPanOffset: { x: number; y: number };
-    lastCenter: { x: number; y: number };
-  }>({ active: false, startDist: 0, startZoom: 1, startPanOffset: { x: 0, y: 0 }, lastCenter: { x: 0, y: 0 } });
-
-  const tapTrackerRef = useRef<{
-    lastTapTime: number;
-    lastTapX: number;
-    lastTapY: number;
-    tapTimeout: ReturnType<typeof setTimeout> | null;
-  }>({ lastTapTime: 0, lastTapX: 0, lastTapY: 0, tapTimeout: null });
+    startCenter: { x: number; y: number };
+  }>({ active: false, startDist: 0, startZoom: 1, startPanOffset: { x: 0, y: 0 }, startCenter: { x: 0, y: 0 } });
 
   // ─── Main touch handler effect ──────────────────────────────────────
   useEffect(() => {
@@ -75,6 +57,7 @@ export function useTouchGestures(options: TouchGesturesOptions) {
     if (!container) return;
 
     const handleTouchStart = (e: TouchEvent) => {
+      if ((e.target as Element).closest('[data-touch-layer]')) return;
       if (e.touches.length === 2) {
         // ✅ IMPERATIVE read — stale closure proof
         if (useUIStore.getState().viewportLocked) return;
@@ -91,43 +74,13 @@ export function useTouchGestures(options: TouchGesturesOptions) {
           startDist: dist,
           startZoom: useUIStore.getState().zoom,
           startPanOffset: { x: panOffset.x, y: panOffset.y },
-          lastCenter: center,
+          startCenter: center,
         };
-      } else if (e.touches.length === 1) {
-        // ── Track single touches for tap detection ──
-        const now = Date.now();
-        const touch = e.touches[0];
-        const tx = touch.clientX;
-        const ty = touch.clientY;
-
-        // Clear any pending single-tap timeout
-        if (tapTrackerRef.current.tapTimeout) {
-          clearTimeout(tapTrackerRef.current.tapTimeout);
-          tapTrackerRef.current.tapTimeout = null;
-        }
-
-        const dt = now - tapTrackerRef.current.lastTapTime;
-        const dx = Math.abs(tx - tapTrackerRef.current.lastTapX);
-        const dy = Math.abs(ty - tapTrackerRef.current.lastTapY);
-
-        if (dt < DOUBLE_TAP_DELAY && dx < DOUBLE_TAP_DISTANCE_THRESHOLD && dy < DOUBLE_TAP_DISTANCE_THRESHOLD) {
-          // ── Double tap detected ──
-          tapTrackerRef.current.lastTapTime = 0;
-          onDoubleTap?.();
-        } else {
-          // ── Potential single tap — delay to wait for double tap ──
-          tapTrackerRef.current.lastTapTime = now;
-          tapTrackerRef.current.lastTapX = tx;
-          tapTrackerRef.current.lastTapY = ty;
-          tapTrackerRef.current.tapTimeout = setTimeout(() => {
-            onSingleTap?.();
-            tapTrackerRef.current.tapTimeout = null;
-          }, DOUBLE_TAP_DELAY);
-        }
       }
     };
 
     const handleTouchMove = (e: TouchEvent) => {
+      if ((e.target as Element).closest('[data-touch-layer]')) return;
       if (e.touches.length === 2) {
         // ✅ IMPERATIVE read — catch mid-pinch lock toggle
         if (useUIStore.getState().viewportLocked) return;
@@ -153,8 +106,8 @@ export function useTouchGestures(options: TouchGesturesOptions) {
         useUIStore.getState().setZoom(newUserZoom);
 
         // ── Two-finger pan ──
-        const dx = center.x - pinch.lastCenter.x;
-        const dy = center.y - pinch.lastCenter.y;
+        const dx = center.x - pinch.startCenter.x;
+        const dy = center.y - pinch.startCenter.y;
         const newEffective = newUserZoom * fitZoom;
 
         // Compute pan with clamp (using current start offset + movement)
@@ -169,19 +122,6 @@ export function useTouchGestures(options: TouchGesturesOptions) {
         );
         setPanOffset(clamped);
 
-        pinch.lastCenter = center;
-      } else if (e.touches.length === 1) {
-        // Cancel tap if finger moved too far (scrolling, not tapping)
-        if (tapTrackerRef.current.tapTimeout) {
-          const touch = e.touches[0];
-          const dx = Math.abs(touch.clientX - tapTrackerRef.current.lastTapX);
-          const dy = Math.abs(touch.clientY - tapTrackerRef.current.lastTapY);
-          if (dx > 10 || dy > 10) {
-            clearTimeout(tapTrackerRef.current.tapTimeout);
-            tapTrackerRef.current.tapTimeout = null;
-            tapTrackerRef.current.lastTapTime = 0;
-          }
-        }
       }
     };
 
@@ -191,18 +131,17 @@ export function useTouchGestures(options: TouchGesturesOptions) {
 
     container.addEventListener('touchstart', handleTouchStart, { passive: false });
     container.addEventListener('touchmove', handleTouchMove, { passive: false });
+    container.addEventListener('touchcancel', handleTouchEnd);
     container.addEventListener('touchend', handleTouchEnd);
 
     return () => {
       container.removeEventListener('touchstart', handleTouchStart);
       container.removeEventListener('touchmove', handleTouchMove);
+      container.removeEventListener('touchcancel', handleTouchEnd);
       container.removeEventListener('touchend', handleTouchEnd);
-      if (tapTrackerRef.current.tapTimeout) {
-        clearTimeout(tapTrackerRef.current.tapTimeout);
-      }
     };
   }, [
     containerRef, canvasWidth, canvasHeight, containerSize,
-    fitZoom, panOffset, setPanOffset, onSingleTap, onDoubleTap, locked,
+    fitZoom, panOffset, setPanOffset, locked,
   ]);
 }

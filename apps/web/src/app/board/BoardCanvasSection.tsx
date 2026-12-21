@@ -15,6 +15,7 @@ import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRe
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings } from '@tmc/core';
+import { TouchTools } from './TouchTools';
 import { CanvasShell } from '../../components/CanvasShell';
 import { BoardCanvas } from '../../components/Canvas/BoardCanvas';
 import { CanvasAdapter } from './canvas/CanvasAdapter';
@@ -481,9 +482,6 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     panOffset,
     setPanOffset,
     locked: viewportLocked, // ETAP 4: lock prevents pinch & two-finger pan
-    onDoubleTap: useCallback(() => {
-      useUIStore.getState().zoomFit();
-    }, []),
   });
 
   // ─── 🎯 BUG 2: Auto-center whenever zoom changes and scaled pitch fits ──
@@ -593,6 +591,70 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         ? 'cursor-grab'
         : toolCursor;
 
+  const [touchTarget, setTouchTarget] = useState<string | Position>();
+  const [extended, setExtended] = useState(false);
+  const tap = useRef<{ pointerId: number; x: number; y: number; time: number; id?: string }>();
+  const previousTap = useRef<Position & { time: number }>();
+  const editable = !isPlaying && !isPrintMode && (!activeTool || activeTool === 'select');
+  const target = elements.find((el) => el.id === touchTarget);
+  const player =
+    target &&
+    isPlayerElement(target) &&
+    selectedIds.length === 1 &&
+    selectedIds[0] === target.id &&
+    !isElementLocked?.(target.id)
+      ? target
+      : undefined;
+  const origin = player?.position ?? (typeof touchTarget === 'object' ? touchTarget : undefined);
+  function beginTap(e: React.PointerEvent) {
+    tap.current = undefined;
+    setTouchTarget(undefined);
+    if (
+      !editable ||
+      e.pointerType !== 'touch' ||
+      !e.isPrimary ||
+      !(e.target as Element).closest('.konvajs-content')
+    ) {
+      previousTap.current = undefined;
+      return;
+    }
+    const stage = stageRef.current;
+    if (!stage) return;
+    stage.setPointersPositions(e.nativeEvent);
+    const point = stage.getPointerPosition();
+    if (!point) return;
+    let node: Konva.Node | null = stage.getIntersection(point);
+    while (node && node !== stage && !node.id() && !node.draggable()) node = node.getParent();
+    tap.current = {
+      pointerId: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      time: e.timeStamp,
+      id: node && node !== stage ? node.id() || 'blocked' : undefined,
+    };
+  }
+  function finishTap(e: React.PointerEvent) {
+    const start = tap.current;
+    tap.current = undefined;
+    if (!start || start.pointerId !== e.pointerId || Math.hypot(start.x - e.clientX, start.y - e.clientY) > 10) return;
+    const prev = previousTap.current;
+    previousTap.current = undefined;
+    // Commit on release so a held player can still be dragged without opening a panel.
+    const held = e.timeStamp - start.time >= 500;
+    setExtended(held);
+    if (start.id) {
+      setTouchTarget(start.id);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left,
+      y = e.clientY - rect.top;
+    if (held || (prev && e.timeStamp - prev.time < 320 && Math.hypot(prev.x - x, prev.y - y) < 24)) {
+      const pos = { x: (x - panOffset.x) / effectiveZoom, y: (y - panOffset.y) / effectiveZoom };
+      if (pos.x >= 0 && pos.y >= 0 && pos.x <= canvasWidth && pos.y <= canvasHeight) setTouchTarget(pos);
+    } else previousTap.current = { x, y, time: e.timeStamp };
+  }
+
   return (
     <div
       ref={containerRef}
@@ -609,7 +671,26 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       data-step-count={stepCount}
       data-playing={isPlaying ? 'true' : 'false'}
       className={`absolute inset-0 overflow-hidden flex items-center justify-center shadow-canvas rounded-[20px] border border-border/50 ${isPrintMode ? 'bg-white' : 'bg-surface/50 backdrop-blur-sm'} ${cursorClass}`}
-      style={{ touchAction: 'manipulation' }}
+      style={{ touchAction: 'none' }}
+      onPointerDownCapture={e=>{if(!(e.target as HTMLElement).closest('[data-touch-layer]'))beginTap(e)}}
+      onPointerMoveCapture={e => {
+        const start = tap.current;
+        if (start && Math.hypot(start.x - e.clientX, start.y - e.clientY) > 10) {
+          tap.current = undefined;
+          previousTap.current = undefined;
+        }
+      }}
+      onContextMenuCapture={e => {
+        if (tap.current) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+      onPointerCancel={() => {
+        tap.current = undefined;
+        previousTap.current = undefined;
+      }}
+      onPointerUpCapture={finishTap}
       onPointerDown={handleContainerPointerDown}
       onPointerMove={handleContainerPointerMove}
       onPointerUp={handleContainerPointerUp}
@@ -725,6 +806,9 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           />
         )}
       </CanvasShell>
+      {editable&&origin&&<div data-touch-layer="" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>
+      <TouchTools extended={extended} key={player?.id??'field'} origin={origin} player={player} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={()=>setTouchTarget(undefined)}/>
+      </div>}
     </div>
   );
 }
