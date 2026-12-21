@@ -325,10 +325,11 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
   // Endpoint/control drag state
   const [draggingEndpoint, setDraggingEndpoint] = useState<DraggingEndpoint>(null);
   const dragDataRef = useRef<{
-    startMouseX: number;
-    startMouseY: number;
-    startPointX: number;
-    startPointY: number;
+    origin: Position;
+    client: Position;
+    scale: Position;
+    touchId?: number;
+    latest?: Position;
   } | null>(null);
 
   // Preview positions during drag
@@ -379,61 +380,58 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
     ? sampleCurve(startRelX, startRelY, endRelX, endRelY, ctrlRelX, ctrlRelY)
     : [startRelX, startRelY, endRelX, endRelY];
 
-  // Global mouse event handlers for endpoint/control dragging
+  // Use the same drag transaction for mouse and touch. Store the last point
+  // synchronously: touchend can arrive before React paints the preview.
   useEffect(() => {
-    if (!draggingEndpoint) return;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const stage = groupRef.current?.getStage();
-      if (!stage || !dragDataRef.current) return;
-
-      const rect = stage.container().getBoundingClientRect();
-      const mouseX = e.clientX - rect.left;
-      const mouseY = e.clientY - rect.top;
-
-      const dx = mouseX - dragDataRef.current.startMouseX;
-      const dy = mouseY - dragDataRef.current.startMouseY;
-
-      const newX = dragDataRef.current.startPointX + dx;
-      const newY = dragDataRef.current.startPointY + dy;
-
-      if (draggingEndpoint === 'start') {
-        setPreviewStart({ x: newX, y: newY });
-      } else if (draggingEndpoint === 'end') {
-        setPreviewEnd({ x: newX, y: newY });
-      } else {
-        // 'control': newX/newY is where the apex (point on the curve) should be.
-        // Convert apex -> quadratic control point: C = 2*apex - center.
-        setPreviewControl({ x: 2 * newX - centerX, y: 2 * newY - centerY });
-      }
-    };
-
-    const handleMouseUp = () => {
-      if (onEndpointDrag) {
-        if (draggingEndpoint === 'start' && previewStart) {
-          onEndpointDrag(arrow.id, 'start', previewStart);
-        } else if (draggingEndpoint === 'end' && previewEnd) {
-          onEndpointDrag(arrow.id, 'end', previewEnd);
-        } else if (draggingEndpoint === 'control' && previewControl) {
-          onEndpointDrag(arrow.id, 'control', previewControl);
-        }
-      }
-
+    const drag = dragDataRef.current;
+    if (!draggingEndpoint || !drag) return;
+    const finish = (commit: boolean) => {
+      if (dragDataRef.current !== drag) return;
+      dragDataRef.current = null;
       setDraggingEndpoint(null);
       setPreviewStart(null);
       setPreviewEnd(null);
       setPreviewControl(null);
-      dragDataRef.current = null;
+      if (commit && drag.latest) onEndpointDrag?.(arrow.id, draggingEndpoint, drag.latest);
     };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+    const cancel = () => finish(false);
+    if (!isSelected || isLocked) {
+      cancel();
+      return;
+    }
+    const move = (point: MouseEvent | Touch) => {
+      if (dragDataRef.current !== drag) return;
+      const x = drag.origin.x + (point.clientX - drag.client.x) / drag.scale.x;
+      const y = drag.origin.y + (point.clientY - drag.client.y) / drag.scale.y;
+      if (draggingEndpoint === 'control') {
+        drag.latest = { x: 2 * x - centerX, y: 2 * y - centerY };
+        setPreviewControl(drag.latest);
+      } else {
+        drag.latest = { x, y };
+        (draggingEndpoint === 'start' ? setPreviewStart : setPreviewEnd)(drag.latest);
+      }
     };
-  }, [draggingEndpoint, previewStart, previewEnd, previewControl, centerX, centerY, arrow.id, onEndpointDrag]);
+    const touchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 1 || e.touches[0].identifier !== drag.touchId) return cancel();
+      move(e.touches[0]);
+    };
+    const touchEnd = (e: TouchEvent) =>
+      finish(e.touches.length === 0 && e.changedTouches[0]?.identifier === drag.touchId);
+    const mouseUp = () => finish(true);
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal, capture: true };
+    window.addEventListener('blur', cancel, options);
+    if (drag.touchId === undefined) {
+      window.addEventListener('mousemove', move, options);
+      window.addEventListener('mouseup', mouseUp, options);
+    } else {
+      window.addEventListener('touchstart', cancel, options);
+      window.addEventListener('touchmove', touchMove, options);
+      window.addEventListener('touchend', touchEnd, options);
+      window.addEventListener('touchcancel', cancel, options);
+    }
+    return () => listeners.abort();
+  }, [draggingEndpoint, centerX, centerY, arrow.id, onEndpointDrag, isSelected, isLocked]);
 
   const handleClick = useCallback(
     (e: Konva.KonvaEventObject<MouseEvent>) => {
@@ -510,63 +508,42 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
     [arrow.id, arrow.startPoint, arrow.endPoint, arrow.curveControl, onDragEnd, onEndpointDrag, draggingEndpoint, multiDragActive]
   );
 
-  // Start endpoint drag
-  const handleEndpointMouseDown = useCallback(
-    (endpoint: 'start' | 'end', e: Konva.KonvaEventObject<MouseEvent>) => {
-      e.cancelBubble = true;
-      if (isLocked) return;
+  const beginHandle = (
+    endpoint: NonNullable<DraggingEndpoint>,
+    e: Konva.KonvaEventObject<MouseEvent | TouchEvent>,
+  ) => {
+    const event = e.evt;
+    if (isLocked || multiDragActive || draggingEndpoint) return;
+    if ('touches' in event && event.touches.length !== 1) return;
+    e.cancelBubble = true;
+    const point = 'touches' in event ? event.touches[0] : event;
+    const origin = endpoint === 'control'
+      ? { x: centerX + apexRelX, y: centerY + apexRelY }
+      : endpoint === 'start' ? arrow.startPoint : arrow.endPoint;
+    dragDataRef.current = {
+      origin,
+      client: { x: point.clientX, y: point.clientY },
+      scale: e.target.getAbsoluteScale(),
+      touchId: 'identifier' in point ? point.identifier : undefined,
+    };
+    setDraggingEndpoint(endpoint);
+  };
 
-      const stage = e.target.getStage();
-      if (!stage) return;
-
-      const rect = stage.container().getBoundingClientRect();
-      const mouseX = e.evt.clientX - rect.left;
-      const mouseY = e.evt.clientY - rect.top;
-
-      const point = endpoint === 'start' ? arrow.startPoint : arrow.endPoint;
-
-      dragDataRef.current = {
-        startMouseX: mouseX,
-        startMouseY: mouseY,
-        startPointX: point.x,
-        startPointY: point.y,
-      };
-
-      setDraggingEndpoint(endpoint);
-    },
-    [arrow.startPoint, arrow.endPoint, isLocked]
-  );
-
-  // Start bend (control) drag. The handle represents the apex of the curve.
-  const handleControlMouseDown = useCallback(
-    (e: Konva.KonvaEventObject<MouseEvent>) => {
-      e.cancelBubble = true;
-      if (isLocked) return;
-
-      const stage = e.target.getStage();
-      if (!stage) return;
-
-      const rect = stage.container().getBoundingClientRect();
-      const mouseX = e.evt.clientX - rect.left;
-      const mouseY = e.evt.clientY - rect.top;
-
-      const cX = (arrow.startPoint.x + arrow.endPoint.x) / 2;
-      const cY = (arrow.startPoint.y + arrow.endPoint.y) / 2;
-      // Current apex (point on the curve) in absolute coords.
-      const apexX = arrow.curveControl ? (cX + arrow.curveControl.x) / 2 : cX;
-      const apexY = arrow.curveControl ? (cY + arrow.curveControl.y) / 2 : cY;
-
-      dragDataRef.current = {
-        startMouseX: mouseX,
-        startMouseY: mouseY,
-        startPointX: apexX,
-        startPointY: apexY,
-      };
-
-      setDraggingEndpoint('control');
-    },
-    [arrow.startPoint, arrow.endPoint, arrow.curveControl, isLocked]
-  );
+  // Expand only the hit canvas, bounded by the nearest handle on short arrows.
+  const touchRadius = Math.min(
+    Math.hypot(startRelX - apexRelX, startRelY - apexRelY),
+    Math.hypot(endRelX - apexRelX, endRelY - apexRelY),
+    Math.hypot(startRelX - endRelX, startRelY - endRelY),
+  ) / 2;
+  const handleHit = isSelected && typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+    ? (ctx: Konva.Context, shape: Konva.Shape) => {
+        const radius = Math.min(22 / shape.getAbsoluteScale().x, touchRadius);
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(shape.width() / 2, radius - 1), 0, Math.PI * 2, false);
+        ctx.closePath();
+        ctx.fillStrokeShape(shape);
+      }
+    : undefined;
 
   // Double-click the bend handle to straighten the arrow.
   const handleControlDblClick = useCallback(
@@ -674,7 +651,9 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
             fill="#fff"
             stroke={effectiveColor}
             strokeWidth={2}
-            onMouseDown={(e) => handleEndpointMouseDown('start', e)}
+            hitFunc={handleHit}
+            onMouseDown={(e) => beginHandle('start', e)}
+            onTouchStart={(e) => beginHandle('start', e)}
             onMouseEnter={(e) => {
               const container = e.target.getStage()?.container();
               if (container) container.style.cursor = 'move';
@@ -693,7 +672,9 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
             fill="#fff"
             stroke={effectiveColor}
             strokeWidth={2}
-            onMouseDown={(e) => handleEndpointMouseDown('end', e)}
+            hitFunc={handleHit}
+            onMouseDown={(e) => beginHandle('end', e)}
+            onTouchStart={(e) => beginHandle('end', e)}
             onMouseEnter={(e) => {
               const container = e.target.getStage()?.container();
               if (container) container.style.cursor = 'move';
@@ -715,7 +696,9 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
             shadowColor="#000000"
             shadowBlur={hasCurve ? 4 : 0}
             shadowOpacity={0.25}
-            onMouseDown={handleControlMouseDown}
+            hitFunc={handleHit}
+            onMouseDown={(e) => beginHandle('control', e)}
+            onTouchStart={(e) => beginHandle('control', e)}
             onDblClick={handleControlDblClick}
             onMouseEnter={(e) => {
               const container = e.target.getStage()?.container();
