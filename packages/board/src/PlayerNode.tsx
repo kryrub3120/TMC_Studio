@@ -213,6 +213,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   };
 
   const handleDblClick = () => {
+    if (isLocked) return;
     onQuickEditNumber?.(player.id, player.number);
   };
 

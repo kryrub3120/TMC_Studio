@@ -182,6 +182,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
   };
 
   const handleDblClick = () => {
+    if (isLocked) return;
     onDoubleClick?.(text.id);
   };
 
