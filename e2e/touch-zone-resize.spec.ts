@@ -130,7 +130,7 @@ const zones = [
 ] as const;
 
 for (const { shape, label } of zones) {
-  test(`finger resizes a ${shape} zone by a corner, saves in devCloud, keeps the opposite corner and undoes`, async ({
+  test(`finger resizes the ${shape} zone by a corner, saves in devCloud, keeps the opposite corner and undoes`, async ({
     page,
     browserName,
   }) => {
@@ -161,7 +161,7 @@ for (const { shape, label } of zones) {
 
     if (shape === "ellipse") {
       const initial = await board.getAttribute("data-user-zoom");
-      await page.getByTestId("zoom-widget").locator("button").nth(1).tap();
+      await page.getByTestId("zoom-widget").getByRole("button", { name: "Przybliż", exact: true }).tap();
       await expect(board).not.toHaveAttribute("data-user-zoom", initial!);
       await nextFrame(page);
     }
@@ -233,4 +233,3 @@ for (const { shape, label } of zones) {
     );
   });
 }
-
