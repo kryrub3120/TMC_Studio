@@ -92,6 +92,11 @@ export async function openBoard(page: Page): Promise<void> {
 
 /** Remove the demo content a new board starts with. */
 export async function clearBoard(page: Page): Promise<void> {
+  // A fresh board mounts before the fit calculation and shortcut handlers.
+  // Wait for the initial transform before sending the first edit.
+  await expect.poll(async () => boardViewport(page).evaluate(el =>
+    Number(el.dataset.panX) !== 0 || Number(el.dataset.panY) !== 0
+  )).toBe(true);
   await page.keyboard.press('Control+a');
   await page.keyboard.press('Delete');
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '0');
