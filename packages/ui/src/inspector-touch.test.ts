@@ -1,0 +1,36 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const read = (file: string) => readFileSync(resolve(here, file), 'utf8');
+const count = (source: string, needle: string) => source.split(needle).length - 1;
+
+// Minimal touch-target counts for coarse pointers (44 px targets, audit #251).
+const RIGHT_INSPECTOR_MIN_H_11 = 7;
+const PRIMITIVES_MIN_H_11 = 1;
+
+describe('inspector touch targets (@media(pointer:coarse))', () => {
+  it('RightInspector hides the mouse-only resize handle on coarse pointers', () => {
+    const source = read('RightInspector.tsx');
+    const resizeHandle = source.match(/className="[^"]*cursor-col-resize[^"]*"/);
+    expect(resizeHandle).not.toBeNull();
+    expect(resizeHandle?.[0]).toContain('[@media(pointer:coarse)]:hidden');
+  });
+
+  it('RightInspector grows tabs and panel buttons to 44 px on coarse pointers', () => {
+    const source = read('RightInspector.tsx');
+    expect(count(source, '[@media(pointer:coarse)]:min-h-11')).toBeGreaterThanOrEqual(
+      RIGHT_INSPECTOR_MIN_H_11,
+    );
+  });
+
+  it('primitives grow segmented control and swatches on coarse pointers (toggle and slider keep their shape)', () => {
+    const source = read('primitives.tsx');
+    expect(count(source, '[@media(pointer:coarse)]:min-h-11')).toBeGreaterThanOrEqual(
+      PRIMITIVES_MIN_H_11,
+    );
+    expect(source).toContain('[@media(pointer:coarse)]:h-11');
+  });
+});

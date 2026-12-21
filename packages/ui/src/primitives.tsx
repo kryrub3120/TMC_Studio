@@ -229,7 +229,7 @@ export const ColorSwatchRow: React.FC<ColorSwatchRowProps> = ({
           aria-pressed={selected}
           onClick={() => onChange(c)}
           style={{ width: size, height: size, backgroundColor: c }}
-          className={`rounded-md border border-border transition-transform hover:scale-105 ${
+          className={`rounded-md border border-border transition-transform hover:scale-105 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:!h-11 [@media(pointer:coarse)]:!w-11 ${
             selected ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface' : ''
           }`}
         />
@@ -273,7 +273,7 @@ export function SegmentedControl<T extends string>({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(opt.value)}
-            className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+            className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 [@media(pointer:coarse)]:min-h-11 rounded-md text-xs font-medium transition-colors ${
               active ? 'bg-surface text-text shadow-sm' : 'text-muted hover:text-text'
             }`}
           >

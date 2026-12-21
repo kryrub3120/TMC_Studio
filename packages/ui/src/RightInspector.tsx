@@ -412,7 +412,7 @@ const PropsTab: React.FC<{
             setShowCoordinates(next);
             try { localStorage.setItem('inspector_showCoordinates', String(next)); } catch {}
           }}
-          className="p-1 rounded hover:bg-surface2 transition-colors text-muted hover:text-text"
+          className="p-1 rounded hover:bg-surface2 transition-colors text-muted hover:text-text [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           title={t('inspector.showCoordinates')}
           aria-label={t('inspector.showCoordinates')}
         >
@@ -1127,7 +1127,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         <button
           key={tab.id}
           onClick={() => setActiveTab(tab.id)}
-          className={`flex-1 px-1 py-1.5 text-[11px] font-medium rounded-md transition-colors ${
+          className={`flex-1 px-1 py-1.5 text-[11px] font-medium rounded-md transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === tab.id
               ? 'bg-accent/10 text-accent'
               : 'text-muted hover:text-text hover:bg-surface2'
@@ -1157,7 +1157,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         {isOpen && (
           <button
             onClick={onToggle}
-            className="hidden md:block absolute -left-8 top-3 z-canvas w-6 h-12 rounded-l-md bg-surface border border-r-0 border-border text-muted hover:text-text transition-colors"
+            className="hidden md:block absolute -left-8 top-3 z-canvas w-6 h-12 rounded-l-md bg-surface border border-r-0 border-border text-muted hover:text-text transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             title={t('inspector.closeInspector')}
             aria-label={t('inspector.closeInspectorAria')}
           >
@@ -1173,7 +1173,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
           {isOpen && onWidthChange && (
             <div
               onMouseDown={handleResizeMouseDown}
-              className="absolute top-0 left-0 bottom-0 w-2 -translate-x-1/2 cursor-col-resize group flex items-center justify-center z-10"
+              className="absolute top-0 left-0 bottom-0 w-2 -translate-x-1/2 cursor-col-resize group flex items-center justify-center z-10 [@media(pointer:coarse)]:hidden"
               title={t('inspector.resize')}
             >
               <div className="w-1 h-10 rounded-full bg-border group-hover:bg-accent transition-colors" />
@@ -1187,7 +1187,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex-1 px-1 py-1.5 text-[11px] font-medium rounded-md transition-colors ${
+                    className={`flex-1 px-1 py-1.5 text-[11px] font-medium rounded-md transition-colors [@media(pointer:coarse)]:min-h-11 ${
                       activeTab === tab.id
                         ? 'bg-accent/10 text-accent'
                         : 'text-muted hover:text-text hover:bg-surface2'
@@ -1208,7 +1208,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
           {!isOpen && (
             <button
               onClick={onToggle}
-              className="h-full w-6 flex items-center justify-center text-muted hover:text-text transition-colors"
+              className="h-full w-6 flex items-center justify-center text-muted hover:text-text transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
               title={t('inspector.openInspector')}
               aria-label={t('inspector.openInspectorAria')}
             >
@@ -1220,7 +1220,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         {!isOpen && (
           <button
             onClick={onToggle}
-            className="absolute -left-12 top-3 z-canvas w-10 h-10 rounded-l-md bg-accent shadow-lg flex items-center justify-center text-white hover:bg-accent-hover transition-colors"
+            className="absolute -left-12 top-3 z-canvas w-10 h-10 rounded-l-md bg-accent shadow-lg flex items-center justify-center text-white hover:bg-accent-hover transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             title={t('inspector.openInspector')}
             aria-label={t('inspector.openInspectorPanelAria')}
           >
@@ -1237,7 +1237,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         {!isOpen && (
           <button
             onClick={() => setIsSheetOpen(true)}
-            className="fixed bottom-20 right-4 z-30 w-10 h-10 rounded-full bg-accent shadow-lg flex items-center justify-center text-white hover:bg-accent-hover active:scale-95 transition-all duration-fast"
+            className="fixed bottom-20 right-4 z-30 w-10 h-10 rounded-full bg-accent shadow-lg flex items-center justify-center text-white hover:bg-accent-hover active:scale-95 transition-all duration-fast [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             aria-label={t('inspector.openInspectorPanelAria')}
             title={t('inspector.inspectorTitle')}
           >
