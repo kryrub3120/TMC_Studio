@@ -30,7 +30,7 @@ describe('PricingPage Pass section', () => {
 
   it('renders the Pass card with the store link and Polish monthly price', () => {
     const html = renderPricing('pl');
-    expect(html).toContain('Korzystasz z Rondopedii lub Throwinpedii?');
+    expect(html).toContain('Korzystasz z Rondopedii, Throwinpedii lub Defensopedii?');
     expect(html).toContain('Zobacz Pass');
     expect(html).toContain('https://tacticsmadeclear.store/pl/pass/?utm_source=tmcstudio.app&amp;utm_medium=pricing');
     expect(html).toMatch(/49[\u00A0 ]zł/);
@@ -38,7 +38,7 @@ describe('PricingPage Pass section', () => {
 
   it('renders the Pass card with the store link and English monthly price', () => {
     const html = renderPricing('en');
-    expect(html).toContain('Using Rondopedia or Throwinpedia?');
+    expect(html).toContain('Using Rondopedia, Throwinpedia or Defensopedia?');
     expect(html).toContain('See the Pass');
     expect(html).toContain('https://tacticsmadeclear.store/pass/?utm_source=tmcstudio.app&amp;utm_medium=pricing');
     expect(html).toContain('$11.99');
@@ -46,7 +46,7 @@ describe('PricingPage Pass section', () => {
 
   it('renders the Spanish Pass card', () => {
     const html = renderPricing('es');
-    expect(html).toContain('¿Usas Rondopedia o Throwinpedia?');
+    expect(html).toContain('¿Usas Rondopedia, Throwinpedia o Defensopedia?');
     expect(html).toContain('Ver el Pass');
     expect(html).toContain('https://tacticsmadeclear.store/es/pass/?utm_source=tmcstudio.app&amp;utm_medium=pricing');
     expect(html).toMatch(/11,99[\u00A0 ]€/);

@@ -64,14 +64,15 @@ for (const [domain, site] of Object.entries(sites)) {
       test('homepage and hreflang', async ({ page }) => {
         await visit(page, home, language);
         if (site === 'defenceDrill') {
-          const markers = page.locator('.defence-marker');
-          await expect(markers).toHaveCount(10);
-          const separated = await markers.evaluateAll(links => {
-            const boxes = links.map(link => link.getBoundingClientRect());
-            return boxes.every((a, i) => boxes.slice(i + 1).every(b =>
-              a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top));
-          });
-          expect(separated).toBe(true);
+          const controls = page.locator('.defence-zone');
+          await expect(controls).toHaveCount(10);
+          const box = controls.and(page.locator('[data-phase="box"]'));
+          await box.click();
+          await expect(box).toHaveAttribute('aria-pressed', 'true');
+          await expect(page).toHaveURL(/phase=box/);
+          await expect(page.locator('.defence-map [data-highlight="box"]')).toBeVisible();
+          await box.click();
+          await expect(box).toHaveAttribute('aria-pressed', 'false');
         }
         for (const alternate of languages) {
           const link = page.locator(`head link[rel="alternate"][hreflang="${alternate}"]`);

@@ -30,52 +30,60 @@
   background: linear-gradient(var(--site-accent-soft), var(--color-bg));
 }
 
-/* 44 px touch target with a smaller visible disc. */
-.defence-marker {
-  position: absolute;
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  place-items: center;
-  transform: translate(-50%, -50%);
-}
-
-.defence-marker > span:first-child {
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
-  border: 2px solid #fff;
-  border-radius: 999px;
-  color: #fff;
-  background: #6529d9;
-  font-weight: 800;
-}
-
-.defence-marker:hover > span:first-child {
-  color: #101d26;
-  background: #fff;
-}
-
-.defence-marker:focus-visible {
-  outline-color: #fff;
-  outline-offset: -4px;
-}
-
-/* Netlify allows stylesheets only. Keep positions tied to the phase, independent of list order. */
+/* Touch targets follow the thirds and the penalty area of the 200 × 124 SVG. */
 .defence-map { container-type: inline-size; }
-.defence-marker[data-phase="goal_kick"] { left: 90%; top: 50%; }
-.defence-marker[data-phase="high"] { left: 75%; top: 50%; }
-.defence-marker[data-phase="middle_to_high"] { left: 62%; top: 79%; }
-.defence-marker[data-phase="middle"] { left: 50%; top: 50%; }
-.defence-marker[data-phase="low_to_middle"] { left: 37%; top: 79%; }
-.defence-marker[data-phase="low"] { left: 25%; top: 50%; }
-.defence-marker[data-phase="box"] { left: 12.5%; top: 30%; }
-.defence-marker[data-phase="transition"] { left: 62%; top: 20%; }
-.defence-marker[data-phase="individual"] { left: 37%; top: 20%; }
-.defence-marker[data-phase="goalkeeper"] { left: 8%; top: 60%; }
+.defence-zone { font-weight: 700; }
+.defence-map .defence-zone {
+  position: absolute;
+  inset-block: 0;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  width: 34.5%;
+  padding: 0 0 3%;
+  color: #fff;
+  background: linear-gradient(transparent 62%, rgb(5 26 17 / .82));
+  font-size: clamp(.8rem, 3.8cqw, 1.125rem);
+}
+.defence-map [data-phase="low"] { left: 0; }
+.defence-map [data-phase="middle"] { left: 34.5%; width: 31%; }
+.defence-map [data-phase="high"] { right: 0; }
+.defence-map [data-phase="box"] {
+  left: 3%;
+  top: 29%;
+  height: 42%;
+  width: 13%;
+  min-width: 38px;
+  padding: 0;
+  align-items: center;
+  background: rgb(5 26 17 / .44);
+  font-size: clamp(.75rem, 3cqw, 1rem);
+  line-height: 1.1;
+  text-shadow: 0 1px 3px #000;
+}
+.defence-map .defence-zone:focus-visible { outline: 3px solid white; outline-offset: -4px; }
+.defence-map [aria-pressed="true"] span { text-decoration: underline; text-underline-offset: .22em; }
+.defence-moments button {
+  border: 1px solid var(--color-border);
+  border-radius: .75rem;
+  background: var(--color-surface);
+}
+.defence-moments button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
 
-@container (max-width: 355px) {
-  .defence-marker[data-phase="box"] { left: 10%; top: 24%; }
-  .defence-marker[data-phase="high"] { left: 73%; }
+.defence-moments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+}
+.defence-moments .defence-zone {
+  min-height: 44px;
+  padding: .5rem;
+  font-size: .8125rem;
+  line-height: 1.25;
+}
+@container (max-width: 315px) {
+  .defence-map [data-phase="box"] { min-width: 0; width: 14%; }
 }

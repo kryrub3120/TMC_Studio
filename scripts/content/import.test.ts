@@ -123,7 +123,8 @@ describe('content import', () => {
     expect(boardFilePath('content/../package.json', root)).toBeNull();
     expect(boardFilePath('scripts/content/package.json', root)).toBeNull();
     expect(boardFilePath(id, root)).toBeNull();
-    for (const [code, document] of Object.entries(sampleBoards())) {
+    const boards = sampleBoards();
+    for (const [code, document] of Object.entries(boards)) {
       const file = await readBoardFile(join(root, `content/samples/boards/${code}.json`));
       expect(file, `${code}: run scripts/content/sample-boards.ts`).toEqual(JSON.parse(JSON.stringify(document)));
       expect(validateBoardDocument(file).ok).toBe(true);
@@ -132,6 +133,14 @@ describe('content import', () => {
       const { rows } = await readSheet(join(root, 'content/samples', name));
       expect(rows.map((row) => row.ID)).toEqual(expect.arrayContaining([expect.stringMatching(/^[RAD]-9\d\d$/)]));
       for (const row of rows) {
+        if (row.ID?.startsWith('D-')) {
+          const players = boards[row.ID].steps[0].elements.filter(element => element.type === 'player');
+          expect(players, row.ID).toHaveLength(Number(row['Liczba graczy']));
+          const sides = String(row.Format).split('v').map(side =>
+            side.split('+').reduce((total, count) => total + Number(count), 0));
+          expect(sides, row.ID).toEqual(['home', 'away'].map(team =>
+            players.filter(player => player.type === 'player' && player.team === team).length));
+        }
         expect(row['Nazwa PL']).toMatch(/^Przykład: /);
         expect(boardFilePath(Object.entries(row).find(([key]) => key.startsWith('Diagram'))?.[1] ?? '', root)).not.toBeNull();
       }

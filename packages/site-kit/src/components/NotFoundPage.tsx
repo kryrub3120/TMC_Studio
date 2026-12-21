@@ -1,3 +1,4 @@
+import { premiumUrl } from '../libraries';
 import { pathForLanguage, pathForRoute } from '../routes';
 import type { SiteConfig, SiteLanguage } from '../types';
 import { SiteChrome } from './SiteChrome';
@@ -22,8 +23,8 @@ export function NotFoundPage({ site, language }: NotFoundPageProps) {
   const nav = site.copy[language].nav;
   const home = pathForLanguage(language);
   const library = site.library === 'rondo' ? pathForRoute(language, { name: 'rondos' }) : home;
-  const premium = site.copy[language].pricing && pathForRoute(language, { name: 'premium' });
-  const sibling = site.id === 'rondopedia' ? 'https://throwinpedia.com/' : 'https://rondopedia.com/';
+  const premium = site.library || site.copy[language].pricing ? premiumUrl(site, language) : undefined;
+  const sibling = (site.id === 'rondopedia' ? 'https://throwinpedia.com' : 'https://rondopedia.com') + home;
 
   return (
     <SiteChrome site={site} language={language} route={{ name: 'notFound' }}>
@@ -57,7 +58,7 @@ export function NotFoundPage({ site, language }: NotFoundPageProps) {
         <h2 className="mt-10 text-xl font-bold">{copy.suggestionsTitle}</h2>
         <ul className="mt-3 grid gap-3 sm:grid-cols-3">
           <Suggestion href={home} title={copy.suggestionHome} body={nav.home} />
-          <Suggestion href={library} title={nav.library} body={site.copy[language].tagline} />
+          <Suggestion href={site.library === 'defence' ? home + '#results' : library} title={nav.library} body={site.copy[language].tagline} />
           {premium && <Suggestion href={premium} title={copy.suggestionPremium} body={nav.seePremium} />}
         </ul>
         <p className="mt-6 text-sm text-muted">

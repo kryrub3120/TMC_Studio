@@ -18,7 +18,7 @@ export const homeCopy = {
     intro: 'Defending drills sorted by where and when you defend: from the opponent’s goal kick to your own box. Pick a section on the pitch.',
     search: 'Search', searchHint: 'Pressing, 1v1…',
     mapTitle: 'Where do you want to defend?', direction: 'Your goal is on the left',
-    mapHint: 'Pick a number to open the section. The same numbers are in the list below.',
+    clearPhase: 'All zones', mapHint: 'Select a zone or situation to filter drills. Select it again to clear.',
     phases: 'Sections', phasesTitle: 'Ten sections of defending', fieldPhases: 'From the opponent’s goal to yours', rolePhases: 'Transition and roles',
     drills: 'Drills', plan: 'Training plan', blog: 'Blog', premium: 'Premium',
     goal: 'Goal', unit: 'Who is training', latest: 'Latest drills', matching: 'Matching drills', clear: 'Clear filters',
@@ -39,7 +39,7 @@ export const homeCopy = {
     intro: 'Ćwiczenia obronne ułożone według tego, gdzie i kiedy bronisz: od rzutu od bramki rywala po własne pole karne. Wybierz dział na boisku.',
     search: 'Szukaj', searchHint: 'Pressing, 1v1…',
     mapTitle: 'Gdzie chcesz bronić?', direction: 'Twoja bramka jest po lewej',
-    mapHint: 'Wybierz numer, żeby otworzyć dział. Te same numery są na liście poniżej.',
+    clearPhase: 'Wszystkie strefy', mapHint: 'Wybierz strefę lub sytuację, żeby zobaczyć ćwiczenia. Kliknij ponownie, żeby usunąć filtr.',
     phases: 'Działy', phasesTitle: 'Dziesięć działów obrony', fieldPhases: 'Od bramki rywala do własnej', rolePhases: 'Faza przejściowa i role',
     drills: 'Ćwiczenia', plan: 'Plan treningu', blog: 'Blog', premium: 'Premium',
     goal: 'Cel', unit: 'Kto trenuje', latest: 'Najnowsze ćwiczenia', matching: 'Pasujące ćwiczenia', clear: 'Wyczyść filtry',
@@ -60,7 +60,7 @@ export const homeCopy = {
     intro: 'Ejercicios defensivos ordenados según dónde y cuándo defiendes: desde el saque de meta rival hasta tu propia área. Elige una fase en el campo.',
     search: 'Buscar', searchHint: 'Presión, 1v1…',
     mapTitle: '¿Dónde quieres defender?', direction: 'Tu portería está a la izquierda',
-    mapHint: 'Elige un número para abrir la fase. Los mismos números están en la lista de abajo.',
+    clearPhase: 'Todas las zonas', mapHint: 'Elige una zona o situación para filtrar los ejercicios. Toca de nuevo para quitar el filtro.',
     phases: 'Fases', phasesTitle: 'Diez fases de la defensa', fieldPhases: 'De la portería rival a la tuya', rolePhases: 'Transición y funciones',
     drills: 'Ejercicios', plan: 'Plan de entrenamiento', blog: 'Blog', premium: 'Premium',
     goal: 'Objetivo', unit: 'Quién entrena', latest: 'Ejercicios recientes', matching: 'Ejercicios que coinciden', clear: 'Limpiar filtros',
@@ -102,7 +102,7 @@ export const phasePageCopy = {
 export const cardCopy = {
   en: {
     free: 'Free in full', premium: 'Premium', phases: 'Sections', unit: 'Who is training', format: 'Format', players: 'Players', area: 'Area',
-    time: 'Time', equipment: 'Equipment', age: 'Age', level: 'Level', signal: 'Trigger', setup: 'Starting positions',
+    time: 'Time', equipment: 'Equipment', age: 'Age', level: 'Level', innovation: 'Innovation', signal: 'Trigger', setup: 'Starting positions',
     step: 'Step', sequence: 'Step sequence', roles: 'Starting positions and roles', variants: 'Variations', easier: 'Make it easier', harder: 'Make it harder',
     safety: 'Cover', practice: 'How to train it', coaching: 'Coaching points', mistakes: 'Common mistakes',
     diagram: 'Drill diagram', previous: 'Previous step', next: 'Next step', play: 'Play steps', pause: 'Pause',
@@ -116,7 +116,7 @@ export const cardCopy = {
   },
   pl: {
     free: 'Za darmo, w całości', premium: 'Premium', phases: 'Działy', unit: 'Kto trenuje', format: 'Format', players: 'Liczba graczy', area: 'Pole gry',
-    time: 'Czas', equipment: 'Sprzęt', age: 'Wiek', level: 'Poziom', signal: 'Sygnał do działania', setup: 'Ustawienie wyjściowe',
+    time: 'Czas', equipment: 'Sprzęt', age: 'Wiek', level: 'Poziom', innovation: 'Innowacyjność', signal: 'Sygnał do działania', setup: 'Ustawienie wyjściowe',
     step: 'Krok', sequence: 'Przebieg krok po kroku', roles: 'Ustawienie wyjściowe i role', variants: 'Warianty', easier: 'Łatwiej', harder: 'Trudniej',
     safety: 'Asekuracja', practice: 'Jak to wytrenować', coaching: 'Punkty coachingowe', mistakes: 'Typowe błędy',
     diagram: 'Diagram ćwiczenia', previous: 'Poprzedni krok', next: 'Następny krok', play: 'Odtwórz kroki', pause: 'Wstrzymaj',
@@ -130,7 +130,7 @@ export const cardCopy = {
   },
   es: {
     free: 'Gratis y completo', premium: 'Premium', phases: 'Fases', unit: 'Quién entrena', format: 'Formato', players: 'Jugadores', area: 'Espacio',
-    time: 'Tiempo', equipment: 'Material', age: 'Edad', level: 'Nivel', signal: 'Señal para actuar', setup: 'Posiciones iniciales',
+    time: 'Tiempo', equipment: 'Material', age: 'Edad', level: 'Nivel', innovation: 'Innovación', signal: 'Señal para actuar', setup: 'Posiciones iniciales',
     step: 'Paso', sequence: 'Secuencia paso a paso', roles: 'Posiciones iniciales y funciones', variants: 'Variantes', easier: 'Más fácil', harder: 'Más difícil',
     safety: 'Cobertura', practice: 'Cómo entrenarlo', coaching: 'Puntos clave', mistakes: 'Errores comunes',
     diagram: 'Diagrama del ejercicio', previous: 'Paso anterior', next: 'Paso siguiente', play: 'Reproducir pasos', pause: 'Pausar',

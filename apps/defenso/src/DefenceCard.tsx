@@ -67,6 +67,7 @@ export function DefenceCard({ site, language, data }: SitePageProps & { data: un
     [copy.time, drill.text.duration_note],
     [copy.age, drill.ages.map((age) => label('age', age)).filter(Boolean).join(', ')],
     [copy.level, label('level', drill.level)],
+    [copy.innovation, label('innovation', drill.innovation)],
     [copy.equipment, drill.text.equipment],
   ];
   const locked = drill.access === 'premium' && !full;
@@ -207,7 +208,7 @@ export function DefenceCard({ site, language, data }: SitePageProps & { data: un
               <ul className="space-y-2">{drill.related.map((item) => <li key={item.code}>
                 <a href={pathForRoute(language, { name: 'defenceDrill', slug: item.slug })}
                   className="flex items-center gap-3 rounded-xl border border-border p-2 text-sm font-bold hover:bg-surface2">
-                  <span className="shrink-0 rounded-lg bg-[#267634] px-2 py-2 text-white">{item.code}</span>{item.title}
+                  <span className="shrink-0 rounded-lg bg-accent px-2 py-2 text-accent-ink">{item.code}</span>{item.title}
                 </a>
               </li>)}</ul>
             </div>}
