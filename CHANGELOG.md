@@ -66,6 +66,7 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Strony prawne** — makiety Studio i daty w języku strony (#233).
 
 ### Internal
+- **Wdrożenie TMC Studio nie buduje już stron z treścią** — błąd w Rondopedii, Throwinpedii, Defensopedii lub sklepie nie zatrzyma wydania Studio.
 - Testy obejmują menu projektów, lokalizowane odnośniki FAQ, adresy planów i import do Studio oraz licznik planów (#202, #203, #207).
 - Produkcyjny test konta Free sprawdza też zapisanie i usunięcie ronda oraz otwarcie planu meczowego (#206).
 - **Testy** — `@tmc/core` (kroki, kolory), pomocniki planu treningu, parsery arkusza, zgodność tekstów EN/PL/ES na stronach, punkt odniesienia identyfikacji i importu gościa, import w ścieżce ze spacją (#113, #127, #156, #178, #179, #181).
