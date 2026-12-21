@@ -11,6 +11,33 @@ import type {
 } from "@tmc/core";
 import { useBoardStore } from "../../store";
 
+const accessible = {
+  pl: {
+    field: "Narzędzia boiska",
+    player: "Narzędzia zawodnika",
+    smaller: "Pomniejsz zawodnika",
+    larger: "Powiększ zawodnika",
+    home: "Swoi — dodaj zawodnika",
+    away: "Rywale — dodaj zawodnika",
+  },
+  en: {
+    field: "Pitch tools",
+    player: "Player tools",
+    smaller: "Decrease player size",
+    larger: "Increase player size",
+    home: "Home — add player",
+    away: "Away — add player",
+  },
+  es: {
+    field: "Herramientas del campo",
+    player: "Herramientas del jugador",
+    smaller: "Reducir jugador",
+    larger: "Ampliar jugador",
+    home: "Local — añadir jugador",
+    away: "Rival — añadir jugador",
+  },
+};
+
 const labels = {
   pl: [
     "Ruch",
@@ -146,6 +173,7 @@ export function TouchTools({
 }: Props) {
   const { language } = useTranslation();
   const l = labels[language];
+  const names = accessible[language];
   const [more, setMore] = useState(extended && !!player);
   const [ink, setInk] = useState(false);
   const [equipment, setEquipment] = useState(false);
@@ -156,11 +184,17 @@ export function TouchTools({
   const board = useBoardStore.getState();
   const x = origin.x * scale + pan.x,
     y = origin.y * scale + pan.y;
-  const button = (label: string, action: () => void, id?: string) => (
+  const button = (
+    label: string,
+    action: () => void,
+    id?: string,
+    name?: string,
+  ) => (
     <button
       type="button"
       key={label}
       data-testid={id}
+      aria-label={name}
       className="min-h-[44px] min-w-[44px] grow shrink-0 whitespace-nowrap rounded-lg bg-white/10 px-2 active:bg-white/30"
       onClick={action}
     >
@@ -204,6 +238,8 @@ export function TouchTools({
     return (
       <div
         data-testid="touch-draw"
+        role="group"
+        aria-label={l[14]}
         className="absolute inset-0 z-30 touch-none"
         onPointerDown={(e) => {
           if (!e.isPrimary) {
@@ -279,6 +315,11 @@ export function TouchTools({
   return (
     <div
       data-testid="touch-tools"
+      role="group"
+      aria-label={equipment ? l[24] : player ? names.player : names.field}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") close();
+      }}
       className="absolute z-30 flex flex-wrap gap-1 overflow-auto rounded-xl bg-slate-950 p-1 text-sm text-white shadow-xl"
       style={{
         width: w,
@@ -290,8 +331,18 @@ export function TouchTools({
       {player ? (
         more ? (
           <>
-            {button("−", () => board.resizeSelected(0.9))}
-            {button("+", () => board.resizeSelected(1.1))}
+            {button(
+              "−",
+              () => board.resizeSelected(0.9),
+              undefined,
+              names.smaller,
+            )}
+            {button(
+              "+",
+              () => board.resizeSelected(1.1),
+              undefined,
+              names.larger,
+            )}
             {button(l[4], () => board.setPlayerOrientation([player.id], 45))}
             {button(l[5], board.duplicateSelected)}
             <form
@@ -378,8 +429,14 @@ export function TouchTools({
             l[8],
             () => place(() => board.addPlayerAtCursor("home")),
             "touch-home",
+            names.home,
           )}
-          {button(l[9], () => place(() => board.addPlayerAtCursor("away")))}
+          {button(
+            l[9],
+            () => place(() => board.addPlayerAtCursor("away")),
+            undefined,
+            names.away,
+          )}
           {button(l[10], () => place(board.addBallAtCursor))}
           {button(l[11], () => place(() => board.addZoneAtCursor()))}
           {button(l[22], () => place(() => board.addZoneAtCursor("ellipse")))}
