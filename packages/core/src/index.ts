@@ -22,3 +22,6 @@ export * from './colorUtils.js';
 
 // Validation before cloud save
 export * from './validation.js';
+
+// Formation transitions (animation)
+export * from './formationTransition.js';
