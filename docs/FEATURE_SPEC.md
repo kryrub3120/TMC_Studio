@@ -273,17 +273,12 @@ Located in Inspector → Props panel (when player selected) → Orientation Sett
 2. Global `showArms: true`
 3. Zoom level ≥ `zoomThreshold` (default 40%)
 
-**Visual style:**
-- **Core stroke:** rgba(0, 0, 0, 0.70), 6px width
-- **Highlight stroke:** rgba(255, 255, 255, 0.18), 3px width
-- **Shoulder positions:**
-  - Forward shoulder: radius × 0.22 from center
-  - Side offset: radius × 0.52
-- **Arm length:** radius × 0.30
-- **Angle:** Extends from shoulders in orientation direction
+**Visual style** (`armShape` in `packages/core/src/playerArms.ts`, shared with `board-svg`):
+- Two bent, tapering arms held wide open, in the shirt colour with the body's outline
+- White hands, radius × 0.19, at radius × 0.86 forward and × 1.7 to the side
 - **listening:** false (no hit area - arms are visual only)
 
-**Z-order:** Rendered ABOVE body, BELOW number (see §11)
+**Z-order:** Rendered BELOW body, so they never cover the number
 
 #### 1.2.5 Number Rotation & Flip Logic
 
@@ -1559,7 +1554,7 @@ Within a single player element (bottom to top):
 ```
 1. Vision cone (if enabled)
 2. Player body (circle/square/triangle/diamond)
-3. Arms (if orientation enabled and zoom ≥ threshold)
+3. Arms (if orientation enabled and zoom ≥ threshold), below the body
 4. Number text (if has number)
 5. Rotation hit zone (transparent, listening for ALT+drag)
 ```
