@@ -49,6 +49,7 @@ export interface UseProjectsControllerParams {
   isDrawerOpen: boolean;
   onOpenLimitModal: (type: 'guest-project' | 'free-project', current: number, max: number, content?: ProjectImport) => void;
   onCloseDrawer: () => void;
+  onDrillBoardReady: () => void;
 }
 
 export interface ProjectsController {
@@ -89,7 +90,7 @@ export interface ProjectsController {
  * Hook that provides project and folder management
  */
 export function useProjectsController(params: UseProjectsControllerParams): ProjectsController {
-  const { isDrawerOpen, onOpenLimitModal, onCloseDrawer } = params;
+  const { isDrawerOpen, onOpenLimitModal, onCloseDrawer, onDrillBoardReady } = params;
   const { t } = useTranslation();
   
   const [folders, setFolders] = useState<ProjectFolder[]>([]);
@@ -291,6 +292,10 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       historyIndex: sourceBoard ? 0 : state.historyIndex,
       currentStepIndex: 0,
     }));
+    // Only switch views once the drill has passed the project limit and save checks.
+    if (content?.request.kind === 'drill' && seed?.type === 'exercise' && seed.board) {
+      onDrillBoardReady();
+    }
     showToast(t('projectToast.created'));
     
     // Auto-save to cloud if authenticated
@@ -337,6 +342,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     fetchCloudProjects,
     onCloseDrawer,
     onOpenLimitModal,
+    onDrillBoardReady,
     t,
   ]);
 

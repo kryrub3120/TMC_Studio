@@ -22,6 +22,10 @@ export interface ZoomWidgetProps {
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 2;
 
+/** Touch targets on coarse pointers (phones/tablets): at least 44px, desktop unchanged */
+const COARSE_TOUCH_TARGET =
+  '[@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11';
+
 /** Minus icon */
 const MinusIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -81,14 +85,14 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
     : 'bg-accent';
 
   return (
-    <div className="absolute bottom-4 right-4 z-20 flex items-center gap-1 px-1 py-1 bg-surface/95 backdrop-blur-md border border-border rounded-lg shadow-md">
+    <div data-testid="zoom-widget" className="absolute bottom-4 right-4 z-20 flex items-center gap-1 px-1 py-1 bg-surface/95 backdrop-blur-md border border-border rounded-lg shadow-md">
       {/* Zoom Out */}
       <button
         onClick={onZoomOut}
         disabled={locked || isAtMin}
         title={t('zoom.out')}
         aria-label={t('zoom.outAria')}
-        className={`p-1.5 rounded-md transition-colors duration-fast ${
+        className={`inline-flex shrink-0 items-center justify-center p-1.5 rounded-md transition-colors duration-fast ${COARSE_TOUCH_TARGET} ${
           locked || isAtMin
             ? 'text-muted/50 cursor-not-allowed'
             : 'text-muted hover:text-text hover:bg-surface2'
@@ -120,7 +124,7 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
         disabled={locked || isAtMax}
         title={t('zoom.in')}
         aria-label={t('zoom.inAria')}
-        className={`p-1.5 rounded-md transition-colors duration-fast ${
+        className={`inline-flex shrink-0 items-center justify-center p-1.5 rounded-md transition-colors duration-fast ${COARSE_TOUCH_TARGET} ${
           locked || isAtMax
             ? 'text-muted/50 cursor-not-allowed'
             : 'text-muted hover:text-text hover:bg-surface2'
@@ -139,7 +143,7 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
           title={locked ? t('zoom.unlock') : t('zoom.lock')}
           aria-label={locked ? t('zoom.unlockAria') : t('zoom.lockAria')}
           aria-pressed={locked}
-          className={`p-1.5 rounded-md transition-colors duration-fast focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          className={`inline-flex shrink-0 items-center justify-center p-1.5 rounded-md transition-colors duration-fast focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${COARSE_TOUCH_TARGET} ${
             locked
               ? 'text-accent bg-accent/10'
               : 'text-muted hover:text-text hover:bg-surface2'
@@ -155,7 +159,7 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
         disabled={locked || isAtFit}
         title={t('zoom.fitTitle')}
         aria-label={t('zoom.fitAria')}
-        className={`px-2 py-1 text-xs font-medium rounded-md transition-colors duration-fast ${
+        className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap px-2 py-1 text-xs font-medium rounded-md transition-colors duration-fast ${COARSE_TOUCH_TARGET} ${
           locked || isAtFit
             ? 'text-muted/50 cursor-not-allowed'
             : isAtFit

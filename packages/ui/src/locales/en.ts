@@ -104,6 +104,11 @@ export const en = {
         "teamPlan": "Team plan",
         "savings": "Save {{amount}}{{period}}",
         "cta": "Go Team"
+    },
+    "pass": {
+        "title": "Using Rondopedia or Throwinpedia?",
+        "body": "The Pass bundles TMC Studio Pro and both Premium libraries in one subscription, from {{price}} / month.",
+        "cta": "See the Pass"
     }
 },
   landing: {
@@ -1021,6 +1026,7 @@ export const en = {
       perMonth: '/mo',
       perYear: '/yr',
       yearlyHint: '2 months free',
+      savePercent: 'Save {{percent}}%',
     },
     processing: 'Processing…',
     signInHint: 'Sign in with Google or email',
@@ -1032,8 +1038,8 @@ export const en = {
     plans: {
       free: {
         name: 'Free',
-        price: 'Included',
-        period: ' after sign-in',
+        price: '$0',
+        period: ' with a free account',
         microcopy: 'This is the default plan after login',
         features: '3 graphics, exercises and session plans each|Cloud sync & backup|PNG export|Organize with folders',
         cta: 'Continue for free',

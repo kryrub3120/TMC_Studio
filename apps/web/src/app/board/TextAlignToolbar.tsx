@@ -61,6 +61,11 @@ const ItalicIcon = () => (
 const ALIGN_ORDER: TextAlign[] = ['left', 'center', 'right', 'justify'];
 const TOOLBAR_GAP_PX = 14;
 
+// Touch devices (coarse pointer) get 44px alignment buttons for a comfortable
+// tap target; mouse/trackpad keeps the compact desktop size.
+const ALIGN_TOUCH_CLASSES =
+  '[@media(pointer:coarse)]:inline-flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:p-0';
+
 export function TextAlignToolbar({
   visible,
   style,
@@ -81,15 +86,15 @@ export function TextAlignToolbar({
   // stable without a portal.
   return (
     <div
-      className="fixed z-floating pointer-events-auto animate-fade-in"
-      style={{ left: style.left, top: style.top, transform: `translate(-50%, calc(-100% - ${TOOLBAR_GAP_PX}px))` }}
+      className="fixed z-floating pointer-events-auto animate-fade-in [@media(pointer:coarse)]:w-max [@media(pointer:coarse)]:[--edge:150px] [@media(pointer:coarse)]:[--top:70px]"
+      style={{ left: `clamp(var(--edge, 0px), ${style.left}px, 100vw - var(--edge, 0px))`, top: `max(var(--top, 0px), ${style.top}px)`, transform: `translate(-50%, calc(-100% - ${TOOLBAR_GAP_PX}px))` }}
     >
       <div className="flex items-center gap-0.5 px-1 py-0.5 bg-surface/95 backdrop-blur-md border border-border rounded-lg shadow-lg">
         <button
           type="button"
           onClick={onToggleBold}
           title={t('textEdit.bold')}
-          className={`p-1.5 rounded-md transition-colors ${
+          className={`p-1.5 rounded-md transition-colors ${ALIGN_TOUCH_CLASSES} ${
             bold ? 'text-accent bg-surface2' : 'text-muted hover:text-text hover:bg-surface2'
           }`}
         >
@@ -99,7 +104,7 @@ export function TextAlignToolbar({
           type="button"
           onClick={onToggleItalic}
           title={t('textEdit.italic')}
-          className={`p-1.5 rounded-md transition-colors ${
+          className={`p-1.5 rounded-md transition-colors ${ALIGN_TOUCH_CLASSES} ${
             italic ? 'text-accent bg-surface2' : 'text-muted hover:text-text hover:bg-surface2'
           }`}
         >
@@ -114,7 +119,7 @@ export function TextAlignToolbar({
             type="button"
             onClick={() => onSetAlign(a)}
             title={a}
-            className={`p-1.5 rounded-md transition-colors ${
+            className={`p-1.5 rounded-md transition-colors ${ALIGN_TOUCH_CLASSES} ${
               align === a
                 ? 'text-accent bg-surface2'
                 : 'text-muted hover:text-text hover:bg-surface2'

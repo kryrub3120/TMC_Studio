@@ -37,20 +37,6 @@ function HeroArt({ language }: { language: SiteLanguage }) {
   );
 }
 
-function NewsletterForm({ language }: { language: SiteLanguage }) {
-  const copy = storeCopy[language];
-  const id = 'newsletter-email';
-  return (
-    <form className="store-waiting">
-      <label className="sr-only" htmlFor={id}>{copy.email}</label>
-      <input id={id} type="email" placeholder={copy.email} disabled />
-      <button type="button" className="kit-button kit-button-dark" disabled>
-        {copy.subscribe} · {copy.soon}
-      </button>
-    </form>
-  );
-}
-
 export function StoreHome({ site, language }: SitePageProps) {
   const copy = storeCopy[language];
   const about = aboutCopy[language];
@@ -190,13 +176,6 @@ export function StoreHome({ site, language }: SitePageProps) {
               return <li key={club}><time>{date}</time><h3>{club}</h3><p>{about.jobs[index]}</p></li>;
             })}
           </ol>
-        </div>
-      </section>
-
-      <section className="store-newsletter">
-        <div className="site-container store-ebook-grid">
-          <div><h2 className="kit-display">{copy.newsletterTitle}</h2><p>{copy.newsletterIntro}</p></div>
-          <NewsletterForm language={language} />
         </div>
       </section>
     </StoreFrame>

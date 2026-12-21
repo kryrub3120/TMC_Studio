@@ -106,6 +106,11 @@ export const es: Dictionary = {
         "teamPlan": "Plan Team",
         "savings": "Ahorra {{amount}}{{period}}",
         "cta": "Elegir Team"
+    },
+    "pass": {
+        "title": "¿Usas Rondopedia o Throwinpedia?",
+        "body": "El Pass reúne TMC Studio Pro y las dos bibliotecas Premium en una suscripción, desde {{price}} / mes.",
+        "cta": "Ver el Pass"
     }
 },
   landing: {
@@ -825,6 +830,7 @@ export const es: Dictionary = {
       perMonth: '/mes',
       perYear: '/año',
       yearlyHint: '2 meses gratis',
+      savePercent: 'Ahorra {{percent}}%',
     },
     processing: 'Procesando…',
     signInHint: 'Inicia sesión con Google o email',
@@ -836,8 +842,8 @@ export const es: Dictionary = {
     plans: {
       free: {
         name: 'Free',
-        price: 'Incluido',
-        period: ' tras iniciar sesión',
+        price: '$0',
+        period: ' con cuenta gratuita',
         microcopy: 'Este es el plan predeterminado después del login',
         features: '3 gráficos, ejercicios y sesiones de cada tipo|Sincronización y backup en la nube|Exportación PNG|Organización con carpetas',
         cta: 'Continuar gratis',

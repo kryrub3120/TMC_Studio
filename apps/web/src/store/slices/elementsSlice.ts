@@ -218,7 +218,7 @@ export interface ElementsSlice {
   scaleSelectedEquipmentBy: (factor: number) => void;
   
   // Freehand drawing
-  finishFreehandDrawing: () => void;
+  finishFreehandDrawing: (stroke?: { points: number[]; type: 'freehand' | 'highlighter' }) => void;
   cancelFreehandDrawing: () => void;
   clearAllDrawings: () => void;
   
@@ -768,6 +768,11 @@ export const createElementsSlice: StateCreator<
     if (selectedIds.length !== 1) return;
     
     const id = selectedIds[0];
+    const current = elements.find(el => el.id === id);
+    if (!current || !isPlayerElement(current)) return;
+    // Blurring quick edit without changing the number must not consume an undo step.
+    const keys = Object.keys(updates) as (keyof PlayerElement)[];
+    if (keys.every(key => Object.is(current[key], updates[key]))) return;
     set({
       elements: elements.map((el) => {
         if (el.id === id && isPlayerElement(el)) {
@@ -1088,8 +1093,9 @@ export const createElementsSlice: StateCreator<
     get().pushHistory();
   },
   
-  finishFreehandDrawing: () => {
-    const { freehandPoints, freehandType } = get();
+  finishFreehandDrawing: (stroke) => {
+    const freehandPoints = stroke?.points ?? get().freehandPoints;
+    const freehandType = stroke?.type ?? get().freehandType;
     if (!freehandPoints || freehandPoints.length < 4 || !freehandType) {
       set({ freehandPoints: null, freehandType: null });
       return;
