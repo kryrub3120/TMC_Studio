@@ -30,6 +30,7 @@ describe('site routes', () => {
   it('tags links to TMC Studio with the referring site', () => {
     const url = new URL(tmcStudioUrl(site, 'pl'));
     expect(url.origin).toBe('https://tmcstudio.app');
+    expect(url.pathname).toBe('/board');
     expect(url.searchParams.get('utm_source')).toBe('rondopedia.com');
     expect(url.searchParams.get('utm_medium')).toBe('referral');
     expect(url.searchParams.get('utm_campaign')).toBe('drawn_in_tmc');
