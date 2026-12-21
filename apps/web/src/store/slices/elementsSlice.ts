@@ -726,7 +726,8 @@ export const createElementsSlice: StateCreator<
   },
 
   deleteSelected: () => {
-    const { selectedIds, elements } = get();
+    const { elements, isElementLocked } = get();
+    const selectedIds = get().selectedIds.filter((id) => !isElementLocked(id));
     if (selectedIds.length === 0) return;
     
     // Sprawdź czy usuwamy jakieś numerowane strzałki
@@ -735,8 +736,12 @@ export const createElementsSlice: StateCreator<
       return el && isArrowElement(el) && el.showNumber;
     });
     
+    const removed = new Set(selectedIds);
     set((state) => ({
       elements: removeElementsByIds(state.elements, selectedIds),
+      groups: state.groups.map((group) => ({
+        ...group, memberIds: group.memberIds.filter((id) => !removed.has(id)),
+      })).filter((group) => group.memberIds.length > 0),
       selectedIds: [],
     }));
     

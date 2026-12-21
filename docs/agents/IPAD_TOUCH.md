@@ -4,15 +4,15 @@ Trener ma ustawić dwóch zawodników, piłkę, podanie i ruch, poprawić kierun
 
 ## Audyt i pierwszy prototyp
 
-BoardCanvasSection otacza aktywny CanvasAdapter. Konva rozpoznaje tap i drag zawodnika. PlayerNode wywołuje edycję numeru przy podwójnym dotknięciu. Dotychczas useTouchGestures równocześnie wywoływał dopasowanie widoku już przy drugim kontakcie. Zostawiamy dopasowanie przyciskiem. Pan liczymy od początkowego środka obu palców, bo wcześniejsze dodawanie ostatniego przyrostu do pozycji początkowej gubiło część ruchu.
+BoardCanvasSection otacza aktywny CanvasAdapter. Konva rozpoznaje tap i drag zawodnika. PlayerNode otwiera szybką edycję numeru tylko przy dwukliku myszą. Dotychczas useTouchGestures równocześnie wywoływał dopasowanie widoku już przy drugim kontakcie. Zostawiamy dopasowanie przyciskiem. Pan liczymy od początkowego środka obu palców, bo wcześniejsze dodawanie ostatniego przyrostu do pozycji początkowej gubiło część ruchu.
 
-Wybraliśmy pływający pasek z podpisami PL/EN/ES. Pozwala odczytać znaczenie strzałek przed użyciem i przenieść całość nad zawodnika przy dolnej krawędzi. Przyciski mają co najmniej 44 × 44 px. Wybór zależy od faktycznego dotyku, więc mysz na hybrydzie zachowuje dotychczasowe sterowanie.
+Po teście na iPadzie menu zawodnika układa się w koło z ikonami i podpisami w PL, EN i ES. Przy krawędzi te same przyciski trafiają do dwóch rzędów. Czerwony kosz usuwa zaznaczenie jednym stuknięciem. Po zaznaczeniu ramką widać go u góry boiska wraz z liczbą elementów do usunięcia. Elementy zablokowane zostają. Jedno cofnięcie przywraca usunięte elementy.
 
-| Gest | Pierwsza wersja |
+| Gest | Działanie |
 | --- | --- |
-| Stuknięcie zawodnika | Zaznaczenie i pasek. Więcej otwiera rozmiar, obrót, nazwę, numer, kolor, kopię i usuwanie. |
+| Stuknięcie zawodnika | Menu kołowe z typami strzałek, skalą, kopią, koszem i przyciskiem „Więcej”. |
 | Przytrzymanie przez 500 ms i puszczenie | Więcej na zawodniku lub menu na trawie. Ruch ponad 10 px anuluje otwarcie. |
-| Dwa stuknięcia zawodnika | Dotychczasowa edycja numeru. |
+| Dwa stuknięcia zawodnika | Menu bez otwierania klawiatury, również w trybie skupienia. Numer zmienisz przez „Więcej”. |
 | Dwa stuknięcia wolnego boiska | Do 320 ms i 24 px. Obie drużyny, piłka, prostokąt, elipsa, tekst, pachołek, podanie i tryb rysowania. |
 | Przeciągnięcie zawodnika | Dotychczasowy ruch Konva. |
 | Ruch, podanie, prowadzenie albo łuk | Początek w środku zawodnika. Przeciągnij lub wskaż cel. Łuk jest podaniem z punktem kontrolnym. Po zatwierdzeniu strzałka jest zaznaczona. |
@@ -39,3 +39,5 @@ Wybraliśmy pływający pasek z podpisami PL/EN/ES. Pozwala odczytać znaczenie 
 | **P1** | Uchwyty zmiany rozmiaru dolnego paska i inspectora mają 8 px grubości, reagują tylko na mysz (`onMouseDown` + `mousemove`) i sygnalizują się wyłącznie przez `group-hover`. Na iPadzie nie da się nimi wygodnie zmienić rozmiaru. | `packages/ui/src/SmartBottomBar.tsx:300-333,343-352`; `packages/ui/src/RightInspector.tsx:1042-1074,1172-1181` |
 | **P1** | Podstawowe kontrolki pływające (zoom, wyrównanie tekstu, menu górne, zwijanie inspectora) mają 24–32 px; inspector na iPadzie (≥768 px) używa wersji desktopowej, więc problem dotyczy też tabletu, nie tylko telefonu. | `ZoomWidget.tsx:86-167`, `TextAlignToolbar.tsx:88-125`, `TopBar.tsx:333-344,910-923,1158-1166`, `RightInspector.tsx:1155-1166` |
 | **P2** | Wnętrze inspectora jest zbudowane z kompaktowych kontrolek: zakładki ~25 px, wiersze akcji 36 px, suwaki 6 px, próbki kolorów 22 px, przełączniki 40 × 24 px, segmented control ~28 px. | `RightInspector.tsx:281-310,367-378,590-608,646-657,821-842,858-871,929-964,1125-1139,1185-1199`; `primitives.tsx:25-55,112-132,190-201,225-235,255-285` |
+
+Na tablecie przycisk Focus ukrywa panele i blokuje przesuwanie oraz powiększanie boiska. Obiekty i rysowanie pozostają aktywne. Odblokuj przywraca menu i wcześniejszy stan blokady.

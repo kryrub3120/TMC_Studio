@@ -66,6 +66,7 @@ export function BoardPage(props: BoardPageProps) {
 
   // State hook
   const state = useBoardPageState(props);
+  const touchFocus = state.focusMode && hasCoarsePointer();
 
   // Board (pitch) selection from the TopBar dropdown. Switching a board resets
   // the drawing — confirm first, but only when there are elements to lose.
@@ -529,7 +530,7 @@ export function BoardPage(props: BoardPageProps) {
 
           {/* Help Sidebar (Sprint E) */}
           <HelpSidebar
-            isOpen={state.helpSidebarOpen}
+            isOpen={!touchFocus && state.helpSidebarOpen}
             onClose={() => state.setHelpSidebarOpen(false)}
             onZoomFit={state.zoomFit}
             onToggleFocus={state.toggleFocusMode}
@@ -556,14 +557,14 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {/* Zoom Widget */}
-          <ZoomWidget
+          {!touchFocus && <ZoomWidget
             zoom={state.zoom}
             locked={state.viewportLocked}
             onZoomIn={state.zoomIn}
             onZoomOut={state.zoomOut}
             onZoomFit={state.zoomFit}
             onToggleLock={() => state.toggleViewportLock?.()}
-          />
+          />}
 
           {/* Edit overlays (text + player number) */}
           <BoardEditOverlays
@@ -676,6 +677,7 @@ export function BoardPage(props: BoardPageProps) {
         )}
       </div>
 
+      {!touchFocus && <>
       {/* Squad Bench — pełnowymiarowy pasek w normalnym flow, tuż nad animacją.
           Bierze tylko tyle wysokości, ile ma treści (cienki gdy zwinięty), więc
           obszar roboczy (wiersz flex-1) automatycznie się do niego dokleja —
@@ -736,6 +738,7 @@ export function BoardPage(props: BoardPageProps) {
         onNavigate={onNavigateFooter}
       />
 
+      </>}
       {/* Command Palette */}
       <CommandPaletteModal
         isOpen={state.commandPaletteOpen}

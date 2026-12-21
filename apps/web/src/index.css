@@ -18,6 +18,7 @@
 }
 
 .board-page {
+  height: 100dvh;
   font-family: 'Inter Variable', 'Inter', 'Board Inter Fallback', system-ui, sans-serif;
 }
 

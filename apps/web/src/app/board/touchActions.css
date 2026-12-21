@@ -1,0 +1,102 @@
+.player-wheel {
+  position: absolute;
+  z-index: 30;
+  width: 276px;
+  height: 276px;
+  pointer-events: none;
+  border-radius: 50%;
+  color: #f8fafc;
+  background: radial-gradient(
+    circle closest-side,
+    transparent 43px,
+    #92f8d2 44px,
+    #102134fa 45px,
+    #081422fa 98%,
+    #657789 99%,
+    transparent 100%
+  );
+  filter: drop-shadow(0 5px 10px #02061760);
+}
+.player-wheel > button:not(.touch-trash) {
+  position: absolute;
+  pointer-events: auto;
+  width: 68px;
+  height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  border-radius: 24px;
+  touch-action: manipulation;
+}
+.player-wheel > button:not(.touch-trash) span {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #22354a;
+  box-shadow: inset 0 0 0 1px #ffffff26;
+}
+.player-wheel > button:nth-child(-n + 4) span {
+  color: #69efc4;
+  background: #123e42;
+}
+.player-wheel > button:not(.touch-trash):active span {
+  background: #087c68;
+  color: white;
+}
+.touch-trash {
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  border-radius: 50%;
+  background: #d32b49;
+  color: white;
+  box-shadow:
+    0 3px 9px #18010b52,
+    inset 0 0 0 1px #ffffff60;
+}
+.touch-trash:active {
+  background: #a31232;
+}
+.touch-trash span {
+  position: absolute;
+  right: -8px;
+  top: -4px;
+  border-radius: 20px;
+  padding: 2px 6px;
+  font: bold 13px/18px system-ui;
+  color: #9c0a23;
+  background: white;
+}
+.player-wheel:not(.compact) .touch-trash {
+  position: absolute;
+  left: 112px;
+  top: 210px;
+}
+.player-wheel.compact {
+  width: min(280px, calc(100% - 8px));
+  height: 144px;
+  max-height: calc(100% - 8px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  place-items: center;
+  padding: 4px;
+  background: #081422fa;
+  border-radius: 32px;
+  pointer-events: auto;
+  overflow: auto;
+}
+.player-wheel.compact > button:not(.touch-trash) {
+  position: static;
+}
