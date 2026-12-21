@@ -1,0 +1,455 @@
+/* TMC Admin — card preview. Plain CSS, tokens with light fallbacks so it works without the site shell. */
+.adm-preview {
+  --adm-surface: var(--color-surface, #ffffff);
+  --adm-surface2: var(--color-surface2, #f1f4fa);
+  --adm-border: var(--color-border, #d7dfea);
+  --adm-text: var(--color-text, #0b1220);
+  --adm-muted: var(--color-muted, #516079);
+  --adm-accent-soft: var(--site-accent-soft, #ffede6);
+  color: var(--adm-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.adm-preview *,
+.adm-preview *::before,
+.adm-preview *::after {
+  box-sizing: border-box;
+}
+
+.adm-preview h1,
+.adm-preview h2,
+.adm-preview p,
+.adm-preview dl,
+.adm-preview dd,
+.adm-preview figure,
+.adm-preview ol,
+.adm-preview ul {
+  margin: 0;
+}
+
+.adm-preview__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+}
+
+.adm-preview__main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.adm-preview__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.adm-preview__tag {
+  border-radius: 0.375rem;
+  background: var(--adm-surface2);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.adm-preview__access {
+  border-radius: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.adm-preview__access--free {
+  background: #ecfdf5;
+  color: #064e3b;
+}
+
+.adm-preview__access--premium {
+  background: #0b1220;
+  color: #ffffff;
+}
+
+.adm-preview__title {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.adm-preview__title--empty {
+  color: var(--adm-muted);
+  font-style: italic;
+}
+
+.adm-preview__summary {
+  max-width: 65ch;
+  margin-top: 0.5rem;
+  color: var(--adm-muted);
+  font-size: 1.125rem;
+  white-space: pre-line;
+}
+
+.adm-preview__facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.adm-preview__fact {
+  min-width: 0;
+  border-radius: 0.75rem;
+  background: var(--adm-surface2);
+  padding: 0.5rem 0.75rem;
+}
+
+.adm-preview__fact dt {
+  color: var(--adm-muted);
+  font-size: 0.75rem;
+}
+
+.adm-preview__fact dd {
+  font-size: 0.875rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.adm-preview__card {
+  overflow: hidden;
+  border: 1px solid var(--adm-border);
+  border-radius: 1rem;
+  background: var(--adm-surface);
+}
+
+.adm-preview__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.adm-preview__step-button {
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--adm-surface2);
+  color: inherit;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.adm-preview__step-button--active {
+  background: #0b1220;
+  color: #ffffff;
+}
+
+.adm-preview__btn {
+  border: 1px solid var(--adm-border);
+  border-radius: 0.375rem;
+  background: var(--adm-surface);
+  color: inherit;
+  padding: 0.4rem 0.7rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.adm-preview__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.adm-preview__btn--primary {
+  border-color: transparent;
+  background: var(--color-accent, #12cfa0);
+  color: var(--color-accent-ink, #0b1220);
+}
+
+.adm-preview__slider {
+  display: flex;
+  flex: 1 1 8rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.adm-preview__slider input[type='range'] {
+  display: block;
+  width: 100%;
+  accent-color: var(--color-accent, #12cfa0);
+}
+
+.adm-preview__diagram {
+  width: 100%;
+  background: #2d8a3e;
+}
+
+.adm-preview__diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.adm-preview__diagram--empty {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  background: var(--adm-surface2);
+  color: var(--adm-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.adm-preview__caption {
+  padding: 0.75rem;
+  color: var(--adm-muted);
+  font-size: 0.875rem;
+  white-space: pre-line;
+}
+
+.adm-preview__hint {
+  padding: 0 0.75rem 0.75rem;
+  color: var(--adm-muted);
+  font-size: 0.8125rem;
+  font-style: italic;
+}
+
+.adm-preview__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0 0.5rem 0.5rem;
+  list-style: none;
+}
+
+.adm-preview__step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.adm-preview__step-row--active {
+  background: var(--adm-accent-soft);
+  font-weight: 700;
+}
+
+.adm-preview__step-number {
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  border-radius: 0.375rem;
+  background: var(--adm-surface2);
+  font-weight: 800;
+}
+
+.adm-preview__section-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.adm-preview__description-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+  color: var(--adm-muted);
+  list-style: decimal;
+}
+
+.adm-preview__notes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.adm-preview__notes {
+  border: 1px solid var(--adm-border);
+  border-radius: 1rem;
+  background: var(--adm-surface);
+  padding: 1rem;
+}
+
+.adm-preview__notes--surface {
+  background: var(--adm-surface);
+}
+
+.adm-preview__notes h2 {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.adm-preview__notes ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+  color: var(--adm-muted);
+  font-size: 0.875rem;
+  list-style: disc;
+}
+
+.adm-preview__progression {
+  border-radius: 1rem;
+  background: var(--adm-accent-soft);
+  padding: 1rem;
+}
+
+.adm-preview__progression .adm-preview__section-title {
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+}
+
+.adm-preview__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-top: 1px solid var(--adm-border);
+  padding-top: 0.75rem;
+  color: var(--adm-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.adm-preview__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.adm-preview__side-card {
+  border-radius: 1rem;
+  background: var(--adm-surface2);
+  padding: 1rem;
+}
+
+.adm-preview__side-card h2 {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.adm-preview__print {
+  max-width: 12rem;
+  margin: 0.75rem auto 0;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  padding: 0.75rem;
+  box-shadow: 0 4px 6px rgb(11 18 32 / 12%);
+}
+
+.adm-preview__print-title {
+  margin-bottom: 0.5rem;
+  color: #0b1220;
+  font-size: 0.75rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.adm-preview__print .adm-preview__diagram {
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+
+.adm-preview__print .adm-preview__diagram--empty {
+  aspect-ratio: 4 / 3;
+  font-size: 0.625rem;
+}
+
+.adm-preview--empty {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+}
+
+.adm-preview__empty {
+  width: 100%;
+  border: 1px dashed var(--adm-border);
+  border-radius: 1rem;
+  background: var(--adm-surface2);
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.adm-preview__empty h2 {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.adm-preview__empty p {
+  margin-top: 0.5rem;
+  color: var(--adm-muted);
+  font-size: 0.875rem;
+}
+
+.adm-preview button:focus-visible,
+.adm-preview input:focus-visible {
+  outline: 2px solid var(--color-accent, #12cfa0);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1023px) {
+  .adm-preview__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .adm-preview__title {
+    font-size: 1.875rem;
+  }
+
+  .adm-preview__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .adm-preview__notes-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .adm-preview__title {
+    font-size: 1.625rem;
+  }
+
+  .adm-preview__summary {
+    font-size: 1rem;
+  }
+
+  .adm-preview__slider {
+    flex-basis: 100%;
+  }
+
+  .adm-preview__print {
+    max-width: 10rem;
+  }
+}
+
+@media print {
+  .adm-preview__controls,
+  .adm-preview__sidebar {
+    display: none;
+  }
+
+  .adm-preview__grid {
+    display: block;
+  }
+}
