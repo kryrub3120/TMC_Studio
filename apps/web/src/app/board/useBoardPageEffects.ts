@@ -96,7 +96,7 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
   const navigating = useRef(false);
   const handleStageMouseDown = useCallback(
     (e: any) => {
-      navigating.current = (e.evt.touches?.length ?? 0) > 1;
+      navigating.current = useUIStore.getState().isPlaying || (e.evt.touches?.length ?? 0) > 1;
       if (navigating.current) {
         canvasEventsController.cancelMarquee();
         const state = useBoardStore.getState();
@@ -133,7 +133,7 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
 
   const handleStageMouseMove = useCallback(
     (e: any) => {
-      if (navigating.current) return;
+      if (navigating.current || useUIStore.getState().isPlaying) return;
       const stage = e.target.getStage();
       // ✅ ETAP 1: Convert Stage screen coords → world coords via True Virtual Canvas formula.
       const { panX, panY, zoom } = getViewportTransform();
@@ -148,7 +148,7 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
 
   const handleStageMouseUp = useCallback(
     () => {
-      if (navigating.current) return;
+      if (navigating.current || useUIStore.getState().isPlaying) return;
       const handled = drawingController.handleDrawingMouseUp();
       if (handled) return;
       
@@ -159,7 +159,7 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
 
   const handleStageClick = useCallback(
     (e: Konva.KonvaEventObject<MouseEvent>) => {
-      if (navigating.current || activeTool) return;
+      if (navigating.current || activeTool || useUIStore.getState().isPlaying) return;
       if (e.evt.button === 2) return;
       
       const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform);
@@ -178,7 +178,7 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
   // Double-click: finish polygon on empty space, or switch inspector to Properties tab on element
   const handleStageDblClick = useCallback(
     (e: any) => {
-      if (navigating.current) return;
+      if (navigating.current || useUIStore.getState().isPlaying) return;
       const target = e.target;
       const stage = target.getStage();
       const isStage = target === stage;
