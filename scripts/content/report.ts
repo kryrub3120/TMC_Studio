@@ -9,12 +9,11 @@ export function renderReport(
   translations: ReadonlyMap<string, DrillTranslationFile>,
 ) {
   if (new Set(sheets.map(({ library }) => library)).size !== sheets.length) {
-    throw new Error('Podaj różne arkusze „Moje ronda” i „Moje auty”.');
+    throw new Error('Podaj różne arkusze: „Moje ronda”, „Moje auty”, „Moja obrona”.');
   }
   const lines = ['# Braki do statusu „Gotowe”'];
   for (const { library, rows } of sheets) {
-    const rondo = library === 'rondo';
-    lines.push('', rondo ? '## Moje ronda' : '## Moje auty', '',
+    lines.push('', { rondo: '## Moje ronda', throwin: '## Moje auty', defence: '## Moja obrona' }[library], '',
       '| Wiersz | ID | Do uzupełnienia lub poprawy | EN | ES |',
       '| ---: | --- | --- | --- | --- |');
     const seen = new Set<string>();
@@ -44,7 +43,7 @@ export function renderReport(
       }
       if (!row.coaching_points.length) gaps.add('Punkty coachingowe');
       if (!row.mistakes.length) gaps.add('Typowe błędy');
-      if (rondo) {
+      if (library !== 'throwin') {
         if (!row.easier.length) gaps.add('Progresja – łatwiej');
         if (!row.harder.length) gaps.add('Progresja – trudniej');
       } else if (!row.variants.length) gaps.add('Warianty / decyzje');

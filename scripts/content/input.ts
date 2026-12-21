@@ -26,9 +26,10 @@ export async function readSheet(path: string) {
         throw new Error('CSV musi mieć unikatowe nagłówki, w tym ID, Nazwa PL i Status.');
       }
       const rondo = names.includes('Opis i zasady (PL)');
-      const throwin = names.includes('Przebieg krok po kroku (PL)');
-      if (rondo === throwin) throw new Error('Użyj eksportu zakładki „Moje ronda” albo „Moje auty”.');
-      library = rondo ? 'rondo' : 'throwin';
+      const steps = names.includes('Przebieg krok po kroku (PL)');
+      if (rondo === steps) throw new Error('Użyj eksportu zakładki „Moje ronda”, „Moje auty” albo „Moja obrona”.');
+      // The defending sheet shares the step column with throw-ins; only it has sections („Dział”).
+      library = rondo ? 'rondo' : names.includes('Dział') ? 'defence' : 'throwin';
       return headers.map((header) => header || false);
     },
   }) as SheetRow[];

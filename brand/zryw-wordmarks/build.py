@@ -9,7 +9,7 @@ gs = font.getGlyphSet(); cmap = font.getBestCmap(); upem = font['head'].unitsPer
 hmtx = font['hmtx']
 
 # Bez par kerningu: stały odstęp liter jak we wzorcu ada913e.
-names = {'tactics-made-clear':'TACTICS MADE CLEAR','tmc-studio':'TMC STUDIO','rondopedia':'RONDOPEDIA','throwinpedia':'THROWINPEDIA'}
+names = {'tactics-made-clear':'TACTICS MADE CLEAR','tmc-studio':'TMC STUDIO','rondopedia':'RONDOPEDIA','throwinpedia':'THROWINPEDIA','defensopedia':'DEFENSOPEDIA'}
 TRACK = -0.012*upem  # letter-spacing -.012em like the prototype
 for slug, text in names.items():
     pen = SVGPathPen(gs); bpen = BoundsPen(gs); x = 0

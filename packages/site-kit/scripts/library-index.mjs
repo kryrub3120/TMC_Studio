@@ -4,6 +4,20 @@ import { join } from 'node:path';
 const dictionaries = {
   rondo: 'age,rondo_goal,rondo_type,level,positional,players,access',
   throwin: 'age,throwin_goal,zone,solution_type,side,throw_direction,level,access',
+  defence: 'age,defence_goal,defence_phase,defence_unit,level,access',
+};
+
+const detailColumns = {
+  rondo: 'format,players,rondo_type,positional',
+  throwin: 'zone,solution_type,players_in_action,side,throw_direction',
+  defence: 'phase,unit,format,players',
+};
+const drillDetails = {
+  rondo: ({ rondo_details: d }) => ({ format: d.format, players: d.players, type: d.rondo_type, positional: d.positional }),
+  throwin: ({ throwin_details: d }) => ({
+    zone: d.zone, side: d.side, direction: d.throw_direction, type: d.solution_type, players: d.players_in_action,
+  }),
+  defence: ({ defence_details: d }) => ({ phase: d.phase, type: d.unit, format: d.format ?? undefined, players: d.players }),
 };
 
 export async function readRows(baseUrl, key, table, params) {
@@ -25,8 +39,7 @@ export async function readRows(baseUrl, key, table, params) {
 export async function writeLibraryIndexes(dist, library, languages, env = process.env) {
   const { VITE_SUPABASE_URL: baseUrl, VITE_SUPABASE_ANON_KEY: key } = env;
   if (Boolean(baseUrl) !== Boolean(key)) throw new Error('Set both VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
-  const detail = library === 'rondo' ? 'rondo_details!inner(format,players,rondo_type,positional)'
-    : 'throwin_details!inner(zone,solution_type,players_in_action,side,throw_direction)';
+  const detail = `${library}_details!inner(${detailColumns[library]})`;
   const [rows, terms] = baseUrl ? await Promise.all([
     readRows(baseUrl, key, 'drills', {
       select: `id,code,access,age_groups,main_goal,extra_goals,sort_weight,thumb_path,level,${detail},drill_translations!inner(locale,slug,title,summary,area)`,
@@ -56,17 +69,11 @@ export async function writeLibraryIndexes(dist, library, languages, env = proces
       const thumbnail = row.thumb_path
         ? new URL(`/storage/v1/object/public/content-thumbs/${row.thumb_path.split('/').map(encodeURIComponent).join('/')}`, baseUrl).href
         : null;
-      const details = library === 'rondo' ? {
-        format: row.rondo_details.format, players: row.rondo_details.players, type: row.rondo_details.rondo_type, positional: row.rondo_details.positional,
-      } : {
-        zone: row.throwin_details.zone, side: row.throwin_details.side, direction: row.throwin_details.throw_direction,
-        type: row.throwin_details.solution_type, players: row.throwin_details.players_in_action,
-      };
       return [{
         id: row.id, code: row.code, access: row.access, ages: row.age_groups, goal: row.main_goal,
         extraGoals: row.extra_goals, level: row.level, weight: row.sort_weight, thumbnail,
         slug: text.slug, title: text.title, summary: text.summary, area: text.area,
-        ...details,
+        ...drillDetails[library](row),
       }];
     });
     indexes[language] = { drills, labels };

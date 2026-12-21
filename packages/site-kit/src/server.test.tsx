@@ -80,7 +80,7 @@ const copy: SiteCopy = {
 const login = {
   title: 'Sign in', body: 'Body', google: 'Continue with Google', divider: 'or', email: 'Email',
   emailPlaceholder: 'coach@club.com', send: 'Send link', emailSent: 'Sent', finePrint: 'Fine', consent: 'By',
-  consentAnd: 'and', back: 'Back', familyTitle: 'Family', familyDescriptions: ['R', 'T', 'S'] as const,
+  consentAnd: 'and', back: 'Back', familyTitle: 'Family', familyDescriptions: { rondo: 'R', throwin: 'T', defence: 'D', studio: 'S' },
   familyNote: 'Note', pending: 'Pending', error: 'Error', unavailable: 'Unavailable', callbackTitle: 'Callback',
   callbackError: 'Failed', signOut: 'Sign out', company: 'Company',
 };

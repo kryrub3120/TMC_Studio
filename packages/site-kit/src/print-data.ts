@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { DrillBody } from './drill-detail';
+import type { LibraryCode } from './libraries';
 import type { LibraryDrill } from './library';
 import type { SiteLanguage } from './types';
 
@@ -10,7 +11,7 @@ export interface PrintDrillData extends DrillBody {
 }
 
 export async function readPrintDrill(
-  client: SupabaseClient, drill: LibraryDrill, language: SiteLanguage, library: 'rondo' | 'throwin', signal: AbortSignal,
+  client: SupabaseClient, drill: LibraryDrill, language: SiteLanguage, library: LibraryCode, signal: AbortSignal,
 ): Promise<PrintDrillData | null> {
   const [translation, content, asset] = await Promise.all([
     client.from('drill_translations').select('equipment,duration_note')

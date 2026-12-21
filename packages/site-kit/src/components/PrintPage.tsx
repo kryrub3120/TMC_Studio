@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { accountCopy } from '../account-copy';
 import { loginPath, useSiteAuth } from '../auth';
+import { drillRoute, libraryLists, planRoute, type LibraryCode } from '../libraries';
 import { useLibraryIndex, type LibraryDrill, type LibraryIndex } from '../library';
-import { planCopy } from '../plan-copy';
+import { planCopyFor } from '../plan-copy';
 import { printCopy } from '../print-copy';
 import { printQr, readPrintDrill, type PrintDrillData } from '../print-data';
 import { pathForRoute, type SiteRoute } from '../routes';
@@ -46,10 +47,9 @@ function PrintWorkspace({ site, language, route }: SitePageProps & { route: Prin
   const drillCode = route.name === 'print' ? route.code.toUpperCase() : null;
   const planId = route.name === 'printPlan' ? route.id : null;
   const found = index.status === 'ready' && drillCode ? index.index.drills.find(({ code }) => code === drillCode) : undefined;
-  const backRoute: SiteRoute = planId && library === 'rondo' ? { name: 'trainingPlan', id: planId }
-    : planId ? { name: 'matchPlan', id: planId }
-      : found ? { name: library === 'rondo' ? 'rondo' : 'throwIn', slug: found.slug }
-        : { name: 'home' };
+  const backRoute: SiteRoute = planId ? planRoute(library, planId)
+    : found ? drillRoute(library, found.slug)
+      : { name: 'home' };
   const backPath = pathForRoute(language, backRoute);
   const destination = `https://${site.domain}${backPath}`;
 
@@ -144,8 +144,8 @@ function PrintPaper({ site, language, mode, qr, destination, record, index }: Si
             <Wordmark site={site} language={language} />
             <p>{isDrill && record.drill.code + ' · '}{site.domain}<br />{copy.page}</p>
           </header>
-          {isDrill ? <DrillSheet language={language} mode={mode} drill={record.drill} content={record.content} labels={index.labels} />
-            : <PlanSheet language={language} plan={record.plan} index={index} />}
+          {isDrill ? <DrillSheet library={site.library!} language={language} mode={mode} drill={record.drill} content={record.content} labels={index.labels} />
+            : <PlanSheet library={site.library!} language={language} plan={record.plan} index={index} />}
           <section className="print-a4-notes"><h3>{copy.notes}</h3></section>
           <footer className="print-a4-qr">
             <img src={qr} width={66} height={66} alt="" />
@@ -158,14 +158,14 @@ function PrintPaper({ site, language, mode, qr, destination, record, index }: Si
   </div>;
 }
 
-function DrillSheet({ language, mode, drill, content, labels }: {
-  language: SiteLanguage; mode: Mode; drill: LibraryDrill; content: PrintDrillData; labels: LibraryIndex['labels'];
+function DrillSheet({ library, language, mode, drill, content, labels }: {
+  library: LibraryCode; language: SiteLanguage; mode: Mode; drill: LibraryDrill; content: PrintDrillData; labels: LibraryIndex['labels'];
 }) {
   const copy = printCopy[language];
-  const isThrow = Boolean(drill.zone);
-  const goal = labels[isThrow ? 'throwin_goal' : 'rondo_goal']?.[drill.goal];
-  const type = labels[isThrow ? 'solution_type' : 'rondo_type']?.[drill.type];
-  const chips = [drill.format, drill.zone && labels.zone?.[drill.zone], type, goal].filter(Boolean);
+  const lists = libraryLists(library);
+  const goal = labels[lists.goals]?.[drill.goal];
+  const type = labels[lists.types]?.[drill.type];
+  const chips = [drill.format, drill.zone && labels.zone?.[drill.zone], drill.phase && labels.defence_phase?.[drill.phase], type, goal].filter(Boolean);
   const facts = [
     [copy.players, drill.players && String(drill.players)], [copy.area, drill.area], [copy.duration, content.duration_note],
     [copy.equipment, content.equipment], [copy.age, drill.ages.map((age) => labels.age?.[age] ?? age).join(', ')],
@@ -209,12 +209,12 @@ function DrillSheet({ language, mode, drill, content, labels }: {
   </>;
 }
 
-function PlanSheet({ language, plan, index }: { language: SiteLanguage; plan: TrainingPlan; index: LibraryIndex }) {
-  const copy = planCopy[language];
+function PlanSheet({ library, language, plan, index }: { library: LibraryCode; language: SiteLanguage; plan: TrainingPlan; index: LibraryIndex }) {
+  const copy = planCopyFor(library, language);
   const print = printCopy[language];
   const total = plan.items.reduce((sum, item) => sum + (item.minutes ?? 0), 0);
   const drills = new Map(index.drills.map((drill) => [drill.id, drill]));
-  const goal = plan.goal ? index.labels.rondo_goal?.[plan.goal] : null;
+  const goal = plan.goal ? index.labels[libraryLists(library).goals]?.[plan.goal] : null;
   const facts = [
     plan.plan_date && new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(plan.plan_date)),
     plan.age_group, plan.opponent, goal, total > 0 ? `${total} min` : null,

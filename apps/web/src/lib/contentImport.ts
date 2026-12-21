@@ -1,5 +1,5 @@
 /**
- * "Open in TMC Studio" from Rondopedia and Throwinpedia (IMPLEMENTATION_PLAN §7, task C5-6).
+ * "Open in TMC Studio" from Rondopedia, Throwinpedia and Defensopedia (IMPLEMENTATION_PLAN §7, task C5-6).
  *
  * `/import/drill/:code?lang=pl` reads the drill from the shared Supabase project and opens it as a new
  * exercise project. Row-level security decides what this session may read: free drills are public,
@@ -62,7 +62,7 @@ export interface ContentImportLabels {
 }
 
 const LANGUAGES: readonly ContentLanguage[] = ['pl', 'en', 'es'];
-const DRILL_CODE = /^[ra]-\d{3,4}$/i;
+const DRILL_CODE = /^[rad]-\d{3,4}$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PENDING_KEY = 'tmc-content-import';
 
@@ -94,6 +94,17 @@ export function parseContentImportPath(pathname: string, search: string): Conten
   const language = LANGUAGES.includes(lang as ContentLanguage) ? (lang as ContentLanguage) : 'en';
   if (match[1] === 'plan') return UUID.test(value) ? { kind: 'plan', id: value.toLowerCase(), language } : null;
   return DRILL_CODE.test(value) ? { kind: 'drill', code: value.toUpperCase(), language } : null;
+}
+
+/** Content site a request came from. Plans carry no library before they load, so the remembered site decides. */
+export function contentImportSource(request: ContentImportRequest, returnSite: string | null): { name: string; premiumHref: string } {
+  const prefix = request.language === 'en' ? '' : `/${request.language}`;
+  const rondo = { name: 'Rondopedia', premiumHref: `https://rondopedia.com${prefix}/premium/` };
+  const throwin = { name: 'Throwinpedia', premiumHref: `https://throwinpedia.com${prefix}/premium/` };
+  // Defensopedia has no price list of its own: its Premium opens with the Pass.
+  const defence = { name: 'Defensopedia', premiumHref: `https://tacticsmadeclear.store${prefix}/pass/` };
+  if (request.kind === 'plan') return returnSite === defence.name ? defence : rondo;
+  return { R: rondo, A: throwin, D: defence }[request.code[0]] ?? rondo;
 }
 
 /** How long a request waits for the sign-in (the e-mail link opens a new tab). */
@@ -143,17 +154,28 @@ export function takePendingContentImport(
 interface DrillRow {
   id: string;
   code: string;
-  library: 'rondo' | 'throwin';
+  library: 'rondo' | 'throwin' | 'defence';
   access: 'free' | 'premium';
   main_goal: string;
   extra_goals: string[] | null;
-  rondo_details: RondoDetails | RondoDetails[] | null;
-  throwin_details: ThrowinDetails | ThrowinDetails[] | null;
+  // Only the details of the drill's own library are read.
+  rondo_details?: RondoDetails | RondoDetails[] | null;
+  throwin_details?: ThrowinDetails | ThrowinDetails[] | null;
+  defence_details?: DefenceDetails | DefenceDetails[] | null;
 }
 
 interface RondoDetails {
   format: string;
   rondo_type: string;
+  players: number;
+  work_min: number | null;
+  rest_min: number | null;
+  sets: number | null;
+}
+
+interface DefenceDetails {
+  phase: string;
+  format: string | null;
   players: number;
   work_min: number | null;
   rest_min: number | null;
@@ -198,9 +220,16 @@ export interface DrillImportData {
   terms: TermRow[];
 }
 
-function one<T>(value: T | T[] | null): T | null {
-  return Array.isArray(value) ? (value[0] ?? null) : value;
+function one<T>(value: T | T[] | null | undefined): T | null {
+  return Array.isArray(value) ? (value[0] ?? null) : value ?? null;
 }
+
+/** Details table per code prefix (R-001, A-001, D-001), so one library never depends on another's table. */
+const DETAIL_COLUMNS: Record<string, string> = {
+  R: 'rondo_details(format,rondo_type,players,work_min,rest_min,sets)',
+  A: 'throwin_details(solution_type,players_in_action)',
+  D: 'defence_details(phase,format,players,work_min,rest_min,sets)',
+};
 
 export async function loadDrillImport(
   client: SupabaseClient,
@@ -208,7 +237,7 @@ export async function loadDrillImport(
 ): Promise<DrillImportData | null> {
   const drillResult = await client
     .from('drills')
-    .select('id,code,library,access,main_goal,extra_goals,rondo_details(format,rondo_type,players,work_min,rest_min,sets),throwin_details(solution_type,players_in_action)')
+    .select(`id,code,library,access,main_goal,extra_goals,${DETAIL_COLUMNS[request.code[0]]}`)
     .eq('code', request.code)
     .maybeSingle();
   if (drillResult.error) throw drillResult.error;
@@ -230,6 +259,7 @@ export async function loadDrillImport(
     ...(drill.extra_goals ?? []),
     one(drill.rondo_details)?.rondo_type,
     one(drill.throwin_details)?.solution_type,
+    one(drill.defence_details)?.phase,
   ].filter((code): code is string => Boolean(code));
 
   const [contentResult, assetResult, termsResult] = await Promise.all([
@@ -285,17 +315,19 @@ export function buildExerciseSeed(data: DrillImportData, labels: ContentImportLa
   const language = translation.locale;
   const rondo = one(drill.rondo_details);
   const throwin = one(drill.throwin_details);
-  const goalLists = drill.library === 'rondo' ? ['rondo_goal'] : ['throwin_goal'];
+  const defence = one(drill.defence_details);
+  const timed = rondo ?? defence;
+  const goalLists = [`${drill.library}_goal`];
 
-  const sets = rondo?.sets ?? null;
-  const work = rondo?.work_min ?? null;
-  const rest = rondo?.rest_min ?? null;
+  const sets = timed?.sets ?? null;
+  const work = timed?.work_min ?? null;
+  const rest = timed?.rest_min ?? null;
   const interval = sets && work ? { intervalSets: sets, intervalWorkMinutes: work, intervalRestMinutes: rest ?? 0 } : {};
   // Same formula as the exercise editor: rest only between sets.
   const durationMinutes = sets && work ? roundMinutes(sets * work + Math.max(0, sets - 1) * (rest ?? 0)) : 12;
 
-  const players = rondo
-    ? `${rondo.format} (${labels.playersCount(rondo.players)})`
+  const players = timed
+    ? timed.format ? `${timed.format} (${labels.playersCount(timed.players)})` : labels.playersCount(timed.players)
     : throwin?.players_in_action
       ? labels.playersCount(throwin.players_in_action)
       : '';
@@ -336,7 +368,9 @@ export function buildExerciseSeed(data: DrillImportData, labels: ContentImportLa
         players,
         category: rondo
           ? label(terms, ['rondo_type'], rondo.rondo_type, language)
-          : label(terms, ['solution_type'], throwin?.solution_type, language),
+          : defence
+            ? label(terms, ['defence_phase'], defence.phase, language)
+            : label(terms, ['solution_type'], throwin?.solution_type, language),
         objective: [drill.main_goal, ...(drill.extra_goals ?? [])]
           .map((code) => label(terms, goalLists, code, language))
           .filter(Boolean)
@@ -364,7 +398,7 @@ interface PlanRow {
   plan_date: string | null;
   goal: string | null;
   notes: string | null;
-  library: 'rondo' | 'throwin';
+  library: 'rondo' | 'throwin' | 'defence';
   training_plan_items: PlanItemRow[] | null;
 }
 
@@ -449,7 +483,7 @@ export function buildSessionSeed(data: PlanImportData, makeId: () => string = ()
       sessionPlanDetails: {
         // Without a date the session keeps the coach's default (tomorrow or the profile offset).
         ...(plan.plan_date ? { date: plan.plan_date } : {}),
-        objectives: plan.goal ? label(terms, ['rondo_goal', 'throwin_goal'], plan.goal, language) : '',
+        objectives: plan.goal ? label(terms, [`${plan.library}_goal`], plan.goal, language) : '',
         organizationNotes: plan.notes ?? '',
         exercises,
       },

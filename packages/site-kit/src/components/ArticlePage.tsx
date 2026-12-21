@@ -1,3 +1,4 @@
+import type { LibraryCode } from '../libraries';
 import type { ReactNode } from 'react';
 import type { SiteConfig, SiteLanguage } from '../types';
 import { pathForRoute } from '../routes';
@@ -13,7 +14,7 @@ export interface BlogDrillCard {
   summary: string;
   href: string;
   thumbnail: string | null;
-  library: 'rondo' | 'throwin';
+  library: LibraryCode;
 }
 
 export interface ArticleData {
@@ -172,7 +173,7 @@ function DrillEmbed({ drill, copy }: { drill: BlogDrillCard | undefined; copy: R
         <h2>{drill.title}</h2>
         <p>{drill.summary}</p>
         <a href={drill.href}>
-          {drill.library === 'rondo' ? copy.openDrill : copy.openThrowIn}
+          {{ rondo: copy.openDrill, throwin: copy.openThrowIn, defence: copy.openDefence }[drill.library]}
           <span aria-hidden="true">→</span>
         </a>
       </div>

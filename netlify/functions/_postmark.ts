@@ -16,7 +16,7 @@ import {
 } from './_emailTemplates';
 
 export type { EmailLanguage, EmailTemplateName };
-export type EmailSite = 'rondo' | 'throwin' | 'store' | 'tmc';
+export type EmailSite = 'rondo' | 'throwin' | 'defence' | 'store' | 'tmc';
 
 export const EMAIL_FROM_ADDRESS = 'support@tacticsmadeclear.store';
 
@@ -41,6 +41,13 @@ export const EMAIL_SITES: Record<EmailSite, SiteBrand> = {
     name: 'Throwinpedia',
     origin: 'https://throwinpedia.com',
     accent: '#2B5BFF',
+    buttonText: '#FFFFFF',
+    library: { pl: '', en: '', es: '' },
+  },
+  defence: {
+    name: 'Defensopedia',
+    origin: 'https://defensopedia.com',
+    accent: '#7A3FF2',
     buttonText: '#FFFFFF',
     library: { pl: '', en: '', es: '' },
   },
@@ -85,6 +92,7 @@ export function siteFromOrigin(origin: string | undefined): EmailSite {
   }
   if (host === 'rondopedia.com' || host.endsWith('.rondopedia.com') || host.includes('rondopedia')) return 'rondo';
   if (host === 'throwinpedia.com' || host.endsWith('.throwinpedia.com') || host.includes('throwinpedia')) return 'throwin';
+  if (host === 'defensopedia.com' || host.endsWith('.defensopedia.com') || host.includes('defensopedia')) return 'defence';
   if (host === 'tacticsmadeclear.store' || host.endsWith('.tacticsmadeclear.store') || host.includes('tmc-store')) return 'store';
   return 'tmc';
 }

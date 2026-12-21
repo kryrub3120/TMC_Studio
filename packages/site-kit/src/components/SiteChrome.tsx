@@ -1,3 +1,4 @@
+import { familyLibraries } from '../libraries';
 import { loginPath, useSiteAuth } from '../auth';
 import type { ReactNode } from 'react';
 import { pathForLanguage, pathForRoute, tmcStudioUrl, type SiteRoute } from '../routes';
@@ -64,7 +65,7 @@ export function SiteChrome({ site, language, route, children, languages = langua
     ...(nav.blog
       ? [{ label: nav.blog, href: pathForRoute(language, { name: 'blog' }), current: route.name === 'blog' || route.name === 'article' }]
       : []),
-    { label: nav.premium, href: premium, current: route.name === 'premium' },
+    ...(copy.pricing ? [{ label: nav.premium, href: premium, current: route.name === 'premium' }] : []),
   ];
 
   const groups: FooterGroup[] = [
@@ -73,8 +74,7 @@ export function SiteChrome({ site, language, route, children, languages = langua
       title: nav.family,
       links: [
         { label: 'TMC Studio', href: studioHref },
-        ...(site.domain === 'rondopedia.com' ? [] : [{ label: 'Rondopedia', href: 'https://rondopedia.com' + home }]),
-        ...(site.domain === 'throwinpedia.com' ? [] : [{ label: 'Throwinpedia', href: 'https://throwinpedia.com' + home }]),
+        ...familyLibraries(site).filter(({ id }) => id !== site.id).map(({ name, url }) => ({ label: name, href: url + home })),
         { label: nav.store, href: STORE_URL + home },
       ],
     },
@@ -100,7 +100,7 @@ export function SiteChrome({ site, language, route, children, languages = langua
         languages={languages}
         search={site.library ? {
           label: copy.notFound.searchLabel,
-          href: home + (site.library === 'rondo' ? '#rondo-search' : '#throwin-search'),
+          href: `${home}#${site.library}-search`,
         } : undefined}
         links={links}
         navigationLabel={nav.navigation}
@@ -130,7 +130,7 @@ export function SiteChrome({ site, language, route, children, languages = langua
         label={nav.navigation}
         links={menu ?? [
           { label: nav.home, href: home, icon: 'grid', current: route.name === 'home' },
-          { label: nav.premium, href: premium, icon: 'heart', current: route.name === 'premium' },
+          ...(copy.pricing ? [{ label: nav.premium, href: premium, icon: 'heart' as const, current: route.name === 'premium' }] : []),
           { label: session ? nav.account : nav.signIn, href: session ? account : login, icon: 'user', current: route.name === 'account' },
         ]}
       />

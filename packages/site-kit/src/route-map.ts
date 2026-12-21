@@ -8,6 +8,8 @@ const segments = {
   collection: ['collections/:slug/', 'kolekcje/:slug/', 'colecciones/:slug/'],
   zone: ['zones/:zone/', 'strefy/:zone/', 'zonas/:zone/'],
   throwIn: ['throw-ins/:slug/', 'auty/:slug/', 'saques/:slug/'],
+  phase: ['phases/:phase/', 'dzialy/:phase/', 'fases/:phase/'],
+  defenceDrill: ['drills/:slug/', 'cwiczenia/:slug/', 'ejercicios/:slug/'],
   blog: ['blog/', 'blog/', 'blog/'],
   article: ['blog/:slug/', 'blog/:slug/', 'blog/:slug/'],
   premium: ['premium/', 'premium/', 'premium/'],
@@ -35,6 +37,22 @@ const zones = {
   ultra_low: ['ultra-low', 'ultraniska', 'ultrabaja'],
 } as const;
 
+/** Sections of Defensopedia, keyed by the `defence_phase` dictionary code. */
+const phases = {
+  goal_kick: ['opponent-goal-kick', 'rzut-od-bramki-rywala', 'saque-de-meta-rival'],
+  high: ['high-press', 'obrona-wysoka', 'presion-alta'],
+  middle_to_high: ['mid-to-high', 'skok-ze-sredniej-do-wysokiej', 'salto-de-media-a-alta'],
+  middle: ['mid-block', 'obrona-srednia', 'bloque-medio'],
+  low_to_middle: ['low-to-mid', 'skok-z-niskiej-do-sredniej', 'salto-de-baja-a-media'],
+  low: ['low-block', 'obrona-niska', 'bloque-bajo'],
+  box: ['defending-the-box', 'obrona-pola-karnego', 'defensa-del-area'],
+  transition: ['attack-to-defence', 'przejscie-do-obrony', 'transicion-a-defensa'],
+  individual: ['individual-defending', 'zachowania-indywidualne', 'defensa-individual'],
+  goalkeeper: ['goalkeeper', 'rola-bramkarza', 'portero'],
+} as const;
+
+export type DefencePhase = keyof typeof phases;
+
 const documents = {
   terms: ['terms', 'regulamin', 'terms'],
   privacy: ['privacy', 'prywatnosc', 'privacy'],
@@ -44,16 +62,17 @@ const documents = {
 } as const;
 
 type RouteName = keyof typeof segments;
-type SlugRoute = 'rondo' | 'collection' | 'throwIn' | 'article' | 'ebook';
+type SlugRoute = 'rondo' | 'collection' | 'throwIn' | 'defenceDrill' | 'article' | 'ebook';
 type IdRoute = 'trainingPlan' | 'matchPlan' | 'printPlan';
 
 export type SiteRoute =
   | { name: SlugRoute; slug: string }
   | { name: IdRoute; id: string }
   | { name: 'zone'; zone: keyof typeof zones }
+  | { name: 'phase'; phase: DefencePhase }
   | { name: 'legal'; document: keyof typeof documents }
   | { name: 'print'; code: string }
-  | { name: Exclude<RouteName, SlugRoute | IdRoute | 'zone' | 'legal' | 'print'> };
+  | { name: Exclude<RouteName, SlugRoute | IdRoute | 'zone' | 'phase' | 'legal' | 'print'> };
 
 export const PRIVATE_PATHS = ['account', 'print', 'login', 'auth/callback'] as const;
 
@@ -73,6 +92,7 @@ export function pathForRoute(language: SiteLanguage, route: SiteRoute): string {
   if ('id' in route) path = template.replace(':id', encodeSegment(route.id));
   if ('code' in route) path = template.replace(':code', encodeSegment(route.code.toLowerCase()));
   if ('zone' in route) path = template.replace(':zone', zones[route.zone][index]);
+  if ('phase' in route) path = template.replace(':phase', phases[route.phase][index]);
   if ('document' in route) path = template.replace(':document', documents[route.document][index]);
   return route.name === 'notFound' || route.name === 'authCallback' || language === 'en' ? `/${path}` : `/${language}/${path}`;
 }

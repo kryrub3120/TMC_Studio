@@ -9,6 +9,7 @@ import { SiteHome } from './components/SiteHome';
 import { PricingPage } from './components/PricingPage';
 import { NotFoundPage } from './components/NotFoundPage';
 import { FaqPage } from './components/FaqPage';
+import { planRoute } from './libraries';
 import { SITE_LANGUAGES, type SiteConfig, type SiteLanguage } from './types';
 import { absoluteUrl, alternatesFor, isIndexableRoute, pathForRoute, type HreflangLink, type SiteRoute } from './routes';
 
@@ -54,7 +55,7 @@ export function KitPage({ site, language, route }: {
     const Account = site.account ?? AccountPage;
     if (site.account || site.library) return <Account site={site} language={language} />;
   }
-  if (site.library && route.name === (site.library === 'rondo' ? 'trainingPlan' : 'matchPlan') && 'id' in route) {
+  if (site.library && 'id' in route && route.name === planRoute(site.library, route.id).name) {
     return <TrainingPlanPage site={site} language={language} id={route.id} />;
   }
   if (site.library && route.name === 'print') return <PrintPage site={site} language={language} route={route} />;
@@ -127,7 +128,7 @@ export function getPrerenderPages(site: SiteConfig, entries: readonly PageTransl
       if (site.library) {
         const match = site.library === 'throwin';
         plan[language] = {
-          route: { name: match ? 'matchPlan' : 'trainingPlan', id: 'new' },
+          route: { ...planRoute(site.library, 'new') },
           title: `${match ? matchCopy[language].title : planCopy[language].newPlan} · ${site.name}`, description: match ? matchCopy[language].zones : planCopy[language].timeline,
         };
       }

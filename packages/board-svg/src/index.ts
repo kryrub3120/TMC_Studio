@@ -9,12 +9,15 @@ import { renderArrow, renderPlayer } from './elements.js';
 import { fittedViewBox } from './fit.js';
 import { escapeXml, finite, paint } from './svg.js';
 
+/** Brand colour of the attacking side per content library. */
+const ACCENTS = { rondo: '#ff6b2c', throwin: '#2b5bff', defence: '#a67bff' } as const;
+
 export interface BoardSvgOptions {
   fitToElements?: boolean;
   economy?: boolean;
   /** Use Studio player colors instead of the default library branding. */
   teamColors?: 'brand' | 'document';
-  library?: 'rondo' | 'throwin';
+  library?: keyof typeof ACCENTS;
   /** Defaults to the board's active step. */
   stepIndex?: number;
   /** Emphasize the numbered action when a board shares one frame across steps. */
@@ -111,7 +114,7 @@ export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = 
   const height = finite(board.pitchConfig.height, 680);
   const padding = finite(board.pitchConfig.padding, 40);
   const economy = options.economy ?? false;
-  const accent = options.library === 'throwin' ? '#2b5bff' : '#ff6b2c';
+  const accent = ACCENTS[options.library ?? 'rondo'];
   const title = options.title === undefined ? '' : `<title>${escapeXml(options.title)}</title>`;
   const activeAction = elements.some((element) => element.type === 'arrow' && element.number === options.activeAction)
     ? options.activeAction : undefined;

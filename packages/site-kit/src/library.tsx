@@ -23,6 +23,8 @@ export interface LibraryDrill {
   zone?: string;
   side?: string | null;
   direction?: string | null;
+  /** Defensopedia section, `defence_phase`. */
+  phase?: string;
 }
 
 export interface LibraryIndex {

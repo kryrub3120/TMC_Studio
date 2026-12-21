@@ -21,8 +21,8 @@ export function NotFoundPage({ site, language }: NotFoundPageProps) {
   const copy = site.copy[language].notFound;
   const nav = site.copy[language].nav;
   const home = pathForLanguage(language);
-  const library = pathForRoute(language, { name: 'rondos' });
-  const premium = pathForRoute(language, { name: 'premium' });
+  const library = site.library === 'rondo' ? pathForRoute(language, { name: 'rondos' }) : home;
+  const premium = site.copy[language].pricing && pathForRoute(language, { name: 'premium' });
   const sibling = site.id === 'rondopedia' ? 'https://throwinpedia.com/' : 'https://rondopedia.com/';
 
   return (
@@ -58,7 +58,7 @@ export function NotFoundPage({ site, language }: NotFoundPageProps) {
         <ul className="mt-3 grid gap-3 sm:grid-cols-3">
           <Suggestion href={home} title={copy.suggestionHome} body={nav.home} />
           <Suggestion href={library} title={nav.library} body={site.copy[language].tagline} />
-          <Suggestion href={premium} title={copy.suggestionPremium} body={nav.seePremium} />
+          {premium && <Suggestion href={premium} title={copy.suggestionPremium} body={nav.seePremium} />}
         </ul>
         <p className="mt-6 text-sm text-muted">
           <a href={sibling} className="font-semibold text-accent-text underline underline-offset-4">

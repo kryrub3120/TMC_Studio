@@ -5,17 +5,19 @@ const contents = 'description,setup,steps,roles,signal,coaching_points,mistakes,
 const facts = {
   rondo: 'format,players,rondo_type,positional,field_shape,work_min,rest_min,sets',
   throwin: 'zone,side,solution_type,throw_direction,players_in_action',
+  defence: 'phase,unit,format,players,work_min,rest_min,sets',
 };
 const lists = {
   rondo: ['age', 'level', 'rondo_goal', 'rondo_type', 'positional', 'field_shape'],
   throwin: ['age', 'level', 'throwin_goal', 'zone', 'side', 'solution_type', 'throw_direction', 'innovation'],
+  defence: ['age', 'level', 'defence_goal', 'defence_phase', 'defence_unit', 'innovation'],
 };
 
 /**
- * Sample drills (R-9xx, A-9xx; content/samples) show how pages look before real drills exist.
+ * Sample drills (R-9xx, A-9xx, D-9xx; content/samples) show how pages look before real drills exist.
  * They stay out of search engines and the sitemap.
  */
-export const isSampleDrill = (code) => /^[RA]-9\d\d$/.test(code);
+export const isSampleDrill = (code) => /^[RAD]-9\d\d$/.test(code);
 
 /** Prerender uses the public key and never requests full Premium rows. */
 export async function loadDrillPages(library, indexes, env = process.env) {
@@ -48,7 +50,7 @@ export async function loadDrillPages(library, indexes, env = process.env) {
   ]);
 
   const free = new Map(freeRows.filter((row) => row.access === 'free').map((row) => [row.id, row]));
-  const name = library === 'rondo' ? 'rondo' : 'throwIn';
+  const name = { rondo: 'rondo', throwin: 'throwIn', defence: 'defenceDrill' }[library];
   return rows.map((row) => Object.fromEntries(row.drill_translations.map((text) => {
     const { locale } = text;
     const index = indexes?.[locale];

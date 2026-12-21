@@ -18,7 +18,9 @@ import {
   parseContentImportPath,
   savePendingContentImport,
   type ContentImportRequest,
+  contentImportSource,
 } from '../lib/contentImport';
+import { readContentSiteReturn } from '../lib/contentSiteReturn';
 import { takeImportForSession, type ProjectImport } from '../lib/projectImport';
 import { takeOnce } from '../lib/takeOnce';
 import { logger } from '../lib/logger';
@@ -411,8 +413,8 @@ export function AppShell() {
       showToast(t('contentImport.failed'));
       return;
     }
-    const source = request.kind === 'plan' || request.code.startsWith('R') ? 'rondopedia' : 'throwinpedia';
-    track(EVENTS.CONTENT_OPEN_BOARD, { source, kind: request.kind });
+    const source = contentImportSource(request, readContentSiteReturn()?.name ?? null);
+    track(EVENTS.CONTENT_OPEN_BOARD, { source: source.name.toLowerCase(), kind: request.kind });
     showToast(t(request.kind === 'plan' ? 'contentImport.openingPlan' : 'contentImport.opening'));
     void (async () => {
       try {
@@ -429,10 +431,9 @@ export function AppShell() {
           setPendingContentSeed({ request, seed: result.seed });
         } else if (result.status === 'sign_in' || result.status === 'locked') {
           if (result.status === 'sign_in') savePendingContentImport(request);
-          const prefix = request.language === 'en' ? '' : `/${request.language}`;
           setAuthModalOpen({
-            library: source === 'rondopedia' ? 'Rondopedia' : 'Throwinpedia',
-            href: `https://${source}.com${prefix}/premium/`,
+            library: source.name,
+            href: source.premiumHref,
           });
         } else {
           showToast(t(request.kind === 'plan' ? 'contentImport.planNotFound' : 'contentImport.notFound'));

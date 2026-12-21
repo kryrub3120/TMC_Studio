@@ -4,6 +4,7 @@ import { printCopy } from '../print-copy';
 import { matchCopy, planCopy } from '../plan-copy';
 import { accountCopy } from '../account-copy';
 import { downloadAccountData, openBillingPortal, products, useMembership, type Entitlement } from '../account';
+import { drillRoute, libraryLists, planRoute, type LibraryCode } from '../libraries';
 import { useLibraryIndex } from '../library';
 import { useSavedDrills } from '../saved-drills';
 import { pathForRoute } from '../routes';
@@ -74,7 +75,7 @@ export function AccountPage({ site, language }: SitePageProps) {
             </p>}
           </div>
           {ready && session && site.library && <a className="kit-button kit-button-brand md:ml-auto"
-            href={pathForRoute(language, { name: site.library === 'throwin' ? 'matchPlan' : 'trainingPlan', id: 'new' })}>{site.library === 'throwin' ? matchCopy[language].title : planCopy[language].newPlan}</a>}
+            href={pathForRoute(language, planRoute(site.library, 'new'))}>{site.library === 'throwin' ? matchCopy[language].title : planCopy[language].newPlan}</a>}
         </div>
         {ready && client && session ? <AccountDetails key={session.user.id} site={site} language={language} />
           : ready && <a className="kit-button kit-button-brand mt-4" href={loginPath(language, path)}>{nav.signIn}</a>}
@@ -132,7 +133,7 @@ function AccountDetails({ site, language }: SitePageProps) {
   </div>;
 }
 
-function SavedPanel({ language, library }: { language: SiteLanguage; library: 'rondo' | 'throwin' }) {
+function SavedPanel({ language, library }: { language: SiteLanguage; library: LibraryCode }) {
   const saved = useSavedDrills();
   const state = useLibraryIndex(language, 0);
   const copy = accountCopy[language];
@@ -143,14 +144,14 @@ function SavedPanel({ language, library }: { language: SiteLanguage; library: 'r
     {saved.error && <p role="alert" className="mb-2 text-sm text-red-700">{copy.error}</p>}
     {drills.length ? <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {drills.map((drill) => <li key={drill.id} className="overflow-hidden rounded-2xl border border-border bg-surface">
-        <a href={pathForRoute(language, { name: library === 'rondo' ? 'rondo' : 'throwIn', slug: drill.slug })}
+        <a href={pathForRoute(language, drillRoute(library, drill.slug))}
           className="flex min-h-20 items-center gap-3 p-3 hover:underline">
           <span className="grid h-12 min-w-12 place-items-center rounded-lg bg-[#24713a] px-1 text-xs font-bold text-white">{drill.format ?? drill.code}</span>
           <div className="min-w-0">
             <h3 className="break-words text-sm font-bold leading-tight">{drill.title}</h3>
             <p className="mt-1 text-xs text-muted">
               {[...drill.ages.map((age) => state.index.labels.age?.[age] ?? age),
-                state.index.labels[library === 'rondo' ? 'rondo_goal' : 'throwin_goal']?.[drill.goal]].filter(Boolean).join(' · ')}
+                state.index.labels[libraryLists(library).goals]?.[drill.goal]].filter(Boolean).join(' · ')}
             </p>
           </div>
         </a>
@@ -158,7 +159,7 @@ function SavedPanel({ language, library }: { language: SiteLanguage; library: 'r
           <a className="inline-flex min-h-10 flex-1 items-center justify-center border-r border-border text-sm font-semibold hover:bg-surface2"
             href={pathForRoute(language, { name: 'print', code: drill.code })}>{printCopy[language].print}</a>
           <a className="inline-flex min-h-10 flex-1 items-center justify-center border-r border-border text-sm font-semibold hover:bg-surface2"
-            href={`${pathForRoute(language, { name: library === 'throwin' ? 'matchPlan' : 'trainingPlan', id: 'new' })}?drill=${encodeURIComponent(drill.id)}`}>{planCopy[language].toPlan}</a>
+            href={`${pathForRoute(language, planRoute(library, 'new'))}?drill=${encodeURIComponent(drill.id)}`}>{planCopy[language].toPlan}</a>
           <button type="button" className="min-h-10 flex-1 text-sm font-semibold text-red-700 hover:bg-surface2"
             disabled={saved.pending.has(drill.id)} onClick={() => void saved.toggle(drill.id)}>{copy.remove}</button>
         </div>
@@ -167,7 +168,7 @@ function SavedPanel({ language, library }: { language: SiteLanguage; library: 'r
   </>;
 }
 
-function PlansPanel({ language, library }: { language: SiteLanguage; library: 'rondo' | 'throwin' }) {
+function PlansPanel({ language, library }: { language: SiteLanguage; library: LibraryCode }) {
   const { client, session } = useSiteAuth();
   const [plans, setPlans] = useState<{ id: string; name: string }[] | null>(null);
   const [error, setError] = useState(false);
@@ -189,7 +190,7 @@ function PlansPanel({ language, library }: { language: SiteLanguage; library: 'r
   if (!plans) return <p role="status">{copy.loading}</p>;
   if (!plans.length) return <p>{copy.noPlans}</p>;
   return <ul className="grid gap-2">{plans.map(({ id, name }) => <li className="flex flex-wrap items-center justify-between rounded-xl border border-border bg-surface font-bold" key={id}>
-    <a href={pathForRoute(language, { name: library === 'throwin' ? 'matchPlan' : 'trainingPlan', id })} className="block p-4 hover:underline">{name}</a>
+    <a href={pathForRoute(language, planRoute(library, id))} className="block p-4 hover:underline">{name}</a>
     <a className="kit-button kit-button-outline m-2"
       href={pathForRoute(language, { name: 'printPlan', id })}>{printCopy[language].print}</a>
   </li>)}</ul>;

@@ -1,4 +1,5 @@
 import type { MobileNavItem } from './components/SiteNavigation';
+import type { LibraryCode } from './libraries';
 import type { SiteRoute } from './routes';
 import type { ComponentType } from 'react';
 
@@ -132,6 +133,8 @@ export interface BlogCopy {
   free: string;
   openDrill: string;
   openThrowIn: string;
+  /** Same link on Defensopedia. */
+  openDefence?: string;
   saveTitle: string;
   saveBody: string;
   saveButton: string;
@@ -190,7 +193,7 @@ export interface SiteConfig {
   wordmarkSvg?: { light: string; dark: string; width: number; height: number };
   contactEmail: string;
   copy: Record<SiteLanguage, SiteCopy>;
-  library?: 'rondo' | 'throwin';
+  library?: LibraryCode;
   login?: Record<SiteLanguage, LoginCopy>;
   account?: ComponentType<SitePageProps>;
   home?: ComponentType<SitePageProps>;
@@ -217,7 +220,8 @@ export interface LoginCopy {
   consentAnd: string;
   back: string;
   familyTitle: string;
-  familyDescriptions: readonly [string, string, string];
+  /** One line per product, keyed by its mark in `/auth-marks`. */
+  familyDescriptions: Readonly<Record<LibraryCode | 'studio', string>>;
   familyNote: string;
   pending: string;
   error: string;

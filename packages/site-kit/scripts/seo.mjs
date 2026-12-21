@@ -33,7 +33,7 @@ export function buildRedirects(pages, aliases, pathForRoute, languages = ['en', 
   for (const { locale, old_slug: oldSlug, slug, route: routeName } of aliases) {
     // Drill aliases come from the database without a route; blog aliases name
     // their route because an article slug never collides with a drill slug.
-    const names = routeName ? [routeName] : ['rondo', 'throwIn'];
+    const names = routeName ? [routeName] : ['rondo', 'throwIn', 'defenceDrill'];
     const target = pages.find((page) => page.language === locale && page.indexable
       && names.includes(page.route.name) && page.route.slug === slug);
     if (!target || !isSinglePathSegment(oldSlug)) continue;

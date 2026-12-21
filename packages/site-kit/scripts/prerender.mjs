@@ -133,7 +133,7 @@ export async function prerender(appDirUrl, { library, blog, drillPages: includeD
     : [];
   const pages = getPrerenderPages(site, [...staticPages, ...loadedPages, ...drillPages, ...blogPages]);
   const knownPaths = new Set(['/404.html']);
-  const drillAliases = pages.some(({ route }) => route.name === 'rondo' || route.name === 'throwIn')
+  const drillAliases = pages.some(({ route }) => ['rondo', 'throwIn', 'defenceDrill'].includes(route.name))
     ? await loadSlugAliases(site)
     : [];
   // A renamed article keeps its old address alive: the frontmatter lists the

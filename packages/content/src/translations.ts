@@ -47,7 +47,7 @@ export function validateTranslationFile(value: unknown, fileName?: string): stri
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return ['file must hold a JSON object'];
   const file = value as Record<string, unknown>;
   const errors: string[] = [];
-  if (typeof file.code !== 'string' || !/^[RA]-\d{3}$/.test(file.code)) errors.push('code must look like R-001 or A-001');
+  if (typeof file.code !== 'string' || !/^[RAD]-\d{3}$/.test(file.code)) errors.push('code must look like R-001, A-001 or D-001');
   if (!(TRANSLATION_LOCALES as readonly unknown[]).includes(file.locale)) errors.push('locale must be en or es');
   if (fileName && errors.length === 0
     && !fileName.endsWith(`${file.code}.${file.locale}.json`)) {

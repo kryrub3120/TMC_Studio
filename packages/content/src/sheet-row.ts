@@ -1,5 +1,6 @@
 import type {
   Access,
+  DefenceDetails,
   DrillStatus,
   Library,
   RondoDetails,
@@ -74,6 +75,7 @@ export type ParsedDrillRow = ParsedDrillFields &
   (
     | { library: "rondo"; details: ParsedDetails<RondoDetails> }
     | { library: "throwin"; details: ParsedDetails<ThrowinDetails> }
+    | { library: "defence"; details: ParsedDetails<DefenceDetails> }
   );
 
 export type DrillRowResult = { rowNumber: number; warnings: SheetIssue[] } & (
@@ -149,7 +151,7 @@ export function inspectDrillRow(
   const status = mapValue("Status", get("Status"), parseStatus) ?? "draft";
   const access = mapValue("Dostęp", get("Dostęp"), parseAccess);
   const level = mapCell("Poziom", "level");
-  const goalList = library === "rondo" ? "rondo_goal" : "throwin_goal";
+  const goalList = `${library}_goal`;
   requireField("Cel główny", get("Cel główny"));
   const main_goal = mapCell("Cel główny", goalList);
   const age_groups = splitLabels(get("Wiek")).flatMap((value) => {
@@ -251,17 +253,21 @@ export function inspectDrillRow(
     errors.push({ field: "Nazwa PL", code: "invalid_value", value: titlePl });
   }
 
-  let row: ParsedDrillRow;
-  if (rondo) {
+  const parseFormat = () => {
     const format = optional("Format");
     if (format && !/^\d+(\+\d+)?v\d+(\+\d+)?$/.test(format)) {
       errors.push({ field: "Format", code: "invalid_value", value: format });
     }
+    return format;
+  };
+
+  let row: ParsedDrillRow;
+  if (library === "rondo") {
     row = {
       ...fields,
       library,
       details: {
-        format,
+        format: parseFormat(),
         rondo_type: mapCell("Rodzaj ronda", "rondo_type"),
         positional: mapCell("Pozycyjne?", "positional"),
         players: parseNumber("Liczba graczy", 2, 30),
@@ -270,6 +276,20 @@ export function inspectDrillRow(
       },
     };
     for (const field of ["Format", "Rodzaj ronda", "Liczba graczy"])
+      requireField(field, get(field));
+  } else if (library === "defence") {
+    row = {
+      ...fields,
+      library,
+      details: {
+        phase: mapCell("Dział", "defence_phase"),
+        unit: mapCell("Formacja", "defence_unit"),
+        format: parseFormat(),
+        players: parseNumber("Liczba graczy", 2, 30),
+        ...duration,
+      },
+    };
+    for (const field of ["Dział", "Formacja", "Liczba graczy"])
       requireField(field, get(field));
   } else {
     row = {

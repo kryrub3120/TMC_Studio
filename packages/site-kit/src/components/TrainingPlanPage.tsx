@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { accountCopy } from '../account-copy';
 import { useSiteAuth } from '../auth';
+import { drillRoute, libraryLists, planRoute, premiumUrl, type LibraryCode } from '../libraries';
 import { useLibraryIndex, type LibraryDrill, type LibraryIndex } from '../library';
 import { printCopy } from '../print-copy';
 import { planStudioUrl } from '../drill-detail';
-import { matchCopy, planCopy } from '../plan-copy';
+import { matchCopy, planCopyFor } from '../plan-copy';
 import { drillIdsFromSearch } from '../plan-prefill';
 import { pathForRoute } from '../routes';
 import { useSavedDrills } from '../saved-drills';
@@ -22,9 +23,9 @@ export function TrainingPlanPage({ site, language, id }: SitePageProps & { id: s
   const { ready, session } = useSiteAuth();
   const match = site.library === 'throwin';
   const labels = matchCopy[language];
-  const copy = planCopy[language];
+  const copy = planCopyFor(site.library!, language);
   const common = accountCopy[language];
-  const route = { name: match ? 'matchPlan' : 'trainingPlan', id } as const;
+  const route = planRoute(site.library!, id);
 
   return <SiteChrome site={site} language={language} route={route} showStudioBanner={false}>
     <section className="site-container py-8 md:py-12">
@@ -87,9 +88,10 @@ function PlanWorkspace({ site, language, id }: SitePageProps & { id: string }) {
 function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
   initial: TrainingPlan; quota: { used: number; premium: boolean }; index: LibraryIndex;
 }) {
+  const library = site.library!;
   const match = site.library === 'throwin';
   const labels = matchCopy[language];
-  const copy = planCopy[language];
+  const copy = planCopyFor(library, language);
   const common = accountCopy[language];
   const { client } = useSiteAuth();
   const saved = useSavedDrills();
@@ -104,7 +106,7 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
   const dirty = status === 'dirty';
   const total = plan.items.reduce((sum, item) => sum + (item.minutes ?? 0), 0);
   const drills = new Map(index.drills.map((drill) => [drill.id, drill]));
-  const goalLabels = index.labels.rondo_goal ?? {};
+  const goalLabels = index.labels[libraryLists(library).goals] ?? {};
   const matches = index.drills.filter((drill) => source === 'saved'
     ? saved?.ids?.has(drill.id)
     : plan.goal && (drill.goal === plan.goal || drill.extraGoals.includes(plan.goal)));
@@ -156,9 +158,9 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
     setStatus('saving');
     setError('');
     try {
-      const persisted = await saveTrainingPlan(client, plan, match);
+      const persisted = await saveTrainingPlan(client, plan, library);
       if (!plan.id) setUsed((count) => count + 1);
-      const path = pathForRoute(language, { name: match ? 'matchPlan' : 'trainingPlan', id: persisted.id });
+      const path = pathForRoute(language, planRoute(library, persisted.id));
       history.replaceState(null, '', path);
       setPlan({ ...plan, ...persisted, name: plan.name.trim() });
       setStatus('saved');
@@ -277,7 +279,7 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
                     <button type="button" aria-label={copy.more} disabled={(item.minutes ?? 0) >= 120} className="kit-icon-button disabled:opacity-40"
                       onClick={() => editItem(item.id, { minutes: (item.minutes ?? 0) + 1 })}>+</button>
                     {drill && <a className="ml-auto text-sm font-bold text-accent-text hover:underline"
-                      href={pathForRoute(language, { name: 'rondo', slug: drill.slug })}>{copy.openCard}</a>}
+                      href={pathForRoute(language, drillRoute(library, drill.slug))}>{copy.openCard}</a>}
                   </div>
                 </div>
               </li>;
@@ -298,7 +300,7 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
             {source === 'matching' && !plan.goal ? <p>{copy.pickGoal}</p>
               : source === 'saved' && !saved?.ids ? <p role="status">{saved?.error ? common.error : common.loading}</p>
               : matches.length ? <ul className="grid gap-2">
-                {matches.map((drill) => <Candidate key={drill.id} drill={drill} language={language}
+                {matches.map((drill) => <Candidate key={drill.id} drill={drill} library={library} language={language}
                   added={plan.items.some(({ drill_id }) => drill_id === drill.id)}
                   onAdd={() => update({ items: [...plan.items, newItem(drill)] })} />)}
               </ul> : <p>{copy.noMatches}</p>}
@@ -308,7 +310,7 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
           <PlanCounter used={used} allowance={quota.premium ? { limit: null, label: copy.unlimited(used) } :
             { limit: 3, label: `${common.free} · ${copy.count(used)}`, atLimitMessage: copy.limit }} />
           {!quota.premium && <a className="text-sm font-bold text-accent-text hover:underline"
-            href={pathForRoute(language, { name: 'premium' })}>{site.copy[language].nav.seePremium}</a>}
+            href={premiumUrl(site, language)}>{site.copy[language].nav.seePremium}</a>}
         </aside>
       </div>}
     </fieldset>
@@ -316,8 +318,8 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
 }
 
 
-function Candidate({ drill, language, added, onAdd }: { drill: LibraryDrill; language: SitePageProps['language']; added: boolean; onAdd: () => void }) {
-  const copy = planCopy[language];
+function Candidate({ drill, library, language, added, onAdd }: { drill: LibraryDrill; library: LibraryCode; language: SitePageProps['language']; added: boolean; onAdd: () => void }) {
+  const copy = planCopyFor(library, language);
   return <li className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface2 p-2">
     <span className="rounded-md bg-[#24713a] p-2 text-xs font-bold text-white">{drill.format ?? drill.code}</span>
     <p className="min-w-[7rem] flex-1 break-words text-sm font-bold">{drill.title}</p>

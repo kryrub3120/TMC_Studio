@@ -48,6 +48,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           NETLIFY_BUILD_HOOK_RONDO: ${{ secrets.NETLIFY_BUILD_HOOK_RONDO }}
           NETLIFY_BUILD_HOOK_AUTY: ${{ secrets.NETLIFY_BUILD_HOOK_AUTY }}
+          NETLIFY_BUILD_HOOK_DEFENSO: ${{ secrets.NETLIFY_BUILD_HOOK_DEFENSO }}
         run: |
           file=$(realpath -- "$IMPORT_FILE")
           [[ "$file" == "$GITHUB_WORKSPACE/"*.csv && -f "$file" ]]
