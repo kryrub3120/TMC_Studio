@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
-import type { Session, SupabaseClient } from '@supabase/supabase-js';
-import type { Lang } from './types';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import type { Session, SupabaseClient } from "@supabase/supabase-js";
+import type { Lang } from "./types";
 import {
   createCloudClient,
   createCloudSession,
@@ -12,8 +12,8 @@ import {
   sessionExpiresAtMs,
   type CloudErrorCode,
   type CloudSession,
-} from './cloud';
-import './cloud.css';
+} from "./cloud";
+import "./cloud.css";
 
 export interface CloudGateProps {
   lang: Lang;
@@ -24,7 +24,7 @@ interface CloudCopy {
   gateLabel: string;
   appLabel: string;
   blocked: Record<
-    'disabled' | 'missing-config' | 'insecure',
+    "disabled" | "missing-config" | "insecure",
     { title: string; body: string }
   >;
   checking: { title: string; body: string };
@@ -55,211 +55,220 @@ interface CloudCopy {
 
 const CLOUD_COPY: Record<Lang, CloudCopy> = {
   pl: {
-    gateLabel: 'Dostęp do chmury TMC Admin',
-    appLabel: 'TMC Admin',
+    gateLabel: "Dostęp do chmury TMC Admin",
+    appLabel: "TMC Admin",
     blocked: {
       disabled: {
-        title: 'Chmura TMC Admin jest wyłączona',
-        body: 'Dostęp do chmury wymaga jawnego włączenia konfiguracją VITE_ADMIN_CLOUD=true. Bez tego szkice pozostają wyłącznie lokalnie.',
+        title: "Chmura TMC Admin jest wyłączona",
+        body: "Dostęp do chmury wymaga jawnego włączenia konfiguracją VITE_ADMIN_CLOUD=true. Bez tego szkice pozostają wyłącznie lokalnie.",
       },
-      'missing-config': {
-        title: 'Brakuje konfiguracji chmury',
-        body: 'Nie podano adresu Supabase lub klucza publicznego. Chmura pozostaje zablokowana, a szkice zostają lokalnie.',
+      "missing-config": {
+        title: "Brakuje konfiguracji chmury",
+        body: "Nie podano adresu Supabase lub klucza publicznego. Chmura pozostaje zablokowana, a szkice zostają lokalnie.",
       },
       insecure: {
-        title: 'Chmura wymaga HTTPS',
-        body: 'Połączenie z chmurą jest zablokowane bez bezpiecznego adresu HTTPS. Otwórz panel przez HTTPS.',
+        title: "Chmura wymaga HTTPS",
+        body: "Połączenie z chmurą jest zablokowane bez bezpiecznego adresu HTTPS. Otwórz panel przez HTTPS.",
       },
     },
     checking: {
-      title: 'Sprawdzanie dostępu…',
-      body: 'Łączymy się z chmurą TMC Admin.',
+      title: "Sprawdzanie dostępu…",
+      body: "Łączymy się z chmurą TMC Admin.",
     },
     login: {
-      title: 'Zaloguj się na konto TMC',
-      body: 'Użyj adresu e-mail swojego istniejącego konta TMC. Wyślemy jednorazowy link do logowania — panel nie zakłada nowych kont.',
-      emailLabel: 'Adres e-mail',
-      emailPlaceholder: 'konto@example.com',
-      submit: 'Wyślij link',
-      sending: 'Wysyłanie…',
-      existingOnly: 'Logowanie działa tylko dla istniejących kont TMC. Nowe konta nie są tworzone.',
-      sentTitle: 'Sprawdź skrzynkę',
+      title: "Zaloguj się na konto TMC",
+      body: "Użyj adresu e-mail swojego istniejącego konta TMC. Wyślemy jednorazowy link do logowania — panel nie zakłada nowych kont.",
+      emailLabel: "Adres e-mail",
+      emailPlaceholder: "konto@example.com",
+      submit: "Wyślij link",
+      sending: "Wysyłanie…",
+      existingOnly:
+        "Logowanie działa tylko dla istniejących kont TMC. Nowe konta nie są tworzone.",
+      sentTitle: "Sprawdź skrzynkę",
       sentBody:
-        'Na podany adres wysłaliśmy jednorazowy link logowania. Otwórz go w tej przeglądarce, aby wrócić do TMC Admin.',
+        "Na podany adres wysłaliśmy jednorazowy link logowania. Otwórz go w tej przeglądarce, aby wrócić do TMC Admin.",
       errors: {
-        invalidInput: 'Wpisz poprawny adres e-mail.',
-        rateLimited: 'Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.',
-        network: 'Brak połączenia z chmurą. Sprawdź sieć i spróbuj ponownie.',
-        unavailable: 'Nie udało się wysłać linku. Spróbuj ponownie później.',
-        insecure: 'Chmura wymaga bezpiecznego połączenia HTTPS.',
-        generic: 'Nie udało się zalogować. Spróbuj ponownie.',
+        invalidInput: "Wpisz poprawny adres e-mail.",
+        rateLimited: "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.",
+        network: "Brak połączenia z chmurą. Sprawdź sieć i spróbuj ponownie.",
+        unavailable: "Nie udało się wysłać linku. Spróbuj ponownie później.",
+        insecure: "Chmura wymaga bezpiecznego połączenia HTTPS.",
+        generic: "Nie udało się zalogować. Spróbuj ponownie.",
       },
     },
     denied: {
-      title: 'Brak dostępu do TMC Admin',
-      body: 'To konto nie ma uprawnień do chmury TMC Admin. Zaloguj się na konto właściciela albo poproś o nadanie dostępu.',
-      signOut: 'Wyloguj się',
+      title: "Brak dostępu do TMC Admin",
+      body: "To konto nie ma uprawnień do chmury TMC Admin. Zaloguj się na konto właściciela albo poproś o nadanie dostępu.",
+      signOut: "Wyloguj się",
     },
     expired: {
-      title: 'Sesja wygasła',
-      body: 'Sesja logowania wygasła. Zaloguj się ponownie, aby dalej pracować na szkicach w chmurze.',
-      action: 'Zaloguj ponownie',
+      title: "Sesja wygasła",
+      body: "Sesja logowania wygasła. Zaloguj się ponownie, aby dalej pracować na szkicach w chmurze.",
+      action: "Zaloguj ponownie",
     },
     error: {
-      title: 'Chmura jest niedostępna',
-      body: 'Nie udało się połączyć z chmurą TMC Admin. Sprawdź połączenie i spróbuj ponownie.',
-      retry: 'Ponów',
+      title: "Chmura jest niedostępna",
+      body: "Nie udało się połączyć z chmurą TMC Admin. Sprawdź połączenie i spróbuj ponownie.",
+      retry: "Ponów",
     },
     account: {
-      owner: 'Właściciel',
-      member: 'Redakcja',
-      signOut: 'Wyloguj',
+      owner: "Właściciel",
+      member: "Redakcja",
+      signOut: "Wyloguj",
     },
   },
   en: {
-    gateLabel: 'TMC Admin cloud access',
-    appLabel: 'TMC Admin',
+    gateLabel: "TMC Admin cloud access",
+    appLabel: "TMC Admin",
     blocked: {
       disabled: {
-        title: 'TMC Admin cloud is turned off',
-        body: 'Cloud access requires explicitly enabling VITE_ADMIN_CLOUD=true. Without it drafts stay local only.',
+        title: "TMC Admin cloud is turned off",
+        body: "Cloud access requires explicitly enabling VITE_ADMIN_CLOUD=true. Without it drafts stay local only.",
       },
-      'missing-config': {
-        title: 'Cloud configuration is incomplete',
-        body: 'The Supabase URL or public key is missing. Cloud stays blocked and drafts remain local.',
+      "missing-config": {
+        title: "Cloud configuration is incomplete",
+        body: "The Supabase URL or public key is missing. Cloud stays blocked and drafts remain local.",
       },
       insecure: {
-        title: 'Cloud requires HTTPS',
-        body: 'Cloud access is blocked without a secure HTTPS address. Open the panel over HTTPS.',
+        title: "Cloud requires HTTPS",
+        body: "Cloud access is blocked without a secure HTTPS address. Open the panel over HTTPS.",
       },
     },
     checking: {
-      title: 'Checking access…',
-      body: 'Connecting to the TMC Admin cloud.',
+      title: "Checking access…",
+      body: "Connecting to the TMC Admin cloud.",
     },
     login: {
-      title: 'Sign in with your TMC account',
-      body: 'Use the email address of your existing TMC account. We will send a one-time sign-in link — this panel does not create new accounts.',
-      emailLabel: 'Email address',
-      emailPlaceholder: 'account@example.com',
-      submit: 'Send link',
-      sending: 'Sending…',
-      existingOnly: 'Sign-in works only for existing TMC accounts. New accounts are not created.',
-      sentTitle: 'Check your inbox',
+      title: "Sign in with your TMC account",
+      body: "Use the email address of your existing TMC account. We will send a one-time sign-in link — this panel does not create new accounts.",
+      emailLabel: "Email address",
+      emailPlaceholder: "account@example.com",
+      submit: "Send link",
+      sending: "Sending…",
+      existingOnly:
+        "Sign-in works only for existing TMC accounts. New accounts are not created.",
+      sentTitle: "Check your inbox",
       sentBody:
-        'We sent a one-time sign-in link to that address. Open it in this browser to return to TMC Admin.',
+        "We sent a one-time sign-in link to that address. Open it in this browser to return to TMC Admin.",
       errors: {
-        invalidInput: 'Enter a valid email address.',
-        rateLimited: 'Too many attempts. Wait a moment and try again.',
-        network: 'Cannot reach the cloud. Check your connection and try again.',
-        unavailable: 'Could not send the link. Try again later.',
-        insecure: 'Cloud access requires a secure HTTPS connection.',
-        generic: 'Could not sign in. Try again.',
+        invalidInput: "Enter a valid email address.",
+        rateLimited: "Too many attempts. Wait a moment and try again.",
+        network: "Cannot reach the cloud. Check your connection and try again.",
+        unavailable: "Could not send the link. Try again later.",
+        insecure: "Cloud access requires a secure HTTPS connection.",
+        generic: "Could not sign in. Try again.",
       },
     },
     denied: {
-      title: 'No access to TMC Admin',
-      body: 'This account has no TMC Admin cloud permissions. Sign in with the owner account or ask for access.',
-      signOut: 'Sign out',
+      title: "No access to TMC Admin",
+      body: "This account has no TMC Admin cloud permissions. Sign in with the owner account or ask for access.",
+      signOut: "Sign out",
     },
     expired: {
-      title: 'Session expired',
-      body: 'Your sign-in session has expired. Sign in again to keep working on cloud drafts.',
-      action: 'Sign in again',
+      title: "Session expired",
+      body: "Your sign-in session has expired. Sign in again to keep working on cloud drafts.",
+      action: "Sign in again",
     },
     error: {
-      title: 'Cloud is unavailable',
-      body: 'Could not connect to the TMC Admin cloud. Check your connection and try again.',
-      retry: 'Retry',
+      title: "Cloud is unavailable",
+      body: "Could not connect to the TMC Admin cloud. Check your connection and try again.",
+      retry: "Retry",
     },
     account: {
-      owner: 'Owner',
-      member: 'Editorial',
-      signOut: 'Sign out',
+      owner: "Owner",
+      member: "Editorial",
+      signOut: "Sign out",
     },
   },
   es: {
-    gateLabel: 'Acceso a la nube de TMC Admin',
-    appLabel: 'TMC Admin',
+    gateLabel: "Acceso a la nube de TMC Admin",
+    appLabel: "TMC Admin",
     blocked: {
       disabled: {
-        title: 'La nube de TMC Admin está desactivada',
-        body: 'El acceso a la nube requiere activar explícitamente VITE_ADMIN_CLOUD=true. Sin ello los borradores quedan solo en local.',
+        title: "La nube de TMC Admin está desactivada",
+        body: "El acceso a la nube requiere activar explícitamente VITE_ADMIN_CLOUD=true. Sin ello los borradores quedan solo en local.",
       },
-      'missing-config': {
-        title: 'Falta la configuración de la nube',
-        body: 'Faltan la URL de Supabase o la clave pública. La nube queda bloqueada y los borradores siguen en local.',
+      "missing-config": {
+        title: "Falta la configuración de la nube",
+        body: "Faltan la URL de Supabase o la clave pública. La nube queda bloqueada y los borradores siguen en local.",
       },
       insecure: {
-        title: 'La nube requiere HTTPS',
-        body: 'El acceso a la nube está bloqueado sin una dirección segura HTTPS. Abre el panel mediante HTTPS.',
+        title: "La nube requiere HTTPS",
+        body: "El acceso a la nube está bloqueado sin una dirección segura HTTPS. Abre el panel mediante HTTPS.",
       },
     },
     checking: {
-      title: 'Comprobando acceso…',
-      body: 'Conectando con la nube de TMC Admin.',
+      title: "Comprobando acceso…",
+      body: "Conectando con la nube de TMC Admin.",
     },
     login: {
-      title: 'Inicia sesión con tu cuenta TMC',
-      body: 'Usa el correo de tu cuenta TMC existente. Enviaremos un enlace de inicio de sesión de un solo uso; el panel no crea cuentas nuevas.',
-      emailLabel: 'Correo electrónico',
-      emailPlaceholder: 'cuenta@example.com',
-      submit: 'Enviar enlace',
-      sending: 'Enviando…',
-      existingOnly: 'El inicio de sesión solo funciona con cuentas TMC existentes. No se crean cuentas nuevas.',
-      sentTitle: 'Revisa tu bandeja',
+      title: "Inicia sesión con tu cuenta TMC",
+      body: "Usa el correo de tu cuenta TMC existente. Enviaremos un enlace de inicio de sesión de un solo uso; el panel no crea cuentas nuevas.",
+      emailLabel: "Correo electrónico",
+      emailPlaceholder: "cuenta@example.com",
+      submit: "Enviar enlace",
+      sending: "Enviando…",
+      existingOnly:
+        "El inicio de sesión solo funciona con cuentas TMC existentes. No se crean cuentas nuevas.",
+      sentTitle: "Revisa tu bandeja",
       sentBody:
-        'Enviamos un enlace de inicio de sesión de un solo uso a esa dirección. Ábrelo en este navegador para volver a TMC Admin.',
+        "Enviamos un enlace de inicio de sesión de un solo uso a esa dirección. Ábrelo en este navegador para volver a TMC Admin.",
       errors: {
-        invalidInput: 'Introduce un correo electrónico válido.',
-        rateLimited: 'Demasiados intentos. Espera un momento e inténtalo de nuevo.',
-        network: 'No se puede conectar con la nube. Revisa tu conexión e inténtalo de nuevo.',
-        unavailable: 'No se pudo enviar el enlace. Inténtalo más tarde.',
-        insecure: 'El acceso a la nube requiere una conexión segura HTTPS.',
-        generic: 'No se pudo iniciar sesión. Inténtalo de nuevo.',
+        invalidInput: "Introduce un correo electrónico válido.",
+        rateLimited:
+          "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+        network:
+          "No se puede conectar con la nube. Revisa tu conexión e inténtalo de nuevo.",
+        unavailable: "No se pudo enviar el enlace. Inténtalo más tarde.",
+        insecure: "El acceso a la nube requiere una conexión segura HTTPS.",
+        generic: "No se pudo iniciar sesión. Inténtalo de nuevo.",
       },
     },
     denied: {
-      title: 'Sin acceso a TMC Admin',
-      body: 'Esta cuenta no tiene permisos en la nube de TMC Admin. Inicia sesión con la cuenta del propietario o solicita acceso.',
-      signOut: 'Cerrar sesión',
+      title: "Sin acceso a TMC Admin",
+      body: "Esta cuenta no tiene permisos en la nube de TMC Admin. Inicia sesión con la cuenta del propietario o solicita acceso.",
+      signOut: "Cerrar sesión",
     },
     expired: {
-      title: 'Sesión caducada',
-      body: 'Tu sesión ha caducado. Vuelve a iniciar sesión para seguir trabajando en los borradores de la nube.',
-      action: 'Iniciar sesión de nuevo',
+      title: "Sesión caducada",
+      body: "Tu sesión ha caducado. Vuelve a iniciar sesión para seguir trabajando en los borradores de la nube.",
+      action: "Iniciar sesión de nuevo",
     },
     error: {
-      title: 'La nube no está disponible',
-      body: 'No se pudo conectar con la nube de TMC Admin. Revisa la conexión e inténtalo de nuevo.',
-      retry: 'Reintentar',
+      title: "La nube no está disponible",
+      body: "No se pudo conectar con la nube de TMC Admin. Revisa la conexión e inténtalo de nuevo.",
+      retry: "Reintentar",
     },
     account: {
-      owner: 'Propietario',
-      member: 'Redacción',
-      signOut: 'Cerrar sesión',
+      owner: "Propietario",
+      member: "Redacción",
+      signOut: "Cerrar sesión",
     },
   },
 };
 
-type Phase = 'checking' | 'blocked' | 'login' | 'denied' | 'expired' | 'error' | 'ready';
-type LoginNotice = 'idle' | 'sending' | 'sent' | 'error';
+type Phase =
+  "checking" | "blocked" | "login" | "denied" | "expired" | "error" | "ready";
+type LoginNotice = "idle" | "sending" | "sent" | "error";
 
 function errorCode(error: unknown): CloudErrorCode {
-  return isCloudError(error) ? error.code : 'unavailable';
+  return isCloudError(error) ? error.code : "unavailable";
 }
 
-function loginErrorMessage(copy: CloudCopy, code: CloudErrorCode | null): string {
+function loginErrorMessage(
+  copy: CloudCopy,
+  code: CloudErrorCode | null,
+): string {
   switch (code) {
-    case 'invalid-input':
+    case "invalid-input":
       return copy.login.errors.invalidInput;
-    case 'rate-limited':
+    case "rate-limited":
       return copy.login.errors.rateLimited;
-    case 'network':
+    case "network":
       return copy.login.errors.network;
-    case 'unavailable':
+    case "unavailable":
       return copy.login.errors.unavailable;
-    case 'insecure':
+    case "insecure":
       return copy.login.errors.insecure;
     default:
       return copy.login.errors.generic;
@@ -270,27 +279,31 @@ export function CloudGate({ lang, children }: CloudGateProps) {
   const copy = CLOUD_COPY[lang];
   const config = useMemo(() => resolveCloudConfig(), []);
   const [attempt, setAttempt] = useState(0);
-  const [phase, setPhase] = useState<Phase>(() => (config.ok ? 'checking' : 'blocked'));
+  const [phase, setPhase] = useState<Phase>(() =>
+    config.ok ? "checking" : "blocked",
+  );
   const [failure, setFailure] = useState<CloudErrorCode | null>(null);
   const [session, setSession] = useState<CloudSession | null>(null);
   const [client, setClient] = useState<SupabaseClient | null>(null);
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
-  const [email, setEmail] = useState('');
-  const [notice, setNotice] = useState<LoginNotice>('idle');
+  const [email, setEmail] = useState("");
+  const [notice, setNotice] = useState<LoginNotice>("idle");
   const [noticeCode, setNoticeCode] = useState<CloudErrorCode | null>(null);
+  const clientRef = useRef<SupabaseClient | null>(null);
   const sessionRef = useRef<CloudSession | null>(null);
   const expiredRef = useRef(false);
 
   useEffect(() => {
     if (!config.ok) {
-      setPhase('blocked');
+      setPhase("blocked");
       return;
     }
-    const instance = createCloudClient(config);
+    const instance = (clientRef.current ??= createCloudClient(config));
     setClient(instance);
     let cancelled = false;
     let requestId = 0;
     let lastKey: string | null = null;
+    let initialReceived = false;
 
     const open = (authSession: Session | null) => {
       if (cancelled) return;
@@ -301,47 +314,61 @@ export function CloudGate({ lang, children }: CloudGateProps) {
         setSession(null);
         setExpiresAt(null);
         setFailure(null);
-        setPhase(expiredRef.current ? 'expired' : 'login');
+        setPhase(expiredRef.current ? "expired" : "login");
         return;
       }
-      const key = `${authSession.user?.id ?? ''}:${authSession.expires_at ?? ''}`;
+      const key = `${authSession.user?.id ?? ""}:${authSession.expires_at ?? ""}`;
       if (key === lastKey) return;
       lastKey = key;
       const seq = ++requestId;
       setExpiresAt(sessionExpiresAtMs(authSession));
       if (isSessionExpired(authSession)) {
         expiredRef.current = true;
-        void instance.auth.signOut({ scope: 'local' }).catch(() => undefined);
+        void instance.auth.signOut({ scope: "local" }).catch(() => undefined);
         sessionRef.current = null;
         setSession(null);
-        setPhase('expired');
+        setPhase("expired");
         return;
       }
       expiredRef.current = false;
-      if (!sessionRef.current) setPhase('checking');
+      if (sessionRef.current?.userId !== authSession.user.id) {
+        sessionRef.current = null;
+        setSession(null);
+        setPhase("checking");
+      }
       void createCloudSession(instance, authSession)
         .then((next) => {
           if (cancelled || seq !== requestId) return;
+          // A refresh with unchanged access must not tear down the draft queue.
+          const prior = sessionRef.current;
+          if (
+            prior &&
+            prior.userId === next.userId &&
+            prior.email === next.email &&
+            prior.owner === next.owner &&
+            prior.kinds.join() === next.kinds.join()
+          )
+            return;
           sessionRef.current = next;
           setSession(next);
           setFailure(null);
-          setPhase('ready');
+          setPhase("ready");
         })
         .catch((error: unknown) => {
           if (cancelled || seq !== requestId) return;
           const code = errorCode(error);
           sessionRef.current = null;
           setSession(null);
-          if (code === 'no-access') {
+          if (code === "no-access") {
             setFailure(code);
-            setPhase('denied');
-          } else if (code === 'session-expired') {
-            setPhase('expired');
-          } else if (code === 'unauthenticated') {
-            setPhase('login');
+            setPhase("denied");
+          } else if (code === "session-expired") {
+            setPhase("expired");
+          } else if (code === "unauthenticated") {
+            setPhase("login");
           } else {
             setFailure(code);
-            setPhase('error');
+            setPhase("error");
           }
         });
     };
@@ -349,11 +376,14 @@ export function CloudGate({ lang, children }: CloudGateProps) {
     const {
       data: { subscription },
     } = instance.auth.onAuthStateChange((event, authSession) => {
-      if (event === 'SIGNED_OUT') {
+      initialReceived = true;
+      if (event === "SIGNED_OUT") {
+        setEmail("");
+        setNotice("idle");
         queueMicrotask(() => open(null));
       } else if (authSession) {
         queueMicrotask(() => open(authSession));
-      } else if (event === 'INITIAL_SESSION') {
+      } else if (event === "INITIAL_SESSION") {
         queueMicrotask(() => open(null));
       }
     });
@@ -361,18 +391,18 @@ export function CloudGate({ lang, children }: CloudGateProps) {
     void instance.auth
       .getSession()
       .then(({ data, error }) => {
-        if (cancelled) return;
+        if (cancelled || initialReceived) return;
         if (error) {
           setFailure(errorCode(error));
-          setPhase('error');
+          setPhase("error");
           return;
         }
         open(data.session);
       })
       .catch(() => {
         if (cancelled) return;
-        setFailure('network');
-        setPhase('error');
+        setFailure("network");
+        setPhase("error");
       });
 
     return () => {
@@ -381,35 +411,37 @@ export function CloudGate({ lang, children }: CloudGateProps) {
     };
   }, [config, attempt]);
 
-
   useEffect(() => {
-    if (phase !== 'ready' || !client || expiresAt === null) return;
+    if (phase !== "ready" || !client || expiresAt === null) return;
     let cancelled = false;
     const delay = Math.max(0, expiresAt - Date.now());
-    const timer = window.setTimeout(() => {
-      void client.auth
-        .getSession()
-        .then(({ data }) => {
-          if (cancelled) return;
-          const active = data.session;
-          if (active && !isSessionExpired(active)) {
-            setExpiresAt(sessionExpiresAtMs(active));
-            return;
-          }
-          sessionRef.current = null;
-          expiredRef.current = true;
-          setSession(null);
-          setPhase('expired');
-          void client.auth.signOut({ scope: 'local' }).catch(() => undefined);
-        })
-        .catch(() => {
-          if (cancelled) return;
-          sessionRef.current = null;
-          expiredRef.current = true;
-          setSession(null);
-          setPhase('expired');
-        });
-    }, Math.min(delay + 100, 2_147_000_000));
+    const timer = window.setTimeout(
+      () => {
+        void client.auth
+          .getSession()
+          .then(({ data }) => {
+            if (cancelled) return;
+            const active = data.session;
+            if (active && !isSessionExpired(active)) {
+              setExpiresAt(sessionExpiresAtMs(active));
+              return;
+            }
+            sessionRef.current = null;
+            expiredRef.current = true;
+            setSession(null);
+            setPhase("expired");
+            void client.auth.signOut({ scope: "local" }).catch(() => undefined);
+          })
+          .catch(() => {
+            if (cancelled) return;
+            sessionRef.current = null;
+            expiredRef.current = true;
+            setSession(null);
+            setPhase("expired");
+          });
+      },
+      Math.min(delay + 100, 2_147_000_000),
+    );
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -419,18 +451,18 @@ export function CloudGate({ lang, children }: CloudGateProps) {
   const submitEmail = useCallback(
     async (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
-      if (!client || notice === 'sending') return;
-      setNotice('sending');
+      if (!client || notice === "sending") return;
+      setNotice("sending");
       setNoticeCode(null);
       try {
         await requestEmailOtp(client, email, {
           redirectTo: config.ok ? config.redirectTo : undefined,
           lang,
         });
-        setNotice('sent');
+        setNotice("sent");
       } catch (error) {
         setNoticeCode(errorCode(error));
-        setNotice('error');
+        setNotice("error");
       }
     },
     [client, email, notice, config, lang],
@@ -443,32 +475,37 @@ export function CloudGate({ lang, children }: CloudGateProps) {
       if (current) {
         await current.signOut();
       } else if (client) {
-        await client.auth.signOut({ scope: 'local' });
+        const { error } = await client.auth.signOut({ scope: "local" });
+        if (error) throw error;
       }
     } catch {
-      // Local UI still resets; the next sign-in establishes a fresh session.
+      setPhase("error");
+      return;
     }
     sessionRef.current = null;
     setSession(null);
     setExpiresAt(null);
     setFailure(null);
     setNoticeCode(null);
-    setNotice('idle');
-    setPhase('login');
+    setNotice("idle");
+    setPhase("login");
   }, [client]);
 
   const retry = useCallback(() => {
     setFailure(null);
-    setPhase('checking');
+    setPhase("checking");
     setAttempt((value) => value + 1);
   }, []);
-
 
   if (!config.ok) {
     const blocked = copy.blocked[config.reason];
     return (
       <div className="adm-cloud-gate" lang={lang}>
-        <section className="adm-cloud-card" role="region" aria-label={copy.gateLabel}>
+        <section
+          className="adm-cloud-card"
+          role="region"
+          aria-label={copy.gateLabel}
+        >
           <span className="adm-cloud-eyebrow">{copy.appLabel}</span>
           <h1 className="adm-cloud-title">{blocked.title}</h1>
           <p className="adm-cloud-body">{blocked.body}</p>
@@ -477,8 +514,8 @@ export function CloudGate({ lang, children }: CloudGateProps) {
     );
   }
 
-  if (phase !== 'ready' || !session) {
-    const view: Phase = phase === 'ready' ? 'checking' : phase;
+  if (phase !== "ready" || !session) {
+    const view: Phase = phase === "ready" ? "checking" : phase;
     return (
       <div className="adm-cloud-gate" lang={lang}>
         <section
@@ -488,14 +525,14 @@ export function CloudGate({ lang, children }: CloudGateProps) {
           aria-live="polite"
         >
           <span className="adm-cloud-eyebrow">{copy.appLabel}</span>
-          {view === 'checking' && (
+          {view === "checking" && (
             <>
               <h1 className="adm-cloud-title">{copy.checking.title}</h1>
               <p className="adm-cloud-body">{copy.checking.body}</p>
               <span className="adm-cloud-spinner" aria-hidden="true" />
             </>
           )}
-          {view === 'login' && (
+          {view === "login" && (
             <form className="adm-cloud-form" onSubmit={submitEmail} noValidate>
               <h1 className="adm-cloud-title">{copy.login.title}</h1>
               <p className="adm-cloud-body">{copy.login.body}</p>
@@ -513,41 +550,45 @@ export function CloudGate({ lang, children }: CloudGateProps) {
                 placeholder={copy.login.emailPlaceholder}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                disabled={notice === 'sending'}
+                disabled={notice === "sending"}
               />
               <button
                 type="submit"
                 className="adm-cloud-btn adm-cloud-btn-primary"
-                disabled={notice === 'sending'}
+                disabled={notice === "sending"}
               >
-                {notice === 'sending' ? copy.login.sending : copy.login.submit}
+                {notice === "sending" ? copy.login.sending : copy.login.submit}
               </button>
               <p className="adm-cloud-hint">{copy.login.existingOnly}</p>
-              {notice === 'sent' && (
+              {notice === "sent" && (
                 <div className="adm-cloud-note" role="status">
                   <strong>{copy.login.sentTitle}</strong>
                   <span>{copy.login.sentBody}</span>
                 </div>
               )}
-              {notice === 'error' && (
+              {notice === "error" && (
                 <p className="adm-cloud-alert" role="alert">
                   {loginErrorMessage(copy, noticeCode)}
                 </p>
               )}
             </form>
           )}
-          {view === 'denied' && (
+          {view === "denied" && (
             <>
               <h1 className="adm-cloud-title">{copy.denied.title}</h1>
               <p className="adm-cloud-body">{copy.denied.body}</p>
               <div className="adm-cloud-actions">
-                <button type="button" className="adm-cloud-btn" onClick={() => void signOut()}>
+                <button
+                  type="button"
+                  className="adm-cloud-btn"
+                  onClick={() => void signOut()}
+                >
                   {copy.denied.signOut}
                 </button>
               </div>
             </>
           )}
-          {view === 'expired' && (
+          {view === "expired" && (
             <>
               <h1 className="adm-cloud-title">{copy.expired.title}</h1>
               <p className="adm-cloud-body">{copy.expired.body}</p>
@@ -557,9 +598,9 @@ export function CloudGate({ lang, children }: CloudGateProps) {
                   className="adm-cloud-btn adm-cloud-btn-primary"
                   onClick={() => {
                     expiredRef.current = false;
-                    setNotice('idle');
+                    setNotice("idle");
                     setNoticeCode(null);
-                    setPhase('login');
+                    setPhase("login");
                   }}
                 >
                   {copy.expired.action}
@@ -567,11 +608,13 @@ export function CloudGate({ lang, children }: CloudGateProps) {
               </div>
             </>
           )}
-          {view === 'error' && (
+          {view === "error" && (
             <>
               <h1 className="adm-cloud-title">{copy.error.title}</h1>
               <p className="adm-cloud-body">
-                {failure === 'network' ? copy.login.errors.network : copy.error.body}
+                {failure === "network"
+                  ? copy.login.errors.network
+                  : copy.error.body}
               </p>
               <div className="adm-cloud-actions">
                 <button
@@ -589,27 +632,5 @@ export function CloudGate({ lang, children }: CloudGateProps) {
     );
   }
 
-  return (
-    <div className="adm-cloud-shell" lang={lang}>
-      <div className="adm-cloud-account" role="status">
-        <span className="adm-cloud-account-dot" aria-hidden="true" />
-        <span className="adm-cloud-account-email" title={session.email}>
-          {session.email}
-        </span>
-        <span className="adm-cloud-chip">
-          {session.owner ? copy.account.owner : copy.account.member}
-        </span>
-        <span className="adm-cloud-account-spacer" />
-        <button
-          type="button"
-          className="adm-cloud-btn adm-cloud-btn-sm"
-          onClick={() => void signOut()}
-        >
-          {copy.account.signOut}
-        </button>
-      </div>
-      <div className="adm-cloud-content">{children(session)}</div>
-    </div>
-  );
+  return <>{children(session)}</>;
 }
-

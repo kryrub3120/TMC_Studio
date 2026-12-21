@@ -388,3 +388,7 @@ Porównuje też długości list, liczbę kroków i ról z polską wersją.
 kodu wyjścia. Przed zapisem wykonaj zwykły `--dry-run` osobno dla każdego CSV.
 Dopiero on sprawdza projekt w bazie, etykiety słownikowe i rozróżnia cele
 dodatkowe od tagów wymagających tłumaczenia.
+
+## TMC Admin i prywatne szkice
+
+Osobny panel redakcyjny apps/admin obsługuje konto TMC przez jednorazowy link w tej samej przeglądarce. Rola właściciela pozwala edytować wszystkie szkice. Redaktor i wydawca widzą tylko własne szkice przypisanej biblioteki. „Zapisz i wróć” zapisuje diagram w szkicu, bez zmiany projektów Studio. W przypadku konfliktu porównaj zmiany na obu urządzeniach przed wybraniem wersji. Publiczne biblioteki i import CSV działają niezależnie od szkiców. [Konfiguracja i próby](../../apps/admin/README.md).

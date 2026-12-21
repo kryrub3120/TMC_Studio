@@ -50,7 +50,7 @@ export function App() {
       <CloudGate lang={lang}>
         {(session) => (
           <CloudWorkspace
-            key={session.userId}
+            key={JSON.stringify([session.userId, session.owner, session.kinds])}
             lang={lang}
             onLangChange={handleLang}
             session={session}
@@ -263,11 +263,7 @@ function DevWorkspace({
           ))}
         </nav>
         <span className="adm-spacer" />
-        <button
-          type="button"
-          className="adm-btn"
-          onClick={toggle}
-        >
+        <button type="button" className="adm-btn" onClick={toggle}>
           {dark ? "☀ " + t.light : "☾ " + t.dark}
         </button>
         <LangSwitch lang={lang} onChange={onLangChange} />

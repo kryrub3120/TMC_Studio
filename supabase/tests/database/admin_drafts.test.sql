@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(89);
+select plan(92);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures
@@ -18,6 +18,7 @@ insert into auth.users (id, email, aud, role) values
   ('e1000000-0000-0000-0000-000000000005', 'outsider@admin.test',       'authenticated', 'authenticated'),
   ('e1000000-0000-0000-0000-000000000006', 'editor-rondo2@admin.test',  'authenticated', 'authenticated');
 
+update auth.users set email_confirmed_at=now() where id='e1000000-0000-0000-0000-000000000001';
 insert into public.profiles (id, email)
   select id, email from auth.users where email like '%@admin.test'
   on conflict (id) do nothing;
@@ -541,6 +542,14 @@ select throws_ok(
      values ('e1000000-0000-0000-0000-000000000006', 'rondo', 'publisher') $$,
   '23505', null, 'only one active role per user and library');
 
+update auth.users set email_confirmed_at=null where id='e1000000-0000-0000-0000-000000000001';
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"e1000000-0000-0000-0000-000000000001","role":"authenticated"}';
+select is(public.admin_access(), '{"owner":false,"kinds":[]}'::jsonb, 'unverified account has no owner rights');
+reset role;
+delete from auth.users where id='e1000000-0000-0000-0000-000000000002';
+select is((select count(*)::int from public.admin_drafts where id='local-rondo-1' and author_id is null),1,'removal preserves editorial work');
+select throws_ok($$update public.admin_drafts set author_id='e1000000-0000-0000-0000-000000000006' where id='local-rondo-1'$$,'22023',null,'orphaned draft cannot be claimed');
 select * from finish();
 rollback;
 

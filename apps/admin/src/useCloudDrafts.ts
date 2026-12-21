@@ -22,10 +22,7 @@ export const CONFLICT_NOT_FOUND_ERROR = "conflict-not-found";
 export function normalizeKinds(kinds: readonly unknown[]): Draft["kind"][] {
   const result: Draft["kind"][] = [];
   for (const kind of kinds) {
-    if (
-      (kind === "rondo" || kind === "throwin") &&
-      !result.includes(kind)
-    ) {
+    if ((kind === "rondo" || kind === "throwin") && !result.includes(kind)) {
       result.push(kind);
     }
   }
@@ -33,12 +30,7 @@ export function normalizeKinds(kinds: readonly unknown[]): Draft["kind"][] {
 }
 
 export type CloudSaveState =
-  | "idle"
-  | "pending"
-  | "saving"
-  | "saved"
-  | "error"
-  | "conflict";
+  "idle" | "pending" | "saving" | "saved" | "error" | "conflict";
 
 export interface CloudDraftStatus {
   state: CloudSaveState;
@@ -72,12 +64,7 @@ export const EMPTY_CLOUD_SNAPSHOT: CloudDraftsSnapshot = {
 };
 
 type RecordStatus =
-  | "clean"
-  | "pending"
-  | "saving"
-  | "saved"
-  | "error"
-  | "conflict";
+  "clean" | "pending" | "saving" | "saved" | "error" | "conflict";
 
 interface DraftRecord {
   /** Last version confirmed by the server (or the revision-0 placeholder). */
@@ -96,6 +83,8 @@ export interface CloudDraftControllerOptions {
 }
 
 export type ConflictStrategy = "keep-local" | "use-server";
+
+export type CloudSaveOutcome = "saved" | "error" | "conflict";
 
 function cloneDraft(draft: Draft): Draft {
   let board = draft.board;
@@ -165,6 +154,10 @@ export class CloudDraftController {
   private loadError: string | null = null;
   private actionError: string | null = null;
   private resolvingId: string | null = null;
+  private readonly saveWaiters = new Map<
+    string,
+    Array<(outcome: CloudSaveOutcome) => void>
+  >();
   private generation = 0;
   private disposed = false;
   private snapshot: CloudDraftsSnapshot;
@@ -225,6 +218,7 @@ export class CloudDraftController {
     try {
       const drafts = await this.session.list();
       if (gen !== this.generation || this.disposed) return;
+      this.settleAllWaiters("error");
       this.clearTimers();
       this.records.clear();
       this.order = [];
@@ -267,7 +261,7 @@ export class CloudDraftController {
   }
 
   createDraft(kind: Draft["kind"]): void {
-    if (this.disposed) return;
+    if (this.loading || this.loadError || this.disposed) return;
     const allowed = normalizeKinds(this.session.kinds);
     if (!allowed.includes(kind)) {
       this.actionError = FORBIDDEN_ACTION_ERROR;
@@ -402,7 +396,18 @@ export class CloudDraftController {
         const id = this.queue.shift();
         if (id === undefined) break;
         const record = this.records.get(id);
-        if (!record || record.status === "conflict" || !record.dirty) continue;
+        if (!record) {
+          this.settleWaiters(id, "error");
+          continue;
+        }
+        if (record.status === "conflict") {
+          this.settleWaiters(id, "conflict");
+          continue;
+        }
+        if (!record.dirty) {
+          this.settleWaiters(id, "saved");
+          continue;
+        }
 
         const payload: Draft = {
           ...record.current,
@@ -422,6 +427,7 @@ export class CloudDraftController {
             record.error = "conflict";
             record.dirty = true;
             this.emit();
+            this.settleWaiters(id, "conflict");
             continue;
           }
           record.status = "error";
@@ -430,6 +436,7 @@ export class CloudDraftController {
           this.paused = true;
           this.queue.unshift(id);
           this.emit();
+          this.settleAllWaiters("error");
           break;
         }
         if (this.disposed) return;
@@ -444,6 +451,7 @@ export class CloudDraftController {
           this.paused = true;
           this.queue.unshift(id);
           this.emit();
+          this.settleAllWaiters("error");
           break;
         }
 
@@ -464,6 +472,7 @@ export class CloudDraftController {
           record.status = "saved";
         }
         this.emit();
+        if (!record.dirty) this.settleWaiters(id, "saved");
       }
     } finally {
       this.pumping = false;
@@ -494,6 +503,52 @@ export class CloudDraftController {
     }
     this.emit();
     void this.pump();
+  }
+
+  /**
+   * Manual save that resolves only when the selected draft is confirmed by the
+   * server (or fails / conflicts). Used before closing the board dialog: the
+   * local working copy (including a new drawing) stays in memory either way.
+   */
+  async saveSelected(): Promise<CloudSaveOutcome> {
+    if (this.disposed) return "error";
+    const id = this.selectedId;
+    if (!id) return "error";
+    const record = this.records.get(id);
+    if (!record) return "error";
+    if (record.status === "conflict") return "conflict";
+    if (!record.dirty) {
+      record.status = "saved";
+      record.error = undefined;
+      this.emit();
+      return "saved";
+    }
+    const outcome = this.waitForSave(id);
+    this.saveNow();
+    return outcome;
+  }
+
+  private waitForSave(id: string): Promise<CloudSaveOutcome> {
+    return new Promise((resolve) => {
+      const waiters = this.saveWaiters.get(id);
+      if (waiters) waiters.push(resolve);
+      else this.saveWaiters.set(id, [resolve]);
+    });
+  }
+
+  private settleWaiters(id: string, outcome: CloudSaveOutcome): void {
+    const waiters = this.saveWaiters.get(id);
+    if (!waiters) return;
+    this.saveWaiters.delete(id);
+    for (const resolve of waiters) resolve(outcome);
+  }
+
+  private settleAllWaiters(outcome: CloudSaveOutcome): void {
+    const pending = Array.from(this.saveWaiters.values());
+    this.saveWaiters.clear();
+    for (const waiters of pending) {
+      for (const resolve of waiters) resolve(outcome);
+    }
   }
 
   /** Retries queued and failed writes (browser online event or manual retry). */
@@ -574,6 +629,7 @@ export class CloudDraftController {
     this.clearTimers();
     this.queue = [];
     this.resolvingId = null;
+    this.settleAllWaiters("error");
     this.listeners.clear();
   }
 
@@ -632,6 +688,7 @@ export interface CloudDraftsHookResult extends CloudDraftsSnapshot {
   duplicateSelected: (copySuffix: string, untitled: string) => void;
   updateDraft: (next: Draft) => void;
   saveNow: () => void;
+  saveSelected: () => Promise<CloudSaveOutcome>;
   retryLoad: () => void;
   resolveConflictKeepLocal: () => void;
   resolveConflictUseServer: () => void;
@@ -694,9 +751,7 @@ export function useCloudDrafts(
   );
   const getSnapshot = useCallback(
     () =>
-      activeController
-        ? activeController.getSnapshot()
-        : EMPTY_CLOUD_SNAPSHOT,
+      activeController ? activeController.getSnapshot() : EMPTY_CLOUD_SNAPSHOT,
     [activeController],
   );
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
@@ -709,6 +764,10 @@ export function useCloudDrafts(
         activeController?.duplicateSelected(copySuffix, untitled),
       updateDraft: (next: Draft) => activeController?.updateDraft(next),
       saveNow: () => activeController?.saveNow(),
+      saveSelected: () =>
+        activeController
+          ? activeController.saveSelected()
+          : Promise.resolve<CloudSaveOutcome>("error"),
       retryLoad: () => {
         void activeController?.retryLoad();
       },

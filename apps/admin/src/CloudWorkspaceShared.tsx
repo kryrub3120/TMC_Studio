@@ -73,12 +73,7 @@ export function useAdminTheme() {
 }
 
 export type WorkspaceSaveState =
-  | "idle"
-  | "pending"
-  | "saving"
-  | "saved"
-  | "error"
-  | "conflict";
+  "idle" | "pending" | "saving" | "saved" | "error" | "conflict";
 
 const STATUS_CLASS: Record<WorkspaceSaveState, string> = {
   idle: "idle",
@@ -111,8 +106,11 @@ export interface WorkspaceLayoutProps {
   drawing: boolean;
   onOpenDrawing: () => void;
   onCloseDrawing: () => void;
-  onSaveBoard: (board: BoardDocument) => boolean | void;
+  onSaveBoard: (
+    board: BoardDocument,
+  ) => boolean | void | Promise<boolean | void>;
   boardError?: string;
+  boardNote?: string;
   emptyBody?: string;
 }
 
@@ -145,6 +143,7 @@ export function WorkspaceLayout({
   onCloseDrawing,
   onSaveBoard,
   boardError,
+  boardNote,
   emptyBody,
 }: WorkspaceLayoutProps) {
   const t = tools[lang];
@@ -264,7 +263,10 @@ export function WorkspaceLayout({
               <button className="adm-btn" onClick={onOpenDrawing}>
                 {draft.board ? t.edit : t.draw}
               </button>
-              <button className="adm-btn adm-btn-primary" onClick={onManualSave}>
+              <button
+                className="adm-btn adm-btn-primary"
+                onClick={onManualSave}
+              >
                 {t.save}
               </button>
             </div>
@@ -274,10 +276,12 @@ export function WorkspaceLayout({
               draft={draft}
               lang={lang}
               error={boardError}
+              note={boardNote}
               close={onCloseDrawing}
-              save={(board) => {
-                const result = onSaveBoard(board);
+              save={async (board) => {
+                const result = await onSaveBoard(board);
                 if (result !== false) onCloseDrawing();
+                return result;
               }}
             />
           )}

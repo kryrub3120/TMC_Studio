@@ -46,6 +46,7 @@ export interface CloudCopy {
   kindNotAllowed: string;
   loadErrorPrefix: string;
   retryLoad: string;
+  boardNote: string;
 }
 
 export const CLOUD_COPY: Record<Lang, CloudCopy> = {
@@ -75,7 +76,7 @@ export const CLOUD_COPY: Record<Lang, CloudCopy> = {
     statusErrorPrefix: "Zapis wstrzymany: ",
     retry: "Ponów zapis",
     conflictAlert:
-      "Szkic został zmieniony w chmurze. Twoje zmiany są bezpieczne na tym urządzeniu — wybierz wersję do zapisania.",
+      "Szkic został zmieniony w chmurze. Zmiany czekają w otwartej karcie. Wybierz wersję przed jej zamknięciem.",
     conflictKeepLocal: "Zapisz moją wersję",
     conflictUseServer: "Wczytaj wersję z chmury",
     conflictNotFound:
@@ -83,6 +84,7 @@ export const CLOUD_COPY: Record<Lang, CloudCopy> = {
     kindNotAllowed: "To konto nie ma dostępu do tej biblioteki.",
     loadErrorPrefix: "Nie udało się wczytać szkiców z chmury: ",
     retryLoad: "Wczytaj ponownie",
+    boardNote: "TMC Admin · chmura, zapis na Twoim koncie",
   },
   en: {
     tagline: "Cloud content workshop",
@@ -110,7 +112,7 @@ export const CLOUD_COPY: Record<Lang, CloudCopy> = {
     statusErrorPrefix: "Save paused: ",
     retry: "Retry save",
     conflictAlert:
-      "This draft was changed in the cloud. Your edits are safe on this device — choose which version to save.",
+      "This draft was changed in the cloud. Choose which version to save before closing the tab.",
     conflictKeepLocal: "Save my version",
     conflictUseServer: "Load cloud version",
     conflictNotFound:
@@ -118,6 +120,7 @@ export const CLOUD_COPY: Record<Lang, CloudCopy> = {
     kindNotAllowed: "This account has no access to this library.",
     loadErrorPrefix: "Could not load drafts from the cloud: ",
     retryLoad: "Reload",
+    boardNote: "TMC Admin · cloud, saved to your account",
   },
   es: {
     tagline: "Taller de contenido en la nube",
@@ -145,7 +148,7 @@ export const CLOUD_COPY: Record<Lang, CloudCopy> = {
     statusErrorPrefix: "Guardado en pausa: ",
     retry: "Reintentar guardado",
     conflictAlert:
-      "Este borrador cambió en la nube. Tus cambios están seguros en este dispositivo: elige qué versión guardar.",
+      "Este borrador cambió en la nube. Elige qué versión guardar antes de cerrar la pestaña.",
     conflictKeepLocal: "Guardar mi versión",
     conflictUseServer: "Cargar versión de la nube",
     conflictNotFound:
@@ -153,6 +156,7 @@ export const CLOUD_COPY: Record<Lang, CloudCopy> = {
     kindNotAllowed: "Esta cuenta no tiene acceso a esta biblioteca.",
     loadErrorPrefix: "No se pudieron cargar los borradores de la nube: ",
     retryLoad: "Cargar de nuevo",
+    boardNote: "TMC Admin · nube, guardado en tu cuenta",
   },
 };
 
@@ -177,7 +181,10 @@ function statusText(
   }
 }
 
-function translateActionError(code: string | null, copy: CloudCopy): string | null {
+function translateActionError(
+  code: string | null,
+  copy: CloudCopy,
+): string | null {
   if (!code) return null;
   if (code === FORBIDDEN_ACTION_ERROR) return copy.kindNotAllowed;
   if (code === CONFLICT_NOT_FOUND_ERROR) return copy.conflictNotFound;
@@ -226,9 +233,7 @@ export function CloudWorkspace({
     }
   };
 
-  const libraryLabels = cloud.allowedKinds.map(
-    (kind) => copy.list.kinds[kind],
-  );
+  const libraryLabels = cloud.allowedKinds.map((kind) => copy.list.kinds[kind]);
 
   const alertParts: string[] = [];
   const translatedAction = translateActionError(cloud.actionError, cloudCopy);
@@ -264,7 +269,7 @@ export function CloudWorkspace({
 
   return (
     <div className="adm-root" lang={lang}>
-      <header className="adm-topbar">
+      <header className="adm-topbar adm-cloud-header">
         <Brand lang={lang} tagline={cloudCopy.tagline} />
         <span className="adm-spacer" />
         <span className="adm-pill adm-pill-dev">
@@ -358,7 +363,9 @@ export function CloudWorkspace({
         onDuplicate={() =>
           cloud.duplicateSelected(copy.list.copySuffix, copy.list.untitled)
         }
-        allowedKinds={cloud.allowedKinds}
+        allowedKinds={
+          cloud.loading || cloud.loadError ? [] : cloud.allowedKinds
+        }
         onDraftChange={cloud.updateDraft}
         onManualSave={cloud.saveNow}
         drawing={drawing && cloud.draft !== null}
@@ -366,13 +373,19 @@ export function CloudWorkspace({
           if (cloud.draft) setDrawing(true);
         }}
         onCloseDrawing={() => setDrawing(false)}
-        onSaveBoard={(board: BoardDocument) => {
-          if (!cloud.draft) return false;
-          cloud.updateDraft({ ...cloud.draft, board, projectId: null });
-          cloud.saveNow();
-          return true;
+        onSaveBoard={async (board: BoardDocument) => {
+          const current = cloud.draft;
+          if (!current) return false;
+          cloud.updateDraft({ ...current, board, projectId: null });
+          const outcome = await cloud.saveSelected();
+          return outcome === "saved";
         }}
-        boardError={cloud.status.message}
+        boardError={
+          cloud.status.state === "error" || cloud.status.state === "conflict"
+            ? statusText(cloud.status.state, cloud.status.message, cloudCopy)
+            : undefined
+        }
+        boardNote={cloudCopy.boardNote}
         emptyBody={
           cloud.loading
             ? cloudCopy.loading

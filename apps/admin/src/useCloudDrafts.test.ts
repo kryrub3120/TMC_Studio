@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import type { BoardDocument } from "@tmc/core";
 import type { Draft } from "./types";
 import {
@@ -7,6 +9,8 @@ import {
   type CloudDraftControllerOptions,
 } from "./useCloudDrafts";
 import { CLOUD_COPY } from "./CloudWorkspace";
+import { BoardDialog } from "./BoardDialog";
+import { tools } from "./boardCopy";
 
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
@@ -140,10 +144,9 @@ afterEach(() => {
 
 describe("normalizeKinds", () => {
   it("keeps only known unique library kinds", () => {
-    expect(normalizeKinds(["rondo", "throwin", "rondo", "other", null])).toEqual([
-      "rondo",
-      "throwin",
-    ]);
+    expect(
+      normalizeKinds(["rondo", "throwin", "rondo", "other", null]),
+    ).toEqual(["rondo", "throwin"]);
     expect(normalizeKinds([])).toEqual([]);
   });
 });
@@ -595,9 +598,9 @@ describe("CloudDraftController boards, isolation and disposal", () => {
     const other = makeController(cloudB);
     await other.start();
     expect(other.getSnapshot().drafts.map((draft) => draft.id)).toEqual(["b"]);
-    expect(other.getSnapshot().drafts.every((draft) => draft.kind === "throwin")).toBe(
-      true,
-    );
+    expect(
+      other.getSnapshot().drafts.every((draft) => draft.kind === "throwin"),
+    ).toBe(true);
     expect(other.getSnapshot().draft?.title).not.toBe("A saved by A");
     controller.dispose();
     other.dispose();
@@ -628,17 +631,213 @@ describe("CloudDraftController boards, isolation and disposal", () => {
   });
 });
 
-describe("cloud copy", () => {
+describe("CloudDraftController confirmed board saves", () => {
+  it("confirms a board save only after the cloud acknowledges it", async () => {
+    const cloud = new FakeCloud();
+    cloud.seed(makeDraft({ id: "a", revision: 1, title: "Rondo" }));
+    const gate = deferred<Draft>();
+    let call = 0;
+    cloud.saveImpl = (draft) => {
+      call += 1;
+      if (call === 1) return gate.promise;
+      return Promise.resolve(cloud.defaultSave(draft));
+    };
+    const controller = makeController(cloud, { autosaveDelayMs: 600 });
+    await controller.start();
+
+    controller.updateDraft({
+      ...controller.getSnapshot().draft!,
+      board: sampleBoard,
+      projectId: null,
+    });
+    let settled = false;
+    const pending = controller.saveSelected().then((outcome) => {
+      settled = true;
+      return outcome;
+    });
+    await flush();
+
+    expect(cloud.saveCalls).toHaveLength(1);
+    expect(cloud.saveCalls[0].board?.name).toBe("Rondo 4v2 board");
+    expect(settled).toBe(false);
+    expect(controller.getSnapshot().draft?.board?.name).toBe("Rondo 4v2 board");
+
+    const saved: Draft = { ...clone(cloud.saveCalls[0]), revision: 2 };
+    cloud.server.set("a", clone(saved));
+    gate.resolve(saved);
+
+    await expect(pending).resolves.toBe("saved");
+    const snap = controller.getSnapshot();
+    expect(snap.status.state).toBe("saved");
+    expect(snap.draft?.board?.name).toBe("Rondo 4v2 board");
+    expect(snap.draft?.revision).toBe(2);
+    expect(snap.pendingCount).toBe(0);
+    controller.dispose();
+  });
+
+  it("keeps the drawing in the draft when the cloud save fails and retries later", async () => {
+    const cloud = new FakeCloud();
+    cloud.seed(makeDraft({ id: "a", revision: 1, title: "Rondo" }));
+    let offline = true;
+    cloud.saveImpl = async (draft) => {
+      if (offline) throw new Error("network down");
+      return cloud.defaultSave(draft);
+    };
+    const controller = makeController(cloud, { autosaveDelayMs: 600 });
+    await controller.start();
+
+    controller.updateDraft({
+      ...controller.getSnapshot().draft!,
+      board: sampleBoard,
+      projectId: null,
+    });
+    await expect(controller.saveSelected()).resolves.toBe("error");
+
+    let snap = controller.getSnapshot();
+    expect(snap.status.state).toBe("error");
+    expect(snap.status.message).toBe("network down");
+    expect(snap.pendingCount).toBe(1);
+    expect(snap.draft?.board?.name).toBe("Rondo 4v2 board");
+    expect(snap.drafts[0].board?.name).toBe("Rondo 4v2 board");
+    expect(cloud.saveCalls).toHaveLength(1);
+    expect(cloud.server.get("a")?.board).toBeNull();
+
+    offline = false;
+    controller.resume();
+    await settle(() => controller.getSnapshot().status.state === "saved");
+    snap = controller.getSnapshot();
+    expect(snap.pendingCount).toBe(0);
+    expect(snap.draft?.board?.name).toBe("Rondo 4v2 board");
+    expect(cloud.server.get("a")?.board?.steps[0].name).toBe("Setup");
+    controller.dispose();
+  });
+});
+
+describe("CloudDraftController board conflicts and duplicate saves", () => {
+  it("reports a conflict and keeps the local drawing until it is resolved", async () => {
+    const cloud = new FakeCloud();
+    cloud.seed(makeDraft({ id: "a", revision: 1, title: "Server v1" }));
+    const controller = makeController(cloud, { autosaveDelayMs: 600 });
+    await controller.start();
+
+    cloud.seed(makeDraft({ id: "a", revision: 2, title: "Server v2" }));
+    controller.updateDraft({
+      ...controller.getSnapshot().draft!,
+      board: sampleBoard,
+      projectId: null,
+    });
+    await expect(controller.saveSelected()).resolves.toBe("conflict");
+    let snap = controller.getSnapshot();
+    expect(snap.status.state).toBe("conflict");
+    expect(snap.draft?.board?.name).toBe("Rondo 4v2 board");
+    expect(snap.pendingCount).toBe(1);
+
+    await expect(controller.saveSelected()).resolves.toBe("conflict");
+    expect(cloud.saveCalls).toHaveLength(1);
+
+    await controller.resolveConflict("keep-local");
+    await settle(() => controller.getSnapshot().status.state === "saved");
+    snap = controller.getSnapshot();
+    expect(snap.draft?.board?.name).toBe("Rondo 4v2 board");
+    expect(cloud.server.get("a")?.board?.name).toBe("Rondo 4v2 board");
+    controller.dispose();
+  });
+
+  it("coalesces repeated save requests into a single in-flight cloud write", async () => {
+    const cloud = new FakeCloud();
+    cloud.seed(makeDraft({ id: "a", revision: 1, title: "Rondo" }));
+    const gates: Array<{
+      draft: Draft;
+      deferred: ReturnType<typeof deferred<Draft>>;
+    }> = [];
+    cloud.saveImpl = (draft) => {
+      const gate = deferred<Draft>();
+      gates.push({ draft: clone(draft), deferred: gate });
+      return gate.promise;
+    };
+    const controller = makeController(cloud, { autosaveDelayMs: 600 });
+    await controller.start();
+
+    controller.updateDraft({
+      ...controller.getSnapshot().draft!,
+      board: sampleBoard,
+      projectId: null,
+    });
+    const first = controller.saveSelected();
+    const second = controller.saveSelected();
+    await flush();
+    expect(gates).toHaveLength(1);
+    expect(cloud.saveCalls).toHaveLength(1);
+
+    const saved: Draft = { ...clone(gates[0].draft), revision: 2 };
+    cloud.server.set("a", clone(saved));
+    gates[0].deferred.resolve(saved);
+
+    await expect(Promise.all([first, second])).resolves.toEqual([
+      "saved",
+      "saved",
+    ]);
+    expect(cloud.saveCalls).toHaveLength(1);
+    expect(controller.getSnapshot().draft?.revision).toBe(2);
+    controller.dispose();
+  });
+});
+
+describe("board dialog copy and storage note", () => {
   it("covers PL, EN and ES with the same shape and no empty texts", () => {
-    const shape = (copy: Record<string, unknown>) =>
-      Object.keys(copy).sort();
-    const base = shape(CLOUD_COPY.pl as unknown as Record<string, unknown>);
+    const shape = (copy: Record<string, unknown>) => Object.keys(copy).sort();
+    const base = shape(tools.pl as unknown as Record<string, unknown>);
     for (const lang of ["pl", "en", "es"] as const) {
-      expect(shape(CLOUD_COPY[lang] as unknown as Record<string, unknown>)).toEqual(
+      expect(shape(tools[lang] as unknown as Record<string, unknown>)).toEqual(
         base,
       );
+      for (const [key, value] of Object.entries(tools[lang])) {
+        expect(value.trim(), `${lang}.${key}`).not.toBe("");
+      }
+    }
+  });
+
+  it("shows the cloud note in cloud mode and the local note in the local prototype", () => {
+    const common = {
+      draft: makeDraft({ board: sampleBoard }),
+      lang: "pl" as const,
+      close: () => undefined,
+      save: () => undefined,
+    };
+    const localHtml = renderToStaticMarkup(createElement(BoardDialog, common));
+    expect(localHtml).toContain(tools.pl.local);
+
+    const cloudHtml = renderToStaticMarkup(
+      createElement(BoardDialog, {
+        ...common,
+        note: CLOUD_COPY.pl.boardNote,
+      }),
+    );
+    expect(cloudHtml).toContain(CLOUD_COPY.pl.boardNote);
+    expect(cloudHtml).not.toContain(tools.pl.local);
+  });
+
+  it("never labels the cloud storage note as local in any language", () => {
+    for (const lang of ["pl", "en", "es"] as const) {
+      const note = CLOUD_COPY[lang].boardNote.toLowerCase();
+      expect(note).not.toBe(tools[lang].local.toLowerCase());
+      expect(note).not.toContain("lokaln");
+      expect(note).not.toContain("local");
+    }
+  });
+});
+
+describe("cloud copy", () => {
+  it("covers PL, EN and ES with the same shape and no empty texts", () => {
+    const shape = (copy: Record<string, unknown>) => Object.keys(copy).sort();
+    const base = shape(CLOUD_COPY.pl as unknown as Record<string, unknown>);
+    for (const lang of ["pl", "en", "es"] as const) {
+      expect(
+        shape(CLOUD_COPY[lang] as unknown as Record<string, unknown>),
+      ).toEqual(base);
       for (const [key, value] of Object.entries(CLOUD_COPY[lang])) {
-        if (typeof value === "string") expect(value.trim(), `${lang}.${key}`).not.toBe("");
+        if (typeof value === "string")
+          expect(value.trim(), `${lang}.${key}`).not.toBe("");
       }
       expect(CLOUD_COPY[lang].queue(2)).toContain("2");
     }

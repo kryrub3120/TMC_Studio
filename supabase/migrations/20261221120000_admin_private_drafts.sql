@@ -17,28 +17,9 @@
 --   * konflikt rewizji = SQLSTATE 40001 / message 'conflict',
 --   * zapis nie dotyka public.drills ani innych publicznych tabel treści.
 --
--- Bezpieczny bootstrap właściciela i ról (tylko operator, nigdy z aplikacji):
---   1. Sprawdź UUID w auth.users w panelu Supabase / SQL (bez e-maila w repo):
---        select id from auth.users where id = '<zweryfikowany-uuid>';
---   2. Nadaj globalnego ownera (jeden wiersz, tabela singleton) w SQL editor
---      jako operator/postgres albo sesją serwerową (service_role):
---        insert into public.admin_owners (user_id)
---        values ('<zweryfikowany-uuid-z-auth.users>')
---        on conflict (singleton) do update
---          set user_id = excluded.user_id,
---              granted_by = excluded.granted_by,
---              granted_at = now();
---      Aby przekazać ownera: ten sam UPSERT z nowym UUID (poprzedni traci rolę).
---      Nie ma RPC ani grantu INSERT/UPDATE dla authenticated — użytkownik nie
---      może samodzielnie nadać sobie ownera ani roli.
---   3. Nadaj rolę biblioteczną (aktywna rola jest unikalna per user+biblioteka):
---        insert into public.admin_library_roles (user_id, library, role, granted_by)
---        values ('<zweryfikowany-uuid>', 'rondo', 'editor', '<uuid-ownera>');
---      Zmiana roli = nowy wpis po ustawieniu revoked_at starego wpisu.
---      Cofnięcie dostępu (natychmiastowe dla kolejnych RPC, bez wylogowania):
---        update public.admin_library_roles
---           set revoked_at = now()
---         where user_id = '<uuid>' and library = 'rondo' and revoked_at is null;
+-- Pierwsze nadanie uprawnień wymaga sprawdzenia tożsamości przez operatora.
+-- Wstaw wyłącznie zweryfikowany UUID. Nie zastępuj istniejącego właściciela.
+-- Uprawnienia edytora wycofuje się przez ustawienie revoked_at.
 --   Tabele admin_* mają RLS włączone i brak polityk dla klientów; jawne REVOKE
 --   odbiera PUBLIC/anon/authenticated wszystkie przywileje tabel i funkcji.
 -- =====================================================================
@@ -48,7 +29,7 @@
 -- ---------------------------------------------------------------------
 
 -- Jeden globalny właściciel panelu. FK do auth.users pilnuje, że operator
--- może wpisać wyłącznie istniejący, zweryfikowany UUID konta (nie e-mail).
+-- może wpisać wyłącznie istniejący UUID konta (nie e-mail).
 CREATE TABLE IF NOT EXISTS public.admin_owners (
   singleton   BOOLEAN PRIMARY KEY DEFAULT true CHECK (singleton),
   user_id     UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -80,7 +61,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS admin_library_roles_active_unique
 CREATE TABLE IF NOT EXISTS public.admin_drafts (
   id           TEXT PRIMARY KEY,
   kind         TEXT NOT NULL CHECK (kind IN ('rondo', 'throwin')),
-  author_id    UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  author_id    UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   revision     INTEGER NOT NULL CHECK (revision >= 1),
   title        TEXT NOT NULL DEFAULT '' CHECK (char_length(title) <= 500),
   description  TEXT NOT NULL DEFAULT '' CHECK (char_length(description) <= 20000),
@@ -131,7 +112,10 @@ BEGIN
   IF NEW.kind IS DISTINCT FROM OLD.kind THEN
     RAISE EXCEPTION 'draft_kind_immutable' USING ERRCODE = '22023';
   END IF;
-  IF NEW.author_id IS DISTINCT FROM OLD.author_id THEN
+  -- Keep editorial work when its author deletes their account. No other user
+  -- can claim the orphaned draft and only the owner can still read it.
+  IF NEW.author_id IS DISTINCT FROM OLD.author_id AND
+     (NEW.author_id IS NOT NULL OR EXISTS (SELECT 1 FROM auth.users WHERE id = OLD.author_id)) THEN
     RAISE EXCEPTION 'draft_author_immutable' USING ERRCODE = '22023';
   END IF;
   RETURN NEW;
@@ -163,7 +147,10 @@ AS $$
   SELECT auth.uid() IS NOT NULL AND EXISTS (
     SELECT 1
     FROM public.admin_owners o
+    JOIN auth.users u ON u.id = o.user_id
     WHERE o.user_id = auth.uid()
+      AND u.email_confirmed_at IS NOT NULL AND u.deleted_at IS NULL
+      AND NOT u.is_anonymous AND (u.banned_until IS NULL OR u.banned_until <= now())
   );
 $$;
 
@@ -214,7 +201,7 @@ AS $$
 $$;
 
 
--- Walidacja diagramu (odpowiednik validateBoardDocument z @tmc/core po stronie
+-- Walidacja podstawowej struktury diagramu (dodatkowy filtr po stronie
 -- bazy): wymagane version/name/pitchConfig/steps, niepusty steps (<= 500),
 -- każdy krok z id i elements, każdy element z id/type, skończone współrzędne.
 CREATE OR REPLACE FUNCTION public.admin_validate_board(p_board JSONB)
