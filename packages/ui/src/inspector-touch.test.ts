@@ -9,7 +9,7 @@ const count = (source: string, needle: string) => source.split(needle).length - 
 
 // Minimal touch-target counts for coarse pointers (44 px targets, audit #251).
 const RIGHT_INSPECTOR_MIN_H_11 = 7;
-const PRIMITIVES_MIN_H_11 = 2;
+const PRIMITIVES_MIN_H_11 = 1;
 
 describe('inspector touch targets (@media(pointer:coarse))', () => {
   it('RightInspector hides the mouse-only resize handle on coarse pointers', () => {
@@ -26,7 +26,7 @@ describe('inspector touch targets (@media(pointer:coarse))', () => {
     );
   });
 
-  it('primitives grow toggle, segmented control, swatches and slider on coarse pointers', () => {
+  it('primitives grow segmented control and swatches on coarse pointers (toggle and slider keep their shape)', () => {
     const source = read('primitives.tsx');
     expect(count(source, '[@media(pointer:coarse)]:min-h-11')).toBeGreaterThanOrEqual(
       PRIMITIVES_MIN_H_11,

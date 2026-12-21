@@ -42,7 +42,7 @@ export const Toggle: React.FC<ToggleProps> = ({
       aria-label={ariaLabel}
       disabled={disabled}
       onClick={onChange}
-      className={`relative ${dims.w} ${dims.h} [@media(pointer:coarse)]:min-h-11 rounded-full transition-colors shrink-0 focus:outline-none focus:ring-2 focus:ring-accent/50 ${
+      className={`relative ${dims.w} ${dims.h} rounded-full transition-colors shrink-0 focus:outline-none focus:ring-2 focus:ring-accent/50 ${
         checked ? 'bg-accent' : 'bg-surface2 border border-border'
       } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
     >
@@ -195,7 +195,7 @@ export const Slider: React.FC<SliderProps> = ({
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(parseFloat(e.target.value))}
-      className={`w-full h-1.5 [@media(pointer:coarse)]:h-11 rounded-full bg-surface2 appearance-none accent-accent ${
+      className={`w-full h-1.5 rounded-full bg-surface2 appearance-none accent-accent ${
         disabled ? 'cursor-not-allowed' : 'cursor-pointer'
       }`}
     />
