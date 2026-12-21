@@ -1,0 +1,24 @@
+# TMC Admin
+
+## Lokalna próba
+Uruchom w katalogu repozytorium po pnpm install.
+
+```sh
+pnpm exec turbo run build --filter=@tmc/board-svg
+pnpm --filter @tmc/admin dev --host 127.0.0.1 --strictPort
+```
+
+Otwórz http://127.0.0.1:3100/. Wybierz „+ Rondo” lub „+ Wrzut z autu”. Dodaj plik JSON wyeksportowany ze Studio albo próbkę z content/samples/boards. W drugiej konsoli uruchom `node apps/admin/smoke.cjs` z katalogu repozytorium (Playwright z Chromium).
+
+Tylko dane testowe. Używaj jednej karty. Szkice i forum działają w lokalnej pamięci przeglądarki, bez kopii na serwerze. Zmiana języka dotyczy interfejsu. Każdy użytkownik tego profilu przeglądarki widzi też lokalną moderację. Build produkcyjny wyświetla ekran informacyjny. Brak podłączenia do kont, publicznej biblioteki i arkuszy.
+
+## Kolejność wdrożenia
+
+Poniższy plan wyznacza zakres kolejnych PR. Dokumenty szczegółowe opisują warianty techniczne do weryfikacji.
+
+1. **P0. Prywatne szkice i dostęp.** [Projekt dostępu](../../docs/content-sites/ADMIN-ACCESS.md). Zweryfikowany identyfikator właściciela, jeden właściciel całego panelu. Uprawnienia edytora i wydawcy ograniczone do biblioteki. Początkowo publikuje tylko właściciel. Test odmowy po cofnięciu zaproszenia i przy próbie odczytu cudzej biblioteki. Zapis warunkowy po rewizji, audyt i odtworzenie poprzedniej wersji.
+2. **P0. Pełne dane redakcyjne.** Odwzorować wszystkie pola importera, identyfikatory i języki. Próbny import obu arkuszy z raportem braków i duplikatów. Powtórzenie importu nie zmienia zatwierdzonych danych. Przed przejściem na panel uzgodnić liczbę rekordów i zachować eksport.
+3. **P0. Rysowanie.** [Projekt Studio](../../docs/content-sites/ADMIN-STUDIO.md). Zacząć od własnego projektu. Zapisz i wróć ma aktualizować tylko wybrany szkic. Test dwóch otwartych dokumentów, anulowania, odebrania dostępu i zachowania wszystkich kroków. Współpracownik otrzymuje kopię przypiętą do szkicu, bez dostępu do prywatnych projektów autora.
+4. **P0. Publikacja.** [Projekt publikacji](../../docs/content-sites/ADMIN-PUBLISH.md). Sprawdzić aut i rondo od utworzenia do widoku trenera, w tym Free i Premium. Zmiana szkicu nie zmienia publicznej wersji. Odbiór obejmuje nieudany build, ponowienie, cofnięcie i kontrolę prywatności.
+5. **P1. Małe forum taktyczne.** Osobne tematy i odpowiedzi zalogowanych trenerów, kategorie, wyszukiwanie, zgłoszenia i kolejka moderatora. Ograniczenia częstotliwości, blokowanie spamu i rejestr działań. Test dwóch kont i moderatora bez dostępu do materiałów redakcyjnych. Następnie dołączanie kopii diagramu, odpowiedź własnym wariantem i dyskusja pod ćwiczeniem. Żadnego automatycznego przenoszenia materiałów Premium na forum.
+6. **P2. Biblioteka społeczności.** Oddzielne zgłoszenia, autorstwo i zgoda na udostępnienie, poprawki, decyzja moderatora i wycofanie. Włączenie do oficjalnej biblioteki wymaga osobnej decyzji wydawcy.

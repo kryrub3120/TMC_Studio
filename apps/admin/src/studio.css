@@ -1,0 +1,231 @@
+/* TMC Admin — Studio diagram import strip. Plain CSS, tokens with light fallbacks so it works without the shell. */
+.adm-studio {
+  --adm-studio-border: var(--color-border, #d7dfea);
+  --adm-studio-surface: var(--color-surface, #ffffff);
+  --adm-studio-surface2: var(--color-surface2, #f1f4fa);
+  --adm-studio-text: var(--color-text, #0b1220);
+  --adm-studio-muted: var(--color-muted, #516079);
+  --adm-studio-accent: var(--color-accent, #12cfa0);
+  --adm-studio-accent-hover: var(--color-accent-hover, #0fb58c);
+  --adm-studio-accent-ink: var(--color-accent-ink, #04241b);
+  --adm-studio-danger: var(--color-danger, #c0392b);
+  --adm-studio-danger-soft: var(--color-danger-soft, rgba(192, 57, 43, 0.1));
+  --adm-studio-warn: var(--color-warn, #b7791f);
+  --adm-studio-warn-soft: var(--color-warn-soft, rgba(183, 121, 31, 0.12));
+  --adm-studio-focus: var(--color-accent-soft, rgba(18, 207, 160, 0.12));
+
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--adm-studio-text);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.adm-studio *,
+.adm-studio *::before,
+.adm-studio *::after {
+  box-sizing: border-box;
+}
+
+.adm-studio h3,
+.adm-studio p,
+.adm-studio ul {
+  margin: 0;
+}
+
+.dark .adm-studio {
+  --adm-studio-danger: var(--color-danger, #f07167);
+  --adm-studio-danger-soft: var(--color-danger-soft, rgba(240, 113, 103, 0.14));
+  --adm-studio-warn: var(--color-warn, #e0b354);
+  --adm-studio-warn-soft: var(--color-warn-soft, rgba(224, 179, 84, 0.14));
+}
+
+/* Preview thumbnail */
+.adm-studio__preview {
+  flex: 0 0 auto;
+  width: 112px;
+  aspect-ratio: 3 / 2;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--adm-studio-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--adm-studio-surface2);
+}
+
+.adm-studio__svg {
+  width: 100%;
+  height: 100%;
+}
+
+.adm-studio__svg > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.adm-studio__preview-empty {
+  padding: 6px;
+  color: var(--adm-studio-muted);
+  font-size: 0.6875rem;
+  text-align: center;
+}
+
+/* Text and status */
+.adm-studio__info {
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.adm-studio__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.adm-studio__title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.adm-studio__meta {
+  color: var(--adm-studio-muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.adm-studio__hint {
+  color: var(--adm-studio-muted);
+  font-size: 0.75rem;
+}
+
+.adm-studio__status {
+  margin-top: 4px;
+  padding: 6px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md, 8px);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.adm-studio__status ul {
+  padding-left: 1.1rem;
+  margin-top: 2px;
+}
+
+.adm-studio__status code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.6875rem;
+}
+
+.adm-studio__status--ok {
+  border-color: var(--adm-studio-accent);
+  background: rgba(18, 207, 160, 0.1);
+}
+
+.adm-studio__status--error {
+  border-color: var(--adm-studio-danger);
+  background: var(--adm-studio-danger-soft);
+  color: var(--adm-studio-danger);
+}
+
+.adm-studio__warnings {
+  margin-top: 4px;
+  color: var(--adm-studio-warn);
+}
+
+/* Actions */
+.adm-studio__actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.adm-studio__file {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.adm-studio__file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.adm-studio__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--adm-studio-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--adm-studio-surface);
+  color: var(--adm-studio-text);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.adm-studio__btn:hover {
+  background: var(--adm-studio-surface2);
+  border-color: var(--adm-studio-muted);
+}
+
+.adm-studio__btn--primary {
+  background: var(--adm-studio-accent);
+  border-color: var(--adm-studio-accent);
+  color: var(--adm-studio-accent-ink);
+}
+
+.adm-studio__btn--primary:hover {
+  background: var(--adm-studio-accent-hover);
+  border-color: var(--adm-studio-accent-hover);
+}
+
+.adm-studio__btn--link {
+  border-color: var(--adm-studio-accent);
+  color: var(--adm-studio-text);
+}
+
+.adm-studio__file-input:focus-visible + .adm-studio__btn,
+.adm-studio__btn:focus-visible,
+.adm-studio__btn--link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--adm-studio-focus);
+  border-color: var(--adm-studio-accent);
+}
+
+@media (max-width: 640px) {
+  .adm-studio__actions {
+    width: 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+}
