@@ -28,6 +28,7 @@ export interface PlayersLayerProps {
   onDragStart?: (id: string, mouseX?: number, mouseY?: number) => boolean;
   snapEnabled?: boolean;
   onPlayerQuickEdit?: (id: string) => void;
+  onRotateEquipment?: (id: string, delta: number) => void;
   onResizeEquipment?: (id: string, scale: number) => void;
 }
 
@@ -45,6 +46,7 @@ export const PlayersLayer = memo<PlayersLayerProps>(({
   onDragStart,
   snapEnabled = true,
   onPlayerQuickEdit,
+  onRotateEquipment,
   onResizeEquipment,
 }) => {
   const players = elements
@@ -109,6 +111,7 @@ export const PlayersLayer = memo<PlayersLayerProps>(({
             onSelect={isPlaying ? () => {} : (onSelect || (() => {}))}
             onDragStart={isPlaying ? () => false : (onDragStart || (() => false))}
             onDragEnd={isPlaying ? () => {} : handleDragEnd}
+            onRotate={isPlaying || selectedIds.length !== 1 ? undefined : onRotateEquipment}
             onResize={isPlaying ? undefined : onResizeEquipment}
           />
         );

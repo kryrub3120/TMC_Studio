@@ -467,6 +467,10 @@ export function BoardPage(props: BoardPageProps) {
             onElementDragStart={(id, mouseX, mouseY) => state.canvasEventsController.startMultiDrag(id, mouseX ?? 0, mouseY ?? 0)}
             onResizeZone={state.resizeZone}
             onUpdateZonePoints={state.updateZonePoints}
+            onRotateEquipment={(id, delta) => {
+              const store = useBoardStore.getState();
+              if (store.selectedIds.length === 1 && store.selectedIds[0] === id) store.rotateSelected(delta);
+            }}
             onResizeEquipment={state.setEquipmentScale}
             onUpdateArrowEndpoint={state.updateArrowEndpoint}
             onPlayerQuickEdit={handlers.handlePlayerQuickEdit}
@@ -492,7 +496,7 @@ export function BoardPage(props: BoardPageProps) {
 
           {!state.authIsPro && !state.isPrintMode && (
             <div
-              className="pointer-events-none absolute bottom-5 right-6 z-[2] select-none rounded-md border border-border/60 bg-surface/70 px-3 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-muted/70 shadow-sm backdrop-blur"
+              className={`pointer-events-none absolute bottom-5 ${touchFocus ? 'left-6' : 'right-6'} z-[2] select-none rounded-md border border-border/60 bg-surface/70 px-3 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-muted/70 shadow-sm backdrop-blur`}
               aria-hidden="true"
             >
               TMC STUDIO

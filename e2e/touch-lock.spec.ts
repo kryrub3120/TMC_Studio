@@ -81,10 +81,18 @@ test("locked view blocks pinch zoom and after unlocking zoom works, selection an
     const view = () => board.evaluate(({ dataset }) => [
       dataset.userZoom, dataset.panX, dataset.panY,
     ]);
+    const buttons = page.getByTestId("focus-zoom").getByRole("button");
+    const initial = await view();
+    await buttons.last().tap();
+    await nextFrame(page);
     const before = await view();
+    expect(Number(before[0])).toBeGreaterThan(Number(initial[0]));
     await pinch();
     await nextFrame(page);
     expect(await view()).toEqual(before);
+    await buttons.first().tap();
+    await nextFrame(page);
+    expect(await view()).toEqual(initial);
     await page.getByTestId("touch-exit-focus").tap();
     await expect(lockButton).toHaveAttribute("aria-pressed", priorLock);
     await nextFrame(page);

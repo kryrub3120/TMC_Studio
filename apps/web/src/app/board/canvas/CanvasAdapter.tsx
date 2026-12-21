@@ -90,6 +90,7 @@ export interface CanvasAdapterProps {
   snapEnabled: boolean;
   onResizeZone: (id: string, position: Position, width: number, height: number) => void;
   onUpdateZonePoints?: (id: string, points: number[]) => void;
+  onRotateEquipment?: (id: string, delta: number) => void;
   onResizeEquipment?: (id: string, scale: number) => void;
   onUpdateArrowEndpoint: (id: string, endpoint: 'start' | 'end' | 'control', position: Position) => void;
   onPlayerQuickEdit: (id: string, currentNumber: number | null | undefined) => void;
@@ -155,6 +156,7 @@ export function CanvasAdapter(props: CanvasAdapterProps) {
     snapEnabled,
     onResizeZone,
     onUpdateZonePoints,
+    onRotateEquipment,
     onResizeEquipment,
     onUpdateArrowEndpoint,
     onPlayerQuickEdit,
@@ -240,6 +242,7 @@ export function CanvasAdapter(props: CanvasAdapterProps) {
         snapEnabled={snapEnabled}
         onResizeZone={onResizeZone}
         onUpdateZonePoints={onUpdateZonePoints}
+        onRotateEquipment={onRotateEquipment}
         onResizeEquipment={onResizeEquipment}
         onUpdateArrowEndpoint={onUpdateArrowEndpoint}
         onPlayerQuickEdit={onPlayerQuickEdit}

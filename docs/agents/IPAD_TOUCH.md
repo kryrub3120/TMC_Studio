@@ -10,10 +10,13 @@ Po teście na iPadzie menu zawodnika układa się w koło z ikonami i podpisami 
 
 | Gest | Działanie |
 | --- | --- |
-| Stuknięcie zawodnika | Menu kołowe z typami strzałek, skalą, kopią, koszem i przyciskiem „Więcej”. |
+| Stuknięcie zawodnika | Menu kołowe z typami strzałek, skalą, kopią, koszem i przyciskiem „Więcej”. Gdy zawodnik ma widoczny wachlarz lub ramiona, stuknij raz po uchwyt obrotu, dwa razy po menu. |
 | Przytrzymanie przez 500 ms i puszczenie | Więcej na zawodniku lub menu na trawie. Ruch ponad 10 px anuluje otwarcie. |
 | Dwa stuknięcia zawodnika | Menu bez otwierania klawiatury, również w trybie skupienia. Numer zmienisz przez „Więcej”. |
 | Dwa stuknięcia wolnego boiska | Do 320 ms i 24 px. Obie drużyny, piłka, prostokąt, elipsa, tekst, pachołek, podanie i tryb rysowania. |
+| Przeciągnięcie końca wachlarza | Obrót zawodnika bez zmiany pozycji. |
+| Strefa i elipsa | Zaznacz i przeciągnij jasny narożnik ramki. Przeciwległy róg pozostaje na miejscu. |
+| Sprzęt | Po zaznaczeniu przeciągnij narożnik, aby zmienić rozmiar, lub zielony uchwyt nad obiektem, aby go obrócić. |
 | Przeciągnięcie zawodnika | Dotychczasowy ruch Konva. |
 | Ruch, podanie, prowadzenie albo łuk | Początek w środku zawodnika. Przeciągnij lub wskaż cel. Łuk jest podaniem z punktem kontrolnym. Po zatwierdzeniu strzałka jest zaznaczona. |
 | Drugi palec podczas szybkiego rysowania lub przerwanie | Porzucenie podglądu bez zapisu. Anuluj wraca do paska. |
@@ -40,4 +43,4 @@ Po teście na iPadzie menu zawodnika układa się w koło z ikonami i podpisami 
 | **P1** | Podstawowe kontrolki pływające (zoom, wyrównanie tekstu, menu górne, zwijanie inspectora) mają 24–32 px; inspector na iPadzie (≥768 px) używa wersji desktopowej, więc problem dotyczy też tabletu, nie tylko telefonu. | `ZoomWidget.tsx:86-167`, `TextAlignToolbar.tsx:88-125`, `TopBar.tsx:333-344,910-923,1158-1166`, `RightInspector.tsx:1155-1166` |
 | **P2** | Wnętrze inspectora jest zbudowane z kompaktowych kontrolek: zakładki ~25 px, wiersze akcji 36 px, suwaki 6 px, próbki kolorów 22 px, przełączniki 40 × 24 px, segmented control ~28 px. | `RightInspector.tsx:281-310,367-378,590-608,646-657,821-842,858-871,929-964,1125-1139,1185-1199`; `primitives.tsx:25-55,112-132,190-201,225-235,255-285` |
 
-Na tablecie przycisk Focus ukrywa panele i blokuje przesuwanie oraz powiększanie boiska. Obiekty i rysowanie pozostają aktywne. Odblokuj przywraca menu i wcześniejszy stan blokady.
+Na tablecie przycisk Focus ukrywa panele i blokuje gesty przesuwania i powiększania boiska. Powiększenie zmienisz przyciskami − i + w prawym dolnym rogu. Obiekty i rysowanie pozostają aktywne. Odblokuj przywraca menu i wcześniejszy stan blokady.

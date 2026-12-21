@@ -72,6 +72,7 @@ export interface CanvasElementsProps {
   snapEnabled: boolean;
   onResizeZone: (id: string, position: Position, width: number, height: number) => void;
   onUpdateZonePoints?: (id: string, points: number[]) => void;
+  onRotateEquipment?: (id: string, delta: number) => void;
   onResizeEquipment?: (id: string, scale: number) => void;
   onUpdateArrowEndpoint: (id: string, endpoint: 'start' | 'end' | 'control', position: Position) => void;
   onPlayerQuickEdit: (id: string, currentNumber: number | null | undefined) => void;
@@ -121,6 +122,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     snapEnabled,
     onResizeZone,
     onUpdateZonePoints,
+    onRotateEquipment,
     onResizeEquipment,
     onUpdateArrowEndpoint,
     onPlayerQuickEdit,
@@ -193,8 +195,32 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
   // A pass starts at the player centre. On touch screens the selected
   // arrow must receive the first hit there, before the player underneath.
   const arrows = layerVisibility.arrows ? renderedElements.filter(isArrowElement) : [];
-  const editingArrow = !isPlaying && !isPrintMode && selectedIds.length === 1 &&
-    typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+  const touchSelection = !isPlaying && !isPrintMode && selectedIds.length === 1 &&
+    typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+  // Keep the selected corners reachable when players overlap the zone.
+  const zones = layerVisibility.zones ? renderedElements.filter(isZoneElement) : [];
+  const editingZone = touchSelection
+    ? zones.find((zone) => zone.id === selectedIds[0] && zone.shape !== 'polygon' && !isElementLocked(zone.id))
+    : undefined;
+  const renderZone = (zone: (typeof zones)[number]) => {
+    const interpolated = getInterpolatedZone(zone.id, zone.position, zone.width, zone.height);
+    const animatedZone = { ...zone, position: interpolated.position, width: interpolated.width, height: interpolated.height };
+    return fade(zone.id, (
+      <ZoneNode
+        key={zone.id}
+        zone={animatedZone}
+        pitchConfig={pitchConfig}
+        isSelected={!isPlaying && selectedIds.includes(zone.id)}
+        isLocked={isElementLocked(zone.id)}
+        onSelect={isPlaying ? () => {} : onElementSelect}
+        onDragEnd={isPlaying ? () => {} : onElementDragEnd}
+        onDragStart={isPlaying ? () => false : onElementDragStart}
+        onResize={onResizeZone}
+        onUpdatePoints={isPlaying ? undefined : onUpdateZonePoints}
+      />
+    ));
+  };
+  const editingArrow = touchSelection
     ? arrows.find((arrow) => arrow.id === selectedIds[0] && !isElementLocked(arrow.id))
     : undefined;
   const renderArrow = (arrow: (typeof arrows)[number]) => {
@@ -239,27 +265,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
 
       <Pitch config={pitchConfig} pitchSettings={pitchSettings} gridVisible={gridVisible} />
 
-      {/* Zones */}
-      {layerVisibility.zones && renderedElements
-        .filter(isZoneElement)
-        .map((zone) => {
-          const interpolated = getInterpolatedZone(zone.id, zone.position, zone.width, zone.height);
-          const animatedZone = { ...zone, position: interpolated.position, width: interpolated.width, height: interpolated.height };
-          return fade(zone.id, (
-            <ZoneNode
-              key={zone.id}
-              zone={animatedZone}
-              pitchConfig={pitchConfig}
-              isSelected={!isPlaying && selectedIds.includes(zone.id)}
-              isLocked={isElementLocked(zone.id)}
-              onSelect={isPlaying ? () => {} : onElementSelect}
-              onDragEnd={isPlaying ? () => {} : onElementDragEnd}
-              onDragStart={isPlaying ? () => false : onElementDragStart}
-              onResize={onResizeZone}
-              onUpdatePoints={isPlaying ? undefined : onUpdateZonePoints}
-            />
-          ));
-        })}
+      {zones.filter((zone) => zone !== editingZone).map(renderZone)}
 
       {/* Arrows */}
       {arrows.filter((arrow) => arrow !== editingArrow).map(renderArrow)}
@@ -336,6 +342,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
               onDragEnd={isPlaying ? () => {} : (id, x, y) => {
                 onElementDragEnd(id, { x, y });
               }}
+              onRotate={isPlaying || selectedIds.length !== 1 ? undefined : onRotateEquipment}
               onResize={isPlaying ? undefined : onResizeEquipment}
             />
           ));
@@ -424,6 +431,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
         />
       ))}
 
+      {editingZone && renderZone(editingZone)}
       {editingArrow && renderArrow(editingArrow)}
 
       {!isPlaying && lockedSelectedElements.map((el) => {

@@ -9,7 +9,7 @@
  */
 
 import { test, expect, type Page } from "@playwright/test";
-import type { CDPSession } from "@playwright/test";
+import { boardOrigin, boardScale, fingerDrag, nextFrame } from "./board-touch-helpers";
 import {
   openBoard,
   clearBoard,
@@ -22,11 +22,6 @@ import {
 
 test.use({ hasTouch: true, viewport: { width: 1194, height: 834 } });
 
-// Default pitch (1050 x 680) plus 40 px padding on every side.
-const CANVAS_WIDTH = 1130;
-const CANVAS_HEIGHT = 760;
-const MAX_FIT_UPSCALE = 2.8;
-
 interface SavedZone {
   id: string;
   type: "zone";
@@ -36,38 +31,6 @@ interface SavedZone {
   height: number;
 }
 
-async function nextFrame(page: Page) {
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-      ),
-  );
-}
-
-/** Effective screen scale (user zoom * fit zoom) of the board viewport. */
-async function boardScale(page: Page): Promise<number> {
-  return boardViewport(page).evaluate(
-    (element, { canvasWidth, canvasHeight, maxFitUpscale }) => {
-      const board = element as HTMLElement;
-      const width = board.clientWidth;
-      const height = board.clientHeight;
-      const padding = width < 768 ? 12 : 16;
-      const fitZoom = Math.min(
-        (width - padding) / canvasWidth,
-        (height - padding) / canvasHeight,
-        maxFitUpscale,
-      );
-      return Number(board.dataset.userZoom) * fitZoom;
-    },
-    {
-      canvasWidth: CANVAS_WIDTH,
-      canvasHeight: CANVAS_HEIGHT,
-      maxFitUpscale: MAX_FIT_UPSCALE,
-    },
-  );
-}
-
 /** Screen position of a zone bounding-box corner, following pan and zoom. */
 async function zoneCorner(
   page: Page,
@@ -75,47 +38,11 @@ async function zoneCorner(
   corner: "nw" | "ne" | "se" | "sw",
 ) {
   const scale = await boardScale(page);
-  const origin = await boardViewport(page).evaluate((board) => {
-    const rect = board.querySelector(".konvajs-content")!.getBoundingClientRect();
-    return {
-      x: rect.left + Number(board.dataset.panX),
-      y: rect.top + Number(board.dataset.panY),
-    };
-  });
+  const origin = await boardOrigin(page);
   return {
     x: Math.round(origin.x + (zone.position.x + (corner.endsWith("e") ? zone.width : 0)) * scale),
     y: Math.round(origin.y + (zone.position.y + (corner.startsWith("s") ? zone.height : 0)) * scale),
   };
-}
-
-/** Drag one finger from `from` to `from + (dx, dy)`, mirroring a finger path. */
-async function fingerDrag(
-  input: CDPSession,
-  from: { x: number; y: number },
-  dx: number,
-  dy: number,
-  cancel = false,
-) {
-  await input.send("Input.dispatchTouchEvent", {
-    type: "touchStart",
-    touchPoints: [{ x: from.x, y: from.y, id: 1 }],
-  });
-  for (let step = 1; step <= 4; step++) {
-    await input.send("Input.dispatchTouchEvent", {
-      type: "touchMove",
-      touchPoints: [
-        {
-          x: from.x + (dx * step) / 4,
-          y: from.y + (dy * step) / 4,
-          id: 1,
-        },
-      ],
-    });
-  }
-  await input.send("Input.dispatchTouchEvent", {
-    type: cancel ? "touchCancel" : "touchEnd",
-    touchPoints: [],
-  });
 }
 
 async function readZone(page: Page, userId: string): Promise<SavedZone> {

@@ -1,4 +1,5 @@
 import { PlayerWheel, TouchDelete } from "./TouchActions";
+import { FieldIcon, type FieldIconName } from "./FieldIcons";
 import { PlayerTransform } from "./PlayerTransform";
 import { TouchInk } from "./TouchInk";
 import { TouchArrowPreview } from "./TouchArrowPreview";
@@ -190,15 +191,17 @@ export function TouchTools({
     action: () => void,
     id?: string,
     name?: string,
+    icon?: FieldIconName,
   ) => (
     <button
       type="button"
       key={label}
       data-testid={id}
       aria-label={name}
-      className="min-h-[44px] min-w-[44px] grow shrink-0 whitespace-nowrap rounded-full bg-white/10 px-2 active:bg-white/30"
+      className="inline-flex min-h-[44px] min-w-[44px] grow shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-2 active:bg-white/30"
       onClick={action}
     >
+      {icon && <FieldIcon name={icon} />}
       {label}
     </button>
   );
@@ -431,6 +434,8 @@ export function TouchTools({
               l[25 + i],
               () => place(() => board.addEquipmentAtCursor(type)),
               "touch-equipment-" + type,
+              undefined,
+              type,
             ),
           )}
           {button(l[7], () => setEquipment(false), "touch-equipment-back")}
@@ -442,21 +447,65 @@ export function TouchTools({
             () => place(() => board.addPlayerAtCursor("home")),
             "touch-home",
             names.home,
+            "home",
           )}
           {button(
             l[9],
             () => place(() => board.addPlayerAtCursor("away")),
             undefined,
             names.away,
+            "away",
           )}
-          {button(l[10], () => place(board.addBallAtCursor))}
-          {button(l[11], () => place(() => board.addZoneAtCursor()))}
-          {button(l[22], () => place(() => board.addZoneAtCursor("ellipse")))}
-          {button(l[1], () => setArrow("pass"))}
-          {button(l[21], () => setInk(true), "touch-ink-start")}
-          {button(l[12], () => place(board.addTextAtCursor))}
-          {button(l[13], () => place(() => board.addEquipmentAtCursor("cone")))}
-          {button(l[24], () => setEquipment(true), "touch-equipment")}
+          {button(
+            l[10],
+            () => place(board.addBallAtCursor),
+            undefined,
+            undefined,
+            "ball",
+          )}
+          {button(
+            l[11],
+            () => place(() => board.addZoneAtCursor()),
+            undefined,
+            undefined,
+            "zone",
+          )}
+          {button(
+            l[22],
+            () => place(() => board.addZoneAtCursor("ellipse")),
+            undefined,
+            undefined,
+            "ellipse",
+          )}
+          {button(l[1], () => setArrow("pass"), undefined, undefined, "pass")}
+          {button(
+            l[21],
+            () => setInk(true),
+            "touch-ink-start",
+            undefined,
+            "draw",
+          )}
+          {button(
+            l[12],
+            () => place(board.addTextAtCursor),
+            undefined,
+            undefined,
+            "text",
+          )}
+          {button(
+            l[13],
+            () => place(() => board.addEquipmentAtCursor("cone")),
+            undefined,
+            undefined,
+            "cone",
+          )}
+          {button(
+            l[24],
+            () => setEquipment(true),
+            "touch-equipment",
+            undefined,
+            "equipment",
+          )}
         </>
       )}
     </div>

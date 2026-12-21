@@ -64,6 +64,7 @@ export interface BoardCanvasProps {
   onElementDragStart?: (id: string, mouseX?: number, mouseY?: number) => boolean;
   snapEnabled?: boolean;
   onResizeZone?: (id: string, pos: { x: number; y: number }, width: number, height: number) => void;
+  onRotateEquipment?: (id: string, delta: number) => void;
   onResizeEquipment?: (id: string, scale: number) => void;
   onUpdateArrowEndpoint?: (id: string, endpoint: 'start' | 'end' | 'control', pos: { x: number; y: number }) => void;
   onPlayerQuickEdit?: (id: string) => void;
@@ -96,6 +97,7 @@ export const BoardCanvas = forwardRef<Konva.Stage, BoardCanvasProps>((props, ref
     onElementDragStart,
     snapEnabled = true,
     onResizeZone,
+    onRotateEquipment,
     onResizeEquipment,
     onUpdateArrowEndpoint,
     onPlayerQuickEdit,
@@ -164,6 +166,7 @@ export const BoardCanvas = forwardRef<Konva.Stage, BoardCanvasProps>((props, ref
         onDragStart={onElementDragStart}
         snapEnabled={snapEnabled}
         onPlayerQuickEdit={onPlayerQuickEdit}
+        onRotateEquipment={onRotateEquipment}
         onResizeEquipment={onResizeEquipment}
         isElementLocked={isElementLocked}
       />

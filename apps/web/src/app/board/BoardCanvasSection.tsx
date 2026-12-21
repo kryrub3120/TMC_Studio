@@ -21,7 +21,8 @@ import { CanvasShell } from '../../components/CanvasShell';
 import { BoardCanvas } from '../../components/Canvas/BoardCanvas';
 import { CanvasAdapter } from './canvas/CanvasAdapter';
 import { hasCoarsePointer } from './tutorialVisibility';
-import { useUIStore, ZOOM_MIN, ZOOM_MAX } from '../../store/useUIStore';
+import { useTranslation } from '@tmc/ui';
+import { useUIStore, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP } from '../../store/useUIStore';
 import { useBoardStore } from '../../store';
 import { zoomToCursorPan, clampPanOffset, centerPanOffset } from '../../utils/viewportUtils';
 import { useTouchGestures } from '../../hooks/useTouchGestures';
@@ -88,6 +89,7 @@ export interface BoardCanvasSectionProps {
   onElementDragStart: (id: string, mouseX?: number, mouseY?: number) => boolean;
   onResizeZone: (id: string, position: Position, width: number, height: number) => void;
   onUpdateZonePoints?: (id: string, points: number[]) => void;
+  onRotateEquipment?: (id: string, delta: number) => void;
   onResizeEquipment?: (id: string, scale: number) => void;
   onUpdateArrowEndpoint: (id: string, endpoint: 'start' | 'end' | 'control', position: Position) => void;
   onPlayerQuickEdit: (id: string, currentNumber: number | null | undefined) => void;
@@ -168,6 +170,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     onElementDragStart,
     onResizeZone,
     onUpdateZonePoints,
+    onRotateEquipment,
     onResizeEquipment,
     onUpdateArrowEndpoint,
     onPlayerQuickEdit,
@@ -190,6 +193,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
 
   const setZoom = useUIStore((s) => s.setZoom);
   const viewportLocked = useUIStore(isViewLocked);
+  const touchFocus = useUIStore((s) => s.focusMode && hasCoarsePointer());
+  const { t } = useTranslation();
   const snapEnabled = useUIStore((s) => s.snapEnabled);
 
   // ─── zoomRef: always-fresh snapshot for ResizeObserver callback ────
@@ -616,7 +621,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const [touchPoint, setTouchPoint] = useState<Position>();
   const [extended, setExtended] = useState(false);
   const tap = useRef<{ pointerId: number; x: number; y: number; time: number; id?: string }>();
-  const previousTap = useRef<Position & { time: number }>();
+  const previousTap = useRef<Position & { time: number; id?: string }>();
+  const [doubleTapped, setDoubleTapped] = useState(false);
   const editable = !isPlaying && !isPrintMode && (!activeTool || activeTool === 'select');
   useEffect(() => {
     tap.current = undefined;
@@ -632,15 +638,27 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     !isElementLocked?.(target.id)
       ? target
       : undefined;
-  const origin = player?.position ?? (typeof touchTarget === 'object' ? touchTarget : undefined);
+  // The wheel's buttons otherwise intercept the end of the vision cone.
+  const hasRotationGrip = player && playerOrientationSettings?.enabled &&
+    (playerOrientationSettings.showArms || (playerOrientationSettings.showVision && player.showVision !== false));
+  const menuPlayer = hasRotationGrip && !doubleTapped && !extended ? undefined : player;
+  const origin = menuPlayer?.position ?? (typeof touchTarget === 'object' ? touchTarget : undefined);
   const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
-  const trashPosition = singleTap ? {
+  const trashPosition = singleTap && target?.type !== 'equipment' && target?.type !== 'zone' && !hasRotationGrip ? {
     left: Math.max(34, Math.min(containerSize.width - 34, singleTap.x * effectiveZoom + panOffset.x)),
     top: singleTap.y * effectiveZoom + panOffset.y > 100
       ? Math.min(containerSize.height - 60, singleTap.y * effectiveZoom + panOffset.y - 94)
       : Math.max(8, singleTap.y * effectiveZoom + panOffset.y + 42),
   } : undefined;
+  function changeFocusZoom(step: number) {
+    const next = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom + step));
+    const x = containerSize.width / 2;
+    const y = containerSize.height / 2;
+    setPanOffset(zoomToCursorPan(x, y, (x - panOffset.x) / effectiveZoom,
+      (y - panOffset.y) / effectiveZoom, next * fitZoom));
+    setZoom(next);
+  }
   function beginTap(e: React.PointerEvent) {
     tap.current = undefined;
     setTouchTarget(undefined);
@@ -681,14 +699,18 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     const x = e.clientX - rect.left,
       y = e.clientY - rect.top;
     const pos = { x: (x - panOffset.x) / effectiveZoom, y: (y - panOffset.y) / effectiveZoom };
+    const repeated = prev && prev.id === start.id && e.timeStamp - prev.time < 350 &&
+      Math.hypot(start.x - prev.x, start.y - prev.y) < 24;
     if (start.id) {
+      setDoubleTapped(!!repeated);
+      if (!held && !repeated) previousTap.current = { x: start.x, y: start.y, time: e.timeStamp, id: start.id };
       setTouchPoint(pos);
       setTouchTarget(start.id);
       return;
     }
-    if (held || (prev && e.timeStamp - prev.time < 320 && Math.hypot(prev.x - x, prev.y - y) < 24)) {
+    if (held || repeated) {
       if (pos.x >= 0 && pos.y >= 0 && pos.x <= canvasWidth && pos.y <= canvasHeight) setTouchTarget(pos);
-    } else previousTap.current = { x, y, time: e.timeStamp };
+    } else previousTap.current = { x: start.x, y: start.y, time: e.timeStamp };
   }
 
   return (
@@ -774,6 +796,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             onElementDragStart={activeCanvasInteraction?.handleDragStart}
             snapEnabled={snapEnabled}
             onResizeZone={onResizeZone}
+            onRotateEquipment={onRotateEquipment}
             onResizeEquipment={onResizeEquipment}
             onUpdateArrowEndpoint={onUpdateArrowEndpoint}
             onPlayerQuickEdit={(id) => {
@@ -825,6 +848,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             snapEnabled={snapEnabled}
             onResizeZone={onResizeZone}
             onUpdateZonePoints={onUpdateZonePoints}
+            onRotateEquipment={onRotateEquipment}
             onResizeEquipment={onResizeEquipment}
             onUpdateArrowEndpoint={onUpdateArrowEndpoint}
             onPlayerQuickEdit={onPlayerQuickEdit}
@@ -843,6 +867,19 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           />
         )}
       </CanvasShell>
+      {touchFocus && !isPrintMode && (
+        <div data-touch-layer="" data-testid="focus-zoom"
+          className="absolute bottom-4 right-4 z-20 flex items-center rounded-full border border-white/25 bg-slate-950/95 text-white shadow-lg"
+          onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+          <button type="button" aria-label={t('zoom.outAria')} disabled={zoom <= ZOOM_MIN}
+            className="h-12 w-12 rounded-full text-2xl active:bg-white/20 disabled:opacity-40"
+            onClick={() => changeFocusZoom(-ZOOM_STEP)}>−</button>
+          <span className="text-xs font-semibold tabular-nums">{Math.round(zoom * 100)}%</span>
+          <button type="button" aria-label={t('zoom.inAria')} disabled={zoom >= ZOOM_MAX}
+            className="h-12 w-12 rounded-full text-2xl active:bg-white/20 disabled:opacity-40"
+            onClick={() => changeFocusZoom(ZOOM_STEP)}>+</button>
+        </div>
+      )}
       {editable && !origin && deletableCount > 0 && !marqueeStart && (
         <div data-touch-layer="" style={trashPosition} className="absolute left-1/2 top-3 z-30 hidden -translate-x-1/2 [@media(pointer:coarse)]:block"
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
