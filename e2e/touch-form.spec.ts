@@ -38,6 +38,13 @@ test("player More menu edits name and number without board shortcuts", async ({
     .tap({ timeout: 3000 });
   const number = tools.locator('input[name="number"]');
   const name = tools.locator('input[name="label"]');
+  await expect(tools).toHaveAccessibleName("Narzędzia zawodnika");
+  await expect(
+    tools.getByRole("button", { name: "Pomniejsz zawodnika" }),
+  ).toBeVisible();
+  await expect(
+    tools.getByRole("button", { name: "Powiększ zawodnika" }),
+  ).toBeVisible();
   await expect(number).toBeVisible();
   await expect(number).toHaveAttribute("inputmode", "numeric");
   await expect(name).toBeVisible();
@@ -79,4 +86,6 @@ test("player More menu edits name and number without board shortcuts", async ({
     typed.slice(0, -1),
   );
   await expect(tools.locator('input[name="number"]')).toHaveValue("10");
+  await name.press("Escape");
+  await expect(tools).toHaveCount(0);
 });

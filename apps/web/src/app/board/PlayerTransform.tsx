@@ -55,6 +55,8 @@ export function PlayerTransform({
   return (
     <div
       data-testid="touch-transform"
+      role="group"
+      aria-label={hints[language]}
       className="absolute inset-0 z-30 touch-none"
       onTouchStart={(e) => {
         if (e.touches.length > 2) {
@@ -132,7 +134,7 @@ export function PlayerTransform({
       </svg>
       <div className="absolute inset-x-1 top-2 mx-auto flex w-fit max-w-full items-center gap-2 rounded-xl bg-slate-950 px-2 text-sm text-white">
         {hints[language]}{" "}
-        <output className="whitespace-nowrap">
+        <output aria-live="polite" className="whitespace-nowrap">
           {Math.round((radius / 18) * 100)}% · {angle}°
         </output>
         <button type="button" className="min-h-11 min-w-11" onClick={close}>
