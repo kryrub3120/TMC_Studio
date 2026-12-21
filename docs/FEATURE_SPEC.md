@@ -1553,8 +1553,8 @@ Within a single player element (bottom to top):
 
 ```
 1. Vision cone (if enabled)
-2. Player body (circle/square/triangle/diamond)
-3. Arms (if orientation enabled and zoom ≥ threshold), below the body
+2. Arms (if orientation enabled and zoom ≥ threshold)
+3. Player body (circle/square/triangle/diamond)
 4. Number text (if has number)
 5. Rotation hit zone (transparent, listening for ALT+drag)
 ```
