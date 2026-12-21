@@ -190,6 +190,35 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     tr.getLayer()?.batchDraw();
   }, [selectedIds, elements, isPlaying]);
 
+  // A pass starts at the player centre. On touch screens the selected
+  // arrow must receive the first hit there, before the player underneath.
+  const arrows = layerVisibility.arrows ? renderedElements.filter(isArrowElement) : [];
+  const editingArrow = !isPlaying && !isPrintMode && selectedIds.length === 1 &&
+    typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+    ? arrows.find((arrow) => arrow.id === selectedIds[0] && !isElementLocked(arrow.id))
+    : undefined;
+  const renderArrow = (arrow: (typeof arrows)[number]) => {
+    const endpoints = getInterpolatedArrowEndpoints(arrow.id, arrow.startPoint, arrow.endPoint);
+    const animatedArrow = { ...arrow, startPoint: endpoints.start, endPoint: endpoints.end };
+    return fade(arrow.id, (
+      <ArrowNode
+        key={arrow.id}
+        arrow={animatedArrow}
+        pitchConfig={pitchConfig}
+        isSelected={!isPlaying && selectedIds.includes(arrow.id)}
+        isLocked={isElementLocked(arrow.id)}
+        onSelect={isPlaying ? () => {} : onElementSelect}
+        onDragEnd={isPlaying ? () => {} : onElementDragEnd}
+        onDragStart={isPlaying ? () => false : onElementDragStart}
+        isPrintMode={isPrintMode}
+        onEndpointDrag={(id, endpoint, pos) => {
+          onUpdateArrowEndpoint(id, endpoint, pos);
+          pushHistory();
+        }}
+      />
+    ));
+  };
+
   return (
     <Layer
       x={groupPanX}
@@ -233,29 +262,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
         })}
 
       {/* Arrows */}
-      {layerVisibility.arrows && renderedElements
-        .filter(isArrowElement)
-        .map((arrow) => {
-          const endpoints = getInterpolatedArrowEndpoints(arrow.id, arrow.startPoint, arrow.endPoint);
-          const animatedArrow = { ...arrow, startPoint: endpoints.start, endPoint: endpoints.end };
-          return fade(arrow.id, (
-            <ArrowNode
-              key={arrow.id}
-              arrow={animatedArrow}
-              pitchConfig={pitchConfig}
-              isSelected={!isPlaying && selectedIds.includes(arrow.id)}
-              isLocked={isElementLocked(arrow.id)}
-              onSelect={isPlaying ? () => {} : onElementSelect}
-              onDragEnd={isPlaying ? () => {} : onElementDragEnd}
-              onDragStart={isPlaying ? () => false : onElementDragStart}
-              isPrintMode={isPrintMode}
-              onEndpointDrag={(id, endpoint, pos) => {
-                onUpdateArrowEndpoint(id, endpoint, pos);
-                pushHistory();
-              }}
-            />
-          ));
-        })}
+      {arrows.filter((arrow) => arrow !== editingArrow).map(renderArrow)}
 
       {/* Players */}
       {renderedElements
@@ -416,6 +423,8 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
           onSelect={onElementSelect}
         />
       ))}
+
+      {editingArrow && renderArrow(editingArrow)}
 
       {!isPlaying && lockedSelectedElements.map((el) => {
         const pos = getLockBadgePosition(el);
