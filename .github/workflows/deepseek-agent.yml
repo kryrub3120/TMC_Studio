@@ -54,7 +54,14 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Cline CLI
-        run: npm install -g cline
+        # 20.12 23:41 npm chwilowo zwracał 404 dla świeżo wydanej zależności Cline; ponów do 3 razy.
+        run: |
+          for attempt in 1 2 3; do
+            npm install -g cline && exit 0
+            echo "npm install -g cline nie powiódł się (próba $attempt), ponawiam za 30 s"
+            sleep 30
+          done
+          exit 1
 
       - name: Build prompt from issue
         env:

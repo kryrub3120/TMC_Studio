@@ -60,7 +60,7 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 
 - 21.12 po #259 i #260 przeszły [cztery kontrole produkcji](https://github.com/kryrub3120/TMC_Studio/actions/runs/50741244108). #262 poprawił przełączanie trybu rysika po rysowaniu, zmianę orientacji, blokadę edycji i zamykanie narzędzi przy zmianie kroku. Przerwana kreska jest odrzucana. Przy testach na sprzęcie sprawdź zachowanie rysika i dłoni.
 - 21.12 po #249 WebKit potwierdził edytowalne boisko dla R-904 i A-903. #258 rozdzielił skróty od zoomu, #257 dodał link do Pass. #253–256 wdrożyły menu dotykowe, gesty, filtr rysika, sprzęt i poprawkę zapisu historii. [Produkcja 4/4](https://github.com/kryrub3120/TMC_Studio/actions/runs/50730756105). Do weryfikacji na urządzeniu według [porannej checklisty](IPAD_MORNING.md).
-- Kolejka zadań i stan bieżący są w #234 i #250. Po błędzie instalacji Cline w Actions działający wariant to lokalne `scripts/agents/dispatch.sh` z DeepSeek przez OpenRouter.
+- Kolejka zadań i stan bieżący są w #234 i #250. 20.12 23:41 Actions DeepSeek padł na chwilowym 404 npm przy instalacji Cline (zależność `@ai-sdk/openai`); 21.12 pakiet jest dostępny, workflow ponawia instalację 3 razy. Actions i `scripts/agents/dispatch.sh` działają oba.
 
 ## 4. Nie zrobione (blokuje start sprzedaży)
 
@@ -77,7 +77,7 @@ Kolejka: `/TASKS.md`.
 - **DeepSeek**: OpenRouter `deepseek/deepseek-v4.1-flash-1214`, GitHub Actions `deepseek-agent.yml` (klucz OpenRouter w sekretach, limit kredytu na kluczu).
   Proste i średnie, dokładnie opisane zadania (plik, linie, teksty, test); testy po nim przeglądać. W #203 odrzucono zmianę routera spoza zakresu. W #207 odrzucono kopię licznika i sprawdzono istniejący komponent. Przy zlecaniu testów podawaj ścieżkę, rzeczywistą sygnaturę i przykład wywołania. Sprawdzaj diff oraz wyniki testów niezależnie od statusu zadania.
 - **Gemini**: wstrzymany od 10.12 (brak limitów).
-- **Koordynacja**: po sesji Claude z 20.12 od 19:00 koordynację ponownie przejął Codex. Kolejka w TASKS.md.
+- **Koordynacja**: 20.12 19:00–21:00 Claude, potem do 21.12 Codex, od 21.12 21:00 znów Claude. Kolejka w TASKS.md.
 - Krystian 20.12: DeepSeek Flash 1214 jest dobry — zlecać mu jak najwięcej dobrze opisanych zadań (issue + `agent:deepseek`).
 
 ## 6. Decyzje, które warto znać (pełny Dziennik decyzji: Google Doc „00 Integracja” na Dysku)
