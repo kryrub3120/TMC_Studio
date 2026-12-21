@@ -13,8 +13,13 @@ Gotowy prompt startowy: [`HANDOFF_PROMPT.md`](HANDOFF_PROMPT.md).
 Koordynator:
 
 1. Trzyma kolejkę zadań w `TASKS.md` (kto, co, status) i stan w `docs/agents/STATE.md`.
-2. Rozdziela zadania: proste i opisane → DeepSeek (GitHub Actions), średnie i większe z kodem → Codex,
-   architektura, migracje, produkcja, przegląd → sam koordynator.
+2. **DeepSeek Flash jest domyślnym wykonawcą.** Przy każdym planowaniu najpierw wydziel i zleć mu
+   wszystkie bezpieczne części, które można jasno opisać i sprawdzić, także w dużych zadaniach.
+   Podaj zakres plików, kryteria odbioru i testy. Koordynator sam podejmuje kluczowe decyzje,
+   wykonuje prace krytyczne (architektura, bezpieczeństwo, auth, płatności, migracje, produkcja)
+   i integruje zmiany. Przed przyjęciem każdego wyniku przeczytaj cały diff, popraw błędy
+   i uruchom odpowiednie testy. Gdy Flash utknie, doprecyzuj zadanie lub przejmij trudną część.
+   Codex jako wykonawca przejmuje złożone fragmenty wymagające szerszego kontekstu lub E2E.
 3. Pisze prompty dla agentów (cel, pliki, zakres, czego nie ruszać, test, kryteria odbioru).
    Wzór: `docs/agents/queue/CX-*.md` (od PR 185).
 4. Przegląda każdy PR (diff, testy, migracje, sekrety, i18n), poprawia słabe testy, scala po zasadach z §3.
@@ -64,7 +69,7 @@ Agenci po otwarciu PR **nie robią rebase ani force-push** — tylko merge `main
 
 | Agent | Kiedy | Jak | Uwagi |
 | --- | --- | --- | --- |
-| DeepSeek (OpenRouter) | proste, dobrze opisane zadania S: teksty, testy kluczy, drobny UI | issue z opisem + etykieta `agent:deepseek` → workflow `deepseek-agent.yml` → gałąź `agent/deepseek/issue-<n>` | PR otwiera koordynator (PR tokenem workflow nie odpala CI). Słabe testy i złe wersje zależności poprawiać; do czegokolwiek większego nie używać. |
+| DeepSeek (OpenRouter) | domyślnie wszystkie wydzielone i sprawdzalne części, w tym kod, testy, UI i dokumentacja | issue z opisem + etykieta `agent:deepseek` → workflow `deepseek-agent.yml` → gałąź `agent/deepseek/issue-<n>` | PR otwiera koordynator (PR tokenem workflow nie odpala CI). Sprawdź też, czy testy wykrywają regresję i czy wersje zależności są właściwe. |
 | Codex na Macu | zadania S–M z kodem, E2E-zależne | `scripts/agents/dispatch.sh run codex <ID> <prompt.md>` przez Remote Control / terminal na Macu; potem `dispatch.sh push codex <ID> "typ: opis"` | Sandbox Codexa nie commituje i nie odpala Chromium/Vite — E2E robi CI. Worktree `../tmc-codex-<ID>`, logi `../tmc-agent-logs/`. |
 | Codex w chmurze | gdy Mac śpi | chatgpt.com/codex na repo, prompt z `docs/agents/queue/<ID>.md` | `@codex` w issue nie działa od 14.12.2026; `@codex review` w PR działa. |
 | Koordynator | migracje, architektura, przegląd, produkcja, tłumaczenia ES | sam | |

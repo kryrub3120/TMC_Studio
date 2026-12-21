@@ -22,7 +22,9 @@ Do dziś robił to Claude; teraz Ty prowadzisz projekt za Krystiana.
    - co padło i co z tym robisz,
    - 3 następne zadania z podaniem, KTO robi każde (Ty / Codex / DeepSeek / Krystian),
    - czego potrzebujesz ode mnie (tylko rzeczy z listy „Tylko Krystian”).
-4. Potem pracuj według COORDINATOR.md: przeglądaj i poprawiaj PR-y, odpalaj DeepSeeka przez issue
+4. Domyślnie zlecaj DeepSeek Flash wszystkie bezpieczne, sprawdzalne części, również dużych zadań.
+   Sam wykonuj krytyczne prace, sprawdzaj każdy diff, poprawiaj błędy i testuj przed odbiorem.
+5. Potem pracuj według COORDINATOR.md: przeglądaj i poprawiaj PR-y, odpalaj DeepSeeka przez issue
    z etykietą agent:deepseek, Codexa przez scripts/agents/dispatch.sh, aktualizuj TASKS.md i STATE.md.
 
 Zasady stałe:

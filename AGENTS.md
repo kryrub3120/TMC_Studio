@@ -5,6 +5,13 @@ Język roboczy: polski. Właściciel: Krystian (`kryrub3120`).
 
 ## 0. Koordynator
 
+**DeepSeek Flash jest domyślnym wykonawcą.** Przy każdym planowaniu najpierw wydziel i zleć mu
+wszystkie bezpieczne części, które można jasno opisać i sprawdzić, także w dużych zadaniach.
+Podaj zakres plików, kryteria odbioru i testy. Koordynator sam podejmuje kluczowe decyzje,
+wykonuje prace krytyczne (architektura, bezpieczeństwo, auth, płatności, migracje, produkcja)
+i integruje zmiany. Przed przyjęciem każdego wyniku przeczytaj cały diff, popraw błędy
+i uruchom odpowiednie testy. Gdy Flash utknie, doprecyzuj zadanie lub przejmij trudną część.
+
 Projekt prowadzi jeden agent-koordynator (do 20.12.2026 Claude; może go zastąpić Codex lub inny model).
 Jeśli masz **koordynować** — planować, rozdzielać zadania, przeglądać i scalać PR-y — zacznij od
 `docs/agents/COORDINATOR.md`, potem `docs/agents/STATE.md` (stan) i `TASKS.md` (bieżąca kolejka).
@@ -51,7 +58,7 @@ Sentry, Plausible (tmcstudio.app) i Umami Cloud (strony i sklep, region EU, darm
 | --- | --- | --- |
 | Koordynator (Claude albo model, który przejął rolę) | koordynacja, architektura, migracje Supabase, wspólne pakiety, przegląd i scalanie PR, tłumaczenia ES | — |
 | Codex (Mac: `scripts/agents/dispatch.sh`, albo chatgpt.com/codex) | wdrażanie opisanych zadań, testy | architektura, migracje |
-| DeepSeek (GitHub Actions, etykieta `agent:deepseek`) i inne tanie modele | drobne UI, teksty, testy kluczy | baza, płatności, auth, `netlify/functions` |
+| DeepSeek (GitHub Actions, etykieta `agent:deepseek`) i inne tanie modele | wydzielone zmiany kodu, UI, teksty, dokumentacja, testy | baza, płatności, auth, `netlify/functions` |
 | Gemini (wstrzymany od 2026-12-10, zadania przejął Claude) | tłumaczenia ES, treści | kod aplikacji |
 
 ## 4. Zasady pracy
