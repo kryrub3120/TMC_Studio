@@ -42,7 +42,7 @@ export const Toggle: React.FC<ToggleProps> = ({
       aria-label={ariaLabel}
       disabled={disabled}
       onClick={onChange}
-      className={`relative ${dims.w} ${dims.h} rounded-full transition-colors shrink-0 focus:outline-none focus:ring-2 focus:ring-accent/50 ${
+      className={`relative ${dims.w} ${dims.h} [@media(pointer:coarse)]:min-h-11 rounded-full transition-colors shrink-0 focus:outline-none focus:ring-2 focus:ring-accent/50 ${
         checked ? 'bg-accent' : 'bg-surface2 border border-border'
       } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
     >
@@ -195,7 +195,7 @@ export const Slider: React.FC<SliderProps> = ({
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(parseFloat(e.target.value))}
-      className={`w-full h-1.5 rounded-full bg-surface2 appearance-none accent-accent ${
+      className={`w-full h-1.5 [@media(pointer:coarse)]:h-11 rounded-full bg-surface2 appearance-none accent-accent ${
         disabled ? 'cursor-not-allowed' : 'cursor-pointer'
       }`}
     />
@@ -229,7 +229,7 @@ export const ColorSwatchRow: React.FC<ColorSwatchRowProps> = ({
           aria-pressed={selected}
           onClick={() => onChange(c)}
           style={{ width: size, height: size, backgroundColor: c }}
-          className={`rounded-md border border-border transition-transform hover:scale-105 ${
+          className={`rounded-md border border-border transition-transform hover:scale-105 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:!h-11 [@media(pointer:coarse)]:!w-11 ${
             selected ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface' : ''
           }`}
         />
@@ -273,7 +273,7 @@ export function SegmentedControl<T extends string>({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(opt.value)}
-            className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+            className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 [@media(pointer:coarse)]:min-h-11 rounded-md text-xs font-medium transition-colors ${
               active ? 'bg-surface text-text shadow-sm' : 'text-muted hover:text-text'
             }`}
           >
