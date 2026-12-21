@@ -1,6 +1,6 @@
 # Stan projektu — dla koordynatora
 
-_Stan na 2026-12-20 14:33 (UTC+0). `main` = 810e6b3 (PR #216). Aktualizuj przy każdym kamieniu._
+_Stan na 2026-12-21 06:33 (UTC+0). `main` = 921548a (PR #262). Aktualizuj przy każdym kamieniu._
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
 
@@ -56,6 +56,12 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 
 - [CX-3 na gałęzi PR #206](https://github.com/kryrub3120/TMC_Studio/actions/runs/50633670670/job/156237956116) przeszedł 3/3 bez powtórek. Konto Free zapisało i usunęło rondo, sprawdziło licznik planów Throwinpedii oraz zapis, eksport i usunięcie projektu w Studio. Po scaleniu testy bibliotek są w [regularnym przebiegu](https://github.com/kryrub3120/TMC_Studio/actions/runs/50636398929).
 
+- Po #235 wszystkie trzy linki Studio na dostępnych kartach R-904 i A-903 prowadzą do właściwego importu. [Testy produkcji](https://github.com/kryrub3120/TMC_Studio/actions/runs/50694256405).
+
+- 21.12 po #259 i #260 przeszły [cztery kontrole produkcji](https://github.com/kryrub3120/TMC_Studio/actions/runs/50741244108). #262 poprawił przełączanie trybu rysika po rysowaniu, zmianę orientacji, blokadę edycji i zamykanie narzędzi przy zmianie kroku. Przerwana kreska jest odrzucana. Przy testach na sprzęcie sprawdź zachowanie rysika i dłoni.
+- 21.12 po #249 WebKit potwierdził edytowalne boisko dla R-904 i A-903. #258 rozdzielił skróty od zoomu, #257 dodał link do Pass. #253–256 wdrożyły menu dotykowe, gesty, filtr rysika, sprzęt i poprawkę zapisu historii. [Produkcja 4/4](https://github.com/kryrub3120/TMC_Studio/actions/runs/50730756105). Do weryfikacji na urządzeniu według [porannej checklisty](IPAD_MORNING.md).
+- Kolejka zadań i stan bieżący są w #234 i #250. Po błędzie instalacji Cline w Actions działający wariant to lokalne `scripts/agents/dispatch.sh` z DeepSeek przez OpenRouter.
+
 ## 4. Nie zrobione (blokuje start sprzedaży)
 
 - **Treść:** w bazie prod 0 prawdziwych ćwiczeń. Krystian rysuje w TMC Studio i wkleja linki w arkuszach
@@ -69,9 +75,10 @@ Kolejka: `/TASKS.md`.
 
 - **Codex**: na Macu przez `scripts/agents/dispatch.sh` (abonament ChatGPT). Ostatnio CX-1 (#191), CX-2 (#192).
 - **DeepSeek**: OpenRouter `deepseek/deepseek-v4.1-flash-1214`, GitHub Actions `deepseek-agent.yml` (klucz OpenRouter w sekretach, limit kredytu na kluczu).
-  Tylko bardzo proste zadania; testy po nim przeglądać. W #203 odrzucono zmianę routera spoza zakresu. W #207 odrzucono kopię licznika i sprawdzono istniejący komponent. Przy zlecaniu testów podawaj ścieżkę, rzeczywistą sygnaturę i przykład wywołania. Sprawdzaj diff oraz wyniki testów niezależnie od statusu zadania.
+  Proste i średnie, dokładnie opisane zadania (plik, linie, teksty, test); testy po nim przeglądać. W #203 odrzucono zmianę routera spoza zakresu. W #207 odrzucono kopię licznika i sprawdzono istniejący komponent. Przy zlecaniu testów podawaj ścieżkę, rzeczywistą sygnaturę i przykład wywołania. Sprawdzaj diff oraz wyniki testów niezależnie od statusu zadania.
 - **Gemini**: wstrzymany od 10.12 (brak limitów).
-- **Claude**: koordynator do 20.12 (limity tygodniowe). Koordynację przejął Codex i działa według `COORDINATOR.md`.
+- **Koordynacja**: po sesji Claude z 20.12 od 19:00 koordynację ponownie przejął Codex. Kolejka w TASKS.md.
+- Krystian 20.12: DeepSeek Flash 1214 jest dobry — zlecać mu jak najwięcej dobrze opisanych zadań (issue + `agent:deepseek`).
 
 ## 6. Decyzje, które warto znać (pełny Dziennik decyzji: Google Doc „00 Integracja” na Dysku)
 
@@ -86,3 +93,4 @@ Kolejka: `/TASKS.md`.
 - 19.12 Kolory drużyn: strony zostają w kolorach marki, podgląd w TMC = kolory tablicy (CX-2).
 - 20.12 Analityka stron: Umami Cloud zamiast płatnego Plausible.
 - 20.12 Koordynację może przejąć inny model — ten katalog (`docs/agents/`) jest źródłem instrukcji.
+- 20.12 AV-1: sprzedaż Premium Rondopedii i Throwinpedii zostaje otwarta mimo braku treści (decyzja Krystiana, bez flagi „Wkrótce”).

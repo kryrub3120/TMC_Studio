@@ -7,20 +7,33 @@ Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS*
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-20 14:33 (UTC+0)._
+_Stan na 2026-12-21 06:33 (UTC+0). Koordynację ponownie prowadzi Codex._
 
 Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróciła przekierowanie /download na tablicę.
 
-## Teraz — otwarte PR-y do przeglądu i scalenia
+## Teraz — iPad i pozostałe poprawki audytowe
 
 | PR | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
-| #219 | LINKS, DS-15–17 (#210, #217, #218) język między domenami i w linku do konta sklepu | CX + DS | 🔄 draft, lokalnie 87 linków na 18 stronach oraz 14 scenariuszy przeglądarkowych |
+| #250 | iPad — testy na fizycznym urządzeniu według docs/agents/IPAD_MORNING.md | KR | ⏳ |
+| #262 | Zmiana kroku zamyka menu. Obrót ekranu zachowuje tryb rysika i markera. Blokada chroni numer i tekst. | CX + DS | ✅ main |
+| #260 | AV-13 — kontrast banera cookies i podkreślenie linku | CX + DS | ✅ main |
+| #259 | Pinch przy blokadzie widoku, klawiatura numeryczna i test zapisu kresek | CX + DS | ✅ main |
+| #258 | iPad — etykiety narzędzi i rozdzielenie skrótów od zoomu | CX | ✅ main |
+| #257 | AV-7 — Pass w oknie ulepszenia | CX + DS | ✅ main |
 | #121–124 | szkice identyfikacji | — | ⛔ nie scalać (drafty referencyjne) |
 | #115, #117, #120 | Dependabot major (pnpm/action-setup 6, @types/node 26, konva 10) | — | ⛔ po starcie (C9) |
 | #118, #119 | Dependabot tailwind 4, @sentry/react 11 (CI czerwone) | K | ○ zamknąć z `@dependabot ignore this major version`, dopisać do C9 |
 
 ## Wyniki integracji
+
+20.12 po 19:00 scalono #232 (SEO i ścieżki mobilne), #233 (języki Studio) oraz #235 (odnośniki do importu).
+21.12 scalono #249 i #245. Na produkcji WebKit potwierdził otwarcie edytowalnej tablicy z R-904 i A-903.
+Scalono #240, #241, #242, #246 i #248. Zmiany dotyczą sklepu, tłumaczeń, fontów i Pass w publicznym cenniku.
+Tablica dotykowa #253, #254, #255 i #256 jest na main. Produkcja 4/4 w przebiegu 50730756105. W WebKit z profilem iPada sprawdzono menu i włączenie trybu rysika w pionie i poziomie. Wielodotyk i Pencil wymagają weryfikacji sprzętowej.
+
+
+20.12 18:38 scalone #219, #220, #225, #226 (Codex).
 
 20.12 scalone #190, #197, #198, #201–203, #206–207 i #209. AV-3 i AV-10 sprawdzone przy 390 px na produkcji.
 Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 przeszły build, typy, testy pakietów, 28 scenariuszy Studio i 14 scenariuszy stron oraz 27 testów dostępności.
@@ -36,6 +49,18 @@ Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 pr
 | C8-4 | Wydanie stron: wersje, CHANGELOG z DS-8, `docs/INDEX.md`, tag (tag wypycha agent na Macu) | K | 🔄 changelog i indeks uzupełnione po DS-14 (#211), wersje i tagi po akceptacji zakresu wydania |
 | PLAUS | tmcstudio.app ma kod Plausible bez konta — decyzja: Umami (1 witryna w planie Hobby zajęta) czy usunąć | KR decyduje, K wdraża | ⏳ |
 | LEGAL@ | Alias `legal@tacticsmadeclear.store` nie istnieje (strony go podają) + przekierowanie `support@` na Gmail | KR „tak”, K w DirectAdmin | ⏳ |
+
+## Audyt 20.12 — pozostałe AV
+
+| ID | Zadanie | Kto | Status |
+| --- | --- | --- | --- |
+| AV-1 | Sprzedaż Premium bibliotek tylko, gdy jest treść | KR | ✅ decyzja 20.12: zostaje otwarta, bez zmian |
+| AV-7 | Pass w cenniku i oknie ulepszenia TMC Studio | CX | ✅ cennik #248 i okno #257 |
+| AV-11 | Kadrowanie diagramów kart do obrysu elementów | CX | ○ po starcie |
+| AV-13 | Kontrast landingu i cennika TMC | CX + DS | Baner poprawiony w #260. Pozostałe elementy wymagają oddzielnej weryfikacji. |
+| AV-16 | ES: ceny TMC w EUR zamiast USD | KR decyduje | ⏳ |
+
+Zrobione: AV-3, AV-10 (#197), AV-4 (#212), AV-9 (#213), AV-5 (#214), AV-8 (#215). AV-2, AV-6, AV-15, AV-12, AV-14 wdrożone (#240–242, #245, #246).
 
 ## Blokuje start sprzedaży (P0)
 
