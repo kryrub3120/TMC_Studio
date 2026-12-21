@@ -15,15 +15,6 @@ import {
 import type { Draft, Lang } from "./types";
 import "./studio.css";
 
-/** Studio editor route from apps/web (WebApp.tsx + netlify.toml). It reads `lang` before render. */
-const STUDIO_BOARD_URL = "https://tmcstudio.app/board";
-
-export function studioUrl(lang: Lang): string {
-  const url = new URL(STUDIO_BOARD_URL);
-  url.searchParams.set("lang", lang);
-  return url.href;
-}
-
 export type StudioBoardParseResult =
   | { ok: true; board: BoardDocument; warnings: string[] }
   | { ok: false; kind: "empty" | "json" | "invalid"; errors: string[] };
@@ -70,8 +61,6 @@ interface StudioCopy {
   chooseFile: string;
   fileHint: string;
   removeDiagram: string;
-  openStudio: string;
-  openStudioHint: string;
   importSuccess: (fileName: string) => string;
   stepsCount: (count: number) => string;
   warnings: (count: number) => string;
@@ -97,9 +86,6 @@ const COPY: Record<Lang, StudioCopy> = {
     chooseFile: "Wybierz plik z eksportu",
     fileHint: "Plik planszy wyeksportowany z TMC Studio (Eksportuj planszę)",
     removeDiagram: "Usuń diagram",
-    openStudio: "Otwórz w TMC Studio",
-    openStudioHint:
-      "Otwiera TMC Studio w nowej karcie. Szkic i plik nie są wysyłane.",
     importSuccess: (fileName) => `Wczytano diagram z pliku: ${fileName}`,
     stepsCount: (count) => `Liczba kroków: ${count}`,
     warnings: (count) => `Ostrzeżenia (${count})`,
@@ -123,9 +109,6 @@ const COPY: Record<Lang, StudioCopy> = {
     chooseFile: "Choose exported file",
     fileHint: "Board file exported from TMC Studio (Export board)",
     removeDiagram: "Remove diagram",
-    openStudio: "Open in TMC Studio",
-    openStudioHint:
-      "Opens TMC Studio in a new tab. The draft and file are not sent.",
     importSuccess: (fileName) => `Diagram loaded from file: ${fileName}`,
     stepsCount: (count) => `Steps: ${count}`,
     warnings: (count) => `Warnings (${count})`,
@@ -149,9 +132,6 @@ const COPY: Record<Lang, StudioCopy> = {
     chooseFile: "Elegir archivo exportado",
     fileHint: "Archivo de pizarra exportado de TMC Studio (Exportar pizarra)",
     removeDiagram: "Quitar diagrama",
-    openStudio: "Abrir en TMC Studio",
-    openStudioHint:
-      "Abre TMC Studio en una pestaña nueva. El borrador y el archivo no se envían.",
     importSuccess: (fileName) =>
       `Diagrama cargado desde el archivo: ${fileName}`,
     stepsCount: (count) => `Pasos: ${count}`,
@@ -385,15 +365,7 @@ export function StudioLink({ draft, lang, onChange }: StudioLinkProps) {
             {t.removeDiagram}
           </button>
         ) : null}
-        <a
-          className="adm-studio__btn adm-studio__btn--link"
-          href={studioUrl(lang)}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={t.openStudioHint}
-        >
-          {t.openStudio} <span aria-hidden="true">↗</span>
-        </a>
+
       </div>
     </section>
   );

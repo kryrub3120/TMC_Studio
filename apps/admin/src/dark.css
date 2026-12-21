@@ -1,0 +1,158 @@
+/* TMC Admin — full dark theme for the shell, forum, editor, preview and Studio strip.
+ * Activated by <html data-theme="dark"> (`:root[data-theme="dark"]`).
+ * Token-based; only colours, shadows and `color-scheme` change — layout stays untouched.
+ */
+
+:root[data-theme="dark"] {
+  --color-bg: #0b1220;
+  --color-surface: #111b2e;
+  --color-surface2: #182338;
+  --color-border: #22314d;
+  --color-text: #e8eef9;
+  --color-muted: #a7b3c9;
+  --color-accent: #2ee6a6;
+  --color-accent-hover: #12cfa0;
+  --color-accent-soft: rgba(46, 230, 166, 0.12);
+  --color-accent-ink: #04241b;
+  --color-warn: #e0b354;
+  --color-warn-soft: rgba(224, 179, 84, 0.14);
+  --color-danger: #f07167;
+  --color-danger-soft: rgba(240, 113, 103, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md:
+    0 4px 6px -1px rgba(0, 0, 0, 0.34), 0 2px 4px -1px rgba(0, 0, 0, 0.22);
+  --shadow-lg:
+    0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.24);
+
+  color-scheme: dark;
+}
+
+/* Shell — borders and focus accents that still use light-theme rgba literals */
+:root[data-theme="dark"] .adm-pill-dev {
+  border-color: rgba(46, 230, 166, 0.42);
+  color: var(--color-accent);
+}
+
+:root[data-theme="dark"] .adm-pill-warn {
+  border-color: rgba(224, 179, 84, 0.42);
+}
+
+:root[data-theme="dark"] .adm-item.is-active {
+  border-color: rgba(46, 230, 166, 0.45);
+}
+
+:root[data-theme="dark"] .adm-chip-premium {
+  border-color: rgba(224, 179, 84, 0.42);
+}
+
+:root[data-theme="dark"] .adm-dev-notice {
+  border-color: rgba(46, 230, 166, 0.4);
+}
+
+:root[data-theme="dark"] .adm-alert {
+  border-color: rgba(240, 113, 103, 0.45);
+}
+
+/* Forum — component tokens (forum.css hard-codes light values on .tmc-forum) */
+:root[data-theme="dark"] .tmc-forum {
+  --tf-bg: var(--color-bg, #0b1220);
+  --tf-surface: var(--color-surface, #111b2e);
+  --tf-surface-2: var(--color-surface2, #182338);
+  --tf-border: var(--color-border, #22314d);
+  --tf-text: var(--color-text, #e8eef9);
+  --tf-muted: var(--color-muted, #a7b3c9);
+  --tf-accent: var(--color-accent, #2ee6a6);
+  --tf-accent-hover: var(--color-accent-hover, #12cfa0);
+  --tf-accent-contrast: #0b1220;
+  --tf-accent-soft: rgba(46, 230, 166, 0.16);
+  --tf-accent-ink: #8ff5d3;
+  --tf-accent-border: rgba(46, 230, 166, 0.42);
+  --tf-link: #2ee6a6;
+  --tf-link-hover: #86f2cf;
+  --tf-danger: #ffb4ab;
+  --tf-danger-bg: rgba(255, 180, 171, 0.12);
+  --tf-warning: #ffd18a;
+  --tf-warning-bg: rgba(255, 209, 138, 0.12);
+  --tf-warning-border: rgba(255, 209, 138, 0.35);
+  --tf-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.28));
+  --tf-shadow-md: var(
+    --shadow-md,
+    0 4px 6px -1px rgba(0, 0, 0, 0.34),
+    0 2px 4px -1px rgba(0, 0, 0, 0.22)
+  );
+  --tf-focus: #7af0c9;
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] .tmc-forum__chip--active .tmc-forum__chip-count {
+  background: rgba(4, 36, 27, 0.18);
+  color: var(--tf-accent-contrast);
+}
+
+/* Editor — status/validation palette (editor.css hard-codes light values on .adm-editor) */
+:root[data-theme="dark"] .adm-editor {
+  --adm-danger: #fda29b;
+  --adm-danger-bg: rgba(240, 68, 56, 0.12);
+  --adm-danger-border: rgba(253, 162, 155, 0.55);
+  --adm-danger-ring: rgba(253, 162, 155, 0.24);
+  --adm-warn: #fec84b;
+  --adm-warn-bg: rgba(254, 200, 75, 0.1);
+  --adm-warn-border: rgba(254, 200, 75, 0.4);
+  --adm-ok: #2ee6a6;
+  --adm-ok-bg: rgba(46, 230, 166, 0.12);
+  --adm-ok-border: rgba(46, 230, 166, 0.4);
+  --adm-focus-ring: rgba(46, 230, 166, 0.22);
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] .adm-editor__add:hover {
+  background: var(--color-accent-soft);
+}
+
+:root[data-theme="dark"] .adm-editor__select option {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* Studio strip — status palette and success tint */
+:root[data-theme="dark"] .adm-studio {
+  --adm-studio-danger: var(--color-danger, #f07167);
+  --adm-studio-danger-soft: var(--color-danger-soft, rgba(240, 113, 103, 0.14));
+  --adm-studio-warn: var(--color-warn, #e0b354);
+  --adm-studio-warn-soft: var(--color-warn-soft, rgba(224, 179, 84, 0.14));
+}
+
+:root[data-theme="dark"] .adm-studio__status--ok {
+  background: var(--color-accent-soft);
+}
+
+/* Card preview — accent tint, access badges, active step, paper print card */
+:root[data-theme="dark"] .adm-preview {
+  --adm-accent-soft: var(--site-accent-soft, var(--color-accent-soft));
+}
+
+:root[data-theme="dark"] .adm-preview__access--free {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+:root[data-theme="dark"] .adm-preview__access--premium {
+  background: var(--color-surface2);
+  color: var(--color-text);
+}
+
+:root[data-theme="dark"] .adm-preview__step-button--active {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+/* The print card stays white on purpose (it previews paper); only its shadow deepens. */
+:root[data-theme="dark"] .adm-preview__print {
+  color: #0b1220;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="dark"] .adm-preview__print .adm-preview__diagram--empty {
+  background: #f1f4fa;
+  color: #516079;
+}

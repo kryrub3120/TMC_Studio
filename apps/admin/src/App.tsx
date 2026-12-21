@@ -19,6 +19,10 @@ import {
   storeLang,
 } from "./site";
 import "./shell.css";
+import "./dark.css";
+import "./tablet.css";
+import { BoardDialog } from "./BoardDialog";
+import { tools } from "./boardCopy";
 
 const AUTOSAVE_DELAY_MS = 600;
 
@@ -78,7 +82,7 @@ export function App() {
     storeLang(next);
   }, []);
 
-  if (!import.meta.env.DEV) {
+  if (!import.meta.env.DEV && import.meta.env.MODE !== "ipad-preview") {
     const copy = COPY[lang];
     return (
       <div className="adm-root" lang={lang}>
@@ -109,6 +113,27 @@ function DevWorkspace({
   onLangChange: (lang: Lang) => void;
 }) {
   const copy = COPY[lang];
+  const t = tools[lang];
+  const [drawing, setDrawing] = useState(false);
+  const [dark, setDark] = useState(() => {
+    try {
+      const theme = localStorage.getItem("tmc-admin-theme");
+      return theme
+        ? theme === "dark"
+        : matchMedia("(prefers-color-scheme: dark)").matches;
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    const theme = dark ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("tmc-admin-theme", theme);
+    } catch {
+      /* session only */
+    }
+  }, [dark]);
   const [tab, setTab] = useState<Tab>("edit");
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -137,31 +162,35 @@ function DevWorkspace({
     }
   }, []);
 
-  const commitSave = useCallback((snapshot: Draft, seq: number) => {
-    if (seq !== saveSeq.current) return false;
-    try {
-      const saved = saveDraft(snapshot);
-      if (seq !== saveSeq.current) return;
-      savedFingerprint.current = draftFingerprint(saved);
-      setDrafts((prev) =>
-        prev.some((item) => item.id === saved.id)
-          ? prev.map((item) => (item.id === saved.id ? saved : item))
-          : [...prev, saved],
-      );
-      setDraft((current) => {
-        if (!current || current.id !== saved.id) return current;
-        return draftFingerprint(current) === draftFingerprint(snapshot)
-          ? saved
-          : { ...current, revision: saved.revision };
-      });
-      setSave({ state: "saved" });
-      return true;
-    } catch (error) {
-      if (seq !== saveSeq.current) return;
-      setSave({ state: "error", message: errorMessage(error) });
-      return false;
-    }
-  }, []);
+  const commitSave = useCallback(
+    (snapshot: Draft, seq: number) => {
+      if (seq !== saveSeq.current) return false;
+      try {
+        const saved = saveDraft(snapshot);
+        if (seq !== saveSeq.current) return;
+        savedFingerprint.current = draftFingerprint(saved);
+        setDrafts((prev) =>
+          prev.some((item) => item.id === saved.id)
+            ? prev.map((item) => (item.id === saved.id ? saved : item))
+            : [...prev, saved],
+        );
+        setDraft((current) => {
+          if (current?.id === saved.id && drawing) return saved;
+          if (!current || current.id !== saved.id) return current;
+          return draftFingerprint(current) === draftFingerprint(snapshot)
+            ? saved
+            : { ...current, revision: saved.revision };
+        });
+        setSave({ state: "saved" });
+        return true;
+      } catch (error) {
+        if (seq !== saveSeq.current) return;
+        setSave({ state: "error", message: errorMessage(error) });
+        return false;
+      }
+    },
+    [drawing],
+  );
 
   useEffect(() => {
     if (!draft) return;
@@ -279,7 +308,13 @@ function DevWorkspace({
           ))}
         </nav>
         <span className="adm-spacer" />
-        <span className="adm-pill adm-pill-dev">{copy.devBadge}</span>
+        <button
+          type="button"
+          className="adm-btn"
+          onClick={() => setDark(!dark)}
+        >
+          {dark ? "☀ " + t.light : "☾ " + t.dark}
+        </button>
         <LangSwitch lang={lang} onChange={onLangChange} />
       </header>
 
@@ -395,6 +430,36 @@ function DevWorkspace({
                 <span className="adm-dot" aria-hidden="true" />
                 {statusText}
               </span>
+              {draft && (
+                <div className="adm-quick">
+                  <button
+                    className="adm-btn"
+                    onClick={() => {
+                      if (flushCurrent()) setDrawing(true);
+                    }}
+                  >
+                    {draft.board ? t.edit : t.draw}
+                  </button>
+                  <button
+                    className="adm-btn adm-btn-primary"
+                    onClick={retrySave}
+                  >
+                    {t.save}
+                  </button>
+                </div>
+              )}
+              {drawing && draft && (
+                <BoardDialog
+                  draft={draft}
+                  lang={lang}
+                  error={save.message}
+                  close={() => setDrawing(false)}
+                  save={(board) => {
+                    const next = { ...draft, board, projectId: null };
+                    if (commitSave(next, ++saveSeq.current)) setDrawing(false);
+                  }}
+                />
+              )}
               {save.state === "error" && draft && (
                 <button
                   type="button"
@@ -407,9 +472,10 @@ function DevWorkspace({
             </div>
             {draft ? (
               <div className="adm-editor-stack">
-                <div className="adm-studio-strip">
+                <details className="adm-studio-strip">
+                  <summary>{t.file}</summary>
                   <StudioLink draft={draft} lang={lang} onChange={setDraft} />
-                </div>
+                </details>
                 <div className="adm-columns">
                   <section
                     className="adm-panel"

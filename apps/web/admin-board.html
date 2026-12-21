@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="connect-src 'none'; form-action 'none'; object-src 'none'"
+    />
+    <style>
+      .board-page > header [data-tour="projects"],
+      .board-page > header button.bg-accent[aria-label] {
+        display: none !important;
+      }
+    </style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TMC Studio · Admin</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/adminBoard.tsx"></script>
+  </body>
+</html>
