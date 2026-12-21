@@ -44,6 +44,8 @@ import type { AppState } from '../types';
 import { getFormationById, getAbsolutePositions } from '@tmc/presets';
 import { SHARED_COLORS } from '@tmc/ui';
 import { useUIStore } from '../useUIStore';
+import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
+import { applyElementDrag } from './elementDrag';
 import { track, EVENTS } from '../../lib/analytics';
 
 const getGridSize = () => useUIStore.getState().gridSize ?? DEFAULT_PITCH_CONFIG.gridSize;
@@ -175,6 +177,11 @@ export interface ElementsSlice {
   updatePlayerColor: (ids: ElementId[], color: string) => void;
   updateTextColor: (ids: ElementId[], color: string) => void;
   moveElementById: (id: ElementId, position: Position) => void;
+  /**
+   * Finish dragging one element: move it, remember the trail of the finger as
+   * its run into this step, take the ball along with its carrier, push history.
+   */
+  commitElementDrag: (id: ElementId, position: Position, trail?: readonly Position[]) => void;
   resizeZone: (id: ElementId, position: Position, width: number, height: number) => void;
   /** Replace polygon-zone vertices (flat array relative to zone.position) and push history. */
   updateZonePoints: (id: ElementId, points: number[]) => void;
@@ -492,6 +499,20 @@ export const createElementsSlice: StateCreator<
     // ⚠️ Don't push history on every move - only on drag end via endContinuous
   },
   
+  commitElementDrag: (id, position, trail = []) => {
+    const { elements, document, currentStepIndex, isElementLocked } = get();
+    if (isElementLocked(id)) return;
+    const previous = QUICK_ANIMATION_ENABLED && currentStepIndex > 0 ? document.steps[currentStepIndex - 1]?.elements : undefined;
+    set({
+      elements: applyElementDrag(elements, previous, id, position, trail, {
+        gridSize: getGridSize(),
+        snap: getSnapEnabled(),
+        isLocked: isElementLocked,
+      }),
+    });
+    get().pushHistory();
+  },
+
   resizeZone: (id, position, width, height) => {
     if (get().isElementLocked(id)) return;
     set((state) => ({

@@ -494,6 +494,7 @@ export const createDocumentSlice: StateCreator<
               ...el,
               position: transformStagePoint(el.position as Position),
             };
+            if (el.motionPath) next.motionPath = el.motionPath.map(transformStagePoint);
 
             // Unified rotation rule: rotate ANY element with numeric 'rotation' property
             if ("rotation" in el && typeof (el as any).rotation === "number") {

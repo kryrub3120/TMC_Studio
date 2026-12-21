@@ -11,6 +11,9 @@ export * from './board.js';
 // Step management
 export * from './step.js';
 
+// Motion paths between steps
+export * from './motionPath.js';
+
 // Serialization
 export * from './serialization.js';
 

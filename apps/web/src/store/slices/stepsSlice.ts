@@ -8,6 +8,14 @@ import type { BoardElement, Step } from '@tmc/core';
 import type { AppState } from '../types';
 import { withCurrentStepElements } from './documentSlice';
 
+/** Copy of a step's elements for a new step: nothing has moved into it yet. */
+const cloneWithoutMotion = (elements: BoardElement[]): BoardElement[] =>
+  structuredClone(elements).map((element) => {
+    if (!('motionPath' in element)) return element;
+    const { motionPath: _dropped, ...rest } = element;
+    return rest as BoardElement;
+  });
+
 export interface StepsSlice {
   // State
   currentStepIndex: number;
@@ -62,7 +70,7 @@ export const createStepsSlice: StateCreator<
       id: `step-${generateId()}`,
       // Empty = automatic name, shown translated ("Krok 3").
       name: '',
-      elements: cloneElements(elements),
+      elements: cloneWithoutMotion(elements),
       duration: 0.8,
     };
     
@@ -75,7 +83,7 @@ export const createStepsSlice: StateCreator<
       updatedAt: new Date().toISOString(),
     };
     
-    const newElements = cloneElements(elements);
+    const newElements = cloneWithoutMotion(elements);
     
     set({
       document: newDoc,
@@ -128,7 +136,7 @@ export const createStepsSlice: StateCreator<
       id: `step-${generateId()}`,
       // Automatic names stay automatic ("Krok 3"); a coach's own name is kept.
       name: isDefaultStepName(source.name) ? '' : source.name,
-      elements: structuredClone(source.elements),
+      elements: cloneWithoutMotion(source.elements),
     };
     const updatedSteps = [...synced];
     updatedSteps.splice(index + 1, 0, copy);

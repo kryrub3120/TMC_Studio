@@ -105,7 +105,7 @@ export function useBoardPageState(props: BoardPageProps) {
   const addEquipmentAtCursor = useBoardStore((s) => s.addEquipmentAtCursor);
   const addZoneAtCursor = useBoardStore((s) => s.addZoneAtCursor);
   const addTextAtCursor = useBoardStore((s) => s.addTextAtCursor);
-  const moveElementById = useBoardStore((s) => s.moveElementById);
+  const commitElementDrag = useBoardStore((s) => s.commitElementDrag);
   const resizeZone = useBoardStore((s) => s.resizeZone);
   const updateZonePoints = useBoardStore((s) => s.updateZonePoints);
   const setEquipmentScale = useBoardStore((s) => s.setEquipmentScale);
@@ -533,7 +533,7 @@ export function useBoardPageState(props: BoardPageProps) {
     resizeZone,
     updateZonePoints,
     setEquipmentScale,
-    moveElementById,
+    commitElementDrag,
     pushHistory,
     updatePitchSettings,
     updatePlayerOrientationSettings, // PR4

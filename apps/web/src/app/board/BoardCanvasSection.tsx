@@ -20,7 +20,7 @@ import { SelectionTrash } from './SelectionTrash';
 import { TouchTools } from './TouchTools';
 import { CanvasShell } from '../../components/CanvasShell';
 import { BoardCanvas } from '../../components/Canvas/BoardCanvas';
-import { CanvasAdapter } from './canvas/CanvasAdapter';
+import { CanvasAdapter, type CanvasAdapterProps } from './canvas/CanvasAdapter';
 import { hasCoarsePointer } from './tutorialVisibility';
 import { useTranslation } from '@tmc/ui';
 import { useUIStore, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP } from '../../store/useUIStore';
@@ -86,6 +86,8 @@ export interface BoardCanvasSectionProps {
   onStageMouseUp: () => void;
   onViewportPanStart?: () => void;
   onStageDblClick?: (e: any) => void;
+  onStageDragStart?: CanvasAdapterProps['onStageDragStart'];
+  onStageDragMove?: CanvasAdapterProps['onStageDragMove'];
   onContextMenu: (e: Konva.KonvaEventObject<PointerEvent>) => void;
   onElementSelect: (id: string, addToSelection: boolean) => void;
   onElementDragEnd: (id: string, position: Position) => void;
@@ -167,6 +169,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     onStageMouseUp,
     onViewportPanStart,
     onStageDblClick,
+    onStageDragStart,
+    onStageDragMove,
     onContextMenu,
     onElementSelect,
     onElementDragEnd,
@@ -850,6 +854,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             onStageMouseMove={onStageMouseMove}
             onStageMouseUp={onStageMouseUp}
             onStageDblClick={onStageDblClick}
+            onStageDragStart={onStageDragStart}
+            onStageDragMove={onStageDragMove}
             onContextMenu={onContextMenu}
             onElementSelect={onElementSelect}
             onElementDragEnd={onElementDragEnd}
