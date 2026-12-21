@@ -8,10 +8,12 @@
 
 import { useEffect, useRef } from 'react';
 import { useUIStore, ZOOM_MIN, ZOOM_MAX } from '../store/useUIStore';
+import { useBoardStore } from '../store';
 import { clampPanOffset } from '../utils/viewportUtils';
 
 export interface TouchGesturesOptions {
   containerRef: React.RefObject<HTMLDivElement | null>;
+  canStartHistoryTap: (touch: Touch) => boolean;
   /** Base canvas dimensions */
   canvasWidth: number;
   canvasHeight: number;
@@ -32,7 +34,7 @@ const PAN_CLAMP_MARGIN = 200;
 
 export function useTouchGestures(options: TouchGesturesOptions) {
   const {
-    containerRef,
+    containerRef, canStartHistoryTap,
     canvasWidth,
     canvasHeight,
     containerSize,
@@ -51,13 +53,49 @@ export function useTouchGestures(options: TouchGesturesOptions) {
     startCenter: { x: number; y: number };
   }>({ active: false, startDist: 0, startZoom: 1, startPanOffset: { x: 0, y: 0 }, startCenter: { x: 0, y: 0 } });
 
+  // The whole chord must start on empty canvas. Never turn the end of a
+  // pan/pinch, an interrupted gesture, or a changing finger count into undo.
+  const chord = useRef<{
+    started: number;
+    points: Map<number, {x: number; y: number}>;
+    releasing: boolean;
+    historyIndex: number;
+    step: number;
+  }>();
+
   // ─── Main touch handler effect ──────────────────────────────────────
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
+    function moved(touches: TouchList) {
+      return Array.from(touches).some(t => {
+        const p = chord.current?.points.get(t.identifier);
+        return !p || Math.hypot(p.x - t.clientX, p.y - t.clientY) > 6;
+      });
+    }
     const handleTouchStart = (e: TouchEvent) => {
-      if ((e.target as Element).closest('[data-touch-layer]')) return;
+      if ((e.target as Element).closest('[data-touch-layer]')) {
+        chord.current = undefined;
+        return;
+      }
+      if (e.touches.length === e.changedTouches.length) {
+        const {historyIndex, currentStepIndex} = useBoardStore.getState();
+        chord.current = {started:e.timeStamp, points:new Map(), releasing:false, historyIndex, step:currentStepIndex};
+      }
+      const c = chord.current;
+      if (c) {
+        if (c.releasing || e.touches.length > 3 || e.timeStamp - c.started > 150 ||
+            !Array.from(e.changedTouches).every(canStartHistoryTap)) {
+          chord.current = undefined;
+        } else {
+          for (const t of Array.from(e.changedTouches)) c.points.set(t.identifier,{x:t.clientX,y:t.clientY});
+        }
+      }
+      if (e.touches.length > 2) {
+        pinchStateRef.current.active = false;
+        if (e.cancelable) e.preventDefault();
+      }
       if (e.touches.length === 2) {
         // ✅ IMPERATIVE read — stale closure proof
         if (useUIStore.getState().viewportLocked) return;
@@ -81,6 +119,10 @@ export function useTouchGestures(options: TouchGesturesOptions) {
 
     const handleTouchMove = (e: TouchEvent) => {
       if ((e.target as Element).closest('[data-touch-layer]')) return;
+      if (chord.current) {
+        if (moved(e.touches)) chord.current = undefined;
+        else if (e.touches.length >= 2) return;
+      }
       if (e.touches.length === 2) {
         // ✅ IMPERATIVE read — catch mid-pinch lock toggle
         if (useUIStore.getState().viewportLocked) return;
@@ -125,8 +167,21 @@ export function useTouchGestures(options: TouchGesturesOptions) {
       }
     };
 
-    const handleTouchEnd = () => {
+    const handleTouchEnd = (e: TouchEvent) => {
       pinchStateRef.current.active = false;
+      const c = chord.current;
+      if (!c) return;
+      if (e.type === 'touchcancel' || moved(e.changedTouches) || e.timeStamp - c.started > 280) {
+        chord.current = undefined;
+        return;
+      }
+      c.releasing = true;
+      if (e.touches.length) return;
+      chord.current = undefined;
+      const state = useBoardStore.getState();
+      if (state.historyIndex !== c.historyIndex || state.currentStepIndex !== c.step || state.isContinuous) return;
+      if (c.points.size === 2) state.undo();
+      if (c.points.size === 3) state.redo();
     };
 
     container.addEventListener('touchstart', handleTouchStart, { passive: false });
@@ -141,7 +196,7 @@ export function useTouchGestures(options: TouchGesturesOptions) {
       container.removeEventListener('touchend', handleTouchEnd);
     };
   }, [
-    containerRef, canvasWidth, canvasHeight, containerSize,
+    containerRef, canStartHistoryTap, canvasWidth, canvasHeight, containerSize,
     fitZoom, panOffset, setPanOffset, locked,
   ]);
 }

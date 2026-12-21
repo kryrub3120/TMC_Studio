@@ -19,12 +19,15 @@ Wybraliśmy pływający pasek z podpisami PL/EN/ES. Pozwala odczytać znaczenie 
 | Drugi palec podczas szybkiego rysowania lub przerwanie | Porzucenie podglądu bez zapisu. Anuluj wraca do paska. |
 | Skala i obrót | Wybierz na pasku zawodnika. Rozstaw palców zmienia rozmiar (40–250%), obrót zmienia kierunek. Odrywając palce zatwierdzasz jeden krok historii. Trzeci palec lub przerwanie anuluje podgląd. |
 | Szczypanie i przesuwanie dwoma palcami | Nawigacja widoku poza szybkim rysowaniem, z zachowaniem blokady widoku. |
+| Dwa lub trzy palce na pustym boisku | Cofnij lub ponów. Kontakty rozpoczynają się w ciągu 150 ms, kończą do 280 ms i przesuwają maksymalnie o 6 px. Ruch, anulowanie, edycja i panel narzędzi wykluczają cofnięcie. |
+| Rysuj | Kolejne kreski i marker do „Gotowe”. Tryb „Tylko rysik” przyjmuje wyłącznie wskaźnik pen na płótnie. Zakończenie kreski dodaje jeden element. |
+| Sprzęt | Bramka, manekin, pachołek, drabinka, obręcz, płotek i tyczka. |
 
 ## Następne etapy
 
-1. Na fizycznym iPadzie wykonać IPAD_QA.md. Sprawdzić małe obiekty, klawiaturę ekranową, krzywiznę i uchwyty końców. Na telefonie sprawdzić zawijanie paska. Rozszerzyć wybór sprzętu.
+1. Na fizycznym iPadzie wykonać IPAD_QA.md. Sprawdzić małe obiekty, klawiaturę ekranową, krzywiznę i uchwyty końców. Na telefonie sprawdzić zawijanie paska.
 2. Jeden mechanizm rozstrzygania gestów. Po testach ocenić bezpośredni gest na zaznaczeniu bez wyboru trybu. Zablokować zmianę celu do podniesienia wszystkich palców. Jedna operacja historii na gest.
-3. Dwa i trzy krótkie kontakty bez ruchu jako cofnij i ponów dopiero po sprawdzeniu konfliktów z iPadOS. Zostawić widoczne przyciski. Sprawdzić brak przypadkowego cofania po szczypaniu.
+3. Sprawdzić konflikty gestów historii z iPadOS. Zostawić widoczne przyciski. Sprawdzić brak przypadkowego cofania po szczypaniu.
 4. Pencil. Sprawdzić pointerType pen na urządzeniu, tryb pisania rysikiem z nawigacją palcem, ignorowanie dłoni, wygładzanie oraz opcjonalne rozpoznawanie kształtów. Dodatkowe gesty zależą od modelu i zdarzeń dostępnych w przeglądarce.
 5. Regresja Mac i Windows, zapis i ponowne otwarcie projektu, eksport oraz dłuższa praca na pełnym boisku. Porównać wyniki z dotychczasową wersją.
 ## Najważniejsze ustalenia

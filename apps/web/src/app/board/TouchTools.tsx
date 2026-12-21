@@ -1,8 +1,14 @@
 import { PlayerTransform } from "./PlayerTransform";
-import { useUIStore } from "../../store/useUIStore";
+import { TouchInk } from "./TouchInk";
+import { TouchArrowPreview } from "./TouchArrowPreview";
 import { useRef, useState } from "react";
 import { useTranslation } from "@tmc/ui";
-import type { PlayerElement, Position, ArrowType } from "@tmc/core";
+import type {
+  PlayerElement,
+  Position,
+  ArrowType,
+  EquipmentType,
+} from "@tmc/core";
 import { useBoardStore } from "../../store";
 
 const labels = {
@@ -31,6 +37,14 @@ const labels = {
     "Rysuj",
     "Elipsa",
     "Skala i obrót",
+    "Sprzęt",
+    "Bramka",
+    "Manekin",
+    "Pachołek",
+    "Drabinka",
+    "Obręcz",
+    "Płotek",
+    "Tyczka",
   ],
   en: [
     "Run",
@@ -57,6 +71,14 @@ const labels = {
     "Draw",
     "Ellipse",
     "Scale & rotate",
+    "Equipment",
+    "Goal",
+    "Mannequin",
+    "Cone",
+    "Ladder",
+    "Hoop",
+    "Hurdle",
+    "Pole",
   ],
   es: [
     "Carrera",
@@ -83,8 +105,25 @@ const labels = {
     "Dibujar",
     "Elipse",
     "Escala y giro",
+    "Equipo",
+    "Portería",
+    "Maniquí",
+    "Cono",
+    "Escalera",
+    "Aro",
+    "Valla",
+    "Pica",
   ],
 };
+const equipmentTypes: EquipmentType[] = [
+  "goal",
+  "mannequin",
+  "cone",
+  "ladder",
+  "hoop",
+  "hurdle",
+  "pole",
+];
 type Props = {
   extended: boolean;
   player?: PlayerElement;
@@ -108,6 +147,8 @@ export function TouchTools({
   const { language } = useTranslation();
   const l = labels[language];
   const [more, setMore] = useState(extended && !!player);
+  const [ink, setInk] = useState(false);
+  const [equipment, setEquipment] = useState(false);
   const [transform, setTransform] = useState(false);
   const [arrow, setArrow] = useState<ArrowType | "curve">();
   const [end, setEnd] = useState<Position>();
@@ -146,6 +187,17 @@ export function TouchTools({
         scale={scale}
         cancel={l[15]}
         close={() => setTransform(false)}
+      />
+    );
+  if (ink)
+    return (
+      <TouchInk
+        key={width + "-" + height}
+        pan={pan}
+        scale={scale}
+        width={width}
+        height={height}
+        close={close}
       />
     );
   if (arrow)
@@ -208,17 +260,7 @@ export function TouchTools({
             fill="none"
             strokeWidth={2}
           />
-          {end && (
-            <line
-              x1={x}
-              y1={y}
-              x2={end.x}
-              y2={end.y}
-              stroke="white"
-              strokeWidth={3}
-              strokeDasharray="8 4"
-            />
-          )}
+          {end && <TouchArrowPreview start={{ x, y }} end={end} kind={arrow} />}
         </svg>
         <div
           className="absolute left-1/2 top-2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-xl bg-slate-950 p-1 text-sm text-white"
@@ -317,6 +359,17 @@ export function TouchTools({
             {button(l[3], () => setMore(true))}
           </>
         )
+      ) : equipment ? (
+        <>
+          {equipmentTypes.map((type, i) =>
+            button(
+              l[25 + i],
+              () => place(() => board.addEquipmentAtCursor(type)),
+              "touch-equipment-" + type,
+            ),
+          )}
+          {button(l[7], () => setEquipment(false), "touch-equipment-back")}
+        </>
       ) : (
         <>
           {button(
@@ -329,12 +382,10 @@ export function TouchTools({
           {button(l[11], () => place(() => board.addZoneAtCursor()))}
           {button(l[22], () => place(() => board.addZoneAtCursor("ellipse")))}
           {button(l[1], () => setArrow("pass"))}
-          {button(l[21], () => {
-            close();
-            useUIStore.getState().setActiveTool("drawing");
-          })}
+          {button(l[21], () => setInk(true), "touch-ink-start")}
           {button(l[12], () => place(board.addTextAtCursor))}
           {button(l[13], () => place(() => board.addEquipmentAtCursor("cone")))}
+          {button(l[24], () => setEquipment(true), "touch-equipment")}
         </>
       )}
     </div>

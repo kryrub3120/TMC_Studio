@@ -473,7 +473,25 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   }, [fitZoom, canvasWidth, canvasHeight, containerSize, panOffset, setZoom]);
 
   // ─── Mobile: pinch zoom + two-finger pan (via hook) ────────────────
+  const canStartHistoryTap = useCallback((touch: Touch) => {
+    const stage = stageRef.current;
+    if (!stage || isPlaying || isPrintMode || (activeTool && activeTool !== 'select')) return false;
+    if (!(touch.target as Element).closest('.konvajs-content')) return false;
+    const rect = stage.container().getBoundingClientRect();
+    const x = touch.clientX - rect.left;
+    const y = touch.clientY - rect.top;
+    if (x < panOffset.x || y < panOffset.y || x > panOffset.x + canvasWidth * effectiveZoom ||
+        y > panOffset.y + canvasHeight * effectiveZoom) return false;
+    let node: Konva.Node | null = stage.getIntersection({x,y});
+    while (node && node !== stage) {
+      if (node.id() || node.draggable()) return false;
+      node = node.getParent();
+    }
+    return true;
+  }, [stageRef, isPlaying, isPrintMode, activeTool, panOffset, canvasWidth, canvasHeight, effectiveZoom]);
+
   useTouchGestures({
+    canStartHistoryTap,
     containerRef,
     canvasWidth,
     canvasHeight,
@@ -611,7 +629,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     setTouchTarget(undefined);
     if (
       !editable ||
-      e.pointerType !== 'touch' ||
+      (e.pointerType !== 'touch' && e.pointerType !== 'pen') ||
       !e.isPrimary ||
       !(e.target as Element).closest('.konvajs-content')
     ) {
