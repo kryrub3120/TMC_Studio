@@ -63,7 +63,7 @@ export function interpolateCarriedBall(
   if (!next || !ball || !isBallElement(ball) || ball.motionPath) return null;
   const from = ballCarrier(current, currentPos);
   const to = from && ballCarrier(next, ball.position);
-  if (!from || !to || from.id !== to.id || !hasPosition(from) || !hasPosition(to)) return null;
+  if (!from || !to || from.id !== to.id) return null;
   const feet = interpolatePosition(next as unknown[], from.id, from.position, progress01);
   const offset = lerpPoint(
     { x: currentPos.x - from.position.x, y: currentPos.y - from.position.y },
@@ -71,6 +71,61 @@ export function interpolateCarriedBall(
     progress01,
   );
   return { x: feet.x + offset.x, y: feet.y + offset.y };
+}
+
+/** Part of the step in which a passed ball is on its way. */
+const PASS_START = 0.12;
+const PASS_END = 0.88;
+/** Shorter moves are the ball changing feet, not a pass. */
+const MIN_PASS = 40;
+
+export interface PassMotion {
+  /** Ball position at any progress. */
+  at: (progress01: number) => Point;
+  /** 0 before and after the pass, otherwise how much of it is done. */
+  flight: (progress01: number) => number;
+  length: number;
+}
+
+/**
+ * A ball that changes players is passed: it stays at the feet of the passer,
+ * leaves quickly and meets the receiver in their run. Null for a ball that is
+ * carried, that follows a path drawn by the coach, or that nobody has.
+ */
+export function passMotion(
+  ball: BoardElement,
+  current: readonly BoardElement[],
+  next: readonly BoardElement[] | null,
+): PassMotion | null {
+  const target = next?.find((e) => e.id === ball.id);
+  if (!next || !target || !isBallElement(ball) || !isBallElement(target) || target.motionPath) return null;
+  const from = ballCarrier(current, ball.position);
+  const to = ballCarrier(next, target.position);
+  if ((!from && !to) || from?.id === to?.id) return null;
+  const length = Math.hypot(target.position.x - ball.position.x, target.position.y - ball.position.y);
+  if (length < MIN_PASS) return null;
+
+  // At the feet of a player who may be running; without a player, on the spot.
+  const atFeet = (carrier: PlayerElement | undefined, carrierAt: Point, spot: Point) => {
+    const start = carrier && current.find((e) => e.id === carrier.id);
+    const offset = { x: spot.x - carrierAt.x, y: spot.y - carrierAt.y };
+    return (t: number): Point => {
+      if (!carrier || !start || !hasPosition(start)) return spot;
+      const feet = interpolatePosition(next as unknown[], carrier.id, start.position, t);
+      return { x: feet.x + offset.x, y: feet.y + offset.y };
+    };
+  };
+  const passer = atFeet(from, from?.position ?? ball.position, ball.position);
+  const receiver = atFeet(to, to?.position ?? target.position, target.position);
+  const flight = (t: number) => Math.max(0, Math.min(1, (t - PASS_START) / (PASS_END - PASS_START)));
+  return {
+    length,
+    flight: (t) => flight(t) % 1,
+    at: (t) => {
+      const u = flight(t);
+      return lerpPoint(passer(t), receiver(t), 1 - (1 - u) ** 1.7);
+    },
+  };
 }
 
 /** Zone position and size `progress01` of the way to the next step. */
@@ -136,10 +191,11 @@ export function elementMotion(
     return (t) => ({ x: 0, y: 0, opacity: opacityAt(t) });
   }
   const from = element.position;
+  const pass = passMotion(element, current, next);
   return (t) => {
     if (t === 0) return { x: 0, y: 0, opacity: 1 };
     const at =
-      interpolateCarriedBall(current, next, id, from, t) ?? interpolatePosition(next as unknown[], id, from, t);
+      pass?.at(t) ?? interpolateCarriedBall(current, next, id, from, t) ?? interpolatePosition(next as unknown[], id, from, t);
     return { x: at.x - from.x, y: at.y - from.y, opacity: 1 };
   };
 }

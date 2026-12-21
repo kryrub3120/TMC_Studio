@@ -77,6 +77,8 @@ export interface BoardCanvasSectionProps {
   // Animation state
   nextStepElements: BoardElement[] | null;
   previousStepElements?: BoardElement[];
+  /** Players joined by the team shape in this step. */
+  stepOutline?: readonly string[];
   autoFacing: boolean;
   
   // Empty state overlay
@@ -185,6 +187,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     onOrientationCommit,
     nextStepElements,
     previousStepElements,
+    stepOutline,
     autoFacing,
     useNewCanvas = false,
     activeCanvasInteraction,
@@ -869,6 +872,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             onOrientationCommit={onOrientationCommit}
             nextStepElements={nextStepElements}
             previousStepElements={previousStepElements}
+            stepOutline={stepOutline}
             autoFacing={autoFacing}
           />
         )}

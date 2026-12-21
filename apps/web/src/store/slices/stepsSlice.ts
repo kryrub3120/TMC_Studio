@@ -27,6 +27,8 @@ export interface StepsSlice {
   /** Move the step at `from` to position `to`; the coach stays on the step they are editing. */
   moveStep: (from: number, to: number) => void;
   renameStep: (index: number, newName: string) => void;
+  /** Players joined by the team shape in the current step; empty = no shape. */
+  setStepOutline: (ids: string[]) => void;
   goToStep: (index: number) => void;
   nextStep: () => void;
   prevStep: () => void;
@@ -190,6 +192,22 @@ export const createStepsSlice: StateCreator<
     get().markDirty();
   },
   
+  setStepOutline: (ids) => {
+    const { document, currentStepIndex } = get();
+    set({
+      document: {
+        ...document,
+        steps: document.steps.map((step, i) => {
+          if (i !== currentStepIndex) return step;
+          const { outline: _old, ...rest } = step;
+          return ids.length > 0 ? { ...rest, outline: ids } : rest;
+        }),
+        updatedAt: new Date().toISOString(),
+      },
+    });
+    get().markDirty();
+  },
+
   goToStep: (index) => {
     const { document, currentStepIndex, elements } = get();
     if (index < 0 || index >= document.steps.length) return;

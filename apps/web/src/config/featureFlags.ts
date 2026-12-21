@@ -43,7 +43,10 @@ export const ANIMATION_ENABLED: boolean = import.meta.env.VITE_ANIMATION_ENABLED
 /**
  * Quick animation (drag = recorded run, 2.5D playback, MP4).
  *
- * Off until the whole mode is complete. The flag only gates CREATING the new
- * data; documents that already contain motion paths always play correctly.
+ * Enabled by default. The flag only gates CREATING the new data; documents that
+ * already contain motion paths always play correctly. Set
+ * `VITE_QUICK_ANIMATION=false` only as an emergency kill switch.
  */
-export const QUICK_ANIMATION_ENABLED: boolean = parseFlag(import.meta.env.VITE_QUICK_ANIMATION);
+export const QUICK_ANIMATION_ENABLED: boolean = import.meta.env.VITE_QUICK_ANIMATION === undefined
+  ? true
+  : parseFlag(import.meta.env.VITE_QUICK_ANIMATION);

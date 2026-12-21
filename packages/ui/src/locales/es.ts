@@ -1034,7 +1034,8 @@ export const es: Dictionary = {
       libraryPass: { question: '¿TMC Studio Pro desbloquea las bibliotecas?', answer: 'No. Pro cubre solo TMC Studio. Tactics Made Clear Pass incluye TMC Studio Pro, Rondopedia Premium y Throwinpedia Premium en una sola suscripción; más información en tacticsmadeclear.store. Si ya pagas Pro, escríbenos antes de cambiar para no pagar dos veces.' },
     },
   },
-  motionBar: { label: 'Animación', add: 'Movimiento', arms: 'Brazos', vision: 'Visión' },
+  motionBar: { label: 'Animación', add: 'Movimiento', arms: 'Brazos', vision: 'Visión', outline: 'Forma', outlineHint: 'Forma del equipo en este movimiento', caption: 'Título', captionHint: '¿Qué deben recordar los jugadores?', done: 'Listo' },
+  show: { label: 'Presentación de la animación', open: 'Vista 2,5D', again: 'Otra vez', close: 'Cerrar presentación', save: 'Guardar vídeo', saving: 'Guardando {{percent}}%', share: 'Compartir vídeo', downloaded: 'Descargado', failed: 'No se pudo guardar el vídeo. Inténtalo de nuevo.' },
   bottomSteps: {
     previous: 'Paso anterior (←)',
     play: 'Reproducir',

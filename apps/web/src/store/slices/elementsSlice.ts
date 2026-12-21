@@ -22,6 +22,7 @@ import type {
 import {
   DEFAULT_PITCH_CONFIG,
   DEFAULT_PLAYER_DEFAULTS,
+  isDefaultStepName,
   DEFAULT_TEAM_SETTINGS,
   getPitchDimensions,
   createPlayer,
@@ -42,7 +43,7 @@ import {
   standingDirection,
 } from '@tmc/core';
 import type { AppState } from '../types';
-import { getFormationById, getAbsolutePositions } from '@tmc/presets';
+import { formations, getFormationById, getAbsolutePositions } from '@tmc/presets';
 import { SHARED_COLORS } from '@tmc/ui';
 import { useUIStore } from '../useUIStore';
 import { hasAutoFacing } from '../../utils/autoFacing';
@@ -1207,6 +1208,11 @@ export const createElementsSlice: StateCreator<
     const previous = QUICK_ANIMATION_ENABLED && currentStepIndex > 0 ? document.steps[currentStepIndex - 1]?.elements : undefined;
     if (previous && elements.length > filteredElements.length) {
       set({ elements: runToFormation(elements, previous, team, newPlayers, get().isElementLocked), selectedIds: [] });
+      // The formation is the title of the move, unless the coach gave it another one.
+      const name = document.steps[currentStepIndex]?.name;
+      if (team === 'home' && (isDefaultStepName(name) || formations.some((f) => f.shortName === name))) {
+        get().renameStep(currentStepIndex, formation.shortName);
+      }
       get().pushHistory();
       return;
     }

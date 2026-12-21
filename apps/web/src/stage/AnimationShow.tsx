@@ -1,0 +1,228 @@
+/**
+ * The animation in 2.5D on the whole screen, for showing to players.
+ * A tap pauses and brings the buttons back.
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useTranslation } from '@tmc/ui';
+import { trackExport } from '../lib/analytics';
+import { logger } from '../lib/logger';
+import { canShare, download, exportVideo, videoFileName } from './exportVideo';
+import { ShowRenderer, type Show } from './ShowRenderer';
+import { StageSource, type StageAssets } from './StageSource';
+import './show.css';
+
+type State = 'loading' | 'playing' | 'paused' | 'ended';
+type Saving = { step: 'none' | 'failed' | 'downloaded' } | { step: 'busy'; percent: number } | { step: 'ready'; file: File };
+
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+/** Fonts used on the canvas have to be ready before the first frame. */
+async function loadFonts(show: Show): Promise<void> {
+  const titles = show.steps.map((step) => step.title ?? '').join('') || 'A';
+  await Promise.race([
+    Promise.all([document.fonts?.load('400 40px Anton', titles), document.fonts?.load('700 20px Inter', '0123')]).catch(() => undefined),
+    new Promise((resolve) => setTimeout(resolve, 1500)),
+  ]);
+}
+
+interface AnimationShowProps {
+  show: Show;
+  /** Name of the project, used for the video file. */
+  name: string;
+  loop: boolean;
+  onClose: () => void;
+}
+
+export default function AnimationShow({ show, name, loop, onClose }: AnimationShowProps) {
+  const { t } = useTranslation();
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const assets = useRef<StageAssets>(null);
+  const renderer = useRef<ShowRenderer | null>(null);
+  const clock = useRef(0);
+  const main = useRef<HTMLButtonElement>(null);
+  const [state, setState] = useState<State>('loading');
+  const [saving, setSaving] = useState<Saving>({ step: 'none' });
+  const work = useRef<AbortController | null>(null);
+  const calm = useRef(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /** Canvas pixels per CSS pixel; lowered when the device cannot keep up. */
+  const sharpness = useRef(Math.min(2, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1));
+
+  const paint = useCallback(() => {
+    const node = canvas.current;
+    const ctx = node?.getContext('2d');
+    if (!node || !ctx || !renderer.current) return;
+    const { clientWidth: width, clientHeight: height } = node;
+    if (!width || !height) return;
+    const ratio = sharpness.current;
+    if (node.width !== Math.round(width * ratio) || node.height !== Math.round(height * ratio)) {
+      node.width = Math.round(width * ratio);
+      node.height = Math.round(height * ratio);
+    }
+    renderer.current.resize(width, height, ratio);
+    renderer.current.draw(ctx, clock.current, { intro: !calm.current });
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      await loadFonts(show);
+      // Texts measure themselves after the first render of the off-screen board.
+      await nextFrame();
+      await nextFrame();
+      if (!alive || !assets.current) return;
+      renderer.current = new ShowRenderer(show, assets.current);
+      setState('playing');
+    })();
+    const resized = new ResizeObserver(() => paint());
+    if (canvas.current) resized.observe(canvas.current);
+    return () => {
+      alive = false;
+      resized.disconnect();
+    };
+  }, [show, paint]);
+
+  useEffect(() => {
+    if (state !== 'playing') {
+      paint();
+      return;
+    }
+    let frame = 0;
+    let before: number | undefined;
+    let slow = 0;
+    const tick = (now: number) => {
+      const passed = before === undefined ? 0 : now - before;
+      before = now;
+      // After a hiccup the show goes on from the same place instead of jumping.
+      clock.current += Math.min(50, passed);
+      slow = passed > 26 ? slow + 1 : Math.max(0, slow - 0.5);
+      if (slow > 20 && sharpness.current > 1) {
+        sharpness.current = Math.max(1, sharpness.current - 0.5);
+        slow = 0;
+      }
+      const { duration } = renderer.current!.timeline;
+      if (clock.current >= duration) {
+        if (!loop) {
+          clock.current = duration;
+          setState('ended');
+          return;
+        }
+        clock.current = 0;
+      }
+      paint();
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [state, loop, paint]);
+
+  const toggle = useCallback(() => {
+    if (state === 'loading') return;
+    if (state === 'ended') clock.current = 0;
+    setState(state === 'playing' ? 'paused' : 'playing');
+  }, [state]);
+
+  useEffect(() => () => work.current?.abort(), []);
+
+  const save = async () => {
+    if (!assets.current || saving.step === 'busy') return;
+    if (state === 'playing') setState('paused');
+    const abort = new AbortController();
+    work.current = abort;
+    setSaving({ step: 'busy', percent: 0 });
+    try {
+      const source = assets.current;
+      const { blob, extension } = await exportVideo({
+        createRenderer: () => new ShowRenderer(show, source),
+        portrait: window.innerHeight > window.innerWidth,
+        onProgress: (share) => setSaving({ step: 'busy', percent: Math.floor(share * 100) }),
+        signal: abort.signal,
+      });
+      if (abort.signal.aborted) return;
+      const file = new File([blob], videoFileName(name, extension), { type: blob.type });
+      trackExport('video');
+      if (canShare(file)) {
+        // Sharing needs a new tap: the browser forgets the first one while the video is made.
+        setSaving({ step: 'ready', file });
+      } else {
+        download(file);
+        setSaving({ step: 'downloaded' });
+      }
+    } catch (error) {
+      if (abort.signal.aborted) return;
+      logger.error('Video export error:', error);
+      setSaving({ step: 'failed' });
+    }
+  };
+
+  const share = async (file: File) => {
+    try {
+      await navigator.share({ files: [file] });
+    } catch (error) {
+      // Closing the share sheet is not a failure; anything else still leaves the file.
+      if (!(error instanceof DOMException && error.name === 'AbortError')) download(file);
+    }
+  };
+
+  useEffect(() => {
+    // The board underneath has its own shortcuts, which must not react now.
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Tab' || event.key === 'Enter') return;
+      event.stopPropagation();
+      if (event.key === 'Escape') onClose();
+      else if (event.key === ' ') {
+        event.preventDefault();
+        if (!event.repeat) toggle();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose, toggle]);
+
+  useEffect(() => {
+    const opener = document.activeElement;
+    main.current?.focus({ preventScroll: true });
+    return () => {
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
+  }, []);
+
+  const playing = state === 'playing';
+  return createPortal(
+    <div className="tmc-show" role="dialog" aria-modal="true" aria-label={t('show.label')} data-testid="show" data-state={state}
+      data-touch-layer="" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+      <canvas ref={canvas} data-testid="show-canvas" onClick={toggle} />
+      <div className="tmc-show-bar">
+        <div>
+          <button type="button" ref={main} className="tmc-show-main" data-testid="show-play" onClick={toggle} disabled={state === 'loading'}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d={playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M6 3l15 9-15 9z'} />
+            </svg>
+            {playing ? t('bottomSteps.pause') : state === 'ended' ? t('show.again') : t('bottomSteps.play')}
+          </button>
+        </div>
+        <div>
+          {saving.step === 'ready' ? (
+            <button type="button" className="tmc-show-main" data-testid="show-share" onClick={() => void share(saving.file)}>
+              {t('show.share')}
+            </button>
+          ) : (
+            <button type="button" data-testid="show-save" onClick={() => void save()} disabled={state === 'loading' || saving.step === 'busy'}>
+              {saving.step === 'busy' ? t('show.saving', { percent: saving.percent })
+                : saving.step === 'downloaded' ? t('show.downloaded') : t('show.save')}
+            </button>
+          )}
+          <button type="button" data-testid="show-close" aria-label={t('show.close')} onClick={onClose}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+              <path d="M5 5l14 14M19 5L5 19" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      {saving.step === 'failed' && <p className="tmc-show-note" role="alert">{t('show.failed')}</p>}
+      <StageSource ref={assets} steps={show.steps} pitchConfig={show.pitchConfig} pitchSettings={show.pitchSettings} />
+    </div>,
+    document.body,
+  );
+}

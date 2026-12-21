@@ -3,8 +3,9 @@
  * without playing it. Editing aid only: never part of an exported image.
  */
 
-import { Shape } from 'react-konva';
-import type { BoardElement } from '@tmc/core';
+import { Line, Shape } from 'react-konva';
+import { isPlayerElement, type BoardElement } from '@tmc/core';
+import { hullOf } from '../../../stage/framing';
 import { runsInto, shorten } from '../../../utils/runTrails';
 
 /** Room left before the element, so the arrow head stays visible. */
@@ -51,6 +52,25 @@ export function RunTrails({ previous, current }: { previous: BoardElement[]; cur
           context.fill();
         }
       }}
+    />
+  );
+}
+
+/** The shape of the team in this step, as in the 2.5D show. */
+export function TeamOutline({ ids, elements }: { ids: readonly string[]; elements: BoardElement[] }) {
+  const places = elements.filter(isPlayerElement).filter((p) => ids.includes(p.id)).map((p) => p.position);
+  if (places.length < 2) return null;
+  const hull = places.length === 2 ? places : hullOf(places);
+  return (
+    <Line
+      name="team-outline"
+      points={hull.flatMap((p) => [p.x, p.y])}
+      closed
+      fill="rgba(117,239,208,0.2)"
+      stroke="#ffffff"
+      strokeWidth={3}
+      lineJoin="round"
+      listening={false}
     />
   );
 }

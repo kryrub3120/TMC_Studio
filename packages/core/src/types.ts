@@ -478,6 +478,8 @@ export interface Step {
   name: string;
   elements: BoardElement[];
   duration: number; // milliseconds
+  /** Players joined by an outline that shows the shape of the team in this step. */
+  outline?: ElementId[];
 }
 
 /** Default player creation preferences (per-document) */

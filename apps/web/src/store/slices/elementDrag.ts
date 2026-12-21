@@ -37,8 +37,8 @@ const canRun = (element: BoardElement): element is Movable =>
   isPlayerElement(element) || isBallElement(element);
 
 /** Nearest player who has the ball at their feet. */
-export function ballCarrier(elements: readonly BoardElement[], ball: Position): BoardElement | undefined {
-  let best: BoardElement | undefined;
+export function ballCarrier(elements: readonly BoardElement[], ball: Position): PlayerElement | undefined {
+  let best: PlayerElement | undefined;
   let bestDistance = BALL_CARRY_DISTANCE;
   for (const element of elements) {
     if (!isPlayerElement(element)) continue;
@@ -131,7 +131,7 @@ export function runToFormation(
     if (!isBallElement(element) || element.variant === 'cluster' || isLocked(element.id)) return element;
     const carrier = ballCarrier(elements, element.position);
     const target = carrier && places.get(carrier.id);
-    if (!target || !isPlayerElement(carrier)) return element;
+    if (!carrier || !target) return element;
     const { x, y } = element.position;
     return withPath({ ...element, position: { x: x + target.x - carrier.position.x, y: y + target.y - carrier.position.y } }, undefined);
   });

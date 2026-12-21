@@ -2,11 +2,11 @@
  * @tmc/board - Canvas components for TMC Studio tactical board
  */
 
-export { Pitch } from './Pitch.js';
-export type { PitchProps } from './Pitch.js';
+export { Pitch, pitchGoals } from './Pitch.js';
+export type { PitchProps, PitchGoal } from './Pitch.js';
 
-export { PlayerNode, FACING_NODE } from './PlayerNode.js';
-export type { PlayerNodeProps } from './PlayerNode.js';
+export { PlayerNode, FACING_NODE, playerColors } from './PlayerNode.js';
+export type { PlayerNodeProps, TeamColors } from './PlayerNode.js';
 
 export { BallNode } from './BallNode.js';
 export type { BallNodeProps } from './BallNode.js';

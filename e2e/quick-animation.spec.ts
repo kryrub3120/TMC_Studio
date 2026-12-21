@@ -1,10 +1,9 @@
 /**
- * E2E: a drag in a later step is recorded as a run (AN-6).
- *
- * The mode is behind a build flag, so this runs only when the app under test
- * was built with it: `VITE_QUICK_ANIMATION=true pnpm e2e quick-animation`.
+ * E2E: quick animation — a drag in a later step is recorded as a run, and a
+ * whole animation is made, shown in 2.5D and saved as a video from Focus.
  */
 
+import { stat } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import { boardOrigin, boardScale, nextFrame } from './board-touch-helpers';
 import {
@@ -17,8 +16,6 @@ import {
   useCloudUser,
   type StoredPosition,
 } from './cloud-board';
-
-test.skip(process.env.VITE_QUICK_ANIMATION !== 'true', 'needs a build with VITE_QUICK_ANIMATION=true');
 
 /** An arc: ends 200 px to the right, swings 90 px down on the way. */
 const ARC = Array.from({ length: 20 }, (_, i) => ({
@@ -120,9 +117,50 @@ test.describe('Focus', () => {
 
     await page.getByTestId('motion-vision').tap();
     await expect(page.getByTestId('motion-vision')).toHaveAttribute('aria-pressed', 'false');
+    await page.getByTestId('motion-outline').tap();
+    await page.getByTestId('motion-caption').tap();
+    // The formation is already the caption; the coach's own words replace it.
+    await expect(page.getByTestId('motion-caption-input')).toHaveValue('4-4-2');
+    await page.getByTestId('motion-caption-input').fill('Szukaj trzeciego');
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => {
+      const step = (await expectSingleCloudProject(page, user)).document.steps[1] as unknown as { name: string; outline?: string[] };
+      return [step.name, step.outline?.length];
+    }, { timeout: 15_000 }).toEqual(['Szukaj trzeciego', 10]);
+
     await page.getByTestId('motion-play').tap();
-    await expect(viewport).toHaveAttribute('data-playing', 'true');
-    await expect(viewport).toHaveAttribute('data-playing', 'false', { timeout: 10_000 });
+    const show = page.getByTestId('show');
+    await expect(show).toHaveAttribute('data-state', 'playing');
+    await page.getByTestId('show-canvas').tap();
+    await expect(show).toHaveAttribute('data-state', 'paused');
+    await page.getByTestId('show-play').tap();
+    await expect(show).toHaveAttribute('data-state', 'ended', { timeout: 20_000 });
+    await page.getByTestId('show-close').tap();
+    await expect(show).toHaveCount(0);
     await expect(viewport).toHaveAttribute('data-step-index', '1');
+  });
+
+  test('the show is saved as a video that has all its moves', async ({ page }) => {
+    test.slow();
+    await useCloudUser(page, 'dev-e2e-quick-video');
+    // A desktop saves the file; a touch device offers sharing, which a test cannot open.
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); });
+    await openBoard(page);
+    await clearBoard(page);
+    await pressAndExpectCount(page, 'p', 1);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('n');
+    await expect(boardViewport(page)).toHaveAttribute('data-step-index', '1');
+    if (await page.getByTestId('open-show').isVisible()) await page.getByTestId('open-show').tap();
+    else await page.getByTestId('motion-play').tap();
+    await expect(page.getByTestId('show')).toHaveAttribute('data-state', 'playing');
+    await page.getByTestId('show-canvas').tap();
+    const saved = page.waitForEvent('download', { timeout: 100_000 });
+    await page.getByTestId('show-save').tap();
+    const file = await saved;
+    expect(file.suggestedFilename()).toMatch(/\.(mp4|webm|gif)$/);
+    const { size } = await stat(await file.path());
+    expect(size).toBeGreaterThan(50_000);
+    await expect(page.getByRole('alert')).toHaveCount(0);
   });
 });

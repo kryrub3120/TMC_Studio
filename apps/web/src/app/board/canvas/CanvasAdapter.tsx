@@ -110,6 +110,8 @@ export interface CanvasAdapterProps {
   /** Elements of the step playback is moving to; null on the last step. */
   nextStepElements: BoardElement[] | null;
   previousStepElements?: BoardElement[];
+  /** Players joined by the team shape in this step. */
+  stepOutline?: readonly string[];
   autoFacing: boolean;
 }
 
@@ -170,6 +172,7 @@ export function CanvasAdapter(props: CanvasAdapterProps) {
     onOrientationCommit,
     nextStepElements,
     previousStepElements,
+    stepOutline,
     autoFacing,
   } = props;
 
@@ -226,6 +229,7 @@ export function CanvasAdapter(props: CanvasAdapterProps) {
         polygonCursor={polygonCursor}
         nextStepElements={nextStepElements}
         previousStepElements={previousStepElements}
+        stepOutline={stepOutline}
         autoFacing={autoFacing}
         onElementSelect={onElementSelect}
         onElementDragEnd={onElementDragEnd}

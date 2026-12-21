@@ -1,0 +1,85 @@
+/** Timing of the show: how long each move takes and when phase titles appear. */
+
+import { hasPosition, isPlayerElement, type BoardElement } from '@tmc/core';
+import { easeInOutCubic } from '../hooks/useAnimationPlayback';
+
+/** The camera tilts from the flat board during the first moments. */
+export const INTRO_MS = 900;
+const FINAL_HOLD_MS = 1800;
+const TITLED_HOLD_MS = 1000;
+const PLAIN_HOLD_MS = 260;
+/** Step duration (s) that means normal speed. */
+const NORMAL_STEP = 0.8;
+
+export interface TimelineStep {
+  elements: readonly BoardElement[];
+  /** The phase has a title or a highlight to look at. */
+  emphasized: boolean;
+}
+
+export interface Moment {
+  /** Step being left (or shown). */
+  index: number;
+  /** 0..1 of the move to the next step, evenly in time. */
+  time: number;
+  /** 0..1 of the move to the next step, as the players see it. */
+  progress: number;
+  /** Visibility of the title and highlight of this step and of the next one. */
+  emphasis: number;
+  nextEmphasis: number;
+  /** 0..1 of the closing hold. */
+  ending: number;
+}
+
+export interface Timeline {
+  duration: number;
+  at: (ms: number) => Moment;
+}
+
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+
+/** Longer runs get more time, so the speed of the players looks natural. */
+export function moveDuration(from: readonly BoardElement[], to: readonly BoardElement[], stepDuration: number): number {
+  let longest = 0;
+  for (const element of to) {
+    if (!isPlayerElement(element)) continue;
+    const before = from.find((e) => e.id === element.id);
+    if (!before || !hasPosition(before)) continue;
+    const points = [before.position, ...(element.motionPath ?? []), element.position];
+    const run = points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - points[i].x, p.y - points[i].y), 0);
+    longest = Math.max(longest, run);
+  }
+  return Math.max(1100, Math.min(2600, 900 + longest * 4.6)) * (stepDuration / NORMAL_STEP);
+}
+
+export function buildTimeline(steps: readonly TimelineStep[], stepDuration: number): Timeline {
+  const last = steps.length - 1;
+  const segments: { start: number; hold: number; move: number }[] = [];
+  let duration = 0;
+  steps.forEach((step, i) => {
+    const hold =
+      i === last ? FINAL_HOLD_MS : (i === 0 ? INTRO_MS : 0) + (step.emphasized ? TITLED_HOLD_MS : PLAIN_HOLD_MS);
+    const move = i === last ? 0 : moveDuration(step.elements, steps[i + 1].elements, stepDuration);
+    segments.push({ start: duration, hold, move });
+    duration += hold + move;
+  });
+
+  return {
+    duration,
+    at: (ms) => {
+      const now = Math.max(0, Math.min(duration, ms));
+      let index = last;
+      while (index > 0 && segments[index].start > now) index -= 1;
+      const { start, hold, move } = segments[index];
+      const time = move > 0 ? clamp01((now - start - hold) / move) : 0;
+      return {
+        index,
+        time,
+        progress: easeInOutCubic(time),
+        emphasis: index === 0 ? Math.min(clamp01((now - INTRO_MS * 0.6) / 300), 1 - clamp01(time * 5)) : 1 - clamp01(time * 5),
+        nextEmphasis: clamp01((time - 0.78) / 0.22),
+        ending: index === last ? clamp01((now - start) / 500) : 0,
+      };
+    },
+  };
+}

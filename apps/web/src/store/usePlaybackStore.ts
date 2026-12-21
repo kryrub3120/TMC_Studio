@@ -12,6 +12,9 @@ interface PlaybackState {
   /** An export is showing the frames one by one, so the playback loop must stay off. */
   isExporting: boolean;
   setIsExporting: (exporting: boolean) => void;
+  /** The full-screen 2.5D show is open. */
+  isShowOpen: boolean;
+  setShowOpen: (open: boolean) => void;
 }
 
 export const usePlaybackStore = create<PlaybackState>()((set, get) => ({
@@ -25,6 +28,9 @@ export const usePlaybackStore = create<PlaybackState>()((set, get) => ({
 
   isExporting: false,
   setIsExporting: (isExporting) => set({ isExporting }),
+
+  isShowOpen: false,
+  setShowOpen: (isShowOpen) => set({ isShowOpen }),
 }));
 
 /** Calls back with the current progress and then on every change, outside React. */
