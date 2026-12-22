@@ -64,9 +64,10 @@
 .editor-tools i { aspect-ratio: 1; border-radius: .45rem; background: #202b3e; }
 .editor-tools i:first-child { background: var(--color-accent); }
 .editor-board .pitch { border-radius: 0; aspect-ratio: 1.55; }
-.hero-sample { position: absolute; width: 46%; overflow: hidden; border: 1px solid #dfe6ee; border-radius: 1rem; background: #fff; color: var(--store-navy); box-shadow: 0 .75rem 2rem #0005; }
+.hero-sample { position: absolute; width: 33%; overflow: hidden; border: 1px solid #dfe6ee; border-radius: 1rem; background: #fff; color: var(--store-navy); box-shadow: 0 .75rem 2rem #0005; }
 .sample-rondo { left: 0; bottom: 6%; }
-.sample-throwin { right: 3%; bottom: 0; }
+.sample-throwin { left: 33.5%; bottom: 0; }
+.sample-defence { right: 0; bottom: 6%; }
 .hero-sample > div:last-child { padding: .65rem .75rem; }
 .hero-sample strong { display: flex; align-items: center; gap: .4rem; font-size: .84rem; }
 .hero-sample img { width: 1.85rem; }
@@ -290,6 +291,9 @@
   .home-career { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .about-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-editor { margin-left: 4%; }
+  .hero-sample p, .hero-sample small { display: none; }
+  .hero-sample > div:last-child { padding: .5rem; }
+  .hero-sample strong { flex-direction: column; font-size: .74rem; }
 }
 
 @media (max-width: 767px) {
@@ -299,15 +303,15 @@
   .store-hero-grid { gap: 2.5rem; padding-block: 2.2rem; }
   .store-hero h1 { max-width: 12em; }
   .store-section-intro { font-size: 1rem; }
-  .hero-art { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; aspect-ratio: auto; }
-  .hero-editor { grid-column: span 2; margin: 0; border: .3rem solid #2e7d44; border-radius: .7rem; }
+  .hero-art { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; aspect-ratio: auto; }
+  .hero-editor { grid-column: span 3; margin: 0; border: .3rem solid #2e7d44; border-radius: .7rem; }
   .editor-toolbar, .editor-tools { display: none; }
   .editor-board { display: block; }
   .editor-board .pitch { aspect-ratio: 1.85; }
   .hero-sample { position: static; width: auto; border: 1px solid #27344a; border-radius: .6rem; background: var(--store-panel); color: #fff; }
   .hero-sample .pitch, .hero-sample p, .hero-sample small { display: none; }
   .hero-sample > div:last-child { padding: .45rem; }
-  .hero-sample strong { font-size: .74rem; }
+  .hero-sample strong { flex-direction: column; font-size: .74rem; }
   .hero-sample img { width: 1.35rem; }
   .product-preview { padding: 1rem 1.5rem; }
   .pass-banner { padding: 1.3rem; }

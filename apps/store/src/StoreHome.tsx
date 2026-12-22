@@ -24,7 +24,7 @@ function HeroArt({ language }: { language: SiteLanguage }) {
           <Pitch theme="studio" />
         </div>
       </div>
-      {tools.slice(1, 3).map((tool, index) => (
+      {tools.slice(1).map((tool, index) => (
         <div className={`hero-sample sample-${tool.theme}`} key={tool.name}>
           <Pitch theme={tool.theme} />
           <div>
