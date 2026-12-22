@@ -8,7 +8,7 @@ import { Group, Text, Rect, Shape } from 'react-konva';
 import type Konva from 'konva';
 import { cursorGrab, cursorDefault, applyGrabbing, applyGrab } from './cursorUtils';
 import type { TextElement, Position, PitchConfig } from '@tmc/core';
-import { bubblePointer, clampToBounds, snapToGrid } from '@tmc/core';
+import { bubblePointer, clampToBounds, snapToGrid, textFontStack } from '@tmc/core';
 import { drawPointer } from './drawPointer.js';
 
 export interface TextNodeProps {
@@ -42,11 +42,10 @@ const SELECTION_PADDING = 6;
 const LINE_HEIGHT = 1.2;
 const CHIP_CORNER_RADIUS = 8;
 const THOUGHT_CORNER_RADIUS = 18;
-const CHIP_PAD_X = 8;
-const CHIP_PAD_Y = 5;
+const CHIP_PAD_X = 12;
+const CHIP_PAD_Y = 8;
 const DEFAULT_BORDER_WIDTH = 2;
 const MIN_BOX_WIDTH = 30;
-
 type TextResizePreview = {
   boxWidth: number;
   position: Position;
@@ -417,7 +416,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
         y={0}
         text={text.content}
         fontSize={text.fontSize}
-        fontFamily={text.fontFamily}
+        fontFamily={textFontStack(text.fontFamily)}
         fontStyle={fontStyle}
         lineHeight={LINE_HEIGHT}
         {...boxWidthProps}
@@ -435,7 +434,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
         align={textAlign}
         text={text.content}
         fontSize={text.fontSize}
-        fontFamily={text.fontFamily}
+        fontFamily={textFontStack(text.fontFamily)}
         fontStyle={fontStyle}
         lineHeight={LINE_HEIGHT}
         fill={effectiveColor}
