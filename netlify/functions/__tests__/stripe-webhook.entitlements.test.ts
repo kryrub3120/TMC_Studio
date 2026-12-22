@@ -42,10 +42,11 @@ vi.mock('../_billingEmails', async (importOriginal) => ({
 vi.mock('../_contentStripeConfig', () => ({
   CONTENT_PRICE_DETAILS: {
     price_test_rondo_month: { product: 'rondo_premium', cycle: 'monthly' },
+    price_test_defence_year: { product: 'defence_premium', cycle: 'yearly' },
     price_test_throwin_year: { product: 'throwin_premium', cycle: 'yearly' },
     price_test_pass_month: { product: 'pass', cycle: 'monthly' },
   },
-  CONTENT_PRODUCT_TMC_TIER: { rondo_premium: null, throwin_premium: null, pass: 'pro' },
+  CONTENT_PRODUCT_TMC_TIER: { rondo_premium: null, throwin_premium: null, defence_premium: null, pass: 'pro' },
 }));
 
 const UNIQUE_KEYS: Record<string, string> = {
@@ -180,6 +181,15 @@ describe('Pass and library Premium', () => {
       user_id: 'user-1', product: 'pass', status: 'active', billing_cycle: 'monthly',
       stripe_price_id: 'price_test_pass_month', current_period_end: '2026-09-11T17:02:38.000Z',
     });
+  });
+
+  it('Defensopedia Premium grants only the defence entitlement', async () => {
+    const tier = profile().subscription_tier;
+    const subscription = sub('sub_defence', 'price_test_defence_year', 'active');
+    customerHas(subscription);
+    expect((await send('customer.subscription.created', subscription)).statusCode).toBe(200);
+    expect(entitlement('sub_defence')).toMatchObject({ product: 'defence_premium', billing_cycle: 'yearly' });
+    expect(profile().subscription_tier).toBe(tier);
   });
 
   it('library Premium writes an entitlement and leaves a hand-set tier alone', async () => {

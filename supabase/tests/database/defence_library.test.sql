@@ -2,7 +2,7 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 
-SELECT plan(24);
+SELECT plan(32);
 
 INSERT INTO auth.users (id, email, aud, role) VALUES
   ('de000000-0000-0000-0000-000000000001', 'free@defence.test',  'authenticated', 'authenticated'),
@@ -43,7 +43,14 @@ SELECT ok(NOT has_table_privilege('anon', 'public.defence_details', 'truncate'),
 SELECT ok(NOT has_function_privilege('anon',
   'public.save_training_plan(uuid,timestamptz,text,date,text,text,jsonb,text)', 'execute'), 'guests cannot save plans');
 
+INSERT INTO public.collections (id,code,library,access,status,published_at)
+VALUES ('dc000000-0000-0000-0000-000000000001','K-987','defence','premium','ready',now());
+INSERT INTO public.collection_items (collection_id,drill_id,position,why)
+VALUES ('dc000000-0000-0000-0000-000000000001','dd000000-0000-0000-0000-000000000001',1,'{"en":"Protected note"}');
+
 SET LOCAL ROLE anon;
+SELECT is((SELECT count(*)::int FROM public.collection_items
+  WHERE collection_id='dc000000-0000-0000-0000-000000000001'), 0, 'Premium defence collection access for guest');
 SELECT is((SELECT count(*)::int FROM public.defence_details WHERE drill_id::text LIKE 'dd000000%'), 2,
   'a guest sees details of published drills only');
 SELECT is((SELECT count(*)::int FROM public.drill_contents WHERE drill_id::text LIKE 'dd000000%'
@@ -52,10 +59,14 @@ SELECT is((SELECT count(*)::int FROM public.drill_contents WHERE drill_id::text 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claims = '{"role":"authenticated","sub":"de000000-0000-0000-0000-000000000002"}';
 SELECT ok(NOT public.has_library_access('defence'), 'Rondopedia Premium does not open Defensopedia');
+SELECT is((SELECT count(*)::int FROM public.collection_items
+  WHERE collection_id='dc000000-0000-0000-0000-000000000001'), 0, 'Premium defence collection access for Rondo Premium');
 SELECT is((SELECT count(*)::int FROM public.drill_contents WHERE drill_id = 'dd000000-0000-0000-0000-000000000002'), 0,
   'Rondopedia Premium does not read Defensopedia Premium');
 SET LOCAL request.jwt.claims = '{"role":"authenticated","sub":"de000000-0000-0000-0000-000000000003"}';
 SELECT ok(public.has_library_access('defence'), 'the Pass opens Defensopedia');
+SELECT is((SELECT count(*)::int FROM public.collection_items
+  WHERE collection_id='dc000000-0000-0000-0000-000000000001'), 1, 'Premium defence collection access for Pass');
 SELECT is((SELECT count(*)::int FROM public.drill_contents WHERE drill_id = 'dd000000-0000-0000-0000-000000000002'), 1,
   'the Pass reads Defensopedia Premium');
 
@@ -79,6 +90,18 @@ SELECT throws_ok($$SELECT public.save_training_plan(null, null, 'Fourth', null, 
   'P0001', 'plan_limit_reached', 'Free keeps three plans per library');
 SELECT lives_ok($$SELECT public.save_training_plan(null, null, 'Rondo', null, null, null, '[]')$$,
   'the limit and default are separate for Rondopedia');
+
+RESET ROLE;
+INSERT INTO public.entitlements (user_id, product, status, stripe_subscription_id, stripe_price_id)
+VALUES ('de000000-0000-0000-0000-000000000001', 'defence_premium', 'active', 'sub_def_only', 'price_def');
+SET LOCAL ROLE authenticated;
+SELECT ok(public.has_library_access('defence'), 'Defensopedia Premium opens defence');
+SELECT is((SELECT count(*)::int FROM public.collection_items
+  WHERE collection_id='dc000000-0000-0000-0000-000000000001'), 1, 'Premium defence collection access for Defence Premium');
+SELECT ok(NOT public.has_library_access('rondo'), 'Defensopedia Premium does not open rondos');
+SELECT ok(NOT public.has_library_access('throwin'), 'Defensopedia Premium does not open throw-ins');
+SELECT is((SELECT count(*)::int FROM public.drill_contents
+  WHERE drill_id = 'dd000000-0000-0000-0000-000000000002'), 1, 'Defence Premium reads the protected drill');
 
 SELECT * FROM finish();
 ROLLBACK;

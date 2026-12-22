@@ -191,7 +191,7 @@ i `e2e/landing-demo.spec.ts` (S2).
 ## 5. Płatności (Stripe)
 
 **Produkty treści**: Rondopedia Premium, Throwinpedia Premium (19 zł/mies., 190 zł/rok),
-Defensopedia Premium dostępna wyłącznie w Passie, bez osobnego produktu Stripe,
+Defensopedia Premium (19 zł/mies., 190 zł/rok w Sandbox, sprzedaż osobna wyłączona do aktywacji Live),
 Tactics Made Clear Pass (trzy biblioteki + TMC Studio Pro, 49 zł/mies., 490 zł/rok),
 7 dni próby. Każda cena ma PLN oraz EUR i USD. ID cen są w
 `netlify/functions/_contentStripeConfig.ts`: `CONTENT_PRICE_DETAILS_TEST` (Sandbox) i
@@ -271,13 +271,15 @@ nie dostają e-maili 2–4. Treść zmienia się w `docs/content-sites/emails`, 
 (szczegóły: [emails/README.md](emails/README.md)). Wysyłka wymaga `POSTMARK_SERVER_TOKEN` w Netlify `tmc-studio`;
 bez niego e-mail jest pomijany z wpisem w logu, a płatność czy usunięcie konta działa dalej.
 
-### Lista oczekujących na „50 rond na cały sezon”
+### Osobne listy oczekujących na e-booki
 
 - Sklep → E-booki → `/ebooks/50-rondos/`, `/pl/e-booki/50-rondos/` lub `/es/ebooks/50-rondos/`.
   Język wydania i wiadomości wybiera się w formularzu. Zgoda dotyczy jednej informacji o premierze.
 - Funkcje działają w witrynie Netlify `tmc-studio` pod `https://tmcstudio.app/.netlify/functions/`.
   POST `subscribe` sprawdza CORS, limit żądań, pułapkę na boty i zgodę. W `subscribers` zapisuje listę
-  `ebook_rondo_50`, czas, wersję zgody `ebook-50-2026-12-v1` i SHA-256 losowego tokenu.
+  wybranego tytułu, czas, wersję zgody i SHA-256 losowego tokenu. Dotychczasowy formularz
+  korzysta z `ebook_rondo_50`. Auty mają `ebook_throwin`, a „Obrona w 10 fazach”
+  (`/pl/e-booki/defending/`) ma `ebook_defence`. Potwierdzenie i wypis dotyczą jednego tytułu.
   Po zmianie treści zgody zmień też wersję w funkcji. Aktywny zapis pozostaje bez zmian.
 - Brak `POSTMARK_SERVER_TOKEN` lub błąd wysyłki maila 5 zwraca 503. Można ponowić zapis.
 - Mail 5 prowadzi do `https://tacticsmadeclear.store/<lang>/ebook/confirm?token=…` (pl, en, es).

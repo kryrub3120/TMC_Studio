@@ -1,11 +1,15 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { SitePageProps } from '@tmc/site-kit';
 import { StoreFrame } from './StoreFrame';
-import { book } from './StoreEbook';
+import { editionCopy } from './StoreEbook';
 import { STUDIO_URL } from './site';
 
 export function StoreEbookConfirm({ site, language }: SitePageProps) {
-  const copy = book[language];
+  const [list, setList] = useState('ebook_rondo_50');
+  useEffect(() => {
+    setList(new URLSearchParams(location.search).get('list') ?? 'ebook_rondo_50');
+  }, []);
+  const copy = editionCopy(language, list === 'ebook_defence' ? 2 : list === 'ebook_throwin' ? 1 : 0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [done, setDone] = useState(false);
@@ -17,7 +21,7 @@ export function StoreEbookConfirm({ site, language }: SitePageProps) {
     try {
       const response = await fetch(STUDIO_URL + '/.netlify/functions/confirm-subscription', {
         method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
-        body: new URLSearchParams({ token, lang: language }),
+        body: new URLSearchParams({ token, lang: language, list }),
       });
       if (response.status === 200 || response.status === 400) {
         setMessage(await response.text());

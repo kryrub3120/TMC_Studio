@@ -1,3 +1,4 @@
+import { defencePricing } from './pricing';
 import { pathForRoute, siteLoginCopy, type MobileNavItem, type SiteConfig, type SiteLanguage, type SiteRoute } from '@tmc/site-kit';
 import { defenceFaq } from './faq-copy';
 
@@ -6,9 +7,10 @@ function menu(language: SiteLanguage, { name }: SiteRoute): MobileNavItem[] {
   const home = pathForRoute(language, { name: 'home' });
   return [
     { label: copy.phases, href: `${home}#phases`, icon: 'studio', current: name === 'home' || name === 'phase' },
-    { label: copy.drills, href: `${home}#results`, icon: 'grid', current: name === 'defenceDrill' },
+    { label: copy.collections, href: pathForRoute(language, { name: 'collections' }), icon: 'grid', current: name === 'collection' || name === 'collections' },
     { label: copy.plan, href: pathForRoute(language, { name: 'trainingPlan', id: 'new' }), icon: 'menu', current: name === 'trainingPlan' },
     { label: copy.blog, href: pathForRoute(language, { name: 'blog' }), icon: 'rss', current: name === 'blog' || name === 'article' },
+    { label: copy.premium, href: pathForRoute(language, { name: 'premium' }), icon: 'star', current: name === 'premium' },
   ];
 }
 
@@ -18,7 +20,7 @@ export const homeCopy = {
     intro: 'Defending drills sorted by where and when you defend: from the opponent’s goal kick to your own box. Pick a section on the pitch.',
     search: 'Search', searchHint: 'Pressing, 1v1…',
     mapTitle: 'Where do you want to defend?', direction: 'Your goal is on the left',
-    clearPhase: 'All zones', mapHint: 'Select a zone or situation to filter drills. Select it again to clear.',
+    collections: 'Collections', clearPhase: 'All zones', mapHint: 'Select a zone or situation to filter drills. Select it again to clear.',
     phases: 'Sections', phasesTitle: 'Ten sections of defending', fieldPhases: 'From the opponent’s goal to yours', rolePhases: 'Transition and roles',
     drills: 'Drills', plan: 'Training plan', blog: 'Blog', premium: 'Premium',
     goal: 'Goal', unit: 'Who is training', latest: 'Latest drills', matching: 'Matching drills', clear: 'Clear filters',
@@ -39,7 +41,7 @@ export const homeCopy = {
     intro: 'Ćwiczenia obronne ułożone według tego, gdzie i kiedy bronisz: od rzutu od bramki rywala po własne pole karne. Wybierz dział na boisku.',
     search: 'Szukaj', searchHint: 'Pressing, 1v1…',
     mapTitle: 'Gdzie chcesz bronić?', direction: 'Twoja bramka jest po lewej',
-    clearPhase: 'Wszystkie strefy', mapHint: 'Wybierz strefę lub sytuację, żeby zobaczyć ćwiczenia. Kliknij ponownie, żeby usunąć filtr.',
+    collections: 'Kolekcje', clearPhase: 'Wszystkie strefy', mapHint: 'Wybierz strefę lub sytuację, żeby zobaczyć ćwiczenia. Kliknij ponownie, żeby usunąć filtr.',
     phases: 'Działy', phasesTitle: 'Dziesięć działów obrony', fieldPhases: 'Od bramki rywala do własnej', rolePhases: 'Faza przejściowa i role',
     drills: 'Ćwiczenia', plan: 'Plan treningu', blog: 'Blog', premium: 'Premium',
     goal: 'Cel', unit: 'Kto trenuje', latest: 'Najnowsze ćwiczenia', matching: 'Pasujące ćwiczenia', clear: 'Wyczyść filtry',
@@ -60,7 +62,7 @@ export const homeCopy = {
     intro: 'Ejercicios defensivos ordenados según dónde y cuándo defiendes: desde el saque de meta rival hasta tu propia área. Elige una fase en el campo.',
     search: 'Buscar', searchHint: 'Presión, 1v1…',
     mapTitle: '¿Dónde quieres defender?', direction: 'Tu portería está a la izquierda',
-    clearPhase: 'Todas las zonas', mapHint: 'Elige una zona o situación para filtrar los ejercicios. Toca de nuevo para quitar el filtro.',
+    collections: 'Colecciones', clearPhase: 'Todas las zonas', mapHint: 'Elige una zona o situación para filtrar los ejercicios. Toca de nuevo para quitar el filtro.',
     phases: 'Fases', phasesTitle: 'Diez fases de la defensa', fieldPhases: 'De la portería rival a la tuya', rolePhases: 'Transición y funciones',
     drills: 'Ejercicios', plan: 'Plan de entrenamiento', blog: 'Blog', premium: 'Premium',
     goal: 'Objetivo', unit: 'Quién entrena', latest: 'Ejercicios recientes', matching: 'Ejercicios que coinciden', clear: 'Limpiar filtros',
@@ -107,9 +109,9 @@ export const cardCopy = {
     safety: 'Cover', practice: 'How to train it', coaching: 'Coaching points', mistakes: 'Common mistakes',
     diagram: 'Drill diagram', previous: 'Previous step', next: 'Next step', play: 'Play steps', pause: 'Pause',
     printCard: 'A4 drill card', related: 'Related drills', video: 'Watch the video', retry: 'Try again',
-    unlockPass: 'Unlock with the Pass', editInStudio: 'Edit in TMC Studio', unlock: 'This drill is part of Premium',
+    unlockPass: 'View Premium', editInStudio: 'Edit in TMC Studio', unlock: 'This drill is part of Premium',
     benefits: ['Every step with a diagram and player roles', 'Coaching points and progressions', 'A4 drill card'],
-    passBody: 'The Tactics Made Clear Pass opens Premium drills in every TMC library.', seePass: 'See the Pass',
+    passBody: 'The Tactics Made Clear Pass opens Premium drills in every TMC library.', seePass: 'Compare plans',
     actions: { save: 'Save', saved: 'Saved', plan: 'Add to training plan', print: 'Print drill card',
       choosePlan: 'Training plan', add: 'Add', added: 'Drill added to your plan.', noPlans: 'Open your plans. You have no training plans yet.',
       error: 'Something went wrong. Please try again.' },
@@ -121,9 +123,9 @@ export const cardCopy = {
     safety: 'Asekuracja', practice: 'Jak to wytrenować', coaching: 'Punkty coachingowe', mistakes: 'Typowe błędy',
     diagram: 'Diagram ćwiczenia', previous: 'Poprzedni krok', next: 'Następny krok', play: 'Odtwórz kroki', pause: 'Wstrzymaj',
     printCard: 'Karta ćwiczenia A4', related: 'Podobne ćwiczenia', video: 'Obejrzyj wideo', retry: 'Spróbuj ponownie',
-    unlockPass: 'Odblokuj z Passem', editInStudio: 'Edytuj w TMC Studio', unlock: 'To ćwiczenie jest częścią Premium',
+    unlockPass: 'Zobacz Premium', editInStudio: 'Edytuj w TMC Studio', unlock: 'To ćwiczenie jest częścią Premium',
     benefits: ['Wszystkie kroki z diagramem i rolami', 'Punkty coachingowe i progresje', 'Karta ćwiczenia A4'],
-    passBody: 'Tactics Made Clear Pass otwiera ćwiczenia Premium we wszystkich bibliotekach TMC.', seePass: 'Zobacz Pass',
+    passBody: 'Tactics Made Clear Pass otwiera ćwiczenia Premium we wszystkich bibliotekach TMC.', seePass: 'Porównaj plany',
     actions: { save: 'Zapisz', saved: 'Zapisano', plan: 'Dodaj do planu treningu', print: 'Drukuj kartę ćwiczenia',
       choosePlan: 'Plan treningu', add: 'Dodaj', added: 'Ćwiczenie dodane do planu.', noPlans: 'Otwórz plany. Nie masz jeszcze planów treningu.',
       error: 'Coś poszło nie tak. Spróbuj ponownie.' },
@@ -135,16 +137,15 @@ export const cardCopy = {
     safety: 'Cobertura', practice: 'Cómo entrenarlo', coaching: 'Puntos clave', mistakes: 'Errores comunes',
     diagram: 'Diagrama del ejercicio', previous: 'Paso anterior', next: 'Paso siguiente', play: 'Reproducir pasos', pause: 'Pausar',
     printCard: 'Ficha del ejercicio A4', related: 'Ejercicios relacionados', video: 'Ver vídeo', retry: 'Reintentar',
-    unlockPass: 'Desbloquear con el Pass', editInStudio: 'Editar en TMC Studio', unlock: 'Este ejercicio forma parte de Premium',
+    unlockPass: 'Ver Premium', editInStudio: 'Editar en TMC Studio', unlock: 'Este ejercicio forma parte de Premium',
     benefits: ['Todos los pasos con diagrama y funciones', 'Puntos clave y progresiones', 'Ficha del ejercicio A4'],
-    passBody: 'El Tactics Made Clear Pass abre los ejercicios Premium de todas las bibliotecas TMC.', seePass: 'Ver el Pass',
+    passBody: 'El Tactics Made Clear Pass abre los ejercicios Premium de todas las bibliotecas TMC.', seePass: 'Comparar planes',
     actions: { save: 'Guardar', saved: 'Guardado', plan: 'Añadir al plan de entrenamiento', print: 'Imprimir ficha',
       choosePlan: 'Plan de entrenamiento', add: 'Añadir', added: 'Ejercicio añadido al plan.', noPlans: 'Abre tus planes. Aún no tienes planes de entrenamiento.',
       error: 'Ha ocurrido un error. Inténtalo de nuevo.' },
   },
 };
 
-/** Premium drills open with the Pass; this site has no price list of its own (no `copy.pricing`). */
 export const site: SiteConfig = {
   menu,
   id: 'defensopedia',
@@ -165,6 +166,7 @@ export const site: SiteConfig = {
       metaDescription:
         'Defending drills for football coaches in ten sections: goal kick, high press, mid block, low block, the box, transition, 1v1 and the goalkeeper.',
       tagline: 'Defending drills for coaches',
+      pricing: defencePricing.en,
       heroTitle: homeCopy.en.title,
       heroBody: homeCopy.en.intro,
       featuresTitle: 'What you will find here',
@@ -180,7 +182,7 @@ export const site: SiteConfig = {
         navigation: 'Site navigation', home: 'Sections', library: 'Drills', blog: 'Blog', premium: 'Premium', account: 'My account',
         signIn: 'Sign in', signUp: 'Create a free account', help: 'Help and legal',
         legal: ['Terms', 'Privacy', 'Cookies', 'Refunds', 'Company details and contact'],
-        family: 'TMC family', store: 'Shop and e-books', seePremium: 'See the Pass',
+        family: 'TMC family', store: 'Shop and e-books', seePremium: 'Compare plans',
         studioTitle: 'Every diagram was drawn in TMC Studio.', openStudio: 'Open TMC Studio',
         studioBody: 'Open it in one click, adapt the setup and show your team. The free plan has no time limit.',
       },
@@ -204,7 +206,7 @@ export const site: SiteConfig = {
         metaDescription: 'This page does not exist. Search the drill library or start from the home page.',
         title: 'We could not find that page.', body: 'The link may be old or mistyped. Search the library, or start from one of the pages below.',
         searchLabel: 'Search the drill library', searchPlaceholder: homeCopy.en.searchHint, searchButton: 'Search',
-        suggestionsTitle: 'Try one of these', suggestionHome: 'Start here', suggestionPremium: 'See the Pass',
+        suggestionsTitle: 'Try one of these', suggestionHome: 'Start here', suggestionPremium: 'Compare plans',
         suggestionSibling: 'Looking for rondos? Go to Rondopedia',
       },
     },
@@ -213,6 +215,7 @@ export const site: SiteConfig = {
       metaDescription:
         'Ćwiczenia obronne dla trenerów w dziesięciu działach: rzut od bramki rywala, obrona wysoka, średnia i niska, pole karne, faza przejściowa, 1v1 i bramkarz.',
       tagline: 'Ćwiczenia obronne dla trenerów',
+      pricing: defencePricing.pl,
       heroTitle: homeCopy.pl.title,
       heroBody: homeCopy.pl.intro,
       featuresTitle: 'Co tu znajdziesz',
@@ -228,7 +231,7 @@ export const site: SiteConfig = {
         navigation: 'Nawigacja po stronie', home: 'Działy', library: 'Ćwiczenia', blog: 'Blog', premium: 'Premium', account: 'Moje konto',
         signIn: 'Zaloguj', signUp: 'Zacznij za darmo', help: 'Pomoc i prawo',
         legal: ['Regulamin', 'Prywatność', 'Cookies', 'Zwroty', 'Dane firmy i kontakt'],
-        family: 'Rodzina TMC', store: 'Sklep i e-booki', seePremium: 'Zobacz Pass',
+        family: 'Rodzina TMC', store: 'Sklep i e-booki', seePremium: 'Porównaj plany',
         studioTitle: 'Każdy diagram narysowano w TMC Studio.', openStudio: 'Otwórz TMC Studio',
         studioBody: 'Otwórz go jednym kliknięciem, zmień ustawienie i pokaż drużynie. Plan darmowy na zawsze.',
       },
@@ -252,7 +255,7 @@ export const site: SiteConfig = {
         metaDescription: 'Ta strona nie istnieje. Przeszukaj bibliotekę ćwiczeń albo zacznij od strony głównej.',
         title: 'Nie znaleźliśmy tej strony.', body: 'Link może być stary albo z literówką. Przeszukaj bibliotekę albo zacznij od jednej ze stron poniżej.',
         searchLabel: 'Przeszukaj bibliotekę ćwiczeń', searchPlaceholder: homeCopy.pl.searchHint, searchButton: 'Szukaj',
-        suggestionsTitle: 'Spróbuj jednej z tych stron', suggestionHome: 'Zacznij tutaj', suggestionPremium: 'Zobacz Pass',
+        suggestionsTitle: 'Spróbuj jednej z tych stron', suggestionHome: 'Zacznij tutaj', suggestionPremium: 'Porównaj plany',
         suggestionSibling: 'Szukasz rond? Przejdź do Rondopedii',
       },
     },
@@ -261,6 +264,7 @@ export const site: SiteConfig = {
       metaDescription:
         'Ejercicios defensivos para entrenadores de fútbol en diez fases: saque de meta rival, presión alta, bloque medio y bajo, área, transición, 1v1 y portero.',
       tagline: 'Ejercicios defensivos para entrenadores',
+      pricing: defencePricing.es,
       heroTitle: homeCopy.es.title,
       heroBody: homeCopy.es.intro,
       featuresTitle: 'Qué encontrarás aquí',
@@ -276,7 +280,7 @@ export const site: SiteConfig = {
         navigation: 'Navegación del sitio', home: 'Fases', library: 'Ejercicios', blog: 'Blog', premium: 'Premium', account: 'Mi cuenta',
         signIn: 'Iniciar sesión', signUp: 'Crear una cuenta gratis', help: 'Ayuda y avisos legales',
         legal: ['Condiciones', 'Privacidad', 'Cookies', 'Reembolsos', 'Datos de la empresa y contacto'],
-        family: 'Familia TMC', store: 'Tienda y libros digitales', seePremium: 'Ver el Pass',
+        family: 'Familia TMC', store: 'Tienda y libros digitales', seePremium: 'Comparar planes',
         studioTitle: 'Cada diagrama está dibujado en TMC Studio.', openStudio: 'Abrir TMC Studio',
         studioBody: 'Ábrelo con un clic, adapta la colocación y muéstraselo a tu equipo. El plan gratuito no caduca.',
       },
@@ -300,7 +304,7 @@ export const site: SiteConfig = {
         metaDescription: 'Esta página no existe. Busca en la biblioteca de ejercicios o empieza por la página de inicio.',
         title: 'No encontramos esa página.', body: 'Puede que el enlace sea antiguo o esté mal escrito. Busca en la biblioteca o empieza por una de las páginas de abajo.',
         searchLabel: 'Buscar en la biblioteca de ejercicios', searchPlaceholder: homeCopy.es.searchHint, searchButton: 'Buscar',
-        suggestionsTitle: 'Prueba una de estas', suggestionHome: 'Empieza aquí', suggestionPremium: 'Ver el Pass',
+        suggestionsTitle: 'Prueba una de estas', suggestionHome: 'Empieza aquí', suggestionPremium: 'Comparar planes',
         suggestionSibling: '¿Buscas rondos? Ve a Rondopedia',
       },
     },

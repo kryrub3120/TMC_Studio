@@ -53,6 +53,7 @@ describe('e-mail templates module', () => {
     const vars = {
       base_url: 'https://rondopedia.com/pl/ronda/',
       unsubscribe_url: 'https://tmcstudio.app/.netlify/functions/unsubscribe?token=test',
+      book_title: 'Defensopedia',
       confirm_url: 'https://tmcstudio.app/.netlify/functions/confirm-subscription?token=test',
       plan_name: 'Rondopedia Premium',
       first_payment_amount: '19 zł',
