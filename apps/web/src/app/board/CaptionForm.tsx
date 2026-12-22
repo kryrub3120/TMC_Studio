@@ -6,7 +6,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
-import { CaptionStylePicker } from './CaptionStylePicker';
+import { captionAlign, CaptionStylePicker } from './CaptionStylePicker';
 
 interface CaptionFormProps {
   caption: string;
@@ -23,7 +23,7 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
   ref,
 ) {
   const { t } = useTranslation();
-  const color = useBoardStore((s) => s.document.captionStyle?.color);
+  const { color, align } = useBoardStore((s) => s.document.captionStyle) ?? {};
   const form = useRef<HTMLFormElement>(null);
   const text = useRef<HTMLDivElement>(null);
   const closed = useRef(false);
@@ -95,7 +95,7 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
       </div>
       {!plain && <CaptionStylePicker />}
       {!plain && typed.trim() && (
-        <div className="coach-title" style={{ color }} aria-hidden="true" data-testid="caption-preview">{typed}</div>
+        <div className="coach-title" style={{ color, textAlign: captionAlign(align) }} aria-hidden="true" data-testid="caption-preview">{typed}</div>
       )}
     </form>
   );

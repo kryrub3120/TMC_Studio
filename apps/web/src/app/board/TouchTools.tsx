@@ -171,6 +171,11 @@ type Props = {
   height: number;
   close: () => void;
 };
+/** Two rows of tiles with their padding. */
+const LYING_MENU_HEIGHT = 134;
+/** The zoom bar lies over the lower edge of the board. */
+const ZOOM_BAR_HEIGHT = 72;
+
 export function TouchTools({
   selectInkAt,
   extended,
@@ -224,11 +229,13 @@ export function TouchTools({
       {label}
     </button>
   );
+  // A phone lying down has no height for four rows, so the pitch menu gets two long ones.
+  const lying = !player && height < 480 && width >= 640;
   /** In the pitch menu everything has the same size, one row for one subject. */
   const tile = (icon: FieldIconName, label: string, action: () => void, id: string, span = 3, name?: string) => (
     <button type="button" key={id} data-testid={id} aria-label={name} onClick={action}
       className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-2xl bg-white/10 text-xs font-semibold active:bg-white/30"
-      style={{ gridColumn: `span ${span}` }}>
+      style={{ gridColumn: `span ${lying ? (equipment || span === 3 && !id.startsWith("touch-arrow-") ? 7 : 8) : span}` }}>
       <FieldIcon name={icon} />
       {label}
     </button>
@@ -365,7 +372,7 @@ export function TouchTools({
         ]}
       />
     );
-  const w = Math.min(width - 8, more ? 324 : 364);
+  const w = Math.min(width - 8, lying ? 680 : more ? 324 : 364);
   // Anchor the near edge to the tapped spot. Each locale wraps into its own
   // number of rows, so a fixed height can cover the player or clip actions.
   const above = y > height / 2;
@@ -378,12 +385,12 @@ export function TouchTools({
       onKeyDown={(e) => {
         if (e.key === "Escape") close();
       }}
-      className={`absolute z-30 gap-1.5 overflow-auto rounded-[26px] bg-slate-950 p-2 text-sm text-white shadow-xl ${player ? "flex flex-wrap" : "grid grid-cols-12"}`}
+      className={`absolute z-30 gap-1.5 overflow-auto rounded-[26px] bg-slate-950 p-2 text-sm text-white shadow-xl ${player ? "flex flex-wrap" : lying ? "grid grid-cols-[repeat(56,minmax(0,1fr))] !gap-x-0.5" : "grid grid-cols-12"}`}
       style={{
         width: w,
-        maxHeight: Math.max(52, available),
+        maxHeight: lying ? height - 8 : Math.max(52, available),
         left: Math.max(4, Math.min(width - w - 4, x - w / 2)),
-        ...(above ? { bottom: height - y + 36 } : { top: y + 36 }),
+        ...(lying ? { top: Math.max(4, Math.min(height - LYING_MENU_HEIGHT - ZOOM_BAR_HEIGHT, above ? y - 36 - LYING_MENU_HEIGHT : y + 36)) } : above ? { bottom: height - y + 36 } : { top: y + 36 }),
       }}
     >
       {player ? (

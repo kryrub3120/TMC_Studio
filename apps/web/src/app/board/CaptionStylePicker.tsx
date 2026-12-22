@@ -12,12 +12,15 @@ const ALIGNS: { id: CaptionAlign; path: string }[] = [
   { id: 'right', path: 'M4 6h16M11 12h9M7 18h13' },
 ];
 
+/** Until the coach chooses, the place depends on the shape of the screen. */
+export const captionAlign = (chosen?: CaptionAlign): CaptionAlign =>
+  chosen ?? (window.innerWidth > window.innerHeight * 1.05 ? 'right' : 'center');
+
 export function CaptionStylePicker() {
   const { t } = useTranslation();
   const style = useBoardStore((s) => s.document.captionStyle);
   const setStyle = useBoardStore((s) => s.setCaptionStyle);
-  // Until the coach chooses, the place depends on the shape of the screen.
-  const align = style?.align ?? (window.innerWidth > window.innerHeight * 1.05 ? 'right' : 'center');
+  const align = captionAlign(style?.align);
   const color = style?.color ?? CAPTION_COLORS[0];
   return (
     // Keeping the focus in the caption keeps the keyboard on the screen.

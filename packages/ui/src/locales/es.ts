@@ -279,6 +279,13 @@ export const es: Dictionary = {
     }
 },
   changelog: { title: 'Novedades', description: 'Una historia clara de cómo mejoramos TMC Studio junto con la comunidad de entrenadores.', current: 'Versión actual del producto: {{version}}', latest: 'Última', sections: { new: 'Novedades', improved: 'Mejoras', fixed: 'Corregido' }, releases: {
+    v021: {
+      title: 'Flechas con relieve en 2,5D',
+      summary: 'Las flechas de la vista 2,5D ahora son gruesas y fáciles de leer, como los jugadores y el material.',
+      arrows: 'Pases, carreras, tiros y conducciones tienen grosor y sombra. La vista 2D queda igual que antes.',
+      colors: 'Colores de flecha más vivos sobre el césped. El color que elijas tú se mantiene.',
+      tip: 'La punta de la flecha ya no se esconde debajo del jugador.',
+    },
     v020: {
       title: 'Todo a mano en Focus',
       summary: 'Pones nombre a los pasos y al archivo, pasas de un paso a otro y giras el campo sin salir de Focus. Con un clic cambias entre 2D y 2,5D.',

@@ -279,6 +279,13 @@ export const pl: Dictionary = {
     }
 },
   changelog: { title: 'Co nowego', description: 'Czytelna historia tego, jak rozwijamy TMC Studio razem ze społecznością trenerów.', current: 'Aktualna wersja produktu: {{version}}', latest: 'Najnowsza', sections: { new: 'Nowości', improved: 'Usprawnienia', fixed: 'Naprawione' }, releases: {
+    v021: {
+      title: 'Wypukłe strzałki w 2,5D',
+      summary: 'Strzałki w pokazie 2,5D są teraz grube i czytelne, tak jak zawodnicy i sprzęt.',
+      arrows: 'Podanie, bieg, strzał i drybling mają grubość i cień. Widok 2D wygląda jak dotąd.',
+      colors: 'Jaśniejsze kolory strzałek na murawie. Kolor, który wybierzesz sam, zostaje.',
+      tip: 'Koniec strzałki nie chowa się już pod zawodnikiem.',
+    },
     v020: {
       title: 'Wszystko pod ręką w Focusie',
       summary: 'Nazywasz kroki i plik, przechodzisz między krokami i obracasz boisko bez wychodzenia z Focusa. Między 2D a 2,5D przełączasz się jednym kliknięciem.',

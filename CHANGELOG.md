@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.20.0.
+Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.21.0.
 
 ### Added
 - **Publikowanie z TMC Admin (wewnętrzny)** — przycisk „Opublikuj” wysyła ćwiczenie prosto na Rondopedię, Throwinpedię lub Defensopedię i sam odświeża stronę; „Zdejmij ze strony” je ukrywa. Zastępuje eksport CSV i JSON. Panel wdraża się sam po scaleniu.
@@ -52,6 +52,16 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **Testy** — `@tmc/core` (kroki, kolory), pomocniki planu treningu, parsery arkusza, zgodność tekstów EN/PL/ES na stronach, punkt odniesienia identyfikacji i importu gościa, import w ścieżce ze spacją (#113, #127, #156, #178, #179, #181).
 - **CI i zależności** — audyt bezpieczeństwa, testy funkcji i kontrola tłumaczeń w CI, Dependabot; duże skoki wersji odłożone na po starcie (C9) (#23, #114).
 - **Dokumentacja i agenci** — plan i raport identyfikacji, osobny cykl wersji stron treści, WORKFLOWS, zdalne uruchamianie Codexa i DeepSeeka, kolejka agentów C10 (#125, #126, #133, #135, #136, #148, #185, #193).
+
+## [0.21.0] - 2026-12-22
+
+### Changed
+- **Wypukłe strzałki w 2,5D** — podanie, bieg, strzał i drybling mają grubość i cień, jak żetony zawodników, i jaśniejsze kolory. Kolor wybrany przez trenera, zagięcie, numer i grubość zostają. Widok 2D bez zmian.
+
+### Fixed
+- **Grot strzałki w 2,5D** — kończy się przed zawodnikiem, zamiast chować się pod nim.
+- **Telefon** — długi podpis kroku mieści się w całości, a menu na leżącym telefonie pokazuje wszystkie przyciski naraz.
+- **Podgląd podpisu** — stoi po tej stronie, którą wybrał trener.
 
 ## [0.20.0] - 2026-12-22
 

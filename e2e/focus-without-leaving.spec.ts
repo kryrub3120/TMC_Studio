@@ -77,6 +77,18 @@ test.describe('Focus on a tablet', () => {
     await expect(page.getByTestId('focus-file')).toHaveCount(0);
   });
 
+  test('a long caption is whole on a phone', async ({ page }) => {
+    await openFocus(page, 'dev-e2e-focus-long-caption', { width: 390, height: 844 });
+    await page.getByTestId('motion-add').tap();
+    await page.getByTestId('motion-step-1').tap();
+    const field = page.getByTestId('motion-caption-input');
+    await field.fill('Wysoki pressing po stracie piłki na połowie');
+    await field.press('Enter');
+    const title = page.getByTestId('step-title');
+    await expect(title).toHaveText('Wysoki pressing po stracie piłki na połowie');
+    expect(await title.evaluate((node) => node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight)).toBe(true);
+  });
+
   test('the round button turns the pitch', async ({ page }) => {
     const user = 'dev-e2e-focus-turn';
     await openFocus(page, user);
