@@ -7,7 +7,17 @@ Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS*
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-22 13:30 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca. Krystian w samolocie do ~19:10: w chmurze idą DS-37 (#319) i DS-38 (#320)._
+_23.12.2026. Koordynację edytora przejął Codex. DeepSeek Flash pozostaje domyślnym wykonawcą._
+
+## Edytor TMC Studio
+
+| PR | Zadanie | Kto | Status |
+| --- | --- | --- | --- |
+| #336 | Widok A, boczne menu i Focus na komputerze | CX + DS | 🔄 Do sprawdzenia na gałęzi `codex/editor-view-a` |
+| #335 | Strzałki 2,5D, podpis i menu na telefonie | Claude | 🔄 Osobny PR |
+| #322, #323 | Pola dotykowe w dolnym arkuszu i inspektorze | DS | ✅ main |
+
+Po wznowieniu wątku Claude „Zaprojektuj prosty widok TMC Studio” porównaj ewentualne lokalne zmiany z #336 przed dalszą pracą. Zachowaj unikalne zmiany do przeglądu. Widok A ma już własny PR.
 
 Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróciła przekierowanie /download na tablicę.
 

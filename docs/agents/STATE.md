@@ -4,6 +4,14 @@ _Stan na 2026-12-21 06:33 (UTC+0). `main` = 921548a (PR #262). Aktualizuj przy k
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
 
+## Przekazanie edytora 23.12.2026
+
+Codex prowadzi prace nad [widokiem A i Focusem](https://github.com/kryrub3120/TMC_Studio/pull/336).
+Punktem wyjścia jest `cf38364` (#334). W chwili przejęcia na GitHubie brakowało odrębnej implementacji z wątku Claude.
+DeepSeek Flash przygotował boczne menu, tłumaczenia, przyciski i pierwszy test. Codex zintegrował zmiany.
+Przed scaleniem sprawdź CI, powrót ze Składu przez Focus do tego samego kroku oraz zgodność z #335.
+Decyzję o scaleniu podejmuje Krystian. Poniższe sekcje zachowują datę stanu podaną na początku pliku.
+
 ## 1. Produkty i gdzie działają
 
 | Produkt | Kod | Domena | Witryna Netlify |
