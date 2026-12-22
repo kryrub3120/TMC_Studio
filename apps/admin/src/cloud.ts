@@ -3,7 +3,7 @@ import {
   type Session,
   type SupabaseClient,
 } from "@supabase/supabase-js";
-import type { Draft, Lang } from "./types";
+import { isDraftKind, type Draft, type Lang } from "./types";
 import { draftValidationProblem } from "./storage";
 
 /**
@@ -332,7 +332,7 @@ function parseAdminAccess(data: unknown): AdminAccess {
   for (const rawKind of data.kinds) {
     if (typeof rawKind !== "string") throw new CloudError("invalid-response");
     if (
-      (rawKind === "rondo" || rawKind === "throwin") &&
+      isDraftKind(rawKind) &&
       !kinds.includes(rawKind)
     ) {
       kinds.push(rawKind);

@@ -8,7 +8,7 @@ pnpm exec turbo run build --filter=@tmc/board-svg --filter=@tmc/web^...
 pnpm --filter @tmc/admin dev --host 127.0.0.1 --strictPort
 ```
 
-Otwórz http://127.0.0.1:3100/. Wybierz „+ Rondo” lub „+ Wrzut z autu”. „Rysuj w TMC” otwiera tablicę bieżącego szkicu. „Zapisz i wróć” zapisuje rysunek lokalnie bez używania sesji Studio. Test iPada uruchom przez `node apps/admin/ipad.cjs` (WebKit). Opcjonalnie dodaj plik JSON wyeksportowany ze Studio albo próbkę z content/samples/boards. W drugiej konsoli uruchom `node apps/admin/smoke.cjs` z katalogu repozytorium (Playwright z Chromium).
+Otwórz http://127.0.0.1:3100/. Wybierz „+ Rondo”, „+ Wrzut z autu” lub „+ Defensopedia”. „Rysuj w TMC” otwiera tablicę bieżącego szkicu. „Zapisz i wróć” zapisuje rysunek lokalnie bez używania sesji Studio. Test iPada uruchom przez `node apps/admin/ipad.cjs` (WebKit). Opcjonalnie dodaj plik JSON wyeksportowany ze Studio albo próbkę z content/samples/boards. W drugiej konsoli uruchom `node apps/admin/smoke.cjs` z katalogu repozytorium (Playwright z Chromium).
 
 Tylko dane testowe. Używaj jednej karty. Szkice i forum działają w lokalnej pamięci przeglądarki, bez kopii na serwerze. Zmiana języka dotyczy interfejsu. Każdy użytkownik tego profilu przeglądarki widzi też lokalną moderację. Build bez flagi chmury wyświetla ekran informacyjny. Brak podłączenia do kont, publicznej biblioteki i arkuszy.
 
@@ -30,3 +30,13 @@ Tryb serwerowy wymaga HTTPS i jawnej flagi VITE_ADMIN_CLOUD=true. Przekaż VITE_
 W Supabase Auth dodaj dokładny adres powrotu panelu z końcowym ukośnikiem. Operator sprawdza istniejące potwierdzone konto i wpisuje jego UUID do admin_owners tylko jeżeli tabela jest pusta. Role pozostałych osób ogranicza admin_library_roles. Po cofnięciu uprawnienia serwer odrzuca kolejne odczyty i zapisy. Panel nie migruje automatycznie lokalnych szkiców i nie publikuje treści.
 
 Uruchom node apps/admin/cloud-smoke.cjs z katalogu repozytorium. Test sam buduje wariant ze sztuczną konfiguracją i atrapami RPC. Po teście nie wdrażaj jego katalogu dist. Przebieg ręczny opisuje [TESTING.md](TESTING.md).
+
+## Defensopedia
+
+Po migracjach biblioteki i panelu właściciel widzi wszystkie trzy biblioteki. Redaktor lub wydawca potrzebuje roli dla `defence`. Nadal edytuje tylko własne szkice.
+
+1. Wybierz „+ Defensopedia”. Uzupełnij po polsku tytuł, opis, liczbę graczy (2–30), pole gry, dział, formację, cel, wiek i poziom. Dodaj kroki, wskazówki, błędy i progresje. Wybierz dostęp Free albo Premium.
+2. Narysuj diagram przez „Rysuj w TMC” lub wczytaj plik Studio. Sprawdź podgląd. Niepełne szkice też się zapisują.
+3. Przy eksporcie podaj kod z ewidencji, np. `D-123`. Dla nowego ćwiczenia sprawdź, czy kod jest wolny. Import używa kodu do aktualizacji istniejącej treści. Kod wpisuje się przy każdym eksporcie.
+4. Pobierz CSV i JSON. Przekaż je operatorowi importu. CSV zostaje poza repo, a plik diagramu trafia lokalnie do ignorowanego katalogu `content/admin-boards/` pod nazwą zgodną z kodem, np. `D-123.json`.
+5. Sprawdź raport offline przez `pnpm content:import --report --file /ścieżka/D-123.csv`. CSV ma status „Gotowe” i polską treść. Tłumaczenia, próbny import i publikacja przebiegają według [instrukcji importera](../../scripts/content/README.md). Sam eksport niczego nie publikuje.

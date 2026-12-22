@@ -145,8 +145,8 @@ afterEach(() => {
 describe("normalizeKinds", () => {
   it("keeps only known unique library kinds", () => {
     expect(
-      normalizeKinds(["rondo", "throwin", "rondo", "other", null]),
-    ).toEqual(["rondo", "throwin"]);
+      normalizeKinds(["rondo", "throwin", "defence", "defence", "rondo", "other", null]),
+    ).toEqual(["rondo", "throwin", "defence"]);
     expect(normalizeKinds([])).toEqual([]);
   });
 });

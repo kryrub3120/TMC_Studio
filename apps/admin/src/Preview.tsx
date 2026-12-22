@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { renderBoardSvg } from "@tmc/board-svg";
 import type { BoardDocument } from "@tmc/core";
 import type { Draft, Lang } from "./types";
+import { defenceFields, defenceLabel } from "./defence";
 import "./preview.css";
 
 interface CardCopy {
@@ -38,15 +39,27 @@ interface CardCopy {
 const copy: Record<Lang, CardCopy> = {
   en: {
     previewLabel: "Card preview",
-    kind: { rondo: "Rondo", throwin: "Throw-in" },
-    free: { rondo: "Free in full", throwin: "Free in full" },
+    kind: { rondo: "Rondo", throwin: "Throw-in", defence: "Defence" },
+    free: {
+      rondo: "Free in full",
+      throwin: "Free in full",
+      defence: "Free in full",
+    },
     premium: "Premium",
-    players: { rondo: "Players", throwin: "Players involved" },
+    players: {
+      rondo: "Players",
+      throwin: "Players involved",
+      defence: "Players",
+    },
     area: "Area",
     setup: "Setup",
     setupThrowin: "Starting positions",
     step: "Step",
-    diagram: { rondo: "Rondo diagram", throwin: "Throw-in diagram" },
+    diagram: {
+      rondo: "Rondo diagram",
+      throwin: "Throw-in diagram",
+      defence: "Drill diagram",
+    },
     description: "Description and rules",
     coaching: "Coaching points",
     mistakes: "Common mistakes",
@@ -58,7 +71,11 @@ const copy: Record<Lang, CardCopy> = {
     next: "Next step",
     play: "Play steps",
     pause: "Pause",
-    printCard: { rondo: "Pitch-side card", throwin: "A4 match card" },
+    printCard: {
+      rondo: "Pitch-side card",
+      throwin: "A4 match card",
+      defence: "A4 drill card",
+    },
     noDiagram: "No diagram yet",
     noSteps: "No steps yet",
     untitled: "Untitled draft",
@@ -69,15 +86,27 @@ const copy: Record<Lang, CardCopy> = {
   },
   pl: {
     previewLabel: "Podgląd karty",
-    kind: { rondo: "Rondo", throwin: "Wrzut z autu" },
-    free: { rondo: "Za darmo, w całości", throwin: "Za darmo, w całości" },
+    kind: { rondo: "Rondo", throwin: "Wrzut z autu", defence: "Obrona" },
+    free: {
+      rondo: "Za darmo, w całości",
+      throwin: "Za darmo, w całości",
+      defence: "Za darmo, w całości",
+    },
     premium: "Premium",
-    players: { rondo: "Zawodnicy", throwin: "Zawodnicy w akcji" },
+    players: {
+      rondo: "Zawodnicy",
+      throwin: "Zawodnicy w akcji",
+      defence: "Zawodnicy",
+    },
     area: "Pole",
     setup: "Ustawienie",
     setupThrowin: "Ustawienie wyjściowe",
     step: "Krok",
-    diagram: { rondo: "Diagram ronda", throwin: "Diagram schematu autu" },
+    diagram: {
+      rondo: "Diagram ronda",
+      throwin: "Diagram schematu autu",
+      defence: "Diagram ćwiczenia",
+    },
     description: "Opis i zasady",
     coaching: "Punkty coachingowe",
     mistakes: "Typowe błędy",
@@ -89,7 +118,11 @@ const copy: Record<Lang, CardCopy> = {
     next: "Następny krok",
     play: "Odtwórz kroki",
     pause: "Wstrzymaj",
-    printCard: { rondo: "Karta na boisko", throwin: "Karta meczowa A4" },
+    printCard: {
+      rondo: "Karta na boisko",
+      throwin: "Karta meczowa A4",
+      defence: "Karta ćwiczenia A4",
+    },
     noDiagram: "Brak diagramu",
     noSteps: "Brak kroków",
     untitled: "Szkic bez tytułu",
@@ -99,15 +132,27 @@ const copy: Record<Lang, CardCopy> = {
   },
   es: {
     previewLabel: "Vista previa de la ficha",
-    kind: { rondo: "Rondo", throwin: "Saque de banda" },
-    free: { rondo: "Gratis y completo", throwin: "Gratis y completa" },
+    kind: { rondo: "Rondo", throwin: "Saque de banda", defence: "Defensa" },
+    free: {
+      rondo: "Gratis y completo",
+      throwin: "Gratis y completa",
+      defence: "Gratis y completo",
+    },
     premium: "Premium",
-    players: { rondo: "Jugadores", throwin: "Jugadores que intervienen" },
+    players: {
+      rondo: "Jugadores",
+      throwin: "Jugadores que intervienen",
+      defence: "Jugadores",
+    },
     area: "Espacio",
     setup: "Colocación",
     setupThrowin: "Posiciones iniciales",
     step: "Paso",
-    diagram: { rondo: "Diagrama del rondo", throwin: "Diagrama del saque" },
+    diagram: {
+      rondo: "Diagrama del rondo",
+      throwin: "Diagrama del saque",
+      defence: "Diagrama del ejercicio",
+    },
     description: "Descripción y reglas",
     coaching: "Puntos clave",
     mistakes: "Errores comunes",
@@ -119,7 +164,11 @@ const copy: Record<Lang, CardCopy> = {
     next: "Paso siguiente",
     play: "Reproducir pasos",
     pause: "Pausar",
-    printCard: { rondo: "Ficha para la banda", throwin: "Ficha de partido A4" },
+    printCard: {
+      rondo: "Ficha para la banda",
+      throwin: "Ficha de partido A4",
+      defence: "Ficha del ejercicio A4",
+    },
     noDiagram: "Aún no hay diagrama",
     noSteps: "Aún no hay pasos",
     untitled: "Borrador sin título",
@@ -252,6 +301,7 @@ export function Preview({ draft, lang }: { draft: Draft; lang: Lang }) {
     !description &&
     !players &&
     !zone &&
+    !defenceFields.some(field => draft[field]) &&
     !draft.board &&
     steps.length === 0 &&
     coaching.length === 0 &&
@@ -288,9 +338,10 @@ export function Preview({ draft, lang }: { draft: Draft; lang: Lang }) {
         ? t.setupThrowin
         : t.setup
       : (steps[step - 1] ?? `${t.step} ${step}`);
+  const isDrill = draft.kind !== "throwin";
   const facts: [string, string][] = [];
   if (players) facts.push([t.players[draft.kind], players]);
-  if (zone && draft.kind === "rondo") facts.push([t.area, zone]);
+  if (zone && isDrill) facts.push([t.area, zone]);
   const hasDiagram = Boolean(draft.board) || lastStep > 0;
   const activeAction = draft.kind === "throwin" && step > 0 ? step : undefined;
 
@@ -305,6 +356,10 @@ export function Preview({ draft, lang }: { draft: Draft; lang: Lang }) {
         <article className="adm-preview__main">
           <div className="adm-preview__tags">
             <span className="adm-preview__tag">{t.kind[draft.kind]}</span>
+            {draft.kind === "defence" && defenceFields.map(field => {
+              const option = defenceLabel(field, draft[field], lang);
+              return option && <span className="adm-preview__tag" key={field}>{option}</span>;
+            })}
             {draft.kind === "throwin" && zone && (
               <span className="adm-preview__tag">{zone}</span>
             )}
@@ -339,7 +394,7 @@ export function Preview({ draft, lang }: { draft: Draft; lang: Lang }) {
             </dl>
           )}
           <figure className="adm-preview__card">
-            {draft.kind === "rondo" && hasDiagram && (
+            {isDrill && hasDiagram && (
               <div
                 className="adm-preview__controls"
                 role="group"
@@ -408,7 +463,7 @@ export function Preview({ draft, lang }: { draft: Draft; lang: Lang }) {
                 </label>
               </div>
             )}
-            {draft.kind === "rondo" && !hasDiagram ? (
+            {isDrill && !hasDiagram ? (
               <div className="adm-preview__diagram adm-preview__diagram--empty">
                 <p>{t.noDiagram}</p>
               </div>
@@ -418,16 +473,12 @@ export function Preview({ draft, lang }: { draft: Draft; lang: Lang }) {
                 kind={draft.kind}
                 title={t.diagram[draft.kind]}
                 stepIndex={step}
-                setupOnly={
-                  draft.kind === "rondo"
-                    ? step === 0 && lastStep > 0
-                    : step === 0
-                }
+                setupOnly={isDrill ? step === 0 && lastStep > 0 : step === 0}
                 activeAction={activeAction}
                 emptyLabel={t.noDiagram}
               />
             )}
-            {draft.kind === "rondo" ? (
+            {isDrill ? (
               <figcaption className="adm-preview__caption">
                 {caption}
               </figcaption>
@@ -473,7 +524,7 @@ export function Preview({ draft, lang }: { draft: Draft; lang: Lang }) {
               </>
             )}
           </figure>
-          {draft.kind === "rondo" && steps.length > 0 && (
+          {isDrill && steps.length > 0 && (
             <section>
               <h2 className="adm-preview__section-title">{t.description}</h2>
               <ol className="adm-preview__description-steps">

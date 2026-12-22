@@ -31,7 +31,7 @@ export interface ShellCopy {
     untitled: string;
     copySuffix: string;
     revisionPrefix: string;
-    kinds: { rondo: string; throwin: string };
+    kinds: Record<Draft['kind'], string>;
     access: { free: string; premium: string };
   };
   editor: { heading: string };
@@ -67,7 +67,7 @@ export const COPY: Record<Lang, ShellCopy> = {
       untitled: 'Bez tytułu',
       copySuffix: ' (kopia)',
       revisionPrefix: 'rew.',
-      kinds: { rondo: 'Rondo', throwin: 'Wrzut z autu' },
+      kinds: { rondo: 'Rondo', throwin: 'Wrzut z autu', defence: 'Defensopedia' },
       access: { free: 'Darmowe', premium: 'Premium' },
     },
     editor: { heading: 'Edycja' },
@@ -115,7 +115,7 @@ export const COPY: Record<Lang, ShellCopy> = {
       untitled: 'Untitled',
       copySuffix: ' (copy)',
       revisionPrefix: 'rev.',
-      kinds: { rondo: 'Rondo', throwin: 'Throw-in' },
+      kinds: { rondo: 'Rondo', throwin: 'Throw-in', defence: 'Defensopedia' },
       access: { free: 'Free', premium: 'Premium' },
     },
     editor: { heading: 'Edit' },
@@ -163,7 +163,7 @@ export const COPY: Record<Lang, ShellCopy> = {
       untitled: 'Sin título',
       copySuffix: ' (copia)',
       revisionPrefix: 'rev.',
-      kinds: { rondo: 'Rondo', throwin: 'Saque de banda' },
+      kinds: { rondo: 'Rondo', throwin: 'Saque de banda', defence: 'Defensopedia' },
       access: { free: 'Gratis', premium: 'Premium' },
     },
     editor: { heading: 'Edición' },
@@ -216,10 +216,11 @@ export function newDraftId(): string {
   return `draft-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export function createEmptyDraft(id: string): Draft {
+export function createEmptyDraft(id: string, kind: Draft['kind'] = 'rondo'): Draft {
   return {
     id,
-    kind: 'rondo',
+    kind,
+    ...(kind === 'defence' ? { phase: '', unit: '', goal: '', age: '', level: '' } : {}),
     revision: 0,
     title: '',
     description: '',
@@ -235,6 +236,10 @@ export function createEmptyDraft(id: string): Draft {
     projectId: null,
     board: null,
   };
+}
+
+export function newDraft(kind: Draft['kind'] = 'rondo'): Draft {
+  return createEmptyDraft(newDraftId(), kind);
 }
 
 export function duplicateDraft(source: Draft, id: string, copySuffix: string, untitled: string): Draft {

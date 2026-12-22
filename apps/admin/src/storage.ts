@@ -1,5 +1,6 @@
 import { validateBoardDocument } from '@tmc/core';
-import type { Draft } from './types';
+import { defenceFields, defenceOptions } from './defence';
+import { isDraftKind, type Draft } from './types';
 
 /**
  * Local draft storage for the TMC Admin working prototype.
@@ -66,7 +67,13 @@ function describeError(error: unknown): string {
 export function draftValidationProblem(value: unknown): string | null {
   if (!isRecord(value)) return 'draft must be an object';
   if (typeof value.id !== 'string' || value.id.trim() === '') return 'id must be a non-empty string';
-  if (value.kind !== 'rondo' && value.kind !== 'throwin') return 'kind must be "rondo" or "throwin"';
+  if (!isDraftKind(value.kind)) return 'invalid draft kind';
+  for (const field of defenceFields) {
+    const code = value[field];
+    if (code === undefined || code === '') continue;
+    if (value.kind !== 'defence' || typeof code !== 'string' ||
+        !Object.prototype.hasOwnProperty.call(defenceOptions[field], code)) return 'invalid ' + field;
+  }
   if (
     typeof value.revision !== 'number' ||
     !Number.isInteger(value.revision) ||

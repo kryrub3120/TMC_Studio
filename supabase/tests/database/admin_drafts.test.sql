@@ -5,7 +5,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(92);
+select plan(98);
+select set_config('admin_test.drills_before', (select count(*)::text from public.drills), true);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures
@@ -439,8 +440,8 @@ select throws_ok(
 -- Owner: global visibility and edit, author protection
 -- ---------------------------------------------------------------------------
 set local request.jwt.claims = '{"sub":"e1000000-0000-0000-0000-000000000001","role":"authenticated"}';
-select is(public.admin_access(), '{"owner":true,"kinds":["rondo","throwin"]}'::jsonb,
-  'owner has global access to both libraries');
+select is(public.admin_access(), '{"owner":true,"kinds":["rondo","throwin","defence"]}'::jsonb,
+  'owner has global access to all three libraries');
 select is(jsonb_array_length(public.admin_list_drafts()), 4,
   'owner sees drafts from both libraries and all authors');
 select is(
@@ -523,9 +524,28 @@ select is(
 reset role;
 
 -- ---------------------------------------------------------------------------
+-- Defence: independent permissions and metadata survive both insert and update.
+insert into public.admin_library_roles (user_id, library, role)
+  values ('e1000000-0000-0000-0000-000000000005', 'defence', 'editor');
+select set_config('admin_test.defence', (current_setting('admin_test.draft')::jsonb ||
+  '{"kind":"defence","id":"defence-1","phase":"high","unit":"team","goal":"cover","age":"senior","level":"advanced"}'::jsonb)::text, true);
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"e1000000-0000-0000-0000-000000000005","role":"authenticated"}';
+select is(public.admin_access(), '{"owner":false,"kinds":["defence"]}'::jsonb, 'defence-only role');
+select throws_ok($$ select public.admin_save_draft(current_setting('admin_test.draft')::jsonb) $$,
+  '42501', null, 'defence editor cannot write rondos');
+select throws_ok($$ select public.admin_save_draft(current_setting('admin_test.defence')::jsonb || '{"phase":"team"}') $$,
+  '22023', null, 'reject a code from a different dictionary');
+select is(public.admin_save_draft(current_setting('admin_test.defence')::jsonb)->>'phase', 'high', 'save defence');
+select is(public.admin_save_draft(current_setting('admin_test.defence')::jsonb ||
+  '{"revision":1,"phase":"low","unit":"back_line","goal":"win_ball","age":"u16_u19","level":"intermediate"}')->>'revision', '2', 'update defence');
+select ok(public.admin_list_drafts() @> '[{"kind":"defence","phase":"low","unit":"back_line","goal":"win_ball","age":"u16_u19","level":"intermediate"}]'::jsonb,
+  'defence details restored');
+reset role;
+
 -- Bootstrap integrity and public drills untouched
 -- ---------------------------------------------------------------------------
-select is((select count(*)::int from public.drills), 0,
+select is((select count(*)::int from public.drills), current_setting('admin_test.drills_before')::int,
   'saving admin drafts never writes public.drills');
 select is((select count(*)::int from public.admin_owners), 1,
   'bootstrap keeps one global owner');
