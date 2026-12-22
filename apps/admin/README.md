@@ -25,18 +25,21 @@ Poniższy plan wyznacza zakres kolejnych PR. Dokumenty szczegółowe opisują wa
 
 ## Zapis w chmurze
 
-Tryb serwerowy wymaga HTTPS i jawnej flagi VITE_ADMIN_CLOUD=true. Przekaż VITE_SUPABASE_URL i publiczny VITE_SUPABASE_ANON_KEY podczas budowania. Żaden klucz serwisowy nie może trafić do Vite. Przed budowaniem przygotuj zależności jak w sekcji lokalnej. Uruchom pnpm --filter @tmc/admin build i skopiuj headers.txt do dist/_headers przy wdrożeniu na Netlify. Nagłówki produkcyjne zezwalają tylko na docelowy projekt Supabase. Katalog dist wgrywaj wyłącznie po czystym buildzie z właściwą konfiguracją. Tryb ipad-preview służy wyłącznie do lokalnych testów.
+Tryb serwerowy wymaga HTTPS i jawnej flagi VITE_ADMIN_CLOUD=true. Przekaż VITE_SUPABASE_URL i publiczny VITE_SUPABASE_ANON_KEY podczas budowania. Żaden klucz serwisowy nie może trafić do Vite. Przed budowaniem przygotuj zależności jak w sekcji lokalnej. Uruchom pnpm --filter @tmc/admin build i skopiuj headers.txt do dist/_headers przy wdrożeniu na Netlify. Nagłówki produkcyjne zezwalają tylko na docelowy projekt Supabase. Na produkcji robi to Netlify po każdym scaleniu do `main`, według `apps/admin/netlify.toml`. Tryb ipad-preview służy wyłącznie do lokalnych testów.
 
-W Supabase Auth dodaj dokładny adres powrotu panelu z końcowym ukośnikiem. Operator sprawdza istniejące potwierdzone konto i wpisuje jego UUID do admin_owners tylko jeżeli tabela jest pusta. Role pozostałych osób ogranicza admin_library_roles. Po cofnięciu uprawnienia serwer odrzuca kolejne odczyty i zapisy. Panel nie migruje automatycznie lokalnych szkiców i nie publikuje treści.
+W Supabase Auth dodaj dokładny adres powrotu panelu z końcowym ukośnikiem. Operator sprawdza istniejące potwierdzone konto i wpisuje jego UUID do admin_owners tylko jeżeli tabela jest pusta. Role pozostałych osób ogranicza admin_library_roles. Po cofnięciu uprawnienia serwer odrzuca kolejne odczyty i zapisy. Panel nie migruje automatycznie lokalnych szkiców.
 
 Uruchom node apps/admin/cloud-smoke.cjs z katalogu repozytorium. Test sam buduje wariant ze sztuczną konfiguracją i atrapami RPC. Po teście nie wdrażaj jego katalogu dist. Przebieg ręczny opisuje [TESTING.md](TESTING.md).
 
-## Defensopedia
+## Publikacja
 
-Po migracjach biblioteki i panelu właściciel widzi wszystkie trzy biblioteki. Redaktor lub wydawca potrzebuje roli dla `defence`. Nadal edytuje tylko własne szkice.
+Właściciel klika „Opublikuj” pod paskiem zapisu. Szkic bez tego kliknięcia jest prywatny. Redaktorzy tylko zapisują szkice.
 
-1. Wybierz „+ Defensopedia”. Uzupełnij po polsku tytuł, opis, liczbę graczy (2–30), pole gry, dział, formację, cel, wiek i poziom. Dodaj kroki, wskazówki, błędy i progresje. Wybierz dostęp Free albo Premium.
-2. Narysuj diagram przez „Rysuj w TMC” lub wczytaj plik Studio. Sprawdź podgląd. Niepełne szkice też się zapisują.
-3. Przy eksporcie podaj kod z ewidencji, np. `D-123`. Dla nowego ćwiczenia sprawdź, czy kod jest wolny. Import używa kodu do aktualizacji istniejącej treści. Kod wpisuje się przy każdym eksporcie.
-4. Pobierz CSV i JSON. Przekaż je operatorowi importu. CSV zostaje poza repo, a plik diagramu trafia lokalnie do ignorowanego katalogu `content/admin-boards/` pod nazwą zgodną z kodem, np. `D-123.json`.
-5. Sprawdź raport offline przez `pnpm content:import --report --file /ścieżka/D-123.csv`. CSV ma status „Gotowe” i polską treść. Tłumaczenia, próbny import i publikacja przebiegają według [instrukcji importera](../../scripts/content/README.md). Sam eksport niczego nie publikuje.
+1. Uzupełnij wymagane pola po polsku i narysuj diagram. Panel wypisuje, czego jeszcze brakuje.
+2. „Opublikuj” zapisuje szkic i wysyła go do funkcji `netlify/functions/admin-publish.ts` na tmcstudio.app. Baza sprawdza właściciela i rewizję (`admin_begin_publish`) i nadaje stały kod od 501 (`R-501`, `A-501`, `D-501`). Niższe kody należą do arkuszy, a 9xx do przykładów.
+3. Funkcja zapisuje ćwiczenie tym samym kodem co importer (`scripts/content/database.ts`) i uruchamia przebudowę jednej strony. Panel sprawdza mapę strony i pokazuje link, gdy nowa wersja jest widoczna.
+4. „Opublikuj zmiany” podmienia wersję na stronie, adres zostaje ten sam. „Zdejmij ze strony” ukrywa ćwiczenie, a szkic i kod zostają.
+
+Funkcja wymaga w projekcie Netlify TMC Studio zmiennych `NETLIFY_BUILD_HOOK_RONDO`, `NETLIFY_BUILD_HOOK_AUTY` i `NETLIFY_BUILD_HOOK_DEFENSO`. Bez nich treść się zapisze, ale strona się nie odświeży i panel to pokaże.
+
+Panel publikuje wersję polską. Wersje EN i ES powstają po dodaniu tłumaczeń przez [importer](../../scripts/content/README.md).

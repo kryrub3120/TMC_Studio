@@ -1,7 +1,4 @@
-import type { Draft, Lang } from './types';
-
 // Codes and labels from the Defensopedia dictionary, also needed offline.
-export const defenceFields = ['phase', 'unit', 'goal', 'age', 'level'] as const;
 export const defenceOptions = {
   phase: {
     goal_kick: {
@@ -194,52 +191,3 @@ export const defenceOptions = {
     },
   },
 };
-
-export function defenceLabel(
-  field: (typeof defenceFields)[number],
-  code: string | undefined,
-  lang: Lang,
-) {
-  return (
-    Object.entries(defenceOptions[field]).find(([key]) => key === code)?.[1][
-      lang
-    ] ?? ''
-  );
-}
-
-export function defenceCsv(draft: Draft, code: string) {
-  if (draft.kind !== 'defence' || !/^D-\d{3}$/.test(code) || !draft.board) {
-    throw new Error('Invalid defence export');
-  }
-  const clean = (items: string[]) =>
-    items.map((item) => item.trim()).filter(Boolean);
-  const steps = clean(draft.steps).map(
-    (text, index) => `${index + 1}) ${text}`,
-  );
-  const row = {
-    ID: code,
-    Status: 'Gotowe',
-    Dostęp: draft.access === 'premium' ? 'Premium' : 'Darmowe',
-    'Nazwa PL': draft.title,
-    Dział: defenceLabel('phase', draft.phase, 'pl'),
-    Formacja: defenceLabel('unit', draft.unit, 'pl'),
-    'Liczba graczy': draft.players,
-    'Cel główny': defenceLabel('goal', draft.goal, 'pl'),
-    Wiek: defenceLabel('age', draft.age, 'pl'),
-    Poziom: defenceLabel('level', draft.level, 'pl'),
-    'Wymiary pola': draft.zone,
-    'Przebieg krok po kroku (PL)': [draft.description, ...steps].join('\n'),
-    'Punkty coachingowe': clean(draft.coaching).join('; '),
-    'Typowe błędy': clean(draft.mistakes).join('; '),
-    'Progresja – łatwiej': clean(draft.easier).join('; '),
-    'Progresja – trudniej': clean(draft.harder).join('; '),
-    'Diagram TMC Studio (link / ID)': `content/admin-boards/${code}.json`,
-  };
-  const cell = (value: string) => {
-    const safe = /^\s*[=+@-]/.test(value) ? "'" + value : value;
-    return '"' + safe.replaceAll('"', '""') + '"';
-  };
-  return [Object.keys(row), Object.values(row)]
-    .map((line) => line.map(cell).join(','))
-    .join('\r\n');
-}

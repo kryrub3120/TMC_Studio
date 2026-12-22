@@ -10,9 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.17.0.
 
 ### Added
+- **Publikowanie z TMC Admin (wewnętrzny)** — przycisk „Opublikuj” wysyła ćwiczenie prosto na Rondopedię, Throwinpedię lub Defensopedię i sam odświeża stronę; „Zdejmij ze strony” je ukrywa. Zastępuje eksport CSV i JSON. Panel wdraża się sam po scaleniu.
 - **Defensopedia, trzecia biblioteka (defensopedia.com)** — ćwiczenia obronne w 10 działach, od rzutu od bramki rywala do roli bramkarza: strona `apps/defenso` po angielsku, polsku i hiszpańsku, plany treningu, druk A4, blog i 10 przykładów. Rondopedia, Throwinpedia, sklep i TMC Studio prowadzą do niej z menu, konta i logowania.
 - **Defensopedia Premium i kolekcje** — cennik 19 zł / 190 zł, kolekcje ćwiczeń obronnych i zapis na e-book; zakup osobno pokazuje „Wkrótce”, a dostęp daje na razie Pass.
-- **Defensopedia w TMC Admin (wewnętrzny)** — prywatne szkice ćwiczeń obronnych, role i eksport do importu treści.
+- **Defensopedia w TMC Admin (wewnętrzny)** — prywatne szkice ćwiczeń obronnych, role i pola wymagane do publikacji.
 - **Sprzedaż Premium i Pass w trybie live** — prawdziwe ceny Stripe: Rondopedia i Throwinpedia Premium 19 zł / 190 zł, Tactics Made Clear Pass 49 zł / 490 zł, w PLN, EUR i USD (#85).
 - **Nowa identyfikacja „Zryw”** — nowe znaki, kolory i nagłówki na Rondopedii, Throwinpedii, w sklepie i na publicznych stronach TMC Studio, nowa favicona Studio; edytor bez zmian wyglądu (#128, #130, #131, #132, #137, #138).
 - **Plan na mecz dla gościa** — Throwinpedia pokazuje plan na mecz bez konta i zachęca do darmowego konta (#166).

@@ -144,3 +144,9 @@ export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = 
   const viewBox = fit || `0 0 ${width + 2 * padding} ${height + 2 * padding}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" font-family="sans-serif"${title ? ' role="img"' : ' aria-hidden="true"'}>${title}${background}${content}</svg>`;
 }
+
+/** The page diagram centered on a 1200×630 canvas for social previews. Also rasterized in TMC Admin. */
+export function boardOgSvg(board: BoardDocument, options?: BoardSvgOptions): string {
+  const svg = renderBoardSvg(board, options).replace('<svg ', '<svg x="0" y="0" width="1200" height="630" ');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#2d8a3e"/>${svg}</svg>`;
+}

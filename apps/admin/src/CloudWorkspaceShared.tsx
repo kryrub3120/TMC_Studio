@@ -112,6 +112,10 @@ export interface WorkspaceLayoutProps {
   boardError?: string;
   boardNote?: string;
   emptyBody?: string;
+  publishPanel?: ReactNode;
+  /** Ids of drafts that are on a public site. */
+  publishedIds?: ReadonlySet<string>;
+  publishedLabel?: string;
 }
 
 /**
@@ -145,6 +149,9 @@ export function WorkspaceLayout({
   boardError,
   boardNote,
   emptyBody,
+  publishPanel,
+  publishedIds,
+  publishedLabel,
 }: WorkspaceLayoutProps) {
   const t = tools[lang];
   const [query, setQuery] = useState("");
@@ -227,6 +234,9 @@ export function WorkspaceLayout({
                 >
                   {copy.list.access[item.access]}
                 </span>
+                {publishedIds?.has(item.id) && (
+                  <span className="adm-chip adm-chip-live">{publishedLabel}</span>
+                )}
                 <span className="adm-rev">
                   {copy.list.revisionPrefix} {item.revision}
                 </span>
@@ -298,6 +308,7 @@ export function WorkspaceLayout({
         </div>
         {draft ? (
           <div className="adm-editor-stack">
+            {publishPanel}
             <details className="adm-studio-strip">
               <summary>{t.file}</summary>
               <StudioLink draft={draft} lang={lang} onChange={onDraftChange} />

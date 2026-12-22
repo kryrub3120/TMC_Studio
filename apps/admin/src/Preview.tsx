@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { renderBoardSvg } from "@tmc/board-svg";
 import type { BoardDocument } from "@tmc/core";
 import type { Draft, Lang } from "./types";
-import { defenceFields, defenceLabel } from "./defence";
+import { CHOICE_FIELDS, CHOICES, choiceLabel } from "./fields";
 import "./preview.css";
 
 interface CardCopy {
@@ -301,7 +301,7 @@ export function Preview({ draft, lang }: { draft: Draft; lang: Lang }) {
     !description &&
     !players &&
     !zone &&
-    !defenceFields.some(field => draft[field]) &&
+    !CHOICE_FIELDS.some((field) => draft[field]) &&
     !draft.board &&
     steps.length === 0 &&
     coaching.length === 0 &&
@@ -356,13 +356,11 @@ export function Preview({ draft, lang }: { draft: Draft; lang: Lang }) {
         <article className="adm-preview__main">
           <div className="adm-preview__tags">
             <span className="adm-preview__tag">{t.kind[draft.kind]}</span>
-            {draft.kind === "defence" && defenceFields.map(field => {
-              const option = defenceLabel(field, draft[field], lang);
-              return option && <span className="adm-preview__tag" key={field}>{option}</span>;
+            {CHOICES[draft.kind].map((choice) => {
+              const option = choiceLabel(choice, draft, lang);
+              return option && <span className="adm-preview__tag" key={choice.field}>{option}</span>;
             })}
-            {draft.kind === "throwin" && zone && (
-              <span className="adm-preview__tag">{zone}</span>
-            )}
+            {draft.format && <span className="adm-preview__tag">{draft.format}</span>}
             <span
               className={`adm-preview__access adm-preview__access--${draft.access}`}
             >

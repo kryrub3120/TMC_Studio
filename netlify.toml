@@ -6,9 +6,10 @@
   base = "/"
   
   # Build command - force install devDependencies for build tools.
+  # @tmc/content is used by the admin-publish function.
   # Builds only the Studio and its packages: the content sites have their own Netlify sites, and their builds read
   # the production database, so a problem there must not stop a Studio deploy.
-  command = "corepack enable && pnpm install --prod=false && pnpm turbo run build --filter=@tmc/web"
+  command = "corepack enable && pnpm install --prod=false && pnpm turbo run build --filter=@tmc/web --filter=@tmc/content"
   
   # Output directory (Vite build output)
   publish = "apps/web/dist"

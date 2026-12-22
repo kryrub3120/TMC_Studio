@@ -1,5 +1,5 @@
 import { validateBoardDocument } from '@tmc/core';
-import { defenceFields, defenceOptions } from './defence';
+import { CHOICE_FIELDS, CHOICES, hasOption } from './fields';
 import { isDraftKind, type Draft } from './types';
 
 /**
@@ -68,12 +68,14 @@ export function draftValidationProblem(value: unknown): string | null {
   if (!isRecord(value)) return 'draft must be an object';
   if (typeof value.id !== 'string' || value.id.trim() === '') return 'id must be a non-empty string';
   if (!isDraftKind(value.kind)) return 'invalid draft kind';
-  for (const field of defenceFields) {
+  const choices = CHOICES[value.kind];
+  for (const field of CHOICE_FIELDS) {
     const code = value[field];
-    if (code === undefined || code === '') continue;
-    if (value.kind !== 'defence' || typeof code !== 'string' ||
-        !Object.prototype.hasOwnProperty.call(defenceOptions[field], code)) return 'invalid ' + field;
+    // zone is free text in rondo and defence drafts, and in throw-in drafts saved before it became a list.
+    if (field === 'zone' || code === undefined || code === '') continue;
+    if (!choices.some((choice) => choice.field === field && hasOption(choice.options, code))) return 'invalid ' + field;
   }
+  if (value.format !== undefined && typeof value.format !== 'string') return 'format must be a string';
   if (
     typeof value.revision !== 'number' ||
     !Number.isInteger(value.revision) ||
@@ -153,6 +155,8 @@ function serializeDraft(draft: Draft, revision: number): string {
   const payload: Draft = {
     id: draft.id,
     kind: draft.kind,
+    ...Object.fromEntries([...CHOICE_FIELDS, 'format' as const]
+      .filter((field) => field !== 'zone' && draft[field]).map((field) => [field, draft[field]])),
     revision,
     title: draft.title,
     description: draft.description,

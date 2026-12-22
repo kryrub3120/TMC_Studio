@@ -60,15 +60,15 @@ export async function readTranslations(repository: string, extraDirectories: rea
   return translations;
 }
 
-const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
-
 /**
  * A diagram cell may name a board JSON committed under `content/`, e.g.
  * `content/samples/boards/R-901.json` for the sample drills. Returns the absolute
  * path, or null when the cell is a TMC Studio link or UUID.
  */
-export function boardFilePath(value: string, root = repositoryRoot): string | null {
+export function boardFilePath(value: string, repositoryRoot?: string): string | null {
   if (!/^content\/[\w./-]+\.json$/.test(value) || value.split('/').includes('..')) return null;
+  // Resolved here, not at load time: import.meta.url is empty in the bundled Netlify function.
+  const root = repositoryRoot ?? fileURLToPath(new URL('../../', import.meta.url));
   const path = resolve(root, value);
   return path.startsWith(resolve(root, 'content') + sep) ? path : null;
 }

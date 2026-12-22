@@ -1,14 +1,18 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { renderBoardSvg } from '@tmc/board-svg';
-import { renderBoardOgPng } from '@tmc/board-svg/node';
+import { renderBoardSvg, type BoardSvgOptions } from '@tmc/board-svg';
 import { validateBoardDocument, type BoardDocument } from '@tmc/core';
 import type { Database, DrillTranslationFile, Json, ParsedDrillRow, SheetRow, TablesInsert } from '@tmc/content';
 import { boardFilePath, localizedDrill, projectId, readBoardFile } from './input.ts';
 
 type Client = SupabaseClient<Database>;
 type DatabaseResult<T> = { data: T; error: { message: string; code?: string } | null };
+
+/** Injected, because the PNG renderer is native and must stay out of the Netlify function bundle. */
+export type RenderPng = (board: BoardDocument, options: BoardSvgOptions) => Uint8Array;
+
+export class SlugConflictError extends Error {}
 
 export async function readResult<T>(operation: string, query: PromiseLike<DatabaseResult<T>>): Promise<T> {
   const { data, error } = await query;
@@ -30,9 +34,11 @@ export async function planRow(
   db: Client,
   row: ParsedDrillRow,
   source: SheetRow,
-  rowNumber: number,
+  rowNumber: number | null,
   translations: ReadonlyMap<string, DrillTranslationFile>,
   reslug: boolean,
+  /** Diagram drawn in TMC Admin. It replaces the lookup of row.diagram. */
+  drawnBoard?: BoardDocument,
 ) {
   const old = await readResult('Ćwiczenie', db.from('drills')
     .select('*, rondo_details(*), throwin_details(*), defence_details(*), drill_assets(*), drill_editorial(*), drill_translations(*)')
@@ -50,9 +56,9 @@ export async function planRow(
   let svg: string | undefined;
   let thumb: string | null = null;
   const warnings: string[] = [];
-  if (sourceId || boardFile) {
+  if (drawnBoard || sourceId || boardFile) {
     // Sample drills keep their board in the repository instead of a TMC Studio project.
-    const project = boardFile
+    const project = drawnBoard ? { document: drawnBoard as unknown as Json } : boardFile
       ? { document: await readBoardFile(boardFile) as Json }
       : await readResult('Projekt TMC Studio', db.from('projects')
         .select('document').eq('id', sourceId ?? '').maybeSingle());
@@ -143,21 +149,21 @@ export async function verifySlugs(db: Client, plans: readonly ImportPlan[]) {
       const { locale, slug } = item.publicText;
       const key = `${locale}/${slug}`;
       const code = plan.publicDrill.code;
-      if (proposed.has(key)) throw new Error(`Powtórzony slug ${locale} w wierszach ${code} i ${proposed.get(key)}.`);
+      if (proposed.has(key)) throw new SlugConflictError(`Powtórzony slug ${locale} w wierszach ${code} i ${proposed.get(key)}.`);
       proposed.set(key, code);
       for (const [label, result] of await Promise.all([
         readResult('Slug', db.from('drill_translations').select('drill_id').eq('locale', locale).eq('slug', slug)).then((result) => ['slug', result] as const),
         readResult('Alias', db.from('drill_slug_aliases').select('drill_id').eq('locale', locale).eq('old_slug', slug)).then((result) => ['alias', result] as const),
       ])) {
         if (result?.some((match) => match.drill_id !== plan.old?.id)) {
-          throw new Error(`${code}: ${label} jest już używany dla języka ${locale}.`);
+          throw new SlugConflictError(`${code}: ${label} jest już używany dla języka ${locale}.`);
         }
       }
     }
   }
 }
 
-export async function applyRow(db: Client, plan: ImportPlan) {
+export async function applyRow(db: Client, plan: ImportPlan, renderPng: RenderPng) {
   if (!hasChanges(plan)) return;
   const { old, publicDrill, details, assets, editorial, localized, board, svg, thumb } = plan;
   // A new drill stays private until its dependent rows and images are ready.
@@ -182,7 +188,7 @@ export async function applyRow(db: Client, plan: ImportPlan) {
     }
   }
   if (thumb && svg && board && plan.imagesChanged) {
-    const png = renderBoardOgPng(board, {
+    const png = renderPng(board, {
       library: publicDrill.library, stepIndex: 0, setupOnly: publicDrill.access === 'premium',
     });
     await readResult('Miniatura', images.upload(thumb, svg, { contentType: 'image/svg+xml', upsert: true }));

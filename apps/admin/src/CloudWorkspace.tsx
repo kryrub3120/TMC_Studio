@@ -13,6 +13,7 @@ import {
   useCloudDrafts,
   type CloudSaveState,
 } from "./useCloudDrafts";
+import { PUBLISH_COPY, PublishPanel, usePublications } from "./PublishPanel";
 import { COPY, errorMessage } from "./site";
 import { tools } from "./boardCopy";
 import type { Lang } from "./types";
@@ -205,6 +206,7 @@ export function CloudWorkspace({
   const t = tools[lang];
   const { dark, toggle } = useAdminTheme();
   const cloud = useCloudDrafts(session);
+  const publishing = usePublications(session);
   const [drawing, setDrawing] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
@@ -385,6 +387,21 @@ export function CloudWorkspace({
             ? statusText(cloud.status.state, cloud.status.message, cloudCopy)
             : undefined
         }
+        publishPanel={
+          session.owner && cloud.draft ? (
+            <PublishPanel
+              key={cloud.draft.id}
+              draft={cloud.draft}
+              lang={lang}
+              session={session}
+              saved={cloud.status.state === "idle" || cloud.status.state === "saved"}
+              publications={publishing}
+              save={cloud.saveForPublish}
+            />
+          ) : null
+        }
+        publishedIds={publishing.publishedIds}
+        publishedLabel={PUBLISH_COPY[lang].chip}
         boardNote={cloudCopy.boardNote}
         emptyBody={
           cloud.loading
