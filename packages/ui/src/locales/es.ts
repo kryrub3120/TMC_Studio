@@ -276,10 +276,60 @@ export const es: Dictionary = {
         "accessibility": "Accesibilidad"
     }
 },
-  changelog: { title: 'Novedades', description: 'Una historia clara de cómo mejoramos TMC Studio junto con la comunidad de entrenadores.', current: 'Versión actual del producto: {{version}}', sections: { new: 'Novedades', improved: 'Mejoras', fixed: 'Corregido' }, releases: {
-    v013: { summary: 'Esta versión completa el trabajo diario del entrenador con alineaciones rápidas, el flujo de gráfico a sesión y una comunicación más directa.', lineups: 'Alineaciones con nombre, selección rápida y atajos adaptados a macOS y Windows.', feedback: 'El changelog público y el formulario de errores permiten seguir el progreso y mejorar el producto juntos.', library: 'Simplificamos Gráfico → Ejercicio → Sesión con vistas previas, intervalos y exportación PDF.', responsive: 'El banquillo, los menús, la biblioteca y los espacios de trabajo se adaptan mejor a pantallas pequeñas.', returnFlow: 'La edición de la plantilla vuelve exactamente al punto de inicio: Ajustes o el campo.', presetMenu: 'El editor rápido de alineaciones ya no sale del área de trabajo.' },
-    v012: { summary: 'Nos centramos en planificar entrenamientos y gestionar plantillas grandes con menos trabajo repetitivo.', sessions: 'Las sesiones incluyen fechas, nombres y selección de plantilla predeterminados.', intervals: 'Los ejercicios admiten series, tiempo de trabajo y pausas.', bulk: 'La biblioteca permite selección múltiple, borrado masivo y organización más rápida.', roster: 'La importación admite 35 jugadores por equipo y conserva dorsales repetidos.', pdf: 'Corregimos las exportaciones PDF vacías de ejercicios y sesiones.', navigation: 'Al volver del editor se abre ahora la vista correcta de la biblioteca.' },
-    v011: { summary: 'El primer gran paso desde una pizarra táctica hacia un entorno completo para preparar entrenamientos.', workflow: 'Creamos bibliotecas separadas para gráficos, ejercicios y sesiones.', seo: 'Añadimos páginas de producto multilingües e indexables.', oauth: 'Mejoramos el acceso con Google mediante un flujo PKCE seguro.', pdf: 'Corregimos la impresión y exportación de ejercicios y sesiones.', authCallback: 'Eliminamos la pantalla bloqueada al volver de la autorización de Google.' }
+  changelog: { title: 'Novedades', description: 'Una historia clara de cómo mejoramos TMC Studio junto con la comunidad de entrenadores.', current: 'Versión actual del producto: {{version}}', latest: 'Última', sections: { new: 'Novedades', improved: 'Mejoras', fixed: 'Corregido' }, releases: {
+    v017: {
+      title: 'Animaciones para enseñar a tu equipo',
+      summary: 'Colocas a los jugadores, los arrastras y ya tienes una animación. Puedes verla a pantalla completa con perspectiva del campo o enviarla a tus jugadores en vídeo.',
+      quickAnimation: 'Animación rápida: al arrastrar a un jugador en el siguiente movimiento se graba su carrera, y al cambiar la formación se mueve todo el equipo.',
+      video: 'Presentación 2,5D a pantalla completa y vídeo Full HD, en horizontal o en vertical.',
+      vision: 'La orientación corporal y el campo de visión cambian junto con el movimiento. También puedes grabar solo el escaneo visual.',
+      pitchViews: 'En el modo Focus cambias la vista del campo y lo giras con un toque.',
+      ball: 'Un nuevo balón clásico y brazos más claros que no tapan el dorsal.',
+      numbers: 'Los jugadores reciben dorsales según su posición en la formación y el equipo visitante tiene los extremos en el lado correcto.',
+      gif: 'El GIF muestra un movimiento fluido entre pasos y a la velocidad correcta.',
+      rotation: 'Al girar el campo, el material y las flechas curvas quedan en su sitio.',
+    },
+    v016: {
+      title: 'Una pizarra para iPad y pantallas táctiles',
+      summary: 'Hemos rehecho el control táctil para que dibujes con libertad con el dedo o el lápiz: en el banquillo, en el vestuario y en una pantalla grande.',
+      touchMenu: 'Un menú junto al jugador y un menú circular dejan las acciones más habituales al alcance del dedo.',
+      stylus: 'Dibujo con lápiz y rotulador, y gestos para deshacer y rehacer.',
+      focus: 'El modo Focus se abre directamente en la tableta y deja solo el campo y las herramientas necesarias.',
+      handles: 'Edita flechas, zonas y material con el dedo: mueve los extremos, curva la línea, gira y cambia el tamaño.',
+      targets: 'Botones más grandes en las barras y en el panel de propiedades, más fáciles de tocar.',
+      undoSave: 'Los cambios al deshacer y rehacer se guardan automáticamente.',
+      pinch: 'Al ampliar con dos dedos ya no se pierde la selección.',
+    },
+    v015: {
+      title: 'Ejercicios de las bibliotecas, directos a tu pizarra',
+      summary: 'TMC Studio se conecta con Rondopedia y Throwinpedia. Encuentras un ejercicio, lo abres en la pizarra y lo adaptas a tu equipo.',
+      openDrill: '«Abrir en TMC Studio» lleva un rondo o un saque de banda al editor con su descripción e indicaciones.',
+      planToSession: 'Un plan de entrenamiento de la biblioteca se abre como una sesión lista.',
+      emailLink: 'Entra con un enlace enviado por correo, sin contraseña. La misma cuenta sirve en TMC Studio y en las bibliotecas.',
+      language: 'TMC Studio se abre en el idioma de la web desde la que llegas.',
+      identity: 'Nuevo logotipo y nueva imagen de la web de TMC Studio.',
+      importLimit: 'El ejercicio abierto ya no se pierde cuando has llegado al límite de proyectos.',
+      tabClose: 'Los últimos cambios se guardan en tu dispositivo aunque cierres la pestaña.',
+    },
+    v014: {
+      title: 'Guardado fiable y pasos más cómodos',
+      summary: 'Revisamos todo el camino desde el primer trazo hasta el proyecto guardado para que tu trabajo esté seguro.',
+      duplicateStep: 'Copia un paso de la animación con un clic.',
+      reorderSteps: 'Cambia el orden de los pasos arrastrándolos o con el teclado.',
+      fade: 'Los elementos que aparecen o desaparecen entre pasos lo hacen de forma gradual.',
+      deleteStep: 'Al eliminar otro paso ya no sales del paso en el que trabajas.',
+      duplicates: 'Al guardar ya no se crean proyectos duplicados y se indica bien cuándo tu trabajo está guardado.',
+      firstStep: 'El guardado automático ya no sobrescribe el primer paso de la animación.',
+      accountDeletion: 'Eliminar la cuenta borra de verdad la cuenta y todos sus datos.',
+    },
+    v0131: {
+      title: 'Corrección de suscripciones',
+      summary: 'Una pequeña actualización para cuentas con un plan de pago.',
+      billing: 'El acceso al plan de pago se actualiza correctamente después de pagar la factura.',
+    },
+    v013: { title: 'Alineaciones rápidas y comunicación directa', summary: 'Esta versión completa el trabajo diario del entrenador con alineaciones rápidas, el flujo de gráfico a sesión y una comunicación más directa.', lineups: 'Alineaciones con nombre, selección rápida y atajos adaptados a macOS y Windows.', feedback: 'El changelog público y el formulario de errores permiten seguir el progreso y mejorar el producto juntos.', library: 'Simplificamos Gráfico → Ejercicio → Sesión con vistas previas, intervalos y exportación PDF.', responsive: 'El banquillo, los menús, la biblioteca y los espacios de trabajo se adaptan mejor a pantallas pequeñas.', returnFlow: 'La edición de la plantilla vuelve exactamente al punto de inicio: Ajustes o el campo.', presetMenu: 'El editor rápido de alineaciones ya no sale del área de trabajo.' },
+    v012: { title: 'Planificación y plantillas más grandes', summary: 'Nos centramos en planificar entrenamientos y gestionar plantillas grandes con menos trabajo repetitivo.', sessions: 'Las sesiones incluyen fechas, nombres y selección de plantilla predeterminados.', intervals: 'Los ejercicios admiten series, tiempo de trabajo y pausas.', bulk: 'La biblioteca permite selección múltiple, borrado masivo y organización más rápida.', roster: 'La importación admite 35 jugadores por equipo y conserva dorsales repetidos.', pdf: 'Corregimos las exportaciones PDF vacías de ejercicios y sesiones.', navigation: 'Al volver del editor se abre ahora la vista correcta de la biblioteca.' },
+    v011: { title: 'Una biblioteca para tus entrenamientos', summary: 'El primer gran paso desde una pizarra táctica hacia un entorno completo para preparar entrenamientos.', workflow: 'Creamos bibliotecas separadas para gráficos, ejercicios y sesiones.', seo: 'Añadimos páginas de producto multilingües e indexables.', oauth: 'Mejoramos el acceso con Google mediante un flujo PKCE seguro.', pdf: 'Corregimos la impresión y exportación de ejercicios y sesiones.', authCallback: 'Eliminamos la pantalla bloqueada al volver de la autorización de Google.' }
   } },
   bugReport: { title: 'Reportar un error', description: 'Describe un problema de TMC Studio y ayúdanos a mejorar.', community: 'TMC Studio crece con la comunidad de entrenadores. Cada reporte claro nos ayuda a mejorar más rápido para todos.', titleLabel: 'Título breve', descriptionLabel: '¿Qué ocurrió?', stepsLabel: '¿Cómo reproducirlo?', expectedLabel: '¿Cómo debería funcionar?', emailLabel: 'Email de respuesta (opcional)', submit: 'Enviar reporte', sending: 'Enviando…', sentTitle: 'Gracias por el reporte', sentBody: 'El equipo de TMC Studio recibió tu reporte. Gracias por ayudarnos a mejorar.', error: 'No se pudo enviar. Inténtalo de nuevo o escribe a support@tacticsmadeclear.store.' },
   common: {

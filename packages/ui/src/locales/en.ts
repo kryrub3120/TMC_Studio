@@ -274,10 +274,60 @@ export const en = {
         "accessibility": "Accessibility"
     }
 },
-  changelog: { title: 'What’s new', description: 'A clear history of how we improve TMC Studio together with the coaching community.', current: 'Current product version: {{version}}', sections: { new: 'New', improved: 'Improved', fixed: 'Fixed' }, releases: {
-    v013: { summary: 'This release completes the coach’s daily workflow with fast squad setups, a full path from graphic to session plan, and easier feedback.', lineups: 'Named squad presets with quick selection and shortcuts adapted to macOS and Windows.', feedback: 'A public changelog and bug report form let the community follow progress and shape the product.', library: 'We streamlined Graphic → Exercise → Session with previews, intervals and PDF export.', responsive: 'The squad bench, preset menus, library and workspaces now fit smaller screens more reliably.', returnFlow: 'Squad editing now returns exactly where it started: Settings or the board.', presetMenu: 'The quick preset editor no longer extends beyond the workspace.' },
-    v012: { summary: 'We focused on training planning and larger squads so coaches spend less time entering the same information.', sessions: 'Session plans gained default dates, names and squad selection.', intervals: 'Exercises now support sets, work duration and rest intervals.', bulk: 'The library gained multi-select, bulk deletion and faster organization.', roster: 'Squad import supports up to 35 players per team and preserves duplicate shirt numbers.', pdf: 'Fixed blank PDF exports for exercises and complete sessions.', navigation: 'Returning from an editor now opens the correct library view.' },
-    v011: { summary: 'The first major step from a tactics board to a complete environment for preparing training materials.', workflow: 'Introduced separate libraries for graphics, exercises and session plans.', seo: 'Added multilingual, indexable product pages.', oauth: 'Made Google sign-in more reliable with a secure PKCE flow.', pdf: 'Fixed printing and export for the first exercise and session views.', authCallback: 'Removed the stalled screen after returning from Google authorization.' }
+  changelog: { title: 'What’s new', description: 'A clear history of how we improve TMC Studio together with the coaching community.', current: 'Current product version: {{version}}', latest: 'Latest', sections: { new: 'New', improved: 'Improved', fixed: 'Fixed' }, releases: {
+    v017: {
+      title: 'Animations to show your team',
+      summary: 'Place your players, drag them, and you have an animation. Play it full screen with a perspective view of the pitch or send it to your players as a video.',
+      quickAnimation: 'Quick animation: dragging a player in the next move records their run, and changing the formation moves the whole team.',
+      video: 'Full-screen 2.5D show and Full HD video export, landscape or portrait.',
+      vision: 'Body shape and field of vision change along with the movement. You can also record scanning on its own.',
+      pitchViews: 'In Focus mode you can change the pitch view and rotate it with one tap.',
+      ball: 'A new classic football and clearer player arms that keep the shirt number visible.',
+      numbers: 'Players get shirt numbers that match their position in the formation, and the away team has its wingers on the correct side.',
+      gif: 'GIFs show smooth movement between steps at the right speed.',
+      rotation: 'Equipment and curved arrows land in the right place after you rotate the pitch.',
+    },
+    v016: {
+      title: 'A board made for iPad and touch screens',
+      summary: 'We rebuilt touch input so you can draw freely with a finger or a stylus: on the bench, in the dressing room and on a large screen.',
+      touchMenu: 'A menu next to the player and a radial menu put the most common actions right under your finger.',
+      stylus: 'Drawing with a stylus and marker, plus undo and redo gestures.',
+      focus: 'Focus mode starts right away on tablets and leaves just the pitch and the tools you need.',
+      handles: 'Edit arrows, zones and equipment with a finger: move the ends, bend the curve, rotate and resize.',
+      targets: 'Larger buttons in the toolbars and the properties panel, easier to hit with a finger.',
+      undoSave: 'Changes made with undo and redo are now saved automatically.',
+      pinch: 'Zooming with two fingers no longer loses your selection.',
+    },
+    v015: {
+      title: 'Drills from the libraries, straight to your board',
+      summary: 'TMC Studio now works together with Rondopedia and Throwinpedia. Find a drill, open it on the board and adapt it to your team.',
+      openDrill: '“Open in TMC Studio” brings a rondo or throw-in into the editor with its description and coaching points.',
+      planToSession: 'A training plan from the library opens as a ready session plan.',
+      emailLink: 'Sign in with a link sent by email, no password needed. The same account works in TMC Studio and the libraries.',
+      language: 'TMC Studio opens in the language of the site you came from.',
+      identity: 'A new logo and look for the TMC Studio website.',
+      importLimit: 'An opened drill is no longer lost when you have reached your project limit.',
+      tabClose: 'Your latest changes are saved on your device even when you close the tab.',
+    },
+    v014: {
+      title: 'Reliable saving and easier steps',
+      summary: 'We checked the whole path from the first line to the saved project to keep your work safe.',
+      duplicateStep: 'Copy an animation step with one click.',
+      reorderSteps: 'Change the order of steps by dragging them or with the keyboard.',
+      fade: 'Elements that appear or disappear between steps now fade smoothly.',
+      deleteStep: 'Deleting another step no longer moves you away from the step you are working on.',
+      duplicates: 'Saving no longer creates duplicate projects and correctly shows when your work is saved.',
+      firstStep: 'Autosave no longer overwrites the first animation step.',
+      accountDeletion: 'Deleting your account now really removes the account and all its data.',
+    },
+    v0131: {
+      title: 'Subscription fix',
+      summary: 'A small update for accounts on a paid plan.',
+      billing: 'Access to your paid plan now refreshes correctly after an invoice is paid.',
+    },
+    v013: { title: 'Quick squad setups and easier feedback', summary: 'This release completes the coach’s daily workflow with fast squad setups, a full path from graphic to session plan, and easier feedback.', lineups: 'Named squad presets with quick selection and shortcuts adapted to macOS and Windows.', feedback: 'A public changelog and bug report form let the community follow progress and shape the product.', library: 'We streamlined Graphic → Exercise → Session with previews, intervals and PDF export.', responsive: 'The squad bench, preset menus, library and workspaces now fit smaller screens more reliably.', returnFlow: 'Squad editing now returns exactly where it started: Settings or the board.', presetMenu: 'The quick preset editor no longer extends beyond the workspace.' },
+    v012: { title: 'Training planning and larger squads', summary: 'We focused on training planning and larger squads so coaches spend less time entering the same information.', sessions: 'Session plans gained default dates, names and squad selection.', intervals: 'Exercises now support sets, work duration and rest intervals.', bulk: 'The library gained multi-select, bulk deletion and faster organization.', roster: 'Squad import supports up to 35 players per team and preserves duplicate shirt numbers.', pdf: 'Fixed blank PDF exports for exercises and complete sessions.', navigation: 'Returning from an editor now opens the correct library view.' },
+    v011: { title: 'A library for training materials', summary: 'The first major step from a tactics board to a complete environment for preparing training materials.', workflow: 'Introduced separate libraries for graphics, exercises and session plans.', seo: 'Added multilingual, indexable product pages.', oauth: 'Made Google sign-in more reliable with a secure PKCE flow.', pdf: 'Fixed printing and export for the first exercise and session views.', authCallback: 'Removed the stalled screen after returning from Google authorization.' }
   } },
   bugReport: { title: 'Report a bug', description: 'Describe a TMC Studio problem and help us improve the product.', community: 'TMC Studio grows together with the coaching community. Every clear report helps us improve the product faster for everyone.', titleLabel: 'Short problem title', descriptionLabel: 'What happened?', stepsLabel: 'How can we reproduce it?', expectedLabel: 'What should have happened?', emailLabel: 'Reply email (optional)', submit: 'Send report', sending: 'Sending…', sentTitle: 'Thank you for the report', sentBody: 'Your report reached the TMC Studio team. You are helping make the product better.', error: 'The report could not be sent. Try again or email support@tacticsmadeclear.store.' },
   common: {
