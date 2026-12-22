@@ -41,6 +41,7 @@ import { useDragTrail } from '../../hooks/useDragTrail';
 import { subscribeToProgress, usePlaybackStore } from '../../store/usePlaybackStore';
 import { useAnimationPlayback, useStageEventHandlers, useContextMenuHandler } from './useBoardPageEffects';
 import { FocusSettings } from './FocusSettings';
+import { EffectsButton } from './MotionBar';
 import { hasAutoFacing } from '../../utils/autoFacing';
 import { useScreenLock } from '../../hooks/useScreenLock';
 import { useViewportSync } from '../../hooks/useViewportSync';
@@ -454,6 +455,7 @@ export function BoardPage(props: BoardPageProps) {
             nextStepElements={state.boardDoc.steps[state.currentStepIndex + 1]?.elements ?? null}
             previousStepElements={QUICK_ANIMATION_ENABLED ? state.boardDoc.steps[state.currentStepIndex - 1]?.elements : undefined}
             stepOutline={state.boardDoc.steps[state.currentStepIndex]?.outline}
+            stepOutlines={state.boardDoc.steps[state.currentStepIndex]?.outlines}
             autoFacing={hasAutoFacing(state.boardDoc)}
             emptyStateOverlay={
               <EmptyStateOverlay
@@ -741,7 +743,7 @@ export function BoardPage(props: BoardPageProps) {
         onHeightChange={state.setBottomBarHeight}
         collapsed={state.bottomBarCollapsed}
         onToggleCollapsed={state.toggleBottomBarCollapsed}
-        trailing={zoomInBar ? <ZoomWidget {...zoomProps} inline /> : undefined}
+        trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<ZoomWidget {...zoomProps} inline /></> : undefined}
         version={appVersion}
         onNavigate={onNavigateFooter}
       />

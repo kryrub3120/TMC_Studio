@@ -81,3 +81,17 @@
 @media (max-width: 560px) { .coach-sheet-quick { grid-template-columns: repeat(3, 1fr); } }
 /* While drawing, its own bar takes the top edge. */
 :root:has([data-ink]) .coach-top { visibility: hidden; }
+/* Under the bars, over the board: takes the taps while players are chosen. */
+.coach-picker { position: absolute; inset: 0; z-index: 10; pointer-events: auto; touch-action: none; cursor: pointer; }
+.coach-picker svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.coach-hint { padding: 0 10px; white-space: nowrap; }
+.coach-group .coach-swatch { min-width: 44px; padding: 0; }
+.coach-swatch span { width: 24px; height: 24px; border-radius: 99px; border: 2px solid #0b1425; }
+.coach-swatch[aria-pressed=true] span { box-shadow: 0 0 0 3px #75efd0; }
+@media (max-width: 680px) {
+  .coach-above .coach-group { flex-wrap: wrap; justify-content: center; }
+}
+@media (max-width: 680px) {
+  /* A phone needs the whole board while players are chosen. */
+  .coach-bottom:has(.coach-picker) > :not(.coach-above), .coach-bottom:has(.coach-picker) .coach-mark { display: none; }
+}

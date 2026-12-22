@@ -3,8 +3,8 @@
  */
 
 import type { StateCreator } from 'zustand';
-import { generateId, isDefaultStepName } from '@tmc/core';
-import type { BoardElement, PlayerElement, Step } from '@tmc/core';
+import { belongsToOneStep, generateId, isDefaultStepName } from '@tmc/core';
+import type { BoardElement, PlayerElement, PlayerOutline, Step } from '@tmc/core';
 import type { AppState } from '../types';
 import { withCurrentStepElements } from './documentSlice';
 import { visionForNextStep } from './stepVision';
@@ -29,6 +29,8 @@ export interface StepsSlice {
   renameStep: (index: number, newName: string) => void;
   /** Players joined by the team shape in the current step; empty = no shape. */
   setStepOutline: (ids: string[]) => void;
+  /** Shapes between chosen players in the current step. */
+  setStepOutlines: (outlines: PlayerOutline[]) => void;
   goToStep: (index: number) => void;
   nextStep: () => void;
   prevStep: () => void;
@@ -67,7 +69,7 @@ export const createStepsSlice: StateCreator<
     }
     
     // Create new step with copy of current elements
-    const newElements = cloneWithoutMotion(elements).map(visionForNextStep);
+    const newElements = cloneWithoutMotion(elements.filter((e) => !belongsToOneStep(e))).map(visionForNextStep);
     const newStepIndex = currentStepIndex + 1;
     const newStep: Step = {
       id: `step-${generateId()}`,
@@ -200,6 +202,22 @@ export const createStepsSlice: StateCreator<
           if (i !== currentStepIndex) return step;
           const { outline: _old, ...rest } = step;
           return ids.length > 0 ? { ...rest, outline: ids } : rest;
+        }),
+        updatedAt: new Date().toISOString(),
+      },
+    });
+    get().markDirty();
+  },
+
+  setStepOutlines: (outlines) => {
+    const { document, currentStepIndex } = get();
+    set({
+      document: {
+        ...document,
+        steps: document.steps.map((step, i) => {
+          if (i !== currentStepIndex) return step;
+          const { outlines: _old, ...rest } = step;
+          return outlines.length > 0 ? { ...rest, outlines } : rest;
         }),
         updatedAt: new Date().toISOString(),
       },

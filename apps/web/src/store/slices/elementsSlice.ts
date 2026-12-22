@@ -5,6 +5,7 @@
 import type { StateCreator } from 'zustand';
 import type {
   BoardElement,
+  BubbleKind,
   Position,
   Team,
   ElementId,
@@ -28,6 +29,9 @@ import {
   extendGaze,
   extendTurn,
   faceBall,
+  bubbleText,
+  carryBubbles,
+  createBubble,
   createPlayer,
   createBall,
   createArrow,
@@ -43,6 +47,7 @@ import {
   isPlayerElement,
   isArrowElement,
   isTextElement,
+  isZoneElement,
   standingDirection,
 } from '@tmc/core';
 import { withoutGroupMembers } from './groupsSlice';
@@ -60,6 +65,12 @@ import { track, EVENTS } from '../../lib/analytics';
 
 const getGridSize = () => useUIStore.getState().gridSize ?? DEFAULT_PITCH_CONFIG.gridSize;
 const getSnapEnabled = () => useUIStore.getState().snapEnabled !== false;
+
+const boardSize = (document: AppState['document']): { width: number; height: number } => {
+  const { orientation, view } = document.pitchSettings ?? {};
+  const pitch = getPitchDimensions(orientation ?? 'landscape', view ?? 'full');
+  return { width: pitch.width + 2 * pitch.padding, height: pitch.height + 2 * pitch.padding };
+};
 
 const getBoardCenter = (
   document: AppState['document'],
@@ -183,6 +194,12 @@ export interface ElementsSlice {
   
   // Element updates
   updateTextContent: (id: ElementId, content: string) => void;
+  /** A bright area around `place`; the rest of the board gets dark in this step. */
+  addSpotlight: (place: Position) => void;
+  removeSpotlights: () => void;
+  /** A text of this step: a note at `place`, or a bubble of the player who stands there. */
+  addBubble: (kind: BubbleKind, content: string, place: Position, playerId?: ElementId) => void;
+  updateBubble: (id: ElementId, content: string) => void;
   updateTextProperties: (id: ElementId, updates: { fontSize?: number; bold?: boolean; italic?: boolean; fontFamily?: string; backgroundColor?: string; textAlign?: TextAlign; boxWidth?: number; position?: Position }) => void;
   updatePlayerColor: (ids: ElementId[], color: string) => void;
   updateTextColor: (ids: ElementId[], color: string) => void;
@@ -492,6 +509,44 @@ export const createElementsSlice: StateCreator<
     get().pushHistory();
   },
   
+  addSpotlight: (place) => {
+    const { document } = get();
+    const { width, height } = boardSize(document);
+    const size = { width: Math.round(width * 0.3), height: Math.round(height * 0.36) };
+    get().addElement({
+      ...createZone(place, 'rect', getGridSize()),
+      ...size,
+      position: {
+        x: Math.round(Math.max(0, Math.min(width - size.width, place.x - size.width / 2))),
+        y: Math.round(Math.max(0, Math.min(height - size.height, place.y - size.height / 2))),
+      },
+      fillColor: '#ffffff',
+      opacity: 0.14,
+      borderStyle: 'solid',
+      borderColor: '#ffffff',
+      spotlight: true,
+    });
+  },
+
+  removeSpotlights: () => {
+    const { elements, selectedIds, isElementLocked } = get();
+    const gone = new Set(elements.filter((e) => isZoneElement(e) && e.spotlight && !isElementLocked(e.id)).map((e) => e.id));
+    if (gone.size === 0) return;
+    set({ elements: elements.filter((e) => !gone.has(e.id)), selectedIds: selectedIds.filter((id) => !gone.has(id)) });
+    get().pushHistory();
+  },
+
+  addBubble: (kind, content, place, playerId) => {
+    get().addElement(createBubble(kind, content, place, boardSize(get().document), playerId));
+  },
+
+  updateBubble: (id, content) => {
+    set((state) => ({
+      elements: state.elements.map((el) => (el.id === id && isTextElement(el) ? { ...el, ...bubbleText(content) } : el)),
+    }));
+    get().pushHistory();
+  },
+
   updateTextProperties: (id, updates) => {
     set((state) => ({
       elements: state.elements.map((el) => {
@@ -531,9 +586,9 @@ export const createElementsSlice: StateCreator<
   moveElementById: (id, position) => {
     if (get().isElementLocked(id)) return;
     set((state) => ({
-      elements: state.elements.map((el) =>
+      elements: carryBubbles(state.elements, state.elements.map((el) =>
         el.id === id ? moveElement(el, position, getGridSize(), getSnapEnabled()) : el
-      ),
+      )),
     }));
     // ⚠️ Don't push history on every move - only on drag end via endContinuous
   },
@@ -542,11 +597,11 @@ export const createElementsSlice: StateCreator<
     const { elements, document, currentStepIndex, isElementLocked } = get();
     if (isElementLocked(id)) return;
     const previous = QUICK_ANIMATION_ENABLED && currentStepIndex > 0 ? document.steps[currentStepIndex - 1]?.elements : undefined;
-    const moved = applyElementDrag(elements, previous, id, position, trail, {
+    const moved = carryBubbles(elements, applyElementDrag(elements, previous, id, position, trail, {
       gridSize: getGridSize(),
       snap: getSnapEnabled(),
       isLocked: isElementLocked,
-    });
+    }));
     const dragged = moved.find((element) => element.id === id);
     // A run that bends is selected, so its handles are ready to correct it.
     set({ elements: moved, ...(dragged && 'motionPath' in dragged && dragged.motionPath ? { selectedIds: [id] } : {}) });
@@ -788,8 +843,11 @@ export const createElementsSlice: StateCreator<
 
   deleteSelected: () => {
     const { elements, isElementLocked } = get();
-    const selectedIds = get().selectedIds.filter((id) => !isElementLocked(id));
-    if (selectedIds.length === 0) return;
+    const chosen = get().selectedIds.filter((id) => !isElementLocked(id));
+    if (chosen.length === 0) return;
+    // What a player says goes with the player.
+    const spoken = elements.filter((e) => isTextElement(e) && e.anchorId && chosen.includes(e.anchorId) && !chosen.includes(e.id));
+    const selectedIds = [...chosen, ...spoken.map((e) => e.id)];
     
     // Sprawdź czy usuwamy jakieś numerowane strzałki
     const hadNumberedArrows = selectedIds.some((id) => {
@@ -872,7 +930,7 @@ export const createElementsSlice: StateCreator<
     const movable = new Set(movableIds);
     
     set((state) => ({
-      elements: state.elements.map((el) => {
+      elements: carryBubbles(state.elements, state.elements.map((el) => {
         if (movable.has(el.id)) {
           if ('position' in el) {
             return {
@@ -892,7 +950,7 @@ export const createElementsSlice: StateCreator<
           }
         }
         return el;
-      }),
+      })),
     }));
     get().pushHistory();
   },
@@ -1247,7 +1305,7 @@ export const createElementsSlice: StateCreator<
     const { currentStepIndex } = get();
     const previous = QUICK_ANIMATION_ENABLED && currentStepIndex > 0 ? document.steps[currentStepIndex - 1]?.elements : undefined;
     if (previous && elements.length > filteredElements.length) {
-      set({ elements: runToFormation(elements, previous, team, newPlayers, get().isElementLocked), selectedIds: [] });
+      set({ elements: carryBubbles(elements, runToFormation(elements, previous, team, newPlayers, get().isElementLocked)), selectedIds: [] });
       // The formation is the title of the move, unless the coach gave it another one.
       const name = document.steps[currentStepIndex]?.name;
       if (team === 'home' && (isDefaultStepName(name) || formations.some((f) => f.shortName === name))) {

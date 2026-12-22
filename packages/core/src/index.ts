@@ -13,6 +13,7 @@ export * from './step.js';
 
 // Motion paths between steps
 export * from './motionPath.js';
+export * from './bubble.js';
 export * from './facing.js';
 export * from './faceBall.js';
 export * from './turning.js';

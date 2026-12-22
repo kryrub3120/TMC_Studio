@@ -15,6 +15,8 @@ interface VideoOptions {
   /** Creates a renderer of its own, so the show on the screen is not disturbed. */
   createRenderer: () => ShowRenderer;
   portrait: boolean;
+  /** Seen from straight above instead of in 2.5D. */
+  flat: boolean;
   onProgress: (share: number) => void;
   signal: AbortSignal;
 }
@@ -28,7 +30,7 @@ const RATIO = 1.5;
 const GIF_FPS = 12;
 const GIF_RATIO = 0.6;
 
-function prepare({ createRenderer, portrait }: VideoOptions, ratio: number) {
+function prepare({ createRenderer, portrait }: Pick<VideoOptions, 'createRenderer' | 'portrait'>, ratio: number) {
   const width = portrait ? SHORT : LONG;
   const height = portrait ? LONG : SHORT;
   const canvas = document.createElement('canvas');
@@ -57,6 +59,15 @@ export async function exportVideo(options: VideoOptions): Promise<VideoFile> {
   return encodeGif(options);
 }
 
+/** One moment of the show as a picture, in the size of the video. */
+export async function exportImage(options: Pick<VideoOptions, 'createRenderer' | 'portrait' | 'flat'> & { ms: number }): Promise<Blob> {
+  const { canvas, ctx, renderer } = prepare(options, RATIO);
+  renderer.draw(ctx, options.ms, { flat: options.flat });
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw new Error('Empty picture');
+  return blob;
+}
+
 async function encode(options: VideoOptions, codec: VideoCodec, extension: 'mp4' | 'webm'): Promise<VideoFile> {
   const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, Quality, WebMOutputFormat } = await import('mediabunny');
   const { canvas, ctx, renderer } = prepare(options, RATIO);
@@ -72,7 +83,7 @@ async function encode(options: VideoOptions, codec: VideoCodec, extension: 'mp4'
     const frames = Math.ceil((renderer.timeline.duration / 1000) * FPS);
     for (let i = 0; i < frames; i += 1) {
       options.signal.throwIfAborted();
-      renderer.draw(ctx, (i / FPS) * 1000);
+      renderer.draw(ctx, (i / FPS) * 1000, { flat: options.flat });
       await source.add(i / FPS, 1 / FPS);
       options.onProgress((i + 1) / frames);
       if (i % 4 === 0) await pause();
@@ -91,7 +102,7 @@ async function encodeGif(options: VideoOptions): Promise<VideoFile> {
   const { canvas, ctx, renderer } = prepare(options, GIF_RATIO);
   const { duration } = renderer.timeline;
   const pixels = (ms: number) => {
-    renderer.draw(ctx, ms);
+    renderer.draw(ctx, ms, { flat: options.flat });
     return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
   };
   // One palette for the whole GIF, taken from the end, where all is visible.

@@ -14,7 +14,9 @@ interface PlaybackState {
   setIsExporting: (exporting: boolean) => void;
   /** The full-screen 2.5D show is open. */
   isShowOpen: boolean;
-  setShowOpen: (open: boolean) => void;
+  /** The show was opened to save a picture of the current step. */
+  isStill: boolean;
+  setShowOpen: (open: boolean, still?: boolean) => void;
 }
 
 export const usePlaybackStore = create<PlaybackState>()((set, get) => ({
@@ -30,7 +32,8 @@ export const usePlaybackStore = create<PlaybackState>()((set, get) => ({
   setIsExporting: (isExporting) => set({ isExporting }),
 
   isShowOpen: false,
-  setShowOpen: (isShowOpen) => set({ isShowOpen }),
+  isStill: false,
+  setShowOpen: (isShowOpen, isStill = false) => set({ isShowOpen, isStill }),
 }));
 
 /** Calls back with the current progress and then on every change, outside React. */

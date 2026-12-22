@@ -8,16 +8,18 @@ import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { CaptionStylePicker } from './CaptionStylePicker';
 
-const MAX_LENGTH = 48;
-
 interface CaptionFormProps {
   caption: string;
+  maxLength?: number;
+  hint?: string;
+  /** Without the place and colour of captions. */
+  plain?: boolean;
   onSave: (caption: string) => void;
   onCancel: () => void;
 }
 
 export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(function CaptionForm(
-  { caption, onSave, onCancel },
+  { caption, maxLength = 48, hint, plain = false, onSave, onCancel },
   ref,
 ) {
   const { t } = useTranslation();
@@ -48,7 +50,7 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
   const close = (save: boolean) => {
     if (closed.current) return;
     closed.current = true;
-    const value = (text.current?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_LENGTH);
+    const value = (text.current?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, maxLength);
     // iPadOS keeps the keyboard when a focused field just disappears.
     text.current?.blur();
     if (save) onSave(value);
@@ -73,11 +75,12 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
       <div className="coach-caption-line">
         <div ref={text} role="textbox" tabIndex={0} spellCheck enterKeyHint="done" inputMode="text"
           className="coach-caption-text" data-testid="motion-caption-input"
-          data-placeholder={t('motionBar.captionHint')} aria-label={t('motionBar.caption')} style={{ color }}
+          data-placeholder={hint ?? t('motionBar.captionHint')} aria-label={hint ?? t('motionBar.caption')}
+          style={plain ? undefined : { color }}
           onBeforeInput={(e) => {
             const typed = (e as unknown as { data?: string | null }).data ?? '';
             const selected = getSelection()?.toString().length ?? 0;
-            if ((text.current?.textContent ?? '').length - selected + typed.length > MAX_LENGTH) e.preventDefault();
+            if ((text.current?.textContent ?? '').length - selected + typed.length > maxLength) e.preventDefault();
           }}
           onKeyDown={(e) => {
             e.stopPropagation();
@@ -88,7 +91,7 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
           }} />
         <button type="submit" className="coach-caption-done" onMouseDown={(e) => e.preventDefault()}>{t('motionBar.done')}</button>
       </div>
-      <CaptionStylePicker />
+      {!plain && <CaptionStylePicker />}
     </form>
   );
 });

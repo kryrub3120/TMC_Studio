@@ -26,7 +26,7 @@
 
 import { Stage } from 'react-konva';
 import type Konva from 'konva';
-import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings } from '@tmc/core';
+import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline } from '@tmc/core';
 import { CanvasElements } from './CanvasElements';
 
 export interface CanvasAdapterProps {
@@ -112,6 +112,7 @@ export interface CanvasAdapterProps {
   previousStepElements?: BoardElement[];
   /** Players joined by the team shape in this step. */
   stepOutline?: readonly string[];
+  stepOutlines?: readonly PlayerOutline[];
   autoFacing: boolean;
 }
 
@@ -173,6 +174,7 @@ export function CanvasAdapter(props: CanvasAdapterProps) {
     nextStepElements,
     previousStepElements,
     stepOutline,
+    stepOutlines,
     autoFacing,
   } = props;
 
@@ -230,6 +232,7 @@ export function CanvasAdapter(props: CanvasAdapterProps) {
         nextStepElements={nextStepElements}
         previousStepElements={previousStepElements}
         stepOutline={stepOutline}
+        stepOutlines={stepOutlines}
         autoFacing={autoFacing}
         onElementSelect={onElementSelect}
         onElementDragEnd={onElementDragEnd}

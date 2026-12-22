@@ -12,6 +12,7 @@ import {
   isArrowElement,
   isBallElement,
   isPlayerElement,
+  isTextElement,
   isZoneElement,
   positionAlongPath,
   standingDirection,
@@ -20,7 +21,7 @@ import {
   turnTowards,
   watchedBall,
 } from '@tmc/core';
-import type { BoardElement, PlayerElement, PlayerOrientationSettings } from '@tmc/core';
+import type { BoardElement, PlayerElement, PlayerOrientationSettings, TextElement } from '@tmc/core';
 import { ballCarrier } from '../store/slices/elementDrag';
 
 type Point = { x: number; y: number };
@@ -175,6 +176,37 @@ export function arrivingElements<T extends { id: string }>(current: readonly T[]
   return next.filter((e) => !currentIds.has(e.id));
 }
 
+/** A bubble goes with its player, leaves late and appears just before the next step. */
+function bubbleMotion(
+  bubble: TextElement,
+  stays: boolean,
+  continues: boolean,
+  current: readonly BoardElement[],
+  next: readonly BoardElement[] | null,
+): (progress01: number) => { x: number; y: number; opacity: number } {
+  const arrival = next?.find((e) => e.id === bubble.id);
+  const player = (stays ? current : next ?? []).find((e) => e.id === bubble.anchorId);
+  const runner = current.find((e) => e.id === bubble.anchorId);
+  const run = runner && isPlayerElement(runner) ? elementMotion(runner, current, next) : undefined;
+  return (t) => {
+    const opacity = !continues ? 1 - Math.min(1, t / 0.6) : stays ? 1 : Math.max(0, Math.min(1, (t - 0.7) / 0.3));
+    if (stays && arrival && isTextElement(arrival)) {
+      return {
+        x: (arrival.position.x - bubble.position.x) * t,
+        y: (arrival.position.y - bubble.position.y) * t,
+        opacity,
+      };
+    }
+    if (!run || !runner || !player || !hasPosition(runner) || !hasPosition(player)) return { x: 0, y: 0, opacity };
+    const moved = run(t);
+    return {
+      x: runner.position.x + moved.x - player.position.x,
+      y: runner.position.y + moved.y - player.position.y,
+      opacity,
+    };
+  };
+}
+
 /**
  * How far an element is from its place in the current step, and how visible,
  * for any progress. Zones and arrows only fade: they are drawn at their
@@ -188,6 +220,7 @@ export function elementMotion(
   const { id } = element;
   const stays = current.some((e) => e.id === id);
   const continues = !next || next.some((e) => e.id === id);
+  if (isTextElement(element) && element.bubble) return bubbleMotion(element, stays, continues, current, next);
   const opacityAt = (t: number) => (!continues ? 1 - t : stays ? 1 : t);
   if (!next || !stays || !continues || !hasPosition(element) || isZoneElement(element)) {
     return (t) => ({ x: 0, y: 0, opacity: opacityAt(t) });

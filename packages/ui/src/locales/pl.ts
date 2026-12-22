@@ -253,7 +253,7 @@ export const pl: Dictionary = {
         "q3": "Czy muszę coś pobierać?",
         "a3": "Nie. TMC Studio działa w przeglądarce na iPadzie, komputerze i telefonie: Safari, Chrome, Firefox i Edge. Otwierasz i rysujesz.",
         "q4": "Jakie formaty eksportu są dostępne?",
-        "a4": "Gość i Free zapisują animację jako wideo MP4 ze znakiem TMC Studio oraz obrazy PNG i JPG. Pro usuwa znak z wideo i dodaje GIF, PDF planszy oraz osobne PDF-y ćwiczeń i konspektów treningowych. Jeśli przeglądarka nie obsługuje MP4, dostaniesz WebM lub GIF.",
+        "a4": "Gość i Free zapisują animację jako wideo MP4 i pojedyncze ujęcia ze znakiem TMC Studio oraz obrazy tablicy PNG i JPG. Pro usuwa znak z wideo i ujęć i dodaje GIF, PDF planszy oraz osobne PDF-y ćwiczeń i konspektów treningowych. Jeśli przeglądarka nie obsługuje MP4, dostaniesz WebM lub GIF.",
         "q5": "Jak działa rozliczenie Pro?",
         "a5": "Pro kosztuje 29 zł miesięcznie lub 290 zł rocznie (dwa miesiące gratis). Anulujesz w każdej chwili, a dostęp trwa do końca opłaconego okresu. Ceny dla klientów z UE zawierają VAT.",
         "q6": "Czy cały sztab może używać Team?",
@@ -277,6 +277,20 @@ export const pl: Dictionary = {
     }
 },
   changelog: { title: 'Co nowego', description: 'Czytelna historia tego, jak rozwijamy TMC Studio razem ze społecznością trenerów.', current: 'Aktualna wersja produktu: {{version}}', latest: 'Najnowsza', sections: { new: 'Nowości', improved: 'Usprawnienia', fixed: 'Naprawione' }, releases: {
+    v018: {
+      title: 'Pokaż, na co mają patrzeć',
+      summary: 'Rozjaśniasz ważny fragment boiska, łączysz zawodników obrysem i dodajesz im słowa. Każdy ruch może pokazywać co innego.',
+      area: 'Obszar: wybrany fragment boiska jest jasny, a reszta przygasa. Działa też w pokazie 2,5D i na wideo.',
+      outlines: 'Kilka obrysów naraz, między zawodnikami, których wybierzesz, każdy w swoim kolorze.',
+      bubbles: 'Napisy na boisku, dymki i myśli zawodników oraz „Detal”, który podświetla jednego zawodnika i podpisuje, na co zwrócić uwagę.',
+      picture: 'Zapisz obraz: dowolny moment animacji jako zdjęcie, z góry albo w 2,5D.',
+      ball: 'Jednym dotknięciem ustawisz wszystkich zawodników przodem do piłki, a kopia zawodnika pojawia się tuż obok.',
+      runs: 'Narysowany bieg zachowuje skos, łuk i zygzak. Poprawisz go punktami na torze albo wyprostujesz.',
+      visionStep: 'Pole widzenia włączasz osobno w każdym ruchu albo od razu we wszystkich.',
+      focus: 'Focus ma równy pasek przycisków, stan zapisu, zapisanych zawodników drużyny i przycisk „Nowa animacja”.',
+      triangle: 'Wierzchołek trójkąta zawsze pokazuje przód zawodnika, także w 2,5D.',
+      contrast: 'Dolny pasek zwykłego widoku nie nachodzi na boisko, a ikony i nazwy kroków są czytelne.',
+    },
     v017: {
       title: 'Animacje, które pokażesz drużynie',
       summary: 'Ustawiasz zawodników, przeciągasz ich i masz animację. Możesz ją odtworzyć na cały ekran w perspektywie boiska albo wysłać zawodnikom jako wideo.',
@@ -1118,6 +1132,7 @@ export const pl: Dictionary = {
     },
   },
   focusSettings: { rotate: 'Obróć boisko', more: 'Więcej', pitch: 'Boisko', motion: 'Reżyseria', follow: 'Śledzenie piłki', warning: 'Usunąć krok {{number}}? Tej czynności nie można cofnąć.', remove: 'Usuń krok' },
+  effects: { open: 'Efekty', area: 'Obszar', areaHint: 'Rozjaśnia wybrany obszar, a resztę przyciemnia w tym kroku', text: 'Tekst', textHint: 'Co ma być napisane?', note: 'Napis', speech: 'Dymek', thought: 'Myśl', detail: 'Detal', editText: 'Zmień tekst', tapPlayer: 'Dotknij zawodnika', tapPlayers: 'Dotykaj zawodników', cancel: 'Anuluj', team: 'Cała drużyna', choosePlayers: 'Wybierz zawodników', outline: 'Obrys {{number}}', removeOutline: 'Usuń obrys', color: 'Kolor obrysu' },
   motionBar: { allSteps: 'Wzrok we wszystkich krokach', effects: 'Co widać w tym kroku', left: 'Do lewej', center: 'Na środku', right: 'Do prawej', captionPlace: 'Miejsce podpisu', captionColor: 'Kolor podpisu', separate: 'Wzrok osobno', separateHint: 'Obracaj wzrok bez obracania ciała', label: 'Animacja', add: 'Ruch', arms: 'Ręce', vision: 'Wzrok', outline: 'Obrys', outlineHint: 'Obrys drużyny w tym ruchu', caption: 'Podpis', captionHint: 'Co mają zapamiętać zawodnicy?', done: 'Gotowe' },
   zoneTools: {
     label: 'Ustawienia strefy',
@@ -1128,7 +1143,7 @@ export const pl: Dictionary = {
     locked: 'Odblokuj strefę, aby zmienić kolor lub przezroczystość',
     close: 'Zamknij ustawienia strefy',
   },
-  show: { label: 'Pokaz animacji', open: 'Pokaz 2,5D', again: 'Jeszcze raz', close: 'Zamknij pokaz', save: 'Zapisz wideo', saving: 'Zapisuję {{percent}}%', share: 'Udostępnij wideo', downloaded: 'Pobrano', failed: 'Nie udało się zapisać wideo. Spróbuj jeszcze raz.' },
+  show: { picture: 'Zapisz obraz', pictureFailed: 'Nie udało się zapisać obrazu. Spróbuj jeszcze raz.', flat: 'Z góry', tilted: 'W 2,5D', label: 'Pokaz animacji', open: 'Pokaz 2,5D', again: 'Jeszcze raz', close: 'Zamknij pokaz', save: 'Zapisz wideo', saving: 'Zapisuję {{percent}}%', share: 'Udostępnij wideo', downloaded: 'Pobrano', failed: 'Nie udało się zapisać wideo. Spróbuj jeszcze raz.' },
   bottomSteps: {
     previous: 'Poprzedni krok (←)',
     play: 'Odtwórz',

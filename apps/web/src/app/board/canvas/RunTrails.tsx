@@ -6,6 +6,7 @@
 import { Line, Shape } from 'react-konva';
 import { isPlayerElement, type BoardElement } from '@tmc/core';
 import { hullOf } from '../../../stage/framing';
+import { dimAround, dimmings } from '../../../stage/spotlight';
 import { runsInto, shorten } from '../../../utils/runTrails';
 
 /** Room left before the element, so the arrow head stays visible. */
@@ -56,21 +57,35 @@ export function RunTrails({ previous, current }: { previous: BoardElement[]; cur
   );
 }
 
-/** The shape of the team in this step, as in the 2.5D show. */
-export function TeamOutline({ ids, elements }: { ids: readonly string[]; elements: BoardElement[] }) {
+/** A shape between players, as in the 2.5D show. */
+export function TeamOutline({ ids, elements, color }: { ids: readonly string[]; elements: BoardElement[]; color?: string }) {
   const places = elements.filter(isPlayerElement).filter((p) => ids.includes(p.id)).map((p) => p.position);
   if (places.length < 2) return null;
-  const hull = places.length === 2 ? places : hullOf(places);
+  const points = (places.length === 2 ? places : hullOf(places)).flatMap((p) => [p.x, p.y]);
   return (
-    <Line
-      name="team-outline"
-      points={hull.flatMap((p) => [p.x, p.y])}
-      closed
-      fill="rgba(117,239,208,0.2)"
-      stroke="#ffffff"
-      strokeWidth={3}
-      lineJoin="round"
-      listening={false}
-    />
+    <>
+      <Line points={points} closed fill={color ?? '#75efd0'} opacity={0.2} listening={false} />
+      <Line name="team-outline" points={points} closed stroke={color ?? '#ffffff'} strokeWidth={3} lineJoin="round" listening={false} />
+    </>
+  );
+}
+
+/** The space around the pitch gets dark, too, however far the board is zoomed out. */
+const BEYOND = 5000;
+
+/** Darkens the board around the bright areas of this step. */
+export function Dimmed({ elements, next, progress, width, height }: {
+  elements: BoardElement[];
+  next: BoardElement[] | null;
+  progress: number;
+  width: number;
+  height: number;
+}) {
+  const passes = dimmings(elements, next, progress, 1 - Math.min(1, progress / 0.6), Math.max(0, (progress - 0.7) / 0.3));
+  if (passes.length === 0) return null;
+  return (
+    <Shape name="dimmed" listening={false} sceneFunc={(context) => {
+      for (const { areas, strength } of passes) dimAround(context._context, areas, { x: -BEYOND, y: -BEYOND, width: width + 2 * BEYOND, height: height + 2 * BEYOND }, strength);
+    }} />
   );
 }

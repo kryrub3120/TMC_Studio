@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { isDefaultStepName, isPlayerElement } from '@tmc/core';
+import { isDefaultStepName, isPlayerElement, isTextElement, isZoneElement, type Position } from '@tmc/core';
 import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { usePlaybackStore } from '../../store/usePlaybackStore';
@@ -12,13 +12,17 @@ import { useUIStore } from '../../store/useUIStore';
 import { CaptionForm } from './CaptionForm';
 import { openCaptionEditor } from './captionEditor';
 import { confirmRemoveMove } from './removeMove';
+import { nextOutlineColor, useEffectPanel } from './effectPanel';
+import { teamOf } from './pickPlayer';
 import { showsVision } from '../../store/slices/stepVision';
 
 const ICONS = {
   arms: 'M12 8.5a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4M3 9.5q3 5 9 5t9-5M12 14.5V21',
   vision: 'M2.5 12Q12 0 21.5 12 12 24 2.5 12M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6',
   outline: 'M12 4 20 10 17 19 6 18 4 9ZM12 4h.01M20 10h.01M17 19h.01M6 18h.01M4 9h.01',
-  caption: 'M5 7V5h14v2M12 5v14M9.5 19h5',
+  caption: 'M3 5h18v14H3zM6.5 15.5h11',
+  area: 'M8 8h8v8H8zM3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4',
+  text: 'M4 4h16v11h-8l-5 5v-5H4zM8 8h8M8 11.5h5',
 };
 
 function EffectIcon({ name }: { name: keyof typeof ICONS }) {
@@ -61,7 +65,25 @@ export function VisionScope() {
   );
 }
 
-export function MotionBar({ dismissTools }: { dismissTools: () => void }) {
+/** Opens the effects from the bottom bar of the board. */
+export function EffectsButton() {
+  const { t } = useTranslation();
+  const { isBarOpen, toggleBar } = useEffectPanel();
+  return (
+    <button type="button" data-testid="open-effects" aria-pressed={isBarOpen} onClick={toggleBar}
+      className="mr-1 h-7 whitespace-nowrap rounded-md px-2.5 text-xs font-semibold text-text hover:bg-surface2 aria-pressed:bg-accent aria-pressed:text-slate-950 [@media(pointer:coarse)]:h-11">
+      {t('effects.open')}
+    </button>
+  );
+}
+
+export function MotionBar({ dismissTools, center, effectsOnly = false }: {
+  dismissTools: () => void;
+  /** The middle of what is on the screen, on the board. */
+  center: Position;
+  /** Without playback and moves, where the board has its own bar for them. */
+  effectsOnly?: boolean;
+}) {
   const { t } = useTranslation();
   const isPlaying = useUIStore((s) => s.isPlaying);
   const steps = useBoardStore((s) => s.document.steps);
@@ -91,12 +113,20 @@ export function MotionBar({ dismissTools }: { dismissTools: () => void }) {
     if (text !== caption) board.renameStep(index, text);
     setDraft(null);
   };
+  const { panel, open: openPanel } = useEffectPanel();
+  const outlined = !!step?.outline?.length || !!step?.outlines?.length;
   const toggleOutline = () => {
-    const team = (chosen.length > 1 ? chosen : players.filter((p) => p.team === 'home' && !p.isGoalkeeper)).map((p) => p.id);
-    const same = step?.outline?.length === team.length && team.every((id) => step.outline?.includes(id));
-    // Another choice of players changes the shape; the same one, or none, takes it away.
-    board.setStepOutline(step?.outline?.length && (chosen.length < 2 || same) ? [] : team);
+    if (panel?.kind === 'outline') return openPanel(null);
+    // A formation stays selected after it is placed; that is the team, not a choice of players.
+    const wholeTeam = teamOf(elements).every((id) => selectedIds.includes(id));
+    if (chosen.length > 1 && !wholeTeam) {
+      const outlines = step?.outlines ?? [];
+      board.setStepOutlines([...outlines, { players: chosen.map((p) => p.id), color: nextOutlineColor(outlines) }]);
+    } else if (!outlined) board.setStepOutline(teamOf(elements));
+    openPanel({ kind: 'outline', active: null });
   };
+  const spotlit = elements.some((e) => isZoneElement(e) && e.spotlight);
+  const texts = elements.some((e) => isTextElement(e) && e.bubble);
 
   const stopAnd = (action: () => void) => () => {
     dismissTools();
@@ -112,7 +142,7 @@ export function MotionBar({ dismissTools }: { dismissTools: () => void }) {
 
   return (
     <>
-    <div className="coach-pill coach-group" data-testid="focus-motion" role="group" aria-label={t('motionBar.label')}>
+    {!effectsOnly && <div className="coach-pill coach-group" data-testid="focus-motion" role="group" aria-label={t('motionBar.label')}>
       <button type="button" className="coach-play" data-testid="motion-play" disabled={steps.length < 2}
         aria-label={t('bottomSteps.play')}
         onClick={stopAnd(() => { board.clearSelection(); usePlaybackStore.getState().setShowOpen(true); })}>
@@ -136,7 +166,7 @@ export function MotionBar({ dismissTools }: { dismissTools: () => void }) {
           {t('motionBar.add')} <b aria-hidden="true">+</b>
         </button>
       </div>
-    </div>
+    </div>}
     <div className="coach-pill coach-group" data-testid="focus-effects" role="group" aria-label={t('motionBar.effects')}>
       <button type="button" className="coach-tile" data-testid="motion-arms" aria-pressed={arms}
         onClick={() => board.updatePlayerOrientationSettings(
@@ -150,10 +180,20 @@ export function MotionBar({ dismissTools }: { dismissTools: () => void }) {
         <EffectIcon name="vision" />
         {t('motionBar.vision')}
       </button>
-      <button type="button" className="coach-tile" data-testid="motion-outline" aria-pressed={!!step?.outline?.length} title={t('motionBar.outlineHint')}
+      <button type="button" className="coach-tile" data-testid="motion-outline" aria-pressed={outlined} aria-expanded={panel?.kind === 'outline'} title={t('motionBar.outlineHint')}
         disabled={players.length < 2} onClick={stopAnd(toggleOutline)}>
         <EffectIcon name="outline" />
         {t('motionBar.outline')}
+      </button>
+      <button type="button" className="coach-tile" data-testid="motion-area" aria-pressed={spotlit} title={t('effects.areaHint')}
+        onClick={stopAnd(() => { openPanel(null); if (spotlit) board.removeSpotlights(); else board.addSpotlight(center); })}>
+        <EffectIcon name="area" />
+        {t('effects.area')}
+      </button>
+      <button type="button" className="coach-tile" data-testid="motion-text" aria-pressed={texts} aria-expanded={panel?.kind === 'text'}
+        onClick={stopAnd(() => openPanel(panel?.kind === 'text' ? null : { kind: 'text', bubble: null }))}>
+        <EffectIcon name="text" />
+        {t('effects.text')}
       </button>
       <button type="button" className="coach-tile" data-testid="motion-caption" aria-pressed={caption !== ''} onClick={stopAnd(editCaption)}>
         <EffectIcon name="caption" />

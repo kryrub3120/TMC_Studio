@@ -2,7 +2,7 @@
 
 **Version:** 1.2.0 (of this document)  
 **Created:** 2026-06-13  
-**Updated:** 2026-12-22 (0.17.0 release)
+**Updated:** 2026-12-22 (0.18.0 release)
 **Status:** Active Policy  
 **Applies to:** Web, Mobile (iOS/Android), Desktop (macOS/Windows/Linux)
 
@@ -42,7 +42,8 @@ MAJOR.MINOR.PATCH+PRE_RELEASE
 | `0.2.0` | Feature expansion | Animation system, export |
 | `0.3.0` | New capabilities | Cloud sync, auth |
 | `0.4.0` | Polish + onboarding | Tutorial, help sidebar |
-| `0.17.0` | Current version | Quick animations, 2.5D show and video export |
+| `0.18.0` | Current version | Highlights, outlines, player bubbles and still pictures |
+| `0.17.0` | Feature release | Quick animations, 2.5D show and video export |
 | `0.16.0` | Feature release | Tablet and touch editing |
 | `0.15.0` | Feature release | Drills and plans from the content libraries |
 | `0.14.0` | Feature release | Save integrity, step duplicate and reorder |
@@ -154,13 +155,13 @@ All TMC Studio packages **share the same product version** (SemVer `0.x.y`), loc
 
 | Package | Current Version | Policy |
 |---------|----------------|--------|
-| `@tmc/web` | `0.17.0` | Leading version — source of truth |
-| `@tmc/core` | `0.17.0` | Locked to web version |
-| `@tmc/ui` | `0.17.0` | Locked to web version |
-| `@tmc/board` | `0.17.0` | Locked to web version |
-| `@tmc/presets` | `0.17.0` | Locked to web version |
+| `@tmc/web` | `0.18.0` | Leading version — source of truth |
+| `@tmc/core` | `0.18.0` | Locked to web version |
+| `@tmc/ui` | `0.18.0` | Locked to web version |
+| `@tmc/board` | `0.18.0` | Locked to web version |
+| `@tmc/presets` | `0.18.0` | Locked to web version |
 | `@tmc/board-svg` | `0.1.0` | Private, not bumped (server-side SVG export, released with the app that uses it) |
-| `tmc-studio` (root) | `0.17.0` | Workspace metadata only |
+| `tmc-studio` (root) | `0.18.0` | Workspace metadata only |
 
 **Exception:** If a package is publicly published to npm, it needs independent SemVer. Currently all packages are `"private": true`.
 

@@ -251,7 +251,7 @@ export const en = {
         "q3": "Do I need to download anything?",
         "a3": "No. TMC Studio works in the browser on an iPad, computer and phone: Safari, Chrome, Firefox and Edge. Just open it and draw.",
         "q4": "What formats can I export?",
-        "a4": "Guest and Free save the animation as an MP4 video with the TMC Studio mark, plus PNG and JPG images. Pro removes the mark from the video and adds GIF, board PDF, and separate PDFs of drills and session plans. If your browser cannot make MP4, you get WebM or GIF.",
+        "a4": "Guest and Free save the animation as an MP4 video and single shots with the TMC Studio mark, plus PNG and JPG images of the board. Pro removes the mark from the video and the shots and adds GIF, board PDF, and separate PDFs of drills and session plans. If your browser cannot make MP4, you get WebM or GIF.",
         "q5": "How does Pro billing work?",
         "a5": "Pro is $9/month or $90/year (save 17%). You can cancel anytime — access continues until the end of the billing period. All prices include VAT for EU customers.",
         "q6": "Can my whole staff use Team?",
@@ -275,6 +275,20 @@ export const en = {
     }
 },
   changelog: { title: 'What’s new', description: 'A clear history of how we improve TMC Studio together with the coaching community.', current: 'Current product version: {{version}}', latest: 'Latest', sections: { new: 'New', improved: 'Improved', fixed: 'Fixed' }, releases: {
+    v018: {
+      title: 'Show them where to look',
+      summary: 'Light up the part of the pitch that matters, join players with an outline and give them words. Every move can show something different.',
+      area: 'Area: a chosen part of the pitch stays bright while the rest dims. It works in the 2.5D show and in videos, too.',
+      outlines: 'Several outlines at once, between the players you choose, each in its own colour.',
+      bubbles: 'Notes on the pitch, speech and thought bubbles for players, and “Detail”, which lights up one player and says what to notice.',
+      picture: 'Save image: any moment of the animation as a picture, from above or in 2.5D.',
+      ball: 'Turn every player towards the ball with one tap, and get a copy of a player right beside the original.',
+      runs: 'A drawn run keeps its diagonal, curve or zigzag. Correct it with points on the path or make it straight.',
+      visionStep: 'Turn on the field of vision in one move only, or in all of them at once.',
+      focus: 'Focus has an even row of buttons, the save status, your saved squad and a “New animation” button.',
+      triangle: 'The tip of a triangle always shows the front of the player, in 2.5D as well.',
+      contrast: 'The bottom bar outside Focus no longer covers the pitch, and icons and step names are easy to read.',
+    },
     v017: {
       title: 'Animations to show your team',
       summary: 'Place your players, drag them, and you have an animation. Play it full screen with a perspective view of the pitch or send it to your players as a video.',
@@ -1314,6 +1328,7 @@ export const en = {
     },
   },
   focusSettings: { rotate: 'Turn the pitch', more: 'More', pitch: 'Pitch', motion: 'Playback', follow: 'Face the ball', warning: 'Delete step {{number}}? This cannot be undone.', remove: 'Delete step' },
+  effects: { open: 'Effects', area: 'Area', areaHint: 'Lights up a chosen area and dims the rest in this step', text: 'Text', textHint: 'What should it say?', note: 'Note', speech: 'Speech', thought: 'Thought', detail: 'Detail', editText: 'Edit text', tapPlayer: 'Tap a player', tapPlayers: 'Tap the players', cancel: 'Cancel', team: 'Whole team', choosePlayers: 'Choose players', outline: 'Outline {{number}}', removeOutline: 'Remove outline', color: 'Outline color' },
   motionBar: { allSteps: 'Vision in all steps', effects: 'Shown in this step', left: 'Left', center: 'Centre', right: 'Right', captionPlace: 'Caption position', captionColor: 'Caption colour', separate: 'Vision apart', separateHint: 'Turn the vision without turning the body', label: 'Animation', add: 'Move', arms: 'Arms', vision: 'Vision', outline: 'Shape', outlineHint: 'Team shape in this move', caption: 'Caption', captionHint: 'What should the players remember?', done: 'Done' },
   zoneTools: {
     label: 'Zone options',
@@ -1324,7 +1339,7 @@ export const en = {
     locked: 'Unlock the zone to change its fill or opacity',
     close: 'Close zone options',
   },
-  show: { label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', save: 'Save video', saving: 'Saving {{percent}}%', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
+  show: { picture: 'Save image', pictureFailed: 'The image could not be saved. Try again.', flat: 'From above', tilted: 'In 2.5D', label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', save: 'Save video', saving: 'Saving {{percent}}%', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
   bottomSteps: {
     previous: 'Previous Step (←)',
     play: 'Play',

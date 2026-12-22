@@ -1,0 +1,29 @@
+/** Which effect the coach is setting up in Focus: shapes between players, or a text. */
+
+import { create } from 'zustand';
+import type { BubbleKind } from '@tmc/core';
+
+export type EffectPanel =
+  | { kind: 'outline'; /** Shape whose players are being tapped. */ active: number | null }
+  | { kind: 'text'; /** Bubble that waits for its player. */ bubble: Exclude<BubbleKind, 'note'> | null };
+
+interface EffectPanelState {
+  panel: EffectPanel | null;
+  open: (panel: EffectPanel | null) => void;
+  /** The effects are open over the board outside the touch Focus, e.g. on a computer. */
+  isBarOpen: boolean;
+  toggleBar: () => void;
+}
+
+export const useEffectPanel = create<EffectPanelState>((set) => ({
+  panel: null,
+  open: (panel) => set({ panel }),
+  isBarOpen: false,
+  toggleBar: () => set((s) => ({ isBarOpen: !s.isBarOpen, panel: null })),
+}));
+
+export const OUTLINE_COLORS = ['#ffe45c', '#ff7a6b', '#6bb6ff', '#ffffff', '#c79bff'] as const;
+
+/** A colour that is not on the board yet, as long as there is one. */
+export const nextOutlineColor = (outlines: readonly { color: string }[]): string =>
+  OUTLINE_COLORS.find((color) => outlines.every((o) => o.color !== color)) ?? OUTLINE_COLORS[outlines.length % OUTLINE_COLORS.length];

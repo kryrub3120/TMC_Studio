@@ -10,6 +10,7 @@ export type { PlayerNodeProps, TeamColors } from './PlayerNode.js';
 
 export { BallNode, BALL_ART_NODE, ballRimWidth } from './BallNode.js';
 export { drawBall } from './drawBall.js';
+export { drawPointer } from './drawPointer.js';
 export type { BallLook } from './drawBall.js';
 export type { BallNodeProps } from './BallNode.js';
 

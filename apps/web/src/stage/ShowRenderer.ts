@@ -4,10 +4,12 @@
  * depends only on the time, never on the frame before.
  */
 
-import { ballRimWidth, drawBall, pitchGoals, playerColors, type PitchGoal, type TeamColors } from '@tmc/board';
+import { ballRimWidth, drawBall, drawPointer, pitchGoals, playerColors, type PitchGoal, type TeamColors } from '@tmc/board';
 import {
   armShape,
   ballSpin,
+  belongsToOneStep,
+  bubblePointer,
   hasPosition,
   isArrowElement,
   isBallElement,
@@ -23,9 +25,11 @@ import {
   type PitchConfig,
   type PitchSettings,
   type PlayerElement,
+  type PlayerOutline,
   type PlayerOrientationSettings,
   type Position,
   type TeamSettings,
+  type TextElement,
   type ZoneElement,
 } from '@tmc/core';
 import {
@@ -45,12 +49,14 @@ import { bestTilt, createCamera, isTurned, type Camera, type Frame, type ScreenP
 import { drawMark } from './drawMark';
 import { fillTall, frameOf, hullOf } from './framing';
 import type { StageAssets } from './StageSource';
+import { dimAround, dimmings, zonePoints } from './spotlight';
 import { buildTimeline, INTRO_MS, type Moment, type Timeline } from './timeline';
 
 export interface ShowStep {
   elements: BoardElement[];
   title?: string;
   outline?: readonly string[];
+  outlines?: readonly PlayerOutline[];
 }
 
 export interface Show {
@@ -65,6 +71,13 @@ export interface Show {
   captionStyle?: CaptionStyle;
   /** The TMC Studio mark in the corner. */
   mark: boolean;
+}
+
+interface DrawOptions {
+  /** Tilt the camera in the first moments. */
+  intro?: boolean;
+  /** Seen from straight above, as on the board. */
+  flat?: boolean;
 }
 
 interface Actor {
@@ -86,6 +99,9 @@ const GOAL_HEIGHT = 0.34;
 const FONT = 'Inter, system-ui, sans-serif';
 const TITLE_FONT = 'Anton, Impact, "Arial Narrow", sans-serif';
 const TRAIL_MS = 0.2;
+const TEAM_OUTLINE = { stroke: '#ffffff', fill: '#75efd0' };
+/** Bubbles stay readable on a small screen, where the board itself gets small. */
+const MIN_BUBBLE_TEXT = 13;
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 
@@ -131,7 +147,11 @@ export class ShowRenderer {
     this.frame = this.exercise;
     this.goals = pitchGoals(pitchConfig, pitchSettings);
     this.timeline = buildTimeline(
-      steps.map((step) => ({ elements: step.elements, emphasized: !!step.title || !!step.outline?.length })),
+      steps.map((step) => ({
+        elements: step.elements,
+        emphasized: !!step.title || !!step.outline?.length || !!step.outlines?.length || step.elements.some(belongsToOneStep),
+        letters: step.elements.reduce((sum, e) => sum + (isTextElement(e) && e.bubble ? e.content.length : 0), 0),
+      })),
       show.stepDuration,
     );
     this.actors = steps.map(({ elements }, i) => {
@@ -167,16 +187,16 @@ export class ShowRenderer {
     this.markings.clear();
   }
 
-  draw(ctx: CanvasRenderingContext2D, ms: number, { intro = true }: { intro?: boolean } = {}): Moment {
+  draw(ctx: CanvasRenderingContext2D, ms: number, { intro = true, flat = false }: DrawOptions = {}): Moment {
     const moment = this.timeline.at(ms);
     const { width, height, ratio } = this;
-    const arrival = intro ? easeInOutCubic(clamp01(ms / INTRO_MS)) : 1;
+    const arrival = flat ? 0 : intro ? easeInOutCubic(clamp01(ms / INTRO_MS)) : 1;
     const tilt = this.tilt * arrival;
     if (!this.camera || this.camera.tilt !== tilt || !this.ground) {
       this.camera = createCamera({ frame: this.frame, width, height, tilt, turned: this.turned });
       this.forgetGround();
     }
-    const moving = arrival < 1;
+    const moving = !flat && arrival < 1;
     this.ground ??= this.warpGround(moving);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -188,8 +208,8 @@ export class ShowRenderer {
     const actors = this.actors[index];
     const next = this.show.steps[index + 1]?.elements ?? null;
     for (const actor of actors) if (isZoneElement(actor.element)) this.drawZone(ctx, actor, next, progress);
-    this.drawOutline(ctx, index, index, progress, moment.emphasis);
-    if (next) this.drawOutline(ctx, index + 1, index, progress, moment.nextEmphasis);
+    this.drawOutlines(ctx, index, index, progress, moment.emphasis);
+    if (next) this.drawOutlines(ctx, index + 1, index, progress, moment.nextEmphasis);
     if (moment.time > 0) this.drawTrails(ctx, actors, moment.time);
 
     const standing: { y: number; draw: () => void }[] = [];
@@ -217,7 +237,8 @@ export class ShowRenderer {
       } else {
         const look = actor.reshapes ? interpolateLook(element, next, progress) : element;
         const draw = () => this.drawSprite(ctx, element, look, at, moved.opacity);
-        if (isTextElement(element)) above.push(draw);
+        if (isTextElement(element) && element.bubble) above.push(() => this.drawBubble(ctx, element, at, moment, actors));
+        else if (isTextElement(element)) above.push(draw);
         else standing.push({ y: at.y, draw });
       }
     }
@@ -227,6 +248,10 @@ export class ShowRenderer {
     }
     vision.forEach((draw) => draw());
     standing.sort((a, b) => a.y - b.y).forEach(({ draw }) => draw());
+    for (const { areas, strength } of dimmings(this.show.steps[index].elements, next, progress, moment.emphasis, moment.nextEmphasis)) {
+      const seen = areas.map((area) => area.map((p) => this.camera.project(p.x, p.y)));
+      dimAround(ctx, seen, { x: 0, y: 0, width, height }, strength);
+    }
     above.forEach((draw) => draw());
 
     this.drawTitles(ctx, moment);
@@ -409,18 +434,7 @@ export class ShowRenderer {
       ...interpolateZone(next, element.id, element.position, element.width, element.height, progress),
     };
     const { position: { x, y }, width, height } = zone;
-    let points: Position[];
-    if (zone.shape === 'polygon' && zone.points?.length) {
-      points = [];
-      for (let i = 0; i + 1 < zone.points.length; i += 2) points.push({ x: x + zone.points[i], y: y + zone.points[i + 1] });
-    } else if (zone.shape === 'ellipse') {
-      points = Array.from({ length: 48 }, (_, i) => {
-        const a = (i / 48) * Math.PI * 2;
-        return { x: x + (width / 2) * (1 + Math.cos(a)), y: y + (height / 2) * (1 + Math.sin(a)) };
-      });
-    } else {
-      points = [{ x, y }, { x: x + width, y }, { x: x + width, y: y + height }, { x, y: y + height }];
-    }
+    const points = zonePoints(zone);
     ctx.save();
     this.trace(ctx, points, true);
     ctx.globalAlpha = opacity * zone.opacity;
@@ -438,10 +452,22 @@ export class ShowRenderer {
     ctx.restore();
   }
 
-  /** The shape of the team in step `step`, following the players in the move from step `index`. */
-  private drawOutline(ctx: CanvasRenderingContext2D, step: number, index: number, progress: number, visible: number): void {
-    const ids = this.show.steps[step]?.outline;
-    if (!ids?.length || visible <= 0) return;
+  /** The shapes of step `step`, following the players in the move from step `index`. */
+  private drawOutlines(ctx: CanvasRenderingContext2D, step: number, index: number, progress: number, visible: number): void {
+    const { outline, outlines } = this.show.steps[step] ?? {};
+    if (outline) this.drawOutline(ctx, outline, TEAM_OUTLINE, index, progress, visible);
+    for (const { players, color } of outlines ?? []) this.drawOutline(ctx, players, { stroke: color, fill: color }, index, progress, visible);
+  }
+
+  private drawOutline(
+    ctx: CanvasRenderingContext2D,
+    ids: readonly string[],
+    { stroke, fill }: { stroke: string; fill: string },
+    index: number,
+    progress: number,
+    visible: number,
+  ): void {
+    if (visible <= 0) return;
     const places = this.actors[index].flatMap(({ element, motion }) => {
       if (!isPlayerElement(element) || !ids.includes(element.id)) return [];
       const { x, y } = motion(progress);
@@ -455,13 +481,15 @@ export class ShowRenderer {
       return sum + Math.hypot(q.x - p.x, q.y - p.y);
     }, 0);
     ctx.save();
-    ctx.globalAlpha = Math.min(1, visible * 1.4);
+    const alpha = Math.min(1, visible * 1.4);
     this.trace(ctx, hull, true);
-    ctx.fillStyle = 'rgba(117,239,208,0.26)';
+    ctx.globalAlpha = alpha * 0.26;
+    ctx.fillStyle = fill;
     ctx.fill();
+    ctx.globalAlpha = alpha;
     ctx.setLineDash([length * visible, length]);
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = stroke;
     ctx.lineWidth = Math.max(2, 3.2 * corners[0].scale);
     ctx.stroke();
     ctx.restore();
@@ -665,6 +693,51 @@ export class ShowRenderer {
     if (!spin) return null;
     const seen = this.camera.look(spin.x, spin.y);
     return { x: seen.right, y: -seen.away, turn: spin.turn };
+  }
+
+  /** A text that pops up when its step begins, with a pointer to its player. */
+  private drawBubble(ctx: CanvasRenderingContext2D, bubble: TextElement, at: ScreenPoint, moment: Moment, actors: readonly Actor[]): void {
+    const { index, progress, time, emphasis, nextEmphasis } = moment;
+    const { steps } = this.show;
+    const has = (step: number) => !!steps[step]?.elements.some((e) => e.id === bubble.id);
+    const visible = has(index) && has(index + 1) && time > 0 ? 1 : has(index) ? emphasis : nextEmphasis;
+    const sprite = this.assets.sprite(bubble);
+    if (!sprite || visible <= 0.01) return;
+    const scale = Math.max(at.scale, MIN_BUBBLE_TEXT / bubble.fontSize);
+    const anchor = actors.find(({ element }) => element.id === bubble.anchorId);
+    const pop = visible < 1 ? 0.7 + 0.3 * visible + 0.16 * Math.sin(Math.PI * visible) : 1;
+    const width = sprite.width * scale;
+    const height = sprite.height * scale;
+    // Bigger letters must not push the bubble off the picture.
+    const inside = (value: number, size: number, room: number) => Math.max(6, Math.min(room - size - 6, value));
+    const box = {
+      x: inside(at.x + sprite.x * scale, width, this.width),
+      y: inside(at.y + sprite.y * scale, height, this.height),
+      width,
+      height,
+    };
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, visible * 1.5);
+    if (anchor && isPlayerElement(anchor.element) && bubble.bubble) {
+      const moved = anchor.motion(progress);
+      const { position, radius } = anchor.element;
+      const foot = this.camera.project(position.x + moved.x, position.y + moved.y);
+      const size = Math.max((radius ?? PLAYER_RADIUS) * PLAYER_SIZE * foot.scale, 8);
+      const head = { x: foot.x, y: foot.y - size * 0.62 * Math.sin(this.camera.tilt) };
+      if (bubble.bubble === 'detail') {
+        ctx.beginPath();
+        ctx.ellipse(foot.x, foot.y, size * 1.5, size * 1.5 * this.camera.squash, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = bubble.borderColor ?? '#ffe45c';
+        ctx.lineWidth = Math.max(2, size * 0.16);
+        ctx.stroke();
+      }
+      const pointer = bubblePointer(bubble.bubble, box, head, size * (bubble.bubble === 'detail' ? 1.55 : 1.2), scale);
+      if (pointer) drawPointer(ctx, pointer, bubble, scale);
+    }
+    ctx.translate(box.x + width / 2, box.y + height / 2);
+    ctx.scale(pop, pop);
+    ctx.drawImage(sprite.image, -width / 2, -height / 2, width, height);
+    ctx.restore();
   }
 
   private drawSprite(ctx: CanvasRenderingContext2D, element: BoardElement, look: BoardElement, at: ScreenPoint, alpha: number): void {
