@@ -38,6 +38,10 @@ async function openBoard(lang, document, options) {
     localStorage.setItem('tmc-language', language);
     localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'landing' }));
     localStorage.setItem('tmc-ui-settings', JSON.stringify({ state: { tutorialCompleted: true, clubWelcomeSeen: true }, version: 0 }));
+    // The test coach of a local build, on Pro: only this plan saves the 2.5D show.
+    localStorage.setItem('tmc-studio-dev-cloud-user', 'dev-landing');
+    localStorage.setItem('tmc-auth', JSON.stringify({ state: { isInitialized: true, isMockUser: true, isAuthenticated: true, isPro: true, isTeam: false,
+      user: { id: 'dev-landing', email: 'dev-landing@tmcstudio.test', full_name: 'Coach', subscription_tier: 'pro' } }, version: 0 }));
     // Download the file also on a touch screen.
     Object.defineProperty(navigator, 'canShare', { value: undefined });
   }, [document, lang]);
