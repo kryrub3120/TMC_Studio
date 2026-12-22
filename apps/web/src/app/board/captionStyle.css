@@ -1,0 +1,6 @@
+.caption-style { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; }
+.caption-style > div { display: flex; gap: 2px; }
+.caption-style button { display: flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 99px; background: transparent; color: #f8fafc; touch-action: manipulation; }
+.caption-style button[aria-pressed=true] { background: #ffffff2e; }
+.caption-style span { width: 24px; height: 24px; border-radius: 99px; border: 2px solid #0b1425; box-shadow: 0 0 0 1px #ffffff80; }
+.caption-style button[aria-pressed=true] span { box-shadow: 0 0 0 2.5px #f8fafc; }

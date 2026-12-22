@@ -1,7 +1,7 @@
 @import '@fontsource/anton/400.css';
 
-.tmc-show { position: fixed; inset: 0; z-index: var(--z-modal, 1000); background: #0b1220; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.tmc-show > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+.tmc-show { position: fixed; inset: 0; z-index: var(--z-modal, 1000); background: #0b1220; box-shadow: 0 0 0 100vmax #0b1220; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tmc-show > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .tmc-show-bar { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; gap: 10px; padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 14px max(14px, env(safe-area-inset-left)); transition: opacity .25s; pointer-events: none; }
 .tmc-show-bar > div { display: flex; gap: 8px; }
 .tmc-show button { display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 52px; min-height: 52px; padding: 0 16px; border-radius: 99px; border: 1px solid #ffffff38; background: #0b1425eb; color: #f8fafc; font: 700 15px/1 Inter, system-ui, sans-serif; white-space: nowrap; touch-action: manipulation; pointer-events: auto; }
@@ -12,5 +12,8 @@
 .tmc-show[data-state=playing] .tmc-show-bar:focus-within, .tmc-show[data-state=playing] .tmc-show-bar:hover { opacity: 1; }
 .tmc-show[data-state=playing] .tmc-show-bar button:not(:focus-visible) { pointer-events: none; }
 .tmc-show-note { position: absolute; top: 88px; right: 16px; margin: 0; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 14px; background: #7f1d1d; color: #fff; font: 600 15px/1.35 Inter, system-ui, sans-serif; }
+.tmc-show-style { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(max(14px, env(safe-area-inset-top)) + 62px); padding: 4px 6px; border-radius: 28px; border: 1px solid #ffffff38; background: #0b1425eb; }
+.tmc-show .tmc-show-style button { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; }
+.tmc-show .tmc-show-style button[aria-pressed=true] { background: #ffffff2e; }
 @media (max-width: 480px) { .tmc-show button { padding: 0 13px; } }
 @media (prefers-reduced-motion: reduce) { .tmc-show-bar { transition: none; } }

@@ -20,7 +20,7 @@ export interface PitchPanelProps {
 }
 
 /** Mini SVG preview for a board preset */
-function BoardThumb({ id }: { id: string }) {
+export function BoardThumb({ id }: { id: string }) {
   const common = {
     fill: 'none',
     stroke: 'currentColor',

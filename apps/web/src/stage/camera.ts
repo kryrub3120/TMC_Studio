@@ -38,6 +38,8 @@ export interface CameraOptions {
   width: number;
   height: number;
   tilt: number;
+  /** Missing = decided by the shapes of the exercise and the screen. */
+  turned?: boolean;
   /** Free room at the edges of the screen. */
   margin?: { top: number; bottom: number; side: number };
 }
@@ -51,8 +53,7 @@ export function isTurned(frame: Frame, width: number, height: number): boolean {
   return height > width * 1.1 && frame.x1 - frame.x0 > (frame.y1 - frame.y0) * 1.3;
 }
 
-export function createCamera({ frame, width, height, tilt, margin = DEFAULT_MARGIN }: CameraOptions): Camera {
-  const turned = isTurned(frame, width, height);
+export function createCamera({ frame, width, height, tilt, turned = isTurned(frame, width, height), margin = DEFAULT_MARGIN }: CameraOptions): Camera {
   const cx = (frame.x0 + frame.x1) / 2;
   const cy = (frame.y0 + frame.y1) / 2;
   const across = turned ? frame.y1 - frame.y0 : frame.x1 - frame.x0;
@@ -99,9 +100,9 @@ export function createCamera({ frame, width, height, tilt, margin = DEFAULT_MARG
 }
 
 /** The strongest tilt that still fills the screen. */
-export function bestTilt(frame: Frame, width: number, height: number): number {
+export function bestTilt(frame: Frame, width: number, height: number, turned?: boolean): number {
   for (let tilt = MAX_TILT; tilt > MIN_TILT; tilt -= 0.04) {
-    const camera = createCamera({ frame, width, height, tilt });
+    const camera = createCamera({ frame, width, height, tilt, turned });
     const far = camera.project(camera.turned ? frame.x1 : frame.x0, frame.y0);
     const near = camera.project(frame.x0, camera.turned ? frame.y0 : frame.y1);
     if (near.y - far.y >= height * 0.72) return tilt;

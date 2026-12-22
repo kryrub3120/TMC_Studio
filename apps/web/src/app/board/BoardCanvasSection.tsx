@@ -113,7 +113,7 @@ export interface BoardCanvasSectionProps {
   
   // ALT+Drag rotation
   onOrientationPreview: (id: string, orientation: number) => void;
-  onOrientationCommit: (id: string, orientation: number) => void;
+  onOrientationCommit: (id: string, orientation: number, gesture: number[]) => void;
   
   
   // Feature flag

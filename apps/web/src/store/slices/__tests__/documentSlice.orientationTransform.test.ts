@@ -65,7 +65,7 @@ function transformElementForOrientation(
   };
   
   // Transform single element (same logic as documentSlice)
-  const rotationDelta = settings.orientation === 'portrait' ? -90 : 90;
+  const rotationDelta = settings.orientation === 'portrait' ? 90 : -90;
   
   if ('position' in el && el.position && el.type !== 'zone') {
     const next: any = {
@@ -80,8 +80,7 @@ function transformElementForOrientation(
     
     // Unified orientation rule: Apply to ANY element with 'orientation' property
     if ('orientation' in el && el.orientation !== undefined) {
-      const delta = el.type === 'player' ? -rotationDelta : rotationDelta;
-      next.orientation = (el.orientation + delta + 360) % 360;
+      next.orientation = (el.orientation + rotationDelta + 360) % 360;
     }
     
     // Text special case: keep text upright (readable)
@@ -361,7 +360,7 @@ describe('PR-FIX-5: Orientation Transform', () => {
   });
 
   describe('EquipmentElement rotation (unified rule)', () => {
-    it('should rotate cone by -90 degrees when switching to portrait', () => {
+    it('should rotate cone by +90 degrees when switching to portrait', () => {
       const cone: EquipmentElement = {
         id: 'eq1',
         type: 'equipment',
@@ -379,10 +378,10 @@ describe('PR-FIX-5: Orientation Transform', () => {
         { orientation: 'landscape' }
       ) as EquipmentElement;
 
-      expect(result.rotation).toBe(315); // (45 - 90 + 360) % 360 = 315
+      expect(result.rotation).toBe(135);
     });
 
-    it('should rotate mannequin by -90 degrees when switching to portrait', () => {
+    it('should rotate mannequin by +90 degrees when switching to portrait', () => {
       const mannequin: EquipmentElement = {
         id: 'eq2',
         type: 'equipment',
@@ -400,10 +399,10 @@ describe('PR-FIX-5: Orientation Transform', () => {
         { orientation: 'landscape' }
       ) as EquipmentElement;
 
-      expect(result.rotation).toBe(270); // (0 - 90 + 360) % 360 = 270
+      expect(result.rotation).toBe(90);
     });
 
-    it('should rotate goal by +90 degrees when switching to landscape', () => {
+    it('should rotate goal by -90 degrees when switching to landscape', () => {
       const goal: EquipmentElement = {
         id: 'eq3',
         type: 'equipment',
@@ -421,7 +420,7 @@ describe('PR-FIX-5: Orientation Transform', () => {
         { orientation: 'portrait' }
       ) as EquipmentElement;
 
-      expect(result.rotation).toBe(0); // (270 + 90) % 360 = 0
+      expect(result.rotation).toBe(180);
     });
 
     it('should keep equipment rotation within 0-360 range on wrap', () => {
@@ -442,7 +441,7 @@ describe('PR-FIX-5: Orientation Transform', () => {
         { orientation: 'landscape' }
       ) as EquipmentElement;
 
-      expect(result.rotation).toBe(260); // (350 - 90 + 360) % 360 = 260
+      expect(result.rotation).toBe(80); // wraps past 360
       expect(result.rotation).toBeGreaterThanOrEqual(0);
       expect(result.rotation).toBeLessThan(360);
     });
@@ -692,8 +691,8 @@ describe('PR-FIX-5: Orientation Transform', () => {
           { orientation: 'landscape' }
         ) as any;
 
-        // All should get -90 delta
-        const expected = (el.rotation - 90 + 360) % 360;
+        // Turns with the points, a quarter clockwise
+        const expected = (el.rotation + 90) % 360;
         expect(result.rotation).toBe(expected);
       }
     });

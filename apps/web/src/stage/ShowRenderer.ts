@@ -19,6 +19,7 @@ import {
   type BallElement,
   type BallSpin,
   type BoardElement,
+  type CaptionStyle,
   type PitchConfig,
   type PitchSettings,
   type PlayerElement,
@@ -32,15 +33,16 @@ import {
   changesLook,
   elementMotion,
   facingMotion,
+  gazeMotion,
   interpolateLook,
   interpolateZone,
   passMotion,
   type PassMotion,
 } from '../hooks/useAnimationInterpolation';
 import { easeInOutCubic } from '../hooks/useAnimationPlayback';
-import { bestTilt, createCamera, type Camera, type Frame, type ScreenPoint } from './camera';
+import { bestTilt, createCamera, isTurned, type Camera, type Frame, type ScreenPoint } from './camera';
 import { drawMark } from './drawMark';
-import { frameOf, hullOf } from './framing';
+import { fillTall, frameOf, hullOf } from './framing';
 import type { StageAssets } from './StageSource';
 import { buildTimeline, INTRO_MS, type Moment, type Timeline } from './timeline';
 
@@ -59,6 +61,7 @@ export interface Show {
   /** Players without a direction watch the ball and face their run. */
   autoFacing: boolean;
   stepDuration: number;
+  captionStyle?: CaptionStyle;
   /** The TMC Studio mark in the corner. */
   mark: boolean;
 }
@@ -67,6 +70,7 @@ interface Actor {
   element: BoardElement;
   motion: (progress: number) => { x: number; y: number; opacity: number };
   facing?: (progress: number) => number;
+  gaze?: (progress: number) => number;
   pass: PassMotion | null;
   reshapes: boolean;
   colors?: TeamColors;
@@ -107,7 +111,9 @@ function bodyOutline(shape: PlayerElement['shape']): readonly (readonly [number,
 
 export class ShowRenderer {
   readonly timeline: Timeline;
-  private readonly frame: Frame;
+  private readonly exercise: Frame;
+  private frame: Frame;
+  private turned = false;
   private readonly goals: PitchGoal[];
   private readonly actors: Actor[][];
   private width = 0;
@@ -120,13 +126,17 @@ export class ShowRenderer {
   private ground: HTMLCanvasElement | null = null;
   private markings = new Map<number, HTMLCanvasElement>();
   private blend: HTMLCanvasElement | null = null;
+  /** May change while the show is open. */
+  captionStyle?: CaptionStyle;
 
   constructor(
     private readonly show: Show,
     private readonly assets: StageAssets,
   ) {
     const { steps, pitchConfig, pitchSettings, teamSettings, autoFacing } = show;
-    this.frame = frameOf(steps, pitchConfig);
+    this.captionStyle = show.captionStyle;
+    this.exercise = frameOf(steps, pitchConfig);
+    this.frame = this.exercise;
     this.goals = pitchGoals(pitchConfig, pitchSettings);
     this.timeline = buildTimeline(
       steps.map((step) => ({ elements: step.elements, emphasized: !!step.title || !!step.outline?.length })),
@@ -138,6 +148,7 @@ export class ShowRenderer {
         element,
         motion: elementMotion(element, elements, next),
         facing: isPlayerElement(element) ? facingMotion(element, elements, next, autoFacing) : undefined,
+        gaze: isPlayerElement(element) ? gazeMotion(element, next, show.orientation) : undefined,
         pass: passMotion(element, elements, next),
         reshapes: changesLook(element, next),
         colors: isPlayerElement(element) ? playerColors(element, teamSettings) : undefined,
@@ -151,7 +162,10 @@ export class ShowRenderer {
     this.width = width;
     this.height = height;
     this.ratio = ratio;
-    this.tilt = bestTilt(this.frame, width, height);
+    // A pitch the coach has already stood upright stays upright.
+    this.turned = this.show.pitchSettings.orientation !== 'portrait' && isTurned(this.exercise, width, height);
+    this.frame = this.turned ? this.exercise : fillTall(this.exercise, this.show.pitchConfig, width, height);
+    this.tilt = bestTilt(this.frame, width, height, this.turned);
     this.texture = null;
     this.forgetGround();
   }
@@ -167,7 +181,7 @@ export class ShowRenderer {
     const arrival = intro ? easeInOutCubic(clamp01(ms / INTRO_MS)) : 1;
     const tilt = this.tilt * arrival;
     if (!this.camera || this.camera.tilt !== tilt || !this.ground) {
-      this.camera = createCamera({ frame: this.frame, width, height, tilt });
+      this.camera = createCamera({ frame: this.frame, width, height, tilt, turned: this.turned });
       this.forgetGround();
     }
     const moving = arrival < 1;
@@ -200,7 +214,7 @@ export class ShowRenderer {
         const player = actor.reshapes ? interpolateLook(element, next, progress) : element;
         const facing = actor.facing?.(progress) ?? 0;
         const alpha = moved.opacity * (player.opacity ?? 1);
-        if (this.seesVision(player)) vision.push(() => this.drawVision(ctx, player, place, facing, actor.colors!, alpha));
+        if (this.seesVision(player)) vision.push(() => this.drawVision(ctx, player, place, facing + (actor.gaze?.(progress) ?? 0), actor.colors!, alpha));
         standing.push({ y: at.y, draw: () => this.drawPlayer(ctx, player, at, facing, actor.colors!, alpha) });
       } else if (isBallElement(element) && element.variant !== 'cluster') {
         const ball = actor.reshapes ? interpolateLook(element, next, progress) : element;
@@ -243,7 +257,7 @@ export class ShowRenderer {
       x1: Math.ceil(Math.min(pitchConfig.width + 2 * pitchConfig.padding, frame.x1 + roomX)),
       y1: Math.ceil(Math.min(pitchConfig.height + 2 * pitchConfig.padding, frame.y1 + roomY)),
     };
-    const flat = createCamera({ frame, width, height, tilt: 0 }).project(0, 0).scale;
+    const flat = createCamera({ frame, width, height, tilt: 0, turned: this.turned }).project(0, 0).scale;
     const area = (region.x1 - region.x0) * (region.y1 - region.y0);
     const ratio = Math.min(flat * this.ratio * 1.25, Math.sqrt(6_000_000 / area));
     this.texture = { region, ratio, pitch: this.upright(this.assets.pitch(region, ratio)), markings: new Map() };
@@ -299,9 +313,7 @@ export class ShowRenderer {
   private warpGround(coarse: boolean): HTMLCanvasElement {
     const canvas = this.screenCanvas();
     const ctx = canvas.getContext('2d')!;
-    const grass = this.show.pitchSettings.primaryColor;
-    ctx.fillStyle = shade(grass, this.show.pitchSettings.view === 'plain' ? 0 : -0.22);
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    this.drawGrass(ctx);
     this.warp(ctx, this.sources().pitch, coarse);
     // Evening light: the far end is a little darker, the middle a little brighter.
     const depth = Math.sin(this.camera.tilt);
@@ -312,6 +324,36 @@ export class ShowRenderer {
     ctx.fillStyle = haze;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     return canvas;
+  }
+
+  /** Grass as far as the camera sees, with the stripes of the pitch going on past its edge. */
+  private drawGrass(ctx: CanvasRenderingContext2D): void {
+    const { camera, width, height, ratio } = this;
+    const { pitchSettings, pitchConfig } = this.show;
+    ctx.fillStyle = pitchSettings.primaryColor;
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    const rows = [camera.row(0), camera.row(height)];
+    if (!pitchSettings.showStripes || !rows[0] || !rows[1]) return;
+    const across = rows.flatMap((row) => [0, width].map((x) => (x - camera.rowStart(row!.scale)) / row!.scale));
+    const along = rows.map((row) => row!.along);
+    const [xs, ys] = camera.turned ? [along, across] : [across, along];
+    const seen = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    // As on the board: ten stripes along the pitch, starting with the stripe colour.
+    const lying = pitchSettings.orientation !== 'portrait';
+    const stripe = (lying ? pitchConfig.width : pitchConfig.height) / 10;
+    const [from, to] = lying ? [seen.x0, seen.x1] : [seen.y0, seen.y1];
+    ctx.save();
+    ctx.scale(ratio, ratio);
+    ctx.fillStyle = pitchSettings.stripeColor;
+    for (let i = Math.floor((from - pitchConfig.padding) / stripe / 2) * 2; pitchConfig.padding + i * stripe < to; i += 2) {
+      const a = Math.max(from, pitchConfig.padding + i * stripe);
+      const b = Math.min(to, pitchConfig.padding + (i + 1) * stripe);
+      if (b <= a) continue;
+      const { x0, x1, y0, y1 } = lying ? { ...seen, x0: a, x1: b } : { ...seen, y0: a, y1: b };
+      this.trace(ctx, [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }], true);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   private stepMarkings(step: number, coarse: boolean): HTMLCanvasElement | null {
@@ -704,7 +746,9 @@ export class ShowRenderer {
   private drawTitle(ctx: CanvasRenderingContext2D, title: string, visible: number): void {
     if (visible <= 0) return;
     const { width, height } = this;
+    const { align: chosen, color = '#ffffff' } = this.captionStyle ?? {};
     const wide = width > height * 1.05;
+    const align = chosen ?? (wide ? 'right' : 'center');
     const room = wide ? width * 0.56 : width - 32;
     ctx.save();
     let size = Math.min(width * 0.085, height * 0.09);
@@ -713,15 +757,17 @@ export class ShowRenderer {
     ctx.font = `400 ${size}px ${TITLE_FONT}`;
     ctx.globalAlpha = Math.min(1, visible);
     ctx.textBaseline = 'alphabetic';
-    ctx.textAlign = wide ? 'right' : 'center';
+    ctx.textAlign = align;
     ctx.lineJoin = 'round';
     ctx.lineWidth = size * 0.14;
     ctx.strokeStyle = 'rgba(11,18,32,0.8)';
     const mark = Math.max(15, Math.min(width, height) * 0.036);
-    const x = wide ? width - mark * 1.2 : width / 2;
-    const y = height - (wide ? mark : mark * 2.9) + (1 - visible) * size * 0.3;
+    const x = align === 'left' ? mark * 1.2 : align === 'right' ? width - mark * 1.2 : width / 2;
+    // The TMC Studio mark has the lower left corner; a narrow screen has no room beside it.
+    const overMark = !wide || (align === 'left' && this.show.mark);
+    const y = height - (overMark ? mark * 2.9 : mark) + (1 - visible) * size * 0.3;
     ctx.strokeText(title, x, y);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = color;
     ctx.fillText(title, x, y);
     ctx.restore();
   }

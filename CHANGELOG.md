@@ -26,6 +26,9 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Pass w cenniku i oknie ulepszenia** — karta zachęty na stronie cennika oraz odnośnik do przetłumaczonej strony Pass (#248, #257).
 - **Szybka animacja w Focusie** — pasek z ruchami, podpisem i przełącznikami Ręce, Wzrok oraz Obrys. Przeciągnięcie zawodnika w kolejnym ruchu nagrywa jego bieg, a zmiana formacji przesuwa drużynę najkrótszą drogą zamiast ją podmieniać. Żółte strzałki pokazują biegi (#293, #296).
 - **Pokaz 2,5D i wideo** — animacja na cały ekran z perspektywą, podpisami i podaniami w powietrzu, dla meczu, ronda i autu. „Zapisz wideo” tworzy plik MP4 Full HD (poziomy albo pionowy) do wysłania zawodnikom; gość i konto Free mają w rogu znak TMC Studio, Pro bez znaku (#296).
+- **Obrót i wzrok w animacji** — obrót zawodnika palcem nagrywa się w ruchu razem z drogą, także przez plecy. Przycisk „Wzrok osobno” pozwala skanować wzrokiem niezależnie od ciała (tablica, pokaz 2,5D i wideo).
+- **Boisko jednym dotknięciem w Focusie** — cztery widoki (także trawa bez linii) i obrót pion/poziom w małym okienku. Zmiana widoku zostawia rysunek; pytanie pojawia się tylko, gdy rysunek się nie mieści.
+- **Podpis animacji** — po lewej, na środku albo po prawej, w czterech kolorach. Minus przy „Ruch” usuwa ruch prosto z paska.
 
 ### Changed
 - **TMC Pass obejmuje też Defensopedię** — w tej samej cenie (49 zł / 490 zł), także dla obecnych subskrybentów; zmienione strony, sklep, cennik i FAQ TMC Studio oraz e-mail powitalny.
@@ -56,6 +59,8 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 
 ### Fixed
 - **Ręce zawodników i płynniejsze odtwarzanie** — nowe „otwarte ramiona” w kolorze koszulki nie zasłaniają numeru (tablica i diagramy na stronach). Podczas animacji ustawienie ciała, pole widzenia, obrót i wielkość elementów zmieniają się płynnie zamiast przeskakiwać przy zmianie kroku (#294).
+- **Animacja na iPadzie** — podpis nie pokazuje już podpowiedzi haseł i kart, ekran tablicy nie przesuwa się palcem i nie odsłania białego paska, a pokaz 2,5D w pionie wypełnia ekran jednolitą murawą.
+- **Obrót boiska** — sprzęt i zakrzywione strzałki obracają się razem z rysunkiem, a na połowie i w polu karnym ustawienie zostaje przy tej samej bramce.
 - **Wpis na blogu: zmiana języka i „Więcej o autorze”** — przełącznik prowadzi do tłumaczenia wpisu, a link o autorze do strony w sklepie, nie do nieistniejącego adresu.
 - **Animacje w TMC Studio** — GIF pokazuje płynny ruch między krokami we właściwym tempie, „Odtwórz” na ostatnim kroku zaczyna od początku, odtwarzanie nie zapisuje ustawień w każdej klatce, a podpowiedzi nie obiecują już spacji (#293).
 - **Focus na iPadzie** — przyciski paska Focusa mieszczą się na wąskim ekranie także z hiszpańskimi etykietami, a drugi palec nie przerywa stuknięcia w przycisk; zmiana składu lub formacji zachowuje grupy zawodników (#299).

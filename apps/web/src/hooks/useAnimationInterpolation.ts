@@ -15,10 +15,12 @@ import {
   isZoneElement,
   positionAlongPath,
   standingDirection,
+  gazeAt,
+  turnedDirection,
   turnTowards,
   watchedBall,
 } from '@tmc/core';
-import type { BoardElement, PlayerElement } from '@tmc/core';
+import type { BoardElement, PlayerElement, PlayerOrientationSettings } from '@tmc/core';
 import { ballCarrier } from '../store/slices/elementDrag';
 
 type Point = { x: number; y: number };
@@ -232,7 +234,10 @@ export function facingMotion(
   if (!next || !arrival || !isPlayerElement(arrival) || !current.some((e) => e.id === player.id)) return () => from;
   const to = standing(arrival, next);
   if (!auto || hasSetDirection(player) || hasSetDirection(arrival)) {
-    return (t) => turnTowards(from, to, t);
+    // Turn first, then run: a player who runs has finished turning before the end.
+    const share = runLength(player.position, arrival.motionPath, arrival.position) < MIN_TURNING_RUN
+      ? 1 : arrival.turnPath && arrival.turnPath.length > 1 ? 0.85 : 0.55;
+    return (t) => turnedDirection(from, to, arrival.turnPath, Math.min(1, t / share));
   }
 
   const ball = watchedBall(current, player.position);
@@ -254,6 +259,16 @@ export function facingMotion(
     if (away > 110 && run < MAX_BACKWARDS_RUN) return look;
     return turnTowards(look, running, smoothstep(t / 0.22) * (1 - smoothstep((t - 0.72) / 0.28)));
   };
+}
+
+/** Where a player looks on the way to the next step, in degrees from the way the body faces. */
+export function gazeMotion(
+  player: PlayerElement,
+  next: readonly BoardElement[] | null,
+  settings: PlayerOrientationSettings | undefined,
+): (progress01: number) => number {
+  const arrival = next?.find((e) => e.id === player.id);
+  return (t) => gazeAt(player, arrival && isPlayerElement(arrival) ? arrival : undefined, settings, t);
 }
 
 /** What a missing size means, for elements that get one only in one of the steps. */

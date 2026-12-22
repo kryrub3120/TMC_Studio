@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { BoardElement } from '@tmc/core';
+import { createDocument, DEFAULT_PITCH_SETTINGS, getPitchDimensions, type BoardElement } from '@tmc/core';
+import { buildShow } from './buildShow';
 import { bestTilt, createCamera, isTurned, MAX_TILT } from './camera';
 import { videoFileName } from './exportVideo';
-import { frameOf, hullOf } from './framing';
+import { fillTall, frameOf, hullOf } from './framing';
 import { buildTimeline, INTRO_MS } from './timeline';
 
 const pitch = { width: 1050, height: 680, padding: 40, gridSize: 10 };
@@ -67,6 +68,16 @@ describe('framing', () => {
     expect(frameOf([{ elements: [] }], pitch).x1).toBeGreaterThan(1000);
   });
 
+  it('shows more of a standing pitch on a tall screen instead of empty grass', () => {
+    const standing = { width: 680, height: 1050, padding: 40, gridSize: 10 };
+    const frame = { x0: 0, y0: 100, x1: 760, y1: 500 };
+    const tall = fillTall(frame, standing, 834, 1194);
+    expect(tall.y1 - tall.y0).toBeGreaterThan(900);
+    expect(tall.y0).toBeGreaterThanOrEqual(0);
+    expect(tall.y1).toBeLessThanOrEqual(1130);
+    expect(fillTall(frame, standing, 1194, 834)).toEqual(frame);
+  });
+
   it('leaves out of the outline the players inside it', () => {
     const corners = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }];
     const hull = hullOf([...corners, { x: 50, y: 50 }]);
@@ -99,6 +110,12 @@ describe('timeline', () => {
     expect(buildTimeline(steps, 1.2).duration).toBeGreaterThan(buildTimeline(steps, 0.6).duration);
   });
 
+  it('gives a long turn on the spot more time', () => {
+    const still = [{ elements: [player('a', 0, 0)], emphasized: false }, { elements: [player('a', 0, 0)], emphasized: false }];
+    const turning = [still[0], { ...still[1], elements: [{ ...player('a', 0, 0), turnPath: [-360] } as BoardElement] }];
+    expect(buildTimeline(turning, 0.8).duration).toBeGreaterThan(buildTimeline(still, 0.8).duration);
+  });
+
   it('works for a single step', () => {
     const { at, duration } = buildTimeline(steps.slice(0, 1), 0.8);
     expect(at(duration)).toMatchObject({ index: 0, progress: 0 });
@@ -110,4 +127,19 @@ describe('videoFileName', () => {
     expect(videoFileName('Rondo 4/1: "kąt"', 'mp4')).toBe('Rondo 4 1 kąt.mp4');
     expect(videoFileName('  ', 'webm')).toBe('TMC Studio.webm');
   });
+});
+
+describe('buildShow', () => {
+  it.each([['landscape', 'half'], ['portrait', 'half'], ['portrait', 'full'], ['landscape', 'penalty-area']] as const)(
+    'takes the size of the %s %s board', (orientation, view) => {
+      const document = createDocument('Test');
+      document.pitchSettings = { ...DEFAULT_PITCH_SETTINGS, orientation, view };
+      document.captionStyle = { align: 'center', color: '#ffd60a' };
+      const show = buildShow({
+        document, currentStepIndex: 0, elements: [], hiddenIds: new Set(), stepDuration: 0.8, mark: true,
+        layers: { homePlayers: true, awayPlayers: true, ball: true, arrows: true, zones: true, labels: true },
+      });
+      expect(show.pitchConfig).toMatchObject(getPitchDimensions(orientation, view));
+      expect(show.captionStyle).toEqual({ align: 'center', color: '#ffd60a' });
+    });
 });

@@ -9,9 +9,9 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Group } from 'react-konva';
 import type Konva from 'konva';
-import { ballSpin, isBallElement, isPlayerElement, type BoardElement } from '@tmc/core';
-import { BALL_ART_NODE, FACING_NODE } from '@tmc/board';
-import { elementMotion, facingMotion } from '../../../hooks/useAnimationInterpolation';
+import { ballSpin, isBallElement, isPlayerElement, type BoardElement, type PlayerOrientationSettings } from '@tmc/core';
+import { BALL_ART_NODE, FACING_NODE, VISION_NODE } from '@tmc/board';
+import { elementMotion, facingMotion, gazeMotion } from '../../../hooks/useAnimationInterpolation';
 import { usePlaybackStore } from '../../../store/usePlaybackStore';
 
 interface MovingGroupProps {
@@ -20,15 +20,17 @@ interface MovingGroupProps {
   next: BoardElement[] | null;
   /** Players without a direction watch the ball and face their run. */
   autoFacing: boolean;
+  orientation?: PlayerOrientationSettings;
   children: ReactNode;
 }
 
 /** Carries its children to their place in the next step, turning players, rolling the ball and fading if needed. */
-export function MovingGroup({ element, current, next, autoFacing, children }: MovingGroupProps) {
+export function MovingGroup({ element, current, next, autoFacing, orientation, children }: MovingGroupProps) {
   const ref = useRef<Konva.Group>(null);
   useLayoutEffect(() => {
     const motion = elementMotion(element, current, next);
     const facing = isPlayerElement(element) ? facingMotion(element, current, next, autoFacing) : undefined;
+    const gaze = isPlayerElement(element) ? gazeMotion(element, next, orientation) : undefined;
     const arrival = next?.find((e) => e.id === element.id);
     const rolling = isBallElement(element) && element.variant !== 'cluster' && arrival && isBallElement(arrival) ? arrival : null;
     const apply = (progress: number) => {
@@ -40,14 +42,16 @@ export function MovingGroup({ element, current, next, autoFacing, children }: Mo
         ref.current?.find(`.${BALL_ART_NODE}`).forEach((node) => node.setAttr('spin', spin));
       }
       if (!facing) return;
-      const turning = ref.current?.find(`.${FACING_NODE}`) ?? [];
-      if (turning.length === 0) return;
+      const body = ref.current?.find(`.${FACING_NODE}`) ?? [];
+      const vision = ref.current?.find(`.${VISION_NODE}`) ?? [];
+      if (body.length + vision.length === 0) return;
       const rotation = facing(progress) - 90; // Konva: 0 = right
-      turning.forEach((node) => node.rotation(rotation));
+      body.forEach((node) => node.rotation(rotation));
+      vision.forEach((node) => node.rotation(rotation + (gaze?.(progress) ?? 0)));
     };
     apply(usePlaybackStore.getState().animationProgress);
     return usePlaybackStore.subscribe((state) => apply(state.animationProgress));
-  }, [element, current, next, autoFacing]);
+  }, [element, current, next, autoFacing, orientation]);
   return (
     <Group ref={ref} listening={false}>
       {children}

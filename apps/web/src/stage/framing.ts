@@ -20,7 +20,7 @@ const WHOLE_BOARD = 0.68;
 /** Of the empty edge around the pitch, this much stays outside the picture. */
 const EDGE = 0.45;
 
-function* placesOf(element: BoardElement): Generator<Position> {
+export function* placesOf(element: BoardElement): Generator<Position> {
   if (isArrowElement(element)) {
     yield element.startPoint;
     yield element.endPoint;
@@ -70,6 +70,15 @@ export function frameOf(steps: readonly { elements: readonly BoardElement[] }[],
   const [left, right] = widen(x0, x1, MIN_WIDTH, Math.min(0, x0), Math.max(width, x1));
   const [top, bottom] = widen(y0, y1, MIN_HEIGHT, Math.min(0, y0), Math.max(height, y1));
   return { x0: left, y0: top, x1: right, y1: bottom };
+}
+
+/** On a tall screen a wide exercise leaves room above and below: show more of the pitch there. */
+export function fillTall(frame: Frame, pitch: PitchConfig, width: number, height: number): Frame {
+  if (height <= width * 1.1) return frame;
+  const edge = pitch.padding * EDGE;
+  const [y0, y1] = widen(frame.y0, frame.y1, ((frame.x1 - frame.x0) * height * 0.9) / width,
+    Math.min(edge, frame.y0), Math.max(pitch.height + 2 * pitch.padding - edge, frame.y1));
+  return { ...frame, y0, y1 };
 }
 
 /** Convex outline around the given places. */

@@ -25,6 +25,8 @@ import {
   isDefaultStepName,
   DEFAULT_TEAM_SETTINGS,
   getPitchDimensions,
+  extendGaze,
+  extendTurn,
   createPlayer,
   createBall,
   createArrow,
@@ -255,7 +257,29 @@ export interface ElementsSlice {
   
   // ALT+Drag rotation (preview/commit pattern)
   previewPlayerOrientationAbsolute: (id: ElementId, orientation: number) => void;
-  commitPlayerOrientationAbsolute: (id: ElementId, orientation: number) => void;
+  /** `gesture` = how the finger turned, in degrees from its start (see core/turning). */
+  commitPlayerOrientationAbsolute: (id: ElementId, orientation: number, gesture?: readonly number[], changes?: Pick<PlayerElement, 'radius'>) => void;
+  /** Turn only the vision; the body stays. */
+  turnPlayerGaze: (id: ElementId, gesture: readonly number[]) => void;
+}
+
+function playerInPreviousStep(state: AppState, id: ElementId): PlayerElement | undefined {
+  const before = state.document.steps[state.currentStepIndex - 1]?.elements.find((e) => e.id === id);
+  return before && isPlayerElement(before) ? before : undefined;
+}
+
+/** The player after a turn. From the second step on, the way round becomes part of the animation. */
+function turnedPlayer(state: AppState, player: PlayerElement, gesture: readonly number[]): PlayerElement {
+  const { turnPath, ...rest } = player;
+  const start = player.orientation ?? 0;
+  const turned = { ...rest, orientation: (((start + gesture[gesture.length - 1]) % 360) + 360) % 360, directionSet: true };
+  const before = playerInPreviousStep(state, player.id);
+  if (!before) return turned;
+  const from = hasAutoFacing(state.document)
+    ? standingDirection(before, state.document.steps[state.currentStepIndex - 1].elements)
+    : before.orientation ?? 0;
+  const path = extendTurn(from, start, turnPath, gesture);
+  return path ? { ...turned, turnPath: path } : turned;
 }
 
 export const createElementsSlice: StateCreator<
@@ -1289,8 +1313,7 @@ export const createElementsSlice: StateCreator<
         if (ids.includes(el.id) && isPlayerElement(el)) {
           // Turn from the direction the coach sees.
           const current = hasAutoFacing(state.document) ? standingDirection(el, state.elements) : el.orientation ?? 0;
-          const newOrientation = ((current + delta) % 360 + 360) % 360;
-          return { ...el, orientation: newOrientation, directionSet: true };
+          return turnedPlayer(state, { ...el, orientation: current }, [delta]);
         }
         return el;
       }),
@@ -1302,7 +1325,8 @@ export const createElementsSlice: StateCreator<
     set((state) => ({
       elements: state.elements.map((el) => {
         if (ids.includes(el.id) && isPlayerElement(el)) {
-          return { ...el, orientation: 0, directionSet: false };
+          const { turnPath: _turn, gaze: _gaze, gazePath: _looks, ...rest } = el;
+          return { ...rest, orientation: 0, directionSet: false };
         }
         return el;
       }),
@@ -1390,13 +1414,23 @@ export const createElementsSlice: StateCreator<
     // NO pushHistory, NO markDirty
   },
   
-  commitPlayerOrientationAbsolute: (id, orientation) => {
+  commitPlayerOrientationAbsolute: (id, orientation, gesture = [0], changes = {}) => {
+    // The preview may already have turned the player, so count back from the end.
+    const start = orientation - gesture[gesture.length - 1];
+    set((state) => ({
+      elements: state.elements.map((el) =>
+        el.id === id && isPlayerElement(el) ? turnedPlayer(state, { ...el, ...changes, orientation: start }, gesture) : el),
+    }));
+    get().pushHistory();
+  },
+
+  turnPlayerGaze: (id, gesture) => {
     set((state) => ({
       elements: state.elements.map((el) => {
-        if (el.id === id && isPlayerElement(el)) {
-          return { ...el, orientation, directionSet: true };
-        }
-        return el;
+        if (el.id !== id || !isPlayerElement(el)) return el;
+        const { gazePath: _looks, ...rest } = el;
+        const before = playerInPreviousStep(state, id);
+        return { ...rest, ...(before ? extendGaze(before.gaze ?? 0, el, gesture) : { gaze: extendGaze(0, el, gesture).gaze }) };
       }),
     }));
     get().pushHistory();

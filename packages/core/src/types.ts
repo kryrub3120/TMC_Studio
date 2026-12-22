@@ -52,6 +52,16 @@ export interface PlayerElement extends BoardElementBase {
    */
   directionSet?: boolean;
   /**
+   * How the coach turned the body on the way into this step, in degrees from
+   * the direction in the previous step: places where the turn went back, then
+   * its end. Missing = the shortest way round.
+   */
+  turnPath?: number[];
+  /** Where the player looks, in degrees from `orientation` (-180..180). Used with `separateVision`. */
+  gaze?: number;
+  /** Looks on the way into this step (like `gaze`), before the final one. */
+  gazePath?: number[];
+  /**
    * Per-player vision override.
    * - undefined: inherit global (show if playerOrientationSettings.showVision === true)
    * - false:     explicitly hidden for this player (overrides global ON)
@@ -466,6 +476,8 @@ export interface PlayerOrientationSettings {
   enabled: boolean;        // Master toggle for whole document
   showArms: boolean;      // V1: cosmetic arms (listening=false)
   showVision: boolean;    // Show vision cone behind player
+  /** The coach turns the vision apart from the body. Off = players look where they face. */
+  separateVision?: boolean;
   zoomThreshold: number;  // Min zoom % to show orientation (default 40)
 }
 
@@ -482,6 +494,16 @@ export interface BoardState {
   elements: BoardElement[];
   selectedIds: ElementId[];
   pitchConfig: PitchConfig;
+}
+
+/** Place of the captions in the show; missing = chosen for the shape of the screen. */
+export type CaptionAlign = 'left' | 'center' | 'right';
+
+/** Look of the captions, the same in the whole animation. */
+export interface CaptionStyle {
+  align?: CaptionAlign;
+  /** Hex colour; missing = white. */
+  color?: string;
 }
 
 /** A single step in the animation */
@@ -803,6 +825,7 @@ export interface BoardDocument {
   pitchSettings?: PitchSettings; // Optional for backward compatibility
   playerOrientationSettings?: PlayerOrientationSettings; // Optional for backward compatibility
   playerDefaults?: PlayerDefaults; // Optional for backward compatibility
+  captionStyle?: CaptionStyle;
   /** Squad bench — predefined players (Pro feature) */
   squad?: SquadPlayer[];
   /** Whether squad bench UI is visible */
