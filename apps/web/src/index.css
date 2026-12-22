@@ -17,6 +17,11 @@
   line-gap-override: 0%;
 }
 
+/* See hooks/useScreenLock. */
+html.screen-lock, html.screen-lock body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.screen-lock { background-color: var(--color-bg); }
+html.screen-lock body { position: fixed; inset: 0; width: 100%; }
+
 .board-page {
   height: 100dvh;
   font-family: 'Inter Variable', 'Inter', 'Board Inter Fallback', system-ui, sans-serif;

@@ -1,4 +1,4 @@
-import { armShape, ballArt, DEFAULT_BALL_DEFAULTS, DEFAULT_TEAM_SETTINGS, resolveReadableTextColor } from '@tmc/core';
+import { armShape, ballArt, DEFAULT_BALL_DEFAULTS, DEFAULT_TEAM_SETTINGS, gazeOf, resolveReadableTextColor } from '@tmc/core';
 import type { BoardSvgOptions } from './index.js';
 import type { ArrowElement, ArrowHead, BallElement, PlayerElement, PlayerOrientationSettings, Position, TeamSettings } from '@tmc/core';
 import { escapeXml, finite, paint } from './svg.js';
@@ -88,7 +88,7 @@ export function renderPlayer(
   const facing = finite(player.orientation, 0);
   const place = `transform="translate(${x} ${y})" opacity="${finite(player.opacity, 1)}"`;
   const vision = orientation?.enabled && orientation.showVision && player.showVision !== false
-    ? `<g ${place}>${renderVision(radius, facing, fill)}</g>` : '';
+    ? `<g ${place}>${renderVision(radius, facing + gazeOf(player, orientation), fill)}</g>` : '';
   const arms = orientation?.enabled && orientation.showArms ? renderArms(radius, facing, player.shape, fill, stroke) : '';
   const body = `<g ${place}>${arms}<g fill="${fill}" stroke="${stroke}" stroke-width="3">${shapes[player.shape ?? 'circle']}</g>${label ? centeredText(label, 0, 0, finite(player.fontSize, radius), textColor) : ''}</g>`;
   return { vision, body };

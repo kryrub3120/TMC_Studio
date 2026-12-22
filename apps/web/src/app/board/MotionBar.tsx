@@ -9,7 +9,9 @@ import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useUIStore } from '../../store/useUIStore';
+import { CaptionForm } from './CaptionForm';
 import { openCaptionEditor } from './captionEditor';
+import { confirmRemoveMove } from './removeMove';
 
 export function MotionBar({ dismissTools }: { dismissTools: () => void }) {
   const { t } = useTranslation();
@@ -36,10 +38,10 @@ export function MotionBar({ dismissTools }: { dismissTools: () => void }) {
   const step = steps[index];
   const caption = isDefaultStepName(step?.name) ? '' : step.name;
   const [draft, setDraft] = useState<string | null>(null);
-  const captionInput = useRef<HTMLInputElement>(null);
+  const captionInput = useRef<{ focus: () => void }>(null);
   const editCaption = () => openCaptionEditor(() => setDraft(caption), captionInput);
-  const saveCaption = () => {
-    if (draft !== null && draft.trim() !== caption) board.renameStep(index, draft.trim());
+  const saveCaption = (text: string) => {
+    if (text !== caption) board.renameStep(index, text);
     setDraft(null);
   };
   const toggleOutline = () => {
@@ -57,18 +59,21 @@ export function MotionBar({ dismissTools }: { dismissTools: () => void }) {
 
   if (draft !== null) {
     return (
-      <form className="coach-pill coach-caption" data-testid="motion-caption-form"
-        onSubmit={(e) => { e.preventDefault(); saveCaption(); }}>
-        <input ref={captionInput} value={draft} maxLength={48} enterKeyHint="done" data-testid="motion-caption-input"
-          aria-label={t('motionBar.caption')} placeholder={t('motionBar.captionHint')}
-          onChange={(e) => setDraft(e.target.value)} onBlur={saveCaption}
-          onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') setDraft(null); }} />
-        <button type="submit">{t('motionBar.done')}</button>
-      </form>
+      <CaptionForm ref={captionInput} caption={draft} onSave={saveCaption} onCancel={() => setDraft(null)} />
     );
   }
 
   return (
+    <>
+    {vision && (
+      <div className="coach-pill coach-separate">
+        <button type="button" data-testid="motion-separate" aria-pressed={!!settings?.separateVision}
+          title={t('motionBar.separateHint')}
+          onClick={() => board.updatePlayerOrientationSettings({ separateVision: !settings?.separateVision })}>
+          {t('motionBar.separate')}
+        </button>
+      </div>
+    )}
     <div className="coach-pill coach-motion" data-testid="focus-motion" role="group" aria-label={t('motionBar.label')}>
       <button type="button" className="coach-play" data-testid="motion-play" disabled={steps.length < 2}
         aria-label={t('bottomSteps.play')}
@@ -86,7 +91,13 @@ export function MotionBar({ dismissTools }: { dismissTools: () => void }) {
           </button>
         ))}
       </div>
-      <button type="button" data-testid="motion-add" onClick={stopAnd(board.addStep)}>+ {t('motionBar.add')}</button>
+      <div className="coach-moves">
+        <button type="button" data-testid="motion-remove" disabled={steps.length < 2} aria-label={`− ${t('motionBar.add')}`}
+          onClick={stopAnd(() => confirmRemoveMove(index, t))}><b aria-hidden="true">−</b></button>
+        <button type="button" data-testid="motion-add" onClick={stopAnd(board.addStep)}>
+          {t('motionBar.add')} <b aria-hidden="true">+</b>
+        </button>
+      </div>
       <span className="coach-divider" aria-hidden="true" />
       <button type="button" data-testid="motion-arms" aria-pressed={arms}
         onClick={() => board.updatePlayerOrientationSettings(
@@ -106,5 +117,6 @@ export function MotionBar({ dismissTools }: { dismissTools: () => void }) {
         {t('motionBar.caption')}
       </button>
     </div>
+    </>
   );
 }

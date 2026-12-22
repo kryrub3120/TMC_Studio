@@ -6,7 +6,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from '@tmc/ui';
+import { CaptionStylePicker } from '../app/board/CaptionStylePicker';
 import { trackExport } from '../lib/analytics';
+import { useBoardStore } from '../store';
 import { logger } from '../lib/logger';
 import { canShare, download, exportVideo, videoFileName } from './exportVideo';
 import { ShowRenderer, type Show } from './ShowRenderer';
@@ -117,6 +119,13 @@ export default function AnimationShow({ show, name, loop, onClose }: AnimationSh
     return () => cancelAnimationFrame(frame);
   }, [state, loop, paint]);
 
+  const captionStyle = useBoardStore((s) => s.document.captionStyle);
+  useEffect(() => {
+    if (!renderer.current) return;
+    renderer.current.captionStyle = captionStyle;
+    if (state !== 'playing') paint();
+  }, [captionStyle, state, paint]);
+
   const toggle = useCallback(() => {
     if (state === 'loading') return;
     if (state === 'ended') clock.current = 0;
@@ -134,7 +143,7 @@ export default function AnimationShow({ show, name, loop, onClose }: AnimationSh
     try {
       const source = assets.current;
       const { blob, extension } = await exportVideo({
-        createRenderer: () => new ShowRenderer(show, source),
+        createRenderer: () => new ShowRenderer({ ...show, captionStyle }, source),
         portrait: window.innerHeight > window.innerWidth,
         onProgress: (share) => setSaving({ step: 'busy', percent: Math.floor(share * 100) }),
         signal: abort.signal,
@@ -220,6 +229,9 @@ export default function AnimationShow({ show, name, loop, onClose }: AnimationSh
           </button>
         </div>
       </div>
+      {!playing && state !== 'loading' && show.steps.some((step) => step.title) && (
+        <div className="tmc-show-style"><CaptionStylePicker /></div>
+      )}
       {saving.step === 'failed' && <p className="tmc-show-note" role="alert">{t('show.failed')}</p>}
       <StageSource ref={assets} steps={show.steps} pitchConfig={show.pitchConfig} pitchSettings={show.pitchSettings} />
     </div>,

@@ -15,6 +15,7 @@ import type { StateCreator } from "zustand";
 import type {
   BoardDocument,
   BoardElement,
+  CaptionStyle,
   Team,
   TeamSettings,
   TeamSetting,
@@ -40,6 +41,7 @@ import {
   DEFAULT_SQUAD,
   PREMIUM_SQUAD_PER_TEAM_LIMIT,
   createDocument,
+  getPitchDimensions,
   createSquadPlayer,
   saveToLocalStorage,
   loadFromLocalStorage,
@@ -63,6 +65,7 @@ import {
   type Project,
   type ProjectFolder,
 } from "../../lib/supabase";
+import { shiftElement } from '../../utils/pitchView';
 import { withoutGroupMembers } from './groupsSlice';
 import type { AppState } from "../types";
 
@@ -192,12 +195,13 @@ export interface DocumentSlice {
 
   // Pitch settings
   updatePitchSettings: (settings: Partial<PitchSettings>) => void;
-  /** Switch the active board preset, RESETTING the drawing (all steps). */
+  /** Switch the board preset. The drawing moves by `shift` in all steps; without it, it is RESET. */
   applyPitchBoard: (board: {
     view: PitchView;
     projection: PitchProjection;
     lines?: PitchLineSettings;
-  }) => void;
+  }, shift?: Position) => void;
+  setCaptionStyle: (style: Partial<CaptionStyle>) => void;
   getPitchSettings: () => PitchSettings | undefined;
 
   // Player orientation settings
@@ -439,28 +443,14 @@ export const createDocumentSlice: StateCreator<
         settings.orientation !== currentSettings.orientation
       ) {
         const padding = DEFAULT_PITCH_CONFIG.padding;
-
-        // FROM dimensions (current orientation)
-        // Note: DEFAULT_PITCH_CONFIG.width/height ARE the inner pitch dimensions
-        // (the playable field area). Padding is added around them to create canvas.
-        const fromInnerW =
-          currentSettings.orientation === "portrait"
-            ? DEFAULT_PITCH_CONFIG.height
-            : DEFAULT_PITCH_CONFIG.width;
-        const fromInnerH =
-          currentSettings.orientation === "portrait"
-            ? DEFAULT_PITCH_CONFIG.width
-            : DEFAULT_PITCH_CONFIG.height;
-
-        // TO dimensions (new orientation)
-        const toInnerW =
-          settings.orientation === "portrait"
-            ? DEFAULT_PITCH_CONFIG.height
-            : DEFAULT_PITCH_CONFIG.width;
-        const toInnerH =
-          settings.orientation === "portrait"
-            ? DEFAULT_PITCH_CONFIG.width
-            : DEFAULT_PITCH_CONFIG.height;
+        // The view decides the size of the board, so it also decides its middle.
+        const view = updatedPitchSettings.view;
+        const { width: fromInnerW, height: fromInnerH } = getPitchDimensions(currentSettings.orientation, currentSettings.view);
+        const { width: toInnerW, height: toInnerH } = getPitchDimensions(settings.orientation, view);
+        // The whole pitch turns clockwise into portrait. Half and penalty boards
+        // turn the other way, because their goal goes from the right to the top.
+        const isCrop = view === "half" || view === "penalty-area";
+        const clockwise = (settings.orientation === "portrait") !== isCrop;
 
         // Transform point: fromCenter → rotate 90° → toCenter
         const transformInnerPoint = (x: number, y: number) => {
@@ -470,12 +460,10 @@ export const createDocumentSlice: StateCreator<
 
           // 2. Rotate 90°
           let rx: number, ry: number;
-          if (settings.orientation === "portrait") {
-            // CCW
+          if (clockwise) {
             rx = -dy;
             ry = dx;
           } else {
-            // CW
             rx = dy;
             ry = -dx;
           }
@@ -496,10 +484,8 @@ export const createDocumentSlice: StateCreator<
 
         // Transform single element
         const transformBoardElement = (el: BoardElement): BoardElement => {
-          // Compute rotation delta once (used for all rotating elements)
-          // Landscape → Portrait: -90° (CCW)
-          // Portrait → Landscape: +90° (CW)
-          const rotationDelta = settings.orientation === "portrait" ? -90 : 90;
+          // Things turn together with their places (degrees grow clockwise).
+          const rotationDelta = clockwise ? 90 : -90;
 
           // A) Position elements (except zone, arrow, drawing)
           if ("position" in el && el.position && el.type !== "zone") {
@@ -520,8 +506,7 @@ export const createDocumentSlice: StateCreator<
             // Default orientation 0 (north) must be explicitly rotated so cones align after pitch flip.
             if (el.type === "player") {
               const currentOrientation = (el as any).orientation ?? 0;
-              // Screen Y grows down, so (x,y) → (-y,x) adds 90° to a clockwise bearing.
-              next.orientation = (currentOrientation - rotationDelta + 360) % 360;
+              next.orientation = (currentOrientation + rotationDelta + 360) % 360;
               // Turning the pitch is not the coach turning the player.
               next.directionSet = hasSetDirection(el);
             } else if (
@@ -612,6 +597,7 @@ export const createDocumentSlice: StateCreator<
               ...el,
               startPoint: transformStagePoint(el.startPoint),
               endPoint: transformStagePoint(el.endPoint),
+              ...(el.curveControl ? { curveControl: transformStagePoint(el.curveControl) } : {}),
             } as any;
           }
 
@@ -660,8 +646,8 @@ export const createDocumentSlice: StateCreator<
       }
     },
 
-    applyPitchBoard: (board) => {
-      const { document, plainPitchLinesBackup } = get();
+    applyPitchBoard: (board, shift) => {
+      const { document, plainPitchLinesBackup, currentStepIndex, elements } = get();
       const currentSettings = document.pitchSettings ?? DEFAULT_PITCH_SETTINGS;
       const currentLines = currentSettings.lines ?? DEFAULT_LINE_SETTINGS;
       const enteringPlain = board.view === 'plain';
@@ -689,13 +675,14 @@ export const createDocumentSlice: StateCreator<
         lines: nextLines,
         // orientation is intentionally preserved — boards react to pion/poziom.
       };
-      // Reset the drawing on every step — switching board clears the canvas.
-      const newSteps = document.steps.map((step) => ({
+      // With `shift` the drawing moves to its place on the new board; without it every step is cleared.
+      const newSteps = withCurrentStepElements(document.steps, currentStepIndex, elements).map((step) => ({
         ...step,
-        elements: [],
+        elements: shift ? step.elements.map((el) => shiftElement(el, shift)) : [],
       }));
+      const newElements = structuredClone(newSteps[currentStepIndex]?.elements ?? []);
       set({
-        elements: [],
+        elements: newElements,
         selectedIds: [],
         plainPitchLinesBackup: nextBackup,
         document: {
@@ -704,8 +691,18 @@ export const createDocumentSlice: StateCreator<
           pitchSettings: updatedPitchSettings,
           updatedAt: new Date().toISOString(),
         },
+        // Undo must not bring back places that belong to the other board.
+        ...(shift ? { history: [], historyIndex: -1 } : {}),
       });
       get().pushHistory();
+    },
+
+    setCaptionStyle: (style) => {
+      const { document } = get();
+      set({
+        document: { ...document, captionStyle: { ...document.captionStyle, ...style }, updatedAt: new Date().toISOString() },
+      });
+      get().markDirty();
     },
 
     getPitchSettings: () => get().document.pitchSettings,

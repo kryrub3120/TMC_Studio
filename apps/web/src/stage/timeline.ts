@@ -1,6 +1,6 @@
 /** Timing of the show: how long each move takes and when phase titles appear. */
 
-import { hasPosition, isPlayerElement, type BoardElement } from '@tmc/core';
+import { hasPosition, isPlayerElement, turnLength, type BoardElement } from '@tmc/core';
 import { easeInOutCubic } from '../hooks/useAnimationPlayback';
 
 /** The camera tilts from the flat board during the first moments. */
@@ -47,7 +47,10 @@ export function moveDuration(from: readonly BoardElement[], to: readonly BoardEl
     if (!before || !hasPosition(before)) continue;
     const points = [before.position, ...(element.motionPath ?? []), element.position];
     const run = points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - points[i].x, p.y - points[i].y), 0);
-    longest = Math.max(longest, run);
+    // A turn on the spot needs time to be seen, too.
+    const turn = element.turnPath ? turnLength(0, element.turnPath) : 0;
+    const gaze = turnLength((isPlayerElement(before) && before.gaze) || 0, [...(element.gazePath ?? []), element.gaze ?? 0]);
+    longest = Math.max(longest, run, Math.max(turn, gaze) * 0.9);
   }
   return Math.max(1100, Math.min(2600, 900 + longest * 4.6)) * (stepDuration / NORMAL_STEP);
 }

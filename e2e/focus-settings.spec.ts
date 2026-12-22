@@ -33,10 +33,42 @@ test('director controls and pitch views survive rotation', async ({ page }) => {
   await page.getByRole('button', { name: 'Usuń krok', exact: true }).tap();
   await expect(boardViewport(page)).toHaveAttribute('data-step-count', '1');
   await page.getByTestId('focus-pitch-settings').tap();
-  await expect(panel.locator('[data-board-id]')).toHaveCount(4);
-  await panel.locator('[data-board-id="plain"]').tap();
-  await page.getByTestId('focus-pitch-settings').tap();
+  const quick = page.getByTestId('pitch-quick');
+  await expect(quick.locator('[data-board-id]')).toHaveCount(4);
+  await quick.locator('[data-board-id="plain"]').tap();
+  await expect(quick.locator('[data-board-id="plain"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('pitch-more').tap();
   await expect(panel.locator('[data-board-id="plain"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('drawing stays when the pitch view is changed and turned', async ({ page }) => {
+  const user = 'dev-e2e-focus-drawing';
+  await page.keyboard.press('p');
+  await expect(boardViewport(page)).toHaveAttribute('data-element-count', '1');
+  await page.getByTestId('focus-pitch-settings').tap();
+  const quick = page.getByTestId('pitch-quick');
+  const saved = async () => {
+    const { document } = await expectSingleCloudProject(page, user);
+    const { orientation, view } = (document as unknown as { pitchSettings: { orientation: string; view: string } }).pitchSettings;
+    return [orientation, view, document.steps[0].elements.length];
+  };
+  await quick.locator('[data-board-id="plain"]').tap();
+  await expect.poll(saved, { timeout: 15_000 }).toEqual(['landscape', 'plain', 1]);
+  await page.getByTestId('pitch-rotate').tap();
+  await expect.poll(saved, { timeout: 15_000 }).toEqual(['portrait', 'plain', 1]);
+});
+
+test('a finger never drags the page, but still scrolls a list and moves a slider', async ({ page }) => {
+  await page.getByTestId('focus-motion-settings').tap();
+  /** Would the browser itself react to a finger moving here? */
+  const reacts = (selector: string) => page.locator(selector).first().evaluate((node) => {
+    const touch = new Touch({ identifier: 1, target: node, clientX: 5, clientY: 5 });
+    return node.dispatchEvent(new TouchEvent('touchmove', { touches: [touch], bubbles: true, cancelable: true }));
+  });
+  expect(await reacts('[data-testid="focus-motion"]')).toBe(false);
+  expect(await reacts('[data-testid="board-viewport"]')).toBe(false);
+  expect(await reacts('[data-testid="motion-duration"]')).toBe(true);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
 });
 
 for (const kind of ['zone', 'ladder']) {

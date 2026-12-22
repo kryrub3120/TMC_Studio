@@ -1,13 +1,17 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { PitchPanel, useTranslation, type PitchPanelProps } from '@tmc/ui';
+import { PitchQuick } from './PitchQuick';
+import { confirmRemoveMove } from './removeMove';
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 
-export function FocusSettings(props: PitchPanelProps) {
+export function FocusSettings(props: PitchPanelProps & Required<Pick<PitchPanelProps, 'onSelectBoard'>>) {
   const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<'pitch' | 'motion'>('pitch');
+  const [quick, setQuick] = useState(false);
+  const closeQuick = useCallback(() => setQuick(false), []);
   const index = useBoardStore(s => s.currentStepIndex);
   const steps = useBoardStore(s => s.document.steps);
   const follow = useBoardStore(s => !!s.document.playerOrientationSettings?.followBall);
@@ -17,21 +21,11 @@ export function FocusSettings(props: PitchPanelProps) {
   const ui = useUIStore.getState();
   const board = useBoardStore.getState();
   const close = () => dialog.current?.close();
+  const openDialog = (next: typeof tab) => { setTab(next); dialog.current?.showModal(); };
 
   function remove() {
     close();
-    const id = steps[index].id;
-    ui.showConfirmModal({
-      title: t('focusSettings.remove'),
-      description: t('focusSettings.warning', { number: index + 1 }),
-      confirmLabel: t('focusSettings.remove'),
-      danger: true,
-      onConfirm: () => {
-        ui.closeConfirmModal();
-        const current = useBoardStore.getState();
-        current.removeStep(current.document.steps.findIndex(step => step.id === id));
-      },
-    });
+    confirmRemoveMove(index, t);
   }
 
   return (
@@ -41,7 +35,12 @@ export function FocusSettings(props: PitchPanelProps) {
           <button type="button" className="h-11 min-w-11 rounded-full px-3 active:bg-white/20"
             data-testid={'focus-' + item + '-settings'} key={item}
             aria-label={t(`focusSettings.${item}`)}
-            onClick={() => { ui.pause(); setTab(item); dialog.current?.showModal(); }}>
+            aria-expanded={item === 'pitch' ? quick : undefined}
+            onClick={() => {
+              ui.pause();
+              setQuick(item === 'pitch' && !quick);
+              if (item === 'motion') openDialog('motion');
+            }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="1.7" aria-hidden="true" className="inline">
               {item === 'pitch' ? <><rect x="1" y="4" width="22" height="16" rx="2" />
@@ -52,6 +51,8 @@ export function FocusSettings(props: PitchPanelProps) {
           </button>
         ))}
       </div>
+      {quick && <PitchQuick pitchSettings={props.pitchSettings} onUpdatePitch={props.onUpdatePitch}
+        onSelectBoard={props.onSelectBoard} onClose={closeQuick} onMore={() => { closeQuick(); openDialog('pitch'); }} />}
       <dialog ref={dialog} aria-label={t(`focusSettings.${tab}`)} data-testid="focus-dialog"
         className="m-auto max-h-[86dvh] w-[min(94vw,480px)] overscroll-contain rounded-3xl bg-surface p-0 text-text shadow-xl backdrop:bg-black/50 [&_button]:min-h-11"
         onKeyDown={e => e.stopPropagation()} onClick={e => { if (e.target === e.currentTarget) close(); }}>
@@ -59,7 +60,7 @@ export function FocusSettings(props: PitchPanelProps) {
           {t(`focusSettings.${tab}`)}
           <button type="button" className="px-3 text-accent" onClick={close}>{t('motionBar.done')}</button>
         </div>
-        {tab === 'pitch' ? <PitchPanel {...props} onSelectBoard={preset => { close(); props.onSelectBoard?.(preset); }} /> :
+        {tab === 'pitch' ? <PitchPanel {...props} onSelectBoard={preset => { close(); props.onSelectBoard(preset); }} /> :
           <div className="grid gap-3 p-4 text-sm [&_button]:rounded-xl [&_button]:bg-surface2 [&_button]:px-2 [&_button[aria-pressed=true]]:bg-emerald-300 [&_button[aria-pressed=true]]:text-slate-950">
             <strong>{t('bottomSteps.counter', { current: index + 1, total: steps.length })}</strong>
             <div className="grid grid-cols-2 gap-2">

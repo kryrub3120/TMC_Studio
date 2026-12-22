@@ -131,8 +131,18 @@ describe('facingMotion', () => {
 
   it('turns the shorter way between the directions set by the coach', () => {
     const from = player(0, 0, { orientation: 350 });
-    const motion = facingMotion(from, [from], [player(300, 0, { orientation: 30 })], true);
+    const motion = facingMotion(from, [from], [player(0, 0, { orientation: 30 })], true);
     expect([motion(0), motion(0.5), motion(1)]).toEqual([350, 10, 30]);
+  });
+
+  it('goes round the way the coach turned the player, and turns before the run', () => {
+    const from = player(0, 0, { orientation: 0, directionSet: true });
+    const turning = (x: number) => [player(x, 0, { orientation: 90, directionSet: true, turnPath: [-270] })];
+    const onTheSpot = facingMotion(from, [from], turning(0), false);
+    expect(onTheSpot(0.5)).toBeCloseTo(225);
+    expect(onTheSpot(1)).toBeCloseTo(90);
+    // With a run the turn is over well before the end.
+    expect(facingMotion(from, [from], turning(300), false)(0.7)).toBeCloseTo(90);
   });
 
   it('keeps an unset direction facing up unless the document animates it', () => {

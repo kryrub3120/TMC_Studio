@@ -5,7 +5,7 @@
 export { Pitch, pitchGoals } from './Pitch.js';
 export type { PitchProps, PitchGoal } from './Pitch.js';
 
-export { PlayerNode, FACING_NODE, playerColors } from './PlayerNode.js';
+export { PlayerNode, FACING_NODE, VISION_NODE, playerColors } from './PlayerNode.js';
 export type { PlayerNodeProps, TeamColors } from './PlayerNode.js';
 
 export { BallNode, BALL_ART_NODE, ballRimWidth } from './BallNode.js';

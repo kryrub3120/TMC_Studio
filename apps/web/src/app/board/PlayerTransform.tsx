@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "@tmc/ui";
-import type { PlayerElement } from "@tmc/core";
+import { recordTurn, type PlayerElement, type TurnRecorder } from "@tmc/core";
 import { useBoardStore } from "../../store";
 
 type Pair = { id: number; distance: number; angle: number };
@@ -41,6 +41,7 @@ export function PlayerTransform({
   const { language } = useTranslation();
   const initial = useRef<Pair>();
   const blocked = useRef(false);
+  const recorder = useRef<TurnRecorder>();
   const draft = useRef<Partial<Pick<PlayerElement, "orientation" | "radius">>>(
     {},
   );
@@ -66,7 +67,10 @@ export function PlayerTransform({
         }
         if (blocked.current || e.touches.length !== 2) return;
         const pair = measure(e.touches);
-        if (pair.distance >= 24) initial.current = pair;
+        if (pair.distance >= 24) {
+          initial.current = pair;
+          recorder.current = recordTurn(pair.angle);
+        }
       }}
       onTouchMove={(e) => {
         const start = initial.current;
@@ -77,12 +81,12 @@ export function PlayerTransform({
           reset();
           return;
         }
-        const change = ((pair.angle - start.angle + 540) % 360) - 180;
+        const change = recorder.current!.add(pair.angle);
         // Same size limits as the desktop resize popover. Preserve unset orientation on pinch.
         const next: typeof draft.current = {};
         if (Math.abs(change) >= 5)
           next.orientation =
-            (Math.round((player.orientation ?? 0) + change) + 360) % 360;
+            ((Math.round((player.orientation ?? 0) + change) % 360) + 360) % 360;
         if (Math.abs(pair.distance - start.distance) >= 5) {
           const percent = Math.round(
             (((player.radius ?? 18) / 18) * 100 * pair.distance) /
@@ -110,9 +114,10 @@ export function PlayerTransform({
           state.selectedIds[0] === player.id &&
           !state.isElementLocked(player.id)
         ) {
-          state.updateSelectedElement(
-            draft.current.orientation === undefined ? draft.current : { ...draft.current, directionSet: true },
-          );
+          const { orientation, ...size } = draft.current;
+          // Both together, so one undo takes the whole gesture back.
+          if (orientation === undefined) state.updateSelectedElement(size);
+          else state.commitPlayerOrientationAbsolute(player.id, orientation, recorder.current?.path(), size);
         }
         reset();
         close();

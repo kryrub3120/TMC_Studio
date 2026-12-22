@@ -103,8 +103,8 @@ export interface RightInspectorProps {
   onToggleGroupVisibility?: (groupId: string) => void;
   onRenameGroup?: (groupId: string, name: string) => void;
   onQuickAction?: (action: string) => void;
-  playerOrientationSettings?: { followBall?: boolean; enabled: boolean; showArms: boolean; showVision: boolean; zoomThreshold: number };
-  onUpdatePlayerOrientation?: (settings: { followBall?: boolean; enabled?: boolean; showArms?: boolean; showVision?: boolean; zoomThreshold?: number }) => void;
+  playerOrientationSettings?: { followBall?: boolean; enabled: boolean; showArms: boolean; showVision: boolean; separateVision?: boolean; zoomThreshold: number };
+  onUpdatePlayerOrientation?: (settings: { followBall?: boolean; enabled?: boolean; showArms?: boolean; showVision?: boolean; separateVision?: boolean; zoomThreshold?: number }) => void;
   /** Viewport breakpoint for responsive layout */
   breakpoint?: 'sm' | 'md' | 'lg' | 'xl';
   /** Arrow-specific callbacks */
@@ -325,8 +325,8 @@ const PropsTab: React.FC<{
   onSetElementDefault?: () => void;
   onToggleSelectedLock?: () => void;
   onQuickAction?: (action: string) => void;
-  playerOrientationSettings?: { followBall?: boolean; enabled: boolean; showArms: boolean; showVision: boolean; zoomThreshold: number };
-  onUpdatePlayerOrientation?: (settings: { followBall?: boolean; enabled?: boolean; showArms?: boolean; showVision?: boolean; zoomThreshold?: number }) => void;
+  playerOrientationSettings?: { followBall?: boolean; enabled: boolean; showArms: boolean; showVision: boolean; separateVision?: boolean; zoomThreshold: number };
+  onUpdatePlayerOrientation?: (settings: { followBall?: boolean; enabled?: boolean; showArms?: boolean; showVision?: boolean; separateVision?: boolean; zoomThreshold?: number }) => void;
   /** Arrow-specific callbacks */
   onToggleAutoNumbering?: () => void;
   isAutoNumbering?: boolean;
@@ -504,6 +504,12 @@ const PropsTab: React.FC<{
                     description={t('inspector.visionConeHint')}
                     disabled={!playerOrientationSettings.enabled}
                     control={<Toggle checked={playerOrientationSettings.showVision === true} disabled={!playerOrientationSettings.enabled} onChange={() => onUpdatePlayerOrientation({ showVision: !(playerOrientationSettings.showVision === true) })} ariaLabel={t('inspector.visionConeAria')} />}
+                  />
+                  <SettingRow
+                    label={t('motionBar.separate')}
+                    description={t('motionBar.separateHint')}
+                    disabled={!playerOrientationSettings.enabled || !playerOrientationSettings.showVision}
+                    control={<Toggle checked={!!playerOrientationSettings.separateVision} disabled={!playerOrientationSettings.enabled || !playerOrientationSettings.showVision} onChange={() => onUpdatePlayerOrientation({ separateVision: !playerOrientationSettings.separateVision })} ariaLabel={t('motionBar.separate')} />}
                   />
                   <div className="mt-2">
                     <Slider label={t('inspector.zoomThreshold')} value={playerOrientationSettings.zoomThreshold ?? 40} min={40} max={100} step={10} disabled={!playerOrientationSettings.enabled} format={(v) => `${v}%`} onChange={(v) => onUpdatePlayerOrientation({ zoomThreshold: v })} />
