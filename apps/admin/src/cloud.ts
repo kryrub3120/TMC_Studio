@@ -16,6 +16,24 @@ import { draftValidationProblem } from "./storage";
  * browser storage here.
  */
 
+export type Publication = {
+  draftId: string;
+  code: string;
+  status: "reserved" | "published" | "hidden";
+  revision: number | null;
+  slug: string | null;
+};
+
+export type PublishRequest =
+  | { action: "publish"; draftId: string; revision: number; image: string }
+  | { action: "unpublish" | "status"; draftId: string };
+
+export type PublishResult = { building?: boolean; live?: boolean };
+
+/** Runs next to the other TMC functions; it writes the public library and rebuilds one site. */
+export const PUBLISH_URL =
+  "https://tmcstudio.app/.netlify/functions/admin-publish";
+
 export type CloudSession = {
   userId: string;
   email: string;
@@ -23,6 +41,8 @@ export type CloudSession = {
   kinds: Draft["kind"][];
   list: () => Promise<Draft[]>;
   save: (draft: Draft) => Promise<Draft>;
+  publications: () => Promise<Publication[]>;
+  publish: (request: PublishRequest) => Promise<PublishResult>;
   signOut: () => Promise<void>;
 };
 
@@ -39,6 +59,8 @@ export type CloudErrorCode =
   | "conflict"
   | "rate-limited"
   | "network"
+  | "title-taken"
+  | "incomplete"
   | "unavailable";
 
 /** Safe, value-free error. Messages are stable codes, never provider text. */
@@ -450,6 +472,39 @@ export async function createCloudSession(
     return saved;
   };
 
+  const publications = async (): Promise<Publication[]> => {
+    await requireActiveSession(client, userId);
+    const { data, error } = await client.rpc("admin_list_publications");
+    if (error) throw toCloudError(error);
+    if (!Array.isArray(data)) throw new CloudError("invalid-response");
+    return data as Publication[];
+  };
+
+  const publish = async (request: PublishRequest): Promise<PublishResult> => {
+    const { access_token: token } = await requireActiveSession(client, userId);
+    let response: Response;
+    let body: unknown;
+    try {
+      response = await fetch(PUBLISH_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(request),
+      });
+      body = await response.json();
+    } catch {
+      throw new CloudError("network");
+    }
+    if (response.ok && isRecord(body)) return body;
+    const code = isRecord(body) ? body.code : null;
+    const known: readonly CloudErrorCode[] = [
+      "conflict", "no-access", "session-expired", "rate-limited", "title-taken", "incomplete",
+    ];
+    throw new CloudError(known.find((item) => item === code) ?? "unavailable");
+  };
+
   const signOut = async (): Promise<void> => {
     try {
       const { error } = await client.auth.signOut({ scope: "local" });
@@ -466,6 +521,8 @@ export async function createCloudSession(
     kinds: access.kinds,
     list,
     save,
+    publications,
+    publish,
     signOut,
   };
 }

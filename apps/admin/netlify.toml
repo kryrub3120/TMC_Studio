@@ -1,0 +1,15 @@
+# TMC Admin (admin.tmcstudio.app) — Netlify project "tmc-studio-admin", same repository.
+# In Netlify: Base directory = apps/admin. Netlify then reads this file.
+# VITE_SUPABASE_ANON_KEY (the public key) is set in Netlify. Without it the build stops, so the old panel stays up.
+
+[build]
+  command = "cd ../.. && test -n \"$VITE_SUPABASE_ANON_KEY\" && corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm turbo run build --filter=@tmc/admin^... --filter=@tmc/web^... && pnpm --filter @tmc/admin build && cp apps/admin/headers.txt apps/admin/dist/_headers"
+  publish = "dist"
+  # Skip deploys when neither the panel nor the embedded board changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../web ../../packages ../../pnpm-lock.yaml"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PNPM_VERSION = "9"
+  VITE_ADMIN_CLOUD = "true"
+  VITE_SUPABASE_URL = "https://pgacjczecyfnwsaadyvj.supabase.co"
