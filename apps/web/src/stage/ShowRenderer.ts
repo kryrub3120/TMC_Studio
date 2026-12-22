@@ -46,8 +46,10 @@ import {
   type PassMotion,
 } from '../hooks/useAnimationInterpolation';
 import { easeInOutCubic } from '../hooks/useAnimationPlayback';
+import { arrowShape } from './arrowShape';
 import { bodyOutline } from './bodyOutline';
 import { bestTilt, createCamera, DEFAULT_MARGIN, isTurned, type Camera, type Frame, type ScreenPoint } from './camera';
+import { drawArrow } from './drawArrow';
 import { drawEquipment, drawGoal } from './drawEquipment';
 import { drawMark, markSize } from './drawMark';
 import { fillTall, frameOf, hullOf } from './framing';
@@ -122,10 +124,10 @@ export class ShowRenderer {
   private tilt = 0;
   private margin = DEFAULT_MARGIN;
   private camera!: Camera;
-  private texture: { region: Frame; ratio: number; pitch: HTMLCanvasElement; markings: Map<number, HTMLCanvasElement> } | null = null;
+  private texture: { region: Frame; ratio: number; pitch: HTMLCanvasElement; markings: Map<string, HTMLCanvasElement> } | null = null;
   /** The ground in perspective, ready to copy while the camera stands still. */
   private ground: HTMLCanvasElement | null = null;
-  private markings = new Map<number, HTMLCanvasElement>();
+  private markings = new Map<string, HTMLCanvasElement>();
   private blend: HTMLCanvasElement | null = null;
   /** May change while the show is open. */
   captionStyle?: CaptionStyle;
@@ -224,7 +226,7 @@ export class ShowRenderer {
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(this.ground, 0, 0);
-    this.drawMarkings(ctx, moment, moving);
+    this.drawMarkings(ctx, moment, moving, flat);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
     const { index, progress } = moment;
@@ -403,31 +405,45 @@ export class ShowRenderer {
     ctx.restore();
   }
 
-  private stepMarkings(step: number, coarse: boolean): HTMLCanvasElement | null {
-    const { steps } = this.show;
-    if (!steps[step]?.elements.some((e) => isArrowElement(e) || isDrawingElement(e))) return null;
-    const ready = this.markings.get(step);
+  /** From above, arrows look as on the board; in 2.5D they are raised from the grass. */
+  private stepMarkings(step: number, coarse: boolean, flat: boolean): HTMLCanvasElement | null {
+    const elements = this.show.steps[step]?.elements ?? [];
+    const arrows = elements.filter(isArrowElement);
+    const onGrass = elements.some(isDrawingElement) || (flat && arrows.length > 0);
+    if (!onGrass && arrows.length === 0) return null;
+    const key = `${step}${flat ? ' flat' : ''}`;
+    const ready = this.markings.get(key);
     if (ready) return ready;
-    const textures = this.sources();
-    let source = textures.markings.get(step);
-    if (!source) {
-      source = this.upright(this.assets.markings(step, textures.region, textures.ratio));
-      // Two steps are on the screen at most; more would fill the memory of a phone.
-      if (textures.markings.size > 1) textures.markings.delete(textures.markings.keys().next().value!);
-      textures.markings.set(step, source);
-    }
     const canvas = this.screenCanvas();
-    this.warp(canvas.getContext('2d')!, source, coarse);
+    const ctx = canvas.getContext('2d')!;
+    if (onGrass) {
+      const textures = this.sources();
+      let source = textures.markings.get(key);
+      if (!source) {
+        source = this.upright(this.assets.markings(step, textures.region, textures.ratio, flat));
+        // Two steps are on the screen at most; more would fill the memory of a phone.
+        if (textures.markings.size > 1) textures.markings.delete(textures.markings.keys().next().value!);
+        textures.markings.set(key, source);
+      }
+      this.warp(ctx, source, coarse);
+    }
+    if (!flat) {
+      ctx.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
+      for (const arrow of arrows) {
+        const shape = arrowShape(arrow, elements, this.show.pitchSettings.primaryColor, PLAYER_SIZE);
+        if (shape) drawArrow(ctx, this.camera, shape, FONT);
+      }
+    }
     if (this.markings.size > 1) this.markings.delete(this.markings.keys().next().value!);
-    this.markings.set(step, canvas);
+    this.markings.set(key, canvas);
     return canvas;
   }
 
   /** Arrows and drawings of this step turn into those of the next one. */
-  private drawMarkings(ctx: CanvasRenderingContext2D, { index, time }: Moment, coarse: boolean): void {
-    const now = this.stepMarkings(index, coarse);
+  private drawMarkings(ctx: CanvasRenderingContext2D, { index, time }: Moment, coarse: boolean, flat: boolean): void {
+    const now = this.stepMarkings(index, coarse, flat);
     const share = clamp01((time - 0.15) / 0.5);
-    const next = coarse || time === 0 ? null : this.stepMarkings(index + 1, coarse);
+    const next = coarse || time === 0 ? null : this.stepMarkings(index + 1, coarse, flat);
     if (share === 0 || (!now && !next)) {
       if (now) ctx.drawImage(now, 0, 0);
       return;

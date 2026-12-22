@@ -277,6 +277,13 @@ export const en = {
     }
 },
   changelog: { title: 'What’s new', description: 'A clear history of how we improve TMC Studio together with the coaching community.', current: 'Current product version: {{version}}', latest: 'Latest', sections: { new: 'New', improved: 'Improved', fixed: 'Fixed' }, releases: {
+    v021: {
+      title: 'Raised arrows in 2.5D',
+      summary: 'Arrows in the 2.5D show are now thick and easy to read, like the players and the equipment.',
+      arrows: 'Passes, runs, shots and dribbles have thickness and a shadow. The 2D view looks as before.',
+      colors: 'Brighter arrow colours on the grass. A colour you pick yourself stays.',
+      tip: 'The tip of an arrow no longer hides under a player.',
+    },
     v020: {
       title: 'Everything at hand in Focus',
       summary: 'Name your steps and the file, go from step to step and turn the pitch without leaving Focus. One click takes you between 2D and 2.5D.',

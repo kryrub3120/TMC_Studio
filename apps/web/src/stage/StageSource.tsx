@@ -35,8 +35,8 @@ export interface Sprite {
 
 export interface StageAssets {
   pitch: (region: Frame, ratio: number) => HTMLCanvasElement;
-  /** Everything that lies on the grass in a step, on a transparent background. */
-  markings: (step: number, region: Frame, ratio: number) => HTMLCanvasElement;
+  /** Everything that lies on the grass in a step, on a transparent background; in 2.5D the arrows are drawn apart. */
+  markings: (step: number, region: Frame, ratio: number, arrows: boolean) => HTMLCanvasElement;
   sprite: (element: BoardElement) => Sprite | undefined;
 }
 
@@ -77,6 +77,7 @@ export const StageSource = forwardRef<StageAssets, StageSourceProps>(function St
 ) {
   const pitch = useRef<Konva.Group>(null);
   const markings = useRef<(Konva.Group | null)[]>([]);
+  const arrows = useRef<(Konva.Group | null)[]>([]);
   const nodes = useRef(new Map<string, Konva.Group>());
   const pictures = useRef(new Map<string, Sprite>());
   const flatSettings = useMemo(
@@ -92,7 +93,10 @@ export const StageSource = forwardRef<StageAssets, StageSourceProps>(function St
 
   useImperativeHandle(ref, () => ({
     pitch: (region, ratio) => picture(pitch.current, region, ratio),
-    markings: (step, region, ratio) => picture(markings.current[step] ?? null, region, ratio),
+    markings: (step, region, ratio, withArrows) => {
+      arrows.current[step]?.visible(withArrows);
+      return picture(markings.current[step] ?? null, region, ratio);
+    },
     sprite: (element) => {
       const key = spriteKey(element);
       const ready = pictures.current.get(key);
@@ -120,9 +124,11 @@ export const StageSource = forwardRef<StageAssets, StageSourceProps>(function St
           </Group>
           {steps.map((step, i) => (
             <Group key={i} visible={false} ref={(node) => { markings.current[i] = node; }}>
-              {step.elements.filter(isArrowElement).map((arrow) => (
-                <ArrowNode key={arrow.id} arrow={arrow} pitchConfig={pitchConfig} {...still} />
-              ))}
+              <Group ref={(node) => { arrows.current[i] = node; }}>
+                {step.elements.filter(isArrowElement).map((arrow) => (
+                  <ArrowNode key={arrow.id} arrow={arrow} pitchConfig={pitchConfig} {...still} />
+                ))}
+              </Group>
               {step.elements.filter(isDrawingElement).map((drawing) => (
                 <DrawingNode key={drawing.id} drawing={drawing} />
               ))}
