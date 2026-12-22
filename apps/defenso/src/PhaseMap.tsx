@@ -139,7 +139,9 @@ export function PhaseMap({ language, title, direction, hint, selected, onSelect,
   const active = preview ?? selected;
   const control = (phase: DefencePhase, text: string) => (
     <button key={phase} type="button" className="defence-zone" data-phase={phase}
-      aria-label={phaseCopy[language][phase].name} aria-pressed={selected === phase}
+      aria-label={phaseCopy[language][phase].name.toLowerCase().includes(text.toLowerCase())
+        ? phaseCopy[language][phase].name : text + ' – ' + phaseCopy[language][phase].name}
+      aria-pressed={selected === phase}
       aria-controls="results" onClick={() => { setPreview(undefined); onSelect(phase); }}
       onPointerEnter={event => { if (event.pointerType === 'mouse') setPreview(phase); }}
       onPointerLeave={() => setPreview(undefined)}
