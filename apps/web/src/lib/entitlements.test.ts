@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accessFromUser, derivePlan } from './entitlements';
+import { accessFromUser, can, derivePlan } from './entitlements';
 
 describe('accessFromUser', () => {
   it('gives a Free club member Team access through the club', () => {
@@ -32,5 +32,17 @@ describe('accessFromUser', () => {
 
   it('treats a signed-out user as no access', () => {
     expect(accessFromUser(null)).toEqual({ isPro: false, isTeam: false, teamId: null });
+  });
+});
+
+describe('saving an animation', () => {
+  it.each([
+    ['guest', 'hard-block', 'hard-block'],
+    ['free', true, 'hard-block'],
+    ['pro', true, true],
+    ['team', true, true],
+  ] as const)('%s: 2D %s, 2.5D %s', (plan, flat, tilted) => {
+    expect(can(plan, 'exportAnimation')).toBe(flat);
+    expect(can(plan, 'export25D')).toBe(tilted);
   });
 });

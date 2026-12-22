@@ -12,6 +12,7 @@ import { logger } from '../lib/logger';
 import { trackExport } from '../lib/analytics';
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import type Konva from 'konva';
+import { DEFAULT_PITCH_SETTINGS } from '@tmc/core';
 import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../store';
 import { useUIStore } from '../store/useUIStore';
@@ -21,6 +22,7 @@ import {
   exportPDF as exportPDFUtil,
   exportSVG as exportSVGUtil,
   exportJPG as exportJPGUtil,
+  markedBoard,
 } from '../utils/exportUtils';
 import { usePlaybackStore } from '../store/usePlaybackStore';
 import { buildGifTimeline } from '../utils/gifTimeline';
@@ -32,6 +34,7 @@ export interface UseExportControllerParams {
   canvasWidth: number;
   canvasHeight: number;
   onOpenPricingModal: () => void;
+  onOpenAuthModal: () => void;
 }
 
 export interface ExportController {
@@ -47,11 +50,12 @@ export interface ExportController {
  * Hook that provides export functionality with entitlement checking
  */
 export function useExportController(params: UseExportControllerParams): ExportController {
-  const { stageRef, canvasWidth, canvasHeight, onOpenPricingModal } = params;
+  const { stageRef, canvasWidth, canvasHeight, onOpenPricingModal, onOpenAuthModal } = params;
   const { t } = useTranslation();
 
   // Store selectors
   const boardDoc = useBoardStore((s) => s.document);
+  const pitchColor = (boardDoc.pitchSettings ?? DEFAULT_PITCH_SETTINGS).primaryColor;
   const currentStepIndex = useBoardStore((s) => s.currentStepIndex);
   const goToStep = useBoardStore((s) => s.goToStep);
   const stepDuration = useUIStore((s) => s.stepDuration);
@@ -83,14 +87,14 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     const stageW = stageRef.current.width();
     const pr = Math.max(2, Math.ceil(canvasWidth / stageW));
 
-    const dataUrl = stageRef.current.toDataURL({ pixelRatio: pr });
+    const dataUrl = markedBoard(stageRef.current, pr, pitchColor);
     const link = document.createElement('a');
     link.download = `${boardDoc.name || 'tactics'}.png`;
     link.href = dataUrl;
     link.click();
     trackExport('png');
     showToast(t('exportToast.pngExported'));
-  }, [stageRef, boardDoc.name, showToast, canvasWidth, t]);
+  }, [stageRef, boardDoc.name, showToast, canvasWidth, pitchColor, t]);
 
   /**
    * Export all steps as separate PNGs — always at full board resolution
@@ -121,7 +125,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       if (isAbortedRef.current || !stageRef.current) return;
 
       // Export PNG
-      const dataUrl = stageRef.current?.toDataURL({ pixelRatio: pr });
+      const dataUrl = markedBoard(stageRef.current, pr, pitchColor);
       if (dataUrl) {
         const link = document.createElement('a');
         link.download = `${boardDoc.name || 'tactics'}-step-${i + 1}.png`;
@@ -140,17 +144,16 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     if (isAbortedRef.current) return;
     goToStep(originalStep);
     showToast(t('exportToast.exportedPngs', { count: totalSteps }));
-  }, [stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, showToast, canvasWidth, t]);
+  }, [stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, showToast, canvasWidth, pitchColor, t]);
 
   /**
-   * Export animated GIF (Pro feature)
+   * Export animated GIF (needs a free account)
    */
   const exportGIF = useCallback(async () => {
     // Check entitlements
-    const gifAllowed = can('exportGIF');
-    if (gifAllowed !== true) {
-      onOpenPricingModal();
-      showToast(t('exportToast.gifPro'));
+    if (can('exportAnimation') !== true) {
+      onOpenAuthModal();
+      showToast(t('exportToast.animationSignIn'));
       return;
     }
 
@@ -187,7 +190,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
 
     try {
       await exportGIFUtil(
-        async () => stageRef.current?.toDataURL({ pixelRatio: gifPR }) ?? '',
+        async () => (stageRef.current ? markedBoard(stageRef.current, gifPR, pitchColor) : ''),
         timeline,
         showFrame,
         { filename: boardDoc.name || 'tactics', stepDuration },
@@ -206,7 +209,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       usePlaybackStore.getState().setIsExporting(false);
       goToStep(originalStep);
     }
-  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, stepDuration, showToast, canvasWidth, t]);
+  }, [can, onOpenAuthModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, stepDuration, showToast, canvasWidth, pitchColor, t]);
 
   /**
    * Export multi-page PDF (Pro feature)
@@ -284,9 +287,10 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     }
     const stageW = stageRef.current.width();
     const pr = Math.max(2, Math.ceil(canvasWidth / stageW));
-    exportJPGUtil(stageRef.current, { filename: boardDoc.name || 'tactics', pixelRatio: pr });
+    const stage = stageRef.current;
+    exportJPGUtil({ toDataURL: ({ pixelRatio }) => markedBoard(stage, pixelRatio, pitchColor) }, { filename: boardDoc.name || 'tactics', pixelRatio: pr });
     showToast(t('exportToast.jpgExported'));
-  }, [stageRef, boardDoc.name, showToast, canvasWidth, t]);
+  }, [stageRef, boardDoc.name, showToast, canvasWidth, pitchColor, t]);
 
   return {
     exportPNG,

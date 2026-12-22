@@ -5,7 +5,7 @@
  * Defines plan types, entitlement mapping, and permission checking.
  * 
  * Gating status:
- * - ✅ PR-MON-EXPORT: GIF/PDF export gated (useExportController)
+ * - ✅ PR-MON-EXPORT: Animation and PDF export gated (useExportController)
  * - ✅ PR-MON-PROJECT-LIMITS: Project creation gated (useProjectsController)
  * - ✅ PR-MON-STEP-LIMITS: Step addition gated (useBoardPageState)
  * - ✅ PR-MON-FOLDER-LIMITS: Folder creation gated (useProjectsController)
@@ -21,7 +21,10 @@ export interface Entitlements {
   maxFolders: number | 'unlimited';
   cloudSync: boolean;
   canExportPNG: boolean;
-  canExportGIF: boolean;
+  /** Animation seen from above (2D), as a video or GIF. */
+  canExportAnimation: boolean;
+  /** Video and pictures in 2.5D; everybody can watch the show. */
+  canExport25D: boolean;
   canExportPDF: boolean;
   maxSeats: number;
   canInviteMembers: boolean;
@@ -31,7 +34,8 @@ export interface Entitlements {
 export type EntitledAction =
   | 'createProject'
   | 'exportPNG'
-  | 'exportGIF'
+  | 'exportAnimation'
+  | 'export25D'
   | 'exportPDF'
   | 'addStep'
   | 'createFolder'
@@ -53,7 +57,8 @@ export const ENTITLEMENTS_BY_PLAN: Record<Plan, Entitlements> = {
     maxFolders: 0,
     cloudSync: false,
     canExportPNG: true,
-    canExportGIF: false,
+    canExportAnimation: false,
+    canExport25D: false,
     canExportPDF: false,
     maxSeats: 1,
     canInviteMembers: false,
@@ -65,7 +70,8 @@ export const ENTITLEMENTS_BY_PLAN: Record<Plan, Entitlements> = {
     maxFolders: 3,
     cloudSync: true,
     canExportPNG: true,
-    canExportGIF: false,
+    canExportAnimation: true,
+    canExport25D: false,
     canExportPDF: false,
     maxSeats: 1,
     canInviteMembers: false,
@@ -77,7 +83,8 @@ export const ENTITLEMENTS_BY_PLAN: Record<Plan, Entitlements> = {
     maxFolders: 'unlimited',
     cloudSync: true,
     canExportPNG: true,
-    canExportGIF: true,
+    canExportAnimation: true,
+    canExport25D: true,
     canExportPDF: true,
     maxSeats: 1,
     canInviteMembers: false,
@@ -89,7 +96,8 @@ export const ENTITLEMENTS_BY_PLAN: Record<Plan, Entitlements> = {
     maxFolders: 'unlimited',
     cloudSync: true,
     canExportPNG: true,
-    canExportGIF: true,
+    canExportAnimation: true,
+    canExport25D: true,
     canExportPDF: true,
     maxSeats: 5,
     canInviteMembers: true,
@@ -165,8 +173,11 @@ export function can(
     case 'exportPNG':
       return ent.canExportPNG;
 
-    case 'exportGIF':
-      return ent.canExportGIF ? true : 'hard-block';
+    case 'exportAnimation':
+      return ent.canExportAnimation ? true : 'hard-block';
+
+    case 'export25D':
+      return ent.canExport25D ? true : 'hard-block';
 
     case 'exportPDF':
       return ent.canExportPDF ? true : 'hard-block';

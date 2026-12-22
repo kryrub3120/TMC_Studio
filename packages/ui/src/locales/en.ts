@@ -7,7 +7,7 @@ export const en = {
     },
     "pricing": {
         "title": "Pricing — TMC Studio",
-        "description": "Start free, no account needed. Compare Free, Pro and Team plans. Upgrade to Pro for unlimited projects and GIF/PDF export."
+        "description": "Start free, no account needed. Compare Free, Pro and Team plans. Upgrade to Pro for unlimited projects, 2.5D animation files and PDF export."
     }
 },
   downloadPage: {
@@ -78,7 +78,9 @@ export const en = {
         "folders": "Folders",
         "cloudSync": "Cloud sync",
         "exportPng": "PNG / JPG export",
-        "exportGif": "GIF export",
+        "save2d": "Save 2D animation (MP4, GIF)",
+        "preview25d": "Watch animation in 2.5D",
+        "save25d": "Save in 2.5D (video and image)",
         "exportPdf": "PDF export",
         "seats": "Seats",
         "invite": "Invite members",
@@ -148,7 +150,7 @@ export const en = {
         "f3Title": "Keyboard",
         "f3Desc": "A formation, a pass or a zone, each on a single key.",
         "f4Title": "Full HD video",
-        "f4Desc": "An MP4 file ready to send, in the free version too."
+        "f4Desc": "An MP4 file ready to send: 2D with a free account, 2.5D on Pro."
     },
     "touch": {
         "eyebrow": "iPad and touch",
@@ -193,8 +195,8 @@ export const en = {
         "desc": "One button saves the whole move as a Full HD MP4. From an iPad or a phone you can share it right away, for example in the team chat.",
         "alt": "Portrait video of an attack that ends with a goal, on a phone screen",
         "p1": "Portrait for phones, landscape for the team talk",
-        "p2": "Free, with a small TMC Studio mark in the corner",
-        "p3": "No mark on the Pro plan",
+        "p2": "Save the view from above (2D) with a free account",
+        "p3": "Save the perspective view (2.5D) on the Pro plan",
         "p4": "PNG, GIF and PDF for print and slides",
         "cta": "Make your first video"
     },
@@ -237,7 +239,7 @@ export const en = {
     },
     "pricingTeaser": {
         "title": "Free stays free forever",
-        "desc": "Start free, no account needed. Upgrade to Pro when you need unlimited projects, video without our mark and GIF/PDF export.",
+        "desc": "Start free, no account needed. Upgrade to Pro when you need unlimited projects, animations saved in 2.5D and PDF export.",
         "cta": "Compare plans",
         "free": "Free",
         "pro": "Pro"
@@ -247,11 +249,11 @@ export const en = {
         "q1": "Is it really free?",
         "a1": "Yes. Guest mode requires no account or credit card. A free account includes three graphics, exercises and session plans each with cloud sync — no trial or expiration.",
         "q2": "What can I do as a Guest?",
-        "a2": "Start drawing immediately, no account needed. You get 1 project with 5 steps, the 3D show, video with the TMC Studio mark and PNG export. To keep projects in the cloud, create a free account.",
+        "a2": "Start drawing immediately, no account needed. You get 1 project with 5 steps, a 2.5D preview of your animation and PNG export. To save the animation as a 2D video or GIF and keep projects in the cloud, create a free account.",
         "q3": "Do I need to download anything?",
         "a3": "No. TMC Studio works in the browser on an iPad, computer and phone: Safari, Chrome, Firefox and Edge. Just open it and draw.",
         "q4": "What formats can I export?",
-        "a4": "Guest and Free save the animation as an MP4 video and single shots with the TMC Studio mark, plus PNG and JPG images of the board. Pro removes the mark from the video and the shots and adds GIF, board PDF, and separate PDFs of drills and session plans. If your browser cannot make MP4, you get WebM or GIF.",
+        "a4": "Everyone, guests included, can save PNG and JPG images of the board. A free account saves the 2D animation as an MP4 video or GIF and shows the 2.5D view on screen. Pro also saves video and images in 2.5D and adds board PDF and separate PDFs of drills and session plans. Animations and images carry a small TMC Studio mark in the corner on every plan. If your browser cannot make MP4, you get WebM or GIF.",
         "q5": "How does Pro billing work?",
         "a5": "Pro is $9/month or $90/year (save 17%). You can cancel anytime — access continues until the end of the billing period. All prices include VAT for EU customers.",
         "q6": "Can my whole staff use Team?",
@@ -406,6 +408,7 @@ export const en = {
     exportPdfAll: 'PDF — All steps',
     exportGif: 'GIF Animation',
     proMarked: 'Pro features marked with ⭐',
+    needsAccount: 'After you sign in',
     account: 'Account',
     planPro: 'Pro',
     planFree: 'Free',
@@ -734,7 +737,7 @@ export const en = {
     upgrade: 'Upgrade',
     renewsOn: 'Renews on {{date}}',
     freeNudgeTitle: "You're on Free — Upgrade to Pro for more",
-    freeNudgeText: 'Get unlimited projects, unlimited steps, GIF & PDF export, and priority support',
+    freeNudgeText: 'Get unlimited projects, unlimited steps, animations saved in 2.5D, PDF export, and priority support',
     upgradeProArrow: 'Upgrade to Pro →',
     manageSubscription: 'Manage Subscription',
     openBillingPortal: 'Open Billing Portal',
@@ -996,7 +999,7 @@ export const en = {
     pngExported: 'PNG exported.',
     exportingSteps: 'Exporting {{count}} steps…',
     exportedPngs: 'Exported {{count}} PNGs.',
-    gifPro: 'GIF export is a Pro feature',
+    animationSignIn: 'Sign in to save the animation. A free account is enough.',
     gifNeedSteps: 'Need at least 2 steps for GIF',
     gifCreating: 'Creating GIF…',
     gifEncoding: 'Encoding GIF…',
@@ -1092,7 +1095,7 @@ export const en = {
     guestDescription: "You're using TMC Studio without an account. Create a free account to keep building and save your work.",
     freeDescription: "You've reached the limit of the Free plan. Upgrade to Pro to continue without restrictions.",
     guestBenefits: '3 graphics, exercises and session plans each|10 steps per project|Cloud sync & backup|PNG export',
-    proBenefits: 'Unlimited projects|Unlimited steps|GIF & PDF export|Priority support',
+    proBenefits: 'Unlimited projects|Unlimited steps|Save animations in 2.5D|PDF export|Priority support',
     continueFree: 'Continue for free',
     upgradePro: 'Upgrade to Pro',
     guestUsage: 'Guest usage',
@@ -1155,7 +1158,7 @@ export const en = {
         price: '$0',
         period: ' with a free account',
         microcopy: 'This is the default plan after login',
-        features: '3 graphics, exercises and session plans each|Cloud sync & backup|3D show and MP4 video with the TMC Studio mark|PNG export|Organize with folders',
+        features: '3 graphics, exercises and session plans each|Cloud sync & backup|Save 2D animations: MP4 and GIF|Watch animations in 2.5D|PNG export|Organize with folders',
         cta: 'Continue for free',
       },
       pro: {
@@ -1163,7 +1166,7 @@ export const en = {
         price: '$9',
         period: '/month',
         microcopy: 'For coaches who create a lot of drills and exports',
-        features: 'Unlimited projects|Video without the TMC Studio mark|GIF & PDF export|Unlimited steps|Priority support',
+        features: 'Unlimited projects|Save animations in 2.5D|PDF export|Unlimited steps|Priority support',
         cta: 'Upgrade to Pro',
       },
       team: {
@@ -1324,7 +1327,7 @@ export const en = {
       addArrow: { question: 'How do I draw arrows?', answer: 'Press A for pass arrows (solid), R for run arrows (dashed), or S for shot arrows (double line). Click where you want the arrow to start, drag to the end point, and release. Press Shift+N for auto-numbering mode.' },
       saveProject: { question: 'How do I save my project?', answer: 'Press ⌘S (Ctrl+S on Windows) to save. Projects are auto-saved to the cloud every 30 seconds. Open the Projects panel (folder icon in TopBar) to view, rename, or organize all your projects.', cta: 'Save now' },
       freePlan: { question: 'What can I do for free?', answer: 'The Free plan includes three graphics, exercises and session plans each, 10 steps per project, PNG and JPG export, and cloud sync. Upgrade to Pro for an unlimited library.', cta: 'Compare plans' },
-      exportGifPdf: { question: 'How do I export GIF or PDF?', answer: 'GIF and PDF export are Pro features. Click the Export button in the TopBar and select GIF Animation or PDF. If you don\'t see these options, you\'re on the Free plan.', cta: 'Upgrade to Pro' },
+      exportGifPdf: { question: 'How do I export GIF or PDF?', answer: 'Click Export in the top bar and choose GIF Animation or PDF. GIF works once you sign in, on the free account too. PDF is on the Pro plan.', cta: 'Upgrade to Pro' },
       unlimitedProjects: { question: 'Can I create unlimited projects?', answer: 'Unlimited projects and steps are available on the Pro plan. The Free plan allows three items of each type with 10 steps each.', cta: 'See Pro plans' },
       manageSubscription: { question: 'How do I manage my subscription?', answer: 'Click your avatar in the TopBar and select "Account & Billing". This opens the Stripe Customer Portal where you can update payment methods, view invoices, or change your plan.', cta: 'Open billing' },
       squadSlots: { question: 'How many squad players can I have?', answer: 'Free plan allows up to 5 squad players total. Pro and Club Premium unlock up to 35 players per team (140 total across 4 teams). Locked slots show a padlock icon.', cta: 'Upgrade for more slots' },
@@ -1357,7 +1360,7 @@ export const en = {
     locked: 'Unlock the zone to change its fill or opacity',
     close: 'Close zone options',
   },
-  show: { seek: 'Place in the animation', picture: 'Save image', pictureFailed: 'The image could not be saved. Try again.', flat: 'From above', tilted: 'In 2.5D', label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', save: 'Save video', saving: 'Saving {{percent}}%', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
+  show: { seek: 'Place in the animation', picture: 'Save image', pictureFailed: 'The image could not be saved. Try again.', flat: 'From above', tilted: 'In 2.5D', label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', save: 'Save video', saving: 'Saving {{percent}}%', lockedLabel: '{{action}} (locked)', signInText: 'Sign in to save the animation. A free account saves it in 2D.', signIn: 'Sign in', proText: 'Saving in 2.5D is on the Pro plan. The view from above is free to save.', proGuestText: 'Saving in 2.5D is on the Pro plan.', seePro: 'See Pro', useFlat: 'Switch to the view from above', dismiss: 'Not now', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
   bottomSteps: {
     speed: 'Playback speed {{speed}}×',
     auto: 'Auto',

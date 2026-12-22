@@ -518,7 +518,7 @@ export function BoardPage(props: BoardPageProps) {
             </div>
           )}
 
-          {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} mark={!state.authIsPro} />}
+          {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} onSignIn={onOpenAuthModal} onSeePro={() => onOpenPricingModal()} />}
 
           {/* Shortcuts Hint (one-time) */}
           {!state.focusMode && (

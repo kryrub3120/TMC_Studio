@@ -208,12 +208,12 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     roleVariants: {
       guest: {
         title: 'Export PNG — upgrade for more',
-        description: 'Export your drill as PNG. Create a free account to unlock more formats and cloud saving.',
+        description: 'Export your drill as PNG. Create a free account to save 2D animations and keep your work in the cloud.',
         cta: 'Sign up free',
       },
       free: {
-        title: 'Export PNG — upgrade for GIF & PDF',
-        description: 'Export as PNG. Upgrade to Pro for GIF animations and PDF — perfect for sharing with players and staff.',
+        title: 'Export PNG and GIF — upgrade for 2.5D & PDF',
+        description: 'Export as PNG, or save the 2D animation as MP4 or GIF. Upgrade to Pro to save in 2.5D and PDF.',
         cta: 'Upgrade to Pro',
       },
       pro: {

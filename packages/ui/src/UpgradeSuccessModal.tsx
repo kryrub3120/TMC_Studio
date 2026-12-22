@@ -12,7 +12,7 @@ interface UpgradeSuccessModalProps {
 
 const proFeatures = [
   { icon: '📦', text: 'Unlimited projects' },
-  { icon: '🎬', text: 'Export animated GIFs' },
+  { icon: '🎬', text: 'Save animations in 2.5D' },
   { icon: '📄', text: 'Export multi-page PDFs' },
   { icon: '♾️', text: 'Unlimited steps' },
   { icon: '☁️', text: 'Cloud sync & backup' },

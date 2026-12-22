@@ -6,6 +6,9 @@
  * to enable code splitting and reduce initial bundle size
  */
 
+import { isLightPitch } from '@tmc/core';
+import type Konva from 'konva';
+import { drawMark } from '../stage/drawMark';
 import type { GifTimelineFrame } from './gifTimeline';
 
 export interface ExportOptions {
@@ -15,6 +18,26 @@ export interface ExportOptions {
 }
 
 export type ExportFormat = 'png' | 'png-all' | 'jpg' | 'pdf' | 'gif' | 'svg';
+
+/** The board as a PNG data URL with the TMC Studio mark, which every plan has. */
+export function markedBoard(stage: Konva.Stage, pixelRatio: number, pitchColor: string): string {
+  const canvas = stage.toCanvas({ pixelRatio });
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Failed to get canvas context');
+  // Konva leaves its own scale on the context.
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // On the visible part of the pitch: the space around it is transparent in a PNG.
+  const grass = stage.findOne('.pitch-background')?.getClientRect() ?? { x: 0, y: 0, width: stage.width(), height: stage.height() };
+  const left = Math.max(0, grass.x);
+  const top = Math.max(0, grass.y);
+  const right = Math.min(stage.width(), grass.x + grass.width);
+  const bottom = Math.min(stage.height(), grass.y + grass.height);
+  if (right > left && bottom > top) {
+    ctx.translate(left * pixelRatio, top * pixelRatio);
+    drawMark(ctx, (right - left) * pixelRatio, (bottom - top) * pixelRatio, isLightPitch(pitchColor));
+  }
+  return canvas.toDataURL();
+}
 
 /**
  * Export single frame as PNG
