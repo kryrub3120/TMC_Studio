@@ -138,7 +138,7 @@ const SetAsDefaultButton: React.FC<{ onClick: () => void; testId: string }> = ({
       type="button"
       onClick={onClick}
       data-testid={testId}
-      className="mt-2 w-full flex items-center justify-center gap-2 px-2 py-1.5 text-xs font-medium rounded-md border border-dashed border-border text-muted hover:text-accent hover:border-accent transition-colors"
+      className="mt-2 w-full flex items-center justify-center gap-2 px-2 py-1.5 text-xs font-medium rounded-md border border-dashed border-border text-muted hover:text-accent hover:border-accent transition-colors [@media(pointer:coarse)]:min-h-11"
       title={t('inspector.setAsDefaultHint')}
       aria-label={t('inspector.setAsDefault')}
     >
@@ -282,7 +282,7 @@ const QuickActionsPanel: React.FC<{ onAction?: (action: string) => void }> = ({ 
             key={item.action}
             data-tool={item.action}
             onClick={() => onAction?.(item.action)}
-            className="w-full px-3 py-2 flex items-center justify-between rounded-lg text-left hover:bg-surface2 transition-colors group"
+            className="w-full px-3 py-2 flex items-center justify-between rounded-lg text-left hover:bg-surface2 transition-colors group [@media(pointer:coarse)]:min-h-11"
           >
             <div className="flex items-center gap-3">
               <span
@@ -301,7 +301,7 @@ const QuickActionsPanel: React.FC<{ onAction?: (action: string) => void }> = ({ 
       <div className="mt-4 pt-4 border-t border-border">
         <button
           onClick={() => onAction?.('open-palette')}
-          className="w-full px-3 py-2 flex items-center justify-between rounded-lg bg-surface2 border border-border hover:border-accent transition-colors"
+          className="w-full px-3 py-2 flex items-center justify-between rounded-lg bg-surface2 border border-border hover:border-accent transition-colors [@media(pointer:coarse)]:min-h-11"
         >
           <span className="text-sm text-text">{t('inspector.commandPalette')}</span>
           <kbd className="px-1.5 py-0.5 rounded bg-surface border border-border text-xs text-muted font-mono">
@@ -366,13 +366,13 @@ const PropsTab: React.FC<{
           <div className="flex gap-2">
             <button
               onClick={() => onUpdateSelectedElements?.({ showLabel: true })}
-              className="flex-1 px-3 py-2 rounded-md bg-surface2 border border-border text-sm text-text hover:border-accent hover:text-accent transition-colors"
+              className="flex-1 px-3 py-2 rounded-md bg-surface2 border border-border text-sm text-text hover:border-accent hover:text-accent transition-colors [@media(pointer:coarse)]:min-h-11"
             >
               {t('inspector.showLabels')}
             </button>
             <button
               onClick={() => onUpdateSelectedElements?.({ showLabel: false })}
-              className="flex-1 px-3 py-2 rounded-md bg-surface2 border border-border text-sm text-text hover:border-accent hover:text-accent transition-colors"
+              className="flex-1 px-3 py-2 rounded-md bg-surface2 border border-border text-sm text-text hover:border-accent hover:text-accent transition-colors [@media(pointer:coarse)]:min-h-11"
             >
               {t('inspector.hideLabels')}
             </button>
@@ -553,7 +553,7 @@ const PropsTab: React.FC<{
                 {onRenumberArrows && (
                   <button
                     onClick={onRenumberArrows}
-                    className="mt-2 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md bg-surface2 border border-border text-sm text-text hover:border-accent hover:text-accent transition-colors"
+                    className="mt-2 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md bg-surface2 border border-border text-sm text-text hover:border-accent hover:text-accent transition-colors [@media(pointer:coarse)]:min-h-11"
                     aria-label={t('inspector.renumberAria')}
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="23 4 23 10 17 10" /><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" /></svg>
@@ -655,13 +655,13 @@ const PropsTab: React.FC<{
               <div className="flex gap-1.5 mt-2.5">
                 <button
                   onClick={() => onUpdateElement?.({ startHead: 'arrow', endHead: 'arrow' })}
-                  className="flex-1 px-2 py-1.5 text-[11px] font-medium rounded-md bg-surface2 border border-border text-text hover:border-accent hover:text-accent transition-colors"
+                  className="flex-1 px-2 py-1.5 text-[11px] font-medium rounded-md bg-surface2 border border-border text-text hover:border-accent hover:text-accent transition-colors [@media(pointer:coarse)]:min-h-11"
                 >
                   {t('inspector.arrow.doubleHead')}
                 </button>
                 <button
                   onClick={() => onUpdateElement?.({ startHead: 'none', endHead: 'none' })}
-                  className="flex-1 px-2 py-1.5 text-[11px] font-medium rounded-md bg-surface2 border border-border text-text hover:border-accent hover:text-accent transition-colors"
+                  className="flex-1 px-2 py-1.5 text-[11px] font-medium rounded-md bg-surface2 border border-border text-text hover:border-accent hover:text-accent transition-colors [@media(pointer:coarse)]:min-h-11"
                 >
                   {t('inspector.arrow.hideHeads')}
                 </button>
@@ -830,7 +830,7 @@ const LayersTab: React.FC<{
                 <span className="text-xs text-muted">{group.memberIds.length}</span>
                 <button
                   onClick={(e) => { e.stopPropagation(); onToggleGroupLock?.(group.id); }}
-                  className="p-1 hover:bg-surface rounded transition-colors"
+                  className="p-1 hover:bg-surface rounded transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                   title={group.locked ? t('inspector.unlockGroup') : t('inspector.lockGroup')}
                 >
                   {group.locked ? (
@@ -841,7 +841,7 @@ const LayersTab: React.FC<{
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); onToggleGroupVisibility?.(group.id); }}
-                  className="p-1 hover:bg-surface rounded transition-colors"
+                  className="p-1 hover:bg-surface rounded transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                   title={group.visible ? t('inspector.hideGroup') : t('inspector.showGroup')}
                 >
                   {group.visible ? (
@@ -868,7 +868,7 @@ const LayersTab: React.FC<{
           <button
             key={layer.key}
             onClick={() => onToggle?.(layer.key)}
-            className={`w-full px-4 py-2.5 flex items-center gap-3 text-left transition-colors hover:bg-surface2 ${!isVisible ? 'opacity-50' : ''}`}
+            className={`w-full px-4 py-2.5 flex items-center gap-3 text-left transition-colors hover:bg-surface2 [@media(pointer:coarse)]:min-h-11 ${!isVisible ? 'opacity-50' : ''}`}
           >
             <span className={`${isVisible ? 'text-accent' : 'text-muted'}`}>
               {isVisible ? <EyeIcon className="w-4 h-4" /> : <EyeOffIcon className="w-4 h-4" />}
@@ -939,7 +939,7 @@ const ObjectsTab: React.FC<{
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-2 py-1 rounded text-xs capitalize transition-colors ${
+              className={`px-2 py-1 rounded text-xs capitalize transition-colors [@media(pointer:coarse)]:min-h-11 ${
                 filter === f ? 'bg-accent/10 text-accent' : 'text-muted hover:text-text hover:bg-surface2'
               }`}
             >
@@ -962,7 +962,7 @@ const ObjectsTab: React.FC<{
               <button
                 key={el.id}
                 onClick={() => onSelectElement?.(el.id)}
-                className={`w-full px-4 py-2 flex items-center gap-3 text-left transition-colors ${
+                className={`w-full px-4 py-2 flex items-center gap-3 text-left transition-colors [@media(pointer:coarse)]:min-h-11 ${
                   isSelected ? 'bg-accent/10' : 'hover:bg-surface2'
                 } ${isHidden ? 'opacity-40' : ''}`}
               >

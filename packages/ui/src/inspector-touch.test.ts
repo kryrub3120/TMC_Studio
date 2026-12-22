@@ -26,6 +26,43 @@ describe('inspector touch targets (@media(pointer:coarse))', () => {
     );
   });
 
+  it('RightInspector grows group lock/eye icon buttons to 44 × 44 px on coarse pointers', () => {
+    const source = read('RightInspector.tsx');
+    const lockButton = source.match(/onToggleGroupLock\?\.\(group\.id\)[^>]*className="([^"]+)"/);
+    const visibilityButton = source.match(/onToggleGroupVisibility\?\.\(group\.id\)[^>]*className="([^"]+)"/);
+    expect(lockButton).not.toBeNull();
+    expect(visibilityButton).not.toBeNull();
+    for (const match of [lockButton, visibilityButton]) {
+      expect(match?.[1]).toContain('[@media(pointer:coarse)]:min-h-11');
+      expect(match?.[1]).toContain('[@media(pointer:coarse)]:min-w-11');
+    }
+  });
+
+  it('RightInspector grows object filter buttons to 44 px on coarse pointers', () => {
+    const source = read('RightInspector.tsx');
+    const filterButton = source.match(/onClick=\{\(\) => setFilter\(f\)\}[\s\S]{0,200}?className=\{`([^`]+)`\}/);
+    expect(filterButton).not.toBeNull();
+    expect(filterButton?.[1]).toContain('[@media(pointer:coarse)]:min-h-11');
+  });
+
+  it('RightInspector grows quick actions, default buttons, layers and object rows on coarse pointers', () => {
+    const source = read('RightInspector.tsx');
+    const checks: [string, RegExp][] = [
+      ['set-as-default', /data-testid=\{testId\}[\s\S]{0,200}?className="([^"]+)"/],
+      ['quick action', /data-tool=\{item\.action\}[\s\S]{0,200}?className="([^"]+)"/],
+      ['command palette', /onAction\?\.\('open-palette'\)[\s\S]{0,200}?className="([^"]+)"/],
+      ['multi-select labels', /onUpdateSelectedElements\?\.\(\{ showLabel: true \}\)[\s\S]{0,200}?className="([^"]+)"/],
+      ['arrow quick actions', /startHead: 'arrow', endHead: 'arrow'[\s\S]{0,200}?className="([^"]+)"/],
+      ['layer row', /onClick=\{\(\) => onToggle\?\.\(layer\.key\)\}[\s\S]{0,200}?className=\{`([^`]+)`\}/],
+      ['object row', /onClick=\{\(\) => onSelectElement\?\.\(el\.id\)\}[\s\S]{0,200}?className=\{`([^`]+)`\}/],
+    ];
+    for (const [name, pattern] of checks) {
+      const match = source.match(pattern);
+      expect(match, name).not.toBeNull();
+      expect(match?.[1], name).toContain('[@media(pointer:coarse)]:min-h-11');
+    }
+  });
+
   it('primitives grow segmented control and swatches on coarse pointers (toggle and slider keep their shape)', () => {
     const source = read('primitives.tsx');
     expect(count(source, '[@media(pointer:coarse)]:min-h-11')).toBeGreaterThanOrEqual(
