@@ -668,6 +668,7 @@ export const pl: Dictionary = {
     showCoordinates: 'Pokaż współrzędne',
     elementType: {
       player: 'Zawodnik', ball: 'Piłka', arrow: 'Strzałka', zone: 'Strefa', text: 'Tekst',
+      equipment: 'Sprzęt', drawing: 'Rysunek',
     },
     team: {
       home: 'Gospodarze', away: 'Goście', team3: 'Drużyna 3', team4: 'Drużyna 4',

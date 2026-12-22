@@ -15,6 +15,7 @@ import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useEntitlements, useExportController, useCanvasEventsController, useDrawingController, useCanvasInteraction, useKeyboardShortcuts } from '../../hooks';
 import { useCanvasContextMenu } from '../../hooks/useCanvasContextMenu';
 import { useTextEditController } from '../../hooks/useTextEditController';
+import { elementListLabel } from './elementListLabel';
 
 // Feature flag for new canvas architecture
 const USE_NEW_CANVAS = false;
@@ -404,11 +405,9 @@ export function useBoardPageState(props: BoardPageProps) {
       id: el.id,
       type: el.type,
       team: isPlayerElement(el) ? el.team : undefined,
-      label: isPlayerElement(el)
-        ? `${el.team === 'home' ? 'Home' : 'Away'} #${el.number}`
-        : 'Ball',
+      label: elementListLabel(el, t),
     }));
-  }, [elements]);
+  }, [elements, t]);
 
   // Canvas events controller
   const canvasEventsController = useCanvasEventsController({

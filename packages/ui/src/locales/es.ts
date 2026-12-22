@@ -668,6 +668,7 @@ export const es: Dictionary = {
     showCoordinates: 'Mostrar coordenadas',
     elementType: {
       player: 'Jugador', ball: 'Balón', arrow: 'Flecha', zone: 'Zona', text: 'Texto',
+      equipment: 'Material', drawing: 'Dibujo',
     },
     team: {
       home: 'Local', away: 'Visitante', team3: 'Equipo 3', team4: 'Equipo 4',
