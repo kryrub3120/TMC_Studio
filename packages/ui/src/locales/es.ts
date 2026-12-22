@@ -1527,7 +1527,7 @@ export const es: Dictionary = {
         postmark: 'para enviar correos transaccionales (invitaciones al club, respuestas a informes de errores)',
         google: 'para iniciar sesión con una cuenta de Google, si la eliges',
         plausible: 'para estadísticas de uso respetuosas con la privacidad, solo con tu consentimiento de analítica',
-        umami: 'para estadísticas anónimas de visitas en Rondopedia, Throwinpedia y la tienda (servidores en la UE, sin cookies), solo con tu consentimiento de analítica',
+        umami: 'para estadísticas anónimas de visitas en Rondopedia, Throwinpedia, Defensopedia y la tienda (servidores en la UE, sin cookies), solo con tu consentimiento de analítica',
       },
       rights: {
         title: '6. Tus derechos',

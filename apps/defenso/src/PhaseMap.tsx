@@ -109,7 +109,7 @@ export function DefencePitch({ phase, overview = false }: { phase?: DefencePhase
     <svg aria-hidden="true" focusable="false" viewBox="0 0 200 124" className="block h-auto w-full">
       <rect width="200" height="124" fill="#2d8a3e" />
       {[0, 44, 88, 132, 176].map((x) => <rect key={x} x={x} width="22" height="124" fill="#288334" />)}
-      {phase && <g data-highlight={phase} fill={HIGHLIGHT} fillOpacity={overview ? .68 : .34} stroke="#fff" strokeOpacity=".9" strokeWidth="1"><Area phase={phase} /></g>}
+      {phase && <g data-highlight={phase} fill={HIGHLIGHT} fillOpacity={overview ? .68 : .5} stroke="#fff" strokeOpacity=".9" strokeWidth="1"><Area phase={phase} /></g>}
       <g fill="none" stroke="#fff" strokeWidth="1.1" strokeOpacity=".88">
         <rect x="6" y="8" width="188" height="108" />
         <path d="M100 8v108M6 36h26v52H6M194 36h-26v52h26M6 54H2v16h4m188-16h4v16h-4" />
@@ -118,7 +118,8 @@ export function DefencePitch({ phase, overview = false }: { phase?: DefencePhase
         <circle cx="100" cy="62" r="14" />
         {[23, 100, 177].map((x) => <circle key={x} cx={x} cy="62" r="1.6" fill="#fff" stroke="none" />)}
       </g>
-      {phase && !overview && <Players phase={phase} />}
+      {/* The map always shows two teams: the mid block until a section is chosen. */}
+      {(phase || overview) && <Players phase={phase ?? 'middle'} />}
     </svg>
   );
 }

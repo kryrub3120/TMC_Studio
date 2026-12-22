@@ -1,5 +1,6 @@
 /**
  * Stripe prices for the content libraries (Rondopedia, Throwinpedia) and the Pass.
+ * Defensopedia has no product of its own: its Premium drills open with the Pass.
  *
  * Kept apart from _stripeConfig.ts on purpose: those are the TMC Studio Pro/Team prices,
  * mirrored in apps/web and packages/ui and checked by the "Stripe Config Consistency" tests.
@@ -72,7 +73,7 @@ export function getContentPriceId(product: ContentProduct, cycle: ContentBilling
   return entry?.[0] ?? null;
 }
 
-/** Products whose active subscription already includes `product` (the Pass includes both libraries). */
+/** Products whose active subscription already includes `product` (the Pass includes every library). */
 export function productsCovering(product: ContentProduct): ContentProduct[] {
   return product === 'pass' ? ['pass'] : [product, 'pass'];
 }

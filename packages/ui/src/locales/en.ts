@@ -1723,7 +1723,7 @@ export const en = {
         postmark: 'for sending transactional e-mails (club invitations, replies to bug reports)',
         google: 'for signing in with a Google account, if you choose it',
         plausible: 'for privacy-friendly usage statistics, only after you consent to analytics',
-        umami: 'for anonymous visit statistics on Rondopedia, Throwinpedia and the store (EU servers, no cookies), only after you consent to analytics',
+        umami: 'for anonymous visit statistics on Rondopedia, Throwinpedia, Defensopedia and the store (EU servers, no cookies), only after you consent to analytics',
       },
       rights: {
         title: '6. Your Rights',

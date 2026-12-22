@@ -6,7 +6,7 @@ Three separate brands with their own domain, SEO and promotion, built from this 
 | --- | --- | --- | --- |
 | `apps/rondo` (`@tmc/rondo`) | rondopedia.com | `apps/rondo` | orange `#FF6B2C`, text `#C2410C`, dark `#FF8A57` |
 | `apps/auty` (`@tmc/auty`) | throwinpedia.com | `apps/auty` | cobalt `#2B5BFF`, dark `#8FA8FF` |
-| `apps/defenso` (`@tmc/defenso`) | defensopedia.com (not live yet) | `apps/defenso` | violet `#7A3FF2`, text `#5A22C7`, dark `#B99AFF` |
+| `apps/defenso` (`@tmc/defenso`) | defensopedia.com | `apps/defenso` | violet `#7A3FF2`, text `#5A22C7`, dark `#B99AFF` |
 
 ## Library registry
 

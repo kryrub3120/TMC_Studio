@@ -78,7 +78,7 @@ export const site: SiteConfig = {
         metaDescription:
           'Rondopedia Premium from $4.99 a month: every rondo, elite collections and training plans with no limit. The Pass adds Throwinpedia, Defensopedia and TMC Studio Pro.',
         eyebrow: 'Plans',
-        title: 'One library, or both and TMC Studio Pro.',
+        title: 'One library, or all three and TMC Studio Pro.',
         body:
           'A free account gives you saving, A4 cards and three training plans. Premium unlocks every rondo and collection, with no limit on plans.',
         cycleLabel: 'Billing cycle',
@@ -161,7 +161,7 @@ export const site: SiteConfig = {
           {
             question: 'Does Premium replace TMC Studio Pro?',
             answer:
-              'No. Rondopedia Premium and Throwinpedia Premium cover the libraries only. The Pass includes TMC Studio Pro, and TMC Studio Pro alone does not unlock the libraries.',
+              'No. Rondopedia Premium and Throwinpedia Premium cover the libraries only. The Pass includes all three libraries and TMC Studio Pro, and TMC Studio Pro alone does not unlock the libraries.',
           },
         ],
         backToLibrary: 'Back to the rondos',
@@ -260,7 +260,7 @@ export const site: SiteConfig = {
         metaDescription:
           'Rondopedia Premium od 19 zł miesięcznie: wszystkie ronda, kolekcje z elity i plany treningu bez limitu. Pass dodaje Throwinpedię, Defensopedię i TMC Studio Pro.',
         eyebrow: 'Plany',
-        title: 'Jedna biblioteka albo obie i TMC Studio Pro.',
+        title: 'Jedna biblioteka albo wszystkie trzy i TMC Studio Pro.',
         body:
           'Darmowe konto daje zapisywanie, karty A4 i trzy plany treningu. Premium odblokowuje wszystkie ronda i kolekcje, bez limitu planów.',
         cycleLabel: 'Cykl rozliczenia',
@@ -343,7 +343,7 @@ export const site: SiteConfig = {
           {
             question: 'Czy Premium zastępuje TMC Studio Pro?',
             answer:
-              'Nie. Rondopedia Premium i Throwinpedia Premium obejmują tylko biblioteki. Pass zawiera TMC Studio Pro, ale sam TMC Studio Pro nie odblokowuje bibliotek.',
+              'Nie. Rondopedia Premium i Throwinpedia Premium obejmują tylko biblioteki. Pass zawiera wszystkie trzy biblioteki i TMC Studio Pro, ale sam TMC Studio Pro nie odblokowuje bibliotek.',
           },
         ],
         backToLibrary: 'Wróć do rond',
@@ -442,7 +442,7 @@ export const site: SiteConfig = {
         metaDescription:
           'Rondopedia Premium desde 4,99 € al mes: todos los rondos, colecciones de élite y planes de entrenamiento sin límite. El Pass añade Throwinpedia, Defensopedia y TMC Studio Pro.',
         eyebrow: 'Planes',
-        title: 'Una biblioteca, o las dos y TMC Studio Pro.',
+        title: 'Una biblioteca, o las tres y TMC Studio Pro.',
         body:
           'La cuenta gratuita incluye guardar, fichas A4 y tres planes de entrenamiento. Premium desbloquea todos los rondos y colecciones, sin límite de planes.',
         cycleLabel: 'Ciclo de facturación',
@@ -525,7 +525,7 @@ export const site: SiteConfig = {
           {
             question: '¿Premium sustituye a TMC Studio Pro?',
             answer:
-              'No. Rondopedia Premium y Throwinpedia Premium cubren solo las bibliotecas. El Pass incluye TMC Studio Pro, pero TMC Studio Pro por sí solo no desbloquea las bibliotecas.',
+              'No. Rondopedia Premium y Throwinpedia Premium cubren solo las bibliotecas. El Pass incluye las tres bibliotecas y TMC Studio Pro, pero TMC Studio Pro por sí solo no desbloquea las bibliotecas.',
           },
         ],
         backToLibrary: 'Volver a los rondos',

@@ -15,7 +15,10 @@ export function Pitch({ example = false, highlight }: { example?: boolean; highl
       <g fill="none" stroke="#fff" strokeWidth="1.1" strokeOpacity=".88">
         <rect x="6" y="8" width="188" height="108" />
         <path d="M100 8v108M6 36h26v52H6M194 36h-26v52h26M6 54H2v16h4m188-16h4v16h-4" />
+        <path d="M6 48h9v28H6M194 48h-9v28h9M32 51a14 14 0 0 1 0 22M168 51a14 14 0 0 0 0 22" />
+        <path d="M10 8a4 4 0 0 1-4 4M190 8a4 4 0 0 0 4 4M6 112a4 4 0 0 1 4 4M194 112a4 4 0 0 0-4 4" />
         <circle cx="100" cy="62" r="14" />
+        {[23, 100, 177].map((x) => <circle key={x} cx={x} cy="62" r="1.6" fill="#fff" stroke="none" />)}
       </g>
       <path d="M36 8v108M69 8v108M131 8v108" fill="none" stroke="#fff" strokeWidth="1" strokeOpacity=".62" strokeDasharray="3 3" />
       {example && (

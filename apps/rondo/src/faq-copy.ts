@@ -115,7 +115,7 @@ export const rondoFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'How do I download or delete my data?',
             answer:
-              'Your account page lets you download a copy of your data and delete the account. Deleting removes it from all three tools and cancels your subscriptions. Invoices are kept for the period required by law.',
+              'Your account page lets you download a copy of your data and delete the account. Deleting removes it from all TMC tools and cancels your subscriptions. Invoices are kept for the period required by law.',
           },
           {
             question: 'What data do you collect?',
@@ -241,7 +241,7 @@ export const rondoFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'Jak pobrać albo usunąć swoje dane?',
             answer:
-              'Na stronie konta pobierzesz kopię swoich danych i usuniesz konto. Usunięcie kasuje je we wszystkich trzech narzędziach i anuluje subskrypcje. Faktury przechowujemy przez okres wymagany prawem.',
+              'Na stronie konta pobierzesz kopię swoich danych i usuniesz konto. Usunięcie kasuje je we wszystkich narzędziach TMC i anuluje subskrypcje. Faktury przechowujemy przez okres wymagany prawem.',
           },
           {
             question: 'Jakie dane zbieracie?',
@@ -367,7 +367,7 @@ export const rondoFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: '¿Cómo descargo o elimino mis datos?',
             answer:
-              'Desde la página de tu cuenta puedes descargar una copia de tus datos y eliminar la cuenta. Al eliminarla se borra en las tres herramientas y se cancelan tus suscripciones. Las facturas se conservan durante el plazo que exige la ley.',
+              'Desde la página de tu cuenta puedes descargar una copia de tus datos y eliminar la cuenta. Al eliminarla se borra en todas las herramientas TMC y se cancelan tus suscripciones. Las facturas se conservan durante el plazo que exige la ley.',
           },
           {
             question: '¿Qué datos recogéis?',

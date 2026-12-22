@@ -11,7 +11,7 @@ Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i
 | TMC Studio (tablica taktyczna, główny produkt płatny) | `apps/web` | tmcstudio.app | tmc-studio |
 | Rondopedia (baza rond) | `apps/rondo` | rondopedia.com | rondopedia (Base dir `apps/rondo`) |
 | Throwinpedia (baza autów) | `apps/auty` | throwinpedia.com | throwinpedia (Base dir `apps/auty`) |
-| Defensopedia (ćwiczenia obronne, przed uruchomieniem) | `apps/defenso` | defensopedia.com (kupiona) | jeszcze nie ma |
+| Defensopedia (ćwiczenia obronne, na razie przykłady) | `apps/defenso` | defensopedia.com (działa od 21.12) | `defensopedia` |
 | Tactics Made Clear (sklep, Pass, prawne, „o mnie”) | `apps/store` | tacticsmadeclear.store | tmc-store (Base dir `apps/store`) |
 
 Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, prerender + sitemap.

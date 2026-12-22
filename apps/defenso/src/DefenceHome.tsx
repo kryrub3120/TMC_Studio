@@ -23,6 +23,11 @@ export function DefenceHome({ site, language }: { site: SiteConfig; language: Si
   const filters = { goal: query.get('goal') ?? '', unit: query.get('unit') ?? '', q: query.get('q') ?? '' };
   const selected = phases.find(phase => phase === query.get('phase'));
   const filtering = Boolean(selected) || Object.values(filters).some(Boolean);
+  /** Only offers filters that lead to at least one drill. */
+  const used = (list: string, codes: (drill: (typeof drills)[number]) => (string | undefined)[]) => {
+    const present = new Set(drills.flatMap(codes));
+    return Object.entries(labels[list] ?? {}).filter(([code]) => present.has(code));
+  };
   const words = searchable(filters.q.trim(), language).split(/\s+/).filter(Boolean);
   const phaseName = (phase?: string) => labels.defence_phase?.[phase ?? ''] ?? phaseCopy[language][phase as DefencePhase]?.name;
   const matches = drills.filter((drill) => {
@@ -41,7 +46,7 @@ export function DefenceHome({ site, language }: { site: SiteConfig; language: Si
   const path = (route: Parameters<typeof pathForRoute>[1]) => pathForRoute(language, route);
 
   const sections = (
-    <section id="phases" className="site-container pb-12 pt-2" aria-labelledby="phases-title">
+    <section id="phases" className={`site-container pb-12 ${filtering ? 'pt-12' : 'pt-2'}`} aria-labelledby="phases-title">
       <h2 id="phases-title" className="kit-display text-3xl font-extrabold">{copy.phasesTitle}</h2>
       <PhaseGrid language={language} fieldTitle={copy.fieldPhases} rolesTitle={copy.rolePhases}
         counts={state.status === 'ready' ? counts : undefined} count={copy.drillCount} />
@@ -84,12 +89,12 @@ export function DefenceHome({ site, language }: { site: SiteConfig; language: Si
           </div>
           {drills.length > 0 && <div className="mb-5 grid gap-3">
             <ChoiceGroup label={copy.goal}>
-              {Object.entries(labels.defence_goal ?? {}).map(([code, label]) => (
+              {used('defence_goal', (drill) => [drill.goal, ...drill.extraGoals]).map(([code, label]) => (
                 <Choice key={code} selected={filters.goal === code} onClick={() => choose('goal', code)}>{label}</Choice>
               ))}
             </ChoiceGroup>
             <ChoiceGroup label={copy.unit}>
-              {Object.entries(labels.defence_unit ?? {}).map(([code, label]) => (
+              {used('defence_unit', (drill) => [drill.type]).map(([code, label]) => (
                 <Choice key={code} selected={filters.unit === code} onClick={() => choose('unit', code)}>{label}</Choice>
               ))}
             </ChoiceGroup>

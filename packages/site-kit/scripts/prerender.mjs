@@ -105,6 +105,16 @@ export function buildSeoHead(site, page) {
     <!-- site-seo-end -->`;
 }
 
+/**
+ * The production CSP is `style-src 'self'`, so the browser drops every `style="…"` in the
+ * HTML (that once stacked the whole Defensopedia map in one corner). Fail the build instead.
+ */
+export function assertNoInlineStyles(html, path) {
+  const markup = html.replace(/<script[\s\S]*?<\/script>/g, '');
+  const found = markup.match(/<[a-z][^<>]*\sstyle="[^"]*"/i);
+  if (found) throw new Error(`Inline style blocked by the CSP in ${path}: ${found[0].slice(0, 200)}`);
+}
+
 export async function prerender(appDirUrl, { library, blog, drillPages: includeDrillPages, loadPages } = {}) {
   const appDir = fileURLToPath(appDirUrl);
   const distDir = join(appDir, 'dist');
@@ -160,6 +170,7 @@ export async function prerender(appDirUrl, { library, blog, drillPages: includeD
       ? join(distDir, page.path.slice(1), 'index.html')
       : join(distDir, `${page.path.slice(1)}.html`);
     await mkdir(dirname(output), { recursive: true });
+    assertNoInlineStyles(html, page.path);
     await writeFile(output, html);
   }
 
@@ -179,6 +190,7 @@ export async function prerender(appDirUrl, { library, blog, drillPages: includeD
       .replace('<div id="root"></div>', () => `<div id="root" data-static>${renderNotFoundPage(site, language)}</div>`);
     const output = join(distDir, path.slice(1));
     await mkdir(dirname(output), { recursive: true });
+    assertNoInlineStyles(html, path);
     await writeFile(output, html);
   }
 

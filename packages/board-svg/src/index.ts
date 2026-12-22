@@ -11,6 +11,9 @@ import { escapeXml, finite, paint } from './svg.js';
 /** Brand colour of the attacking side per content library. */
 const ACCENTS = { rondo: '#ff6b2c', throwin: '#2b5bff', defence: '#a67bff' } as const;
 
+/** Corner arc in board units, drawn a little larger than 1 m so it survives a card-sized diagram. */
+const CORNER = 12;
+
 export interface BoardSvgOptions {
   fitToElements?: boolean;
   economy?: boolean;
@@ -48,17 +51,25 @@ function pitch(board: BoardDocument, economy: boolean): string {
     : cropped || view === 'half-left' || view === 'defensive-third' ? [0]
     : view === 'center' ? [] : [0, length];
   const unit = span / 68;
+  /** Half of the chord that the edge of the penalty area cuts from the 9.15 m circle around the spot. */
+  const arcHalf = Math.sqrt(9.15 ** 2 - 5.5 ** 2) * unit;
+  /** Half boards run past the halfway line, so it sits 52.5 m from the goal instead of in the middle. */
+  const halfway = view === 'half' ? 52.5 * unit : length / 2;
+  const hasHalfway = view === 'half' ? length > halfway : !cropped;
   const markings = [
-    lines.showOutline ? `<rect width="${length}" height="${span}"/>` : '',
-    !cropped && lines.showCenterLine ? `<path d="M${length / 2} 0v${span}"/>` : '',
-    !cropped && lines.showCenterCircle ? `<circle cx="${length / 2}" cy="${span / 2}" r="${9.15 * unit}"/>` : '',
+    // A cropped board stays open towards midfield, as in TMC Studio.
+    lines.showOutline ? cropped ? `<path d="M${length} 0H0V${span}H${length}"/>` : `<rect width="${length}" height="${span}"/>` : '',
+    hasHalfway && lines.showCenterLine ? `<path d="M${halfway} 0v${span}"/>` : '',
+    hasHalfway && lines.showCenterCircle ? `<circle cx="${halfway}" cy="${span / 2}" r="${9.15 * unit}"/><circle cx="${halfway}" cy="${span / 2}" r="4" fill="${markingColor}" stroke="none"/>` : '',
     ...ends.map((end) => {
       const area = (depth: number, breadth: number) =>
         `<rect x="${end === 0 ? 0 : end - depth * unit}" y="${(span - breadth * unit) / 2}" width="${depth * unit}" height="${breadth * unit}"/>`;
       return [
         lines.showPenaltyAreas ? area(16.5, 40.32) : '',
         lines.showGoalAreas ? area(5.5, 18.32) : '',
-        lines.showPenaltySpots ? `<circle cx="${end === 0 ? 11 * unit : end - 11 * unit}" cy="${span / 2}" r="2" fill="${markingColor}"/>` : '',
+        lines.showPenaltySpots ? `<circle cx="${end === 0 ? 11 * unit : end - 11 * unit}" cy="${span / 2}" r="4" fill="${markingColor}" stroke="none"/>`
+          + `<path d="M${end === 0 ? 16.5 * unit : end - 16.5 * unit} ${span / 2 - arcHalf}a${9.15 * unit} ${9.15 * unit} 0 0 ${end === 0 ? 1 : 0} 0 ${2 * arcHalf}"/>` : '',
+        lines.showCornerArcs ? `<path d="M${end === 0 ? CORNER : end - CORNER} 0A${CORNER} ${CORNER} 0 0 ${end === 0 ? 1 : 0} ${end} ${CORNER}M${end} ${span - CORNER}A${CORNER} ${CORNER} 0 0 ${end === 0 ? 1 : 0} ${end === 0 ? CORNER : end - CORNER} ${span}"/>` : '',
         lines.showGoals ? `<rect x="${end === 0 ? -12 : end}" y="${(span - 7.32 * unit) / 2}" width="12" height="${7.32 * unit}"/>` : '',
       ].join('');
     }),
@@ -66,14 +77,14 @@ function pitch(board: BoardDocument, economy: boolean): string {
   const transform = portrait
     ? `translate(${padding + width} ${padding}) rotate(90)`
     : `translate(${padding} ${padding})`;
-  return `${stripes}<g transform="${transform}" fill="none" stroke="${markingColor}" stroke-opacity=".7" stroke-width="2">${markings}</g>`;
+  return `${stripes}<g transform="${transform}" fill="none" stroke="${markingColor}" stroke-opacity=".85" stroke-width="2.5">${markings}</g>`;
 }
 
 function renderElement(element: BoardElement, board: BoardDocument, accent: string, economy: boolean, teamColors: BoardSvgOptions['teamColors']): string {
   const ink = (color?: string) => economy ? '#525252' : paint(color, '#ffffff');
   switch (element.type) {
     case 'player':
-      return renderPlayer(element, board.teamSettings, accent, economy, board.playerOrientationSettings, teamColors);
+      return renderPlayer(element, board.teamSettings, accent, economy, board.playerOrientationSettings, teamColors).body;
     case 'arrow':
       return renderArrow(element, accent, economy);
     case 'ball':
@@ -117,10 +128,13 @@ export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = 
     ? options.activeAction : undefined;
   const visible = [...elements].sort((a, b) => getElementZIndex(a) - getElementZIndex(b))
     .filter((element) => !options.setupOnly || element.type !== 'arrow');
-  const content = visible.map((element) => {
+  const firstPlayer = visible.findIndex((element) => element.type === 'player');
+  const visions = visible.map((element) => element.type === 'player'
+    ? renderPlayer(element, board.teamSettings, accent, economy, board.playerOrientationSettings, options.teamColors).vision : '').join('');
+  const content = visible.map((element, index) => {
       const markup = renderElement(element, board, accent, economy, options.teamColors);
       return activeAction !== undefined && element.type === 'arrow' && element.number !== activeAction
-        ? `<g opacity=".25">${markup}</g>` : markup;
+        ? `<g opacity=".25">${markup}</g>` : index === firstPlayer ? visions + markup : markup;
     }).join('');
   const fit = options.fitToElements && fittedViewBox(visible, board.playerOrientationSettings);
   // Keep the percentage-based pitch stripes relative to the original board.
