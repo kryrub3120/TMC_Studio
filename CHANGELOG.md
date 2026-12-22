@@ -26,6 +26,7 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Pokaz 2,5D i wideo** — animacja na cały ekran z perspektywą, podpisami i podaniami w powietrzu, dla meczu, ronda i autu. „Zapisz wideo” tworzy plik MP4 Full HD (poziomy albo pionowy) do wysłania zawodnikom; gość i konto Free mają w rogu znak TMC Studio, Pro bez znaku.
 
 ### Changed
+- **Nowa strona główna TMC Studio** — filmy z prawdziwego pokazu 3D (mecz, rondo, aut), nagranie tablicy na iPadzie, skróty klawiszowe do wypróbowania na stronie, wideo dla zawodników i trzy biblioteki z Passem. Plany pokazują, że wideo jest w planie darmowym (ze znakiem), a Pro zapisuje je bez znaku. Filmy odtwarza na nowo `scripts/landing/media.mjs`.
 - **TMC Pass obejmuje też Defensopedię** — w tej samej cenie (49 zł / 490 zł), także dla obecnych subskrybentów; zmienione strony, sklep, cennik i FAQ TMC Studio oraz e-mail powitalny.
 - **Boiska z kompletem linii** — łuki pól karnych i narożniki na wszystkich diagramach stron, a na połowie boiska linia środkowa z kołem, tak jak w TMC Studio. Pola widzenia leżą pod zawodnikami, więc nie zasłaniają numerów.
 - **Mapa Defensopedii filtruje ćwiczenia** — cztery strefy na boisku i sześć sytuacji pod nim; wcześniej na żywej stronie znaczniki zbijały się w jednym rogu, bo zabezpieczenia strony blokowały ich style. Budowanie stron przerywa się teraz, gdy taki styl trafi do HTML.

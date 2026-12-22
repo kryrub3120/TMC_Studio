@@ -2,21 +2,23 @@ import './public-identity.css';
 /**
  * LandingPage — public marketing page at `/`.
  *
- * Browser-first redesign. Honest copy (no fabricated metrics, no desktop/sync
- * promises). The visuals are a faithful vector render of a real TMC tactic:
- * the same 1050x680 pitch geometry, team colors and 4-3-3 build-up sequence
- * the app produces — no placeholder graphics.
+ * The films are made by TMC Studio itself (scripts/landing/media.mjs), so the
+ * page shows what a coach really gets. No fabricated metrics or reviews.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { LocalizedLink as Link } from '../components/LocalizedLink';
 import { useTranslation, LanguageSwitcher, getDisplayPrices } from '@tmc/ui';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { track, EVENTS } from '../lib/analytics';
 import { usePublicDarkTheme, PublicBrand, PublicFooter } from './PublicPageShell';
+import { passStoreUrl } from './PricingPage';
+import { Film } from './landing/Film';
+import { HeroFilms } from './landing/HeroFilms';
+import { KeyboardDemo } from './landing/KeyboardDemo';
 
 /* ---------- micro components ---------- */
 
-const Kbd = ({ children }: { children: React.ReactNode }) => (
+const Kbd = ({ children }: { children: ReactNode }) => (
   <kbd className="inline-flex items-center rounded-md border border-border bg-surface2 px-2 py-1 font-mono text-xs font-medium text-text">
     {children}
   </kbd>
@@ -31,18 +33,12 @@ const I = ({ d, className = 'h-5 w-5' }: { d: string; className?: string }) => (
 const ICONS = {
   players: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2|M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8|M22 21v-2a4 4 0 0 0-3-3.87|M16 3.13a4 4 0 0 1 0 7.75',
   movement: 'M5 19 19 5|M12 5h7v7',
-  export: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4|M7 10l5 5 5-5|M12 15V3',
-  speed: 'M13 2 3 14h9l-1 8 10-12h-9l1-8z',
-  steps: 'M3 6h18|M3 12h18|M3 18h18',
-  browser: 'M2 4h20v16H2z|M2 8h20|M5 6h.01|M8 6h.01',
-  share: 'M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8|M16 6l-4-4-4 4|M12 2v13',
   check: 'M20 6L9 17l-5-5',
   arrowRight: 'M5 12h14M12 5l7 7-7 7',
   keyboard: 'M4 6h16v12H4z|M6 10h.01|M10 10h.01|M14 10h.01|M18 10h.01|M6 14h.01|M10 14h.01M14 14h.01|M18 14h.01|M6 18h12',
   layers: 'M12 2l9 5-9 5-9-5z|M3 12l9 5 9-5|M3 17l9 5 9-5',
-  zones: 'M3 3h18v18H3z|M3 12h18',
-  cone: 'M12 3 4 21h16z|M8.5 14h7',
-  command: 'M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z',
+  touch: 'M9 11V5a2 2 0 0 1 4 0v6|M13 10.500a2 2 0 0 1 4 0V12|M17 11.500a2 2 0 0 1 4 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.600-2.800L4 14.500a2 2 0 0 1 3.200-2.400L9 14',
+  video: 'M3 6h12v12H3z|M15 10.500l6-3.500v10l-6-3.500',
 } as const;
 
 const IconTile = ({ d }: { d: string }) => (
@@ -51,308 +47,29 @@ const IconTile = ({ d }: { d: string }) => (
   </span>
 );
 
-const Eyebrow = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-accent">{children}</p>
+const Eyebrow = ({ children }: { children: ReactNode }) => (
+  <p className="text-sm font-semibold text-accent">{children}</p>
 );
 
-/* =====================================================================
-   Faithful pitch render — real geometry (1050x680), real tactic.
-   ===================================================================== */
+const H2 = ({ children, className = '' }: { children: ReactNode; className?: string }) => (
+  <h2 className={`tmc-display mt-3 text-3xl font-bold tracking-tight md:text-5xl ${className}`}>{children}</h2>
+);
 
-const MINT = '#2EE6A6';
-
-type Pl = { n: number; x: number; y: number; team: 'home' | 'away'; gk?: boolean };
-const HOME: Pl[] = [
-  { n: 1, x: 95, y: 340, team: 'home', gk: true },
-  { n: 2, x: 210, y: 150, team: 'home' }, { n: 5, x: 195, y: 285, team: 'home' },
-  { n: 6, x: 195, y: 395, team: 'home' }, { n: 3, x: 210, y: 530, team: 'home' },
-  { n: 8, x: 420, y: 215, team: 'home' }, { n: 4, x: 380, y: 340, team: 'home' }, { n: 10, x: 420, y: 465, team: 'home' },
-  { n: 7, x: 665, y: 175, team: 'home' }, { n: 9, x: 720, y: 340, team: 'home' }, { n: 11, x: 665, y: 505, team: 'home' },
-];
-const AWAY: Pl[] = [
-  { n: 1, x: 960, y: 340, team: 'away', gk: true },
-  { n: 4, x: 560, y: 255, team: 'away' }, { n: 6, x: 560, y: 425, team: 'away' }, { n: 8, x: 650, y: 340, team: 'away' },
-  { n: 7, x: 790, y: 210, team: 'away' }, { n: 11, x: 790, y: 470, team: 'away' },
-];
-
-type Ar = { x1: number; y1: number; x2: number; y2: number; t: 'pass' | 'run' | 'shoot'; cx: number; cy: number };
-type Stp = { label: string; arrows: Ar[]; ball: { x: number; y: number } };
-const STEPS: Stp[] = [
-  { label: 'Ustawienie 4-3-3', arrows: [], ball: { x: 140, y: 340 } },
-  { label: 'Rozegranie od bramkarza', ball: { x: 360, y: 340 }, arrows: [
-    { x1: 120, y1: 360, x2: 192, y2: 393, t: 'pass', cx: 150, cy: 420 },
-    { x1: 200, y1: 393, x2: 372, y2: 345, t: 'pass', cx: 290, cy: 400 },
-    { x1: 665, y1: 175, x2: 812, y2: 152, t: 'run', cx: 740, cy: 150 },
-  ] },
-  { label: 'Wejście w pole karne', ball: { x: 902, y: 340 }, arrows: [
-    { x1: 388, y1: 340, x2: 706, y2: 344, t: 'pass', cx: 545, cy: 298 },
-    { x1: 720, y1: 340, x2: 910, y2: 340, t: 'shoot', cx: 815, cy: 338 },
-    { x1: 665, y1: 505, x2: 818, y2: 558, t: 'run', cx: 745, cy: 545 },
-  ] },
-];
-
-function Arrow({ a }: { a: Ar }) {
-  const ang = Math.atan2(a.y2 - a.cy, a.x2 - a.cx);
-  const hs = 20;
-  const p1 = `${a.x2 - hs * Math.cos(ang - 0.42)},${a.y2 - hs * Math.sin(ang - 0.42)}`;
-  const p2 = `${a.x2 - hs * Math.cos(ang + 0.42)},${a.y2 - hs * Math.sin(ang + 0.42)}`;
-  const w = a.t === 'shoot' ? 6 : 5;
-  const dash = a.t === 'run' ? '12 9' : undefined;
+function Section({ id, className = '', children }: { id?: string; className?: string; children: ReactNode }) {
   return (
-    <g>
-      <path d={`M ${a.x1} ${a.y1} Q ${a.cx} ${a.cy} ${a.x2} ${a.y2}`} fill="none" stroke={MINT} strokeWidth={w} strokeLinecap="round" strokeDasharray={dash} />
-      <polygon points={`${a.x2},${a.y2} ${p1} ${p2}`} fill={MINT} />
-    </g>
+    <section id={id} className={`scroll-mt-16 border-t border-border py-16 md:py-24 ${className}`}>
+      <div className="mx-auto max-w-7xl px-4 md:px-8">{children}</div>
+    </section>
   );
 }
 
-function Ball({ x, y }: { x: number; y: number }) {
-  return <circle cx={x} cy={y} r={7.5} fill="#fff" stroke="#0B1220" strokeWidth={1.5} />;
-}
+const DETAILS = ['arms', 'vision', 'outline', 'caption'] as const;
 
-function Players() {
-  const fill = (p: Pl) => (p.gk ? (p.team === 'home' ? '#fbbf24' : '#f97316') : p.team === 'home' ? '#ef4444' : '#3b82f6');
-  return (
-    <>
-      {[...HOME, ...AWAY].map((p) => (
-        <g key={p.team + p.n}>
-          <circle cx={p.x} cy={p.y} r={15.5} fill={fill(p)} stroke="#fff" strokeWidth={2.5} />
-          <text x={p.x} y={p.y + 5.5} textAnchor="middle" fontSize={15} fontWeight={700} fill="#fff">{p.n}</text>
-        </g>
-      ))}
-    </>
-  );
-}
-
-const LINE = 'rgba(255,255,255,0.5)';
-function PitchMarkings() {
-  const stripes = Array.from({ length: 8 }, (_, i) => (
-    <rect key={i} x={40 + i * 121.25} y={40} width={121.25} height={600} fill={i % 2 ? '#2f9342' : '#2c8a3d'} />
-  ));
-  const ln = { fill: 'none', stroke: LINE, strokeWidth: 2.5 } as const;
-  return (
-    <>
-      <rect x={40} y={40} width={970} height={600} rx={6} fill="#2c8a3d" />
-      <clipPath id="pf"><rect x={40} y={40} width={970} height={600} rx={6} /></clipPath>
-      <g clipPath="url(#pf)">{stripes}</g>
-      <rect x={40} y={40} width={970} height={600} rx={6} {...ln} />
-      <line x1={525} y1={40} x2={525} y2={640} stroke={LINE} strokeWidth={2.5} />
-      <circle cx={525} cy={340} r={84} {...ln} />
-      <circle cx={525} cy={340} r={4} fill={LINE} />
-      {/* penalty + goal areas */}
-      <rect x={40} y={154} width={152} height={372} {...ln} />
-      <rect x={858} y={154} width={152} height={372} {...ln} />
-      <rect x={40} y={255} width={51} height={170} {...ln} />
-      <rect x={959} y={255} width={51} height={170} {...ln} />
-      <circle cx={141} cy={340} r={3} fill={LINE} />
-      <circle cx={909} cy={340} r={3} fill={LINE} />
-      <path d="M 192 274 A 84 84 0 0 1 192 406" {...ln} />
-      <path d="M 858 274 A 84 84 0 0 0 858 406" {...ln} />
-      {/* goals */}
-      <rect x={31} y={306} width={9} height={68} fill="rgba(255,255,255,0.35)" stroke={LINE} strokeWidth={1.5} />
-      <rect x={1010} y={306} width={9} height={68} fill="rgba(255,255,255,0.35)" stroke={LINE} strokeWidth={1.5} />
-      {/* corner arcs */}
-      <path d="M 40 50 A 10 10 0 0 1 50 40" {...ln} />
-      <path d="M 1000 40 A 10 10 0 0 1 1010 50" {...ln} />
-      <path d="M 50 640 A 10 10 0 0 1 40 630" {...ln} />
-      <path d="M 1010 630 A 10 10 0 0 1 1000 640" {...ln} />
-    </>
-  );
-}
-
-function Pitch({ step = 0, ariaLabel, fade = false }: { step?: number; ariaLabel?: string; fade?: boolean }) {
-  return (
-    <svg viewBox="0 0 1050 680" className="h-full w-full" role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel} xmlns="http://www.w3.org/2000/svg">
-      <PitchMarkings />
-      <Players />
-      <g key={step} className={fade ? 'tmc-demo-fade' : undefined}>
-        {STEPS[step].arrows.map((a, j) => <Arrow key={j} a={a} />)}
-        <Ball x={STEPS[step].ball.x} y={STEPS[step].ball.y} />
-      </g>
-    </svg>
-  );
-}
-
-/* ---------- App window chrome (hero) ---------- */
-
-const WIN_TOOLS = [ICONS.players, ICONS.movement, ICONS.zones, ICONS.cone, ICONS.browser, ICONS.export];
-
-/** Time each phase stays on screen while the demo plays (ms). */
-const DEMO_STEP_MS = 2600;
-
-function HeroDemo({ label }: { label: string }) {
-  const { t } = useTranslation();
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const phases = [t('landing.hero.demoPhase1'), t('landing.hero.demoPhase2'), t('landing.hero.demoPhase3')];
-
-  // Plays only on demand. The timer is cleared on pause, on unmount
-  // (e.g. when the visitor opens the board) and while the tab is hidden.
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setInterval(() => setStep((s) => (s + 1) % STEPS.length), DEMO_STEP_MS);
-    const onHidden = () => { if (document.hidden) setPlaying(false); };
-    document.addEventListener('visibilitychange', onHidden);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', onHidden);
-    };
-  }, [playing]);
-
-  const chooseStep = (n: number) => {
-    setPlaying(false);
-    setStep(n);
-  };
-
-  return (
-    <div className="mx-auto w-full max-w-6xl overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl ring-1 ring-white/5">
-      <div className="flex items-center gap-3 border-b border-border bg-surface2/70 px-4 py-2.5">
-        <div className="flex gap-1.5" aria-hidden="true">
-          <span className="h-3 w-3 rounded-full bg-team-home/70" />
-          <span className="h-3 w-3 rounded-full bg-selection/70" />
-          <span className="h-3 w-3 rounded-full bg-accent/70" />
-        </div>
-        <span className="ml-1 min-w-0 truncate whitespace-nowrap text-xs font-medium text-muted [overflow-wrap:normal]">TMC Studio — {t('landing.hero.demoTitle')}</span>
-        <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-accent/30 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent [overflow-wrap:normal]">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" /> {t('landing.hero.demoSaved')}
-        </span>
-        <kbd className="hidden items-center rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[11px] text-muted sm:inline-flex">⌘K</kbd>
-      </div>
-      <div className="flex items-center gap-2 border-b border-border bg-surface px-4 py-2" aria-hidden="true">
-        {WIN_TOOLS.map((d, i) => (
-          <span key={i} className={`inline-flex h-8 w-8 items-center justify-center rounded-lg ${i === 1 ? 'bg-accent/15 text-accent ring-1 ring-accent/40' : 'text-muted'}`}>
-            <I d={d} className="h-4 w-4" />
-          </span>
-        ))}
-      </div>
-      <div className="bg-bg p-3 sm:p-5">
-        <div className="mx-auto" style={{ aspectRatio: '1050/680', maxWidth: 980 }} data-testid="hero-demo-pitch" data-step={step}>
-          <Pitch step={step} fade ariaLabel={`${label}. ${t('landing.hero.demoStep', { n: step + 1 })}: ${phases[step]}`} />
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 border-t border-border bg-surface px-3 py-2 sm:gap-3 sm:px-4">
-        <button
-          type="button"
-          onClick={() => setPlaying((p) => !p)}
-          aria-pressed={playing}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-accent/40 bg-accent/10 px-3 text-xs font-semibold text-accent hover:bg-accent/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
-            {playing ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M7 4.5v15l12-7.5z" />}
-          </svg>
-          {playing ? t('landing.hero.demoPause') : t('landing.hero.demoPlay')}
-        </button>
-        <div role="group" aria-label={t('landing.hero.demoStepsLabel')} className="flex items-center gap-1">
-          {STEPS.map((_, n) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => chooseStep(n)}
-              aria-pressed={step === n}
-              title={phases[n]}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${step === n ? 'bg-surface2 text-text' : 'text-muted hover:text-text'}`}
-            >
-              <span className={`h-2 w-2 rounded-full ${step === n ? 'bg-accent' : 'bg-surface2 ring-1 ring-border'}`} aria-hidden="true" />
-              {t('landing.hero.demoStep', { n: n + 1 })}
-            </button>
-          ))}
-        </div>
-        <p className="order-first basis-full px-1 text-left text-xs font-medium text-text sm:order-none sm:min-w-0 sm:flex-1 sm:basis-auto sm:truncate sm:text-right sm:font-normal sm:text-muted" aria-live="polite">{phases[step]}</p>
-        <span className="hidden font-mono text-xs text-muted lg:inline">PNG · GIF · PDF · SVG</span>
-      </div>
-    </div>
-  );
-}
-
-/* ---------- Feature mockups ---------- */
-
-function PaletteMock() {
-  const { t } = useTranslation();
-  const rows = [
-    { icon: ICONS.players, kb: 'P' },
-    { icon: ICONS.movement, kb: 'A' },
-    { icon: ICONS.movement, kb: 'R' },
-    { icon: ICONS.steps, kb: 'N' },
-    { icon: ICONS.export, kb: '⌘E' },
-  ];
-  return (
-    <div className="rounded-xl border border-border bg-surface p-4 shadow-md">
-      <div className="flex items-center gap-2 rounded-lg border border-border bg-surface2 px-3 py-2">
-        <I d={ICONS.command} className="h-4 w-4 text-accent" />
-        <span className="text-sm text-muted">{t('landing.hero.demoSearch')}</span>
-        <kbd className="ml-auto rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[11px] text-muted">⌘K</kbd>
-      </div>
-      <div className="mt-2 space-y-1">
-        {rows.map((r, i) => (
-          <div key={i} className={`flex items-center gap-3 rounded-lg px-3 py-2 ${i === 0 ? 'bg-accent/10 ring-1 ring-accent/30' : ''}`}>
-            <I d={r.icon} className={`h-4 w-4 ${i === 0 ? 'text-accent' : 'text-muted'}`} />
-            <span className="h-2 w-24 rounded bg-surface2" />
-            <kbd className="ml-auto rounded border border-border bg-surface2 px-2 py-0.5 font-mono text-[11px] text-text">{r.kb}</kbd>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function StepsMock() {
-  const { t } = useTranslation();
-  return (
-    <div className="rounded-xl border border-border bg-surface p-4 shadow-md">
-      <div className="grid grid-cols-3 gap-2">
-        {[0, 1, 2].map((n) => (
-          <div key={n} className={`overflow-hidden rounded-lg border ${n === 2 ? 'border-accent/50 ring-1 ring-accent/30' : 'border-border'}`}>
-            <div className="overflow-hidden bg-bg" style={{ aspectRatio: '1050/680' }}><Pitch step={n} /></div>
-            <div className={`px-2 py-1 text-[11px] font-medium ${n === 2 ? 'text-accent' : 'text-muted'}`}>{t('landing.hero.demoStep', { n: n + 1 })}</div>
-          </div>
-        ))}
-      </div>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        {['PNG', 'GIF', 'PDF', 'SVG'].map((f) => (
-          <span key={f} className="rounded-md border border-border bg-surface2 px-2.5 py-1 font-mono text-xs font-medium text-text">{f}</span>
-        ))}
-        <span className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-accent"><I d={ICONS.export} className="h-4 w-4" /> ⌘E</span>
-      </div>
-    </div>
-  );
-}
-
-function BrowserMock() {
-  const { t } = useTranslation();
-  return (
-    <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-md">
-      <div className="flex items-center gap-2 border-b border-border bg-surface2/70 px-3 py-2">
-        <div className="flex gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-team-home/60" />
-          <span className="h-2.5 w-2.5 rounded-full bg-selection/60" />
-          <span className="h-2.5 w-2.5 rounded-full bg-accent/60" />
-        </div>
-        <div className="ml-2 flex flex-1 items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1">
-          <I d={ICONS.browser} className="h-3.5 w-3.5 text-muted" />
-          <span className="font-mono text-[11px] text-muted">tmcstudio.app/board</span>
-          <span className="ml-auto rounded border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium text-accent">{t('pricingPage.plans.guestName')}</span>
-        </div>
-      </div>
-      <div className="overflow-hidden bg-bg p-3" style={{ aspectRatio: '1050/620' }}><Pitch step={1} /></div>
-    </div>
-  );
-}
-
-/* ---------- Section + Pillar ---------- */
-
-function Section({ id, className = '', children }: { id?: string; className?: string; children: React.ReactNode }) {
-  return <section id={id} className={`py-20 md:py-28 ${className}`}>{children}</section>;
-}
-
-function Pillar({ icon, title, desc }: { icon: string; title: string; desc: string }) {
-  return (
-    <div className="group rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-accent/40">
-      <IconTile d={icon} />
-      <h3 className="mt-4 text-lg font-semibold text-text">{title}</h3>
-      <p className="mt-2 text-base leading-relaxed text-muted">{desc}</p>
-    </div>
-  );
-}
+const LIBRARIES = [
+  { key: 'rondo', name: 'Rondopedia', url: 'https://rondopedia.com', mark: 'rondopedia' },
+  { key: 'throwin', name: 'Throwinpedia', url: 'https://throwinpedia.com', mark: 'throwinpedia' },
+  { key: 'defence', name: 'Defensopedia', url: 'https://defensopedia.com', mark: 'defensopedia' },
+] as const;
 
 /* ---------- Main page ---------- */
 
@@ -388,6 +105,10 @@ export function LandingPage() {
           },
           description: t('seo.landing.description'),
           featureList: [
+            t('landing.facts.f1Title'),
+            t('landing.facts.f2Title'),
+            t('landing.facts.f3Title'),
+            t('landing.facts.f4Title'),
             t('landing.workflow.graphicTitle'),
             t('landing.workflow.exerciseTitle'),
             t('landing.workflow.sessionTitle'),
@@ -408,14 +129,16 @@ export function LandingPage() {
       ],
   };
 
-  const CtaPrimary = () => (
-    <Link to="/board" className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-6 py-3 text-base font-semibold text-bg transition-all hover:bg-accent-hover hover:shadow-lg hover:shadow-accent/20">
-      {t('landing.hero.ctaPrimary')}
+  const sitePrefix = language === 'en' ? '/' : `/${language}/`;
+
+  const BoardLink = ({ children }: { children: ReactNode }) => (
+    <Link to="/board" className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-accent px-6 py-3 text-base font-semibold text-bg transition-colors hover:bg-accent-hover">
+      {children}
       <I d={ICONS.arrowRight} className="h-4 w-4" />
     </Link>
   );
-  const CtaSecondary = () => (
-    <Link to="/pricing" className="inline-flex items-center rounded-lg border border-border px-6 py-3 text-base font-semibold text-text transition-colors hover:bg-surface">
+  const PlansLink = () => (
+    <Link to="/pricing" className="inline-flex min-h-12 items-center rounded-lg border border-border px-6 py-3 text-base font-semibold text-text transition-colors hover:bg-surface">
       {t('landing.hero.ctaSecondary')}
     </Link>
   );
@@ -427,7 +150,6 @@ export function LandingPage() {
         {t('landing.hero.ctaPrimary')}
       </a>
 
-      {/* 1. Sticky nav */}
       <header className="tmc-header sticky top-0 z-topbar border-b border-border bg-bg/80 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-4 py-3 md:px-8">
           <PublicBrand />
@@ -445,96 +167,124 @@ export function LandingPage() {
       </header>
 
       <main id="main">
-        {/* 2. Hero */}
-        <section className="relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-            <div className="absolute left-1/2 top-0 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
-          </div>
-          <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-16 text-center md:px-8 md:pt-24">
-            <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 text-sm font-medium text-accent">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" /> {t('landing.hero.badge')}
-            </span>
-            <h1 className="tmc-display mx-auto mt-6 max-w-4xl text-4xl sm:text-5xl font-bold tracking-tight md:text-7xl">
-              {t('landing.hero.titlePre')}
-              <span className="text-accent">{t('landing.hero.titleHighlight')}</span>
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">
-              {t('landing.hero.subtitle')}
-            </p>
-            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <CtaPrimary />
-              <CtaSecondary />
+        {/* 1. The product in motion */}
+        <section className="mx-auto max-w-7xl px-4 pb-14 pt-10 md:px-8 md:pb-20 md:pt-14">
+          <div className="grid items-end gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+            <div>
+              <Eyebrow>{t('landing.hero.badge')}</Eyebrow>
+              <h1 className="tmc-display mt-3 text-5xl font-bold tracking-tight sm:text-6xl xl:text-7xl">
+                {t('landing.hero.titlePre')}
+                <span className="text-accent">{t('landing.hero.titleHighlight')}</span>
+              </h1>
             </div>
-            <p className="mt-4 text-sm text-muted">{t('landing.hero.trustLine')}</p>
-            <div className="mt-14">
-              <HeroDemo label={t('landing.hero.demoAlt')} />
+            <div>
+              <p className="max-w-xl text-lg leading-relaxed text-muted">{t('landing.hero.subtitle')}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <BoardLink>{t('landing.hero.ctaPrimary')}</BoardLink>
+                <PlansLink />
+              </div>
+              <p className="mt-3 text-sm text-muted">{t('landing.hero.trustLine')}</p>
             </div>
           </div>
+          <HeroFilms />
         </section>
 
-        {/* 3. Honest highlight strip */}
-        <Section className="border-t border-border bg-surface/40 !py-14">
-          <div className="mx-auto max-w-5xl px-4 md:px-8">
-            <Eyebrow>{t('landing.credibility.title')}</Eyebrow>
-            <div className="mt-8 grid grid-cols-1 gap-6 text-center sm:grid-cols-3">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="rounded-2xl border border-border bg-surface px-4 py-6">
-                  <p className="text-3xl font-bold text-text md:text-4xl">{t(`landing.credibility.item${i}Metric`)}</p>
-                  <p className="mt-2 text-sm text-muted">{t(`landing.credibility.item${i}Label`)}</p>
+        {/* 2. The four values */}
+        <section id="features" className="scroll-mt-16 border-t border-border bg-surface/40" aria-label={t('landing.facts.title')}>
+          <ul className="mx-auto grid max-w-7xl gap-x-8 gap-y-7 px-4 py-10 sm:grid-cols-2 md:px-8 lg:grid-cols-4" role="list">
+            {[ICONS.movement, ICONS.touch, ICONS.keyboard, ICONS.video].map((icon, i) => (
+              <li key={icon} className="flex gap-4">
+                <I d={icon} className="mt-0.5 h-6 w-6 shrink-0 text-accent" />
+                <div>
+                  <h2 className="text-lg font-semibold text-text">{t(`landing.facts.f${i + 1}Title`)}</h2>
+                  <p className="mt-1 text-base leading-relaxed text-muted">{t(`landing.facts.f${i + 1}Desc`)}</p>
                 </div>
-              ))}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* 3. iPad and touch: the real board */}
+        <Section id="ipad">
+          <div className="max-w-3xl">
+            <Eyebrow>{t('landing.touch.eyebrow')}</Eyebrow>
+            <H2>{t('landing.touch.title')}</H2>
+            <p className="mt-5 text-lg leading-relaxed text-muted">{t('landing.touch.desc')}</p>
+          </div>
+          <div className="mt-10 grid items-center gap-10 lg:grid-cols-[1.75fr_1fr]">
+            <Film name={`ipad-${language}`} width={1194} height={834} label={t('landing.touch.filmAlt')} note={t('landing.touch.note')}
+              frame="rounded-[1.75rem] border border-border bg-black p-2.5 shadow-2xl sm:rounded-[2.25rem] sm:p-4" className="rounded-2xl sm:rounded-3xl" />
+            <div>
+              <ul className="divide-y divide-border border-y border-border" role="list">
+                {[1, 2, 3, 4].map((i) => (
+                  <li key={i} className="py-4">
+                    <h3 className="text-lg font-semibold text-text">{t(`landing.touch.p${i}Title`)}</h3>
+                    <p className="mt-1 text-base leading-relaxed text-muted">{t(`landing.touch.p${i}Desc`)}</p>
+                  </li>
+                ))}
+              </ul>
+              <Link to="/board" className="mt-6 inline-flex min-h-11 items-center gap-2 font-semibold text-accent hover:text-accent-hover">
+                {t('landing.touch.cta')} <I d={ICONS.arrowRight} className="h-4 w-4" />
+              </Link>
             </div>
           </div>
         </Section>
 
-        {/* 4. How it works */}
-        <Section id="how" className="border-t border-border">
-          <div className="mx-auto max-w-6xl px-4 md:px-8">
-            <h2 className="tmc-display text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.how.title')}</h2>
-            <div className="mt-12 grid gap-6 md:grid-cols-3" role="list">
-              {[
-                { n:'1', k:'s1', icon:ICONS.players, kb: <Kbd>1–6</Kbd> },
-                { n:'2', k:'s2', icon:ICONS.movement, kb: <><Kbd>A</Kbd> <Kbd>R</Kbd></> },
-                { n:'3', k:'s3', icon:ICONS.export, kb: <Kbd>⌘E</Kbd> },
-              ].map((s) => (
-                <li key={s.n} className="rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-accent/40">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <IconTile d={s.icon} />
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent/15 text-sm font-bold text-accent">{s.n}</span>
-                    </div>
-                    {s.kb}
-                  </div>
-                  <h3 className="mt-4 text-lg font-semibold text-text">{t(`landing.how.${s.k}Title`)}</h3>
-                  <p className="mt-2 text-base leading-relaxed text-muted">{t(`landing.how.${s.k}Desc`)}</p>
-                </li>
-              ))}
+        {/* 4. Keyboard: try it on the page */}
+        <Section id="keyboard" className="bg-surface/40">
+          <div className="max-w-3xl">
+            <Eyebrow>{t('landing.keys.eyebrow')}</Eyebrow>
+            <H2>{t('landing.keys.title')}</H2>
+            <p className="mt-5 text-lg leading-relaxed text-muted">{t('landing.keys.desc')}</p>
+          </div>
+          <KeyboardDemo />
+          <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted" role="list">
+            <li><Kbd>⌘K</Kbd> / <Kbd>Ctrl K</Kbd> {t('landing.keys.morePalette')}</li>
+            <li><Kbd>N</Kbd> {t('landing.keys.moreStep')}</li>
+            <li><Kbd>?</Kbd> {t('landing.keys.moreHelp')}</li>
+          </ul>
+        </Section>
+
+        {/* 5. The video for the players */}
+        <Section id="video">
+          <div className="grid items-center gap-10 md:grid-cols-[1fr_auto] md:gap-16">
+            <div className="max-w-2xl">
+              <Eyebrow>{t('landing.video.eyebrow')}</Eyebrow>
+              <H2>{t('landing.video.title')}</H2>
+              <p className="mt-5 text-lg leading-relaxed text-muted">{t('landing.video.desc')}</p>
+              <ul className="mt-6 space-y-3 text-base text-text" role="list">
+                {[1, 2, 3, 4].map((i) => (
+                  <li key={i} className="flex gap-3"><I d={ICONS.check} className="mt-0.5 h-5 w-5 shrink-0 text-accent" /> {t(`landing.video.p${i}`)}</li>
+                ))}
+              </ul>
+              <div className="mt-8"><BoardLink>{t('landing.video.cta')}</BoardLink></div>
+            </div>
+            <div className="mx-auto w-64 rounded-[2.5rem] border border-border bg-black p-2.5 shadow-2xl sm:w-72">
+              <Film name={`phone-match-${language}`} width={540} height={960} label={t('landing.video.alt')} className="rounded-[2rem]" />
             </div>
           </div>
         </Section>
 
-        {/* 5. Key functions */}
-        <Section id="features" className="border-t border-border bg-surface/40">
-          <div className="mx-auto max-w-6xl px-4 md:px-8">
-            <Eyebrow>{t('landing.nav.features')}</Eyebrow>
-            <h2 className="tmc-display mt-3 text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.pillars.title')}</h2>
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              <Pillar icon={ICONS.speed} title={t('landing.pillars.speedTitle')} desc={t('landing.pillars.speedDesc')} />
-              <Pillar icon={ICONS.steps} title={t('landing.pillars.stepsTitle')} desc={t('landing.pillars.stepsDesc')} />
-              <Pillar icon={ICONS.browser} title={t('landing.pillars.everywhereTitle')} desc={t('landing.pillars.everywhereDesc')} />
-              <Pillar icon={ICONS.share} title={t('landing.pillars.shareTitle')} desc={t('landing.pillars.shareDesc')} />
-            </div>
-          </div>
+        {/* 6. What the animation can show */}
+        <Section id="details" className="bg-surface/40">
+          <Eyebrow>{t('landing.details.eyebrow')}</Eyebrow>
+          <H2 className="max-w-3xl">{t('landing.details.title')}</H2>
+          <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" role="list">
+            {DETAILS.map((key) => (
+              <li key={key}>
+                <img src={`/landing/detail-${key}${key === 'caption' ? `-${language}` : ''}.webp`} width={560} height={420} loading="lazy" alt="" className="w-full rounded-xl" />
+                <h3 className="mt-4 text-lg font-semibold text-text">{t(`landing.details.${key}Title`)}</h3>
+                <p className="mt-1 text-base leading-relaxed text-muted">{t(`landing.details.${key}Desc`)}</p>
+              </li>
+            ))}
+          </ul>
         </Section>
 
-        {/* 5b. Complete coaching workflow */}
-        <Section className="border-t border-border">
-          <div className="mx-auto max-w-6xl px-4 md:px-8">
+        {/* 7. Complete coaching workflow */}
+        <Section>
             <Eyebrow>{t('landing.workflow.eyebrow')}</Eyebrow>
-            <h2 className="tmc-display mx-auto mt-3 max-w-4xl text-center text-3xl font-bold tracking-tight md:text-4xl">
-              {t('landing.workflow.title')}
-            </h2>
-            <p className="mx-auto mt-5 max-w-3xl text-center text-lg leading-8 text-muted">
+            <H2 className="max-w-4xl">{t('landing.workflow.title')}</H2>
+            <p className="mt-5 max-w-3xl text-lg leading-8 text-muted">
               {t('landing.workflow.desc')}
             </p>
             <ol className="mt-12 grid border-y border-border sm:grid-cols-2 lg:grid-cols-4" role="list">
@@ -558,7 +308,7 @@ export function LandingPage() {
                 </li>
               ))}
             </ol>
-            <div className="mt-8 text-center">
+            <div className="mt-8">
               <Link
                 to="/board"
                 className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition-colors hover:bg-accent-hover"
@@ -567,82 +317,38 @@ export function LandingPage() {
                 <I d={ICONS.arrowRight} className="h-4 w-4" />
               </Link>
             </div>
-          </div>
         </Section>
 
-        {/* 6a. Spotlight — keyboard-first */}
-        <Section className="border-t border-border">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-8">
-            <div>
-              <IconTile d={ICONS.keyboard} />
-              <h2 className="tmc-display mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.kbTitle')}</h2>
-              <p className="mt-4 text-base leading-relaxed text-muted">{t('landing.spotlight.kbDesc')}</p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                <Kbd>⌘K</Kbd> <Kbd>P</Kbd> <Kbd>A</Kbd> <Kbd>R</Kbd> <Kbd>N</Kbd> <Kbd>1–6</Kbd>
-              </div>
-            </div>
-            <PaletteMock />
+        {/* 8. The drill libraries */}
+        <Section id="libraries" className="bg-surface/40">
+          <div className="max-w-3xl">
+            <Eyebrow>{t('landing.libraries.eyebrow')}</Eyebrow>
+            <H2>{t('landing.libraries.title')}</H2>
+            <p className="mt-5 text-lg leading-relaxed text-muted">{t('landing.libraries.desc')}</p>
           </div>
+          <ul className="mt-10 grid gap-5 md:grid-cols-3" role="list">
+            {LIBRARIES.map(({ key, name, url, mark }) => (
+              <li key={key}>
+                <a href={`${url}${sitePrefix}?utm_source=tmcstudio.app&utm_medium=landing`}
+                  className="group flex h-full flex-col rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-accent/60">
+                  <img src={`/landing/${mark}.svg`} height={28} alt={name} loading="lazy" className="h-7 w-auto self-start" />
+                  <p className="mt-4 flex-1 text-base leading-relaxed text-muted">{t(`landing.libraries.${key}`)}</p>
+                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent">
+                    {t('landing.libraries.visit')} <I d={ICONS.arrowRight} className="h-4 w-4" />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-base text-muted">
+            {t('landing.libraries.pass')}.{' '}
+            <a href={passStoreUrl(language, 'landing')} className="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{t('landing.libraries.passCta')}</a>
+          </p>
         </Section>
 
-        {/* 6b. Spotlight — steps & export */}
-        <Section className="border-t border-border bg-surface/40">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-8">
-            <div className="md:order-2">
-              <IconTile d={ICONS.layers} />
-              <h2 className="tmc-display mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.stepsTitle')}</h2>
-              <p className="mt-4 text-base leading-relaxed text-muted">{t('landing.spotlight.stepsDesc')}</p>
-            </div>
-            <div className="md:order-1"><StepsMock /></div>
-          </div>
-        </Section>
-
-        {/* 6c. Spotlight — browser-first */}
-        <Section className="border-t border-border">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-8">
-            <div>
-              <IconTile d={ICONS.browser} />
-              <h2 className="tmc-display mt-5 text-2xl font-bold tracking-tight md:text-3xl">{t('landing.spotlight.syncTitle')}</h2>
-              <p className="mt-4 text-base leading-relaxed text-muted">{t('landing.spotlight.syncDesc')}</p>
-              <Link to="/board" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:text-accent-hover">
-                {t('landing.everywhere.cta')}
-                <I d={ICONS.arrowRight} className="h-4 w-4" />
-              </Link>
-            </div>
-            <BrowserMock />
-          </div>
-        </Section>
-
-        {/* 7. Use cases */}
-        <Section className="border-t border-border bg-surface/40">
-          <div className="mx-auto max-w-6xl px-4 md:px-8">
-            <h2 className="tmc-display text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.useCases.title')}</h2>
-            <div className="mt-12 grid gap-6 md:grid-cols-3">
-              <div className="rounded-2xl border border-border bg-surface p-6">
-                <IconTile d={ICONS.speed} />
-                <h3 className="mt-4 text-lg font-semibold text-text">{t('landing.useCases.coachesTitle')}</h3>
-                <p className="mt-2 text-base leading-relaxed text-muted">{t('landing.useCases.coachesDesc')}</p>
-                <Link to="/board" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent">{t('landing.nav.openBoard')} →</Link>
-              </div>
-              <div className="rounded-2xl border border-border bg-surface p-6">
-                <IconTile d={ICONS.export} />
-                <h3 className="mt-4 text-lg font-semibold text-text">{t('landing.useCases.creatorsTitle')}</h3>
-                <p className="mt-2 text-base leading-relaxed text-muted">{t('landing.useCases.creatorsDesc')}</p>
-                <Link to="/board" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent">{t('landing.nav.openBoard')} →</Link>
-              </div>
-              <div className="rounded-2xl border border-border bg-surface p-6">
-                <IconTile d={ICONS.share} />
-                <h3 className="mt-4 text-lg font-semibold text-text">{t('landing.useCases.clubsTitle')}</h3>
-                <p className="mt-2 text-base leading-relaxed text-muted">{t('landing.useCases.clubsDesc')}</p>
-                <Link to="/pricing" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent">{t('landing.nav.pricing')} →</Link>
-              </div>
-            </div>
-          </div>
-        </Section>
-
-        {/* 8. Pricing teaser */}
-        <Section id="pricing" className="border-t border-border">
-          <div className="mx-auto max-w-6xl px-4 text-center md:px-8">
+        {/* 9. Pricing teaser */}
+        <Section id="pricing">
+          <div className="text-center">
             <h2 className="tmc-display text-3xl font-bold tracking-tight md:text-4xl">{t('landing.pricingTeaser.title')}</h2>
             <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">{t('landing.pricingTeaser.desc')}</p>
             <div className="mt-12 grid gap-6 md:grid-cols-3">
@@ -654,7 +360,7 @@ export function LandingPage() {
                 </div>
                 <ul className="mt-4 space-y-2 text-sm text-muted" role="list">
                   {String(t('pricing.plans.free.features')).split('|').map((f) => (
-                    <li key={f} className="flex items-center gap-2"><I d={ICONS.check} className="h-4 w-4 text-accent" /> {f}</li>
+                    <li key={f} className="flex items-start gap-2"><I d={ICONS.check} className="mt-0.5 h-4 w-4 shrink-0 text-accent" /> {f}</li>
                   ))}
                 </ul>
                 <Link to="/board" className="mt-6 inline-flex w-full items-center justify-center rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-text transition-colors hover:bg-surface">
@@ -673,7 +379,7 @@ export function LandingPage() {
                 <p className="mt-1 text-xs text-accent">{t('pricingPage.billing.yearlyHint')} — {displayPrices.pro.yearly}{t('pricingPage.plans.perYear')}</p>
                 <ul className="mt-4 space-y-2 text-sm text-muted" role="list">
                   {String(t('pricing.plans.pro.features')).split('|').map((f) => (
-                    <li key={f} className="flex items-center gap-2"><I d={ICONS.check} className="h-4 w-4 text-accent" /> {f}</li>
+                    <li key={f} className="flex items-start gap-2"><I d={ICONS.check} className="mt-0.5 h-4 w-4 shrink-0 text-accent" /> {f}</li>
                   ))}
                 </ul>
                 <Link to="/board?upgrade=pro" className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-bg transition-colors hover:bg-accent-hover">
@@ -689,7 +395,7 @@ export function LandingPage() {
                 <p className="mt-1 text-xs text-muted">{t('pricingPage.billing.yearlyHint')} — {displayPrices.team.yearly}{t('pricingPage.plans.perYear')}</p>
                 <ul className="mt-4 space-y-2 text-sm text-muted" role="list">
                   {String(t('pricing.plans.team.features')).split('|').map((f) => (
-                    <li key={f} className="flex items-center gap-2"><I d={ICONS.check} className="h-4 w-4 text-accent" /> {f}</li>
+                    <li key={f} className="flex items-start gap-2"><I d={ICONS.check} className="mt-0.5 h-4 w-4 shrink-0 text-accent" /> {f}</li>
                   ))}
                 </ul>
                 <Link to="/pricing" className="mt-6 inline-flex w-full items-center justify-center rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-text transition-colors hover:bg-surface">
@@ -700,9 +406,9 @@ export function LandingPage() {
           </div>
         </Section>
 
-        {/* 9. FAQ */}
-        <Section className="border-t border-border bg-surface/40">
-          <div className="mx-auto max-w-3xl px-4 md:px-8">
+        {/* 10. FAQ */}
+        <Section className="bg-surface/40">
+          <div className="mx-auto max-w-3xl">
             <h2 className="tmc-display text-center text-3xl font-bold tracking-tight md:text-4xl">{t('landing.faq.title')}</h2>
             <dl className="mt-12 space-y-4">
               {['1','2','3','4','5','6','7','8'].map((i) => {
@@ -731,17 +437,16 @@ export function LandingPage() {
           </div>
         </Section>
 
-        {/* 10. Final CTA */}
-        <Section className="border-t border-border">
-          <div className="relative mx-auto max-w-3xl overflow-hidden px-4 text-center md:px-8">
-            <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-3xl" aria-hidden="true" />
-            <h2 className="tmc-display relative text-3xl font-bold tracking-tight md:text-5xl">{t('landing.finalCta.title')}</h2>
-            <p className="relative mx-auto mt-4 max-w-xl text-lg text-muted">{t('landing.finalCta.desc')}</p>
-            <div className="relative mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <CtaPrimary />
-              <CtaSecondary />
+        {/* 11. Final CTA */}
+        <Section>
+          <div className="mx-auto max-w-3xl text-center">
+            <h2 className="tmc-display text-4xl font-bold tracking-tight md:text-6xl">{t('landing.finalCta.title')}</h2>
+            <p className="mx-auto mt-4 max-w-xl text-lg text-muted">{t('landing.finalCta.desc')}</p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <BoardLink>{t('landing.finalCta.cta')}</BoardLink>
+              <PlansLink />
             </div>
-            <p className="relative mt-4 text-sm text-muted">{t('landing.hero.trustLine')}</p>
+            <p className="mt-4 text-sm text-muted">{t('landing.hero.trustLine')}</p>
           </div>
         </Section>
       </main>

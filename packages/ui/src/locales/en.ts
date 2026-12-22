@@ -2,8 +2,8 @@
 export const en = {
   seo: {
     "landing": {
-        "title": "TMC Studio — Draw any football tactic in 30 seconds",
-        "description": "Keyboard-fast football tactics board for coaches, analysts and creators. Build formations, animate plays and export PNG, GIF, PDF or SVG — right in your browser."
+        "title": "TMC Studio — football tactics board with 3D animation",
+        "description": "Place players, lead them with a finger and show the move in 3D perspective. A tactics board for iPad and computer: MP4 video, drills and session plans. Free, in your browser."
     },
     "pricing": {
         "title": "Pricing — TMC Studio",
@@ -119,53 +119,107 @@ export const en = {
         "openBoard": "Open the board"
     },
     "hero": {
-        "titlePre": "Draw any football tactic in ",
-        "titleHighlight": "30 seconds",
-        "subtitle": "Keyboard-fast tactics board for coaches, analysts and creators. Open it in your browser and start drawing — no install, no login.",
-        "trustLine": "No account · Free · Runs in your browser",
-        "ctaPrimary": "Open the board — no signup",
+        "badge": "New: animation in 3D perspective",
+        "titlePre": "Your tactics. ",
+        "titleHighlight": "In motion.",
+        "subtitle": "Place your players, lead them with a finger and show the team the whole move in 3D perspective. Send the finished video straight to your players.",
+        "trustLine": "No account · Free · iPad, computer and phone",
+        "ctaPrimary": "Make your animation",
         "ctaSecondary": "See plans",
-        "demoAlt": "Tactics board: 4-3-3 build-up in three steps",
-        "demoStepsLabel": "Phases of play",
-        "demoStep": "Step {{n}}",
-        "demoPlay": "Play",
-        "demoPause": "Pause",
-        "demoTitle": "Build-up 4-3-3",
-        "demoSearch": "Search commands…",
-        "demoSaved": "Saved",
-        "demoPhase1": "4-3-3 shape",
-        "demoPhase2": "Build-up from the goalkeeper",
-        "demoPhase3": "Into the box",
-        "badge": "Runs in your browser — no install"
+        "filmsLabel": "Animation examples",
+        "filmMatch": "Match",
+        "filmRondo": "Rondo",
+        "filmThrowin": "Throw-in",
+        "altMatch": "Match animation: a pass to the third man, a run in behind the defence and a goal",
+        "altRondo": "Animation of a 4v2 rondo: a pass between the two defenders",
+        "altThrowin": "Animation of an attacking throw-in: a movement off the line, a cross and a near-post finish",
+        "madeIn": "Every one of these films was saved in TMC Studio."
     },
-    "credibility": {
-        "title": "Everything you need, right away",
-        "item1Metric": "30 s",
-        "item1Label": "to your first finished tactic",
-        "item2Metric": "4 formats",
-        "item2Label": "export PNG · GIF · PDF · SVG",
-        "item3Metric": "$0",
-        "item3Label": "start with no account or card"
+    "film": {
+        "play": "Play film",
+        "pause": "Pause film"
     },
-    "how": {
-        "title": "From idea to tactic in 30 seconds",
-        "s1Title": "Pick a formation",
-        "s1Desc": "Press 1–6 to drop a full formation on the pitch instantly.",
-        "s2Title": "Add movement",
-        "s2Desc": "Draw passes and runs with A and R, straight from the keyboard.",
-        "s3Title": "Export & share",
-        "s3Desc": "Hit Cmd+E for an image, or export an animated GIF or PDF."
+    "facts": {
+        "title": "What you get",
+        "f1Title": "3D animation",
+        "f1Desc": "Smooth runs, passes through the air and captions on a pitch in perspective.",
+        "f2Title": "iPad and touch",
+        "f2Desc": "Large buttons, gestures and drawing with a finger or a stylus.",
+        "f3Title": "Keyboard",
+        "f3Desc": "A formation, a pass or a zone, each on a single key.",
+        "f4Title": "Full HD video",
+        "f4Desc": "An MP4 file ready to send, in the free version too."
     },
-    "pillars": {
-        "title": "Built for speed",
-        "speedTitle": "Fast",
-        "speedDesc": "From blank pitch to finished tactic before the kettle boils.",
-        "stepsTitle": "Minimum steps",
-        "stepsDesc": "No digging through menus. A shortcut for everything, plus a command palette.",
-        "everywhereTitle": "No install",
-        "everywhereDesc": "Works in any modern browser — Chrome, Safari, Firefox, Edge. Nothing to download.",
-        "shareTitle": "Ready to share",
-        "shareDesc": "Export PNG, GIF, PDF or SVG in one keystroke."
+    "touch": {
+        "eyebrow": "iPad and touch",
+        "title": "Lead a player with your finger. The run records itself.",
+        "desc": "Add a move, drag the players and the ball, press play. A curved run stays curved.",
+        "filmAlt": "Recording of the TMC Studio board: a finger leads the players and the ball, then the move plays in 3D",
+        "note": "The real TMC Studio board. The light circle shows the finger.",
+        "p1Title": "The whole pitch is yours",
+        "p1Desc": "Focus mode hides the panels. Squad, formations, moves and playback stay within reach of your thumb.",
+        "p2Title": "A menu on the player",
+        "p2Desc": "Tap a player and choose a pass, a run or a dribble.",
+        "p3Title": "Gestures on the pitch",
+        "p3Desc": "Two fingers undo, three redo, and a double tap on the pitch adds a ball, a zone or equipment.",
+        "p4Title": "Finger or stylus",
+        "p4Desc": "Draw freehand and highlight with the marker. In stylus mode, fingers leave no lines.",
+        "cta": "Open it on your iPad"
+    },
+    "keys": {
+        "eyebrow": "Keyboard",
+        "title": "On a computer, one key is enough",
+        "desc": "Try it here: click the pitch and press a key, or choose one below. The same shortcuts work in TMC Studio.",
+        "boardLabel": "Pitch for trying the shortcuts. Press a key from 1 to 6, B, A, R or Z.",
+        "formations": "Formation",
+        "ball": "Ball",
+        "pass": "Pass",
+        "run": "Run",
+        "zone": "Zone",
+        "undo": "Undo",
+        "didFormation": "Formation {{name}}",
+        "didBall": "Ball on the pitch",
+        "didPass": "Pass arrow",
+        "didRun": "Run arrow",
+        "didZone": "Zone",
+        "didUndo": "Undone",
+        "morePalette": "every command in one field",
+        "moreStep": "next step of the animation",
+        "moreHelp": "full list of shortcuts"
+    },
+    "video": {
+        "eyebrow": "For your players",
+        "title": "Send a video they understand at once",
+        "desc": "One button saves the whole move as a Full HD MP4. From an iPad or a phone you can share it right away, for example in the team chat.",
+        "alt": "Portrait video of an attack that ends with a goal, on a phone screen",
+        "p1": "Portrait for phones, landscape for the team talk",
+        "p2": "Free, with a small TMC Studio mark in the corner",
+        "p3": "No mark on the Pro plan",
+        "p4": "PNG, GIF and PDF for print and slides",
+        "cta": "Make your first video"
+    },
+    "details": {
+        "eyebrow": "Details",
+        "title": "Show exactly what you are talking about",
+        "armsTitle": "Body shape",
+        "armsDesc": "The arms show which way a player is open.",
+        "visionTitle": "Field of vision",
+        "visionDesc": "See what the player has in front of them before the ball arrives.",
+        "outlineTitle": "Team shape",
+        "outlineDesc": "The outline shows the block and the distances between the lines.",
+        "captionTitle": "Captions",
+        "captionDesc": "One phrase per move for the team to remember."
+    },
+    "libraries": {
+        "eyebrow": "Drill libraries",
+        "title": "Open a drill and make it your own",
+        "desc": "Drills from three libraries open straight on the TMC Studio board, ready to adapt, animate and add to your session plan.",
+        "rondo": "Rondos and possession games",
+        "throwin": "Throw-ins in every zone of the pitch",
+        "defence": "Defending, from the press to the box",
+        "visit": "Visit the library",
+        "pass": "One Pass covers TMC Studio Pro and all three libraries",
+        "passCta": "See the Pass"
     },
     "workflow": {
         "eyebrow": "One coaching library",
@@ -181,51 +235,23 @@ export const en = {
         "presetDesc": "Save Low block, Mid block and pressing setups. Load them from the bench or with Option/Alt+1–9.",
         "cta": "Build a training session"
     },
-    "keyboard": {
-        "title": "Keyboard-first, mouse-optional",
-        "desc": "Every action has a shortcut, so your hands never leave the keys.",
-        "palette": "Press Cmd+K for the command palette."
-    },
-    "everywhere": {
-        "title": "On every device",
-        "desc": "Use TMC Studio in any browser, or install the desktop app for macOS and Windows. Everything syncs through your account.",
-        "cta": "Open the board"
-    },
-    "useCases": {
-        "title": "Made for your workflow",
-        "coachesTitle": "Coaches & analysts",
-        "coachesDesc": "Prepare sessions and match briefings, then print or export to PDF.",
-        "creatorsTitle": "Content creators",
-        "creatorsDesc": "Turn ideas into shareable animated GIFs in under a minute.",
-        "clubsTitle": "Clubs & staff",
-        "clubsDesc": "Export briefings to PDF and hand them to your whole staff — one consistent plan."
-    },
     "pricingTeaser": {
         "title": "Free stays free forever",
-        "desc": "Start free, no account needed. Upgrade to Pro when you need unlimited projects and GIF/PDF export.",
+        "desc": "Start free, no account needed. Upgrade to Pro when you need unlimited projects, video without our mark and GIF/PDF export.",
         "cta": "Compare plans",
         "free": "Free",
         "pro": "Pro"
-    },
-    "spotlight": {
-        "title": "Built for the way you work",
-        "kbTitle": "Keyboard-first. Everything has a shortcut.",
-        "kbDesc": "Press Cmd+K to open the command palette, or tap A for arrows, P for players, N for new steps. Your hands never leave the keyboard — drag, resize, and edit without touching menus.",
-        "stepsTitle": "Export talking points, not screenshots.",
-        "stepsDesc": "Build tactics step by step, then export the whole sequence as an animated GIF or a multi-page PDF. Coaches use it for match prep, creators turn it into social content.",
-        "syncTitle": "Open a link. Start drawing.",
-        "syncDesc": "No install, no account to begin. Guest mode lets you draw instantly, and a free account saves your projects to the cloud."
     },
     "faq": {
         "title": "Frequently asked questions",
         "q1": "Is it really free?",
         "a1": "Yes. Guest mode requires no account or credit card. A free account includes three graphics, exercises and session plans each with cloud sync — no trial or expiration.",
         "q2": "What can I do as a Guest?",
-        "a2": "Start drawing immediately — no account, no signup. You get 1 project with 5 steps and PNG export. Ready to save? Create a free account in one click.",
+        "a2": "Start drawing immediately, no account needed. You get 1 project with 5 steps, the 3D show, video with the TMC Studio mark and PNG export. To keep projects in the cloud, create a free account.",
         "q3": "Do I need to download anything?",
-        "a3": "No. TMC Studio works in any modern browser — Chrome, Safari, Firefox, Edge. Just open it and draw, nothing to download.",
+        "a3": "No. TMC Studio works in the browser on an iPad, computer and phone: Safari, Chrome, Firefox and Edge. Just open it and draw.",
         "q4": "What formats can I export?",
-        "a4": "Guest and Free: PNG and JPG. Pro adds GIF animations and PDF with all steps. Each format is one click or shortcut away.",
+        "a4": "Guest and Free save the animation as an MP4 video with the TMC Studio mark, plus PNG and JPG images. Pro removes the mark from the video and adds GIF, board PDF, and separate PDFs of drills and session plans. If your browser cannot make MP4, you get WebM or GIF.",
         "q5": "How does Pro billing work?",
         "a5": "Pro is $9/month or $90/year (save 17%). You can cancel anytime — access continues until the end of the billing period. All prices include VAT for EU customers.",
         "q6": "Can my whole staff use Team?",
@@ -236,9 +262,9 @@ export const en = {
         "a8": "Yes. Combine a graphic with exercise details, sets and rest intervals, then build a session with squad, staff and ordered exercises. Print it or download a PDF."
     },
     "finalCta": {
-        "title": "Start drawing in 30 seconds.",
-        "desc": "No account, no download, no credit card. Just you and the pitch.",
-        "cta": "Open the board — no signup"
+        "title": "Your next team talk can move.",
+        "desc": "Open the board and make your first animation. No account, download or card.",
+        "cta": "Make your animation"
     },
     "footer": {
         "tagline": "Fast, professional football tactics board.",
@@ -1044,7 +1070,7 @@ export const en = {
         price: '$0',
         period: ' with a free account',
         microcopy: 'This is the default plan after login',
-        features: '3 graphics, exercises and session plans each|Cloud sync & backup|PNG export|Organize with folders',
+        features: '3 graphics, exercises and session plans each|Cloud sync & backup|3D show and MP4 video with the TMC Studio mark|PNG export|Organize with folders',
         cta: 'Continue for free',
       },
       pro: {
@@ -1052,7 +1078,7 @@ export const en = {
         price: '$9',
         period: '/month',
         microcopy: 'For coaches who create a lot of drills and exports',
-        features: 'Unlimited projects|GIF & PDF export|Unlimited steps|Priority support',
+        features: 'Unlimited projects|Video without the TMC Studio mark|GIF & PDF export|Unlimited steps|Priority support',
         cta: 'Upgrade to Pro',
       },
       team: {

@@ -52,16 +52,15 @@ test('language switcher code stays on one line at 320px in Spanish', async ({ pa
   }
 });
 
-for (const [prefix, demo, search, guest, updated, registered] of [
-  ['', 'Build-up 4-3-3', 'Search commands…', 'Guest', 'June 16, 2026', 'January 10, 2022'],
-  ['/pl', 'Budowanie ataku 4-3-3', 'Szukaj polecenia…', 'Gość', '16 czerwca 2026', '10 stycznia 2022'],
-  ['/es', 'Salida de balón 4-3-3', 'Buscar comandos…', 'Invitado', '16 de junio de 2026', '10 de enero de 2022'],
-]) {
-  test('localized landing demos and dates ' + (prefix || 'en'), async ({ page }) => {
+for (const [prefix, demo, updated, registered] of [
+  ['', ['Match', 'Rondo', 'Throw-in'], 'June 16, 2026', 'January 10, 2022'],
+  ['/pl', ['Mecz', 'Rondo', 'Aut'], '16 czerwca 2026', '10 stycznia 2022'],
+  ['/es', ['Partido', 'Rondo', 'Saque de banda'], '16 de junio de 2026', '10 de enero de 2022'],
+] as const) {
+  test('localized landing films and dates ' + (prefix || 'en'), async ({ page }) => {
     await page.goto(prefix + '/');
-    for (const text of ['TMC Studio — ' + demo, search, guest]) {
-      await expect(page.getByText(text, { exact: true }).first()).toBeVisible();
-    }
+    await expect(page.getByTestId('hero-films').getByRole('group').getByRole('button')).toHaveText([...demo]);
+    await expect(page.locator('video').first()).toHaveAttribute('poster', `/landing/show-match-${prefix.slice(1) || 'en'}.webp`);
     await page.goto(prefix + '/privacy');
     await expect(page.locator('main')).toContainText(updated);
     await page.goto(prefix + '/legal');

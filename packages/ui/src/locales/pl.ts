@@ -4,8 +4,8 @@ import type { Dictionary } from './en.js';
 export const pl: Dictionary = {
   seo: {
     "landing": {
-        "title": "TMC Studio — narysuj dowolną taktykę w 30 sekund",
-        "description": "Tablica taktyczna i planer treningów dla trenerów. Rysuj grafiki, twórz ćwiczenia i konspekty, a potem eksportuj PNG, GIF, SVG lub PDF."
+        "title": "TMC Studio — tablica taktyczna z animacją 3D na iPada i komputer",
+        "description": "Ustaw zawodników, poprowadź ich palcem i pokaż akcję w perspektywie 3D. Tablica taktyczna dla trenerów: wideo MP4, ćwiczenia i konspekty. Za darmo, w przeglądarce."
     },
     "pricing": {
         "title": "Cennik — TMC Studio",
@@ -121,53 +121,107 @@ export const pl: Dictionary = {
         "openBoard": "Otwórz tablicę"
     },
     "hero": {
-        "titlePre": "Narysuj dowolną taktykę w ",
-        "titleHighlight": "30 sekund",
-        "subtitle": "Błyskawiczna tablica taktyczna dla trenerów, analityków i twórców. Otwierasz w przeglądarce i rysujesz — bez instalacji i bez logowania.",
-        "trustLine": "Bez konta · Za darmo · Działa w przeglądarce",
-        "ctaPrimary": "Otwórz tablicę — bez rejestracji",
+        "badge": "Nowość: animacja w perspektywie 3D",
+        "titlePre": "Twoja taktyka. ",
+        "titleHighlight": "W ruchu.",
+        "subtitle": "Ustaw zawodników, poprowadź ich palcem i pokaż drużynie całą akcję w perspektywie 3D. Gotowe wideo wyślesz prosto do zawodników.",
+        "trustLine": "Bez konta · Za darmo · iPad, komputer i telefon",
+        "ctaPrimary": "Zrób swoją animację",
         "ctaSecondary": "Zobacz plany",
-        "demoAlt": "Tablica taktyczna: rozegranie 4-3-3 w trzech krokach",
-        "demoStepsLabel": "Fazy akcji",
-        "demoStep": "Krok {{n}}",
-        "demoPlay": "Odtwórz",
-        "demoPause": "Pauza",
-        "demoTitle": "Budowanie ataku 4-3-3",
-        "demoSearch": "Szukaj polecenia…",
-        "demoSaved": "Zapisano",
-        "demoPhase1": "Ustawienie 4-3-3",
-        "demoPhase2": "Rozegranie od bramkarza",
-        "demoPhase3": "Wejście w pole karne",
-        "badge": "Działa w przeglądarce — bez instalacji"
+        "filmsLabel": "Przykłady animacji",
+        "filmMatch": "Mecz",
+        "filmRondo": "Rondo",
+        "filmThrowin": "Aut",
+        "altMatch": "Animacja meczu: podanie do trzeciego zawodnika, bieg za plecy obrony i gol",
+        "altRondo": "Animacja ronda 4 na 2: podanie między dwoma broniącymi",
+        "altThrowin": "Animacja autu w ataku: zejście z linii, dośrodkowanie i strzał przy bliższym słupku",
+        "madeIn": "Każdy z tych filmów to prawdziwy zapis z TMC Studio."
     },
-    "credibility": {
-        "title": "Wszystko, czego trzeba — od razu",
-        "item1Metric": "30 s",
-        "item1Label": "do pierwszej gotowej taktyki",
-        "item2Metric": "4 formaty",
-        "item2Label": "eksport PNG · GIF · PDF · SVG",
-        "item3Metric": "0 zł",
-        "item3Label": "start bez konta i karty"
+    "film": {
+        "play": "Odtwórz film",
+        "pause": "Zatrzymaj film"
     },
-    "how": {
-        "title": "Od pomysłu do taktyki w 30 sekund",
-        "s1Title": "Wybierz ustawienie",
-        "s1Desc": "Naciśnij 1–6, aby od razu ustawić całą formację na boisku.",
-        "s2Title": "Dodaj ruch",
-        "s2Desc": "Rysuj podania i biegi klawiszami A i R, prosto z klawiatury.",
-        "s3Title": "Eksportuj i udostępnij",
-        "s3Desc": "Wciśnij Cmd+E po obraz albo wyeksportuj animowany GIF lub PDF."
+    "facts": {
+        "title": "Co dostajesz",
+        "f1Title": "Animacja 3D",
+        "f1Desc": "Płynne biegi, podania w powietrzu i podpisy na boisku w perspektywie.",
+        "f2Title": "iPad i dotyk",
+        "f2Desc": "Duże przyciski, gesty i rysowanie palcem albo rysikiem.",
+        "f3Title": "Klawiatura",
+        "f3Desc": "Formacja, podanie i strefa pod jednym klawiszem.",
+        "f4Title": "Wideo Full HD",
+        "f4Desc": "Plik MP4 gotowy do wysłania, także w darmowej wersji."
     },
-    "pillars": {
-        "title": "Stworzone do szybkości",
-        "speedTitle": "Szybko",
-        "speedDesc": "Od pustego boiska do gotowej taktyki szybciej, niż zaparzysz kawę.",
-        "stepsTitle": "Minimum kroków",
-        "stepsDesc": "Bez grzebania w menu. Skrót na wszystko i paleta poleceń.",
-        "everywhereTitle": "Bez instalacji",
-        "everywhereDesc": "Działa w każdej nowoczesnej przeglądarce — Chrome, Safari, Firefox, Edge. Nic nie pobierasz.",
-        "shareTitle": "Gotowe do udostępnienia",
-        "shareDesc": "Eksport PNG, GIF, PDF lub SVG jednym skrótem."
+    "touch": {
+        "eyebrow": "iPad i dotyk",
+        "title": "Poprowadź zawodnika palcem. Bieg nagra się sam.",
+        "desc": "Dodaj ruch, przeciągnij zawodników i piłkę, naciśnij odtwarzanie. Zakrzywiony bieg zostaje zakrzywiony.",
+        "filmAlt": "Nagranie tablicy TMC Studio: palec prowadzi zawodników i piłkę, a potem akcja odtwarza się w 3D",
+        "note": "Prawdziwa tablica TMC Studio. Jasne kółko pokazuje palec.",
+        "p1Title": "Całe boisko dla ciebie",
+        "p1Desc": "Tryb Focus chowa panele. Skład, formacje, ruch i odtwarzanie masz pod kciukiem.",
+        "p2Title": "Menu przy zawodniku",
+        "p2Desc": "Stuknij zawodnika i wybierz podanie, bieg albo prowadzenie piłki.",
+        "p3Title": "Gesty na boisku",
+        "p3Desc": "Dwa palce cofają, trzy ponawiają, a podwójne stuknięcie boiska dodaje piłkę, strefę albo sprzęt.",
+        "p4Title": "Palec albo rysik",
+        "p4Desc": "Rysuj odręcznie i zaznaczaj markerem. W trybie rysika palec nie zostawia kresek.",
+        "cta": "Otwórz na swoim iPadzie"
+    },
+    "keys": {
+        "eyebrow": "Klawiatura",
+        "title": "Na komputerze wystarczy jeden klawisz",
+        "desc": "Wypróbuj tutaj: kliknij boisko i naciśnij klawisz albo wybierz go poniżej. Te same skróty działają w TMC Studio.",
+        "boardLabel": "Boisko do wypróbowania skrótów. Naciśnij klawisz od 1 do 6, B, A, R albo Z.",
+        "formations": "Formacja",
+        "ball": "Piłka",
+        "pass": "Podanie",
+        "run": "Bieg",
+        "zone": "Strefa",
+        "undo": "Cofnij",
+        "didFormation": "Ustawienie {{name}}",
+        "didBall": "Piłka na boisku",
+        "didPass": "Strzałka podania",
+        "didRun": "Strzałka biegu",
+        "didZone": "Strefa",
+        "didUndo": "Cofnięto",
+        "morePalette": "wszystkie polecenia w jednym polu",
+        "moreStep": "kolejny krok animacji",
+        "moreHelp": "pełna lista skrótów"
+    },
+    "video": {
+        "eyebrow": "Dla zawodników",
+        "title": "Wyślij wideo, które od razu rozumieją",
+        "desc": "Jeden przycisk zapisuje całą akcję jako MP4 w Full HD. Z iPada i telefonu udostępnisz ją od razu, na przykład na grupie drużyny.",
+        "alt": "Pionowe wideo z akcją zakończoną golem na ekranie telefonu",
+        "p1": "Pionowo na telefon, poziomo na odprawę",
+        "p2": "Za darmo, z małym znakiem TMC Studio w rogu",
+        "p3": "W planie Pro bez znaku",
+        "p4": "Do druku i prezentacji także PNG, GIF i PDF",
+        "cta": "Zrób pierwsze wideo"
+    },
+    "details": {
+        "eyebrow": "Szczegóły",
+        "title": "Pokaż dokładnie to, o czym mówisz",
+        "armsTitle": "Ustawienie ciała",
+        "armsDesc": "Ręce pokazują, w którą stronę zawodnik jest otwarty.",
+        "visionTitle": "Pole widzenia",
+        "visionDesc": "Widać, co zawodnik ma przed sobą, zanim przyjmie piłkę.",
+        "outlineTitle": "Kształt drużyny",
+        "outlineDesc": "Obrys pokazuje blok i odległości między liniami.",
+        "captionTitle": "Podpis akcji",
+        "captionDesc": "Jedno hasło na ruch, które drużyna zapamięta."
+    },
+    "libraries": {
+        "eyebrow": "Biblioteki ćwiczeń",
+        "title": "Otwórz ćwiczenie i zmień je po swojemu",
+        "desc": "Ćwiczenia z trzech bibliotek otwierasz prosto na tablicy TMC Studio, a potem poprawiasz, animujesz i dodajesz do konspektu.",
+        "rondo": "Ronda i gry na utrzymanie piłki",
+        "throwin": "Auty w każdej strefie boiska",
+        "defence": "Obrona, od pressingu po pole karne",
+        "visit": "Zobacz bibliotekę",
+        "pass": "Jeden Pass obejmuje TMC Studio Pro i trzy biblioteki",
+        "passCta": "Zobacz Pass"
     },
     "workflow": {
         "eyebrow": "Jedna biblioteka trenera",
@@ -183,53 +237,25 @@ export const pl: Dictionary = {
         "presetDesc": "Zapisuj Low block, Mid block i pressing. Wczytuj je z ławki jednym wyborem lub skrótem Option/Alt+1–9.",
         "cta": "Zacznij tworzyć trening"
     },
-    "keyboard": {
-        "title": "Najpierw klawiatura, mysz opcjonalnie",
-        "desc": "Każda akcja ma skrót, więc ręce nie schodzą z klawiszy.",
-        "palette": "Naciśnij Cmd+K, aby otworzyć paletę poleceń."
-    },
-    "everywhere": {
-        "title": "Na każdym urządzeniu",
-        "desc": "Używaj TMC Studio w przeglądarce lub zainstaluj aplikację na macOS i Windows. Wszystko synchronizuje się przez Twoje konto.",
-        "cta": "Otwórz tablicę"
-    },
-    "useCases": {
-        "title": "Pod Twój sposób pracy",
-        "coachesTitle": "Trenerzy i analitycy",
-        "coachesDesc": "Przygotuj treningi i odprawy meczowe, potem wydrukuj lub wyeksportuj do PDF.",
-        "creatorsTitle": "Twórcy treści",
-        "creatorsDesc": "Zamień pomysły w animowane GIF-y w niecałą minutę.",
-        "clubsTitle": "Kluby i sztab",
-        "clubsDesc": "Eksportuj odprawy do PDF i rozdaj całemu sztabowi — jeden spójny plan dla wszystkich."
-    },
     "pricingTeaser": {
         "title": "Darmowy zostaje darmowy na zawsze",
-        "desc": "Zacznij za darmo, bez konta. Przejdź na Pro, gdy potrzebujesz nielimitowanych projektów i eksportu GIF/PDF.",
+        "desc": "Zacznij za darmo, bez konta. Przejdź na Pro, gdy potrzebujesz nielimitowanych projektów, wideo bez naszego znaku i eksportu GIF/PDF.",
         "cta": "Porównaj plany",
         "free": "Darmowy",
         "pro": "Pro"
-    },
-    "spotlight": {
-        "title": "Stworzone do Twojego sposobu pracy",
-        "kbTitle": "Najpierw klawiatura. Wszystko ma skrót.",
-        "kbDesc": "Naciśnij Cmd+K, by otworzyć paletę poleceń, albo A dla strzałek, P dla zawodników, N dla nowych kroków. Ręce nie schodzą z klawiatury — przeciągaj, zmieniaj rozmiar i edytuj bez sięgania po mysz.",
-        "stepsTitle": "Eksportuj punkty do omówienia, nie zrzuty ekranu.",
-        "stepsDesc": "Buduj taktyki krok po kroku, a potem wyeksportuj całą sekwencję jako animowany GIF lub wielostronicowy PDF. Trenerzy używają tego do odpraw, twórcy zamieniają w content social media.",
-        "syncTitle": "Otwierasz linkiem. Rysujesz od razu.",
-        "syncDesc": "Bez instalacji i bez konta na start. Tryb Gość pozwala rysować natychmiast, a darmowe konto zapisuje Twoje projekty w chmurze."
     },
     "faq": {
         "title": "Najczęściej zadawane pytania",
         "q1": "Czy to naprawdę darmowe?",
         "a1": "Tak. Tryb Gość nie wymaga konta ani karty kredytowej. Darmowe konto daje po 3 grafiki, ćwiczenia i konspekty z synchronizacją w chmurze — bez okresu próbnego.",
         "q2": "Co mogę zrobić jako Gość?",
-        "a2": "Zacznij rysować od razu — bez konta, bez rejestracji. Dostajesz 1 projekt z 5 krokami i eksportem PNG. Gotowy zapisywać? Załóż darmowe konto jednym kliknięciem.",
+        "a2": "Zacznij rysować od razu, bez konta. Dostajesz 1 projekt z 5 krokami, pokaz 3D, zapis wideo ze znakiem TMC Studio oraz eksport PNG. Aby zapisywać projekty w chmurze, załóż darmowe konto.",
         "q3": "Czy muszę coś pobierać?",
-        "a3": "Nie. TMC Studio działa w każdej nowoczesnej przeglądarce — Chrome, Safari, Firefox, Edge. Otwierasz i rysujesz, bez pobierania.",
+        "a3": "Nie. TMC Studio działa w przeglądarce na iPadzie, komputerze i telefonie: Safari, Chrome, Firefox i Edge. Otwierasz i rysujesz.",
         "q4": "Jakie formaty eksportu są dostępne?",
-        "a4": "Gość i Free eksportują PNG i JPG. Pro dodaje GIF, PDF planszy oraz osobne PDF-y ćwiczeń i konspektów treningowych.",
+        "a4": "Gość i Free zapisują animację jako wideo MP4 ze znakiem TMC Studio oraz obrazy PNG i JPG. Pro usuwa znak z wideo i dodaje GIF, PDF planszy oraz osobne PDF-y ćwiczeń i konspektów treningowych. Jeśli przeglądarka nie obsługuje MP4, dostaniesz WebM lub GIF.",
         "q5": "Jak działa rozliczenie Pro?",
-        "a5": "Pro kosztuje 9 USD/miesiąc lub 90 USD/rok (oszczędzasz 17%). Anuluj w każdej chwili — dostęp trwa do końca opłaconego okresu. Ceny dla klientów UE zawierają VAT.",
+        "a5": "Pro kosztuje 29 zł miesięcznie lub 290 zł rocznie (dwa miesiące gratis). Anulujesz w każdej chwili, a dostęp trwa do końca opłaconego okresu. Ceny dla klientów z UE zawierają VAT.",
         "q6": "Czy cały sztab może używać Team?",
         "a6": "Tak. Team daje 5 miejsc z indywidualnymi obszarami roboczymi i wspólnym billingiem. Każdy trener zarządza własnymi tablicami, a Ty dostajesz jedną fakturę. 99 zł miesięcznie.",
         "q7": "Czy mogę zapisać kilka ustawień drużyny?",
@@ -238,9 +264,9 @@ export const pl: Dictionary = {
         "a8": "Tak. Połącz grafikę z opisem ćwiczenia, seriami i przerwami, a następnie ułóż jednostkę z kadrą, sztabem i kolejnością ćwiczeń. Gotowy konspekt wydrukujesz lub pobierzesz jako PDF."
     },
     "finalCta": {
-        "title": "Zacznij rysować w 30 sekund.",
-        "desc": "Bez konta, bez pobierania, bez karty kredytowej. Tylko Ty i boisko.",
-        "cta": "Otwórz tablicę — bez rejestracji"
+        "title": "Twoja następna odprawa może się ruszać.",
+        "desc": "Otwórz tablicę i zrób pierwszą animację. Bez konta, pobierania i karty.",
+        "cta": "Zrób swoją animację"
     },
     "footer": {
         "tagline": "Szybka, profesjonalna tablica taktyczna.",
@@ -848,7 +874,7 @@ export const pl: Dictionary = {
         price: '0 zł',
         period: ' po założeniu konta',
         microcopy: 'To domyślny plan po logowaniu',
-        features: 'Po 3 grafiki, ćwiczenia i konspekty|Synchronizacja i backup w chmurze|Eksport PNG|Organizacja folderami',
+        features: 'Po 3 grafiki, ćwiczenia i konspekty|Synchronizacja i backup w chmurze|Pokaz 3D i wideo MP4 ze znakiem TMC Studio|Eksport PNG|Organizacja folderami',
         cta: 'Kontynuuj za darmo',
       },
       pro: {
@@ -856,7 +882,7 @@ export const pl: Dictionary = {
         price: '$9',
         period: '/miesiąc',
         microcopy: 'Dla trenerów, którzy tworzą dużo ćwiczeń i eksportów',
-        features: 'Nielimitowane projekty|Eksport GIF i PDF|Nielimitowane kroki|Priorytetowe wsparcie',
+        features: 'Nielimitowane projekty|Wideo bez znaku TMC Studio|Eksport GIF i PDF|Nielimitowane kroki|Priorytetowe wsparcie',
         cta: 'Przejdź na Pro',
       },
       team: {
