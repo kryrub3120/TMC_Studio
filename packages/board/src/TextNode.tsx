@@ -42,10 +42,25 @@ const SELECTION_PADDING = 6;
 const LINE_HEIGHT = 1.2;
 const CHIP_CORNER_RADIUS = 8;
 const THOUGHT_CORNER_RADIUS = 18;
-const CHIP_PAD_X = 8;
-const CHIP_PAD_Y = 5;
+const CHIP_PAD_X = 12;
+const CHIP_PAD_Y = 8;
 const DEFAULT_BORDER_WIDTH = 2;
 const MIN_BOX_WIDTH = 30;
+const DEFAULT_TEXT_FONT_STACK = "'Inter Variable', Inter, system-ui, -apple-system, sans-serif";
+
+/** Resolve a document font family to a canvas font stack that matches the
+ *  loaded @fontsource-variable/inter family (registered as "Inter Variable")
+ *  and falls back to sans-serif instead of Safari's default serif. */
+export function textFontStack(family: string | undefined): string {
+  const name = family?.trim();
+  if (!name || name === 'Inter' || name === 'Inter Variable') {
+    return DEFAULT_TEXT_FONT_STACK;
+  }
+  if (family!.includes(',')) {
+    return family!;
+  }
+  return `${name}, system-ui, sans-serif`;
+}
 
 type TextResizePreview = {
   boxWidth: number;
@@ -417,7 +432,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
         y={0}
         text={text.content}
         fontSize={text.fontSize}
-        fontFamily={text.fontFamily}
+        fontFamily={textFontStack(text.fontFamily)}
         fontStyle={fontStyle}
         lineHeight={LINE_HEIGHT}
         {...boxWidthProps}
@@ -435,7 +450,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
         align={textAlign}
         text={text.content}
         fontSize={text.fontSize}
-        fontFamily={text.fontFamily}
+        fontFamily={textFontStack(text.fontFamily)}
         fontStyle={fontStyle}
         lineHeight={LINE_HEIGHT}
         fill={effectiveColor}
