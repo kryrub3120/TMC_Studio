@@ -5,6 +5,13 @@
 import type { StateCreator } from 'zustand';
 import type { AppState, Group } from '../types';
 
+/** Only remove IDs retired by this edit. Other steps can have their own members. */
+export function withoutGroupMembers(groups: Group[], removed: ReadonlySet<string>): Group[] {
+  return groups.map(group => ({
+    ...group, memberIds: group.memberIds.filter(id => !removed.has(id)),
+  })).filter(group => group.memberIds.length > 0);
+}
+
 export interface GroupsSlice {
   // State
   groups: Group[];

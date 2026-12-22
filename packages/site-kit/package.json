@@ -67,7 +67,7 @@
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource/anton": "^5.3.1",
     "@sentry/browser": "10.69.0",
-    "@supabase/supabase-js": "^2.120.0",
+    "@supabase/supabase-js": "^2.120.1",
     "@tmc/board-svg": "workspace:^",
     "@tmc/core": "workspace:^",
     "@tmc/ui": "workspace:^",

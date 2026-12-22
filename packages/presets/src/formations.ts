@@ -33,7 +33,7 @@ export interface Formation {
 /**
  * All available formations
  * Positions are for HOME TEAM (GK on left side, attack toward center)
- * For AWAY team, X positions are mirrored (100 - x) so GK is on right
+ * Rotate 180° for away so both flanks follow the direction of attack.
  */
 export const formations: Formation[] = [
   {
@@ -112,8 +112,8 @@ export const formations: Formation[] = [
       { x: 12, y: 62, role: 'CB', defaultNumber: 5 },
       { x: 14, y: 85, role: 'RB', defaultNumber: 2 },
       // Double pivot
-      { x: 24, y: 38, role: 'CDM', defaultNumber: 6 },
-      { x: 24, y: 62, role: 'CDM', defaultNumber: 8 },
+      { x: 24, y: 38, role: 'CDM', defaultNumber: 8 },
+      { x: 24, y: 62, role: 'CDM', defaultNumber: 6 },
       // Attacking midfield trio
       { x: 36, y: 15, role: 'LW', defaultNumber: 11 },
       { x: 34, y: 50, role: 'CAM', defaultNumber: 10 },
@@ -129,18 +129,18 @@ export const formations: Formation[] = [
     positions: [
       { x: 4, y: 50, role: 'GK', defaultNumber: 1 },
       // 3 center backs
-      { x: 12, y: 25, role: 'CB', defaultNumber: 3 },
-      { x: 10, y: 50, role: 'CB', defaultNumber: 4 },
+      { x: 12, y: 25, role: 'CB', defaultNumber: 4 },
+      { x: 10, y: 50, role: 'CB', defaultNumber: 6 },
       { x: 12, y: 75, role: 'CB', defaultNumber: 5 },
       // 5 midfielders (wingbacks + 3 central)
-      { x: 28, y: 8, role: 'LWB', defaultNumber: 11 },
+      { x: 28, y: 8, role: 'LWB', defaultNumber: 3 },
       { x: 26, y: 30, role: 'CM', defaultNumber: 8 },
-      { x: 23, y: 50, role: 'CDM', defaultNumber: 6 },
-      { x: 26, y: 70, role: 'CM', defaultNumber: 10 },
+      { x: 34, y: 50, role: 'CAM', defaultNumber: 10 },
+      { x: 26, y: 70, role: 'CM', defaultNumber: 7 },
       { x: 28, y: 92, role: 'RWB', defaultNumber: 2 },
       // 2 strikers
       { x: 44, y: 38, role: 'ST', defaultNumber: 9 },
-      { x: 44, y: 62, role: 'ST', defaultNumber: 7 },
+      { x: 44, y: 62, role: 'ST', defaultNumber: 11 },
     ],
   },
   {
@@ -152,12 +152,12 @@ export const formations: Formation[] = [
       // 5 defenders (3 CB + 2 wingbacks)
       { x: 16, y: 8, role: 'LWB', defaultNumber: 3 },
       { x: 12, y: 28, role: 'CB', defaultNumber: 4 },
-      { x: 10, y: 50, role: 'CB', defaultNumber: 5 },
-      { x: 12, y: 72, role: 'CB', defaultNumber: 6 },
+      { x: 10, y: 50, role: 'CB', defaultNumber: 6 },
+      { x: 12, y: 72, role: 'CB', defaultNumber: 5 },
       { x: 16, y: 92, role: 'RWB', defaultNumber: 2 },
       // 3 midfielders
       { x: 30, y: 30, role: 'CM', defaultNumber: 8 },
-      { x: 28, y: 50, role: 'CDM', defaultNumber: 10 },
+      { x: 36, y: 50, role: 'CAM', defaultNumber: 10 },
       { x: 30, y: 70, role: 'CM', defaultNumber: 7 },
       // 2 strikers
       { x: 44, y: 38, role: 'ST', defaultNumber: 9 },
@@ -182,7 +182,7 @@ export function getFormationIds(): string[] {
  * @param pitchWidth - Actual pitch width in pixels (inner pitch, not including padding)
  * @param pitchHeight - Actual pitch height in pixels (inner pitch, not including padding)
  * @param padding - Pitch padding in pixels
- * @param mirror - If true, mirror X positions (for Away team: GK on right)
+ * @param mirror - If true, turn the formation around for the away team
  * @param orientation - Pitch orientation ('landscape' or 'portrait')
  */
 export function getAbsolutePositions(
@@ -194,9 +194,9 @@ export function getAbsolutePositions(
   orientation: 'landscape' | 'portrait' = 'landscape'
 ): Array<{ x: number; y: number; role: string; number: number }> {
   return formation.positions.map((pos) => {
-    // Mirror X for away team: x=4% becomes x=96%, x=46% becomes x=54%
+    // A reflection in X alone would swap left and right for the away team.
     let xPercent = mirror ? (100 - pos.x) : pos.x;
-    let yPercent = pos.y;
+    let yPercent = mirror ? 100 - pos.y : pos.y;
     
     // For portrait orientation, rotate the formation:
     // - What was horizontal (goal-to-goal) becomes vertical (top-to-bottom)

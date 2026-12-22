@@ -481,8 +481,11 @@ export function getInitialFormation442(
     { x: baseX + multiplier * halfWidth * 0.8, y: padding + height * 0.65 },
   ];
 
-  return positions;
+  // Rotate both axes so the right back stays on the team's right.
+  return isHome ? positions : positions.map(({ x, y }) => ({ x, y: 2 * padding + height - y }));
 }
+
+const shirts442 = [1, 3, 4, 5, 2, 11, 8, 6, 7, 9, 10] as const;
 
 /** Create initial lineup for a team */
 export function createTeamLineup(
@@ -494,7 +497,8 @@ export function createTeamLineup(
     createPlayer({
       position: pos,
       team,
-      number: index + 1,
+      number: shirts442[index],
+      isGoalkeeper: index === 0,
       gridSize: pitchConfig.gridSize,
     })
   );

@@ -224,7 +224,7 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
                       <rect x="3" y="3" width="104" height="64" rx="4" fill="#125342" stroke="#548d80"/>
                       <path d="M3 21H16V49H3M107 21H94V49H107M55 3V67" fill="none" stroke="#548d80"/>
                       {f.positions.map((p, i) => <circle key={i} cx={team === 'away' ? 101 - p.x * 2 : 9 + p.x * 2}
-                        cy={6 + p.y * .58} r="3.3" fill={i ? '#ecfdf5' : '#fcd34d'} />)}
+                        cy={6 + (team === 'away' ? 100 - p.y : p.y) * .58} r="3.3" fill={i ? '#ecfdf5' : '#fcd34d'} />)}
                     </svg>
                     {f.shortName}
                   </button>
