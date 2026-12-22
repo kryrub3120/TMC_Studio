@@ -25,7 +25,7 @@ Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróc
 | #288 | Prawy panel na tablecie — pola dotykowe 44 px | DS + K | ✅ main |
 | #299 | iPad: pasek, drugi palec, grupy | CX + DS | ✅ main |
 | #302 | Formacje — numery według pozycji w formacjach | CX + DS | ✅ main |
-| #303 | Focus na iPadzie | CX | 🔄 PR, czeka na CI |
+| #303 | Focus na iPadzie | CX | ✅ main |
 | #262 | Zmiana kroku zamyka menu. Obrót ekranu zachowuje tryb rysika i markera. Blokada chroni numer i tekst. | CX + DS | ✅ main |
 | #260 | AV-13 — kontrast banera cookies i podkreślenie linku | CX + DS | ✅ main |
 | #259 | Pinch przy blokadzie widoku, klawiatura numeryczna i test zapisu kresek | CX + DS | ✅ main |
