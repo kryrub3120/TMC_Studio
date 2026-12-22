@@ -50,8 +50,18 @@
 .coach-above .coach-group { min-height: 0; padding: 3px; pointer-events: auto; }
 .coach-above .coach-group button { min-height: 44px; border-radius: 17px; }
 .coach-mark { margin-right: auto; user-select: none; border: 1px solid #ffffff26; border-radius: 6px; padding: 5px 11px; background: #0b14258c; color: #ffffffb3; font-size: 11px; font-weight: 600; letter-spacing: .18em; }
+/* An iPad lying down: everything in one row, also with the longer English and Spanish labels. */
 @media (min-width: 1100px) and (max-width: 1320px) {
-  .coach-steps { max-width: 152px; }
+  .coach-group { gap: 2px; padding: 5px 4px; }
+  .coach-group button { padding: 0 8px; }
+  .coach-group .coach-tile { min-width: 50px; padding: 0 4px; }
+  .coach-group .coach-tile + .coach-tile { margin-left: 1px; }
+  .coach-group .coach-launch { font-size: 13px; }
+  .coach-steps { max-width: 98px; }
+}
+@media (min-width: 1100px) and (max-width: 1170px) {
+  .coach-bottom { padding: 12px 4px; gap: 4px; }
+  .coach-group .coach-tile { min-width: 48px; padding: 0 3px; }
 }
 @media (max-width: 680px) {
   .coach-bottom { padding: 8px; gap: 6px; }

@@ -360,11 +360,20 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
     const chip = activeChip.current;
     const strip = chip?.parentElement;
     if (!chip || !strip) return;
-    const bounds = strip.getBoundingClientRect();
-    const item = chip.getBoundingClientRect();
-    if (item.width > bounds.width - 8) strip.scrollLeft += item.left - bounds.left;
-    else if (item.right > bounds.right - 8) strip.scrollLeft += item.right - bounds.right + 8;
-    else if (item.left < bounds.left) strip.scrollLeft -= bounds.left - item.left;
+    const show = () => {
+      const bounds = strip.getBoundingClientRect();
+      const item = chip.getBoundingClientRect();
+      if (item.width > bounds.width - 8) strip.scrollLeft += item.left - bounds.left;
+      else if (item.right > bounds.right - 8) strip.scrollLeft += item.right - bounds.right + 8;
+      else if (item.left < bounds.left) strip.scrollLeft -= bounds.left - item.left;
+    };
+    show();
+    // The arrows beside the strip and the buttons in the step can take their room a moment later.
+    if (typeof ResizeObserver !== 'function') return;
+    const resized = new ResizeObserver(show);
+    resized.observe(strip);
+    resized.observe(chip);
+    return () => resized.disconnect();
   }, [currentStepIndex, steps.length, editingIndex, collapsed, hasAnimation, isEmpty]);
 
   const strip = useRef<HTMLDivElement>(null);
