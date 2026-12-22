@@ -37,7 +37,7 @@ test.describe("Public routing", () => {
     await page.goto("/pl/");
 
     await expect(
-      page.getByRole("heading", { name: /Narysuj dowolną taktykę/i }),
+      page.getByRole("heading", { name: /Twoja taktyka/i }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Cennik" }).first(),

@@ -19,8 +19,8 @@ import { usePublicDarkTheme, PublicBrand, PublicFooter } from './PublicPageShell
 const PLANS: Plan[] = ['guest', 'free', 'pro', 'team'];
 
 /** Link to the Pass page on the store site, tagged for attribution on tmcstudio.app. */
-export function passStoreUrl(lang: Language): string {
-  return `https://tacticsmadeclear.store${pathForRoute(lang, { name: 'pass' })}?utm_source=tmcstudio.app&utm_medium=pricing`;
+export function passStoreUrl(lang: Language, medium: 'pricing' | 'landing' = 'pricing'): string {
+  return `https://tacticsmadeclear.store${pathForRoute(lang, { name: 'pass' })}?utm_source=tmcstudio.app&utm_medium=${medium}`;
 }
 
 export function PricingPage() {
