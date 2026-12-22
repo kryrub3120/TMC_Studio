@@ -59,6 +59,7 @@ import {
   type Project,
   type ProjectFolder,
 } from "../../lib/supabase";
+import { withoutGroupMembers } from './groupsSlice';
 import type { AppState } from "../types";
 
 /** Module-level callback for thumbnail generation — set by BoardPage on mount */
@@ -1281,6 +1282,9 @@ export const createDocumentSlice: StateCreator<
       }));
       set({
         elements: [...retained, ...players],
+        groups: withoutGroupMembers(get().groups, new Set(
+          elements.filter(el => isPlayerElement(el) && el.team === preset.team).map(el => el.id),
+        )),
         selectedIds: players.map((player) => player.id),
       });
       get().pushHistory();
