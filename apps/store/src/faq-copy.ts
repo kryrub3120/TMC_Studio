@@ -41,7 +41,7 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'What does the Pass include?',
             answer:
-              'Rondopedia Premium, Throwinpedia Premium, Defensopedia Premium and TMC Studio Pro in one subscription, with one invoice. Defensopedia Premium comes only with the Pass. Rondopedia Premium and Throwinpedia Premium can also be bought separately.',
+              'Rondopedia Premium, Throwinpedia Premium, Defensopedia Premium and TMC Studio Pro in one subscription, with one invoice. Each library also has its own Premium plan.',
           },
           {
             question: 'I already pay for TMC Studio Pro. Can I switch to the Pass?',
@@ -147,7 +147,7 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'Co obejmuje Pass?',
             answer:
-              'Rondopedię Premium, Throwinpedię Premium, Defensopedię Premium i TMC Studio Pro w jednej subskrypcji, z jedną fakturą. Defensopedia Premium jest tylko w Passie. Rondopedię Premium i Throwinpedię Premium kupisz też osobno.',
+              'Rondopedię Premium, Throwinpedię Premium, Defensopedię Premium i TMC Studio Pro w jednej subskrypcji, z jedną fakturą. Każda biblioteka ma też własny plan Premium.',
           },
           {
             question: 'Płacę już za TMC Studio Pro. Mogę przejść na Pass?',
@@ -253,7 +253,7 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: '¿Qué incluye el Pass?',
             answer:
-              'Rondopedia Premium, Throwinpedia Premium, Defensopedia Premium y TMC Studio Pro en una sola suscripción, con una sola factura. Defensopedia Premium solo viene con el Pass. Rondopedia Premium y Throwinpedia Premium también se compran por separado.',
+              'Rondopedia Premium, Throwinpedia Premium, Defensopedia Premium y TMC Studio Pro en una sola suscripción, con una sola factura. Cada biblioteca tiene su propio plan Premium.',
           },
           {
             question: 'Ya pago TMC Studio Pro. ¿Puedo pasarme al Pass?',

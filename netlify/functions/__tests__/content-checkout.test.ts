@@ -53,6 +53,8 @@ for (const key of Object.keys(CONTENT_PRICE_DETAILS)) delete CONTENT_PRICE_DETAI
 Object.assign(CONTENT_PRICE_DETAILS, {
   price_test_rondo_month: { product: 'rondo_premium', cycle: 'monthly' },
   price_test_rondo_year: { product: 'rondo_premium', cycle: 'yearly' },
+  price_test_defence_month: { product: 'defence_premium', cycle: 'monthly' },
+  price_test_defence_year: { product: 'defence_premium', cycle: 'yearly' },
   price_test_pass_month: { product: 'pass', cycle: 'monthly' },
 });
 
@@ -172,4 +174,17 @@ describe('content checkout', () => {
 
     expect(res.statusCode).toBe(400);
   });
+});
+
+it.each(['monthly', 'yearly'])('sells only the selected Defensopedia cycle (%s) and respects Pass', async cycle => {
+  const origin = 'https://defensopedia.com';
+  const body = { product: 'defence_premium', cycle, successUrl: origin + '/pl/premium/?checkout=success', cancelUrl: origin + '/pl/premium/' };
+  expect((await request(body, origin)).statusCode).toBe(200);
+  expect(sessionParams().line_items[0].price).toBe(cycle === 'monthly' ? 'price_test_defence_month' : 'price_test_defence_year');
+  expect(sessionParams().subscription_data.metadata.product).toBe('defence_premium');
+  for (const product of ['pass', 'defence_premium']) {
+    mocks.entitlements = [{ product, status: 'active' }];
+    expect((await request(body, origin)).statusCode).toBe(409);
+  }
+  expect(mocks.sessionsCreate).toHaveBeenCalledTimes(1);
 });

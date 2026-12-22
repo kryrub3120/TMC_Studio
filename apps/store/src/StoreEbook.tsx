@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { pathForRoute, type SiteLanguage, type SitePageProps } from '@tmc/site-kit';
 import { StoreFrame } from './StoreFrame';
-import { author, ebookRoute, storeCopy, STUDIO_URL } from './site';
+import { author, ebookRoutes, tools, storeCopy, STUDIO_URL } from './site';
 
 export const book = {
   pl: {
@@ -42,7 +42,30 @@ export const book = {
   },
 };
 
-function Waitlist({ language }: { language: SiteLanguage }) {
+const editions = [
+  { list: 'ebook_rondo_50', chapters: { pl: [], en: [], es: [] } },
+  { list: 'ebook_throwin', chapters: {
+    pl: ['Ustawienie przy aucie', 'Sygnały i role', 'Warianty w ataku', 'Zabezpieczenie po stracie'],
+    en: ['Throw-in setup', 'Signals and roles', 'Attacking variations', 'Cover after losing possession'],
+    es: ['Colocación en el saque', 'Señales y roles', 'Variantes de ataque', 'Cobertura tras pérdida'],
+  } },
+  { list: 'ebook_defence', chapters: {
+    pl: ['Rzut od bramki rywala', 'Obrona wysoka', 'Skok ze średniej do wysokiej', 'Obrona średnia', 'Skok z niskiej do średniej', 'Obrona niska', 'Obrona pola karnego', 'Przejście do obrony', 'Obrona indywidualna', 'Rola bramkarza'],
+    en: ['Opponent’s goal kick', 'High press', 'Mid block to high press', 'Mid block', 'Low to mid block', 'Low block', 'Defending the box', 'Defensive transition', 'Individual defending', 'Goalkeeping'],
+    es: ['Saque de meta rival', 'Presión alta', 'Del bloque medio al alto', 'Bloque medio', 'Del bloque bajo al medio', 'Bloque bajo', 'Defensa del área', 'Transición defensiva', 'Defensa individual', 'El portero'],
+  } },
+] as const;
+
+export function editionCopy(language: SiteLanguage, index: number) {
+  const base = book[language];
+  if (!index) return base;
+  const [title, body] = storeCopy[language].books[index];
+  return { ...base, title: title.replace(/\.$/, ''), body, contents: editions[index].chapters[language],
+    features: [base.features[0], base.features[2]],
+    sample: { pl: 'Zobacz ćwiczenia', en: 'See the drills', es: 'Ver ejercicios' }[language] };
+}
+
+function Waitlist({ language, index }: { language: SiteLanguage; index: number }) {
   const copy = book[language];
   const [status, setStatus] = useState<'idle' | 'busy' | 'sent' | 'failed' | 'limit'>('idle');
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -53,7 +76,7 @@ function Waitlist({ language }: { language: SiteLanguage }) {
     try {
       const result = await fetch(STUDIO_URL + '/.netlify/functions/subscribe', {
         method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: data.get('email'), locale: data.get('locale'), website: data.get('website'), consent: data.has('consent') }),
+        body: JSON.stringify({ list: editions[index].list, email: data.get('email'), locale: data.get('locale'), website: data.get('website'), consent: data.has('consent') }),
       });
       setStatus(result.status === 202 ? 'sent' : result.status === 429 ? 'limit' : 'failed');
     } catch { setStatus('failed'); }
@@ -83,13 +106,21 @@ function Waitlist({ language }: { language: SiteLanguage }) {
   </form>;
 }
 
-export function StoreEbook({ site, language }: SitePageProps) {
-  const copy = book[language];
-  return <StoreFrame site={site} language={language} route={ebookRoute}>
+export function StoreEbook({ site, language, data }: SitePageProps & { data?: unknown }) {
+  const index = data === 1 || data === 2 ? data : 0;
+  const copy = editionCopy(language, index);
+  const tool = tools[index + 1];
+  return <StoreFrame site={site} language={language} route={ebookRoutes[index]}>
+    <nav className="site-container flex flex-wrap gap-4 py-4" aria-label={storeCopy[language].ebooks}>
+      {ebookRoutes.map((route, i) => <a key={route.slug} href={pathForRoute(language, route)}
+        aria-current={index === i ? 'page' : undefined} className="underline underline-offset-4 aria-[current=page]:font-bold">
+        {tools[i + 1].name}
+      </a>)}
+    </nav>
     <section className="store-section bg-gradient-to-b from-[var(--store-lime-soft)] to-white">
       <div className="site-container grid items-center gap-8 md:grid-cols-[2fr_3fr]">
-        <div className="ebook-cover store-dark mx-auto">
-          <strong className="flex items-center gap-2"><img src="/rondopedia.svg" alt="" width="24" height="24" />Rondopedia</strong>
+        <div className={`ebook-cover ebook-cover-${tool.theme} store-dark mx-auto`}>
+          <strong className="flex items-center gap-2"><img src={tool.logo} alt="" width="24" height="24" />{tool.name}</strong>
           <div className="my-5 text-2xl font-extrabold leading-tight md:text-4xl">{copy.title}</div>
           <small>{author}</small>
         </div>
@@ -97,19 +128,19 @@ export function StoreEbook({ site, language }: SitePageProps) {
           <p className="store-kicker">{copy.wait}</p><h1 className="kit-display">{copy.title}</h1>
           <p className="store-section-intro">{copy.body}</p>
           <ul className="mt-4 flex flex-wrap gap-3 text-sm">{copy.features.map(f => <li key={f}><b className="text-accent-text">✓ </b>{f}</li>)}</ul>
-          <Waitlist language={language} />
+          <Waitlist language={language} index={index} />
         </div>
       </div>
     </section>
     <div className="site-container store-section store-ebook-grid">
       <section><h2 className="kit-display">{copy.chapters}</h2><ol className="store-card mt-5 divide-y">
-        {copy.contents.map((name,i) => <li className="flex gap-4 p-3 font-bold" key={name}><span className="text-accent-text">0{i+1}</span>{name}</li>)}
+        {copy.contents.map((name,i) => <li className="flex gap-4 p-3 font-bold" key={name}><span className="text-accent-text">{String(i + 1).padStart(2, '0')}</span>{name}</li>)}
       </ol></section>
       <section><h2 className="kit-display">{copy.preview}</h2>
         <div className="my-5 grid grid-cols-3 gap-3" aria-hidden="true">
           {[1,2,3].map(i => <div key={i} className="ebook-page"><div /><div /></div>)}
         </div>
-        <a className="kit-button kit-button-outline" href={'https://rondopedia.com' + pathForRoute(language, { name: 'home' })}>{copy.sample}</a>
+        <a className="kit-button kit-button-outline" href={new URL(tool.url).origin + pathForRoute(language, { name: 'home' })}>{copy.sample}</a>
       </section>
     </div>
     <section className="store-section store-soft px-4"><div className="mx-auto max-w-3xl">

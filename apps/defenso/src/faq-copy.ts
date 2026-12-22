@@ -29,7 +29,7 @@ export const defenceFaq: Record<SiteLanguage, FaqCopy> = {
       {
         title: 'Premium, account and data',
         items: [
-          { question: 'What does Premium mean here?', answer: 'Free drills are complete and open to everyone. Drills marked Premium open with the Tactics Made Clear Pass, the subscription for all TMC libraries and TMC Studio Pro.' },
+          { question: 'What does Premium mean here?', answer: 'Free drills are complete and open to everyone. Drills marked Premium open with Defensopedia Premium or the Tactics Made Clear Pass, the subscription for all TMC libraries and TMC Studio Pro.' },
           { question: 'Is it the same account as TMC Studio and Rondopedia?', answer: 'Yes. One Tactics Made Clear account works on every TMC site. You sign in separately on each site, but it is the same account and the same subscriptions.' },
           { question: 'How do I download or delete my data?', answer: 'Your account page lets you download a copy of your data and delete the account. Deleting removes it from all TMC tools and cancels your subscriptions. Invoices are kept for the period required by law.' },
         ],
@@ -65,7 +65,7 @@ export const defenceFaq: Record<SiteLanguage, FaqCopy> = {
       {
         title: 'Premium, konto i dane',
         items: [
-          { question: 'Co tutaj znaczy Premium?', answer: 'Darmowe ćwiczenia są kompletne i otwarte dla każdego. Ćwiczenia oznaczone Premium otwiera Tactics Made Clear Pass, czyli subskrypcja na wszystkie biblioteki TMC i TMC Studio Pro.' },
+          { question: 'Co tutaj znaczy Premium?', answer: 'Darmowe ćwiczenia są kompletne i otwarte dla każdego. Ćwiczenia oznaczone Premium otwiera Defensopedia Premium lub Tactics Made Clear Pass, czyli subskrypcja na wszystkie biblioteki TMC i TMC Studio Pro.' },
           { question: 'Czy to to samo konto co w TMC Studio i Rondopedii?', answer: 'Tak. Jedno konto Tactics Made Clear działa na każdej stronie TMC. Na każdej logujesz się osobno, ale to to samo konto i te same subskrypcje.' },
           { question: 'Jak pobrać albo usunąć swoje dane?', answer: 'Na stronie konta pobierzesz kopię swoich danych i usuniesz konto. Usunięcie kasuje je we wszystkich narzędziach TMC i anuluje subskrypcje. Faktury przechowujemy przez okres wymagany prawem.' },
         ],
@@ -101,7 +101,7 @@ export const defenceFaq: Record<SiteLanguage, FaqCopy> = {
       {
         title: 'Premium, cuenta y datos',
         items: [
-          { question: '¿Qué significa Premium aquí?', answer: 'Los ejercicios gratuitos están completos y abiertos a todos. Los marcados como Premium se abren con el Tactics Made Clear Pass, la suscripción a todas las bibliotecas TMC y a TMC Studio Pro.' },
+          { question: '¿Qué significa Premium aquí?', answer: 'Los ejercicios gratuitos están completos y abiertos a todos. Los marcados como Premium se abren con Defensopedia Premium o con el Tactics Made Clear Pass, la suscripción a todas las bibliotecas TMC y a TMC Studio Pro.' },
           { question: '¿Es la misma cuenta que en TMC Studio y Rondopedia?', answer: 'Sí. Una cuenta de Tactics Made Clear funciona en todos los sitios TMC. Inicias sesión por separado en cada uno, pero es la misma cuenta y las mismas suscripciones.' },
           { question: '¿Cómo descargo o elimino mis datos?', answer: 'En la página de tu cuenta puedes descargar una copia de tus datos y eliminar la cuenta. Al eliminarla se borra de todas las herramientas TMC y se cancelan tus suscripciones. Las facturas se conservan durante el plazo legal.' },
         ],

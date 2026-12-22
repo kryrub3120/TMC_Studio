@@ -28,9 +28,12 @@ for (const width of [390, 1440]) {
     test(`axe · ${language} · ${width}px`, async ({ page }, { project }) => {
       const prefix = language === 'en' ? '/' : '/' + language + '/';
       const store = project.name === 'store';
-      const routes = store ? ['', 'pass/', 'account']
-        // Defensopedia has no price list; its section page takes that place.
-        : ['', project.name === 'defenso' ? { en: 'phases/high-press/', pl: 'dzialy/obrona-wysoka/', es: 'fases/presion-alta/' }[language] : 'premium/', 'account'];
+      const routes = store ? ['', 'pass/', 'account', language === 'pl' ? 'e-booki/defending/' : 'ebooks/defending/']
+        : ['', 'premium/', 'account'];
+      if (project.name === 'defenso') routes.push(
+        { en: 'phases/high-press/', pl: 'dzialy/obrona-wysoka/', es: 'fases/presion-alta/' }[language],
+        { en: 'collections/', pl: 'kolekcje/', es: 'colecciones/' }[language],
+      );
       const drills = {
         rondo: { en: 'rondos/', pl: 'ronda/', es: 'rondos/' },
         auty: { en: 'throw-ins/', pl: 'auty/', es: 'saques/' },

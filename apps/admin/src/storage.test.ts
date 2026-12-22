@@ -91,6 +91,15 @@ afterEach(() => {
 });
 
 describe('loadDrafts', () => {
+  it('round-trips defence metadata and the board, rejecting incorrect dictionary codes', () => {
+    const draft = makeDraft({ kind: 'defence', phase: 'high', unit: 'team', goal: 'cover',
+      age: 'senior', level: 'advanced', players: '11', board: sampleBoard });
+    const saved = saveDraft(draft);
+    expect(loadDrafts()).toEqual([saved]);
+    expect(isValidDraft({ ...draft, phase: 'team' })).toBe(false);
+    expect(isValidDraft({ ...draft, kind: 'rondo' })).toBe(false);
+  });
+
   it('returns an empty list when nothing is stored', () => {
     expect(loadDrafts()).toEqual([]);
   });

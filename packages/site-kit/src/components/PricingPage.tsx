@@ -27,7 +27,7 @@ export function PricingPage({ site, language }: PricingPageProps) {
   const copy = site.copy[language].pricing;
   const { session } = useSiteAuth();
   const [cycle, setCycle] = useState<PricingCycle>('monthly');
-  const library = site.library === 'throwin' ? 'throwin_premium' : 'rondo_premium';
+  const library = site.library === 'defence' ? 'defence_premium' : site.library === 'throwin' ? 'throwin_premium' : 'rondo_premium';
   const otherLibrary = library === 'rondo_premium' ? 'throwin_premium' : 'rondo_premium';
   const checkout = useCheckoutReturn(language, library);
   const payment = { language, cycle, disabled: checkout.pending };
@@ -81,7 +81,7 @@ export function PricingPage({ site, language }: PricingPageProps) {
             </p>
           </div>
 
-          <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
             <PlanCard plan={copy.free} price={copy.freePrice} href={actionHref} tone="plain" />
             <PlanCard
               plan={copy.library}
@@ -96,6 +96,22 @@ export function PricingPage({ site, language }: PricingPageProps) {
               price={priceFor('library', 'monthly', language)}
               yearlyPrice={priceFor('library', 'yearly', language)}
               checkout={{ ...payment, product: otherLibrary }}
+              tone="plain"
+            />
+            <PlanCard
+              plan={{
+                name: site.library === 'defence' ? 'Throwinpedia Premium' : 'Defensopedia Premium',
+                tagline: (site.library === 'defence'
+                  ? { en: 'Throw-in routines and match plans', pl: 'Schematy autów i plany na mecz', es: 'Saques de banda y planes de partido' }
+                  : { en: 'Defending drills and training plans', pl: 'Ćwiczenia obronne i plany treningu', es: 'Ejercicios defensivos y planes de entrenamiento' })[language],
+                features: (site.library === 'defence'
+                  ? { en: ['Every Premium throw-in routine', 'Match plans with no limit'], pl: ['Wszystkie schematy autów Premium', 'Plany na mecz bez limitu'], es: ['Todas las jugadas Premium', 'Planes de partido sin límite'] }
+                  : { en: ['Every Premium defending drill', 'Training plans with no limit'], pl: ['Wszystkie ćwiczenia obronne Premium', 'Plany treningu bez limitu'], es: ['Todos los ejercicios defensivos Premium', 'Planes de entrenamiento sin límite'] })[language],
+                cta: copy.library.cta,
+              }}
+              price={priceFor('library', 'monthly', language)}
+              yearlyPrice={priceFor('library', 'yearly', language)}
+              checkout={{ ...payment, product: site.library === 'defence' ? 'throwin_premium' : 'defence_premium' }}
               tone="plain"
             />
             <PlanCard

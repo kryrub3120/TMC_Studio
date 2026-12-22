@@ -12,7 +12,7 @@ const MAX_REPLY = 4000;
 const MAX_REPORT_NOTE = 300;
 const MAX_SEARCH = 120;
 
-const CATEGORY_IDS = ['rondos', 'throwins', 'drills', 'tactics', 'questions'] as const;
+const CATEGORY_IDS = ['rondos', 'throwins', 'defence', 'drills', 'tactics', 'questions'] as const;
 type CategoryId = (typeof CATEGORY_IDS)[number];
 
 const REASON_IDS = ['spam', 'abuse', 'offtopic', 'other'] as const;
@@ -325,6 +325,7 @@ const MESSAGES: Record<Lang, Messages> = {
     categories: {
       rondos: 'Ronda',
       throwins: 'Auty',
+      defence: 'Obrona',
       drills: 'Ćwiczenia',
       tactics: 'Taktyka',
       questions: 'Pytania do trenerów',
@@ -443,6 +444,7 @@ const MESSAGES: Record<Lang, Messages> = {
     categories: {
       rondos: 'Rondos',
       throwins: 'Throw-ins',
+      defence: 'Defence',
       drills: 'Drills',
       tactics: 'Tactics',
       questions: 'Coaching questions',
@@ -561,6 +563,7 @@ const MESSAGES: Record<Lang, Messages> = {
     categories: {
       rondos: 'Rondos',
       throwins: 'Saques de banda',
+      defence: 'Defensa',
       drills: 'Ejercicios',
       tactics: 'Táctica',
       questions: 'Preguntas de entrenamiento',
@@ -1083,6 +1086,7 @@ export function Forum({ lang }: { lang: Lang }) {
     const counts: Record<CategoryId, number> = {
       rondos: 0,
       throwins: 0,
+      defence: 0,
       drills: 0,
       tactics: 0,
       questions: 0,

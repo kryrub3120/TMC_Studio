@@ -1,7 +1,7 @@
 import { MissingPitch, pathForRoute, priceFor, type SiteLanguage, type SitePageProps } from '@tmc/site-kit';
 import { Portrait, Research } from './StoreAbout';
 import { ProductLogo, StoreFrame } from './StoreFrame';
-import { aboutCopy, author, career, ebookRoute, CONTACT_EMAIL, storeCopy, studioUrl, tools, toolUrl } from './site';
+import { aboutCopy, author, career, ebookRoutes, CONTACT_EMAIL, storeCopy, studioUrl, tools, toolUrl } from './site';
 
 function Pitch({ theme }: { theme: (typeof tools)[number]['theme'] }) {
   return (
@@ -24,7 +24,7 @@ function HeroArt({ language }: { language: SiteLanguage }) {
           <Pitch theme="studio" />
         </div>
       </div>
-      {tools.slice(1, 3).map((tool, index) => (
+      {tools.slice(1).map((tool, index) => (
         <div className={`hero-sample sample-${tool.theme}`} key={tool.name}>
           <Pitch theme={tool.theme} />
           <div>
@@ -79,7 +79,7 @@ export function StoreHome({ site, language }: SitePageProps) {
                     <p>{description}</p>
                     <div className="product-price">
                       <strong>{free}</strong>
-                      {tool.theme === 'defence' ? <span>Premium · TMC Pass</span> : index > 0 && <span>{copy.premiumFrom.replace('{price}', priceFor('library', 'monthly', language))}</span>}
+                      {index > 0 && <span>{copy.premiumFrom.replace('{price}', priceFor('library', 'monthly', language))}</span>}
                     </div>
                     <a className={`kit-button ${tool.theme === 'studio' ? 'kit-button-studio' : 'product-button'}`} href={toolUrl(tool, language)}>{action}</a>
                   </div>
@@ -135,9 +135,9 @@ export function StoreHome({ site, language }: SitePageProps) {
             <p className="store-kicker">{copy.ebookLabel}</p>
             <h2 className="kit-display">{copy.ebookTitle}</h2>
             <p className="store-section-intro">{copy.ebookIntro}</p>
-            <ul className="store-books-list">{copy.books.map(([title, subtitle]) =>
-              <li key={title}>{title} {subtitle}</li>)}</ul>
-            <a className="kit-button kit-button-brand mt-4" href={pathForRoute(language, ebookRoute)}>{copy.notify} · {copy.books[0][0]}</a>
+            <ul className="store-books-list">{copy.books.map(([title, subtitle], index) =>
+              <li key={title}><a className="font-bold underline underline-offset-4" href={pathForRoute(language, ebookRoutes[index])}>{title} {subtitle}</a></li>)}</ul>
+            <p className="mt-4 font-bold">{copy.notify}</p>
             <p className="form-note">{copy.ebookNote}</p>
           </div>
           <div className="store-books" aria-hidden="true">

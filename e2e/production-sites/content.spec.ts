@@ -85,7 +85,10 @@ for (const [domain, site] of Object.entries(sites)) {
           await visit(page, home, language);
           const pass = 'https://tacticsmadeclear.store' + pathForRoute(language, { name: 'pass' });
           await expect(page.locator(`footer a[href="${pass}"]`)).toHaveCount(1);
-          return;
+          await visit(page, origin + pathForRoute(language, { name: 'collections' }), language);
+        }
+        if (site === 'store') {
+          await visit(page, origin + pathForRoute(language, { name: 'ebook', slug: 'defending' }), language);
         }
         const path = pathForRoute(language, { name: site === 'store' ? 'pass' : 'premium' });
         await visit(page, origin + path, language);

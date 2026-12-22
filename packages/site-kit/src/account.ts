@@ -4,7 +4,7 @@ import type { EntitlementStatus } from './account-copy';
 
 export interface Entitlement {
   id: string;
-  product: 'rondo_premium' | 'throwin_premium' | 'pass';
+  product: 'rondo_premium' | 'throwin_premium' | 'defence_premium' | 'pass';
   status: EntitlementStatus;
   billing_cycle: 'monthly' | 'yearly' | null;
   trial_end: string | null;
@@ -15,6 +15,7 @@ export interface Entitlement {
 export const products = {
   rondo_premium: 'Rondopedia Premium',
   throwin_premium: 'Throwinpedia Premium',
+  defence_premium: 'Defensopedia Premium',
   pass: 'TMC Pass',
 };
 

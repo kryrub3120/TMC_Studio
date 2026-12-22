@@ -8,6 +8,7 @@ import {
   duplicateDraft,
   filterDrafts,
   isLang,
+  newDraft,
 } from './site';
 import type { Draft, Lang } from './types';
 
@@ -58,6 +59,12 @@ describe('admin shell copy', () => {
     }
   });
 
+  it('labels the defence kind as Defensopedia in every language', () => {
+    for (const lang of LANGS) {
+      expect(COPY[lang].list.kinds.defence).toBe('Defensopedia');
+    }
+  });
+
   it('names every language and validates language codes', () => {
     for (const lang of LANGS) expect(LANG_NAMES[lang].trim()).not.toBe('');
     expect(isLang('pl')).toBe(true);
@@ -88,6 +95,14 @@ describe('draft helpers', () => {
       projectId: null,
       board: null,
     });
+  });
+
+  it('creates a new draft for the defence kind', () => {
+    const draft = newDraft('defence');
+    expect(draft.kind).toBe('defence');
+    expect(draft.id.trim()).not.toBe('');
+    expect(draft.revision).toBe(0);
+    expect(createEmptyDraft('defence-id', 'defence').kind).toBe('defence');
   });
 
   it('duplicates a draft as a new revision-0 copy without touching the source', () => {

@@ -30,9 +30,13 @@ for (const [domain, site] of Object.entries(sites)) {
   const origin = `https://${domain}`;
   const pages: { label: string; route: SiteRoute }[] = [
     { label: 'faq', route: { name: 'faq' } },
-    site === 'defenceDrill' ? { label: 'phase', route: { name: 'phase', phase: 'high' } }
-      : { label: site === 'store' ? 'pass' : 'premium', route: { name: site === 'store' ? 'pass' : 'premium' } },
+    { label: site === 'store' ? 'pass' : 'premium', route: { name: site === 'store' ? 'pass' : 'premium' } },
   ];
+  if (site === 'defenceDrill') pages.push(
+    { label: 'phase', route: { name: 'phase', phase: 'high' } },
+    { label: 'collections', route: { name: 'collections' } },
+  );
+  if (site === 'store') pages.push({ label: 'defending', route: { name: 'ebook', slug: 'defending' } });
 
   for (const language of languages) {
     test.describe(`${domain} ${language}`, () => {
