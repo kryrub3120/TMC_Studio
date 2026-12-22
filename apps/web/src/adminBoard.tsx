@@ -45,6 +45,7 @@ function openBoard(board: BoardDocument | null, title: string, lang: Language) {
     <LanguageProvider initialLanguage={lang}>
       <MemoryRouter initialEntries={["/board"]}>
         <BoardPage
+          embedded
           startedFromContentImport
           onOpenProjectsDrawer={localOnly}
           onCloseProjectsDrawer={() => undefined}

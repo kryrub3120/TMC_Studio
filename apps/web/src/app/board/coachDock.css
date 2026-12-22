@@ -122,3 +122,12 @@
   /* A phone needs the whole board while players are chosen. */
   .coach-bottom:has(.coach-picker) > :not(.coach-above), .coach-bottom:has(.coach-picker) .coach-mark { display: none; }
 }
+
+.board-squad .coach-body { padding: 12px; font-size: 13px; }
+.board-squad .coach-body p { color: inherit; }
+.board-squad button { min-height: 44px; padding: 6px 10px; background: color-mix(in srgb, currentColor 7%, transparent); border-radius: 8px; }
+.board-squad button:disabled { opacity: .45; }
+.board-squad button:enabled:hover { outline: 1px solid currentColor; }
+
+/* Selecting the first stroke must not resize the canvas during the next one. */
+.board-page:has([data-ink]) [data-tour="inspector"] { display: none; }

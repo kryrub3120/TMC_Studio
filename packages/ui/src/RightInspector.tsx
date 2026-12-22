@@ -79,6 +79,7 @@ export interface GroupData {
 }
 
 export interface RightInspectorProps {
+  embedded?: boolean;
   isOpen: boolean;
   onToggle: () => void;
   selectedCount: number;
@@ -1013,6 +1014,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   minWidth = MIN_INSPECTOR_WIDTH,
   maxWidth = MAX_INSPECTOR_WIDTH,
   onWidthChange,
+  embedded,
   activeTab: controlledActiveTab,
   onActiveTabChange,
 }) => {
@@ -1130,6 +1132,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
     ) : null;
   };
 
+  if (embedded) return <div className="h-full overflow-hidden">{renderTabContent()}</div>;
+
   // ─── Tab navigation row ──────────────────────────────────────────────
   const renderTabs = () => (
     <div className="flex gap-0.5 p-2 border-b border-border flex-shrink-0">
@@ -1162,7 +1166,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   return (
     <>
       {/* ── DESKTOP/TABLET md+ (≥768px): full sidebar ── */}
-      <div data-tour="inspector" className="hidden md:flex flex-col bg-surface border-l border-border z-inspector relative transition-all duration-normal">
+      <div data-tour="inspector" className={`hidden md:flex flex-col bg-surface border-border z-inspector relative transition-all duration-normal ${isOpen ? 'border-l' : ''}`}>
         {/* Collapse Toggle Button — zawsze widoczny */}
         {isOpen && (
           <button

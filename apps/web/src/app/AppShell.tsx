@@ -342,7 +342,10 @@ export function AppShell() {
   }, []);
 
   // Projects drawer handlers
-  const handleOpenProjectsDrawer = useCallback(() => {
+  const [libraryFilter, setLibraryFilter] = useState<'exercise' | 'session' | 'all'>();
+  const handleOpenProjectsDrawer = useCallback((filter?: 'exercise' | 'session' | 'all') => {
+    // Existing buttons can also pass a click event. Only rail links request a filter.
+    setLibraryFilter(filter === 'exercise' || filter === 'session' || filter === 'all' ? filter : undefined);
     setProjectsDrawerOpen(true);
   }, []);
 
@@ -825,6 +828,7 @@ export function AppShell() {
 
         // Projects Drawer
         projectsDrawerOpen={projectsDrawerOpen}
+        libraryFilter={libraryFilter}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         projectItems={projectItems}
         projectsFolders={projectsController.folders.map(f => ({

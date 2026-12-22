@@ -21,7 +21,8 @@ import { elementListLabel } from './elementListLabel';
 const USE_NEW_CANVAS = false;
 
 export interface BoardPageProps {
-  onOpenProjectsDrawer: () => void;
+  embedded?: boolean;
+  onOpenProjectsDrawer: (filter?: 'exercise' | 'session' | 'all') => void;
   onCloseProjectsDrawer: () => void;
   onCloseSettingsModal: () => void;
   onOpenAuthModal: () => void;

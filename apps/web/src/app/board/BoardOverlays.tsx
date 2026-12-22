@@ -170,31 +170,22 @@ export interface FocusModeExitBarProps {
 
 export function FocusModeExitBar(props: FocusModeExitBarProps) {
   const { focusMode, onExitFocusMode } = props;
-  const { language } = useTranslation();
+  const { language, t } = useTranslation();
   const exit = { pl: 'Wyjdź z trybu skupienia', en: 'Exit focus mode', es: 'Salir del modo de concentración' }[language];
 
   if (!focusMode) return null;
 
   return (
-    <div 
-      className="fixed top-0 left-0 right-0 h-2 z-50 group [@media(pointer:coarse)]:pointer-events-none"
-    >
+    <div className="fixed top-0 right-0 z-50 pointer-events-none">
       <button type="button" aria-label={exit} title={exit} data-testid="touch-exit-focus"
         onClick={onExitFocusMode}
-        className="pointer-events-auto absolute right-3 top-3 hidden h-11 items-center gap-2 rounded-full bg-emerald-300 px-4 text-sm font-bold text-slate-950 shadow-lg [@media(pointer:coarse)]:flex">
+        className="pointer-events-auto absolute right-3 top-3 whitespace-nowrap flex h-11 items-center gap-2 rounded-full bg-emerald-300 px-4 text-sm font-bold text-slate-950 shadow-lg">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/>
         </svg>
-        Focus<span className="max-sm:hidden">· {{ pl: 'Odblokuj', en: 'Unlock', es: 'Desbloquear' }[language]}</span>
+        <span className="[@media(pointer:coarse)]:hidden">{t('boardRail.exit')}</span>
+        <span className="hidden [@media(pointer:coarse)]:inline">Focus<span className="max-sm:hidden">· {{ pl: 'Odblokuj', en: 'Unlock', es: 'Desbloquear' }[language]}</span></span>
       </button>
-      <div className="absolute inset-x-0 top-0 h-10 flex [@media(pointer:coarse)]:hidden items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-surface/95 backdrop-blur-sm border-b border-border">
-        <button
-          onClick={onExitFocusMode}
-          className="px-3 py-1 text-sm text-muted hover:text-text rounded-md hover:bg-surface2 transition-colors"
-        >
-          {exit}
-        </button>
-      </div>
     </div>
   );
 }

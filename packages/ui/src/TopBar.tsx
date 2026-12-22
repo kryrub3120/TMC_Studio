@@ -13,6 +13,7 @@ export type PlanType = 'guest' | 'free' | 'pro';
 export type ExportFormat = 'png' | 'png-all' | 'jpg' | 'pdf' | 'gif' | 'svg';
 
 export interface TopBarProps {
+  rail?: boolean;
   projectName: string;
   isSaved: boolean;
   focusMode: boolean;
@@ -73,6 +74,7 @@ export interface TopBarProps {
   onClearDevData?: () => void;
   /** Optional element before the logo, e.g. a link back to the content site the coach came from. */
   leading?: React.ReactNode;
+  viewSwitch?: React.ReactNode;
 }
 
 /** Sun icon for light mode */
@@ -405,17 +407,71 @@ const PLAYER_ITEMS: Array<{ team: Team; labelKey: string; shortcut: string }> = 
 ];
 
 const PlayersMenu: React.FC<{
+  inline?: boolean;
   onAddPlayer?: (team: Team) => void;
   onOpenSquadSettings?: () => void;
   /** When set by the tutorial, force this dropdown open ('players') or closed. */
   tutorialMenu?: string | null;
-}> = ({ onAddPlayer, onOpenSquadSettings, tutorialMenu }) => {
+}> = ({ inline, onAddPlayer, onOpenSquadSettings, tutorialMenu }) => {
   const [isOpen, setIsOpen] = React.useState(false);
   React.useLayoutEffect(() => { setIsOpen(tutorialMenu === 'players'); }, [tutorialMenu]);
   const { t } = useTranslation();
   const isTutorialOpen = tutorialMenu === 'players';
 
   if (!onAddPlayer) return null;
+
+  const items = (<>
+    <div className="grid grid-cols-2 gap-1.5">
+      {PLAYER_ITEMS.map((item) => (
+        <button
+          key={item.team}
+          onClick={() => {
+            onAddPlayer(item.team);
+            setIsOpen(false);
+          }}
+          className="group flex min-h-[54px] items-center gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-surface2"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-surface2 group-hover:bg-surface">
+            <MiniPlayerGlyph team={item.team} />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[12px] font-semibold text-text">{t(item.labelKey)}</span>
+            <ToolShortcut shortcut={item.shortcut} />
+          </span>
+        </button>
+      ))}
+    </div>
+
+    {/* Squad bench CTA */}
+    <div className="mt-2 pt-2 border-t border-border">
+      <button
+        onClick={() => {
+          setIsOpen(false);
+          onOpenSquadSettings?.();
+        }}
+        className="group flex w-full items-center gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-accent/10"
+      >
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent group-hover:bg-accent/15">
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="9" cy="8" r="3" />
+            <path d="M3 20a6 6 0 0 1 12 0" />
+            <path d="M16 6a3 3 0 0 1 0 6" />
+            <path d="M20 20a6 6 0 0 0-4-5.6" />
+          </svg>
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-[12px] font-semibold text-accent">{t('topbar.presetSquad')}</span>
+          <span className="block text-[10px] text-muted">{t('topbar.squadHint')}</span>
+        </span>
+      </button>
+    </div>
+  </>);
+  if (inline) return (
+    <section className="border-b border-border p-3">
+      <h3 className="mb-2 text-xs font-semibold text-muted">{t('topbar.players')}</h3>
+      {items}
+    </section>
+  );
 
   return (
     <div className="relative">
@@ -430,52 +486,7 @@ const PlayersMenu: React.FC<{
       {isOpen && (
         <>
           <MenuBackdrop onClose={() => setIsOpen(false)} interactive={!isTutorialOpen} />
-          <ToolMenuPanel widthClass="w-[300px]" dataTour="players-menu">
-            <div className="grid grid-cols-2 gap-1.5">
-              {PLAYER_ITEMS.map((item) => (
-                <button
-                  key={item.team}
-                  onClick={() => {
-                    onAddPlayer(item.team);
-                    setIsOpen(false);
-                  }}
-                  className="group flex min-h-[54px] items-center gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-surface2"
-                >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-surface2 group-hover:bg-surface">
-                    <MiniPlayerGlyph team={item.team} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-[12px] font-semibold text-text">{t(item.labelKey)}</span>
-                    <ToolShortcut shortcut={item.shortcut} />
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            {/* Squad bench CTA */}
-            <div className="mt-2 pt-2 border-t border-border">
-              <button
-                onClick={() => {
-                  setIsOpen(false);
-                  onOpenSquadSettings?.();
-                }}
-                className="group flex w-full items-center gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-accent/10"
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent group-hover:bg-accent/15">
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <circle cx="9" cy="8" r="3" />
-                    <path d="M3 20a6 6 0 0 1 12 0" />
-                    <path d="M16 6a3 3 0 0 1 0 6" />
-                    <path d="M20 20a6 6 0 0 0-4-5.6" />
-                  </svg>
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-[12px] font-semibold text-accent">{t('topbar.presetSquad')}</span>
-                  <span className="block text-[10px] text-muted">{t('topbar.squadHint')}</span>
-                </span>
-              </button>
-            </div>
-          </ToolMenuPanel>
+          <ToolMenuPanel widthClass="w-[300px]" dataTour="players-menu">{items}</ToolMenuPanel>
         </>
       )}
     </div>
@@ -524,16 +535,46 @@ const BoardGlyph: React.FC<{ id: string; className?: string }> = ({ id, classNam
 };
 
 const PitchMenu: React.FC<{
+  inline?: boolean;
   onSelectBoard?: (board: PitchBoardPreset) => void;
   activeBoardId?: string;
   tutorialMenu?: string | null;
-}> = ({ onSelectBoard, activeBoardId, tutorialMenu }) => {
+}> = ({ inline, onSelectBoard, activeBoardId, tutorialMenu }) => {
   const [isOpen, setIsOpen] = React.useState(false);
   React.useEffect(() => { setIsOpen(tutorialMenu === 'pitch'); }, [tutorialMenu]);
   const { t } = useTranslation();
   const isTutorialOpen = tutorialMenu === 'pitch';
 
   if (!onSelectBoard) return null;
+
+  const items = (<>
+    <div className="grid grid-cols-2 gap-1.5">
+      {PITCH_BOARDS.map((board) => {
+        const active = activeBoardId === board.id;
+        return (
+          <button
+            key={board.id}
+            data-board-id={board.id}
+            onClick={() => { onSelectBoard(board); setIsOpen(false); }}
+            className={`group relative flex flex-col items-center gap-1 rounded-md px-1.5 py-2 transition-colors ${
+              active ? 'bg-accent/15 ring-1 ring-accent text-text' : 'hover:bg-surface2 text-muted'
+            }`}
+          >
+            <span className="flex h-10 w-full items-center justify-center text-text/80">
+              <BoardGlyph id={board.id} className="h-7 w-9" />
+            </span>
+            <span className="block w-full truncate text-center text-[10px] font-medium text-text">{t(board.labelKey)}</span>
+          </button>
+        );
+      })}
+    </div>
+  </>);
+  if (inline) return (
+    <section className="border-b border-border p-3">
+      <h3 className="mb-2 text-xs font-semibold text-muted">{t('topbar.pitch')}</h3>
+      {items}
+    </section>
+  );
 
   return (
     <div className="relative">
@@ -548,28 +589,7 @@ const PitchMenu: React.FC<{
       {isOpen && (
         <>
           <MenuBackdrop onClose={() => setIsOpen(false)} interactive={!isTutorialOpen} />
-          <ToolMenuPanel widthClass="w-[320px]" dataTour="pitch-menu">
-            <div className="grid grid-cols-2 gap-1.5">
-              {PITCH_BOARDS.map((board) => {
-                const active = activeBoardId === board.id;
-                return (
-                  <button
-                    key={board.id}
-                    data-board-id={board.id}
-                    onClick={() => { onSelectBoard(board); setIsOpen(false); }}
-                    className={`group relative flex flex-col items-center gap-1 rounded-md px-1.5 py-2 transition-colors ${
-                      active ? 'bg-accent/15 ring-1 ring-accent text-text' : 'hover:bg-surface2 text-muted'
-                    }`}
-                  >
-                    <span className="flex h-10 w-full items-center justify-center text-text/80">
-                      <BoardGlyph id={board.id} className="h-7 w-9" />
-                    </span>
-                    <span className="block w-full truncate text-center text-[10px] font-medium text-text">{t(board.labelKey)}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </ToolMenuPanel>
+          <ToolMenuPanel widthClass="w-[320px]" dataTour="pitch-menu">{items}</ToolMenuPanel>
         </>
       )}
     </div>
@@ -577,15 +597,45 @@ const PitchMenu: React.FC<{
 };
 
 const ArrowsMenu: React.FC<{
+  inline?: boolean;
   onSelectArrowTool?: (type: ArrowType) => void;
   tutorialMenu?: string | null;
-}> = ({ onSelectArrowTool, tutorialMenu }) => {
+}> = ({ inline, onSelectArrowTool, tutorialMenu }) => {
   const [isOpen, setIsOpen] = React.useState(false);
   React.useEffect(() => { setIsOpen(tutorialMenu === 'arrows'); }, [tutorialMenu]);
   const { t } = useTranslation();
   const isTutorialOpen = tutorialMenu === 'arrows';
 
   if (!onSelectArrowTool) return null;
+
+  const items = (<>
+    <div className="grid grid-cols-1 gap-1.5">
+      {ARROW_ITEMS.map((item) => (
+        <button
+          key={item.type}
+          onClick={() => {
+            onSelectArrowTool(item.type);
+            setIsOpen(false);
+          }}
+          className="group flex min-h-[58px] items-center gap-3 rounded-md px-2 py-2 text-left transition-colors hover:bg-surface2"
+        >
+          <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent group-hover:bg-accent/15">
+            <MiniArrowGlyph type={item.type} />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[12px] font-semibold text-text">{t(item.labelKey)}</span>
+            <ToolShortcut shortcut={item.shortcut} />
+          </span>
+        </button>
+      ))}
+    </div>
+  </>);
+  if (inline) return (
+    <section className="border-b border-border p-3">
+      <h3 className="mb-2 text-xs font-semibold text-muted">{t('topbar.arrows')}</h3>
+      {items}
+    </section>
+  );
 
   return (
     <div className="relative">
@@ -600,28 +650,7 @@ const ArrowsMenu: React.FC<{
       {isOpen && (
         <>
           <MenuBackdrop onClose={() => setIsOpen(false)} interactive={!isTutorialOpen} />
-          <ToolMenuPanel widthClass="w-[300px]" dataTour="arrows-menu">
-            <div className="grid grid-cols-1 gap-1.5">
-              {ARROW_ITEMS.map((item) => (
-                <button
-                  key={item.type}
-                  onClick={() => {
-                    onSelectArrowTool(item.type);
-                    setIsOpen(false);
-                  }}
-                  className="group flex min-h-[58px] items-center gap-3 rounded-md px-2 py-2 text-left transition-colors hover:bg-surface2"
-                >
-                  <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent group-hover:bg-accent/15">
-                    <MiniArrowGlyph type={item.type} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-[12px] font-semibold text-text">{t(item.labelKey)}</span>
-                    <ToolShortcut shortcut={item.shortcut} />
-                  </span>
-                </button>
-              ))}
-            </div>
-          </ToolMenuPanel>
+          <ToolMenuPanel widthClass="w-[300px]" dataTour="arrows-menu">{items}</ToolMenuPanel>
         </>
       )}
     </div>
@@ -629,12 +658,42 @@ const ArrowsMenu: React.FC<{
 };
 
 const ZonesMenu: React.FC<{
+  inline?: boolean;
   onSelectZoneTool?: (shape: ZoneShape) => void;
-}> = ({ onSelectZoneTool }) => {
+}> = ({ inline, onSelectZoneTool }) => {
   const [isOpen, setIsOpen] = React.useState(false);
   const { t } = useTranslation();
 
   if (!onSelectZoneTool) return null;
+
+  const items = (<>
+    <div className="grid grid-cols-1 gap-1.5">
+      {ZONE_ITEMS.map((item) => (
+        <button
+          key={item.shape}
+          onClick={() => {
+            onSelectZoneTool(item.shape);
+            setIsOpen(false);
+          }}
+          className="group flex min-h-[56px] items-center gap-3 rounded-md px-2 py-2 text-left transition-colors hover:bg-surface2"
+        >
+          <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent group-hover:bg-accent/15">
+            <MiniZoneGlyph shape={item.shape} />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[12px] font-semibold text-text">{t(item.labelKey)}</span>
+            <ToolShortcut shortcut={item.shortcut} />
+          </span>
+        </button>
+      ))}
+    </div>
+  </>);
+  if (inline) return (
+    <section className="border-b border-border p-3">
+      <h3 className="mb-2 text-xs font-semibold text-muted">{t('topbar.zones')}</h3>
+      {items}
+    </section>
+  );
 
   return (
     <div className="relative">
@@ -649,28 +708,7 @@ const ZonesMenu: React.FC<{
       {isOpen && (
         <>
           <MenuBackdrop onClose={() => setIsOpen(false)} />
-          <ToolMenuPanel widthClass="w-[280px]">
-            <div className="grid grid-cols-1 gap-1.5">
-              {ZONE_ITEMS.map((item) => (
-                <button
-                  key={item.shape}
-                  onClick={() => {
-                    onSelectZoneTool(item.shape);
-                    setIsOpen(false);
-                  }}
-                  className="group flex min-h-[56px] items-center gap-3 rounded-md px-2 py-2 text-left transition-colors hover:bg-surface2"
-                >
-                  <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent group-hover:bg-accent/15">
-                    <MiniZoneGlyph shape={item.shape} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-[12px] font-semibold text-text">{t(item.labelKey)}</span>
-                    <ToolShortcut shortcut={item.shortcut} />
-                  </span>
-                </button>
-              ))}
-            </div>
-          </ToolMenuPanel>
+          <ToolMenuPanel widthClass="w-[280px]">{items}</ToolMenuPanel>
         </>
       )}
     </div>
@@ -678,16 +716,82 @@ const ZonesMenu: React.FC<{
 };
 
 const EquipmentMenu: React.FC<{
+  inline?: boolean;
   onAddEquipment?: (type: EquipmentType, variant?: EquipmentVariant) => void;
   onAddBall?: (variant: 'single' | 'cluster') => void;
   tutorialMenu?: string | null;
-}> = ({ onAddEquipment, onAddBall, tutorialMenu }) => {
+}> = ({ inline, onAddEquipment, onAddBall, tutorialMenu }) => {
   const [isOpen, setIsOpen] = React.useState(false);
   React.useEffect(() => { setIsOpen(tutorialMenu === 'equipment'); }, [tutorialMenu]);
   const { t } = useTranslation();
   const isTutorialOpen = tutorialMenu === 'equipment';
 
   if (!onAddEquipment) return null;
+
+  const items = (<>
+    <div className="grid grid-cols-2 gap-1.5">
+      {onAddBall && (
+        <>
+          <button
+            key="ball-single"
+            onClick={() => {
+              onAddBall('single');
+              setIsOpen(false);
+            }}
+            className="group flex min-h-[54px] items-center gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-surface2"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent/10 group-hover:bg-accent/15">
+              <MiniBallGlyph />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-[12px] font-semibold text-text">{t('commands.toast.ball')}</span>
+              <ToolShortcut shortcut="B" />
+            </span>
+          </button>
+          <button
+            key="ball-cluster"
+            onClick={() => {
+              onAddBall('cluster');
+              setIsOpen(false);
+            }}
+            className="group flex min-h-[54px] items-center gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-surface2"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent/10 group-hover:bg-accent/15">
+              <MiniBallClusterGlyph />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-[12px] font-semibold text-text">{t('topbar.ballCluster')}</span>
+              <ToolShortcut shortcut="Shift+B" />
+            </span>
+          </button>
+        </>
+      )}
+      {EQUIPMENT_ITEMS.map((item) => (
+        <button
+          key={`${item.type}-${item.variant ?? 'standard'}`}
+          onClick={() => {
+            onAddEquipment(item.type, item.variant);
+            setIsOpen(false);
+          }}
+          className="group flex min-h-[54px] items-center gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-surface2"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent group-hover:bg-accent/15">
+            <MiniEquipmentGlyph type={item.type} variant={item.variant} />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[12px] font-semibold text-text">{t(item.labelKey)}</span>
+            {item.shortcut ? <ToolShortcut shortcut={item.shortcut} /> : null}
+          </span>
+        </button>
+      ))}
+    </div>
+  </>);
+  if (inline) return (
+    <section className="border-b border-border p-3">
+      <h3 className="mb-2 text-xs font-semibold text-muted">{t('topbar.equipment')}</h3>
+      {items}
+    </section>
+  );
 
   return (
     <div className="relative">
@@ -703,64 +807,7 @@ const EquipmentMenu: React.FC<{
       {isOpen && (
         <>
           <MenuBackdrop onClose={() => setIsOpen(false)} interactive={!isTutorialOpen} />
-          <ToolMenuPanel widthClass="w-[320px]" dataTour="equipment-menu">
-            <div className="grid grid-cols-2 gap-1.5">
-              {onAddBall && (
-                <>
-                  <button
-                    key="ball-single"
-                    onClick={() => {
-                      onAddBall('single');
-                      setIsOpen(false);
-                    }}
-                    className="group flex min-h-[54px] items-center gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-surface2"
-                  >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent/10 group-hover:bg-accent/15">
-                      <MiniBallGlyph />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-[12px] font-semibold text-text">{t('commands.toast.ball')}</span>
-                      <ToolShortcut shortcut="B" />
-                    </span>
-                  </button>
-                  <button
-                    key="ball-cluster"
-                    onClick={() => {
-                      onAddBall('cluster');
-                      setIsOpen(false);
-                    }}
-                    className="group flex min-h-[54px] items-center gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-surface2"
-                  >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent/10 group-hover:bg-accent/15">
-                      <MiniBallClusterGlyph />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-[12px] font-semibold text-text">{t('topbar.ballCluster')}</span>
-                      <ToolShortcut shortcut="Shift+B" />
-                    </span>
-                  </button>
-                </>
-              )}
-              {EQUIPMENT_ITEMS.map((item) => (
-                <button
-                  key={`${item.type}-${item.variant ?? 'standard'}`}
-                  onClick={() => {
-                    onAddEquipment(item.type, item.variant);
-                    setIsOpen(false);
-                  }}
-                  className="group flex min-h-[54px] items-center gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-surface2"
-                >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent group-hover:bg-accent/15">
-                    <MiniEquipmentGlyph type={item.type} variant={item.variant} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-[12px] font-semibold text-text">{t(item.labelKey)}</span>
-                    {item.shortcut ? <ToolShortcut shortcut={item.shortcut} /> : null}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </ToolMenuPanel>
+          <ToolMenuPanel widthClass="w-[320px]" dataTour="equipment-menu">{items}</ToolMenuPanel>
         </>
       )}
     </div>
@@ -1127,10 +1174,22 @@ const AccountMenu: React.FC<{
 };
 
 /** TopBar component */
+export function BoardTools({ panel, ...props }: Pick<TopBarProps,
+  'onOpenSquadSettings' | 'onAddPlayer' | 'onAddEquipment' | 'onAddBall' | 'onSelectArrowTool' | 'onSelectZoneTool' | 'onSelectBoard' | 'activeBoardId'
+> & { panel: 'add' | 'pitch' }) {
+  if (panel === 'pitch') return <PitchMenu inline {...props} />;
+  return <>
+    <PlayersMenu inline {...props} />
+    <ArrowsMenu inline {...props} />
+    <ZonesMenu inline {...props} />
+    <EquipmentMenu inline {...props} />
+  </>;
+}
+
 export const TopBar: React.FC<TopBarProps> = ({
+  rail,
   projectName,
   isSaved,
-  focusMode,
   theme,
   plan = 'free',
   userInitials = 'U',
@@ -1163,10 +1222,13 @@ export const TopBar: React.FC<TopBarProps> = ({
   onDevLogin,
   onClearDevData,
   leading,
+  viewSwitch,
 }) => {
   const { t } = useTranslation();
   const isMac = typeof navigator !== 'undefined' && navigator.platform.includes('Mac');
   const cmdKey = isMac ? '⌘' : 'Ctrl';
+  const coarsePointer = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    && window.matchMedia('(pointer: coarse)').matches;
   
   // Inline editing state
   const [isEditing, setIsEditing] = useState(false);
@@ -1295,13 +1357,15 @@ export const TopBar: React.FC<TopBarProps> = ({
           </div>
           
           {/* Step info badge */}
-          {stepInfo && (
+          {!rail && stepInfo && (
             <span className="hidden text-xs px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 font-medium lg:inline-flex [@media(pointer:coarse)]:hidden">
               {stepInfo}
             </span>
           )}
         </div>
       </div>
+
+      {viewSwitch && <div className="ml-auto shrink-0 px-2">{viewSwitch}</div>}
 
       {/* Right: Actions */}
       <div className="ml-auto flex min-w-0 shrink-0 items-center gap-0.5 sm:gap-1">
@@ -1323,21 +1387,16 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         <div className="hidden h-5 w-px bg-border mx-1 md:block [@media(pointer:coarse)]:hidden" />
 
+        {!rail && <>
         <PlayersMenu onAddPlayer={onAddPlayer} onOpenSquadSettings={onOpenSquadSettings} tutorialMenu={tutorialMenu} />
         <ArrowsMenu onSelectArrowTool={onSelectArrowTool} tutorialMenu={tutorialMenu} />
         <div className="hidden sm:block"><ZonesMenu onSelectZoneTool={onSelectZoneTool} /></div>
         <div className="hidden sm:block"><EquipmentMenu onAddEquipment={onAddEquipment} onAddBall={onAddBall} tutorialMenu={tutorialMenu} /></div>
         <div className="hidden md:block"><PitchMenu onSelectBoard={onSelectBoard} activeBoardId={activeBoardId} tutorialMenu={tutorialMenu} /></div>
 
+        </>}
         {/* Export dropdown */}
         <ExportMenu onExport={onExport} plan={plan} tutorialMenu={tutorialMenu} />
-
-        {/* Focus Mode */}
-        <div className="hidden lg:block [@media(pointer:coarse)]:!hidden">
-          <IconButton onClick={onToggleFocus} title={`${t('topbar.focusMode')} (F)`} active={focusMode}>
-            <FocusIcon className="w-4 h-4" />
-          </IconButton>
-        </div>
 
         {/* Theme Toggle (on an upright tablet only in the settings) */}
         <div className="hidden md:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden">
@@ -1372,7 +1431,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
 
         {/* Inspector Toggle - only visible on <xl */}
-        {onToggleInspector && (
+        {!rail && onToggleInspector && (
           <button
             onClick={onToggleInspector}
             className="xl:hidden p-2 rounded-md transition-all duration-fast hover:bg-surface2 active:scale-95 text-muted hover:text-text [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
@@ -1398,8 +1457,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         />
 
         <button type="button" data-testid="touch-enter-focus" onClick={onToggleFocus}
-          title={t('topbar.focusMode')}
-          className="hidden h-11 shrink-0 items-center gap-1.5 rounded-full bg-emerald-300 px-3 text-sm font-bold text-slate-950 md:[@media(pointer:coarse)]:flex">
+          title={coarsePointer ? t('topbar.focusMode') : `${t('topbar.focusMode')} (F)`}
+          className="hidden h-11 shrink-0 items-center gap-1.5 rounded-full bg-emerald-300 px-3 text-sm font-bold text-slate-950 lg:flex md:[@media(pointer:coarse)]:flex">
           <FocusIcon className="h-5 w-5" /> Focus
         </button>
       </div>
