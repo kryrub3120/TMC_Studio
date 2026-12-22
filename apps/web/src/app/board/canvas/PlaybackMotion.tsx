@@ -9,8 +9,8 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Group } from 'react-konva';
 import type Konva from 'konva';
-import { isPlayerElement, type BoardElement } from '@tmc/core';
-import { FACING_NODE } from '@tmc/board';
+import { ballSpin, isBallElement, isPlayerElement, type BoardElement } from '@tmc/core';
+import { BALL_ART_NODE, FACING_NODE } from '@tmc/board';
 import { elementMotion, facingMotion } from '../../../hooks/useAnimationInterpolation';
 import { usePlaybackStore } from '../../../store/usePlaybackStore';
 
@@ -23,14 +23,22 @@ interface MovingGroupProps {
   children: ReactNode;
 }
 
-/** Carries its children to their place in the next step, turning players and fading if needed. */
+/** Carries its children to their place in the next step, turning players, rolling the ball and fading if needed. */
 export function MovingGroup({ element, current, next, autoFacing, children }: MovingGroupProps) {
   const ref = useRef<Konva.Group>(null);
   useLayoutEffect(() => {
     const motion = elementMotion(element, current, next);
     const facing = isPlayerElement(element) ? facingMotion(element, current, next, autoFacing) : undefined;
+    const arrival = next?.find((e) => e.id === element.id);
+    const rolling = isBallElement(element) && element.variant !== 'cluster' && arrival && isBallElement(arrival) ? arrival : null;
     const apply = (progress: number) => {
-      ref.current?.setAttrs(motion(progress));
+      const moved = motion(progress);
+      ref.current?.setAttrs(moved);
+      if (rolling && isBallElement(element)) {
+        const { x, y } = element.position;
+        const spin = ballSpin(element.position, rolling.position, { x: x + moved.x, y: y + moved.y });
+        ref.current?.find(`.${BALL_ART_NODE}`).forEach((node) => node.setAttr('spin', spin));
+      }
       if (!facing) return;
       const turning = ref.current?.find(`.${FACING_NODE}`) ?? [];
       if (turning.length === 0) return;

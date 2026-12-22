@@ -1,11 +1,10 @@
 import {
-  DEFAULT_BALL_DEFAULTS,
   DEFAULT_LINE_SETTINGS,
   getElementZIndex,
   type BoardDocument,
   type BoardElement,
 } from '@tmc/core';
-import { renderArrow, renderPlayer } from './elements.js';
+import { renderArrow, renderBall, renderPlayer } from './elements.js';
 import { fittedViewBox } from './fit.js';
 import { escapeXml, finite, paint } from './svg.js';
 
@@ -77,10 +76,8 @@ function renderElement(element: BoardElement, board: BoardDocument, accent: stri
       return renderPlayer(element, board.teamSettings, accent, economy, board.playerOrientationSettings, teamColors);
     case 'arrow':
       return renderArrow(element, accent, economy);
-    case 'ball': {
-      const ball = DEFAULT_BALL_DEFAULTS;
-      return `<circle cx="${finite(element.position.x)}" cy="${finite(element.position.y)}" r="${finite(element.radius, ball.radius)}" fill="${(economy ? '#ffffff' : paint(element.color, ball.color))}" stroke="${(economy ? '#525252' : paint(element.strokeColor, ball.strokeColor))}" stroke-width="${finite(element.strokeWidth, ball.strokeWidth)}"/>`;
-    }
+    case 'ball':
+      return renderBall(element, economy);
     case 'zone': {
       const x = finite(element.position.x);
       const y = finite(element.position.y);

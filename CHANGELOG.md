@@ -26,6 +26,7 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Pokaz 2,5D i wideo** — animacja na cały ekran z perspektywą, podpisami i podaniami w powietrzu, dla meczu, ronda i autu. „Zapisz wideo” tworzy plik MP4 Full HD (poziomy albo pionowy) do wysłania zawodnikom; gość i konto Free mają w rogu znak TMC Studio, Pro bez znaku.
 
 ### Changed
+- **Nowa piłka** — klasyczna, na prawdziwej kuli: czarne łaty i cienkie szwy. Ta sama na tablicy, w pokazie 2,5D, na wideo i na diagramach stron, a w animacji toczy się w stronę podania (wcześniej na tablicy i w 2,5D były dwie różne piłki).
 - Goście widzą opis planu treningu lub planu meczowego i mogą wrócić do niego po zalogowaniu (#212).
 - Menu bibliotek prowadzi bezpośrednio do planów. Rondopedia ukrywa link do kolekcji, dopóki żadna nie jest dostępna (#213).
 - Drugi import gościa zastępuje niezmienione ćwiczenie. Po edycji Studio nadal pyta o potwierdzenie (#214).
