@@ -7,6 +7,7 @@ import { generateId, isDefaultStepName } from '@tmc/core';
 import type { BoardElement, PlayerElement, Step } from '@tmc/core';
 import type { AppState } from '../types';
 import { withCurrentStepElements } from './documentSlice';
+import { visionForNextStep } from './stepVision';
 
 /** Copy of a step's elements for a new step: nothing has moved into it yet. */
 const cloneWithoutMotion = (elements: BoardElement[]): BoardElement[] =>
@@ -66,12 +67,13 @@ export const createStepsSlice: StateCreator<
     }
     
     // Create new step with copy of current elements
+    const newElements = cloneWithoutMotion(elements).map(visionForNextStep);
     const newStepIndex = currentStepIndex + 1;
     const newStep: Step = {
       id: `step-${generateId()}`,
       // Empty = automatic name, shown translated ("Krok 3").
       name: '',
-      elements: cloneWithoutMotion(elements),
+      elements: newElements,
       duration: 0.8,
     };
     
@@ -83,8 +85,6 @@ export const createStepsSlice: StateCreator<
       steps: updatedSteps,
       updatedAt: new Date().toISOString(),
     };
-    
-    const newElements = cloneWithoutMotion(elements);
     
     set({
       document: newDoc,

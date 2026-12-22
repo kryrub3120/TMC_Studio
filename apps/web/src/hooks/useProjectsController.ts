@@ -62,6 +62,8 @@ export interface ProjectsController {
   selectProject: (id: string) => Promise<void>;
   hasProjectSpace: (type: ProjectType) => boolean;
   createProject: (type?: ProjectType, sourceGraphicProjectId?: string, content?: ProjectImport) => Promise<void>;
+  /** An empty pitch for the same teams; the open board is saved first. */
+  createAnimation: () => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
   deleteProjects: (ids: string[]) => Promise<void>;
   duplicateProject: (id: string) => Promise<void>;
@@ -91,7 +93,7 @@ export interface ProjectsController {
  */
 export function useProjectsController(params: UseProjectsControllerParams): ProjectsController {
   const { isDrawerOpen, onOpenLimitModal, onCloseDrawer, onDrillBoardReady } = params;
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   
   const [folders, setFolders] = useState<ProjectFolder[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -177,7 +179,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   const hasProjectSpace = (type: ProjectType) =>
     can('createProject', { projectCount: countProjects(type) }) !== 'hard-block';
 
-  const createProject = useCallback(async (type: ProjectType = 'graphic', sourceGraphicProjectId?: string, content?: ProjectImport) => {
+  const startProject = useCallback(async (type: ProjectType, sourceGraphicProjectId?: string, content?: ProjectImport, animation = false) => {
     const seed = content?.seed;
     const projectCount = countProjects(type);
     // AppShell defers creation to a timer. Check edits made since the render.
@@ -199,7 +201,8 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
 
     // Flush the current editor before switching documents. This also prevents
     // exercise/session metadata typed immediately before creation from being lost.
-    if (authIsAuthenticated && (cloudProjectId || (content && isDirty))) {
+    const unsaved = useBoardStore.getState().isDirty;
+    if (authIsAuthenticated && (cloudProjectId || (content && isDirty) || (animation && unsaved))) {
       clearAutoSaveTimer();
       // The guest board may still be awaiting its first autosave after sign-in.
       // Conversely, saving a just-deleted active project would recreate it.
@@ -207,6 +210,11 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
         const saved = await saveToCloud();
         if (content && !saved) {
           savePendingContentImport(content.request);
+          showToast(t('projectToast.saveCloudFailed'));
+          return;
+        }
+        // One tap must never cost the coach the board they were working on.
+        if (animation && !saved) {
           showToast(t('projectToast.saveCloudFailed'));
           return;
         }
@@ -259,7 +267,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     };
 
     // Create the project
-    newDocument();
+    newDocument(animation);
     useBoardStore.setState((state) => ({
       document: {
         ...state.document,
@@ -284,7 +292,9 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
         squad: type === 'session' ? structuredClone(profileSquad) : state.document.squad,
         name: type === 'exercise'
           ? (seed ? seed.name : sourceGraphic ? t('projects.exerciseFromGraphicName', { name: sourceGraphic.name }) : t('projects.defaultExerciseName'))
-          : type === 'session' ? (seed?.name ?? sessionName) : state.document.name,
+          : type === 'session' ? (seed?.name ?? sessionName)
+          : animation ? t('projects.animationName', { date: new Date().toLocaleDateString(language, { day: 'numeric', month: 'numeric' }) })
+          : state.document.name,
       },
       elements: sourceBoard ? structuredClone(sourceBoard.steps[0]?.elements ?? []) : state.elements,
       selectedIds: [],
@@ -344,7 +354,14 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     onOpenLimitModal,
     onDrillBoardReady,
     t,
+    language,
   ]);
+  const createProject = useCallback(
+    (type: ProjectType = 'graphic', sourceGraphicProjectId?: string, content?: ProjectImport) =>
+      startProject(type, sourceGraphicProjectId, content),
+    [startProject],
+  );
+  const createAnimation = useCallback(() => startProject('graphic', undefined, undefined, true), [startProject]);
 
   const updateCurrentProjectMetadata = useCallback(async (updates: { projectType?: ProjectType; description?: string; exerciseDetails?: ExerciseDetails; sessionPlanDetails?: SessionPlanDetails }) => {
     if (updates.projectType && updates.projectType !== (boardDoc.projectType ?? 'graphic') && authIsAuthenticated && !authIsPro) {
@@ -717,6 +734,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     selectProject,
     hasProjectSpace,
     createProject,
+    createAnimation,
     deleteProject,
     deleteProjects,
     duplicateProject,

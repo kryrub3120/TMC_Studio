@@ -8,6 +8,7 @@ import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, DEFAULT_PLAYER_ORIENTATION_SETTINGS, getPitchDimensions, isPlayerElement, isArrowElement, isZoneElement, isTextElement, isBallElement, isEquipmentElement, hasPosition, isDefaultStepName } from '@tmc/core';
 import { useTranslation, type InspectorElement, type ElementInList, type SettingsTab } from '@tmc/ui';
 import { useBoardStore } from '../../store';
+import { boardSquad } from '../../utils/boardSquad';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useUIStore, useInitializeTheme } from '../../store/useUIStore';
 import { usePlaybackStore } from '../../store/usePlaybackStore';
@@ -27,6 +28,8 @@ export interface BoardPageProps {
   onOpenPricingModal: () => void;
   onOpenLimitModal: (type: 'guest-step' | 'guest-project' | 'free-step' | 'free-project', current: number, max: number) => void;
   onRenameProject: (newName: string) => void;
+  /** Without it (the admin board) the button is hidden. */
+  onNewAnimation?: () => void;
   onEditLineupPreset: (slot: number, origin: 'settings' | 'bench') => boolean;
   lineupEdit?: {
     name: string;
@@ -212,6 +215,7 @@ export function useBoardPageState(props: BoardPageProps) {
   const setHelpSidebarOpen = useUIStore((s) => s.setHelpSidebarOpen);
   const toggleHelpSidebar = useUIStore((s) => s.toggleHelpSidebar);
   const projectSaveStatus = useUIStore((s) => s.projectSaveStatus);
+  const savedSquad = useUIStore((s) => s.coachingProfile.squad);
   const tutorialCompleted = useUIStore((s) => s.tutorialCompleted);
   const tutorialForceVisible = useUIStore((s) => s.tutorialForceVisible);
   const setTutorialCompleted = useUIStore((s) => s.setTutorialCompleted);
@@ -663,7 +667,7 @@ export function useBoardPageState(props: BoardPageProps) {
     editingPlayerElement: editOverlay.player.element,
 
     // Squad bench
-    squad: boardDoc.squad ?? [],
+    squad: boardSquad(boardDoc, savedSquad),
     squadVisible: squadBenchVisible, // UX-C: from UI preference, not document
     addSquadPlayer,
     removeSquadPlayer,

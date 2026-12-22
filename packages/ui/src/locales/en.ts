@@ -401,6 +401,9 @@ export const en = {
     signInDescription: 'Sign in to save and sync your boards',
   },
   contextMenu: {
+    faceBall: 'Everyone looks at the ball',
+    faceBallShort: 'To the ball',
+    straighten: 'Straight',
     header: {
       player: 'Player #{{number}} ({{team}})',
       zone: 'Zone ({{shape}})',
@@ -1149,6 +1152,8 @@ export const en = {
     refresh: 'Refresh projects',
     close: 'Close drawer',
     newProject: 'New Project',
+    newAnimation: 'New animation',
+    animationName: 'Animation {{date}}',
     defaultExerciseName: 'New exercise',
     defaultSessionName: 'New session plan',
     defaultSessionNameWithDate: 'Training - {date}',
@@ -1309,7 +1314,7 @@ export const en = {
     },
   },
   focusSettings: { rotate: 'Turn the pitch', more: 'More', pitch: 'Pitch', motion: 'Playback', follow: 'Face the ball', warning: 'Delete step {{number}}? This cannot be undone.', remove: 'Delete step' },
-  motionBar: { left: 'Left', center: 'Centre', right: 'Right', captionPlace: 'Caption position', captionColor: 'Caption colour', separate: 'Vision apart', separateHint: 'Turn the vision without turning the body', label: 'Animation', add: 'Move', arms: 'Arms', vision: 'Vision', outline: 'Shape', outlineHint: 'Team shape in this move', caption: 'Caption', captionHint: 'What should the players remember?', done: 'Done' },
+  motionBar: { allSteps: 'Vision in all steps', effects: 'Shown in this step', left: 'Left', center: 'Centre', right: 'Right', captionPlace: 'Caption position', captionColor: 'Caption colour', separate: 'Vision apart', separateHint: 'Turn the vision without turning the body', label: 'Animation', add: 'Move', arms: 'Arms', vision: 'Vision', outline: 'Shape', outlineHint: 'Team shape in this move', caption: 'Caption', captionHint: 'What should the players remember?', done: 'Done' },
   zoneTools: {
     label: 'Zone options',
     color: 'Fill color',

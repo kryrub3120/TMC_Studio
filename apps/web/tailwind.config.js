@@ -1,3 +1,13 @@
+/**
+ * A token as a Tailwind colour. A plain `var()` cannot take an opacity, so
+ * classes such as `text-text/80` were dropped and the browser fell back to black
+ * icons and white borders.
+ */
+const token = (name) => ({ opacityValue }) =>
+  opacityValue === undefined || String(opacityValue).startsWith('var(')
+    ? `var(--color-${name})`
+    : `color-mix(in srgb, var(--color-${name}) ${Number(opacityValue) * 100}%, transparent)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -10,16 +20,16 @@ export default {
     extend: {
       colors: {
         // Design token colors via CSS variables
-        bg: 'var(--color-bg)',
-        surface: 'var(--color-surface)',
-        surface2: 'var(--color-surface2)',
-        border: 'var(--color-border)',
-        text: 'var(--color-text)',
-        muted: 'var(--color-muted)',
-        accent: 'var(--color-accent)',
-        'accent-hover': 'var(--color-accent-hover)',
-        pitch: 'var(--color-pitch)',
-        'pitch-lines': 'var(--color-pitch-lines)',
+        bg: token('bg'),
+        surface: token('surface'),
+        surface2: token('surface2'),
+        border: token('border'),
+        text: token('text'),
+        muted: token('muted'),
+        accent: token('accent'),
+        'accent-hover': token('accent-hover'),
+        pitch: token('pitch'),
+        'pitch-lines': token('pitch-lines'),
         
         // Team colors (static)
         'team-home': '#e63946',

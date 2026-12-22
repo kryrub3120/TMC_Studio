@@ -40,4 +40,10 @@ describe('touch trash placement', () => {
     expect(p.x < zoom.left - 34 || p.y < zoom.top - 34).toBe(true);
     expect(p.y).toBeGreaterThan(400);
   });
+
+  it('keeps a wide row of buttons on screen and off the element', () => {
+    const p = trashPlacement(view, { left: 960, right: 1000, top: 300, bottom: 340 }, [], undefined, 150);
+    expect(p.x + 150).toBeLessThanOrEqual(view.right);
+    expect(p.y).toBeGreaterThan(340 + 26);
+  });
 });

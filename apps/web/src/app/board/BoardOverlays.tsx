@@ -185,7 +185,7 @@ export function FocusModeExitBar(props: FocusModeExitBarProps) {
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/>
         </svg>
-        Focus · {{ pl: 'Odblokuj', en: 'Unlock', es: 'Desbloquear' }[language]}
+        Focus<span className="max-sm:hidden">· {{ pl: 'Odblokuj', en: 'Unlock', es: 'Desbloquear' }[language]}</span>
       </button>
       <div className="absolute inset-x-0 top-0 h-10 flex [@media(pointer:coarse)]:hidden items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-surface/95 backdrop-blur-sm border-b border-border">
         <button

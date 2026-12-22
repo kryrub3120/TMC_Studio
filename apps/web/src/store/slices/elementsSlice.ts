@@ -27,6 +27,7 @@ import {
   getPitchDimensions,
   extendGaze,
   extendTurn,
+  faceBall,
   createPlayer,
   createBall,
   createArrow,
@@ -53,6 +54,8 @@ import { hasAutoFacing } from '../../utils/autoFacing';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { applyElementDrag, runToFormation } from './elementDrag';
 import { withCurrentStepElements } from './documentSlice';
+import { copyBeside } from './copyBeside';
+import { changeVision, forgetVision, showsVision, withVisionLikeOthers, type VisionScope } from './stepVision';
 import { track, EVENTS } from '../../lib/analytics';
 
 const getGridSize = () => useUIStore.getState().gridSize ?? DEFAULT_PITCH_CONFIG.gridSize;
@@ -252,8 +255,12 @@ export interface ElementsSlice {
   // Per-player vision toggle
   togglePlayerVision: (ids: ElementId[]) => void;
   setPlayerVision: (ids: ElementId[], value: boolean) => void;
-  /** Vision of the given players (none = everyone) in the whole animation. */
-  showVisionInAllSteps: (ids: ElementId[], value: boolean) => void;
+  /** Vision of the given players (none = everyone) in this step or in the whole animation. */
+  showVision: (ids: ElementId[], value: boolean, scope: VisionScope) => void;
+  /** Everyone turns body and eyes to this ball. */
+  facePlayersToBall: (ballId: ElementId) => void;
+  /** Another shape of the run into this step; without a path the run is straight. */
+  setMotionPath: (id: ElementId, path?: Position[]) => void;
   
   // ALT+Drag rotation (preview/commit pattern)
   previewPlayerOrientationAbsolute: (id: ElementId, orientation: number) => void;
@@ -295,8 +302,9 @@ export const createElementsSlice: StateCreator<
     get().pushHistory();
   },
   
-  addElement: (element) => {
+  addElement: (added) => {
     const prevLength = get().elements.length;
+    const element = withVisionLikeOthers(added, get().elements);
     set((state) => ({
       elements: [...state.elements, element],
       selectedIds: [element.id],
@@ -805,11 +813,15 @@ export const createElementsSlice: StateCreator<
   },
   
   duplicateSelected: () => {
-    const { selectedIds, elements } = get();
+    const { selectedIds, elements, document } = get();
     if (selectedIds.length === 0) return;
     
     const selectedElements = filterElementsByIds(elements, selectedIds);
-    const duplicated = duplicateElements(selectedElements, { x: 12, y: 12 });
+    const beside = selectedElements.length === 1
+      ? copyBeside(selectedElements[0], elements, getPitchDimensions(
+        document.pitchSettings?.orientation ?? 'landscape', document.pitchSettings?.view ?? 'full'))
+      : undefined;
+    const duplicated = beside ? [beside] : duplicateElements(selectedElements, { x: 12, y: 12 });
     
     set((state) => ({
       elements: [...state.elements, ...duplicated],
@@ -1376,29 +1388,51 @@ export const createElementsSlice: StateCreator<
   },
   
   // A view setting, like the arms, so it is not a step in the undo history.
-  showVisionInAllSteps: (ids, value) => {
+  showVision: (ids, value, scope) => {
     const { document, currentStepIndex, elements, history } = get();
-    const wasOn = document.playerOrientationSettings?.enabled === true && document.playerOrientationSettings.showVision === true;
-    const everyone = ids.length === 0;
-    const apply = (list: BoardElement[]): BoardElement[] =>
-      list.map((el) => {
-        if (!isPlayerElement(el)) return el;
-        if (everyone || ids.includes(el.id)) return { ...el, showVision: value };
-        // Turning vision on for a few players must not turn it on for the rest.
-        return value && !wasOn ? { ...el, showVision: false } : el;
+    const settings = document.playerOrientationSettings;
+    const wasOn = settings?.enabled === true && settings.showVision === true;
+    if (!value && !wasOn) return;
+    const change = { ids, value, scope, wasOn };
+    let steps = withCurrentStepElements(document.steps, currentStepIndex, elements).map((step, i) => ({
+      ...step,
+      elements: changeVision(step.elements, i === currentStepIndex, change),
+    }));
+    let past = history.map((entry) => ({ ...entry, elements: changeVision(entry.elements, true, change) }));
+    const on = value || steps.some((step) => showsVision(step.elements));
+    if (!on) {
+      steps = steps.map((step) => ({ ...step, elements: forgetVision(step.elements) }));
+      past = past.map((entry) => ({ ...entry, elements: forgetVision(entry.elements) }));
+    }
+    set({ elements: steps[currentStepIndex].elements, history: past, document: { ...document, steps } });
+    get().updatePlayerOrientationSettings(on ? { enabled: true, showVision: true } : { showVision: false });
+  },
+
+  facePlayersToBall: (ballId) => {
+    const { elements, isElementLocked, document } = get();
+    const turned = faceBall(elements, ballId, isElementLocked);
+    if (turned === elements) return;
+    set({ elements: turned });
+    get().pushHistory();
+    // Without arms or vision nobody would see that the players turned.
+    const settings = document.playerOrientationSettings;
+    if (!settings?.enabled || !(settings.showArms || (settings.showVision && showsVision(turned)))) {
+      get().updatePlayerOrientationSettings({
+        enabled: true, showArms: true, ...(settings?.enabled ? {} : { showVision: false }),
       });
-    set({
-      elements: apply(elements),
-      history: history.map((entry) => ({ ...entry, elements: apply(entry.elements) })),
-      document: {
-        ...document,
-        steps: withCurrentStepElements(document.steps, currentStepIndex, elements).map((step) => ({
-          ...step,
-          elements: apply(step.elements),
-        })),
-      },
-    });
-    get().updatePlayerOrientationSettings(value ? { enabled: true, showVision: true } : everyone ? { showVision: false } : {});
+    }
+  },
+
+  setMotionPath: (id, path) => {
+    if (get().isElementLocked(id)) return;
+    set((state) => ({
+      elements: state.elements.map((el) => {
+        if (el.id !== id) return el;
+        const { motionPath: _old, ...rest } = el as PlayerElement;
+        return (path?.length ? { ...rest, motionPath: path } : rest) as BoardElement;
+      }),
+    }));
+    get().pushHistory();
   },
 
   // ALT+Drag rotation — preview/commit pattern

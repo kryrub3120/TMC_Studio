@@ -4,6 +4,7 @@ import { formations } from '@tmc/presets';
 import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
+import { boardSquad } from '../../utils/boardSquad';
 import { TouchGestureGuide } from './TouchGestureGuide';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import './coachDock.css';
@@ -62,7 +63,8 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
   const startY = useRef<number>();
   const canUndo = useBoardStore(s => s.historyIndex > 0);
   const canRedo = useBoardStore(s => s.historyIndex < s.history.length - 1);
-  const squad = useBoardStore(s => s.document.squad) ?? [];
+  const document = useBoardStore(s => s.document);
+  const squad = boardSquad(document, useUIStore(s => s.coachingProfile.squad));
   const presets = useBoardStore(s => s.document.lineupPresets) ?? [];
   const elements = useBoardStore(s => s.elements);
   const store = useBoardStore.getState();
@@ -141,20 +143,20 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
   );
 
   return (
-    <div data-touch-layer="" className={'coach-dock ' + (QUICK_ANIMATION_ENABLED ? 'with-motion' : '')} onPointerDown={e => e.stopPropagation()}
+    <div data-touch-layer="" className="coach-dock" onPointerDown={e => e.stopPropagation()}
       onPointerUp={e => e.stopPropagation()}>
       <button type="button" className="coach-pill coach-help" aria-label={l.help}
         data-testid="focus-help" onClick={() => open('help')}>?</button>
-      <div className="coach-pill coach-bar" data-testid="focus-dock">
+      <div className="coach-pill coach-group coach-bar" data-testid="focus-dock">
         {[false, true].map(redo => (
-          <button type="button" key={String(redo)} disabled={redo ? !canRedo : !canUndo}
+          <button type="button" key={String(redo)} className="coach-tile" aria-label={redo ? l.redo : l.undo} disabled={redo ? !canRedo : !canUndo}
             data-testid={redo ? 'focus-redo' : 'focus-undo'} onClick={() => history(redo)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
               style={{ transform: redo ? 'scaleX(-1)' : undefined }}>
               <path d="M9 4 3 10l6 6M4 10h10q7 0 7 9"/>
             </svg>
-            {redo ? l.redo : l.undo}
+            <span>{redo ? l.redo : l.undo}</span>
           </button>
         ))}
         <button type="button" className="coach-launch" data-testid="focus-open" aria-expanded={!!panel}

@@ -100,3 +100,25 @@
 .player-wheel.compact > button:not(.touch-trash) {
   position: static;
 }
+.touch-act {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 52px;
+  height: 52px;
+  padding: 0 14px;
+  border-radius: 26px;
+  touch-action: manipulation;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: #f8fafc;
+  background: #123e42;
+  box-shadow:
+    0 3px 9px #02061752,
+    inset 0 0 0 1px #69efc480;
+}
+.touch-act:active {
+  background: #087c68;
+}

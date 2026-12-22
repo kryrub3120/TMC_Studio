@@ -15,6 +15,8 @@ export interface ZoomWidgetProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onZoomFit: () => void;
+  /** Part of a bar instead of floating over the board. */
+  inline?: boolean;
   /** Viewport lock toggle (PR-UX-3 ETAP 4) */
   onToggleLock?: () => void;
 }
@@ -65,6 +67,7 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
   onZoomOut,
   onZoomFit,
   onToggleLock,
+  inline = false,
 }) => {
   const { t } = useTranslation();
   const zoomPercent = Math.round(zoom * 100);
@@ -85,7 +88,7 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
     : 'bg-accent';
 
   return (
-    <div data-testid="zoom-widget" className="absolute bottom-4 right-4 z-20 flex items-center gap-1 px-1 py-1 bg-surface/95 backdrop-blur-md border border-border rounded-lg shadow-md">
+    <div data-testid="zoom-widget" className={`flex shrink-0 items-center gap-1 px-1 ${inline ? '' : 'absolute bottom-4 right-4 z-20 py-1 bg-surface/95 backdrop-blur-md border border-border rounded-lg shadow-md'}`}>
       {/* Zoom Out */}
       <button
         onClick={onZoomOut}
@@ -95,10 +98,10 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
         className={`inline-flex shrink-0 items-center justify-center p-1.5 rounded-md transition-colors duration-fast ${COARSE_TOUCH_TARGET} ${
           locked || isAtMin
             ? 'text-muted/50 cursor-not-allowed'
-            : 'text-muted hover:text-text hover:bg-surface2'
+            : 'text-text/80 hover:text-text hover:bg-surface2'
         }`}
       >
-        <MinusIcon className="w-3.5 h-3.5" />
+        <MinusIcon className="w-4 h-4" />
       </button>
 
       {/* Zoom percentage + visual bar */}
@@ -127,10 +130,10 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
         className={`inline-flex shrink-0 items-center justify-center p-1.5 rounded-md transition-colors duration-fast ${COARSE_TOUCH_TARGET} ${
           locked || isAtMax
             ? 'text-muted/50 cursor-not-allowed'
-            : 'text-muted hover:text-text hover:bg-surface2'
+            : 'text-text/80 hover:text-text hover:bg-surface2'
         }`}
       >
-        <PlusIcon className="w-3.5 h-3.5" />
+        <PlusIcon className="w-4 h-4" />
       </button>
 
       {/* Divider */}
@@ -146,10 +149,10 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
           className={`inline-flex shrink-0 items-center justify-center p-1.5 rounded-md transition-colors duration-fast focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${COARSE_TOUCH_TARGET} ${
             locked
               ? 'text-accent bg-accent/10'
-              : 'text-muted hover:text-text hover:bg-surface2'
+              : 'text-text/80 hover:text-text hover:bg-surface2'
           }`}
         >
-          {locked ? <LockIcon className="w-3.5 h-3.5" /> : <UnlockIcon className="w-3.5 h-3.5" />}
+          {locked ? <LockIcon className="w-4 h-4" /> : <UnlockIcon className="w-4 h-4" />}
         </button>
       )}
 
@@ -164,7 +167,7 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
             ? 'text-muted/50 cursor-not-allowed'
             : isAtFit
             ? 'text-accent bg-accent/10'
-            : 'text-muted hover:text-text hover:bg-surface2'
+            : 'text-text/80 hover:text-text hover:bg-surface2'
         }`}
       >
         {t('zoom.fit')}

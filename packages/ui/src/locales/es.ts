@@ -403,6 +403,9 @@ export const es: Dictionary = {
     signInDescription: 'Inicia sesión para guardar y sincronizar tus pizarras',
   },
   contextMenu: {
+    faceBall: 'Todos miran al balón',
+    faceBallShort: 'Al balón',
+    straighten: 'Recto',
     header: {
       player: 'Jugador #{{number}} ({{team}})',
       zone: 'Zona ({{shape}})',
@@ -953,6 +956,8 @@ export const es: Dictionary = {
     refresh: 'Actualizar proyectos',
     close: 'Cerrar panel',
     newProject: 'Nuevo proyecto',
+    newAnimation: 'Nueva animación',
+    animationName: 'Animación {{date}}',
     defaultExerciseName: 'Nuevo ejercicio',
     defaultSessionName: 'Nuevo plan de sesión',
     defaultSessionNameWithDate: 'Entrenamiento - {date}',
@@ -1113,7 +1118,7 @@ export const es: Dictionary = {
     },
   },
   focusSettings: { rotate: 'Girar el campo', more: 'Más', pitch: 'Campo', motion: 'Reproducción', follow: 'Orientarse al balón', warning: '¿Eliminar el paso {{number}}? Esta acción no se puede deshacer.', remove: 'Eliminar paso' },
-  motionBar: { left: 'Izquierda', center: 'Centro', right: 'Derecha', captionPlace: 'Posición del título', captionColor: 'Color del título', separate: 'Visión aparte', separateHint: 'Gira la visión sin girar el cuerpo', label: 'Animación', add: 'Movimiento', arms: 'Brazos', vision: 'Visión', outline: 'Forma', outlineHint: 'Forma del equipo en este movimiento', caption: 'Título', captionHint: '¿Qué deben recordar los jugadores?', done: 'Listo' },
+  motionBar: { allSteps: 'Visión en todos los pasos', effects: 'Visible en este paso', left: 'Izquierda', center: 'Centro', right: 'Derecha', captionPlace: 'Posición del título', captionColor: 'Color del título', separate: 'Visión aparte', separateHint: 'Gira la visión sin girar el cuerpo', label: 'Animación', add: 'Movimiento', arms: 'Brazos', vision: 'Visión', outline: 'Forma', outlineHint: 'Forma del equipo en este movimiento', caption: 'Título', captionHint: '¿Qué deben recordar los jugadores?', done: 'Listo' },
   zoneTools: {
     label: 'Opciones de la zona',
     color: 'Color de relleno',

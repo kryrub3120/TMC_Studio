@@ -403,6 +403,9 @@ export const pl: Dictionary = {
     signInDescription: 'Zaloguj się, by zapisywać i synchronizować tablice',
   },
   contextMenu: {
+    faceBall: 'Wszyscy patrzą na piłkę',
+    faceBallShort: 'Na piłkę',
+    straighten: 'Prosto',
     header: {
       player: 'Zawodnik #{{number}} ({{team}})',
       zone: 'Strefa ({{shape}})',
@@ -953,6 +956,8 @@ export const pl: Dictionary = {
     refresh: 'Odśwież projekty',
     close: 'Zamknij panel',
     newProject: 'Nowy projekt',
+    newAnimation: 'Nowa animacja',
+    animationName: 'Animacja {{date}}',
     defaultExerciseName: 'Nowe ćwiczenie',
     defaultSessionName: 'Nowy konspekt',
     defaultSessionNameWithDate: 'Trening - {date}',
@@ -1113,7 +1118,7 @@ export const pl: Dictionary = {
     },
   },
   focusSettings: { rotate: 'Obróć boisko', more: 'Więcej', pitch: 'Boisko', motion: 'Reżyseria', follow: 'Śledzenie piłki', warning: 'Usunąć krok {{number}}? Tej czynności nie można cofnąć.', remove: 'Usuń krok' },
-  motionBar: { left: 'Do lewej', center: 'Na środku', right: 'Do prawej', captionPlace: 'Miejsce podpisu', captionColor: 'Kolor podpisu', separate: 'Wzrok osobno', separateHint: 'Obracaj wzrok bez obracania ciała', label: 'Animacja', add: 'Ruch', arms: 'Ręce', vision: 'Wzrok', outline: 'Obrys', outlineHint: 'Obrys drużyny w tym ruchu', caption: 'Podpis', captionHint: 'Co mają zapamiętać zawodnicy?', done: 'Gotowe' },
+  motionBar: { allSteps: 'Wzrok we wszystkich krokach', effects: 'Co widać w tym kroku', left: 'Do lewej', center: 'Na środku', right: 'Do prawej', captionPlace: 'Miejsce podpisu', captionColor: 'Kolor podpisu', separate: 'Wzrok osobno', separateHint: 'Obracaj wzrok bez obracania ciała', label: 'Animacja', add: 'Ruch', arms: 'Ręce', vision: 'Wzrok', outline: 'Obrys', outlineHint: 'Obrys drużyny w tym ruchu', caption: 'Podpis', captionHint: 'Co mają zapamiętać zawodnicy?', done: 'Gotowe' },
   zoneTools: {
     label: 'Ustawienia strefy',
     color: 'Kolor wypełnienia',

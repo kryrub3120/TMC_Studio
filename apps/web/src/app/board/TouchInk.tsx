@@ -97,7 +97,7 @@ export function TouchInk({ pan, scale, width, height, close, selectInkAt }: Prop
   const cls =
     "touch-manipulation min-h-11 min-w-11 rounded-lg px-2 aria-pressed:bg-blue-600 disabled:opacity-40";
   return (
-    <div className="absolute inset-0 z-30">
+    <div data-ink="" className="absolute inset-0 z-30">
       <canvas
         data-testid="touch-ink"
         className="absolute inset-0 h-full w-full touch-none"

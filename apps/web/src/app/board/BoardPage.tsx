@@ -65,6 +65,7 @@ export function BoardPage(props: BoardPageProps) {
     onOpenSettingsModal,
     onOpenPricingModal,
     onRenameProject,
+    onNewAnimation,
     appVersion,
     onNavigateFooter,
   } = props;
@@ -146,6 +147,18 @@ export function BoardPage(props: BoardPageProps) {
     clearSelection: state.clearSelection,
     showMenu: state.contextMenu.showMenu,
   });
+
+  // Beside the steps the zoom does not cover the pitch. A narrow or upright screen has
+  // no room there, but it has some under the pitch.
+  const zoomInBar = (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !state.bottomBarCollapsed;
+  const zoomProps = {
+    zoom: state.zoom,
+    locked: state.viewportLocked,
+    onZoomIn: state.zoomIn,
+    onZoomOut: state.zoomOut,
+    onZoomFit: state.zoomFit,
+    onToggleLock: () => state.toggleViewportLock?.(),
+  };
 
   // Viewport sync (responsive breakpoints)
   useViewportSync();
@@ -358,6 +371,7 @@ export function BoardPage(props: BoardPageProps) {
         onSelectBoard={handleSelectBoard}
         activeBoardId={activeBoardId}
         onRenameProject={onRenameProject}
+        onNewAnimation={onNewAnimation}
         onToggleInspector={state.toggleInspector}
         onOpenAccount={state.authIsAuthenticated ? onOpenSettingsModal : onOpenAuthModal}
         onUpgrade={onOpenPricingModal}
@@ -487,9 +501,9 @@ export function BoardPage(props: BoardPageProps) {
             viewportTransformRef={viewportTransformRef}
           />
 
-          {!state.authIsPro && !state.isPrintMode && (
+          {!state.authIsPro && !state.isPrintMode && !touchFocus && (
             <div
-              className={`pointer-events-none absolute bottom-5 ${touchFocus ? 'left-6' : 'right-6'} z-[2] select-none rounded-md border border-border/60 bg-surface/70 px-3 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-muted/70 shadow-sm backdrop-blur`}
+              className="pointer-events-none absolute bottom-5 right-20 z-[2] select-none rounded-md border border-border/60 bg-surface/70 px-3 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-muted/70 shadow-sm backdrop-blur"
               aria-hidden="true"
             >
               TMC STUDIO
@@ -556,14 +570,7 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {/* Zoom Widget */}
-          {!touchFocus && <ZoomWidget
-            zoom={state.zoom}
-            locked={state.viewportLocked}
-            onZoomIn={state.zoomIn}
-            onZoomOut={state.zoomOut}
-            onZoomFit={state.zoomFit}
-            onToggleLock={() => state.toggleViewportLock?.()}
-          />}
+          {!touchFocus && !zoomInBar && <ZoomWidget {...zoomProps} />}
 
           {/* Edit overlays (text + player number) */}
           <BoardEditOverlays
@@ -734,6 +741,7 @@ export function BoardPage(props: BoardPageProps) {
         onHeightChange={state.setBottomBarHeight}
         collapsed={state.bottomBarCollapsed}
         onToggleCollapsed={state.toggleBottomBarCollapsed}
+        trailing={zoomInBar ? <ZoomWidget {...zoomProps} inline /> : undefined}
         version={appVersion}
         onNavigate={onNavigateFooter}
       />
@@ -750,7 +758,9 @@ export function BoardPage(props: BoardPageProps) {
       <ToastHint message={state.activeToast?.message ?? null} />
 
       {touchFocus && !state.isPrintMode && <FocusSettings pitchSettings={state.pitchSettings}
-        onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard} />}
+        onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
+        onNewAnimation={onNewAnimation}
+        saveState={!state.isOnline ? 'offline' : state.isSaving ? 'saving' : state.isSaved ? 'saved' : 'unsaved'} />}
       {/* Focus Mode Exit */}
       <FocusModeExitBar
         focusMode={state.focusMode}

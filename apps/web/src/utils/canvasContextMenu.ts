@@ -24,6 +24,7 @@ interface ContextMenuHandlers {
   onToggleLock?: () => void;
   isSelectedLocked?: boolean;
   // Element-specific
+  onFaceBall?: () => void;
   onChangeNumber?: () => void;
   onSwitchTeam?: () => void;
   onCycleShape?: () => void;
@@ -242,6 +243,8 @@ export function getCanvasContextMenuItems(
   }
 
   return [
+    ...(isBallElement(element) && handlers.onFaceBall
+      ? [{ label: label('faceBall', 'Everyone looks at the ball'), icon: 'rotate', onClick: handlers.onFaceBall }] : []),
     ...layerItems,
     ...commonItems,
   ];

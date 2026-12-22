@@ -11,6 +11,8 @@ const paths = {
     "M4 10V4h6 M4 4l6 6 M20 14v6h-6 M20 20l-6-6 M13 4q7 1 7 7 M4 13q1 7 7 7",
   copy: "M8 8h13v13H8z M15 5V3H3v12h2",
   more: "M3 6h5m4 0h9M3 18h10m4 0h4M8 4h4v4H8zM13 16h4v4h-4z",
+  look: "M2 12Q12-1 22 12Q12 25 2 12Z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+  straight: "M3 12h17 M15 6l6 6-6 6",
   delete: "M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7",
 };
 type Icon = keyof typeof paths;
@@ -61,7 +63,56 @@ export function TouchDelete({
   );
 }
 
-type Action = { icon: Exclude<Icon, "delete">; label: string; run: () => void };
+/** The copy becomes the selection, so another tap makes the next one. */
+export function TouchCopy({ count }: { count: number }) {
+  const { t } = useTranslation();
+  const label = t("contextMenu.duplicate");
+  return (
+    <button
+      type="button"
+      className="touch-act"
+      data-testid="touch-duplicate"
+      aria-label={count > 1 ? label + " (" + count + ")" : label}
+      onClick={() => useBoardStore.getState().duplicateSelected()}
+    >
+      <Glyph icon="copy" />
+    </button>
+  );
+}
+
+export function TouchFaceBall({ id }: { id: string }) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className="touch-act"
+      data-testid="touch-face-ball"
+      aria-label={t("contextMenu.faceBall")}
+      onClick={() => useBoardStore.getState().facePlayersToBall(id)}
+    >
+      <Glyph icon="look" />
+      <span className="max-sm:hidden">{t("contextMenu.faceBall")}</span>
+      <span className="sm:hidden">{t("contextMenu.faceBallShort")}</span>
+    </button>
+  );
+}
+
+export function TouchStraighten({ id }: { id: string }) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className="touch-act"
+      data-testid="touch-straighten"
+      onClick={() => useBoardStore.getState().setMotionPath(id)}
+    >
+      <Glyph icon="straight" />
+      {t("contextMenu.straighten")}
+    </button>
+  );
+}
+
+type Action = { icon: Exclude<Icon, "delete" | "look" | "straight">; label: string; run: () => void };
 type MenuProps = {
   x: number;
   y: number;

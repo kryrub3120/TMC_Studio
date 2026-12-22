@@ -105,7 +105,7 @@ test.describe('Focus', () => {
     await page.getByTestId('motion-arms').tap();
     await page.getByTestId('motion-vision').tap();
     await expect(page.getByTestId('motion-vision')).toHaveAttribute('aria-pressed', 'true');
-    // Focus has no save badge, so wait for the project itself.
+    await expect(page.getByTestId('focus-save')).toHaveAttribute('data-status', 'saved', { timeout: 15_000 });
     await expect.poll(async () => {
       const { document } = await expectSingleCloudProject(page, user);
       return [document.steps.length, document.steps[1]?.elements.length];
@@ -149,6 +149,8 @@ test.describe('Focus', () => {
     await pressAndExpectCount(page, 'p', 1);
     if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
     await page.getByTestId('motion-vision').tap();
+    await page.getByTestId('motion-vision-all').tap();
+    await expect(page.getByTestId('motion-vision-all')).toHaveAttribute('aria-pressed', 'true');
     await page.getByTestId('motion-separate').tap();
     await expect(page.getByTestId('motion-separate')).toHaveAttribute('aria-pressed', 'true');
     await page.getByTestId('motion-add').tap();

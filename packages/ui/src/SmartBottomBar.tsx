@@ -166,6 +166,9 @@ export interface SmartBottomBarProps {
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
 
+  /** Shown at the right end of the bar, for instance the zoom. */
+  trailing?: React.ReactNode;
+
   /** App version shown in the compact footer-links row (e.g. '0.5.0') */
   version?: string;
   /** Called when a footer legal link is clicked (privacy/terms/cookies) */
@@ -273,6 +276,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
   onHeightChange,
   collapsed = false,
   onToggleCollapsed,
+  trailing,
   version,
   onNavigate,
 }) => {
@@ -359,7 +363,8 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
     if (!chip || !strip || !window.matchMedia('(pointer: coarse)').matches) return;
     const bounds = strip.getBoundingClientRect();
     const item = chip.getBoundingClientRect();
-    if (item.right > bounds.right - 8) strip.scrollLeft += item.right - bounds.right + 8;
+    if (item.width > bounds.width - 8) strip.scrollLeft += item.left - bounds.left;
+    else if (item.right > bounds.right - 8) strip.scrollLeft += item.right - bounds.right + 8;
     else if (item.left < bounds.left) strip.scrollLeft -= bounds.left - item.left;
   }, [currentStepIndex, steps.length, editingIndex, collapsed, hasAnimation, isEmpty]);
 
@@ -457,12 +462,12 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
             {/* Playback controls */}
             <div className="flex items-center gap-0.5 shrink-0">
               <button onClick={onPrevStep} disabled={currentStepIndex === 0}
-                className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+                className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors [@media(pointer:coarse)]:hidden"
                 title={t('bottomSteps.previous')}>
                 <SkipBackIcon className="w-3.5 h-3.5" />
               </button>
               <button onClick={isPlaying ? onPause : onPlay}
-                className="p-1.5 rounded-md bg-accent text-white hover:bg-accent-hover transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+                className={`${onOpenShow ? 'max-sm:hidden ' : ''}p-1.5 rounded-md inline-flex items-center justify-center bg-accent text-[#062016] hover:bg-accent-hover transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11`}
                 title={isPlaying ? t('bottomSteps.pause') : t('bottomSteps.play')}>
                 {isPlaying ? <PauseIcon className="w-3.5 h-3.5" /> : <PlayIcon className="w-3.5 h-3.5" />}
               </button>
@@ -474,12 +479,12 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                 </button>
               )}
               <button onClick={onNextStep} disabled={currentStepIndex === steps.length - 1}
-                className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+                className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors [@media(pointer:coarse)]:hidden"
                 title={t('bottomSteps.next')}>
                 <SkipForwardIcon className="w-3.5 h-3.5" />
               </button>
               <button onClick={onToggleLoop}
-                className={`p-1.5 rounded-md transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${isLooping ? 'text-accent bg-accent/10' : 'text-muted hover:text-text hover:bg-surface2'}`}
+                className={`max-sm:hidden p-1.5 rounded-md transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${isLooping ? 'text-accent bg-accent/10' : 'text-muted hover:text-text hover:bg-surface2'}`}
                 title={t('bottomSteps.loop')}>
                 <LoopIcon className="w-3.5 h-3.5" />
               </button>
@@ -490,7 +495,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                 onChange={(e) => onDurationChange?.(Number(e.target.value))}
                 aria-label={t('bottomSteps.duration')}
                 title={t('bottomSteps.duration')}
-                className="ml-1 px-1 py-1 rounded-md text-[11px] text-muted hover:text-text bg-surface border border-border transition-colors cursor-pointer [@media(pointer:coarse)]:min-h-11"
+                className="max-sm:hidden ml-1 px-1 py-1 rounded-md text-[11px] text-muted hover:text-text bg-surface border border-border transition-colors cursor-pointer [@media(pointer:coarse)]:min-h-11"
               >
                 {DURATION_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -502,7 +507,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
             <div className="w-px h-6 bg-border mx-1 shrink-0" />
 
             {/* Step chips (scrollable) */}
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-1 justify-center [@media(pointer:coarse)]:justify-start [@media(pointer:coarse)]:pr-2 min-w-0" onWheel={scrollHorizontalStrip}>
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-1 pr-2 min-w-0 [&>:first-child]:ml-auto [&>:last-child]:mr-auto [@media(pointer:coarse)]:[&>:first-child]:ml-0" onWheel={scrollHorizontalStrip}>
               {steps.map((step, index) => (
                 <div
                   key={step.id}
@@ -541,8 +546,8 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                       onDoubleClick={() => handleDoubleClick(index, step.label)}
                       onKeyDown={(e) => handleChipKeyDown(e, index)}
                       title={onMoveStep && steps.length > 1 ? t('bottomSteps.moveHint') : t('bottomSteps.rename')}
-                      className={`px-2.5 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:transition-colors rounded-full text-[11px] font-medium transition-all duration-fast
-                        ${index === currentStepIndex ? 'bg-accent text-white shadow-sm' : 'bg-surface2 text-muted hover:text-text hover:bg-border'}
+                      className={`px-2.5 py-1 [@media(pointer:coarse)]:min-h-11 max-w-[180px] truncate [@media(pointer:coarse)]:transition-colors [@media(pointer:coarse)]:px-3.5 [@media(pointer:coarse)]:text-[13px] rounded-full text-[11px] font-medium transition-all duration-fast
+                        ${index === currentStepIndex ? 'bg-accent text-[#062016] font-semibold shadow-sm' : 'bg-surface2 text-text/80 hover:text-text hover:bg-border'}
                         ${onDuplicateStep ? '[@media(pointer:fine)]:pr-10 [@media(pointer:fine)]:group-hover:pr-11' : onRenameStep ? '[@media(pointer:fine)]:pr-6 [@media(pointer:fine)]:group-hover:pr-7' : ''}`}>
                       {step.label || t('bottomSteps.defaultName', { number: index + 1 })}
                     </button>
@@ -573,9 +578,9 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
               ))}
               {/* Add step */}
               <button onClick={onAddStep}
-                className="shrink-0 w-6 h-6 rounded-full border-2 border-dashed border-border text-muted hover:border-accent hover:text-accent transition-colors flex items-center justify-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+                className="shrink-0 w-6 h-6 rounded-full border-2 border-dashed border-muted/70 text-text/80 hover:border-accent hover:text-accent transition-colors flex items-center justify-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                 title={t('bottomSteps.add')}>
-                <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                <svg className="w-3 h-3 [@media(pointer:coarse)]:h-4 [@media(pointer:coarse)]:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
               </button>
             </div>
           </div>
@@ -592,7 +597,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
 
       {/* RIGHT: Step counter (animation mode) */}
       {hasAnimation && (
-        <div className="flex items-center gap-3 text-[11px] text-muted tabular-nums shrink-0">
+        <div className="flex items-center gap-3 text-[11px] text-muted tabular-nums shrink-0 [@media(pointer:coarse)]:hidden">
           {/* Mini progress bar */}
           <div className="w-16 h-1.5 bg-surface2 rounded-full overflow-hidden hidden md:block">
             <PlaybackProgress step={currentStepIndex} steps={steps.length} subscribe={subscribeProgress} />
@@ -600,6 +605,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
           <span className="hidden sm:block">{currentStepIndex + 1}/{steps.length}</span>
         </div>
       )}
+      {trailing && <div className="flex shrink-0 items-center border-l border-border pl-1">{trailing}</div>}
       </div>
 
       {/* Compact footer-links row (merged from app Footer) */}
