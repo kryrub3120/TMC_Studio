@@ -7,7 +7,7 @@ Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS*
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-22 09:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca, Codex do 12:00 bez limitu._
+_Stan na 2026-12-22 13:30 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca. Krystian w samolocie do ~19:10: w chmurze idą DS-37 (#319) i DS-38 (#320)._
 
 Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróciła przekierowanie /download na tablicę.
 
@@ -15,7 +15,7 @@ Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróc
 
 | PR | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
-| #250 | iPad — testy na fizycznym urządzeniu według docs/agents/IPAD_MORNING.md | KR | ⏳ |
+| #250 | iPad — testy na fizycznym urządzeniu według docs/agents/IPAD_MORNING.md i IPAD_QA.md (#252 zamknięte) | KR | ⏳ |
 | #277 | DeepSeek Flash jako domyślny wykonawca (COORDINATOR, HANDOFF, AGENTS) | CX | ✅ main |
 | #278 | Cofnij przywraca grupy po zmianie kroku | CX + DS | ✅ main |
 | #279 | TMC Admin: prywatne szkice w chmurze (migracja na prod 21.12 18:58 ✅) | CX | ✅ main |
@@ -65,11 +65,11 @@ Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 pr
 | ID | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
 | DEF-1 | Baza, strona `apps/defenso`, 10 przykładów | K | ✅ PR 295, 21.12 |
-| DEF-2 | Uruchomienie według `docs/CONTENT_SITES.md` (Launching Defensopedia) | K | ✅ strona działa od 21.12; zostaje adres logowania w Supabase |
+| DEF-2 | Uruchomienie według `docs/CONTENT_SITES.md` (Launching Defensopedia) | K | ✅ strona działa od 21.12, adres logowania w Supabase dodany 22.12 |
 | DEF-3 | TMC Admin: obsługa rodzaju `defence` w szkicach i rolach | CX | ✅ PR 307, 22.12 |
-| ADM-1 | TMC Admin: „Opublikuj” wysyła ćwiczenie prosto na stronę (`apps/admin/README.md`, Publikacja) | K | 🔄 PR, potem hooki i podłączenie panelu do repo w Netlify |
+| ADM-1 | TMC Admin: „Opublikuj” wysyła ćwiczenie prosto na stronę (`apps/admin/README.md`, Publikacja) | K | ✅ kod na main (#315); hooki i podłączenie panelu w Netlify według `apps/admin/README.md` |
 | DEF-4 | Treść merytoryczna: opisy działów i prawdziwe ćwiczenia | KR | ⏳ |
-| DEF-5 | Pass obejmuje Defensopedię (KR, 21.12). Osobna cena Premium: PR 298 | KR | ⏳ |
+| DEF-5 | Pass obejmuje Defensopedię (KR, 21.12). Osobna cena Premium 19 zł / 190 zł, zakup „Wkrótce” (#307) | KR | ✅ |
 
 ## Audyt 20.12 — pozostałe AV
 
@@ -78,7 +78,7 @@ Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 pr
 | AV-1 | Sprzedaż Premium bibliotek tylko, gdy jest treść | KR | ✅ decyzja 20.12: zostaje otwarta, bez zmian |
 | AV-7 | Pass w cenniku i oknie ulepszenia TMC Studio | CX | ✅ cennik #248 i okno #257 |
 | AV-11 | Kadrowanie diagramów kart do obrysu elementów | CX | ○ po starcie |
-| AV-13 | Kontrast landingu i cennika TMC | CX + DS | Baner poprawiony w #260. Pozostałe elementy wymagają oddzielnej weryfikacji. |
+| AV-13 | Kontrast landingu i cennika TMC | CX + DS | ✅ baner #260; test axe kontrastu landingu i cennika w 3 językach przy 390 i 1440 px (#266, `e2e/studio-contrast.spec.ts`) w każdym CI |
 | AV-16 | ES: ceny TMC w EUR zamiast USD | KR decyduje | ⏳ |
 
 Zrobione: AV-3, AV-10 (#197), AV-4 (#212), AV-9 (#213), AV-5 (#214), AV-8 (#215). AV-2, AV-6, AV-15, AV-12, AV-14 wdrożone (#240–242, #245, #246).
