@@ -666,6 +666,7 @@ export const en = {
     showCoordinates: 'Show coordinates',
     elementType: {
       player: 'Player', ball: 'Ball', arrow: 'Arrow', zone: 'Zone', text: 'Text',
+      equipment: 'Equipment', drawing: 'Drawing',
     },
     team: {
       home: 'Home', away: 'Away', team3: 'Team 3', team4: 'Team 4',
