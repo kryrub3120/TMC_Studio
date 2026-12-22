@@ -18,7 +18,7 @@ const DOTS: Record<SaveState, string> = {
 };
 
 export function FocusSettings({ onNewAnimation, saveState, ...props }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<'pitch' | 'motion'>('pitch');
   const [quick, setQuick] = useState(false);
@@ -96,7 +96,7 @@ export function FocusSettings({ onNewAnimation, saveState, ...props }: Props) {
           <span className="max-md:sr-only">{t(`topbar.${saveState}`)}</span>
         </span>
       </div>
-      {quick && <PitchQuick pitchSettings={props.pitchSettings} onUpdatePitch={props.onUpdatePitch}
+      {quick && <PitchQuick pitchSettings={props.pitchSettings} onRotatePitch={props.onRotatePitch}
         onSelectBoard={props.onSelectBoard} onClose={closeQuick} onMore={() => { closeQuick(); openDialog('pitch'); }} />}
       <dialog ref={dialog} aria-label={t(`focusSettings.${tab}`)} data-testid="focus-dialog"
         className="m-auto max-h-[86dvh] w-[min(94vw,480px)] overscroll-contain rounded-3xl bg-surface p-0 text-text shadow-xl backdrop:bg-black/50 [&_button]:min-h-11"
@@ -116,11 +116,18 @@ export function FocusSettings({ onNewAnimation, saveState, ...props }: Props) {
             </div>
             <label className="grid gap-2">{t('bottomSteps.duration')}
               <span className="flex items-center gap-3">
-                <input type="range" min="0.1" max="5" step="0.1" value={duration} data-testid="motion-duration"
+                <input type="range" min="0.5" max="4" step="0.1" value={duration} data-testid="motion-duration"
                   className="h-11 min-w-0 flex-1" onChange={e => ui.setStepDuration(e.currentTarget.valueAsNumber)} />
-                <output className="tabular-nums">{duration.toFixed(1)} s</output>
+                <output className="tabular-nums">{duration === 0.8 ? t('bottomSteps.auto') : `${duration.toFixed(1)} s`}</output>
               </span>
             </label>
+            <div className="grid grid-cols-5 gap-2">
+              {[0.8, 1, 1.5, 2, 4].map(seconds => (
+                <button key={seconds} type="button" aria-pressed={duration === seconds} onClick={() => ui.setStepDuration(seconds)}>
+                  {seconds === 0.8 ? t('bottomSteps.auto') : `${seconds.toLocaleString(language)} s`}
+                </button>
+              ))}
+            </div>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" aria-pressed={loop} onClick={ui.toggleLoop}>{t('bottomSteps.loop')}</button>
               <button type="button" data-testid="motion-follow" aria-pressed={follow}

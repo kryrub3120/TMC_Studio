@@ -66,6 +66,12 @@ test.describe('Step operations', () => {
     await expectSteps(page, 3, 1);
     await page.getByTestId('step-chip-1').hover();
     await page.getByTestId('step-chip-1').getByRole('button', { name: 'Usuń krok (X)' }).click();
+    // Nothing is lost by a slip of the hand: the board asks first.
+    const question = page.getByRole('dialog', { name: 'Usuń krok' });
+    await question.getByRole('button', { name: 'Anuluj' }).click();
+    await expectSteps(page, 3, 1);
+    await page.keyboard.press('x');
+    await question.getByRole('button', { name: 'Usuń krok' }).click();
     await expectSteps(page, 2, 1);
     await expectSavedAfterEdit(page);
 
@@ -207,19 +213,51 @@ test.describe('Step operations', () => {
       return elapsed;
     };
 
-    const duration = page.getByLabel('Czas kroku (tempo odtwarzania)');
-    await duration.selectOption('0.6');
+    const duration = page.getByTestId('step-duration');
+    await duration.click();
+    await page.getByTestId('step-duration-panel').getByRole('button', { name: '0,6 s' }).click();
+    await page.keyboard.press('Escape');
     const fast = await timeToNextStep();
 
-    await duration.selectOption('1.2');
+    // Any other time comes from the slider.
+    await duration.click();
+    await page.getByTestId('step-duration-range').fill('1.2');
+    await page.keyboard.press('Escape');
     const slow = await timeToNextStep();
+    await page.getByTestId('playback-speed').click();
+    await page.getByTestId('playback-speed').click();
+    await expect(page.getByTestId('playback-speed')).toHaveText('2×');
+    const twice = await timeToNextStep();
 
     expect(fast).toBeLessThan(1000);
     expect(slow).toBeGreaterThanOrEqual(1100);
     expect(slow - fast).toBeGreaterThan(400);
+    expect(slow - twice).toBeGreaterThan(400);
 
     await page.reload();
-    await expect(page.getByLabel('Czas kroku (tempo odtwarzania)')).toHaveValue('1.2');
+    await expect(page.getByTestId('step-duration')).toHaveText('1,2 s');
+  });
+
+  test('every one of twelve steps can be reached with the mouse', async ({ page }) => {
+    await boardWithOnePlayer(page, 'dev-e2e-steps-many');
+    for (let i = 2; i <= 12; i += 1) {
+      await page.keyboard.press('n');
+      await expectSteps(page, i, i - 1);
+    }
+    /** Is the whole chip inside the strip, so nothing covers it? */
+    const seen = (index: number) => page.getByTestId(`step-chip-${index}`).evaluate((chip) => {
+      const box = chip.getBoundingClientRect();
+      const strip = document.querySelector('[data-testid="step-strip"]')!.getBoundingClientRect();
+      return box.left >= strip.left - 1 && box.right <= strip.right + 1;
+    });
+    await expect.poll(() => seen(11)).toBe(true);
+    expect(await seen(0)).toBe(false);
+    for (let i = 0; i < 12 && await page.getByTestId('steps-before').isEnabled(); i += 1) {
+      await page.getByTestId('steps-before').click();
+      await page.waitForTimeout(400);
+    }
+    await expect.poll(() => seen(0)).toBe(true);
+    await page.getByTestId('step-chip-0').click();
+    await expectSteps(page, 12, 0);
   });
 });
-

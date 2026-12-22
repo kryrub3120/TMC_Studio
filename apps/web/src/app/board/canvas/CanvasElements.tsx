@@ -7,7 +7,7 @@ import React, { useRef, useEffect, useMemo, useState } from 'react';
 import { Group, Layer, Line, Rect, Transformer } from 'react-konva';
 import type Konva from 'konva';
 import type { BoardElement, Position, TextElement, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline, EquipmentElement } from '@tmc/core';
-import { isPlayerElement, isBallElement, isArrowElement, isZoneElement, isTextElement, isDrawingElement, isEquipmentElement, standingDirection } from '@tmc/core';
+import { isPlayerElement, isBallElement, isArrowElement, isZoneElement, isTextElement, isDrawingElement, isEquipmentElement, standingDirection, colorOnPitch } from '@tmc/core';
 import { arrivingElements, changesLook, interpolateArrowEndpoints, interpolateLook, interpolateZone } from '../../../hooks/useAnimationInterpolation';
 import { useBoardStore } from '../../../store';
 import { MovingGroup, WithProgress } from './PlaybackMotion';
@@ -294,6 +294,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     ? runsInto(runs.previous, elements).find((run) => run.id === selectedIds[0])
     : undefined;
 
+  const pitchColor = pitchSettings?.primaryColor ?? '';
   const view = { x: groupPanX, y: groupPanY, scaleX: groupZoom, scaleY: groupZoom };
 
   return (
@@ -347,6 +348,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
               zoom={Math.round(zoom * 100)}
               isPrintMode={isPrintMode}
               isSelected={!isPlaying && selectedIds.includes(player.id)}
+              isAlone={!isPlaying && selectedIds.length === 1 && selectedIds[0] === player.id && (!activeTool || activeTool === 'select')}
               isLocked={isElementLocked(player.id)}
               onSelect={isPlaying ? () => {} : onElementSelect}
               onDragEnd={isPlaying ? () => {} : onElementDragEnd}
@@ -387,7 +389,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
           return resizing(equipment, (shown) => (
             <EquipmentNode
               key={equipment.id}
-              element={shown as EquipmentElement}
+              element={{ ...(shown as EquipmentElement), color: colorOnPitch((shown as EquipmentElement).color, pitchColor) }}
               isSelected={!isPlaying && selectedIds.includes(equipment.id)}
               isLocked={isElementLocked(equipment.id)}
               isPrintMode={isPrintMode}

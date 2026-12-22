@@ -17,6 +17,8 @@ export interface PitchPanelProps {
    * directly via onUpdatePitch.
    */
   onSelectBoard?: (board: PitchBoardPreset) => void;
+  /** Turns the pitch with everything on it by a quarter, clockwise. */
+  onRotatePitch?: () => void;
 }
 
 /** Mini SVG preview for a board preset */
@@ -165,6 +167,7 @@ export function PitchPanel({
   isPrintMode = false, 
   onTogglePrintMode,
   onSelectBoard,
+  onRotatePitch,
 }: PitchPanelProps) {
   const { t } = useTranslation();
   const activeBoardId = getPitchBoardId(pitchSettings);
@@ -432,6 +435,12 @@ export function PitchPanel({
             ↕ {t('pitchPanel.portrait')}
           </button>
         </div>
+        {onRotatePitch && (
+          <button type="button" data-testid="panel-rotate" onClick={onRotatePitch}
+            className="w-full px-3 py-2 text-xs rounded-lg bg-surface2 text-text hover:bg-surface2/80 transition-colors">
+            ↻ {t('pitchPanel.quarterTurn')}
+          </button>
+        )}
       </div>
 
 

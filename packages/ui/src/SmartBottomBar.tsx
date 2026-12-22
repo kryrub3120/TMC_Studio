@@ -12,6 +12,7 @@
 import React, { useState, useRef, useCallback, useEffect, useLayoutEffect } from 'react';
 import type { StepInfo, Duration } from './BottomStepsBar.js';
 import { useTranslation } from './i18n.js';
+import { StepDuration } from './StepDuration.js';
 import { scrollHorizontalStrip } from './horizontalWheel.js';
 
 export type { StepInfo, Duration };
@@ -148,6 +149,10 @@ export interface SmartBottomBarProps {
   onNextStep?: () => void;
   onToggleLoop?: () => void;
   onDurationChange?: (duration: number) => void;
+  /** How many times faster the animation plays. */
+  speed?: number;
+  /** Goes to the next speed; without it the button is hidden. */
+  onSpeedChange?: () => void;
   
   /** Step counter for editing mode */
   stepInfo?: string;
@@ -181,14 +186,6 @@ const DEFAULT_MAX_HEIGHT = 200;
 const COLLAPSED_HEIGHT = 10;
 /** Height of the slim footer-links row appended below the main controls row */
 const FOOTER_ROW_HEIGHT = 22;
-
-// ─── Duration options ─────────────────────────────────────────
-
-const DURATION_OPTIONS: { value: Duration; label: string }[] = [
-  { value: 0.6, label: '0.6s' },
-  { value: 0.8, label: '0.8s' },
-  { value: 1.2, label: '1.2s' },
-];
 
 // ─── Quick Action Button ──────────────────────────────────────
 
@@ -268,6 +265,8 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
   onNextStep,
   onToggleLoop,
   onDurationChange,
+  speed = 1,
+  onSpeedChange,
   stepInfo,
   subscribeProgress,
   height = DEFAULT_HEIGHT,
@@ -360,13 +359,48 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
   useEffect(() => {
     const chip = activeChip.current;
     const strip = chip?.parentElement;
-    if (!chip || !strip || !window.matchMedia('(pointer: coarse)').matches) return;
+    if (!chip || !strip) return;
     const bounds = strip.getBoundingClientRect();
     const item = chip.getBoundingClientRect();
     if (item.width > bounds.width - 8) strip.scrollLeft += item.left - bounds.left;
     else if (item.right > bounds.right - 8) strip.scrollLeft += item.right - bounds.right + 8;
     else if (item.left < bounds.left) strip.scrollLeft -= bounds.left - item.left;
   }, [currentStepIndex, steps.length, editingIndex, collapsed, hasAnimation, isEmpty]);
+
+  const strip = useRef<HTMLDivElement>(null);
+  /** On which sides more steps are hidden. */
+  const [hidden, setHidden] = useState({ before: false, after: false });
+  useEffect(() => {
+    const node = strip.current;
+    if (!node) return;
+    const measure = () => {
+      const before = node.scrollLeft > 4;
+      const after = node.scrollLeft + node.clientWidth < node.scrollWidth - 4;
+      setHidden((old) => (old.before === before && old.after === after ? old : { before, after }));
+    };
+    measure();
+    node.addEventListener('scroll', measure, { passive: true });
+    const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : undefined;
+    resized?.observe(node);
+    return () => {
+      node.removeEventListener('scroll', measure);
+      resized?.disconnect();
+    };
+  }, [steps, collapsed, hasAnimation, isEmpty]);
+  const scrollSteps = (side: 'before' | 'after') => {
+    const node = strip.current;
+    node?.scrollBy({ left: (side === 'before' ? -0.8 : 0.8) * node.clientWidth, behavior: 'smooth' });
+  };
+  const moreSteps = (side: 'before' | 'after') => (hidden.before || hidden.after) && (
+    <button type="button" data-testid={`steps-${side}`} disabled={!hidden[side]} onClick={() => scrollSteps(side)}
+      aria-label={t(side === 'before' ? 'bottomSteps.earlier' : 'bottomSteps.later')}
+      title={t(side === 'before' ? 'bottomSteps.earlier' : 'bottomSteps.later')}
+      className="flex h-7 w-6 shrink-0 items-center justify-center rounded-md bg-surface2 text-text hover:bg-border disabled:opacity-30 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-9">
+      <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={side === 'before' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
+      </svg>
+    </button>
+  );
 
   const barHeight = collapsed ? COLLAPSED_HEIGHT : height;
 
@@ -488,26 +522,22 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                 title={t('bottomSteps.loop')}>
                 <LoopIcon className="w-3.5 h-3.5" />
               </button>
-              {/* Duration — a native select: its list is drawn by the browser, so the
-                  bar's overflow clipping cannot hide it (a custom menu did). */}
-              <select
-                value={duration}
-                onChange={(e) => onDurationChange?.(Number(e.target.value))}
-                aria-label={t('bottomSteps.duration')}
-                title={t('bottomSteps.duration')}
-                className="max-sm:hidden ml-1 px-1 py-1 rounded-md text-[11px] text-muted hover:text-text bg-surface border border-border transition-colors cursor-pointer [@media(pointer:coarse)]:min-h-11"
-              >
-                {DURATION_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
-                ))}
-              </select>
+              <StepDuration value={duration} onChange={onDurationChange} className="max-sm:hidden ml-1" />
+              {onSpeedChange && (
+                <button type="button" data-testid="playback-speed" onClick={onSpeedChange}
+                  aria-label={t('bottomSteps.speed', { speed })} title={t('bottomSteps.speed', { speed })}
+                  className={`max-sm:hidden ml-1 min-w-8 rounded-md px-1.5 py-1 text-[11px] font-semibold tabular-nums transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${speed === 1 ? 'text-muted hover:text-text hover:bg-surface2' : 'text-accent bg-accent/10'}`}>
+                  {speed}×
+                </button>
+              )}
             </div>
 
             {/* Divider */}
             <div className="w-px h-6 bg-border mx-1 shrink-0" />
 
             {/* Step chips (scrollable) */}
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-1 pr-2 min-w-0 [&>:first-child]:ml-auto [&>:last-child]:mr-auto [@media(pointer:coarse)]:[&>:first-child]:ml-0" onWheel={scrollHorizontalStrip}>
+            {moreSteps('before')}
+            <div ref={strip} data-testid="step-strip" className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-1 pr-2 min-w-0 [&>:first-child]:ml-auto [&>:last-child]:mr-auto [@media(pointer:coarse)]:[&>:first-child]:ml-0" onWheel={scrollHorizontalStrip}>
               {steps.map((step, index) => (
                 <div
                   key={step.id}
@@ -583,6 +613,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                 <svg className="w-3 h-3 [@media(pointer:coarse)]:h-4 [@media(pointer:coarse)]:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
               </button>
             </div>
+            {moreSteps('after')}
           </div>
         ) : (
           /* ─── MODE 3: Editing without animation ─── */

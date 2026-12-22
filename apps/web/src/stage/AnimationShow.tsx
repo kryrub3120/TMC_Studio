@@ -9,6 +9,7 @@ import { useTranslation } from '@tmc/ui';
 import { CaptionStylePicker } from '../app/board/CaptionStylePicker';
 import { trackExport } from '../lib/analytics';
 import { useBoardStore } from '../store';
+import { usePlaybackStore } from '../store/usePlaybackStore';
 import { logger } from '../lib/logger';
 import { canShare, download, exportImage, exportVideo, videoFileName } from './exportVideo';
 import { ShowRenderer, type Show } from './ShowRenderer';
@@ -46,6 +47,9 @@ export default function AnimationShow({ show, name, loop, still, onClose }: Anim
   const renderer = useRef<ShowRenderer | null>(null);
   const clock = useRef(0);
   const main = useRef<HTMLButtonElement>(null);
+  const seek = useRef<HTMLInputElement>(null);
+  const speed = usePlaybackStore((s) => s.speed);
+  const nextSpeed = usePlaybackStore((s) => s.nextSpeed);
   const [state, setState] = useState<State>('loading');
   const [saving, setSaving] = useState<Saving>({ step: 'none' });
   /** Seen from straight above, as on the board; also in the files. */
@@ -69,6 +73,7 @@ export default function AnimationShow({ show, name, loop, still, onClose }: Anim
     }
     renderer.current.resize(width, height, ratio);
     renderer.current.draw(ctx, clock.current, { intro: !calm.current, flat });
+    if (seek.current) seek.current.value = String(clock.current / renderer.current.timeline.duration);
   }, [flat]);
 
   const latestPaint = useRef(paint);
@@ -105,7 +110,7 @@ export default function AnimationShow({ show, name, loop, still, onClose }: Anim
       const passed = before === undefined ? 0 : now - before;
       before = now;
       // After a hiccup the show goes on from the same place instead of jumping.
-      clock.current += Math.min(50, passed);
+      clock.current += Math.min(50, passed) * speed;
       slow = passed > 26 ? slow + 1 : Math.max(0, slow - 0.5);
       if (slow > 20 && sharpness.current > 1) {
         sharpness.current = Math.max(1, sharpness.current - 0.5);
@@ -125,7 +130,7 @@ export default function AnimationShow({ show, name, loop, still, onClose }: Anim
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [state, loop, paint]);
+  }, [state, loop, paint, speed]);
 
   const captionStyle = useBoardStore((s) => s.document.captionStyle);
   useEffect(() => {
@@ -139,6 +144,25 @@ export default function AnimationShow({ show, name, loop, still, onClose }: Anim
     if (state === 'ended') clock.current = 0;
     setState(state === 'playing' ? 'paused' : 'playing');
   }, [state]);
+
+  const goTo = useCallback((ms: number) => {
+    if (!renderer.current) return;
+    clock.current = ms;
+    if (state === 'playing') latestPaint.current();
+    else {
+      setState('paused');
+      latestPaint.current();
+    }
+  }, [state]);
+
+  /** To the step before or after the one on the screen. */
+  const jump = useCallback((by: -1 | 1) => {
+    if (!renderer.current) return;
+    const { timeline } = renderer.current;
+    const rests = show.steps.map((_, i) => timeline.restAt(i));
+    const target = by > 0 ? rests.find((ms) => ms > clock.current + 1) : rests.reverse().find((ms) => ms < clock.current - 1);
+    if (target !== undefined) goTo(target);
+  }, [goTo, show]);
 
   useEffect(() => () => work.current?.abort(), []);
 
@@ -212,6 +236,10 @@ export default function AnimationShow({ show, name, loop, still, onClose }: Anim
       if (event.key === 'Tab' || event.key === 'Enter') return;
       event.stopPropagation();
       if (event.key === 'Escape') onClose();
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        jump(event.key === 'ArrowLeft' ? -1 : 1);
+      }
       else if (event.key === ' ') {
         event.preventDefault();
         if (!event.repeat) toggle();
@@ -219,7 +247,7 @@ export default function AnimationShow({ show, name, loop, still, onClose }: Anim
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [onClose, toggle]);
+  }, [onClose, toggle, jump]);
 
   useEffect(() => {
     const opener = document.activeElement;
@@ -267,6 +295,16 @@ export default function AnimationShow({ show, name, loop, still, onClose }: Anim
           </button>
         </div>
       </div>
+      {show.steps.length > 1 && (
+        <div className="tmc-show-seek">
+          <input ref={seek} type="range" min="0" max="1" step="any" defaultValue="0" aria-label={t('show.seek')} data-testid="show-seek"
+            disabled={state === 'loading'}
+            onInput={(event) => {
+              if (renderer.current) goTo(event.currentTarget.valueAsNumber * renderer.current.timeline.duration);
+            }} />
+          <button type="button" data-testid="show-speed" aria-label={t('bottomSteps.speed', { speed })} onClick={nextSpeed}>{speed}×</button>
+        </div>
+      )}
       {!playing && state !== 'loading' && show.steps.some((step) => step.title) && (
         <div className="tmc-show-style"><CaptionStylePicker /></div>
       )}

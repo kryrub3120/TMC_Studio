@@ -77,7 +77,10 @@ function pitch(board: BoardDocument, economy: boolean): string {
   const transform = portrait
     ? `translate(${padding + width} ${padding}) rotate(90)`
     : `translate(${padding} ${padding})`;
-  return `${stripes}<g transform="${transform}" fill="none" stroke="${markingColor}" stroke-opacity=".85" stroke-width="2.5">${markings}</g>`;
+  // The drawing above has its goal at the start: at the top, or on the left of a lying board.
+  const ownEnd = !cropped || (portrait ? !settings?.flipped : !!settings?.flipped);
+  const turned = ownEnd ? '' : ` rotate(180 ${length / 2} ${span / 2})`;
+  return `${stripes}<g transform="${transform}${turned}" fill="none" stroke="${markingColor}" stroke-opacity=".85" stroke-width="2.5">${markings}</g>`;
 }
 
 function renderElement(element: BoardElement, board: BoardDocument, accent: string, economy: boolean, teamColors: BoardSvgOptions['teamColors']): string {

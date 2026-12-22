@@ -362,6 +362,8 @@ export interface PitchSettings {
   showStripes: boolean;
   orientation: PitchOrientation;
   view: PitchView;
+  /** Half and penalty boards show the goal at the opposite end: at the bottom or on the left. */
+  flipped?: boolean;
   /** Rendering style of the board (default 'flat' for back-compat). */
   projection?: PitchProjection;
   lines: PitchLineSettings;

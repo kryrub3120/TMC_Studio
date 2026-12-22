@@ -61,3 +61,26 @@ export function standingDirection(player: PlayerElement, elements: readonly Boar
   const watched = watchedBall(elements, player.position)?.position ?? opponentsCentre(elements, player);
   return (watched ? directionTo(player.position, watched) : undefined) ?? player.orientation ?? 0;
 }
+
+/**
+ * Every player keeps the direction seen now, when the ball is no longer followed.
+ * It does not count as set by the coach, so following can be turned on again.
+ */
+export function keepDirections(elements: BoardElement[]): BoardElement[] {
+  return elements.map((element) =>
+    isPlayerElement(element) && !hasSetDirection(element)
+      ? { ...element, orientation: Math.round(standingDirection(element, elements)) % 360, directionSet: false }
+      : element);
+}
+
+/** These players stop following the ball and face `directions`, or follow it again without one. */
+export function setFollowing(elements: BoardElement[], directions: ReadonlyMap<string, number | undefined>): BoardElement[] {
+  return elements.map((element) => {
+    if (!isPlayerElement(element) || !directions.has(element.id)) return element;
+    const direction = directions.get(element.id);
+    // A direction the coach has chosen for a step stays.
+    if (direction !== undefined) return hasSetDirection(element) ? element : { ...element, orientation: direction, directionSet: true };
+    const { turnPath: _turn, ...rest } = element;
+    return { ...rest, directionSet: false };
+  });
+}

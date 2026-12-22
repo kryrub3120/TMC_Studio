@@ -1,4 +1,4 @@
-/** The TMC Studio mark on videos: small, in the lower-left corner; the address appears at the end. */
+/** The TMC Studio mark on videos: small, in the lower-left corner, with the address beside it. */
 
 /** "TMC STUDIO" in Anton as outlines (1000 units per em), so no font has to load. */
 const WORDMARK =
@@ -13,14 +13,17 @@ const STROKES: [color: string, width: number, path: string][] = [
 
 let paths: { wordmark: Path2D; strokes: Path2D[] } | undefined;
 
-export function drawMark(ctx: CanvasRenderingContext2D, width: number, height: number, ending: number): void {
+export const markSize = (width: number, height: number) => Math.max(15, Math.min(width, height) * 0.036);
+
+export function drawMark(ctx: CanvasRenderingContext2D, width: number, height: number, onLight: boolean): void {
   paths ??= { wordmark: new Path2D(WORDMARK), strokes: STROKES.map(([, , path]) => new Path2D(path)) };
-  const size = Math.max(15, Math.min(width, height) * 0.036);
+  const size = markSize(width, height);
+  const ink = onLight ? '#10291c' : '#f8faf8';
   const x = size * 0.95;
   const y = height - size * 1.85;
   ctx.save();
-  ctx.globalAlpha = 0.6 + 0.4 * ending;
-  ctx.shadowColor = 'rgba(4,18,11,0.7)';
+  ctx.globalAlpha = 0.78;
+  ctx.shadowColor = onLight ? 'rgba(255,255,255,0.8)' : 'rgba(4,18,11,0.7)';
   ctx.shadowBlur = size * 0.35;
 
   ctx.save();
@@ -44,17 +47,14 @@ export function drawMark(ctx: CanvasRenderingContext2D, width: number, height: n
   ctx.translate(x + size * 1.62, y + size * 0.13);
   ctx.scale(unit, unit);
   ctx.translate(-66, 708);
-  ctx.fillStyle = '#f8faf8';
+  ctx.fillStyle = ink;
   ctx.fill(paths.wordmark);
   ctx.restore();
 
-  if (ending > 0) {
-    ctx.globalAlpha = ending;
-    ctx.font = `600 ${size * 0.62}px Inter, system-ui, sans-serif`;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#f8faf8';
-    ctx.fillText('tmcstudio.app', x + size * 2.2 + WORDMARK_WIDTH * unit, y + size * 0.52);
-  }
+  ctx.font = `600 ${size * 0.62}px Inter, system-ui, sans-serif`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = ink;
+  ctx.fillText('tmcstudio.app', x + size * 2.2 + WORDMARK_WIDTH * unit, y + size * 0.52);
   ctx.restore();
 }

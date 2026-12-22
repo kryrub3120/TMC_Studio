@@ -9,6 +9,7 @@ import { Group, Layer, Stage } from 'react-konva';
 import type Konva from 'konva';
 import { ArrowNode, BallNode, DrawingNode, EquipmentNode, Pitch, TextNode } from '@tmc/board';
 import {
+  colorOnPitch,
   isArrowElement,
   isBallElement,
   isDrawingElement,
@@ -134,7 +135,7 @@ export const StageSource = forwardRef<StageAssets, StageSourceProps>(function St
               ) : isBallElement(element) ? (
                 <BallNode ball={{ ...element, position: { x: 0, y: 0 } }} pitchConfig={pitchConfig} {...still} />
               ) : (
-                <EquipmentNode element={{ ...element, position: { x: 0, y: 0 }, rotation: 0 }} {...still} />
+                <EquipmentNode element={{ ...element, color: colorOnPitch(element.color, pitchSettings.primaryColor), position: { x: 0, y: 0 }, rotation: 0 }} {...still} />
               )}
             </Group>
           ))}

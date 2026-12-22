@@ -16,6 +16,7 @@ import { useAuthStore } from '../store/useAuthStore';
 import { isTextElement, isPlayerElement, isZoneElement, isArrowElement, PITCH_THEMES } from '@tmc/core';
 import { formations } from '@tmc/presets';
 import { useTranslation } from '@tmc/ui';
+import { confirmRemoveMove } from '../app/board/removeMove';
 import { useCommandRegistry } from './useCommandRegistry';
 import { ANIMATION_ENABLED } from '../config/featureFlags';
 
@@ -121,7 +122,6 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
   const applyLineupPreset = useBoardStore((s) => s.applyLineupPreset);
   const lineupPresets = useBoardStore((s) => s.document.lineupPresets);
   const cycleGoalkeeperColor = useBoardStore((s) => s.cycleGoalkeeperColor);
-  const removeStep = useBoardStore((s) => s.removeStep);
   const prevStep = useBoardStore((s) => s.prevStep);
   const nextStep = useBoardStore((s) => s.nextStep);
   const setPlayerOrientation = useBoardStore((s) => s.setPlayerOrientation); // PR3
@@ -835,11 +835,10 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
         
       // Animation shortcut (X = delete current step) - gated behind feature flag for MVP
       case 'x':
-        // X = Delete current step (only if more than 1 step)
+        // X = Delete current step (only if more than 1 step), after a question
         if (ANIMATION_ENABLED && !isCmd && boardDoc.steps.length > 1) {
           e.preventDefault();
-          removeStep(currentStepIndex);
-          showTranslatedToast('stepDeleted');
+          confirmRemoveMove(currentStepIndex, t);
         }
         break;
         
@@ -1091,7 +1090,7 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
     cycleGoalkeeperColor,
     setActiveTool, toggleGrid, toggleInspector, toggleFocusMode, toggleCheatSheet,
     zoomIn, zoomOut, isPlaying, play, pause, toggleLoop, togglePrintMode, isPrintMode,
-    removeStep, prevStep, nextStep, addStep,
+    prevStep, nextStep, addStep,
     authIsAuthenticated, authIsPro, // PR3
     setPlayerOrientation, resetPlayerOrientation, updatePlayerOrientationSettings, setPlayerVision, // Vision/orientation
     handleExportPNG, handleExportAllSteps, handleExportPDF, handleExportGIF,

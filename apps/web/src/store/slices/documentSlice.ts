@@ -49,6 +49,8 @@ import {
   hasLocalStorageDocument,
   isArrowElement,
   hasSetDirection,
+  isEquipmentElement,
+  keepDirections,
   isPlayerElement,
   validateBoardDocument,
 } from "@tmc/core";
@@ -69,6 +71,11 @@ import { shiftElement } from '../../utils/pitchView';
 import { withoutGroupMembers } from './groupsSlice';
 import { useUIStore } from '../useUIStore';
 import type { AppState } from "../types";
+
+/** Drawn from the side, so on a turned pitch it keeps standing. */
+const standsUpright = (element: BoardElement): boolean =>
+  isEquipmentElement(element) && (element.equipmentType === "cone" || element.equipmentType === "pole"
+    || (element.equipmentType === "mannequin" && element.variant === "standard"));
 
 /** Module-level callback for thumbnail generation — set by BoardPage on mount */
 let thumbnailGenerator: (() => Promise<Blob | null>) | null = null;
@@ -196,7 +203,10 @@ export interface DocumentSlice {
   getTeamSettings: () => TeamSettings | undefined;
 
   // Pitch settings
-  updatePitchSettings: (settings: Partial<PitchSettings>) => void;
+  /** A change of orientation turns the drawing, too; `clockwise` forces the way it turns. */
+  updatePitchSettings: (settings: Partial<PitchSettings>, clockwise?: boolean) => void;
+  /** A quarter turn clockwise of the pitch with everything on it. Four turns give the first view. */
+  rotatePitch: () => void;
   /** Switch the board preset. The drawing moves by `shift` in all steps; without it, it is RESET. */
   applyPitchBoard: (board: {
     view: PitchView;
@@ -439,7 +449,18 @@ export const createDocumentSlice: StateCreator<
 
     getTeamSettings: () => get().document.teamSettings,
 
-    updatePitchSettings: (settings) => {
+    rotatePitch: () => {
+      const { orientation, view, flipped } = get().document.pitchSettings ?? DEFAULT_PITCH_SETTINGS;
+      const upright = orientation === "landscape";
+      // A whole pitch looks the same after half a turn; the goal of a smaller one changes ends.
+      const changesEnds = upright && (view === "half" || view === "penalty-area");
+      get().updatePitchSettings({
+        orientation: upright ? "portrait" : "landscape",
+        ...(changesEnds ? { flipped: !flipped } : {}),
+      }, true);
+    },
+
+    updatePitchSettings: (settings, turnClockwise) => {
       const { document, elements } = get();
       const currentSettings = document.pitchSettings ?? DEFAULT_PITCH_SETTINGS;
 
@@ -464,7 +485,7 @@ export const createDocumentSlice: StateCreator<
         // The whole pitch turns clockwise into portrait. Half and penalty boards
         // turn the other way, because their goal goes from the right to the top.
         const isCrop = view === "half" || view === "penalty-area";
-        const clockwise = (settings.orientation === "portrait") !== isCrop;
+        const clockwise = turnClockwise ?? (settings.orientation === "portrait") !== isCrop;
 
         // Transform point: fromCenter → rotate 90° → toCenter
         const transformInnerPoint = (x: number, y: number) => {
@@ -510,7 +531,8 @@ export const createDocumentSlice: StateCreator<
             if (el.motionPath) next.motionPath = el.motionPath.map(transformStagePoint);
 
             // Unified rotation rule: rotate ANY element with numeric 'rotation' property
-            if ("rotation" in el && typeof (el as any).rotation === "number") {
+            // except things drawn standing, which would fall over.
+            if ("rotation" in el && typeof (el as any).rotation === "number" && !standsUpright(el)) {
               next.rotation =
                 ((el as any).rotation + rotationDelta + 360) % 360;
             }
@@ -726,6 +748,24 @@ export const createDocumentSlice: StateCreator<
       const currentSettings =
         document.playerOrientationSettings ??
         DEFAULT_PLAYER_ORIENTATION_SETTINGS;
+      if (settings.followBall === false && currentSettings.followBall) {
+        // Players stay turned as they are seen now, also after an undo.
+        const { elements, currentStepIndex, history } = get();
+        const steps = withCurrentStepElements(document.steps, currentStepIndex, elements)
+          .map((step) => ({ ...step, elements: keepDirections(step.elements) }));
+        set({
+          elements: keepDirections(elements),
+          history: history.map((entry) => ({ ...entry, elements: keepDirections(entry.elements) })),
+          document: {
+            ...document,
+            steps,
+            playerOrientationSettings: { ...currentSettings, ...settings },
+            updatedAt: new Date().toISOString(),
+          },
+        });
+        get().markDirty();
+        return;
+      }
 
       const updatedSettings = {
         ...currentSettings,

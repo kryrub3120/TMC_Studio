@@ -48,6 +48,7 @@ import {
   isArrowElement,
   isTextElement,
   isZoneElement,
+  setFollowing,
   standingDirection,
 } from '@tmc/core';
 import { withoutGroupMembers } from './groupsSlice';
@@ -276,6 +277,10 @@ export interface ElementsSlice {
   showVision: (ids: ElementId[], value: boolean, scope: VisionScope) => void;
   /** Everyone turns body and eyes to this ball. */
   facePlayersToBall: (ballId: ElementId) => void;
+  /** Without arms or vision nobody would see how the players are turned, so arms come on. */
+  showDirections: () => void;
+  /** With the ball followed, these players leave it, or follow it again, in every step. */
+  setFollowsBall: (ids: readonly ElementId[], follows: boolean) => void;
   /** Another shape of the run into this step; without a path the run is straight. */
   setMotionPath: (id: ElementId, path?: Position[]) => void;
   
@@ -1467,19 +1472,35 @@ export const createElementsSlice: StateCreator<
     get().updatePlayerOrientationSettings(on ? { enabled: true, showVision: true } : { showVision: false });
   },
 
+  showDirections: () => {
+    const { elements, document } = get();
+    const settings = document.playerOrientationSettings;
+    if (settings?.enabled && (settings.showArms || (settings.showVision && showsVision(elements)))) return;
+    get().updatePlayerOrientationSettings({
+      enabled: true, showArms: true, ...(settings?.enabled ? {} : { showVision: false }),
+    });
+  },
+
+  setFollowsBall: (ids, follows) => {
+    const { elements, document, currentStepIndex, isElementLocked } = get();
+    // In every step the player stays turned as in the one on the screen.
+    const directions = new Map(elements.filter(isPlayerElement)
+      .filter((player) => ids.includes(player.id) && !isElementLocked(player.id))
+      .map((player) => [player.id, follows ? undefined : Math.round(standingDirection(player, elements)) % 360]));
+    if (directions.size === 0) return;
+    const steps = withCurrentStepElements(document.steps, currentStepIndex, elements)
+      .map((step) => ({ ...step, elements: setFollowing(step.elements, directions) }));
+    set({ elements: steps[currentStepIndex].elements, document: { ...document, steps } });
+    get().pushHistory();
+  },
+
   facePlayersToBall: (ballId) => {
-    const { elements, isElementLocked, document } = get();
+    const { elements, isElementLocked } = get();
     const turned = faceBall(elements, ballId, isElementLocked);
     if (turned === elements) return;
     set({ elements: turned });
     get().pushHistory();
-    // Without arms or vision nobody would see that the players turned.
-    const settings = document.playerOrientationSettings;
-    if (!settings?.enabled || !(settings.showArms || (settings.showVision && showsVision(turned)))) {
-      get().updatePlayerOrientationSettings({
-        enabled: true, showArms: true, ...(settings?.enabled ? {} : { showVision: false }),
-      });
-    }
+    get().showDirections();
   },
 
   setMotionPath: (id, path) => {

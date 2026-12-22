@@ -93,6 +93,8 @@ export interface PlayerNodeProps {
   onOrientationCommit?: (id: string, orientation: number, gesture: number[]) => void;
   /** The coach turned only the vision (see separateVision). */
   onGazeCommit?: (id: string, gesture: number[]) => void;
+  /** The only selected element, so it gets a grip to turn the player with the mouse. */
+  isAlone?: boolean;
 }
 
 /** Default goalkeeper color (yellow) */
@@ -192,6 +194,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   onOrientationPreview,
   onOrientationCommit,
   onGazeCommit,
+  isAlone = false,
 }) => {
   const groupRef = useRef<Konva.Group>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -202,6 +205,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   const startOrientationRef = useRef(0);
   const lastPointerAngleRef = useRef(0);
   const pointerTurnRef = useRef(0);
+  const sensitivityRef = useRef(ORIENTATION_DRAG_SENSITIVITY);
   const recorderRef = useRef<TurnRecorder>();
   const turnsGazeRef = useRef(false);
   const lastAppliedAngleRef = useRef(0);
@@ -344,7 +348,8 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
 
   // --- ALT+DRAG ROTATION HANDLERS (CORRECTIONS #1-6) ---
   // Core rotation-drag start (used by ALT+drag on body AND by dragging the vision cone).
-  const startRotationDrag = (e: Konva.KonvaEventObject<MouseEvent>, onlyGaze = false) => {
+  const startRotationDrag = (e: Konva.KonvaEventObject<MouseEvent>, onlyGaze = false, sensitivity = ORIENTATION_DRAG_SENSITIVITY) => {
+    sensitivityRef.current = sensitivity;
     if (!onOrientationPreview || isLocked) return;
     
     e.cancelBubble = true;
@@ -426,7 +431,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
     // Added up move by move, so a turn over the back does not jump.
     pointerTurnRef.current += deltaDeg(lastPointerAngleRef.current, currentAngleDeg);
     lastPointerAngleRef.current = currentAngleDeg;
-    const delta = pointerTurnRef.current * ORIENTATION_DRAG_SENSITIVITY;
+    const delta = pointerTurnRef.current * sensitivityRef.current;
     if (turnsGazeRef.current) {
       setTurningGaze(gaze + recorderRef.current!.add(norm360(Math.round(delta))));
       return;
@@ -721,15 +726,18 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
           perfectDrawEnabled={false}
         />
       )}
-      {allowRotation && isSelected && (showVision || showArms) && coarsePointer && (
-        <Group rotation={facingKonva}>
+      {allowRotation && isSelected && (coarsePointer ? showVision || showArms : isAlone) && (
+        <Group rotation={facingKonva} name="turn-grip">
           <Circle x={bodyGrip} radius={10} fill="#065f46" stroke="white" strokeWidth={2}
-            hitFunc={roundHandleHit} onTouchStart={rotateTouch} onMouseDown={(e) => startRotationDrag(e)} />
+            hitFunc={roundHandleHit} onTouchStart={rotateTouch}
+            // The grip stays under the pointer.
+            onMouseDown={(e) => startRotationDrag(e, false, 1)}
+            onMouseEnter={cursorGrab} onMouseLeave={cursorDefault} />
           <Line x={bodyGrip} points={[-2,-4, 3,0, -2,4]}
             stroke="white" strokeWidth={2.5} listening={false} lineCap="round" lineJoin="round" />
         </Group>
       )}
-      {allowRotation && isSelected && separateVision && coarsePointer && (
+      {allowRotation && isSelected && separateVision && (coarsePointer || isAlone) && (
         <Group rotation={visionKonva}>
           <Circle x={r * 6} radius={10} fill="#ffffff" stroke="#065f46" strokeWidth={2.5}
             hitFunc={roundHandleHit} onTouchStart={gazeTouch} onMouseDown={handleVisionRotateStart} />
@@ -779,6 +787,7 @@ export const PlayerNode = memo(PlayerNodeComponent, (prevProps, nextProps) => {
     prevProps.player.showVision === nextProps.player.showVision && // Per-player vision toggle
     prevProps.isPrintMode === nextProps.isPrintMode &&
     prevProps.isSelected === nextProps.isSelected &&
+    prevProps.isAlone === nextProps.isAlone &&
     prevProps.isLocked === nextProps.isLocked &&
     prevProps.snapEnabled === nextProps.snapEnabled &&
     prevProps.zoom === nextProps.zoom &&

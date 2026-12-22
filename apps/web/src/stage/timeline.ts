@@ -10,8 +10,8 @@ const TITLED_HOLD_MS = 1000;
 const PLAIN_HOLD_MS = 260;
 const READING_MS = 45;
 const LONGEST_HOLD_MS = 4000;
-/** Step duration (s) that means normal speed. */
-const NORMAL_STEP = 0.8;
+/** Step duration (s) that lets every run take the time it needs; any other is kept exactly. */
+const AUTO_STEP = 0.8;
 
 export interface TimelineStep {
   elements: readonly BoardElement[];
@@ -44,8 +44,9 @@ export interface Timeline {
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 
-/** Longer runs get more time, so the speed of the players looks natural. */
+/** Longer runs get more time, so the speed of the players looks natural, unless the coach set the time. */
 export function moveDuration(from: readonly BoardElement[], to: readonly BoardElement[], stepDuration: number): number {
+  if (stepDuration !== AUTO_STEP) return stepDuration * 1000;
   let longest = 0;
   for (const element of to) {
     if (!isPlayerElement(element)) continue;
@@ -58,7 +59,7 @@ export function moveDuration(from: readonly BoardElement[], to: readonly BoardEl
     const gaze = turnLength((isPlayerElement(before) && before.gaze) || 0, [...(element.gazePath ?? []), element.gaze ?? 0]);
     longest = Math.max(longest, run, Math.max(turn, gaze) * 0.9);
   }
-  return Math.max(1100, Math.min(2600, 900 + longest * 4.6)) * (stepDuration / NORMAL_STEP);
+  return Math.max(1100, Math.min(2600, 900 + longest * 4.6));
 }
 
 export function buildTimeline(steps: readonly TimelineStep[], stepDuration: number): Timeline {

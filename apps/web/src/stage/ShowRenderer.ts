@@ -10,11 +10,13 @@ import {
   ballSpin,
   belongsToOneStep,
   bubblePointer,
+  colorOnPitch,
   hasPosition,
   isArrowElement,
   isBallElement,
   isDrawingElement,
   isEquipmentElement,
+  isLightPitch,
   isPlayerElement,
   isTextElement,
   isZoneElement,
@@ -45,9 +47,11 @@ import {
 } from '../hooks/useAnimationInterpolation';
 import { easeInOutCubic } from '../hooks/useAnimationPlayback';
 import { bodyOutline } from './bodyOutline';
-import { bestTilt, createCamera, isTurned, type Camera, type Frame, type ScreenPoint } from './camera';
-import { drawMark } from './drawMark';
+import { bestTilt, createCamera, DEFAULT_MARGIN, isTurned, type Camera, type Frame, type ScreenPoint } from './camera';
+import { drawEquipment, drawGoal } from './drawEquipment';
+import { drawMark, markSize } from './drawMark';
 import { fillTall, frameOf, hullOf } from './framing';
+import { shade } from './shade';
 import type { StageAssets } from './StageSource';
 import { dimAround, dimmings, zonePoints } from './spotlight';
 import { buildTimeline, INTRO_MS, type Moment, type Timeline } from './timeline';
@@ -95,7 +99,7 @@ const PLAYER_RADIUS = 18;
 const PLAYER_SIZE = 1.14;
 const BALL_RADIUS = 11;
 const VISION_REACH = 6;
-const GOAL_HEIGHT = 0.34;
+const GOAL_HEIGHT = 0.38;
 const FONT = 'Inter, system-ui, sans-serif';
 const TITLE_FONT = 'Anton, Impact, "Arial Narrow", sans-serif';
 const TRAIL_MS = 0.2;
@@ -104,18 +108,6 @@ const TEAM_OUTLINE = { stroke: '#ffffff', fill: '#75efd0' };
 const MIN_BUBBLE_TEXT = 13;
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-
-/** Hex colour mixed with black (negative amount) or white. Other formats stay as they are. */
-export function shade(color: string, amount: number): string {
-  const hex = /^#([0-9a-f]{6})$/i.exec(color.trim())?.[1];
-  if (!hex) return color;
-  const target = amount < 0 ? 0 : 255;
-  const channel = (at: number) => {
-    const value = parseInt(hex.slice(at, at + 2), 16);
-    return Math.round(value + (target - value) * Math.abs(amount));
-  };
-  return `rgb(${channel(0)},${channel(2)},${channel(4)})`;
-}
 
 export class ShowRenderer {
   readonly timeline: Timeline;
@@ -128,6 +120,7 @@ export class ShowRenderer {
   private height = 0;
   private ratio = 1;
   private tilt = 0;
+  private margin = DEFAULT_MARGIN;
   private camera!: Camera;
   private texture: { region: Frame; ratio: number; pitch: HTMLCanvasElement; markings: Map<number, HTMLCanvasElement> } | null = null;
   /** The ground in perspective, ready to copy while the camera stands still. */
@@ -170,16 +163,46 @@ export class ShowRenderer {
 
   /** Size of the picture in CSS pixels; `ratio` = canvas pixels per CSS pixel. */
   resize(width: number, height: number, ratio: number): void {
-    if (width === this.width && height === this.height && ratio === this.ratio) return;
+    const same = width === this.width && height === this.height && ratio === this.ratio;
     this.width = width;
     this.height = height;
     this.ratio = ratio;
+    const bottom = DEFAULT_MARGIN.bottom + this.captionRoom();
+    if (same && bottom === this.margin.bottom) return;
+    this.margin = { ...DEFAULT_MARGIN, bottom };
     // A pitch the coach has already stood upright stays upright.
     this.turned = this.show.pitchSettings.orientation !== 'portrait' && isTurned(this.exercise, width, height);
-    this.frame = this.turned ? this.exercise : fillTall(this.exercise, this.show.pitchConfig, width, height);
-    this.tilt = bestTilt(this.frame, width, height, this.turned);
+    this.frame = this.turned ? this.exercise : fillTall(this.exercise, this.show.pitchConfig, width, height - this.captionRoom());
+    this.tilt = bestTilt(this.frame, width, height, this.turned, this.margin);
     this.texture = null;
     this.forgetGround();
+  }
+
+  /** Room under the pitch for the captions, where they would cover the players in the middle. */
+  private captionRoom(): number {
+    if (!this.show.steps.some(({ title }) => title)) return 0;
+    if (this.isWide() && !this.standsUpright()) return 0;
+    return this.captionSize() * 1.1 + this.captionLift();
+  }
+
+  /** A pitch that is higher than wide, so the goal and its keeper are above the captions. */
+  private standsUpright(): boolean {
+    const { width, height } = this.show.pitchConfig;
+    return height > width;
+  }
+
+  /** Under the letters: the lower left corner belongs to the mark, and a narrow screen has no room beside it. */
+  private captionLift(): number {
+    const mark = markSize(this.width, this.height);
+    return this.show.mark && (!this.isWide() || this.captionStyle?.align === 'left') ? mark * 2.9 : mark;
+  }
+
+  private isWide(): boolean {
+    return this.width > this.height * 1.05;
+  }
+
+  private captionSize(): number {
+    return Math.min(this.width * 0.085, this.height * (this.isWide() && this.standsUpright() ? 0.06 : 0.09));
   }
 
   private forgetGround(): void {
@@ -193,7 +216,7 @@ export class ShowRenderer {
     const arrival = flat ? 0 : intro ? easeInOutCubic(clamp01(ms / INTRO_MS)) : 1;
     const tilt = this.tilt * arrival;
     if (!this.camera || this.camera.tilt !== tilt || !this.ground) {
-      this.camera = createCamera({ frame: this.frame, width, height, tilt, turned: this.turned });
+      this.camera = createCamera({ frame: this.frame, width, height, tilt, turned: this.turned, margin: this.margin });
       this.forgetGround();
     }
     const moving = !flat && arrival < 1;
@@ -236,7 +259,7 @@ export class ShowRenderer {
         standing.push({ y: at.y + 3 * at.scale, draw: () => this.drawBall(ctx, ball, place, lift, moved.opacity, spin) });
       } else {
         const look = actor.reshapes ? interpolateLook(element, next, progress) : element;
-        const draw = () => this.drawSprite(ctx, element, look, at, moved.opacity);
+        const draw = () => this.drawSprite(ctx, element, look, place, moved.opacity, flat);
         if (isTextElement(element) && element.bubble) above.push(() => this.drawBubble(ctx, element, at, moment, actors));
         else if (isTextElement(element)) above.push(draw);
         else standing.push({ y: at.y, draw });
@@ -244,7 +267,14 @@ export class ShowRenderer {
     }
     for (const goal of this.goals) {
       const at = this.camera.project(goal.center.x, goal.center.y);
-      standing.push({ y: at.y, draw: () => this.drawGoal(ctx, goal) });
+      standing.push({ y: at.y, draw: () => drawGoal(ctx, this.camera, {
+        center: goal.center,
+        out: goal.out,
+        mouth: goal.mouthWidth,
+        tall: goal.mouthWidth * GOAL_HEIGHT,
+        deep: goal.mouthWidth * 0.26,
+        color: this.show.pitchSettings.lineColor,
+      }) });
     }
     vision.forEach((draw) => draw());
     standing.sort((a, b) => a.y - b.y).forEach(({ draw }) => draw());
@@ -255,7 +285,7 @@ export class ShowRenderer {
     above.forEach((draw) => draw());
 
     this.drawTitles(ctx, moment);
-    if (this.show.mark) drawMark(ctx, width, height, moment.ending);
+    if (this.show.mark) drawMark(ctx, width, height, isLightPitch(this.show.pitchSettings.primaryColor));
     return moment;
   }
 
@@ -274,7 +304,7 @@ export class ShowRenderer {
       x1: Math.ceil(Math.min(pitchConfig.width + 2 * pitchConfig.padding, frame.x1 + roomX)),
       y1: Math.ceil(Math.min(pitchConfig.height + 2 * pitchConfig.padding, frame.y1 + roomY)),
     };
-    const flat = createCamera({ frame, width, height, tilt: 0, turned: this.turned }).project(0, 0).scale;
+    const flat = createCamera({ frame, width, height, tilt: 0, turned: this.turned, margin: this.margin }).project(0, 0).scale;
     const area = (region.x1 - region.x0) * (region.y1 - region.y0);
     const ratio = Math.min(flat * this.ratio * 1.25, Math.sqrt(6_000_000 / area));
     this.texture = { region, ratio, pitch: this.upright(this.assets.pitch(region, ratio)), markings: new Map() };
@@ -740,57 +770,42 @@ export class ShowRenderer {
     ctx.restore();
   }
 
-  private drawSprite(ctx: CanvasRenderingContext2D, element: BoardElement, look: BoardElement, at: ScreenPoint, alpha: number): void {
+  private drawSprite(ctx: CanvasRenderingContext2D, element: BoardElement, look: BoardElement, place: Position, alpha: number, flat: boolean): void {
+    if (isEquipmentElement(look) && !flat) {
+      const color = colorOnPitch(look.color, this.show.pitchSettings.primaryColor);
+      drawEquipment(ctx, this.camera, { ...look, color }, place, alpha);
+      return;
+    }
     const sprite = this.assets.sprite(element);
     if (!sprite) return;
-    const { squash } = this.camera;
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.translate(at.x, at.y);
-    let scale = at.scale;
-    if (isEquipmentElement(look) && isEquipmentElement(element)) {
-      scale *= look.scale / (element.scale || 1);
-      const lies = look.equipmentType === 'ladder' || look.equipmentType === 'hoop' || Math.abs(((look.rotation + 540) % 360) - 180) > 20;
-      if (lies) {
-        ctx.scale(1, squash);
+    if (isTextElement(look) && isTextElement(element)) {
+      const grown = look.fontSize / element.fontSize;
+      // Its middle, wherever the camera stands, so a turned board does not move it aside.
+      const at = this.camera.project(place.x + (sprite.x + sprite.width / 2) * grown, place.y + (sprite.y + sprite.height / 2) * grown);
+      // Text stays readable at the far end, too.
+      const scale = Math.max(at.scale * grown, 11 / element.fontSize);
+      ctx.translate(at.x, at.y);
+      // It lies on the grass, but not so flat that nobody can read it.
+      ctx.scale(scale, scale * Math.max(0.76, this.camera.squash));
+      if (!flat) {
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowOffsetY = 1.6 * scale * this.ratio;
+        ctx.shadowBlur = 2.4 * scale * this.ratio;
+      }
+      ctx.drawImage(sprite.image, -sprite.width / 2, -sprite.height / 2, sprite.width, sprite.height);
+    } else {
+      const at = this.camera.project(place.x, place.y);
+      let { scale } = at;
+      ctx.translate(at.x, at.y);
+      if (isEquipmentElement(look) && isEquipmentElement(element)) {
+        scale *= look.scale / (element.scale || 1);
         ctx.rotate(((look.rotation - (this.camera.turned ? 90 : 0)) * Math.PI) / 180);
       }
-    } else if (isTextElement(look) && isTextElement(element)) {
-      // Text stays readable at the far end, too.
-      scale = Math.max(scale * (look.fontSize / element.fontSize), 11 / element.fontSize);
+      ctx.scale(scale, scale);
+      ctx.drawImage(sprite.image, sprite.x, sprite.y, sprite.width, sprite.height);
     }
-    ctx.scale(scale, scale);
-    ctx.drawImage(sprite.image, sprite.x, sprite.y, sprite.width, sprite.height);
-    ctx.restore();
-  }
-
-  private drawGoal(ctx: CanvasRenderingContext2D, { center, out, mouthWidth }: PitchGoal): void {
-    const half = mouthWidth / 2;
-    const tall = mouthWidth * GOAL_HEIGHT;
-    const deep = mouthWidth * 0.22;
-    const corner = (side: number, back: number, height: number) =>
-      this.camera.project(center.x - out.y * half * side + out.x * back, center.y + out.x * half * side + out.y * back, height);
-    const line = (points: ScreenPoint[], width: number, alpha: number) => {
-      ctx.globalAlpha = alpha;
-      ctx.lineWidth = Math.max(1, width * points[0].scale);
-      ctx.beginPath();
-      points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-      ctx.stroke();
-    };
-    ctx.save();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    for (let i = 0; i <= 8; i += 1) {
-      const side = -1 + i / 4;
-      line([corner(side, 0, tall), corner(side, deep, 0)], 0.8, 0.35);
-    }
-    for (let i = 1; i <= 3; i += 1) {
-      const part = i / 4;
-      line([corner(-1, deep * part, tall * (1 - part)), corner(1, deep * part, tall * (1 - part))], 0.8, 0.35);
-    }
-    line([corner(-1, 0, 0), corner(-1, deep, 0), corner(1, deep, 0), corner(1, 0, 0)], 1.2, 0.6);
-    line([corner(-1, 0, 0), corner(-1, 0, tall), corner(1, 0, tall), corner(1, 0, 0)], 3.4, 1);
     ctx.restore();
   }
 
@@ -812,11 +827,11 @@ export class ShowRenderer {
     if (visible <= 0) return;
     const { width, height } = this;
     const { align: chosen, color = '#ffffff' } = this.captionStyle ?? {};
-    const wide = width > height * 1.05;
+    const wide = this.isWide();
     const align = chosen ?? (wide ? 'right' : 'center');
     const room = wide ? width * 0.56 : width - 32;
     ctx.save();
-    let size = Math.min(width * 0.085, height * 0.09);
+    let size = this.captionSize();
     ctx.font = `400 ${size}px ${TITLE_FONT}`;
     size *= Math.min(1, room / ctx.measureText(title).width);
     ctx.font = `400 ${size}px ${TITLE_FONT}`;
@@ -826,11 +841,9 @@ export class ShowRenderer {
     ctx.lineJoin = 'round';
     ctx.lineWidth = size * 0.14;
     ctx.strokeStyle = 'rgba(11,18,32,0.8)';
-    const mark = Math.max(15, Math.min(width, height) * 0.036);
+    const mark = markSize(width, height);
     const x = align === 'left' ? mark * 1.2 : align === 'right' ? width - mark * 1.2 : width / 2;
-    // The TMC Studio mark has the lower left corner; a narrow screen has no room beside it.
-    const overMark = !wide || (align === 'left' && this.show.mark);
-    const y = height - (overMark ? mark * 2.9 : mark) + (1 - visible) * size * 0.3;
+    const y = height - this.captionLift() + (1 - visible) * size * 0.3;
     ctx.strokeText(title, x, y);
     ctx.fillStyle = color;
     ctx.fillText(title, x, y);

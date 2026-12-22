@@ -4,8 +4,8 @@
  */
 
 import { useCallback, useMemo, useState, useEffect, useRef } from 'react';
-import type { ArrowType, Position, PlayerElement as PlayerElementType, Team, ZoneShape, TextAlign } from '@tmc/core';
-import { isPlayerElement, isTextElement, isZoneElement, isArrowElement, isBallElement, isEquipmentElement } from '@tmc/core';
+import type { ArrowType, BoardElement, Position, PlayerElement, PlayerElement as PlayerElementType, Team, ZoneShape, TextAlign } from '@tmc/core';
+import { hasSetDirection, isPlayerElement, isTextElement, isZoneElement, isArrowElement, isBallElement, isEquipmentElement } from '@tmc/core';
 import { useTranslation, type CommandAction } from '@tmc/ui';
 import { createCommandActions } from '../../commands/commandPalette/createCommandActions';
 import { useBoardStore } from '../../store';
@@ -476,6 +476,7 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
       // Single player rotation
       commitPlayerOrientationAbsolute(id, orientation, gesture);
     }
+    useBoardStore.getState().showDirections();
     
     // Clear rotation state
     rotationStartRef.current = null;
@@ -576,11 +577,17 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [resizePopover?.open, cancelResize, commitResize]);
 
+  const followBall = useBoardStore((s) => s.document.playerOrientationSettings?.followBall === true);
+
   // Context menu actions
   const contextMenuActions = useMemo(() => {
     // B5: Check if selection is players-only for resize gating
     const selected = selectedIds.map(id => elements.find(e => e.id === id)).filter(Boolean);
     const onlyPlayers = selected.length > 0 && selected.every(el => isPlayerElement(el as any));
+    // Players whose following of the ball can be changed here.
+    const followed = followBall
+      ? selected.filter((el): el is PlayerElement => !!el && isPlayerElement(el as BoardElement) && !isElementLocked(el.id)) : [];
+    const followsNow = followed.some((p) => !hasSetDirection(p));
     const selectedLocked = selected.length > 0 && selected.every((el) => isElementLocked(el!.id));
     
     return {
@@ -667,6 +674,13 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
         }
         hideMenu();
       },
+      follow: followed.length > 0 ? {
+        on: followsNow,
+        onToggle: () => {
+          useBoardStore.getState().setFollowsBall(followed.map((p) => p.id), !followsNow);
+          hideMenu();
+        },
+      } : undefined,
       onFaceBall: () => {
         if (menuElementId) useBoardStore.getState().facePlayersToBall(menuElementId);
         hideMenu();
@@ -696,7 +710,7 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
     createGroup, ungroupSelection, pushHistory, toggleSelectedLock, lockSelected, unlockSelected, isElementLocked,
     cyclePlayerShape, cycleZoneShape, cycleSelectedColor,
     elements, menuElementId, hideMenu, showToast, selectElement, updateSelectedElement,
-    setEditingTextId, setEditingTextValue, handlePlayerQuickEdit, selectedIds, openResizePopover, defaultArrowType, t
+    setEditingTextId, setEditingTextValue, handlePlayerQuickEdit, selectedIds, openResizePopover, defaultArrowType, followBall, t
   ]);
 
   // Command palette actions

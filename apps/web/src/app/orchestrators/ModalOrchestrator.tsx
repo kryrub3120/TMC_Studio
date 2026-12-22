@@ -159,6 +159,7 @@ interface ModalOrchestratorProps {
   pitchSettings?: PitchSettings;
   onUpdatePitch?: (settings: Partial<PitchSettings>) => void;
   onSelectBoard?: (board: PitchBoardPreset) => void;
+  onRotatePitch?: () => void;
   isPrintMode?: boolean;
   onTogglePrintMode?: () => void;
   onExportBoard?: () => void;
@@ -346,6 +347,7 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         pitchSettings={props.pitchSettings}
         onUpdatePitch={props.onUpdatePitch}
         onSelectBoard={props.onSelectBoard}
+        onRotatePitch={props.onRotatePitch}
         isPrintMode={props.isPrintMode}
         onTogglePrintMode={props.onTogglePrintMode}
         onExportBoard={props.onExportBoard}

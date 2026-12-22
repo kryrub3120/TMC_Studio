@@ -235,3 +235,91 @@ describe('recorded turns', () => {
     expect(next).not.toHaveProperty('gazePath');
   });
 });
+
+describe('quarter turns of the pitch', () => {
+  beforeEach(() => localStorage.clear());
+
+  it.each(['full', 'half', 'penalty-area'] as const)('four of them give the first %s view back', (view) => {
+    const store = createTestStore();
+    store.getState().updatePitchSettings({ view });
+    const { width, height } = getPitchDimensions('landscape', view);
+    store.setState({
+      elements: [
+        { ...createPlayer({ position: { x: 150, y: 200 }, team: 'home', number: 7 }), orientation: 30, directionSet: true },
+        { id: 'cone', type: 'equipment', equipmentType: 'cone', variant: 'standard', position: { x: 300, y: 100 }, rotation: 0, color: '#f97316', scale: 1 },
+        { id: 'goal', type: 'equipment', equipmentType: 'goal', variant: 'standard', position: { x: 400, y: 300 }, rotation: 0, color: '#ffffff', scale: 1 },
+      ],
+    });
+    const before = store.getState().elements;
+    const seen: { x: number; y: number }[] = [];
+    for (let i = 0; i < 4; i += 1) {
+      store.getState().rotatePitch();
+      const { elements } = store.getState();
+      seen.push((elements[0] as PlayerElement).position);
+      // A cone never lies on its side, a goal turns with the pitch.
+      expect((elements[1] as EquipmentElement).rotation).toBe(0);
+      expect((elements[2] as EquipmentElement).rotation).toBe(((i + 1) * 90) % 360);
+    }
+    const board = { width: width + 80, height: height + 80 };
+    // Half a turn puts everything at the opposite place.
+    expect(seen[1].x).toBeCloseTo(board.width - 150);
+    expect(seen[1].y).toBeCloseTo(board.height - 200);
+    const after = store.getState().elements;
+    after.forEach((element, i) => {
+      expect((element as PlayerElement).position.x).toBeCloseTo((before[i] as PlayerElement).position.x);
+      expect((element as PlayerElement).position.y).toBeCloseTo((before[i] as PlayerElement).position.y);
+    });
+    expect((after[0] as PlayerElement).orientation).toBe(30);
+    expect(store.getState().document.pitchSettings).toMatchObject({ orientation: 'landscape' });
+    expect(!!store.getState().document.pitchSettings?.flipped).toBe(false);
+  });
+
+  it.each(['half', 'penalty-area'] as const)('the goal of a %s board stays with its players', (view) => {
+    const store = createTestStore();
+    store.getState().updatePitchSettings({ view });
+    const goal = () => {
+      const { orientation, flipped } = store.getState().document.pitchSettings!;
+      const { width, height, padding } = getPitchDimensions(orientation, view);
+      return orientation === 'landscape'
+        ? { x: padding + (flipped ? 0 : width), y: padding + height / 2 }
+        : { x: padding + width / 2, y: padding + (flipped ? height : 0) };
+    };
+    store.setState({ elements: [createPlayer({ position: goal(), team: 'home', number: 1 })] });
+    for (let i = 0; i < 4; i += 1) {
+      store.getState().rotatePitch();
+      const { position } = store.getState().elements[0] as PlayerElement;
+      expect(Math.hypot(position.x - goal().x, position.y - goal().y)).toBeLessThan(1);
+    }
+  });
+});
+
+describe('following the ball in the document', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('switched off, it leaves the players of every step turned to the ball', () => {
+    const store = createTestStore();
+    store.setState({ elements: [{ ...createPlayer({ position: { x: 100, y: 300 }, team: 'home', number: 7 }) }, { id: 'ball', type: 'ball', position: { x: 400, y: 300 } }] });
+    store.getState().updatePlayerOrientationSettings({ enabled: true, showArms: true, followBall: true });
+    store.getState().addStep();
+    store.getState().updatePlayerOrientationSettings({ followBall: false });
+    for (const { elements } of store.getState().document.steps) expect(elements.find(isPlayerElement)!.orientation).toBe(90);
+    expect(store.getState().elements.find(isPlayerElement)!.orientation).toBe(90);
+  });
+
+  it('one player can leave it and come back', () => {
+    const store = createTestStore();
+    const one = createPlayer({ position: { x: 100, y: 300 }, team: 'home', number: 7 });
+    const two = createPlayer({ position: { x: 700, y: 300 }, team: 'home', number: 8 });
+    store.setState({ elements: [one, two, { id: 'ball', type: 'ball', position: { x: 400, y: 300 } }] });
+    store.getState().updatePlayerOrientationSettings({ enabled: true, showArms: true, followBall: true });
+    const direction = (id: string) => {
+      const elements = store.getState().elements.map((e) => (e.type === 'ball' ? { ...e, position: { x: 400, y: 0 } } : e)) as typeof one[];
+      return standingDirection(elements.find((e) => e.id === id)!, elements);
+    };
+    store.getState().setFollowsBall([one.id], false);
+    expect(direction(one.id)).toBe(90);
+    expect(direction(two.id)).toBeCloseTo(315);
+    store.getState().setFollowsBall([one.id], true);
+    expect(direction(one.id)).toBeCloseTo(45);
+  });
+});

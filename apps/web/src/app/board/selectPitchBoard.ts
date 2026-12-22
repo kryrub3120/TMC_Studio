@@ -10,7 +10,7 @@ export function selectPitchBoard(board: PitchBoardPreset, t: ReturnType<typeof u
   if (getPitchBoardId(store.document.pitchSettings ?? DEFAULT_PITCH_SETTINGS) === board.id) return;
   const settings = store.document.pitchSettings ?? DEFAULT_PITCH_SETTINGS;
   const steps = withCurrentStepElements(store.document.steps, store.currentStepIndex, store.elements);
-  const shift = shiftForView(steps, settings.orientation, settings.view, board.view);
+  const shift = shiftForView(steps, settings.orientation, settings.view, board.view, settings.flipped);
   const apply = () => store.applyPitchBoard({
     view: board.view,
     projection: board.projection,

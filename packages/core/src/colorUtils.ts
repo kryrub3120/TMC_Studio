@@ -56,3 +56,16 @@ export function resolveReadableTextColor(
   }
   return getReadableTextColor(backgroundHex);
 }
+
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+/** A white pitch, for instance the one for printing. */
+export function isLightPitch(pitchColor: string): boolean {
+  return HEX.test(pitchColor.trim()) && getRelativeLuminance(pitchColor) > 0.6;
+}
+
+/** On a light pitch a light thing would not be seen, so it gets a dark colour there. */
+export function colorOnPitch(color: string, pitchColor: string): string {
+  if (!isLightPitch(pitchColor)) return color;
+  return HEX.test(color.trim()) && getContrastRatio(color, pitchColor) >= 1.6 ? color : '#1f2937';
+}

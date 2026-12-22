@@ -12,6 +12,7 @@ const paths = {
   copy: "M8 8h13v13H8z M15 5V3H3v12h2",
   more: "M3 6h5m4 0h9M3 18h10m4 0h4M8 4h4v4H8zM13 16h4v4h-4z",
   look: "M2 12Q12-1 22 12Q12 25 2 12Z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+  ball: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20 M12 8l4 3-1.5 4.5h-5L8 11z",
   straight: "M3 12h17 M15 6l6 6-6 6",
   delete: "M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7",
 };
@@ -97,6 +98,23 @@ export function TouchFaceBall({ id }: { id: string }) {
   );
 }
 
+/** With the ball followed: whether this player follows it, too. */
+export function TouchFollow({ id, follows }: { id: string; follows: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className="touch-act"
+      data-testid="touch-follow"
+      aria-pressed={follows}
+      onClick={() => useBoardStore.getState().setFollowsBall([id], !follows)}
+    >
+      <Glyph icon="ball" />
+      {t(follows ? "contextMenu.unfollowBallShort" : "contextMenu.followBallShort")}
+    </button>
+  );
+}
+
 export function TouchStraighten({ id }: { id: string }) {
   const { t } = useTranslation();
   return (
@@ -112,7 +130,7 @@ export function TouchStraighten({ id }: { id: string }) {
   );
 }
 
-type Action = { icon: Exclude<Icon, "delete" | "look" | "straight">; label: string; run: () => void };
+type Action = { icon: Exclude<Icon, "delete" | "look" | "ball" | "straight">; label: string; run: () => void };
 type MenuProps = {
   x: number;
   y: number;

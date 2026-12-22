@@ -44,7 +44,7 @@ export interface CameraOptions {
   margin?: { top: number; bottom: number; side: number };
 }
 
-const DEFAULT_MARGIN = { top: 20, bottom: 14, side: 12 };
+export const DEFAULT_MARGIN = { top: 20, bottom: 14, side: 12 };
 export const MAX_TILT = 0.92;
 const MIN_TILT = 0.52;
 
@@ -100,12 +100,13 @@ export function createCamera({ frame, width, height, tilt, turned = isTurned(fra
 }
 
 /** The strongest tilt that still fills the screen. */
-export function bestTilt(frame: Frame, width: number, height: number, turned?: boolean): number {
+export function bestTilt(frame: Frame, width: number, height: number, turned?: boolean, margin = DEFAULT_MARGIN): number {
+  const free = height - (margin.bottom - DEFAULT_MARGIN.bottom);
   for (let tilt = MAX_TILT; tilt > MIN_TILT; tilt -= 0.04) {
-    const camera = createCamera({ frame, width, height, tilt, turned });
+    const camera = createCamera({ frame, width, height, tilt, turned, margin });
     const far = camera.project(camera.turned ? frame.x1 : frame.x0, frame.y0);
     const near = camera.project(frame.x0, camera.turned ? frame.y0 : frame.y1);
-    if (near.y - far.y >= height * 0.72) return tilt;
+    if (near.y - far.y >= free * 0.72) return tilt;
   }
   return MIN_TILT;
 }
