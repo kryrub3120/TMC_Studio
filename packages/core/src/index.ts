@@ -15,6 +15,7 @@ export * from './step.js';
 export * from './motionPath.js';
 export * from './facing.js';
 export * from './playerArms.js';
+export * from './ballArt.js';
 
 // Serialization
 export * from './serialization.js';
