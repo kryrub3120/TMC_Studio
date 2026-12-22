@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### TMC Studio: druga runda uwag z iPada
-- **Wszyscy patrzą na piłkę** — jedno dotknięcie przy piłce obraca ciało i wzrok wszystkich zawodników w jej stronę.
+- **Wszyscy patrzą na piłkę** — jedno dotknięcie przy piłce obraca ciało i wzrok wszystkich zawodników w jej stronę (#316).
 - **Kopia obok kosza** — kopia zawodnika staje obok, z tym samym numerem, kierunkiem i ustawieniami.
 - **Wzrok osobno w każdym ruchu** — z przełącznikiem „We wszystkich krokach”.
 - **Tor biegu zostaje taki, jak narysowany** — skos, łuk i zygzak nie prostują się. Punkty na torze pozwalają go poprawić, a „Prosto” wraca do prostej.
@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Focus** — dyskretny stan zapisu, zapisani zawodnicy drużyny i nowy, równy układ dolnych przycisków. Pasek nie rozjeżdża się po zamknięciu klawiatury i obrocie ekranu.
 - **Dół ekranu bez Focusa** — zoom na pasku, czytelne nazwy kroków i przyciski, które na siebie nie nachodzą. Kolory z przezroczystością działają teraz w całej aplikacji (wcześniej część ikon była czarna).
 - **Trójkąt** — wierzchołek zawsze pokazuje przód zawodnika: na tablicy, w pokazie 2,5D, na wideo i na diagramach stron (#317).
-- **Ławka składu na dotyku** — czytelne podpisy, większe pola i krzyżyk usuwania, którego nie da się trafić przypadkiem (#316, #318).
+- **Ławka składu na dotyku** — czytelne podpisy, większe pola i krzyżyk usuwania, którego nie da się trafić przypadkiem (#318).
 
 Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.17.0.
 
