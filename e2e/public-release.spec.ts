@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Public 0.13.0 release', () => {
+test.describe('Public release pages', () => {
   test('guest sees the complete coaching workflow and public release links', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /TMC Studio|taktyk|tactic/i }).first()).toBeVisible();
     await expect(page.getByText(/Presety składu|Squad presets|Alineaciones guardadas/i)).toBeVisible();
     await page.goto('/changelog');
-    await expect(page.getByRole('heading', { name: 'v0.13.0' })).toBeVisible();
+    await expect(page.getByText('v0.13.0', { exact: true })).toBeVisible();
     await expect(page.getByText(/Nazwane presety|Named squad presets|Alineaciones con nombre/i)).toBeVisible();
   });
 

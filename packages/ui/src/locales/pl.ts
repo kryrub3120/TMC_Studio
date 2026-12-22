@@ -250,10 +250,60 @@ export const pl: Dictionary = {
         "accessibility": "Dostępność"
     }
 },
-  changelog: { title: 'Co nowego', description: 'Czytelna historia tego, jak rozwijamy TMC Studio razem ze społecznością trenerów.', current: 'Aktualna wersja produktu: {{version}}', sections: { new: 'Nowości', improved: 'Usprawnienia', fixed: 'Naprawione' }, releases: {
-    v013: { summary: 'To wydanie domyka codzienny warsztat trenera: szybkie ustawienia drużyny, pełne przejście od grafiki do konspektu oraz prostsze zgłaszanie problemów.', lineups: 'Nazwane presety składu z szybkim wyborem i skrótami dopasowanymi do macOS oraz Windows.', feedback: 'Publiczny changelog i formularz zgłoszeń, dzięki którym społeczność widzi postęp i może wpływać na produkt.', library: 'Uporządkowaliśmy pracę Grafika → Ćwiczenie → Konspekt, dodając podglądy, interwały i eksport PDF.', responsive: 'Ławka, menu presetów, biblioteka i panele robocze lepiej mieszczą się na mniejszych ekranach.', returnFlow: 'Edycja składu wraca dokładnie tam, skąd została rozpoczęta: do ustawień albo bezpośrednio na tablicę.', presetMenu: 'Menu szybkiej edycji ustawienia nie wychodzi już poza obszar roboczy.' },
-    v012: { summary: 'Skupiliśmy się na planowaniu treningu i pracy z większą kadrą, aby mniej czasu tracić na powtarzalne wprowadzanie danych.', sessions: 'Dodaliśmy konspekty z domyślną datą, nazwą i wyborem kadry.', intervals: 'Ćwiczenia obsługują serie, czas pracy oraz długość przerw.', bulk: 'Biblioteka pozwala zaznaczać i usuwać wiele projektów oraz szybciej porządkować materiały.', roster: 'Import obsługuje do 35 zawodników na drużynę i zachowuje powtarzające się numery.', pdf: 'Poprawiliśmy pusty eksport PDF ćwiczeń i całych jednostek treningowych.', navigation: 'Powrót z edytora prowadzi teraz do właściwego widoku biblioteki.' },
-    v011: { summary: 'Pierwszy duży krok od samej tablicy taktycznej do kompletnego środowiska przygotowania materiałów treningowych.', workflow: 'Uruchomiliśmy osobną bibliotekę grafik, ćwiczeń i konspektów.', seo: 'Dodaliśmy wielojęzyczne, indeksowalne strony produktowe.', oauth: 'Ustabilizowaliśmy logowanie Google przez bezpieczny przepływ PKCE.', pdf: 'Naprawiliśmy druk i eksport pierwszych widoków ćwiczeń oraz konspektów.', authCallback: 'Usunęliśmy zawieszanie ekranu po powrocie z autoryzacji Google.' }
+  changelog: { title: 'Co nowego', description: 'Czytelna historia tego, jak rozwijamy TMC Studio razem ze społecznością trenerów.', current: 'Aktualna wersja produktu: {{version}}', latest: 'Najnowsza', sections: { new: 'Nowości', improved: 'Usprawnienia', fixed: 'Naprawione' }, releases: {
+    v017: {
+      title: 'Animacje, które pokażesz drużynie',
+      summary: 'Ustawiasz zawodników, przeciągasz ich i masz animację. Możesz ją odtworzyć na cały ekran w perspektywie boiska albo wysłać zawodnikom jako wideo.',
+      quickAnimation: 'Szybka animacja: przeciągnięcie zawodnika w kolejnym ruchu nagrywa jego bieg, a zmiana formacji przesuwa całą drużynę.',
+      video: 'Pokaz 2,5D na cały ekran i zapis wideo Full HD, w poziomie albo w pionie.',
+      vision: 'Ustawienie ciała i pole widzenia zawodnika zmieniają się razem z ruchem. Możesz też nagrać samo skanowanie wzrokiem.',
+      pitchViews: 'W trybie Focus zmienisz widok boiska i obrócisz je jednym dotknięciem.',
+      ball: 'Nowa, klasyczna piłka i czytelniejsze ręce zawodników, które nie zasłaniają numeru.',
+      numbers: 'Zawodnicy dostają numery zgodne z pozycją w formacji, a drużyna gości ma skrzydła po właściwej stronie.',
+      gif: 'GIF pokazuje płynny ruch między krokami we właściwym tempie.',
+      rotation: 'Po obrocie boiska sprzęt i zakrzywione strzałki trafiają na swoje miejsce.',
+    },
+    v016: {
+      title: 'Tablica na iPada i ekran dotykowy',
+      summary: 'Przebudowaliśmy obsługę dotyku, żeby dało się swobodnie rysować palcem lub rysikiem: przy ławce, w szatni i na dużym ekranie.',
+      touchMenu: 'Menu przy zawodniku i menu kołowe: najczęstsze akcje masz tuż pod palcem.',
+      stylus: 'Rysowanie rysikiem i markerem oraz cofanie i ponawianie gestem.',
+      focus: 'Tryb Focus uruchamia się na tablecie od razu i zostawia na ekranie samo boisko z potrzebnymi narzędziami.',
+      handles: 'Strzałki, strefy i sprzęt zmienisz palcem: przesuniesz końce, wygniesz łuk, obrócisz i powiększysz.',
+      targets: 'Większe przyciski na paskach i w panelu właściwości, łatwiejsze do trafienia palcem.',
+      undoSave: 'Zmiany po cofnięciu i ponowieniu zapisują się automatycznie.',
+      pinch: 'Przybliżanie dwoma palcami nie gubi już zaznaczenia.',
+    },
+    v015: {
+      title: 'Ćwiczenia z bibliotek prosto na tablicę',
+      summary: 'TMC Studio łączy się z Rondopedią i Throwinpedią. Znajdujesz ćwiczenie, otwierasz je na tablicy i dopasowujesz do swojej drużyny.',
+      openDrill: '„Otwórz w TMC Studio” przenosi rondo lub aut do edytora razem z opisem i wskazówkami.',
+      planToSession: 'Plan treningu z biblioteki otwiera się jako gotowy konspekt.',
+      emailLink: 'Zalogujesz się linkiem z e-maila, bez hasła. To samo konto działa w TMC Studio i w bibliotekach.',
+      language: 'TMC Studio otwiera się w języku strony, z której przychodzisz.',
+      identity: 'Nowy znak i wygląd stron TMC Studio.',
+      importLimit: 'Otwarte ćwiczenie nie przepada, gdy masz już pełny limit projektów.',
+      tabClose: 'Ostatnie zmiany zapisują się na urządzeniu także przy zamykaniu karty.',
+    },
+    v014: {
+      title: 'Pewny zapis i wygodniejsze kroki',
+      summary: 'Sprawdziliśmy całą drogę od pierwszej kreski do zapisanego projektu, żeby Twoja praca była bezpieczna.',
+      duplicateStep: 'Skopiujesz krok animacji jednym kliknięciem.',
+      reorderSteps: 'Kolejność kroków zmienisz przeciągnięciem albo klawiaturą.',
+      fade: 'Elementy, które pojawiają się lub znikają między krokami, robią to płynnie.',
+      deleteStep: 'Usunięcie innego kroku nie przenosi Cię już z kroku, nad którym pracujesz.',
+      duplicates: 'Zapis nie tworzy już podwójnych projektów i poprawnie pokazuje, że praca jest zapisana.',
+      firstStep: 'Automatyczny zapis nie nadpisuje już pierwszego kroku animacji.',
+      accountDeletion: 'Usunięcie konta naprawdę usuwa konto i wszystkie dane.',
+    },
+    v0131: {
+      title: 'Poprawka subskrypcji',
+      summary: 'Mała aktualizacja dla kont z płatnym planem.',
+      billing: 'Dostęp do płatnego planu odświeża się poprawnie po opłaceniu faktury.',
+    },
+    v013: { title: 'Prostsze zgłaszanie i szybkie ustawienia drużyny', summary: 'To wydanie domyka codzienny warsztat trenera: szybkie ustawienia drużyny, pełne przejście od grafiki do konspektu oraz prostsze zgłaszanie problemów.', lineups: 'Nazwane presety składu z szybkim wyborem i skrótami dopasowanymi do macOS oraz Windows.', feedback: 'Publiczny changelog i formularz zgłoszeń, dzięki którym społeczność widzi postęp i może wpływać na produkt.', library: 'Uporządkowaliśmy pracę Grafika → Ćwiczenie → Konspekt, dodając podglądy, interwały i eksport PDF.', responsive: 'Ławka, menu presetów, biblioteka i panele robocze lepiej mieszczą się na mniejszych ekranach.', returnFlow: 'Edycja składu wraca dokładnie tam, skąd została rozpoczęta: do ustawień albo bezpośrednio na tablicę.', presetMenu: 'Menu szybkiej edycji ustawienia nie wychodzi już poza obszar roboczy.' },
+    v012: { title: 'Planowanie treningu i większa kadra', summary: 'Skupiliśmy się na planowaniu treningu i pracy z większą kadrą, aby mniej czasu tracić na powtarzalne wprowadzanie danych.', sessions: 'Dodaliśmy konspekty z domyślną datą, nazwą i wyborem kadry.', intervals: 'Ćwiczenia obsługują serie, czas pracy oraz długość przerw.', bulk: 'Biblioteka pozwala zaznaczać i usuwać wiele projektów oraz szybciej porządkować materiały.', roster: 'Import obsługuje do 35 zawodników na drużynę i zachowuje powtarzające się numery.', pdf: 'Poprawiliśmy pusty eksport PDF ćwiczeń i całych jednostek treningowych.', navigation: 'Powrót z edytora prowadzi teraz do właściwego widoku biblioteki.' },
+    v011: { title: 'Biblioteka materiałów treningowych', summary: 'Pierwszy duży krok od samej tablicy taktycznej do kompletnego środowiska przygotowania materiałów treningowych.', workflow: 'Uruchomiliśmy osobną bibliotekę grafik, ćwiczeń i konspektów.', seo: 'Dodaliśmy wielojęzyczne, indeksowalne strony produktowe.', oauth: 'Ustabilizowaliśmy logowanie Google przez bezpieczny przepływ PKCE.', pdf: 'Naprawiliśmy druk i eksport pierwszych widoków ćwiczeń oraz konspektów.', authCallback: 'Usunęliśmy zawieszanie ekranu po powrocie z autoryzacji Google.' }
   } },
   bugReport: { title: 'Zgłoś błąd', description: 'Opisz problem w TMC Studio i pomóż nam poprawić produkt.', community: 'TMC Studio rozwija się razem ze społecznością trenerów. Każde konkretne zgłoszenie pomaga nam szybciej poprawiać produkt dla wszystkich.', titleLabel: 'Krótki tytuł problemu', descriptionLabel: 'Co się wydarzyło?', stepsLabel: 'Jak odtworzyć problem?', expectedLabel: 'Jak powinno to działać?', emailLabel: 'E-mail do odpowiedzi (opcjonalnie)', submit: 'Wyślij zgłoszenie', sending: 'Wysyłanie…', sentTitle: 'Dziękujemy za zgłoszenie', sentBody: 'Zgłoszenie dotarło do zespołu TMC Studio. Dzięki Tobie produkt będzie lepszy.', error: 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie lub napisz na support@tacticsmadeclear.store.' },
   common: {

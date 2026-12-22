@@ -1,8 +1,8 @@
 # TMC Studio — Versioning Policy
 
-**Version:** 1.1.0 (of this document)  
+**Version:** 1.2.0 (of this document)  
 **Created:** 2026-06-13  
-**Updated:** 2026-09-10 (billing sync hotfix release)
+**Updated:** 2026-12-22 (0.17.0 release)
 **Status:** Active Policy  
 **Applies to:** Web, Mobile (iOS/Android), Desktop (macOS/Windows/Linux)
 
@@ -42,7 +42,11 @@ MAJOR.MINOR.PATCH+PRE_RELEASE
 | `0.2.0` | Feature expansion | Animation system, export |
 | `0.3.0` | New capabilities | Cloud sync, auth |
 | `0.4.0` | Polish + onboarding | Tutorial, help sidebar |
-| `0.13.1` | Current version | Billing webhook synchronization hotfix |
+| `0.17.0` | Current version | Quick animations, 2.5D show and video export |
+| `0.16.0` | Feature release | Tablet and touch editing |
+| `0.15.0` | Feature release | Drills and plans from the content libraries |
+| `0.14.0` | Feature release | Save integrity, step duplicate and reorder |
+| `0.13.1` | Hotfix | Billing webhook synchronization hotfix |
 | `0.13.0` | Feature release | Coaching library, named tactical lineups, public changelog and community bug reporting |
 | `0.x.y` | Pre-1.0 development | `0` = breaking changes happen at any minor bump |
 
@@ -150,13 +154,13 @@ All TMC Studio packages **share the same product version** (SemVer `0.x.y`), loc
 
 | Package | Current Version | Policy |
 |---------|----------------|--------|
-| `@tmc/web` | `0.13.1` | Leading version — source of truth |
-| `@tmc/core` | `0.13.1` | Locked to web version |
-| `@tmc/ui` | `0.13.1` | Locked to web version |
-| `@tmc/board` | `0.13.1` | Locked to web version |
-| `@tmc/presets` | `0.13.1` | Locked to web version |
+| `@tmc/web` | `0.17.0` | Leading version — source of truth |
+| `@tmc/core` | `0.17.0` | Locked to web version |
+| `@tmc/ui` | `0.17.0` | Locked to web version |
+| `@tmc/board` | `0.17.0` | Locked to web version |
+| `@tmc/presets` | `0.17.0` | Locked to web version |
 | `@tmc/board-svg` | `0.1.0` | Private, not bumped (server-side SVG export, released with the app that uses it) |
-| `tmc-studio` (root) | `0.13.1` | Workspace metadata only |
+| `tmc-studio` (root) | `0.17.0` | Workspace metadata only |
 
 **Exception:** If a package is publicly published to npm, it needs independent SemVer. Currently all packages are `"private": true`.
 
@@ -210,6 +214,10 @@ cd apps/web && pnpm version minor
 ```
 
 **Prefer the monorepo-wide approach.** Sync all packages to avoid confusion.
+
+Every bump also needs an entry on the public “What’s new” page (`/changelog`): add the release at the top of
+`RELEASES` in `apps/web/src/pages/ChangelogPage.tsx` and its texts in `packages/ui/src/locales/{en,pl,es}.ts`.
+Write for coaches: what they can do now, no technical terms. `ChangelogPage.test.tsx` fails when the entry is missing.
 
 #### Content Sites:
 
@@ -326,7 +334,7 @@ Przed ACCEPT Sprint, MasterVerifier sprawdza:
 | `packages/*/package.json` | `version` | Product version (`0.5.0`) |
 | `docs/FEATURE_SPEC.md` | `Version` | Product version + doc patch (`0.5.0`) |
 | `docs/DESIGN_SYSTEM.md` | `Version` | Design system version (independent: `1.1.0`) |
-| `docs/VERSIONING.md` | `Version` | Policy document version (independent: `1.1.0`) |
+| `docs/VERSIONING.md` | `Version` | Policy document version (independent: `1.2.0`) |
 | `CHANGELOG.md` | `[Unreleased]` | Unreleased changes, released versions match product |
 
 ---
