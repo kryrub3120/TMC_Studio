@@ -13,12 +13,14 @@
 
 import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRefObject } from 'react';
 import type Konva from 'konva';
-import { DEFAULT_PITCH_SETTINGS, isPlayerElement } from '@tmc/core';
+import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings } from '@tmc/core';
 import { CoachDock } from './CoachDock';
 import { MotionBar } from './MotionBar';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { SelectionTrash } from './SelectionTrash';
+import { ZoneTools } from './ZoneTools';
+import { EquipmentTools } from './EquipmentTools';
 import { TouchTools } from './TouchTools';
 import { CanvasShell } from '../../components/CanvasShell';
 import { BoardCanvas } from '../../components/Canvas/BoardCanvas';
@@ -634,14 +636,10 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     setTouchTarget(undefined);
   }, [currentStepIndex, editable]);
   const target = elements.find((el) => el.id === touchTarget);
-  const player =
-    target &&
-    isPlayerElement(target) &&
-    selectedIds.length === 1 &&
-    selectedIds[0] === target.id &&
-    !isElementLocked?.(target.id)
-      ? target
-      : undefined;
+  const singleTarget = target && selectedIds.length === 1 && selectedIds[0] === target.id ? target : undefined;
+  const selectedTool = editable && !touchDragging && !marqueeStart ? singleTarget : undefined;
+  const player = singleTarget && isPlayerElement(singleTarget) && !isElementLocked?.(singleTarget.id)
+    ? singleTarget : undefined;
   // The wheel's buttons otherwise intercept the end of the vision cone.
   const hasRotationGrip = player && playerOrientationSettings?.enabled &&
     (playerOrientationSettings.showArms || (playerOrientationSettings.showVision && player.showVision !== false));
@@ -774,7 +772,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             isElementLocked={isElementLocked}
             pitchConfig={pitchConfig}
             pitchSettings={pitchSettings ?? DEFAULT_PITCH_SETTINGS}
-            teamSettings={teamSettings ?? { home: { primaryColor: '#3b82f6', secondaryColor: '#1e40af', name: 'Home' }, away: { primaryColor: '#ef4444', secondaryColor: '#b91c1c', name: 'Away' } }}
+            teamSettings={teamSettings ?? DEFAULT_TEAM_SETTINGS}
             gridVisible={gridVisible}
             layerVisibility={{
               zones: layerVisibility.zones,
@@ -897,6 +895,15 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           <button type="button" aria-label={t('zoom.inAria')} disabled={zoom >= ZOOM_MAX}
             className="h-12 w-12 rounded-full text-2xl active:bg-white/20 disabled:opacity-40"
             onClick={() => changeFocusZoom(ZOOM_STEP)}>+</button>
+        </div>
+      )}
+      {singleTap && (selectedTool?.type === 'zone' || selectedTool?.type === 'equipment') && (
+        <div data-touch-layer="" data-testid="selection-options"
+          className="absolute top-[72px] z-30 max-h-[60%] max-w-[min(94%,340px)] overflow-auto overscroll-contain rounded-3xl"
+          style={singleTap.x < containerSize.width / 2 ? { right: 12 } : { left: 12 }}>
+          {selectedTool.type === 'zone'
+            ? <ZoneTools zone={selectedTool} onClose={() => setTouchTarget(undefined)} />
+            : <EquipmentTools equipment={selectedTool} onClose={() => setTouchTarget(undefined)} />}
         </div>
       )}
       {editable && !origin && deletableCount > 0 && !marqueeStart && !touchDragging && hasCoarsePointer() && (

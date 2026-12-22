@@ -491,12 +491,14 @@ export function createTeamLineup(
 ): PlayerElement[] {
   const positions = getInitialFormation442(team, pitchConfig);
   return positions.map((pos, index) =>
-    createPlayer({
+    ({ ...createPlayer({
+      orientation: team === 'home' ? 90 : 270,
       position: pos,
       team,
       number: index + 1,
+      isGoalkeeper: index === 0,
       gridSize: pitchConfig.gridSize,
-    })
+    }), directionSet: false })
   );
 }
 

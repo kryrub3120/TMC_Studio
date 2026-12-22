@@ -1189,7 +1189,11 @@ export const createElementsSlice: StateCreator<
       // Flag the goalkeeper so it renders in the team's distinct goalkeeperColor
       // instead of the outfield color.
       const isGoalkeeper = pos.role === 'GK';
-      return createPlayer({
+      // Portrait rotates the formation clockwise. Keep this default distinct
+      // from a manual turn so the coach can still enable ball tracking.
+      const facing = (team === 'away' ? 270 : 90) + (orientation === 'portrait' ? 90 : 0);
+      return { ...createPlayer({
+        orientation: facing % 360,
         position: { x: pos.x, y: pos.y },
         team,
         number: pos.number,
@@ -1201,7 +1205,7 @@ export const createElementsSlice: StateCreator<
         opacity: prefs.opacity,
         showLabel: prefs.showLabel,
         isGoalkeeper,
-      });
+      }), directionSet: false };
     });
     
     const { currentStepIndex } = get();

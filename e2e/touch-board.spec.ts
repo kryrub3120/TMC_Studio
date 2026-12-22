@@ -93,7 +93,7 @@ test("hold for options, cancel a drawing with a second finger", async ({
   await hold();
   await expect(page.getByTestId("touch-delete")).toBeInViewport({ ratio: 1 });
   await expect(
-    page.getByTestId("touch-tools").locator('input[name="number"]'),
+    page.getByTestId("touch-tools").getByTestId("touch-number-value"),
   ).toBeVisible();
   await page.touchscreen.tap(x + 180, y);
   await page.touchscreen.tap(x, y);

@@ -19,6 +19,7 @@ import type {
   TeamSettings,
   TeamSetting,
   PitchSettings,
+  PitchLineSettings,
   PitchView,
   PitchProjection,
   PlayerOrientationSettings,
@@ -30,6 +31,9 @@ import type {
 import {
   DEFAULT_PITCH_CONFIG,
   DEFAULT_PITCH_SETTINGS,
+  DEFAULT_LINE_SETTINGS,
+  PLAIN_PITCH_LINES,
+  isPlainPitchLines,
   DEFAULT_TEAM_SETTINGS,
   DEFAULT_PLAYER_ORIENTATION_SETTINGS,
   DEFAULT_PLAYER_DEFAULTS,
@@ -159,6 +163,8 @@ export interface DocumentSlice {
 
   // PR-ARROW-NUMBER: Auto-Numbering mode
   isAutoNumbering: boolean;
+  /** Line visibility saved when entering Blank Pitch, restored when leaving it. */
+  plainPitchLinesBackup: PitchLineSettings | null;
 
   // Document actions
   saveDocument: () => void;
@@ -189,6 +195,7 @@ export interface DocumentSlice {
   applyPitchBoard: (board: {
     view: PitchView;
     projection: PitchProjection;
+    lines?: PitchLineSettings;
   }) => void;
   getPitchSettings: () => PitchSettings | undefined;
 
@@ -293,6 +300,7 @@ export const createDocumentSlice: StateCreator<
     changeSeq: 0,
     guestImportSeq: local?.untouched ? 0 : null,
     isAutoNumbering: false,
+    plainPitchLinesBackup: null,
 
     saveDocument: () => {
       const { document, elements, currentStepIndex } = get();
@@ -326,6 +334,7 @@ export const createDocumentSlice: StateCreator<
         selectedIds: [],
         history: [{ elements, selectedIds: [] }],
         historyIndex: 0,
+        plainPitchLinesBackup: null,
       });
       return true;
     },
@@ -356,6 +365,7 @@ export const createDocumentSlice: StateCreator<
         history: [{ elements, selectedIds: [] }],
         historyIndex: 0,
         currentStepIndex: 0,
+        plainPitchLinesBackup: null,
       });
       get().markDirty();
       return true;
@@ -373,6 +383,7 @@ export const createDocumentSlice: StateCreator<
         historyIndex: 0,
         cloudProjectId: null,
         currentStepIndex: 0,
+        plainPitchLinesBackup: null,
       });
       persistCloudProjectId(null, doc.createdAt);
       // Reset tutorial for new empty board
@@ -508,8 +519,8 @@ export const createDocumentSlice: StateCreator<
             // Default orientation 0 (north) must be explicitly rotated so cones align after pitch flip.
             if (el.type === "player") {
               const currentOrientation = (el as any).orientation ?? 0;
-              next.orientation =
-                (((currentOrientation + rotationDelta) % 360) + 360) % 360;
+              // Screen Y grows down, so (x,y) → (-y,x) adds 90° to a clockwise bearing.
+              next.orientation = (currentOrientation - rotationDelta + 360) % 360;
               // Turning the pitch is not the coach turning the player.
               next.directionSet = hasSetDirection(el);
             } else if (
@@ -623,7 +634,7 @@ export const createDocumentSlice: StateCreator<
 
         // Transform ALL steps to maintain consistency
         const { currentStepIndex } = get();
-        newSteps = document.steps.map((step) => ({
+        newSteps = withCurrentStepElements(document.steps, currentStepIndex, elements).map((step) => ({
           ...step,
           elements: step.elements.map(transformBoardElement),
         }));
@@ -649,12 +660,32 @@ export const createDocumentSlice: StateCreator<
     },
 
     applyPitchBoard: (board) => {
-      const { document } = get();
+      const { document, plainPitchLinesBackup } = get();
       const currentSettings = document.pitchSettings ?? DEFAULT_PITCH_SETTINGS;
+      const currentLines = currentSettings.lines ?? DEFAULT_LINE_SETTINGS;
+      const enteringPlain = board.view === 'plain';
+      const leavingPlain = currentSettings.view === 'plain' || isPlainPitchLines(currentLines);
+      let nextBackup = plainPitchLinesBackup;
+      let nextLines = currentLines;
+
+      if (enteringPlain) {
+        // Keep the user's own line settings for when they leave Blank Pitch.
+        if (currentSettings.view !== 'plain' && !isPlainPitchLines(currentLines)) {
+          nextBackup = structuredClone(currentLines);
+        }
+        nextLines = board.lines ?? PLAIN_PITCH_LINES;
+      } else if (leavingPlain) {
+        nextLines = plainPitchLinesBackup ?? DEFAULT_LINE_SETTINGS;
+        nextBackup = null;
+      } else if (board.lines) {
+        nextLines = board.lines;
+      }
+
       const updatedPitchSettings: PitchSettings = {
         ...currentSettings,
         view: board.view,
         projection: board.projection,
+        lines: nextLines,
         // orientation is intentionally preserved — boards react to pion/poziom.
       };
       // Reset the drawing on every step — switching board clears the canvas.
@@ -665,6 +696,7 @@ export const createDocumentSlice: StateCreator<
       set({
         elements: [],
         selectedIds: [],
+        plainPitchLinesBackup: nextBackup,
         document: {
           ...document,
           steps: newSteps,
@@ -885,6 +917,7 @@ export const createDocumentSlice: StateCreator<
           historyIndex: 0,
           currentStepIndex: 0,
           isDirty: false,
+          plainPitchLinesBackup: null,
         });
         persistCloudProjectId(projectId, doc.createdAt);
         // Keep the local copy in sync with the opened project so a reload

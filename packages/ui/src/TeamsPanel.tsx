@@ -163,7 +163,7 @@ function TeamSection({
       />
       <ColorField
         label={t('teamsPanel.goalkeeperColor')}
-        value={settings.goalkeeperColor ?? '#fbbf24'}
+        value={settings.goalkeeperColor ?? DEFAULT_TEAM_SETTINGS[teamKey]?.goalkeeperColor ?? '#fbbf24'}
         onChange={(goalkeeperColor) => onUpdate({ goalkeeperColor })}
         testId={`team-${teamKey}-goalkeeper`}
       />

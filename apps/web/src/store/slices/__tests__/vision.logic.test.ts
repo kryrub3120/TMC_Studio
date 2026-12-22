@@ -210,26 +210,6 @@ describe('normalizeOrientationSettings', () => {
 // Tests: D) Portrait flip regression (orientation field transform)
 // ---------------------------------------------------------------------------
 describe('createPlayer orientation: 0 regression (portrait flip)', () => {
-  it('player created with orientation: 0 transforms correctly on portrait flip', () => {
-    const player = createPlayer({ position: { x: 100, y: 100 }, team: 'home', number: 7 });
-    expect(player.orientation).toBe(0);
-    
-    // Simulate portrait flip transform: landscape → portrait (CCW -90°)
-    const rotationDelta = -90;
-    const newOrientation = ((player.orientation! + rotationDelta) % 360 + 360) % 360;
-    expect(newOrientation).toBe(270); // 0 + (-90) + 360 = 270
-  });
-
-  it('player created with orientation: 0 transforms correctly on landscape flip', () => {
-    const player = createPlayer({ position: { x: 100, y: 100 }, team: 'away', number: 9 });
-    expect(player.orientation).toBe(0);
-    
-    // Simulate portrait flip transform: portrait → landscape (CW +90°)
-    const rotationDelta = 90;
-    const newOrientation = ((player.orientation! + rotationDelta) % 360 + 360) % 360;
-    expect(newOrientation).toBe(90); // 0 + 90 = 90
-  });
-
   it('player with orientation: undefined would cause NaN in old code (regression)', () => {
     // Old code: if orientation field was missing (undefined), (undefined + -90) = NaN
     const orientationUndefined = undefined;

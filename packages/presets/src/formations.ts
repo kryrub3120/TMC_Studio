@@ -8,6 +8,11 @@
  * 
  * - Home team: GK on LEFT (x=5%), attack at midfield (~45%)
  * - Away team: GK on RIGHT (x=95%), attack at midfield (~55%)
+ *
+ * Left/right roles are named from the team's own attack direction:
+ * - Home attacks to the right, so its left side is the TOP touchline (low Y).
+ * - Away attacks to the left, so its left side is the BOTTOM touchline (high Y).
+ * That is why the away team is rotated 180° (X and Y mirrored), not only X-mirrored.
  */
 
 export interface FormationPosition {
@@ -26,14 +31,15 @@ export interface Formation {
   name: string;
   /** Short name like "4-3-3" */
   shortName: string;
-  /** 11 player positions - for HOME team (left half, GK on left) */
+  /** 11 player positions - for HOME team (left half, GK on left, attacking right) */
   positions: FormationPosition[];
 }
 
 /**
  * All available formations
- * Positions are for HOME TEAM (GK on left side, attack toward center)
- * For AWAY team, X positions are mirrored (100 - x) so GK is on right
+ * Positions are for HOME TEAM (GK on left side, attacking right)
+ * For AWAY team, positions are rotated 180° (100 - x, 100 - y) so GK is on right
+ * and left/right roles follow the away team's leftward attack direction.
  */
 export const formations: Formation[] = [
   {
@@ -182,7 +188,7 @@ export function getFormationIds(): string[] {
  * @param pitchWidth - Actual pitch width in pixels (inner pitch, not including padding)
  * @param pitchHeight - Actual pitch height in pixels (inner pitch, not including padding)
  * @param padding - Pitch padding in pixels
- * @param mirror - If true, mirror X positions (for Away team: GK on right)
+ * @param mirror - If true, rotate 180° (for Away team: GK on right, roles keep their own left/right)
  * @param orientation - Pitch orientation ('landscape' or 'portrait')
  */
 export function getAbsolutePositions(
@@ -194,9 +200,11 @@ export function getAbsolutePositions(
   orientation: 'landscape' | 'portrait' = 'landscape'
 ): Array<{ x: number; y: number; role: string; number: number }> {
   return formation.positions.map((pos) => {
-    // Mirror X for away team: x=4% becomes x=96%, x=46% becomes x=54%
+    // Rotate 180° for away team: x=4% becomes x=96%, x=46% becomes x=54%.
+    // Y must turn too because away attacks the opposite way: y=15% (home left)
+    // becomes y=85% (away left, bottom touchline).
     let xPercent = mirror ? (100 - pos.x) : pos.x;
-    let yPercent = pos.y;
+    let yPercent = mirror ? (100 - pos.y) : pos.y;
     
     // For portrait orientation, rotate the formation:
     // - What was horizontal (goal-to-goal) becomes vertical (top-to-bottom)

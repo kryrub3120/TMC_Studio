@@ -3,6 +3,7 @@
  * Pure composition - orchestrates all board-related sections
  */
 
+import { selectPitchBoard } from './selectPitchBoard';
 import { useRef, useEffect, useState } from 'react';
 import {
   RightInspector, 
@@ -22,12 +23,11 @@ import {
 } from '@tmc/ui';
 import type { TutorialStep } from '@tmc/ui';
 import type { PitchBoardPreset, TextElement } from '@tmc/core';
-import { getPitchBoardId, DEFAULT_PITCH_SETTINGS, FREE_SQUAD_LIMIT, PREMIUM_SQUAD_PER_TEAM_LIMIT, isTextElement } from '@tmc/core';
+import { getPitchBoardId, DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, FREE_SQUAD_LIMIT, PREMIUM_SQUAD_PER_TEAM_LIMIT, isTextElement } from '@tmc/core';
 import { getCanvasContextMenuItems, getContextMenuHeader } from '../../utils/canvasContextMenu';
 import { ANIMATION_ENABLED, QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { useBoardStore } from '../../store';
 import { ShowHost } from '../../stage/ShowHost';
-import { useUIStore } from '../../store/useUIStore';
 import { setThumbnailGenerator } from '../../store/slices/documentSlice';
 
 import { BoardTopBarSection } from './BoardTopBarSection';
@@ -40,6 +40,7 @@ import { useBoardPageHandlers } from './useBoardPageHandlers';
 import { useDragTrail } from '../../hooks/useDragTrail';
 import { subscribeToProgress, usePlaybackStore } from '../../store/usePlaybackStore';
 import { useAnimationPlayback, useStageEventHandlers, useContextMenuHandler } from './useBoardPageEffects';
+import { FocusSettings } from './FocusSettings';
 import { hasAutoFacing } from '../../utils/autoFacing';
 import { useViewportSync } from '../../hooks/useViewportSync';
 import { hasCoarsePointer, shouldShowTutorial } from './tutorialVisibility';
@@ -80,21 +81,7 @@ export function BoardPage(props: BoardPageProps) {
   // Board (pitch) selection from the TopBar dropdown. Switching a board resets
   // the drawing — confirm first, but only when there are elements to lose.
   const activeBoardId = getPitchBoardId(state.pitchSettings ?? DEFAULT_PITCH_SETTINGS);
-  const handleSelectBoard = (board: PitchBoardPreset) => {
-    const store = useBoardStore.getState();
-    const apply = () => store.applyPitchBoard({ view: board.view, projection: board.projection });
-    if (store.elements.length > 0 && activeBoardId !== board.id) {
-      useUIStore.getState().showConfirmModal({
-        title: t('pitchPanel.boardResetTitle'),
-        description: t('pitchPanel.boardResetDesc'),
-        confirmLabel: t('pitchPanel.boardResetConfirm'),
-        danger: true,
-        onConfirm: () => { apply(); useUIStore.getState().closeConfirmModal(); },
-      });
-    } else {
-      apply();
-    }
-  };
+  const handleSelectBoard = (board: PitchBoardPreset) => selectPitchBoard(board, t);
 
   // ─── First element celebration ─────────────────────────────────────
   const [showCelebration, setShowCelebration] = useState(false);
@@ -430,7 +417,7 @@ export function BoardPage(props: BoardPageProps) {
             zoom={state.effectiveZoom}
             pitchConfig={state.pitchConfig}
             pitchSettings={state.pitchSettings}
-            teamSettings={state.teamSettings ?? { home: { primaryColor: '#3b82f6', secondaryColor: '#1e40af', name: 'Home' }, away: { primaryColor: '#ef4444', secondaryColor: '#b91c1c', name: 'Away' } }}
+            teamSettings={state.teamSettings ?? DEFAULT_TEAM_SETTINGS}
             playerOrientationSettings={state.playerOrientationSettings}
             gridVisible={state.gridVisible}
             layerVisibility={state.layerVisibility}
@@ -760,6 +747,8 @@ export function BoardPage(props: BoardPageProps) {
       {/* Toast */}
       <ToastHint message={state.activeToast?.message ?? null} />
 
+      {touchFocus && !state.isPrintMode && <FocusSettings pitchSettings={state.pitchSettings}
+        onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard} />}
       {/* Focus Mode Exit */}
       <FocusModeExitBar
         focusMode={state.focusMode}

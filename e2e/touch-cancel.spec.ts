@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { boardOrigin, boardScale } from "./board-touch-helpers";
 import type { CDPSession } from "@playwright/test";
 import {
   openBoard,
@@ -72,12 +73,12 @@ async function openTransform(page: Page, userId: string) {
   await expect(board).not.toHaveAttribute("data-pan-x", "0.00");
   await clearBoard(page);
   const box = (await board.boundingBox())!;
-  const x = Math.round(box.x + box.width * 0.23);
-  const y = Math.round(box.y + box.height / 2);
+  const tapX = Math.round(box.x + box.width * 0.23);
+  const tapY = Math.round(box.y + box.height / 2);
 
   // Place a home player and wait until Konva has painted its hit region.
-  await page.touchscreen.tap(x, y);
-  await page.touchscreen.tap(x, y);
+  await page.touchscreen.tap(tapX, tapY);
+  await page.touchscreen.tap(tapX, tapY);
   await page.getByTestId("touch-home").tap({ timeout: 3000 });
   await expect(board).toHaveAttribute("data-element-count", "1");
   await expect(board).toHaveAttribute("data-home-player-count", "1");
@@ -94,7 +95,12 @@ async function openTransform(page: Page, userId: string) {
   });
   const savedBefore = await savedPlayerSnapshot(page, userId);
 
-  // Open the Scale & rotate panel for the selected player.
+  // The canvas can refit during autosave. Tap the saved player in the current viewport.
+  if (!savedBefore?.position) throw new Error("Missing saved player position");
+  const origin = await boardOrigin(page);
+  const scale = await boardScale(page);
+  const x = Math.round(origin.x + savedBefore.position.x * scale);
+  const y = Math.round(origin.y + savedBefore.position.y * scale);
   await page.touchscreen.tap(x, y);
   await expect(board).toHaveAttribute("data-selected-count", "1");
   await page.getByTestId("touch-scale").tap({ timeout: 3000 });

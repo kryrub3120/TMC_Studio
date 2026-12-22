@@ -3,7 +3,7 @@
  */
 
 import type { PitchSettings, PitchTheme, PitchBoardPreset } from '@tmc/core';
-import { PITCH_THEMES, DEFAULT_LINE_SETTINGS, PLAIN_PITCH_LINES, PITCH_BOARDS, getPitchBoardId } from '@tmc/core';
+import { PITCH_THEMES, DEFAULT_LINE_SETTINGS, PLAIN_PITCH_LINES, PITCH_BOARDS, getPitchBoardId, isPlainPitchLines } from '@tmc/core';
 import { useTranslation } from './i18n.js';
 
 export interface PitchPanelProps {
@@ -46,6 +46,12 @@ function BoardThumb({ id }: { id: string }) {
           <rect x="9" y="3" width="30" height="16" {...common} />
           <rect x="18" y="3" width="12" height="7" {...common} />
           <path d="M21 19 a5 5 0 0 0 6 0" {...common} />
+        </svg>
+      );
+    case 'plain':
+      return (
+        <svg viewBox="0 0 48 32" className="w-full h-full">
+          <rect x="3" y="4" width="42" height="24" rx="2" fill="currentColor" fillOpacity="0.18" />
         </svg>
       );
     case 'full':
@@ -166,7 +172,18 @@ export function PitchPanel({
     if (onSelectBoard) {
       onSelectBoard(board);
     } else {
-      onUpdatePitch({ view: board.view, projection: board.projection });
+      const lines =
+        board.lines ??
+        (board.view === 'plain'
+          ? PLAIN_PITCH_LINES
+          : pitchSettings.view === 'plain'
+            ? DEFAULT_LINE_SETTINGS
+            : undefined);
+      onUpdatePitch({
+        view: board.view,
+        projection: board.projection,
+        ...(lines ? { lines } : {}),
+      });
     }
   };
   const handleThemeSelect = (theme: PitchTheme) => {
@@ -182,12 +199,15 @@ export function PitchPanel({
 
   // Check if all lines are hidden
   const lines = pitchSettings.lines ?? DEFAULT_LINE_SETTINGS;
-  const allLinesHidden = Object.values(lines).every(value => value === false);
+  const allLinesHidden = isPlainPitchLines(lines);
 
   const handleWithoutLinesToggle = () => {
     if (allLinesHidden) {
       // Turn lines ON
-      onUpdatePitch({ lines: DEFAULT_LINE_SETTINGS });
+      onUpdatePitch({
+        lines: DEFAULT_LINE_SETTINGS,
+        ...(pitchSettings.view === 'plain' ? { view: 'full' as const } : {}),
+      });
     } else {
       // Turn lines OFF
       onUpdatePitch({ lines: PLAIN_PITCH_LINES });
@@ -203,7 +223,7 @@ export function PitchPanel({
       {/* Board view selector */}
       <div className="space-y-2">
         <label className="block text-xs text-muted">{t('pitchPanel.boardView')}</label>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {PITCH_BOARDS.map((board) => (
             <BoardButton
               key={board.id}
