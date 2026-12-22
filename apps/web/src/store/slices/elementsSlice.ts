@@ -542,13 +542,14 @@ export const createElementsSlice: StateCreator<
     const { elements, document, currentStepIndex, isElementLocked } = get();
     if (isElementLocked(id)) return;
     const previous = QUICK_ANIMATION_ENABLED && currentStepIndex > 0 ? document.steps[currentStepIndex - 1]?.elements : undefined;
-    set({
-      elements: applyElementDrag(elements, previous, id, position, trail, {
-        gridSize: getGridSize(),
-        snap: getSnapEnabled(),
-        isLocked: isElementLocked,
-      }),
+    const moved = applyElementDrag(elements, previous, id, position, trail, {
+      gridSize: getGridSize(),
+      snap: getSnapEnabled(),
+      isLocked: isElementLocked,
     });
+    const dragged = moved.find((element) => element.id === id);
+    // A run that bends is selected, so its handles are ready to correct it.
+    set({ elements: moved, ...(dragged && 'motionPath' in dragged && dragged.motionPath ? { selectedIds: [id] } : {}) });
     get().pushHistory();
   },
 

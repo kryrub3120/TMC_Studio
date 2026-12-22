@@ -128,8 +128,8 @@ test('a run keeps its corner, follows its handle and can be made straight', asyn
   await expect.poll(async () => Math.abs((await lowest()) - start.y - 90 / scale), { timeout: 15_000 }).toBeLessThan(12);
   const end = (await run()).position;
 
-  await page.touchscreen.tap(from.x + 240, from.y);
   await expect(page.getByTestId('touch-straighten')).toBeVisible();
+
   // Dragging the corner moves only the way, never the player.
   await move([corner, { x: corner.x, y: corner.y + 70 }]);
   await expect.poll(async () => Math.abs((await lowest()) - start.y - 160 / scale), { timeout: 15_000 }).toBeLessThan(14);
