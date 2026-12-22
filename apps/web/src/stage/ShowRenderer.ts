@@ -40,6 +40,7 @@ import {
   type PassMotion,
 } from '../hooks/useAnimationInterpolation';
 import { easeInOutCubic } from '../hooks/useAnimationPlayback';
+import { bodyOutline } from './bodyOutline';
 import { bestTilt, createCamera, isTurned, type Camera, type Frame, type ScreenPoint } from './camera';
 import { drawMark } from './drawMark';
 import { fillTall, frameOf, hullOf } from './framing';
@@ -98,15 +99,6 @@ export function shade(color: string, amount: number): string {
     return Math.round(value + (target - value) * Math.abs(amount));
   };
   return `rgb(${channel(0)},${channel(2)},${channel(4)})`;
-}
-
-function bodyOutline(shape: PlayerElement['shape']): readonly (readonly [number, number])[] | null {
-  switch (shape) {
-    case 'square': return [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-    case 'triangle': return [[0, 1.11], [0.96, -0.56], [-0.96, -0.56]];
-    case 'diamond': return [[0, 1], [1, 0], [0, -1], [-1, 0]];
-    default: return null;
-  }
 }
 
 export class ShowRenderer {
@@ -541,7 +533,7 @@ export class ShowRenderer {
     const radius = Math.max((player.radius ?? PLAYER_RADIUS) * PLAYER_SIZE * at.scale, 8);
     const thickness = radius * 0.62 * Math.sin(tilt);
     const { orientation } = this.show;
-    const outline = bodyOutline(player.shape);
+    const outline = bodyOutline(player.shape, facing, look);
     const body = (lift: number, grow = 0) => {
       const r = radius + grow;
       ctx.beginPath();

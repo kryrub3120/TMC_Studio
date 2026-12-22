@@ -166,6 +166,11 @@ export function playerColors(player: PlayerElement, teamSettings?: TeamSettings)
   return player.textColor ? { ...colors, text: player.textColor } : colors;
 }
 
+/** How far below the centre a triangle turned by `facing` reaches (0 = apex up). */
+export function triangleBottom(radius: number, facing: number): number {
+  return Math.max(...[0, 120, 240].map((corner) => -Math.cos(((facing + corner) * Math.PI) / 180))) * radius;
+}
+
 const PLAYER_RADIUS = 18;
 const SELECTED_STROKE_WIDTH = 3;
 const NORMAL_STROKE_WIDTH = 2;
@@ -543,7 +548,12 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
     }
 
     if (player.shape === 'triangle') {
-      return <RegularPolygon x={0} y={0} sides={3} radius={r + 2} {...common} />;
+      // The apex is the front of the player, so it turns with the body.
+      return (
+        <Group name={FACING_NODE} rotation={facingKonva}>
+          <RegularPolygon x={0} y={0} sides={3} radius={r + 2} rotation={90} {...common} />
+        </Group>
+      );
     }
 
     if (player.shape === 'diamond') {
@@ -643,7 +653,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
         );
         const textX = -pillW / 2 + LBL_PAD_X;
 
-        const shapeBottom = player.shape === 'triangle' ? (r + 2) / 2 : r;
+        const shapeBottom = player.shape === 'triangle' ? triangleBottom(r + 2, facingDeg) : r;
 
         return (
           <Group y={shapeBottom + 4} listening={false}>

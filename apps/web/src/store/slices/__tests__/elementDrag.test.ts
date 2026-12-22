@@ -38,13 +38,25 @@ describe('applyElementDrag', () => {
     expect(get(applyElementDrag(near, near, 'a', { x: 300, y: 100 }, [], locked), 'ball').position.x).toBe(105);
   });
 
-  it('keeps the curve when the end is only corrected, drops it for a new destination', () => {
+  it('keeps the curve when the end is only corrected', () => {
     const before = [player('a', 100, 100)];
     const ran = applyElementDrag(before, before, 'a', { x: 300, y: 100 }, arc, options);
     const corrected = applyElementDrag(ran, before, 'a', { x: 310, y: 95 }, [], options);
     expect(get(corrected, 'a').motionPath).toEqual(get(ran, 'a').motionPath);
-    const moved = applyElementDrag(ran, before, 'a', { x: 100, y: 400 }, arc, options);
-    expect(get(moved, 'a').motionPath).toBeUndefined();
+  });
+
+  it('a run drawn again has the new shape, from where the player was in the previous step', () => {
+    const before = [player('a', 100, 100)];
+    const ran = applyElementDrag(before, before, 'a', { x: 300, y: 100 }, arc, options);
+    const line = Array.from({ length: 30 }, (_, i) => ({ x: 300 - i * 6, y: 100 + i * 10 }));
+    const straight = applyElementDrag(ran, before, 'a', { x: 120, y: 400 }, line, options);
+    expect(get(straight, 'a').motionPath).toBeUndefined();
+
+    const zigzag = Array.from({ length: 60 }, (_, i) => ({ x: 300 + i * 4, y: 100 + 50 * Math.abs(((i / 15) % 2) - 1) - 50 }));
+    const again = get(applyElementDrag(ran, before, 'a', { x: 540, y: 100 }, zigzag, options), 'a').motionPath!;
+    expect(again.length).toBeGreaterThan(2);
+    // The run starts at the previous step, not at the end of the first try.
+    expect(Math.min(...again.map((p) => p.x))).toBeLessThan(300);
   });
 
   it('does not touch the elements it was given', () => {

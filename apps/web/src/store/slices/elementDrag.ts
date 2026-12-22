@@ -11,6 +11,7 @@ import {
   isPlayerElement,
   moveElement,
   motionPathFromTrail,
+  moveTrail,
   type BoardElement,
   type PlayerElement,
   type Position,
@@ -79,7 +80,8 @@ export function applyElementDrag(
   const path = correction
     ? dragged.motionPath
     : alreadyMoved
-      ? undefined // A new destination: run straight there.
+      // A new destination: the shape drawn now, from where the player was before.
+      ? motionPathFromTrail(before.position, moveTrail(trail, dragged.position, before.position, moved.position), moved.position)
       : motionPathFromTrail(before.position, trail, moved.position);
   const result = new Map([[id, withPath(moved, path)]]);
 

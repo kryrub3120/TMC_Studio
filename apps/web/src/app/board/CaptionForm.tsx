@@ -25,7 +25,8 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
   const form = useRef<HTMLFormElement>(null);
   const text = useRef<HTMLDivElement>(null);
   const closed = useRef(false);
-  useImperativeHandle(ref, () => ({ focus: () => text.current?.focus() }), []);
+  // The field is at the top, so the browser need not move the page to show it.
+  useImperativeHandle(ref, () => ({ focus: () => text.current?.focus({ preventScroll: true }) }), []);
 
   // The browser owns the text from here on; React must not render it again.
   useLayoutEffect(() => {
