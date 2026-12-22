@@ -10,7 +10,7 @@ import { useBoardStore } from '../../store';
 import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useUIStore } from '../../store/useUIStore';
 import { CaptionForm } from './CaptionForm';
-import { openCaptionEditor } from './captionEditor';
+import { openCaptionEditor, stepCaption } from './captionEditor';
 import { confirmRemoveMove } from './removeMove';
 import { nextOutlineColor, useEffectPanel } from './effectPanel';
 import { teamOf } from './pickPlayer';
@@ -77,6 +77,20 @@ export function EffectsButton() {
   );
 }
 
+/** The caption of this step as the show will write it; a tap changes it. */
+export function StepTitle() {
+  const { t } = useTranslation();
+  const name = useBoardStore((s) => s.document.steps[s.currentStepIndex]?.name);
+  const style = useBoardStore((s) => s.document.captionStyle);
+  if (isDefaultStepName(name)) return null;
+  return (
+    <button type="button" className="coach-title" data-testid="step-title" data-align={style?.align} style={{ color: style?.color }} title={t('motionBar.nameStep')}
+      onClick={() => { useUIStore.getState().pause(); stepCaption.edit?.(); }}>
+      {name}
+    </button>
+  );
+}
+
 export function MotionBar({ dismissTools, center, effectsOnly = false }: {
   dismissTools: () => void;
   /** The middle of what is on the screen, on the board. */
@@ -109,6 +123,10 @@ export function MotionBar({ dismissTools, center, effectsOnly = false }: {
   const [draft, setDraft] = useState<string | null>(null);
   const captionInput = useRef<{ focus: () => void }>(null);
   const editCaption = () => openCaptionEditor(() => setDraft(caption), captionInput);
+  useEffect(() => {
+    stepCaption.edit = editCaption;
+    return () => { stepCaption.edit = null; };
+  });
   const saveCaption = (text: string) => {
     if (text !== caption) board.renameStep(index, text);
     setDraft(null);
@@ -153,8 +171,9 @@ export function MotionBar({ dismissTools, center, effectsOnly = false }: {
       <div className="coach-steps">
         {steps.map((step, i) => (
           <button type="button" key={step.id} ref={i === index ? active : undefined} aria-pressed={i === index}
-            data-testid={'motion-step-' + i} onClick={stopAnd(() => board.goToStep(i))}
-            aria-label={t('bottomSteps.defaultName', { number: i + 1 })}>
+            data-testid={'motion-step-' + i} onClick={stopAnd(() => (i === index ? editCaption() : board.goToStep(i)))}
+            title={i === index ? t('motionBar.nameStep') : undefined}
+            aria-label={t('bottomSteps.defaultName', { number: i + 1 }) + (isDefaultStepName(step.name) ? '' : ': ' + step.name)}>
             {i + 1}
           </button>
         ))}

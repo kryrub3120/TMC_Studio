@@ -1,6 +1,10 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { isDefaultStepName } from '@tmc/core';
 import { PitchPanel, useTranslation, type PitchPanelProps } from '@tmc/ui';
 import { PitchQuick } from './PitchQuick';
+import { CaptionForm } from './CaptionForm';
+import { openCaptionEditor, stepCaption } from './captionEditor';
+import { ViewSwitch } from './ViewSwitch';
 import { confirmRemoveMove } from './removeMove';
 import { useBoardStore } from '../../store';
 import { usePlaybackStore } from '../../store/usePlaybackStore';
@@ -10,6 +14,8 @@ import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 type SaveState = 'saved' | 'saving' | 'unsaved' | 'offline';
 type Props = PitchPanelProps & Required<Pick<PitchPanelProps, 'onSelectBoard'>> & {
   onNewAnimation?: () => void;
+  onRename: (name: string) => void;
+  onOpenProjects: () => void;
   saveState: SaveState;
 };
 
@@ -17,12 +23,54 @@ const DOTS: Record<SaveState, string> = {
   saved: 'bg-emerald-300', saving: 'bg-sky-300 motion-safe:animate-pulse', unsaved: 'bg-amber-300', offline: 'bg-rose-400',
 };
 
-export function FocusSettings({ onNewAnimation, saveState, ...props }: Props) {
+const MAX_NAME = 80;
+
+/** Name of the file and whether it is saved, behind the save status. */
+function FilePanel({ saveState, onRename, onOpenProjects, onClose }: Pick<Props, 'saveState' | 'onRename' | 'onOpenProjects'> & { onClose: () => void }) {
+  const { t } = useTranslation();
+  const name = useBoardStore(s => s.document.name);
+  const [naming, setNaming] = useState(false);
+  const input = useRef<{ focus: () => void }>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onDown = (event: PointerEvent) => {
+      const target = event.target as Element;
+      // The status that opened the panel closes it by itself.
+      if (!panel.current?.contains(target) && !target.closest('[data-testid="focus-save"]')) onClose();
+    };
+    if (!naming) document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  }, [naming, onClose]);
+  if (naming) {
+    return (
+      <CaptionForm ref={input} caption={name} maxLength={MAX_NAME} plain hint={t('focusSettings.fileName')}
+        onSave={value => { if (value && value !== name) onRename(value); onClose(); }} onCancel={onClose} />
+    );
+  }
+  return (
+    <div ref={panel} className="coach-file" role="group" aria-label={t('focusSettings.file')} data-testid="focus-file" data-touch-layer="">
+      <button type="button" data-testid="focus-rename" onClick={() => openCaptionEditor(() => setNaming(true), input)}>
+        <small>{t('focusSettings.fileName')}</small>
+        <strong>{name}</strong>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 20h4L20.5 7.5l-4-4L4 16z" />
+        </svg>
+      </button>
+      <p><span className={`h-2 w-2 shrink-0 rounded-full ${DOTS[saveState]}`} aria-hidden="true" />{t(`focusSettings.${saveState}`)}</p>
+      <button type="button" data-testid="focus-projects" onClick={() => { onClose(); onOpenProjects(); }}>{t('focusSettings.projects')}</button>
+    </div>
+  );
+}
+
+export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveState, ...props }: Props) {
   const { t, language } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<'pitch' | 'motion'>('pitch');
   const [quick, setQuick] = useState(false);
   const closeQuick = useCallback(() => setQuick(false), []);
+  const [file, setFile] = useState(false);
+  const closeFile = useCallback(() => setFile(false), []);
+  const fileName = useBoardStore(s => s.document.name);
   const index = useBoardStore(s => s.currentStepIndex);
   const steps = useBoardStore(s => s.document.steps);
   const follow = useBoardStore(s => !!s.document.playerOrientationSettings?.followBall);
@@ -90,12 +138,22 @@ export function FocusSettings({ onNewAnimation, saveState, ...props }: Props) {
             </svg>
           </button>
         )}
-        <span className="flex h-11 items-center gap-2 px-3 text-xs font-medium text-slate-300" role="status"
-          data-testid="focus-save" data-status={saveState} title={t(`topbar.${saveState}`)}>
+        <button type="button" className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 text-xs font-medium text-slate-300 active:bg-white/20"
+          data-testid="focus-save" data-status={saveState} title={t('focusSettings.file')} aria-expanded={file}
+          onClick={() => { ui.pause(); setQuick(false); setFile(!file); }}>
           <span className={`h-2 w-2 shrink-0 rounded-full ${DOTS[saveState]}`} aria-hidden="true" />
-          <span className="max-md:sr-only">{t(`topbar.${saveState}`)}</span>
-        </span>
+          <span className="max-w-[170px] truncate text-sm font-semibold text-slate-50 max-[1159px]:hidden">{fileName}</span>
+          <span className="max-md:sr-only" role="status">{t(`topbar.${saveState}`)}</span>
+        </button>
       </div>
+      {QUICK_ANIMATION_ENABLED && <ViewSwitch className="in-focus" />}
+      {file && <FilePanel saveState={saveState} onRename={onRename} onOpenProjects={onOpenProjects} onClose={closeFile} />}
+      <button type="button" className="coach-pill coach-rotate" data-testid="focus-rotate" aria-label={t('focusSettings.rotate')}
+        title={t('focusSettings.rotate')} onClick={() => { ui.pause(); props.onRotatePitch?.(); }}>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="12" height="9" rx="1.5" /><path d="M8 6h6a6 6 0 0 1 6 6v2m0 0l-3-3m3 3l3-3" />
+        </svg>
+      </button>
       {quick && <PitchQuick pitchSettings={props.pitchSettings} onRotatePitch={props.onRotatePitch}
         onSelectBoard={props.onSelectBoard} onClose={closeQuick} onMore={() => { closeQuick(); openDialog('pitch'); }} />}
       <dialog ref={dialog} aria-label={t(`focusSettings.${tab}`)} data-testid="focus-dialog"
@@ -107,7 +165,20 @@ export function FocusSettings({ onNewAnimation, saveState, ...props }: Props) {
         </div>
         {tab === 'pitch' ? <PitchPanel {...props} onSelectBoard={preset => { close(); props.onSelectBoard(preset); }} /> :
           <div className="grid gap-3 p-4 text-sm [&_button]:rounded-xl [&_button]:bg-surface2 [&_button]:px-2 [&_button[aria-pressed=true]]:bg-emerald-300 [&_button[aria-pressed=true]]:text-slate-950">
-            <strong>{t('bottomSteps.counter', { current: index + 1, total: steps.length })}</strong>
+            <div className="flex items-center gap-2">
+              <button type="button" className="w-14 text-xl disabled:opacity-40" data-testid="motion-previous" disabled={index === 0}
+                aria-label={t('focusSettings.previous')} onClick={() => { ui.pause(); board.goToStep(index - 1); }}>‹</button>
+              <strong className="flex-1 text-center text-base tabular-nums" aria-live="polite" data-testid="motion-counter">
+                {t('bottomSteps.counter', { current: index + 1, total: steps.length })}
+              </strong>
+              <button type="button" className="w-14 text-xl disabled:opacity-40" data-testid="motion-next" disabled={index === steps.length - 1}
+                aria-label={t('focusSettings.next')} onClick={() => { ui.pause(); board.goToStep(index + 1); }}>›</button>
+            </div>
+            <button type="button" className="flex items-center justify-between gap-3 !px-4 text-left" data-testid="motion-name"
+              onClick={() => { close(); stepCaption.edit?.(); }}>
+              <span className="text-muted">{t('motionBar.nameStep')}</span>
+              <strong className="truncate">{isDefaultStepName(steps[index]?.name) ? '+' : steps[index].name}</strong>
+            </button>
             <button type="button" data-testid="motion-picture" onClick={savePicture}>{t('show.picture')}</button>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={() => { board.duplicateStep(index); close(); }}>{t('bottomSteps.duplicate')}</button>

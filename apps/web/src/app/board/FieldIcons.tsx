@@ -7,6 +7,9 @@ export type FieldIconName =
   | "zone"
   | "ellipse"
   | "pass"
+  | "run"
+  | "shoot"
+  | "dribble"
   | "draw"
   | "text"
   | "cone"
@@ -16,7 +19,8 @@ export type FieldIconName =
   | "ladder"
   | "hoop"
   | "hurdle"
-  | "pole";
+  | "pole"
+  | "back";
 
 // Sylwetka zawodnika wspólna dla „Swoi” i „Rywale” — rozróżnia je kolor tonu.
 const player = (
@@ -58,6 +62,19 @@ const icons: Record<FieldIconName, ReactNode> = {
     />
   ),
   pass: <path d="M4 20 20 4M10 4h10v10" />,
+  run: (
+    <>
+      <path d="M4 20 16 8" strokeDasharray="3.5 4.5" />
+      <path d="M10 4h10v10" />
+    </>
+  ),
+  shoot: (
+    <>
+      <path d="M3 18 17 7M6.5 21.5 19.5 11" />
+      <path d="M13 4.5 21 5l-1.5 8" />
+    </>
+  ),
+  dribble: <path d="M3 20q-1-5 3-4t3-4 3-3 3-4M13 4h7v7" />,
   draw: (
     <>
       <path d="M4 20h4L20.5 7.5l-4-4L4 16Z" />
@@ -99,6 +116,7 @@ const icons: Record<FieldIconName, ReactNode> = {
     </>
   ),
   hurdle: <path d="M5.5 8h13M5.5 8v12M18.5 8v12M3 20h5M16 20h5" />,
+  back: <path d="M20 12H5M11 5.5 4.5 12l6.5 6.5" />,
   pole: (
     <>
       <circle cx="12" cy="4" r="1.5" />
@@ -113,6 +131,10 @@ const icons: Record<FieldIconName, ReactNode> = {
 const tones: Partial<Record<FieldIconName, string>> = {
   home: "text-team-home-light",
   away: "text-team-away-light",
+  run: "text-orange-400",
+  shoot: "text-red-400",
+  dribble: "text-sky-400",
+  pass: "text-white",
 };
 
 export function FieldIcon({
@@ -125,8 +147,8 @@ export function FieldIcon({
   return (
     <svg
       aria-hidden="true"
-      width="18"
-      height="18"
+      width="22"
+      height="22"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

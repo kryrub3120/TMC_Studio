@@ -212,7 +212,6 @@ export function TouchTools({
     action: () => void,
     id?: string,
     name?: string,
-    icon?: FieldIconName,
   ) => (
     <button
       type="button"
@@ -222,10 +221,24 @@ export function TouchTools({
       className="inline-flex min-h-[44px] min-w-[44px] grow shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-2 active:bg-white/30"
       onClick={action}
     >
-      {icon && <FieldIcon name={icon} />}
       {label}
     </button>
   );
+  /** In the pitch menu everything has the same size, one row for one subject. */
+  const tile = (icon: FieldIconName, label: string, action: () => void, id: string, span = 3, name?: string) => (
+    <button type="button" key={id} data-testid={id} aria-label={name} onClick={action}
+      className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-2xl bg-white/10 text-xs font-semibold active:bg-white/30"
+      style={{ gridColumn: `span ${span}` }}>
+      <FieldIcon name={icon} />
+      {label}
+    </button>
+  );
+  const arrows: [ArrowType, string][] = [
+    ["pass", l[1]],
+    ["run", { pl: "Bieg", en: "Run", es: "Carrera" }[language]],
+    ["shoot", { pl: "Strzał", en: "Shot", es: "Tiro" }[language]],
+    ["dribble", { pl: "Drybling", en: "Dribble", es: "Regate" }[language]],
+  ];
   function place(action: () => void) {
     const previous = board.cursorPosition;
     board.setCursorPosition(origin);
@@ -352,7 +365,7 @@ export function TouchTools({
         ]}
       />
     );
-  const w = Math.min(width - 8, more ? 324 : 340);
+  const w = Math.min(width - 8, more ? 324 : 364);
   // Anchor the near edge to the tapped spot. Each locale wraps into its own
   // number of rows, so a fixed height can cover the player or clip actions.
   const above = y > height / 2;
@@ -365,7 +378,7 @@ export function TouchTools({
       onKeyDown={(e) => {
         if (e.key === "Escape") close();
       }}
-      className="absolute z-30 flex flex-wrap gap-1 overflow-auto rounded-[28px] bg-slate-950 p-2 text-sm text-white shadow-xl"
+      className={`absolute z-30 gap-1.5 overflow-auto rounded-[26px] bg-slate-950 p-2 text-sm text-white shadow-xl ${player ? "flex flex-wrap" : "grid grid-cols-12"}`}
       style={{
         width: w,
         maxHeight: Math.max(52, available),
@@ -463,82 +476,24 @@ export function TouchTools({
       ) : equipment ? (
         <>
           {equipmentTypes.map((type, i) =>
-            button(
-              l[25 + i],
-              () => place(() => board.addEquipmentAtCursor(type)),
-              "touch-equipment-" + type,
-              undefined,
-              type,
-            ),
+            tile(type, l[25 + i], () => place(() => board.addEquipmentAtCursor(type)), "touch-equipment-" + type),
           )}
-          {button(l[7], () => setEquipment(false), "touch-equipment-back")}
+          {tile("back", l[7], () => setEquipment(false), "touch-equipment-back")}
         </>
       ) : (
         <>
-          {button(
-            l[8],
-            () => place(() => board.addPlayerAtCursor("home")),
-            "touch-home",
-            names.home,
-            "home",
+          {tile("home", l[8], () => place(() => board.addPlayerAtCursor("home")), "touch-home", 4, names.home)}
+          {tile("away", l[9], () => place(() => board.addPlayerAtCursor("away")), "touch-away", 4, names.away)}
+          {tile("ball", l[10], () => place(board.addBallAtCursor), "touch-ball", 4)}
+          {arrows.map(([type, label]) => tile(type, label, () => setArrow(type), "touch-arrow-" + type))}
+          {tile("zone", l[11], () => place(() => board.addZoneAtCursor()), "touch-zone")}
+          {tile("ellipse", l[22], () => place(() => board.addZoneAtCursor("ellipse")), "touch-ellipse")}
+          {tile("draw", l[21], () => setInk(true), "touch-ink-start")}
+          {tile("text", l[12], () => place(board.addTextAtCursor), "touch-text")}
+          {(["cone", "goal", "mannequin"] as const).map((type) =>
+            tile(type, l[25 + equipmentTypes.indexOf(type)], () => place(() => board.addEquipmentAtCursor(type)), "touch-" + type),
           )}
-          {button(
-            l[9],
-            () => place(() => board.addPlayerAtCursor("away")),
-            undefined,
-            names.away,
-            "away",
-          )}
-          {button(
-            l[10],
-            () => place(board.addBallAtCursor),
-            undefined,
-            undefined,
-            "ball",
-          )}
-          {button(
-            l[11],
-            () => place(() => board.addZoneAtCursor()),
-            undefined,
-            undefined,
-            "zone",
-          )}
-          {button(
-            l[22],
-            () => place(() => board.addZoneAtCursor("ellipse")),
-            undefined,
-            undefined,
-            "ellipse",
-          )}
-          {button(l[1], () => setArrow("pass"), undefined, undefined, "pass")}
-          {button(
-            l[21],
-            () => setInk(true),
-            "touch-ink-start",
-            undefined,
-            "draw",
-          )}
-          {button(
-            l[12],
-            () => place(board.addTextAtCursor),
-            undefined,
-            undefined,
-            "text",
-          )}
-          {button(
-            l[13],
-            () => place(() => board.addEquipmentAtCursor("cone")),
-            undefined,
-            undefined,
-            "cone",
-          )}
-          {button(
-            l[24],
-            () => setEquipment(true),
-            "touch-equipment",
-            undefined,
-            "equipment",
-          )}
+          {tile("equipment", l[24], () => setEquipment(true), "touch-equipment")}
         </>
       )}
     </div>

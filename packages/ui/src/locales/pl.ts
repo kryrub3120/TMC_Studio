@@ -279,6 +279,20 @@ export const pl: Dictionary = {
     }
 },
   changelog: { title: 'Co nowego', description: 'Czytelna historia tego, jak rozwijamy TMC Studio razem ze społecznością trenerów.', current: 'Aktualna wersja produktu: {{version}}', latest: 'Najnowsza', sections: { new: 'Nowości', improved: 'Usprawnienia', fixed: 'Naprawione' }, releases: {
+    v020: {
+      title: 'Wszystko pod ręką w Focusie',
+      summary: 'Nazywasz kroki i plik, przechodzisz między krokami i obracasz boisko bez wychodzenia z Focusa. Między 2D a 2,5D przełączasz się jednym kliknięciem.',
+      view: 'Widoczny przełącznik 2D i 2,5D, na komputerze i na iPadzie. Działa też dla rysunku bez kroków.',
+      stepName: 'Dotknij jeszcze raz numeru kroku, żeby go nazwać. Od razu widzisz, jak podpis będzie wyglądał.',
+      fileName: 'Dotknij „Zapisano”, żeby zmienić nazwę pliku albo otworzyć swoje projekty.',
+      directing: 'W reżyserii przechodzisz strzałkami od kroku do kroku i od razu go nazywasz.',
+      arrows: 'Bieg, strzał i drybling są w menu na boisku, obok podania.',
+      menu: 'Menu na boisku ma równe przyciski, ułożone według tematu.',
+      turn: 'Obrót boiska w Focusie ma własny okrągły przycisk.',
+      strip: 'Przy obracaniu iPada nie miga już biały pas.',
+      oneRow: 'Dolny pasek w Focusie mieści się w jednym rzędzie na leżącym iPadzie, w każdym języku.',
+      newStep: 'Nowy krok jest zawsze widoczny w całości na liście kroków.',
+    },
     v019: {
       title: 'Większa kontrola nad animacją',
       summary: 'Obracasz zawodników i boisko, ustawiasz tempo i oglądasz sprzęt, który stoi na murawie.',
@@ -1153,9 +1167,10 @@ export const pl: Dictionary = {
       libraryPass: { question: 'Czy TMC Studio Pro odblokowuje biblioteki?', answer: 'Nie. Pro obejmuje tylko TMC Studio. Tactics Made Clear Pass łączy TMC Studio Pro, Rondopedię Premium, Throwinpedię Premium i Defensopedię Premium w jednej subskrypcji; szczegóły na tacticsmadeclear.store. Jeśli już płacisz za Pro, napisz do nas przed zmianą, żeby nie płacić dwa razy.' },
     },
   },
-  focusSettings: { quarter: 'Obróć o 90°', rotate: 'Obróć boisko', more: 'Więcej', pitch: 'Boisko', motion: 'Reżyseria', follow: 'Śledzenie piłki', warning: 'Usunąć krok {{number}}? Tej czynności nie można cofnąć.', remove: 'Usuń krok' },
+  focusSettings: { fileName: 'Nazwa pliku', file: 'Nazwa i zapis', projects: 'Moje projekty', previous: 'Poprzedni krok', next: 'Następny krok', saved: 'Wszystko jest zapisane.', saving: 'Zapisuję…', unsaved: 'Zmiany są na razie tylko na tym urządzeniu.', offline: 'Nie ma internetu. Zmiany zapiszą się, gdy wróci.', quarter: 'Obróć o 90°', rotate: 'Obróć boisko', more: 'Więcej', pitch: 'Boisko', motion: 'Reżyseria', follow: 'Śledzenie piłki', warning: 'Usunąć krok {{number}}? Tej czynności nie można cofnąć.', remove: 'Usuń krok' },
   effects: { open: 'Efekty', area: 'Obszar', areaHint: 'Rozjaśnia wybrany obszar, a resztę przyciemnia w tym kroku', text: 'Tekst', textHint: 'Co ma być napisane?', note: 'Napis', speech: 'Dymek', thought: 'Myśl', detail: 'Detal', editText: 'Zmień tekst', tapPlayer: 'Dotknij zawodnika', tapPlayers: 'Dotykaj zawodników', cancel: 'Anuluj', team: 'Cała drużyna', choosePlayers: 'Wybierz zawodników', outline: 'Obrys {{number}}', removeOutline: 'Usuń obrys', color: 'Kolor obrysu' },
-  motionBar: { allSteps: 'Wzrok we wszystkich krokach', effects: 'Co widać w tym kroku', left: 'Do lewej', center: 'Na środku', right: 'Do prawej', captionPlace: 'Miejsce podpisu', captionColor: 'Kolor podpisu', separate: 'Wzrok osobno', separateHint: 'Obracaj wzrok bez obracania ciała', label: 'Animacja', add: 'Ruch', arms: 'Ręce', vision: 'Wzrok', outline: 'Obrys', outlineHint: 'Obrys drużyny w tym ruchu', caption: 'Podpis', captionHint: 'Co mają zapamiętać zawodnicy?', done: 'Gotowe' },
+  viewSwitch: { label: 'Widok', tilted: '2,5D', flatHint: 'Tablica z góry, do rysowania', tiltedHint: 'Pokaz dla zawodników w 2,5D' },
+  motionBar: { nameStep: 'Nazwa i podpis kroku', allSteps: 'Wzrok we wszystkich krokach', effects: 'Co widać w tym kroku', left: 'Do lewej', center: 'Na środku', right: 'Do prawej', captionPlace: 'Miejsce podpisu', captionColor: 'Kolor podpisu', separate: 'Wzrok osobno', separateHint: 'Obracaj wzrok bez obracania ciała', label: 'Animacja', add: 'Ruch', arms: 'Ręce', vision: 'Wzrok', outline: 'Obrys', outlineHint: 'Obrys drużyny w tym ruchu', caption: 'Podpis', captionHint: 'Co mają zapamiętać zawodnicy?', done: 'Gotowe' },
   zoneTools: {
     label: 'Ustawienia strefy',
     color: 'Kolor wypełnienia',
