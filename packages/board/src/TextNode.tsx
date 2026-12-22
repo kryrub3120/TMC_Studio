@@ -8,7 +8,7 @@ import { Group, Text, Rect, Shape } from 'react-konva';
 import type Konva from 'konva';
 import { cursorGrab, cursorDefault, applyGrabbing, applyGrab } from './cursorUtils';
 import type { TextElement, Position, PitchConfig } from '@tmc/core';
-import { bubblePointer, clampToBounds, snapToGrid } from '@tmc/core';
+import { bubblePointer, clampToBounds, snapToGrid, textFontStack } from '@tmc/core';
 import { drawPointer } from './drawPointer.js';
 
 export interface TextNodeProps {
@@ -46,22 +46,6 @@ const CHIP_PAD_X = 12;
 const CHIP_PAD_Y = 8;
 const DEFAULT_BORDER_WIDTH = 2;
 const MIN_BOX_WIDTH = 30;
-const DEFAULT_TEXT_FONT_STACK = "'Inter Variable', Inter, system-ui, -apple-system, sans-serif";
-
-/** Resolve a document font family to a canvas font stack that matches the
- *  loaded @fontsource-variable/inter family (registered as "Inter Variable")
- *  and falls back to sans-serif instead of Safari's default serif. */
-export function textFontStack(family: string | undefined): string {
-  const name = family?.trim();
-  if (!name || name === 'Inter' || name === 'Inter Variable') {
-    return DEFAULT_TEXT_FONT_STACK;
-  }
-  if (family!.includes(',')) {
-    return family!;
-  }
-  return `${name}, system-ui, sans-serif`;
-}
-
 type TextResizePreview = {
   boxWidth: number;
   position: Position;
