@@ -10,6 +10,7 @@ const HOST = "127.0.0.1";
 const PORT = Number(process.env.CLOUD_SMOKE_PORT || 3197);
 const APP_ORIGIN = `https://${HOST}:${PORT}`;
 const SUPABASE_ORIGIN = "https://test.invalid";
+const PUBLISH_URL = "https://tmcstudio.app/.netlify/functions/admin-publish";
 const USER_ID = "11111111-1111-4111-8111-111111111111";
 const USER_EMAIL = "owner@example.test";
 const CLOUD_ENV = {
@@ -90,6 +91,8 @@ function makeRpcServer() {
   const state = {
     drafts: new Map([["seed-rondo-1", baseDraft()]]),
     calls: [],
+    publications: [],
+    live: false,
     failSaves: false,
     conflictSaves: false,
   };
@@ -124,10 +127,21 @@ function makeRpcServer() {
   const handle = async (route) => {
     const request = route.request();
     const url = new URL(request.url());
-    if (url.origin !== SUPABASE_ORIGIN) return route.continue();
     if (request.method() === "OPTIONS") {
       return route.fulfill({ status: 204, headers: cors });
     }
+    if (request.url() === PUBLISH_URL) {
+      const input = request.postDataJSON();
+      state.calls.push({ name: input.action, payload: input });
+      const item = state.publications.find((entry) => entry.draftId === input.draftId);
+      if (input.action === "status") return json(route, 200, { live: state.live });
+      state.live = false;
+      if (input.action === "unpublish") item.status = "hidden";
+      else if (item) Object.assign(item, { status: "published", revision: input.revision });
+      else state.publications.push({ draftId: input.draftId, code: "D-501", status: "published", revision: input.revision, slug: "pressing-testowy" });
+      return json(route, 200, { building: true });
+    }
+    if (url.origin !== SUPABASE_ORIGIN) return route.continue();
     if (url.pathname.startsWith("/rest/v1/rpc/")) {
       const name = url.pathname.slice("/rest/v1/rpc/".length);
       const payload = request.postDataJSON ? request.postDataJSON() : {};
@@ -135,6 +149,7 @@ function makeRpcServer() {
       if (name === "admin_access") {
         return json(route, 200, { owner: true, kinds: ["rondo", "throwin", "defence"] });
       }
+      if (name === "admin_list_publications") return json(route, 200, clone(state.publications));
       if (name === "admin_list_drafts") {
         return json(route, 200, Array.from(state.drafts.values()).map(clone));
       }
@@ -216,7 +231,7 @@ async function runScenario(browserType, browserName) {
           ? route.fulfill({ path: file })
           : route.fulfill({ status: 404 });
       }
-      if (url.origin === SUPABASE_ORIGIN) return rpc.handle(route);
+      if (url.origin === SUPABASE_ORIGIN || route.request().url() === PUBLISH_URL) return rpc.handle(route);
       blocked.push(route.request().url());
       return route.abort("blockedbyclient");
     });
@@ -293,6 +308,7 @@ async function runScenario(browserType, browserName) {
     assert.equal(callsFor("admin_list_drafts").length, 1, "list called");
 
     await button("+ Defensopedia").click();
+    assert.equal(await button("Opublikuj").isDisabled(), true);
     await page.locator('input[id$="-title"]').fill("Pressing testowy");
     await page.locator('select[id$="-phase"]').selectOption("high");
     await page.locator('select[id$="-unit"]').selectOption("team");
@@ -317,18 +333,36 @@ async function runScenario(browserType, browserName) {
       await group.locator(".adm-editor__add").click();
       await group.locator(".adm-editor__item-input").fill(field);
     }
-    await page.locator("#defence-code").fill("D-123");
-    assert.equal(await button("Pobierz CSV").isDisabled(), true);
+    assert.equal(await button("Opublikuj").isDisabled(), true, "no drawing yet");
     await page.locator(".adm-studio__file-input").setInputFiles(
       path.join(ROOT, "content/samples/boards/D-901.json"),
     );
-    for (const [label, ext] of [["Pobierz CSV", "csv"], ["Pobierz diagram JSON", "json"]]) {
-      const [download] = await Promise.all([page.waitForEvent("download"), button(label).click()]);
-      assert.equal(download.suggestedFilename(), "D-123." + ext);
-      const data = fs.readFileSync(await download.path(), "utf8");
-      if (ext === "csv") assert.match(data, /Obrona wysoka.*Cały zespół/);
-      else assert.ok(JSON.parse(data).steps.length);
-    }
+    // Publishing saves first, then sends the current revision and a 1200×630 preview.
+    await button("Opublikuj").click();
+    const panel = page.locator(".adm-publish");
+    await panel.getByText("Strona się odświeża", { exact: false }).waitFor();
+    const defenceId = Array.from(rpc.state.drafts.values()).find((d) => d.kind === "defence").id;
+    const sent = callsFor("publish")[0].payload;
+    assert.equal(sent.revision, draftOnServer(defenceId).revision);
+    const png = Buffer.from(sent.image, "base64");
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+    if (process.env.SMOKE_PNG) fs.writeFileSync(`${process.env.SMOKE_PNG}/${browserName}-og.png`, png);
+    rpc.state.live = true;
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.getByText("Pressing testowy", { exact: true }).first().click();
+    await panel.getByText("Ta wersja jest na stronie.", { exact: false }).waitFor();
+    assert.equal(
+      await panel.getByRole("link").getAttribute("href"),
+      "https://defensopedia.com/pl/cwiczenia/pressing-testowy/",
+    );
+    if (process.env.SMOKE_PNG) await page.screenshot({ path: `${process.env.SMOKE_PNG}/${browserName}.png` });
+    await page.locator('input[id$="-title"]').fill("Pressing testowy 2");
+    await panel.getByText("Na stronie jest wcześniejsza wersja.", { exact: false }).waitFor();
+    await button("Opublikuj zmiany").click();
+    await waitFor(() => callsFor("publish").length === 2, "second publication");
+    await button("Zdejmij ze strony").click();
+    await panel.getByText("Zdjęte.", { exact: false }).waitFor();
+    assert.equal(rpc.state.publications[0].status, "hidden");
     await waitStatus("Zapisano w chmurze");
 
     // Create a throw-in draft through the cloud RPC (revision 0 -> 1).

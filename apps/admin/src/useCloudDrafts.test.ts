@@ -124,6 +124,8 @@ class FakeCloud {
       kinds: this.kinds,
       list: this.list,
       save: this.save,
+      publications: async () => [],
+      publish: async () => ({}),
       signOut: async () => {
         this.signOutCalls += 1;
       },

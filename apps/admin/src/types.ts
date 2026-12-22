@@ -14,6 +14,13 @@ export type Draft = {
   goal?: string;
   age?: string;
   level?: string;
+  format?: string;
+  rondoType?: string;
+  positional?: string;
+  fieldShape?: string;
+  side?: string;
+  solutionType?: string;
+  throwDirection?: string;
   revision: number;
   title: string;
   description: string;
@@ -28,4 +35,11 @@ export type Draft = {
   access: 'free' | 'premium';
   projectId: string | null;
   board: import('@tmc/core').BoardDocument | null;
+};
+
+/** Where a published drill lives. The panel publishes the Polish version. */
+export const DRILL_URLS: Record<Draft['kind'], string> = {
+  rondo: 'https://rondopedia.com/pl/ronda/',
+  throwin: 'https://throwinpedia.com/pl/auty/',
+  defence: 'https://defensopedia.com/pl/cwiczenia/',
 };

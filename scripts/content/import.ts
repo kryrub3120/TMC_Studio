@@ -1,3 +1,5 @@
+import { renderBoardOgPng } from '@tmc/board-svg/node';
+import { BUILD_HOOKS, triggerBuild } from './builds.ts';
 import { renderReport } from './report.ts';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
@@ -105,22 +107,14 @@ async function main() {
   if (!values.apply) return;
 
   const changes = plans.filter(hasChanges);
-  for (const plan of changes) await applyRow(db, plan);
+  for (const plan of changes) await applyRow(db, plan, renderBoardOgPng);
   if (changes.length) await triggerBuilds();
 }
 
 async function triggerBuilds() {
-  const hooks = ['NETLIFY_BUILD_HOOK_RONDO', 'NETLIFY_BUILD_HOOK_AUTY', 'NETLIFY_BUILD_HOOK_DEFENSO'] as const;
+  const hooks = Object.values(BUILD_HOOKS);
   const results = await Promise.allSettled(hooks.map(async (name) => {
-    const hook = process.env[name];
-    if (!hook) {
-      console.warn(`${name}: brak konfiguracji.`);
-      return;
-    }
-    const url = new URL(hook);
-    if (url.origin !== 'https://api.netlify.com' || !url.pathname.startsWith('/build_hooks/')) throw new Error();
-    const response = await fetch(url, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15_000) });
-    if (!response.ok) throw new Error();
+    if (!await triggerBuild(name)) console.warn(`${name}: brak konfiguracji.`);
   }));
   const failed = hooks.filter((_, index) => results[index].status === 'rejected');
   if (failed.length) throw new Error(`Dane zapisane. Nie udało się uruchomić buildów: ${failed.join(', ')}.`);

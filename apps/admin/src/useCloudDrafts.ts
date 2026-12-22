@@ -689,6 +689,8 @@ export interface CloudDraftsHookResult extends CloudDraftsSnapshot {
   updateDraft: (next: Draft) => void;
   saveNow: () => void;
   saveSelected: () => Promise<CloudSaveOutcome>;
+  /** Saves the selected draft and returns it as the server has it, or null when that failed. */
+  saveForPublish: () => Promise<Draft | null>;
   retryLoad: () => void;
   resolveConflictKeepLocal: () => void;
   resolveConflictUseServer: () => void;
@@ -768,6 +770,13 @@ export function useCloudDrafts(
         activeController
           ? activeController.saveSelected()
           : Promise.resolve<CloudSaveOutcome>("error"),
+      saveForPublish: async () => {
+        if (!activeController) return null;
+        const id = activeController.getSnapshot().selectedId;
+        const outcome = await activeController.saveSelected();
+        const { draft } = activeController.getSnapshot();
+        return outcome === "saved" && draft?.id === id ? draft : null;
+      },
       retryLoad: () => {
         void activeController?.retryLoad();
       },

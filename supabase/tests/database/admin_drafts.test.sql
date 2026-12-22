@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(98);
+select plan(118);
 select set_config('admin_test.drills_before', (select count(*)::text from public.drills), true);
 
 -- ---------------------------------------------------------------------------
@@ -542,6 +542,48 @@ select is(public.admin_save_draft(current_setting('admin_test.defence')::jsonb |
 select ok(public.admin_list_drafts() @> '[{"kind":"defence","phase":"low","unit":"back_line","goal":"win_ball","age":"u16_u19","level":"intermediate"}]'::jsonb,
   'defence details restored');
 reset role;
+
+-- Publishing: full rondo/throw-in fields, permanent codes, owner only.
+select set_config('admin_test.full', (current_setting('admin_test.draft')::jsonb ||
+  '{"id":"publish-rondo","goal":"possession","age":"senior","level":"advanced","format":"4v2","rondoType":"classic","positional":"both","fieldShape":"square"}'::jsonb)::text, true);
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"e1000000-0000-0000-0000-000000000001","role":"authenticated"}';
+select is(public.admin_save_draft(current_setting('admin_test.full')::jsonb),
+  current_setting('admin_test.full')::jsonb || '{"revision":1}'::jsonb, 'rondo fields are saved');
+select ok(public.admin_list_drafts() @> '[{"id":"publish-rondo","rondoType":"classic","format":"4v2","goal":"possession"}]'::jsonb,
+  'rondo fields are listed');
+select throws_ok($$ select public.admin_save_draft(current_setting('admin_test.full')::jsonb || '{"revision":1,"goal":"win_ball"}') $$,
+  '22023', null, 'a rondo rejects a defending goal');
+select throws_ok($$ select public.admin_save_draft(current_setting('admin_test.full')::jsonb || '{"revision":1,"side":"left"}') $$,
+  '22023', null, 'a rondo rejects a throw-in field');
+select throws_ok($$ select public.admin_save_draft(current_setting('admin_test.full')::jsonb || '{"revision":1,"phase":"high"}') $$,
+  '22023', null, 'a rondo rejects a defending phase');
+select is(public.admin_save_draft(current_setting('admin_test.draft')::jsonb ||
+  '{"id":"publish-throwin","kind":"throwin","zone":"high","side":"left","solutionType":"overload","throwDirection":"forward","goal":"territory"}')->>'solutionType',
+  'overload', 'throw-in fields are saved');
+select throws_ok($$ select public.admin_begin_publish('publish-rondo', 0) $$, '40001', 'conflict', 'a stale revision is not published');
+select throws_ok($$ select public.admin_begin_publish('missing', 1) $$, 'P0002', null, 'a missing draft is not published');
+select is(public.admin_list_publications(), '[]'::jsonb, 'failed attempts reserve no code');
+select is(public.admin_begin_publish('publish-rondo', 1)->>'code', 'R-501', 'the first rondo gets R-501');
+select is(public.admin_begin_publish('publish-rondo', 1)->>'code', 'R-501', 'the code is permanent');
+select is(public.admin_begin_publish('publish-throwin', 1)->>'code', 'A-501', 'throw-ins have their own codes');
+select is(public.admin_begin_publish('publish-rondo', 1)->'draft', current_setting('admin_test.full')::jsonb || '{"revision":1}'::jsonb,
+  'the server gets the whole draft');
+select is(public.admin_list_publications()->0,
+  '{"draftId":"publish-throwin","code":"A-501","status":"reserved","revision":null,"slug":null}'::jsonb, 'owner sees publication state');
+select throws_ok($$ select * from public.admin_publications $$, '42501', null, 'clients cannot read the table');
+set local request.jwt.claims = '{"sub":"e1000000-0000-0000-0000-000000000004","role":"authenticated"}';
+select throws_ok($$ select public.admin_begin_publish('publisher-rondo-1', 1) $$, '42501', null, 'only the owner publishes');
+select throws_ok($$ select public.admin_list_publications() $$, '42501', null, 'only the owner lists publications');
+reset role;
+insert into public.drills (library, code, main_goal) values ('defence', 'D-501', 'cover');
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"e1000000-0000-0000-0000-000000000001","role":"authenticated"}';
+select is(public.admin_begin_publish('defence-1', 2)->>'code', 'D-502', 'a code used by the library is skipped');
+reset role;
+delete from public.drills where code = 'D-501';
+select ok(not has_function_privilege('anon', 'public.admin_begin_publish(text, integer)', 'execute'), 'anon cannot publish');
+select ok(not has_function_privilege('anon', 'public.admin_list_publications()', 'execute'), 'anon cannot list publications');
 
 -- Bootstrap integrity and public drills untouched
 -- ---------------------------------------------------------------------------

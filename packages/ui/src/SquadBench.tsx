@@ -289,6 +289,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
             className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-500 text-white 
                        flex items-center justify-center opacity-0 [@media(pointer:fine)]:group-hover:opacity-100
                        [@media(pointer:coarse)]:group-focus-within:opacity-100
+                       [@media(pointer:coarse)]:pointer-events-none [@media(pointer:coarse)]:group-focus-within:pointer-events-auto
                        [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11
                        transition-opacity duration-fast shadow-md hover:bg-red-600 z-10"
             title={t('squadBench.remove', { name: player.name })}

@@ -23,6 +23,8 @@ function getAllowedOrigins(): string[] {
     // Production
     'https://tmcstudio.app',
     'https://www.tmcstudio.app',
+    // TMC Admin (admin-publish)
+    'https://admin.tmcstudio.app',
     // Content sites and store (Rondopedia, Throwinpedia, Tactics Made Clear)
     ...CONTENT_SITE_ORIGINS,
     // Local development

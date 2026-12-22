@@ -1,5 +1,9 @@
 # TMC Admin — publikacja szkiców i wersji (ADM-21)
 
+> **Wdrożone 2026-12-22 w prostszej wersji** (jedno ćwiczenie naraz, właściciel, wersja polska): opis w
+> `apps/admin/README.md`, sekcja „Publikacja”. Poniższy plan paczek, historii i wycofywania wersji
+> nie jest zrobiony.
+
 Status: **plan integracji, bez zmian runtime** (2026-12-21). Ten plik opisuje, jak moduły TMC Admin
 (`apps/admin/src`) mają publikować szkice przez obecny importer treści, jak obsłużyć tłumaczenia PL/EN/ES,
 publikację wielu wpisów naraz, prywatność Premium, awarię builda i rollback. Implementacja idzie osobnymi
