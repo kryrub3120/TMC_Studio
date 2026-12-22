@@ -60,6 +60,8 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 
 ### Fixed
 - **Grot strzałki w 2,5D** — kończy się przed zawodnikiem, zamiast chować się pod nim.
+- **Telefon** — długi podpis kroku mieści się w całości, a menu na leżącym telefonie pokazuje wszystkie przyciski naraz.
+- **Podgląd podpisu** — stoi po tej stronie, którą wybrał trener.
 
 ## [0.20.0] - 2026-12-22
 

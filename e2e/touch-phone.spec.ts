@@ -102,3 +102,21 @@ for (const viewport of [
     await expectNoHorizontalScroll(page, viewport.width);
   });
 }
+
+test("a phone lying down shows the whole pitch menu at once", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await useCloudUser(page, "dev-e2e-phone-menu");
+  await openBoard(page);
+  const point = await pitchPoint(page, { x: 565, y: 120 });
+  await page.touchscreen.tap(point.x, point.y);
+  await page.touchscreen.tap(point.x, point.y);
+  const tools = page.getByTestId("touch-tools");
+  await expect(tools).toBeVisible();
+  const inside = () => tools.evaluate((node) => {
+    const menu = node.getBoundingClientRect();
+    return menu.top >= 0 && menu.bottom <= innerHeight && node.scrollHeight <= node.clientHeight + 1 && node.scrollWidth <= node.clientWidth + 1;
+  });
+  expect(await inside()).toBe(true);
+  await page.getByTestId("touch-equipment").tap();
+  expect(await inside()).toBe(true);
+});
