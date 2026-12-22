@@ -146,7 +146,7 @@ function SavedPanel({ language, library }: { language: SiteLanguage; library: Li
       {drills.map((drill) => <li key={drill.id} className="overflow-hidden rounded-2xl border border-border bg-surface">
         <a href={pathForRoute(language, drillRoute(library, drill.slug))}
           className="flex min-h-20 items-center gap-3 p-3 hover:underline">
-          <span className="grid h-12 min-w-12 place-items-center rounded-lg bg-[#24713a] px-1 text-xs font-bold text-white">{drill.format ?? drill.code}</span>
+          <span className="grid h-12 min-w-12 place-items-center rounded-lg bg-accent px-1 text-xs font-bold text-accent-ink">{drill.format ?? drill.code}</span>
           <div className="min-w-0">
             <h3 className="break-words text-sm font-bold leading-tight">{drill.title}</h3>
             <p className="mt-1 text-xs text-muted">

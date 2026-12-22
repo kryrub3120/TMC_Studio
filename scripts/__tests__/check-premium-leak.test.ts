@@ -41,7 +41,7 @@ const silent = { log: () => {}, error: () => {} };
 
 describe('premium leak guard', () => {
   it('parses the site list and sitemap URLs', () => {
-    expect(parseSites(undefined)).toEqual({ rondo: 'rondopedia.com', throwin: 'throwinpedia.com' });
+    expect(parseSites(undefined)).toEqual({ rondo: 'rondopedia.com', throwin: 'throwinpedia.com', defence: 'defensopedia.com' });
     expect(parseSites('rondo=preview.example')).toEqual({ rondo: 'preview.example' });
     expect(sitemapUrls(sitemap('https://a.test/x/', 'https://a.test/y/'))).toEqual(['https://a.test/x/', 'https://a.test/y/']);
   });

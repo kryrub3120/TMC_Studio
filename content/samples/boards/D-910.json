@@ -31,7 +31,7 @@
             "x": 520,
             "y": 360
           },
-          "orientation": 342
+          "orientation": 241
         },
         {
           "id": "h4",
@@ -43,7 +43,7 @@
             "x": 420,
             "y": 340
           },
-          "orientation": 0
+          "orientation": 193
         },
         {
           "id": "h5",
@@ -55,7 +55,7 @@
             "x": 320,
             "y": 340
           },
-          "orientation": 9
+          "orientation": 137
         },
         {
           "id": "o10",
@@ -81,7 +81,7 @@
             "x": 370,
             "y": 350
           },
-          "orientation": 0
+          "orientation": 158
         },
         {
           "id": "o11",
@@ -94,14 +94,14 @@
             "x": 560,
             "y": 380
           },
-          "orientation": 249
+          "orientation": 254
         },
         {
           "id": "b",
           "type": "ball",
           "position": {
             "x": 400,
-            "y": 440
+            "y": 426
           }
         }
       ],
@@ -133,7 +133,7 @@
             "x": 500,
             "y": 300
           },
-          "orientation": 222
+          "orientation": 226
         },
         {
           "id": "h4",
@@ -145,7 +145,7 @@
             "x": 420,
             "y": 280
           },
-          "orientation": 189
+          "orientation": 190
         },
         {
           "id": "h5",
@@ -157,7 +157,7 @@
             "x": 330,
             "y": 280
           },
-          "orientation": 0
+          "orientation": 149
         },
         {
           "id": "o10",
@@ -169,7 +169,8 @@
           "position": {
             "x": 400,
             "y": 420
-          }
+          },
+          "orientation": 0
         },
         {
           "id": "o9",
@@ -182,7 +183,7 @@
             "x": 370,
             "y": 300
           },
-          "orientation": 342
+          "orientation": 163
         },
         {
           "id": "o11",
@@ -195,14 +196,14 @@
             "x": 560,
             "y": 380
           },
-          "orientation": 259
+          "orientation": 264
         },
         {
           "id": "b",
           "type": "ball",
           "position": {
             "x": 400,
-            "y": 410
+            "y": 396
           }
         },
         {
@@ -301,11 +302,11 @@
           "arrowType": "dribble",
           "startPoint": {
             "x": 400,
-            "y": 440
+            "y": 426
           },
           "endPoint": {
             "x": 400,
-            "y": 420
+            "y": 406
           },
           "number": 1,
           "showNumber": true
@@ -327,7 +328,7 @@
             "x": 350,
             "y": 190
           },
-          "orientation": 207
+          "orientation": 206
         },
         {
           "id": "h2",
@@ -339,7 +340,7 @@
             "x": 500,
             "y": 300
           },
-          "orientation": 81
+          "orientation": 299
         },
         {
           "id": "h4",
@@ -351,7 +352,7 @@
             "x": 420,
             "y": 280
           },
-          "orientation": 45
+          "orientation": 310
         },
         {
           "id": "h5",
@@ -360,10 +361,10 @@
           "number": 5,
           "isGoalkeeper": false,
           "position": {
-            "x": 330,
-            "y": 230
+            "x": 308,
+            "y": 225
           },
-          "orientation": 27
+          "orientation": 67
         },
         {
           "id": "o10",
@@ -376,7 +377,7 @@
             "x": 400,
             "y": 420
           },
-          "orientation": 346
+          "orientation": 344
         },
         {
           "id": "o9",
@@ -389,7 +390,7 @@
             "x": 350,
             "y": 240
           },
-          "orientation": 355
+          "orientation": 339
         },
         {
           "id": "o11",
@@ -402,14 +403,14 @@
             "x": 560,
             "y": 380
           },
-          "orientation": 310
+          "orientation": 307
         },
         {
           "id": "b",
           "type": "ball",
           "position": {
-            "x": 346,
-            "y": 198
+            "x": 339.3,
+            "y": 211.5
           }
         },
         {
@@ -451,8 +452,8 @@
             "y": 280
           },
           "endPoint": {
-            "x": 330,
-            "y": 246.7
+            "x": 315.3,
+            "y": 243.3
           },
           "number": 2,
           "showNumber": false
@@ -463,11 +464,11 @@
           "arrowType": "pass",
           "startPoint": {
             "x": 400,
-            "y": 410
+            "y": 396
           },
           "endPoint": {
-            "x": 350.9,
-            "y": 217.4
+            "x": 345.5,
+            "y": 230.5
           },
           "number": 2,
           "showNumber": true
@@ -489,7 +490,7 @@
             "x": 350,
             "y": 190
           },
-          "orientation": 107
+          "orientation": 104
         },
         {
           "id": "h2",
@@ -513,7 +514,7 @@
             "x": 460,
             "y": 240
           },
-          "orientation": 101
+          "orientation": 96
         },
         {
           "id": "h5",
@@ -522,10 +523,10 @@
           "number": 5,
           "isGoalkeeper": false,
           "position": {
-            "x": 330,
-            "y": 230
+            "x": 308,
+            "y": 225
           },
-          "orientation": 98
+          "orientation": 96
         },
         {
           "id": "o10",
@@ -538,7 +539,7 @@
             "x": 400,
             "y": 420
           },
-          "orientation": 56
+          "orientation": 53
         },
         {
           "id": "o9",
@@ -551,7 +552,7 @@
             "x": 350,
             "y": 240
           },
-          "orientation": 96
+          "orientation": 93
         },
         {
           "id": "o11",
@@ -564,14 +565,14 @@
             "x": 560,
             "y": 380
           },
-          "orientation": 29
+          "orientation": 26
         },
         {
           "id": "b",
           "type": "ball",
           "position": {
             "x": 620,
-            "y": 270
+            "y": 256
           }
         },
         {
@@ -609,12 +610,12 @@
           "type": "arrow",
           "arrowType": "pass",
           "startPoint": {
-            "x": 346,
-            "y": 198
+            "x": 339.3,
+            "y": 211.5
           },
           "endPoint": {
-            "x": 600.7,
-            "y": 264.9
+            "x": 600.2,
+            "y": 252.9
           },
           "number": 3,
           "showNumber": true

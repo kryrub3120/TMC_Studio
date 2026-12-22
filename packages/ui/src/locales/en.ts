@@ -106,8 +106,8 @@ export const en = {
         "cta": "Go Team"
     },
     "pass": {
-        "title": "Using Rondopedia or Throwinpedia?",
-        "body": "The Pass bundles TMC Studio Pro and both Premium libraries in one subscription, from {{price}} / month.",
+        "title": "Using Rondopedia, Throwinpedia or Defensopedia?",
+        "body": "The Pass bundles TMC Studio Pro and all three Premium libraries in one subscription, from {{price}} / month.",
         "cta": "See the Pass"
     }
 },
@@ -804,7 +804,7 @@ export const en = {
   auth: {
     useSignInLink: 'Email me a sign-in link',
     signInLinkTitle: 'Sign in with a link',
-    signInLinkSubtitle: "We'll email you a one-time link. Use it if you created your account on Rondopedia or Throwinpedia.",
+    signInLinkSubtitle: "We'll email you a one-time link. Use it if you created your account on Rondopedia, Throwinpedia or Defensopedia.",
     sendSignInLink: 'Send sign-in link',
     signInLinkSent: 'Check your inbox: we sent a sign-in link. Open it in this browser.',
     continueFree: 'Continue for free',
@@ -1034,7 +1034,7 @@ export const en = {
     signInHint: 'Sign in with Google or email',
     footer: 'You can use TMC Studio for free forever.',
     footerSecond: 'Upgrade only when you hit a real limit.',
-    passLink: 'Using Rondopedia or Throwinpedia? See the Pass',
+    passLink: 'Using Rondopedia, Throwinpedia or Defensopedia? See the Pass',
     checkoutFailed: 'Checkout failed. Please try again.',
     checkoutSessionFailed: 'Failed to create checkout session',
     genericError: 'Something went wrong',
@@ -1204,7 +1204,7 @@ export const en = {
       troubleshooting: 'Troubleshooting',
       accountBilling: 'Account & Billing',
       coachingWorkflow: 'Coaching library & workflow',
-      libraries: 'Rondopedia & Throwinpedia',
+      libraries: 'Rondopedia, Throwinpedia and Defensopedia',
     },
     items: {
       addPlayer: { question: 'How do I add a player?', answer: 'Press P to add a home team player, or Shift+P for an away team player. You can also right-click on the pitch and select "Add Player". Use number keys 1-6 for instant formations.' },
@@ -1227,9 +1227,9 @@ export const en = {
       lineupPresets: { question: 'How do I save and quickly load a team setup?', answer: 'Position players, open Settings → Squad and save a named setup such as Low block. Load it under the team name on the bench or with Option+1–9 on macOS and Alt+1–9 on Windows/Linux. The pencil opens quick editing.' },
       exercisesSessions: { question: 'How do I create an exercise and session plan?', answer: 'Create a Graphic in Projects, then an Exercise and attach that graphic. Add organization, coaching points and intervals. In a Session, order exercises, select squad and staff, then print or download the PDF.' },
       returnFromLineupEdit: { question: 'Where do I return after editing a preset?', answer: 'TMC Studio returns to where you started. Editing from Settings returns to Squad. Editing from the bench saves the preset and leaves you on the board.' },
-      libraryAccount: { question: 'Does my TMC Studio account work on Rondopedia and Throwinpedia?', answer: 'Yes. One Tactics Made Clear account works in TMC Studio, Rondopedia and Throwinpedia. Sign in on each site with the same Google account or e-mail address; your subscriptions are shared.' },
+      libraryAccount: { question: 'Does my TMC Studio account work on Rondopedia, Throwinpedia and Defensopedia?', answer: 'Yes. One Tactics Made Clear account works in TMC Studio, Rondopedia, Throwinpedia and Defensopedia. Sign in on each site with the same Google account or e-mail address; your subscriptions are shared.' },
       libraryImport: { question: 'How do I open a rondo or throw-in routine in TMC Studio?', answer: 'On the drill page choose "Open in TMC Studio". The drill opens here as a new exercise you can edit, and on the Free plan it counts as one of your three exercises. A training plan from the library opens as a session with every drill inside and does not use the exercise limit.' },
-      libraryPass: { question: 'Does TMC Studio Pro unlock the libraries?', answer: 'No. Pro covers TMC Studio only. The Tactics Made Clear Pass includes TMC Studio Pro, Rondopedia Premium and Throwinpedia Premium in one subscription; see tacticsmadeclear.store. If you already pay for Pro, write to support before switching so you do not pay twice.' },
+      libraryPass: { question: 'Does TMC Studio Pro unlock the libraries?', answer: 'No. Pro covers TMC Studio only. The Tactics Made Clear Pass includes TMC Studio Pro, Rondopedia Premium, Throwinpedia Premium and Defensopedia Premium in one subscription; see tacticsmadeclear.store. If you already pay for Pro, write to support before switching so you do not pay twice.' },
     },
   },
   focusSettings: { pitch: 'Pitch', motion: 'Playback', follow: 'Face the ball', warning: 'Delete step {{number}}? This cannot be undone.', remove: 'Delete step' },
@@ -1736,7 +1736,7 @@ export const en = {
         postmark: 'for sending transactional e-mails (club invitations, replies to bug reports)',
         google: 'for signing in with a Google account, if you choose it',
         plausible: 'for privacy-friendly usage statistics, only after you consent to analytics',
-        umami: 'for anonymous visit statistics on Rondopedia, Throwinpedia and the store (EU servers, no cookies), only after you consent to analytics',
+        umami: 'for anonymous visit statistics on Rondopedia, Throwinpedia, Defensopedia and the store (EU servers, no cookies), only after you consent to analytics',
       },
       rights: {
         title: '6. Your Rights',

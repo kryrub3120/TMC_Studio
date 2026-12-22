@@ -6,8 +6,6 @@ import {
 import { StoreFrame } from './StoreFrame';
 import { storeAccountCopy, studioUrl } from './site';
 
-const names = ['Rondopedia', 'Throwinpedia', 'TMC Studio'] as const;
-const colors = ['bg-[#ff6b2c]', 'bg-[#2b5bff]', 'bg-[var(--studio-dark-bg)]'];
 const tabs = ['subscriptions', 'billing', 'privacy', 'profile'] as const;
 type Tab = (typeof tabs)[number];
 
@@ -58,8 +56,22 @@ function StoreAccountDetails({ site, language }: SitePageProps) {
     ['active', 'trialing', 'past_due'].includes(status)
     && (!current_period_end || Date.parse(current_period_end) > Date.now() - 3 * 24 * 60 * 60 * 1000));
   const pass = active.some(({ product }) => product === 'pass');
-  const premiumLinks = ['https://rondopedia.com', 'https://throwinpedia.com']
-    .map((origin) => origin + pathForRoute(language, { name: 'premium' }));
+  const libraryPlan = (sku?: 'rondo_premium' | 'throwin_premium') => {
+    if (pass) return 'TMC Pass';
+    return sku && active.some(({ product }) => product === sku) ? 'Premium' : 'Free';
+  };
+  const premiumPath = pathForRoute(language, { name: 'premium' });
+  const tools = [
+    { name: 'Rondopedia', color: 'bg-[#ff6b2c]', plan: libraryPlan('rondo_premium'),
+      href: 'https://rondopedia.com' + premiumPath, action: copy.seePremium },
+    { name: 'Throwinpedia', color: 'bg-[#2b5bff]', plan: libraryPlan('throwin_premium'),
+      href: 'https://throwinpedia.com' + premiumPath, action: copy.seePremium },
+    { name: 'TMC Studio', color: 'bg-[var(--studio-dark-bg)]',
+      plan: data ? ({ free: 'Free', pro: 'Pro', team: 'Team' })[data.studioTier] : 'Free',
+      href: studioUrl(language), action: 'TMC Studio' },
+    { name: 'Defensopedia', color: 'bg-[#7a3ff2]', plan: libraryPlan(),
+      href: pathForRoute(language, { name: 'pass' }), action: 'TMC Pass' },
+  ];
 
   return <div className="mt-5 grid gap-5 md:grid-cols-[minmax(10rem,15rem)_1fr]">
     <nav aria-label={copy.title} className="flex flex-wrap content-start gap-1.5 md:flex-col">
@@ -74,13 +86,10 @@ function StoreAccountDetails({ site, language }: SitePageProps) {
         <p role={data?.error ? 'alert' : 'status'}>{data?.error ? common.error : common.loading}</p>}
       {tab === 'subscriptions' && data && !data.error && <>
         <ul className="grid gap-3">
-          {names.map((name, index) => {
-            const plan = index === 2 ? ({ free: 'Free', pro: 'Pro', team: 'Team' })[data.studioTier]
-              : pass ? 'TMC Pass'
-                : active.some(({ product }) => product === (index === 0 ? 'rondo_premium' : 'throwin_premium')) ? 'Premium' : 'Free';
+          {tools.map(({ name, color, plan, href, action }, index) => {
             const paid = plan !== 'Free';
             return <li key={name} className="flex gap-3 rounded-2xl border border-border bg-surface p-3 md:p-4">
-              <span aria-hidden="true" className={`w-2 shrink-0 rounded-full ${colors[index]}`} />
+              <span aria-hidden="true" className={`w-2 shrink-0 rounded-full ${color}`} />
               <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-bold">{name}</h3>
@@ -89,8 +98,8 @@ function StoreAccountDetails({ site, language }: SitePageProps) {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-lg px-2 py-1 text-xs font-bold ${paid ? 'bg-[var(--identity-ink)] text-white' : 'bg-surface2 text-text'}`}>{paid ? plan : common.free}</span>
                   {paid && data.hasStripe ? <AccountAction label={copy.manage} errorLabel={common.error} action={portal} />
-                    : !paid && <a className={`kit-button ${index === 2 ? 'kit-button-studio' : 'kit-button-dark'}`}
-                      href={index === 2 ? studioUrl(language) : premiumLinks[index]}>{index === 2 ? 'TMC Studio' : copy.seePremium}</a>}
+                    : !paid && <a className={`kit-button ${name === 'TMC Studio' ? 'kit-button-studio' : 'kit-button-dark'}`}
+                      href={href}>{action}</a>}
                 </div>
               </div>
             </li>;

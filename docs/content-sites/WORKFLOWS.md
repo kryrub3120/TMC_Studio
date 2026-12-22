@@ -1,6 +1,6 @@
 # Przepływy użytkownika i konfiguracja produkcji
 
-Jak działa całość od strony użytkownika i od strony systemu: Rondopedia, Throwinpedia,
+Jak działa całość od strony użytkownika i od strony systemu: Rondopedia, Throwinpedia, Defensopedia,
 sklep Tactics Made Clear i TMC Studio. Ten plik opisuje **stan na `main`**. Kto zmienia
 zachowanie opisane niżej, poprawia ten plik w tym samym PR.
 
@@ -191,7 +191,8 @@ i `e2e/landing-demo.spec.ts` (S2).
 ## 5. Płatności (Stripe)
 
 **Produkty treści**: Rondopedia Premium, Throwinpedia Premium (19 zł/mies., 190 zł/rok),
-Tactics Made Clear Pass (obie biblioteki + TMC Studio Pro, 49 zł/mies., 490 zł/rok),
+Defensopedia Premium dostępna wyłącznie w Passie, bez osobnego produktu Stripe,
+Tactics Made Clear Pass (trzy biblioteki + TMC Studio Pro, 49 zł/mies., 490 zł/rok),
 7 dni próby. Każda cena ma PLN oraz EUR i USD. ID cen są w
 `netlify/functions/_contentStripeConfig.ts`: `CONTENT_PRICE_DETAILS_TEST` (Sandbox) i
 `CONTENT_PRICE_DETAILS_LIVE`; zestaw wybiera klucz `STRIPE_SECRET_KEY` (`sk_test_` → test).

@@ -120,7 +120,7 @@ jobs:
         run: pnpm exec playwright test --config=e2e/production-sites/playwright.config.ts
 
   lighthouse:
-    # C8-4: SEO and accessibility of the three content home pages in EN, PL and ES
+    # C8-4: SEO and accessibility of the four content home pages in EN, PL and ES
     # must stay at 95+ on production. Runs on the daily schedule and on demand,
     # never on pull requests or preview deploys.
     name: Lighthouse production gate
@@ -143,5 +143,5 @@ jobs:
       - name: Check Lighthouse on production home pages
         run: >-
           pnpm check:lighthouse
-          --base-url=https://rondopedia.com,https://throwinpedia.com,https://tacticsmadeclear.store
+          --base-url=https://rondopedia.com,https://throwinpedia.com,https://defensopedia.com,https://tacticsmadeclear.store
           --threshold=95

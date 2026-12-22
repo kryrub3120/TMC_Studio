@@ -13,7 +13,7 @@ import type { SiteLanguage } from './types';
 
 export type PricingCurrency = 'PLN' | 'EUR' | 'USD';
 export type PricingCycle = 'monthly' | 'yearly';
-/** `library` is the Premium of the site you are on, `pass` covers both libraries. */
+/** `library` is the Premium of the site you are on, `pass` covers every library. */
 export type PricingProduct = 'library' | 'pass';
 
 /** Each language shows the price in the currency of its market. */

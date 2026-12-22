@@ -75,9 +75,9 @@ export const site: SiteConfig = {
       pricing: {
         metaTitle: 'Throwinpedia Premium: prices and plans',
         metaDescription:
-          'Throwinpedia Premium from $4.99 a month: every throw-in routine, match video and match plans with no limit. The Pass adds Rondopedia and TMC Studio Pro.',
+          'Throwinpedia Premium from $4.99 a month: every throw-in routine, match video and match plans with no limit. The Pass adds Rondopedia, Defensopedia and TMC Studio Pro.',
         eyebrow: 'Plans',
-        title: 'One library, or both and TMC Studio Pro.',
+        title: 'One library, or all three and TMC Studio Pro.',
         body:
           'A free account gives you saving, A4 cards and three match plans. Premium unlocks every routine and match video, with no limit on plans.',
         cycleLabel: 'Billing cycle',
@@ -122,9 +122,9 @@ export const site: SiteConfig = {
         },
         pass: {
           name: 'Tactics Made Clear Pass',
-          tagline: 'Both libraries and TMC Studio Pro in one subscription.',
+          tagline: 'All three libraries and TMC Studio Pro in one subscription.',
           features: [
-            'Throwinpedia Premium and Rondopedia Premium',
+            'Throwinpedia Premium, Rondopedia Premium and Defensopedia Premium',
             'TMC Studio Pro on tmcstudio.app',
             'One invoice, one subscription to manage',
             'Everything above, no limit',
@@ -145,7 +145,7 @@ export const site: SiteConfig = {
           {
             question: 'Do I need a separate account for each site?',
             answer:
-              'No. One Tactics Made Clear account works on Throwinpedia, Rondopedia and TMC Studio. You sign in separately on each domain, but it is the same account and the same subscription.',
+              'No. One Tactics Made Clear account works on Throwinpedia, Rondopedia, Defensopedia and TMC Studio. You sign in separately on each domain, but it is the same account and the same subscription.',
           },
           {
             question: 'What happens after the 7 free days?',
@@ -160,7 +160,7 @@ export const site: SiteConfig = {
           {
             question: 'Does Premium replace TMC Studio Pro?',
             answer:
-              'No. Throwinpedia Premium and Rondopedia Premium cover the libraries only. The Pass includes TMC Studio Pro, and TMC Studio Pro alone does not unlock the libraries.',
+              'No. Throwinpedia Premium and Rondopedia Premium cover the libraries only. The Pass includes all three libraries and TMC Studio Pro, and TMC Studio Pro alone does not unlock the libraries.',
           },
         ],
         backToLibrary: 'Back to the throw-ins',
@@ -257,9 +257,9 @@ export const site: SiteConfig = {
       pricing: {
         metaTitle: 'Throwinpedia Premium: ceny i plany',
         metaDescription:
-          'Throwinpedia Premium od 19 zł miesięcznie: wszystkie schematy autów, wideo meczowe i plany na mecz bez limitu. Pass dodaje Rondopedię i TMC Studio Pro.',
+          'Throwinpedia Premium od 19 zł miesięcznie: wszystkie schematy autów, wideo meczowe i plany na mecz bez limitu. Pass dodaje Rondopedię, Defensopedię i TMC Studio Pro.',
         eyebrow: 'Plany',
-        title: 'Jedna biblioteka albo obie i TMC Studio Pro.',
+        title: 'Jedna biblioteka albo wszystkie trzy i TMC Studio Pro.',
         body:
           'Darmowe konto daje zapisywanie, karty A4 i trzy plany na mecz. Premium odblokowuje wszystkie schematy i wideo meczowe, bez limitu planów.',
         cycleLabel: 'Cykl rozliczenia',
@@ -304,9 +304,9 @@ export const site: SiteConfig = {
         },
         pass: {
           name: 'Tactics Made Clear Pass',
-          tagline: 'Obie biblioteki i TMC Studio Pro w jednej subskrypcji.',
+          tagline: 'Trzy biblioteki i TMC Studio Pro w jednej subskrypcji.',
           features: [
-            'Throwinpedia Premium i Rondopedia Premium',
+            'Throwinpedia Premium, Rondopedia Premium i Defensopedia Premium',
             'TMC Studio Pro na tmcstudio.app',
             'Jedna faktura i jedna subskrypcja',
             'Wszystko powyżej bez limitu',
@@ -327,7 +327,7 @@ export const site: SiteConfig = {
           {
             question: 'Czy potrzebuję osobnego konta na każdej stronie?',
             answer:
-              'Nie. Jedno konto Tactics Made Clear działa w Throwinpedii, Rondopedii i TMC Studio. Na każdej domenie logujesz się osobno, ale to to samo konto i ta sama subskrypcja.',
+              'Nie. Jedno konto Tactics Made Clear działa w Throwinpedii, Rondopedii, Defensopedii i TMC Studio. Na każdej domenie logujesz się osobno, ale to to samo konto i ta sama subskrypcja.',
           },
           {
             question: 'Co się dzieje po 7 darmowych dniach?',
@@ -342,7 +342,7 @@ export const site: SiteConfig = {
           {
             question: 'Czy Premium zastępuje TMC Studio Pro?',
             answer:
-              'Nie. Throwinpedia Premium i Rondopedia Premium obejmują tylko biblioteki. Pass zawiera TMC Studio Pro, ale sam TMC Studio Pro nie odblokowuje bibliotek.',
+              'Nie. Throwinpedia Premium i Rondopedia Premium obejmują tylko biblioteki. Pass zawiera wszystkie trzy biblioteki i TMC Studio Pro, ale sam TMC Studio Pro nie odblokowuje bibliotek.',
           },
         ],
         backToLibrary: 'Wróć do autów',
@@ -439,9 +439,9 @@ export const site: SiteConfig = {
       pricing: {
         metaTitle: 'Throwinpedia Premium: precios y planes',
         metaDescription:
-          'Throwinpedia Premium desde 4,99 € al mes: todas las jugadas de saque, vídeo de partido y planes de partido sin límite. El Pass añade Rondopedia y TMC Studio Pro.',
+          'Throwinpedia Premium desde 4,99 € al mes: todas las jugadas de saque, vídeo de partido y planes de partido sin límite. El Pass añade Rondopedia, Defensopedia y TMC Studio Pro.',
         eyebrow: 'Planes',
-        title: 'Una biblioteca, o las dos y TMC Studio Pro.',
+        title: 'Una biblioteca, o las tres y TMC Studio Pro.',
         body:
           'La cuenta gratuita incluye guardar, fichas A4 y tres planes de partido. Premium desbloquea todas las jugadas y el vídeo de partido, sin límite de planes.',
         cycleLabel: 'Ciclo de facturación',
@@ -486,9 +486,9 @@ export const site: SiteConfig = {
         },
         pass: {
           name: 'Tactics Made Clear Pass',
-          tagline: 'Las dos bibliotecas y TMC Studio Pro en una suscripción.',
+          tagline: 'Las tres bibliotecas y TMC Studio Pro en una suscripción.',
           features: [
-            'Throwinpedia Premium y Rondopedia Premium',
+            'Throwinpedia Premium, Rondopedia Premium y Defensopedia Premium',
             'TMC Studio Pro en tmcstudio.app',
             'Una factura y una suscripción',
             'Todo lo anterior, sin límite',
@@ -509,7 +509,7 @@ export const site: SiteConfig = {
           {
             question: '¿Necesito una cuenta distinta en cada sitio?',
             answer:
-              'No. Una cuenta de Tactics Made Clear funciona en Throwinpedia, Rondopedia y TMC Studio. Inicias sesión por separado en cada dominio, pero es la misma cuenta y la misma suscripción.',
+              'No. Una cuenta de Tactics Made Clear funciona en Throwinpedia, Rondopedia, Defensopedia y TMC Studio. Inicias sesión por separado en cada dominio, pero es la misma cuenta y la misma suscripción.',
           },
           {
             question: '¿Qué pasa después de los 7 días gratis?',
@@ -524,7 +524,7 @@ export const site: SiteConfig = {
           {
             question: '¿Premium sustituye a TMC Studio Pro?',
             answer:
-              'No. Throwinpedia Premium y Rondopedia Premium cubren solo las bibliotecas. El Pass incluye TMC Studio Pro, pero TMC Studio Pro por sí solo no desbloquea las bibliotecas.',
+              'No. Throwinpedia Premium y Rondopedia Premium cubren solo las bibliotecas. El Pass incluye las tres bibliotecas y TMC Studio Pro, pero TMC Studio Pro por sí solo no desbloquea las bibliotecas.',
           },
         ],
         backToLibrary: 'Volver a los saques',

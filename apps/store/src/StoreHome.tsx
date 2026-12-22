@@ -24,7 +24,7 @@ function HeroArt({ language }: { language: SiteLanguage }) {
           <Pitch theme="studio" />
         </div>
       </div>
-      {tools.slice(1).map((tool, index) => (
+      {tools.slice(1, 3).map((tool, index) => (
         <div className={`hero-sample sample-${tool.theme}`} key={tool.name}>
           <Pitch theme={tool.theme} />
           <div>
@@ -68,7 +68,7 @@ export function StoreHome({ site, language }: SitePageProps) {
         <div className="site-container">
           <h2 className="kit-display">{copy.productsTitle}</h2>
           <p className="store-section-intro">{copy.productsIntro}</p>
-          <div className="store-trio">
+          <div className="store-tools">
             {tools.map((tool, index) => {
               const [description, free, action] = copy.productsCopy[index];
               return (
@@ -79,7 +79,7 @@ export function StoreHome({ site, language }: SitePageProps) {
                     <p>{description}</p>
                     <div className="product-price">
                       <strong>{free}</strong>
-                      {index > 0 && <span>{copy.premiumFrom.replace('{price}', priceFor('library', 'monthly', language))}</span>}
+                      {tool.theme === 'defence' ? <span>Premium · TMC Pass</span> : index > 0 && <span>{copy.premiumFrom.replace('{price}', priceFor('library', 'monthly', language))}</span>}
                     </div>
                     <a className={`kit-button ${tool.theme === 'studio' ? 'kit-button-studio' : 'product-button'}`} href={toolUrl(tool, language)}>{action}</a>
                   </div>
@@ -99,7 +99,7 @@ export function StoreHome({ site, language }: SitePageProps) {
               <li className="store-card workflow-card" key={title}>
                 <div className="step-marks" aria-hidden="true">
                   <b>{index + 1}</b>
-                  {index === 0 && <><ProductLogo index={1} /><ProductLogo index={2} /></>}
+                  {index === 0 && <><ProductLogo index={1} /><ProductLogo index={2} /><ProductLogo index={3} /></>}
                   {index === 1 && <ProductLogo index={0} />}
                   {index === 2 && <span className="step-print">▤</span>}
                 </div>
@@ -117,7 +117,7 @@ export function StoreHome({ site, language }: SitePageProps) {
               <span className="pass-badge">Pass Tactics Made Clear</span>
               <h2 className="kit-display">{copy.passTitle}</h2>
               <ul className="pass-products">
-                {[1, 2, 0].map((index) => <li key={index}><ProductLogo index={index} />{tools[index].name} {index === 0 ? 'Pro' : 'Premium'}</li>)}
+                {[1, 2, 3, 0].map((index) => <li key={index}><ProductLogo index={index} />{tools[index].name} {index === 0 ? 'Pro' : 'Premium'}</li>)}
               </ul>
             </div>
             <div className="pass-banner-price">

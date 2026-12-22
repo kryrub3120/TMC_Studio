@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /**
- * Lighthouse gate for the three content home pages (SEO and accessibility).
+ * Lighthouse gate for the four content home pages (SEO and accessibility).
  *
  * Builds nothing: it serves the already built `dist/` of each app, runs
  * Lighthouse against the home page in every language and fails when a score
  * drops below the threshold. Run `pnpm build` first.
  *
  * Usage:
- *   node scripts/check-lighthouse.mjs                 # all three sites, en/pl/es
+ *   node scripts/check-lighthouse.mjs                 # all four sites, en/pl/es
  *   node scripts/check-lighthouse.mjs --only=rondo    # one site
  *   node scripts/check-lighthouse.mjs --threshold=95  # override the gate
- *   node scripts/check-lighthouse.mjs --base-url=https://rondopedia.com,https://throwinpedia.com,https://tacticsmadeclear.store
+ *   node scripts/check-lighthouse.mjs --base-url=https://rondopedia.com,https://throwinpedia.com,https://defensopedia.com,https://tacticsmadeclear.store
  *
  * With `--base-url` the gate audits deployed sites instead of the local
  * `dist/`, so the same thresholds run against production. Pass one origin to
@@ -31,6 +31,7 @@ const repo = fileURLToPath(new URL('..', import.meta.url));
 export const SITES = [
   { id: 'rondo', app: 'apps/rondo', domain: 'rondopedia.com' },
   { id: 'auty', app: 'apps/auty', domain: 'throwinpedia.com' },
+  { id: 'defenso', app: 'apps/defenso', domain: 'defensopedia.com' },
   { id: 'store', app: 'apps/store', domain: 'tacticsmadeclear.store' },
 ];
 

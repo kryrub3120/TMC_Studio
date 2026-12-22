@@ -57,9 +57,10 @@ const near = (a: Vector, b: Vector, distance: number) => Math.hypot(a.x - b.x, a
 /**
  * Body orientation per step: everyone watches the ball; the player on the ball faces the target
  * of his pass (the first pass arrow that starts at him in this or the next step). Run arrows turn
- * the runner towards where he is going.
+ * the runner towards where he is going, except on defending boards (`watchBall`): there a shifting
+ * block keeps its eyes on the ball.
  */
-function orient(steps: StepSpec[]): StepSpec[] {
+function orient(steps: StepSpec[], watchBall = false): StepSpec[] {
   return steps.map((step, index) => {
     const ball = step.elements.find((element) => element.type === 'ball')?.position;
     const arrows = [...step.elements, ...(steps[index + 1]?.elements ?? [])]
@@ -70,7 +71,7 @@ function orient(steps: StepSpec[]): StepSpec[] {
         if (element.type !== 'player' || element.isGoalkeeper) {
           return element.type === 'player' && ball ? { ...element, orientation: facing(element.position, ball) } : element;
         }
-        const own = arrows.find((arrow) => arrow.arrowType !== 'pass' && near(arrow.startPoint, element.position, 20))
+        const own = arrows.find((arrow) => arrow.arrowType !== 'pass' && !(watchBall && arrow.arrowType === 'run') && near(arrow.startPoint, element.position, 20))
           ?? arrows.find((arrow) => arrow.arrowType === 'pass' && near(arrow.startPoint, element.position, 30));
         const target = own?.endPoint ?? ball;
         return target && !near(target, element.position, 5) ? { ...element, orientation: facing(element.position, target) } : element;
@@ -89,11 +90,11 @@ function shift(elements: BoardElement[], dx: number, dy: number): BoardElement[]
   });
 }
 
-function board(code: string, name: string, pitchConfig: PitchConfig, pitchSettings: PitchSettings, specs: StepSpec[]): BoardDocument {
+function board(code: string, name: string, pitchConfig: PitchConfig, pitchSettings: PitchSettings, specs: StepSpec[], watchBall = false): BoardDocument {
   // Rondos are drawn in a 680 × 680 box; centre it on the editor's 1050 × 680 plain pitch.
   const steps = orient(pitchSettings.view === 'plain'
     ? specs.map((step) => ({ ...step, elements: shift(step.elements, 225, 40) }))
-    : specs);
+    : specs, watchBall);
   return {
     version: '1.0.0',
     name: `PRZYKŁAD ${code} – ${name}`,
@@ -129,6 +130,8 @@ const m = (a: number, b: number): Point => [40 + a * 10, 40 + b * 10];
 const fullPitch = getPitchDimensions('landscape', 'full');
 const fullSettings: PitchSettings = { ...DEFAULT_PITCH_SETTINGS, orientation: 'landscape', view: 'full', projection: 'flat' };
 type Line = Record<string, Point>;
+/** Metres from the middle of the player to the middle of his ball. */
+const BALL_GAP = 2.4;
 interface DefenceStep {
   name: string;
   /** New places of the players who move, by id. */
@@ -153,41 +156,52 @@ function defenceBoard(code: string, name: string, view: 'full' | 'half' | 'penal
       ...(via[id] ? { motionPath: [{ x: at(via[id])[0], y: at(via[id])[1] }] } : {}),
     });
   });
+  const round = (value: number) => Math.round(value * 10) / 10;
+  const rounded = ([x, y]: Point): Point => [round(x), round(y)];
   // Stop short of the target so the arrow head is not hidden under the player.
   const path = (from: Point, to: Point): [Point, Point] => {
     const [a, b] = [at(from), at(to)];
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const cut = Math.min(20, length / 3) / length;
-    const round = (value: number) => Math.round(value * 10) / 10;
-    return [a, [round(b[0] - (b[0] - a[0]) * cut), round(b[1] - (b[1] - a[1]) * cut)]];
+    return [rounded(a), [round(b[0] - (b[0] - a[0]) * cut), round(b[1] - (b[1] - a[1]) * cut)]];
+  };
+  // The ball lies next to the player who has it, never on his number.
+  const beside = (place: Point, line: Line): Point => {
+    const distance = ([d, w]: Point) => Math.hypot(place[0] - d, place[1] - w);
+    const owner = Object.values(line).reduce((best, point) => distance(point) < distance(best) ? point : best);
+    if (distance(owner) >= BALL_GAP) return place;
+    // On top of the player: put it on the side of our goal, which is where the other team plays.
+    const push = distance(owner) ? BALL_GAP / distance(owner) : 0;
+    return push ? [owner[0] + (place[0] - owner[0]) * push, owner[1] + (place[1] - owner[1]) * push] : [owner[0] - BALL_GAP, owner[1]];
   };
   let places = start;
-  let ballPlace = ballStart;
-  const specs: StepSpec[] = [{ name: 'Ustawienie', elements: [...team(start), ball('b', at(ballStart))] }];
+  let ballPlace = beside(ballStart, start);
+  const specs: StepSpec[] = [{ name: 'Ustawienie', elements: [...team(start), ball('b', rounded(at(ballPlace)))] }];
   steps.forEach((step, index) => {
     // One visible number per step; with a badge on every run the block of players becomes unreadable.
     const runs = Object.entries(step.move).map(([id, to], run) => ({
       ...arrow(`run-${index + 1}-${id}`, 'run', ...path(places[id], to), index + 1, step.via?.[id] && at(step.via[id])), showNumber: !step.ball && run === 0,
     }));
-    const pass = step.ball ? [arrow(`ball-${index + 1}`, step.ball.type, ...path(ballPlace, step.ball.to), index + 1)] : [];
     places = { ...places, ...step.move };
-    ballPlace = step.ball?.to ?? ballPlace;
-    specs.push({ name: step.name, elements: [...team(places, step.via), ball('b', at(ballPlace)), ...runs, ...pass] });
+    const nextBall = beside(step.ball?.to ?? ballPlace, places);
+    const pass = step.ball ? [arrow(`ball-${index + 1}`, step.ball.type, ...path(ballPlace, nextBall), index + 1)] : [];
+    ballPlace = nextBall;
+    specs.push({ name: step.name, elements: [...team(places, step.via), ball('b', rounded(at(ballPlace))), ...runs, ...pass] });
   });
-  if (view === 'full') return board(code, name, fullPitch, fullSettings, specs);
-  return board(code, name, getPitchDimensions('portrait', view), { ...halfSettings, view }, specs);
+  if (view === 'full') return board(code, name, fullPitch, fullSettings, specs, true);
+  return board(code, name, getPitchDimensions('portrait', view), { ...halfSettings, view }, specs, true);
 }
 
 function defenceBoards(): Record<string, BoardDocument> {
   const boards: [string, string, 'full' | 'half' | 'penalty-area', Line, Point, DefenceStep[]][] = [
     ['D-901', 'Rzut od bramki rywala: pressing na jedną stronę', 'full', {
-      h1: [22, 34], h2: [60, 58], h4: [54, 40], h5: [54, 26], h3: [60, 10], h6: [72, 34], h8: [77, 46], h10: [77, 22],
+      h1: [22, 34], h2: [61, 60], h4: [54, 40], h5: [54, 26], h3: [60, 10], h6: [72, 34], h8: [77, 46], h10: [77, 22],
       h7: [84, 52], h9: [86, 34], h11: [84, 14],
       o1: [101, 34], o5: [97, 22], o4: [97, 46], o3: [86, 6], o2: [86, 62], o6: [82, 38], o8: [73, 26], o10: [73, 50],
       o11: [58, 14], o9: [57, 34], o7: [58, 56],
     }, [99.5, 34], [
       { name: '9 odcina drugą stronę', via: { h9: [92, 33] }, move: { h9: [94, 26], h11: [86, 11], h6: [79, 36] }, ball: { to: [96, 21], type: 'pass' } },
-      { name: 'Zamknięta linia boczna', move: { h11: [87, 8.5], h10: [82, 16], h8: [77, 36], h7: [84, 42], h3: [66, 10] }, ball: { to: [85, 5], type: 'pass' } },
+      { name: 'Zamknięta linia boczna', move: { h11: [88.5, 9], h10: [82, 16], h8: [75.5, 40], h7: [84, 42], h3: [66, 10] }, ball: { to: [85, 5], type: 'pass' } },
       { name: 'Odbiór', move: { h10: [82, 12], h5: [60, 24], h4: [60, 38], h2: [64, 52], o8: [77, 18] }, ball: { to: [81, 11], type: 'pass' } },
     ]],
     ['D-902', 'Obrona wysoka 6v6: trójka z przodu', 'full', {
@@ -203,11 +217,11 @@ function defenceBoards(): Record<string, BoardDocument> {
       h9: [62, 30], h10: [60, 40],
       o1: [98, 34], o4: [76, 26], o5: [76, 44], o2: [68, 8], o3: [68, 60], o6: [66, 35], o8: [57, 22], o10: [57, 46], o7: [46, 8], o9: [42, 34], o11: [46, 60],
     }, [65, 35], [
-      { name: 'Podanie do tyłu: sygnał', move: { h9: [70, 40], h10: [65, 36] }, ball: { to: [75, 43], type: 'pass' } },
+      { name: 'Podanie do tyłu: sygnał', move: { h9: [70, 40], h10: [63.5, 38] }, ball: { to: [75, 43], type: 'pass' } },
       { name: 'Cała drużyna rusza wyżej', move: {
-        h9: [74, 41], h7: [64, 56], h6: [60, 44], h8: [60, 32], h11: [62, 22], h2: [50, 57], h4: [48, 43], h5: [48, 30], h3: [50, 16], h1: [24, 34],
+        h9: [72.5, 40.5], h7: [64, 56], h6: [60, 44], h8: [60, 32], h11: [62, 22], h2: [50, 57], h4: [48, 43], h5: [48, 30], h3: [50, 16], h1: [24, 34],
       } },
-      { name: 'Odbiór przy linii', move: { h7: [67, 57], h2: [56, 58], h6: [63, 49], o3: [69, 61] }, ball: { to: [68, 60], type: 'pass' } },
+      { name: 'Odbiór przy linii', move: { h7: [66.2, 57], h2: [56, 58], h6: [63, 49], o3: [69, 61] }, ball: { to: [68, 60], type: 'pass' } },
     ]],
     ['D-904', 'Obrona średnia: przesuwanie dwóch linii 8v8', 'full', {
       h2: [37, 52], h4: [35, 40], h5: [35, 28], h3: [37, 16], h7: [48, 50], h6: [46, 39], h8: [46, 29], h11: [48, 18],
@@ -215,21 +229,21 @@ function defenceBoards(): Record<string, BoardDocument> {
     }, [63, 26], [
       { name: 'Przesunięcie za piłką', move: { h7: [51, 53], h6: [47, 44], h8: [46, 34], h11: [47, 25], h2: [38, 54], h4: [36, 43], h5: [35, 32], h3: [36, 21] }, ball: { to: [63, 45], type: 'pass' } },
       { name: 'Nacisk na bocznego', move: { h7: [55, 57], h6: [49, 49], h8: [46, 39], h11: [46, 30], h2: [40, 57], h4: [36, 47], h5: [35, 37], h3: [35, 26] }, ball: { to: [57, 60], type: 'pass' } },
-      { name: 'Podanie do tyłu, linie wyżej', move: { h7: [57, 52], h6: [52, 45], h8: [51, 36], h11: [52, 26], h2: [43, 54], h4: [41, 43], h5: [41, 33], h3: [42, 22] }, ball: { to: [63, 45], type: 'pass' } },
+      { name: 'Podanie do tyłu, linie wyżej', move: { h7: [57, 52], h6: [52, 45], h8: [51, 36], h11: [52, 26], h2: [43, 54], h4: [41, 43], h5: [43, 31], h3: [42, 22] }, ball: { to: [63, 45], type: 'pass' } },
     ]],
     ['D-905', 'Skok z niskiej do średniej 8v7', 'full', {
       h2: [18, 50], h4: [15, 39], h5: [15, 29], h3: [18, 18], h7: [28, 48], h6: [25, 38], h8: [25, 29], h11: [28, 19],
       o2: [36, 10], o3: [36, 58], o6: [38, 32], o8: [32, 42], o5: [50, 40], o9: [19, 34], o4: [50, 26],
     }, [31, 42], [
       { name: 'Rywal gra do tyłu', move: { h6: [31, 37], h7: [33, 46] }, ball: { to: [49, 40], type: 'pass' } },
-      { name: 'Linie wychodzą razem', move: { h6: [40, 38], h7: [40, 48], h8: [37, 30], h11: [39, 20], h2: [30, 50], h4: [28, 39], h5: [28, 29], h3: [30, 18] } },
+      { name: 'Linie wychodzą razem', move: { h6: [40, 38], h7: [40, 48], h8: [36, 28], h11: [39, 20], h2: [30, 50], h4: [28, 39], h5: [28, 29], h3: [30, 18] } },
       { name: 'Nacisk na przyjmującego', move: { h8: [45, 28], h6: [43, 35], h11: [43, 19], o9: [32, 34] }, ball: { to: [49, 26], type: 'pass' } },
     ]],
     ['D-906', 'Obrona niska: linia pomocy przed polem karnym 8v8', 'full', {
       h2: [14, 48], h4: [12, 39], h5: [12, 30], h3: [14, 20], h7: [23, 46], h6: [21, 38], h8: [21, 30], h11: [23, 22],
       o2: [32, 10], o3: [32, 58], o6: [36, 34], o8: [30, 26], o10: [30, 42], o7: [18, 12], o9: [15, 35], o11: [18, 56],
     }, [35, 34], [
-      { name: 'Doskok do zawodnika z piłką', move: { h6: [27, 41], h8: [22, 34], h7: [23, 48] }, ball: { to: [29, 42], type: 'pass' } },
+      { name: 'Doskok do zawodnika z piłką', move: { h6: [26, 39.5], h8: [22, 34], h7: [23, 48] }, ball: { to: [29, 42], type: 'pass' } },
       { name: 'Przesunięcie do boku', move: { h7: [27, 54], h6: [23, 46], h8: [20, 38], h11: [21, 29], h2: [16, 53], h4: [12, 43], h5: [11, 34], h3: [12, 26] }, ball: { to: [31, 58], type: 'pass' } },
       { name: 'Zablokowane podanie do środka', move: { h6: [24, 48], h8: [22, 41] }, ball: { to: [24, 49], type: 'pass' } },
     ]],
@@ -238,15 +252,15 @@ function defenceBoards(): Record<string, BoardDocument> {
       o11: [18, 58], o9: [10, 40], o10: [13, 29], o7: [14, 18], o8: [22, 36],
     }, [18, 57], [
       { name: 'Skrzydłowy idzie do linii', move: { h2: [8, 55.5], h4: [5, 39], h5: [5, 32], h3: [6, 25], h6: [12, 36], o11: [7, 59], o9: [7, 41] }, ball: { to: [6.5, 58], type: 'dribble' } },
-      { name: 'Wycofanie i blok strzału', move: { h6: [12.5, 38], o8: [14, 39.5] }, ball: { to: [13.4, 39], type: 'pass' } },
-      { name: 'Wybicie i wyjście linii', move: { h4: [14, 41], h5: [14, 32], h3: [14, 24], h6: [19, 40], h2: [15, 52] }, ball: { to: [34, 52], type: 'pass' } },
+      { name: 'Wycofanie i blok strzału', move: { h6: [10.5, 36.5], o8: [14.5, 40.5] }, ball: { to: [12.8, 38.8], type: 'pass' } },
+      { name: 'Wybicie i wyjście linii', move: { h4: [14, 45], h5: [15, 33], h3: [14, 24], h6: [19, 40], h2: [15, 52] }, ball: { to: [34, 52], type: 'pass' } },
     ]],
     ['D-908', 'Lejek po stracie 6v5', 'full', {
       h1: [14, 34], h4: [50, 40], h5: [50, 26], h6: [60, 34], h2: [70, 56], h8: [72, 40], h11: [76, 18],
       o6: [66, 38], o10: [62, 44], o7: [54, 12], o9: [52, 33], o11: [54, 58],
     }, [66.5, 37], [
       { name: 'Najbliższy opóźnia atak', move: { h8: [66, 41], h6: [57, 36], h4: [45, 38], h5: [45, 29], o10: [58, 45] }, ball: { to: [59, 45], type: 'pass' } },
-      { name: 'Powrót do środka', move: { h2: [50, 46], h8: [55, 41], h11: [54, 27], h6: [47, 39], h4: [35, 38], h5: [35, 30], o9: [40, 33], o7: [42, 14], o11: [42, 57], o10: [51, 45] }, ball: { to: [50, 45], type: 'dribble' } },
+      { name: 'Powrót do środka', move: { h2: [50.5, 49], h8: [55, 41], h11: [54, 27], h6: [47, 39], h4: [35, 38], h5: [35, 30], o9: [40, 33], o7: [42, 14], o11: [42, 57], o10: [51, 45] }, ball: { to: [50, 45], type: 'dribble' } },
       { name: 'Zamknięty środek, gra do boku', move: { h2: [36, 52], h6: [36, 43], h8: [38, 36], h4: [26, 41], h5: [25, 33], h11: [32, 26] }, ball: { to: [40, 57], type: 'pass' } },
     ]],
     ['D-909', '1v1 w bocznym sektorze', 'penalty-area', {
@@ -261,7 +275,7 @@ function defenceBoards(): Record<string, BoardDocument> {
       o10: [41, 36], o9: [31, 33], o11: [34, 52],
     }, [40, 36], [
       { name: 'Linia się cofa, bramkarz schodzi niżej', move: { h2: [26, 46], h4: [24, 38], h5: [24, 29], h1: [9, 34], o10: [38, 36], o9: [26, 33] }, ball: { to: [37, 36], type: 'dribble' } },
-      { name: 'Podanie za plecy: decyzja bramkarza', move: { h1: [15, 31], o9: [20, 31], h5: [19, 29] }, ball: { to: [15.8, 30.6], type: 'pass' } },
+      { name: 'Podanie za plecy: decyzja bramkarza', move: { h1: [15, 31], o9: [20, 31], h5: [18.5, 26.8] }, ball: { to: [15.8, 30.6], type: 'pass' } },
       { name: 'Wznowienie do boku', move: { h2: [24, 58], h4: [20, 42] }, ball: { to: [23, 58], type: 'pass' } },
     ]],
   ];

@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 
 ### Added
-- **Defensopedia, trzecia biblioteka (przed uruchomieniem)** — ćwiczenia obronne w 10 działach, od rzutu od bramki rywala do roli bramkarza: strona `apps/defenso` po angielsku, polsku i hiszpańsku, plany treningu, druk A4, blog i 10 przykładów. Pozostałe strony jeszcze do niej nie linkują.
+- **Defensopedia, trzecia biblioteka (defensopedia.com)** — ćwiczenia obronne w 10 działach, od rzutu od bramki rywala do roli bramkarza: strona `apps/defenso` po angielsku, polsku i hiszpańsku, plany treningu, druk A4, blog i 10 przykładów. Rondopedia, Throwinpedia, sklep i TMC Studio prowadzą do niej z menu, konta i logowania.
 - **Sprzedaż Premium i Pass w trybie live** — prawdziwe ceny Stripe: Rondopedia i Throwinpedia Premium 19 zł / 190 zł, Tactics Made Clear Pass 49 zł / 490 zł, w PLN, EUR i USD (#85).
 - **Nowa identyfikacja „Zryw”** — nowe znaki, kolory i nagłówki na Rondopedii, Throwinpedii, w sklepie i na publicznych stronach TMC Studio, nowa favicona Studio; edytor bez zmian wyglądu (#128, #130, #131, #132, #137, #138).
 - **Demo taktyki 4-3-3 na stronie TMC Studio** — lekka animacja, którą widz sam przewija, bez ładowania edytora (#142).
@@ -26,6 +26,9 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Pokaz 2,5D i wideo** — animacja na cały ekran z perspektywą, podpisami i podaniami w powietrzu, dla meczu, ronda i autu. „Zapisz wideo” tworzy plik MP4 Full HD (poziomy albo pionowy) do wysłania zawodnikom; gość i konto Free mają w rogu znak TMC Studio, Pro bez znaku.
 
 ### Changed
+- **TMC Pass obejmuje też Defensopedię** — w tej samej cenie (49 zł / 490 zł), także dla obecnych subskrybentów; zmienione strony, sklep, cennik i FAQ TMC Studio oraz e-mail powitalny.
+- **Boiska z kompletem linii** — łuki pól karnych i narożniki na wszystkich diagramach stron, a na połowie boiska linia środkowa z kołem, tak jak w TMC Studio. Pola widzenia leżą pod zawodnikami, więc nie zasłaniają numerów.
+- **Mapa Defensopedii filtruje ćwiczenia** — cztery strefy na boisku i sześć sytuacji pod nim; wcześniej na żywej stronie znaczniki zbijały się w jednym rogu, bo zabezpieczenia strony blokowały ich style. Budowanie stron przerywa się teraz, gdy taki styl trafi do HTML.
 - **Nowa piłka** — klasyczna, na prawdziwej kuli: czarne łaty i cienkie szwy. Ta sama na tablicy, w pokazie 2,5D, na wideo i na diagramach stron, a w animacji toczy się w stronę podania (wcześniej na tablicy i w 2,5D były dwie różne piłki).
 - Goście widzą opis planu treningu lub planu meczowego i mogą wrócić do niego po zalogowaniu (#212).
 - Menu bibliotek prowadzi bezpośrednio do planów. Rondopedia ukrywa link do kolekcji, dopóki żadna nie jest dostępna (#213).

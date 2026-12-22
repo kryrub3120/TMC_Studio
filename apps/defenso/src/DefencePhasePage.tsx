@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   DrillCard, FilteredLibrary, SiteChrome, pathForRoute, useLibraryIndex,
   type DefencePhase, type LibraryFilter, type SiteLanguage, type SitePageProps,
@@ -14,13 +14,20 @@ export function DefencePhasePage({ site, language, data }: SitePageProps & { dat
   const text = phaseCopy[language][phase];
   const route = { name: 'phase', phase } as const;
   const index = phases.indexOf(phase);
+  const pills = useRef<HTMLElement>(null);
+  // On a phone the sections are one scrolling row; start it at the open one.
+  useEffect(() => {
+    const row = pills.current;
+    const current = row?.querySelector<HTMLElement>('[aria-current]');
+    if (row && current) row.scrollLeft = current.offsetLeft - row.offsetLeft - 16;
+  }, [phase]);
   const [attempt, setAttempt] = useState(0);
   const state = useLibraryIndex(language, attempt);
   const labels = state.status === 'ready' ? state.index.labels : {};
   const drills = state.status === 'ready' ? state.index.drills.filter((drill) => drill.phase === phase) : [];
   const formats = [...new Set(drills.flatMap(({ format }) => format ? [format] : []))]
     .sort((a, b) => a.localeCompare(b, language, { numeric: true }));
-  const filters: LibraryFilter[] = [
+  const allFilters: LibraryFilter[] = [
     { key: 'unit', label: home.unit, options: Object.entries(labels.defence_unit ?? {}), matches: (drill, value) => drill.type === value },
     { key: 'goal', label: home.goal, options: Object.entries(labels.defence_goal ?? {}),
       matches: (drill, value) => drill.goal === value || drill.extraGoals.includes(value) },
@@ -29,6 +36,10 @@ export function DefencePhasePage({ site, language, data }: SitePageProps & { dat
     { key: 'age', label: copy.age, options: Object.entries(labels.age ?? {}), matches: (drill, value) => drill.ages.includes(value) },
     { key: 'access', label: copy.access, options: Object.entries(labels.access ?? {}), matches: (drill, value) => drill.access === value },
   ];
+  /** A filter without a drill behind it only makes the list longer. */
+  const filters = allFilters
+    .map((filter) => ({ ...filter, options: filter.options.filter(([value]) => drills.some((drill) => filter.matches(drill, value))) }))
+    .filter(({ options }) => options.length > 0);
   const neighbour = (step: 1 | -1) => {
     const target = phases[index + step];
     return target && (
@@ -49,10 +60,10 @@ export function DefencePhasePage({ site, language, data }: SitePageProps & { dat
             <nav aria-label={site.copy[language].nav.navigation} className="mb-3 text-sm text-muted">
               <a href={`${pathForRoute(language, { name: 'home' })}#phases`} className="underline">{home.phases}</a> / <span aria-current="page">{text.name}</span>
             </nav>
-            <nav aria-label={home.phasesTitle} className="mb-5 flex flex-wrap gap-2">
+            <nav aria-label={home.phasesTitle} ref={pills} className="defence-pills mb-5 flex gap-2 overflow-x-auto sm:flex-wrap">
               {phases.map((item, position) => (
                 <a key={item} href={pathForRoute(language, { name: 'phase', phase: item })} aria-current={item === phase ? 'page' : undefined}
-                  className="rounded-full border border-border bg-surface px-3 py-2 text-sm font-bold aria-[current=page]:bg-[#0B1220] aria-[current=page]:text-white">
+                  className="shrink-0 rounded-full border border-border bg-surface px-3 py-2 text-sm font-bold aria-[current=page]:bg-[#0B1220] aria-[current=page]:text-white">
                   {position + 1}. {phaseCopy[language][item].name}
                 </a>
               ))}

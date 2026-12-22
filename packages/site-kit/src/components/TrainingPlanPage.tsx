@@ -253,7 +253,7 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
                   event.dataTransfer.effectAllowed = 'move';
                   event.dataTransfer.setData('text/plain', item.id);
                 }} onDragEnd={() => { drag.current = null; }}
-                  className={`relative grid min-h-16 cursor-grab place-items-center overflow-hidden font-bold ${drill ? 'bg-[#24713a] text-white' : 'bg-surface2'}`}>
+                  className={`relative grid min-h-16 cursor-grab place-items-center overflow-hidden font-bold ${drill ? 'bg-accent text-accent-ink' : 'bg-surface2'}`}>
                   <span className="absolute left-2 top-2 rounded-md bg-[#0b1220] px-2 py-1 text-xs text-white">{position + 1}</span>
                   {drill?.thumbnail ? <img alt="" src={drill.thumbnail} draggable={false} className="h-full max-h-40 w-full object-cover" />
                     : drill?.format ?? (item.drill_id ? copy.unavailable : copy.custom)}
@@ -321,7 +321,7 @@ function PlanEditor({ site, language, initial, quota, index }: SitePageProps & {
 function Candidate({ drill, library, language, added, onAdd }: { drill: LibraryDrill; library: LibraryCode; language: SitePageProps['language']; added: boolean; onAdd: () => void }) {
   const copy = planCopyFor(library, language);
   return <li className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface2 p-2">
-    <span className="rounded-md bg-[#24713a] p-2 text-xs font-bold text-white">{drill.format ?? drill.code}</span>
+    <span className="rounded-md bg-accent p-2 text-xs font-bold text-accent-ink">{drill.format ?? drill.code}</span>
     <p className="min-w-[7rem] flex-1 break-words text-sm font-bold">{drill.title}</p>
     <button type="button" className="kit-button kit-button-dark px-2 disabled:bg-surface disabled:text-muted" disabled={added} onClick={onAdd}>
       {added ? copy.inPlan : `+ ${copy.add}`}
