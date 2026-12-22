@@ -142,7 +142,15 @@ export interface ZoneElement {
    * RELATIVE to `position`. Only used when `shape === 'polygon'`.
    */
   points?: number[];
+  /** The area to look at: everything outside it is dimmed in this step. */
+  spotlight?: boolean;
 }
+
+/**
+ * Texts that belong to one step of an animation: a free note, a thought or
+ * speech bubble of a player, or a detail beside a player who stays bright.
+ */
+export type BubbleKind = 'note' | 'thought' | 'speech' | 'detail';
 
 /** Text alignment for multiline labels */
 export type TextAlign = 'left' | 'center' | 'right' | 'justify';
@@ -161,6 +169,9 @@ export interface TextElement extends BoardElementBase {
   borderWidth?: number; // Chip border width in px — defaults to 2
   textAlign?: TextAlign; // Defaults to 'left'; requires explicit width on Konva Text to take effect
   boxWidth?: number; // Manual width override (drag-to-stretch); undefined = auto-fit to content, word-wraps when set
+  bubble?: BubbleKind;
+  /** The player this bubble belongs to; it moves with them. */
+  anchorId?: ElementId;
 }
 
 /** Drawing types for coach tools */
@@ -514,6 +525,13 @@ export interface Step {
   duration: number; // milliseconds
   /** Players joined by an outline that shows the shape of the team in this step. */
   outline?: ElementId[];
+  /** Shapes between players the coach has chosen, each in its own colour. */
+  outlines?: PlayerOutline[];
+}
+
+export interface PlayerOutline {
+  players: ElementId[];
+  color: string;
 }
 
 /** Default player creation preferences (per-document) */

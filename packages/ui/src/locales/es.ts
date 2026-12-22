@@ -253,7 +253,7 @@ export const es: Dictionary = {
         "q3": "¿Necesito descargar algo?",
         "a3": "No. TMC Studio funciona en el navegador del iPad, el ordenador y el móvil: Safari, Chrome, Firefox y Edge. Ábrelo y dibuja.",
         "q4": "¿Qué formatos de exportación hay?",
-        "a4": "Invitado y Gratis guardan la animación como vídeo MP4 con la marca de TMC Studio, además de imágenes PNG y JPG. Pro quita la marca del vídeo y añade GIF, PDF de la pizarra y PDF de ejercicios y sesiones. Si tu navegador no admite MP4, recibirás WebM o GIF.",
+        "a4": "Invitado y Gratis guardan la animación como vídeo MP4 y capturas sueltas con la marca de TMC Studio, además de imágenes PNG y JPG de la pizarra. Pro quita la marca del vídeo y de las capturas y añade GIF, PDF de la pizarra y PDF de ejercicios y sesiones. Si tu navegador no admite MP4, recibirás WebM o GIF.",
         "q5": "¿Cómo funciona la facturación de Pro?",
         "a5": "Pro cuesta $9/mes o $90/año (ahorra 17%). Cancela cuando quieras — el acceso continúa hasta el final del periodo facturado. Los precios incluyen IVA para clientes de la UE.",
         "q6": "¿Puede usarlo todo mi equipo técnico?",
@@ -277,6 +277,20 @@ export const es: Dictionary = {
     }
 },
   changelog: { title: 'Novedades', description: 'Una historia clara de cómo mejoramos TMC Studio junto con la comunidad de entrenadores.', current: 'Versión actual del producto: {{version}}', latest: 'Última', sections: { new: 'Novedades', improved: 'Mejoras', fixed: 'Corregido' }, releases: {
+    v018: {
+      title: 'Muéstrales dónde mirar',
+      summary: 'Iluminas la parte del campo que importa, unes a los jugadores con un contorno y les pones palabras. Cada movimiento puede mostrar algo distinto.',
+      area: 'Zona: la parte elegida del campo queda iluminada y el resto se oscurece. También funciona en la presentación 2,5D y en el vídeo.',
+      outlines: 'Varios contornos a la vez, entre los jugadores que elijas y cada uno en su color.',
+      bubbles: 'Notas en el campo, diálogos e ideas de los jugadores y «Detalle», que ilumina a un jugador y dice en qué fijarse.',
+      picture: 'Guardar imagen: cualquier momento de la animación como foto, desde arriba o en 2,5D.',
+      ball: 'Orienta a todos los jugadores hacia el balón con un toque; la copia de un jugador aparece justo al lado.',
+      runs: 'La carrera dibujada conserva su diagonal, curva o zigzag. Corrígela con los puntos del recorrido o hazla recta.',
+      visionStep: 'Activa el campo de visión en un solo movimiento o en todos a la vez.',
+      focus: 'Focus tiene una fila de botones ordenada, el estado de guardado, tu plantilla guardada y el botón «Nueva animación».',
+      triangle: 'La punta del triángulo siempre indica el frente del jugador, también en 2,5D.',
+      contrast: 'Fuera de Focus, la barra inferior ya no tapa el campo y los iconos y nombres de los pasos se leen bien.',
+    },
     v017: {
       title: 'Animaciones para enseñar a tu equipo',
       summary: 'Colocas a los jugadores, los arrastras y ya tienes una animación. Puedes verla a pantalla completa con perspectiva del campo o enviarla a tus jugadores en vídeo.',
@@ -403,6 +417,9 @@ export const es: Dictionary = {
     signInDescription: 'Inicia sesión para guardar y sincronizar tus pizarras',
   },
   contextMenu: {
+    faceBall: 'Todos miran al balón',
+    faceBallShort: 'Al balón',
+    straighten: 'Recto',
     header: {
       player: 'Jugador #{{number}} ({{team}})',
       zone: 'Zona ({{shape}})',
@@ -953,6 +970,8 @@ export const es: Dictionary = {
     refresh: 'Actualizar proyectos',
     close: 'Cerrar panel',
     newProject: 'Nuevo proyecto',
+    newAnimation: 'Nueva animación',
+    animationName: 'Animación {{date}}',
     defaultExerciseName: 'Nuevo ejercicio',
     defaultSessionName: 'Nuevo plan de sesión',
     defaultSessionNameWithDate: 'Entrenamiento - {date}',
@@ -1113,7 +1132,8 @@ export const es: Dictionary = {
     },
   },
   focusSettings: { rotate: 'Girar el campo', more: 'Más', pitch: 'Campo', motion: 'Reproducción', follow: 'Orientarse al balón', warning: '¿Eliminar el paso {{number}}? Esta acción no se puede deshacer.', remove: 'Eliminar paso' },
-  motionBar: { left: 'Izquierda', center: 'Centro', right: 'Derecha', captionPlace: 'Posición del título', captionColor: 'Color del título', separate: 'Visión aparte', separateHint: 'Gira la visión sin girar el cuerpo', label: 'Animación', add: 'Movimiento', arms: 'Brazos', vision: 'Visión', outline: 'Forma', outlineHint: 'Forma del equipo en este movimiento', caption: 'Título', captionHint: '¿Qué deben recordar los jugadores?', done: 'Listo' },
+  effects: { open: 'Efectos', area: 'Zona', areaHint: 'Ilumina la zona elegida y oscurece el resto en este paso', text: 'Texto', textHint: '¿Qué debe decir?', note: 'Nota', speech: 'Diálogo', thought: 'Idea', detail: 'Detalle', editText: 'Cambiar texto', tapPlayer: 'Toca a un jugador', tapPlayers: 'Toca a los jugadores', cancel: 'Cancelar', team: 'Todo el equipo', choosePlayers: 'Elegir jugadores', outline: 'Contorno {{number}}', removeOutline: 'Quitar contorno', color: 'Color del contorno' },
+  motionBar: { allSteps: 'Visión en todos los pasos', effects: 'Visible en este paso', left: 'Izquierda', center: 'Centro', right: 'Derecha', captionPlace: 'Posición del título', captionColor: 'Color del título', separate: 'Visión aparte', separateHint: 'Gira la visión sin girar el cuerpo', label: 'Animación', add: 'Movimiento', arms: 'Brazos', vision: 'Visión', outline: 'Forma', outlineHint: 'Forma del equipo en este movimiento', caption: 'Título', captionHint: '¿Qué deben recordar los jugadores?', done: 'Listo' },
   zoneTools: {
     label: 'Opciones de la zona',
     color: 'Color de relleno',
@@ -1123,7 +1143,7 @@ export const es: Dictionary = {
     locked: 'Desbloquea la zona para cambiar el color o la opacidad',
     close: 'Cerrar opciones de la zona',
   },
-  show: { label: 'Presentación de la animación', open: 'Vista 2,5D', again: 'Otra vez', close: 'Cerrar presentación', save: 'Guardar vídeo', saving: 'Guardando {{percent}}%', share: 'Compartir vídeo', downloaded: 'Descargado', failed: 'No se pudo guardar el vídeo. Inténtalo de nuevo.' },
+  show: { picture: 'Guardar imagen', pictureFailed: 'No se pudo guardar la imagen. Inténtalo de nuevo.', flat: 'Desde arriba', tilted: 'En 2,5D', label: 'Presentación de la animación', open: 'Vista 2,5D', again: 'Otra vez', close: 'Cerrar presentación', save: 'Guardar vídeo', saving: 'Guardando {{percent}}%', share: 'Compartir vídeo', downloaded: 'Descargado', failed: 'No se pudo guardar el vídeo. Inténtalo de nuevo.' },
   bottomSteps: {
     previous: 'Paso anterior (←)',
     play: 'Reproducir',

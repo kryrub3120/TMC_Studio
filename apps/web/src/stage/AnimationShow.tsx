@@ -10,7 +10,7 @@ import { CaptionStylePicker } from '../app/board/CaptionStylePicker';
 import { trackExport } from '../lib/analytics';
 import { useBoardStore } from '../store';
 import { logger } from '../lib/logger';
-import { canShare, download, exportVideo, videoFileName } from './exportVideo';
+import { canShare, download, exportImage, exportVideo, videoFileName } from './exportVideo';
 import { ShowRenderer, type Show } from './ShowRenderer';
 import { StageSource, type StageAssets } from './StageSource';
 import './show.css';
@@ -34,10 +34,12 @@ interface AnimationShowProps {
   /** Name of the project, used for the video file. */
   name: string;
   loop: boolean;
+  /** Open standing still at this step, to save a picture. */
+  still?: number;
   onClose: () => void;
 }
 
-export default function AnimationShow({ show, name, loop, onClose }: AnimationShowProps) {
+export default function AnimationShow({ show, name, loop, still, onClose }: AnimationShowProps) {
   const { t } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const assets = useRef<StageAssets>(null);
@@ -46,6 +48,9 @@ export default function AnimationShow({ show, name, loop, onClose }: AnimationSh
   const main = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<State>('loading');
   const [saving, setSaving] = useState<Saving>({ step: 'none' });
+  /** Seen from straight above, as on the board; also in the files. */
+  const [flat, setFlat] = useState(still !== undefined);
+  const [picture, setPicture] = useState<'none' | 'busy' | 'downloaded' | 'failed'>('none');
   const work = useRef<AbortController | null>(null);
   const calm = useRef(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   /** Canvas pixels per CSS pixel; lowered when the device cannot keep up. */
@@ -63,9 +68,11 @@ export default function AnimationShow({ show, name, loop, onClose }: AnimationSh
       node.height = Math.round(height * ratio);
     }
     renderer.current.resize(width, height, ratio);
-    renderer.current.draw(ctx, clock.current, { intro: !calm.current });
-  }, []);
+    renderer.current.draw(ctx, clock.current, { intro: !calm.current, flat });
+  }, [flat]);
 
+  const latestPaint = useRef(paint);
+  latestPaint.current = paint;
   useEffect(() => {
     let alive = true;
     void (async () => {
@@ -75,15 +82,16 @@ export default function AnimationShow({ show, name, loop, onClose }: AnimationSh
       await nextFrame();
       if (!alive || !assets.current) return;
       renderer.current = new ShowRenderer(show, assets.current);
-      setState('playing');
+      if (still !== undefined) clock.current = renderer.current.timeline.restAt(still);
+      setState(still === undefined ? 'playing' : 'paused');
     })();
-    const resized = new ResizeObserver(() => paint());
+    const resized = new ResizeObserver(() => latestPaint.current());
     if (canvas.current) resized.observe(canvas.current);
     return () => {
       alive = false;
       resized.disconnect();
     };
-  }, [show, paint]);
+  }, [show, still]);
 
   useEffect(() => {
     if (state !== 'playing') {
@@ -145,6 +153,7 @@ export default function AnimationShow({ show, name, loop, onClose }: AnimationSh
       const { blob, extension } = await exportVideo({
         createRenderer: () => new ShowRenderer({ ...show, captionStyle }, source),
         portrait: window.innerHeight > window.innerWidth,
+        flat,
         onProgress: (share) => setSaving({ step: 'busy', percent: Math.floor(share * 100) }),
         signal: abort.signal,
       });
@@ -162,6 +171,29 @@ export default function AnimationShow({ show, name, loop, onClose }: AnimationSh
       if (abort.signal.aborted) return;
       logger.error('Video export error:', error);
       setSaving({ step: 'failed' });
+    }
+  };
+
+  const savePicture = async () => {
+    if (!assets.current || picture === 'busy') return;
+    if (state === 'playing') setState('paused');
+    setPicture('busy');
+    try {
+      const source = assets.current;
+      const blob = await exportImage({
+        createRenderer: () => new ShowRenderer({ ...show, captionStyle }, source),
+        portrait: window.innerHeight > window.innerWidth,
+        flat,
+        ms: clock.current,
+      });
+      const file = new File([blob], videoFileName(name, 'png'), { type: blob.type });
+      trackExport('png');
+      if (canShare(file)) await share(file);
+      else download(file);
+      setPicture('downloaded');
+    } catch (error) {
+      logger.error('Picture export error:', error);
+      setPicture('failed');
     }
   };
 
@@ -212,7 +244,13 @@ export default function AnimationShow({ show, name, loop, onClose }: AnimationSh
           </button>
         </div>
         <div>
-          {saving.step === 'ready' ? (
+          <button type="button" data-testid="show-flat" aria-pressed={flat} onClick={() => setFlat(!flat)} disabled={state === 'loading'}>
+            {t(flat ? 'show.tilted' : 'show.flat')}
+          </button>
+          <button type="button" data-testid="show-picture" onClick={() => void savePicture()} disabled={state === 'loading' || picture === 'busy' || saving.step === 'busy'}>
+            {t('show.picture')}{picture === 'downloaded' && ' ✓'}
+          </button>
+          {show.steps.length < 2 ? null : saving.step === 'ready' ? (
             <button type="button" className="tmc-show-main" data-testid="show-share" onClick={() => void share(saving.file)}>
               {t('show.share')}
             </button>
@@ -232,6 +270,7 @@ export default function AnimationShow({ show, name, loop, onClose }: AnimationSh
       {!playing && state !== 'loading' && show.steps.some((step) => step.title) && (
         <div className="tmc-show-style"><CaptionStylePicker /></div>
       )}
+      {picture === 'failed' && <p className="tmc-show-note" role="alert">{t('show.pictureFailed')}</p>}
       {saving.step === 'failed' && <p className="tmc-show-note" role="alert">{t('show.failed')}</p>}
       <StageSource ref={assets} steps={show.steps} pitchConfig={show.pitchConfig} pitchSettings={show.pitchSettings} />
     </div>,

@@ -393,8 +393,7 @@ export function TouchTools({
           <button type="button" className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-emerald-300/15 font-semibold text-emerald-200"
             data-testid="touch-vision-toggle" onClick={() => {
               if (board.isElementLocked(player.id)) return;
-              if (!showingVision) board.updatePlayerOrientationSettings({ enabled: true, showVision: true });
-              board.setPlayerVision([player.id], !showingVision);
+              board.showVision([player.id], !showingVision, 'step');
               close();
             }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

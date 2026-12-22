@@ -145,6 +145,27 @@ describe('DOM-free board rendering', () => {
     expect(renderBoardSvg(board)).not.toContain('fill-opacity=".28"');
   });
 
+  it('turns only the triangle body to face the player orientation, keeping the number upright', () => {
+    const board = diagram('plain', [{ id: 'p', type: 'player', team: 'home', position: { x: 100, y: 100 }, number: 4, shape: 'triangle', orientation: 90 }]);
+    const svg = renderBoardSvg(board);
+    expect(svg).toMatch(/<g fill="[^"]+" stroke="[^"]+" stroke-width="3"><path transform="rotate\(90\)" d="M0 -18 18 18 -18 18Z"\/><\/g>/);
+    const number = svg.match(/<text x="0" y="[^"]+"[^>]*>4<\/text>/)?.[0];
+    expect(number).toBeDefined();
+    expect(number).not.toContain('rotate');
+  });
+
+  it('keeps the triangle path unchanged at orientation 0', () => {
+    const board = diagram('plain', [{ id: 'p', type: 'player', team: 'home', position: { x: 100, y: 100 }, number: 4, shape: 'triangle', orientation: 0 }]);
+    const svg = renderBoardSvg(board);
+    expect(svg).toMatch(/<g fill="[^"]+" stroke="[^"]+" stroke-width="3"><path d="M0 -18 18 18 -18 18Z"\/><\/g>/);
+  });
+
+  it('does not rotate a square player at orientation 90', () => {
+    const board = diagram('plain', [{ id: 'p', type: 'player', team: 'home', position: { x: 100, y: 100 }, number: 4, shape: 'square', orientation: 90 }]);
+    const svg = renderBoardSvg(board);
+    expect(svg).toMatch(/<g fill="[^"]+" stroke="[^"]+" stroke-width="3"><rect x="-18" y="-18" width="36" height="36" rx="3"\/><\/g>/);
+  });
+
   it('escapes labels and blocks external SVG paint references', () => {
     const board = diagram('plain', [
       { id: 'test', type: 'player', team: 'home', position: { x: 1, y: 2 }, label: '<tag & "quote">', showLabel: true, color: 'url(https://example.com/paint.svg)' },

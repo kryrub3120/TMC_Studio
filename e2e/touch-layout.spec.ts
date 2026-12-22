@@ -37,9 +37,9 @@ for (const [lang, label] of [
     const board = boardViewport(page);
     await expect(board).not.toHaveAttribute("data-pan-x", "0.00");
     await expect(board).toBeVisible();
-    const shortcuts = (await page.getByTestId("shortcut-trigger").boundingBox())!;
-    const zoom = (await page.getByTestId("zoom-widget").boundingBox())!;
-    expect(shortcuts.y + shortcuts.height).toBeLessThan(zoom.y);
+    // Keyboard shortcuts are of no use to a finger, and the zoom stays off the pitch.
+    await expect(page.getByTestId("shortcut-trigger")).toBeHidden();
+    await expect(page.getByTestId("zoom-widget")).toBeVisible();
     const box = (await board.boundingBox())!;
     const x = Math.round(box.x + box.width / 2),
       y = Math.round(box.y + box.height / 2);

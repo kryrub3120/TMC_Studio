@@ -10,10 +10,7 @@
 .coach-dock button { touch-action: manipulation; min-height: 44px; min-width: 44px; }
 .coach-dock button:disabled { opacity: .43; }
 .coach-help { position: absolute; top: 12px; left: 12px; width: 48px; font-size: 22px; }
-.coach-bar { display: flex; padding: 3px; position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); }
-.coach-bar button { display: flex; align-items: center; justify-content: center; gap: 5px; border-radius: 99px; padding: 0 10px; white-space: nowrap; }
-.coach-bar button:not(.coach-launch) { flex-direction: column; font-size: 11px; gap: 0; min-width: 66px; }
-.coach-bar .coach-launch, .coach-body button[aria-pressed=true] { background: #75efd0; color: #092d28; touch-action: none; }
+.coach-body button[aria-pressed=true] { background: #75efd0; color: #092d28; }
 .coach-sheet { position: fixed; inset: auto 0 12px; margin: auto; width: min(568px, 96vw); max-height: 80dvh; border-radius: 24px; padding: 0; overscroll-behavior: contain; }
 .coach-sheet.guide { inset: 12px auto auto 12px; width: min(414px, 94vw); }
 .coach-sheet::backdrop { background: #02061745; }
@@ -25,29 +22,50 @@
   .coach-sheet[open]:not(.guide) { animation: coach-show .16s ease-out; }
   @keyframes coach-show { from { transform: translateY(36px); opacity: .45; } }
 }
-@media (max-width: 780px) {
-  .coach-bar { left: 42%; }
+
+/*
+ * The bottom of Focus: groups of the same height that wrap as whole groups.
+ * The frame covers the board so that its other children can be placed on it.
+ */
+.coach-bottom { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 8px; padding: 12px; pointer-events: none; }
+.coach-bottom > *, .coach-dock > * { pointer-events: auto; }
+.coach-dock { display: contents; }
+.coach-group { display: flex; align-items: center; gap: 4px; min-height: 58px; max-width: 100%; padding: 5px; border-radius: 20px; }
+.coach-group button { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 48px; min-height: 48px; padding: 0 12px; border-radius: 15px; white-space: nowrap; font-size: 14px; touch-action: manipulation; }
+.coach-group button:disabled { opacity: .43; }
+.coach-group button:enabled:active { background: #ffffff2e; }
+.coach-group button[aria-pressed=true] { background: #75efd033; color: #75efd0; }
+.coach-group .coach-tile { flex-direction: column; gap: 2px; min-width: 58px; padding: 0 6px; font-size: 11px; line-height: 14px; }
+.coach-group .coach-play, .coach-group .coach-launch { background: #75efd0; color: #092d28; }
+.coach-group .coach-launch { touch-action: none; }
+.coach-steps { display: flex; gap: 4px; min-width: 48px; max-width: 308px; overflow-x: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.coach-group .coach-steps button { padding: 0; }
+.coach-group .coach-steps button[aria-pressed=true] { background: #f8fafc; color: #0b1425; }
+.coach-moves { flex: none; display: flex; border-radius: 15px; background: #ffffff14; }
+.coach-moves b { font-size: 20px; line-height: 1; font-weight: 600; }
+.coach-zoom output { min-width: 40px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+.coach-zoom button { font-size: 24px; }
+/* Above the groups: the mark, and choices that belong to a switch below. */
+.coach-bottom .coach-above { flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; pointer-events: none; }
+.coach-above .coach-group { min-height: 0; padding: 3px; pointer-events: auto; }
+.coach-above .coach-group button { min-height: 44px; border-radius: 17px; }
+.coach-mark { margin-right: auto; user-select: none; border: 1px solid #ffffff26; border-radius: 6px; padding: 5px 11px; background: #0b14258c; color: #ffffffb3; font-size: 11px; font-weight: 600; letter-spacing: .18em; }
+@media (min-width: 1100px) and (max-width: 1320px) {
+  .coach-steps { max-width: 152px; }
 }
 @media (max-width: 680px) {
-  .coach-bar { left: 8px; bottom: 72px; transform: none; }
+  .coach-bottom { padding: 8px; gap: 6px; }
+  .coach-group button { padding: 0 9px; }
+  .coach-group .coach-tile { min-width: 50px; }
+  .coach-steps { max-width: 152px; }
+  .coach-zoom output { display: none; }
 }
-
-/* Animation in Focus: one row on an iPad, its own row on narrower screens. */
-.coach-motion { overflow-x: auto; scrollbar-width: none; position: absolute; bottom: 14px; left: 512px; max-width: calc(100% - 680px); display: flex; align-items: center; gap: 2px; padding: 3px; }
-.coach-motion button { flex: none; display: flex; align-items: center; justify-content: center; border-radius: 99px; padding: 0 10px; white-space: nowrap; touch-action: manipulation; min-height: 44px; min-width: 44px; }
-.coach-motion button:disabled { opacity: .43; }
-.coach-motion button[aria-pressed=true] { background: #75efd033; color: #75efd0; }
-.coach-motion .coach-play { background: #75efd0; color: #092d28; min-width: 50px; }
-/* Appears with the vision, above the row it belongs to. */
-.coach-separate { position: absolute; bottom: 70px; left: 512px; padding: 2px; }
-.coach-separate button { min-height: 44px; padding: 0 14px; border-radius: 99px; touch-action: manipulation; }
-.coach-separate button[aria-pressed=true] { background: #75efd033; color: #75efd0; }
-.coach-steps { display: flex; gap: 3px; overflow-x: auto; min-width: 47px; scrollbar-width: none; overscroll-behavior: contain; }
-.coach-steps button[aria-pressed=true] { background: #f8fafc; color: #0b1425; }
-.coach-moves { flex: none; display: flex; border-radius: 99px; background: #ffffff14; }
-.coach-moves button { gap: 7px; }
-.coach-moves b { font-size: 20px; line-height: 1; font-weight: 600; }
-.coach-divider { flex: none; width: 1px; height: 24px; margin: 0 2px; background: #ffffff38; }
+/* Keep the Spanish labels reachable in a narrow split view. */
+@media (max-width: 430px) {
+  .coach-group .coach-launch { flex: 0 1 auto; white-space: normal; font-size: 12px; line-height: 15px; }
+  .coach-bar .coach-tile span { display: none; }
+  .coach-bar .coach-tile { min-width: 44px; }
+}
 /* At the top, because the keyboard covers the bottom of a tablet. */
 .coach-caption { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); width: min(520px, calc(100% - 24px)); display: grid; gap: 4px; padding: 6px; border-radius: 30px; z-index: 21; }
 .coach-caption-line { display: flex; gap: 6px; }
@@ -55,36 +73,25 @@
 .coach-caption-text:focus { box-shadow: inset 0 0 0 2px #75efd0; }
 .coach-caption-text:empty::before { content: attr(data-placeholder); color: #cbd5e1; }
 .coach-caption-done { align-self: start; min-height: 44px; padding: 0 18px; border-radius: 99px; background: #75efd0; color: #092d28; font-weight: 700; }
-/* The TMC Studio mark stays visible to the left of both bars. */
-@media (min-width: 1180px) {
-  .coach-dock.with-motion .coach-bar { left: 150px; transform: none; }
-}
-@media (min-width: 1180px) and (max-width: 1320px) {
-  .coach-motion { max-width: calc(100% - 666px); gap: 0; }
-  .coach-motion button { padding: 0 6px; }
-}
-@media (max-width: 1179px) {
-  .coach-motion { left: 12px; bottom: 74px; max-width: calc(100% - 24px); }
-  .coach-separate { left: 12px; bottom: 130px; }
-}
-@media (max-width: 680px) {
-  .coach-motion { left: 8px; bottom: 130px; max-width: calc(100% - 16px); flex-wrap: wrap; border-radius: 28px; }
-  .coach-separate { left: 8px; bottom: 236px; }
-  .coach-steps { max-width: 190px; }
-  .coach-divider { flex-basis: 100%; height: 0; margin: 0; }
-}
-
-/* Keep the Spanish labels reachable in a narrow split view. */
-@media (max-width: 380px) {
-  .coach-bar { max-width: calc(100% - 16px); }
-  .coach-bar button:not(.coach-launch) { min-width: 52px; padding: 0 4px; }
-  .coach-bar .coach-launch { white-space: normal; font-size: 13px; padding: 0 6px; }
-  .coach-motion button { padding: 0 6px; font-size: 13px; }
-}
-
 .coach-sheet-quick { position: fixed; top: 68px; left: 12px; z-index: 21; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: min(620px, calc(100% - 24px)); padding: 8px; border-radius: 24px; border: 1px solid #ffffff38; background: #0b1425f7; color: #f8fafc; box-shadow: 0 6px 24px #02061747; font-size: 12px; font-weight: 600; }
 .coach-sheet-quick button { display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 72px; min-width: 0; padding: 8px 4px; border-radius: 16px; line-height: 1.2; text-align: center; touch-action: manipulation; }
 .coach-sheet-quick button[aria-pressed=true] { background: #75efd033; color: #75efd0; }
 .coach-sheet-quick button:active { background: #ffffff2e; }
 .coach-quick-thumb { display: flex; align-items: center; justify-content: center; width: 54px; height: 36px; }
 @media (max-width: 560px) { .coach-sheet-quick { grid-template-columns: repeat(3, 1fr); } }
+/* While drawing, its own bar takes the top edge. */
+:root:has([data-ink]) .coach-top { visibility: hidden; }
+/* Under the bars, over the board: takes the taps while players are chosen. */
+.coach-picker { position: absolute; inset: 0; z-index: 10; pointer-events: auto; touch-action: none; cursor: pointer; }
+.coach-picker svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.coach-hint { padding: 0 10px; white-space: nowrap; }
+.coach-group .coach-swatch { min-width: 44px; padding: 0; }
+.coach-swatch span { width: 24px; height: 24px; border-radius: 99px; border: 2px solid #0b1425; }
+.coach-swatch[aria-pressed=true] span { box-shadow: 0 0 0 3px #75efd0; }
+@media (max-width: 680px) {
+  .coach-above .coach-group { flex-wrap: wrap; justify-content: center; }
+}
+@media (max-width: 680px) {
+  /* A phone needs the whole board while players are chosen. */
+  .coach-bottom:has(.coach-picker) > :not(.coach-above), .coach-bottom:has(.coach-picker) .coach-mark { display: none; }
+}

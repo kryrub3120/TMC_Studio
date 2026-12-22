@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDocument, DEFAULT_PITCH_SETTINGS, getPitchDimensions, type BoardElement } from '@tmc/core';
+import { bodyOutline } from './bodyOutline';
 import { buildShow } from './buildShow';
 import { bestTilt, createCamera, isTurned, MAX_TILT } from './camera';
 import { videoFileName } from './exportVideo';
@@ -50,6 +51,24 @@ describe('camera', () => {
     expect(isTurned(board, 1194, 834)).toBe(false);
     expect(isTurned({ x0: 0, y0: 0, x1: 760, y1: 1130 }, 390, 844)).toBe(false);
     expect(bestTilt(board, 390, 844)).toBeGreaterThan(0.5);
+  });
+});
+
+describe('triangle players', () => {
+  it.each([[0, 0, 1], [90, 1, 0], [180, 0, -1], [270, -1, 0]])('facing %i° puts the apex in front', (facing, right, away) => {
+    const { look } = createCamera({ frame: board, width: 1194, height: 834, tilt: 0.8 });
+    const [apex] = bodyOutline('triangle', facing, look)!;
+    expect(apex[0]).toBeCloseTo(right * 1.11, 5);
+    expect(apex[1]).toBeCloseTo(away * 1.11, 5);
+  });
+
+  it('turns with the camera behind the goal, and other shapes do not turn', () => {
+    const { look } = createCamera({ frame: board, width: 390, height: 844, tilt: 0.8, turned: true });
+    const front = look(1, 0);
+    const [apex] = bodyOutline('triangle', 90, look)!;
+    expect(apex[0]).toBeCloseTo(front.right * 1.11, 5);
+    expect(apex[1]).toBeCloseTo(front.away * 1.11, 5);
+    expect(bodyOutline('square', 90, look)).toEqual(bodyOutline('square', 0, look));
   });
 });
 

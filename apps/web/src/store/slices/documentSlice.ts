@@ -38,7 +38,6 @@ import {
   DEFAULT_TEAM_SETTINGS,
   DEFAULT_PLAYER_ORIENTATION_SETTINGS,
   DEFAULT_PLAYER_DEFAULTS,
-  DEFAULT_SQUAD,
   PREMIUM_SQUAD_PER_TEAM_LIMIT,
   createDocument,
   getPitchDimensions,
@@ -65,8 +64,10 @@ import {
   type Project,
   type ProjectFolder,
 } from "../../lib/supabase";
+import { boardSquad } from '../../utils/boardSquad';
 import { shiftElement } from '../../utils/pitchView';
 import { withoutGroupMembers } from './groupsSlice';
+import { useUIStore } from '../useUIStore';
 import type { AppState } from "../types";
 
 /** Module-level callback for thumbnail generation — set by BoardPage on mount */
@@ -177,7 +178,8 @@ export interface DocumentSlice {
   exportBoardToFile: () => void;
   /** Load a board from an uploaded .json file. Returns false on invalid file. */
   importBoardFromFile: (file: File) => Promise<boolean>;
-  newDocument: () => void;
+  /** `blankForSameTeams`: an empty pitch that takes the teams of the open board along. */
+  newDocument: (blankForSameTeams?: boolean) => void;
 
   // Sprint G: manual save (Cmd+S) — always generates thumbnail, returns cloud result
   manualSave: () => Promise<boolean>;
@@ -376,8 +378,19 @@ export const createDocumentSlice: StateCreator<
       return true;
     },
 
-    newDocument: () => {
+    newDocument: (blankForSameTeams = false) => {
       const doc = createDocument(translate("common.untitledBoard"));
+      if (blankForSameTeams) {
+        doc.steps[0].elements = [];
+        // Another animation for the same players: colours, names, squad and saved lineups stay.
+        const { teamSettings, playerDefaults, lineupPresets } = get().document;
+        Object.assign(doc, structuredClone({
+          teamSettings: teamSettings ?? doc.teamSettings,
+          playerDefaults: playerDefaults ?? doc.playerDefaults,
+          squad: get().getSquad(),
+          ...(lineupPresets ? { lineupPresets } : {}),
+        }));
+      }
       const elements = doc.steps[0]?.elements ?? [];
       set({
         document: doc,
@@ -391,6 +404,7 @@ export const createDocumentSlice: StateCreator<
         plainPitchLinesBackup: null,
       });
       persistCloudProjectId(null, doc.createdAt);
+      if (blankForSameTeams) return;
       // Reset tutorial for new empty board
       import("../useUIStore")
         .then(({ useUIStore }) => {
@@ -1186,12 +1200,12 @@ export const createDocumentSlice: StateCreator<
 
     // ─── Squad bench actions ──────────────────────────────────────
     getSquad: () => {
-      return get().document.squad ?? DEFAULT_SQUAD;
+      return boardSquad(get().document, useUIStore.getState().coachingProfile.squad);
     },
 
     addSquadPlayer: (name, number, team, isGoalkeeper) => {
       const { document } = get();
-      const currentSquad = document.squad ?? DEFAULT_SQUAD;
+      const currentSquad = get().getSquad();
       if (currentSquad.filter((player) => player.team === team).length >= PREMIUM_SQUAD_PER_TEAM_LIMIT) return;
       const newPlayer = createSquadPlayer(name, number, team, isGoalkeeper);
       set({
@@ -1207,7 +1221,7 @@ export const createDocumentSlice: StateCreator<
     addSquadPlayers: (players) => {
       if (players.length === 0) return;
       const { document } = get();
-      const currentSquad = document.squad ?? DEFAULT_SQUAD;
+      const currentSquad = get().getSquad();
       const teamCounts = new Map<Team, number>();
       currentSquad.forEach((player) => teamCounts.set(player.team, (teamCounts.get(player.team) ?? 0) + 1));
       const acceptedPlayers = players.filter((player) => {
@@ -1235,7 +1249,7 @@ export const createDocumentSlice: StateCreator<
 
     removeSquadPlayer: (id) => {
       const { document } = get();
-      const currentSquad = document.squad ?? DEFAULT_SQUAD;
+      const currentSquad = get().getSquad();
       set({
         document: {
           ...document,
@@ -1248,7 +1262,7 @@ export const createDocumentSlice: StateCreator<
 
     updateSquadPlayer: (id, updates) => {
       const { document } = get();
-      const currentSquad = document.squad ?? DEFAULT_SQUAD;
+      const currentSquad = get().getSquad();
       const currentPlayer = currentSquad.find((player) => player.id === id);
       if (!currentPlayer) return;
       if (

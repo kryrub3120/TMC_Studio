@@ -1,18 +1,23 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import type Konva from 'konva';
 import { useUIStore } from '../../store/useUIStore';
-import { TouchDelete } from './TouchActions';
+import { TouchCopy, TouchDelete, TouchFaceBall, TouchStraighten } from './TouchActions';
 import { trashPlacement } from './trashPlacement';
 
+/** What can be done with the selection besides moving it. */
 type Props = {
   stageRef: RefObject<Konva.Stage>;
   ids: string[];
   count: number;
+  /** The selection is one ball that the players can look at. */
+  ballId?: string;
+  /** The selection is one element whose run is not straight. */
+  bentId?: string;
   touch?: { x: number; y: number };
   close: () => void;
 };
 
-export function SelectionTrash({ stageRef, ids, count, touch, close }: Props) {
+export function SelectionTrash({ stageRef, ids, count, ballId, bentId, touch, close }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   // Remeasure when a toast appears, even if the selection did not change.
   useUIStore((s) => s.activeToast);
@@ -38,7 +43,13 @@ export function SelectionTrash({ stageRef, ids, count, touch, close }: Props) {
       const obstacles = Array.from(document.querySelectorAll(
         '.z-toast, .coach-pill, [data-testid="selection-options"], [data-testid="focus-settings"], [data-testid="focus-zoom"], [data-testid="zoom-widget"], [data-testid="touch-exit-focus"], [data-testid="shortcut-trigger"], .board-page .z-floating'
       ), (node) => node.getBoundingClientRect()).filter((r) => r.width && r.height);
-      const point = trashPlacement(viewport, bounds, obstacles, touch);
+      for (const node of stage.find('.run-handle')) {
+        const at = node.getAbsolutePosition();
+        const x = canvas.left + at.x;
+        const y = canvas.top + at.y;
+        obstacles.push(new DOMRect(x - 4, y - 4, 8, 8));
+      }
+      const point = trashPlacement(viewport, bounds, obstacles, touch, button.offsetWidth / 2);
       button.style.left = (point.x - viewport.left - board.clientLeft) + 'px';
       button.style.top = (point.y - viewport.top - board.clientTop) + 'px';
       button.style.visibility = 'visible';
@@ -49,8 +60,11 @@ export function SelectionTrash({ stageRef, ids, count, touch, close }: Props) {
   });
   return (
     <div ref={ref} data-touch-layer="" style={{ visibility: 'hidden' }}
-      className="absolute z-30 -translate-x-1/2 -translate-y-1/2"
+      className="absolute z-30 flex w-max items-center gap-3 -translate-x-1/2 -translate-y-1/2"
       onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+      {bentId && <TouchStraighten id={bentId} />}
+      {ballId && <TouchFaceBall id={ballId} />}
+      <TouchCopy count={count} />
       <TouchDelete count={count} close={close} />
     </div>
   );

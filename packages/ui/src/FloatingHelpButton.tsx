@@ -37,8 +37,9 @@ export const FloatingHelpButton: React.FC<FloatingHelpButtonProps> = ({
       className="
         absolute bottom-4 left-4
         w-12 h-12 sm:w-14 sm:h-14
+        [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11
         bg-accent hover:bg-accent-hover
-        text-white
+        text-[#062016]
         rounded-full
         shadow-lg
         flex items-center justify-center

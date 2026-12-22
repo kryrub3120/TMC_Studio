@@ -667,6 +667,10 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
         }
         hideMenu();
       },
+      onFaceBall: () => {
+        if (menuElementId) useBoardStore.getState().facePlayersToBall(menuElementId);
+        hideMenu();
+      },
       onEditArrowNumber: () => {
         // PR-ARROW-NUMBER: Simply toggle numbering via Smart Sequencing — no prompt
         const store = useBoardStore.getState();

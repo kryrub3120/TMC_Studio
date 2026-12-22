@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.17.0.
+Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.18.0.
 
 ### Added
 - **Publikowanie z TMC Admin (wewnętrzny)** — przycisk „Opublikuj” wysyła ćwiczenie prosto na Rondopedię, Throwinpedię lub Defensopedię i sam odświeża stronę; „Zdejmij ze strony” je ukrywa. Zastępuje eksport CSV i JSON. Panel wdraża się sam po scaleniu.
@@ -51,6 +51,30 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **Testy** — `@tmc/core` (kroki, kolory), pomocniki planu treningu, parsery arkusza, zgodność tekstów EN/PL/ES na stronach, punkt odniesienia identyfikacji i importu gościa, import w ścieżce ze spacją (#113, #127, #156, #178, #179, #181).
 - **CI i zależności** — audyt bezpieczeństwa, testy funkcji i kontrola tłumaczeń w CI, Dependabot; duże skoki wersji odłożone na po starcie (C9) (#23, #114).
 - **Dokumentacja i agenci** — plan i raport identyfikacji, osobny cykl wersji stron treści, WORKFLOWS, zdalne uruchamianie Codexa i DeepSeeka, kolejka agentów C10 (#125, #126, #133, #135, #136, #148, #185, #193).
+
+## [0.18.0] - 2026-12-22
+
+Druga runda uwag z iPada: efekty w jednym ruchu, zapis obrazu i nowy układ przycisków.
+
+### Added
+- **Obszar** — wybrany fragment boiska zostaje jasny, a reszta przygasa. Działa osobno w każdym ruchu, na tablicy, w pokazie 2,5D i na wideo.
+- **Kilka obrysów naraz** — trener dotyka zawodników i wybiera kolor. Obrys całej drużyny zostaje jako skrót.
+- **Teksty na boisku** — napis, dymek, myśl i „Detal” (podświetlony zawodnik z podpisem). Idą za zawodnikiem, a pokaz czeka, aż da się je przeczytać.
+- **Zapisz obraz** — dowolny moment pokazu jako PNG 1920 × 1080 (albo w pionie), z góry lub w 2,5D. Gość i Free mają znak TMC Studio, Pro nie. Widok z góry działa też dla wideo.
+- **Efekty na komputerze** — przycisk „Efekty” na dolnym pasku otwiera te same narzędzia, które są w Focusie na iPadzie.
+- **Wszyscy patrzą na piłkę** — jedno dotknięcie przy piłce obraca ciało i wzrok wszystkich zawodników w jej stronę (#316).
+- **Kopia obok kosza** — kopia zawodnika staje obok, z tym samym numerem, kierunkiem i ustawieniami.
+- **Nowa animacja jednym dotknięciem** — w zwykłym widoku i w Focusie. Poprzednia zostaje zapisana.
+
+### Changed
+- **Wzrok osobno w każdym ruchu** — z przełącznikiem „We wszystkich krokach”.
+- **Tor biegu zostaje taki, jak narysowany** — skos, łuk i zygzak nie prostują się. Punkty na torze pozwalają go poprawić, a „Prosto” wraca do prostej.
+- **Focus** — dyskretny stan zapisu, zapisani zawodnicy drużyny i nowy, równy układ dolnych przycisków. Pasek nie rozjeżdża się po zamknięciu klawiatury i obrocie ekranu.
+
+### Fixed
+- **Dół ekranu bez Focusa** — zoom na pasku, czytelne nazwy kroków i przyciski, które na siebie nie nachodzą. Kolory z przezroczystością działają teraz w całej aplikacji (wcześniej część ikon była czarna).
+- **Trójkąt** — wierzchołek zawsze pokazuje przód zawodnika: na tablicy, w pokazie 2,5D, na wideo i na diagramach stron (#317).
+- **Ławka składu na dotyku** — czytelne podpisy, większe pola i krzyżyk usuwania, którego nie da się trafić przypadkiem (#318).
 
 ## [0.17.0] - 2026-12-22
 
@@ -813,6 +837,7 @@ Pewny zapis i praca na krokach animacji.
 - Dark/light theme support
 
 [Unreleased]: https://github.com/kryrub3120/TMC_Studio/compare/8bbb006...HEAD
+[0.18.0]: https://github.com/kryrub3120/TMC_Studio/compare/8bbb006...HEAD
 [0.17.0]: https://github.com/kryrub3120/TMC_Studio/compare/f72bf99...8bbb006
 [0.16.0]: https://github.com/kryrub3120/TMC_Studio/compare/0913408...f72bf99
 [0.15.0]: https://github.com/kryrub3120/TMC_Studio/compare/541cafe...0913408

@@ -4,11 +4,12 @@
  */
 
 import React, { useRef, useState, useEffect, memo } from 'react';
-import { Group, Text, Rect } from 'react-konva';
+import { Group, Text, Rect, Shape } from 'react-konva';
 import type Konva from 'konva';
 import { cursorGrab, cursorDefault, applyGrabbing, applyGrab } from './cursorUtils';
 import type { TextElement, Position, PitchConfig } from '@tmc/core';
-import { snapToGrid, clampToBounds } from '@tmc/core';
+import { bubblePointer, clampToBounds, snapToGrid } from '@tmc/core';
+import { drawPointer } from './drawPointer.js';
 
 export interface TextNodeProps {
   text: TextElement;
@@ -33,11 +34,14 @@ export interface TextNodeProps {
   /** Print mode flag for render-time color sanitization */
   isPrintMode?: boolean;
   snapEnabled?: boolean;
+  /** Centre and radius of the player this bubble belongs to. */
+  anchor?: { x: number; y: number; radius: number };
 }
 
 const SELECTION_PADDING = 6;
 const LINE_HEIGHT = 1.2;
 const CHIP_CORNER_RADIUS = 8;
+const THOUGHT_CORNER_RADIUS = 18;
 const CHIP_PAD_X = 8;
 const CHIP_PAD_Y = 5;
 const DEFAULT_BORDER_WIDTH = 2;
@@ -112,6 +116,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
   onMeasure,
   isPrintMode,
   snapEnabled = true,
+  anchor,
 }) => {
   const groupRef = useRef<Konva.Group>(null);
   const measureRef = useRef<Konva.Text>(null);
@@ -119,6 +124,8 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
   const resizePreviewRef = useRef<TextResizePreview | null>(null);
   const resizeFrameRef = useRef<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  /** Where the finger holds a bubble, so its pointer follows while it is dragged. */
+  const [held, setHeld] = useState<Position | null>(null);
   const [multiDragActive, setMultiDragActive] = useState(false);
   const [textSize, setTextSize] = useState({ width: 50, height: 20 });
   const [resizePreview, setResizePreview] = useState<TextResizePreview | null>(null);
@@ -223,6 +230,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
 
   const handleDragEnd = (e: Konva.KonvaEventObject<DragEvent>) => {
     setIsDragging(false);
+    setHeld(null);
     applyGrab(groupRef);
     const node = e.target;
     const rawPosition: Position = { x: node.x(), y: node.y() };
@@ -311,7 +319,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
     ? (isPrintMode ? '#000000' : (text.borderColor || darkenHex(text.backgroundColor as string, 30)))
     : undefined;
   const borderWidth = text.borderWidth ?? DEFAULT_BORDER_WIDTH;
-  const showShadow = !isDragging && !isPrintMode;
+  const showShadow = !isDragging && !isPrintMode && !text.bubble;
   const textAlign = text.textAlign ?? 'left';
   // Auto-fit width normally hugs the content exactly, which makes center/
   // right/justify invisible on single-line text (there's no slack to align
@@ -334,6 +342,13 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
     onMeasure?.(text.id, { width: chipWidth, height: chipHeight });
   }, [text.id, chipWidth, chipHeight, onMeasure]);
 
+  const place = held ?? resizePreview?.position ?? text.position;
+  const box = { x: -CHIP_PAD_X, y: -CHIP_PAD_Y, width: chipWidth, height: chipHeight };
+  const pointer = text.bubble && anchor && hasChip
+    ? bubblePointer(text.bubble, box, { x: anchor.x - place.x, y: anchor.y - place.y },
+      anchor.radius * (text.bubble === 'detail' ? 1.55 : 1.2))
+    : null;
+
   return (
     <Group id={text.id}
       ref={groupRef}
@@ -348,11 +363,21 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
       onMouseEnter={isLocked ? cursorDefault : cursorGrab}
       onMouseLeave={cursorDefault}
       onDragStart={handleDragStart}
+      onDragMove={anchor ? (e) => setHeld({ x: e.target.x(), y: e.target.y() }) : undefined}
       onDragEnd={handleDragEnd}
       onTransformStart={handleTransformStart}
       onTransform={handleTransform}
       onTransformEnd={handleTransformEnd}
     >
+      {pointer && (
+        <Shape
+          listening={false}
+          // Its own place on the board must not widen the selection of the text.
+          getSelfRect={() => ({ x: 0, y: 0, width: 0, height: 0 })}
+          sceneFunc={(context) => drawPointer(context._context, pointer, text)}
+        />
+      )}
+
       {/* Chip background + border (Style B). Border alone survives print mode. */}
       {hasChip && (
         <Rect
@@ -363,7 +388,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
           fill={effectiveBgColor}
           stroke={effectiveBorderColor}
           strokeWidth={borderWidth}
-          cornerRadius={CHIP_CORNER_RADIUS}
+          cornerRadius={text.bubble === 'thought' ? Math.min(THOUGHT_CORNER_RADIUS, chipHeight / 2) : CHIP_CORNER_RADIUS}
           perfectDrawEnabled={false}
         />
       )}
@@ -443,7 +468,11 @@ export const TextNode = memo(TextNodeComponent, (prevProps, nextProps) => {
     prevProps.text.boxWidth === nextProps.text.boxWidth &&
     prevProps.isPrintMode === nextProps.isPrintMode && // Print mode affects rendering
     prevProps.isSelected === nextProps.isSelected &&
-    prevProps.snapEnabled === nextProps.snapEnabled
+    prevProps.snapEnabled === nextProps.snapEnabled &&
+    prevProps.text.bubble === nextProps.text.bubble &&
+    prevProps.anchor?.x === nextProps.anchor?.x &&
+    prevProps.anchor?.y === nextProps.anchor?.y &&
+    prevProps.anchor?.radius === nextProps.anchor?.radius
   );
 });
 

@@ -544,6 +544,14 @@ export function AppShell() {
     else await handleCreateProject('graphic');
   };
 
+  /** Settings show the saved team, so an edit starts from it and never from a board that has other players. */
+  const editSavedSquad = (edit: (board: ReturnType<typeof useBoardStore.getState>) => void) => {
+    const board = useBoardStore.getState();
+    if (coachingProfile.squad?.length) board.setSquad(structuredClone(coachingProfile.squad));
+    edit(board);
+    setCoachingProfile({ ...coachingProfile, squad: structuredClone(useBoardStore.getState().document.squad ?? []) });
+  };
+
   const handleEditLineupPreset = (slot: number, origin: 'settings' | 'bench' = 'settings') => {
     const store = useBoardStore.getState();
     const preset = store.document.lineupPresets?.[slot];
@@ -673,6 +681,7 @@ export function AppShell() {
           setLimitReachedModalOpen(true);
         }}
         onRenameProject={handleRenameProject}
+        onNewAnimation={() => void projectsController.createAnimation()}
         onEditLineupPreset={handleEditLineupPreset}
         lineupEdit={lineupEditSession ? {
           name: lineupEditSession.name,
@@ -916,22 +925,11 @@ export function AppShell() {
         squad={coachingProfile.squad?.length ? coachingProfile.squad : (document.squad ?? [])}
         squadVisible={squadBenchVisible} // UX-C: use UI preference
         isPro={authIsPro}
-        onAddSquadPlayer={(name, number, team, isGoalkeeper) => {
-          addSquadPlayer(name, number, team, isGoalkeeper);
-          setCoachingProfile({ ...coachingProfile, squad: structuredClone(useBoardStore.getState().document.squad ?? []) });
-        }}
-        onAddSquadPlayers={(players) => {
-          useBoardStore.getState().addSquadPlayers(players);
-          setCoachingProfile({ ...coachingProfile, squad: structuredClone(useBoardStore.getState().document.squad ?? []) });
-        }}
-        onRemoveSquadPlayer={(id) => {
-          removeSquadPlayer(id);
-          setCoachingProfile({ ...coachingProfile, squad: structuredClone(useBoardStore.getState().document.squad ?? []) });
-        }}
-        onUpdateSquadPlayer={(id, updates) => {
-          useBoardStore.getState().updateSquadPlayer(id, updates);
-          setCoachingProfile({ ...coachingProfile, squad: structuredClone(useBoardStore.getState().document.squad ?? []) });
-        }}
+        onAddSquadPlayer={(name, number, team, isGoalkeeper) =>
+          editSavedSquad(() => addSquadPlayer(name, number, team, isGoalkeeper))}
+        onAddSquadPlayers={(players) => editSavedSquad((board) => board.addSquadPlayers(players))}
+        onRemoveSquadPlayer={(id) => editSavedSquad(() => removeSquadPlayer(id))}
+        onUpdateSquadPlayer={(id, updates) => editSavedSquad((board) => board.updateSquadPlayer(id, updates))}
         onSetSquadVisible={(visible) => setSquadBenchVisible(visible)} // UX-C: redirect to UI preference
         lineupPresets={document.lineupPresets}
         onSaveLineupPreset={(slot, team, name) => {

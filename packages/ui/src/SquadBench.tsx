@@ -55,7 +55,7 @@ const PlayerCircleGlyph: React.FC<{
   locked?: boolean;
 }> = ({ number, color, locked }) => {
   const size = 28;
-  const numSize = number > 99 ? 9 : 11;
+  const numSize = 11;
 
   return (
     <svg
@@ -90,16 +90,16 @@ const EmptySlot: React.FC<{ onClick: () => void; delay?: number }> = ({ onClick,
     onClick={onClick}
     className="flex flex-col items-center gap-0.5 px-2 py-1 rounded-md border border-dashed border-border 
                hover:border-accent/50 hover:bg-surface2/50 transition-all duration-fast min-w-0 shrink-0
-               animate-fade-in"
+               animate-fade-in [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
     style={{ animationDelay: `${delay}ms`, animationFillMode: 'backwards' }}
     title={t('squadBench.addPlayer')}
     aria-label={t('squadBench.addSquadPlayer')}
   >
-    <svg className="w-5 h-5 text-muted/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg className="w-5 h-5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
       <line x1="12" y1="5" x2="12" y2="19" />
       <line x1="5" y1="12" x2="19" y2="12" />
     </svg>
-    <span className="text-[8px] text-muted">{t('squadBench.empty')}</span>
+    <span className="text-[11px] text-text">{t('squadBench.empty')}</span>
   </button>
   );
 };
@@ -113,7 +113,7 @@ const LockedSlot: React.FC<{ delay?: number }> = ({ delay = 0 }) => {
     style={{ animationDelay: `${delay}ms`, animationFillMode: 'backwards' }}
     title={t('squadBench.upgradeSlots')}
   >
-    <svg className="w-4 h-4 text-yellow-500/60" viewBox="0 0 24 24" fill="currentColor">
+    <svg className="w-4 h-4 text-yellow-500" viewBox="0 0 24 24" fill="currentColor">
       <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
       <path d="M7 11V7a5 5 0 0 1 10 0v4" />
     </svg>
@@ -255,6 +255,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
           className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-md bg-surface2 border border-border 
                      transition-all duration-fast 
                      text-xs text-text min-w-0 shrink-0 animate-fade-in
+                     [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11
                      ${isLocked
                        ? 'opacity-50 cursor-not-allowed'
                        : 'cursor-grab active:cursor-grabbing hover:border-accent hover:shadow-[0_0_10px_rgba(46,230,166,0.25)] active:scale-[0.97]'
@@ -266,7 +267,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
           <div className="relative">
             <PlayerCircleGlyph team={player.team} number={player.number} color={color} locked={isLocked} />
             {isGoalkeeper(player) && !isLocked && (
-              <span className="absolute -bottom-0.5 -right-1 rounded bg-surface px-1 text-[7px] font-bold text-text border border-border">
+              <span className="absolute -bottom-0.5 -right-1 rounded bg-surface px-1 text-[11px] font-bold text-text border border-border">
                 GK
               </span>
             )}
@@ -277,7 +278,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
               </svg>
             )}
           </div>
-          <span className="truncate max-w-[85px] text-[10px] leading-tight text-center">
+          <span className="truncate max-w-[85px] text-[11px] leading-tight text-center">
             {player.name}
           </span>
         </button>
@@ -286,7 +287,10 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
           <button
             onClick={() => onRemovePlayer(player.id)}
             className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-500 text-white 
-                       flex items-center justify-center opacity-0 group-hover:opacity-100 
+                       flex items-center justify-center opacity-0 [@media(pointer:fine)]:group-hover:opacity-100
+                       [@media(pointer:coarse)]:group-focus-within:opacity-100
+                       [@media(pointer:coarse)]:pointer-events-none [@media(pointer:coarse)]:group-focus-within:pointer-events-auto
+                       [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11
                        transition-opacity duration-fast shadow-md hover:bg-red-600 z-10"
             title={t('squadBench.remove', { name: player.name })}
             aria-label={t('squadBench.removeAria', { name: player.name })}
@@ -310,7 +314,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
             <div className="flex w-52 flex-col gap-1 rounded-md bg-surface2 p-1">
               <button
                 onClick={() => setShowTeamMenu((open) => !open)}
-                className="flex min-w-0 items-center gap-2 rounded px-2 py-1 text-text font-semibold transition-colors hover:bg-border"
+                className="flex min-w-0 items-center gap-2 rounded px-2 py-1 text-text font-semibold transition-colors hover:bg-border [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                 title={t('squadBench.switchCurrent', { team: getTeamLabel(activeTeam) })}
                 aria-label={t('squadBench.currentTeam', { team: getTeamLabel(activeTeam) })}
               >
@@ -330,7 +334,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
                   }}
                   onWheel={(event) => event.stopPropagation()}
                   disabled={activeTeamLineups.length === 0}
-                  className="h-7 min-w-0 flex-1 rounded border border-border bg-surface px-2 text-[11px] text-text outline-none hover:border-accent/60 focus:border-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-7 min-w-0 flex-1 rounded border border-border bg-surface px-2 text-[11px] text-text outline-none hover:border-accent/60 focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
                   aria-label={t('squadBench.chooseTacticalLineup')}
                   data-testid="squad-lineup-select"
                 >
@@ -344,7 +348,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
                   type="button"
                   disabled={!selectedLineup}
                   onClick={() => setShowLineupActions((open) => !open)}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-border bg-surface text-muted hover:border-accent/60 hover:text-text disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-border bg-surface text-muted hover:border-accent/60 hover:text-text disabled:cursor-not-allowed disabled:opacity-40 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                   title={t('squadBench.editSelectedLineup')}
                   aria-label={t('squadBench.editSelectedLineup')}
                   data-testid="squad-lineup-edit"
@@ -355,11 +359,11 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
                   <div className="absolute bottom-full left-0 z-40 mb-2 w-full min-w-0 rounded-md border border-border bg-surface p-2 shadow-xl" data-testid="squad-lineup-actions">
                     <div className="border-b border-border px-2 pb-2">
                       <p className="truncate text-sm font-semibold text-text">{selectedLineup.name}</p>
-                      <p className="mt-0.5 text-[10px] text-muted">{getTeamLabel(selectedLineup.team)}{selectedLineup.shortcut ? ` · ${formatOptionShortcut(selectedLineup.shortcut)}` : ''}</p>
+                      <p className="mt-0.5 text-[11px] text-muted">{getTeamLabel(selectedLineup.team)}{selectedLineup.shortcut ? ` · ${formatOptionShortcut(selectedLineup.shortcut)}` : ''}</p>
                     </div>
                     <div className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
-                      <button type="button" onClick={() => applyLineup(selectedLineupSlot)} className="rounded border border-border px-2 py-2 text-xs font-medium text-text hover:border-accent">{t('squadBench.applySelectedLineup')}</button>
-                      <button type="button" onClick={() => { setShowLineupActions(false); onEditLineupPreset?.(selectedLineupSlot); }} className="rounded bg-accent px-2 py-2 text-xs font-semibold text-[#062016] hover:bg-accent-hover">{t('squadBench.editOnPitch')}</button>
+                      <button type="button" onClick={() => applyLineup(selectedLineupSlot)} className="rounded border border-border px-2 py-2 text-xs font-medium text-text hover:border-accent [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">{t('squadBench.applySelectedLineup')}</button>
+                      <button type="button" onClick={() => { setShowLineupActions(false); onEditLineupPreset?.(selectedLineupSlot); }} className="rounded bg-accent px-2 py-2 text-xs font-semibold text-[#062016] hover:bg-accent-hover [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">{t('squadBench.editOnPitch')}</button>
                     </div>
                   </div>
                 )}
@@ -367,30 +371,30 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
             </div>
             {showTeamMenu && (
                 <div className="absolute bottom-full left-0 z-30 mb-2 w-64 rounded-md border border-border bg-surface p-2 shadow-xl" data-testid="squad-team-menu">
-                  <p className="px-2 pb-1 text-[10px] font-semibold uppercase text-muted">{t('squadBench.teams')}</p>
+                  <p className="px-2 pb-1 text-[11px] font-semibold uppercase text-muted">{t('squadBench.teams')}</p>
                   <div className="grid grid-cols-2 gap-1">
                     {teams.map((team) => (
-                      <button key={team} type="button" onClick={() => { setActiveTeam(team); setSelectedLineupSlot(null); setShowLineupActions(false); setShowTeamMenu(false); }} className={`flex items-center gap-2 rounded px-2 py-1.5 text-left text-xs ${team === activeTeam ? 'bg-accent/10 text-accent' : 'text-text hover:bg-surface2'}`}>
+                      <button key={team} type="button" onClick={() => { setActiveTeam(team); setSelectedLineupSlot(null); setShowLineupActions(false); setShowTeamMenu(false); }} className={`flex items-center gap-2 rounded px-2 py-1.5 text-left text-xs [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${team === activeTeam ? 'bg-accent/10 text-accent' : 'text-text hover:bg-surface2'}`}>
                         <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: getTeamColor(team) }} />
                         <span className="truncate">{getTeamLabel(team)}</span>
                       </button>
                     ))}
                   </div>
                   <div className="my-2 h-px bg-border" />
-                  <p className="px-2 pb-1 text-[10px] font-semibold uppercase text-muted">{t('squadBench.tacticalLineups')}</p>
+                  <p className="px-2 pb-1 text-[11px] font-semibold uppercase text-muted">{t('squadBench.tacticalLineups')}</p>
                   {activeTeamLineups.length ? activeTeamLineups.map(({ preset, slot }) => {
                     const shortcut = preset.shortcut === undefined && slot < 9 ? slot + 1 : preset.shortcut;
                     return (
-                      <button key={`${slot}-${preset.name}`} type="button" onClick={() => { applyLineup(slot); setShowTeamMenu(false); }} className="flex w-full items-center justify-between gap-2 rounded px-2 py-2 text-left text-xs text-text hover:bg-surface2">
+                      <button key={`${slot}-${preset.name}`} type="button" onClick={() => { applyLineup(slot); setShowTeamMenu(false); }} className="flex w-full items-center justify-between gap-2 rounded px-2 py-2 text-left text-xs text-text hover:bg-surface2 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
                         <span className="truncate font-medium">{preset.name}</span>
-                        {shortcut && <kbd className="shrink-0 rounded border border-border px-1 py-0.5 text-[9px] text-muted">{formatOptionShortcut(shortcut)}</kbd>}
+                        {shortcut && <kbd className="shrink-0 rounded border border-border px-1 py-0.5 text-[11px] text-muted">{formatOptionShortcut(shortcut)}</kbd>}
                       </button>
                     );
                   }) : <p className="px-2 py-2 text-xs text-muted">{t('squadBench.noTacticalLineups')}</p>}
                 </div>
             )}
             {/* Team dots (vertical to keep the bar narrow) */}
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1 [@media(pointer:coarse)]:hidden">
               {teams.map((team) => {
                 const count = getTeamTotal(team);
                 return (
@@ -422,7 +426,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
                 {onQuickAddPlayer ? (
                   <button
                     onClick={openQuickAdd}
-                    className="flex flex-col items-center gap-0.5 px-2 py-1 rounded-md border border-dashed border-accent/50 bg-accent/5 hover:bg-accent/10 hover:border-accent transition-all duration-fast min-w-0 shrink-0 animate-fade-in"
+                    className="flex flex-col items-center gap-0.5 px-2 py-1 rounded-md border border-dashed border-accent/50 bg-accent/5 hover:bg-accent/10 hover:border-accent transition-all duration-fast min-w-0 shrink-0 animate-fade-in [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                     title={t('squadBench.addFirstPlayer')}
                     aria-label={t('squadBench.addFirstPlayer')}
                   >
@@ -430,7 +434,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
                       <line x1="12" y1="5" x2="12" y2="19" />
                       <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
-                    <span className="text-[8px] text-accent/80">{t('squadBench.add')}</span>
+                    <span className="text-[11px] text-accent">{t('squadBench.add')}</span>
                   </button>
                 ) : (
                   <EmptySlot onClick={onOpenSettings} />
@@ -447,12 +451,12 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
                   <button
                     key={`add-${i}`}
                     onClick={openQuickAdd}
-                    className="flex items-center justify-center w-8 h-8 rounded-md border border-dashed border-border hover:border-accent/50 hover:bg-surface2/50 transition-all duration-fast shrink-0 animate-fade-in"
+                    className="flex items-center justify-center w-8 h-8 rounded-md border border-dashed border-border hover:border-accent/50 hover:bg-surface2/50 transition-all duration-fast shrink-0 animate-fade-in [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                     style={{ animationDelay: `${(teamPlayers.length + i) * 30}ms`, animationFillMode: 'backwards' }}
                     title={t('squadBench.addPlayer')}
                     aria-label={t('squadBench.addPlayer')}
                   >
-                    <svg className="w-4 h-4 text-muted/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg className="w-4 h-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <line x1="12" y1="5" x2="12" y2="19" />
                       <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
@@ -467,7 +471,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
           <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={onOpenSettings}
-            className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface2 text-muted hover:border-accent/50 hover:text-text transition-colors"
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface2 text-muted hover:border-accent/50 hover:text-text transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             title={t('squadBench.editor')}
             aria-label={t('squadBench.editRoster')}
           >
@@ -478,7 +482,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
           </button>
           <button
             onClick={onToggle}
-            className="p-1 rounded hover:bg-surface2 text-muted hover:text-text transition-colors"
+            className="p-1 rounded hover:bg-surface2 text-muted hover:text-text transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             title={visible ? t('squadBench.hide') : t('squadBench.show')}
             aria-label={visible ? t('squadBench.hide') : t('squadBench.show')}
           >
@@ -501,13 +505,13 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
         /* Collapsed — thin hint row + actions */
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2 text-[11px] text-muted">
-            <span className="font-semibold not-italic uppercase tracking-wider text-[10px] text-muted">{t('squadBench.title')}</span>
+            <span className="font-semibold not-italic uppercase tracking-wider text-[11px] text-muted">{t('squadBench.title')}</span>
             <span className="truncate">{isEmpty ? t('squadBench.collapsedSetup') : t('squadBench.collapsedCount', { count: squad.length })}</span>
             {isEmpty && onQuickAddPlayer && (
               <button
                 type="button"
                 onClick={openQuickAdd}
-                className="shrink-0 rounded-md bg-accent px-2.5 py-1.5 font-medium text-[#062016] hover:bg-accent-hover transition-colors"
+                className="shrink-0 rounded-md bg-accent px-2.5 py-1.5 font-medium text-[#062016] hover:bg-accent-hover transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
               >
                 {t('squadBench.addFirstPlayer')}
               </button>
@@ -516,7 +520,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
           <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={onOpenSettings}
-            className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface2 text-muted hover:border-accent/50 hover:text-text transition-colors"
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface2 text-muted hover:border-accent/50 hover:text-text transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             title={t('squadBench.editor')}
             aria-label={t('squadBench.editRoster')}
           >
@@ -527,7 +531,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
           </button>
           <button
             onClick={onToggle}
-            className="p-1 rounded hover:bg-surface2 text-muted hover:text-text transition-colors"
+            className="p-1 rounded hover:bg-surface2 text-muted hover:text-text transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             title={visible ? t('squadBench.hide') : t('squadBench.show')}
             aria-label={visible ? t('squadBench.hide') : t('squadBench.show')}
           >
@@ -583,13 +587,13 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
             <button
               onClick={handleQuickAdd}
               disabled={!addName.trim() || !addNum}
-              className="px-2.5 py-1.5 text-xs font-medium bg-accent text-white rounded-md hover:bg-accent-hover disabled:opacity-40 transition-colors"
+              className="px-2.5 py-1.5 text-xs font-medium bg-accent text-white rounded-md hover:bg-accent-hover disabled:opacity-40 transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             >
               {t('squadBench.addPlayer')}
             </button>
             <button
               onClick={() => setShowAddForm(false)}
-              className="px-2 py-1.5 text-xs text-muted hover:text-text transition-colors"
+              className="px-2 py-1.5 text-xs text-muted hover:text-text transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             >
               {t('squadBench.cancel')}
             </button>

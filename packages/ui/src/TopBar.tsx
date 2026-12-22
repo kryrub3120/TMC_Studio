@@ -53,6 +53,8 @@ export interface TopBarProps {
   onOpenSquadSettings?: () => void;
   /** Open projects drawer */
   onOpenProjects?: () => void;
+  /** Starts an empty board for a new animation; without it there is no button. */
+  onNewAnimation?: () => void;
   /** Rename project callback */
   onRename?: (newName: string) => void;
   /** Toggle inspector (responsive) */
@@ -1145,6 +1147,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   activeBoardId,
   onOpenSquadSettings,
   onOpenProjects,
+  onNewAnimation,
   onRename,
   onToggleInspector,
   onOpenAccount,
@@ -1202,13 +1205,13 @@ export const TopBar: React.FC<TopBarProps> = ({
           <div className="w-6 h-6 rounded-md bg-accent flex items-center justify-center">
             <span className="text-white text-xs font-bold">T</span>
           </div>
-          <span className="font-semibold text-text text-sm hidden sm:block">
+          <span className="font-semibold text-text text-sm hidden whitespace-nowrap sm:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden">
             TMC Studio
           </span>
         </div>
 
         {/* Divider */}
-        <div className="w-px h-5 bg-border hidden sm:block" />
+        <div className="w-px h-5 bg-border hidden sm:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden" />
 
         {/* Project name + saved status */}
         <div data-tour="projects" className="flex min-w-0 items-center gap-2 px-2 py-1 -mx-2">
@@ -1248,6 +1251,15 @@ export const TopBar: React.FC<TopBarProps> = ({
             </button>
           )}
           
+          {onNewAnimation && (
+            <button type="button" onClick={onNewAnimation} data-testid="new-animation"
+              title={t('projects.newAnimation')} aria-label={t('projects.newAnimation')}
+              className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-accent/50 px-2 py-1 text-xs font-semibold text-accent transition-colors hover:bg-accent/10 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:justify-center">
+              <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              <span className="hidden xl:inline">{t('projects.newAnimation')}</span>
+            </button>
+          )}
+
           {/* Save status indicator (PR-L5-MINI) */}
           <div className="hidden sm:flex xl:w-28 xl:shrink-0 xl:whitespace-nowrap">
             {!isOnline ? (
@@ -1279,7 +1291,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           
           {/* Step info badge */}
           {stepInfo && (
-            <span className="hidden text-xs px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 font-medium lg:inline-flex">
+            <span className="hidden text-xs px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 font-medium lg:inline-flex [@media(pointer:coarse)]:hidden">
               {stepInfo}
             </span>
           )}
@@ -1293,19 +1305,18 @@ export const TopBar: React.FC<TopBarProps> = ({
           data-tour="shortcuts"
           onClick={onOpenPalette}
           className="
-            hidden md:flex items-center gap-2 px-2 py-1.5 rounded-md
+            hidden md:flex [@media(pointer:coarse)]:hidden items-center gap-2 px-2 py-1.5 rounded-md
             bg-surface2 border border-border
             text-muted text-sm
             hover:border-accent/50 hover:text-text
             transition-all duration-fast
-            [@media(pointer:coarse)]:min-h-11
           "
         >
           <CommandIcon className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">{cmdKey}+K</span>
         </button>
 
-        <div className="hidden h-5 w-px bg-border mx-1 md:block" />
+        <div className="hidden h-5 w-px bg-border mx-1 md:block [@media(pointer:coarse)]:hidden" />
 
         <PlayersMenu onAddPlayer={onAddPlayer} onOpenSquadSettings={onOpenSquadSettings} tutorialMenu={tutorialMenu} />
         <ArrowsMenu onSelectArrowTool={onSelectArrowTool} tutorialMenu={tutorialMenu} />
@@ -1323,8 +1334,8 @@ export const TopBar: React.FC<TopBarProps> = ({
           </IconButton>
         </div>
 
-        {/* Theme Toggle */}
-        <div className="hidden md:block">
+        {/* Theme Toggle (on an upright tablet only in the settings) */}
+        <div className="hidden md:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden">
           <IconButton
             onClick={onToggleTheme}
             title={theme === 'light' ? t('topbar.themeToDark') : t('topbar.themeToLight')}

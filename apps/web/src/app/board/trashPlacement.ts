@@ -3,9 +3,15 @@ type Point = { x: number; y: number };
 
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(n, max));
 
-/** Centre of a 52px button plus room for its count badge, in viewport pixels. */
-export function trashPlacement(view: Box, selection: Box, obstacles: Box[], touch?: Point): Point {
-  const x = (n: number) => clamp(n, view.left + 36, view.right - 44);
+const BUTTON = 26;
+
+/**
+ * Centre of the buttons for a selection plus room for the count badge, in viewport pixels.
+ * `half` is half of their width; they are 52px high.
+ */
+export function trashPlacement(view: Box, selection: Box, obstacles: Box[], touch?: Point, half = BUTTON): Point {
+  const wider = Math.max(0, half - BUTTON);
+  const x = (n: number) => clamp(n, view.left + 36 + wider, view.right - 44 - wider);
   const y = (n: number) => clamp(n, view.top + 38, view.bottom - 36);
   const { left, right, top, bottom } = selection;
   const cx = x((left + right) / 2);
@@ -20,7 +26,7 @@ export function trashPlacement(view: Box, selection: Box, obstacles: Box[], touc
     candidates.push({ x: x(px), y: y(bottom + 56) });
   }
   for (const py of [ay + 32, ay, cy, bottom, top]) {
-    for (const px of direction === 1 ? [right + 56, left - 56] : [left - 56, right + 56]) {
+    for (const px of direction === 1 ? [right + 56 + wider, left - 56 - wider] : [left - 56 - wider, right + 56 + wider]) {
       candidates.push({ x: x(px), y: y(py) });
     }
   }
@@ -33,7 +39,7 @@ export function trashPlacement(view: Box, selection: Box, obstacles: Box[], touc
     candidates.push({ x: ax, y: y(box.top - 48) }, { x: ax, y: y(box.bottom + 48) });
   }
   const near = (p: Point, b: Box, margin: number) =>
-    p.x > b.left - margin && p.x < b.right + margin &&
+    p.x > b.left - margin - wider && p.x < b.right + margin + wider &&
     p.y > b.top - margin && p.y < b.bottom + margin;
   function score(p: Point) {
     const blocked = obstacles.some((box) => near(p, box, 42));

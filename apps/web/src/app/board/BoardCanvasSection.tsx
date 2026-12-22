@@ -13,10 +13,12 @@
 
 import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRefObject } from 'react';
 import type Konva from 'konva';
-import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, isPlayerElement } from '@tmc/core';
-import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings } from '@tmc/core';
+import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, isBallElement, isPlayerElement } from '@tmc/core';
+import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline } from '@tmc/core';
 import { CoachDock } from './CoachDock';
-import { MotionBar } from './MotionBar';
+import { EffectPanels } from './EffectPanels';
+import { useEffectPanel } from './effectPanel';
+import { MotionBar, VisionScope } from './MotionBar';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { SelectionTrash } from './SelectionTrash';
 import { ZoneTools } from './ZoneTools';
@@ -81,6 +83,7 @@ export interface BoardCanvasSectionProps {
   previousStepElements?: BoardElement[];
   /** Players joined by the team shape in this step. */
   stepOutline?: readonly string[];
+  stepOutlines?: readonly PlayerOutline[];
   autoFacing: boolean;
   
   // Empty state overlay
@@ -190,6 +193,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     nextStepElements,
     previousStepElements,
     stepOutline,
+    stepOutlines,
     autoFacing,
     useNewCanvas = false,
     activeCanvasInteraction,
@@ -645,8 +649,17 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     (playerOrientationSettings.showArms || (playerOrientationSettings.showVision && player.showVision !== false));
   const menuPlayer = hasRotationGrip && !doubleTapped && !extended ? undefined : player;
   const origin = menuPlayer?.position ?? (typeof touchTarget === 'object' ? touchTarget : undefined);
+  /** The wheel of a tapped spot needs the room of the bars. */
+  const focusBars = !origin || !!player;
+  const single = selectedIds.length === 1 ? elements.find((el) => el.id === selectedIds[0]) : undefined;
   const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
+  const effectPanel = useEffectPanel((s) => s.panel);
+  const effectsOpen = useEffectPanel((s) => s.isBarOpen);
+  const viewCenter = {
+    x: Math.max(0, Math.min(canvasWidth, (containerSize.width / 2 - panOffset.x) / effectiveZoom)),
+    y: Math.max(0, Math.min(canvasHeight, (containerSize.height / 2 - panOffset.y) / effectiveZoom)),
+  };
   function selectInkAt(x: number, y: number) {
     const nodeId = stageRef.current?.getIntersection({ x, y })?.id();
     const drawing = elements.find((el) => el.type === 'drawing' && 'drawing-' + el.id === nodeId);
@@ -871,33 +884,46 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             nextStepElements={nextStepElements}
             previousStepElements={previousStepElements}
             stepOutline={stepOutline}
+            stepOutlines={stepOutlines}
             autoFacing={autoFacing}
           />
         )}
       </CanvasShell>
-      {touchFocus && editable && (!origin || !!player) && (
-        <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
-          pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
-      )}
-      {QUICK_ANIMATION_ENABLED && touchFocus && !isPrintMode && (!origin || !!player) && (
-        <div data-touch-layer="" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
-          <MotionBar dismissTools={() => setTouchTarget(undefined)} />
-        </div>
-      )}
       {touchFocus && !isPrintMode && (
-        <div data-touch-layer="" data-testid="focus-zoom"
-          className="absolute bottom-4 right-4 z-20 flex items-center rounded-full border border-white/25 bg-slate-950/95 text-white shadow-lg"
+        <div data-touch-layer="" className="coach-bottom"
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
-          <button type="button" aria-label={t('zoom.outAria')} disabled={zoom <= ZOOM_MIN}
-            className="h-12 w-12 rounded-full text-2xl active:bg-white/20 disabled:opacity-40"
-            onClick={() => changeFocusZoom(-ZOOM_STEP)}>−</button>
-          <span className="text-xs font-semibold tabular-nums">{Math.round(zoom * 100)}%</span>
-          <button type="button" aria-label={t('zoom.inAria')} disabled={zoom >= ZOOM_MAX}
-            className="h-12 w-12 rounded-full text-2xl active:bg-white/20 disabled:opacity-40"
-            onClick={() => changeFocusZoom(ZOOM_STEP)}>+</button>
+          <div className="coach-above">
+            {!props.coachPro && <span className="coach-mark" aria-hidden="true">TMC STUDIO</span>}
+            {QUICK_ANIMATION_ENABLED && focusBars && (effectPanel
+              ? <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
+              : <VisionScope />)}
+          </div>
+          {editable && focusBars && (
+            <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
+              pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
+          )}
+          {QUICK_ANIMATION_ENABLED && focusBars && <MotionBar center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />}
+          <div data-testid="focus-zoom" className="coach-pill coach-group coach-zoom">
+            <button type="button" aria-label={t('zoom.outAria')} disabled={zoom <= ZOOM_MIN}
+              onClick={() => changeFocusZoom(-ZOOM_STEP)}>−</button>
+            <output>{Math.round(zoom * 100)}%</output>
+            <button type="button" aria-label={t('zoom.inAria')} disabled={zoom >= ZOOM_MAX}
+              onClick={() => changeFocusZoom(ZOOM_STEP)}>+</button>
+          </div>
         </div>
       )}
-      {singleTap && (selectedTool?.type === 'zone' || selectedTool?.type === 'equipment') && (
+      {!touchFocus && effectsOpen && editable && !isPrintMode && QUICK_ANIMATION_ENABLED && (
+        <div data-touch-layer="" className="coach-bottom"
+          onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+          <div className="coach-above justify-center">
+            {effectPanel
+              ? <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
+              : <VisionScope />}
+          </div>
+          <MotionBar effectsOnly center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />
+        </div>
+      )}
+      {singleTap && ((selectedTool?.type === 'zone' && !selectedTool.spotlight) || selectedTool?.type === 'equipment') && (
         <div data-touch-layer="" data-testid="selection-options"
           className="absolute top-[72px] z-30 max-h-[60%] max-w-[min(94%,340px)] overflow-auto overscroll-contain rounded-3xl"
           style={singleTap.x < containerSize.width / 2 ? { right: 12 } : { left: 12 }}>
@@ -908,6 +934,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       )}
       {editable && !origin && deletableCount > 0 && !marqueeStart && !touchDragging && hasCoarsePointer() && (
         <SelectionTrash stageRef={stageRef} ids={selectedIds} count={deletableCount}
+          ballId={single && isBallElement(single) && elements.some(isPlayerElement) ? single.id : undefined}
+          bentId={single && currentStepIndex > 0 && 'motionPath' in single && single.motionPath?.length ? single.id : undefined}
           touch={singleTap} close={() => setTouchTarget(undefined)} />
       )}
       {editable&&origin&&<div data-touch-layer="" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>

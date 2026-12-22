@@ -61,6 +61,7 @@ export function buildShow({ document, currentStepIndex, elements, layers, hidden
       elements: step.elements.filter((e) => !hiddenIds.has(e.id) && isVisible(e, layers)),
       title: isDefaultStepName(step.name) ? undefined : step.name.trim(),
       outline: step.outline,
+      outlines: step.outlines,
     })),
     // The board on the screen follows the chosen view; the stored size is always the full pitch.
     pitchConfig: getPitchDimensions(pitchSettings.orientation, pitchSettings.view),

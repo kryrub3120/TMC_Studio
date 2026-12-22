@@ -3,15 +3,17 @@
  * Receives all data via props; only PlaybackMotion listens to the playback progress.
  */
 
-import React, { useRef, useEffect, useMemo } from 'react';
+import React, { useRef, useEffect, useMemo, useState } from 'react';
 import { Group, Layer, Line, Rect, Transformer } from 'react-konva';
 import type Konva from 'konva';
-import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, EquipmentElement } from '@tmc/core';
+import type { BoardElement, Position, TextElement, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline, EquipmentElement } from '@tmc/core';
 import { isPlayerElement, isBallElement, isArrowElement, isZoneElement, isTextElement, isDrawingElement, isEquipmentElement, standingDirection } from '@tmc/core';
 import { arrivingElements, changesLook, interpolateArrowEndpoints, interpolateLook, interpolateZone } from '../../../hooks/useAnimationInterpolation';
 import { useBoardStore } from '../../../store';
 import { MovingGroup, WithProgress } from './PlaybackMotion';
-import { RunTrails, TeamOutline } from './RunTrails';
+import { Dimmed, RunTrails, TeamOutline } from './RunTrails';
+import { RunHandles } from './RunHandles';
+import { runsInto } from '../../../utils/runTrails';
 import { Pitch, PlayerNode, BallNode, ArrowNode, ZoneNode, TextNode, ArrowPreview, ZonePreview, PolygonPreview, SelectionBox, DrawingNode, EquipmentNode } from '@tmc/board';
 
 export interface CanvasElementsProps {
@@ -61,6 +63,8 @@ export interface CanvasElementsProps {
   previousStepElements?: BoardElement[];
   /** Players joined by the team shape in this step. */
   stepOutline?: readonly string[];
+  /** Shapes between players the coach has chosen. */
+  stepOutlines?: readonly PlayerOutline[];
   /** Players without a direction watch the ball or the opponents (documents with an animation). */
   autoFacing: boolean;
   
@@ -119,6 +123,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     nextStepElements,
     previousStepElements,
     stepOutline,
+    stepOutlines,
     autoFacing,
     groupZoom = 1,
     groupPanX = 0,
@@ -142,6 +147,9 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     onOrientationCommit,
   } = props;
   const turnPlayerGaze = useBoardStore((s) => s.turnPlayerGaze);
+  const setMotionPath = useBoardStore((s) => s.setMotionPath);
+  /** The run while one of its handles is being dragged. */
+  const [bent, setBent] = useState<{ id: string; path?: Position[] } | null>(null);
 
   // During playback the next step's new elements are drawn too, fading in,
   // while elements that leave fade out (see PlaybackMotion).
@@ -170,6 +178,15 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     isPlaying && changesLook(element, nextStepElements)
       ? moving(element, <WithProgress active>{(t) => draw(interpolateLook(element, nextStepElements, t))}</WithProgress>)
       : moving(element, draw(element));
+
+  /** The player a bubble points at, in the step where the bubble is. */
+  const anchorOf = (text: TextElement) => {
+    if (!text.anchorId || isPrintMode) return undefined;
+    const player = (elements.includes(text) ? elements : nextStepElements ?? []).find((e) => e.id === text.anchorId);
+    return player && isPlayerElement(player) && !hiddenByGroup.has(player.id)
+      ? { ...player.position, radius: player.radius ?? 18 }
+      : undefined;
+  };
 
   const transformerRef = useRef<Konva.Transformer>(null);
   const lockedSelectedElements = elements.filter((el) => selectedIds.includes(el.id) && isElementLocked(el.id));
@@ -269,6 +286,14 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     return isPlaying ? moving(arrow, <WithProgress active={reshapes(arrow)}>{draw}</WithProgress>) : draw(0);
   };
 
+  const runs = previousStepElements && !isPlaying && !isPrintMode
+    ? { previous: previousStepElements, current: bent ? elements.map((e) => (e.id === bent.id ? { ...e, motionPath: bent.path } as BoardElement : e)) : elements }
+    : null;
+  const editedRun = runs && selectedIds.length === 1 && (!activeTool || activeTool === 'select') &&
+    !hiddenByGroup.has(selectedIds[0]) && !isElementLocked(selectedIds[0])
+    ? runsInto(runs.previous, elements).find((run) => run.id === selectedIds[0])
+    : undefined;
+
   const view = { x: groupPanX, y: groupPanY, scaleX: groupZoom, scaleY: groupZoom };
 
   return (
@@ -293,9 +318,10 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
       {zones.filter((zone) => zone !== editingZone).map(renderZone)}
 
       {stepOutline && !isPlaying && !isPrintMode && <TeamOutline ids={stepOutline} elements={elements} />}
-      {previousStepElements && !isPlaying && !isPrintMode && (
-        <RunTrails previous={previousStepElements} current={elements} />
-      )}
+      {!isPlaying && !isPrintMode && stepOutlines?.map(({ players, color }, i) => (
+        <TeamOutline key={i} ids={players} color={color} elements={elements} />
+      ))}
+      {runs && <RunTrails {...runs} />}
 
       {/* Arrows */}
       {arrows.filter((arrow) => arrow !== editingArrow).map(renderArrow)}
@@ -376,6 +402,12 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
           ));
         })}
 
+      {!isPrintMode && (
+        <WithProgress active={isPlaying}>
+          {(progress) => <Dimmed elements={elements} next={isPlaying ? nextStepElements : null} progress={progress} width={canvasWidth} height={canvasHeight} />}
+        </WithProgress>
+      )}
+
       {/* Text elements */}
       {layerVisibility.labels && renderedElements
         .filter(isTextElement)
@@ -384,6 +416,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
             <TextNode
               key={textEl.id}
               text={shown}
+              anchor={anchorOf(textEl)}
               pitchConfig={pitchConfig}
               isPrintMode={isPrintMode}
               isSelected={!isPlaying && selectedIds.includes(textEl.id)}
@@ -461,6 +494,18 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
 
       {editingZone && renderZone(editingZone)}
       {editingArrow && renderArrow(editingArrow)}
+
+      {editedRun && (
+        <RunHandles
+          points={editedRun.points}
+          scale={groupZoom}
+          onPreview={(path) => setBent({ id: editedRun.id, path })}
+          onCommit={(path) => {
+            setBent(null);
+            setMotionPath(editedRun.id, path);
+          }}
+        />
+      )}
 
       {!isPlaying && lockedSelectedElements.map((el) => {
         const pos = getLockBadgePosition(el);

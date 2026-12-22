@@ -8,6 +8,8 @@ export const INTRO_MS = 900;
 const FINAL_HOLD_MS = 1800;
 const TITLED_HOLD_MS = 1000;
 const PLAIN_HOLD_MS = 260;
+const READING_MS = 45;
+const LONGEST_HOLD_MS = 4000;
 /** Step duration (s) that means normal speed. */
 const NORMAL_STEP = 0.8;
 
@@ -15,6 +17,8 @@ export interface TimelineStep {
   elements: readonly BoardElement[];
   /** The phase has a title or a highlight to look at. */
   emphasized: boolean;
+  /** Letters in the bubbles of this step, which need time to be read. */
+  letters?: number;
 }
 
 export interface Moment {
@@ -33,6 +37,8 @@ export interface Moment {
 
 export interface Timeline {
   duration: number;
+  /** When step `index` stands still with all its highlights visible. */
+  restAt: (index: number) => number;
   at: (ms: number) => Moment;
 }
 
@@ -60,8 +66,10 @@ export function buildTimeline(steps: readonly TimelineStep[], stepDuration: numb
   const segments: { start: number; hold: number; move: number }[] = [];
   let duration = 0;
   steps.forEach((step, i) => {
-    const hold =
-      i === last ? FINAL_HOLD_MS : (i === 0 ? INTRO_MS : 0) + (step.emphasized ? TITLED_HOLD_MS : PLAIN_HOLD_MS);
+    const reading = step.letters ? Math.min(LONGEST_HOLD_MS, 700 + step.letters * READING_MS) : 0;
+    const hold = i === last
+      ? Math.max(FINAL_HOLD_MS, reading)
+      : (i === 0 ? INTRO_MS : 0) + Math.max(step.emphasized ? TITLED_HOLD_MS : PLAIN_HOLD_MS, reading);
     const move = i === last ? 0 : moveDuration(step.elements, steps[i + 1].elements, stepDuration);
     segments.push({ start: duration, hold, move });
     duration += hold + move;
@@ -69,6 +77,10 @@ export function buildTimeline(steps: readonly TimelineStep[], stepDuration: numb
 
   return {
     duration,
+    restAt: (index) => {
+      const { start, hold } = segments[Math.max(0, Math.min(last, index))];
+      return start + hold;
+    },
     at: (ms) => {
       const now = Math.max(0, Math.min(duration, ms));
       let index = last;

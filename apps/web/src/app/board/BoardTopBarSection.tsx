@@ -40,6 +40,7 @@ export interface BoardTopBarSectionProps {
   activeBoardId?: string;
   onOpenProjects: () => void;
   onRenameProject: (newName: string) => void;
+  onNewAnimation?: () => void;
   onToggleInspector: () => void;
   onOpenAccount: () => void;
   onUpgrade: () => void;
@@ -79,6 +80,7 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
     onSelectBoard,
     activeBoardId,
     onRenameProject,
+    onNewAnimation,
     onToggleInspector,
     onOpenAccount,
     onUpgrade,
@@ -118,6 +120,7 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
       onSelectBoard={onSelectBoard}
       activeBoardId={activeBoardId}
       onRename={onRenameProject}
+      onNewAnimation={onNewAnimation}
       onToggleInspector={onToggleInspector}
       onOpenAccount={onOpenAccount}
       onUpgrade={onUpgrade}
