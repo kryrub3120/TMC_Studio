@@ -275,6 +275,20 @@ export const en = {
     }
 },
   changelog: { title: 'What’s new', description: 'A clear history of how we improve TMC Studio together with the coaching community.', current: 'Current product version: {{version}}', latest: 'Latest', sections: { new: 'New', improved: 'Improved', fixed: 'Fixed' }, releases: {
+    v019: {
+      title: 'More control over your animation',
+      summary: 'Turn your players and the pitch, set the pace and see equipment that stands on the grass.',
+      turn: 'Turn the selected player with the mouse, by the grip in front of them.',
+      quarter: 'Rotate the pitch by 90 degrees, together with players, arrows, equipment and the goal.',
+      stepTime: 'Step time from 0.5 to 4 seconds. “Auto” matches it to the length of the run.',
+      speed: 'Faster playback, up to 3×, and a slider or arrow keys to move through the show.',
+      follow: 'Players follow the ball, and you can take any of them out with one click. When you stop following, they stay turned the way they were looking.',
+      equipment: 'Mannequins, goals, cones and texts look as if they stood on the pitch in 2.5D.',
+      caption: 'The caption has its own place below an upright pitch and no longer covers the goalkeeper.',
+      confirm: 'You are asked before a step is deleted, so an animation cannot disappear by mistake.',
+      steps: 'Every step can be reached, in long animations too.',
+      print: 'Goals and equipment are visible on the white pitch for printing.',
+    },
     v018: {
       title: 'Show them where to look',
       summary: 'Light up the part of the pitch that matters, join players with an outline and give them words. Every move can show something different.',

@@ -91,12 +91,10 @@ test('the show goes faster and to any step', async ({ page }) => {
 test.describe('on a tablet', () => {
   test.use({ hasTouch: true, viewport: { width: 1194, height: 834 } });
 
-  test('one player stops following the ball, the rest stays turned after it is off', async ({ page }) => {
+  test('one player stops following the ball, and follows it again', async ({ page }) => {
     const user = 'dev-e2e-follow-one';
     await start(page, user);
     await pressAndExpectCount(page, 'b', 1);
-    await page.keyboard.press('Escape');
-    await pressAndExpectCount(page, 'p', 2);
     if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
     const follow = async () => {
       await page.getByTestId('focus-motion-settings').tap();
@@ -104,6 +102,8 @@ test.describe('on a tablet', () => {
       await page.keyboard.press('Escape');
     };
     await follow();
+    await page.keyboard.press('Escape');
+    await pressAndExpectCount(page, 'p', 2);
     await page.getByTestId('touch-follow').tap();
     await expect.poll(async () => (await players(page, user))[0].directionSet, { timeout: 15_000 }).toBe(true);
     await page.getByTestId('touch-follow').tap();

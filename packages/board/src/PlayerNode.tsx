@@ -54,7 +54,6 @@ const MAX_LABEL_PILL_WIDTH = 160;
 export const FACING_NODE = 'facing';
 export const VISION_NODE = 'vision';
 
-const ORIENTATION_DRAG_SENSITIVITY = 1.35;
 const norm360 = (a: number) => ((a % 360) + 360) % 360;
 
 /** Compute shortest angular delta (wrap-safe) - CORRECTION #1 */
@@ -205,7 +204,6 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   const startOrientationRef = useRef(0);
   const lastPointerAngleRef = useRef(0);
   const pointerTurnRef = useRef(0);
-  const sensitivityRef = useRef(ORIENTATION_DRAG_SENSITIVITY);
   const recorderRef = useRef<TurnRecorder>();
   const turnsGazeRef = useRef(false);
   const lastAppliedAngleRef = useRef(0);
@@ -348,8 +346,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
 
   // --- ALT+DRAG ROTATION HANDLERS (CORRECTIONS #1-6) ---
   // Core rotation-drag start (used by ALT+drag on body AND by dragging the vision cone).
-  const startRotationDrag = (e: Konva.KonvaEventObject<MouseEvent>, onlyGaze = false, sensitivity = ORIENTATION_DRAG_SENSITIVITY) => {
-    sensitivityRef.current = sensitivity;
+  const startRotationDrag = (e: Konva.KonvaEventObject<MouseEvent>, onlyGaze = false) => {
     if (!onOrientationPreview || isLocked) return;
     
     e.cancelBubble = true;
@@ -377,7 +374,8 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
     const mouseY = e.evt.clientY - rect.top;
     
     // Transform screen → stage coords (account for scale/pan)
-    const transform = stage.getAbsoluteTransform().copy().invert();
+    // The board is moved and scaled inside the stage, so ask the group the player is in.
+    const transform = (groupRef.current?.getParent() ?? stage).getAbsoluteTransform().copy().invert();
     const stagePoint = transform.point({ x: mouseX, y: mouseY });
     
     // Compute angle from center to pointer
@@ -417,7 +415,8 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
     const mouseY = e.clientY - rect.top;
     
     // Transform screen → stage coords
-    const transform = stage.getAbsoluteTransform().copy().invert();
+    // The board is moved and scaled inside the stage, so ask the group the player is in.
+    const transform = (groupRef.current?.getParent() ?? stage).getAbsoluteTransform().copy().invert();
     const stagePoint = transform.point({ x: mouseX, y: mouseY });
     
     // Compute current angle
@@ -431,7 +430,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
     // Added up move by move, so a turn over the back does not jump.
     pointerTurnRef.current += deltaDeg(lastPointerAngleRef.current, currentAngleDeg);
     lastPointerAngleRef.current = currentAngleDeg;
-    const delta = pointerTurnRef.current * sensitivityRef.current;
+    const delta = pointerTurnRef.current;
     if (turnsGazeRef.current) {
       setTurningGaze(gaze + recorderRef.current!.add(norm360(Math.round(delta))));
       return;
@@ -730,8 +729,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
         <Group rotation={facingKonva} name="turn-grip">
           <Circle x={bodyGrip} radius={10} fill="#065f46" stroke="white" strokeWidth={2}
             hitFunc={roundHandleHit} onTouchStart={rotateTouch}
-            // The grip stays under the pointer.
-            onMouseDown={(e) => startRotationDrag(e, false, 1)}
+            onMouseDown={(e) => startRotationDrag(e)}
             onMouseEnter={cursorGrab} onMouseLeave={cursorDefault} />
           <Line x={bodyGrip} points={[-2,-4, 3,0, -2,4]}
             stroke="white" strokeWidth={2.5} listening={false} lineCap="round" lineJoin="round" />

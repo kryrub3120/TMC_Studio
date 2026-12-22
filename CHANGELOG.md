@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.18.0.
+Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.19.0.
 
 ### Added
 - **Publikowanie z TMC Admin (wewnętrzny)** — przycisk „Opublikuj” wysyła ćwiczenie prosto na Rondopedię, Throwinpedię lub Defensopedię i sam odświeża stronę; „Zdejmij ze strony” je ukrywa. Zastępuje eksport CSV i JSON. Panel wdraża się sam po scaleniu.
@@ -51,6 +51,30 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **Testy** — `@tmc/core` (kroki, kolory), pomocniki planu treningu, parsery arkusza, zgodność tekstów EN/PL/ES na stronach, punkt odniesienia identyfikacji i importu gościa, import w ścieżce ze spacją (#113, #127, #156, #178, #179, #181).
 - **CI i zależności** — audyt bezpieczeństwa, testy funkcji i kontrola tłumaczeń w CI, Dependabot; duże skoki wersji odłożone na po starcie (C9) (#23, #114).
 - **Dokumentacja i agenci** — plan i raport identyfikacji, osobny cykl wersji stron treści, WORKFLOWS, zdalne uruchamianie Codexa i DeepSeeka, kolejka agentów C10 (#125, #126, #133, #135, #136, #148, #185, #193).
+
+## [0.19.0] - 2026-12-22
+
+Trzecia runda uwag: obracanie, kroki, tempo i sprzęt w 2,5D.
+
+### Added
+- **Obracanie zawodnika myszką** — zaznaczony zawodnik ma na komputerze uchwyt, który obraca go dokładnie za kursorem.
+- **Obrót boiska co 90°** — jeden przycisk na dolnym pasku, w Focusie i w ustawieniach boiska. Zawodnicy, strzałki, sprzęt i bramka połowy boiska obracają się razem, a cztery obroty wracają do początku.
+- **Zawodnik, który nie śledzi piłki** — przy włączonym śledzeniu można wyłączyć jednego lub kilku zawodników (przycisk przy zawodniku albo menu) i włączyć ich z powrotem.
+- **Czas kroku od 0,5 do 4 s** — gotowe wartości, także 1,5 s i 2 s, oraz suwak. „Auto” dobiera czas do długości biegu.
+- **Szybsze odtwarzanie i przewijanie** — tempo 1,5×, 2× i 3× na tablicy i w pokazie, a w pokazie też suwak i strzałki ← → między krokami. Pliki wideo zachowują zwykłe tempo.
+
+### Changed
+- **Sprzęt i napisy w 2,5D** — manekiny, bramki, pachołki, tyczki, płotki, drabinki i obręcze stoją na boisku w perspektywie, a napisy leżą na murawie.
+- **Adres tmcstudio.app w znaku** — widoczny przez całą animację, nie tylko na końcu.
+- **Podpis pod boiskiem** — na boisku ustawionym pionowo i na telefonie dostaje własne miejsce, więc nie zasłania bramkarza.
+- **Usunięcie kroku pyta o zgodę** — krzyżykiem i skrótem X.
+
+### Fixed
+- **Śledzenie piłki** — po wyłączeniu zawodnicy zostają zwróceni tak, jak ich widać.
+- **Długa lista kroków** — wszystkie kroki są dostępne, z przyciskami przewijania; aktywny krok sam wjeżdża na ekran.
+- **Obracanie klawiszem Alt i polem widzenia** — kąt liczy się od zawodnika także wtedy, gdy boisko jest przesunięte lub powiększone.
+- **Białe boisko do druku** — bramki w pokazie mają kolor linii, a biały sprzęt jest ciemny.
+- **Połowa boiska w poziomie na diagramach** — bramka jest po właściwej stronie.
 
 ## [0.18.0] - 2026-12-22
 
@@ -837,7 +861,8 @@ Pewny zapis i praca na krokach animacji.
 - Dark/light theme support
 
 [Unreleased]: https://github.com/kryrub3120/TMC_Studio/compare/8bbb006...HEAD
-[0.18.0]: https://github.com/kryrub3120/TMC_Studio/compare/8bbb006...HEAD
+[0.19.0]: https://github.com/kryrub3120/TMC_Studio/compare/4d1a22b...HEAD
+[0.18.0]: https://github.com/kryrub3120/TMC_Studio/compare/8bbb006...4d1a22b
 [0.17.0]: https://github.com/kryrub3120/TMC_Studio/compare/f72bf99...8bbb006
 [0.16.0]: https://github.com/kryrub3120/TMC_Studio/compare/0913408...f72bf99
 [0.15.0]: https://github.com/kryrub3120/TMC_Studio/compare/541cafe...0913408

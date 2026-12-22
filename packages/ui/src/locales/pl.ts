@@ -277,6 +277,20 @@ export const pl: Dictionary = {
     }
 },
   changelog: { title: 'Co nowego', description: 'Czytelna historia tego, jak rozwijamy TMC Studio razem ze społecznością trenerów.', current: 'Aktualna wersja produktu: {{version}}', latest: 'Najnowsza', sections: { new: 'Nowości', improved: 'Usprawnienia', fixed: 'Naprawione' }, releases: {
+    v019: {
+      title: 'Większa kontrola nad animacją',
+      summary: 'Obracasz zawodników i boisko, ustawiasz tempo i oglądasz sprzęt, który stoi na murawie.',
+      turn: 'Obrócisz zaznaczonego zawodnika myszką, chwytając uchwyt przed nim.',
+      quarter: 'Obrót boiska co 90 stopni: razem z zawodnikami, strzałkami, sprzętem i bramką.',
+      stepTime: 'Czas kroku od 0,5 do 4 sekund. „Auto” sam dobiera go do długości biegu.',
+      speed: 'Szybsze odtwarzanie, nawet 3×, i przewijanie pokazu suwakiem lub strzałkami.',
+      follow: 'Zawodnicy śledzą piłkę, a wybranych jednym kliknięciem z tego wyłączysz. Po wyłączeniu śledzenia zostają zwróceni tam, gdzie patrzyli.',
+      equipment: 'Manekiny, bramki, pachołki i napisy wyglądają w 2,5D tak, jakby stały na boisku.',
+      caption: 'Podpis ma własne miejsce pod boiskiem ustawionym pionowo i nie zasłania bramkarza.',
+      confirm: 'Przed usunięciem kroku zobaczysz pytanie, więc animacja nie zniknie przez pomyłkę.',
+      steps: 'Do każdego kroku dojdziesz także w długiej animacji.',
+      print: 'Na białym boisku do druku widać bramki i sprzęt.',
+    },
     v018: {
       title: 'Pokaż, na co mają patrzeć',
       summary: 'Rozjaśniasz ważny fragment boiska, łączysz zawodników obrysem i dodajesz im słowa. Każdy ruch może pokazywać co innego.',

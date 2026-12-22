@@ -277,6 +277,20 @@ export const es: Dictionary = {
     }
 },
   changelog: { title: 'Novedades', description: 'Una historia clara de cómo mejoramos TMC Studio junto con la comunidad de entrenadores.', current: 'Versión actual del producto: {{version}}', latest: 'Última', sections: { new: 'Novedades', improved: 'Mejoras', fixed: 'Corregido' }, releases: {
+    v019: {
+      title: 'Más control sobre tu animación',
+      summary: 'Giras a los jugadores y el campo, ajustas el ritmo y ves el material de pie sobre el césped.',
+      turn: 'Gira al jugador seleccionado con el ratón, desde el tirador que tiene delante.',
+      quarter: 'Gira el campo 90 grados, junto con jugadores, flechas, material y portería.',
+      stepTime: 'Duración del paso de 0,5 a 4 segundos. «Auto» la adapta a la longitud de la carrera.',
+      speed: 'Reproducción más rápida, hasta 3×, y un control deslizante o las flechas para recorrer la presentación.',
+      follow: 'Los jugadores siguen el balón y puedes excluir a cualquiera con un clic. Al dejar de seguirlo, se quedan orientados hacia donde miraban.',
+      equipment: 'Maniquíes, porterías, conos y textos parecen estar de pie sobre el campo en 2,5D.',
+      caption: 'El título tiene su propio espacio bajo el campo vertical y ya no tapa al portero.',
+      confirm: 'Antes de borrar un paso se pide confirmación, así que una animación no desaparece por error.',
+      steps: 'Puedes llegar a cualquier paso, también en animaciones largas.',
+      print: 'Las porterías y el material se ven en el campo blanco para imprimir.',
+    },
     v018: {
       title: 'Muéstrales dónde mirar',
       summary: 'Iluminas la parte del campo que importa, unes a los jugadores con un contorno y les pones palabras. Cada movimiento puede mostrar algo distinto.',
