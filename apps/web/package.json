@@ -30,7 +30,7 @@
     "@tmc/ui": "workspace:*",
     "gifenc": "^1.0.3",
     "jspdf": "^4.2.1",
-    "konva": "^9.3.6",
+    "konva": "^10.14.0",
     "mediabunny": "^1.66.8",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
