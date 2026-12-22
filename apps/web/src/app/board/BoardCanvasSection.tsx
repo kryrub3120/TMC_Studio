@@ -18,7 +18,8 @@ import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrienta
 import { CoachDock } from './CoachDock';
 import { EffectPanels } from './EffectPanels';
 import { useEffectPanel } from './effectPanel';
-import { MotionBar, VisionScope } from './MotionBar';
+import { MotionBar, StepTitle, VisionScope } from './MotionBar';
+import { ViewSwitch } from './ViewSwitch';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { SelectionTrash } from './SelectionTrash';
 import { ZoneTools } from './ZoneTools';
@@ -889,6 +890,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           />
         )}
       </CanvasShell>
+      {!touchFocus && !isPrintMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
       {touchFocus && !isPrintMode && (
         <div data-touch-layer="" className="coach-bottom"
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
@@ -896,7 +898,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             {!props.coachPro && <span className="coach-mark" aria-hidden="true">TMC STUDIO</span>}
             {QUICK_ANIMATION_ENABLED && focusBars && (effectPanel
               ? <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
-              : <VisionScope />)}
+              : <><StepTitle /><VisionScope /></>)}
           </div>
           {editable && focusBars && (
             <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}

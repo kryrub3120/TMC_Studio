@@ -25,6 +25,7 @@ export interface StoredProject {
   name: string;
   document: {
     createdAt: string;
+    pitchSettings?: { orientation?: string };
     steps: Array<{ id: string; elements: StoredElement[] }>;
   };
 }

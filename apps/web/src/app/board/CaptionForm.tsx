@@ -3,7 +3,7 @@
  * passwords, cards and addresses above the keyboard for every form field.
  */
 
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { CaptionStylePicker } from './CaptionStylePicker';
@@ -12,7 +12,7 @@ interface CaptionFormProps {
   caption: string;
   maxLength?: number;
   hint?: string;
-  /** Without the place and colour of captions. */
+  /** Without the place, colour and preview of captions. */
   plain?: boolean;
   onSave: (caption: string) => void;
   onCancel: () => void;
@@ -27,6 +27,7 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
   const form = useRef<HTMLFormElement>(null);
   const text = useRef<HTMLDivElement>(null);
   const closed = useRef(false);
+  const [typed, setTyped] = useState(caption);
   // The field is at the top, so the browser need not move the page to show it.
   useImperativeHandle(ref, () => ({ focus: () => text.current?.focus({ preventScroll: true }) }), []);
 
@@ -77,6 +78,7 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
           className="coach-caption-text" data-testid="motion-caption-input"
           data-placeholder={hint ?? t('motionBar.captionHint')} aria-label={hint ?? t('motionBar.caption')}
           style={plain ? undefined : { color }}
+          onInput={(e) => setTyped(e.currentTarget.textContent ?? '')}
           onBeforeInput={(e) => {
             const typed = (e as unknown as { data?: string | null }).data ?? '';
             const selected = getSelection()?.toString().length ?? 0;
@@ -92,6 +94,9 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
         <button type="submit" className="coach-caption-done" onMouseDown={(e) => e.preventDefault()}>{t('motionBar.done')}</button>
       </div>
       {!plain && <CaptionStylePicker />}
+      {!plain && typed.trim() && (
+        <div className="coach-title" style={{ color }} aria-hidden="true" data-testid="caption-preview">{typed}</div>
+      )}
     </form>
   );
 });

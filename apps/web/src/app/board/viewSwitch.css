@@ -1,0 +1,14 @@
+.view-switch { display: flex; gap: 2px; padding: 3px; border-radius: 99px; border: 1px solid #ffffff38; background: #0b1425f2; box-shadow: 0 3px 14px #02061752; pointer-events: auto; }
+.view-switch button, .tmc-show .view-switch button { min-width: 58px; min-height: 34px; padding: 0 14px; border: 0; border-radius: 99px; background: transparent; color: #f8fafc; font: 800 15px/1 'Inter Variable', Inter, system-ui, sans-serif; touch-action: manipulation; }
+.view-switch button[aria-pressed=true], .tmc-show .view-switch button[aria-pressed=true] { background: #75efd0; color: #092d28; }
+.view-switch button[aria-pressed=false]:hover { background: #ffffff1f; }
+@media (pointer: coarse) { .view-switch button { min-height: 44px; } }
+.tmc-show .view-switch button { min-height: 44px; }
+.view-switch.on-board { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); z-index: 20; }
+/* In Focus on a tablet: beside the way out, or under it where the first row is full. */
+.view-switch.in-focus { position: fixed; top: 9px; right: 198px; z-index: 20; }
+@media (max-width: 1023px) { .view-switch.in-focus { top: 67px; right: 68px; } }
+/* The caption being written takes this place. */
+:root:has(.coach-caption) .view-switch, :root:has(.coach-caption) .coach-rotate { visibility: hidden; }
+/* A phone lying down: the pitch reaches the top, but there is room beside it. */
+@media (max-height: 500px) { .view-switch.on-board { left: 6px; transform: none; flex-direction: column; border-radius: 26px; } }

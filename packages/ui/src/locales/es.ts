@@ -279,6 +279,20 @@ export const es: Dictionary = {
     }
 },
   changelog: { title: 'Novedades', description: 'Una historia clara de cómo mejoramos TMC Studio junto con la comunidad de entrenadores.', current: 'Versión actual del producto: {{version}}', latest: 'Última', sections: { new: 'Novedades', improved: 'Mejoras', fixed: 'Corregido' }, releases: {
+    v020: {
+      title: 'Todo a mano en Focus',
+      summary: 'Pones nombre a los pasos y al archivo, pasas de un paso a otro y giras el campo sin salir de Focus. Con un clic cambias entre 2D y 2,5D.',
+      view: 'Un selector bien visible entre 2D y 2,5D, en el ordenador y en el iPad. También funciona con un dibujo sin pasos.',
+      stepName: 'Toca otra vez el número del paso actual para ponerle nombre. Ves al momento cómo quedará el título.',
+      fileName: 'Toca «Guardado» para cambiar el nombre del archivo o abrir tus proyectos.',
+      directing: 'En Reproducción, las flechas te llevan de un paso a otro y puedes ponerle nombre allí mismo.',
+      arrows: 'Carrera, tiro y regate están en el menú del campo, junto al pase.',
+      menu: 'El menú del campo tiene botones del mismo tamaño, ordenados por tema.',
+      turn: 'Girar el campo en Focus tiene su propio botón redondo.',
+      strip: 'Ya no parpadea una franja blanca al girar el iPad.',
+      oneRow: 'La barra inferior de Focus cabe en una sola fila con el iPad en horizontal, en todos los idiomas.',
+      newStep: 'Un paso nuevo siempre se ve completo en la lista de pasos.',
+    },
     v019: {
       title: 'Más control sobre tu animación',
       summary: 'Giras a los jugadores y el campo, ajustas el ritmo y ves el material de pie sobre el césped.',
@@ -1153,9 +1167,10 @@ export const es: Dictionary = {
       libraryPass: { question: '¿TMC Studio Pro desbloquea las bibliotecas?', answer: 'No. Pro cubre solo TMC Studio. Tactics Made Clear Pass incluye TMC Studio Pro, Rondopedia Premium, Throwinpedia Premium y Defensopedia Premium en una sola suscripción; más información en tacticsmadeclear.store. Si ya pagas Pro, escríbenos antes de cambiar para no pagar dos veces.' },
     },
   },
-  focusSettings: { quarter: 'Girar 90°', rotate: 'Girar el campo', more: 'Más', pitch: 'Campo', motion: 'Reproducción', follow: 'Orientarse al balón', warning: '¿Eliminar el paso {{number}}? Esta acción no se puede deshacer.', remove: 'Eliminar paso' },
+  focusSettings: { fileName: 'Nombre del archivo', file: 'Nombre y guardado', projects: 'Mis proyectos', previous: 'Paso anterior', next: 'Paso siguiente', saved: 'Todo está guardado.', saving: 'Guardando…', unsaved: 'Por ahora los cambios solo están en este dispositivo.', offline: 'Sin internet. Los cambios se guardarán cuando vuelva.', quarter: 'Girar 90°', rotate: 'Girar el campo', more: 'Más', pitch: 'Campo', motion: 'Reproducción', follow: 'Orientarse al balón', warning: '¿Eliminar el paso {{number}}? Esta acción no se puede deshacer.', remove: 'Eliminar paso' },
   effects: { open: 'Efectos', area: 'Zona', areaHint: 'Ilumina la zona elegida y oscurece el resto en este paso', text: 'Texto', textHint: '¿Qué debe decir?', note: 'Nota', speech: 'Diálogo', thought: 'Idea', detail: 'Detalle', editText: 'Cambiar texto', tapPlayer: 'Toca a un jugador', tapPlayers: 'Toca a los jugadores', cancel: 'Cancelar', team: 'Todo el equipo', choosePlayers: 'Elegir jugadores', outline: 'Contorno {{number}}', removeOutline: 'Quitar contorno', color: 'Color del contorno' },
-  motionBar: { allSteps: 'Visión en todos los pasos', effects: 'Visible en este paso', left: 'Izquierda', center: 'Centro', right: 'Derecha', captionPlace: 'Posición del título', captionColor: 'Color del título', separate: 'Visión aparte', separateHint: 'Gira la visión sin girar el cuerpo', label: 'Animación', add: 'Movimiento', arms: 'Brazos', vision: 'Visión', outline: 'Forma', outlineHint: 'Forma del equipo en este movimiento', caption: 'Título', captionHint: '¿Qué deben recordar los jugadores?', done: 'Listo' },
+  viewSwitch: { label: 'Vista', tilted: '2,5D', flatHint: 'La pizarra desde arriba, para dibujar', tiltedHint: 'La presentación para los jugadores en 2,5D' },
+  motionBar: { nameStep: 'Nombre y título del paso', allSteps: 'Visión en todos los pasos', effects: 'Visible en este paso', left: 'Izquierda', center: 'Centro', right: 'Derecha', captionPlace: 'Posición del título', captionColor: 'Color del título', separate: 'Visión aparte', separateHint: 'Gira la visión sin girar el cuerpo', label: 'Animación', add: 'Movimiento', arms: 'Brazos', vision: 'Visión', outline: 'Forma', outlineHint: 'Forma del equipo en este movimiento', caption: 'Título', captionHint: '¿Qué deben recordar los jugadores?', done: 'Listo' },
   zoneTools: {
     label: 'Opciones de la zona',
     color: 'Color de relleno',

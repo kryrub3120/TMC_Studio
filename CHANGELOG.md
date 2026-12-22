@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.19.0.
+Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.20.0.
 
 ### Added
 - **Publikowanie z TMC Admin (wewnętrzny)** — przycisk „Opublikuj” wysyła ćwiczenie prosto na Rondopedię, Throwinpedię lub Defensopedię i sam odświeża stronę; „Zdejmij ze strony” je ukrywa. Zastępuje eksport CSV i JSON. Panel wdraża się sam po scaleniu.
@@ -39,9 +39,6 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **Sklep bez wyłączonej sekcji newslettera** — usunięto nieaktywną sekcję ze strony głównej (#242).
 
 ### Fixed
-- **Biały pas pod tablicą na iPadzie (TMC Studio)** — miejsce, które iPad czasem zostawia pod stroną, ma teraz kolor tablicy, a w pokazie kolor murawy.
-- **Dolny pasek w Focusie na iPadzie (TMC Studio)** — po angielsku i hiszpańsku mieści się w jednym rzędzie na leżącym iPadzie i nie zasłania boiska.
-- **Lista kroków (TMC Studio)** — nowy krok jest zawsze widoczny w całości, razem z przyciskami kopii i usuwania.
 - **Wpis na blogu: zmiana języka i „Więcej o autorze”** — przełącznik prowadzi do tłumaczenia wpisu, a link o autorze do strony w sklepie, nie do nieistniejącego adresu.
 - Na telefonach baner zgody zajmuje mniej miejsca w Studio, obu bibliotekach i sklepie (#197).
 - Większy odstęp między wierszami nagłówków Anton zapobiega nachodzeniu polskich znaków na kolejny wiersz (#201).
@@ -55,6 +52,26 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **Testy** — `@tmc/core` (kroki, kolory), pomocniki planu treningu, parsery arkusza, zgodność tekstów EN/PL/ES na stronach, punkt odniesienia identyfikacji i importu gościa, import w ścieżce ze spacją (#113, #127, #156, #178, #179, #181).
 - **CI i zależności** — audyt bezpieczeństwa, testy funkcji i kontrola tłumaczeń w CI, Dependabot; duże skoki wersji odłożone na po starcie (C9) (#23, #114).
 - **Dokumentacja i agenci** — plan i raport identyfikacji, osobny cykl wersji stron treści, WORKFLOWS, zdalne uruchamianie Codexa i DeepSeeka, kolejka agentów C10 (#125, #126, #133, #135, #136, #148, #185, #193).
+
+## [0.20.0] - 2026-12-22
+
+Czwarta runda uwag: wszystko do animacji bez wychodzenia z Focusa.
+
+### Added
+- **Przełącznik 2D | 2,5D** — na wierzchu, na komputerze i w Focusie. 2,5D otwiera pokaz, także dla rysunku bez kroków, a 2D wraca na tablicę.
+- **Nazwa kroku w Focusie** — ponowne dotknięcie numeru kroku albo podpisu na boisku otwiera pisanie, z podglądem napisu takim jak w pokazie.
+- **Nazwa pliku w Focusie** — dotknięcie stanu zapisu pokazuje nazwę do zmiany, wyjaśnia zapis i prowadzi do projektów.
+- **Kroki w reżyserii** — strzałki przechodzą między krokami bez zamykania okna, a nazwę kroku zmienia się od razu.
+- **Bieg, strzał i drybling w menu na boisku** — obok podania, a do tego bramka i manekin.
+
+### Changed
+- **Menu na boisku** — równe przyciski w rzędach według tematu: zawodnicy i piłka, strzałki, zaznaczanie, sprzęt.
+- **Obrót boiska w Focusie** — osobny okrągły przycisk przy brzegu ekranu.
+
+### Fixed
+- **Biały pas pod tablicą na iPadzie** — miejsce, które iPad czasem zostawia pod stroną, ma teraz kolor tablicy, a w pokazie kolor murawy.
+- **Dolny pasek w Focusie na iPadzie** — po angielsku i hiszpańsku mieści się w jednym rzędzie na leżącym iPadzie i nie zasłania boiska.
+- **Lista kroków** — nowy krok jest zawsze widoczny w całości, razem z przyciskami kopii i usuwania.
 
 ## [0.19.0] - 2026-12-22
 
@@ -865,7 +882,8 @@ Pewny zapis i praca na krokach animacji.
 - Dark/light theme support
 
 [Unreleased]: https://github.com/kryrub3120/TMC_Studio/compare/8bbb006...HEAD
-[0.19.0]: https://github.com/kryrub3120/TMC_Studio/compare/4d1a22b...HEAD
+[0.20.0]: https://github.com/kryrub3120/TMC_Studio/compare/d782e67...HEAD
+[0.19.0]: https://github.com/kryrub3120/TMC_Studio/compare/4d1a22b...d782e67
 [0.18.0]: https://github.com/kryrub3120/TMC_Studio/compare/8bbb006...4d1a22b
 [0.17.0]: https://github.com/kryrub3120/TMC_Studio/compare/f72bf99...8bbb006
 [0.16.0]: https://github.com/kryrub3120/TMC_Studio/compare/0913408...f72bf99

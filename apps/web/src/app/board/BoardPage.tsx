@@ -770,7 +770,7 @@ export function BoardPage(props: BoardPageProps) {
       {touchFocus && !state.isPrintMode && <FocusSettings pitchSettings={state.pitchSettings}
         onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
         onRotatePitch={rotatePitch}
-        onNewAnimation={onNewAnimation}
+        onNewAnimation={onNewAnimation} onRename={onRenameProject} onOpenProjects={onOpenProjectsDrawer}
         saveState={!state.isOnline ? 'offline' : state.isSaving ? 'saving' : state.isSaved ? 'saved' : 'unsaved'} />}
       {/* Focus Mode Exit */}
       <FocusModeExitBar

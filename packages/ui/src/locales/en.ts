@@ -277,6 +277,20 @@ export const en = {
     }
 },
   changelog: { title: 'What’s new', description: 'A clear history of how we improve TMC Studio together with the coaching community.', current: 'Current product version: {{version}}', latest: 'Latest', sections: { new: 'New', improved: 'Improved', fixed: 'Fixed' }, releases: {
+    v020: {
+      title: 'Everything at hand in Focus',
+      summary: 'Name your steps and the file, go from step to step and turn the pitch without leaving Focus. One click takes you between 2D and 2.5D.',
+      view: 'A clear switch between 2D and 2.5D, on a computer and on an iPad. It also works for a drawing without steps.',
+      stepName: 'Tap the number of the current step again to name it. You see at once how the caption will look.',
+      fileName: 'Tap “Saved” to rename the file or open your projects.',
+      directing: 'In Playback, arrows take you from step to step, and you can name each one right there.',
+      arrows: 'Run, shot and dribble are in the pitch menu, next to the pass.',
+      menu: 'The pitch menu has buttons of one size, arranged by subject.',
+      turn: 'Turning the pitch in Focus has its own round button.',
+      strip: 'No more white strip flashing when you turn the iPad.',
+      oneRow: 'The bottom bar in Focus fits in one row on an iPad lying down, in every language.',
+      newStep: 'A new step is always fully visible in the list of steps.',
+    },
     v019: {
       title: 'More control over your animation',
       summary: 'Turn your players and the pitch, set the pace and see equipment that stands on the grass.',
@@ -1349,9 +1363,10 @@ export const en = {
       libraryPass: { question: 'Does TMC Studio Pro unlock the libraries?', answer: 'No. Pro covers TMC Studio only. The Tactics Made Clear Pass includes TMC Studio Pro, Rondopedia Premium, Throwinpedia Premium and Defensopedia Premium in one subscription; see tacticsmadeclear.store. If you already pay for Pro, write to support before switching so you do not pay twice.' },
     },
   },
-  focusSettings: { quarter: 'Turn by 90°', rotate: 'Turn the pitch', more: 'More', pitch: 'Pitch', motion: 'Playback', follow: 'Face the ball', warning: 'Delete step {{number}}? This cannot be undone.', remove: 'Delete step' },
+  focusSettings: { fileName: 'File name', file: 'Name and saving', projects: 'My projects', previous: 'Previous step', next: 'Next step', saved: 'Everything is saved.', saving: 'Saving…', unsaved: 'For now the changes are only on this device.', offline: 'No internet. The changes will be saved when it is back.', quarter: 'Turn by 90°', rotate: 'Turn the pitch', more: 'More', pitch: 'Pitch', motion: 'Playback', follow: 'Face the ball', warning: 'Delete step {{number}}? This cannot be undone.', remove: 'Delete step' },
   effects: { open: 'Effects', area: 'Area', areaHint: 'Lights up a chosen area and dims the rest in this step', text: 'Text', textHint: 'What should it say?', note: 'Note', speech: 'Speech', thought: 'Thought', detail: 'Detail', editText: 'Edit text', tapPlayer: 'Tap a player', tapPlayers: 'Tap the players', cancel: 'Cancel', team: 'Whole team', choosePlayers: 'Choose players', outline: 'Outline {{number}}', removeOutline: 'Remove outline', color: 'Outline color' },
-  motionBar: { allSteps: 'Vision in all steps', effects: 'Shown in this step', left: 'Left', center: 'Centre', right: 'Right', captionPlace: 'Caption position', captionColor: 'Caption colour', separate: 'Vision apart', separateHint: 'Turn the vision without turning the body', label: 'Animation', add: 'Move', arms: 'Arms', vision: 'Vision', outline: 'Shape', outlineHint: 'Team shape in this move', caption: 'Caption', captionHint: 'What should the players remember?', done: 'Done' },
+  viewSwitch: { label: 'View', tilted: '2.5D', flatHint: 'The board from above, for drawing', tiltedHint: 'The show for the players in 2.5D' },
+  motionBar: { nameStep: 'Step name and caption', allSteps: 'Vision in all steps', effects: 'Shown in this step', left: 'Left', center: 'Centre', right: 'Right', captionPlace: 'Caption position', captionColor: 'Caption colour', separate: 'Vision apart', separateHint: 'Turn the vision without turning the body', label: 'Animation', add: 'Move', arms: 'Arms', vision: 'Vision', outline: 'Shape', outlineHint: 'Team shape in this move', caption: 'Caption', captionHint: 'What should the players remember?', done: 'Done' },
   zoneTools: {
     label: 'Zone options',
     color: 'Fill color',

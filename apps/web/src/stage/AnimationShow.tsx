@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from '@tmc/ui';
 import { CaptionStylePicker } from '../app/board/CaptionStylePicker';
+import { ViewSwitch } from '../app/board/ViewSwitch';
 import { trackExport } from '../lib/analytics';
 import { useBoardStore } from '../store';
 import { usePlaybackStore } from '../store/usePlaybackStore';
@@ -143,7 +144,8 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       }
       const { duration } = renderer.current!.timeline;
       if (clock.current >= duration) {
-        if (!loop) {
+        // A drawing without moves only leans over and stays.
+        if (!loop || show.steps.length < 2) {
           clock.current = duration;
           setState('ended');
           return;
@@ -155,7 +157,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [state, loop, paint, speed]);
+  }, [state, loop, paint, speed, show]);
 
   const captionStyle = useBoardStore((s) => s.document.captionStyle);
   useEffect(() => {
@@ -299,6 +301,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
             </svg>
             {playing ? t('bottomSteps.pause') : state === 'ended' ? t('show.again') : t('bottomSteps.play')}
           </button>
+          <ViewSwitch />
         </div>
         <div>
           <button type="button" data-testid="show-flat" aria-pressed={flat} onClick={() => { setFlat(!flat); setLocked('none'); }} disabled={state === 'loading'}>
