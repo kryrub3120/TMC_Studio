@@ -78,14 +78,14 @@ export function renderPlayer(
   }
   const stroke = economy ? '#404040' : player.team === 'away' ? '#ffffff' : '#0b1220';
   const label = player.showLabel ? player.label : player.number?.toString();
+  // Same switches as the editor: the document toggle, then per-player vision opt-out.
+  const facing = finite(player.orientation, 0);
   const shapes = {
     circle: `<circle r="${radius}"/>`,
     square: `<rect x="${-radius}" y="${-radius}" width="${2 * radius}" height="${2 * radius}" rx="3"/>`,
-    triangle: `<path d="M0 ${-radius} ${radius} ${radius} ${-radius} ${radius}Z"/>`,
+    triangle: `<path${facing ? ` transform="rotate(${f(facing)})"` : ''} d="M0 ${-radius} ${radius} ${radius} ${-radius} ${radius}Z"/>`,
     diamond: `<path d="M0 ${-radius} ${radius} 0 0 ${radius} ${-radius} 0Z"/>`,
   };
-  // Same switches as the editor: the document toggle, then per-player vision opt-out.
-  const facing = finite(player.orientation, 0);
   const place = `transform="translate(${x} ${y})" opacity="${finite(player.opacity, 1)}"`;
   const vision = orientation?.enabled && orientation.showVision && player.showVision !== false
     ? `<g ${place}>${renderVision(radius, facing + gazeOf(player, orientation), fill)}</g>` : '';
