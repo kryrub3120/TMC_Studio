@@ -80,7 +80,8 @@ function transformElementForOrientation(
     
     // Unified orientation rule: Apply to ANY element with 'orientation' property
     if ('orientation' in el && el.orientation !== undefined) {
-      next.orientation = (el.orientation + rotationDelta + 360) % 360;
+      const delta = el.type === 'player' ? -rotationDelta : rotationDelta;
+      next.orientation = (el.orientation + delta + 360) % 360;
     }
     
     // Text special case: keep text upright (readable)
@@ -174,7 +175,7 @@ describe('PR-FIX-5: Orientation Transform', () => {
   });
 
   describe('PlayerElement orientation rotation', () => {
-    it('should rotate player.orientation by -90 degrees when switching to portrait', () => {
+    it('should rotate player.orientation by +90 degrees when switching to portrait', () => {
       const player: PlayerElement = {
         id: 'p1',
         type: 'player',
@@ -189,10 +190,10 @@ describe('PR-FIX-5: Orientation Transform', () => {
         { orientation: 'landscape' }
       ) as PlayerElement;
 
-      expect(result.orientation).toBe(0); // 90 - 90 = 0 (facing up/north)
+      expect(result.orientation).toBe(180); // facing down
     });
 
-    it('should rotate player.orientation by +90 degrees when switching to landscape', () => {
+    it('should rotate player.orientation by -90 degrees when switching to landscape', () => {
       const player: PlayerElement = {
         id: 'p2',
         type: 'player',
@@ -207,7 +208,7 @@ describe('PR-FIX-5: Orientation Transform', () => {
         { orientation: 'portrait' }
       ) as PlayerElement;
 
-      expect(result.orientation).toBe(90); // 0 + 90 = 90 (facing right)
+      expect(result.orientation).toBe(270); // facing left
     });
 
     it('should keep orientation within 0-359 range when wrapping', () => {
@@ -225,7 +226,7 @@ describe('PR-FIX-5: Orientation Transform', () => {
         { orientation: 'landscape' }
       ) as PlayerElement;
 
-      expect(result.orientation).toBe(260); // (350 - 90 + 360) % 360 = 260
+      expect(result.orientation).toBe(80);
       expect(result.orientation).toBeGreaterThanOrEqual(0);
       expect(result.orientation).toBeLessThan(360);
     });

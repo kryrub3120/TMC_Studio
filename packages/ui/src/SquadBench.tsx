@@ -35,7 +35,7 @@ export interface SquadBenchProps {
   onQuickAddPlayer?: (name: string, number: number, team: Team, isGoalkeeper?: boolean) => void;
   /** Remove a player from squad */
   onRemovePlayer?: (id: string) => void;
-  lineupPresets?: Array<LineupPreset | null>;
+  lineupPresets?: Array<LineupPreset | null> | null;
   onApplyLineupPreset?: (slot: number) => void;
   onEditLineupPreset?: (slot: number) => void;
 }
@@ -138,6 +138,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
   onEditLineupPreset,
 }) => {
   const { t } = useTranslation();
+  const lineupList = lineupPresets ?? [];
   const teams: Team[] = ['home', 'away', 'team3', 'team4'];
   const [activeTeam, setActiveTeam] = useState<Team>('home');
   const [showAddForm, setShowAddForm] = useState(false);
@@ -156,6 +157,14 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [showTeamMenu]);
+  React.useEffect(() => {
+    if (selectedLineupSlot === null) return;
+    const preset = lineupList[selectedLineupSlot];
+    if (!preset || preset.team !== activeTeam) {
+      setSelectedLineupSlot(null);
+      setShowLineupActions(false);
+    }
+  }, [activeTeam, lineupList, selectedLineupSlot]);
   const getTeamSetting = (team: Team) =>
     teamSettings?.[team] ?? DEFAULT_TEAM_SETTINGS[team] ?? DEFAULT_TEAM_SETTINGS.home;
   const getTeamLabel = (team: Team) => {
@@ -163,16 +172,17 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
     return name || t(TEAM_LABEL_KEYS[team]);
   };
   const getTeamColor = (team: Team) => getTeamSetting(team).primaryColor;
+  const isGoalkeeper = (player: SquadPlayer) => player.isGoalkeeper ?? player.number === 1;
   const getPlayerColor = (player: SquadPlayer) =>
-    player.isGoalkeeper
+    isGoalkeeper(player)
       ? getTeamSetting(player.team).goalkeeperColor ?? DEFAULT_TEAM_SETTINGS[player.team]?.goalkeeperColor ?? getTeamColor(player.team)
       : getTeamColor(player.team);
   
   const teamPlayers = squad.filter((p) => p.team === activeTeam);
-  const activeTeamLineups = lineupPresets
+  const activeTeamLineups = lineupList
     .map((preset, slot) => ({ preset, slot }))
-    .filter((entry): entry is { preset: LineupPreset; slot: number } => entry.preset !== null && entry.preset.team === activeTeam);
-  const selectedLineup = selectedLineupSlot === null ? null : lineupPresets[selectedLineupSlot] ?? null;
+    .filter((entry): entry is { preset: LineupPreset; slot: number } => entry.preset != null && entry.preset.team === activeTeam);
+  const selectedLineup = selectedLineupSlot === null ? null : lineupList[selectedLineupSlot] ?? null;
   const isEmpty = squad.length === 0;
   const maxPerTeam = canAccess ? premiumPerTeamLimit : freeLimit;
   const teamLimit = maxPerTeam;
@@ -255,7 +265,7 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
         >
           <div className="relative">
             <PlayerCircleGlyph team={player.team} number={player.number} color={color} locked={isLocked} />
-            {player.isGoalkeeper && !isLocked && (
+            {isGoalkeeper(player) && !isLocked && (
               <span className="absolute -bottom-0.5 -right-1 rounded bg-surface px-1 text-[7px] font-bold text-text border border-border">
                 GK
               </span>

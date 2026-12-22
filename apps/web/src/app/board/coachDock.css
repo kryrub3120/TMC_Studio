@@ -33,7 +33,7 @@
 }
 
 /* Animation in Focus: one row on an iPad, its own row on narrower screens. */
-.coach-motion { position: absolute; bottom: 14px; left: 512px; max-width: calc(100% - 680px); display: flex; align-items: center; gap: 2px; padding: 3px; }
+.coach-motion { overflow-x: auto; scrollbar-width: none; position: absolute; bottom: 14px; left: 512px; max-width: calc(100% - 680px); display: flex; align-items: center; gap: 2px; padding: 3px; }
 .coach-motion button { flex: none; display: flex; align-items: center; justify-content: center; border-radius: 99px; padding: 0 10px; white-space: nowrap; touch-action: manipulation; min-height: 44px; min-width: 44px; }
 .coach-motion button:disabled { opacity: .43; }
 .coach-motion button[aria-pressed=true] { background: #75efd033; color: #75efd0; }

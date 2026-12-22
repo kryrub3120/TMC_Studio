@@ -144,7 +144,7 @@ interface ModalOrchestratorProps {
   onRemoveSquadPlayer?: (id: string) => void;
   onUpdateSquadPlayer?: (id: string, updates: Partial<Omit<SquadPlayer, 'id'>>) => void;
   onSetSquadVisible?: (visible: boolean) => void;
-  lineupPresets?: Array<LineupPreset | null>;
+  lineupPresets?: Array<LineupPreset | null> | null;
   onSaveLineupPreset?: (slot: number, team: Team, name?: string) => boolean;
   onApplyLineupPreset?: (slot: number) => boolean;
   onEditLineupPreset?: (slot: number) => boolean;

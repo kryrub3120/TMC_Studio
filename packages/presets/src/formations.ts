@@ -8,6 +8,11 @@
  * 
  * - Home team: GK on LEFT (x=5%), attack at midfield (~45%)
  * - Away team: GK on RIGHT (x=95%), attack at midfield (~55%)
+ *
+ * Left/right roles are named from the team's own attack direction:
+ * - Home attacks to the right, so its left side is the TOP touchline (low Y).
+ * - Away attacks to the left, so its left side is the BOTTOM touchline (high Y).
+ * That is why the away team is rotated 180° (X and Y mirrored), not only X-mirrored.
  */
 
 export interface FormationPosition {
@@ -26,7 +31,7 @@ export interface Formation {
   name: string;
   /** Short name like "4-3-3" */
   shortName: string;
-  /** 11 player positions - for HOME team (left half, GK on left) */
+  /** 11 player positions - for HOME team (left half, GK on left, attacking right) */
   positions: FormationPosition[];
 }
 

@@ -11,6 +11,7 @@ import React, { useRef, useCallback, useEffect, useState } from 'react';
 import { Group, Rect, Ellipse, Line, Circle } from 'react-konva';
 import type Konva from 'konva';
 import { cursorGrab, cursorDefault, applyGrabbing, applyGrab } from './cursorUtils';
+import { canStartZoneTouchDrag, zoneCornerHitRadius, zoneDragPosition, ZONE_TOUCH_DRAG_DISTANCE } from './zoneTouch';
 import type { ZoneElement, Position, PitchConfig } from '@tmc/core';
 
 export interface ZoneNodeProps {
@@ -95,9 +96,24 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
   const [previewPoints, setPreviewPoints] = useState<number[] | null>(null);
   const [draggingVertex, setDraggingVertex] = useState(false);
 
+  // Finger drag (Konva handles the mouse drag; touch is tracked here so the
+  // stage marquee and zoom-aware coordinates stay out of the way).
+  const touchDragRef = useRef<{
+    touchId: number;
+    scale: Position;
+    origin: { zoneX: number; zoneY: number; clientX: number; clientY: number };
+    commit: (id: string, position: Position) => void;
+    latest?: Position;
+  } | null>(null);
+  const [touchDragging, setTouchDragging] = useState(false);
+  const [touchPosition, setTouchPosition] = useState<Position | null>(null);
+  /** Swallow the tap/click Konva would send after a finished finger drag. */
+  const suppressTapRef = useRef(false);
+  const suppressTapTimerRef = useRef<number>();
+
   // Display values
-  const displayX = previewBounds?.x ?? zone.position.x;
-  const displayY = previewBounds?.y ?? zone.position.y;
+  const displayX = touchPosition?.x ?? previewBounds?.x ?? zone.position.x;
+  const displayY = touchPosition?.y ?? previewBounds?.y ?? zone.position.y;
   const displayWidth = previewBounds?.width ?? zone.width;
   const displayHeight = previewBounds?.height ?? zone.height;
 
@@ -208,14 +224,111 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
   const handleClick = useCallback(
     (e: Konva.KonvaEventObject<MouseEvent>) => {
       e.cancelBubble = true;
+      if (suppressTapRef.current) return;
       onSelect(zone.id, e.evt.shiftKey || e.evt.metaKey || e.evt.ctrlKey);
     },
     [zone.id, onSelect]
   );
 
+  useEffect(() => () => {
+    if (suppressTapTimerRef.current !== undefined) window.clearTimeout(suppressTapTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    const drag = touchDragRef.current;
+    if (!touchDragging || !drag) return;
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal, capture: true };
+    const finish = (commit: boolean) => {
+      if (touchDragRef.current !== drag) return;
+      touchDragRef.current = null;
+      setTouchDragging(false);
+      setTouchPosition(null);
+      if (commit && drag.latest) {
+        suppressTapRef.current = true;
+        if (suppressTapTimerRef.current !== undefined) window.clearTimeout(suppressTapTimerRef.current);
+        suppressTapTimerRef.current = window.setTimeout(() => {
+          suppressTapRef.current = false;
+          suppressTapTimerRef.current = undefined;
+        }, 350);
+        drag.commit(zone.id, drag.latest);
+      }
+    };
+    const cancel = () => finish(false);
+    window.addEventListener('blur', cancel, options);
+    window.addEventListener('touchstart', cancel, options);
+    window.addEventListener('touchcancel', cancel, options);
+    window.addEventListener('touchmove', (event) => {
+      if (event.touches.length !== 1 || event.touches[0].identifier !== drag.touchId) return cancel();
+      const touch = event.touches[0];
+      if (
+        drag.latest === undefined &&
+        Math.hypot(touch.clientX - drag.origin.clientX, touch.clientY - drag.origin.clientY) <
+          ZONE_TOUCH_DRAG_DISTANCE
+      ) {
+        return;
+      }
+      const next = zoneDragPosition(drag.origin, touch.clientX, touch.clientY, drag.scale);
+      drag.latest = next;
+      setTouchPosition(next);
+    }, options);
+    window.addEventListener('touchend', (event) => {
+      finish(event.touches.length === 0 && event.changedTouches[0]?.identifier === drag.touchId);
+    }, options);
+    return () => {
+      if (touchDragRef.current === drag) touchDragRef.current = null;
+      listeners.abort();
+    };
+  }, [touchDragging, zone.id]);
+
+  const handleGroupTouchStart = useCallback(
+    (e: Konva.KonvaEventObject<TouchEvent>) => {
+      suppressTapRef.current = false;
+      if (suppressTapTimerRef.current !== undefined) {
+        window.clearTimeout(suppressTapTimerRef.current);
+        suppressTapTimerRef.current = undefined;
+      }
+      if (touchDragRef.current) return;
+      const target = e.target as Konva.Node;
+      const targetDraggable = target !== groupRef.current && target.draggable();
+      if (
+        !canStartZoneTouchDrag({
+          isLocked,
+          resizing: !!activeHandle || !!resizeDataRef.current,
+          draggingVertex,
+          alreadyDragging: false,
+          touchCount: e.evt.touches.length,
+          targetDraggable,
+        })
+      ) {
+        // Polygon vertices drag on their own; keep the stage marquee out of it.
+        if (!isLocked && !activeHandle && !draggingVertex && targetDraggable) e.cancelBubble = true;
+        return;
+      }
+      // A zone move must not start the stage marquee/selection gesture.
+      e.cancelBubble = true;
+      const touch = e.evt.touches[0];
+      const scale = groupRef.current?.getAbsoluteScale() ?? { x: 1, y: 1 };
+      touchDragRef.current = {
+        touchId: touch.identifier,
+        scale: { x: scale.x || 1, y: scale.y || 1 },
+        origin: {
+          zoneX: zone.position.x,
+          zoneY: zone.position.y,
+          clientX: touch.clientX,
+          clientY: touch.clientY,
+        },
+        commit: onDragEnd,
+      };
+      setTouchPosition({ x: zone.position.x, y: zone.position.y });
+      setTouchDragging(true);
+    },
+    [isLocked, activeHandle, draggingVertex, zone.position.x, zone.position.y, onDragEnd]
+  );
+
   const handleGroupMouseDown = useCallback(
     (e: Konva.KonvaEventObject<MouseEvent>) => {
-      if (isLocked || activeHandle || draggingVertex) {
+      if (touchDragRef.current || isLocked || activeHandle || draggingVertex) {
         setMultiDragActive(false);
         return;
       }
@@ -248,7 +361,7 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
 
   const handleGroupDragEnd = useCallback(
     (e: Konva.KonvaEventObject<DragEvent>) => {
-      if (multiDragActive || activeHandle || draggingVertex) return;
+      if (multiDragActive || activeHandle || draggingVertex || touchDragRef.current) return;
       applyGrab(groupRef);
       const node = e.target;
       onDragEnd(zone.id, { x: node.x(), y: node.y() });
@@ -389,7 +502,7 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
   // Stay within each corner's quadrant so the centre remains draggable.
   const handleRadius = touchCorners ? 9 : 6;
   const cornerHit = touchCorners ? (ctx: Konva.Context, shape: Konva.Shape) => {
-    const radius = Math.min(26 / shape.getAbsoluteScale().x, displayWidth * 0.48, displayHeight * 0.48);
+    const radius = zoneCornerHitRadius(displayWidth, displayHeight, shape.getAbsoluteScale().x);
     ctx.beginPath();
     ctx.arc(handleRadius, handleRadius, Math.max(handleRadius, radius - 1), 0, Math.PI * 2, false);
     ctx.closePath();
@@ -413,10 +526,11 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
       ref={groupRef}
       x={displayX}
       y={displayY}
-      draggable={!multiDragActive && !activeHandle && !draggingVertex && !isLocked}
+      draggable={!multiDragActive && !activeHandle && !draggingVertex && !isLocked && !touchDragging}
       onClick={handleClick}
       onTap={handleClick}
       onMouseDown={handleGroupMouseDown}
+      onTouchStart={handleGroupTouchStart}
       onMouseEnter={isLocked ? cursorDefault : cursorGrab}
       onMouseLeave={cursorDefault}
       onDragStart={() => { if (!multiDragActive && !isLocked) applyGrabbing(groupRef); }}

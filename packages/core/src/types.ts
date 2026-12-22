@@ -413,8 +413,13 @@ export const PLAIN_PITCH_LINES: PitchLineSettings = {
   showGoals: false,
 };
 
+/** True when every pitch marking is hidden. */
+export function isPlainPitchLines(lines: PitchLineSettings): boolean {
+  return Object.values(lines).every((visible) => visible === false);
+}
+
 /** Identifier for a selectable board preset (pitch + view + projection). */
-export type PitchBoardId = 'full' | 'half-2d' | 'penalty-2d';
+export type PitchBoardId = 'full' | 'half-2d' | 'penalty-2d' | 'plain';
 
 /** A selectable board preset shown in the pitch view picker. */
 export interface PitchBoardPreset {
@@ -424,17 +429,21 @@ export interface PitchBoardPreset {
   view: PitchView;
   orientation: PitchOrientation;
   projection: PitchProjection;
+  /** Optional line visibility override applied together with the board. */
+  lines?: PitchLineSettings;
 }
 
 /**
- * The 3 selectable boards.
+ * The 4 selectable boards.
  * 'full' is the default. Region boards are flat tactical crops; 3D/skos
  * variants were removed because they distorted the coaching view.
+ * 'plain' is a blank pitch with every marking hidden (PLAIN_PITCH_LINES).
  */
 export const PITCH_BOARDS: readonly PitchBoardPreset[] = [
   { id: 'full',       labelKey: 'pitchPanel.boardFull',      view: 'full',         orientation: 'landscape', projection: 'flat' },
   { id: 'half-2d',    labelKey: 'pitchPanel.boardHalf2d',    view: 'half',         orientation: 'portrait',  projection: 'flat' },
   { id: 'penalty-2d', labelKey: 'pitchPanel.boardPenalty2d', view: 'penalty-area', orientation: 'portrait',  projection: 'flat' },
+  { id: 'plain',      labelKey: 'pitchPanel.boardPlain',     view: 'plain',        orientation: 'landscape', projection: 'flat', lines: PLAIN_PITCH_LINES },
 ] as const;
 
 /** The default board id. */
@@ -442,15 +451,18 @@ export const DEFAULT_PITCH_BOARD_ID: PitchBoardId = 'full';
 
 /** Resolve the active board id from pitch settings (falls back to 'full'). */
 export function getPitchBoardId(
-  settings: Pick<PitchSettings, 'view' | 'projection'>,
+  settings: Pick<PitchSettings, 'view' | 'projection'> & Partial<Pick<PitchSettings, 'lines'>>,
 ): PitchBoardId {
+  if (settings.view === 'plain') return 'plain';
   if (settings.view === 'half') return 'half-2d';
   if (settings.view === 'penalty-area') return 'penalty-2d';
+  if (settings.lines && isPlainPitchLines(settings.lines)) return 'plain';
   return 'full';
 }
 
 /** Player orientation feature settings (Pro feature) */
 export interface PlayerOrientationSettings {
+  followBall?: boolean;   // Opt-in. Explicit player directions always win.
   enabled: boolean;        // Master toggle for whole document
   showArms: boolean;      // V1: cosmetic arms (listening=false)
   showVision: boolean;    // Show vision cone behind player

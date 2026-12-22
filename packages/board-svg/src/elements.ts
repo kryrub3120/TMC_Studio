@@ -67,7 +67,7 @@ export function renderPlayer(
     const settings = team ?? defaults;
     const isGoalkeeper = player.isGoalkeeper ?? player.number === 1;
     fill = isGoalkeeper
-      ? paint(settings.goalkeeperColor, '#fbbf24')
+      ? paint(settings.goalkeeperColor, defaults.goalkeeperColor ?? '#fbbf24')
       : paint(player.color, paint(settings.primaryColor, defaults.primaryColor));
     textColor = paint(player.textColor, resolveReadableTextColor(fill, paint(settings.secondaryColor, defaults.secondaryColor)));
   } else {
