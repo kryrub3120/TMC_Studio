@@ -22,14 +22,14 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Przykładowe ćwiczenia** — 4 ronda i 4 auty do podglądu stron (oznaczone „Przykład:”, poza wyszukiwarkami), jako natywne diagramy TMC Studio (#149, #154).
 - **Panel redakcyjny TMC Admin (wewnętrzny)** — prywatne szkice w chmurze, edytor ćwiczeń i prototyp forum taktycznego z osadzoną tablicą Studio (#273, #275, #279).
 - **Pass w cenniku i oknie ulepszenia** — karta zachęty na stronie cennika oraz odnośnik do przetłumaczonej strony Pass (#248, #257).
-- **Szybka animacja w Focusie** — pasek z ruchami, podpisem i przełącznikami Ręce, Wzrok oraz Obrys. Przeciągnięcie zawodnika w kolejnym ruchu nagrywa jego bieg, a zmiana formacji przesuwa drużynę najkrótszą drogą zamiast ją podmieniać. Żółte strzałki pokazują biegi.
-- **Pokaz 2,5D i wideo** — animacja na cały ekran z perspektywą, podpisami i podaniami w powietrzu, dla meczu, ronda i autu. „Zapisz wideo” tworzy plik MP4 Full HD (poziomy albo pionowy) do wysłania zawodnikom; gość i konto Free mają w rogu znak TMC Studio, Pro bez znaku.
+- **Szybka animacja w Focusie** — pasek z ruchami, podpisem i przełącznikami Ręce, Wzrok oraz Obrys. Przeciągnięcie zawodnika w kolejnym ruchu nagrywa jego bieg, a zmiana formacji przesuwa drużynę najkrótszą drogą zamiast ją podmieniać. Żółte strzałki pokazują biegi (#293, #296).
+- **Pokaz 2,5D i wideo** — animacja na cały ekran z perspektywą, podpisami i podaniami w powietrzu, dla meczu, ronda i autu. „Zapisz wideo” tworzy plik MP4 Full HD (poziomy albo pionowy) do wysłania zawodnikom; gość i konto Free mają w rogu znak TMC Studio, Pro bez znaku (#296).
 
 ### Changed
 - **TMC Pass obejmuje też Defensopedię** — w tej samej cenie (49 zł / 490 zł), także dla obecnych subskrybentów; zmienione strony, sklep, cennik i FAQ TMC Studio oraz e-mail powitalny.
 - **Boiska z kompletem linii** — łuki pól karnych i narożniki na wszystkich diagramach stron, a na połowie boiska linia środkowa z kołem, tak jak w TMC Studio. Pola widzenia leżą pod zawodnikami, więc nie zasłaniają numerów.
 - **Mapa Defensopedii filtruje ćwiczenia** — cztery strefy na boisku i sześć sytuacji pod nim; wcześniej na żywej stronie znaczniki zbijały się w jednym rogu, bo zabezpieczenia strony blokowały ich style. Budowanie stron przerywa się teraz, gdy taki styl trafi do HTML.
-- **Nowa piłka** — klasyczna, na prawdziwej kuli: czarne łaty i cienkie szwy. Ta sama na tablicy, w pokazie 2,5D, na wideo i na diagramach stron, a w animacji toczy się w stronę podania (wcześniej na tablicy i w 2,5D były dwie różne piłki).
+- **Nowa piłka** — klasyczna, na prawdziwej kuli: czarne łaty i cienkie szwy. Ta sama na tablicy, w pokazie 2,5D, na wideo i na diagramach stron, a w animacji toczy się w stronę podania (wcześniej na tablicy i w 2,5D były dwie różne piłki) (#300).
 - Goście widzą opis planu treningu lub planu meczowego i mogą wrócić do niego po zalogowaniu (#212).
 - Menu bibliotek prowadzi bezpośrednio do planów. Rondopedia ukrywa link do kolekcji, dopóki żadna nie jest dostępna (#213).
 - Drugi import gościa zastępuje niezmienione ćwiczenie. Po edycji Studio nadal pyta o potwierdzenie (#214).
@@ -46,14 +46,18 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Tablet i tablica dotykowa: rysik i marker** — obsługa rysika i markera z zachowaniem trybu po obrocie, podpisane kontrolki dotykowe w przyciskach, uchwyt podania nad zawodnikiem i skróty z dala od zoomu (#256, #258, #262, #263, #267).
 - **Tablet i tablica dotykowa: obrót i uchwyty** — obrót sprzętu i uchwyty sprzętu, zmiana rozmiaru strefy i elipsy za róg, edycja końców i krzywych strzałek, zachowanie zaznaczenia przy szczypaniu oraz mniej próbek długich pociągnięć (#259, #261, #268, #270, #271).
 - **Tablet i tablica dotykowa: historia i edycja** — Focus na starcie, skład i formacje, edycja linii, widoczne akcje kroku, zoom i formatowanie tekstu oraz historia gestami z zaplanowanym autosave po cofnięciu i ponowieniu (#254, #255, #274).
+- **Pola dotykowe 44 px w pasku górnym i dolnym** — przyciski TopBar i SmartBottomBar mają na dotyku co najmniej 44 × 44 px, w tym akcje kroków i odtwarzanie (#285, #287).
+- **Prawy panel na tablecie** — kontrolki inspectora mają na dotyku pola 44 px, a uchwyt zmiany rozmiaru znika na dotyku (#288).
 - **Czcionka Inter ładowana lokalnie** — zamiast Google Fonts (#246).
 - **Otwórz w TMC Studio** — wybrane ćwiczenie otwiera się bezpośrednio w edytorze Studio (#235).
 - **Sklep bez wyłączonej sekcji newslettera** — usunięto nieaktywną sekcję ze strony głównej (#242).
 
 ### Fixed
-- **Ręce zawodników i płynniejsze odtwarzanie** — nowe „otwarte ramiona” w kolorze koszulki nie zasłaniają numeru (tablica i diagramy na stronach). Podczas animacji ustawienie ciała, pole widzenia, obrót i wielkość elementów zmieniają się płynnie zamiast przeskakiwać przy zmianie kroku.
+- **Ręce zawodników i płynniejsze odtwarzanie** — nowe „otwarte ramiona” w kolorze koszulki nie zasłaniają numeru (tablica i diagramy na stronach). Podczas animacji ustawienie ciała, pole widzenia, obrót i wielkość elementów zmieniają się płynnie zamiast przeskakiwać przy zmianie kroku (#294).
 - **Wpis na blogu: zmiana języka i „Więcej o autorze”** — przełącznik prowadzi do tłumaczenia wpisu, a link o autorze do strony w sklepie, nie do nieistniejącego adresu.
-- **Animacje w TMC Studio** — GIF pokazuje płynny ruch między krokami we właściwym tempie, „Odtwórz” na ostatnim kroku zaczyna od początku, odtwarzanie nie zapisuje ustawień w każdej klatce, a podpowiedzi nie obiecują już spacji.
+- **Animacje w TMC Studio** — GIF pokazuje płynny ruch między krokami we właściwym tempie, „Odtwórz” na ostatnim kroku zaczyna od początku, odtwarzanie nie zapisuje ustawień w każdej klatce, a podpowiedzi nie obiecują już spacji (#293).
+- **Focus na iPadzie** — przyciski paska Focusa mieszczą się na wąskim ekranie także z hiszpańskimi etykietami, a drugi palec nie przerywa stuknięcia w przycisk; zmiana składu lub formacji zachowuje grupy zawodników (#299).
+- **Numery i strony formacji** — zawodnicy dostają numery według pozycji w formacji (bramkarz 1, obrońcy 2–5, pomocnicy 6–8 i 10, skrzydłowi 7 i 11, napastnik 9), a drużyna gości i układ pionowy poprawnie odbijają skrzydła; przy animacji pełnej jedenastki pozycje wynikają z numerów (#302).
 - Na telefonach baner zgody zajmuje mniej miejsca w Studio, obu bibliotekach i sklepie (#197).
 - Większy odstęp między wierszami nagłówków Anton zapobiega nachodzeniu polskich znaków na kolejny wiersz (#201).
 - **Ćwiczenie nie przepada przy limicie projektów** — gość i konto Free nie tracą otwartego ćwiczenia, gdy limit jest pełny; import gościa tworzy projekt tylko raz (#129, #145, #168).
@@ -72,7 +76,7 @@ Zmiany scalone po `v1.0.0` (16.12.2026), przed startem sprzedaży.
 - **Strony prawne** — makiety Studio i daty w języku strony (#233).
 
 ### Internal
-- **Wdrożenie TMC Studio nie buduje już stron z treścią** — błąd w Rondopedii, Throwinpedii, Defensopedii lub sklepie nie zatrzyma wydania Studio.
+- **Wdrożenie TMC Studio nie buduje już stron z treścią** — błąd w Rondopedii, Throwinpedii, Defensopedii lub sklepie nie zatrzyma wydania Studio (#295).
 - Testy obejmują menu projektów, lokalizowane odnośniki FAQ, adresy planów i import do Studio oraz licznik planów (#202, #203, #207).
 - Produkcyjny test konta Free sprawdza też zapisanie i usunięcie ronda oraz otwarcie planu meczowego (#206).
 - **Testy** — `@tmc/core` (kroki, kolory), pomocniki planu treningu, parsery arkusza, zgodność tekstów EN/PL/ES na stronach, punkt odniesienia identyfikacji i importu gościa, import w ścieżce ze spacją (#113, #127, #156, #178, #179, #181).
