@@ -927,9 +927,14 @@ export function pitchGoals(config: PitchConfig, settings: PitchSettings): PitchG
   if (view === 'half' || view === 'penalty-area') {
     const frame = getRegionFrame(view, width, height, isPortrait);
     const mouth = M.goalMouthHalfW * 2 * frame.scale;
-    return isPortrait
-      ? [goal(frame.lateralCenter, frame.goalLine, 0, -1, mouth)]
-      : [goal(frame.goalLine, frame.lateralCenter, 1, 0, mouth)];
+    if (isPortrait) {
+      return [settings.flipped
+        ? goal(width - frame.lateralCenter, height - frame.goalLine, 0, 1, mouth)
+        : goal(frame.lateralCenter, frame.goalLine, 0, -1, mouth)];
+    }
+    return [settings.flipped
+      ? goal(width - frame.goalLine, height - frame.lateralCenter, -1, 0, mouth)
+      : goal(frame.goalLine, frame.lateralCenter, 1, 0, mouth)];
   }
   const mouth = (isPortrait ? width : height) * 0.12;
   if (isPortrait) {
@@ -1028,14 +1033,14 @@ export const Pitch: React.FC<PitchProps> = ({ config, pitchSettings, gridVisible
 
       {/* Region views: half pitch / penalty area */}
       {regionKind && (
-        renderRegionFlat({
+        <Group {...(settings.flipped ? { x: width, y: height, rotation: 180 } : {})}>{renderRegionFlat({
           kind: regionKind,
           isPortrait,
           width,
           height,
           lines,
           lineColor,
-        })
+        })}</Group>
       )}
 
       {/* Snap Grid Overlay */}

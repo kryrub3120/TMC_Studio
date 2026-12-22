@@ -42,12 +42,13 @@ export function shiftForView(
   orientation: PitchOrientation,
   from: PitchView,
   to: PitchView,
+  flipped = false,
 ): Position | undefined {
   const old = getPitchDimensions(orientation, from);
   const board = getPitchDimensions(orientation, to);
-  // Smaller boards show the end with the goal on the right, or at the top.
-  let x = orientation === 'landscape' ? board.width - old.width : 0;
-  let y = 0;
+  // Smaller boards show the end with the goal on the right or at the top; flipped, on the left or at the bottom.
+  let x = orientation === 'landscape' && !flipped ? board.width - old.width : 0;
+  let y = orientation === 'portrait' && flipped ? board.height - old.height : 0;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const step of steps) {
     for (const element of step.elements) {

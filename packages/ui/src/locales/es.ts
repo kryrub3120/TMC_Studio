@@ -277,6 +277,20 @@ export const es: Dictionary = {
     }
 },
   changelog: { title: 'Novedades', description: 'Una historia clara de cómo mejoramos TMC Studio junto con la comunidad de entrenadores.', current: 'Versión actual del producto: {{version}}', latest: 'Última', sections: { new: 'Novedades', improved: 'Mejoras', fixed: 'Corregido' }, releases: {
+    v019: {
+      title: 'Más control sobre tu animación',
+      summary: 'Giras a los jugadores y el campo, ajustas el ritmo y ves el material de pie sobre el césped.',
+      turn: 'Gira al jugador seleccionado con el ratón, desde el tirador que tiene delante.',
+      quarter: 'Gira el campo 90 grados, junto con jugadores, flechas, material y portería.',
+      stepTime: 'Duración del paso de 0,5 a 4 segundos. «Auto» la adapta a la longitud de la carrera.',
+      speed: 'Reproducción más rápida, hasta 3×, y un control deslizante o las flechas para recorrer la presentación.',
+      follow: 'Los jugadores siguen el balón y puedes excluir a cualquiera con un clic. Al dejar de seguirlo, se quedan orientados hacia donde miraban.',
+      equipment: 'Maniquíes, porterías, conos y textos parecen estar de pie sobre el campo en 2,5D.',
+      caption: 'El título tiene su propio espacio bajo el campo vertical y ya no tapa al portero.',
+      confirm: 'Antes de borrar un paso se pide confirmación, así que una animación no desaparece por error.',
+      steps: 'Puedes llegar a cualquier paso, también en animaciones largas.',
+      print: 'Las porterías y el material se ven en el campo blanco para imprimir.',
+    },
     v018: {
       title: 'Muéstrales dónde mirar',
       summary: 'Iluminas la parte del campo que importa, unes a los jugadores con un contorno y les pones palabras. Cada movimiento puede mostrar algo distinto.',
@@ -417,6 +431,10 @@ export const es: Dictionary = {
     signInDescription: 'Inicia sesión para guardar y sincronizar tus pizarras',
   },
   contextMenu: {
+    unfollowBall: 'Dejar de seguir el balón',
+    followBall: 'Seguir el balón',
+    unfollowBallShort: 'No seguir',
+    followBallShort: 'Seguir balón',
     faceBall: 'Todos miran al balón',
     faceBallShort: 'Al balón',
     straighten: 'Recto',
@@ -1131,7 +1149,7 @@ export const es: Dictionary = {
       libraryPass: { question: '¿TMC Studio Pro desbloquea las bibliotecas?', answer: 'No. Pro cubre solo TMC Studio. Tactics Made Clear Pass incluye TMC Studio Pro, Rondopedia Premium, Throwinpedia Premium y Defensopedia Premium en una sola suscripción; más información en tacticsmadeclear.store. Si ya pagas Pro, escríbenos antes de cambiar para no pagar dos veces.' },
     },
   },
-  focusSettings: { rotate: 'Girar el campo', more: 'Más', pitch: 'Campo', motion: 'Reproducción', follow: 'Orientarse al balón', warning: '¿Eliminar el paso {{number}}? Esta acción no se puede deshacer.', remove: 'Eliminar paso' },
+  focusSettings: { quarter: 'Girar 90°', rotate: 'Girar el campo', more: 'Más', pitch: 'Campo', motion: 'Reproducción', follow: 'Orientarse al balón', warning: '¿Eliminar el paso {{number}}? Esta acción no se puede deshacer.', remove: 'Eliminar paso' },
   effects: { open: 'Efectos', area: 'Zona', areaHint: 'Ilumina la zona elegida y oscurece el resto en este paso', text: 'Texto', textHint: '¿Qué debe decir?', note: 'Nota', speech: 'Diálogo', thought: 'Idea', detail: 'Detalle', editText: 'Cambiar texto', tapPlayer: 'Toca a un jugador', tapPlayers: 'Toca a los jugadores', cancel: 'Cancelar', team: 'Todo el equipo', choosePlayers: 'Elegir jugadores', outline: 'Contorno {{number}}', removeOutline: 'Quitar contorno', color: 'Color del contorno' },
   motionBar: { allSteps: 'Visión en todos los pasos', effects: 'Visible en este paso', left: 'Izquierda', center: 'Centro', right: 'Derecha', captionPlace: 'Posición del título', captionColor: 'Color del título', separate: 'Visión aparte', separateHint: 'Gira la visión sin girar el cuerpo', label: 'Animación', add: 'Movimiento', arms: 'Brazos', vision: 'Visión', outline: 'Forma', outlineHint: 'Forma del equipo en este movimiento', caption: 'Título', captionHint: '¿Qué deben recordar los jugadores?', done: 'Listo' },
   zoneTools: {
@@ -1143,8 +1161,15 @@ export const es: Dictionary = {
     locked: 'Desbloquea la zona para cambiar el color o la opacidad',
     close: 'Cerrar opciones de la zona',
   },
-  show: { picture: 'Guardar imagen', pictureFailed: 'No se pudo guardar la imagen. Inténtalo de nuevo.', flat: 'Desde arriba', tilted: 'En 2,5D', label: 'Presentación de la animación', open: 'Vista 2,5D', again: 'Otra vez', close: 'Cerrar presentación', save: 'Guardar vídeo', saving: 'Guardando {{percent}}%', share: 'Compartir vídeo', downloaded: 'Descargado', failed: 'No se pudo guardar el vídeo. Inténtalo de nuevo.' },
+  show: { seek: 'Punto de la animación', picture: 'Guardar imagen', pictureFailed: 'No se pudo guardar la imagen. Inténtalo de nuevo.', flat: 'Desde arriba', tilted: 'En 2,5D', label: 'Presentación de la animación', open: 'Vista 2,5D', again: 'Otra vez', close: 'Cerrar presentación', save: 'Guardar vídeo', saving: 'Guardando {{percent}}%', share: 'Compartir vídeo', downloaded: 'Descargado', failed: 'No se pudo guardar el vídeo. Inténtalo de nuevo.' },
   bottomSteps: {
+    speed: 'Velocidad de reproducción {{speed}}×',
+    auto: 'Auto',
+    autoHint: 'Las carreras duran lo necesario para verse naturales',
+    ownTime: 'Tu propio tiempo',
+    seconds: '{{value}} s',
+    earlier: 'Pasos anteriores',
+    later: 'Pasos siguientes',
     previous: 'Paso anterior (←)',
     play: 'Reproducir',
     pause: 'Pausa',
@@ -1225,6 +1250,7 @@ export const es: Dictionary = {
     teams: 'Equipos', tacticalLineups: 'Alineaciones tácticas', chooseTacticalLineup: 'Elegir alineación', editSelectedLineup: 'Opciones de la alineación', applySelectedLineup: 'Aplicar', editOnPitch: 'Editar en el campo', noTacticalLineups: 'No hay alineaciones guardadas para este equipo.', closeTeamMenu: 'Cerrar menú de equipo',
   },
   pitchPanel: {
+    quarterTurn: 'Girar 90°',
     boardView: 'Vista del campo',
     boardFull: 'Campo completo',
     boardHalf2d: 'Medio campo',

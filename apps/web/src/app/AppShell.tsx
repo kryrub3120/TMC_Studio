@@ -200,6 +200,7 @@ export function AppShell() {
   const setGridSize = useUIStore((s) => s.setGridSize);
   const defaultArrowType = useUIStore((s) => s.defaultArrowType);
   const setDefaultArrowType = useUIStore((s) => s.setDefaultArrowType);
+  const rotatePitch = useBoardStore((s) => s.rotatePitch);
   const stepDuration = useUIStore((s) => s.stepDuration);
   const setStepDuration = useUIStore((s) => s.setStepDuration);
   const arrowDefaults = useUIStore((s) => s.arrowDefaults);
@@ -960,6 +961,7 @@ export function AppShell() {
         pitchSettings={document.pitchSettings ?? DEFAULT_PITCH_SETTINGS}
         onUpdatePitch={updatePitchSettings}
         onSelectBoard={handleSelectBoard}
+        onRotatePitch={rotatePitch}
         isPrintMode={isPrintMode}
         onTogglePrintMode={togglePrintMode}
         onExportBoard={exportBoardToFile}

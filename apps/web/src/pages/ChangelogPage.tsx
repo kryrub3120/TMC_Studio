@@ -13,6 +13,7 @@ type Release = {
 
 /** Newest first. The first version must match apps/web/package.json. */
 export const RELEASES: readonly Release[] = [
+  { version: '0.19.0', translationKey: 'v019', date: '2026-12-22', sections: { new: ['turn', 'quarter', 'stepTime', 'speed', 'follow'], improved: ['equipment', 'caption', 'confirm'], fixed: ['steps', 'print'] } },
   { version: '0.18.0', translationKey: 'v018', date: '2026-12-22', sections: { new: ['area', 'outlines', 'bubbles', 'picture', 'ball'], improved: ['runs', 'visionStep', 'focus'], fixed: ['triangle', 'contrast'] } },
   { version: '0.17.0', translationKey: 'v017', date: '2026-12-22', sections: { new: ['quickAnimation', 'video', 'vision', 'pitchViews'], improved: ['ball', 'numbers'], fixed: ['gif', 'rotation'] } },
   { version: '0.16.0', translationKey: 'v016', date: '2026-12-21', sections: { new: ['touchMenu', 'stylus', 'focus'], improved: ['handles', 'targets'], fixed: ['undoSave', 'pinch'] } },

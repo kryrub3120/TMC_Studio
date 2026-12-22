@@ -167,6 +167,7 @@ interface SettingsModalProps {
   pitchSettings?: PitchSettings;
   onUpdatePitch?: (settings: Partial<PitchSettings>) => void;
   onSelectBoard?: (board: PitchBoardPreset) => void;
+  onRotatePitch?: () => void;
   isPrintMode?: boolean;
   onTogglePrintMode?: () => void;
   /** Data & privacy */
@@ -233,6 +234,7 @@ export function SettingsModal({
   pitchSettings,
   onUpdatePitch,
   onSelectBoard,
+  onRotatePitch,
   isPrintMode,
   onTogglePrintMode,
   onExportBoard,
@@ -1080,7 +1082,7 @@ export function SettingsModal({
                     label={t('settings.defaultStepDuration')}
                     value={stepDuration}
                     min={0.2}
-                    max={5}
+                    max={4}
                     step={0.1}
                     format={(value) => t('settings.secondsValue', { value: value.toFixed(1) })}
                     onChange={(value) => onSetStepDuration?.(value)}
@@ -1739,7 +1741,7 @@ export function SettingsModal({
           {activeTab === 'pitch' && pitchSettings && onUpdatePitch && (
             <div>
               <h3 className="text-lg font-semibold text-text mb-4">{t('settings.pitch')}</h3>
-              <PitchPanel pitchSettings={pitchSettings} onUpdatePitch={onUpdatePitch} onSelectBoard={onSelectBoard} isPrintMode={isPrintMode} onTogglePrintMode={onTogglePrintMode} />
+              <PitchPanel pitchSettings={pitchSettings} onUpdatePitch={onUpdatePitch} onSelectBoard={onSelectBoard} onRotatePitch={onRotatePitch} isPrintMode={isPrintMode} onTogglePrintMode={onTogglePrintMode} />
             </div>
           )}
 

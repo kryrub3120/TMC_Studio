@@ -736,8 +736,8 @@ export const useUIStore = create<UIState>()(
       pause: () => set({ isPlaying: false }),
       toggleLoop: () => set((s) => ({ isLooping: !s.isLooping })),
       setStepDuration: (duration) => {
-        set({ stepDuration: Math.max(0.1, Math.min(5, duration)) });
-        queueSync({ stepDuration: Math.max(0.1, Math.min(5, duration)) });
+        set({ stepDuration: Math.max(0.1, Math.min(4, duration)) });
+        queueSync({ stepDuration: Math.max(0.1, Math.min(4, duration)) });
       },
       
       // Online/offline actions (PR-L5-MINI)

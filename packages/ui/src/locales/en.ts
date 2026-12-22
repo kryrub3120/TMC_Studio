@@ -275,6 +275,20 @@ export const en = {
     }
 },
   changelog: { title: 'What’s new', description: 'A clear history of how we improve TMC Studio together with the coaching community.', current: 'Current product version: {{version}}', latest: 'Latest', sections: { new: 'New', improved: 'Improved', fixed: 'Fixed' }, releases: {
+    v019: {
+      title: 'More control over your animation',
+      summary: 'Turn your players and the pitch, set the pace and see equipment that stands on the grass.',
+      turn: 'Turn the selected player with the mouse, by the grip in front of them.',
+      quarter: 'Rotate the pitch by 90 degrees, together with players, arrows, equipment and the goal.',
+      stepTime: 'Step time from 0.5 to 4 seconds. “Auto” matches it to the length of the run.',
+      speed: 'Faster playback, up to 3×, and a slider or arrow keys to move through the show.',
+      follow: 'Players follow the ball, and you can take any of them out with one click. When you stop following, they stay turned the way they were looking.',
+      equipment: 'Mannequins, goals, cones and texts look as if they stood on the pitch in 2.5D.',
+      caption: 'The caption has its own place below an upright pitch and no longer covers the goalkeeper.',
+      confirm: 'You are asked before a step is deleted, so an animation cannot disappear by mistake.',
+      steps: 'Every step can be reached, in long animations too.',
+      print: 'Goals and equipment are visible on the white pitch for printing.',
+    },
     v018: {
       title: 'Show them where to look',
       summary: 'Light up the part of the pitch that matters, join players with an outline and give them words. Every move can show something different.',
@@ -415,6 +429,10 @@ export const en = {
     signInDescription: 'Sign in to save and sync your boards',
   },
   contextMenu: {
+    unfollowBall: 'Stop following the ball',
+    followBall: 'Follow the ball',
+    unfollowBallShort: 'Don’t follow',
+    followBallShort: 'Follow ball',
     faceBall: 'Everyone looks at the ball',
     faceBallShort: 'To the ball',
     straighten: 'Straight',
@@ -1327,7 +1345,7 @@ export const en = {
       libraryPass: { question: 'Does TMC Studio Pro unlock the libraries?', answer: 'No. Pro covers TMC Studio only. The Tactics Made Clear Pass includes TMC Studio Pro, Rondopedia Premium, Throwinpedia Premium and Defensopedia Premium in one subscription; see tacticsmadeclear.store. If you already pay for Pro, write to support before switching so you do not pay twice.' },
     },
   },
-  focusSettings: { rotate: 'Turn the pitch', more: 'More', pitch: 'Pitch', motion: 'Playback', follow: 'Face the ball', warning: 'Delete step {{number}}? This cannot be undone.', remove: 'Delete step' },
+  focusSettings: { quarter: 'Turn by 90°', rotate: 'Turn the pitch', more: 'More', pitch: 'Pitch', motion: 'Playback', follow: 'Face the ball', warning: 'Delete step {{number}}? This cannot be undone.', remove: 'Delete step' },
   effects: { open: 'Effects', area: 'Area', areaHint: 'Lights up a chosen area and dims the rest in this step', text: 'Text', textHint: 'What should it say?', note: 'Note', speech: 'Speech', thought: 'Thought', detail: 'Detail', editText: 'Edit text', tapPlayer: 'Tap a player', tapPlayers: 'Tap the players', cancel: 'Cancel', team: 'Whole team', choosePlayers: 'Choose players', outline: 'Outline {{number}}', removeOutline: 'Remove outline', color: 'Outline color' },
   motionBar: { allSteps: 'Vision in all steps', effects: 'Shown in this step', left: 'Left', center: 'Centre', right: 'Right', captionPlace: 'Caption position', captionColor: 'Caption colour', separate: 'Vision apart', separateHint: 'Turn the vision without turning the body', label: 'Animation', add: 'Move', arms: 'Arms', vision: 'Vision', outline: 'Shape', outlineHint: 'Team shape in this move', caption: 'Caption', captionHint: 'What should the players remember?', done: 'Done' },
   zoneTools: {
@@ -1339,8 +1357,15 @@ export const en = {
     locked: 'Unlock the zone to change its fill or opacity',
     close: 'Close zone options',
   },
-  show: { picture: 'Save image', pictureFailed: 'The image could not be saved. Try again.', flat: 'From above', tilted: 'In 2.5D', label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', save: 'Save video', saving: 'Saving {{percent}}%', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
+  show: { seek: 'Place in the animation', picture: 'Save image', pictureFailed: 'The image could not be saved. Try again.', flat: 'From above', tilted: 'In 2.5D', label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', save: 'Save video', saving: 'Saving {{percent}}%', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
   bottomSteps: {
+    speed: 'Playback speed {{speed}}×',
+    auto: 'Auto',
+    autoHint: 'Runs last as long as they need to look natural',
+    ownTime: 'Your own time',
+    seconds: '{{value}} s',
+    earlier: 'Earlier steps',
+    later: 'Later steps',
     previous: 'Previous Step (←)',
     play: 'Play',
     pause: 'Pause',
@@ -1421,6 +1446,7 @@ export const en = {
     teams: 'Teams', tacticalLineups: 'Tactical lineups', chooseTacticalLineup: 'Choose lineup', editSelectedLineup: 'Selected lineup options', applySelectedLineup: 'Apply', editOnPitch: 'Edit on pitch', noTacticalLineups: 'No saved lineups for this team.', closeTeamMenu: 'Close team menu',
   },
   pitchPanel: {
+    quarterTurn: 'Turn by 90°',
     boardView: 'Board view',
     boardFull: 'Full pitch',
     boardHalf2d: 'Half pitch',

@@ -42,6 +42,8 @@ import { subscribeToProgress, usePlaybackStore } from '../../store/usePlaybackSt
 import { useAnimationPlayback, useStageEventHandlers, useContextMenuHandler } from './useBoardPageEffects';
 import { FocusSettings } from './FocusSettings';
 import { EffectsButton } from './MotionBar';
+import { RotatePitchButton } from './RotatePitchButton';
+import { confirmRemoveMove } from './removeMove';
 import { hasAutoFacing } from '../../utils/autoFacing';
 import { useScreenLock } from '../../hooks/useScreenLock';
 import { useViewportSync } from '../../hooks/useViewportSync';
@@ -117,11 +119,14 @@ export function BoardPage(props: BoardPageProps) {
     clearSelection: state.clearSelection,
   });
 
+  const speed = usePlaybackStore((s) => s.speed);
+  const nextSpeed = usePlaybackStore((s) => s.nextSpeed);
+
   // Animation playback
   useAnimationPlayback({
     isPlaying: state.isPlaying && !isExportingAnimation,
     isLooping: state.isLooping,
-    stepDuration: state.stepDuration,
+    stepDuration: state.stepDuration / speed,
     stepsCount: state.stepsData.length,
     pause: state.pause,
     goToStep: state.goToStep,
@@ -149,6 +154,7 @@ export function BoardPage(props: BoardPageProps) {
     showMenu: state.contextMenu.showMenu,
   });
 
+  const rotatePitch = useBoardStore((s) => s.rotatePitch);
   // Beside the steps the zoom does not cover the pitch. A narrow or upright screen has
   // no room there, but it has some under the pitch.
   const zoomInBar = (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !state.bottomBarCollapsed;
@@ -726,7 +732,7 @@ export function BoardPage(props: BoardPageProps) {
         duration={state.stepDuration}
         onStepSelect={state.goToStep}
         onAddStep={state.addStep}
-        onDeleteStep={state.removeStep}
+        onDeleteStep={(index) => confirmRemoveMove(index, t)}
         onDuplicateStep={state.duplicateStep}
         onMoveStep={state.moveStep}
         onRenameStep={state.renameStep}
@@ -737,13 +743,15 @@ export function BoardPage(props: BoardPageProps) {
         onNextStep={state.nextStep}
         onToggleLoop={state.toggleLoop}
         onDurationChange={state.setStepDuration}
+        speed={speed}
+        onSpeedChange={nextSpeed}
         subscribeProgress={subscribeToProgress}
         stepInfo={state.boardDoc.steps.length > 1 ? t('bottomSteps.counter', { current: state.currentStepIndex + 1, total: state.boardDoc.steps.length }) : undefined}
         height={state.bottomBarHeight}
         onHeightChange={state.setBottomBarHeight}
         collapsed={state.bottomBarCollapsed}
         onToggleCollapsed={state.toggleBottomBarCollapsed}
-        trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<ZoomWidget {...zoomProps} inline /></> : undefined}
+        trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<RotatePitchButton /><ZoomWidget {...zoomProps} inline /></> : undefined}
         version={appVersion}
         onNavigate={onNavigateFooter}
       />
@@ -761,6 +769,7 @@ export function BoardPage(props: BoardPageProps) {
 
       {touchFocus && !state.isPrintMode && <FocusSettings pitchSettings={state.pitchSettings}
         onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
+        onRotatePitch={rotatePitch}
         onNewAnimation={onNewAnimation}
         saveState={!state.isOnline ? 'offline' : state.isSaving ? 'saving' : state.isSaved ? 'saved' : 'unsaved'} />}
       {/* Focus Mode Exit */}

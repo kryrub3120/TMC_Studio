@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { createDocument, DEFAULT_PITCH_SETTINGS, getPitchDimensions, type BoardElement } from '@tmc/core';
 import { bodyOutline } from './bodyOutline';
 import { buildShow } from './buildShow';
-import { bestTilt, createCamera, isTurned, MAX_TILT } from './camera';
+import { bestTilt, createCamera, DEFAULT_MARGIN, isTurned, MAX_TILT } from './camera';
 import { videoFileName } from './exportVideo';
 import { fillTall, frameOf, hullOf } from './framing';
-import { buildTimeline, INTRO_MS } from './timeline';
+import { buildTimeline, INTRO_MS, moveDuration } from './timeline';
 
 const pitch = { width: 1050, height: 680, padding: 40, gridSize: 10 };
 const board = { x0: 0, y0: 0, x1: 1130, y1: 760 };
@@ -51,6 +51,15 @@ describe('camera', () => {
     expect(isTurned(board, 1194, 834)).toBe(false);
     expect(isTurned({ x0: 0, y0: 0, x1: 760, y1: 1130 }, 390, 844)).toBe(false);
     expect(bestTilt(board, 390, 844)).toBeGreaterThan(0.5);
+  });
+});
+
+describe('room for captions', () => {
+  it.each([['phone', 390, 844], ['desktop', 1440, 900]])('stays free under a standing pitch (%s)', (_, width, height) => {
+    const frame = { x0: 0, y0: 0, x1: 760, y1: 1130 };
+    const margin = { ...DEFAULT_MARGIN, bottom: 120 };
+    const camera = createCamera({ frame, width, height, tilt: bestTilt(frame, width, height, false, margin), turned: false, margin });
+    expect(camera.project(380, 1130).y).toBeLessThanOrEqual(height - 119);
   });
 });
 
@@ -133,6 +142,13 @@ describe('timeline', () => {
     const still = [{ elements: [player('a', 0, 0)], emphasized: false }, { elements: [player('a', 0, 0)], emphasized: false }];
     const turning = [still[0], { ...still[1], elements: [{ ...player('a', 0, 0), turnPath: [-360] } as BoardElement] }];
     expect(buildTimeline(turning, 0.8).duration).toBeGreaterThan(buildTimeline(still, 0.8).duration);
+  });
+
+  it('keeps exactly the time chosen by the coach', () => {
+    const far = [player('a', 0, 0)], away = [player('a', 1000, 600)];
+    for (const seconds of [0.6, 1, 1.5, 2, 4]) expect(moveDuration(far, away, seconds)).toBe(seconds * 1000);
+    // "Auto" gives a long run more time than a short one.
+    expect(moveDuration(far, away, 0.8)).toBeGreaterThan(moveDuration(far, [player('a', 40, 0)], 0.8));
   });
 
   it('works for a single step', () => {

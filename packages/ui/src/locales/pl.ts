@@ -277,6 +277,20 @@ export const pl: Dictionary = {
     }
 },
   changelog: { title: 'Co nowego', description: 'Czytelna historia tego, jak rozwijamy TMC Studio razem ze społecznością trenerów.', current: 'Aktualna wersja produktu: {{version}}', latest: 'Najnowsza', sections: { new: 'Nowości', improved: 'Usprawnienia', fixed: 'Naprawione' }, releases: {
+    v019: {
+      title: 'Większa kontrola nad animacją',
+      summary: 'Obracasz zawodników i boisko, ustawiasz tempo i oglądasz sprzęt, który stoi na murawie.',
+      turn: 'Obrócisz zaznaczonego zawodnika myszką, chwytając uchwyt przed nim.',
+      quarter: 'Obrót boiska co 90 stopni: razem z zawodnikami, strzałkami, sprzętem i bramką.',
+      stepTime: 'Czas kroku od 0,5 do 4 sekund. „Auto” sam dobiera go do długości biegu.',
+      speed: 'Szybsze odtwarzanie, nawet 3×, i przewijanie pokazu suwakiem lub strzałkami.',
+      follow: 'Zawodnicy śledzą piłkę, a wybranych jednym kliknięciem z tego wyłączysz. Po wyłączeniu śledzenia zostają zwróceni tam, gdzie patrzyli.',
+      equipment: 'Manekiny, bramki, pachołki i napisy wyglądają w 2,5D tak, jakby stały na boisku.',
+      caption: 'Podpis ma własne miejsce pod boiskiem ustawionym pionowo i nie zasłania bramkarza.',
+      confirm: 'Przed usunięciem kroku zobaczysz pytanie, więc animacja nie zniknie przez pomyłkę.',
+      steps: 'Do każdego kroku dojdziesz także w długiej animacji.',
+      print: 'Na białym boisku do druku widać bramki i sprzęt.',
+    },
     v018: {
       title: 'Pokaż, na co mają patrzeć',
       summary: 'Rozjaśniasz ważny fragment boiska, łączysz zawodników obrysem i dodajesz im słowa. Każdy ruch może pokazywać co innego.',
@@ -417,6 +431,10 @@ export const pl: Dictionary = {
     signInDescription: 'Zaloguj się, by zapisywać i synchronizować tablice',
   },
   contextMenu: {
+    unfollowBall: 'Przestań śledzić piłkę',
+    followBall: 'Śledź piłkę',
+    unfollowBallShort: 'Nie śledź',
+    followBallShort: 'Śledź piłkę',
     faceBall: 'Wszyscy patrzą na piłkę',
     faceBallShort: 'Na piłkę',
     straighten: 'Prosto',
@@ -1131,7 +1149,7 @@ export const pl: Dictionary = {
       libraryPass: { question: 'Czy TMC Studio Pro odblokowuje biblioteki?', answer: 'Nie. Pro obejmuje tylko TMC Studio. Tactics Made Clear Pass łączy TMC Studio Pro, Rondopedię Premium, Throwinpedię Premium i Defensopedię Premium w jednej subskrypcji; szczegóły na tacticsmadeclear.store. Jeśli już płacisz za Pro, napisz do nas przed zmianą, żeby nie płacić dwa razy.' },
     },
   },
-  focusSettings: { rotate: 'Obróć boisko', more: 'Więcej', pitch: 'Boisko', motion: 'Reżyseria', follow: 'Śledzenie piłki', warning: 'Usunąć krok {{number}}? Tej czynności nie można cofnąć.', remove: 'Usuń krok' },
+  focusSettings: { quarter: 'Obróć o 90°', rotate: 'Obróć boisko', more: 'Więcej', pitch: 'Boisko', motion: 'Reżyseria', follow: 'Śledzenie piłki', warning: 'Usunąć krok {{number}}? Tej czynności nie można cofnąć.', remove: 'Usuń krok' },
   effects: { open: 'Efekty', area: 'Obszar', areaHint: 'Rozjaśnia wybrany obszar, a resztę przyciemnia w tym kroku', text: 'Tekst', textHint: 'Co ma być napisane?', note: 'Napis', speech: 'Dymek', thought: 'Myśl', detail: 'Detal', editText: 'Zmień tekst', tapPlayer: 'Dotknij zawodnika', tapPlayers: 'Dotykaj zawodników', cancel: 'Anuluj', team: 'Cała drużyna', choosePlayers: 'Wybierz zawodników', outline: 'Obrys {{number}}', removeOutline: 'Usuń obrys', color: 'Kolor obrysu' },
   motionBar: { allSteps: 'Wzrok we wszystkich krokach', effects: 'Co widać w tym kroku', left: 'Do lewej', center: 'Na środku', right: 'Do prawej', captionPlace: 'Miejsce podpisu', captionColor: 'Kolor podpisu', separate: 'Wzrok osobno', separateHint: 'Obracaj wzrok bez obracania ciała', label: 'Animacja', add: 'Ruch', arms: 'Ręce', vision: 'Wzrok', outline: 'Obrys', outlineHint: 'Obrys drużyny w tym ruchu', caption: 'Podpis', captionHint: 'Co mają zapamiętać zawodnicy?', done: 'Gotowe' },
   zoneTools: {
@@ -1143,8 +1161,15 @@ export const pl: Dictionary = {
     locked: 'Odblokuj strefę, aby zmienić kolor lub przezroczystość',
     close: 'Zamknij ustawienia strefy',
   },
-  show: { picture: 'Zapisz obraz', pictureFailed: 'Nie udało się zapisać obrazu. Spróbuj jeszcze raz.', flat: 'Z góry', tilted: 'W 2,5D', label: 'Pokaz animacji', open: 'Pokaz 2,5D', again: 'Jeszcze raz', close: 'Zamknij pokaz', save: 'Zapisz wideo', saving: 'Zapisuję {{percent}}%', share: 'Udostępnij wideo', downloaded: 'Pobrano', failed: 'Nie udało się zapisać wideo. Spróbuj jeszcze raz.' },
+  show: { seek: 'Miejsce w animacji', picture: 'Zapisz obraz', pictureFailed: 'Nie udało się zapisać obrazu. Spróbuj jeszcze raz.', flat: 'Z góry', tilted: 'W 2,5D', label: 'Pokaz animacji', open: 'Pokaz 2,5D', again: 'Jeszcze raz', close: 'Zamknij pokaz', save: 'Zapisz wideo', saving: 'Zapisuję {{percent}}%', share: 'Udostępnij wideo', downloaded: 'Pobrano', failed: 'Nie udało się zapisać wideo. Spróbuj jeszcze raz.' },
   bottomSteps: {
+    speed: 'Tempo odtwarzania {{speed}}×',
+    auto: 'Auto',
+    autoHint: 'Biegi trwają tyle, ile potrzeba, by wyglądały naturalnie',
+    ownTime: 'Własny czas',
+    seconds: '{{value}} s',
+    earlier: 'Wcześniejsze kroki',
+    later: 'Dalsze kroki',
     previous: 'Poprzedni krok (←)',
     play: 'Odtwórz',
     pause: 'Pauza',
@@ -1225,6 +1250,7 @@ export const pl: Dictionary = {
     teams: 'Drużyny', tacticalLineups: 'Ustawienia taktyczne', chooseTacticalLineup: 'Wybierz ustawienie', editSelectedLineup: 'Opcje wybranego ustawienia', applySelectedLineup: 'Wczytaj', editOnPitch: 'Edytuj na boisku', noTacticalLineups: 'Brak zapisanych ustawień dla tej drużyny.', closeTeamMenu: 'Zamknij menu drużyny',
   },
   pitchPanel: {
+    quarterTurn: 'Obróć o 90°',
     boardView: 'Widok boiska',
     boardFull: 'Pełne boisko',
     boardHalf2d: 'Połowa boiska',

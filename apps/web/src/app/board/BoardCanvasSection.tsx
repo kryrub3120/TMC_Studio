@@ -13,7 +13,7 @@
 
 import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRefObject } from 'react';
 import type Konva from 'konva';
-import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, isBallElement, isPlayerElement } from '@tmc/core';
+import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, hasSetDirection, isBallElement, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline } from '@tmc/core';
 import { CoachDock } from './CoachDock';
 import { EffectPanels } from './EffectPanels';
@@ -936,6 +936,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         <SelectionTrash stageRef={stageRef} ids={selectedIds} count={deletableCount}
           ballId={single && isBallElement(single) && elements.some(isPlayerElement) ? single.id : undefined}
           bentId={single && currentStepIndex > 0 && 'motionPath' in single && single.motionPath?.length ? single.id : undefined}
+          follower={single && isPlayerElement(single) && playerOrientationSettings?.followBall
+            ? { id: single.id, follows: !hasSetDirection(single) } : undefined}
           touch={singleTap} close={() => setTouchTarget(undefined)} />
       )}
       {editable&&origin&&<div data-touch-layer="" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>

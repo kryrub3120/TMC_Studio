@@ -17,7 +17,14 @@ interface PlaybackState {
   /** The show was opened to save a picture of the current step. */
   isStill: boolean;
   setShowOpen: (open: boolean, still?: boolean) => void;
+  /** How many times faster the animation plays, on the board and in the show. */
+  speed: number;
+  /** The next speed, and after the fastest one the first. */
+  nextSpeed: () => void;
 }
+
+/** Playing faster is for looking through a long animation; it changes neither the steps nor the files. */
+export const SPEEDS = [1, 1.5, 2, 3] as const;
 
 export const usePlaybackStore = create<PlaybackState>()((set, get) => ({
   animationProgress: 0,
@@ -34,6 +41,9 @@ export const usePlaybackStore = create<PlaybackState>()((set, get) => ({
   isShowOpen: false,
   isStill: false,
   setShowOpen: (isShowOpen, isStill = false) => set({ isShowOpen, isStill }),
+
+  speed: 1,
+  nextSpeed: () => set(({ speed }) => ({ speed: SPEEDS.find((s) => s > speed) ?? SPEEDS[0] })),
 }));
 
 /** Calls back with the current progress and then on every change, outside React. */

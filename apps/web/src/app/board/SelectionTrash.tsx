@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import type Konva from 'konva';
 import { useUIStore } from '../../store/useUIStore';
-import { TouchCopy, TouchDelete, TouchFaceBall, TouchStraighten } from './TouchActions';
+import { TouchCopy, TouchDelete, TouchFaceBall, TouchFollow, TouchStraighten } from './TouchActions';
 import { trashPlacement } from './trashPlacement';
 
 /** What can be done with the selection besides moving it. */
@@ -13,11 +13,13 @@ type Props = {
   ballId?: string;
   /** The selection is one element whose run is not straight. */
   bentId?: string;
+  /** The selection is one player, on a board where players follow the ball. */
+  follower?: { id: string; follows: boolean };
   touch?: { x: number; y: number };
   close: () => void;
 };
 
-export function SelectionTrash({ stageRef, ids, count, ballId, bentId, touch, close }: Props) {
+export function SelectionTrash({ stageRef, ids, count, ballId, bentId, follower, touch, close }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   // Remeasure when a toast appears, even if the selection did not change.
   useUIStore((s) => s.activeToast);
@@ -63,6 +65,7 @@ export function SelectionTrash({ stageRef, ids, count, ballId, bentId, touch, cl
       className="absolute z-30 flex w-max items-center gap-3 -translate-x-1/2 -translate-y-1/2"
       onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
       {bentId && <TouchStraighten id={bentId} />}
+      {follower && <TouchFollow {...follower} />}
       {ballId && <TouchFaceBall id={ballId} />}
       <TouchCopy count={count} />
       <TouchDelete count={count} close={close} />

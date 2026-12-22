@@ -25,6 +25,8 @@ interface ContextMenuHandlers {
   isSelectedLocked?: boolean;
   // Element-specific
   onFaceBall?: () => void;
+  /** Given on a board where players follow the ball. */
+  follow?: { on: boolean; onToggle: () => void };
   onChangeNumber?: () => void;
   onSwitchTeam?: () => void;
   onCycleShape?: () => void;
@@ -126,9 +128,17 @@ export function getCanvasContextMenuItems(
     : label('lockElement', 'Lock element');
   const lockIcon = handlers.isSelectedLocked ? 'unlock' : 'lock';
 
+  const followItems: ContextMenuItem[] = handlers.follow
+    ? [{
+        label: handlers.follow.on ? label('unfollowBall', 'Stop following the ball') : label('followBall', 'Follow the ball'),
+        icon: 'rotate',
+        onClick: handlers.follow.onToggle,
+      }] : [];
+
   if (selectedCount && selectedCount > 1) {
     return [
       { label: label('selectedCount', '{{count}} elements selected', { count: selectedCount }), icon: 'check', onClick: () => {} },
+      ...followItems,
       divider(),
       { label: label('groupSelected', 'Group selected'), icon: 'group', onClick: handlers.onGroupSelected ?? (() => {}), shortcut: `${cmd}G` },
       { label: label('ungroup', 'Ungroup'), icon: 'ungroup', onClick: handlers.onUngroupSelected ?? (() => {}), shortcut: `${opt}+G` },
@@ -186,6 +196,7 @@ export function getCanvasContextMenuItems(
       { label: label('cycleShape', 'Cycle shape'), icon: 'shape', onClick: handlers.onCycleShape ?? (() => {}), shortcut: 'Shift+S' },
       ...(handlers.onChangePlayerColor ? [{ label: label('changeColor', 'Change color...'), icon: 'palette', onClick: handlers.onChangePlayerColor }] : []),
       ...(handlers.onResize ? [{ label: label('resize', 'Resize...'), icon: 'resize', onClick: handlers.onResize, shortcut: `${opt}+${cmd}+/-` }] : []),
+      ...followItems,
       ...layerItems,
       ...commonItems,
     ];

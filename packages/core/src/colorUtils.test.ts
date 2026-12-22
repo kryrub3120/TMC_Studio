@@ -3,6 +3,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
+  colorOnPitch,
   getRelativeLuminance,
   getContrastRatio,
   getReadableTextColor,
@@ -102,5 +103,14 @@ describe('resolveReadableTextColor', () => {
   it('uses custom minimum contrast threshold', () => {
     // This would pass with default 2.5 but fails with higher threshold
     expect(resolveReadableTextColor('#777777', '#999999', 3)).toBe('#ffffff');
+  });
+});
+
+describe('colorOnPitch', () => {
+  it('darkens only what would disappear on a white pitch', () => {
+    expect(colorOnPitch('#ffffff', '#ffffff')).toBe('#1f2937');
+    expect(colorOnPitch('rgba(255, 255, 255, 0.85)', '#ffffff')).toBe('#1f2937');
+    expect(colorOnPitch('#f97316', '#ffffff')).toBe('#f97316');
+    expect(colorOnPitch('#ffffff', '#2d8a3e')).toBe('#ffffff');
   });
 });
