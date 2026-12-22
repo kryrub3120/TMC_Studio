@@ -22,6 +22,9 @@ const defenceMigration = readFileSync(
   fileURLToPath(new URL('../../../supabase/migrations/20261222090000_add_defence_library.sql', import.meta.url)),
   'utf8',
 );
+const premiumMigration = readFileSync(
+  fileURLToPath(new URL('../../../supabase/migrations/20261222100000_defence_premium.sql', import.meta.url)), 'utf8',
+);
 const generated = readFileSync(fileURLToPath(new URL('./db.types.ts', import.meta.url)), 'utf8');
 
 /** Values of `CHECK (<column> IN ('a', 'b'))` in the migration, for the first match after `after`. */
@@ -47,9 +50,9 @@ describe('db.types.ts matches migration 20261210220000', () => {
     expect([...DRILL_STATUSES]).toEqual(checkValues('status'));
     expect([...ACCESS_LEVELS]).toEqual(checkValues('access'));
     expect([...LOCALES]).toEqual(checkValues('locale'));
-    expect([...CONTENT_PRODUCTS]).toEqual(checkValues('product'));
+    expect([...CONTENT_PRODUCTS]).toEqual(checkValues('product', '', premiumMigration));
     expect([...ENTITLEMENT_STATUSES]).toEqual(checkValues('status', 'CREATE TABLE IF NOT EXISTS public.entitlements'));
-    expect([...SUBSCRIBER_LISTS]).toEqual(checkValues('list'));
+    expect([...SUBSCRIBER_LISTS]).toEqual(checkValues('list', '', premiumMigration));
   });
 
   it('types a Supabase client (compile-time check, run by `tsc -p tsconfig.test.json`)', () => {

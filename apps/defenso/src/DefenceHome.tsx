@@ -135,8 +135,11 @@ export function DefenceHome({ site, language }: { site: SiteConfig; language: Si
       <aside className="site-container pb-10">
         <div className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-surface2 p-6 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-xl font-extrabold">TMC Pass</h2>
+            <h2 className="text-xl font-extrabold">Defensopedia Premium · TMC Pass</h2>
             <p className="mt-1 text-muted">{cardCopy[language].passBody}</p>
+            <a className="mt-3 inline-block font-bold underline" href={'https://tacticsmadeclear.store' + pathForRoute(language, { name: 'ebook', slug: 'defending' })}>
+              E-book · {({ pl: 'Obrona w 10 fazach', en: 'Defending in 10 phases', es: 'Defensa en 10 fases' })[language]}
+            </a>
           </div>
           <a className="kit-button kit-button-brand shrink-0" href={premiumUrl(site, language)}>{nav.seePremium}</a>
         </div>

@@ -1,14 +1,14 @@
 import { readRows } from './library-index.mjs';
 
-export async function loadCollectionPages({ indexes }, env = process.env) {
+export async function loadCollectionPages({ indexes, library = 'rondo' }, env = process.env) {
   const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key } = env;
   if (!url && !key) return [];
   if (!url || !key) throw new Error('Set both VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
-  const filters = { 'collections.library': 'eq.rondo', 'collections.access': 'eq.free', order: 'collection_id,position,drill_id' };
+  const filters = { 'collections.library': `eq.${library}`, 'collections.access': 'eq.free', order: 'collection_id,position,drill_id' };
   const [collections, positions, explanations] = await Promise.all([
     readRows(url, key, 'collections', {
       select: 'id,access,age_groups,featured,cover_path,updated_at,collection_translations!inner(locale,slug,title,intro,seo_title,seo_description),collection_items(count)',
-      library: 'eq.rondo', status: 'eq.ready', published_at: 'lte.now', order: 'sort,code',
+      library: `eq.${library}`, status: 'eq.ready', published_at: 'lte.now', order: 'sort,code',
     }),
     readRows(url, key, 'collection_items', {
       ...filters,
@@ -59,7 +59,7 @@ export async function loadCollectionPages({ indexes }, env = process.env) {
         image: cover,
         interactive: {
           name: 'collection',
-          data: { summary, slugs, items, ages: index?.labels.age ?? {}, cover: cover ?? items.find(({ drill }) => drill.thumbnail)?.drill.thumbnail ?? null },
+          data: { collectionId: row.id, summary, slugs, items, ages: index?.labels.age ?? {}, cover: cover ?? items.find(({ drill }) => drill.thumbnail)?.drill.thumbnail ?? null },
         },
       };
     }

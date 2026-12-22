@@ -77,7 +77,7 @@ export const site: SiteConfig = {
         metaDescription:
           'Throwinpedia Premium from $4.99 a month: every throw-in routine, match video and match plans with no limit. The Pass adds Rondopedia, Defensopedia and TMC Studio Pro.',
         eyebrow: 'Plans',
-        title: 'One library, or both and TMC Studio Pro.',
+        title: 'One library, or all three and TMC Studio Pro.',
         body:
           'A free account gives you saving, A4 cards and three match plans. Premium unlocks every routine and match video, with no limit on plans.',
         cycleLabel: 'Billing cycle',
@@ -259,7 +259,7 @@ export const site: SiteConfig = {
         metaDescription:
           'Throwinpedia Premium od 19 zł miesięcznie: wszystkie schematy autów, wideo meczowe i plany na mecz bez limitu. Pass dodaje Rondopedię, Defensopedię i TMC Studio Pro.',
         eyebrow: 'Plany',
-        title: 'Jedna biblioteka albo obie i TMC Studio Pro.',
+        title: 'Jedna biblioteka albo wszystkie trzy i TMC Studio Pro.',
         body:
           'Darmowe konto daje zapisywanie, karty A4 i trzy plany na mecz. Premium odblokowuje wszystkie schematy i wideo meczowe, bez limitu planów.',
         cycleLabel: 'Cykl rozliczenia',
@@ -441,7 +441,7 @@ export const site: SiteConfig = {
         metaDescription:
           'Throwinpedia Premium desde 4,99 € al mes: todas las jugadas de saque, vídeo de partido y planes de partido sin límite. El Pass añade Rondopedia, Defensopedia y TMC Studio Pro.',
         eyebrow: 'Planes',
-        title: 'Una biblioteca, o las dos y TMC Studio Pro.',
+        title: 'Una biblioteca, o las tres y TMC Studio Pro.',
         body:
           'La cuenta gratuita incluye guardar, fichas A4 y tres planes de partido. Premium desbloquea todas las jugadas y el vídeo de partido, sin límite de planes.',
         cycleLabel: 'Ciclo de facturación',

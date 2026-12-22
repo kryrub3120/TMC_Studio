@@ -3,7 +3,7 @@ import type { Handler } from '@netlify/functions';
 import { getCorsHeaders, handlePreflight } from './_cors';
 import { checkRateLimit } from './_rateLimit';
 import { isEmailLanguage, sendTransactionalEmail } from './_postmark';
-import { confirmationUrl, hash, list, subscribers, unsubscribeUrl } from './_subscriptions';
+import { confirmationUrl, hash, list as defaultList, ebookTitles, isEbookList, subscribers, unsubscribeUrl } from './_subscriptions';
 
 export const handler: Handler = async event => {
   const cors = getCorsHeaders(event.headers.origin);
@@ -21,6 +21,8 @@ export const handler: Handler = async event => {
   if (input?.website) return reply(202);
   const email = typeof input?.email === 'string' ? input.email.trim().toLowerCase() : '';
   const locale = input?.locale;
+  const list: unknown = input?.list === undefined ? defaultList : input.list;
+  if (!isEbookList(list)) return reply(400);
   if (!isEmailLanguage(locale) || input?.consent !== true || email.length > 254 ||
     !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) return reply(400);
   if (!checkRateLimit('ebook:' + hash(email), { maxRequests: 3, windowMs: 3600000 }).allowed) return reply(202);
@@ -29,7 +31,7 @@ export const handler: Handler = async event => {
     const token = randomBytes(32).toString('base64url');
     const consent_at = new Date().toISOString();
     const row = { email, locale, list, consent_at, source_site: 'tacticsmadeclear.store',
-      consent_version: 'ebook-50-2026-12-v1', confirm_token_hash: hash(token), confirmed_at: null, unsubscribed_at: null };
+      consent_version: list === defaultList ? 'ebook-50-2026-12-v1' : list + '-2026-12-v1', confirm_token_hash: hash(token), confirmed_at: null, unsubscribed_at: null };
     // A repeat request must never reset a confirmed subscription.
     const { error } = await subscribers().insert(row);
     if (error) {
@@ -42,7 +44,8 @@ export const handler: Handler = async event => {
     const sent = await sendTransactionalEmail({
       to: email, language: locale, site: 'store', template: 'confirm-subscription',
       vars: {
-        confirm_url: confirmationUrl(locale, token),
+        book_title: ebookTitles[list][locale],
+        confirm_url: confirmationUrl(locale, token, list),
         unsubscribe_url: unsubscribeUrl(email, locale, list, consent_at),
       },
     });

@@ -6,10 +6,10 @@ import { DefencePitch } from './PhaseMap';
 import { site } from './config';
 import { phaseCopy, phases } from './phases';
 
-it('has the menu of a library without its own price list', () => {
+it('links sections, collections, training plans, blog and local Premium', () => {
   const links = site.menu!('pl', { name: 'phase', phase: 'low' }, 0);
   expect(links.map(({ label, href }) => [label, href])).toEqual([
-    ['Działy', '/pl/#phases'], ['Ćwiczenia', '/pl/#results'], ['Plan treningu', '/pl/account/plans/new'], ['Blog', '/pl/blog/'],
+    ['Działy', '/pl/#phases'], ['Kolekcje', '/pl/kolekcje/'], ['Plan treningu', '/pl/account/plans/new'], ['Blog', '/pl/blog/'], ['Premium', '/pl/premium/'],
   ]);
   expect(links.filter(({ current }) => current).map(({ label }) => label)).toEqual(['Działy']);
 });
@@ -27,7 +27,7 @@ it.each(SITE_LANGUAGES)('offers every section as a pitch filter and a separate l
     expect(links, phase).toBe(1);
     expect(html).toContain(phaseCopy[language][phase].name);
   }
-  expect(html).not.toContain('/premium/');
+  expect(html).toContain(pathForRoute(language, { name: 'premium' }));
 });
 
 it.each(phases.map((phase, index) => [phase, 901 + index] as const))(

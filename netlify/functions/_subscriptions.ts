@@ -5,9 +5,18 @@ import { getCorsHeaders, handlePreflight } from './_cors';
 import { isEmailLanguage, type EmailLanguage } from './_postmark';
 
 export const list = 'ebook_rondo_50';
+export const ebookTitles = {
+  ebook_rondo_50: { pl: '50 rond na cały sezon', en: '50 Rondos for the Whole Season', es: '50 rondos para toda la temporada' },
+  ebook_throwin: { pl: 'Auty w ataku', en: 'Attacking throw-ins', es: 'Saques de banda en ataque' },
+  ebook_defence: { pl: 'Obrona w 10 fazach', en: 'Defending in 10 phases', es: 'Defensa en 10 fases' },
+} as const;
+type EbookList = keyof typeof ebookTitles;
+export function isEbookList(value: unknown): value is EbookList {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(ebookTitles, value);
+}
 export const functions = 'https://tmcstudio.app/.netlify/functions/';
-export function confirmationUrl(language: EmailLanguage, token: string) {
-  return `https://tacticsmadeclear.store/${language}/ebook/confirm?token=${token}`;
+export function confirmationUrl(language: EmailLanguage, token: string, selected: EbookList = list) {
+  return `https://tacticsmadeclear.store/${language}/ebook/confirm?token=${token}${selected === list ? '' : '&list=' + selected}`;
 }
 
 export const hash = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -30,7 +39,7 @@ function unsubscribeKey() {
   return createHmac('sha256', serviceKey()).update('tmc:unsubscribe:v1').digest();
 }
 
-export function unsubscribeUrl(email: string, language: EmailLanguage, scope: 'all' | typeof list, issued = new Date().toISOString()) {
+export function unsubscribeUrl(email: string, language: EmailLanguage, scope: 'all' | EbookList, issued = new Date().toISOString()) {
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', unsubscribeKey(), iv);
   const payload = JSON.stringify({ email: email.trim().toLowerCase(), scope, issued });
@@ -44,7 +53,7 @@ function readToken(token: string) {
   const decipher = createDecipheriv('aes-256-gcm', unsubscribeKey(), bytes.subarray(0, 12));
   decipher.setAuthTag(bytes.subarray(12, 28));
   return JSON.parse(Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]).toString()) as {
-    email: string; scope: 'all' | typeof list; issued: string;
+    email: string; scope: 'all' | EbookList; issued: string;
   };
 }
 
@@ -62,7 +71,7 @@ export function subscriptionLink(action: 'confirm' | 'unsubscribe'): Handler {
     if (cors === null) return { statusCode: 403, body: '' };
     if (confirming && event.httpMethod === 'OPTIONS') return handlePreflight(event)!;
 
-    const { token, lang } = posting
+    const { token, lang, list: selected = list } = posting
       ? Object.fromEntries(new URLSearchParams(event.body && event.body.length <= 2048 ? event.body : ''))
       : event.queryStringParameters ?? {};
     const language = isEmailLanguage(lang) ? lang : 'en';
@@ -71,16 +80,16 @@ export function subscriptionLink(action: 'confirm' | 'unsubscribe'): Handler {
       'Content-Type': 'text/plain; charset=utf-8' };
     const invalid = { statusCode: 400, headers, body: copy[2] };
     if (!posting && event.httpMethod !== 'GET') return { ...invalid, statusCode: 405 };
-    if (!token || !/^[\w-]{43,1024}$/.test(token)) return invalid;
+    if (!isEbookList(selected) || !token || !/^[\w-]{43,1024}$/.test(token)) return invalid;
     // Previously sent emails linked directly to this function.
     if (confirming && !posting) {
-      return { statusCode: 302, headers: { ...headers, Location: confirmationUrl(language, token) }, body: '' };
+      return { statusCode: 302, headers: { ...headers, Location: confirmationUrl(language, token, selected) }, body: '' };
     }
     const now = new Date().toISOString();
     try {
       if (action === 'confirm') {
         const { data, error } = await subscribers().update({ confirmed_at: now, confirm_token_hash: null })
-          .eq('list', list).eq('confirm_token_hash', hash(token)).is('confirmed_at', null).is('unsubscribed_at', null)
+          .eq('list', selected).eq('confirm_token_hash', hash(token)).is('confirmed_at', null).is('unsubscribed_at', null)
           .gte('consent_at', new Date(Date.now() - 48 * 3600000).toISOString()).select('id');
         if (error) throw error;
         if (!data?.length) return invalid;
@@ -90,7 +99,7 @@ export function subscriptionLink(action: 'confirm' | 'unsubscribe'): Handler {
       try { payload = readToken(token); } catch { return invalid; }
       const query = subscribers().update({ unsubscribed_at: now, confirm_token_hash: null })
         .eq('email', payload.email).lte('consent_at', payload.issued).is('unsubscribed_at', null);
-      const { error } = await (payload.scope === 'all' ? query : query.eq('list', list));
+      const { error } = await (payload.scope === 'all' ? query : query.eq('list', payload.scope));
       if (error) throw error;
       return { statusCode: 200, headers, body: copy[1] };
     } catch {

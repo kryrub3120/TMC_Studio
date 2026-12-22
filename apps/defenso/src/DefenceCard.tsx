@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   DrillActions, DrillDiagram, DrillPrint, DrillVideo, SiteChrome, drillStudioUrl, loginPath,
-  pathForRoute, premiumUrl, useDrillContent, useSiteAuth,
+  pathForRoute, premiumUrl, useDrillContent, useSiteAuth, useCheckoutReturn,
   type DefencePhase, type DrillPageData, type SitePageProps,
 } from '@tmc/site-kit';
 import { phases } from './phases';
@@ -26,7 +26,8 @@ export function DefenceCard({ site, language, data }: SitePageProps & { data: un
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [retry, setRetry] = useState(0);
-  const state = useDrillContent(drill, language, retry);
+  const checkout = useCheckoutReturn(language, 'defence_premium');
+  const state = useDrillContent(drill, language, retry, checkout.active);
   const full = state.full;
   const body = full?.body;
   const board = full?.board;
@@ -83,6 +84,7 @@ export function DefenceCard({ site, language, data }: SitePageProps & { data: un
       languages={Object.fromEntries(Object.entries(drill.slugs).map(([locale, slug]) => [
         locale, pathForRoute(locale as typeof language, { name: 'defenceDrill', slug }),
       ]))}>
+      {checkout.banner}
       <div className="site-container py-5 sm:py-8">
         <nav className="mb-4 text-sm text-muted" aria-label={nav.navigation}>
           <a className="underline" href={phasesPath}>{copy.phases}</a>

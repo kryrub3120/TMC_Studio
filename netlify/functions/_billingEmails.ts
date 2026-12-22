@@ -35,6 +35,7 @@ export interface ContentEmailContext {
 const PRODUCT_SITE: Record<ContentProduct, EmailSite> = {
   rondo_premium: 'rondo',
   throwin_premium: 'throwin',
+  defence_premium: 'defence',
   pass: 'store',
 };
 
@@ -42,12 +43,14 @@ const PRODUCT_SITE: Record<ContentProduct, EmailSite> = {
 export const WELCOME_CTA: Record<ContentProduct, Record<EmailLanguage, string>> = {
   rondo_premium: { pl: 'Otwórz ronda Premium', en: 'Open Premium rondos', es: 'Abrir rondos Premium' },
   throwin_premium: { pl: 'Otwórz auty Premium', en: 'Open Premium throw-ins', es: 'Abrir saques Premium' },
+  defence_premium: { pl: 'Otwórz ćwiczenia obronne Premium', en: 'Open Premium defending drills', es: 'Abrir ejercicios defensivos Premium' },
   pass: { pl: 'Zobacz swoje narzędzia', en: 'See your tools', es: 'Ver tus herramientas' },
 };
 
 export const PRODUCT_NAMES: Record<ContentProduct, string> = {
   rondo_premium: 'Rondopedia Premium',
   throwin_premium: 'Throwinpedia Premium',
+  defence_premium: 'Defensopedia Premium',
   pass: 'Tactics Made Clear Pass',
 };
 

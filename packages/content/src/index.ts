@@ -27,7 +27,7 @@ export type CollectionStatus = (typeof COLLECTION_STATUSES)[number];
 export const PLAN_KINDS = ['session', 'match'] as const;
 export type PlanKind = (typeof PLAN_KINDS)[number];
 
-export const CONTENT_PRODUCTS = ['rondo_premium', 'throwin_premium', 'pass'] as const;
+export const CONTENT_PRODUCTS = ['rondo_premium', 'throwin_premium', 'defence_premium', 'pass'] as const;
 export type ContentProduct = (typeof CONTENT_PRODUCTS)[number];
 
 export const ENTITLEMENT_STATUSES = [
@@ -35,7 +35,7 @@ export const ENTITLEMENT_STATUSES = [
 ] as const;
 export type EntitlementStatus = (typeof ENTITLEMENT_STATUSES)[number];
 
-export const SUBSCRIBER_LISTS = ['newsletter_rondo', 'newsletter_throwin', 'ebook_rondo_50', 'ebook_throwin'] as const;
+export const SUBSCRIBER_LISTS = ['newsletter_rondo', 'newsletter_throwin', 'ebook_rondo_50', 'ebook_throwin', 'ebook_defence'] as const;
 export type SubscriberList = (typeof SUBSCRIBER_LISTS)[number];
 
 export const SOURCE_SITES = ['rondopedia.com', 'throwinpedia.com', 'tacticsmadeclear.store'] as const;

@@ -2,7 +2,7 @@
 
 Confirma que quieres recibir el aviso
 
-Te escribiremos una sola vez, cuando publiquemos la edición en español de 50 rondos para toda la temporada.
+Te escribiremos una sola vez, cuando publiquemos la edición en español de {{book_title}}.
 
 Confirmar mi inscripción
 {{confirm_url}}
