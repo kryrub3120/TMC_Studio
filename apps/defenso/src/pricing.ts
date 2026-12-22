@@ -2,195 +2,204 @@ import type { PricingCopy, SiteLanguage } from '@tmc/site-kit';
 
 export const defencePricing: Record<SiteLanguage, PricingCopy> = {
   en: {
-    "metaTitle": "Defensopedia Premium · Defending drills and training plans",
-    "metaDescription": "Full access to defending drills and unlimited training plans.",
-    "title": "Defending drills and training plans",
-    "body": "Full access to defending drills and unlimited training plans.",
-    "eyebrow": "Plans",
-    "cycleLabel": "Billing cycle",
-    "monthly": "Monthly",
-    "yearly": "Yearly",
-    "yearlyHint": "Two months free: {percent}% cheaper than paying monthly.",
-    "perMonth": "/ month",
-    "perYear": "/ year",
-    "freePrice": "$0",
-    "passBadge": "Best value",
-    "libraryBadge": "This library",
-    "trialNote": "7 days free, then the price above. Cancel any time.",
-    "vatNote": "Prices include VAT. Card payments are handled by Stripe; you can cancel in the customer portal at any time.",
-    "faqTitle": "Questions about plans",
-    "free": {
-      "name": "Free account",
-      "tagline": "Read free drills, save them and print A4 cards.",
-      "features": [
-        "Up to three training plans",
-        "TMC Studio Free"
+    metaTitle: 'Defensopedia Premium · Defending drills and training plans',
+    metaDescription: 'Full access to defending drills and unlimited training plans.',
+    title: 'One library, or all three and TMC Studio Pro.',
+    body: 'A free account saves drills, prints A4 cards and builds three training plans. Premium opens every defending drill and collection, with no limit on plans.',
+    eyebrow: 'Plans',
+    cycleLabel: 'Billing cycle',
+    monthly: 'Monthly',
+    yearly: 'Yearly',
+    yearlyHint: 'Two months free: {percent}% cheaper than paying monthly.',
+    perMonth: '/ month',
+    perYear: '/ year',
+    freePrice: '$0',
+    passBadge: 'Best value',
+    libraryBadge: 'This library',
+    trialNote: '7 days free, then the price above. Cancel any time.',
+    vatNote: 'Prices include VAT. Card payments are handled by Stripe; you can cancel in the customer portal at any time.',
+    faqTitle: 'Questions about plans',
+    free: {
+      name: 'Free account',
+      tagline: 'Tools for the sessions you already run.',
+      features: [
+        'Every free drill in full, no sign-up needed to read',
+        'Save drills and print A4 cards',
+        'Up to 3 training plans',
+        'Diagrams in TMC Studio Free',
       ],
-      "cta": "Choose a plan"
+      cta: 'Create a free account',
     },
-    "library": {
-      "name": "Defensopedia Premium",
-      "tagline": "Defending drills and collections",
-      "features": [
-        "Unlimited training plans",
-        "TMC Studio Free"
+    library: {
+      name: 'Defensopedia Premium',
+      tagline: 'The whole library and plans without a limit.',
+      features: [
+        'Every Premium drill and collection',
+        'Training plans with no limit',
       ],
-      "cta": "Choose a plan"
+      cta: 'Choose',
     },
-    "otherLibrary": {
-      "name": "Rondopedia Premium",
-      "tagline": "Rondos and collections",
-      "features": [
-        "Unlimited training plans",
-        "TMC Studio Free"
+    otherLibrary: {
+      name: 'Rondopedia Premium',
+      tagline: 'The same deal for rondos.',
+      features: [
+        'Every Premium rondo and collection',
+        'Training plans with no limit',
       ],
-      "cta": "Choose a plan"
+      cta: 'Choose',
     },
-    "pass": {
-      "name": "TMC Pass",
-      "tagline": "Three libraries and TMC Studio Pro",
-      "features": [
-        "Defensopedia Premium",
-        "Rondopedia Premium",
-        "Throwinpedia Premium",
-        "One subscription and one invoice"
+    pass: {
+      name: 'Tactics Made Clear Pass',
+      tagline: 'Three libraries and TMC Studio Pro in one subscription.',
+      features: [
+        'Rondopedia, Throwinpedia and Defensopedia Premium',
+        'TMC Studio Pro on tmcstudio.app',
+        'One invoice and one subscription',
+        'Everything without limits',
       ],
-      "cta": "Choose a plan"
+      cta: 'Choose',
     },
-    "faq": [
-      {
-        "question": "What does the Pass include?",
-        "answer": "Choose a single library for its Premium content. The Pass unlocks all three libraries and TMC Studio Pro."
-      }
+    faq: [
+      { question: 'What is free and what is Premium?', answer: 'Every free drill is complete: description, diagram, steps, coaching points and mistakes. Premium is a separate set of drills and collections, never a cut-down free drill.' },
+      { question: 'Do I need a separate account for each site?', answer: 'No. One Tactics Made Clear account works on Rondopedia, Throwinpedia, Defensopedia and TMC Studio. You sign in separately on each domain, but it is the same account and the same subscription.' },
+      { question: 'What happens after the 7 free days?', answer: 'The subscription starts at the price shown above. You can cancel before the trial ends and pay nothing. The trial is available once per person and product.' },
+      { question: 'Can I switch between monthly and yearly?', answer: 'Yes, in the Stripe customer portal from your account page. Stripe prorates the change, so you only pay for what you use.' },
+      { question: 'Does Premium replace TMC Studio Pro?', answer: 'No. Each library Premium covers that library only. The Pass includes all three libraries and TMC Studio Pro, and TMC Studio Pro alone does not unlock the libraries.' },
     ],
-    "backToLibrary": "Back to defending drills"
+    backToLibrary: 'Back to defending drills',
   },
   pl: {
-    "metaTitle": "Defensopedia Premium · Ćwiczenia obronne i plany treningu",
-    "metaDescription": "Pełny dostęp do ćwiczeń obronnych i planów treningowych bez limitu.",
-    "title": "Ćwiczenia obronne i plany treningu",
-    "body": "Pełny dostęp do ćwiczeń obronnych i planów treningowych bez limitu.",
-    "eyebrow": "Plany",
-    "cycleLabel": "Cykl rozliczenia",
-    "monthly": "Miesięcznie",
-    "yearly": "Rocznie",
-    "yearlyHint": "Dwa miesiące gratis: {percent}% taniej niż przy płatności miesięcznej.",
-    "perMonth": "/ mies.",
-    "perYear": "/ rok",
-    "freePrice": "0 zł",
-    "passBadge": "Najlepszy wybór",
-    "libraryBadge": "Ta biblioteka",
-    "trialNote": "7 dni za darmo, potem cena powyżej. Rezygnacja w każdej chwili.",
-    "vatNote": "Ceny zawierają VAT. Płatności kartą obsługuje Stripe; subskrypcję anulujesz w portalu klienta w każdej chwili.",
-    "faqTitle": "Pytania o plany",
-    "free": {
-      "name": "Konto darmowe",
-      "tagline": "Czytaj darmowe ćwiczenia, zapisuj je i drukuj karty A4.",
-      "features": [
-        "Do trzech planów treningu",
-        "TMC Studio Free"
+    metaTitle: 'Defensopedia Premium · Ćwiczenia obronne i plany treningu',
+    metaDescription: 'Pełny dostęp do ćwiczeń obronnych i planów treningowych bez limitu.',
+    title: 'Jedna biblioteka albo wszystkie trzy i TMC Studio Pro.',
+    body: 'Darmowe konto daje zapisywanie, karty A4 i trzy plany treningu. Premium otwiera wszystkie ćwiczenia obronne i kolekcje, bez limitu planów.',
+    eyebrow: 'Plany',
+    cycleLabel: 'Cykl rozliczenia',
+    monthly: 'Miesięcznie',
+    yearly: 'Rocznie',
+    yearlyHint: 'Dwa miesiące gratis: {percent}% taniej niż przy płatności miesięcznej.',
+    perMonth: '/ mies.',
+    perYear: '/ rok',
+    freePrice: '0 zł',
+    passBadge: 'Najlepszy wybór',
+    libraryBadge: 'Ta biblioteka',
+    trialNote: '7 dni za darmo, potem cena powyżej. Rezygnacja w każdej chwili.',
+    vatNote: 'Ceny zawierają VAT. Płatności kartą obsługuje Stripe; subskrypcję anulujesz w portalu klienta w każdej chwili.',
+    faqTitle: 'Pytania o plany',
+    free: {
+      name: 'Darmowe konto',
+      tagline: 'Narzędzia do treningów, które już prowadzisz.',
+      features: [
+        'Każde darmowe ćwiczenie w całości, bez logowania',
+        'Zapisane ćwiczenia i karty A4 do druku',
+        'Do 3 planów treningu',
+        'Diagramy w TMC Studio Free',
       ],
-      "cta": "Wybierz plan"
+      cta: 'Zacznij za darmo',
     },
-    "library": {
-      "name": "Defensopedia Premium",
-      "tagline": "Ćwiczenia obronne i kolekcje",
-      "features": [
-        "Plany treningu bez limitu",
-        "TMC Studio Free"
+    library: {
+      name: 'Defensopedia Premium',
+      tagline: 'Cała biblioteka i plany bez limitu.',
+      features: [
+        'Wszystkie ćwiczenia i kolekcje Premium',
+        'Plany treningu bez limitu',
       ],
-      "cta": "Wybierz plan"
+      cta: 'Wybierz',
     },
-    "otherLibrary": {
-      "name": "Rondopedia Premium",
-      "tagline": "Ronda i kolekcje",
-      "features": [
-        "Plany treningu bez limitu",
-        "TMC Studio Free"
+    otherLibrary: {
+      name: 'Rondopedia Premium',
+      tagline: 'To samo dla rond.',
+      features: [
+        'Wszystkie ronda i kolekcje Premium',
+        'Plany treningu bez limitu',
       ],
-      "cta": "Wybierz plan"
+      cta: 'Wybierz',
     },
-    "pass": {
-      "name": "TMC Pass",
-      "tagline": "Trzy biblioteki i TMC Studio Pro",
-      "features": [
-        "Defensopedia Premium",
-        "Rondopedia Premium",
-        "Throwinpedia Premium",
-        "Jedna subskrypcja i jedna faktura"
+    pass: {
+      name: 'Tactics Made Clear Pass',
+      tagline: 'Trzy biblioteki i TMC Studio Pro w jednej subskrypcji.',
+      features: [
+        'Rondopedia, Throwinpedia i Defensopedia Premium',
+        'TMC Studio Pro na tmcstudio.app',
+        'Jedna faktura i jedna subskrypcja',
+        'Wszystko bez limitów',
       ],
-      "cta": "Wybierz plan"
+      cta: 'Wybierz',
     },
-    "faq": [
-      {
-        "question": "Co obejmuje Pass?",
-        "answer": "Premium daje dostęp do wybranej biblioteki. Pass otwiera wszystkie trzy biblioteki i TMC Studio Pro."
-      }
+    faq: [
+      { question: 'Co jest darmowe, a co Premium?', answer: 'Każde darmowe ćwiczenie jest kompletne: opis, diagram, kroki, punkty coachingowe i błędy. Premium to osobny zestaw ćwiczeń i kolekcji, nigdy wycięty kawałek darmowego ćwiczenia.' },
+      { question: 'Czy potrzebuję osobnego konta na każdej stronie?', answer: 'Nie. Jedno konto Tactics Made Clear działa w Rondopedii, Throwinpedii, Defensopedii i TMC Studio. Na każdej domenie logujesz się osobno, ale to to samo konto i ta sama subskrypcja.' },
+      { question: 'Co się dzieje po 7 darmowych dniach?', answer: 'Subskrypcja startuje w cenie podanej powyżej. Możesz zrezygnować przed końcem okresu próbnego i nic nie zapłacisz. Próba przysługuje raz na osobę i produkt.' },
+      { question: 'Czy mogę zmienić plan miesięczny na roczny?', answer: 'Tak, w portalu klienta Stripe z poziomu strony konta. Stripe rozlicza zmianę proporcjonalnie, więc płacisz tylko za wykorzystany okres.' },
+      { question: 'Czy Premium zastępuje TMC Studio Pro?', answer: 'Nie. Premium każdej biblioteki obejmuje tylko tę bibliotekę. Pass zawiera wszystkie trzy biblioteki i TMC Studio Pro, ale sam TMC Studio Pro nie odblokowuje bibliotek.' },
     ],
-    "backToLibrary": "Wróć do ćwiczeń obronnych"
+    backToLibrary: 'Wróć do ćwiczeń obronnych',
   },
   es: {
-    "metaTitle": "Defensopedia Premium · Ejercicios defensivos y planes de entrenamiento",
-    "metaDescription": "Acceso completo a ejercicios defensivos y planes de entrenamiento ilimitados.",
-    "title": "Ejercicios defensivos y planes de entrenamiento",
-    "body": "Acceso completo a ejercicios defensivos y planes de entrenamiento ilimitados.",
-    "eyebrow": "Planes",
-    "cycleLabel": "Ciclo de facturación",
-    "monthly": "Mensual",
-    "yearly": "Anual",
-    "yearlyHint": "Dos meses gratis: {percent}% más barato que pagando cada mes.",
-    "perMonth": "/ mes",
-    "perYear": "/ año",
-    "freePrice": "0 €",
-    "passBadge": "Mejor opción",
-    "libraryBadge": "Esta biblioteca",
-    "trialNote": "7 días gratis y después el precio de arriba. Cancela cuando quieras.",
-    "vatNote": "Los precios incluyen IVA. Los pagos con tarjeta los gestiona Stripe; puedes cancelar en el portal del cliente cuando quieras.",
-    "faqTitle": "Preguntas sobre los planes",
-    "free": {
-      "name": "Cuenta gratuita",
-      "tagline": "Consulta los ejercicios gratuitos, guárdalos e imprime fichas A4.",
-      "features": [
-        "Hasta tres planes de entrenamiento",
-        "TMC Studio Free"
+    metaTitle: 'Defensopedia Premium · Ejercicios defensivos y planes de entrenamiento',
+    metaDescription: 'Acceso completo a ejercicios defensivos y planes de entrenamiento ilimitados.',
+    title: 'Una biblioteca, o las tres y TMC Studio Pro.',
+    body: 'La cuenta gratuita guarda ejercicios, imprime fichas A4 y crea tres planes de entrenamiento. Premium abre todos los ejercicios defensivos y colecciones, sin límite de planes.',
+    eyebrow: 'Planes',
+    cycleLabel: 'Ciclo de facturación',
+    monthly: 'Mensual',
+    yearly: 'Anual',
+    yearlyHint: 'Dos meses gratis: {percent}% más barato que pagando cada mes.',
+    perMonth: '/ mes',
+    perYear: '/ año',
+    freePrice: '0 €',
+    passBadge: 'Mejor opción',
+    libraryBadge: 'Esta biblioteca',
+    trialNote: '7 días gratis y después el precio de arriba. Cancela cuando quieras.',
+    vatNote: 'Los precios incluyen IVA. Los pagos con tarjeta los gestiona Stripe; puedes cancelar en el portal del cliente cuando quieras.',
+    faqTitle: 'Preguntas sobre los planes',
+    free: {
+      name: 'Cuenta gratuita',
+      tagline: 'Herramientas para las sesiones que ya diriges.',
+      features: [
+        'Cada ejercicio gratuito completo, sin registro para leerlo',
+        'Guardar ejercicios e imprimir fichas A4',
+        'Hasta 3 planes de entrenamiento',
+        'Diagramas en TMC Studio Free',
       ],
-      "cta": "Elegir plan"
+      cta: 'Crear una cuenta gratis',
     },
-    "library": {
-      "name": "Defensopedia Premium",
-      "tagline": "Ejercicios defensivos y colecciones",
-      "features": [
-        "Planes de entrenamiento ilimitados",
-        "TMC Studio Free"
+    library: {
+      name: 'Defensopedia Premium',
+      tagline: 'Toda la biblioteca y planes sin límite.',
+      features: [
+        'Todos los ejercicios y colecciones Premium',
+        'Planes de entrenamiento sin límite',
       ],
-      "cta": "Elegir plan"
+      cta: 'Elegir',
     },
-    "otherLibrary": {
-      "name": "Rondopedia Premium",
-      "tagline": "Rondos y colecciones",
-      "features": [
-        "Planes de entrenamiento ilimitados",
-        "TMC Studio Free"
+    otherLibrary: {
+      name: 'Rondopedia Premium',
+      tagline: 'Lo mismo para los rondos.',
+      features: [
+        'Todos los rondos y colecciones Premium',
+        'Planes de entrenamiento sin límite',
       ],
-      "cta": "Elegir plan"
+      cta: 'Elegir',
     },
-    "pass": {
-      "name": "TMC Pass",
-      "tagline": "Tres bibliotecas y TMC Studio Pro",
-      "features": [
-        "Defensopedia Premium",
-        "Rondopedia Premium",
-        "Throwinpedia Premium",
-        "Una suscripción y una factura"
+    pass: {
+      name: 'Tactics Made Clear Pass',
+      tagline: 'Tres bibliotecas y TMC Studio Pro en una sola suscripción.',
+      features: [
+        'Rondopedia, Throwinpedia y Defensopedia Premium',
+        'TMC Studio Pro en tmcstudio.app',
+        'Una factura y una suscripción',
+        'Todo sin límites',
       ],
-      "cta": "Elegir plan"
+      cta: 'Elegir',
     },
-    "faq": [
-      {
-        "question": "¿Qué incluye el Pass?",
-        "answer": "Premium da acceso a una biblioteca. El Pass abre las tres bibliotecas y TMC Studio Pro."
-      }
+    faq: [
+      { question: '¿Qué es gratis y qué es Premium?', answer: 'Cada ejercicio gratuito está completo: descripción, diagrama, pasos, pautas y errores. Premium es un conjunto aparte de ejercicios y colecciones, nunca una versión recortada de un ejercicio gratuito.' },
+      { question: '¿Necesito una cuenta distinta en cada sitio?', answer: 'No. Una cuenta de Tactics Made Clear funciona en Rondopedia, Throwinpedia, Defensopedia y TMC Studio. Inicias sesión por separado en cada dominio, pero es la misma cuenta y la misma suscripción.' },
+      { question: '¿Qué pasa después de los 7 días gratis?', answer: 'La suscripción empieza al precio de arriba. Puedes cancelar antes de que acabe la prueba y no pagar nada. La prueba es una vez por persona y producto.' },
+      { question: '¿Puedo cambiar de mensual a anual?', answer: 'Sí, en el portal del cliente de Stripe desde tu página de cuenta. Stripe prorratea el cambio, así que solo pagas lo que usas.' },
+      { question: '¿Premium sustituye a TMC Studio Pro?', answer: 'No. El Premium de cada biblioteca cubre solo esa biblioteca. El Pass incluye las tres bibliotecas y TMC Studio Pro, pero TMC Studio Pro por sí solo no desbloquea las bibliotecas.' },
     ],
-    "backToLibrary": "Volver a los ejercicios defensivos"
+    backToLibrary: 'Volver a los ejercicios defensivos',
   },
 };

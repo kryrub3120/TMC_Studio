@@ -104,7 +104,10 @@ export function PricingPage({ site, language }: PricingPageProps) {
                 tagline: (site.library === 'defence'
                   ? { en: 'Throw-in routines and match plans', pl: 'Schematy autów i plany na mecz', es: 'Saques de banda y planes de partido' }
                   : { en: 'Defending drills and training plans', pl: 'Ćwiczenia obronne i plany treningu', es: 'Ejercicios defensivos y planes de entrenamiento' })[language],
-                features: ['TMC Studio Free'], cta: copy.library.cta,
+                features: (site.library === 'defence'
+                  ? { en: ['Every Premium throw-in routine', 'Match plans with no limit'], pl: ['Wszystkie schematy autów Premium', 'Plany na mecz bez limitu'], es: ['Todas las jugadas Premium', 'Planes de partido sin límite'] }
+                  : { en: ['Every Premium defending drill', 'Training plans with no limit'], pl: ['Wszystkie ćwiczenia obronne Premium', 'Plany treningu bez limitu'], es: ['Todos los ejercicios defensivos Premium', 'Planes de entrenamiento sin límite'] })[language],
+                cta: copy.library.cta,
               }}
               price={priceFor('library', 'monthly', language)}
               yearlyPrice={priceFor('library', 'yearly', language)}
