@@ -39,6 +39,7 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **Sklep bez wyłączonej sekcji newslettera** — usunięto nieaktywną sekcję ze strony głównej (#242).
 
 ### Fixed
+- **Biały pas pod tablicą na iPadzie (TMC Studio)** — miejsce, które iPad czasem zostawia pod stroną, ma teraz kolor tablicy, a w pokazie kolor murawy.
 - **Dolny pasek w Focusie na iPadzie (TMC Studio)** — po angielsku i hiszpańsku mieści się w jednym rzędzie na leżącym iPadzie i nie zasłania boiska.
 - **Lista kroków (TMC Studio)** — nowy krok jest zawsze widoczny w całości, razem z przyciskami kopii i usuwania.
 - **Wpis na blogu: zmiana języka i „Więcej o autorze”** — przełącznik prowadzi do tłumaczenia wpisu, a link o autorze do strony w sklepie, nie do nieistniejącego adresu.

@@ -93,6 +93,14 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     if (seek.current) seek.current.value = String(clock.current / renderer.current.timeline.duration);
   }, [flat]);
 
+  // iPadOS can leave the page shorter than the screen after typing: the grass goes on below it.
+  const grass = show.pitchSettings.primaryColor;
+  useEffect(() => {
+    const { style } = document.documentElement;
+    style.setProperty('--under-page', `color-mix(in srgb, ${grass} 93%, #061418)`);
+    return () => { style.removeProperty('--under-page'); };
+  }, [grass]);
+
   const latestPaint = useRef(paint);
   latestPaint.current = paint;
   useEffect(() => {
