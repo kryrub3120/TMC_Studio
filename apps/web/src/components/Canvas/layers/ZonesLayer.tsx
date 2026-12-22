@@ -22,6 +22,7 @@ export interface ZonesLayerProps {
   onDragEnd?: (id: string, newPos: { x: number; y: number }) => void;
   onDragStart?: (id: string, mouseX?: number, mouseY?: number) => boolean;
   onResize?: (id: string, pos: { x: number; y: number }, width: number, height: number) => void;
+  onUpdatePoints?: (id: string, points: number[]) => void;
 }
 
 export const ZonesLayer = memo<ZonesLayerProps>(({
@@ -35,6 +36,7 @@ export const ZonesLayer = memo<ZonesLayerProps>(({
   onDragEnd,
   onDragStart,
   onResize,
+  onUpdatePoints,
 }) => {
   if (!visible) return null;
   
@@ -53,6 +55,7 @@ export const ZonesLayer = memo<ZonesLayerProps>(({
           onDragEnd={isPlaying ? () => {} : (onDragEnd || (() => {}))}
           onDragStart={isPlaying ? () => false : (onDragStart || (() => false))}
           onResize={onResize}
+          onUpdatePoints={isPlaying ? undefined : onUpdatePoints}
         />
       ))}
     </Layer>

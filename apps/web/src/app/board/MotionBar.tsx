@@ -9,6 +9,7 @@ import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useUIStore } from '../../store/useUIStore';
+import { openCaptionEditor } from './captionEditor';
 
 export function MotionBar({ dismissTools }: { dismissTools: () => void }) {
   const { t } = useTranslation();
@@ -35,6 +36,8 @@ export function MotionBar({ dismissTools }: { dismissTools: () => void }) {
   const step = steps[index];
   const caption = isDefaultStepName(step?.name) ? '' : step.name;
   const [draft, setDraft] = useState<string | null>(null);
+  const captionInput = useRef<HTMLInputElement>(null);
+  const editCaption = () => openCaptionEditor(() => setDraft(caption), captionInput);
   const saveCaption = () => {
     if (draft !== null && draft.trim() !== caption) board.renameStep(index, draft.trim());
     setDraft(null);
@@ -56,7 +59,7 @@ export function MotionBar({ dismissTools }: { dismissTools: () => void }) {
     return (
       <form className="coach-pill coach-caption" data-testid="motion-caption-form"
         onSubmit={(e) => { e.preventDefault(); saveCaption(); }}>
-        <input autoFocus value={draft} maxLength={48} enterKeyHint="done" data-testid="motion-caption-input"
+        <input ref={captionInput} value={draft} maxLength={48} enterKeyHint="done" data-testid="motion-caption-input"
           aria-label={t('motionBar.caption')} placeholder={t('motionBar.captionHint')}
           onChange={(e) => setDraft(e.target.value)} onBlur={saveCaption}
           onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') setDraft(null); }} />
@@ -99,7 +102,7 @@ export function MotionBar({ dismissTools }: { dismissTools: () => void }) {
         disabled={players.length < 2} onClick={stopAnd(toggleOutline)}>
         {t('motionBar.outline')}
       </button>
-      <button type="button" data-testid="motion-caption" aria-pressed={caption !== ''} onClick={stopAnd(() => setDraft(caption))}>
+      <button type="button" data-testid="motion-caption" aria-pressed={caption !== ''} onClick={stopAnd(editCaption)}>
         {t('motionBar.caption')}
       </button>
     </div>

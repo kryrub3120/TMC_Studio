@@ -36,7 +36,8 @@ test("player More menu edits name and number without board shortcuts", async ({
   await tools
     .getByRole("button", { name: "Więcej", exact: true })
     .tap({ timeout: 3000 });
-  const number = tools.locator('input[name="number"]');
+  const number = tools.getByTestId("touch-number-value");
+  const plus = tools.getByTestId("touch-number-plus");
   const name = tools.locator('input[name="label"]');
   await expect(tools).toHaveAccessibleName("Narzędzia zawodnika");
   await expect(
@@ -46,7 +47,7 @@ test("player More menu edits name and number without board shortcuts", async ({
     tools.getByRole("button", { name: "Powiększ zawodnika" }),
   ).toBeVisible();
   await expect(number).toBeVisible();
-  await expect(number).toHaveAttribute("inputmode", "numeric");
+  await expect(number).toHaveText("–");
   await expect(name).toBeVisible();
 
   // Every letter below is also a board shortcut: n adds a step, a/t/b/z/p
@@ -66,10 +67,10 @@ test("player More menu edits name and number without board shortcuts", async ({
   await expect(name).toHaveValue(typed.slice(0, -1));
   await expect(board).toHaveAttribute("data-element-count", "1");
 
-  await number.tap();
-  await number.selectText();
-  await number.pressSequentially("10", { delay: 10 });
-  await expect(number).toHaveValue("10");
+  for (let i = 0; i < 11; i += 1) await plus.tap({ timeout: 3000 });
+  await expect(number).toHaveText("11");
+  await tools.getByTestId("touch-number-minus").tap();
+  await expect(number).toHaveText("10");
   await expect(board).toHaveAttribute("data-element-count", "1");
   await expect(board).toHaveAttribute("data-step-count", "1");
 
@@ -85,7 +86,7 @@ test("player More menu edits name and number without board shortcuts", async ({
   await expect(tools.locator('input[name="label"]')).toHaveValue(
     typed.slice(0, -1),
   );
-  await expect(tools.locator('input[name="number"]')).toHaveValue("10");
+  await expect(tools.getByTestId("touch-number-value")).toHaveText("10");
   await name.press("Escape");
   await expect(tools).toHaveCount(0);
 });

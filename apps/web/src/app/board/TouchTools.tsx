@@ -3,6 +3,11 @@ import { FieldIcon, type FieldIconName } from "./FieldIcons";
 import { PlayerTransform } from "./PlayerTransform";
 import { TouchInk } from "./TouchInk";
 import { TouchArrowPreview } from "./TouchArrowPreview";
+import {
+  PlayerNumberStepper,
+  clampPlayerNumber,
+  stepPlayerNumber,
+} from "./PlayerNumberStepper";
 import { useRef, useState } from "react";
 import { useTranslation } from "@tmc/ui";
 import type {
@@ -186,6 +191,11 @@ export function TouchTools({
   const [transform, setTransform] = useState(false);
   const [arrow, setArrow] = useState<ArrowType | "curve">();
   const [end, setEnd] = useState<Position>();
+  const [number, setNumber] = useState<number | null>(() =>
+    typeof player?.number === "number" && Number.isFinite(player.number)
+      ? clampPlayerNumber(player.number)
+      : null,
+  );
   const pointer = useRef<number | null>(null);
   const board = useBoardStore.getState();
   const orientation = useBoardStore((s) => s.document.playerOrientationSettings);
@@ -394,13 +404,13 @@ export function TouchTools({
             {visionLabels[showingVision ? 1 : 0]}
           </button>
           <form
-            className="flex w-full items-center gap-1"
+            className="flex w-full flex-col gap-1"
             onSubmit={(e) => {
               e.preventDefault();
               const data = new FormData(e.currentTarget);
               const label = String(data.get("label")).trim();
               board.updateSelectedElement({
-                number: data.get("number") ? Number(data.get("number")) : null,
+                number,
                 label,
                 showLabel: !!label,
                 ...((
@@ -414,41 +424,40 @@ export function TouchTools({
               setMore(false);
             }}
           >
-            <input
-              aria-label={l[16]}
-              className="h-11 w-14 rounded-xl text-center text-base text-black"
-              type="number"
-              name="number"
-              inputMode="numeric"
-              enterKeyHint="done"
-              min="0"
-              max="99"
-              defaultValue={player.number ?? ""}
-            />
-            <input
-              aria-label={l[17]}
-              placeholder={l[17]}
-              className="h-11 min-w-0 flex-1 rounded-xl px-2 text-base text-black"
-              name="label"
-              maxLength={24}
-              defaultValue={player.label}
-            />
-            <input
-              aria-label={l[19]}
-              className="h-11 w-11"
-              type="color"
-              onChange={(e) => {
-                e.target.dataset.changed = "true";
-              }}
-              name="color"
-              defaultValue={player.color ?? "#2563eb"}
-            />
-            <button
-              className="min-h-11 rounded-xl bg-emerald-300 px-2 font-semibold text-slate-950"
-              type="submit"
-            >
-              {l[18]}
-            </button>
+            <div className="flex w-full items-center gap-1">
+              <PlayerNumberStepper
+                value={number}
+                onStep={(delta) =>
+                  setNumber((current) => stepPlayerNumber(current, delta))
+                }
+              />
+              <input
+                aria-label={l[17]}
+                placeholder={l[17]}
+                className="h-11 min-w-0 flex-1 rounded-xl px-2 text-base text-black"
+                name="label"
+                maxLength={24}
+                defaultValue={player.label}
+              />
+            </div>
+            <div className="flex w-full items-center gap-1">
+              <input
+                aria-label={l[19]}
+                className="h-11 w-11"
+                type="color"
+                onChange={(e) => {
+                  e.target.dataset.changed = "true";
+                }}
+                name="color"
+                defaultValue={player.color ?? "#2563eb"}
+              />
+              <button
+                className="min-h-11 flex-1 rounded-xl bg-emerald-300 px-2 font-semibold text-slate-950"
+                type="submit"
+              >
+                {l[18]}
+              </button>
+            </div>
           </form>
           {button(l[7], () => setMore(false))}
         </>

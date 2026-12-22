@@ -127,13 +127,18 @@ function getTeamColors(
   isPrintMode?: boolean
 ): TeamColors {
   const settings = teamSettings ?? DEFAULT_TEAM_SETTINGS;
-  // Fallback chain for documents whose teamSettings predate team3/team4.
-  const teamSetting = settings[team] ?? DEFAULT_TEAM_SETTINGS[team] ?? DEFAULT_TEAM_SETTINGS.home;
+  // Fallback chain for documents whose teamSettings predate team3/team4 or
+  // whose stored team entry is missing one of the newer color fields.
+  const fallback = DEFAULT_TEAM_SETTINGS[team] ?? DEFAULT_TEAM_SETTINGS.home;
+  const teamSetting = settings[team] ?? fallback;
+  const goalkeeperColor = teamSetting.goalkeeperColor ?? fallback.goalkeeperColor ?? DEFAULT_GK_COLOR;
+  const primaryColor = teamSetting.primaryColor ?? fallback.primaryColor;
+  const secondaryColor = teamSetting.secondaryColor ?? fallback.secondaryColor;
 
   // Priority: GK > player.color > team primary
   let primaryHex = isGoalkeeper
-    ? (teamSetting.goalkeeperColor ?? DEFAULT_GK_COLOR)
-    : (playerColorOverride ?? teamSetting.primaryColor);
+    ? goalkeeperColor
+    : (playerColorOverride ?? primaryColor);
 
   primaryHex = sanitizeForPrint(primaryHex, isPrintMode ?? false);
 
@@ -143,7 +148,7 @@ function getTeamColors(
     // Prefer the team's chosen secondary color, but fall back to auto
     // black/white when it wouldn't be readable against the fill color
     // (e.g. green team + white text).
-    text: resolveReadableTextColor(primaryHex, teamSetting.secondaryColor),
+    text: resolveReadableTextColor(primaryHex, secondaryColor),
   };
 }
 

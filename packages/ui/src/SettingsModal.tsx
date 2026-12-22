@@ -152,7 +152,7 @@ interface SettingsModalProps {
   /** For future use: inline editing of squad players */
   onUpdateSquadPlayer?: (id: string, updates: Partial<Omit<SquadPlayer, 'id'>>) => void;
   onSetSquadVisible?: (visible: boolean) => void;
-  lineupPresets?: Array<LineupPreset | null>;
+  lineupPresets?: Array<LineupPreset | null> | null;
   onSaveLineupPreset?: (slot: number, team: Team, name?: string) => boolean;
   onApplyLineupPreset?: (slot: number) => boolean;
   onEditLineupPreset?: (slot: number) => boolean;
@@ -295,15 +295,16 @@ export function SettingsModal({
   const selectedTeamCount = squad.filter((player) => player.team === squadTeam).length;
   const selectedTeamLimit = isPro ? PREMIUM_SQUAD_PER_TEAM_LIMIT : FREE_SQUAD_LIMIT;
   const canAddToSelectedTeam = squad.length < squadLimit && selectedTeamCount < selectedTeamLimit;
-  const savedLineups = lineupPresets
+  const lineupList = lineupPresets ?? [];
+  const savedLineups = lineupList
     .map((preset, slot) => ({ preset, slot }))
-    .filter((entry): entry is { preset: LineupPreset; slot: number } => entry.preset !== null);
+    .filter((entry): entry is { preset: LineupPreset; slot: number } => entry.preset != null);
 
   const saveNewLineup = () => {
     const name = lineupName.trim();
     if (!name || savedLineups.length >= 50) return;
-    const emptySlot = lineupPresets.findIndex((preset) => preset === null);
-    const slot = emptySlot >= 0 ? emptySlot : lineupPresets.length;
+    const emptySlot = lineupList.findIndex((preset) => preset === null);
+    const slot = emptySlot >= 0 ? emptySlot : lineupList.length;
     if (onSaveLineupPreset?.(slot, lineupTeam, name)) setLineupName('');
   };
 
@@ -1500,7 +1501,8 @@ export function SettingsModal({
                       squad.map((player) => {
                         const settings = teamSettings?.[player.team] ?? DEFAULT_TEAM_SETTINGS[player.team] ?? DEFAULT_TEAM_SETTINGS.home;
                         const teamLabel = settings.name || t(`teamsPanel.${player.team === 'home' ? 'team1' : player.team === 'away' ? 'team2' : player.team}`);
-                        const playerColor = player.isGoalkeeper
+                        const isGoalkeeper = player.isGoalkeeper ?? player.number === 1;
+                        const playerColor = isGoalkeeper
                           ? settings.goalkeeperColor ?? DEFAULT_TEAM_SETTINGS[player.team]?.goalkeeperColor ?? settings.primaryColor
                           : settings.primaryColor;
                         return (
@@ -1557,7 +1559,7 @@ export function SettingsModal({
                                 <label className="flex items-center gap-1 text-[10px] font-semibold text-accent">
                                   <input
                                     type="checkbox"
-                                    checked={player.isGoalkeeper ?? false}
+                                    checked={isGoalkeeper}
                                     onChange={(event) => onUpdateSquadPlayer(player.id, { isGoalkeeper: event.target.checked })}
                                   />
                                   GK
@@ -1566,7 +1568,7 @@ export function SettingsModal({
                             ) : (
                               <>
                                 <span className="text-sm text-text flex-1 truncate">{player.name}</span>
-                                {player.isGoalkeeper && <span className="text-[10px] font-semibold text-accent">GK</span>}
+                                {isGoalkeeper && <span className="text-[10px] font-semibold text-accent">GK</span>}
                                 <span className="text-[10px] text-muted uppercase">{teamLabel}</span>
                               </>
                             )}

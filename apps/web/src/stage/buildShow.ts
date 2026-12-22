@@ -22,6 +22,8 @@ export interface LayerVisibility {
   arrows: boolean;
   zones: boolean;
   labels: boolean;
+  drawings?: boolean;
+  equipment?: boolean;
 }
 
 function isVisible(element: BoardElement, layers: LayerVisibility): boolean {
@@ -30,6 +32,8 @@ function isVisible(element: BoardElement, layers: LayerVisibility): boolean {
     if (element.team === 'away') return layers.awayPlayers;
     return layers.homePlayers || layers.awayPlayers;
   }
+  if (element.type === 'drawing') return layers.drawings !== false;
+  if (element.type === 'equipment') return layers.equipment !== false;
   if (isBallElement(element)) return layers.ball;
   if (isArrowElement(element)) return layers.arrows;
   if (isZoneElement(element)) return layers.zones;
