@@ -69,7 +69,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
       >
         {/* Drag handle */}
         <div
-          className="flex justify-center py-3 cursor-grab active:cursor-grabbing touch-none"
+          className="flex items-center justify-center py-3 cursor-grab active:cursor-grabbing touch-none [@media(pointer:coarse)]:min-h-11"
           onTouchStart={handleDragStart}
           onTouchMove={handleDragMove}
         >
@@ -80,7 +80,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
         <div className="flex justify-end px-4 pb-2 -mt-2">
           <button
             onClick={onClose}
-            className="p-1 rounded hover:bg-surface2 text-muted hover:text-text transition-colors duration-fast"
+            className="p-1 rounded hover:bg-surface2 text-muted hover:text-text transition-colors duration-fast flex items-center justify-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             aria-label={t('bottomSheet.closeInspector')}
             title={t('bottomSheet.close')}
           >
