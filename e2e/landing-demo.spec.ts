@@ -17,9 +17,9 @@ test.describe('landing films and keyboard demo', () => {
     await page.waitForTimeout(500);
     expect(await paused(page)).toBe(true);
 
-    await films(page).getByRole('button', { name: 'Rondo', exact: true }).click();
-    await expect(films(page)).toHaveAttribute('data-film', 'rondo');
-    await expect(films(page).locator('video')).toHaveAttribute('src', '/landing/show-rondo-pl.mp4');
+    await films(page).getByRole('button', { name: 'Mecz', exact: true }).click();
+    await expect(films(page)).toHaveAttribute('data-film', 'match');
+    await expect(films(page).locator('video')).toHaveAttribute('src', '/landing/show-match-pl.mp4');
   });
 
   test('every picture and film on the page exists', async ({ page, request }) => {
@@ -44,7 +44,7 @@ test.describe('landing films and keyboard demo', () => {
   test('reduced motion: nothing plays until asked', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/es/');
-    await expect(films(page).locator('video')).toHaveAttribute('src', /show-match-es/);
+    await expect(films(page).locator('video')).toHaveAttribute('src', /show-rondo-es/);
     await page.waitForTimeout(500);
     expect(await paused(page)).toBe(true);
     await films(page).getByRole('button', { name: /^Reproducir/ }).click();

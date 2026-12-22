@@ -1,12 +1,12 @@
-/** The 2.5D show at the top of the page: a match, a rondo and a throw-in. */
+/** The 2.5D show at the top of the page: a rondo, a throw-in and a match. */
 import { useState } from 'react';
 import { useTranslation } from '@tmc/ui';
 import { Film } from './Film';
 
 const FILMS = [
-  { id: 'match', tab: 'landing.hero.filmMatch', alt: 'landing.hero.altMatch' },
   { id: 'rondo', tab: 'landing.hero.filmRondo', alt: 'landing.hero.altRondo' },
   { id: 'throwin', tab: 'landing.hero.filmThrowin', alt: 'landing.hero.altThrowin' },
+  { id: 'match', tab: 'landing.hero.filmMatch', alt: 'landing.hero.altMatch' },
 ] as const;
 
 export function HeroFilms() {
