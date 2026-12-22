@@ -96,8 +96,8 @@ export function applyElementDrag(
 }
 
 /**
- * The team runs to a new formation: every player gets the place that keeps the
- * runs short, the goalkeeper stays in goal and a ball at their feet goes along.
+ * A standard numbered XI keeps its tactical roles across steps. Custom squads
+ * take the nearest places, keeping the goalkeeper and the ball with their player.
  * Places without a player get a new one; players without a place stay put.
  */
 export function runToFormation(
@@ -116,13 +116,24 @@ export function runToFormation(
   const isKeeper = (player: PlayerElement) => player.isGoalkeeper !== undefined ? player.isGoalkeeper : player.number === 1;
   const places = new Map<string, Position>();
   const missing: PlayerElement[] = [];
-  for (const keeper of [true, false]) {
-    const group = players.filter((p) => isKeeper(p) === keeper);
-    const targets = formation.filter((p) => isKeeper(p) === keeper);
-    const assigned = assignToTargets(group.map((p) => ({ id: p.id, position: start(p) })), targets.map((p) => p.position));
-    assigned.forEach((place, id) => places.set(id, place));
-    const taken = [...assigned.values()];
-    missing.push(...targets.filter(({ position }) => !taken.some((p) => p.x === position.x && p.y === position.y)));
+  // Older starting XIs did not flag the keeper. Accept a unique #1 in that case,
+  // but never move an explicitly marked keeper into the field by shirt number.
+  const byNumber = new Map(formation.map(target => [target.number, target]));
+  const standardXI = players.length === 11 && formation.length === 11 &&
+    new Set(players.map(player => player.number)).size === 11 &&
+    players.every(p => p.number != null && byNumber.has(p.number) &&
+      (!isKeeper(p) || byNumber.get(p.number)?.isGoalkeeper));
+  if (standardXI) {
+    for (const player of players) places.set(player.id, byNumber.get(player.number)!.position);
+  } else {
+    for (const keeper of [true, false]) {
+      const group = players.filter((p) => isKeeper(p) === keeper);
+      const targets = formation.filter((p) => isKeeper(p) === keeper);
+      const assigned = assignToTargets(group.map((p) => ({ id: p.id, position: start(p) })), targets.map((p) => p.position));
+      assigned.forEach((place, id) => places.set(id, place));
+      const taken = [...assigned.values()];
+      missing.push(...targets.filter(({ position }) => !taken.some((p) => p.x === position.x && p.y === position.y)));
+    }
   }
 
   const moved = elements.map((element) => {

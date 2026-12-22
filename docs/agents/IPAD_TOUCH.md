@@ -7,10 +7,25 @@ Trener ma ustawić dwóch zawodników, piłkę, podanie i ruch, poprawić kierun
 Przy starcie z głównym wskaźnikiem dotykowym i oknem co najmniej 700 × 550 px tablica otwiera się w Focus. Odblokowanie działa do przeładowania strony. Obrót ekranu zachowuje wybór trenera.
 
 - Znak zapytania u góry po lewej otwiera ściągę gestów. Na dole są Cofnij i Ponów.
-- Stuknij „Skład · Formacje” albo przeciągnij ten przycisk w górę. Wybierz drużynę, zawodnika z kadry lub zapisanego ustawienia i miejsce na boisku. Całe ustawienie lub formacja zastępuje zawodników wybranej drużyny po potwierdzeniu. Blokada zawodnika chroni przed taką zamianą.
+- Stuknij „Skład · Formacje” albo przeciągnij ten przycisk w górę. Wybierz drużynę, zawodnika z kadry lub zapisanego ustawienia i miejsce na boisku. Zapisany skład lub formacja w pierwszym kroku zastępuje istniejących zawodników drużyny po potwierdzeniu. W kolejnych krokach szybka animacja przemieszcza zawodników do nowego ustawienia. Blokada zawodnika chroni przed taką zamianą.
 - „Wyczyść tablicę” na dole panelu wymaga potwierdzenia. Usuwa odblokowane elementy bieżącego kroku. Sprawdź Cofnij, Ponów i zachowanie innych kroków.
 - Stuknij kreskę również podczas rysowania, użyj czerwonego kosza i cofnij. Sprawdź cienką linię i marker.
 - Stuknij dwa razy zawodnika z wachlarzem, wybierz „Więcej”, potem „Ukryj wizję”. Sprawdź po zapisie i ponownym otwarciu.
+
+## Kontrola numerów w formacjach
+
+Strony odczytujemy z perspektywy drużyny atakującej. W poziomie prawy obrońca czerwonych jest na dole, a niebieskich u góry. Sprawdź też pion i przejście do innej formacji w drugim kroku.
+
+| Ustawienie | Obrona | Pomoc | Atak |
+| --- | --- | --- | --- |
+| 4-4-2 na starcie i w menu | 3 4 5 2 | 11 8 6 7 | 9 10 |
+| 4-3-3 | 3 4 5 2 | 8 6 10 | 11 9 7 |
+| 4-4-2 romb | 3 4 5 2 | 6 za parą 8 i 7, przed nimi 10 | 9 11 |
+| 4-2-3-1 | 3 4 5 2 | 8 6 za trójką 11 10 7 | 9 |
+| 3-5-2 | 4 6 5 | 3 8 10 7 2 | 9 11 |
+| 5-3-2 | 3 4 6 5 2 | 8 10 7 | 9 11 |
+
+Bramkarz nosi 1. Przy animacji pełnej jedenastki o unikalnych numerach 1–11 pozycje wynikają z numerów. Przy innych numerach lub inaczej oznaczonym bramkarzu pozostaje dopasowanie według odległości. Wczytanie projektu zachowuje jego numery.
 
 ## Audyt i pierwszy prototyp
 

@@ -8,7 +8,9 @@ export type { PitchProps, PitchGoal } from './Pitch.js';
 export { PlayerNode, FACING_NODE, playerColors } from './PlayerNode.js';
 export type { PlayerNodeProps, TeamColors } from './PlayerNode.js';
 
-export { BallNode } from './BallNode.js';
+export { BallNode, BALL_ART_NODE, ballRimWidth } from './BallNode.js';
+export { drawBall } from './drawBall.js';
+export type { BallLook } from './drawBall.js';
 export type { BallNodeProps } from './BallNode.js';
 
 export { SelectionBox, isPointInSelectionBox } from './SelectionBox.js';

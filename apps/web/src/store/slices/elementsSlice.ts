@@ -42,6 +42,7 @@ import {
   isTextElement,
   standingDirection,
 } from '@tmc/core';
+import { withoutGroupMembers } from './groupsSlice';
 import type { AppState } from '../types';
 import { formations, getFormationById, getAbsolutePositions } from '@tmc/presets';
 import { SHARED_COLORS } from '@tmc/ui';
@@ -766,9 +767,7 @@ export const createElementsSlice: StateCreator<
     const removed = new Set(selectedIds);
     set((state) => ({
       elements: removeElementsByIds(state.elements, selectedIds),
-      groups: state.groups.map((group) => ({
-        ...group, memberIds: group.memberIds.filter((id) => !removed.has(id)),
-      })).filter((group) => group.memberIds.length > 0),
+      groups: withoutGroupMembers(state.groups, removed),
       selectedIds: [],
     }));
     
@@ -1223,6 +1222,9 @@ export const createElementsSlice: StateCreator<
 
     set({
       elements: [...filteredElements, ...newPlayers],
+      groups: withoutGroupMembers(get().groups, new Set(
+        elements.filter(el => isPlayerElement(el) && el.team === team).map(el => el.id),
+      )),
       selectedIds: newPlayers.map((p: BoardElement) => p.id),
     });
     

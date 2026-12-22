@@ -1,6 +1,6 @@
-import { armShape, DEFAULT_TEAM_SETTINGS, resolveReadableTextColor } from '@tmc/core';
+import { armShape, ballArt, DEFAULT_BALL_DEFAULTS, DEFAULT_TEAM_SETTINGS, resolveReadableTextColor } from '@tmc/core';
 import type { BoardSvgOptions } from './index.js';
-import type { ArrowElement, ArrowHead, PlayerElement, PlayerOrientationSettings, Position, TeamSettings } from '@tmc/core';
+import type { ArrowElement, ArrowHead, BallElement, PlayerElement, PlayerOrientationSettings, Position, TeamSettings } from '@tmc/core';
 import { escapeXml, finite, paint } from './svg.js';
 
 function centeredText(label: string, x: number, y: number, size: number, color: string): string {
@@ -27,6 +27,21 @@ function renderArms(radius: number, facing: number, shape: PlayerElement['shape'
     return `<polygon points="${points}"/><circle cx="${f(hand.x)}" cy="${f(hand.y)}" r="${f(radius * .19)}" fill="#ffffff"/>`;
   });
   return `<g transform="rotate(${f(facing - 90)})" fill="${fill}" stroke="${stroke}" stroke-width="${f(Math.max(1.5, radius * .11))}" stroke-linejoin="round">${arms.join('')}</g>`;
+}
+
+/** The same football as in the editor, without its light and shade. */
+export function renderBall(ball: BallElement, economy = false): string {
+  const defaults = DEFAULT_BALL_DEFAULTS;
+  const radius = finite(ball.radius, defaults.radius);
+  const fill = economy ? '#ffffff' : paint(ball.color, defaults.color);
+  const ink = economy ? '#525252' : paint(ball.strokeColor, defaults.strokeColor);
+  const line = (points: number[]) => points.map((value) => Math.round(value * radius * 10) / 10).join(' ');
+  const { patches, seams } = ballArt();
+  return `<g transform="translate(${finite(ball.position.x)} ${finite(ball.position.y)})">`
+    + `<circle r="${radius}" fill="${fill}"/>`
+    + `<path d="${patches.map((points) => `M${line(points)}Z`).join('')}" fill="${ink}"/>`
+    + `<path d="${seams.map((points) => `M${line(points)}`).join('')}" fill="none" stroke="${ink}" stroke-width="${f(radius * .06)}"/>`
+    + `<circle r="${radius}" fill="none" stroke="${ink}" stroke-width="${finite(ball.strokeWidth, defaults.strokeWidth) / 2}"/></g>`;
 }
 
 export function renderPlayer(

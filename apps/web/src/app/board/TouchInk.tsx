@@ -74,10 +74,14 @@ export function TouchInk({ pan, scale, width, height, close, selectInkAt }: Prop
   function activate(action: () => void): React.ButtonHTMLAttributes<HTMLButtonElement> {
     return {
       onPointerDown(e) {
-        toolbarTap.current = e.isPrimary && e.pointerType !== "mouse" && !stroke.current
+        // A second finger must not steal or cancel the first button press.
+        if (!e.isPrimary) return;
+        toolbarTap.current = e.pointerType !== "mouse" && !stroke.current
           ? e.pointerId : undefined;
       },
-      onPointerCancel() { toolbarTap.current = undefined; },
+      onPointerCancel(e) {
+        if (toolbarTap.current === e.pointerId) toolbarTap.current = undefined;
+      },
       onPointerUp(e) {
         if (toolbarTap.current !== e.pointerId || stroke.current) return;
         const box = e.currentTarget.getBoundingClientRect();

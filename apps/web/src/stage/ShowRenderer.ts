@@ -4,9 +4,10 @@
  * depends only on the time, never on the frame before.
  */
 
-import { pitchGoals, playerColors, type PitchGoal, type TeamColors } from '@tmc/board';
+import { ballRimWidth, drawBall, pitchGoals, playerColors, type PitchGoal, type TeamColors } from '@tmc/board';
 import {
   armShape,
+  ballSpin,
   hasPosition,
   isArrowElement,
   isBallElement,
@@ -16,6 +17,7 @@ import {
   isTextElement,
   isZoneElement,
   type BallElement,
+  type BallSpin,
   type BoardElement,
   type PitchConfig,
   type PitchSettings,
@@ -201,9 +203,11 @@ export class ShowRenderer {
         if (this.seesVision(player)) vision.push(() => this.drawVision(ctx, player, place, facing, actor.colors!, alpha));
         standing.push({ y: at.y, draw: () => this.drawPlayer(ctx, player, at, facing, actor.colors!, alpha) });
       } else if (isBallElement(element) && element.variant !== 'cluster') {
+        const ball = actor.reshapes ? interpolateLook(element, next, progress) : element;
         const lift = this.ballLift(actor, progress);
+        const spin = this.ballRoll(element, next, place);
         // The ball belongs in front of the player who has it.
-        standing.push({ y: at.y + 3 * at.scale, draw: () => this.drawBall(ctx, element, place, lift, moved.opacity) });
+        standing.push({ y: at.y + 3 * at.scale, draw: () => this.drawBall(ctx, ball, place, lift, moved.opacity, spin) });
       } else {
         const look = actor.reshapes ? interpolateLook(element, next, progress) : element;
         const draw = () => this.drawSprite(ctx, element, look, at, moved.opacity);
@@ -597,7 +601,7 @@ export class ShowRenderer {
     return Math.sin(Math.PI * pass.flight(progress)) * Math.min(85, pass.length * 0.17);
   }
 
-  private drawBall(ctx: CanvasRenderingContext2D, ball: BallElement, place: Position, lift: number, alpha: number): void {
+  private drawBall(ctx: CanvasRenderingContext2D, ball: BallElement, place: Position, lift: number, alpha: number, spin: BallSpin | null): void {
     const ground = this.camera.project(place.x, place.y);
     const air = this.camera.project(place.x, place.y, lift);
     const radius = Math.max((ball.radius ?? BALL_RADIUS) * 0.82 * ground.scale * (1 + lift / 260), 4.5);
@@ -609,28 +613,24 @@ export class ShowRenderer {
     ctx.ellipse(ground.x + radius * 0.2, ground.y + radius * 0.15, radius, radius * this.camera.squash, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = alpha;
-    const dark = ball.strokeColor ?? '#1a1a1a';
-    ctx.fillStyle = ball.color ?? '#ffffff';
-    ctx.strokeStyle = dark;
-    ctx.lineWidth = Math.max(1.2, radius * 0.16);
-    ctx.beginPath();
-    ctx.arc(air.x, y, radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    // The ball rolls: its spots turn with the distance.
-    const roll = (place.x + place.y) / 26;
-    ctx.beginPath();
-    for (let i = 0; i < 5; i += 1) {
-      const a = roll + (i * Math.PI * 2) / 5;
-      const x = air.x + Math.cos(a) * radius * 0.42;
-      const dy = y + Math.sin(a) * radius * 0.42;
-      if (i === 0) ctx.moveTo(x, dy);
-      else ctx.lineTo(x, dy);
-    }
-    ctx.closePath();
-    ctx.fillStyle = dark;
-    ctx.fill();
+    const size = ball.radius ?? BALL_RADIUS;
+    drawBall(ctx, air.x, y, radius, {
+      fill: ball.color ?? '#ffffff',
+      ink: ball.strokeColor ?? '#1a1a1a',
+      rim: ball.strokeColor ?? '#1a1a1a',
+      rimWidth: Math.max(1, (ballRimWidth(ball) * radius) / size),
+      spin,
+    });
     ctx.restore();
+  }
+
+  /** The way the ball rolls, as the camera sees it. */
+  private ballRoll(ball: BallElement, next: BoardElement[] | null, place: Position): BallSpin | null {
+    const arrival = next?.find((e) => e.id === ball.id);
+    const spin = arrival && isBallElement(arrival) ? ballSpin(ball.position, arrival.position, place) : null;
+    if (!spin) return null;
+    const seen = this.camera.look(spin.x, spin.y);
+    return { x: seen.right, y: -seen.away, turn: spin.turn };
   }
 
   private drawSprite(ctx: CanvasRenderingContext2D, element: BoardElement, look: BoardElement, at: ScreenPoint, alpha: number): void {
