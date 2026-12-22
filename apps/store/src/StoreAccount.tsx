@@ -56,9 +56,9 @@ function StoreAccountDetails({ site, language }: SitePageProps) {
     ['active', 'trialing', 'past_due'].includes(status)
     && (!current_period_end || Date.parse(current_period_end) > Date.now() - 3 * 24 * 60 * 60 * 1000));
   const pass = active.some(({ product }) => product === 'pass');
-  const libraryPlan = (sku?: 'rondo_premium' | 'throwin_premium') => {
+  const libraryPlan = (sku: 'rondo_premium' | 'throwin_premium' | 'defence_premium') => {
     if (pass) return 'TMC Pass';
-    return sku && active.some(({ product }) => product === sku) ? 'Premium' : 'Free';
+    return active.some(({ product }) => product === sku) ? 'Premium' : 'Free';
   };
   const premiumPath = pathForRoute(language, { name: 'premium' });
   const tools = [
@@ -69,8 +69,8 @@ function StoreAccountDetails({ site, language }: SitePageProps) {
     { name: 'TMC Studio', color: 'bg-[var(--studio-dark-bg)]',
       plan: data ? ({ free: 'Free', pro: 'Pro', team: 'Team' })[data.studioTier] : 'Free',
       href: studioUrl(language), action: 'TMC Studio' },
-    { name: 'Defensopedia', color: 'bg-[#7a3ff2]', plan: libraryPlan(),
-      href: pathForRoute(language, { name: 'pass' }), action: 'TMC Pass' },
+    { name: 'Defensopedia', color: 'bg-[#7a3ff2]', plan: libraryPlan('defence_premium'),
+      href: 'https://defensopedia.com' + premiumPath, action: copy.seePremium },
   ];
 
   return <div className="mt-5 grid gap-5 md:grid-cols-[minmax(10rem,15rem)_1fr]">

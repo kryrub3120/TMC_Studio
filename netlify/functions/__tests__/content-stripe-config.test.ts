@@ -39,11 +39,13 @@ describe('content Stripe prices', () => {
   it.each([
     ['test', CONTENT_PRICE_DETAILS_TEST],
     ['live', CONTENT_PRICE_DETAILS_LIVE],
-  ])('%s set covers every product in both cycles', (_mode, details) => {
+  ])('%s set covers both cycles for released products', (mode, details) => {
     const pairs = new Set(Object.values(details).map((d) => `${d.product}/${d.cycle}`));
     for (const product of CONTENT_PRODUCTS) {
-      expect(pairs.has(`${product}/monthly`)).toBe(true);
-      expect(pairs.has(`${product}/yearly`)).toBe(true);
+      // Defence is staged in Sandbox until its live prices are approved.
+      const released = mode === 'test' || product !== 'defence_premium';
+      expect(pairs.has(`${product}/monthly`)).toBe(released);
+      expect(pairs.has(`${product}/yearly`)).toBe(released);
     }
   });
 

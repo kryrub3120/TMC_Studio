@@ -105,7 +105,7 @@ export interface CanvasAdapterProps {
   
   // ALT+Drag rotation
   onOrientationPreview: (id: string, orientation: number) => void;
-  onOrientationCommit: (id: string, orientation: number) => void;
+  onOrientationCommit: (id: string, orientation: number, gesture: number[]) => void;
   
   /** Elements of the step playback is moving to; null on the last step. */
   nextStepElements: BoardElement[] | null;

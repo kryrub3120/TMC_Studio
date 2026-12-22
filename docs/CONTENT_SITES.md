@@ -24,7 +24,22 @@ the live sites. Its own site still works, so it can be built and checked before 
 5. Add the build hook as the GitHub secret `NETLIFY_BUILD_HOOK_DEFENSO`.
 6. Verify `published: true` in `libraries.ts` and check the production smoke, Premium guard and Lighthouse results.
 
-Defensopedia has no Premium product of its own yet. Premium drills open with the Tactics Made Clear Pass.
+### Standalone Defensopedia Premium
+
+Keep the Pass active. Standalone access covers only defence drills and collections.
+Stripe Sandbox product `prod_VqyKVhI9qsuARv` mirrors the other libraries at PLN 19/190,
+EUR 4.99/49 and USD 4.99/49 (monthly/yearly).
+
+1. Obtain owner approval before merging the migration or changing production. Merge the home changes first.
+2. Apply `20261222100000_defence_premium.sql` before accepting subscriptions or e-book signups.
+   Check the entitlement and collection policies and the `ebook_defence` subscriber list.
+3. After pricing approval, configure Live recurring prices, update the Pass description and
+   register both IDs in `CONTENT_PRICE_DETAILS_LIVE`. Update the sandbox-only test with Live ID checks.
+4. Verify webhook access and cancellation in Sandbox. Deploy functions before setting
+   `VITE_DEFENCE_CHECKOUT=true` and rebuilding the store and all three libraries.
+   Unset the flag and rebuild to hide new purchases without revoking existing access.
+5. Check the three languages, the starter collection and the dedicated book confirmation link.
+   The book page collects interest only.
 
 ## How it is built
 

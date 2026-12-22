@@ -42,6 +42,7 @@ import { subscribeToProgress, usePlaybackStore } from '../../store/usePlaybackSt
 import { useAnimationPlayback, useStageEventHandlers, useContextMenuHandler } from './useBoardPageEffects';
 import { FocusSettings } from './FocusSettings';
 import { hasAutoFacing } from '../../utils/autoFacing';
+import { useScreenLock } from '../../hooks/useScreenLock';
 import { useViewportSync } from '../../hooks/useViewportSync';
 import { hasCoarsePointer, shouldShowTutorial } from './tutorialVisibility';
 import { auditShortcutConflicts } from '../../shortcuts/shortcutMap';
@@ -148,6 +149,7 @@ export function BoardPage(props: BoardPageProps) {
 
   // Viewport sync (responsive breakpoints)
   useViewportSync();
+  useScreenLock();
 
   // ─── Register thumbnail generator (Sprint G) ──────────────────────
   useEffect(() => {

@@ -2,19 +2,19 @@ import { FaqContent, SITE_LANGUAGES, type PageTranslations, type SiteRoute } fro
 import { StoreFrame } from './StoreFrame';
 import { storeFaq } from './faq-copy';
 import { site } from './config';
-import { book, StoreEbook } from './StoreEbook';
+import { book, editionCopy, StoreEbook } from './StoreEbook';
 import { StoreEbookConfirm } from './StoreEbookConfirm';
 import { StoreAbout } from './StoreAbout';
 import { StorePass } from './StorePass';
 import { legalDocumentInfo, StoreLegal } from './StoreLegal';
-import { aboutCopy, author, ebookRoute, legalDocuments, legalVersion, pricingCopy } from './site';
+import { aboutCopy, author, ebookRoutes, legalDocuments, legalVersion, pricingCopy } from './site';
 
 export { getPrerenderPages, renderPage, renderPrerenderPage, renderNotFoundPage } from '@tmc/site-kit/server';
 export { SITE_LANGUAGES, PRIVATE_PATHS, pathForRoute } from '@tmc/site-kit';
 export { site };
 
 const ebookConfirm: PageTranslations = {};
-const ebook: PageTranslations = {};
+const ebooks: PageTranslations[] = ebookRoutes.map(() => ({}));
 const about: PageTranslations = {};
 const pass: PageTranslations = {};
 const faq: PageTranslations = {};
@@ -29,13 +29,14 @@ for (const language of SITE_LANGUAGES) {
     content: <StoreEbookConfirm site={site} language={language} />,
     interactive: { name: 'ebookConfirm', data: null },
   };
-  ebook[language] = {
-    route: ebookRoute,
-    title: book[language].title + ' | ' + site.name,
-    description: book[language].body,
-    content: <StoreEbook site={site} language={language} />,
-    interactive: { name: 'ebook', data: null },
-  };
+  ebookRoutes.forEach((route, index) => {
+    const copy = editionCopy(language, index);
+    ebooks[index][language] = {
+      route, title: copy.title + ' | ' + site.name, description: copy.body,
+      content: <StoreEbook site={site} language={language} data={index} />,
+      interactive: { name: 'ebook', data: index },
+    };
+  });
   about[language] = {
     route: aboutRoute,
     title: `${aboutCopy[language].degree} ${author} | ${site.name}`,
@@ -76,4 +77,4 @@ const legalPages = legalDocuments.map((document) => {
   return translations;
 });
 
-export const pageTranslations = [about, ebook, ebookConfirm, pass, faq, ...legalPages];
+export const pageTranslations = [about, ...ebooks, ebookConfirm, pass, faq, ...legalPages];

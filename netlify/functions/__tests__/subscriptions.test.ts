@@ -73,6 +73,27 @@ describe('e-book double opt-in', () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  it.each([['ebook_defence', 'Defensa en 10 fases'], ['ebook_throwin', 'Saques de banda en ataque']])(
+    'keeps %s confirmation and unsubscribe scoped to the selected book', async (list, title) => {
+      expect((await post({ ...input, list, email: list + '@example.org' }, list))?.statusCode).toBe(202);
+      expect(row.list).toBe(list);
+      expect(mail.TextBody).toContain(title);
+      expect(mail.HtmlBody).not.toContain('50 rondos');
+      const [link, remove] = mail.TextBody.match(/https:\/\/\S+/g)!;
+      const params = new URL(link).searchParams;
+      expect(params.get('list')).toBe(list);
+      await confirm({ httpMethod: 'POST', headers: { origin: 'https://tacticsmadeclear.store' }, body: params.toString() } as never, {} as never);
+      expect(query.get('list')).toBe('eq.' + list);
+      await visit(remove);
+      expect(query.get('list')).toBe('eq.' + list);
+    },
+  );
+
+  it('refuses unrelated mailing lists', async () => {
+    expect((await post({ ...input, list: 'newsletter_rondo' }, 'newsletter'))?.statusCode).toBe(400);
+    expect(request).not.toHaveBeenCalled();
+  });
+
   it('sends two distinct links, stores only a hash and confirms once within the time window', async () => {
     expect((await post(input))?.statusCode).toBe(202);
     expect(mail.Tag).toBe('confirm-subscription');

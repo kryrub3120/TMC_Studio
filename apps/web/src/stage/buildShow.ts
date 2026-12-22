@@ -2,6 +2,7 @@
 
 import {
   DEFAULT_PITCH_SETTINGS,
+  getPitchDimensions,
   isArrowElement,
   isBallElement,
   isDefaultStepName,
@@ -53,14 +54,17 @@ export interface ShowSource {
 }
 
 export function buildShow({ document, currentStepIndex, elements, layers, hiddenIds, stepDuration, mark }: ShowSource): Show {
+  const pitchSettings = document.pitchSettings ?? DEFAULT_PITCH_SETTINGS;
   return {
+    captionStyle: document.captionStyle,
     steps: withCurrentStepElements(document.steps, currentStepIndex, elements).map((step) => ({
       elements: step.elements.filter((e) => !hiddenIds.has(e.id) && isVisible(e, layers)),
       title: isDefaultStepName(step.name) ? undefined : step.name.trim(),
       outline: step.outline,
     })),
-    pitchConfig: document.pitchConfig,
-    pitchSettings: document.pitchSettings ?? DEFAULT_PITCH_SETTINGS,
+    // The board on the screen follows the chosen view; the stored size is always the full pitch.
+    pitchConfig: getPitchDimensions(pitchSettings.orientation, pitchSettings.view),
+    pitchSettings,
     teamSettings: document.teamSettings,
     orientation: document.playerOrientationSettings,
     autoFacing: hasAutoFacing(document),

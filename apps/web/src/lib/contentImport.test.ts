@@ -249,7 +249,7 @@ describe('contentImportSource', () => {
     const source = (code: string) => contentImportSource({ kind: 'drill', code, language: 'pl' }, null);
     expect(source('R-001')).toEqual({ name: 'Rondopedia', premiumHref: 'https://rondopedia.com/pl/premium/' });
     expect(source('A-001')).toEqual({ name: 'Throwinpedia', premiumHref: 'https://throwinpedia.com/pl/premium/' });
-    expect(source('D-001')).toEqual({ name: 'Defensopedia', premiumHref: 'https://tacticsmadeclear.store/pl/pass/' });
+    expect(source('D-001')).toEqual({ name: 'Defensopedia', premiumHref: 'https://defensopedia.com/pl/premium/' });
   });
 });
 

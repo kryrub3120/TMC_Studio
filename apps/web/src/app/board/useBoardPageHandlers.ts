@@ -457,7 +457,7 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
     }
   }, [selectedIds, storeElements, previewPlayerOrientationAbsolute]);
 
-  const handleOrientationCommit = useCallback((id: string, orientation: number) => {
+  const handleOrientationCommit = useCallback((id: string, orientation: number, gesture: number[]) => {
     // If clicked player is in selection, commit all selected players
     if (selectedIds.includes(id) && selectedIds.length > 1 && rotationStartRef.current) {
       const startOrientations = rotationStartRef.current.startOrientations;
@@ -469,12 +469,12 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
         const startOrientation = startOrientations[selectedId];
         if (startOrientation !== undefined) {
           const newOrientation = (startOrientation + delta + 360) % 360;
-          commitPlayerOrientationAbsolute(selectedId, newOrientation);
+          commitPlayerOrientationAbsolute(selectedId, newOrientation, gesture);
         }
       });
     } else {
       // Single player rotation
-      commitPlayerOrientationAbsolute(id, orientation);
+      commitPlayerOrientationAbsolute(id, orientation, gesture);
     }
     
     // Clear rotation state

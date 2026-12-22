@@ -160,7 +160,7 @@ export const site: SiteConfig = {
           {
             question: 'Does Premium replace TMC Studio Pro?',
             answer:
-              'No. Throwinpedia Premium and Rondopedia Premium cover the libraries only. The Pass includes all three libraries and TMC Studio Pro, and TMC Studio Pro alone does not unlock the libraries.',
+              'No. Each library Premium covers that library only. The Pass includes all three libraries and TMC Studio Pro, and TMC Studio Pro alone does not unlock the libraries.',
           },
         ],
         backToLibrary: 'Back to the throw-ins',
@@ -342,7 +342,7 @@ export const site: SiteConfig = {
           {
             question: 'Czy Premium zastępuje TMC Studio Pro?',
             answer:
-              'Nie. Throwinpedia Premium i Rondopedia Premium obejmują tylko biblioteki. Pass zawiera wszystkie trzy biblioteki i TMC Studio Pro, ale sam TMC Studio Pro nie odblokowuje bibliotek.',
+              'Nie. Premium każdej biblioteki obejmuje tylko tę bibliotekę. Pass zawiera wszystkie trzy biblioteki i TMC Studio Pro, ale sam TMC Studio Pro nie odblokowuje bibliotek.',
           },
         ],
         backToLibrary: 'Wróć do autów',
@@ -524,7 +524,7 @@ export const site: SiteConfig = {
           {
             question: '¿Premium sustituye a TMC Studio Pro?',
             answer:
-              'No. Throwinpedia Premium y Rondopedia Premium cubren solo las bibliotecas. El Pass incluye las tres bibliotecas y TMC Studio Pro, pero TMC Studio Pro por sí solo no desbloquea las bibliotecas.',
+              'No. El Premium de cada biblioteca cubre solo esa biblioteca. El Pass incluye las tres bibliotecas y TMC Studio Pro, pero TMC Studio Pro por sí solo no desbloquea las bibliotecas.',
           },
         ],
         backToLibrary: 'Volver a los saques',

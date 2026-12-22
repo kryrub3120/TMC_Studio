@@ -8,9 +8,12 @@ import { Group, Circle, Rect, RegularPolygon, Line, Text, Wedge, Arc } from 'rea
 import type Konva from 'konva';
 import { rotationFromTouch, roundHandleHit, useHandleTouch } from './useHandleTouch';
 import { cursorGrab, cursorDefault, applyGrabbing, applyGrab } from './cursorUtils';
-import type { PlayerElement, Position, PitchConfig, TeamSettings, PlayerOrientationSettings, Team } from '@tmc/core';
+import type { PlayerElement, TurnRecorder, Position, PitchConfig, TeamSettings, PlayerOrientationSettings, Team } from '@tmc/core';
 import {
   armShape,
+  gazeOf,
+  MAX_GAZE,
+  recordTurn,
   snapToGrid,
   clampToBounds,
   DEFAULT_TEAM_SETTINGS,
@@ -47,8 +50,9 @@ function measureTextWidth(text: string, fontSize: number, fontStyle: string, fon
 }
 
 const MAX_LABEL_PILL_WIDTH = 160;
-/** Name of the Konva nodes that turn with the player (arms, vision). 0 degrees = facing right. */
+/** Names of the Konva nodes that turn with the body and with the gaze. 0 degrees = facing right. */
 export const FACING_NODE = 'facing';
+export const VISION_NODE = 'vision';
 
 const ORIENTATION_DRAG_SENSITIVITY = 1.35;
 const norm360 = (a: number) => ((a % 360) + 360) % 360;
@@ -85,7 +89,10 @@ export interface PlayerNodeProps {
   zoom?: number;
   /** ALT+drag rotation callbacks */
   onOrientationPreview?: (id: string, orientation: number) => void;
-  onOrientationCommit?: (id: string, orientation: number) => void;
+  /** `gesture`: how the turn was made, in degrees from its start. */
+  onOrientationCommit?: (id: string, orientation: number, gesture: number[]) => void;
+  /** The coach turned only the vision (see separateVision). */
+  onGazeCommit?: (id: string, gesture: number[]) => void;
 }
 
 /** Default goalkeeper color (yellow) */
@@ -179,6 +186,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   zoom = 100,
   onOrientationPreview,
   onOrientationCommit,
+  onGazeCommit,
 }) => {
   const groupRef = useRef<Konva.Group>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -187,7 +195,10 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   // Rotation state (CORRECTION #2, #5)
   const isRotatingRef = useRef(false);
   const startOrientationRef = useRef(0);
-  const startPointerAngleRef = useRef(0);
+  const lastPointerAngleRef = useRef(0);
+  const pointerTurnRef = useRef(0);
+  const recorderRef = useRef<TurnRecorder>();
+  const turnsGazeRef = useRef(false);
   const lastAppliedAngleRef = useRef(0);
   const wasDraggableRef = useRef(true);
 
@@ -224,12 +235,39 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
     if (!node || !allowRotation || e.evt.touches.length !== 1) return;
     if (!isSelected) onSelect(player.id, false);
     const start = player.orientation ?? 0;
-    trackRotation(e, rotationFromTouch(node, e.evt.touches[0], start), setTouchFacing, (angle) => {
-      if (angle !== start) onOrientationCommit?.(player.id, angle);
+    const angleOf = rotationFromTouch(node, e.evt.touches[0], start);
+    const recorder = recordTurn(start);
+    trackRotation(e, (touch) => {
+      const angle = angleOf(touch);
+      recorder.add(angle);
+      return angle;
+    }, setTouchFacing, (angle) => {
+      const gesture = recorder.path();
+      if (angle !== start || gesture.length > 1) onOrientationCommit?.(player.id, angle, gesture);
     });
   };
   const facingDeg = touchFacing ?? player.orientation ?? 0;
   const facingKonva = facingDeg - 90;
+
+  // The vision apart from the body: an option, off by default.
+  const [turningGaze, setTurningGaze] = useState<number | null>(null);
+  const separateVision = showVision && orientationSettings.separateVision === true;
+  const gaze = gazeOf(player, orientationSettings);
+  const visionKonva = facingKonva + (turningGaze ?? gaze);
+  const recordGaze = () => recordTurn(0, [-MAX_GAZE - gaze, MAX_GAZE - gaze]);
+  const gazeTouch = (e: Konva.KonvaEventObject<TouchEvent>) => {
+    const node = groupRef.current;
+    if (!node || !allowRotation || !onGazeCommit || e.evt.touches.length !== 1) return;
+    if (!isSelected) onSelect(player.id, false);
+    const angleOf = rotationFromTouch(node, e.evt.touches[0], 0);
+    const recorder = recordGaze();
+    trackRotation(e, (touch) => gaze + recorder.add(angleOf(touch)), setTurningGaze,
+      () => onGazeCommit(player.id, recorder.path()));
+  };
+
+  // With a separate vision, the far grip turns the gaze and the near one the body.
+  const bodyGrip = r * (showVision && !separateVision ? 6 : 2.6);
+  const coarsePointer = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
   // Numer zawodnika to identyfikator, nie kierunek — nigdy się nie obraca,
   // niezależnie od orientacji/ustawień ciała.
@@ -301,7 +339,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
 
   // --- ALT+DRAG ROTATION HANDLERS (CORRECTIONS #1-6) ---
   // Core rotation-drag start (used by ALT+drag on body AND by dragging the vision cone).
-  const startRotationDrag = (e: Konva.KonvaEventObject<MouseEvent>) => {
+  const startRotationDrag = (e: Konva.KonvaEventObject<MouseEvent>, onlyGaze = false) => {
     if (!onOrientationPreview || isLocked) return;
     
     e.cancelBubble = true;
@@ -341,8 +379,11 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
     // Store initial state
     isRotatingRef.current = true;
     startOrientationRef.current = player.orientation ?? 0;
-    startPointerAngleRef.current = angleDeg;
+    lastPointerAngleRef.current = angleDeg;
+    pointerTurnRef.current = 0;
     lastAppliedAngleRef.current = startOrientationRef.current;
+    turnsGazeRef.current = onlyGaze;
+    recorderRef.current = onlyGaze ? recordGaze() : recordTurn(startOrientationRef.current);
     
     // Attach window listeners
     window.addEventListener('mousemove', handleRotationMouseMove);
@@ -351,7 +392,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
 
   // Dragging the vision cone (when selected) rotates the player — no modifier needed.
   const handleVisionRotateStart = (e: Konva.KonvaEventObject<MouseEvent>) => {
-    startRotationDrag(e);
+    startRotationDrag(e, separateVision);
   };
 
   const handleRotationMouseMove = (e: MouseEvent) => {
@@ -377,7 +418,14 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
     const currentAngleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
     
     // CORRECTION #1: Use wrap-safe delta
-    const delta = deltaDeg(startPointerAngleRef.current, currentAngleDeg) * ORIENTATION_DRAG_SENSITIVITY;
+    // Added up move by move, so a turn over the back does not jump.
+    pointerTurnRef.current += deltaDeg(lastPointerAngleRef.current, currentAngleDeg);
+    lastPointerAngleRef.current = currentAngleDeg;
+    const delta = pointerTurnRef.current * ORIENTATION_DRAG_SENSITIVITY;
+    if (turnsGazeRef.current) {
+      setTurningGaze(gaze + recorderRef.current!.add(norm360(Math.round(delta))));
+      return;
+    }
     const rawOrientation = startOrientationRef.current + delta;
     
     // Smooth by default (1°); hold Shift for coarse 15° tactical snapping.
@@ -388,6 +436,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
     // CORRECTION #2: Only dispatch if changed
     if (Math.abs(normalized - lastAppliedAngleRef.current) >= 0.5) {
       lastAppliedAngleRef.current = normalized;
+      recorderRef.current?.add(normalized);
       onOrientationPreview(player.id, normalized);
     }
   };
@@ -395,9 +444,12 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   const handleRotationMouseUp = () => {
     if (!isRotatingRef.current) return;
     
-    // Commit final orientation
-    if (onOrientationCommit) {
-      onOrientationCommit(player.id, lastAppliedAngleRef.current);
+    const gesture = recorderRef.current?.path() ?? [0];
+    if (turnsGazeRef.current) {
+      setTurningGaze(null);
+      if (gesture.length > 1 || gesture[0] !== 0) onGazeCommit?.(player.id, gesture);
+    } else {
+      onOrientationCommit?.(player.id, lastAppliedAngleRef.current, gesture);
     }
     
     // CORRECTION #5: Restore previous draggable state
@@ -451,7 +503,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
     const visionStrokeWidth = Math.max(1, r * 0.08);
 
     return (
-      <Group name={FACING_NODE} rotation={facingKonva} listening={false}>
+      <Group name={VISION_NODE} rotation={visionKonva} listening={false}>
         <Wedge
           x={0}
           y={0}
@@ -515,7 +567,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
       x={player.position.x}
       y={player.position.y}
       opacity={player.opacity ?? 1}
-      draggable={!multiDragActive && !isLocked && touchFacing === null}
+      draggable={!multiDragActive && !isLocked && touchFacing === null && turningGaze === null}
       onClick={handleClick}
       onTap={handleClick}
       onDblClick={handleDblClick}
@@ -640,14 +692,14 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
           innerRadius={r * 1.25}
           outerRadius={r * 6}
           angle={60}
-          rotation={facingKonva - 30}
+          rotation={visionKonva - 30}
           fill="black"
           opacity={0}
           // Always listening: one click on the cone auto-selects AND starts rotating.
           listening={true}
           hitStrokeWidth={0}
           onMouseDown={handleVisionRotateStart}
-          onTouchStart={rotateTouch}
+          onTouchStart={separateVision ? gazeTouch : rotateTouch}
           onMouseEnter={(e) => {
             const c = e.target.getStage()?.container();
             if (c) c.style.cursor = 'grab';
@@ -659,13 +711,19 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
           perfectDrawEnabled={false}
         />
       )}
-      {allowRotation && isSelected && (showVision || showArms) &&
-        typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches && (
+      {allowRotation && isSelected && (showVision || showArms) && coarsePointer && (
         <Group rotation={facingKonva}>
-          <Circle x={r * (showVision ? 6 : 2.6)} radius={10} fill="#065f46" stroke="white" strokeWidth={2}
-            hitFunc={roundHandleHit} onTouchStart={rotateTouch} onMouseDown={handleVisionRotateStart} />
-          <Line x={r * (showVision ? 6 : 2.6)} points={[-2,-4, 3,0, -2,4]}
+          <Circle x={bodyGrip} radius={10} fill="#065f46" stroke="white" strokeWidth={2}
+            hitFunc={roundHandleHit} onTouchStart={rotateTouch} onMouseDown={(e) => startRotationDrag(e)} />
+          <Line x={bodyGrip} points={[-2,-4, 3,0, -2,4]}
             stroke="white" strokeWidth={2.5} listening={false} lineCap="round" lineJoin="round" />
+        </Group>
+      )}
+      {allowRotation && isSelected && separateVision && coarsePointer && (
+        <Group rotation={visionKonva}>
+          <Circle x={r * 6} radius={10} fill="#ffffff" stroke="#065f46" strokeWidth={2.5}
+            hitFunc={roundHandleHit} onTouchStart={gazeTouch} onMouseDown={handleVisionRotateStart} />
+          <Circle x={r * 6} radius={4} fill="#065f46" listening={false} />
         </Group>
       )}
     </Group>
@@ -688,7 +746,8 @@ export const PlayerNode = memo(PlayerNodeComponent, (prevProps, nextProps) => {
     pS?.enabled === nS?.enabled &&
     pS?.showArms === nS?.showArms &&
     pS?.zoomThreshold === nS?.zoomThreshold &&
-    pS?.showVision === nS?.showVision;
+    pS?.showVision === nS?.showVision &&
+    pS?.separateVision === nS?.separateVision;
 
   return (
     prevProps.player.id === nextProps.player.id &&
@@ -706,6 +765,7 @@ export const PlayerNode = memo(PlayerNodeComponent, (prevProps, nextProps) => {
     prevProps.player.isGoalkeeper === nextProps.player.isGoalkeeper &&
     prevProps.player.color === nextProps.player.color &&
     prevProps.player.orientation === nextProps.player.orientation &&
+    prevProps.player.gaze === nextProps.player.gaze &&
     prevProps.player.showVision === nextProps.player.showVision && // Per-player vision toggle
     prevProps.isPrintMode === nextProps.isPrintMode &&
     prevProps.isSelected === nextProps.isSelected &&
@@ -714,6 +774,7 @@ export const PlayerNode = memo(PlayerNodeComponent, (prevProps, nextProps) => {
     prevProps.zoom === nextProps.zoom &&
     prevProps.onOrientationPreview === nextProps.onOrientationPreview &&
     prevProps.onOrientationCommit === nextProps.onOrientationCommit &&
+    prevProps.onGazeCommit === nextProps.onGazeCommit &&
     colorsEqual &&
     settingsEqual
   );

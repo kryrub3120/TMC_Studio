@@ -120,7 +120,7 @@ test.describe('Focus', () => {
     await page.getByTestId('motion-outline').tap();
     await page.getByTestId('motion-caption').tap();
     // The formation is already the caption; the coach's own words replace it.
-    await expect(page.getByTestId('motion-caption-input')).toHaveValue('4-4-2');
+    await expect(page.getByTestId('motion-caption-input')).toHaveText('4-4-2');
     await page.getByTestId('motion-caption-input').fill('Szukaj trzeciego');
     await page.keyboard.press('Enter');
     await expect.poll(async () => {
@@ -138,6 +138,71 @@ test.describe('Focus', () => {
     await page.getByTestId('show-close').tap();
     await expect(show).toHaveCount(0);
     await expect(viewport).toHaveAttribute('data-step-index', '1');
+  });
+
+  test('a turn over the back and a look over the shoulder are recorded', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'touch path needs CDP');
+    const user = 'dev-e2e-quick-turn';
+    await useCloudUser(page, user);
+    await openBoard(page);
+    await clearBoard(page);
+    await pressAndExpectCount(page, 'p', 1);
+    if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
+    await page.getByTestId('motion-vision').tap();
+    await page.getByTestId('motion-separate').tap();
+    await expect(page.getByTestId('motion-separate')).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('motion-add').tap();
+    await expect(boardViewport(page)).toHaveAttribute('data-step-index', '1');
+    await nextFrame(page);
+
+    type Turned = { position: StoredPosition; radius?: number; orientation?: number; turnPath?: number[]; gaze?: number; gazePath?: number[] };
+    const players = async () =>
+      (await expectSingleCloudProject(page, user)).document.steps.map((step) => step.elements[0] as unknown as Turned);
+    await expect.poll(async () => (await players()).length, { timeout: 15_000 }).toBe(2);
+    const [start] = await players();
+    const [scale, origin] = [await boardScale(page), await boardOrigin(page)];
+    const center = { x: origin.x + start.position.x * scale, y: origin.y + start.position.y * scale };
+    if ((await boardViewport(page).getAttribute('data-selected-count')) !== '1') await page.touchscreen.tap(center.x, center.y);
+    const input = await page.context().newCDPSession(page);
+    /** Move a finger round the player; degrees, 0 = up, clockwise. */
+    const turn = async (radius: number, stops: number[]) => {
+      const at = (degrees: number) => ({
+        x: center.x + radius * scale * Math.sin((degrees * Math.PI) / 180),
+        y: center.y - radius * scale * Math.cos((degrees * Math.PI) / 180),
+        id: 1,
+      });
+      let angle = stops[0];
+      await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(angle)] });
+      for (const stop of stops.slice(1)) {
+        while (angle !== stop) {
+          angle += Math.sign(stop - angle) * Math.min(10, Math.abs(stop - angle));
+          await input.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at(angle)] });
+        }
+      }
+      await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await nextFrame(page);
+    };
+    const r = start.radius ?? 18;
+    const facing = start.orientation ?? 0;
+
+    // Look over the left shoulder, then over the right one, and leave the body alone.
+    await turn(r * 6, [facing, facing - 120, facing + 90]);
+    await expect.poll(async () => Math.round(((await players())[1].gaze ?? 0) / 10), { timeout: 15_000 }).toBe(9);
+    const looked = (await players())[1];
+    expect(Math.round(looked.gazePath![0] / 10)).toBe(-12);
+    expect(looked.orientation ?? 0).toBe(facing);
+
+    // Turn the body to the left the long way round.
+    await turn(r * 2.6, [facing, facing - 270]);
+    await expect.poll(async () => Math.round((((await players())[1].orientation ?? 0) - facing) / 10), { timeout: 15_000 }).toBe(9);
+    const [first, turned] = await players();
+    expect(turned.turnPath).toHaveLength(1);
+    expect(Math.round(turned.turnPath![0] / 10)).toBe(-27);
+    expect(first).toEqual(start);
+
+    await page.getByTestId('motion-remove').tap();
+    await page.getByRole('button', { name: 'Usuń krok', exact: true }).last().tap();
+    await expect(boardViewport(page)).toHaveAttribute('data-step-count', '1');
   });
 
   test('the show is saved as a video that has all its moves', async ({ page }) => {

@@ -4,15 +4,14 @@
 
 import type { StateCreator } from 'zustand';
 import { generateId, isDefaultStepName } from '@tmc/core';
-import type { BoardElement, Step } from '@tmc/core';
+import type { BoardElement, PlayerElement, Step } from '@tmc/core';
 import type { AppState } from '../types';
 import { withCurrentStepElements } from './documentSlice';
 
 /** Copy of a step's elements for a new step: nothing has moved into it yet. */
 const cloneWithoutMotion = (elements: BoardElement[]): BoardElement[] =>
   structuredClone(elements).map((element) => {
-    if (!('motionPath' in element)) return element;
-    const { motionPath: _dropped, ...rest } = element;
+    const { motionPath: _run, turnPath: _turn, gazePath: _looks, ...rest } = element as PlayerElement;
     return rest as BoardElement;
   });
 

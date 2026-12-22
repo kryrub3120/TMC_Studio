@@ -1243,7 +1243,7 @@ Kill switch: `VITE_QUICK_ANIMATION=false`.
 
 - **Runs:** dragging a player or a ball in step 2+ stores the way as `motionPath` on the element. A formation chosen in step 2+ moves the team there; its name becomes the step name unless the coach named the step.
 - **Direction:** without a direction set by the coach, players in an animated document watch the ball (without a ball: the opponents) and face their run.
-- **Motion bar (Focus):** play, steps, `+ Move`, Arms, Vision, Shape (`step.outline`), Caption (`step.name`).
+- **Motion bar (Focus):** play, steps, `− Move +`, Arms, Vision, Shape (`step.outline`), Caption (`step.name`).
 - **Passes:** a ball at the feet of another player in the next step leaves quickly and meets the receiver in the run; passes longer than 170 px fly.
 - **Show:** full screen, `apps/web/src/stage`. The camera frames the area used in all steps; on a tall screen a wide pitch is seen from behind the left goal. Tap or `Space` pauses, `Esc` closes. A move takes 1.1–2.6 s by its longest run, scaled by the step duration. Named or outlined steps are held for 1 s, the last one for 1.8 s.
 - **Video:** 1080p, 30 fps, horizontal or vertical like the screen. MP4 (H.264), else WebM, else GIF. Touch devices get the share sheet, others a download.

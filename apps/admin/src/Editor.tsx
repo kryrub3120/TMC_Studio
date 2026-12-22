@@ -1,8 +1,11 @@
 /// <reference types="vite/client" />
 import type { Draft, Lang } from './types';
+import { defenceFields, defenceOptions } from './defence';
+import { DefenceExport } from './DefenceExport';
 import './editor.css';
 
 type MissingKey =
+  | typeof defenceFields[number]
   | 'title'
   | 'description'
   | 'players'
@@ -58,6 +61,7 @@ const COPY: Record<Lang, Copy> = {
       title: 'Tytuł',
       description: 'Opis',
       players: 'Zawodnicy',
+      phase: 'Dział', unit: 'Formacja', goal: 'Cel główny', age: 'Wiek', level: 'Poziom',
       zone: 'Strefa',
       steps: 'Kroki',
       coaching: 'Wskazówki trenerskie',
@@ -99,6 +103,7 @@ const COPY: Record<Lang, Copy> = {
       title: 'Title',
       description: 'Description',
       players: 'Players',
+      phase: 'Phase', unit: 'Unit', goal: 'Main goal', age: 'Age', level: 'Level',
       zone: 'Zone',
       steps: 'Steps',
       coaching: 'Coaching points',
@@ -140,6 +145,7 @@ const COPY: Record<Lang, Copy> = {
       title: 'Título',
       description: 'Descripción',
       players: 'Jugadores',
+      phase: 'Fase', unit: 'Unidad', goal: 'Objetivo principal', age: 'Edad', level: 'Nivel',
       zone: 'Zona',
       steps: 'Pasos',
       coaching: 'Puntos de entrenamiento',
@@ -181,15 +187,18 @@ function hasListContent(items: string[]): boolean {
 function getMissingKeys(draft: Draft): MissingKey[] {
   const missing: MissingKey[] = [];
 
+  if (draft.kind === 'defence') {
+    for (const field of defenceFields) if (!draft[field]) missing.push(field);
+  }
   if (!hasText(draft.title)) missing.push('title');
   if (!hasText(draft.description)) missing.push('description');
-  if (!hasText(draft.players)) missing.push('players');
-  if (draft.kind === 'throwin' && !hasText(draft.zone)) missing.push('zone');
+  if (draft.kind === 'defence' ? !/^(?:[2-9]|[12]\d|30)$/.test(draft.players.trim()) : !hasText(draft.players)) missing.push('players');
+  if (draft.kind !== 'rondo' && !hasText(draft.zone)) missing.push('zone');
   if (!hasListContent(draft.steps)) missing.push('steps');
   if (!hasListContent(draft.coaching)) missing.push('coaching');
   if (!hasListContent(draft.mistakes)) missing.push('mistakes');
 
-  if (draft.kind === 'rondo') {
+  if (draft.kind !== 'throwin') {
     if (!hasListContent(draft.easier)) missing.push('easier');
     if (!hasListContent(draft.harder)) missing.push('harder');
   } else if (!hasListContent(draft.variants)) {
@@ -476,7 +485,7 @@ export function Editor({ draft, lang, onChange }: EditorProps) {
           id={`${baseId}-title`}
           label={copy.fields.title}
           value={draft.title}
-          placeholder={copy.placeholders.title}
+          placeholder={draft.kind === 'defence' ? copy.fields.title : copy.placeholders.title}
           onChange={(value) => update({ title: value })}
           copy={copy}
           invalid={isMissing('title')}
@@ -514,14 +523,14 @@ export function Editor({ draft, lang, onChange }: EditorProps) {
       <div className="adm-editor__cols">
         <TextField
           id={`${baseId}-players`}
-          label={copy.fields.players}
+          label={draft.kind === 'defence' ? copy.fields.players + ' (2–30)' : copy.fields.players}
           value={draft.players}
-          placeholder={copy.placeholders.players}
+          placeholder={draft.kind === 'defence' ? '2–30' : copy.placeholders.players}
           onChange={(value) => update({ players: value })}
           copy={copy}
           invalid={isMissing('players')}
         />
-        {draft.kind === 'throwin' && (
+        {draft.kind !== 'rondo' && (
           <TextField
             id={`${baseId}-zone`}
             label={copy.fields.zone}
@@ -533,6 +542,31 @@ export function Editor({ draft, lang, onChange }: EditorProps) {
           />
         )}
       </div>
+
+      {draft.kind === 'defence' && (
+        <div className="adm-editor__cols">
+          {defenceFields.map(field => (
+            <div className="adm-editor__field" key={field}>
+              <label className="adm-editor__label" htmlFor={`${baseId}-${field}`}>
+                {copy.fields[field]}
+              </label>
+              <select
+                id={`${baseId}-${field}`}
+                className="adm-editor__input adm-editor__select"
+                value={draft[field] ?? ''}
+                aria-invalid={isMissing(field)}
+                required
+                onChange={event => update({ [field]: event.target.value })}
+              >
+                <option value="">—</option>
+                {Object.entries(defenceOptions[field]).map(([code, labels]) => (
+                  <option value={code} key={code}>{labels[lang]}</option>
+                ))}
+              </select>
+            </div>
+          ))}
+        </div>
+      )}
 
       <ListEditor
         id={`${baseId}-steps`}
@@ -572,7 +606,7 @@ export function Editor({ draft, lang, onChange }: EditorProps) {
         />
       </div>
 
-      {draft.kind === 'rondo' && (
+      {draft.kind !== 'throwin' && (
         <div className="adm-editor__cols">
           <ListEditor
             id={`${baseId}-easier`}
@@ -611,6 +645,9 @@ export function Editor({ draft, lang, onChange }: EditorProps) {
           itemLabel={copy.itemLabel}
           invalid={isMissing('variants')}
         />
+      )}
+      {draft.kind === 'defence' && (
+        <DefenceExport key={draft.id} draft={draft} lang={lang} complete={!missing.length} />
       )}
     </form>
   );

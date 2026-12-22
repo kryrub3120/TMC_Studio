@@ -2,7 +2,7 @@
 
 Confirm your launch notification
 
-We’ll email you once, when the English edition of 50 Rondos for the Whole Season is released.
+We’ll email you once, when the English edition of {{book_title}} is released.
 
 Confirm my subscription
 {{confirm_url}}

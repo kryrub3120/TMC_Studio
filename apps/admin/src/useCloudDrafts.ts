@@ -8,12 +8,12 @@ import {
 } from "react";
 import type { CloudSession } from "./cloud";
 import {
-  createEmptyDraft,
+  newDraft,
   draftFingerprint,
   duplicateDraft,
   newDraftId,
 } from "./site";
-import type { Draft } from "./types";
+import { isDraftKind, type Draft } from "./types";
 
 export const FORBIDDEN_ACTION_ERROR = "forbidden";
 export const CONFLICT_NOT_FOUND_ERROR = "conflict-not-found";
@@ -22,7 +22,7 @@ export const CONFLICT_NOT_FOUND_ERROR = "conflict-not-found";
 export function normalizeKinds(kinds: readonly unknown[]): Draft["kind"][] {
   const result: Draft["kind"][] = [];
   for (const kind of kinds) {
-    if ((kind === "rondo" || kind === "throwin") && !result.includes(kind)) {
+    if (isDraftKind(kind) && !result.includes(kind)) {
       result.push(kind);
     }
   }
@@ -269,7 +269,7 @@ export class CloudDraftController {
       return;
     }
     this.actionError = null;
-    const fresh = { ...createEmptyDraft(newDraftId()), kind };
+    const fresh = newDraft(kind);
     const base = cloneDraft(fresh);
     this.records.set(fresh.id, {
       base,

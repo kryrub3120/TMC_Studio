@@ -133,7 +133,7 @@ function makeRpcServer() {
       const payload = request.postDataJSON ? request.postDataJSON() : {};
       state.calls.push({ name, payload });
       if (name === "admin_access") {
-        return json(route, 200, { owner: true, kinds: ["rondo", "throwin"] });
+        return json(route, 200, { owner: true, kinds: ["rondo", "throwin", "defence"] });
       }
       if (name === "admin_list_drafts") {
         return json(route, 200, Array.from(state.drafts.values()).map(clone));
@@ -291,6 +291,45 @@ async function runScenario(browserType, browserName) {
     assert.match((await statusText()) ?? "", /Wszystko zapisane w chmurze/);
     assert.equal(callsFor("admin_access").length, 1, "admin_access called");
     assert.equal(callsFor("admin_list_drafts").length, 1, "list called");
+
+    await button("+ Defensopedia").click();
+    await page.locator('input[id$="-title"]').fill("Pressing testowy");
+    await page.locator('select[id$="-phase"]').selectOption("high");
+    await page.locator('select[id$="-unit"]').selectOption("team");
+    await page.locator('select[id$="-age"]').selectOption("senior");
+    await page.locator('select[id$="-level"]').selectOption("advanced");
+    await page.locator('select[id$="-goal"]').selectOption("win_ball");
+    await page.locator('select[id$="-access"]').selectOption("premium");
+    await waitFor(() => Array.from(rpc.state.drafts.values()).some(d =>
+      d.kind === "defence" && d.title === "Pressing testowy" && d.phase === "high" &&
+      d.age === "senior" && d.level === "advanced" && d.unit === "team" && d.goal === "win_ball" && d.access === "premium"
+    ), "defence autosave");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.getByText("Pressing testowy", { exact: true }).first().click();
+    assert.equal(await page.locator('select[id$="-phase"]').inputValue(), "high");
+    await page.locator(".adm-preview").getByText("Obrona wysoka").waitFor();
+
+    await page.locator('textarea[id$="-description"]').fill("Cel ćwiczenia");
+    await page.locator('input[id$="-players"]').fill("11");
+    await page.locator('input[id$="-zone"]').fill("30 × 40 m");
+    for (const field of ["steps", "coaching", "mistakes", "easier", "harder"]) {
+      const group = page.locator(`[aria-labelledby$="-${field}-label"]`);
+      await group.locator(".adm-editor__add").click();
+      await group.locator(".adm-editor__item-input").fill(field);
+    }
+    await page.locator("#defence-code").fill("D-123");
+    assert.equal(await button("Pobierz CSV").isDisabled(), true);
+    await page.locator(".adm-studio__file-input").setInputFiles(
+      path.join(ROOT, "content/samples/boards/D-901.json"),
+    );
+    for (const [label, ext] of [["Pobierz CSV", "csv"], ["Pobierz diagram JSON", "json"]]) {
+      const [download] = await Promise.all([page.waitForEvent("download"), button(label).click()]);
+      assert.equal(download.suggestedFilename(), "D-123." + ext);
+      const data = fs.readFileSync(await download.path(), "utf8");
+      if (ext === "csv") assert.match(data, /Obrona wysoka.*Cały zespół/);
+      else assert.ok(JSON.parse(data).steps.length);
+    }
+    await waitStatus("Zapisano w chmurze");
 
     // Create a throw-in draft through the cloud RPC (revision 0 -> 1).
     await button("+ Wrzut z autu").click();

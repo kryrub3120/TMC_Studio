@@ -9,6 +9,7 @@ import type Konva from 'konva';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, EquipmentElement } from '@tmc/core';
 import { isPlayerElement, isBallElement, isArrowElement, isZoneElement, isTextElement, isDrawingElement, isEquipmentElement, standingDirection } from '@tmc/core';
 import { arrivingElements, changesLook, interpolateArrowEndpoints, interpolateLook, interpolateZone } from '../../../hooks/useAnimationInterpolation';
+import { useBoardStore } from '../../../store';
 import { MovingGroup, WithProgress } from './PlaybackMotion';
 import { RunTrails, TeamOutline } from './RunTrails';
 import { Pitch, PlayerNode, BallNode, ArrowNode, ZoneNode, TextNode, ArrowPreview, ZonePreview, PolygonPreview, SelectionBox, DrawingNode, EquipmentNode } from '@tmc/board';
@@ -87,7 +88,7 @@ export interface CanvasElementsProps {
   
   // ALT+Drag rotation
   onOrientationPreview: (id: string, orientation: number) => void;
-  onOrientationCommit: (id: string, orientation: number) => void;
+  onOrientationCommit: (id: string, orientation: number, gesture: number[]) => void;
 }
 
 export const CanvasElements = React.memo(function CanvasElements(props: CanvasElementsProps) {
@@ -140,6 +141,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     onOrientationPreview,
     onOrientationCommit,
   } = props;
+  const turnPlayerGaze = useBoardStore((s) => s.turnPlayerGaze);
 
   // During playback the next step's new elements are drawn too, fading in,
   // while elements that leave fade out (see PlaybackMotion).
@@ -150,7 +152,8 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
   const renderedElements = appearingElements.length > 0 ? [...elements, ...appearingElements] : elements;
   const moving = (element: BoardElement, node: JSX.Element): JSX.Element =>
     isPlaying ? (
-      <MovingGroup key={element.id} element={element} current={elements} next={nextStepElements} autoFacing={autoFacing}>
+      <MovingGroup key={element.id} element={element} current={elements} next={nextStepElements} autoFacing={autoFacing}
+        orientation={playerOrientationSettings}>
         {node}
       </MovingGroup>
     ) : (
@@ -326,6 +329,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
               onQuickEditNumber={isPlaying ? undefined : onPlayerQuickEdit}
               onOrientationPreview={isPlaying ? undefined : onOrientationPreview}
               onOrientationCommit={isPlaying ? undefined : onOrientationCommit}
+              onGazeCommit={isPlaying ? undefined : turnPlayerGaze}
             />
           ));
         })}

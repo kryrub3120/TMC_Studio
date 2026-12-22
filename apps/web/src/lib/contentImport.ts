@@ -101,8 +101,7 @@ export function contentImportSource(request: ContentImportRequest, returnSite: s
   const prefix = request.language === 'en' ? '' : `/${request.language}`;
   const rondo = { name: 'Rondopedia', premiumHref: `https://rondopedia.com${prefix}/premium/` };
   const throwin = { name: 'Throwinpedia', premiumHref: `https://throwinpedia.com${prefix}/premium/` };
-  // Defensopedia has no price list of its own: its Premium opens with the Pass.
-  const defence = { name: 'Defensopedia', premiumHref: `https://tacticsmadeclear.store${prefix}/pass/` };
+  const defence = { name: 'Defensopedia', premiumHref: `https://defensopedia.com${prefix}/premium/` };
   if (request.kind === 'plan') return returnSite === defence.name ? defence : rondo;
   return { R: rondo, A: throwin, D: defence }[request.code[0]] ?? rondo;
 }

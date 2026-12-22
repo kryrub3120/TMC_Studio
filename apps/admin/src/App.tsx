@@ -9,10 +9,10 @@ import {
 } from "./CloudWorkspaceShared";
 import { Forum } from "./Forum";
 import { loadDrafts, saveDraft } from "./storage";
-import type { Draft, Lang } from "./types";
+import { KINDS, type Draft, type Lang } from "./types";
 import {
   COPY,
-  createEmptyDraft,
+  newDraft,
   draftFingerprint,
   duplicateDraft,
   errorMessage,
@@ -26,7 +26,7 @@ import "./tablet.css";
 import { tools } from "./boardCopy";
 
 const AUTOSAVE_DELAY_MS = 600;
-const KINDS: readonly Draft["kind"][] = ["rondo", "throwin"];
+
 const CLOUD_ENABLED = import.meta.env.VITE_ADMIN_CLOUD === "true";
 const IPAD_PREVIEW = import.meta.env.MODE === "ipad-preview";
 
@@ -197,7 +197,7 @@ function DevWorkspace({
     if (!flushCurrent()) return;
     try {
       saveSeq.current += 1;
-      const created = saveDraft({ ...createEmptyDraft(newDraftId()), kind });
+      const created = saveDraft(newDraft(kind));
       savedFingerprint.current = draftFingerprint(created);
       setDrafts((prev) => [...prev, created]);
       setSelectedId(created.id);

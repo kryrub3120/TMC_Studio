@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "TMC Admin — local content workspace for Rondopedia and Throwinpedia drills",
+  "description": "TMC Admin — local content workspace for Rondopedia, Throwinpedia and Defensopedia drills",
   "scripts": {
     "dev": "node ../web/build-admin-board.mjs && vite",
     "build": "tsc && vite build",

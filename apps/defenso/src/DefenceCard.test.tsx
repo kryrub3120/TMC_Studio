@@ -9,10 +9,9 @@ const drill = {
   labels: { defence_phase: { box: 'Obrona pola karnego' }, defence_unit: { back_line: 'Linia obrony' } },
 };
 
-it('sends a locked drill to the Pass, not to a price list this site does not have', () => {
+it('sends a locked drill to Defensopedia plans without exposing an import', () => {
   const html = renderToStaticMarkup(<DefenceCard site={site} language="pl" data={{ ...drill, access: 'premium' }} />);
-  expect(html).toContain('href="https://tacticsmadeclear.store/pl/pass/">Odblokuj z Passem</a>');
-  expect(html).not.toContain('/premium/');
+  expect(html).toContain('href="/pl/premium/">Zobacz Premium</a>');
   expect(html).not.toContain('tmcstudio.app/import/drill/');
 });
 

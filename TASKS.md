@@ -7,7 +7,7 @@ Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS*
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-21 21:10 (UTC+0). Koordynację od 21.12 21:00 znów prowadzi Claude; DeepSeek Flash = domyślny wykonawca._
+_Stan na 2026-12-22 09:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca, Codex do 12:00 bez limitu._
 
 Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróciła przekierowanie /download na tablicę.
 
@@ -16,11 +16,16 @@ Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróc
 | PR | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
 | #250 | iPad — testy na fizycznym urządzeniu według docs/agents/IPAD_MORNING.md | KR | ⏳ |
-| #277 | DeepSeek Flash jako domyślny wykonawca (COORDINATOR, HANDOFF, AGENTS) | CX | ⏳ CI zielone, czeka na „scal” |
-| #278 | Cofnij przywraca grupy po zmianie kroku | CX + DS | ⏳ CI zielone, czeka na „scal” |
+| #277 | DeepSeek Flash jako domyślny wykonawca (COORDINATOR, HANDOFF, AGENTS) | CX | ✅ main |
+| #278 | Cofnij przywraca grupy po zmianie kroku | CX + DS | ✅ main |
 | #279 | TMC Admin: prywatne szkice w chmurze (migracja na prod 21.12 18:58 ✅) | CX | ✅ main |
-| DS-33 (#280) | CHANGELOG [Unreleased] po #226 (C8-4) | DS | 🔄 Actions |
-| #251 | Audyt pól dotykowych 44 px (raport TOUCH_TARGETS.md) | DS | 🔄 Actions, ponowienie po błędzie npm |
+| DS-33 (#280) | CHANGELOG [Unreleased] po #226 (C8-4) | DS | ✅ main (#283, #284) |
+| #251 | Audyt pól dotykowych 44 px (raport TOUCH_TARGETS.md) | DS | ✅ main (#283, #284) |
+| #287 | TopBar i SmartBottomBar — pola dotykowe 44 px | DS + K | ✅ main |
+| #288 | Prawy panel na tablecie — pola dotykowe 44 px | DS + K | ✅ main |
+| #299 | iPad: pasek, drugi palec, grupy | CX + DS | ✅ main |
+| #302 | Formacje — numery według pozycji w formacjach | CX + DS | ✅ main |
+| #303 | Focus na iPadzie | CX | ✅ main |
 | #262 | Zmiana kroku zamyka menu. Obrót ekranu zachowuje tryb rysika i markera. Blokada chroni numer i tekst. | CX + DS | ✅ main |
 | #260 | AV-13 — kontrast banera cookies i podkreślenie linku | CX + DS | ✅ main |
 | #259 | Pinch przy blokadzie widoku, klawiatura numeryczna i test zapisu kresek | CX + DS | ✅ main |
@@ -28,7 +33,7 @@ Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróc
 | #257 | AV-7 — Pass w oknie ulepszenia | CX + DS | ✅ main |
 | #121–124 | szkice identyfikacji | — | ⛔ nie scalać (drafty referencyjne) |
 | #115, #117, #120 | Dependabot major (pnpm/action-setup 6, @types/node 26, konva 10) | — | ⛔ po starcie (C9) |
-| #118, #119 | Dependabot tailwind 4, @sentry/react 11 (CI czerwone) | K | ○ zamknąć z `@dependabot ignore this major version`, dopisać do C9 |
+| #118, #265 | Dependabot tailwind 4, @sentry/react 11 — zamknięte komendą ignore major (22.12) | K | ✅ |
 
 ## Wyniki integracji
 

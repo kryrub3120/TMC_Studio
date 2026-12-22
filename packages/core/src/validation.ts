@@ -92,6 +92,8 @@ function checkElement(element: unknown, path: string, seenIds: Set<string>, issu
       element.motionPath.forEach((point, index) => checkPoint(point, `${path}.motionPath[${index}]`, issues));
     }
   }
+  checkFiniteNumbers(element.turnPath, `${path}.turnPath`, issues);
+  checkFiniteNumbers(element.gazePath, `${path}.gazePath`, issues);
   checkFiniteNumbers(element.points, `${path}.points`, issues);
   for (const size of ['width', 'height'] as const) {
     if (element[size] !== undefined && !Number.isFinite(element[size])) {

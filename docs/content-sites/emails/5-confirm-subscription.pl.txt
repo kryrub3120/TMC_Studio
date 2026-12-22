@@ -2,7 +2,7 @@
 
 Potwierdź, że chcesz wiadomość o premierze
 
-Napiszemy raz, w dniu premiery polskiej wersji e-booka „50 rond na cały sezon”.
+Napiszemy raz, w dniu premiery polskiej wersji e-booka „{{book_title}}”.
 
 Potwierdzam zapis
 {{confirm_url}}

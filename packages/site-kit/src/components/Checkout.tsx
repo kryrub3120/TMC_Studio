@@ -25,6 +25,12 @@ export function CheckoutButton({ language, product, cycle, className, disabled, 
   const { session } = useSiteAuth();
   const [status, setStatus] = useState<'idle' | 'busy' | 'error'>('idle');
   const copy = checkoutLocales[language];
+  // Activate only after the backend has prices for the target Stripe mode.
+  if (product === 'defence_premium' && (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_DEFENCE_CHECKOUT !== 'true') {
+    return <button type="button" className={className} disabled>
+      {{ en: 'Coming soon', pl: 'Wkrótce', es: 'Próximamente' }[language]}
+    </button>;
+  }
   if (!session) {
     return <a className={className} href={loginPath(language, loginReturnPath ?? pathForRoute(language, { name: 'premium' }))}>{copy.choose}</a>;
   }
@@ -67,7 +73,7 @@ export function useCheckoutReturn(language: SiteLanguage, fallback: Product) {
     const params = new URLSearchParams(location.search);
     if (params.get('checkout') !== 'success') return;
     const requested = params.get('product');
-    setProduct(requested === 'pass' || requested === 'throwin_premium' || requested === 'rondo_premium'
+    setProduct(requested === 'pass' || requested === 'defence_premium' || requested === 'throwin_premium' || requested === 'rondo_premium'
       ? requested : fallback);
   }, [fallback]);
 
