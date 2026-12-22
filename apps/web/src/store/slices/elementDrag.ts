@@ -113,7 +113,7 @@ export function runToFormation(
     const before = previousStep.find((e) => e.id === player.id);
     return before && isPlayerElement(before) ? before.position : player.position;
   };
-  const isKeeper = (player: PlayerElement) => player.isGoalkeeper === true;
+  const isKeeper = (player: PlayerElement) => player.isGoalkeeper !== undefined ? player.isGoalkeeper : player.number === 1;
   const places = new Map<string, Position>();
   const missing: PlayerElement[] = [];
   // Older starting XIs did not flag the keeper. Accept a unique #1 in that case,

@@ -6,7 +6,7 @@ Three separate brands with their own domain, SEO and promotion, built from this 
 | --- | --- | --- | --- |
 | `apps/rondo` (`@tmc/rondo`) | rondopedia.com | `apps/rondo` | orange `#FF6B2C`, text `#C2410C`, dark `#FF8A57` |
 | `apps/auty` (`@tmc/auty`) | throwinpedia.com | `apps/auty` | cobalt `#2B5BFF`, dark `#8FA8FF` |
-| `apps/defenso` (`@tmc/defenso`) | defensopedia.com (not live yet) | `apps/defenso` | violet `#7A3FF2`, text `#5A22C7`, dark `#B99AFF` |
+| `apps/defenso` (`@tmc/defenso`) | defensopedia.com | `apps/defenso` | violet `#7A3FF2`, text `#5A22C7`, dark `#B99AFF` |
 
 ## Library registry
 
@@ -22,7 +22,7 @@ the live sites. Its own site still works, so it can be built and checked before 
    sites, then add the domain `defensopedia.com`.
 4. Add `https://defensopedia.com/auth/callback` to the Supabase redirect URLs.
 5. Add the build hook as the GitHub secret `NETLIFY_BUILD_HOOK_DEFENSO`.
-6. Set `published: true` in `libraries.ts` and add the site to the production smoke and Lighthouse checks.
+6. Verify `published: true` in `libraries.ts` and check the production smoke, Premium guard and Lighthouse results.
 
 Defensopedia has no Premium product of its own yet. Premium drills open with the Tactics Made Clear Pass.
 

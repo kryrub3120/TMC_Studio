@@ -5,10 +5,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { drillFixture } from './drill-fixture.mjs';
 import { expect, it, vi } from 'vitest';
-import { prerender } from '../scripts/prerender.mjs';
+import { assertNoInlineStyles, prerender } from '../scripts/prerender.mjs';
 
 const run = promisify(execFile);
 const repo = new URL('../../../', import.meta.url);
+
+it('fails the build when a page has an inline style the CSP would block', () => {
+  expect(() => assertNoInlineStyles('<a class="pin" style="left:20%">1</a>', '/pl/')).toThrow('/pl/');
+  expect(() => assertNoInlineStyles('<a class="pin">1</a><script type="application/json">{"a":"<b style=\\"x\\">"}</script>', '/')).not.toThrow();
+});
 
 function jsonLd(html) {
   const scripts = [...html.split('</head>')[0].matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];

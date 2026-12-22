@@ -27,12 +27,12 @@ export function StorePass({ site, language }: SitePageProps) {
       name, sku, description: copy.libraryBodies[index], features: copy.libraryFeatures[index],
       logo: index + 1, product: 'library' as const,
     })),
-    { name: 'Pass', description: copy.passBody, features: [...libraries.map(library => library.name), copy.studioFeature], logo: 0, product: 'pass' as const, sku: 'pass' as const },
+    { name: 'Pass', description: copy.passBody, features: [...libraries.map(library => library.name), 'Defensopedia Premium', copy.studioFeature], logo: 0, product: 'pass' as const, sku: 'pass' as const },
   ];
   const comparison = [
     [copy.freeFeatures[0], true, true, true],
     [copy.freeFeatures[1], copy.withAccount, true, true],
-    [copy.libraryFeatures[0][1], false, copy.oneLibrary, copy.bothLibraries],
+    [copy.libraryFeatures[0][1], false, copy.oneLibrary, copy.allLibraries],
     [copy.season, false, true, true],
     ['TMC Studio', 'Free', 'Free', 'Pro'],
     [copy.trial, false, copy.days, copy.days],

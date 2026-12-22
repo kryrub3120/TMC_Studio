@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createDocument,
+  DEFAULT_LINE_SETTINGS,
   DEFAULT_PITCH_SETTINGS,
   DEFAULT_TEAM_SETTINGS,
   type BoardElement,
@@ -101,6 +102,27 @@ describe('DOM-free board rendering', () => {
     expect(paths).toHaveLength(2);
     expect(paths[0]).not.toContain('stroke-dasharray');
     expect(paths[1]).toContain('stroke-dasharray');
+  });
+
+  it('draws every pitch marking that TMC Studio draws', () => {
+    const board = diagram('half', []);
+    board.steps[0].elements = [];
+    const half = renderBoardSvg(board, { stepIndex: 0 });
+    // Penalty arc, corner arcs, goal, spot, and the halfway line with its circle and spot 52.5 m from goal.
+    expect(half).toMatch(/<path d="M165 266\.8\d+a91\.5 91\.5 0 0 1 0 146/);
+    expect(half).toContain('<path d="M12 0A12 12 0 0 1 0 12');
+    expect(half).toContain('<path d="M525 0v680"/>');
+    expect(half).toContain('<circle cx="525" cy="340" r="91.5"/>');
+    // No line across the cut edge of the board.
+    expect(half).toContain('<path d="M640 0H0V680H640"/>');
+
+    const full = createDocument('Full', { width: 1050, height: 680, padding: 40, gridSize: 10 });
+    full.steps[0].elements = [];
+    const svg = renderBoardSvg(full);
+    expect(svg.match(/a91\.5 91\.5 0 0/g)).toHaveLength(2);
+    expect(svg.match(/A12 12 0 0/g)).toHaveLength(4);
+    full.pitchSettings = { ...DEFAULT_PITCH_SETTINGS, lines: { ...DEFAULT_LINE_SETTINGS, showCornerArcs: false, showPenaltySpots: false } };
+    expect(renderBoardSvg(full)).not.toMatch(/A12 12|a91\.5/);
   });
 
   it('fits the selected step including zones and arrow endpoints, with a full pitch fallback', () => {

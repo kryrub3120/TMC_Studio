@@ -59,5 +59,5 @@ function opponentsCentre(elements: readonly BoardElement[], player: PlayerElemen
 export function standingDirection(player: PlayerElement, elements: readonly BoardElement[]): number {
   if (hasSetDirection(player)) return player.orientation ?? 0;
   const watched = watchedBall(elements, player.position)?.position ?? opponentsCentre(elements, player);
-  return (watched ? directionTo(player.position, watched) : undefined) ?? 0;
+  return (watched ? directionTo(player.position, watched) : undefined) ?? player.orientation ?? 0;
 }

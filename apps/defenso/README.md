@@ -2,7 +2,7 @@
 
 Baza ćwiczeń obronnych w dziesięciu działach, od rzutu od bramki rywala do roli bramkarza. Osobna marka
 (fiolet `#7A3FF2`) na domenie **defensopedia.com**, zbudowana na wspólnym `packages/site-kit` i wspólnym
-backendzie TMC. Strona nie jest jeszcze uruchomiona: kroki są w
+backendzie TMC. Strona działa publicznie. Kroki wdrożenia opisuje
 [`docs/CONTENT_SITES.md`](../../docs/CONTENT_SITES.md), sekcja „Launching Defensopedia”.
 
 Strony są prerenderowane przy buildzie: angielski pod `/`, polski pod `/pl/`, hiszpański pod `/es/`.

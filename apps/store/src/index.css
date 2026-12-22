@@ -373,3 +373,13 @@
 .ebook-page div:last-child { height: 19%; margin-top: 5%; background: repeating-linear-gradient(#d5dce5 0 2px, white 2px 6px); }
 .ebook-page:nth-child(2) div:first-child { background: #ffefe6; height: 42%; }
 .ebook-page:nth-child(3) div:first-child { background: linear-gradient(90deg, transparent 49%, white 49% 51%, transparent 51%), linear-gradient(#278642 49%,white 49% 51%,#278642 51%); }
+
+.store-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+.product-defence .product-preview { background: #f2ecfe; }
+.product-defence .product-button { background: #6529d9; color: #fff; }
+.pitch-defence { --marker: #6529d9; }

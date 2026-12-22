@@ -76,9 +76,9 @@ export const site: SiteConfig = {
       pricing: {
         metaTitle: 'Rondopedia Premium: prices and plans',
         metaDescription:
-          'Rondopedia Premium from $4.99 a month: every rondo, elite collections and training plans with no limit. The Pass adds Throwinpedia and TMC Studio Pro.',
+          'Rondopedia Premium from $4.99 a month: every rondo, elite collections and training plans with no limit. The Pass adds Throwinpedia, Defensopedia and TMC Studio Pro.',
         eyebrow: 'Plans',
-        title: 'One library, or both and TMC Studio Pro.',
+        title: 'One library, or all three and TMC Studio Pro.',
         body:
           'A free account gives you saving, A4 cards and three training plans. Premium unlocks every rondo and collection, with no limit on plans.',
         cycleLabel: 'Billing cycle',
@@ -123,9 +123,9 @@ export const site: SiteConfig = {
         },
         pass: {
           name: 'Tactics Made Clear Pass',
-          tagline: 'Both libraries and TMC Studio Pro in one subscription.',
+          tagline: 'All three libraries and TMC Studio Pro in one subscription.',
           features: [
-            'Rondopedia Premium and Throwinpedia Premium',
+            'Rondopedia Premium, Throwinpedia Premium and Defensopedia Premium',
             'TMC Studio Pro on tmcstudio.app',
             'One invoice, one subscription to manage',
             'Everything above, no limit',
@@ -146,7 +146,7 @@ export const site: SiteConfig = {
           {
             question: 'Do I need a separate account for each site?',
             answer:
-              'No. One Tactics Made Clear account works on Rondopedia, Throwinpedia and TMC Studio. You sign in separately on each domain, but it is the same account and the same subscription.',
+              'No. One Tactics Made Clear account works on Rondopedia, Throwinpedia, Defensopedia and TMC Studio. You sign in separately on each domain, but it is the same account and the same subscription.',
           },
           {
             question: 'What happens after the 7 free days?',
@@ -161,7 +161,7 @@ export const site: SiteConfig = {
           {
             question: 'Does Premium replace TMC Studio Pro?',
             answer:
-              'No. Rondopedia Premium and Throwinpedia Premium cover the libraries only. The Pass includes TMC Studio Pro, and TMC Studio Pro alone does not unlock the libraries.',
+              'No. Rondopedia Premium and Throwinpedia Premium cover the libraries only. The Pass includes all three libraries and TMC Studio Pro, and TMC Studio Pro alone does not unlock the libraries.',
           },
         ],
         backToLibrary: 'Back to the rondos',
@@ -258,9 +258,9 @@ export const site: SiteConfig = {
       pricing: {
         metaTitle: 'Rondopedia Premium: ceny i plany',
         metaDescription:
-          'Rondopedia Premium od 19 zł miesięcznie: wszystkie ronda, kolekcje z elity i plany treningu bez limitu. Pass dodaje Throwinpedię i TMC Studio Pro.',
+          'Rondopedia Premium od 19 zł miesięcznie: wszystkie ronda, kolekcje z elity i plany treningu bez limitu. Pass dodaje Throwinpedię, Defensopedię i TMC Studio Pro.',
         eyebrow: 'Plany',
-        title: 'Jedna biblioteka albo obie i TMC Studio Pro.',
+        title: 'Jedna biblioteka albo wszystkie trzy i TMC Studio Pro.',
         body:
           'Darmowe konto daje zapisywanie, karty A4 i trzy plany treningu. Premium odblokowuje wszystkie ronda i kolekcje, bez limitu planów.',
         cycleLabel: 'Cykl rozliczenia',
@@ -305,9 +305,9 @@ export const site: SiteConfig = {
         },
         pass: {
           name: 'Tactics Made Clear Pass',
-          tagline: 'Obie biblioteki i TMC Studio Pro w jednej subskrypcji.',
+          tagline: 'Trzy biblioteki i TMC Studio Pro w jednej subskrypcji.',
           features: [
-            'Rondopedia Premium i Throwinpedia Premium',
+            'Rondopedia Premium, Throwinpedia Premium i Defensopedia Premium',
             'TMC Studio Pro na tmcstudio.app',
             'Jedna faktura i jedna subskrypcja',
             'Wszystko powyżej bez limitu',
@@ -328,7 +328,7 @@ export const site: SiteConfig = {
           {
             question: 'Czy potrzebuję osobnego konta na każdej stronie?',
             answer:
-              'Nie. Jedno konto Tactics Made Clear działa w Rondopedii, Throwinpedii i TMC Studio. Na każdej domenie logujesz się osobno, ale to to samo konto i ta sama subskrypcja.',
+              'Nie. Jedno konto Tactics Made Clear działa w Rondopedii, Throwinpedii, Defensopedii i TMC Studio. Na każdej domenie logujesz się osobno, ale to to samo konto i ta sama subskrypcja.',
           },
           {
             question: 'Co się dzieje po 7 darmowych dniach?',
@@ -343,7 +343,7 @@ export const site: SiteConfig = {
           {
             question: 'Czy Premium zastępuje TMC Studio Pro?',
             answer:
-              'Nie. Rondopedia Premium i Throwinpedia Premium obejmują tylko biblioteki. Pass zawiera TMC Studio Pro, ale sam TMC Studio Pro nie odblokowuje bibliotek.',
+              'Nie. Rondopedia Premium i Throwinpedia Premium obejmują tylko biblioteki. Pass zawiera wszystkie trzy biblioteki i TMC Studio Pro, ale sam TMC Studio Pro nie odblokowuje bibliotek.',
           },
         ],
         backToLibrary: 'Wróć do rond',
@@ -440,9 +440,9 @@ export const site: SiteConfig = {
       pricing: {
         metaTitle: 'Rondopedia Premium: precios y planes',
         metaDescription:
-          'Rondopedia Premium desde 4,99 € al mes: todos los rondos, colecciones de élite y planes de entrenamiento sin límite. El Pass añade Throwinpedia y TMC Studio Pro.',
+          'Rondopedia Premium desde 4,99 € al mes: todos los rondos, colecciones de élite y planes de entrenamiento sin límite. El Pass añade Throwinpedia, Defensopedia y TMC Studio Pro.',
         eyebrow: 'Planes',
-        title: 'Una biblioteca, o las dos y TMC Studio Pro.',
+        title: 'Una biblioteca, o las tres y TMC Studio Pro.',
         body:
           'La cuenta gratuita incluye guardar, fichas A4 y tres planes de entrenamiento. Premium desbloquea todos los rondos y colecciones, sin límite de planes.',
         cycleLabel: 'Ciclo de facturación',
@@ -487,9 +487,9 @@ export const site: SiteConfig = {
         },
         pass: {
           name: 'Tactics Made Clear Pass',
-          tagline: 'Las dos bibliotecas y TMC Studio Pro en una suscripción.',
+          tagline: 'Las tres bibliotecas y TMC Studio Pro en una suscripción.',
           features: [
-            'Rondopedia Premium y Throwinpedia Premium',
+            'Rondopedia Premium, Throwinpedia Premium y Defensopedia Premium',
             'TMC Studio Pro en tmcstudio.app',
             'Una factura y una suscripción',
             'Todo lo anterior, sin límite',
@@ -510,7 +510,7 @@ export const site: SiteConfig = {
           {
             question: '¿Necesito una cuenta distinta en cada sitio?',
             answer:
-              'No. Una cuenta de Tactics Made Clear funciona en Rondopedia, Throwinpedia y TMC Studio. Inicias sesión por separado en cada dominio, pero es la misma cuenta y la misma suscripción.',
+              'No. Una cuenta de Tactics Made Clear funciona en Rondopedia, Throwinpedia, Defensopedia y TMC Studio. Inicias sesión por separado en cada dominio, pero es la misma cuenta y la misma suscripción.',
           },
           {
             question: '¿Qué pasa después de los 7 días gratis?',
@@ -525,7 +525,7 @@ export const site: SiteConfig = {
           {
             question: '¿Premium sustituye a TMC Studio Pro?',
             answer:
-              'No. Rondopedia Premium y Throwinpedia Premium cubren solo las bibliotecas. El Pass incluye TMC Studio Pro, pero TMC Studio Pro por sí solo no desbloquea las bibliotecas.',
+              'No. Rondopedia Premium y Throwinpedia Premium cubren solo las bibliotecas. El Pass incluye las tres bibliotecas y TMC Studio Pro, pero TMC Studio Pro por sí solo no desbloquea las bibliotecas.',
           },
         ],
         backToLibrary: 'Volver a los rondos',

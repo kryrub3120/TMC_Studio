@@ -501,6 +501,12 @@ const BoardGlyph: React.FC<{ id: string; className?: string }> = ({ id, classNam
           <path d="M15 16 a4 4 0 0 0 6 0" {...c} />
         </svg>
       );
+    case 'plain':
+      return (
+        <svg viewBox="0 0 36 28" className={className}>
+          <rect x="2" y="3" width="32" height="22" rx="2" fill="currentColor" fillOpacity="0.18" />
+        </svg>
+      );
     case 'full':
     default:
       return (
@@ -541,7 +547,7 @@ const PitchMenu: React.FC<{
         <>
           <MenuBackdrop onClose={() => setIsOpen(false)} interactive={!isTutorialOpen} />
           <ToolMenuPanel widthClass="w-[320px]" dataTour="pitch-menu">
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-2 gap-1.5">
               {PITCH_BOARDS.map((board) => {
                 const active = activeBoardId === board.id;
                 return (

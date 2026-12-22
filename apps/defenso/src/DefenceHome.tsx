@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import {
   Choice, ChoiceGroup, DrillCard, SaveDrillsError, SiteChrome, SiteIcon, StudioBanner,
-  loginPath, pathForRoute, useLibraryIndex, useLibraryQuery,
+  loginPath, pathForRoute, premiumUrl, useLibraryIndex, useLibraryQuery,
   type DefencePhase, type SiteConfig, type SiteLanguage,
 } from '@tmc/site-kit';
 import { DefencePitch, PhaseGrid, PhaseMap } from './PhaseMap';
-import { phaseCopy } from './phases';
-import { homeCopy } from './site';
+import { phaseCopy, phases } from './phases';
+import { cardCopy, homeCopy } from './site';
 
 function searchable(text: string, language: SiteLanguage) {
   return text.toLocaleLowerCase(language).normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('ł', 'l');
@@ -21,14 +21,21 @@ export function DefenceHome({ site, language }: { site: SiteConfig; language: Si
   const drills = state.status === 'ready' ? state.index.drills : [];
   const labels = state.status === 'ready' ? state.index.labels : {};
   const filters = { goal: query.get('goal') ?? '', unit: query.get('unit') ?? '', q: query.get('q') ?? '' };
-  const filtering = Object.values(filters).some(Boolean);
+  const selected = phases.find(phase => phase === query.get('phase'));
+  const filtering = Boolean(selected) || Object.values(filters).some(Boolean);
+  /** Only offers filters that lead to at least one drill. */
+  const used = (list: string, codes: (drill: (typeof drills)[number]) => (string | undefined)[]) => {
+    const present = new Set(drills.flatMap(codes));
+    return Object.entries(labels[list] ?? {}).filter(([code]) => present.has(code));
+  };
   const words = searchable(filters.q.trim(), language).split(/\s+/).filter(Boolean);
   const phaseName = (phase?: string) => labels.defence_phase?.[phase ?? ''] ?? phaseCopy[language][phase as DefencePhase]?.name;
   const matches = drills.filter((drill) => {
     const text = searchable([
       drill.code, drill.title, drill.summary, phaseName(drill.phase), labels.defence_goal?.[drill.goal], labels.defence_unit?.[drill.type],
     ].join(' '), language);
-    return (!filters.goal || drill.goal === filters.goal || drill.extraGoals.includes(filters.goal))
+    return (!selected || drill.phase === selected)
+      && (!filters.goal || drill.goal === filters.goal || drill.extraGoals.includes(filters.goal))
       && (!filters.unit || drill.type === filters.unit)
       && words.every((word) => text.includes(word));
   });
@@ -37,6 +44,14 @@ export function DefenceHome({ site, language }: { site: SiteConfig; language: Si
   const counts: Record<string, number> = {};
   for (const { phase } of drills) if (phase) counts[phase] = (counts[phase] ?? 0) + 1;
   const path = (route: Parameters<typeof pathForRoute>[1]) => pathForRoute(language, route);
+
+  const sections = (
+    <section id="phases" className={`site-container pb-12 ${filtering ? 'pt-12' : 'pt-2'}`} aria-labelledby="phases-title">
+      <h2 id="phases-title" className="kit-display text-3xl font-extrabold">{copy.phasesTitle}</h2>
+      <PhaseGrid language={language} fieldTitle={copy.fieldPhases} rolesTitle={copy.rolePhases}
+        counts={state.status === 'ready' ? counts : undefined} count={copy.drillCount} />
+    </section>
+  );
 
   return (
     <SiteChrome site={site} language={language} route={{ name: 'home' }}
@@ -58,31 +73,28 @@ export function DefenceHome({ site, language }: { site: SiteConfig; language: Si
               <button className="kit-button kit-button-brand shrink-0" type="submit">{copy.search}</button>
             </form>
           </div>
-          <PhaseMap language={language} title={copy.mapTitle} direction={copy.direction} hint={copy.mapHint} />
+          <PhaseMap language={language} title={copy.mapTitle} direction={copy.direction} hint={copy.mapHint}
+            selected={selected} onSelect={phase => write({ phase: phase === selected ? '' : phase })}
+            clear={copy.clearPhase} results={copy.matching} />
         </div>
       </section>
 
-      <section id="phases" className="site-container pb-12 pt-2" aria-labelledby="phases-title">
-        <h2 id="phases-title" className="kit-display text-3xl font-extrabold">{copy.phasesTitle}</h2>
-        <PhaseGrid language={language} fieldTitle={copy.fieldPhases} rolesTitle={copy.rolePhases}
-          counts={state.status === 'ready' ? counts : undefined} count={copy.drillCount} />
-      </section>
-
+      {!filtering && sections}
       <section id="results" className="bg-surface2" aria-labelledby="results-title" aria-busy={state.status === 'loading'}>
         <div className="site-container py-12">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 id="results-title" className="text-2xl font-extrabold">{filtering ? copy.matching : copy.latest}</h2>
             {filtering && <button className="kit-button kit-button-outline" type="button"
-              onClick={() => write({ goal: '', unit: '', q: '' })}>{copy.clear}</button>}
+              onClick={() => write({ phase: '', goal: '', unit: '', q: '' })}>{copy.clear}</button>}
           </div>
           {drills.length > 0 && <div className="mb-5 grid gap-3">
             <ChoiceGroup label={copy.goal}>
-              {Object.entries(labels.defence_goal ?? {}).map(([code, label]) => (
+              {used('defence_goal', (drill) => [drill.goal, ...drill.extraGoals]).map(([code, label]) => (
                 <Choice key={code} selected={filters.goal === code} onClick={() => choose('goal', code)}>{label}</Choice>
               ))}
             </ChoiceGroup>
             <ChoiceGroup label={copy.unit}>
-              {Object.entries(labels.defence_unit ?? {}).map(([code, label]) => (
+              {used('defence_unit', (drill) => [drill.type]).map(([code, label]) => (
                 <Choice key={code} selected={filters.unit === code} onClick={() => choose('unit', code)}>{label}</Choice>
               ))}
             </ChoiceGroup>
@@ -112,6 +124,7 @@ export function DefenceHome({ site, language }: { site: SiteConfig; language: Si
         </div>
       </section>
 
+      {filtering && sections}
       <section className="site-container py-12">
         <h2 className="kit-display text-3xl font-extrabold">{copy.guideTitle}</h2>
         <ol className="mt-5 grid gap-4 md:grid-cols-3">
@@ -124,6 +137,15 @@ export function DefenceHome({ site, language }: { site: SiteConfig; language: Si
           ))}
         </ol>
       </section>
+      <aside className="site-container pb-10">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-surface2 p-6 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-xl font-extrabold">TMC Pass</h2>
+            <p className="mt-1 text-muted">{cardCopy[language].passBody}</p>
+          </div>
+          <a className="kit-button kit-button-brand shrink-0" href={premiumUrl(site, language)}>{nav.seePremium}</a>
+        </div>
+      </aside>
       <section className="bg-[#0B1220] text-white">
         <div className="site-container flex flex-col items-start justify-between gap-5 py-12 md:flex-row md:items-center">
           <div><h2 className="kit-display text-3xl font-extrabold">{copy.accountTitle}</h2><p className="mt-2 text-slate-200">{copy.accountBody}</p></div>

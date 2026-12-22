@@ -89,7 +89,7 @@ export function StoreAbout({ site, language }: SitePageProps) {
       <section className="store-section bg-surface">
         <div className="site-container">
           <h2 className="kit-display">{copy.tools}</h2>
-          <div className="store-trio">
+          <div className="store-tools">
             {tools.map((tool, index) => (
               <a className="store-card about-tool" href={toolUrl(tool, language)} key={tool.name}>
                 <ProductLogo index={index} size={48} />

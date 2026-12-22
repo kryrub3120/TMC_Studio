@@ -193,7 +193,7 @@ export function sendWelcomeEmail(session: CheckoutSessionLike, send: Send = send
       vars: {
         plan_name: PRODUCT_NAMES[context.product],
         cta_label: WELCOME_CTA[context.product][context.language],
-        // The Pass covers three tools; the account page lists all of them.
+        // The Pass covers every tool; the account page lists all of them.
         base_url: context.product === 'pass'
           ? siteAccountUrl(context.site, context.language)
           : siteLibraryUrl(context.site, context.language),

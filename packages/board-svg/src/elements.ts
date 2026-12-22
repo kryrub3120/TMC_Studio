@@ -44,6 +44,7 @@ export function renderBall(ball: BallElement, economy = false): string {
     + `<circle r="${radius}" fill="none" stroke="${ink}" stroke-width="${finite(ball.strokeWidth, defaults.strokeWidth) / 2}"/></g>`;
 }
 
+/** The vision wedge comes apart from the player, so the board can keep every wedge under every shirt number. */
 export function renderPlayer(
   player: PlayerElement,
   teams: TeamSettings | undefined,
@@ -51,7 +52,7 @@ export function renderPlayer(
   economy = false,
   orientation?: PlayerOrientationSettings,
   teamColors: BoardSvgOptions['teamColors'] = 'brand',
-): string {
+): { vision: string; body: string } {
   const x = finite(player.position.x);
   const y = finite(player.position.y);
   const radius = finite(player.radius, 18);
@@ -67,7 +68,7 @@ export function renderPlayer(
     const settings = team ?? defaults;
     const isGoalkeeper = player.isGoalkeeper ?? player.number === 1;
     fill = isGoalkeeper
-      ? paint(settings.goalkeeperColor, '#fbbf24')
+      ? paint(settings.goalkeeperColor, defaults.goalkeeperColor ?? '#fbbf24')
       : paint(player.color, paint(settings.primaryColor, defaults.primaryColor));
     textColor = paint(player.textColor, resolveReadableTextColor(fill, paint(settings.secondaryColor, defaults.secondaryColor)));
   } else {
@@ -85,9 +86,12 @@ export function renderPlayer(
   };
   // Same switches as the editor: the document toggle, then per-player vision opt-out.
   const facing = finite(player.orientation, 0);
-  const vision = orientation?.enabled && orientation.showVision && player.showVision !== false ? renderVision(radius, facing, fill) : '';
+  const place = `transform="translate(${x} ${y})" opacity="${finite(player.opacity, 1)}"`;
+  const vision = orientation?.enabled && orientation.showVision && player.showVision !== false
+    ? `<g ${place}>${renderVision(radius, facing, fill)}</g>` : '';
   const arms = orientation?.enabled && orientation.showArms ? renderArms(radius, facing, player.shape, fill, stroke) : '';
-  return `<g transform="translate(${x} ${y})" opacity="${finite(player.opacity, 1)}">${vision}${arms}<g fill="${fill}" stroke="${stroke}" stroke-width="3">${shapes[player.shape ?? 'circle']}</g>${label ? centeredText(label, 0, 0, finite(player.fontSize, radius), textColor) : ''}</g>`;
+  const body = `<g ${place}>${arms}<g fill="${fill}" stroke="${stroke}" stroke-width="3">${shapes[player.shape ?? 'circle']}</g>${label ? centeredText(label, 0, 0, finite(player.fontSize, radius), textColor) : ''}</g>`;
+  return { vision, body };
 }
 
 function arrowHead(head: ArrowHead, tip: Position, from: Position, color: string, width: number): string {

@@ -4,6 +4,7 @@
  * Pure composition - no board/canvas logic
  */
 
+import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal } from '@tmc/ui';
@@ -188,27 +189,7 @@ export function AppShell() {
   const setCoachingProfile = useUIStore((s) => s.setCoachingProfile);
   const updateTeamSettings = useBoardStore((s) => s.updateTeamSettings);
   const updatePitchSettings = useBoardStore((s) => s.updatePitchSettings);
-  const applyPitchBoard = useBoardStore((s) => s.applyPitchBoard);
-  const showConfirmModal = useUIStore((s) => s.showConfirmModal);
-
-  // Switch board preset. If the drawing has elements, confirm a reset first.
-  const handleSelectBoard = useCallback((board: PitchBoardPreset) => {
-    const hasElements = useBoardStore.getState().elements.length > 0;
-    if (hasElements) {
-      showConfirmModal({
-        title: t('pitchPanel.boardResetTitle'),
-        description: t('pitchPanel.boardResetDesc'),
-        confirmLabel: t('pitchPanel.boardResetConfirm'),
-        danger: true,
-        onConfirm: () => {
-          applyPitchBoard({ view: board.view, projection: board.projection });
-          useUIStore.getState().closeConfirmModal();
-        },
-      });
-    } else {
-      applyPitchBoard({ view: board.view, projection: board.projection });
-    }
-  }, [showConfirmModal, applyPitchBoard, t]);
+  const handleSelectBoard = useCallback((board: PitchBoardPreset) => selectPitchBoard(board, t), [t]);
   const isPrintMode = useUIStore((s) => s.isPrintMode);
   const togglePrintMode = useUIStore((s) => s.togglePrintMode);
   const exportBoardToFile = useBoardStore((s) => s.exportBoardToFile);

@@ -103,8 +103,8 @@ export interface RightInspectorProps {
   onToggleGroupVisibility?: (groupId: string) => void;
   onRenameGroup?: (groupId: string, name: string) => void;
   onQuickAction?: (action: string) => void;
-  playerOrientationSettings?: { enabled: boolean; showArms: boolean; showVision: boolean; zoomThreshold: number };
-  onUpdatePlayerOrientation?: (settings: { enabled?: boolean; showArms?: boolean; showVision?: boolean; zoomThreshold?: number }) => void;
+  playerOrientationSettings?: { followBall?: boolean; enabled: boolean; showArms: boolean; showVision: boolean; zoomThreshold: number };
+  onUpdatePlayerOrientation?: (settings: { followBall?: boolean; enabled?: boolean; showArms?: boolean; showVision?: boolean; zoomThreshold?: number }) => void;
   /** Viewport breakpoint for responsive layout */
   breakpoint?: 'sm' | 'md' | 'lg' | 'xl';
   /** Arrow-specific callbacks */
@@ -325,8 +325,8 @@ const PropsTab: React.FC<{
   onSetElementDefault?: () => void;
   onToggleSelectedLock?: () => void;
   onQuickAction?: (action: string) => void;
-  playerOrientationSettings?: { enabled: boolean; showArms: boolean; showVision: boolean; zoomThreshold: number };
-  onUpdatePlayerOrientation?: (settings: { enabled?: boolean; showArms?: boolean; showVision?: boolean; zoomThreshold?: number }) => void;
+  playerOrientationSettings?: { followBall?: boolean; enabled: boolean; showArms: boolean; showVision: boolean; zoomThreshold: number };
+  onUpdatePlayerOrientation?: (settings: { followBall?: boolean; enabled?: boolean; showArms?: boolean; showVision?: boolean; zoomThreshold?: number }) => void;
   /** Arrow-specific callbacks */
   onToggleAutoNumbering?: () => void;
   isAutoNumbering?: boolean;
@@ -494,6 +494,10 @@ const PropsTab: React.FC<{
                     label={t('inspector.showArms')}
                     disabled={!playerOrientationSettings.enabled}
                     control={<Toggle checked={playerOrientationSettings.showArms} disabled={!playerOrientationSettings.enabled} onChange={() => onUpdatePlayerOrientation({ showArms: !playerOrientationSettings.showArms })} ariaLabel={t('inspector.showArmsAria')} />}
+                  />
+                  <SettingRow
+                    label={t('focusSettings.follow')}
+                    control={<Toggle checked={!!playerOrientationSettings.followBall} onChange={() => onUpdatePlayerOrientation({ followBall: !playerOrientationSettings.followBall })} ariaLabel={t('focusSettings.follow')} />}
                   />
                   <SettingRow
                     label={t('inspector.visionCone')}

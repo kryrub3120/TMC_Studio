@@ -19,7 +19,7 @@
             "x": 220,
             "y": 540
           },
-          "orientation": 58
+          "orientation": 55
         },
         {
           "id": "h4",
@@ -31,7 +31,7 @@
             "x": 190,
             "y": 430
           },
-          "orientation": 101
+          "orientation": 102
         },
         {
           "id": "h5",
@@ -43,7 +43,7 @@
             "x": 190,
             "y": 330
           },
-          "orientation": 129
+          "orientation": 132
         },
         {
           "id": "h3",
@@ -55,7 +55,7 @@
             "x": 220,
             "y": 220
           },
-          "orientation": 152
+          "orientation": 154
         },
         {
           "id": "h7",
@@ -67,7 +67,7 @@
             "x": 320,
             "y": 520
           },
-          "orientation": 68
+          "orientation": 15
         },
         {
           "id": "h6",
@@ -79,7 +79,7 @@
             "x": 290,
             "y": 420
           },
-          "orientation": 81
+          "orientation": 131
         },
         {
           "id": "h8",
@@ -91,7 +91,7 @@
             "x": 290,
             "y": 330
           },
-          "orientation": 155
+          "orientation": 161
         },
         {
           "id": "h11",
@@ -103,7 +103,7 @@
             "x": 320,
             "y": 230
           },
-          "orientation": 173
+          "orientation": 176
         },
         {
           "id": "o2",
@@ -116,7 +116,7 @@
             "x": 400,
             "y": 140
           },
-          "orientation": 189
+          "orientation": 191
         },
         {
           "id": "o3",
@@ -129,7 +129,7 @@
             "x": 400,
             "y": 620
           },
-          "orientation": 343
+          "orientation": 338
         },
         {
           "id": "o6",
@@ -142,7 +142,7 @@
             "x": 420,
             "y": 360
           },
-          "orientation": 215
+          "orientation": 220
         },
         {
           "id": "o8",
@@ -181,7 +181,7 @@
             "x": 230,
             "y": 380
           },
-          "orientation": 124
+          "orientation": 127
         },
         {
           "id": "o4",
@@ -194,13 +194,13 @@
             "x": 540,
             "y": 300
           },
-          "orientation": 230
+          "orientation": 232
         },
         {
           "id": "b",
           "type": "ball",
           "position": {
-            "x": 350,
+            "x": 336,
             "y": 460
           }
         }
@@ -221,7 +221,7 @@
             "x": 220,
             "y": 540
           },
-          "orientation": 90
+          "orientation": 71
         },
         {
           "id": "h4",
@@ -233,7 +233,7 @@
             "x": 190,
             "y": 430
           },
-          "orientation": 90
+          "orientation": 92
         },
         {
           "id": "h5",
@@ -245,7 +245,7 @@
             "x": 190,
             "y": 330
           },
-          "orientation": 90
+          "orientation": 109
         },
         {
           "id": "h3",
@@ -257,7 +257,7 @@
             "x": 220,
             "y": 220
           },
-          "orientation": 90
+          "orientation": 127
         },
         {
           "id": "h7",
@@ -269,7 +269,7 @@
             "x": 370,
             "y": 500
           },
-          "orientation": 106
+          "orientation": 68
         },
         {
           "id": "h6",
@@ -281,7 +281,7 @@
             "x": 350,
             "y": 410
           },
-          "orientation": 96
+          "orientation": 100
         },
         {
           "id": "h8",
@@ -293,7 +293,7 @@
             "x": 290,
             "y": 330
           },
-          "orientation": 95
+          "orientation": 116
         },
         {
           "id": "h11",
@@ -305,7 +305,7 @@
             "x": 320,
             "y": 230
           },
-          "orientation": 95
+          "orientation": 137
         },
         {
           "id": "o2",
@@ -318,7 +318,7 @@
             "x": 400,
             "y": 140
           },
-          "orientation": 157
+          "orientation": 159
         },
         {
           "id": "o3",
@@ -331,7 +331,7 @@
             "x": 400,
             "y": 620
           },
-          "orientation": 36
+          "orientation": 33
         },
         {
           "id": "o6",
@@ -344,7 +344,7 @@
             "x": 420,
             "y": 360
           },
-          "orientation": 126
+          "orientation": 130
         },
         {
           "id": "o8",
@@ -383,7 +383,7 @@
             "x": 230,
             "y": 380
           },
-          "orientation": 101
+          "orientation": 102
         },
         {
           "id": "o4",
@@ -396,13 +396,13 @@
             "x": 540,
             "y": 300
           },
-          "orientation": 184
+          "orientation": 190
         },
         {
           "id": "b",
           "type": "ball",
           "position": {
-            "x": 530,
+            "x": 516,
             "y": 440
           }
         },
@@ -441,11 +441,11 @@
           "type": "arrow",
           "arrowType": "pass",
           "startPoint": {
-            "x": 350,
+            "x": 336,
             "y": 460
           },
           "endPoint": {
-            "x": 510.1,
+            "x": 496.1,
             "y": 442.2
           },
           "number": 1,
@@ -468,7 +468,7 @@
             "x": 340,
             "y": 540
           },
-          "orientation": 62
+          "orientation": 60
         },
         {
           "id": "h4",
@@ -492,7 +492,7 @@
             "x": 320,
             "y": 330
           },
-          "orientation": 118
+          "orientation": 119
         },
         {
           "id": "h3",
@@ -504,7 +504,7 @@
             "x": 340,
             "y": 220
           },
-          "orientation": 139
+          "orientation": 141
         },
         {
           "id": "h7",
@@ -516,7 +516,7 @@
             "x": 440,
             "y": 520
           },
-          "orientation": 48
+          "orientation": 44
         },
         {
           "id": "h6",
@@ -528,7 +528,7 @@
             "x": 440,
             "y": 420
           },
-          "orientation": 45
+          "orientation": 105
         },
         {
           "id": "h8",
@@ -537,10 +537,10 @@
           "number": 8,
           "isGoalkeeper": false,
           "position": {
-            "x": 410,
-            "y": 340
+            "x": 400,
+            "y": 320
           },
-          "orientation": 76
+          "orientation": 136
         },
         {
           "id": "h11",
@@ -552,7 +552,7 @@
             "x": 430,
             "y": 240
           },
-          "orientation": 76
+          "orientation": 157
         },
         {
           "id": "o2",
@@ -565,7 +565,7 @@
             "x": 400,
             "y": 140
           },
-          "orientation": 157
+          "orientation": 159
         },
         {
           "id": "o3",
@@ -578,7 +578,7 @@
             "x": 400,
             "y": 620
           },
-          "orientation": 36
+          "orientation": 33
         },
         {
           "id": "o6",
@@ -591,7 +591,7 @@
             "x": 420,
             "y": 360
           },
-          "orientation": 126
+          "orientation": 130
         },
         {
           "id": "o8",
@@ -617,7 +617,7 @@
             "x": 540,
             "y": 440
           },
-          "orientation": 355
+          "orientation": 349
         },
         {
           "id": "o9",
@@ -630,7 +630,7 @@
             "x": 230,
             "y": 380
           },
-          "orientation": 90
+          "orientation": 102
         },
         {
           "id": "o4",
@@ -643,13 +643,13 @@
             "x": 540,
             "y": 300
           },
-          "orientation": 184
+          "orientation": 190
         },
         {
           "id": "b",
           "type": "ball",
           "position": {
-            "x": 530,
+            "x": 516,
             "y": 440
           }
         },
@@ -692,8 +692,8 @@
             "y": 330
           },
           "endPoint": {
-            "x": 390.1,
-            "y": 338.3
+            "x": 380.1,
+            "y": 321.8
           },
           "number": 2,
           "showNumber": false
@@ -790,7 +790,7 @@
             "x": 340,
             "y": 540
           },
-          "orientation": 38
+          "orientation": 36
         },
         {
           "id": "h4",
@@ -802,7 +802,7 @@
             "x": 320,
             "y": 430
           },
-          "orientation": 58
+          "orientation": 56
         },
         {
           "id": "h5",
@@ -814,7 +814,7 @@
             "x": 320,
             "y": 330
           },
-          "orientation": 82
+          "orientation": 81
         },
         {
           "id": "h3",
@@ -826,7 +826,7 @@
             "x": 340,
             "y": 220
           },
-          "orientation": 113
+          "orientation": 114
         },
         {
           "id": "h7",
@@ -838,7 +838,7 @@
             "x": 440,
             "y": 520
           },
-          "orientation": 22
+          "orientation": 19
         },
         {
           "id": "h6",
@@ -850,7 +850,7 @@
             "x": 470,
             "y": 390
           },
-          "orientation": 34
+          "orientation": 27
         },
         {
           "id": "h8",
@@ -862,7 +862,7 @@
             "x": 490,
             "y": 320
           },
-          "orientation": 63
+          "orientation": 52
         },
         {
           "id": "h11",
@@ -874,7 +874,7 @@
             "x": 470,
             "y": 230
           },
-          "orientation": 139
+          "orientation": 147
         },
         {
           "id": "o2",
@@ -887,7 +887,7 @@
             "x": 400,
             "y": 140
           },
-          "orientation": 141
+          "orientation": 144
         },
         {
           "id": "o3",
@@ -900,7 +900,7 @@
             "x": 400,
             "y": 620
           },
-          "orientation": 22
+          "orientation": 20
         },
         {
           "id": "o6",
@@ -913,7 +913,7 @@
             "x": 420,
             "y": 360
           },
-          "orientation": 61
+          "orientation": 58
         },
         {
           "id": "o8",
@@ -926,7 +926,7 @@
             "x": 360,
             "y": 460
           },
-          "orientation": 47
+          "orientation": 44
         },
         {
           "id": "o5",
@@ -939,7 +939,7 @@
             "x": 540,
             "y": 440
           },
-          "orientation": 355
+          "orientation": 349
         },
         {
           "id": "o9",
@@ -952,7 +952,7 @@
             "x": 360,
             "y": 380
           },
-          "orientation": 65
+          "orientation": 63
         },
         {
           "id": "o4",
@@ -971,7 +971,7 @@
           "id": "b",
           "type": "ball",
           "position": {
-            "x": 530,
+            "x": 516,
             "y": 300
           }
         },
@@ -980,12 +980,12 @@
           "type": "arrow",
           "arrowType": "run",
           "startPoint": {
-            "x": 410,
-            "y": 340
+            "x": 400,
+            "y": 320
           },
           "endPoint": {
-            "x": 470.6,
-            "y": 324.9
+            "x": 470,
+            "y": 320
           },
           "number": 3,
           "showNumber": false
@@ -1040,11 +1040,11 @@
           "type": "arrow",
           "arrowType": "pass",
           "startPoint": {
-            "x": 530,
+            "x": 516,
             "y": 440
           },
           "endPoint": {
-            "x": 530,
+            "x": 516,
             "y": 320
           },
           "number": 3,

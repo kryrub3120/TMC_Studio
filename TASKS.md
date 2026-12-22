@@ -64,13 +64,11 @@ Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 pr
 
 | ID | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
-| DEF-1 | Baza, strona `apps/defenso`, 10 przykładów | K | ✅ main (#295) |
-| DEF-2 | Uruchomienie według `docs/CONTENT_SITES.md` (Launching Defensopedia) | K | ○ po DEF-1 |
-| DEF-3 | TMC Admin: obsługa rodzaju `defence` w szkicach i rolach | CX | 🔄 #301 (migracja, czeka na „tak” KR) |
+| DEF-1 | Baza, strona `apps/defenso`, 10 przykładów | K | ✅ PR 295, 21.12 |
+| DEF-2 | Uruchomienie według `docs/CONTENT_SITES.md` (Launching Defensopedia) | K | ✅ strona działa od 21.12; zostaje adres logowania w Supabase |
+| DEF-3 | TMC Admin: obsługa rodzaju `defence` w szkicach i rolach | CX | 🔄 PR 301, migracja czeka na „tak” |
 | DEF-4 | Treść merytoryczna: opisy działów i prawdziwe ćwiczenia | KR | ⏳ |
-| DEF-5 | Cena Premium Defensopedii i udział w Pass | KR | ⏳ |
-| DEF-6 | Premium, kolekcje, sklep, zapisy na e-book | CX | 🔄 #298 (migracja) |
-| DEF-7 | Strefy, składy z tablic, Pass w nawigacji | CX | 🔄 #297 |
+| DEF-5 | Pass obejmuje Defensopedię (KR, 21.12). Osobna cena Premium: PR 298 | KR | ⏳ |
 
 ## Audyt 20.12 — pozostałe AV
 
