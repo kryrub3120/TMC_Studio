@@ -63,3 +63,29 @@ for (const size of sizes) {
     }
   });
 }
+
+for (const lang of ["pl", "en", "es"]) {
+  test(`Focus keeps its bar in one row on a lying iPad (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await useCloudUser(page, `dev-e2e-dock-row-${lang}`);
+    await page.goto(`/board?lang=${lang}`);
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    const bars = ["focus-dock", "focus-motion", "focus-effects", "focus-zoom"].map((id) => page.getByTestId(id));
+    /** Middles of the buttons of all groups; one row has one height. */
+    const rows = async () => {
+      const boxes = (await Promise.all(bars.map((bar) => bounds(bar.locator("button"))))).flat();
+      return new Set(boxes.map((b) => Math.round((b.y + b.height / 2) / 10))).size;
+    };
+    await expect(page.getByTestId("focus-zoom")).toBeVisible();
+    // Three moves: the list of steps is as wide as it gets.
+    for (const steps of ["2", "3"]) {
+      await page.getByTestId("motion-add").tap();
+      await expect(boardViewport(page)).toHaveAttribute("data-step-count", steps);
+    }
+    for (const width of [1112, 1133, 1180, 1194, 1366]) {
+      await page.setViewportSize({ width, height: 834 });
+      await nextFrame(page);
+      expect(await rows()).toBe(1);
+    }
+  });
+}
