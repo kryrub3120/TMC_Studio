@@ -76,11 +76,11 @@ Spójna z `PRODUCT_PHILOSOPHY.md`: **wartość najpierw, brak dark patterns, Gue
 
 ### 3.1 Logika lejka po stronach
 
-1. **Pozyskanie (TOFU)** — blog/SEO, social (eksporty GIF jako naturalna reklama), `/use-cases/*`. Każdy eksport GIF/PNG może nieść dyskretny watermark „made with tmcstudio.app" (dla Guest/Free) — to organiczny kanał akwizycji.
+1. **Pozyskanie (TOFU)** — blog/SEO, social (eksporty GIF jako naturalna reklama), `/use-cases/*`. Każdy eksport GIF/PNG może nieść dyskretny watermark „made with tmcstudio.app" (w każdym planie) — to organiczny kanał akwizycji.
 2. **Zainteresowanie (MOFU)** — `/` i `/product` pokazują wartość; główne CTA: **„Open the board — no signup"** (guest mode). Drugorzędne: „See plans".
 3. **Aktywacja** — `/board` w trybie guest: użytkownik tworzy pierwszą taktykę zanim cokolwiek go zatrzyma.
 4. **Konwersja Free** — kontekstowy prompt przy limicie (5 kroków guest) → „Continue for free".
-5. **Konwersja Pro** — prompt pojawia się **tylko** przy realnej potrzebie (eksport GIF/PDF, brak miejsca na projekty), z linkiem do `/pricing`.
+5. **Konwersja Pro** — prompt pojawia się **tylko** przy realnej potrzebie (zapis w 2,5D, eksport PDF, brak miejsca na projekty), z linkiem do `/pricing`.
 6. **Ekspansja Team** — `/use-cases/clubs` + „Talk to us" (sprzedaż wspomagana, nie self-serve od razu).
 7. **Retencja** — `/changelog`, `/help`, e-maile o nowych funkcjach.
 
@@ -194,7 +194,7 @@ Strony prawne tłumaczy/weryfikuje osoba z kompetencjami prawnymi w danym język
 1. **Domena:** `tmcstudio.app` (produkt), `tacticsmadeclear.com` jako marka-parasol z przekierowaniem.
 2. **Rozdział `/` (marketing) od `/board` (edytor):** tak. `/app` → `/board` legacy redirect.
 3. **Płatności:** **Stripe + Stripe Tax** (nie MoR). VAT OSS i faktury po naszej stronie — przewodnik: `STRIPE_TAX_SETUP.md`.
-4. **Watermark Guest/Free:** tak — lewy dolny róg, `tmcstudio.app`, niskie krycie, elegancki, znika w Pro.
+4. **Znak TMC Studio i zapis animacji (decyzja Krystiana, 22.12.2026):** mały znak w lewym dolnym rogu animacji i obrazów w każdym planie, także w Pro. Gość ogląda animacje, ale ich nie zapisuje. Darmowe konto zapisuje 2D (MP4, GIF) i ogląda 2,5D. Pro zapisuje też 2,5D.
 5. **`/product`:** sekcje na landingu na start; osobna strona później.
 6. **Hiszpański:** **castellano (es-ES)** na start; es-419 w Fazie 3.
 7. **Audyt prawny** treści + **audyt WCAG** przed launchem — konieczne.

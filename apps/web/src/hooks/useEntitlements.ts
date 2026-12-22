@@ -6,7 +6,7 @@
  * 
  * IMPORTANT: This hook is created in PR-MON-CORE but NOT YET USED by UI.
  * Enforcement comes in future PRs:
- * - PR-MON-EXPORT: Use can('exportGIF') to gate export buttons
+ * - PR-MON-EXPORT: Use can('exportAnimation') to gate export buttons
  * - PR-MON-PROJECT-LIMITS: Use can('createProject') to gate project creation
  * - PR-MON-STEP-LIMITS: Use can('addStep') to gate step addition
  */
@@ -47,8 +47,8 @@ export interface UseEntitlementsResult {
  * ```tsx
  * const { plan, can, isPro } = useEntitlements();
  * 
- * // Check if user can export GIF
- * const canExportGIF = can('exportGIF');
+ * // Check if user can export the animation
+ * const canExportAnimation = can('exportAnimation');
  * // Returns: true | 'soft-prompt' | 'hard-block'
  * 
  * // Check if user can create another project

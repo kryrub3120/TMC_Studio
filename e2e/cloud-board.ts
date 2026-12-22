@@ -36,7 +36,7 @@ export interface StoredProject {
 export async function useCloudUser(
   page: Page,
   userId: string,
-  plan: 'pro' | 'team' = 'pro',
+  plan: 'free' | 'pro' | 'team' = 'pro',
 ): Promise<void> {
   await page.addInitScript(({ id, plan }) => {
     if (sessionStorage.getItem('tmc-e2e-initialized') !== id) {
@@ -53,7 +53,7 @@ export async function useCloudUser(
           isInitialized: true,
           isMockUser: true,
           isAuthenticated: true,
-          isPro: true,
+          isPro: plan !== 'free',
           isTeam: plan === 'team',
           user: {
             id,

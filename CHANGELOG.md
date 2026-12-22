@@ -23,7 +23,8 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **Panel redakcyjny TMC Admin (wewnętrzny)** — prywatne szkice w chmurze, edytor ćwiczeń i prototyp forum taktycznego z osadzoną tablicą Studio (#273, #275, #279).
 
 ### Changed
-- **Nowa strona główna TMC Studio** — filmy z prawdziwego pokazu 3D (rondo, aut, mecz), nagranie tablicy na iPadzie, skróty klawiszowe do wypróbowania na stronie, wideo dla zawodników i trzy biblioteki z Passem. Plany pokazują, że wideo jest w planie darmowym (ze znakiem), a Pro zapisuje je bez znaku. Filmy odtwarza na nowo `scripts/landing/media.mjs`.
+- **Zapis animacji według planu (TMC Studio)** — gość ogląda animacje, a do zapisu potrzebuje darmowego konta; darmowe konto zapisuje 2D jako MP4 i GIF oraz ogląda 2,5D; Pro zapisuje też wideo i obrazy w 2,5D. Mały znak TMC Studio jest w każdym planie, także na GIF-ach i obrazach PNG/JPG z tablicy. Strona główna, cennik, FAQ i pomoc mówią to samo.
+- **Nowa strona główna TMC Studio** — filmy z prawdziwego pokazu 3D (rondo, aut, mecz), nagranie tablicy na iPadzie, skróty klawiszowe do wypróbowania na stronie, wideo dla zawodników i trzy biblioteki z Passem. Filmy odtwarza na nowo `scripts/landing/media.mjs`.
 - **TMC Pass obejmuje też Defensopedię** — w tej samej cenie (49 zł / 490 zł), także dla obecnych subskrybentów; zmienione strony, sklep, cennik i FAQ TMC Studio oraz e-mail powitalny.
 - **Boiska z kompletem linii** — łuki pól karnych i narożniki na wszystkich diagramach stron, a na połowie boiska linia środkowa z kołem, tak jak w TMC Studio. Pola widzenia leżą pod zawodnikami, więc nie zasłaniają numerów.
 - **Mapa Defensopedii filtruje ćwiczenia** — cztery strefy na boisku i sześć sytuacji pod nim; wcześniej na żywej stronie znaczniki zbijały się w jednym rogu, bo zabezpieczenia strony blokowały ich style. Budowanie stron przerywa się teraz, gdy taki styl trafi do HTML.

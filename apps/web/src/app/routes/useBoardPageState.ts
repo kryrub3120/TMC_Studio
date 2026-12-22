@@ -47,7 +47,7 @@ export interface BoardPageProps {
 }
 
 export function useBoardPageState(props: BoardPageProps) {
-  const { onOpenLimitModal, onOpenPricingModal } = props;
+  const { onOpenLimitModal, onOpenPricingModal, onOpenAuthModal } = props;
   const { t } = useTranslation();
 
   const stageRef = useRef<Konva.Stage>(null);
@@ -280,6 +280,7 @@ export function useBoardPageState(props: BoardPageProps) {
     canvasWidth,
     canvasHeight,
     onOpenPricingModal,
+    onOpenAuthModal,
   });
 
   // Steps data (liczone bezpośrednio z boardDoc.steps — jedno źródło prawdy)

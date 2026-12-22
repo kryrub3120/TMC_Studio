@@ -794,12 +794,14 @@ const ExportMenu: React.FC<{
     labelKey: string;
     shortcut: string;
     pro?: boolean;
+    /** Works on every plan, but only after signing in. */
+    account?: boolean;
   }> = [
     { format: 'png', labelKey: 'topbar.exportPngCurrent', shortcut: '⌘E' },
     { format: 'png-all', labelKey: 'topbar.exportPngAll', shortcut: '⇧⌘E' },
     { format: 'jpg', labelKey: 'topbar.exportJpgCurrent', shortcut: '' },
     { format: 'pdf', labelKey: 'topbar.exportPdfAll', shortcut: '⇧⌘P', pro: true },
-    { format: 'gif', labelKey: 'topbar.exportGif', shortcut: '⇧⌘G', pro: true },
+    { format: 'gif', labelKey: 'topbar.exportGif', shortcut: '⇧⌘G', account: true },
     { format: 'svg', labelKey: 'commands.export-svg', shortcut: '' },
   ];
 
@@ -872,6 +874,9 @@ const ExportMenu: React.FC<{
                           <ProStarIcon className="h-3 w-3 text-accent shrink-0" />
                         )}
                       </span>
+                      {item.account && plan === 'guest' && (
+                        <span className="block text-[10px] text-muted">{t('topbar.needsAccount')}</span>
+                      )}
                       {item.shortcut && (
                         <ToolShortcut shortcut={item.shortcut} />
                       )}

@@ -30,6 +30,14 @@ async function loadFonts(show: Show): Promise<void> {
   ]);
 }
 
+function LockIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 11h12v9H6zM8.500 11V7.500a3.500 3.500 0 0 1 7 0V11" />
+    </svg>
+  );
+}
+
 interface AnimationShowProps {
   show: Show;
   /** Name of the project, used for the video file. */
@@ -38,9 +46,14 @@ interface AnimationShowProps {
   /** Open standing still at this step, to save a picture. */
   still?: number;
   onClose: () => void;
+  /** An animation needs an account; anything in 2.5D needs Pro. */
+  canSave: boolean;
+  canSave25D: boolean;
+  onSignIn: () => void;
+  onSeePro: () => void;
 }
 
-export default function AnimationShow({ show, name, loop, still, onClose }: AnimationShowProps) {
+export default function AnimationShow({ show, name, loop, still, onClose, canSave, canSave25D, onSignIn, onSeePro }: AnimationShowProps) {
   const { t } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const assets = useRef<StageAssets>(null);
@@ -55,6 +68,10 @@ export default function AnimationShow({ show, name, loop, still, onClose }: Anim
   /** Seen from straight above, as on the board; also in the files. */
   const [flat, setFlat] = useState(still !== undefined);
   const [picture, setPicture] = useState<'none' | 'busy' | 'downloaded' | 'failed'>('none');
+  /** Why the file cannot be saved, shown after a tap on a locked button. */
+  const [locked, setLocked] = useState<'none' | 'account' | 'pro'>('none');
+  const videoLock = !canSave ? 'account' : flat || canSave25D ? 'none' : 'pro';
+  const pictureLock = flat || canSave25D ? 'none' : 'pro';
   const work = useRef<AbortController | null>(null);
   const calm = useRef(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   /** Canvas pixels per CSS pixel; lowered when the device cannot keep up. */
@@ -169,6 +186,8 @@ export default function AnimationShow({ show, name, loop, still, onClose }: Anim
   const save = async () => {
     if (!assets.current || saving.step === 'busy') return;
     if (state === 'playing') setState('paused');
+    setLocked(videoLock);
+    if (videoLock !== 'none') return;
     const abort = new AbortController();
     work.current = abort;
     setSaving({ step: 'busy', percent: 0 });
@@ -201,6 +220,8 @@ export default function AnimationShow({ show, name, loop, still, onClose }: Anim
   const savePicture = async () => {
     if (!assets.current || picture === 'busy') return;
     if (state === 'playing') setState('paused');
+    setLocked(pictureLock);
+    if (pictureLock !== 'none') return;
     setPicture('busy');
     try {
       const source = assets.current;
@@ -272,10 +293,11 @@ export default function AnimationShow({ show, name, loop, still, onClose }: Anim
           </button>
         </div>
         <div>
-          <button type="button" data-testid="show-flat" aria-pressed={flat} onClick={() => setFlat(!flat)} disabled={state === 'loading'}>
+          <button type="button" data-testid="show-flat" aria-pressed={flat} onClick={() => { setFlat(!flat); setLocked('none'); }} disabled={state === 'loading'}>
             {t(flat ? 'show.tilted' : 'show.flat')}
           </button>
-          <button type="button" data-testid="show-picture" onClick={() => void savePicture()} disabled={state === 'loading' || picture === 'busy' || saving.step === 'busy'}>
+          <button type="button" data-testid="show-picture" aria-label={pictureLock === 'none' ? undefined : t('show.lockedLabel', { action: t('show.picture') })} onClick={() => void savePicture()} disabled={state === 'loading' || picture === 'busy' || saving.step === 'busy'}>
+            {pictureLock !== 'none' && <LockIcon />}
             {t('show.picture')}{picture === 'downloaded' && ' ✓'}
           </button>
           {show.steps.length < 2 ? null : saving.step === 'ready' ? (
@@ -283,7 +305,8 @@ export default function AnimationShow({ show, name, loop, still, onClose }: Anim
               {t('show.share')}
             </button>
           ) : (
-            <button type="button" data-testid="show-save" onClick={() => void save()} disabled={state === 'loading' || saving.step === 'busy'}>
+            <button type="button" data-testid="show-save" aria-label={videoLock === 'none' ? undefined : t('show.lockedLabel', { action: t('show.save') })} onClick={() => void save()} disabled={state === 'loading' || saving.step === 'busy'}>
+              {videoLock !== 'none' && <LockIcon />}
               {saving.step === 'busy' ? t('show.saving', { percent: saving.percent })
                 : saving.step === 'downloaded' ? t('show.downloaded') : t('show.save')}
             </button>
@@ -307,6 +330,20 @@ export default function AnimationShow({ show, name, loop, still, onClose }: Anim
       )}
       {!playing && state !== 'loading' && show.steps.some((step) => step.title) && (
         <div className="tmc-show-style"><CaptionStylePicker /></div>
+      )}
+      {locked !== 'none' && !playing && (
+        <div className="tmc-show-lock" role="status" data-testid="show-lock">
+          <p>{t(locked === 'account' ? 'show.signInText' : canSave ? 'show.proText' : 'show.proGuestText')}</p>
+          <div>
+            <button type="button" className="tmc-show-main" data-testid="show-unlock" onClick={locked === 'account' ? onSignIn : onSeePro}>
+              {t(locked === 'account' ? 'show.signIn' : 'show.seePro')}
+            </button>
+            {locked === 'pro' && (
+              <button type="button" data-testid="show-use-flat" onClick={() => { setFlat(true); setLocked('none'); }}>{t('show.useFlat')}</button>
+            )}
+            <button type="button" onClick={() => setLocked('none')}>{t('show.dismiss')}</button>
+          </div>
+        </div>
       )}
       {picture === 'failed' && <p className="tmc-show-note" role="alert">{t('show.pictureFailed')}</p>}
       {saving.step === 'failed' && <p className="tmc-show-note" role="alert">{t('show.failed')}</p>}
