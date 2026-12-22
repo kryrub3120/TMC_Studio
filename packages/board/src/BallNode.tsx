@@ -1,6 +1,6 @@
 /**
  * Ball node component for the tactical board
- * Professional vector ball with classic pentagon/seam pattern.
+ * Classic football on a real sphere (see core/ballArt), rolling during playback.
  * Supports two variants:
  *  - 'single'  : one ball
  *  - 'cluster' : a pile of balls that moves as one element
@@ -8,11 +8,12 @@
  */
 
 import React, { useRef, useState, memo } from 'react';
-import { Group, Circle, Line, Ellipse } from 'react-konva';
+import { Group, Circle, Ellipse, Shape } from 'react-konva';
 import type Konva from 'konva';
 import { cursorGrab, cursorDefault, applyGrabbing, applyGrab } from './cursorUtils';
 import type { BallElement, Position, PitchConfig } from '@tmc/core';
 import { snapToGrid, clampToBounds } from '@tmc/core';
+import { drawBall } from './drawBall.js';
 
 export interface BallNodeProps {
   ball: BallElement;
@@ -28,119 +29,53 @@ export interface BallNodeProps {
 
 const BALL_RADIUS = 11;
 
-/**
- * Classic football pattern: a central black pentagon with seams radiating to
- * five surrounding black pentagons. We approximate the look with a central
- * pentagon, five small outer pentagons and connecting seam lines — crisper and
- * more "real ball" than scattered patches.
- */
-const TAU = Math.PI * 2;
+/** The patches already give contrast, so the chosen line makes a rim of half its width. */
+export const ballRimWidth = (ball: Pick<BallElement, 'strokeWidth'>): number => (ball.strokeWidth ?? 2) / 2;
 
-/** Build a regular polygon point list centered at (cx,cy). */
-function polygonPoints(cx: number, cy: number, radius: number, sides: number, rotationDeg: number): number[] {
-  const pts: number[] = [];
-  const rot = (rotationDeg * Math.PI) / 180;
-  for (let i = 0; i < sides; i += 1) {
-    const a = rot + (i / sides) * TAU - Math.PI / 2;
-    pts.push(cx + radius * Math.cos(a), cy + radius * Math.sin(a));
-  }
-  return pts;
-}
+/** Name of the node that draws a ball; its `spin` attribute (BallSpin) rolls the ball. */
+export const BALL_ART_NODE = 'ball-art';
 
 /** Single ball graphics (centered at 0,0), reused by cluster. */
 const BallGraphic: React.FC<{
   fillColor: string;
   strokeColor: string;
-  strokeWidth: number;
+  rimColor?: string;
+  rimWidth: number;
   withShadow: boolean;
-}> = ({ fillColor, strokeColor, strokeWidth, withShadow }) => {
-  // Five outer pentagon centers around the ball
-  const outer = [0, 1, 2, 3, 4].map((i) => {
-    const a = (i / 5) * TAU - Math.PI / 2;
-    const r = 6.6;
-    return { x: r * Math.cos(a), y: r * Math.sin(a), rot: (i * 72) };
-  });
-
-  // Central pentagon vertices (for seam lines)
-  const centralVerts = [0, 1, 2, 3, 4].map((i) => {
-    const a = (i / 5) * TAU - Math.PI / 2;
-    const r = 3.4;
-    return { x: r * Math.cos(a), y: r * Math.sin(a) };
-  });
-
-  return (
-    <>
-      {/* Drop shadow */}
-      {withShadow && (
-        <Ellipse
-          x={1}
-          y={2.5}
-          radiusX={BALL_RADIUS - 0.5}
-          radiusY={BALL_RADIUS - 1.5}
-          fill="rgba(0,0,0,0.18)"
-          listening={false}
-          perfectDrawEnabled={false}
-        />
-      )}
-
-      {/* Ball base */}
-      <Circle
-        x={0}
-        y={0}
-        radius={BALL_RADIUS}
-        fill={fillColor}
-        stroke={strokeColor}
-        strokeWidth={strokeWidth}
-        perfectDrawEnabled={false}
-      />
-
-      {/* Seam lines: from central pentagon vertices outwards */}
-      {centralVerts.map((p, i) => (
-        <Line
-          key={`seam-${i}`}
-          points={[p.x, p.y, p.x * 2.6, p.y * 2.6]}
-          stroke={strokeColor}
-          strokeWidth={0.9}
-          listening={false}
-          perfectDrawEnabled={false}
-        />
-      ))}
-
-      {/* Central black pentagon */}
-      <Line
-        points={polygonPoints(0, 0, 3.6, 5, 0)}
-        closed
-        fill={strokeColor}
-        listening={false}
-        perfectDrawEnabled={false}
-      />
-
-      {/* Outer pentagon patches */}
-      {outer.map((o, i) => (
-        <Line
-          key={`outer-${i}`}
-          points={polygonPoints(o.x, o.y, 2.4, 5, o.rot + 36)}
-          closed
-          fill={strokeColor}
-          listening={false}
-          perfectDrawEnabled={false}
-        />
-      ))}
-
-      {/* Soft top-left highlight for a subtle 3D feel */}
+}> = ({ fillColor, strokeColor, rimColor = strokeColor, rimWidth, withShadow }) => (
+  <>
+    {/* Drop shadow */}
+    {withShadow && (
       <Ellipse
-        x={-3.4}
-        y={-4}
-        radiusX={2.6}
-        radiusY={1.6}
-        rotation={-30}
-        fill="rgba(255,255,255,0.55)"
+        x={1}
+        y={2.5}
+        radiusX={BALL_RADIUS - 0.5}
+        radiusY={BALL_RADIUS - 1.5}
+        fill="rgba(0,0,0,0.18)"
         listening={false}
         perfectDrawEnabled={false}
       />
-    </>
-  );
-};
+    )}
+
+    {/* Takes the clicks; the drawing covers it */}
+    <Circle radius={BALL_RADIUS} fill={fillColor} perfectDrawEnabled={false} />
+
+    <Shape
+      name={BALL_ART_NODE}
+      listening={false}
+      perfectDrawEnabled={false}
+      sceneFunc={(context, shape) => {
+        drawBall(context._context, 0, 0, BALL_RADIUS, {
+          fill: fillColor,
+          ink: strokeColor,
+          rim: rimColor,
+          rimWidth,
+          spin: shape.getAttr('spin'),
+        });
+      }}
+    />
+  </>
+);
 
 /** Professional vector ball component */
 const BallNodeComponent: React.FC<BallNodeProps> = ({
@@ -215,7 +150,7 @@ const BallNodeComponent: React.FC<BallNodeProps> = ({
   // Resolve visual properties from ball element with fallbacks
   const fillColor = ball.color || '#ffffff';
   const strokeColor = ball.strokeColor || '#1a1a1a';
-  const strokeWidth = ball.strokeWidth ?? 2;
+  const rimWidth = ballRimWidth(ball);
   const isCluster = ball.variant === 'cluster';
   const visualScale = Math.max(0.45, Math.min(3, (ball.radius ?? BALL_RADIUS) / BALL_RADIUS));
 
@@ -271,7 +206,7 @@ const BallNodeComponent: React.FC<BallNodeProps> = ({
               <BallGraphic
                 fillColor={fillColor}
                 strokeColor={strokeColor}
-                strokeWidth={strokeWidth}
+                rimWidth={rimWidth}
                 withShadow={!isDragging}
               />
             </Group>
@@ -279,8 +214,9 @@ const BallNodeComponent: React.FC<BallNodeProps> = ({
         ) : (
           <BallGraphic
             fillColor={fillColor}
-            strokeColor={isSelected ? '#ffd60a' : strokeColor}
-            strokeWidth={isSelected ? 2.5 : strokeWidth}
+            strokeColor={strokeColor}
+            rimColor={isSelected ? '#ffd60a' : undefined}
+            rimWidth={isSelected ? 2.5 : rimWidth}
             withShadow={!isDragging}
           />
         )}
@@ -298,6 +234,7 @@ export const BallNode = memo(BallNodeComponent, (prevProps, nextProps) => {
     prevProps.ball.color === nextProps.ball.color &&
     prevProps.ball.strokeColor === nextProps.ball.strokeColor &&
     prevProps.ball.strokeWidth === nextProps.ball.strokeWidth &&
+    prevProps.ball.radius === nextProps.ball.radius &&
     prevProps.ball.variant === nextProps.ball.variant &&
     prevProps.isSelected === nextProps.isSelected &&
     prevProps.snapEnabled === nextProps.snapEnabled
