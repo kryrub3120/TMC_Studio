@@ -9,7 +9,7 @@ import { EVENTS, track } from '../lib/analytics';
 import { logger } from '../lib/logger';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/useAuthStore';
-import { SHARE_LINK, xPostUrl } from './sharePost';
+import { xPostUrl } from './sharePost';
 import type { SaveFormat } from './showIntent';
 
 export function ShowSheet({ name, label, onClose, children }: { name: string; label: string; onClose: () => void; children: ReactNode }) {
@@ -109,7 +109,6 @@ export function SharePanel({ text, onText, flat, onFlat, names, onNames, single,
     <>
       <h2>{t('sharePost.title')}</h2>
       <textarea rows={2} maxLength={240} value={text} data-testid="share-text" aria-label={t('sharePost.text')} onChange={(event) => onText(event.target.value)} />
-      <p className="tmc-show-sheet-note">{t('sharePost.link', { url: SHARE_LINK.replace('https://', '') })}</p>
       {post.step === 'failed' && <p className="tmc-show-sheet-error" role="alert">{t(single ? 'show.pictureFailed' : 'show.failed')}</p>}
       {post.step === 'ready' && (
         <p className="tmc-show-sheet-note" role="status">{t(system ? 'sharePost.copyHint' : single ? 'sharePost.pictureHint' : 'sharePost.filmHint')}</p>

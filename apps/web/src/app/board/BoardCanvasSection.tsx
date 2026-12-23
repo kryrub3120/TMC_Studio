@@ -12,7 +12,7 @@
  */
 
 import { shownPitch } from '../../utils/printView';
-import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRefObject } from 'react';
+import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRefObject, type CSSProperties } from 'react';
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, hasSetDirection, isBallElement, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline } from '@tmc/core';
@@ -22,7 +22,9 @@ import { SquadStrip } from './SquadStrip';
 import { ViewButton, ViewStrip } from './ViewStrip';
 import { EffectPanels } from './EffectPanels';
 import { useEffectPanel } from './effectPanel';
-import { MotionBar, StepTitle, VisionScope } from './MotionBar';
+import { MotionBar, StepTitle } from './MotionBar';
+import { BoardHost } from './boardHost';
+import { OutlinePick } from './OutlinePick';
 import { ViewSwitch } from './ViewSwitch';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { SelectionTrash } from './SelectionTrash';
@@ -812,6 +814,10 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     } else previousTap.current = { x: start.x, y: start.y, time: e.timeStamp };
   }
 
+  // A computer has room for a cloud of every effect of the step.
+  const desktopClouds = !hasCoarsePointer() && window.innerWidth >= 1024;
+  const panels = <EffectPanels desktop={desktopClouds} view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />;
+
   // One bar for the editor and Focus: only its place differs.
   const docked = !focusMode;
   const bottomBar = (
@@ -819,9 +825,9 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <div className="coach-above">
             {!docked && !props.coachPro && <span className="coach-mark" aria-hidden="true">TMC STUDIO</span>}
-            {QUICK_ANIMATION_ENABLED && focusBars && (effectPanel
-              ? !squadStrip && <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
-              : <><StepTitle /><VisionScope /></>)}
+            {QUICK_ANIMATION_ENABLED && focusBars && <>
+              {!squadStrip && editable && panels}
+            </>}
           </div>
           {!docked && viewStrip ? <ViewStrip /> : !docked && squadStrip ? <SquadStrip pro={props.coachPro} /> : <>
           {focusBars && (
@@ -830,7 +836,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           )}
           {QUICK_ANIMATION_ENABLED && focusBars && <MotionBar stepArrows={desktopFocus || (docked && !hasCoarsePointer())} center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />}
           {docked ? (
-            <div data-testid="bar-zoom" className={`coach-pill coach-group coach-zoom ${isPrintMode ? '' : 'dark'}`}>
+            <div data-testid="bar-zoom" className="coach-pill coach-group coach-zoom dark">
               <div className="coach-tools">{props.barTools}</div>
             </div>
           ) : <div data-testid="focus-zoom" className="coach-pill coach-group coach-zoom">
@@ -846,6 +852,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   );
 
   return (
+    <BoardHost.Provider value={containerRef}>
     <div
       ref={containerRef}
       data-testid="board-viewport"
@@ -861,8 +868,14 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       data-step-index={currentStepIndex}
       data-step-count={stepCount}
       data-playing={isPlaying ? 'true' : 'false'}
-      className={`absolute inset-0 overflow-hidden flex items-center justify-center shadow-canvas rounded-[20px] border border-border/50 ${isPrintMode ? 'bg-white' : 'bg-surface/50 backdrop-blur-sm'} ${cursorClass}`}
-      style={{ touchAction: 'none' }}
+      className={`absolute inset-0 overflow-hidden flex items-center justify-center shadow-canvas rounded-[20px] border border-border/50 bg-surface/50 backdrop-blur-sm ${cursorClass}`}
+      // Where the pitch lies, so that the caption can stand at its foot.
+      style={{
+        touchAction: 'none',
+        '--pitch-x': `${panOffset.x + (canvasWidth * effectiveZoom) / 2}px`,
+        '--pitch-w': `${canvasWidth * effectiveZoom}px`,
+        '--pitch-foot': `${containerSize.height - panOffset.y - canvasHeight * effectiveZoom}px`,
+      } as CSSProperties}
       onPointerDownCapture={e=>{if(!(e.target as HTMLElement).closest('[data-touch-layer]'))beginTap(e)}}
       onPointerMoveCapture={e => {
         const start = tap.current;
@@ -1006,14 +1019,14 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         )}
       </CanvasShell>
       {!props.switchInHeader && !focusMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
+      {/* On the pitch, at its foot: where the file will write it too. */}
+      {QUICK_ANIMATION_ENABLED && focusBars && !effectPanel && (focusMode || !!props.barTarget) && <StepTitle />}
       {focusMode ? bottomBar : props.barTarget && createPortal(bottomBar, props.barTarget)}
       {!focusMode && !props.barTarget && effectsOpen && editable && QUICK_ANIMATION_ENABLED && (
         <div data-touch-layer="" className="coach-bottom"
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <div className="coach-above justify-center">
-            {effectPanel
-              ? <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
-              : <VisionScope />}
+            {panels}
           </div>
           <MotionBar effectsOnly center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />
         </div>
@@ -1038,7 +1051,9 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       {editable&&origin&&<div data-touch-layer="" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>
       <TouchTools selectInkAt={selectInkAt} mouse={!!mouseWheel} key={mouseWheel ? 'menu-' + menu!.seq : wheelTarget?.id ?? 'field'} origin={origin} target={wheelTarget} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={closeWheel} editText={id => onTextDoubleClick?.(id)}/>
       </div>}
+      {editable && <OutlinePick />}
     </div>
+    </BoardHost.Provider>
   );
 }
 

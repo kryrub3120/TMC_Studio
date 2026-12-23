@@ -8,6 +8,7 @@ import type { BoardElement, PlayerElement, PlayerOutline, Step } from '@tmc/core
 import type { AppState } from '../types';
 import { withCurrentStepElements } from './documentSlice';
 import { visionForNextStep } from './stepVision';
+import { stepExtras } from './historySlice';
 
 /** Copy of a step's elements for a new step: nothing has moved into it yet. */
 const cloneWithoutMotion = (elements: BoardElement[]): BoardElement[] =>
@@ -45,7 +46,18 @@ export const createStepsSlice: StateCreator<
   [],
   [],
   StepsSlice
-> = (set, get) => ({
+> = (set, get) => {
+  /** Writes the caption and shapes as they are into the entry that Undo will return to. */
+  const keepForUndo = () => {
+    if (get().historyIndex < 0) get().pushHistory();
+    const { history, historyIndex, currentStepIndex, document } = get();
+    const entry = history[historyIndex];
+    if (!entry) return;
+    const step = stepExtras(document.steps[currentStepIndex]);
+    set({ history: history.map((e, i) => (i === historyIndex ? { ...e, step } : e)) });
+  };
+
+  return {
   currentStepIndex: 0,
   
   addStep: () => {
@@ -174,8 +186,10 @@ export const createStepsSlice: StateCreator<
   },
 
   renameStep: (index, newName) => {
+    if (index < 0 || index >= get().document.steps.length) return;
+    const current = index === get().currentStepIndex;
+    if (current) keepForUndo();
     const { document } = get();
-    if (index < 0 || index >= document.steps.length) return;
     
     const updatedSteps = [...document.steps];
     updatedSteps[index] = {
@@ -190,10 +204,12 @@ export const createStepsSlice: StateCreator<
     };
     
     set({ document: newDoc });
+    if (current) get().pushHistory();
     get().markDirty();
   },
   
   setStepOutline: (ids) => {
+    keepForUndo();
     const { document, currentStepIndex } = get();
     set({
       document: {
@@ -206,10 +222,11 @@ export const createStepsSlice: StateCreator<
         updatedAt: new Date().toISOString(),
       },
     });
-    get().markDirty();
+    get().pushHistory();
   },
 
   setStepOutlines: (outlines) => {
+    keepForUndo();
     const { document, currentStepIndex } = get();
     set({
       document: {
@@ -222,7 +239,7 @@ export const createStepsSlice: StateCreator<
         updatedAt: new Date().toISOString(),
       },
     });
-    get().markDirty();
+    get().pushHistory();
   },
 
   goToStep: (index) => {
@@ -289,4 +306,5 @@ export const createStepsSlice: StateCreator<
   },
   
   getTotalSteps: () => get().document.steps.length,
-});
+};
+};

@@ -54,14 +54,21 @@
 .coach-mark { margin-right: auto; user-select: none; border: 1px solid #ffffff26; border-radius: 6px; padding: 5px 11px; background: #0b14258c; color: #ffffffb3; font-size: 11px; font-weight: 600; letter-spacing: .18em; }
 /* The caption as the show writes it. */
 .coach-title { max-width: min(46vw, 520px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 8px; min-height: 44px; font: 400 26px/44px Anton, Impact, sans-serif; color: #fff; paint-order: stroke fill; -webkit-text-stroke: 4px #0b1220cc; text-align: center; pointer-events: auto; touch-action: manipulation; }
-.coach-above .coach-title { margin-left: auto; }
-.coach-above .coach-title[data-align=center] { margin-right: auto; }
-.coach-above .coach-title[data-align=left] { margin: 0 auto 0 0; }
 .coach-caption .coach-title { max-width: 100%; }
-/* A narrow screen: a long caption takes two lines beside the mark, rather than losing its end. */
+/* The caption stands at the foot of the pitch, above whatever lies on the bottom of the board. */
+.coach-title.on-pitch { --title-floor: 8px; position: absolute; z-index: 6; bottom: max(calc(var(--pitch-foot, 0px) + 18px), var(--title-floor)); left: var(--pitch-x, 50%); transform: translateX(-50%); width: max-content; max-width: max(160px, calc(var(--pitch-w, 100%) - 16px)); white-space: normal; text-wrap: balance; border-radius: 10px; }
+.coach-title.on-pitch:hover, .coach-title.on-pitch:focus-visible { outline: 2px dashed #75efd0; }
+.coach-title.on-pitch[data-align=left] { left: calc(var(--pitch-x) - var(--pitch-w) / 2 + 8px); transform: none; }
+.coach-title.on-pitch[data-align=right] { left: calc(var(--pitch-x) + var(--pitch-w) / 2 - 8px); transform: translateX(-100%); }
+.board-page:has(.coach-above .coach-group) .coach-title.on-pitch { --title-floor: 64px; }
+[data-testid=board-viewport]:has(.coach-bottom:not(.docked)) > .coach-title.on-pitch { --title-floor: 92px; }
+[data-testid=board-viewport]:has(.coach-bottom:not(.docked) .coach-above .coach-group) > .coach-title.on-pitch { --title-floor: 156px; }
+@media (max-width: 900px) {
+  [data-testid=board-viewport]:has(.coach-bottom:not(.docked)) > .coach-title.on-pitch { --title-floor: 156px; }
+  [data-testid=board-viewport]:has(.coach-bottom:not(.docked) .coach-above .coach-group) > .coach-title.on-pitch { --title-floor: 214px; }
+}
 @media (max-width: 560px) {
-  .coach-title { max-width: 100%; white-space: normal; text-wrap: balance; font-size: 22px; line-height: 28px; padding-block: 8px; }
-  .coach-above .coach-title { max-width: calc(100vw - 150px); text-align: right; }
+  .coach-title { font-size: 22px; line-height: 28px; padding-block: 8px; }
 }
 .coach-rotate { position: fixed; top: 68px; right: 12px; width: 48px; height: 48px; display: grid; place-items: center; touch-action: manipulation; }
 .coach-file { position: fixed; top: 68px; left: 12px; z-index: 21; display: grid; gap: 8px; width: min(340px, calc(100% - 24px)); padding: 10px; border-radius: 24px; border: 1px solid #ffffff38; background: #0b1425f7; color: #f8fafc; box-shadow: 0 6px 24px #02061747; font-size: 14px; }
@@ -131,7 +138,8 @@
 }
 @media (max-width: 680px) {
   /* A phone needs the whole board while players are chosen. */
-  .coach-bottom:has(.coach-picker) > :not(.coach-above), .coach-bottom:has(.coach-picker) .coach-mark { display: none; }
+  [data-testid=board-viewport]:has(.coach-picker) .coach-bottom > :not(.coach-above),
+  [data-testid=board-viewport]:has(.coach-picker) .coach-mark { display: none; }
 }
 
 /* Selecting the first stroke must not resize the canvas during the next one. */
@@ -228,3 +236,27 @@
   .coach-bottom .coach-group button:not(.coach-neighbor) { min-width: 44px; padding-inline: 3px; }
   .coach-bottom .coach-group .coach-tile { min-width: 44px; padding-inline: 1px; }
 }
+
+/* A computer has no screen keyboard: a caption is typed where it will show, at the foot of the pitch. */
+@media (pointer: fine) {
+  [data-testid=board-viewport] > .coach-caption { top: auto; bottom: 72px; }
+  [data-testid=board-viewport]:has(.coach-bottom:not(.docked)) > .coach-caption { bottom: 156px; }
+  [data-testid=board-viewport] > .coach-caption.step { left: var(--pitch-x, 50%); bottom: max(var(--pitch-foot, 0px), 8px); }
+  [data-testid=board-viewport]:has(.coach-bottom:not(.docked)) > .coach-caption.step { bottom: max(var(--pitch-foot, 0px), 92px); }
+  /* The form shows the caption itself while it is typed. */
+  [data-testid=board-viewport]:has(> .coach-caption.step) > .coach-title.on-pitch { visibility: hidden; }
+  /* A text stands on the pitch, so it is typed in its middle. */
+  [data-testid=board-viewport] > .coach-caption.note { bottom: auto; top: 40%; }
+}
+.coach-kinds { justify-content: center; flex-wrap: wrap; min-height: 0; padding: 0; }
+.coach-caption.note { border-radius: 26px; }
+/* The clouds of the effects, side by side above the bar. */
+.coach-clouds { flex: 1 1 0; min-width: 0; display: flex; justify-content: safe center; align-items: flex-end; gap: 8px; }
+.coach-clouds > .contents > * { flex: none; }
+.coach-bottom.docked > .coach-above { justify-content: center; }
+.coach-group .coach-cloud-name { color: #cbd5e1; font-size: 12px; letter-spacing: .04em; }
+.coach-shape { display: flex; align-items: center; border-radius: 17px; background: #ffffff14; }
+.coach-group .coach-shape button { min-width: 36px; padding: 0; }
+.coach-group .coach-shape .coach-shape-remove { font-size: 20px; }
+@media (pointer: coarse) { .coach-group .coach-shape button { min-width: 44px; } }
+.coach-outline-remove { position: fixed; z-index: 30; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; }

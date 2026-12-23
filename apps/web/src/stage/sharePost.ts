@@ -6,9 +6,6 @@
 import { isPlayerElement } from '@tmc/core';
 import type { Show } from './ShowRenderer';
 
-/** Until the animation has a page of its own, the post leads to the product. */
-export const SHARE_LINK = 'https://tmcstudio.app';
-
 export const hasNames = (show: Show): boolean =>
   show.steps.some((step) => step.elements.some((e) => isPlayerElement(e) && e.showLabel === true && !!e.label));
 
@@ -23,8 +20,9 @@ export function withoutNames(show: Show): Show {
   };
 }
 
-export const postWithLink = (text: string): string => [text.trim(), SHARE_LINK].filter(Boolean).join(' ');
-
-/** X's own "new post" page. It takes text and a link, but no file. */
+/**
+ * X's own "new post" page. It takes text, but no file. No link is added: until
+ * an animation has a page of its own, there is nothing of the coach's to lead to.
+ */
 export const xPostUrl = (text: string): string =>
-  `https://x.com/intent/tweet?${new URLSearchParams({ text: text.trim(), url: SHARE_LINK })}`;
+  `https://x.com/intent/tweet?${new URLSearchParams({ text: text.trim() })}`;

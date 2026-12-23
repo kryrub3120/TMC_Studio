@@ -8,6 +8,8 @@
  * that returns the current { panX, panY, zoom } without causing re-renders.
  */
 
+import { outlineUnder } from './outlineHit';
+import { useEffectPanel } from './effectPanel';
 import { useCallback, useRef } from 'react';
 import type Konva from 'konva';
 import type { Position, BoardElement } from '@tmc/core';
@@ -251,6 +253,12 @@ export function useContextMenuHandler(input: ContextMenuHandlerInput) {
         if (!selectedIds.includes(elementId)) selectElement(elementId, isMultiModifier);
         showMenu(viewportX, viewportY, elementId);
       } else {
+        const shape = outlineUnder(e.target);
+        if (shape !== undefined) {
+          clearSelection();
+          useEffectPanel.getState().pick({ shape, x: viewportX, y: viewportY });
+          return;
+        }
         if (isMultiModifier) {
           clearSelection();
         }

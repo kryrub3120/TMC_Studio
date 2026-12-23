@@ -36,6 +36,7 @@ import {
   createBall,
   createArrow,
   createZone,
+  currentZoneDefaults,
   createText,
   createEquipment,
   createDrawing,
@@ -63,6 +64,7 @@ import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { applyElementDrag, runToFormation } from './elementDrag';
 import { withCurrentStepElements } from './documentSlice';
 import { copyBeside } from './copyBeside';
+import { createSpotlight, middleOf, type SpotlightShape } from './spotlightZone';
 import { reorderElements, type ReorderDirection } from './reorderElements';
 import { changeVision, forgetVision, showsVision, withVisionLikeOthers, type VisionScope } from './stepVision';
 import { track, EVENTS } from '../../lib/analytics';
@@ -70,10 +72,10 @@ import { track, EVENTS } from '../../lib/analytics';
 const getGridSize = () => useUIStore.getState().gridSize ?? DEFAULT_PITCH_CONFIG.gridSize;
 const getSnapEnabled = () => useUIStore.getState().snapEnabled !== false;
 
-const boardSize = (document: AppState['document']): { width: number; height: number } => {
+const boardSize = (document: AppState['document']): { width: number; height: number; padding: number } => {
   const { orientation, view } = document.pitchSettings ?? {};
   const pitch = getPitchDimensions(orientation ?? 'landscape', view ?? 'full');
-  return { width: pitch.width + 2 * pitch.padding, height: pitch.height + 2 * pitch.padding };
+  return { width: pitch.width + 2 * pitch.padding, height: pitch.height + 2 * pitch.padding, padding: pitch.padding };
 };
 
 const getBoardCenter = (
@@ -199,7 +201,10 @@ export interface ElementsSlice {
   // Element updates
   updateTextContent: (id: ElementId, content: string) => void;
   /** A bright area around `place`; the rest of the board gets dark in this step. */
-  addSpotlight: (place: Position) => void;
+  /** One bright area per step: a new one takes the place of the old, where it stood. */
+  addSpotlight: (place: Position, shape?: SpotlightShape) => void;
+  /** Whether the rest of the pitch gets dark around the bright area. */
+  setSpotlightDim: (dim: boolean) => void;
   removeSpotlights: () => void;
   /** A text of this step: a note at `place`, or a bubble of the player who stands there. */
   addBubble: (kind: BubbleKind, content: string, place: Position, playerId?: ElementId) => void;
@@ -432,7 +437,7 @@ export const createElementsSlice: StateCreator<
     const position = cursorPosition ?? getBoardCenter(document, { x: -60, y: -40 });
     const zone = createZone(position, shape, getGridSize());
     // Apply user-level zone defaults (border + fill + opacity).
-    const zDefaults = useUIStore.getState().zoneDefaults;
+    const zDefaults = currentZoneDefaults(useUIStore.getState().zoneDefaults);
     if (zDefaults) {
       zone.borderStyle = zDefaults.borderStyle;
       zone.borderWidth = zDefaults.borderWidth;
@@ -521,23 +526,27 @@ export const createElementsSlice: StateCreator<
     get().pushHistory();
   },
   
-  addSpotlight: (place) => {
-    const { document } = get();
-    const { width, height } = boardSize(document);
-    const size = { width: Math.round(width * 0.3), height: Math.round(height * 0.36) };
-    get().addElement({
-      ...createZone(place, 'rect', getGridSize()),
-      ...size,
-      position: {
-        x: Math.round(Math.max(0, Math.min(width - size.width, place.x - size.width / 2))),
-        y: Math.round(Math.max(0, Math.min(height - size.height, place.y - size.height / 2))),
-      },
-      fillColor: '#ffffff',
-      opacity: 0.14,
-      borderStyle: 'solid',
-      borderColor: '#ffffff',
-      spotlight: true,
+  addSpotlight: (place, shape = 'rect') => {
+    const { document, elements, isElementLocked } = get();
+    const old = elements.filter(isZoneElement).filter((e) => e.spotlight && !isElementLocked(e.id));
+    const zone = createSpotlight(shape, old[0] ? middleOf(old[0]) : place, boardSize(document), getGridSize());
+    const gone = new Set(old.map((e) => e.id));
+    set({
+      elements: [...elements.filter((e) => !gone.has(e.id)), { ...zone, ...(old[0]?.noDim && { noDim: true }) }],
+      selectedIds: [zone.id],
     });
+    get().pushHistory();
+  },
+
+  setSpotlightDim: (dim) => {
+    set((state) => ({
+      elements: state.elements.map((el) => {
+        if (!isZoneElement(el) || !el.spotlight) return el;
+        const { noDim: _old, ...zone } = el;
+        return dim ? zone : { ...zone, noDim: true };
+      }),
+    }));
+    get().pushHistory();
   },
 
   removeSpotlights: () => {

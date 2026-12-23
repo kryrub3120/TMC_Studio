@@ -15,7 +15,7 @@ import { logger } from '../lib/logger';
 import { useAuthStore } from '../store/useAuthStore';
 import { canShare, download, exportImage, exportVideo, videoFileName } from './exportVideo';
 import { clearShowIntent, saveShowIntent, type SaveFormat, type ShowIntent, type ShowResume } from './showIntent';
-import { hasNames, postWithLink, withoutNames } from './sharePost';
+import { hasNames, withoutNames } from './sharePost';
 import { AccountPanel, ExportPanel, ProPanel, SharePanel, ShowSheet, type Post, type Tile } from './ShowSheet';
 import { ShowRenderer, type Show } from './ShowRenderer';
 import { StageSource, type StageAssets } from './StageSource';
@@ -338,7 +338,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   /** Some apps drop the text that comes with a file, so it waits on the clipboard too. */
   const shareToApps = async (file: File) => {
-    const message = postWithLink(text);
+    const message = text.trim();
     navigator.clipboard?.writeText(message).catch(() => undefined);
     try {
       await navigator.share({ files: [file], text: message });

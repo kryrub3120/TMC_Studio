@@ -70,17 +70,16 @@ test.describe('phone', () => {
   });
 });
 
-test('print view has light bars and gives the dark theme back', async ({ page }) => {
+test('print view whitens the pitch and leaves the theme of the bars', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await openBoard(page);
   const html = page.locator('html');
+  const rail = page.getByTestId('board-rail');
   await expect(html).toHaveClass(/dark/);
-  await page.keyboard.press('w');
-  await expect(html).not.toHaveClass(/dark/);
-  await expect(page.getByTestId('board-rail')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await page.keyboard.press('f');
-  await expect(page.locator('.coach-pill').first()).toHaveCSS('color', 'rgb(11, 18, 32)');
-  await page.keyboard.press('f');
+  const colour = await rail.evaluate((node) => getComputedStyle(node).backgroundColor);
   await page.keyboard.press('w');
   await expect(html).toHaveClass(/dark/);
+  await expect(rail).toHaveCSS('background-color', colour);
+  await page.keyboard.press('f');
+  await expect(page.locator('.coach-pill').first()).toHaveCSS('color', 'rgb(248, 250, 252)');
 });

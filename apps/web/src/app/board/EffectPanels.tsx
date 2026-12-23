@@ -1,16 +1,21 @@
 /**
- * Choices above the bar of Focus: which players a shape joins and in what
- * colour, and what kind of text to add. While players are being chosen, a
- * layer over the board takes the taps, so nothing moves by accident.
+ * Choices above the bar: which players a shape joins and in what colour, what
+ * kind of text to add and what shape the bright area has. On a computer every
+ * effect of the step has its own cloud, side by side; on a tablet and a phone
+ * one is open at a time. While players or corners are being tapped, a layer
+ * over the board takes the taps, so nothing moves by accident.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { isPlayerElement, isTextElement, type BubbleKind, type PlayerElement, type Position } from '@tmc/core';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { isPlayerElement, isTextElement, isZoneElement, type BubbleKind, type PlayerElement, type Position, type ZoneElement } from '@tmc/core';
 import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
+import { BoardHost } from './boardHost';
 import { CaptionForm } from './CaptionForm';
 import { openCaptionEditor } from './captionEditor';
 import { nextOutlineColor, OUTLINE_COLORS, useEffectPanel } from './effectPanel';
+import { VisionScope } from './MotionBar';
 import { playerAt, teamOf } from './pickPlayer';
 
 const BUBBLES: { kind: BubbleKind; icon: string }[] = [
@@ -20,6 +25,11 @@ const BUBBLES: { kind: BubbleKind; icon: string }[] = [
   { kind: 'detail', icon: 'M8 21a5 5 0 1 0 0-10 5 5 0 0 0 0 10M11.5 12.5 16 8M13 3h8v5h-8z' },
 ];
 const MAX_BUBBLE = 80;
+
+function OnBoard({ children }: { children: ReactNode }) {
+  const host = useContext(BoardHost);
+  return host?.current ? createPortal(children, host.current) : <>{children}</>;
+}
 
 interface View {
   pan: Position;
@@ -35,7 +45,8 @@ function PlayerPicker({ view, marked, color, onPick }: {
   const elements = useBoardStore((s) => s.elements);
   const { pan, scale } = view;
   return (
-    <div className="coach-picker" data-testid="player-picker"
+    <OnBoard><div className="coach-picker" data-testid="player-picker" data-touch-layer=""
+      onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}
       onClick={(e) => {
         const box = e.currentTarget.getBoundingClientRect();
         const place = { x: (e.clientX - box.left - pan.x) / scale, y: (e.clientY - box.top - pan.y) / scale };
@@ -52,15 +63,24 @@ function PlayerPicker({ view, marked, color, onPick }: {
           );
         })}
       </svg>
-    </div>
+    </div></OnBoard>
   );
 }
 
-const Row = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="coach-pill coach-group" role="group" aria-label={label} data-testid="effect-panel">{children}</div>
+/** What a cloud of the desktop row has before its choices: its name, which folds it. */
+interface CloudProps {
+  head?: ReactNode;
+  collapsed?: boolean;
+}
+
+const Row = ({ label, kind, head, collapsed, children }: CloudProps & { label: string; kind: string; children: ReactNode }) => (
+  <div className="coach-pill coach-group" role="group" aria-label={label} data-testid="effect-panel" data-kind={kind}>
+    {head}
+    {!collapsed && children}
+  </div>
 );
 
-function OutlinePanel({ active, view }: { active: number | null; view: View }) {
+function OutlinePanel({ active, view, head, collapsed }: CloudProps & { active: number | null; view: View }) {
   const { t } = useTranslation();
   const open = useEffectPanel((s) => s.open);
   const elements = useBoardStore((s) => s.elements);
@@ -92,7 +112,7 @@ function OutlinePanel({ active, view }: { active: number | null; view: View }) {
         <PlayerPicker view={view} marked={current.players} color={current.color} onPick={({ id }) => change({
           players: current.players.includes(id) ? current.players.filter((p) => p !== id) : [...current.players, id],
         })} />
-        <Row label={t('motionBar.outline')}>
+        <Row kind="outline" label={t('motionBar.outline')}>
           <span className="coach-hint">{t('effects.tapPlayers')}</span>
           {OUTLINE_COLORS.map((color, i) => (
             <button type="button" key={color} className="coach-swatch" data-testid={'outline-color-' + i} aria-pressed={current.color === color}
@@ -117,55 +137,91 @@ function OutlinePanel({ active, view }: { active: number | null; view: View }) {
     );
   }
   return (
-    <Row label={t('motionBar.outline')}>
+    <Row kind="outline" label={t('motionBar.outline')} head={head} collapsed={collapsed}>
       <button type="button" data-testid="outline-team" aria-pressed={team}
         onClick={() => board.setStepOutline(team ? [] : teamOf(elements))}>
         {t('effects.team')}
+        {team && <span aria-hidden="true">×</span>}
       </button>
       {outlines.map((o, i) => (
-        <button type="button" key={i} className="coach-swatch" data-testid={'outline-' + i} aria-label={t('effects.outline', { number: i + 1 })}
-          onClick={() => open({ kind: 'outline', active: i })}>
-          <span style={{ background: o.color }} />
-        </button>
+        <span key={i} className="coach-shape">
+          <button type="button" className="coach-swatch" data-testid={'outline-' + i} aria-label={t('effects.outline', { number: i + 1 })}
+            onClick={() => open({ kind: 'outline', active: i })}>
+            <span style={{ background: o.color }} />
+          </button>
+          <button type="button" className="coach-shape-remove" data-testid={'outline-delete-' + i}
+            aria-label={`${t('effects.removeOutline')} ${i + 1}`}
+            onClick={() => board.setStepOutlines(outlines.filter((_, at) => at !== i))}>×</button>
+        </span>
       ))}
       <button type="button" data-testid="outline-add" onClick={add}>+ {t('effects.choosePlayers')}</button>
-      <button type="button" className="coach-play" data-testid="effects-done" onClick={() => close(null)}>{t('motionBar.done')}</button>
+      {!head && <button type="button" className="coach-play" data-testid="effects-done" onClick={() => close(null)}>{t('motionBar.done')}</button>}
     </Row>
   );
 }
 
-type Draft = { text: string; save: (text: string) => void };
+type Draft = {
+  text: string;
+  save: (text: string) => void;
+  /** A new text on the pitch whose kind can still be changed. */
+  note?: boolean;
+};
 
-function TextPanel({ bubble, view }: { bubble: Exclude<BubbleKind, 'note'> | null; view: View }) {
+const Icon = ({ path }: { path: string }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>
+);
+
+function TextPanel({ bubble, write: writeNow, typed, view, head, collapsed }: CloudProps & {
+  bubble: Exclude<BubbleKind, 'note'> | null; write?: boolean; typed?: string; view: View;
+}) {
   const { t } = useTranslation();
   const open = useEffectPanel((s) => s.open);
   const selected = useBoardStore((s) => (s.selectedIds.length === 1 ? s.elements.find((e) => e.id === s.selectedIds[0]) : undefined));
   const board = useBoardStore.getState();
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const noteDraft = (): Draft => ({
+    text: '', note: true,
+    save: (text) => { if (text) board.addBubble('note', text, view.center); },
+  });
+  const [draft, setDraft] = useState<Draft | null>(() => (writeNow ? noteDraft() : null));
   const input = useRef<{ focus: () => void }>(null);
   const edited = selected && isTextElement(selected) && selected.bubble ? selected : undefined;
 
   const write = (kind: BubbleKind, place: Position, playerId?: string) => openCaptionEditor(() => setDraft({
-    text: '',
+    text: typed ?? '',
     save: (text) => { if (text) board.addBubble(kind, text, place, playerId); },
   }), input);
-  const choose = (kind: BubbleKind) => {
-    if (kind === 'note') write(kind, view.center);
-    else if (selected && isPlayerElement(selected)) write(kind, selected.position, selected.id);
-    else open({ kind: 'text', bubble: kind });
+  const choose = (kind: BubbleKind, text?: string) => {
+    if (kind === 'note') {
+      if (draft) input.current?.focus();
+      else openCaptionEditor(() => setDraft(noteDraft()), input);
+    } else if (selected && isPlayerElement(selected)) write(kind, selected.position, selected.id);
+    else {
+      setDraft(null);
+      open({ kind: 'text', bubble: kind, typed: text });
+    }
   };
+  const kinds = (text?: string, current?: BubbleKind) => BUBBLES.map(({ kind, icon }) => (
+    <button type="button" key={kind} className="coach-tile" data-testid={'bubble-' + kind} aria-pressed={current === kind}
+      // Keeps the typing field, also in Safari, which does not focus a clicked button.
+      onMouseDown={(e) => e.preventDefault()} onClick={() => choose(kind, text)}>
+      <Icon path={icon} />
+      {t(`effects.${kind}`)}
+    </button>
+  ));
 
   if (draft) {
     return (
-      <CaptionForm ref={input} caption={draft.text} maxLength={MAX_BUBBLE} plain hint={t('effects.textHint')}
-        onSave={(text) => { draft.save(text); open(null); }} onCancel={() => open(null)} />
+      <CaptionForm ref={input} caption={draft.text} maxLength={MAX_BUBBLE} plain note hint={t('effects.textHint')}
+        extra={draft.note ? (text) => <div className="coach-kinds coach-group">{kinds(text, 'note')}</div> : undefined}
+        onSave={(text) => { draft.save(text); setDraft(null); open(null); }} onCancel={() => { setDraft(null); open(null); }} />
     );
   }
   if (bubble) {
     return (
       <>
         <PlayerPicker view={view} marked={[]} color="#ffffff" onPick={(player) => write(bubble, player.position, player.id)} />
-        <Row label={t('effects.text')}>
+        <Row kind="text" label={t('effects.text')}>
           <span className="coach-hint">{t('effects.tapPlayer')}</span>
           <button type="button" data-testid="bubble-cancel" onClick={() => open({ kind: 'text', bubble: null })}>{t('effects.cancel')}</button>
         </Row>
@@ -173,7 +229,7 @@ function TextPanel({ bubble, view }: { bubble: Exclude<BubbleKind, 'note'> | nul
     );
   }
   return (
-    <Row label={t('effects.text')}>
+    <Row kind="text" label={t('effects.text')} head={head} collapsed={collapsed}>
       {edited && (
         <button type="button" data-testid="bubble-edit" onClick={() => openCaptionEditor(() => setDraft({
           text: edited.content,
@@ -183,24 +239,185 @@ function TextPanel({ bubble, view }: { bubble: Exclude<BubbleKind, 'note'> | nul
           },
         }), input)}>{t('effects.editText')}</button>
       )}
-      {BUBBLES.map(({ kind, icon }) => (
-        <button type="button" key={kind} className="coach-tile" data-testid={'bubble-' + kind} onClick={() => choose(kind)}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
-          {t(`effects.${kind}`)}
-        </button>
-      ))}
+      {kinds()}
     </Row>
   );
 }
 
-export function EffectPanels({ view }: { view: View }) {
+const AREAS = [
+  { shape: 'rect', label: 'areaRect' },
+  { shape: 'ellipse', label: 'areaCircle' },
+  { shape: 'lane', label: 'areaLane' },
+  { shape: 'free', label: 'areaFree' },
+] as const;
+
+/** Takes the taps that are the corners of an area of any shape. */
+function AreaPicker({ view }: { view: View }) {
+  const { t } = useTranslation();
+  const open = useEffectPanel((s) => s.open);
+  const [corners, setCorners] = useState<Position[]>([]);
+  const { pan, scale } = view;
+  const finish = () => {
+    useBoardStore.getState().addSpotlight(view.center, corners.flatMap((p) => [p.x, p.y]));
+    open({ kind: 'area' });
+  };
+  const shown = corners.map((p) => ({ x: pan.x + p.x * scale, y: pan.y + p.y * scale }));
+  return (
+    <>
+      <OnBoard>
+        <div className="coach-picker" data-testid="area-picker" data-touch-layer=""
+          onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            const box = e.currentTarget.getBoundingClientRect();
+            const [x, y] = [e.clientX - box.left, e.clientY - box.top];
+            // A tap on the first corner closes the shape.
+            if (corners.length > 2 && Math.hypot(x - shown[0].x, y - shown[0].y) < 24) return finish();
+            setCorners([...corners, { x: (x - pan.x) / scale, y: (y - pan.y) / scale }]);
+          }}>
+          <svg aria-hidden="true">
+            <polygon points={shown.map((p) => `${p.x},${p.y}`).join(' ')} fill="#ffffff26" stroke="#ffffff" strokeWidth="3" strokeDasharray="7 5" />
+            {shown.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={i ? 5 : 9} fill="#75efd0" />)}
+          </svg>
+        </div>
+      </OnBoard>
+      <Row kind="area" label={t('effects.area')}>
+        <span className="coach-hint">{t('effects.tapCorners')}</span>
+        <button type="button" data-testid="area-cancel" onClick={() => open({ kind: 'area' })}>{t('effects.cancel')}</button>
+        <button type="button" className="coach-play" data-testid="area-done" disabled={corners.length < 3} onClick={finish}>{t('motionBar.done')}</button>
+      </Row>
+    </>
+  );
+}
+
+const shapeOf = (zone: ZoneElement, lane: boolean) =>
+  zone.shape === 'polygon' ? 'free' : zone.shape === 'ellipse' ? 'ellipse' : lane ? 'lane' : 'rect';
+
+function AreaPanel({ view, head, collapsed }: CloudProps & { view: View }) {
+  const { t } = useTranslation();
+  const open = useEffectPanel((s) => s.open);
+  const zone = useBoardStore((s) => s.elements.filter(isZoneElement).find((z) => z.spotlight));
+  const orientation = useBoardStore((s) => s.document.pitchSettings?.orientation ?? 'landscape');
+  const board = useBoardStore.getState();
+  if (!zone) return null;
+  // A lane runs across the pitch: far longer than it is wide.
+  const active = shapeOf(zone, zone.height > zone.width * (orientation === 'portrait' ? 3 : 2.5));
+  return (
+    <Row kind="area" label={t('effects.area')} head={head} collapsed={collapsed}>
+      {AREAS.map(({ shape, label }) => (
+        <button type="button" key={shape} data-testid={'area-' + shape} aria-pressed={active === shape}
+          onClick={() => (shape === 'free' ? open({ kind: 'area', drawing: true }) : board.addSpotlight(view.center, shape))}>
+          {t(`effects.${label}`)}
+        </button>
+      ))}
+      <button type="button" data-testid="area-dim" aria-pressed={!zone.noDim} onClick={() => board.setSpotlightDim(!!zone.noDim)}>
+        {t('effects.areaDim')}
+      </button>
+      <button type="button" data-testid="area-remove" onClick={() => { open(null); board.removeSpotlights(); }}>{t('effects.areaRemove')}</button>
+    </Row>
+  );
+}
+
+type CloudKind = 'vision' | 'outline' | 'area' | 'text';
+
+/**
+ * Every effect of the step side by side. When they do not fit, those opened
+ * the longest ago fold to their names.
+ */
+function Clouds({ kinds, render }: { kinds: CloudKind[]; render: (kind: CloudKind, cloud: CloudProps) => ReactNode }) {
+  const { t } = useTranslation();
+  const names: Record<CloudKind, string> = {
+    vision: t('motionBar.vision'), outline: t('motionBar.outline'), area: t('effects.area'), text: t('effects.text'),
+  };
+  const row = useRef<HTMLDivElement>(null);
+  const age = useRef<CloudKind[]>([]);
+  age.current = [...age.current.filter((k) => kinds.includes(k)), ...kinds.filter((k) => !age.current.includes(k))];
+  const [closed, setClosed] = useState<CloudKind[]>([]);
+  const [fitted, setFitted] = useState({ key: '', count: 0 });
+  const [width, setWidth] = useState(0);
+  const key = `${width}|${age.current.join()}|${closed.join()}`;
+  const count = fitted.key === key ? fitted.count : 0;
+  const folded = [...closed, ...age.current.slice(0, count)];
+
+  useEffect(() => {
+    const node = row.current!;
+    const observer = new ResizeObserver(() => setWidth(node.clientWidth));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  // Fold one more for as long as the row is too narrow.
+  useLayoutEffect(() => {
+    const node = row.current!;
+    if (node.scrollWidth > node.clientWidth + 1 && count < age.current.length - 1) setFitted({ key, count: count + 1 });
+    else if (fitted.key !== key) setFitted({ key, count });
+  });
+
+  return (
+    <div ref={row} className="coach-clouds">
+      {kinds.map((kind) => {
+        const collapsed = folded.includes(kind);
+        return (
+          <div key={kind} className="contents">
+            {render(kind, {
+              collapsed,
+              head: (
+                <button type="button" className="coach-cloud-name" data-testid={'cloud-fold-' + kind} aria-expanded={!collapsed}
+                  onClick={() => {
+                    if (!collapsed) return setClosed([...closed, kind]);
+                    // Just opened: the last to fold.
+                    age.current = [...age.current.filter((k) => k !== kind), kind];
+                    setClosed(closed.filter((k) => k !== kind));
+                    setFitted({ key: '', count: 0 });
+                  }}>
+                  {names[kind]} <span aria-hidden="true">{collapsed ? '+' : '−'}</span>
+                </button>
+              ),
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The panels of effects. `desktop` shows one cloud for each effect of the step. */
+export function EffectPanels({ view, desktop = false }: { view: View; desktop?: boolean }) {
   const { panel, open } = useEffectPanel();
   const index = useBoardStore((s) => s.currentStepIndex);
   const project = useBoardStore((s) => s.document.createdAt);
+  const step = useBoardStore((s) => s.document.steps[s.currentStepIndex]);
+  const spotlit = useBoardStore((s) => s.elements.some((e) => isZoneElement(e) && e.spotlight));
+  const onSpotlight = useBoardStore((s) => s.selectedIds.length === 1 &&
+    s.elements.some((e) => e.id === s.selectedIds[0] && isZoneElement(e) && e.spotlight));
+  const settings = useBoardStore((s) => s.document.playerOrientationSettings);
   // Another step or board has its own effects.
   useEffect(() => () => open(null), [index, project, open]);
-  if (panel?.kind === 'outline') return <OutlinePanel active={panel.active} view={view} />;
-  if (panel?.kind === 'text') return <TextPanel bubble={panel.bubble} view={view} />;
-  return null;
+
+  // Tapping players or corners takes the whole board, so it stands alone.
+  if (panel?.kind === 'outline' && panel.active !== null) return <OutlinePanel active={panel.active} view={view} />;
+  if (panel?.kind === 'area' && panel.drawing) return <AreaPicker view={view} />;
+  const text = panel?.kind === 'text' && (
+    <TextPanel key={panel.bubble ?? 'all'} bubble={panel.bubble} write={panel.write} typed={panel.typed} view={view} />
+  );
+  if (panel?.kind === 'text' && panel.bubble) return <>{text}</>;
+
+  if (desktop) {
+    const kinds: CloudKind[] = [
+      ...(settings?.enabled && settings.showVision ? ['vision' as const] : []),
+      ...(panel?.kind === 'outline' || step?.outline?.length || step?.outlines?.length ? ['outline' as const] : []),
+      ...(spotlit ? ['area' as const] : []),
+      ...(panel?.kind === 'text' ? ['text' as const] : []),
+    ];
+    return (
+      <Clouds kinds={kinds} render={(kind, cloud) => (
+        kind === 'vision' ? <VisionScope {...cloud} />
+          : kind === 'outline' ? <OutlinePanel active={null} view={view} {...cloud} />
+            : kind === 'area' ? <AreaPanel view={view} {...cloud} />
+              : <TextPanel key="all" bubble={null} write={panel?.kind === 'text' && panel.write} typed={panel?.kind === 'text' ? panel.typed : undefined} view={view} {...cloud} />
+      )} />
+    );
+  }
+  if (panel?.kind === 'outline') return <OutlinePanel active={null} view={view} />;
+  if (text) return <>{text}</>;
+  if (panel?.kind === 'area' || onSpotlight) return <AreaPanel view={view} />;
+  return <VisionScope />;
 }

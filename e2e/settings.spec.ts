@@ -245,6 +245,8 @@ test.describe('Settings persistence', () => {
     await expect(viewport).toHaveAttribute('data-element-count', '2');
     await closeSettings(page);
 
+    // Only a phone has the bench under the pitch.
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('button', { name: /Pokaż ławkę składu|Show squad bench/i }).click();
     await page.getByTestId('squad-lineup-select').selectOption('0');
     await expect(page.getByTestId('squad-lineup-select')).toHaveValue('0');
@@ -325,7 +327,7 @@ test.describe('Settings persistence', () => {
   test('pitch appearance survives reload', async ({ page }) => {
     await openSettings(page, 'pitch');
     await page.locator('[data-pitch-theme="indoor"]').click();
-    await page.getByRole('switch', { name: /Bez linii|Without lines|Sin líneas/i }).click();
+    await page.getByTestId('pitch-lines').click();
     await closeSettings(page);
     await page.waitForTimeout(2300);
 
@@ -333,7 +335,7 @@ test.describe('Settings persistence', () => {
     await page.waitForLoadState('networkidle');
     await openSettings(page, 'pitch');
     await expect(page.locator('[data-pitch-theme="indoor"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('switch', { name: /Bez linii|Without lines|Sin líneas/i })).toBeChecked();
+    await expect(page.getByTestId('pitch-lines')).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('Free users can manage five players and recover a slot', async ({ page }) => {

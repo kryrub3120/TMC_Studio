@@ -861,7 +861,7 @@ export class ShowRenderer {
     const { width, height } = this;
     const { align: chosen, color = '#ffffff' } = this.captionStyle ?? {};
     const wide = this.isWide();
-    const align = chosen ?? (wide ? 'right' : 'center');
+    const align = chosen ?? 'center';
     const room = wide ? width * 0.56 : width - 32;
     ctx.save();
     let size = this.captionSize();

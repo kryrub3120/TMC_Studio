@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### TMC Studio: efekty i boisko (po testach 0.23.0)
+- **Caption** stoi na środku przy dole boiska (na ekranie i w eksporcie), tam też się go pisze; klik wraca do edycji, prawy klik usuwa.
+- **Obrys** usuwa się też prawym kliknięciem w środku; Undo przywraca obrys i podpis.
+- **Strefy:** nowe są domyślnie żółte z obrysem (zapisane projekty bez zmian).
+- **Focus:** obok ikony udostępniania jest napis „Udostępnij” (od 1280 px).
+- Samouczek i dymek o skrótach nie otwierają się same; samouczek uruchamia się z Pomocy.
+- Ławka składu została tylko na telefonie; na komputerze i tablecie jest panel „Skład” (przycisk w dolnym pasku działa też na tablecie).
+- **Naprawione:** pole na Caption i Text nie otwiera się już poza ekranem; na komputerze pisze się na boisku, a kroki i efekty zostają na miejscu. Wybieranie zawodników do dymka i obrysu działa też w zwykłym widoku na komputerze.
+- **Chmurki efektów** na komputerze stoją obok siebie. Każdy obrys ma własny krzyżyk; linię obrysu można kliknąć i usunąć klawiszem Delete.
+- **Obszar** ma kształty (prostokąt, koło, korytarz, dowolny) i wyłącznik przyciemnienia.
+- **Boisko:** kafelki „Pasy” i „Linie”, a „Do druku” to piąty wygląd boiska i nie zmienia już kolorów pasków. Obrysy są widoczne w druku.
+- **Ołówek** przy nazwie animacji. Post na X nie dostaje już ogólnego linku.
+
+
 Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.23.0.
 
 ### Added

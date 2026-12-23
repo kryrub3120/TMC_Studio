@@ -4,6 +4,7 @@
  * Pure composition - no board/canvas logic
  */
 
+import { needsSquadBench } from './board/squadBench';
 import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -1026,7 +1027,7 @@ export function AppShell() {
         onAddSquadPlayers={(players) => editSavedSquad((board) => board.addSquadPlayers(players))}
         onRemoveSquadPlayer={(id) => editSavedSquad(() => removeSquadPlayer(id))}
         onUpdateSquadPlayer={(id, updates) => editSavedSquad((board) => board.updateSquadPlayer(id, updates))}
-        onSetSquadVisible={(visible) => setSquadBenchVisible(visible)} // UX-C: redirect to UI preference
+        onSetSquadVisible={needsSquadBench(breakpoint, window.innerHeight) ? setSquadBenchVisible : undefined} // only a phone has the bench
         lineupPresets={document.lineupPresets}
         onSaveLineupPreset={(slot, team, name) => {
           const saved = useBoardStore.getState().saveLineupPreset(slot, team, name);

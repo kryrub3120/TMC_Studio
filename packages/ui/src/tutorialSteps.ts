@@ -33,7 +33,7 @@ export interface TutorialStep {
   /** Short label rendered next to the target spotlight. */
   targetLabel?: string;
   /** Visual demo variant rendered inside the coachmark. */
-  demo: 'shortcuts' | 'arrows' | 'orientation' | 'equipment' | 'squad' | 'steps' | 'save' | 'export' | 'premium' | 'team';
+  demo: 'shortcuts' | 'arrows' | 'orientation' | 'equipment' | 'steps' | 'save' | 'export' | 'premium' | 'team';
   /** CTA label for the next button. */
   cta?: string;
   /** Role-specific content overrides — merged on top of base step */
@@ -127,29 +127,6 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     targetLabel: 'Drill equipment',
     demo: 'equipment',
     cta: 'Manage squad',
-  },
-
-  // ─── Step 5: Squad Bench ─────────────────────────────────────────
-  {
-    id: 5,
-    eyebrow: '📋 Squad',
-    title: 'Your squad and tactical presets',
-    description: 'Drag squad players onto the pitch, save named setups in Settings, then load Low block, Mid block or pressing directly under the team name. Use the pencil to edit on the pitch.',
-    targetSelector: '[data-tour="squad"]',
-    position: 'top',
-    durationMs: 7000,
-    keycaps: ['Drag & drop', 'Option/Alt+1–9'],
-    targetLabel: 'Squad Bench',
-    demo: 'squad',
-    cta: 'Animate tactic',
-    roleVariants: {
-      guest: {
-        description: 'Drag players from the Squad Bench onto the pitch. Create a free account to save your roster and named tactical setups between sessions.',
-      },
-      free: {
-        description: 'Free stores up to 5 squad players. Save named tactical setups and load them under the team name; Pro expands the roster to 35 per team.',
-      },
-    },
   },
 
   // ─── Step 6: Steps & Animation ───────────────────────────────────

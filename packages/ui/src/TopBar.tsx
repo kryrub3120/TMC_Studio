@@ -1202,11 +1202,13 @@ export const TopBar: React.FC<TopBarProps> = ({
                 setEditValue(projectName);
                 setIsEditing(true);
               }}
-              className="max-w-[90px] truncate max-sm:h-11 max-sm:min-w-0 max-sm:max-w-none max-sm:flex-1 max-sm:text-left text-sm font-medium text-text transition-colors hover:text-accent cursor-text sm:max-w-[150px] lg:min-w-[90px] lg:text-left xl:max-w-[200px]"
+              className="flex min-w-0 items-center gap-1 max-w-[90px] max-sm:h-11 max-sm:min-w-0 max-sm:max-w-none max-sm:flex-1 max-sm:text-left text-sm font-medium text-text transition-colors hover:text-accent cursor-text sm:max-w-[150px] lg:min-w-[90px] lg:text-left xl:max-w-[200px]"
               data-testid="project-name"
               data-tip={t('topbar.clickRename')}
             >
-              {projectName}
+              <span className="truncate">{projectName}</span>
+              {/* Says that a click renames. */}
+              <svg data-testid="project-rename-icon" className="h-3.5 w-3.5 shrink-0 text-muted max-sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16z" /></svg>
             </button>
           )}
           

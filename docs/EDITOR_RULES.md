@@ -16,6 +16,10 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 - Biblioteka, skład, ćwiczenie, konspekt i ustawienia: łatwe do klikania, nowoczesne na iPada i komputer.
 - W konspekcie datę wybiera się z kalendarza, domyślnie dziś albo jutro.
 
+- „Do druku” to wygląd boiska: nie zmienia kolorów pasków ani reszty aplikacji (od tego jest jasny motyw).
+- Na komputerze każdy włączony efekt ma własną chmurkę i stoją obok siebie; na iPadzie i telefonie jedna naraz.
+- Napis (Caption, Text) wpisuje się tam, gdzie będzie widać; na dotyku pole jest u góry, bo dół zakrywa klawiatura.
+
 ## Nowy układ edytora (zatwierdzony z makiety, 23.12)
 
 - Jeden edytor: widok zwykły wygląda i działa jak Focus, a Focus tylko chowa belki (ten sam dolny pasek).
@@ -48,6 +52,7 @@ Zmieniasz gest, klik lub skrót = popraw tabelę w tym samym PR.
 | „?” w Focusie na dotyku | opis gestów | gesty, nie lista klawiszy |
 | Lewy + przeciągnięcie po pustym boisku | ramka zaznaczenia, a po powiększeniu przesuwanie widoku (z `Shift` ramka) | bez zmian |
 | `⌘` / `Ctrl` / `Shift` + klik | dodaje do zaznaczenia | bez zmian |
+| Klik / dotknięcie linii obrysu | zaznacza obrys: „Usuń obrys” obok, także `Del` | bez zmian |
 | Dwuklik | na zawodniku numer; na elemencie właściwości; kończy strefę wielokątną | bez zmian |
 | Telefon | te same gesty dotykowe; Focus nie włącza się sam | najpierw oglądanie, pokazywanie i eksport; rysowanie nie jest priorytetem |
 | Gesty Safari na Macu | w kodzie nie ma obsługi | ustalić |

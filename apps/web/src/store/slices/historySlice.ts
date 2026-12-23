@@ -3,9 +3,30 @@
  */
 
 import type { StateCreator } from 'zustand';
+import type { Step } from '@tmc/core';
 import type { AppState, HistoryEntry } from '../types';
 
 const MAX_HISTORY = 50;
+
+export const stepExtras = (step: Step | undefined): HistoryEntry['step'] =>
+  step && structuredClone({ name: step.name, outline: step.outline, outlines: step.outlines });
+
+/** An undone or redone entry puts its caption and shapes back on the current step. */
+function withExtras(state: AppState, entry: HistoryEntry) {
+  const extras = entry.step;
+  if (!extras) return {};
+  const steps = state.document.steps.map((step, i) => {
+    if (i !== state.currentStepIndex) return step;
+    const { outline: _outline, outlines: _outlines, ...rest } = step;
+    return {
+      ...rest,
+      name: extras.name,
+      ...(extras.outline ? { outline: extras.outline } : {}),
+      ...(extras.outlines ? { outlines: extras.outlines } : {}),
+    };
+  });
+  return { document: { ...state.document, steps, updatedAt: new Date().toISOString() } };
+}
 
 export interface HistorySlice {
   // State
@@ -64,6 +85,7 @@ export const createHistorySlice: StateCreator<
         elements: structuredClone(state.elements),
         selectedIds: [...state.selectedIds],
         groups: structuredClone(state.groups),
+        step: stepExtras(state.document.steps[state.currentStepIndex]),
       });
       
       // Limit size
@@ -106,6 +128,7 @@ export const createHistorySlice: StateCreator<
       selectedIds: [...entry.selectedIds],
       groups: structuredClone(entry.groups ?? []),
       historyIndex: newIndex,
+      ...withExtras(get(), entry),
     });
     get().markDirty();
   },
@@ -122,6 +145,7 @@ export const createHistorySlice: StateCreator<
       selectedIds: [...entry.selectedIds],
       groups: structuredClone(entry.groups ?? []),
       historyIndex: newIndex,
+      ...withExtras(get(), entry),
     });
     get().markDirty();
   },
