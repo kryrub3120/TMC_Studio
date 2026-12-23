@@ -43,6 +43,8 @@ export type CloudSession = {
   save: (draft: Draft) => Promise<Draft>;
   publications: () => Promise<Publication[]>;
   publish: (request: PublishRequest) => Promise<PublishResult>;
+  /** Read-only admin RPCs (dashboard, users). The server decides who may call them. */
+  read: (name: string, args: Record<string, unknown>) => Promise<unknown>;
   signOut: () => Promise<void>;
 };
 
@@ -518,6 +520,13 @@ export async function createCloudSession(
     throw new CloudError(known.find((item) => item === code) ?? "unavailable");
   };
 
+  const read = async (name: string, args: Record<string, unknown>): Promise<unknown> => {
+    await requireActiveSession(client, userId);
+    const { data, error } = await client.rpc(name, args);
+    if (error) throw toCloudError(error);
+    return data;
+  };
+
   const signOut = async (): Promise<void> => {
     try {
       const { error } = await client.auth.signOut({ scope: "local" });
@@ -536,6 +545,7 @@ export async function createCloudSession(
     save,
     publications,
     publish,
+    read,
     signOut,
   };
 }

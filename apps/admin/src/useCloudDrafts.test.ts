@@ -126,6 +126,7 @@ class FakeCloud {
       save: this.save,
       publications: async () => [],
       publish: async () => ({}),
+      read: async () => ({}),
       signOut: async () => {
         this.signOutCalls += 1;
       },

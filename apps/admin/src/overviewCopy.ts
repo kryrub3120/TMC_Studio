@@ -1,0 +1,257 @@
+import type { Lang } from "./types";
+
+export interface OverviewCopy {
+  navLabel: string;
+  sections: { dashboard: string; users: string; drills: string };
+  loading: string;
+  failed: string;
+  retry: string;
+  period: string;
+  days: (n: number) => string;
+  todo: string;
+  nothing: string;
+  outdated: (title: string) => string;
+  outdatedHint: (code: string) => string;
+  noCode: string;
+  noCodeHint: string;
+  oneDevice: string;
+  oneDeviceHint: string;
+  open: string;
+  turnOn: string;
+  numbers: string;
+  accounts: string;
+  inPeriod: (n: number) => string;
+  active: string;
+  activeHint: (days: number) => string;
+  activeSince: (date: string) => string;
+  notYet: string;
+  paying: string;
+  payingHint: string;
+  revenue: string;
+  stripeLater: string;
+  journey: string;
+  journeyHint: string;
+  steps: [string, string, string, string];
+  idle: (n: number) => string;
+  showIdle: string;
+  newAccounts: string;
+  week: (from: string, to: string, n: number) => string;
+  changes: string;
+  noChanges: string;
+  actions: Record<string, string>;
+  search: string;
+  show: string;
+  filters: { all: string; free: string; paid: string; idle: string };
+  found: (n: number) => string;
+  person: string;
+  plan: string;
+  joined: string;
+  seen: string;
+  boards: string;
+  plans: Record<string, string>;
+  never: string;
+  previous: string;
+  next: string;
+  page: (n: number, of: number) => string;
+  card: string;
+  close: string;
+  signIn: string;
+  club: string;
+  noClub: string;
+  clubOwner: string;
+  providers: Record<string, string>;
+  lastSignIn: string;
+  private: string;
+}
+
+export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
+  pl: {
+    navLabel: "Działy panelu",
+    sections: { dashboard: "Pulpit", users: "Użytkownicy", drills: "Ćwiczenia" },
+    loading: "Wczytywanie…",
+    failed: "Nie udało się wczytać danych.",
+    retry: "Spróbuj ponownie",
+    period: "Okres",
+    days: (n) => `${n} dni`,
+    todo: "Do załatwienia",
+    nothing: "Nic nie czeka.",
+    outdated: (title) => `Na stronie jest starsza wersja: ${title}`,
+    outdatedHint: (code) => `${code}, zmiany po publikacji`,
+    noCode: "Włącz kod z telefonu",
+    noCodeHint: "Panel chroni dziś tylko samo logowanie.",
+    oneDevice: "Dodaj drugie urządzenie z kodem",
+    oneDeviceHint: "Po utracie telefonu nie wejdziesz do panelu.",
+    open: "Otwórz",
+    turnOn: "Włącz",
+    numbers: "Liczby",
+    accounts: "Wszystkie konta",
+    inPeriod: (n) => `+${n} w tym okresie`,
+    active: "Aktywni",
+    activeHint: (days) => `otworzyli TMC Studio w ciągu ${days} dni`,
+    activeSince: (date) => `mierzymy od ${date}`,
+    notYet: "Jeszcze nie mierzymy",
+    paying: "Płacący",
+    payingHint: "konta z planem Pro lub Zespół",
+    revenue: "Przychód i rezygnacje",
+    stripeLater: "Po podłączeniu Stripe",
+    journey: "Droga trenera",
+    journeyHint: "Nowe konta z tego okresu",
+    steps: ["Nowe konto", "Pierwsza tablica", "Animacja", "Płacący"],
+    idle: (n) => `Nowe konta bez żadnej tablicy: ${n}.`,
+    showIdle: "Pokaż konta bez tablic",
+    newAccounts: "Nowe konta, 12 tygodni",
+    week: (from, to, n) => `${from} do ${to}: ${n}`,
+    changes: "Ostatnie zmiany w panelu",
+    noChanges: "Brak zmian.",
+    actions: { mfa_added: "Dodane urządzenie z kodem", mfa_removed: "Usunięte urządzenie z kodem", drill_published: "Opublikowane", drill_hidden: "Zdjęte ze strony" },
+    search: "Szukaj po nazwisku, e-mailu albo klubie",
+    show: "Pokaż",
+    filters: { all: "Wszyscy", free: "Darmowe", paid: "Płacący", idle: "Bez tablic" },
+    found: (n) => `Osoby: ${n}`,
+    person: "Osoba",
+    plan: "Plan",
+    joined: "Dołączył(a)",
+    seen: "Ostatnio",
+    boards: "Tablice",
+    plans: { free: "Darmowe", pro: "Pro", team: "Zespół" },
+    never: "brak danych",
+    previous: "Poprzednie",
+    next: "Następne",
+    page: (n, of) => `Strona ${n} z ${of}`,
+    card: "Karta użytkownika",
+    close: "Zamknij",
+    signIn: "Logowanie",
+    club: "Klub",
+    noClub: "brak",
+    clubOwner: "opiekun",
+    providers: { google: "Google", email: "E-mail" },
+    lastSignIn: "Ostatnie logowanie",
+    private: "Widzisz tylko liczbę tablic. Ich treść i dane zawodników zostają prywatne.",
+  },
+  en: {
+    navLabel: "Panel sections",
+    sections: { dashboard: "Dashboard", users: "Users", drills: "Drills" },
+    loading: "Loading…",
+    failed: "Could not load the data.",
+    retry: "Try again",
+    period: "Period",
+    days: (n) => `${n} days`,
+    todo: "To do",
+    nothing: "Nothing is waiting.",
+    outdated: (title) => `The site shows an older version: ${title}`,
+    outdatedHint: (code) => `${code}, changed after publishing`,
+    noCode: "Turn on the phone code",
+    noCodeHint: "Today only the sign-in protects the panel.",
+    oneDevice: "Add a second code device",
+    oneDeviceHint: "Losing your phone would lock you out.",
+    open: "Open",
+    turnOn: "Turn on",
+    numbers: "Numbers",
+    accounts: "All accounts",
+    inPeriod: (n) => `+${n} in this period`,
+    active: "Active",
+    activeHint: (days) => `opened TMC Studio in the last ${days} days`,
+    activeSince: (date) => `measured since ${date}`,
+    notYet: "Not measured yet",
+    paying: "Paying",
+    payingHint: "accounts on Pro or Team",
+    revenue: "Revenue and cancellations",
+    stripeLater: "Once Stripe is connected",
+    journey: "Coach journey",
+    journeyHint: "Accounts created in this period",
+    steps: ["New account", "First board", "Animation", "Paying"],
+    idle: (n) => `New accounts without a board: ${n}.`,
+    showIdle: "Show accounts without boards",
+    newAccounts: "New accounts, 12 weeks",
+    week: (from, to, n) => `${from} to ${to}: ${n}`,
+    changes: "Latest panel changes",
+    noChanges: "No changes.",
+    actions: { mfa_added: "Code device added", mfa_removed: "Code device removed", drill_published: "Published", drill_hidden: "Taken off the site" },
+    search: "Search by name, email or club",
+    show: "Show",
+    filters: { all: "Everyone", free: "Free", paid: "Paying", idle: "No boards" },
+    found: (n) => `People: ${n}`,
+    person: "Person",
+    plan: "Plan",
+    joined: "Joined",
+    seen: "Last seen",
+    boards: "Boards",
+    plans: { free: "Free", pro: "Pro", team: "Team" },
+    never: "no data",
+    previous: "Previous",
+    next: "Next",
+    page: (n, of) => `Page ${n} of ${of}`,
+    card: "User card",
+    close: "Close",
+    signIn: "Sign-in",
+    club: "Club",
+    noClub: "none",
+    clubOwner: "owner",
+    providers: { google: "Google", email: "Email" },
+    lastSignIn: "Last sign-in",
+    private: "You only see the number of boards. Their content and player data stay private.",
+  },
+  es: {
+    navLabel: "Secciones del panel",
+    sections: { dashboard: "Resumen", users: "Usuarios", drills: "Ejercicios" },
+    loading: "Cargando…",
+    failed: "No se pudieron cargar los datos.",
+    retry: "Reintentar",
+    period: "Periodo",
+    days: (n) => `${n} días`,
+    todo: "Pendiente",
+    nothing: "Nada pendiente.",
+    outdated: (title) => `El sitio muestra una versión anterior: ${title}`,
+    outdatedHint: (code) => `${code}, cambios tras publicar`,
+    noCode: "Activa el código del teléfono",
+    noCodeHint: "Hoy solo el inicio de sesión protege el panel.",
+    oneDevice: "Añade un segundo dispositivo",
+    oneDeviceHint: "Si pierdes el teléfono no podrás entrar.",
+    open: "Abrir",
+    turnOn: "Activar",
+    numbers: "Cifras",
+    accounts: "Todas las cuentas",
+    inPeriod: (n) => `+${n} en este periodo`,
+    active: "Activos",
+    activeHint: (days) => `abrieron TMC Studio en ${days} días`,
+    activeSince: (date) => `medimos desde ${date}`,
+    notYet: "Aún no lo medimos",
+    paying: "De pago",
+    payingHint: "cuentas con Pro o Equipo",
+    revenue: "Ingresos y bajas",
+    stripeLater: "Cuando se conecte Stripe",
+    journey: "Recorrido del entrenador",
+    journeyHint: "Cuentas creadas en este periodo",
+    steps: ["Cuenta nueva", "Primera pizarra", "Animación", "De pago"],
+    idle: (n) => `Cuentas nuevas sin ninguna pizarra: ${n}.`,
+    showIdle: "Ver cuentas sin pizarras",
+    newAccounts: "Cuentas nuevas, 12 semanas",
+    week: (from, to, n) => `${from} a ${to}: ${n}`,
+    changes: "Últimos cambios en el panel",
+    noChanges: "Sin cambios.",
+    actions: { mfa_added: "Dispositivo con código añadido", mfa_removed: "Dispositivo con código quitado", drill_published: "Publicado", drill_hidden: "Retirado del sitio" },
+    search: "Buscar por nombre, correo o club",
+    show: "Mostrar",
+    filters: { all: "Todos", free: "Gratis", paid: "De pago", idle: "Sin pizarras" },
+    found: (n) => `Personas: ${n}`,
+    person: "Persona",
+    plan: "Plan",
+    joined: "Alta",
+    seen: "Última vez",
+    boards: "Pizarras",
+    plans: { free: "Gratis", pro: "Pro", team: "Equipo" },
+    never: "sin datos",
+    previous: "Anterior",
+    next: "Siguiente",
+    page: (n, of) => `Página ${n} de ${of}`,
+    card: "Ficha de usuario",
+    close: "Cerrar",
+    signIn: "Acceso",
+    club: "Club",
+    noClub: "ninguno",
+    clubOwner: "responsable",
+    providers: { google: "Google", email: "Correo" },
+    lastSignIn: "Último acceso",
+    private: "Solo ves el número de pizarras. Su contenido y los datos de jugadores son privados.",
+  },
+};
