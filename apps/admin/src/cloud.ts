@@ -1,3 +1,4 @@
+import { TEAM_ROLES, type Role, type TeamRole } from "./roles";
 import {
   createClient,
   type Session,
@@ -61,6 +62,7 @@ export type CloudSession = {
   userId: string;
   email: string;
   owner: boolean;
+  role: Role;
   kinds: Draft["kind"][];
   list: () => Promise<Draft[]>;
   save: (draft: Draft) => Promise<Draft>;
@@ -70,6 +72,7 @@ export type CloudSession = {
   read: (name: string, args: Record<string, unknown>) => Promise<unknown>;
   payments: () => Promise<PaymentsResult>;
   checkServices: () => Promise<void>;
+  invite: (email: string, role: TeamRole, lang: string) => Promise<{ link: string; sent: boolean }>;
   signOut: () => Promise<void>;
 };
 
@@ -377,6 +380,7 @@ export function isSessionExpired(
 
 interface AdminAccess {
   owner: boolean;
+  role?: TeamRole;
   kinds: Draft["kind"][];
   /** Set when the server wants the code from the phone first. */
   mfa?: "verify" | "enroll";
@@ -401,7 +405,8 @@ function parseAdminAccess(data: unknown): AdminAccess {
     }
   }
   const mfa = data.mfa === "verify" || data.mfa === "enroll" ? data.mfa : undefined;
-  return { owner: data.owner, kinds, ...(mfa ? { mfa } : {}) };
+  const role = TEAM_ROLES.find((item) => item === data.role);
+  return { owner: data.owner, kinds, ...(role ? { role } : {}), ...(mfa ? { mfa } : {}) };
 }
 
 async function fetchAdminAccess(client: SupabaseClient): Promise<AdminAccess> {
@@ -472,7 +477,7 @@ export async function createCloudSession(
 
   const access = await fetchAdminAccess(client);
   if (access.mfa) throw new CloudError(access.mfa === "verify" ? "mfa-verify" : "mfa-enroll");
-  if (!access.owner && access.kinds.length === 0)
+  if (!access.owner && !access.role && access.kinds.length === 0)
     throw new CloudError("no-access");
 
   const list = async (): Promise<Draft[]> => {
@@ -555,7 +560,7 @@ export async function createCloudSession(
   };
 
   /** Owner-only server functions; the panel never holds their keys. */
-  const call = async (name: string): Promise<Record<string, unknown>> => {
+  const call = async (name: string, payload: object = {}): Promise<Record<string, unknown>> => {
     const { access_token: token } = await requireActiveSession(client, userId);
     let response: Response;
     let body: unknown;
@@ -563,7 +568,7 @@ export async function createCloudSession(
       response = await fetch(FUNCTIONS_URL + name, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: "{}",
+        body: JSON.stringify(payload),
       });
       body = await response.json();
     } catch {
@@ -572,7 +577,7 @@ export async function createCloudSession(
     if (response.ok && isRecord(body)) return body;
     const code = isRecord(body) ? body.code : null;
     const known: readonly CloudErrorCode[] = [
-      "no-access", "session-expired", "rate-limited", "not-configured", "stripe-unavailable",
+      "no-access", "session-expired", "rate-limited", "not-configured", "stripe-unavailable", "invalid-input",
     ];
     throw new CloudError(known.find((item) => item === code) ?? "unavailable");
   };
@@ -580,6 +585,9 @@ export async function createCloudSession(
   const checkServices = async () => {
     await call("admin-services");
   };
+
+  const invite = async (address: string, role: TeamRole, lang: string) =>
+    (await call("admin-invite", { email: address, role, lang })) as unknown as { link: string; sent: boolean };
 
   const signOut = async (): Promise<void> => {
     try {
@@ -594,6 +602,7 @@ export async function createCloudSession(
     userId,
     email,
     owner: access.owner,
+    role: access.owner ? "owner" : access.role ?? null,
     kinds: access.kinds,
     list,
     save,
@@ -602,6 +611,7 @@ export async function createCloudSession(
     read,
     payments,
     checkServices,
+    invite,
     signOut,
   };
 }

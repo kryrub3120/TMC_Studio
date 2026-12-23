@@ -17,7 +17,9 @@ import {
 import { PUBLISH_COPY, PublishPanel, usePublications } from "./PublishPanel";
 import { COPY, errorMessage } from "./site";
 import { tools } from "./boardCopy";
-import { Overview, SECTIONS, readSection, type Section } from "./Overview";
+import { Overview, readSection, type Section } from "./Overview";
+import { sectionsFor, type TeamRole } from "./roles";
+import { TEAM_COPY } from "./teamCopy";
 import { OVERVIEW_COPY } from "./overviewCopy";
 import type { Lang } from "./types";
 
@@ -214,8 +216,15 @@ export function CloudWorkspace({
   const { dark, toggle } = useAdminTheme();
   const cloud = useCloudDrafts(session);
   const publishing = usePublications(session);
-  // The owner starts on the dashboard; everyone else only has drills.
-  const [section, setSection] = useState<Section>(() => (session.owner ? readSection() : "drills"));
+  // The main admin can look at the panel the way a team role sees it.
+  const [preview, setPreview] = useState<TeamRole | null>(null);
+  const role = preview ?? session.role;
+  const sections = sectionsFor(role);
+  const [section, setSection] = useState<Section>(() => {
+    const wanted = readSection();
+    const allowed = sectionsFor(session.role);
+    return allowed.includes(wanted) ? wanted : allowed[0] ?? "drills";
+  });
   const [drawing, setDrawing] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
@@ -228,16 +237,21 @@ export function CloudWorkspace({
   const [devices, setDevices] = useState<number | null>(null);
   useEffect(() => {
     let cancelled = false;
-    if (session.owner && section === "dashboard")
+    if (section === "dashboard")
       void countDevices().then((count) => !cancelled && setDevices(count));
     return () => {
       cancelled = true;
     };
-  }, [session.owner, section, countDevices]);
+  }, [section, countDevices]);
 
   const openSection = (next: Section) => {
     setSection(next);
     window.history.replaceState(null, "", `#${next}`);
+  };
+
+  const showAs = (next: TeamRole | null) => {
+    setPreview(next);
+    openSection(sectionsFor(next ?? session.role)[0] ?? "drills");
   };
 
   const handleSignOut = async () => {
@@ -300,7 +314,11 @@ export function CloudWorkspace({
         <Brand lang={lang} tagline={cloudCopy.tagline} />
         <span className="adm-spacer" />
         <span className="adm-pill adm-pill-dev">
-          {session.owner ? cloudCopy.roleOwner : cloudCopy.roleEditor}
+          {session.owner
+            ? cloudCopy.roleOwner
+            : session.role
+              ? TEAM_COPY[lang].roles[session.role as TeamRole].name
+              : cloudCopy.roleEditor}
         </span>
         <span
           className="adm-pill adm-pill-dev"
@@ -346,10 +364,16 @@ export function CloudWorkspace({
         </button>
         <LangSwitch lang={lang} onChange={onLangChange} />
       </header>
-      <div className={session.owner ? "adm-shell" : "adm-shell adm-shell-single"}>
-      {session.owner && (
+      {preview && (
+        <div className="adm-ov-preview">
+          <span>{TEAM_COPY[lang].previewing(TEAM_COPY[lang].roles[preview].name)}</span>
+          <button type="button" className="adm-ov-btn" onClick={() => showAs(null)}>{TEAM_COPY[lang].back}</button>
+        </div>
+      )}
+      <div className={sections.length > 1 ? "adm-shell" : "adm-shell adm-shell-single"}>
+      {sections.length > 1 && (
         <nav className="adm-nav" aria-label={OVERVIEW_COPY[lang].navLabel}>
-          {SECTIONS.map((id) => (
+          {sections.map((id) => (
             <button
               key={id}
               type="button"
@@ -362,7 +386,10 @@ export function CloudWorkspace({
           ))}
         </nav>
       )}
-      {section !== "drills" && <Overview
+      {sections.length === 0 && <main className="adm-ov"><p>{TEAM_COPY[lang].nothingYet}</p></main>}
+      {sections.length > 0 && section !== "drills" && <Overview
+          role={role}
+          onPreview={showAs}
           lang={lang}
           session={session}
           section={section}
@@ -371,7 +398,7 @@ export function CloudWorkspace({
           onOpen={openSection}
         />}
       {/* Stays mounted, so an unsaved draft survives a visit to another section. */}
-      <div className="adm-shell-main" hidden={section !== "drills"}>
+      <div className="adm-shell-main" hidden={section !== "drills" || !sections.includes("drills")}>
       <WorkspaceLayout
         lang={lang}
         copy={copy}

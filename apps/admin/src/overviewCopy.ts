@@ -2,7 +2,7 @@ import type { Lang } from "./types";
 
 export interface OverviewCopy {
   navLabel: string;
-  sections: { dashboard: string; users: string; payments: string; drills: string; services: string };
+  sections: { dashboard: string; users: string; payments: string; drills: string; team: string; services: string };
   loading: string;
   failed: string;
   retry: string;
@@ -66,7 +66,7 @@ export interface OverviewCopy {
 export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   pl: {
     navLabel: "Działy panelu",
-    sections: { dashboard: "Pulpit", users: "Użytkownicy", payments: "Płatności", drills: "Ćwiczenia", services: "Usługi" },
+    sections: { dashboard: "Pulpit", users: "Użytkownicy", payments: "Płatności", drills: "Ćwiczenia", team: "Zespół", services: "Usługi" },
     loading: "Wczytywanie…",
     failed: "Nie udało się wczytać danych.",
     retry: "Spróbuj ponownie",
@@ -101,7 +101,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
     week: (from, to, n) => `${from} do ${to}: ${n}`,
     changes: "Ostatnie zmiany w panelu",
     noChanges: "Brak zmian.",
-    actions: { mfa_added: "Dodane urządzenie z kodem", mfa_removed: "Usunięte urządzenie z kodem", drill_published: "Opublikowane", drill_hidden: "Zdjęte ze strony" },
+    actions: { mfa_added: "Dodane urządzenie z kodem", mfa_removed: "Usunięte urządzenie z kodem", drill_published: "Opublikowane", drill_hidden: "Zdjęte ze strony", team_invited: "Zaproszenie do zespołu", team_joined: "Nowa osoba w zespole", team_removed: "Zabrany dostęp", team_invitation_cancelled: "Cofnięte zaproszenie" },
     search: "Szukaj po nazwisku, e-mailu albo klubie",
     show: "Pokaż",
     filters: { all: "Wszyscy", free: "Darmowe", paid: "Płacący", idle: "Bez tablic" },
@@ -128,7 +128,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   },
   en: {
     navLabel: "Panel sections",
-    sections: { dashboard: "Dashboard", users: "Users", payments: "Payments", drills: "Drills", services: "Services" },
+    sections: { dashboard: "Dashboard", users: "Users", payments: "Payments", drills: "Drills", team: "Team", services: "Services" },
     loading: "Loading…",
     failed: "Could not load the data.",
     retry: "Try again",
@@ -163,7 +163,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
     week: (from, to, n) => `${from} to ${to}: ${n}`,
     changes: "Latest panel changes",
     noChanges: "No changes.",
-    actions: { mfa_added: "Code device added", mfa_removed: "Code device removed", drill_published: "Published", drill_hidden: "Taken off the site" },
+    actions: { mfa_added: "Code device added", mfa_removed: "Code device removed", drill_published: "Published", drill_hidden: "Taken off the site", team_invited: "Invitation sent", team_joined: "Joined the team", team_removed: "Access removed", team_invitation_cancelled: "Invitation cancelled" },
     search: "Search by name, email or club",
     show: "Show",
     filters: { all: "Everyone", free: "Free", paid: "Paying", idle: "No boards" },
@@ -190,7 +190,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   },
   es: {
     navLabel: "Secciones del panel",
-    sections: { dashboard: "Resumen", users: "Usuarios", payments: "Pagos", drills: "Ejercicios", services: "Servicios" },
+    sections: { dashboard: "Resumen", users: "Usuarios", payments: "Pagos", drills: "Ejercicios", team: "Equipo", services: "Servicios" },
     loading: "Cargando…",
     failed: "No se pudieron cargar los datos.",
     retry: "Reintentar",
@@ -225,7 +225,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
     week: (from, to, n) => `${from} a ${to}: ${n}`,
     changes: "Últimos cambios en el panel",
     noChanges: "Sin cambios.",
-    actions: { mfa_added: "Dispositivo con código añadido", mfa_removed: "Dispositivo con código quitado", drill_published: "Publicado", drill_hidden: "Retirado del sitio" },
+    actions: { mfa_added: "Dispositivo con código añadido", mfa_removed: "Dispositivo con código quitado", drill_published: "Publicado", drill_hidden: "Retirado del sitio", team_invited: "Invitación enviada", team_joined: "Se unió al equipo", team_removed: "Acceso retirado", team_invitation_cancelled: "Invitación anulada" },
     search: "Buscar por nombre, correo o club",
     show: "Mostrar",
     filters: { all: "Todos", free: "Gratis", paid: "De pago", idle: "Sin pizarras" },

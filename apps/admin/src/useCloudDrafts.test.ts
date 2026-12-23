@@ -121,6 +121,7 @@ class FakeCloud {
       userId: this.userId,
       email: this.email,
       owner: this.owner,
+      role: this.owner ? "owner" as const : null,
       kinds: this.kinds,
       list: this.list,
       save: this.save,
@@ -129,6 +130,7 @@ class FakeCloud {
       read: async () => ({}),
       payments: async () => { throw new Error("unused"); },
       checkServices: async () => {},
+      invite: async () => { throw new Error("unused"); },
       signOut: async () => {
         this.signOutCalls += 1;
       },

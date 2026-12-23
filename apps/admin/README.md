@@ -48,6 +48,10 @@ Obie strony tylko czytają i widzi je wyłącznie właściciel. Funkcje są w pr
 - **Płatności** (`admin-payments`): wymaga zmiennej `STRIPE_ADMIN_READONLY_KEY` w Netlify TMC Studio. To klucz ograniczony (`rk_live_…`) z samym odczytem: Charges and Refunds, Subscriptions, Invoices, Events. Zwykły klucz `sk_…` jest odrzucany. Wynik jest trzymany 5 minut, a ostatni udany odczyt (bez nazwisk i adresów) w bazie na wypadek awarii Stripe.
 - **Usługi**: `service-check` działa co 5 minut (tylko na produkcyjnym wdrożeniu) i zapisuje wynik w `service_checks` i `service_days` (90 dni). „Sprawdź teraz” uruchamia to samo przez `admin-services`. Alarm na stronie pojawia się po dwóch nieudanych próbach z rzędu. Panel nie wysyła maili o awarii.
 
+## Zespół
+
+Główny admin (`admin_owners`) nadaje jedną rolę na osobę: Podgląd, Obsługa, Treści albo Newsletter (`admin_roles`). Zaproszenie wysyła funkcja `admin-invite` (Netlify TMC Studio, `POSTMARK_SERVER_TOKEN`); link działa 7 dni, raz i tylko dla zaproszonego, potwierdzonego adresu. Baza przechowuje wyłącznie skrót tokenu. Zabranie dostępu działa od następnego zapytania. Osoba bez konta loguje się przez Google albo najpierw zakłada konto w TMC Studio.
+
 ## Publikacja
 
 Właściciel klika „Opublikuj” pod paskiem zapisu. Szkic bez tego kliknięcia jest prywatny. Redaktorzy tylko zapisują szkice.

@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import type { CloudSession, PaymentsResult } from "./cloud";
 import { money, PaymentsPage, ServicesPage, useLoad, type Service } from "./Ops";
 import { OPS_COPY } from "./opsCopy";
+import { TeamPage } from "./Team";
+import type { TeamRole } from "./roles";
 import { OVERVIEW_COPY, type OverviewCopy } from "./overviewCopy";
 import type { Lang } from "./types";
 import "./overview.css";
 
-export const SECTIONS = ["dashboard", "users", "payments", "drills", "services"] as const;
+export const SECTIONS = ["dashboard", "users", "payments", "drills", "team", "services"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 /** The section survives a reload through the address (#users). */
@@ -94,7 +96,9 @@ function DashboardPage({
   onSecurity,
   onOpen,
   onIdle,
+  role,
 }: {
+  role: CloudSession["role"];
   lang: Lang;
   session: CloudSession;
   devices: number | null;
@@ -108,9 +112,17 @@ function DashboardPage({
   const [week, setWeek] = useState(11);
   const ops = OPS_COPY[lang];
   // Stripe and the service checks load on their own: the dashboard never waits for them.
-  const payments = useLoad<PaymentsResult>(useCallback(() => session.payments(), [session]));
+  const seesMoney = role === "owner";
+  const payments = useLoad<PaymentsResult>(
+    useCallback(() => (seesMoney ? session.payments() : Promise.reject({ code: "no-access" })), [session, seesMoney]),
+  );
   const services = useLoad<Service[]>(
-    useCallback(() => session.read("admin_services", {}) as Promise<Service[]>, [session]),
+    useCallback(
+      () => (role === "owner" || role === "viewer"
+        ? (session.read("admin_services", {}) as Promise<Service[]>)
+        : Promise.resolve([])),
+      [session, role],
+    ),
   );
 
   const todo = data
@@ -197,6 +209,7 @@ function DashboardPage({
                 <dd>{data.paying}</dd>
                 <dd className="adm-ov-note">{copy.payingHint}</dd>
               </div>
+              {seesMoney && (
               <div>
                 <dt>{copy.revenue}</dt>
                 {payments.data ? (
@@ -214,6 +227,7 @@ function DashboardPage({
                   </dd>
                 )}
               </div>
+              )}
             </dl>
           </section>
           <section className="adm-ov-card adm-ov-wide">
@@ -435,7 +449,12 @@ export function Overview({
   devices,
   onSecurity,
   onOpen,
+  role,
+  onPreview,
 }: {
+  /** The role whose view is shown (the main admin can preview others). */
+  role: CloudSession["role"];
+  onPreview: (role: TeamRole) => void;
   lang: Lang;
   session: CloudSession;
   section: Exclude<Section, "drills">;
@@ -454,6 +473,7 @@ export function Overview({
           devices={devices}
           onSecurity={onSecurity}
           onOpen={onOpen}
+          role={role}
           onIdle={() => {
             setUsersFilter("idle");
             onOpen("users");
@@ -461,6 +481,8 @@ export function Overview({
         />
       ) : section === "payments" ? (
         <PaymentsPage lang={lang} session={session} />
+      ) : section === "team" ? (
+        <TeamPage lang={lang} session={session} onPreview={onPreview} />
       ) : section === "services" ? (
         <ServicesPage lang={lang} session={session} />
       ) : (
