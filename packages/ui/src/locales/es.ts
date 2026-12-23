@@ -236,7 +236,7 @@ export const es: Dictionary = {
         "sessionTitle": "3. Sesión",
         "sessionDesc": "Ordena los ejercicios, asigna cuerpo técnico y plantilla, y descarga el PDF o imprime.",
         "presetTitle": "4. Alineaciones guardadas",
-        "presetDesc": "Guarda bloque bajo, bloque medio y presión. Cárgalos desde el banquillo o con Option/Alt+1–9.",
+        "presetDesc": "Guarda bloque bajo, bloque medio y presión. Cárgalos desde Plantilla o con Option/Alt+1–9.",
         "cta": "Crear una sesión"
     },
     "pricingTeaser": {
@@ -261,7 +261,7 @@ export const es: Dictionary = {
         "q6": "¿Puede usarlo todo mi equipo técnico?",
         "a6": "Sí. Team ofrece 5 plazas con espacios de trabajo individuales y facturación compartida. Cada entrenador gestiona sus pizarras y tú recibes una sola factura.",
         "q7": "¿Puedo guardar varias alineaciones?",
-        "a7": "Sí. Guarda hasta 50 alineaciones con nombre, como bloque bajo o presión 4-3-3. Cárgalas desde el banquillo o con Option/Alt+1–9 y edítalas en el campo.",
+        "a7": "Sí. Guarda hasta 50 alineaciones con nombre, como bloque bajo o presión 4-3-3. Cárgalas desde Plantilla o con Option/Alt+1–9 y edítalas en el campo.",
         "q8": "¿TMC Studio crea sesiones completas?",
         "a8": "Sí. Combina un gráfico con detalles, series y pausas, y crea una sesión con plantilla, cuerpo técnico y ejercicios ordenados. Imprime o descarga el PDF."
     },
@@ -279,6 +279,27 @@ export const es: Dictionary = {
     }
 },
   changelog: { title: 'Novedades', description: 'Una historia clara de cómo mejoramos TMC Studio junto con la comunidad de entrenadores.', current: 'Versión actual del producto: {{version}}', latest: 'Última', sections: { new: 'Novedades', improved: 'Mejoras', fixed: 'Corregido' }, releases: {
+    v023: {
+      title: 'Un editor nuevo',
+      summary: 'El campo está en el centro y todo lo que necesitas debajo: una barra, plantilla, sesión y proyectos.',
+      bar: 'Desde tableta en adelante, el editor y Focus comparten una barra inferior: deshacer, plantilla y formaciones, pasos, efectos, zoom y Vista.',
+      wheel: 'El clic derecho y la pulsación larga abren un mismo menú circular, para cada elemento y para el campo vacío.',
+      squad: 'Plantilla y formaciones se abren como una fila de camisetas bajo el campo, sin cambiar su tamaño.',
+      session: 'La sesión y el ejercicio son una barra fina bajo el campo. Una sesión por día sirve para todas las pizarras.',
+      library: 'Los proyectos están en una franja bajo el campo. Abres uno con un clic sin tapar la pizarra.',
+      view: 'El botón Vista muestra y oculta lo que ves en el campo.',
+      share: 'Comparte una animación en X: texto y vídeo. La vista cenital con cuenta gratuita, 2,5D en Pro.',
+      account: 'Cuenta, club, ajustes y Ayuda están en un panel a la derecha, detrás de tu avatar.',
+      pro: 'Guardar el vídeo y el plan Pro se abren bajo la animación, sin cerrar la presentación.',
+      shortcuts: 'Las burbujas muestran los atajos de teclado y la Ayuda tiene buscador y respuestas paso a paso.',
+      zoom: 'La rueda del ratón y dos dedos en el trackpad acercan el campo hacia el cursor.',
+      dialogs: 'La lista de precios se desplaza en el móvil y las ventanas de acceso y compra siguen el estilo de la aplicación.',
+      export: 'Imágenes, GIF y PDF muestran el campo entero, sea cual sea el zoom.',
+      print: 'La vista de impresión tiene barras claras y no cambia los colores del proyecto.',
+      show: 'Un paso en 2,5D es una imagen terminada del campo entero.',
+      phone: 'En el móvil se ve el botón Focus y el menú de exportación cabe en la pantalla.',
+      name: 'El nombre del proyecto se lee bien en la cabecera, también en el móvil.',
+    },
     v022: {
       title: 'Nueva distribución en el ordenador',
       summary: 'Las herramientas están en un menú lateral y describes el ejercicio y la sesión junto al campo.',
@@ -1708,7 +1729,7 @@ export const es: Dictionary = {
       arrow: { q: '¿Cómo dibujo una flecha?', s1: 'Abre «Añadir» a la izquierda y elige una flecha.', s2: 'Arrastra por el campo desde el inicio hasta el final.' },
       anim: { q: '¿Cómo hago una animación?', s1: 'Añade un paso en la barra inferior.', s2: 'Mueve a los jugadores adonde deben llegar.', s3: 'Pulsa Reproducir.' },
       hidden: { q: 'No veo un elemento en el campo', s1: 'Pulsa «Vista» abajo y activa lo que esté oculto.', s2: 'Mira el número de paso. Puede estar en otro paso.' },
-      lineups: { q: '¿Cómo guardo una alineación?', s1: 'Coloca a los jugadores en el campo.', s2: 'Abre tus iniciales, luego Editor y «Plantilla y equipaciones», y guarda la alineación con un nombre.', s3: 'Cárgala después desde el banquillo o con las teclas.' },
+      lineups: { q: '¿Cómo guardo una alineación?', s1: 'Coloca a los jugadores en el campo.', s2: 'Abre «Formaciones», elige «Mías» y pulsa «Guardar del campo».', s3: 'Cárgala después en el mismo sitio o con las teclas.' },
       slots: { q: '¿Cuántos jugadores caben en mi plantilla?', s1: 'Cuenta gratuita: 5 jugadores.', s2: 'Pro y Club: hasta 35 jugadores por equipo.' },
       tilt: { q: '¿Cómo muestro la jugada en 2,5D?', s1: 'Elige 2,5D arriba.', s2: 'Un paso es una imagen; con dos o más es una animación.' },
       drill: { q: '¿Cómo creo un ejercicio?', s1: 'Abre «Ejercicio» a la izquierda.', s2: 'Añade el dibujo del campo.', s3: 'Escribe la organización, las consignas y el tiempo.' },

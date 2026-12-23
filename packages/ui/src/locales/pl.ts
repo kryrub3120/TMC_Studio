@@ -236,7 +236,7 @@ export const pl: Dictionary = {
         "sessionTitle": "3. Konspekt",
         "sessionDesc": "Ułóż kolejność ćwiczeń, zadania sztabu i kadrę, a potem pobierz PDF lub wydrukuj.",
         "presetTitle": "4. Presety składu",
-        "presetDesc": "Zapisuj Low block, Mid block i pressing. Wczytuj je z ławki jednym wyborem lub skrótem Option/Alt+1–9.",
+        "presetDesc": "Zapisuj Low block, Mid block i pressing. Wczytuj je w Składzie jednym wyborem lub skrótem Option/Alt+1–9.",
         "cta": "Zacznij tworzyć trening"
     },
     "pricingTeaser": {
@@ -261,7 +261,7 @@ export const pl: Dictionary = {
         "q6": "Czy cały sztab może używać Team?",
         "a6": "Tak. Team daje 5 miejsc z indywidualnymi obszarami roboczymi i wspólnym billingiem. Każdy trener zarządza własnymi tablicami, a Ty dostajesz jedną fakturę. 99 zł miesięcznie.",
         "q7": "Czy mogę zapisać kilka ustawień drużyny?",
-        "a7": "Tak. Zapisz do 50 nazwanych presetów, np. Low block lub Pressing 4-3-3. Wczytasz je z ławki jednym wyborem albo skrótem Option/Alt+1–9 i od razu edytujesz na boisku.",
+        "a7": "Tak. Zapisz do 50 nazwanych presetów, np. Low block lub Pressing 4-3-3. Wczytasz je w Składzie jednym wyborem albo skrótem Option/Alt+1–9 i od razu edytujesz na boisku.",
         "q8": "Czy TMC Studio tworzy całe konspekty treningowe?",
         "a8": "Tak. Połącz grafikę z opisem ćwiczenia, seriami i przerwami, a następnie ułóż jednostkę z kadrą, sztabem i kolejnością ćwiczeń. Gotowy konspekt wydrukujesz lub pobierzesz jako PDF."
     },
@@ -279,6 +279,27 @@ export const pl: Dictionary = {
     }
 },
   changelog: { title: 'Co nowego', description: 'Czytelna historia tego, jak rozwijamy TMC Studio razem ze społecznością trenerów.', current: 'Aktualna wersja produktu: {{version}}', latest: 'Najnowsza', sections: { new: 'Nowości', improved: 'Usprawnienia', fixed: 'Naprawione' }, releases: {
+    v023: {
+      title: 'Nowy edytor',
+      summary: 'Boisko jest na środku, a wszystko, czego potrzebujesz, pod nim: jeden pasek, skład, konspekt i projekty.',
+      bar: 'Od tabletu w górę edytor i Focus mają ten sam dolny pasek: cofnij, skład i formacje, kroki, efekty, zoom i Widok.',
+      wheel: 'Prawy przycisk myszy i przytrzymanie otwierają jedno menu kołowe, dla każdego elementu i pustego boiska.',
+      squad: 'Skład i formacje otwierają się jako pasek koszulek pod boiskiem, a boisko zachowuje rozmiar.',
+      session: 'Konspekt i ćwiczenie to cienki pasek pod boiskiem. Jeden konspekt na dzień jest wspólny dla wszystkich tablic.',
+      library: 'Projekty są w pasku pod boiskiem. Otwierasz je jednym kliknięciem, bez zasłaniania tablicy.',
+      view: 'Przycisk Widok pokazuje i chowa to, co widać na boisku.',
+      share: 'Udostępnij animację na X: opis posta i film. Widok z góry na darmowym koncie, 2,5D w Pro.',
+      account: 'Konto, klub, ustawienia i Pomoc są w panelu po prawej, pod Twoim awatarem.',
+      pro: 'Zapis filmu i plan Pro otwierają się pod animacją, bez zamykania pokazu.',
+      shortcuts: 'Dymki pokazują skróty klawiszowe, a Pomoc ma wyszukiwarkę i odpowiedzi krok po kroku.',
+      zoom: 'Kółko myszy i dwa palce na gładziku przybliżają boisko do kursora.',
+      dialogs: 'Cennik przewija się na telefonie, a okna logowania i zakupu wyglądają jak reszta aplikacji.',
+      export: 'Obrazy, GIF i PDF pokazują całe boisko, niezależnie od przybliżenia.',
+      print: 'Tryb do druku ma jasne paski i nie zmienia kolorów projektu.',
+      show: 'Jeden krok w 2,5D to gotowy obraz z całym boiskiem.',
+      phone: 'Na telefonie widać przycisk Focus, a menu eksportu mieści się na ekranie.',
+      name: 'Nazwa projektu jest czytelna w nagłówku, także na telefonie.',
+    },
     v022: {
       title: 'Nowy układ na komputerze',
       summary: 'Narzędzia są w bocznym menu, a ćwiczenie i konspekt opisujesz obok boiska.',
@@ -1708,7 +1729,7 @@ export const pl: Dictionary = {
       arrow: { q: 'Jak narysować strzałkę?', s1: 'Otwórz „Dodaj” po lewej i wybierz rodzaj strzałki.', s2: 'Przeciągnij po boisku od początku do końca strzałki.' },
       anim: { q: 'Jak zrobić animację?', s1: 'Dodaj krok na dolnym pasku.', s2: 'Przesuń zawodników tam, gdzie mają dobiec.', s3: 'Naciśnij Odtwórz.' },
       hidden: { q: 'Nie widzę elementu na boisku', s1: 'Kliknij „Widok” na dole i włącz to, co jest ukryte.', s2: 'Sprawdź numer kroku. Element może być w innym kroku.' },
-      lineups: { q: 'Jak zapisać ustawienie drużyny?', s1: 'Ustaw zawodników na boisku.', s2: 'Kliknij swoje inicjały, wejdź w Edytor i „Skład i stroje”, a potem zapisz ustawienie pod nazwą.', s3: 'Później wczytasz je z ławki albo klawiszami.' },
+      lineups: { q: 'Jak zapisać ustawienie drużyny?', s1: 'Ustaw zawodników na boisku.', s2: 'Otwórz „Formacje”, wybierz „Moje” i kliknij „Zapisz z boiska”.', s3: 'Później wczytasz je w tym samym miejscu albo klawiszami.' },
       slots: { q: 'Ilu zawodników mogę mieć w składzie?', s1: 'Darmowe konto: 5 zawodników.', s2: 'Pro i Club: do 35 zawodników w każdej drużynie.' },
       tilt: { q: 'Jak pokazać akcję w 2,5D?', s1: 'Wybierz 2,5D na górze.', s2: 'Jeden krok to grafika. Od dwóch kroków to animacja.' },
       drill: { q: 'Jak utworzyć ćwiczenie?', s1: 'Otwórz „Ćwiczenie” po lewej.', s2: 'Dodaj grafikę z boiska.', s3: 'Wpisz organizację, wskazówki i czas.' },
