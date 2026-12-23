@@ -1254,6 +1254,7 @@ export const pl: Dictionary = {
     perMonth: 'za miesiąc', perYear: 'za rok, oszczędzasz {{percent}}%', buy: 'Przejdź na Pro', saveFlat: 'Zapisz z góry za darmo', compare: 'Porównaj plany', terms: 'Anulujesz w każdej chwili. Cena z VAT.',
     accountTitle: 'Załóż darmowe konto, żeby zapisać', accountPayTitle: 'Najpierw konto, potem płatność', accountText: 'Animacja zostaje na miejscu. Po zalogowaniu wracasz tutaj.', google: 'Kontynuuj z Google', sendLink: 'Wyślij link', linkSent: 'Wysłaliśmy link na {{email}}. Otwórz go, żeby tu wrócić.', signInFailed: 'Logowanie się nie udało. Spróbuj jeszcze raz.',
     activatingTitle: 'Płatność przyjęta, włączam Pro', delayedTitle: 'Płatność przyjęta, Pro włącza się dłużej', delayedText: 'Zwykle to kilka minut. Animacja czeka.', checkAgain: 'Sprawdź ponownie' },
+  sharePost: { button: 'Udostępnij', title: 'Udostępnij', text: 'Opis posta', link: 'Link {{url}} dodamy sami.', view: 'Widok', names: 'Pokaż nazwiska', makeFilm: 'Przygotuj film', makePicture: 'Przygotuj obraz', openX: 'Otwórz X', chooseApp: 'Wybierz aplikację', filmHint: 'Film jest w pobranych plikach. Otwórz X i przeciągnij go do posta.', pictureHint: 'Obraz jest w pobranych plikach. Otwórz X i przeciągnij go do posta.', copyHint: 'Opis z linkiem trafi też do schowka. Jeśli aplikacja go pominie, wklej.', withoutFilm: 'Otwórz X bez pliku', proTitle: 'Pokaż to w 2,5D', saveFlat: 'Udostępnij z góry za darmo', accountTitle: 'Załóż darmowe konto, żeby udostępnić' },
   bottomSteps: {
     stepLabel: 'Krok',
     speed: 'Tempo odtwarzania {{speed}}×',

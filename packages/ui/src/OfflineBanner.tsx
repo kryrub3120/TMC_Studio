@@ -32,7 +32,7 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({ isVisible }) => {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed top-12 left-0 right-0 z-[45] flex justify-center pointer-events-none">
+    <div className="fixed top-12 max-sm:top-[93px] left-0 right-0 z-[45] flex justify-center pointer-events-none">
       <div className="bg-red-500/90 text-white px-4 py-2 rounded-b-lg shadow-lg flex items-center gap-2 text-sm font-medium pointer-events-auto">
         <WifiOffIcon className="w-4 h-4" />
         <span>{t('offline.message')}</span>
