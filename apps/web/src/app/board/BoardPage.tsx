@@ -359,6 +359,8 @@ export function BoardPage(props: BoardPageProps) {
   const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
   const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
   const selectPanel = (next: BoardPanel) => {
+    // One wide panel at a time: opening a left one closes the account panel.
+    if (next !== panel) onCloseSettingsModal();
     if (next === 'library') {
       // One bottom strip at a time: the coaching panels give way to the library.
       setBottomStrip(null);
