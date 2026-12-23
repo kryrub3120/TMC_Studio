@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TMC Studio – makieta edytora</title>
+<meta name="claude:search" content="Klikalna makieta edytora taktycznego z boiskiem, ikonami po lewej, dolnym paskiem i menu radialnym pod prawym przyciskiem myszy. Ma widok 2,5D, ukrywanie grup elementów i jasny tryb do druku.">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.wb:hover > span:first-child{background:#75efd0 !important;color:#092d28 !important}
+a{color:#75efd0}a:hover{color:#f8fafc}
+
+html,body{height:100%}#fit{touch-action:none}body{background:#05080f;color:#f8fafc;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center}
+#opts:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 12px;font-size:14px;min-height:40px}
+#opts a{color:#75efd0}
+#opts button{min-height:40px;padding:0 16px;border-radius:20px;background:#ffffff14;font-weight:600}
+#opts button[aria-pressed=true]{background:#75efd0;color:#092d28}
+#fit{position:relative;overflow:hidden;border-radius:14px}#r{transform-origin:0 0}
+.tile:hover{background:#75efd033 !important}
+</style>
+</head>
+<body>
+<div id="opts">
+<button type="button" data-k="dev" data-v="pc">Komputer</button><button type="button" data-k="dev" data-v="pad">iPad pionowo</button><button type="button" data-k="dev" data-v="tel">Telefon</button>
+<span style="width:12px"></span>
+<button type="button" data-k="light" data-v="">Ciemny</button><button type="button" data-k="light" data-v="1">Jasny</button></div>
+<div id="fit"><div id="r"></div></div>
+<template id="t">
+
+<div onContextMenu="{{ onField }}" onClick="{{ closeAll }}" style="{{ rootStyle }}">
+
+  <sc-if value="{{ is2d }}" hint-placeholder-val="{{ true }}">
+    <div style="{{ boardBg }}"></div>
+    <svg width="{{ W }}" height="{{ HH }}" viewBox="{{ box }}" aria-hidden="true" style="position:absolute;left:0;top:0">
+      <path d="{{ grass }}" fill="{{ grassFill }}"></path>
+      <path d="{{ stripes }}" fill="#ffffff" fill-opacity="{{ stripeOpacity }}"></path>
+      <path d="{{ zone }}" fill="#ef4444" fill-opacity="0.2"></path>
+      <path d="{{ lines }}" fill="none" stroke="{{ line }}" stroke-width="2"></path>
+      <path d="{{ spots }}" fill="{{ line }}"></path>
+      <path d="{{ nets }}" fill="none" stroke="{{ net }}" stroke-width="1"></path>
+      <path d="{{ frames }}" fill="none" stroke="{{ post }}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"></path>
+      <path d="{{ arrow }}" fill="none" stroke="{{ ink }}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </sc-if>
+  <sc-if value="{{ is25 }}" hint-placeholder-val="{{ false }}">
+    <svg width="{{ W }}" height="{{ HH }}" viewBox="{{ box }}" aria-label="Widok 2,5D całego boiska" role="img" style="position:absolute;left:0;top:0">
+      <path d="{{ grass }}" fill="{{ grassFill }}"></path>
+      <path d="{{ stripes }}" fill="#ffffff" fill-opacity="{{ stripeOpacity }}"></path>
+      <path d="{{ zone }}" fill="#ef4444" fill-opacity="0.22"></path>
+      <path d="{{ lines }}" fill="none" stroke="{{ line }}" stroke-width="2"></path>
+      <path d="{{ spots }}" fill="{{ line }}"></path>
+      <path d="{{ nets }}" fill="none" stroke="{{ net }}" stroke-width="1"></path>
+      <path d="{{ frames }}" fill="none" stroke="{{ post }}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"></path>
+      <path d="{{ arrow }}" fill="none" stroke="{{ ink }}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </sc-if>
+
+  <sc-for list="{{ objs }}" as="o">
+    <button type="button" aria-label="{{ o.label }}" onContextMenu="{{ o.menu }}" onClick="{{ o.menu }}" style="{{ o.style }}">{{ o.text }}<svg width="{{ o.sz }}" height="{{ o.sz }}" viewBox="0 0 24 24" fill="{{ o.fill }}" stroke="{{ o.ink }}" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="{{ o.d }}"></path></svg></button>
+  </sc-for>
+  <sc-for list="{{ players }}" as="p" hint-placeholder-count="14">
+    <button type="button" aria-label="{{ p.label }}" onContextMenu="{{ p.menu }}" onClick="{{ p.menu }}" style="{{ p.box }}">
+      <span style="{{ p.depth }}"></span>
+      <span style="{{ p.face }}">{{ p.n }}</span>
+    </button>
+  </sc-for>
+
+  <!-- górna belka -->
+  <sc-if value="{{ telTop }}">
+    <div style="position:absolute;left:0;top:0;right:0;height:60px;box-sizing:border-box;background:var(--bar);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 10px">
+      <button type="button" aria-label="Biblioteka projektów" style="width:44px;height:44px;border-radius:14px;background:var(--chip);font-size:20px">‹</button>
+      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Animation 12/23</span>
+      <button type="button" style="height:44px;padding:0 14px;border-radius:14px;background:var(--chip)">Eksport</button>
+      <button type="button" onClick="{{ toggleFocus }}" style="height:44px;padding:0 16px;border-radius:22px;background:#75efd0;color:#092d28">Focus</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ telFocus }}">
+    <button type="button" aria-label="Wyjdź z Focusa" onClick="{{ toggleFocus }}" style="position:absolute;right:12px;top:12px;width:48px;height:48px;border-radius:24px;background:#75efd0;color:#092d28;font-size:20px;z-index:5">×</button>
+  </sc-if>
+  <sc-if value="{{ showTop }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute;left:0;top:0;right:0;height:60px;box-sizing:border-box;background:var(--bar);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 14px">
+      <sc-if value="{{ pc }}"><span style="font:italic 800 19px Inter,system-ui;letter-spacing:-0.02em;margin-right:6px"><span style="color:var(--acc)">TMC</span> STUDIO</span></sc-if>
+      <button type="button" style="height:40px;padding:0 14px;border-radius:12px;background:var(--chip)">Animation 12/23</button>
+      <sc-if value="{{ pc }}"><span style="color:var(--mut);font-size:12px">Zapisano</span></sc-if>
+      <button type="button" style="height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);color:var(--acc)">{{ newLabel }}</button>
+      <span style="flex:1"></span>
+      <button type="button" aria-pressed="{{ is2d }}" onClick="{{ go2d }}" style="{{ seg2d }}">2D</button>
+      <button type="button" aria-pressed="{{ is25 }}" onClick="{{ go25 }}" style="{{ seg25 }}">2,5D</button>
+      <span style="flex:1"></span>
+      <button type="button" style="height:40px;padding:0 12px;border-radius:12px;background:var(--chip)">Konspekt</button>
+      <button type="button" style="height:40px;padding:0 12px;border-radius:12px;background:var(--chip)">Eksport</button>
+      <button type="button" aria-pressed="{{ print }}" onClick="{{ togglePrint }}" style="{{ printBtn }}">Do druku</button>
+      <sc-if value="{{ pc }}"><button type="button" aria-label="Właściwości" style="width:40px;height:40px;border-radius:12px;background:var(--chip)">▤</button></sc-if>
+      <button type="button" aria-label="Konto, język, ustawienia, pomoc" style="width:40px;height:40px;border-radius:20px;background:#1c7d61;color:#fff">KR</button>
+      <button type="button" onClick="{{ toggleFocus }}" style="height:44px;padding:0 20px;border-radius:22px;background:#75efd0;color:#092d28">⛶ Focus</button>
+    </div>
+  </sc-if>
+
+  <!-- Focus: pigułki zamiast belek -->
+  <div style="{{ topBack }}"></div>
+  <sc-if value="{{ focusBars }}">
+    <div style="position:absolute;left:12px;top:12px;display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--bar);border:1px solid var(--line)">
+      <button type="button" aria-label="Pomoc" style="width:40px;height:40px;border-radius:20px;background:var(--chip)">?</button>
+      <button type="button" onClick="{{ openPitch }}" style="height:40px;padding:0 14px;border-radius:20px">Boisko</button>
+      <sc-if value="{{ pc }}"><button type="button" style="height:40px;padding:0 14px;border-radius:20px">+ Nowa</button></sc-if>
+      <button type="button" style="height:40px;padding:0 14px;border-radius:20px">Eksport</button>
+      <sc-if value="{{ pc }}"><button type="button" style="height:40px;padding:0 14px;border-radius:20px">Animation 12/23</button></sc-if>
+    </div>
+    <div style="position:absolute;left:{{ segLeft }}px;top:12px;display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--bar);border:1px solid var(--line)">
+      <button type="button" aria-pressed="{{ is2d }}" onClick="{{ go2d }}" style="{{ seg2d }}">2D</button>
+      <button type="button" aria-pressed="{{ is25 }}" onClick="{{ go25 }}" style="{{ seg25 }}">2,5D</button>
+    </div>
+    <div style="position:absolute;right:12px;top:12px;display:flex;gap:8px">
+      <button type="button" aria-pressed="{{ print }}" onClick="{{ togglePrint }}" style="{{ printPill }}">Do druku</button>
+      <button type="button" onClick="{{ toggleFocus }}" style="height:48px;padding:0 20px;border-radius:24px;background:#75efd0;color:#092d28">Wyjdź z Focusa</button>
+    </div>
+  </sc-if>
+
+  <!-- wariant A: biblioteka z lewej -->
+  <sc-if value="{{ showRail }}" hint-placeholder-val="{{ true }}">
+    <div style="{{ railStyle }}">
+      <sc-for list="{{ library }}" as="t" hint-placeholder-count="8">
+        <button type="button" onClick="{{ t.run }}" style="{{ t.style }}">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"></path></svg>
+          <span>{{ t.label }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ flyOpen }}">
+    <div onClick="{{ stop }}" style="{{ flyStyle }}">
+      <sc-for list="{{ flyItems }}" as="f">
+        <button type="button" class="tile" onClick="{{ f.run }}" style="width:92px;height:76px;border-radius:16px;background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ f.d }}" stroke-dasharray="{{ f.dash }}"></path></svg>
+          {{ f.label }}
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <!-- dolny pasek: ten sam zawsze -->
+  <sc-if value="{{ showBottom }}" hint-placeholder-val="{{ true }}">
+    <div style="{{ dockBack }}"></div>
+    <div style="position:absolute;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px">
+      <div style="display:flex;align-items:center;gap:4px;padding:5px;border-radius:20px;background:var(--grp);border:1px solid var(--grpl)">
+        <button type="button" style="width:52px;height:54px;border-radius:15px;font-size:11px">↶<br>Cofnij</button>
+        <button type="button" style="width:52px;height:54px;border-radius:15px;font-size:11px;color:var(--mut)">↷<br>Ponów</button>
+        
+        <button type="button" onClick="{{ openSquad }}" style="{{ squadBtn }}">Skład</button>
+        <button type="button" onClick="{{ openForms }}" style="{{ formsBtn }}">Formacje</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;padding:5px;border-radius:20px;background:var(--grp);border:1px solid var(--grpl)">
+        <sc-if value="{{ multi }}" hint-placeholder-val="{{ true }}">
+          <button type="button" aria-label="Odtwórz" style="width:52px;height:54px;border-radius:15px;background:#75efd0;color:#092d28;font-size:18px">▶</button>
+        </sc-if>
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+          <button type="button" onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.n }}</button>
+        </sc-for>
+        <button type="button" onClick="{{ addStep }}" style="height:54px;padding:0 14px;border-radius:15px;background:var(--chip)">Ruch +</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:2px;padding:5px;border-radius:20px;background:var(--grp);border:1px solid var(--grpl)">
+        <sc-for list="{{ effects }}" as="e" hint-placeholder-count="6">
+          <button type="button" onClick="{{ e.run }}" style="{{ e.style }}">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ e.d }}"></path></svg>
+            <span>{{ e.label }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:20px;background:var(--grp);border:1px solid var(--grpl)">
+        <button type="button" onClick="{{ openView }}" style="position:relative;width:62px;height:54px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ eye }}"></path></svg>
+          <span>{{ eyeLabel }}</span>
+        </button>
+        <button type="button" aria-label="Oddal" onClick="{{ zoomOut }}" style="width:40px;height:54px;font-size:24px">−</button>
+        <button type="button" title="Pokaż całe boisko" onClick="{{ zoomReset }}" style="width:44px;height:54px;font-size:12px">{{ zoomLabel }}</button>
+        <button type="button" aria-label="Przybliż" onClick="{{ zoomIn }}" style="width:40px;height:54px;font-size:24px">+</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- telefon: obejrzeć, pokazać, wyeksportować -->
+  <sc-if value="{{ telBottom }}">
+    <div style="position:absolute;left:10px;right:10px;bottom:12px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:center;gap:4px;padding:5px;border-radius:20px;background:var(--bar);border:1px solid var(--line)">
+        <button type="button" aria-label="Cofnij" style="width:48px;height:48px;border-radius:15px;font-size:18px">↶</button>
+        <sc-if value="{{ multi }}"><button type="button" aria-label="Odtwórz" style="width:56px;height:48px;border-radius:15px;background:#75efd0;color:#092d28;font-size:18px">▶</button></sc-if>
+        <sc-for list="{{ steps }}" as="s"><button type="button" onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.n }}</button></sc-for>
+      </div>
+      <div style="display:flex;justify-content:center;align-items:center;gap:6px">
+        <button type="button" aria-pressed="{{ is2d }}" onClick="{{ go2d }}" style="{{ seg2d }}">2D</button>
+        <button type="button" aria-pressed="{{ is25 }}" onClick="{{ go25 }}" style="{{ seg25 }}">2,5D</button>
+        <button type="button" style="height:48px;padding:0 20px;border-radius:24px;background:#75efd0;color:#092d28">Udostępnij</button>
+      </div>
+    </div>
+  </sc-if>
+  <!-- 2,5D: sterowanie widokiem -->
+  <sc-if value="{{ bar25 }}">
+    <div style="position:absolute;left:0;right:0;bottom:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px">
+      <sc-if value="{{ multi }}" hint-placeholder-val="{{ false }}">
+        <button type="button" style="height:52px;padding:0 22px;border-radius:26px;background:#75efd0;color:#092d28">▶ Odtwórz (3 klatki)</button>
+      </sc-if>
+      <button type="button" style="height:52px;padding:0 20px;border-radius:26px;background:#75efd033;color:var(--acc);border:1px solid var(--line)">Całe boisko</button>
+      <button type="button" style="height:52px;padding:0 20px;border-radius:26px;background:var(--bar);border:1px solid var(--line)">Zbliż na akcję</button>
+      <button type="button" aria-label="Oddal" style="width:52px;height:52px;border-radius:26px;background:var(--bar);border:1px solid var(--line);font-size:24px">−</button>
+      <button type="button" aria-label="Przybliż" style="width:52px;height:52px;border-radius:26px;background:var(--bar);border:1px solid var(--line);font-size:24px">+</button>
+      <button type="button" style="{{ saveStyle }}">{{ saveLabel }}</button>
+    </div>
+  </sc-if>
+
+  <!-- menu radialne: te same wymiary co na iPadzie -->
+  <sc-if value="{{ wheelOpen }}" hint-placeholder-val="{{ false }}">
+    <div role="group" aria-label="{{ wheelName }}" style="{{ wheelStyle }}">
+      <sc-for list="{{ wheel }}" as="w" hint-placeholder-count="7">
+        <button type="button" class="wb" aria-keyshortcuts="{{ w.key }}" onClick="{{ w.run }}" style="{{ w.pos }}">
+          <span style="{{ w.dot }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ w.d }}"></path></svg></span>
+          <span>{{ w.label }} <span style="opacity:.6;font-weight:500">{{ w.key }}</span></span>
+        </button>
+      </sc-for>
+      <span style="{{ hubStyle }}">{{ hubText }}</span>
+      <button type="button" aria-label="{{ centerLabel }}" onClick="{{ centerRun }}" style="{{ trashStyle }}">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ trashIcon }}"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ editOpen }}">
+    <div onClick="{{ stop }}" style="{{ editStyle }}">
+      <sc-if value="{{ numOpen }}">
+        <button type="button" aria-label="Mniejszy numer" onClick="{{ numDown }}" style="width:44px;height:44px;border-radius:22px;background:#ffffff14;font-size:22px">−</button>
+        <span style="width:44px;text-align:center;font-size:20px">{{ num }}</span>
+        <button type="button" aria-label="Większy numer" onClick="{{ numUp }}" style="width:44px;height:44px;border-radius:22px;background:#ffffff14;font-size:22px">+</button>
+        <input aria-label="Nazwa zawodnika" placeholder="Nazwa" style="width:150px;height:44px;border-radius:22px;border:0;padding:0 14px;font-size:15px">
+      </sc-if>
+      <sc-for list="{{ swatches }}" as="c"><button type="button" aria-label="Kolor {{ c.n }}" onClick="{{ closeAll }}" style="{{ c.style }}"></button></sc-for>
+      <button type="button" onClick="{{ closeAll }}" style="height:44px;padding:0 16px;border-radius:22px;background:#75efd0;color:#092d28">Gotowe</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ popOpen }}">
+    <div onClick="{{ stop }}" style="{{ popStyle }}">
+      <div style="display:flex;flex-direction:column;gap:6px;width:136px;flex:none">
+        <span style="font:italic 800 14px Inter,system-ui">{{ popTitle }}</span>
+        <div style="display:flex;gap:8px;padding:2px 4px"><sc-for list="{{ teams }}" as="t"><button type="button" aria-label="{{ t.label }}" onClick="{{ t.pick }}" style="{{ t.style }}"></button></sc-for></div>
+      </div>
+      <div style="display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none">
+        <sc-if value="{{ squadOpen }}">
+          <sc-for list="{{ squadCards }}" as="c">
+            <button type="button" class="tile" style="flex:none;width:82px;height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:13px">
+              <svg width="44" height="40" viewBox="0 0 48 44" aria-hidden="true"><path d="M16 3 6 8 2 18l8 3 1-2v22h26V19l1 2 8-3-4-10-10-5c-2 4-5 6-8 6s-6-2-8-6z" fill="{{ c.fill }}" stroke="#ffffff66"></path><text x="24" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="{{ c.ink }}">{{ c.n }}</text></svg>
+              <span style="max-width:80px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ c.who }}</span>
+            </button>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{ viewOpen }}">
+          <sc-for list="{{ viewItems }}" as="v">
+            <button type="button" aria-pressed="{{ v.on }}" onClick="{{ v.run }}" style="{{ v.style }}">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ v.d }}"></path></svg>
+              <span>{{ v.label }}</span>
+            </button>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{ formsOpen }}">
+          <sc-for list="{{ forms }}" as="f">
+            <button type="button" class="tile" style="flex:none;width:132px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px">
+              <svg width="70" height="46" viewBox="0 0 110 70" aria-hidden="true"><rect x="3" y="3" width="104" height="64" rx="4" fill="#125342" stroke="#548d80"></rect><path d="M55 3V67" fill="none" stroke="#548d80"></path><path d="{{ f.dots }}" fill="#ef4444" stroke="#ffffff" stroke-width="0.6"></path></svg>
+              <span>{{ f.n }}</span>
+            </button>
+          </sc-for>
+        </sc-if>
+      </div>
+      <sc-if value="{{ viewOpen }}"><button type="button" onClick="{{ showAll }}" style="flex:none;height:56px;padding:0 14px;font-size:12px;border-radius:12px;border:1px dashed var(--line);color:var(--acc)">Pokaż<br>wszystko</button></sc-if>
+      <sc-if value="{{ squadOpen }}"><button type="button" style="flex:none;height:56px;width:72px;font-size:12px;border-radius:12px;border:1px dashed var(--line);color:var(--acc)">Edytuj<br>skład</button></sc-if>
+      <button type="button" aria-label="Zamknij" onClick="{{ closeAll }}" style="flex:none;width:44px;height:44px;border-radius:22px;background:var(--chip);font-size:20px">×</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ pitchOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ stop }}" style="position:absolute;left:12px;top:72px;width:300px;padding:12px;border-radius:22px;background:var(--bar);border:1px solid var(--line);display:grid;gap:8px">
+      <sc-for list="{{ pitches }}" as="n" hint-placeholder-count="4"><button type="button" style="height:48px;border-radius:14px;background:var(--chip)">{{ n }}</button></sc-for>
+    </div>
+  </sc-if>
+</div>
+</template>
+<script>
+class DCLogic{constructor(){this.props={}}setState(o){Object.assign(this.state,o);render()}}
+
+class Component extends DCLogic {
+  state = {};
+  get(k, d) { return this.state[k] !== undefined ? this.state[k] : (this.props[k] !== undefined ? this.props[k] : d); }
+  zoomAt(factor, x, y) {
+    const z = this.get('zoom', 1), n = Math.max(1, Math.min(2, z * factor)), [px, py] = this.get('pan', [0,0]);
+    const [mx, my] = view.mid, k = n / z;
+    this.setState({zoom: n, pan: n === 1 ? [0,0] : [x - mx - (x - mx - px) * k, y - my - (y - my - py) * k], overlay: ['wheel','field'].includes(this.state.overlay) ? 'none' : this.state.overlay, sub: [], edit: null});
+  }
+  renderVals() {
+    const dev = this.get('dev', 'pc'), pc = dev === 'pc', pad = dev === 'pad', tel = dev === 'tel', light = !!this.get('light', '');
+    const W = pc ? 1440 : pad ? 834 : 390, HH = pc ? 900 : pad ? 1194 : 844;
+    const focus = !!this.get('focus', false), print = !!this.get('print', false);
+    const view = this.get('view', '2d'), overlay = this.get('overlay', 'none');
+    const moves = Number(this.get('moves', 3)), step = Math.min(this.get('step', 0), moves - 1);
+    const is25 = view === '25d', multi = moves > 1;
+    const set = (o) => (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } this.setState(o); };
+    const stop = (e) => e.stopPropagation();
+
+    // obszar boiska w metrach 105 x 68
+    const left = pc && !focus && !is25 ? 112 : (tel ? 4 : 12), right = W - (tel ? 4 : 12);
+    const strip = !is25 && (overlay === 'squad' || overlay === 'forms' || overlay === 'view');
+    const top = tel ? (focus ? 68 : 66) : (focus ? 76 : 68);
+    const bottom = tel ? HH - 140 : pad ? HH - (is25 ? 88 : focus ? 172 : 268) : is25 ? 812 : 808;
+    const zoom = is25 ? 1 : this.get('zoom', 1), pan = is25 ? [0,0] : this.get('pan', [0,0]);
+    const s = zoom * (tel ? Math.min((right - left) / 72.4, (bottom - top) / 112) : Math.min((right - left) / 112, (bottom - top) / 72.4));
+    const ox = pan[0] + (left + right) / 2 - (tel ? 34 : 52.5) * s, oy = pan[1] + (top + bottom) / 2 - (tel ? 52.5 : 34) * s;
+    const Wb = W * 0.882, Hb = Wb * 0.4646, y0 = pc ? 170 : (top + bottom - Hb) / 2;
+    const P = (x, y, z) => {
+      if (!is25) return tel ? [ox + y * s, oy + (105 - x) * s] : [ox + x * s, oy + y * s];
+      const depth = y / 68, far = 0.72, k = far / (1 - depth * (1 - far));
+      const w = Wb / 105, H = Hb;
+      return [W / 2 + (x - 52.5) * w * k, y0 + H * (k - far) / (1 - far) - (z || 0) * w * k * 1.15];
+    };
+    const f = (p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+    const poly = (pts, close) => {
+      const out = [];
+      pts.forEach((a, i) => {
+        if (!i) { out.push('M' + f(P(a[0], a[1], a[2]))); return; }
+        const b = pts[i - 1];
+        for (let j = 1; j <= 8; j++) out.push('L' + f(P(b[0] + (a[0]-b[0])*j/8, b[1] + (a[1]-b[1])*j/8, (b[2]||0) + ((a[2]||0)-(b[2]||0))*j/8)));
+      });
+      return out.join(' ') + (close ? ' Z' : '');
+    };
+    const rect = (x1, y1, x2, y2) => poly([[x1,y1],[x2,y1],[x2,y2],[x1,y2],[x1,y1]], true);
+    const arc = (cx, cy, r, a0, a1) => poly(Array.from({length: 25}, (_, i) => { const a = a0 + (a1-a0)*i/24; return [cx + r*Math.cos(a), cy + r*Math.sin(a)]; }));
+    let stripes = '';
+    for (let i = 0; i < 10; i += 2) stripes += rect(i*10.5, -2, (i+1)*10.5, 70);
+    const th = Math.acos(5.5/9.15);
+    const lines = [rect(0,0,105,68), poly([[52.5,0],[52.5,68]]), arc(52.5,34,9.15,0,Math.PI*2),
+      rect(0,13.85,16.5,54.15), rect(88.5,13.85,105,54.15), rect(0,24.85,5.5,43.15), rect(99.5,24.85,105,43.15),
+      arc(11,34,9.15,-th,th), arc(94,34,9.15,Math.PI-th,Math.PI+th)].join(' ');
+    const spot = (x) => arc(x,34,0.5,0,Math.PI*2);
+    // bramki: słupki, poprzeczka i czytelna siatka
+    let frames = '', nets = '';
+    [[0,-1],[105,1]].forEach(([x, d]) => {
+      const a = 30.34, b = 37.66, deep = x + d*2.8, h = is25 ? 2.44 : 0;
+      if (is25) {
+        frames += poly([[x,a,0],[x,a,h],[x,b,h],[x,b,0]]);
+        nets += poly([[x,a,h],[deep,a,h*0.7],[deep,a,0],[x,a,0]]) + poly([[x,b,h],[deep,b,h*0.7],[deep,b,0],[x,b,0]]);
+        for (let i = 0; i <= 8; i++) { const y = a + (b-a)*i/8; nets += poly([[x,y,h],[deep,y,h*0.7],[deep,y,0]]); }
+        for (let i = 1; i < 4; i++) nets += poly([[deep,a,h*0.7*i/4],[deep,b,h*0.7*i/4]]);
+      } else {
+        frames += poly([[x,a],[deep,a],[deep,b],[x,b]]);
+        for (let i = 1; i < 8; i++) nets += poly([[x, a+(b-a)*i/8],[deep, a+(b-a)*i/8]]);
+        nets += poly([[x+d*0.9,a],[x+d*0.9,b]]) + poly([[x+d*1.85,a],[x+d*1.85,b]]);
+      }
+    });
+    const zone = rect(58,22,76,46);
+    const arrow = poly([[47,25],[68,13]]) + ' ' + poly([[64.5,12.4],[68,13],[66.2,16]]);
+
+    const roster = [
+      [7,34,1,'gk'],[19,11,2],[17,26,4],[17,42,5],[19,57,3],[31,34,6],[38,18,8],[38,50,7],[47,34,10],[50,25,9],[50,43,11],
+      [62,25,10,'away'],[62,43,9,'away'],[75,34,6,'away'],[75,50,8,'away'],[75,12,7,'away'],[86,16,2,'away'],[87,28,5,'away'],[87,42,4,'away'],[86,55,3,'away'],[99,34,1,'gk2']];
+    const drift = step * 2.2;
+    const size = is25 ? Math.round(W / 36) + (tel ? 5 : 0) : Math.round(s * 4);
+    const sel = this.get('sel', []);
+    const players = roster.map((r, i) => {
+      const kind = r[3] || 'home';
+      const col = {home:'#ef4444', away:'#3b82f6', gk:'#facc15', gk2:'#f97316'}[kind];
+      const dark = {home:'#991b1b', away:'#1d4ed8', gk:'#a16207', gk2:'#c2410c'}[kind];
+      const c = P(r[0] + (kind === 'home' && i ? drift : 0), r[1]);
+      const sz = is25 ? Math.round(size * (0.78 + 0.3 * r[1] / 68)) : size;
+      const tri = kind === 'home' || kind === 'gk';
+      const up = tel && !is25;
+      const clip = tri ? (up ? 'polygon(50% 0,100% 100%,0 100%)' : 'polygon(0 0,100% 50%,0 100%)') : 'circle(50%)';
+      const H = is25 ? Math.round(sz * 0.3) : 0;
+      return {
+        n: r[2], label: 'Zawodnik ' + r[2],
+        box: `position:absolute;left:${Math.round(c[0]-sz/2)}px;top:${Math.round(c[1]-sz/2-H)}px;width:${sz}px;height:${sz+H}px${sel.includes(i) ? ';outline:3px dashed #22d3ee;outline-offset:4px;border-radius:50%' : ''}`,
+        depth: is25 ? `position:absolute;left:0;top:${H}px;width:${sz}px;height:${sz}px;background:${dark};clip-path:${clip}` : 'display:none',
+        face: `position:absolute;left:0;top:0;width:${sz}px;height:${sz}px;background:${col};clip-path:${clip};display:flex;align-items:${tri&&up?'flex-end':'center'};justify-content:${tri&&!up?'flex-start':'center'};padding-left:${tri&&!up?Math.round(sz*0.18):0}px;box-sizing:border-box;font-size:${Math.round(sz*0.4)}px;font-weight:800;color:${kind==='gk'?'#1c1917':'#fff'}`,
+        menu: (e) => {
+          e.preventDefault(); e.stopPropagation();
+          const has = sel.includes(i);
+          if (e.type === 'click' && e.shiftKey) return this.setState({sel: has ? sel.filter((x) => x !== i) : [...sel, i], overlay: 'none', sub: []});
+          this.setState({overlay: 'wheel', kind: has && sel.length > 1 ? 'multi' : 'player', sel: has && sel.length > 1 ? sel : [i], sub: [], fly: null, edit: null, at: [c[0], c[1]], num: r[2]});
+        }
+      };
+    });
+
+    const mk = (kind, label, x, y, style, extra) => { const c = P(x, y); return Object.assign({label, text: '', sz: 0, d: '', fill: 'none', ink: 'none', style: `position:absolute;${style(c)}`,
+      menu: set({overlay: 'wheel', kind, sel: [], sub: [], fly: null, edit: null, at: c, num: 1})}, extra); };
+    const icon = {
+      player:'M12 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7 M5 20a7 7 0 0 1 14 0', ball:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7.5 15.6 10.1 14.2 14.3H9.8L8.4 10.1Z M12 3v4.5M19.9 7.8 15.6 10.1M18.2 18.5 14.2 14.3M5.8 18.5 9.8 14.3M4.1 7.8 8.4 10.1',
+      arrows:'M4 20 20 4M10 4h10v10', zone:'M5.5 5.5h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z', gear:'M12 4.5 18 18H6Z M8.6 13h6.8 M4 20h16', draw:'M4 20h4L20.5 7.5l-4-4L4 16Z M14.5 5.5 18.5 9.5', text:'M5 7V5h14v2M12 5v14M9 19h6', pitch:'M3 5h18v14H3z M12 5v14 M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+      run:'M3 19 13 9 M17 5l2-2 M11 3h8v8', pass:'M3 20 20 3 M9 3h11v11', curve:'M3 20Q3 4 20 5 M14 1l6 4-5 6', dribble:'M3 21c-3-7 10-2 7-9s10-2 10-9 M13 4l7-1 1 7',
+      scale:'M4 10V4h6 M4 4l6 6 M20 14v6h-6 M20 20l-6-6 M13 4q7 1 7 7 M4 13q1 7 7 7', copy:'M8 8h13v13H8z M15 5V3H3v12h2', more:'M3 6h5m4 0h9M3 18h10m4 0h4M8 4h4v4H8zM13 16h4v4h-4z',
+      ellipse:'M12 5.5a9 6.5 0 1 0 0 13a9 6.5 0 1 0 0-13', goal:'M4 19V7h16v12 M8 7v12M16 7v12M4 11h16', mannequin:'M12 2.7a2.3 2.3 0 1 0 0 4.6a2.3 2.3 0 1 0 0-4.6 M8.8 11a3.2 3.2 0 0 1 6.4 0v3.3a3.2 3.2 0 0 1-6.4 0z M12 17.5V20M8.5 20h7', ladder:'M6.5 4v16M17.5 4v16M6.5 8.5h11M6.5 12.5h11M6.5 16.5h11',
+      team:'M4 8h14l-4-4 M20 16H6l4 4', shape:'M7 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M13 13h7v7h-7z', num:'M9 3 7 21 M17 3l-2 18 M4 9h17 M3 15h17', color:'M12 3a9 9 0 1 0 0 18q3 0 2-3t2-3h3q2 0 2-3c0-5-4-9-9-9z M8 10h.01M12 7h.01M16 10h.01', rotate:'M20 12a8 8 0 1 1-3-6 M18 2v5h-5', lock:'M6 11h12v10H6z M9 11V7a3 3 0 0 1 6 0v4', front:'M12 20V9 M6 14l6-6 6 6 M4 4h16', hoop:'M3 12a9 6 0 1 0 18 0a9 6 0 1 0-18 0', hurdle:'M5.5 8h13M5.5 8v12M18.5 8v12', pole:'M12 3v16 M8 20h8', goBack:'M20 12H5M11 5.5 4.5 12l6.5 6.5', order:'M12 3 3 8l9 5 9-5z M3 13l9 5 9-5', up:'M12 19V6 M6 12l6-6 6 6', down:'M12 5v13 M6 12l6 6 6-6', bottom:'M12 4v11 M6 9l6 6 6-6 M4 20h16', eye:'M2 12Q12-1 22 12Q12 25 2 12Z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6', shoot:'M3 18 17 7M6.5 21.5 19.5 11 M13 4.5 21 5l-1.5 8', one:'M9 7l4-3v16 M8 20h9', all:'M4 12l5 5L20 6', left:'M4 6h16M4 11h10M4 16h16M4 21h8', center:'M4 6h16M7 11h10M4 16h16M8 21h8', right:'M4 6h16M10 11h10M4 16h16M12 21h8', justify:'M4 6h16M4 11h16M4 16h16M4 21h16', group:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4 M8 8h5v5H8z M12 12h4v4h-4z', ungroup:'M3 4h8v8H3z M13 12h8v8h-8z',
+      del:'M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7', close:'M5 5l14 14M19 5 5 19'
+    };
+    const fly = this.get('fly', null);
+    const lib = [['Zawodnik','player'],['Piłka','ball'],['Strzałki','arrows'],['Strefy','zone'],['Sprzęt','gear'],['Rysuj','draw'],['Tekst','text'],['Boisko','pitch']];
+    const flyouts = {
+      player: [['Swoi','player'],['Rywale','player']],
+      arrows: [['Podanie','arrows'],['Ruch','arrows','4 4'],['Prowadzenie','dribble'],['Łuk','curve']],
+      zone: [['Strefa','zone'],['Elipsa','ellipse']],
+      gear: [['Pachołek','gear'],['Bramka','goal'],['Manekin','mannequin'],['Drabinka','ladder']]
+    };
+    const library = lib.map(([label, k], i) => ({label, d: icon[k], run: set({fly: flyouts[k] && fly !== k ? k : null, flyAt: i, edit: null, sub: [], overlay: k === 'pitch' ? 'pitch' : 'none'}),
+      style: `height:80px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;${fly===k?'background:#75efd0;color:#092d28':'background:var(--chip)'}`}));
+    const flyItems = (flyouts[fly] || []).map(([label, k, dash]) => ({label, d: icon[k], dash: dash || '', run: set({fly: null})}));
+    const flyStyle = `position:absolute;z-index:25;display:flex;gap:6px;padding:8px;border-radius:22px;background:var(--bar);border:1px solid var(--line);box-shadow:0 10px 30px #0006;${pc ? `left:112px;top:${Math.min(788, 72 + 86 * this.get('flyAt', 0))}px` : `right:${this.get('flyAt', 0) > 3 ? 12 : 'auto'}${this.get('flyAt', 0) > 3 ? 'px' : ''};left:${this.get('flyAt', 0) > 3 ? 'auto' : 12 + 'px'};bottom:262px`}`;
+
+    const fx = [['Ramiona','M12 8.5a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4M3 9.5q3 5 9 5t9-5M12 14.5V21','arms'],['Widzenie','M2.5 12Q12 0 21.5 12 12 24 2.5 12M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6','vis'],['Kształt','M12 4 20 10 17 19 6 18 4 9Z','shape'],['Obszar','M8 8h8v8H8zM3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4','area'],['Dymek','M4 4h16v11h-8l-5 5v-5H4z','bubble'],['Podpis','M3 5h18v14H3zM6.5 15.5h11','cap']];
+    const effects = fx.map(([label, d, k]) => { const on = !!this.get('fx_' + k, k === 'arms'); return {label, d, run: set({['fx_' + k]: !on}), style: `width:62px;height:54px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;${on?'background:#75efd033;color:var(--acc)':''}`}; });
+
+    const steps = Array.from({length: moves}, (_, i) => ({n: i+1, pick: set({step: i}), style: `width:48px;height:54px;border-radius:15px;font-size:16px;${i===step?'background:var(--fg);color:var(--bar)':''}`}));
+
+    // menu radialne: wszystko w kole, także "Więcej"
+    const at = this.state.at || P(47, 34);
+    const onPlayer = overlay === 'wheel', onEmpty = overlay === 'field', path = this.get('sub', []), sub = path[path.length - 1], kind = this.get('kind', 'player');
+    const done = set({overlay: 'none', sub: [], sel: []}), go = (v) => set({sub: [...path, v]});
+    const lock = ['Zablokuj','lock'], order = ['Kolejność','order',go('order')], copy = ['Kopia','copy'], color = ['Kolor','color',set({overlay: 'none', sub: [], edit: 'color'})], number = ['Numer','num',set({overlay: 'none', sub: [], edit: 'num'})];
+    const rings = {
+      player: [['Ruch','run'],['Podanie','pass'],['Prowadź','dribble'],['Łuk','curve'],copy,['Skala','scale'],['Więcej','more',go('more')]],
+      more: [['Drużyna','team'],['Kształt','shape'],number,color,lock,order,['Patrzy','eye',go('look')]],
+      look: [['Za piłką','ball'],['Widzenie','eye'],['Obróć','rotate']],
+      order: [['Na wierzch','front'],['Wyżej','up'],['Niżej','down'],['Pod spód','bottom']],
+      field: [['Swoi','player'],['Rywale','player'],['Piłka','ball'],['Strzałka','arrows',go('arrows')],['Strefa','zone',go('zones')],['Sprzęt','gear',go('gear')],['Więcej','more',go('fieldMore')]],
+      fieldMore: [['Tekst','text'],['Rysuj','draw'],['Druż. 3','player'],['Druż. 4','player'],['Wklej','copy'],['Wszystko','all',set({overlay: 'none', sub: [], sel: roster.map((_, i) => i)})],['Auto nr','num']],
+      arrows: [['Podanie','pass'],['Ruch','run'],['Prowadź','dribble'],['Strzał','shoot'],['Łuk','curve']],
+      zones: [['Prostokąt','zone'],['Elipsa','ellipse']],
+      gear: [['Pachołek','gear'],['Bramka','goal'],['Manekin','mannequin'],['Drabinka','ladder'],['Obręcz','hoop'],['Płotek','hurdle'],['Tyczka','pole']],
+      arrow: [number,['Od 1','one'],['Auto nr','num'],color,copy,lock,order],
+      zone: [['Kształt','shape'],color,copy,lock,order],
+      text: [['Edytuj','draw'],color,['Wyrównaj','left',go('align')],copy,lock,order],
+      align: [['Do lewej','left'],['Środek','center'],['Do prawej','right'],['Justuj','justify']],
+      equipment: [color,['Obróć','rotate'],['Skala','scale'],copy,lock,order],
+      ball: [['Patrzą tu','eye'],copy,lock,order],
+      multi: [['Grupuj','group'],['Rozdziel','ungroup'],copy,['Skala','scale'],lock,['Za piłką','ball']]
+    };
+    const items = rings[sub || (onEmpty ? 'field' : kind)];
+    const cx = Math.max(126, Math.min(W - 126, at[0])), cy = Math.max(126, Math.min(HH - 126, at[1]));
+    const wheel = items.map(([label, k, run], i) => {
+      const a = (i < 4 ? i : i + 1) * Math.PI / 4;
+      return {label, key: String(i+1), d: icon[k], run: run || done,
+        pos: `position:absolute;left:${90 + 86*Math.sin(a)}px;top:${93 - 86*Math.cos(a)}px;width:64px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:13px;border-radius:18px;white-space:nowrap;pointer-events:auto`,
+        dot: `width:40px;height:40px;display:grid;place-items:center;border-radius:20px;box-shadow:inset 0 0 0 1px #ffffff26;${i<4 && !sub?'background:#123e42;color:#69efc4':'background:#22354a'}`};
+    });
+    const wheelStyle = `position:absolute;z-index:30;left:${Math.round(cx-122)}px;top:${Math.round(cy-122)}px;width:244px;height:244px;border-radius:122px;pointer-events:none;color:#f8fafc;background:radial-gradient(circle closest-side,transparent 37px,#92f8d2 38px,#102134fa 39px,#081422fa 98%,#657789 99%,transparent 100%);filter:drop-shadow(0 5px 10px #02061760)`;
+    const shifted = Math.hypot(cx - at[0], cy - at[1]) > 12;
+    const hubText = onEmpty ? 'Dodaj' : kind === 'player' ? 'Nr ' + this.get('num', 1) : ({arrow:'Strzałka',zone:'Strefa',text:'Tekst',equipment:'Sprzęt',ball:'Piłka',multi:'Zaznacz.'})[kind];
+    const hubStyle = `position:absolute;left:84px;top:84px;width:76px;height:76px;border-radius:38px;display:${shifted ? 'grid' : 'none'};place-items:center;background:#0f2036;font-size:13px;font-weight:700`;
+    const isDel = onPlayer && !sub;
+    const trashStyle = `position:absolute;left:100px;top:188px;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;pointer-events:auto;color:#fff;${isDel?'background:#d32b49':'background:#475569'}`;
+    const edit = this.get('edit', null);
+    const num = this.get('num', 10);
+    const editStyle = `position:absolute;z-index:30;left:${Math.round(Math.max(8, Math.min(W - 440, at[0]-200)))}px;max-width:${W-16}px;box-sizing:border-box;flex-wrap:wrap;top:${Math.round(at[1] + 34)}px;display:flex;align-items:center;gap:8px;padding:8px;border-radius:34px;background:#081422fa;color:#f8fafc;box-shadow:0 8px 24px #0008`;
+    const swatches = (edit === 'color' ? ['#ef4444','#3b82f6','#22c55e','#f97316','#facc15','#f8fafc'] : []).map((c, i) => ({n: i+1, style: `width:40px;height:40px;flex:none;border-radius:20px;background:${c};border:2px solid #ffffff55`}));
+
+    const team = this.get('team', 0);
+    const names = ['Swoi','Rywale','Drużyna 3','Drużyna 4'], tc = ['#ef4444','#3b82f6','#22c55e','#f97316'];
+    const teams = names.map((label, i) => ({label, pick: set({team: i}), style: `width:26px;height:26px;border-radius:13px;background:${tc[i]};box-shadow:${i===team?'0 0 0 2px var(--bar),0 0 0 4px '+tc[i]:'none'}`}));
+    const squad = [[1,'Bramkarz'],[71,'Kobelczuk'],[17,'Coulibaly'],[28,'Moskaluk'],[11,'Junior'],[7,'Sokołowski'],[4,'Zawodnik 4'],[5,'Zawodnik 5'],[6,'Zawodnik 6'],[8,'Zawodnik 8'],[9,'Zawodnik 9']];
+    const squadCards = squad.map(([n, who], i) => ({n, who, fill: i ? tc[team] : '#facc15', ink: i ? '#fff' : '#1c1917', badge: `width:30px;height:30px;flex:none;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:${i?tc[team]:'#facc15'};color:${i?'#fff':'#1c1917'}`}));
+    const form = [['4-3-3',[1,4,3,3]],['4-4-2',[1,4,4,2]],['4-2-3-1',[1,4,2,3,1]],['3-5-2',[1,3,5,2]],['3-4-3',[1,3,4,3]],['5-3-2',[1,5,3,2]]];
+    const forms = form.map(([n, rows]) => {
+      let dots = '';
+      rows.forEach((count, r) => { const x = 10 + r * (rows.length === 5 ? 20 : 26); for (let i = 0; i < count; i++) { const y = 3 + 64 * (i+1)/(count+1); dots += `M${x-3.3} ${y}a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0`; } });
+      return {n, dots};
+    });
+    const popOpen = strip;
+    const stripAt = 'bottom:12px';
+    const popStyle = `position:absolute;z-index:22;box-sizing:border-box;left:${pc && !focus ? 112 : 12}px;right:${pc ? 24 : 12}px;height:68px;${stripAt};padding:5px 10px;border-radius:20px;background:var(--bar);border:1px solid var(--line);box-shadow:0 10px 30px #0005;display:flex;align-items:center;gap:12px`;
+    const pill = (on) => `height:54px;padding:0 16px;border-radius:15px;${on?'background:#75efd0;color:#092d28':'background:var(--chip)'}`;
+    // motyw: ciemny na zielonym boisku, jasny i sklejony w trybie do druku
+    const vars = print || light
+      ? `--bar:#ffffff;--line:#cbd5e1;--chip:#eef2f7;--fg:#0f172a;--mut:#64748b;--acc:#0f766e;${print ? '--grp:transparent;--grpl:transparent' : '--grp:#ffffff;--grpl:#cbd5e1'};background:#e8edf4`
+      : '--bar:#0b1425;--line:#ffffff30;--chip:#ffffff12;--fg:#f8fafc;--mut:#94a3b8;--acc:#75efd0;--grp:#0b1425;--grpl:#ffffff38;background:#0d1526';
+    const rootStyle = vars + ';color:var(--fg);width:'+W+'px;height:'+HH+'px;position:relative;overflow:hidden;font-family:Inter,system-ui,sans-serif;font-size:14px;font-weight:600;user-select:none';
+    const dockBack = print ? 'position:absolute;left:0;right:0;bottom:0;height:'+(pad ? 164 : 92)+'px;background:var(--bar);border-top:1px solid var(--line)' : 'display:none';
+    const topBack = print && focus && !tel ? 'position:absolute;left:0;right:0;top:0;height:72px;background:var(--bar);border-bottom:1px solid var(--line)' : 'display:none';
+
+    const eyeOn = 'M2.5 12Q12 0 21.5 12 12 24 2.5 12M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6', eyeOff = eyeOn + 'M4 20 20 4';
+    const hid = this.get('hid', {}), anyHidden = Object.values(hid).some(Boolean);
+    const viewItems = [['Swoi','player','home'],['Rywale','player','away'],['Piłka','ball','ball'],['Strzałki','arrows','arrows'],['Strefy','zone','zones'],['Teksty','text','labels'],['Sprzęt','gear','equipment'],['Rysunki','draw','drawings']].map(([label, k, key]) => ({
+      label, d: icon[k], on: !hid[key], run: set({hid: {...hid, [key]: !hid[key]}}),
+      style: `flex:none;width:92px;height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;${hid[key] ? 'color:var(--mut);text-decoration:line-through;border:1px dashed var(--line)' : 'background:var(--chip)'}`}));
+    const m = is25 ? Wb / 105 : s, bs = Math.round(m * 3), cs = Math.round(m * 3.4);
+    const mid = (sz) => (c) => `left:${Math.round(c[0]-sz/2)}px;top:${Math.round(c[1]-sz/2)}px;width:${sz}px;height:${sz}px;line-height:0`;
+    const z1 = P(58, 22), z2 = P(76, 46), a1 = P(47, 25), a2 = P(68, 13), len = Math.hypot(a2[0]-a1[0], a2[1]-a1[1]), ang = Math.atan2(a2[1]-a1[1], a2[0]-a1[0]);
+    const objs = [
+      !hid.zones && !is25 && mk('zone', 'Strefa', 67, 34, () => `left:${Math.min(z1[0],z2[0])}px;top:${Math.min(z1[1],z2[1])}px;width:${Math.abs(z2[0]-z1[0])}px;height:${Math.abs(z2[1]-z1[1])}px`),
+      !hid.arrows && !is25 && mk('arrow', 'Strzałka', 57.5, 19, (c) => `left:${c[0]-len/2}px;top:${c[1]-14}px;width:${len}px;height:28px;transform:rotate(${ang}rad)`),
+      !hid.labels && mk('text', 'Tekst', 27, 63, (c) => `left:${c[0]-60}px;top:${c[1]-14}px;width:120px;height:28px;font-size:${tel ? 13 : 16}px;color:${print ? '#0f172a' : '#fff'}`, {text: 'Pressing'}),
+      !hid.equipment && mk('equipment', 'Pachołek', 40, 60, mid(cs), {sz: cs, d: 'M12 3 19 19H5Z M3 20h18', fill: '#f97316', ink: '#7c2d12'}),
+      !hid.ball && mk('ball', 'Piłka', 54.5, 29, mid(bs), {sz: bs, d: icon.ball, fill: '#fff', ink: '#0f172a'})
+    ].filter(Boolean);
+    const seg = (on) => `height:40px;padding:0 18px;border-radius:20px;${on?'background:#75efd0;color:#092d28':'background:var(--chip)'}`;
+    return {
+      is2d: !is25, is25, focus, print, multi,
+      field: tel ? [72.4*s/zoom, 112*s/zoom] : [112*s/zoom, 72.4*s/zoom], mid: [(left + right) / 2, (top + bottom) / 2], zoomLabel: Math.round(zoom * 100) + '%', zoomIn: (e) => { e.stopPropagation(); this.zoomAt(1.25, (left + right) / 2, (top + bottom) / 2); }, zoomOut: (e) => { e.stopPropagation(); this.zoomAt(0.8, (left + right) / 2, (top + bottom) / 2); }, zoomReset: set({zoom: 1, pan: [0,0]}),
+      W, HH, box: `0 0 ${W} ${HH}`, pc, objs, newLabel: pc ? '+ Nowa' : '+', segLeft: pc ? 640 : 262,
+      telTop: tel && !focus, telFocus: tel && focus, telBottom: tel, focusBars: focus && !tel, bar25: is25 && !tel,
+      railStyle: pc ? 'position:absolute;left:10px;top:70px;width:92px;display:flex;flex-direction:column;gap:6px;padding:6px;box-sizing:border-box;border-radius:22px;background:var(--bar);border:1px solid var(--line)'
+        : 'position:absolute;left:12px;right:12px;bottom:164px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:6px;border-radius:22px;background:var(--bar);border:1px solid var(--line)',
+      showTop: !focus && !tel, showRail: !focus && !tel && !is25,
+      showTray: overlay === 'tray' && !is25, showBottom: !is25 && !tel && !strip,
+      go2d: set({view: '2d', overlay: 'none'}), go25: set({view: '25d', overlay: 'none'}), saveLabel: multi ? 'Pobierz klatkę' : 'Pobierz grafikę', saveStyle: `height:52px;padding:0 22px;border-radius:26px;${multi?'background:var(--bar);border:1px solid var(--line)':'background:#75efd0;color:#092d28'}`, seg2d: seg(!is25), seg25: seg(is25),
+      togglePrint: set({print: !print}), printBtn: seg(print), printPill: `height:48px;padding:0 18px;border-radius:24px;border:1px solid var(--line);${print?'background:#75efd0;color:#092d28':'background:var(--bar)'}`,
+      toggleFocus: set({focus: !focus, overlay: 'none', at: undefined}),
+      boardBg: 'display:none',
+      grass: rect(-2,-2,107,70), grassFill: print ? '#ffffff' : '#268a37', stripes, stripeOpacity: print ? 0 : 0.06,
+      lines, spots: spot(11) + spot(52.5) + spot(94), line: print ? '#0f172a' : '#ffffffd9',
+      frames, nets, post: print ? '#0f172a' : '#ffffff', net: print ? '#64748b' : '#ffffff80',
+      zone: hid.zones ? '' : zone, arrow: hid.arrows ? '' : arrow, ink: print ? '#0f172a' : '#ffffff', players: players.filter((p, i) => !hid[roster[i][3] === 'away' || roster[i][3] === 'gk2' ? 'away' : 'home']), library, effects, steps,
+      addStep: set({moves: Math.min(5, moves + 1), step: moves}),
+      wheelOpen: (onPlayer || onEmpty) && !is25, wheel, wheelStyle, hubStyle, hubText, trashStyle, trashIcon: sub ? icon.goBack : (onEmpty ? icon.close : icon.del),
+      wheelName: onEmpty ? 'Dodaj na boisko' : 'Menu elementu', centerLabel: sub ? 'Wróć' : (onEmpty ? 'Zamknij' : 'Usuń'), centerRun: sub ? set({sub: path.slice(0, -1)}) : done,
+      editOpen: !!edit && !is25, numOpen: edit === 'num', editStyle, swatches, num, numUp: set({num: Math.min(99, num+1)}), numDown: set({num: Math.max(1, num-1)}),
+      rootStyle, dockBack, topBack, popOpen, popStyle, popTitle: overlay === 'forms' ? 'FORMACJE' : overlay === 'view' ? 'WIDOK' : 'SKŁAD', viewOpen: overlay === 'view', viewItems, eye: anyHidden ? eyeOff : eyeOn, eyeLabel: anyHidden ? 'Ukryte' : 'Widok', openView: set({overlay: 'view', fly: null, edit: null}), showAll: set({hid: {}}), teamName: names[team], squadOpen: overlay === 'squad', formsOpen: overlay === 'forms', teams: overlay === 'view' ? [] : teams, squadCards, forms,
+      flyOpen: !!fly && !is25 && !focus, flyItems, flyStyle,
+      squadBtn: pill(overlay === 'squad'), formsBtn: pill(overlay === 'forms'),
+      pitchOpen: overlay === 'pitch', pitches: ['Całe boisko','Połowa','Pole karne','Czyste tło'],
+      openSquad: set({overlay: overlay === 'squad' ? 'none' : 'squad', fly: null, edit: null}), openForms: set({overlay: overlay === 'forms' ? 'none' : 'forms', fly: null, edit: null}), openTray: set({overlay: overlay === 'tray' ? 'none' : 'tray'}),
+      openPitch: set({overlay: overlay === 'pitch' ? 'none' : 'pitch'}),
+      closeAll: set({overlay: 'none', fly: null, edit: null, sub: [], sel: []}), stop,
+      onField: (e) => {
+        e.preventDefault();
+        const box = e.currentTarget.getBoundingClientRect(), k = box.width / W;
+        const x = (e.clientX - box.left) / k, y = (e.clientY - box.top) / k;
+        if (this.get('view', '2d') === '25d') return;
+        this.setState({overlay: 'field', sub: [], sel: [], fly: null, edit: null, at: [x, y]});
+      }
+    };
+  }
+}
+
+const app=new Component(), root=document.getElementById('r'), source=document.getElementById('t').content;
+let view;
+const look=(path,sc)=>path.trim().split('.').reduce((o,k)=>o&&o[k],sc);
+const fill=(s,sc)=>s.replace(/\{\{([^}]+)\}\}/g,(_,q)=>{const x=look(q,sc);return x===undefined?'':x});
+const hole=(v,sc)=>look(v.slice(2,-2),sc);
+function walk(node,sc,out){
+  if(node.nodeType===3){out.appendChild(document.createTextNode(fill(node.data,sc)));return}
+  if(node.nodeType!==1)return;
+  const t=node.localName;
+  if(t==='sc-if'){if(hole(node.getAttribute('value'),sc))node.childNodes.forEach(c=>walk(c,sc,out));return}
+  if(t==='sc-for'){(hole(node.getAttribute('list'),sc)||[]).forEach(it=>node.childNodes.forEach(c=>walk(c,{...sc,[node.getAttribute('as')]:it},out)));return}
+  const el=document.createElementNS(node.namespaceURI,t);
+  for(const a of node.attributes){
+    if(a.name.startsWith('on')){const fn=hole(a.value,sc);if(fn)el.addEventListener(a.name.slice(2),fn);continue}
+    if(a.name.startsWith('hint'))continue;
+    el.setAttribute(a.name,fill(a.value,sc));
+  }
+  node.childNodes.forEach(c=>walk(c,sc,el));out.appendChild(el);
+}
+function render(){
+  view=app.renderVals();
+  const scroll=root.querySelector('[style*="overflow-x"]')?.scrollLeft;
+  const next=document.createDocumentFragment();
+  source.childNodes.forEach(c=>walk(c,view,next));
+  root.replaceChildren(next);
+  const row=root.querySelector('[style*="overflow-x"]'); if(row&&scroll)row.scrollLeft=scroll;
+document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(app.state[b.dataset.k]??(b.dataset.k==='dev'?'pc':''))));
+}
+function fit(){
+  const k=Math.min(innerWidth/view.W,(innerHeight-document.getElementById('opts').offsetHeight)/view.HH,1.4);
+  root.style.transform='scale('+k+')';const f=document.getElementById('fit');f.style.width=view.W*k+'px';f.style.height=view.HH*k+'px';
+}
+document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{app.setState({[b.dataset.k]:b.dataset.v,overlay:'none',sub:[],sel:[],fly:null,edit:null});fit()}));
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='Escape')return app.setState({overlay:'none',sub:[],fly:null,edit:null});
+  if(view.wheelOpen&&view.wheel[e.key-1])view.wheel[e.key-1].run();
+});
+// kółko i dwa palce przybliżają do kursora, przeciąganie pustego miejsca przesuwa boisko
+const hold=([x,y])=>{const z=app.get('zoom',1),b=view.field;return[Math.max(-(z-1)*b[0]/2,Math.min((z-1)*b[0]/2,x)),Math.max(-(z-1)*b[1]/2,Math.min((z-1)*b[1]/2,y))]};
+const spot=e=>{const b=root.getBoundingClientRect(),k=b.width/view.W;return[(e.clientX-b.left)/k,(e.clientY-b.top)/k]};
+const empty=t=>t===root.firstElementChild||t.closest?.('#r svg')&&!t.closest('button')||t.parentElement===root;
+let drag=null;
+document.getElementById('fit').addEventListener('wheel',e=>{
+  if(view.is25||e.target.closest('[style*="overflow-x"]'))return;
+  e.preventDefault();app.zoomAt(Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*(e.ctrlKey?0.01:0.004)),...spot(e));
+},{passive:false});
+addEventListener('pointerdown',e=>{if(e.button===0&&!view.is25&&empty(e.target))drag={at:spot(e),pan:app.get('pan',[0,0]),moved:false}});
+addEventListener('pointermove',e=>{if(!drag)return;const q=spot(e),dx=q[0]-drag.at[0],dy=q[1]-drag.at[1];if(!drag.moved&&Math.hypot(dx,dy)<4)return;drag.moved=true;app.setState({pan:hold([drag.pan[0]+dx,drag.pan[1]+dy]),overlay:'none',sub:[]})});
+addEventListener('pointerup',()=>{drag=null});
+addEventListener('resize',fit);
+render();fit();
+</script>
+</body>
+</html>

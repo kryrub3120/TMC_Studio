@@ -150,7 +150,7 @@ export function withCurrentStepElements(
 }
 
 /** Enqueue a cloud write so writes reach the database in the order issued. */
-function enqueueCloudWrite<T>(task: () => Promise<T>): Promise<T> {
+export function enqueueCloudWrite<T>(task: () => Promise<T>): Promise<T> {
   const queued = cloudSaveQueue.then(task, task);
   cloudSaveQueue = queued.then(
     () => undefined,
