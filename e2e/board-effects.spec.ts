@@ -92,16 +92,19 @@ test('clouds stand side by side, shapes of the area change and a clicked outline
   // A click on the line of the team's outline, then Delete. Vision cones lie over parts of it.
   await page.getByTestId('motion-vision').click();
   await expect.poll(async () => (await firstStep(page, user)).outline?.length, { timeout: 15_000 }).toBeGreaterThan(1);
-  const players = await boardViewport(page).evaluate(() => {
-    const stage = (window as unknown as { Konva: { stages: import('konva').default.Stage[] } }).Konva.stages[0];
-    const line = stage.findOne('.team-outline') as import('konva').default.Line;
-    const [x1, y1, x2, y2] = line.points();
-    const at = line.getAbsoluteTransform().point({ x: (x1 + x2) / 2, y: (y1 + y2) / 2 });
-    const box = stage.container().getBoundingClientRect();
-    return { x: box.left + at.x, y: box.top + at.y };
-  });
-  await page.mouse.click(players.x, players.y);
-  await expect(page.getByTestId('outline-picked-remove')).toBeVisible();
+  // The inspector of the removed area closes and the pitch moves: aim again until the line is hit.
+  await expect(async () => {
+    const middle = await boardViewport(page).evaluate(() => {
+      const stage = (window as unknown as { Konva: { stages: import('konva').default.Stage[] } }).Konva.stages[0];
+      const line = stage.findOne('.team-outline') as import('konva').default.Line;
+      const [x1, y1, x2, y2] = line.points();
+      const at = line.getAbsoluteTransform().point({ x: (x1 + x2) / 2, y: (y1 + y2) / 2 });
+      const box = stage.container().getBoundingClientRect();
+      return { x: box.left + at.x, y: box.top + at.y };
+    });
+    await page.mouse.click(middle.x, middle.y);
+    await expect(page.getByTestId('outline-picked-remove')).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   const count = await boardViewport(page).getAttribute('data-element-count');
   await page.keyboard.press('Delete');
   await expect.poll(async () => (await firstStep(page, user)).outline ?? null, { timeout: 15_000 }).toBeNull();
