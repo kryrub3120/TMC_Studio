@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Biblioteka, opcja A: pasek na dole</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input{font:inherit}
+a{color:#75efd0}a:hover{color:#f8fafc}
+</style>
+</helmet>
+<div data-root="1" style="{{ root }}">
+
+  <!-- boisko -->
+  <sc-if value="{{ showBoard }}" hint-placeholder-val="{{ true }}">
+    <svg viewBox="0 0 160 100" role="img" aria-label="Otwarty projekt na boisku" style="{{ boardStyle }}">
+      <path d="{{ open.grass }}" fill="#268a37"></path>
+      <path d="{{ open.stripes }}" fill="#ffffff" fill-opacity="0.06"></path>
+      <path d="{{ open.lines }}" fill="none" stroke="#ffffffd9" stroke-width="0.4"></path>
+      <path d="{{ open.arrow }}" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="{{ open.blue }}" fill="#3b82f6" stroke="#ffffff" stroke-width="0.4"></path>
+      <path d="{{ open.red }}" fill="#ef4444" stroke="#ffffff" stroke-width="0.4"></path>
+      <path d="{{ open.ball }}" fill="#ffffff"></path>
+    </svg>
+  </sc-if>
+
+  <!-- opcja B: całe boiska przesuwane w bok -->
+  <sc-if value="{{ showSwipe }}" hint-placeholder-val="{{ false }}">
+    <div onPointerDown="{{ swipeStart }}" onPointerUp="{{ swipeEnd }}" style="{{ swipeBox }}">
+      <sc-for list="{{ slides }}" as="p" hint-placeholder-count="3">
+        <button type="button" aria-label="{{ p.openLabel }}" onClick="{{ p.pick }}" onContextMenu="{{ p.menu }}" style="{{ p.slide }}">
+          <svg viewBox="0 0 160 100" width="100%" aria-hidden="true" style="display:block;border-radius:24px">
+            <path d="{{ p.grass }}" fill="#268a37"></path>
+            <path d="{{ p.stripes }}" fill="#ffffff" fill-opacity="0.06"></path>
+            <path d="{{ p.lines }}" fill="none" stroke="#ffffffd9" stroke-width="0.4"></path>
+            <path d="{{ p.arrow }}" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="{{ p.blue }}" fill="#3b82f6" stroke="#ffffff" stroke-width="0.4"></path>
+            <path d="{{ p.red }}" fill="#ef4444" stroke="#ffffff" stroke-width="0.4"></path>
+            <path d="{{ p.ball }}" fill="#ffffff"></path>
+          </svg>
+        </button>
+      </sc-for>
+    </div>
+    <div style="{{ infoStyle }}">
+      <button type="button" aria-label="Poprzedni projekt" onClick="{{ prev }}" style="width:60px;height:60px;border-radius:30px;background:#0b1425;border:1px solid #ffffff38;display:grid;place-items:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+      <div style="width:330px;text-align:center">
+        <div style="font-size:22px;font-weight:800;white-space:nowrap">{{ now.name }}</div>
+        <div style="margin-top:4px;color:#a8b5c9;font-weight:500">{{ now.meta }} · {{ position }}</div>
+      </div>
+      <button type="button" onClick="{{ openNow }}" style="height:60px;padding:0 34px;border-radius:30px;background:#75efd0;color:#092d28;font-size:17px;font-weight:700">Otwórz</button>
+      <button type="button" aria-label="Opcje projektu" onClick="{{ menuNow }}" style="width:60px;height:60px;border-radius:30px;background:#0b1425;border:1px solid #ffffff38;display:grid;place-items:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"></path></svg></button>
+      <button type="button" aria-label="Następny projekt" onClick="{{ next }}" style="width:60px;height:60px;border-radius:30px;background:#0b1425;border:1px solid #ffffff38;display:grid;place-items:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+    </div>
+  </sc-if>
+
+  <!-- górna belka -->
+  <div style="position:absolute;left:0;top:0;right:0;height:60px;box-sizing:border-box;background:#0b1425;border-bottom:1px solid #ffffff1f;display:flex;align-items:center;gap:10px;padding:0 14px">
+    <span style="font:italic 800 19px Inter,system-ui;letter-spacing:-0.02em;margin-right:6px"><span style="color:#75efd0">TMC</span> STUDIO</span>
+    <span style="height:40px;padding:0 14px;border-radius:12px;background:#ffffff10;display:flex;align-items:center">{{ open.name }}</span>
+    <span style="color:#a8b5c9;font-size:12px">Zapisano</span>
+    <span style="flex:1"></span>
+    <span style="height:44px;padding:0 20px;border-radius:22px;background:#75efd0;color:#092d28;display:flex;align-items:center">Focus</span>
+  </div>
+
+  <!-- ikony po lewej -->
+  <sc-if value="{{ showRail }}" hint-placeholder-val="{{ true }}">
+    <nav aria-label="Narzędzia" style="position:absolute;left:10px;top:70px;width:84px;display:flex;flex-direction:column;gap:5px;padding:5px;box-sizing:border-box;border-radius:20px;background:#0b1425;border:1px solid #ffffff38">
+      <sc-for list="{{ rail }}" as="t" hint-placeholder-count="7">
+        <button type="button" aria-pressed="{{ t.on }}" onClick="{{ t.run }}" style="{{ t.style }}">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"></path></svg>
+          <span>{{ t.label }}</span>
+        </button>
+      </sc-for>
+    </nav>
+  </sc-if>
+
+  <!-- dolny pasek edytora, gdy biblioteka jest zamknięta -->
+  <sc-if value="{{ closed }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;left:104px;right:0;bottom:12px;display:flex;justify-content:center;gap:8px">
+      <div style="display:flex;align-items:center;gap:4px;padding:5px;border-radius:20px;background:#0b1425;border:1px solid #ffffff38">
+        <span style="width:56px;text-align:center;font-size:12px">Cofnij</span>
+        <span style="height:54px;padding:0 16px;border-radius:15px;background:#ffffff14;display:flex;align-items:center">Skład</span>
+        <span style="height:54px;padding:0 16px;border-radius:15px;background:#ffffff14;display:flex;align-items:center">Formacje</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;padding:5px;border-radius:20px;background:#0b1425;border:1px solid #ffffff38">
+        <span style="width:48px;height:54px;border-radius:15px;background:#f8fafc;color:#0b1425;display:grid;place-items:center;font-size:16px">1</span>
+        <span style="height:54px;padding:0 14px;border-radius:15px;background:#ffffff14;display:flex;align-items:center">Ruch +</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- BIBLIOTEKA -->
+  <sc-if value="{{ isOpen }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="Biblioteka projektów" style="{{ libStyle }}">
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <sc-if value="{{ isC }}" hint-placeholder-val="{{ false }}"><span style="font:italic 800 24px Inter,system-ui;margin-right:12px">BIBLIOTEKA</span></sc-if>
+        <sc-for list="{{ chips }}" as="t" hint-placeholder-count="4"><button type="button" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for>
+        <span style="{{ divider }}"></span>
+        <sc-for list="{{ folders }}" as="f" hint-placeholder-count="3">
+          <button type="button" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}" onDragOver="{{ f.over }}" onDrop="{{ f.drop }}" style="{{ f.style }}"><span style="{{ f.dot }}"></span>{{ f.name }}</button>
+        </sc-for>
+        <span style="flex:1"></span>
+        <input aria-label="Szukaj projektu" placeholder="Szukaj…" value="{{ query }}" onChange="{{ onQuery }}" style="{{ searchStyle }}">
+        <sc-if value="{{ showNew }}" hint-placeholder-val="{{ true }}"><button type="button" aria-expanded="{{ newOpen }}" onClick="{{ toggleNew }}" style="height:44px;padding:0 18px;border-radius:14px;background:#75efd0;color:#092d28;font-weight:700;white-space:nowrap">{{ newLabel }}</button></sc-if>
+        <button type="button" aria-label="Zamknij bibliotekę" onClick="{{ close }}" style="width:44px;height:44px;flex-shrink:0;border-radius:22px;background:#ffffff14;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg></button>
+      </div>
+
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="1">
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          <sc-if value="{{ isC }}" hint-placeholder-val="{{ false }}"><span style="font:italic 800 16px/20px Inter,system-ui">{{ r.label }}</span></sc-if>
+          <div style="display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#475569 transparent;padding-bottom:4px">
+            <sc-if value="{{ isC }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ r.create }}" style="width:128px;flex-shrink:0;border-radius:16px;border:2px dashed #75efd080;color:#75efd0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-sizing:border-box"><span style="font-size:34px;line-height:34px;font-weight:400">+</span>{{ r.newLabel }}</button></sc-if>
+            <sc-for list="{{ r.items }}" as="p" hint-placeholder-count="6">
+              <div draggable="true" onDragStart="{{ p.drag }}" onContextMenu="{{ p.menu }}" style="{{ p.card }}">
+                <button type="button" aria-label="{{ p.openLabel }}" onClick="{{ p.open }}" style="display:block;width:100%;text-align:left">
+                  <svg viewBox="0 0 160 100" width="100%" aria-hidden="true" style="display:block">
+                    <path d="{{ p.grass }}" fill="#268a37"></path>
+                    <path d="{{ p.lines }}" fill="none" stroke="#ffffffb3" stroke-width="0.9"></path>
+                    <path d="{{ p.arrow }}" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="{{ p.blue }}" fill="#3b82f6"></path>
+                    <path d="{{ p.red }}" fill="#ef4444"></path>
+                    <path d="{{ p.ball }}" fill="#ffffff"></path>
+                  </svg>
+                  <span style="display:block;box-sizing:border-box;height:46px;padding:6px 10px 0">
+                    <span style="display:block;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.name }}</span>
+                    <span style="display:block;font-size:12px;line-height:16px;font-weight:500;color:#a8b5c9;white-space:nowrap">{{ p.meta }}</span>
+                  </span>
+                </button>
+                <button type="button" aria-label="{{ p.menuLabel }}" onClick="{{ p.menu }}" style="position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:center"><span style="width:32px;height:32px;border-radius:16px;background:#0b1425d9;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"></path></svg></span></button>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+      <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:26px;display:flex;align-items:center;justify-content:center;gap:16px;font-size:16px">Nic tu nie pasuje <button type="button" onClick="{{ clear }}" style="height:44px;padding:0 18px;border-radius:14px;background:#ffffff14">Pokaż wszystko</button></div>
+      </sc-if>
+    </section>
+  </sc-if>
+
+  <!-- menu radialne projektu -->
+  <sc-if value="{{ wheelOpen }}" hint-placeholder-val="{{ false }}">
+    <button type="button" aria-label="Zamknij menu" onClick="{{ closeWheel }}" onContextMenu="{{ closeWheel }}" style="position:absolute;inset:0;width:100%;height:100%;cursor:default;background:#02061766"></button>
+    <sc-if value="{{ showWheel }}" hint-placeholder-val="{{ true }}">
+      <div role="group" aria-label="Opcje projektu" style="{{ wheelStyle }}">
+        <sc-for list="{{ wheel }}" as="w" hint-placeholder-count="6">
+          <button type="button" onClick="{{ w.run }}" style="{{ w.pos }}">
+            <span style="{{ w.dot }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ w.d }}"></path></svg></span>
+            {{ w.label }}
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ renaming }}" hint-placeholder-val="{{ false }}">
+      <div style="{{ renameStyle }}">
+        <input aria-label="Nazwa projektu" value="{{ menuName }}" onChange="{{ rename }}" style="flex:1;min-width:0;height:48px;box-sizing:border-box;border-radius:24px;border:0;background:#f8fafc;color:#0b1425;padding:0 18px;font-size:16px;font-weight:600">
+        <button type="button" onClick="{{ closeWheel }}" style="height:48px;padding:0 20px;border-radius:24px;background:#75efd0;color:#092d28">Gotowe</button>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ undoOpen }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position:absolute;right:16px;top:72px;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:18px;background:#020617;border:1px solid #ffffff38">
+      <span>Usunięto projekt</span>
+      <button type="button" onClick="{{ undo }}" style="height:44px;padding:0 18px;border-radius:14px;background:#75efd0;color:#092d28">Cofnij</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"option":{"editor":"enum","options":["A","B","C"],"default":"A"},"device":{"editor":"enum","options":["web","ipad"],"default":"web"},"wheel":{"editor":"enum","options":["none","main","folder"],"default":"none"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  state = {};
+  get(k, d) { return this.state[k] !== undefined ? this.state[k] : (this.props[k] !== undefined ? this.props[k] : d); }
+
+  // rysunek boiska: k = układ, (ox, oy, s) = miejsce i skala
+  draw(k, ox, oy, s) {
+    const X = (x) => (ox + x * s).toFixed(1), Y = (y) => (oy + y * s).toFixed(1);
+    const dot = (x, y, r) => { const q = r * s; return `M${(ox + x*s - q).toFixed(1)} ${Y(y)}a${q} ${q} 0 1 0 ${2*q} 0a${q} ${q} 0 1 0 ${-2*q} 0`; };
+    const pts = (list, r) => list.map((p) => dot(p[0], p[1], r)).join('');
+    const line = (list) => list.map((p, i) => (i ? 'L' : 'M') + X(p[0]) + ' ' + Y(p[1])).join('');
+    const box = (a, b, c, d) => line([[a,b],[c,b],[c,d],[a,d]]) + 'Z';
+    const shapes = {
+      attack: { r: [[12,50],[38,18],[34,40],[34,60],[38,82],[62,50],[74,30],[74,70],[100,20],[106,50],[100,80]], b: [[148,50],[126,24],[128,42],[128,58],[126,76],[96,36],[96,64]], a: [[74,30],[118,14]] },
+      press: { r: [[60,50],[84,26],[84,50],[84,74],[106,38],[106,62]], b: [[150,50],[128,20],[132,42],[132,58],[128,80],[114,50]], a: [[106,38],[124,28]] },
+      rondo: { r: [[80,16],[114,38],[102,78],[58,78],[46,38]], b: [[72,48],[88,54]], a: [[46,38],[74,20]] },
+      corner: { r: [[8,8],[28,34],[22,56],[34,66],[48,48]], b: [[9,50],[18,36],[32,47],[18,66],[38,56]], a: [[8,8],[18,20],[24,30]] },
+      empty: { r: [], b: [], a: [] }
+    };
+    const g = shapes[k], a = g.a, n = a.length;
+    let arrow = '', stripes = '';
+    if (n) {
+      const e = a[n-1], b = a[n-2], t = Math.atan2(e[1]-b[1], e[0]-b[0]);
+      const wing = (d) => [e[0] - 5*Math.cos(t+d), e[1] - 5*Math.sin(t+d)];
+      arrow = line(a) + line([wing(0.5), e, wing(-0.5)]);
+    }
+    for (let i = 0; i < 10; i += 2) stripes += box(5 + i*15, 0, 20 + i*15, 100);
+    return {
+      grass: box(0, 0, 160, 100), stripes,
+      lines: box(5,5,155,95) + line([[80,5],[80,95]]) + dot(80,50,12) + line([[5,26],[28,26],[28,74],[5,74]]) + line([[155,26],[132,26],[132,74],[155,74]]) + line([[5,38],[13,38],[13,62],[5,62]]) + line([[155,38],[147,38],[147,62],[155,62]]) + line([[5,44],[1.5,44],[1.5,56],[5,56]]) + line([[155,44],[158.5,44],[158.5,56],[155,56]]),
+      red: pts(g.r, 3.8), blue: pts(g.b, 3.8), ball: n ? dot(a[0][0] + 5, a[0][1] + 5, 1.6) : '', arrow
+    };
+  }
+  thumb(p) {
+    if (p.type !== 's') return this.draw(p.k, 0, 0, 1);
+    const out = { grass: '', stripes: '', lines: '', red: '', blue: '', ball: '', arrow: '' };
+    [['rondo',2,1],['press',82,1],['attack',2,51],['corner',82,51]].forEach(([k, x, y]) => {
+      const d = this.draw(k, x, y, 0.475);
+      Object.keys(out).forEach((key) => { out[key] += d[key]; });
+    });
+    return out;
+  }
+
+  renderVals() {
+    const ipad = this.get('device', 'web') === 'ipad', opt = this.get('option', 'A');
+    const isA = opt === 'A', isB = opt === 'B', isC = opt === 'C';
+    const W = ipad ? 1180 : 1440, H = ipad ? 820 : 900;
+    const isOpen = !this.get('closed', false), wheelKind = this.get('wheel', 'none');
+    const set = (o) => () => this.setState(o);
+    const base = [
+      [1, 'Wyjście spod pressingu', 'g', 'attack', 'Atak', 'dziś'], [2, 'Rondo 5 na 2', 'e', 'rondo', 'Atak', 'dziś'],
+      [3, 'Trening wtorek', 's', 'rondo', '', 'wczoraj'], [4, 'Rożny, krótki słupek', 'g', 'corner', 'Stałe', 'wczoraj'],
+      [5, 'Pressing po stracie', 'e', 'press', 'Obrona', '21 gru'], [6, 'Atak skrzydłem', 'g', 'attack', 'Atak', '20 gru'],
+      [7, 'Trening czwartek', 's', 'attack', '', '18 gru'], [8, 'Wysoki pressing', 'g', 'press', 'Obrona', '17 gru'],
+      [9, 'Rondo z przejściem', 'e', 'rondo', 'Atak', '16 gru'], [10, 'Rożny, długi słupek', 'g', 'corner', 'Stałe', '15 gru']
+    ].map(([id, name, type, k, f, when]) => ({ id, name, type, k, f, when, fav: id === 1 || id === 4 }));
+    const all = this.state.items || base;
+    const patch = (id, o) => this.setState({ items: all.map((p) => p.id === id ? { ...p, ...o } : p) });
+    const folderDefs = [['Atak', '#ef4444'], ['Obrona', '#60a5fa'], ['Stałe', '#fbbf24']];
+    const type = isC ? 'all' : this.get('type', 'all'), folder = this.get('folder', ''), query = this.get('query', '');
+    const q = query.trim().toLowerCase();
+    const found = all.filter((p) => (type === 'all' || p.type === type) && (!folder || p.f === folder) && (!q || p.name.toLowerCase().includes(q)));
+    const shown = [...found.filter((p) => p.fav), ...found.filter((p) => !p.fav)];
+    const openId = this.get('openId', 1);
+    const typeName = { g: 'Grafika', e: 'Ćwiczenie', s: 'Konspekt' };
+
+    const place = (e) => {
+      const r = e.currentTarget.closest('[data-root]').getBoundingClientRect(), k = r.width / W;
+      const bound = (v, max) => Math.max(150, Math.min(max - 150, v));
+      return [bound((e.clientX - r.left) / k, W), bound((e.clientY - r.top) / k, H)];
+    };
+    const menuFor = (id) => (e) => { e.preventDefault(); e.stopPropagation(); this.setState({ wheel: 'main', menuId: id, at: place(e) }); };
+    const choose = (id) => ({ openId: id, wheel: 'none', closed: !isA });
+    const cardW = isC ? (ipad ? 190 : 236) : (ipad ? 168 : 180);
+    const decorate = (p) => ({
+      ...p, ...this.thumb(p),
+      meta: (p.fav ? '★ ' : '') + typeName[p.type] + ' · ' + (p.id === openId ? 'otwarte' : p.when),
+      openLabel: 'Otwórz: ' + p.name, menuLabel: 'Opcje: ' + p.name,
+      open: set(choose(p.id)), menu: menuFor(p.id),
+      drag: (e) => { this.dragId = p.id; if (e.dataTransfer) e.dataTransfer.setData('text/plain', String(p.id)); },
+      card: `position:relative;flex-shrink:0;width:${cardW}px;border-radius:16px;overflow:hidden;background:#17243a;outline:3px solid ${p.id === openId ? '#75efd0' : 'transparent'};outline-offset:-3px`
+    });
+    const create = (t) => () => {
+      const id = Math.max(0, ...all.map((p) => p.id)) + 1;
+      const p = { id, name: { g: 'Nowa grafika', e: 'Nowe ćwiczenie', s: 'Nowy konspekt' }[t], type: t, k: 'empty', f: folder, when: 'teraz' };
+      this.setState({ items: [p, ...all], openId: id, newOpen: false, type: 'all', query: '', closed: true });
+    };
+    const rows = !shown.length || isB ? [] : isA ? [{ label: '', items: shown.map(decorate) }]
+      : [['g', 'GRAFIKI', 'Grafika'], ['e', 'ĆWICZENIA', 'Ćwiczenie'], ['s', 'KONSPEKTY', 'Konspekt']].map(([t, label, newLabel]) => ({ label, newLabel, create: create(t), items: shown.filter((p) => p.type === t).map(decorate) }));
+
+    const icon = {
+      lib: 'M4 5.5A1.5 1.5 0 0 1 5.5 4H10v16H5.5A1.5 1.5 0 0 1 4 18.5zM10 4h4.5A1.5 1.5 0 0 1 16 5.5v13a1.5 1.5 0 0 1-1.5 1.5H10M18 6.5l2 .5-2.5 11.5-2-.5',
+      add: 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 8.5v7M8.5 12h7',
+      squad: 'M6.5 8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M4.5 19a4.5 4.5 0 0 1 9 0M14.5 9.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15.5 14.2a4 4 0 0 1 4 4.3',
+      ex: 'M7 4h10a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 8h6M9 12h6M9 16h3',
+      ses: 'M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3.5v4M16 3.5v4M8 14h2M12 14h2',
+      pitch: 'M3 4.5h18v15H3zM12 4.5v15M9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M3 9h3v6H3M21 9h-3v6h3',
+      lay: 'M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4',
+      go: 'M5 12h14M13 6l6 6-6 6', name: 'M4 20l4-1L20 7l-3-3L5 16z', folder: 'M3 7V5h6l2 2h10v12H3z', copy: 'M8 8h13v13H8zM15 5V3H3v12h2',
+      star: 'M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3-5.6-3.1-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z', del: 'M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7', back: 'M19 12H5M11 6l-6 6 6 6', none: 'M5 5l14 14M19 5 5 19'
+    };
+    const railH = ipad ? 74 : 80;
+    const rail = [['Biblioteka','lib'],['Dodaj','add'],['Skład','squad'],['Ćwiczenie','ex'],['Konspekt','ses'],['Boisko','pitch'],['Warstwy','lay']].map(([label, k]) => {
+      const on = k === 'lib' && isOpen;
+      return { label, d: icon[k], on, run: k === 'lib' ? set({ closed: isOpen, wheel: 'none' }) : () => {},
+        style: `height:${railH}px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12px;${on ? 'background:#75efd0;color:#092d28' : ''}` };
+    });
+
+    // pasek: rodzaje albo trzy rzeczy do utworzenia, zawsze poziomo
+    const newOpen = !!this.get('newOpen', false), pad = ipad ? 11 : 16;
+    const chipCss = (bg) => `height:44px;padding:0 ${pad}px;border-radius:14px;white-space:nowrap;${bg}`;
+    const chips = isC ? [] : newOpen
+      ? [['g', '+ Grafika'], ['e', '+ Ćwiczenie'], ['s', '+ Konspekt']].map(([k, label]) => ({ label, on: false, pick: create(k), style: chipCss('background:#75efd0;color:#092d28') }))
+      : [['all', 'Wszystko'], ['g', 'Grafika'], ['e', 'Ćwiczenia'], ['s', 'Konspekty']].map(([k, label]) => ({ label, on: type === k, pick: set({ type: k, at0: 0, slide: 0 }), style: chipCss(type === k ? 'background:#f8fafc;color:#0b1425' : 'background:#ffffff10') }));
+    const dotCss = (c) => `width:10px;height:10px;border-radius:3px;background:${c}`;
+    const folders = folderDefs.map(([name, c]) => ({
+      name, on: folder === name, dot: dotCss(c),
+      style: `height:44px;padding:0 ${ipad ? 10 : 14}px;border-radius:14px;display:flex;align-items:center;gap:7px;${folder === name ? 'background:#75efd033;box-shadow:inset 0 0 0 2px #75efd0' : 'background:#ffffff10'}`,
+      pick: set({ folder: folder === name ? '' : name, slide: 0 }), over: (e) => e.preventDefault(),
+      drop: (e) => { e.preventDefault(); if (this.dragId) patch(this.dragId, { f: name }); }
+    }));
+
+    // opcja B: przesuwanie całych boisk
+    const n = shown.length, idx = Math.min(this.get('slide', 1), Math.max(0, n - 1));
+    const go = (d) => this.setState({ slide: Math.max(0, Math.min(n - 1, idx + d)) });
+    const bw = ipad ? 780 : 940, bh = bw / 1.6, side = bw / 2 + bw * 0.4 + 28;
+    const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const areaL = 104, areaW = W - areaL;
+    const slides = shown.map((p, i) => {
+      const d = i - idx;
+      return { ...decorate(p), pick: () => { if (this.moved) { this.moved = false; return; } if (d) this.setState({ slide: i }); else this.setState(choose(p.id)); },
+        slide: `position:absolute;left:${Math.round(areaW/2 - bw/2)}px;top:0;width:${bw}px;height:${Math.round(bh)}px;transform:translateX(${Math.round(d ? Math.sign(d) * (side + (Math.abs(d) - 1) * (bw * 0.8 + 28)) : 0)}px) scale(${d ? 0.8 : 1});opacity:${d ? 0.55 : 1};${calm ? '' : 'transition:transform .28s ease-out,opacity .28s;'}touch-action:pan-y` };
+    });
+    const now = shown[idx] ? decorate(shown[idx]) : { name: '', meta: '' };
+
+    // menu radialne: opcje projektu, a po „Folder” foldery w tym samym kole
+    const menuId = this.get('menuId', 4), current = all.find((p) => p.id === menuId) || all[0];
+    const at = this.state.at || (ipad ? [386, 660] : [420, 740]);
+    const items = wheelKind === 'folder'
+      ? [...folderDefs.map(([f]) => [f, 'folder', () => { patch(current.id, { f }); this.setState({ wheel: 'none' }); }, current && current.f === f]),
+         ['Bez folderu', 'none', () => { patch(current.id, { f: '' }); this.setState({ wheel: 'none' }); }, current && !current.f], ['Wróć', 'back', set({ wheel: 'main' })]]
+      : [['Otwórz', 'go', () => this.setState(choose(current.id)), true], ['Nazwa', 'name', set({ wheel: 'name' })], ['Folder', 'folder', set({ wheel: 'folder' })],
+         ['Usuń', 'del', () => this.setState({ before: all, items: all.filter((p) => p.id !== current.id), wheel: 'none', slide: 0 })],
+         ['Kopia', 'copy', () => this.setState({ items: [{ ...current, id: Math.max(...all.map((p) => p.id)) + 1, name: current.name + ' (kopia)', fav: false, when: 'teraz' }, ...all], wheel: 'none' })],
+         [current && current.fav ? 'Odepnij' : 'Ulubione', 'star', () => { patch(current.id, { fav: !current.fav }); this.setState({ wheel: 'none' }); }]];
+    const wheel = items.map(([label, k, run, on], i) => {
+      const a = i * 2 * Math.PI / items.length;
+      return { label, d: icon[k], run,
+        pos: `position:absolute;left:${Math.round(98 + 94*Math.sin(a))}px;top:${Math.round(104 - 94*Math.cos(a))}px;width:80px;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;line-height:16px;white-space:nowrap`,
+        dot: `width:46px;height:46px;display:grid;place-items:center;border-radius:23px;box-shadow:inset 0 0 0 1px #ffffff26;${k === 'del' ? 'background:#d32b49;color:#fff' : on ? 'background:#75efd0;color:#092d28' : 'background:#123e42;color:#75efd0'}` };
+    });
+
+    const open = all.find((p) => p.id === openId) || all[0] || base[0];
+    const stripH = isOpen && isA ? (ipad ? 252 : 260) : 78;
+    const availW = W - 104 - 20, availH = H - 60 - stripH - 32;
+    const w = Math.min(availW, availH * 1.6), h = w / 1.6;
+    return {
+      root: `width:${W}px;height:${H}px;position:relative;overflow:hidden;background:#0d1526;color:#f8fafc;font-family:Inter,system-ui,sans-serif;font-size:14px;font-weight:600;user-select:none`,
+      showBoard: !isOpen || isA, open: { ...this.thumb(open), name: open.name },
+      boardStyle: `position:absolute;left:${Math.round(104 + (availW - w) / 2)}px;top:${Math.round(74 + (availH - h) / 2)}px;width:${Math.round(w)}px;height:${Math.round(h)}px;border-radius:12px`,
+      rail, showRail: !(isC && isOpen), closed: !isOpen, isOpen, isC, close: set({ closed: true, wheel: 'none' }),
+      libStyle: 'position:absolute;box-sizing:border-box;display:flex;flex-direction:column;' + (isA
+        ? `left:104px;right:10px;bottom:10px;height:${stripH - 18}px;gap:10px;padding:10px;border-radius:22px;background:#0b1425;border:1px solid #ffffff38`
+        : isB ? 'left:104px;right:10px;top:70px;padding:8px;border-radius:22px;background:#0b1425;border:1px solid #ffffff38'
+        : `left:10px;right:10px;top:70px;bottom:10px;gap:${ipad ? 10 : 14}px;padding:14px 16px;border-radius:24px;background:#0b1425;border:1px solid #ffffff38`),
+      chips, folders, divider: isC ? 'display:none' : 'width:1px;height:28px;background:#ffffff2e;margin:0 2px',
+      query, onQuery: (e) => this.setState({ query: e.target.value, slide: 0 }), clear: set({ query: '', type: 'all', folder: '' }),
+      searchStyle: `width:${ipad ? 120 : 210}px;flex-shrink:1;min-width:0;height:44px;box-sizing:border-box;border-radius:14px;border:1px solid #ffffff2e;background:#ffffff0d;color:#f8fafc;padding:0 14px;font-size:16px;font-weight:500`,
+      showNew: !isC, newOpen, newLabel: newOpen ? 'Anuluj' : '+ Nowe', toggleNew: set({ newOpen: !newOpen }),
+      rows, empty: !shown.length,
+      showSwipe: isOpen && isB && !!n, slides, now, position: `${idx + 1} z ${n}`,
+      swipeBox: `position:absolute;left:${areaL}px;width:${areaW}px;top:${ipad ? 150 : 146}px;height:${Math.round(bh)}px`,
+      infoStyle: `position:absolute;left:${areaL}px;width:${areaW}px;top:${Math.round((ipad ? 150 : 146) + bh + (ipad ? 30 : 24))}px;display:flex;align-items:center;justify-content:center;gap:16px`,
+      prev: () => go(-1), next: () => go(1), openNow: () => this.setState(choose(shown[idx].id)), menuNow: shown[idx] ? menuFor(shown[idx].id) : () => {},
+      swipeStart: (e) => { this.x0 = e.clientX; this.moved = false; },
+      swipeEnd: (e) => { const d = e.clientX - this.x0; if (Math.abs(d) > 30) { this.moved = true; go(d < 0 ? 1 : -1); } },
+      wheelOpen: wheelKind !== 'none' && !!current, showWheel: wheelKind === 'main' || wheelKind === 'folder', renaming: wheelKind === 'name',
+      wheel, wheelStyle: `position:absolute;left:${Math.round(at[0] - 138)}px;top:${Math.round(at[1] - 138)}px;width:276px;height:276px;border-radius:138px;background:radial-gradient(circle closest-side,transparent 43px,#92f8d2 44px,#102134 45px,#081422 98%,#657789 99%,transparent 100%)`,
+      renameStyle: `position:absolute;left:${Math.round(Math.max(116, Math.min(W - 440, at[0] - 210)))}px;top:${Math.round(at[1] - 32)}px;width:420px;box-sizing:border-box;padding:8px;border-radius:32px;background:#081422;border:1px solid #92f8d2;display:flex;gap:8px`,
+      menuName: current ? current.name : '', rename: (e) => patch(current.id, { name: e.target.value }),
+      closeWheel: (e) => { e.preventDefault(); this.setState({ wheel: 'none' }); },
+      undoOpen: !!this.state.before, undo: () => this.setState({ items: this.state.before, before: null })
+    };
+  }
+}
+</script>
+</body>
+</html>
