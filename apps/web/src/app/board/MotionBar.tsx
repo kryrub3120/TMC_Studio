@@ -220,6 +220,8 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
             onDragOver={(e) => {
               if (dragged === null) return;
               e.preventDefault();
+              // The board takes dropped shirts; a dragged step is not one of them.
+              e.stopPropagation();
               setOver(i);
             }}
             onDrop={(e) => {
@@ -247,7 +249,7 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
       <div className="coach-moves">
         <button type="button" data-testid="motion-remove" disabled={steps.length < 2} aria-label={`− ${t('motionBar.add')}`}
           onClick={stopAnd(() => confirmRemoveMove(index, t))}><b aria-hidden="true">−</b></button>
-        <button type="button" data-testid="motion-add" onClick={stopAnd(board.addStep)}>
+        <button type="button" data-testid="motion-add" data-tip={t('bottomSteps.add')} data-tip-keys="add-step" onClick={stopAnd(board.addStep)}>
           {t('motionBar.add')} <b aria-hidden="true">+</b>
         </button>
       </div>

@@ -11,7 +11,7 @@ async function openFocus(page: Page, user: string, size = { width: 1194, height:
   await page.setViewportSize(size);
   await useCloudUser(page, user);
   await openBoard(page);
-  if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
+  if (await page.getByTestId('touch-exit-focus').isHidden()) await page.keyboard.press('f');
   await expect(page.getByTestId('focus-motion')).toBeVisible();
 }
 

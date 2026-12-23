@@ -18,7 +18,7 @@ test('the squad strip takes the bottom bar’s place without resizing the board'
 
   await page.getByTestId('rail-squad').click();
   await expect(strip).toBeVisible();
-  await expect(page.getByTestId('step-chip-0')).toBeHidden();
+  await expect(page.getByTestId('motion-step-0')).toBeHidden();
   await page.getByTestId('strip-paste').click();
   await page.getByTestId('strip-bulk').fill('1 Nowak BR\n71 Kobelczuk\nJunior 11');
   await page.getByTestId('strip-bulk-add').click();
@@ -56,7 +56,7 @@ test('the squad strip takes the bottom bar’s place without resizing the board'
 
   await page.getByTestId('strip-close').click();
   await expect(strip).toBeHidden();
-  await expect(page.getByTestId('step-chip-0')).toBeVisible();
+  await expect(page.getByTestId('motion-step-0')).toBeVisible();
 });
 
 test('print mode keeps the rail, and the strip works there without resizing the board', async ({ page }) => {

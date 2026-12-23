@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Zmienione (nowy układ edytora: wspólny dolny pasek)
+
+- Od tabletu w górę edytor ma ten sam dolny pasek co Focus: cofnij, skład i formacje, numerowane kroki, efekty, zoom i Widok. Pasek leży pod boiskiem, stopka z linkami zostaje.
+- Przycisk odtwarzania puszcza animację na płaskim boisku (2,5D ma swój przełącznik). Powielanie kroku, pętla, czas i tempo są pod „⋯” przy krokach; kroki przestawia się przeciąganiem i `Alt+←/→`.
+- Telefon i samouczek zostają na starym pasku. Zmiana wysokości paska zniknęła, zwijanie zostało.
+
 ### Zmienione (nowy układ edytora: menu kołowe)
 
 - Prawy przycisk myszy otwiera to samo koło co dotyk, dla każdego elementu i pustego boiska, także w druku; pionowe menu zniknęło.

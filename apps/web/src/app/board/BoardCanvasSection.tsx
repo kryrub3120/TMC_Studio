@@ -719,8 +719,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const origin = mouseWheel
     ? centred ?? clicked
     : menuPlayer?.position ?? (held ? centred ?? heldAt : typeof touchTarget === 'object' ? touchTarget : undefined);
-  /** The wheel of a tapped spot needs the room of the bars. */
-  const focusBars = !!mouseWheel || !origin || !!wheelTarget;
+  /** In Focus the wheel of a tapped spot needs the room of the bars; under the board they are out of its way. */
+  const focusBars = !focusMode || !!mouseWheel || !origin || !!wheelTarget;
   const closeWheel = () => {
     setTouchTarget(undefined);
     onMenuClose();

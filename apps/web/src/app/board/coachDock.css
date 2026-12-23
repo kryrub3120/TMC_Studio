@@ -206,3 +206,25 @@
   .coach-bottom .coach-group .coach-tile { min-width: 46px; padding-inline: 3px; }
 }
 @media (min-width: 1100px) and (max-width: 1320px) { .coach-bottom.docked .coach-steps { max-width: 188px; } }
+/* The bar under the board is as low as it can be: every pixel is pitch. */
+.coach-bottom.docked { padding-block: 2px; min-height: 52px; }
+.coach-bottom.docked .coach-group { min-height: 48px; padding-block: 2px; border-radius: 16px; }
+.coach-bottom.docked .coach-group button { min-height: 42px; }
+.coach-bottom.docked .coach-zoom .coach-tools button { min-height: 36px; }
+@media (pointer: coarse) { .coach-bottom.docked .coach-group button, .coach-bottom.docked .coach-zoom .coach-tools button { min-height: 44px; } }
+/* A lying iPad with the longest labels: still one row in Focus, with the step menu. */
+@media (min-width: 1100px) and (max-width: 1320px) {
+  .coach-bottom .coach-group button:not(.coach-neighbor) { padding-inline: 5px; }
+  .coach-bottom .coach-moves button { gap: 3px; }
+}
+/* The narrowest split view. */
+@media (max-width: 360px) {
+  .coach-bottom .coach-group { gap: 2px; padding-inline: 3px; }
+  .coach-bottom .coach-group button { min-width: 44px; padding-inline: 4px; }
+}
+@media (min-width: 1100px) and (max-width: 1170px) {
+  .coach-bottom { gap: 3px; }
+  .coach-bottom .coach-group { gap: 1px; padding-inline: 2px; }
+  .coach-bottom .coach-group button:not(.coach-neighbor) { min-width: 44px; padding-inline: 3px; }
+  .coach-bottom .coach-group .coach-tile { min-width: 44px; padding-inline: 1px; }
+}
