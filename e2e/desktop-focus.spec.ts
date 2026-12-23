@@ -167,3 +167,17 @@ test('board settings, view switches and text are available', async ({ page }) =>
     await expect(toggle).toHaveAttribute('aria-pressed', String(previous !== 'true'));
   }
 });
+
+test('the session bar takes its date from the settings', async ({ page }) => {
+  await page.getByTestId('topbar-user-button').click();
+  await page.getByTestId('settings-section-trening').click();
+  await page.getByRole('radio', { name: 'Pojutrze' }).click();
+  await page.keyboard.press('Escape');
+  await page.getByTestId('rail-session').click();
+  const expected = await page.evaluate(() => {
+    const date = new Date();
+    date.setDate(date.getDate() + 2);
+    return date.toLocaleDateString('pl', { weekday: 'short', day: 'numeric', month: 'numeric' });
+  });
+  await expect(page.getByTestId('plan-date')).toContainText(expected);
+});

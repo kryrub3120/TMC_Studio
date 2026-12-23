@@ -27,6 +27,8 @@ export interface BoardPageProps {
   onCloseProjectsDrawer: () => void;
   /** Project strip shown under the pitch; replaces the bench and playback bar. */
   library?: ReactNode;
+  /** Whether the account and settings panel is open. */
+  settingsOpen?: boolean;
   onCloseSettingsModal: () => void;
   onOpenAuthModal: () => void;
   onOpenSettingsModal: (tab?: SettingsTab) => void;

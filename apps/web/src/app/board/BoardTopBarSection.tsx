@@ -46,13 +46,9 @@ export interface BoardTopBarSectionProps {
   onNewAnimation?: () => void;
   onToggleInspector: () => void;
   onOpenAccount: () => void;
-  onUpgrade: () => void;
-  onLogout?: () => void;
-  onOpenSettings: () => void;
-  /** DEV-ONLY: see useAuthStore.devLogin */
-  onDevLogin?: (tier: 'guest' | 'free' | 'pro' | 'team') => void;
-  /** DEV-ONLY: see useAuthStore.devClearData */
-  onClearDevData?: () => void;
+  onSignIn: () => void;
+  avatarUrl?: string;
+  accountOpen?: boolean;
 }
 
 export function BoardTopBarSection(props: BoardTopBarSectionProps) {
@@ -86,11 +82,9 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
     onNewAnimation,
     onToggleInspector,
     onOpenAccount,
-    onUpgrade,
-    onLogout,
-    onOpenSettings,
-    onDevLogin,
-    onClearDevData,
+    onSignIn,
+    avatarUrl,
+    accountOpen,
   } = props;
 
   if (focusMode) return null;
@@ -128,12 +122,9 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
       onNewAnimation={onNewAnimation}
       onToggleInspector={onToggleInspector}
       onOpenAccount={onOpenAccount}
-      onUpgrade={onUpgrade}
-      onLogout={onLogout}
-      onOpenSettings={onOpenSettings}
-      onOpenSquadSettingsFromAccount={onOpenSquadSettings}
-      onDevLogin={onDevLogin}
-      onClearDevData={onClearDevData}
+      onSignIn={onSignIn}
+      avatarUrl={avatarUrl}
+      accountOpen={accountOpen}
     />
   );
 }
