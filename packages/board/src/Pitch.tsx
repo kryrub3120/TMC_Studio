@@ -28,8 +28,26 @@ function renderGoalOverlay(params: {
   centerY: number;
   goalMouthWidth: number;
   lineColor: string;
+  /** A plain box, for black lines on white paper where depth and net only clutter. */
+  plain?: boolean;
 }): JSX.Element {
-  const { orientation, side, centerX, centerY, goalMouthWidth, lineColor } = params;
+  const { orientation, side, centerX, centerY, goalMouthWidth, lineColor, plain } = params;
+  if (plain) {
+    const half = goalMouthWidth / 2;
+    const out = (side === 'left' || side === 'top' ? -1 : 1) * Math.max(10, goalMouthWidth * 0.15);
+    return (
+      <Group x={centerX} y={centerY} listening={false}>
+        <Line
+          name="goal-box"
+          points={orientation === 'landscape' ? [0, -half, out, -half, out, half, 0, half] : [-half, 0, -half, out, half, out, half, 0]}
+          stroke={lineColor}
+          strokeWidth={2}
+          lineJoin="round"
+          listening={false}
+        />
+      </Group>
+    );
+  }
   
   // Geometry constants
   const depth = Math.max(10, goalMouthWidth * 0.15);
@@ -517,7 +535,7 @@ function renderPitchMarkings(
   isPlainView: boolean,
   lines: PitchLineSettings,
   lineColor: string,
-  opts: { isHalfPitch?: boolean; showLeftGoalOnly?: boolean; showRightGoalOnly?: boolean } = {},
+  opts: { isHalfPitch?: boolean; showLeftGoalOnly?: boolean; showRightGoalOnly?: boolean; plainGoals?: boolean } = {},
 ): JSX.Element {
   const lineWidth = 2;
   const cornerRadius = 8;
@@ -864,6 +882,7 @@ function renderPitchMarkings(
               centerY: 0,
               goalMouthWidth,
               lineColor,
+              plain: opts.plainGoals,
             })}
 
             {/* BOTTOM goal */}
@@ -874,6 +893,7 @@ function renderPitchMarkings(
               centerY: height,
               goalMouthWidth,
               lineColor,
+              plain: opts.plainGoals,
             })}
           </>
         ) : (
@@ -887,6 +907,7 @@ function renderPitchMarkings(
               centerY: height / 2,
               goalMouthWidth,
               lineColor,
+              plain: opts.plainGoals,
             })}
 
             {/* RIGHT goal */}
@@ -897,6 +918,7 @@ function renderPitchMarkings(
               centerY: height / 2,
               goalMouthWidth,
               lineColor,
+              plain: opts.plainGoals,
             })}
           </>
         )
@@ -1029,7 +1051,7 @@ export const Pitch: React.FC<PitchProps> = ({ config, pitchSettings, gridVisible
       })}
 
       {/* Full-pitch markings (hidden for region views) */}
-      {!regionKind && renderPitchMarkings(width, height, isPortrait, isPlainView, lines, lineColor, { isHalfPitch, showLeftGoalOnly, showRightGoalOnly })}
+      {!regionKind && renderPitchMarkings(width, height, isPortrait, isPlainView, lines, lineColor, { isHalfPitch, showLeftGoalOnly, showRightGoalOnly, plainGoals: grassColor.toLowerCase() === '#ffffff' })}
 
       {/* Region views: half pitch / penalty area */}
       {regionKind && (

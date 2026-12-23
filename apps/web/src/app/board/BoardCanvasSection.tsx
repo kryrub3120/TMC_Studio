@@ -11,6 +11,7 @@
  * - Fit = reset pan so pitch centered, zoom=1
  */
 
+import { shownPitch } from '../../utils/printView';
 import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRefObject } from 'react';
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, hasSetDirection, isBallElement, isPlayerElement } from '@tmc/core';
@@ -498,7 +499,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   // ─── Mobile: pinch zoom + two-finger pan (via hook) ────────────────
   const canStartHistoryTap = useCallback((touch: Touch) => {
     const stage = stageRef.current;
-    if (!stage || isPlaying || isPrintMode || (activeTool && activeTool !== 'select')) return false;
+    if (!stage || isPlaying || (activeTool && activeTool !== 'select')) return false;
     if (!(touch.target as Element).closest('.konvajs-content')) return false;
     const rect = stage.container().getBoundingClientRect();
     const x = touch.clientX - rect.left;
@@ -511,7 +512,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       node = node.getParent();
     }
     return true;
-  }, [stageRef, isPlaying, isPrintMode, activeTool, panOffset, canvasWidth, canvasHeight, effectiveZoom]);
+  }, [stageRef, isPlaying, activeTool, panOffset, canvasWidth, canvasHeight, effectiveZoom]);
 
   useTouchGestures({
     canStartHistoryTap,
@@ -632,6 +633,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         ? 'cursor-grab'
         : toolCursor;
 
+  const boardPitch = useMemo(() => shownPitch(pitchSettings, isPrintMode), [pitchSettings, isPrintMode]);
   const [touchTarget, setTouchTarget] = useState<string | Position>();
   const [touchPoint, setTouchPoint] = useState<Position>();
   const [touchDragging, setTouchDragging] = useState(false);
@@ -639,7 +641,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const tap = useRef<{ pointerId: number; x: number; y: number; time: number; id?: string }>();
   const previousTap = useRef<Position & { time: number; id?: string }>();
   const [doubleTapped, setDoubleTapped] = useState(false);
-  const editable = !isPlaying && !isPrintMode && (!activeTool || activeTool === 'select');
+  const editable = !isPlaying && (!activeTool || activeTool === 'select');
   useEffect(() => {
     tap.current = undefined;
     previousTap.current = undefined;
@@ -847,7 +849,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             groupZoom={effectiveZoom}
             groupPan={groupPan}
             pitchConfig={pitchConfig}
-            pitchSettings={pitchSettings}
+            pitchSettings={boardPitch}
             teamSettings={teamSettings}
             playerOrientationSettings={playerOrientationSettings}
             gridVisible={gridVisible}
@@ -900,8 +902,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           />
         )}
       </CanvasShell>
-      {!props.switchInHeader && !focusMode && !isPrintMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
-      {focusMode && !isPrintMode && (
+      {!props.switchInHeader && !focusMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
+      {focusMode && (
         <div data-touch-layer="" className="coach-bottom"
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <div className="coach-above">
@@ -924,7 +926,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           </div>
         </div>
       )}
-      {!focusMode && effectsOpen && editable && !isPrintMode && QUICK_ANIMATION_ENABLED && (
+      {!focusMode && effectsOpen && editable && QUICK_ANIMATION_ENABLED && (
         <div data-touch-layer="" className="coach-bottom"
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <div className="coach-above justify-center">

@@ -658,7 +658,11 @@ export function AppShell() {
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         onOpenAuthModal={() => setAuthModalOpen(true)}
-        tutorialModalOpen={authModalOpen || limitReachedModalOpen}
+        // Not settings or the library: the tour opens those itself.
+        tutorialModalOpen={
+          authModalOpen || limitReachedModalOpen
+          || billingController.pricingModalOpen || billingController.upgradeSuccessModalOpen
+        }
         startedFromContentImport={startedFromContentImport || importedDrill}
         settingsOpen={settingsModalOpen}
         onOpenSettingsModal={openSettings}

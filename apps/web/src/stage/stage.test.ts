@@ -4,13 +4,26 @@ import { bodyOutline } from './bodyOutline';
 import { buildShow } from './buildShow';
 import { bestTilt, createCamera, DEFAULT_MARGIN, isTurned, MAX_TILT } from './camera';
 import { videoFileName } from './exportVideo';
-import { fillTall, frameOf, hullOf } from './framing';
+import { fillTall, frameOf, hullOf, wholeFrame } from './framing';
 import { buildTimeline, INTRO_MS, moveDuration } from './timeline';
 
 const pitch = { width: 1050, height: 680, padding: 40, gridSize: 10 };
 const board = { x0: 0, y0: 0, x1: 1130, y1: 760 };
 const player = (id: string, x: number, y: number) =>
   ({ id, type: 'player', team: 'home', position: { x, y } }) as BoardElement;
+
+describe('the whole pitch', () => {
+  it('keeps both goals in the picture of a single player', () => {
+    const frame = wholeFrame([{ elements: [player('a', 300, 300)] }], pitch);
+    expect(frame.x0).toBeLessThanOrEqual(pitch.padding);
+    expect(frame.x1).toBeGreaterThanOrEqual(pitch.padding + pitch.width);
+    expect(frame.y1).toBeGreaterThanOrEqual(pitch.padding + pitch.height);
+  });
+
+  it('grows for a player standing beyond it', () => {
+    expect(wholeFrame([{ elements: [player('a', 4, 300)] }], pitch).x0).toBeLessThan(0);
+  });
+});
 
 describe('camera', () => {
   it.each([

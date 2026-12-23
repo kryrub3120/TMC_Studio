@@ -14,9 +14,10 @@ import { useBoardStore } from '../store';
 import { usePlaybackStore } from '../store/usePlaybackStore';
 import { useUIStore } from '../store/useUIStore';
 import { useAuthStore } from '../store/useAuthStore';
-import { isTextElement, isPlayerElement, isZoneElement, isArrowElement, PITCH_THEMES } from '@tmc/core';
+import { isTextElement, isPlayerElement, isZoneElement, isArrowElement } from '@tmc/core';
+import { togglePrintView } from '../utils/printView';
 import { formations } from '@tmc/presets';
-import { useTranslation } from '@tmc/ui';
+import { isDialogOpen, useTranslation } from '@tmc/ui';
 import { confirmRemoveMove } from '../app/board/removeMove';
 import { useCommandRegistry } from './useCommandRegistry';
 import { ANIMATION_ENABLED } from '../config/featureFlags';
@@ -149,8 +150,6 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
   const play = useUIStore((s) => s.play);
   const pause = useUIStore ((s) => s.pause);
   const toggleLoop = useUIStore((s) => s.toggleLoop);
-  const togglePrintMode = useUIStore((s) => s.togglePrintMode);
-  const isPrintMode = useUIStore((s) => s.isPrintMode);
   
   // ===== Auth Store =====
   const authIsAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -160,6 +159,8 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     // Both listeners run in capture on window. The presentation owns these keys.
     if (usePlaybackStore.getState().isShowOpen) return;
+    // The board under an open window must not change. The window has its own Escape.
+    if (isDialogOpen()) return;
     if (e.code === 'Space' && e.target instanceof Element && e.target.closest('[data-touch-layer] button')) return;
     const isCmd = e.metaKey || e.ctrlKey;
     const target = e.target as HTMLElement;
@@ -730,40 +731,10 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
         break;
         
       case 'w':
-        // W = Toggle print mode (with pitch color change)
+        // W = print view; the document is not touched
         if (!isCmd) {
           e.preventDefault();
-          const currentPitchSettings = getPitchSettings();
-          const isPrintFriendly = currentPitchSettings?.primaryColor === '#ffffff';
-          
-          if (isPrintFriendly) {
-            // Toggle back to grass theme AND disable print mode
-            const { primaryColor, stripeColor, lineColor, showStripes } = PITCH_THEMES.grass;
-            updatePitchSettings({
-              theme: 'grass',
-              primaryColor,
-              stripeColor,
-              lineColor,
-              showStripes,
-            });
-            if (isPrintMode) {
-              togglePrintMode();
-            }
-            showTranslatedToast('printModeOff');
-          } else {
-            // Set to print-friendly mode AND enable print mode
-            updatePitchSettings({
-              theme: 'custom',
-              primaryColor: '#ffffff',
-              stripeColor: '#f5f5f5',
-              lineColor: '#000000',
-              showStripes: false,
-            });
-            if (!isPrintMode) {
-              togglePrintMode();
-            }
-            showTranslatedToast('printModeOn');
-          }
+          showTranslatedToast(togglePrintView() === 'on' ? 'printModeOn' : 'printModeOff');
         }
         break;
         
@@ -1092,7 +1063,7 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
     cycleSelectedColor, rotateSelected, resizeSelected, scaleSelectedEquipmentBy, updateTextProperties, applyFormation, applyLineupPreset, lineupPresets,
     cycleGoalkeeperColor,
     setActiveTool, toggleGrid, toggleInspector, toggleFocusMode, toggleCheatSheet,
-    zoomIn, zoomOut, isPlaying, play, pause, toggleLoop, togglePrintMode, isPrintMode,
+    zoomIn, zoomOut, isPlaying, play, pause, toggleLoop, 
     prevStep, nextStep, addStep,
     authIsAuthenticated, authIsPro, // PR3
     setPlayerOrientation, resetPlayerOrientation, updatePlayerOrientationSettings, setPlayerVision, // Vision/orientation
