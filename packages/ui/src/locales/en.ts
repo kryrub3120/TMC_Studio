@@ -7,7 +7,7 @@ export const en = {
     },
     "pricing": {
         "title": "Pricing — TMC Studio",
-        "description": "Start free, no account needed. Compare Free, Pro and Team plans. Upgrade to Pro for unlimited projects, 2.5D animation files and PDF export."
+        "description": "Start free, no account needed. Compare Free, Pro and Team plans. Upgrade to Pro for unlimited projects, 2.5D animation files and board PDF export."
     }
 },
   downloadPage: {
@@ -81,7 +81,7 @@ export const en = {
         "save2d": "Save 2D animation (MP4, GIF)",
         "preview25d": "Watch animation in 2.5D",
         "save25d": "Save in 2.5D (video and image)",
-        "exportPdf": "PDF export",
+        "exportPdf": "Board PDF export",
         "seats": "Seats",
         "invite": "Invite members",
         "unlimited": "Unlimited",
@@ -239,7 +239,7 @@ export const en = {
     },
     "pricingTeaser": {
         "title": "Free stays free forever",
-        "desc": "Start free, no account needed. Upgrade to Pro when you need unlimited projects, animations saved in 2.5D and PDF export.",
+        "desc": "Start free, no account needed. Upgrade to Pro when you need unlimited projects, animations saved in 2.5D and board PDF export.",
         "cta": "Compare plans",
         "free": "Free",
         "pro": "Pro"
@@ -253,7 +253,7 @@ export const en = {
         "q3": "Do I need to download anything?",
         "a3": "No. TMC Studio works in the browser on an iPad, computer and phone: Safari, Chrome, Firefox and Edge. Just open it and draw.",
         "q4": "What formats can I export?",
-        "a4": "Everyone, guests included, can save PNG and JPG images of the board. A free account saves the 2D animation as an MP4 video or GIF and shows the 2.5D view on screen. Pro also saves video and images in 2.5D and adds board PDF and separate PDFs of drills and session plans. Animations and images carry a small TMC Studio mark in the corner on every plan. If your browser cannot make MP4, you get WebM or GIF.",
+        "a4": "Everyone, guests included, can save PNG and JPG images of the board. A free account saves the 2D animation as an MP4 video or GIF and shows the 2.5D view on screen. Pro also saves video and images in 2.5D and adds board PDF. PDFs of drills and session plans are free. Animations and images carry a small TMC Studio mark in the corner on every plan. If your browser cannot make MP4, you get WebM or GIF.",
         "q5": "How does Pro billing work?",
         "a5": "Pro is $9/month or $90/year (save 17%). You can cancel anytime — access continues until the end of the billing period. All prices include VAT for EU customers.",
         "q6": "Can my whole staff use Team?",
@@ -793,7 +793,7 @@ export const en = {
     upgrade: 'Upgrade',
     renewsOn: 'Renews on {{date}}',
     freeNudgeTitle: "You're on Free — Upgrade to Pro for more",
-    freeNudgeText: 'Get unlimited projects, unlimited steps, animations saved in 2.5D, PDF export, and priority support',
+    freeNudgeText: 'Get unlimited projects, unlimited steps, animations saved in 2.5D, board PDF export, and priority support',
     upgradeProArrow: 'Upgrade to Pro →',
     manageSubscription: 'Manage Subscription',
     openBillingPortal: 'Open Billing Portal',
@@ -1061,7 +1061,7 @@ export const en = {
     gifEncoding: 'Encoding GIF…',
     gifExported: 'GIF exported.',
     gifFailed: 'GIF export failed',
-    pdfPro: 'PDF export is a Pro feature',
+    pdfPro: 'Board PDF export is a Pro feature',
     pdfCreating: 'Creating PDF…',
     pdfExported: 'PDF exported.',
     pdfFailed: 'PDF export failed',
@@ -1139,6 +1139,13 @@ export const en = {
     folderRenamed: 'Folder renamed',
     renameFolderFailed: 'Failed to rename folder',
   },
+  upgradeSuccess: {
+    activatingTitle: 'Activating your plan…',
+    activatingDescription: 'This can take a few seconds.',
+    title: 'Welcome to {{plan}}',
+    description: 'Your payment went through and your plan is active.',
+    cta: 'Back to the board',
+  },
   limits: {
     replaceBoard: 'Replace the current board with this exercise',
     replaceConfirm: 'Your current work will be permanently lost. Replace the board with this exercise?',
@@ -1151,7 +1158,7 @@ export const en = {
     guestDescription: "You're using TMC Studio without an account. Create a free account to keep building and save your work.",
     freeDescription: "You've reached the limit of the Free plan. Upgrade to Pro to continue without restrictions.",
     guestBenefits: '3 graphics, exercises and session plans each|10 steps per project|Cloud sync & backup|PNG export',
-    proBenefits: 'Unlimited projects|Unlimited steps|Save animations in 2.5D|PDF export|Priority support',
+    proBenefits: 'Unlimited projects|Unlimited steps|Save animations in 2.5D|Board PDF export|Priority support',
     continueFree: 'Continue for free',
     upgradePro: 'Upgrade to Pro',
     guestUsage: 'Guest usage',
@@ -1222,7 +1229,7 @@ export const en = {
         price: '$9',
         period: '/month',
         microcopy: 'For coaches who create a lot of drills and exports',
-        features: 'Unlimited projects|Save animations in 2.5D|PDF export|Unlimited steps|Priority support',
+        features: 'Unlimited projects|Save animations in 2.5D|Board PDF export|Unlimited steps|Priority support',
         cta: 'Upgrade to Pro',
       },
       team: {
@@ -1395,7 +1402,7 @@ export const en = {
       addArrow: { question: 'How do I draw arrows?', answer: 'Press A for pass arrows (solid), R for run arrows (dashed), or S for shot arrows (double line). Click where you want the arrow to start, drag to the end point, and release. Press Shift+N for auto-numbering mode.' },
       saveProject: { question: 'How do I save my project?', answer: 'Press ⌘S (Ctrl+S on Windows) to save. Projects are auto-saved to the cloud every 30 seconds. Open the Projects panel (folder icon in TopBar) to view, rename, or organize all your projects.', cta: 'Save now' },
       freePlan: { question: 'What can I do for free?', answer: 'The Free plan includes three graphics, exercises and session plans each, 10 steps per project, PNG and JPG export, and cloud sync. Upgrade to Pro for an unlimited library.', cta: 'Compare plans' },
-      exportGifPdf: { question: 'How do I export GIF or PDF?', answer: 'Click Export in the top bar and choose GIF Animation or PDF. GIF works once you sign in, on the free account too. PDF is on the Pro plan.', cta: 'Upgrade to Pro' },
+      exportGifPdf: { question: 'How do I export GIF or PDF?', answer: 'Click Export in the top bar and choose GIF Animation or PDF. GIF works once you sign in, on the free account too. Board PDF is on the Pro plan; PDFs of drills and session plans are free.', cta: 'Upgrade to Pro' },
       unlimitedProjects: { question: 'Can I create unlimited projects?', answer: 'Unlimited projects and steps are available on the Pro plan. The Free plan allows three items of each type with 10 steps each.', cta: 'See Pro plans' },
       manageSubscription: { question: 'How do I manage my subscription?', answer: 'Click your avatar in the TopBar and select "Account & Billing". This opens the Stripe Customer Portal where you can update payment methods, view invoices, or change your plan.', cta: 'Open billing' },
       squadSlots: { question: 'How many squad players can I have?', answer: 'Free plan allows up to 5 squad players total. Pro and Club Premium unlock up to 35 players per team (140 total across 4 teams). Locked slots show a padlock icon.', cta: 'Upgrade for more slots' },
@@ -1404,7 +1411,7 @@ export const en = {
       removeMember: { question: 'How do I remove a team member?', answer: 'Open the Team panel in Inspector. Find the member you want to remove and click the trash icon next to their name. Confirm to revoke their Club Premium access immediately.' },
       saveFailed: { question: 'My project didn\'t save. What do I do?', answer: 'Check your internet connection first. If you\'re online, try a manual save with ⌘S (Ctrl+S on Windows). The error icon in the save status bar is clickable — it retries the save automatically.', cta: 'Manual save' },
       changesNotVisible: { question: 'I can\'t see my changes on the board', answer: 'Make sure the right layer is visible (Inspector → Layers tab). Check that you\'re on the correct step (bottom timeline). Try pressing 0 (zero) to reset the view, or check if you\'re in Print Mode (press W to toggle).' },
-      exportNotWorking: { question: 'Export is not working', answer: 'For PNG export, check your browser permissions (some browsers block downloads). For GIF export, make sure you have at least 2 steps with different content. For PDF, ensure you\'re on the Pro plan.' },
+      exportNotWorking: { question: 'Export is not working', answer: 'For PNG export, check your browser permissions (some browsers block downloads). For GIF export, make sure you have at least 2 steps with different content. For board PDF, ensure you\'re on the Pro plan.' },
       changePlan: { question: 'How do I change my plan?', answer: 'Click your avatar in the TopBar and select "Account & Billing" to manage your subscription, or open the Pricing modal to compare plans and upgrade.', cta: 'View plans' },
       cancelSubscription: { question: 'How do I cancel my subscription?', answer: 'Click your avatar → "Account & Billing" to open the Stripe Customer Portal. Select "Cancel plan" — your access continues until the end of the billing period.', cta: 'Go to billing' },
       guestRegister: { question: 'How do I create a free account?', answer: 'Click "Sign In" in the TopBar menu and select "Register". Use Google for one-click sign-up, or enter your email and create a password. Free stays free forever — no credit card needed.', cta: 'Sign up free' },

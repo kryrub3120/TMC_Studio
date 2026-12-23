@@ -127,6 +127,7 @@ export { Avatar } from './Avatar.js';
 export type { SettingsTab } from './SettingsModal.js';
 export { UpgradeSuccessModal } from './UpgradeSuccessModal.js';
 export { LimitReachedModal } from './LimitReachedModal.js';
+export { isDialogOpen } from './useDialog.js';
 export { ConfirmModal } from './ConfirmModal.js';
 export type { ConfirmModalProps } from './ConfirmModal.js';
 export { Footer } from './Footer.js';
