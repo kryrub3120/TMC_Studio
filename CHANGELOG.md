@@ -17,7 +17,6 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 
 ### Added
 - **TMC Studio, droga do Pro** — w pokazie 2,5D pasek pod animacją: co zapisać (film 2,5D, film z góry, GIF, obraz, PDF), poziomo lub pionowo, plan Pro i konto bez zamykania pokazu. Po zalogowaniu, zakupie albo rezygnacji w Stripe wraca ten sam pokaz. W cenniku na telefonie i iPadzie Pro jest pierwszy i gra w nim animacja użytkownika.
-- **TMC Studio, tablica na komputerze** — boczne menu z narzędziami, składem i warstwami, edycja ćwiczenia i konspektu obok boiska, pobieranie PDF, numerowane kroki oraz Focus z paskami sterowania jak na tablecie. Po odświeżeniu wraca ostatni tryb. Na laptopie sterowanie pokazem pozostaje poza boiskiem. Przejście do 2,5D i powrót zachowują zaznaczenie i krok.
 - **Publikowanie z TMC Admin (wewnętrzny)** — przycisk „Opublikuj” wysyła ćwiczenie prosto na Rondopedię, Throwinpedię lub Defensopedię i sam odświeża stronę; „Zdejmij ze strony” je ukrywa. Zastępuje eksport CSV i JSON. Panel wdraża się sam po scaleniu.
 - **Defensopedia, trzecia biblioteka (defensopedia.com)** — ćwiczenia obronne w 10 działach, od rzutu od bramki rywala do roli bramkarza: strona `apps/defenso` po angielsku, polsku i hiszpańsku, plany treningu, druk A4, blog i 10 przykładów. Rondopedia, Throwinpedia, sklep i TMC Studio prowadzą do niej z menu, konta i logowania.
 - **Defensopedia Premium i kolekcje** — cennik 19 zł / 190 zł, kolekcje ćwiczeń obronnych i zapis na e-book; zakup osobno pokazuje „Wkrótce”, a dostęp daje na razie Pass.

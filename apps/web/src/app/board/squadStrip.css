@@ -1,0 +1,61 @@
+/* Dark like the bars it replaces, in both themes and in print mode. */
+.squad-strip { position: absolute; left: 12px; right: 12px; bottom: 6px; z-index: 30; pointer-events: auto; color: #f8fafc; font-size: 14px; font-weight: 600; }
+.squad-strip section { display: flex; align-items: center; gap: 6px; height: 60px; padding: 0 8px; border-radius: 20px; background: #0b1425; border: 1px solid #75efd080; box-shadow: 0 6px 24px #02061747; }
+.squad-strip button { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; border-radius: 14px; touch-action: manipulation; }
+.squad-strip button:disabled { opacity: .43; }
+.squad-strip button:enabled:active { filter: brightness(1.25); }
+.squad-strip button:focus-visible, .squad-strip input:focus-visible, .squad-strip textarea:focus-visible { outline: 2px solid #75efd0; outline-offset: -2px; }
+.squad-strip input, .squad-strip textarea { min-width: 0; min-height: 44px; border: 1px solid #ffffff50; border-radius: 12px; background: #0d1526; color: #f8fafc; padding: 0 10px; font-size: 16px; }
+.squad-strip input::placeholder, .squad-strip textarea::placeholder { color: #94a3b8; }
+
+.strip-teams { flex: none; display: flex; gap: 2px; padding-right: 6px; border-right: 1px solid #ffffff30; }
+.squad-strip .strip-teams button { flex-direction: column; gap: 0; width: 62px; height: 54px; padding: 0 3px; color: #cbd5e1; }
+.squad-strip .strip-teams button[aria-pressed=true] { background: #ffffff24; color: #fff; }
+.strip-teams span, .strip-tile span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 14px; }
+.strip-segments { flex: none; display: flex; gap: 2px; padding: 3px; border-radius: 15px; background: #ffffff0d; }
+.squad-strip .strip-segments button { padding: 0 11px; font-size: 13px; white-space: nowrap; }
+.squad-strip .strip-segments button[aria-pressed=true] { background: #75efd0; color: #092d28; }
+.strip-scroll { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.squad-strip .strip-tile { flex-direction: column; gap: 0; width: 66px; height: 56px; padding: 0 3px; background: #ffffff0d; }
+.squad-strip .strip-tile[aria-pressed=true] { background: #75efd024; box-shadow: inset 0 0 0 2px #75efd0; }
+.squad-strip .strip-kit { width: 66px; height: 54px; gap: 0; background: #ffffff18; }
+.squad-strip .strip-kit svg + svg { margin-left: -12px; align-self: flex-end; }
+.squad-strip .strip-kit[aria-pressed=true] { box-shadow: inset 0 0 0 2px #75efd0; }
+.strip-color i { width: 28px; height: 28px; border-radius: 99px; box-shadow: inset 0 0 0 1px #ffffff66; }
+.squad-strip .strip-color[aria-pressed=true] i { box-shadow: 0 0 0 2px #0b1425, 0 0 0 4px #75efd0; }
+.strip-custom { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 14px; background: #ffffff12; font-size: 13px; }
+.squad-strip .strip-custom input { width: 28px; min-height: 28px; height: 28px; padding: 0; border: 0; }
+.squad-strip .strip-shape { height: 54px; gap: 8px; padding: 0 14px 0 6px; background: #ffffff12; font-size: 15px; white-space: nowrap; }
+.strip-shape svg { flex: none; }
+.strip-lineup { flex: none; display: flex; align-items: center; border-radius: 15px; background: #ffffff12; }
+.squad-strip .strip-lineup .strip-shape { background: none; padding: 0 6px 0 14px; font-size: 14px; }
+.squad-strip .strip-name { width: 180px; flex: 0 1 180px; }
+.squad-strip .strip-soft { padding: 0 14px; height: 48px; background: #ffffff18; white-space: nowrap; }
+.squad-strip .strip-done { padding: 0 16px; height: 48px; background: #75efd0; color: #092d28; white-space: nowrap; }
+.squad-strip .strip-icon { width: 46px; height: 48px; background: #ffffff18; font-size: 22px; }
+
+.strip-popover { position: absolute; bottom: calc(100% + 8px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: calc(100% - 16px); padding: 8px; border-radius: 18px; background: #0b1425; border: 1px solid #ffffff50; box-shadow: 0 10px 30px #0008; }
+.squad-strip .strip-popover > button { padding: 0 12px; height: 44px; background: #ffffff18; }
+.squad-strip .strip-popover > .strip-icon { width: 44px; padding: 0; }
+.squad-strip .strip-popover > button[aria-pressed=true], .squad-strip .strip-popover > .strip-done { background: #75efd0; color: #092d28; }
+.squad-strip .strip-popover > .strip-danger { color: #fda4af; }
+.strip-popover b { min-width: 28px; text-align: center; font-size: 18px; }
+.squad-strip .strip-popover input { width: 170px; }
+.squad-strip .strip-popover .strip-number { width: 56px; text-align: center; background: #f8fafc; color: #0b1425; font-weight: 800; }
+.strip-paste { width: 330px; max-width: 100%; display: grid; gap: 8px; }
+.squad-strip .strip-paste textarea { height: 120px; resize: none; padding: 8px 12px; font-weight: 500; }
+.strip-paste > div { display: flex; gap: 6px; }
+.squad-strip .strip-paste .strip-done { flex: 1; }
+.squad-strip .strip-paste .strip-icon { background: #ffffff18; }
+.strip-lineup-players { flex-basis: 100%; display: flex; gap: 4px; max-width: 520px; overflow-x: auto; }
+.squad-strip .strip-lineup-players button { padding: 0 10px; background: #ffffff0d; white-space: nowrap; }
+
+/* A narrower screen: the teams are shirts only, and editing gets their room. */
+@media (max-width: 1199px) {
+  .squad-strip .strip-teams button { width: 44px; }
+  .strip-teams span { display: none; }
+  .squad-strip section { gap: 4px; padding: 0 6px; }
+  .squad-strip .strip-icon.redo { display: none; }
+  .squad-strip .strip-segments button { padding: 0 8px; }
+  .squad-strip .strip-name { flex-basis: 120px; }
+}
