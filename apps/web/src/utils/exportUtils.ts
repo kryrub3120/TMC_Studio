@@ -19,23 +19,41 @@ export interface ExportOptions {
 
 export type ExportFormat = 'png' | 'png-all' | 'jpg' | 'pdf' | 'gif' | 'svg';
 
+export interface BoardSize {
+  width: number;
+  height: number;
+}
+
+/**
+ * The whole board in its own units, whatever the zoom, pan or panels show of it.
+ * `pixelRatio` is counted against the board, not the screen.
+ */
+export function boardCanvas(stage: Konva.Stage, board: BoardSize, pixelRatio: number): HTMLCanvasElement {
+  // The layers carry the zoom and pan of the view; the stage is only the window on them.
+  const layer = stage.findOne('.pitch-background')?.getLayer();
+  const scale = layer?.scaleX() || 1;
+  return stage.toCanvas({
+    x: layer?.x() ?? 0,
+    y: layer?.y() ?? 0,
+    width: board.width * scale,
+    height: board.height * scale,
+    pixelRatio: pixelRatio / scale,
+  });
+}
+
 /** The board as a PNG data URL with the TMC Studio mark, which every plan has. */
-export function markedBoard(stage: Konva.Stage, pixelRatio: number, pitchColor: string): string {
-  const canvas = stage.toCanvas({ pixelRatio });
+export function markedBoard(stage: Konva.Stage, board: BoardSize, pixelRatio: number, pitchColor: string): string {
+  const canvas = boardCanvas(stage, board, pixelRatio);
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Failed to get canvas context');
   // Konva leaves its own scale on the context.
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  // On the visible part of the pitch: the space around it is transparent in a PNG.
-  const grass = stage.findOne('.pitch-background')?.getClientRect() ?? { x: 0, y: 0, width: stage.width(), height: stage.height() };
-  const left = Math.max(0, grass.x);
-  const top = Math.max(0, grass.y);
-  const right = Math.min(stage.width(), grass.x + grass.width);
-  const bottom = Math.min(stage.height(), grass.y + grass.height);
-  if (right > left && bottom > top) {
-    ctx.translate(left * pixelRatio, top * pixelRatio);
-    drawMark(ctx, (right - left) * pixelRatio, (bottom - top) * pixelRatio, isLightPitch(pitchColor));
-  }
+  // On the grass: the space around it is transparent in a PNG.
+  const background = stage.findOne('.pitch-background');
+  const grass = background?.getClientRect({ relativeTo: background.getLayer() ?? undefined })
+    ?? { x: 0, y: 0, ...board };
+  ctx.translate(grass.x * pixelRatio, grass.y * pixelRatio);
+  drawMark(ctx, grass.width * pixelRatio, grass.height * pixelRatio, isLightPitch(pitchColor));
   return canvas.toDataURL();
 }
 

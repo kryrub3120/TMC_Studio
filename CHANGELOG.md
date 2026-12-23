@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.21.0.
 
+### Fixed
+- **TMC Studio, eksport** — PNG, JPG, GIF, PDF, SVG i miniatura projektu pokazują całe boisko niezależnie od zoomu, przesunięcia i otwartych paneli.
+- **TMC Studio, tryb do druku** — to tylko widok i eksport; kolory boiska w projekcie zostają. Nie chowa już pasków, narzędzi Focusa ani przełącznika 2,5D, a bramki są prostym obrysem.
+- **TMC Studio, 2,5D** — jedna klatka to obraz bez odtwarzania; widać całe wybrane boisko, a zbliżenie na akcję jest pod przyciskiem.
+- **TMC Studio, telefon** — przycisk Focus jest widoczny, a menu eksportu mieści się na ekranie.
+
 ### Added
 - **TMC Studio, tablica na komputerze** — boczne menu z narzędziami, składem i warstwami, edycja ćwiczenia i konspektu obok boiska, pobieranie PDF, numerowane kroki oraz Focus z paskami sterowania jak na tablecie. Po odświeżeniu wraca ostatni tryb. Na laptopie sterowanie pokazem pozostaje poza boiskiem. Przejście do 2,5D i powrót zachowują zaznaczenie i krok.
 - **Publikowanie z TMC Admin (wewnętrzny)** — przycisk „Opublikuj” wysyła ćwiczenie prosto na Rondopedię, Throwinpedię lub Defensopedię i sam odświeża stronę; „Zdejmij ze strony” je ukrywa. Zastępuje eksport CSV i JSON. Panel wdraża się sam po scaleniu.
