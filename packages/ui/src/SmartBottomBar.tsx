@@ -414,7 +414,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
   const moreSteps = (side: 'before' | 'after') => (hidden.before || hidden.after) && (
     <button type="button" data-testid={`steps-${side}`} disabled={!hidden[side]} onClick={() => scrollSteps(side)}
       aria-label={t(side === 'before' ? 'bottomSteps.earlier' : 'bottomSteps.later')}
-      title={t(side === 'before' ? 'bottomSteps.earlier' : 'bottomSteps.later')}
+      data-tip={t(side === 'before' ? 'bottomSteps.earlier' : 'bottomSteps.later')}
       className={`flex h-7 w-6 shrink-0 items-center justify-center rounded-md bg-surface2 text-text hover:bg-border disabled:opacity-30 ${desktopFocus} [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-9`}>
       <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={side === 'before' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
@@ -437,7 +437,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
         <div
           onMouseDown={handleResizeMouseDown}
           className="absolute top-0 left-0 right-0 h-2 -translate-y-1/2 cursor-row-resize group flex items-center justify-center z-10"
-          title={t('smartBottom.resize')}
+          aria-label={t('smartBottom.resize')} data-tip={t('smartBottom.resize')}
         >
           <div className="w-10 h-1 rounded-full bg-border group-hover:bg-accent transition-colors" />
         </div>
@@ -448,7 +448,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
         <button
           onClick={onToggleCollapsed}
           className="absolute top-0 right-3 -translate-y-full px-2 py-0.5 rounded-t-md bg-surface border border-border border-b-0 text-muted hover:text-text transition-colors text-[10px] z-10 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
-          title={collapsed ? t('smartBottom.expand') : t('smartBottom.collapse')}
+          data-tip={collapsed ? t('smartBottom.expand') : t('smartBottom.collapse')}
           aria-label={collapsed ? t('smartBottom.expand') : t('smartBottom.collapse')}
         >
           {collapsed ? '▲' : '▼'}
@@ -463,7 +463,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
           onClick={onUndo}
           disabled={!canUndo}
           className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center justify-center shrink-0 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:h-11"
-          title={t('smartBottom.undo')}
+          aria-label={t('smartBottom.undo')} data-tip={t('smartBottom.undo')} data-tip-keys="undo"
         >
           <UndoIcon className="w-4 h-4" />
         </button>
@@ -471,7 +471,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
           onClick={onRedo}
           disabled={!canRedo}
           className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center justify-center shrink-0 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:h-11"
-          title={t('smartBottom.redo')}
+          aria-label={t('smartBottom.redo')} data-tip={t('smartBottom.redo')} data-tip-keys="redo"
         >
           <RedoIcon className="w-4 h-4" />
         </button>
@@ -517,7 +517,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
             <div className="flex items-center gap-0.5 shrink-0">
               <button onClick={onPrevStep} disabled={currentStepIndex === 0}
                 className={`p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${desktopFocus} [@media(pointer:coarse)]:hidden`}
-                title={t('bottomSteps.previous')}>
+                aria-label={t('bottomSteps.previous')} data-tip={t('bottomSteps.previous')} data-tip-keys="prev-step">
                 <SkipBackIcon className="w-3.5 h-3.5" />
               </button>
               <button onClick={isPlaying ? onPause : onPlay}
@@ -526,7 +526,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                     ? `h-8 max-h-full w-10 xl:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold bg-accent text-[#062016] hover:bg-accent-hover shadow-sm transition-colors ${desktopFocus}`
                     : 'p-1.5 rounded-md inline-flex items-center justify-center bg-accent text-[#062016] hover:bg-accent-hover transition-colors'
                 } [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11`}
-                title={isPlaying ? t('bottomSteps.pause') : t('bottomSteps.play')}
+                data-tip={isPlaying ? t('bottomSteps.pause') : t('bottomSteps.play')}
                 aria-label={isPlaying ? t('bottomSteps.pause') : t('bottomSteps.play')}>
                 {isPlaying ? <PauseIcon className={desktopRail ? 'w-4 h-4 shrink-0' : 'w-3.5 h-3.5'} /> : <PlayIcon className={desktopRail ? 'w-4 h-4 shrink-0' : 'w-3.5 h-3.5'} />}
                 {desktopRail && (
@@ -552,18 +552,18 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
               )}
               <button onClick={onNextStep} disabled={currentStepIndex === steps.length - 1}
                 className={`p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${desktopFocus} [@media(pointer:coarse)]:hidden`}
-                title={t('bottomSteps.next')}>
+                aria-label={t('bottomSteps.next')} data-tip={t('bottomSteps.next')} data-tip-keys="next-step">
                 <SkipForwardIcon className="w-3.5 h-3.5" />
               </button>
               <button onClick={onToggleLoop}
                 className={`max-sm:hidden p-1.5 rounded-md transition-colors ${desktopFocus} [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${isLooping ? 'text-accent bg-accent/10' : 'text-muted hover:text-text hover:bg-surface2'}`}
-                title={t('bottomSteps.loop')}>
+                aria-label={t('bottomSteps.loop')} data-tip={t('bottomSteps.loop')} data-tip-keys="toggle-loop">
                 <LoopIcon className="w-3.5 h-3.5" />
               </button>
               <StepDuration value={duration} onChange={onDurationChange} className="max-sm:hidden ml-1" />
               {onSpeedChange && (
                 <button type="button" data-testid="playback-speed" onClick={onSpeedChange}
-                  aria-label={t('bottomSteps.speed', { speed })} title={t('bottomSteps.speed', { speed })}
+                  aria-label={t('bottomSteps.speed', { speed })} data-tip={t('bottomSteps.speed', { speed })}
                   className={`max-sm:hidden ml-1 min-w-8 rounded-md px-1.5 py-1 text-[11px] font-semibold tabular-nums transition-colors ${desktopFocus} [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${speed === 1 ? 'text-muted hover:text-text hover:bg-surface2' : 'text-accent bg-accent/10'}`}>
                   {speed}×
                 </button>
@@ -641,7 +641,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                     <button onClick={() => onStepSelect?.(index)}
                       onDoubleClick={() => handleDoubleClick(index, step.label)}
                       onKeyDown={(e) => handleChipKeyDown(e, index)}
-                      title={onMoveStep && steps.length > 1 ? t('bottomSteps.moveHint') : t('bottomSteps.rename')}
+                      data-tip={onMoveStep && steps.length > 1 ? t('bottomSteps.moveHint') : t('bottomSteps.rename')}
                       className={chipClass}
                       aria-label={label}
                       aria-description={showNumber ? defaultName : undefined}
@@ -672,7 +672,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                     }`}>
                       {onDuplicateStep && (
                         <button onClick={(e) => { e.stopPropagation(); onDuplicateStep(index); }}
-                          title={t('bottomSteps.duplicate')} aria-label={t('bottomSteps.duplicate')}
+                          data-tip={t('bottomSteps.duplicate')} aria-label={t('bottomSteps.duplicate')}
                           className={`${desktopRail
                             ? `w-4 h-4 shrink-0 rounded-full flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
                                 isActive
@@ -686,7 +686,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                       )}
                       {steps.length > 1 && (
                         <button onClick={(e) => { e.stopPropagation(); onDeleteStep?.(index); }}
-                          title={t('bottomSteps.delete')} aria-label={t('bottomSteps.delete')}
+                          data-tip={t('bottomSteps.delete')} data-tip-keys="delete-step" aria-label={t('bottomSteps.delete')}
                           className={`${desktopRail
                             ? `w-4 h-4 shrink-0 rounded-full flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
                                 isActive
@@ -707,14 +707,14 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
               {desktopRail ? (
                 <button onClick={onAddStep}
                   className={`inline-flex h-8 w-8 max-h-full shrink-0 items-center justify-center gap-1 rounded-lg border border-dashed border-muted/70 px-0 text-xs font-semibold text-text/80 hover:border-accent hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent xl:w-auto xl:justify-start xl:px-2.5`}
-                  title={t('bottomSteps.add')}>
+                  aria-label={t('bottomSteps.add')} data-tip={t('bottomSteps.add')} data-tip-keys="add-step">
                   <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
                   <span className="hidden whitespace-nowrap xl:inline">{t('bottomSteps.stepLabel')}</span>
                 </button>
               ) : (
                 <button onClick={onAddStep}
                   className="shrink-0 w-6 h-6 rounded-full border-2 border-dashed border-muted/70 text-text/80 hover:border-accent hover:text-accent transition-colors flex items-center justify-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
-                  title={t('bottomSteps.add')}>
+                  aria-label={t('bottomSteps.add')} data-tip={t('bottomSteps.add')} data-tip-keys="add-step">
                   <svg className="w-3 h-3 [@media(pointer:coarse)]:h-4 [@media(pointer:coarse)]:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
                 </button>
               )}

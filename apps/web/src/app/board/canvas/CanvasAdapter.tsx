@@ -53,6 +53,8 @@ export interface CanvasAdapterProps {
     awayPlayers: boolean;
     ball: boolean;
     labels: boolean;
+    equipment: boolean;
+    drawings: boolean;
   };
   hiddenByGroup: Set<string>;
   

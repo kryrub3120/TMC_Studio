@@ -11,8 +11,8 @@ Widok A i Focus na komputerze są na `main` (#336, wersja 0.22.0). Krystian test
 na czat projektu; agenci nie przechodzą za niego tej listy. Po tej rundzie do dopracowania: bezpośrednia
 edycja zawodników, własne formacje, panel właściwości i obsługa osi animacji.
 
-Decyzja Krystiana (23.12): PDF z paneli „Ćwiczenie” i „Konspekt” zostaje bez wymogu Pro, a dane z paneli nie liczą
-się do limitu Free. Główną wartością Pro mają być animacje.
+Decyzja Krystiana (23.12): PDF z paneli „Ćwiczenie” i „Konspekt” zostaje bez wymogu Pro, a konto Free ma
+najwyżej 3 konspekty z paska, jak w bibliotece. Główną wartością Pro mają być animacje.
 
 ### Otwarte PR-y (23.12)
 

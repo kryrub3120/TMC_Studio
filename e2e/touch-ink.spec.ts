@@ -127,11 +127,11 @@ test("marker tool remains active through undo and redo", async ({ page }) => {
   await page.mouse.up();
   await expect(board).toHaveAttribute("data-element-count", "1");
   await page
-    .getByRole("button", { name: "Cofnij", exact: true })
+    .getByTestId("board-viewport").getByRole("button", { name: "Cofnij", exact: true })
     .tap({ timeout: 3000 });
   await expect(board).toHaveAttribute("data-element-count", "0");
   await page
-    .getByRole("button", { name: "Ponów", exact: true })
+    .getByTestId("board-viewport").getByRole("button", { name: "Ponów", exact: true })
     .tap({ timeout: 3000 });
   await expect(board).toHaveAttribute("data-element-count", "1");
   await expect(page.getByTestId("touch-ink")).toBeVisible();

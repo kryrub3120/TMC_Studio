@@ -8,6 +8,7 @@ import { RailCoaching } from '../coaching/RailCoaching';
 import { BoardRail, type BoardPanel } from './BoardRail';
 import { useUIStore, type ActiveTool } from '../../store/useUIStore';
 import { SquadStrip } from './SquadStrip';
+import { ViewButton, ViewStrip } from './ViewStrip';
 import { boardCanvas } from '../../utils/exportUtils';
 import { selectPitchBoard } from './selectPitchBoard';
 import { useRef, useEffect, useState } from 'react';
@@ -16,17 +17,17 @@ import {
   RightInspector,
   SmartBottomBar,
   CommandPaletteModal, 
-  CheatSheetOverlay, 
+  ShortcutsStrip,
+  Tooltips,
   ShortcutsHint, 
   EmptyStateOverlay, 
   ToastHint, 
   ZoomWidget,
   OfflineBanner,
-  FloatingHelpButton,
-  HelpSidebar,
   TutorialOverlay,
   SquadBench,
   useTranslation,
+  SETTINGS_PANEL_SPACE,
 } from '@tmc/ui';
 import type { TutorialStep } from '@tmc/ui';
 import type { PitchBoardPreset, TextElement } from '@tmc/core';
@@ -55,7 +56,8 @@ import { hasAutoFacing } from '../../utils/autoFacing';
 import { useScreenLock } from '../../hooks/useScreenLock';
 import { useViewportSync } from '../../hooks/useViewportSync';
 import { hasCoarsePointer, shouldShowTutorial } from './tutorialVisibility';
-import { auditShortcutConflicts } from '../../shortcuts/shortcutMap';
+import { auditShortcutConflicts, findShortcut } from '../../shortcuts/shortcutMap';
+import { shortcutKey, shortcutStripGroups } from '../../shortcuts/shortcutList';
 
 export { type BoardPageProps } from '../routes/useBoardPageState';
 
@@ -167,6 +169,12 @@ export function BoardPage(props: BoardPageProps) {
   });
 
   const rotatePitch = useBoardStore((s) => s.rotatePitch);
+  const shortcutOverrides = useUIStore((s) => s.shortcutOverrides);
+  const resolveShortcut = (id: string) => findShortcut(id)
+    ? { name: t(`shortcutNames.${id}`), keys: shortcutKey(id, shortcutOverrides)! }
+    : null;
+  // The strip takes the place of the bottom bar, so the pitch keeps its size.
+  const shortcutsOpen = state.cheatSheetVisible;
   // Beside the steps the zoom does not cover the pitch. A narrow or upright screen has
   // no room there, but it has some under the pitch.
   const zoomInBar = (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !state.bottomBarCollapsed;
@@ -211,7 +219,6 @@ export function BoardPage(props: BoardPageProps) {
     forceVisible: state.tutorialForceVisible,
     isPrintMode: state.isPrintMode,
     cheatSheetVisible: state.cheatSheetVisible,
-    helpSidebarOpen: state.helpSidebarOpen,
     modalOpen: tutorialModalOpen,
     startedFromContentImport,
     coarsePointer: hasCoarsePointer(),
@@ -294,11 +301,6 @@ export function BoardPage(props: BoardPageProps) {
     }
   };
 
-  const handleRestartTutorial = () => {
-    state.replayTutorial();
-    state.setHelpSidebarOpen(false);
-  };
-
   // Single selected, non-editing text element — drives the floating
   // alignment mini-toolbar (mouse-friendly counterpart to Alt+Left/Right).
   const selectedTextForAlignToolbar: TextElement | undefined = (() => {
@@ -340,24 +342,38 @@ export function BoardPage(props: BoardPageProps) {
   const setBottomStrip = useUIStore((s) => s.setBottomStrip);
   const squadStrip = bottomStrip === 'squad' || bottomStrip === 'forms' ? bottomStrip : null;
   // The rail opens it; where there is no rail, the bench stays as it was.
-  const stripShown = rail && !focusMode && squadStrip !== null;
-  const layers = rail && panel === 'layers';
+  const squadShown = rail && !focusMode && squadStrip !== null;
+  const viewShown = !focusMode && bottomStrip === 'view';
+  const stripShown = squadShown || viewShown;
+  // The settings panel takes the right side; a wide left panel would squeeze the pitch.
+  useEffect(() => {
+    if (props.settingsOpen) setPanel(null);
+  }, [props.settingsOpen]);
+  // Only on entering Focus: the panel can still be opened from inside it.
+  useEffect(() => {
+    if (focusMode) onCloseSettingsModal();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusMode]);
+  // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
+  const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
+  const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
   const selectPanel = (next: BoardPanel) => {
+    // One wide panel at a time: opening a left one closes the account panel.
+    if (next !== panel) onCloseSettingsModal();
     if (next === 'library') {
-      setBottomStrip(null);
-      onOpenProjectsDrawer('all');
+      // Opening it replaces whatever strip was there.
+      if (props.library) onCloseProjectsDrawer();
+      else onOpenProjectsDrawer('all');
       return;
     }
     // One strip at the bottom at a time, and the side panel stays as it was.
-    if (next === 'squad' || next === 'formations') {
-      const strip = next === 'squad' ? 'squad' : 'forms';
+    if (next === 'squad' || next === 'formations' || next === 'exercise' || next === 'session') {
+      const strip = next === 'formations' ? 'forms' : next;
       onCloseProjectsDrawer();
-      if (panel === 'exercise' || panel === 'session') setPanel(null);
       setBottomStrip(bottomStrip === strip ? null : strip);
       return;
     }
-    if (next === 'exercise' || next === 'session') setBottomStrip(null);
-    setExpanded(next === 'session');
+    setExpanded(false);
     setPanel(next === panel ? null : next);
   };
   const draw = (tool: ActiveTool) => {
@@ -373,26 +389,17 @@ export function BoardPage(props: BoardPageProps) {
     activeBoardId,
   };
   // Keep the pitch usable beside a wide panel. The inspector handle swaps panels.
-  const compactInspector = rail && panel !== null && !layers && !hasCoarsePointer();
+  const compactInspector = rail && panel !== null && !hasCoarsePointer();
   const inspector = (
     <RightInspector
-      embedded={layers}
-      isOpen={layers || (!compactInspector && state.inspectorOpen)}
+      isOpen={!props.settingsOpen && !compactInspector && state.inspectorOpen}
       width={state.inspectorWidth}
       onWidthChange={state.setInspectorWidth}
-      activeTab={layers ? 'layers' : state.inspectorActiveTab}
-      onActiveTabChange={state.setInspectorActiveTab}
       onToggle={() => {
-        if (layers) { setPanel(null); return; }
         if (compactInspector) {
           setPanel(null);
           state.setInspectorOpen(true);
-          state.setInspectorActiveTab('props');
           return;
-        }
-        // Mutex: close CheatSheet when Inspector opens
-        if (!state.inspectorOpen && state.cheatSheetVisible) {
-          state.setCheatSheetVisible(false);
         }
         state.toggleInspector();
       }}
@@ -400,20 +407,11 @@ export function BoardPage(props: BoardPageProps) {
       breakpoint={state.breakpoint}
       selectedCount={state.selectedIds.length}
       selectedElement={state.inspectorElement}
-      elements={state.elementsList}
-      layerVisibility={state.layerVisibility}
-      groups={state.groups}
       onUpdateElement={handlers.handleUpdateElement}
       onSetArrowDefault={handlers.handleSetArrowDefault}
       onSetZoneDefault={handlers.handleSetZoneDefault}
       onSetElementDefault={handlers.handleSetElementDefault}
       onToggleSelectedLock={state.toggleSelectedLock}
-      onSelectElement={(id) => state.selectElement(id, false)}
-      onToggleLayerVisibility={state.toggleLayerVisibility}
-      onSelectGroup={state.selectGroup}
-      onToggleGroupLock={state.toggleGroupLock}
-      onToggleGroupVisibility={state.toggleGroupVisibility}
-      onRenameGroup={state.renameGroup}
       onQuickAction={handlers.handleQuickAction}
       playerOrientationSettings={state.playerOrientationSettings}
       onUpdatePlayerOrientation={state.updatePlayerOrientationSettings}
@@ -457,13 +455,9 @@ export function BoardPage(props: BoardPageProps) {
         onToggleFocus={state.toggleFocusMode}
         onToggleTheme={state.toggleTheme}
         onOpenPalette={state.openCommandPalette}
-        onOpenHelp={() => {
-            // Mutex: close Inspector on mobile when opening CheatSheet
-            if (!state.cheatSheetVisible && state.inspectorOpen && (state.breakpoint === 'sm' || state.breakpoint === 'md')) {
-              state.setInspectorOpen(false);
-            }
-            state.toggleCheatSheet();
-          }}
+        onOpenHelp={() => onOpenSettingsModal('faq')}
+        onToggleShortcuts={state.toggleCheatSheet}
+        shortcutsOpen={shortcutsOpen}
         onSelectArrowTool={(type) => {
           const tool = type === 'pass'
             ? 'arrow-pass'
@@ -484,17 +478,13 @@ export function BoardPage(props: BoardPageProps) {
         onRenameProject={onRenameProject}
         onNewAnimation={onNewAnimation}
         onToggleInspector={state.toggleInspector}
-        onOpenAccount={state.authIsAuthenticated ? onOpenSettingsModal : onOpenAuthModal}
-        onUpgrade={onOpenPricingModal}
-        onLogout={state.authIsAuthenticated ? state.signOut : undefined}
-        onOpenSettings={() => onOpenSettingsModal('preferences')}
-        // DEV-ONLY: "Test login" plan switcher in the account menu.
-        // Remove this prop (and useAuthStore.devLogin) once done testing.
-        onDevLogin={import.meta.env.DEV ? state.devLogin : undefined}
-        // DEV-ONLY: "Clear dev data" button in the account menu.
-        // Remove this prop (and useAuthStore.devClearData) once done testing.
-        onClearDevData={import.meta.env.DEV ? state.devClearData : undefined}
+        onOpenAccount={() => (props.settingsOpen ? onCloseSettingsModal() : onOpenSettingsModal())}
+        onSignIn={onOpenAuthModal}
+        avatarUrl={state.authUser?.avatar_url}
+        accountOpen={props.settingsOpen}
       />
+      {/* Everything under the top bar makes room for the account and settings panel. */}
+      <div className={`flex min-h-0 flex-1 flex-col ${props.settingsOpen ? SETTINGS_PANEL_SPACE : ''}`}>
       {props.lineupEdit && (
         <div className="z-30 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-accent/30 bg-surface px-3 py-2 shadow-sm sm:px-5" data-testid="lineup-edit-bar">
           <div className="min-w-0">
@@ -534,7 +524,7 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {rail && !focusMode && <>
-          <BoardRail benchRef={setBenchTarget} active={panel} strip={squadStrip === 'forms' ? 'formations' : squadStrip} onSelect={selectPanel} />
+          <BoardRail benchRef={setBenchTarget} active={props.library ? 'library' : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
@@ -548,7 +538,6 @@ export function BoardPage(props: BoardPageProps) {
                   aria-label={t('boardRail.close')} onClick={() => setPanel(null)}>×</button>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
-                {layers && inspector}
                 {panel === 'add' && <div className="flex flex-wrap gap-2 p-3 pb-0">
                   {(['drawing', 'highlighter'] as const).map(tool => (
                     <button type="button" key={tool} data-testid={`rail-${tool}`} onClick={() => draw(tool)}
@@ -560,10 +549,6 @@ export function BoardPage(props: BoardPageProps) {
                 {panel === 'pitch' && <RailPitch pitchSettings={state.pitchSettings}
                   onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
                   onRotatePitch={rotatePitch} onTogglePrintMode={state.togglePrintMode} isPrintMode={state.isPrintMode} />}
-                {(panel === 'exercise' || panel === 'session') && props.coaching && (
-                  <RailCoaching key={panel} {...props.coaching} kind={panel}
-                    onBrowse={() => onOpenProjectsDrawer(panel)} onPlan={() => selectPanel('session')} />
-                )}
                 {panel === 'add' && (
                   <BoardTools {...tools} onAddText={state.addTextAtCursor}
                     onSelectArrowTool={type => draw(type === 'pass' ? 'arrow-pass' : type === 'run' ? 'arrow-run' : type === 'shoot' ? 'arrow-shoot' : 'arrow-dribble')}
@@ -573,8 +558,10 @@ export function BoardPage(props: BoardPageProps) {
             </aside>
           )}
         </>}
-        {/* Canvas area */}
-      <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative">
+        {/* Canvas area, with the project strip under the pitch when it is open */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-0">
+      {/* The strip replaces the Focus bottom dock too: over a smaller pitch it would cover it. */}
+      <div className={`flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative ${props.library ? `[&_.coach-bottom]:hidden ${focusMode ? 'md:pt-[68px]' : ''}` : ''}`}>
           <BoardCanvasSection
             switchInHeader={rail}
             coachPro={state.authIsPro}
@@ -677,40 +664,6 @@ export function BoardPage(props: BoardPageProps) {
             />
           )}
 
-          {/* Floating Cheat Sheet — trigger always visible outside focus mode */}
-          {!state.focusMode && (
-            <CheatSheetOverlay
-              isVisible={state.cheatSheetVisible}
-              onClose={state.toggleCheatSheet}
-              showAnimationShortcuts={ANIMATION_ENABLED}
-            />
-          )}
-
-          {/* Floating Help Button (Sprint E) */}
-          {!state.focusMode && (
-            <FloatingHelpButton
-              onClick={state.toggleHelpSidebar}
-              isPrintMode={state.isPrintMode}
-            />
-          )}
-
-          {/* Help Sidebar (Sprint E) */}
-          <HelpSidebar
-            isOpen={!focusMode && state.helpSidebarOpen}
-            onClose={() => state.setHelpSidebarOpen(false)}
-            onZoomFit={state.zoomFit}
-            onToggleFocus={state.toggleFocusMode}
-            onTogglePrint={state.togglePrintMode}
-            saveStatus={state.projectSaveStatus}
-            isPrintMode={state.isPrintMode}
-            onRestartTutorial={handleRestartTutorial}
-            plan={state.plan}
-            onOpenPricing={props.onOpenPricingModal}
-            onOpenTeamPanel={() => props.onOpenSettingsModal('club')}
-            onOpenSettings={props.onOpenSettingsModal}
-            onOpenAuthModal={props.onOpenAuthModal}
-          />
-
           {/* Tutorial Overlay (Sprint F + H1) — role-aware, controlled by state.showTutorial */}
           {state.showTutorial && (
             <TutorialOverlay
@@ -723,7 +676,12 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {/* Zoom Widget */}
-          {!focusMode && !zoomInBar && <ZoomWidget {...zoomProps} />}
+          {!focusMode && (!zoomInBar || coachingBar) && (
+            <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end rounded-lg border border-border bg-surface/95 py-1 pl-1 shadow-md backdrop-blur-md sm:flex-row sm:items-center">
+              <ViewButton />
+              <ZoomWidget {...zoomProps} inline />
+            </div>
+          )}
 
           {/* Edit overlays (text + player number) */}
           <BoardEditOverlays
@@ -789,16 +747,20 @@ export function BoardPage(props: BoardPageProps) {
             onClose={state.contextMenu.hideMenu}
           />
         </div>
+        {props.library}
+        </div>
 
         {/* Right Inspector */}
-        {!focusMode && (!rail || (!layers && state.selectedIds.length > 0)) && inspector}
+        {!focusMode && !props.library && (!rail || state.selectedIds.length > 0) && inspector}
       </div>
 
-      {!focusMode && <div className="relative shrink-0" data-testid="board-bottom">
+      {/* The library strip takes the place of the bench and playback bar. */}
+      {!props.library && <div className="relative shrink-0" data-testid="board-bottom">
       {/* The strip lies on the hidden bar, so the board keeps its size. */}
-      <div className={stripShown ? 'invisible' : 'contents'}>
+      <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: '' } : {})}>
+      {!focusMode && <>
       {/* Expanded bench stays above playback controls. The desktop rail hosts collapsed actions. */}
-      <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
+      {(!coachingBar || !state.squadVisible) && <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
         <SquadBench
           collapsedTarget={rail ? benchTarget : null}
           squad={state.squad}
@@ -816,8 +778,13 @@ export function BoardPage(props: BoardPageProps) {
           onApplyLineupPreset={(slot) => useBoardStore.getState().applyLineupPreset(slot)}
           onEditLineupPreset={(slot) => { props.onEditLineupPreset(slot, 'bench'); }}
         />
-      </div>
-      <SmartBottomBar
+      </div>}
+      {coachingBar && props.coaching && (
+        <RailCoaching key={coachingBar} {...props.coaching} kind={coachingBar} onClose={() => setBottomStrip(null)}
+          onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => setBottomStrip('session')}
+          onLimit={() => onOpenPricingModal()} />
+      )}
+      {!coachingBar && <SmartBottomBar
         desktopRail={rail && !hasCoarsePointer()}
         elementCount={state.elements.length}
         canUndo={state.canUndo}
@@ -856,14 +823,27 @@ export function BoardPage(props: BoardPageProps) {
         onHeightChange={state.setBottomBarHeight}
         collapsed={state.bottomBarCollapsed}
         onToggleCollapsed={state.toggleBottomBarCollapsed}
-        trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<RotatePitchButton /><ZoomWidget {...zoomProps} inline /></> : undefined}
+        trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<RotatePitchButton /><ViewButton /><ZoomWidget {...zoomProps} inline /></> : undefined}
         version={appVersion}
         onNavigate={onNavigateFooter}
-      />
+      />}
 
+      </>}
       </div>
-      {stripShown && <SquadStrip pro={state.authIsPro} />}
+      {squadShown && <SquadStrip pro={state.authIsPro} />}
+      {viewShown && <ViewStrip />}
+      {shortcutsOpen && (
+        <div className="absolute inset-x-2 bottom-1.5 z-50">
+          <ShortcutsStrip
+            groups={shortcutStripGroups(t, shortcutOverrides, ANIMATION_ENABLED)}
+            onClose={() => state.setCheatSheetVisible(false)}
+            onUndo={state.undo} onRedo={state.redo} canUndo={state.canUndo} canRedo={state.canRedo}
+          />
+        </div>
+      )}
       </div>}
+      <Tooltips resolve={resolveShortcut} />
+      </div>
       {/* Command Palette */}
       <CommandPaletteModal
         isOpen={state.commandPaletteOpen}
@@ -878,7 +858,7 @@ export function BoardPage(props: BoardPageProps) {
         isPrintMode={state.isPrintMode} onTogglePrintMode={state.togglePrintMode}
         onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
         onRotatePitch={rotatePitch}
-        onNewAnimation={onNewAnimation} onRename={onRenameProject} onOpenProjects={onOpenProjectsDrawer}
+        onNewAnimation={onNewAnimation} onOpenHelp={() => onOpenSettingsModal('faq')} onRename={onRenameProject} onOpenProjects={onOpenProjectsDrawer}
         onShare={QUICK_ANIMATION_ENABLED ? openShare : undefined}
         saveState={!state.isOnline ? 'offline' : state.isSaving ? 'saving' : state.isSaved ? 'saved' : 'unsaved'} />}
       {/* Focus Mode Exit */}

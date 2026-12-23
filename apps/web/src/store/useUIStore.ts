@@ -91,6 +91,8 @@ export const INSPECTOR_MAX_WIDTH = 480;
 /** Strips that share the bottom of the editor. One is open at a time. */
 export type BottomStrip = 'library' | 'squad' | 'forms' | 'exercise' | 'session' | 'view' | 'shortcuts';
 
+const closeShortcuts = (strip: BottomStrip | null) => (strip === 'shortcuts' ? null : strip);
+
 export type Breakpoint = 'sm' | 'md' | 'lg' | 'xl';
 
 /** Get breakpoint from viewport width */
@@ -117,8 +119,6 @@ interface UIState {
   // Visibility toggles
   inspectorOpen: boolean;
   /** A8: controlled tab for the inspector — can be switched externally (e.g. double-click element) */
-  inspectorActiveTab: 'props' | 'layers';
-  cheatSheetVisible: boolean;
   commandPaletteOpen: boolean;
   gridVisible: boolean;
   snapEnabled: boolean;
@@ -139,7 +139,7 @@ interface UIState {
   bottomBarCollapsed: boolean;
   inspectorWidth: number;
   
-  // Layer visibility (for Layers tab)
+  // Layer visibility (for the Widok strip)
   layerVisibility: LayerVisibility;
   
   // Active tool (null = select mode)
@@ -170,7 +170,6 @@ interface UIState {
   projectSaveStatus: ProjectSaveStatus;
   
   // Help sidebar (Sprint E)
-  helpSidebarOpen: boolean;
   
   // Tutorial (Sprint F)
   tutorialCompleted: boolean;
@@ -208,7 +207,6 @@ interface UIState {
   // Actions - Visibility
   toggleInspector: () => void;
   setInspectorOpen: (open: boolean) => void;
-  setInspectorActiveTab: (tab: 'props' | 'layers') => void;
   toggleCheatSheet: () => void;
   setCheatSheetVisible: (visible: boolean) => void;
   setHasSeenShortcutsHint: (seen: boolean) => void;
@@ -278,8 +276,6 @@ interface UIState {
   setProjectSaveStatus: (status: ProjectSaveStatus) => void;
   
   // Actions - Help sidebar (Sprint E)
-  setHelpSidebarOpen: (open: boolean) => void;
-  toggleHelpSidebar: () => void;
   
   // Actions - Tutorial (Sprint F)
   setTutorialCompleted: (completed: boolean) => void;
@@ -421,8 +417,6 @@ export const useUIStore = create<UIState>()(
       ).matches,
       isPrintMode: false, // Print mode is UI-only, not persisted
       inspectorOpen: getInitialInspectorState(),
-      inspectorActiveTab: 'props',
-      cheatSheetVisible: false, // Never auto-open (Hard Rule A)
       commandPaletteOpen: false,
       gridVisible: false,
       snapEnabled: true,
@@ -459,7 +453,6 @@ export const useUIStore = create<UIState>()(
       isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
       lastSaveFailureAt: null,
       projectSaveStatus: 'saved',
-      helpSidebarOpen: false,
       tutorialCompleted: false,
       showTutorial: false,
       tutorialForceVisible: false,
@@ -506,7 +499,7 @@ export const useUIStore = create<UIState>()(
         const newFocusMode = !get().focusMode;
         // When entering focus mode, hide cheat sheet
         if (newFocusMode) {
-          set({ focusMode: true, cheatSheetVisible: false });
+          set({ focusMode: true, bottomStrip: closeShortcuts(get().bottomStrip) });
         } else {
           set({ focusMode: false });
         }
@@ -514,7 +507,7 @@ export const useUIStore = create<UIState>()(
       
       setFocusMode: (enabled) => {
         if (enabled) {
-          set({ focusMode: true, cheatSheetVisible: false });
+          set({ focusMode: true, bottomStrip: closeShortcuts(get().bottomStrip) });
         } else {
           set({ focusMode: false });
         }
@@ -528,10 +521,10 @@ export const useUIStore = create<UIState>()(
       // Visibility actions
       toggleInspector: () => set((s) => ({ inspectorOpen: !s.inspectorOpen })),
       setInspectorOpen: (open) => set({ inspectorOpen: open }),
-      setInspectorActiveTab: (tab) => set({ inspectorActiveTab: tab }),
       
-      toggleCheatSheet: () => set((s) => ({ cheatSheetVisible: !s.cheatSheetVisible })),
-      setCheatSheetVisible: (visible) => set({ cheatSheetVisible: visible }),
+      // The shortcut list is one of the bottom strips, so opening it closes the others.
+      toggleCheatSheet: () => set((s) => ({ bottomStrip: s.bottomStrip === 'shortcuts' ? null : 'shortcuts' })),
+      setCheatSheetVisible: (visible) => set((s) => ({ bottomStrip: visible ? 'shortcuts' : closeShortcuts(s.bottomStrip) })),
       setHasSeenShortcutsHint: (seen) => set({ hasSeenShortcutsHint: seen }),
       
       openCommandPalette: () => set({ commandPaletteOpen: true }),
@@ -798,8 +791,6 @@ export const useUIStore = create<UIState>()(
       },
       
       // Help sidebar actions (Sprint E)
-      setHelpSidebarOpen: (open) => set({ helpSidebarOpen: open }),
-      toggleHelpSidebar: () => set((s) => ({ helpSidebarOpen: !s.helpSidebarOpen })),
       
       // Tutorial actions (Sprint F)
       setTutorialCompleted: (completed) => set({ tutorialCompleted: completed }),
@@ -814,7 +805,7 @@ export const useUIStore = create<UIState>()(
         theme: state.theme,
         themeMode: state.themeMode,
         focusMode: state.focusMode,
-        // cheatSheetVisible: NOT persisted (Hard Rule A)
+        // bottomStrip: NOT persisted, so no strip ever opens by itself (Hard Rule A)
         hasSeenShortcutsHint: state.hasSeenShortcutsHint,
         gridVisible: state.gridVisible,
         snapEnabled: state.snapEnabled,

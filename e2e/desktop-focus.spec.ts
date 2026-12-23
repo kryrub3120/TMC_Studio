@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { boardViewport, expectSavedAfterEdit, expectSingleCloudProject, openBoard, useCloudUser } from './cloud-board';
+import { boardViewport, openBoard, readCloudProjects, useCloudUser } from './cloud-board';
 
 test.use({ hasTouch: false, viewport: { width: 1366, height: 768 } });
 
@@ -42,11 +42,17 @@ test('the last explicit mode survives reload in both directions', async ({ page 
   await expect(page.getByTestId('board-rail')).toBeVisible();
 });
 
-test('library shortcuts open the requested type and can shrink beside the pitch', async ({ page }) => {
+test('library shortcuts open the requested type, and the full library can still shrink', async ({ page }) => {
   for (const type of ['session', 'exercise', 'all']) {
     await page.getByTestId('rail-' + (type === 'all' ? 'library' : type)).click();
-    if (type !== 'all') await page.getByTestId('rail-browse').click();
+    if (type !== 'all') {
+      await page.getByTestId('coaching-more').click();
+      await page.getByTestId('rail-browse').click();
+    }
     const library = page.locator('[data-tour="projects-panel"]');
+    await expect(library.getByTestId('library-type-' + type)).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('library-expand').click();
+    await expect(page.getByTestId('library-strip')).toBeHidden();
     await expect(library.getByTestId('library-type-' + type)).toHaveAttribute('aria-pressed', 'true');
     const width = (await library.boundingBox())!.width;
     await page.getByTestId('library-resize').click();
@@ -56,15 +62,17 @@ test('library shortcuts open the requested type and can shrink beside the pitch'
   }
 });
 
-test('pen opens Focus and returns to Add, layers and pitch remain reachable', async ({ page }) => {
+test('pen opens Focus and returns to Add, the view switches and pitch remain reachable', async ({ page }) => {
   await page.getByTestId('rail-add').click();
   await page.getByTestId('rail-drawing').click();
   await expect(page.getByTestId('touch-exit-focus')).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByTestId('touch-exit-focus').click();
   await expect(page.getByTestId('rail-add')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('rail-layers').click();
-  await expect(page.getByTestId('board-panel')).toContainText('Warstwy');
+  await expect(page.getByTestId('rail-layers')).toHaveCount(0);
+  await page.getByTestId('view-button').click();
+  await expect(page.getByTestId('view-strip')).toContainText('Goście');
+  await page.getByTestId('view-close').click();
   await page.getByTestId('rail-pitch').click();
   await expect(page.locator('[data-board-id="half-2d"]')).toBeVisible();
 });
@@ -81,46 +89,95 @@ test('mouse opens the pitch menu in Focus and F dismisses it with the bars', asy
   await expect(page.getByTestId('board-rail')).toBeVisible();
 });
 
-test('exercise and session share the board and survive a cloud reload', async ({ page }) => {
+test('the plan is its own project, fed from the board, and survives a reload', async ({ page }) => {
   await page.getByTestId('rail-exercise').click();
   const form = page.getByTestId('rail-form-exercise');
   await form.getByRole('spinbutton').first().fill('16');
+  await page.getByTestId('coaching-more').click();
+  await form.getByRole('button', { name: '+ Cel' }).click();
   await form.locator('textarea').first().fill('Pressing');
   await page.getByTestId('rail-add-plan').click();
   const panel = page.getByTestId('rail-form-session');
   const rows = panel.getByTestId('plan-item');
-  await expect(panel.getByTestId('plan-total')).toHaveText('16 min');
-  await panel.getByRole('button', { name: /^\+/ }).click();
-  await rows.last().getByRole('textbox').fill('Rondo');
-  await rows.last().getByRole('spinbutton').fill('9');
-  await rows.last().getByRole('button').first().click();
-  await expect(panel.getByTestId('plan-total')).toHaveText('25 min');
-  await panel.locator('textarea').first().fill('Jan');
-  await expectSavedAfterEdit(page);
-  const { document } = await expectSingleCloudProject(page, 'dev-e2e-desktop-focus');
-  expect(document).not.toMatchObject({ projectType: 'session' });
-  expect(JSON.stringify(document).split('"sessionPlanDetails"')).toHaveLength(2);
+  const popover = panel.getByTestId('coaching-popover');
+  const total = panel.getByTestId('plan-total');
+  await expect(total).toHaveText('16 min');
+  // The plan is dated without anyone picking a day.
+  await expect(panel.getByTestId('plan-date')).toContainText(/^(Dziś|Jutro), /);
+  await panel.getByTestId('plan-add').click();
+  await panel.getByTestId('plan-source').first().click();
+  await popover.getByRole('button', { name: 'Gotowe' }).click();
+  await rows.last().click();
+  await popover.getByRole('textbox', { name: 'Nazwa ćwiczenia' }).fill('Rondo');
+  await popover.getByRole('spinbutton').fill('9');
+  await popover.getByRole('button', { name: 'Wcześniej w planie' }).click();
+  await expect(total).toHaveText('25 min');
+  await panel.getByTestId('coaching-more').click();
+  await popover.locator('textarea').first().fill('Jan');
+  type Stored = { document: { projectType?: string; sessionPlanDetails?: { date: string; staff: string; exercises: unknown[] } } };
+  const plans = async () => (await readCloudProjects(page, 'dev-e2e-desktop-focus') as unknown as Stored[])
+    .filter(project => project.document.projectType === 'session');
+  await expect.poll(async () => (await plans())[0]?.document.sessionPlanDetails?.staff).toBe('Jan');
+  // One plan for the day, and the board it was filled from has none of its own.
+  expect(await plans()).toHaveLength(1);
+  expect((await plans())[0].document.sessionPlanDetails?.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  for (const project of await readCloudProjects(page, 'dev-e2e-desktop-focus') as unknown as Stored[]) {
+    if (project.document.projectType !== 'session') expect(project.document.sessionPlanDetails).toBeUndefined();
+  }
   await page.reload();
   await page.getByTestId('rail-session').click();
-  await expect(rows.first().getByRole('textbox')).toHaveValue('Rondo');
-  await expect(rows.first().getByRole('spinbutton')).toHaveValue('9');
-  await expect(panel.locator('textarea').first()).toHaveValue('Jan');
-  await rows.first().getByRole('button').last().click();
-  await expect(panel.getByTestId('plan-total')).toHaveText('16 min');
+  await expect(rows.first()).toHaveAttribute('data-minutes', '9');
+  await rows.first().click();
+  await expect(popover.getByRole('textbox', { name: 'Nazwa ćwiczenia' })).toHaveValue('Rondo');
+  await popover.getByRole('button', { name: 'Usuń z konspektu' }).click();
+  await expect(total).toHaveText('16 min');
+  await panel.getByRole('button', { name: 'Cofnij' }).click();
+  await expect(total).toHaveText('25 min');
+  await panel.getByTestId('coaching-more').click();
+  await expect(popover.locator('textarea').first()).toHaveValue('Jan');
   await page.getByTestId('rail-exercise').click();
+  await page.getByTestId('coaching-more').click();
   await expect(form.locator('textarea').first()).toHaveValue('Pressing');
 });
 
-test('board settings, layer visibility and text are available in the rail', async ({ page }) => {
+test('only one strip at a time takes the bottom of the editor', async ({ page }) => {
+  const plan = page.getByTestId('rail-form-session');
+  await page.getByTestId('rail-session').click();
+  await expect(plan).toBeVisible();
+  await page.getByTestId('rail-squad').click();
+  await expect(plan).toBeHidden();
+  await expect(page.getByTestId('rail-squad')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('rail-session').click();
+  await expect(plan).toBeVisible();
+  await expect(page.getByTestId('rail-squad')).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('Escape');
+  await expect(plan).toBeHidden();
+});
+
+test('board settings, view switches and text are available', async ({ page }) => {
   await page.getByTestId('rail-add').click();
   await page.getByTestId('rail-text').click();
   await page.getByTestId('rail-pitch').click();
   await expect(page.getByTestId('panel-rotate')).toBeVisible();
-  for (const id of ['rail-pitch-grid', 'layers-arms', 'layers-vision']) {
-    if (id === 'layers-arms') await page.getByTestId('rail-layers').click();
+  for (const id of ['rail-pitch-grid', 'view-arrows']) {
+    if (id === 'view-arrows') await page.getByTestId('view-button').click();
     const toggle = page.getByTestId(id);
     const previous = await toggle.getAttribute('aria-pressed');
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-pressed', String(previous !== 'true'));
   }
+});
+
+test('the session bar takes its date from the settings', async ({ page }) => {
+  await page.getByTestId('topbar-user-button').click();
+  await page.getByTestId('settings-section-trening').click();
+  await page.getByRole('radio', { name: 'Pojutrze' }).click();
+  await page.keyboard.press('Escape');
+  await page.getByTestId('rail-session').click();
+  const expected = await page.evaluate(() => {
+    const date = new Date();
+    date.setDate(date.getDate() + 2);
+    return date.toLocaleDateString('pl', { weekday: 'short', day: 'numeric', month: 'numeric' });
+  });
+  await expect(page.getByTestId('plan-date')).toContainText(expected);
 });

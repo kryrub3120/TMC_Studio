@@ -548,3 +548,27 @@ describe('new board name', () => {
     expect(store.getState().document.name).toBe('Pizarra nueva');
   });
 });
+
+describe('rename of a cloud project', () => {
+  it('renames the stored document too, so opening it does not bring the old name back', async () => {
+    cloud.rows.set('other', { ...createDocument('Old name') });
+    const store = createTestStore();
+
+    await expect(store.getState().renameCloudProject('other', 'New name')).resolves.toBe(true);
+    await store.getState().loadFromCloud('other');
+
+    expect(store.getState().document.name).toBe('New name');
+  });
+
+  it('renames the open project through the document, so autosave keeps it', async () => {
+    const store = createTestStore();
+    store.setState({ cloudProjectId: 'open' });
+    cloud.rows.set('open', store.getState().document);
+
+    await store.getState().renameCloudProject('open', 'New name');
+
+    expect(store.getState().document.name).toBe('New name');
+    expect(store.getState().isDirty).toBe(true);
+    store.getState().clearAutoSaveTimer();
+  });
+});
