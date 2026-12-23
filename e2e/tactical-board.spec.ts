@@ -11,9 +11,10 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { startTour } from './tour';
 
 test.describe('Board onboarding', () => {
-  test('tutorial exposes a prominent global skip action', async ({ page }) => {
+  test('a new visitor gets no tour; started from Help it can be skipped', async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' }));
       localStorage.setItem('tmc-ui-settings', JSON.stringify({
@@ -22,6 +23,9 @@ test.describe('Board onboarding', () => {
       }));
     });
     await page.goto('/app');
+    await page.waitForSelector('canvas');
+    await expect(page.getByTestId('tutorial-skip')).toHaveCount(0);
+    await startTour(page);
     await expect(page.getByTestId('tutorial-skip')).toBeVisible();
     await page.getByTestId('tutorial-skip').click();
     await expect(page.getByTestId('tutorial-skip')).toBeHidden();
@@ -193,7 +197,16 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     });
   }
 
+  test('the bench stays only on a phone, a tablet has the Squad panel', async ({ page }) => {
+    await expect(page.getByTestId('squad-bench')).toHaveCount(0);
+    await page.setViewportSize({ width: 800, height: 1100 });
+    await expect(page.getByTestId('squad-bench')).toHaveCount(0);
+    await page.getByTestId('focus-open').click();
+    await expect(page.getByTestId('squad-strip')).toBeVisible();
+  });
+
   test('collapsed squad bench offers direct first-player creation', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     const quickAdd = page.getByRole('button', { name: /Dodaj pierwszego zawodnika|Add first player/i });
     await expect(quickAdd).toBeVisible();
     await quickAdd.click();

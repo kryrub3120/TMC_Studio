@@ -245,6 +245,8 @@ test.describe('Settings persistence', () => {
     await expect(viewport).toHaveAttribute('data-element-count', '2');
     await closeSettings(page);
 
+    // Only a phone has the bench under the pitch.
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('button', { name: /Pokaż ławkę składu|Show squad bench/i }).click();
     await page.getByTestId('squad-lineup-select').selectOption('0');
     await expect(page.getByTestId('squad-lineup-select')).toHaveValue('0');

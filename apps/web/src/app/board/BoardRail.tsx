@@ -84,10 +84,8 @@ const ICONS: Record<BoardPanel, ReactNode> = {
 export function BoardRail({
   active,
   strip,
-  benchRef,
   onSelect,
 }: {
-  benchRef: (node: HTMLDivElement | null) => void;
   active: BoardPanel | null;
   /** The bottom strip that is open, marked next to the side panel. */
   strip: BoardPanel | null;
@@ -122,7 +120,6 @@ export function BoardRail({
           );
         })}
       </div>
-      <div className="mt-auto" ref={benchRef} />
     </nav>
   );
 }

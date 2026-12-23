@@ -946,7 +946,7 @@ export const en = {
     editPlayerTeam: 'Edit {{name}} team',
     noPlayers: 'No players defined yet. Add your squad above.',
     removePlayer: 'Remove {{name}}',
-    squadTip: 'Tip: After adding players, make sure "Show on board" is enabled above. You will see the squad bench below the pitch. Drag any player onto the pitch to place them.',
+    squadTip: 'Add players here, then drag them onto the pitch from the squad on the board.',
     languageHint: 'Choose the application language.',
     keyboardShortcuts: 'Keyboard shortcuts',
     shortcutCustomizationHint: 'Shortcuts are grouped by editor workflow. Pro and Club Pro can click a shortcut and record a custom combo.',

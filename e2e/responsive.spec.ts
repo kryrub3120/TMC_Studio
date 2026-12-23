@@ -41,6 +41,7 @@ test.describe('Board responsive shell', () => {
   });
 
   test('wheel over the squad team selector changes the active team', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript(() => {
       localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' }));
       localStorage.setItem('tmc-ui-settings', JSON.stringify({

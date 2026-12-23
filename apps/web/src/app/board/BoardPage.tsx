@@ -8,6 +8,7 @@ import { RailCoaching } from '../coaching/RailCoaching';
 import { BoardRail, type BoardPanel } from './BoardRail';
 import { useUIStore, type ActiveTool } from '../../store/useUIStore';
 import { SquadStrip } from './SquadStrip';
+import { needsSquadBench } from './squadBench';
 import { ViewButton, ViewStrip } from './ViewStrip';
 import { boardCanvas } from '../../utils/exportUtils';
 import { selectPitchBoard } from './selectPitchBoard';
@@ -20,7 +21,6 @@ import {
   CommandPaletteModal, 
   ShortcutsStrip,
   Tooltips,
-  ShortcutsHint, 
   EmptyStateOverlay, 
   ToastHint, 
   ZoomWidget,
@@ -207,19 +207,14 @@ export function BoardPage(props: BoardPageProps) {
     return () => setThumbnailGenerator(null);
   }, [state.stageRef, state.canvasWidth, state.canvasHeight]);
 
-  // Tutorial trigger (Sprint F): show once per user (rules in tutorialVisibility.ts).
-  // New boards include an initial lineup, so this cannot depend on elements.length.
+  // The tutorial opens only from Help (rules in tutorialVisibility.ts).
   const tutorialModalOpen = props.tutorialModalOpen ?? false;
-  const startedFromContentImport = props.startedFromContentImport ?? false;
   // Reserve the tour layout on the first render, before its overlay mounts.
   const tutorialVisible = shouldShowTutorial({
-    tutorialCompleted: state.tutorialCompleted,
     forceVisible: state.tutorialForceVisible,
     isPrintMode: state.isPrintMode,
     cheatSheetVisible: state.cheatSheetVisible,
     modalOpen: tutorialModalOpen,
-    startedFromContentImport,
-    coarsePointer: hasCoarsePointer(),
   });
   const setShowTutorial = state.setShowTutorial;
   useEffect(() => {
@@ -232,11 +227,6 @@ export function BoardPage(props: BoardPageProps) {
     onCloseSettingsModal();
     state.setTutorialCompleted(true);
     state.setShowTutorial(false);
-    // UX-C: restore user's original Squad Bench preference after tutorial
-    if (tutorialSquadPreference !== null) {
-      state.setSquadVisible(tutorialSquadPreference);
-      tutorialSquadPreference = null;
-    }
   };
 
   const handleTutorialComplete = () => {
@@ -245,15 +235,7 @@ export function BoardPage(props: BoardPageProps) {
     onCloseSettingsModal();
     state.setTutorialCompleted(true);
     state.setShowTutorial(false);
-    // UX-C: restore user's original Squad Bench preference after tutorial
-    if (tutorialSquadPreference !== null) {
-      state.setSquadVisible(tutorialSquadPreference);
-      tutorialSquadPreference = null;
-    }
   };
-
-  // UX-C: track original Squad Bench preference for tutorial restore
-  let tutorialSquadPreference: boolean | null = null;
 
   // Reveal the real element each tutorial step describes, so the coach sees the
   // actual panel open — not just a label floating over a collapsed strip.
@@ -284,13 +266,6 @@ export function BoardPage(props: BoardPageProps) {
         if (firstPlayer) state.selectElement(firstPlayer.id, false);
         break;
       }
-      case 'squad':
-        // UX-C: save original preference, temporarily show bench
-        if (tutorialSquadPreference === null) {
-          tutorialSquadPreference = state.squadVisible;
-        }
-        if (!state.squadVisible) state.setSquadVisible(true);
-        break;
       case 'steps':
         if (state.bottomBarHeight < 140) state.setBottomBarHeight(140);
         break;
@@ -339,12 +314,12 @@ export function BoardPage(props: BoardPageProps) {
   const [barTarget, setBarTarget] = useState<HTMLDivElement | null>(null);
   const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const [benchTarget, setBenchTarget] = useState<HTMLDivElement | null>(null);
   const bottomStrip = useUIStore((s) => s.bottomStrip);
   const setBottomStrip = useUIStore((s) => s.setBottomStrip);
   const squadStrip = bottomStrip === 'squad' || bottomStrip === 'forms' ? bottomStrip : null;
-  // The rail opens it; where there is no rail, the bench stays as it was.
-  const squadShown = rail && !focusMode && squadStrip !== null;
+  // Opened from the rail or from the bar; a phone has the bench instead.
+  const squadShown = (rail || sharedBar) && !focusMode && squadStrip !== null;
+  const bench = !props.embedded && needsSquadBench(state.breakpoint, window.innerHeight);
   const viewShown = !focusMode && bottomStrip === 'view';
   const stripShown = squadShown || viewShown;
   // The settings panel takes the right side; a wide left panel would squeeze the pitch.
@@ -526,7 +501,7 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {rail && !focusMode && <>
-          <BoardRail benchRef={setBenchTarget} active={props.library ? 'library' : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
+          <BoardRail active={props.library ? 'library' : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
@@ -662,18 +637,6 @@ export function BoardPage(props: BoardPageProps) {
 
           {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} onComparePlans={() => onOpenPricingModal()} onSavePdf={state.exportController.exportPDF} />}
 
-          {/* Shortcuts Hint (one-time) */}
-          {!state.focusMode && (
-            <ShortcutsHint
-              isVisible={!state.hasSeenShortcutsHint && !state.cheatSheetVisible}
-              onDismiss={() => state.setHasSeenShortcutsHint(true)}
-              onClick={() => {
-                state.setCheatSheetVisible(true);
-                state.setHasSeenShortcutsHint(true);
-              }}
-            />
-          )}
-
           {/* Tutorial Overlay (Sprint F + H1) — role-aware, controlled by state.showTutorial */}
           {state.showTutorial && (
             <TutorialOverlay
@@ -751,10 +714,8 @@ export function BoardPage(props: BoardPageProps) {
       {/* The strip lies on the hidden bar, so the board keeps its size. */}
       <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: '' } : {})}>
       {!focusMode && <>
-      {/* Expanded bench stays above playback controls. The desktop rail hosts collapsed actions. */}
-      {(!coachingBar || !state.squadVisible) && <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
+      {bench && <div className="relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface">
         <SquadBench
-          collapsedTarget={rail ? benchTarget : null}
           squad={state.squad}
           visible={state.squadVisible}
           canAccess={state.authIsPro}

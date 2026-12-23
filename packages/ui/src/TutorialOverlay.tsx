@@ -172,36 +172,6 @@ const EquipmentDemo = () => (
   </div>
 );
 
-// ─── Step 5: Squad Bench Demo ──────────────────────────────────────
-const SquadDemo = () => {
-  const { t } = useTranslation();
-  return (
-    <div className="rounded-lg border border-border bg-bg/60 p-3">
-      <DemoHeader label={t('tutorial.demos.squad')} />
-      <div className="flex items-center gap-2">
-        {[
-          { name: 'Smith', num: 9, color: 'bg-team-home' },
-          { name: 'Jones', num: 10, color: 'bg-team-home' },
-          { name: 'Lee', num: 7, color: 'bg-team-away' },
-        ].map((player) => (
-          <div
-            key={player.num}
-            className="tour-float flex flex-col items-center gap-1 rounded-md border border-border bg-surface px-2 py-1.5"
-          >
-            <div className={`flex h-8 w-8 items-center justify-center rounded-full ${player.color} text-[10px] font-bold text-white`}>
-              {player.num}
-            </div>
-            <span className="truncate text-[9px] text-text">{player.name}</span>
-          </div>
-        ))}
-        <div className="flex h-10 w-10 items-center justify-center rounded-md border border-dashed border-muted text-muted">
-          +
-        </div>
-      </div>
-    </div>
-  );
-};
-
 // ─── Step 6: Steps & Animation Demo ────────────────────────────────
 const StepsDemo = () => {
   const { t } = useTranslation();
@@ -362,8 +332,6 @@ const StepDemo: React.FC<{ step: TutorialStep }> = ({ step }) => {
       return <OrientationDemo />;
     case 'equipment':
       return <EquipmentDemo />;
-    case 'squad':
-      return <SquadDemo />;
     case 'steps':
       return <StepsDemo />;
     case 'save':
@@ -625,7 +593,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
       )}
 
       {targetRect && (
-        <TourHand rect={targetRect} variant={currentStep.demo === 'squad' ? 'drag' : 'tap'} />
+        <TourHand rect={targetRect} variant="tap" />
       )}
 
       {arrowPath && (

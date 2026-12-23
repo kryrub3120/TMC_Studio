@@ -49,7 +49,7 @@ for (const [width, height] of [[390, 844], [844, 390], [834, 1194], [1366, 768]]
   });
 }
 
-test('the tour waits until a new visitor closes the price list', async ({ page }) => {
+test('no tour opens over or after the price list', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await newVisitor(page);
   await page.goto('/board?upgrade=pro');
@@ -60,7 +60,7 @@ test('the tour waits until a new visitor closes the price list', async ({ page }
 
   await page.keyboard.press('Escape');
   await expect(buy).toHaveCount(0);
-  await expect(page.getByTestId('tutorial-skip')).toBeVisible();
+  await expect(page.getByTestId('tutorial-skip')).toHaveCount(0);
 });
 
 test('Escape closes the dialog and keeps the selection on the board', async ({ page }) => {
