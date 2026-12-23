@@ -10,8 +10,8 @@ const PANELS: BoardPanel[] = ['library', 'add', 'squad', 'formations', 'exercise
 function Icon({ children }: { children: ReactNode }) {
   return (
     <svg
-      width={20}
-      height={20}
+      width={30}
+      height={30}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -19,7 +19,7 @@ function Icon({ children }: { children: ReactNode }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="h-5 w-5 shrink-0"
+      className="h-[30px] w-[30px] shrink-0"
     >
       {children}
     </svg>
@@ -117,7 +117,7 @@ export function BoardRail({
               data-testid={`rail-${panel}`}
               aria-pressed={selected}
               onClick={() => onSelect(panel)}
-              className={`flex min-h-[54px] w-full shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-[11px] font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-surface ${
+              className={`flex min-h-[64px] w-full shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-xs font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-surface ${
                 selected
                   ? 'bg-accent/10 text-accent hover:bg-accent/15'
                   : 'text-muted hover:bg-surface2 hover:text-text'

@@ -72,6 +72,8 @@ test('sign in → new project → edit → reload → export PNG → delete', as
 
   // New project with a unique name.
   const name = `Smoke ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`;
+  const add = library(page).getByTestId('library-new');
+  if (await add.isVisible()) await add.click();
   await library(page).locator('[data-testid^="create-"][data-testid$="-project"]').first().click();
   await expect(library(page)).toBeHidden();
   await page.getByRole('banner').getByTitle('Click to rename').first().click();

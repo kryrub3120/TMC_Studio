@@ -1,0 +1,137 @@
+/**
+ * E2E: the project strip under the pitch. The board stays visible, a click shows
+ * the project on it, and a right click or "···" opens a radial menu.
+ */
+
+import { test, expect, type Page } from '@playwright/test';
+import { openBoard, useCloudUser } from './cloud-board';
+
+const USER_ID = 'dev-e2e-library-strip';
+
+function project(id: string, name: string, x: number) {
+  const now = new Date().toISOString();
+  return {
+    id, user_id: USER_ID, name, description: null,
+    document: {
+      version: '1.0.0', name, createdAt: now, updatedAt: now, currentStepIndex: 0,
+      steps: [{ id: `${id}-s1`, name: '', duration: 0.8, elements: [
+        { id: `${id}-p`, type: 'player', team: 'home', number: 1, position: { x, y: 300 } },
+      ] }],
+      pitchConfig: { width: 1050, height: 680, padding: 40, gridSize: 10 },
+    },
+    thumbnail_url: null, is_public: false, is_template: false, version: 1,
+    created_at: now, updated_at: now, folder_id: null, tags: [], is_favorite: false, is_pinned: false, position: 0,
+  };
+}
+
+async function start(page: Page) {
+  await useCloudUser(page, USER_ID);
+  await page.addInitScript(({ id, projects }) => {
+    const key = `tmc-studio-dev-cloud-projects-${id}`;
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(projects));
+  }, { id: USER_ID, projects: [project('p-press', 'Pressing wysoki', 200), project('p-warm', 'Rozgrzewka', 700)] });
+  await openBoard(page);
+  await page.getByRole('button', { name: 'Otwórz projekty' }).click();
+  await expect(page.getByTestId('library-strip')).toBeVisible();
+}
+
+const stored = (page: Page) => page.evaluate(
+  (id) => JSON.parse(localStorage.getItem(`tmc-studio-dev-cloud-projects-${id}`) ?? '[]') as Array<{ id: string; name: string; document: { name: string } }>,
+  USER_ID,
+);
+
+for (const viewport of [{ width: 1440, height: 900 }, { width: 1180, height: 820 }, { width: 820, height: 1180 }]) {
+  test(`strip sits under the whole pitch and stays open at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await start(page);
+    const strip = page.getByTestId('library-strip');
+
+    await strip.getByText('Rozgrzewka').click();
+    await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('tmc-studio-board') ?? '{}').name)).toBe('Rozgrzewka');
+    await expect(strip).toBeVisible();
+
+    const stripBox = (await strip.boundingBox())!;
+    const canvasBox = (await page.locator('.konvajs-content').first().boundingBox())!;
+    expect(canvasBox.y + canvasBox.height).toBeLessThanOrEqual(stripBox.y + 1);
+    expect(stripBox.y + stripBox.height).toBeLessThanOrEqual(viewport.height + 1);
+
+    await strip.getByTestId('library-close').click();
+    await expect(strip).toBeHidden();
+  });
+}
+
+test('radial menu renames, copies nothing by accident and deletes after a confirmation', async ({ page }) => {
+  await start(page);
+  const strip = page.getByTestId('library-strip');
+  const wheel = page.getByTestId('library-wheel');
+
+  await strip.getByText('Rozgrzewka').click({ button: 'right' });
+  await expect(wheel.getByRole('menuitem')).toHaveCount(6);
+  await expect(wheel).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(wheel).toBeHidden();
+
+  await strip.getByRole('button', { name: 'Akcje projektu Rozgrzewka' }).click();
+  await wheel.getByRole('menuitem', { name: 'Nazwa' }).click();
+  await page.getByLabel('Nazwa projektu').fill('Rozgrzewka z piłką');
+  await page.getByRole('button', { name: 'Gotowe' }).click();
+  await expect.poll(async () => {
+    const row = (await stored(page)).find((item) => item.id === 'p-warm')!;
+    return [row.name, row.document.name];
+  }).toEqual(['Rozgrzewka z piłką', 'Rozgrzewka z piłką']);
+
+  await strip.getByRole('button', { name: 'Akcje projektu Pressing wysoki' }).click();
+  await wheel.getByRole('menuitem', { name: 'Usuń' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Usuń', exact: true }).click();
+  await expect(strip.getByText('Pressing wysoki')).toHaveCount(0);
+});
+
+test('a change made just before picking another project is saved', async ({ page }) => {
+  await start(page);
+  const strip = page.getByTestId('library-strip');
+  await strip.getByText('Pressing wysoki').click();
+  await expect(strip.locator('[aria-current="true"]')).toContainText('Pressing wysoki');
+  await page.keyboard.press('b');
+  await strip.getByText('Rozgrzewka').click();
+  await expect(strip.locator('[aria-current="true"]')).toContainText('Rozgrzewka');
+  const rows = await page.evaluate(
+    (id) => JSON.parse(localStorage.getItem(`tmc-studio-dev-cloud-projects-${id}`) ?? '[]') as Array<{ id: string; document: { steps: Array<{ elements: Array<{ type: string }> }> } }>,
+    USER_ID,
+  );
+  expect(rows.find((row) => row.id === 'p-press')!.document.steps[0].elements.map((element) => element.type)).toContain('ball');
+});
+
+test('duplicating another project saves the open board first', async ({ page }) => {
+  await start(page);
+  const strip = page.getByTestId('library-strip');
+  await strip.getByText('Pressing wysoki').click();
+  await expect(strip.locator('[aria-current="true"]')).toContainText('Pressing wysoki');
+  await page.keyboard.press('b');
+  await strip.getByRole('button', { name: 'Akcje projektu Rozgrzewka' }).click();
+  await page.getByTestId('library-wheel').getByRole('menuitem', { name: 'Powiel' }).click();
+  await expect.poll(async () => (await stored(page)).length).toBe(3);
+  const press = (await stored(page)).find((row) => row.id === 'p-press')! as unknown as { document: { steps: Array<{ elements: Array<{ type: string }> }> } };
+  expect(press.document.steps[0].elements.map((element) => element.type)).toContain('ball');
+});
+
+test('a long press opens the radial menu without opening the project', async ({ page }) => {
+  await start(page);
+  const card = page.getByTestId('library-card').filter({ hasText: 'Rozgrzewka' });
+  const box = (await card.boundingBox())!;
+  const at = { pointerType: 'touch', clientX: box.x + 40, clientY: box.y + 40 };
+  await card.dispatchEvent('pointerdown', at);
+  await expect(page.getByTestId('library-wheel')).toBeVisible();
+  await card.dispatchEvent('pointerup', at);
+  await card.locator('button').first().dispatchEvent('click');
+  await expect(page.getByTestId('library-strip').locator('[aria-current="true"]')).toHaveCount(0);
+});
+
+test('strip is available in print mode', async ({ page }) => {
+  await start(page);
+  await page.getByTestId('library-close').click();
+  await page.getByTestId('rail-pitch').click();
+  await page.getByRole('button', { name: /druk/i }).first().click();
+  await page.keyboard.press('ControlOrMeta+p');
+  await expect(page.getByTestId('library-strip')).toBeVisible();
+  await expect(page.getByTestId('library-strip').getByText('Rozgrzewka')).toBeVisible();
+});

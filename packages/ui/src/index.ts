@@ -108,6 +108,8 @@ export type { SquadBenchProps } from './SquadBench.js';
 export type { SquadPlayer } from '@tmc/core';
 export { ProjectsDrawer, ProjectPreview } from './ProjectsDrawer.js';
 export type { ProjectItem, FolderItem } from './ProjectsDrawer.js';
+export { ProjectLibraryStrip } from './ProjectLibraryStrip.js';
+export type { ProjectLibraryStripProps } from './ProjectLibraryStrip.js';
 export { ContextMenu } from './ContextMenu.js';
 export type { ContextMenuItem } from './ContextMenu.js';
 export { FolderColorPicker } from './FolderColorPicker.js';
