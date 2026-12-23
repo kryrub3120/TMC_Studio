@@ -4,7 +4,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { clearBoard, openBoard, pressAndExpectCount, useCloudUser } from './cloud-board';
+import { clearBoard, openBoard, pressAndExpectCount, readCloudProjects, useCloudUser } from './cloud-board';
 
 /** One step: a picture, which is quick to make. */
 async function board(page: Page) {
@@ -152,17 +152,20 @@ test('a link leads to the animation, can be opened as a copy and switched off', 
   const href = new URL((await page.getByTestId('share-x').getAttribute('href'))!);
   expect(href.searchParams.get('url')).toBe(url);
 
-  await page.goto(url);
-  await expect(page.getByTestId('shared-page')).toHaveAttribute('data-ready', 'true');
-  await page.getByTestId('shared-open').click();
-  await page.waitForURL('**/board**');
-  // One player on the board that was shared, so one in the copy.
-  await expect.poll(() => page.evaluate(() => JSON.stringify(localStorage))).toContain('"player');
+  // The visitor's side in another tab; this one keeps the panel of the author.
+  const visitor = await page.context().newPage();
+  await visitor.goto(url);
+  await expect(visitor.getByTestId('shared-page')).toHaveAttribute('data-ready', 'true');
+  const before = (await readCloudProjects(visitor, 'dev-e2e-share-link')).length;
+  await visitor.getByTestId('shared-open').click();
+  await visitor.waitForURL('**/board**');
+  // The copy is a board of its own, with the player that was shared.
+  await expect.poll(async () => (await readCloudProjects(visitor, 'dev-e2e-share-link')).length).toBe(before + 1);
+  const copy = (await readCloudProjects(visitor, 'dev-e2e-share-link')).at(-1)!;
+  expect(copy.document.steps[0].elements.map((element) => element.type)).toEqual(['player']);
 
-  await page.goto('/board');
-  await page.getByTestId('topbar-share').click();
   await page.getByTestId('share-link-off').click();
   await expect(page.getByTestId('share-link-off')).toHaveCount(0);
-  await page.goto(url);
-  await expect(page.getByRole('heading', { name: 'Ten link jest wyłączony' })).toBeVisible();
+  await visitor.goto(url);
+  await expect(visitor.getByRole('heading', { name: 'Ten link jest wyłączony' })).toBeVisible();
 });
