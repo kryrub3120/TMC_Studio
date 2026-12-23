@@ -9,7 +9,7 @@
  * @see docs/REFACTOR_ROADMAP.md - PR-REFACTOR-1
  */
 
-import { useEffect, useCallback, type RefObject } from 'react';
+import { useEffect, useCallback } from 'react';
 import { useBoardStore } from '../store';
 import { usePlaybackStore } from '../store/usePlaybackStore';
 import { useUIStore } from '../store/useUIStore';
@@ -57,7 +57,6 @@ export interface UseKeyboardShortcutsParams {
   contextMenuVisible: boolean;
 
   // Konva stage ref for pointer hit-testing (scroll-to-resize)
-  stageRef: RefObject<any>;
 }
 
 /**
@@ -77,7 +76,6 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
     addStep,
     onOpenPricingModal, // PR3
     contextMenuVisible,
-    stageRef,
   } = params;
   const { t } = useTranslation();
   const showTranslatedToast = useCallback(
@@ -163,6 +161,8 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
     if (isDialogOpen()) return;
     if (e.code === 'Space' && e.target instanceof Element && e.target.closest('[data-touch-layer] button')) return;
     const isCmd = e.metaKey || e.ctrlKey;
+    // An open wheel takes these keys for itself (see RadialMenu).
+    if (!isCmd && !e.altKey && /^(Escape|[1-7]|Arrow(Up|Down|Left|Right))$/.test(e.key) && document.querySelector('.player-wheel')) return;
     const target = e.target as HTMLElement;
     
     // === Guard: Skip if typing in input / select / contentEditable ===
@@ -1132,56 +1132,4 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
       }
     };
   }, [setPlayerOrientation, showToast]);
-
-  // Scroll-to-resize: wheel over a SELECTED element scales it (no modifier keys).
-  // Equipment -> scaleSelectedEquipmentBy (multiplicative); others -> resizeSelected.
-  // Ctrl/Cmd = zoom and Alt = orientation are handled elsewhere and excluded here.
-  useEffect(() => {
-    let lastApplied = 0;
-    const STEP_MS = 60;
-
-    const handleResizeWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-      if (useUIStore.getState().viewportLocked) return;
-
-      const stage = stageRef.current;
-      if (!stage) return;
-
-      const state = useBoardStore.getState();
-      const { selectedIds, elements } = state;
-      if (selectedIds.length === 0) return;
-
-      // Resolve pointer -> top-most node under cursor, walk up to an element id.
-      stage.setPointersPositions(e);
-      const pos = stage.getPointerPosition();
-      if (!pos) return;
-
-      let node: any = stage.getIntersection(pos);
-      let hitId: string | null = null;
-      while (node) {
-        const nid = typeof node.id === 'function' ? node.id() : undefined;
-        if (nid && selectedIds.includes(nid)) { hitId = nid; break; }
-        node = typeof node.getParent === 'function' ? node.getParent() : null;
-      }
-      if (!hitId) return;
-
-      e.preventDefault();
-
-      // Throttle smooth/trackpad wheels into discrete steps.
-      const now = Date.now();
-      if (now - lastApplied < STEP_MS) return;
-      lastApplied = now;
-
-      const el = elements.find((x) => x.id === hitId);
-      const factor = e.deltaY < 0 ? 1.1 : 0.9;
-      if (el && el.type === 'equipment') {
-        state.scaleSelectedEquipmentBy(factor);
-      } else {
-        state.resizeSelected(factor);
-      }
-    };
-
-    window.addEventListener('wheel', handleResizeWheel, { passive: false });
-    return () => window.removeEventListener('wheel', handleResizeWheel);
-  }, [stageRef]);
 }

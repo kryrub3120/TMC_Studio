@@ -14,7 +14,7 @@ import {
   PlayerNumberStepper,
   stepPlayerNumber,
 } from "./PlayerNumberStepper";
-import { TouchTools } from "./TouchTools";
+import { PlayerForm } from "./wheel/PlayerForm";
 
 function renderStepper(language: Language, value: number | null) {
   return renderToStaticMarkup(
@@ -97,7 +97,7 @@ describe("player number stepper", () => {
   );
 });
 
-describe("TouchTools player number edit", () => {
+describe("player number edit from the wheel", () => {
   const player = {
     id: "p1",
     type: "player" as const,
@@ -110,17 +110,7 @@ describe("TouchTools player number edit", () => {
   function renderTools(language: Language) {
     return renderToStaticMarkup(
       <LanguageProvider initialLanguage={language}>
-        <TouchTools
-          selectInkAt={() => false}
-          extended
-          player={player}
-          origin={{ x: 100, y: 100 }}
-          pan={{ x: 0, y: 0 }}
-          scale={1}
-          width={1024}
-          height={768}
-          close={() => {}}
-        />
+        <PlayerForm player={player} saved={() => {}} />
       </LanguageProvider>,
     );
   }
