@@ -6,7 +6,8 @@
 import { RailPitch } from './RailPitch';
 import { RailCoaching } from '../coaching/RailCoaching';
 import { BoardRail, type BoardPanel } from './BoardRail';
-import type { ActiveTool } from '../../store/useUIStore';
+import { useUIStore, type ActiveTool } from '../../store/useUIStore';
+import { SquadStrip } from './SquadStrip';
 import { selectPitchBoard } from './selectPitchBoard';
 import { useRef, useEffect, useState } from 'react';
 import {
@@ -328,19 +329,29 @@ export function BoardPage(props: BoardPageProps) {
   const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [benchTarget, setBenchTarget] = useState<HTMLDivElement | null>(null);
-  const [squadTarget, setSquadTarget] = useState<HTMLDivElement | null>(null);
+  const bottomStrip = useUIStore((s) => s.bottomStrip);
+  const setBottomStrip = useUIStore((s) => s.setBottomStrip);
+  const squadStrip = bottomStrip === 'squad' || bottomStrip === 'forms' ? bottomStrip : null;
+  // The rail opens it; where there is no rail, the bench stays as it was.
+  const stripShown = rail && !focusMode && squadStrip !== null;
   const layers = rail && panel === 'layers';
   // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
-  const coachingKind = panel === 'exercise' || panel === 'session' ? panel : null;
+  const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
   const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
   const selectPanel = (next: BoardPanel) => {
     if (next === 'library') {
+      setBottomStrip(null);
       onOpenProjectsDrawer('all');
       return;
     }
+    // One strip at the bottom at a time, and the side panel stays as it was.
+    if (next === 'squad' || next === 'formations' || next === 'exercise' || next === 'session') {
+      const strip = next === 'formations' ? 'forms' : next;
+      onCloseProjectsDrawer();
+      setBottomStrip(bottomStrip === strip ? null : strip);
+      return;
+    }
     setExpanded(false);
-    // One bar under the pitch at a time.
-    if (next === 'exercise' || next === 'session') onCloseProjectsDrawer();
     setPanel(next === panel ? null : next);
   };
   const draw = (tool: ActiveTool) => {
@@ -356,7 +367,7 @@ export function BoardPage(props: BoardPageProps) {
     activeBoardId,
   };
   // Keep the pitch usable beside a wide panel. The inspector handle swaps panels.
-  const compactInspector = rail && panel !== null && !coachingKind && !layers && !hasCoarsePointer();
+  const compactInspector = rail && panel !== null && !layers && !hasCoarsePointer();
   const inspector = (
     <RightInspector
       embedded={layers}
@@ -515,8 +526,8 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {rail && !focusMode && <>
-          <BoardRail benchRef={setBenchTarget} active={panel} onSelect={selectPanel} />
-          {panel && !coachingKind && (
+          <BoardRail benchRef={setBenchTarget} active={panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
+          {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
               <div className="flex items-center border-b border-border pl-4 pr-1">
@@ -530,7 +541,6 @@ export function BoardPage(props: BoardPageProps) {
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
                 {layers && inspector}
-                {panel === 'squad' && <div ref={setSquadTarget} />}
                 {panel === 'add' && <div className="flex flex-wrap gap-2 p-3 pb-0">
                   {(['drawing', 'highlighter'] as const).map(tool => (
                     <button type="button" key={tool} data-testid={`rail-${tool}`} onClick={() => draw(tool)}
@@ -555,7 +565,6 @@ export function BoardPage(props: BoardPageProps) {
       <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative">
           <BoardCanvasSection
             switchInHeader={rail}
-            squadTarget={rail && panel === 'squad' ? squadTarget : null}
             coachPro={state.authIsPro}
             onManageSquad={() => onOpenSettingsModal('squad')}
             stageRef={state.stageRef}
@@ -773,7 +782,9 @@ export function BoardPage(props: BoardPageProps) {
         {!focusMode && (!rail || (!layers && state.selectedIds.length > 0)) && inspector}
       </div>
 
-      {!focusMode && <>
+      {!focusMode && <div className="relative shrink-0" data-testid="board-bottom">
+      {/* The strip lies on the hidden bar, so the board keeps its size. */}
+      <div className={stripShown ? 'invisible' : 'contents'}>
       {/* Expanded bench stays above playback controls. The desktop rail hosts collapsed actions. */}
       {(!coachingBar || !state.squadVisible) && <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
         <SquadBench
@@ -795,8 +806,8 @@ export function BoardPage(props: BoardPageProps) {
         />
       </div>}
       {coachingBar && props.coaching && (
-        <RailCoaching key={coachingBar} {...props.coaching} kind={coachingBar} onClose={() => setPanel(null)}
-          onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => selectPanel('session')}
+        <RailCoaching key={coachingBar} {...props.coaching} kind={coachingBar} onClose={() => setBottomStrip(null)}
+          onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => setBottomStrip('session')}
           onLimit={() => onOpenPricingModal()} />
       )}
       {!coachingBar && <SmartBottomBar
@@ -842,7 +853,9 @@ export function BoardPage(props: BoardPageProps) {
         onNavigate={onNavigateFooter}
       />}
 
-      </>}
+      </div>
+      {stripShown && <SquadStrip pro={state.authIsPro} />}
+      </div>}
       {/* Command Palette */}
       <CommandPaletteModal
         isOpen={state.commandPaletteOpen}

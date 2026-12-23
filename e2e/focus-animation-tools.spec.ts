@@ -54,9 +54,9 @@ test('everyone turns to the ball', async ({ page }) => {
   const user = 'dev-e2e-tools-ball';
   await focusBoard(page, user);
   await enterFocus(page);
-  await page.getByTestId('focus-open').tap();
-  await page.getByTestId('focus-formations').tap();
+  await page.getByTestId('focus-open-formations').tap();
   await page.getByTestId('focus-formation-4-3-3').tap();
+  await page.getByTestId('strip-close').tap();
   await pressAndExpectCount(page, 'b', 12);
   await page.getByTestId('touch-face-ball').tap();
   // The turn has to be visible at once.

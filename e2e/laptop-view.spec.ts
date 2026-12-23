@@ -20,7 +20,7 @@ async function fits(page: Page, ids: string[], size: Size) {
 }
 
 for (const size of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }]) {
-  test(`desktop ${size.width}x${size.height}: Focus from Skład keeps step 2 and the panel`, async ({ page }) => {
+  test(`desktop ${size.width}x${size.height}: Focus from Skład keeps step 2`, async ({ page }) => {
     await page.setViewportSize(size);
     await useCloudUser(page, `dev-e2e-laptop-view-${size.width}`);
     await openBoard(page, 'default');
@@ -31,16 +31,15 @@ for (const size of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }])
     await expect(viewport).toHaveAttribute('data-step-index', '1');
 
     await page.getByTestId('rail-squad').click();
-    const panel = page.getByTestId('board-panel');
-    await expect(panel).toHaveAttribute('aria-label', 'Skład');
-    await expect(panel.getByTestId('focus-formations')).toBeVisible();
-    await fits(page, ['rail-squad', 'panel-resize', 'focus-squad', 'focus-formations', 'focus-team-home'], size);
+    const strip = page.getByTestId('squad-strip');
+    await fits(page, ['rail-squad', 'rail-formations', 'focus-team-home', 'strip-add', 'strip-close'], size);
 
     await page.getByTestId('touch-enter-focus').click();
-    await expect(panel).toBeHidden();
+    await expect(strip).toBeVisible();
+    await strip.getByTestId('strip-close').click();
     await expect(page.getByTestId('focus-dock')).toBeVisible();
-    await fits(page, ['view-flat', 'view-tilted', 'focus-open', 'focus-pitch-settings', 'focus-motion-settings',
-      'motion-step-1', 'focus-rotate', 'touch-exit-focus'], size);
+    await fits(page, ['view-flat', 'view-tilted', 'focus-open', 'focus-open-formations', 'focus-pitch-settings',
+      'focus-motion-settings', 'motion-step-1', 'focus-rotate', 'touch-exit-focus'], size);
 
     await page.getByTestId('view-tilted').click();
     const show = page.getByTestId('show');
@@ -54,12 +53,8 @@ for (const size of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }])
 
     await page.getByTestId('touch-exit-focus').click();
     await expect(page.getByTestId('focus-dock')).toBeHidden();
-    await expect(panel).toBeVisible();
-    await expect(panel).toHaveAttribute('aria-label', 'Skład');
-    await expect(panel.getByTestId('focus-squad')).toHaveAttribute('aria-pressed', 'true');
     await expect(viewport).toHaveAttribute('data-step-count', '2');
     await expect(viewport).toHaveAttribute('data-step-index', '1');
-    await fits(page, ['rail-squad', 'panel-resize', 'focus-formations'], size);
   });
 }
 

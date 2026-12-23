@@ -16,6 +16,7 @@ import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, hasSetDirection, isBallElement, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline } from '@tmc/core';
 import { CoachDock } from './CoachDock';
+import { SquadStrip } from './SquadStrip';
 import { EffectPanels } from './EffectPanels';
 import { useEffectPanel } from './effectPanel';
 import { MotionBar, StepTitle, VisionScope } from './MotionBar';
@@ -660,7 +661,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const single = selectedIds.length === 1 ? elements.find((el) => el.id === selectedIds[0]) : undefined;
   const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
-  const squadChoice = useRef<NonNullable<React.ComponentProps<typeof CoachDock>['choice']>>({ panel: 'squad', team: 'home' });
+  // The strip of shirts takes the place of the bottom bar, on everything but a phone.
+  const squadStrip = useUIStore((s) => (s.bottomStrip === 'squad' || s.bottomStrip === 'forms') && s.breakpoint !== 'sm') && editable;
   const effectPanel = useEffectPanel((s) => s.panel);
   const effectsOpen = useEffectPanel((s) => s.isBarOpen);
   const viewCenter = {
@@ -781,10 +783,6 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       onPointerMove={handleContainerPointerMove}
       onPointerUp={handleContainerPointerUp}
     >
-      {props.squadTarget && !focusMode && (
-        <CoachDock choice={squadChoice.current} target={props.squadTarget} pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
-          pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
-      )}
       <CanvasShell emptyStateOverlay={focusMode ? null : emptyStateOverlay}>
         {useNewCanvas ? (
           <BoardCanvas
@@ -907,9 +905,10 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           <div className="coach-above">
             {!props.coachPro && <span className="coach-mark" aria-hidden="true">TMC STUDIO</span>}
             {QUICK_ANIMATION_ENABLED && focusBars && (effectPanel
-              ? <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
+              ? !squadStrip && <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
               : <><StepTitle /><VisionScope /></>)}
           </div>
+          {squadStrip ? <SquadStrip pro={props.coachPro} /> : <>
           {editable && focusBars && (
             <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
               pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
@@ -922,6 +921,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             <button type="button" aria-label={t('zoom.inAria')} disabled={zoom >= ZOOM_MAX}
               onClick={() => changeFocusZoom(ZOOM_STEP)}>+</button>
           </div>
+          </>}
         </div>
       )}
       {!focusMode && effectsOpen && editable && !isPrintMode && QUICK_ANIMATION_ENABLED && (
