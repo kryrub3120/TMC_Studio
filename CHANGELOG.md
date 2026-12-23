@@ -7,10 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.21.0.
+Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.22.0.
 
 ### Added
-- **TMC Studio, tablica na komputerze** — boczne menu z narzędziami, składem i warstwami, edycja ćwiczenia i konspektu obok boiska, pobieranie PDF, numerowane kroki oraz Focus z paskami sterowania jak na tablecie. Po odświeżeniu wraca ostatni tryb. Na laptopie sterowanie pokazem pozostaje poza boiskiem. Przejście do 2,5D i powrót zachowują zaznaczenie i krok.
 - **Publikowanie z TMC Admin (wewnętrzny)** — przycisk „Opublikuj” wysyła ćwiczenie prosto na Rondopedię, Throwinpedię lub Defensopedię i sam odświeża stronę; „Zdejmij ze strony” je ukrywa. Zastępuje eksport CSV i JSON. Panel wdraża się sam po scaleniu.
 - **Defensopedia, trzecia biblioteka (defensopedia.com)** — ćwiczenia obronne w 10 działach, od rzutu od bramki rywala do roli bramkarza: strona `apps/defenso` po angielsku, polsku i hiszpańsku, plany treningu, druk A4, blog i 10 przykładów. Rondopedia, Throwinpedia, sklep i TMC Studio prowadzą do niej z menu, konta i logowania.
 - **Defensopedia Premium i kolekcje** — cennik 19 zł / 190 zł, kolekcje ćwiczeń obronnych i zapis na e-book; zakup osobno pokazuje „Wkrótce”, a dostęp daje na razie Pass.
@@ -53,6 +52,25 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **Testy** — `@tmc/core` (kroki, kolory), pomocniki planu treningu, parsery arkusza, zgodność tekstów EN/PL/ES na stronach, punkt odniesienia identyfikacji i importu gościa, import w ścieżce ze spacją (#113, #127, #156, #178, #179, #181).
 - **CI i zależności** — audyt bezpieczeństwa, testy funkcji i kontrola tłumaczeń w CI, Dependabot; duże skoki wersji odłożone na po starcie (C9) (#23, #114).
 - **Dokumentacja i agenci** — plan i raport identyfikacji, osobny cykl wersji stron treści, WORKFLOWS, zdalne uruchamianie Codexa i DeepSeeka, kolejka agentów C10 (#125, #126, #133, #135, #136, #148, #185, #193).
+
+## [0.22.0] - 2026-12-23
+
+Widok A: nowy układ edytora na komputerze, ćwiczenie i konspekt obok boiska (#336). Telefon i samouczek bez zmian.
+
+### Added
+- **Boczne menu na komputerze** (od 1024 px) — narzędzia, skład, boisko i warstwy po lewej, więcej miejsca na boisko.
+- **Ćwiczenie i konspekt obok boiska** — formularze przy tablicy, dodawanie ćwiczeń do konspektu, czas i kolejność, pobieranie PDF z obu.
+- **Focus na komputerze** — paski sterowania jak na tablecie, wejście i wyjście klawiszem F, numerowane kroki ze strzałkami. Po odświeżeniu wraca ostatni tryb.
+
+### Changed
+- **Pokaz 2,5D na laptopie** — własny pasek sterowania i oś czasu poza boiskiem, „Z góry” zmienia perspektywę, a 2D i Escape wracają do tego samego kroku i zaznaczenia.
+- **Kadrowanie 2,5D** — przy ustawieniach od bramki do bramki widać też linie boczne.
+- **Skład** — formacje i ławka z lewej, po powrocie z Focusa zostaje wybrana drużyna i zakładka.
+- **Panele na mniejszych ekranach** — właściwości i lewy panel nie zwężają boiska jednocześnie.
+
+### Fixed
+- **Rysowanie stref i strzałek** — puszczenie myszy nad panelem kończy rysunek w ostatnim punkcie na tablicy, a narzędzie działa od razu po skrócie.
+- **Rozmiar boiska** nie skacze przy przełączaniu trybów i podczas rysowania.
 
 ## [0.21.0] - 2026-12-22
 
