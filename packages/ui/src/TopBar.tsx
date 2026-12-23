@@ -1151,7 +1151,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <div className="w-6 h-6 rounded-md bg-accent flex items-center justify-center">
             <span className="text-white text-xs font-bold">T</span>
           </div>
-          <span className="font-semibold text-text text-sm hidden whitespace-nowrap sm:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden">
+          <span className="font-semibold text-text text-sm hidden whitespace-nowrap sm:block lg:hidden xl:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden">
             TMC Studio
           </span>
         </div>
@@ -1192,7 +1192,8 @@ export const TopBar: React.FC<TopBarProps> = ({
                 setEditValue(projectName);
                 setIsEditing(true);
               }}
-              className="max-w-[90px] truncate text-sm font-medium text-text transition-colors hover:text-accent cursor-text sm:max-w-[150px] xl:max-w-[200px]"
+              className="max-w-[90px] truncate text-sm font-medium text-text transition-colors hover:text-accent cursor-text sm:max-w-[150px] lg:min-w-[90px] lg:text-left xl:max-w-[200px]"
+              data-testid="project-name"
               data-tip={t('topbar.clickRename')}
             >
               {projectName}
@@ -1204,12 +1205,12 @@ export const TopBar: React.FC<TopBarProps> = ({
               data-tip={t('projects.newAnimation')} aria-label={t('projects.newAnimation')}
               className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-accent/50 px-2 py-1 text-xs font-semibold text-accent transition-colors hover:bg-accent/10 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:justify-center">
               <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-              <span className="hidden xl:inline">{t('projects.newAnimation')}</span>
+              <span className="hidden 2xl:inline">{t('projects.newAnimation')}</span>
             </button>
           )}
 
           {/* Save status indicator (PR-L5-MINI) */}
-          <div className="hidden sm:flex xl:w-28 xl:shrink-0 xl:whitespace-nowrap">
+          <div className="hidden sm:flex lg:shrink-0 lg:whitespace-nowrap 2xl:w-28">
             {!isOnline ? (
               <span data-testid="save-status" data-status="offline" className="hidden text-xs px-1.5 py-0.5 rounded bg-red-500/10 text-red-400 sm:inline-flex">
                 {t('topbar.offline')}
