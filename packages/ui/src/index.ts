@@ -45,7 +45,7 @@ export { BoardTools, TopBar } from './TopBar.js';
 export type { TopBarProps, ExportFormat } from './TopBar.js';
 
 export { RightInspector } from './RightInspector.js';
-export type { RightInspectorProps, InspectorElement, ElementInList, LayerVisibility, LayerType } from './RightInspector.js';
+export type { RightInspectorProps, InspectorElement } from './RightInspector.js';
 
 export { BottomStepsBar } from './BottomStepsBar.js';
 export type { BottomStepsBarProps, StepInfo, Duration } from './BottomStepsBar.js';
@@ -156,5 +156,4 @@ export type { TutorialStep, Plan, TutorialStepContent } from './tutorialSteps.js
 export { SHARED_COLORS, getColorsForMode, sanitizeColorForPrint, TEAM_KIT_PRESETS } from './colors.js';
 export { parseSquadRoster } from './squadRoster.js';
 export { scrollHorizontalStrip } from './horizontalWheel.js';
-export { SHARED_COLORS, getColorsForMode, sanitizeColorForPrint } from './colors.js';
 export { createCheckoutUrl } from './checkout.js';

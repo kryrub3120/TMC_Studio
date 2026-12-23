@@ -3,9 +3,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from '@tmc/ui';
 
-export type BoardPanel = 'library' | 'add' | 'squad' | 'formations' | 'exercise' | 'session' | 'pitch' | 'layers';
+export type BoardPanel = 'library' | 'add' | 'squad' | 'formations' | 'exercise' | 'session' | 'pitch';
 
-const PANELS: BoardPanel[] = ['library', 'add', 'squad', 'formations', 'exercise', 'session', 'pitch', 'layers'];
+const PANELS: BoardPanel[] = ['library', 'add', 'squad', 'formations', 'exercise', 'session', 'pitch'];
 
 function Icon({ children }: { children: ReactNode }) {
   return (
@@ -77,13 +77,6 @@ const ICONS: Record<BoardPanel, ReactNode> = {
       <path d="M12 4.5v15" />
       <circle cx="12" cy="12" r="2.5" />
       <path d="M3 9h3v6H3M21 9h-3v6h3" />
-    </Icon>
-  ),
-  layers: (
-    <Icon>
-      <path d="M12 4l8 4-8 4-8-4z" />
-      <path d="M4 12l8 4 8-4" />
-      <path d="M4 16l8 4 8-4" />
     </Icon>
   ),
 };
