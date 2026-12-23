@@ -1,0 +1,189 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T02:20:00Z"
+ },
+ "title": "Droga do Pro: makieta",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Cała droga, komputer",
+   "is_interactive": true
+  },
+  "DrogaIpad.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 834,
+   "h": 1194,
+   "title": "Cała droga, iPad",
+   "is_interactive": true
+  },
+  "DrogaTelefon.dc.html": {
+   "x": 2434,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Cała droga, telefon",
+   "is_interactive": true
+  },
+  "OpcjaAKomputer.dc.html": {
+   "x": 0,
+   "y": 1614,
+   "w": 1440,
+   "h": 900,
+   "title": "Opcja A, komputer",
+   "is_interactive": true
+  },
+  "OpcjaAIpad.dc.html": {
+   "x": 1520,
+   "y": 1614,
+   "w": 834,
+   "h": 1194,
+   "title": "Opcja A, iPad",
+   "is_interactive": true
+  },
+  "OpcjaATelefon.dc.html": {
+   "x": 2434,
+   "y": 1614,
+   "w": 390,
+   "h": 844,
+   "title": "Opcja A, telefon",
+   "is_interactive": true
+  },
+  "OpcjaBKomputer.dc.html": {
+   "x": 0,
+   "y": 3228,
+   "w": 1440,
+   "h": 900,
+   "title": "Opcja B, komputer",
+   "is_interactive": true
+  },
+  "OpcjaBIpad.dc.html": {
+   "x": 1520,
+   "y": 3228,
+   "w": 834,
+   "h": 1194,
+   "title": "Opcja B, iPad",
+   "is_interactive": true
+  },
+  "OpcjaBTelefon.dc.html": {
+   "x": 2434,
+   "y": 3228,
+   "w": 390,
+   "h": 844,
+   "title": "Opcja B, telefon",
+   "is_interactive": true
+  },
+  "OpcjaCKomputer.dc.html": {
+   "x": 0,
+   "y": 4842,
+   "w": 1440,
+   "h": 900,
+   "title": "Opcja C, komputer",
+   "is_interactive": true
+  },
+  "OpcjaCIpad.dc.html": {
+   "x": 1520,
+   "y": 4842,
+   "w": 834,
+   "h": 1194,
+   "title": "Opcja C, iPad",
+   "is_interactive": true
+  },
+  "OpcjaCTelefon.dc.html": {
+   "x": 2434,
+   "y": 4842,
+   "w": 390,
+   "h": 844,
+   "title": "Opcja C, telefon",
+   "is_interactive": true
+  },
+  "CennikKomputer.dc.html": {
+   "x": 0,
+   "y": 6456,
+   "w": 1440,
+   "h": 900,
+   "title": "Cennik, komputer",
+   "is_interactive": true
+  },
+  "CennikIpad.dc.html": {
+   "x": 1520,
+   "y": 6456,
+   "w": 834,
+   "h": 1194,
+   "title": "Cennik, iPad",
+   "is_interactive": true
+  },
+  "CennikTelefon.dc.html": {
+   "x": 2434,
+   "y": 6456,
+   "w": 390,
+   "h": 844,
+   "title": "Cennik, telefon",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "DrogaIpad.dc.html",
+  "DrogaTelefon.dc.html",
+  "OpcjaAKomputer.dc.html",
+  "OpcjaAIpad.dc.html",
+  "OpcjaATelefon.dc.html",
+  "OpcjaBKomputer.dc.html",
+  "OpcjaBIpad.dc.html",
+  "OpcjaBTelefon.dc.html",
+  "OpcjaCKomputer.dc.html",
+  "OpcjaCIpad.dc.html",
+  "OpcjaCTelefon.dc.html",
+  "CennikKomputer.dc.html",
+  "CennikIpad.dc.html",
+  "CennikTelefon.dc.html"
+ ],
+ "notes": {
+  "droga": {
+   "x": 0,
+   "y": -250,
+   "text": "Cała droga: od pierwszego ruchu do zapisanego filmu",
+   "kind": "title1",
+   "maxW": 2820
+  },
+  "opcjaa": {
+   "x": 0,
+   "y": 1364,
+   "text": "Opcja A: pasek pod animacją",
+   "kind": "title1",
+   "maxW": 2820
+  },
+  "opcjab": {
+   "x": 0,
+   "y": 2978,
+   "text": "Opcja B: dwa filmy obok siebie",
+   "kind": "title1",
+   "maxW": 2820
+  },
+  "opcjac": {
+   "x": 0,
+   "y": 4592,
+   "text": "Opcja C: film w telefonie zawodnika",
+   "kind": "title1",
+   "maxW": 2820
+  },
+  "cennik": {
+   "x": 0,
+   "y": 6206,
+   "text": "Cennik, wspólny dla każdej opcji",
+   "kind": "title1",
+   "maxW": 2820
+  }
+ },
+ "designSystems": []
+}

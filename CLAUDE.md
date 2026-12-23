@@ -5,6 +5,9 @@ Wspólne zasady dla wszystkich agentów i integracji z Rondo i Autami: `AGENTS.m
 (wartości produktu §0, flow §4). Decyzje o edytorze: `docs/EDITOR_RULES.md`. Błędy do niepowtarzania:
 `docs/agents/LESSONS.md`.
 
+Na hasło **„przejmuj koordynację”** zacznij od `docs/HANDOFF.md`. Po większym kroku dopisz w opisie swojego PR
+„Stan i następny krok” (2–4 zdania).
+
 ## Bieżący cel: start sprzedaży (stan 2026-12-20)
 
 - Koordynacja projektu (rola, zasady Krystiana, pułapki, lista „tylko Krystian”): `docs/agents/COORDINATOR.md`.
