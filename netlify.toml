@@ -52,6 +52,10 @@
   # Node.js bundler (esbuild for TypeScript)
   node_bundler = "esbuild"
 
+# TMC Admin Services screen: checks the sites and services (production deploy only).
+[functions."service-check"]
+  schedule = "*/5 * * * *"
+
 # API routes to functions (MUST be first!)
 [[redirects]]
   from = "/api/*"

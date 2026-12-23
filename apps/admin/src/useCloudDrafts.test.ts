@@ -127,6 +127,8 @@ class FakeCloud {
       publications: async () => [],
       publish: async () => ({}),
       read: async () => ({}),
+      payments: async () => { throw new Error("unused"); },
+      checkServices: async () => {},
       signOut: async () => {
         this.signOutCalls += 1;
       },

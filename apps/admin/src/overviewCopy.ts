@@ -2,7 +2,7 @@ import type { Lang } from "./types";
 
 export interface OverviewCopy {
   navLabel: string;
-  sections: { dashboard: string; users: string; drills: string };
+  sections: { dashboard: string; users: string; payments: string; drills: string; services: string };
   loading: string;
   failed: string;
   retry: string;
@@ -28,7 +28,6 @@ export interface OverviewCopy {
   paying: string;
   payingHint: string;
   revenue: string;
-  stripeLater: string;
   journey: string;
   journeyHint: string;
   steps: [string, string, string, string];
@@ -67,7 +66,7 @@ export interface OverviewCopy {
 export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   pl: {
     navLabel: "Działy panelu",
-    sections: { dashboard: "Pulpit", users: "Użytkownicy", drills: "Ćwiczenia" },
+    sections: { dashboard: "Pulpit", users: "Użytkownicy", payments: "Płatności", drills: "Ćwiczenia", services: "Usługi" },
     loading: "Wczytywanie…",
     failed: "Nie udało się wczytać danych.",
     retry: "Spróbuj ponownie",
@@ -92,8 +91,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
     notYet: "Jeszcze nie mierzymy",
     paying: "Płacący",
     payingHint: "konta z planem Pro lub Zespół",
-    revenue: "Przychód i rezygnacje",
-    stripeLater: "Po podłączeniu Stripe",
+    revenue: "Przychód miesięczny",
     journey: "Droga trenera",
     journeyHint: "Nowe konta z tego okresu",
     steps: ["Nowe konto", "Pierwsza tablica", "Animacja", "Płacący"],
@@ -130,7 +128,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   },
   en: {
     navLabel: "Panel sections",
-    sections: { dashboard: "Dashboard", users: "Users", drills: "Drills" },
+    sections: { dashboard: "Dashboard", users: "Users", payments: "Payments", drills: "Drills", services: "Services" },
     loading: "Loading…",
     failed: "Could not load the data.",
     retry: "Try again",
@@ -155,8 +153,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
     notYet: "Not measured yet",
     paying: "Paying",
     payingHint: "accounts on Pro or Team",
-    revenue: "Revenue and cancellations",
-    stripeLater: "Once Stripe is connected",
+    revenue: "Monthly revenue",
     journey: "Coach journey",
     journeyHint: "Accounts created in this period",
     steps: ["New account", "First board", "Animation", "Paying"],
@@ -193,7 +190,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   },
   es: {
     navLabel: "Secciones del panel",
-    sections: { dashboard: "Resumen", users: "Usuarios", drills: "Ejercicios" },
+    sections: { dashboard: "Resumen", users: "Usuarios", payments: "Pagos", drills: "Ejercicios", services: "Servicios" },
     loading: "Cargando…",
     failed: "No se pudieron cargar los datos.",
     retry: "Reintentar",
@@ -218,8 +215,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
     notYet: "Aún no lo medimos",
     paying: "De pago",
     payingHint: "cuentas con Pro o Equipo",
-    revenue: "Ingresos y bajas",
-    stripeLater: "Cuando se conecte Stripe",
+    revenue: "Ingresos mensuales",
     journey: "Recorrido del entrenador",
     journeyHint: "Cuentas creadas en este periodo",
     steps: ["Cuenta nueva", "Primera pizarra", "Animación", "De pago"],
