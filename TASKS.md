@@ -7,13 +7,17 @@ Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS*
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-23 01:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca._
+_Stan na 2026-12-23 06:05 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca._
 
 ## Edytor TMC Studio — widok A (0.22.0)
 
 | ID | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
 | #336 | Boczne menu, Focus na komputerze, ćwiczenie i konspekt z PDF, 2,5D na laptopie | CX + DS | ✅ main |
+| #344, #342, #350, #340, #345 | Paski składu, konspektu i biblioteki, droga do Pro, przycisk Widok | K | ✅ main |
+| #341, #346 | Panel konta i ustawień, skróty i Pomoc (nocne scalenie) | K | 🔄 |
+| #362, #351, układ | Nazwa projektu, udostępnianie na X, nowy układ: szkice, czekają na zgodę | KR | ⏳ |
+| #352–#361 | TMC Admin etapy 1–7: szkice | KR | ⏳ |
 | A-TEST | Testy widoku A na laptopie i iPadzie, uwagi na czat projektu (agenci nie testują za KR) | KR | 🔄 |
 | A-PDF | PDF z paneli bez Pro; konspekt z paska liczy się do limitu 3 w Free; główną wartością Pro mają być animacje | KR | ✅ decyzja 23.12 |
 | A-NEXT | Po testach: edycja zawodników, własne formacje, panel właściwości, oś animacji | K | ○ po A-TEST |

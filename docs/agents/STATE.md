@@ -1,6 +1,6 @@
 # Stan projektu — dla koordynatora
 
-_Stan na 2026-12-23 01:00 (UTC+0). `main` = 9332bdc (PR #336), TMC Studio 0.22.0 (po scaleniu tej zmiany). Aktualizuj przy każdym kamieniu._
+_Stan na 2026-12-23 06:05 (UTC+0). `main` = f0a7a05 (PR #345), TMC Studio 0.22.0. Aktualizuj przy każdym kamieniu._
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
 
@@ -16,7 +16,8 @@ najwyżej 3 konspekty z paska, jak w bibliotece. Główną wartością Pro mają
 
 ### Otwarte PR-y (23.12)
 
-- #337 (koordynacja Codexa, draft): nieaktualny po tej zmianie, można zamknąć.
+Aktualna tabela jest w `docs/HANDOFF.md` §2. Poza nią:
+
 - Dependabot: #309, #311, #312 oraz #313 (Vite 8), #115 (`pnpm/action-setup` 6) i #117 (`@types/node` 26).
   Duże skoki wersji czekają na po starcie (C9).
 - #121–124: szkice identyfikacji, nie scalać.
