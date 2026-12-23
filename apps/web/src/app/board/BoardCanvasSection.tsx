@@ -11,11 +11,14 @@
  * - Fit = reset pan so pitch centered, zoom=1
  */
 
+import { shownPitch } from '../../utils/printView';
 import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRefObject } from 'react';
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, hasSetDirection, isBallElement, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline } from '@tmc/core';
 import { CoachDock } from './CoachDock';
+import { SquadStrip } from './SquadStrip';
+import { ViewButton, ViewStrip } from './ViewStrip';
 import { EffectPanels } from './EffectPanels';
 import { useEffectPanel } from './effectPanel';
 import { MotionBar, StepTitle, VisionScope } from './MotionBar';
@@ -498,7 +501,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   // ─── Mobile: pinch zoom + two-finger pan (via hook) ────────────────
   const canStartHistoryTap = useCallback((touch: Touch) => {
     const stage = stageRef.current;
-    if (!stage || isPlaying || isPrintMode || (activeTool && activeTool !== 'select')) return false;
+    if (!stage || isPlaying || (activeTool && activeTool !== 'select')) return false;
     if (!(touch.target as Element).closest('.konvajs-content')) return false;
     const rect = stage.container().getBoundingClientRect();
     const x = touch.clientX - rect.left;
@@ -511,7 +514,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       node = node.getParent();
     }
     return true;
-  }, [stageRef, isPlaying, isPrintMode, activeTool, panOffset, canvasWidth, canvasHeight, effectiveZoom]);
+  }, [stageRef, isPlaying, activeTool, panOffset, canvasWidth, canvasHeight, effectiveZoom]);
 
   useTouchGestures({
     canStartHistoryTap,
@@ -632,6 +635,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         ? 'cursor-grab'
         : toolCursor;
 
+  const boardPitch = useMemo(() => shownPitch(pitchSettings, isPrintMode), [pitchSettings, isPrintMode]);
   const [touchTarget, setTouchTarget] = useState<string | Position>();
   const [touchPoint, setTouchPoint] = useState<Position>();
   const [touchDragging, setTouchDragging] = useState(false);
@@ -639,7 +643,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const tap = useRef<{ pointerId: number; x: number; y: number; time: number; id?: string }>();
   const previousTap = useRef<Position & { time: number; id?: string }>();
   const [doubleTapped, setDoubleTapped] = useState(false);
-  const editable = !isPlaying && !isPrintMode && (!activeTool || activeTool === 'select');
+  const editable = !isPlaying && (!activeTool || activeTool === 'select');
   useEffect(() => {
     tap.current = undefined;
     previousTap.current = undefined;
@@ -660,7 +664,9 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const single = selectedIds.length === 1 ? elements.find((el) => el.id === selectedIds[0]) : undefined;
   const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
-  const squadChoice = useRef<NonNullable<React.ComponentProps<typeof CoachDock>['choice']>>({ panel: 'squad', team: 'home' });
+  // The strip of shirts takes the place of the bottom bar, on everything but a phone.
+  const squadStrip = useUIStore((s) => (s.bottomStrip === 'squad' || s.bottomStrip === 'forms') && s.breakpoint !== 'sm') && editable;
+  const viewStrip = useUIStore((s) => s.bottomStrip === 'view');
   const effectPanel = useEffectPanel((s) => s.panel);
   const effectsOpen = useEffectPanel((s) => s.isBarOpen);
   const viewCenter = {
@@ -781,10 +787,6 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       onPointerMove={handleContainerPointerMove}
       onPointerUp={handleContainerPointerUp}
     >
-      {props.squadTarget && !focusMode && (
-        <CoachDock choice={squadChoice.current} target={props.squadTarget} pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
-          pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
-      )}
       <CanvasShell emptyStateOverlay={focusMode ? null : emptyStateOverlay}>
         {useNewCanvas ? (
           <BoardCanvas
@@ -847,7 +849,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             groupZoom={effectiveZoom}
             groupPan={groupPan}
             pitchConfig={pitchConfig}
-            pitchSettings={pitchSettings}
+            pitchSettings={boardPitch}
             teamSettings={teamSettings}
             playerOrientationSettings={playerOrientationSettings}
             gridVisible={gridVisible}
@@ -900,16 +902,17 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           />
         )}
       </CanvasShell>
-      {!props.switchInHeader && !focusMode && !isPrintMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
-      {focusMode && !isPrintMode && (
+      {!props.switchInHeader && !focusMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
+      {focusMode && (
         <div data-touch-layer="" className="coach-bottom"
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <div className="coach-above">
             {!props.coachPro && <span className="coach-mark" aria-hidden="true">TMC STUDIO</span>}
             {QUICK_ANIMATION_ENABLED && focusBars && (effectPanel
-              ? <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
+              ? !squadStrip && <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
               : <><StepTitle /><VisionScope /></>)}
           </div>
+          {viewStrip ? <ViewStrip /> : squadStrip ? <SquadStrip pro={props.coachPro} /> : <>
           {editable && focusBars && (
             <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
               pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
@@ -921,10 +924,12 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             <output>{Math.round(zoom * 100)}%</output>
             <button type="button" aria-label={t('zoom.inAria')} disabled={zoom >= ZOOM_MAX}
               onClick={() => changeFocusZoom(ZOOM_STEP)}>+</button>
+            <ViewButton dark />
           </div>
+          </>}
         </div>
       )}
-      {!focusMode && effectsOpen && editable && !isPrintMode && QUICK_ANIMATION_ENABLED && (
+      {!focusMode && effectsOpen && editable && QUICK_ANIMATION_ENABLED && (
         <div data-touch-layer="" className="coach-bottom"
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <div className="coach-above justify-center">

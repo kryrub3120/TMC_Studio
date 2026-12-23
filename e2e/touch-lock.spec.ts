@@ -81,7 +81,8 @@ test("locked view blocks pinch zoom and after unlocking zoom works, selection an
     const view = () => board.evaluate(({ dataset }) => [
       dataset.userZoom, dataset.panX, dataset.panY,
     ]);
-    const buttons = page.getByTestId("focus-zoom").getByRole("button");
+    // The zoom group also holds the view button, so pick − and + themselves.
+    const buttons = page.getByTestId("focus-zoom").locator('button:not([data-testid="view-button"])');
     const initial = await view();
     await buttons.last().tap();
     await nextFrame(page);

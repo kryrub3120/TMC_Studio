@@ -352,6 +352,7 @@ export function AppShell() {
   const handleOpenProjectsDrawer = useCallback((filter?: 'exercise' | 'session' | 'all') => {
     // Existing buttons can also pass a click event. Only rail links request a filter.
     setLibraryFilter(filter === 'exercise' || filter === 'session' || filter === 'all' ? filter : undefined);
+    useUIStore.getState().setCheatSheetVisible(false);
     setProjectsDrawerOpen(true);
   }, []);
 
@@ -658,7 +659,11 @@ export function AppShell() {
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         onOpenAuthModal={() => setAuthModalOpen(true)}
-        tutorialModalOpen={authModalOpen || limitReachedModalOpen}
+        // Not settings or the library: the tour opens those itself.
+        tutorialModalOpen={
+          authModalOpen || limitReachedModalOpen
+          || billingController.pricingModalOpen || billingController.upgradeSuccessModalOpen
+        }
         startedFromContentImport={startedFromContentImport || importedDrill}
         settingsOpen={settingsModalOpen}
         onOpenSettingsModal={openSettings}

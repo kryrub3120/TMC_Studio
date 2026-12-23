@@ -1,7 +1,9 @@
 # TMC Studio — zasady dla agentów
 
 Czytaj przed każdą zmianą. Szczegóły procesu: `docs/AGENT_ORCHESTRATION.md`.
-Wspólne zasady dla wszystkich agentów i integracji z Rondo i Autami: `AGENTS.md`.
+Wspólne zasady dla wszystkich agentów i integracji z Rondo i Autami: `AGENTS.md`
+(wartości produktu §0, flow §4). Decyzje o edytorze: `docs/EDITOR_RULES.md`. Błędy do niepowtarzania:
+`docs/agents/LESSONS.md`.
 
 ## Bieżący cel: start sprzedaży (stan 2026-12-20)
 

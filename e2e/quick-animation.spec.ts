@@ -90,9 +90,9 @@ test.describe('Focus', () => {
     if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
     const viewport = boardViewport(page);
     const formation = async (id: string) => {
-      await page.getByTestId('focus-open').tap();
-      await page.getByTestId('focus-formations').tap();
+      await page.getByTestId('focus-open-formations').tap();
       await page.getByTestId(`focus-formation-${id}`).tap();
+      await page.getByTestId('strip-close').tap();
     };
 
     await expect(page.getByTestId('motion-play')).toBeDisabled();
