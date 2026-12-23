@@ -223,7 +223,7 @@
   }
 }
 @media (max-width: 700px) {
-  .adm-cloud-header {
+  .adm-topbar.adm-cloud-header {
     height: auto;
     flex-wrap: wrap;
     padding: 6px;

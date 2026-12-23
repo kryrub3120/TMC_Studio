@@ -307,8 +307,11 @@ export function CloudGate({ lang, children }: CloudGateProps) {
             prior.email === next.email &&
             prior.owner === next.owner &&
             prior.kinds.join() === next.kinds.join()
-          )
+          ) {
+            // After the code screen the check runs twice; the second must not leave a spinner.
+            setPhase("ready");
             return;
+          }
           sessionRef.current = next;
           setSession(next);
           setFailure(null);
