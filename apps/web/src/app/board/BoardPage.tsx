@@ -7,8 +7,9 @@ import { RailPitch } from './RailPitch';
 import { RailCoaching } from '../coaching/RailCoaching';
 import { BoardRail, type BoardPanel } from './BoardRail';
 import { useUIStore, type ActiveTool } from '../../store/useUIStore';
-import { boardCanvas } from '../../utils/exportUtils';
 import { SquadStrip } from './SquadStrip';
+import { ViewButton, ViewStrip } from './ViewStrip';
+import { boardCanvas } from '../../utils/exportUtils';
 import { selectPitchBoard } from './selectPitchBoard';
 import { useRef, useEffect, useState } from 'react';
 import {
@@ -336,8 +337,9 @@ export function BoardPage(props: BoardPageProps) {
   const setBottomStrip = useUIStore((s) => s.setBottomStrip);
   const squadStrip = bottomStrip === 'squad' || bottomStrip === 'forms' ? bottomStrip : null;
   // The rail opens it; where there is no rail, the bench stays as it was.
-  const stripShown = rail && !focusMode && squadStrip !== null;
-  const layers = rail && panel === 'layers';
+  const squadShown = rail && !focusMode && !props.library && squadStrip !== null;
+  const viewShown = !focusMode && !props.library && bottomStrip === 'view';
+  const stripShown = squadShown || viewShown;
   // The settings panel takes the right side; a wide left panel would squeeze the pitch.
   useEffect(() => {
     if (props.settingsOpen) setPanel(null);
@@ -383,21 +385,16 @@ export function BoardPage(props: BoardPageProps) {
     activeBoardId,
   };
   // Keep the pitch usable beside a wide panel. The inspector handle swaps panels.
-  const compactInspector = rail && panel !== null && !layers && !hasCoarsePointer();
+  const compactInspector = rail && panel !== null && !hasCoarsePointer();
   const inspector = (
     <RightInspector
-      embedded={layers}
-      isOpen={layers || (!props.settingsOpen && !compactInspector && state.inspectorOpen)}
+      isOpen={!props.settingsOpen && !compactInspector && state.inspectorOpen}
       width={state.inspectorWidth}
       onWidthChange={state.setInspectorWidth}
-      activeTab={layers ? 'layers' : state.inspectorActiveTab}
-      onActiveTabChange={state.setInspectorActiveTab}
       onToggle={() => {
-        if (layers) { setPanel(null); return; }
         if (compactInspector) {
           setPanel(null);
           state.setInspectorOpen(true);
-          state.setInspectorActiveTab('props');
           return;
         }
         state.toggleInspector();
@@ -406,20 +403,11 @@ export function BoardPage(props: BoardPageProps) {
       breakpoint={state.breakpoint}
       selectedCount={state.selectedIds.length}
       selectedElement={state.inspectorElement}
-      elements={state.elementsList}
-      layerVisibility={state.layerVisibility}
-      groups={state.groups}
       onUpdateElement={handlers.handleUpdateElement}
       onSetArrowDefault={handlers.handleSetArrowDefault}
       onSetZoneDefault={handlers.handleSetZoneDefault}
       onSetElementDefault={handlers.handleSetElementDefault}
       onToggleSelectedLock={state.toggleSelectedLock}
-      onSelectElement={(id) => state.selectElement(id, false)}
-      onToggleLayerVisibility={state.toggleLayerVisibility}
-      onSelectGroup={state.selectGroup}
-      onToggleGroupLock={state.toggleGroupLock}
-      onToggleGroupVisibility={state.toggleGroupVisibility}
-      onRenameGroup={state.renameGroup}
       onQuickAction={handlers.handleQuickAction}
       playerOrientationSettings={state.playerOrientationSettings}
       onUpdatePlayerOrientation={state.updatePlayerOrientationSettings}
@@ -544,7 +532,6 @@ export function BoardPage(props: BoardPageProps) {
                   aria-label={t('boardRail.close')} onClick={() => setPanel(null)}>×</button>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
-                {layers && inspector}
                 {panel === 'add' && <div className="flex flex-wrap gap-2 p-3 pb-0">
                   {(['drawing', 'highlighter'] as const).map(tool => (
                     <button type="button" key={tool} data-testid={`rail-${tool}`} onClick={() => draw(tool)}
@@ -683,7 +670,12 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {/* Zoom Widget */}
-          {!focusMode && (!zoomInBar || coachingBar) && <ZoomWidget {...zoomProps} />}
+          {!focusMode && (!zoomInBar || coachingBar) && (
+            <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end rounded-lg border border-border bg-surface/95 py-1 pl-1 shadow-md backdrop-blur-md sm:flex-row sm:items-center">
+              <ViewButton />
+              <ZoomWidget {...zoomProps} inline />
+            </div>
+          )}
 
           {/* Edit overlays (text + player number) */}
           <BoardEditOverlays
@@ -753,7 +745,7 @@ export function BoardPage(props: BoardPageProps) {
         </div>
 
         {/* Right Inspector */}
-        {!focusMode && !props.library && (!rail || (!layers && state.selectedIds.length > 0)) && inspector}
+        {!focusMode && !props.library && (!rail || state.selectedIds.length > 0) && inspector}
       </div>
 
       <div className="relative shrink-0" data-testid="board-bottom">
@@ -824,14 +816,15 @@ export function BoardPage(props: BoardPageProps) {
         onHeightChange={state.setBottomBarHeight}
         collapsed={state.bottomBarCollapsed}
         onToggleCollapsed={state.toggleBottomBarCollapsed}
-        trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<RotatePitchButton /><ZoomWidget {...zoomProps} inline /></> : undefined}
+        trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<RotatePitchButton /><ViewButton /><ZoomWidget {...zoomProps} inline /></> : undefined}
         version={appVersion}
         onNavigate={onNavigateFooter}
       />}
 
       </>}
       </div>
-      {stripShown && !shortcutsOpen && !props.library && <SquadStrip pro={state.authIsPro} />}
+      {squadShown && !shortcutsOpen && <SquadStrip pro={state.authIsPro} />}
+      {viewShown && !shortcutsOpen && <ViewStrip />}
       {shortcutsOpen && (
         <div className="absolute inset-x-2 bottom-1.5 z-50">
           <ShortcutsStrip

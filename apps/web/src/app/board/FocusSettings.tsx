@@ -79,7 +79,6 @@ export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProj
   const follow = useBoardStore(s => !!s.document.playerOrientationSettings?.followBall);
   const duration = useUIStore(s => s.stepDuration);
   const loop = useUIStore(s => s.isLooping);
-  const layers = useUIStore(s => s.layerVisibility);
   const ui = useUIStore.getState();
   const board = useBoardStore.getState();
   const close = () => dialog.current?.close();
@@ -209,13 +208,6 @@ export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProj
               <button type="button" aria-pressed={loop} onClick={ui.toggleLoop}>{t('bottomSteps.loop')}</button>
               <button type="button" data-testid="motion-follow" aria-pressed={follow}
                 onClick={() => board.updatePlayerOrientationSettings({ followBall: !follow })}>{t('focusSettings.follow')}</button>
-            </div>
-            <div className="grid grid-cols-2 gap-2 border-t border-border pt-3">
-              {(Object.keys(layers) as Array<keyof typeof layers>).map(key => (
-                <button key={key} type="button" aria-pressed={layers[key]} onClick={() => ui.toggleLayerVisibility(key)}>
-                  {t(`inspector.layerNames.${key}`)}
-                </button>
-              ))}
             </div>
           </div>}
       </dialog>

@@ -187,7 +187,6 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
         drawingController.finishPolygon();
       } else {
         // A8: element double-click → switch inspector to Properties tab
-        useUIStore.getState().setInspectorActiveTab('props');
       }
     },
     [drawingController]

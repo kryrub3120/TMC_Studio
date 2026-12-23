@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { useCallback, useRef, useMemo, useEffect } from 'react';
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, DEFAULT_PLAYER_ORIENTATION_SETTINGS, getPitchDimensions, isPlayerElement, isArrowElement, isZoneElement, isTextElement, isBallElement, isEquipmentElement, hasPosition, isDefaultStepName } from '@tmc/core';
-import { useTranslation, type InspectorElement, type ElementInList, type SettingsTab } from '@tmc/ui';
+import { useTranslation, type InspectorElement, type SettingsTab } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { boardSquad } from '../../utils/boardSquad';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -16,7 +16,6 @@ import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useEntitlements, useExportController, useCanvasEventsController, useDrawingController, useCanvasInteraction, useKeyboardShortcuts } from '../../hooks';
 import { useCanvasContextMenu } from '../../hooks/useCanvasContextMenu';
 import { useTextEditController } from '../../hooks/useTextEditController';
-import { elementListLabel } from './elementListLabel';
 
 // Feature flag for new canvas architecture
 const USE_NEW_CANVAS = false;
@@ -147,10 +146,6 @@ export function useBoardPageState(props: BoardPageProps) {
   const ungroupSelection = useBoardStore((s) => s.ungroupSelection);
   const updateArrowEndpoint = useBoardStore((s) => s.updateArrowEndpoint);
   const groups = useBoardStore((s) => s.groups);
-  const selectGroup = useBoardStore((s) => s.selectGroup);
-  const toggleGroupLock = useBoardStore((s) => s.toggleGroupLock);
-  const toggleGroupVisibility = useBoardStore((s) => s.toggleGroupVisibility);
-  const renameGroup = useBoardStore((s) => s.renameGroup);
   const updateTeamSettings = useBoardStore((s) => s.updateTeamSettings);
   const updateTextContent = useBoardStore((s) => s.updateTextContent);
   const addSquadPlayer = useBoardStore((s) => s.addSquadPlayer);
@@ -179,8 +174,6 @@ export function useBoardPageState(props: BoardPageProps) {
   const theme = useUIStore((s) => s.theme);
   const focusMode = useUIStore((s) => s.focusMode);
   const inspectorOpen = useUIStore((s) => s.inspectorOpen);
-  const inspectorActiveTab = useUIStore((s) => s.inspectorActiveTab);
-  const setInspectorActiveTab = useUIStore((s) => s.setInspectorActiveTab);
   const inspectorWidth = useUIStore((s) => s.inspectorWidth);
   const setInspectorWidth = useUIStore((s) => s.setInspectorWidth);
   const cheatSheetVisible = useUIStore((s) => s.cheatSheetVisible);
@@ -403,16 +396,6 @@ export function useBoardPageState(props: BoardPageProps) {
     return undefined;
   }, [selectedElement]);
 
-  // Elements list
-  const elementsList: ElementInList[] = useMemo(() => {
-    return elements.map((el) => ({
-      id: el.id,
-      type: el.type,
-      team: isPlayerElement(el) ? el.team : undefined,
-      label: elementListLabel(el, t),
-    }));
-  }, [elements, t]);
-
   // Canvas events controller
   const canvasEventsController = useCanvasEventsController({
     elements,
@@ -546,10 +529,6 @@ export function useBoardPageState(props: BoardPageProps) {
     updatePitchSettings,
     updatePlayerOrientationSettings, // PR4
     updateTeamSettings,
-    selectGroup,
-    toggleGroupLock,
-    toggleGroupVisibility,
-    renameGroup,
     updateTextContent,
 
     // Steps
@@ -571,8 +550,6 @@ export function useBoardPageState(props: BoardPageProps) {
     theme,
     focusMode,
     inspectorOpen,
-    inspectorActiveTab,
-    setInspectorActiveTab,
     inspectorWidth,
     setInspectorWidth,
     cheatSheetVisible,
@@ -637,7 +614,6 @@ export function useBoardPageState(props: BoardPageProps) {
     canRedo,
     isSaved,
     inspectorElement,
-    elementsList,
     isAutoNumbering, // PR-ARROW-NUMBER
 
     // Canvas
