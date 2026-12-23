@@ -18,6 +18,7 @@ import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, hasSetDirection, isBallE
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline } from '@tmc/core';
 import { CoachDock } from './CoachDock';
 import { SquadStrip } from './SquadStrip';
+import { ViewButton, ViewStrip } from './ViewStrip';
 import { EffectPanels } from './EffectPanels';
 import { useEffectPanel } from './effectPanel';
 import { MotionBar, StepTitle, VisionScope } from './MotionBar';
@@ -665,6 +666,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
   // The strip of shirts takes the place of the bottom bar, on everything but a phone.
   const squadStrip = useUIStore((s) => (s.bottomStrip === 'squad' || s.bottomStrip === 'forms') && s.breakpoint !== 'sm') && editable;
+  const viewStrip = useUIStore((s) => s.bottomStrip === 'view');
   const effectPanel = useEffectPanel((s) => s.panel);
   const effectsOpen = useEffectPanel((s) => s.isBarOpen);
   const viewCenter = {
@@ -910,7 +912,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
               ? !squadStrip && <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
               : <><StepTitle /><VisionScope /></>)}
           </div>
-          {squadStrip ? <SquadStrip pro={props.coachPro} /> : <>
+          {viewStrip ? <ViewStrip /> : squadStrip ? <SquadStrip pro={props.coachPro} /> : <>
           {editable && focusBars && (
             <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
               pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
@@ -922,6 +924,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             <output>{Math.round(zoom * 100)}%</output>
             <button type="button" aria-label={t('zoom.inAria')} disabled={zoom >= ZOOM_MAX}
               onClick={() => changeFocusZoom(ZOOM_STEP)}>+</button>
+            <ViewButton dark />
           </div>
           </>}
         </div>

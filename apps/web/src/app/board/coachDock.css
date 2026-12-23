@@ -85,6 +85,12 @@
   .coach-bottom { padding: 12px 4px; gap: 4px; }
   .coach-group .coach-tile { min-width: 48px; padding: 0 3px; }
 }
+/* Room for the view button beside the zoom: the percentage can go, the buttons cannot. */
+@media (min-width: 1100px) and (max-width: 1320px), (min-width: 1100px) and (max-width: 1400px) and (pointer: coarse) {
+  .coach-zoom output { display: none; }
+  .coach-group.coach-zoom { gap: 0; padding-inline: 2px; }
+  .coach-group.coach-zoom button { min-width: 44px; padding: 0 2px; }
+}
 @media (max-width: 680px) {
   .coach-bottom { padding: 8px; gap: 6px; }
   .coach-group button { padding: 0 9px; }
