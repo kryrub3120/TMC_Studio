@@ -28,6 +28,7 @@ import {
   TutorialOverlay,
   SquadBench,
   useTranslation,
+  SETTINGS_PANEL_SPACE,
 } from '@tmc/ui';
 import type { TutorialStep } from '@tmc/ui';
 import type { PitchBoardPreset, TextElement } from '@tmc/core';
@@ -339,10 +340,21 @@ export function BoardPage(props: BoardPageProps) {
   const squadShown = rail && !focusMode && squadStrip !== null;
   const viewShown = !focusMode && bottomStrip === 'view';
   const stripShown = squadShown || viewShown;
+  // The settings panel takes the right side; a wide left panel would squeeze the pitch.
+  useEffect(() => {
+    if (props.settingsOpen) setPanel(null);
+  }, [props.settingsOpen]);
+  // Only on entering Focus: the panel can still be opened from inside it.
+  useEffect(() => {
+    if (focusMode) onCloseSettingsModal();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusMode]);
   // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
   const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
   const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
   const selectPanel = (next: BoardPanel) => {
+    // One wide panel at a time: opening a left one closes the account panel.
+    if (next !== panel) onCloseSettingsModal();
     if (next === 'library') {
       // Opening it replaces whatever strip was there: they share one state.
       if (props.library) onCloseProjectsDrawer();
@@ -375,7 +387,7 @@ export function BoardPage(props: BoardPageProps) {
   const compactInspector = rail && panel !== null && !hasCoarsePointer();
   const inspector = (
     <RightInspector
-      isOpen={!compactInspector && state.inspectorOpen}
+      isOpen={!props.settingsOpen && !compactInspector && state.inspectorOpen}
       width={state.inspectorWidth}
       onWidthChange={state.setInspectorWidth}
       onToggle={() => {
@@ -468,17 +480,13 @@ export function BoardPage(props: BoardPageProps) {
         onRenameProject={onRenameProject}
         onNewAnimation={onNewAnimation}
         onToggleInspector={state.toggleInspector}
-        onOpenAccount={state.authIsAuthenticated ? onOpenSettingsModal : onOpenAuthModal}
-        onUpgrade={onOpenPricingModal}
-        onLogout={state.authIsAuthenticated ? state.signOut : undefined}
-        onOpenSettings={() => onOpenSettingsModal('preferences')}
-        // DEV-ONLY: "Test login" plan switcher in the account menu.
-        // Remove this prop (and useAuthStore.devLogin) once done testing.
-        onDevLogin={import.meta.env.DEV ? state.devLogin : undefined}
-        // DEV-ONLY: "Clear dev data" button in the account menu.
-        // Remove this prop (and useAuthStore.devClearData) once done testing.
-        onClearDevData={import.meta.env.DEV ? state.devClearData : undefined}
+        onOpenAccount={() => (props.settingsOpen ? onCloseSettingsModal() : onOpenSettingsModal())}
+        onSignIn={onOpenAuthModal}
+        avatarUrl={state.authUser?.avatar_url}
+        accountOpen={props.settingsOpen}
       />
+      {/* Everything under the top bar makes room for the account and settings panel. */}
+      <div className={`flex min-h-0 flex-1 flex-col ${props.settingsOpen ? SETTINGS_PANEL_SPACE : ''}`}>
       {props.lineupEdit && (
         <div className="z-30 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-accent/30 bg-surface px-3 py-2 shadow-sm sm:px-5" data-testid="lineup-edit-bar">
           <div className="min-w-0">
@@ -858,6 +866,7 @@ export function BoardPage(props: BoardPageProps) {
       {squadShown && <SquadStrip pro={state.authIsPro} />}
       {viewShown && <ViewStrip />}
       </div>}
+      </div>
       {/* Command Palette */}
       <CommandPaletteModal
         isOpen={state.commandPaletteOpen}

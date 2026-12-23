@@ -117,6 +117,13 @@ interface ModalOrchestratorProps {
   onDeleteAccount: () => Promise<void>;
   onManageBilling: () => Promise<void>;
   onUpgradeFromSettings: () => void;
+  settingsRequestId: number;
+  onSettingsSignIn: () => void;
+  onSettingsLogout: () => void;
+  onRestartTutorial: () => void;
+  /** DEV-ONLY */
+  onSettingsDevLogin?: (tier: 'guest' | 'free' | 'pro' | 'team') => void;
+  onClearDevData?: () => void;
   organizationPanelProps?: OrganizationPanelProps;
   theme: 'light' | 'dark';
   gridVisible: boolean;
@@ -303,6 +310,12 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
       <SettingsModal
         isOpen={props.settingsModalOpen}
         initialTab={props.settingsInitialTab}
+        requestId={props.settingsRequestId}
+        onSignIn={props.onSettingsSignIn}
+        onLogout={props.onSettingsLogout}
+        onRestartTutorial={props.onRestartTutorial}
+        onDevLogin={props.onSettingsDevLogin}
+        onClearDevData={props.onClearDevData}
         appVersion={props.appVersion}
         onClose={props.onCloseSettingsModal}
         user={props.authUser ?? null}

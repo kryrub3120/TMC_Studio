@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import {
-  autoSessionDate, DEFAULT_EXERCISE_DETAILS, DEFAULT_SESSION_PLAN_DETAILS,
+  newSessionDate, DEFAULT_EXERCISE_DETAILS, DEFAULT_SESSION_PLAN_DETAILS,
   type ExerciseDetails, type SessionExerciseItem, type SessionPlanDetails,
 } from '@tmc/core';
 import { ProjectPreview, useTranslation, type ProjectItem } from '@tmc/ui';
 import { useBoardStore } from '../../store';
+import { useUIStore } from '../../store/useUIStore';
 import { withCurrentStepElements } from '../../store/slices/documentSlice';
 import { mergePlans } from '../../store/sharedPlan';
 import { toDateValue, useSharedPlan } from './useSharedPlan';
@@ -127,8 +128,9 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
   const items = plan.exercises ?? [];
   const total = items.reduce((sum, item) => sum + item.durationMinutes, 0);
   const [now] = useState(() => new Date());
-  // An undated plan shows today or tomorrow; the date is stored with the first change to the plan.
-  const date = shared.shared ? shared.date : own.date || toDateValue(autoSessionDate(now));
+  const sessionDefaults = useUIStore(s => s.coachingProfile.sessionDefaults);
+  // An undated plan shows the date from Settings; the date is stored with the first change to the plan.
+  const date = shared.shared ? shared.date : own.date || toDateValue(newSessionDate(sessionDefaults, now));
   // Plans that boards kept for themselves stay there; the coach can copy one over.
   const legacy = shared.shared && project.sessionPlanDetails ? mergePlans(plan, own) : plan;
   const toCopy = legacy.exercises.length - items.length;

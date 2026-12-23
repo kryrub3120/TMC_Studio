@@ -112,6 +112,12 @@ export function AppShell() {
   const [limitCountMax, setLimitCountMax] = useState(0);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTab | undefined>(undefined);
+  const [settingsRequestId, setSettingsRequestId] = useState(0);
+  const openSettings = useCallback((tab?: SettingsTab) => {
+    setSettingsInitialTab(tab);
+    setSettingsRequestId((id) => id + 1);
+    setSettingsModalOpen(true);
+  }, []);
   // The library shares the bottom of the editor with the other strips, so only one is ever open.
   const projectsDrawerOpen = useUIStore((s) => s.bottomStrip === 'library');
   const setProjectsDrawerOpen = useCallback((open: boolean) => {
@@ -687,17 +693,8 @@ export function AppShell() {
           saveStatus={projectSaveStatus}
           onOpenProjects={handleOpenProjectsDrawer}
           onBackToBoard={() => void handleOpenDrawingBoard()}
-          onOpenSettings={() => {
-            setSettingsInitialTab('preferences');
-            setSettingsModalOpen(true);
-          }}
-          onOpenAccount={() => {
-            if (!authIsAuthenticated) setAuthModalOpen(true);
-            else {
-              setSettingsInitialTab('profile');
-              setSettingsModalOpen(true);
-            }
-          }}
+          onOpenAccount={() => openSettings()}
+          avatarUrl={authUser?.avatar_url}
           onRename={handleRenameProject}
           userInitials={workspaceUserInitials}
           onUpdate={(exerciseDetails, description) => {
@@ -715,17 +712,8 @@ export function AppShell() {
           saveStatus={projectSaveStatus}
           onOpenProjects={handleOpenProjectsDrawer}
           onBackToBoard={() => void handleOpenDrawingBoard()}
-          onOpenSettings={() => {
-            setSettingsInitialTab('preferences');
-            setSettingsModalOpen(true);
-          }}
-          onOpenAccount={() => {
-            if (!authIsAuthenticated) setAuthModalOpen(true);
-            else {
-              setSettingsInitialTab('profile');
-              setSettingsModalOpen(true);
-            }
-          }}
+          onOpenAccount={() => openSettings()}
+          avatarUrl={authUser?.avatar_url}
           onRename={handleRenameProject}
           userInitials={workspaceUserInitials}
           onUpdate={(sessionPlanDetails, description) => {
@@ -771,10 +759,8 @@ export function AppShell() {
           || billingController.pricingModalOpen || billingController.upgradeSuccessModalOpen
         }
         startedFromContentImport={startedFromContentImport || importedDrill}
-        onOpenSettingsModal={(tab) => {
-          setSettingsInitialTab(tab);
-          setSettingsModalOpen(true);
-        }}
+        settingsOpen={settingsModalOpen}
+        onOpenSettingsModal={openSettings}
         onCloseSettingsModal={() => setSettingsModalOpen(false)}
         onOpenPricingModal={() => billingController.openPricingModal()}
         onOpenLimitModal={(type, current, max) => {
@@ -800,8 +786,7 @@ export function AppShell() {
               setLineupEditSession(null);
               showToast(t('settings.lineupChangesSaved', { name: lineupEditSession.name }));
               if (shouldReturnToSettings) {
-                setSettingsInitialTab('squad');
-                setSettingsModalOpen(true);
+                openSettings('squad');
               }
             } else {
               showToast(t('settings.lineupNeedsPlayers'));
@@ -822,8 +807,7 @@ export function AppShell() {
             setLineupEditSession(null);
             showToast(t('settings.lineupEditCancelled'));
             if (shouldReturnToSettings) {
-              setSettingsInitialTab('squad');
-              setSettingsModalOpen(true);
+              openSettings('squad');
             }
           },
         } : undefined}
@@ -977,6 +961,21 @@ export function AppShell() {
         // Settings Modal
         settingsModalOpen={settingsModalOpen}
         settingsInitialTab={settingsInitialTab}
+        settingsRequestId={settingsRequestId}
+        onSettingsSignIn={() => {
+          setSettingsModalOpen(false);
+          setAuthModalOpen(true);
+        }}
+        onSettingsLogout={() => {
+          setSettingsModalOpen(false);
+          void useAuthStore.getState().signOut();
+        }}
+        onRestartTutorial={() => {
+          setSettingsModalOpen(false);
+          useUIStore.getState().replayTutorial();
+        }}
+        onSettingsDevLogin={import.meta.env.DEV ? devLogin : undefined}
+        onClearDevData={import.meta.env.DEV ? () => useAuthStore.getState().devClearData() : undefined}
         appVersion={appPkg.version}
         onCloseSettingsModal={() => setSettingsModalOpen(false)}
         onUpdateProfile={settingsController.updateProfile}
@@ -1086,8 +1085,7 @@ export function AppShell() {
         onSaveTeamName={handleSaveTeamName}
         onOpenTeamPanel={() => {
           setClubWelcomeModalOpen(false);
-          setSettingsModalOpen(true);
-          setSettingsInitialTab('club');
+          openSettings('club');
         }}
         currentTeamName={document.name}
       />

@@ -21,8 +21,7 @@ import {
   type ExerciseDetails,
   type ProjectType,
   type SessionPlanDetails,
-  hasLocalStorageDocument,
-} from '@tmc/core';
+  hasLocalStorageDocument, newSessionDate } from '@tmc/core';
 import { useBoardStore } from '../store';
 import { useAuthStore } from '../store/useAuthStore';
 import { useUIStore } from '../store/useUIStore';
@@ -233,9 +232,8 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     // A drill opened from Rondopedia / Throwinpedia brings its own diagram and coaching fields.
     const sourceBoard = sourceGraphic?.document ?? seed?.board ?? undefined;
 
-    const sessionDate = new Date();
     const sessionDefaults = coachingProfile.sessionDefaults;
-    sessionDate.setDate(sessionDate.getDate() + (sessionDefaults?.dateOffsetDays ?? 1));
+    const sessionDate = newSessionDate(sessionDefaults);
     const sessionDateValue = [
       sessionDate.getFullYear(),
       String(sessionDate.getMonth() + 1).padStart(2, '0'),

@@ -25,6 +25,8 @@ export interface BoardPageProps {
   coaching?: import('../coaching/RailCoaching').CoachingData;
   onOpenProjectsDrawer: (filter?: 'exercise' | 'session' | 'all') => void;
   onCloseProjectsDrawer: () => void;
+  /** Whether the account and settings panel is open. */
+  settingsOpen?: boolean;
   /** Project strip shown under the pitch; replaces the bench and playback bar. */
   library?: ReactNode;
   onCloseSettingsModal: () => void;
