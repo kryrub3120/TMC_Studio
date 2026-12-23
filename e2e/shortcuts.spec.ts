@@ -73,3 +73,25 @@ test('Escape closes the shortcuts strip before it clears the selection', async (
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-tour="inspector"]')).toBeHidden();
 });
+
+test('the new top bar buttons take no room from the project name', async ({ page }) => {
+  // The guided tour keeps the tools in the top bar, where the name has the least room.
+  await page.addInitScript(() => localStorage.setItem('tmc-ui-settings', JSON.stringify({
+    state: { tutorialCompleted: false, hasSeenShortcutsHint: true }, version: 0,
+  })));
+  for (const language of ['en', 'pl', 'es']) {
+    await page.evaluate((lang) => localStorage.setItem('tmc-language', lang), language);
+    await page.reload();
+    await page.waitForSelector('canvas');
+    for (const width of [1024, 1100, 1180, 1280, 1366, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const name = page.locator('[data-tour="projects"] button.truncate');
+      const now = (await name.boundingBox())!.width;
+      // The bar as it was: the key written beside ⌘K, and no shortcuts button.
+      const before = await page.addStyleTag({ content: '[data-testid="shortcut-trigger"]{display:none!important}[data-tour="shortcuts"] span{display:inline!important}' });
+      const old = (await name.boundingBox())!.width;
+      await before.evaluate((style) => (style as HTMLStyleElement).remove());
+      expect(now, `${language} ${width}px`).toBeGreaterThanOrEqual(old - 0.5);
+    }
+  }
+});
