@@ -39,8 +39,8 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     page: import('@playwright/test').Page,
     startRatio = { x: 0.12, y: 0.12 },
   ) => {
-    const canvas = page.getByTestId('board-viewport').locator('canvas').first();
-    const box = await canvas.boundingBox();
+    // The canvas can still have its previous width while the inspector opens.
+    const box = await page.getByTestId('board-viewport').boundingBox();
     expect(box).not.toBeNull();
     const start = { x: box!.x + box!.width * startRatio.x, y: box!.y + box!.height * startRatio.y };
     const end = { x: start.x + 120, y: start.y + 75 };
