@@ -68,6 +68,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const dialog = useRef<HTMLDivElement>(null);
   /** Seen from straight above, as on the board; also in the files. */
   const [flat, setFlat] = useState(still !== undefined);
+  /** The whole pitch unless the coach asks to come closer to the action. */
+  const [closeUp, setCloseUp] = useState(false);
+  /** One step has nothing to play: it is a picture to look at and save. */
+  const single = show.steps.length < 2;
   const [picture, setPicture] = useState<'none' | 'busy' | 'downloaded' | 'failed'>('none');
   /** Why the file cannot be saved, shown after a tap on a locked button. */
   const [locked, setLocked] = useState<'none' | 'account' | 'pro'>('none');
@@ -89,10 +93,11 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       node.width = Math.round(width * ratio);
       node.height = Math.round(height * ratio);
     }
+    renderer.current.setCloseUp(closeUp);
     renderer.current.resize(width, height, ratio);
     renderer.current.draw(ctx, clock.current, { intro: !calm.current, flat });
     if (seek.current) seek.current.value = String(clock.current / renderer.current.timeline.duration);
-  }, [flat]);
+  }, [flat, closeUp]);
 
   // iPadOS can leave the page shorter than the screen after typing: the grass goes on below it.
   const grass = show.pitchSettings.primaryColor;
@@ -114,7 +119,8 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       if (!alive || !assets.current) return;
       renderer.current = new ShowRenderer(show, assets.current);
       if (still !== undefined) clock.current = renderer.current.timeline.restAt(still);
-      setState(still === undefined ? 'playing' : 'paused');
+      else if (single) clock.current = renderer.current.timeline.restAt(0);
+      setState(still === undefined && !single ? 'playing' : 'paused');
     })();
     const resized = new ResizeObserver(() => latestPaint.current());
     if (canvas.current) resized.observe(canvas.current);
@@ -122,7 +128,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       alive = false;
       resized.disconnect();
     };
-  }, [show, still]);
+  }, [show, still, single]);
 
   useEffect(() => {
     if (state !== 'playing') {
@@ -144,8 +150,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       }
       const { duration } = renderer.current!.timeline;
       if (clock.current >= duration) {
-        // A drawing without moves only leans over and stays.
-        if (!loop || show.steps.length < 2) {
+        if (!loop) {
           clock.current = duration;
           setState('ended');
           return;
@@ -167,10 +172,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   }, [captionStyle, state, paint]);
 
   const toggle = useCallback(() => {
-    if (state === 'loading') return;
+    if (state === 'loading' || single) return;
     if (state === 'ended') clock.current = 0;
     setState(state === 'playing' ? 'paused' : 'playing');
-  }, [state]);
+  }, [state, single]);
 
   const goTo = useCallback((ms: number) => {
     if (!renderer.current) return;
@@ -193,6 +198,13 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   useEffect(() => () => work.current?.abort(), []);
 
+  /** A renderer for a file, framed like the screen. */
+  const framed = (source: StageAssets) => {
+    const made = new ShowRenderer({ ...show, captionStyle }, source);
+    made.setCloseUp(closeUp);
+    return made;
+  };
+
   const save = async () => {
     if (!assets.current || saving.step === 'busy') return;
     if (state === 'playing') setState('paused');
@@ -204,7 +216,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     try {
       const source = assets.current;
       const { blob, extension } = await exportVideo({
-        createRenderer: () => new ShowRenderer({ ...show, captionStyle }, source),
+        createRenderer: () => framed(source),
         portrait: window.innerHeight > window.innerWidth,
         flat,
         onProgress: (share) => setSaving({ step: 'busy', percent: Math.floor(share * 100) }),
@@ -236,7 +248,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     try {
       const source = assets.current;
       const blob = await exportImage({
-        createRenderer: () => new ShowRenderer({ ...show, captionStyle }, source),
+        createRenderer: () => framed(source),
         portrait: window.innerHeight > window.innerWidth,
         flat,
         ms: clock.current,
@@ -309,23 +321,30 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       <canvas ref={canvas} data-testid="show-canvas" onClick={toggle} />
       <div className="tmc-show-bar">
         <div>
-          <button type="button" className="tmc-show-main" data-testid="show-play" onClick={toggle} disabled={state === 'loading'}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d={playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M6 3l15 9-15 9z'} />
-            </svg>
-            {playing ? t('bottomSteps.pause') : state === 'ended' ? t('show.again') : t('bottomSteps.play')}
-          </button>
+          {!single && (
+            <button type="button" className="tmc-show-main" data-testid="show-play" onClick={toggle} disabled={state === 'loading'}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d={playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M6 3l15 9-15 9z'} />
+              </svg>
+              {playing ? t('bottomSteps.pause') : state === 'ended' ? t('show.again') : t('bottomSteps.play')}
+            </button>
+          )}
           <ViewSwitch flatPreview={flat} onTilt={() => { setFlat(false); setLocked('none'); }} />
         </div>
         <div>
           <button type="button" className="tmc-show-overhead" data-testid="show-flat" aria-pressed={flat} title={t(flat ? 'show.tilted' : 'show.flat')} onClick={() => { setFlat(!flat); setLocked('none'); }} disabled={state === 'loading'}>
             {t('show.flat')}
           </button>
+          {renderer.current?.hasCloseUp && (
+            <button type="button" data-testid="show-closeup" aria-pressed={closeUp} onClick={() => setCloseUp(!closeUp)} disabled={state === 'loading'}>
+              {t(closeUp ? 'show.wholePitch' : 'show.closeUp')}
+            </button>
+          )}
           <button type="button" data-testid="show-picture" aria-label={pictureLock === 'none' ? undefined : t('show.lockedLabel', { action: t('show.picture') })} onClick={() => void savePicture()} disabled={state === 'loading' || picture === 'busy' || saving.step === 'busy'}>
             {pictureLock !== 'none' && <LockIcon />}
             {t('show.picture')}{picture === 'downloaded' && ' ✓'}
           </button>
-          {show.steps.length < 2 ? null : saving.step === 'ready' ? (
+          {single ? null : saving.step === 'ready' ? (
             <button type="button" className="tmc-show-main" data-testid="show-share" onClick={() => void share(saving.file)}>
               {t('show.share')}
             </button>
@@ -343,7 +362,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
           </button>
         </div>
       </div>
-      {show.steps.length > 1 && (
+      {!single && (
         <div className="tmc-show-seek">
           <input ref={seek} type="range" min="0" max="1" step="any" defaultValue="0" aria-label={t('show.seek')} data-testid="show-seek"
             disabled={state === 'loading'}

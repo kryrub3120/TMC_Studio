@@ -1395,7 +1395,7 @@ export const en = {
     locked: 'Unlock the zone to change its fill or opacity',
     close: 'Close zone options',
   },
-  show: { seek: 'Place in the animation', picture: 'Save image', pictureFailed: 'The image could not be saved. Try again.', flat: 'From above', tilted: 'In 2.5D', label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', save: 'Save video', saving: 'Saving {{percent}}%', lockedLabel: '{{action}} (locked)', signInText: 'Sign in to save the animation. A free account saves it in 2D.', signIn: 'Sign in', proText: 'Saving in 2.5D is on the Pro plan. The view from above is free to save.', proGuestText: 'Saving in 2.5D is on the Pro plan.', seePro: 'See Pro', useFlat: 'Switch to the view from above', dismiss: 'Not now', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
+  show: { closeUp: 'Zoom to action', wholePitch: 'Whole pitch', seek: 'Place in the animation', picture: 'Save image', pictureFailed: 'The image could not be saved. Try again.', flat: 'From above', tilted: 'In 2.5D', label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', save: 'Save video', saving: 'Saving {{percent}}%', lockedLabel: '{{action}} (locked)', signInText: 'Sign in to save the animation. A free account saves it in 2D.', signIn: 'Sign in', proText: 'Saving in 2.5D is on the Pro plan. The view from above is free to save.', proGuestText: 'Saving in 2.5D is on the Pro plan.', seePro: 'See Pro', useFlat: 'Switch to the view from above', dismiss: 'Not now', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
   bottomSteps: {
     stepLabel: 'Step',
     speed: 'Playback speed {{speed}}×',

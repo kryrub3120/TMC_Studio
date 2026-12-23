@@ -191,6 +191,8 @@ export function PitchPanel({
   };
   const handleThemeSelect = (theme: PitchTheme) => {
     const { primaryColor, stripeColor, lineColor, showStripes } = PITCH_THEMES[theme];
+    // A chosen surface has to be visible, so the print view ends.
+    if (isPrintMode) onTogglePrintMode?.();
     onUpdatePitch({
       theme,
       primaryColor,
@@ -199,6 +201,8 @@ export function PitchPanel({
       showStripes,
     });
   };
+
+  const printActive = isPrintMode || pitchSettings.primaryColor === '#ffffff';
 
   // Check if all lines are hidden
   const lines = pitchSettings.lines ?? DEFAULT_LINE_SETTINGS;
@@ -312,34 +316,18 @@ export function PitchPanel({
         </button>
       </div>
 
-      {/* Print Friendly Button */}
+      {/* Print view: only what is shown and exported, the project keeps its colours. */}
       <button
         type="button"
+        aria-pressed={printActive}
         onClick={() => {
-          // Check if we're already in print-friendly mode (white background)
-          const isPrintFriendly = pitchSettings.primaryColor === '#ffffff';
-          if (isPrintFriendly) {
-            // Toggle back to grass theme AND disable print mode
-            handleThemeSelect('grass');
-            if (isPrintMode && onTogglePrintMode) {
-              onTogglePrintMode();
-            }
-          } else {
-            // Set to print-friendly mode AND enable print mode
-            onUpdatePitch({
-              theme: 'custom',
-              primaryColor: '#ffffff',
-              stripeColor: '#f5f5f5',
-              lineColor: '#000000',
-              showStripes: false,
-            });
-            if (!isPrintMode && onTogglePrintMode) {
-              onTogglePrintMode();
-            }
-          }
+          if (isPrintMode) onTogglePrintMode?.();
+          // Saved white by an older version of this button: back to grass.
+          else if (pitchSettings.primaryColor === '#ffffff') handleThemeSelect('grass');
+          else onTogglePrintMode?.();
         }}
         className={`w-full px-3 py-2.5 mt-2 flex items-center justify-center gap-2 rounded-lg border transition-colors ${
-          pitchSettings.primaryColor === '#ffffff'
+          printActive
             ? 'bg-green-500 text-white border-green-600 hover:bg-green-600'
             : 'bg-white text-gray-900 border-gray-300 hover:bg-gray-100'
         }`}
