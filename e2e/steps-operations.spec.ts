@@ -65,7 +65,7 @@ test.describe('Step operations', () => {
     await page.keyboard.press('ArrowLeft');
     await expectSteps(page, 3, 1);
     await page.getByTestId('step-chip-1').hover();
-    await page.getByTestId('step-chip-1').getByRole('button', { name: 'Usuń krok (X)' }).click();
+    await page.getByTestId('step-chip-1').getByRole('button', { name: 'Usuń krok' }).click();
     // Nothing is lost by a slip of the hand: the board asks first.
     const question = page.getByRole('dialog', { name: 'Usuń krok' });
     await question.getByRole('button', { name: 'Anuluj' }).click();
@@ -184,7 +184,7 @@ test.describe('Step operations', () => {
     await page.waitForTimeout(1500);
     await expect(viewport).toHaveAttribute('data-step-index', pausedAt ?? '1');
 
-    await page.getByTitle('Pętla (L)').click();
+    await page.locator('[data-tip="Pętla"]').click();
     await page.locator('[data-tip="Odtwórz"]').click();
     await expect(viewport).toHaveAttribute('data-step-index', '2');
     await expect(viewport).toHaveAttribute('data-step-index', '0', { timeout: 15_000 });

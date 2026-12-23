@@ -399,7 +399,7 @@ export const en = {
     focusMode: 'Focus mode',
     themeToDark: 'Switch to dark mode',
     themeToLight: 'Switch to light mode',
-    help: 'Help & shortcuts',
+    help: 'Help',
     commandPalette: 'Command palette',
     openProjects: 'Open Projects',
     projectName: 'Project name',
