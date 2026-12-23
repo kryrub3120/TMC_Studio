@@ -16,6 +16,7 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **TMC Studio, telefon** — przycisk Focus jest widoczny, a menu eksportu mieści się na ekranie.
 
 ### Added
+- **TMC Studio, droga do Pro** — w pokazie 2,5D pasek pod animacją: co zapisać (film 2,5D, film z góry, GIF, obraz, PDF), poziomo lub pionowo, plan Pro i konto bez zamykania pokazu. Po zalogowaniu, zakupie albo rezygnacji w Stripe wraca ten sam pokaz. W cenniku na telefonie i iPadzie Pro jest pierwszy i gra w nim animacja użytkownika.
 - **TMC Studio, konspekt i ćwiczenie pod boiskiem** — zamiast bocznego panelu cienki pasek z miniaturami ćwiczeń i czasem; szczegóły po kliknięciu. Jeden konspekt na dzień jest wspólny dla wszystkich tablic, a data ustawia się sama (do 15:00 dziś, później jutro).
 - **Publikowanie z TMC Admin (wewnętrzny)** — przycisk „Opublikuj” wysyła ćwiczenie prosto na Rondopedię, Throwinpedię lub Defensopedię i sam odświeża stronę; „Zdejmij ze strony” je ukrywa. Zastępuje eksport CSV i JSON. Panel wdraża się sam po scaleniu.
 - **Defensopedia, trzecia biblioteka (defensopedia.com)** — ćwiczenia obronne w 10 działach, od rzutu od bramki rywala do roli bramkarza: strona `apps/defenso` po angielsku, polsku i hiszpańsku, plany treningu, druk A4, blog i 10 przykładów. Rondopedia, Throwinpedia, sklep i TMC Studio prowadzą do niej z menu, konta i logowania.
