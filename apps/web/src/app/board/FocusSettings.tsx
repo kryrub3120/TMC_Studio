@@ -27,7 +27,7 @@ const DOTS: Record<SaveState, string> = {
 const MAX_NAME = 80;
 
 /** Name of the file and whether it is saved, behind the save status. */
-function FilePanel({ saveState, onRename, onOpenProjects, onClose }: Pick<Props, 'saveState' | 'onRename' | 'onOpenProjects'> & { onClose: () => void }) {
+function FilePanel({ saveState, onRename, onOpenProjects, onOpenHelp, onClose }: Pick<Props, 'saveState' | 'onRename' | 'onOpenProjects' | 'onOpenHelp'> & { onClose: () => void }) {
   const { t } = useTranslation();
   const name = useBoardStore(s => s.document.name);
   const [naming, setNaming] = useState(false);
@@ -59,6 +59,8 @@ function FilePanel({ saveState, onRename, onOpenProjects, onClose }: Pick<Props,
       </button>
       <p><span className={`h-2 w-2 shrink-0 rounded-full ${DOTS[saveState]}`} aria-hidden="true" />{t(`focusSettings.${saveState}`)}</p>
       <button type="button" data-testid="focus-projects" onClick={() => { onClose(); onOpenProjects(); }}>{t('focusSettings.projects')}</button>
+      {/* A narrow bar has no room for its own Help button. */}
+      {onOpenHelp && <button type="button" className="min-[1160px]:hidden" data-testid="focus-help-menu" onClick={() => { onClose(); onOpenHelp(); }}>{t('topbar.help')}</button>}
     </div>
   );
 }
@@ -146,12 +148,12 @@ export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProj
           <span className="max-md:sr-only" role="status">{t(`topbar.${saveState}`)}</span>
         </button>
         {onOpenHelp && (
-          <button type="button" className="h-11 min-w-11 rounded-full px-3 text-sm font-semibold active:bg-white/20" data-testid="focus-help-panel"
+          <button type="button" className="h-11 min-w-11 rounded-full px-3 text-sm font-semibold active:bg-white/20 max-[1159px]:hidden" data-testid="focus-help-panel"
             onClick={() => { ui.pause(); setQuick(false); onOpenHelp(); }}>{t('topbar.help')}</button>
         )}
       </div>
       {QUICK_ANIMATION_ENABLED && <ViewSwitch className="in-focus" />}
-      {file && <FilePanel saveState={saveState} onRename={onRename} onOpenProjects={onOpenProjects} onClose={closeFile} />}
+      {file && <FilePanel saveState={saveState} onRename={onRename} onOpenProjects={onOpenProjects} onOpenHelp={onOpenHelp} onClose={closeFile} />}
       <button type="button" className="coach-pill coach-rotate" data-testid="focus-rotate" aria-label={t('focusSettings.rotate')}
         data-tip={t('focusSettings.rotate')} onClick={() => { ui.pause(); props.onRotatePitch?.(); }}>
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

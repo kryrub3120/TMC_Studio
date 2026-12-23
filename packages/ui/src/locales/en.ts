@@ -1872,7 +1872,7 @@ export const en = {
     show: 'Show me in the editor',
     here: 'Here',
     seeAlso: 'See also',
-    cta: { pricing: 'Compare plans', save: 'Save now', signup: 'Create an account', teamPanel: 'Open club' },
+    cta: { billing: 'Open billing', pricing: 'Compare plans', save: 'Save now', signup: 'Create an account', teamPanel: 'Open club' },
     topics: { start: 'First steps', draw: 'Players and arrows', squad: 'Squad and line-ups', anim: 'Animation and 2.5D', drills: 'Exercises and plans', files: 'Saving and export', libraries: 'Rondopedia and others', account: 'Account and plan' },
     q: {
       player: { q: 'How do I add a player?', s1: 'Open “Add” on the left and choose a player.', s2: 'Drag the player into place.', s3: 'Faster: right-click an empty spot on the pitch.' },

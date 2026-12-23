@@ -518,6 +518,9 @@ export function SettingsModal({
       case 'teamPanel':
         if (organizationPanelProps && user) setView('klub');
         break;
+      case 'billing':
+        setView(user ? 'konto' : 'home');
+        break;
       case 'save':
         if (onManualSave) {
           setError(null);

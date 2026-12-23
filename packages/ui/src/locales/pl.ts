@@ -1676,7 +1676,7 @@ export const pl: Dictionary = {
     show: 'Pokaż w edytorze',
     here: 'Tutaj',
     seeAlso: 'Zobacz też',
-    cta: { pricing: 'Porównaj plany', save: 'Zapisz teraz', signup: 'Załóż konto', teamPanel: 'Otwórz klub' },
+    cta: { billing: 'Otwórz płatności', pricing: 'Porównaj plany', save: 'Zapisz teraz', signup: 'Załóż konto', teamPanel: 'Otwórz klub' },
     topics: { start: 'Pierwsze kroki', draw: 'Zawodnicy i strzałki', squad: 'Skład i formacje', anim: 'Animacja i 2,5D', drills: 'Ćwiczenia i konspekty', files: 'Zapis i eksport', libraries: 'Rondopedia i inne', account: 'Konto i plan' },
     q: {
       player: { q: 'Jak dodać zawodnika?', s1: 'Otwórz „Dodaj” po lewej i wybierz zawodnika.', s2: 'Przeciągnij go na miejsce.', s3: 'Szybciej: kliknij prawym przyciskiem puste miejsce na boisku.' },

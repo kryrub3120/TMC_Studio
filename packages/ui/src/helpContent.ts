@@ -1,7 +1,7 @@
 /** Questions of the help panel. The texts are `helpPanel.q.<id>` in the locales. */
 import type { Plan } from './tutorialSteps.js';
 
-export type HelpCta = 'pricing' | 'save' | 'signup' | 'teamPanel';
+export type HelpCta = 'pricing' | 'save' | 'signup' | 'teamPanel' | 'billing';
 
 export interface HelpQuestion {
   id: string;
@@ -39,8 +39,8 @@ export const HELP_QUESTIONS: HelpQuestion[] = [
   { id: 'pass', topics: ['libraries', 'account'], steps: 3 },
   { id: 'free', topics: ['start', 'account'], steps: 3, cta: 'pricing', plans: ['guest', 'free'] },
   { id: 'register', topics: ['start', 'account'], steps: 2, cta: 'signup', plans: ['guest'] },
-  { id: 'change', topics: ['account'], steps: 2, show: '[data-testid="topbar-user-button"]', plans: ['pro', 'team'] },
-  { id: 'cancel', topics: ['account'], steps: 3, show: '[data-testid="topbar-user-button"]', plans: ['pro', 'team'] },
+  { id: 'change', topics: ['account'], steps: 2, show: '[data-testid="topbar-user-button"]', cta: 'billing', plans: ['pro', 'team'] },
+  { id: 'cancel', topics: ['account'], steps: 3, show: '[data-testid="topbar-user-button"]', cta: 'billing', plans: ['pro', 'team'] },
   { id: 'club', topics: ['account'], steps: 3, show: '[data-testid="topbar-user-button"]', cta: 'teamPanel', plans: ['team'] },
 ];
 

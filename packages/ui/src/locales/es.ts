@@ -1676,7 +1676,7 @@ export const es: Dictionary = {
     show: 'Mostrar en el editor',
     here: 'Aquí',
     seeAlso: 'Ver también',
-    cta: { pricing: 'Comparar planes', save: 'Guardar ahora', signup: 'Crear cuenta', teamPanel: 'Abrir club' },
+    cta: { billing: 'Abrir facturación', pricing: 'Comparar planes', save: 'Guardar ahora', signup: 'Crear cuenta', teamPanel: 'Abrir club' },
     topics: { start: 'Primeros pasos', draw: 'Jugadores y flechas', squad: 'Plantilla y formaciones', anim: 'Animación y 2,5D', drills: 'Ejercicios y sesiones', files: 'Guardar y exportar', libraries: 'Rondopedia y otras', account: 'Cuenta y plan' },
     q: {
       player: { q: '¿Cómo añado un jugador?', s1: 'Abre «Añadir» a la izquierda y elige un jugador.', s2: 'Arrástralo a su sitio.', s3: 'Más rápido: haz clic derecho en un hueco del campo.' },
