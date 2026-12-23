@@ -657,6 +657,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const single = selectedIds.length === 1 ? elements.find((el) => el.id === selectedIds[0]) : undefined;
   const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
+  const squadChoice = useRef<NonNullable<React.ComponentProps<typeof CoachDock>['choice']>>({ panel: 'squad', team: 'home' });
   const effectPanel = useEffectPanel((s) => s.panel);
   const effectsOpen = useEffectPanel((s) => s.isBarOpen);
   const viewCenter = {
@@ -778,7 +779,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       onPointerUp={handleContainerPointerUp}
     >
       {props.squadTarget && !focusMode && (
-        <CoachDock target={props.squadTarget} pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
+        <CoachDock choice={squadChoice.current} target={props.squadTarget} pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
           pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
       )}
       <CanvasShell emptyStateOverlay={focusMode ? null : emptyStateOverlay}>

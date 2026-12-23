@@ -164,7 +164,11 @@ i `e2e/landing-demo.spec.ts` (S2).
   Na dostępnej karcie ronda lub autu przycisk przy diagramie, dolny baner i link Studio w stopce prowadzą
   do tego samego importu. Parametr `from` wskazuje kartę ćwiczenia. Zablokowana karta Premium nie przekazuje kodu do importu.
 - Na tablicy od 1024 px po zamknięciu samouczka lewe menu otwiera bibliotekę Studio.
-  „Ćwiczenie” i „Konspekt” wybierają odpowiedni typ projektu w tej samej bibliotece.
+  „Ćwiczenie” i „Konspekt” otwierają formularze obok boiska. Dane należą do bieżącego projektu.
+  Jego typ pozostaje bez zmian. „Dodaj do konspektu” kopiuje aktualny diagram do planu,
+  a zmiana nazwy lub czasu pozycji w planie dotyczy tylko tej pozycji.
+  „Biblioteka” w formularzu pokazuje osobne projekty odpowiedniego typu.
+  PDF pozostaje dostępny w pełnych widokach projektów ćwiczeń i konspektów.
   W Focusie trener wraca do menu przyciskiem w prawym górnym rogu lub klawiszem F.
   Przeglądarka zapamiętuje tryb w ustawieniach interfejsu. Tryb nie jest częścią diagramu.
 - **Ćwiczenie → TMC Studio**: przycisk prowadzi na `https://tmcstudio.app/import/drill/<KOD>?lang=..&utm_source=<domena>`.

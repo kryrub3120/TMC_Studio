@@ -666,6 +666,7 @@ export function AppShell() {
       ) : (
       <>
         <BoardPage
+        coaching={{ project: activeProject, projects: projectItems, update: projectsController.updateCurrentProjectMetadata }}
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         onOpenAuthModal={() => setAuthModalOpen(true)}

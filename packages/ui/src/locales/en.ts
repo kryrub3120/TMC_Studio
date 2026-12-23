@@ -2263,6 +2263,8 @@ export const en = {
     lockedHint: 'Unlock the equipment to change its size, rotation or color.',
   },
   boardRail: {
+    addToPlan: 'Add to session',
+    projectNote: 'Saved with the current project',
     library: 'Library',
     add: 'Add',
     squad: 'Squad',

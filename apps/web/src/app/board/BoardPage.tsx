@@ -3,6 +3,8 @@
  * Pure composition - orchestrates all board-related sections
  */
 
+import { RailPitch } from './RailPitch';
+import { RailCoaching } from '../coaching/RailCoaching';
 import { BoardRail, type BoardPanel } from './BoardRail';
 import type { ActiveTool } from '../../store/useUIStore';
 import { selectPitchBoard } from './selectPitchBoard';
@@ -323,16 +325,16 @@ export function BoardPage(props: BoardPageProps) {
   })();
 
   const rail = !props.embedded && (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !state.isPrintMode && !tutorialVisible && !state.showTutorial;
-  const [panel, setPanel] = useState<Exclude<BoardPanel, 'library' | 'session' | 'exercise'> | null>(null);
+  const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [squadTarget, setSquadTarget] = useState<HTMLDivElement | null>(null);
   const layers = rail && panel === 'layers';
   const selectPanel = (next: BoardPanel) => {
-    if (next === 'library' || next === 'session' || next === 'exercise') {
-      onOpenProjectsDrawer(next === 'library' ? 'all' : next);
+    if (next === 'library') {
+      onOpenProjectsDrawer('all');
       return;
     }
-    setExpanded(false);
+    setExpanded(next === 'session');
     setPanel(next === panel ? null : next);
   };
   const draw = (tool: ActiveTool) => {
@@ -523,8 +525,15 @@ export function BoardPage(props: BoardPageProps) {
                     </button>
                   ))}
                 </div>}
-                {(panel === 'add' || panel === 'pitch') && (
-                  <BoardTools panel={panel} {...tools}
+                {panel === 'pitch' && <RailPitch pitchSettings={state.pitchSettings}
+                  onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
+                  onRotatePitch={rotatePitch} onTogglePrintMode={state.togglePrintMode} isPrintMode={state.isPrintMode} />}
+                {(panel === 'exercise' || panel === 'session') && props.coaching && (
+                  <RailCoaching key={panel} {...props.coaching} kind={panel}
+                    onBrowse={() => onOpenProjectsDrawer(panel)} onPlan={() => selectPanel('session')} />
+                )}
+                {panel === 'add' && (
+                  <BoardTools {...tools} onAddText={state.addTextAtCursor}
                     onSelectArrowTool={type => draw(type === 'pass' ? 'arrow-pass' : type === 'run' ? 'arrow-run' : type === 'shoot' ? 'arrow-shoot' : 'arrow-dribble')}
                     onSelectZoneTool={shape => draw(shape === 'ellipse' ? 'zone-ellipse' : shape === 'polygon' ? 'zone-polygon' : 'zone')} />
                 )}

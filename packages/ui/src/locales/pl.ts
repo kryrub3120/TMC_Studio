@@ -2067,6 +2067,8 @@ export const pl: Dictionary = {
     lockedHint: 'Odblokuj sprzęt, aby zmienić rozmiar, obrót lub kolor.',
   },
   boardRail: {
+    addToPlan: 'Dodaj do konspektu',
+    projectNote: 'Zapis w bieżącym projekcie',
     library: 'Biblioteka',
     add: 'Dodaj',
     squad: 'Skład',

@@ -1132,7 +1132,40 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
     ) : null;
   };
 
-  if (embedded) return <div className="h-full overflow-hidden">{renderTabContent()}</div>;
+  if (embedded) {
+    const orientation = playerOrientationSettings;
+    const updateOrientation = onUpdatePlayerOrientation;
+    const armsOn = !!orientation?.enabled && orientation.showArms;
+    const visionOn = !!orientation?.enabled && orientation.showVision === true;
+    const toggleClass = 'min-h-8 flex-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium leading-tight text-muted transition-colors hover:bg-surface2 hover:text-text aria-pressed:border-accent aria-pressed:bg-accent/10 aria-pressed:text-accent [@media(pointer:coarse)]:min-h-11';
+    return (
+      <div className="h-full overflow-hidden flex flex-col">
+        {activeTab === 'layers' && orientation && updateOrientation && (
+          <div className="flex flex-shrink-0 items-center gap-1 border-b border-border p-2" role="group" aria-label={t('inspector.advanced')}>
+            <button
+              type="button"
+              data-testid="layers-arms"
+              aria-pressed={armsOn}
+              onClick={() => updateOrientation(armsOn ? { showArms: false } : { enabled: true, showArms: true })}
+              className={toggleClass}
+            >
+              {t('motionBar.arms')}
+            </button>
+            <button
+              type="button"
+              data-testid="layers-vision"
+              aria-pressed={visionOn}
+              onClick={() => updateOrientation(visionOn ? { showVision: false } : { enabled: true, showVision: true })}
+              className={toggleClass}
+            >
+              {t('motionBar.vision')}
+            </button>
+          </div>
+        )}
+        <div className="min-h-0 flex-1">{renderTabContent()}</div>
+      </div>
+    );
+  }
 
   // ─── Tab navigation row ──────────────────────────────────────────────
   const renderTabs = () => (

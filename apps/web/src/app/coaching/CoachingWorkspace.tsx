@@ -196,7 +196,7 @@ function WorkspaceGuide({ kind, onClose }: { kind: "exercise" | "session"; onClo
   );
 }
 
-function Field({
+export function Field({
   label,
   value,
   onChange,
@@ -223,7 +223,7 @@ function Field({
   );
 }
 
-function TextArea({
+export function TextArea({
   label,
   value,
   onChange,
@@ -517,6 +517,90 @@ function GraphicPreview({
   );
 }
 
+export function ExerciseFields({project, onUpdate}: Pick<ExerciseWorkspaceProps, "project" | "onUpdate">) {
+  const { t } = useTranslation();
+  const details = { ...DEFAULT_EXERCISE_DETAILS, ...project.exerciseDetails };
+  const detailsRef = useRef(details);
+  detailsRef.current = details;
+  const update = (patch: Partial<ExerciseDetails>, description = project.description) => {
+    const next = { ...detailsRef.current, ...patch };
+    detailsRef.current = next;
+    onUpdate(next, description);
+  };
+
+  return (
+    <section data-exercise-details className="space-y-5 p-4 sm:p-6">
+      <div className="grid grid-cols-2 gap-3">
+        <Field
+          label={t("coaching.exercise.duration")}
+          type="number"
+          value={details.durationMinutes}
+          onChange={(value) => update({ durationMinutes: Math.max(1, Number(value) || 1) })}
+        />
+        <Field
+          label={t("coaching.exercise.players")}
+          value={details.players}
+          onChange={(value) => update({ players: value })}
+          placeholder="10-20"
+        />
+      </div>
+      <div className="rounded-md border border-border bg-surface p-3">
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <div><p className="text-sm font-semibold text-text">{t("coaching.exercise.intervals")}</p><p className="mt-0.5 text-xs text-muted">{t("coaching.exercise.intervalsHint")}</p></div>
+          {(details.intervalSets ?? 0) > 0 && <button type="button" onClick={() => update({ intervalSets: undefined, intervalWorkMinutes: undefined, intervalRestMinutes: undefined })} className="text-xs font-medium text-muted hover:text-text">{t("coaching.exercise.clearIntervals")}</button>}
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          <Field label={t("coaching.exercise.sets")} type="number" value={details.intervalSets ?? ''} onChange={(value) => { const sets = Math.max(1, Number(value) || 1); const work = detailsRef.current.intervalWorkMinutes ?? detailsRef.current.durationMinutes; const rest = detailsRef.current.intervalRestMinutes ?? 0; update({ intervalSets: sets, intervalWorkMinutes: work, intervalRestMinutes: rest, durationMinutes: sets * work + Math.max(0, sets - 1) * rest }); }} />
+          <Field label={t("coaching.exercise.workMinutes")} type="number" value={details.intervalWorkMinutes ?? ''} onChange={(value) => { const work = Math.max(1, Number(value) || 1); const sets = detailsRef.current.intervalSets ?? 1; const rest = detailsRef.current.intervalRestMinutes ?? 0; update({ intervalSets: sets, intervalWorkMinutes: work, intervalRestMinutes: rest, durationMinutes: sets * work + Math.max(0, sets - 1) * rest }); }} />
+          <Field label={t("coaching.exercise.restMinutes")} type="number" value={details.intervalRestMinutes ?? ''} onChange={(value) => { const rest = Math.max(0, Number(value) || 0); const sets = detailsRef.current.intervalSets ?? 1; const work = detailsRef.current.intervalWorkMinutes ?? detailsRef.current.durationMinutes; update({ intervalSets: sets, intervalWorkMinutes: work, intervalRestMinutes: rest, durationMinutes: sets * work + Math.max(0, sets - 1) * rest }); }} />
+        </div>
+        {(details.intervalSets ?? 0) > 0 && <p className="mt-2 text-xs font-medium text-accent">{details.intervalSets} × {details.intervalWorkMinutes} min + {details.intervalRestMinutes ?? 0} min · {details.durationMinutes} min</p>}
+      </div>
+      <Field
+        label={t("coaching.exercise.category")}
+        value={details.category}
+        onChange={(value) => update({ category: value })}
+        placeholder={t("coaching.exercise.categoryPlaceholder")}
+      />
+      <TextArea
+        label={t("coaching.exercise.objective")}
+        value={details.objective}
+        onChange={(value) => update({ objective: value })}
+        placeholder={t("coaching.exercise.objectivePlaceholder")}
+        rows={3}
+      />
+      <TextArea
+        label={t("coaching.exercise.description")}
+        value={project.description ?? ""}
+        onChange={(value) => onUpdate(details, value)}
+        placeholder={t("coaching.exercise.descriptionPlaceholder")}
+      />
+      <TextArea
+        label={t("coaching.exercise.organization")}
+        value={details.organization}
+        onChange={(value) => update({ organization: value })}
+      />
+      <TextArea
+        label={t("coaching.exercise.coachingPoints")}
+        value={details.coachingPoints}
+        onChange={(value) => update({ coachingPoints: value })}
+      />
+      <TextArea
+        label={t("coaching.exercise.progression")}
+        value={details.progression}
+        onChange={(value) => update({ progression: value })}
+        rows={3}
+      />
+      <TextArea
+        label={t("coaching.exercise.equipment")}
+        value={details.equipment}
+        onChange={(value) => update({ equipment: value })}
+        rows={2}
+      />
+    </section>
+  );
+}
+
 export function ExerciseWorkspace({
   project,
   projects,
@@ -539,8 +623,6 @@ export function ExerciseWorkspace({
   const pdfContentRef = useRef<HTMLDivElement>(null);
   const graphics = useMemo(() => projects.filter((item) => (item.projectType ?? "graphic") === "graphic"), [projects]);
   const details = { ...DEFAULT_EXERCISE_DETAILS, ...project.exerciseDetails };
-  const detailsRef = useRef(details);
-  detailsRef.current = details;
   const source = graphics.find((item) => item.id === details.sourceGraphicProjectId);
   const preview = source ?? project;
   const hasDiagram = Boolean(preview.thumbnailUrl || preview.document?.steps.some((step) => step.elements.length));
@@ -550,12 +632,6 @@ export function ExerciseWorkspace({
   useEffect(() => {
     setShowGuide(!skipAutoGuide && localStorage.getItem("tmc-exercise-guide-seen") !== "1");
   }, [skipAutoGuide]);
-
-  const update = (patch: Partial<ExerciseDetails>, description = project.description) => {
-    const next = { ...detailsRef.current, ...patch };
-    detailsRef.current = next;
-    onUpdate(next, description);
-  };
 
   const closeGuide = () => {
     localStorage.setItem("tmc-exercise-guide-seen", "1");
@@ -701,75 +777,7 @@ export function ExerciseWorkspace({
               )}
             </section>
 
-            <section data-exercise-details className="space-y-5 p-4 sm:p-6">
-              <div className="grid grid-cols-2 gap-3">
-                <Field
-                  label={t("coaching.exercise.duration")}
-                  type="number"
-                  value={details.durationMinutes}
-                  onChange={(value) => update({ durationMinutes: Math.max(1, Number(value) || 1) })}
-                />
-                <Field
-                  label={t("coaching.exercise.players")}
-                  value={details.players}
-                  onChange={(value) => update({ players: value })}
-                  placeholder="10-20"
-                />
-              </div>
-              <div className="rounded-md border border-border bg-surface p-3">
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <div><p className="text-sm font-semibold text-text">{t("coaching.exercise.intervals")}</p><p className="mt-0.5 text-xs text-muted">{t("coaching.exercise.intervalsHint")}</p></div>
-                  {(details.intervalSets ?? 0) > 0 && <button type="button" onClick={() => update({ intervalSets: undefined, intervalWorkMinutes: undefined, intervalRestMinutes: undefined })} className="text-xs font-medium text-muted hover:text-text">{t("coaching.exercise.clearIntervals")}</button>}
-                </div>
-                <div className="grid grid-cols-3 gap-3">
-                  <Field label={t("coaching.exercise.sets")} type="number" value={details.intervalSets ?? ''} onChange={(value) => { const sets = Math.max(1, Number(value) || 1); const work = detailsRef.current.intervalWorkMinutes ?? detailsRef.current.durationMinutes; const rest = detailsRef.current.intervalRestMinutes ?? 0; update({ intervalSets: sets, intervalWorkMinutes: work, intervalRestMinutes: rest, durationMinutes: sets * work + Math.max(0, sets - 1) * rest }); }} />
-                  <Field label={t("coaching.exercise.workMinutes")} type="number" value={details.intervalWorkMinutes ?? ''} onChange={(value) => { const work = Math.max(1, Number(value) || 1); const sets = detailsRef.current.intervalSets ?? 1; const rest = detailsRef.current.intervalRestMinutes ?? 0; update({ intervalSets: sets, intervalWorkMinutes: work, intervalRestMinutes: rest, durationMinutes: sets * work + Math.max(0, sets - 1) * rest }); }} />
-                  <Field label={t("coaching.exercise.restMinutes")} type="number" value={details.intervalRestMinutes ?? ''} onChange={(value) => { const rest = Math.max(0, Number(value) || 0); const sets = detailsRef.current.intervalSets ?? 1; const work = detailsRef.current.intervalWorkMinutes ?? detailsRef.current.durationMinutes; update({ intervalSets: sets, intervalWorkMinutes: work, intervalRestMinutes: rest, durationMinutes: sets * work + Math.max(0, sets - 1) * rest }); }} />
-                </div>
-                {(details.intervalSets ?? 0) > 0 && <p className="mt-2 text-xs font-medium text-accent">{details.intervalSets} × {details.intervalWorkMinutes} min + {details.intervalRestMinutes ?? 0} min · {details.durationMinutes} min</p>}
-              </div>
-              <Field
-                label={t("coaching.exercise.category")}
-                value={details.category}
-                onChange={(value) => update({ category: value })}
-                placeholder={t("coaching.exercise.categoryPlaceholder")}
-              />
-              <TextArea
-                label={t("coaching.exercise.objective")}
-                value={details.objective}
-                onChange={(value) => update({ objective: value })}
-                placeholder={t("coaching.exercise.objectivePlaceholder")}
-                rows={3}
-              />
-              <TextArea
-                label={t("coaching.exercise.description")}
-                value={project.description ?? ""}
-                onChange={(value) => onUpdate(details, value)}
-                placeholder={t("coaching.exercise.descriptionPlaceholder")}
-              />
-              <TextArea
-                label={t("coaching.exercise.organization")}
-                value={details.organization}
-                onChange={(value) => update({ organization: value })}
-              />
-              <TextArea
-                label={t("coaching.exercise.coachingPoints")}
-                value={details.coachingPoints}
-                onChange={(value) => update({ coachingPoints: value })}
-              />
-              <TextArea
-                label={t("coaching.exercise.progression")}
-                value={details.progression}
-                onChange={(value) => update({ progression: value })}
-                rows={3}
-              />
-              <TextArea
-                label={t("coaching.exercise.equipment")}
-                value={details.equipment}
-                onChange={(value) => update({ equipment: value })}
-                rows={2}
-              />
-            </section>
+            <ExerciseFields project={project} onUpdate={onUpdate} />
           </div>
         </div>
       </main>

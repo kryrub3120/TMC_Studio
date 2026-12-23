@@ -45,6 +45,7 @@ const words = {
 
 type Props = {
   target?: HTMLElement;
+  choice?: { panel: Panel; team: Team };
   pan: Position;
   scale: number;
   width: number;
@@ -55,11 +56,11 @@ type Props = {
 };
 type Panel = 'squad' | 'formations' | 'help';
 
-export function CoachDock({ target, pan, scale, width, height, pro, manage, dismissTools }: Props) {
+export function CoachDock({ target, choice, pan, scale, width, height, pro, manage, dismissTools }: Props) {
   const { language } = useTranslation();
   const l = words[language];
-  const [panel, setPanel] = useState<Panel | undefined>(target ? 'squad' : undefined);
-  const [team, setTeam] = useState<Team>('home');
+  const [panel, setPanel] = useState<Panel | undefined>(target ? choice?.panel ?? 'squad' : undefined);
+  const [team, setTeam] = useState<Team>(choice?.team ?? 'home');
   const [placing, setPlacing] = useState<{ name: string; number?: number | null; put: (position: Position) => void }>();
   const sheet = useRef<HTMLDialogElement>(null);
   const startY = useRef<number>();
@@ -150,7 +151,7 @@ export function CoachDock({ target, pan, scale, width, height, pro, manage, dism
             {panel === 'help' ? <h2 className="text-lg font-semibold">{l.help}</h2> :
               (['squad', 'formations'] as const).map(tab => (
                 <button key={tab} type="button" data-testid={'focus-' + tab} aria-pressed={tab === panel}
-                  onClick={() => setPanel(tab)}>{l[tab]}</button>
+                  onClick={() => { setPanel(tab); if (choice) choice.panel = tab; }}>{l[tab]}</button>
               ))}
             {!target && <button type="button" className="ml-auto text-xl" aria-label={l.close} onClick={close}>×</button>}
           </div>
@@ -158,7 +159,7 @@ export function CoachDock({ target, pan, scale, width, height, pro, manage, dism
             <div className="flex flex-wrap gap-2">
               {(['home', 'away', 'team3', 'team4'] as const).map(t => (
                 <button type="button" key={t} aria-pressed={team === t} data-testid={'focus-team-' + t}
-                  onClick={() => setTeam(t)}>{l[t]}</button>
+                  onClick={() => { setTeam(t); if (choice) choice.team = t; }}>{l[t]}</button>
               ))}
             </div>
             {locked && <p className="text-amber-200">{l.locked}</p>}

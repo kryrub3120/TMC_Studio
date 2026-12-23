@@ -22,6 +22,7 @@ const USE_NEW_CANVAS = false;
 
 export interface BoardPageProps {
   embedded?: boolean;
+  coaching?: import('../coaching/RailCoaching').CoachingData;
   onOpenProjectsDrawer: (filter?: 'exercise' | 'session' | 'all') => void;
   onCloseProjectsDrawer: () => void;
   onCloseSettingsModal: () => void;

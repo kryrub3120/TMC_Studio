@@ -2067,6 +2067,8 @@ export const es: Dictionary = {
     lockedHint: 'Desbloquea el equipo para cambiar su tamaño, rotación o color.',
   },
   boardRail: {
+    addToPlan: 'Añadir a la sesión',
+    projectNote: 'Se guarda en el proyecto actual',
     library: 'Biblioteca',
     add: 'Añadir',
     squad: 'Plantilla',

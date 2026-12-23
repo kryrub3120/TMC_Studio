@@ -149,6 +149,32 @@ const ZonesIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
+const TextIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 6h14M12 6v13M9 19h6" />
+  </svg>
+);
+
+/** Compact 44px tile used only by the inline Add panel. */
+const InlineToolTile: React.FC<{
+  label: string;
+  icon: React.ReactNode;
+  shortcut?: string;
+  testId?: string;
+  onClick: () => void;
+}> = ({ label, icon, shortcut, testId, onClick }) => (
+  <button
+    type="button"
+    data-testid={testId}
+    onClick={onClick}
+    className="group flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md bg-surface2 px-1 py-1 text-center transition-colors hover:bg-accent/10 active:scale-95 [@media(pointer:coarse)]:min-h-12"
+  >
+    <span className="flex h-7 items-center justify-center text-accent">{icon}</span>
+    <span className="block max-w-full truncate text-[10px] font-semibold leading-tight text-text">{label}</span>
+    {shortcut ? <span className="block text-[9px] leading-none text-muted">{shortcut}</span> : null}
+  </button>
+);
+
 const MiniArrowGlyph: React.FC<{ type: ArrowType }> = ({ type }) => {
   if (type === 'run') {
     return (
@@ -407,12 +433,11 @@ const PLAYER_ITEMS: Array<{ team: Team; labelKey: string; shortcut: string }> = 
 ];
 
 const PlayersMenu: React.FC<{
-  inline?: boolean;
   onAddPlayer?: (team: Team) => void;
   onOpenSquadSettings?: () => void;
   /** When set by the tutorial, force this dropdown open ('players') or closed. */
   tutorialMenu?: string | null;
-}> = ({ inline, onAddPlayer, onOpenSquadSettings, tutorialMenu }) => {
+}> = ({ onAddPlayer, onOpenSquadSettings, tutorialMenu }) => {
   const [isOpen, setIsOpen] = React.useState(false);
   React.useLayoutEffect(() => { setIsOpen(tutorialMenu === 'players'); }, [tutorialMenu]);
   const { t } = useTranslation();
@@ -466,13 +491,6 @@ const PlayersMenu: React.FC<{
       </button>
     </div>
   </>);
-  if (inline) return (
-    <section className="border-b border-border p-3">
-      <h3 className="mb-2 text-xs font-semibold text-muted">{t('topbar.players')}</h3>
-      {items}
-    </section>
-  );
-
   return (
     <div className="relative">
       <ToolMenuButton
@@ -535,11 +553,10 @@ const BoardGlyph: React.FC<{ id: string; className?: string }> = ({ id, classNam
 };
 
 const PitchMenu: React.FC<{
-  inline?: boolean;
   onSelectBoard?: (board: PitchBoardPreset) => void;
   activeBoardId?: string;
   tutorialMenu?: string | null;
-}> = ({ inline, onSelectBoard, activeBoardId, tutorialMenu }) => {
+}> = ({ onSelectBoard, activeBoardId, tutorialMenu }) => {
   const [isOpen, setIsOpen] = React.useState(false);
   React.useEffect(() => { setIsOpen(tutorialMenu === 'pitch'); }, [tutorialMenu]);
   const { t } = useTranslation();
@@ -569,13 +586,6 @@ const PitchMenu: React.FC<{
       })}
     </div>
   </>);
-  if (inline) return (
-    <section className="border-b border-border p-3">
-      <h3 className="mb-2 text-xs font-semibold text-muted">{t('topbar.pitch')}</h3>
-      {items}
-    </section>
-  );
-
   return (
     <div className="relative">
       <ToolMenuButton
@@ -597,10 +607,9 @@ const PitchMenu: React.FC<{
 };
 
 const ArrowsMenu: React.FC<{
-  inline?: boolean;
   onSelectArrowTool?: (type: ArrowType) => void;
   tutorialMenu?: string | null;
-}> = ({ inline, onSelectArrowTool, tutorialMenu }) => {
+}> = ({ onSelectArrowTool, tutorialMenu }) => {
   const [isOpen, setIsOpen] = React.useState(false);
   React.useEffect(() => { setIsOpen(tutorialMenu === 'arrows'); }, [tutorialMenu]);
   const { t } = useTranslation();
@@ -630,13 +639,6 @@ const ArrowsMenu: React.FC<{
       ))}
     </div>
   </>);
-  if (inline) return (
-    <section className="border-b border-border p-3">
-      <h3 className="mb-2 text-xs font-semibold text-muted">{t('topbar.arrows')}</h3>
-      {items}
-    </section>
-  );
-
   return (
     <div className="relative">
       <ToolMenuButton
@@ -658,9 +660,8 @@ const ArrowsMenu: React.FC<{
 };
 
 const ZonesMenu: React.FC<{
-  inline?: boolean;
   onSelectZoneTool?: (shape: ZoneShape) => void;
-}> = ({ inline, onSelectZoneTool }) => {
+}> = ({ onSelectZoneTool }) => {
   const [isOpen, setIsOpen] = React.useState(false);
   const { t } = useTranslation();
 
@@ -688,13 +689,6 @@ const ZonesMenu: React.FC<{
       ))}
     </div>
   </>);
-  if (inline) return (
-    <section className="border-b border-border p-3">
-      <h3 className="mb-2 text-xs font-semibold text-muted">{t('topbar.zones')}</h3>
-      {items}
-    </section>
-  );
-
   return (
     <div className="relative">
       <ToolMenuButton
@@ -716,11 +710,10 @@ const ZonesMenu: React.FC<{
 };
 
 const EquipmentMenu: React.FC<{
-  inline?: boolean;
   onAddEquipment?: (type: EquipmentType, variant?: EquipmentVariant) => void;
   onAddBall?: (variant: 'single' | 'cluster') => void;
   tutorialMenu?: string | null;
-}> = ({ inline, onAddEquipment, onAddBall, tutorialMenu }) => {
+}> = ({ onAddEquipment, onAddBall, tutorialMenu }) => {
   const [isOpen, setIsOpen] = React.useState(false);
   React.useEffect(() => { setIsOpen(tutorialMenu === 'equipment'); }, [tutorialMenu]);
   const { t } = useTranslation();
@@ -786,13 +779,6 @@ const EquipmentMenu: React.FC<{
       ))}
     </div>
   </>);
-  if (inline) return (
-    <section className="border-b border-border p-3">
-      <h3 className="mb-2 text-xs font-semibold text-muted">{t('topbar.equipment')}</h3>
-      {items}
-    </section>
-  );
-
   return (
     <div className="relative">
       <ToolMenuButton
@@ -1173,16 +1159,43 @@ const AccountMenu: React.FC<{
   );
 };
 
-/** TopBar component */
-export function BoardTools({ panel, ...props }: Pick<TopBarProps,
-  'onOpenSquadSettings' | 'onAddPlayer' | 'onAddEquipment' | 'onAddBall' | 'onSelectArrowTool' | 'onSelectZoneTool' | 'onSelectBoard' | 'activeBoardId'
-> & { panel: 'add' | 'pitch' }) {
-  if (panel === 'pitch') return <PitchMenu inline {...props} />;
+/** Tools in the desktop side panel share definitions and shortcuts with the tutorial menus. */
+export function BoardTools(props: Required<Pick<TopBarProps,
+  'onAddPlayer' | 'onAddEquipment' | 'onAddBall' | 'onSelectArrowTool' | 'onSelectZoneTool'
+>> & { onAddText: () => void }) {
+  const { t } = useTranslation();
+  const group = (heading: string, children: React.ReactNode) => (
+    <section className="border-b border-border p-2">
+      <h3 className="mb-1.5 text-xs font-semibold text-muted">{heading}</h3>
+      <div className="grid grid-cols-2 gap-1">{children}</div>
+    </section>
+  );
   return <>
-    <PlayersMenu inline {...props} />
-    <ArrowsMenu inline {...props} />
-    <ZonesMenu inline {...props} />
-    <EquipmentMenu inline {...props} />
+    {group(t('topbar.players'), PLAYER_ITEMS.map(item => (
+      <InlineToolTile key={item.team} label={t(item.labelKey)} shortcut={item.shortcut}
+        icon={<MiniPlayerGlyph team={item.team} />} onClick={() => props.onAddPlayer(item.team)} />
+    )))}
+    {group(t('topbar.equipment'), <>
+      <InlineToolTile label={t('commands.toast.ball')} shortcut="B" icon={<MiniBallGlyph />}
+        onClick={() => props.onAddBall('single')} />
+      <InlineToolTile testId="rail-text" label={t('shortcuts.text-label')} shortcut="T"
+        icon={<TextIcon className="h-5 w-5" />} onClick={props.onAddText} />
+      {EQUIPMENT_ITEMS.map(item => (
+        <InlineToolTile key={item.type + '-' + item.variant} label={t(item.labelKey)} shortcut={item.shortcut}
+          icon={<MiniEquipmentGlyph type={item.type} variant={item.variant} />}
+          onClick={() => props.onAddEquipment(item.type, item.variant)} />
+      ))}
+      <InlineToolTile label={t('topbar.ballCluster')} shortcut="Shift+B" icon={<MiniBallClusterGlyph />}
+        onClick={() => props.onAddBall('cluster')} />
+    </>)}
+    {group(t('topbar.arrows'), ARROW_ITEMS.map(item => (
+      <InlineToolTile key={item.type} label={t(item.labelKey)} shortcut={item.shortcut}
+        icon={<MiniArrowGlyph type={item.type} />} onClick={() => props.onSelectArrowTool(item.type)} />
+    )))}
+    {group(t('topbar.zones'), ZONE_ITEMS.map(item => (
+      <InlineToolTile key={item.shape} label={t(item.labelKey)} shortcut={item.shortcut}
+        icon={<MiniZoneGlyph shape={item.shape} />} onClick={() => props.onSelectZoneTool(item.shape)} />
+    )))}
   </>;
 }
 
