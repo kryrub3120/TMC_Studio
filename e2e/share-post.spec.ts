@@ -1,0 +1,64 @@
+/**
+ * E2E: posting the animation. The text goes with a file made from the show,
+ * names stay behind unless asked for, and 2.5D leads to Pro.
+ */
+
+import { test, expect, type Page } from '@playwright/test';
+import { clearBoard, openBoard, pressAndExpectCount, useCloudUser } from './cloud-board';
+
+/** One step: a picture, which is quick to make. */
+async function board(page: Page) {
+  await openBoard(page);
+  await clearBoard(page);
+  await pressAndExpectCount(page, 'p', 1);
+  await page.keyboard.press('Escape');
+}
+
+test('a free account prepares the file and opens X with the text and the link', async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); });
+  await useCloudUser(page, 'dev-e2e-share-free', 'free');
+  await board(page);
+  await page.getByTestId('topbar-share').click();
+  await expect(page.getByTestId('show-sheet')).toHaveAttribute('data-sheet', 'share');
+  await expect(page.getByTestId('share-flat')).toHaveAttribute('aria-pressed', 'true');
+
+  // Typing keeps spaces and arrows in the field.
+  await page.getByTestId('share-text').fill('Rondo');
+  await page.getByTestId('share-text').press('End');
+  await page.getByTestId('share-text').pressSequentially(' 4 na 2');
+
+  const file = page.waitForEvent('download');
+  await page.getByTestId('share-prepare').click();
+  expect((await file).suggestedFilename()).toMatch(/\.png$/);
+  const href = new URL((await page.getByTestId('share-x').getAttribute('href'))!);
+  expect(href.searchParams.get('text')).toBe('Rondo 4 na 2');
+  expect(href.searchParams.get('url')).toBe('https://tmcstudio.app');
+});
+
+test('2.5D is shown, and asking for it leads to Pro with a free way back', async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); });
+  await useCloudUser(page, 'dev-e2e-share-pro', 'free');
+  await board(page);
+  await page.getByTestId('topbar-share').click();
+  await page.getByTestId('share-25d').click();
+  await page.getByTestId('share-prepare').click();
+  await expect(page.getByTestId('show-sheet')).toContainText('Pokaż to w 2,5D');
+  const file = page.waitForEvent('download');
+  await page.getByTestId('show-save-flat').click();
+  await file;
+  await expect(page.getByTestId('share-x')).toBeVisible();
+});
+
+test('a guest is asked for an account, on a phone from the bottom bar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // The cookie banner would cover the bottom bar.
+  await page.addInitScript(() => {
+    localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' }));
+    localStorage.setItem('tmc-language', 'pl');
+  });
+  await board(page);
+  await page.keyboard.press('n');
+  await page.getByTestId('bar-share').click();
+  await page.getByTestId('share-prepare').click();
+  await expect(page.getByTestId('show-sheet')).toContainText('Załóż darmowe konto, żeby udostępnić');
+});

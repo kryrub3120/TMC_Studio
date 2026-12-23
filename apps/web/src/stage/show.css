@@ -99,6 +99,17 @@
 }
 @media (max-height: 500px) { .tmc-show-sheet { max-height: 85%; padding-top: 12px; } .tmc-show-tiles canvas { display: none; } }
 
+/* Sharing: the text of the post and what goes with it. */
+.tmc-show-sheet textarea { display: block; width: 100%; max-width: 1100px; box-sizing: border-box; resize: none; padding: 12px 18px; border-radius: 16px; border: 1px solid #ffffff38; background: #0b1425; color: #f8fafc; font: 500 16px/1.4 Inter, system-ui, sans-serif; user-select: text; -webkit-user-select: text; }
+.tmc-show-sheet .tmc-show-sheet-note { margin: 6px auto 10px; font-size: 13px; font-weight: 500; color: #a8b4c8; }
+.tmc-show-seg small { font-size: 12px; color: #75efd0; }
+.tmc-show-check { display: flex; align-items: center; gap: 8px; min-height: 52px; cursor: pointer; }
+.tmc-show-sheet .tmc-show-check input { flex: none; width: 22px; min-width: 0; height: 22px; padding: 0; accent-color: #75efd0; }
+.tmc-show a { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 16px; border-radius: 99px; color: #f8fafc; font: 700 15px/1 Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+.tmc-show a.tmc-show-main { color: #092d28; text-decoration: none; }
+.tmc-show a:focus-visible { outline: 3px solid #75efd0; outline-offset: 2px; }
+@media (max-width: 600px) { .tmc-show-sheet-row > a, .tmc-show-sheet-row > .tmc-show-check { flex: 1 1 100%; } }
+
 /* The price list opened from the show lies over it. */
 body:has(.tmc-show) [data-pricing-layer] { z-index: calc(var(--z-modal, 1000) + 1); }
 /* The first row shares its line with the close button. */

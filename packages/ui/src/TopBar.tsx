@@ -32,6 +32,8 @@ export interface TopBarProps {
   isOnline?: boolean;
   /** Export with format selection — replaces single onExport */
   onExport?: (format: ExportFormat) => void;
+  /** Posting the animation; on a phone the button is in the bottom bar. */
+  onShare?: () => void;
   onToggleFocus: () => void;
   onToggleTheme: () => void;
   onOpenPalette: () => void;
@@ -96,6 +98,13 @@ const MoonIcon: React.FC<{ className?: string }> = ({ className }) => (
 const FocusIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+  </svg>
+);
+
+/** An arrow leaving a box: send it on. */
+const ShareIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 15V3M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" />
   </svg>
 );
 
@@ -1212,6 +1221,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   tutorialMenu = null,
   isOnline = true,
   onExport,
+  onShare,
   onToggleFocus,
   onToggleTheme,
   onOpenPalette,
@@ -1411,6 +1421,13 @@ export const TopBar: React.FC<TopBarProps> = ({
         <div className="hidden md:block"><PitchMenu onSelectBoard={onSelectBoard} activeBoardId={activeBoardId} tutorialMenu={tutorialMenu} /></div>
 
         </>}
+        {onShare && (
+          <button type="button" data-testid="topbar-share" onClick={onShare} title={t('sharePost.button')} aria-label={t('sharePost.button')}
+            className="hidden sm:flex items-center gap-2 rounded-md border border-accent/60 bg-accent/10 px-2.5 py-1.5 text-sm text-accent transition-all duration-fast hover:bg-accent/20 active:scale-95 [@media(pointer:coarse)]:min-h-11">
+            <ShareIcon className="h-4 w-4" />
+            <span className="hidden xl:inline">{t('sharePost.button')}</span>
+          </button>
+        )}
         {/* Export dropdown */}
         <ExportMenu onExport={onExport} plan={plan} tutorialMenu={tutorialMenu} />
 

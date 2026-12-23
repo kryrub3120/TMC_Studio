@@ -64,6 +64,11 @@ export function BoardPage(props: BoardPageProps) {
     state.pause();
     usePlaybackStore.getState().setShowOpen(true);
   };
+  /** The show with "share" open: the animation is what gets posted. */
+  const openShare = () => {
+    useUIStore.getState().pause();
+    usePlaybackStore.getState().setShowOpen(true, false, 'share');
+  };
   // Dev-time shortcut audit
   useEffect(() => { auditShortcutConflicts(); }, []);
   const {
@@ -424,7 +429,7 @@ export function BoardPage(props: BoardPageProps) {
         isOnline={state.isOnline}
         onExport={(format) => {
           switch (format) {
-            case 'video': useUIStore.getState().pause(); usePlaybackStore.getState().setShowOpen(true, false, true); break;
+            case 'video': useUIStore.getState().pause(); usePlaybackStore.getState().setShowOpen(true, false, 'save'); break;
             case 'png': state.exportController.exportPNG(); break;
             case 'png-all': state.exportController.exportAllSteps(); break;
             case 'jpg': state.exportController.exportJPG(); break;
@@ -433,6 +438,7 @@ export function BoardPage(props: BoardPageProps) {
             case 'svg': state.exportController.exportSVG(); break;
           }
         }}
+        onShare={QUICK_ANIMATION_ENABLED ? openShare : undefined}
         onToggleFocus={state.toggleFocusMode}
         onToggleTheme={state.toggleTheme}
         onOpenPalette={state.openCommandPalette}
@@ -822,6 +828,7 @@ export function BoardPage(props: BoardPageProps) {
         onPlay={state.play}
         onPause={state.pause}
         onOpenShow={QUICK_ANIMATION_ENABLED ? openShow : undefined}
+        onShare={QUICK_ANIMATION_ENABLED ? openShare : undefined}
         onPrevStep={state.prevStep}
         onNextStep={state.nextStep}
         onToggleLoop={state.toggleLoop}

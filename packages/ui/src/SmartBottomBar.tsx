@@ -173,6 +173,9 @@ export interface SmartBottomBarProps {
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
 
+  /** Posting the animation; shown on a phone, wider screens have it in the top bar. */
+  onShare?: () => void;
+
   /** Shown at the right end of the bar, for instance the zoom. */
   trailing?: React.ReactNode;
 
@@ -262,6 +265,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
   onRenameStep,
   onPlay,
   onOpenShow,
+  onShare,
   onPause,
   onPrevStep,
   onNextStep,
@@ -537,6 +541,13 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                   className="px-2 py-1 rounded-md text-xs font-semibold text-accent bg-accent/10 hover:bg-accent/20 transition-colors [@media(pointer:coarse)]:min-h-11"
                 >
                   {t('show.open')}
+                </button>
+              )}
+              {onShare && !desktopRail && (
+                <button type="button" onClick={onShare} data-testid="bar-share"
+                  className="sm:hidden ml-1 px-2 py-1 rounded-md text-xs font-semibold text-accent bg-accent/10 hover:bg-accent/20 transition-colors [@media(pointer:coarse)]:min-h-11"
+                >
+                  {t('sharePost.button')}
                 </button>
               )}
               <button onClick={onNextStep} disabled={currentStepIndex === steps.length - 1}

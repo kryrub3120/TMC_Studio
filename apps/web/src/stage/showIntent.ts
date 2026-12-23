@@ -14,6 +14,11 @@ export interface ShowIntent {
   /** Seen from straight above. */
   flat: boolean;
   cycle: 'monthly' | 'yearly';
+  /** Saving a file (also when missing) or posting it with a text. */
+  action?: 'save' | 'share';
+  /** The text of the post and whether player names go with it. */
+  text?: string;
+  names?: boolean;
   /** What the page was left for. */
   via: 'login' | 'checkout';
   at: number;
