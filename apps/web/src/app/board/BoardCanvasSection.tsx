@@ -6,7 +6,7 @@
  * - Stage fills the container (width=containerW, height=containerH), scale=1, x=y=0
  * - Root Group inside Stage holds transform: scaleX/Y=effectiveZoom, x/y=panOffset
  * - World coords stable: worldX = (screenX - panX) / zoom
- * - Ctrl/Cmd+wheel = zoom to cursor point
+ * - Wheel, two fingers or Ctrl/Cmd+wheel = zoom to cursor point
  * - Space+drag = pan (modifies panOffset directly)
  * - Fit = reset pan so pitch centered, zoom=1
  */
@@ -143,7 +143,11 @@ export interface BoardCanvasSectionProps {
 const MIN_CONTAINER_SIZE = 200;
 const MAX_FIT_UPSCALE = 2.8; // pitch is the hero — let it fill ~85-92% of the work area on laptops/Macs
 const PAN_CLAMP_MARGIN = 200;
-const WHEEL_ZOOM_FACTOR = 0.001; // sensitivity for Ctrl+wheel zoom
+// Ctrl/⌘ + wheel is also how a trackpad pinch arrives; plain scrolling is stronger.
+const PINCH_ZOOM_FACTOR = 0.001;
+const SCROLL_ZOOM_FACTOR = 0.0025;
+/** One event never jumps further: a mouse notch is about 100, a trackpad sends many small ones. */
+const SCROLL_STEP_MAX = 60;
 /** Minimum drag distance (px) to initiate natural pan — below this = click (clear selection) */
 const NATURAL_PAN_THRESHOLD = 5;
 
@@ -338,7 +342,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   }, [canvasWidth, canvasHeight, effectiveZoom, containerSize]);
 
   const canStartNaturalPan = useCallback((e: React.PointerEvent) => {
-    if (e.button !== 0) return false;
+    // Shift keeps the selection frame on a zoomed pitch.
+    if (e.button !== 0 || e.shiftKey) return false;
     if (activeTool && activeTool !== 'select') return false;
     if (!(e.target instanceof HTMLCanvasElement)) return false;
 
@@ -443,14 +448,19 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     }
   }, []);
 
-  // ─── Ctrl/Cmd+Wheel zoom-to-cursor (True Virtual Canvas) ────────────
+  // ─── Wheel, two fingers and Ctrl/Cmd+wheel zoom to cursor (True Virtual Canvas) ────────────
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     const handleWheel = (e: WheelEvent) => {
-      if (!e.ctrlKey && !e.metaKey) return;
-      if (e.altKey) return;
+      // Alt + wheel turns a player; Shift + wheel scrolls sideways.
+      if (e.altKey || e.shiftKey) return;
+      // What lies over the pitch scrolls itself.
+      if ((e.target as Element).closest('[data-touch-layer], [role="dialog"], [role="menu"]')) return;
+      const pinch = e.ctrlKey || e.metaKey;
+      // A mostly sideways swipe is not a zoom.
+      if (!pinch && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       // ETAP 4: lock prevents wheel zoom
       if (isViewLocked(useUIStore.getState())) return;
       e.preventDefault();
@@ -459,7 +469,11 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       const currentZoom = useUIStore.getState().zoom;
       const currentEffective = currentZoom * fitZoom;
 
-      const delta = -e.deltaY * WHEEL_ZOOM_FACTOR;
+      // Lines and pages (some mice in Firefox) in pixels.
+      const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+      const delta = pinch
+        ? -pixels * PINCH_ZOOM_FACTOR
+        : -Math.max(-SCROLL_STEP_MAX, Math.min(SCROLL_STEP_MAX, pixels)) * SCROLL_ZOOM_FACTOR;
       const newUserZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, currentZoom * (1 + delta)));
       const newEffective = newUserZoom * fitZoom;
 

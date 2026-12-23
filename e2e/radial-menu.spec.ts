@@ -94,13 +94,14 @@ test('a right click opens the wheel on the pitch and on each element', async ({ 
   }
 
   // An arrow, drawn from the wheel with the mouse.
-  const from = await rightClick(page, 300, 300);
+  await rightClick(page, 300, 300);
   await page.getByTestId('touch-arrows').click();
   await page.getByTestId('touch-arrow-pass').click();
-  await page.mouse.click(from.x + 200, from.y);
+  const to = await at(page, 500, 300);
+  await page.mouse.click(to.x, to.y);
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '1');
   await nextFrame(page);
-  await page.mouse.click(from.x + 100, from.y, { button: 'right' });
+  await rightClick(page, 400, 300);
   expect(await names(page)).toEqual(['Numer', 'Od 1', 'Auto nr', 'Kolor', 'Kopia', 'Zablokuj', 'Kolejność', 'Usuń']);
 });
 

@@ -452,7 +452,6 @@ export function useBoardPageState(props: BoardPageProps) {
     onOpenPricingModal, // PR3
     onOpenProjectsDrawer: props.onOpenProjectsDrawer,
     contextMenuVisible: contextMenu.menuState.visible,
-    stageRef,
   });
 
   // NOTE: Handler functions (handleQuickAction, handleElementSelect,

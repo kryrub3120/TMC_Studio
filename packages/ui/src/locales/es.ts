@@ -1758,7 +1758,6 @@ export const es: Dictionary = {
       addSelection: { name: 'Añadir a la selección', gesture: 'Clic' },
       zoom: { name: 'Zoom', gesture: 'Rueda / pellizco' },
       pan: { name: 'Mover la vista', gesture: 'Arrastrar' },
-      resize: { name: 'Tamaño del seleccionado', gesture: 'Rueda encima' },
       turn: { name: 'Girar jugador', gesture: 'Rueda / arrastrar' },
       edit: { name: 'Editar número o texto', gesture: 'Doble clic' },
       space: 'Espacio',

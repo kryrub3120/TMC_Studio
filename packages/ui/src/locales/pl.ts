@@ -1758,7 +1758,6 @@ export const pl: Dictionary = {
       addSelection: { name: 'Dodaj do zaznaczenia', gesture: 'Klik' },
       zoom: { name: 'Przybliż, oddal', gesture: 'Kółko / szczypanie' },
       pan: { name: 'Przesuń widok', gesture: 'Przeciągnij' },
-      resize: { name: 'Rozmiar zaznaczonego', gesture: 'Kółko nad nim' },
       turn: { name: 'Obróć zawodnika', gesture: 'Kółko / przeciągnij' },
       edit: { name: 'Zmień numer lub tekst', gesture: 'Dwa kliknięcia' },
       space: 'Spacja',

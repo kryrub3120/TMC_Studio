@@ -1954,7 +1954,6 @@ export const en = {
       addSelection: { name: 'Add to selection', gesture: 'Click' },
       zoom: { name: 'Zoom', gesture: 'Wheel / pinch' },
       pan: { name: 'Move the view', gesture: 'Drag' },
-      resize: { name: 'Resize selected', gesture: 'Wheel over it' },
       turn: { name: 'Turn a player', gesture: 'Wheel / drag' },
       edit: { name: 'Edit number or text', gesture: 'Double click' },
       space: 'Space',

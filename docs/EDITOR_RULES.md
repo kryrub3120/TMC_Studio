@@ -34,7 +34,7 @@ Zmieniasz gest, klik lub skrót = popraw tabelę w tym samym PR.
 | --- | --- | --- |
 | Lewy przycisk | zaznacza i przesuwa | bez zmian |
 | Prawy przycisk | koło (menu radialne) dla każdego elementu i pustego boiska, także w druku | wdrożone |
-| Kółko / dwa palce na trackpadzie | nic na boisku; nad zaznaczonym elementem zmienia jego rozmiar | decyzja: przybliża i oddala do kursora. Propozycja: także nad zaznaczonym elementem, a jego rozmiar zmienia się z menu i skrótem |
+| Kółko / dwa palce na trackpadzie | przybliża i oddala do kursora, także nad zaznaczonym elementem; rozmiar zmienia się z koła (Skala) i `Alt+⌘/Ctrl +/−` | do sprawdzenia na Macu |
 | Szczypanie na trackpadzie, Ctrl/Cmd + kółko | zoom do kursora | bez zmian |
 | Spacja + przeciągnięcie | przesuwa widok | bez zmian |
 | Alt + kółko | obrót zawodnika | bez zmian |
@@ -44,7 +44,7 @@ Zmieniasz gest, klik lub skrót = popraw tabelę w tym samym PR.
 | Szczypanie palcami | zoom | bez zmian |
 | Rysik | rysuje; w trybie rysika palce nie zostawiają śladu | bez zmian, test na prawdziwym iPadzie |
 | „?” w Focusie na dotyku | opis gestów | gesty, nie lista klawiszy |
-| Lewy + przeciągnięcie po pustym boisku | ramka zaznaczenia, a po powiększeniu przesuwanie widoku | bez zmian |
+| Lewy + przeciągnięcie po pustym boisku | ramka zaznaczenia, a po powiększeniu przesuwanie widoku (z `Shift` ramka) | bez zmian |
 | `⌘` / `Ctrl` / `Shift` + klik | dodaje do zaznaczenia | bez zmian |
 | Dwuklik | na zawodniku numer; na elemencie właściwości; kończy strefę wielokątną | bez zmian |
 | Telefon | te same gesty dotykowe; Focus nie włącza się sam | najpierw oglądanie, pokazywanie i eksport; rysowanie nie jest priorytetem |
