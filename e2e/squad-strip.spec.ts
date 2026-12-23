@@ -59,14 +59,21 @@ test('the squad strip takes the bottom bar’s place without resizing the board'
   await expect(page.getByTestId('step-chip-0')).toBeVisible();
 });
 
-test('print mode keeps the usual bottom bar', async ({ page }) => {
+test('print mode keeps the rail, and the strip works there without resizing the board', async ({ page }) => {
   await useCloudUser(page, 'dev-e2e-squad-strip-print');
   await openBoard(page, 'default');
-  await page.getByTestId('rail-squad').click();
-  await expect(page.getByTestId('squad-strip')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await page.getByTestId('rail-squad').click();
+  const board = boardViewport(page);
   await page.keyboard.press('w');
-  await expect(page.getByTestId('board-rail')).toBeHidden();
-  await expect(page.getByTestId('squad-strip')).toBeHidden();
+  await expect(page.getByTestId('board-rail')).toBeVisible();
+  const before = await size(page);
+  await page.getByTestId('rail-formations').click();
+  await expect(page.getByTestId('squad-strip')).toBeVisible();
+  await page.getByTestId('focus-formation-4-4-2').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Zastosuj' }).click();
+  await expect(board).toHaveAttribute('data-selected-count', '0');
+  expect(await size(page)).toEqual(before);
+  await page.keyboard.press('f');
+  await expect(page.getByTestId('squad-strip')).toBeVisible();
+  await page.getByTestId('strip-close').click();
+  await expect(page.getByTestId('focus-dock')).toBeVisible();
 });
