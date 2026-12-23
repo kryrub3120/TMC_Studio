@@ -33,6 +33,8 @@ export interface TopBarProps {
   isOnline?: boolean;
   /** Export with format selection — replaces single onExport */
   onExport?: (format: ExportFormat) => void;
+  /** Posting the animation; on a phone the button is in the bottom bar. */
+  onShare?: () => void;
   onToggleFocus: () => void;
   onToggleTheme: () => void;
   onOpenPalette: () => void;
@@ -95,6 +97,13 @@ const MoonIcon: React.FC<{ className?: string }> = ({ className }) => (
 const FocusIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+  </svg>
+);
+
+/** An arrow leaving a box: send it on. */
+const ShareIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 15V3M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" />
   </svg>
 );
 
@@ -1080,6 +1089,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   tutorialMenu = null,
   isOnline = true,
   onExport,
+  onShare,
   onToggleFocus,
   onToggleTheme,
   onOpenPalette,
@@ -1151,7 +1161,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <div className="w-6 h-6 rounded-md bg-accent flex items-center justify-center">
             <span className="text-white text-xs font-bold">T</span>
           </div>
-          <span className="font-semibold text-text text-sm hidden whitespace-nowrap sm:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden">
+          <span className="font-semibold text-text text-sm hidden whitespace-nowrap sm:block lg:hidden xl:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden">
             TMC Studio
           </span>
         </div>
@@ -1192,7 +1202,8 @@ export const TopBar: React.FC<TopBarProps> = ({
                 setEditValue(projectName);
                 setIsEditing(true);
               }}
-              className="max-w-[90px] truncate text-sm font-medium text-text transition-colors hover:text-accent cursor-text sm:max-w-[150px] xl:max-w-[200px]"
+              className="max-w-[90px] truncate text-sm font-medium text-text transition-colors hover:text-accent cursor-text sm:max-w-[150px] lg:min-w-[90px] lg:text-left xl:max-w-[200px]"
+              data-testid="project-name"
               data-tip={t('topbar.clickRename')}
             >
               {projectName}
@@ -1204,12 +1215,12 @@ export const TopBar: React.FC<TopBarProps> = ({
               data-tip={t('projects.newAnimation')} aria-label={t('projects.newAnimation')}
               className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-accent/50 px-2 py-1 text-xs font-semibold text-accent transition-colors hover:bg-accent/10 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:justify-center">
               <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-              <span className="hidden xl:inline">{t('projects.newAnimation')}</span>
+              <span className="hidden 2xl:inline">{t('projects.newAnimation')}</span>
             </button>
           )}
 
           {/* Save status indicator (PR-L5-MINI) */}
-          <div className="hidden sm:flex xl:w-28 xl:shrink-0 xl:whitespace-nowrap">
+          <div className="hidden sm:flex lg:shrink-0 lg:whitespace-nowrap 2xl:w-28">
             {!isOnline ? (
               <span data-testid="save-status" data-status="offline" className="hidden text-xs px-1.5 py-0.5 rounded bg-red-500/10 text-red-400 sm:inline-flex">
                 {t('topbar.offline')}
@@ -1266,7 +1277,8 @@ export const TopBar: React.FC<TopBarProps> = ({
           "
         >
           <CommandIcon className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">{cmdKey}+K</span>
+          {/* Icon only below 2xl: it makes room for the shortcuts button, so the project name keeps its width. */}
+          <span className="hidden 2xl:inline">{cmdKey}+K</span>
         </button>
 
         <div className="hidden h-5 w-px bg-border mx-1 md:block [@media(pointer:coarse)]:hidden" />
@@ -1279,6 +1291,13 @@ export const TopBar: React.FC<TopBarProps> = ({
         <div className="hidden md:block"><PitchMenu onSelectBoard={onSelectBoard} activeBoardId={activeBoardId} tutorialMenu={tutorialMenu} /></div>
 
         </>}
+        {onShare && (
+          <button type="button" data-testid="topbar-share" onClick={onShare} title={t('sharePost.button')} aria-label={t('sharePost.button')}
+            className="hidden sm:flex items-center gap-2 rounded-md border border-accent/60 bg-accent/10 px-2.5 py-1.5 text-sm text-accent transition-all duration-fast hover:bg-accent/20 active:scale-95 [@media(pointer:coarse)]:min-h-11">
+            <ShareIcon className="h-4 w-4" />
+            <span className="hidden min-[1700px]:inline">{t('sharePost.button')}</span>
+          </button>
+        )}
         {/* Export dropdown */}
         <ExportMenu onExport={onExport} plan={plan} tutorialMenu={tutorialMenu} />
 
@@ -1313,8 +1332,14 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Help */}
         <div className="hidden xl:block">
           <button type="button" onClick={onOpenHelp} data-tour="help" data-testid="topbar-help"
-            className="rounded-md px-2.5 py-1.5 text-sm font-medium text-muted hover:bg-surface2 hover:text-text [@media(pointer:coarse)]:min-h-11">
-            {t('topbar.help')}
+            aria-label={t('topbar.help')} data-tip={t('topbar.help')}
+            className="rounded-md p-2 text-sm font-medium text-muted hover:bg-surface2 hover:text-text 2xl:px-2.5 2xl:py-1.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+            {/* A lifebuoy, not "?": that key belongs to the shortcut list. */}
+            <svg className="h-4 w-4 2xl:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" />
+              <path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6" />
+            </svg>
+            <span className="hidden min-[1700px]:inline">{t('topbar.help')}</span>
           </button>
         </div>
 

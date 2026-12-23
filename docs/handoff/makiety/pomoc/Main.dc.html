@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Pomoc w edytorze</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row:hover{background:var(--soft)!important}
+@keyframes hop{0%,100%{transform:translate(0,0)}50%{transform:translate(var(--dx,0),var(--dy,0))}}
+.tip{animation:hop .9s ease-in-out 4}
+@media (prefers-reduced-motion:reduce){.tip{animation:none}}
+a{color:#75efd0}a:hover{color:#f8fafc}
+</style>
+</helmet>
+<div style="{{ root }}">
+
+  <div style="{{ stage }}">
+    <svg viewBox="-20 -20 1090 720" role="img" aria-label="Boisko" style="width:100%;height:100%;display:block">
+      <rect x="-20" y="-20" width="1090" height="720" rx="10" fill="{{ grass }}"></rect>
+      <path d="M0 0H105V680H0zM210 0H315V680H210zM420 0H525V680H420zM630 0H735V680H630zM840 0H945V680H840z" fill="#ffffff" fill-opacity="{{ stripe }}"></path>
+      <path d="M0 0H1050V680H0zM525 0V680M0 138H165V542H0M1050 138H885V542H1050M0 248H55V432H0M1050 248H995V432H1050M616 340a91 91 0 1 0-182 0a91 91 0 1 0 182 0M165 267a91 91 0 0 1 0 146M885 267a91 91 0 0 0 0 146" fill="none" stroke="{{ ink }}" stroke-width="3"></path>
+      <path d="M485 240L700 130M676 130L700 130L687 151" fill="none" stroke="{{ ink }}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+      <sc-for list="{{ men }}" as="m" hint-placeholder-count="12">
+        <circle cx="{{ m.x }}" cy="{{ m.y }}" r="21" fill="{{ m.c }}"></circle>
+        <text x="{{ m.x }}" y="{{ m.ty }}" fill="#ffffff" font-size="19" font-weight="800" text-anchor="middle">{{ m.n }}</text>
+      </sc-for>
+    </svg>
+  </div>
+
+  <sc-if value="{{ normal }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute;left:0;top:0;right:0;height:60px;box-sizing:border-box;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 14px;white-space:nowrap">
+      <span style="font:italic 800 19px Inter,system-ui;letter-spacing:-0.02em;margin-right:6px"><span style="color:var(--acc)">TMC</span> STUDIO</span>
+      <button type="button" style="height:40px;padding:0 14px;border-radius:12px;background:var(--tile)">Animation 12/23</button>
+      <span style="{{ s_saved.box }}">Zapisano<span class="tip" style="{{ s_saved.tip }}">Tutaj</span></span>
+      <span style="flex:1"></span>
+      <button type="button" style="height:40px;padding:0 16px;border-radius:20px;background:#75efd0;color:#092d28">2D</button>
+      <button type="button" onClick="{{ unspot }}" style="{{ s_view25.box }}">2,5D<span class="tip" style="{{ s_view25.tip }}">Tutaj</span></button>
+      <span style="flex:1"></span>
+      <button type="button" onClick="{{ unspot }}" style="{{ s_plan.box }}">Konspekt<span class="tip" style="{{ s_plan.tip }}">Tutaj</span></button>
+      <button type="button" onClick="{{ unspot }}" style="{{ s_export.box }}">Eksport<span class="tip" style="{{ s_export.tip }}">Tutaj</span></button>
+      <button type="button" aria-pressed="{{ print }}" onClick="{{ togglePrint }}" style="{{ printBtn }}">Do druku</button>
+      <button type="button" aria-expanded="{{ open }}" onClick="{{ toggle }}" style="{{ helpBtn }}">Pomoc</button>
+      <button type="button" aria-label="Konto i ustawienia" onClick="{{ goAccount }}" style="{{ s_avatar.box }}">JK<span class="tip" style="{{ s_avatar.tip }}">Tutaj</span></button>
+      <button type="button" onClick="{{ toggleFocus }}" style="height:44px;padding:0 20px;border-radius:22px;background:#75efd0;color:#092d28">Focus</button>
+    </div>
+
+    <div style="position:absolute;left:10px;top:70px;width:92px;box-sizing:border-box;padding:6px;border-radius:22px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px">
+      <sc-for list="{{ rail }}" as="t" hint-placeholder-count="9">
+        <button type="button" onClick="{{ unspot }}" style="{{ t.box }}">
+          <svg width="{{ railIcon }}" height="{{ railIcon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"></path></svg>
+          <span>{{ t.label }}</span><span class="tip" style="{{ t.tip }}">Tutaj</span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ focus }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;left:12px;top:12px;display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--panel);border:1px solid var(--line)">
+      <button type="button" aria-expanded="{{ open }}" onClick="{{ toggle }}" style="{{ helpBtn }}">Pomoc</button>
+      <button type="button" style="height:44px;padding:0 14px">Boisko</button>
+      <button type="button" style="height:44px;padding:0 14px">Eksport</button>
+    </div>
+    <button type="button" onClick="{{ toggleFocus }}" style="position:absolute;right:12px;top:12px;height:48px;padding:0 20px;border-radius:24px;background:#75efd0;color:#092d28">Wyjdź z Focusa</button>
+  </sc-if>
+
+  <sc-if value="{{ dock }}" hint-placeholder-val="{{ true }}">
+    <div style="{{ dockBox }}">
+      <div style="{{ grp }}">
+        <button type="button" style="width:50px;height:54px;font-size:11px;text-align:center">↶<br>Cofnij</button>
+        <button type="button" style="width:50px;height:54px;font-size:11px;text-align:center;color:var(--mut)">↷<br>Ponów</button>
+        <button type="button" onClick="{{ unspot }}" style="{{ s_squad.box }}">Skład<span class="tip" style="{{ s_squad.tip }}">Tutaj</span></button>
+        <button type="button" onClick="{{ unspot }}" style="{{ s_forms.box }}">Formacje<span class="tip" style="{{ s_forms.tip }}">Tutaj</span></button>
+      </div>
+      <div style="{{ grp }}">
+        <button type="button" aria-label="Odtwórz" style="width:50px;height:54px;border-radius:15px;background:#75efd0;color:#092d28;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></button>
+        <button type="button" style="width:44px;height:54px;border-radius:15px;text-align:center;background:var(--txt);color:var(--panel)">1</button>
+        <button type="button" style="width:44px;height:54px;text-align:center">2</button>
+        <button type="button" style="width:44px;height:54px;text-align:center">3</button>
+        <button type="button" onClick="{{ unspot }}" style="{{ s_step.box }}">Ruch +<span class="tip" style="{{ s_step.tip }}">Tutaj</span></button>
+      </div>
+      <div style="{{ grp }}">
+        <sc-for list="{{ effects }}" as="e" hint-placeholder-count="6">
+          <button type="button" style="width:60px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ e.d }}"></path></svg>{{ e.label }}</button>
+        </sc-for>
+      </div>
+      <div style="{{ grp }}">
+        <button type="button" onClick="{{ unspot }}" style="{{ s_eye.box }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12Q12 0 21.5 12 12 24 2.5 12M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6"></path></svg>Widok<span class="tip" style="{{ s_eye.tip }}">Tutaj</span></button>
+        <sc-if value="{{ web }}" hint-placeholder-val="{{ true }}">
+          <button type="button" aria-label="Oddal" style="width:34px;height:54px;font-size:22px;text-align:center">−</button>
+          <span style="font-size:12px">100%</span>
+          <button type="button" aria-label="Przybliż" style="width:34px;height:54px;font-size:22px;text-align:center">+</button>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- OPCJA A: panel z boku, ten sam co konto -->
+  <sc-if value="{{ panelA }}" hint-placeholder-val="{{ true }}">
+  <div role="dialog" aria-label="Pomoc" style="{{ shellA }}">
+    <div style="height:64px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line)">
+      <sc-if value="{{ canBack }}" hint-placeholder-val="{{ true }}">
+        <button type="button" aria-label="{{ backLabel }}" onClick="{{ back }}" style="width:44px;height:44px;border-radius:14px;background:var(--tile);display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+      </sc-if>
+      <h1 style="margin:0;flex:1;min-width:0;padding-left:4px;font:italic 800 20px/24px Inter,system-ui;text-transform:uppercase">{{ title }}</h1>
+      <button type="button" aria-label="Zamknij" onClick="{{ close }}" style="width:44px;height:44px;border-radius:22px;background:var(--tile);display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg></button>
+    </div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px">
+
+      <sc-if value="{{ isAccount }}" hint-placeholder-val="{{ false }}">
+        <sc-for list="{{ account }}" as="s" hint-placeholder-count="5"><button type="button" class="row" onClick="{{ s.go }}" style="{{ s.style }}">{{ s.t }}</button></sc-for>
+      </sc-if>
+
+      <sc-if value="{{ hasSearch }}" hint-placeholder-val="{{ true }}">
+        <input type="search" aria-label="Szukaj w pomocy" placeholder="Szukaj, np. strzałka albo PDF" value="{{ q }}" onChange="{{ setQ }}" style="{{ field }}">
+      </sc-if>
+
+      <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+        <h2 style="{{ h2 }}">Najczęstsze pytania</h2>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <sc-for list="{{ top }}" as="i" hint-placeholder-count="3"><button type="button" class="row" onClick="{{ i.go }}" style="{{ rowBtn }}"><span style="flex:1">{{ i.q }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--mut)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></sc-for>
+        </div>
+        <h2 style="{{ h2 }}">Tematy</h2>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+          <sc-for list="{{ topics }}" as="t" hint-placeholder-count="8"><button type="button" class="row" onClick="{{ t.go }}" style="min-height:52px;padding:6px 10px;border-radius:16px;background:var(--tile);display:flex;align-items:center;gap:10px;font-size:13px;line-height:16px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{ t.d }}"></path></svg><span>{{ t.t }}</span></button></sc-for>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px">
+          <sc-for list="{{ more }}" as="m" hint-placeholder-count="4"><button type="button" class="row" onClick="{{ m.go }}" style="{{ m.style }}">{{ m.t }}</button></sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <sc-for list="{{ list }}" as="i" hint-placeholder-count="4"><button type="button" class="row" onClick="{{ i.go }}" style="{{ rowBtn }}"><span style="flex:1;line-height:20px">{{ i.q }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--mut)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:20px 16px;border-radius:18px;background:var(--tile);display:flex;flex-direction:column;gap:14px"><span style="font-size:16px">Nic nie znaleźliśmy</span><span style="font-weight:400;color:var(--mut);line-height:21px">Spróbuj krótszego słowa albo napisz do nas.</span><button type="button" onClick="{{ mail }}" style="height:48px;border-radius:14px;background:#75efd0;color:#092d28;text-align:center">Napisz do nas</button></div>
+      </sc-if>
+
+      <sc-if value="{{ isAnswer }}" hint-placeholder-val="{{ false }}">
+        <h2 style="margin:4px 0 4px;font-size:22px;line-height:28px;font-weight:700">{{ a.q }}</h2>
+        <ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px">
+          <sc-for list="{{ a.steps }}" as="s" hint-placeholder-count="3"><li style="display:flex;gap:12px;font-weight:400;font-size:15px;line-height:22px"><span style="{{ num }}">{{ s.n }}</span><span style="padding-top:3px">{{ s.t }}</span></li></sc-for>
+        </ol>
+        <sc-if value="{{ a.hasKeys }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-wrap:wrap;gap:8px 14px;padding:12px 14px;border-radius:16px;background:var(--tile)">
+            <sc-for list="{{ a.keys }}" as="k" hint-placeholder-count="2"><span style="display:flex;align-items:center;gap:8px;font-weight:400"><kbd style="{{ kbd }}">{{ k.k }}</kbd>{{ k.t }}</span></sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ a.canShow }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ a.show }}" style="height:50px;flex:none;border-radius:16px;background:#75efd0;color:#092d28;text-align:center;font-size:15px">Pokaż w edytorze</button></sc-if>
+        <sc-if value="{{ a.hasCta }}" hint-placeholder-val="{{ false }}"><button type="button" class="row" onClick="{{ a.act }}" style="height:48px;flex:none;border-radius:16px;border:1px solid var(--line);text-align:center">{{ a.cta }}</button></sc-if>
+        <h2 style="{{ h2top }}">Zobacz też</h2>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <sc-for list="{{ related }}" as="i" hint-placeholder-count="3"><button type="button" class="row" onClick="{{ i.go }}" style="{{ rowBtn }}"><span style="flex:1;line-height:20px">{{ i.q }}</span></button></sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- OPCJA B: poziomy pasek na dole -->
+  <sc-if value="{{ panelB }}" hint-placeholder-val="{{ false }}">
+  <div role="dialog" aria-label="Pomoc" style="{{ shellB }}">
+    <div style="display:flex;align-items:center;gap:8px;height:44px;flex:none">
+      <h1 style="margin:0 6px 0 8px;font:italic 800 18px Inter,system-ui">POMOC</h1>
+      <input type="search" aria-label="Szukaj w pomocy" placeholder="Szukaj" value="{{ q }}" onChange="{{ setQ }}" style="width:170px;flex:none;height:44px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);font-size:15px">
+      <div style="flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none">
+        <sc-for list="{{ chips }}" as="t" hint-placeholder-count="9"><button type="button" aria-pressed="{{ t.on }}" onClick="{{ t.go }}" style="{{ t.style }}">{{ t.t }}</button></sc-for>
+      </div>
+      <button type="button" aria-label="Zamknij" onClick="{{ close }}" style="width:44px;height:44px;flex:none;border-radius:22px;background:var(--tile);display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg></button>
+    </div>
+    <sc-if value="{{ bCards }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1;min-height:0;display:flex;gap:10px">
+        <div style="flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin">
+          <sc-for list="{{ list }}" as="i" hint-placeholder-count="5"><button type="button" class="row" onClick="{{ i.go }}" style="width:184px;flex:none;box-sizing:border-box;padding:14px;border-radius:18px;background:var(--tile);display:flex;flex-direction:column;justify-content:space-between;gap:10px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ i.d }}"></path></svg><span style="font-size:15px;line-height:20px">{{ i.q }}</span></button></sc-for>
+          <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}"><span style="align-self:center;padding:0 14px;font-size:16px">Nic nie znaleźliśmy. Spróbuj krótszego słowa albo napisz do nas.</span></sc-if>
+        </div>
+        <div style="width:150px;flex:none;display:flex;flex-direction:column;gap:6px">
+          <sc-for list="{{ more }}" as="m" hint-placeholder-count="4"><button type="button" class="row" onClick="{{ m.go }}" style="flex:1;border-radius:12px;border:1px solid var(--line);text-align:center;font-size:13px">{{ m.t }}</button></sc-for>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ bAnswer }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;min-height:0;display:flex;gap:10px">
+        <button type="button" aria-label="Wróć do pytań" onClick="{{ back }}" style="width:48px;flex:none;border-radius:16px;background:var(--tile);display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+        <div style="flex:1 1 170px;min-width:0;padding:8px 6px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:20px;line-height:25px;font-weight:700">{{ a.q }}</h2>
+          <sc-if value="{{ a.hasKeys }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;gap:6px 10px"><sc-for list="{{ a.keys }}" as="k" hint-placeholder-count="2"><span style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:13px"><kbd style="{{ kbd }}">{{ k.k }}</kbd>{{ k.t }}</span></sc-for></div></sc-if>
+        </div>
+        <sc-for list="{{ a.steps }}" as="s" hint-placeholder-count="3"><div style="flex:1 1 180px;min-width:0;box-sizing:border-box;padding:12px 14px;border-radius:18px;background:var(--tile);display:flex;flex-direction:column;gap:8px;font-weight:400;line-height:20px;overflow:auto"><span style="{{ num }}">{{ s.n }}</span><span>{{ s.t }}</span></div></sc-for>
+        <div style="width:160px;flex:none;display:flex;flex-direction:column;justify-content:center;gap:8px">
+          <sc-if value="{{ a.canShow }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ a.show }}" style="height:50px;border-radius:16px;background:#75efd0;color:#092d28;text-align:center">Pokaż w edytorze</button></sc-if>
+          <sc-if value="{{ a.hasCta }}" hint-placeholder-val="{{ false }}"><button type="button" class="row" onClick="{{ a.act }}" style="height:48px;border-radius:16px;border:1px solid var(--line);text-align:center">{{ a.cta }}</button></sc-if>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position:absolute;left:124px;top:84px;padding:14px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)">{{ toast }}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["A","B"],"default":"A"},"device":{"editor":"enum","options":["web","ipad"],"default":"web"},"screen":{"editor":"enum","options":["home","none"],"default":"home"},"print":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  state = {};
+  get(k, d) { return this.state[k] !== undefined ? this.state[k] : (this.props[k] !== undefined ? this.props[k] : d); }
+  renderVals() {
+    const g = (k, d) => this.get(k, d), set = (o) => () => this.setState(Object.assign({toast: ''}, o));
+    const web = g('device', 'web') !== 'ipad', W = web ? 1440 : 1180, H = web ? 900 : 820;
+    const B = g('variant', 'A') === 'B', focus = !!g('focus', false), print = !!g('print', false), spot = g('spot', '');
+    const scr = g('screen', 'home'), open = scr !== 'none', PW = web ? 384 : 400;
+    const topic = g('topic', ''), ans = g('ans', ''), q = g('q', '');
+
+    const I = {
+      player: 'M12 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M5 20a7 7 0 0 1 14 0', ball: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5 15.6 10.1 14.2 14.3H9.8L8.4 10.1ZM12 3v4.5M19.9 7.8 15.6 10.1M18.2 18.5 14.2 14.3M5.8 18.5 9.8 14.3M4.1 7.8 8.4 10.1',
+      arrows: 'M4 20 20 4M10 4h10v10', zone: 'M5.5 5.5h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z', gear: 'M12 4.5 18 18H6ZM8.6 13h6.8M4 20h16', draw: 'M4 20h4L20.5 7.5l-4-4L4 16ZM14.5 5.5 18.5 9.5', text: 'M5 7V5h14v2M12 5v14M9 19h6', pitch: 'M3 5h18v14H3zM12 5v14M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+      lib: 'M3 6h7l2 2h9v11H3z', shirt: 'M8 4 3 7l2 5 2-1v9h10v-9l2 1 2-5-5-3q-1.5 3-4 3T8 4z', film: 'M3 5h18v14H3zM10 9l5 3-5 3z', plan: 'M5 4h14v17H5zM9 3h6v3H9zM8 11h8M8 15h5', save: 'M12 3v11M7 10l5 5 5-5M4 20h16', books: 'M4 4h5v16H4zM9 4h5v16H9zM14.5 5l4-1 3 15-4 1z', card: 'M3 5h18v14H3zM3 10h18M7 15h4', flag: 'M5 21V4h13l-3 4.5 3 4.5H5'
+    };
+    const T = [['start', 'Pierwsze kroki', 'flag'], ['rys', 'Zawodnicy i strzałki', 'arrows'], ['skl', 'Skład i formacje', 'shirt'], ['anim', 'Animacja i 2,5D', 'film'], ['cw', 'Ćwiczenia i konspekty', 'plan'], ['zap', 'Zapis i eksport', 'save'], ['bib', 'Rondopedia i inne', 'books'], ['kon', 'Konto i plan', 'card']];
+    const L = web ? 'Kliknij' : 'Dotknij';
+    // id, tematy, pytanie, kroki, wskazany przycisk, skróty, dodatkowa akcja
+    const Q = [
+      ['player', 'start rys', 'Jak dodać zawodnika?', [L + ' Zawodnik po lewej i wybierz: swój albo rywal.', 'Ustaw go na boisku.', web ? 'Szybciej: prawy przycisk myszy na pustym boisku.' : 'Szybciej: przytrzymaj palec na pustym boisku.'], 'player', [['P', 'swój'], ['⇧ P', 'rywal']]],
+      ['arrow', 'start rys', 'Jak narysować strzałkę?', [L + ' Strzałki po lewej i wybierz rodzaj, np. podanie albo ruch.', 'Przeciągnij po boisku od początku do końca strzałki.'], 'arrows', [['A', 'podanie'], ['R', 'ruch'], ['S', 'strzał']]],
+      ['anim', 'start anim', 'Jak zrobić animację?', [L + ' Ruch + na dole. Powstanie nowy krok.', 'Przesuń zawodników tam, gdzie mają dobiec.', L + ' zielony przycisk odtwarzania.'], 'step', [['N', 'nowy krok']]],
+      ['hidden', 'rys', 'Nie widzę elementów na boisku', [L + ' Widok na dole. Jeśli jest tam napis „Ukryte”, wybierz Pokaż wszystko.', 'Sprawdź numer kroku. Element może być w innym kroku.'], 'eye'],
+      ['forms', 'skl', 'Jak zapisać ustawienie drużyny?', ['Ustaw zawodników na boisku.', L + ' Formacje na dole i zapisz ustawienie pod swoją nazwą.', 'Następnym razem wczytasz je z tego samego paska.'], 'forms', [['⌥ 1–9', 'wczytaj ustawienie']]],
+      ['slots', 'skl kon', 'Ilu zawodników mogę mieć w składzie?', ['Darmowe konto: 5 zawodników.', 'Pro i Club: do 35 zawodników w każdej drużynie.'], 'squad', null, 'Porównaj plany'],
+      ['tilt', 'anim', 'Jak pokazać akcję w 2,5D?', [L + ' 2,5D na górze.', 'Jeden krok to grafika do zapisania. Od dwóch kroków to animacja.'], 'view25'],
+      ['drill', 'cw', 'Jak utworzyć ćwiczenie?', ['Otwórz Bibliotekę po lewej, wybierz + Nowe, a potem Ćwiczenie.', 'Dodaj grafikę z boiska.', 'Wpisz organizację, wskazówki i czas.'], 'lib'],
+      ['plan', 'cw', 'Jak ułożyć konspekt?', [L + ' Konspekt na górze.', 'Dodaj ćwiczenia i ustaw kolejność.', 'Wybierz skład i sztab, a potem pobierz PDF.'], 'plan'],
+      ['save', 'start zap', 'Jak zapisać projekt?', ['Po zalogowaniu projekt zapisuje się sam.', 'Obok nazwy projektu widać, czy wszystko jest zapisane.'], 'saved', [['⌘ S', 'zapisz od razu']]],
+      ['nosave', 'zap', 'Projekt się nie zapisał', ['Sprawdź, czy masz internet.', 'Zapisz jeszcze raz przyciskiem poniżej.', 'Dalej nie działa? Napisz do nas.'], '', [['⌘ S', 'zapisz']], 'Zapisz teraz'],
+      ['export', 'zap', 'Jak pobrać PDF albo GIF?', [L + ' Eksport na górze i wybierz format.', 'GIF zapiszesz na darmowym koncie. PDF jest w planie Pro.'], 'export', null, 'Porównaj plany'],
+      ['noexport', 'zap', 'Eksport nie działa', ['PNG: pozwól przeglądarce pobierać pliki.', 'GIF: potrzebujesz co najmniej dwóch kroków.', 'PDF: sprawdź, czy masz plan Pro.'], 'export'],
+      ['one', 'bib', 'Czy moje konto działa w Rondopedii?', ['Tak. To samo konto działa też w Throwinpedii i Defensopedii.', 'Zaloguj się tam tym samym adresem e-mail albo kontem Google.'], ''],
+      ['import', 'bib', 'Jak otworzyć ćwiczenie z Rondopedii?', ['Na stronie ćwiczenia wybierz „Otwórz w TMC Studio”.', 'Otworzy się tutaj jako nowe ćwiczenie do edycji.', 'Na darmowym koncie liczy się jako jedno z trzech ćwiczeń.'], ''],
+      ['pass', 'bib kon', 'Czy Pro odblokowuje Rondopedię?', ['Nie. Pro dotyczy tylko TMC Studio.', 'TMC Studio Pro i wszystkie trzy biblioteki łączy Tactics Made Clear Pass.', 'Masz już Pro? Napisz do nas przed zmianą, żeby nie płacić dwa razy.'], ''],
+      ['free', 'start kon', 'Co mam za darmo?', ['Po 3 grafiki, ćwiczenia i konspekty.', 'Do 10 kroków w projekcie.', 'Zapis PNG, JPG i GIF oraz projekty w chmurze.'], '', null, 'Porównaj plany'],
+      ['change', 'kon', 'Jak zmienić plan albo kartę?', [L + ' swoje inicjały na górze i wejdź w Konto.', 'Przy planie wybierz Zarządzaj.'], 'avatar'],
+      ['cancel', 'kon', 'Jak zrezygnować z subskrypcji?', [L + ' swoje inicjały na górze i wejdź w Konto.', 'Wybierz Zarządzaj, a potem rezygnację.', 'Dostęp zostaje do końca opłaconego okresu.'], 'avatar'],
+      ['club', 'kon', 'Jak dodać trenera do klubu?', [L + ' swoje inicjały i wejdź w Klub i sztab.', 'Wpisz e-mail trenera i wyślij mu link z zaproszeniem.', 'Dostęp zabierzesz w tym samym miejscu.'], 'avatar']
+    ].map(([id, t, question, steps, show, keys, cta]) => ({id, t: t.split(' '), q: question, steps, show, keys: web ? (keys || []) : [], cta}));
+    const item = (x) => ({q: x.q, d: I[T.find((t) => t[0] === (topic && x.t.includes(topic) ? topic : x.t[x.t.length - 1]))[2]], go: set({ans: x.id, spot: ''})});
+
+    const flat = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+    const needle = flat(q.trim());
+    const found = Q.filter((x) => needle ? flat([x.q].concat(x.steps, T.filter((t) => x.t.includes(t[0])).map((t) => t[1])).join(' ')).includes(needle) : (topic ? x.t.includes(topic) : B));
+    if (needle) found.sort((x, y) => flat(y.q).includes(needle) - flat(x.q).includes(needle));
+    const cur = Q.find((x) => x.id === ans);
+    const isAccount = scr === 'account';
+    const low = ['step', 'eye', 'forms', 'squad'];
+    const a = cur ? {
+      q: cur.q, steps: cur.steps.map((t, i) => ({t, n: i + 1})), keys: cur.keys.map(([k, t]) => ({k, t})), hasKeys: cur.keys.length > 0, canShow: !!cur.show, cta: cur.cta || '', hasCta: !!cur.cta,
+      show: set({spot: cur.show, focus: focus && low.includes(cur.show), screen: B ? 'none' : 'home'}),
+      act: () => this.setState({toast: cur.cta === 'Zapisz teraz' ? 'Zapisano' : 'Tu otworzy się porównanie planów'})
+    } : {q: '', steps: [], keys: []};
+
+    const sideOpen = open && !B, railOn = !focus;
+    // wskazanie przycisku w edytorze
+    const mark = 'box-shadow:0 0 0 4px var(--hit),0 0 0 11px var(--halo);z-index:40;';
+    const S = (id, box, side) => ({
+      box: box + ';position:relative;' + (spot === id ? mark : ''),
+      tip: spot !== id || (sideOpen && ['plan', 'export', 'avatar'].includes(id)) ? 'display:none' : 'position:absolute;white-space:nowrap;padding:8px 14px;border-radius:12px;background:var(--hit);color:var(--hitInk);font:800 14px Inter,system-ui;' + ({r: 'left:calc(100% + 20px);top:calc(50% - 17px);--dx:8px', d: 'top:calc(100% + 20px);left:calc(50% - 32px);--dy:8px', u: 'bottom:calc(100% + 20px);left:calc(50% - 32px);--dy:-8px'})[side]
+    });
+    const chip = 'height:40px;padding:0 14px;border-radius:12px;background:var(--tile)', dk = 'height:54px;padding:0 13px;border-radius:15px;background:var(--tile)';
+    const tile = B && open ? (web ? 54 : 45) : (web ? 76 : 62);
+    const rail = [['lib', 'Biblioteka'], ['player', 'Zawodnik'], ['ball', 'Piłka'], ['arrows', 'Strzałki'], ['zone', 'Strefy'], ['gear', 'Sprzęt'], ['draw', 'Rysuj'], ['text', 'Tekst'], ['pitch', 'Boisko']].map(([k, label]) =>
+      Object.assign({label, d: I[k]}, S(k, `height:${tile}px;border-radius:16px;background:var(--tile);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${tile < 60 ? 1 : 4}px;font-size:12px;line-height:14px`, 'r')));
+
+    const fx = [['Ramiona', 'M12 8.5a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4M3 9.5q3 5 9 5t9-5M12 14.5V21'], ['Widzenie', 'M2.5 12Q12 0 21.5 12 12 24 2.5 12M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6'], ['Kształt', 'M12 4 20 10 17 19 6 18 4 9Z'], ['Obszar', 'M8 8h8v8H8zM3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4'], ['Dymek', 'M4 4h16v11h-8l-5 5v-5H4z'], ['Podpis', 'M3 5h18v14H3zM6.5 15.5h11']].map(([label, d]) => ({label, d}));
+    
+    const effects = sideOpen || !web ? [{label: 'Efekty', d: 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z'}] : fx;
+
+    const vars = print
+      ? '--panel:#ffffff;--tile:#0b14250f;--line:#0b142530;--txt:#0b1220;--mut:#516079;--acc:#08705a;--soft:#12cfa02e;--field:#f1f4fa;--hit:#08705a;--hitInk:#ffffff;--halo:#08705a40'
+      : '--panel:#0b1425;--tile:#ffffff10;--line:#ffffff2b;--txt:#f8fafc;--mut:#a7b3c9;--acc:#75efd0;--soft:#75efd026;--field:#ffffff14;--hit:#facc15;--hitInk:#1c1917;--halo:#facc1555';
+    const say = (t) => () => this.setState({toast: t});
+    const red = '#dc2626', blue = '#2563eb';
+    const men = [[70,340,1,'#a16207'],[230,120,2,red],[210,255,4,red],[210,425,5,red],[230,560,3,red],[350,340,6,red],[440,255,8,red],[460,450,10,red],[640,300,9,red],[720,115,7,red],[700,560,11,red],[590,200,6,blue],[600,430,8,blue],[800,220,5,blue],[800,430,4,blue],[840,90,2,blue],[850,590,3,blue],[980,340,1,'#c2410c']].map(([x, y, n, c]) => ({x, y, n, c, ty: y + 7}));
+    const plainTopics = T.map(([id, t, d]) => ({t, d: I[d], id, go: set({topic: id, ans: '', q: ''})}));
+    const title = isAccount ? 'Konto i ustawienia' : cur ? (needle ? 'Wyniki' : (T.find((t) => t[0] === (topic || cur.t[0])) || [])[1]) : (topic && !needle ? T.find((t) => t[0] === topic)[1] : 'Pomoc');
+    const related = cur ? Q.filter((x) => x.id !== ans && x.t.some((t) => cur.t.includes(t))).slice(0, 3).map(item) : [];
+
+    return {
+      root: `${vars};width:${W}px;height:${H}px;position:relative;overflow:hidden;background:${print ? '#e3e9f0' : '#0d1526'};color:var(--txt);font-family:Inter,system-ui,sans-serif;font-size:14px;font-weight:600;color-scheme:${print ? 'light' : 'dark'}`,
+      stage: `position:absolute;left:${railOn ? 114 : 24}px;top:72px;right:${sideOpen ? PW + 28 : 24}px;bottom:${B && open ? 268 : 94}px`,
+      grass: print ? '#ffffff' : '#268a37', stripe: print ? 0 : 0.06, ink: print ? '#0f172a' : '#ffffffd9', men,
+      normal: !focus, focus, print, web, open, dock: !(B && open), rail, railIcon: tile < 60 ? 24 : (web ? 34 : 30), effects,
+      s_saved: S('saved', 'color:var(--mut);font-size:13px;padding:6px 8px;border-radius:10px', 'd'), s_view25: S('view25', 'height:40px;padding:0 16px;border-radius:20px;background:var(--tile)', 'd'),
+      s_plan: S('plan', chip, 'd'), s_export: S('export', chip, 'd'), s_avatar: S('avatar', 'width:44px;height:44px;border-radius:22px;background:#1b7f63;color:#fff;text-align:center', 'd'),
+      s_squad: S('squad', dk, 'u'), s_forms: S('forms', dk, 'u'), s_step: S('step', dk, 'u'), s_eye: S('eye', 'width:58px;height:54px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px', 'u'),
+      printBtn: chip + (print ? ';background:#75efd0;color:#092d28' : ''),
+      helpBtn: `height:44px;padding:0 14px;border-radius:14px;${open && !isAccount ? 'background:#75efd0;color:#092d28' : 'background:var(--tile)'}`,
+      dockBox: `position:absolute;left:${railOn && (web || !sideOpen) ? 106 : 8}px;right:${sideOpen ? PW + 16 : 8}px;bottom:12px;height:66px;display:flex;justify-content:center;gap:6px;white-space:nowrap`,
+      grp: 'display:flex;align-items:center;gap:3px;padding:5px;border-radius:20px;background:var(--panel);border:1px solid var(--line)',
+      unspot: set({spot: ''}), togglePrint: set({print: !print}), toggleFocus: set({focus: !focus, spot: ''}),
+      toggle: set({screen: open && !isAccount ? 'none' : 'home', spot: ''}), close: set({screen: 'none', spot: ''}), goAccount: set({screen: 'account', variant: g('variant', 'A'), spot: ''}),
+      panelA: open && (!B || isAccount), panelB: open && B && !isAccount,
+      shellA: `position:absolute;z-index:50;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;width:${PW}px;right:12px;top:72px;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:0 16px 50px #0005`,
+      shellB: `position:absolute;z-index:50;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:10px;left:${railOn ? 112 : 12}px;right:12px;bottom:12px;height:242px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:22px`,
+      title, canBack: !isAccount && !(B), backLabel: ans || topic ? 'Wróć' : 'Konto i ustawienia',
+      back: ans ? set({ans: '', spot: ''}) : (topic || needle) ? set({topic: '', q: ''}) : set({screen: 'account'}),
+      isAccount, account: ['Konto', 'Klub i sztab', 'Edytor', 'Trening', 'Pomoc'].map((t) => ({t, style: 'min-height:58px;padding:0 16px;border-radius:18px;background:var(--tile);font-size:16px' + (t === 'Pomoc' ? ';color:var(--acc)' : ''), go: t === 'Pomoc' ? set({screen: 'home', topic: '', ans: '', q: ''}) : say('Ten dział jest w makiecie konta i ustawień')})),
+      hasSearch: !isAccount && !cur, q, setQ: (e) => this.setState({q: e.target.value, ans: '', toast: ''}),
+      isHome: !isAccount && !cur && !topic && !needle, isList: !isAccount && !cur && (!!topic || !!needle) && found.length > 0, isEmpty: !isAccount && !cur && !!needle && !found.length, isAnswer: !isAccount && !!cur,
+      top: ['player', 'anim', 'nosave'].map((id) => item(Q.find((x) => x.id === id))), topics: plainTopics, list: found.map(item), related, a, bCards: !cur, bAnswer: !!cur,
+      chips: [{t: 'Wszystko', on: !topic && !needle, go: set({topic: '', ans: '', q: ''})}].concat(plainTopics.map((t) => ({t: t.t, on: topic === t.id && !needle, go: t.go}))).map((c) => Object.assign(c, {style: `height:44px;flex:none;padding:0 13px;border-radius:14px;font-size:13px;white-space:nowrap;${c.on ? 'background:#75efd0;color:#092d28' : 'background:var(--tile)'}`})),
+      more: [['Samouczek', 'Tu ruszy samouczek edytora']].concat(web ? [['Skróty klawiszowe', 'Tu otworzy się lista skrótów']] : []).concat([['Zgłoś błąd', 'Tu otworzy się formularz zgłoszenia'], ['Napisz do nas', 'Tu otworzy się wiadomość do nas']]).map(([t, m], i) => ({t, go: say(m), style: `height:46px;border-radius:14px;border:1px solid var(--line);text-align:center;font-size:13px${!web && !i ? ';grid-column:1 / -1' : ''}`})), mail: say('Tu otworzy się wiadomość do nas'),
+      field: 'width:100%;height:48px;flex:none;box-sizing:border-box;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);font-size:16px;font-weight:500',
+      rowBtn: 'width:100%;min-height:48px;box-sizing:border-box;padding:8px 14px;border-radius:14px;background:var(--tile);display:flex;align-items:center;gap:10px',
+      h2: 'margin:4px 0 -4px;font-size:13px;font-weight:600;color:var(--mut)', h2top: 'margin:12px 0 -4px;font-size:13px;font-weight:600;color:var(--mut)',
+      num: 'width:28px;height:28px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--acc);font-size:14px;font-weight:800',
+      kbd: 'min-width:30px;height:30px;box-sizing:border-box;padding:0 8px;border-radius:9px;border:1px solid var(--line);background:var(--field);display:inline-grid;place-items:center;font:700 13px Inter,system-ui;white-space:nowrap',
+      hasToast: !!g('toast', ''), toast: g('toast', '')
+    };
+  }
+}
+</script>
+</body>
+</html>

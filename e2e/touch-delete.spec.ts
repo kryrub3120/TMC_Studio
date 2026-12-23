@@ -161,7 +161,7 @@ test("portrait focus mode keeps the corner menu reachable and the ball has its o
     await tap();
     await page
       .getByTestId("touch-tools")
-      .getByRole("button", { name: new RegExp(kind) })
+      .getByRole("menuitem", { name: new RegExp(kind) })
       .tap({ timeout: 3000 });
     await nextFrame(page);
     await tap();

@@ -32,7 +32,6 @@ import {
 import type { TutorialStep } from '@tmc/ui';
 import type { PitchBoardPreset, TextElement } from '@tmc/core';
 import { getPitchBoardId, DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, FREE_SQUAD_LIMIT, PREMIUM_SQUAD_PER_TEAM_LIMIT, isTextElement } from '@tmc/core';
-import { getCanvasContextMenuItems, getContextMenuHeader } from '../../utils/canvasContextMenu';
 import { ANIMATION_ENABLED, QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { useBoardStore } from '../../store';
 import { ShowHost } from '../../stage/ShowHost';
@@ -42,8 +41,9 @@ import { BoardTopBarSection } from './BoardTopBarSection';
 import { BoardCanvasSection } from './BoardCanvasSection';
 import { BoardEditOverlays } from './BoardEditOverlays';
 import { TextAlignToolbar } from './TextAlignToolbar';
-import { CanvasContextMenuOverlay, FocusModeExitBar } from './BoardOverlays';
+import { FocusModeExitBar } from './BoardOverlays';
 import { useBoardPageState, type BoardPageProps } from '../routes/useBoardPageState';
+import './printBars.css';
 import { useBoardPageHandlers } from './useBoardPageHandlers';
 import { useDragTrail } from '../../hooks/useDragTrail';
 import { subscribeToProgress, usePlaybackStore } from '../../store/usePlaybackStore';
@@ -66,6 +66,11 @@ export function BoardPage(props: BoardPageProps) {
   const openShow = () => {
     state.pause();
     usePlaybackStore.getState().setShowOpen(true);
+  };
+  /** The show with "share" open: the animation is what gets posted. */
+  const openShare = () => {
+    useUIStore.getState().pause();
+    usePlaybackStore.getState().setShowOpen(true, false, 'share');
   };
   // Dev-time shortcut audit
   useEffect(() => { auditShortcutConflicts(); }, []);
@@ -123,8 +128,6 @@ export function BoardPage(props: BoardPageProps) {
     handleExportPDF: state.exportController.exportPDF,
     handleExportSVG: state.exportController.exportSVG,
     stepsCount: state.boardDoc.steps.length,
-    hideMenu: state.contextMenu.hideMenu,
-    menuElementId: state.contextMenu.menuState.elementId,
     clearSelection: state.clearSelection,
   });
 
@@ -329,6 +332,18 @@ export function BoardPage(props: BoardPageProps) {
     };
   })();
 
+  // Print view shows light bars; the theme the user chose comes back with the grass.
+  const theme = useUIStore((s) => s.theme);
+  useEffect(() => {
+    if (!state.isPrintMode) return;
+    const html = window.document.documentElement;
+    html.classList.remove('dark');
+    html.classList.add('print-view');
+    return () => {
+      html.classList.remove('print-view');
+      html.classList.toggle('dark', useUIStore.getState().theme === 'dark');
+    };
+  }, [state.isPrintMode, theme]);
   const rail = !props.embedded && (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !tutorialVisible && !state.showTutorial;
   const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -411,7 +426,7 @@ export function BoardPage(props: BoardPageProps) {
       playerOrientationSettings={state.playerOrientationSettings}
       onUpdatePlayerOrientation={state.updatePlayerOrientationSettings}
       isAutoNumbering={state.isAutoNumbering}
-      onToggleAutoNumbering={handlers.contextMenuActions.onToggleAutoNumbering}
+      onToggleAutoNumbering={handlers.toggleAutoNumbering}
       onRenumberArrows={() => {
         useBoardStore.getState().renumberAllArrowsWithHistory();
       }}
@@ -437,7 +452,7 @@ export function BoardPage(props: BoardPageProps) {
         isOnline={state.isOnline}
         onExport={(format) => {
           switch (format) {
-            case 'video': useUIStore.getState().pause(); usePlaybackStore.getState().setShowOpen(true, false, true); break;
+            case 'video': useUIStore.getState().pause(); usePlaybackStore.getState().setShowOpen(true, false, 'save'); break;
             case 'png': state.exportController.exportPNG(); break;
             case 'png-all': state.exportController.exportAllSteps(); break;
             case 'jpg': state.exportController.exportJPG(); break;
@@ -446,6 +461,7 @@ export function BoardPage(props: BoardPageProps) {
             case 'svg': state.exportController.exportSVG(); break;
           }
         }}
+        onShare={QUICK_ANIMATION_ENABLED ? openShare : undefined}
         onToggleFocus={state.toggleFocusMode}
         onToggleTheme={state.toggleTheme}
         onOpenPalette={state.openCommandPalette}
@@ -606,6 +622,8 @@ export function BoardPage(props: BoardPageProps) {
             onViewportPanStart={state.canvasEventsController.cancelMarquee}
             onStageDblClick={stageHandlers.handleStageDblClick}
             onContextMenu={contextMenuHandler}
+            menu={state.contextMenu.menuState.visible ? state.contextMenu.menuState : undefined}
+            onMenuClose={state.contextMenu.hideMenu}
             onElementSelect={handlers.handleElementSelect}
             onElementDragEnd={handlers.handleElementDragEnd}
             onElementDragStart={(id, mouseX, mouseY) => state.canvasEventsController.startMultiDrag(id, mouseX ?? 0, mouseY ?? 0)}
@@ -722,24 +740,6 @@ export function BoardPage(props: BoardPageProps) {
               }}
             />
           )}
-
-          {/* Context Menu */}
-          <CanvasContextMenuOverlay
-            visible={state.contextMenu.menuState.visible}
-            x={state.contextMenu.menuState.x}
-            y={state.contextMenu.menuState.y}
-            header={getContextMenuHeader(state.elements.find(el => el.id === state.contextMenu.menuState.elementId) ?? null, t)}
-            items={getCanvasContextMenuItems(
-              state.elements.find(el => el.id === state.contextMenu.menuState.elementId) ?? null,
-              {
-                ...handlers.contextMenuActions,
-                isAutoNumbering: state.isAutoNumbering,
-              },
-              state.selectedIds.length,
-              t
-            )}
-            onClose={state.contextMenu.hideMenu}
-          />
         </div>
         {props.library}
         </div>
@@ -804,6 +804,7 @@ export function BoardPage(props: BoardPageProps) {
         onPlay={state.play}
         onPause={state.pause}
         onOpenShow={QUICK_ANIMATION_ENABLED ? openShow : undefined}
+        onShare={QUICK_ANIMATION_ENABLED ? openShare : undefined}
         onPrevStep={state.prevStep}
         onNextStep={state.nextStep}
         onToggleLoop={state.toggleLoop}
@@ -852,6 +853,7 @@ export function BoardPage(props: BoardPageProps) {
         onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
         onRotatePitch={rotatePitch}
         onNewAnimation={onNewAnimation} onOpenHelp={() => onOpenSettingsModal('faq')} onRename={onRenameProject} onOpenProjects={onOpenProjectsDrawer}
+        onShare={QUICK_ANIMATION_ENABLED ? openShare : undefined}
         saveState={!state.isOnline ? 'offline' : state.isSaving ? 'saving' : state.isSaved ? 'saved' : 'unsaved'} />}
       {/* Focus Mode Exit */}
       <FocusModeExitBar

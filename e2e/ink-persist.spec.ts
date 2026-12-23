@@ -29,6 +29,7 @@ async function openInkFromFieldMenu(page: Page) {
   // Two quick taps on empty pitch open the field menu; "Rysuj" opens touch ink.
   await page.touchscreen.tap(x, y);
   await page.touchscreen.tap(x, y);
+  await page.getByTestId("touch-field-more").tap();
   await page.getByTestId("touch-ink-start").tap({ timeout: 3000 });
   await expect(page.getByTestId("touch-ink")).toBeVisible();
   return { board, x, y };

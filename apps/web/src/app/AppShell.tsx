@@ -112,6 +112,12 @@ export function AppShell() {
   const [limitCountMax, setLimitCountMax] = useState(0);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTab | undefined>(undefined);
+  const [settingsRequestId, setSettingsRequestId] = useState(0);
+  const openSettings = useCallback((tab?: SettingsTab) => {
+    setSettingsInitialTab(tab);
+    setSettingsRequestId((id) => id + 1);
+    setSettingsModalOpen(true);
+  }, []);
   // The library shares the bottom of the editor with the other strips, so only one is ever open.
   const projectsDrawerOpen = useUIStore((s) => s.bottomStrip === 'library');
   const setProjectsDrawerOpen = useCallback((open: boolean) => {
@@ -128,12 +134,6 @@ export function AppShell() {
     const update = () => setTallEnough(query.matches);
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
-  }, []);
-  const [settingsRequestId, setSettingsRequestId] = useState(0);
-  const openSettings = useCallback((tab?: SettingsTab) => {
-    setSettingsInitialTab(tab);
-    setSettingsRequestId((id) => id + 1);
-    setSettingsModalOpen(true);
   }, []);
   const [createFolderModalOpen, setCreateFolderModalOpen] = useState(false);
   const [createFolderParentId, setCreateFolderParentId] = useState<string | null>(null);

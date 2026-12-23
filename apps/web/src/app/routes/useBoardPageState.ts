@@ -25,10 +25,10 @@ export interface BoardPageProps {
   coaching?: import('../coaching/RailCoaching').CoachingData;
   onOpenProjectsDrawer: (filter?: 'exercise' | 'session' | 'all') => void;
   onCloseProjectsDrawer: () => void;
-  /** Project strip shown under the pitch; replaces the bench and playback bar. */
-  library?: ReactNode;
   /** Whether the account and settings panel is open. */
   settingsOpen?: boolean;
+  /** Project strip shown under the pitch; replaces the bench and playback bar. */
+  library?: ReactNode;
   onCloseSettingsModal: () => void;
   onOpenAuthModal: () => void;
   onOpenSettingsModal: (tab?: SettingsTab) => void;
@@ -452,7 +452,6 @@ export function useBoardPageState(props: BoardPageProps) {
     onOpenPricingModal, // PR3
     onOpenProjectsDrawer: props.onOpenProjectsDrawer,
     contextMenuVisible: contextMenu.menuState.visible,
-    stageRef,
   });
 
   // NOTE: Handler functions (handleQuickAction, handleElementSelect,
