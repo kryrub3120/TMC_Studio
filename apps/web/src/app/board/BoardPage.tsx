@@ -43,6 +43,7 @@ import { BoardEditOverlays } from './BoardEditOverlays';
 import { TextAlignToolbar } from './TextAlignToolbar';
 import { FocusModeExitBar } from './BoardOverlays';
 import { useBoardPageState, type BoardPageProps } from '../routes/useBoardPageState';
+import './printBars.css';
 import { useBoardPageHandlers } from './useBoardPageHandlers';
 import { useDragTrail } from '../../hooks/useDragTrail';
 import { subscribeToProgress, usePlaybackStore } from '../../store/usePlaybackStore';
@@ -326,6 +327,18 @@ export function BoardPage(props: BoardPageProps) {
     };
   })();
 
+  // Print view shows light bars; the theme the user chose comes back with the grass.
+  const theme = useUIStore((s) => s.theme);
+  useEffect(() => {
+    if (!state.isPrintMode) return;
+    const html = window.document.documentElement;
+    html.classList.remove('dark');
+    html.classList.add('print-view');
+    return () => {
+      html.classList.remove('print-view');
+      html.classList.toggle('dark', useUIStore.getState().theme === 'dark');
+    };
+  }, [state.isPrintMode, theme]);
   const rail = !props.embedded && (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !tutorialVisible && !state.showTutorial;
   const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
   const [expanded, setExpanded] = useState(false);

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Prawy przycisk myszy otwiera to samo koło co dotyk, dla każdego elementu i pustego boiska, także w druku; pionowe menu zniknęło.
 - Puste boisko na iPadzie i telefonie: koło z podmenu zamiast kafelków. Przytrzymanie dowolnego elementu otwiera jego koło.
 - Kółko myszy i dwa palce na gładziku przybliżają i oddalają do kursora (bez `⌘/Ctrl`), także nad zaznaczonym elementem; po powiększeniu `Shift` + przeciągnięcie zaznacza ramką.
+- Tryb do druku (`W`) ma jasne paski, także w Focusie i przy ciemnym motywie; po wyjściu wraca motyw użytkownika.
 - Naprawione: prawy klik w element z zaznaczonej grupy nie rozbija zaznaczenia.
 
 Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.22.0.
