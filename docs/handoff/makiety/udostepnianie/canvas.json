@@ -1,0 +1,130 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T03:00:00Z"
+ },
+ "title": "Udostępnianie animacji: makieta",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Udostępnianie, komputer",
+   "is_interactive": true
+  },
+  "UdostepnijIpad.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 834,
+   "h": 1194,
+   "title": "Udostępnianie, iPad",
+   "is_interactive": true
+  },
+  "UdostepnijTelefon.dc.html": {
+   "x": 2434,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Udostępnianie, telefon",
+   "is_interactive": true
+  },
+  "PostFilm.dc.html": {
+   "x": 0,
+   "y": 1614,
+   "w": 1440,
+   "h": 900,
+   "title": "Film i link",
+   "is_interactive": true
+  },
+  "PostLink.dc.html": {
+   "x": 1520,
+   "y": 1614,
+   "w": 390,
+   "h": 844,
+   "title": "Sam link",
+   "is_interactive": true
+  },
+  "PostFilmTelefon.dc.html": {
+   "x": 1990,
+   "y": 1614,
+   "w": 390,
+   "h": 844,
+   "title": "Film i link, telefon",
+   "is_interactive": true
+  },
+  "StronaKomputer.dc.html": {
+   "x": 0,
+   "y": 2934,
+   "w": 1440,
+   "h": 900,
+   "title": "Autor ma Pro, komputer",
+   "is_interactive": true
+  },
+  "StronaIpad.dc.html": {
+   "x": 1520,
+   "y": 2934,
+   "w": 834,
+   "h": 1194,
+   "title": "Autor ma Pro, iPad",
+   "is_interactive": true
+  },
+  "StronaTelefon.dc.html": {
+   "x": 2434,
+   "y": 2934,
+   "w": 390,
+   "h": 844,
+   "title": "Darmowe konto, telefon",
+   "is_interactive": true
+  },
+  "StronaWylaczona.dc.html": {
+   "x": 2904,
+   "y": 2934,
+   "w": 390,
+   "h": 844,
+   "title": "Link wyłączony, telefon",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "UdostepnijIpad.dc.html",
+  "UdostepnijTelefon.dc.html",
+  "PostFilm.dc.html",
+  "PostLink.dc.html",
+  "PostFilmTelefon.dc.html",
+  "StronaKomputer.dc.html",
+  "StronaIpad.dc.html",
+  "StronaTelefon.dc.html",
+  "StronaWylaczona.dc.html"
+ ],
+ "notes": {
+  "a": {
+   "x": 0,
+   "y": -250,
+   "text": "Udostępnianie z pokazu, można klikać całą drogę",
+   "kind": "title1",
+   "maxW": 2820
+  },
+  "b": {
+   "x": 0,
+   "y": 1364,
+   "text": "Tak wygląda post",
+   "kind": "title1",
+   "maxW": 2820
+  },
+  "c": {
+   "x": 0,
+   "y": 2684,
+   "text": "Strona animacji, do której prowadzi post",
+   "kind": "title1",
+   "maxW": 2820
+  }
+ },
+ "designSystems": []
+}
