@@ -743,9 +743,13 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
         deleteSelected();
         break;
         
-      case 'escape':
-        cmdRegistry.board.selection.clear();
+      case 'escape': {
+        // The bottom strip goes first, then the selection.
+        const { bottomStrip, setBottomStrip } = useUIStore.getState();
+        if (bottomStrip === 'squad' || bottomStrip === 'forms') setBottomStrip(null);
+        else cmdRegistry.board.selection.clear();
         break;
+      }
         
       case 'enter':
         // Sprint A: Enter on selected player → focus label input in RightInspector

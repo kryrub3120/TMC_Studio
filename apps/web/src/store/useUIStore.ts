@@ -8,7 +8,7 @@ import { trackSaveStatus } from '../lib/saveMonitoring';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { translate as t } from '@tmc/ui';
-import type { ArrowType, ArrowDefaults, ZoneDefaults, BallDefaults, TextDefaults, EquipmentDefaults, EquipmentType, CoachingProfile } from '@tmc/core';
+import type { ArrowType, ArrowDefaults, ZoneDefaults, BallDefaults, TextDefaults, EquipmentDefaults, EquipmentType, CoachingProfile, Team } from '@tmc/core';
 import { DEFAULT_ARROW_DEFAULTS, DEFAULT_ZONE_DEFAULTS, DEFAULT_BALL_DEFAULTS, DEFAULT_TEXT_DEFAULTS, DEFAULT_EQUIPMENT_DEFAULTS, DEFAULT_COACHING_PROFILE } from '@tmc/core';
 import { updatePreferences, isSupabaseEnabled } from '../lib/supabase';
 
@@ -88,6 +88,9 @@ export const INSPECTOR_MIN_WIDTH = 220;
 export const INSPECTOR_MAX_WIDTH = 480;
 
 /** Viewport breakpoint type */
+/** Strips that share the bottom of the editor. One is open at a time. */
+export type BottomStrip = 'library' | 'squad' | 'forms' | 'exercise' | 'session' | 'view' | 'shortcuts';
+
 export type Breakpoint = 'sm' | 'md' | 'lg' | 'xl';
 
 /** Get breakpoint from viewport width */
@@ -182,6 +185,10 @@ interface UIState {
   
   // Squad Bench visibility (persisted user preference, not document state)
   squadBenchVisible: boolean;
+
+  // The one strip that takes the bottom bar's place (not persisted)
+  bottomStrip: BottomStrip | null;
+  squadStripTeam: Team;
 
   // Club identity and reusable staff, available to every signed-in coach.
   coachingProfile: CoachingProfile;
@@ -287,6 +294,8 @@ interface UIState {
   toggleSquadBenchVisible: () => void;
   setSquadBenchVisible: (visible: boolean) => void;
   setCoachingProfile: (profile: CoachingProfile) => void;
+  setBottomStrip: (strip: BottomStrip | null) => void;
+  setSquadStripTeam: (team: Team) => void;
   
   // Breakpoint
   breakpoint: Breakpoint;
@@ -457,6 +466,8 @@ export const useUIStore = create<UIState>()(
       clubWelcomeSeen: false,
       shortcutOverrides: {},
       squadBenchVisible: false,
+      bottomStrip: null,
+      squadStripTeam: 'home',
       coachingProfile: DEFAULT_COACHING_PROFILE,
       breakpoint: typeof window !== 'undefined' ? getBreakpoint(window.innerWidth) : 'xl',
 
@@ -760,6 +771,8 @@ export const useUIStore = create<UIState>()(
         set({ squadBenchVisible: visible });
         queueSync({ squadBenchVisible: visible });
       },
+      setBottomStrip: (bottomStrip) => set({ bottomStrip }),
+      setSquadStripTeam: (squadStripTeam) => set({ squadStripTeam }),
       setCoachingProfile: (profile) => {
         set({ coachingProfile: profile });
         queueSync({ coachingProfile: profile });

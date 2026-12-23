@@ -21,9 +21,9 @@ async function team(page: Page, user: string) {
   await openBoard(page);
   await clearBoard(page);
   if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
-  await page.getByTestId('focus-open').tap();
-  await page.getByTestId('focus-formations').tap();
+  await page.getByTestId('focus-open-formations').tap();
   await page.getByTestId('focus-formation-4-3-3').tap();
+  await page.getByTestId('strip-close').tap();
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '11');
   await expect.poll(async () => (await steps(page, user))[0].elements.length, { timeout: 15_000 }).toBe(11);
   const players = (await steps(page, user))[0].elements;

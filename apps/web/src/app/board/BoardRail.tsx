@@ -3,9 +3,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from '@tmc/ui';
 
-export type BoardPanel = 'library' | 'add' | 'squad' | 'exercise' | 'session' | 'pitch' | 'layers';
+export type BoardPanel = 'library' | 'add' | 'squad' | 'formations' | 'exercise' | 'session' | 'pitch' | 'layers';
 
-const PANELS: BoardPanel[] = ['library', 'add', 'squad', 'exercise', 'session', 'pitch', 'layers'];
+const PANELS: BoardPanel[] = ['library', 'add', 'squad', 'formations', 'exercise', 'session', 'pitch', 'layers'];
 
 function Icon({ children }: { children: ReactNode }) {
   return (
@@ -49,6 +49,15 @@ const ICONS: Record<BoardPanel, ReactNode> = {
       <path d="M15.5 14.2a4 4 0 0 1 4 4.3" />
     </Icon>
   ),
+  formations: (
+    <Icon>
+      <rect x="4" y="3.5" width="16" height="17" rx="2" />
+      <circle cx="12" cy="7.5" r="1.2" />
+      <circle cx="8.5" cy="12" r="1.2" />
+      <circle cx="15.5" cy="12" r="1.2" />
+      <circle cx="12" cy="16.5" r="1.2" />
+    </Icon>
+  ),
   exercise: (
     <Icon>
       <path d="M7 4h10a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" />
@@ -81,11 +90,14 @@ const ICONS: Record<BoardPanel, ReactNode> = {
 
 export function BoardRail({
   active,
+  strip,
   benchRef,
   onSelect,
 }: {
   benchRef: (node: HTMLDivElement | null) => void;
   active: BoardPanel | null;
+  /** The bottom strip that is open, marked next to the side panel. */
+  strip: BoardPanel | null;
   onSelect: (panel: BoardPanel) => void;
 }) {
   const { t } = useTranslation();
@@ -97,7 +109,7 @@ export function BoardRail({
     >
       <div className="flex flex-col gap-1 p-1.5">
         {PANELS.map((panel) => {
-          const selected = active === panel;
+          const selected = active === panel || strip === panel;
           return (
             <button
               key={panel}
