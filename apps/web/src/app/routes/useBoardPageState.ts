@@ -176,7 +176,7 @@ export function useBoardPageState(props: BoardPageProps) {
   const inspectorOpen = useUIStore((s) => s.inspectorOpen);
   const inspectorWidth = useUIStore((s) => s.inspectorWidth);
   const setInspectorWidth = useUIStore((s) => s.setInspectorWidth);
-  const cheatSheetVisible = useUIStore((s) => s.cheatSheetVisible);
+  const cheatSheetVisible = useUIStore((s) => s.bottomStrip === 'shortcuts');
   const commandPaletteOpen = useUIStore((s) => s.commandPaletteOpen);
   const activeToast = useUIStore((s) => s.activeToast);
   const layerVisibility = useUIStore((s) => s.layerVisibility);
