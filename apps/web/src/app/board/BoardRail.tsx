@@ -81,8 +81,10 @@ const ICONS: Record<BoardPanel, ReactNode> = {
 
 export function BoardRail({
   active,
+  benchRef,
   onSelect,
 }: {
+  benchRef: (node: HTMLDivElement | null) => void;
   active: BoardPanel | null;
   onSelect: (panel: BoardPanel) => void;
 }) {
@@ -91,7 +93,7 @@ export function BoardRail({
     <nav
       aria-label={t('boardRail.tools')}
       data-testid="board-rail"
-      className="w-20 shrink-0 self-stretch overflow-y-auto bg-surface border-r border-border"
+      className="flex w-20 flex-col shrink-0 self-stretch overflow-y-auto bg-surface border-r border-border"
     >
       <div className="flex flex-col gap-1 p-1.5">
         {PANELS.map((panel) => {
@@ -115,6 +117,7 @@ export function BoardRail({
           );
         })}
       </div>
+      <div className="mt-auto" ref={benchRef} />
     </nav>
   );
 }

@@ -10,6 +10,7 @@
  * animacje, badge count per team, hover glow.
  */
 
+import { createPortal } from 'react-dom';
 import React, { useRef, useState } from 'react';
 import type { Team, SquadPlayer, TeamSettings, LineupPreset } from '@tmc/core';
 import { DEFAULT_TEAM_SETTINGS, FREE_SQUAD_LIMIT, PREMIUM_SQUAD_PER_TEAM_LIMIT } from '@tmc/core';
@@ -20,6 +21,7 @@ import { formatOptionShortcut } from './keyboardPlatform.js';
 export type { SquadPlayer } from '@tmc/core';
 
 export interface SquadBenchProps {
+  collapsedTarget?: HTMLElement | null;
   squad: SquadPlayer[];
   visible: boolean;
   canAccess: boolean;
@@ -123,6 +125,7 @@ const LockedSlot: React.FC<{ delay?: number }> = ({ delay = 0 }) => {
 
 export const SquadBench: React.FC<SquadBenchProps> = ({
   squad,
+  collapsedTarget,
   visible,
   canAccess,
   freeLimit = FREE_SQUAD_LIMIT,
@@ -304,6 +307,29 @@ export const SquadBench: React.FC<SquadBenchProps> = ({
       </div>
     );
   };
+
+  if (collapsedTarget && !visible) {
+    const action = 'flex min-h-11 w-full items-center justify-center rounded-lg hover:bg-surface2 hover:text-accent';
+    return createPortal(
+      <div data-testid="squad-bench" className="mx-1.5 flex flex-col items-center border-t border-border py-1.5 text-muted">
+        {isEmpty && onQuickAddPlayer && (
+          <button type="button" className={`${action} [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11`} onClick={openQuickAdd}
+            aria-label={t('squadBench.addFirstPlayer')} title={t('squadBench.addFirstPlayer')}>
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <circle cx="9" cy="7" r="4" /><path d="M2 21v-2a7 7 0 0114 0v2M19 6v8M15 10h8" />
+            </svg>
+          </button>
+        )}
+        <button type="button" className={`${action} flex-col gap-1 text-[11px] leading-tight [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11`}
+          onClick={onToggle} title={t('squadBench.show')} aria-label={t('squadBench.show')}>
+          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="8" rx="2" /><path d="M1 16h22M5 16v5m14-5v5" />
+          </svg>
+          {t('squadBench.title')}
+        </button>
+      </div>, collapsedTarget
+    );
+  }
 
   return (
     <div className="px-3 py-1.5 bg-surface" data-testid="squad-bench" data-tour="squad">

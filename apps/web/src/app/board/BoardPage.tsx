@@ -327,6 +327,7 @@ export function BoardPage(props: BoardPageProps) {
   const rail = !props.embedded && (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !state.isPrintMode && !tutorialVisible && !state.showTutorial;
   const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [benchTarget, setBenchTarget] = useState<HTMLDivElement | null>(null);
   const [squadTarget, setSquadTarget] = useState<HTMLDivElement | null>(null);
   const layers = rail && panel === 'layers';
   const selectPanel = (next: BoardPanel) => {
@@ -501,7 +502,7 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {rail && !focusMode && <>
-          <BoardRail active={panel} onSelect={selectPanel} />
+          <BoardRail benchRef={setBenchTarget} active={panel} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
@@ -764,12 +765,10 @@ export function BoardPage(props: BoardPageProps) {
       </div>
 
       {!focusMode && <>
-      {/* Squad Bench — pełnowymiarowy pasek w normalnym flow, tuż nad animacją.
-          Bierze tylko tyle wysokości, ile ma treści (cienki gdy zwinięty), więc
-          obszar roboczy (wiersz flex-1) automatycznie się do niego dokleja —
-          brak rezerwowanej pustej przestrzeni. */}
-      <div className="relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface">
+      {/* Expanded bench stays above playback controls. The desktop rail hosts collapsed actions. */}
+      <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
         <SquadBench
+          collapsedTarget={rail ? benchTarget : null}
           squad={state.squad}
           visible={state.squadVisible}
           canAccess={state.authIsPro}
@@ -787,6 +786,7 @@ export function BoardPage(props: BoardPageProps) {
         />
       </div>
       <SmartBottomBar
+        desktopRail={rail && !hasCoarsePointer()}
         elementCount={state.elements.length}
         canUndo={state.canUndo}
         canRedo={state.canRedo}

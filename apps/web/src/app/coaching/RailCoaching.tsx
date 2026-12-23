@@ -1,8 +1,10 @@
-import { DEFAULT_SESSION_PLAN_DETAILS, type ExerciseDetails, type SessionPlanDetails } from '@tmc/core';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { DEFAULT_EXERCISE_DETAILS, DEFAULT_SESSION_PLAN_DETAILS, type ExerciseDetails, type SessionPlanDetails } from '@tmc/core';
 import { ProjectPreview, useTranslation, type ProjectItem } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { withCurrentStepElements } from '../../store/slices/documentSlice';
-import { ExerciseFields, Field, TextArea } from './CoachingWorkspace';
+import { downloadElementAsPdf, ExerciseFields, Field, GraphicPreview, pdfFilename, TextArea } from './CoachingWorkspace';
 
 export interface CoachingData {
   project: ProjectItem;
@@ -18,17 +20,41 @@ type Props = CoachingData & {
 
 const button = 'min-h-10 rounded-lg bg-surface2 px-3 text-xs font-medium hover:text-accent disabled:opacity-40';
 
+function currentBoard() {
+  const { document, elements, currentStepIndex } = useBoardStore.getState();
+  return { ...document, currentStepIndex, steps: withCurrentStepElements(document.steps, currentStepIndex, elements) };
+}
+
+const timing = ['date', 'startTime', 'microcycleDay', 'venue'] as const;
+const notes = ['staff', 'objectives', 'organizationNotes', 'equipmentNotes', 'lineupNotes'] as const;
+
 export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan }: Props) {
   const { t } = useTranslation();
   const plan = { ...DEFAULT_SESSION_PLAN_DETAILS, ...project.sessionPlanDetails };
   const items = plan.exercises ?? [];
+  const total = items.reduce((sum, item) => sum + item.durationMinutes, 0);
+  const pdfRef = useRef<HTMLDivElement>(null);
+  const [snapshot, setSnapshot] = useState<ProjectItem>();
+  const exercise = { ...DEFAULT_EXERCISE_DETAILS, ...snapshot?.exerciseDetails };
+  const [pdfError, setPdfError] = useState(false);
+  const exportPdf = async () => {
+    if (snapshot) return;
+    setPdfError(false);
+    try {
+      // Only mount the print layout for the synchronous DOM clone, never on every edit.
+      flushSync(() => setSnapshot({ ...project, document: currentBoard(), thumbnailUrl: undefined }));
+      if (!pdfRef.current) throw new Error('Missing PDF layout');
+      await downloadElementAsPdf(pdfRef.current, pdfFilename(project.name + ' - ' + t(`boardRail.${kind}`), kind));
+    } catch {
+      setPdfError(true);
+    } finally {
+      setSnapshot(undefined);
+    }
+  };
   const save = (patch: Partial<SessionPlanDetails>) => update({ sessionPlanDetails: { ...plan, ...patch } });
   const add = (source: ProjectItem) => {
     const details = source.exerciseDetails;
-    const { document, elements, currentStepIndex } = useBoardStore.getState();
-    const board = source.id === project.id
-      ? { ...document, steps: withCurrentStepElements(document.steps, currentStepIndex, elements) }
-      : source.document;
+    const board = source.id === project.id ? currentBoard() : source.document;
     // A snapshot must never include its parent plan or any nested exercise previews.
     const previewDocument = board ? structuredClone({ ...board, sessionPlanDetails: undefined }) : undefined;
     save({ exercises: [...items, {
@@ -56,6 +82,49 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
         </div>
         <button type="button" className={button} data-testid="rail-browse" onClick={onBrowse}>{t('boardRail.library')}</button>
       </div>
+      <button type="button" className={button + ' w-full'} data-testid="rail-pdf" disabled={!!snapshot} onClick={exportPdf}>
+        {t(snapshot ? 'coaching.session.downloadingPdf' : kind === 'exercise' ? 'coaching.exercise.downloadPdf' : 'coaching.session.downloadPdf')}
+      </button>
+      {pdfError && <p role="alert" className="text-sm text-red-400">{t('coaching.exercise.pdfError')}</p>}
+      {snapshot && <div hidden>
+        <div ref={pdfRef} data-pdf-kind={kind} className="space-y-4">
+          <h1 className="break-words text-2xl font-bold">{t(`boardRail.${kind}`)} · {project.name}</h1>
+          {kind === 'exercise' ? <>
+            <div className="pt-4">
+              <GraphicPreview project={snapshot} projects={[]} emptyLabel={project.name} />
+            </div>
+            <div className="grid grid-cols-3 gap-4">
+              <p><b>{t('coaching.exercise.duration')}</b> · {exercise.durationMinutes}</p>
+              {exercise.intervalSets && <p><b>{t('coaching.exercise.intervals')}</b> · {exercise.intervalSets} × {exercise.intervalWorkMinutes} min · {t('coaching.exercise.restMinutes')} {exercise.intervalRestMinutes ?? 0}</p>}
+              {(['players', 'category', 'objective', 'description', 'organization', 'coachingPoints', 'progression', 'equipment'] as const).map(key => {
+                const value = key === 'description' ? snapshot.description : exercise[key];
+                return value && <div key={key} data-pdf-keep className="whitespace-pre-wrap break-words">
+                  <b className="block">{t(`coaching.exercise.${key}`)}</b>{value}
+                </div>;
+              })}
+            </div>
+          </> : <>
+            <h2 className="text-xl">{t('projects.session.total', { minutes: total })}</h2>
+            {[...timing, ...notes].map(key => plan[key] && (
+              <div key={key} className="whitespace-pre-wrap break-words"><b>{t(`coaching.session.${key}`)}</b> · {plan[key]}</div>
+            ))}
+            {items.map((item, index) => (
+              <section key={item.id} data-pdf-keep className="flex items-start gap-5 border-t border-border py-3">
+                {item.previewDocument && <div className="w-80 shrink-0">
+                  <GraphicPreview project={{ id: item.id, name: item.name, updatedAt: item.previewDocument.updatedAt,
+                    document: item.previewDocument, isCloud: false }} projects={[]} emptyLabel={item.name} />
+                </div>}
+                <div className="min-w-0 whitespace-pre-wrap break-words">
+                  <h3 className="text-lg font-bold">{index + 1}. {item.name} · {item.durationMinutes} min</h3>
+                  <p>{item.previewDocument?.exerciseDetails?.objective}</p>
+                  <p>{item.previewDocument?.description}</p>
+                  <p>{item.notes}</p>
+                </div>
+              </section>
+            ))}
+          </>}
+        </div>
+      </div>}
       {kind === 'exercise' ? <>
         <button type="button" data-testid="rail-add-plan" className="min-h-11 w-full rounded-lg bg-accent text-sm font-semibold text-bg" onClick={() => add(project)}>
           + {t('boardRail.addToPlan')}
@@ -64,7 +133,7 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
       </> : <>
         <div className="flex justify-between gap-2 text-sm font-semibold">
           {t('projects.session.agenda')}
-          <span data-testid="plan-total" className="text-accent">{items.reduce((sum, item) => sum + item.durationMinutes, 0)} min</span>
+          <span data-testid="plan-total" className="text-accent">{total} min</span>
         </div>
         {items.length === 0 && <p className="text-xs text-muted">{t('projects.session.empty')}</p>}
         {items.map((item, index) => (
@@ -95,11 +164,11 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
           {saved.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
         </select>}
         <div className="grid grid-cols-2 gap-3">
-          {(['date', 'startTime', 'microcycleDay', 'venue'] as const).map(key =>
+          {timing.map(key =>
             <Field key={key} type={key === 'date' ? 'date' : key === 'startTime' ? 'time' : 'text'}
               label={t(`coaching.session.${key}`)} value={plan[key]} onChange={value => save({ [key]: value })} />)}
         </div>
-        {(['staff', 'objectives', 'organizationNotes', 'equipmentNotes', 'lineupNotes'] as const).map(key =>
+        {notes.map(key =>
           <TextArea key={key} label={t(`coaching.session.${key}`)} rows={2} value={plan[key]} onChange={value => save({ [key]: value })} />)}
       </>}
     </div>

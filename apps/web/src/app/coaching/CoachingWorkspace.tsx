@@ -250,7 +250,7 @@ export function TextArea({
   );
 }
 
-function pdfFilename(name: string, fallback: string) {
+export function pdfFilename(name: string, fallback: string) {
   return (
     name
       .trim()
@@ -350,7 +350,7 @@ function avoidPdfSectionSplits(root: HTMLElement, pdf: import("jspdf").jsPDF) {
   });
 }
 
-async function downloadElementAsPdf(source: HTMLElement, filename: string) {
+export async function downloadElementAsPdf(source: HTMLElement, filename: string) {
   const clone = source.cloneNode(true) as HTMLElement;
   const sourceFields = source.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
   const cloneFields = clone.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
@@ -472,7 +472,7 @@ async function downloadElementAsPdf(source: HTMLElement, filename: string) {
   }
 }
 
-function GraphicPreview({
+export function GraphicPreview({
   project,
   projects,
   emptyLabel,
@@ -493,7 +493,9 @@ function GraphicPreview({
       teamColors: "document",
       fitToElements: fitPreviewToElements(board),
     });
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    // html2canvas needs an intrinsic size to draw the complete viewBox in a PDF.
+    const sized = svg.replace("<svg ", '<svg width="1200" height="750" ');
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sized)}`;
   }, [board]);
 
   return (

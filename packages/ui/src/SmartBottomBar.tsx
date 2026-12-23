@@ -153,6 +153,8 @@ export interface SmartBottomBarProps {
   speed?: number;
   /** Goes to the next speed; without it the button is hidden. */
   onSpeedChange?: () => void;
+  /** Desktop (View A): numbered step buttons with names, mint active step and a labelled add button. */
+  desktopRail?: boolean;
   
   /** Step counter for editing mode */
   stepInfo?: string;
@@ -267,6 +269,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
   onDurationChange,
   speed = 1,
   onSpeedChange,
+  desktopRail = false,
   stepInfo,
   subscribeProgress,
   height = DEFAULT_HEIGHT,
@@ -374,7 +377,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
     resized.observe(strip);
     resized.observe(chip);
     return () => resized.disconnect();
-  }, [currentStepIndex, steps.length, editingIndex, collapsed, hasAnimation, isEmpty]);
+  }, [currentStepIndex, steps.length, editingIndex, collapsed, hasAnimation, isEmpty, desktopRail]);
 
   const strip = useRef<HTMLDivElement>(null);
   /** On which sides more steps are hidden. */
@@ -395,7 +398,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
       node.removeEventListener('scroll', measure);
       resized?.disconnect();
     };
-  }, [steps, collapsed, hasAnimation, isEmpty]);
+  }, [steps, collapsed, hasAnimation, isEmpty, desktopRail]);
   const scrollSteps = (side: 'before' | 'after') => {
     const node = strip.current;
     node?.scrollBy({ left: (side === 'before' ? -0.8 : 0.8) * node.clientWidth, behavior: 'smooth' });
@@ -510,9 +513,15 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                 <SkipBackIcon className="w-3.5 h-3.5" />
               </button>
               <button onClick={isPlaying ? onPause : onPlay}
-                className={`${onOpenShow ? 'max-sm:hidden ' : ''}p-1.5 rounded-md inline-flex items-center justify-center bg-accent text-[#062016] hover:bg-accent-hover transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11`}
-                title={isPlaying ? t('bottomSteps.pause') : t('bottomSteps.play')}>
-                {isPlaying ? <PauseIcon className="w-3.5 h-3.5" /> : <PlayIcon className="w-3.5 h-3.5" />}
+                className={`${onOpenShow ? 'max-sm:hidden ' : ''}${
+                  desktopRail
+                    ? 'h-8 max-h-full inline-flex items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold bg-accent text-[#062016] hover:bg-accent-hover shadow-sm transition-colors'
+                    : 'p-1.5 rounded-md inline-flex items-center justify-center bg-accent text-[#062016] hover:bg-accent-hover transition-colors'
+                } [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11`}
+                title={isPlaying ? t('bottomSteps.pause') : t('bottomSteps.play')}
+                aria-label={isPlaying ? t('bottomSteps.pause') : t('bottomSteps.play')}>
+                {isPlaying ? <PauseIcon className={desktopRail ? 'w-4 h-4 shrink-0' : 'w-3.5 h-3.5'} /> : <PlayIcon className={desktopRail ? 'w-4 h-4 shrink-0' : 'w-3.5 h-3.5'} />}
+                {desktopRail && <span className="hidden xl:inline whitespace-nowrap">{isPlaying ? t('bottomSteps.pause') : t('bottomSteps.play')}</span>}
               </button>
               {onOpenShow && (
                 <button onClick={onOpenShow} data-testid="open-show"
@@ -547,7 +556,27 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
             {/* Step chips (scrollable) */}
             {moreSteps('before')}
             <div ref={strip} data-testid="step-strip" className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-1 pr-2 min-w-0 [&>:first-child]:ml-auto [&>:last-child]:mr-auto [@media(pointer:coarse)]:[&>:first-child]:ml-0" onWheel={scrollHorizontalStrip}>
-              {steps.map((step, index) => (
+              {steps.map((step, index) => {
+                const isActive = index === currentStepIndex;
+                const defaultName = t('bottomSteps.defaultName', { number: index + 1 });
+                const label = step.label || defaultName;
+                // A custom name gets a number badge; the default "Step 1" already carries the number.
+                const showNumber = !!step.label && step.label !== defaultName;
+                const actionsPadding = onDuplicateStep
+                  ? '[@media(pointer:fine)]:pr-10 [@media(pointer:fine)]:group-hover:pr-11'
+                  : onRenameStep
+                    ? '[@media(pointer:fine)]:pr-6 [@media(pointer:fine)]:group-hover:pr-7'
+                    : '';
+                const chipClass = desktopRail
+                  ? `flex h-8 max-h-full max-w-[220px] items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-all duration-fast ${actionsPadding} ${
+                      isActive
+                        ? 'border-accent bg-accent text-[#062016] shadow-sm'
+                        : 'border-border bg-surface2 text-text hover:bg-border'
+                    }`
+                  : `px-2.5 py-1 [@media(pointer:coarse)]:min-h-11 max-w-[180px] truncate [@media(pointer:coarse)]:transition-colors [@media(pointer:coarse)]:px-3.5 [@media(pointer:coarse)]:text-[13px] rounded-full text-[11px] font-medium transition-all duration-fast
+                        ${isActive ? 'bg-accent text-[#062016] font-semibold shadow-sm' : 'bg-surface2 text-text/80 hover:text-text hover:bg-border'}
+                        ${actionsPadding}`;
+                return (
                 <div
                   key={step.id}
                   ref={index === currentStepIndex ? activeChip : undefined}
@@ -579,16 +608,30 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                       onChange={(e) => setEditValue(e.target.value)}
                       onBlur={finishEditing} onKeyDown={handleEditKeyDown}
                       autoFocus
-                      className="px-2 py-1 rounded-full text-[11px] font-medium bg-surface border border-accent outline-none text-text min-w-[50px] max-w-[100px]" />
+                      className={desktopRail
+                        ? 'h-8 max-h-full px-2.5 rounded-lg text-xs font-semibold bg-surface border border-accent outline-none text-text min-w-[80px] max-w-[160px]'
+                        : 'px-2 py-1 rounded-full text-[11px] font-medium bg-surface border border-accent outline-none text-text min-w-[50px] max-w-[100px]'} />
                   ) : (
                     <button onClick={() => onStepSelect?.(index)}
                       onDoubleClick={() => handleDoubleClick(index, step.label)}
                       onKeyDown={(e) => handleChipKeyDown(e, index)}
                       title={onMoveStep && steps.length > 1 ? t('bottomSteps.moveHint') : t('bottomSteps.rename')}
-                      className={`px-2.5 py-1 [@media(pointer:coarse)]:min-h-11 max-w-[180px] truncate [@media(pointer:coarse)]:transition-colors [@media(pointer:coarse)]:px-3.5 [@media(pointer:coarse)]:text-[13px] rounded-full text-[11px] font-medium transition-all duration-fast
-                        ${index === currentStepIndex ? 'bg-accent text-[#062016] font-semibold shadow-sm' : 'bg-surface2 text-text/80 hover:text-text hover:bg-border'}
-                        ${onDuplicateStep ? '[@media(pointer:fine)]:pr-10 [@media(pointer:fine)]:group-hover:pr-11' : onRenameStep ? '[@media(pointer:fine)]:pr-6 [@media(pointer:fine)]:group-hover:pr-7' : ''}`}>
-                      {step.label || t('bottomSteps.defaultName', { number: index + 1 })}
+                      className={chipClass}
+                      aria-label={label}
+                      aria-description={showNumber ? defaultName : undefined}
+                      aria-current={isActive ? "step" : undefined}>
+                      {desktopRail ? (
+                        <>
+                          {showNumber && (
+                            <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
+                              isActive ? 'bg-[#062016] text-accent' : 'bg-surface text-muted'
+                            }`}>
+                              {index + 1}
+                            </span>
+                          )}
+                          <span className="max-w-[170px] truncate">{label}</span>
+                        </>
+                      ) : label}
                     </button>
                   )}
                   {editingIndex !== index && (
@@ -614,13 +657,23 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                     </div>
                   )}
                 </div>
-              ))}
+                );
+              })}
               {/* Add step */}
-              <button onClick={onAddStep}
-                className="shrink-0 w-6 h-6 rounded-full border-2 border-dashed border-muted/70 text-text/80 hover:border-accent hover:text-accent transition-colors flex items-center justify-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
-                title={t('bottomSteps.add')}>
-                <svg className="w-3 h-3 [@media(pointer:coarse)]:h-4 [@media(pointer:coarse)]:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-              </button>
+              {desktopRail ? (
+                <button onClick={onAddStep}
+                  className="inline-flex h-8 max-h-full shrink-0 items-center gap-1 rounded-lg border border-dashed border-muted/70 px-2.5 text-xs font-semibold text-text/80 hover:border-accent hover:text-accent transition-colors"
+                  title={t('bottomSteps.add')}>
+                  <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                  <span className="whitespace-nowrap">{t('bottomSteps.stepLabel')}</span>
+                </button>
+              ) : (
+                <button onClick={onAddStep}
+                  className="shrink-0 w-6 h-6 rounded-full border-2 border-dashed border-muted/70 text-text/80 hover:border-accent hover:text-accent transition-colors flex items-center justify-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+                  title={t('bottomSteps.add')}>
+                  <svg className="w-3 h-3 [@media(pointer:coarse)]:h-4 [@media(pointer:coarse)]:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                </button>
+              )}
             </div>
             {moreSteps('after')}
           </div>

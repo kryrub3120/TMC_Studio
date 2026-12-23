@@ -168,7 +168,9 @@ i `e2e/landing-demo.spec.ts` (S2).
   Jego typ pozostaje bez zmian. „Dodaj do konspektu” kopiuje aktualny diagram do planu,
   a zmiana nazwy lub czasu pozycji w planie dotyczy tylko tej pozycji.
   „Biblioteka” w formularzu pokazuje osobne projekty odpowiedniego typu.
-  PDF pozostaje dostępny w pełnych widokach projektów ćwiczeń i konspektów.
+  Każdy z obu formularzy umożliwia pobranie PDF. Ćwiczenie pokazuje aktualny diagram,
+  a konspekt zawiera kopie diagramów z momentu dodania do planu.
+  Zwinięta ławka jest na dole lewego menu. Rozwinięta pojawia się nad krokami.
   W Focusie trener wraca do menu przyciskiem w prawym górnym rogu lub klawiszem F.
   Przeglądarka zapamiętuje tryb w ustawieniach interfejsu. Tryb nie jest częścią diagramu.
 - **Ćwiczenie → TMC Studio**: przycisk prowadzi na `https://tmcstudio.app/import/drill/<KOD>?lang=..&utm_source=<domena>`.

@@ -88,28 +88,30 @@ export function useDrawingController(): DrawingController {
    * Returns true if event was handled (drawing started)
    */
   const handleDrawingMouseDown = useCallback((pos: Position): boolean => {
-    if (!activeTool) return false;
+    // A keyboard shortcut can change the tool before React commits the next canvas render.
+    const currentTool = useUIStore.getState().activeTool;
+    if (!currentTool) return false;
 
     // Freehand drawing mode (pen/highlighter)
-    if (activeTool === 'drawing' || activeTool === 'highlighter') {
-      startFreehandDrawing(activeTool === 'highlighter' ? 'highlighter' : 'freehand', pos);
+    if (currentTool === 'drawing' || currentTool === 'highlighter') {
+      startFreehandDrawing(currentTool === 'highlighter' ? 'highlighter' : 'freehand', pos);
       return true;
     }
     
     // Polygon zone — each click places a vertex (handled here on mousedown).
-    if (activeTool === 'zone-polygon') {
+    if (currentTool === 'zone-polygon') {
       addPolygonPoint(pos);
       return true;
     }
 
     // Arrow/zone tools
-    if (activeTool === 'arrow-pass' || activeTool === 'arrow-run' || activeTool === 'arrow-shoot' || activeTool === 'arrow-dribble' || activeTool === 'zone' || activeTool === 'zone-ellipse') {
+    if (currentTool === 'arrow-pass' || currentTool === 'arrow-run' || currentTool === 'arrow-shoot' || currentTool === 'arrow-dribble' || currentTool === 'zone' || currentTool === 'zone-ellipse') {
       startDrawing(pos);
       return true;
     }
 
     return false;
-  }, [activeTool, startDrawing, startFreehandDrawing, addPolygonPoint]);
+  }, [startDrawing, startFreehandDrawing, addPolygonPoint]);
 
   /**
    * Handle mouse move for drawing
