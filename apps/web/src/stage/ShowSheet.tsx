@@ -1,6 +1,6 @@
 /**
- * The strip under the animation in the show: what to save, the Pro plan and the
- * account. The animation keeps playing above it, so nothing has to be closed.
+ * The strip under the animation in the show: what to save or share, the Pro plan
+ * and the account. The animation keeps playing above it, so nothing has to be closed.
  */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -9,6 +9,7 @@ import { EVENTS, track } from '../lib/analytics';
 import { logger } from '../lib/logger';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/useAuthStore';
+import { SHARE_LINK, xPostUrl } from './sharePost';
 import type { SaveFormat } from './showIntent';
 
 export function ShowSheet({ name, label, onClose, children }: { name: string; label: string; onClose: () => void; children: ReactNode }) {
@@ -35,7 +36,7 @@ export interface Tile {
 
 const PLAN_OF: Record<SaveFormat, 'pro' | 'account' | 'guest'> = { film25: 'pro', film2d: 'account', gif: 'account', image: 'guest', pdf: 'pro' };
 
-export function ExportPanel({ tiles, chosen, onChoose, thumbnail, portrait, onPortrait, label, busy, onSave, failed }: {
+export function ExportPanel({ tiles, chosen, onChoose, thumbnail, portrait, onPortrait, label, busy, onSave, failed, onShare }: {
   tiles: Tile[];
   chosen: SaveFormat;
   onChoose: (format: SaveFormat) => void;
@@ -47,6 +48,8 @@ export function ExportPanel({ tiles, chosen, onChoose, thumbnail, portrait, onPo
   busy: boolean;
   onSave: () => void;
   failed: string | null;
+  /** Offered once the file is made. */
+  onShare?: () => void;
 }) {
   const { t } = useTranslation();
   const film = chosen === 'film25' || chosen === 'film2d' || chosen === 'gif';
@@ -75,13 +78,83 @@ export function ExportPanel({ tiles, chosen, onChoose, thumbnail, portrait, onPo
           </div>
         )}
         <span className="tmc-show-sheet-gap" />
+        {onShare && <button type="button" data-testid="show-then-share" onClick={onShare}>{t('sharePost.button')}</button>}
         <button type="button" className="tmc-show-main" data-testid="show-do-save" disabled={busy} onClick={onSave}>{label}</button>
       </div>
     </>
   );
 }
 
-export function ProPanel({ pdf, cancelled, cycle, onCycle, onBeforeCheckout, onSaveFlat, onCompare }: {
+export type Post = { step: 'none' | 'failed' } | { step: 'busy'; percent: number } | { step: 'ready'; file: File; system: boolean };
+
+/** The text of the post and what goes with it. The animation above shows what will be seen. */
+export function SharePanel({ text, onText, flat, onFlat, names, onNames, single, post, need, onPrepare, onApps }: {
+  text: string;
+  onText: (text: string) => void;
+  flat: boolean;
+  onFlat: (flat: boolean) => void;
+  /** Missing when no player carries a name. */
+  names?: boolean;
+  onNames: (names: boolean) => void;
+  single: boolean;
+  post: Post;
+  need: Tile['needs'];
+  onPrepare: () => void;
+  onApps: (file: File) => void;
+}) {
+  const { t } = useTranslation();
+  const busy = post.step === 'busy';
+  const system = post.step === 'ready' && post.system;
+  return (
+    <>
+      <h2>{t('sharePost.title')}</h2>
+      <textarea rows={2} maxLength={240} value={text} data-testid="share-text" aria-label={t('sharePost.text')} onChange={(event) => onText(event.target.value)} />
+      <p className="tmc-show-sheet-note">{t('sharePost.link', { url: SHARE_LINK.replace('https://', '') })}</p>
+      {post.step === 'failed' && <p className="tmc-show-sheet-error" role="alert">{t(single ? 'show.pictureFailed' : 'show.failed')}</p>}
+      {post.step === 'ready' && (
+        <p className="tmc-show-sheet-note" role="status">{t(system ? 'sharePost.copyHint' : single ? 'sharePost.pictureHint' : 'sharePost.filmHint')}</p>
+      )}
+      <div className="tmc-show-sheet-row">
+        <div className="tmc-show-seg" role="group" aria-label={t('sharePost.view')}>
+          {[true, false].map((above) => (
+            <button type="button" key={String(above)} data-testid={above ? 'share-flat' : 'share-25d'} aria-pressed={flat === above} disabled={busy} onClick={() => onFlat(above)}>
+              {t(above ? 'show.flat' : 'show.tilted')}
+              {!above && <small>{t('showSheet.plans.pro')}</small>}
+            </button>
+          ))}
+        </div>
+        {names !== undefined && (
+          <label className="tmc-show-check">
+            <input type="checkbox" data-testid="share-names" checked={names} disabled={busy} onChange={(event) => onNames(event.target.checked)} />
+            {t('sharePost.names')}
+          </label>
+        )}
+        <span className="tmc-show-sheet-gap" />
+        {post.step === 'ready' ? (
+          system ? (
+            <button type="button" className="tmc-show-main" data-testid="share-apps" onClick={() => onApps(post.file)}>{t('sharePost.chooseApp')}</button>
+          ) : (
+            <a className="tmc-show-main" data-testid="share-x" href={xPostUrl(text)} target="_blank" rel="noopener noreferrer">{t('sharePost.openX')}</a>
+          )
+        ) : (
+          <>
+            {post.step === 'failed' && <a data-testid="share-x-plain" href={xPostUrl(text)} target="_blank" rel="noopener noreferrer">{t('sharePost.withoutFilm')}</a>}
+            <button type="button" className="tmc-show-main" data-testid="share-prepare" disabled={busy} onClick={onPrepare}>
+              {post.step === 'busy' ? t('show.saving', { percent: post.percent })
+                : need === 'account' ? t('showSheet.nextAccount')
+                : need === 'pro' ? t('showSheet.nextPro')
+                : t(single ? 'sharePost.makePicture' : 'sharePost.makeFilm')}
+            </button>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+export function ProPanel({ share, pdf, cancelled, cycle, onCycle, onBeforeCheckout, onSaveFlat, onCompare }: {
+  /** Asked for while sharing, not saving. */
+  share?: boolean;
   pdf: boolean;
   cancelled: boolean;
   cycle: Cycle;
@@ -118,7 +191,7 @@ export function ProPanel({ pdf, cancelled, cycle, onCycle, onBeforeCheckout, onS
     <>
       <div className="tmc-show-sheet-row">
         <div className="tmc-show-sheet-text">
-          <h2>{t(cancelled ? 'showSheet.cancelledTitle' : pdf ? 'showSheet.pdfTitle' : 'showSheet.proTitle')}</h2>
+          <h2>{t(cancelled ? 'showSheet.cancelledTitle' : share ? 'sharePost.proTitle' : pdf ? 'showSheet.pdfTitle' : 'showSheet.proTitle')}</h2>
           <p>{t('showSheet.proText')}</p>
         </div>
         <div className="tmc-show-prices" role="group" aria-label={t('pricing.billingCycle')}>
@@ -135,7 +208,7 @@ export function ProPanel({ pdf, cancelled, cycle, onCycle, onBeforeCheckout, onS
       </div>
       {state === 'failed' && <p className="tmc-show-sheet-error" role="alert">{t('pricing.checkoutFailed')}</p>}
       <div className="tmc-show-sheet-links">
-        {onSaveFlat && <button type="button" data-testid="show-save-flat" onClick={onSaveFlat}>{t('showSheet.saveFlat')}</button>}
+        {onSaveFlat && <button type="button" data-testid="show-save-flat" onClick={onSaveFlat}>{t(share ? 'sharePost.saveFlat' : 'showSheet.saveFlat')}</button>}
         <button type="button" data-testid="show-compare" onClick={onCompare}>{t('showSheet.compare')}</button>
         <span>{t('showSheet.terms')}</span>
       </div>
@@ -143,7 +216,7 @@ export function ProPanel({ pdf, cancelled, cycle, onCycle, onBeforeCheckout, onS
   );
 }
 
-export function AccountPanel({ forPayment, onBeforeSignIn }: { forPayment: boolean; onBeforeSignIn: () => void }) {
+export function AccountPanel({ share, forPayment, onBeforeSignIn }: { share?: boolean; forPayment: boolean; onBeforeSignIn: () => void }) {
   const { t } = useTranslation();
   const signInWithGoogle = useAuthStore((s) => s.signInWithGoogle);
   const sendSignInLink = useAuthStore((s) => s.sendSignInLink);
@@ -165,7 +238,7 @@ export function AccountPanel({ forPayment, onBeforeSignIn }: { forPayment: boole
   return (
     <div className="tmc-show-sheet-row">
       <div className="tmc-show-sheet-text">
-        <h2>{t(forPayment ? 'showSheet.accountPayTitle' : 'showSheet.accountTitle')}</h2>
+        <h2>{t(forPayment ? 'showSheet.accountPayTitle' : share ? 'sharePost.accountTitle' : 'showSheet.accountTitle')}</h2>
         <p>{t('showSheet.accountText')}</p>
       </div>
       {state === 'sent' ? (

@@ -30,6 +30,7 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **TMC Studio, telefon** — przycisk Focus jest widoczny, a menu eksportu mieści się na ekranie.
 
 ### Added
+- **TMC Studio, udostępnianie** — pasek „Udostępnij” pod animacją: opis posta, film (obraz przy jednym kroku) i przycisk X albo okno aplikacji. Z góry na darmowym koncie, 2,5D w Pro, nazwiska domyślnie ukryte.
 - **TMC Studio, panel konta i ustawień** — kliknięcie awatara otwiera wąski panel po prawej z działami Konto, Klub i sztab, Edytor, Trening i Pomoc; boisko obok zostaje widoczne. Zastępuje okno ustawień, menu konta i ikonę zębatki. Data nowego treningu ma domyślnie „Auto” (do 15:00 dziś, później jutro). Zdjęcie profilowe jest teraz widoczne, a „Boisko” otwiera boisko zamiast profilu.
 - **TMC Studio, biblioteka pod boiskiem** — na komputerze i iPadzie projekty są w poziomym pasku pod boiskiem: klik pokazuje projekt, a pasek zostaje otwarty; prawy przycisk, przytrzymanie lub „···” otwiera menu radialne (otwórz, nazwa, folder, powiel, ulubione, usuń). Pełna biblioteka jest pod przyciskiem obok „+ Nowe”. Telefon bez zmian.
 - **TMC Studio, droga do Pro** — w pokazie 2,5D pasek pod animacją: co zapisać (film 2,5D, film z góry, GIF, obraz, PDF), poziomo lub pionowo, plan Pro i konto bez zamykania pokazu. Po zalogowaniu, zakupie albo rezygnacji w Stripe wraca ten sam pokaz. W cenniku na telefonie i iPadzie Pro jest pierwszy i gra w nim animacja użytkownika.

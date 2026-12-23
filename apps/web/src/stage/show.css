@@ -12,21 +12,18 @@
 .tmc-show[data-state=playing] .tmc-show-bar { opacity: 0; }
 .tmc-show[data-state=playing] .tmc-show-bar:focus-within, .tmc-show[data-state=playing] .tmc-show-bar:hover { opacity: 1; }
 .tmc-show[data-state=playing] .tmc-show-bar button:not(:focus-visible) { pointer-events: none; }
-.tmc-show-seek { position: absolute; left: 50%; transform: translateX(-50%); top: calc(max(14px, env(safe-area-inset-top)) + 62px); width: min(440px, calc(100% - 28px)); display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 16px; border-radius: 99px; border: 1px solid #ffffff38; background: #0b1425eb; transition: opacity .25s; }
+.tmc-show-seek { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--show-bar, 80px) - 4px); width: min(440px, calc(100% - 28px)); display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 16px; border-radius: 99px; border: 1px solid #ffffff38; background: #0b1425eb; transition: opacity .25s; }
 .tmc-show-seek input { flex: 1; min-width: 0; height: 44px; accent-color: #75efd0; touch-action: none; }
 .tmc-show .tmc-show-seek button { min-height: 44px; border: 0; background: #ffffff1f; }
 .tmc-show[data-state=playing] .tmc-show-seek:not(:hover):not(:focus-within) { opacity: 0; }
 @media (pointer: coarse) { .tmc-show[data-state=playing] .tmc-show-seek { pointer-events: none; } }
 .tmc-show-note { position: absolute; top: 88px; right: 16px; margin: 0; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 14px; background: #7f1d1d; color: #fff; font: 600 15px/1.35 Inter, system-ui, sans-serif; }
-.tmc-show-style { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(max(14px, env(safe-area-inset-top)) + 62px); padding: 4px 6px; border-radius: 28px; border: 1px solid #ffffff38; background: #0b1425eb; }
+.tmc-show-style { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(var(--show-bar, 80px) - 4px); padding: 4px 6px; border-radius: 28px; border: 1px solid #ffffff38; background: #0b1425eb; }
 .tmc-show .tmc-show-style button { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; }
 .tmc-show .tmc-show-style button[aria-pressed=true] { background: #ffffff2e; }
-@media (max-width: 1160px) { .tmc-show-style { top: calc(max(14px, env(safe-area-inset-top)) + 126px); } }
+@media (max-width: 1160px) { .tmc-show-style { top: calc(var(--show-bar, 80px) + 60px); } }
 @media (max-width: 600px) {
   .tmc-show button { padding: 0 13px; }
-  /* The buttons take up to three rows here. */
-  .tmc-show-seek { top: calc(max(14px, env(safe-area-inset-top)) + 186px); }
-  .tmc-show-style { top: calc(max(14px, env(safe-area-inset-top)) + 248px); }
 }
 @media (prefers-reduced-motion: reduce) { .tmc-show-bar { transition: none; } }
 
@@ -98,6 +95,17 @@
   .tmc-show-seg button, .tmc-show-prices button { flex: 1; }
 }
 @media (max-height: 500px) { .tmc-show-sheet { max-height: 85%; padding-top: 12px; } .tmc-show-tiles canvas { display: none; } }
+
+/* Sharing: the text of the post and what goes with it. */
+.tmc-show-sheet textarea { display: block; width: 100%; max-width: 1100px; box-sizing: border-box; resize: none; padding: 12px 18px; border-radius: 16px; border: 1px solid #ffffff38; background: #0b1425; color: #f8fafc; font: 500 16px/1.4 Inter, system-ui, sans-serif; user-select: text; -webkit-user-select: text; }
+.tmc-show-sheet .tmc-show-sheet-note { margin: 6px auto 10px; font-size: 13px; font-weight: 500; color: #a8b4c8; }
+.tmc-show-seg small { font-size: 12px; color: #75efd0; }
+.tmc-show-check { display: flex; align-items: center; gap: 8px; min-height: 52px; cursor: pointer; }
+.tmc-show-sheet .tmc-show-check input { flex: none; width: 22px; min-width: 0; height: 22px; padding: 0; accent-color: #75efd0; }
+.tmc-show a { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 16px; border-radius: 99px; color: #f8fafc; font: 700 15px/1 Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+.tmc-show a.tmc-show-main { color: #092d28; text-decoration: none; }
+.tmc-show a:focus-visible { outline: 3px solid #75efd0; outline-offset: 2px; }
+@media (max-width: 600px) { .tmc-show-sheet-row > a, .tmc-show-sheet-row > .tmc-show-check { flex: 1 1 100%; } }
 
 /* The price list opened from the show lies over it. */
 body:has(.tmc-show) [data-pricing-layer] { z-index: calc(var(--z-modal, 1000) + 1); }

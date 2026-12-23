@@ -17,6 +17,7 @@ type Props = PitchPanelProps & Required<Pick<PitchPanelProps, 'onSelectBoard'>> 
   onRename: (name: string) => void;
   onOpenProjects: () => void;
   onOpenHelp?: () => void;
+  onShare?: () => void;
   saveState: SaveState;
 };
 
@@ -65,7 +66,7 @@ function FilePanel({ saveState, onRename, onOpenProjects, onOpenHelp, onClose }:
   );
 }
 
-export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProjects, saveState, ...props }: Props) {
+export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProjects, onShare, saveState, ...props }: Props) {
   const { t, language } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<'pitch' | 'motion'>('pitch');
@@ -90,6 +91,12 @@ export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProj
     setQuick(false);
     close();
     usePlaybackStore.getState().setShowOpen(true, true);
+  }
+
+  function share() {
+    setQuick(false);
+    close();
+    onShare?.();
   }
 
   function remove() {
@@ -127,7 +134,7 @@ export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProj
               strokeLinecap="round" aria-hidden="true" className="inline">
               <rect x="3" y="3" width="18" height="18" rx="5" /><path d="M12 8v8M8 12h8" />
             </svg>
-            <span className="coach-new-label ml-2 hidden md:inline">{t('projects.newAnimation')}</span>
+            <span className="coach-new-label ml-2 hidden lg:inline">{t('projects.newAnimation')}</span>
           </button>
         )}
         {QUICK_ANIMATION_ENABLED && (
@@ -136,6 +143,15 @@ export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProj
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
               strokeLinejoin="round" aria-hidden="true" className="inline">
               <path d="M3 7h4l2-3h6l2 3h4v13H3z" /><circle cx="12" cy="13" r="4" />
+            </svg>
+          </button>
+        )}
+        {onShare && (
+          <button type="button" className="h-11 min-w-11 rounded-full px-3 active:bg-white/20 max-sm:hidden" data-testid="focus-share"
+            aria-label={t('sharePost.button')} title={t('sharePost.button')} onClick={share}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="inline">
+              <path d="M12 15V3M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" />
             </svg>
           </button>
         )}
@@ -185,6 +201,7 @@ export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProj
               <strong className="truncate">{isDefaultStepName(steps[index]?.name) ? '+' : steps[index].name}</strong>
             </button>
             <button type="button" data-testid="motion-picture" onClick={savePicture}>{t('show.picture')}</button>
+            {onShare && <button type="button" data-testid="motion-share" onClick={share}>{t('sharePost.button')}</button>}
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={() => { board.duplicateStep(index); close(); }}>{t('bottomSteps.duplicate')}</button>
               <button type="button" data-testid="motion-delete" disabled={steps.length < 2} onClick={remove}
