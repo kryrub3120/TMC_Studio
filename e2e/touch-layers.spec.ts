@@ -33,7 +33,7 @@ test("changing steps closes field tools and ink", async ({ page }) => {
   await doubleTap();
   const menu = page.getByTestId("touch-tools");
   await expect(menu).toBeVisible();
-  await page.getByTestId("step-chip-0").getByRole("button").first().tap();
+  await page.getByTestId("motion-step-0").tap();
   await expect(board).toHaveAttribute("data-step-index", "0");
   await expect(menu).toHaveCount(0);
   await doubleTap();

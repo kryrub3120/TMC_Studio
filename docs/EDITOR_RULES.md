@@ -19,6 +19,8 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 ## Nowy układ edytora (zatwierdzony z makiety, 23.12)
 
 - Jeden edytor: widok zwykły wygląda i działa jak Focus, a Focus tylko chowa belki (ten sam dolny pasek).
+- Dolny pasek: od 768 px jeden dla edytora i Focusa (w edytorze pod boiskiem, w Focusie na nim). Telefon i samouczek
+  mają jeszcze stary pasek (`SmartBottomBar`). „Odtwórz” rusza animację na płaskim boisku; 2,5D ma własny przełącznik.
 - Kolejność wdrożenia: najpierw paski składu, biblioteki, konspektu i panel konta; potem wspólny układ, menu radialne
   i jasny druk.
 

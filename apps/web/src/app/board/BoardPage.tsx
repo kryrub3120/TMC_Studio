@@ -16,6 +16,7 @@ import {
   BoardTools,
   RightInspector,
   SmartBottomBar,
+  BoardFooterLinks,
   CommandPaletteModal, 
   ShortcutsStrip,
   Tooltips,
@@ -345,6 +346,10 @@ export function BoardPage(props: BoardPageProps) {
     };
   }, [state.isPrintMode, theme]);
   const rail = !props.embedded && (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !tutorialVisible && !state.showTutorial;
+  // From a tablet up the editor shows the bar of Focus. A phone and the tour keep the old one.
+  const sharedBar = QUICK_ANIMATION_ENABLED && !props.embedded && !props.library && state.breakpoint !== 'sm' &&
+    window.innerHeight > 500 && !tutorialVisible && !state.showTutorial;
+  const [barTarget, setBarTarget] = useState<HTMLDivElement | null>(null);
   const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [benchTarget, setBenchTarget] = useState<HTMLDivElement | null>(null);
@@ -593,6 +598,12 @@ export function BoardPage(props: BoardPageProps) {
             isPlaying={state.isPlaying}
             activeTool={state.activeTool}
             isPrintMode={state.isPrintMode}
+            barTarget={sharedBar && !focusMode && !coachingBar ? barTarget : null}
+            barTools={<>
+              <RotatePitchButton />
+              <ViewButton />
+              <ZoomWidget {...zoomProps} inline />
+            </>}
             marqueeStart={state.canvasEventsController.marqueeStart}
             marqueeEnd={state.canvasEventsController.marqueeEnd}
             drawingStart={state.drawingController.drawingStart}
@@ -688,7 +699,7 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {/* Zoom Widget */}
-          {!focusMode && (!zoomInBar || coachingBar) && (
+          {!focusMode && ((!zoomInBar && !sharedBar) || coachingBar) && (
             <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end rounded-lg border border-border bg-surface/95 py-1 pl-1 shadow-md backdrop-blur-md sm:flex-row sm:items-center">
               <ViewButton />
               <ZoomWidget {...zoomProps} inline />
@@ -778,7 +789,19 @@ export function BoardPage(props: BoardPageProps) {
           onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => setBottomStrip('session')}
           onLimit={() => onOpenPricingModal()} />
       )}
-      {!coachingBar && <SmartBottomBar
+      {sharedBar && !coachingBar && (
+        <div className="relative shrink-0 border-t border-border bg-surface" data-tour="timeline">
+          <button type="button" data-testid="bar-collapse" onClick={state.toggleBottomBarCollapsed}
+            className="absolute right-3 top-0 z-10 -translate-y-full rounded-t-md border border-b-0 border-border bg-surface px-2 py-0.5 text-[10px] text-muted hover:text-text [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+            aria-label={t(state.bottomBarCollapsed ? 'smartBottom.expand' : 'smartBottom.collapse')}
+            data-tip={t(state.bottomBarCollapsed ? 'smartBottom.expand' : 'smartBottom.collapse')}>
+            {state.bottomBarCollapsed ? '▲' : '▼'}
+          </button>
+          <div ref={setBarTarget} className={state.bottomBarCollapsed ? 'hidden' : 'relative z-20'} />
+          <BoardFooterLinks version={appVersion} onNavigate={onNavigateFooter} />
+        </div>
+      )}
+      {!sharedBar && !coachingBar && <SmartBottomBar
         desktopRail={rail && !hasCoarsePointer()}
         elementCount={state.elements.length}
         canUndo={state.canUndo}
