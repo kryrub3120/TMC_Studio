@@ -5,7 +5,7 @@ import { useBoardStore } from '../../store';
 export function RotatePitchButton() {
   const { t } = useTranslation();
   return (
-    <button type="button" data-testid="rotate-pitch" aria-label={t('pitchPanel.quarterTurn')} title={t('pitchPanel.quarterTurn')}
+    <button type="button" data-testid="rotate-pitch" aria-label={t('pitchPanel.quarterTurn')} data-tip={t('pitchPanel.quarterTurn')}
       onClick={() => useBoardStore.getState().rotatePitch()}
       className="flex h-7 w-7 items-center justify-center rounded-md text-muted hover:bg-surface2 hover:text-text [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11">
       <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

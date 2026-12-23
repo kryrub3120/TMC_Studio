@@ -8,7 +8,7 @@ import {
   type SquadPlayer,
 } from "@tmc/core";
 import { renderBoardSvg } from "@tmc/board-svg";
-import { ProjectPreview, useTranslation, type ProjectItem } from "@tmc/ui";
+import { Avatar, ProjectPreview, useTranslation, type ProjectItem } from "@tmc/ui";
 import { ContentSiteReturnLink } from "../../components/ContentSiteReturnLink";
 import { fitPreviewToElements } from "../../lib/exercisePreview";
 
@@ -20,7 +20,7 @@ interface WorkspaceBaseProps {
   saveStatus?: SaveStatus;
   onOpenProjects: () => void;
   onBackToBoard: () => void;
-  onOpenSettings: () => void;
+  avatarUrl?: string;
   onOpenAccount: () => void;
   onRename: (name: string) => void;
   userInitials?: string;
@@ -44,7 +44,7 @@ function WorkspaceHeader({
   saveStatus,
   onOpenProjects,
   onBackToBoard,
-  onOpenSettings,
+  avatarUrl,
   onOpenAccount,
   onRename,
   onHelp,
@@ -112,21 +112,13 @@ function WorkspaceHeader({
       </span>
       <button
         type="button"
-        onClick={onOpenSettings}
-        aria-label={t("common.settings")}
-        title={t("common.settings")}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-lg text-muted hover:border-accent hover:text-text"
-      >
-        ⚙
-      </button>
-      <button
-        type="button"
         onClick={onOpenAccount}
-        aria-label={t("settings.account")}
-        title={t("settings.account")}
-        className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-md bg-accent/15 px-2 text-xs font-bold text-accent hover:bg-accent/25"
+        aria-label={t("settingsPanel.title")}
+        title={t("settingsPanel.title")}
+        data-testid="topbar-user-button"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-surface2"
       >
-        {userInitials || "TM"}
+        <Avatar url={avatarUrl} initials={userInitials || "TM"} className="h-9 w-9 bg-accent/15 text-xs text-accent" />
       </button>
       <button
         type="button"
@@ -609,7 +601,7 @@ export function ExerciseWorkspace({
   saveStatus,
   onOpenProjects,
   onBackToBoard,
-  onOpenSettings,
+  avatarUrl,
   onOpenAccount,
   onRename,
   onUpdate,
@@ -666,7 +658,7 @@ export function ExerciseWorkspace({
         saveStatus={saveStatus}
         onOpenProjects={onOpenProjects}
         onBackToBoard={onBackToBoard}
-        onOpenSettings={onOpenSettings}
+        avatarUrl={avatarUrl}
         onOpenAccount={onOpenAccount}
         onRename={onRename}
         onHelp={() => setShowGuide(true)}
@@ -794,7 +786,7 @@ export function SessionWorkspace({
   saveStatus,
   onOpenProjects,
   onBackToBoard,
-  onOpenSettings,
+  avatarUrl,
   onOpenAccount,
   onRename,
   onUpdate,
@@ -904,7 +896,7 @@ export function SessionWorkspace({
         saveStatus={saveStatus}
         onOpenProjects={onOpenProjects}
         onBackToBoard={onBackToBoard}
-        onOpenSettings={onOpenSettings}
+        avatarUrl={avatarUrl}
         onOpenAccount={onOpenAccount}
         onRename={onRename}
         onHelp={() => setShowGuide(true)}

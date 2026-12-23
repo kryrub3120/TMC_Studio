@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Zmienione (nowy układ edytora: wspólny dolny pasek)
+
+- Od tabletu w górę edytor ma ten sam dolny pasek co Focus: cofnij, skład i formacje, numerowane kroki, efekty, zoom i Widok. Pasek leży pod boiskiem, stopka z linkami zostaje.
+- Przycisk odtwarzania puszcza animację na płaskim boisku (2,5D ma swój przełącznik). Powielanie kroku, pętla, czas i tempo są pod „⋯” przy krokach; kroki przestawia się przeciąganiem i `Alt+←/→`.
+- Telefon i samouczek zostają na starym pasku. Zmiana wysokości paska zniknęła, zwijanie zostało.
+
+### Zmienione (nowy układ edytora: menu kołowe)
+
+- Prawy przycisk myszy otwiera to samo koło co dotyk, dla każdego elementu i pustego boiska, także w druku; pionowe menu zniknęło.
+- Puste boisko na iPadzie i telefonie: koło z podmenu zamiast kafelków. Przytrzymanie dowolnego elementu otwiera jego koło.
+- Kółko myszy i dwa palce na gładziku przybliżają i oddalają do kursora (bez `⌘/Ctrl`), także nad zaznaczonym elementem; po powiększeniu `Shift` + przeciągnięcie zaznacza ramką.
+- Tryb do druku (`W`) ma jasne paski, także w Focusie i przy ciemnym motywie; po wyjściu wraca motyw użytkownika.
+- Naprawione: prawy klik w element z zaznaczonej grupy nie rozbija zaznaczenia.
+
 Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.22.0.
 
 ### Fixed
@@ -16,6 +30,11 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **TMC Studio, telefon** — przycisk Focus jest widoczny, a menu eksportu mieści się na ekranie.
 
 ### Added
+- **TMC Studio, udostępnianie** — pasek „Udostępnij” pod animacją: opis posta, film (obraz przy jednym kroku) i przycisk X albo okno aplikacji. Z góry na darmowym koncie, 2,5D w Pro, nazwiska domyślnie ukryte.
+- **TMC Studio, panel konta i ustawień** — kliknięcie awatara otwiera wąski panel po prawej z działami Konto, Klub i sztab, Edytor, Trening i Pomoc; boisko obok zostaje widoczne. Zastępuje okno ustawień, menu konta i ikonę zębatki. Data nowego treningu ma domyślnie „Auto” (do 15:00 dziś, później jutro). Zdjęcie profilowe jest teraz widoczne, a „Boisko” otwiera boisko zamiast profilu.
+- **TMC Studio, biblioteka pod boiskiem** — na komputerze i iPadzie projekty są w poziomym pasku pod boiskiem: klik pokazuje projekt, a pasek zostaje otwarty; prawy przycisk, przytrzymanie lub „···” otwiera menu radialne (otwórz, nazwa, folder, powiel, ulubione, usuń). Pełna biblioteka jest pod przyciskiem obok „+ Nowe”. Telefon bez zmian.
+- **TMC Studio, droga do Pro** — w pokazie 2,5D pasek pod animacją: co zapisać (film 2,5D, film z góry, GIF, obraz, PDF), poziomo lub pionowo, plan Pro i konto bez zamykania pokazu. Po zalogowaniu, zakupie albo rezygnacji w Stripe wraca ten sam pokaz. W cenniku na telefonie i iPadzie Pro jest pierwszy i gra w nim animacja użytkownika.
+- **TMC Studio, konspekt i ćwiczenie pod boiskiem** — zamiast bocznego panelu cienki pasek z miniaturami ćwiczeń i czasem; szczegóły po kliknięciu. Jeden konspekt na dzień jest wspólny dla wszystkich tablic, a data ustawia się sama (do 15:00 dziś, później jutro).
 - **Publikowanie z TMC Admin (wewnętrzny)** — przycisk „Opublikuj” wysyła ćwiczenie prosto na Rondopedię, Throwinpedię lub Defensopedię i sam odświeża stronę; „Zdejmij ze strony” je ukrywa. Zastępuje eksport CSV i JSON. Panel wdraża się sam po scaleniu.
 - **Defensopedia, trzecia biblioteka (defensopedia.com)** — ćwiczenia obronne w 10 działach, od rzutu od bramki rywala do roli bramkarza: strona `apps/defenso` po angielsku, polsku i hiszpańsku, plany treningu, druk A4, blog i 10 przykładów. Rondopedia, Throwinpedia, sklep i TMC Studio prowadzą do niej z menu, konta i logowania.
 - **Defensopedia Premium i kolekcje** — cennik 19 zł / 190 zł, kolekcje ćwiczeń obronnych i zapis na e-book; zakup osobno pokazuje „Wkrótce”, a dostęp daje na razie Pass.
@@ -45,6 +64,8 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **Sklep bez wyłączonej sekcji newslettera** — usunięto nieaktywną sekcję ze strony głównej (#242).
 
 ### Fixed
+- **Zmiana nazwy projektu z biblioteki** — nowa nazwa nie wraca do starej po otwarciu projektu.
+- **Powielanie projektu** — niezapisane zmiany na otwartej tablicy są najpierw zapisywane.
 - **Wpis na blogu: zmiana języka i „Więcej o autorze”** — przełącznik prowadzi do tłumaczenia wpisu, a link o autorze do strony w sklepie, nie do nieistniejącego adresu.
 - Na telefonach baner zgody zajmuje mniej miejsca w Studio, obu bibliotekach i sklepie (#197).
 - Większy odstęp między wierszami nagłówków Anton zapobiega nachodzeniu polskich znaków na kolejny wiersz (#201).

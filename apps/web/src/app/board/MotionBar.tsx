@@ -3,11 +3,12 @@
  * and quick switches for arms and vision.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isDefaultStepName, isPlayerElement, isTextElement, isZoneElement, type Position } from '@tmc/core';
-import { useTranslation } from '@tmc/ui';
+import { scrollHorizontalStrip, useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
-import { usePlaybackStore } from '../../store/usePlaybackStore';
+import { subscribeToProgress } from '../../store/usePlaybackStore';
+import { StepOptions } from './StepOptions';
 import { useUIStore } from '../../store/useUIStore';
 import { CaptionForm } from './CaptionForm';
 import { openCaptionEditor, stepCaption } from './captionEditor';
@@ -57,7 +58,7 @@ export function VisionScope() {
         {t('motionBar.allSteps')}
       </button>
       <button type="button" data-testid="motion-separate" aria-pressed={!!settings.separateVision}
-        title={t('motionBar.separateHint')}
+        data-tip={t('motionBar.separateHint')}
         onClick={() => board.updatePlayerOrientationSettings({ separateVision: !settings.separateVision })}>
         {t('motionBar.separate')}
       </button>
@@ -77,6 +78,15 @@ export function EffectsButton() {
   );
 }
 
+/** How far the animation on the board has got, without rendering the bar again. */
+function PlaybackProgress({ step, steps }: { step: number; steps: number }) {
+  const line = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => subscribeToProgress((progress) => {
+    if (line.current) line.current.style.transform = `scaleX(${(step + progress) / steps})`;
+  }), [step, steps]);
+  return <span className="coach-progress" aria-hidden="true"><span ref={line} /></span>;
+}
+
 /** The caption of this step as the show will write it; a tap changes it. */
 export function StepTitle() {
   const { t } = useTranslation();
@@ -84,7 +94,7 @@ export function StepTitle() {
   const style = useBoardStore((s) => s.document.captionStyle);
   if (isDefaultStepName(name)) return null;
   return (
-    <button type="button" className="coach-title" data-testid="step-title" data-align={style?.align} style={{ color: style?.color }} title={t('motionBar.nameStep')}
+    <button type="button" className="coach-title" data-testid="step-title" data-align={style?.align} style={{ color: style?.color }} data-tip={t('motionBar.nameStep')}
       onClick={() => { useUIStore.getState().pause(); stepCaption.edit?.(); }}>
       {name}
     </button>
@@ -134,6 +144,15 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
     return () => observer.disconnect();
   }, [index, steps.length, editingCaption, effectsOnly]);
 
+  const [dragged, setDragged] = useState<number | null>(null);
+  const [over, setOver] = useState<number | null>(null);
+  const endDrag = () => { setDragged(null); setOver(null); };
+  const move = (from: number, to: number) => {
+    dismissTools();
+    if (isPlaying) ui.pause();
+    board.moveStep(from, to);
+  };
+
   const captionInput = useRef<{ focus: () => void }>(null);
   const editCaption = () => openCaptionEditor(() => setDraft(caption), captionInput);
   useEffect(() => {
@@ -175,35 +194,67 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
     <>
     {!effectsOnly && <div className="coach-pill coach-group" data-testid="focus-motion" role="group" aria-label={t('motionBar.label')}>
       <button type="button" className="coach-play" data-testid="motion-play" disabled={steps.length < 2}
-        aria-label={t('bottomSteps.play')}
-        onClick={stopAnd(() => usePlaybackStore.getState().setShowOpen(true))}>
+        aria-label={t(isPlaying ? 'bottomSteps.pause' : 'bottomSteps.play')} data-tip={t(isPlaying ? 'bottomSteps.pause' : 'bottomSteps.play')}
+        onClick={() => { dismissTools(); if (isPlaying) ui.pause(); else ui.play(); }}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M6 3l15 9-15 9z"/>
+          <path d={isPlaying ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M6 3l15 9-15 9z'}/>
         </svg>
       </button>
       {stepArrows && steps.length > 1 && <button type="button" className="coach-neighbor" data-testid="strip-prev"
-        disabled={index === 0} title={t('bottomSteps.previous')} aria-label={t('bottomSteps.previous')}
+        disabled={index === 0} data-tip={t('bottomSteps.previous')} aria-label={t('bottomSteps.previous')}
         onClick={stopAnd(() => board.goToStep(index - 1))}>‹</button>}
-      <div className="coach-steps">
+      <div className="coach-steps" data-testid="step-strip" onWheel={scrollHorizontalStrip}>
         {steps.map((step, i) => (
           <button type="button" key={step.id} ref={i === index ? active : undefined} aria-pressed={i === index}
             data-testid={'motion-step-' + i} onClick={stopAnd(() => (i === index ? editCaption() : board.goToStep(i)))}
-            title={i === index ? t('motionBar.nameStep') : undefined}
-            aria-label={t('bottomSteps.defaultName', { number: i + 1 }) + (isDefaultStepName(step.name) ? '' : ': ' + step.name)}>
+            data-tip={[isDefaultStepName(step.name) ? '' : step.name, i === index ? t('motionBar.nameStep') : '',
+              steps.length > 1 ? t('motionBar.moveHint') : ''].filter(Boolean).join(' · ') || undefined}
+            aria-label={t('bottomSteps.defaultName', { number: i + 1 }) + (isDefaultStepName(step.name) ? '' : ': ' + step.name)}
+            data-drop={over === i && dragged !== null && dragged !== i || undefined}
+            draggable={steps.length > 1}
+            onDragStart={(e) => {
+              setDragged(i);
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', String(i));
+            }}
+            onDragOver={(e) => {
+              if (dragged === null) return;
+              e.preventDefault();
+              // The board takes dropped shirts; a dragged step is not one of them.
+              e.stopPropagation();
+              setOver(i);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (dragged !== null && dragged !== i) move(dragged, i);
+              endDrag();
+            }}
+            onDragEnd={endDrag}
+            onKeyDown={(e) => {
+              if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+              // Keep the board shortcuts (Alt+arrows change stroke width) out of this.
+              e.preventDefault();
+              e.stopPropagation();
+              const to = i + (e.key === 'ArrowLeft' ? -1 : 1);
+              if (to >= 0 && to < steps.length) move(i, to);
+            }}>
             {i + 1}
           </button>
         ))}
       </div>
       {stepArrows && steps.length > 1 && <button type="button" className="coach-neighbor" data-testid="strip-next"
-        disabled={index >= steps.length - 1} title={t('bottomSteps.next')} aria-label={t('bottomSteps.next')}
+        disabled={index >= steps.length - 1} data-tip={t('bottomSteps.next')} aria-label={t('bottomSteps.next')}
         onClick={stopAnd(() => board.goToStep(index + 1))}>›</button>}
       <div className="coach-moves">
         <button type="button" data-testid="motion-remove" disabled={steps.length < 2} aria-label={`− ${t('motionBar.add')}`}
           onClick={stopAnd(() => confirmRemoveMove(index, t))}><b aria-hidden="true">−</b></button>
-        <button type="button" data-testid="motion-add" onClick={stopAnd(board.addStep)}>
+        <button type="button" data-testid="motion-add" data-tip={t('bottomSteps.add')} data-tip-keys="add-step" onClick={stopAnd(board.addStep)}>
           {t('motionBar.add')} <b aria-hidden="true">+</b>
         </button>
       </div>
+      <StepOptions dismissTools={dismissTools} />
+      {steps.length > 1 && <PlaybackProgress step={index} steps={steps.length} />}
     </div>}
     <div className="coach-pill coach-group" data-testid="focus-effects" role="group" aria-label={t('motionBar.effects')}>
       <button type="button" className="coach-tile" data-testid="motion-arms" aria-pressed={arms}
@@ -218,12 +269,12 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
         <EffectIcon name="vision" />
         {t('motionBar.vision')}
       </button>
-      <button type="button" className="coach-tile" data-testid="motion-outline" aria-pressed={outlined} aria-expanded={panel?.kind === 'outline'} title={t('motionBar.outlineHint')}
+      <button type="button" className="coach-tile" data-testid="motion-outline" aria-pressed={outlined} aria-expanded={panel?.kind === 'outline'} data-tip={t('motionBar.outlineHint')}
         disabled={players.length < 2} onClick={stopAnd(toggleOutline)}>
         <EffectIcon name="outline" />
         {t('motionBar.outline')}
       </button>
-      <button type="button" className="coach-tile" data-testid="motion-area" aria-pressed={spotlit} title={t('effects.areaHint')}
+      <button type="button" className="coach-tile" data-testid="motion-area" aria-pressed={spotlit} data-tip={t('effects.areaHint')}
         onClick={stopAnd(() => { openPanel(null); if (spotlit) board.removeSpotlights(); else board.addSpotlight(center); })}>
         <EffectIcon name="area" />
         {t('effects.area')}

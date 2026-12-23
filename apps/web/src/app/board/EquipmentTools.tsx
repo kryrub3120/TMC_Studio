@@ -138,7 +138,7 @@ export function EquipmentTools({
           data-testid="equipment-tools-smaller"
           className={CONTROL_CLASS}
           aria-label={t('equipmentTools.smaller')}
-          title={t('equipmentTools.smaller')}
+          data-tip={t('equipmentTools.smaller')}
           disabled={locked}
           onClick={() => run('smaller')}
         >
@@ -157,7 +157,7 @@ export function EquipmentTools({
           data-testid="equipment-tools-larger"
           className={CONTROL_CLASS}
           aria-label={t('equipmentTools.larger')}
-          title={t('equipmentTools.larger')}
+          data-tip={t('equipmentTools.larger')}
           disabled={locked}
           onClick={() => run('larger')}
         >
@@ -171,7 +171,7 @@ export function EquipmentTools({
           data-testid="equipment-tools-rotate-left"
           className={CONTROL_CLASS}
           aria-label={t('equipmentTools.rotateLeft')}
-          title={t('equipmentTools.rotateLeft')}
+          data-tip={t('equipmentTools.rotateLeft')}
           disabled={locked}
           onClick={() => run('rotateLeft')}
         >
@@ -190,7 +190,7 @@ export function EquipmentTools({
           data-testid="equipment-tools-rotate-right"
           className={CONTROL_CLASS}
           aria-label={t('equipmentTools.rotateRight')}
-          title={t('equipmentTools.rotateRight')}
+          data-tip={t('equipmentTools.rotateRight')}
           disabled={locked}
           onClick={() => run('rotateRight')}
         >
@@ -204,7 +204,7 @@ export function EquipmentTools({
           data-testid="equipment-tools-color-prev"
           className={CONTROL_CLASS}
           aria-label={t('equipmentTools.previousColor')}
-          title={t('equipmentTools.previousColor')}
+          data-tip={t('equipmentTools.previousColor')}
           disabled={locked}
           onClick={() => run('colorPrev')}
         >
@@ -222,7 +222,7 @@ export function EquipmentTools({
           data-testid="equipment-tools-color-next"
           className={CONTROL_CLASS}
           aria-label={t('equipmentTools.nextColor')}
-          title={t('equipmentTools.nextColor')}
+          data-tip={t('equipmentTools.nextColor')}
           disabled={locked}
           onClick={() => run('colorNext')}
         >
@@ -236,7 +236,7 @@ export function EquipmentTools({
           disabled={groupLocked}
           aria-label={lockLabel}
           aria-pressed={locked}
-          title={lockLabel}
+          data-tip={lockLabel}
           onClick={() => run('toggleLock')}
         >
           <LockGlyph locked={locked} />
@@ -247,7 +247,7 @@ export function EquipmentTools({
           data-testid="equipment-tools-close"
           className={CONTROL_CLASS}
           aria-label={t('equipmentTools.close')}
-          title={t('equipmentTools.close')}
+          data-tip={t('equipmentTools.close')}
           onClick={onClose}
         >
           ×
