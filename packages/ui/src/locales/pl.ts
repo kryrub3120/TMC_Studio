@@ -1804,7 +1804,11 @@ export const pl: Dictionary = {
     q: {
       player: { q: 'Jak dodać zawodnika?', s1: 'Otwórz „Dodaj” po lewej i wybierz zawodnika.', s2: 'Przeciągnij go na miejsce.', s3: 'Szybciej: kliknij prawym przyciskiem puste miejsce na boisku.' },
       arrow: { q: 'Jak narysować strzałkę?', s1: 'Otwórz „Dodaj” po lewej i wybierz rodzaj strzałki.', s2: 'Przeciągnij po boisku od początku do końca strzałki.' },
-      anim: { q: 'Jak zrobić animację?', s1: 'Dodaj krok na dolnym pasku.', s2: 'Przesuń zawodników tam, gdzie mają dobiec.', s3: 'Naciśnij Odtwórz.' },
+      anim: { q: 'Jak zrobić animację?', s1: 'Dodaj krok na dolnym pasku przyciskiem „Ruch +”.', s2: 'Przesuń zawodników tam, gdzie mają dobiec.', s3: 'Naciśnij Odtwórz.' },
+      steps: { q: 'Jak powielić krok albo zmienić tempo?', s1: 'Na komputerze i tablecie kliknij „⋯” przy numerach kroków.', s2: 'Wybierz powielenie, pętlę, czas kroku albo tempo.' },
+      wheel: { q: 'Jak zmienić element na boisku?', s1: 'Kliknij go prawym przyciskiem albo przytrzymaj palcem.', s2: 'Wybierz działanie z koła. Na pustym boisku koło dodaje nowe elementy.' },
+      zoom: { q: 'Jak przybliżyć boisko?', s1: 'Użyj kółka myszy albo dwóch palców na gładziku lub ekranie.', s2: 'Powiększenie zmienisz też przyciskami na dole.' },
+      share: { q: 'Jak udostępnić animację na X?', s1: 'Kliknij „Udostępnij” na górze albo pod animacją.', s2: 'Wpisz opis posta, wybierz widok i przygotuj film.', s3: 'Na komputerze otwórz X i przeciągnij plik. Na telefonie i iPadzie wybierz aplikację.' },
       hidden: { q: 'Nie widzę elementu na boisku', s1: 'Kliknij „Widok” na dole i włącz to, co jest ukryte.', s2: 'Sprawdź numer kroku. Element może być w innym kroku.' },
       lineups: { q: 'Jak zapisać ustawienie drużyny?', s1: 'Ustaw zawodników na boisku.', s2: 'Otwórz „Formacje”, wybierz „Moje” i kliknij „Zapisz z boiska”.', s3: 'Później wczytasz je w tym samym miejscu albo klawiszami.' },
       slots: { q: 'Ilu zawodników mogę mieć w składzie?', s1: 'Darmowe konto: 5 zawodników.', s2: 'Pro i Club: do 35 zawodników w każdej drużynie.' },

@@ -2000,7 +2000,11 @@ export const en = {
     q: {
       player: { q: 'How do I add a player?', s1: 'Open “Add” on the left and choose a player.', s2: 'Drag the player into place.', s3: 'Faster: right-click an empty spot on the pitch.' },
       arrow: { q: 'How do I draw an arrow?', s1: 'Open “Add” on the left and choose an arrow.', s2: 'Drag on the pitch from the start to the end of the arrow.' },
-      anim: { q: 'How do I make an animation?', s1: 'Add a step on the bottom bar.', s2: 'Move the players where they should run.', s3: 'Press Play.' },
+      anim: { q: 'How do I make an animation?', s1: 'Add a step on the bottom bar with “Move +”.', s2: 'Move the players where they should run.', s3: 'Press Play.' },
+      steps: { q: 'How do I duplicate a step or change the speed?', s1: 'On a computer or tablet, click “⋯” next to the step numbers.', s2: 'Choose duplicate, loop, step time or speed.' },
+      wheel: { q: 'How do I change something on the pitch?', s1: 'Right click it, or hold it with your finger.', s2: 'Pick an action from the wheel. On the empty pitch the wheel adds new elements.' },
+      zoom: { q: 'How do I zoom the pitch?', s1: 'Use the mouse wheel, or two fingers on a trackpad or screen.', s2: 'You can also zoom with the buttons at the bottom.' },
+      share: { q: 'How do I share an animation on X?', s1: 'Click “Share” at the top or under the animation.', s2: 'Write the post text, choose the view and prepare the video.', s3: 'On a computer, open X and drag the file in. On a phone or iPad, choose the app.' },
       hidden: { q: 'I cannot see an element on the pitch', s1: 'Click “View” at the bottom and turn on anything that is hidden.', s2: 'Check the step number. The element may be on another step.' },
       lineups: { q: 'How do I save a line-up?', s1: 'Place the players on the pitch.', s2: 'Open “Formations”, choose “Mine” and click “Save from board”.', s3: 'Load it later from the same place or with the keys.' },
       slots: { q: 'How many players fit in my squad?', s1: 'Free account: 5 players.', s2: 'Pro and Club: up to 35 players in each team.' },

@@ -159,7 +159,7 @@ async function ipad(lang) {
   await drag([72, 57], [90, 66], [94, 51]);
   await drag([73, 33], [82, 33], [93, 36]);
   await drag([62, 44.8], [80, 47], [95.8, 52]);
-  await tap('motion-play');
+  await tap('view-tilted');
   await finger(...rest, 0);
   for (let i = 0; i < 260; i += 1) {
     await shoot();
