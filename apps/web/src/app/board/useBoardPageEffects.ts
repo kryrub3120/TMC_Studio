@@ -100,6 +100,8 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
         if (state.freehandPoints) state.cancelFreehandDrawing();
         return;
       }
+      // The right button belongs to the wheel: no marquee, and a chosen group stays.
+      if (e.evt.button === 2) return;
       const stage = e.target.getStage();
       // ✅ ETAP 1: Convert Stage screen coords → world coords via True Virtual Canvas formula.
       // Stage has scale=1, x=0, y=0. Zoom/pan live on the root Group.
@@ -187,7 +189,6 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
         drawingController.finishPolygon();
       } else {
         // A8: element double-click → switch inspector to Properties tab
-        useUIStore.getState().setInspectorActiveTab('props');
       }
     },
     [drawingController]
@@ -234,7 +235,7 @@ export function useContextMenuHandler(input: ContextMenuHandlerInput) {
       while (node && node !== stage) {
         const nodeId = node.id?.();
         if (nodeId && nodeId.length > 0) {
-          elementId = nodeId;
+          elementId = nodeId.replace(/^drawing-/, '');
           break;
         }
         node = node.parent;
@@ -246,17 +247,9 @@ export function useContextMenuHandler(input: ContextMenuHandlerInput) {
       const isMultiModifier = isMac ? e.evt.metaKey : e.evt.ctrlKey;
 
       if (clickedElement) {
-        if (isMultiModifier) {
-          if (selectedIds.includes(elementId)) {
-            showMenu(viewportX, viewportY, elementId);
-          } else {
-            selectElement(elementId, true);
-            showMenu(viewportX, viewportY, elementId);
-          }
-        } else {
-          selectElement(elementId, false);
-          showMenu(viewportX, viewportY, elementId);
-        }
+        // One of several keeps the group; anything else is picked alone, or added with ⌘/Ctrl.
+        if (!selectedIds.includes(elementId)) selectElement(elementId, isMultiModifier);
+        showMenu(viewportX, viewportY, elementId);
       } else {
         if (isMultiModifier) {
           clearSelection();

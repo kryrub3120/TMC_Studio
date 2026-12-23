@@ -1,8 +1,10 @@
 .player-wheel {
   position: absolute;
-  z-index: 30;
+  z-index: 45;
   width: 276px;
   height: 276px;
+  transform-origin: 0 0;
+  outline: none;
   pointer-events: none;
   border-radius: 50%;
   color: #f8fafc;
@@ -17,10 +19,10 @@
   );
   filter: drop-shadow(0 5px 10px #02061760);
 }
-.player-wheel > button:not(.touch-trash) {
+.wheel-item {
   position: absolute;
   pointer-events: auto;
-  width: 68px;
+  width: 72px;
   height: 64px;
   display: flex;
   flex-direction: column;
@@ -29,26 +31,35 @@
   gap: 2px;
   font-size: 11px;
   font-weight: 600;
-  line-height: 14px;
+  line-height: 13px;
+  text-align: center;
   border-radius: 24px;
   touch-action: manipulation;
 }
-.player-wheel > button:not(.touch-trash) span {
+.wheel-item span {
   width: 46px;
   height: 46px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: #22354a;
   box-shadow: inset 0 0 0 1px #ffffff26;
 }
-.player-wheel > button:nth-child(-n + 4) span {
-  color: #69efc4;
-  background: #123e42;
+.wheel-item:hover:not(:disabled) span,
+.wheel-item:focus-visible span {
+  box-shadow: inset 0 0 0 2px #92f8d2;
 }
-.player-wheel > button:not(.touch-trash):active span {
+.wheel-item:focus-visible {
+  outline: none;
+}
+.wheel-item:active:not(:disabled) span,
+.wheel-item[aria-pressed="true"] span {
   background: #087c68;
   color: white;
+}
+.wheel-item:disabled {
+  opacity: 0.4;
 }
 .touch-trash {
   display: grid;
@@ -79,26 +90,39 @@
   color: #9c0a23;
   background: white;
 }
-.player-wheel:not(.compact) .touch-trash {
+.player-wheel .wheel-bottom {
   position: absolute;
   left: 112px;
   top: 210px;
 }
-.player-wheel.compact {
-  width: min(280px, calc(100% - 8px));
-  height: 144px;
-  max-height: calc(100% - 8px);
+.wheel-plain {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
   place-items: center;
-  padding: 4px;
-  background: #081422fa;
-  border-radius: 32px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
   pointer-events: auto;
-  overflow: auto;
+  touch-action: manipulation;
+  background: #22354a;
+  box-shadow: inset 0 0 0 1px #ffffff40;
 }
-.player-wheel.compact > button:not(.touch-trash) {
-  position: static;
+/* The middle stays open to the board; its words only name what was picked. */
+.wheel-title {
+  position: absolute;
+  left: 100px;
+  top: 100px;
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 4px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 15px;
+  border-radius: 50%;
+  background: #081422;
 }
 .touch-act {
   display: flex;

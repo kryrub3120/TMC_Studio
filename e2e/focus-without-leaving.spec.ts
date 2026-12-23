@@ -11,7 +11,7 @@ async function openFocus(page: Page, user: string, size = { width: 1194, height:
   await page.setViewportSize(size);
   await useCloudUser(page, user);
   await openBoard(page);
-  if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
+  if (await page.getByTestId('touch-exit-focus').isHidden()) await page.keyboard.press('f');
   await expect(page.getByTestId('focus-motion')).toBeVisible();
 }
 
@@ -102,6 +102,7 @@ test.describe('Focus on a tablet', () => {
       const user = 'dev-e2e-focus-arrow-' + type;
       await openFocus(page, user);
       const { x, y } = await openPitchMenu(page);
+      await page.getByTestId('touch-arrows').tap();
       await page.getByTestId('touch-arrow-' + type).tap();
       await expect(page.getByTestId('touch-draw')).toBeVisible();
       await page.mouse.move(x + 160, y + 60);
@@ -124,13 +125,14 @@ test.describe('Focus on a tablet', () => {
           expect(Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom)).toBeGreaterThanOrEqual(5);
         }
       }
-      // One size for everything in a row of the pitch menu.
+      // One size for everything around the wheel.
       await openPitchMenu(page);
-      const tiles = await page.getByTestId('touch-tools').getByRole('button')
+      const tiles = await page.getByTestId('touch-tools').getByRole('menuitem')
         .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON() as DOMRect));
-      expect(tiles).toHaveLength(15);
-      expect(new Set(tiles.map((tile) => Math.round(tile.height))).size).toBe(1);
-      expect(new Set(tiles.slice(3).map((tile) => Math.round(tile.width))).size).toBe(1);
+      expect(tiles).toHaveLength(8);
+      // Seven of one size around the wheel, and the button that closes it.
+      expect(new Set(tiles.slice(0, 7).map((tile) => Math.round(tile.height))).size).toBe(1);
+      expect(new Set(tiles.slice(0, 7).map((tile) => Math.round(tile.width))).size).toBe(1);
     });
   }
 });

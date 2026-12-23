@@ -92,6 +92,8 @@ test("hold for options, cancel a drawing with a second finger", async ({
   );
   await hold();
   await expect(page.getByTestId("touch-delete")).toBeInViewport({ ratio: 1 });
+  await page.getByTestId("touch-more").tap({ timeout: 3000 });
+  await page.getByTestId("touch-number").tap({ timeout: 3000 });
   await expect(
     page.getByTestId("touch-tools").getByTestId("touch-number-value"),
   ).toBeVisible();

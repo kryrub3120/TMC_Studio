@@ -25,7 +25,8 @@ for (const item of [
     await page.touchscreen.tap(point.x, point.y);
     await page.touchscreen.tap(point.x, point.y);
     if (item.type === "zone") {
-      await page.getByRole("button", { name: "Strefa", exact: true }).tap();
+      await page.getByTestId("touch-zones").tap();
+      await page.getByTestId("touch-zone").tap();
     } else {
       await page.getByTestId("touch-equipment").tap();
       await page.getByTestId("touch-equipment-goal").tap();

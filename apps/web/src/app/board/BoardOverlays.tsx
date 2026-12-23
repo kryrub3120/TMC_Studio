@@ -5,7 +5,7 @@
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { isTextElement, isPlayerElement } from '@tmc/core';
 import type { BoardElement } from '@tmc/core';
-import { useTranslation, ContextMenu, type ContextMenuItem } from '@tmc/ui';
+import { useTranslation } from '@tmc/ui';
 
 // Text Edit Overlay
 export interface TextEditOverlayProps {
@@ -136,32 +136,6 @@ export function PlayerNumberEditOverlay(props: PlayerNumberEditOverlayProps) {
   );
 }
 
-// Canvas Context Menu
-export interface CanvasContextMenuProps {
-  visible: boolean;
-  x: number;
-  y: number;
-  header?: string;
-  items: ContextMenuItem[];
-  onClose: () => void;
-}
-
-export function CanvasContextMenuOverlay(props: CanvasContextMenuProps) {
-  const { visible, x, y, header, items, onClose } = props;
-
-  if (!visible) return null;
-
-  return (
-    <ContextMenu
-      x={x}
-      y={y}
-      header={header}
-      items={items}
-      onClose={onClose}
-    />
-  );
-}
-
 // Focus Mode Exit Bar
 export interface FocusModeExitBarProps {
   focusMode: boolean;
@@ -177,7 +151,7 @@ export function FocusModeExitBar(props: FocusModeExitBarProps) {
 
   return (
     <div className="fixed top-0 right-0 z-50 pointer-events-none">
-      <button type="button" aria-label={exit} title={exit} data-testid="touch-exit-focus"
+      <button type="button" aria-label={exit} data-tip={exit} data-testid="touch-exit-focus"
         onClick={onExitFocusMode}
         className="pointer-events-auto absolute right-3 top-3 whitespace-nowrap flex h-11 items-center gap-2 rounded-full bg-emerald-300 px-4 text-sm font-bold text-slate-950 shadow-lg">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

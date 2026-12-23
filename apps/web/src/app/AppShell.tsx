@@ -7,7 +7,7 @@
 import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal } from '@tmc/ui';
+import { ProjectLibraryStrip, useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal } from '@tmc/ui';
 import { DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS } from '@tmc/core';
 import type { BoardElement, PitchBoardPreset, Team } from '@tmc/core';
 import { type ProjectFolder } from '../lib/supabase';
@@ -29,6 +29,7 @@ import appPkg from '../../package.json';
 import { useAuthStore } from '../store/useAuthStore';
 import { useUIStore } from '../store/useUIStore';
 import { useBoardStore } from '../store';
+import { openResume } from '../stage/openResume';
 import { startBoardSession, track, EVENTS } from '../lib/analytics';
 import { useBillingController, useProjectsController, useSettingsController, usePaymentReturn, useOrganization } from '../hooks';
 import { createOrganization as createOrganizationApi } from '../lib/organizations';
@@ -96,6 +97,8 @@ function GoogleAuthStatus({ title, description }: { title: string; description: 
 }
 
 /** Global app shell - orchestrates auth, billing, projects, settings */
+const STRIP_MIN_HEIGHT = '(min-height: 500px)';
+
 export function AppShell() {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -109,7 +112,29 @@ export function AppShell() {
   const [limitCountMax, setLimitCountMax] = useState(0);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTab | undefined>(undefined);
-  const [projectsDrawerOpen, setProjectsDrawerOpen] = useState(false);
+  const [settingsRequestId, setSettingsRequestId] = useState(0);
+  const openSettings = useCallback((tab?: SettingsTab) => {
+    setSettingsInitialTab(tab);
+    setSettingsRequestId((id) => id + 1);
+    setSettingsModalOpen(true);
+  }, []);
+  // The library shares the bottom of the editor with the other strips, so only one is ever open.
+  const projectsDrawerOpen = useUIStore((s) => s.bottomStrip === 'library');
+  const setProjectsDrawerOpen = useCallback((open: boolean) => {
+    const ui = useUIStore.getState();
+    if (open) ui.setBottomStrip('library');
+    else if (ui.bottomStrip === 'library') ui.setBottomStrip(null);
+  }, []);
+  // "All projects" in the strip opens the full library over the board.
+  const [libraryExpanded, setLibraryExpanded] = useState(false);
+  const breakpoint = useUIStore((s) => s.breakpoint);
+  const [tallEnough, setTallEnough] = useState(() => window.matchMedia(STRIP_MIN_HEIGHT).matches);
+  useEffect(() => {
+    const query = window.matchMedia(STRIP_MIN_HEIGHT);
+    const update = () => setTallEnough(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
   const [createFolderModalOpen, setCreateFolderModalOpen] = useState(false);
   const [createFolderParentId, setCreateFolderParentId] = useState<string | null>(null);
   const [folderOptionsModalOpen, setFolderOptionsModalOpen] = useState(false);
@@ -224,6 +249,9 @@ export function AppShell() {
   useEffect(() => {
     if (!authIsAuthenticated) return;
 
+    // Signed in from the show, maybe in a new tab from the link in the e-mail.
+    if (openResume('login')) return;
+
     const pending = takePendingUpgrade();
     if (!pending) return;
 
@@ -267,15 +295,18 @@ export function AppShell() {
 
   // Payment return flow
   usePaymentReturn({
+    // Bought from the show: the coach goes back there, and it says what is going on.
     onActivateStart: () => {
+      if (openResume('activating')) return;
       billingController.openUpgradeActivationModal();
     },
     onActivateSuccess: (tier) => {
       track(EVENTS.UPGRADE, { tier });
-      billingController.openUpgradeSuccessModal(tier);
+      if (!openResume('paid')) billingController.openUpgradeSuccessModal(tier);
       showToast(t('appToast.upgradeSuccessful'));
     },
     onActivateDelayed: () => {
+      if (openResume('delayed')) return;
       billingController.closeUpgradeSuccessModal();
       showToast(t('appToast.subscriptionActivating'));
     },
@@ -294,6 +325,7 @@ export function AppShell() {
     },
     onCancelled: () => {
       track(EVENTS.CHECKOUT_CANCELLED);
+      if (openResume('cancelled')) return;
       showToast(t('appToast.checkoutCancelled'));
     },
   });
@@ -346,6 +378,7 @@ export function AppShell() {
   const handleOpenProjectsDrawer = useCallback((filter?: 'exercise' | 'session' | 'all') => {
     // Existing buttons can also pass a click event. Only rail links request a filter.
     setLibraryFilter(filter === 'exercise' || filter === 'session' || filter === 'all' ? filter : undefined);
+    setLibraryExpanded(false);
     setProjectsDrawerOpen(true);
   }, []);
 
@@ -354,6 +387,22 @@ export function AppShell() {
   const handleSelectProject = useCallback(async (id: string) => {
     setBoardEditorOverride(false);
     await selectProject(id);
+  }, [selectProject]);
+  // The strip stays open so projects can be browsed one after another. Clicks
+  // during a load are ignored: two loads at once could finish out of order.
+  const stripLoading = useRef(false);
+  const handleStripSelect = useCallback(async (id: string) => {
+    if (stripLoading.current || id === useBoardStore.getState().cloudProjectId) return;
+    stripLoading.current = true;
+    try {
+      setBoardEditorOverride(false);
+      await selectProject(id, { keepLibrary: true });
+      // Exercises and session plans have their own workspace, without a pitch.
+      const type = useBoardStore.getState().document.projectType ?? 'graphic';
+      if (type !== 'graphic') setProjectsDrawerOpen(false);
+    } finally {
+      stripLoading.current = false;
+    }
   }, [selectProject]);
   const handleCreateProject = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string) => {
     setBoardEditorOverride(false);
@@ -606,6 +655,34 @@ export function AppShell() {
     }
   }, [showToast, t]);
 
+  const folderItems = projectsController.folders.map(f => ({
+    id: f.id,
+    name: f.name,
+    color: f.color,
+    icon: f.icon,
+    isPinned: f.is_pinned ?? false,
+    parentId: f.parent_id ?? null,
+    sortOrder: f.position ?? 0,
+  }));
+  const isWorkspace = !boardEditorOverride && (document.projectType === 'exercise' || document.projectType === 'session');
+  // Phones (also lying down, where the strip would leave a sliver of pitch) and
+  // the workspaces keep the full library.
+  const showLibraryStrip = projectsDrawerOpen && !libraryExpanded && !isWorkspace && breakpoint !== 'sm' && tallEnough;
+
+  // Escape closes the strip once nothing else wants the key: a selection, a menu,
+  // a dialog or a text field come first.
+  useEffect(() => {
+    if (!showLibraryStrip) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || useBoardStore.getState().selectedIds.length > 0) return;
+      if (window.document.querySelector('[role="dialog"], [role="menu"]')) return;
+      if ((event.target as HTMLElement).closest?.('input, textarea, select')) return;
+      setProjectsDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [showLibraryStrip, setProjectsDrawerOpen]);
+
   return (
     <>
       {(document.projectType ?? 'graphic') === 'exercise' && !boardEditorOverride ? (
@@ -616,17 +693,8 @@ export function AppShell() {
           saveStatus={projectSaveStatus}
           onOpenProjects={handleOpenProjectsDrawer}
           onBackToBoard={() => void handleOpenDrawingBoard()}
-          onOpenSettings={() => {
-            setSettingsInitialTab('preferences');
-            setSettingsModalOpen(true);
-          }}
-          onOpenAccount={() => {
-            if (!authIsAuthenticated) setAuthModalOpen(true);
-            else {
-              setSettingsInitialTab('profile');
-              setSettingsModalOpen(true);
-            }
-          }}
+          onOpenAccount={() => openSettings()}
+          avatarUrl={authUser?.avatar_url}
           onRename={handleRenameProject}
           userInitials={workspaceUserInitials}
           onUpdate={(exerciseDetails, description) => {
@@ -644,17 +712,8 @@ export function AppShell() {
           saveStatus={projectSaveStatus}
           onOpenProjects={handleOpenProjectsDrawer}
           onBackToBoard={() => void handleOpenDrawingBoard()}
-          onOpenSettings={() => {
-            setSettingsInitialTab('preferences');
-            setSettingsModalOpen(true);
-          }}
-          onOpenAccount={() => {
-            if (!authIsAuthenticated) setAuthModalOpen(true);
-            else {
-              setSettingsInitialTab('profile');
-              setSettingsModalOpen(true);
-            }
-          }}
+          onOpenAccount={() => openSettings()}
+          avatarUrl={authUser?.avatar_url}
           onRename={handleRenameProject}
           userInitials={workspaceUserInitials}
           onUpdate={(sessionPlanDetails, description) => {
@@ -669,6 +728,30 @@ export function AppShell() {
         coaching={{ project: activeProject, projects: projectItems, update: projectsController.updateCurrentProjectMetadata }}
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
+        library={showLibraryStrip ? (
+          <ProjectLibraryStrip
+            initialFilter={libraryFilter}
+            projects={projectItems.map((item) => item.id === cloudProjectId ? { ...item, name: document.name } : item)}
+            folders={folderItems}
+            currentProjectId={cloudProjectId}
+            isAuthenticated={authIsAuthenticated}
+            isLoading={projectsController.isLoading}
+            onClose={() => setProjectsDrawerOpen(false)}
+            onExpand={() => setLibraryExpanded(true)}
+            onSelectProject={(id) => void handleStripSelect(id)}
+            onCreateProject={(type, sourceGraphicProjectId) => void handleCreateProject(type, sourceGraphicProjectId)}
+            onRenameProject={(id, name) => void handleRenameProjectById(id, name)}
+            onDeleteProject={(id) => void handleDeleteProject(id)}
+            onDuplicateProject={(id) => void handleDuplicateProject(id)}
+            onToggleFavorite={(id) => void handleToggleFavorite(id)}
+            onMoveToFolder={(id, folderId) => void handleMoveToFolder(id, folderId)}
+            onCreateFolder={() => {
+              setCreateFolderParentId(null);
+              setCreateFolderModalOpen(true);
+            }}
+            onSignIn={() => setAuthModalOpen(true)}
+          />
+        ) : undefined}
         onOpenAuthModal={() => setAuthModalOpen(true)}
         // Not settings or the library: the tour opens those itself.
         tutorialModalOpen={
@@ -676,10 +759,8 @@ export function AppShell() {
           || billingController.pricingModalOpen || billingController.upgradeSuccessModalOpen
         }
         startedFromContentImport={startedFromContentImport || importedDrill}
-        onOpenSettingsModal={(tab) => {
-          setSettingsInitialTab(tab);
-          setSettingsModalOpen(true);
-        }}
+        settingsOpen={settingsModalOpen}
+        onOpenSettingsModal={openSettings}
         onCloseSettingsModal={() => setSettingsModalOpen(false)}
         onOpenPricingModal={() => billingController.openPricingModal()}
         onOpenLimitModal={(type, current, max) => {
@@ -705,8 +786,7 @@ export function AppShell() {
               setLineupEditSession(null);
               showToast(t('settings.lineupChangesSaved', { name: lineupEditSession.name }));
               if (shouldReturnToSettings) {
-                setSettingsInitialTab('squad');
-                setSettingsModalOpen(true);
+                openSettings('squad');
               }
             } else {
               showToast(t('settings.lineupNeedsPlayers'));
@@ -727,8 +807,7 @@ export function AppShell() {
             setLineupEditSession(null);
             showToast(t('settings.lineupEditCancelled'));
             if (shouldReturnToSettings) {
-              setSettingsInitialTab('squad');
-              setSettingsModalOpen(true);
+              openSettings('squad');
             }
           },
         } : undefined}
@@ -832,19 +911,11 @@ export function AppShell() {
         onOpenPricingModal={() => billingController.openPricingModal()}
 
         // Projects Drawer
-        projectsDrawerOpen={projectsDrawerOpen}
+        projectsDrawerOpen={projectsDrawerOpen && !showLibraryStrip}
         libraryFilter={libraryFilter}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         projectItems={projectItems}
-        projectsFolders={projectsController.folders.map(f => ({
-          id: f.id,
-          name: f.name,
-          color: f.color,
-          icon: f.icon,
-          isPinned: f.is_pinned ?? false,
-          parentId: f.parent_id ?? null,
-          sortOrder: f.position ?? 0,
-        }))}
+        projectsFolders={folderItems}
         currentProjectId={cloudProjectId}
         projectsIsLoading={projectsController.isLoading}
         onSelectProject={handleSelectProject}
@@ -890,6 +961,21 @@ export function AppShell() {
         // Settings Modal
         settingsModalOpen={settingsModalOpen}
         settingsInitialTab={settingsInitialTab}
+        settingsRequestId={settingsRequestId}
+        onSettingsSignIn={() => {
+          setSettingsModalOpen(false);
+          setAuthModalOpen(true);
+        }}
+        onSettingsLogout={() => {
+          setSettingsModalOpen(false);
+          void useAuthStore.getState().signOut();
+        }}
+        onRestartTutorial={() => {
+          setSettingsModalOpen(false);
+          useUIStore.getState().replayTutorial();
+        }}
+        onSettingsDevLogin={import.meta.env.DEV ? devLogin : undefined}
+        onClearDevData={import.meta.env.DEV ? () => useAuthStore.getState().devClearData() : undefined}
         appVersion={appPkg.version}
         onCloseSettingsModal={() => setSettingsModalOpen(false)}
         onUpdateProfile={settingsController.updateProfile}
@@ -999,8 +1085,7 @@ export function AppShell() {
         onSaveTeamName={handleSaveTeamName}
         onOpenTeamPanel={() => {
           setClubWelcomeModalOpen(false);
-          setSettingsModalOpen(true);
-          setSettingsInitialTab('club');
+          openSettings('club');
         }}
         currentTeamName={document.name}
       />
