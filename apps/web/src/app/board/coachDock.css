@@ -175,3 +175,56 @@
 @media (min-width: 1024px) and (max-width: 1120px) and (pointer: fine) {
   .coach-bottom .coach-zoom output { display: none; }
 }
+
+/* The progress of the playback, along the lower edge of the steps group. */
+.coach-group:has(.coach-progress) { position: relative; }
+.coach-progress { position: absolute; left: 14px; right: 14px; bottom: 1px; height: 3px; overflow: hidden; border-radius: 99px; pointer-events: none; }
+.coach-progress > span { display: block; height: 100%; background: #75efd0; transform: scaleX(0); transform-origin: left; }
+.coach-group .coach-steps button[data-drop] { box-shadow: inset 0 0 0 2px #75efd0; }
+/* Under the board in the editor: the same groups, on the page instead of over the pitch. */
+.coach-bottom.docked { position: relative; inset: auto; padding: 6px 12px; min-height: 70px; align-content: center; }
+.coach-bottom.docked > .coach-above { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 4px); }
+.coach-bottom.docked .coach-group { box-shadow: 0 2px 10px #02061730; }
+.coach-zoom .coach-tools { display: flex; align-items: center; gap: 2px; }
+.coach-zoom .coach-tools button { min-width: 32px; min-height: 40px; padding: 0 6px; font-size: 14px; }
+@media (pointer: coarse) { .coach-zoom .coach-tools button { min-width: 44px; min-height: 44px; } }
+/* Under the board everything stands in one row from a laptop up, so the groups are tighter. */
+.coach-bottom.docked { gap: 6px; }
+.coach-bottom.docked .coach-group { gap: 2px; padding: 4px; }
+.coach-bottom.docked .coach-group button:not(.coach-neighbor) { min-width: 44px; padding: 0 7px; }
+.coach-bottom.docked .coach-group .coach-tile { min-width: 46px; padding: 0 4px; }
+.coach-bottom.docked .coach-group:has(.coach-steps) { min-width: min(100%, 360px); }
+.coach-bottom.docked .coach-zoom .coach-tools button { min-width: 32px; padding: 0 5px; }
+@media (pointer: coarse) { .coach-bottom.docked .coach-zoom .coach-tools button { min-width: 44px; } }
+.coach-bottom.docked .coach-help { display: none; }
+/* Focus on a laptop: the same tightness, so the numbered moves keep their room. */
+@media (min-width: 1024px) and (max-width: 1500px) and (pointer: fine) {
+  .coach-bottom { gap: 6px; padding-inline: 6px; }
+  .coach-bottom .coach-group { gap: 2px; padding: 4px; }
+  .coach-bottom .coach-group button:not(.coach-neighbor) { padding-inline: 7px; }
+  .coach-bottom .coach-moves button { gap: 4px; }
+  .coach-bottom .coach-group .coach-tile { min-width: 46px; padding-inline: 3px; }
+}
+@media (min-width: 1100px) and (max-width: 1320px) { .coach-bottom.docked .coach-steps { max-width: 188px; } }
+/* The bar under the board is as low as it can be: every pixel is pitch. */
+.coach-bottom.docked { padding-block: 2px; min-height: 52px; }
+.coach-bottom.docked .coach-group { min-height: 48px; padding-block: 2px; border-radius: 16px; }
+.coach-bottom.docked .coach-group button { min-height: 42px; }
+.coach-bottom.docked .coach-zoom .coach-tools button { min-height: 36px; }
+@media (pointer: coarse) { .coach-bottom.docked .coach-group button, .coach-bottom.docked .coach-zoom .coach-tools button { min-height: 44px; } }
+/* A lying iPad with the longest labels: still one row in Focus, with the step menu. */
+@media (min-width: 1100px) and (max-width: 1320px) {
+  .coach-bottom .coach-group button:not(.coach-neighbor) { padding-inline: 5px; }
+  .coach-bottom .coach-moves button { gap: 3px; }
+}
+/* The narrowest split view. */
+@media (max-width: 360px) {
+  .coach-bottom .coach-group { gap: 2px; padding-inline: 3px; }
+  .coach-bottom .coach-group button { min-width: 44px; padding-inline: 4px; }
+}
+@media (min-width: 1100px) and (max-width: 1170px) {
+  .coach-bottom { gap: 3px; }
+  .coach-bottom .coach-group { gap: 1px; padding-inline: 2px; }
+  .coach-bottom .coach-group button:not(.coach-neighbor) { min-width: 44px; padding-inline: 3px; }
+  .coach-bottom .coach-group .coach-tile { min-width: 44px; padding-inline: 1px; }
+}
