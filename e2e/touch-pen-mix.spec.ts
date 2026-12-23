@@ -36,6 +36,7 @@ async function openInk(page: Page) {
   // Two quick taps on empty pitch open the field menu; "Rysuj" opens touch ink.
   await page.touchscreen.tap(x, y);
   await page.touchscreen.tap(x, y);
+  await page.getByTestId("touch-field-more").tap();
   await page.getByTestId("touch-ink-start").tap({ timeout: 3000 });
   const ink = page.getByTestId("touch-ink");
   await expect(ink).toBeVisible();
@@ -152,9 +153,9 @@ test("long pen stroke keeps its endpoints across undo, redo and reload", async (
       Math.min((canvas.width - 16) / 1130, (canvas.height - 16) / 760),
     );
   expect((stroke.points[100] - stroke.points[0]) * scale).toBeCloseTo(200, 0);
-  await page.getByRole("button", { name: "Cofnij", exact: true }).tap();
+  await page.getByTestId("board-viewport").getByRole("button", { name: "Cofnij", exact: true }).tap();
   await expect(board).toHaveAttribute("data-element-count", "0");
-  await page.getByRole("button", { name: "Ponów", exact: true }).tap();
+  await page.getByTestId("board-viewport").getByRole("button", { name: "Ponów", exact: true }).tap();
   await expect(board).toHaveAttribute("data-element-count", "1");
   await expectSavedAfterEdit(page);
   await page.reload();

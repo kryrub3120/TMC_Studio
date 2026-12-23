@@ -436,6 +436,8 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
   const handleClick = useCallback(
     (e: Konva.KonvaEventObject<MouseEvent>) => {
       e.cancelBubble = true;
+      // A right click only opens the wheel; it must not narrow a chosen group to one.
+      if (e.evt?.button === 2) return;
       onSelect(arrow.id, e.evt.shiftKey || e.evt.metaKey || e.evt.ctrlKey);
     },
     [arrow.id, onSelect]

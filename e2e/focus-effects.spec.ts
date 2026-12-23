@@ -20,10 +20,10 @@ async function team(page: Page, user: string) {
   await useCloudUser(page, user);
   await openBoard(page);
   await clearBoard(page);
-  if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
-  await page.getByTestId('focus-open').tap();
-  await page.getByTestId('focus-formations').tap();
+  if (await page.getByTestId('touch-exit-focus').isHidden()) await page.keyboard.press('f');
+  await page.getByTestId('focus-open-formations').tap();
   await page.getByTestId('focus-formation-4-3-3').tap();
+  await page.getByTestId('strip-close').tap();
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '11');
   await expect.poll(async () => (await steps(page, user))[0].elements.length, { timeout: 15_000 }).toBe(11);
   const players = (await steps(page, user))[0].elements;
@@ -94,16 +94,19 @@ test('saves a picture of the step, flat or in 2.5D', async ({ page }) => {
   await expect(page.getByTestId('show-flat')).toHaveAttribute('aria-pressed', 'true');
   const save = async () => {
     const file = page.waitForEvent('download', { timeout: 30_000 });
-    await page.getByTestId('show-picture').tap();
+    await page.getByTestId('show-do-save').tap();
     const picture = await file;
     expect(picture.suggestedFilename()).toMatch(/\.png$/);
     const chunks: Buffer[] = [];
     for await (const chunk of await picture.createReadStream()) chunks.push(chunk as Buffer);
     return Buffer.concat(chunks);
   };
+  await expect(page.getByTestId('show-format-image')).toHaveAttribute('aria-pressed', 'true');
   const flat = await save();
   expect([flat.readUInt32BE(16), flat.readUInt32BE(20)]).toEqual([1920, 1080]);
+  await page.getByTestId('show-sheet-close').tap();
   await page.getByTestId('show-flat').tap();
+  await page.getByTestId('show-save').tap();
   await nextFrame(page);
   expect((await save()).equals(flat)).toBe(false);
   await expect(page.getByRole('alert')).toHaveCount(0);
@@ -111,13 +114,13 @@ test('saves a picture of the step, flat or in 2.5D', async ({ page }) => {
 
 test.describe('on a computer', () => {
   test.use({ hasTouch: false, viewport: { width: 1440, height: 900 } });
-  test('the effects open from the bottom bar and work with a mouse', async ({ page }) => {
+  test('the effects stand in the bottom bar and work with a mouse', async ({ page }) => {
     const user = 'dev-e2e-effects-mouse';
     await useCloudUser(page, user);
     await openBoard(page);
     await clearBoard(page);
-    await expect(page.getByTestId('focus-effects')).toHaveCount(0);
-    await page.getByTestId('open-effects').click();
+    // The effects stand in the bar of the editor, the same as in Focus.
+    await expect(page.getByTestId('focus-effects')).toBeVisible();
     await page.getByTestId('motion-area').click();
     await page.getByTestId('motion-text').click();
     await page.getByTestId('bubble-note').click();
@@ -126,7 +129,5 @@ test.describe('on a computer', () => {
     await expect(boardViewport(page)).toHaveAttribute('data-element-count', '2');
     await expect.poll(async () => (await steps(page, user))[0].elements.map((e) => e.bubble ?? e.spotlight), { timeout: 15_000 })
       .toEqual([true, 'note']);
-    await page.getByTestId('open-effects').click();
-    await expect(page.getByTestId('focus-effects')).toHaveCount(0);
   });
 });

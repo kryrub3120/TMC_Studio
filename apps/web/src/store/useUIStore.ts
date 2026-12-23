@@ -8,7 +8,7 @@ import { trackSaveStatus } from '../lib/saveMonitoring';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { translate as t } from '@tmc/ui';
-import type { ArrowType, ArrowDefaults, ZoneDefaults, BallDefaults, TextDefaults, EquipmentDefaults, EquipmentType, CoachingProfile } from '@tmc/core';
+import type { ArrowType, ArrowDefaults, ZoneDefaults, BallDefaults, TextDefaults, EquipmentDefaults, EquipmentType, CoachingProfile, Team } from '@tmc/core';
 import { DEFAULT_ARROW_DEFAULTS, DEFAULT_ZONE_DEFAULTS, DEFAULT_BALL_DEFAULTS, DEFAULT_TEXT_DEFAULTS, DEFAULT_EQUIPMENT_DEFAULTS, DEFAULT_COACHING_PROFILE } from '@tmc/core';
 import { updatePreferences, isSupabaseEnabled } from '../lib/supabase';
 
@@ -88,6 +88,11 @@ export const INSPECTOR_MIN_WIDTH = 220;
 export const INSPECTOR_MAX_WIDTH = 480;
 
 /** Viewport breakpoint type */
+/** Strips that share the bottom of the editor. One is open at a time. */
+export type BottomStrip = 'library' | 'squad' | 'forms' | 'exercise' | 'session' | 'view' | 'shortcuts';
+
+const closeShortcuts = (strip: BottomStrip | null) => (strip === 'shortcuts' ? null : strip);
+
 export type Breakpoint = 'sm' | 'md' | 'lg' | 'xl';
 
 /** Get breakpoint from viewport width */
@@ -114,8 +119,6 @@ interface UIState {
   // Visibility toggles
   inspectorOpen: boolean;
   /** A8: controlled tab for the inspector — can be switched externally (e.g. double-click element) */
-  inspectorActiveTab: 'props' | 'layers';
-  cheatSheetVisible: boolean;
   commandPaletteOpen: boolean;
   gridVisible: boolean;
   snapEnabled: boolean;
@@ -136,7 +139,7 @@ interface UIState {
   bottomBarCollapsed: boolean;
   inspectorWidth: number;
   
-  // Layer visibility (for Layers tab)
+  // Layer visibility (for the Widok strip)
   layerVisibility: LayerVisibility;
   
   // Active tool (null = select mode)
@@ -167,7 +170,6 @@ interface UIState {
   projectSaveStatus: ProjectSaveStatus;
   
   // Help sidebar (Sprint E)
-  helpSidebarOpen: boolean;
   
   // Tutorial (Sprint F)
   tutorialCompleted: boolean;
@@ -182,6 +184,10 @@ interface UIState {
   
   // Squad Bench visibility (persisted user preference, not document state)
   squadBenchVisible: boolean;
+
+  // The one strip that takes the bottom bar's place (not persisted)
+  bottomStrip: BottomStrip | null;
+  squadStripTeam: Team;
 
   // Club identity and reusable staff, available to every signed-in coach.
   coachingProfile: CoachingProfile;
@@ -201,7 +207,6 @@ interface UIState {
   // Actions - Visibility
   toggleInspector: () => void;
   setInspectorOpen: (open: boolean) => void;
-  setInspectorActiveTab: (tab: 'props' | 'layers') => void;
   toggleCheatSheet: () => void;
   setCheatSheetVisible: (visible: boolean) => void;
   setHasSeenShortcutsHint: (seen: boolean) => void;
@@ -271,8 +276,6 @@ interface UIState {
   setProjectSaveStatus: (status: ProjectSaveStatus) => void;
   
   // Actions - Help sidebar (Sprint E)
-  setHelpSidebarOpen: (open: boolean) => void;
-  toggleHelpSidebar: () => void;
   
   // Actions - Tutorial (Sprint F)
   setTutorialCompleted: (completed: boolean) => void;
@@ -287,6 +290,8 @@ interface UIState {
   toggleSquadBenchVisible: () => void;
   setSquadBenchVisible: (visible: boolean) => void;
   setCoachingProfile: (profile: CoachingProfile) => void;
+  setBottomStrip: (strip: BottomStrip | null) => void;
+  setSquadStripTeam: (team: Team) => void;
   
   // Breakpoint
   breakpoint: Breakpoint;
@@ -306,11 +311,9 @@ const generateToastId = () => `toast-${++toastIdCounter}`;
 /** Apply theme to document */
 const applyThemeToDocument = (theme: Theme) => {
   if (typeof document !== 'undefined') {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    const html = document.documentElement;
+    // Print view stays light, also when the account's theme arrives late.
+    html.classList.toggle('dark', theme === 'dark' && !html.classList.contains('print-view'));
   }
 };
 
@@ -412,8 +415,6 @@ export const useUIStore = create<UIState>()(
       ).matches,
       isPrintMode: false, // Print mode is UI-only, not persisted
       inspectorOpen: getInitialInspectorState(),
-      inspectorActiveTab: 'props',
-      cheatSheetVisible: false, // Never auto-open (Hard Rule A)
       commandPaletteOpen: false,
       gridVisible: false,
       snapEnabled: true,
@@ -450,13 +451,14 @@ export const useUIStore = create<UIState>()(
       isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
       lastSaveFailureAt: null,
       projectSaveStatus: 'saved',
-      helpSidebarOpen: false,
       tutorialCompleted: false,
       showTutorial: false,
       tutorialForceVisible: false,
       clubWelcomeSeen: false,
       shortcutOverrides: {},
       squadBenchVisible: false,
+      bottomStrip: null,
+      squadStripTeam: 'home',
       coachingProfile: DEFAULT_COACHING_PROFILE,
       breakpoint: typeof window !== 'undefined' ? getBreakpoint(window.innerWidth) : 'xl',
 
@@ -495,7 +497,7 @@ export const useUIStore = create<UIState>()(
         const newFocusMode = !get().focusMode;
         // When entering focus mode, hide cheat sheet
         if (newFocusMode) {
-          set({ focusMode: true, cheatSheetVisible: false });
+          set({ focusMode: true, bottomStrip: closeShortcuts(get().bottomStrip) });
         } else {
           set({ focusMode: false });
         }
@@ -503,7 +505,7 @@ export const useUIStore = create<UIState>()(
       
       setFocusMode: (enabled) => {
         if (enabled) {
-          set({ focusMode: true, cheatSheetVisible: false });
+          set({ focusMode: true, bottomStrip: closeShortcuts(get().bottomStrip) });
         } else {
           set({ focusMode: false });
         }
@@ -517,10 +519,10 @@ export const useUIStore = create<UIState>()(
       // Visibility actions
       toggleInspector: () => set((s) => ({ inspectorOpen: !s.inspectorOpen })),
       setInspectorOpen: (open) => set({ inspectorOpen: open }),
-      setInspectorActiveTab: (tab) => set({ inspectorActiveTab: tab }),
       
-      toggleCheatSheet: () => set((s) => ({ cheatSheetVisible: !s.cheatSheetVisible })),
-      setCheatSheetVisible: (visible) => set({ cheatSheetVisible: visible }),
+      // The shortcut list is one of the bottom strips, so opening it closes the others.
+      toggleCheatSheet: () => set((s) => ({ bottomStrip: s.bottomStrip === 'shortcuts' ? null : 'shortcuts' })),
+      setCheatSheetVisible: (visible) => set((s) => ({ bottomStrip: visible ? 'shortcuts' : closeShortcuts(s.bottomStrip) })),
       setHasSeenShortcutsHint: (seen) => set({ hasSeenShortcutsHint: seen }),
       
       openCommandPalette: () => set({ commandPaletteOpen: true }),
@@ -760,6 +762,8 @@ export const useUIStore = create<UIState>()(
         set({ squadBenchVisible: visible });
         queueSync({ squadBenchVisible: visible });
       },
+      setBottomStrip: (bottomStrip) => set({ bottomStrip }),
+      setSquadStripTeam: (squadStripTeam) => set({ squadStripTeam }),
       setCoachingProfile: (profile) => {
         set({ coachingProfile: profile });
         queueSync({ coachingProfile: profile });
@@ -785,8 +789,6 @@ export const useUIStore = create<UIState>()(
       },
       
       // Help sidebar actions (Sprint E)
-      setHelpSidebarOpen: (open) => set({ helpSidebarOpen: open }),
-      toggleHelpSidebar: () => set((s) => ({ helpSidebarOpen: !s.helpSidebarOpen })),
       
       // Tutorial actions (Sprint F)
       setTutorialCompleted: (completed) => set({ tutorialCompleted: completed }),
@@ -801,7 +803,7 @@ export const useUIStore = create<UIState>()(
         theme: state.theme,
         themeMode: state.themeMode,
         focusMode: state.focusMode,
-        // cheatSheetVisible: NOT persisted (Hard Rule A)
+        // bottomStrip: NOT persisted, so no strip ever opens by itself (Hard Rule A)
         hasSeenShortcutsHint: state.hasSeenShortcutsHint,
         gridVisible: state.gridVisible,
         snapEnabled: state.snapEnabled,

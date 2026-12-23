@@ -93,7 +93,7 @@ for (const viewport of [
     expect(toolsBox.x + toolsBox.width).toBeLessThanOrEqual(viewport.width);
     await expectNoHorizontalScroll(page, viewport.width);
 
-    await tools.getByRole("button", { name: "Piłka", exact: true }).tap();
+    await tools.getByRole("menuitem", { name: "Piłka", exact: true }).tap();
     await expect(board).toHaveAttribute(
       "data-element-count",
       String(before + 1),

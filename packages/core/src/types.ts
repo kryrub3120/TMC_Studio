@@ -729,6 +729,8 @@ export interface CoachingPositionGroup {
 export interface SessionDefaults {
   /** Number of days from today used for a newly created session. */
   dateOffsetDays: number;
+  /** "Auto" date (see sessionDate.ts). Missing on older profiles. */
+  dateAuto?: boolean;
   /** Supports the {date} placeholder. Empty means the localized default. */
   nameTemplate: string;
   venue: string;

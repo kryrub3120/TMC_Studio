@@ -50,7 +50,7 @@ test('one step in 2.5D is a picture, shown with the whole pitch', async ({ page 
   const show = page.getByTestId('show');
   await expect(show).toHaveAttribute('data-state', 'paused');
   await expect(page.getByTestId('show-play')).toHaveCount(0);
-  await expect(page.getByTestId('show-picture')).toBeVisible();
+  await expect(page.getByTestId('show-save')).toHaveText('Save picture');
   // Two full teams fill the pitch, so there is nothing to come closer to.
   await expect(page.getByTestId('show-closeup')).toHaveCount(0);
   await page.getByTestId('show-canvas').click();
@@ -68,4 +68,19 @@ test.describe('phone', () => {
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(390);
   });
+});
+
+test('print view has light bars and gives the dark theme back', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await openBoard(page);
+  const html = page.locator('html');
+  await expect(html).toHaveClass(/dark/);
+  await page.keyboard.press('w');
+  await expect(html).not.toHaveClass(/dark/);
+  await expect(page.getByTestId('board-rail')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await page.keyboard.press('f');
+  await expect(page.locator('.coach-pill').first()).toHaveCSS('color', 'rgb(11, 18, 32)');
+  await page.keyboard.press('f');
+  await page.keyboard.press('w');
+  await expect(html).toHaveClass(/dark/);
 });

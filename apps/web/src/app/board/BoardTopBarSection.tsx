@@ -29,10 +29,13 @@ export interface BoardTopBarSectionProps {
   
   // Handlers
   onExport: (format: ExportFormat) => void;
+  onShare?: () => void;
   onToggleFocus: () => void;
   onToggleTheme: () => void;
   onOpenPalette: () => void;
   onOpenHelp: () => void;
+  onToggleShortcuts?: () => void;
+  shortcutsOpen?: boolean;
   onSelectArrowTool?: (type: ArrowType) => void;
   onSelectZoneTool?: (shape: ZoneShape) => void;
   onAddEquipment?: (type: EquipmentType, variant?: EquipmentVariant) => void;
@@ -46,13 +49,9 @@ export interface BoardTopBarSectionProps {
   onNewAnimation?: () => void;
   onToggleInspector: () => void;
   onOpenAccount: () => void;
-  onUpgrade: () => void;
-  onLogout?: () => void;
-  onOpenSettings: () => void;
-  /** DEV-ONLY: see useAuthStore.devLogin */
-  onDevLogin?: (tier: 'guest' | 'free' | 'pro' | 'team') => void;
-  /** DEV-ONLY: see useAuthStore.devClearData */
-  onClearDevData?: () => void;
+  onSignIn: () => void;
+  avatarUrl?: string;
+  accountOpen?: boolean;
 }
 
 export function BoardTopBarSection(props: BoardTopBarSectionProps) {
@@ -73,6 +72,8 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
     onToggleTheme,
     onOpenPalette,
     onOpenHelp,
+    onToggleShortcuts,
+    shortcutsOpen,
     onSelectArrowTool,
     onSelectZoneTool,
     onAddEquipment,
@@ -86,11 +87,9 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
     onNewAnimation,
     onToggleInspector,
     onOpenAccount,
-    onUpgrade,
-    onLogout,
-    onOpenSettings,
-    onDevLogin,
-    onClearDevData,
+    onSignIn,
+    avatarUrl,
+    accountOpen,
   } = props;
 
   if (focusMode) return null;
@@ -111,10 +110,13 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
       tutorialMenu={tutorialMenu}
       isOnline={isOnline}
       onExport={onExport}
+      onShare={props.onShare}
       onToggleFocus={onToggleFocus}
       onToggleTheme={onToggleTheme}
       onOpenPalette={onOpenPalette}
       onOpenHelp={onOpenHelp}
+      onToggleShortcuts={onToggleShortcuts}
+      shortcutsOpen={shortcutsOpen}
       onSelectArrowTool={onSelectArrowTool}
       onSelectZoneTool={onSelectZoneTool}
       onAddEquipment={onAddEquipment}
@@ -128,12 +130,9 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
       onNewAnimation={onNewAnimation}
       onToggleInspector={onToggleInspector}
       onOpenAccount={onOpenAccount}
-      onUpgrade={onUpgrade}
-      onLogout={onLogout}
-      onOpenSettings={onOpenSettings}
-      onOpenSquadSettingsFromAccount={onOpenSquadSettings}
-      onDevLogin={onDevLogin}
-      onClearDevData={onClearDevData}
+      onSignIn={onSignIn}
+      avatarUrl={avatarUrl}
+      accountOpen={accountOpen}
     />
   );
 }
