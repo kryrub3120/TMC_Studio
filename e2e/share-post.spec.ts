@@ -90,3 +90,20 @@ test('a player name stays out of the post unless asked for', async ({ page }) =>
   // The preview is what will be posted, so it changes with the box.
   await expect.poll(async () => (await canvas.screenshot({ path: 'test-results/names-shown.png' })).equals(without)).toBe(false);
 });
+
+for (const width of [360, 700]) {
+  test(`the buttons of the show are not under the seek bar at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await useCloudUser(page, `dev-e2e-share-bar-${width}`, 'free');
+    await board(page);
+    await page.keyboard.press('n');
+    await page.getByTestId('topbar-share').or(page.getByTestId('bar-share')).filter({ visible: true }).click();
+    await page.getByTestId('show-sheet-close').click();
+    await page.getByTestId('show-canvas').click();
+    const seek = (await page.getByTestId('show-seek').boundingBox())!;
+    for (const name of ['show-share', 'show-save', 'show-close']) {
+      const button = (await page.getByTestId(name).boundingBox())!;
+      expect(button.y + button.height, name).toBeLessThanOrEqual(seek.y);
+    }
+  });
+}

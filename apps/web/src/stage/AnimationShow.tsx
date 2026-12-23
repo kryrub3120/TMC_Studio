@@ -490,6 +490,20 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   const playing = state === 'playing';
 
+  // The buttons wrap to as many rows as they need; the seek bar stays under them.
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = bar.current;
+    if (!node) return;
+    const measure = () => {
+      if (node.offsetHeight) dialog.current?.style.setProperty('--show-bar', `${node.offsetHeight}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   // The canvas ends where the strip begins.
   useEffect(() => {
     const node = dialog.current;
@@ -528,7 +542,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     <div className="tmc-show" role="dialog" tabIndex={-1} ref={dialog} aria-modal="true" aria-label={t('show.label')} data-testid="show" data-state={state} data-sheet={sheet === 'none' ? undefined : sheet}
       data-touch-layer="" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
       <canvas ref={canvas} data-testid="show-canvas" onClick={toggle} />
-      <div className="tmc-show-bar">
+      <div className="tmc-show-bar" ref={bar}>
         <div>
           {!single && (
             <button type="button" className="tmc-show-main" data-testid="show-play" onClick={toggle} disabled={state === 'loading'}>
