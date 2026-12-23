@@ -96,6 +96,8 @@ function GoogleAuthStatus({ title, description }: { title: string; description: 
 }
 
 /** Global app shell - orchestrates auth, billing, projects, settings */
+const STRIP_MIN_HEIGHT = '(min-height: 500px)';
+
 export function AppShell() {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -113,6 +115,13 @@ export function AppShell() {
   // "All projects" in the strip opens the full library over the board.
   const [libraryExpanded, setLibraryExpanded] = useState(false);
   const breakpoint = useUIStore((s) => s.breakpoint);
+  const [tallEnough, setTallEnough] = useState(() => window.matchMedia(STRIP_MIN_HEIGHT).matches);
+  useEffect(() => {
+    const query = window.matchMedia(STRIP_MIN_HEIGHT);
+    const update = () => setTallEnough(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
   const [createFolderModalOpen, setCreateFolderModalOpen] = useState(false);
   const [createFolderParentId, setCreateFolderParentId] = useState<string | null>(null);
   const [folderOptionsModalOpen, setFolderOptionsModalOpen] = useState(false);
@@ -636,8 +645,23 @@ export function AppShell() {
     sortOrder: f.position ?? 0,
   }));
   const isWorkspace = !boardEditorOverride && (document.projectType === 'exercise' || document.projectType === 'session');
-  // Phones and the workspaces keep the full library.
-  const showLibraryStrip = projectsDrawerOpen && !libraryExpanded && !isWorkspace && breakpoint !== 'sm';
+  // Phones (also lying down, where the strip would leave a sliver of pitch) and
+  // the workspaces keep the full library.
+  const showLibraryStrip = projectsDrawerOpen && !libraryExpanded && !isWorkspace && breakpoint !== 'sm' && tallEnough;
+
+  // Escape closes the strip once nothing else wants the key: a selection, a menu,
+  // a dialog or a text field come first.
+  useEffect(() => {
+    if (!showLibraryStrip) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || useBoardStore.getState().selectedIds.length > 0) return;
+      if (window.document.querySelector('[role="dialog"], [role="menu"]')) return;
+      if ((event.target as HTMLElement).closest?.('input, textarea, select')) return;
+      setProjectsDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [showLibraryStrip]);
 
   return (
     <>
