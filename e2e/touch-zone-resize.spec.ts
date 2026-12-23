@@ -65,8 +65,6 @@ for (const { shape, label } of zones) {
     const user = `dev-e2e-zone-${shape}`;
     await useCloudUser(page, user);
     await openBoard(page);
-    // The whole width for the pitch: the corner targets shrink with it.
-    await page.getByTestId("panel-close").click();
     const board = boardViewport(page);
     await expect(board).not.toHaveAttribute("data-pan-x", "0.00");
     await clearBoard(page);

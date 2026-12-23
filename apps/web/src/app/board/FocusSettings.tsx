@@ -87,7 +87,6 @@ export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveSt
     ui.pause();
     setQuick(false);
     close();
-    board.clearSelection();
     usePlaybackStore.getState().setShowOpen(true, true);
   }
 
@@ -101,7 +100,7 @@ export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveSt
       <div className="coach-pill coach-top fixed left-[68px] top-3 flex items-center px-1" data-testid="focus-settings">
         {(['pitch', 'motion'] as const).map(item => item === 'motion' && !QUICK_ANIMATION_ENABLED ? null : (
           <button type="button" className="h-11 min-w-11 rounded-full px-3 active:bg-white/20"
-            data-testid={'focus-' + item + '-settings'} key={item}
+            data-testid={'focus-' + item + '-settings'} key={item} title={t(`focusSettings.${item}`)}
             aria-label={t(`focusSettings.${item}`)}
             aria-expanded={item === 'pitch' ? quick : undefined}
             onClick={() => {
@@ -115,18 +114,18 @@ export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveSt
                 <circle cx="12" cy="12" r="3" /><path d="M12 4v16M1 9h4v6H1M23 9h-4v6h4" /></>
                 : <path d="M2 5h4m4 0h12M2 12h12m4 0h4M2 19h6m4 0h10M6 2h4v6H6zM14 9h4v6h-4zM8 16h4v6H8z" />}
             </svg>
-            <span className="ml-2 hidden sm:inline">{t(`focusSettings.${item}`)}</span>
+            <span className="coach-setting-label ml-2 hidden sm:inline">{t(`focusSettings.${item}`)}</span>
           </button>
         ))}
         {QUICK_ANIMATION_ENABLED && onNewAnimation && (
-          <button type="button" className="h-11 min-w-11 rounded-full px-3 active:bg-white/20" data-testid="focus-new-animation"
+          <button type="button" className="h-11 min-w-11 rounded-full px-3 active:bg-white/20" data-testid="focus-new-animation" title={t('projects.newAnimation')}
             aria-label={t('projects.newAnimation')}
             onClick={() => { ui.pause(); setQuick(false); onNewAnimation(); }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"
               strokeLinecap="round" aria-hidden="true" className="inline">
               <rect x="3" y="3" width="18" height="18" rx="5" /><path d="M12 8v8M8 12h8" />
             </svg>
-            <span className="ml-2 hidden md:inline">{t('projects.newAnimation')}</span>
+            <span className="coach-new-label ml-2 hidden md:inline">{t('projects.newAnimation')}</span>
           </button>
         )}
         {QUICK_ANIMATION_ENABLED && (

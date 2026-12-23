@@ -87,9 +87,7 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
     await expect(page).toHaveURL(/\/board$/);
     await expect(page.getByLabel("Liczba zawodników")).toHaveValue("4v2 (zawodnicy: 6)");
     await expect(page.getByRole("heading", { name: "Stwórz kompletne ćwiczenie" })).toHaveCount(0);
-    // The drawing stands next to the text.
-    await expect(page.getByTestId("exercise-workspace")).toBeVisible();
-    await expect(page.getByTestId("board-viewport")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Rysuj na tablicy" })).toHaveCount(1);
     await expect(page.getByLabel("Kategoria / faza")).toHaveValue("Pozycyjne");
     await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");
     await expect(page.getByLabel("Treść ćwiczenia")).toHaveValue(/Czterech utrzymuje piłkę/);
@@ -276,7 +274,6 @@ test("a guest's imported drill does not bring back the guide after a reload (CX-
   const guide = page.getByRole("heading", { name: "Stwórz kompletne ćwiczenie" });
   await expect(page.getByText("Szybki start", { exact: true })).toHaveCount(0);
   await expect(guide).toHaveCount(0);
-  await page.getByTestId("exercise-page").click();
   await page.getByRole("button", { name: "Szybki przewodnik" }).click();
   await expect(guide).toBeVisible();
 });

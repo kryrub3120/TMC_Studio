@@ -221,14 +221,15 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       }
     }
 
-    // The open drawing is read from the store: it may have been saved for the first time just now,
-    // before the list of projects knows about it.
-    const open = useBoardStore.getState();
-    const sourceGraphic = !sourceGraphicProjectId
-      ? undefined
-      : sourceGraphicProjectId === open.cloudProjectId
-        ? { id: sourceGraphicProjectId, name: open.document.name, document: structuredClone(open.document) }
-        : cloudProjects.find((project) => project.id === sourceGraphicProjectId);
+    const sourceGraphicRecord = sourceGraphicProjectId
+      ? cloudProjects.find((project) => project.id === sourceGraphicProjectId)
+      : undefined;
+    const sourceGraphic = sourceGraphicRecord
+      ? {
+          ...sourceGraphicRecord,
+          document: sourceGraphicRecord.id === cloudProjectId ? structuredClone(boardDoc) : sourceGraphicRecord.document,
+        }
+      : undefined;
     // A drill opened from Rondopedia / Throwinpedia brings its own diagram and coaching fields.
     const sourceBoard = sourceGraphic?.document ?? seed?.board ?? undefined;
 

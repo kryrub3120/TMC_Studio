@@ -83,7 +83,7 @@ function WorkspaceHeader({
       <button
         type="button"
         onClick={onOpenProjects}
-        className="work-page-library flex h-9 shrink-0 items-center rounded-md border border-border px-2 text-sm font-medium text-muted hover:border-accent hover:text-text sm:px-3"
+        className="flex h-9 shrink-0 items-center rounded-md border border-border px-2 text-sm font-medium text-muted hover:border-accent hover:text-text sm:px-3"
       >
         {t("coaching.library")}
       </button>
@@ -196,7 +196,7 @@ function WorkspaceGuide({ kind, onClose }: { kind: "exercise" | "session"; onClo
   );
 }
 
-function Field({
+export function Field({
   label,
   value,
   onChange,
@@ -223,7 +223,7 @@ function Field({
   );
 }
 
-function TextArea({
+export function TextArea({
   label,
   value,
   onChange,
@@ -250,7 +250,7 @@ function TextArea({
   );
 }
 
-function pdfFilename(name: string, fallback: string) {
+export function pdfFilename(name: string, fallback: string) {
   return (
     name
       .trim()
@@ -350,7 +350,7 @@ function avoidPdfSectionSplits(root: HTMLElement, pdf: import("jspdf").jsPDF) {
   });
 }
 
-async function downloadElementAsPdf(source: HTMLElement, filename: string) {
+export async function downloadElementAsPdf(source: HTMLElement, filename: string) {
   const clone = source.cloneNode(true) as HTMLElement;
   const sourceFields = source.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
   const cloneFields = clone.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
@@ -472,7 +472,7 @@ async function downloadElementAsPdf(source: HTMLElement, filename: string) {
   }
 }
 
-function GraphicPreview({
+export function GraphicPreview({
   project,
   projects,
   emptyLabel,
@@ -493,7 +493,9 @@ function GraphicPreview({
       teamColors: "document",
       fitToElements: fitPreviewToElements(board),
     });
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    // html2canvas needs an intrinsic size to draw the complete viewBox in a PDF.
+    const sized = svg.replace("<svg ", '<svg width="1200" height="750" ');
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sized)}`;
   }, [board]);
 
   return (
@@ -517,19 +519,19 @@ function GraphicPreview({
   );
 }
 
-/** What the coach writes about an exercise, on its page and in the panel beside the board. */
-export function ExerciseForm({ project, onUpdate }: Pick<ExerciseWorkspaceProps, "project" | "onUpdate">) {
+export function ExerciseFields({project, onUpdate}: Pick<ExerciseWorkspaceProps, "project" | "onUpdate">) {
   const { t } = useTranslation();
   const details = { ...DEFAULT_EXERCISE_DETAILS, ...project.exerciseDetails };
   const detailsRef = useRef(details);
   detailsRef.current = details;
-  const update = (patch: Partial<ExerciseDetails>) => {
+  const update = (patch: Partial<ExerciseDetails>, description = project.description) => {
     const next = { ...detailsRef.current, ...patch };
     detailsRef.current = next;
-    onUpdate(next, project.description);
+    onUpdate(next, description);
   };
+
   return (
-    <>
+    <section data-exercise-details className="space-y-5 p-4 sm:p-6">
       <div className="grid grid-cols-2 gap-3">
         <Field
           label={t("coaching.exercise.duration")}
@@ -597,7 +599,7 @@ export function ExerciseForm({ project, onUpdate }: Pick<ExerciseWorkspaceProps,
         onChange={(value) => update({ equipment: value })}
         rows={2}
       />
-    </>
+    </section>
   );
 }
 
@@ -624,9 +626,8 @@ export function ExerciseWorkspace({
   const graphics = useMemo(() => projects.filter((item) => (item.projectType ?? "graphic") === "graphic"), [projects]);
   const details = { ...DEFAULT_EXERCISE_DETAILS, ...project.exerciseDetails };
   const source = graphics.find((item) => item.id === details.sourceGraphicProjectId);
-  const hasOwnDrawing = project.document?.steps.some((step) => step.elements.length);
-  const preview = hasOwnDrawing ? project : source ?? project;
-  const hasDiagram = Boolean(hasOwnDrawing || preview.thumbnailUrl || preview.document?.steps.some((step) => step.elements.length));
+  const preview = source ?? project;
+  const hasDiagram = Boolean(preview.thumbnailUrl || preview.document?.steps.some((step) => step.elements.length));
   const [choosingGraphic, setChoosingGraphic] = useState(Boolean(source));
   const showPicker = !hasDiagram || choosingGraphic;
 
@@ -778,9 +779,7 @@ export function ExerciseWorkspace({
               )}
             </section>
 
-            <section data-exercise-details className="space-y-5 p-4 sm:p-6">
-              <ExerciseForm project={project} onUpdate={onUpdate} />
-            </section>
+            <ExerciseFields project={project} onUpdate={onUpdate} />
           </div>
         </div>
       </main>
@@ -809,8 +808,6 @@ export function SessionWorkspace({
   const [sessionName, setSessionName] = useState(project.name);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [pdfError, setPdfError] = useState(false);
-  /** Exercise whose drawing stands beside the plan. */
-  const [besideId, setBesideId] = useState<string | null>(null);
   const pdfContentRef = useRef<HTMLDivElement>(null);
   const details: SessionPlanDetails = {
     ...DEFAULT_SESSION_PLAN_DETAILS,
@@ -867,21 +864,6 @@ export function SessionWorkspace({
     });
   };
 
-  /** The exercise as it is in the library, or as it was when it was added. */
-  const exerciseSource = (item: SessionPlanDetails["exercises"][number]): ProjectItem | undefined =>
-    projects.find((candidate) => candidate.id === item.projectId) ??
-    (item.previewDocument
-      ? {
-          id: `snapshot-${item.id}`,
-          name: item.name,
-          updatedAt: project.updatedAt,
-          isCloud: false,
-          projectType: "graphic",
-          document: item.previewDocument,
-        }
-      : undefined);
-  const beside = details.exercises.find((item) => item.id === besideId);
-
   const moveExercise = (index: number, direction: -1 | 1) => {
     const nextIndex = index + direction;
     if (nextIndex < 0 || nextIndex >= detailsRef.current.exercises.length) return;
@@ -931,8 +913,7 @@ export function SessionWorkspace({
         userInitials={userInitials}
       />
 
-      <div className="flex min-h-0 flex-1 print:block">
-      <main className={`min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible ${beside ? "plan-narrow" : ""}`}>
+      <main className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
         <div ref={pdfContentRef} className="mx-auto max-w-[1500px] px-3 py-5 sm:px-6 print:max-w-none print:p-0">
           <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between print:mb-3">
             <div className="flex min-w-0 items-center gap-3">
@@ -1140,7 +1121,18 @@ export function SessionWorkspace({
               ) : (
                 <div className="grid gap-3 lg:grid-cols-2 print:grid-cols-2">
                   {details.exercises.map((item, index) => {
-                    const source = exerciseSource(item);
+                    const source = projects.find((candidate) => candidate.id === item.projectId) ?? (
+                      item.previewDocument
+                        ? {
+                            id: `snapshot-${item.id}`,
+                            name: item.name,
+                            updatedAt: project.updatedAt,
+                            isCloud: false,
+                            projectType: "graphic" as const,
+                            document: item.previewDocument,
+                          }
+                        : undefined
+                    );
                     return (
                       <article
                         key={item.id}
@@ -1200,20 +1192,7 @@ export function SessionWorkspace({
                           </div>
                         </div>
                         <div className="grid min-h-[210px] sm:grid-cols-[44%_56%] print:grid-cols-[44%_56%]">
-                          <div className="relative min-h-[180px] overflow-hidden border-b border-border bg-bg sm:border-b-0 sm:border-r print:border-b-0 print:border-r print:border-black print:bg-white">
-                            {source && (
-                              <button
-                                type="button"
-                                data-testid={`plan-show-${index}`}
-                                onClick={() => setBesideId(item.id === besideId ? null : item.id)}
-                                aria-pressed={item.id === besideId}
-                                aria-label={t("workbench.showBeside")}
-                                title={t("workbench.showBeside")}
-                                className="absolute inset-0 z-10 hidden items-end justify-end p-2 md:flex print:hidden"
-                              >
-                                <span className="rounded-md bg-surface/90 px-2.5 py-1.5 text-xs font-semibold text-text shadow">⤢ {t("workbench.enlarge")}</span>
-                              </button>
-                            )}
+                          <div className="min-h-[180px] overflow-hidden border-b border-border bg-bg sm:border-b-0 sm:border-r print:border-b-0 print:border-r print:border-black print:bg-white">
                             {source ? (
                               <ProjectPreview project={source} projects={projects} />
                             ) : (
@@ -1454,22 +1433,6 @@ export function SessionWorkspace({
           </section>
         </div>
       </main>
-      {beside && (
-        <aside data-testid="plan-beside" className="hidden min-h-0 w-[52%] shrink-0 flex-col gap-4 overflow-y-auto border-l border-border bg-surface p-4 md:flex print:hidden">
-          <div className="flex items-center gap-2">
-            <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{beside.name}</h2>
-            <button type="button" className="work-icon" data-testid="plan-widen" title={t("workbench.widen")} aria-label={t("workbench.widen")} onClick={() => setBesideId(null)}>⤢</button>
-          </div>
-          <GraphicPreview project={exerciseSource(beside)} projects={projects} emptyLabel={t("coaching.exercise.noGraphic")} />
-          <TextArea
-            label={t("coaching.session.exerciseNotes")}
-            value={beside.notes}
-            onChange={(notes) => updateExercise(beside.id, { notes })}
-            rows={6}
-          />
-        </aside>
-      )}
-      </div>
       {showGuide && <WorkspaceGuide kind="session" onClose={closeGuide} />}
     </div>
   );

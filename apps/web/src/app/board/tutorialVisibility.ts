@@ -19,15 +19,13 @@ export interface TutorialVisibilityInput {
   startedFromContentImport: boolean;
   /** Primary pointer is coarse (phone, tablet). */
   coarsePointer: boolean;
-  /** Focus has none of the menus that the tour shows. */
-  focusMode: boolean;
 }
 
 export function shouldShowTutorial(input: TutorialVisibilityInput): boolean {
   if (input.isPrintMode || input.cheatSheetVisible || input.helpSidebarOpen || input.modalOpen) return false;
   if (input.forceVisible) return true;
   if (input.tutorialCompleted) return false;
-  return !input.startedFromContentImport && !input.coarsePointer && !input.focusMode;
+  return !input.startedFromContentImport && !input.coarsePointer;
 }
 
 export function hasCoarsePointer(): boolean {

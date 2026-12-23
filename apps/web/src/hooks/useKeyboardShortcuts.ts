@@ -11,6 +11,7 @@
 
 import { useEffect, useCallback, type RefObject } from 'react';
 import { useBoardStore } from '../store';
+import { usePlaybackStore } from '../store/usePlaybackStore';
 import { useUIStore } from '../store/useUIStore';
 import { useAuthStore } from '../store/useAuthStore';
 import { isTextElement, isPlayerElement, isZoneElement, isArrowElement, PITCH_THEMES } from '@tmc/core';
@@ -157,6 +158,8 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
   
   // Main keyboard event handler
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    // Both listeners run in capture on window. The presentation owns these keys.
+    if (usePlaybackStore.getState().isShowOpen) return;
     if (e.code === 'Space' && e.target instanceof Element && e.target.closest('[data-touch-layer] button')) return;
     const isCmd = e.metaKey || e.ctrlKey;
     const target = e.target as HTMLElement;

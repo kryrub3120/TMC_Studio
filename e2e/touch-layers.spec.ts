@@ -72,18 +72,33 @@ test("double tap cannot edit the number of a locked player", async ({
   await expect(number).toBeVisible();
 });
 
-test("a drawing tool chosen during playback stops it and opens Focus", async ({
+test("an active drawing tool cannot add arrows during playback", async ({
   page,
+  browserName,
 }) => {
-  const { board } = await prepare(page);
+  test.skip(browserName !== "chromium", "CDP input");
+  const { board, x, y } = await prepare(page);
   await page.keyboard.press("p");
   await page.keyboard.press("Escape");
   await page.keyboard.press("n");
   await page.keyboard.press("ArrowLeft");
   await expect(board).toHaveAttribute("data-step-index", "0");
+  await page.keyboard.press("a");
   await page.getByTitle("Odtwórz", { exact: true }).tap();
   await expect(board).toHaveAttribute("data-playing", "true");
-  await page.keyboard.press("a");
-  await expect(board).toHaveAttribute("data-playing", "false");
-  await expect(page.getByTestId("touch-exit-focus")).toBeVisible();
+  const input = await page.context().newCDPSession(page);
+  await input.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y }],
+  });
+  await input.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x: x + 140, y: y + 60 }],
+  });
+  await input.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect(board).toHaveAttribute("data-playing", "true");
+  expect(await board.getAttribute("data-element-count")).toBe("1");
 });

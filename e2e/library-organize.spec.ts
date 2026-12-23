@@ -58,13 +58,9 @@ async function stored(page: Page): Promise<Record<string, StoredLibraryProject>>
 }
 
 async function openLibrary(page: Page) {
+  await page.getByRole('button', { name: 'Otwórz projekty' }).click();
   const panel = page.locator('[data-tour="projects-panel"]');
-  // After a reload the library is still open, as it was left.
-  await page.getByTestId('rail-library').waitFor();
-  if (!(await panel.isVisible())) await page.getByTestId('rail-library').click();
   await expect(panel).toBeVisible();
-  // Folders and tags are in the full library.
-  await page.getByTestId('panel-widen').click();
   return panel;
 }
 

@@ -65,7 +65,15 @@ export function frameOf(steps: readonly { elements: readonly BoardElement[] }[],
     }
   }
   if (!Number.isFinite(x0) || !Number.isFinite(y0)) return board;
-  if (x1 - x0 > width * WHOLE_BOARD && y1 - y0 > height * WHOLE_BOARD) return board;
+  const across = (x1 - x0) / width;
+  const down = (y1 - y0) / height;
+  // A compact formation can still span both goals. Include the touchlines in
+  // either orientation, but keep the close-up for a narrow passing drill.
+  if ((across > WHOLE_BOARD && down > WHOLE_BOARD) ||
+      (Math.max(across, down) > 0.85 && Math.min(across, down) > 0.5)) {
+    return { x0: Math.min(board.x0, x0), y0: Math.min(board.y0, y0),
+      x1: Math.max(board.x1, x1), y1: Math.max(board.y1, y1) };
+  }
   // The exercise may stand on the edge of the board, e.g. a player at a throw-in.
   const [left, right] = widen(x0, x1, MIN_WIDTH, Math.min(0, x0), Math.max(width, x1));
   const [top, bottom] = widen(y0, y1, MIN_HEIGHT, Math.min(0, y0), Math.max(height, y1));

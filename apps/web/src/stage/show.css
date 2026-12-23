@@ -31,3 +31,31 @@
   .tmc-show-style { top: calc(max(14px, env(safe-area-inset-top)) + 184px); }
 }
 @media (prefers-reduced-motion: reduce) { .tmc-show-bar { transition: none; } }
+
+/* With a mouse the controls stay available, outside the picture, even while playing. */
+@media (min-width: 1024px) and (pointer: fine) {
+  .tmc-show { --show-header: 56px; --show-footer: 0px; outline: none; }
+  .tmc-show:has(.tmc-show-seek) { --show-footer: 56px; }
+  .tmc-show > canvas { top: var(--show-header); height: calc(100% - var(--show-header) - var(--show-footer)); cursor: pointer; }
+  .tmc-show .tmc-show-bar { height: var(--show-header); padding: 0 14px; align-items: center; }
+  .tmc-show[data-state=playing] .tmc-show-bar,
+  .tmc-show[data-state=playing] .tmc-show-seek:not(:hover):not(:focus-within) { opacity: 1; }
+  .tmc-show[data-state=playing] .tmc-show-bar button:not(:focus-visible) { pointer-events: auto; }
+  .tmc-show .tmc-show-bar > div > button { min-height: 38px; min-width: 38px; padding: 0 12px; font-size: 13px; gap: 6px; }
+  .tmc-show .tmc-show-bar > div > button:not(.tmc-show-main):enabled:hover { background: #233750; }
+  .tmc-show .tmc-show-main:enabled:hover { background: #a4f6e1; }
+  .tmc-show .tmc-show-bar .view-switch { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .tmc-show .view-switch button { min-height: 34px; }
+  .tmc-show .tmc-show-seek { top: auto; bottom: 5px; width: min(52vw, 780px); padding: 0 3px 0 16px; }
+  .tmc-show .tmc-show-seek button { min-height: 36px; font-size: 13px; }
+  .tmc-show .tmc-show-seek input { cursor: pointer; }
+  .tmc-show .tmc-show-style { top: auto; bottom: 1px; left: 14px; }
+  .tmc-show:has(.tmc-show-style) { --show-footer: 56px; }
+  .tmc-show:has(.tmc-show-style) .tmc-show-seek { left: auto; right: 14px; transform: none; width: min(60vw, 780px); }
+  .tmc-show .tmc-show-lock { bottom: calc(var(--show-footer) + 12px); }
+}
+.tmc-show .tmc-show-overhead[aria-pressed=true],
+.tmc-show .tmc-show-bar > div > .tmc-show-overhead[aria-pressed=true]:enabled:hover {
+  background: #75efd0;
+  color: #092d28;
+}

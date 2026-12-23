@@ -6,7 +6,6 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { isTextElement, isPlayerElement } from '@tmc/core';
 import type { BoardElement } from '@tmc/core';
 import { useTranslation, ContextMenu, type ContextMenuItem } from '@tmc/ui';
-import '../workbench/workbench.css';
 
 // Text Edit Overlay
 export interface TextEditOverlayProps {
@@ -169,17 +168,24 @@ export interface FocusModeExitBarProps {
   onExitFocusMode: () => void;
 }
 
-/** The way out of Focus, in the corner where the way in is. */
-export function FocusModeExitBar({ focusMode, onExitFocusMode }: FocusModeExitBarProps) {
-  const { t } = useTranslation();
+export function FocusModeExitBar(props: FocusModeExitBarProps) {
+  const { focusMode, onExitFocusMode } = props;
+  const { language, t } = useTranslation();
+  const exit = { pl: 'Wyjdź z trybu skupienia', en: 'Exit focus mode', es: 'Salir del modo de concentración' }[language];
+
   if (!focusMode) return null;
+
   return (
-    <button type="button" data-testid="touch-exit-focus" className="focus-switch is-exit print:hidden"
-      aria-label={t('workbench.exitFocus')} title={`${t('workbench.exitFocus')} (F)`} onClick={onExitFocusMode}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-        <path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6" />
-      </svg>
-      <span className="max-md:hidden">{t('workbench.exitFocus')}</span><span className="md:hidden">Focus</span>
-    </button>
+    <div className="fixed top-0 right-0 z-50 pointer-events-none">
+      <button type="button" aria-label={exit} title={exit} data-testid="touch-exit-focus"
+        onClick={onExitFocusMode}
+        className="pointer-events-auto absolute right-3 top-3 whitespace-nowrap flex h-11 items-center gap-2 rounded-full bg-emerald-300 px-4 text-sm font-bold text-slate-950 shadow-lg">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/>
+        </svg>
+        <span className="[@media(pointer:coarse)]:hidden">{t('boardRail.exit')}</span>
+        <span className="hidden [@media(pointer:coarse)]:inline">Focus<span className="max-sm:hidden">· {{ pl: 'Odblokuj', en: 'Unlock', es: 'Desbloquear' }[language]}</span></span>
+      </button>
+    </div>
   );
 }

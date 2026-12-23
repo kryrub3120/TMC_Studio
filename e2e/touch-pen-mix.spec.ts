@@ -29,9 +29,6 @@ interface SavedDrawing {
 
 async function openInk(page: Page) {
   const board = boardViewport(page);
-  // The whole width for the pitch, which the scale below assumes.
-  const close = page.getByTestId("panel-close");
-  if (await close.isVisible()) await close.click();
   await clearBoard(page);
   const box = (await board.boundingBox())!;
   const x = Math.round(box.x + box.width * 0.23);

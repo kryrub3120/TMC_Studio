@@ -60,12 +60,12 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const assets = useRef<StageAssets>(null);
   const renderer = useRef<ShowRenderer | null>(null);
   const clock = useRef(0);
-  const main = useRef<HTMLButtonElement>(null);
   const seek = useRef<HTMLInputElement>(null);
   const speed = usePlaybackStore((s) => s.speed);
   const nextSpeed = usePlaybackStore((s) => s.nextSpeed);
   const [state, setState] = useState<State>('loading');
   const [saving, setSaving] = useState<Saving>({ step: 'none' });
+  const dialog = useRef<HTMLDivElement>(null);
   /** Seen from straight above, as on the board; also in the files. */
   const [flat, setFlat] = useState(still !== undefined);
   const [picture, setPicture] = useState<'none' | 'busy' | 'downloaded' | 'failed'>('none');
@@ -264,14 +264,24 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   useEffect(() => {
     // The board underneath has its own shortcuts, which must not react now.
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Tab' || event.key === 'Enter') return;
       event.stopPropagation();
+      if (event.key === 'Tab' && dialog.current) {
+        const controls = Array.from(dialog.current.querySelectorAll<HTMLElement>('button:enabled, input:enabled'));
+        const first = controls[0] ?? dialog.current;
+        const last = controls[controls.length - 1] ?? dialog.current;
+        if (!dialog.current.contains(document.activeElement) || document.activeElement === dialog.current ||
+            document.activeElement === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+        return;
+      }
       if (event.key === 'Escape') onClose();
       else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         jump(event.key === 'ArrowLeft' ? -1 : 1);
       }
-      else if (event.key === ' ') {
+      else if (event.key === ' ' && !(event.target instanceof HTMLButtonElement)) {
         event.preventDefault();
         if (!event.repeat) toggle();
       }
@@ -282,30 +292,34 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   useEffect(() => {
     const opener = document.activeElement;
-    main.current?.focus({ preventScroll: true });
+    dialog.current?.focus({ preventScroll: true });
     return () => {
-      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+      if (opener instanceof HTMLElement && opener.isConnected && opener !== document.body) {
+        opener.focus({ preventScroll: true });
+      } else {
+        document.querySelector<HTMLButtonElement>('.board-page .view-switch [data-testid="view-tilted"]')?.focus({ preventScroll: true });
+      }
     };
   }, []);
 
   const playing = state === 'playing';
   return createPortal(
-    <div className="tmc-show" role="dialog" aria-modal="true" aria-label={t('show.label')} data-testid="show" data-state={state}
+    <div className="tmc-show" role="dialog" tabIndex={-1} ref={dialog} aria-modal="true" aria-label={t('show.label')} data-testid="show" data-state={state}
       data-touch-layer="" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
       <canvas ref={canvas} data-testid="show-canvas" onClick={toggle} />
       <div className="tmc-show-bar">
         <div>
-          <button type="button" ref={main} className="tmc-show-main" data-testid="show-play" onClick={toggle} disabled={state === 'loading'}>
+          <button type="button" className="tmc-show-main" data-testid="show-play" onClick={toggle} disabled={state === 'loading'}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d={playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M6 3l15 9-15 9z'} />
             </svg>
             {playing ? t('bottomSteps.pause') : state === 'ended' ? t('show.again') : t('bottomSteps.play')}
           </button>
-          <ViewSwitch />
+          <ViewSwitch flatPreview={flat} onTilt={() => { setFlat(false); setLocked('none'); }} />
         </div>
         <div>
-          <button type="button" data-testid="show-flat" aria-pressed={flat} onClick={() => { setFlat(!flat); setLocked('none'); }} disabled={state === 'loading'}>
-            {t(flat ? 'show.tilted' : 'show.flat')}
+          <button type="button" className="tmc-show-overhead" data-testid="show-flat" aria-pressed={flat} title={t(flat ? 'show.tilted' : 'show.flat')} onClick={() => { setFlat(!flat); setLocked('none'); }} disabled={state === 'loading'}>
+            {t('show.flat')}
           </button>
           <button type="button" data-testid="show-picture" aria-label={pictureLock === 'none' ? undefined : t('show.lockedLabel', { action: t('show.picture') })} onClick={() => void savePicture()} disabled={state === 'loading' || picture === 'busy' || saving.step === 'busy'}>
             {pictureLock !== 'none' && <LockIcon />}

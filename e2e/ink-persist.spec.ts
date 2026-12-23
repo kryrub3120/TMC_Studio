@@ -77,6 +77,8 @@ test("two ink strokes from the field menu persist after save and reload", async 
     "data-element-count",
     "2",
   );
+  // openBoard explicitly left Focus. The editor remembers this after reload.
+  await expect(page.getByTestId("touch-enter-focus")).toBeVisible();
   await expect(saveStatus(page)).toHaveAttribute("data-status", "saved");
 
   const reloaded = await expectSingleCloudProject(page, userId);

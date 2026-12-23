@@ -41,10 +41,10 @@ export { RightPanel } from './RightPanel.js';
 export type { RightPanelProps } from './RightPanel.js';
 
 // New UI components (v2)
-export { TopBar, ExportMenu, AccountMenu, FocusIcon, ToolGlyph, PLAYER_ITEMS, ARROW_ITEMS, ZONE_ITEMS, EQUIPMENT_ITEMS } from './TopBar.js';
+export { BoardTools, TopBar } from './TopBar.js';
 export type { TopBarProps, ExportFormat } from './TopBar.js';
 
-export { RightInspector, PropsTab, LayersTab, ObjectsTab } from './RightInspector.js';
+export { RightInspector } from './RightInspector.js';
 export type { RightInspectorProps, InspectorElement, ElementInList, LayerVisibility, LayerType } from './RightInspector.js';
 
 export { BottomStepsBar } from './BottomStepsBar.js';
@@ -153,4 +153,3 @@ export type { TutorialStep, Plan, TutorialStepContent } from './tutorialSteps.js
 
 // Color utilities
 export { SHARED_COLORS, getColorsForMode, sanitizeColorForPrint } from './colors.js';
-export { formatOptionShortcut } from './keyboardPlatform.js';

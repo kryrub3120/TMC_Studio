@@ -79,6 +79,7 @@ export interface GroupData {
 }
 
 export interface RightInspectorProps {
+  embedded?: boolean;
   isOpen: boolean;
   onToggle: () => void;
   selectedCount: number;
@@ -314,7 +315,7 @@ const QuickActionsPanel: React.FC<{ onAction?: (action: string) => void }> = ({ 
 };
 
 /** Props Tab Content */
-export const PropsTab: React.FC<{
+const PropsTab: React.FC<{
   selectedCount: number;
   selectedElement?: InspectorElement;
   onUpdateElement?: (updates: { number?: number; label?: string; showLabel?: boolean; fontSize?: number; textColor?: string; opacity?: number; isGoalkeeper?: boolean; showNumber?: boolean; arrowNumber?: number; color?: string; strokeWidth?: number; borderStyle?: 'solid' | 'dashed' | 'none'; borderColor?: string; borderWidth?: number; showCorners?: boolean; startHead?: 'arrow' | 'none' | 'bar' | 'dot'; endHead?: 'arrow' | 'none' | 'bar' | 'dot' }) => void;
@@ -744,7 +745,7 @@ export const PropsTab: React.FC<{
 };
 
 /** Layers Tab Content - Category visibility toggles + Groups */
-export const LayersTab: React.FC<{
+const LayersTab: React.FC<{
   layerVisibility: LayerVisibility;
   groups?: GroupData[];
   onToggle?: (layer: LayerType) => void;
@@ -886,7 +887,7 @@ export const LayersTab: React.FC<{
 };
 
 /** Objects Tab Content - Searchable element list */
-export const ObjectsTab: React.FC<{
+const ObjectsTab: React.FC<{
   elements: ElementInList[];
   selectedElement?: InspectorElement;
   layerVisibility: LayerVisibility;
@@ -1013,6 +1014,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   minWidth = MIN_INSPECTOR_WIDTH,
   maxWidth = MAX_INSPECTOR_WIDTH,
   onWidthChange,
+  embedded,
   activeTab: controlledActiveTab,
   onActiveTabChange,
 }) => {
@@ -1130,6 +1132,41 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
     ) : null;
   };
 
+  if (embedded) {
+    const orientation = playerOrientationSettings;
+    const updateOrientation = onUpdatePlayerOrientation;
+    const armsOn = !!orientation?.enabled && orientation.showArms;
+    const visionOn = !!orientation?.enabled && orientation.showVision === true;
+    const toggleClass = 'min-h-8 flex-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium leading-tight text-muted transition-colors hover:bg-surface2 hover:text-text aria-pressed:border-accent aria-pressed:bg-accent/10 aria-pressed:text-accent [@media(pointer:coarse)]:min-h-11';
+    return (
+      <div className="h-full overflow-hidden flex flex-col">
+        {activeTab === 'layers' && orientation && updateOrientation && (
+          <div className="flex flex-shrink-0 items-center gap-1 border-b border-border p-2" role="group" aria-label={t('inspector.advanced')}>
+            <button
+              type="button"
+              data-testid="layers-arms"
+              aria-pressed={armsOn}
+              onClick={() => updateOrientation(armsOn ? { showArms: false } : { enabled: true, showArms: true })}
+              className={toggleClass}
+            >
+              {t('motionBar.arms')}
+            </button>
+            <button
+              type="button"
+              data-testid="layers-vision"
+              aria-pressed={visionOn}
+              onClick={() => updateOrientation(visionOn ? { showVision: false } : { enabled: true, showVision: true })}
+              className={toggleClass}
+            >
+              {t('motionBar.vision')}
+            </button>
+          </div>
+        )}
+        <div className="min-h-0 flex-1">{renderTabContent()}</div>
+      </div>
+    );
+  }
+
   // ─── Tab navigation row ──────────────────────────────────────────────
   const renderTabs = () => (
     <div className="flex gap-0.5 p-2 border-b border-border flex-shrink-0">
@@ -1162,7 +1199,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   return (
     <>
       {/* ── DESKTOP/TABLET md+ (≥768px): full sidebar ── */}
-      <div data-tour="inspector" className="hidden md:flex flex-col bg-surface border-l border-border z-inspector relative transition-all duration-normal">
+      <div data-tour="inspector" className={`hidden md:flex flex-col bg-surface border-border z-inspector relative transition-all duration-normal ${isOpen ? 'border-l' : ''}`}>
         {/* Collapse Toggle Button — zawsze widoczny */}
         {isOpen && (
           <button

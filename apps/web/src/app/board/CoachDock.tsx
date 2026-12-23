@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_TEAM_SETTINGS, FREE_SQUAD_LIMIT, isPlayerElement, type Position, type PlayerElement, type Team } from '@tmc/core';
 import { formations } from '@tmc/presets';
@@ -43,6 +44,8 @@ const words = {
 };
 
 type Props = {
+  target?: HTMLElement;
+  choice?: { panel: Panel; team: Team };
   pan: Position;
   scale: number;
   width: number;
@@ -53,11 +56,11 @@ type Props = {
 };
 type Panel = 'squad' | 'formations' | 'help';
 
-export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools }: Props) {
+export function CoachDock({ target, choice, pan, scale, width, height, pro, manage, dismissTools }: Props) {
   const { language } = useTranslation();
   const l = words[language];
-  const [panel, setPanel] = useState<Panel>();
-  const [team, setTeam] = useState<Team>('home');
+  const [panel, setPanel] = useState<Panel | undefined>(target ? choice?.panel ?? 'squad' : undefined);
+  const [team, setTeam] = useState<Team>(choice?.team ?? 'home');
   const [placing, setPlacing] = useState<{ name: string; number?: number | null; put: (position: Position) => void }>();
   const sheet = useRef<HTMLDialogElement>(null);
   const startY = useRef<number>();
@@ -77,18 +80,18 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
   const locked = current.some(el => store.isElementLocked(el.id));
   // In a later step the players run to the new formation instead of being replaced.
   const runs = useBoardStore(s => QUICK_ANIMATION_ENABLED && s.currentStepIndex > 0);
-  const close = () => setPanel(undefined);
+  const close = () => { if (!target) setPanel(undefined); };
   const open = (next: Panel) => {
     dismissTools();
     setPanel(next);
   };
   const visible = !!panel;
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || target) return;
     const dialog = sheet.current!;
     dialog.showModal();
     return () => dialog.close();
-  }, [visible]);
+  }, [visible, target]);
 
   function confirm(title: string, description: string, action: () => void, danger = false) {
     close();
@@ -125,7 +128,7 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
     else store.undo();
   }
 
-  if (placing) return (
+  const placement = placing && (
     <div data-touch-layer="" className="absolute inset-0 z-40 cursor-crosshair touch-none"
       data-testid="focus-place" onClick={e => {
         const box = e.currentTarget.getBoundingClientRect();
@@ -142,50 +145,21 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
     </div>
   );
 
-  return (
-    <div data-touch-layer="" className="coach-dock" onPointerDown={e => e.stopPropagation()}
-      onPointerUp={e => e.stopPropagation()}>
-      <button type="button" className="coach-pill coach-help" aria-label={l.help}
-        data-testid="focus-help" onClick={() => open('help')}>?</button>
-      <div className="coach-pill coach-group coach-bar" data-testid="focus-dock">
-        {[false, true].map(redo => (
-          <button type="button" key={String(redo)} className="coach-tile" aria-label={redo ? l.redo : l.undo} disabled={redo ? !canRedo : !canUndo}
-            data-testid={redo ? 'focus-redo' : 'focus-undo'} onClick={() => history(redo)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-              style={{ transform: redo ? 'scaleX(-1)' : undefined }}>
-              <path d="M9 4 3 10l6 6M4 10h10q7 0 7 9"/>
-            </svg>
-            <span>{redo ? l.redo : l.undo}</span>
-          </button>
-        ))}
-        <button type="button" className="coach-launch" data-testid="focus-open" aria-expanded={!!panel}
-          onPointerDown={e => { startY.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }}
-          onPointerUp={e => { if ((startY.current ?? 0) - e.clientY > 26) open('squad'); }}
-          onClick={() => open('squad')}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>
-          {l.squad} · {l.formations}
-        </button>
-      </div>
-      {panel && <dialog ref={sheet} className={'coach-sheet ' + (panel === 'help' ? 'guide' : '')}
-        aria-label={panel === 'help' ? l.help : l.squad + ' · ' + l.formations}
-        onCancel={close} onKeyDown={e => e.stopPropagation()} onClick={e => {
-          if (e.target === e.currentTarget) close();
-        }}>
+  const content = (
         <div className="coach-body">
           <div className="flex items-center gap-2">
             {panel === 'help' ? <h2 className="text-lg font-semibold">{l.help}</h2> :
               (['squad', 'formations'] as const).map(tab => (
                 <button key={tab} type="button" data-testid={'focus-' + tab} aria-pressed={tab === panel}
-                  onClick={() => setPanel(tab)}>{l[tab]}</button>
+                  onClick={() => { setPanel(tab); if (choice) choice.panel = tab; }}>{l[tab]}</button>
               ))}
-            <button type="button" className="ml-auto text-xl" aria-label={l.close} onClick={close}>×</button>
+            {!target && <button type="button" className="ml-auto text-xl" aria-label={l.close} onClick={close}>×</button>}
           </div>
           {panel === 'help' ? <TouchGestureGuide close={close} /> : <>
             <div className="flex flex-wrap gap-2">
               {(['home', 'away', 'team3', 'team4'] as const).map(t => (
                 <button type="button" key={t} aria-pressed={team === t} data-testid={'focus-team-' + t}
-                  onClick={() => setTeam(t)}>{l[t]}</button>
+                  onClick={() => { setTeam(t); if (choice) choice.team = t; }}>{l[t]}</button>
               ))}
             </div>
             {locked && <p className="text-amber-200">{l.locked}</p>}
@@ -247,6 +221,46 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
             </div>
           </>}
         </div>
+  );
+  if (target) return (
+    <>
+      {createPortal(<div className="board-squad">{content}</div>, target)}
+      {placement}
+    </>
+  );
+  if (placement) return placement;
+
+  return (
+    <div data-touch-layer="" className="coach-dock" onPointerDown={e => e.stopPropagation()}
+      onPointerUp={e => e.stopPropagation()}>
+      <button type="button" className="coach-pill coach-help" aria-label={l.help}
+        data-testid="focus-help" onClick={() => open('help')}>?</button>
+      <div className="coach-pill coach-group coach-bar" data-testid="focus-dock">
+        {[false, true].map(redo => (
+          <button type="button" key={String(redo)} className="coach-tile" aria-label={redo ? l.redo : l.undo} disabled={redo ? !canRedo : !canUndo}
+            data-testid={redo ? 'focus-redo' : 'focus-undo'} onClick={() => history(redo)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+              style={{ transform: redo ? 'scaleX(-1)' : undefined }}>
+              <path d="M9 4 3 10l6 6M4 10h10q7 0 7 9"/>
+            </svg>
+            <span>{redo ? l.redo : l.undo}</span>
+          </button>
+        ))}
+        <button type="button" className="coach-launch" data-testid="focus-open" aria-expanded={!!panel}
+          onPointerDown={e => { startY.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }}
+          onPointerUp={e => { if ((startY.current ?? 0) - e.clientY > 26) open('squad'); }}
+          onClick={() => open('squad')}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>
+          {l.squad} · {l.formations}
+        </button>
+      </div>
+      {panel && <dialog ref={sheet} className={'coach-sheet ' + (panel === 'help' ? 'guide' : '')}
+        aria-label={panel === 'help' ? l.help : l.squad + ' · ' + l.formations}
+        onCancel={close} onKeyDown={e => e.stopPropagation()} onClick={e => {
+          if (e.target === e.currentTarget) close();
+        }}>
+        {content}
       </dialog>}
     </div>
   );

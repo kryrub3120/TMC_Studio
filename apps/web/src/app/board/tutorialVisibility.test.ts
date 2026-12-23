@@ -10,7 +10,6 @@ const base: TutorialVisibilityInput = {
   modalOpen: false,
   startedFromContentImport: false,
   coarsePointer: false,
-  focusMode: false,
 };
 
 describe('shouldShowTutorial', () => {
@@ -38,11 +37,5 @@ describe('shouldShowTutorial', () => {
     expect(shouldShowTutorial({ ...base, isPrintMode: true, forceVisible: true })).toBe(false);
     expect(shouldShowTutorial({ ...base, cheatSheetVisible: true })).toBe(false);
     expect(shouldShowTutorial({ ...base, helpSidebarOpen: true })).toBe(false);
-  });
-});
-
-describe('tutorial in Focus', () => {
-  it('does not open by itself where the menus it shows are hidden', () => {
-    expect(shouldShowTutorial({ ...base, focusMode: true })).toBe(false);
   });
 });

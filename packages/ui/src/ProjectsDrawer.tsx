@@ -4,7 +4,6 @@
  */
 
 import { useState, useMemo, useRef, useCallback, useEffect } from "react";
-import { createPortal } from "react-dom";
 import { ContextMenu, ContextMenuItem } from "./ContextMenu";
 import { ConfirmModal } from "./ConfirmModal";
 import { useTranslation } from "./i18n.js";
@@ -39,9 +38,7 @@ export interface ProjectItem {
 }
 
 export function ProjectPreview({ project, projects = [], className = "" }: { project: ProjectItem; projects?: ProjectItem[]; className?: string }) {
-  // An exercise has its own copy of the drawing, which is edited beside its description.
-  const hasOwnDrawing = project.document?.steps.some((step) => step.elements.length);
-  const sourceProject = project.projectType === "exercise" && !hasOwnDrawing && project.exerciseDetails?.sourceGraphicProjectId
+  const sourceProject = project.projectType === "exercise" && project.exerciseDetails?.sourceGraphicProjectId
     ? projects.find((item) => item.id === project.exerciseDetails?.sourceGraphicProjectId)
     : undefined;
   const previewProject = sourceProject ?? project;
@@ -364,6 +361,7 @@ function flattenFolders(folders: FolderItem[]): Array<{ folder: FolderItem; dept
 }
 
 interface ProjectsDrawerProps {
+  initialFilter?: "all" | ProjectType;
   isOpen: boolean;
   onClose: () => void;
   projects: ProjectItem[];
@@ -403,17 +401,10 @@ interface ProjectsDrawerProps {
     sessionPlanDetails?: SessionPlanDetails;
   }) => void;
   onAttachGraphicToExercise?: (sourceGraphicProjectId: string) => void;
-  /** Place beside the pitch to show the library in, instead of over the whole page. */
-  dock?: HTMLElement | null;
-  /** The place beside the pitch covers the pitch now. */
-  isWide?: boolean;
-  onToggleWide?: () => void;
 }
 
 export function ProjectsDrawer({
-  dock,
-  isWide = false,
-  onToggleWide,
+  initialFilter,
   isOpen,
   onClose,
   projects,
@@ -460,6 +451,16 @@ export function ProjectsDrawer({
     null,
   );
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    if (!isOpen) return;
+    setNarrow(false);
+    if (!initialFilter) return;
+    setTypeFilter(initialFilter);
+    setSelectedFolderId(null);
+    setSearchQuery("");
+    setSmartCollection("all");
+  }, [isOpen, initialFilter]);
   const [contextMenu, setContextMenu] = useState<{
     x: number;
     y: number;
@@ -2500,13 +2501,13 @@ export function ProjectsDrawer({
     );
   };
 
-  const panel = (
+  return (
+    <div className={`fixed inset-x-0 bottom-0 top-14 z-50 flex items-center p-0 sm:p-3 ${narrow ? "pointer-events-none justify-start" : "justify-center bg-black/60 backdrop-blur-sm"}`}>
       <div
         data-tour="projects-panel"
-        className={`relative flex h-full w-full min-w-0 flex-col overflow-hidden bg-bg ${dock ? (isWide ? "" : "library-narrow") : "border-border shadow-2xl sm:max-w-[1280px] sm:rounded-md sm:border"}`}
+        className={`pointer-events-auto relative flex h-full w-full min-w-0 flex-col overflow-hidden border-border bg-bg shadow-2xl sm:rounded-md sm:border ${narrow ? "lg:max-w-[760px]" : "sm:max-w-[1280px]"}`}
       >
         <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-surface px-3 sm:px-5">
-          {!dock && (
           <button
             type="button"
             onClick={onClose}
@@ -2515,10 +2516,13 @@ export function ProjectsDrawer({
             <span aria-hidden="true">←</span>
             <span>{t("projects.back")}</span>
           </button>
-          )}
           <h2 className="min-w-0 flex-1 truncate text-base font-semibold text-text sm:text-lg">
             {t("projects.title")}
           </h2>
+          <button type="button" data-testid="library-resize" className="hidden lg:block h-11 w-11 rounded-md text-text hover:bg-surface2"
+            aria-label={t(narrow ? "boardRail.expand" : "boardRail.shrink")} onClick={() => setNarrow(!narrow)}>
+            {narrow ? "↔" : "→←"}
+          </button>
           <button
             type="button"
             onClick={() => setLibraryTutorialStep(0)}
@@ -2536,12 +2540,6 @@ export function ProjectsDrawer({
               aria-label={t("projects.refresh")}
             >
               ↻
-            </button>
-          )}
-          {onToggleWide && (
-            <button type="button" className="work-icon" data-testid="panel-widen" aria-pressed={isWide} onClick={onToggleWide}
-              title={t(isWide ? "workbench.narrow" : "workbench.widen")} aria-label={t(isWide ? "workbench.narrow" : "workbench.widen")}>
-              {isWide ? "⤡" : "⤢"}
             </button>
           )}
           <button
@@ -2562,6 +2560,7 @@ export function ProjectsDrawer({
                   key={type}
                   type="button"
                   data-testid={`library-type-${type}`}
+                  aria-pressed={typeFilter === type}
                   onClick={() => {
                     setTypeFilter(type);
                     setSelectedFolderId(null);
@@ -2744,10 +2743,7 @@ export function ProjectsDrawer({
           </div>
         )}
       </div>
-  );
 
-  const dialogs = (
-    <>
       {contextMenu && <ContextMenu x={contextMenu.x} y={contextMenu.y} items={contextMenu.items} onClose={() => setContextMenu(null)} />}
       {organizeProjectId && (() => {
         const project = projects.find((item) => item.id === organizeProjectId);
@@ -2840,14 +2836,6 @@ export function ProjectsDrawer({
           onCancel={() => setBulkDeleteIds([])}
         />
       )}
-    </>
-  );
-
-  if (dock) return <>{createPortal(panel, dock)}{dialogs}</>;
-  return (
-    <div className="fixed inset-x-0 bottom-0 top-14 z-50 flex items-center justify-center bg-black/60 p-0 backdrop-blur-sm sm:p-3">
-      {panel}
-      {dialogs}
     </div>
   );
 }

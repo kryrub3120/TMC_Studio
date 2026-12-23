@@ -7,7 +7,6 @@ import { logger } from '../lib/logger';
 import { trackSaveStatus } from '../lib/saveMonitoring';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { initialFocusMode, initialWorkPanel, isDrawingTool, isWorkbench, rememberFocusMode, type WorkPanel } from '../app/workbench/workbench';
 import { translate as t } from '@tmc/ui';
 import type { ArrowType, ArrowDefaults, ZoneDefaults, BallDefaults, TextDefaults, EquipmentDefaults, EquipmentType, CoachingProfile } from '@tmc/core';
 import { DEFAULT_ARROW_DEFAULTS, DEFAULT_ZONE_DEFAULTS, DEFAULT_BALL_DEFAULTS, DEFAULT_TEXT_DEFAULTS, DEFAULT_EQUIPMENT_DEFAULTS, DEFAULT_COACHING_PROFILE } from '@tmc/core';
@@ -110,10 +109,6 @@ interface UIState {
   
   // Modes
   focusMode: boolean;
-  /** Panel open beside the pitch in the workbench. */
-  workPanel: WorkPanel | null;
-  /** The panel covers the pitch. */
-  isPanelWide: boolean;
   isPrintMode: boolean; // Print-friendly mode (UI-only, not persisted)
   
   // Visibility toggles
@@ -199,10 +194,6 @@ interface UIState {
   // Actions - Focus Mode
   toggleFocusMode: () => void;
   setFocusMode: (enabled: boolean) => void;
-
-  // Actions - Workbench
-  setWorkPanel: (panel: WorkPanel | null) => void;
-  setPanelWide: (wide: boolean) => void;
   
   // Actions - Print Mode
   togglePrintMode: () => void;
@@ -415,9 +406,10 @@ export const useUIStore = create<UIState>()(
       // Initial state
       theme: 'dark',
       themeMode: 'dark',
-      focusMode: initialFocusMode(),
-      workPanel: initialWorkPanel(),
-      isPanelWide: false,
+      // Start tablets on the pitch. A saved preference overrides this first visit default.
+      focusMode: typeof window !== 'undefined' && !!window.matchMedia?.(
+        '(pointer: coarse) and (min-width: 700px) and (min-height: 550px)'
+      ).matches,
       isPrintMode: false, // Print mode is UI-only, not persisted
       inspectorOpen: getInitialInspectorState(),
       inspectorActiveTab: 'props',
@@ -499,19 +491,24 @@ export const useUIStore = create<UIState>()(
       },
 
       // Focus mode actions
-      toggleFocusMode: () => get().setFocusMode(!get().focusMode),
-
-      setFocusMode: (enabled) => {
-        rememberFocusMode(enabled);
-        // Focus has no control that pauses the animation on the board.
-        if (enabled && get().isPlaying) get().pause();
-        // A tool left in the hand would draw on the next click in the other view.
-        set(enabled ? { focusMode: true, cheatSheetVisible: false } : { focusMode: false, activeTool: null });
+      toggleFocusMode: () => {
+        const newFocusMode = !get().focusMode;
+        // When entering focus mode, hide cheat sheet
+        if (newFocusMode) {
+          set({ focusMode: true, cheatSheetVisible: false });
+        } else {
+          set({ focusMode: false });
+        }
       },
-
-      setWorkPanel: (panel) => set({ workPanel: panel, isPanelWide: false }),
-      setPanelWide: (wide) => set({ isPanelWide: wide }),
-
+      
+      setFocusMode: (enabled) => {
+        if (enabled) {
+          set({ focusMode: true, cheatSheetVisible: false });
+        } else {
+          set({ focusMode: false });
+        }
+      },
+      
       // Print mode actions (UI-only, does NOT mutate document)
       togglePrintMode: () => {
         set((s) => ({ isPrintMode: !s.isPrintMode }));
@@ -639,7 +636,6 @@ export const useUIStore = create<UIState>()(
 
       // Tool actions
       setActiveTool: (tool) => {
-        if (isDrawingTool(tool) && !get().focusMode && isWorkbench()) get().setFocusMode(true);
         set({ activeTool: tool });
         
         // Show toast hint when tool is activated
@@ -795,8 +791,7 @@ export const useUIStore = create<UIState>()(
       // Tutorial actions (Sprint F)
       setTutorialCompleted: (completed) => set({ tutorialCompleted: completed }),
       setShowTutorial: (show) => set({ showTutorial: show, tutorialForceVisible: show ? get().tutorialForceVisible : false }),
-      // The tour shows the menus, which Focus hides.
-      replayTutorial: () => set({ tutorialCompleted: false, showTutorial: true, tutorialForceVisible: true, focusMode: false }),
+      replayTutorial: () => set({ tutorialCompleted: false, showTutorial: true, tutorialForceVisible: true }),
       setClubWelcomeSeen: (seen) => set({ clubWelcomeSeen: seen }),
     }),
     {
@@ -805,6 +800,7 @@ export const useUIStore = create<UIState>()(
         // Only persist these settings
         theme: state.theme,
         themeMode: state.themeMode,
+        focusMode: state.focusMode,
         // cheatSheetVisible: NOT persisted (Hard Rule A)
         hasSeenShortcutsHint: state.hasSeenShortcutsHint,
         gridVisible: state.gridVisible,
@@ -819,7 +815,6 @@ export const useUIStore = create<UIState>()(
         stepDuration: state.stepDuration,
         footerVisible: state.footerVisible,
         inspectorOpen: state.inspectorOpen,
-        workPanel: state.workPanel,
         viewportLocked: state.viewportLocked, // PR-UX-3 ETAP 4
         tutorialCompleted: state.tutorialCompleted, // Sprint F
         clubWelcomeSeen: state.clubWelcomeSeen, // Sprint H3

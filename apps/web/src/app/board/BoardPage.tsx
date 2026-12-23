@@ -3,10 +3,15 @@
  * Pure composition - orchestrates all board-related sections
  */
 
+import { RailPitch } from './RailPitch';
+import { RailCoaching } from '../coaching/RailCoaching';
+import { BoardRail, type BoardPanel } from './BoardRail';
+import type { ActiveTool } from '../../store/useUIStore';
 import { selectPitchBoard } from './selectPitchBoard';
-import { useRef, useEffect, useState, type ReactNode } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import {
-  RightInspector, 
+  BoardTools,
+  RightInspector,
   SmartBottomBar,
   CommandPaletteModal, 
   CheatSheetOverlay, 
@@ -19,9 +24,6 @@ import {
   HelpSidebar,
   TutorialOverlay,
   SquadBench,
-  PitchPanel,
-  LayersTab,
-  ObjectsTab,
   useTranslation,
 } from '@tmc/ui';
 import type { TutorialStep } from '@tmc/ui';
@@ -30,11 +32,10 @@ import { getPitchBoardId, DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, FREE_SQ
 import { getCanvasContextMenuItems, getContextMenuHeader } from '../../utils/canvasContextMenu';
 import { ANIMATION_ENABLED, QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { useBoardStore } from '../../store';
-import { useUIStore } from '../../store/useUIStore';
 import { ShowHost } from '../../stage/ShowHost';
 import { setThumbnailGenerator } from '../../store/slices/documentSlice';
 
-import { BoardTopBarSection, type BoardTopBarSectionProps } from './BoardTopBarSection';
+import { BoardTopBarSection } from './BoardTopBarSection';
 import { BoardCanvasSection } from './BoardCanvasSection';
 import { BoardEditOverlays } from './BoardEditOverlays';
 import { TextAlignToolbar } from './TextAlignToolbar';
@@ -52,21 +53,9 @@ import { hasAutoFacing } from '../../utils/autoFacing';
 import { useScreenLock } from '../../hooks/useScreenLock';
 import { useViewportSync } from '../../hooks/useViewportSync';
 import { hasCoarsePointer, shouldShowTutorial } from './tutorialVisibility';
-import { WORK_PANELS, useWorkbench, type WorkPanel } from '../workbench/workbench';
-import { WorkTopBar } from '../workbench/WorkTopBar';
-import { WorkRail } from '../workbench/WorkRail';
-import { WorkPanelFrame } from '../workbench/WorkPanelFrame';
-import { LibrarySlot } from '../workbench/LibrarySlot';
-import { AddPanel } from '../workbench/AddPanel';
-import { SquadPanel } from '../workbench/SquadPanel';
-import { PropertiesCard } from '../workbench/PropertiesCard';
-import { StepCaption } from '../workbench/StepCaption';
 import { auditShortcutConflicts } from '../../shortcuts/shortcutMap';
 
 export { type BoardPageProps } from '../routes/useBoardPageState';
-
-/** What the menu offers where there is no library, as on the admin board. */
-const BOARD_PANELS = ['add', 'squad', 'pitch', 'layers'] as const;
 
 export function BoardPage(props: BoardPageProps) {
   const { t } = useTranslation();
@@ -97,12 +86,7 @@ export function BoardPage(props: BoardPageProps) {
   // State hook
   const state = useBoardPageState(props);
   const isExportingAnimation = usePlaybackStore((s) => s.isExporting);
-  const isWide = useWorkbench();
-  /** The menu at the side with its panels; phones and Focus have their own layout. */
-  const isWorkbench = isWide && !state.focusMode;
-  const workPanel = useUIStore((s) => s.workPanel);
-  const isPanelWide = useUIStore((s) => s.isPanelWide);
-  const { setWorkPanel, setPanelWide } = useUIStore.getState();
+  const { focusMode } = state;
 
   // Board (pitch) selection from the TopBar dropdown. Switching a board resets
   // the drawing — confirm first, but only when there are elements to lose.
@@ -178,7 +162,7 @@ export function BoardPage(props: BoardPageProps) {
   const rotatePitch = useBoardStore((s) => s.rotatePitch);
   // Beside the steps the zoom does not cover the pitch. A narrow or upright screen has
   // no room there, but it has some under the pitch.
-  const zoomInBar = (state.breakpoint === 'lg' || state.breakpoint === 'xl') && (isWorkbench || !state.bottomBarCollapsed);
+  const zoomInBar = (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !state.bottomBarCollapsed;
   const zoomProps = {
     zoom: state.zoom,
     locked: state.viewportLocked,
@@ -213,23 +197,21 @@ export function BoardPage(props: BoardPageProps) {
   // New boards include an initial lineup, so this cannot depend on elements.length.
   const tutorialModalOpen = props.tutorialModalOpen ?? false;
   const startedFromContentImport = props.startedFromContentImport ?? false;
+  // Reserve the tour layout on the first render, before its overlay mounts.
+  const tutorialVisible = shouldShowTutorial({
+    tutorialCompleted: state.tutorialCompleted,
+    forceVisible: state.tutorialForceVisible,
+    isPrintMode: state.isPrintMode,
+    cheatSheetVisible: state.cheatSheetVisible,
+    helpSidebarOpen: state.helpSidebarOpen,
+    modalOpen: tutorialModalOpen,
+    startedFromContentImport,
+    coarsePointer: hasCoarsePointer(),
+  });
+  const setShowTutorial = state.setShowTutorial;
   useEffect(() => {
-    state.setShowTutorial(shouldShowTutorial({
-      tutorialCompleted: state.tutorialCompleted,
-      forceVisible: state.tutorialForceVisible,
-      isPrintMode: state.isPrintMode,
-      cheatSheetVisible: state.cheatSheetVisible,
-      helpSidebarOpen: state.helpSidebarOpen,
-      modalOpen: tutorialModalOpen,
-      startedFromContentImport,
-      coarsePointer: hasCoarsePointer(),
-      focusMode: state.focusMode,
-    }));
-  }, [
-    state.tutorialCompleted, state.tutorialForceVisible, state.isPrintMode, state.focusMode,
-    state.cheatSheetVisible, state.helpSidebarOpen, state.setShowTutorial,
-    tutorialModalOpen, startedFromContentImport,
-  ]);
+    setShowTutorial(tutorialVisible);
+  }, [setShowTutorial, tutorialVisible]);
 
   const handleTutorialDismiss = () => {
     setTutorialMenu(null);
@@ -272,7 +254,6 @@ export function BoardPage(props: BoardPageProps) {
       export: 'export',
     };
     setTutorialMenu(menuForDemo[step.demo] ?? null);
-    const showsPanel = isWorkbench && step.demo !== 'save';
 
     // Full-screen overlays (Projects drawer + Settings modal): open only on the
     // step that describes them, and make sure they're closed on every other step.
@@ -280,12 +261,6 @@ export function BoardPage(props: BoardPageProps) {
     else onCloseProjectsDrawer();
     if (step.demo === 'team') onOpenSettingsModal();
     else onCloseSettingsModal();
-    if (showsPanel) {
-      setWorkPanel(step.demo === 'squad' ? 'squad' : 'add');
-      if (menuForDemo[step.demo]) {
-        requestAnimationFrame(() => document.querySelector(step.targetSelector ?? '')?.scrollIntoView({ block: 'nearest' }));
-      }
-    }
 
     switch (step.demo) {
       case 'orientation': {
@@ -349,147 +324,153 @@ export function BoardPage(props: BoardPageProps) {
     };
   })();
 
-  const selectionProps = {
-    selectedElement: state.inspectorElement,
-    onUpdateElement: handlers.handleUpdateElement,
-    onSetArrowDefault: handlers.handleSetArrowDefault,
-    onSetZoneDefault: handlers.handleSetZoneDefault,
-    onSetElementDefault: handlers.handleSetElementDefault,
-    onToggleSelectedLock: state.toggleSelectedLock,
-    onQuickAction: handlers.handleQuickAction,
-    playerOrientationSettings: state.playerOrientationSettings,
-    onUpdatePlayerOrientation: state.updatePlayerOrientationSettings,
-    isAutoNumbering: state.isAutoNumbering,
-    onToggleAutoNumbering: handlers.contextMenuActions.onToggleAutoNumbering,
-    onRenumberArrows: () => {
-      useBoardStore.getState().renumberAllArrowsWithHistory();
-    },
-    onUpdateSelectedElements: (u: { opacity?: number; showLabel?: boolean }) => useBoardStore.getState().updateSelectedElements(u),
-    labelInputRef: state.labelInputRef,
-    selectedCount: state.selectedIds.length,
+  const rail = !props.embedded && (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !state.isPrintMode && !tutorialVisible && !state.showTutorial;
+  const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [benchTarget, setBenchTarget] = useState<HTMLDivElement | null>(null);
+  const [squadTarget, setSquadTarget] = useState<HTMLDivElement | null>(null);
+  const layers = rail && panel === 'layers';
+  const selectPanel = (next: BoardPanel) => {
+    if (next === 'library') {
+      onOpenProjectsDrawer('all');
+      return;
+    }
+    setExpanded(next === 'session');
+    setPanel(next === panel ? null : next);
   };
-  const layerProps = {
-    groups: state.groups,
-    layerVisibility: state.layerVisibility,
-    onSelectGroup: state.selectGroup,
-    onToggleGroupLock: state.toggleGroupLock,
-    onToggleGroupVisibility: state.toggleGroupVisibility,
-    onRenameGroup: state.renameGroup,
+  const draw = (tool: ActiveTool) => {
+    state.setActiveTool(tool);
+    state.toggleFocusMode();
   };
-  const selected = state.elements.find((element) => element.id === state.selectedIds[0]);
-  const selectedAt = !selected ? 0
-    : 'startPoint' in selected ? (selected.startPoint.x + selected.endPoint.x) / 2
-      : 'points' in selected && selected.type === 'drawing' ? selected.points[0]
-        : 'position' in selected ? selected.position.x : 0;
-  const isSelectionOnTheRight = selectedAt > state.canvasWidth / 2;
-
-  const closePanel = () => setWorkPanel(null);
-  const toggleWide = () => setPanelWide(!isPanelWide);
-  const frame = (panel: WorkPanel, content: ReactNode, widen?: () => void) => (
-    <WorkPanelFrame title={t(`workbench.items.${panel}`)} testId={`panel-${panel}`} onClose={closePanel}
-      isWide={isPanelWide} onToggleWide={widen}>{content}</WorkPanelFrame>
-  );
-  const panels: Record<WorkPanel, () => ReactNode> = {
-    library: () => <LibrarySlot isWide={isPanelWide} />,
-    add: () => frame('add', <AddPanel />),
-    squad: () => frame('squad', <SquadPanel isPro={state.authIsPro} isWide={isPanelWide} onUpgrade={() => onOpenPricingModal()}
-      onOpenSettings={() => onOpenSettingsModal('squad')} onEditLineup={(slot) => { props.onEditLineupPreset(slot, 'bench'); }} />, toggleWide),
-    exercise: () => frame('exercise', props.coachingPanels?.exercise),
-    plan: () => frame('plan', props.coachingPanels?.plan),
-    pitch: () => frame('pitch', (
-      <div className="p-4">
-        <PitchPanel pitchSettings={state.pitchSettings ?? DEFAULT_PITCH_SETTINGS} onUpdatePitch={state.updatePitchSettings}
-          onSelectBoard={handleSelectBoard} onRotatePitch={rotatePitch} isPrintMode={state.isPrintMode} onTogglePrintMode={state.togglePrintMode} />
-      </div>
-    )),
-    layers: () => frame('layers', (
-      <>
-        <LayersTab {...layerProps} onToggle={state.toggleLayerVisibility} />
-        <div className="border-t border-border">
-          <ObjectsTab elements={state.elementsList} selectedElement={state.inspectorElement} layerVisibility={state.layerVisibility}
-            onSelectElement={(id) => state.selectElement(id, false)} />
-        </div>
-      </>
-    )),
-  };
-  const isPanelAvailable = !!workPanel && (!!props.coachingPanels || (BOARD_PANELS as readonly WorkPanel[]).includes(workPanel));
-  const openPanel = isPanelAvailable && panels[workPanel]();
-
-  const topBarProps: BoardTopBarSectionProps = {
-    tutorialMenu: tutorialMenu,
-    projectName: state.boardDoc.name,
-    isSaved: state.isSaved,
-    isSyncing: state.isSaving,
-    stepInfo: state.boardDoc.steps.length > 1 ? t('bottomSteps.counter', { current: state.currentStepIndex + 1, total: state.boardDoc.steps.length }) : undefined,
-    authIsPro: state.authIsPro,
-    authIsAuthenticated: state.authIsAuthenticated,
-    userInitials: state.authUser?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase() || (state.authIsAuthenticated ? 'U' : '?'),
-    focusMode: state.focusMode,
-    theme: state.theme,
-    isOnline: state.isOnline,
-    onExport: (format) => {
-      switch (format) {
-        case 'png': state.exportController.exportPNG(); break;
-        case 'png-all': state.exportController.exportAllSteps(); break;
-        case 'jpg': state.exportController.exportJPG(); break;
-        case 'pdf': state.exportController.exportPDF(); break;
-        case 'gif': state.exportController.exportGIF(); break;
-        case 'svg': state.exportController.exportSVG(); break;
-      }
-    },
-    onToggleFocus: state.toggleFocusMode,
-    onToggleTheme: state.toggleTheme,
-    onOpenPalette: state.openCommandPalette,
-    onOpenHelp: () => {
-        // Mutex: close Inspector on mobile when opening CheatSheet
-        if (!state.cheatSheetVisible && state.inspectorOpen && (state.breakpoint === 'sm' || state.breakpoint === 'md')) {
-          state.setInspectorOpen(false);
-        }
-        state.toggleCheatSheet();
-      },
-    onSelectArrowTool: (type) => {
-      const tool = type === 'pass'
-        ? 'arrow-pass'
-        : type === 'run'
-          ? 'arrow-run'
-          : type === 'shoot'
-            ? 'arrow-shoot'
-            : 'arrow-dribble';
-      state.setActiveTool(tool);
-    },
-    onSelectZoneTool: (shape) => {
-      state.setActiveTool(
-        shape === 'ellipse' ? 'zone-ellipse' : shape === 'polygon' ? 'zone-polygon' : 'zone'
-      );
-    },
+  const tools = {
+    onAddPlayer: state.addPlayerAtCursor,
     onAddEquipment: state.addEquipmentAtCursor,
-    onAddBall: (variant) => (variant === 'cluster' ? state.addBallGroupAtCursor() : state.addBallAtCursor()),
-    onAddPlayer: (team) => state.addPlayerAtCursor(team),
+    onAddBall: (variant: 'single' | 'cluster') => variant === 'cluster' ? state.addBallGroupAtCursor() : state.addBallAtCursor(),
     onOpenSquadSettings: () => onOpenSettingsModal('squad'),
-    onOpenProjects: onOpenProjectsDrawer,
     onSelectBoard: handleSelectBoard,
-    activeBoardId: activeBoardId,
-    onRenameProject: onRenameProject,
-    onNewAnimation: onNewAnimation,
-    onToggleInspector: state.toggleInspector,
-    onOpenAccount: state.authIsAuthenticated ? onOpenSettingsModal : onOpenAuthModal,
-    onUpgrade: onOpenPricingModal,
-    onLogout: state.authIsAuthenticated ? state.signOut : undefined,
-    onOpenSettings: () => onOpenSettingsModal('preferences'),
-    // DEV-ONLY: "Test login" plan switcher in the account menu.
-    // Remove this prop (and useAuthStore.devLogin) once done testing.
-    onDevLogin: import.meta.env.DEV ? state.devLogin : undefined,
-    // DEV-ONLY: "Clear dev data" button in the account menu.
-    // Remove this prop (and useAuthStore.devClearData) once done testing.
-    onClearDevData: import.meta.env.DEV ? state.devClearData : undefined,
+    activeBoardId,
   };
+  // Keep the pitch usable beside a wide panel. The inspector handle swaps panels.
+  const compactInspector = rail && panel !== null && !layers && !hasCoarsePointer();
+  const inspector = (
+    <RightInspector
+      embedded={layers}
+      isOpen={layers || (!compactInspector && state.inspectorOpen)}
+      width={state.inspectorWidth}
+      onWidthChange={state.setInspectorWidth}
+      activeTab={layers ? 'layers' : state.inspectorActiveTab}
+      onActiveTabChange={state.setInspectorActiveTab}
+      onToggle={() => {
+        if (layers) { setPanel(null); return; }
+        if (compactInspector) {
+          setPanel(null);
+          state.setInspectorOpen(true);
+          state.setInspectorActiveTab('props');
+          return;
+        }
+        // Mutex: close CheatSheet when Inspector opens
+        if (!state.inspectorOpen && state.cheatSheetVisible) {
+          state.setCheatSheetVisible(false);
+        }
+        state.toggleInspector();
+      }}
+      labelInputRef={state.labelInputRef}
+      breakpoint={state.breakpoint}
+      selectedCount={state.selectedIds.length}
+      selectedElement={state.inspectorElement}
+      elements={state.elementsList}
+      layerVisibility={state.layerVisibility}
+      groups={state.groups}
+      onUpdateElement={handlers.handleUpdateElement}
+      onSetArrowDefault={handlers.handleSetArrowDefault}
+      onSetZoneDefault={handlers.handleSetZoneDefault}
+      onSetElementDefault={handlers.handleSetElementDefault}
+      onToggleSelectedLock={state.toggleSelectedLock}
+      onSelectElement={(id) => state.selectElement(id, false)}
+      onToggleLayerVisibility={state.toggleLayerVisibility}
+      onSelectGroup={state.selectGroup}
+      onToggleGroupLock={state.toggleGroupLock}
+      onToggleGroupVisibility={state.toggleGroupVisibility}
+      onRenameGroup={state.renameGroup}
+      onQuickAction={handlers.handleQuickAction}
+      playerOrientationSettings={state.playerOrientationSettings}
+      onUpdatePlayerOrientation={state.updatePlayerOrientationSettings}
+      isAutoNumbering={state.isAutoNumbering}
+      onToggleAutoNumbering={handlers.contextMenuActions.onToggleAutoNumbering}
+      onRenumberArrows={() => {
+        useBoardStore.getState().renumberAllArrowsWithHistory();
+      }}
+      onUpdateSelectedElements={(u) => useBoardStore.getState().updateSelectedElements(u)}
+    />
+  );
 
   return (
     <div className="board-page h-screen flex flex-col bg-bg overflow-hidden">
-      {isWorkbench
-        ? <WorkTopBar {...topBarProps} canUndo={state.canUndo} canRedo={state.canRedo} onUndo={state.undo} onRedo={state.redo}
-            onVideo={QUICK_ANIMATION_ENABLED ? openShow : undefined} />
-        : <BoardTopBarSection {...topBarProps} />}
+      {/* Top Bar */}
+      <BoardTopBarSection
+        rail={rail}
+        tutorialMenu={tutorialMenu}
+        projectName={state.boardDoc.name}
+        isSaved={state.isSaved}
+        isSyncing={state.isSaving}
+        stepInfo={state.boardDoc.steps.length > 1 ? t('bottomSteps.counter', { current: state.currentStepIndex + 1, total: state.boardDoc.steps.length }) : undefined}
+        authIsPro={state.authIsPro}
+        authIsAuthenticated={state.authIsAuthenticated}
+        userInitials={state.authUser?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase() || (state.authIsAuthenticated ? 'U' : '?')}
+        focusMode={state.focusMode}
+        theme={state.theme}
+        isOnline={state.isOnline}
+        onExport={(format) => {
+          switch (format) {
+            case 'png': state.exportController.exportPNG(); break;
+            case 'png-all': state.exportController.exportAllSteps(); break;
+            case 'jpg': state.exportController.exportJPG(); break;
+            case 'pdf': state.exportController.exportPDF(); break;
+            case 'gif': state.exportController.exportGIF(); break;
+            case 'svg': state.exportController.exportSVG(); break;
+          }
+        }}
+        onToggleFocus={state.toggleFocusMode}
+        onToggleTheme={state.toggleTheme}
+        onOpenPalette={state.openCommandPalette}
+        onOpenHelp={() => {
+            // Mutex: close Inspector on mobile when opening CheatSheet
+            if (!state.cheatSheetVisible && state.inspectorOpen && (state.breakpoint === 'sm' || state.breakpoint === 'md')) {
+              state.setInspectorOpen(false);
+            }
+            state.toggleCheatSheet();
+          }}
+        onSelectArrowTool={(type) => {
+          const tool = type === 'pass'
+            ? 'arrow-pass'
+            : type === 'run'
+              ? 'arrow-run'
+              : type === 'shoot'
+                ? 'arrow-shoot'
+                : 'arrow-dribble';
+          state.setActiveTool(tool);
+        }}
+        onSelectZoneTool={(shape) => {
+          state.setActiveTool(
+            shape === 'ellipse' ? 'zone-ellipse' : shape === 'polygon' ? 'zone-polygon' : 'zone'
+          );
+        }}
+        {...tools}
+        onOpenProjects={onOpenProjectsDrawer}
+        onRenameProject={onRenameProject}
+        onNewAnimation={onNewAnimation}
+        onToggleInspector={state.toggleInspector}
+        onOpenAccount={state.authIsAuthenticated ? onOpenSettingsModal : onOpenAuthModal}
+        onUpgrade={onOpenPricingModal}
+        onLogout={state.authIsAuthenticated ? state.signOut : undefined}
+        onOpenSettings={() => onOpenSettingsModal('preferences')}
+        // DEV-ONLY: "Test login" plan switcher in the account menu.
+        // Remove this prop (and useAuthStore.devLogin) once done testing.
+        onDevLogin={import.meta.env.DEV ? state.devLogin : undefined}
+        // DEV-ONLY: "Clear dev data" button in the account menu.
+        // Remove this prop (and useAuthStore.devClearData) once done testing.
+        onClearDevData={import.meta.env.DEV ? state.devClearData : undefined}
+      />
       {props.lineupEdit && (
         <div className="z-30 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-accent/30 bg-surface px-3 py-2 shadow-sm sm:px-5" data-testid="lineup-edit-bar">
           <div className="min-w-0">
@@ -506,20 +487,8 @@ export function BoardPage(props: BoardPageProps) {
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1">
-      {isWorkbench && !state.isPrintMode && (
-        <WorkRail items={props.coachingPanels ? WORK_PANELS : BOARD_PANELS} active={workPanel}
-          onPick={(item) => setWorkPanel(item === workPanel || item === 'board' ? null : item)}
-          onHelp={state.toggleHelpSidebar} onOpenSettings={() => onOpenSettingsModal('preferences')}
-          onOpenPalette={state.openCommandPalette} onOpenShortcuts={() => state.setCheatSheetVisible(true)}
-          onNavigate={onNavigateFooter} version={appVersion} />
-      )}
-      <div className="relative flex min-w-0 flex-1 flex-col">
       {/* Main content */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
-        {isWorkbench && !state.isPrintMode && openPanel}
-        {/* Canvas area */}
-      <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative"
+      <div className="flex-1 flex min-h-0 overflow-hidden"
         onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }}
         onDrop={(e) => {
           e.preventDefault();
@@ -540,7 +509,52 @@ export function BoardPage(props: BoardPageProps) {
           } catch { /* not a squad player drop */ }
         }}
       >
+        {rail && !focusMode && <>
+          <BoardRail benchRef={setBenchTarget} active={panel} onSelect={selectPanel} />
+          {panel && (
+            <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
+              className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
+              <div className="flex items-center border-b border-border pl-4 pr-1">
+                <h2 className="mr-auto text-sm font-semibold">{t(`boardRail.${panel}`)}</h2>
+                <button type="button" className="h-11 w-11 rounded-lg hover:bg-surface2" data-testid="panel-resize"
+                  aria-label={t(expanded ? 'boardRail.shrink' : 'boardRail.expand')} onClick={() => setExpanded(!expanded)}>
+                  {expanded ? '→←' : '↔'}
+                </button>
+                <button type="button" className="h-11 w-11 rounded-lg text-xl hover:bg-surface2"
+                  aria-label={t('boardRail.close')} onClick={() => setPanel(null)}>×</button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                {layers && inspector}
+                {panel === 'squad' && <div ref={setSquadTarget} />}
+                {panel === 'add' && <div className="flex flex-wrap gap-2 p-3 pb-0">
+                  {(['drawing', 'highlighter'] as const).map(tool => (
+                    <button type="button" key={tool} data-testid={`rail-${tool}`} onClick={() => draw(tool)}
+                      className="min-h-11 rounded-lg bg-surface2 px-3 text-xs font-medium hover:text-accent">
+                      {t(tool === 'drawing' ? 'shortcuts.freehand-draw' : 'shortcuts.highlighter')}
+                    </button>
+                  ))}
+                </div>}
+                {panel === 'pitch' && <RailPitch pitchSettings={state.pitchSettings}
+                  onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
+                  onRotatePitch={rotatePitch} onTogglePrintMode={state.togglePrintMode} isPrintMode={state.isPrintMode} />}
+                {(panel === 'exercise' || panel === 'session') && props.coaching && (
+                  <RailCoaching key={panel} {...props.coaching} kind={panel}
+                    onBrowse={() => onOpenProjectsDrawer(panel)} onPlan={() => selectPanel('session')} />
+                )}
+                {panel === 'add' && (
+                  <BoardTools {...tools} onAddText={state.addTextAtCursor}
+                    onSelectArrowTool={type => draw(type === 'pass' ? 'arrow-pass' : type === 'run' ? 'arrow-run' : type === 'shoot' ? 'arrow-shoot' : 'arrow-dribble')}
+                    onSelectZoneTool={shape => draw(shape === 'ellipse' ? 'zone-ellipse' : shape === 'polygon' ? 'zone-polygon' : 'zone')} />
+                )}
+              </div>
+            </aside>
+          )}
+        </>}
+        {/* Canvas area */}
+      <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative">
           <BoardCanvasSection
+            switchInHeader={rail}
+            squadTarget={rail && panel === 'squad' ? squadTarget : null}
             coachPro={state.authIsPro}
             onManageSquad={() => onOpenSettingsModal('squad')}
             stageRef={state.stageRef}
@@ -573,8 +587,7 @@ export function BoardPage(props: BoardPageProps) {
             stepOutlines={state.boardDoc.steps[state.currentStepIndex]?.outlines}
             autoFacing={hasAutoFacing(state.boardDoc)}
             emptyStateOverlay={
-              // The "Add" panel already offers the same and the card would cover the pitch beside it.
-              isWorkbench && workPanel === 'add' ? null : <EmptyStateOverlay
+              <EmptyStateOverlay
                 isVisible={state.elements.length === 0}
                 showCelebration={showCelebration}
                 onAddPlayer={() => state.addPlayerAtCursor('home')}
@@ -619,7 +632,7 @@ export function BoardPage(props: BoardPageProps) {
             viewportTransformRef={viewportTransformRef}
           />
 
-          {!state.authIsPro && !state.isPrintMode && !state.focusMode && (
+          {!state.authIsPro && !state.isPrintMode && !focusMode && (
             <div
               className="pointer-events-none absolute bottom-5 right-20 z-[2] select-none rounded-md border border-border/60 bg-surface/70 px-3 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-muted/70 shadow-sm backdrop-blur"
               aria-hidden="true"
@@ -631,7 +644,7 @@ export function BoardPage(props: BoardPageProps) {
           {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} onSignIn={onOpenAuthModal} onSeePro={() => onOpenPricingModal()} />}
 
           {/* Shortcuts Hint (one-time) */}
-          {!state.focusMode && !isWorkbench && (
+          {!state.focusMode && (
             <ShortcutsHint
               isVisible={!state.hasSeenShortcutsHint && !state.cheatSheetVisible}
               onDismiss={() => state.setHasSeenShortcutsHint(true)}
@@ -642,8 +655,8 @@ export function BoardPage(props: BoardPageProps) {
             />
           )}
 
-          {/* Floating Cheat Sheet — its trigger is in the menu of the workbench */}
-          {!state.focusMode && (!isWorkbench || state.cheatSheetVisible) && (
+          {/* Floating Cheat Sheet — trigger always visible outside focus mode */}
+          {!state.focusMode && (
             <CheatSheetOverlay
               isVisible={state.cheatSheetVisible}
               onClose={state.toggleCheatSheet}
@@ -652,7 +665,7 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {/* Floating Help Button (Sprint E) */}
-          {!state.focusMode && !isWorkbench && (
+          {!state.focusMode && (
             <FloatingHelpButton
               onClick={state.toggleHelpSidebar}
               isPrintMode={state.isPrintMode}
@@ -661,7 +674,7 @@ export function BoardPage(props: BoardPageProps) {
 
           {/* Help Sidebar (Sprint E) */}
           <HelpSidebar
-            isOpen={!state.focusMode && state.helpSidebarOpen}
+            isOpen={!focusMode && state.helpSidebarOpen}
             onClose={() => state.setHelpSidebarOpen(false)}
             onZoomFit={state.zoomFit}
             onToggleFocus={state.toggleFocusMode}
@@ -688,7 +701,7 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {/* Zoom Widget */}
-          {!state.focusMode && !zoomInBar && <ZoomWidget {...zoomProps} />}
+          {!focusMode && !zoomInBar && <ZoomWidget {...zoomProps} />}
 
           {/* Edit overlays (text + player number) */}
           <BoardEditOverlays
@@ -753,44 +766,17 @@ export function BoardPage(props: BoardPageProps) {
             )}
             onClose={state.contextMenu.hideMenu}
           />
-          {isWorkbench && !state.isPrintMode && !state.isPlaying && (
-            <PropertiesCard {...selectionProps} side={isSelectionOnTheRight ? 'left' : 'right'}
-              isOpen={state.inspectorOpen} onToggle={state.toggleInspector} />
-          )}
         </div>
 
         {/* Right Inspector */}
-        {!state.focusMode && !isWorkbench && (
-        <RightInspector
-          {...selectionProps}
-          {...layerProps}
-          isOpen={state.inspectorOpen}
-          width={state.inspectorWidth}
-          onWidthChange={state.setInspectorWidth}
-          activeTab={state.inspectorActiveTab}
-          onActiveTabChange={state.setInspectorActiveTab}
-          onToggle={() => {
-            // Mutex: close CheatSheet when Inspector opens
-            if (!state.inspectorOpen && state.cheatSheetVisible) {
-              state.setCheatSheetVisible(false);
-            }
-            state.toggleInspector();
-          }}
-          breakpoint={state.breakpoint}
-          elements={state.elementsList}
-          onSelectElement={(id) => state.selectElement(id, false)}
-          onToggleLayerVisibility={state.toggleLayerVisibility}
-        />
-        )}
+        {!focusMode && (!rail || (!layers && state.selectedIds.length > 0)) && inspector}
       </div>
 
-      {!state.focusMode && <>
-      {/* Squad Bench — pełnowymiarowy pasek w normalnym flow, tuż nad animacją.
-          Bierze tylko tyle wysokości, ile ma treści (cienki gdy zwinięty), więc
-          obszar roboczy (wiersz flex-1) automatycznie się do niego dokleja —
-          brak rezerwowanej pustej przestrzeni. */}
-      {!isWorkbench && <div className="relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface">
+      {!focusMode && <>
+      {/* Expanded bench stays above playback controls. The desktop rail hosts collapsed actions. */}
+      <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
         <SquadBench
+          collapsedTarget={rail ? benchTarget : null}
           squad={state.squad}
           visible={state.squadVisible}
           canAccess={state.authIsPro}
@@ -806,9 +792,9 @@ export function BoardPage(props: BoardPageProps) {
           onApplyLineupPreset={(slot) => useBoardStore.getState().applyLineupPreset(slot)}
           onEditLineupPreset={(slot) => { props.onEditLineupPreset(slot, 'bench'); }}
         />
-      </div>}
+      </div>
       <SmartBottomBar
-        stepsOnly={isWorkbench}
+        desktopRail={rail && !hasCoarsePointer()}
         elementCount={state.elements.length}
         canUndo={state.canUndo}
         canRedo={state.canRedo}
@@ -841,18 +827,16 @@ export function BoardPage(props: BoardPageProps) {
         onSpeedChange={nextSpeed}
         subscribeProgress={subscribeToProgress}
         stepInfo={state.boardDoc.steps.length > 1 ? t('bottomSteps.counter', { current: state.currentStepIndex + 1, total: state.boardDoc.steps.length }) : undefined}
-        height={isWorkbench ? 76 : state.bottomBarHeight}
-        onHeightChange={isWorkbench ? undefined : state.setBottomBarHeight}
-        collapsed={!isWorkbench && state.bottomBarCollapsed}
-        onToggleCollapsed={isWorkbench ? undefined : state.toggleBottomBarCollapsed}
-        trailing={zoomInBar ? <>{isWorkbench && ANIMATION_ENABLED && <StepCaption />}{QUICK_ANIMATION_ENABLED && <EffectsButton />}<RotatePitchButton /><ZoomWidget {...zoomProps} inline /></> : undefined}
+        height={state.bottomBarHeight}
+        onHeightChange={state.setBottomBarHeight}
+        collapsed={state.bottomBarCollapsed}
+        onToggleCollapsed={state.toggleBottomBarCollapsed}
+        trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<RotatePitchButton /><ZoomWidget {...zoomProps} inline /></> : undefined}
         version={appVersion}
         onNavigate={onNavigateFooter}
       />
 
       </>}
-      </div>
-      </div>
       {/* Command Palette */}
       <CommandPaletteModal
         isOpen={state.commandPaletteOpen}
@@ -863,7 +847,7 @@ export function BoardPage(props: BoardPageProps) {
       {/* Toast */}
       <ToastHint message={state.activeToast?.message ?? null} />
 
-      {state.focusMode && !state.isPrintMode && <FocusSettings pitchSettings={state.pitchSettings}
+      {focusMode && !state.isPrintMode && <FocusSettings pitchSettings={state.pitchSettings}
         onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
         onRotatePitch={rotatePitch}
         onNewAnimation={onNewAnimation} onRename={onRenameProject} onOpenProjects={onOpenProjectsDrawer}

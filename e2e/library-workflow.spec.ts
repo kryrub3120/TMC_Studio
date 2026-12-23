@@ -56,8 +56,6 @@ test.describe("Coaching library workflow", () => {
     };
 
     await openLibrary();
-    // The guide is in the full library.
-    await page.getByTestId("panel-widen").click();
     await page.getByTestId("library-tutorial-open").click();
     const libraryGuide = page.getByTestId("library-tutorial");
     await expect(libraryGuide).toContainText("Narysuj grafikę");
@@ -78,8 +76,6 @@ test.describe("Coaching library workflow", () => {
     await page.getByTestId("create-exercise-project").click();
     await expect(page.locator('[data-tour="projects-panel"]')).toBeHidden();
     await expect(page.getByTestId("exercise-workspace")).toBeVisible();
-    // A new exercise opens beside the pitch; its guide and PDF are on the full page.
-    await page.getByTestId("exercise-page").click();
     await page.getByRole("button", { name: "Szybki przewodnik" }).click();
     await expect(page.getByRole("heading", { name: "Stwórz kompletne ćwiczenie" })).toBeVisible();
     await page.getByRole("button", { name: "Zaczynamy" }).click();
