@@ -234,7 +234,7 @@ export const en = {
         "sessionTitle": "3. Session plan",
         "sessionDesc": "Order the drills, assign staff and squad, then download a PDF or print the plan.",
         "presetTitle": "4. Squad presets",
-        "presetDesc": "Save Low block, Mid block and pressing setups. Load them from the bench or with Option/Alt+1–9.",
+        "presetDesc": "Save Low block, Mid block and pressing setups. Load them from Squad or with Option/Alt+1–9.",
         "cta": "Build a training session"
     },
     "pricingTeaser": {
@@ -259,7 +259,7 @@ export const en = {
         "q6": "Can my whole staff use Team?",
         "a6": "Yes. Team gives 5 seats with individual workspaces and shared billing. Each coach manages their own boards, and you get one invoice.",
         "q7": "Can I save multiple team setups?",
-        "a7": "Yes. Save up to 50 named presets such as Low block or Pressing 4-3-3. Load them from the bench or with Option/Alt+1–9 and edit directly on the pitch.",
+        "a7": "Yes. Save up to 50 named presets such as Low block or Pressing 4-3-3. Load them from Squad or with Option/Alt+1–9 and edit directly on the pitch.",
         "q8": "Can TMC Studio build complete session plans?",
         "a8": "Yes. Combine a graphic with exercise details, sets and rest intervals, then build a session with squad, staff and ordered exercises. Print it or download a PDF."
     },
@@ -277,6 +277,27 @@ export const en = {
     }
 },
   changelog: { title: 'What’s new', description: 'A clear history of how we improve TMC Studio together with the coaching community.', current: 'Current product version: {{version}}', latest: 'Latest', sections: { new: 'New', improved: 'Improved', fixed: 'Fixed' }, releases: {
+    v023: {
+      title: 'A new editor',
+      summary: 'The pitch is in the middle and everything you need is under it: one bar, squad, session plan and projects.',
+      bar: 'From tablet size up, the editor and Focus share one bottom bar: undo, squad and formations, steps, effects, zoom and View.',
+      wheel: 'Right click and long press open one radial menu, for every element and for the empty pitch.',
+      squad: 'Squad and formations open as a row of shirts under the pitch, and the pitch keeps its size.',
+      session: 'Session plan and drill are a thin bar under the pitch. One plan per day is shared by all boards.',
+      library: 'Projects sit in a strip under the pitch. Open one with a click without covering the board.',
+      view: 'The View button shows and hides what you see on the pitch.',
+      share: 'Share an animation on X: post text and video. The top view on a free account, 2.5D on Pro.',
+      account: 'Account, club, settings and Help are in a panel on the right, behind your avatar.',
+      pro: 'Saving a video and the Pro plan open under the animation, without closing the show.',
+      shortcuts: 'Tooltips show keyboard shortcuts, and Help has search and step by step answers.',
+      zoom: 'The mouse wheel and two fingers on a trackpad zoom the pitch towards the pointer.',
+      dialogs: 'The price list scrolls on a phone, and sign-in and purchase windows look like the rest of the app.',
+      export: 'Pictures, GIF and PDF show the whole pitch, whatever the zoom.',
+      print: 'Print view has light bars and leaves the colours of your project alone.',
+      show: 'One step in 2.5D is a finished picture of the whole pitch.',
+      phone: 'On a phone the Focus button is visible and the export menu fits the screen.',
+      name: 'The project name stays readable in the header, on a phone too.',
+    },
     v022: {
       title: 'A new layout on desktop',
       summary: 'Tools live in a side menu, and you describe the drill and session plan next to the pitch.',
@@ -1979,9 +2000,13 @@ export const en = {
     q: {
       player: { q: 'How do I add a player?', s1: 'Open “Add” on the left and choose a player.', s2: 'Drag the player into place.', s3: 'Faster: right-click an empty spot on the pitch.' },
       arrow: { q: 'How do I draw an arrow?', s1: 'Open “Add” on the left and choose an arrow.', s2: 'Drag on the pitch from the start to the end of the arrow.' },
-      anim: { q: 'How do I make an animation?', s1: 'Add a step on the bottom bar.', s2: 'Move the players where they should run.', s3: 'Press Play.' },
+      anim: { q: 'How do I make an animation?', s1: 'Add a step on the bottom bar with “Move +”.', s2: 'Move the players where they should run.', s3: 'Press Play.' },
+      steps: { q: 'How do I duplicate a step or change the speed?', s1: 'On a computer or tablet, click “⋯” next to the step numbers.', s2: 'Choose duplicate, loop, step time or speed.' },
+      wheel: { q: 'How do I change something on the pitch?', s1: 'Right click it, or hold it with your finger.', s2: 'Pick an action from the wheel. On the empty pitch the wheel adds new elements.' },
+      zoom: { q: 'How do I zoom the pitch?', s1: 'Use the mouse wheel, or two fingers on a trackpad or screen.', s2: 'You can also zoom with the buttons at the bottom.' },
+      share: { q: 'How do I share an animation on X?', s1: 'Click “Share” at the top or under the animation.', s2: 'Write the post text, choose the view and prepare the video.', s3: 'On a computer, open X and drag the file in. On a phone or iPad, choose the app.' },
       hidden: { q: 'I cannot see an element on the pitch', s1: 'Click “View” at the bottom and turn on anything that is hidden.', s2: 'Check the step number. The element may be on another step.' },
-      lineups: { q: 'How do I save a line-up?', s1: 'Place the players on the pitch.', s2: 'Open your initials, then Editor and “Squad and kits”, and save the line-up under a name.', s3: 'Load it later from the bench or with the keys.' },
+      lineups: { q: 'How do I save a line-up?', s1: 'Place the players on the pitch.', s2: 'Open “Formations”, choose “Mine” and click “Save from board”.', s3: 'Load it later from the same place or with the keys.' },
       slots: { q: 'How many players fit in my squad?', s1: 'Free account: 5 players.', s2: 'Pro and Club: up to 35 players in each team.' },
       tilt: { q: 'How do I show the action in 2.5D?', s1: 'Choose 2.5D at the top.', s2: 'One step gives a picture, two or more give an animation.' },
       drill: { q: 'How do I make an exercise?', s1: 'Open “Exercise” on the left.', s2: 'Add the drawing from the pitch.', s3: 'Fill in the organisation, coaching points and time.' },

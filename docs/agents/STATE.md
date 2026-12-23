@@ -1,6 +1,6 @@
 # Stan projektu — dla koordynatora
 
-_Stan na 2026-12-23 01:00 (UTC+0). `main` = 9332bdc (PR #336), TMC Studio 0.22.0 (po scaleniu tej zmiany). Aktualizuj przy każdym kamieniu._
+_Stan na 2026-12-23 13:00 (UTC+0). TMC Studio 0.23.0 (nowy edytor w całości). Aktualizuj przy każdym kamieniu._
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
 
@@ -16,7 +16,8 @@ najwyżej 3 konspekty z paska, jak w bibliotece. Główną wartością Pro mają
 
 ### Otwarte PR-y (23.12)
 
-- #337 (koordynacja Codexa, draft): nieaktualny po tej zmianie, można zamknąć.
+Aktualna tabela jest w `docs/HANDOFF.md` §2. Poza nią:
+
 - Dependabot: #309, #311, #312 oraz #313 (Vite 8), #115 (`pnpm/action-setup` 6) i #117 (`@types/node` 26).
   Duże skoki wersji czekają na po starcie (C9).
 - #121–124: szkice identyfikacji, nie scalać.
@@ -67,7 +68,7 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 - Strony treści 1.0 (tag v1.0.0): biblioteki z filtrami, karty ćwiczeń, konto, plany treningu, druk A4,
   Stripe, e-maile, e-book double opt-in, FAQ, og:image, JSON-LD, a11y/axe, Lighthouse ≥ 95, PL/EN/ES.
 - Od 21.12 trzecia biblioteka, Defensopedia (10 działów, kolekcje, zapis na e-book), także w Pass i TMC Admin.
-- TMC Studio 0.22.0: widok A na komputerze, Focus na iPadzie i komputerze, szybka animacja, pokaz 2,5D i wideo. Zapis animacji
+- TMC Studio 0.23.0: nowy edytor (paski pod boiskiem, menu kołowe, udostępnianie), Focus na iPadzie i komputerze, szybka animacja, pokaz 2,5D i wideo. Zapis animacji
   według planu: gość ogląda, Free zapisuje 2D (MP4, GIF), Pro także 2,5D (#326). Nowa strona główna (#310).
 - Identyfikacja „Zryw + Razem” na stronach i w sklepie. Edytor od 0.22.0 ma na komputerze układ widoku A.
 - Ścieżka strona → TMC Studio („Otwórz w TMC Studio”, import, limit gościa, logowanie linkiem, Premium).
