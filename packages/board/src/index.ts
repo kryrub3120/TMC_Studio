@@ -7,6 +7,8 @@ export type { PitchProps, PitchGoal } from './Pitch.js';
 
 export { PlayerNode, FACING_NODE, VISION_NODE, playerColors } from './PlayerNode.js';
 export type { PlayerNodeProps, TeamColors } from './PlayerNode.js';
+export { PlayerLabel, playerLabelBody, LABEL_GAP } from './PlayerLabel.js';
+export type { PlayerLabelProps } from './PlayerLabel.js';
 
 export { BallNode, BALL_ART_NODE, ballRimWidth } from './BallNode.js';
 export { drawBall } from './drawBall.js';

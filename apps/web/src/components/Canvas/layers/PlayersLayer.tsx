@@ -6,7 +6,7 @@ import { memo } from 'react';
 import { Layer } from 'react-konva';
 import type { BoardElement, PitchConfig, TeamSettings } from '@tmc/core';
 import { isPlayerElement, isBallElement, isEquipmentElement, isTextElement } from '@tmc/core';
-import { PlayerNode, BallNode, EquipmentNode, TextNode } from '@tmc/board';
+import { PlayerNode, PlayerLabel, BallNode, EquipmentNode, TextNode } from '@tmc/board';
 
 export interface PlayersLayerProps {
   elements: BoardElement[];
@@ -79,6 +79,9 @@ export const PlayersLayer = memo<PlayersLayerProps>(({
           snapEnabled={snapEnabled}
           onQuickEditNumber={isPlaying ? undefined : onPlayerQuickEdit}
         />
+      ))}
+      {players.map((player) => (
+        <PlayerLabel key={player.id} player={player} teamSettings={teamSettings} side="below" />
       ))}
       {balls.map((ball) => {
         const handleBallDragEnd = (id: string, position: { x: number; y: number }) => {

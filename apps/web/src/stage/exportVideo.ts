@@ -19,6 +19,8 @@ interface VideoOptions {
   flat: boolean;
   /** A GIF on purpose, not only where no video can be made. */
   gif?: boolean;
+  /** Only this part of the animation, in milliseconds. */
+  range?: { from: number; to: number };
   onProgress: (share: number) => void;
   signal: AbortSignal;
 }
@@ -82,10 +84,11 @@ async function encode(options: VideoOptions, codec: VideoCodec, extension: 'mp4'
   output.addVideoTrack(source, { frameRate: FPS });
   try {
     await output.start();
-    const frames = Math.ceil((renderer.timeline.duration / 1000) * FPS);
+    const { from, to } = options.range ?? { from: 0, to: renderer.timeline.duration };
+    const frames = Math.ceil(((to - from) / 1000) * FPS);
     for (let i = 0; i < frames; i += 1) {
       options.signal.throwIfAborted();
-      renderer.draw(ctx, (i / FPS) * 1000, { flat: options.flat });
+      renderer.draw(ctx, from + (i / FPS) * 1000, { flat: options.flat });
       await source.add(i / FPS, 1 / FPS);
       options.onProgress((i + 1) / frames);
       if (i % 4 === 0) await pause();
@@ -102,18 +105,18 @@ async function encode(options: VideoOptions, codec: VideoCodec, extension: 'mp4'
 async function encodeGif(options: VideoOptions): Promise<VideoFile> {
   const { GIFEncoder, applyPalette, quantize } = await import('gifenc');
   const { canvas, ctx, renderer } = prepare(options, GIF_RATIO);
-  const { duration } = renderer.timeline;
+  const { from, to } = options.range ?? { from: 0, to: renderer.timeline.duration };
   const pixels = (ms: number) => {
     renderer.draw(ctx, ms, { flat: options.flat });
     return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
   };
   // One palette for the whole GIF, taken from the end, where all is visible.
-  const palette = quantize(pixels(duration), 256);
+  const palette = quantize(pixels(to), 256);
   const gif = GIFEncoder();
-  const frames = Math.ceil((duration / 1000) * GIF_FPS);
+  const frames = Math.ceil(((to - from) / 1000) * GIF_FPS);
   for (let i = 0; i < frames; i += 1) {
     options.signal.throwIfAborted();
-    gif.writeFrame(applyPalette(pixels((i / GIF_FPS) * 1000), palette), canvas.width, canvas.height, {
+    gif.writeFrame(applyPalette(pixels(from + (i / GIF_FPS) * 1000), palette), canvas.width, canvas.height, {
       ...(i === 0 ? { palette } : {}),
       delay: 1000 / GIF_FPS,
     });
@@ -130,9 +133,9 @@ export function videoFileName(name: string, extension: string): string {
   return `${safe || 'TMC Studio'}.${extension}`;
 }
 
-/** The system share sheet (WhatsApp, AirDrop, saving to Photos) can take this file. */
-export function canShare(file: File): boolean {
-  return typeof navigator.canShare === 'function' && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [file] });
+/** The system share sheet (WhatsApp, AirDrop, saving to Photos) can take these files. */
+export function canShare(...files: File[]): boolean {
+  return typeof navigator.canShare === 'function' && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files });
 }
 
 export function download(file: File): void {

@@ -14,15 +14,17 @@ import { usePlaybackStore, type ShowStrip } from '../store/usePlaybackStore';
 import { logger } from '../lib/logger';
 import { useAuthStore } from '../store/useAuthStore';
 import { canShare, download, exportImage, exportVideo, videoFileName } from './exportVideo';
-import { clearShowIntent, saveShowIntent, type SaveFormat, type ShowIntent, type ShowResume } from './showIntent';
+import { clearShowIntent, saveShowIntent, type SaveFormat, type SaveScope, type ShowIntent, type ShowResume } from './showIntent';
 import { hasNames, withoutNames } from './sharePost';
-import { AccountPanel, ExportPanel, ProPanel, SharePanel, ShowSheet, type Post, type Tile } from './ShowSheet';
+import { AccountPanel, ExportPanel, ProPanel, SharePanel, ShowSheet, StepNumbers, type Post, type Tile } from './ShowSheet';
 import { ShowRenderer, type Show } from './ShowRenderer';
 import { StageSource, type StageAssets } from './StageSource';
+import { stepAt, stepRange } from './timeline';
 import './show.css';
 
 type State = 'loading' | 'playing' | 'paused' | 'ended';
-type Saving = { step: 'none' | 'failed' | 'downloaded' } | { step: 'busy'; percent: number } | { step: 'ready'; file: File };
+type Saving = { step: 'none' | 'failed' | 'downloaded' } | { step: 'busy'; percent: number } | { step: 'ready'; files: File[] };
+type Recorded = Exclude<SaveFormat, 'pdf'>;
 
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
@@ -38,7 +40,9 @@ async function loadFonts(show: Show): Promise<void> {
 /** The strip under the animation. `activating` waits for the payment to reach the account. */
 type Sheet = 'none' | 'export' | 'share' | 'pro' | 'account' | 'activating';
 
-const FORMATS: readonly SaveFormat[] = ['film25', 'film2d', 'gif', 'image', 'pdf'];
+const FILM_FORMATS: readonly SaveFormat[] = ['film25', 'film2d', 'gif', 'pdf'];
+/** One step or each of them: a picture, or a short film of the move to it. */
+const STEP_FORMATS: readonly SaveFormat[] = ['image', 'film25', 'film2d', 'gif'];
 /** A picture of one step: there is nothing to film. */
 const STILL_FORMATS: readonly SaveFormat[] = ['image', 'pdf'];
 
@@ -84,20 +88,25 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const [closeUp, setCloseUp] = useState(false);
   /** One step has nothing to play: it is a picture to look at and save. */
   const single = show.steps.length < 2;
-  const [picture, setPicture] = useState<'none' | 'busy' | 'downloaded' | 'failed'>('none');
   /** What the coach is after; it decides where signing in and paying lead back to. */
   const [action, setAction] = useState<ShowStrip>(resume?.action ?? opensWith ?? 'save');
   const [sheet, setSheet] = useState<Sheet>(() => (!resume ? (opensWith === 'save' ? 'export' : opensWith === 'share' ? 'share' : 'none')
     : resume.status === 'cancelled' ? 'pro' : resume.status === 'login' ? 'account' : 'activating'));
   const [format, setFormat] = useState<SaveFormat>(resume?.format ?? (still !== undefined || single ? 'image' : 'film25'));
+  const [scope, setScope] = useState<SaveScope>(resume?.scope ?? (still !== undefined && !single ? 'step' : 'film'));
+  /** The step chosen for saving. */
+  const [scene, setScene] = useState(resume?.scene ?? still ?? step);
+  /** The step on the screen. */
+  const [current, setCurrent] = useState(still ?? 0);
   const [portrait, setPortrait] = useState(() => resume?.portrait ?? window.innerHeight > window.innerWidth);
   const [cycle, setCycle] = useState<Cycle>(resume?.cycle ?? 'monthly');
   const needs = useCallback((what: SaveFormat): Tile['needs'] => {
-    if (what === 'image' || (what === 'film25' && canSave25D) || (what === 'pdf' && canSavePdf)) return 'none';
+    // A picture from above is free; in 2.5D it is like the film.
+    if ((what === 'image' && flat) || ((what === 'image' || what === 'film25') && canSave25D) || (what === 'pdf' && canSavePdf)) return 'none';
     if ((what === 'film2d' || what === 'gif') && canSave) return 'none';
     // Signed in but still without it: only Pro is missing.
     return canSave ? 'pro' : 'account';
-  }, [canSave, canSave25D, canSavePdf]);
+  }, [canSave, canSave25D, canSavePdf, flat]);
   const [text, setText] = useState(resume?.text ?? name);
   const [names, setNames] = useState(resume?.names ?? false);
   const [post, setPost] = useState<Post>({ step: 'none' });
@@ -123,7 +132,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     }
     renderer.current.setCloseUp(closeUp);
     renderer.current.resize(width, height, ratio);
-    renderer.current.draw(ctx, clock.current, { intro: !calm.current, flat });
+    setCurrent(stepAt(renderer.current.draw(ctx, clock.current, { intro: !calm.current, flat })));
     if (seek.current) seek.current.value = String(clock.current / renderer.current.timeline.duration);
   }, [flat, closeUp]);
 
@@ -176,8 +185,13 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
         sharpness.current = Math.max(1, sharpness.current - 0.5);
         slow = 0;
       }
-      const { duration } = renderer.current!.timeline;
-      if (clock.current >= duration) {
+      const { timeline } = renderer.current!;
+      const { duration } = timeline;
+      // Saving one step as a film: only that move plays, again and again.
+      const only = sheet === 'export' && !single && scope === 'step' && format !== 'image' ? stepRange(timeline, scene) : null;
+      if (only) {
+        if (clock.current < only.from || clock.current >= only.to) clock.current = only.from;
+      } else if (clock.current >= duration) {
         // Under an open strip the animation keeps going: it is what is being bought.
         if (!loop && sheet === 'none') {
           clock.current = duration;
@@ -191,7 +205,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [state, loop, paint, speed, show, sheet]);
+  }, [state, loop, paint, speed, show, sheet, single, scope, scene, format]);
 
   // The preview is drawn again with or without the names; the clock goes on.
   const drawnNameless = useRef(false);
@@ -213,7 +227,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   const toggle = useCallback(() => {
     if (state === 'loading' || single) return;
-    if (state === 'ended') clock.current = 0;
+    if (state === 'ended' || clock.current >= (renderer.current?.timeline.duration ?? Infinity)) clock.current = 0;
     setState(state === 'playing' ? 'paused' : 'playing');
   }, [state, single]);
 
@@ -236,6 +250,16 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     if (target !== undefined) goTo(target);
   }, [goTo, show]);
 
+  /** Stops at a step; playing goes on from there. */
+  const showStep = (index: number) => {
+    if (!renderer.current) return;
+    setScene(index);
+    setCurrent(index);
+    clock.current = renderer.current.timeline.restAt(index);
+    setState('paused');
+    latestPaint.current();
+  };
+
   useEffect(() => () => work.current?.abort(), []);
 
   /** A renderer for a file, framed like the screen. */
@@ -245,65 +269,68 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     return made;
   };
 
-  const saveVideo = async (what: 'film25' | 'film2d' | 'gif') => {
-    if (!assets.current) return;
+  const downloadAll = async (files: File[]) => {
+    for (const [i, file] of files.entries()) {
+      // Browsers drop downloads that start all at once.
+      if (i) await new Promise((resolve) => setTimeout(resolve, 400));
+      download(file);
+    }
+  };
+
+  /** One file, or a numbered one for each step. */
+  const record = async (what: Recorded, above: boolean) => {
+    if (!assets.current || !renderer.current) return;
     const abort = new AbortController();
     work.current = abort;
     setSaving({ step: 'busy', percent: 0 });
     try {
       const source = assets.current;
-      const { blob, extension } = await exportVideo({
-        createRenderer: () => framed(source),
-        portrait,
-        flat: what !== 'film25',
-        gif: what === 'gif',
-        onProgress: (share) => setSaving({ step: 'busy', percent: Math.floor(share * 100) }),
-        signal: abort.signal,
-      });
-      if (abort.signal.aborted) return;
-      const file = new File([blob], videoFileName(name, extension), { type: blob.type });
-      trackExport(extension === 'gif' ? 'gif' : 'video');
-      if (canShare(file)) {
-        // Sharing needs a new tap: the browser forgets the first one while the video is made.
-        setSaving({ step: 'ready', file });
-      } else {
-        download(file);
+      const createRenderer = () => framed(source);
+      const { timeline } = renderer.current;
+      const parts = single || scope === 'film' ? [null] : scope === 'step' ? [scene] : show.steps.map((_, i) => i);
+      const files: File[] = [];
+      for (const [i, part] of parts.entries()) {
+        const title = part === null ? name : `${name} - ${t('bottomSteps.defaultName', { number: String(part + 1).padStart(2, '0') })}`;
+        const onProgress = (share: number) => setSaving({ step: 'busy', percent: Math.floor(((i + share) / parts.length) * 100) });
+        const { blob, extension } = what === 'image'
+          ? {
+            blob: await exportImage({
+              createRenderer, portrait: window.innerHeight > window.innerWidth, flat: above,
+              ms: part === null ? clock.current : timeline.restAt(part),
+            }),
+            extension: 'png' as const,
+          }
+          : await exportVideo({
+            createRenderer, portrait, flat: what !== 'film25', gif: what === 'gif', signal: abort.signal, onProgress,
+            range: part === null ? undefined : stepRange(timeline, part),
+          });
+        if (abort.signal.aborted) return;
+        files.push(new File([blob], videoFileName(title, extension), { type: blob.type }));
+        onProgress(1);
+      }
+      const extension = files[0].name.slice(files[0].name.lastIndexOf('.') + 1);
+      trackExport(extension === 'png' ? 'png' : extension === 'gif' ? 'gif' : 'video');
+      if (!canShare(...files)) {
+        await downloadAll(files);
         setSaving({ step: 'downloaded' });
+      } else if (what === 'image' && files.length === 1) {
+        await share(files);
+        setSaving({ step: 'downloaded' });
+      } else {
+        // Sharing needs a new tap: the browser forgets the first one while the files are made.
+        setSaving({ step: 'ready', files });
       }
     } catch (error) {
       if (abort.signal.aborted) return;
-      logger.error('Video export error:', error);
+      logger.error('Save export error:', error);
       setSaving({ step: 'failed' });
     }
   };
 
-  const savePicture = async () => {
-    if (!assets.current || picture === 'busy') return;
-    setPicture('busy');
-    try {
-      const source = assets.current;
-      const blob = await exportImage({
-        createRenderer: () => framed(source),
-        portrait: window.innerHeight > window.innerWidth,
-        flat: flat || !canSave25D,
-        ms: clock.current,
-      });
-      const file = new File([blob], videoFileName(name, 'png'), { type: blob.type });
-      trackExport('png');
-      if (canShare(file)) await share(file);
-      else download(file);
-      setPicture('downloaded');
-    } catch (error) {
-      logger.error('Picture export error:', error);
-      setPicture('failed');
-    }
-  };
-
-  const run = (what: SaveFormat) => {
+  const run = (what: SaveFormat, above = flat || !canSave25D) => {
     if (state === 'playing') setState('paused');
-    if (what === 'image') void savePicture();
-    else if (what === 'pdf') void onSavePdf();
-    else void saveVideo(what);
+    if (what === 'pdf') void onSavePdf();
+    else void record(what, above);
   };
 
   /** The file for the post. Sharing it or opening X takes another tap. */
@@ -349,23 +376,42 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   /** Keeps what is being saved, for the page that comes back from signing in or paying. */
   const keepIntent = (via: ShowIntent['via']) => saveShowIntent({
-    doc: useBoardStore.getState().document.createdAt, step, portrait, flat, cycle, via, action, text, names,
+    doc: useBoardStore.getState().document.createdAt, step, scope, scene, portrait, flat, cycle, via, action, text, names,
     format: action === 'save' ? format : single ? 'image' : flat ? 'film2d' : 'film25',
   });
 
   const resetResult = () => {
     setSaving({ step: 'none' });
-    setPicture('none');
     setPost({ step: 'none' });
   };
 
   /** The preview shows what the chosen file will look like. */
-  const choose = (what: SaveFormat) => {
+  const choose = (what: SaveFormat, of: SaveScope = scope, at: number = scene) => {
     setFormat(what);
     resetResult();
     setFlat(what === 'film25' ? false : what === 'image' ? flat || !canSave25D : true);
-    // Choosing a film shows it moving.
-    if (!single && what !== 'image' && what !== 'pdf') setState('playing');
+    if (single) return;
+    // Choosing a film shows it moving; a picture stands still at its step.
+    if (what === 'image') {
+      if (renderer.current) clock.current = renderer.current.timeline.restAt(at);
+      setState('paused');
+      latestPaint.current();
+    } else if (what !== 'pdf') {
+      if (of === 'step' && renderer.current) clock.current = stepRange(renderer.current.timeline, at).from;
+      setState('playing');
+    }
+  };
+
+  const chooseScope = (next: SaveScope) => {
+    setScope(next);
+    const offered = next === 'film' ? FILM_FORMATS : STEP_FORMATS;
+    const what = offered.includes(format) ? format : next === 'film' ? (flat || !canSave25D ? 'film2d' : 'film25') : 'image';
+    choose(what, next);
+  };
+
+  const pickScene = (index: number) => {
+    setScene(index);
+    choose(format, scope, index);
   };
 
   const openShare = () => {
@@ -380,7 +426,11 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const openSheet = () => {
     resetResult();
     setAction('save');
-    choose(still !== undefined || single ? 'image' : flat ? 'film2d' : 'film25');
+    const at = current;
+    setScene(at);
+    const of: SaveScope = still !== undefined && !single ? 'step' : 'film';
+    setScope(of);
+    choose(still !== undefined || single ? 'image' : flat ? 'film2d' : 'film25', of, at);
     setSheet('export');
   };
 
@@ -392,7 +442,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   };
 
   const doSave = () => {
-    if (saving.step === 'ready') return void share(saving.file);
+    if (saving.step === 'ready') return void share(saving.files);
     const need = needs(format);
     if (need === 'none') run(format);
     else setSheet(need);
@@ -430,12 +480,12 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     void prepare(flat);
   });
 
-  const share = async (file: File) => {
+  const share = async (files: File[]) => {
     try {
-      await navigator.share({ files: [file] });
+      await navigator.share({ files });
     } catch (error) {
-      // Closing the share sheet is not a failure; anything else still leaves the file.
-      if (!(error instanceof DOMException && error.name === 'AbortError')) download(file);
+      // Closing the share sheet is not a failure; anything else still leaves the files.
+      if (!(error instanceof DOMException && error.name === 'AbortError')) await downloadAll(files);
     }
   };
 
@@ -525,21 +575,28 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     const ctx = node.getContext('2d');
     if (!ctx || !assets.current || state === 'loading' || node.dataset.drawn === view) return;
     node.dataset.drawn = view;
-    const small = new ShowRenderer({ ...show, mark: false, captionStyle }, assets.current);
+    // Names would cover a picture this small.
+    const small = new ShowRenderer({ ...nameless, mark: false, captionStyle }, assets.current);
     small.resize(node.width, node.height, 1);
     small.draw(ctx, small.timeline.restAt(show.steps.length - 1), { flat: what !== 'film25' });
   };
 
   const need = needs(format);
   const saveLabel = saving.step === 'busy' ? t('show.saving', { percent: saving.percent })
-    : saving.step === 'ready' ? t('show.share')
-    : saving.step === 'downloaded' || picture === 'downloaded' ? `${t('show.downloaded')} ✓`
+    : saving.step === 'ready' ? t(format === 'image' ? 'sharePost.button' : 'show.share')
+    : saving.step === 'downloaded' ? `${t('show.downloaded')} ✓`
     : need === 'account' ? t('showSheet.nextAccount')
     : need === 'pro' ? t('showSheet.nextPro')
-    : t(`showSheet.save.${format}`);
-  const failed = picture === 'failed' ? t('show.pictureFailed') : saving.step === 'failed' ? t('show.failed') : null;
+    : single || scope === 'film' ? t(`showSheet.save.${format}`)
+    : t(scope === 'step' ? 'showSheet.saveStep' : 'showSheet.saveSteps', { number: scene + 1 });
+  const failed = saving.step === 'failed' ? t(format === 'image' ? 'show.pictureFailed' : 'show.failed') : null;
+  const offered = single ? STILL_FORMATS : scope === 'film' ? FILM_FORMATS : STEP_FORMATS;
+  /** Where on the seek bar each step stands. */
+  const marks = state === 'loading' || single || !renderer.current ? []
+    : show.steps.map((_, i) => renderer.current!.timeline.restAt(i) / renderer.current!.timeline.duration);
   return createPortal(
     <div className="tmc-show" role="dialog" tabIndex={-1} ref={dialog} aria-modal="true" aria-label={t('show.label')} data-testid="show" data-state={state} data-sheet={sheet === 'none' ? undefined : sheet}
+      data-titled={show.steps.some((s) => s.title) || undefined}
       data-touch-layer="" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
       <canvas ref={canvas} data-testid="show-canvas" onClick={toggle} />
       <div className="tmc-show-bar" ref={bar}>
@@ -578,11 +635,15 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       </div>
       {!single && (
         <div className="tmc-show-seek">
+          <StepNumbers count={show.steps.length} current={current} onPick={showStep} testId="show-step" disabled={state === 'loading'} />
+          <span className="tmc-show-track">
           <input ref={seek} type="range" min="0" max="1" step="any" defaultValue="0" aria-label={t('show.seek')} data-testid="show-seek"
             disabled={state === 'loading'}
             onInput={(event) => {
               if (renderer.current) goTo(event.currentTarget.valueAsNumber * renderer.current.timeline.duration);
             }} />
+          {marks.map((at, i) => <i key={i} aria-hidden="true" style={{ left: `calc(8px + ${at} * (100% - 16px))` }} />)}
+          </span>
           <button type="button" data-testid="show-speed" aria-label={t('bottomSteps.speed', { speed })} onClick={nextSpeed}>{speed}×</button>
         </div>
       )}
@@ -594,11 +655,15 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
           : sheet === 'pro' ? (action === 'share' ? 'sharePost.proTitle' : 'showSheet.proTitle')
           : sheet === 'account' ? (action === 'share' ? 'sharePost.accountTitle' : 'showSheet.accountTitle') : 'showSheet.title')} onClose={closeSheet}>
           {sheet === 'export' && (
-            <ExportPanel tiles={(single ? STILL_FORMATS : FORMATS).map((what) => ({ format: what, needs: needs(what) }))}
-              chosen={format} onChoose={choose} thumbnail={thumbnail} portrait={portrait}
+            <ExportPanel tiles={offered.map((what) => ({ format: what, needs: needs(what) }))}
+              scenes={single ? undefined : {
+                scope, onScope: chooseScope, count: show.steps.length, current: scene, onPick: pickScene,
+                flat, onFlat: (above) => { resetResult(); setFlat(above); },
+              }}
+              chosen={format} onChoose={(what) => choose(what)} thumbnail={thumbnail} portrait={portrait}
               onPortrait={(upright) => { setPortrait(upright); resetResult(); }}
-              label={saveLabel} busy={saving.step === 'busy' || picture === 'busy'} onSave={doSave} failed={failed}
-              onShare={saving.step === 'downloaded' || saving.step === 'ready' || picture === 'downloaded' ? openShare : undefined} />
+              label={saveLabel} busy={saving.step === 'busy'} onSave={doSave} failed={failed}
+              onShare={saving.step === 'downloaded' || saving.step === 'ready' ? openShare : undefined} />
           )}
           {sheet === 'share' && (
             <SharePanel text={text} onText={setText} flat={flat} single={single} post={post} need={shareNeed(flat)}
@@ -614,14 +679,18 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
                 if (!canSave) return setSheet('account');
                 setSheet('share');
                 void prepare(true);
+              } : format === 'image' ? () => {
+                setFlat(true);
+                setSheet('export');
+                run('image', true);
               } : single || format === 'pdf' ? undefined : () => {
                 choose('film2d');
-                if (canSave) { setSheet('export'); run('film2d'); } else setSheet('account');
+                if (canSave) { setSheet('export'); run('film2d', true); } else setSheet('account');
               }}
               onCompare={() => { keepIntent('checkout'); onComparePlans(cycle); }} />
           )}
           {sheet === 'account' && (
-            <AccountPanel share={action === 'share'} forPayment={action === 'share' ? !flat : format === 'film25' || format === 'pdf'} onBeforeSignIn={() => keepIntent('login')} />
+            <AccountPanel share={action === 'share'} forPayment={action === 'share' ? !flat : format === 'film25' || format === 'pdf' || (format === 'image' && !flat)} onBeforeSignIn={() => keepIntent('login')} />
           )}
           {sheet === 'activating' && (
             <div className="tmc-show-sheet-text" role="status">

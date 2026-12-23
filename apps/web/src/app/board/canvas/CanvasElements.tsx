@@ -7,7 +7,7 @@ import React, { useRef, useEffect, useMemo, useState } from 'react';
 import { Group, Layer, Line, Rect, Transformer } from 'react-konva';
 import type Konva from 'konva';
 import type { BoardElement, Position, TextElement, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline, EquipmentElement } from '@tmc/core';
-import { isPlayerElement, isBallElement, isArrowElement, isZoneElement, isTextElement, isDrawingElement, isEquipmentElement, standingDirection, colorOnPitch, ZONE_COLOR } from '@tmc/core';
+import { isPlayerElement, isBallElement, isArrowElement, isZoneElement, isTextElement, isDrawingElement, isEquipmentElement, standingDirection, colorOnPitch, ZONE_COLOR, placeLabels } from '@tmc/core';
 import { arrivingElements, changesLook, interpolateArrowEndpoints, interpolateLook, interpolateZone } from '../../../hooks/useAnimationInterpolation';
 import { useBoardStore } from '../../../store';
 import { MovingGroup, WithProgress } from './PlaybackMotion';
@@ -15,7 +15,7 @@ import { Dimmed, RunTrails, TeamOutline } from './RunTrails';
 import { useEffectPanel } from '../effectPanel';
 import { RunHandles } from './RunHandles';
 import { runsInto } from '../../../utils/runTrails';
-import { Pitch, PlayerNode, BallNode, ArrowNode, ZoneNode, TextNode, ArrowPreview, ZonePreview, PolygonPreview, SelectionBox, DrawingNode, EquipmentNode } from '@tmc/board';
+import { Pitch, PlayerNode, PlayerLabel, playerLabelBody, LABEL_GAP, BallNode, ArrowNode, ZoneNode, TextNode, ArrowPreview, ZonePreview, PolygonPreview, SelectionBox, DrawingNode, EquipmentNode } from '@tmc/board';
 
 export interface CanvasElementsProps {
   // Data
@@ -191,6 +191,31 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
       : undefined;
   };
 
+  const shownPlayers = renderedElements
+    .filter(isPlayerElement)
+    .filter((player) => !hiddenByGroup.has(player.id))
+    .filter((player) =>
+      (player.team === 'home' && layerVisibility.homePlayers) ||
+      (player.team === 'away' && layerVisibility.awayPlayers) ||
+      (player.team !== 'home' && player.team !== 'away' &&
+        (layerVisibility.homePlayers || layerVisibility.awayPlayers))
+    );
+  /** On which side of each player their name goes, so no other piece covers it. */
+  const sidesIn = (step: BoardElement[]) => placeLabels(
+    step.flatMap((e) => {
+      if (hiddenByGroup.has(e.id)) return [];
+      if (isPlayerElement(e)) {
+        const shown = e.team === 'away' ? layerVisibility.awayPlayers : e.team === 'home' ? layerVisibility.homePlayers
+          : layerVisibility.homePlayers || layerVisibility.awayPlayers;
+        return shown ? [playerLabelBody(e, autoFacing ? standingDirection(e, step) : undefined)] : [];
+      }
+      return isBallElement(e) && layerVisibility.ball ? [{ id: e.id, ...e.position, rx: e.radius ?? 11, ry: e.radius ?? 11 }] : [];
+    }),
+    LABEL_GAP,
+  );
+  const labelSides = sidesIn(elements);
+  const nextLabelSides = isPlaying && nextStepElements ? sidesIn(nextStepElements) : undefined;
+
   const transformerRef = useRef<Konva.Transformer>(null);
   const lockedSelectedElements = elements.filter((el) => selectedIds.includes(el.id) && isElementLocked(el.id));
 
@@ -344,15 +369,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
       {arrows.filter((arrow) => arrow !== editingArrow).map(renderArrow)}
 
       {/* Players */}
-      {renderedElements
-        .filter(isPlayerElement)
-        .filter((player) => !hiddenByGroup.has(player.id))
-        .filter((player) => 
-          (player.team === 'home' && layerVisibility.homePlayers) ||
-          (player.team === 'away' && layerVisibility.awayPlayers) ||
-          (player.team !== 'home' && player.team !== 'away' &&
-            (layerVisibility.homePlayers || layerVisibility.awayPlayers))
-        )
+      {shownPlayers
         .map((player) => {
           return resizing(player, (shown) => (
             <PlayerNode
@@ -377,6 +394,20 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
             />
           ));
         })}
+
+      {/* Names lie above all players */}
+      {shownPlayers.map((player) => {
+        const side = labelSides.get(player.id) ?? nextLabelSides?.get(player.id);
+        if (!side) return null;
+        const nextSide = nextLabelSides?.get(player.id);
+        const facing = autoFacing ? standingDirection(player, elements) : undefined;
+        const name = (progress: number) => (
+          <PlayerLabel key={player.id} player={player} teamSettings={teamSettings} side={side} nextSide={nextSide} progress={progress} facing={facing} />
+        );
+        return isPlaying
+          ? <WithProgress key={player.id} active={nextSide !== undefined && nextSide !== side}>{(t) => moving(player, name(t))}</WithProgress>
+          : name(0);
+      })}
 
       {/* Ball */}
       {layerVisibility.ball && renderedElements

@@ -99,3 +99,13 @@ export function buildTimeline(steps: readonly TimelineStep[], stepDuration: numb
     },
   };
 }
+
+/** The part of the show that leads to step `index` and stops there; the first step starts at the beginning. */
+export function stepRange(timeline: Pick<Timeline, 'restAt'>, index: number): { from: number; to: number } {
+  return { from: index > 0 ? timeline.restAt(index - 1) : 0, to: timeline.restAt(index) };
+}
+
+/** The step on the screen: the one being left, or the one arrived at when the move is more than half done. */
+export function stepAt({ index, time }: Pick<Moment, 'index' | 'time'>): number {
+  return time > 0.5 ? index + 1 : index;
+}
