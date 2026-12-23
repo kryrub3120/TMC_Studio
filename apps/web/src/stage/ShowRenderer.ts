@@ -52,7 +52,7 @@ import { bestTilt, createCamera, DEFAULT_MARGIN, isTurned, type Camera, type Fra
 import { drawArrow } from './drawArrow';
 import { drawEquipment, drawGoal } from './drawEquipment';
 import { drawMark, markSize } from './drawMark';
-import { fillTall, frameOf, hullOf } from './framing';
+import { fillTall, frameOf, hullOf, wholeFrame } from './framing';
 import { shade } from './shade';
 import type { StageAssets } from './StageSource';
 import { dimAround, dimmings, zonePoints } from './spotlight';
@@ -114,6 +114,8 @@ const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export class ShowRenderer {
   readonly timeline: Timeline;
   private readonly exercise: Frame;
+  private readonly whole: Frame;
+  private closeUp = false;
   private frame: Frame;
   private turned = false;
   private readonly goals: PitchGoal[];
@@ -139,7 +141,8 @@ export class ShowRenderer {
     const { steps, pitchConfig, pitchSettings, teamSettings, autoFacing } = show;
     this.captionStyle = show.captionStyle;
     this.exercise = frameOf(steps, pitchConfig);
-    this.frame = this.exercise;
+    this.whole = wholeFrame(steps, pitchConfig);
+    this.frame = this.whole;
     this.goals = pitchGoals(pitchConfig, pitchSettings);
     this.timeline = buildTimeline(
       steps.map((step) => ({
@@ -163,6 +166,19 @@ export class ShowRenderer {
     });
   }
 
+  /** False when the action fills the pitch and there is nothing to come closer to. */
+  get hasCloseUp(): boolean {
+    const near = this.exercise, all = this.whole;
+    return near.x1 - near.x0 < (all.x1 - all.x0) * 0.95 || near.y1 - near.y0 < (all.y1 - all.y0) * 0.95;
+  }
+
+  /** Show only the part of the pitch with the action; the next `resize` applies it. */
+  setCloseUp(closeUp: boolean): void {
+    if (closeUp === this.closeUp) return;
+    this.closeUp = closeUp;
+    this.width = 0;
+  }
+
   /** Size of the picture in CSS pixels; `ratio` = canvas pixels per CSS pixel. */
   resize(width: number, height: number, ratio: number): void {
     const same = width === this.width && height === this.height && ratio === this.ratio;
@@ -173,8 +189,9 @@ export class ShowRenderer {
     if (same && bottom === this.margin.bottom) return;
     this.margin = { ...DEFAULT_MARGIN, bottom };
     // A pitch the coach has already stood upright stays upright.
-    this.turned = this.show.pitchSettings.orientation !== 'portrait' && isTurned(this.exercise, width, height);
-    this.frame = this.turned ? this.exercise : fillTall(this.exercise, this.show.pitchConfig, width, height - this.captionRoom());
+    const shown = this.closeUp ? this.exercise : this.whole;
+    this.turned = this.show.pitchSettings.orientation !== 'portrait' && isTurned(shown, width, height);
+    this.frame = this.turned ? shown : fillTall(shown, this.show.pitchConfig, width, height - this.captionRoom());
     this.tilt = bestTilt(this.frame, width, height, this.turned, this.margin);
     this.texture = null;
     this.forgetGround();

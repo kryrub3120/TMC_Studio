@@ -1,7 +1,10 @@
 /**
- * Upgrade Success Modal - Celebration after successful upgrade
- * Shows confetti and highlights new Pro features
+ * Upgrade Success Modal - shown after returning from a successful checkout,
+ * first while the subscription activates, then with what the plan includes.
  */
+
+import { useTranslation } from './i18n.js';
+import { useDialog } from './useDialog.js';
 
 interface UpgradeSuccessModalProps {
   isOpen: boolean;
@@ -10,99 +13,80 @@ interface UpgradeSuccessModalProps {
   mode?: 'activating' | 'success'; // activating = loading, success = celebration
 }
 
-const proFeatures = [
-  { icon: '📦', text: 'Unlimited projects' },
-  { icon: '🎬', text: 'Save animations in 2.5D' },
-  { icon: '📄', text: 'Export multi-page PDFs' },
-  { icon: '♾️', text: 'Unlimited steps' },
-  { icon: '☁️', text: 'Cloud sync & backup' },
-  { icon: '⚡', text: 'Priority support' },
-];
-
-const teamFeatures = [
-  { icon: '⚡', text: 'Everything in Pro' },
-  { icon: '👥', text: '5 team member seats' },
-  { icon: '💳', text: 'Centralized billing' },
-  { icon: '📚', text: 'Coming: Shared library' },
-];
-
 export function UpgradeSuccessModal({
   isOpen,
   onClose,
   plan,
   mode = 'success',
 }: UpgradeSuccessModalProps) {
+  const { t } = useTranslation();
+  const isActivating = mode === 'activating';
+  const dialogRef = useDialog(isOpen, isActivating ? undefined : onClose);
+
   if (!isOpen) return null;
 
-  const features = plan === 'team' ? teamFeatures : proFeatures;
-  const planName = plan === 'team' ? 'Team' : 'Pro';
-  const isActivating = mode === 'activating';
+  // The same list the price list shows, so the two never promise different things.
+  const features = t(`pricing.plans.${plan}.features`).split('|');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4">
       {/* Backdrop */}
-      <div 
+      <div
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         onClick={isActivating ? undefined : onClose}
       />
-      
+
       {/* Modal */}
-      <div className="relative bg-[#1a1a2e] rounded-xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden border border-white/10">
-        {/* Confetti Background Effect (only on success) */}
-        {!isActivating && (
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute top-0 left-1/4 w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
-            <div className="absolute top-10 right-1/4 w-2 h-2 bg-purple-500 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }} />
-            <div className="absolute top-20 left-1/3 w-2 h-2 bg-green-500 rounded-full animate-pulse" style={{ animationDelay: '1s' }} />
-            <div className="absolute top-5 right-1/3 w-2 h-2 bg-yellow-500 rounded-full animate-pulse" style={{ animationDelay: '1.5s' }} />
-          </div>
-        )}
-
-        <div className="relative p-8 text-center">
-          {/* Icon */}
-          <div className={`inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 shadow-lg shadow-blue-500/30 mb-6 ${isActivating ? 'animate-spin' : 'animate-bounce'}`}>
-            <span className="text-4xl">{isActivating ? '⏳' : '🎉'}</span>
-          </div>
-
-          {/* Title */}
-          <h2 className="text-2xl font-bold text-white mb-2">
-            {isActivating ? 'Activating your subscription...' : `Welcome to ${planName}!`}
-          </h2>
-          <p className="text-gray-400 mb-6">
-            {isActivating 
-              ? 'This can take a few seconds. You can keep using the app.' 
-              : 'Your account has been upgraded successfully'}
-          </p>
-
-          {/* Features Grid (only on success) */}
-          {!isActivating && (
-            <>
-              <div className="grid grid-cols-2 gap-3 mb-6">
-                {features.map((feature, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center gap-2 p-3 bg-white/5 rounded-lg border border-white/10"
-                  >
-                    <span className="text-xl">{feature.icon}</span>
-                    <span className="text-sm text-gray-300 text-left">{feature.text}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* CTA */}
-              <button
-                onClick={onClose}
-                className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
-              >
-                Start Creating! 🚀
-              </button>
-
-              <p className="mt-4 text-xs text-gray-500">
-                All features are now unlocked and ready to use
-              </p>
-            </>
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="upgrade-success-title"
+        aria-busy={isActivating}
+        className="relative max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-6 text-center shadow-2xl outline-none sm:p-8"
+      >
+        {/* Icon */}
+        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-accent/15">
+          {isActivating ? (
+            <span className="h-7 w-7 animate-spin rounded-full border-2 border-accent/30 border-t-accent motion-reduce:animate-none" />
+          ) : (
+            <svg className="h-7 w-7 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+            </svg>
           )}
         </div>
+
+        <h2 id="upgrade-success-title" className="text-2xl font-bold text-text">
+          {isActivating
+            ? t('upgradeSuccess.activatingTitle')
+            : t('upgradeSuccess.title', { plan: t(`pricing.plans.${plan}.name`) })}
+        </h2>
+        <p className="mt-2 text-sm text-muted">
+          {t(isActivating ? 'upgradeSuccess.activatingDescription' : 'upgradeSuccess.description')}
+        </p>
+
+        {!isActivating && (
+          <>
+            <ul className="my-6 space-y-2.5 rounded-xl border border-border bg-surface2 p-4 text-left">
+              {features.map((feature) => (
+                <li key={feature} className="flex items-start gap-2 text-sm text-text">
+                  <svg className="h-5 w-5 shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-11 w-full rounded-lg bg-accent px-4 py-3 font-semibold text-[#062016] transition-colors hover:bg-accent-hover"
+            >
+              {t('upgradeSuccess.cta')}
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

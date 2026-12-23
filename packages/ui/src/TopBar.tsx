@@ -383,7 +383,7 @@ const MenuBackdrop: React.FC<{ onClose: () => void; interactive?: boolean }> = (
 );
 
 const ToolMenuPanel: React.FC<{ widthClass?: string; dataTour?: string; children: React.ReactNode }> = ({ widthClass = 'w-[320px]', dataTour, children }) => (
-  <div data-tour={dataTour} className={`absolute right-0 top-full z-50 mt-2 rounded-lg border border-border bg-surface p-2 shadow-lg ${widthClass}`}>
+  <div data-tour={dataTour} className={`absolute right-0 top-full z-50 mt-2 rounded-lg border border-border bg-surface p-2 shadow-lg ${widthClass} max-sm:fixed max-sm:inset-x-2 max-sm:top-12 max-sm:w-auto max-h-[calc(100dvh-4rem)] overflow-y-auto`}>
     {children}
   </div>
 );
@@ -1473,8 +1473,9 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         <button type="button" data-testid="touch-enter-focus" onClick={onToggleFocus}
           title={coarsePointer ? t('topbar.focusMode') : `${t('topbar.focusMode')} (F)`}
-          className="hidden h-11 shrink-0 items-center gap-1.5 rounded-full bg-emerald-300 px-3 text-sm font-bold text-slate-950 lg:flex md:[@media(pointer:coarse)]:flex">
-          <FocusIcon className="h-5 w-5" /> Focus
+          aria-label={t('topbar.focusMode')}
+          className="hidden h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-emerald-300 px-3 text-sm font-bold text-slate-950 max-md:flex lg:flex md:[@media(pointer:coarse)]:flex">
+          <FocusIcon className="h-5 w-5" /> <span className="max-sm:hidden">Focus</span>
         </button>
       </div>
     </header>
