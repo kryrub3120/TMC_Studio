@@ -2,11 +2,14 @@
  * BoardTopBarSection - TopBar wiring for BoardPage
  */
 
+import { ViewSwitch } from './ViewSwitch';
+import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { ContentSiteReturnLink } from '../../components/ContentSiteReturnLink';
 import { TopBar, type ExportFormat } from '@tmc/ui';
 import type { ArrowType, EquipmentType, EquipmentVariant, ZoneShape, Team, PitchBoardPreset } from '@tmc/core';
 
 export interface BoardTopBarSectionProps {
+  rail?: boolean;
   // Document
   projectName: string;
   isSaved: boolean;
@@ -94,6 +97,8 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
 
   return (
     <TopBar
+      rail={props.rail}
+      viewSwitch={props.rail && QUICK_ANIMATION_ENABLED && <ViewSwitch className="in-header" />}
       leading={<ContentSiteReturnLink />}
       projectName={projectName}
       isSaved={isSaved}

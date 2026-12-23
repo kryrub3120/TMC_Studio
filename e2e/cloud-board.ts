@@ -90,7 +90,7 @@ export async function openBoard(page: Page, mode: 'editor' | 'default' = 'editor
   await expect(boardViewport(page)).toBeVisible();
   // Existing editor workflows exercise the full toolbar and cloud badge.
   const exit = page.getByTestId('touch-exit-focus');
-  if (mode === 'editor' && await exit.isVisible()) await exit.tap();
+  if (mode === 'editor' && await exit.isVisible()) await exit.click();
   await page.keyboard.press('Escape');
 }
 

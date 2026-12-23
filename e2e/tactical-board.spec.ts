@@ -39,8 +39,8 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     page: import('@playwright/test').Page,
     startRatio = { x: 0.12, y: 0.12 },
   ) => {
-    const canvas = page.getByTestId('board-viewport').locator('canvas').first();
-    const box = await canvas.boundingBox();
+    // The canvas can still have its previous width while the inspector opens.
+    const box = await page.getByTestId('board-viewport').boundingBox();
     expect(box).not.toBeNull();
     const start = { x: box!.x + box!.width * startRatio.x, y: box!.y + box!.height * startRatio.y };
     const end = { x: start.x + 120, y: start.y + 75 };
@@ -181,7 +181,7 @@ test.describe('Tactical Board — Guest Golden Path', () => {
   ]) {
     test(`white mode preserves the ${board.view} board`, async ({ page }) => {
       const viewport = page.getByTestId('board-viewport');
-      await page.locator('[data-tour="pitch"]').click();
+      await page.getByTestId('rail-pitch').click();
       await page.locator(`[data-board-id="${board.id}"]`).click();
       await page.getByRole('button', { name: /Zresetuj planszę|Reset board|Restablecer pizarra/i }).click();
       await expect(viewport).toHaveAttribute('data-pitch-view', board.view);
@@ -235,6 +235,8 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     await page.keyboard.press('a');
     await dragOnPitch(page);
     await expect(viewport).toHaveAttribute('data-element-count', '1');
+    await expect(page.getByTestId('set-arrow-default')).toBeVisible();
+    await page.getByRole('button', { name: /Zamknij inspektor|Close inspector|Cerrar inspector/i }).click();
     await page.getByRole('button', { name: /Otwórz panel inspektora|Open inspector panel|Abrir panel del inspector/i }).click();
     await expect(page.getByTestId('set-arrow-default')).toBeVisible();
     await expect(page.getByTestId('set-arrow-default')).toContainText(/Ustaw jako domyślne|Set as default|Fijar como predeterminado/i);

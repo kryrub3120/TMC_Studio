@@ -406,7 +406,7 @@ export const useUIStore = create<UIState>()(
       // Initial state
       theme: 'dark',
       themeMode: 'dark',
-      // Start tablets on the pitch. Manual exit lasts for this session, including rotation.
+      // Start tablets on the pitch. A saved preference overrides this first visit default.
       focusMode: typeof window !== 'undefined' && !!window.matchMedia?.(
         '(pointer: coarse) and (min-width: 700px) and (min-height: 550px)'
       ).matches,
@@ -800,6 +800,7 @@ export const useUIStore = create<UIState>()(
         // Only persist these settings
         theme: state.theme,
         themeMode: state.themeMode,
+        focusMode: state.focusMode,
         // cheatSheetVisible: NOT persisted (Hard Rule A)
         hasSeenShortcutsHint: state.hasSeenShortcutsHint,
         gridVisible: state.gridVisible,

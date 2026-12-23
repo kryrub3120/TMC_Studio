@@ -64,6 +64,7 @@ interface ModalOrchestratorProps {
   
   // Projects Drawer
   projectsDrawerOpen: boolean;
+  libraryFilter?: 'exercise' | 'session' | 'all';
   onCloseProjectsDrawer: () => void;
   projectItems: ProjectItem[];
   projectsFolders: FolderItem[];
@@ -241,6 +242,7 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
       {/* Projects Drawer */}
       <ProjectsDrawer
         isOpen={props.projectsDrawerOpen}
+        initialFilter={props.libraryFilter}
         onClose={props.onCloseProjectsDrawer}
         projects={props.projectItems}
         folders={props.projectsFolders}

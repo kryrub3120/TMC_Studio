@@ -17,8 +17,10 @@ test.beforeEach(async ({ page }) => {
 async function boardTheme(page: Page) {
   await expect(page).toHaveURL(/\/board$/);
   await expect(page.getByTestId('board-viewport').locator('canvas').first()).toBeVisible();
-  await expect(page.getByTitle('Add players', { exact: true })).toBeVisible();
-  await expect(page.getByTitle('Show arrows', { exact: true })).toBeVisible();
+  await page.getByTestId('rail-add').click();
+  const panel = page.getByTestId('board-panel');
+  await expect(panel.getByRole('heading', { name: 'Players' })).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'Arrows' })).toBeVisible();
   return page.evaluate(async () => {
     await document.fonts.ready;
     return {

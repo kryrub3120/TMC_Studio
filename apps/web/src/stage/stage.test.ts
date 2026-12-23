@@ -90,6 +90,14 @@ describe('framing', () => {
     expect(rondo.x0).toBeLessThan(465);
   });
 
+  it('keeps both touchlines for a compact match but crops a narrow passing drill', () => {
+    const empty = frameOf([], pitch);
+    const compact = frameOf([{ elements: [player('a', 100, 215), player('b', 1030, 545)] }], pitch);
+    expect(compact).toEqual(empty);
+    const drill = frameOf([{ elements: [player('a', 100, 340), player('b', 1030, 390)] }], pitch);
+    expect(drill.y1 - drill.y0).toBeLessThan(300);
+  });
+
   it('includes the places of every step and an empty document', () => {
     const steps = [{ elements: [player('a', 500, 300)] }, { elements: [player('a', 900, 300)] }];
     expect(frameOf(steps, pitch).x1).toBeGreaterThan(900);

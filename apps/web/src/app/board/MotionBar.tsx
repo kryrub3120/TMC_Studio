@@ -91,12 +91,13 @@ export function StepTitle() {
   );
 }
 
-export function MotionBar({ dismissTools, center, effectsOnly = false }: {
+export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnly = false }: {
   dismissTools: () => void;
   /** The middle of what is on the screen, on the board. */
   center: Position;
   /** Without playback and moves, where the board has its own bar for them. */
   effectsOnly?: boolean;
+  stepArrows?: boolean;
 }) {
   const { t } = useTranslation();
   const isPlaying = useUIStore((s) => s.isPlaying);
@@ -106,11 +107,6 @@ export function MotionBar({ dismissTools, center, effectsOnly = false }: {
   const elements = useBoardStore((s) => s.elements);
   const selectedIds = useBoardStore((s) => s.selectedIds);
   const active = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    // Newer browsers return a promise here, which must not become the effect's cleanup.
-    void active.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [index, steps.length]);
-
   const arms = !!settings?.enabled && settings.showArms;
   const players = elements.filter(isPlayerElement);
   const chosen = players.filter((p) => selectedIds.includes(p.id));
@@ -121,6 +117,23 @@ export function MotionBar({ dismissTools, center, effectsOnly = false }: {
   const step = steps[index];
   const caption = isDefaultStepName(step?.name) ? '' : step.name;
   const [draft, setDraft] = useState<string | null>(null);
+  const editingCaption = draft !== null;
+  useEffect(() => {
+    const button = active.current;
+    const strip = button?.parentElement;
+    if (!button || !strip) return;
+    const reveal = () => {
+      const row = strip.getBoundingClientRect();
+      const item = button.getBoundingClientRect();
+      if (item.left < row.left) strip.scrollLeft += item.left - row.left;
+      else if (item.right > row.right) strip.scrollLeft += item.right - row.right;
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(strip);
+    return () => observer.disconnect();
+  }, [index, steps.length, editingCaption, effectsOnly]);
+
   const captionInput = useRef<{ focus: () => void }>(null);
   const editCaption = () => openCaptionEditor(() => setDraft(caption), captionInput);
   useEffect(() => {
@@ -163,11 +176,14 @@ export function MotionBar({ dismissTools, center, effectsOnly = false }: {
     {!effectsOnly && <div className="coach-pill coach-group" data-testid="focus-motion" role="group" aria-label={t('motionBar.label')}>
       <button type="button" className="coach-play" data-testid="motion-play" disabled={steps.length < 2}
         aria-label={t('bottomSteps.play')}
-        onClick={stopAnd(() => { board.clearSelection(); usePlaybackStore.getState().setShowOpen(true); })}>
+        onClick={stopAnd(() => usePlaybackStore.getState().setShowOpen(true))}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M6 3l15 9-15 9z"/>
         </svg>
       </button>
+      {stepArrows && steps.length > 1 && <button type="button" className="coach-neighbor" data-testid="strip-prev"
+        disabled={index === 0} title={t('bottomSteps.previous')} aria-label={t('bottomSteps.previous')}
+        onClick={stopAnd(() => board.goToStep(index - 1))}>‹</button>}
       <div className="coach-steps">
         {steps.map((step, i) => (
           <button type="button" key={step.id} ref={i === index ? active : undefined} aria-pressed={i === index}
@@ -178,6 +194,9 @@ export function MotionBar({ dismissTools, center, effectsOnly = false }: {
           </button>
         ))}
       </div>
+      {stepArrows && steps.length > 1 && <button type="button" className="coach-neighbor" data-testid="strip-next"
+        disabled={index >= steps.length - 1} title={t('bottomSteps.next')} aria-label={t('bottomSteps.next')}
+        onClick={stopAnd(() => board.goToStep(index + 1))}>›</button>}
       <div className="coach-moves">
         <button type="button" data-testid="motion-remove" disabled={steps.length < 2} aria-label={`− ${t('motionBar.add')}`}
           onClick={stopAnd(() => confirmRemoveMove(index, t))}><b aria-hidden="true">−</b></button>

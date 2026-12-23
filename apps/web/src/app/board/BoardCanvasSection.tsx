@@ -36,6 +36,8 @@ import { zoomToCursorPan, clampPanOffset, centerPanOffset } from '../../utils/vi
 import { useTouchGestures } from '../../hooks/useTouchGestures';
 
 export interface BoardCanvasSectionProps {
+  switchInHeader?: boolean;
+  squadTarget?: HTMLElement | null;
   coachPro: boolean;
   onManageSquad: () => void;
   // Canvas config
@@ -203,7 +205,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
 
   const setZoom = useUIStore((s) => s.setZoom);
   const viewportLocked = useUIStore(isViewLocked);
-  const touchFocus = useUIStore((s) => s.focusMode && hasCoarsePointer());
+  const focusMode = useUIStore((s) => s.focusMode);
   const { t } = useTranslation();
   const snapEnabled = useUIStore((s) => s.snapEnabled);
 
@@ -261,10 +263,13 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   }, [containerSize.width]);
 
   // ─── Fit-zoom computation ────────────────────────────────────────────
+  // The Focus controls are overlaid on the stage. Leave room for both rows at fit zoom.
+  const desktopFocus = focusMode && !!props.switchInHeader && !hasCoarsePointer();
+  const focusInset = desktopFocus && containerSize.height >= 480 ? 108 : 0;
   const fitZoom = containerSize.width > MIN_CONTAINER_SIZE && containerSize.height > MIN_CONTAINER_SIZE
     ? Math.min(
         (containerSize.width - containerPadding) / canvasWidth,
-        (containerSize.height - containerPadding) / canvasHeight,
+        (containerSize.height - containerPadding - focusInset) / canvasHeight,
         MAX_FIT_UPSCALE,
       )
     : 1;
@@ -639,7 +644,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     tap.current = undefined;
     previousTap.current = undefined;
     setTouchTarget(undefined);
-  }, [currentStepIndex, editable]);
+  }, [currentStepIndex, editable, focusMode]);
   const target = elements.find((el) => el.id === touchTarget);
   const singleTarget = target && selectedIds.length === 1 && selectedIds[0] === target.id ? target : undefined;
   const selectedTool = editable && !touchDragging && !marqueeStart ? singleTarget : undefined;
@@ -655,6 +660,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const single = selectedIds.length === 1 ? elements.find((el) => el.id === selectedIds[0]) : undefined;
   const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
+  const squadChoice = useRef<NonNullable<React.ComponentProps<typeof CoachDock>['choice']>>({ panel: 'squad', team: 'home' });
   const effectPanel = useEffectPanel((s) => s.panel);
   const effectsOpen = useEffectPanel((s) => s.isBarOpen);
   const viewCenter = {
@@ -682,7 +688,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     setTouchTarget(undefined);
     if (
       !editable ||
-      (e.pointerType !== 'touch' && e.pointerType !== 'pen') ||
+      (e.pointerType !== 'touch' && e.pointerType !== 'pen' && !(focusMode && e.pointerType === 'mouse' && e.button === 0 && !spaceHeld)) ||
       !e.isPrimary ||
       !(e.target as Element).closest('.konvajs-content')
     ) {
@@ -775,7 +781,11 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       onPointerMove={handleContainerPointerMove}
       onPointerUp={handleContainerPointerUp}
     >
-      <CanvasShell emptyStateOverlay={touchFocus ? null : emptyStateOverlay}>
+      {props.squadTarget && !focusMode && (
+        <CoachDock choice={squadChoice.current} target={props.squadTarget} pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
+          pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
+      )}
+      <CanvasShell emptyStateOverlay={focusMode ? null : emptyStateOverlay}>
         {useNewCanvas ? (
           <BoardCanvas
             ref={stageRef}
@@ -890,8 +900,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           />
         )}
       </CanvasShell>
-      {!touchFocus && !isPrintMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
-      {touchFocus && !isPrintMode && (
+      {!props.switchInHeader && !focusMode && !isPrintMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
+      {focusMode && !isPrintMode && (
         <div data-touch-layer="" className="coach-bottom"
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <div className="coach-above">
@@ -904,7 +914,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
               pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
           )}
-          {QUICK_ANIMATION_ENABLED && focusBars && <MotionBar center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />}
+          {QUICK_ANIMATION_ENABLED && focusBars && <MotionBar stepArrows={desktopFocus} center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />}
           <div data-testid="focus-zoom" className="coach-pill coach-group coach-zoom">
             <button type="button" aria-label={t('zoom.outAria')} disabled={zoom <= ZOOM_MIN}
               onClick={() => changeFocusZoom(-ZOOM_STEP)}>−</button>
@@ -914,7 +924,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           </div>
         </div>
       )}
-      {!touchFocus && effectsOpen && editable && !isPrintMode && QUICK_ANIMATION_ENABLED && (
+      {!focusMode && effectsOpen && editable && !isPrintMode && QUICK_ANIMATION_ENABLED && (
         <div data-touch-layer="" className="coach-bottom"
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <div className="coach-above justify-center">

@@ -127,3 +127,51 @@
   /* A phone needs the whole board while players are chosen. */
   .coach-bottom:has(.coach-picker) > :not(.coach-above), .coach-bottom:has(.coach-picker) .coach-mark { display: none; }
 }
+
+.board-squad .coach-body { padding: 12px; font-size: 13px; }
+.board-squad .coach-body p { color: inherit; }
+.board-squad button { min-height: 44px; padding: 6px 10px; background: color-mix(in srgb, currentColor 7%, transparent); border-radius: 8px; }
+.board-squad button:disabled { opacity: .45; }
+.board-squad button:enabled:hover { outline: 1px solid currentColor; }
+
+/* Selecting the first stroke must not resize the canvas during the next one. */
+.board-page:has([data-ink]) [data-tour="inspector"] { display: none; }
+
+.coach-group .coach-neighbor { display: none; }
+@media (min-width: 1024px) and (pointer: fine) {
+  .coach-bottom .coach-group .coach-neighbor {
+    display: flex;
+    min-width: 27px;
+    min-height: 40px;
+    padding: 0;
+    font-size: 23px;
+  }
+  .coach-top { max-width: calc(50vw - 156px); }
+  .coach-top button { flex-shrink: 0; }
+  .coach-top button[data-status] { flex-shrink: 1; min-width: 44px; }
+  .coach-top button[data-status] span[role=status] { white-space: nowrap; }
+  .coach-top button[data-status] span:nth-child(2) { min-width: 0; }
+  .coach-top button:hover, .coach-group button:not(.coach-launch, .coach-play, [aria-pressed=true]):enabled:hover,
+  .coach-help:hover, .coach-rotate:hover { background-color: #ffffff1f; }
+  .coach-group .coach-launch:hover, .coach-group .coach-play:enabled:hover { background: #a4f6e1; }
+  .coach-group button:focus-visible, .coach-top button:focus-visible { outline: 2px solid #75efd0; outline-offset: -2px; }
+  /* Only the strip of numbered moves shrinks. Longer labels must not push zoom onto the pitch. */
+  .coach-bottom .coach-group:has(.coach-steps) { flex: 1 1 0; min-width: 242px; max-width: max-content; }
+  .coach-bottom .coach-group .coach-steps { max-width: 308px; }
+}
+@media (min-width: 1024px) and (max-width: 1439px) and (pointer: fine) {
+  .coach-top .coach-new-label { display: none; }
+  .coach-top [data-status] span[role=status] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (min-width: 1024px) and (max-width: 1200px) and (pointer: fine) {
+  .coach-top .coach-setting-label { display: none; }
+  .coach-bottom .coach-group { gap: 2px; padding: 4px; }
+  .coach-bottom .coach-group button { min-width: 40px; min-height: 42px; padding-inline: 6px; }
+  .coach-bottom .coach-group .coach-tile { min-width: 44px; padding-inline: 2px; }
+  .coach-bottom .coach-group .coach-launch { font-size: 12px; }
+  .board-page .coach-bottom { gap: 5px; padding-inline: 6px; }
+}
+
+@media (min-width: 1024px) and (max-width: 1120px) and (pointer: fine) {
+  .coach-bottom .coach-zoom output { display: none; }
+}

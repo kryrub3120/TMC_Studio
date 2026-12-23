@@ -12,3 +12,15 @@
 :root:has(.coach-caption) .view-switch, :root:has(.coach-caption) .coach-rotate { visibility: hidden; }
 /* A phone lying down: the pitch reaches the top, but there is room beside it. */
 @media (max-height: 500px) { .view-switch.on-board { left: 6px; transform: none; flex-direction: column; border-radius: 26px; } }
+
+.view-switch button:focus-visible { outline: 2px solid #75efd0; outline-offset: 2px; }
+@media (min-width: 1024px) and (pointer: fine) {
+  /* Same position in the editor, Focus and the presentation. */
+  .board-page header:has(.view-switch.in-header) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); }
+  .board-page header:has(.view-switch.in-header) > div:first-child { max-width: 100%; }
+  .view-switch.in-focus { left: 50%; top: 14px; right: auto; transform: translateX(-50%); }
+}
+@media (min-width: 1024px) and (max-width: 1120px) and (pointer: fine) {
+  .board-page header:has(.view-switch.in-header) [data-tour=shortcuts] span { display: none; }
+  .board-page header:has(.view-switch.in-header) > div:last-child { gap: 1px; }
+}
