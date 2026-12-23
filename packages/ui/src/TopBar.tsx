@@ -1293,7 +1293,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </>}
         {onShare && (
           <button type="button" data-testid="topbar-share" onClick={onShare} title={t('sharePost.button')} aria-label={t('sharePost.button')}
-            className="hidden sm:flex items-center gap-2 rounded-md border border-accent/60 bg-accent/10 px-2 py-1.5 text-sm text-accent min-[1700px]:px-2.5 transition-all duration-fast hover:bg-accent/20 active:scale-95 [@media(pointer:coarse)]:min-h-11">
+            className="hidden sm:flex items-center gap-2 rounded-md border border-accent/60 bg-accent/10 px-2 py-1.5 text-sm text-accent min-[1700px]:px-2.5 [@media(pointer:fine)_and_(max-width:1099px)]:px-1 transition-all duration-fast hover:bg-accent/20 active:scale-95 [@media(pointer:coarse)]:min-h-11">
             <ShareIcon className="h-4 w-4" />
             <span className="hidden min-[1700px]:inline">{t('sharePost.button')}</span>
           </button>
