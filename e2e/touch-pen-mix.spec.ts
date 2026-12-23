@@ -152,9 +152,9 @@ test("long pen stroke keeps its endpoints across undo, redo and reload", async (
       Math.min((canvas.width - 16) / 1130, (canvas.height - 16) / 760),
     );
   expect((stroke.points[100] - stroke.points[0]) * scale).toBeCloseTo(200, 0);
-  await page.getByRole("button", { name: "Cofnij", exact: true }).tap();
+  await page.getByTestId("board-viewport").getByRole("button", { name: "Cofnij", exact: true }).tap();
   await expect(board).toHaveAttribute("data-element-count", "0");
-  await page.getByRole("button", { name: "Ponów", exact: true }).tap();
+  await page.getByTestId("board-viewport").getByRole("button", { name: "Ponów", exact: true }).tap();
   await expect(board).toHaveAttribute("data-element-count", "1");
   await expectSavedAfterEdit(page);
   await page.reload();

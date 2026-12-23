@@ -56,8 +56,11 @@ export type { SmartBottomBarProps } from './SmartBottomBar.js';
 export { CommandPaletteModal } from './CommandPaletteModal.js';
 export type { CommandPaletteModalProps, CommandAction, CommandCategory } from './CommandPaletteModal.js';
 
-export { CheatSheetOverlay } from './CheatSheetOverlay.js';
-export type { CheatSheetOverlayProps } from './CheatSheetOverlay.js';
+export { Tooltips } from './Tooltips.js';
+export type { TooltipsProps, TipShortcut } from './Tooltips.js';
+export { ShortcutsStrip } from './ShortcutsStrip.js';
+export type { ShortcutsStripProps, ShortcutStripGroup, ShortcutStripItem } from './ShortcutsStrip.js';
+export { isApplePlatform } from './keyboardPlatform.js';
 export { ShortcutsHint } from './ShortcutsHint.js';
 export type { ShortcutsHintProps } from './ShortcutsHint.js';
 export { EmptyStateOverlay } from './EmptyStateOverlay.js';
@@ -138,8 +141,8 @@ export { FloatingHelpButton } from './FloatingHelpButton.js';
 export type { FloatingHelpButtonProps } from './FloatingHelpButton.js';
 export { HelpSidebar } from './HelpSidebar.js';
 export type { HelpSidebarProps, ProjectSaveStatus } from './HelpSidebar.js';
-export { SHORTCUT_SECTIONS, TOOL_ACTIONS, HELP_TIPS } from './helpSidebarData.js';
-export type { HelpShortcutItem, HelpSection, ToolAction, HelpTip } from './helpSidebarData.js';
+export { TOOL_ACTIONS, HELP_TIPS } from './helpSidebarData.js';
+export type { ToolAction, HelpTip } from './helpSidebarData.js';
 
 // FAQ (Sprint H2)
 export { FaqSearch } from './FaqSearch.js';

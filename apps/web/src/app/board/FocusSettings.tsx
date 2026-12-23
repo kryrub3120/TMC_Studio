@@ -100,7 +100,7 @@ export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveSt
       <div className="coach-pill coach-top fixed left-[68px] top-3 flex items-center px-1" data-testid="focus-settings">
         {(['pitch', 'motion'] as const).map(item => item === 'motion' && !QUICK_ANIMATION_ENABLED ? null : (
           <button type="button" className="h-11 min-w-11 rounded-full px-3 active:bg-white/20"
-            data-testid={'focus-' + item + '-settings'} key={item} title={t(`focusSettings.${item}`)}
+            data-testid={'focus-' + item + '-settings'} key={item} data-tip={t(`focusSettings.${item}`)}
             aria-label={t(`focusSettings.${item}`)}
             aria-expanded={item === 'pitch' ? quick : undefined}
             onClick={() => {
@@ -118,7 +118,7 @@ export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveSt
           </button>
         ))}
         {QUICK_ANIMATION_ENABLED && onNewAnimation && (
-          <button type="button" className="h-11 min-w-11 rounded-full px-3 active:bg-white/20" data-testid="focus-new-animation" title={t('projects.newAnimation')}
+          <button type="button" className="h-11 min-w-11 rounded-full px-3 active:bg-white/20" data-testid="focus-new-animation" data-tip={t('projects.newAnimation')}
             aria-label={t('projects.newAnimation')}
             onClick={() => { ui.pause(); setQuick(false); onNewAnimation(); }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"
@@ -130,7 +130,7 @@ export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveSt
         )}
         {QUICK_ANIMATION_ENABLED && (
           <button type="button" className="h-11 min-w-11 rounded-full px-3 active:bg-white/20 max-sm:hidden" data-testid="focus-picture"
-            aria-label={t('show.picture')} title={t('show.picture')} onClick={savePicture}>
+            aria-label={t('show.picture')} data-tip={t('show.picture')} onClick={savePicture}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
               strokeLinejoin="round" aria-hidden="true" className="inline">
               <path d="M3 7h4l2-3h6l2 3h4v13H3z" /><circle cx="12" cy="13" r="4" />
@@ -138,7 +138,7 @@ export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveSt
           </button>
         )}
         <button type="button" className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 text-xs font-medium text-slate-300 active:bg-white/20"
-          data-testid="focus-save" data-status={saveState} title={t('focusSettings.file')} aria-expanded={file}
+          data-testid="focus-save" data-status={saveState} aria-label={t('focusSettings.file')} data-tip={t('focusSettings.file')} aria-expanded={file}
           onClick={() => { ui.pause(); setQuick(false); setFile(!file); }}>
           <span className={`h-2 w-2 shrink-0 rounded-full ${DOTS[saveState]}`} aria-hidden="true" />
           <span className="max-w-[170px] truncate text-sm font-semibold text-slate-50 max-[1159px]:hidden">{fileName}</span>
@@ -148,7 +148,7 @@ export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveSt
       {QUICK_ANIMATION_ENABLED && <ViewSwitch className="in-focus" />}
       {file && <FilePanel saveState={saveState} onRename={onRename} onOpenProjects={onOpenProjects} onClose={closeFile} />}
       <button type="button" className="coach-pill coach-rotate" data-testid="focus-rotate" aria-label={t('focusSettings.rotate')}
-        title={t('focusSettings.rotate')} onClick={() => { ui.pause(); props.onRotatePitch?.(); }}>
+        data-tip={t('focusSettings.rotate')} onClick={() => { ui.pause(); props.onRotatePitch?.(); }}>
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect x="3" y="11" width="12" height="9" rx="1.5" /><path d="M8 6h6a6 6 0 0 1 6 6v2m0 0l-3-3m3 3l3-3" />
         </svg>

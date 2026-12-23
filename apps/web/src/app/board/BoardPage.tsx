@@ -16,7 +16,8 @@ import {
   RightInspector,
   SmartBottomBar,
   CommandPaletteModal, 
-  CheatSheetOverlay, 
+  ShortcutsStrip,
+  Tooltips,
   ShortcutsHint, 
   EmptyStateOverlay, 
   ToastHint, 
@@ -56,7 +57,9 @@ import { hasAutoFacing } from '../../utils/autoFacing';
 import { useScreenLock } from '../../hooks/useScreenLock';
 import { useViewportSync } from '../../hooks/useViewportSync';
 import { hasCoarsePointer, shouldShowTutorial } from './tutorialVisibility';
-import { auditShortcutConflicts } from '../../shortcuts/shortcutMap';
+import { auditShortcutConflicts, findShortcut } from '../../shortcuts/shortcutMap';
+import { shortcutKey, shortcutStripGroups } from '../../shortcuts/shortcutList';
+import { useUIStore } from '../../store/useUIStore';
 
 export { type BoardPageProps } from '../routes/useBoardPageState';
 
@@ -163,6 +166,12 @@ export function BoardPage(props: BoardPageProps) {
   });
 
   const rotatePitch = useBoardStore((s) => s.rotatePitch);
+  const shortcutOverrides = useUIStore((s) => s.shortcutOverrides);
+  const resolveShortcut = (id: string) => findShortcut(id)
+    ? { name: t(`shortcutNames.${id}`), keys: shortcutKey(id, shortcutOverrides)! }
+    : null;
+  // The strip takes the place of the bottom bar, so the pitch keeps its size.
+  const shortcutsOpen = state.cheatSheetVisible;
   // Beside the steps the zoom does not cover the pitch. A narrow or upright screen has
   // no room there, but it has some under the pitch.
   const zoomInBar = (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !state.bottomBarCollapsed;
@@ -398,10 +407,6 @@ export function BoardPage(props: BoardPageProps) {
           state.setInspectorActiveTab('props');
           return;
         }
-        // Mutex: close CheatSheet when Inspector opens
-        if (!state.inspectorOpen && state.cheatSheetVisible) {
-          state.setCheatSheetVisible(false);
-        }
         state.toggleInspector();
       }}
       labelInputRef={state.labelInputRef}
@@ -463,13 +468,9 @@ export function BoardPage(props: BoardPageProps) {
         onToggleFocus={state.toggleFocusMode}
         onToggleTheme={state.toggleTheme}
         onOpenPalette={state.openCommandPalette}
-        onOpenHelp={() => {
-            // Mutex: close Inspector on mobile when opening CheatSheet
-            if (!state.cheatSheetVisible && state.inspectorOpen && (state.breakpoint === 'sm' || state.breakpoint === 'md')) {
-              state.setInspectorOpen(false);
-            }
-            state.toggleCheatSheet();
-          }}
+        onOpenHelp={state.toggleHelpSidebar}
+        onToggleShortcuts={state.toggleCheatSheet}
+        shortcutsOpen={shortcutsOpen}
         onSelectArrowTool={(type) => {
           const tool = type === 'pass'
             ? 'arrow-pass'
@@ -681,15 +682,6 @@ export function BoardPage(props: BoardPageProps) {
             />
           )}
 
-          {/* Floating Cheat Sheet — trigger always visible outside focus mode */}
-          {!state.focusMode && (
-            <CheatSheetOverlay
-              isVisible={state.cheatSheetVisible}
-              onClose={state.toggleCheatSheet}
-              showAnimationShortcuts={ANIMATION_ENABLED}
-            />
-          )}
-
           {/* Floating Help Button (Sprint E) */}
           {!state.focusMode && (
             <FloatingHelpButton
@@ -713,6 +705,7 @@ export function BoardPage(props: BoardPageProps) {
             onOpenTeamPanel={() => props.onOpenSettingsModal('club')}
             onOpenSettings={props.onOpenSettingsModal}
             onOpenAuthModal={props.onOpenAuthModal}
+            onOpenShortcuts={() => state.setCheatSheetVisible(true)}
           />
 
           {/* Tutorial Overlay (Sprint F + H1) — role-aware, controlled by state.showTutorial */}
@@ -800,10 +793,11 @@ export function BoardPage(props: BoardPageProps) {
         {!focusMode && !props.library && (!rail || (!layers && state.selectedIds.length > 0)) && inspector}
       </div>
 
-      {/* The library strip takes the place of the bench and playback bar. */}
-      {!focusMode && !props.library && <div className="relative shrink-0" data-testid="board-bottom">
+      <div className="relative shrink-0" data-testid="board-bottom">
       {/* The strip lies on the hidden bar, so the board keeps its size. */}
-      <div className={stripShown ? 'invisible' : 'contents'}>
+      <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: '' } : {})}>
+      {/* The library strip takes the place of the bench and playback bar. */}
+      {!focusMode && !props.library && <>
       {/* Expanded bench stays above playback controls. The desktop rail hosts collapsed actions. */}
       <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
         <SquadBench
@@ -867,10 +861,21 @@ export function BoardPage(props: BoardPageProps) {
         onNavigate={onNavigateFooter}
       />
 
+      </>}
       </div>
-      {stripShown && <SquadStrip pro={state.authIsPro} />}
-      </div>}
+      {stripShown && !shortcutsOpen && !props.library && <SquadStrip pro={state.authIsPro} />}
+      {shortcutsOpen && (
+        <div className="absolute inset-x-2 bottom-1.5 z-50">
+          <ShortcutsStrip
+            groups={shortcutStripGroups(t, shortcutOverrides, ANIMATION_ENABLED)}
+            onClose={() => state.setCheatSheetVisible(false)}
+            onUndo={state.undo} onRedo={state.redo} canUndo={state.canUndo} canRedo={state.canRedo}
+          />
+        </div>
+      )}
       </div>
+      </div>
+      <Tooltips resolve={resolveShortcut} />
       {/* Command Palette */}
       <CommandPaletteModal
         isOpen={state.commandPaletteOpen}

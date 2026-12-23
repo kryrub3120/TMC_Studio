@@ -744,9 +744,10 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
         break;
         
       case 'escape': {
-        // The bottom strip goes first, then the selection.
+        // One step at a time: the shortcuts strip, the bottom strip, then the selection.
         const { bottomStrip, setBottomStrip } = useUIStore.getState();
-        if (bottomStrip === 'squad' || bottomStrip === 'forms') setBottomStrip(null);
+        if (uiState.cheatSheetVisible) uiState.setCheatSheetVisible(false);
+        else if (bottomStrip === 'squad' || bottomStrip === 'forms') setBottomStrip(null);
         else cmdRegistry.board.selection.clear();
         break;
       }
