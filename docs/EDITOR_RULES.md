@@ -34,7 +34,7 @@ Zmieniasz gest, klik lub skrót = popraw tabelę w tym samym PR.
 | --- | --- | --- |
 | Lewy przycisk | zaznacza i przesuwa | bez zmian |
 | Prawy przycisk | pionowe menu | koło, w całości na ekranie, bez menu przeglądarki |
-| Kółko / dwa palce na trackpadzie | nic na boisku; nad zaznaczonym elementem zmienia jego rozmiar | przybliża i oddala (decyzja); co ze zmianą rozmiaru zaznaczonego elementu, ustalić przy wdrożeniu |
+| Kółko / dwa palce na trackpadzie | nic na boisku; nad zaznaczonym elementem zmienia jego rozmiar | decyzja: przybliża i oddala do kursora. Propozycja: także nad zaznaczonym elementem, a jego rozmiar zmienia się z menu i skrótem |
 | Szczypanie na trackpadzie, Ctrl/Cmd + kółko | zoom do kursora | bez zmian |
 | Spacja + przeciągnięcie | przesuwa widok | bez zmian |
 | Alt + kółko | obrót zawodnika | bez zmian |
