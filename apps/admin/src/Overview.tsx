@@ -3,12 +3,14 @@ import type { CloudSession, PaymentsResult } from "./cloud";
 import { money, PaymentsPage, ServicesPage, useLoad, type Service } from "./Ops";
 import { OPS_COPY } from "./opsCopy";
 import { TeamPage } from "./Team";
+import { ClubsPage, expiringClubs, GrantSection, type Club } from "./Clubs";
+import { CLUBS_COPY } from "./clubsCopy";
 import type { TeamRole } from "./roles";
 import { OVERVIEW_COPY, type OverviewCopy } from "./overviewCopy";
 import type { Lang } from "./types";
 import "./overview.css";
 
-export const SECTIONS = ["dashboard", "users", "payments", "drills", "team", "services"] as const;
+export const SECTIONS = ["dashboard", "users", "clubs", "payments", "drills", "team", "services"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 /** The section survives a reload through the address (#users). */
@@ -125,8 +127,22 @@ function DashboardPage({
     ),
   );
 
+  const clubs = useLoad<Club[]>(
+    useCallback(
+      () => (role === "content" || role === "newsletter"
+        ? Promise.resolve([])
+        : (session.read("admin_clubs", {}) as Promise<Club[]>)),
+      [session, role],
+    ),
+  );
   const todo = data
     ? [
+        ...expiringClubs(Array.isArray(clubs.data) ? clubs.data : []).map((club) => ({
+          title: CLUBS_COPY[lang].expiring(club.name),
+          hint: CLUBS_COPY[lang].until(formatDate(lang, club.grant!.until, "")),
+          action: copy.open,
+          go: () => onOpen("clubs"),
+        })),
         ...(payments.data?.failed.count
           ? [{ title: ops.todoFailed(payments.data.failed.count), hint: ops.todoFailedHint, action: copy.open, go: () => onOpen("payments") }]
           : []),
@@ -300,7 +316,7 @@ function DashboardPage({
   );
 }
 
-function PersonCard({ lang, session, id, onClose }: { lang: Lang; session: CloudSession; id: string; onClose: () => void }) {
+function PersonCard({ lang, session, id, canChange, onClose }: { lang: Lang; session: CloudSession; id: string; canChange: boolean; onClose: () => void }) {
   const copy = OVERVIEW_COPY[lang];
   const { data, failed, retry } = useRead<Person>(session, "admin_user", { p_id: id });
   const person = data?.id === id ? data : null;
@@ -337,6 +353,7 @@ function PersonCard({ lang, session, id, onClose }: { lang: Lang; session: Cloud
               </li>
             ))}
           </ul>
+          <GrantSection lang={lang} session={session} personId={person.id} canChange={canChange} />
           <p className="adm-ov-muted">{copy.private}</p>
         </>
       )}
@@ -344,7 +361,7 @@ function PersonCard({ lang, session, id, onClose }: { lang: Lang; session: Cloud
   );
 }
 
-function UsersPage({ lang, session, initialFilter }: { lang: Lang; session: CloudSession; initialFilter: Filter }) {
+function UsersPage({ lang, session, initialFilter, canChange }: { lang: Lang; session: CloudSession; initialFilter: Filter; canChange: boolean }) {
   const copy = OVERVIEW_COPY[lang];
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>(initialFilter);
@@ -435,7 +452,7 @@ function UsersPage({ lang, session, initialFilter }: { lang: Lang; session: Clou
               </button>
             </div>
           </section>
-          {open && <PersonCard key={open} lang={lang} session={session} id={open} onClose={() => setOpen(null)} />}
+          {open && <PersonCard key={open} lang={lang} session={session} id={open} canChange={canChange} onClose={() => setOpen(null)} />}
         </div>
       )}
     </>
@@ -464,6 +481,7 @@ export function Overview({
   onOpen: (section: Section) => void;
 }) {
   const [usersFilter, setUsersFilter] = useState<Filter>("all");
+  const canChange = role === "owner" || role === "support";
   return (
     <main className="adm-ov">
       {section === "dashboard" ? (
@@ -481,12 +499,14 @@ export function Overview({
         />
       ) : section === "payments" ? (
         <PaymentsPage lang={lang} session={session} />
+      ) : section === "clubs" ? (
+        <ClubsPage lang={lang} session={session} canChange={canChange} />
       ) : section === "team" ? (
         <TeamPage lang={lang} session={session} onPreview={onPreview} />
       ) : section === "services" ? (
         <ServicesPage lang={lang} session={session} />
       ) : (
-        <UsersPage lang={lang} session={session} initialFilter={usersFilter} />
+        <UsersPage lang={lang} session={session} initialFilter={usersFilter} canChange={canChange} />
       )}
     </main>
   );

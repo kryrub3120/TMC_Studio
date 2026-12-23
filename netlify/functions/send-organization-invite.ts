@@ -146,12 +146,19 @@ export const handler: Handler = async (event: HandlerEvent) => {
       );
     }
 
+    // Seats and access given from TMC Admin. Without a row the club keeps the default limit.
+    const [settings, grant] = await Promise.all([
+      supabase.from('admin_club_settings').select('seat_limit').eq('organization_id', organizationId).maybeSingle(),
+      supabase.from('access_grants').select('id').eq('organization_id', organizationId)
+        .is('ended_at', null).gt('expires_at', new Date().toISOString()).maybeSingle(),
+    ]);
+
     assertInvitationPermission({
       role: membershipResult.data?.role,
-      subscriptionTier: profileResult.data?.subscription_tier,
+      subscriptionTier: grant.data ? 'team' : profileResult.data?.subscription_tier,
       seatUsage:
         (memberCountResult.count ?? 0) + (pendingCountResult.count ?? 0),
-      maxSeats: MAX_TEAM_SEATS,
+      maxSeats: settings.data?.seat_limit ?? MAX_TEAM_SEATS,
     });
 
     const { data: existingProfile, error: existingProfileError } =

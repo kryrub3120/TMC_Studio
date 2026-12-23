@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { expiringClubs } from "./Clubs";
 import { money, serviceNote, uptime } from "./Ops";
 import { OPS_COPY } from "./opsCopy";
 import { OVERVIEW_COPY } from "./overviewCopy";
@@ -26,5 +27,20 @@ describe("payments and services", () => {
     for (const lang of ["pl", "en", "es"] as const) {
       for (const section of SECTIONS) expect(OVERVIEW_COPY[lang].sections[section]).toBeTruthy();
     }
+  });
+});
+
+describe("clubs", () => {
+  it("warns only about access that really ends within a week", () => {
+    const now = Date.parse("2026-12-20T00:00:00Z");
+    const club = (teamPlan: boolean, until: string | null) => ({
+      id: "c", name: "c", teamPlan, seatLimit: 5, pending: 0, members: [],
+      grant: until ? { id: "g", until, reason: "r" } : null,
+    });
+    const found = expiringClubs([
+      club(false, "2026-12-25T00:00:00Z"), club(true, "2026-12-25T00:00:00Z"),
+      club(false, "2027-03-01T00:00:00Z"), club(false, null),
+    ], now);
+    expect(found).toHaveLength(1);
   });
 });

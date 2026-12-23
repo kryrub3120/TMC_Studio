@@ -127,6 +127,9 @@ export async function runChecks(): Promise<CheckResult[]> {
   const { SUPABASE_URL: url, SUPABASE_ANON_KEY: anonKey, SUPABASE_SERVICE_ROLE_KEY: serviceKey } = process.env;
   if (!url || !anonKey || !serviceKey) throw new Error('missing Supabase configuration');
   const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  // Manual Pro that has run out goes back to the person's own plan.
+  const expired = await db.rpc('expire_access_grants');
+  if (expired.error) console.error(`expire_access_grants: ${expired.error.code}`);
   const [sites, supabase, stripe, postmark] = await Promise.all([
     checkSites(db),
     checkSupabase(url, anonKey, db),
