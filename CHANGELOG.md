@@ -7,13 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.22.0.
-
-### Fixed
-- **TMC Studio, eksport** — PNG, JPG, GIF, PDF, SVG i miniatura projektu pokazują całe boisko niezależnie od zoomu, przesunięcia i otwartych paneli.
-- **TMC Studio, tryb do druku** — to tylko widok i eksport; kolory boiska w projekcie zostają. Nie chowa już pasków, narzędzi Focusa ani przełącznika 2,5D, a bramki są prostym obrysem.
-- **TMC Studio, 2,5D** — jedna klatka to obraz bez odtwarzania; widać całe wybrane boisko, a zbliżenie na akcję jest pod przyciskiem.
-- **TMC Studio, telefon** — przycisk Focus jest widoczny, a menu eksportu mieści się na ekranie.
+Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.23.0.
 
 ### Added
 - **Publikowanie z TMC Admin (wewnętrzny)** — przycisk „Opublikuj” wysyła ćwiczenie prosto na Rondopedię, Throwinpedię lub Defensopedię i sam odświeża stronę; „Zdejmij ze strony” je ukrywa. Zastępuje eksport CSV i JSON. Panel wdraża się sam po scaleniu.
@@ -58,6 +52,40 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **Testy** — `@tmc/core` (kroki, kolory), pomocniki planu treningu, parsery arkusza, zgodność tekstów EN/PL/ES na stronach, punkt odniesienia identyfikacji i importu gościa, import w ścieżce ze spacją (#113, #127, #156, #178, #179, #181).
 - **CI i zależności** — audyt bezpieczeństwa, testy funkcji i kontrola tłumaczeń w CI, Dependabot; duże skoki wersji odłożone na po starcie (C9) (#23, #114).
 - **Dokumentacja i agenci** — plan i raport identyfikacji, osobny cykl wersji stron treści, WORKFLOWS, zdalne uruchamianie Codexa i DeepSeeka, kolejka agentów C10 (#125, #126, #133, #135, #136, #148, #185, #193).
+
+## [0.23.0] - 2026-12-23
+
+Nowy edytor: boisko na środku, narzędzia w paskach pod nim.
+
+### Added
+- **TMC Studio, udostępnianie** — pasek „Udostępnij” pod animacją: opis posta, film (obraz przy jednym kroku) i przycisk X albo okno aplikacji. Z góry na darmowym koncie, 2,5D w Pro, nazwiska domyślnie ukryte. (#351)
+- **TMC Studio, panel konta i ustawień** — kliknięcie awatara otwiera wąski panel po prawej z działami Konto, Klub i sztab, Edytor, Trening i Pomoc; boisko obok zostaje widoczne. Zastępuje okno ustawień, menu konta i ikonę zębatki. Data nowego treningu ma domyślnie „Auto” (do 15:00 dziś, później jutro). Zdjęcie profilowe jest teraz widoczne, a „Boisko” otwiera boisko zamiast profilu.
+- **TMC Studio, biblioteka pod boiskiem** — na komputerze i iPadzie projekty są w poziomym pasku pod boiskiem: klik pokazuje projekt, a pasek zostaje otwarty; prawy przycisk, przytrzymanie lub „···” otwiera menu radialne (otwórz, nazwa, folder, powiel, ulubione, usuń). Pełna biblioteka jest pod przyciskiem obok „+ Nowe”. Telefon bez zmian.
+- **TMC Studio, droga do Pro** — w pokazie 2,5D pasek pod animacją: co zapisać (film 2,5D, film z góry, GIF, obraz, PDF), poziomo lub pionowo, plan Pro i konto bez zamykania pokazu. Po zalogowaniu, zakupie albo rezygnacji w Stripe wraca ten sam pokaz. W cenniku na telefonie i iPadzie Pro jest pierwszy i gra w nim animacja użytkownika.
+- **TMC Studio, konspekt i ćwiczenie pod boiskiem** — zamiast bocznego panelu cienki pasek z miniaturami ćwiczeń i czasem; szczegóły po kliknięciu. Jeden konspekt na dzień jest wspólny dla wszystkich tablic, a data ustawia się sama (do 15:00 dziś, później jutro).
+- **TMC Studio, skład i formacje** — na komputerze i iPadzie otwierają się jako pasek koszulek w miejscu dolnego paska, więc boisko nie zmienia rozmiaru. Skład, nazwę i strój drużyny edytujesz w tym samym pasku, a formacja bierze nazwiska ze składu (#344).
+- **TMC Studio, przycisk Widok** — zastępuje panel Warstwy; przełączniki „Sprzęt” i „Rysunki” naprawdę chowają elementy (#340).
+- **TMC Studio, skróty i Pomoc** — dymki i pasek skrótów zamiast panelu po prawej; nowa Pomoc z wyszukiwarką i odpowiedziami krok po kroku (#346).
+
+### Changed
+- **TMC Studio** — Od tabletu w górę edytor ma ten sam dolny pasek co Focus: cofnij, skład i formacje, numerowane kroki, efekty, zoom i Widok. Pasek leży pod boiskiem, stopka z linkami zostaje.
+- **TMC Studio** — Przycisk odtwarzania puszcza animację na płaskim boisku (2,5D ma swój przełącznik). Powielanie kroku, pętla, czas i tempo są pod „⋯” przy krokach; kroki przestawia się przeciąganiem i `Alt+←/→`.
+- **TMC Studio** — Telefon i samouczek zostają na starym pasku. Zmiana wysokości paska zniknęła, zwijanie zostało.
+- **TMC Studio** — Prawy przycisk myszy otwiera to samo koło co dotyk, dla każdego elementu i pustego boiska, także w druku; pionowe menu zniknęło.
+- **TMC Studio** — Puste boisko na iPadzie i telefonie: koło z podmenu zamiast kafelków. Przytrzymanie dowolnego elementu otwiera jego koło.
+- **TMC Studio** — Kółko myszy i dwa palce na gładziku przybliżają i oddalają do kursora (bez `⌘/Ctrl`), także nad zaznaczonym elementem; po powiększeniu `Shift` + przeciągnięcie zaznacza ramką.
+- **TMC Studio** — Tryb do druku (`W`) ma jasne paski, także w Focusie i przy ciemnym motywie; po wyjściu wraca motyw użytkownika.
+
+### Fixed
+- **TMC Studio, zaznaczanie** — prawy klik w element z zaznaczonej grupy nie rozbija zaznaczenia.
+- **TMC Studio, eksport** — PNG, JPG, GIF, PDF, SVG i miniatura projektu pokazują całe boisko niezależnie od zoomu, przesunięcia i otwartych paneli.
+- **TMC Studio, tryb do druku** — to tylko widok i eksport; kolory boiska w projekcie zostają. Nie chowa już pasków, narzędzi Focusa ani przełącznika 2,5D, a bramki są prostym obrysem.
+- **TMC Studio, 2,5D** — jedna klatka to obraz bez odtwarzania; widać całe wybrane boisko, a zbliżenie na akcję jest pod przyciskiem.
+- **TMC Studio, telefon** — przycisk Focus jest widoczny, a menu eksportu mieści się na ekranie.
+- **Zmiana nazwy projektu z biblioteki** — nowa nazwa nie wraca do starej po otwarciu projektu.
+- **Powielanie projektu** — niezapisane zmiany na otwartej tablicy są najpierw zapisywane.
+- **TMC Studio, cennik i okna zakupu** — cennik przewija się na telefonie, a okna logowania, limitu i po zakupie są po polsku, angielsku i hiszpańsku w kolorach aplikacji (#348).
+- **TMC Studio, nazwa projektu** — jest czytelna w nagłówku, na telefonie ma własny wiersz (#362).
 
 ## [0.22.0] - 2026-12-23
 

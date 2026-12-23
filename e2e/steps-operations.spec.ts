@@ -38,7 +38,7 @@ test.describe('Step operations', () => {
     const userId = 'dev-e2e-steps-add';
     await boardWithOnePlayer(page, userId);
 
-    await page.getByTitle('Dodaj krok (N)').click();
+    await page.locator('[data-tip="Dodaj krok"]').click();
     await expectSteps(page, 2, 1);
     await expectSavedAfterEdit(page);
     expect((await expectSingleCloudProject(page, userId)).document.steps).toHaveLength(2);
@@ -61,11 +61,10 @@ test.describe('Step operations', () => {
     await expectSteps(page, 3, 2);
     await expectSavedAfterEdit(page);
 
-    // Delete the middle step with its chip button.
+    // Delete the middle step with the − of the bar.
     await page.keyboard.press('ArrowLeft');
     await expectSteps(page, 3, 1);
-    await page.getByTestId('step-chip-1').hover();
-    await page.getByTestId('step-chip-1').getByRole('button', { name: 'Usuń krok (X)' }).click();
+    await page.getByTestId('motion-remove').click();
     // Nothing is lost by a slip of the hand: the board asks first.
     const question = page.getByRole('dialog', { name: 'Usuń krok' });
     await question.getByRole('button', { name: 'Anuluj' }).click();
@@ -92,15 +91,16 @@ test.describe('Step operations', () => {
     await expectSteps(page, 2, 1);
     await expectSavedAfterEdit(page);
 
-    await page.getByRole('button', { name: 'Krok 2', exact: true }).dblclick();
-    const input = page.locator('input[type="text"]').last();
+    // A tap on the current step names it.
+    await page.getByTestId('motion-step-1').click();
+    const input = page.getByTestId('motion-caption-input');
     await input.fill('Pressing');
     await input.press('Enter');
-    await expect(page.getByRole('button', { name: 'Pressing', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Krok 2: Pressing', exact: true })).toBeVisible();
     await expectSavedAfterEdit(page);
 
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Pressing', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Krok 2: Pressing', exact: true })).toBeVisible();
   });
 
   /** Steps with 1 / 2 / 3 elements (player, + ball, + player); ends on step 3. */
@@ -116,11 +116,11 @@ test.describe('Step operations', () => {
     await expectSavedAfterEdit(page);
   }
 
-  /** Element count of every step, read by walking the step chips. */
+  /** Element count of every step, read by walking the numbered steps. */
   async function elementCounts(page: Page, total: number) {
     const counts: string[] = [];
     for (let i = 0; i < total; i += 1) {
-      await page.getByTestId(`step-chip-${i}`).getByRole('button').first().click();
+      if (await boardViewport(page).getAttribute('data-step-index') !== String(i)) await page.getByTestId(`motion-step-${i}`).click();
       await expect(boardViewport(page)).toHaveAttribute('data-step-index', String(i));
       counts.push((await boardViewport(page).getAttribute('data-element-count')) ?? '');
     }
@@ -131,8 +131,9 @@ test.describe('Step operations', () => {
     const userId = 'dev-e2e-steps-duplicate';
     await threeSteps(page, userId);
 
-    await page.getByTestId('step-chip-1').hover();
-    await page.getByTestId('step-chip-1').getByRole('button', { name: 'Powiel krok' }).click();
+    await page.getByTestId('motion-step-1').click();
+    await page.getByTestId('step-options').click();
+    await page.getByTestId('step-duplicate').click();
     await expectSteps(page, 4, 2);
     await expect(boardViewport(page)).toHaveAttribute('data-element-count', '2');
     await expectSavedAfterEdit(page);
@@ -147,17 +148,17 @@ test.describe('Step operations', () => {
     await threeSteps(page, userId);
 
     // Keyboard: move step 3 to the front.
-    const chip3 = page.getByTestId('step-chip-2').getByRole('button').first();
+    const chip3 = page.getByTestId('motion-step-2');
     await chip3.focus();
     await page.keyboard.press('Alt+ArrowLeft');
-    await page.getByTestId('step-chip-1').getByRole('button').first().focus();
+    await page.getByTestId('motion-step-1').focus();
     await page.keyboard.press('Alt+ArrowLeft');
     await expectSteps(page, 3, 0);
     await expectSavedAfterEdit(page);
     expect(await elementCounts(page, 3)).toEqual(['3', '1', '2']);
 
     // Drag and drop: move the first step to the end.
-    await page.getByTestId('step-chip-0').dragTo(page.getByTestId('step-chip-2'));
+    await page.getByTestId('motion-step-0').dragTo(page.getByTestId('motion-step-2'));
     await expect(boardViewport(page)).toHaveAttribute('data-step-count', '3');
     await expectSavedAfterEdit(page);
 
@@ -175,21 +176,23 @@ test.describe('Step operations', () => {
     await expectSteps(page, 3, 0);
 
     const viewport = boardViewport(page);
-    await page.getByTitle('Odtwórz', { exact: true }).click();
+    await page.locator('[data-tip="Odtwórz"]').click();
     await expect(viewport).toHaveAttribute('data-playing', 'true');
     await expect(viewport).toHaveAttribute('data-step-index', '1');
-    await page.getByTitle('Pauza', { exact: true }).click();
+    await page.locator('[data-tip="Pauza"]').click();
     await expect(viewport).toHaveAttribute('data-playing', 'false');
     const pausedAt = await viewport.getAttribute('data-step-index');
     await page.waitForTimeout(1500);
     await expect(viewport).toHaveAttribute('data-step-index', pausedAt ?? '1');
 
-    await page.getByTitle('Pętla (L)').click();
-    await page.getByTitle('Odtwórz', { exact: true }).click();
+    await page.getByTestId('step-options').click();
+    await page.getByTestId('step-loop').click();
+    await page.keyboard.press('Escape');
+    await page.locator('[data-tip="Odtwórz"]').click();
     await expect(viewport).toHaveAttribute('data-step-index', '2');
     await expect(viewport).toHaveAttribute('data-step-index', '0', { timeout: 15_000 });
     await expect(viewport).toHaveAttribute('data-playing', 'true');
-    await page.getByTitle('Pauza', { exact: true }).click();
+    await page.locator('[data-tip="Pauza"]').click();
     await expect(viewport).toHaveAttribute('data-playing', 'false');
   });
 
@@ -203,7 +206,7 @@ test.describe('Step operations', () => {
 
     /** Milliseconds from Play until the board shows step 2. */
     const timeToNextStep = async () => {
-      await page.getByTitle('Odtwórz', { exact: true }).click();
+      await page.locator('[data-tip="Odtwórz"]').click();
       const start = Date.now();
       await expect(viewport).toHaveAttribute('data-step-index', '1', { timeout: 5000 });
       const elapsed = Date.now() - start;
@@ -214,19 +217,27 @@ test.describe('Step operations', () => {
     };
 
     const duration = page.getByTestId('step-duration');
+    const options = page.getByTestId('step-options');
+    await options.click();
     await duration.click();
     await page.getByTestId('step-duration-panel').getByRole('button', { name: '0,6 s' }).click();
     await page.keyboard.press('Escape');
+    await options.click();
+    await expect(page.getByTestId('step-options-panel')).toBeHidden();
     const fast = await timeToNextStep();
 
     // Any other time comes from the slider.
+    await options.click();
     await duration.click();
     await page.getByTestId('step-duration-range').fill('1.2');
     await page.keyboard.press('Escape');
+    await options.click();
     const slow = await timeToNextStep();
+    await options.click();
     await page.getByTestId('playback-speed').click();
     await page.getByTestId('playback-speed').click();
-    await expect(page.getByTestId('playback-speed')).toHaveText('2×');
+    await expect(page.getByTestId('playback-speed')).toHaveText('Tempo odtwarzania 2×');
+    await options.click();
     const twice = await timeToNextStep();
 
     expect(fast).toBeLessThan(1000);
@@ -235,6 +246,7 @@ test.describe('Step operations', () => {
     expect(slow - twice).toBeGreaterThan(400);
 
     await page.reload();
+    await options.click();
     await expect(page.getByTestId('step-duration')).toHaveText('1,2 s');
   });
 
@@ -244,20 +256,19 @@ test.describe('Step operations', () => {
       await page.keyboard.press('n');
       await expectSteps(page, i, i - 1);
     }
-    /** Is the whole chip inside the strip, so nothing covers it? */
-    const seen = (index: number) => page.getByTestId(`step-chip-${index}`).evaluate((chip) => {
+    /** Is the whole number inside the strip, so nothing covers it? */
+    const seen = (index: number) => page.getByTestId(`motion-step-${index}`).evaluate((chip) => {
       const box = chip.getBoundingClientRect();
       const strip = document.querySelector('[data-testid="step-strip"]')!.getBoundingClientRect();
       return box.left >= strip.left - 1 && box.right <= strip.right + 1;
     });
     await expect.poll(() => seen(11)).toBe(true);
     expect(await seen(0)).toBe(false);
-    for (let i = 0; i < 12 && await page.getByTestId('steps-before').isEnabled(); i += 1) {
-      await page.getByTestId('steps-before').click();
-      await page.waitForTimeout(400);
+    for (let i = 11; i > 0; i -= 1) {
+      await page.getByTestId('strip-prev').click();
+      await expectSteps(page, 12, i - 1);
     }
     await expect.poll(() => seen(0)).toBe(true);
-    await page.getByTestId('step-chip-0').click();
     await expectSteps(page, 12, 0);
   });
 });

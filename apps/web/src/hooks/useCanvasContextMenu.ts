@@ -10,6 +10,8 @@ interface ContextMenuState {
   x: number;
   y: number;
   elementId: string | null;
+  /** Counts the openings, so that a second right click starts the wheel anew. */
+  seq: number;
 }
 
 export function useCanvasContextMenu() {
@@ -18,10 +20,11 @@ export function useCanvasContextMenu() {
     x: 0,
     y: 0,
     elementId: null,
+    seq: 0,
   });
 
   const showMenu = useCallback((x: number, y: number, elementId: string | null) => {
-    setMenuState({ visible: true, x, y, elementId });
+    setMenuState((prev) => ({ visible: true, x, y, elementId, seq: prev.seq + 1 }));
   }, []);
 
   const hideMenu = useCallback(() => {

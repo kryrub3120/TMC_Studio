@@ -53,6 +53,9 @@ test.describe("Coaching library workflow", () => {
       if (await workspaceButton.isVisible().catch(() => false)) await workspaceButton.click();
       else await page.locator('[data-tour="projects"] button').first().click();
       await expect(page.locator('[data-tour="projects-panel"]')).toBeVisible();
+      // On the board the strip opens first; this test walks through the full library.
+      const expand = page.getByTestId("library-expand");
+      if (await expand.isVisible()) await expand.click();
     };
 
     await openLibrary();
@@ -140,10 +143,11 @@ test.describe("Coaching library workflow", () => {
     await page.getByTestId("create-session-project").click();
     await expect(page.locator('[data-tour="projects-panel"]')).toBeHidden();
     await expect(page.getByTestId("session-workspace")).toBeVisible();
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const expectedDate = [tomorrow.getFullYear(), String(tomorrow.getMonth() + 1).padStart(2, "0"), String(tomorrow.getDate()).padStart(2, "0")].join("-");
-    const expectedNameDate = [String(tomorrow.getDate()).padStart(2, "0"), String(tomorrow.getMonth() + 1).padStart(2, "0"), tomorrow.getFullYear()].join(".");
+    // "Auto": today until 15:00, then planned.
+    const planned = new Date();
+    if (planned.getHours() >= 15) planned.setDate(planned.getDate() + 1);
+    const expectedDate = [planned.getFullYear(), String(planned.getMonth() + 1).padStart(2, "0"), String(planned.getDate()).padStart(2, "0")].join("-");
+    const expectedNameDate = [String(planned.getDate()).padStart(2, "0"), String(planned.getMonth() + 1).padStart(2, "0"), planned.getFullYear()].join(".");
     await expect(page.getByLabel("Data")).toHaveValue(expectedDate);
     await expect(page.getByLabel("Nazwa konspektu").first()).toHaveValue(`Trening - ${expectedNameDate}`);
     await page.getByRole("button", { name: "Szybki przewodnik" }).click();

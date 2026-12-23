@@ -47,7 +47,8 @@ export const DrawingNode: React.FC<DrawingNodeProps> = ({
       shadowOpacity={isSelected ? 0.8 : 0}
       // Click handling
       onClick={(e) => {
-        if (onSelect) {
+        // A right click only opens the wheel.
+        if (onSelect && e.evt.button !== 2) {
           onSelect(id, e.evt.shiftKey);
         }
       }}

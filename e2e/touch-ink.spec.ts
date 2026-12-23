@@ -31,6 +31,7 @@ test("ink accepts consecutive strokes, ignores a finger in pen mode and cancels 
 }) => {
   test.skip(browserName !== "chromium", "CDP pointer input");
   const { board, x, y } = await openTools(page);
+  await page.getByTestId("touch-field-more").tap();
   await page.getByTestId("touch-ink-start").tap({ timeout: 3000 });
   const input = await page.context().newCDPSession(page);
   const touch = async (cancel = false) => {
@@ -117,6 +118,7 @@ test("two and three finger taps undo and redo, pinch never undoes", async ({
 });
 test("marker tool remains active through undo and redo", async ({ page }) => {
   const { board, x, y } = await openTools(page);
+  await page.getByTestId("touch-field-more").tap();
   await page.getByTestId("touch-ink-start").tap({ timeout: 3000 });
   await page
     .getByRole("button", { name: "Marker", exact: true })
@@ -127,11 +129,11 @@ test("marker tool remains active through undo and redo", async ({ page }) => {
   await page.mouse.up();
   await expect(board).toHaveAttribute("data-element-count", "1");
   await page
-    .getByRole("button", { name: "Cofnij", exact: true })
+    .getByTestId("board-viewport").getByRole("button", { name: "Cofnij", exact: true })
     .tap({ timeout: 3000 });
   await expect(board).toHaveAttribute("data-element-count", "0");
   await page
-    .getByRole("button", { name: "Ponów", exact: true })
+    .getByTestId("board-viewport").getByRole("button", { name: "Ponów", exact: true })
     .tap({ timeout: 3000 });
   await expect(board).toHaveAttribute("data-element-count", "1");
   await expect(page.getByTestId("touch-ink")).toBeVisible();
@@ -141,6 +143,7 @@ test("rotation keeps the input filter and marker, without double toggling taps",
   page,
 }) => {
   await openTools(page);
+  await page.getByTestId("touch-field-more").tap();
   await page.getByTestId("touch-ink-start").tap();
   const pen = page.getByTestId("ink-pen");
   const marker = page.getByRole("button", { name: "Marker", exact: true });

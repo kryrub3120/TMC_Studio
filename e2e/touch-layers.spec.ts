@@ -33,10 +33,11 @@ test("changing steps closes field tools and ink", async ({ page }) => {
   await doubleTap();
   const menu = page.getByTestId("touch-tools");
   await expect(menu).toBeVisible();
-  await page.getByTestId("step-chip-0").getByRole("button").first().tap();
+  await page.getByTestId("motion-step-0").tap();
   await expect(board).toHaveAttribute("data-step-index", "0");
   await expect(menu).toHaveCount(0);
   await doubleTap();
+  await page.getByTestId("touch-field-more").tap();
   await page.getByTestId("touch-ink-start").tap();
   await expect(page.getByTestId("touch-ink")).toBeVisible();
   await page.keyboard.press("ArrowRight");
@@ -84,7 +85,7 @@ test("an active drawing tool cannot add arrows during playback", async ({
   await page.keyboard.press("ArrowLeft");
   await expect(board).toHaveAttribute("data-step-index", "0");
   await page.keyboard.press("a");
-  await page.getByTitle("Odtwórz", { exact: true }).tap();
+  await page.locator('[data-tip="Odtwórz"]').tap();
   await expect(board).toHaveAttribute("data-playing", "true");
   const input = await page.context().newCDPSession(page);
   await input.send("Input.dispatchTouchEvent", {
