@@ -33,7 +33,7 @@ test('a free account prepares the file and opens X with the text and the link', 
   expect((await file).suggestedFilename()).toMatch(/\.png$/);
   const href = new URL((await page.getByTestId('share-x').getAttribute('href'))!);
   expect(href.searchParams.get('text')).toBe('Rondo 4 na 2');
-  expect(href.searchParams.has('url')).toBe(false);
+  expect(href.searchParams.get('url')).toMatch(/\/a\/[0-9a-f]{32}$/);
 
   // Opening X moves on to the last step, which the coach does there.
   const popup = page.waitForEvent('popup');
@@ -135,3 +135,34 @@ for (const [width, height] of [[1440, 810], [820, 1180], [390, 844], [844, 390]]
     expect(main.y + main.height).toBeLessThanOrEqual(height);
   });
 }
+
+test('a link leads to the animation, can be opened as a copy and switched off', async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); });
+  await useCloudUser(page, 'dev-e2e-share-link', 'free');
+  await board(page);
+  await page.getByTestId('topbar-share').click();
+  await page.getByTestId('share-link-copy').click();
+  const url = (await page.getByTestId('share-link-url').textContent())!;
+  expect(url).toMatch(/\/a\/[0-9a-f]{32}$/);
+
+  // The post carries the link.
+  const file = page.waitForEvent('download');
+  await page.getByTestId('share-prepare').click();
+  await file;
+  const href = new URL((await page.getByTestId('share-x').getAttribute('href'))!);
+  expect(href.searchParams.get('url')).toBe(url);
+
+  await page.goto(url);
+  await expect(page.getByTestId('shared-page')).toHaveAttribute('data-ready', 'true');
+  await page.getByTestId('shared-open').click();
+  await page.waitForURL('**/board**');
+  // One player on the board that was shared, so one in the copy.
+  await expect.poll(() => page.evaluate(() => JSON.stringify(localStorage))).toContain('"player');
+
+  await page.goto('/board');
+  await page.getByTestId('topbar-share').click();
+  await page.getByTestId('share-link-off').click();
+  await expect(page.getByTestId('share-link-off')).toHaveCount(0);
+  await page.goto(url);
+  await expect(page.getByRole('heading', { name: 'Ten link jest wyłączony' })).toBeVisible();
+});

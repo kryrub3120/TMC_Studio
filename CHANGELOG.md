@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### TMC Studio: strona animacji (czeka na teksty od prawnika)
+- **Link w poście** prowadzi do strony `/a/…` z odtwarzaniem i „Otwórz i zmień”. Można go skopiować i wyłączyć, a w poście pominąć.
+- **Na stronę** trafia tylko to, co widać w animacji; nazwiska tylko na życzenie. Ćwiczenia z biblioteki nie mają publicznego linku.
+- Baza: migracja `20261223230000_add_shared_animations` (nowa tabela i funkcje).
+
 ### TMC Studio: nowy panel udostępniania (po testach 0.23.0)
 - **Podgląd** to dokładnie klatka filmu do posta: całe boisko, 16:9, także na telefonie trzymanym pionowo.
 - **Jedna kolumna** (obok filmu, a w pionie pod nim): tekst, widok, nazwiska i kroki. Główny przycisk na dole mówi, co zrobi teraz.

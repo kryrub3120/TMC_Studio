@@ -276,6 +276,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
           teamSettings: structuredClone(sourceBoard.teamSettings),
           pitchSettings: structuredClone(sourceBoard.pitchSettings),
           playerOrientationSettings: structuredClone(sourceBoard.playerOrientationSettings),
+          ...(seed?.type === 'graphic' ? { captionStyle: structuredClone(sourceBoard.captionStyle) } : {}),
         } : {}),
         projectType: type,
         description: seed?.description ?? '',
@@ -292,7 +293,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
           ? (seed ? seed.name : sourceGraphic ? t('projects.exerciseFromGraphicName', { name: sourceGraphic.name }) : t('projects.defaultExerciseName'))
           : type === 'session' ? (seed?.name ?? sessionName)
           : animation ? t('projects.animationName', { date: new Date().toLocaleDateString(language, { day: 'numeric', month: 'numeric' }) })
-          : state.document.name,
+          : seed?.name ?? state.document.name,
       },
       elements: sourceBoard ? structuredClone(sourceBoard.steps[0]?.elements ?? []) : state.elements,
       selectedIds: [],
