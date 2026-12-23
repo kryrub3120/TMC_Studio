@@ -132,6 +132,7 @@ class FakeCloud {
       checkServices: async () => {},
       newsletter: async () => { throw new Error("unused"); },
       invite: async () => { throw new Error("unused"); },
+      clubAction: async () => { throw new Error("unused"); },
       signOut: async () => {
         this.signOutCalls += 1;
       },

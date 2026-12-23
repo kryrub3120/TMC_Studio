@@ -74,6 +74,8 @@ export type CloudSession = {
   checkServices: () => Promise<void>;
   newsletter: <T>(payload: Record<string, unknown>) => Promise<T>;
   invite: (email: string, role: TeamRole, lang: string) => Promise<{ link: string; sent: boolean }>;
+  /** Creates a club or invites a person to one; `link` is null when nothing had to be sent. */
+  clubAction: (payload: Record<string, unknown>) => Promise<{ link: string | null; sent: boolean }>;
   signOut: () => Promise<void>;
 };
 
@@ -91,7 +93,7 @@ export type CloudErrorCode =
   | "stripe-unavailable"
   | "sending-off"
   | "already-sent"
-  | "nobody"
+  | "nobody" | "club-without-access" | "already-member" | "already-pending" | "no-seat"
   | "mfa-verify"
   | "mfa-enroll"
   | "bad-credentials"
@@ -581,7 +583,7 @@ export async function createCloudSession(
     if (response.ok && isRecord(body)) return body;
     const code = isRecord(body) ? body.code : null;
     const known: readonly CloudErrorCode[] = [
-      "no-access", "session-expired", "rate-limited", "not-configured", "stripe-unavailable", "invalid-input", "sending-off", "already-sent", "nobody",
+      "no-access", "session-expired", "rate-limited", "not-configured", "stripe-unavailable", "invalid-input", "sending-off", "already-sent", "nobody", "club-without-access", "already-member", "already-pending", "no-seat",
     ];
     throw new CloudError(known.find((item) => item === code) ?? "unavailable");
   };
@@ -592,6 +594,9 @@ export async function createCloudSession(
 
   const invite = async (address: string, role: TeamRole, lang: string) =>
     (await call("admin-invite", { email: address, role, lang })) as unknown as { link: string; sent: boolean };
+
+  const clubAction = async (payload: Record<string, unknown>) =>
+    (await call("admin-clubs", payload)) as unknown as { link: string | null; sent: boolean };
 
   const newsletter = async <T,>(payload: Record<string, unknown>) => (await call("admin-newsletter", payload)) as unknown as T;
 
@@ -618,6 +623,7 @@ export async function createCloudSession(
     payments,
     checkServices,
     invite,
+    clubAction,
     newsletter,
     signOut,
   };
