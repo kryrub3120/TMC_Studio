@@ -2,7 +2,7 @@ import type { Lang } from "./types";
 
 export interface OverviewCopy {
   navLabel: string;
-  sections: { dashboard: string; users: string; payments: string; drills: string; team: string; services: string; clubs: string };
+  sections: { dashboard: string; users: string; payments: string; drills: string; team: string; services: string; clubs: string; newsletter: string };
   loading: string;
   failed: string;
   retry: string;
@@ -66,7 +66,7 @@ export interface OverviewCopy {
 export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   pl: {
     navLabel: "Działy panelu",
-    sections: { dashboard: "Pulpit", users: "Użytkownicy", payments: "Płatności", drills: "Ćwiczenia", team: "Zespół", services: "Usługi", clubs: "Kluby" },
+    sections: { dashboard: "Pulpit", users: "Użytkownicy", payments: "Płatności", drills: "Ćwiczenia", team: "Zespół", services: "Usługi", clubs: "Kluby", newsletter: "Newsletter" },
     loading: "Wczytywanie…",
     failed: "Nie udało się wczytać danych.",
     retry: "Spróbuj ponownie",
@@ -101,7 +101,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
     week: (from, to, n) => `${from} do ${to}: ${n}`,
     changes: "Ostatnie zmiany w panelu",
     noChanges: "Brak zmian.",
-    actions: { mfa_added: "Dodane urządzenie z kodem", mfa_removed: "Usunięte urządzenie z kodem", drill_published: "Opublikowane", drill_hidden: "Zdjęte ze strony", team_invited: "Zaproszenie do zespołu", team_joined: "Nowa osoba w zespole", team_removed: "Zabrany dostęp", team_invitation_cancelled: "Cofnięte zaproszenie", pro_granted: "Nadane Pro", grant_ended: "Zabrany nadany dostęp", club_access: "Dostęp dla klubu", club_seats: "Zmiana liczby miejsc", club_member_removed: "Usunięta osoba z klubu" },
+    actions: { mfa_added: "Dodane urządzenie z kodem", mfa_removed: "Usunięte urządzenie z kodem", drill_published: "Opublikowane", drill_hidden: "Zdjęte ze strony", team_invited: "Zaproszenie do zespołu", team_joined: "Nowa osoba w zespole", team_removed: "Zabrany dostęp", team_invitation_cancelled: "Cofnięte zaproszenie", pro_granted: "Nadane Pro", grant_ended: "Zabrany nadany dostęp", club_access: "Dostęp dla klubu", club_seats: "Zmiana liczby miejsc", club_member_removed: "Usunięta osoba z klubu", newsletter_sent: "Wysłany newsletter" },
     search: "Szukaj po nazwisku, e-mailu albo klubie",
     show: "Pokaż",
     filters: { all: "Wszyscy", free: "Darmowe", paid: "Płacący", idle: "Bez tablic" },
@@ -128,7 +128,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   },
   en: {
     navLabel: "Panel sections",
-    sections: { dashboard: "Dashboard", users: "Users", payments: "Payments", drills: "Drills", team: "Team", services: "Services", clubs: "Clubs" },
+    sections: { dashboard: "Dashboard", users: "Users", payments: "Payments", drills: "Drills", team: "Team", services: "Services", clubs: "Clubs", newsletter: "Newsletter" },
     loading: "Loading…",
     failed: "Could not load the data.",
     retry: "Try again",
@@ -163,7 +163,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
     week: (from, to, n) => `${from} to ${to}: ${n}`,
     changes: "Latest panel changes",
     noChanges: "No changes.",
-    actions: { mfa_added: "Code device added", mfa_removed: "Code device removed", drill_published: "Published", drill_hidden: "Taken off the site", team_invited: "Invitation sent", team_joined: "Joined the team", team_removed: "Access removed", team_invitation_cancelled: "Invitation cancelled", pro_granted: "Pro granted", grant_ended: "Granted access removed", club_access: "Club access", club_seats: "Seats changed", club_member_removed: "Removed from a club" },
+    actions: { mfa_added: "Code device added", mfa_removed: "Code device removed", drill_published: "Published", drill_hidden: "Taken off the site", team_invited: "Invitation sent", team_joined: "Joined the team", team_removed: "Access removed", team_invitation_cancelled: "Invitation cancelled", pro_granted: "Pro granted", grant_ended: "Granted access removed", club_access: "Club access", club_seats: "Seats changed", club_member_removed: "Removed from a club", newsletter_sent: "Newsletter sent" },
     search: "Search by name, email or club",
     show: "Show",
     filters: { all: "Everyone", free: "Free", paid: "Paying", idle: "No boards" },
@@ -190,7 +190,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   },
   es: {
     navLabel: "Secciones del panel",
-    sections: { dashboard: "Resumen", users: "Usuarios", payments: "Pagos", drills: "Ejercicios", team: "Equipo", services: "Servicios", clubs: "Clubes" },
+    sections: { dashboard: "Resumen", users: "Usuarios", payments: "Pagos", drills: "Ejercicios", team: "Equipo", services: "Servicios", clubs: "Clubes", newsletter: "Newsletter" },
     loading: "Cargando…",
     failed: "No se pudieron cargar los datos.",
     retry: "Reintentar",
@@ -225,7 +225,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
     week: (from, to, n) => `${from} a ${to}: ${n}`,
     changes: "Últimos cambios en el panel",
     noChanges: "Sin cambios.",
-    actions: { mfa_added: "Dispositivo con código añadido", mfa_removed: "Dispositivo con código quitado", drill_published: "Publicado", drill_hidden: "Retirado del sitio", team_invited: "Invitación enviada", team_joined: "Se unió al equipo", team_removed: "Acceso retirado", team_invitation_cancelled: "Invitación anulada", pro_granted: "Pro concedido", grant_ended: "Acceso concedido retirado", club_access: "Acceso para un club", club_seats: "Cambio de plazas", club_member_removed: "Persona retirada de un club" },
+    actions: { mfa_added: "Dispositivo con código añadido", mfa_removed: "Dispositivo con código quitado", drill_published: "Publicado", drill_hidden: "Retirado del sitio", team_invited: "Invitación enviada", team_joined: "Se unió al equipo", team_removed: "Acceso retirado", team_invitation_cancelled: "Invitación anulada", pro_granted: "Pro concedido", grant_ended: "Acceso concedido retirado", club_access: "Acceso para un club", club_seats: "Cambio de plazas", club_member_removed: "Persona retirada de un club", newsletter_sent: "Newsletter enviado" },
     search: "Buscar por nombre, correo o club",
     show: "Mostrar",
     filters: { all: "Todos", free: "Gratis", paid: "De pago", idle: "Sin pizarras" },
