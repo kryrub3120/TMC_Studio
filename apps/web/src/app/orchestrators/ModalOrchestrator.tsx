@@ -3,6 +3,9 @@
  * Dumb orchestrator: receives all state + callbacks from AppShell
  */
 
+import { lazy, Suspense } from 'react';
+import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
+import { useBoardStore } from '../../store';
 import {
   AuthModal,
   PricingModal,
@@ -21,6 +24,8 @@ import {
 import { type ProjectFolder, type User } from '../../lib/supabase';
 import type { ArrowType, ArrowDefaults, ZoneDefaults, TeamSettings, TeamSetting, PitchSettings, Team, PitchBoardPreset, SquadPlayer, ProjectType, LineupPreset, ExerciseDetails, SessionPlanDetails, CoachingProfile } from '@tmc/core';
 import { useUIStore } from '../../store/useUIStore';
+
+const ShowPreview = lazy(() => import('../../stage/ShowPreview'));
 
 interface ModalOrchestratorProps {
   // Auth Modal
@@ -182,6 +187,7 @@ interface ModalOrchestratorProps {
 }
 
 export function ModalOrchestrator(props: ModalOrchestratorProps) {
+  const animated = useBoardStore((s) => s.document.steps.length > 1);
   // Get confirm modal state from UI store
   const confirmModal = useUIStore((s) => s.confirmModal);
   const closeConfirmModal = useUIStore((s) => s.closeConfirmModal);
@@ -219,6 +225,7 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         }}
         accessToken={props.authAccessToken}
         initialCycle={props.pricingInitialCycle}
+        proPreview={QUICK_ANIMATION_ENABLED && animated ? <Suspense fallback={null}><ShowPreview /></Suspense> : null}
         onPlanSelected={props.onPlanSelected}
         onCheckoutStarted={props.onCheckoutStarted}
         onCheckoutFailed={props.onCheckoutFailed}

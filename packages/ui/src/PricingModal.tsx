@@ -2,9 +2,10 @@
  * Pricing Modal - Subscription plans with Stripe checkout
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from './i18n.js';
 import { useDialog } from './useDialog.js';
+import { createCheckoutUrl } from './checkout.js';
 import { STRIPE_PRICES, SAVE_PERCENT, getDisplayPrices } from './pricingConfig.js';
 import type { Cycle } from './pricingConfig.js';
 
@@ -18,6 +19,8 @@ interface PricingModalProps {
   accessToken?: string | null;
   /** Initial billing cycle (from /pricing page link). Defaults to 'monthly'. */
   initialCycle?: Cycle;
+  /** The coach's own animation, shown in the Pro card. */
+  proPreview?: ReactNode;
   onPlanSelected?: (plan: 'free' | 'pro' | 'team', cycle: Cycle, isAuthenticated: boolean) => void;
   onCheckoutStarted?: (plan: 'pro' | 'team', cycle: Cycle) => void;
   onCheckoutFailed?: (plan: 'pro' | 'team', cycle: Cycle) => void;
@@ -88,6 +91,7 @@ export function PricingModal({
   onSignUp,
   accessToken,
   initialCycle,
+  proPreview,
   onPlanSelected,
   onCheckoutStarted,
   onCheckoutFailed,
@@ -132,48 +136,12 @@ export function PricingModal({
     onCheckoutStarted?.(planId as 'pro' | 'team', cycle);
 
     try {
-      // Build checkout request with ONLY trusted fields.
-      // userId, email, customerId are NOT sent — the server reads them from auth.
-      const checkoutBody: any = {
-        priceId: plan.priceId,
-        locale: language,
-        successUrl: `${window.location.origin}/board?checkout=success`,
-        cancelUrl: `${window.location.origin}/board?checkout=cancelled`,
-      };
-
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-      };
-
-      // Send Authorization header if we have an access token
-      if (accessToken) {
-        headers['Authorization'] = `Bearer ${accessToken}`;
-      }
-
-      const response = await fetch('/.netlify/functions/create-checkout', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(checkoutBody),
+      window.location.href = await createCheckoutUrl({
+        priceId: plan.priceId!,
+        language,
+        accessToken,
+        messages: { failed: t('pricing.checkoutFailed'), session: t('pricing.checkoutSessionFailed') },
       });
-
-      // Safe JSON parsing
-      let data: any;
-      try {
-        data = await response.json();
-      } catch (parseError) {
-        throw new Error(t('pricing.checkoutFailed'));
-      }
-
-      if (!response.ok) {
-        throw new Error(data.error || t('pricing.checkoutSessionFailed'));
-      }
-
-      // Redirect to Stripe Checkout
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        throw new Error(t('pricing.checkoutFailed'));
-      }
     } catch (err) {
       onCheckoutFailed?.(planId as 'pro' | 'team', cycle);
       setError(err instanceof Error ? err.message : t('pricing.genericError'));
@@ -183,7 +151,7 @@ export function PricingModal({
   };
 
   return (
-    <div className="fixed inset-0 z-modal flex items-center justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+    <div data-pricing-layer="" className="fixed inset-0 z-modal flex items-center justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -296,9 +264,11 @@ export function PricingModal({
               return (
                 <div
                   key={plan.id}
+                  data-testid={`plan-${plan.id}`}
                   className={`relative rounded-xl p-6 transition-all ${
                     isHighlighted
-                      ? 'bg-accent/10 border-2 border-accent shadow-lg md:scale-105 shadow-accent/20'
+                      // Pro comes first where the cards are scrolled: phone and iPad.
+                      ? 'order-first lg:order-none [@media(pointer:coarse)]:!order-first bg-accent/10 border-2 border-accent shadow-lg md:scale-105 shadow-accent/20'
                       : 'bg-surface2 border border-border'
                   }`}
                 >
@@ -324,6 +294,10 @@ export function PricingModal({
                       </p>
                     )}
                   </div>
+
+                  {isHighlighted && proPreview && (
+                    <div className="mb-6 hidden max-lg:block [@media(pointer:coarse)]:block">{proPreview}</div>
+                  )}
 
                   <ul className="space-y-3 mb-6">
                     {planFeatures.map((feature, i) => (

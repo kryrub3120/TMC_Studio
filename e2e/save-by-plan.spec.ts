@@ -41,10 +41,11 @@ test('a guest watches the animation and signs in to save it', async ({ page }) =
   await openShow(page);
   await page.getByTestId('show-flat').click();
   await page.getByTestId('show-save').click();
-  await expect(page.getByTestId('show-lock')).toContainText('Zaloguj się');
-  await page.getByTestId('show-unlock').click();
-  await expect(page.getByTestId('show')).toHaveCount(0);
-  await expect(signIn).toBeVisible();
+  await expect(page.getByTestId('show-format-film2d')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('show-do-save').click();
+  // Sign-in in the same place: the show stays.
+  await expect(page.getByTestId('show-sheet')).toHaveAttribute('data-sheet', 'account');
+  await expect(page.getByTestId('show-email')).toBeVisible();
   expect(downloads).toBe(0);
   // The work is still on the board.
   await expect(boardViewport(page)).toHaveAttribute('data-step-count', '2');
@@ -58,18 +59,17 @@ test('the free plan saves 2D and only watches 2.5D', async ({ page }) => {
   await animation(page);
   await openShow(page);
 
-  await page.getByTestId('show-picture').click();
-  await expect(page.getByTestId('show-lock')).toContainText('2,5D');
   await page.getByTestId('show-save').click();
-  await expect(page.getByTestId('show-lock')).toContainText('2,5D');
+  await expect(page.getByTestId('show-format-film25')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('show-do-save').click();
+  await expect(page.getByTestId('show-sheet')).toHaveAttribute('data-sheet', 'pro');
   expect(downloads).toBe(0);
 
-  await page.getByTestId('show-use-flat').click();
-  await expect(page.getByTestId('show-lock')).toHaveCount(0);
   const video = page.waitForEvent('download', { timeout: 100_000 });
-  await page.getByTestId('show-save').click();
+  await page.getByTestId('show-save-flat').click();
   expect((await video).suggestedFilename()).toMatch(/\.(mp4|webm|gif)$/);
 
+  await page.getByTestId('show-sheet-close').click();
   await page.getByTestId('show-close').click();
   const gif = page.waitForEvent('download', { timeout: 60_000 });
   await page.keyboard.press('Control+Shift+g');
