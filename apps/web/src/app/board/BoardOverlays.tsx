@@ -5,7 +5,7 @@
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { isTextElement, isPlayerElement } from '@tmc/core';
 import type { BoardElement } from '@tmc/core';
-import { useTranslation, ContextMenu, type ContextMenuItem } from '@tmc/ui';
+import { useTranslation } from '@tmc/ui';
 
 // Text Edit Overlay
 export interface TextEditOverlayProps {
@@ -133,32 +133,6 @@ export function PlayerNumberEditOverlay(props: PlayerNumberEditOverlayProps) {
         className="w-12 h-10 text-center bg-surface border-2 border-accent rounded-lg text-white text-xl font-bold outline-none shadow-lg"
       />
     </div>
-  );
-}
-
-// Canvas Context Menu
-export interface CanvasContextMenuProps {
-  visible: boolean;
-  x: number;
-  y: number;
-  header?: string;
-  items: ContextMenuItem[];
-  onClose: () => void;
-}
-
-export function CanvasContextMenuOverlay(props: CanvasContextMenuProps) {
-  const { visible, x, y, header, items, onClose } = props;
-
-  if (!visible) return null;
-
-  return (
-    <ContextMenu
-      x={x}
-      y={y}
-      header={header}
-      items={items}
-      onClose={onClose}
-    />
   );
 }
 

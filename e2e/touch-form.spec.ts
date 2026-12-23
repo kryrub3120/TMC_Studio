@@ -34,18 +34,15 @@ test("player More menu edits name and number without board shortcuts", async ({
   await expect(page.getByTestId("touch-pass")).toBeVisible();
   const tools = page.getByTestId("touch-tools");
   await tools
-    .getByRole("button", { name: "Więcej", exact: true })
+    .getByRole("menuitem", { name: "Więcej", exact: true })
+    .tap({ timeout: 3000 });
+  await tools
+    .getByRole("menuitem", { name: "Numer", exact: true })
     .tap({ timeout: 3000 });
   const number = tools.getByTestId("touch-number-value");
   const plus = tools.getByTestId("touch-number-plus");
   const name = tools.locator('input[name="label"]');
   await expect(tools).toHaveAccessibleName("Narzędzia zawodnika");
-  await expect(
-    tools.getByRole("button", { name: "Pomniejsz zawodnika" }),
-  ).toBeVisible();
-  await expect(
-    tools.getByRole("button", { name: "Powiększ zawodnika" }),
-  ).toBeVisible();
   await expect(number).toBeVisible();
   await expect(number).toHaveText("–");
   await expect(name).toBeVisible();
@@ -81,7 +78,7 @@ test("player More menu edits name and number without board shortcuts", async ({
 
   // Reopen the More menu to confirm both fields were saved on the player.
   await tools
-    .getByRole("button", { name: "Więcej", exact: true })
+    .getByRole("menuitem", { name: "Numer", exact: true })
     .tap({ timeout: 3000 });
   await expect(tools.locator('input[name="label"]')).toHaveValue(
     typed.slice(0, -1),

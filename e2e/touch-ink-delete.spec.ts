@@ -19,6 +19,7 @@ async function drawStroke(page: Page, marker: boolean, keepOpen = false) {
   // Two quick taps on the empty pitch open the field menu; "Rysuj" opens ink.
   await page.touchscreen.tap(x, y);
   await page.touchscreen.tap(x, y);
+  await page.getByTestId("touch-field-more").tap();
   await page.getByTestId("touch-ink-start").tap({ timeout: 3000 });
   await expect(page.getByTestId("touch-ink")).toBeVisible();
   if (marker) {

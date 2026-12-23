@@ -311,11 +311,9 @@ const generateToastId = () => `toast-${++toastIdCounter}`;
 /** Apply theme to document */
 const applyThemeToDocument = (theme: Theme) => {
   if (typeof document !== 'undefined') {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    const html = document.documentElement;
+    // Print view stays light, also when the account's theme arrives late.
+    html.classList.toggle('dark', theme === 'dark' && !html.classList.contains('print-view'));
   }
 };
 

@@ -282,6 +282,8 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
 
   const handleClick = (e: Konva.KonvaEventObject<MouseEvent>) => {
     e.cancelBubble = true;
+    // A right click only opens the wheel; it must not narrow a chosen group to one.
+    if (e.evt?.button === 2) return;
     const addToSelection = e.evt.shiftKey || e.evt.metaKey || e.evt.ctrlKey;
     onSelect(player.id, addToSelection);
   };

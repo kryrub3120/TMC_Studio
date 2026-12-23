@@ -249,6 +249,8 @@ export interface ElementsSlice {
   // Property adjustments
   adjustSelectedStrokeWidth: (delta: number) => void;
   cycleSelectedColor: (direction: number) => void;
+  /** One colour for everything selected that has a colour and is not locked. */
+  setSelectedColor: (color: string) => void;
   cyclePlayerShape: () => void;
   cycleZoneShape: () => void;
   cycleTextAlign: (direction: number) => void;
@@ -1005,6 +1007,22 @@ export const createElementsSlice: StateCreator<
     get().pushHistory();
   },
   
+  setSelectedColor: (color) => {
+    const { selectedIds, elements, isElementLocked } = get();
+    const ids = new Set(selectedIds.filter((id) => !isElementLocked(id)));
+    let changed = false;
+    const next = elements.map((el) => {
+      if (!ids.has(el.id) || el.type === 'ball') return el;
+      const key = el.type === 'zone' ? 'fillColor' : 'color';
+      if ((el as { fillColor?: string; color?: string })[key] === color) return el;
+      changed = true;
+      return { ...el, [key]: color };
+    });
+    if (!changed) return;
+    set({ elements: next });
+    get().pushHistory();
+  },
+
   cycleSelectedColor: (direction) => {
     const { selectedIds } = get();
     if (selectedIds.length === 0) return;
