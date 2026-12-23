@@ -9,7 +9,16 @@ Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i
 Codex prowadzi prace nad [widokiem A i Focusem](https://github.com/kryrub3120/TMC_Studio/pull/336).
 Punktem wyjścia jest `cf38364` (#334). W chwili przejęcia na GitHubie brakowało odrębnej implementacji z wątku Claude.
 DeepSeek Flash przygotował boczne menu, tłumaczenia, przyciski i pierwszy test. Codex zintegrował zmiany.
-Przed scaleniem sprawdź CI, powrót ze Składu przez Focus do tego samego kroku oraz zgodność z #335.
+W #336 są już formularze ćwiczenia i konspektu z PDF. Dane zostają w bieżącym projekcie.
+Na podglądzie po powrocie z Focusa pozostaje wybrana drużyna. #335 jest już w main (b27bd1f).
+Git nie zgłasza konfliktów. Przed scaleniem sprawdź CI i działanie na fizycznym iPadzie.
+
+### Dalszy podział prac według [makiety A](https://claude.ai/artifact/Q3CSR9T8Ja6Pp1oCJJoTnU)
+
+- **Codex** — układ inspektora zawodnika i menu konta, integracja oraz testy.
+- **DeepSeek Flash** — edycja nazw i własne ustawienia w panelu Skład oraz pola grup i przydziałów sztabu w konspekcie, po zleceniu przez koordynatora.
+- **Claude po wznowieniu** — sprawdzenie, czy w wątku projektowym zostały unikalne pliki spoza #336.
+
 Decyzję o scaleniu podejmuje Krystian. Poniższe sekcje zachowują datę stanu podaną na początku pliku.
 
 ## 1. Produkty i gdzie działają

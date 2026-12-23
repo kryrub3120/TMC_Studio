@@ -13,8 +13,8 @@ _23.12.2026. Koordynację edytora przejął Codex. DeepSeek Flash pozostaje domy
 
 | PR | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
-| #336 | Widok A, boczne menu i Focus na komputerze | CX + DS | 🔄 Do sprawdzenia na gałęzi `codex/editor-view-a` |
-| #335 | Strzałki 2,5D, podpis i menu na telefonie | Claude | 🔄 Osobny PR |
+| #336 | Widok A, Focus, ćwiczenie, konspekt i PDF | CX + DS | 🔄 Do sprawdzenia na gałęzi `codex/editor-view-a` |
+| #335 | Strzałki 2,5D, podpis i menu na telefonie | Claude | ✅ main (b27bd1f) |
 | #322, #323 | Pola dotykowe w dolnym arkuszu i inspektorze | DS | ✅ main |
 
 Po wznowieniu wątku Claude „Zaprojektuj prosty widok TMC Studio” porównaj ewentualne lokalne zmiany z #336 przed dalszą pracą. Zachowaj unikalne zmiany do przeglądu. Widok A ma już własny PR.
