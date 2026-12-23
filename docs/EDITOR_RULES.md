@@ -9,15 +9,18 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 - Boisko zawsze wyeksponowane.
 - Prawy przycisk myszy otwiera menu radialne jak na iPadzie, nie pionową listę.
 - Jeśli skład to kafelki z koszulkami, układają się poziomo, nie pionowo.
+- Kółko myszy i dwa palce na gładziku przybliżają i oddalają; boisko przesuwa się, przeciągając puste miejsce.
 - 2,5D: jedna klatka = grafika (bez „Play again”), animacja od dwóch klatek.
 - 2,5D pokazuje całe wybrane boisko; kamera nie robi sama zbliżenia bez możliwości oddalenia.
 - Każda zmiana sprawdzana na komputerze, telefonie, iPadzie i w trybie do druku.
 - Biblioteka, skład, ćwiczenie, konspekt i ustawienia: łatwe do klikania, nowoczesne na iPada i komputer.
 - W konspekcie datę wybiera się z kalendarza, domyślnie dziś albo jutro.
 
-## Kierunek do potwierdzenia na makiecie
+## Nowy układ edytora (zatwierdzony z makiety, 23.12)
 
 - Jeden edytor: widok zwykły wygląda i działa jak Focus, a Focus tylko chowa belki (ten sam dolny pasek).
+- Kolejność wdrożenia: najpierw paski składu, biblioteki, konspektu i panel konta; potem wspólny układ, menu radialne
+  i jasny druk.
 
 ## Sterowanie: mysz, gładzik, dotyk, rysik, telefon
 
@@ -31,7 +34,7 @@ Zmieniasz gest, klik lub skrót = popraw tabelę w tym samym PR.
 | --- | --- | --- |
 | Lewy przycisk | zaznacza i przesuwa | bez zmian |
 | Prawy przycisk | pionowe menu | koło, w całości na ekranie, bez menu przeglądarki |
-| Kółko / dwa palce na trackpadzie | nic na boisku; nad zaznaczonym elementem zmienia jego rozmiar | czeka na decyzję Krystiana |
+| Kółko / dwa palce na trackpadzie | nic na boisku; nad zaznaczonym elementem zmienia jego rozmiar | przybliża i oddala (decyzja); co ze zmianą rozmiaru zaznaczonego elementu, ustalić przy wdrożeniu |
 | Szczypanie na trackpadzie, Ctrl/Cmd + kółko | zoom do kursora | bez zmian |
 | Spacja + przeciągnięcie | przesuwa widok | bez zmian |
 | Alt + kółko | obrót zawodnika | bez zmian |
@@ -52,7 +55,7 @@ Zmieniasz gest, klik lub skrót = popraw tabelę w tym samym PR.
 „Decyzja” = powiedział to Krystian. „Propozycja” = zasada techniczna, Krystian jej jeszcze nie zatwierdził.
 
 Decyzja: boisko jest najważniejsze i zawsze wyeksponowane. Prawy przycisk = menu radialne, bez pionowych list.
-Kierunek do potwierdzenia na makiecie: Focus to ten sam edytor bez belek.
+Decyzja: Focus to ten sam edytor bez belek.
 
 Propozycja:
 1. Na dole jest jedno miejsce i jeden otwarty pasek: biblioteka, skład, formacje, ćwiczenie, konspekt, Widok (oraz skróty i pomoc, jeśli wygra wersja na dole).
