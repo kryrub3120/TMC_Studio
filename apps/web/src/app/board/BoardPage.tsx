@@ -339,24 +339,24 @@ export function BoardPage(props: BoardPageProps) {
   const squadShown = rail && !focusMode && squadStrip !== null;
   const viewShown = !focusMode && bottomStrip === 'view';
   const stripShown = squadShown || viewShown;
+  // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
+  const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
+  const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
   const selectPanel = (next: BoardPanel) => {
     if (next === 'library') {
-      // Opening it replaces whatever strip was there; the coaching side panel gives way too.
-      if (panel === 'exercise' || panel === 'session') setPanel(null);
+      // Opening it replaces whatever strip was there: they share one state.
       if (props.library) onCloseProjectsDrawer();
       else onOpenProjectsDrawer('all');
       return;
     }
     // One strip at the bottom at a time, and the side panel stays as it was.
-    if (next === 'squad' || next === 'formations') {
-      const strip = next === 'squad' ? 'squad' : 'forms';
+    if (next === 'squad' || next === 'formations' || next === 'exercise' || next === 'session') {
+      const strip = next === 'formations' ? 'forms' : next;
       onCloseProjectsDrawer();
-      if (panel === 'exercise' || panel === 'session') setPanel(null);
       setBottomStrip(bottomStrip === strip ? null : strip);
       return;
     }
-    if (next === 'exercise' || next === 'session') setBottomStrip(null);
-    setExpanded(next === 'session');
+    setExpanded(false);
     setPanel(next === panel ? null : next);
   };
   const draw = (tool: ActiveTool) => {
@@ -429,6 +429,7 @@ export function BoardPage(props: BoardPageProps) {
         isOnline={state.isOnline}
         onExport={(format) => {
           switch (format) {
+            case 'video': useUIStore.getState().pause(); usePlaybackStore.getState().setShowOpen(true, false, true); break;
             case 'png': state.exportController.exportPNG(); break;
             case 'png-all': state.exportController.exportAllSteps(); break;
             case 'jpg': state.exportController.exportJPG(); break;
@@ -517,7 +518,7 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {rail && !focusMode && <>
-          <BoardRail benchRef={setBenchTarget} active={props.library ? 'library' : panel} strip={squadStrip === 'forms' ? 'formations' : squadStrip} onSelect={selectPanel} />
+          <BoardRail benchRef={setBenchTarget} active={props.library ? 'library' : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
@@ -542,10 +543,6 @@ export function BoardPage(props: BoardPageProps) {
                 {panel === 'pitch' && <RailPitch pitchSettings={state.pitchSettings}
                   onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
                   onRotatePitch={rotatePitch} onTogglePrintMode={state.togglePrintMode} isPrintMode={state.isPrintMode} />}
-                {(panel === 'exercise' || panel === 'session') && props.coaching && (
-                  <RailCoaching key={panel} {...props.coaching} kind={panel}
-                    onBrowse={() => onOpenProjectsDrawer(panel)} onPlan={() => selectPanel('session')} />
-                )}
                 {panel === 'add' && (
                   <BoardTools {...tools} onAddText={state.addTextAtCursor}
                     onSelectArrowTool={type => draw(type === 'pass' ? 'arrow-pass' : type === 'run' ? 'arrow-run' : type === 'shoot' ? 'arrow-shoot' : 'arrow-dribble')}
@@ -647,7 +644,7 @@ export function BoardPage(props: BoardPageProps) {
             </div>
           )}
 
-          {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} onSignIn={onOpenAuthModal} onSeePro={() => onOpenPricingModal()} />}
+          {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} onComparePlans={() => onOpenPricingModal()} onSavePdf={state.exportController.exportPDF} />}
 
           {/* Shortcuts Hint (one-time) */}
           {!state.focusMode && (
@@ -707,7 +704,7 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {/* Zoom Widget */}
-          {!focusMode && !zoomInBar && (
+          {!focusMode && (!zoomInBar || coachingBar) && (
             <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end rounded-lg border border-border bg-surface/95 py-1 pl-1 shadow-md backdrop-blur-md sm:flex-row sm:items-center">
               <ViewButton />
               <ZoomWidget {...zoomProps} inline />
@@ -790,7 +787,7 @@ export function BoardPage(props: BoardPageProps) {
       {/* The strip lies on the hidden bar, so the board keeps its size. */}
       <div className={stripShown ? 'invisible' : 'contents'}>
       {/* Expanded bench stays above playback controls. The desktop rail hosts collapsed actions. */}
-      <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
+      {(!coachingBar || !state.squadVisible) && <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
         <SquadBench
           collapsedTarget={rail ? benchTarget : null}
           squad={state.squad}
@@ -808,8 +805,13 @@ export function BoardPage(props: BoardPageProps) {
           onApplyLineupPreset={(slot) => useBoardStore.getState().applyLineupPreset(slot)}
           onEditLineupPreset={(slot) => { props.onEditLineupPreset(slot, 'bench'); }}
         />
-      </div>
-      <SmartBottomBar
+      </div>}
+      {coachingBar && props.coaching && (
+        <RailCoaching key={coachingBar} {...props.coaching} kind={coachingBar} onClose={() => setBottomStrip(null)}
+          onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => setBottomStrip('session')}
+          onLimit={() => onOpenPricingModal()} />
+      )}
+      {!coachingBar && <SmartBottomBar
         desktopRail={rail && !hasCoarsePointer()}
         elementCount={state.elements.length}
         canUndo={state.canUndo}
@@ -850,7 +852,7 @@ export function BoardPage(props: BoardPageProps) {
         trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<RotatePitchButton /><ViewButton /><ZoomWidget {...zoomProps} inline /></> : undefined}
         version={appVersion}
         onNavigate={onNavigateFooter}
-      />
+      />}
 
       </div>
       {squadShown && <SquadStrip pro={state.authIsPro} />}

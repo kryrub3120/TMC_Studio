@@ -10,7 +10,7 @@ import { useTranslation } from './i18n.js';
 import { LanguageSwitcher } from './LanguageSwitcher.js';
 
 export type PlanType = 'guest' | 'free' | 'pro';
-export type ExportFormat = 'png' | 'png-all' | 'jpg' | 'pdf' | 'gif' | 'svg';
+export type ExportFormat = 'video' | 'png' | 'png-all' | 'jpg' | 'pdf' | 'gif' | 'svg';
 
 export interface TopBarProps {
   rail?: boolean;
@@ -830,6 +830,7 @@ const ExportMenu: React.FC<{
     /** Works on every plan, but only after signing in. */
     account?: boolean;
   }> = [
+    { format: 'video', labelKey: 'showSheet.menu', shortcut: '' },
     { format: 'png', labelKey: 'topbar.exportPngCurrent', shortcut: '⌘E' },
     { format: 'png-all', labelKey: 'topbar.exportPngAll', shortcut: '⇧⌘E' },
     { format: 'jpg', labelKey: 'topbar.exportJpgCurrent', shortcut: '' },
