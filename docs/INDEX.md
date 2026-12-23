@@ -63,6 +63,9 @@ Uruchomienie, build i miejsce na teksty każdej witryny:
 
 | Dokument | Rola |
 |---|---|
+| `../AGENTS.md` | **Start**: wartości produktu, flow zmian i PR, podział pracy |
+| `agents/LESSONS.md` | Błędy, których nie powtarzamy |
+| `EDITOR_RULES.md` | Uzgodnione decyzje o edytorze i widokach |
 | `agents/COORDINATOR.md` | Rola koordynatora projektu (Claude, Codex lub inny model): zasady, agenci, pułapki |
 | `agents/STATE.md`, `../TASKS.md` | Aktualny stan projektu i bieżąca kolejka zadań |
 | `agents/HANDOFF_PROMPT.md` | Prompt „przejmij koordynację” dla nowego modelu |

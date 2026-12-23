@@ -3,9 +3,27 @@
 Ten plik czyta każdy agent pracujący w tym repo: Codex, Gemini, agenci w VS Code (Copilot, OpenRouter, Cline), Claude.
 Język roboczy: polski. Właściciel: Krystian (`kryrub3120`).
 
-## 0. Koordynator
+## 0. Wartości produktu (obowiązują przy każdym projekcie i PR)
 
-**DeepSeek Flash jest domyślnym wykonawcą.** Przy każdym planowaniu najpierw wydziel i zleć mu
+1. **Boisko jest najważniejsze.** Zawsze wyeksponowane; panel, pasek ani menu nie może go zasłaniać ani niepotrzebnie zmniejszać.
+2. **30 sekund.** Trener rysuje dowolną taktykę w 30 sekund. Każdy dodatkowy klik i dialog trzeba uzasadnić.
+3. **User friendly.** Intuicyjnie, bez „co to ma znaczyć?”. Nic nie dzieje się samo wbrew użytkownikowi (np. autofocus kamery).
+   Sensowne wartości domyślne (np. data w konspekcie: dziś albo jutro).
+4. **Keyboard friendly.** Częste akcje mają skrót widoczny dla użytkownika; skróty nie działają podczas pisania w polu.
+5. **Tablet friendly.** Pole dotykowe co najmniej 44 × 44 px, nic nie jest dostępne tylko przez `hover`, iPad w pionie i poziomie.
+6. **Cztery widoki razem:** komputer, telefon, iPad i tryb do druku (print friendly, klawisz `W`). Zmiana nie jest gotowa,
+   dopóki żaden z nich się nie zepsuł.
+7. **Każde wejście przemyślane:** mysz (lewy, prawy, kółko), gładzik i gesty Maca, dotyk, rysik, telefon.
+   Tabela „działa dziś / cel”: `docs/EDITOR_RULES.md`.
+8. **Bez regresji.** Przebudowa nie gubi istniejących funkcji (eksport, ćwiczenie, konspekt, skład).
+9. **Uczciwie wobec użytkownika** (bez dark patterns): `docs/PRODUCT_PHILOSOPHY.md`.
+
+Uzgodnione decyzje o edytorze: `docs/EDITOR_RULES.md`. Błędy, których nie powtarzamy: `docs/agents/LESSONS.md`
+— przeczytaj przed zmianą, dopisz po każdym nowym błędzie.
+
+## 0a. Koordynator
+
+**DeepSeek Flash (OpenRouter) dostaje wydzielone części.** Przy każdym planowaniu najpierw wydziel i zleć mu
 wszystkie bezpieczne części, które można jasno opisać i sprawdzić, także w dużych zadaniach.
 Podaj zakres plików, kryteria odbioru i testy. Koordynator sam podejmuje kluczowe decyzje,
 wykonuje prace krytyczne (architektura, bezpieczeństwo, auth, płatności, migracje, produkcja)
@@ -13,7 +31,7 @@ i integruje zmiany. Przed przyjęciem każdego wyniku przeczytaj cały diff, pop
 i uruchom odpowiednie testy. Gdy Flash utknie, doprecyzuj zadanie lub przejmij trudną część.
 
 Projekt prowadzi jeden agent-koordynator (do 20.12.2026 Claude; może go zastąpić Codex lub inny model).
-Jeśli masz **koordynować** — planować, rozdzielać zadania, przeglądać i scalać PR-y — zacznij od
+Jeśli masz **koordynować** — planować, rozdzielać zadania, przeglądać PR-y — zacznij od
 `docs/agents/COORDINATOR.md`, potem `docs/agents/STATE.md` (stan) i `TASKS.md` (bieżąca kolejka).
 Prompt startowy: `docs/agents/HANDOFF_PROMPT.md`. Jeśli dostałeś jedno **zadanie wykonawcze**,
 trzymaj się jego opisu (`docs/agents/queue/<ID>.md` albo issue) i zasad poniżej.
@@ -57,16 +75,31 @@ Sentry, Plausible (tmcstudio.app) i Umami Cloud (strony i sklep, region EU, darm
 
 | Agent | Zakres | Nie rusza bez osobnego zadania |
 | --- | --- | --- |
-| Koordynator (Claude albo model, który przejął rolę) | koordynacja, architektura, migracje Supabase, wspólne pakiety, przegląd i scalanie PR, tłumaczenia ES | — |
+| Koordynator (Claude albo model, który przejął rolę) | koordynacja, architektura, migracje Supabase, wspólne pakiety, przegląd PR, scalanie na „scal N”, tłumaczenia ES | — |
 | Codex (Mac: `scripts/agents/dispatch.sh`, albo chatgpt.com/codex) | wdrażanie opisanych zadań, testy | architektura, migracje |
 | DeepSeek (GitHub Actions, etykieta `agent:deepseek`) i inne tanie modele | wydzielone zmiany kodu, UI, teksty, dokumentacja, testy | baza, płatności, auth, `netlify/functions` |
 | Gemini (wstrzymany od 2026-12-10, zadania przejął Claude) | tłumaczenia ES, treści | kod aplikacji |
 
-## 4. Zasady pracy
+## 4. Jak idzie zmiana (flow)
 
-- Każda zmiana na osobnej gałęzi i przez pull request do `main`. Scala koordynator po zielonym CI i przeglądzie
-  (gdy narzędzie blokuje merge — po „scal N” Krystiana). PR z migracją i każda zmiana produkcji: tylko po „tak” Krystiana.
-  Agent wykonawca nie scala swoich PR-ów i po otwarciu PR nie robi rebase ani force-push.
+1. **Zadanie:** jeden cel, jeden wykonawca, jedna gałąź od świeżego `origin/main`, jeden PR. Zadanie spoza zakresu = osobne.
+2. **Projekt przed kodem** (nowy albo przebudowany ekran): klikalna makieta na komputer, iPada, telefon i druk;
+   warianty podpisane **Opcja A, B, C**; wykonanie dopiero po wyborze Krystiana.
+3. **Modele Claude:** projektowanie (makiety, UX/UI, układ) na Opusie, wykonanie w kodzie na Sonnecie, w osobnym wątku.
+4. **Równoległe prace:** przed startem sprawdź otwarte PR-y i wątki. Gdy dwa zadania ruszają te same pliki
+   (np. `BoardPage.tsx`, dolny pasek), ustalcie kolejność scalania. Każdy agent we własnym worktree.
+5. **Przed PR:** Definition of Done z `CLAUDE.md` i lista z `.github/pull_request_template.md`
+   (cztery widoki, klawiatura, dotyk, zrzuty).
+6. **PR do `main`:** opis co i dlaczego, czego nie sprawdzono, wpływ na dane. Wymagane checki CI: Lint & Type Check,
+   Build, Run Tests, E2E Tests, DB Tests. Czerwone = popraw, nie wyłączaj testów.
+7. **Merge:** Krystian (przycisk albo „scal N” dla koordynatora). Agent wykonawca nie scala swoich PR-ów
+   i po otwarciu PR nie robi rebase ani force-push. PR z migracją i każda zmiana produkcji: tylko po „tak” Krystiana.
+8. **Po merge:** sprawdź deploy, odhacz `TASKS.md` i `STATE.md` (robi koordynator); przy wydaniu wersja i `CHANGELOG.md`
+   (`docs/VERSIONING.md`).
+
+Zasady stałe:
+
+- Komunikacja z Krystianem po polsku i krótko; przy każdym zadaniu napisz, kto je robi.
 - Żadnych haseł, kluczy ani tokenów w repo, promptach i raportach.
 - Commity w konwencji Conventional Commits (`commitlint.config.js`).
 - Każdy nowy tekst w PL / EN / ES.
