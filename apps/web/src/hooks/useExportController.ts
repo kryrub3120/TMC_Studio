@@ -12,7 +12,6 @@ import { logger } from '../lib/logger';
 import { trackExport } from '../lib/analytics';
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import type Konva from 'konva';
-import { DEFAULT_PITCH_SETTINGS } from '@tmc/core';
 import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../store';
 import { useUIStore } from '../store/useUIStore';
@@ -22,10 +21,15 @@ import {
   exportPDF as exportPDFUtil,
   exportSVG as exportSVGUtil,
   exportJPG as exportJPGUtil,
+  boardCanvas,
   markedBoard,
 } from '../utils/exportUtils';
 import { usePlaybackStore } from '../store/usePlaybackStore';
 import { buildGifTimeline } from '../utils/gifTimeline';
+import { shownPitch } from '../utils/printView';
+
+/** Saved pictures are twice the board's own size, so they stay sharp on a phone and on paper. */
+const EXPORT_PIXEL_RATIO = 2;
 
 const GIF_MAX_WIDTH = 1000;
 
@@ -55,7 +59,8 @@ export function useExportController(params: UseExportControllerParams): ExportCo
 
   // Store selectors
   const boardDoc = useBoardStore((s) => s.document);
-  const pitchColor = (boardDoc.pitchSettings ?? DEFAULT_PITCH_SETTINGS).primaryColor;
+  const isPrintMode = useUIStore((s) => s.isPrintMode);
+  const pitchColor = shownPitch(boardDoc.pitchSettings, isPrintMode).primaryColor;
   const currentStepIndex = useBoardStore((s) => s.currentStepIndex);
   const goToStep = useBoardStore((s) => s.goToStep);
   const stepDuration = useUIStore((s) => s.stepDuration);
@@ -63,6 +68,8 @@ export function useExportController(params: UseExportControllerParams): ExportCo
 
   // Entitlements
   const { can } = useEntitlements();
+
+  const board = useCallback(() => ({ width: canvasWidth, height: canvasHeight }), [canvasWidth, canvasHeight]);
 
   // I4: flaga przerwania długiej operacji eksportu po odmontowaniu widoku.
   // Pętla exportAllSteps sprawdza ją po każdym await i bezpiecznie przerywa.
@@ -83,18 +90,14 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       return;
     }
 
-    // Compute pixel ratio for full-resolution export regardless of zoom
-    const stageW = stageRef.current.width();
-    const pr = Math.max(2, Math.ceil(canvasWidth / stageW));
-
-    const dataUrl = markedBoard(stageRef.current, pr, pitchColor);
+    const dataUrl = markedBoard(stageRef.current, board(), EXPORT_PIXEL_RATIO, pitchColor);
     const link = document.createElement('a');
     link.download = `${boardDoc.name || 'tactics'}.png`;
     link.href = dataUrl;
     link.click();
     trackExport('png');
     showToast(t('exportToast.pngExported'));
-  }, [stageRef, boardDoc.name, showToast, canvasWidth, pitchColor, t]);
+  }, [stageRef, boardDoc.name, showToast, board, pitchColor, t]);
 
   /**
    * Export all steps as separate PNGs — always at full board resolution
@@ -107,10 +110,6 @@ export function useExportController(params: UseExportControllerParams): ExportCo
 
     const originalStep = currentStepIndex;
     const totalSteps = boardDoc.steps.length;
-
-    // Compute pixel ratio from stage vs canvas dimensions
-    const stageW = stageRef.current.width();
-    const pr = Math.max(2, Math.ceil(canvasWidth / stageW));
 
     showToast(t('exportToast.exportingSteps', { count: totalSteps }));
 
@@ -125,7 +124,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       if (isAbortedRef.current || !stageRef.current) return;
 
       // Export PNG
-      const dataUrl = markedBoard(stageRef.current, pr, pitchColor);
+      const dataUrl = markedBoard(stageRef.current, board(), EXPORT_PIXEL_RATIO, pitchColor);
       if (dataUrl) {
         const link = document.createElement('a');
         link.download = `${boardDoc.name || 'tactics'}-step-${i + 1}.png`;
@@ -144,7 +143,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     if (isAbortedRef.current) return;
     goToStep(originalStep);
     showToast(t('exportToast.exportedPngs', { count: totalSteps }));
-  }, [stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, showToast, canvasWidth, pitchColor, t]);
+  }, [stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, showToast, board, pitchColor, t]);
 
   /**
    * Export animated GIF (needs a free account)
@@ -172,7 +171,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     showToast(t('exportToast.gifCreating'));
 
     // Dozens of frames: sharp enough for a phone, small enough to send.
-    const gifPR = Math.min(2, GIF_MAX_WIDTH / (stageRef.current?.width() ?? canvasWidth));
+    const gifPR = Math.min(EXPORT_PIXEL_RATIO, GIF_MAX_WIDTH / canvasWidth);
 
     // Keep the playback loop off while we drive progress manually.
     usePlaybackStore.getState().setIsExporting(true);
@@ -190,7 +189,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
 
     try {
       await exportGIFUtil(
-        async () => (stageRef.current ? markedBoard(stageRef.current, gifPR, pitchColor) : ''),
+        async () => (stageRef.current ? markedBoard(stageRef.current, board(), gifPR, pitchColor) : ''),
         timeline,
         showFrame,
         { filename: boardDoc.name || 'tactics', stepDuration },
@@ -209,7 +208,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       usePlaybackStore.getState().setIsExporting(false);
       goToStep(originalStep);
     }
-  }, [can, onOpenAuthModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, stepDuration, showToast, canvasWidth, pitchColor, t]);
+  }, [can, onOpenAuthModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, stepDuration, showToast, board, pitchColor, t]);
 
   /**
    * Export multi-page PDF (Pro feature)
@@ -231,13 +230,11 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     const originalStep = currentStepIndex;
     showToast(t('exportToast.pdfCreating'));
 
-    const pdfPR = Math.max(2, Math.ceil(canvasWidth / (stageRef.current?.width() ?? canvasWidth)));
-
     try {
       await exportPDFUtil(
         async () => {
           await new Promise((r) => setTimeout(r, 50));
-          return stageRef.current?.toDataURL({ pixelRatio: pdfPR }) ?? '';
+          return stageRef.current ? boardCanvas(stageRef.current, board(), EXPORT_PIXEL_RATIO).toDataURL() : '';
         },
         goToStep,
         boardDoc.steps.length,
@@ -251,7 +248,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     }
 
     goToStep(originalStep);
-  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, showToast, canvasWidth, t]);
+  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, showToast, board, t]);
 
   /**
    * Export as SVG
@@ -263,8 +260,9 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     }
 
     try {
+      const stage = stageRef.current;
       await exportSVGUtil(
-        stageRef.current,
+        { toDataURL: () => boardCanvas(stage, board(), EXPORT_PIXEL_RATIO).toDataURL() },
         canvasWidth,
         canvasHeight,
         { filename: boardDoc.name || 'tactics' }
@@ -275,7 +273,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       showToast(t('exportToast.svgFailed'));
       logger.error('SVG export error:', error);
     }
-  }, [stageRef, canvasWidth, canvasHeight, boardDoc.name, showToast, t]);
+  }, [stageRef, canvasWidth, canvasHeight, board, boardDoc.name, showToast, t]);
 
   /**
    * Export current step as JPG — always at full board resolution
@@ -285,12 +283,10 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       showToast(t('exportToast.canvasNotReady'));
       return;
     }
-    const stageW = stageRef.current.width();
-    const pr = Math.max(2, Math.ceil(canvasWidth / stageW));
     const stage = stageRef.current;
-    exportJPGUtil({ toDataURL: ({ pixelRatio }) => markedBoard(stage, pixelRatio, pitchColor) }, { filename: boardDoc.name || 'tactics', pixelRatio: pr });
+    exportJPGUtil({ toDataURL: ({ pixelRatio }) => markedBoard(stage, board(), pixelRatio, pitchColor) }, { filename: boardDoc.name || 'tactics', pixelRatio: EXPORT_PIXEL_RATIO });
     showToast(t('exportToast.jpgExported'));
-  }, [stageRef, boardDoc.name, showToast, canvasWidth, pitchColor, t]);
+  }, [stageRef, boardDoc.name, showToast, board, pitchColor, t]);
 
   return {
     exportPNG,

@@ -1,0 +1,28 @@
+# Błędy, których nie powtarzamy
+
+Przeczytaj przed zmianą. Po każdym nowym błędzie dopisz jedną linię: co się stało → co teraz robimy.
+Niezmienniki kodu (błąd = P0): `CLAUDE.md`.
+
+## UI i widoki
+
+- Tryb do druku pokazuje starszy układ, a w Focus gubi paski (zgłoszone 23.12) → każdą zmianę UI sprawdzaj z `W`;
+  nowy pasek lub panel z warunkiem `!isPrintMode` to świadoma decyzja, nie domyślny wyjątek.
+- 2,5D samo przybliżało jednego zawodnika i pokazywało „Play again” przy jednej klatce (23.12) → testuj stany brzegowe:
+  puste boisko, 1–2 zawodników, 1 klatka.
+- Prawy klik i Focus dostały osobne, różne menu (23.12) → jedna akcja, jeden komponent na wszystkich urządzeniach.
+- Kontrolki mniejsze niż 44 px na dotyku (audyt `TOUCH_TARGETS.md`) → sprawdzaj `pointer: coarse`.
+- Emulacja to nie iPad: Pencil, dłoń i wielodotyk wymagają sprzętu → napisz w PR, czego nie sprawdzono
+  (`IPAD_QA.md`).
+
+## Funkcje i płatności
+
+- Nowe panele pozwalały pobrać PDF bez Pro i poza limitem (przegląd PR #336) → każda nowa droga do eksportu
+  lub zapisu przechodzi przez te same uprawnienia (`docs/ENTITLEMENTS.md`) albo jest jawną decyzją Krystiana.
+
+## Proces i agenci
+
+- PR przemycił migrację na produkcję (#64) → przed merge przejrzyj `git diff --name-only origin/main...HEAD`.
+- DeepSeek zmienił router spoza zakresu (#203) i skopiował istniejący licznik (#207) → czytaj cały diff;
+  w zadaniu podaj pliki, sygnatury i czego nie ruszać.
+- Dwóch agentów w jednym folderze przełączało sobie gałęzie → każdy we własnym `git worktree`.
+- Pozostałe pułapki środowiska (Node, Netlify, Supabase, proxy): `COORDINATOR.md` §6.

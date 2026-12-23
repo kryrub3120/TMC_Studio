@@ -42,7 +42,8 @@ test('an arrow is raised and bright in 2.5D, and as on the board from above', as
   await page.getByTestId('view-tilted').click();
   await expect.poll(() => pixels(page, BRIGHT)).toBeGreaterThan(400);
   expect(await pixels(page, ON_BOARD)).toBe(0);
-  // Its side, the same blue in shade, makes it look thick.
+  // Its side, the same blue in shade, makes it look thick. From close enough to count it.
+  await page.getByTestId('show-closeup').click();
   await expect.poll(() => pixels(page, [53, 116, 148])).toBeGreaterThan(100);
 
   await page.getByTestId('show-flat').click();
