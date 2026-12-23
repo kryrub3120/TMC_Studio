@@ -52,7 +52,7 @@ async function readZone(page: Page, userId: string): Promise<SavedZone> {
 }
 
 const zones = [
-  { shape: "rect", label: "Strefa" },
+  { shape: "rect", label: "Prostokąt" },
   { shape: "ellipse", label: "Elipsa" },
 ] as const;
 
@@ -77,8 +77,9 @@ for (const { shape, label } of zones) {
     await page.touchscreen.tap(x, y);
     const tools = page.getByTestId("touch-tools");
     await expect(tools).toBeVisible();
+    await tools.getByTestId("touch-zones").tap();
     await tools
-      .getByRole("button", { name: label, exact: true })
+      .getByRole("menuitem", { name: label, exact: true })
       .tap({ timeout: 3000 });
     await expect(tools).toHaveCount(0);
     await expect(board).toHaveAttribute("data-element-count", "1");

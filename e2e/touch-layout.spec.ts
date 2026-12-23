@@ -50,7 +50,7 @@ for (const [lang, label] of [
       timeout: 3000,
     });
     await checkLabels(tools);
-    await expect(tools.locator("button svg")).toHaveCount(15);
+    await expect(tools.locator("button svg")).toHaveCount(8);
     await page.getByTestId("touch-equipment").tap();
     await expect(tools.locator("button svg")).toHaveCount(8);
     await checkLabels(tools);
