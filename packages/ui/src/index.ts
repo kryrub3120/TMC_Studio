@@ -153,4 +153,6 @@ export { getStepsForPlan, getStepForPlan, TUTORIAL_STEPS } from './tutorialSteps
 export type { TutorialStep, Plan, TutorialStepContent } from './tutorialSteps.js';
 
 // Color utilities
-export { SHARED_COLORS, getColorsForMode, sanitizeColorForPrint } from './colors.js';
+export { SHARED_COLORS, getColorsForMode, sanitizeColorForPrint, TEAM_KIT_PRESETS } from './colors.js';
+export { parseSquadRoster } from './squadRoster.js';
+export { scrollHorizontalStrip } from './horizontalWheel.js';

@@ -9,33 +9,26 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByTestId('board-rail')).toBeVisible();
 });
 
-test('the expanded squad and second step survive a Focus round trip', async ({ page }) => {
+test('the formations strip and second step survive a Focus round trip', async ({ page }) => {
   const viewport = boardViewport(page);
   await expect(viewport).toHaveAttribute('data-step-count', '1');
   await page.keyboard.press('n');
   await expect(viewport).toHaveAttribute('data-step-index', '1');
-  await page.getByTestId('rail-squad').click();
-  const panel = page.getByTestId('board-panel');
-  await expect(panel.getByTestId('focus-formations')).toBeVisible();
-  await panel.getByTestId('focus-formations').click();
-  await panel.getByTestId('focus-team-away').click();
-  const width = (await panel.boundingBox())!.width;
-  await page.getByTestId('panel-resize').click();
-  await expect.poll(async () => (await panel.boundingBox())?.width).toBeGreaterThan(width);
+  await page.getByTestId('rail-formations').click();
+  const strip = page.getByTestId('squad-strip');
+  await strip.getByTestId('focus-team-away').click();
   await page.keyboard.press('f');
-  await expect(panel).toBeHidden();
+  await expect(page.getByTestId('board-rail')).toBeHidden();
+  await expect(strip.getByTestId('focus-team-away')).toHaveAttribute('aria-pressed', 'true');
+  await strip.getByTestId('strip-close').click();
   await expect(page.getByTestId('focus-dock')).toBeVisible();
   await expect(page.getByTestId('motion-step-1')).toBeVisible();
-  await expect(viewport).toHaveAttribute('data-step-count', '2');
-  await expect(viewport).toHaveAttribute('data-step-index', '1');
+  await page.getByTestId('focus-open-formations').click();
+  await expect(strip.getByTestId('focus-team-away')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('touch-exit-focus').click();
-  await expect(panel.getByTestId('focus-formations')).toBeVisible();
-  await expect(panel.getByTestId('focus-formations')).toHaveAttribute('aria-pressed', 'true');
-  await expect(panel.getByTestId('focus-team-away')).toHaveAttribute('aria-pressed', 'true');
-  expect((await panel.boundingBox())!.width).toBeGreaterThan(width);
+  await expect(strip).toHaveAttribute('data-mode', 'forms');
   await expect(viewport).toHaveAttribute('data-step-count', '2');
   await expect(viewport).toHaveAttribute('data-step-index', '1');
-  await expect(page.getByTestId('step-chip-1')).toBeVisible();
 });
 
 test('the last explicit mode survives reload in both directions', async ({ page }) => {

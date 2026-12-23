@@ -1,4 +1,3 @@
-import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_TEAM_SETTINGS, FREE_SQUAD_LIMIT, isPlayerElement, type Position, type PlayerElement, type Team } from '@tmc/core';
 import { formations } from '@tmc/presets';
@@ -44,8 +43,6 @@ const words = {
 };
 
 type Props = {
-  target?: HTMLElement;
-  choice?: { panel: Panel; team: Team };
   pan: Position;
   scale: number;
   width: number;
@@ -56,11 +53,13 @@ type Props = {
 };
 type Panel = 'squad' | 'formations' | 'help';
 
-export function CoachDock({ target, choice, pan, scale, width, height, pro, manage, dismissTools }: Props) {
+export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools }: Props) {
   const { language } = useTranslation();
   const l = words[language];
-  const [panel, setPanel] = useState<Panel | undefined>(target ? choice?.panel ?? 'squad' : undefined);
-  const [team, setTeam] = useState<Team>(choice?.team ?? 'home');
+  const [panel, setPanel] = useState<Panel>();
+  const [team, setTeam] = useState<Team>('home');
+  // A wider screen gets the strip of shirts in the bar's place; a phone keeps the sheet.
+  const strip = useUIStore(s => s.breakpoint !== 'sm');
   const [placing, setPlacing] = useState<{ name: string; number?: number | null; put: (position: Position) => void }>();
   const sheet = useRef<HTMLDialogElement>(null);
   const startY = useRef<number>();
@@ -80,18 +79,23 @@ export function CoachDock({ target, choice, pan, scale, width, height, pro, mana
   const locked = current.some(el => store.isElementLocked(el.id));
   // In a later step the players run to the new formation instead of being replaced.
   const runs = useBoardStore(s => QUICK_ANIMATION_ENABLED && s.currentStepIndex > 0);
-  const close = () => { if (!target) setPanel(undefined); };
+  const close = () => setPanel(undefined);
   const open = (next: Panel) => {
     dismissTools();
     setPanel(next);
   };
+  const openSquad = (next: 'squad' | 'forms') => {
+    if (!strip) return open(next === 'forms' ? 'formations' : 'squad');
+    dismissTools();
+    useUIStore.getState().setBottomStrip(next);
+  };
   const visible = !!panel;
   useEffect(() => {
-    if (!visible || target) return;
+    if (!visible) return;
     const dialog = sheet.current!;
     dialog.showModal();
     return () => dialog.close();
-  }, [visible, target]);
+  }, [visible]);
 
   function confirm(title: string, description: string, action: () => void, danger = false) {
     close();
@@ -151,15 +155,15 @@ export function CoachDock({ target, choice, pan, scale, width, height, pro, mana
             {panel === 'help' ? <h2 className="text-lg font-semibold">{l.help}</h2> :
               (['squad', 'formations'] as const).map(tab => (
                 <button key={tab} type="button" data-testid={'focus-' + tab} aria-pressed={tab === panel}
-                  onClick={() => { setPanel(tab); if (choice) choice.panel = tab; }}>{l[tab]}</button>
+                  onClick={() => setPanel(tab)}>{l[tab]}</button>
               ))}
-            {!target && <button type="button" className="ml-auto text-xl" aria-label={l.close} onClick={close}>×</button>}
+            <button type="button" className="ml-auto text-xl" aria-label={l.close} onClick={close}>×</button>
           </div>
           {panel === 'help' ? <TouchGestureGuide close={close} /> : <>
             <div className="flex flex-wrap gap-2">
               {(['home', 'away', 'team3', 'team4'] as const).map(t => (
                 <button type="button" key={t} aria-pressed={team === t} data-testid={'focus-team-' + t}
-                  onClick={() => { setTeam(t); if (choice) choice.team = t; }}>{l[t]}</button>
+                  onClick={() => setTeam(t)}>{l[t]}</button>
               ))}
             </div>
             {locked && <p className="text-amber-200">{l.locked}</p>}
@@ -222,12 +226,6 @@ export function CoachDock({ target, choice, pan, scale, width, height, pro, mana
           </>}
         </div>
   );
-  if (target) return (
-    <>
-      {createPortal(<div className="board-squad">{content}</div>, target)}
-      {placement}
-    </>
-  );
   if (placement) return placement;
 
   return (
@@ -249,11 +247,12 @@ export function CoachDock({ target, choice, pan, scale, width, height, pro, mana
         ))}
         <button type="button" className="coach-launch" data-testid="focus-open" aria-expanded={!!panel}
           onPointerDown={e => { startY.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }}
-          onPointerUp={e => { if ((startY.current ?? 0) - e.clientY > 26) open('squad'); }}
-          onClick={() => open('squad')}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>
-          {l.squad} · {l.formations}
+          onPointerUp={e => { if ((startY.current ?? 0) - e.clientY > 26) openSquad('squad'); }}
+          onClick={() => openSquad('squad')}>
+          {!strip && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>}
+          {strip ? l.squad : l.squad + ' · ' + l.formations}
         </button>
+        {strip && <button type="button" data-testid="focus-open-formations" onClick={() => openSquad('forms')}>{l.formations}</button>}
       </div>
       {panel && <dialog ref={sheet} className={'coach-sheet ' + (panel === 'help' ? 'guide' : '')}
         aria-label={panel === 'help' ? l.help : l.squad + ' · ' + l.formations}
