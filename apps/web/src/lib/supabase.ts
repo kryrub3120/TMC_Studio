@@ -258,6 +258,16 @@ export async function signOut() {
   await supabase.auth.signOut();
 }
 
+/** Records that the signed-in user opened the app. The server writes at most once a day. */
+export async function touchLastSeen(): Promise<void> {
+  if (!supabase || isDevCloudActive()) return;
+  try {
+    await supabase.rpc('touch_last_seen');
+  } catch {
+    // Statistics only: never block sign-in.
+  }
+}
+
 /** Update user profile */
 export async function updateProfile(updates: { full_name?: string; avatar_url?: string }) {
   if (!supabase) throw new Error('Supabase not configured');

@@ -285,7 +285,7 @@ async function runScenario(browserType, browserName) {
       await page.locator("dialog.adm-board").waitFor({ state: "detached" });
     };
 
-    await page.goto(`${APP_ORIGIN}/`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${APP_ORIGIN}/#drills`, { waitUntil: "domcontentloaded" });
     await page.locator(".adm-workspace").waitFor();
     await page
       .getByText("Rondo testowe z chmury", { exact: true })

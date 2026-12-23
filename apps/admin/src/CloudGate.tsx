@@ -18,6 +18,7 @@ import {
   MIN_PASSWORD,
   REMEMBER_MS,
   authMessage,
+  listCodeDevices,
   needsCode,
   requestPasswordReset,
   setPassword,
@@ -29,9 +30,15 @@ import { CodeForm, EnrollDevice } from "./SecondStep";
 import { SecurityDialog } from "./SecurityDialog";
 import "./cloud.css";
 
+export interface SecurityActions {
+  open: () => void;
+  /** Changes when the dialog closes, so callers count again. */
+  countDevices: () => Promise<number | null>;
+}
+
 export interface CloudGateProps {
   lang: Lang;
-  children: (session: CloudSession, openSecurity: () => void) => ReactNode;
+  children: (session: CloudSession, security: SecurityActions) => ReactNode;
 }
 
 interface CloudCopy {
@@ -489,6 +496,20 @@ export function CloudGate({ lang, children }: CloudGateProps) {
     setPhase("login");
   }, [client]);
 
+  // `security` in the deps: a new function after the dialog closes makes the dashboard recount.
+  const countDevices = useCallback(
+    async () => {
+      if (!client) return null;
+      try {
+        return (await listCodeDevices(client)).length;
+      } catch {
+        return null;
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [client, security],
+  );
+
   const retry = useCallback(() => {
     setFailure(null);
     setPhase("checking");
@@ -726,7 +747,7 @@ export function CloudGate({ lang, children }: CloudGateProps) {
 
   return (
     <>
-      {children(session, () => setSecurity(true))}
+      {children(session, { open: () => setSecurity(true), countDevices })}
       {security && client && <SecurityDialog lang={lang} client={client} onClose={() => setSecurity(false)} />}
     </>
   );

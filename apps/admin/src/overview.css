@@ -1,0 +1,75 @@
+/* TMC Admin: section menu, dashboard and users. Colours come from shell.css. */
+.adm-shell { display: flex; flex: 1 1 auto; min-height: 0; }
+.adm-shell-main { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; min-height: 0; }
+.adm-shell-main[hidden] { display: none; }
+
+.adm-nav { display: flex; flex-direction: column; flex: none; gap: 4px; width: 200px; padding: 16px 12px; background: var(--color-surface); border-right: 1px solid var(--color-border); }
+.adm-nav-item { min-height: 44px; padding: 0 12px; text-align: left; font-weight: 500; white-space: nowrap; background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.adm-nav-item:hover { background: var(--color-surface2); }
+.adm-nav-item[aria-current="page"] { font-weight: 700; background: var(--color-accent-soft); }
+
+.adm-ov { flex: 1 1 auto; min-width: 0; overflow: auto; padding: 24px 32px 48px; }
+.adm-ov > * { max-width: 1200px; }
+.adm-ov h1 { font-size: 26px; }
+.adm-ov h2, .adm-ov h3 { font-size: 17px; }
+.adm-ov button:focus-visible, .adm-ov input:focus-visible, .adm-nav-item:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.adm-ov-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.adm-ov-muted { font-size: 13px; color: var(--color-muted); }
+.adm-ov-alert { padding: 10px 12px; color: var(--color-danger); background: var(--color-danger-soft); border-radius: 10px; }
+.adm-ov-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--color-surface2); border-radius: 12px; }
+.adm-ov-seg button { min-height: 44px; padding: 0 14px; font-weight: 600; color: var(--color-muted); background: none; border: 0; border-radius: 9px; cursor: pointer; }
+.adm-ov-seg button[aria-pressed="true"] { color: var(--color-text); background: var(--color-surface); box-shadow: var(--shadow-sm); }
+.adm-ov-btn { min-height: 44px; padding: 0 16px; font-weight: 600; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; cursor: pointer; }
+.adm-ov-btn:disabled { opacity: 0.5; cursor: default; }
+
+.adm-ov-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.adm-ov-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 18px 20px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 14px; }
+.adm-ov-wide { grid-column: span 7; }
+.adm-ov-narrow { grid-column: span 5; }
+.adm-ov-full { grid-column: span 12; }
+.adm-ov-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--color-border); }
+.adm-ov-row > div, .adm-ov-row > p { flex: 1 1 170px; min-width: 0; overflow-wrap: anywhere; }
+
+.adm-ov-kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 0; }
+.adm-ov-kpi dt, .adm-ov-facts dt { font-size: 13px; color: var(--color-muted); }
+.adm-ov-kpi dd { margin: 0; font-size: 27px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.adm-ov-kpi dd.adm-ov-note { font-size: 13px; font-weight: 400; }
+
+.adm-ov-step { display: grid; grid-template-columns: 130px minmax(0, 1fr) 80px; align-items: center; gap: 10px; }
+.adm-ov-fill { display: block; height: 18px; min-width: 3px; background: var(--color-accent); border-radius: 0 5px 5px 0; }
+.adm-ov-value { text-align: right; font-variant-numeric: tabular-nums; }
+
+.adm-ov-bars { display: flex; align-items: stretch; gap: 2px; height: 160px; border-bottom: 1px solid var(--color-border); }
+.adm-ov-bars button { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0; background: none; border: 0; cursor: pointer; }
+.adm-ov-bars span { width: 70%; max-width: 24px; min-height: 2px; background: var(--color-accent); border-radius: 4px 4px 0 0; }
+.adm-ov-bars button[aria-pressed="true"] span { background: var(--color-text); }
+
+.adm-ov-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
+.adm-ov-tools label { display: flex; flex: 1 1 260px; flex-direction: column; gap: 4px; }
+.adm-ov-tools input { width: 100%; min-height: 44px; padding: 8px 12px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; }
+.adm-ov-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.adm-ov-split.is-open { grid-template-columns: minmax(0, 1fr) 360px; }
+.adm-ov-table { width: 100%; border-collapse: collapse; }
+.adm-ov-table th, .adm-ov-table td { padding: 8px 6px; text-align: left; font-weight: 400; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.adm-ov-table thead th { font-size: 13px; font-weight: 600; color: var(--color-muted); }
+.adm-ov-table th .adm-ov-muted { display: block; }
+.adm-ov-link { display: block; min-height: 44px; padding: 0; text-align: left; font-weight: 600; background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.adm-ov-person { overflow-wrap: anywhere; }
+.adm-ov-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
+.adm-ov-facts dd { margin: 0; }
+.adm-ov-journey { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.adm-ov-journey li { padding: 3px 9px; font-size: 13px; background: var(--color-surface2); border-radius: 7px; }
+.adm-ov-journey li.is-done { font-weight: 700; background: var(--color-accent-soft); }
+
+@media (max-width: 1000px) {
+  .adm-shell { flex-direction: column; }
+  .adm-nav { flex-direction: row; width: auto; padding: 6px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--color-border); }
+  .adm-ov { padding: 16px 14px 40px; }
+  .adm-ov-grid > * { grid-column: span 12; }
+  .adm-ov-split.is-open { grid-template-columns: minmax(0, 1fr); }
+  .adm-ov-person { position: fixed; inset: 0; z-index: 30; overflow: auto; border-radius: 0; }
+}
+@media (max-width: 640px) {
+  .adm-ov-extra { display: none; }
+  .adm-ov-step { grid-template-columns: 100px minmax(0, 1fr) 70px; gap: 8px; }
+}
