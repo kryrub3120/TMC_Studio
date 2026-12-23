@@ -183,7 +183,6 @@ interface UIState {
   shortcutOverrides: ShortcutOverrides;
   
   // Squad Bench visibility (persisted user preference, not document state)
-  squadBenchVisible: boolean;
 
   // The one strip that takes the bottom bar's place (not persisted)
   bottomStrip: BottomStrip | null;
@@ -287,8 +286,6 @@ interface UIState {
   setClubWelcomeSeen: (seen: boolean) => void;
   
   // Actions - Squad Bench visibility
-  toggleSquadBenchVisible: () => void;
-  setSquadBenchVisible: (visible: boolean) => void;
   setCoachingProfile: (profile: CoachingProfile) => void;
   setBottomStrip: (strip: BottomStrip | null) => void;
   setSquadStripTeam: (team: Team) => void;
@@ -456,7 +453,6 @@ export const useUIStore = create<UIState>()(
       tutorialForceVisible: false,
       clubWelcomeSeen: false,
       shortcutOverrides: {},
-      squadBenchVisible: false,
       bottomStrip: null,
       squadStripTeam: 'home',
       coachingProfile: DEFAULT_COACHING_PROFILE,
@@ -753,15 +749,6 @@ export const useUIStore = create<UIState>()(
       },
       
       // Squad Bench visibility actions
-      toggleSquadBenchVisible: () => {
-        const next = !get().squadBenchVisible;
-        set({ squadBenchVisible: next });
-        queueSync({ squadBenchVisible: next });
-      },
-      setSquadBenchVisible: (visible) => {
-        set({ squadBenchVisible: visible });
-        queueSync({ squadBenchVisible: visible });
-      },
       setBottomStrip: (bottomStrip) => set({ bottomStrip }),
       setSquadStripTeam: (squadStripTeam) => set({ squadStripTeam }),
       setCoachingProfile: (profile) => {
@@ -820,7 +807,6 @@ export const useUIStore = create<UIState>()(
         viewportLocked: state.viewportLocked, // PR-UX-3 ETAP 4
         tutorialCompleted: state.tutorialCompleted, // Sprint F
         clubWelcomeSeen: state.clubWelcomeSeen, // Sprint H3
-        squadBenchVisible: state.squadBenchVisible, // UX-C
         coachingProfile: state.coachingProfile,
         shortcutOverrides: state.shortcutOverrides,
         bottomBarHeight: state.bottomBarHeight,

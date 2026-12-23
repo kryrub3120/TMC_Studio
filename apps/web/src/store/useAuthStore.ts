@@ -156,7 +156,6 @@ async function applyCloudPreferences(cloudPrefs?: any): Promise<void> {
       ballDefaults: local.ballDefaults,
       textDefaults: local.textDefaults,
       equipmentDefaults: local.equipmentDefaults,
-      squadBenchVisible: local.squadBenchVisible,
       shortcutOverrides: local.shortcutOverrides,
       coachingProfile: local.coachingProfile,
       bottomBar: { height: local.bottomBarHeight, collapsed: local.bottomBarCollapsed },
@@ -195,7 +194,6 @@ async function applyCloudPreferences(cloudPrefs?: any): Promise<void> {
   if (cloudPrefs.ballDefaults) useUIStore.setState({ ballDefaults: { ...useUIStore.getState().ballDefaults, ...cloudPrefs.ballDefaults } });
   if (cloudPrefs.textDefaults) useUIStore.setState({ textDefaults: { ...useUIStore.getState().textDefaults, ...cloudPrefs.textDefaults } });
   if (cloudPrefs.equipmentDefaults) useUIStore.setState({ equipmentDefaults: { ...useUIStore.getState().equipmentDefaults, ...cloudPrefs.equipmentDefaults } });
-  if (cloudPrefs.squadBenchVisible !== undefined) useUIStore.setState({ squadBenchVisible: cloudPrefs.squadBenchVisible });
   if (cloudPrefs.shortcutOverrides) useUIStore.setState({ shortcutOverrides: cloudPrefs.shortcutOverrides });
   if (cloudPrefs.coachingProfile) {
     const currentProfile = useUIStore.getState().coachingProfile;

@@ -55,7 +55,6 @@ function openBoard(board: BoardDocument | null, title: string, lang: Language) {
           onOpenPricingModal={localOnly}
           onOpenLimitModal={localOnly}
           onRenameProject={localOnly}
-          onEditLineupPreset={() => false}
         />
       </MemoryRouter>
     </LanguageProvider>,

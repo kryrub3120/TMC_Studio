@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### TMC Studio: górny pasek, dół i biblioteka (po testach 0.23.0)
+- **Górny pasek** po prawej: Szukaj, Eksport, Udostępnij, pomoc, konto i Focus w jednym stylu. Język, motyw i skróty są w panelu pod awatarem (skróty także pod klawiszem `?`).
+- **Ławka składu** usunięta. Skład i Formacje są w lewym menu; w Focusie i na węższych ekranach zostają w dolnym pasku, a na telefonie otwiera je menu zawodników.
+- **Biblioteka:** kolorowa etykieta Tablica, Animacja, Ćwiczenie lub Konspekt i liczba kroków, minut albo ćwiczeń.
+- **Ćwiczenie i konspekt** na szerokim ekranie otwierają się na boisku, ze swoim paskiem; pełny formularz jest w menu karty jako „Szczegóły”.
+
 ### TMC Studio: efekty i boisko (po testach 0.23.0)
 - **Caption** stoi na środku przy dole boiska (na ekranie i w eksporcie), tam też się go pisze; klik wraca do edycji, prawy klik usuwa.
 - **Obrys** usuwa się też prawym kliknięciem w środku; Undo przywraca obrys i podpis.

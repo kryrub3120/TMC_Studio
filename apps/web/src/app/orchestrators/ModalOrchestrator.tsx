@@ -76,6 +76,7 @@ interface ModalOrchestratorProps {
   currentProjectId: string | null;
   projectsIsLoading: boolean;
   onSelectProject: (projectId: string) => void;
+  onOpenDetails?: (projectId: string) => void;
   onCreateProject: (type?: ProjectType, sourceGraphicProjectId?: string) => void;
   onDeleteProject: (projectId: string) => void;
   onDeleteProjects?: (projectIds: string[]) => void;
@@ -150,13 +151,11 @@ interface ModalOrchestratorProps {
   
   // Squad Bench (from board store)
   squad?: SquadPlayer[];
-  squadVisible?: boolean;
   isPro?: boolean;
   onAddSquadPlayer?: (name: string, number: number, team: Team, isGoalkeeper?: boolean) => void;
   onAddSquadPlayers?: (players: Array<Omit<SquadPlayer, 'id'>>) => void;
   onRemoveSquadPlayer?: (id: string) => void;
   onUpdateSquadPlayer?: (id: string, updates: Partial<Omit<SquadPlayer, 'id'>>) => void;
-  onSetSquadVisible?: (visible: boolean) => void;
   lineupPresets?: Array<LineupPreset | null> | null;
   onSaveLineupPreset?: (slot: number, team: Team, name?: string) => boolean;
   onApplyLineupPreset?: (slot: number) => boolean;
@@ -264,6 +263,7 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         isAuthenticated={props.authIsAuthenticated}
         isLoading={props.projectsIsLoading}
         onSelectProject={props.onSelectProject}
+        onOpenDetails={props.onOpenDetails}
         onCreateProject={props.onCreateProject}
         onDeleteProject={props.onDeleteProject}
         onDeleteProjects={props.onDeleteProjects}
@@ -350,13 +350,11 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         onSetShortcutOverride={props.onSetShortcutOverride}
         onResetShortcutOverrides={props.onResetShortcutOverrides}
         squad={props.squad}
-        squadVisible={props.squadVisible}
         isPro={props.isPro}
         onAddSquadPlayer={props.onAddSquadPlayer}
         onAddSquadPlayers={props.onAddSquadPlayers}
         onRemoveSquadPlayer={props.onRemoveSquadPlayer}
         onUpdateSquadPlayer={props.onUpdateSquadPlayer}
-        onSetSquadVisible={props.onSetSquadVisible}
         lineupPresets={props.lineupPresets}
         onSaveLineupPreset={props.onSaveLineupPreset}
         onApplyLineupPreset={props.onApplyLineupPreset}

@@ -150,10 +150,12 @@ for (const { domain, library, prefix } of sources) {
           if (!(await exercise.isVisible())) {
             await page.locator('[data-tip="Otwórz projekty"]').click();
             await page.getByTestId('library-type-exercise').click();
+            // A click opens the pitch, the written form is under „Szczegóły”.
             await page
               .getByText(code + ' G1', { exact: true })
               .first()
-              .click();
+              .click({ button: 'right' });
+            await page.getByRole('menuitem', { name: 'Szczegóły' }).click();
           }
           await expect(exercise).toHaveValue(code + '\n\nG1');
           return;

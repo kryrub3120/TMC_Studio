@@ -16,6 +16,7 @@ import {
   type SessionPlanDetails,
   type BoardDocument,
 } from "@tmc/core";
+import { ProjectBadge, useProjectMeta } from "./ProjectBadge";
 
 export interface ProjectItem {
   id: string;
@@ -370,6 +371,8 @@ interface ProjectsDrawerProps {
   isAuthenticated: boolean;
   isLoading: boolean;
   onSelectProject: (id: string) => void;
+  /** The full form of an exercise or a session plan. */
+  onOpenDetails?: (id: string) => void;
   onCreateProject: (
     type?: ProjectType,
     sourceGraphicProjectId?: string,
@@ -413,6 +416,7 @@ export function ProjectsDrawer({
   isAuthenticated,
   isLoading,
   onSelectProject,
+  onOpenDetails,
   onCreateProject,
   onDeleteProject,
   onDeleteProjects,
@@ -434,6 +438,7 @@ export function ProjectsDrawer({
   onAttachGraphicToExercise,
 }: ProjectsDrawerProps) {
   const { t } = useTranslation();
+  const meta = useProjectMeta();
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [organizeProjectId, setOrganizeProjectId] = useState<string | null>(null);
   const [bulkDeleteIds, setBulkDeleteIds] = useState<string[]>([]);
@@ -780,6 +785,9 @@ export function ProjectsDrawer({
     e.stopPropagation();
 
     const items: ContextMenuItem[] = [
+      ...(onOpenDetails && (project.projectType === "exercise" || project.projectType === "session")
+        ? [{ label: t("projects.details"), icon: "📄", onClick: () => onOpenDetails(project.id) }]
+        : []),
       {
         label: project.isPinned ? t("projects.unpin") : t("projects.pinTop"),
         icon: "📌",
@@ -2426,17 +2434,6 @@ export function ProjectsDrawer({
   );
 
   const renderProjectCard = (project: ProjectItem, compact = false) => {
-    const type = project.projectType ?? "graphic";
-    const duration =
-      type === "exercise"
-        ? project.exerciseDetails?.durationMinutes
-        : type === "session"
-          ? project.sessionPlanDetails?.exercises.reduce(
-              (sum, item) => sum + item.durationMinutes,
-              0,
-            )
-          : undefined;
-
     const isSelected = selectedProjectIds.has(project.id);
     const toggleSelection = () => setSelectedProjectIds((current) => {
       const next = new Set(current);
@@ -2471,18 +2468,16 @@ export function ProjectsDrawer({
           }}
           className="block w-full text-left"
         >
-          <span className={`block overflow-hidden border-b border-border bg-bg ${compact ? "aspect-[16/9]" : "aspect-[16/10]"}`}>
+          <span className={`relative block overflow-hidden border-b border-border bg-bg ${compact ? "aspect-[16/9]" : "aspect-[16/10]"}`}>
             <ProjectPreview project={project} projects={projects} />
+            <ProjectBadge project={project} className="absolute bottom-2 left-2" />
           </span>
           <span className="block px-3 py-2.5">
             <span className="block truncate pr-7 text-sm font-semibold text-text">
               {project.name}
             </span>
-            <span className="mt-1 flex items-center gap-2 text-[11px] text-muted">
-              <span className="font-semibold uppercase text-accent">
-                {t(`projects.type.${type}`)}
-              </span>
-              {duration ? <span>{duration} min</span> : null}
+            <span className="mt-1 flex items-center gap-2 pr-8 text-[11px] text-muted">
+              <span className="truncate">{meta(project)}</span>
               <span className="ml-auto truncate">
                 {formatDate(project.lastOpenedAt ?? project.updatedAt)}
               </span>

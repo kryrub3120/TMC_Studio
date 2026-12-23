@@ -260,3 +260,8 @@
 .coach-group .coach-shape .coach-shape-remove { font-size: 20px; }
 @media (pointer: coarse) { .coach-group .coach-shape button { min-width: 44px; } }
 .coach-outline-remove { position: fixed; z-index: 30; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; }
+/* Without the squad and the formations (the rail has them) the steps and effects get more room. */
+@media (min-width: 1280px) {
+  .coach-bottom.docked .coach-group .coach-tile { min-width: 56px; font-size: 12px; }
+  .coach-bottom.docked .coach-group .coach-steps button { min-width: 48px; }
+}

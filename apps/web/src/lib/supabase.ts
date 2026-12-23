@@ -84,7 +84,6 @@ export type UserPreferences = {
   defaultArrowType?: string;
   stepDuration?: number;
   gridSize?: number;
-  squadBenchVisible?: boolean;
   shortcutOverrides?: Record<string, string>;
   coachingProfile?: import('@tmc/core').CoachingProfile;
   arrowDefaults?: {

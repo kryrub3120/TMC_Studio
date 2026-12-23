@@ -31,10 +31,10 @@ for (const printMode of [false, true]) {
 }
 
 test('a tooltip names the button and its keys', async ({ page }) => {
-  await page.getByTestId('shortcut-trigger').hover();
+  await page.getByTestId('touch-enter-focus').hover();
   const tip = page.getByTestId('tooltip');
   await expect(tip).toBeVisible();
-  await expect(tip.locator('kbd')).toHaveText('?');
+  await expect(tip.locator('kbd')).toHaveText('F');
   await page.keyboard.press('Escape');
   await expect(tip).toBeHidden();
 });
@@ -47,7 +47,7 @@ test('the shortcuts strip and the other bottom strips replace each other', async
   await page.getByRole('button', { name: /Accept all|Akceptuj|Aceptar/ }).click();
   await page.getByTestId('view-button').first().click();
   await expect(view).toBeVisible();
-  await page.getByTestId('shortcut-trigger').click();
+  await page.keyboard.press('?');
   await expect(shortcuts).toBeVisible();
   await expect(view).toBeHidden();
 
@@ -72,22 +72,4 @@ test('Escape closes the shortcuts strip before it clears the selection', async (
   await expect(page.locator('[data-tour="inspector"]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-tour="inspector"]')).toBeHidden();
-});
-
-test('the new top bar buttons take no room from the project name', async ({ page }) => {
-  for (const language of ['en', 'pl', 'es']) {
-    await page.evaluate((lang) => localStorage.setItem('tmc-language', lang), language);
-    await page.reload();
-    await page.waitForSelector('canvas');
-    for (const width of [1024, 1100, 1180, 1280, 1366, 1440]) {
-      await page.setViewportSize({ width, height: 800 });
-      const name = page.getByTestId('project-name');
-      const now = (await name.boundingBox())!.width;
-      // The bar as it was: the key written beside ⌘K, and no shortcuts button.
-      const before = await page.addStyleTag({ content: '[data-testid="shortcut-trigger"]{display:none!important}[data-tour="shortcuts"] span{display:inline!important}' });
-      const old = (await name.boundingBox())!.width;
-      await before.evaluate((style) => (style as HTMLStyleElement).remove());
-      expect(now, `${language} ${width}px`).toBeGreaterThanOrEqual(old - 0.5);
-    }
-  }
 });

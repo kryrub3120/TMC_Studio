@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { renderBoardSvg } from '@tmc/board-svg';
 import { DEFAULT_TEAM_SETTINGS, createDocument, createInitialBoard, type BoardElement, type PlayerElement, type TeamSettings } from '@tmc/core';
-import { SquadBench, TeamsPanel } from '@tmc/ui';
+import { TeamsPanel } from '@tmc/ui';
 import { runToFormation } from '../elementDrag';
 
 const player = (id: string, x: number, y: number, extra: Partial<PlayerElement> = {}): PlayerElement => ({
@@ -48,24 +48,6 @@ describe('formation squads', () => {
     expect(at(result, 'gk')).toEqual({ x: 20, y: 300 });
     expect(at(result, 'a')).toEqual({ x: 300, y: 120 });
     expect(at(result, 'b')).toEqual({ x: 300, y: 480 });
-  });
-
-  it('treats a legacy squad number one as the goalkeeper when colouring the bench', () => {
-    const html = renderToStaticMarkup(createElement(SquadBench, {
-      squad: [{ id: 's-1', name: 'Home keeper', number: 1, team: 'home' }],
-      visible: true,
-      canAccess: true,
-      onToggle: () => {},
-      onOpenSettings: () => {},
-      onDragStart: () => {},
-      teamSettings: {
-        home: { ...DEFAULT_TEAM_SETTINGS.home, goalkeeperColor: undefined },
-        away: { ...DEFAULT_TEAM_SETTINGS.away },
-      },
-    }));
-
-    expect(html).toContain('fill="#fbbf24"');
-    expect(html).not.toContain('fill="#ef4444"');
   });
 
   it('falls back to the away goalkeeper default in document-coloured previews', () => {

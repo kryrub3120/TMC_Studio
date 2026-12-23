@@ -832,7 +832,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           {!docked && viewStrip ? <ViewStrip /> : !docked && squadStrip ? <SquadStrip pro={props.coachPro} /> : <>
           {focusBars && (
             <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
-              pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
+              pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)}
+              squadInRail={docked && props.switchInHeader} />
           )}
           {QUICK_ANIMATION_ENABLED && focusBars && <MotionBar stepArrows={desktopFocus || (docked && !hasCoarsePointer())} center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />}
           {docked ? (
