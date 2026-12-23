@@ -93,7 +93,7 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
       <button
         onClick={onZoomOut}
         disabled={locked || isAtMin}
-        title={t('zoom.out')}
+        data-tip={t('zoom.out')} data-tip-keys="zoom-out"
         aria-label={t('zoom.outAria')}
         className={`inline-flex shrink-0 items-center justify-center p-1.5 rounded-md transition-colors duration-fast ${COARSE_TOUCH_TARGET} ${
           locked || isAtMin
@@ -108,7 +108,7 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
       <div className="flex flex-col items-center gap-0.5 min-w-[48px]">
         <span
           className="text-center text-xs font-medium text-text tabular-nums leading-tight"
-          title={t('zoom.value', { percent: zoomPercent })}
+          data-tip={t('zoom.value', { percent: zoomPercent })}
         >
           {zoomPercent}%
         </span>
@@ -125,7 +125,7 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
       <button
         onClick={onZoomIn}
         disabled={locked || isAtMax}
-        title={t('zoom.in')}
+        data-tip={t('zoom.in')} data-tip-keys="zoom-in"
         aria-label={t('zoom.inAria')}
         className={`inline-flex shrink-0 items-center justify-center p-1.5 rounded-md transition-colors duration-fast ${COARSE_TOUCH_TARGET} ${
           locked || isAtMax
@@ -143,7 +143,7 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
       {onToggleLock && (
         <button
           onClick={onToggleLock}
-          title={locked ? t('zoom.unlock') : t('zoom.lock')}
+          data-tip={locked ? t('zoom.unlock') : t('zoom.lock')}
           aria-label={locked ? t('zoom.unlockAria') : t('zoom.lockAria')}
           aria-pressed={locked}
           className={`inline-flex shrink-0 items-center justify-center p-1.5 rounded-md transition-colors duration-fast focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${COARSE_TOUCH_TARGET} ${
@@ -160,7 +160,7 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
       <button
         onClick={onZoomFit}
         disabled={locked || isAtFit}
-        title={t('zoom.fitTitle')}
+        data-tip={t('zoom.fitTitle')} data-tip-keys="zoom-fit"
         aria-label={t('zoom.fitAria')}
         className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap px-2 py-1 text-xs font-medium rounded-md transition-colors duration-fast ${COARSE_TOUCH_TARGET} ${
           locked || isAtFit

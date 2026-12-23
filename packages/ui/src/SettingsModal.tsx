@@ -13,9 +13,8 @@ import { PitchPanel } from './PitchPanel.js';
 import type { ArrowType, ArrowDefaults, ZoneDefaults, ArrowHead, TeamSettings, TeamSetting, PitchSettings, Team, SquadPlayer, PitchBoardPreset, LineupPreset, CoachingProfile } from '@tmc/core';
 import { DEFAULT_TEAM_SETTINGS, isAutoSessionDate, newSessionDate, FREE_SQUAD_LIMIT, PREMIUM_SQUAD_PER_TEAM_LIMIT, PREMIUM_SQUAD_TOTAL_LIMIT } from '@tmc/core';
 import { OrganizationPanel, type OrganizationPanelProps } from './OrganizationPanel.js';
-import { FaqSearch } from './FaqSearch.js';
-import { FaqCategory } from './FaqCategory.js';
-import { getFaqForPlan, searchFaq, type FaqCta } from './helpFaqData.js';
+import { HelpPanel } from './HelpPanel.js';
+import type { HelpCta } from './helpContent.js';
 import type { Plan } from './tutorialSteps.js';
 import { parseSquadRoster } from './squadRoster.js';
 import { SHARED_COLORS } from './colors.js';
@@ -95,6 +94,8 @@ interface SettingsModalProps {
   onSignIn?: () => void;
   onLogout?: () => void;
   onRestartTutorial?: () => void;
+  onOpenShortcuts?: () => void;
+  onLeaveFocus?: () => void;
   /** DEV-ONLY: see useAuthStore.devLogin / devClearData. */
   onDevLogin?: (tier: 'guest' | 'free' | 'pro' | 'team') => void;
   onClearDevData?: () => void;
@@ -175,6 +176,8 @@ export function SettingsModal({
   onSignIn,
   onLogout,
   onRestartTutorial,
+  onOpenShortcuts,
+  onLeaveFocus,
   onDevLogin,
   onClearDevData,
   appVersion,
@@ -267,7 +270,6 @@ export function SettingsModal({
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [faqSearch, setFaqSearch] = useState('');
   const [editingShortcutId, setEditingShortcutId] = useState<string | null>(null);
   const [squadName, setSquadName] = useState('');
   const [squadNumber, setSquadNumber] = useState('');
@@ -422,7 +424,6 @@ export function SettingsModal({
       : isPro
         ? 'pro'
         : 'free';
-  const faqCategories = searchFaq(getFaqForPlan(currentPlan), faqSearch, t);
   const formatShortcutEvent = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     const parts: string[] = [];
     if (event.metaKey || event.ctrlKey) parts.push('Cmd');
@@ -508,8 +509,8 @@ export function SettingsModal({
     onResetShortcutOverrides?.();
     setSuccess(t('settings.shortcutResetSuccess'));
   };
-  const handleFaqCta = (cta: FaqCta) => {
-    switch (cta.action) {
+  const handleFaqCta = (cta: HelpCta) => {
+    switch (cta) {
       case 'pricing':
       case 'signup':
         onUpgrade();
@@ -517,8 +518,7 @@ export function SettingsModal({
       case 'teamPanel':
         if (organizationPanelProps && user) setView('klub');
         break;
-      case 'settings':
-      case 'export':
+      case 'billing':
         setView(user ? 'konto' : 'home');
         break;
       case 'save':
@@ -1619,23 +1619,10 @@ export function SettingsModal({
 
         {view === 'pomoc' && (
           <>
-            <FaqSearch value={faqSearch} onChange={setFaqSearch} placeholder={t('faq.search')} />
-            {faqCategories.length > 0 ? (
-              <div className="space-y-3">
-                {faqCategories.map((category, index) => (
-                  <FaqCategory key={category.id} category={category} onCtaClick={handleFaqCta} defaultOpen={index === 0 || faqSearch.length > 0} />
-                ))}
-              </div>
-            ) : (
-              <div className="rounded-xl border border-border bg-surface2 p-4 text-sm text-muted">{t('faq.noResults')}</div>
-            )}
-            {onRestartTutorial && (
-              <button type="button" onClick={onRestartTutorial} className={`${quietButton} w-full`}>{t('settingsPanel.tutorial')}</button>
-            )}
+            <HelpPanel plan={currentPlan} onCta={handleFaqCta} shortcutOverrides={shortcutOverrides}
+              onRestartTutorial={onRestartTutorial} onOpenShortcuts={onOpenShortcuts} onLeaveFocus={onLeaveFocus} />
             <div className="grid grid-cols-2 gap-2">
               {[
-                { label: t('settings.reportBug'), href: '/report-bug' },
-                { label: t('settings.contact'), href: 'mailto:support@tacticsmadeclear.store' },
                 { label: t('settings.sendFeedback'), href: 'mailto:support@tacticsmadeclear.store?subject=TMC%20Studio%20feedback' },
                 { label: 'X: Krystian Rubajczyk', href: 'https://x.com/krystianrub' },
                 { label: 'Instagram', href: 'https://www.instagram.com/tacticsmadeclear' },
