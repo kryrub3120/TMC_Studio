@@ -56,6 +56,8 @@ Główny admin (`admin_owners`) nadaje jedną rolę na osobę: Podgląd, Obsług
 
 Właściciel i rola Obsługa mogą nadać Pro na 30, 90 lub 365 dni z podanym powodem. `profiles.subscription_tier` pozostaje planem, który czyta aplikacja; to, co zapisał webhook Stripe, jest pamiętane w `admin_base_tiers`, więc nadane Pro przeżywa zdarzenia Stripe, a po wygaśnięciu (sprawdzane co 5 minut przez `service-check`) wraca własny plan. Dla klubów: liczba miejsc (domyślnie 5) i nadany dostęp Zespół; limit sprawdza także zaproszenie ze Studio.
 
+Zakładanie klubu i zaproszenia z panelu (funkcja `admin-clubs`, Postmark): gdy opiekun ma już konto, klub powstaje od razu; gdy nie ma, powstaje po przyjęciu zaproszenia na `/invite`. Czekające zaproszenie zajmuje miejsce.
+
 ## Newsletter
 
 Właściciel i rola Newsletter piszą i wysyłają; Podgląd tylko czyta. Adresy dostają wyłącznie zapisy potwierdzone i niewypisane, sprawdzane przy tworzeniu listy i drugi raz tuż przed wysłaniem. Jeden adres dostaje daną wiadomość najwyżej raz: partia oznaczona jako wysyłana nie jest ponawiana. „Próbna” idzie tylko na adres zalogowanej osoby.

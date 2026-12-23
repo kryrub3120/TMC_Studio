@@ -26,12 +26,29 @@ export interface ClubsCopy {
   expiring: (name: string) => string;
   failed: string;
   note: string;
+  newClub: string;
+  clubName: string;
+  ownerEmail: string;
+  noGrant: string;
+  create: string;
+  addPerson: string;
+  email: string;
+  invite: string;
+  withdraw: string;
+  invited: (email: string) => string;
+  waiting: string;
+  waitingNote: string;
+  created: string;
+  sent: (email: string) => string;
+  notSent: string;
+  linkLabel: string;
+  refused: Record<"invalid-input" | "club-without-access" | "already-member" | "already-pending" | "no-seat", string>;
 }
 
 export const CLUBS_COPY: Record<Lang, ClubsCopy> = {
   pl: {
     clubs: "Kluby",
-    none: "Nie ma jeszcze żadnego klubu. Klub zakłada w TMC Studio osoba z planem Zespół.",
+    none: "Nie ma jeszcze żadnego klubu. Załóż go tutaj albo w TMC Studio (plan Zespół).",
     owner: "opiekun",
     teamPlan: "Plan Zespół opiekuna",
     granted: (date) => `Dostęp nadany do ${date}`,
@@ -55,10 +72,33 @@ export const CLUBS_COPY: Record<Lang, ClubsCopy> = {
     expiring: (name) => `${name} traci dostęp w ciągu 7 dni`,
     failed: "Nie udało się zapisać zmiany.",
     note: "Ręczne Pro nie zmienia płatności w Stripe i samo wygasa.",
+    newClub: "Nowy klub",
+    clubName: "Nazwa klubu",
+    ownerEmail: "Adres opiekuna",
+    noGrant: "Bez nadawania",
+    create: "Załóż klub",
+    addPerson: "Dodaj osobę",
+    email: "Adres e-mail",
+    invite: "Zaproś",
+    withdraw: "Cofnij zaproszenie",
+    invited: (email) => `${email} (zaproszenie czeka)`,
+    waiting: "Kluby czekające na opiekuna",
+    waitingNote: "Klub powstanie, gdy opiekun przyjmie zaproszenie.",
+    created: "Klub założony. Opiekun ma już konto, więc widzi go od razu.",
+    sent: (email) => `Zaproszenie wysłane na ${email}.`,
+    notSent: "Zaproszenie zapisane, ale e-mail nie wyszedł. Prześlij link samodzielnie.",
+    linkLabel: "Link z zaproszeniem",
+    refused: {
+      "invalid-input": "Sprawdź adres i pozostałe pola.",
+      "club-without-access": "Klub nie ma dostępu. Najpierw go nadaj.",
+      "already-member": "Ta osoba już jest w klubie.",
+      "already-pending": "Zaproszenie na ten adres już czeka.",
+      "no-seat": "Brak wolnych miejsc. Zwiększ limit.",
+    },
   },
   en: {
     clubs: "Clubs",
-    none: "No clubs yet. A person on the Team plan creates one in TMC Studio.",
+    none: "No clubs yet. Create one here, or a person on the Team plan creates it in TMC Studio.",
     owner: "owner",
     teamPlan: "Owner's Team plan",
     granted: (date) => `Access granted until ${date}`,
@@ -82,10 +122,33 @@ export const CLUBS_COPY: Record<Lang, ClubsCopy> = {
     expiring: (name) => `${name} loses access within 7 days`,
     failed: "Could not save the change.",
     note: "Manual Pro does not change anything in Stripe and ends by itself.",
+    newClub: "New club",
+    clubName: "Club name",
+    ownerEmail: "Owner's e-mail",
+    noGrant: "No granted access",
+    create: "Create club",
+    addPerson: "Add a person",
+    email: "E-mail address",
+    invite: "Invite",
+    withdraw: "Withdraw invitation",
+    invited: (email) => `${email} (invitation waiting)`,
+    waiting: "Clubs waiting for their owner",
+    waitingNote: "The club is created when the owner accepts the invitation.",
+    created: "Club created. The owner has an account, so they see it at once.",
+    sent: (email) => `Invitation sent to ${email}.`,
+    notSent: "The invitation is saved, but the e-mail did not go out. Send the link yourself.",
+    linkLabel: "Invitation link",
+    refused: {
+      "invalid-input": "Check the address and the other fields.",
+      "club-without-access": "The club has no access. Grant it first.",
+      "already-member": "This person is already in the club.",
+      "already-pending": "An invitation to this address is already waiting.",
+      "no-seat": "No free seat. Raise the limit.",
+    },
   },
   es: {
     clubs: "Clubes",
-    none: "Todavía no hay clubes. Los crea en TMC Studio quien tiene el plan Equipo.",
+    none: "Todavía no hay clubes. Créalo aquí o en TMC Studio con el plan Equipo.",
     owner: "responsable",
     teamPlan: "Plan Equipo del responsable",
     granted: (date) => `Acceso concedido hasta ${date}`,
@@ -109,5 +172,28 @@ export const CLUBS_COPY: Record<Lang, ClubsCopy> = {
     expiring: (name) => `${name} pierde el acceso en 7 días`,
     failed: "No se pudo guardar el cambio.",
     note: "El Pro manual no cambia nada en Stripe y caduca solo.",
+    newClub: "Nuevo club",
+    clubName: "Nombre del club",
+    ownerEmail: "Correo del responsable",
+    noGrant: "Sin acceso concedido",
+    create: "Crear club",
+    addPerson: "Añadir persona",
+    email: "Correo electrónico",
+    invite: "Invitar",
+    withdraw: "Anular invitación",
+    invited: (email) => `${email} (invitación pendiente)`,
+    waiting: "Clubes a la espera de su responsable",
+    waitingNote: "El club se crea cuando el responsable acepta la invitación.",
+    created: "Club creado. El responsable ya tiene cuenta y lo ve al momento.",
+    sent: (email) => `Invitación enviada a ${email}.`,
+    notSent: "La invitación está guardada, pero el correo no salió. Envía tú el enlace.",
+    linkLabel: "Enlace de invitación",
+    refused: {
+      "invalid-input": "Revisa la dirección y los demás campos.",
+      "club-without-access": "El club no tiene acceso. Concédelo primero.",
+      "already-member": "Esta persona ya está en el club.",
+      "already-pending": "Ya hay una invitación pendiente para esta dirección.",
+      "no-seat": "No quedan plazas. Sube el límite.",
+    },
   },
 };
