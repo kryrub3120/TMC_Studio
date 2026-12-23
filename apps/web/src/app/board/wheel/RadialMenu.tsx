@@ -144,7 +144,7 @@ export function RadialMenu({ x, y, width, height, label, title, items, center, c
             aria-keyshortcuts={String(index + 1)}
             disabled={item.disabled}
             onClick={item.run}
-            style={{ left: 104 + 98 * Math.sin(angle), top: 106 - 98 * Math.cos(angle) }}
+            style={{ left: 102 + 98 * Math.sin(angle), top: 106 - 98 * Math.cos(angle) }}
           >
             <span>{item.icon}</span>
             {item.text}
