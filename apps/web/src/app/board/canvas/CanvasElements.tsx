@@ -31,6 +31,8 @@ export interface CanvasElementsProps {
     awayPlayers: boolean;
     ball: boolean;
     labels: boolean;
+    equipment: boolean;
+    drawings: boolean;
   };
   
   // Config
@@ -383,7 +385,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
         })}
 
       {/* Equipment */}
-      {renderedElements
+      {layerVisibility.equipment && renderedElements
         .filter(isEquipmentElement)
         .map((equipment) => {
           return resizing(equipment, (shown) => (
@@ -484,7 +486,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
       )}
 
       {/* Freehand drawings */}
-      {renderedElements.filter(isDrawingElement).map((drawing) => moving(drawing,
+      {layerVisibility.drawings && renderedElements.filter(isDrawingElement).map((drawing) => moving(drawing,
         <DrawingNode
           key={drawing.id}
           drawing={drawing}

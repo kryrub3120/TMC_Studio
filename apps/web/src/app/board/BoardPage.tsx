@@ -8,6 +8,7 @@ import { RailCoaching } from '../coaching/RailCoaching';
 import { BoardRail, type BoardPanel } from './BoardRail';
 import { useUIStore, type ActiveTool } from '../../store/useUIStore';
 import { SquadStrip } from './SquadStrip';
+import { ViewButton, ViewStrip } from './ViewStrip';
 import { selectPitchBoard } from './selectPitchBoard';
 import { useRef, useEffect, useState } from 'react';
 import {
@@ -333,8 +334,9 @@ export function BoardPage(props: BoardPageProps) {
   const setBottomStrip = useUIStore((s) => s.setBottomStrip);
   const squadStrip = bottomStrip === 'squad' || bottomStrip === 'forms' ? bottomStrip : null;
   // The rail opens it; where there is no rail, the bench stays as it was.
-  const stripShown = rail && !focusMode && squadStrip !== null;
-  const layers = rail && panel === 'layers';
+  const squadShown = rail && !focusMode && squadStrip !== null;
+  const viewShown = !focusMode && bottomStrip === 'view';
+  const stripShown = squadShown || viewShown;
   const selectPanel = (next: BoardPanel) => {
     if (next === 'library') {
       setBottomStrip(null);
@@ -366,21 +368,16 @@ export function BoardPage(props: BoardPageProps) {
     activeBoardId,
   };
   // Keep the pitch usable beside a wide panel. The inspector handle swaps panels.
-  const compactInspector = rail && panel !== null && !layers && !hasCoarsePointer();
+  const compactInspector = rail && panel !== null && !hasCoarsePointer();
   const inspector = (
     <RightInspector
-      embedded={layers}
-      isOpen={layers || (!compactInspector && state.inspectorOpen)}
+      isOpen={!compactInspector && state.inspectorOpen}
       width={state.inspectorWidth}
       onWidthChange={state.setInspectorWidth}
-      activeTab={layers ? 'layers' : state.inspectorActiveTab}
-      onActiveTabChange={state.setInspectorActiveTab}
       onToggle={() => {
-        if (layers) { setPanel(null); return; }
         if (compactInspector) {
           setPanel(null);
           state.setInspectorOpen(true);
-          state.setInspectorActiveTab('props');
           return;
         }
         // Mutex: close CheatSheet when Inspector opens
@@ -393,20 +390,11 @@ export function BoardPage(props: BoardPageProps) {
       breakpoint={state.breakpoint}
       selectedCount={state.selectedIds.length}
       selectedElement={state.inspectorElement}
-      elements={state.elementsList}
-      layerVisibility={state.layerVisibility}
-      groups={state.groups}
       onUpdateElement={handlers.handleUpdateElement}
       onSetArrowDefault={handlers.handleSetArrowDefault}
       onSetZoneDefault={handlers.handleSetZoneDefault}
       onSetElementDefault={handlers.handleSetElementDefault}
       onToggleSelectedLock={state.toggleSelectedLock}
-      onSelectElement={(id) => state.selectElement(id, false)}
-      onToggleLayerVisibility={state.toggleLayerVisibility}
-      onSelectGroup={state.selectGroup}
-      onToggleGroupLock={state.toggleGroupLock}
-      onToggleGroupVisibility={state.toggleGroupVisibility}
-      onRenameGroup={state.renameGroup}
       onQuickAction={handlers.handleQuickAction}
       playerOrientationSettings={state.playerOrientationSettings}
       onUpdatePlayerOrientation={state.updatePlayerOrientationSettings}
@@ -539,7 +527,6 @@ export function BoardPage(props: BoardPageProps) {
                   aria-label={t('boardRail.close')} onClick={() => setPanel(null)}>×</button>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
-                {layers && inspector}
                 {panel === 'add' && <div className="flex flex-wrap gap-2 p-3 pb-0">
                   {(['drawing', 'highlighter'] as const).map(tool => (
                     <button type="button" key={tool} data-testid={`rail-${tool}`} onClick={() => draw(tool)}
@@ -714,7 +701,12 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {/* Zoom Widget */}
-          {!focusMode && !zoomInBar && <ZoomWidget {...zoomProps} />}
+          {!focusMode && !zoomInBar && (
+            <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end rounded-lg border border-border bg-surface/95 py-1 pl-1 shadow-md backdrop-blur-md sm:flex-row sm:items-center">
+              <ViewButton />
+              <ZoomWidget {...zoomProps} inline />
+            </div>
+          )}
 
           {/* Edit overlays (text + player number) */}
           <BoardEditOverlays
@@ -782,7 +774,7 @@ export function BoardPage(props: BoardPageProps) {
         </div>
 
         {/* Right Inspector */}
-        {!focusMode && (!rail || (!layers && state.selectedIds.length > 0)) && inspector}
+        {!focusMode && (!rail || state.selectedIds.length > 0) && inspector}
       </div>
 
       {!focusMode && <div className="relative shrink-0" data-testid="board-bottom">
@@ -846,13 +838,14 @@ export function BoardPage(props: BoardPageProps) {
         onHeightChange={state.setBottomBarHeight}
         collapsed={state.bottomBarCollapsed}
         onToggleCollapsed={state.toggleBottomBarCollapsed}
-        trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<RotatePitchButton /><ZoomWidget {...zoomProps} inline /></> : undefined}
+        trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<RotatePitchButton /><ViewButton /><ZoomWidget {...zoomProps} inline /></> : undefined}
         version={appVersion}
         onNavigate={onNavigateFooter}
       />
 
       </div>
-      {stripShown && <SquadStrip pro={state.authIsPro} />}
+      {squadShown && <SquadStrip pro={state.authIsPro} />}
+      {viewShown && <ViewStrip />}
       </div>}
       {/* Command Palette */}
       <CommandPaletteModal

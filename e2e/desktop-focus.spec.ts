@@ -56,15 +56,17 @@ test('library shortcuts open the requested type and can shrink beside the pitch'
   }
 });
 
-test('pen opens Focus and returns to Add, layers and pitch remain reachable', async ({ page }) => {
+test('pen opens Focus and returns to Add, the view switches and pitch remain reachable', async ({ page }) => {
   await page.getByTestId('rail-add').click();
   await page.getByTestId('rail-drawing').click();
   await expect(page.getByTestId('touch-exit-focus')).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByTestId('touch-exit-focus').click();
   await expect(page.getByTestId('rail-add')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('rail-layers').click();
-  await expect(page.getByTestId('board-panel')).toContainText('Warstwy');
+  await expect(page.getByTestId('rail-layers')).toHaveCount(0);
+  await page.getByTestId('view-button').click();
+  await expect(page.getByTestId('view-strip')).toContainText('Goście');
+  await page.getByTestId('view-close').click();
   await page.getByTestId('rail-pitch').click();
   await expect(page.locator('[data-board-id="half-2d"]')).toBeVisible();
 });
@@ -111,13 +113,13 @@ test('exercise and session share the board and survive a cloud reload', async ({
   await expect(form.locator('textarea').first()).toHaveValue('Pressing');
 });
 
-test('board settings, layer visibility and text are available in the rail', async ({ page }) => {
+test('board settings, view switches and text are available', async ({ page }) => {
   await page.getByTestId('rail-add').click();
   await page.getByTestId('rail-text').click();
   await page.getByTestId('rail-pitch').click();
   await expect(page.getByTestId('panel-rotate')).toBeVisible();
-  for (const id of ['rail-pitch-grid', 'layers-arms', 'layers-vision']) {
-    if (id === 'layers-arms') await page.getByTestId('rail-layers').click();
+  for (const id of ['rail-pitch-grid', 'view-arrows']) {
+    if (id === 'view-arrows') await page.getByTestId('view-button').click();
     const toggle = page.getByTestId(id);
     const previous = await toggle.getAttribute('aria-pressed');
     await toggle.click();

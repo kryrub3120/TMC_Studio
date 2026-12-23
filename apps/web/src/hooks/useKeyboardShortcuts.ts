@@ -777,7 +777,7 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
       case 'escape': {
         // The bottom strip goes first, then the selection.
         const { bottomStrip, setBottomStrip } = useUIStore.getState();
-        if (bottomStrip === 'squad' || bottomStrip === 'forms') setBottomStrip(null);
+        if (bottomStrip === 'squad' || bottomStrip === 'forms' || bottomStrip === 'view') setBottomStrip(null);
         else cmdRegistry.board.selection.clear();
         break;
       }
