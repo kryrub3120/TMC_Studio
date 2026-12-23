@@ -277,6 +277,18 @@ export const en = {
     }
 },
   changelog: { title: 'What’s new', description: 'A clear history of how we improve TMC Studio together with the coaching community.', current: 'Current product version: {{version}}', latest: 'Latest', sections: { new: 'New', improved: 'Improved', fixed: 'Fixed' }, releases: {
+    v022: {
+      title: 'A new layout on desktop',
+      summary: 'Tools live in a side menu, and you describe the drill and session plan next to the pitch.',
+      menu: 'On desktop, tools, squad, pitch and layers are on the left. The pitch gets more room.',
+      forms: 'Drill and session plan beside the pitch: add drills, set time and order, download a PDF.',
+      focus: 'Focus on desktop: enter and leave with the F key, move between steps with arrows.',
+      show: 'The 2.5D show keeps its controls off the pitch, frames it better and lets you change the angle. Going back to 2D keeps your step and selection.',
+      squad: 'Squad remembers the chosen team and tab.',
+      panels: 'Panels adapt to smaller screens and no longer narrow the pitch from both sides at once.',
+      drawing: 'Zones and arrows finish correctly, even when you release the mouse over a panel.',
+      size: 'The pitch no longer changes size when you switch modes or draw.',
+    },
     v021: {
       title: 'Raised arrows in 2.5D',
       summary: 'Arrows in the 2.5D show are now thick and easy to read, like the players and the equipment.',
@@ -1383,7 +1395,7 @@ export const en = {
     locked: 'Unlock the zone to change its fill or opacity',
     close: 'Close zone options',
   },
-  show: { seek: 'Place in the animation', picture: 'Save image', pictureFailed: 'The image could not be saved. Try again.', flat: 'From above', tilted: 'In 2.5D', label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', save: 'Save video', saving: 'Saving {{percent}}%', lockedLabel: '{{action}} (locked)', signInText: 'Sign in to save the animation. A free account saves it in 2D.', signIn: 'Sign in', proText: 'Saving in 2.5D is on the Pro plan. The view from above is free to save.', proGuestText: 'Saving in 2.5D is on the Pro plan.', seePro: 'See Pro', useFlat: 'Switch to the view from above', dismiss: 'Not now', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
+  show: { closeUp: 'Zoom to action', wholePitch: 'Whole pitch', seek: 'Place in the animation', picture: 'Save image', pictureFailed: 'The image could not be saved. Try again.', flat: 'From above', tilted: 'In 2.5D', label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', save: 'Save video', saving: 'Saving {{percent}}%', lockedLabel: '{{action}} (locked)', signInText: 'Sign in to save the animation. A free account saves it in 2D.', signIn: 'Sign in', proText: 'Saving in 2.5D is on the Pro plan. The view from above is free to save.', proGuestText: 'Saving in 2.5D is on the Pro plan.', seePro: 'See Pro', useFlat: 'Switch to the view from above', dismiss: 'Not now', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
   bottomSteps: {
     stepLabel: 'Step',
     speed: 'Playback speed {{speed}}×',

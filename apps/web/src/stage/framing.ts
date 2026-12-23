@@ -47,7 +47,24 @@ function widen(from: number, to: number, size: number, min: number, max: number)
   return [Math.max(min, a), Math.min(max, b)];
 }
 
-/** The part of the board used in any step, so the camera never has to move. */
+/** The whole chosen pitch, both goals included, and anyone standing beyond it. */
+export function wholeFrame(steps: readonly { elements: readonly BoardElement[] }[], pitch: PitchConfig): Frame {
+  const edge = pitch.padding * EDGE;
+  const frame = { x0: edge, y0: edge, x1: pitch.width + 2 * pitch.padding - edge, y1: pitch.height + 2 * pitch.padding - edge };
+  for (const step of steps) {
+    for (const element of step.elements) {
+      for (const { x, y } of placesOf(element)) {
+        frame.x0 = Math.min(frame.x0, x - ROOM);
+        frame.y0 = Math.min(frame.y0, y - ROOM);
+        frame.x1 = Math.max(frame.x1, x + ROOM);
+        frame.y1 = Math.max(frame.y1, y + ROOM);
+      }
+    }
+  }
+  return frame;
+}
+
+/** The close-up: the part of the board used in any step, so the camera never has to move. */
 export function frameOf(steps: readonly { elements: readonly BoardElement[] }[], pitch: PitchConfig): Frame {
   const width = pitch.width + 2 * pitch.padding;
   const height = pitch.height + 2 * pitch.padding;

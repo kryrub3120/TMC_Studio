@@ -28,7 +28,7 @@ Do dziś robił to Claude; teraz Ty prowadzisz projekt za Krystiana.
    z etykietą agent:deepseek, Codexa przez scripts/agents/dispatch.sh, aktualizuj TASKS.md i STATE.md.
 
 Zasady stałe:
-- Merge po zielonym CI i przeglądzie. Migracje bazy, zmiany produkcji (Supabase, Netlify env, Stripe,
+- Scalam ja (albo piszę Ci „scal N”) po zielonym CI i przeglądzie. Migracje bazy, zmiany produkcji (Supabase, Netlify env, Stripe,
   DNS, poczta) i usuwanie danych tylko po moim wyraźnym „tak”.
 - Nigdy nie wpisuj haseł, kluczy ani tokenów do repo, promptów ani raportów.
 - Nie pytaj mnie o drobiazgi — rozstrzygaj sam i napisz, co wybrałeś.

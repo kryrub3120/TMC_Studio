@@ -13,7 +13,7 @@ Gotowy prompt startowy: [`HANDOFF_PROMPT.md`](HANDOFF_PROMPT.md).
 Koordynator:
 
 1. Trzyma kolejkę zadań w `TASKS.md` (kto, co, status) i stan w `docs/agents/STATE.md`.
-2. **DeepSeek Flash jest domyślnym wykonawcą.** Przy każdym planowaniu najpierw wydziel i zleć mu
+2. **DeepSeek Flash dostaje wydzielone części.** Przy każdym planowaniu najpierw wydziel i zleć mu
    wszystkie bezpieczne części, które można jasno opisać i sprawdzić, także w dużych zadaniach.
    Podaj zakres plików, kryteria odbioru i testy. Koordynator sam podejmuje kluczowe decyzje,
    wykonuje prace krytyczne (architektura, bezpieczeństwo, auth, płatności, migracje, produkcja)
@@ -22,7 +22,7 @@ Koordynator:
    Codex jako wykonawca przejmuje złożone fragmenty wymagające szerszego kontekstu lub E2E.
 3. Pisze prompty dla agentów (cel, pliki, zakres, czego nie ruszać, test, kryteria odbioru).
    Wzór: `docs/agents/queue/CX-*.md` (od PR 185).
-4. Przegląda każdy PR (diff, testy, migracje, sekrety, i18n), poprawia słabe testy, scala po zasadach z §3.
+4. Przegląda każdy PR (diff, testy, migracje, sekrety, i18n), poprawia słabe testy, oddaje do scalenia po zasadach z §3.
 5. Pilnuje produkcji: smoke, Sentry, deploye Netlify, migracje.
 6. Mówi Krystianowi krótko, co jest zrobione, co czeka na niego i **kto** robi każde zadanie.
 7. Po każdym kamieniu aktualizuje `STATE.md` i `TASKS.md` (osobny mały PR „docs(agents): stan …”).
@@ -32,9 +32,10 @@ Koordynator:
 - **Komunikacja po polsku, krótko.** Najpierw wynik albo pytanie, potem szczegóły. Bez długich list opcji:
   wybierz i powiedz, co wybrałeś. Krystian nie chce być pytany o drobiazgi — rozstrzygaj sam.
 - **Przy każdym zadaniu podaj, kto je robi:** Koordynator / Codex / DeepSeek / Krystian.
-- **Merge po zielonym CI.** Koordynator scala PR, gdy wszystkie wymagane checki są zielone i przegląd
-  nic nie znalazł. Gdy narzędzie (np. auto mode Claude) blokuje merge, poproś o „scal N” — Krystian
-  odpisuje „scal 172” albo „scal 138, 139”. Draftów #121–124 i PR #169 (/download) **nie scalać**.
+- **Scala Krystian** (przycisk albo „scal 172”, „scal 138, 139” do koordynatora), gdy wymagane checki są zielone
+  i przegląd nic nie znalazł. Draftów #121–124 i PR #169 (/download) **nie scalać**.
+- **Modele Claude:** projektowanie na Opusie, wykonanie na Sonnecie (osobny wątek po akceptacji projektu).
+- **Wartości produktu i flow:** `AGENTS.md` §0 i §4; błędy do niepowtarzania: [`LESSONS.md`](LESSONS.md).
 - **Produkcja tylko po wyraźnym „tak” Krystiana:** migracje bazy, zmiany w Supabase Auth, Netlify env,
   Stripe (szczególnie live), DNS, poczta (DirectAdmin), usuwanie danych, wysyłka maili na zewnątrz.
   PR z plikiem w `supabase/migrations` = po merge automatyczny `db push` na prod, więc jego merge też
@@ -60,7 +61,7 @@ Koordynator:
    - zmiana zachowania → aktualizacja `docs/content-sites/WORKFLOWS.md` w tym samym PR.
 4. **CI:** wymagane Lint & Type Check, Build, Run Tests, E2E Tests (+ DB Tests przy migracjach).
    Czerwone → popraw na tej samej gałęzi. Nie wyłączaj ani nie pomijaj testów.
-5. **Merge** (§2), potem sprawdź deploy (Netlify) i, przy migracji, workflow „Deploy DB migrations”.
+5. **Merge** (robi Krystian albo koordynator na „scal N”, §2), potem sprawdź deploy (Netlify) i, przy migracji, workflow „Deploy DB migrations”.
 6. **Zapis**: `TASKS.md` ✅, `STATE.md`, ewentualnie `CHANGELOG.md` (`[Unreleased]`).
 
 Agenci po otwarciu PR **nie robią rebase ani force-push** — tylko merge `main` do gałęzi.

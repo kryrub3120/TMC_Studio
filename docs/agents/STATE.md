@@ -1,8 +1,25 @@
 # Stan projektu — dla koordynatora
 
-_Stan na 2026-12-21 06:33 (UTC+0). `main` = 921548a (PR #262). Aktualizuj przy każdym kamieniu._
+_Stan na 2026-12-23 01:00 (UTC+0). `main` = 9332bdc (PR #336), TMC Studio 0.22.0 (po scaleniu tej zmiany). Aktualizuj przy każdym kamieniu._
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
+
+## Koordynacja i edytor (23.12)
+
+Od 23.12 koordynację prowadzi Claude (decyzja Krystiana). Zastępuje to opisany w #337 podział z Codexem.
+Widok A i Focus na komputerze są na `main` (#336, wersja 0.22.0). Krystian testuje je sam i wrzuca uwagi
+na czat projektu; agenci nie przechodzą za niego tej listy. Po tej rundzie do dopracowania: bezpośrednia
+edycja zawodników, własne formacje, panel właściwości i obsługa osi animacji.
+
+Decyzja Krystiana (23.12): PDF z paneli „Ćwiczenie” i „Konspekt” zostaje bez wymogu Pro, a dane z paneli nie liczą
+się do limitu Free. Główną wartością Pro mają być animacje.
+
+### Otwarte PR-y (23.12)
+
+- #337 (koordynacja Codexa, draft): nieaktualny po tej zmianie, można zamknąć.
+- Dependabot: #309, #311, #312 oraz #313 (Vite 8), #115 (`pnpm/action-setup` 6) i #117 (`@types/node` 26).
+  Duże skoki wersji czekają na po starcie (C9).
+- #121–124: szkice identyfikacji, nie scalać.
 
 ## 1. Produkty i gdzie działają
 
@@ -11,9 +28,10 @@ Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i
 | TMC Studio (tablica taktyczna, główny produkt płatny) | `apps/web` | tmcstudio.app | tmc-studio |
 | Rondopedia (baza rond) | `apps/rondo` | rondopedia.com | rondopedia (Base dir `apps/rondo`) |
 | Throwinpedia (baza autów) | `apps/auty` | throwinpedia.com | throwinpedia (Base dir `apps/auty`) |
-| Defensopedia (ćwiczenia obronne, na razie przykłady) | `apps/defenso` | defensopedia.com (działa od 21.12) | `defensopedia` |
+| Defensopedia (ćwiczenia obronne, na razie przykłady) | `apps/defenso` | defensopedia.com (działa od 21.12) | `defensopedia` (Base dir `apps/defenso`) |
 | Tactics Made Clear (sklep, Pass, prawne, „o mnie”) | `apps/store` | tacticsmadeclear.store | tmc-store (Base dir `apps/store`) |
 
+Panel redakcyjny TMC Admin (`apps/admin`, wewnętrzny): „Opublikuj” wysyła ćwiczenie prosto na bibliotekę (#315).
 Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, prerender + sitemap.
 
 ## 2. Usługi (jedno zaplecze)
@@ -24,8 +42,12 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
   Strony używają tej samej `VITE_SUPABASE_URL` / anon key co tmcstudio.app.
 - **Migracje na prod:** workflow „Deploy DB migrations” (środowisko GitHub `production`).
 - **Import treści:** workflow „Content import” (var `SUPABASE_URL`, sekrety service role i build hooki Netlify w repo).
+  W przebiegach z 22.12 `NETLIFY_BUILD_HOOK_DEFENSO` był pusty, więc import nie przebudował sam Defensopedii.
+- **Publikowanie z Admina:** potrzebuje trzech build hooków w env Netlify TMC Studio (`apps/admin/README.md`);
+  ich ustawienie nie jest potwierdzone.
 - **Stripe** (jedno konto): sprzedaż **LIVE włączona** (PR #85). 3 produkty treści × 2 ceny (mies./rok):
   Rondopedia Premium 19/190 zł, Throwinpedia Premium 19/190 zł, Tactics Made Clear Pass 49/490 zł (+ EUR/USD).
+  Pass obejmuje też Defensopedię; osobne Premium Defensopedii (19/190 zł) ma na stronie „Wkrótce”.
   ID cen w `netlify/functions/_contentStripeConfig.ts` (test i live). Stripe Tax PL aktywny, ceny brutto.
   Portal klienta: anulowanie z końcem okresu. Webhook: `tmcstudio.app/.netlify/functions/stripe-webhook`.
   Pierwszy zakup = 7 dni próby.
@@ -43,42 +65,35 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 ## 3. Gotowe
 
 - Strony treści 1.0 (tag v1.0.0): biblioteki z filtrami, karty ćwiczeń, konto, plany treningu, druk A4,
-  Stripe, e-maile (powitanie, anulowanie…), e-book double opt-in, FAQ, og:image, JSON-LD, a11y/axe,
-  Lighthouse ≥ 95, PL/EN/ES.
-- Identyfikacja „Zryw + Razem” na Rondopedii, Throwinpedii i publicznych stronach Studio (Anton + napis SVG);
-  sklep otrzymał identyfikację w #215. Edytor Studio zachowuje dotychczasowy styl.
-- #212 i #213 udostępniają opis planu dla gościa oraz spójne menu. #214 pozwala zastąpić niezmieniony import gościa bez pytania. Po edycji pozostaje potwierdzenie.
-- Ścieżka strona → TMC Studio („Otwórz w TMC Studio”, import ćwiczenia, limit gościa z „Zastąp”,
-  logowanie linkiem e-mail, „Odblokuj w Premium”) — audyt UX UX-1…UX-9 zamknięty, poprawki z testu prod w #172.
-- Codzienne smoke na prod: Content sites smoke, Premium guard, Lighthouse — zielone.
-  [Production smoke](https://github.com/kryrub3120/TMC_Studio/actions/runs/50632732825) po #187 przeszedł łącznie z usuwaniem projektu. Test regresji w #202.
+  Stripe, e-maile, e-book double opt-in, FAQ, og:image, JSON-LD, a11y/axe, Lighthouse ≥ 95, PL/EN/ES.
+- Od 21.12 trzecia biblioteka, Defensopedia (10 działów, kolekcje, zapis na e-book), także w Pass i TMC Admin.
+- TMC Studio 0.22.0: widok A na komputerze, Focus na iPadzie i komputerze, szybka animacja, pokaz 2,5D i wideo. Zapis animacji
+  według planu: gość ogląda, Free zapisuje 2D (MP4, GIF), Pro także 2,5D (#326). Nowa strona główna (#310).
+- Identyfikacja „Zryw + Razem” na stronach i w sklepie. Edytor od 0.22.0 ma na komputerze układ widoku A.
+- Ścieżka strona → TMC Studio („Otwórz w TMC Studio”, import, limit gościa, logowanie linkiem, Premium).
 - Konto testowe (Free) `social@tacticsmadeclear.store` istnieje (hasło nie w repo).
-- 8 przykładowych ćwiczeń (mocki R-901…904, A-901…904, „Przykład:”, noindex) na prod.
-
-- [CX-3 na gałęzi PR #206](https://github.com/kryrub3120/TMC_Studio/actions/runs/50633670670/job/156237956116) przeszedł 3/3 bez powtórek. Konto Free zapisało i usunęło rondo, sprawdziło licznik planów Throwinpedii oraz zapis, eksport i usunięcie projektu w Studio. Po scaleniu testy bibliotek są w [regularnym przebiegu](https://github.com/kryrub3120/TMC_Studio/actions/runs/50636398929).
-
-- Po #235 wszystkie trzy linki Studio na dostępnych kartach R-904 i A-903 prowadzą do właściwego importu. [Testy produkcji](https://github.com/kryrub3120/TMC_Studio/actions/runs/50694256405).
-
-- 21.12 po #259 i #260 przeszły [cztery kontrole produkcji](https://github.com/kryrub3120/TMC_Studio/actions/runs/50741244108). #262 poprawił przełączanie trybu rysika po rysowaniu, zmianę orientacji, blokadę edycji i zamykanie narzędzi przy zmianie kroku. Przerwana kreska jest odrzucana. Przy testach na sprzęcie sprawdź zachowanie rysika i dłoni.
-- 21.12 po #249 WebKit potwierdził edytowalne boisko dla R-904 i A-903. #258 rozdzielił skróty od zoomu, #257 dodał link do Pass. #253–256 wdrożyły menu dotykowe, gesty, filtr rysika, sprzęt i poprawkę zapisu historii. [Produkcja 4/4](https://github.com/kryrub3120/TMC_Studio/actions/runs/50730756105). Do weryfikacji na urządzeniu według [porannej checklisty](IPAD_MORNING.md).
-- Kolejka zadań i stan bieżący są w #234 i #250. 20.12 23:41 Actions DeepSeek padł na chwilowym 404 npm przy instalacji Cline (zależność `@ai-sdk/openai`); 21.12 pakiet jest dostępny, workflow ponawia instalację 3 razy. Actions i `scripts/agents/dispatch.sh` działają oba.
+- Ostatni [Production smoke](https://github.com/kryrub3120/TMC_Studio/actions/runs/51064796841): 22.12 13:05,
+  na 2e0cc5a, zielone 4/4 (smoke, strony treści, Premium guard, Lighthouse). Późniejsze scalenia (#322–#336)
+  przeszły CI na `main`, ale nie mają jeszcze przebiegu kontroli produkcji.
+- iPad: kolejka w #250 i #234. Testy na fizycznym urządzeniu według [checklisty](IPAD_MORNING.md) nadal czekają.
 
 ## 4. Nie zrobione (blokuje start sprzedaży)
 
-- **Treść:** w bazie prod 0 prawdziwych ćwiczeń. Krystian rysuje w TMC Studio i wkleja linki w arkuszach
-  na Dysku → koordynator importuje i tłumaczy.
-- Zakup LIVE + zwrot (Krystian), prawnik, księgowa, Supabase Pro.
-
+- **Treść (Krystian rysuje, koordynator importuje):** w bazie prod 0 prawdziwych ćwiczeń. Jest 18 przykładów:
+  4 ronda, 4 auty, 10 obronnych (sprawdzone 23.12).
+- Zakup LIVE + zwrot, prawnik, księgowa, Supabase Pro (plan nadal Free). Wszystko Krystian.
+- C8-4 (wydanie stron): brak tagów i plików CHANGELOG per witryna opisanych w `docs/VERSIONING.md`;
+  `docs/INDEX.md` uzupełniony tylko częściowo względem raportu DS-14 (gałąź `agent/deepseek/issue-211`).
 
 Kolejka: `/TASKS.md`.
 
-## 5. Agenci (stan 20.12)
+## 5. Agenci (stan 23.12)
 
 - **Codex**: na Macu przez `scripts/agents/dispatch.sh` (abonament ChatGPT). Ostatnio CX-1 (#191), CX-2 (#192).
 - **DeepSeek**: OpenRouter `deepseek/deepseek-v4.1-flash-1214`, GitHub Actions `deepseek-agent.yml` (klucz OpenRouter w sekretach, limit kredytu na kluczu).
   Proste i średnie, dokładnie opisane zadania (plik, linie, teksty, test); testy po nim przeglądać. W #203 odrzucono zmianę routera spoza zakresu. W #207 odrzucono kopię licznika i sprawdzono istniejący komponent. Przy zlecaniu testów podawaj ścieżkę, rzeczywistą sygnaturę i przykład wywołania. Sprawdzaj diff oraz wyniki testów niezależnie od statusu zadania.
 - **Gemini**: wstrzymany od 10.12 (brak limitów).
-- **Koordynacja**: 20.12 19:00–21:00 Claude, potem do 21.12 Codex, od 21.12 21:00 znów Claude. Kolejka w TASKS.md.
+- **Koordynacja**: od 21.12 21:00 Claude; od 23.12 całość, z edytorem, prowadzi Claude. Kolejka w TASKS.md.
 - Krystian 20.12: DeepSeek Flash 1214 jest dobry — zlecać mu jak najwięcej dobrze opisanych zadań (issue + `agent:deepseek`).
 
 ## 6. Decyzje, które warto znać (pełny Dziennik decyzji: Google Doc „00 Integracja” na Dysku)
@@ -95,3 +110,4 @@ Kolejka: `/TASKS.md`.
 - 20.12 Analityka stron: Umami Cloud zamiast płatnego Plausible.
 - 20.12 Koordynację może przejąć inny model — ten katalog (`docs/agents/`) jest źródłem instrukcji.
 - 20.12 AV-1: sprzedaż Premium Rondopedii i Throwinpedii zostaje otwarta mimo braku treści (decyzja Krystiana, bez flagi „Wkrótce”).
+- 21.12 Trzecia biblioteka Defensopedia; TMC Pass obejmuje ją w tej samej cenie.
