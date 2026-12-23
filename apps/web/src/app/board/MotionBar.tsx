@@ -57,7 +57,7 @@ export function VisionScope() {
         {t('motionBar.allSteps')}
       </button>
       <button type="button" data-testid="motion-separate" aria-pressed={!!settings.separateVision}
-        title={t('motionBar.separateHint')}
+        data-tip={t('motionBar.separateHint')}
         onClick={() => board.updatePlayerOrientationSettings({ separateVision: !settings.separateVision })}>
         {t('motionBar.separate')}
       </button>
@@ -84,7 +84,7 @@ export function StepTitle() {
   const style = useBoardStore((s) => s.document.captionStyle);
   if (isDefaultStepName(name)) return null;
   return (
-    <button type="button" className="coach-title" data-testid="step-title" data-align={style?.align} style={{ color: style?.color }} title={t('motionBar.nameStep')}
+    <button type="button" className="coach-title" data-testid="step-title" data-align={style?.align} style={{ color: style?.color }} data-tip={t('motionBar.nameStep')}
       onClick={() => { useUIStore.getState().pause(); stepCaption.edit?.(); }}>
       {name}
     </button>
@@ -182,20 +182,20 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
         </svg>
       </button>
       {stepArrows && steps.length > 1 && <button type="button" className="coach-neighbor" data-testid="strip-prev"
-        disabled={index === 0} title={t('bottomSteps.previous')} aria-label={t('bottomSteps.previous')}
+        disabled={index === 0} data-tip={t('bottomSteps.previous')} aria-label={t('bottomSteps.previous')}
         onClick={stopAnd(() => board.goToStep(index - 1))}>‹</button>}
       <div className="coach-steps">
         {steps.map((step, i) => (
           <button type="button" key={step.id} ref={i === index ? active : undefined} aria-pressed={i === index}
             data-testid={'motion-step-' + i} onClick={stopAnd(() => (i === index ? editCaption() : board.goToStep(i)))}
-            title={i === index ? t('motionBar.nameStep') : undefined}
+            data-tip={i === index ? t('motionBar.nameStep') : undefined}
             aria-label={t('bottomSteps.defaultName', { number: i + 1 }) + (isDefaultStepName(step.name) ? '' : ': ' + step.name)}>
             {i + 1}
           </button>
         ))}
       </div>
       {stepArrows && steps.length > 1 && <button type="button" className="coach-neighbor" data-testid="strip-next"
-        disabled={index >= steps.length - 1} title={t('bottomSteps.next')} aria-label={t('bottomSteps.next')}
+        disabled={index >= steps.length - 1} data-tip={t('bottomSteps.next')} aria-label={t('bottomSteps.next')}
         onClick={stopAnd(() => board.goToStep(index + 1))}>›</button>}
       <div className="coach-moves">
         <button type="button" data-testid="motion-remove" disabled={steps.length < 2} aria-label={`− ${t('motionBar.add')}`}
@@ -218,12 +218,12 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
         <EffectIcon name="vision" />
         {t('motionBar.vision')}
       </button>
-      <button type="button" className="coach-tile" data-testid="motion-outline" aria-pressed={outlined} aria-expanded={panel?.kind === 'outline'} title={t('motionBar.outlineHint')}
+      <button type="button" className="coach-tile" data-testid="motion-outline" aria-pressed={outlined} aria-expanded={panel?.kind === 'outline'} data-tip={t('motionBar.outlineHint')}
         disabled={players.length < 2} onClick={stopAnd(toggleOutline)}>
         <EffectIcon name="outline" />
         {t('motionBar.outline')}
       </button>
-      <button type="button" className="coach-tile" data-testid="motion-area" aria-pressed={spotlit} title={t('effects.areaHint')}
+      <button type="button" className="coach-tile" data-testid="motion-area" aria-pressed={spotlit} data-tip={t('effects.areaHint')}
         onClick={stopAnd(() => { openPanel(null); if (spotlit) board.removeSpotlights(); else board.addSpotlight(center); })}>
         <EffectIcon name="area" />
         {t('effects.area')}

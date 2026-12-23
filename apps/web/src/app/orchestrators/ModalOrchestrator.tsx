@@ -314,6 +314,8 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         onSignIn={props.onSettingsSignIn}
         onLogout={props.onSettingsLogout}
         onRestartTutorial={props.onRestartTutorial}
+        onOpenShortcuts={() => useUIStore.getState().setCheatSheetVisible(true)}
+        onLeaveFocus={() => { const ui = useUIStore.getState(); if (ui.focusMode) ui.toggleFocusMode(); }}
         onDevLogin={props.onSettingsDevLogin}
         onClearDevData={props.onClearDevData}
         appVersion={props.appVersion}

@@ -37,6 +37,8 @@ export interface TopBarProps {
   onToggleTheme: () => void;
   onOpenPalette: () => void;
   onOpenHelp: () => void;
+  onToggleShortcuts?: () => void;
+  shortcutsOpen?: boolean;
   /** Select an arrow drawing tool from top bar dropdown */
   onSelectArrowTool?: (type: ArrowType) => void;
   /** Select a zone drawing tool from top bar dropdown */
@@ -102,15 +104,6 @@ const ExportIcon: React.FC<{ className?: string }> = ({ className }) => (
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
     <polyline points="7 10 12 15 17 10" />
     <line x1="12" y1="15" x2="12" y2="3" />
-  </svg>
-);
-
-/** Help/Question icon */
-const HelpIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="12" cy="12" r="10" />
-    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-    <line x1="12" y1="17" x2="12.01" y2="17" />
   </svg>
 );
 
@@ -352,11 +345,13 @@ const PitchBoardIcon: React.FC<{ className?: string }> = ({ className }) => (
 const ToolMenuButton: React.FC<{
   dataTour?: string;
   title: string;
+  /** Shortcut ids shown in the tooltip. */
+  keys?: string;
   icon: React.ReactNode;
   label: string;
   isOpen: boolean;
   onClick: () => void;
-}> = ({ dataTour, title, icon, label, isOpen, onClick }) => (
+}> = ({ dataTour, title, keys, icon, label, isOpen, onClick }) => (
   <button
     data-tour={dataTour}
     onClick={onClick}
@@ -365,7 +360,9 @@ const ToolMenuButton: React.FC<{
       [@media(pointer:coarse)]:min-h-11
       ${isOpen ? 'border-accent/80 bg-accent/10 text-text shadow-[0_0_0_1px_rgba(46,230,166,.25)]' : 'border-border bg-surface2 text-muted hover:border-accent/50 hover:text-text'}
     `}
-    title={title}
+    aria-label={title}
+    data-tip={keys ? undefined : title}
+    data-tip-keys={keys}
   >
     {icon}
     <span className="hidden 2xl:inline">{label}</span>
@@ -493,6 +490,7 @@ const PlayersMenu: React.FC<{
       <ToolMenuButton
         dataTour="players"
         title={t('topbar.addPlayers')}
+        keys="add-home-player add-away-player add-team3-player add-team4-player"
         icon={<PlayersIcon className="h-4 w-4" />}
         label={t('topbar.players')}
         isOpen={isOpen}
@@ -588,6 +586,7 @@ const PitchMenu: React.FC<{
       <ToolMenuButton
         dataTour="pitch"
         title={t('topbar.pitchTitle')}
+        keys="toggle-orientation print-mode toggle-grid"
         icon={<PitchBoardIcon className="h-4 w-4" />}
         label={t('topbar.pitch')}
         isOpen={isOpen}
@@ -641,6 +640,7 @@ const ArrowsMenu: React.FC<{
       <ToolMenuButton
         dataTour="arrows"
         title={t('topbar.showArrows')}
+        keys="add-pass-arrow add-run-arrow add-shoot-arrow add-dribble-arrow"
         icon={<ArrowsIcon className="h-4 w-4" />}
         label={t('topbar.arrows')}
         isOpen={isOpen}
@@ -691,6 +691,7 @@ const ZonesMenu: React.FC<{
       <ToolMenuButton
         dataTour="zones"
         title={t('topbar.showZones')}
+        keys="add-zone add-ellipse-zone add-polygon-zone"
         icon={<ZonesIcon className="h-4 w-4" />}
         label={t('topbar.zones')}
         isOpen={isOpen}
@@ -781,6 +782,7 @@ const EquipmentMenu: React.FC<{
       <ToolMenuButton
         data-tour="equipment"
         title={t('topbar.showEquipment')}
+        keys="add-goal add-mannequin add-cone add-ladder add-hoop add-hurdle add-ball"
         icon={<EquipmentIcon className="h-4 w-4" />}
         label={t('topbar.equipment')}
         isOpen={isOpen}
@@ -841,6 +843,7 @@ const ExportMenu: React.FC<{
       <ToolMenuButton
         dataTour="export"
         title={t('topbar.exportBoard')}
+        keys="export-png export-all-steps export-pdf export-gif"
         icon={<ExportIcon className="h-4 w-4" />}
         label={t('topbar.export')}
         isOpen={isOpen}
@@ -956,7 +959,8 @@ const IconButton: React.FC<{
   <button
     data-tour={dataTour}
     onClick={onClick}
-    title={title}
+    aria-label={title}
+    data-tip={title}
     className={`
       p-2 rounded-md transition-all duration-fast
       [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11
@@ -1080,6 +1084,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleTheme,
   onOpenPalette,
   onOpenHelp,
+  onToggleShortcuts,
+  shortcutsOpen,
   onSelectArrowTool,
   onSelectZoneTool,
   onAddEquipment,
@@ -1102,8 +1108,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   const { t } = useTranslation();
   const isMac = typeof navigator !== 'undefined' && navigator.platform.includes('Mac');
   const cmdKey = isMac ? '⌘' : 'Ctrl';
-  const coarsePointer = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    && window.matchMedia('(pointer: coarse)').matches;
   
   // Inline editing state
   const [isEditing, setIsEditing] = useState(false);
@@ -1161,7 +1165,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             onClick={onOpenProjects}
             className="p-1 -m-1 rounded hover:bg-surface2 transition-colors group"
-            title={t('topbar.openProjects')}
+            aria-label={t('topbar.openProjects')}
+            data-tip={t('topbar.openProjects')}
+            data-tip-keys="open-projects"
           >
             <svg className="w-4 h-4 text-muted group-hover:text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
@@ -1187,7 +1193,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 setIsEditing(true);
               }}
               className="max-w-[90px] truncate text-sm font-medium text-text transition-colors hover:text-accent cursor-text sm:max-w-[150px] xl:max-w-[200px]"
-              title={t('topbar.clickRename')}
+              data-tip={t('topbar.clickRename')}
             >
               {projectName}
             </button>
@@ -1195,7 +1201,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           
           {onNewAnimation && (
             <button type="button" onClick={onNewAnimation} data-testid="new-animation"
-              title={t('projects.newAnimation')} aria-label={t('projects.newAnimation')}
+              data-tip={t('projects.newAnimation')} aria-label={t('projects.newAnimation')}
               className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-accent/50 px-2 py-1 text-xs font-semibold text-accent transition-colors hover:bg-accent/10 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:justify-center">
               <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
               <span className="hidden xl:inline">{t('projects.newAnimation')}</span>
@@ -1247,7 +1253,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Command Palette Trigger */}
         <button
           data-tour="shortcuts"
-          title={`${cmdKey}+K`}
+          data-tip={t('shortcutNames.command-palette')}
+          data-tip-keys="command-palette"
           aria-label={`${cmdKey}+K`}
           onClick={onOpenPalette}
           className="
@@ -1259,7 +1266,8 @@ export const TopBar: React.FC<TopBarProps> = ({
           "
         >
           <CommandIcon className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">{cmdKey}+K</span>
+          {/* Icon only below 2xl: it makes room for the shortcuts button, so the project name keeps its width. */}
+          <span className="hidden 2xl:inline">{cmdKey}+K</span>
         </button>
 
         <div className="hidden h-5 w-px bg-border mx-1 md:block [@media(pointer:coarse)]:hidden" />
@@ -1292,11 +1300,29 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Language */}
         <div className="hidden lg:block"><LanguageSwitcher /></div>
 
+        {onToggleShortcuts && (
+          <button type="button" onClick={onToggleShortcuts} data-testid="shortcut-trigger" aria-pressed={!!shortcutsOpen}
+            aria-label={t('shortcutStrip.open')} data-tip-keys="toggle-shortcuts"
+            className={`hidden rounded-md p-2 hover:bg-surface2 md:block [@media(pointer:coarse)]:hidden ${shortcutsOpen ? 'bg-accent/10 text-accent' : 'text-muted hover:text-text'}`}>
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10" />
+            </svg>
+          </button>
+        )}
+
         {/* Help */}
         <div className="hidden xl:block">
-          <IconButton onClick={onOpenHelp} title={`${t('topbar.help')} (?)`} dataTour="help">
-            <HelpIcon className="w-4 h-4" />
-          </IconButton>
+          <button type="button" onClick={onOpenHelp} data-tour="help" data-testid="topbar-help"
+            aria-label={t('topbar.help')} data-tip={t('topbar.help')}
+            className="rounded-md p-2 text-sm font-medium text-muted hover:bg-surface2 hover:text-text 2xl:px-2.5 2xl:py-1.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+            {/* A lifebuoy, not "?": that key belongs to the shortcut list. */}
+            <svg className="h-4 w-4 2xl:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" />
+              <path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6" />
+            </svg>
+            <span className="hidden 2xl:inline">{t('topbar.help')}</span>
+          </button>
         </div>
 
         {/* Inspector Toggle - only visible on <xl */}
@@ -1304,7 +1330,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             onClick={onToggleInspector}
             className="xl:hidden p-2 rounded-md transition-all duration-fast hover:bg-surface2 active:scale-95 text-muted hover:text-text [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
-            title={t('topbar.toggleInspector')}
+            aria-label={t('topbar.toggleInspector')}
+            data-tip={t('topbar.toggleInspector')}
+            data-tip-keys="toggle-inspector"
           >
             <PanelRightIcon className="w-4 h-4" />
           </button>
@@ -1322,7 +1350,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         />
 
         <button type="button" data-testid="touch-enter-focus" onClick={onToggleFocus}
-          title={coarsePointer ? t('topbar.focusMode') : `${t('topbar.focusMode')} (F)`}
+          data-tip={t('topbar.focusMode')} data-tip-keys="focus-mode"
           aria-label={t('topbar.focusMode')}
           className="hidden h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-emerald-300 px-3 text-sm font-bold text-slate-950 max-md:flex lg:flex md:[@media(pointer:coarse)]:flex">
           <FocusIcon className="h-5 w-5" /> <span className="max-sm:hidden">Focus</span>
