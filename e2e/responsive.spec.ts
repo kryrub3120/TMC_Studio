@@ -32,6 +32,7 @@ test.describe('Board responsive shell', () => {
     await page.goto('/board');
     await page.locator('[data-tour="projects"] button').first().click();
 
+    await page.getByTestId('library-expand').click();
     const drawer = page.locator('[data-tour="projects-panel"]');
     await expect(drawer).toBeVisible();
     const scrollArea = drawer.locator('.overflow-y-auto').first();
@@ -134,20 +135,26 @@ test.describe('Board responsive shell', () => {
       else await page.locator('[data-tour="projects"] button').first().click();
     };
 
+    // On the board the strip offers new projects under "+ New"; a workspace shows the full library.
+    const createExercise = async () => {
+      const add = page.getByTestId('library-new');
+      if (await add.isVisible()) await add.click();
+      else await page.getByTestId('library-type-exercise').click();
+      await page.getByTestId('create-exercise-project').click();
+    };
+
     for (let count = 0; count < 3; count += 1) {
       await openLibrary();
-      await page.getByTestId('library-type-exercise').click();
-      await page.getByTestId('create-exercise-project').click();
+      await createExercise();
       await page.waitForTimeout(200);
     }
 
     await openLibrary();
-    await page.getByTestId('library-type-exercise').click();
-    await page.getByTestId('create-exercise-project').click();
+    await createExercise();
     await expect(page.getByRole('heading', { name: /Osiągnięto limit planu Free|Free plan limit reached|Límite del plan Free/i })).toBeVisible();
   });
 
-  test('settings use full-width content below scrollable tabs on mobile', async ({ page }) => {
+  test('settings panel uses the full width on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript(() => {
       localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' }));
@@ -161,7 +168,6 @@ test.describe('Board responsive shell', () => {
 
     const modal = page.locator('[data-tour="settings-modal"]');
     await expect(modal).toBeVisible();
-    await modal.getByRole('navigation').getByRole('button', { name: /Drużyny|Teams|Equipos/i, exact: true }).click();
     const nameInput = page.getByTestId('team-home-name');
     await expect(nameInput).toBeVisible();
 
@@ -173,7 +179,7 @@ test.describe('Board responsive shell', () => {
         inputWidth: input?.getBoundingClientRect().width ?? 0,
       };
     });
-    expect(layout.modalWidth).toBeLessThanOrEqual(layout.viewportWidth - 8);
+    expect(layout.modalWidth).toBeLessThanOrEqual(layout.viewportWidth);
     expect(layout.inputWidth).toBeGreaterThan(250);
   });
 });

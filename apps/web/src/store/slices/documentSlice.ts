@@ -150,7 +150,7 @@ export function withCurrentStepElements(
 }
 
 /** Enqueue a cloud write so writes reach the database in the order issued. */
-function enqueueCloudWrite<T>(task: () => Promise<T>): Promise<T> {
+export function enqueueCloudWrite<T>(task: () => Promise<T>): Promise<T> {
   const queued = cloudSaveQueue.then(task, task);
   cloudSaveQueue = queued.then(
     () => undefined,
@@ -261,6 +261,8 @@ export interface DocumentSlice {
   /** `trigger` only labels monitoring events; it does not change the save. */
   saveToCloud: (trigger?: SaveTrigger) => Promise<boolean>;
   loadFromCloud: (projectId: string) => Promise<boolean>;
+  /** Rename any cloud project, including the open one, without autosave undoing it. */
+  renameCloudProject: (projectId: string, name: string) => Promise<boolean>;
   fetchCloudProjects: () => Promise<void>;
   fetchCloudFolders: () => Promise<void>;
   createCloudFolder: (name: string, color?: string) => Promise<boolean>;
@@ -987,6 +989,35 @@ export const createDocumentSlice: StateCreator<
         logger.error("Cloud load error:", error);
         return false;
       }
+    },
+
+    renameCloudProject: async (projectId, name) => {
+      if (!isSupabaseEnabled()) return false;
+
+      // The open project keeps its name in the document: change it there and
+      // let autosave persist it with the rest of the board.
+      if (get().cloudProjectId === projectId) {
+        set((state) => ({
+          document: { ...state.document, name, updatedAt: new Date().toISOString() },
+        }));
+        get().markDirty();
+        return true;
+      }
+
+      // The name lives both in the row and in the document. Renaming only the
+      // row would be undone by the next save after the project is opened.
+      return enqueueCloudWrite(async () => {
+        try {
+          const project = await getProject(projectId);
+          if (!project) return false;
+          const document = { ...project.document, name };
+          const valid = validateBoardDocument(document).ok;
+          return Boolean(await updateProject(projectId, valid ? { name, document } : { name }));
+        } catch (error) {
+          logger.error("Cloud rename error:", error);
+          return false;
+        }
+      });
     },
 
     fetchCloudProjects: async () => {

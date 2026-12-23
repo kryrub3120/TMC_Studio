@@ -59,8 +59,10 @@ async function stored(page: Page): Promise<Record<string, StoredLibraryProject>>
 
 async function openLibrary(page: Page) {
   await page.getByRole('button', { name: 'Otwórz projekty' }).click();
+  // The strip opens first; folders, tags and pinning live in the full library.
+  await page.getByTestId('library-expand').click();
   const panel = page.locator('[data-tour="projects-panel"]');
-  await expect(panel).toBeVisible();
+  await expect(page.getByTestId('library-strip')).toBeHidden();
   return panel;
 }
 

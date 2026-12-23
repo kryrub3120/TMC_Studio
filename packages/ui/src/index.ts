@@ -45,7 +45,7 @@ export { BoardTools, TopBar } from './TopBar.js';
 export type { TopBarProps, ExportFormat } from './TopBar.js';
 
 export { RightInspector } from './RightInspector.js';
-export type { RightInspectorProps, InspectorElement, ElementInList, LayerVisibility, LayerType } from './RightInspector.js';
+export type { RightInspectorProps, InspectorElement } from './RightInspector.js';
 
 export { BottomStepsBar } from './BottomStepsBar.js';
 export type { BottomStepsBarProps, StepInfo, Duration } from './BottomStepsBar.js';
@@ -56,8 +56,11 @@ export type { SmartBottomBarProps } from './SmartBottomBar.js';
 export { CommandPaletteModal } from './CommandPaletteModal.js';
 export type { CommandPaletteModalProps, CommandAction, CommandCategory } from './CommandPaletteModal.js';
 
-export { CheatSheetOverlay } from './CheatSheetOverlay.js';
-export type { CheatSheetOverlayProps } from './CheatSheetOverlay.js';
+export { Tooltips } from './Tooltips.js';
+export type { TooltipsProps, TipShortcut } from './Tooltips.js';
+export { ShortcutsStrip } from './ShortcutsStrip.js';
+export type { ShortcutsStripProps, ShortcutStripGroup, ShortcutStripItem } from './ShortcutsStrip.js';
+export { isApplePlatform } from './keyboardPlatform.js';
 export { ShortcutsHint } from './ShortcutsHint.js';
 export type { ShortcutsHintProps } from './ShortcutsHint.js';
 export { EmptyStateOverlay } from './EmptyStateOverlay.js';
@@ -108,6 +111,8 @@ export type { SquadBenchProps } from './SquadBench.js';
 export type { SquadPlayer } from '@tmc/core';
 export { ProjectsDrawer, ProjectPreview } from './ProjectsDrawer.js';
 export type { ProjectItem, FolderItem } from './ProjectsDrawer.js';
+export { ProjectLibraryStrip } from './ProjectLibraryStrip.js';
+export type { ProjectLibraryStripProps } from './ProjectLibraryStrip.js';
 export { ContextMenu } from './ContextMenu.js';
 export type { ContextMenuItem } from './ContextMenu.js';
 export { FolderColorPicker } from './FolderColorPicker.js';
@@ -117,7 +122,8 @@ export { ClubWelcomeModal } from './ClubWelcomeModal.js';
 export type { ClubWelcomeModalProps } from './ClubWelcomeModal.js';
 export { FolderOptionsModal } from './FolderOptionsModal.js';
 export { CreateFolderModal } from './CreateFolderModal.js';
-export { SettingsModal } from './SettingsModal.js';
+export { SettingsModal, SETTINGS_PANEL_SPACE } from './SettingsModal.js';
+export { Avatar } from './Avatar.js';
 export type { SettingsTab } from './SettingsModal.js';
 export { UpgradeSuccessModal } from './UpgradeSuccessModal.js';
 export { LimitReachedModal } from './LimitReachedModal.js';
@@ -132,19 +138,8 @@ export { OfflineBanner } from './OfflineBanner.js';
 export type { OfflineBannerProps } from './OfflineBanner.js';
 
 // Help sidebar (Sprint E)
-export { FloatingHelpButton } from './FloatingHelpButton.js';
-export type { FloatingHelpButtonProps } from './FloatingHelpButton.js';
-export { HelpSidebar } from './HelpSidebar.js';
-export type { HelpSidebarProps, ProjectSaveStatus } from './HelpSidebar.js';
-export { SHORTCUT_SECTIONS, TOOL_ACTIONS, HELP_TIPS } from './helpSidebarData.js';
-export type { HelpShortcutItem, HelpSection, ToolAction, HelpTip } from './helpSidebarData.js';
 
 // FAQ (Sprint H2)
-export { FaqSearch } from './FaqSearch.js';
-export { FaqCategory } from './FaqCategory.js';
-export { FaqItem } from './FaqItem.js';
-export { getFaqForPlan, searchFaq, FAQ_CATEGORIES } from './helpFaqData.js';
-export type { FaqCategory as FaqCategoryType, FaqItem as FaqItemType, FaqCta } from './helpFaqData.js';
 
 // Tutorial (Sprint F + H1)
 export { TutorialOverlay } from './TutorialOverlay.js';
@@ -153,4 +148,7 @@ export { getStepsForPlan, getStepForPlan, TUTORIAL_STEPS } from './tutorialSteps
 export type { TutorialStep, Plan, TutorialStepContent } from './tutorialSteps.js';
 
 // Color utilities
-export { SHARED_COLORS, getColorsForMode, sanitizeColorForPrint } from './colors.js';
+export { SHARED_COLORS, getColorsForMode, sanitizeColorForPrint, TEAM_KIT_PRESETS } from './colors.js';
+export { createCheckoutUrl } from './checkout.js';
+export { parseSquadRoster } from './squadRoster.js';
+export { scrollHorizontalStrip } from './horizontalWheel.js';
