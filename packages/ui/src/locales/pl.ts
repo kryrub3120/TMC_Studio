@@ -1533,7 +1533,6 @@ export const pl: Dictionary = {
       resizedUp: 'Powiększono +10%',
       resizedDown: 'Zmniejszono -10%',
       resizedTo: 'Zmieniono rozmiar na {{percent}}%',
-      layerControlSoon: 'Kontrola warstw wkrótce',
       playerAdded: 'Dodano zawodnika',
       ballAdded: 'Dodano piłkę',
       arrowAdded: 'Dodano strzałkę',

@@ -1533,7 +1533,6 @@ export const es: Dictionary = {
       resizedUp: 'Redimensionado +10%',
       resizedDown: 'Redimensionado -10%',
       resizedTo: 'Redimensionado a {{percent}}%',
-      layerControlSoon: 'Control de capas próximamente',
       playerAdded: 'Jugador añadido',
       ballAdded: 'Balón añadido',
       arrowAdded: 'Flecha añadida',
