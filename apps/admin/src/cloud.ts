@@ -33,6 +33,29 @@ export type PublishResult = { building?: boolean; live?: boolean };
 /** Runs next to the other TMC functions; it writes the public library and rebuilds one site. */
 export const PUBLISH_URL =
   "https://tmcstudio.app/.netlify/functions/admin-publish";
+const FUNCTIONS_URL = "https://tmcstudio.app/.netlify/functions/";
+
+export interface PaymentsResult {
+  mrr: Record<string, number>;
+  received: Record<string, number>;
+  trials: { count: number; endingThisWeek: number };
+  failed: { count: number; amount: Record<string, number> };
+  cancellations: number;
+  events: {
+    id: string;
+    type: "paid" | "failed" | "refund" | "cancel";
+    at: number;
+    customerId: string | null;
+    email: string | null;
+    plan: string | null;
+    amount: number | null;
+    currency: string | null;
+    until: number | null;
+  }[];
+  people: Record<string, { id: string; name: string; email: string }>;
+  readAt: string;
+  stale: boolean;
+}
 
 export type CloudSession = {
   userId: string;
@@ -45,6 +68,8 @@ export type CloudSession = {
   publish: (request: PublishRequest) => Promise<PublishResult>;
   /** Read-only admin RPCs (dashboard, users). The server decides who may call them. */
   read: (name: string, args: Record<string, unknown>) => Promise<unknown>;
+  payments: () => Promise<PaymentsResult>;
+  checkServices: () => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -58,6 +83,8 @@ export type CloudErrorCode =
   | "unauthenticated"
   | "session-expired"
   | "no-access"
+  | "not-configured"
+  | "stripe-unavailable"
   | "mfa-verify"
   | "mfa-enroll"
   | "bad-credentials"
@@ -527,6 +554,33 @@ export async function createCloudSession(
     return data;
   };
 
+  /** Owner-only server functions; the panel never holds their keys. */
+  const call = async (name: string): Promise<Record<string, unknown>> => {
+    const { access_token: token } = await requireActiveSession(client, userId);
+    let response: Response;
+    let body: unknown;
+    try {
+      response = await fetch(FUNCTIONS_URL + name, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: "{}",
+      });
+      body = await response.json();
+    } catch {
+      throw new CloudError("network");
+    }
+    if (response.ok && isRecord(body)) return body;
+    const code = isRecord(body) ? body.code : null;
+    const known: readonly CloudErrorCode[] = [
+      "no-access", "session-expired", "rate-limited", "not-configured", "stripe-unavailable",
+    ];
+    throw new CloudError(known.find((item) => item === code) ?? "unavailable");
+  };
+  const payments = async () => (await call("admin-payments")) as unknown as PaymentsResult;
+  const checkServices = async () => {
+    await call("admin-services");
+  };
+
   const signOut = async (): Promise<void> => {
     try {
       const { error } = await client.auth.signOut({ scope: "local" });
@@ -546,6 +600,8 @@ export async function createCloudSession(
     publications,
     publish,
     read,
+    payments,
+    checkServices,
     signOut,
   };
 }

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import type { CloudSession } from "./cloud";
+import type { CloudSession, PaymentsResult } from "./cloud";
+import { money, PaymentsPage, ServicesPage, useLoad, type Service } from "./Ops";
+import { OPS_COPY } from "./opsCopy";
 import { OVERVIEW_COPY, type OverviewCopy } from "./overviewCopy";
 import type { Lang } from "./types";
 import "./overview.css";
 
-export const SECTIONS = ["dashboard", "users", "drills"] as const;
+export const SECTIONS = ["dashboard", "users", "payments", "drills", "services"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 /** The section survives a reload through the address (#users). */
@@ -90,30 +92,47 @@ function DashboardPage({
   session,
   devices,
   onSecurity,
-  onDrills,
+  onOpen,
   onIdle,
 }: {
   lang: Lang;
   session: CloudSession;
   devices: number | null;
   onSecurity: () => void;
-  onDrills: () => void;
+  onOpen: (section: Section) => void;
   onIdle: () => void;
 }) {
   const copy = OVERVIEW_COPY[lang];
   const [days, setDays] = useState(30);
   const { data, failed, retry } = useRead<Dashboard>(session, "admin_dashboard", { p_days: days });
   const [week, setWeek] = useState(11);
+  const ops = OPS_COPY[lang];
+  // Stripe and the service checks load on their own: the dashboard never waits for them.
+  const payments = useLoad<PaymentsResult>(useCallback(() => session.payments(), [session]));
+  const services = useLoad<Service[]>(
+    useCallback(() => session.read("admin_services", {}) as Promise<Service[]>, [session]),
+  );
 
   const todo = data
     ? [
+        ...(payments.data?.failed.count
+          ? [{ title: ops.todoFailed(payments.data.failed.count), hint: ops.todoFailedHint, action: copy.open, go: () => onOpen("payments") }]
+          : []),
+        ...(Array.isArray(services.data) ? services.data : [])
+          .filter((item) => item.state === "down" || item.state === "warn")
+          .map((item) => ({
+            title: ops.todoService(ops.names[item.id] ?? item.id),
+            hint: ops.states[item.state],
+            action: copy.open,
+            go: () => onOpen("services"),
+          })),
         ...(devices === 0 ? [{ title: copy.noCode, hint: copy.noCodeHint, action: copy.turnOn, go: onSecurity }] : []),
         ...(devices === 1 ? [{ title: copy.oneDevice, hint: copy.oneDeviceHint, action: copy.open, go: onSecurity }] : []),
         ...data.outdated.map((item) => ({
           title: copy.outdated(item.title),
           hint: copy.outdatedHint(item.code),
           action: copy.open,
-          go: onDrills,
+          go: () => onOpen("drills"),
         })),
       ]
     : [];
@@ -180,7 +199,20 @@ function DashboardPage({
               </div>
               <div>
                 <dt>{copy.revenue}</dt>
-                <dd className="adm-ov-note">{copy.stripeLater}</dd>
+                {payments.data ? (
+                  <>
+                    <dd>{money(lang, payments.data.mrr)}</dd>
+                    <dd className="adm-ov-note">
+                      {payments.data.stale
+                        ? ops.stale(new Date(payments.data.readAt).toLocaleString(lang))
+                        : `${ops.cancellations} ${ops.last30}: ${payments.data.cancellations}`}
+                    </dd>
+                  </>
+                ) : (
+                  <dd className="adm-ov-note">
+                    {payments.error === "not-configured" ? ops.notConfigured : payments.error ? ops.noAnswer : copy.loading}
+                  </dd>
+                )}
               </div>
             </dl>
           </section>
@@ -421,12 +453,16 @@ export function Overview({
           session={session}
           devices={devices}
           onSecurity={onSecurity}
-          onDrills={() => onOpen("drills")}
+          onOpen={onOpen}
           onIdle={() => {
             setUsersFilter("idle");
             onOpen("users");
           }}
         />
+      ) : section === "payments" ? (
+        <PaymentsPage lang={lang} session={session} />
+      ) : section === "services" ? (
+        <ServicesPage lang={lang} session={session} />
       ) : (
         <UsersPage lang={lang} session={session} initialFilter={usersFilter} />
       )}

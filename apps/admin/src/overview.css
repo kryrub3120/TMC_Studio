@@ -51,7 +51,7 @@
 .adm-ov-split.is-open { grid-template-columns: minmax(0, 1fr) 360px; }
 .adm-ov-table { width: 100%; border-collapse: collapse; }
 .adm-ov-table th, .adm-ov-table td { padding: 8px 6px; text-align: left; font-weight: 400; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
-.adm-ov-table thead th { font-size: 13px; font-weight: 600; color: var(--color-muted); }
+.adm-ov-table thead th { font-size: 13px; font-weight: 600; color: var(--color-muted); overflow-wrap: normal; }
 .adm-ov-table th .adm-ov-muted { display: block; }
 .adm-ov-link { display: block; min-height: 44px; padding: 0; text-align: left; font-weight: 600; background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .adm-ov-person { overflow-wrap: anywhere; }
@@ -60,6 +60,16 @@
 .adm-ov-journey { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .adm-ov-journey li { padding: 3px 9px; font-size: 13px; background: var(--color-surface2); border-radius: 7px; }
 .adm-ov-journey li.is-done { font-weight: 700; background: var(--color-accent-soft); }
+
+.adm-ov-anchor { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
+.adm-ov-kpi-row { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.adm-ov-block { display: block; }
+.adm-ov-tag { display: inline-block; padding: 3px 9px; font-size: 13px; font-weight: 600; background: var(--color-surface2); border-radius: 7px; }
+.adm-ov-tag.is-ok, .adm-ov-tag.is-paid { background: var(--color-accent-soft); }
+.adm-ov-tag.is-warn, .adm-ov-tag.is-down, .adm-ov-tag.is-failed { color: var(--color-danger); background: var(--color-danger-soft); }
+.adm-ov-days { display: flex; gap: 2px; height: 22px; }
+.adm-ov-days span { flex: 1; max-width: 7px; background: var(--color-accent); border-radius: 2px; }
+.adm-ov-days span.is-bad { height: 55%; align-self: flex-end; background: var(--color-danger); }
 
 @media (max-width: 1000px) {
   .adm-shell { flex-direction: column; }
@@ -71,5 +81,7 @@
 }
 @media (max-width: 640px) {
   .adm-ov-extra { display: none; }
+  .adm-ov-tag { overflow-wrap: normal; hyphens: auto; }
+  .adm-ov-card:has(.adm-ov-table) { padding: 14px 10px; }
   .adm-ov-step { grid-template-columns: 100px minmax(0, 1fr) 70px; gap: 8px; }
 }

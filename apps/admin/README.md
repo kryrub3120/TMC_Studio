@@ -41,6 +41,13 @@ Kod (TOTP) jest wymagany dopiero, gdy właściciel włączy go w „Bezpieczeńs
 
 Tylko dla właściciela i tylko do podglądu. Liczby i daty, bez tytułów i treści tablic. „Aktywni” liczy się z `user_activity`: TMC Studio wywołuje `touch_last_seen()` po zalogowaniu, zapis najwyżej raz dziennie. Przychód, rezygnacje i ruch na stronach nie są jeszcze pobierane.
 
+## Płatności i Usługi
+
+Obie strony tylko czytają i widzi je wyłącznie właściciel. Funkcje są w projekcie Netlify TMC Studio (`netlify/functions`), nie w projekcie panelu.
+
+- **Płatności** (`admin-payments`): wymaga zmiennej `STRIPE_ADMIN_READONLY_KEY` w Netlify TMC Studio. To klucz ograniczony (`rk_live_…`) z samym odczytem: Charges and Refunds, Subscriptions, Invoices, Events. Zwykły klucz `sk_…` jest odrzucany. Wynik jest trzymany 5 minut, a ostatni udany odczyt (bez nazwisk i adresów) w bazie na wypadek awarii Stripe.
+- **Usługi**: `service-check` działa co 5 minut (tylko na produkcyjnym wdrożeniu) i zapisuje wynik w `service_checks` i `service_days` (90 dni). „Sprawdź teraz” uruchamia to samo przez `admin-services`. Alarm na stronie pojawia się po dwóch nieudanych próbach z rzędu. Panel nie wysyła maili o awarii.
+
 ## Publikacja
 
 Właściciel klika „Opublikuj” pod paskiem zapisu. Szkic bez tego kliknięcia jest prywatny. Redaktorzy tylko zapisują szkice.
