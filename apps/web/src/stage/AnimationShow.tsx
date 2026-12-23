@@ -5,14 +5,17 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useTranslation } from '@tmc/ui';
+import { isDialogOpen, useTranslation, type Cycle } from '@tmc/ui';
 import { CaptionStylePicker } from '../app/board/CaptionStylePicker';
 import { ViewSwitch } from '../app/board/ViewSwitch';
 import { trackExport } from '../lib/analytics';
 import { useBoardStore } from '../store';
 import { usePlaybackStore } from '../store/usePlaybackStore';
 import { logger } from '../lib/logger';
+import { useAuthStore } from '../store/useAuthStore';
 import { canShare, download, exportImage, exportVideo, videoFileName } from './exportVideo';
+import { clearShowIntent, saveShowIntent, type SaveFormat, type ShowIntent, type ShowResume } from './showIntent';
+import { AccountPanel, ExportPanel, ProPanel, ShowSheet, type Tile } from './ShowSheet';
 import { ShowRenderer, type Show } from './ShowRenderer';
 import { StageSource, type StageAssets } from './StageSource';
 import './show.css';
@@ -31,13 +34,12 @@ async function loadFonts(show: Show): Promise<void> {
   ]);
 }
 
-function LockIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M6 11h12v9H6zM8.500 11V7.500a3.500 3.500 0 0 1 7 0V11" />
-    </svg>
-  );
-}
+/** The strip under the animation. `activating` waits for the payment to reach the account. */
+type Sheet = 'none' | 'export' | 'pro' | 'account' | 'activating';
+
+const FORMATS: readonly SaveFormat[] = ['film25', 'film2d', 'gif', 'image', 'pdf'];
+/** A picture of one step: there is nothing to film. */
+const STILL_FORMATS: readonly SaveFormat[] = ['image', 'pdf'];
 
 interface AnimationShowProps {
   show: Show;
@@ -47,14 +49,21 @@ interface AnimationShowProps {
   /** Open standing still at this step, to save a picture. */
   still?: number;
   onClose: () => void;
-  /** An animation needs an account; anything in 2.5D needs Pro. */
+  /** An animation needs an account; anything in 2.5D and the PDF need Pro. */
   canSave: boolean;
   canSave25D: boolean;
-  onSignIn: () => void;
-  onSeePro: () => void;
+  canSavePdf: boolean;
+  onSavePdf: () => Promise<void> | void;
+  onComparePlans: (cycle: Cycle) => void;
+  /** The step the show was opened at, for coming back to it. */
+  step: number;
+  /** Back from signing in or paying. */
+  resume: ShowResume | null;
+  /** Opened from "save": the strip is there from the start. */
+  saveNow: boolean;
 }
 
-export default function AnimationShow({ show, name, loop, still, onClose, canSave, canSave25D, onSignIn, onSeePro }: AnimationShowProps) {
+export default function AnimationShow({ show, name, loop, still, onClose, canSave, canSave25D, canSavePdf, onSavePdf, onComparePlans, step, resume, saveNow }: AnimationShowProps) {
   const { t } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const assets = useRef<StageAssets>(null);
@@ -67,16 +76,23 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const [saving, setSaving] = useState<Saving>({ step: 'none' });
   const dialog = useRef<HTMLDivElement>(null);
   /** Seen from straight above, as on the board; also in the files. */
-  const [flat, setFlat] = useState(still !== undefined);
+  const [flat, setFlat] = useState(resume ? resume.flat : still !== undefined || (saveNow && show.steps.length < 2 && !canSave25D));
   /** The whole pitch unless the coach asks to come closer to the action. */
   const [closeUp, setCloseUp] = useState(false);
   /** One step has nothing to play: it is a picture to look at and save. */
   const single = show.steps.length < 2;
   const [picture, setPicture] = useState<'none' | 'busy' | 'downloaded' | 'failed'>('none');
-  /** Why the file cannot be saved, shown after a tap on a locked button. */
-  const [locked, setLocked] = useState<'none' | 'account' | 'pro'>('none');
-  const videoLock = !canSave ? 'account' : flat || canSave25D ? 'none' : 'pro';
-  const pictureLock = flat || canSave25D ? 'none' : 'pro';
+  const [sheet, setSheet] = useState<Sheet>(() => (!resume ? (saveNow ? 'export' : 'none')
+    : resume.status === 'cancelled' ? 'pro' : resume.status === 'login' ? 'account' : 'activating'));
+  const [format, setFormat] = useState<SaveFormat>(resume?.format ?? (still !== undefined || single ? 'image' : 'film25'));
+  const [portrait, setPortrait] = useState(() => resume?.portrait ?? window.innerHeight > window.innerWidth);
+  const [cycle, setCycle] = useState<Cycle>(resume?.cycle ?? 'monthly');
+  const needs = useCallback((what: SaveFormat): Tile['needs'] => {
+    if (what === 'image' || (what === 'film25' && canSave25D) || (what === 'pdf' && canSavePdf)) return 'none';
+    if ((what === 'film2d' || what === 'gif') && canSave) return 'none';
+    // Signed in but still without it: only Pro is missing.
+    return canSave ? 'pro' : 'account';
+  }, [canSave, canSave25D, canSavePdf]);
   const work = useRef<AbortController | null>(null);
   const calm = useRef(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   /** Canvas pixels per CSS pixel; lowered when the device cannot keep up. */
@@ -150,7 +166,8 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       }
       const { duration } = renderer.current!.timeline;
       if (clock.current >= duration) {
-        if (!loop) {
+        // Under an open strip the animation keeps going: it is what is being bought.
+        if (!loop && sheet === 'none') {
           clock.current = duration;
           setState('ended');
           return;
@@ -162,7 +179,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [state, loop, paint, speed, show]);
+  }, [state, loop, paint, speed, show, sheet]);
 
   const captionStyle = useBoardStore((s) => s.document.captionStyle);
   useEffect(() => {
@@ -205,11 +222,8 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     return made;
   };
 
-  const save = async () => {
-    if (!assets.current || saving.step === 'busy') return;
-    if (state === 'playing') setState('paused');
-    setLocked(videoLock);
-    if (videoLock !== 'none') return;
+  const saveVideo = async (what: 'film25' | 'film2d' | 'gif') => {
+    if (!assets.current) return;
     const abort = new AbortController();
     work.current = abort;
     setSaving({ step: 'busy', percent: 0 });
@@ -217,14 +231,15 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       const source = assets.current;
       const { blob, extension } = await exportVideo({
         createRenderer: () => framed(source),
-        portrait: window.innerHeight > window.innerWidth,
-        flat,
+        portrait,
+        flat: what !== 'film25',
+        gif: what === 'gif',
         onProgress: (share) => setSaving({ step: 'busy', percent: Math.floor(share * 100) }),
         signal: abort.signal,
       });
       if (abort.signal.aborted) return;
       const file = new File([blob], videoFileName(name, extension), { type: blob.type });
-      trackExport('video');
+      trackExport(extension === 'gif' ? 'gif' : 'video');
       if (canShare(file)) {
         // Sharing needs a new tap: the browser forgets the first one while the video is made.
         setSaving({ step: 'ready', file });
@@ -241,16 +256,13 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   const savePicture = async () => {
     if (!assets.current || picture === 'busy') return;
-    if (state === 'playing') setState('paused');
-    setLocked(pictureLock);
-    if (pictureLock !== 'none') return;
     setPicture('busy');
     try {
       const source = assets.current;
       const blob = await exportImage({
         createRenderer: () => framed(source),
         portrait: window.innerHeight > window.innerWidth,
-        flat,
+        flat: flat || !canSave25D,
         ms: clock.current,
       });
       const file = new File([blob], videoFileName(name, 'png'), { type: blob.type });
@@ -263,6 +275,68 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       setPicture('failed');
     }
   };
+
+  const run = (what: SaveFormat) => {
+    if (state === 'playing') setState('paused');
+    if (what === 'image') void savePicture();
+    else if (what === 'pdf') void onSavePdf();
+    else void saveVideo(what);
+  };
+
+  /** Keeps what is being saved, for the page that comes back from signing in or paying. */
+  const keepIntent = (via: ShowIntent['via']) => saveShowIntent({
+    doc: useBoardStore.getState().document.createdAt, step, format, portrait, flat, cycle, via,
+  });
+
+  const resetResult = () => {
+    setSaving({ step: 'none' });
+    setPicture('none');
+  };
+
+  /** The preview shows what the chosen file will look like. */
+  const choose = (what: SaveFormat) => {
+    setFormat(what);
+    resetResult();
+    setFlat(what === 'film25' ? false : what === 'image' ? flat || !canSave25D : true);
+    // Choosing a film shows it moving.
+    if (!single && what !== 'image' && what !== 'pdf') setState('playing');
+  };
+
+  const openSheet = () => {
+    resetResult();
+    choose(still !== undefined || single ? 'image' : flat ? 'film2d' : 'film25');
+    setSheet('export');
+  };
+
+  const closeSheet = () => {
+    work.current?.abort();
+    resetResult();
+    clearShowIntent();
+    setSheet('none');
+  };
+
+  const doSave = () => {
+    if (saving.step === 'ready') return void share(saving.file);
+    const need = needs(format);
+    if (need === 'none') run(format);
+    else setSheet(need);
+  };
+
+  const close = () => {
+    clearShowIntent();
+    onClose();
+  };
+
+  // Signed in or paid: go on to what the coach asked for.
+  useEffect(() => {
+    if (state === 'loading') return;
+    if (!(sheet === 'account' && canSave) && !(sheet === 'activating' && needs(format) === 'none')) return;
+    const need = needs(format);
+    setSheet(need === 'none' ? 'export' : 'pro');
+    if (need !== 'none') return;
+    clearShowIntent();
+    run(format);
+  });
 
   const share = async (file: File) => {
     try {
@@ -277,8 +351,11 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     // The board underneath has its own shortcuts, which must not react now.
     const onKey = (event: KeyboardEvent) => {
       event.stopPropagation();
+      // A window over the show (the price list) has its own keys.
+      if (isDialogOpen()) return;
       if (event.key === 'Tab' && dialog.current) {
-        const controls = Array.from(dialog.current.querySelectorAll<HTMLElement>('button:enabled, input:enabled'));
+        const controls = Array.from(dialog.current.querySelectorAll<HTMLElement>('button:enabled, input:enabled'))
+          .filter((control) => control.getClientRects().length > 0);
         const first = controls[0] ?? dialog.current;
         const last = controls[controls.length - 1] ?? dialog.current;
         if (!dialog.current.contains(document.activeElement) || document.activeElement === dialog.current ||
@@ -288,7 +365,11 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
         }
         return;
       }
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        if (sheet === 'none') close();
+        else closeSheet();
+      }
+      else if (event.target instanceof HTMLInputElement && event.target.type === 'email') return;
       else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         jump(event.key === 'ArrowLeft' ? -1 : 1);
@@ -300,7 +381,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [onClose, toggle, jump]);
+  });
 
   useEffect(() => {
     const opener = document.activeElement;
@@ -315,8 +396,43 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   }, []);
 
   const playing = state === 'playing';
+
+  // The canvas ends where the strip begins.
+  useEffect(() => {
+    const node = dialog.current;
+    const strip = node?.querySelector<HTMLElement>('.tmc-show-sheet');
+    if (!node || !strip) return;
+    const measure = () => node.style.setProperty('--show-sheet', `${strip.offsetHeight}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(strip);
+    return () => {
+      observer.disconnect();
+      node.style.removeProperty('--show-sheet');
+    };
+  }, [sheet]);
+
+  /** One drawing per tile, from the last step. */
+  const thumbnail = (node: HTMLCanvasElement, what: SaveFormat) => {
+    const view = what === 'film25' ? '25d' : 'flat';
+    const ctx = node.getContext('2d');
+    if (!ctx || !assets.current || state === 'loading' || node.dataset.drawn === view) return;
+    node.dataset.drawn = view;
+    const small = new ShowRenderer({ ...show, mark: false, captionStyle }, assets.current);
+    small.resize(node.width, node.height, 1);
+    small.draw(ctx, small.timeline.restAt(show.steps.length - 1), { flat: what !== 'film25' });
+  };
+
+  const need = needs(format);
+  const saveLabel = saving.step === 'busy' ? t('show.saving', { percent: saving.percent })
+    : saving.step === 'ready' ? t('show.share')
+    : saving.step === 'downloaded' || picture === 'downloaded' ? `${t('show.downloaded')} ✓`
+    : need === 'account' ? t('showSheet.nextAccount')
+    : need === 'pro' ? t('showSheet.nextPro')
+    : t(`showSheet.save.${format}`);
+  const failed = picture === 'failed' ? t('show.pictureFailed') : saving.step === 'failed' ? t('show.failed') : null;
   return createPortal(
-    <div className="tmc-show" role="dialog" tabIndex={-1} ref={dialog} aria-modal="true" aria-label={t('show.label')} data-testid="show" data-state={state}
+    <div className="tmc-show" role="dialog" tabIndex={-1} ref={dialog} aria-modal="true" aria-label={t('show.label')} data-testid="show" data-state={state} data-sheet={sheet === 'none' ? undefined : sheet}
       data-touch-layer="" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
       <canvas ref={canvas} data-testid="show-canvas" onClick={toggle} />
       <div className="tmc-show-bar">
@@ -329,10 +445,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
               {playing ? t('bottomSteps.pause') : state === 'ended' ? t('show.again') : t('bottomSteps.play')}
             </button>
           )}
-          <ViewSwitch flatPreview={flat} onTilt={() => { setFlat(false); setLocked('none'); }} />
+          <ViewSwitch flatPreview={flat} onTilt={() => setFlat(false)} />
         </div>
         <div>
-          <button type="button" className="tmc-show-overhead" data-testid="show-flat" aria-pressed={flat} title={t(flat ? 'show.tilted' : 'show.flat')} onClick={() => { setFlat(!flat); setLocked('none'); }} disabled={state === 'loading'}>
+          <button type="button" className="tmc-show-overhead" data-testid="show-flat" aria-pressed={flat} title={t(flat ? 'show.tilted' : 'show.flat')} onClick={() => setFlat(!flat)} disabled={state === 'loading'}>
             {t('show.flat')}
           </button>
           {renderer.current?.hasCloseUp && (
@@ -340,22 +456,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
               {t(closeUp ? 'show.wholePitch' : 'show.closeUp')}
             </button>
           )}
-          <button type="button" data-testid="show-picture" aria-label={pictureLock === 'none' ? undefined : t('show.lockedLabel', { action: t('show.picture') })} onClick={() => void savePicture()} disabled={state === 'loading' || picture === 'busy' || saving.step === 'busy'}>
-            {pictureLock !== 'none' && <LockIcon />}
-            {t('show.picture')}{picture === 'downloaded' && ' ✓'}
+          <button type="button" className="tmc-show-main" data-testid="show-save" onClick={openSheet} disabled={state === 'loading'}>
+            {t(single ? 'showSheet.savePicture' : 'showSheet.saveFilm')}
           </button>
-          {single ? null : saving.step === 'ready' ? (
-            <button type="button" className="tmc-show-main" data-testid="show-share" onClick={() => void share(saving.file)}>
-              {t('show.share')}
-            </button>
-          ) : (
-            <button type="button" data-testid="show-save" aria-label={videoLock === 'none' ? undefined : t('show.lockedLabel', { action: t('show.save') })} onClick={() => void save()} disabled={state === 'loading' || saving.step === 'busy'}>
-              {videoLock !== 'none' && <LockIcon />}
-              {saving.step === 'busy' ? t('show.saving', { percent: saving.percent })
-                : saving.step === 'downloaded' ? t('show.downloaded') : t('show.save')}
-            </button>
-          )}
-          <button type="button" data-testid="show-close" aria-label={t('show.close')} onClick={onClose}>
+          <button type="button" data-testid="show-close" aria-label={t('show.close')} onClick={close}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
               <path d="M5 5l14 14M19 5L5 19" />
             </svg>
@@ -375,22 +479,39 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       {!playing && state !== 'loading' && show.steps.some((step) => step.title) && (
         <div className="tmc-show-style"><CaptionStylePicker /></div>
       )}
-      {locked !== 'none' && !playing && (
-        <div className="tmc-show-lock" role="status" data-testid="show-lock">
-          <p>{t(locked === 'account' ? 'show.signInText' : canSave ? 'show.proText' : 'show.proGuestText')}</p>
-          <div>
-            <button type="button" className="tmc-show-main" data-testid="show-unlock" onClick={locked === 'account' ? onSignIn : onSeePro}>
-              {t(locked === 'account' ? 'show.signIn' : 'show.seePro')}
-            </button>
-            {locked === 'pro' && (
-              <button type="button" data-testid="show-use-flat" onClick={() => { setFlat(true); setLocked('none'); }}>{t('show.useFlat')}</button>
-            )}
-            <button type="button" onClick={() => setLocked('none')}>{t('show.dismiss')}</button>
-          </div>
-        </div>
+      {sheet !== 'none' && (
+        <ShowSheet name={sheet} label={t(sheet === 'pro' ? 'showSheet.proTitle' : sheet === 'account' ? 'showSheet.accountTitle' : 'showSheet.title')} onClose={closeSheet}>
+          {sheet === 'export' && (
+            <ExportPanel tiles={(single ? STILL_FORMATS : FORMATS).map((what) => ({ format: what, needs: needs(what) }))}
+              chosen={format} onChoose={choose} thumbnail={thumbnail} portrait={portrait}
+              onPortrait={(upright) => { setPortrait(upright); resetResult(); }}
+              label={saveLabel} busy={saving.step === 'busy' || picture === 'busy'} onSave={doSave} failed={failed} />
+          )}
+          {sheet === 'pro' && (
+            <ProPanel pdf={format === 'pdf'} cancelled={resume?.status === 'cancelled'} cycle={cycle} onCycle={setCycle}
+              onBeforeCheckout={async () => { keepIntent('checkout'); await useBoardStore.getState().manualSave(); }}
+              onSaveFlat={single || format === 'pdf' ? undefined : () => {
+                choose('film2d');
+                if (canSave) { setSheet('export'); run('film2d'); } else setSheet('account');
+              }}
+              onCompare={() => { keepIntent('checkout'); onComparePlans(cycle); }} />
+          )}
+          {sheet === 'account' && (
+            <AccountPanel forPayment={format === 'film25' || format === 'pdf'} onBeforeSignIn={() => keepIntent('login')} />
+          )}
+          {sheet === 'activating' && (
+            <div className="tmc-show-sheet-text" role="status">
+              <h2>{t(resume?.status === 'delayed' ? 'showSheet.delayedTitle' : 'showSheet.activatingTitle')}</h2>
+              {resume?.status === 'delayed' && (
+                <>
+                  <p>{t('showSheet.delayedText')}</p>
+                  <button type="button" className="tmc-show-main" data-testid="show-check-again" onClick={() => void useAuthStore.getState().initialize()}>{t('showSheet.checkAgain')}</button>
+                </>
+              )}
+            </div>
+          )}
+        </ShowSheet>
       )}
-      {picture === 'failed' && <p className="tmc-show-note" role="alert">{t('show.pictureFailed')}</p>}
-      {saving.step === 'failed' && <p className="tmc-show-note" role="alert">{t('show.failed')}</p>}
       <StageSource ref={assets} steps={show.steps} pitchConfig={show.pitchConfig} pitchSettings={show.pitchSettings} />
     </div>,
     document.body,

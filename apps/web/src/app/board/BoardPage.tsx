@@ -440,6 +440,7 @@ export function BoardPage(props: BoardPageProps) {
         isOnline={state.isOnline}
         onExport={(format) => {
           switch (format) {
+            case 'video': useUIStore.getState().pause(); usePlaybackStore.getState().setShowOpen(true, false, true); break;
             case 'png': state.exportController.exportPNG(); break;
             case 'png-all': state.exportController.exportAllSteps(); break;
             case 'jpg': state.exportController.exportJPG(); break;
@@ -653,7 +654,7 @@ export function BoardPage(props: BoardPageProps) {
             </div>
           )}
 
-          {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} onSignIn={onOpenAuthModal} onSeePro={() => onOpenPricingModal()} />}
+          {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} onComparePlans={() => onOpenPricingModal()} onSavePdf={state.exportController.exportPDF} />}
 
           {/* Shortcuts Hint (one-time) */}
           {!state.focusMode && (

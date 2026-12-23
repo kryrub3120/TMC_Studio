@@ -6,11 +6,10 @@
  * Features:
  * - Detects ?checkout=success|cancelled query params
  * - Detects ?portal=return query param
- * - Retries auth refresh up to 3 times (handles webhook race condition)
+ * - Retries auth refresh for about half a minute (the webhook can be late)
  * - Calls back to App.tsx for UI updates (keeps App composition-only)
  */
 
-import { logger } from '../lib/logger';
 import { useEffect, useRef } from 'react';
 import { useAuthStore } from '../store/useAuthStore';
 
@@ -71,41 +70,19 @@ export function usePaymentReturn(callbacks: PaymentReturnCallbacks): void {
       hasRun.current = true;
       callbacks.onActivateStart();
 
-      const checkSubscription = async (attempt: number): Promise<'free' | 'pro' | 'team'> => {
-        logger.debug(`[Payment] Checking subscription (attempt ${attempt}/3)...`);
-        await useAuthStore.getState().initialize();
-        const user = useAuthStore.getState().user;
-        return user?.subscription_tier ?? 'free';
-      };
-
       (async () => {
-        // Attempt 1
-        let tier = await checkSubscription(1);
-        if (tier !== 'free') {
-          callbacks.onActivateSuccess(tier as 'pro' | 'team');
-          window.history.replaceState({}, '', window.location.pathname);
-          return;
+        // The webhook can be late: ask more and more rarely, about half a minute in all.
+        for (const wait of [0, 1200, 1200, 2000, 4000, 6000, 8000, 10000]) {
+          if (wait) await new Promise((r) => setTimeout(r, wait));
+          await useAuthStore.getState().initialize();
+          const tier = useAuthStore.getState().user?.subscription_tier ?? 'free';
+          if (tier !== 'free') {
+            callbacks.onActivateSuccess(tier as 'pro' | 'team');
+            window.history.replaceState({}, '', window.location.pathname);
+            return;
+          }
         }
-
-        // Attempt 2 (after 1.2s)
-        await new Promise((r) => setTimeout(r, 1200));
-        tier = await checkSubscription(2);
-        if (tier !== 'free') {
-          callbacks.onActivateSuccess(tier as 'pro' | 'team');
-          window.history.replaceState({}, '', window.location.pathname);
-          return;
-        }
-
-        // Attempt 3 (after another 1.2s)
-        await new Promise((r) => setTimeout(r, 1200));
-        tier = await checkSubscription(3);
-        if (tier !== 'free') {
-          callbacks.onActivateSuccess(tier as 'pro' | 'team');
-          window.history.replaceState({}, '', window.location.pathname);
-          return;
-        }
-
-        // Still free after 3 attempts - webhook delayed
+        // Still free - webhook delayed
         callbacks.onActivateDelayed();
         window.history.replaceState({}, '', window.location.pathname);
       })();
