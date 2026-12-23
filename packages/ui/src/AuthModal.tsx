@@ -5,6 +5,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { useTranslation } from './i18n.js';
+import { useDialog } from './useDialog.js';
 
 type AuthMode = 'login' | 'register' | 'forgot' | 'link';
 type OAuthStatus =
@@ -55,6 +56,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   oauthStatus = 'idle',
 }) => {
   const { t } = useTranslation();
+  const dialogRef = useDialog(isOpen, onClose);
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -170,7 +172,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     oauthStatus === 'profileHydrating';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4">
       {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -178,11 +180,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       />
       
       {/* Modal */}
-      <div className="relative bg-[#1a1a2e] rounded-xl shadow-2xl w-full max-w-md mx-4 max-h-[95dvh] overflow-y-auto border border-white/10">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+        className="relative max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface shadow-2xl outline-none"
+      >
         {/* Header */}
-        <div className="px-6 pt-6 pb-4 border-b border-white/10">
+        <div className="px-6 pt-5 pb-4 border-b border-border">
           <div className="flex justify-between items-center">
-            <h2 className="text-xl font-bold text-white">
+            <h2 id="auth-modal-title" className="text-xl font-bold text-text">
               {!emailOnly && (premiumDrill
                 ? t('contentImport.premiumTitle', { library: premiumDrill.library })
                 : t('auth.continueFree'))}
@@ -190,21 +199,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {mode === 'link' && t('auth.signInLinkTitle')}
             </h2>
             <button
+              type="button"
               onClick={onClose}
-              className="text-gray-400 hover:text-white transition-colors"
+              aria-label={t('common.close')}
+              className="-mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-text"
             >
               <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-muted mt-1">
             {!emailOnly && t(premiumDrill ? 'contentImport.premiumSignIn' : 'auth.signInSubtitle')}
             {mode === 'forgot' && t('auth.resetSubtitle')}
             {mode === 'link' && t('auth.signInLinkSubtitle')}
           </p>
           {premiumDrill && (
-            <a className="mt-2 inline-block text-sm text-blue-300 underline" href={premiumDrill.href}
+            <a className="mt-2 inline-block text-sm text-text underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-hover" href={premiumDrill.href}
               target="_blank" rel="noopener noreferrer">
               {t('contentImport.premiumLink')}
             </a>
@@ -215,25 +226,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <div className="p-6">
           {/* Success Message */}
           {successMessage && (
-            <div className="mb-4 p-3 bg-green-500/20 border border-green-500/50 rounded-lg text-green-400 text-sm">
+            <div className="mb-4 p-3 bg-green-500/10 border border-green-500/40 rounded-lg text-green-800 dark:text-green-400 text-sm" role="status">
               {successMessage}
             </div>
           )}
 
           {/* Error Message */}
           {displayError && (
-            <div className="mb-4 p-3 bg-red-500/20 border border-red-500/50 rounded-lg text-red-400 text-sm">
+            <div className="mb-4 p-3 bg-red-500/10 border border-red-500/40 rounded-lg text-red-700 dark:text-red-400 text-sm" role="alert">
               {displayError}
             </div>
           )}
 
           {googleInProgress && !emailOnly && (
-            <div className="mb-5 rounded-lg border border-blue-500/40 bg-blue-500/10 p-4 text-sm text-blue-100">
+            <div className="mb-5 rounded-lg border border-accent/40 bg-accent/10 p-4 text-sm text-text">
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 border-blue-300/30 border-t-blue-300 animate-spin" />
+                <div className="mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 border-accent/30 border-t-accent animate-spin" />
                 <div>
-                  <p className="font-semibold text-white">{t('auth.googleProgressTitle')}</p>
-                  <p className="mt-1 leading-5 text-blue-100/80">{t('auth.googleProgressDescription')}</p>
+                  <p className="font-semibold text-text">{t('auth.googleProgressTitle')}</p>
+                  <p className="mt-1 leading-5 text-muted">{t('auth.googleProgressDescription')}</p>
                 </div>
               </div>
             </div>
@@ -241,7 +252,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
           {/* Resend confirmation (shown when login fails with unconfirmed email) */}
           {isUnconfirmedError && onResendConfirmation && email && (
-            <div className="mb-4 p-3 bg-yellow-500/20 border border-yellow-500/50 rounded-lg text-yellow-400 text-sm space-y-2">
+            <div className="mb-4 p-3 bg-yellow-500/10 border border-yellow-500/50 rounded-lg text-yellow-800 dark:text-yellow-400 text-sm space-y-2">
               <p>{t('auth.emailNotConfirmed')}</p>
               <button
                 type="button"
@@ -254,7 +265,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   }
                 }}
                 disabled={isLoading}
-                className="text-sm text-blue-400 hover:text-blue-300 font-medium disabled:opacity-50"
+                className="text-sm text-text underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-hover font-medium disabled:opacity-50"
               >
                 {t('auth.resendConfirmation')}
               </button>
@@ -268,28 +279,28 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               testing is done. */}
           {onDevLogin && !emailOnly && (
             <div className="mb-5 p-3 border border-dashed border-yellow-500/50 rounded-lg bg-yellow-500/5">
-              <p className="text-[11px] uppercase tracking-wide text-yellow-400 font-semibold mb-2">
+              <p className="text-[11px] uppercase tracking-wide text-yellow-700 dark:text-yellow-400 font-semibold mb-2">
                 {t('auth.devLogin')}
               </p>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => onDevLogin('free')}
-                  className="flex-1 px-2 py-1.5 text-xs font-medium bg-white/5 hover:bg-white/10 text-gray-200 border border-white/10 rounded-md transition-colors"
+                  className="flex-1 px-2 py-1.5 text-xs font-medium bg-surface2 hover:bg-surface text-text border border-border rounded-md transition-colors"
                 >
                   {t('auth.freeTier')}
                 </button>
                 <button
                   type="button"
                   onClick={() => onDevLogin('pro')}
-                  className="flex-1 px-2 py-1.5 text-xs font-medium bg-white/5 hover:bg-white/10 text-gray-200 border border-white/10 rounded-md transition-colors"
+                  className="flex-1 px-2 py-1.5 text-xs font-medium bg-surface2 hover:bg-surface text-text border border-border rounded-md transition-colors"
                 >
                   {t('auth.proTier')}
                 </button>
                 <button
                   type="button"
                   onClick={() => onDevLogin('team')}
-                  className="flex-1 px-2 py-1.5 text-xs font-medium bg-white/5 hover:bg-white/10 text-gray-200 border border-white/10 rounded-md transition-colors"
+                  className="flex-1 px-2 py-1.5 text-xs font-medium bg-surface2 hover:bg-surface text-text border border-border rounded-md transition-colors"
                 >
                   {t('auth.teamTier')}
                 </button>
@@ -304,7 +315,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={isLoading || googleInProgress}
-                className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white text-gray-800 rounded-lg font-medium hover:bg-gray-100 transition-colors disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white text-gray-800 border border-border rounded-lg font-medium hover:bg-gray-100 transition-colors disabled:opacity-50"
               >
                 {googleInProgress ? (
                   <>
@@ -328,9 +339,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
 
               <div className="flex items-center gap-3 my-5">
-                <div className="flex-1 h-px bg-white/10" />
-                <span className="text-sm text-gray-500">{t('auth.or')}</span>
-                <div className="flex-1 h-px bg-white/10" />
+                <div className="flex-1 h-px bg-border" />
+                <span className="text-sm text-muted">{t('auth.or')}</span>
+                <div className="flex-1 h-px bg-border" />
               </div>
             </>
           )}
@@ -339,7 +350,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1.5">
+                <label className="block text-sm font-medium text-text mb-1.5">
                   {t('auth.fullName')}
                 </label>
                 <input
@@ -347,13 +358,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder={t('auth.fullNamePlaceholder')}
-                  className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2.5 bg-surface2 border border-border rounded-lg text-text placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
                 />
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1.5">
+              <label className="block text-sm font-medium text-text mb-1.5">
                 {t('auth.email')}
               </label>
               <input
@@ -362,13 +373,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t('auth.emailPlaceholder')}
                 required
-                className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2.5 bg-surface2 border border-border rounded-lg text-text placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
               />
             </div>
 
             {!emailOnly && (
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1.5">
+                <label className="block text-sm font-medium text-text mb-1.5">
                   {t('auth.password')}
                 </label>
                 <input
@@ -379,14 +390,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   required
                   minLength={8}
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                  className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2.5 bg-surface2 border border-border rounded-lg text-text placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
                 />
               </div>
             )}
 
             {mode === 'register' && (
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1.5">
+                <label className="block text-sm font-medium text-text mb-1.5">
                   {t('auth.confirmPassword')}
                 </label>
                 <input
@@ -397,7 +408,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   required
                   minLength={8}
                   autoComplete="new-password"
-                  className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2.5 bg-surface2 border border-border rounded-lg text-text placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
                 />
               </div>
             )}
@@ -408,7 +419,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleModeChange('link')}
-                    className="text-left text-sm text-blue-400 hover:text-blue-300"
+                    className="text-left text-sm text-text underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-hover"
                   >
                     {t('auth.useSignInLink')}
                   </button>
@@ -416,7 +427,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleModeChange('forgot')}
-                  className="text-right text-sm text-blue-400 hover:text-blue-300"
+                  className="text-right text-sm text-text underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-hover"
                 >
                   {t('auth.forgotPassword')}
                 </button>
@@ -426,7 +437,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full py-3 px-4 bg-accent hover:bg-accent-hover text-[#062016] font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <span className="flex items-center justify-center gap-2">
@@ -449,14 +460,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 pb-6 text-center text-sm text-gray-400 space-y-2">
+        <div className="px-6 pb-6 text-center text-sm text-muted space-y-2">
           <div>
             {mode === 'login' && (
               <>
                 {t('auth.noAccount')}{' '}
                 <button
                   onClick={() => handleModeChange('register')}
-                  className="text-blue-400 hover:text-blue-300 font-medium"
+                  className="text-text underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-hover font-medium"
                 >
                   {t('auth.signUp')}
                 </button>
@@ -467,7 +478,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {t('auth.alreadyAccount')}{' '}
                 <button
                   onClick={() => handleModeChange('login')}
-                  className="text-blue-400 hover:text-blue-300 font-medium"
+                  className="text-text underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-hover font-medium"
                 >
                   {t('auth.signIn')}
                 </button>
@@ -476,14 +487,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             {emailOnly && (
               <button
                 onClick={() => handleModeChange('login')}
-                className="text-blue-400 hover:text-blue-300 font-medium"
+                className="text-text underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-hover font-medium"
               >
                 ← {t('auth.backToSignIn')}
               </button>
             )}
           </div>
           {!emailOnly && !premiumDrill && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted">
               {t('auth.freeForever')}
             </p>
           )}

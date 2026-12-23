@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from './i18n.js';
+import { useDialog } from './useDialog.js';
 import { STRIPE_PRICES, SAVE_PERCENT, getDisplayPrices } from './pricingConfig.js';
 import type { Cycle } from './pricingConfig.js';
 
@@ -96,6 +97,8 @@ export function PricingModal({
   const [isLoading, setIsLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const dialogRef = useDialog(isOpen, onClose);
+
   useEffect(() => {
     if (isOpen) {
       setCycle(initialCycle ?? 'monthly');
@@ -180,7 +183,7 @@ export function PricingModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-modal flex items-center justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -189,23 +192,25 @@ export function PricingModal({
 
       {/* Modal */}
       <div
-        className="relative w-full max-w-4xl bg-surface rounded-2xl shadow-2xl border border-border overflow-hidden"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="relative flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl outline-none"
         role="dialog"
         aria-modal="true"
         aria-labelledby="pricing-modal-title"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border">
+        {/* Header: stays in place, the rest scrolls */}
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-4 py-3 sm:px-6 lg:py-5">
           <div>
-            <h2 id="pricing-modal-title" className="text-2xl font-bold text-text">{t('pricing.title')}</h2>
-            <p className="text-muted mt-1">
+            <h2 id="pricing-modal-title" className="text-lg font-bold text-text sm:text-2xl">{t('pricing.title')}</h2>
+            <p className="mt-1 text-sm text-muted sm:text-base">
               {t('pricing.subtitle')}
             </p>
           </div>
           <button
             onClick={onClose}
             aria-label={t('common.close')}
-            className="p-2 hover:bg-surface2 rounded-lg transition-colors"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-surface2"
           >
             <svg
               className="w-5 h-5 text-muted"
@@ -223,8 +228,9 @@ export function PricingModal({
           </button>
         </div>
 
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="pricing-scroll">
         {/* Billing cycle toggle */}
-        <div className="px-6 pt-2 pb-0 flex items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 px-4 pt-5">
           <div className="inline-flex rounded-lg border border-border bg-surface2 p-1" role="group" aria-label={t('pricing.billingCycle')}>
             {(['monthly', 'yearly'] as Cycle[]).map((c) => (
               <button
@@ -232,11 +238,11 @@ export function PricingModal({
                 type="button"
                 onClick={() => setCycle(c)}
                 aria-current={cycle === c ? 'true' : undefined}
-                className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors relative ${cycle === c ? 'bg-accent text-white' : 'text-muted hover:text-text'}`}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-md px-4 text-sm font-medium transition-colors ${cycle === c ? 'bg-accent text-[#062016]' : 'text-muted hover:text-text'}`}
               >
                 {t(`pricing.billing.${c}`)}
                 {c === 'yearly' && (
-                  <span className="absolute -top-2.5 -right-2.5 rounded-full bg-green-500 px-1.5 py-0.5 text-[10px] font-bold text-white leading-tight">
+                  <span className="rounded-full bg-[#062016] px-1.5 py-0.5 text-[10px] font-bold leading-tight text-white">
                     {t('pricing.billing.savePercent', { percent: SAVE_PERCENT })}
                   </span>
                 )}
@@ -244,14 +250,14 @@ export function PricingModal({
             ))}
           </div>
           {cycle === 'yearly' && (
-            <span className="text-xs font-medium text-accent">{t('pricing.billing.yearlyHint')}</span>
+            <span className="text-xs font-medium text-text">{t('pricing.billing.yearlyHint')}</span>
           )}
         </div>
 
         {/* Plans */}
-        <div className="p-6">
+        <div className="p-4 pt-6 sm:p-6 md:pt-8">
           {error && (
-            <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm">
+            <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-sm text-red-600 dark:text-red-400" role="alert">
               {error}
             </div>
           )}
@@ -292,12 +298,12 @@ export function PricingModal({
                   key={plan.id}
                   className={`relative rounded-xl p-6 transition-all ${
                     isHighlighted
-                      ? 'bg-accent/10 border-2 border-accent scale-105 shadow-lg shadow-accent/20'
+                      ? 'bg-accent/10 border-2 border-accent shadow-lg md:scale-105 shadow-accent/20'
                       : 'bg-surface2 border border-border'
                   }`}
                 >
                   {isHighlighted && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-accent text-white text-xs font-semibold rounded-full">
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-accent text-[#062016] text-xs font-semibold rounded-full whitespace-nowrap">
                       {t('pricing.mostPopular')}
                     </div>
                   )}
@@ -350,7 +356,7 @@ export function PricingModal({
                         buttonDisabled
                           ? 'bg-surface border border-border text-muted cursor-default'
                           : isHighlighted
-                            ? 'bg-accent hover:bg-accent/90 text-white'
+                            ? 'bg-accent hover:bg-accent-hover text-[#062016]'
                             : 'bg-surface hover:bg-surface2 border border-border text-text'
                       } ${isLoading === plan.id ? 'opacity-50' : ''}`}
                     >
@@ -391,7 +397,7 @@ export function PricingModal({
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-border bg-surface2/50 text-center">
+        <div className="border-t border-border bg-surface2/50 p-4 text-center sm:p-6">
           <p className="text-sm text-muted">
             {t('pricing.footer')}<br />
             {t('pricing.footerSecond')}
@@ -406,6 +412,7 @@ export function PricingModal({
               {t('pricing.passLink')}
             </a>
           </p>
+        </div>
         </div>
       </div>
     </div>

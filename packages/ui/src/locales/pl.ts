@@ -9,7 +9,7 @@ export const pl: Dictionary = {
     },
     "pricing": {
         "title": "Cennik — TMC Studio",
-        "description": "Zacznij za darmo, bez konta. Porównaj plany Darmowy, Pro i Zespół. Pro daje nielimitowane projekty, zapis animacji w 2,5D i eksport PDF."
+        "description": "Zacznij za darmo, bez konta. Porównaj plany Darmowy, Pro i Zespół. Pro daje nielimitowane projekty, zapis animacji w 2,5D i eksport PDF tablicy."
     }
 },
   downloadPage: {
@@ -83,7 +83,7 @@ export const pl: Dictionary = {
         "save2d": "Zapis animacji 2D (MP4, GIF)",
         "preview25d": "Podgląd animacji 2,5D",
         "save25d": "Zapis 2,5D (wideo i obraz)",
-        "exportPdf": "Eksport PDF",
+        "exportPdf": "Eksport PDF tablicy",
         "seats": "Miejsca",
         "invite": "Zapraszanie członków",
         "unlimited": "Bez limitu",
@@ -241,7 +241,7 @@ export const pl: Dictionary = {
     },
     "pricingTeaser": {
         "title": "Darmowy zostaje darmowy na zawsze",
-        "desc": "Zacznij za darmo, bez konta. Przejdź na Pro, gdy potrzebujesz nielimitowanych projektów, zapisu animacji w 2,5D i eksportu PDF.",
+        "desc": "Zacznij za darmo, bez konta. Przejdź na Pro, gdy potrzebujesz nielimitowanych projektów, zapisu animacji w 2,5D i eksportu PDF tablicy.",
         "cta": "Porównaj plany",
         "free": "Darmowy",
         "pro": "Pro"
@@ -255,7 +255,7 @@ export const pl: Dictionary = {
         "q3": "Czy muszę coś pobierać?",
         "a3": "Nie. TMC Studio działa w przeglądarce na iPadzie, komputerze i telefonie: Safari, Chrome, Firefox i Edge. Otwierasz i rysujesz.",
         "q4": "Jakie formaty eksportu są dostępne?",
-        "a4": "Obrazy tablicy PNG i JPG zapisuje każdy, także gość. Darmowe konto zapisuje animację 2D jako wideo MP4 lub GIF, a widok 2,5D pokazuje na ekranie. Pro zapisuje też wideo i obrazy w 2,5D oraz dodaje PDF planszy i osobne PDF-y ćwiczeń i konspektów treningowych. Animacje i obrazy mają mały znak TMC Studio w rogu w każdym planie. Jeśli przeglądarka nie obsługuje MP4, dostaniesz WebM lub GIF.",
+        "a4": "Obrazy tablicy PNG i JPG zapisuje każdy, także gość. Darmowe konto zapisuje animację 2D jako wideo MP4 lub GIF, a widok 2,5D pokazuje na ekranie. Pro zapisuje też wideo i obrazy w 2,5D oraz dodaje PDF tablicy. PDF ćwiczenia i konspektu jest darmowy. Animacje i obrazy mają mały znak TMC Studio w rogu w każdym planie. Jeśli przeglądarka nie obsługuje MP4, dostaniesz WebM lub GIF.",
         "q5": "Jak działa rozliczenie Pro?",
         "a5": "Pro kosztuje 29 zł miesięcznie lub 290 zł rocznie (dwa miesiące gratis). Anulujesz w każdej chwili, a dostęp trwa do końca opłaconego okresu. Ceny dla klientów z UE zawierają VAT.",
         "q6": "Czy cały sztab może używać Team?",
@@ -720,7 +720,7 @@ export const pl: Dictionary = {
     close: 'Zamknij ustawienia', profileInfo: 'Informacje profilu', profilePhoto: 'Zdjęcie profilowe', uploading: 'Wysyłanie…', uploadPhoto: 'Prześlij nowe zdjęcie', fullName: 'Imię i nazwisko', yourName: 'Twoje imię', emailReadonly: 'Email nie może zostać zmieniony',
     saving: 'Zapisywanie…', saveChanges: 'Zapisz zmiany', changePassword: 'Zmień hasło', currentPassword: 'Aktualne hasło', currentPasswordPlaceholder: 'Wpisz aktualne hasło', newPassword: 'Nowe hasło', newPasswordPlaceholder: 'Wpisz nowe hasło (min. 8 znaków)', confirmNewPassword: 'Potwierdź nowe hasło', confirmNewPasswordPlaceholder: 'Potwierdź nowe hasło', changing: 'Zmienianie…',
     dangerZone: 'Strefa ryzyka', deleteAccount: 'Usuń konto', deleteWarning: 'Tej akcji nie można cofnąć. Usuniemy konto, projekty, pliki i klub, a subskrypcja zostanie anulowana.', typeDelete: 'Wpisz DELETE, aby potwierdzić', enterPassword: 'Wpisz hasło', yourPassword: 'Twoje hasło', deleting: 'Usuwanie…', deleteMyAccount: 'Usuń moje konto',
-    currentPlan: 'Aktualny plan', plan: 'Plan', upgrade: 'Upgrade', renewsOn: 'Odnawia się {{date}}', freeNudgeTitle: 'Jesteś na Free — przejdź na Pro, aby mieć więcej', freeNudgeText: 'Odblokuj nielimitowane projekty, nielimitowane kroki, zapis animacji w 2,5D, eksport PDF i priorytetowe wsparcie', upgradeProArrow: 'Przejdź na Pro →', manageSubscription: 'Zarządzaj subskrypcją', openBillingPortal: 'Otwórz portal płatności', billingPortalHint: 'Zmień metodę płatności, zobacz faktury albo anuluj subskrypcję',
+    currentPlan: 'Aktualny plan', plan: 'Plan', upgrade: 'Upgrade', renewsOn: 'Odnawia się {{date}}', freeNudgeTitle: 'Jesteś na Free — przejdź na Pro, aby mieć więcej', freeNudgeText: 'Odblokuj nielimitowane projekty, nielimitowane kroki, zapis animacji w 2,5D, eksport PDF tablicy i priorytetowe wsparcie', upgradeProArrow: 'Przejdź na Pro →', manageSubscription: 'Zarządzaj subskrypcją', openBillingPortal: 'Otwórz portal płatności', billingPortalHint: 'Zmień metodę płatności, zobacz faktury albo anuluj subskrypcję',
     appearance: 'Wygląd', theme: 'Motyw', light: 'Jasny', dark: 'Ciemny', system: 'Systemowy', showGrid: 'Pokaż siatkę', showGridHint: 'Wyświetl siatkę wyrównania na planszy', snapGrid: 'Przyciągaj do siatki', snapGridHint: 'Automatycznie wyrównuj elementy do siatki', gridDensity: 'Gęstość siatki', gridDensityHint: 'Steruje odstępami widocznej siatki i przyciągania nowych lub przesuwanych elementów.', pixelsValue: '{{value}}px', editorDefaults: 'Domyślne ustawienia edytora', defaultArrow: 'Domyślna strzałka', defaultArrowHint: 'Używana przez ogólne przyciski Dodaj strzałkę w pustym stanie i szybkich paskach.', arrowPass: 'Podanie', arrowRun: 'Bieg', arrowShoot: 'Strzał', arrowDribble: 'Drybling', defaultStepDuration: 'Domyślny czas kroku', defaultStepDurationHint: 'Używany do tempa odtwarzania i eksportu animacji.', secondsValue: '{{value}}s', styleDefaults: 'Domyślne style elementów', resetDefaults: 'Przywróć domyślne', arrowDefaults: 'Strzałki', zoneDefaults: 'Strefy', zoneFill: 'Wypełnienie', zoneOpacity: 'Krycie', preferencesHint: 'Preferencje są synchronizowane między urządzeniami przez chmurę.', coachingProfile: 'Profil trenerski', coachingProfileHint: 'Dane klubu i sztabu używane w konspektach.', clubLogo: 'Logo klubu', changeLogo: 'Zmień logo', clubName: 'Nazwa klubu', clubNamePlaceholder: 'np. TMC Academy', logoHint: 'Logo pojawi się w konspektach. PNG, JPG lub WebP do 1 MB.', staffPresets: 'Twój sztab', staffPresetsHint: 'Dodawaj osoby do konspektu jednym kliknięciem.', staffRoleFallback: 'Sztab', removeStaff: 'Usuń {{name}} ze sztabu', staffName: 'Imię i nazwisko', staffRole: 'Rola, np. asystent', addStaff: 'Dodaj', sessionDefaults: 'Domyślna nowa jednostka', sessionDefaultsHint: 'Ustaw raz datę, nazwę i miejsce używane przy tworzeniu kolejnych konspektów.', sessionDateOffset: 'Dni od dzisiaj', sessionNameTemplate: 'Wzór nazwy', sessionNameTemplatePlaceholder: 'Trening - {date}', sessionVenue: 'Miejsce', sessionStartTime: 'Godzina', sessionMicrocycleDay: 'Dzień mikrocyklu', positionGroups: 'Grupy zawodników', positionGroupsHint: 'Przypisz skład do grup, które będą automatycznie dodawane do jednostki.', positionGroupPlaceholder: 'np. Pomocnicy', addPositionGroup: 'Dodaj grupę', removePositionGroup: 'Usuń grupę {{name}}', positionGroupsEmptySquad: 'Najpierw dodaj zawodników w zakładce Skład.', teamColors: 'Kolory drużyn',
     squadRoster: 'Lista składu', playersCount: '{{count}}/{{max}} zawodników', showOnBoard: 'Pokaż na planszy', showSquadOnBoard: 'Pokaż skład na planszy', proFeature: 'Funkcja Pro', squadFreeHint: 'Plan Free pozwala na 5 zawodników w składzie. Pro i Club Premium pozwalają na 35 na drużynę (maks. 140).', squadFull: 'Wybrana drużyna jest pełna. Limit Pro i Club Premium to 35 zawodników na drużynę.', name: 'Imię', playerName: 'Imię zawodnika', numberShort: '#', numberPlaceholder: 'Nr', team: 'Drużyna', add: 'Dodaj', addMany: 'Dodaj wielu', addPlayers: 'Dodaj zawodników', bulkPlayersLabel: 'Wklej listę zawodników', bulkPlayersPlaceholder: '1 Jan Kowalski\n7, Piotr Nowak\nAdam Zieliński', bulkPlayersHint: 'Jeden zawodnik w wierszu. Podane numery, także powtórzone, zostaną zachowane; bez numeru zostanie nadany pierwszy wolny.', bulkNoValidPlayers: 'Nie znaleziono poprawnych zawodników do dodania.', bulkSkippedLines: 'Pominięto wiersze z błędną nazwą lub numerem: {{lines}}', editPlayerName: 'Zmień nazwę zawodnika {{name}}', editPlayerNumber: 'Zmień numer zawodnika {{name}}', editPlayerTeam: 'Zmień drużynę zawodnika {{name}}', noPlayers: 'Nie zdefiniowano jeszcze zawodników. Dodaj skład powyżej.', removePlayer: 'Usuń {{name}}', squadTip: 'Zmiany składu zapisują się automatycznie. Włącz „Pokaż na planszy”, aby przeciągać zawodników z ławki na boisko.',
     languageHint: 'Wybierz język aplikacji.', keyboardShortcuts: 'Skróty klawiszowe', shortcutCustomizationHint: 'Skróty są pogrupowane według pracy w edytorze. Pro i Club Pro mogą kliknąć skrót i nagrać własną kombinację.', resetShortcuts: 'Reset do fabrycznych', shortcutResetSuccess: 'Skróty przywrócone do układu fabrycznego.', shortcutPressKeys: 'Naciśnij skrót', shortcutSaved: 'Skrót zapisany: {{shortcut}}', shortcutDuplicate: 'Skrót {{shortcut}} jest już przypisany do: {{action}}', shortcutProOnly: 'Edycja skrótów jest dostępna w Pro i Club Pro.', editShortcutAria: 'Edytuj skrót: {{action}}', aboutVersion: 'Wersja {{version}} — Tactics Made Clear', aboutBy: 'by Sportpredictor', contact: 'Kontakt', reportBug: 'Zgłoś błąd', sendFeedback: 'Wyślij feedback', contactFounder: 'Krystian Rubajczyk', contactFounderHint: 'Kontakt produktowy i szybkie zgłoszenia przez e-mail albo X.', legalPrivacy: 'Prywatność', legalTerms: 'Regulamin', legalCookies: 'Cookies', legalInfo: 'Informacje prawne', rights: 'Wszelkie prawa zastrzeżone.', dataHint: 'Wyeksportuj planszę do pliku albo zaimportuj wcześniej zapisany plik.', exportBoard: 'Eksportuj planszę (.json)', importBoard: 'Importuj planszę', importSuccess: 'Plansza zaimportowana.', importInvalid: 'Nieprawidłowy plik planszy.', manualSaveSuccess: 'Projekt zapisany.', manualSaveError: 'Nie udało się zapisać projektu w chmurze. Spróbuj ponownie.', importWarning: 'Import zastępuje bieżącą planszę — najpierw zrób eksport, jeśli chcesz ją zachować.',
@@ -831,7 +831,7 @@ export const pl: Dictionary = {
     gifEncoding: 'Kodowanie GIF…',
     gifExported: 'GIF wyeksportowany.',
     gifFailed: 'Eksport GIF nieudany',
-    pdfPro: 'Eksport PDF jest funkcją Pro',
+    pdfPro: 'Eksport PDF tablicy jest funkcją Pro',
     pdfCreating: 'Tworzenie PDF…',
     pdfExported: 'PDF wyeksportowany.',
     pdfFailed: 'Eksport PDF nieudany',
@@ -909,6 +909,13 @@ export const pl: Dictionary = {
     folderRenamed: 'Folder przemianowany',
     renameFolderFailed: 'Nie udało się zmienić nazwy folderu',
   },
+  upgradeSuccess: {
+    activatingTitle: 'Włączamy Twój plan…',
+    activatingDescription: 'To może potrwać kilka sekund.',
+    title: 'Witaj w planie {{plan}}',
+    description: 'Płatność się powiodła, a plan jest aktywny.',
+    cta: 'Wróć do tablicy',
+  },
   limits: {
     replaceBoard: 'Zastąp obecną tablicę tym ćwiczeniem',
     replaceConfirm: 'Obecna praca zniknie bezpowrotnie. Zastąpić tablicę tym ćwiczeniem?',
@@ -921,7 +928,7 @@ export const pl: Dictionary = {
     guestDescription: 'Używasz TMC Studio bez konta. Utwórz darmowe konto, aby dalej budować i zapisać pracę.',
     freeDescription: 'Osiągnięto limit planu Free. Przejdź na Pro, aby pracować bez ograniczeń.',
     guestBenefits: 'Po 3 grafiki, ćwiczenia i konspekty|10 kroków na projekt|Synchronizacja i backup w chmurze|Eksport PNG',
-    proBenefits: 'Nielimitowane projekty|Nielimitowane kroki|Zapis animacji w 2,5D|Eksport PDF|Priorytetowe wsparcie',
+    proBenefits: 'Nielimitowane projekty|Nielimitowane kroki|Zapis animacji w 2,5D|Eksport PDF tablicy|Priorytetowe wsparcie',
     continueFree: 'Kontynuuj za darmo',
     upgradePro: 'Przejdź na Pro',
     guestUsage: 'Wykorzystanie bez konta',
@@ -992,7 +999,7 @@ export const pl: Dictionary = {
         price: '$9',
         period: '/miesiąc',
         microcopy: 'Dla trenerów, którzy tworzą dużo ćwiczeń i eksportów',
-        features: 'Nielimitowane projekty|Zapis animacji w 2,5D|Eksport PDF|Nielimitowane kroki|Priorytetowe wsparcie',
+        features: 'Nielimitowane projekty|Zapis animacji w 2,5D|Eksport PDF tablicy|Nielimitowane kroki|Priorytetowe wsparcie',
         cta: 'Przejdź na Pro',
       },
       team: {
@@ -1153,7 +1160,7 @@ export const pl: Dictionary = {
       addArrow: { question: 'Jak rysować strzałki?', answer: 'Naciśnij A dla strzałek podania (ciągła linia), R dla biegów (przerywana) lub S dla strzałów (podwójna linia). Kliknij na boisku, przeciągnij do punktu końcowego i puść. Shift+N włącza auto-numerację.' },
       saveProject: { question: 'Jak zapisać projekt?', answer: 'Naciśnij ⌘S (Ctrl+S w Windows), aby zapisać. Projekty automatycznie zapisują się w chmurze co 30 sekund. Otwórz panel Projektów (ikona folderu w TopBar), aby wyświetlić, zmienić nazwę lub organizować projekty.', cta: 'Zapisz teraz' },
       freePlan: { question: 'Co mogę robić za darmo?', answer: 'Darmowy plan obejmuje po 3 grafiki, ćwiczenia i konspekty, 10 kroków na projekt, eksport PNG i JPG oraz synchronizację w chmurze. Przejdź na Pro, aby mieć nielimitowaną bibliotekę.', cta: 'Porównaj plany' },
-      exportGifPdf: { question: 'Jak eksportować GIF lub PDF?', answer: 'Kliknij Eksport na górnym pasku i wybierz „Animowany GIF” albo „PDF”. GIF zapiszesz po zalogowaniu, także na darmowym koncie. PDF jest w planie Pro.', cta: 'Przejdź na Pro' },
+      exportGifPdf: { question: 'Jak eksportować GIF lub PDF?', answer: 'Kliknij Eksport na górnym pasku i wybierz „Animowany GIF” albo „PDF”. GIF zapiszesz po zalogowaniu, także na darmowym koncie. PDF tablicy jest w planie Pro, a PDF ćwiczenia i konspektu jest darmowy.', cta: 'Przejdź na Pro' },
       unlimitedProjects: { question: 'Czy mogę tworzyć nielimitowane projekty?', answer: 'Nielimitowane projekty i kroki są dostępne w planie Pro. Darmowy plan pozwala na trzy elementy każdego rodzaju po 10 kroków.', cta: 'Zobacz plany Pro' },
       manageSubscription: { question: 'Jak zarządzać subskrypcją?', answer: 'Kliknij swój awatar w TopBar i wybierz "Konto i płatności". Otworzy się Stripe Customer Portal, gdzie możesz zaktualizować metodę płatności, zobaczyć faktury lub zmienić plan.', cta: 'Otwórz płatności' },
       squadSlots: { question: 'Ilu zawodników mogę mieć w kadrze?', answer: 'Darmowy plan pozwala na 5 zawodników w kadrze. Pro i Club Premium odblokowują do 35 zawodników na drużynę (140 łącznie w 4 drużynach). Zablokowane sloty mają ikonę kłódki.', cta: 'Przejdź na wyższy plan' },
@@ -1162,7 +1169,7 @@ export const pl: Dictionary = {
       removeMember: { question: 'Jak usunąć członka drużyny?', answer: 'Otwórz panel Drużyny w Inspektorze. Znajdź członka, którego chcesz usunąć, i kliknij ikonę kosza obok jego nazwy. Potwierdź, aby natychmiast cofnąć jego dostęp do Club Premium.' },
       saveFailed: { question: 'Projekt się nie zapisał. Co robić?', answer: 'Najpierw sprawdź połączenie z internetem. Jeśli jesteś online, spróbuj ręcznie zapisać ⌘S (Ctrl+S w Windows). Ikona błędu w pasku statusu jest klikalna — ponawia próbę zapisu automatycznie.', cta: 'Zapisz ręcznie' },
       changesNotVisible: { question: 'Nie widzę zmian na planszy', answer: 'Upewnij się, że odpowiednia warstwa jest widoczna (Inspektor → zakładka Warstwy). Sprawdź, czy jesteś na właściwym kroku (dolna oś czasu). Naciśnij 0, aby zresetować widok, lub sprawdź, czy nie jesteś w trybie druku (W).' },
-      exportNotWorking: { question: 'Eksport nie działa', answer: 'Dla eksportu PNG sprawdź uprawnienia przeglądarki (niektóre blokują pobieranie). Dla GIF upewnij się, że masz co najmniej 2 kroki z różną zawartością. Dla PDF sprawdź, czy masz plan Pro.' },
+      exportNotWorking: { question: 'Eksport nie działa', answer: 'Dla eksportu PNG sprawdź uprawnienia przeglądarki (niektóre blokują pobieranie). Dla GIF upewnij się, że masz co najmniej 2 kroki z różną zawartością. Dla PDF tablicy sprawdź, czy masz plan Pro.' },
       changePlan: { question: 'Jak zmienić plan?', answer: 'Kliknij swój awatar w TopBar i wybierz "Konto i płatności", aby zarządzać subskrypcją, lub otwórz modal Pricing, aby porównać plany i dokonać upgrade\'u.', cta: 'Zobacz plany' },
       cancelSubscription: { question: 'Jak anulować subskrypcję?', answer: 'Kliknij awatar → "Konto i płatności", aby otworzyć Stripe Customer Portal. Wybierz "Anuluj plan" — dostęp pozostanie aktywny do końca okresu rozliczeniowego.', cta: 'Przejdź do płatności' },
       guestRegister: { question: 'Jak utworzyć darmowe konto?', answer: 'Kliknij "Zaloguj się" w menu TopBar i wybierz "Rejestracja". Użyj Google do rejestracji jednym kliknięciem lub wpisz email i hasło. Darmowe pozostaje darmowe — bez karty kredytowej.', cta: 'Zarejestruj się' },
