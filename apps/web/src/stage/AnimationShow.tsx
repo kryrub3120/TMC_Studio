@@ -16,7 +16,8 @@ import { useAuthStore } from '../store/useAuthStore';
 import { canShare, download, exportImage, exportVideo, videoFileName } from './exportVideo';
 import { clearShowIntent, saveShowIntent, type SaveFormat, type SaveScope, type ShowIntent, type ShowResume } from './showIntent';
 import { hasNames, withoutNames } from './sharePost';
-import { AccountPanel, ExportPanel, ProPanel, SharePanel, ShowSheet, StepNumbers, type Post, type Tile } from './ShowSheet';
+import { AccountPanel, ExportPanel, ProPanel, ShowSheet, StepNumbers, type Tile } from './ShowSheet';
+import { SharePanel, type Post } from './SharePanel';
 import { ShowRenderer, type Show } from './ShowRenderer';
 import { StageSource, type StageAssets } from './StageSource';
 import { stepAt, stepRange } from './timeline';
@@ -43,6 +44,8 @@ type Sheet = 'none' | 'export' | 'share' | 'pro' | 'account' | 'activating';
 const FILM_FORMATS: readonly SaveFormat[] = ['film25', 'film2d', 'gif', 'pdf'];
 /** One step or each of them: a picture, or a short film of the move to it. */
 const STEP_FORMATS: readonly SaveFormat[] = ['image', 'film25', 'film2d', 'gif'];
+/** A post goes out as a landscape film of the whole pitch, also from an upright phone. */
+const POST_FRAME = { width: 1280, height: 720 };
 /** A picture of one step: there is nothing to film. */
 const STILL_FORMATS: readonly SaveFormat[] = ['image', 'pdf'];
 
@@ -123,9 +126,12 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     const node = canvas.current;
     const ctx = node?.getContext('2d');
     if (!node || !ctx || !renderer.current) return;
-    const { clientWidth: width, clientHeight: height } = node;
-    if (!width || !height) return;
-    const ratio = sharpness.current;
+    const { clientWidth, clientHeight } = node;
+    if (!clientWidth || !clientHeight) return;
+    // While sharing, the screen shows a frame of the file, only smaller.
+    const framing = node.closest('[data-share]') ? POST_FRAME : null;
+    const { width, height } = framing ?? { width: clientWidth, height: clientHeight };
+    const ratio = sharpness.current * (clientWidth / width);
     if (node.width !== Math.round(width * ratio) || node.height !== Math.round(height * ratio)) {
       node.width = Math.round(width * ratio);
       node.height = Math.round(height * ratio);
@@ -342,11 +348,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     try {
       const source = assets.current;
       const createRenderer = () => framed(source);
-      const upright = window.innerHeight > window.innerWidth;
       const { blob, extension } = single
-        ? { blob: await exportImage({ createRenderer, portrait: upright, flat: above, ms: clock.current }), extension: 'png' as const }
+        ? { blob: await exportImage({ createRenderer, portrait: false, flat: above, ms: clock.current }), extension: 'png' as const }
         : await exportVideo({
-          createRenderer, portrait: upright, flat: above, signal: abort.signal,
+          createRenderer, portrait: false, flat: above, signal: abort.signal,
           onProgress: (share) => setPost({ step: 'busy', percent: Math.floor(share * 100) }),
         });
       if (abort.signal.aborted) return;
@@ -369,8 +374,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     navigator.clipboard?.writeText(message).catch(() => undefined);
     try {
       await navigator.share({ files: [file], text: message });
+      return true;
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) download(file);
+      return false;
     }
   };
 
@@ -417,6 +424,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const openShare = () => {
     resetResult();
     setAction('share');
+    setCloseUp(false);
     // Sharing from above is free; 2.5D is where Pro starts.
     setFlat(flat || !canSave25D);
     if (!single) setState('playing');
@@ -554,6 +562,12 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     return () => observer.disconnect();
   }, []);
 
+  /** Posting has a panel of its own, with the account and Pro inside it. */
+  const sharing = sheet !== 'none' && (sheet === 'share' || action === 'share');
+
+  // Moving the canvas into the panel's frame and back changes what is drawn.
+  useEffect(() => latestPaint.current(), [sharing]);
+
   // The canvas ends where the strip begins.
   useEffect(() => {
     const node = dialog.current;
@@ -594,11 +608,51 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   /** Where on the seek bar each step stands. */
   const marks = state === 'loading' || single || !renderer.current ? []
     : show.steps.map((_, i) => renderer.current!.timeline.restAt(i) / renderer.current!.timeline.duration);
+  /** What stands between the coach and the file: an account, Pro, or a payment on its way. */
+  const gate = (
+    <>
+      {sheet === 'pro' && (
+        <ProPanel share={action === 'share'} pdf={action === 'save' && format === 'pdf'} cancelled={resume?.status === 'cancelled'} cycle={cycle} onCycle={setCycle}
+          onBeforeCheckout={async () => { keepIntent('checkout'); await useBoardStore.getState().manualSave(); }}
+          onSaveFlat={action === 'share' ? () => {
+            setFlat(true);
+            if (!canSave) return setSheet('account');
+            setSheet('share');
+            void prepare(true);
+          } : format === 'image' ? () => {
+            setFlat(true);
+            setSheet('export');
+            run('image', true);
+          } : single || format === 'pdf' ? undefined : () => {
+            choose('film2d');
+            if (canSave) { setSheet('export'); run('film2d', true); } else setSheet('account');
+          }}
+          onCompare={() => { keepIntent('checkout'); onComparePlans(cycle); }} />
+      )}
+      {sheet === 'account' && (
+        <AccountPanel share={action === 'share'} forPayment={action === 'share' ? !flat : format === 'film25' || format === 'pdf' || (format === 'image' && !flat)} onBeforeSignIn={() => keepIntent('login')} />
+      )}
+      {sheet === 'activating' && (
+        <div className="tmc-show-sheet-text" role="status">
+          <h2>{t(resume?.status === 'delayed' ? 'showSheet.delayedTitle' : 'showSheet.activatingTitle')}</h2>
+          {resume?.status === 'delayed' && (
+            <>
+              <p>{t('showSheet.delayedText')}</p>
+              <button type="button" className="tmc-show-main" data-testid="show-check-again" onClick={() => void useAuthStore.getState().initialize()}>{t('showSheet.checkAgain')}</button>
+            </>
+          )}
+        </div>
+      )}
+    </>
+  );
   return createPortal(
     <div className="tmc-show" role="dialog" tabIndex={-1} ref={dialog} aria-modal="true" aria-label={t('show.label')} data-testid="show" data-state={state} data-sheet={sheet === 'none' ? undefined : sheet}
-      data-titled={show.steps.some((s) => s.title) || undefined}
+      data-titled={show.steps.some((s) => s.title) || undefined} data-share={sharing || undefined}
       data-touch-layer="" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
-      <canvas ref={canvas} data-testid="show-canvas" onClick={toggle} />
+      <div className="tmc-show-stage">
+        <canvas ref={canvas} data-testid="show-canvas" onClick={toggle} />
+        {sharing && <p>{t(single ? 'sharePost.picturePreview' : 'sharePost.filmPreview')}</p>}
+      </div>
       <div className="tmc-show-bar" ref={bar}>
         <div>
           {!single && (
@@ -650,10 +704,15 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       {!playing && state !== 'loading' && show.steps.some((step) => step.title) && (
         <div className="tmc-show-style"><CaptionStylePicker /></div>
       )}
-      {sheet !== 'none' && (
-        <ShowSheet name={sheet} label={t(sheet === 'share' ? 'sharePost.title'
-          : sheet === 'pro' ? (action === 'share' ? 'sharePost.proTitle' : 'showSheet.proTitle')
-          : sheet === 'account' ? (action === 'share' ? 'sharePost.accountTitle' : 'showSheet.accountTitle') : 'showSheet.title')} onClose={closeSheet}>
+      {sharing && (
+        <SharePanel name={sheet} gate={sheet === 'share' ? undefined : gate} onBack={() => { resetResult(); setSheet('share'); }} onClose={closeSheet}
+          text={text} onText={setText} flat={flat} single={single} post={post} account={canSave} pro={canSave25D}
+          onFlat={(above) => { resetResult(); setFlat(above); if (!single) setState('playing'); }}
+          names={named ? names : undefined} onNames={(shown) => { resetResult(); setNames(shown); }}
+          onPrepare={doPrepare} onApps={shareToApps} />
+      )}
+      {sheet !== 'none' && !sharing && (
+        <ShowSheet name={sheet} label={t(sheet === 'pro' ? 'showSheet.proTitle' : sheet === 'account' ? 'showSheet.accountTitle' : 'showSheet.title')} onClose={closeSheet}>
           {sheet === 'export' && (
             <ExportPanel tiles={offered.map((what) => ({ format: what, needs: needs(what) }))}
               scenes={single ? undefined : {
@@ -665,44 +724,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
               label={saveLabel} busy={saving.step === 'busy'} onSave={doSave} failed={failed}
               onShare={saving.step === 'downloaded' || saving.step === 'ready' ? openShare : undefined} />
           )}
-          {sheet === 'share' && (
-            <SharePanel text={text} onText={setText} flat={flat} single={single} post={post} need={shareNeed(flat)}
-              onFlat={(above) => { resetResult(); setFlat(above); if (!single) setState('playing'); }}
-              names={named ? names : undefined} onNames={(shown) => { resetResult(); setNames(shown); }}
-              onPrepare={doPrepare} onApps={(file) => void shareToApps(file)} />
-          )}
-          {sheet === 'pro' && (
-            <ProPanel share={action === 'share'} pdf={action === 'save' && format === 'pdf'} cancelled={resume?.status === 'cancelled'} cycle={cycle} onCycle={setCycle}
-              onBeforeCheckout={async () => { keepIntent('checkout'); await useBoardStore.getState().manualSave(); }}
-              onSaveFlat={action === 'share' ? () => {
-                setFlat(true);
-                if (!canSave) return setSheet('account');
-                setSheet('share');
-                void prepare(true);
-              } : format === 'image' ? () => {
-                setFlat(true);
-                setSheet('export');
-                run('image', true);
-              } : single || format === 'pdf' ? undefined : () => {
-                choose('film2d');
-                if (canSave) { setSheet('export'); run('film2d', true); } else setSheet('account');
-              }}
-              onCompare={() => { keepIntent('checkout'); onComparePlans(cycle); }} />
-          )}
-          {sheet === 'account' && (
-            <AccountPanel share={action === 'share'} forPayment={action === 'share' ? !flat : format === 'film25' || format === 'pdf' || (format === 'image' && !flat)} onBeforeSignIn={() => keepIntent('login')} />
-          )}
-          {sheet === 'activating' && (
-            <div className="tmc-show-sheet-text" role="status">
-              <h2>{t(resume?.status === 'delayed' ? 'showSheet.delayedTitle' : 'showSheet.activatingTitle')}</h2>
-              {resume?.status === 'delayed' && (
-                <>
-                  <p>{t('showSheet.delayedText')}</p>
-                  <button type="button" className="tmc-show-main" data-testid="show-check-again" onClick={() => void useAuthStore.getState().initialize()}>{t('showSheet.checkAgain')}</button>
-                </>
-              )}
-            </div>
-          )}
+          {gate}
         </ShowSheet>
       )}
       <StageSource ref={assets} steps={show.steps} pitchConfig={show.pitchConfig} pitchSettings={show.pitchSettings} />

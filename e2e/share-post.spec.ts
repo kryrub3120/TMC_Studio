@@ -18,6 +18,7 @@ test('a free account prepares the file and opens X with the text and the link', 
   await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); });
   await useCloudUser(page, 'dev-e2e-share-free', 'free');
   await board(page);
+  await page.context().route('https://x.com/**', (route) => route.fulfill({ body: 'X' }));
   await page.getByTestId('topbar-share').click();
   await expect(page.getByTestId('show-sheet')).toHaveAttribute('data-sheet', 'share');
   await expect(page.getByTestId('share-flat')).toHaveAttribute('aria-pressed', 'true');
@@ -33,6 +34,16 @@ test('a free account prepares the file and opens X with the text and the link', 
   const href = new URL((await page.getByTestId('share-x').getAttribute('href'))!);
   expect(href.searchParams.get('text')).toBe('Rondo 4 na 2');
   expect(href.searchParams.has('url')).toBe(false);
+
+  // Opening X moves on to the last step, which the coach does there.
+  const popup = page.waitForEvent('popup');
+  await page.getByTestId('share-x').click();
+  await (await popup).close();
+  await expect(page.locator('[aria-current="step"]')).toContainText('Przeciągnij obraz do posta');
+  // Another view is another file: the old one is not offered any more.
+  await page.getByTestId('share-25d').click();
+  await expect(page.getByTestId('share-prepare')).toBeVisible();
+  await expect(page.getByTestId('share-done')).toHaveCount(0);
 });
 
 test('2.5D is shown, and asking for it leads to Pro with a free way back', async ({ page }) => {
@@ -82,11 +93,11 @@ test('a player name stays out of the post unless asked for', async ({ page }) =>
   await page.getByRole('textbox', { name: 'Etykieta zawodnika' }).fill('Kowalski');
   await page.getByRole('switch', { name: /Pokaż etykietę/ }).or(page.getByRole('checkbox', { name: /Pokaż etykietę/ })).first().click();
   await page.getByTestId('topbar-share').click();
-  await expect(page.getByTestId('share-names')).not.toBeChecked();
+  await expect(page.getByTestId('share-names')).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByTestId('show')).toHaveAttribute('data-state', 'paused');
   const canvas = page.getByTestId('show-canvas');
   const without = await canvas.screenshot({ path: 'test-results/names-hidden.png' });
-  await page.getByTestId('share-names').check();
+  await page.getByTestId('share-names').click();
   // The preview is what will be posted, so it changes with the box.
   await expect.poll(async () => (await canvas.screenshot({ path: 'test-results/names-shown.png' })).equals(without)).toBe(false);
 });
@@ -105,5 +116,22 @@ for (const width of [360, 700]) {
       const button = (await page.getByTestId(name).boundingBox())!;
       expect(button.y + button.height, name).toBeLessThanOrEqual(seek.y);
     }
+  });
+}
+
+for (const [width, height] of [[1440, 810], [820, 1180], [390, 844], [844, 390]]) {
+  test(`the preview is a whole 16:9 frame and the main button stays on screen at ${width}x${height}`, async ({ page }) => {
+    await useCloudUser(page, `dev-e2e-share-frame-${width}`, 'free');
+    await board(page);
+    await page.setViewportSize({ width, height });
+    await page.getByTestId('topbar-share').or(page.getByTestId('bar-share')).or(page.getByTestId('focus-share')).filter({ visible: true }).first().click();
+    const frame = (await page.getByTestId('show-canvas').boundingBox())!;
+    expect(frame.width / frame.height).toBeCloseTo(16 / 9, 1);
+    const panel = (await page.getByTestId('show-sheet').boundingBox())!;
+    // Beside the film when the screen lies, under it when it stands.
+    if (width > height) expect(panel.x).toBeGreaterThanOrEqual(frame.x + frame.width);
+    else expect(panel.y).toBeGreaterThanOrEqual(frame.y + frame.height);
+    const main = (await page.getByTestId('share-prepare').boundingBox())!;
+    expect(main.y + main.height).toBeLessThanOrEqual(height);
   });
 }
