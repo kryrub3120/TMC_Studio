@@ -22,6 +22,8 @@ export const EVENTS = {
   LANDING_VIEW: 'landing_view',
   OPEN_BOARD: 'open_board',
   FIRST_ELEMENT_ADDED: 'first_element_added',
+  SHARE_OPENED: 'share_opened',
+  SHARE_PREPARED: 'share_prepared',
   FIRST_EXPORT: 'first_export',
   EXPORT: 'export',
   SIGNUP: 'signup',

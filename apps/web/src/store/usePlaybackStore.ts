@@ -6,6 +6,8 @@
 import { create } from 'zustand';
 import type { ShowResume } from '../stage/showIntent';
 
+export type ShowStrip = 'save' | 'share';
+
 interface PlaybackState {
   /** Animation progress (0 = at currentStep, 1 = at nextStep) */
   animationProgress: number;
@@ -17,9 +19,9 @@ interface PlaybackState {
   isShowOpen: boolean;
   /** The show was opened to save a picture of the current step. */
   isStill: boolean;
-  /** `save`: with the "what to save" strip already open. */
-  setShowOpen: (open: boolean, still?: boolean, save?: boolean) => void;
-  isSaving: boolean;
+  /** `strip`: with "what to save" or "share" already open. */
+  setShowOpen: (open: boolean, still?: boolean, strip?: ShowStrip | null) => void;
+  strip: ShowStrip | null;
   /** Set when the show is opened again after signing in or paying. */
   resume: ShowResume | null;
   setResume: (resume: ShowResume | null) => void;
@@ -46,8 +48,8 @@ export const usePlaybackStore = create<PlaybackState>()((set, get) => ({
 
   isShowOpen: false,
   isStill: false,
-  isSaving: false,
-  setShowOpen: (isShowOpen, isStill = false, isSaving = isStill) => set(isShowOpen ? { isShowOpen, isStill, isSaving } : { isShowOpen, isStill, isSaving, resume: null }),
+  strip: null,
+  setShowOpen: (isShowOpen, isStill = false, strip = isStill ? 'save' : null) => set(isShowOpen ? { isShowOpen, isStill, strip } : { isShowOpen, isStill, strip, resume: null }),
   resume: null,
   setResume: (resume) => set({ resume }),
 
