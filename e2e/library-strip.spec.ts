@@ -60,6 +60,26 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1180, height: 820
   });
 }
 
+test('Escape closes the strip, but not while its menu is open', async ({ page }) => {
+  await start(page);
+  const strip = page.getByTestId('library-strip');
+  await strip.getByRole('button', { name: 'Akcje projektu Rozgrzewka' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('library-wheel')).toBeHidden();
+  await expect(strip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(strip).toBeHidden();
+});
+
+test('a phone lying down gets the full library, not the strip', async ({ page }) => {
+  await useCloudUser(page, USER_ID);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await openBoard(page);
+  await page.keyboard.press('ControlOrMeta+p');
+  await expect(page.locator('[data-tour="projects-panel"]')).toBeVisible();
+  await expect(page.getByTestId('library-strip')).toHaveCount(0);
+});
+
 test('radial menu renames, copies nothing by accident and deletes after a confirmation', async ({ page }) => {
   await start(page);
   const strip = page.getByTestId('library-strip');
