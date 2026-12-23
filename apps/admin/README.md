@@ -56,6 +56,12 @@ Główny admin (`admin_owners`) nadaje jedną rolę na osobę: Podgląd, Obsług
 
 Właściciel i rola Obsługa mogą nadać Pro na 30, 90 lub 365 dni z podanym powodem. `profiles.subscription_tier` pozostaje planem, który czyta aplikacja; to, co zapisał webhook Stripe, jest pamiętane w `admin_base_tiers`, więc nadane Pro przeżywa zdarzenia Stripe, a po wygaśnięciu (sprawdzane co 5 minut przez `service-check`) wraca własny plan. Dla klubów: liczba miejsc (domyślnie 5) i nadany dostęp Zespół; limit sprawdza także zaproszenie ze Studio.
 
+## Newsletter
+
+Właściciel i rola Newsletter piszą i wysyłają; Podgląd tylko czyta. Adresy dostają wyłącznie zapisy potwierdzone i niewypisane, sprawdzane przy tworzeniu listy i drugi raz tuż przed wysłaniem. Jeden adres dostaje daną wiadomość najwyżej raz: partia oznaczona jako wysyłana nie jest ponawiana. „Próbna” idzie tylko na adres zalogowanej osoby.
+
+Wysyłka do ludzi jest wyłączona, dopóki w Netlify TMC Studio nie ma `POSTMARK_BROADCAST_STREAM` (identyfikator strumienia Broadcast w Postmarku). Link i nagłówek wypisu obsługuje Postmark; adres, który wypisał się tam, jest przy następnej wysyłce oznaczany jako wypisany także w bazie. Treść zgody przy zapisie powinien przed pierwszą wysyłką sprawdzić prawnik.
+
 ## Publikacja
 
 Właściciel klika „Opublikuj” pod paskiem zapisu. Szkic bez tego kliknięcia jest prywatny. Redaktorzy tylko zapisują szkice.

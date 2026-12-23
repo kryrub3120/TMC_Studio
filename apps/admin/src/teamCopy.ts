@@ -39,10 +39,10 @@ export const TEAM_COPY: Record<Lang, TeamCopy> = {
   pl: {
     team: "Zespół",
     roles: {
-      viewer: { name: "Podgląd", does: "Widzi pulpit, użytkowników, kluby i usługi. Niczego nie zmienia, nie widzi kwot." },
+      viewer: { name: "Podgląd", does: "Widzi pulpit, użytkowników, kluby, newsletter i usługi. Niczego nie zmienia, nie widzi kwot." },
       support: { name: "Obsługa", does: "Nadaje Pro i prowadzi kluby, bez kwot." },
       content: { name: "Treści", does: "Tworzy i poprawia ćwiczenia. Publikujesz Ty." },
-      newsletter: { name: "Newsletter", does: "Dział pojawi się razem z newsletterem." },
+      newsletter: { name: "Newsletter", does: "Pisze i wysyła newsletter. Nie widzi adresów." },
     },
     invite: "Daj komuś dostęp",
     email: "E-mail",
@@ -77,10 +77,10 @@ export const TEAM_COPY: Record<Lang, TeamCopy> = {
   en: {
     team: "Team",
     roles: {
-      viewer: { name: "Viewer", does: "Sees the dashboard, users, clubs and services. Changes nothing, sees no amounts." },
+      viewer: { name: "Viewer", does: "Sees the dashboard, users, clubs, newsletter and services. Changes nothing, sees no amounts." },
       support: { name: "Support", does: "Grants Pro and looks after clubs, without amounts." },
       content: { name: "Content", does: "Creates and edits drills. You publish." },
-      newsletter: { name: "Newsletter", does: "The section arrives together with the newsletter." },
+      newsletter: { name: "Newsletter", does: "Writes and sends the newsletter. Sees no addresses." },
     },
     invite: "Give someone access",
     email: "Email",
@@ -115,10 +115,10 @@ export const TEAM_COPY: Record<Lang, TeamCopy> = {
   es: {
     team: "Equipo",
     roles: {
-      viewer: { name: "Lectura", does: "Ve el resumen, usuarios, clubes y servicios. No cambia nada ni ve importes." },
+      viewer: { name: "Lectura", does: "Ve el resumen, usuarios, clubes, newsletter y servicios. No cambia nada ni ve importes." },
       support: { name: "Soporte", does: "Concede Pro y gestiona los clubes, sin importes." },
       content: { name: "Contenidos", does: "Crea y edita ejercicios. Tú publicas." },
-      newsletter: { name: "Newsletter", does: "La sección llega junto con el newsletter." },
+      newsletter: { name: "Newsletter", does: "Escribe y envía el newsletter. No ve las direcciones." },
     },
     invite: "Dar acceso a alguien",
     email: "Correo",

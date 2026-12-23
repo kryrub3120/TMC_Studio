@@ -72,6 +72,7 @@ export type CloudSession = {
   read: (name: string, args: Record<string, unknown>) => Promise<unknown>;
   payments: () => Promise<PaymentsResult>;
   checkServices: () => Promise<void>;
+  newsletter: <T>(payload: Record<string, unknown>) => Promise<T>;
   invite: (email: string, role: TeamRole, lang: string) => Promise<{ link: string; sent: boolean }>;
   signOut: () => Promise<void>;
 };
@@ -88,6 +89,9 @@ export type CloudErrorCode =
   | "no-access"
   | "not-configured"
   | "stripe-unavailable"
+  | "sending-off"
+  | "already-sent"
+  | "nobody"
   | "mfa-verify"
   | "mfa-enroll"
   | "bad-credentials"
@@ -577,7 +581,7 @@ export async function createCloudSession(
     if (response.ok && isRecord(body)) return body;
     const code = isRecord(body) ? body.code : null;
     const known: readonly CloudErrorCode[] = [
-      "no-access", "session-expired", "rate-limited", "not-configured", "stripe-unavailable", "invalid-input",
+      "no-access", "session-expired", "rate-limited", "not-configured", "stripe-unavailable", "invalid-input", "sending-off", "already-sent", "nobody",
     ];
     throw new CloudError(known.find((item) => item === code) ?? "unavailable");
   };
@@ -588,6 +592,8 @@ export async function createCloudSession(
 
   const invite = async (address: string, role: TeamRole, lang: string) =>
     (await call("admin-invite", { email: address, role, lang })) as unknown as { link: string; sent: boolean };
+
+  const newsletter = async <T,>(payload: Record<string, unknown>) => (await call("admin-newsletter", payload)) as unknown as T;
 
   const signOut = async (): Promise<void> => {
     try {
@@ -612,6 +618,7 @@ export async function createCloudSession(
     payments,
     checkServices,
     invite,
+    newsletter,
     signOut,
   };
 }
