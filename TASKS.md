@@ -7,15 +7,19 @@ Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS*
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-23 01:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca._
+_Stan na 2026-12-23 13:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca._
 
 ## Edytor TMC Studio — widok A (0.22.0)
 
 | ID | Zadanie | Kto | Status |
 | --- | --- | --- | --- |
 | #336 | Boczne menu, Focus na komputerze, ćwiczenie i konspekt z PDF, 2,5D na laptopie | CX + DS | ✅ main |
+| #344, #342, #350, #340, #345 | Paski składu, konspektu i biblioteki, droga do Pro, przycisk Widok | K | ✅ main |
+| #341, #346, #362, #351, #365, #364 | Panel konta, skróty i Pomoc, nazwa projektu, udostępnianie, menu kołowe, dolny pasek | K | ✅ main |
+| 0.23.0 | Wersja, „Co nowego”, Pomoc, strona główna | K | ✅ |
+| T-023 | Testy 0.23.0 na komputerze, iPadzie i telefonie | KR | ○ |
 | A-TEST | Testy widoku A na laptopie i iPadzie, uwagi na czat projektu (agenci nie testują za KR) | KR | 🔄 |
-| A-PDF | PDF i konspekt w panelach bez Pro i bez limitu Free; główną wartością Pro mają być animacje | KR | ✅ decyzja 23.12 |
+| A-PDF | PDF z paneli bez Pro; konspekt z paska liczy się do limitu 3 w Free; główną wartością Pro mają być animacje | KR | ✅ decyzja 23.12 |
 | A-NEXT | Po testach: edycja zawodników, własne formacje, panel właściwości, oś animacji | K | ○ po A-TEST |
 
 Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróciła przekierowanie /download na tablicę.

@@ -17,6 +17,8 @@ interface VideoOptions {
   portrait: boolean;
   /** Seen from straight above instead of in 2.5D. */
   flat: boolean;
+  /** A GIF on purpose, not only where no video can be made. */
+  gif?: boolean;
   onProgress: (share: number) => void;
   signal: AbortSignal;
 }
@@ -48,7 +50,7 @@ const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 /** MP4 plays everywhere, so it comes first; WebM and then GIF are for browsers without it. */
 export async function exportVideo(options: VideoOptions): Promise<VideoFile> {
-  if (typeof VideoEncoder === 'function') {
+  if (!options.gif && typeof VideoEncoder === 'function') {
     const { getFirstEncodableVideoCodec } = await import('mediabunny');
     const [width, height] = options.portrait ? [SHORT, LONG] : [LONG, SHORT];
     const size = { width: width * RATIO, height: height * RATIO };

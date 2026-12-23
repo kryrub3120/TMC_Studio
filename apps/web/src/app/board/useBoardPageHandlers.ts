@@ -3,34 +3,14 @@
  * Extracted from App.tsx for modularity
  */
 
-import { useCallback, useMemo, useState, useEffect, useRef } from 'react';
-import type { ArrowType, BoardElement, Position, PlayerElement, PlayerElement as PlayerElementType, Team, ZoneShape, TextAlign } from '@tmc/core';
-import { hasSetDirection, isPlayerElement, isTextElement, isZoneElement, isArrowElement, isBallElement, isEquipmentElement } from '@tmc/core';
+import { useCallback, useMemo, useRef } from 'react';
+import type { ArrowType, Position, PlayerElement as PlayerElementType, Team, ZoneShape } from '@tmc/core';
+import { isPlayerElement, isTextElement, isZoneElement, isArrowElement, isBallElement, isEquipmentElement } from '@tmc/core';
 import { useTranslation, type CommandAction } from '@tmc/ui';
 import { createCommandActions } from '../../commands/commandPalette/createCommandActions';
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { ANIMATION_ENABLED } from '../../config/featureFlags';
-
-// B5: Resize popover state
-type ResizePopoverState = {
-  open: boolean;
-  anchor: { x: number; y: number };
-  ids: string[];
-  startRadiiById: Record<string, number | undefined>;
-  startPercent: number;
-  percent: number;
-  isMixed: boolean;
-  hasChanged: boolean;
-};
-
-// B5: Helper constants & functions
-const PLAYER_RADIUS = 18;
-const clampPercent = (p: number) => Math.max(40, Math.min(250, p));
-const radiusFromPercent = (p: number) => (PLAYER_RADIUS * p) / 100;
-const percentFromRadius = (r: number) => Math.round((r / PLAYER_RADIUS) * 100);
-const effectiveRadius = (r?: number) => r ?? PLAYER_RADIUS;
-const q = (x: number) => Math.round(x * 1000); // float-safe quantize
 
 export interface BoardPageHandlersInput {
   // Board store actions
@@ -43,25 +23,13 @@ export interface BoardPageHandlersInput {
   clearSelection: () => void;
   deleteSelected: () => void;
   duplicateSelected: () => void;
-  copySelection: () => void;
-  pasteClipboard: () => void;
   updateSelectedElement: (updates: Partial<PlayerElementType>) => void;
   updateTextContent: (id: string, content: string) => void;
   commitElementDrag: (id: string, position: Position, trail?: readonly Position[]) => void;
   takeDragTrail?: (id: string) => Position[];
-  pushHistory: () => void;
   undo: () => void;
   redo: () => void;
   selectAll: () => void;
-  cycleSelectedColor: (direction: 1 | -1) => void;
-  cyclePlayerShape: () => void;
-  cycleZoneShape: () => void;
-  toggleSelectedLock: () => void;
-  lockSelected: () => void;
-  unlockSelected: () => void;
-  isElementLocked: (id: string) => boolean;
-  createGroup: () => void;
-  ungroupSelection: () => void;
   
   // Steps
   addStep: () => void;
@@ -102,8 +70,6 @@ export interface BoardPageHandlersInput {
   setEditingPlayerNumber: (value: string) => void;
   
   // Context menu
-  hideMenu: () => void;
-  menuElementId: string | null;
 }
 
 export function useBoardPageHandlers(input: BoardPageHandlersInput) {
@@ -118,25 +84,13 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
     clearSelection,
     deleteSelected,
     duplicateSelected,
-    copySelection,
-    pasteClipboard,
     updateSelectedElement,
     updateTextContent,
     commitElementDrag,
     takeDragTrail,
-    pushHistory,
     undo,
     redo,
     selectAll,
-    cycleSelectedColor,
-    cyclePlayerShape,
-    cycleZoneShape,
-    toggleSelectedLock,
-    lockSelected,
-    unlockSelected,
-    isElementLocked,
-    createGroup,
-    ungroupSelection,
     addStep,
     prevStep,
     nextStep,
@@ -165,10 +119,7 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
     setEditingTextValue,
     setEditingPlayerId,
     setEditingPlayerNumber,
-    hideMenu,
-    menuElementId,
   } = input;
-  const defaultArrowType = useUIStore((s) => s.defaultArrowType);
 
   // Quick action handler
   const handleQuickAction = useCallback((action: string) => {
@@ -408,13 +359,8 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
     setEditingPlayerNumber('');
   }, [setEditingPlayerId, setEditingPlayerNumber]);
 
-  // B5: Resize popover state & store hooks
-  const [resizePopover, setResizePopover] = useState<ResizePopoverState | null>(null);
   const storeElements = useBoardStore(s => s.elements);
-  const previewSetPlayersRadius = useBoardStore(s => s.previewSetPlayersRadius);
-  const commitSetPlayersRadius = useBoardStore(s => s.commitSetPlayersRadius);
-  const previewResetPlayersRadius = useBoardStore(s => s.previewResetPlayersRadius);
-  
+
   // ALT+Drag rotation hooks
   const previewPlayerOrientationAbsolute = useBoardStore(s => s.previewPlayerOrientationAbsolute);
   const commitPlayerOrientationAbsolute = useBoardStore(s => s.commitPlayerOrientationAbsolute);
@@ -482,236 +428,11 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
     rotationStartRef.current = null;
   }, [selectedIds, commitPlayerOrientationAbsolute]);
 
-  // B5: Open resize popover
-  const openResizePopover = useCallback((ids: string[], anchor: { x: number; y: number }) => {
-    const players = ids
-      .map(id => storeElements.find(e => e.id === id))
-      .filter((e): e is any => !!e && isPlayerElement(e));
-
-    if (players.length === 0) return;
-
-    const startRadiiById: Record<string, number | undefined> = {};
-    players.forEach(p => (startRadiiById[p.id] = (p as any).radius));
-
-    const radii = players.map(p => effectiveRadius((p as any).radius));
-    const isMixed = new Set(radii.map(q)).size > 1;
-
-    const avgRadius = radii.reduce((a, b) => a + b, 0) / radii.length;
-    const startPercent = clampPercent(percentFromRadius(avgRadius));
-
-    setResizePopover({
-      open: true,
-      anchor,
-      ids: players.map(p => p.id),
-      startRadiiById,
-      startPercent,
-      percent: startPercent,
-      isMixed,
-      hasChanged: false,
-    });
-  }, [storeElements]);
-
-  // B5: Preview resize (drag slider)
-  const previewResize = useCallback((nextPercent: number) => {
-    if (!resizePopover) return;
-    const percent = clampPercent(nextPercent);
-    const newRadius = radiusFromPercent(percent);
-
-    setResizePopover(s => s ? { ...s, percent, hasChanged: true, isMixed: false } : s);
-    previewSetPlayersRadius(resizePopover.ids, newRadius);
-  }, [resizePopover, previewSetPlayersRadius]);
-
-  // B5: Commit resize
-  const commitResize = useCallback(() => {
-    if (!resizePopover || !resizePopover.hasChanged) {
-      setResizePopover(null);
-      return;
-    }
-
-    const finalRadius = radiusFromPercent(resizePopover.percent);
-    commitSetPlayersRadius(resizePopover.ids, finalRadius);
-    setResizePopover(null);
-    showToast(t('commands.toast.resizedTo', { percent: resizePopover.percent }));
-  }, [resizePopover, commitSetPlayersRadius, showToast, t]);
-
-  // B5: Preview reset
-  const previewReset = useCallback(() => {
-    if (!resizePopover) return;
-    setResizePopover(s => s ? { ...s, percent: 100, hasChanged: true, isMixed: false } : s);
-    previewResetPlayersRadius(resizePopover.ids);
-  }, [resizePopover, previewResetPlayersRadius]);
-
-  // B5: Cancel resize (revert to snapshot)
-  const cancelResize = useCallback(() => {
-    if (!resizePopover) return;
-
-    // Revert each element to exact original radius
-    for (const id of resizePopover.ids) {
-      const r = resizePopover.startRadiiById[id];
-      if (r == null) {
-        previewResetPlayersRadius([id]);
-      } else {
-        previewSetPlayersRadius([id], r);
-      }
-    }
-
-    setResizePopover(null);
-  }, [resizePopover, previewSetPlayersRadius, previewResetPlayersRadius]);
-
-  // B5: Keyboard handlers (Esc/Enter)
-  useEffect(() => {
-    if (!resizePopover?.open) return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        cancelResize();
-      }
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        commitResize();
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [resizePopover?.open, cancelResize, commitResize]);
-
-  const followBall = useBoardStore((s) => s.document.playerOrientationSettings?.followBall === true);
-
-  // Context menu actions
-  const contextMenuActions = useMemo(() => {
-    // B5: Check if selection is players-only for resize gating
-    const selected = selectedIds.map(id => elements.find(e => e.id === id)).filter(Boolean);
-    const onlyPlayers = selected.length > 0 && selected.every(el => isPlayerElement(el as any));
-    // Players whose following of the ball can be changed here.
-    const followed = followBall
-      ? selected.filter((el): el is PlayerElement => !!el && isPlayerElement(el as BoardElement) && !isElementLocked(el.id)) : [];
-    const followsNow = followed.some((p) => !hasSetDirection(p));
-    const selectedLocked = selected.length > 0 && selected.every((el) => isElementLocked(el!.id));
-    
-    return {
-      onDelete: () => { deleteSelected(); hideMenu(); showToast(t('commands.toast.deleted')); },
-      onDuplicate: () => { duplicateSelected(); hideMenu(); showToast(t('commands.toast.duplicated')); },
-      onBringToFront: () => { hideMenu(); showToast(t('commands.toast.layerControlSoon')); },
-      onSendToBack: () => { hideMenu(); showToast(t('commands.toast.layerControlSoon')); },
-      onBringForward: () => { hideMenu(); showToast(t('commands.toast.layerControlSoon')); },
-      onSendBackward: () => { hideMenu(); showToast(t('commands.toast.layerControlSoon')); },
-      onCopy: () => { copySelection(); hideMenu(); showToast(t('commands.toast.copied')); },
-      onPaste: () => { pasteClipboard(); hideMenu(); showToast(t('commands.toast.pasted')); },
-      onSelectAll: () => { selectAll(); hideMenu(); },
-      onAddPlayer: () => { addPlayerAtCursor('home'); hideMenu(); showToast(t('commands.toast.playerAdded')); },
-      onAddPlayerTeam1: () => { addPlayerAtCursor('home'); hideMenu(); showToast(t('commands.toast.team1Player')); },
-      onAddPlayerTeam2: () => { addPlayerAtCursor('away'); hideMenu(); showToast(t('commands.toast.team2Player')); },
-      onAddPlayerTeam3: () => { addPlayerAtCursor('team3'); hideMenu(); showToast(t('commands.toast.team3Player')); },
-      onAddPlayerTeam4: () => { addPlayerAtCursor('team4'); hideMenu(); showToast(t('commands.toast.team4Player')); },
-      onAddBall: () => { addBallAtCursor(); hideMenu(); showToast(t('commands.toast.ballAdded')); },
-      onAddArrow: () => { addArrowAtCursor(defaultArrowType); hideMenu(); showToast(t('commands.toast.arrowAdded')); },
-      onAddZone: () => { addZoneAtCursor(); hideMenu(); showToast(t('commands.toast.zoneAdded')); },
-      onGroupSelected: () => { createGroup(); hideMenu(); showToast(t('commands.toast.groupCreated')); },
-      onUngroupSelected: () => { ungroupSelection(); hideMenu(); showToast(t('commands.toast.groupUngrouped')); },
-      onToggleLock: () => { toggleSelectedLock(); hideMenu(); showToast(t('commands.toast.selectionLockToggled')); },
-      onLockSelected: () => { lockSelected(); hideMenu(); showToast(t('commands.toast.selectionLocked')); },
-      onUnlockSelected: () => { unlockSelected(); hideMenu(); showToast(t('commands.toast.selectionUnlocked')); },
-      isSelectedLocked: selectedLocked,
-      // B5: Resize handler - only provided when players-only selected
-      ...(onlyPlayers && {
-        onResize: (e?: React.MouseEvent) => {
-          const anchor = e ? { x: e.clientX, y: e.clientY } : { x: 400, y: 300 };
-          openResizePopover(selectedIds, anchor);
-          hideMenu();
-        },
-      }),
-      onCycleShape: () => {
-        const el = elements.find(e => e.id === menuElementId);
-        if (el && isPlayerElement(el as any)) cyclePlayerShape();
-        else if (el && isZoneElement(el as any)) cycleZoneShape();
-        hideMenu();
-      },
-      onCycleColor: () => {
-        cycleSelectedColor(1);
-        hideMenu();
-        showToast(t('commands.toast.colorChanged'));
-      },
-      onEdit: () => {
-        const el = elements.find(e => e.id === menuElementId);
-        if (el && isTextElement(el as any)) {
-          setEditingTextId(el.id);
-          setEditingTextValue((el as any).content || '');
-        }
-        hideMenu();
-      },
-      onChangeNumber: () => {
-        const el = elements.find(e => e.id === menuElementId);
-        if (el && isPlayerElement(el as any)) {
-          handlePlayerQuickEdit(el.id, (el as any).number);
-        }
-        hideMenu();
-      },
-      onSwitchTeam: () => {
-        const el = elements.find(e => e.id === menuElementId);
-        if (el && isPlayerElement(el as any)) {
-          const newTeam = (el as any).team === 'home' ? 'away' : 'home';
-          selectElement(el.id, false);
-          updateSelectedElement({ team: newTeam });
-          showToast(t('commands.toast.switchedTeam', { team: newTeam }));
-        }
-        hideMenu();
-      },
-      onChangePlayerColor: () => {
-        cycleSelectedColor(1);
-        hideMenu();
-        showToast(t('commands.toast.playerColorChanged'));
-      },
-      onChangeTextColor: () => {
-        cycleSelectedColor(1);
-        hideMenu();
-        showToast(t('commands.toast.textColorChanged'));
-      },
-      onSetTextAlign: (align: TextAlign) => {
-        if (menuElementId) {
-          useBoardStore.getState().updateTextProperties(menuElementId, { textAlign: align });
-        }
-        hideMenu();
-      },
-      follow: followed.length > 0 ? {
-        on: followsNow,
-        onToggle: () => {
-          useBoardStore.getState().setFollowsBall(followed.map((p) => p.id), !followsNow);
-          hideMenu();
-        },
-      } : undefined,
-      onFaceBall: () => {
-        if (menuElementId) useBoardStore.getState().facePlayersToBall(menuElementId);
-        hideMenu();
-      },
-      onEditArrowNumber: () => {
-        // PR-ARROW-NUMBER: Simply toggle numbering via Smart Sequencing — no prompt
-        const store = useBoardStore.getState();
-        if (menuElementId) store.toggleArrowNumber(menuElementId);
-        hideMenu();
-      },
-      onRenumberArrows: () => {
-        useBoardStore.getState().renumberAllArrowsWithHistory();
-        showToast(t('inspector.renumber'));
-        hideMenu();
-      },
-      onToggleAutoNumbering: () => {
-        useBoardStore.getState().toggleAutoNumbering();
-        const isOn = useBoardStore.getState().isAutoNumbering;
-        showToast(isOn ? t('commands.toast.autoNumberingOn') : t('commands.toast.autoNumberingOff'));
-        hideMenu();
-      },
-      get isAutoNumbering() { return useBoardStore.getState().isAutoNumbering; },
-    };
-  }, [
-    deleteSelected, duplicateSelected, copySelection, pasteClipboard, selectAll,
-    addPlayerAtCursor, addBallAtCursor, addArrowAtCursor, addZoneAtCursor,
-    createGroup, ungroupSelection, pushHistory, toggleSelectedLock, lockSelected, unlockSelected, isElementLocked,
-    cyclePlayerShape, cycleZoneShape, cycleSelectedColor,
-    elements, menuElementId, hideMenu, showToast, selectElement, updateSelectedElement,
-    setEditingTextId, setEditingTextValue, handlePlayerQuickEdit, selectedIds, openResizePopover, defaultArrowType, followBall, t
-  ]);
+  const toggleAutoNumbering = useCallback(() => {
+    useBoardStore.getState().toggleAutoNumbering();
+    const isOn = useBoardStore.getState().isAutoNumbering;
+    showToast(isOn ? t('commands.toast.autoNumberingOn') : t('commands.toast.autoNumberingOff'));
+  }, [showToast, t]);
 
   // Command palette actions
   const commandActions: CommandAction[] = useMemo(() => {
@@ -814,14 +535,8 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
     handlePlayerQuickEdit,
     handlePlayerNumberSave,
     handlePlayerNumberCancel,
-    contextMenuActions,
+    toggleAutoNumbering,
     commandActions,
-    // B5: Resize popover exports
-    resizePopover,
-    previewResize,
-    commitResize,
-    previewReset,
-    cancelResize,
     // ALT+Drag rotation exports
     handleOrientationPreview,
     handleOrientationCommit,

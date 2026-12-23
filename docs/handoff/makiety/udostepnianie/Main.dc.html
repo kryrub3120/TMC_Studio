@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Udostępnianie, komputer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:ital,wght@0,500;0,600;0,700;0,800;1,800&display=swap">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:center}
+input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+a{color:var(--acc)}a:hover{color:var(--fg)}
+</style>
+</helmet>
+<div style="{{ root }}" onMouseEnter="{{ wake }}">
+
+  <sc-if value="{{ hasMain }}" hint-placeholder-val="{{ true }}"><div style="{{ m.box }}"><svg width="{{ m.w }}" height="{{ m.h }}" viewBox="{{ m.vb }}" aria-hidden="true" style="display:block">
+<path d="{{ m.grass }}" fill="{{ m.gc }}"></path><path d="{{ m.stripes }}" fill="{{ m.sc }}" fill-opacity="0.07"></path>
+<path d="{{ m.lines }}" fill="none" stroke="{{ m.lc }}" stroke-width="{{ m.lw }}"></path>
+<path d="{{ m.nets }}" fill="none" stroke="{{ m.lc }}" stroke-opacity="0.5" stroke-width="{{ m.nw }}"></path>
+<path d="{{ m.posts }}" fill="none" stroke="{{ m.pc }}" stroke-width="{{ m.pw }}" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="{{ m.run }}" fill="none" stroke="{{ m.pc }}" stroke-width="{{ m.aw }}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="{{ m.dash }}"></path>
+<path d="{{ m.pass }}" fill="none" stroke="{{ m.pass_c }}" stroke-width="{{ m.aw }}" stroke-linecap="round" stroke-linejoin="round"></path>
+<sc-for list="{{ m.men }}" as="p" hint-placeholder-count="20"><g>
+<ellipse cx="{{ p.x }}" cy="{{ p.sy }}" rx="{{ p.rx }}" ry="{{ p.ry }}" fill="#04140a" fill-opacity="{{ m.shade }}"></ellipse>
+<path d="{{ p.side }}" fill="{{ p.dark }}" stroke="{{ p.dark }}" stroke-width="{{ p.sw }}" stroke-linejoin="round"></path>
+<path d="{{ p.face }}" fill="{{ p.c }}" stroke="{{ p.c }}" stroke-width="{{ p.sw }}" stroke-linejoin="round"></path>
+<text x="{{ p.x }}" y="{{ p.ty }}" fill="{{ p.ink }}" font-size="{{ p.fs }}" font-weight="800" text-anchor="middle">{{ p.n }}</text><text x="{{ p.x }}" y="{{ p.ny }}" fill="{{ p.nc }}" font-size="{{ p.nfs }}" font-weight="700" text-anchor="middle">{{ p.nm }}</text>
+</g></sc-for>
+<text x="{{ m.cx }}" y="{{ m.cy }}" fill="#ffffff" font-family="Anton, Inter, sans-serif" font-size="{{ m.cfs }}" font-weight="400" text-anchor="middle">{{ m.cap }}</text>
+</svg></div></sc-if>
+
+  <!-- edytor -->
+  <sc-if value="{{ edit }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute;left:0;top:0;right:0;height:60px;box-sizing:border-box;background:var(--bar);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px;white-space:nowrap">
+      <sc-if value="{{ pc }}" hint-placeholder-val="{{ true }}"><span style="font:italic 800 19px Inter,system-ui;letter-spacing:-0.02em;margin-right:6px"><span style="color:var(--acc)">TMC</span> STUDIO</span></sc-if>
+      <button type="button" style="height:44px;padding:0 14px;border-radius:14px;background:var(--chip);min-width:0;overflow:hidden;text-overflow:ellipsis">Atak skrzydłem</button>
+      <span style="flex:1"></span>
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+        <button type="button" aria-pressed="true" style="{{ on }}">2D</button><button type="button" onClick="{{ open25 }}" style="{{ off }}">2,5D</button>
+        <span style="flex:1"></span><button type="button" style="{{ off }}">Konspekt</button>
+      </sc-if>
+      <button type="button" onClick="{{ openExport }}" style="{{ off }}">Eksport</button><sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ openShare }}" style="{{ off }}">Udostępnij</button></sc-if>
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><button type="button" aria-label="Konto" style="{{ whoStyle }}">{{ who }}</button></sc-if>
+      <button type="button" style="{{ on }}">Focus</button>
+    </div>
+    <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><div style="{{ rail }}"><sc-for list="{{ tools }}" as="t" hint-placeholder-count="8"><button type="button" style="height:80px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;background:var(--chip)"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"></path></svg><span>{{ t.n }}</span></button></sc-for></div></sc-if>
+
+    <div style="{{ dock }}">
+      <sc-if value="{{ hint }}" hint-placeholder-val="{{ false }}"><div style="flex-basis:100%;display:flex;justify-content:center;padding-bottom:6px"><button type="button" onClick="{{ hintRun }}" style="{{ hintStyle }}">{{ hintText }}</button></div></sc-if>
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><div style="{{ grp }}"><button type="button" style="width:54px;height:54px;font-size:12px">Cofnij</button><button type="button" style="width:54px;height:54px;font-size:12px;color:var(--mut)">Ponów</button><button type="button" style="height:54px;padding:0 14px;border-radius:15px;background:var(--chip)">Skład</button><button type="button" style="height:54px;padding:0 14px;border-radius:15px;background:var(--chip)">Formacje</button></div></sc-if>
+      <div style="{{ grp }}">
+        <sc-if value="{{ multi }}" hint-placeholder-val="{{ true }}"><button type="button" aria-label="{{ playLabel }}" onClick="{{ playEdit }}" style="width:54px;height:54px;border-radius:15px;background:#75efd0;color:#092d28;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ playIcon }}"></path></svg></button></sc-if>
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="4"><button type="button" aria-label="{{ s.label }}" onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.n }}</button></sc-for>
+        <sc-if value="{{ canAdd }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ addStep }}" style="height:54px;padding:0 16px;border-radius:15px;background:var(--chip)">Ruch +</button></sc-if>
+      </div>
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><div style="{{ grp }}"><sc-for list="{{ fx }}" as="e" hint-placeholder-count="6"><button type="button" style="width:62px;height:54px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ e.d }}"></path></svg><span>{{ e.n }}</span></button></sc-for></div>
+      <div style="{{ grp }}"><button type="button" aria-label="Oddal" style="width:40px;height:54px;font-size:22px">−</button><span style="font-size:12px">100%</span><button type="button" aria-label="Przybliż" style="width:40px;height:54px;font-size:22px">+</button></div></sc-if>
+      <sc-if value="{{ tel }}" hint-placeholder-val="{{ false }}"><div style="flex-basis:100%;display:flex;justify-content:center;gap:6px"><button type="button" aria-pressed="true" style="{{ on }}">2D</button><button type="button" onClick="{{ open25 }}" style="{{ off }}">2,5D</button><button type="button" onClick="{{ openShare }}" style="{{ on }}">Udostępnij</button></div></sc-if>
+    </div>
+  </sc-if>
+
+  <!-- pokaz: góra -->
+  <sc-if value="{{ stageTop }}" hint-placeholder-val="{{ false }}">
+    <button type="button" aria-label="Wróć do edytora" onClick="{{ toEdit }}" style="position:absolute;right:12px;top:12px;width:48px;height:48px;border-radius:24px;background:var(--bar);border:1px solid var(--line);display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg></button>
+  </sc-if>
+
+  <!-- pokaz: pasek -->
+  <sc-if value="{{ show }}" hint-placeholder-val="{{ false }}">
+    <div style="{{ bar }}">
+      <div style="{{ seekRow }}"><label for="{{ seekId }}" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Miejsce w animacji</label><input id="{{ seekId }}" type="range" min="0" max="1000" value="{{ seek }}" onChange="{{ onSeek }}" style="width:100%;height:44px;accent-color:#75efd0;margin:0"></div>
+      <button type="button" onClick="{{ toggle }}" style="{{ playBtn }}">{{ playLabel }}</button>
+      <div role="group" aria-label="Widok" style="display:flex;gap:4px;padding:4px;border-radius:28px;background:var(--chip)"><button type="button" aria-pressed="{{ flat }}" onClick="{{ setFlat }}" style="{{ segFlat }}">Z góry</button><button type="button" aria-pressed="{{ tilted }}" onClick="{{ setTilt }}" style="{{ segTilt }}">2,5D</button></div>
+      <button type="button" onClick="{{ openExport }}" style="{{ saveBtn }}">Zapisz film</button><button type="button" onClick="{{ openShare }}" style="{{ shareBtn }}">Udostępnij</button>
+    </div>
+  </sc-if>
+
+  <!-- eksport -->
+  <sc-if value="{{ exp }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Eksport" style="{{ panel }}"><button type="button" aria-label="Zamknij" onClick="{{ closeExport }}" style="position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:22px;background:var(--chip);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg></button>
+      <h2 style="{{ h2 }}">Co zapisać?</h2>
+      <div style="display:grid;grid-template-columns:{{ tileCols }};gap:8px"><sc-for list="{{ tiles }}" as="k" hint-placeholder-count="5">
+        <button type="button" aria-pressed="{{ k.on }}" onClick="{{ k.pick }}" style="{{ k.style }}"><span style="{{ k.g.box }}"><svg width="{{ k.g.w }}" height="{{ k.g.h }}" viewBox="{{ k.g.vb }}" aria-hidden="true" style="display:block">
+<path d="{{ k.g.grass }}" fill="{{ k.g.gc }}"></path><path d="{{ k.g.stripes }}" fill="{{ k.g.sc }}" fill-opacity="0.07"></path>
+<path d="{{ k.g.lines }}" fill="none" stroke="{{ k.g.lc }}" stroke-width="{{ k.g.lw }}"></path>
+<path d="{{ k.g.nets }}" fill="none" stroke="{{ k.g.lc }}" stroke-opacity="0.5" stroke-width="{{ k.g.nw }}"></path>
+<path d="{{ k.g.posts }}" fill="none" stroke="{{ k.g.pc }}" stroke-width="{{ k.g.pw }}" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="{{ k.g.run }}" fill="none" stroke="{{ k.g.pc }}" stroke-width="{{ k.g.aw }}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="{{ k.g.dash }}"></path>
+<path d="{{ k.g.pass }}" fill="none" stroke="{{ k.g.pass_c }}" stroke-width="{{ k.g.aw }}" stroke-linecap="round" stroke-linejoin="round"></path>
+<sc-for list="{{ k.g.men }}" as="p" hint-placeholder-count="20"><g>
+<ellipse cx="{{ p.x }}" cy="{{ p.sy }}" rx="{{ p.rx }}" ry="{{ p.ry }}" fill="#04140a" fill-opacity="{{ k.g.shade }}"></ellipse>
+<path d="{{ p.side }}" fill="{{ p.dark }}" stroke="{{ p.dark }}" stroke-width="{{ p.sw }}" stroke-linejoin="round"></path>
+<path d="{{ p.face }}" fill="{{ p.c }}" stroke="{{ p.c }}" stroke-width="{{ p.sw }}" stroke-linejoin="round"></path>
+<text x="{{ p.x }}" y="{{ p.ty }}" fill="{{ p.ink }}" font-size="{{ p.fs }}" font-weight="800" text-anchor="middle">{{ p.n }}</text><text x="{{ p.x }}" y="{{ p.ny }}" fill="{{ p.nc }}" font-size="{{ p.nfs }}" font-weight="700" text-anchor="middle">{{ p.nm }}</text>
+</g></sc-for>
+<text x="{{ k.g.cx }}" y="{{ k.g.cy }}" fill="#ffffff" font-family="Anton, Inter, sans-serif" font-size="{{ k.g.cfs }}" font-weight="400" text-anchor="middle">{{ k.g.cap }}</text>
+</svg></span><span style="display:flex;flex-direction:column;gap:1px;padding:7px 10px 9px"><span style="font-size:15px;line-height:19px;white-space:nowrap">{{ k.name }}</span><span style="{{ k.tagStyle }}">{{ k.tag }}</span></span></button>
+      </sc-for></div>
+      <div style="{{ expFoot }}">
+        <sc-if value="{{ isFilm }}" hint-placeholder-val="{{ true }}"><div role="group" aria-label="Kształt filmu" style="display:flex;gap:8px;{{ fmtBox }}"><sc-for list="{{ fmts }}" as="f" hint-placeholder-count="2"><button type="button" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}" style="{{ f.style }}"><span style="{{ f.ico }}"></span>{{ f.n }}</button></sc-for></div></sc-if>
+        <span style="flex:1"></span>
+        <button type="button" onClick="{{ save }}" style="{{ mainBtn }}">{{ saveLabel }}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Opcja A: pasek pod animacją -->
+  <sc-if value="{{ proA }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Plan Pro" style="{{ panel }}"><button type="button" aria-label="Zamknij" onClick="{{ backShow }}" style="position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:22px;background:var(--chip);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg></button>
+      <div style="{{ aRow }}">
+        <div style="flex:{{ aFlex }};min-width:0;padding-right:{{ aPad }}"><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><h2 style="{{ h2 }}">{{ offerTitle }}</h2><p style="margin:0;font-size:15px;line-height:21px;font-weight:500;color:var(--mut);text-wrap:pretty">{{ offerText }}</p></div></div>
+        <div role="group" aria-label="Okres płatności" style="display:flex;gap:8px;{{ priceBox }}"><sc-for list="{{ prices }}" as="c" hint-placeholder-count="2"><button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="{{ c.style }}"><span style="font-size:19px;font-weight:800;white-space:nowrap">{{ c.big }}</span><span style="font-size:13px;font-weight:500;white-space:nowrap">{{ c.small }}</span></button></sc-for></div>
+        <button type="button" onClick="{{ buy }}" style="{{ mainBtn }}">Przejdź na Pro</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0 22px"><button type="button" onClick="{{ saveFlat }}" style="{{ link }}">{{ flatFree }}</button><span style="font-size:13px;font-weight:500;color:var(--mut)">Anulujesz w każdej chwili. Cena z VAT.</span></div>
+    </div>
+  </sc-if>
+
+  <!-- udostępnij -->
+  <sc-if value="{{ shr }}" hint-placeholder-val="{{ true }}">
+    <div role="dialog" aria-label="Udostępnij" style="{{ panel }}"><button type="button" aria-label="Zamknij" onClick="{{ backShow }}" style="position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:22px;background:var(--chip);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg></button>
+      <h2 style="{{ h2 }}">Udostępnij animację</h2>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:{{ sGap }}">
+        <input type="text" aria-label="Opis posta" value="{{ note }}" onChange="{{ onNote }}" style="{{ noteBox }}">
+        <div role="group" aria-label="Co trafi do posta" style="{{ segBox }}"><button type="button" aria-pressed="{{ isFilmM }}" onClick="{{ setFilmM }}" style="{{ segF }}">Film i link</button><button type="button" aria-pressed="{{ isLinkM }}" onClick="{{ setLinkM }}" style="{{ segL }}">Sam link</button></div>
+        <div role="group" aria-label="Widok" style="{{ segBox }}"><button type="button" aria-pressed="{{ flat }}" onClick="{{ setFlat }}" style="{{ segS1 }}">Z góry</button><button type="button" aria-pressed="{{ tilted }}" onClick="{{ setTilt }}" style="{{ segS2 }}">2,5D{{ proTag }}</button></div>
+        <button type="button" role="switch" aria-checked="{{ names }}" onClick="{{ flipNames }}" style="min-height:48px;display:flex;align-items:center;gap:10px;white-space:nowrap"><span style="{{ swBox }}"><span style="width:20px;height:20px;border-radius:10px;background:#fff;display:block"></span></span>Nazwiska</button>
+        <sc-if value="{{ tel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ copyLink }}" style="{{ copyTel }}">{{ copyLabel }}</button></sc-if>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px">
+        <div style="{{ whoSees }}"><span>{{ linkText }}</span><sc-if value="{{ live }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ turnOff }}" style="min-height:44px;color:var(--fg);text-decoration:underline;text-underline-offset:3px;white-space:nowrap">Wyłącz link</button></sc-if></div>
+        <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ copyLink }}" style="{{ ghost }}">{{ copyLabel }}</button></sc-if>
+        <button type="button" onClick="{{ doShare }}" style="{{ mainBtn }}">Udostępnij na X</button>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="{{ panel }}"><div style="{{ aRow0 }}"><div style="flex:1 1 300px"><h2 style="{{ h2 }}">{{ readyTitle }}</h2><p style="margin:4px 0 0;font-size:15px;line-height:21px;font-weight:500;color:var(--mut)">{{ readyText }}</p></div><button type="button" onClick="{{ openShare }}" style="{{ ghost }}">Wróć</button><button type="button" onClick="{{ toPost }}" style="{{ mainBtn }}">{{ readyBtn }}</button></div></div>
+  </sc-if>
+
+  <!-- miejsce X: neutralny podgląd posta -->
+  <sc-if value="{{ post }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:#eef2f7;color:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;box-sizing:border-box">
+      <p style="margin:0;font-size:15px;line-height:21px;font-weight:500;color:#475569;text-align:center">Tu otwiera się X. Tak mniej więcej wygląda post.</p>
+      <div style="{{ postBox }}">
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:40px;height:40px;border-radius:20px;background:#cbd5e1;flex:none"></span><span style="font-size:16px;font-weight:700">Trener</span></div>
+        <p style="margin:0;font-size:17px;line-height:24px;font-weight:500">{{ note }}<br><button type="button" onClick="{{ toPage }}" style="min-height:30px;color:#0f5fb8;font-weight:600">tmcstudio.app/a/k7qm2x</button></p>
+        <button type="button" aria-label="{{ mediaLabel }}" onClick="{{ mediaGo }}" style="position:relative;display:block;border-radius:16px;overflow:hidden;width:{{ gx.w }}px"><div style="{{ gx.box }}"><svg width="{{ gx.w }}" height="{{ gx.h }}" viewBox="{{ gx.vb }}" aria-hidden="true" style="display:block">
+<path d="{{ gx.grass }}" fill="{{ gx.gc }}"></path><path d="{{ gx.stripes }}" fill="{{ gx.sc }}" fill-opacity="0.07"></path>
+<path d="{{ gx.lines }}" fill="none" stroke="{{ gx.lc }}" stroke-width="{{ gx.lw }}"></path>
+<path d="{{ gx.nets }}" fill="none" stroke="{{ gx.lc }}" stroke-opacity="0.5" stroke-width="{{ gx.nw }}"></path>
+<path d="{{ gx.posts }}" fill="none" stroke="{{ gx.pc }}" stroke-width="{{ gx.pw }}" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="{{ gx.run }}" fill="none" stroke="{{ gx.pc }}" stroke-width="{{ gx.aw }}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="{{ gx.dash }}"></path>
+<path d="{{ gx.pass }}" fill="none" stroke="{{ gx.pass_c }}" stroke-width="{{ gx.aw }}" stroke-linecap="round" stroke-linejoin="round"></path>
+<sc-for list="{{ gx.men }}" as="p" hint-placeholder-count="20"><g>
+<ellipse cx="{{ p.x }}" cy="{{ p.sy }}" rx="{{ p.rx }}" ry="{{ p.ry }}" fill="#04140a" fill-opacity="{{ gx.shade }}"></ellipse>
+<path d="{{ p.side }}" fill="{{ p.dark }}" stroke="{{ p.dark }}" stroke-width="{{ p.sw }}" stroke-linejoin="round"></path>
+<path d="{{ p.face }}" fill="{{ p.c }}" stroke="{{ p.c }}" stroke-width="{{ p.sw }}" stroke-linejoin="round"></path>
+<text x="{{ p.x }}" y="{{ p.ty }}" fill="{{ p.ink }}" font-size="{{ p.fs }}" font-weight="800" text-anchor="middle">{{ p.n }}</text><text x="{{ p.x }}" y="{{ p.ny }}" fill="{{ p.nc }}" font-size="{{ p.nfs }}" font-weight="700" text-anchor="middle">{{ p.nm }}</text>
+</g></sc-for>
+<text x="{{ gx.cx }}" y="{{ gx.cy }}" fill="#ffffff" font-family="Anton, Inter, sans-serif" font-size="{{ gx.cfs }}" font-weight="400" text-anchor="middle">{{ gx.cap }}</text>
+</svg></div><span style="position:absolute;right:10px;bottom:9px;color:#fff;font:italic 800 13px Inter,system-ui;letter-spacing:-0.02em;text-shadow:0 1px 3px #000a">TMC STUDIO <span style="font:600 11px Inter,system-ui;letter-spacing:0">{{ markUrl }}</span></span><sc-if value="{{ isLinkM }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:10px;bottom:10px;padding:4px 10px;border-radius:8px;background:#0b1425;color:#fff;font-size:14px;font-weight:600">Atak skrzydłem</span></sc-if></button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"><button type="button" onClick="{{ toPage }}" style="height:52px;padding:0 26px;border-radius:26px;background:#0f766e;color:#fff;font-size:16px">Otwórz link z posta</button><button type="button" onClick="{{ backShare }}" style="height:52px;padding:0 24px;border-radius:26px;border:1px solid #94a3b8;font-size:16px">Wróć do pokazu</button></div>
+    </div>
+  </sc-if>
+
+  <!-- publiczna strona animacji -->
+  <sc-if value="{{ page }}" hint-placeholder-val="{{ false }}">
+    <a href="https://tmcstudio.app/pl/" style="position:absolute;left:12px;top:12px;height:44px;padding:0 16px;border-radius:22px;background:var(--bar);border:1px solid var(--line);display:flex;align-items:center;text-decoration:none;color:var(--fg);font:italic 800 17px Inter,system-ui;letter-spacing:-0.02em"><span><span style="color:var(--acc)">TMC</span> STUDIO</span></a>
+    <button type="button" style="position:absolute;right:12px;top:12px;height:44px;padding:0 16px;border-radius:22px;background:var(--bar);border:1px solid var(--line);font-size:14px">Zgłoś</button>
+    <div style="{{ bar }}">
+      <div style="{{ pageText }}"><h1 style="margin:0;font-size:18px;line-height:23px;font-weight:800">Atak skrzydłem</h1><p style="margin:0;font-size:14px;line-height:19px;font-weight:500;color:var(--mut)">Zmień ją po swojemu, bez konta.</p></div>
+      <div style="{{ pSeek }}"><input type="range" aria-label="Miejsce w animacji" min="0" max="1000" value="{{ seek }}" onChange="{{ onSeek }}" style="width:100%;height:44px;accent-color:#75efd0;margin:0"></div>
+      <button type="button" onClick="{{ toggle }}" style="{{ playBtn }}">{{ playLabel }}</button>
+      <button type="button" onClick="{{ openCopy }}" style="{{ copyBtn }}">Otwórz i zmień</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ gone }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:var(--page);display:grid;place-items:center;padding:24px"><div style="max-width:420px;display:flex;flex-direction:column;gap:14px;text-align:center"><h1 style="margin:0;font-size:28px;line-height:34px;font-weight:800;text-wrap:balance">Autor wyłączył tę animację</h1><button type="button" onClick="{{ fresh }}" style="{{ mainBtn }}">Zrób własną</button></div></div>
+  </sc-if>
+
+  <!-- konto -->
+  <sc-if value="{{ login }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Konto" style="{{ panel }}"><button type="button" aria-label="Zamknij" onClick="{{ backShow }}" style="position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:22px;background:var(--chip);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg></button>
+      <div style="{{ aRow }}">
+        <div style="flex:{{ aFlex }};min-width:0;padding-right:{{ aPad }}"><h2 style="{{ h2 }}">{{ loginTitle }}</h2><p style="margin:4px 0 0;font-size:15px;line-height:21px;font-weight:500;color:var(--mut)">{{ loginText }}</p></div>
+        <button type="button" onClick="{{ logged }}" style="{{ ghost }}">Kontynuuj z Google</button>
+        <div style="display:flex;gap:8px;{{ mailBox }}"><input type="email" aria-label="Adres e-mail" placeholder="E-mail" style="flex:1;min-width:0;width:190px;height:52px;box-sizing:border-box;border-radius:26px;border:1px solid var(--line);background:var(--chip);padding:0 18px;font-size:16px"><button type="button" onClick="{{ logged }}" style="height:52px;padding:0 22px;border-radius:26px;background:#75efd0;color:#092d28">Dalej</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- zapis i gotowe -->
+  <sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="{{ panel }}"><div style="display:flex;justify-content:space-between;gap:12px;font-size:18px;font-weight:700"><span>{{ busyText }}</span><span style="font-variant-numeric:tabular-nums">{{ pct }}</span></div><div style="height:10px;border-radius:5px;background:var(--chip);overflow:hidden"><div style="height:10px;border-radius:5px;background:#75efd0;width:{{ barW }}"></div></div><span style="font-size:14px;font-weight:500;color:var(--mut)">{{ busyNote }}</span></div>
+  </sc-if>
+  <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="{{ panel }}"><div style="{{ aRow }}"><div style="flex:1 1 300px"><h2 style="{{ h2 }}">{{ doneTitle }}</h2><p style="margin:4px 0 0;font-size:15px;line-height:21px;font-weight:500;color:var(--mut)">{{ doneText }}</p></div><button type="button" onClick="{{ toEdit }}" style="{{ ghost }}">Wróć do edytora</button><button type="button" onClick="{{ share }}" style="{{ mainBtn }}">{{ shareLabel }}</button></div></div>
+  </sc-if>
+
+  <!-- miejsce strony płatności -->
+  <sc-if value="{{ stripe }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:#eef2f7;color:#0f172a;display:grid;place-items:center;padding:20px"><div style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px"><p style="margin:0;font-size:15px;font-weight:500;color:#475569">Tu otwiera się strona płatności Stripe. Makieta jej nie rysuje.</p><h2 style="margin:0;font-size:30px;line-height:36px;font-weight:800">{{ order }}</h2><button type="button" onClick="{{ paid }}" style="height:56px;border-radius:28px;background:#0f766e;color:#fff;text-align:center;font-size:16px">Zapłacone, wróć do animacji</button><button type="button" onClick="{{ cancel }}" style="height:52px;border-radius:26px;border:1px solid #94a3b8;text-align:center;font-size:16px">Zrezygnuj</button></div></div>
+  </sc-if>
+
+  </div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dev": {"editor": null, "default": "pc"}, "mode": {"editor": null, "default": "film"}, "tilt": {"editor": null, "default": false}, "start": {"editor": null, "default": "share"}, "acct": {"editor": "enum", "options": ["guest", "free", "pro"], "default": "guest"}, "light": {"editor": "boolean", "default": false}, "$preview": {"width": 1440, "height": 900}}'>
+const HOME = [[1,[7,34]],[4,[20,26],[24,26],[30,27],[36,27]],[5,[20,43],[24,43],[30,42],[36,42]],[2,[26,11],[34,12],[46,13],[54,14]],[3,[26,57],[30,55],[38,53],[46,53]],[6,[36,36],[42,37],[52,37],[62,37]],[8,[41,20],[48,20],[62,21],[72,19]],[10,[48,34],[56,31],[72,26],[82,23]],[11,[54,58],[64,55],[80,48],[91,43]],[9,[62,33],[72,34],[84,31],[93,34]],[7,[54,9],[68,9],[89,10],[89.5,13]]];
+const AWAY = [[1,[100,34],[100,33],[101,30],[101,34]],[3,[77,13],[79,14],[85,17],[88,18]],[5,[79,27],[81,27],[87,26],[90,28.5]],[4,[79,41],[81,40],[88,36],[95,38.5]],[2,[76,55],[79,53],[84,51],[89,49]],[6,[68,34],[70,29],[79,33],[86,38]],[8,[65,20],[67,17],[78,14],[82,14]],[10,[64,46],[66,43],[75,40],[82,33]],[7,[58,15],[61,24],[70,33],[77,31]],[11,[56,48],[58,46],[66,46],[74,46]],[9,[51,27],[53,26],[58,29],[64,30]]];
+const BALL = [[51,35.5],[71,11],[92,11.5],[96,35]];
+const MOVES = [{pass:[[52.5,34,69,12.5]], run:[[56,9,65.5,9]]},{pass:[], run:[[71,9,86.5,9.5],[75,34,82,32],[66,54.5,77.5,49]]},{pass:[[92,13.5,95,32.5]], run:[[82.5,47,89,43.8]]}];
+const CAPS = ['Wyjście na skrzydło','Rajd do linii','Dośrodkowanie'];
+const HOLD = 500, MOVE = 1500, STEP = 2100;
+const rest = (k) => k ? HOLD + STEP * (k - 1) + MOVE : 0;
+const total = (n) => HOLD + STEP * (n - 1) + 700;
+const ICON = {player:'M12 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7 M5 20a7 7 0 0 1 14 0', ball:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7.5 15.6 10.1 14.2 14.3H9.8L8.4 10.1Z M12 3v4.5M19.9 7.8 15.6 10.1M18.2 18.5 14.2 14.3M5.8 18.5 9.8 14.3M4.1 7.8 8.4 10.1', arrows:'M4 20 20 4M10 4h10v10', zone:'M5.5 5.5h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z', gear:'M12 4.5 18 18H6Z M8.6 13h6.8 M4 20h16', draw:'M4 20h4L20.5 7.5l-4-4L4 16Z M14.5 5.5 18.5 9.5', text:'M5 7V5h14v2M12 5v14M9 19h6', pitch:'M3 5h18v14H3z M12 5v14 M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6'};
+const TOOLS = [['Zawodnik','player'],['Piłka','ball'],['Strzałki','arrows'],['Strefy','zone'],['Sprzęt','gear'],['Rysuj','draw'],['Tekst','text'],['Boisko','pitch']].map(([n, k]) => ({n, d: ICON[k]}));
+const FX = [['Ramiona','M12 8.5a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4M3 9.5q3 5 9 5t9-5M12 14.5V21'],['Widzenie','M2.5 12Q12 0 21.5 12 12 24 2.5 12M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6'],['Kształt','M12 4 20 10 17 19 6 18 4 9Z'],['Obszar','M8 8h8v8H8zM3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4'],['Dymek','M4 4h16v11h-8l-5 5v-5H4z'],['Podpis','M3 5h18v14H3zM6.5 15.5h11']].map(([n, d]) => ({n, d}));
+const NAMES = {1:'Bąk',2:'Lis',3:'Wrona',4:'Sowa',5:'Kos',6:'Dąb',7:'Szpak',8:'Klon',9:'Jeleń',10:'Bóbr',11:'Żuk'};
+const memo = {};
+const f1 = (n) => Math.round(n * 10) / 10;
+
+function camera(w, h, tilt, up, capH) {
+  const H0 = h - capH;
+  if (!tilt) {
+    const s = up ? Math.min(w / 72.4, H0 / 113) : Math.min(w / 113, H0 / 72.4);
+    const ox = w / 2 - (up ? 34 : 52.5) * s, oy = capH + H0 / 2 - (up ? 52.5 : 34) * s;
+    return {m: s, P: (x, y) => up ? [ox + y * s, oy + (105 - x) * s, s] : [ox + x * s, oy + y * s, s]};
+  }
+  const far = up ? 0.62 : 0.72;
+  const Wb = up ? w * 0.93 : Math.min(w * 0.92, H0 * 0.86 / 0.4646), H = up ? Math.min(H0 * 0.88, Wb * 1.3) : Wb * 0.4646;
+  const m = Wb / (up ? 68 : 105), y0 = capH + (H0 - H) / 2 + 2.44 * m * 0.4;
+  return {m, P: (x, y, z) => {
+    const d = up ? 1 - x / 105 : y / 68, k = far / (1 - d * (1 - far)), a = up ? y - 34 : x - 52.5;
+    return [w / 2 + a * m * k, y0 + H * (k - far) / (1 - far) - (z || 0) * m * k, m * k];
+  }};
+}
+function ground(w, h, tilt, up, capH) {
+  const key = [w, h, tilt, up, capH].join();
+  if (memo[key]) return memo[key];
+  const cam = camera(w, h, tilt, up, capH), P = cam.P;
+  const poly = (pts) => {
+    let o = '';
+    pts.forEach((a, i) => {
+      const q = P(a[0], a[1], a[2]); if (!i) { o += `M${f1(q[0])} ${f1(q[1])}`; return; }
+      const b = pts[i - 1], n = tilt ? 5 : 1;
+      for (let j = 1; j <= n; j++) { const r = P(b[0] + (a[0] - b[0]) * j / n, b[1] + (a[1] - b[1]) * j / n, (b[2] || 0) + ((a[2] || 0) - (b[2] || 0)) * j / n); o += `L${f1(r[0])} ${f1(r[1])}`; }
+    });
+    return o;
+  };
+  const rect = (a, b, c, d) => poly([[a, b], [c, b], [c, d], [a, d], [a, b]]) + 'Z';
+  const arc = (x, y, r, a, b) => poly(Array.from({length: 25}, (_, i) => { const t = a + (b - a) * i / 24; return [x + r * Math.cos(t), y + r * Math.sin(t)]; }));
+  let stripes = ''; for (let i = 0; i < 10; i += 2) stripes += rect(i * 10.5, -2, i * 10.5 + 10.5, 70);
+  const th = Math.acos(5.5 / 9.15), TT = Math.PI * 2;
+  const lines = rect(0, 0, 105, 68) + poly([[52.5, 0], [52.5, 68]]) + arc(52.5, 34, 9.15, 0, TT) + rect(0, 13.85, 16.5, 54.15) + rect(88.5, 13.85, 105, 54.15) + rect(0, 24.85, 5.5, 43.15) + rect(99.5, 24.85, 105, 43.15) + arc(11, 34, 9.15, -th, th) + arc(94, 34, 9.15, Math.PI - th, Math.PI + th);
+  let posts = '', nets = '';
+  [[0, -1], [105, 1]].forEach(([x, d]) => {
+    const a = 30.34, b = 37.66, e = x + d * 2.4, z = tilt ? 2.44 : 0;
+    if (tilt) {
+      posts += poly([[x, a, 0], [x, a, z], [x, b, z], [x, b, 0]]);
+      for (let i = 0; i <= 6; i++) { const y = a + (b - a) * i / 6; nets += poly([[x, y, z], [e, y, z * .7], [e, y, 0]]); }
+      for (let i = 1; i < 4; i++) nets += poly([[x, a, z * i / 4], [e, a, z * .7 * i / 4], [e, b, z * .7 * i / 4], [x, b, z * i / 4]]);
+    } else {
+      posts += poly([[x, a], [e, a], [e, b], [x, b]]);
+      for (let i = 1; i < 7; i++) nets += poly([[x, a + (b - a) * i / 7], [e, a + (b - a) * i / 7]]);
+      nets += poly([[x + d * 1.2, a], [x + d * 1.2, b]]);
+    }
+  });
+  return memo[key] = {cam, grass: rect(-2.6, -2, 107.6, 70), stripes, lines, posts, nets, poly};
+}
+const mix = (keys, u) => { const last = keys.length - 1, j = Math.min(last, Math.floor(u)), a = keys[j], b = keys[Math.min(last, j + 1)], q = u - Math.floor(u); return [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]; };
+
+function scene(o) {
+  const {w, h, tilt = true, up = false, u, n = 4, cap = 0, print = false, box = '', names = false} = o;
+  const capH = cap ? Math.round(cap * 2) : 0, g = ground(w, h, tilt, up, capH), {P, m} = g.cam;
+  const men = [];
+  const put = (p, num, c, dark, home, ink) => {
+    const q = P(p[0], p[1]), r = Math.max(3.2, q[2] * (w < 420 ? 2.35 : 1.95)), lift = tilt ? r * 0.5 : 0, x = q[0], y = q[1] - lift;
+    const shape = (Y) => home ? (up ? `M${f1(x)} ${f1(Y - r * .95)}L${f1(x + r * .92)} ${f1(Y + r * .75)}L${f1(x - r * .92)} ${f1(Y + r * .75)}Z` : `M${f1(x + r)} ${f1(Y)}L${f1(x - r * .75)} ${f1(Y - r * .92)}L${f1(x - r * .75)} ${f1(Y + r * .92)}Z`) : `M${f1(x - r * .85)} ${f1(Y)}a${f1(r * .85)} ${f1(r * .85)} 0 1 0 ${f1(r * 1.7)} 0a${f1(r * .85)} ${f1(r * .85)} 0 1 0 ${f1(-r * 1.7)} 0Z`;
+    const face = shape(y), side = tilt ? shape(y + lift * .8) : face, tx = home && !up ? x - r * .2 : x, dy = home && up ? r * .3 : 0;
+    men.push({k: q[1], x: f1(tx), sy: f1(q[1] + r * .62), rx: f1(r * 1.15), ry: f1(r * .5), side, face, c, dark, ink, sw: f1(r * .28), ty: f1(y + dy + r * .34), fs: f1(r * .98), n: r > 6 && num ? String(num) : '', nm: names && home && r > 5 ? NAMES[num] : '', nc: print ? '#0f172a' : '#ffffff', ny: f1(q[1] + r * 1.15 + Math.max(10, r * .9)), nfs: f1(Math.max(10, r * .82))});
+  };
+  HOME.forEach(([k, ...q], i) => put(mix(q, u), k, i ? '#ef4444' : '#facc15', i ? '#991b1b' : '#a16207', true, i ? '#ffffff' : '#1c1917'));
+  AWAY.forEach(([k, ...q], i) => put(mix(q, u), k, i ? '#3b82f6' : '#f97316', i ? '#1d4ed8' : '#c2410c', false, i ? '#ffffff' : '#1c1917'));
+  men.sort((a, b) => a.k - b.k);
+  const b = mix(BALL, u), bq = P(b[0], b[1]), br = Math.max(1.8, bq[2] * .85), hop = tilt ? Math.sin((u % 1) * Math.PI) * bq[2] * 2.2 : 0, by = bq[1] - br - hop;
+  const ball = `M${f1(bq[0] - br)} ${f1(by)}a${f1(br)} ${f1(br)} 0 1 0 ${f1(br * 2)} 0a${f1(br)} ${f1(br)} 0 1 0 ${f1(-br * 2)} 0Z`;
+  men.push({k: 9999, x: f1(bq[0]), sy: f1(bq[1]), rx: f1(br * 1.1), ry: f1(br * .5), side: ball, face: ball, c: '#ffffff', dark: '#0f172a', ink: '#fff', sw: f1(br * .4), ty: 0, fs: 1, n: '', nm: '', nc: '#fff', ny: 0, nfs: 1});
+  const j = Math.min(n - 2, Math.floor(u)), mv = n > 1 && MOVES[Math.max(0, j)];
+  const arrow = ([x1, y1, x2, y2]) => { const a = Math.atan2(y2 - y1, x2 - x1), z = 2.3; return g.poly([[x1, y1], [x2, y2]]) + g.poly([[x2 - z * Math.cos(a - .55), y2 - z * Math.sin(a - .55)], [x2, y2], [x2 - z * Math.cos(a + .55), y2 - z * Math.sin(a + .55)]]); };
+  const ink = print ? '#0f172a' : '#ffffff';
+  return {w, h, vb: `0 0 ${w} ${h}`, grass: g.grass, stripes: g.stripes, lines: g.lines, posts: g.posts, nets: g.nets, gc: print ? '#ffffff' : '#268a37', sc: ink, lc: print ? '#334155' : '#ffffffd9', pc: ink, lw: f1(Math.max(.7, m * .17)), nw: f1(Math.max(.4, m * .07)), pw: f1(Math.max(1, m * .36)), aw: f1(Math.max(1.1, m * .5)), pass_c: print ? '#0f172a' : '#fde047', dash: `${f1(m * 1.3)} ${f1(m * 1.3)}`,
+    run: mv ? mv.run.map(arrow).join('') : '', pass: mv ? mv.pass.map(arrow).join('') : '', men, shade: tilt ? .32 : 0, cx: w / 2, cy: f1(cap * 1.55), cfs: cap || 1, cap: cap && n > 1 ? CAPS[Math.max(0, j)] : '', box: `width:${w}px;height:${h}px;overflow:hidden;flex:none;background:${print ? '#ffffff' : '#1f7530'};${box}`};
+}
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  get(k, d) { return this.state[k] !== undefined ? this.state[k] : d; }
+  dev() { return this.props.dev || 'pc'; }
+  scr() { return this.get('scr', this.props.start || 'share'); }
+  n() { return this.get('moves', this.scr() === 'edit' && !this.props.full && this.state.moves === undefined && (this.props.start || 'share') === 'edit' ? 1 : 4); }
+  mode() { return this.get('mode', this.props.mode || 'film'); }
+  calm() { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); this.gone = true; }
+  kick() {
+    if (this.raf) return;
+    let before, shown = 0;
+    const tick = (now) => {
+      this.raf = 0; if (this.gone) return;
+      const s = this.state, scr = this.scr(), busy = scr === 'save' || scr === 'activate', dt = before === undefined ? 0 : Math.min(60, now - before);
+      if (!s.playing && !busy) return;
+      if (before === undefined || now - shown >= 30) {
+        const d = before === undefined ? 0 : Math.min(80, now - before); before = now; shown = now;
+        const o = {};
+        if (s.playing) {
+          const end = total(this.n()); let ms = this.get('ms', 0) + d;
+          if (s.stopAt != null && ms >= s.stopAt) { ms = s.stopAt; o.playing = false; o.stopAt = null; }
+          else if (ms >= end) { if (scr === 'edit') { ms = rest(this.n() - 1); o.playing = false; o.seen = true; } else ms = 0; }
+          o.ms = ms;
+        }
+        if (busy) { const p = this.get('prog', 0) + d / (scr === 'activate' ? 18 : 34); if (p >= 100) { o.prog = 0; const sh = s.goal === 'share'; o.scr = scr === 'activate' ? (sh && this.mode() === 'link' ? 'post' : 'save') : sh ? 'ready' : 'done'; if (sh) o.live = true; } else o.prog = p; }
+        this.setState(o);
+      }
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+  set(o) { this.setState(o); setTimeout(() => this.kick(), 0); }
+  renderVals() {
+    const dev = this.dev(), pc = dev === 'pc', pad = dev === 'pad', tel = dev === 'tel', W = pc ? 1440 : pad ? 834 : 390, HH = pc ? 900 : pad ? 1194 : 844;
+    const scr = this.scr(), kind = this.get('kind', 'f25'), acct = this.get('acct', this.props.acct || 'guest'), opt = 'A', goal = this.get('goal', 'share'), sharing = goal === 'share', mode = this.mode(), names = !!this.get('names', false), live = !!this.state.live;
+    const light = this.props.light === true || this.props.light === 'true', n = this.n(), ms = this.get('ms', scr === 'edit' ? 0 : 4250), playing = !!this.state.playing;
+    const act = (o) => () => this.set(o), cyc = this.get('cyc', 'm'), team = this.get('plan', 'pro') === 'team';
+    const t = ms - HOLD, j = Math.max(0, Math.floor(t / STEP)), q = t < 0 ? 0 : Math.min(1, (t - j * STEP) / MOVE), u = Math.min(n - 1, j + q * q * (3 - 2 * q));
+    const flat = !!this.get('flat', !(this.props.tilt === true || this.props.tilt === 'true')), fmt = this.get('fmt', pc ? 'h' : 'v'), film = kind === 'f25' || kind === 'f2';
+    const is = (x) => scr === x, edit = is('edit'), proA = is('pro') && opt === 'A', proB = false, proC = false;
+
+    // miejsce na animację nad paskiem
+    const Hp = edit ? (pc ? 92 : pad ? 268 : 142) : is('show') ? (pc ? 98 : pad ? 142 : 214) : is('exp') ? (pc ? 344 : pad ? 312 : 472) : proA ? (pc ? 200 : pad ? 248 : 366) : is('login') ? (pc ? 134 : pad ? 200 : 298) : is('activate') || is('save') ? 146 : is('share') ? (pc ? 238 : pad ? 282 : live ? 372 : 344) : is('page') ? (pc ? 98 : pad ? 196 : 204) : (pc ? 126 : pad ? 134 : 246);
+    const top = edit ? 66 : tel ? 60 : 16, left = edit && pc ? 112 : proC && pc ? 0 : 0;
+    const rw = proC && pc ? W - 480 : W - left - (edit ? 8 : 0), rh = proC && pad ? 530 : HH - top - Hp - (edit ? 0 : 10);
+    const tilt = !edit && (is('show') || is('share') || is('page') || sharing ? (is('pro') || is('stripe') ? true : !flat) : !(kind === 'f2' || kind === 'gif' || kind === 'png' || kind === 'pdf'));
+    const mainCap = edit ? 0 : tel ? 24 : 34, natural = pc ? 'h' : 'v';
+    let m;
+    if (!edit && !is('show') && !is('page') && !sharing && film && fmt !== natural) {
+      const h = fmt === 'v' ? rh - 8 : Math.min(rh - 8, Math.round((rw - 24) * 9 / 16)), w = fmt === 'v' ? Math.round(h * 9 / 16) : Math.round(h * 16 / 9);
+      m = scene({w, h, tilt, up: fmt === 'v', u, n, cap: fmt === 'v' ? 22 : tel ? 16 : 26, box: `position:absolute;left:${Math.round(left + (rw - w) / 2)}px;top:${top + 4 + Math.round((rh - 8 - h) / 2)}px;border-radius:18px;outline:1px solid #ffffff40`});
+    } else m = scene({w: rw, h: rh, tilt, up: edit ? tel : !pc && rh > rw * .8, u, n, cap: mainCap, names, box: `position:absolute;left:${left}px;top:${top}px;background:none`});
+
+    const primary = 'background:#75efd0;color:#092d28', on = `height:44px;padding:0 16px;border-radius:22px;${primary}`, off = 'height:44px;padding:0 14px;border-radius:14px;background:var(--chip)';
+    const mainBtn = `min-height:54px;padding:0 28px;border-radius:27px;font-size:17px;font-weight:700;white-space:nowrap;${primary};${tel ? 'width:100%' : pad && proA ? 'flex:1' : ''}`;
+    const ghost = `min-height:52px;padding:0 24px;border-radius:26px;font-size:16px;white-space:nowrap;background:var(--chip);border:1px solid var(--line);${tel ? 'width:100%' : ''}`;
+    const side = pc ? 130 : 12;
+    const panel = `position:absolute;box-sizing:border-box;${tel ? 'left:0;right:0;bottom:0;border-radius:26px 26px 0 0;padding:18px 16px 20px' : `left:${side}px;right:${side}px;bottom:14px;border-radius:26px;padding:18px 22px`};background:var(--bar);border:1px solid var(--line);box-shadow:0 12px 40px #0006;display:flex;flex-direction:column;gap:${tel ? 14 : 12}px`;
+    const seg = (x, h) => `height:${h || 46}px;padding:0 ${tel ? 14 : 18}px;border-radius:24px;white-space:nowrap;${x ? 'background:var(--fg);color:var(--page)' : ''}`;
+    const has = {guest: 0, free: 1, pro: 2};
+    const go = (a, f) => { const lvl = f ? 1 : flat ? 1 : 2, base = {goal: 'share', kind: f || flat ? 'f2' : 'f25', prog: 0, note2: '', playing: this.calm() ? playing : true}; if (f) base.flat = true; if (has[a] < lvl) return this.set(Object.assign(base, {acct: a, why: 'share', scr: lvl === 2 ? 'pro' : 'login'})); this.set(Object.assign(base, {acct: a, live: true, scr: mode === 'link' ? 'post' : 'save'})); };
+    const sseg = (x) => `height:46px;padding:0 ${tel ? 11 : 16}px;border-radius:24px;white-space:nowrap;${x ? 'background:var(--fg);color:var(--page)' : ''}`;
+    const buy = (plan) => () => this.set({plan, scr: acct === 'guest' ? 'login' : 'stripe', why: 'pro'});
+    const save = (k) => () => { const need = {f25: 2, pdf: 2, f2: 1, gif: 1, png: 0}[k], has = {guest: 0, free: 1, pro: 2}[acct]; this.set({goal: 'save', kind: k, prog: 0, note: '', scr: need <= has ? 'save' : need === 2 ? 'pro' : 'login', why: 'save', playing: this.calm() ? playing : true}); };
+    const tiles = [['f25','Film w 2,5D',acct === 'pro' ? 'Zapis gotowy' : 'Plan Pro'],['f2','Film z góry',acct === 'guest' ? 'Darmowe konto' : 'W Twoim planie'],['gif','GIF',acct === 'guest' ? 'Darmowe konto' : 'W Twoim planie'],['png','Obraz','Bez konta'],['pdf','PDF',acct === 'pro' ? 'W Twoim planie' : 'Plan Pro']].map(([k, name, tag], i) => {
+      const w = pc ? 218 : pad ? 147 : i < 2 ? 175 : 114, h = pc ? 128 : pad ? 96 : i < 2 ? 112 : 74, sel = k === kind;
+      return {name, tag: acct === 'pro' && k === 'f25' ? 'W Twoim planie' : tag, on: sel, pick: act({kind: k}), g: scene({w: w - 4, h, tilt: k === 'f25', u: k === 'png' || k === 'pdf' ? 2 : u, n, print: k === 'pdf'}), tagStyle: `font-size:13px;line-height:17px;font-weight:600;white-space:nowrap;color:${tag === 'Plan Pro' ? 'var(--acc)' : 'var(--mut)'}`,
+        style: `display:flex;flex-direction:column;text-align:left;border-radius:16px;overflow:hidden;background:var(--chip);border:2px solid ${sel ? '#75efd0' : 'transparent'};${tel ? `grid-column:span ${i < 2 ? 3 : 2}` : ''}`};
+    });
+    const price = cyc === 'm' ? ['29 zł','/ mies.'] : ['290 zł','/ rok'];
+    const prices = [['m','29 zł','miesięcznie'],['y','290 zł','rocznie, 2 mies. gratis']].map(([k, big, small]) => ({big, small, on: cyc === k, pick: act({cyc: k}), style: `flex:1 1 auto;min-height:58px;padding:6px 14px;border-radius:16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;background:var(--chip);border:2px solid ${cyc === k ? '#75efd0' : 'transparent'}`}));
+    const what = {f25: 'Film w 2,5D', f2: 'Film z góry', gif: 'GIF', png: 'Obraz', pdf: 'PDF'}[kind];
+    const vars = light ? '--bar:#ffffff;--line:#cbd5e1;--chip:#e9eef5;--fg:#0f172a;--mut:#526077;--acc:#0f766e;--page:#f4f7fb' : '--bar:#0b1425;--line:#ffffff30;--chip:#1b2639;--fg:#f8fafc;--mut:#a9b6c9;--acc:#75efd0;--page:#0d1526';
+    const empty = {w: 1, h: 1, vb: '0 0 1 1', men: [], box: 'display:none'};
+    return {
+      root: `${vars};position:relative;width:${W}px;height:${HH}px;overflow:hidden;background:${edit ? 'var(--page)' : '#1f7530'};color:var(--fg);font:600 15px/1.3 Inter,system-ui,sans-serif;user-select:none`,
+      wake: () => { if (scr === 'pro' && !playing && !this.calm()) this.set({playing: true}); },
+      pc, tel, wide: !tel, edit, show: is('show'), exp: is('exp'), shr: is('share'), ready: is('ready'), post: is('post'), page: is('page'), gone: is('gone'), proA, login: is('login'), busy: is('save') || is('activate'), done: is('done'), stripe: is('stripe'),
+      hasMain: !is('stripe') && !is('post') && !is('gone'), stageTop: is('show'), m,
+      on, off, ghost, mainBtn, panel, h2: `margin:0;font-size:${tel ? 22 : 24}px;line-height:${tel ? 27 : 29}px;font-weight:800;letter-spacing:-0.01em;text-wrap:balance;padding-right:${tel ? 44 : 0}px`,
+      link: 'min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:3px;color:var(--fg);white-space:nowrap',
+      who: acct === 'guest' ? 'Zaloguj' : 'KR', whoStyle: `height:44px;border-radius:22px;background:#1c7d61;color:#fff;${acct === 'guest' ? 'padding:0 14px' : 'width:44px'}`,
+      rail: pc ? 'position:absolute;left:10px;top:70px;width:92px;display:flex;flex-direction:column;gap:6px;padding:6px;box-sizing:border-box;border-radius:22px;background:var(--bar);border:1px solid var(--line)' : 'position:absolute;left:12px;right:12px;bottom:164px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:6px;border-radius:22px;background:var(--bar);border:1px solid var(--line)',
+      tools: TOOLS, fx: FX, grp: 'display:flex;align-items:center;gap:4px;padding:5px;border-radius:20px;background:var(--bar);border:1px solid var(--line)',
+      dock: 'position:absolute;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px',
+      multi: n > 1, canAdd: n < 4 && !this.state.copied, playLabel: playing ? 'Pauza' : 'Odtwórz', playIcon: playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M6 3l15 9-15 9z',
+      steps: Array.from({length: n}, (_, i) => ({n: i + 1, label: 'Ruch ' + (i + 1), pick: act({ms: rest(i), playing: false, stopAt: null}), style: `width:48px;height:54px;border-radius:15px;font-size:16px;${Math.round(u) === i ? 'background:var(--fg);color:var(--page)' : ''}`})),
+      addStep: act({moves: Math.min(4, n + 1), ms: rest(n - 1) || HOLD, stopAt: rest(n), playing: true}),
+      playEdit: () => this.set(playing ? {playing: false, stopAt: null} : {ms: 0, playing: true, stopAt: null}),
+      hint: !!this.state.copied || (!playing && (n === 1 || !!this.state.seen)), hintText: this.state.copied ? 'To Twoja kopia. Przesuń zawodnika' : n === 1 ? 'Dodaj ruch, a zrobi się animacja' : 'Zobacz to w 2,5D', hintRun: this.state.copied ? act({copied: false}) : n === 1 ? act({moves: 2, ms: HOLD, stopAt: rest(1), playing: true}) : act({scr: 'show', flat: false, ms: 0, playing: true}),
+      hintStyle: `white-space:nowrap;height:48px;padding:0 24px;border-radius:24px;font-size:16px;box-shadow:0 8px 24px #0006;${n === 1 ? 'background:var(--bar);border:1px solid var(--acc);color:var(--acc)' : primary}${pad ? ';position:absolute;bottom:260px' : ''}`,
+      open25: act({scr: 'show', flat: false, ms: 0, moves: Math.max(2, n), playing: true, stopAt: null}),
+      openShare: act({scr: 'share', goal: 'share', flat: edit ? true : flat, moves: Math.max(2, n), copied: false, stopAt: null, playing: this.calm() ? playing : true}), openExport: act({scr: 'exp', goal: 'save', copied: false, from: scr, kind: is('show') && flat ? 'f2' : 'f25', moves: Math.max(2, n), stopAt: null, playing: this.calm() ? playing : true}), closeExport: act({scr: this.get('from', 'edit') === 'show' ? 'show' : 'edit', playing: false}),
+      toEdit: act({scr: 'edit', playing: false, seen: false, ms: rest(n - 1), moves: n}), backShow: act({scr: 'show', goal: 'share', note: ''}),
+      note: this.get('txt', 'Atak skrzydłem i dośrodkowanie'), onNote: (e) => this.set({txt: e.target.value}), sGap: tel ? '10px 8px' : '12px 14px',
+      noteBox: `flex:${pc ? '1 1 300px' : '1 1 100%'};min-width:0;height:54px;box-sizing:border-box;border-radius:18px;border:1px solid var(--line);background:var(--chip);padding:0 16px;font-size:16px;font-weight:500`,
+      segBox: `display:flex;gap:2px;padding:4px;border-radius:28px;background:var(--chip);${tel ? 'flex:1 1 auto;justify-content:space-between;font-size:14px' : ''}`,
+      isFilmM: mode === 'film', isLinkM: mode === 'link', setFilmM: act({mode: 'film'}), setLinkM: act({mode: 'link'}), segF: sseg(mode === 'film'), segL: sseg(mode === 'link'), segS1: sseg(flat), segS2: sseg(!flat), proTag: acct === 'pro' || tel ? '' : ' w Pro',
+      names, flipNames: act({names: !names}), swBox: `width:46px;height:28px;box-sizing:border-box;padding:4px;border-radius:14px;display:flex;justify-content:${names ? 'flex-end;background:#0f766e' : 'flex-start;background:#64748b'}`,
+      live, linkText: live ? (tel ? 'Link działa.' : 'Link działa: tmcstudio.app/a/k7qm2x') : this.state.wasLive ? 'Link jest wyłączony. Nikt go już nie otworzy.' : tel ? 'Kto ma link, obejrzy i otworzy kopię.' : 'Kto ma link, obejrzy animację i otworzy własną kopię.',
+      whoSees: `flex:1 1 ${tel ? '100%' : '200px'};display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;min-height:${tel ? 20 : 44}px;font-size:14px;line-height:19px;font-weight:500;color:var(--mut)`,
+      turnOff: act({live: false, wasLive: true, copiedLink: false}), copyLink: () => has[acct] < (flat ? 1 : 2) ? go(acct) : this.set({live: true, copiedLink: true}), copyLabel: this.state.copiedLink ? 'Skopiowano' : 'Kopiuj link', copyTel: 'min-height:48px;margin-left:auto;padding:0 6px;text-decoration:underline;text-underline-offset:3px',
+      doShare: () => go(acct), flatFree: sharing ? 'Udostępnij z góry za darmo' : 'Zapisz z góry za darmo', loginText: sharing ? 'Dzięki kontu w każdej chwili wyłączysz link.' : 'Animacja zostaje na miejscu. Po zalogowaniu wracasz tutaj.',
+      aRow0: `display:flex;align-items:center;gap:${tel ? 12 : 16}px;flex-wrap:wrap`, readyTitle: pc ? 'Film jest w pobranych' : 'Film gotowy', readyText: pc ? 'Przeciągnij go do posta. Opis i link już tam będą.' : 'Wybierz X w następnym oknie. Opis i link są skopiowane, w razie czego wklej.', readyBtn: pc ? 'Otwórz X' : 'Wybierz aplikację', toPost: act({scr: 'post'}),
+      postBox: `width:${pc ? 600 : pad ? 600 : 358}px;box-sizing:border-box;padding:16px;border-radius:20px;background:#ffffff;border:1px solid #cbd5e1;display:flex;flex-direction:column;gap:10px`, gx: is('post') ? scene({w: pc || pad ? 566 : 324, h: mode === 'link' ? (tel ? 170 : 296) : tel ? 400 : pad ? 640 : 318, tilt: !flat, up: mode === 'film' && !pc, u: mode === 'link' ? 1.6 : u, n, cap: mode === 'link' ? 0 : tel ? 18 : 22, names}) : empty,
+      markUrl: tel ? '' : 'tmcstudio.app', mediaLabel: mode === 'link' ? 'Otwórz stronę animacji' : playing ? 'Zatrzymaj film' : 'Odtwórz film', mediaGo: mode === 'link' ? act({scr: 'page', ms: 0, playing: true}) : act({playing: !playing}), toPage: act({scr: 'page', ms: 0, playing: !this.calm()}), backShare: act({scr: 'share', live: true}),
+      pageText: pc ? 'order:1;flex:none' : 'flex:1 1 100%;padding:4px 4px 0', pSeek: pc ? 'order:2;flex:1' : 'flex-basis:100%', copyBtn: `height:54px;padding:0 26px;border-radius:27px;font-size:17px;font-weight:700;white-space:nowrap;${primary};${pc ? 'order:3' : 'flex:1'}`,
+      openCopy: act({scr: 'edit', copied: true, acct: 'guest', live: false, playing: false, moves: 4, ms: 0}), fresh: act({scr: 'edit', moves: 1, ms: 0, acct: 'guest', playing: false}),
+      bar: `position:absolute;box-sizing:border-box;${pc ? 'left:130px;right:130px;bottom:16px;border-radius:36px;padding:9px 12px' : 'left:12px;right:12px;bottom:14px;border-radius:28px;padding:8px 12px 12px;flex-wrap:wrap;justify-content:center'};background:var(--bar);border:1px solid var(--line);display:flex;align-items:center;gap:${tel ? 8 : 14}px`,
+      seekRow: pc ? 'order:2;flex:1;position:relative' : 'flex-basis:100%;position:relative', seekId: 'seek-' + dev, seek: Math.round(ms / total(n) * 1000), onSeek: (e) => this.set({ms: Number(e.target.value) / 1000 * total(n), playing: false}),
+      toggle: act({playing: !playing, stopAt: null}), playBtn: `height:54px;min-width:${tel ? 88 : 120}px;padding:0 ${tel ? 12 : 22}px;border-radius:27px;background:var(--chip)`,
+      flat, tilted: !flat, setFlat: act({flat: true}), setTilt: act({flat: false}), segFlat: seg(flat), segTilt: seg(!flat), saveBtn: `height:54px;padding:0 ${tel ? 14 : 22}px;border-radius:27px;font-size:16px;background:var(--chip);white-space:nowrap;${pc ? 'order:3' : tel ? 'flex:1' : 'margin-left:auto'}`, shareBtn: `height:54px;padding:0 ${tel ? 14 : 24}px;border-radius:27px;font-size:16px;white-space:nowrap;${primary};${pc ? 'order:4' : tel ? 'flex:1' : ''}`,
+      tileCols: tel ? 'repeat(6,minmax(0,1fr))' : 'repeat(5,minmax(0,1fr))', tiles, isFilm: film, expFoot: `display:flex;align-items:center;gap:10px;${tel ? 'flex-wrap:wrap' : ''}`, fmtBox: tel ? 'width:100%' : '',
+      fmts: [['h','Poziomo'],['v','Pionowo']].map(([k, name]) => ({n: name, on: fmt === k, pick: act({fmt: k}), ico: `display:inline-block;border:2px solid currentColor;border-radius:3px;${k === 'h' ? 'width:22px;height:12px' : 'width:11px;height:20px'}`, style: `height:50px;padding:0 18px;${tel ? 'flex:1;' : ''}border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--chip);border:2px solid ${fmt === k ? '#75efd0' : 'transparent'}`})),
+      save: save(kind), saveLabel: 'Zapisz ' + {f25: 'film w 2,5D', f2: 'film z góry', gif: 'GIF', png: 'obraz', pdf: 'PDF'}[kind], saveFlat: sharing ? () => go(acct, true) : save('f2'),
+      aRow: `display:flex;align-items:center;gap:${tel ? 12 : 16}px;flex-wrap:wrap;${pc ? 'padding-right:44px' : ''}`, aFlex: pad ? '1 1 100%' : '1 1 300px', aPad: pad ? '44px' : '0px', priceBox: tel ? 'width:100%' : pad && !proB ? 'flex:0 0 auto' : '',
+      offerTitle: this.state.note === 'cancel' ? 'Płatność przerwana, animacja czeka' : sharing ? 'Pokaż to w 2,5D' : kind === 'pdf' ? 'PDF zapiszesz w planie Pro' : 'Zapisz ten film w 2,5D', offerText: sharing ? 'Pro udostępnia i zapisuje animacje w 2,5D. Do tego PDF, projekty i kroki bez limitu.' : 'Pro zapisuje filmy i obrazy w 2,5D oraz PDF. Projekty i kroki bez limitu.', prices, buy: buy('pro'),
+      loginTitle: this.state.why === 'share' ? 'Załóż darmowe konto, żeby udostępnić' : this.state.why === 'save' ? 'Załóż darmowe konto, żeby zapisać' : 'Najpierw konto, potem płatność', mailBox: tel ? 'width:100%' : pad ? 'flex:1' : '',
+      logged: () => this.state.why === 'share' ? go('free') : this.set({acct: 'free', scr: this.state.why === 'save' ? 'save' : 'stripe', prog: 0}),
+      order: `TMC Studio Pro, ${price.join(' ')}`, paid: act({acct: 'pro', scr: 'activate', prog: 0, bought: true}), cancel: act({scr: 'pro', note: 'cancel'}),
+      busyText: is('activate') ? `Płatność przyjęta, włączam ${team ? 'Team' : 'Pro'}` : sharing ? 'Przygotowuję film' : `Zapisuję: ${what}`, pct: is('activate') ? '' : Math.floor(this.get('prog', 0)) + '%', barW: this.get('prog', 0).toFixed(1) + '%', busyNote: is('activate') ? 'Zwykle trwa to kilka sekund. ' + (sharing ? 'Potem udostępnisz animację.' : 'Potem film zapisze się sam.') : 'Zostań na tym ekranie, aż zapis się skończy.',
+      doneTitle: this.state.shared ? 'Tu otwiera się okno udostępniania' : `${what}: gotowe`, doneText: this.state.bought ? `${team ? 'Team' : 'Pro'} jest włączone. PDF i projekty bez limitu też już działają.` : 'Plik jest zapisany na tym urządzeniu.', share: act({scr: 'share', goal: 'share', flat: kind !== 'f25'}), shareLabel: 'Udostępnij',
+    };
+  }
+}
+
+</script>
+</body>
+</html>

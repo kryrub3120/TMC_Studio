@@ -77,6 +77,8 @@ export const EquipmentNode: React.FC<EquipmentNodeProps> = ({
   const ShapeComponent = EQUIPMENT_RENDERERS[equipmentType];
 
   const handleClick = (e: any) => {
+    // A right click only opens the wheel; it must not narrow a chosen group to one.
+    if (e.evt?.button === 2) return;
     const addToSelection = !!(e.evt?.shiftKey || e.evt?.metaKey || e.evt?.ctrlKey);
     onSelect(id, addToSelection);
   };

@@ -19,10 +19,6 @@ export interface GroupsSlice {
   // Actions
   createGroup: () => void;
   ungroupSelection: () => void;
-  selectGroup: (groupId: string) => void;
-  toggleGroupLock: (groupId: string) => void;
-  toggleGroupVisibility: (groupId: string) => void;
-  renameGroup: (groupId: string, name: string) => void;
   
   // Computed
   getGroups: () => Group[];
@@ -67,41 +63,6 @@ export const createGroupsSlice: StateCreator<
     
     set((state) => ({
       groups: state.groups.filter((g) => !groupsToRemove.includes(g)),
-    }));
-    get().pushHistory();
-  },
-  
-  selectGroup: (groupId) => {
-    const { groups } = get();
-    const group = groups.find((g) => g.id === groupId);
-    if (!group) return;
-    
-    set({ selectedIds: [...group.memberIds] });
-  },
-  
-  toggleGroupLock: (groupId) => {
-    set((state) => ({
-      groups: state.groups.map((g) =>
-        g.id === groupId ? { ...g, locked: !g.locked } : g
-      ),
-    }));
-    get().pushHistory();
-  },
-  
-  toggleGroupVisibility: (groupId) => {
-    set((state) => ({
-      groups: state.groups.map((g) =>
-        g.id === groupId ? { ...g, visible: !g.visible } : g
-      ),
-    }));
-    get().pushHistory();
-  },
-  
-  renameGroup: (groupId, name) => {
-    set((state) => ({
-      groups: state.groups.map((g) =>
-        g.id === groupId ? { ...g, name } : g
-      ),
     }));
     get().pushHistory();
   },

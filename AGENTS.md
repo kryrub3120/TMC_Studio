@@ -3,6 +3,11 @@
 Ten plik czyta każdy agent pracujący w tym repo: Codex, Gemini, agenci w VS Code (Copilot, OpenRouter, Cline), Claude.
 Język roboczy: polski. Właściciel: Krystian (`kryrub3120`).
 
+## Przejęcie koordynacji i notatki
+
+Na hasło **„przejmuj koordynację”** zacznij od [`docs/HANDOFF.md`](docs/HANDOFF.md).
+Każdy wątek po większym kroku dopisuje w opisie swojego PR sekcję **„Stan i następny krok”** (2–4 zdania).
+
 ## 0. Wartości produktu (obowiązują przy każdym projekcie i PR)
 
 1. **Boisko jest najważniejsze.** Zawsze wyeksponowane; panel, pasek ani menu nie może go zasłaniać ani niepotrzebnie zmniejszać.

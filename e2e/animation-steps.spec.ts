@@ -140,7 +140,7 @@ test.describe('Animation steps', () => {
     await page.keyboard.press('ArrowLeft');
     await expectStep(page, 0, 1);
 
-    await page.getByTitle(/Odtwórz/).click();
+    await page.locator('[data-tip^="Odtwórz"]').click();
     const viewport = boardViewport(page);
     await expect(viewport).toHaveAttribute('data-playing', 'true');
     await expect(viewport).toHaveAttribute('data-step-index', '1');
