@@ -24,6 +24,8 @@ test('rail PDF export works from exercise and again from the plan', async ({ pag
   await page.getByTestId('rail-exercise').click();
   const exercise = page.getByTestId('rail-form-exercise');
   await expect(exercise).toBeVisible();
+  await page.getByTestId('coaching-more').click();
+  await exercise.getByRole('button', { name: '+ Cel' }).click();
   await exercise.locator('textarea').first().fill('Pressing po stronie prawej');
   await grab('exercise.pdf');
 

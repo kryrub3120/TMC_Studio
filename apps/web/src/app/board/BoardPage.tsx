@@ -330,12 +330,17 @@ export function BoardPage(props: BoardPageProps) {
   const [benchTarget, setBenchTarget] = useState<HTMLDivElement | null>(null);
   const [squadTarget, setSquadTarget] = useState<HTMLDivElement | null>(null);
   const layers = rail && panel === 'layers';
+  // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
+  const coachingKind = panel === 'exercise' || panel === 'session' ? panel : null;
+  const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
   const selectPanel = (next: BoardPanel) => {
     if (next === 'library') {
       onOpenProjectsDrawer('all');
       return;
     }
-    setExpanded(next === 'session');
+    setExpanded(false);
+    // One bar under the pitch at a time.
+    if (next === 'exercise' || next === 'session') onCloseProjectsDrawer();
     setPanel(next === panel ? null : next);
   };
   const draw = (tool: ActiveTool) => {
@@ -351,7 +356,7 @@ export function BoardPage(props: BoardPageProps) {
     activeBoardId,
   };
   // Keep the pitch usable beside a wide panel. The inspector handle swaps panels.
-  const compactInspector = rail && panel !== null && !layers && !hasCoarsePointer();
+  const compactInspector = rail && panel !== null && !coachingKind && !layers && !hasCoarsePointer();
   const inspector = (
     <RightInspector
       embedded={layers}
@@ -511,7 +516,7 @@ export function BoardPage(props: BoardPageProps) {
       >
         {rail && !focusMode && <>
           <BoardRail benchRef={setBenchTarget} active={panel} onSelect={selectPanel} />
-          {panel && (
+          {panel && !coachingKind && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
               <div className="flex items-center border-b border-border pl-4 pr-1">
@@ -537,10 +542,6 @@ export function BoardPage(props: BoardPageProps) {
                 {panel === 'pitch' && <RailPitch pitchSettings={state.pitchSettings}
                   onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
                   onRotatePitch={rotatePitch} onTogglePrintMode={state.togglePrintMode} isPrintMode={state.isPrintMode} />}
-                {(panel === 'exercise' || panel === 'session') && props.coaching && (
-                  <RailCoaching key={panel} {...props.coaching} kind={panel}
-                    onBrowse={() => onOpenProjectsDrawer(panel)} onPlan={() => selectPanel('session')} />
-                )}
                 {panel === 'add' && (
                   <BoardTools {...tools} onAddText={state.addTextAtCursor}
                     onSelectArrowTool={type => draw(type === 'pass' ? 'arrow-pass' : type === 'run' ? 'arrow-run' : type === 'shoot' ? 'arrow-shoot' : 'arrow-dribble')}
@@ -701,7 +702,7 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {/* Zoom Widget */}
-          {!focusMode && !zoomInBar && <ZoomWidget {...zoomProps} />}
+          {!focusMode && (!zoomInBar || coachingBar) && <ZoomWidget {...zoomProps} />}
 
           {/* Edit overlays (text + player number) */}
           <BoardEditOverlays
@@ -774,7 +775,7 @@ export function BoardPage(props: BoardPageProps) {
 
       {!focusMode && <>
       {/* Expanded bench stays above playback controls. The desktop rail hosts collapsed actions. */}
-      <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
+      {(!coachingBar || !state.squadVisible) && <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
         <SquadBench
           collapsedTarget={rail ? benchTarget : null}
           squad={state.squad}
@@ -792,8 +793,13 @@ export function BoardPage(props: BoardPageProps) {
           onApplyLineupPreset={(slot) => useBoardStore.getState().applyLineupPreset(slot)}
           onEditLineupPreset={(slot) => { props.onEditLineupPreset(slot, 'bench'); }}
         />
-      </div>
-      <SmartBottomBar
+      </div>}
+      {coachingBar && props.coaching && (
+        <RailCoaching key={coachingBar} {...props.coaching} kind={coachingBar} onClose={() => setPanel(null)}
+          onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => selectPanel('session')}
+          onLimit={() => onOpenPricingModal()} />
+      )}
+      {!coachingBar && <SmartBottomBar
         desktopRail={rail && !hasCoarsePointer()}
         elementCount={state.elements.length}
         canUndo={state.canUndo}
@@ -834,7 +840,7 @@ export function BoardPage(props: BoardPageProps) {
         trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<RotatePitchButton /><ZoomWidget {...zoomProps} inline /></> : undefined}
         version={appVersion}
         onNavigate={onNavigateFooter}
-      />
+      />}
 
       </>}
       {/* Command Palette */}
