@@ -170,11 +170,6 @@ export function BoardPage(props: BoardPageProps) {
     : null;
   // The strip takes the place of the bottom bar, so the pitch keeps its size.
   const shortcutsOpen = state.cheatSheetVisible;
-  // The library is not one of the strips yet, so it gives way to the list here.
-  useEffect(() => {
-    if (shortcutsOpen) onCloseProjectsDrawer();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shortcutsOpen]);
   // Beside the steps the zoom does not cover the pitch. A narrow or upright screen has
   // no room there, but it has some under the pitch.
   const zoomInBar = (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !state.bottomBarCollapsed;
