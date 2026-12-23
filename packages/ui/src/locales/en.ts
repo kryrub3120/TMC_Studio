@@ -1700,7 +1700,6 @@ export const en = {
       resizedUp: 'Resized +10%',
       resizedDown: 'Resized -10%',
       resizedTo: 'Resized to {{percent}}%',
-      layerControlSoon: 'Layer control coming soon',
       playerAdded: 'Player added',
       ballAdded: 'Ball added',
       arrowAdded: 'Arrow added',

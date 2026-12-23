@@ -61,6 +61,7 @@ import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { applyElementDrag, runToFormation } from './elementDrag';
 import { withCurrentStepElements } from './documentSlice';
 import { copyBeside } from './copyBeside';
+import { reorderElements, type ReorderDirection } from './reorderElements';
 import { changeVision, forgetVision, showsVision, withVisionLikeOthers, type VisionScope } from './stepVision';
 import { track, EVENTS } from '../../lib/analytics';
 
@@ -237,6 +238,7 @@ export interface ElementsSlice {
   // Batch operations on selected
   deleteSelected: () => void;
   duplicateSelected: () => void;
+  reorderSelected: (direction: ReorderDirection) => void;
   updateSelectedElement: (updates: Partial<PlayerElement>) => void;
   /** Batch-apply updates to ALL selected player elements (multi-select editing). */
   updateSelectedElements: (updates: Partial<PlayerElement>) => void;
@@ -894,6 +896,15 @@ export const createElementsSlice: StateCreator<
     get().pushHistory();
   },
   
+  reorderSelected: (direction) => {
+    const { selectedIds, elements, isElementLocked } = get();
+    const ids = new Set(selectedIds.filter((id) => !isElementLocked(id)));
+    const reordered = reorderElements(elements, ids, direction);
+    if (reordered === elements) return;
+    set({ elements: reordered });
+    get().pushHistory();
+  },
+
   updateSelectedElement: (updates) => {
     const { selectedIds, elements } = get();
     if (selectedIds.length !== 1) return;
