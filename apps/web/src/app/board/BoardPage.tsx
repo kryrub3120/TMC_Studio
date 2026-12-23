@@ -7,6 +7,7 @@ import { RailPitch } from './RailPitch';
 import { RailCoaching } from '../coaching/RailCoaching';
 import { BoardRail, type BoardPanel } from './BoardRail';
 import { useUIStore, type ActiveTool } from '../../store/useUIStore';
+import { SquadStrip } from './SquadStrip';
 import { boardCanvas } from '../../utils/exportUtils';
 import { selectPitchBoard } from './selectPitchBoard';
 import { useRef, useEffect, useState } from 'react';
@@ -335,13 +336,27 @@ export function BoardPage(props: BoardPageProps) {
   const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [benchTarget, setBenchTarget] = useState<HTMLDivElement | null>(null);
-  const [squadTarget, setSquadTarget] = useState<HTMLDivElement | null>(null);
+  const bottomStrip = useUIStore((s) => s.bottomStrip);
+  const setBottomStrip = useUIStore((s) => s.setBottomStrip);
+  const squadStrip = bottomStrip === 'squad' || bottomStrip === 'forms' ? bottomStrip : null;
+  // The rail opens it; where there is no rail, the bench stays as it was.
+  const stripShown = rail && !focusMode && squadStrip !== null;
   const layers = rail && panel === 'layers';
   const selectPanel = (next: BoardPanel) => {
     if (next === 'library') {
+      setBottomStrip(null);
       onOpenProjectsDrawer('all');
       return;
     }
+    // One strip at the bottom at a time, and the side panel stays as it was.
+    if (next === 'squad' || next === 'formations') {
+      const strip = next === 'squad' ? 'squad' : 'forms';
+      onCloseProjectsDrawer();
+      if (panel === 'exercise' || panel === 'session') setPanel(null);
+      setBottomStrip(bottomStrip === strip ? null : strip);
+      return;
+    }
+    if (next === 'exercise' || next === 'session') setBottomStrip(null);
     setExpanded(next === 'session');
     setPanel(next === panel ? null : next);
   };
@@ -519,7 +534,7 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {rail && !focusMode && <>
-          <BoardRail benchRef={setBenchTarget} active={panel} onSelect={selectPanel} />
+          <BoardRail benchRef={setBenchTarget} active={panel} strip={squadStrip === 'forms' ? 'formations' : squadStrip} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
@@ -534,7 +549,6 @@ export function BoardPage(props: BoardPageProps) {
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
                 {layers && inspector}
-                {panel === 'squad' && <div ref={setSquadTarget} />}
                 {panel === 'add' && <div className="flex flex-wrap gap-2 p-3 pb-0">
                   {(['drawing', 'highlighter'] as const).map(tool => (
                     <button type="button" key={tool} data-testid={`rail-${tool}`} onClick={() => draw(tool)}
@@ -563,7 +577,6 @@ export function BoardPage(props: BoardPageProps) {
       <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative">
           <BoardCanvasSection
             switchInHeader={rail}
-            squadTarget={rail && panel === 'squad' ? squadTarget : null}
             coachPro={state.authIsPro}
             onManageSquad={() => onOpenSettingsModal('squad')}
             stageRef={state.stageRef}
@@ -781,7 +794,9 @@ export function BoardPage(props: BoardPageProps) {
         {!focusMode && (!rail || (!layers && state.selectedIds.length > 0)) && inspector}
       </div>
 
-      {!focusMode && <>
+      {!focusMode && <div className="relative shrink-0" data-testid="board-bottom">
+      {/* The strip lies on the hidden bar, so the board keeps its size. */}
+      <div className={stripShown ? 'invisible' : 'contents'}>
       {/* Expanded bench stays above playback controls. The desktop rail hosts collapsed actions. */}
       <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
         <SquadBench
@@ -846,7 +861,9 @@ export function BoardPage(props: BoardPageProps) {
         onNavigate={onNavigateFooter}
       />
 
-      </>}
+      </div>
+      {stripShown && <SquadStrip pro={state.authIsPro} />}
+      </div>}
       {/* Command Palette */}
       <CommandPaletteModal
         isOpen={state.commandPaletteOpen}
