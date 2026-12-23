@@ -101,6 +101,19 @@ test('a change made just before picking another project is saved', async ({ page
   expect(rows.find((row) => row.id === 'p-press')!.document.steps[0].elements.map((element) => element.type)).toContain('ball');
 });
 
+test('duplicating another project saves the open board first', async ({ page }) => {
+  await start(page);
+  const strip = page.getByTestId('library-strip');
+  await strip.getByText('Pressing wysoki').click();
+  await expect(strip.locator('[aria-current="true"]')).toContainText('Pressing wysoki');
+  await page.keyboard.press('b');
+  await strip.getByRole('button', { name: 'Akcje projektu Rozgrzewka' }).click();
+  await page.getByTestId('library-wheel').getByRole('menuitem', { name: 'Powiel' }).click();
+  await expect.poll(async () => (await stored(page)).length).toBe(3);
+  const press = (await stored(page)).find((row) => row.id === 'p-press')! as unknown as { document: { steps: Array<{ elements: Array<{ type: string }> }> } };
+  expect(press.document.steps[0].elements.map((element) => element.type)).toContain('ball');
+});
+
 test('a long press opens the radial menu without opening the project', async ({ page }) => {
   await start(page);
   const card = page.getByTestId('library-card').filter({ hasText: 'Rozgrzewka' });
