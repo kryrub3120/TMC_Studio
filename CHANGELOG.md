@@ -7,9 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.22.0.
+Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.21.0.
 
 ### Added
+- **TMC Studio, tablica na komputerze** — boczne menu z narzędziami, składem i warstwami, edycja ćwiczenia i konspektu obok boiska, pobieranie PDF, numerowane kroki oraz Focus z paskami sterowania jak na tablecie. Po odświeżeniu wraca ostatni tryb. Na laptopie sterowanie pokazem pozostaje poza boiskiem. Przejście do 2,5D i powrót zachowują zaznaczenie i krok.
 - **Publikowanie z TMC Admin (wewnętrzny)** — przycisk „Opublikuj” wysyła ćwiczenie prosto na Rondopedię, Throwinpedię lub Defensopedię i sam odświeża stronę; „Zdejmij ze strony” je ukrywa. Zastępuje eksport CSV i JSON. Panel wdraża się sam po scaleniu.
 - **Defensopedia, trzecia biblioteka (defensopedia.com)** — ćwiczenia obronne w 10 działach, od rzutu od bramki rywala do roli bramkarza: strona `apps/defenso` po angielsku, polsku i hiszpańsku, plany treningu, druk A4, blog i 10 przykładów. Rondopedia, Throwinpedia, sklep i TMC Studio prowadzą do niej z menu, konta i logowania.
 - **Defensopedia Premium i kolekcje** — cennik 19 zł / 190 zł, kolekcje ćwiczeń obronnych i zapis na e-book; zakup osobno pokazuje „Wkrótce”, a dostęp daje na razie Pass.
@@ -52,14 +53,6 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **Testy** — `@tmc/core` (kroki, kolory), pomocniki planu treningu, parsery arkusza, zgodność tekstów EN/PL/ES na stronach, punkt odniesienia identyfikacji i importu gościa, import w ścieżce ze spacją (#113, #127, #156, #178, #179, #181).
 - **CI i zależności** — audyt bezpieczeństwa, testy funkcji i kontrola tłumaczeń w CI, Dependabot; duże skoki wersji odłożone na po starcie (C9) (#23, #114).
 - **Dokumentacja i agenci** — plan i raport identyfikacji, osobny cykl wersji stron treści, WORKFLOWS, zdalne uruchamianie Codexa i DeepSeeka, kolejka agentów C10 (#125, #126, #133, #135, #136, #148, #185, #193).
-
-## [0.22.0] - 2026-12-23
-
-### Added
-- **TMC Studio, tablica na komputerze** — boczne menu z narzędziami, składem i warstwami, edycja ćwiczenia i konspektu obok boiska, pobieranie PDF, numerowane kroki oraz Focus z paskami sterowania jak na tablecie. Po odświeżeniu wraca ostatni tryb. Na laptopie sterowanie pokazem pozostaje poza boiskiem. Przejście do 2,5D i powrót zachowują zaznaczenie i krok.
-
-### Changed
-- **Rysowanie otwiera Focus** — wybór strzałki, strefy, pisaka lub zakreślacza (z menu albo skrótem) na komputerze i tablecie otwiera Focus z gotowym narzędziem. Wejście w Focus zatrzymuje odtwarzanie, a wyjście odkłada narzędzie. Telefon bez zmian.
 
 ## [0.21.0] - 2026-12-22
 

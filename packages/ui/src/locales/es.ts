@@ -279,14 +279,6 @@ export const es: Dictionary = {
     }
 },
   changelog: { title: 'Novedades', description: 'Una historia clara de cómo mejoramos TMC Studio junto con la comunidad de entrenadores.', current: 'Versión actual del producto: {{version}}', latest: 'Última', sections: { new: 'Novedades', improved: 'Mejoras', fixed: 'Corregido' }, releases: {
-    v022: {
-      title: 'Herramientas al lado de la pantalla',
-      summary: 'En el ordenador y en la tableta en horizontal, la plantilla, el ejercicio y el plan de sesión están junto al campo, y para dibujar tienes toda la pantalla en Focus.',
-      menu: 'Un menú lateral: biblioteca, añadir, plantilla, ejercicio, plan de sesión, campo y capas.',
-      coaching: 'Rellena el ejercicio o el plan de sesión junto al campo y descarga el PDF.',
-      focus: 'Focus en el ordenador tiene las mismas barras que en el iPad, y al recargar vuelve el último modo.',
-      draw: 'Al elegir una flecha, una zona, el lápiz o el marcador se abre Focus con la herramienta lista, también con el teclado.',
-    },
     v021: {
       title: 'Flechas con relieve en 2,5D',
       summary: 'Las flechas de la vista 2,5D ahora son gruesas y fáciles de leer, como los jugadores y el material.',
