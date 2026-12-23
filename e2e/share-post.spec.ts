@@ -62,3 +62,31 @@ test('a guest is asked for an account, on a phone from the bottom bar', async ({
   await page.getByTestId('share-prepare').click();
   await expect(page.getByTestId('show-sheet')).toContainText('Załóż darmowe konto, żeby udostępnić');
 });
+
+test.describe('tablet', () => {
+  test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true });
+
+  test('shares from the Focus bar', async ({ page }) => {
+    await useCloudUser(page, 'dev-e2e-share-ipad', 'free');
+    await openBoard(page);
+    await page.getByTestId('touch-enter-focus').click();
+    await page.getByTestId('focus-share').click();
+    await expect(page.getByTestId('show-sheet')).toHaveAttribute('data-sheet', 'share');
+  });
+});
+
+test('a player name stays out of the post unless asked for', async ({ page }) => {
+  await useCloudUser(page, 'dev-e2e-share-names', 'free');
+  await board(page);
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.getByRole('textbox', { name: 'Etykieta zawodnika' }).fill('Kowalski');
+  await page.getByRole('switch', { name: /Pokaż etykietę/ }).or(page.getByRole('checkbox', { name: /Pokaż etykietę/ })).first().click();
+  await page.getByTestId('topbar-share').click();
+  await expect(page.getByTestId('share-names')).not.toBeChecked();
+  await expect(page.getByTestId('show')).toHaveAttribute('data-state', 'paused');
+  const canvas = page.getByTestId('show-canvas');
+  const without = await canvas.screenshot({ path: 'test-results/names-hidden.png' });
+  await page.getByTestId('share-names').check();
+  // The preview is what will be posted, so it changes with the box.
+  await expect.poll(async () => (await canvas.screenshot({ path: 'test-results/names-shown.png' })).equals(without)).toBe(false);
+});

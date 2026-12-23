@@ -16,6 +16,7 @@ type Props = PitchPanelProps & Required<Pick<PitchPanelProps, 'onSelectBoard'>> 
   onNewAnimation?: () => void;
   onRename: (name: string) => void;
   onOpenProjects: () => void;
+  onShare?: () => void;
   saveState: SaveState;
 };
 
@@ -62,7 +63,7 @@ function FilePanel({ saveState, onRename, onOpenProjects, onClose }: Pick<Props,
   );
 }
 
-export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveState, ...props }: Props) {
+export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, onShare, saveState, ...props }: Props) {
   const { t, language } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<'pitch' | 'motion'>('pitch');
@@ -88,6 +89,12 @@ export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveSt
     setQuick(false);
     close();
     usePlaybackStore.getState().setShowOpen(true, true);
+  }
+
+  function share() {
+    setQuick(false);
+    close();
+    onShare?.();
   }
 
   function remove() {
@@ -137,6 +144,15 @@ export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveSt
             </svg>
           </button>
         )}
+        {onShare && (
+          <button type="button" className="h-11 min-w-11 rounded-full px-3 active:bg-white/20 max-sm:hidden" data-testid="focus-share"
+            aria-label={t('sharePost.button')} title={t('sharePost.button')} onClick={share}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="inline">
+              <path d="M12 15V3M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" />
+            </svg>
+          </button>
+        )}
         <button type="button" className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 text-xs font-medium text-slate-300 active:bg-white/20"
           data-testid="focus-save" data-status={saveState} title={t('focusSettings.file')} aria-expanded={file}
           onClick={() => { ui.pause(); setQuick(false); setFile(!file); }}>
@@ -179,6 +195,7 @@ export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveSt
               <strong className="truncate">{isDefaultStepName(steps[index]?.name) ? '+' : steps[index].name}</strong>
             </button>
             <button type="button" data-testid="motion-picture" onClick={savePicture}>{t('show.picture')}</button>
+            {onShare && <button type="button" data-testid="motion-share" onClick={share}>{t('sharePost.button')}</button>}
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={() => { board.duplicateStep(index); close(); }}>{t('bottomSteps.duplicate')}</button>
               <button type="button" data-testid="motion-delete" disabled={steps.length < 2} onClick={remove}
