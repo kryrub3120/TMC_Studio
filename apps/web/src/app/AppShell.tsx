@@ -7,7 +7,7 @@
 import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal } from '@tmc/ui';
+import { ProjectLibraryStrip, useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal } from '@tmc/ui';
 import { DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS } from '@tmc/core';
 import type { BoardElement, PitchBoardPreset, Team } from '@tmc/core';
 import { type ProjectFolder } from '../lib/supabase';
@@ -110,6 +110,9 @@ export function AppShell() {
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTab | undefined>(undefined);
   const [projectsDrawerOpen, setProjectsDrawerOpen] = useState(false);
+  // "All projects" in the strip opens the full library over the board.
+  const [libraryExpanded, setLibraryExpanded] = useState(false);
+  const breakpoint = useUIStore((s) => s.breakpoint);
   const [createFolderModalOpen, setCreateFolderModalOpen] = useState(false);
   const [createFolderParentId, setCreateFolderParentId] = useState<string | null>(null);
   const [folderOptionsModalOpen, setFolderOptionsModalOpen] = useState(false);
@@ -346,6 +349,7 @@ export function AppShell() {
   const handleOpenProjectsDrawer = useCallback((filter?: 'exercise' | 'session' | 'all') => {
     // Existing buttons can also pass a click event. Only rail links request a filter.
     setLibraryFilter(filter === 'exercise' || filter === 'session' || filter === 'all' ? filter : undefined);
+    setLibraryExpanded(false);
     setProjectsDrawerOpen(true);
   }, []);
 
@@ -354,6 +358,22 @@ export function AppShell() {
   const handleSelectProject = useCallback(async (id: string) => {
     setBoardEditorOverride(false);
     await selectProject(id);
+  }, [selectProject]);
+  // The strip stays open so projects can be browsed one after another. Clicks
+  // during a load are ignored: two loads at once could finish out of order.
+  const stripLoading = useRef(false);
+  const handleStripSelect = useCallback(async (id: string) => {
+    if (stripLoading.current || id === useBoardStore.getState().cloudProjectId) return;
+    stripLoading.current = true;
+    try {
+      setBoardEditorOverride(false);
+      await selectProject(id, { keepLibrary: true });
+      // Exercises and session plans have their own workspace, without a pitch.
+      const type = useBoardStore.getState().document.projectType ?? 'graphic';
+      if (type !== 'graphic') setProjectsDrawerOpen(false);
+    } finally {
+      stripLoading.current = false;
+    }
   }, [selectProject]);
   const handleCreateProject = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string) => {
     setBoardEditorOverride(false);
@@ -606,6 +626,19 @@ export function AppShell() {
     }
   }, [showToast, t]);
 
+  const folderItems = projectsController.folders.map(f => ({
+    id: f.id,
+    name: f.name,
+    color: f.color,
+    icon: f.icon,
+    isPinned: f.is_pinned ?? false,
+    parentId: f.parent_id ?? null,
+    sortOrder: f.position ?? 0,
+  }));
+  const isWorkspace = !boardEditorOverride && (document.projectType === 'exercise' || document.projectType === 'session');
+  // Phones and the workspaces keep the full library.
+  const showLibraryStrip = projectsDrawerOpen && !libraryExpanded && !isWorkspace && breakpoint !== 'sm';
+
   return (
     <>
       {(document.projectType ?? 'graphic') === 'exercise' && !boardEditorOverride ? (
@@ -669,6 +702,30 @@ export function AppShell() {
         coaching={{ project: activeProject, projects: projectItems, update: projectsController.updateCurrentProjectMetadata }}
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
+        library={showLibraryStrip ? (
+          <ProjectLibraryStrip
+            initialFilter={libraryFilter}
+            projects={projectItems.map((item) => item.id === cloudProjectId ? { ...item, name: document.name } : item)}
+            folders={folderItems}
+            currentProjectId={cloudProjectId}
+            isAuthenticated={authIsAuthenticated}
+            isLoading={projectsController.isLoading}
+            onClose={() => setProjectsDrawerOpen(false)}
+            onExpand={() => setLibraryExpanded(true)}
+            onSelectProject={(id) => void handleStripSelect(id)}
+            onCreateProject={(type, sourceGraphicProjectId) => void handleCreateProject(type, sourceGraphicProjectId)}
+            onRenameProject={(id, name) => void handleRenameProjectById(id, name)}
+            onDeleteProject={(id) => void handleDeleteProject(id)}
+            onDuplicateProject={(id) => void handleDuplicateProject(id)}
+            onToggleFavorite={(id) => void handleToggleFavorite(id)}
+            onMoveToFolder={(id, folderId) => void handleMoveToFolder(id, folderId)}
+            onCreateFolder={() => {
+              setCreateFolderParentId(null);
+              setCreateFolderModalOpen(true);
+            }}
+            onSignIn={() => setAuthModalOpen(true)}
+          />
+        ) : undefined}
         onOpenAuthModal={() => setAuthModalOpen(true)}
         tutorialModalOpen={authModalOpen || limitReachedModalOpen}
         startedFromContentImport={startedFromContentImport || importedDrill}
@@ -828,19 +885,11 @@ export function AppShell() {
         onOpenPricingModal={() => billingController.openPricingModal()}
 
         // Projects Drawer
-        projectsDrawerOpen={projectsDrawerOpen}
+        projectsDrawerOpen={projectsDrawerOpen && !showLibraryStrip}
         libraryFilter={libraryFilter}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         projectItems={projectItems}
-        projectsFolders={projectsController.folders.map(f => ({
-          id: f.id,
-          name: f.name,
-          color: f.color,
-          icon: f.icon,
-          isPinned: f.is_pinned ?? false,
-          parentId: f.parent_id ?? null,
-          sortOrder: f.position ?? 0,
-        }))}
+        projectsFolders={folderItems}
         currentProjectId={cloudProjectId}
         projectsIsLoading={projectsController.isLoading}
         onSelectProject={handleSelectProject}

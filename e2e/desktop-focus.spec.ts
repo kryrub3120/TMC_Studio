@@ -49,11 +49,14 @@ test('the last explicit mode survives reload in both directions', async ({ page 
   await expect(page.getByTestId('board-rail')).toBeVisible();
 });
 
-test('library shortcuts open the requested type and can shrink beside the pitch', async ({ page }) => {
+test('library shortcuts open the requested type, and the full library can still shrink', async ({ page }) => {
   for (const type of ['session', 'exercise', 'all']) {
     await page.getByTestId('rail-' + (type === 'all' ? 'library' : type)).click();
     if (type !== 'all') await page.getByTestId('rail-browse').click();
     const library = page.locator('[data-tour="projects-panel"]');
+    await expect(library.getByTestId('library-type-' + type)).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('library-expand').click();
+    await expect(page.getByTestId('library-strip')).toBeHidden();
     await expect(library.getByTestId('library-type-' + type)).toHaveAttribute('aria-pressed', 'true');
     const width = (await library.boundingBox())!.width;
     await page.getByTestId('library-resize').click();

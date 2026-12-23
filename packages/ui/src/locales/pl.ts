@@ -1006,6 +1006,18 @@ export const pl: Dictionary = {
     },
   },
   projects: {
+    strip: {
+      new: 'Nowe',
+      all: 'Wszystkie projekty i foldery',
+      open: 'Otwórz',
+      rename: 'Nazwa',
+      favorite: 'Ulubione',
+      unfavorite: 'Nieulubione',
+      more: 'Więcej',
+      loading: 'Wczytywanie…',
+      noMatch: 'Nic tu nie pasuje',
+      showAll: 'Pokaż wszystko',
+    },
     title: 'Projekty',
     back: 'Wróć',
     recentProjects: 'Ostatnie projekty',

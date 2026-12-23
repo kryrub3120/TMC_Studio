@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.21.0.
 
 ### Added
+- **TMC Studio, biblioteka pod boiskiem** — na komputerze i iPadzie projekty są w poziomym pasku pod boiskiem: klik pokazuje projekt, a pasek zostaje otwarty; prawy przycisk, przytrzymanie lub „···” otwiera menu radialne (otwórz, nazwa, folder, powiel, ulubione, usuń). Pełna biblioteka jest pod przyciskiem obok „+ Nowe”. Telefon bez zmian.
 - **TMC Studio, tablica na komputerze** — boczne menu z narzędziami, składem i warstwami, edycja ćwiczenia i konspektu obok boiska, pobieranie PDF, numerowane kroki oraz Focus z paskami sterowania jak na tablecie. Po odświeżeniu wraca ostatni tryb. Na laptopie sterowanie pokazem pozostaje poza boiskiem. Przejście do 2,5D i powrót zachowują zaznaczenie i krok.
 - **Publikowanie z TMC Admin (wewnętrzny)** — przycisk „Opublikuj” wysyła ćwiczenie prosto na Rondopedię, Throwinpedię lub Defensopedię i sam odświeża stronę; „Zdejmij ze strony” je ukrywa. Zastępuje eksport CSV i JSON. Panel wdraża się sam po scaleniu.
 - **Defensopedia, trzecia biblioteka (defensopedia.com)** — ćwiczenia obronne w 10 działach, od rzutu od bramki rywala do roli bramkarza: strona `apps/defenso` po angielsku, polsku i hiszpańsku, plany treningu, druk A4, blog i 10 przykładów. Rondopedia, Throwinpedia, sklep i TMC Studio prowadzą do niej z menu, konta i logowania.
@@ -40,6 +41,8 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 - **Sklep bez wyłączonej sekcji newslettera** — usunięto nieaktywną sekcję ze strony głównej (#242).
 
 ### Fixed
+- **Zmiana nazwy projektu z biblioteki** — nowa nazwa nie wraca do starej po otwarciu projektu.
+- **Powielanie projektu** — niezapisane zmiany na otwartej tablicy są najpierw zapisywane.
 - **Wpis na blogu: zmiana języka i „Więcej o autorze”** — przełącznik prowadzi do tłumaczenia wpisu, a link o autorze do strony w sklepie, nie do nieistniejącego adresu.
 - Na telefonach baner zgody zajmuje mniej miejsca w Studio, obu bibliotekach i sklepie (#197).
 - Większy odstęp między wierszami nagłówków Anton zapobiega nachodzeniu polskich znaków na kolejny wiersz (#201).

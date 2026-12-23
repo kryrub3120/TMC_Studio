@@ -332,7 +332,10 @@ export function BoardPage(props: BoardPageProps) {
   const layers = rail && panel === 'layers';
   const selectPanel = (next: BoardPanel) => {
     if (next === 'library') {
-      onOpenProjectsDrawer('all');
+      // One bottom strip at a time: the coaching panels give way to the library.
+      if (panel === 'exercise' || panel === 'session') setPanel(null);
+      if (props.library) onCloseProjectsDrawer();
+      else onOpenProjectsDrawer('all');
       return;
     }
     setExpanded(next === 'session');
@@ -510,7 +513,7 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {rail && !focusMode && <>
-          <BoardRail benchRef={setBenchTarget} active={panel} onSelect={selectPanel} />
+          <BoardRail benchRef={setBenchTarget} active={props.library ? 'library' : panel} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
@@ -550,8 +553,10 @@ export function BoardPage(props: BoardPageProps) {
             </aside>
           )}
         </>}
-        {/* Canvas area */}
-      <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative">
+        {/* Canvas area, with the project strip under the pitch when it is open */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-0">
+      {/* The strip replaces the Focus bottom dock too: over a smaller pitch it would cover it. */}
+      <div className={`flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative ${props.library ? `[&_.coach-bottom]:hidden ${focusMode ? 'md:pt-[68px]' : ''}` : ''}`}>
           <BoardCanvasSection
             switchInHeader={rail}
             squadTarget={rail && panel === 'squad' ? squadTarget : null}
@@ -767,12 +772,15 @@ export function BoardPage(props: BoardPageProps) {
             onClose={state.contextMenu.hideMenu}
           />
         </div>
+        {props.library}
+        </div>
 
         {/* Right Inspector */}
-        {!focusMode && (!rail || (!layers && state.selectedIds.length > 0)) && inspector}
+        {!focusMode && !props.library && (!rail || (!layers && state.selectedIds.length > 0)) && inspector}
       </div>
 
-      {!focusMode && <>
+      {/* The library strip takes the place of the bench and playback bar. */}
+      {!focusMode && !props.library && <>
       {/* Expanded bench stays above playback controls. The desktop rail hosts collapsed actions. */}
       <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
         <SquadBench
