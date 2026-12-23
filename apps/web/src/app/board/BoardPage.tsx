@@ -17,14 +17,13 @@ import {
   RightInspector,
   SmartBottomBar,
   CommandPaletteModal, 
-  CheatSheetOverlay, 
+  ShortcutsStrip,
+  Tooltips,
   ShortcutsHint, 
   EmptyStateOverlay, 
   ToastHint, 
   ZoomWidget,
   OfflineBanner,
-  FloatingHelpButton,
-  HelpSidebar,
   TutorialOverlay,
   SquadBench,
   useTranslation,
@@ -57,7 +56,8 @@ import { hasAutoFacing } from '../../utils/autoFacing';
 import { useScreenLock } from '../../hooks/useScreenLock';
 import { useViewportSync } from '../../hooks/useViewportSync';
 import { hasCoarsePointer, shouldShowTutorial } from './tutorialVisibility';
-import { auditShortcutConflicts } from '../../shortcuts/shortcutMap';
+import { auditShortcutConflicts, findShortcut } from '../../shortcuts/shortcutMap';
+import { shortcutKey, shortcutStripGroups } from '../../shortcuts/shortcutList';
 
 export { type BoardPageProps } from '../routes/useBoardPageState';
 
@@ -164,6 +164,17 @@ export function BoardPage(props: BoardPageProps) {
   });
 
   const rotatePitch = useBoardStore((s) => s.rotatePitch);
+  const shortcutOverrides = useUIStore((s) => s.shortcutOverrides);
+  const resolveShortcut = (id: string) => findShortcut(id)
+    ? { name: t(`shortcutNames.${id}`), keys: shortcutKey(id, shortcutOverrides)! }
+    : null;
+  // The strip takes the place of the bottom bar, so the pitch keeps its size.
+  const shortcutsOpen = state.cheatSheetVisible;
+  // The library is not one of the strips yet, so it gives way to the list here.
+  useEffect(() => {
+    if (shortcutsOpen) onCloseProjectsDrawer();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shortcutsOpen]);
   // Beside the steps the zoom does not cover the pitch. A narrow or upright screen has
   // no room there, but it has some under the pitch.
   const zoomInBar = (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !state.bottomBarCollapsed;
@@ -208,7 +219,6 @@ export function BoardPage(props: BoardPageProps) {
     forceVisible: state.tutorialForceVisible,
     isPrintMode: state.isPrintMode,
     cheatSheetVisible: state.cheatSheetVisible,
-    helpSidebarOpen: state.helpSidebarOpen,
     modalOpen: tutorialModalOpen,
     startedFromContentImport,
     coarsePointer: hasCoarsePointer(),
@@ -289,11 +299,6 @@ export function BoardPage(props: BoardPageProps) {
       default:
         break;
     }
-  };
-
-  const handleRestartTutorial = () => {
-    state.replayTutorial();
-    state.setHelpSidebarOpen(false);
   };
 
   // Single selected, non-editing text element — drives the floating
@@ -396,10 +401,6 @@ export function BoardPage(props: BoardPageProps) {
           state.setInspectorOpen(true);
           return;
         }
-        // Mutex: close CheatSheet when Inspector opens
-        if (!state.inspectorOpen && state.cheatSheetVisible) {
-          state.setCheatSheetVisible(false);
-        }
         state.toggleInspector();
       }}
       labelInputRef={state.labelInputRef}
@@ -453,13 +454,9 @@ export function BoardPage(props: BoardPageProps) {
         onToggleFocus={state.toggleFocusMode}
         onToggleTheme={state.toggleTheme}
         onOpenPalette={state.openCommandPalette}
-        onOpenHelp={() => {
-            // Mutex: close Inspector on mobile when opening CheatSheet
-            if (!state.cheatSheetVisible && state.inspectorOpen && (state.breakpoint === 'sm' || state.breakpoint === 'md')) {
-              state.setInspectorOpen(false);
-            }
-            state.toggleCheatSheet();
-          }}
+        onOpenHelp={() => onOpenSettingsModal('faq')}
+        onToggleShortcuts={state.toggleCheatSheet}
+        shortcutsOpen={shortcutsOpen}
         onSelectArrowTool={(type) => {
           const tool = type === 'pass'
             ? 'arrow-pass'
@@ -666,40 +663,6 @@ export function BoardPage(props: BoardPageProps) {
             />
           )}
 
-          {/* Floating Cheat Sheet — trigger always visible outside focus mode */}
-          {!state.focusMode && (
-            <CheatSheetOverlay
-              isVisible={state.cheatSheetVisible}
-              onClose={state.toggleCheatSheet}
-              showAnimationShortcuts={ANIMATION_ENABLED}
-            />
-          )}
-
-          {/* Floating Help Button (Sprint E) */}
-          {!state.focusMode && (
-            <FloatingHelpButton
-              onClick={state.toggleHelpSidebar}
-              isPrintMode={state.isPrintMode}
-            />
-          )}
-
-          {/* Help Sidebar (Sprint E) */}
-          <HelpSidebar
-            isOpen={!focusMode && state.helpSidebarOpen}
-            onClose={() => state.setHelpSidebarOpen(false)}
-            onZoomFit={state.zoomFit}
-            onToggleFocus={state.toggleFocusMode}
-            onTogglePrint={state.togglePrintMode}
-            saveStatus={state.projectSaveStatus}
-            isPrintMode={state.isPrintMode}
-            onRestartTutorial={handleRestartTutorial}
-            plan={state.plan}
-            onOpenPricing={props.onOpenPricingModal}
-            onOpenTeamPanel={() => props.onOpenSettingsModal('club')}
-            onOpenSettings={props.onOpenSettingsModal}
-            onOpenAuthModal={props.onOpenAuthModal}
-          />
-
           {/* Tutorial Overlay (Sprint F + H1) — role-aware, controlled by state.showTutorial */}
           {state.showTutorial && (
             <TutorialOverlay
@@ -791,9 +754,10 @@ export function BoardPage(props: BoardPageProps) {
       </div>
 
       {/* The library strip takes the place of the bench and playback bar. */}
-      {!focusMode && !props.library && <div className="relative shrink-0" data-testid="board-bottom">
+      {!props.library && <div className="relative shrink-0" data-testid="board-bottom">
       {/* The strip lies on the hidden bar, so the board keeps its size. */}
-      <div className={stripShown ? 'invisible' : 'contents'}>
+      <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: '' } : {})}>
+      {!focusMode && <>
       {/* Expanded bench stays above playback controls. The desktop rail hosts collapsed actions. */}
       {(!coachingBar || !state.squadVisible) && <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
         <SquadBench
@@ -862,10 +826,21 @@ export function BoardPage(props: BoardPageProps) {
         onNavigate={onNavigateFooter}
       />}
 
+      </>}
       </div>
       {squadShown && <SquadStrip pro={state.authIsPro} />}
       {viewShown && <ViewStrip />}
+      {shortcutsOpen && (
+        <div className="absolute inset-x-2 bottom-1.5 z-50">
+          <ShortcutsStrip
+            groups={shortcutStripGroups(t, shortcutOverrides, ANIMATION_ENABLED)}
+            onClose={() => state.setCheatSheetVisible(false)}
+            onUndo={state.undo} onRedo={state.redo} canUndo={state.canUndo} canRedo={state.canRedo}
+          />
+        </div>
+      )}
       </div>}
+      <Tooltips resolve={resolveShortcut} />
       </div>
       {/* Command Palette */}
       <CommandPaletteModal
@@ -881,7 +856,7 @@ export function BoardPage(props: BoardPageProps) {
         isPrintMode={state.isPrintMode} onTogglePrintMode={state.togglePrintMode}
         onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
         onRotatePitch={rotatePitch}
-        onNewAnimation={onNewAnimation} onRename={onRenameProject} onOpenProjects={onOpenProjectsDrawer}
+        onNewAnimation={onNewAnimation} onOpenHelp={() => onOpenSettingsModal('faq')} onRename={onRenameProject} onOpenProjects={onOpenProjectsDrawer}
         saveState={!state.isOnline ? 'offline' : state.isSaving ? 'saving' : state.isSaved ? 'saved' : 'unsaved'} />}
       {/* Focus Mode Exit */}
       <FocusModeExitBar

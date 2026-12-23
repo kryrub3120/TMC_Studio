@@ -176,7 +176,7 @@ export function useBoardPageState(props: BoardPageProps) {
   const inspectorOpen = useUIStore((s) => s.inspectorOpen);
   const inspectorWidth = useUIStore((s) => s.inspectorWidth);
   const setInspectorWidth = useUIStore((s) => s.setInspectorWidth);
-  const cheatSheetVisible = useUIStore((s) => s.cheatSheetVisible);
+  const cheatSheetVisible = useUIStore((s) => s.bottomStrip === 'shortcuts');
   const commandPaletteOpen = useUIStore((s) => s.commandPaletteOpen);
   const activeToast = useUIStore((s) => s.activeToast);
   const layerVisibility = useUIStore((s) => s.layerVisibility);
@@ -212,9 +212,6 @@ export function useBoardPageState(props: BoardPageProps) {
   const setCheatSheetVisible = useUIStore((s) => s.setCheatSheetVisible);
   const togglePrintMode = useUIStore((s) => s.togglePrintMode);
   const toggleViewportLock = useUIStore((s) => s.toggleViewportLock); // ETAP 4
-  const helpSidebarOpen = useUIStore((s) => s.helpSidebarOpen);
-  const setHelpSidebarOpen = useUIStore((s) => s.setHelpSidebarOpen);
-  const toggleHelpSidebar = useUIStore((s) => s.toggleHelpSidebar);
   const projectSaveStatus = useUIStore((s) => s.projectSaveStatus);
   const savedSquad = useUIStore((s) => s.coachingProfile.squad);
   const tutorialCompleted = useUIStore((s) => s.tutorialCompleted);
@@ -593,9 +590,6 @@ export function useBoardPageState(props: BoardPageProps) {
     viewportLocked, // ETAP 4
     toggleViewportLock, // ETAP 4
     setInspectorOpen,
-    helpSidebarOpen, // Sprint E
-    setHelpSidebarOpen,
-    toggleHelpSidebar,
     projectSaveStatus,
     tutorialCompleted,
     tutorialForceVisible,

@@ -26,9 +26,9 @@ export function ViewSwitch({ className = '', flatPreview = false, onTilt }: {
   return (
     <div className={`view-switch ${className}`} role="group" aria-label={t('viewSwitch.label')} data-testid="view-switch"
       data-touch-layer="" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
-      <button type="button" data-testid="view-flat" aria-pressed={!isShowOpen} title={t('viewSwitch.flatHint')}
+      <button type="button" data-testid="view-flat" aria-pressed={!isShowOpen} data-tip={t('viewSwitch.flatHint')}
         onClick={() => usePlaybackStore.getState().setShowOpen(false)}>2D</button>
-      <button type="button" data-testid="view-tilted" aria-pressed={isShowOpen && !flatPreview} title={t('viewSwitch.tiltedHint')}
+      <button type="button" data-testid="view-tilted" aria-pressed={isShowOpen && !flatPreview} data-tip={t('viewSwitch.tiltedHint')}
         onClick={openShow}>
         <span data-testid={className === 'in-header' && !hasCoarsePointer() ? 'open-show' : undefined}>
           {t('viewSwitch.tilted')}

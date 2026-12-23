@@ -58,3 +58,6 @@ supabase/.temp/
 
 # Private boards staged for local content imports
 /content/admin-boards/
+
+# Left behind by an interrupted prerender test
+.prerender-test-*/
