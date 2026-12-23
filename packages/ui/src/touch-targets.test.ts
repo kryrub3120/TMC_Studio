@@ -15,11 +15,11 @@ function countOccurrences(source: string, needle: string): number {
 }
 
 describe('touch targets on coarse pointers', () => {
-  it('TopBar.tsx enlarges ToolMenuButton, IconButton, command palette, inspector toggle and account buttons', () => {
+  it('TopBar.tsx enlarges the bar actions, ToolMenuButton, inspector toggle and account buttons', () => {
     const source = readSource('TopBar.tsx');
-    // ToolMenuButton, IconButton, command palette, inspector toggle,
+    // The shared shape of search, export, share and help; ToolMenuButton, inspector toggle,
     // account sign-in button and account avatar button.
-    const fixedButtons = 6;
+    const fixedButtons = 5;
     expect(countOccurrences(source, COARSE_MIN_HEIGHT)).toBeGreaterThanOrEqual(fixedButtons);
   });
 

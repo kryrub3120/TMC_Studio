@@ -170,7 +170,7 @@ i `e2e/landing-demo.spec.ts` (S2).
   „Biblioteka” w formularzu pokazuje osobne projekty odpowiedniego typu.
   Każdy z obu formularzy umożliwia pobranie PDF. Ćwiczenie pokazuje aktualny diagram,
   a konspekt zawiera kopie diagramów z momentu dodania do planu.
-  Zwinięta ławka jest na dole lewego menu. Rozwinięta pojawia się nad krokami.
+  Zapisane ćwiczenie i konspekt z biblioteki otwierają się od 1024 px na tablicy z tym paskiem; formularz to „Szczegóły”.
   Na laptopie przełącznik 2D i 2,5D jest u góry również w Focusie i podczas pokazu.
   „Z góry” zmienia perspektywę pokazu, a „2D” i Escape wracają do edycji tego samego kroku.
   Skróty tablicy są wyłączone w pokazie. Przy otwartym lewym panelu przycisk właściwości

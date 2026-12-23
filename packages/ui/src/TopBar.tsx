@@ -1,13 +1,12 @@
 /**
  * TopBar - Minimal top navigation bar
- * Contains: Logo, project name, saved status, Export, Focus, Theme toggle, Help, Cmd+K hint
+ * Contains: logo, project name, saved status, search, export, share, help, account, Focus
  */
 
 import React, { useState, useRef, useEffect } from 'react';
 import type { ArrowType, EquipmentType, EquipmentVariant, ZoneShape, Team, PitchBoardPreset } from '@tmc/core';
 import { DEFAULT_TEAM_SETTINGS, PITCH_BOARDS } from '@tmc/core';
 import { useTranslation } from './i18n.js';
-import { LanguageSwitcher } from './LanguageSwitcher.js';
 import { Avatar } from './Avatar.js';
 
 export type PlanType = 'guest' | 'free' | 'pro';
@@ -18,7 +17,6 @@ export interface TopBarProps {
   projectName: string;
   isSaved: boolean;
   focusMode: boolean;
-  theme: 'light' | 'dark';
   /** User plan for account badge */
   plan?: PlanType;
   /** User initials for avatar */
@@ -36,11 +34,8 @@ export interface TopBarProps {
   /** Posting the animation; on a phone the button is in the bottom bar. */
   onShare?: () => void;
   onToggleFocus: () => void;
-  onToggleTheme: () => void;
   onOpenPalette: () => void;
   onOpenHelp: () => void;
-  onToggleShortcuts?: () => void;
-  shortcutsOpen?: boolean;
   /** Select an arrow drawing tool from top bar dropdown */
   onSelectArrowTool?: (type: ArrowType) => void;
   /** Select a zone drawing tool from top bar dropdown */
@@ -57,6 +52,8 @@ export interface TopBarProps {
   onAddPlayer?: (team: Team) => void;
   /** Open squad settings (Squad Bench management) */
   onOpenSquadSettings?: () => void;
+  /** Open the formations strip */
+  onOpenFormations?: () => void;
   /** Open projects drawer */
   onOpenProjects?: () => void;
   /** Starts an empty board for a new animation; without it there is no button. */
@@ -77,21 +74,6 @@ export interface TopBarProps {
   leading?: React.ReactNode;
   viewSwitch?: React.ReactNode;
 }
-
-/** Sun icon for light mode */
-const SunIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="12" cy="12" r="5" />
-    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-  </svg>
-);
-
-/** Moon icon for dark mode */
-const MoonIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-  </svg>
-);
 
 /** Focus/Expand icon */
 const FocusIcon: React.FC<{ className?: string }> = ({ className }) => (
@@ -360,23 +342,28 @@ const ToolMenuButton: React.FC<{
   label: string;
   isOpen: boolean;
   onClick: () => void;
-}> = ({ dataTour, title, keys, icon, label, isOpen, onClick }) => (
+  /** A labelled action of the bar rather than one of its drawing tools. */
+  labelled?: boolean;
+}> = ({ dataTour, title, keys, icon, label, isOpen, onClick, labelled }) => (
   <button
     data-tour={dataTour}
     onClick={onClick}
-    className={`
-      flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-sm transition-all duration-fast active:scale-95
-      [@media(pointer:coarse)]:min-h-11
-      ${isOpen ? 'border-accent/80 bg-accent/10 text-text shadow-[0_0_0_1px_rgba(46,230,166,.25)]' : 'border-border bg-surface2 text-muted hover:border-accent/50 hover:text-text'}
-    `}
+    className={labelled
+      ? `${action} px-2.5 lg:px-3 ${isOpen ? 'bg-accent/15 text-accent' : 'bg-surface2 text-text hover:text-accent'}`
+      : `flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-sm transition-all duration-fast active:scale-95 [@media(pointer:coarse)]:min-h-11 ${
+        isOpen ? 'border-accent/80 bg-accent/10 text-text shadow-[0_0_0_1px_rgba(46,230,166,.25)]' : 'border-border bg-surface2 text-muted hover:border-accent/50 hover:text-text'
+      }`}
     aria-label={title}
     data-tip={keys ? undefined : title}
     data-tip-keys={keys}
   >
     {icon}
-    <span className="hidden 2xl:inline">{label}</span>
+    <span className={labelled ? 'hidden lg:inline' : 'hidden 2xl:inline'}>{label}</span>
   </button>
 );
+
+/** One shape for the actions on the right of the bar. */
+const action = 'flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors duration-fast active:scale-95 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11';
 
 const MenuBackdrop: React.FC<{ onClose: () => void; interactive?: boolean }> = ({ onClose, interactive = true }) => (
   <div
@@ -438,9 +425,10 @@ const PLAYER_ITEMS: Array<{ team: Team; labelKey: string; shortcut: string }> = 
 const PlayersMenu: React.FC<{
   onAddPlayer?: (team: Team) => void;
   onOpenSquadSettings?: () => void;
+  onOpenFormations?: () => void;
   /** When set by the tutorial, force this dropdown open ('players') or closed. */
   tutorialMenu?: string | null;
-}> = ({ onAddPlayer, onOpenSquadSettings, tutorialMenu }) => {
+}> = ({ onAddPlayer, onOpenSquadSettings, onOpenFormations, tutorialMenu }) => {
   const [isOpen, setIsOpen] = React.useState(false);
   React.useLayoutEffect(() => { setIsOpen(tutorialMenu === 'players'); }, [tutorialMenu]);
   const { t } = useTranslation();
@@ -492,6 +480,19 @@ const PlayersMenu: React.FC<{
           <span className="block text-[10px] text-muted">{t('topbar.squadHint')}</span>
         </span>
       </button>
+      {onOpenFormations && (
+        <button
+          type="button"
+          data-testid="players-formations"
+          onClick={() => {
+            setIsOpen(false);
+            onOpenFormations();
+          }}
+          className="flex min-h-11 w-full items-center rounded-md px-2 text-left text-[12px] font-semibold text-accent hover:bg-accent/10"
+        >
+          {t('boardRail.formations')}
+        </button>
+      )}
     </div>
   </>);
   return (
@@ -850,6 +851,7 @@ const ExportMenu: React.FC<{
   return (
     <div className="relative">
       <ToolMenuButton
+        labelled
         dataTour="export"
         title={t('topbar.exportBoard')}
         keys="export-png export-all-steps export-pdf export-gif"
@@ -942,43 +944,12 @@ const ExportMenu: React.FC<{
   );
 };
 
-/** Command/Keyboard icon */
-const CommandIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
-  </svg>
-);
-
 /** Panel/Sidebar icon for Inspector toggle */
 const PanelRightIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
     <line x1="15" y1="3" x2="15" y2="21" />
   </svg>
-);
-
-/** Icon button component */
-const IconButton: React.FC<{
-  onClick: () => void;
-  title: string;
-  children: React.ReactNode;
-  active?: boolean;
-  dataTour?: string;
-}> = ({ onClick, title, children, active, dataTour }) => (
-  <button
-    data-tour={dataTour}
-    onClick={onClick}
-    aria-label={title}
-    data-tip={title}
-    className={`
-      p-2 rounded-md transition-all duration-fast
-      [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11
-      hover:bg-surface2 active:scale-95
-      ${active ? 'bg-surface2 text-accent' : 'text-muted hover:text-text'}
-    `}
-  >
-    {children}
-  </button>
 );
 
 /**
@@ -1021,16 +992,7 @@ const AccountButton: React.FC<{
         {plan === 'guest' ? (
           <SettingsIcon className="w-4 h-4 text-muted" />
         ) : (
-          <>
-            <Avatar url={avatarUrl} initials={initials} className={`w-7 h-7 bg-accent/20 text-accent text-xs ${open ? 'ring-2 ring-accent' : ''}`} />
-            <span
-              className={`hidden sm:inline text-[10px] px-1.5 py-0.5 rounded font-medium ${
-                plan === 'pro' ? 'bg-accent/20 text-accent' : 'bg-muted/20 text-muted'
-              }`}
-            >
-              {plan === 'pro' ? t('topbar.planPro') : t('topbar.planFree')}
-            </span>
-          </>
+          <Avatar url={avatarUrl} initials={initials} className={`w-8 h-8 bg-accent/20 text-accent text-xs ${open ? 'ring-2 ring-accent' : ''}`} />
         )}
       </button>
     </>
@@ -1081,7 +1043,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   rail,
   projectName,
   isSaved,
-  theme,
   plan = 'free',
   userInitials = 'U',
   isSyncing = false,
@@ -1091,11 +1052,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onExport,
   onShare,
   onToggleFocus,
-  onToggleTheme,
   onOpenPalette,
   onOpenHelp,
-  onToggleShortcuts,
-  shortcutsOpen,
   onSelectArrowTool,
   onSelectZoneTool,
   onAddEquipment,
@@ -1104,6 +1062,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onSelectBoard,
   activeBoardId,
   onOpenSquadSettings,
+  onOpenFormations,
   onOpenProjects,
   onNewAnimation,
   onRename,
@@ -1263,87 +1222,48 @@ export const TopBar: React.FC<TopBarProps> = ({
 
       {/* Right: Actions */}
       <div className="ml-auto flex min-w-0 shrink-0 items-center gap-0.5 sm:gap-1 max-sm:h-12">
-        {/* Command Palette Trigger */}
+        {/* Search: everything the editor does, by name */}
         <button
+          type="button"
           data-tour="shortcuts"
           data-tip={t('shortcutNames.command-palette')}
           data-tip-keys="command-palette"
-          aria-label={`${cmdKey}+K`}
+          aria-label={`${t('topbar.search')} (${cmdKey}+K)`}
           onClick={onOpenPalette}
-          className="
-            hidden md:flex [@media(pointer:coarse)]:hidden items-center gap-2 px-2 py-1.5 rounded-md
-            bg-surface2 border border-border
-            text-muted text-sm
-            hover:border-accent/50 hover:text-text
-            transition-all duration-fast
-          "
+          className={`${action} hidden border border-border px-2.5 text-text hover:border-accent md:flex [@media(pointer:coarse)]:hidden`}
         >
-          <CommandIcon className="w-3.5 h-3.5" />
-          {/* Icon only below 2xl: it makes room for the shortcuts button, so the project name keeps its width. */}
-          <span className="hidden 2xl:inline">{cmdKey}+K</span>
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></svg>
+          <span className="hidden min-[1360px]:inline">{t('topbar.search')}</span>
         </button>
 
-        <div className="hidden h-5 w-px bg-border mx-1 md:block [@media(pointer:coarse)]:hidden" />
-
         {!rail && <>
-        <PlayersMenu onAddPlayer={onAddPlayer} onOpenSquadSettings={onOpenSquadSettings} tutorialMenu={tutorialMenu} />
+        <PlayersMenu onAddPlayer={onAddPlayer} onOpenSquadSettings={onOpenSquadSettings} onOpenFormations={onOpenFormations} tutorialMenu={tutorialMenu} />
         <ArrowsMenu onSelectArrowTool={onSelectArrowTool} tutorialMenu={tutorialMenu} />
         <div className="hidden sm:block"><ZonesMenu onSelectZoneTool={onSelectZoneTool} /></div>
         <div className="hidden sm:block"><EquipmentMenu onAddEquipment={onAddEquipment} onAddBall={onAddBall} tutorialMenu={tutorialMenu} /></div>
         <div className="hidden md:block"><PitchMenu onSelectBoard={onSelectBoard} activeBoardId={activeBoardId} tutorialMenu={tutorialMenu} /></div>
 
         </>}
-        {onShare && (
-          <button type="button" data-testid="topbar-share" onClick={onShare} title={t('sharePost.button')} aria-label={t('sharePost.button')}
-            className="hidden sm:flex items-center gap-2 rounded-md border border-accent/60 bg-accent/10 px-2 py-1.5 text-sm text-accent min-[1700px]:px-2.5 [@media(pointer:fine)_and_(max-width:1099px)]:px-1 transition-all duration-fast hover:bg-accent/20 active:scale-95 [@media(pointer:coarse)]:min-h-11">
-            <ShareIcon className="h-4 w-4" />
-            <span className="hidden min-[1700px]:inline">{t('sharePost.button')}</span>
-          </button>
-        )}
         {/* Export dropdown */}
         <ExportMenu onExport={onExport} plan={plan} tutorialMenu={tutorialMenu} />
 
-        {/* Theme Toggle (on an upright tablet only in the settings) */}
-        <div className="hidden md:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden">
-          <IconButton
-            onClick={onToggleTheme}
-            title={theme === 'light' ? t('topbar.themeToDark') : t('topbar.themeToLight')}
-          >
-            {theme === 'light' ? (
-              <MoonIcon className="w-4 h-4" />
-            ) : (
-              <SunIcon className="w-4 h-4" />
-            )}
-          </IconButton>
-        </div>
-
-        {/* Language */}
-        <div className="hidden lg:block"><LanguageSwitcher /></div>
-
-        {onToggleShortcuts && (
-          <button type="button" onClick={onToggleShortcuts} data-testid="shortcut-trigger" aria-pressed={!!shortcutsOpen}
-            aria-label={t('shortcutStrip.open')} data-tip-keys="toggle-shortcuts"
-            className={`hidden rounded-md p-2 hover:bg-surface2 md:block [@media(pointer:coarse)]:hidden ${shortcutsOpen ? 'bg-accent/10 text-accent' : 'text-muted hover:text-text'}`}>
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <rect x="2" y="5" width="20" height="14" rx="2" />
-              <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10" />
-            </svg>
+        {onShare && (
+          <button type="button" data-testid="topbar-share" onClick={onShare} title={t('sharePost.button')} aria-label={t('sharePost.button')}
+            className={`${action} hidden bg-accent px-2.5 text-[#062016] hover:bg-accent-hover sm:flex lg:px-3`}>
+            <ShareIcon className="h-4 w-4" />
+            <span className="hidden lg:inline">{t('sharePost.button')}</span>
           </button>
         )}
 
         {/* Help */}
-        <div className="hidden xl:block">
-          <button type="button" onClick={onOpenHelp} data-tour="help" data-testid="topbar-help"
-            aria-label={t('topbar.help')} data-tip={t('topbar.help')}
-            className="rounded-md p-2 text-sm font-medium text-muted hover:bg-surface2 hover:text-text min-[1700px]:px-2.5 min-[1700px]:py-1.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
-            {/* A lifebuoy, not "?": that key belongs to the shortcut list. */}
-            <svg className="h-4 w-4 min-[1700px]:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" />
-              <path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6" />
-            </svg>
-            <span className="hidden min-[1700px]:inline">{t('topbar.help')}</span>
-          </button>
-        </div>
+        <button type="button" onClick={onOpenHelp} data-tour="help" data-testid="topbar-help"
+          aria-label={t('topbar.help')} data-tip={t('topbar.help')}
+          className={`${action} hidden w-9 bg-surface2 text-text hover:text-accent xl:flex`}>
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3q-1 .5-1 1.7M12 17h.01" />
+          </svg>
+        </button>
 
         {/* Inspector Toggle - only visible on <xl */}
         {!rail && onToggleInspector && (
@@ -1358,8 +1278,6 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
         )}
 
-        <div className="hidden h-5 w-px bg-border mx-1 sm:block" />
-
         <AccountButton
           initials={userInitials}
           avatarUrl={avatarUrl}
@@ -1372,7 +1290,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button type="button" data-testid="touch-enter-focus" onClick={onToggleFocus}
           data-tip={t('topbar.focusMode')} data-tip-keys="focus-mode"
           aria-label={t('topbar.focusMode')}
-          className="hidden h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-emerald-300 px-3 text-sm font-bold text-slate-950 max-md:flex lg:flex md:[@media(pointer:coarse)]:flex">
+          className="hidden h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-text px-3 text-sm font-bold text-bg max-md:flex lg:flex md:[@media(pointer:coarse)]:flex">
           <FocusIcon className="h-5 w-5" /> <span className="max-sm:hidden">Focus</span>
         </button>
       </div>

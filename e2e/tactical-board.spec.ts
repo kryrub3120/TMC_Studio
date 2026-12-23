@@ -197,20 +197,12 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     });
   }
 
-  test('the bench stays only on a phone, a tablet has the Squad panel', async ({ page }) => {
+  test('there is no bench under the pitch, a tablet has the Squad panel', async ({ page }) => {
     await expect(page.getByTestId('squad-bench')).toHaveCount(0);
     await page.setViewportSize({ width: 800, height: 1100 });
     await expect(page.getByTestId('squad-bench')).toHaveCount(0);
     await page.getByTestId('focus-open').click();
     await expect(page.getByTestId('squad-strip')).toBeVisible();
-  });
-
-  test('collapsed squad bench offers direct first-player creation', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    const quickAdd = page.getByRole('button', { name: /Dodaj pierwszego zawodnika|Add first player/i });
-    await expect(quickAdd).toBeVisible();
-    await quickAdd.click();
-    await expect(page.getByPlaceholder(/Zawodnik|Player/i)).toBeVisible();
   });
 
   test('keyboard tools add players, ball, text and equipment', async ({ page }) => {

@@ -50,10 +50,12 @@ type Props = {
   pro: boolean;
   manage: () => void;
   dismissTools: () => void;
+  /** The left rail already leads to the squad and the formations. */
+  squadInRail?: boolean;
 };
 type Panel = 'squad' | 'formations' | 'help';
 
-export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools }: Props) {
+export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools, squadInRail }: Props) {
   const { language } = useTranslation();
   const l = words[language];
   const [panel, setPanel] = useState<Panel>();
@@ -245,14 +247,14 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
             <span>{redo ? l.redo : l.undo}</span>
           </button>
         ))}
-        <button type="button" className="coach-launch" data-testid="focus-open" aria-expanded={!!panel}
+        {!squadInRail && <button type="button" className="coach-launch" data-testid="focus-open" aria-expanded={!!panel}
           onPointerDown={e => { startY.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }}
           onPointerUp={e => { if ((startY.current ?? 0) - e.clientY > 26) openSquad('squad'); }}
           onClick={() => openSquad('squad')}>
           {!strip && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>}
           {strip ? l.squad : l.squad + ' · ' + l.formations}
-        </button>
-        {strip && <button type="button" data-testid="focus-open-formations" onClick={() => openSquad('forms')}>{l.formations}</button>}
+        </button>}
+        {!squadInRail && strip && <button type="button" data-testid="focus-open-formations" onClick={() => openSquad('forms')}>{l.formations}</button>}
       </div>
       {panel && <dialog ref={sheet} className={'coach-sheet ' + (panel === 'help' ? 'guide' : '')}
         aria-label={panel === 'help' ? l.help : l.squad + ' · ' + l.formations}

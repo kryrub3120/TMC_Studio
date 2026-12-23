@@ -16,6 +16,10 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 - Biblioteka, skład, ćwiczenie, konspekt i ustawienia: łatwe do klikania, nowoczesne na iPada i komputer.
 - W konspekcie datę wybiera się z kalendarza, domyślnie dziś albo jutro.
 
+- Górny pasek po prawej: Szukaj, Eksport, Udostępnij, pomoc, konto, Focus. Język, motyw i skróty są pod awatarem.
+- Ławki składu nie ma. Skład i Formacje nie powtarzają się: na szerokim ekranie tylko w lewym menu, w Focusie na dole.
+- Biblioteka: typ widać na miniaturze. Kliknięcie zawsze otwiera boisko (ćwiczenie i konspekt z paskiem pod nim), a formularz
+  to „Szczegóły” w menu karty. Telefon i iPad pionowo zostają przy formularzu, bo nie mają tam tego paska.
 - „Do druku” to wygląd boiska: nie zmienia kolorów pasków ani reszty aplikacji (od tego jest jasny motyw).
 - Na komputerze każdy włączony efekt ma własną chmurkę i stoją obok siebie; na iPadzie i telefonie jedna naraz.
 - Napis (Caption, Text) wpisuje się tam, gdzie będzie widać; na dotyku pole jest u góry, bo dół zakrywa klawiatura.

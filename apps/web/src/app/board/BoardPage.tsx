@@ -8,7 +8,6 @@ import { RailCoaching } from '../coaching/RailCoaching';
 import { BoardRail, type BoardPanel } from './BoardRail';
 import { useUIStore, type ActiveTool } from '../../store/useUIStore';
 import { SquadStrip } from './SquadStrip';
-import { needsSquadBench } from './squadBench';
 import { ViewButton, ViewStrip } from './ViewStrip';
 import { boardCanvas } from '../../utils/exportUtils';
 import { selectPitchBoard } from './selectPitchBoard';
@@ -26,13 +25,12 @@ import {
   ZoomWidget,
   OfflineBanner,
   TutorialOverlay,
-  SquadBench,
   useTranslation,
   SETTINGS_PANEL_SPACE,
 } from '@tmc/ui';
 import type { TutorialStep } from '@tmc/ui';
 import type { PitchBoardPreset, TextElement } from '@tmc/core';
-import { getPitchBoardId, DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, FREE_SQUAD_LIMIT, PREMIUM_SQUAD_PER_TEAM_LIMIT, isTextElement } from '@tmc/core';
+import { getPitchBoardId, DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, isTextElement } from '@tmc/core';
 import { ANIMATION_ENABLED, QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { useBoardStore } from '../../store';
 import { ShowHost } from '../../stage/ShowHost';
@@ -317,9 +315,8 @@ export function BoardPage(props: BoardPageProps) {
   const bottomStrip = useUIStore((s) => s.bottomStrip);
   const setBottomStrip = useUIStore((s) => s.setBottomStrip);
   const squadStrip = bottomStrip === 'squad' || bottomStrip === 'forms' ? bottomStrip : null;
-  // Opened from the rail or from the bar; a phone has the bench instead.
-  const squadShown = (rail || sharedBar) && !focusMode && squadStrip !== null;
-  const bench = !props.embedded && needsSquadBench(state.breakpoint, window.innerHeight);
+  // Opened from the rail, from the bar or, on a phone, from the players menu.
+  const squadShown = !props.embedded && !focusMode && squadStrip !== null;
   const viewShown = !focusMode && bottomStrip === 'view';
   const stripShown = squadShown || viewShown;
   // The settings panel takes the right side; a wide left panel would squeeze the pitch.
@@ -361,7 +358,8 @@ export function BoardPage(props: BoardPageProps) {
     onAddPlayer: state.addPlayerAtCursor,
     onAddEquipment: state.addEquipmentAtCursor,
     onAddBall: (variant: 'single' | 'cluster') => variant === 'cluster' ? state.addBallGroupAtCursor() : state.addBallAtCursor(),
-    onOpenSquadSettings: () => onOpenSettingsModal('squad'),
+    onOpenSquadSettings: () => { onCloseProjectsDrawer(); setBottomStrip('squad'); },
+    onOpenFormations: () => { onCloseProjectsDrawer(); setBottomStrip('forms'); },
     onSelectBoard: handleSelectBoard,
     activeBoardId,
   };
@@ -415,7 +413,6 @@ export function BoardPage(props: BoardPageProps) {
         authIsAuthenticated={state.authIsAuthenticated}
         userInitials={state.authUser?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase() || (state.authIsAuthenticated ? 'U' : '?')}
         focusMode={state.focusMode}
-        theme={state.theme}
         isOnline={state.isOnline}
         onExport={(format) => {
           switch (format) {
@@ -430,11 +427,8 @@ export function BoardPage(props: BoardPageProps) {
         }}
         onShare={QUICK_ANIMATION_ENABLED ? openShare : undefined}
         onToggleFocus={state.toggleFocusMode}
-        onToggleTheme={state.toggleTheme}
         onOpenPalette={state.openCommandPalette}
         onOpenHelp={() => onOpenSettingsModal('faq')}
-        onToggleShortcuts={state.toggleCheatSheet}
-        shortcutsOpen={shortcutsOpen}
         onSelectArrowTool={(type) => {
           const tool = type === 'pass'
             ? 'arrow-pass'
@@ -650,7 +644,7 @@ export function BoardPage(props: BoardPageProps) {
 
           {/* Zoom Widget */}
           {!focusMode && ((!zoomInBar && !sharedBar) || coachingBar) && (
-            <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end rounded-lg border border-border bg-surface/95 py-1 pl-1 shadow-md backdrop-blur-md sm:flex-row sm:items-center">
+            <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end rounded-lg max-md:right-[68px] border border-border bg-surface/95 py-1 pl-1 shadow-md backdrop-blur-md sm:flex-row sm:items-center">
               <ViewButton />
               <ZoomWidget {...zoomProps} inline />
             </div>
@@ -714,24 +708,6 @@ export function BoardPage(props: BoardPageProps) {
       {/* The strip lies on the hidden bar, so the board keeps its size. */}
       <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: '' } : {})}>
       {!focusMode && <>
-      {bench && <div className="relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface">
-        <SquadBench
-          squad={state.squad}
-          visible={state.squadVisible}
-          canAccess={state.authIsPro}
-          freeLimit={FREE_SQUAD_LIMIT}
-          premiumPerTeamLimit={PREMIUM_SQUAD_PER_TEAM_LIMIT}
-          onToggle={state.toggleSquadVisible}
-          onOpenSettings={() => onOpenSettingsModal('squad')}
-          onDragStart={() => {}}
-          teamSettings={state.teamSettings}
-          onQuickAddPlayer={(name, number, team, isGoalkeeper) => state.addSquadPlayer(name, number, team, isGoalkeeper)}
-          onRemovePlayer={(id) => state.removeSquadPlayer(id)}
-          lineupPresets={state.boardDoc.lineupPresets}
-          onApplyLineupPreset={(slot) => useBoardStore.getState().applyLineupPreset(slot)}
-          onEditLineupPreset={(slot) => { props.onEditLineupPreset(slot, 'bench'); }}
-        />
-      </div>}
       {coachingBar && props.coaching && (
         <RailCoaching key={coachingBar} {...props.coaching} kind={coachingBar} onClose={() => setBottomStrip(null)}
           onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => setBottomStrip('session')}

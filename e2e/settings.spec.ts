@@ -244,23 +244,6 @@ test.describe('Settings persistence', () => {
     await expect(editBar).toBeHidden();
     await expect(viewport).toHaveAttribute('data-element-count', '2');
     await closeSettings(page);
-
-    // Only a phone has the bench under the pitch.
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole('button', { name: /Pokaż ławkę składu|Show squad bench/i }).click();
-    await page.getByTestId('squad-lineup-select').selectOption('0');
-    await expect(page.getByTestId('squad-lineup-select')).toHaveValue('0');
-    await page.getByTestId('squad-lineup-edit').click();
-    await expect(page.getByTestId('squad-lineup-actions')).toContainText('Low block');
-    await page.getByTestId('squad-lineup-actions').getByRole('button', { name: /Edytuj na boisku|Edit on pitch|Editar en el campo/i }).click();
-    await expect(editBar).toContainText('Low block');
-    await editBar.getByRole('button', { name: /Zapisz zmiany|Save changes|Guardar cambios/i }).click();
-    await expect(editBar).toBeHidden();
-    await expect(page.locator('[data-tour="settings-modal"]')).toBeHidden();
-    await page.getByTestId('squad-team-switcher').getByRole('button').first().click();
-    await expect(page.getByTestId('squad-team-menu')).toContainText('Low block');
-    await expect(page.getByTestId('squad-team-menu').locator('kbd')).toHaveText(OPTION_1);
-    await page.getByTestId('squad-team-menu').getByRole('button', { name: /Low block/i }).click();
   });
 
   test('plus and minus resize selected equipment on the board', async ({ page }) => {

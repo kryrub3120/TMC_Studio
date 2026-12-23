@@ -74,3 +74,10 @@
   .view-strip .strip-scroll { flex-basis: 100%; height: auto; flex-wrap: wrap; justify-content: center; }
   .squad-strip.view-strip .view-toggle { min-width: 92px; }
 }
+/* A phone has no bench: the strip takes rows, and the shirts get a row of their own. */
+@media (max-width: 767px) {
+  .squad-strip:not(.view-strip) { z-index: 40; left: 6px; right: 6px; }
+  .squad-strip:not(.view-strip) section { height: auto; flex-wrap: wrap; justify-content: flex-end; padding: 6px; row-gap: 4px; }
+  .squad-strip:not(.view-strip) .strip-teams { margin-right: auto; }
+  .squad-strip:not(.view-strip) .strip-scroll { order: 1; flex-basis: 100%; height: 60px; }
+}

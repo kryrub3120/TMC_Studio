@@ -134,14 +134,12 @@ interface SettingsModalProps {
   onResetShortcutOverrides?: () => void;
   // Squad bench (Pro feature)
   squad?: SquadPlayer[];
-  squadVisible?: boolean;
   isPro?: boolean;
   onAddSquadPlayer?: (name: string, number: number, team: Team, isGoalkeeper?: boolean) => void;
   onAddSquadPlayers?: (players: Array<Omit<SquadPlayer, 'id'>>) => void;
   onRemoveSquadPlayer?: (id: string) => void;
   /** For future use: inline editing of squad players */
   onUpdateSquadPlayer?: (id: string, updates: Partial<Omit<SquadPlayer, 'id'>>) => void;
-  onSetSquadVisible?: (visible: boolean) => void;
   lineupPresets?: Array<LineupPreset | null> | null;
   onSaveLineupPreset?: (slot: number, team: Team, name?: string) => boolean;
   onApplyLineupPreset?: (slot: number) => boolean;
@@ -211,13 +209,11 @@ export function SettingsModal({
   onSetShortcutOverride,
   onResetShortcutOverrides,
   squad = [],
-  squadVisible = false,
   isPro = false,
   onAddSquadPlayer,
   onAddSquadPlayers,
   onRemoveSquadPlayer,
   onUpdateSquadPlayer,
-  onSetSquadVisible,
   lineupPresets = [],
   onSaveLineupPreset,
   onApplyLineupPreset,
@@ -1248,12 +1244,6 @@ export function SettingsModal({
                 <h3 className="text-lg font-semibold text-text">{t('settings.squadRoster')}</h3>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-muted/60">{t('settings.playersCount', { count: squad.length, max: squadLimit })}</span>
-                  {onSetSquadVisible && (
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <span className="text-sm text-muted">{t('settings.showOnBoard')}</span>
-                      <Toggle checked={squadVisible} onChange={() => onSetSquadVisible?.(!squadVisible)} ariaLabel={t('settings.showSquadOnBoard')} size="sm" />
-                    </label>
-                  )}
                 </div>
               </div>
 

@@ -9,6 +9,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { ProjectType } from "@tmc/core";
 import { ConfirmModal } from "./ConfirmModal";
 import { ProjectPreview, type FolderItem, type ProjectItem } from "./ProjectsDrawer";
+import { ProjectBadge, useProjectMeta } from "./ProjectBadge";
 import { useTranslation } from "./i18n.js";
 import { scrollHorizontalStrip } from "./horizontalWheel.js";
 
@@ -22,6 +23,8 @@ export interface ProjectLibraryStripProps {
   onClose: () => void;
   onExpand: () => void;
   onSelectProject: (id: string) => void;
+  /** The full form of an exercise or a session plan. */
+  onOpenDetails?: (id: string) => void;
   onCreateProject: (type?: ProjectType, sourceGraphicProjectId?: string) => void;
   onRenameProject: (id: string, name: string) => void;
   onDeleteProject: (id: string) => void;
@@ -49,6 +52,7 @@ const ICONS = {
   star: "M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3-5.6-3.1-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z",
   del: "M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7",
   back: "M19 12H5M11 6l-6 6 6 6",
+  details: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",
   none: "M5 5l14 14M19 5 5 19",
   more: "M3 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
 };
@@ -74,6 +78,7 @@ export function ProjectLibraryStrip({
   onClose,
   onExpand,
   onSelectProject,
+  onOpenDetails,
   onCreateProject,
   onRenameProject,
   onDeleteProject,
@@ -84,6 +89,7 @@ export function ProjectLibraryStrip({
   onSignIn,
 }: ProjectLibraryStripProps) {
   const { t } = useTranslation();
+  const meta = useProjectMeta();
   const [type, setType] = useState<"all" | ProjectType>(initialFilter ?? "all");
   const [folderId, setFolderId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -185,6 +191,9 @@ export function ProjectLibraryStrip({
       { label: t("projects.delete"), icon: ICONS.del, run: () => { close(); setDeleteId(target.id); }, tone: "danger" },
       { label: t("projects.duplicate"), icon: ICONS.copy, run: () => { close(); onDuplicateProject(target.id); } },
       { label: t(target.isFavorite ? "projects.strip.unfavorite" : "projects.strip.favorite"), icon: ICONS.star, run: () => { close(); onToggleFavorite(target.id); } },
+      ...(onOpenDetails && (target.projectType === "exercise" || target.projectType === "session")
+        ? [{ label: t("projects.details"), icon: ICONS.details, run: () => { close(); onOpenDetails(target.id); } }]
+        : []),
     ];
   };
   const items = wheelItems();
@@ -244,7 +253,6 @@ export function ProjectLibraryStrip({
       {shown.length > 0 ? (
         <div className="flex gap-2.5 overflow-x-auto p-0.5 [scrollbar-width:thin]" onWheel={scrollHorizontalStrip}>
           {shown.map((project) => {
-            const kind = project.projectType ?? "graphic";
             const current = project.id === currentProjectId;
             return (
               <article key={project.id} data-testid="library-card" draggable={canDrag}
@@ -268,13 +276,14 @@ export function ProjectLibraryStrip({
                     if (longPressed.current) { longPressed.current = false; return; }
                     onSelectProject(project.id);
                   }}>
-                  <span className="pointer-events-none block aspect-[16/10] overflow-hidden bg-bg">
+                  <span className="pointer-events-none relative block aspect-[16/10] overflow-hidden bg-bg">
                     <ProjectPreview project={project} projects={projects} />
+                    <ProjectBadge project={project} className="absolute left-1.5 top-1.5" />
                   </span>
                   <span className="block px-2.5 py-1.5">
                     <span className="block truncate text-[13px] font-semibold">{project.name}</span>
-                    <span className="block truncate text-xs text-muted">
-                      {project.isFavorite ? "★ " : ""}{project.isPinned ? "📌 " : ""}{t(`projects.type.${kind}`)}
+                    <span className="block min-h-4 truncate text-xs text-muted">
+                      {project.isFavorite ? "★ " : ""}{project.isPinned ? "📌 " : ""}{meta(project)}
                     </span>
                   </span>
                 </button>

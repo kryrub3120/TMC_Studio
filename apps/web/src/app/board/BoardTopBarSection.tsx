@@ -24,24 +24,21 @@ export interface BoardTopBarSectionProps {
   
   // UI state
   focusMode: boolean;
-  theme: 'light' | 'dark';
   isOnline?: boolean; // PR-L5-MINI
   
   // Handlers
   onExport: (format: ExportFormat) => void;
   onShare?: () => void;
   onToggleFocus: () => void;
-  onToggleTheme: () => void;
   onOpenPalette: () => void;
   onOpenHelp: () => void;
-  onToggleShortcuts?: () => void;
-  shortcutsOpen?: boolean;
   onSelectArrowTool?: (type: ArrowType) => void;
   onSelectZoneTool?: (shape: ZoneShape) => void;
   onAddEquipment?: (type: EquipmentType, variant?: EquipmentVariant) => void;
   onAddBall?: (variant: 'single' | 'cluster') => void;
   onAddPlayer?: (team: Team) => void;
   onOpenSquadSettings?: () => void;
+  onOpenFormations?: () => void;
   onSelectBoard?: (board: PitchBoardPreset) => void;
   activeBoardId?: string;
   onOpenProjects: () => void;
@@ -65,21 +62,18 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
     authIsAuthenticated,
     userInitials,
     focusMode,
-    theme,
     isOnline = true,
     onExport,
     onToggleFocus,
-    onToggleTheme,
     onOpenPalette,
     onOpenHelp,
-    onToggleShortcuts,
-    shortcutsOpen,
     onSelectArrowTool,
     onSelectZoneTool,
     onAddEquipment,
     onAddBall,
     onAddPlayer,
     onOpenSquadSettings,
+    onOpenFormations,
     onOpenProjects,
     onSelectBoard,
     activeBoardId,
@@ -102,7 +96,6 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
       projectName={projectName}
       isSaved={isSaved}
       focusMode={focusMode}
-      theme={theme}
       plan={authIsPro ? 'pro' : (authIsAuthenticated ? 'free' : 'guest')}
       userInitials={userInitials}
       isSyncing={isSyncing}
@@ -112,17 +105,15 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
       onExport={onExport}
       onShare={props.onShare}
       onToggleFocus={onToggleFocus}
-      onToggleTheme={onToggleTheme}
       onOpenPalette={onOpenPalette}
       onOpenHelp={onOpenHelp}
-      onToggleShortcuts={onToggleShortcuts}
-      shortcutsOpen={shortcutsOpen}
       onSelectArrowTool={onSelectArrowTool}
       onSelectZoneTool={onSelectZoneTool}
       onAddEquipment={onAddEquipment}
       onAddBall={onAddBall}
       onAddPlayer={onAddPlayer}
       onOpenSquadSettings={onOpenSquadSettings}
+      onOpenFormations={onOpenFormations}
       onOpenProjects={onOpenProjects}
       onSelectBoard={onSelectBoard}
       activeBoardId={activeBoardId}

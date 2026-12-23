@@ -107,8 +107,6 @@ export {
 export type { Cycle } from './pricingConfig.js';
 
 // Squad Bench
-export { SquadBench } from './SquadBench.js';
-export type { SquadBenchProps } from './SquadBench.js';
 export type { SquadPlayer } from '@tmc/core';
 export { ProjectsDrawer, ProjectPreview } from './ProjectsDrawer.js';
 export type { ProjectItem, FolderItem } from './ProjectsDrawer.js';

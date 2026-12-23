@@ -4,7 +4,6 @@
  * Pure composition - no board/canvas logic
  */
 
-import { needsSquadBench } from './board/squadBench';
 import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -50,7 +49,6 @@ type LineupEditSession = {
   slot: number;
   name: string;
   team: Team;
-  origin: 'settings' | 'bench';
   originalElements: BoardElement[];
   originalSelectedIds: string[];
   originalIsDirty: boolean;
@@ -121,6 +119,7 @@ export function AppShell() {
   }, []);
   // The library shares the bottom of the editor with the other strips, so only one is ever open.
   const projectsDrawerOpen = useUIStore((s) => s.bottomStrip === 'library');
+  const bottomStrip = useUIStore((s) => s.bottomStrip);
   const setProjectsDrawerOpen = useCallback((open: boolean) => {
     const ui = useUIStore.getState();
     if (open) ui.setBottomStrip('library');
@@ -141,7 +140,11 @@ export function AppShell() {
   const [folderOptionsModalOpen, setFolderOptionsModalOpen] = useState(false);
   const [editingFolder, setEditingFolder] = useState<ProjectFolder | null>(null);
   const [clubWelcomeModalOpen, setClubWelcomeModalOpen] = useState(false);
-  const [boardEditorOverride, setBoardEditorOverride] = useState(false);
+  // A pitch opened from the library stays the view after a reload of the tab.
+  const [boardEditorOverride, setBoardEditorOverride] = useState(() => sessionStorage.getItem('tmc-on-pitch') === '1');
+  useEffect(() => {
+    if (!boardEditorOverride) sessionStorage.removeItem('tmc-on-pitch');
+  }, [boardEditorOverride]);
   const [lineupEditSession, setLineupEditSession] = useState<LineupEditSession | null>(null);
 
   // Auth store
@@ -209,8 +212,6 @@ export function AppShell() {
   const document = useBoardStore((s) => s.document);
   const addSquadPlayer = useBoardStore((s) => s.addSquadPlayer);
   const removeSquadPlayer = useBoardStore((s) => s.removeSquadPlayer);
-  const squadBenchVisible = useUIStore((s) => s.squadBenchVisible);
-  const setSquadBenchVisible = useUIStore((s) => s.setSquadBenchVisible);
   const coachingProfile = useUIStore((s) => s.coachingProfile);
   const setCoachingProfile = useUIStore((s) => s.setCoachingProfile);
   const updateTeamSettings = useBoardStore((s) => s.updateTeamSettings);
@@ -385,26 +386,57 @@ export function AppShell() {
 
   const selectProject = projectsController.selectProject;
   const createProject = projectsController.createProject;
+  /** An exercise or a session plan opens on the pitch with its bar; a narrow screen keeps the form. */
+  const showOnPitch = useCallback((id: string) => {
+    const { cloudProjectId: opened, document: board } = useBoardStore.getState();
+    const type = board.projectType;
+    if (opened !== id || (type !== 'exercise' && type !== 'session')) return;
+    const ui = useUIStore.getState();
+    if ((ui.breakpoint !== 'lg' && ui.breakpoint !== 'xl') || window.innerHeight <= 500) return;
+    // Focus hides the bar.
+    if (ui.focusMode) ui.toggleFocusMode();
+    setBoardEditorOverride(true);
+    sessionStorage.setItem('tmc-on-pitch', '1');
+    ui.setBottomStrip(type);
+  }, []);
+  // After a reload the bar returns with the pitch.
+  const barPending = useRef(boardEditorOverride);
+  useEffect(() => {
+    const id = useBoardStore.getState().cloudProjectId;
+    if (!barPending.current || !id) return;
+    barPending.current = false;
+    showOnPitch(id);
+  });
   const handleSelectProject = useCallback(async (id: string) => {
     setBoardEditorOverride(false);
     await selectProject(id);
-  }, [selectProject]);
+    showOnPitch(id);
+  }, [selectProject, showOnPitch]);
+  /** The full form of an exercise or a session plan, from the card's menu. */
+  const handleOpenDetails = useCallback(async (id: string) => {
+    if (useBoardStore.getState().cloudProjectId !== id) await selectProject(id);
+    else setProjectsDrawerOpen(false);
+    useUIStore.getState().setBottomStrip(null);
+    setBoardEditorOverride(false);
+  }, [selectProject, setProjectsDrawerOpen]);
   // The strip stays open so projects can be browsed one after another. Clicks
   // during a load are ignored: two loads at once could finish out of order.
   const stripLoading = useRef(false);
   const handleStripSelect = useCallback(async (id: string) => {
-    if (stripLoading.current || id === useBoardStore.getState().cloudProjectId) return;
+    if (stripLoading.current) return;
+    if (id === useBoardStore.getState().cloudProjectId) return showOnPitch(id);
     stripLoading.current = true;
     try {
       setBoardEditorOverride(false);
       await selectProject(id, { keepLibrary: true });
-      // Exercises and session plans have their own workspace, without a pitch.
+      showOnPitch(id);
+      // Without a bar under the pitch they have their own workspace, and the strip has no place there.
       const type = useBoardStore.getState().document.projectType ?? 'graphic';
-      if (type !== 'graphic') setProjectsDrawerOpen(false);
+      if (type !== 'graphic' && useUIStore.getState().bottomStrip === 'library') setProjectsDrawerOpen(false);
     } finally {
       stripLoading.current = false;
     }
-  }, [selectProject]);
+  }, [selectProject, showOnPitch]);
   const handleCreateProject = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string) => {
     setBoardEditorOverride(false);
     await createProject(type, sourceGraphicProjectId);
@@ -606,7 +638,7 @@ export function AppShell() {
     setCoachingProfile({ ...coachingProfile, squad: structuredClone(useBoardStore.getState().document.squad ?? []) });
   };
 
-  const handleEditLineupPreset = (slot: number, origin: 'settings' | 'bench' = 'settings') => {
+  const handleEditLineupPreset = (slot: number) => {
     const store = useBoardStore.getState();
     const preset = store.document.lineupPresets?.[slot];
     if (!preset) return false;
@@ -614,7 +646,6 @@ export function AppShell() {
       slot,
       name: preset.name,
       team: preset.team,
-      origin,
       originalElements: structuredClone(store.elements),
       originalSelectedIds: [...store.selectedIds],
       originalIsDirty: store.isDirty,
@@ -740,6 +771,7 @@ export function AppShell() {
             onClose={() => setProjectsDrawerOpen(false)}
             onExpand={() => setLibraryExpanded(true)}
             onSelectProject={(id) => void handleStripSelect(id)}
+            onOpenDetails={(id) => void handleOpenDetails(id)}
             onCreateProject={(type, sourceGraphicProjectId) => void handleCreateProject(type, sourceGraphicProjectId)}
             onRenameProject={(id, name) => void handleRenameProjectById(id, name)}
             onDeleteProject={(id) => void handleDeleteProject(id)}
@@ -773,7 +805,6 @@ export function AppShell() {
         }}
         onRenameProject={handleRenameProject}
         onNewAnimation={() => void projectsController.createAnimation()}
-        onEditLineupPreset={handleEditLineupPreset}
         lineupEdit={lineupEditSession ? {
           name: lineupEditSession.name,
           onSave: () => {
@@ -783,12 +814,9 @@ export function AppShell() {
               lineupEditSession.name,
             );
             if (saved) {
-              const shouldReturnToSettings = lineupEditSession.origin === 'settings';
-              setLineupEditSession(null);
+                            setLineupEditSession(null);
               showToast(t('settings.lineupChangesSaved', { name: lineupEditSession.name }));
-              if (shouldReturnToSettings) {
-                openSettings('squad');
-              }
+              openSettings('squad');
             } else {
               showToast(t('settings.lineupNeedsPlayers'));
             }
@@ -804,12 +832,9 @@ export function AppShell() {
               historyIndex: 0,
               isDirty: lineupEditSession.originalIsDirty,
             });
-            const shouldReturnToSettings = lineupEditSession.origin === 'settings';
-            setLineupEditSession(null);
+                        setLineupEditSession(null);
             showToast(t('settings.lineupEditCancelled'));
-            if (shouldReturnToSettings) {
-              openSettings('squad');
-            }
+            openSettings('squad');
           },
         } : undefined}
 
@@ -817,7 +842,7 @@ export function AppShell() {
         appVersion={appPkg.version}
         onNavigateFooter={(path: string) => navigate(path)}
       />
-        {document.projectType === 'exercise' && boardEditorOverride && (
+        {document.projectType === 'exercise' && boardEditorOverride && bottomStrip !== 'exercise' && (
           <button
             type="button"
             onClick={() => setBoardEditorOverride(false)}
@@ -920,6 +945,7 @@ export function AppShell() {
         currentProjectId={cloudProjectId}
         projectsIsLoading={projectsController.isLoading}
         onSelectProject={handleSelectProject}
+        onOpenDetails={handleOpenDetails}
         onCreateProject={handleCreateProject}
         onDeleteProject={handleDeleteProject}
         onDeleteProjects={projectsController.deleteProjects}
@@ -1020,14 +1046,12 @@ export function AppShell() {
 
         // Squad Bench
         squad={coachingProfile.squad?.length ? coachingProfile.squad : (document.squad ?? [])}
-        squadVisible={squadBenchVisible} // UX-C: use UI preference
         isPro={authIsPro}
         onAddSquadPlayer={(name, number, team, isGoalkeeper) =>
           editSavedSquad(() => addSquadPlayer(name, number, team, isGoalkeeper))}
         onAddSquadPlayers={(players) => editSavedSquad((board) => board.addSquadPlayers(players))}
         onRemoveSquadPlayer={(id) => editSavedSquad(() => removeSquadPlayer(id))}
         onUpdateSquadPlayer={(id, updates) => editSavedSquad((board) => board.updateSquadPlayer(id, updates))}
-        onSetSquadVisible={needsSquadBench(breakpoint, window.innerHeight) ? setSquadBenchVisible : undefined} // only a phone has the bench
         lineupPresets={document.lineupPresets}
         onSaveLineupPreset={(slot, team, name) => {
           const saved = useBoardStore.getState().saveLineupPreset(slot, team, name);
@@ -1039,7 +1063,7 @@ export function AppShell() {
           showToast(applied ? t('settings.lineupApplied', { slot: slot + 1 }) : t('settings.lineupEmpty'));
           return applied;
         }}
-        onEditLineupPreset={(slot) => handleEditLineupPreset(slot, 'settings')}
+        onEditLineupPreset={handleEditLineupPreset}
         onRenameLineupPreset={(slot, name) => {
           useBoardStore.getState().renameLineupPreset(slot, name);
         }}
