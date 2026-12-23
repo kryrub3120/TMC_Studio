@@ -155,3 +155,34 @@ test('strip is available in print mode', async ({ page }) => {
   await expect(page.getByTestId('library-strip')).toBeVisible();
   await expect(page.getByTestId('library-strip').getByText('Rozgrzewka')).toBeVisible();
 });
+
+test('the library and the other strips are never open together', async ({ page }) => {
+  await start(page);
+  const library = page.getByTestId('library-strip');
+  const squad = page.getByTestId('squad-strip');
+  const view = page.getByTestId('view-strip');
+
+  await page.getByTestId('rail-squad').click();
+  await expect(squad).toBeVisible();
+  await expect(library).toBeHidden();
+
+  await page.getByTestId('rail-library').click();
+  await expect(library).toBeVisible();
+  await expect(squad).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(library).toBeHidden();
+  await expect(squad).toBeHidden();
+
+  await page.getByTestId('view-button').click();
+  await expect(view).toBeVisible();
+  await page.getByTestId('rail-library').click();
+  await expect(library).toBeVisible();
+  await expect(view).toBeHidden();
+  await library.getByTestId('library-close').click();
+  await expect(view).toBeHidden();
+
+  // The shortcuts list and the library close each other too.
+  await page.getByTestId('rail-library').click();
+  await page.keyboard.press('?');
+  await expect(library).toBeHidden();
+});

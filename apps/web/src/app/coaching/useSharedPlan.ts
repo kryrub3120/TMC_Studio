@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { autoSessionDate, DEFAULT_SESSION_PLAN_DETAILS, type SessionPlanDetails } from '@tmc/core';
+import { newSessionDate, DEFAULT_SESSION_PLAN_DETAILS, type SessionPlanDetails } from '@tmc/core';
 import { useTranslation } from '@tmc/ui';
 import { useEntitlements } from '../../hooks/useEntitlements';
 import { isSupabaseEnabled } from '../../lib/supabase';
@@ -28,7 +28,8 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
   const fetchCloudProjects = useBoardStore(s => s.fetchCloudProjects);
   const { picked, drafts } = useSharedPlanStore();
   const [now] = useState(() => new Date());
-  const auto = toDateValue(autoSessionDate(now));
+  const profile = useUIStore(s => s.coachingProfile);
+  const auto = toDateValue(newSessionDate(profile.sessionDefaults, now));
   const date = openPlanDate(picked, toDateValue(now), auto);
   // Editing before the list arrives would start a second plan for a day that has one.
   const [ready, setReady] = useState(false);
@@ -43,7 +44,6 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
 
   const draft = drafts[date];
   const existing = draft?.id ? cloudProjects.find(p => p.id === draft.id) : findPlan(cloudProjects, date);
-  const profile = useUIStore(s => s.coachingProfile);
 
   const fresh = useMemo(() => {
     const [year, month, day] = date.split('-');

@@ -347,8 +347,8 @@ export function BoardPage(props: BoardPageProps) {
   const setBottomStrip = useUIStore((s) => s.setBottomStrip);
   const squadStrip = bottomStrip === 'squad' || bottomStrip === 'forms' ? bottomStrip : null;
   // The rail opens it; where there is no rail, the bench stays as it was.
-  const squadShown = rail && !focusMode && !props.library && squadStrip !== null;
-  const viewShown = !focusMode && !props.library && bottomStrip === 'view';
+  const squadShown = rail && !focusMode && squadStrip !== null;
+  const viewShown = !focusMode && bottomStrip === 'view';
   const stripShown = squadShown || viewShown;
   // The settings panel takes the right side; a wide left panel would squeeze the pitch.
   useEffect(() => {
@@ -366,8 +366,7 @@ export function BoardPage(props: BoardPageProps) {
     // One wide panel at a time: opening a left one closes the account panel.
     if (next !== panel) onCloseSettingsModal();
     if (next === 'library') {
-      // One bottom strip at a time: the coaching panels give way to the library.
-      setBottomStrip(null);
+      // Opening it replaces whatever strip was there.
       if (props.library) onCloseProjectsDrawer();
       else onOpenProjectsDrawer('all');
       return;
@@ -743,11 +742,11 @@ export function BoardPage(props: BoardPageProps) {
         {!focusMode && !props.library && (!rail || state.selectedIds.length > 0) && inspector}
       </div>
 
-      <div className="relative shrink-0" data-testid="board-bottom">
+      {/* The library strip takes the place of the bench and playback bar. */}
+      {!props.library && <div className="relative shrink-0" data-testid="board-bottom">
       {/* The strip lies on the hidden bar, so the board keeps its size. */}
       <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: '' } : {})}>
-      {/* The library strip takes the place of the bench and playback bar. */}
-      {!focusMode && !props.library && <>
+      {!focusMode && <>
       {/* Expanded bench stays above playback controls. The desktop rail hosts collapsed actions. */}
       {(!coachingBar || !state.squadVisible) && <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
         <SquadBench
@@ -818,8 +817,8 @@ export function BoardPage(props: BoardPageProps) {
 
       </>}
       </div>
-      {squadShown && !shortcutsOpen && <SquadStrip pro={state.authIsPro} />}
-      {viewShown && !shortcutsOpen && <ViewStrip />}
+      {squadShown && <SquadStrip pro={state.authIsPro} />}
+      {viewShown && <ViewStrip />}
       {shortcutsOpen && (
         <div className="absolute inset-x-2 bottom-1.5 z-50">
           <ShortcutsStrip
@@ -829,9 +828,9 @@ export function BoardPage(props: BoardPageProps) {
           />
         </div>
       )}
-      </div>
-      </div>
+      </div>}
       <Tooltips resolve={resolveShortcut} />
+      </div>
       {/* Command Palette */}
       <CommandPaletteModal
         isOpen={state.commandPaletteOpen}

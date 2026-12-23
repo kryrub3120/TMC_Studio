@@ -38,3 +38,38 @@ test('a tooltip names the button and its keys', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(tip).toBeHidden();
 });
+
+test('the shortcuts strip and the other bottom strips replace each other', async ({ page }) => {
+  const shortcuts = page.getByTestId('shortcuts-strip');
+  const view = page.getByTestId('view-strip');
+  const squad = page.getByTestId('squad-strip');
+
+  await page.getByRole('button', { name: /Accept all|Akceptuj|Aceptar/ }).click();
+  await page.getByTestId('view-button').first().click();
+  await expect(view).toBeVisible();
+  await page.getByTestId('shortcut-trigger').click();
+  await expect(shortcuts).toBeVisible();
+  await expect(view).toBeHidden();
+
+  await page.getByTestId('rail-squad').click();
+  await expect(squad).toBeVisible();
+  await expect(shortcuts).toBeHidden();
+  await page.keyboard.press('?');
+  await expect(shortcuts).toBeVisible();
+  await expect(squad).toBeHidden();
+
+  await page.getByTestId('rail-library').click();
+  await expect(shortcuts).toBeHidden();
+});
+
+test('Escape closes the shortcuts strip before it clears the selection', async ({ page }) => {
+  await page.keyboard.press('p');
+  const strip = page.getByTestId('shortcuts-strip');
+  await page.keyboard.press('?');
+  await expect(strip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(strip).toBeHidden();
+  await expect(page.locator('[data-tour="inspector"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-tour="inspector"]')).toBeHidden();
+});
