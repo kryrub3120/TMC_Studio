@@ -1013,6 +1013,18 @@ export const es: Dictionary = {
     },
   },
   projects: {
+    strip: {
+      new: 'Nuevo',
+      all: 'Todos los proyectos y carpetas',
+      open: 'Abrir',
+      rename: 'Nombre',
+      favorite: 'Favorito',
+      unfavorite: 'No favorito',
+      more: 'Más',
+      loading: 'Cargando…',
+      noMatch: 'Nada coincide',
+      showAll: 'Mostrar todo',
+    },
     title: 'Proyectos',
     back: 'Volver',
     recentProjects: 'Proyectos recientes',
