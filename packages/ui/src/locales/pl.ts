@@ -279,6 +279,18 @@ export const pl: Dictionary = {
     }
 },
   changelog: { title: 'Co nowego', description: 'Czytelna historia tego, jak rozwijamy TMC Studio razem ze społecznością trenerów.', current: 'Aktualna wersja produktu: {{version}}', latest: 'Najnowsza', sections: { new: 'Nowości', improved: 'Usprawnienia', fixed: 'Naprawione' }, releases: {
+    v022: {
+      title: 'Nowy układ na komputerze',
+      summary: 'Narzędzia są w bocznym menu, a ćwiczenie i konspekt opisujesz obok boiska.',
+      menu: 'Na komputerze narzędzia, skład, boisko i warstwy są po lewej. Boisko ma więcej miejsca.',
+      forms: 'Ćwiczenie i konspekt obok boiska: dodajesz ćwiczenia, ustawiasz czas i kolejność, pobierasz PDF.',
+      focus: 'Focus na komputerze: wejście i wyjście klawiszem F, przechodzenie między krokami strzałkami.',
+      show: 'Pokaz 2,5D ma sterowanie poza boiskiem, lepsze kadrowanie i zmianę perspektywy. Powrót do 2D zachowuje krok i zaznaczenie.',
+      squad: 'Skład pamięta wybraną drużynę i zakładkę.',
+      panels: 'Panele dopasowują się do mniejszych ekranów i nie zwężają boiska z obu stron naraz.',
+      drawing: 'Strefy i strzałki kończą się poprawnie, także gdy puścisz mysz nad panelem.',
+      size: 'Boisko nie zmienia rozmiaru przy przełączaniu trybów i podczas rysowania.',
+    },
     v021: {
       title: 'Wypukłe strzałki w 2,5D',
       summary: 'Strzałki w pokazie 2,5D są teraz grube i czytelne, tak jak zawodnicy i sprzęt.',
