@@ -117,7 +117,6 @@ interface UIState {
   // Visibility toggles
   inspectorOpen: boolean;
   /** A8: controlled tab for the inspector — can be switched externally (e.g. double-click element) */
-  inspectorActiveTab: 'props' | 'layers';
   cheatSheetVisible: boolean;
   commandPaletteOpen: boolean;
   gridVisible: boolean;
@@ -139,7 +138,7 @@ interface UIState {
   bottomBarCollapsed: boolean;
   inspectorWidth: number;
   
-  // Layer visibility (for Layers tab)
+  // Layer visibility (for the Widok strip)
   layerVisibility: LayerVisibility;
   
   // Active tool (null = select mode)
@@ -208,7 +207,6 @@ interface UIState {
   // Actions - Visibility
   toggleInspector: () => void;
   setInspectorOpen: (open: boolean) => void;
-  setInspectorActiveTab: (tab: 'props' | 'layers') => void;
   toggleCheatSheet: () => void;
   setCheatSheetVisible: (visible: boolean) => void;
   setHasSeenShortcutsHint: (seen: boolean) => void;
@@ -421,7 +419,6 @@ export const useUIStore = create<UIState>()(
       ).matches,
       isPrintMode: false, // Print mode is UI-only, not persisted
       inspectorOpen: getInitialInspectorState(),
-      inspectorActiveTab: 'props',
       cheatSheetVisible: false, // Never auto-open (Hard Rule A)
       commandPaletteOpen: false,
       gridVisible: false,
@@ -528,10 +525,13 @@ export const useUIStore = create<UIState>()(
       // Visibility actions
       toggleInspector: () => set((s) => ({ inspectorOpen: !s.inspectorOpen })),
       setInspectorOpen: (open) => set({ inspectorOpen: open }),
-      setInspectorActiveTab: (tab) => set({ inspectorActiveTab: tab }),
       
-      toggleCheatSheet: () => set((s) => ({ cheatSheetVisible: !s.cheatSheetVisible })),
-      setCheatSheetVisible: (visible) => set({ cheatSheetVisible: visible }),
+      // The shortcuts list and the project library never stand open together.
+      toggleCheatSheet: () => get().setCheatSheetVisible(!get().cheatSheetVisible),
+      setCheatSheetVisible: (visible) => set((s) => ({
+        cheatSheetVisible: visible,
+        bottomStrip: visible && s.bottomStrip === 'library' ? null : s.bottomStrip,
+      })),
       setHasSeenShortcutsHint: (seen) => set({ hasSeenShortcutsHint: seen }),
       
       openCommandPalette: () => set({ commandPaletteOpen: true }),
@@ -771,7 +771,10 @@ export const useUIStore = create<UIState>()(
         set({ squadBenchVisible: visible });
         queueSync({ squadBenchVisible: visible });
       },
-      setBottomStrip: (bottomStrip) => set({ bottomStrip }),
+      setBottomStrip: (bottomStrip) => set((s) => ({
+        bottomStrip,
+        cheatSheetVisible: bottomStrip === 'library' ? false : s.cheatSheetVisible,
+      })),
       setSquadStripTeam: (squadStripTeam) => set({ squadStripTeam }),
       setCoachingProfile: (profile) => {
         set({ coachingProfile: profile });
