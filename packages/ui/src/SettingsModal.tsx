@@ -1597,7 +1597,14 @@ export function SettingsModal({
             {teamSettings && onUpdateTeam && (
               <div className="border-t border-border pt-4">
                 <h3 className="mb-3 text-sm font-semibold text-text">{t('settings.teamColors')}</h3>
-                <TeamsPanel teamSettings={teamSettings} onUpdateTeam={onUpdateTeam} />
+                <TeamsPanel
+                  teamSettings={teamSettings}
+                  onUpdateTeam={onUpdateTeam}
+                  myKit={coachingProfile?.myKit}
+                  onSaveMyKit={coachingProfile && onUpdateCoachingProfile
+                    ? (myKit) => onUpdateCoachingProfile({ ...coachingProfile, myKit })
+                    : undefined}
+                />
               </div>
             )}
           </>

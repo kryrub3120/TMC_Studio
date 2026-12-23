@@ -7,10 +7,10 @@ import {
   type CoachingProfile,
   type SquadPlayer,
 } from "@tmc/core";
-import { renderBoardSvg } from "@tmc/board-svg";
 import { Avatar, ProjectPreview, useTranslation, type ProjectItem } from "@tmc/ui";
 import { ContentSiteReturnLink } from "../../components/ContentSiteReturnLink";
-import { fitPreviewToElements } from "../../lib/exercisePreview";
+import { boardPreviewImage } from "../../lib/exercisePreview";
+import { downloadSessionPdf } from "../../utils/sessionPdf";
 
 type SaveStatus = "idle" | "saving" | "saved" | "unsaved" | "offline" | "error";
 
@@ -474,21 +474,7 @@ export function GraphicPreview({
   emptyLabel: string;
 }) {
   const board = project?.document;
-  const image = useMemo(() => {
-    if (!board) return;
-    const stepIndex = board.steps[board.currentStepIndex]?.elements.length
-      ? board.currentStepIndex
-      : board.steps.findIndex((step) => step.elements.length);
-    if (stepIndex < 0) return;
-    const svg = renderBoardSvg(board, {
-      stepIndex,
-      teamColors: "document",
-      fitToElements: fitPreviewToElements(board),
-    });
-    // html2canvas needs an intrinsic size to draw the complete viewBox in a PDF.
-    const sized = svg.replace("<svg ", '<svg width="1200" height="750" ');
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sized)}`;
-  }, [board]);
+  const image = useMemo(() => board && boardPreviewImage(board), [board]);
 
   return (
     <div
@@ -794,13 +780,12 @@ export function SessionWorkspace({
   squad = [],
   userInitials,
 }: SessionWorkspaceProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [showGuide, setShowGuide] = useState(false);
   const [exerciseQuery, setExerciseQuery] = useState("");
   const [sessionName, setSessionName] = useState(project.name);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [pdfError, setPdfError] = useState(false);
-  const pdfContentRef = useRef<HTMLDivElement>(null);
   const details: SessionPlanDetails = {
     ...DEFAULT_SESSION_PLAN_DETAILS,
     ...project.sessionPlanDetails,
@@ -870,12 +855,15 @@ export function SessionWorkspace({
   };
 
   const downloadPdf = async () => {
-    if (!pdfContentRef.current || isDownloadingPdf) return;
+    if (isDownloadingPdf) return;
     setIsDownloadingPdf(true);
     setPdfError(false);
 
     try {
-      await downloadElementAsPdf(pdfContentRef.current, pdfFilename(sessionName, "konspekt"));
+      await downloadSessionPdf(
+        { name: sessionName, details: detailsRef.current, profile: coachingProfile, projects, language, t },
+        pdfFilename(sessionName, "konspekt"),
+      );
     } catch (error) {
       console.error("[Coaching PDF] Session export failed", error);
       setPdfError(true);
@@ -906,7 +894,7 @@ export function SessionWorkspace({
       />
 
       <main className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
-        <div ref={pdfContentRef} className="mx-auto max-w-[1500px] px-3 py-5 sm:px-6 print:max-w-none print:p-0">
+        <div className="mx-auto max-w-[1500px] px-3 py-5 sm:px-6 print:max-w-none print:p-0">
           <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between print:mb-3">
             <div className="flex min-w-0 items-center gap-3">
               {coachingProfile?.logoDataUrl && (
@@ -942,7 +930,7 @@ export function SessionWorkspace({
               </div>
               <button
                 type="button"
-                data-pdf-hide
+               
                 onClick={() => void downloadPdf()}
                 disabled={isDownloadingPdf}
                 className="h-10 rounded-md bg-accent px-4 text-sm font-semibold text-bg disabled:opacity-50 print:hidden"
@@ -951,7 +939,7 @@ export function SessionWorkspace({
               </button>
               <button
                 type="button"
-                data-pdf-hide
+               
                 onClick={() => window.print()}
                 className="h-10 rounded-md border border-border bg-surface px-4 text-sm font-semibold text-text hover:border-accent print:hidden"
               >
@@ -1066,7 +1054,7 @@ export function SessionWorkspace({
           </section>
 
           <section className="mt-6 grid gap-6 xl:grid-cols-[280px_minmax(0,1fr)] print:mt-3 print:block">
-            <aside data-pdf-hide className="border border-border bg-surface p-4 print:hidden">
+            <aside className="border border-border bg-surface p-4 print:hidden">
               <h2 className="font-semibold">{t("coaching.session.exerciseLibrary")}</h2>
               <p className="mt-1 text-xs leading-5 text-muted">{t("coaching.session.exerciseLibraryHint")}</p>
               <input
@@ -1212,7 +1200,7 @@ export function SessionWorkspace({
             </div>
           </section>
 
-          <section data-pdf-keep className="mt-6 border-t border-border pt-5 print:mt-4 print:border-black">
+          <section className="mt-6 border-t border-border pt-5 print:mt-4 print:border-black">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-lg font-semibold print:text-black">{t("coaching.session.squad")}</h2>
               <div className="flex gap-2 print:hidden">
@@ -1291,7 +1279,7 @@ export function SessionWorkspace({
             </div>
           </section>
 
-          <section data-pdf-keep className="mt-6 border-t border-border pt-5 print:mt-4 print:border-black">
+          <section className="mt-6 border-t border-border pt-5 print:mt-4 print:border-black">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-lg font-semibold print:text-black">{t("coaching.session.workOrganization")}</h2>
               <button
@@ -1401,7 +1389,7 @@ export function SessionWorkspace({
           </section>
 
           <section
-            data-pdf-keep
+           
             className="mt-6 grid gap-4 border-t border-border pt-5 md:grid-cols-3 print:mt-4 print:grid-cols-3 print:border-black"
           >
             <TextArea

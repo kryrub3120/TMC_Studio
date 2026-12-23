@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### TMC Studio: PDF sesji i mój strój (po testach 0.23.0)
+- **PDF konspektu to „Karta treningu”** (A4 pionowo): nagłówek z datą, godzinami i herbem klubu, pasek czasu, liczby, cele, ćwiczenia z rysunkiem i godziną rozpoczęcia, kadra, sztab, sprzęt i notatki. Tekst można zaznaczyć i ostro wydrukować, puste pola nie trafiają na kartę.
+- **„Zapisz jako mój strój”** w Skład, Strój (i w ustawieniach drużyn): własny komplet jest pod ręką na każdej tablicy.
+
 ### TMC Studio: nowy panel udostępniania (po testach 0.23.0)
 - **Podgląd** to dokładnie klatka filmu do posta: całe boisko, 16:9, także na telefonie trzymanym pionowo.
 - **Jedna kolumna** (obok filmu, a w pionie pod nim): tekst, widok, nazwiska i kroki. Główny przycisk na dole mówi, co zrobi teraz.

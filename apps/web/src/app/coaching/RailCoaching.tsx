@@ -11,6 +11,7 @@ import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { withCurrentStepElements } from '../../store/slices/documentSlice';
 import { mergePlans } from '../../store/sharedPlan';
+import { downloadSessionPdf } from '../../utils/sessionPdf';
 import { toDateValue, useSharedPlan } from './useSharedPlan';
 import { downloadElementAsPdf, Field, GraphicPreview, pdfFilename, TextArea } from './CoachingWorkspace';
 
@@ -39,7 +40,6 @@ function currentBoard() {
   return { ...document, currentStepIndex, steps: withCurrentStepElements(document.steps, currentStepIndex, elements) };
 }
 
-const timing = ['date', 'startTime', 'microcycleDay', 'venue'] as const;
 const notes = ['staff', 'objectives', 'organizationNotes', 'equipmentNotes', 'lineupNotes'] as const;
 
 function Stepper({ name, value, placeholder, onLess, onMore, onType, type = 'number' }: {
@@ -140,6 +140,7 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
   const [snapshot, setSnapshot] = useState<ProjectItem>();
   const exercise = { ...DEFAULT_EXERCISE_DETAILS, ...snapshot?.exerciseDetails };
   const [pdfError, setPdfError] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [pop, setPop] = useState<'date' | 'more' | 'item' | 'add' | null>(null);
   const [selected, setSelected] = useState('');
   const [query, setQuery] = useState('');
@@ -153,13 +154,27 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
     return () => clearTimeout(timer);
   }, [removed]);
   const exportPdf = async () => {
-    if (snapshot) return;
+    if (snapshot || busy) return;
     setPdfError(false);
+    if (kind === 'session') {
+      setBusy(true);
+      try {
+        await downloadSessionPdf(
+          { name: planName, details: { ...plan, date }, profile: useUIStore.getState().coachingProfile,
+            projects, language, t },
+          pdfFilename(planName + ' - ' + t('boardRail.session'), kind));
+      } catch {
+        setPdfError(true);
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     try {
       // Only mount the print layout for the synchronous DOM clone, never on every edit.
-      flushSync(() => setSnapshot({ ...project, name: kind === 'session' ? planName : project.name, document: currentBoard(), thumbnailUrl: undefined }));
+      flushSync(() => setSnapshot({ ...project, name: project.name, document: currentBoard(), thumbnailUrl: undefined }));
       if (!pdfRef.current) throw new Error('Missing PDF layout');
-      await downloadElementAsPdf(pdfRef.current, pdfFilename((kind === 'session' ? planName : project.name) + ' - ' + t(`boardRail.${kind}`), kind));
+      await downloadElementAsPdf(pdfRef.current, pdfFilename(project.name + ' - ' + t(`boardRail.${kind}`), kind));
     } catch {
       setPdfError(true);
     } finally {
@@ -236,9 +251,9 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
   const fieldValue = (key: typeof textFields[number]) => key === 'description' ? project.description ?? '' : details[key];
   const shown = textFields.filter(key => fieldValue(key) || opened.includes(key));
   const pdfButton = (
-    <button type="button" className={primary} data-testid="rail-pdf" disabled={!!snapshot} onClick={exportPdf}
+    <button type="button" className={primary} data-testid="rail-pdf" disabled={!!snapshot || busy} onClick={exportPdf}
       aria-label={t(kind === 'exercise' ? 'coaching.exercise.downloadPdf' : 'coaching.session.downloadPdf')}>
-      {snapshot ? '…' : 'PDF'}
+      {snapshot || busy ? '…' : 'PDF'}
     </button>
   );
   const browse = <button type="button" className={`${soft} min-h-11 px-3`} data-testid="rail-browse" onClick={onBrowse}>{t('boardRail.library')}</button>;
@@ -247,43 +262,22 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
     <section data-testid={'rail-form-' + kind} aria-label={t(`boardRail.${kind}`)}
       onKeyDown={event => { if (event.key === 'Escape' && pop) { event.stopPropagation(); setPop(null); } }}
       className={`relative flex h-20 w-full shrink-0 items-center gap-2 border-t border-border bg-surface px-3 text-text ${pop ? 'z-[200]' : 'z-30'}`}>
-      {snapshot && <div hidden>
+      {snapshot && kind === 'exercise' && <div hidden>
         <div ref={pdfRef} data-pdf-kind={kind} className="space-y-4">
           <h1 className="break-words text-2xl font-bold">{t(`boardRail.${kind}`)} · {snapshot.name}</h1>
-          {kind === 'exercise' ? <>
-            <div className="pt-4">
-              <GraphicPreview project={snapshot} projects={[]} emptyLabel={project.name} />
-            </div>
-            <div className="grid grid-cols-3 gap-4">
-              <p><b>{t('coaching.exercise.duration')}</b> · {exercise.durationMinutes}</p>
-              {exercise.intervalSets && <p><b>{t('coaching.exercise.intervals')}</b> · {exercise.intervalSets} × {exercise.intervalWorkMinutes} min · {t('coaching.exercise.restMinutes')} {exercise.intervalRestMinutes ?? 0}</p>}
-              {(['players', 'category', 'objective', 'description', 'organization', 'coachingPoints', 'progression', 'equipment'] as const).map(key => {
-                const value = key === 'description' ? snapshot.description : exercise[key];
-                return value && <div key={key} data-pdf-keep className="whitespace-pre-wrap break-words">
-                  <b className="block">{t(`coaching.exercise.${key}`)}</b>{value}
-                </div>;
-              })}
-            </div>
-          </> : <>
-            <h2 className="text-xl">{t('projects.session.total', { minutes: total })}</h2>
-            {[...timing, ...notes].map(key => (key === 'date' ? date : plan[key]) && (
-              <div key={key} className="whitespace-pre-wrap break-words"><b>{t(`coaching.session.${key}`)}</b> · {key === 'date' ? date : plan[key]}</div>
-            ))}
-            {items.map((item, index) => (
-              <section key={item.id} data-pdf-keep className="flex items-start gap-5 border-t border-border py-3">
-                {item.previewDocument && <div className="w-80 shrink-0">
-                  <GraphicPreview project={{ id: item.id, name: item.name, updatedAt: item.previewDocument.updatedAt,
-                    document: item.previewDocument, isCloud: false }} projects={[]} emptyLabel={item.name} />
-                </div>}
-                <div className="min-w-0 whitespace-pre-wrap break-words">
-                  <h3 className="text-lg font-bold">{index + 1}. {item.name} · {item.durationMinutes} min</h3>
-                  <p>{item.previewDocument?.exerciseDetails?.objective}</p>
-                  <p>{item.previewDocument?.description}</p>
-                  <p>{item.notes}</p>
-                </div>
-              </section>
-            ))}
-          </>}
+          <div className="pt-4">
+            <GraphicPreview project={snapshot} projects={[]} emptyLabel={project.name} />
+          </div>
+          <div className="grid grid-cols-3 gap-4">
+            <p><b>{t('coaching.exercise.duration')}</b> · {exercise.durationMinutes}</p>
+            {exercise.intervalSets && <p><b>{t('coaching.exercise.intervals')}</b> · {exercise.intervalSets} × {exercise.intervalWorkMinutes} min · {t('coaching.exercise.restMinutes')} {exercise.intervalRestMinutes ?? 0}</p>}
+            {(['players', 'category', 'objective', 'description', 'organization', 'coachingPoints', 'progression', 'equipment'] as const).map(key => {
+              const value = key === 'description' ? snapshot.description : exercise[key];
+              return value && <div key={key} data-pdf-keep className="whitespace-pre-wrap break-words">
+                <b className="block">{t(`coaching.exercise.${key}`)}</b>{value}
+              </div>;
+            })}
+          </div>
         </div>
       </div>}
       {pdfError && <p role="alert" className="absolute bottom-full right-3 mb-2 rounded-xl bg-surface px-3 py-2 text-sm text-red-400">{t('coaching.exercise.pdfError')}</p>}

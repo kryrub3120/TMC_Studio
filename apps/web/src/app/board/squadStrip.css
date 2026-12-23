@@ -20,6 +20,8 @@
 .squad-strip .strip-tile[aria-pressed=true] { background: #75efd024; box-shadow: inset 0 0 0 2px #75efd0; }
 .squad-strip .strip-kit { width: 66px; height: 54px; gap: 0; background: #ffffff18; }
 .squad-strip .strip-kit svg + svg { margin-left: -12px; align-self: flex-end; }
+.squad-strip .strip-kit.mine { width: auto; padding: 0 10px 0 8px; }
+.squad-strip .strip-kit.mine span { margin-left: 6px; font-size: 12px; white-space: nowrap; }
 .squad-strip .strip-kit[aria-pressed=true] { box-shadow: inset 0 0 0 2px #75efd0; }
 .strip-color i { width: 28px; height: 28px; border-radius: 99px; box-shadow: inset 0 0 0 1px #ffffff66; }
 .squad-strip .strip-color[aria-pressed=true] i { box-shadow: 0 0 0 2px #0b1425, 0 0 0 4px #75efd0; }
@@ -58,6 +60,12 @@
   .squad-strip .strip-icon.redo { display: none; }
   .squad-strip .strip-segments button { padding: 0 8px; }
   .squad-strip .strip-name { flex-basis: 120px; }
+}
+
+/* An upright tablet has no room beside the kit tabs: the kits take a row of their own. */
+@media (min-width: 768px) and (max-width: 900px) {
+  .squad-strip.kit section { height: auto; flex-wrap: wrap; justify-content: flex-end; padding: 8px; }
+  .squad-strip.kit .strip-scroll { order: -1; flex-basis: 100%; height: 56px; }
 }
 
 .squad-strip .view-toggle { padding: 0 12px; height: 48px; background: #ffffff0d; color: #94a3b8; white-space: nowrap; font-size: 13px; }

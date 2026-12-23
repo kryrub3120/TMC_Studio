@@ -1285,6 +1285,7 @@ export const en = {
       guide: { title: 'Create a complete exercise', 1: { title: 'Add the graphic', body: 'Choose an existing drawing or enter the board editor and prepare a new setup.' }, 2: { title: 'Describe the work', body: 'Set the objective, organization, duration, number of players and equipment.' }, 3: { title: 'Save and reuse', body: 'The exercise is saved automatically and becomes available in every session plan.' } },
     },
     session: {
+      cardPlayers: 'Players',
       loadPresetGroups: 'Load groups',
       exportPdf: 'Download PDF', nameLabel: 'Session name', downloadPdf: 'Download PDF', downloadingPdf: 'Creating PDF…', print: 'Print', pdfError: 'We could not create the PDF. Please try again.', eyebrow: 'Training session plan', totalTime: 'Total duration', date: 'Date', microcycleDay: 'Microcycle day', venue: 'Venue', startTime: 'Start time', staff: 'Staff', objectives: 'Session objectives', microcycle: 'Microcycle', mesocycle: 'Mesocycle', playerCount: 'Players', exerciseLibrary: 'Exercise library', exerciseLibraryHint: 'Add saved exercises directly to the session.', searchExercises: 'Search exercises…', noExercises: 'No matching exercises.', trainingContent: 'Training content', emptyPlan: 'Add the first exercise from the library on the left.', exerciseNotes: 'Content, rules, variants and coaching notes…', squad: 'Squad', newGroup: 'New group', addGroup: 'Add position group', playersPlaceholder: 'One player per line', workOrganization: 'Staff organization', addStaff: 'Add staff member', coach: 'Coach', beforeTraining: 'Before training', exerciseShort: 'Ex.', organizationNotes: 'Organization of equipment / spaces', equipmentNotes: 'Equipment and preparation', lineupNotes: 'Lineups and additional notes',
       guide: { title: 'Build a training session plan', 1: { title: 'Complete session data', body: 'Set the date, MD, venue, staff, objectives, workload and squad.' }, 2: { title: 'Add exercises', body: 'Use the exercise library, set the order, duration and instructions for every block.' }, 3: { title: 'Organize and export', body: 'Assign staff responsibilities, add equipment notes, then print or save the plan as PDF.' } },
@@ -2516,6 +2517,9 @@ export const en = {
     pasteHint: 'Paste a list: one player per line. GK marks the goalkeeper.',
     pasteExample: '1 Name GK\n4 Name\nName 9\nName',
     addCount: 'Add players: {{count}}',
+    myKit: 'My kit',
+    saveMyKit: 'Save as my kit',
+    myKitSaved: 'Saved. You will find it under Kits.',
     part: {
       kits: 'Kits',
       primaryColor: 'Shirt',
