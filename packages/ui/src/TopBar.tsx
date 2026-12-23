@@ -377,7 +377,7 @@ const MenuBackdrop: React.FC<{ onClose: () => void; interactive?: boolean }> = (
 );
 
 const ToolMenuPanel: React.FC<{ widthClass?: string; dataTour?: string; children: React.ReactNode }> = ({ widthClass = 'w-[320px]', dataTour, children }) => (
-  <div data-tour={dataTour} className={`absolute right-0 top-full z-50 mt-2 rounded-lg border border-border bg-surface p-2 shadow-lg ${widthClass} max-sm:fixed max-sm:inset-x-2 max-sm:top-12 max-sm:w-auto max-h-[calc(100dvh-4rem)] overflow-y-auto`}>
+  <div data-tour={dataTour} className={`absolute right-0 top-full z-50 mt-2 rounded-lg border border-border bg-surface p-2 shadow-lg ${widthClass} max-sm:fixed max-sm:inset-x-2 max-sm:top-[93px] max-sm:w-auto max-h-[calc(100dvh-4rem)] max-sm:max-h-[calc(100dvh-7rem)] overflow-y-auto`}>
     {children}
   </div>
 );
@@ -1142,9 +1142,9 @@ export const TopBar: React.FC<TopBarProps> = ({
   };
 
   return (
-    <header className="h-12 shrink-0 px-2 sm:px-4 flex items-center justify-between bg-surface border-b border-border z-topbar">
-      {/* Left: Logo + Project */}
-      <div className="flex min-w-0 max-w-[42%] shrink items-center gap-2 sm:max-w-[38%] sm:gap-3 xl:max-w-none">
+    <header className="h-12 shrink-0 px-2 sm:px-4 flex items-center justify-between bg-surface border-b border-border z-topbar max-sm:h-auto max-sm:flex-wrap">
+      {/* Left: Logo + Project. A phone has no room for it beside the actions: it gets its own row. */}
+      <div className="flex min-w-0 max-w-[42%] shrink items-center gap-2 sm:max-w-[38%] sm:gap-3 xl:max-w-none max-sm:order-last max-sm:h-11 max-sm:max-w-none max-sm:basis-full">
         {leading}
         {/* Logo */}
         <div className="flex items-center gap-2">
@@ -1160,7 +1160,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         <div className="w-px h-5 bg-border hidden sm:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden" />
 
         {/* Project name + saved status */}
-        <div data-tour="projects" className="flex min-w-0 items-center gap-2 px-2 py-1 -mx-2">
+        <div data-tour="projects" className="flex min-w-0 items-center gap-2 px-2 py-1 -mx-2 max-sm:flex-1">
           {/* Folder icon - click opens Projects drawer */}
           <button
             onClick={onOpenProjects}
@@ -1192,7 +1192,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 setEditValue(projectName);
                 setIsEditing(true);
               }}
-              className="max-w-[90px] truncate text-sm font-medium text-text transition-colors hover:text-accent cursor-text sm:max-w-[150px] lg:min-w-[90px] lg:text-left xl:max-w-[200px]"
+              className="max-w-[90px] truncate max-sm:h-11 max-sm:min-w-0 max-sm:max-w-none max-sm:flex-1 max-sm:text-left text-sm font-medium text-text transition-colors hover:text-accent cursor-text sm:max-w-[150px] lg:min-w-[90px] lg:text-left xl:max-w-[200px]"
               data-testid="project-name"
               data-tip={t('topbar.clickRename')}
             >
@@ -1250,7 +1250,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       {viewSwitch && <div className="ml-auto shrink-0 px-2">{viewSwitch}</div>}
 
       {/* Right: Actions */}
-      <div className="ml-auto flex min-w-0 shrink-0 items-center gap-0.5 sm:gap-1">
+      <div className="ml-auto flex min-w-0 shrink-0 items-center gap-0.5 sm:gap-1 max-sm:h-12">
         {/* Command Palette Trigger */}
         <button
           data-tour="shortcuts"
@@ -1316,13 +1316,13 @@ export const TopBar: React.FC<TopBarProps> = ({
         <div className="hidden xl:block">
           <button type="button" onClick={onOpenHelp} data-tour="help" data-testid="topbar-help"
             aria-label={t('topbar.help')} data-tip={t('topbar.help')}
-            className="rounded-md p-2 text-sm font-medium text-muted hover:bg-surface2 hover:text-text 2xl:px-2.5 2xl:py-1.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+            className="rounded-md p-2 text-sm font-medium text-muted hover:bg-surface2 hover:text-text min-[1700px]:px-2.5 min-[1700px]:py-1.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
             {/* A lifebuoy, not "?": that key belongs to the shortcut list. */}
-            <svg className="h-4 w-4 2xl:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <svg className="h-4 w-4 min-[1700px]:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" />
               <path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6" />
             </svg>
-            <span className="hidden 2xl:inline">{t('topbar.help')}</span>
+            <span className="hidden min-[1700px]:inline">{t('topbar.help')}</span>
           </button>
         </div>
 
