@@ -9,3 +9,4 @@
 .print-view .view-switch button, .print-view .tmc-show .view-switch button { color: #0b1220; }
 .print-view .view-switch button[aria-pressed=true] { background: #75efd0; color: #092d28; }
 .print-view .coach-mark { border-color: #0b122033; background: #ffffffcc; color: #0b1220a6; }
+.print-view [data-testid=focus-save] span { color: #0b1220; }

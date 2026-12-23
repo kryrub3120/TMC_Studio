@@ -20,7 +20,7 @@ async function team(page: Page, user: string) {
   await useCloudUser(page, user);
   await openBoard(page);
   await clearBoard(page);
-  if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
+  if (await page.getByTestId('touch-exit-focus').isHidden()) await page.keyboard.press('f');
   await page.getByTestId('focus-open-formations').tap();
   await page.getByTestId('focus-formation-4-3-3').tap();
   await page.getByTestId('strip-close').tap();
@@ -114,13 +114,13 @@ test('saves a picture of the step, flat or in 2.5D', async ({ page }) => {
 
 test.describe('on a computer', () => {
   test.use({ hasTouch: false, viewport: { width: 1440, height: 900 } });
-  test('the effects open from the bottom bar and work with a mouse', async ({ page }) => {
+  test('the effects stand in the bottom bar and work with a mouse', async ({ page }) => {
     const user = 'dev-e2e-effects-mouse';
     await useCloudUser(page, user);
     await openBoard(page);
     await clearBoard(page);
-    await expect(page.getByTestId('focus-effects')).toHaveCount(0);
-    await page.getByTestId('open-effects').click();
+    // The effects stand in the bar of the editor, the same as in Focus.
+    await expect(page.getByTestId('focus-effects')).toBeVisible();
     await page.getByTestId('motion-area').click();
     await page.getByTestId('motion-text').click();
     await page.getByTestId('bubble-note').click();
@@ -129,7 +129,5 @@ test.describe('on a computer', () => {
     await expect(boardViewport(page)).toHaveAttribute('data-element-count', '2');
     await expect.poll(async () => (await steps(page, user))[0].elements.map((e) => e.bubble ?? e.spotlight), { timeout: 15_000 })
       .toEqual([true, 'note']);
-    await page.getByTestId('open-effects').click();
-    await expect(page.getByTestId('focus-effects')).toHaveCount(0);
   });
 });
