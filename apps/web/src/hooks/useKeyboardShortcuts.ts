@@ -775,6 +775,11 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
         break;
         
       case 'escape':
+        // One step at a time: the shortcuts strip first, then the selection.
+        if (uiState.cheatSheetVisible) {
+          uiState.setCheatSheetVisible(false);
+          break;
+        }
         cmdRegistry.board.selection.clear();
         break;
         

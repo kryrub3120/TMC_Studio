@@ -7,7 +7,7 @@
  */
 
 import React, { useEffect, useCallback, useRef, useState } from 'react';
-import { SHORTCUT_SECTIONS, TOOL_ACTIONS, HELP_TIPS } from './helpSidebarData';
+import { TOOL_ACTIONS, HELP_TIPS } from './helpSidebarData';
 import type { Plan } from './tutorialSteps.js';
 import { getFaqForPlan, searchFaq, type FaqCta } from './helpFaqData.js';
 import { FaqSearch } from './FaqSearch.js';
@@ -44,6 +44,8 @@ export interface HelpSidebarProps {
   onOpenSettings?: () => void;
   /** Open auth/signup modal */
   onOpenAuthModal?: () => void;
+  /** Opens the shortcuts strip (mouse and keyboard only). */
+  onOpenShortcuts?: () => void;
 }
 
 /** Close icon */
@@ -98,6 +100,7 @@ export const HelpSidebar: React.FC<HelpSidebarProps> = ({
   onOpenTeamPanel,
   onOpenSettings,
   onOpenAuthModal,
+  onOpenShortcuts,
 }) => {
   const { t } = useTranslation();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -209,7 +212,7 @@ export const HelpSidebar: React.FC<HelpSidebarProps> = ({
               : 'text-muted hover:text-text hover:bg-surface2'
           }`}
         >
-          {t('help.shortcuts')}
+          {t('help.quickTools')}
         </button>
         <button
           onClick={() => setActiveTab('faq')}
@@ -227,27 +230,12 @@ export const HelpSidebar: React.FC<HelpSidebarProps> = ({
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-5">
         {activeTab === 'shortcuts' ? (
           <>
-            {/* Section 1: Shortcuts */}
-            <div>
-              <SectionHeader title={t('help.shortcuts')} />
-              <div className="space-y-2">
-                {SHORTCUT_SECTIONS.map((section) => (
-                  <div key={section.title}>
-                    <h4 className="text-[10px] font-medium text-muted uppercase tracking-wider mb-1">{t(`cheatsheet.sections.${section.title}`)}</h4>
-                    <div className="space-y-0.5">
-                      {section.items.map((item) => (
-                        <div key={item.key} className="flex items-center justify-between text-xs">
-                          <span className="text-text">{item.id ? t(`shortcuts.${item.id}`) : item.description}</span>
-                          <kbd className="px-1.5 py-0.5 rounded bg-surface2 border border-border text-[10px] font-mono text-muted">
-                            {item.key}
-                          </kbd>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            {onOpenShortcuts && (
+              <button type="button" onClick={() => { onClose(); onOpenShortcuts(); }} data-testid="help-shortcuts"
+                className="w-full min-h-11 rounded-md bg-surface2 border border-border px-3 text-left text-xs font-medium text-text hover:border-accent/50 [@media(pointer:coarse)]:hidden">
+                {t('shortcutStrip.open')}
+              </button>
+            )}
 
             {/* Section 2: Tools */}
             <div>

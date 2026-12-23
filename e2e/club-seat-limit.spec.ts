@@ -13,7 +13,7 @@ import { openBoard, useCloudUser } from './cloud-board';
 const SEAT_LIMIT_MESSAGE = /Osiągnięto limit miejsc w planie Team/;
 
 async function openClubSettings(page: Page) {
-  await page.locator('button[title="Ustawienia"]').click();
+  await page.locator('button[data-tip="Ustawienia"]').click();
   const dialog = page.locator('[data-tour="settings-modal"]');
   await expect(dialog).toBeVisible();
   await dialog.getByRole('navigation').getByRole('button', { name: 'Klub', exact: true }).click();

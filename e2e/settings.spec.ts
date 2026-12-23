@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 const OPTION_1 = /^(⌥|Alt\+)1$/;
 
 async function openSettings(page: Page, tab: RegExp) {
-  await page.locator('button[title="Ustawienia"], button[title="Settings"], button[title="Ajustes"]').click();
+  await page.locator('button[data-tip="Ustawienia"], button[data-tip="Settings"], button[data-tip="Ajustes"]').click();
   const dialog = page.locator('[data-tour="settings-modal"]');
   await expect(dialog).toBeVisible();
   await dialog.getByRole('navigation').getByRole('button', { name: tab, exact: true }).click();

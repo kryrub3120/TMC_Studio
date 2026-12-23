@@ -33,6 +33,8 @@ export interface BoardTopBarSectionProps {
   onToggleTheme: () => void;
   onOpenPalette: () => void;
   onOpenHelp: () => void;
+  onToggleShortcuts?: () => void;
+  shortcutsOpen?: boolean;
   onSelectArrowTool?: (type: ArrowType) => void;
   onSelectZoneTool?: (shape: ZoneShape) => void;
   onAddEquipment?: (type: EquipmentType, variant?: EquipmentVariant) => void;
@@ -73,6 +75,8 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
     onToggleTheme,
     onOpenPalette,
     onOpenHelp,
+    onToggleShortcuts,
+    shortcutsOpen,
     onSelectArrowTool,
     onSelectZoneTool,
     onAddEquipment,
@@ -115,6 +119,8 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
       onToggleTheme={onToggleTheme}
       onOpenPalette={onOpenPalette}
       onOpenHelp={onOpenHelp}
+      onToggleShortcuts={onToggleShortcuts}
+      shortcutsOpen={shortcutsOpen}
       onSelectArrowTool={onSelectArrowTool}
       onSelectZoneTool={onSelectZoneTool}
       onAddEquipment={onAddEquipment}

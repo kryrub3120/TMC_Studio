@@ -59,6 +59,7 @@ export const SHORTCUT_MAP: ShortcutEntry[] = [
   { id: 'add-dribble-arrow', key: 'D', description: 'Dribble Arrow', category: 'elements', context: 'global' },
   { id: 'add-zone', key: 'Z', description: 'Rect Zone', category: 'elements', context: 'global' },
   { id: 'add-ellipse-zone', key: 'Shift+Z', description: 'Ellipse Zone', category: 'elements', context: 'global' },
+  { id: 'add-polygon-zone', key: 'Alt+Z', description: 'Polygon Zone', category: 'elements', context: 'global' },
   { id: 'add-text', key: 'T', description: 'Text Label', category: 'elements', context: 'global' },
   { id: 'freehand-draw', key: 'Shift+D', description: 'Freehand Draw', category: 'elements', context: 'global' },
   { id: 'highlighter', key: 'H', description: 'Highlighter', category: 'elements', context: 'global' },
@@ -89,6 +90,11 @@ export const SHORTCUT_MAP: ShortcutEntry[] = [
   { id: 'stroke-width-inc', key: 'Alt+→', description: 'Increase Stroke Width', category: 'elements', context: 'selection' },
   { id: 'stroke-width-dec', key: 'Alt+←', description: 'Decrease Stroke Width', category: 'elements', context: 'selection' },
 
+  { id: 'resize-selected-up', key: '+', description: 'Make Selected Bigger', category: 'edit', context: 'selection' },
+  { id: 'resize-selected-down', key: '-', description: 'Make Selected Smaller', category: 'edit', context: 'selection' },
+  { id: 'text-bold', key: '⌘B', description: 'Bold Text', category: 'edit', context: 'element-text' },
+  { id: 'text-italic', key: '⌘I', description: 'Italic Text', category: 'edit', context: 'element-text' },
+
   // Arrow-specific
   { id: 'toggle-arrow-number', key: '→', description: 'Toggle Arrow Number', category: 'elements', context: 'element-arrow' },
   { id: 'toggle-auto-numbering', key: 'Shift+N', description: 'Toggle Auto-Numbering', category: 'elements', context: 'global' },
@@ -113,7 +119,10 @@ export const SHORTCUT_MAP: ShortcutEntry[] = [
   { id: 'ungroup-selected', key: 'Alt+G', description: 'Ungroup Selection', category: 'edit', context: 'selection' },
   { id: 'lock-selection', key: 'Shift+L', description: 'Lock / Unlock Selection', category: 'edit', context: 'selection' },
 
+  { id: 'save', key: '⌘S', description: 'Save to Cloud', category: 'edit', context: 'global' },
+
   // ===== VIEW =====
+  { id: 'zoom-fit', key: '0', description: 'Zoom to Fit', category: 'view', context: 'global' },
   { id: 'command-palette', key: '⌘K', description: 'Command Palette', category: 'view', context: 'global' },
   { id: 'focus-mode', key: 'F', description: 'Focus Mode', category: 'view', context: 'global' },
   { id: 'toggle-inspector', key: 'I', description: 'Toggle Inspector', category: 'view', context: 'global' },

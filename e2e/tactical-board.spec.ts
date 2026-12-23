@@ -268,7 +268,7 @@ test.describe('Tactical Board — Guest Golden Path', () => {
   });
 
   test('topbar settings shortcut opens preferences directly', async ({ page }) => {
-    await page.locator('button[title="Ustawienia"], button[title="Settings"], button[title="Ajustes"]').click();
+    await page.locator('button[data-tip="Ustawienia"], button[data-tip="Settings"], button[data-tip="Ajustes"]').click();
     await expect(page.locator('[data-tour="settings-modal"]')).toBeVisible();
     await expect(page.getByText(/Preferencje|Preferences|Preferencias/i).first()).toBeVisible();
   });

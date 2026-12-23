@@ -74,7 +74,7 @@ test('sign in → new project → edit → reload → export PNG → delete', as
   const name = `Smoke ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`;
   await library(page).locator('[data-testid^="create-"][data-testid$="-project"]').first().click();
   await expect(library(page)).toBeHidden();
-  await page.getByRole('banner').getByTitle('Click to rename').first().click();
+  await page.getByRole('banner').locator('[data-tip="Click to rename"]').first().click();
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type(name);
   await page.keyboard.press('Enter');
