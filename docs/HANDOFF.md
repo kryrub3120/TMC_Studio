@@ -3,7 +3,7 @@
 Na hasło **„przejmuj koordynację”** przeczytaj ten plik w całości. Repo ma wystarczyć: nowe konto nie widzi
 czatu projektu, plików projektu ani prywatnych makiet poprzedniego konta.
 
-_Stan na 2026-12-23 06:05 (UTC+0), `main` = f0a7a05 (#345). Aktualizuj po każdym większym scaleniu._
+_Stan na 2026-12-23 13:00 (UTC+0), wydanie 0.23.0. Aktualizuj po każdym większym scaleniu._
 
 ## 1. Co czytać, po kolei
 
@@ -16,37 +16,21 @@ _Stan na 2026-12-23 06:05 (UTC+0), `main` = f0a7a05 (#345). Aktualizuj po każdy
 
 Potem odpisz Krystianowi po polsku, krótko: co do scalenia, co w toku, czego potrzebujesz od niego.
 
-## 2. Stan PR-ów (23.12 rano)
+## 2. Stan po wydaniu 0.23.0
 
-W `main` z ostatniej nocy: #354, #353, #344, #342, #350, #340, #345 (wcześniej #338, #339, #347, #348).
-
-**Zostało do nocnego scalenia** (robi wątek „Połącz nowy edytor bez regresji”): #341 (konto i ustawienia po prawej),
-potem #346 (skróty i Pomoc; zawiera #341). Jeśli nie ma ich w `main`, sprawdź ich opisy.
-
-**Szkice bez zgody na scalenie:**
-
-| PR | Co |
-| --- | --- |
-| #362 | Nazwa projektu nie znika na górnej belce |
-| #351 | Udostępnianie animacji na X (pasek z filmem i opisem) |
-| #352 → #355 → #356 → #357 → #358 → #360 → #361 | TMC Admin, etapy 1–7. Każdy stoi na poprzednim |
-| #343 | Skróty rysowania otwierają Focus (z innego projektu, może być zbędny po #339) |
-| #349 | **PRÓBA, nie scalać.** Wspólny podgląd. **Aktualna kolejność i konflikty są w jego opisie.** |
-
-#337 jest nieaktualny, można zamknąć.
+Cały nowy edytor jest w `main`: paski składu, konspektu i biblioteki, przycisk Widok, panel konta, skróty i Pomoc,
+udostępnianie na X, menu kołowe i wspólny dolny pasek. Wersja, „Co nowego”, Pomoc i strona główna to opisują.
+Panel TMC Admin jest osobną pracą; aktualny stan w opisach jego PR-ów. #349 to była próba, nie scalać.
 
 ## 3. Nowy układ edytora
 
-Zatwierdzony (`docs/handoff/uklad-edytora.md`). #359 jest scalony **tylko do wspólnej gałęzi #349**, nie do `main`.
-Nowy PR do `main` powstanie po #346. Dolny pasek robi wątek „Połącz dolny pasek z Focusem”.
-Udostępnianie i panel admina: opisy w `docs/handoff/udostepnianie.md` i `panel-admin.md`, stan w PR-ach wyżej.
+Wdrożony (`docs/handoff/uklad-edytora.md`). Telefon i samouczek zostają na starym pasku.
 
 **Znany błąd bez poprawki:** przekazanie klubu innemu opiekunowi kończy się błędem bazy.
 
 ## 4. Czeka na Krystiana
 
-- Testy na żywej stronie po nocnych scaleniach; lista testów w opisie #349.
-- Zgoda na scalenie szkiców z tabeli (sugerowana kolejność w #349: #362, #351, układ).
+- Testy wersji 0.23.0 na żywej stronie (komputer, iPad, telefon).
 - Repo: po wszystkich zmianach Krystian ustawi je jako **prywatne**. Do tego czasu jest publiczne, więc nie wpisujemy
   sekretów ani danych użytkowników.
 - Testy na fizycznym iPadzie (#250).
