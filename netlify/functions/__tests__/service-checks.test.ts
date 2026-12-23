@@ -4,9 +4,11 @@ import { runChecks } from '../_serviceChecks';
 describe('service checks', () => {
   let recorded: { service: string; state: string; detail?: object }[];
   let sitemap: string;
+  let expired: number;
 
   beforeEach(() => {
     recorded = [];
+    expired = 0;
     sitemap = '<urlset><url><loc>https://rondopedia.com/pl/ronda/a/</loc><lastmod>2026-01-01T00:00:00Z</lastmod></url></urlset>';
     vi.stubEnv('SUPABASE_URL', 'https://db.example.org');
     vi.stubEnv('SUPABASE_ANON_KEY', 'anon');
@@ -15,6 +17,10 @@ describe('service checks', () => {
     vi.stubEnv('POSTMARK_SERVER_TOKEN', '');
     vi.stubGlobal('fetch', vi.fn(async (input: string | URL, init: RequestInit = {}) => {
       const url = new URL(String(input));
+      if (url.pathname.endsWith('/rpc/expire_access_grants')) {
+        expired += 1;
+        return Response.json(0);
+      }
       if (url.pathname.endsWith('/rpc/record_service_checks')) {
         recorded = JSON.parse(String(init.body)).p_results;
         return new Response(null, { status: 204 });
@@ -35,6 +41,7 @@ describe('service checks', () => {
 
   it('marks broken and outdated sites and never invents a result without a key', async () => {
     await runChecks();
+    expect(expired).toBe(1);
     const state = Object.fromEntries(recorded.map((item) => [item.service, item.state]));
     expect(state).toEqual({
       'site:tmc': 'ok', 'site:rondo': 'warn', 'site:throwin': 'down', 'site:defence': 'down', 'site:store': 'ok',

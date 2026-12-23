@@ -39,8 +39,8 @@ export const TEAM_COPY: Record<Lang, TeamCopy> = {
   pl: {
     team: "Zespół",
     roles: {
-      viewer: { name: "Podgląd", does: "Widzi pulpit, użytkowników i usługi. Niczego nie zmienia, nie widzi kwot." },
-      support: { name: "Obsługa", does: "Widzi pulpit i użytkowników, bez kwot." },
+      viewer: { name: "Podgląd", does: "Widzi pulpit, użytkowników, kluby i usługi. Niczego nie zmienia, nie widzi kwot." },
+      support: { name: "Obsługa", does: "Nadaje Pro i prowadzi kluby, bez kwot." },
       content: { name: "Treści", does: "Tworzy i poprawia ćwiczenia. Publikujesz Ty." },
       newsletter: { name: "Newsletter", does: "Dział pojawi się razem z newsletterem." },
     },
@@ -77,8 +77,8 @@ export const TEAM_COPY: Record<Lang, TeamCopy> = {
   en: {
     team: "Team",
     roles: {
-      viewer: { name: "Viewer", does: "Sees the dashboard, users and services. Changes nothing, sees no amounts." },
-      support: { name: "Support", does: "Sees the dashboard and users, without amounts." },
+      viewer: { name: "Viewer", does: "Sees the dashboard, users, clubs and services. Changes nothing, sees no amounts." },
+      support: { name: "Support", does: "Grants Pro and looks after clubs, without amounts." },
       content: { name: "Content", does: "Creates and edits drills. You publish." },
       newsletter: { name: "Newsletter", does: "The section arrives together with the newsletter." },
     },
@@ -115,8 +115,8 @@ export const TEAM_COPY: Record<Lang, TeamCopy> = {
   es: {
     team: "Equipo",
     roles: {
-      viewer: { name: "Lectura", does: "Ve el resumen, usuarios y servicios. No cambia nada ni ve importes." },
-      support: { name: "Soporte", does: "Ve el resumen y los usuarios, sin importes." },
+      viewer: { name: "Lectura", does: "Ve el resumen, usuarios, clubes y servicios. No cambia nada ni ve importes." },
+      support: { name: "Soporte", does: "Concede Pro y gestiona los clubes, sin importes." },
       content: { name: "Contenidos", does: "Crea y edita ejercicios. Tú publicas." },
       newsletter: { name: "Newsletter", does: "La sección llega junto con el newsletter." },
     },

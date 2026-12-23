@@ -7,9 +7,9 @@ export type Role = "owner" | TeamRole | null;
 
 /** What each role sees. The server checks every read and change on its own. */
 const SECTIONS_BY_ROLE: Record<"owner" | TeamRole, Section[]> = {
-  owner: ["dashboard", "users", "payments", "drills", "team", "services"],
-  viewer: ["dashboard", "users", "services"],
-  support: ["dashboard", "users"],
+  owner: ["dashboard", "users", "clubs", "payments", "drills", "team", "services"],
+  viewer: ["dashboard", "users", "clubs", "services"],
+  support: ["dashboard", "users", "clubs"],
   content: ["drills"],
   newsletter: [],
 };
