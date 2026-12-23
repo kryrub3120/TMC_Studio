@@ -163,6 +163,8 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
     if (isDialogOpen()) return;
     if (e.code === 'Space' && e.target instanceof Element && e.target.closest('[data-touch-layer] button')) return;
     const isCmd = e.metaKey || e.ctrlKey;
+    // An open wheel takes these keys for itself (see RadialMenu).
+    if (!isCmd && !e.altKey && /^(Escape|[1-7]|Arrow(Up|Down|Left|Right))$/.test(e.key) && document.querySelector('.player-wheel')) return;
     const target = e.target as HTMLElement;
     
     // === Guard: Skip if typing in input / select / contentEditable ===

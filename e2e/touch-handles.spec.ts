@@ -27,9 +27,10 @@ for (const mode of ["touch", "mouse"]) {
       const y = Math.round(box.y + box.height / 2);
       await page.touchscreen.tap(x, y);
       await page.touchscreen.tap(x, y);
+      await page.getByTestId("touch-arrows").tap();
       await page
         .getByTestId("touch-tools")
-        .getByRole("button", { name: "Podanie" })
+        .getByRole("menuitem", { name: "Podanie" })
         .tap();
       await page.touchscreen.tap(x + 240, y);
       await expect(board).toHaveAttribute("data-element-count", "1");

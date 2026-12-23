@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Zmienione (nowy układ edytora: menu kołowe)
+
+- Prawy przycisk myszy otwiera to samo koło co dotyk, dla każdego elementu i pustego boiska, także w druku; pionowe menu zniknęło.
+- Puste boisko na iPadzie i telefonie: koło z podmenu zamiast kafelków. Przytrzymanie dowolnego elementu otwiera jego koło.
+- Naprawione: prawy klik w element z zaznaczonej grupy nie rozbija zaznaczenia.
+
 Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.22.0.
 
 ### Fixed

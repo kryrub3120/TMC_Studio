@@ -32,7 +32,6 @@ import {
 import type { TutorialStep } from '@tmc/ui';
 import type { PitchBoardPreset, TextElement } from '@tmc/core';
 import { getPitchBoardId, DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, FREE_SQUAD_LIMIT, PREMIUM_SQUAD_PER_TEAM_LIMIT, isTextElement } from '@tmc/core';
-import { getCanvasContextMenuItems, getContextMenuHeader } from '../../utils/canvasContextMenu';
 import { ANIMATION_ENABLED, QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { useBoardStore } from '../../store';
 import { ShowHost } from '../../stage/ShowHost';
@@ -42,7 +41,7 @@ import { BoardTopBarSection } from './BoardTopBarSection';
 import { BoardCanvasSection } from './BoardCanvasSection';
 import { BoardEditOverlays } from './BoardEditOverlays';
 import { TextAlignToolbar } from './TextAlignToolbar';
-import { CanvasContextMenuOverlay, FocusModeExitBar } from './BoardOverlays';
+import { FocusModeExitBar } from './BoardOverlays';
 import { useBoardPageState, type BoardPageProps } from '../routes/useBoardPageState';
 import { useBoardPageHandlers } from './useBoardPageHandlers';
 import { useDragTrail } from '../../hooks/useDragTrail';
@@ -123,8 +122,6 @@ export function BoardPage(props: BoardPageProps) {
     handleExportPDF: state.exportController.exportPDF,
     handleExportSVG: state.exportController.exportSVG,
     stepsCount: state.boardDoc.steps.length,
-    hideMenu: state.contextMenu.hideMenu,
-    menuElementId: state.contextMenu.menuState.elementId,
     clearSelection: state.clearSelection,
   });
 
@@ -412,7 +409,7 @@ export function BoardPage(props: BoardPageProps) {
       playerOrientationSettings={state.playerOrientationSettings}
       onUpdatePlayerOrientation={state.updatePlayerOrientationSettings}
       isAutoNumbering={state.isAutoNumbering}
-      onToggleAutoNumbering={handlers.contextMenuActions.onToggleAutoNumbering}
+      onToggleAutoNumbering={handlers.toggleAutoNumbering}
       onRenumberArrows={() => {
         useBoardStore.getState().renumberAllArrowsWithHistory();
       }}
@@ -607,6 +604,8 @@ export function BoardPage(props: BoardPageProps) {
             onViewportPanStart={state.canvasEventsController.cancelMarquee}
             onStageDblClick={stageHandlers.handleStageDblClick}
             onContextMenu={contextMenuHandler}
+            menu={state.contextMenu.menuState.visible ? state.contextMenu.menuState : undefined}
+            onMenuClose={state.contextMenu.hideMenu}
             onElementSelect={handlers.handleElementSelect}
             onElementDragEnd={handlers.handleElementDragEnd}
             onElementDragStart={(id, mouseX, mouseY) => state.canvasEventsController.startMultiDrag(id, mouseX ?? 0, mouseY ?? 0)}
@@ -723,24 +722,6 @@ export function BoardPage(props: BoardPageProps) {
               }}
             />
           )}
-
-          {/* Context Menu */}
-          <CanvasContextMenuOverlay
-            visible={state.contextMenu.menuState.visible}
-            x={state.contextMenu.menuState.x}
-            y={state.contextMenu.menuState.y}
-            header={getContextMenuHeader(state.elements.find(el => el.id === state.contextMenu.menuState.elementId) ?? null, t)}
-            items={getCanvasContextMenuItems(
-              state.elements.find(el => el.id === state.contextMenu.menuState.elementId) ?? null,
-              {
-                ...handlers.contextMenuActions,
-                isAutoNumbering: state.isAutoNumbering,
-              },
-              state.selectedIds.length,
-              t
-            )}
-            onClose={state.contextMenu.hideMenu}
-          />
         </div>
         {props.library}
         </div>

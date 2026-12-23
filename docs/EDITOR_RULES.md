@@ -33,13 +33,13 @@ Zmieniasz gest, klik lub skrót = popraw tabelę w tym samym PR.
 | Gest | Dziś | Docelowo (propozycja) |
 | --- | --- | --- |
 | Lewy przycisk | zaznacza i przesuwa | bez zmian |
-| Prawy przycisk | pionowe menu | koło, w całości na ekranie, bez menu przeglądarki |
+| Prawy przycisk | koło (menu radialne) dla każdego elementu i pustego boiska, także w druku | wdrożone |
 | Kółko / dwa palce na trackpadzie | nic na boisku; nad zaznaczonym elementem zmienia jego rozmiar | decyzja: przybliża i oddala do kursora. Propozycja: także nad zaznaczonym elementem, a jego rozmiar zmienia się z menu i skrótem |
 | Szczypanie na trackpadzie, Ctrl/Cmd + kółko | zoom do kursora | bez zmian |
 | Spacja + przeciągnięcie | przesuwa widok | bez zmian |
 | Alt + kółko | obrót zawodnika | bez zmian |
-| Ctrl + klik na Macu | może przyjść jako prawy przycisk | musi otwierać koło |
-| Dotknięcie, przytrzymanie, dwa razy | menu elementu / menu boiska | bez zmian |
+| Ctrl + klik na Macu | otwiera koło (do sprawdzenia na Macu) | bez zmian |
+| Dotknięcie, przytrzymanie, dwa razy | dotknięcie zawodnika i dwa razy w boisko: koło; przytrzymanie dowolnego elementu: koło | bez zmian |
 | Dwa / trzy palce, stuknięcie w puste pole | cofnij / ponów | bez zmian |
 | Szczypanie palcami | zoom | bez zmian |
 | Rysik | rysuje; w trybie rysika palce nie zostawiają śladu | bez zmian, test na prawdziwym iPadzie |
@@ -108,3 +108,9 @@ Lista obowiązkowa:
 - [ ] Pełne E2E. Testów nie wolno osłabiać: zmieniony test ma w opisie PR stare i nowe zachowanie.
 
 CI uruchamia te testy tylko w Chromium. Safari, Pencil i trackpad wymagają ręcznego sprawdzenia na urządzeniu.
+
+## Koło (menu radialne)
+
+- Maks. 7 pozycji dookoła, na dole jeden przycisk: kosz przy elemencie, × przy pustym polu, strzałka w podmenu.
+- Zawsze w całości na boisku; odsunięte od elementu pokazuje w środku jego numer lub nazwę.
+- Klawisze 1–7, strzałki i Esc. Skróty `⌘/Ctrl+C`, `⌘/Ctrl+D`, `Shift+L`, `Del` i reszta działają jak dotąd.

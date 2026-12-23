@@ -72,6 +72,9 @@ export interface BoardCanvasSectionProps {
   isPlaying: boolean;
   activeTool: string | null;
   isPrintMode: boolean;
+  /** A right click: the wheel to open, in screen pixels. */
+  menu?: { x: number; y: number; elementId: string | null; seq: number };
+  onMenuClose: () => void;
   
   // Marquee state
   marqueeStart: Position | null;
@@ -163,6 +166,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     isPlaying,
     activeTool,
     isPrintMode,
+    menu,
+    onMenuClose,
     marqueeStart,
     marqueeEnd,
     drawingStart,
@@ -640,6 +645,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const [touchPoint, setTouchPoint] = useState<Position>();
   const [touchDragging, setTouchDragging] = useState(false);
   const [extended, setExtended] = useState(false);
+  const [heldAt, setHeldAt] = useState<Position>();
   const tap = useRef<{ pointerId: number; x: number; y: number; time: number; id?: string }>();
   const previousTap = useRef<Position & { time: number; id?: string }>();
   const [doubleTapped, setDoubleTapped] = useState(false);
@@ -648,7 +654,34 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     tap.current = undefined;
     previousTap.current = undefined;
     setTouchTarget(undefined);
-  }, [currentStepIndex, editable, focusMode]);
+    onMenuClose();
+  }, [currentStepIndex, editable, focusMode, onMenuClose]);
+  // Zooming moves everything from under the wheel.
+  useEffect(() => {
+    setTouchTarget(undefined);
+    onMenuClose();
+  }, [zoom, onMenuClose]);
+  // Where the right click fell, fixed at the moment of the click.
+  const clicked = useMemo(() => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!menu || !rect) return undefined;
+    return { x: (menu.x - rect.left - panOffset.x) / effectiveZoom, y: (menu.y - rect.top - panOffset.y) / effectiveZoom };
+    // Only a new click moves the wheel.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [menu?.seq]);
+  useEffect(() => {
+    if (!menu) return;
+    // While a tool draws or the animation plays there is no wheel to open.
+    if (!editable) {
+      onMenuClose();
+      return;
+    }
+    const outside = (e: PointerEvent) => {
+      if (!(e.target as Element).closest?.('[data-touch-layer]') && !containerRef.current?.contains(e.target as Node)) onMenuClose();
+    };
+    window.addEventListener('pointerdown', outside, true);
+    return () => window.removeEventListener('pointerdown', outside, true);
+  }, [menu, editable, onMenuClose, containerRef]);
   const target = elements.find((el) => el.id === touchTarget);
   const singleTarget = target && selectedIds.length === 1 && selectedIds[0] === target.id ? target : undefined;
   const selectedTool = editable && !touchDragging && !marqueeStart ? singleTarget : undefined;
@@ -658,9 +691,21 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const hasRotationGrip = player && playerOrientationSettings?.enabled &&
     (playerOrientationSettings.showArms || (playerOrientationSettings.showVision && player.showVision !== false));
   const menuPlayer = hasRotationGrip && !doubleTapped && !extended ? undefined : player;
-  const origin = menuPlayer?.position ?? (typeof touchTarget === 'object' ? touchTarget : undefined);
+  // A held finger opens the wheel on anything else, too.
+  const held = extended && singleTarget && !player ? singleTarget : undefined;
+  const mouseWheel = editable && menu && clicked ? { target: elements.find((el) => el.id === menu.elementId) } : undefined;
+  const wheelTarget = mouseWheel ? mouseWheel.target : menuPlayer ?? held;
+  const centred = wheelTarget && (isPlayerElement(wheelTarget) || isBallElement(wheelTarget) || wheelTarget.type === 'equipment')
+    ? wheelTarget.position : undefined;
+  const origin = mouseWheel
+    ? centred ?? clicked
+    : menuPlayer?.position ?? (held ? centred ?? heldAt : typeof touchTarget === 'object' ? touchTarget : undefined);
   /** The wheel of a tapped spot needs the room of the bars. */
-  const focusBars = !origin || !!player;
+  const focusBars = !!mouseWheel || !origin || !!wheelTarget;
+  const closeWheel = () => {
+    setTouchTarget(undefined);
+    onMenuClose();
+  };
   const single = selectedIds.length === 1 ? elements.find((el) => el.id === selectedIds[0]) : undefined;
   const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
@@ -692,8 +737,11 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   function beginTap(e: React.PointerEvent) {
     tap.current = undefined;
     setTouchTarget(undefined);
+    onMenuClose();
     if (
       !editable ||
+      // A right click (on a Mac also Ctrl + click) opens the wheel by itself.
+      (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey)) ||
       (e.pointerType !== 'touch' && e.pointerType !== 'pen' && !(focusMode && e.pointerType === 'mouse' && e.button === 0 && !spaceHeld)) ||
       !e.isPrimary ||
       !(e.target as Element).closest('.konvajs-content')
@@ -733,6 +781,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     const repeated = prev && prev.id === start.id && e.timeStamp - prev.time < 350 &&
       Math.hypot(start.x - prev.x, start.y - prev.y) < 24;
     if (start.id) {
+      setHeldAt(pos);
       setDoubleTapped(!!repeated);
       if (!held && !repeated) previousTap.current = { x: start.x, y: start.y, time: e.timeStamp, id: start.id };
       setTouchPoint({ x: e.clientX, y: e.clientY });
@@ -772,6 +821,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         }
       }}
       onContextMenuCapture={e => {
+        // The browser's own menu has no place on the pitch.
+        if ((e.target as Element).closest('.konvajs-content')) e.preventDefault();
         if (tap.current) {
           e.preventDefault();
           e.stopPropagation();
@@ -940,7 +991,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           <MotionBar effectsOnly center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />
         </div>
       )}
-      {singleTap && ((selectedTool?.type === 'zone' && !selectedTool.spotlight) || selectedTool?.type === 'equipment') && (
+      {singleTap && !origin && ((selectedTool?.type === 'zone' && !selectedTool.spotlight) || selectedTool?.type === 'equipment') && (
         <div data-touch-layer="" data-testid="selection-options"
           className="absolute top-[72px] z-30 max-h-[60%] max-w-[min(94%,340px)] overflow-auto overscroll-contain rounded-3xl"
           style={singleTap.x < containerSize.width / 2 ? { right: 12 } : { left: 12 }}>
@@ -958,7 +1009,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           touch={singleTap} close={() => setTouchTarget(undefined)} />
       )}
       {editable&&origin&&<div data-touch-layer="" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>
-      <TouchTools selectInkAt={selectInkAt} extended={extended} key={player?.id??'field'} origin={origin} player={player} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={()=>setTouchTarget(undefined)}/>
+      <TouchTools selectInkAt={selectInkAt} mouse={!!mouseWheel} key={mouseWheel ? 'menu-' + menu!.seq : wheelTarget?.id ?? 'field'} origin={origin} target={wheelTarget} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={closeWheel} editText={id => onTextDoubleClick?.(id)}/>
       </div>}
     </div>
   );
