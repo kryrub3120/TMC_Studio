@@ -23,8 +23,6 @@ import {
   ToastHint, 
   ZoomWidget,
   OfflineBanner,
-  FloatingHelpButton,
-  HelpSidebar,
   TutorialOverlay,
   SquadBench,
   useTranslation,
@@ -215,7 +213,6 @@ export function BoardPage(props: BoardPageProps) {
     forceVisible: state.tutorialForceVisible,
     isPrintMode: state.isPrintMode,
     cheatSheetVisible: state.cheatSheetVisible,
-    helpSidebarOpen: state.helpSidebarOpen,
     modalOpen: tutorialModalOpen,
     startedFromContentImport,
     coarsePointer: hasCoarsePointer(),
@@ -296,11 +293,6 @@ export function BoardPage(props: BoardPageProps) {
       default:
         break;
     }
-  };
-
-  const handleRestartTutorial = () => {
-    state.replayTutorial();
-    state.setHelpSidebarOpen(false);
   };
 
   // Single selected, non-editing text element — drives the floating
@@ -469,7 +461,7 @@ export function BoardPage(props: BoardPageProps) {
         onToggleFocus={state.toggleFocusMode}
         onToggleTheme={state.toggleTheme}
         onOpenPalette={state.openCommandPalette}
-        onOpenHelp={state.toggleHelpSidebar}
+        onOpenHelp={() => onOpenSettingsModal('faq')}
         onToggleShortcuts={state.toggleCheatSheet}
         shortcutsOpen={shortcutsOpen}
         onSelectArrowTool={(type) => {
@@ -679,32 +671,6 @@ export function BoardPage(props: BoardPageProps) {
             />
           )}
 
-          {/* Floating Help Button (Sprint E) */}
-          {!state.focusMode && (
-            <FloatingHelpButton
-              onClick={state.toggleHelpSidebar}
-              isPrintMode={state.isPrintMode}
-            />
-          )}
-
-          {/* Help Sidebar (Sprint E) */}
-          <HelpSidebar
-            isOpen={!focusMode && state.helpSidebarOpen}
-            onClose={() => state.setHelpSidebarOpen(false)}
-            onZoomFit={state.zoomFit}
-            onToggleFocus={state.toggleFocusMode}
-            onTogglePrint={state.togglePrintMode}
-            saveStatus={state.projectSaveStatus}
-            isPrintMode={state.isPrintMode}
-            onRestartTutorial={handleRestartTutorial}
-            plan={state.plan}
-            onOpenPricing={props.onOpenPricingModal}
-            onOpenTeamPanel={() => props.onOpenSettingsModal('club')}
-            onOpenSettings={props.onOpenSettingsModal}
-            onOpenAuthModal={props.onOpenAuthModal}
-            onOpenShortcuts={() => state.setCheatSheetVisible(true)}
-          />
-
           {/* Tutorial Overlay (Sprint F + H1) — role-aware, controlled by state.showTutorial */}
           {state.showTutorial && (
             <TutorialOverlay
@@ -892,7 +858,7 @@ export function BoardPage(props: BoardPageProps) {
         isPrintMode={state.isPrintMode} onTogglePrintMode={state.togglePrintMode}
         onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
         onRotatePitch={rotatePitch}
-        onNewAnimation={onNewAnimation} onRename={onRenameProject} onOpenProjects={onOpenProjectsDrawer}
+        onNewAnimation={onNewAnimation} onOpenHelp={() => onOpenSettingsModal('faq')} onRename={onRenameProject} onOpenProjects={onOpenProjectsDrawer}
         saveState={!state.isOnline ? 'offline' : state.isSaving ? 'saving' : state.isSaved ? 'saved' : 'unsaved'} />}
       {/* Focus Mode Exit */}
       <FocusModeExitBar

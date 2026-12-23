@@ -307,23 +307,18 @@ test.describe('Settings persistence', () => {
     await expect(page.getByTestId('board-viewport')).toHaveAttribute('data-element-count', '0');
   });
 
-  test('FAQ actions are translated and manual save executes', async ({ page }) => {
+  test('help actions are translated and manual save executes', async ({ page }) => {
     await openSettings(page, 'pomoc');
-    const search = page.getByRole('textbox', { name: /Search help|Szukaj w pomocy|Buscar ayuda/i });
-    await search.fill('manage-subscription');
-    await expect(page.getByRole('button', { name: /How do I manage my subscription|Jak zarządzać subskrypcją|Cómo gestiono mi suscripción/i })).toBeVisible();
-    await search.fill('');
-    await page.getByRole('button', { name: /How do I manage my subscription|Jak zarządzać subskrypcją|Cómo gestiono mi suscripción/i }).click();
-    const billingCta = page.getByRole('button', { name: /Open billing|Otwórz płatności|Abrir facturación/i });
-    await expect(billingCta).toBeVisible();
-    await expect(page.getByText('faq.items.manageSubscription.cta')).toHaveCount(0);
-    await billingCta.click();
+    await page.getByTestId('help-topic-account').click();
+    await page.getByTestId('help-q-cancel').click();
+    await expect(page.getByTestId('help-answer')).not.toContainText('helpPanel.');
+    await page.getByRole('button', { name: /Open billing|Otwórz płatności|Abrir facturación/i }).click();
     await expect(page.getByTestId('settings-view-konto')).toBeVisible();
 
     await openSettings(page, 'pomoc');
-    await page.getByRole('button', { name: /Troubleshooting|Rozwiązywanie problemów|Solución de problemas/i }).click();
-    await page.getByRole('button', { name: /My project didn't save|Projekt się nie zapisał|Mi proyecto no se guardó/i }).click();
-    await page.getByRole('button', { name: /Manual save|Zapisz ręcznie|Guardado manual/i }).click();
+    await page.getByTestId('help-topic-files').click();
+    await page.getByTestId('help-q-nosave').click();
+    await page.getByRole('button', { name: /Save now|Zapisz teraz|Guardar ahora/i }).click();
     await expect(page.getByText(/Project saved|Projekt zapisany|Proyecto guardado/i)).toBeVisible();
   });
 

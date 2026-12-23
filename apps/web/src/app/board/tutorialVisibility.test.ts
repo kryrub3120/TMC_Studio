@@ -6,7 +6,6 @@ const base: TutorialVisibilityInput = {
   forceVisible: false,
   isPrintMode: false,
   cheatSheetVisible: false,
-  helpSidebarOpen: false,
   modalOpen: false,
   startedFromContentImport: false,
   coarsePointer: false,
@@ -36,6 +35,5 @@ describe('shouldShowTutorial', () => {
   it('stays hidden in print mode and behind the cheat sheet or help', () => {
     expect(shouldShowTutorial({ ...base, isPrintMode: true, forceVisible: true })).toBe(false);
     expect(shouldShowTutorial({ ...base, cheatSheetVisible: true })).toBe(false);
-    expect(shouldShowTutorial({ ...base, helpSidebarOpen: true })).toBe(false);
   });
 });
