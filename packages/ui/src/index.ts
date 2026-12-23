@@ -120,7 +120,8 @@ export { ClubWelcomeModal } from './ClubWelcomeModal.js';
 export type { ClubWelcomeModalProps } from './ClubWelcomeModal.js';
 export { FolderOptionsModal } from './FolderOptionsModal.js';
 export { CreateFolderModal } from './CreateFolderModal.js';
-export { SettingsModal } from './SettingsModal.js';
+export { SettingsModal, SETTINGS_PANEL_SPACE } from './SettingsModal.js';
+export { Avatar } from './Avatar.js';
 export type { SettingsTab } from './SettingsModal.js';
 export { UpgradeSuccessModal } from './UpgradeSuccessModal.js';
 export { LimitReachedModal } from './LimitReachedModal.js';
@@ -134,19 +135,8 @@ export { OfflineBanner } from './OfflineBanner.js';
 export type { OfflineBannerProps } from './OfflineBanner.js';
 
 // Help sidebar (Sprint E)
-export { FloatingHelpButton } from './FloatingHelpButton.js';
-export type { FloatingHelpButtonProps } from './FloatingHelpButton.js';
-export { HelpSidebar } from './HelpSidebar.js';
-export type { HelpSidebarProps, ProjectSaveStatus } from './HelpSidebar.js';
-export { TOOL_ACTIONS, HELP_TIPS } from './helpSidebarData.js';
-export type { ToolAction, HelpTip } from './helpSidebarData.js';
 
 // FAQ (Sprint H2)
-export { FaqSearch } from './FaqSearch.js';
-export { FaqCategory } from './FaqCategory.js';
-export { FaqItem } from './FaqItem.js';
-export { getFaqForPlan, searchFaq, FAQ_CATEGORIES } from './helpFaqData.js';
-export type { FaqCategory as FaqCategoryType, FaqItem as FaqItemType, FaqCta } from './helpFaqData.js';
 
 // Tutorial (Sprint F + H1)
 export { TutorialOverlay } from './TutorialOverlay.js';

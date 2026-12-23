@@ -147,7 +147,7 @@ test.describe('Board responsive shell', () => {
     await expect(page.getByRole('heading', { name: /Osiągnięto limit planu Free|Free plan limit reached|Límite del plan Free/i })).toBeVisible();
   });
 
-  test('settings use full-width content below scrollable tabs on mobile', async ({ page }) => {
+  test('settings panel uses the full width on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript(() => {
       localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' }));
@@ -161,7 +161,6 @@ test.describe('Board responsive shell', () => {
 
     const modal = page.locator('[data-tour="settings-modal"]');
     await expect(modal).toBeVisible();
-    await modal.getByRole('navigation').getByRole('button', { name: /Drużyny|Teams|Equipos/i, exact: true }).click();
     const nameInput = page.getByTestId('team-home-name');
     await expect(nameInput).toBeVisible();
 
@@ -173,7 +172,7 @@ test.describe('Board responsive shell', () => {
         inputWidth: input?.getBoundingClientRect().width ?? 0,
       };
     });
-    expect(layout.modalWidth).toBeLessThanOrEqual(layout.viewportWidth - 8);
+    expect(layout.modalWidth).toBeLessThanOrEqual(layout.viewportWidth);
     expect(layout.inputWidth).toBeGreaterThan(250);
   });
 });

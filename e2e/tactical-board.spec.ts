@@ -267,9 +267,10 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     await expect(viewport).toHaveAttribute('data-element-count', '1');
   });
 
-  test('topbar settings shortcut opens preferences directly', async ({ page }) => {
-    await page.locator('button[data-tip="Ustawienia"], button[data-tip="Settings"], button[data-tip="Ajustes"]').click();
+  test('avatar opens the settings panel with the editor section', async ({ page }) => {
+    await page.getByTestId('topbar-user-button').click();
     await expect(page.locator('[data-tour="settings-modal"]')).toBeVisible();
-    await expect(page.getByText(/Preferencje|Preferences|Preferencias/i).first()).toBeVisible();
+    await page.getByTestId('settings-section-edytor').click();
+    await expect(page.getByTestId('settings-view-edytor')).toBeVisible();
   });
 });

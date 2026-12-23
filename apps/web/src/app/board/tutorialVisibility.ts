@@ -12,7 +12,6 @@ export interface TutorialVisibilityInput {
   forceVisible: boolean;
   isPrintMode: boolean;
   cheatSheetVisible: boolean;
-  helpSidebarOpen: boolean;
   /** Sign-in or limit dialog is open. */
   modalOpen: boolean;
   /** Session started from /import/... (content opened from a site). */
@@ -22,7 +21,7 @@ export interface TutorialVisibilityInput {
 }
 
 export function shouldShowTutorial(input: TutorialVisibilityInput): boolean {
-  if (input.isPrintMode || input.cheatSheetVisible || input.helpSidebarOpen || input.modalOpen) return false;
+  if (input.isPrintMode || input.cheatSheetVisible || input.modalOpen) return false;
   if (input.forceVisible) return true;
   if (input.tutorialCompleted) return false;
   return !input.startedFromContentImport && !input.coarsePointer;

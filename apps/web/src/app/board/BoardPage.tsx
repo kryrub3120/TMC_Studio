@@ -21,11 +21,10 @@ import {
   ToastHint, 
   ZoomWidget,
   OfflineBanner,
-  FloatingHelpButton,
-  HelpSidebar,
   TutorialOverlay,
   SquadBench,
   useTranslation,
+  SETTINGS_PANEL_SPACE,
 } from '@tmc/ui';
 import type { TutorialStep } from '@tmc/ui';
 import type { PitchBoardPreset, TextElement } from '@tmc/core';
@@ -212,7 +211,6 @@ export function BoardPage(props: BoardPageProps) {
     forceVisible: state.tutorialForceVisible,
     isPrintMode: state.isPrintMode,
     cheatSheetVisible: state.cheatSheetVisible,
-    helpSidebarOpen: state.helpSidebarOpen,
     modalOpen: tutorialModalOpen,
     startedFromContentImport,
     coarsePointer: hasCoarsePointer(),
@@ -295,11 +293,6 @@ export function BoardPage(props: BoardPageProps) {
     }
   };
 
-  const handleRestartTutorial = () => {
-    state.replayTutorial();
-    state.setHelpSidebarOpen(false);
-  };
-
   // Single selected, non-editing text element — drives the floating
   // alignment mini-toolbar (mouse-friendly counterpart to Alt+Left/Right).
   const selectedTextForAlignToolbar: TextElement | undefined = (() => {
@@ -339,6 +332,15 @@ export function BoardPage(props: BoardPageProps) {
   const [benchTarget, setBenchTarget] = useState<HTMLDivElement | null>(null);
   const [squadTarget, setSquadTarget] = useState<HTMLDivElement | null>(null);
   const layers = rail && panel === 'layers';
+  // The settings panel takes the right side; a wide left panel would squeeze the pitch.
+  useEffect(() => {
+    if (props.settingsOpen) setPanel(null);
+  }, [props.settingsOpen]);
+  // Only on entering Focus: the panel can still be opened from inside it.
+  useEffect(() => {
+    if (focusMode) onCloseSettingsModal();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusMode]);
   const selectPanel = (next: BoardPanel) => {
     if (next === 'library') {
       onOpenProjectsDrawer('all');
@@ -364,7 +366,7 @@ export function BoardPage(props: BoardPageProps) {
   const inspector = (
     <RightInspector
       embedded={layers}
-      isOpen={layers || (!compactInspector && state.inspectorOpen)}
+      isOpen={layers || (!props.settingsOpen && !compactInspector && state.inspectorOpen)}
       width={state.inspectorWidth}
       onWidthChange={state.setInspectorWidth}
       activeTab={layers ? 'layers' : state.inspectorActiveTab}
@@ -438,7 +440,7 @@ export function BoardPage(props: BoardPageProps) {
         onToggleFocus={state.toggleFocusMode}
         onToggleTheme={state.toggleTheme}
         onOpenPalette={state.openCommandPalette}
-        onOpenHelp={state.toggleHelpSidebar}
+        onOpenHelp={() => onOpenSettingsModal('faq')}
         onToggleShortcuts={state.toggleCheatSheet}
         shortcutsOpen={shortcutsOpen}
         onSelectArrowTool={(type) => {
@@ -461,17 +463,13 @@ export function BoardPage(props: BoardPageProps) {
         onRenameProject={onRenameProject}
         onNewAnimation={onNewAnimation}
         onToggleInspector={state.toggleInspector}
-        onOpenAccount={state.authIsAuthenticated ? onOpenSettingsModal : onOpenAuthModal}
-        onUpgrade={onOpenPricingModal}
-        onLogout={state.authIsAuthenticated ? state.signOut : undefined}
-        onOpenSettings={() => onOpenSettingsModal('preferences')}
-        // DEV-ONLY: "Test login" plan switcher in the account menu.
-        // Remove this prop (and useAuthStore.devLogin) once done testing.
-        onDevLogin={import.meta.env.DEV ? state.devLogin : undefined}
-        // DEV-ONLY: "Clear dev data" button in the account menu.
-        // Remove this prop (and useAuthStore.devClearData) once done testing.
-        onClearDevData={import.meta.env.DEV ? state.devClearData : undefined}
+        onOpenAccount={() => (props.settingsOpen ? onCloseSettingsModal() : onOpenSettingsModal())}
+        onSignIn={onOpenAuthModal}
+        avatarUrl={state.authUser?.avatar_url}
+        accountOpen={props.settingsOpen}
       />
+      {/* Everything under the top bar makes room for the account and settings panel. */}
+      <div className={`flex min-h-0 flex-1 flex-col ${props.settingsOpen ? SETTINGS_PANEL_SPACE : ''}`}>
       {props.lineupEdit && (
         <div className="z-30 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-accent/30 bg-surface px-3 py-2 shadow-sm sm:px-5" data-testid="lineup-edit-bar">
           <div className="min-w-0">
@@ -656,32 +654,6 @@ export function BoardPage(props: BoardPageProps) {
             />
           )}
 
-          {/* Floating Help Button (Sprint E) */}
-          {!state.focusMode && (
-            <FloatingHelpButton
-              onClick={state.toggleHelpSidebar}
-              isPrintMode={state.isPrintMode}
-            />
-          )}
-
-          {/* Help Sidebar (Sprint E) */}
-          <HelpSidebar
-            isOpen={!focusMode && state.helpSidebarOpen}
-            onClose={() => state.setHelpSidebarOpen(false)}
-            onZoomFit={state.zoomFit}
-            onToggleFocus={state.toggleFocusMode}
-            onTogglePrint={state.togglePrintMode}
-            saveStatus={state.projectSaveStatus}
-            isPrintMode={state.isPrintMode}
-            onRestartTutorial={handleRestartTutorial}
-            plan={state.plan}
-            onOpenPricing={props.onOpenPricingModal}
-            onOpenTeamPanel={() => props.onOpenSettingsModal('club')}
-            onOpenSettings={props.onOpenSettingsModal}
-            onOpenAuthModal={props.onOpenAuthModal}
-            onOpenShortcuts={() => state.setCheatSheetVisible(true)}
-          />
-
           {/* Tutorial Overlay (Sprint F + H1) — role-aware, controlled by state.showTutorial */}
           {state.showTutorial && (
             <TutorialOverlay
@@ -844,6 +816,7 @@ export function BoardPage(props: BoardPageProps) {
       )}
       </div>
       <Tooltips resolve={resolveShortcut} />
+      </div>
       {/* Command Palette */}
       <CommandPaletteModal
         isOpen={state.commandPaletteOpen}
@@ -857,7 +830,7 @@ export function BoardPage(props: BoardPageProps) {
       {focusMode && !state.isPrintMode && <FocusSettings pitchSettings={state.pitchSettings}
         onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
         onRotatePitch={rotatePitch}
-        onNewAnimation={onNewAnimation} onRename={onRenameProject} onOpenProjects={onOpenProjectsDrawer}
+        onNewAnimation={onNewAnimation} onOpenHelp={() => onOpenSettingsModal('faq')} onRename={onRenameProject} onOpenProjects={onOpenProjectsDrawer}
         saveState={!state.isOnline ? 'offline' : state.isSaving ? 'saving' : state.isSaved ? 'saved' : 'unsaved'} />}
       {/* Focus Mode Exit */}
       <FocusModeExitBar

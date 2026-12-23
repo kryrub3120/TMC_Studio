@@ -16,6 +16,7 @@ type Props = PitchPanelProps & Required<Pick<PitchPanelProps, 'onSelectBoard'>> 
   onNewAnimation?: () => void;
   onRename: (name: string) => void;
   onOpenProjects: () => void;
+  onOpenHelp?: () => void;
   saveState: SaveState;
 };
 
@@ -62,7 +63,7 @@ function FilePanel({ saveState, onRename, onOpenProjects, onClose }: Pick<Props,
   );
 }
 
-export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveState, ...props }: Props) {
+export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProjects, saveState, ...props }: Props) {
   const { t, language } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<'pitch' | 'motion'>('pitch');
@@ -144,6 +145,10 @@ export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, saveSt
           <span className="max-w-[170px] truncate text-sm font-semibold text-slate-50 max-[1159px]:hidden">{fileName}</span>
           <span className="max-md:sr-only" role="status">{t(`topbar.${saveState}`)}</span>
         </button>
+        {onOpenHelp && (
+          <button type="button" className="h-11 min-w-11 rounded-full px-3 text-sm font-semibold active:bg-white/20" data-testid="focus-help-panel"
+            onClick={() => { ui.pause(); setQuick(false); onOpenHelp(); }}>{t('topbar.help')}</button>
+        )}
       </div>
       {QUICK_ANIMATION_ENABLED && <ViewSwitch className="in-focus" />}
       {file && <FilePanel saveState={saveState} onRename={onRename} onOpenProjects={onOpenProjects} onClose={closeFile} />}

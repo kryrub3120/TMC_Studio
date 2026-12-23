@@ -167,7 +167,6 @@ interface UIState {
   projectSaveStatus: ProjectSaveStatus;
   
   // Help sidebar (Sprint E)
-  helpSidebarOpen: boolean;
   
   // Tutorial (Sprint F)
   tutorialCompleted: boolean;
@@ -271,8 +270,6 @@ interface UIState {
   setProjectSaveStatus: (status: ProjectSaveStatus) => void;
   
   // Actions - Help sidebar (Sprint E)
-  setHelpSidebarOpen: (open: boolean) => void;
-  toggleHelpSidebar: () => void;
   
   // Actions - Tutorial (Sprint F)
   setTutorialCompleted: (completed: boolean) => void;
@@ -450,7 +447,6 @@ export const useUIStore = create<UIState>()(
       isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
       lastSaveFailureAt: null,
       projectSaveStatus: 'saved',
-      helpSidebarOpen: false,
       tutorialCompleted: false,
       showTutorial: false,
       tutorialForceVisible: false,
@@ -785,8 +781,6 @@ export const useUIStore = create<UIState>()(
       },
       
       // Help sidebar actions (Sprint E)
-      setHelpSidebarOpen: (open) => set({ helpSidebarOpen: open }),
-      toggleHelpSidebar: () => set((s) => ({ helpSidebarOpen: !s.helpSidebarOpen })),
       
       // Tutorial actions (Sprint F)
       setTutorialCompleted: (completed) => set({ tutorialCompleted: completed }),

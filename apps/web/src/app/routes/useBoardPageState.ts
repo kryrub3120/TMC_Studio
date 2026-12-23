@@ -25,6 +25,8 @@ export interface BoardPageProps {
   coaching?: import('../coaching/RailCoaching').CoachingData;
   onOpenProjectsDrawer: (filter?: 'exercise' | 'session' | 'all') => void;
   onCloseProjectsDrawer: () => void;
+  /** Whether the account and settings panel is open. */
+  settingsOpen?: boolean;
   onCloseSettingsModal: () => void;
   onOpenAuthModal: () => void;
   onOpenSettingsModal: (tab?: SettingsTab) => void;
@@ -214,9 +216,6 @@ export function useBoardPageState(props: BoardPageProps) {
   const setCheatSheetVisible = useUIStore((s) => s.setCheatSheetVisible);
   const togglePrintMode = useUIStore((s) => s.togglePrintMode);
   const toggleViewportLock = useUIStore((s) => s.toggleViewportLock); // ETAP 4
-  const helpSidebarOpen = useUIStore((s) => s.helpSidebarOpen);
-  const setHelpSidebarOpen = useUIStore((s) => s.setHelpSidebarOpen);
-  const toggleHelpSidebar = useUIStore((s) => s.toggleHelpSidebar);
   const projectSaveStatus = useUIStore((s) => s.projectSaveStatus);
   const savedSquad = useUIStore((s) => s.coachingProfile.squad);
   const tutorialCompleted = useUIStore((s) => s.tutorialCompleted);
@@ -611,9 +610,6 @@ export function useBoardPageState(props: BoardPageProps) {
     viewportLocked, // ETAP 4
     toggleViewportLock, // ETAP 4
     setInspectorOpen,
-    helpSidebarOpen, // Sprint E
-    setHelpSidebarOpen,
-    toggleHelpSidebar,
     projectSaveStatus,
     tutorialCompleted,
     tutorialForceVisible,
