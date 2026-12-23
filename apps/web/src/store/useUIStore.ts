@@ -526,8 +526,12 @@ export const useUIStore = create<UIState>()(
       toggleInspector: () => set((s) => ({ inspectorOpen: !s.inspectorOpen })),
       setInspectorOpen: (open) => set({ inspectorOpen: open }),
       
-      toggleCheatSheet: () => set((s) => ({ cheatSheetVisible: !s.cheatSheetVisible })),
-      setCheatSheetVisible: (visible) => set({ cheatSheetVisible: visible }),
+      // The shortcuts list and the project library never stand open together.
+      toggleCheatSheet: () => get().setCheatSheetVisible(!get().cheatSheetVisible),
+      setCheatSheetVisible: (visible) => set((s) => ({
+        cheatSheetVisible: visible,
+        bottomStrip: visible && s.bottomStrip === 'library' ? null : s.bottomStrip,
+      })),
       setHasSeenShortcutsHint: (seen) => set({ hasSeenShortcutsHint: seen }),
       
       openCommandPalette: () => set({ commandPaletteOpen: true }),
@@ -767,7 +771,10 @@ export const useUIStore = create<UIState>()(
         set({ squadBenchVisible: visible });
         queueSync({ squadBenchVisible: visible });
       },
-      setBottomStrip: (bottomStrip) => set({ bottomStrip }),
+      setBottomStrip: (bottomStrip) => set((s) => ({
+        bottomStrip,
+        cheatSheetVisible: bottomStrip === 'library' ? false : s.cheatSheetVisible,
+      })),
       setSquadStripTeam: (squadStripTeam) => set({ squadStripTeam }),
       setCoachingProfile: (profile) => {
         set({ coachingProfile: profile });

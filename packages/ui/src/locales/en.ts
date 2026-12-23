@@ -1209,6 +1209,18 @@ export const en = {
     },
   },
   projects: {
+    strip: {
+      new: 'New',
+      all: 'All projects and folders',
+      open: 'Open',
+      rename: 'Rename',
+      favorite: 'Favourite',
+      unfavorite: 'Unfavourite',
+      more: 'More',
+      loading: 'Loading…',
+      noMatch: 'Nothing matches',
+      showAll: 'Show all',
+    },
     title: 'Projects',
     back: 'Back',
     recentProjects: 'Recent projects',

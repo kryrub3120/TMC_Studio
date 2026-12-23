@@ -344,8 +344,9 @@ export function BoardPage(props: BoardPageProps) {
   const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
   const selectPanel = (next: BoardPanel) => {
     if (next === 'library') {
-      setBottomStrip(null);
-      onOpenProjectsDrawer('all');
+      // Opening it replaces whatever strip was there: they share one state.
+      if (props.library) onCloseProjectsDrawer();
+      else onOpenProjectsDrawer('all');
       return;
     }
     // One strip at the bottom at a time, and the side panel stays as it was.
@@ -517,7 +518,7 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {rail && !focusMode && <>
-          <BoardRail benchRef={setBenchTarget} active={panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
+          <BoardRail benchRef={setBenchTarget} active={props.library ? 'library' : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
@@ -551,8 +552,10 @@ export function BoardPage(props: BoardPageProps) {
             </aside>
           )}
         </>}
-        {/* Canvas area */}
-      <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative">
+        {/* Canvas area, with the project strip under the pitch when it is open */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-0">
+      {/* The strip replaces the Focus bottom dock too: over a smaller pitch it would cover it. */}
+      <div className={`flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative ${props.library ? `[&_.coach-bottom]:hidden ${focusMode ? 'md:pt-[68px]' : ''}` : ''}`}>
           <BoardCanvasSection
             switchInHeader={rail}
             coachPro={state.authIsPro}
@@ -772,12 +775,15 @@ export function BoardPage(props: BoardPageProps) {
             onClose={state.contextMenu.hideMenu}
           />
         </div>
+        {props.library}
+        </div>
 
         {/* Right Inspector */}
-        {!focusMode && (!rail || state.selectedIds.length > 0) && inspector}
+        {!focusMode && !props.library && (!rail || state.selectedIds.length > 0) && inspector}
       </div>
 
-      {!focusMode && <div className="relative shrink-0" data-testid="board-bottom">
+      {/* The library strip takes the place of the bench and playback bar. */}
+      {!focusMode && !props.library && <div className="relative shrink-0" data-testid="board-bottom">
       {/* The strip lies on the hidden bar, so the board keeps its size. */}
       <div className={stripShown ? 'invisible' : 'contents'}>
       {/* Expanded bench stays above playback controls. The desktop rail hosts collapsed actions. */}
