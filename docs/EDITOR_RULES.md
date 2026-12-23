@@ -25,35 +25,83 @@ Zasada (Krystian, 23.12): każde urządzenie pracuje inaczej i każde ma być pr
 ale przy każdej zmianie interakcji wiemy, co robi na każdym z nich, i nie psujemy tego, co działa.
 Zmieniasz gest, klik lub skrót = popraw tabelę w tym samym PR.
 
-### Działa dziś
+„Dziś” spisane z kodu (`main`), **nie sprawdzone na sprzęcie**. „Docelowo” to **propozycja**, dopóki nie ma jej wyżej w „Zdecydowane”.
 
-Spisane z kodu (`main`, 23.12) i `docs/agents/IPAD_TOUCH.md`, **nie sprawdzone ręcznie na sprzęcie**.
+| Gest | Dziś | Docelowo (propozycja) |
+| --- | --- | --- |
+| Lewy przycisk | zaznacza i przesuwa | bez zmian |
+| Prawy przycisk | pionowe menu | koło, w całości na ekranie, bez menu przeglądarki |
+| Kółko / dwa palce na trackpadzie | nic na boisku; nad zaznaczonym elementem zmienia jego rozmiar | czeka na decyzję Krystiana |
+| Szczypanie na trackpadzie, Ctrl/Cmd + kółko | zoom do kursora | bez zmian |
+| Spacja + przeciągnięcie | przesuwa widok | bez zmian |
+| Alt + kółko | obrót zawodnika | bez zmian |
+| Ctrl + klik na Macu | może przyjść jako prawy przycisk | musi otwierać koło |
+| Dotknięcie, przytrzymanie, dwa razy | menu elementu / menu boiska | bez zmian |
+| Dwa / trzy palce, stuknięcie w puste pole | cofnij / ponów | bez zmian |
+| Szczypanie palcami | zoom | bez zmian |
+| Rysik | rysuje; w trybie rysika palce nie zostawiają śladu | bez zmian, test na prawdziwym iPadzie |
+| „?” w Focusie na dotyku | opis gestów | gesty, nie lista klawiszy |
+| Lewy + przeciągnięcie po pustym boisku | ramka zaznaczenia, a po powiększeniu przesuwanie widoku | bez zmian |
+| `⌘` / `Ctrl` / `Shift` + klik | dodaje do zaznaczenia | bez zmian |
+| Dwuklik | na zawodniku numer; na elemencie właściwości; kończy strefę wielokątną | bez zmian |
+| Telefon | te same gesty dotykowe; Focus nie włącza się sam | najpierw oglądanie, pokazywanie i eksport; rysowanie nie jest priorytetem |
+| Gesty Safari na Macu | w kodzie nie ma obsługi | ustalić |
 
-| Wejście | Działanie |
-| --- | --- |
-| Lewy klik | Zaznaczenie (`⌘`/`Ctrl`/`Shift` dodaje do zaznaczenia); klik w puste boisko odznacza |
-| Lewy + przeciągnięcie | Przesunięcie elementu; na pustym boisku zaznaczenie ramką, a po powiększeniu przesuwanie widoku |
-| `Spacja` + przeciągnięcie | Przesuwanie widoku |
-| Dwuklik | Na zawodniku szybka edycja numeru; na elemencie zakładka właściwości; kończy strefę wielokątną |
-| Prawy klik | Menu kontekstowe (pionowa lista — do zmiany) |
-| Kółko nad zaznaczonym elementem | Zmiana rozmiaru |
-| `⌘`/`Ctrl` + kółko | Zoom w miejscu kursora (szczypanie na gładziku w Chrome i Firefox działa tą samą drogą) |
-| `Alt` + kółko | Obrót zaznaczonych zawodników |
-| Dotyk: stuknięcie zawodnika / dwa na boisku / przytrzymanie 500 ms | Menu kołowe zawodnika / menu dodawania / menu |
-| Dotyk: dwa palce | Zoom i przesuwanie widoku |
-| Dotyk: stuknięcie 2 lub 3 palcami | Cofnij / ponów |
-| Rysik | Jak palec; w „Rysuj” jest tryb „Tylko rysik” |
-| Telefon | Te same gesty dotykowe; Focus nie włącza się sam (tylko na tablecie) |
+## Współistnienie pasków i paneli
 
-### Cel na później (niezrobione albo niepotwierdzone)
+„Decyzja” = powiedział to Krystian. „Propozycja” = zasada techniczna, Krystian jej jeszcze nie zatwierdził.
 
-- **Mysz:** prawy klik = menu radialne jak na iPadzie.
-- **Gładzik Mac:** przesuwanie dwoma palcami bez klawiszy (dziś samo przewijanie nie rusza widoku); szczypanie w Safari
-  (w kodzie nie ma obsługi gestów Safari); ustalić, które gesty i skróty Maca obsługujemy.
-- **iPad / tablet:** z rysikiem i bez równie wygodnie; ignorowanie dłoni i wielodotyk sprawdzić na sprzęcie (`IPAD_QA.md`).
-- **Telefon:** najpierw oglądanie i pokazywanie, potem przesuwanie: ćwiczenie w Focus, odtworzenie animacji,
-  szybki eksport. Rysowanie na telefonie nie jest priorytetem.
+Decyzja: boisko jest najważniejsze i zawsze wyeksponowane. Prawy przycisk = menu radialne, bez pionowych list.
+Kierunek do potwierdzenia na makiecie: Focus to ten sam edytor bez belek.
 
-## Współistnienie pasków, tabela ekranów, testy przed scaleniem
+Propozycja:
+1. Na dole jest jedno miejsce i jeden otwarty pasek: biblioteka, skład, formacje, ćwiczenie, konspekt, Widok (oraz skróty i pomoc, jeśli wygra wersja na dole).
+2. Jeden stan w `useUIStore`, np. `bottomStrip: 'library' | 'squad' | 'forms' | 'exercise' | 'session' | 'view' | null`. Bez osobnych stanów, które zamykają się parami.
+3. Otwarcie paska zamyka poprzedni. Krzyżyk i Esc zamykają pasek i przywracają zwykły dół. Esc zamyka najpierw koło, potem pasek, potem zaznaczenie.
+4. Dolny pasek pod spodem zostaje zamontowany, ale nie przyjmuje kliknięć ani fokusu klawiatury. Cofnij i Ponów są dostępne także przy otwartym pasku.
+5. Panel konta z prawej może być otwarty razem z paskiem na dole tylko od 1280 px. Węziej otwarcie jednego zamyka drugi. Inspektor i panel konta nigdy razem.
+6. Wejście w 2,5D zamyka paski. Wyjście wraca do tego samego kroku i zaznaczenia.
+7. Focus nie zmienia dokumentu, kroku, zaznaczenia ani otwartego paska.
+8. Pasek nigdy nie zmienia tego, co trafia do eksportu ani do miniatury projektu.
 
-Do uzupełnienia po przeglądzie integracji nowego edytora. Dopisuj tutaj, nie w nowym pliku.
+## Ekrany (propozycja)
+
+| Funkcja | Komputer (od 1024, mysz) | iPad poziomo | iPad pionowo (768–1023) | Telefon (do 767) | Do druku |
+| --- | --- | --- | --- | --- | --- |
+| Główne zadanie | pełna praca | pełna praca palcem i rysikiem | pełna praca palcem i rysikiem | obejrzeć, pokazać, wyeksportować, czasem przesunąć | to samo co na danym ekranie |
+| Ikony po lewej | tak | tak, znikają w Focusie | nie ma miejsca: te same wejścia w belce albo w dole Focusa | nie | tak, jasne |
+| Biblioteka | pasek pod boiskiem | pasek | pasek | pełny ekran, jak dziś | jak na danym ekranie |
+| Skład i formacje | pasek | pasek | pasek w Focusie | obecne okno | jak na danym ekranie |
+| Ćwiczenie i konspekt | cienki pasek | cienki pasek | cienki pasek | podgląd i PDF, bez układania | jak na danym ekranie |
+| Konto i ustawienia | panel z prawej | panel z prawej | panel nad boiskiem | pełny ekran | jak na danym ekranie |
+| Menu elementu | koło pod prawym przyciskiem | koło po dotknięciu | koło po dotknięciu | koło albo zwarta siatka przy krawędzi | musi działać |
+| Focus | przycisk i F | przycisk, domyślnie włączony | przycisk, domyślnie włączony | przycisk widoczny (dziś go brak) | paski zostają |
+| 2,5D | tak, 1 krok = grafika | tak | tak | tak, pokaz i szybki zapis | wejście musi zostać |
+| Eksport | menu | menu | menu | menu mieszczące się na ekranie, udostępnianie | czarno na białym |
+
+Telefon poziomo ma ok. 390 px wysokości. Paski 234–242 px się tam nie mieszczą.
+
+## Testy przed scaleniem zmian w edytorze (propozycja)
+
+Każdy PR zmieniający edytor sprawdza swoją funkcję w tej siatce:
+- ekrany: 1366×768 mysz, 1194×834 dotyk, 834×1194 dotyk, 390×844 dotyk, 844×390 dotyk;
+- na każdym: zwykły widok, Focus, do druku, do druku + Focus;
+- dodatkowo jasny motyw oraz EN i ES (najdłuższe napisy).
+
+Lista obowiązkowa:
+- [ ] Boisko jest całe widoczne po otwarciu i zamknięciu każdego paska. Wraca ten sam zoom i położenie.
+- [ ] Każda para pasków: otwarcie drugiego zamyka pierwszy.
+- [ ] PNG i miniatura są takie same przy pasku otwartym, zamkniętym i przy zoomie 140%.
+- [ ] Druk: da się edytować, wejść w Focus, wejść w 2,5D, wyeksportować i wrócić do poprzedniego koloru boiska.
+- [ ] Druk → odświeżenie i druk → otwarcie innego projektu nie zostawiają mieszanego stanu.
+- [ ] 1 krok w 2,5D: grafika, bez odtwarzania. 2 kroki: animacja.
+- [ ] Rysowanie, zmiana kroku i cofanie przy otwartym pasku.
+- [ ] Zmiana → natychmiastowe otwarcie innego projektu z paska → powrót: nic nie zginęło (niezmiennik 1 z CLAUDE.md).
+- [ ] Stary projekt, stary skład i stare ustawienia otwierają się bez strat.
+- [ ] Projekt typu ćwiczenie i konspekt: da się wrócić do biblioteki.
+- [ ] Obrót iPada z otwartym paskiem oraz klawiatura ekranowa nad polem edycji.
+- [ ] Samouczek trafia w istniejące elementy.
+- [ ] Limity gościa, Free i Pro bez zmian.
+- [ ] Pełne E2E. Testów nie wolno osłabiać: zmieniony test ma w opisie PR stare i nowe zachowanie.
+
+CI uruchamia te testy tylko w Chromium. Safari, Pencil i trackpad wymagają ręcznego sprawdzenia na urządzeniu.
