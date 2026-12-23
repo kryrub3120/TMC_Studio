@@ -29,6 +29,7 @@ export interface BoardTopBarSectionProps {
   
   // Handlers
   onExport: (format: ExportFormat) => void;
+  onShare?: () => void;
   onToggleFocus: () => void;
   onToggleTheme: () => void;
   onOpenPalette: () => void;
@@ -109,6 +110,7 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
       tutorialMenu={tutorialMenu}
       isOnline={isOnline}
       onExport={onExport}
+      onShare={props.onShare}
       onToggleFocus={onToggleFocus}
       onToggleTheme={onToggleTheme}
       onOpenPalette={onOpenPalette}

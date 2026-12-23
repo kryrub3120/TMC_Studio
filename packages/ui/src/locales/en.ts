@@ -1373,6 +1373,7 @@ export const en = {
     perMonth: 'a month', perYear: 'a year, save {{percent}}%', buy: 'Go Pro', saveFlat: 'Save the top-down film for free', compare: 'Compare plans', terms: 'Cancel any time. Price includes VAT.',
     accountTitle: 'Create a free account to save', accountPayTitle: 'First an account, then payment', accountText: 'The animation stays where it is. After signing in you come back here.', google: 'Continue with Google', sendLink: 'Send link', linkSent: 'We sent a link to {{email}}. Open it to come back here.', signInFailed: 'Sign-in did not work. Try again.',
     activatingTitle: 'Payment received, turning Pro on', delayedTitle: 'Payment received, Pro is taking longer', delayedText: 'It usually takes a few minutes. Your animation is waiting.', checkAgain: 'Check again' },
+  sharePost: { button: 'Share', title: 'Share', text: 'Text of the post', link: 'We add the link {{url}}.', view: 'View', names: 'Show player names', makeFilm: 'Prepare video', makePicture: 'Prepare picture', openX: 'Open X', chooseApp: 'Choose app', filmHint: 'The video is in your downloads. Open X and drag it into the post.', pictureHint: 'The picture is in your downloads. Open X and drag it into the post.', copyHint: 'The text with the link also goes to the clipboard. If the app drops it, paste it.', withoutFilm: 'Open X without the file', proTitle: 'Show it in 2.5D', saveFlat: 'Share from above for free', accountTitle: 'Create a free account to share' },
   bottomSteps: {
     stepLabel: 'Step',
     speed: 'Playback speed {{speed}}×',
