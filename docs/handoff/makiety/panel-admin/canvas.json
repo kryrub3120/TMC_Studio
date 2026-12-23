@@ -1,0 +1,240 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T03:00:00Z"
+ },
+ "title": "TMC Admin: nowy panel",
+ "launch": {
+  "view": "canvas",
+  "page": "panel"
+ },
+ "pages": [
+  {
+   "id": "panel",
+   "name": "Cały panel"
+  },
+  {
+   "id": "pulpit",
+   "name": "Pulpit: 3 opcje"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1080,
+   "title": "Cały panel, komputer",
+   "page": "panel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PanelIpad.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 834,
+   "h": 1900,
+   "title": "Cały panel, iPad",
+   "page": "panel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PanelTelefon.dc.html": {
+   "x": 2434,
+   "y": 0,
+   "w": 390,
+   "h": 2100,
+   "title": "Cały panel, telefon",
+   "page": "panel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Logowanie.dc.html": {
+   "x": 0,
+   "y": 2500,
+   "w": 520,
+   "h": 680,
+   "title": "Logowanie",
+   "page": "panel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Kod.dc.html": {
+   "x": 600,
+   "y": 2500,
+   "w": 520,
+   "h": 680,
+   "title": "Drugi krok",
+   "page": "panel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Zaproszenie.dc.html": {
+   "x": 1200,
+   "y": 2500,
+   "w": 520,
+   "h": 680,
+   "title": "Zaproszenie do zespołu",
+   "page": "panel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Uzytkownicy.dc.html": {
+   "x": 0,
+   "y": 3300,
+   "w": 1280,
+   "h": 1200,
+   "title": "Użytkownicy",
+   "page": "panel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Kluby.dc.html": {
+   "x": 1360,
+   "y": 3300,
+   "w": 1280,
+   "h": 1000,
+   "title": "Kluby",
+   "page": "panel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Platnosci.dc.html": {
+   "x": 0,
+   "y": 4620,
+   "w": 1280,
+   "h": 1300,
+   "title": "Płatności",
+   "page": "panel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Newsletter.dc.html": {
+   "x": 1360,
+   "y": 4620,
+   "w": 1280,
+   "h": 1110,
+   "title": "Newsletter",
+   "page": "panel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Cwiczenia.dc.html": {
+   "x": 0,
+   "y": 6040,
+   "w": 1280,
+   "h": 1000,
+   "title": "Ćwiczenia",
+   "page": "panel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Zespol.dc.html": {
+   "x": 1360,
+   "y": 6040,
+   "w": 1280,
+   "h": 940,
+   "title": "Zespół",
+   "page": "panel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Uslugi.dc.html": {
+   "x": 0,
+   "y": 7160,
+   "w": 1280,
+   "h": 1120,
+   "title": "Usługi",
+   "page": "panel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "OpcjaA.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1100,
+   "title": "Opcja A: najpierw sprawy",
+   "page": "pulpit",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "OpcjaB.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 1300,
+   "title": "Opcja B: najpierw liczby",
+   "page": "pulpit",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "OpcjaC.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 1420,
+   "title": "Opcja C: najpierw droga trenera",
+   "page": "pulpit",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ciemny.dc.html": {
+   "x": 0,
+   "y": 1540,
+   "w": 1280,
+   "h": 1100,
+   "title": "Ciemny wygląd",
+   "page": "pulpit",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "PanelIpad.dc.html",
+  "PanelTelefon.dc.html",
+  "Logowanie.dc.html",
+  "Kod.dc.html",
+  "Zaproszenie.dc.html",
+  "Uzytkownicy.dc.html",
+  "Kluby.dc.html",
+  "Platnosci.dc.html",
+  "Newsletter.dc.html",
+  "Cwiczenia.dc.html",
+  "Zespol.dc.html",
+  "Uslugi.dc.html",
+  "OpcjaA.dc.html",
+  "OpcjaB.dc.html",
+  "OpcjaC.dc.html",
+  "Ciemny.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -250,
+   "text": "Cały panel, wszystko klikalne",
+   "kind": "title1",
+   "maxW": 2820,
+   "page": "panel"
+  },
+  "t2": {
+   "x": 0,
+   "y": 2250,
+   "text": "Logowanie i każdy dział",
+   "kind": "title1",
+   "maxW": 2640,
+   "page": "panel"
+  },
+  "t3": {
+   "x": 0,
+   "y": -250,
+   "text": "Pulpit: co ma być pierwsze",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "pulpit"
+  }
+ },
+ "designSystems": []
+}

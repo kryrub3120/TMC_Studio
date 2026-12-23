@@ -1266,7 +1266,8 @@ export const TopBar: React.FC<TopBarProps> = ({
           "
         >
           <CommandIcon className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">{cmdKey}+K</span>
+          {/* Icon only below 2xl: it makes room for the shortcuts button, so the project name keeps its width. */}
+          <span className="hidden 2xl:inline">{cmdKey}+K</span>
         </button>
 
         <div className="hidden h-5 w-px bg-border mx-1 md:block [@media(pointer:coarse)]:hidden" />
@@ -1313,8 +1314,14 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Help */}
         <div className="hidden xl:block">
           <button type="button" onClick={onOpenHelp} data-tour="help" data-testid="topbar-help"
-            className="rounded-md px-2.5 py-1.5 text-sm font-medium text-muted hover:bg-surface2 hover:text-text [@media(pointer:coarse)]:min-h-11">
-            {t('topbar.help')}
+            aria-label={t('topbar.help')} data-tip={t('topbar.help')}
+            className="rounded-md p-2 text-sm font-medium text-muted hover:bg-surface2 hover:text-text 2xl:px-2.5 2xl:py-1.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+            {/* A lifebuoy, not "?": that key belongs to the shortcut list. */}
+            <svg className="h-4 w-4 2xl:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" />
+              <path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6" />
+            </svg>
+            <span className="hidden 2xl:inline">{t('topbar.help')}</span>
           </button>
         </div>
 
