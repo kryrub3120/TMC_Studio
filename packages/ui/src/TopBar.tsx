@@ -1295,7 +1295,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button type="button" data-testid="topbar-share" onClick={onShare} title={t('sharePost.button')} aria-label={t('sharePost.button')}
             className="hidden sm:flex items-center gap-2 rounded-md border border-accent/60 bg-accent/10 px-2.5 py-1.5 text-sm text-accent transition-all duration-fast hover:bg-accent/20 active:scale-95 [@media(pointer:coarse)]:min-h-11">
             <ShareIcon className="h-4 w-4" />
-            <span className="hidden xl:inline">{t('sharePost.button')}</span>
+            <span className="hidden min-[1700px]:inline">{t('sharePost.button')}</span>
           </button>
         )}
         {/* Export dropdown */}
@@ -1339,7 +1339,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" />
               <path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6" />
             </svg>
-            <span className="hidden 2xl:inline">{t('topbar.help')}</span>
+            <span className="hidden min-[1700px]:inline">{t('topbar.help')}</span>
           </button>
         </div>
 
