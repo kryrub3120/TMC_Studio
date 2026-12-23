@@ -30,17 +30,17 @@ for (const width of [834, 1194]) {
         .filter({ has: page.locator("svg") })
         .first(),
     );
-    const active = page.getByTestId("step-chip-1");
-    const inactive = page.getByTestId("step-chip-0");
-    await expect(inactive.getByRole("button")).toHaveCount(1);
-    await expectTarget(active.getByRole("button").nth(1));
-    await expectTarget(active.getByRole("button").nth(2));
-    await active.getByRole("button").nth(1).tap();
+    await expectTarget(page.getByTestId("motion-step-0"));
+    await expectTarget(page.getByTestId("motion-step-1"));
+    await expectTarget(page.getByTestId("step-options"));
+    await page.getByTestId("step-options").tap();
+    await expectTarget(page.getByTestId("step-duplicate"));
+    await page.getByTestId("step-duplicate").tap();
     await expect(board).toHaveAttribute("data-step-count", "3");
     for (let i = 0; i < 8; i++) await page.keyboard.press("n");
     await expect(board).toHaveAttribute("data-step-count", "11");
-    const last = page.getByTestId("step-chip-10");
-    await expect(last.getByRole("button").last()).toBeInViewport({
+    const last = page.getByTestId("motion-step-10");
+    await expect(last).toBeInViewport({
       ratio: 0.99,
     });
   });

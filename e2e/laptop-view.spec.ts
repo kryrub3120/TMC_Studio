@@ -52,7 +52,9 @@ for (const size of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }])
     await expect(viewport).toHaveAttribute('data-step-index', '1');
 
     await page.getByTestId('touch-exit-focus').click();
-    await expect(page.getByTestId('focus-dock')).toBeHidden();
+    // The editor keeps the same bar; only the controls of Focus go.
+    await expect(page.getByTestId('focus-rotate')).toBeHidden();
+    await expect(page.getByTestId('focus-dock')).toBeVisible();
     await expect(viewport).toHaveAttribute('data-step-count', '2');
     await expect(viewport).toHaveAttribute('data-step-index', '1');
   });

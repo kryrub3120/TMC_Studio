@@ -87,7 +87,7 @@ test.describe('Focus', () => {
     await useCloudUser(page, user);
     await openBoard(page);
     await clearBoard(page);
-    if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
+    if (await page.getByTestId('touch-exit-focus').isHidden()) await page.keyboard.press('f');
     const viewport = boardViewport(page);
     const formation = async (id: string) => {
       await page.getByTestId('focus-open-formations').tap();
@@ -128,7 +128,8 @@ test.describe('Focus', () => {
       return [step.name, step.outline?.length];
     }, { timeout: 15_000 }).toEqual(['Szukaj trzeciego', 10]);
 
-    await page.getByTestId('motion-play').tap();
+    // The play button moves the players on the board; 2.5D has its own switch.
+    await page.getByTestId('view-tilted').tap();
     const show = page.getByTestId('show');
     await expect(show).toHaveAttribute('data-state', 'playing');
     await page.getByTestId('show-canvas').tap();
@@ -147,7 +148,7 @@ test.describe('Focus', () => {
     await openBoard(page);
     await clearBoard(page);
     await pressAndExpectCount(page, 'p', 1);
-    if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
+    if (await page.getByTestId('touch-exit-focus').isHidden()) await page.keyboard.press('f');
     await page.getByTestId('motion-vision').tap();
     await page.getByTestId('motion-vision-all').tap();
     await expect(page.getByTestId('motion-vision-all')).toHaveAttribute('aria-pressed', 'true');
@@ -218,8 +219,7 @@ test.describe('Focus', () => {
     await page.keyboard.press('Escape');
     await page.keyboard.press('n');
     await expect(boardViewport(page)).toHaveAttribute('data-step-index', '1');
-    if (await page.getByTestId('open-show').isVisible()) await page.getByTestId('open-show').tap();
-    else await page.getByTestId('motion-play').tap();
+    await page.getByTestId('view-tilted').tap();
     await expect(page.getByTestId('show')).toHaveAttribute('data-state', 'playing');
     await page.getByTestId('show-canvas').tap();
     const saved = page.waitForEvent('download', { timeout: 100_000 });

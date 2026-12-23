@@ -29,6 +29,7 @@ async function rightClick(page: Page, x: number, y: number) {
   return point;
 }
 
+// Left of the card of an empty board, which covers the middle of the pitch.
 const wheel = (page: Page) => page.getByTestId('touch-tools');
 const names = (page: Page) => wheel(page).getByRole('menuitem')
   .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label')));
@@ -45,7 +46,7 @@ async function expectWholeOnBoard(page: Page) {
 
 test('a right click opens the wheel on the pitch and on each element', async ({ page }) => {
   await prepare(page, 'dev-e2e-wheel');
-  await rightClick(page, 300, 300);
+  await rightClick(page, 250, 300);
   expect(await names(page)).toEqual([
     'Swoi — dodaj zawodnika', 'Rywale — dodaj zawodnika', 'Piłka', 'Strzałka', 'Strefa', 'Sprzęt', 'Więcej', 'Zamknij',
   ]);
@@ -55,7 +56,7 @@ test('a right click opens the wheel on the pitch and on each element', async ({ 
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '1');
   await nextFrame(page);
 
-  await rightClick(page, 300, 300);
+  await rightClick(page, 250, 300);
   expect(await names(page)).toEqual(['Ruch', 'Podanie', 'Prowadź', 'Łuk', 'Kopia', 'Skala', 'Więcej', 'Usuń']);
   await page.getByTestId('touch-more').click();
   expect(await names(page)).toEqual(['Drużyna', 'Kształt', 'Numer', 'Kolor', 'Zablokuj', 'Kolejność', 'Patrzy', 'Wróć']);
@@ -69,7 +70,7 @@ test('a right click opens the wheel on the pitch and on each element', async ({ 
   await page.getByTestId('touch-away').click();
   await nextFrame(page);
   await page.keyboard.press('ControlOrMeta+a');
-  await rightClick(page, 300, 300);
+  await rightClick(page, 250, 300);
   expect(await names(page)).toEqual(['Grupuj', 'Rozdziel', 'Kopia', 'Skala', 'Zablokuj', 'Usuń (2)']);
   await expect(boardViewport(page)).toHaveAttribute('data-selected-count', '2');
   await page.getByTestId('touch-delete').click();
@@ -81,12 +82,12 @@ test('a right click opens the wheel on the pitch and on each element', async ({ 
     [['touch-ball'], ['Patrzą tu', 'Kopia', 'Zablokuj', 'Kolejność', 'Usuń']],
     [['touch-field-more', 'touch-text'], ['Edytuj', 'Kolor', 'Wyrównaj', 'Kopia', 'Zablokuj', 'Kolejność', 'Usuń']],
   ] as const) {
-    await rightClick(page, 300, 300);
+    await rightClick(page, 250, 300);
     for (const id of choose) await page.getByTestId(id).click();
     await expect(boardViewport(page)).toHaveAttribute('data-element-count', '1');
     await page.keyboard.press('Escape');
     await nextFrame(page);
-    await rightClick(page, 310, 305);
+    await rightClick(page, 260, 305);
     expect(await names(page)).toEqual(expected);
     await expectWholeOnBoard(page);
     await page.getByTestId('touch-delete').click();
@@ -94,7 +95,7 @@ test('a right click opens the wheel on the pitch and on each element', async ({ 
   }
 
   // An arrow, drawn from the wheel with the mouse.
-  await rightClick(page, 300, 300);
+  await rightClick(page, 250, 300);
   await page.getByTestId('touch-arrows').click();
   await page.getByTestId('touch-arrow-pass').click();
   const to = await at(page, 500, 300);
@@ -107,7 +108,7 @@ test('a right click opens the wheel on the pitch and on each element', async ({ 
 
 test('the keys 1 to 7 work the wheel', async ({ page }) => {
   await prepare(page, 'dev-e2e-wheel-keys');
-  await rightClick(page, 300, 300);
+  await rightClick(page, 250, 300);
   await page.keyboard.press('1');
   expect(await count(page)).toBe('1');
   await expect(wheel(page)).toHaveCount(0);
@@ -130,10 +131,10 @@ for (const size of [{ width: 1366, height: 768 }, { width: 390, height: 844 }, {
 test('print view and Focus keep the wheel, and its change can be undone', async ({ page }) => {
   await prepare(page, 'dev-e2e-wheel-print');
   await page.keyboard.press('w');
-  await rightClick(page, 300, 300);
+  await rightClick(page, 250, 300);
   await page.getByTestId('touch-home').click();
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '1');
-  await rightClick(page, 300, 300);
+  await rightClick(page, 250, 300);
   await page.getByTestId('touch-copy').click();
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '2');
   await page.keyboard.press('ControlOrMeta+z');

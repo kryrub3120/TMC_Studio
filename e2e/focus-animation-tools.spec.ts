@@ -26,7 +26,7 @@ async function focusBoard(page: Page, user: string) {
   await clearBoard(page);
 }
 async function enterFocus(page: Page) {
-  if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
+  if (await page.getByTestId('touch-exit-focus').isHidden()) await page.keyboard.press('f');
   await nextFrame(page);
 }
 async function screenPoint(page: Page, { x, y }: StoredPosition) {

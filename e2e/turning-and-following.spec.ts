@@ -95,7 +95,7 @@ test.describe('on a tablet', () => {
     const user = 'dev-e2e-follow-one';
     await start(page, user);
     await pressAndExpectCount(page, 'b', 1);
-    if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
+    if (await page.getByTestId('touch-exit-focus').isHidden()) await page.keyboard.press('f');
     const follow = async () => {
       await page.getByTestId('focus-motion-settings').tap();
       await page.getByTestId('motion-follow').tap();
