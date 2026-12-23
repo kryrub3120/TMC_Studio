@@ -3,7 +3,7 @@
 Na hasło **„przejmuj koordynację”** przeczytaj ten plik w całości. Repo ma wystarczyć: nowe konto nie widzi
 czatu projektu, plików projektu ani prywatnych makiet poprzedniego konta.
 
-_Stan na 2026-12-23 03:20 (UTC+0). Aktualizuj po każdym większym scaleniu._
+_Stan na 2026-12-23 03:30 (UTC+0). Aktualizuj po każdym większym scaleniu._
 
 ## 1. Co czytać, po kolei
 
@@ -30,14 +30,27 @@ Potem odpisz Krystianowi po polsku, krótko: co do scalenia, co w toku, czego po
 | #350 | Droga do Pro w pasku pod animacją |
 | #351 | Udostępnianie animacji na X (pasek z filmem i opisem) |
 | #352 | TMC Admin: logowanie Google i hasłem, kod z telefonu, dziennik zmian (etap 1) |
+| #354 | **Pilne:** utwardzenie bazy (tabela `profiles`). Scalić przed #352 |
 | #349 | **PRÓBA, nie scalać.** Wszystko razem, do podglądu. **Aktualna kolejność scalania jest w jego opisie lub w wątku integracji.** |
 
 W `main` są już #338 (0.22.0), #339 (zasady), #347 (eksport, druk, 2,5D, telefon) i #348 (cennik, okna zakupu).
 #337 jest nieaktualny, można zamknąć.
 
+## Plan na noc z 23.12
+
+- **Pilne:** #354.
+- Dokończyć bibliotekę (#345) i udostępnianie na X (#351).
+- Etap 2 TMC Admin (osobny PR na gałęzi z #352).
+- Nowy układ edytora: budowany na gałęzi z #349, w wątku „Wdróż nowy układ edytora”.
+- Lista testów na rano: w opisie #349.
+
+**Zgoda Krystiana na scalanie w nocy**, gdy CI będzie zielone: #344, #342, #354, #350, #340, #345, #341, #346 i ten plik
+(#353). Scalenie trafia od razu na tmcstudio.app, a #354 uruchamia też migrację na produkcji. #351, #352 i nowe PR
+nie były wymienione: przed ich scaleniem zapytaj. #349 nie scalać. Kolejność: opis #349.
+
 ## 3. Zatwierdzone, czeka na kod
 
-- **Nowy układ edytora** (`docs/handoff/uklad-edytora.md`): dopiero po scaleniu pasków składu, biblioteki,
+- **Nowy układ edytora** (`docs/handoff/uklad-edytora.md`): scala się po paskach składu, biblioteki,
   konspektu i panelu konta. Cztery osobne PR-y w kolejności z opisu.
 - **Udostępnianie animacji** (`docs/handoff/udostepnianie.md`) i **panel TMC Admin**
   (`docs/handoff/panel-admin.md`): wdrożenie w osobnych wątkach; sprawdź, czy mają już PR.
