@@ -10,7 +10,7 @@ import { logger } from '../lib/logger';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/useAuthStore';
 import { xPostUrl } from './sharePost';
-import type { SaveFormat } from './showIntent';
+import type { SaveFormat, SaveScope } from './showIntent';
 
 export function ShowSheet({ name, label, onClose, children }: { name: string; label: string; onClose: () => void; children: ReactNode }) {
   const { t } = useTranslation();
@@ -28,6 +28,27 @@ export function ShowSheet({ name, label, onClose, children }: { name: string; la
   );
 }
 
+/** The steps by number, to stop at one of them. */
+export function StepNumbers({ count, current, onPick, testId, disabled }: {
+  count: number;
+  current: number;
+  onPick: (index: number) => void;
+  testId: string;
+  disabled?: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="tmc-show-steps" role="group" aria-label={t('bottomSteps.stepLabel')}>
+      {Array.from({ length: count }, (_, i) => (
+        <button type="button" key={i} data-testid={`${testId}-${i + 1}`} aria-pressed={i === current} disabled={disabled}
+          aria-label={t('bottomSteps.defaultName', { number: i + 1 })} onClick={() => onPick(i)}>
+          {i + 1}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export interface Tile {
   format: SaveFormat;
   /** What it takes to save it now. */
@@ -36,7 +57,18 @@ export interface Tile {
 
 const PLAN_OF: Record<SaveFormat, 'pro' | 'account' | 'guest'> = { film25: 'pro', film2d: 'account', gif: 'account', image: 'guest', pdf: 'pro' };
 
-export function ExportPanel({ tiles, chosen, onChoose, thumbnail, portrait, onPortrait, label, busy, onSave, failed, onShare }: {
+export function ExportPanel({ scenes, tiles, chosen, onChoose, thumbnail, portrait, onPortrait, label, busy, onSave, failed, onShare }: {
+  /** Missing for a single step: there is nothing to choose from. */
+  scenes?: {
+    scope: SaveScope;
+    onScope: (scope: SaveScope) => void;
+    count: number;
+    current: number;
+    onPick: (index: number) => void;
+    /** Seen from above; chosen apart for a picture, a film has it in its tile. */
+    flat: boolean;
+    onFlat: (flat: boolean) => void;
+  };
   tiles: Tile[];
   chosen: SaveFormat;
   onChoose: (format: SaveFormat) => void;
@@ -56,6 +88,18 @@ export function ExportPanel({ tiles, chosen, onChoose, thumbnail, portrait, onPo
   return (
     <>
       <h2>{t('showSheet.title')}</h2>
+      {scenes && (
+        <div className="tmc-show-sheet-row tmc-show-scope">
+          <div className="tmc-show-seg" role="group" aria-label={t('showSheet.title')}>
+            {(['film', 'step', 'steps'] as const).map((option) => (
+              <button type="button" key={option} data-testid={`show-scope-${option}`} aria-pressed={scenes.scope === option} disabled={busy} onClick={() => scenes.onScope(option)}>
+                {t(`showSheet.scope.${option}`, { number: scenes.current + 1 })}
+              </button>
+            ))}
+          </div>
+          {scenes.scope === 'step' && <StepNumbers count={scenes.count} current={scenes.current} onPick={scenes.onPick} testId="sheet-step" disabled={busy} />}
+        </div>
+      )}
       <div className="tmc-show-tiles">
         {tiles.map(({ format }) => (
           <button type="button" key={format} data-testid={`show-format-${format}`} aria-pressed={format === chosen} disabled={busy} onClick={() => onChoose(format)}>
@@ -73,6 +117,16 @@ export function ExportPanel({ tiles, chosen, onChoose, thumbnail, portrait, onPo
               <button type="button" key={String(upright)} data-testid={upright ? 'show-portrait' : 'show-landscape'} aria-pressed={portrait === upright} disabled={busy} onClick={() => onPortrait(upright)}>
                 <i className={upright ? 'tall' : ''} aria-hidden="true" />
                 {t(upright ? 'showSheet.portrait' : 'showSheet.landscape')}
+              </button>
+            ))}
+          </div>
+        )}
+        {chosen === 'image' && scenes && (
+          <div className="tmc-show-seg" role="group" aria-label={t('sharePost.view')}>
+            {[false, true].map((above) => (
+              <button type="button" key={String(above)} data-testid={above ? 'show-image-flat' : 'show-image-25d'} aria-pressed={scenes.flat === above} disabled={busy} onClick={() => scenes.onFlat(above)}>
+                {t(above ? 'show.flat' : 'show.tilted')}
+                {!above && <small>{t('showSheet.plans.pro')}</small>}
               </button>
             ))}
           </div>

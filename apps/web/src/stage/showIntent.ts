@@ -5,11 +5,18 @@
 
 export type SaveFormat = 'film25' | 'film2d' | 'gif' | 'image' | 'pdf';
 
+/** The whole animation, one step of it, or each step as a file of its own. */
+export type SaveScope = 'film' | 'step' | 'steps';
+
 export interface ShowIntent {
   /** `createdAt` of the document; another project never takes over the intent. */
   doc: string;
   step: number;
   format: SaveFormat;
+  /** Missing means the whole animation. */
+  scope?: SaveScope;
+  /** The step chosen for saving. */
+  scene?: number;
   portrait: boolean;
   /** Seen from straight above. */
   flat: boolean;

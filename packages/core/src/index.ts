@@ -33,3 +33,4 @@ export * from './validation.js';
 // Formation transitions (animation)
 export * from './formationTransition.js';
 export * from './sessionDate.js';
+export * from './labelPlacement.js';

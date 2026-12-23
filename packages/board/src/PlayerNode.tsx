@@ -21,35 +21,6 @@ import {
   resolveReadableTextColor,
 } from '@tmc/core';
 
-/** Memoized text measurement using offscreen canvas */
-const textMeasureCache = new Map<string, number>();
-function measureTextWidth(text: string, fontSize: number, fontStyle: string, fontFamily: string): number {
-  const key = `${text}|${fontSize}|${fontStyle}|${fontFamily}`;
-  const cached = textMeasureCache.get(key);
-  if (cached !== undefined) return cached;
-
-  if (typeof document === 'undefined') {
-    // SSR fallback: rough estimate
-    const w = text.length * fontSize * 0.62;
-    textMeasureCache.set(key, w);
-    return w;
-  }
-
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    const w = text.length * fontSize * 0.62;
-    textMeasureCache.set(key, w);
-    return w;
-  }
-  ctx.font = `${fontStyle} ${fontSize}px ${fontFamily}`;
-  const metrics = ctx.measureText(text);
-  const w = metrics.width;
-  textMeasureCache.set(key, w);
-  return w;
-}
-
-const MAX_LABEL_PILL_WIDTH = 160;
 /** Names of the Konva nodes that turn with the body and with the gaze. 0 degrees = facing right. */
 export const FACING_NODE = 'facing';
 export const VISION_NODE = 'vision';
@@ -639,64 +610,6 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
           />
         </Group>
       )}
-
-      {/* Label below (showLabel === true) — podpis pod zawodnikiem z tłem/pill */}
-      {/* Rzeczywisty pomiar szerokości tekstu — brak ucinania */}
-      {player.label && player.showLabel === true && (() => {
-        const LBL_FONT_SIZE = 11;
-        const LBL_PAD_X = 14;
-        const LBL_PILL_H = 20;
-
-        // Real text width via offscreen canvas measurement
-        const textW = Math.ceil(
-          measureTextWidth(player.label, LBL_FONT_SIZE, 'bold', 'Inter, system-ui, sans-serif')
-        );
-        // Clamp pill width to MAX_LABEL_PILL_WIDTH with ellipsis for very long names
-        const textInnerW = Math.min(textW, MAX_LABEL_PILL_WIDTH - LBL_PAD_X * 2);
-        const pillW = Math.min(
-          Math.max(30, textInnerW + LBL_PAD_X * 2),
-          MAX_LABEL_PILL_WIDTH
-        );
-        const textX = -pillW / 2 + LBL_PAD_X;
-
-        const shapeBottom = player.shape === 'triangle' ? triangleBottom(r + 2, facingDeg) : r;
-
-        return (
-          <Group y={shapeBottom + 4} listening={false}>
-            <Rect
-              x={-pillW / 2}
-              y={0}
-              width={pillW}
-              height={LBL_PILL_H}
-              cornerRadius={LBL_PILL_H / 2}
-              fill="rgba(0,0,0,0.65)"
-              shadowColor="rgba(0,0,0,0.4)"
-              shadowBlur={4}
-              shadowOffset={{ x: 1, y: 1 }}
-              shadowEnabled={true}
-              listening={false}
-              perfectDrawEnabled={false}
-            />
-            <Text
-              x={textX}
-              y={3}
-              width={textInnerW}
-              height={LBL_PILL_H}
-              text={player.label}
-              fontSize={LBL_FONT_SIZE}
-              fontFamily="Inter, system-ui, sans-serif"
-              fontStyle="bold"
-              fill="#ffffff"
-              align="center"
-              verticalAlign="middle"
-              wrap="none"
-              ellipsis={textW > MAX_LABEL_PILL_WIDTH - LBL_PAD_X * 2}
-              listening={false}
-              perfectDrawEnabled={false}
-            />
-          </Group>
-        );
-      })()}
 
       {/* ROTATION HIT ZONE — annular vision wedge, excludes the body centre so the
           player can still be dragged to move. Active only when selected: grab the

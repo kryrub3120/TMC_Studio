@@ -12,6 +12,8 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 - Kółko myszy i dwa palce na gładziku przybliżają i oddalają; boisko przesuwa się, przeciągając puste miejsce.
 - 2,5D: jedna klatka = grafika (bez „Play again”), animacja od dwóch klatek.
 - 2,5D pokazuje całe wybrane boisko; kamera nie robi sama zbliżenia bez możliwości oddalenia.
+- Nazwa zawodnika jest zawsze nad pionkami; gdy miejsce pod nim jest zajęte, przechodzi na bok, potem nad (2D i 2,5D).
+- Zapis z pokazu: najpierw zakres (cały film, ten krok, wszystkie kroki), potem format; 2,5D w Pro.
 - Każda zmiana sprawdzana na komputerze, telefonie, iPadzie i w trybie do druku.
 - Biblioteka, skład, ćwiczenie, konspekt i ustawienia: łatwe do klikania, nowoczesne na iPada i komputer.
 - W konspekcie datę wybiera się z kalendarza, domyślnie dziś albo jutro.

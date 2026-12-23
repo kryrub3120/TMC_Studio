@@ -20,6 +20,9 @@ import {
   isPlayerElement,
   isTextElement,
   isZoneElement,
+  labelOffset,
+  placeLabels,
+  type LabelSide,
   type BallElement,
   type BallSpin,
   type BoardElement,
@@ -106,6 +109,8 @@ const FONT = 'Inter, system-ui, sans-serif';
 const TITLE_FONT = 'Anton, Impact, "Arial Narrow", sans-serif';
 const TRAIL_MS = 0.2;
 const TEAM_OUTLINE = { stroke: '#ffffff', fill: '#75efd0' };
+/** How high the walls of a zone stand, in board pixels. */
+const WALL_HEIGHT = 15;
 /** Bubbles stay readable on a small screen, where the board itself gets small. */
 const MIN_BUBBLE_TEXT = 13;
 
@@ -131,6 +136,8 @@ export class ShowRenderer {
   private ground: HTMLCanvasElement | null = null;
   private markings = new Map<string, HTMLCanvasElement>();
   private blend: HTMLCanvasElement | null = null;
+  /** Sides of the names in each step, chosen with the camera standing still. */
+  private readonly sides = new Map<string, Map<string, LabelSide>>();
   /** May change while the show is open. */
   captionStyle?: CaptionStyle;
 
@@ -194,6 +201,7 @@ export class ShowRenderer {
     this.frame = this.turned ? shown : fillTall(shown, this.show.pitchConfig, width, height - this.captionRoom());
     this.tilt = bestTilt(this.frame, width, height, this.turned, this.margin);
     this.texture = null;
+    this.sides.clear();
     this.forgetGround();
   }
 
@@ -249,12 +257,14 @@ export class ShowRenderer {
     const { index, progress } = moment;
     const actors = this.actors[index];
     const next = this.show.steps[index + 1]?.elements ?? null;
-    for (const actor of actors) if (isZoneElement(actor.element)) this.drawZone(ctx, actor, next, progress);
+    const walls: { y: number; draw: () => void }[] = [];
+    for (const actor of actors) if (isZoneElement(actor.element)) walls.push(...this.drawZone(ctx, actor, next, progress, flat));
     this.drawOutlines(ctx, index, index, progress, moment.emphasis);
     if (next) this.drawOutlines(ctx, index + 1, index, progress, moment.nextEmphasis);
     if (moment.time > 0) this.drawTrails(ctx, actors, moment.time);
 
-    const standing: { y: number; draw: () => void }[] = [];
+    const standing: { y: number; draw: () => void }[] = walls;
+    const names: (() => void)[] = [];
     const above: (() => void)[] = [];
     const vision: (() => void)[] = [];
     for (const actor of actors) {
@@ -270,6 +280,7 @@ export class ShowRenderer {
         const alpha = moved.opacity * (player.opacity ?? 1);
         if (this.seesVision(player)) vision.push(() => this.drawVision(ctx, player, place, facing + (actor.gaze?.(progress) ?? 0), actor.colors!, alpha));
         standing.push({ y: at.y, draw: () => this.drawPlayer(ctx, player, at, facing, actor.colors!, alpha) });
+        if (player.label && player.showLabel === true) names.push(() => this.drawName(ctx, player, at, actor.colors!, alpha, moment, flat));
       } else if (isBallElement(element) && element.variant !== 'cluster') {
         const ball = actor.reshapes ? interpolateLook(element, next, progress) : element;
         const lift = this.ballLift(actor, progress);
@@ -297,6 +308,8 @@ export class ShowRenderer {
     }
     vision.forEach((draw) => draw());
     standing.sort((a, b) => a.y - b.y).forEach(({ draw }) => draw());
+    // Names lie above all pieces, so nobody standing close covers them.
+    names.forEach((draw) => draw());
     for (const { areas, strength } of dimmings(this.show.steps[index].elements, next, progress, moment.emphasis, moment.nextEmphasis)) {
       const seen = areas.map((area) => area.map((p) => this.camera.project(p.x, p.y)));
       dimAround(ctx, seen, { x: 0, y: 0, width, height }, strength);
@@ -488,9 +501,13 @@ export class ShowRenderer {
     if (closed) ctx.closePath();
   }
 
-  private drawZone(ctx: CanvasRenderingContext2D, actor: Actor, next: BoardElement[] | null, progress: number): void {
+  /**
+   * The ground of a zone. In 2.5D it has a low wall around it, returned in
+   * pieces so that players stand between the far and the near side.
+   */
+  private drawZone(ctx: CanvasRenderingContext2D, actor: Actor, next: BoardElement[] | null, progress: number, flat: boolean): { y: number; draw: () => void }[] {
     const { opacity } = actor.motion(progress);
-    if (opacity <= 0.01) return;
+    if (opacity <= 0.01) return [];
     const element = actor.element as ZoneElement;
     const zone = progress === 0 ? element : {
       ...interpolateLook(element, next, progress),
@@ -498,21 +515,60 @@ export class ShowRenderer {
     };
     const { position: { x, y }, width, height } = zone;
     const points = zonePoints(zone);
+    const line = (zone.borderWidth ?? 3) * this.camera.project(x + width / 2, y + height / 2).scale;
+    const edge = zone.borderColor || shade(zone.fillColor, -0.3);
+    // A spotlight is light on the grass, not a thing that stands on it.
+    const standing = !flat && !zone.spotlight && this.camera.tilt > 0 && points.length > 2;
     ctx.save();
     this.trace(ctx, points, true);
     ctx.globalAlpha = opacity * zone.opacity;
     ctx.fillStyle = zone.fillColor;
     ctx.fill();
-    if (zone.borderStyle !== 'none') {
-      const line = (zone.borderWidth ?? 3) * this.camera.project(x + width / 2, y + height / 2).scale;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = edge;
+    if (standing) {
+      ctx.globalAlpha = opacity * 0.45;
+      ctx.lineWidth = Math.max(1, line * 0.5);
+      ctx.stroke();
+    } else if (zone.borderStyle !== 'none') {
       ctx.globalAlpha = opacity;
-      ctx.strokeStyle = zone.borderColor || shade(zone.fillColor, -0.3);
       ctx.lineWidth = line;
-      ctx.lineJoin = 'round';
       if (zone.borderStyle === 'dashed') ctx.setLineDash([line * 2, line]);
       ctx.stroke();
     }
     ctx.restore();
+    if (!standing) return [];
+
+    return points.map((from, i) => {
+      const to = points[(i + 1) % points.length];
+      const low = [this.camera.project(from.x, from.y), this.camera.project(to.x, to.y)];
+      const high = [this.camera.project(from.x, from.y, WALL_HEIGHT), this.camera.project(to.x, to.y, WALL_HEIGHT)];
+      return {
+        y: (low[0].y + low[1].y) / 2,
+        draw: () => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(low[0].x, low[0].y);
+          ctx.lineTo(low[1].x, low[1].y);
+          ctx.lineTo(high[1].x, high[1].y);
+          ctx.lineTo(high[0].x, high[0].y);
+          ctx.closePath();
+          ctx.globalAlpha = opacity * Math.max(0.24, zone.opacity);
+          ctx.fillStyle = zone.fillColor;
+          ctx.fill();
+          ctx.globalAlpha = opacity * 0.95;
+          ctx.beginPath();
+          ctx.moveTo(high[0].x, high[0].y);
+          ctx.lineTo(high[1].x, high[1].y);
+          ctx.strokeStyle = edge;
+          ctx.lineWidth = Math.max(1.5, line * 0.8);
+          ctx.lineCap = 'round';
+          if (zone.borderStyle === 'dashed') ctx.setLineDash([line * 2, line]);
+          ctx.stroke();
+          ctx.restore();
+        },
+      };
+    });
   }
 
   /** The shapes of step `step`, following the players in the move from step `index`. */
@@ -620,8 +676,7 @@ export class ShowRenderer {
 
   private drawPlayer(ctx: CanvasRenderingContext2D, player: PlayerElement, at: ScreenPoint, facing: number, colors: TeamColors, alpha: number): void {
     const { squash, tilt, look } = this.camera;
-    // Never smaller than readable on a phone.
-    const radius = Math.max((player.radius ?? PLAYER_RADIUS) * PLAYER_SIZE * at.scale, 8);
+    const radius = this.playerRadius(player, at.scale);
     const thickness = radius * 0.62 * Math.sin(tilt);
     const { orientation } = this.show;
     const outline = bodyOutline(player.shape, facing, look);
@@ -704,19 +759,87 @@ export class ShowRenderer {
       ctx.fillStyle = colors.text;
       ctx.fillText(String(player.number), at.x, at.y - thickness + size * 0.05);
     }
-    if (player.label && player.showLabel === true) {
-      const size = Math.max(10, radius * 0.62);
-      ctx.font = `700 ${size}px ${FONT}`;
-      const text = player.label;
-      const width = ctx.measureText(text).width + size;
-      const y = at.y + radius * squash + size * 0.98;
-      ctx.beginPath();
-      ctx.roundRect(at.x - width / 2, y - size * 0.75, width, size * 1.5, size * 0.75);
-      ctx.fillStyle = 'rgba(8,16,30,0.8)';
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(text, at.x, y + size * 0.05);
-    }
+    ctx.restore();
+  }
+
+  // ---- names -----------------------------------------------------------------
+
+  private playerRadius(player: PlayerElement, scale: number): number {
+    // Never smaller than readable on a phone.
+    return Math.max((player.radius ?? PLAYER_RADIUS) * PLAYER_SIZE * scale, 8);
+  }
+
+  /** The box of a standing player on the screen, around the middle of their body. */
+  private playerBox(player: PlayerElement, at: ScreenPoint): { x: number; y: number; rx: number; ry: number } {
+    const radius = this.playerRadius(player, at.scale);
+    const thickness = radius * 0.62 * Math.sin(this.camera.tilt);
+    return { x: at.x, y: at.y - thickness / 2, rx: radius, ry: radius * this.camera.squash + thickness / 2 };
+  }
+
+  private nameSize(ctx: CanvasRenderingContext2D, player: PlayerElement, scale: number): { font: number; width: number; height: number } {
+    const font = Math.max(10, this.playerRadius(player, scale) * 0.62);
+    ctx.font = `700 ${font}px ${FONT}`;
+    return { font, width: ctx.measureText(player.label ?? '').width + font * 1.3, height: font * 1.55 };
+  }
+
+  private nameSides(ctx: CanvasRenderingContext2D, step: number, flat: boolean): Map<string, LabelSide> {
+    const key = `${step}${flat ? ' flat' : ''}`;
+    let found = this.sides.get(key);
+    if (found) return found;
+    const { width, height } = this;
+    const shown = this.camera;
+    // With the camera at rest, so the names do not change sides while it tilts in.
+    this.camera = createCamera({ frame: this.frame, width, height, tilt: flat ? 0 : this.tilt, turned: this.turned, margin: this.margin });
+    const bodies = this.show.steps[step].elements.flatMap((element) => {
+      if (isPlayerElement(element)) {
+        const at = this.camera.project(element.position.x, element.position.y);
+        const label = element.label && element.showLabel === true ? this.nameSize(ctx, element, at.scale) : undefined;
+        return [{ id: element.id, ...this.playerBox(element, at), label }];
+      }
+      if (!isBallElement(element) || element.variant === 'cluster') return [];
+      const at = this.camera.project(element.position.x, element.position.y);
+      const radius = Math.max((element.radius ?? BALL_RADIUS) * 0.82 * at.scale, 4.5);
+      return [{ id: element.id, x: at.x, y: at.y, rx: radius, ry: radius }];
+    });
+    this.camera = shown;
+    found = placeLabels(bodies, 2);
+    this.sides.set(key, found);
+    return found;
+  }
+
+  private drawName(
+    ctx: CanvasRenderingContext2D,
+    player: PlayerElement,
+    at: ScreenPoint,
+    colors: TeamColors,
+    alpha: number,
+    { index, progress }: Moment,
+    flat: boolean,
+  ): void {
+    const now = this.nameSides(ctx, index, flat).get(player.id);
+    const then = index + 1 < this.show.steps.length ? this.nameSides(ctx, index + 1, flat).get(player.id) : undefined;
+    const side = now ?? then ?? 'below';
+    const size = this.nameSize(ctx, player, at.scale);
+    const body = this.playerBox(player, at);
+    const from = labelOffset(side, body, size, size.font * 0.3);
+    const to = labelOffset(then ?? side, body, size, size.font * 0.3);
+    // It slides from its side in one step to its side in the next one.
+    const x = Math.max(2, Math.min(this.width - size.width - 2, body.x + from.x + (to.x - from.x) * progress - size.width / 2));
+    const y = body.y + from.y + (to.y - from.y) * progress - size.height / 2;
+    const stripe = size.font * 0.36;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.roundRect(x, y, size.width, size.height, size.font * 0.42);
+    ctx.fillStyle = 'rgba(8,16,30,0.88)';
+    ctx.fill();
+    ctx.clip();
+    ctx.fillStyle = colors.fill;
+    ctx.fillRect(x, y, stripe, size.height);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(player.label!, x + (size.width + stripe) / 2, y + size.height / 2 + size.font * 0.05);
     ctx.restore();
   }
 

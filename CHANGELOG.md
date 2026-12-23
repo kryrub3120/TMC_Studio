@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### TMC Studio: widok 2,5D i pokaz (po testach 0.23.0)
+- **Nazwy zawodników** leżą nad wszystkimi pionkami; gdy ktoś stoi tuż pod spodem, nazwa przechodzi na bok. Ciemna tabliczka z kolorem drużyny, w 2D i 2,5D.
+- **Strefy w 2,5D** mają niską ściankę, a zawodnicy stoją w środku.
+- **Pokaz:** numery kroków przy suwaku (klik zatrzymuje na kroku) i kropki na suwaku.
+- **Zapis:** cały film, ten krok albo wszystkie kroki jako osobne, ponumerowane pliki (obraz, film z ruchem do kroku, GIF).
+
 ### TMC Studio: górny pasek, dół i biblioteka (po testach 0.23.0)
 - **Górny pasek** po prawej: Szukaj, Eksport, Udostępnij, pomoc, konto i Focus w jednym stylu. Język, motyw i skróty są w panelu pod awatarem (skróty także pod klawiszem `?`).
 - **Ławka składu** usunięta. Skład i Formacje są w lewym menu; w Focusie i na węższych ekranach zostają w dolnym pasku, a na telefonie otwiera je menu zawodników.
