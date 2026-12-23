@@ -48,12 +48,14 @@ export function App() {
   if (CLOUD_ENABLED && !IPAD_PREVIEW) {
     return (
       <CloudGate lang={lang}>
-        {(session) => (
+        {(session, security) => (
           <CloudWorkspace
             key={JSON.stringify([session.userId, session.owner, session.kinds])}
             lang={lang}
             onLangChange={handleLang}
             session={session}
+            onOpenSecurity={security.open}
+            countDevices={security.countDevices}
           />
         )}
       </CloudGate>

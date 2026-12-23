@@ -25,6 +25,7 @@ import {
   signOut as supabaseSignOut,
   signInWithGoogle as supabaseSignInWithGoogle,
   onAuthStateChange,
+  touchLastSeen,
   getPreferences,
   updatePreferences,
   resetPasswordForEmail as supabaseResetPasswordForEmail,
@@ -311,6 +312,7 @@ export const useAuthStore = create<AuthState>()(
 
               // Load preferences from cloud if user is authenticated
               if (user) {
+                void touchLastSeen();
                 logger.debug('[Auth] Loading preferences from cloud...');
                 try {
                   const cloudPrefs = await getPreferences();

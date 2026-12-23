@@ -13,11 +13,32 @@ import {
   type CloudErrorCode,
   type CloudSession,
 } from "./cloud";
+import {
+  AUTH_COPY,
+  MIN_PASSWORD,
+  REMEMBER_MS,
+  authMessage,
+  listCodeDevices,
+  needsCode,
+  requestPasswordReset,
+  setPassword,
+  signInWithGoogle,
+  signInWithPassword,
+  signedInAtMs,
+} from "./auth";
+import { CodeForm, EnrollDevice } from "./SecondStep";
+import { SecurityDialog } from "./SecurityDialog";
 import "./cloud.css";
+
+export interface SecurityActions {
+  open: () => void;
+  /** Changes when the dialog closes, so callers count again. */
+  countDevices: () => Promise<number | null>;
+}
 
 export interface CloudGateProps {
   lang: Lang;
-  children: (session: CloudSession) => ReactNode;
+  children: (session: CloudSession, security: SecurityActions) => ReactNode;
 }
 
 interface CloudCopy {
@@ -33,19 +54,6 @@ interface CloudCopy {
     body: string;
     emailLabel: string;
     emailPlaceholder: string;
-    submit: string;
-    sending: string;
-    existingOnly: string;
-    sentTitle: string;
-    sentBody: string;
-    errors: {
-      invalidInput: string;
-      rateLimited: string;
-      network: string;
-      unavailable: string;
-      insecure: string;
-      generic: string;
-    };
   };
   denied: { title: string; body: string; signOut: string };
   expired: { title: string; body: string; action: string };
@@ -77,24 +85,9 @@ const CLOUD_COPY: Record<Lang, CloudCopy> = {
     },
     login: {
       title: "Zaloguj się na konto TMC",
-      body: "Użyj adresu e-mail swojego istniejącego konta TMC. Wyślemy jednorazowy link do logowania — panel nie zakłada nowych kont.",
+      body: "Wejście tylko dla osób z dostępem. Panel nie nadaje dostępu przy rejestracji.",
       emailLabel: "Adres e-mail",
       emailPlaceholder: "konto@example.com",
-      submit: "Wyślij link",
-      sending: "Wysyłanie…",
-      existingOnly:
-        "Logowanie działa tylko dla istniejących kont TMC. Nowe konta nie są tworzone.",
-      sentTitle: "Sprawdź skrzynkę",
-      sentBody:
-        "Na podany adres wysłaliśmy jednorazowy link logowania. Otwórz go w tej przeglądarce, aby wrócić do TMC Admin.",
-      errors: {
-        invalidInput: "Wpisz poprawny adres e-mail.",
-        rateLimited: "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.",
-        network: "Brak połączenia z chmurą. Sprawdź sieć i spróbuj ponownie.",
-        unavailable: "Nie udało się wysłać linku. Spróbuj ponownie później.",
-        insecure: "Chmura wymaga bezpiecznego połączenia HTTPS.",
-        generic: "Nie udało się zalogować. Spróbuj ponownie.",
-      },
     },
     denied: {
       title: "Brak dostępu do TMC Admin",
@@ -140,24 +133,9 @@ const CLOUD_COPY: Record<Lang, CloudCopy> = {
     },
     login: {
       title: "Sign in with your TMC account",
-      body: "Use the email address of your existing TMC account. We will send a one-time sign-in link — this panel does not create new accounts.",
+      body: "Only people with access can enter. Signing up does not grant access.",
       emailLabel: "Email address",
       emailPlaceholder: "account@example.com",
-      submit: "Send link",
-      sending: "Sending…",
-      existingOnly:
-        "Sign-in works only for existing TMC accounts. New accounts are not created.",
-      sentTitle: "Check your inbox",
-      sentBody:
-        "We sent a one-time sign-in link to that address. Open it in this browser to return to TMC Admin.",
-      errors: {
-        invalidInput: "Enter a valid email address.",
-        rateLimited: "Too many attempts. Wait a moment and try again.",
-        network: "Cannot reach the cloud. Check your connection and try again.",
-        unavailable: "Could not send the link. Try again later.",
-        insecure: "Cloud access requires a secure HTTPS connection.",
-        generic: "Could not sign in. Try again.",
-      },
     },
     denied: {
       title: "No access to TMC Admin",
@@ -203,26 +181,9 @@ const CLOUD_COPY: Record<Lang, CloudCopy> = {
     },
     login: {
       title: "Inicia sesión con tu cuenta TMC",
-      body: "Usa el correo de tu cuenta TMC existente. Enviaremos un enlace de inicio de sesión de un solo uso; el panel no crea cuentas nuevas.",
+      body: "Solo entran las personas con acceso. Registrarse no lo concede.",
       emailLabel: "Correo electrónico",
       emailPlaceholder: "cuenta@example.com",
-      submit: "Enviar enlace",
-      sending: "Enviando…",
-      existingOnly:
-        "El inicio de sesión solo funciona con cuentas TMC existentes. No se crean cuentas nuevas.",
-      sentTitle: "Revisa tu bandeja",
-      sentBody:
-        "Enviamos un enlace de inicio de sesión de un solo uso a esa dirección. Ábrelo en este navegador para volver a TMC Admin.",
-      errors: {
-        invalidInput: "Introduce un correo electrónico válido.",
-        rateLimited:
-          "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
-        network:
-          "No se puede conectar con la nube. Revisa tu conexión e inténtalo de nuevo.",
-        unavailable: "No se pudo enviar el enlace. Inténtalo más tarde.",
-        insecure: "El acceso a la nube requiere una conexión segura HTTPS.",
-        generic: "No se pudo iniciar sesión. Inténtalo de nuevo.",
-      },
     },
     denied: {
       title: "Sin acceso a TMC Admin",
@@ -248,35 +209,17 @@ const CLOUD_COPY: Record<Lang, CloudCopy> = {
 };
 
 type Phase =
-  "checking" | "blocked" | "login" | "denied" | "expired" | "error" | "ready";
-type LoginNotice = "idle" | "sending" | "sent" | "error";
+  | "checking" | "blocked" | "login" | "denied" | "expired" | "error" | "ready"
+  | "code" | "enroll" | "new-password";
+type LoginView = "password" | "link" | "reset" | "sent-link" | "sent-reset";
 
 function errorCode(error: unknown): CloudErrorCode {
   return isCloudError(error) ? error.code : "unavailable";
 }
 
-function loginErrorMessage(
-  copy: CloudCopy,
-  code: CloudErrorCode | null,
-): string {
-  switch (code) {
-    case "invalid-input":
-      return copy.login.errors.invalidInput;
-    case "rate-limited":
-      return copy.login.errors.rateLimited;
-    case "network":
-      return copy.login.errors.network;
-    case "unavailable":
-      return copy.login.errors.unavailable;
-    case "insecure":
-      return copy.login.errors.insecure;
-    default:
-      return copy.login.errors.generic;
-  }
-}
-
 export function CloudGate({ lang, children }: CloudGateProps) {
   const copy = CLOUD_COPY[lang];
+  const auth = AUTH_COPY[lang];
   const config = useMemo(() => resolveCloudConfig(), []);
   const [attempt, setAttempt] = useState(0);
   const [phase, setPhase] = useState<Phase>(() =>
@@ -287,8 +230,12 @@ export function CloudGate({ lang, children }: CloudGateProps) {
   const [client, setClient] = useState<SupabaseClient | null>(null);
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
   const [email, setEmail] = useState("");
-  const [notice, setNotice] = useState<LoginNotice>("idle");
-  const [noticeCode, setNoticeCode] = useState<CloudErrorCode | null>(null);
+  const [password, setPasswordValue] = useState("");
+  const [view, setView] = useState<LoginView>("password");
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState<unknown>(null);
+  const [security, setSecurity] = useState(false);
+  const recoveryRef = useRef(false);
   const clientRef = useRef<SupabaseClient | null>(null);
   const sessionRef = useRef<CloudSession | null>(null);
   const expiredRef = useRef(false);
@@ -317,7 +264,7 @@ export function CloudGate({ lang, children }: CloudGateProps) {
         setPhase(expiredRef.current ? "expired" : "login");
         return;
       }
-      const key = `${authSession.user?.id ?? ""}:${authSession.expires_at ?? ""}`;
+      const key = authSession.access_token;
       if (key === lastKey) return;
       lastKey = key;
       const seq = ++requestId;
@@ -330,7 +277,27 @@ export function CloudGate({ lang, children }: CloudGateProps) {
         setPhase("expired");
         return;
       }
+      const signedInAt = signedInAtMs(authSession.access_token);
+      if (signedInAt > 0 && Date.now() - signedInAt > REMEMBER_MS) {
+        expiredRef.current = true;
+        void instance.auth.signOut({ scope: "local" }).catch(() => undefined);
+        sessionRef.current = null;
+        setSession(null);
+        setPhase("expired");
+        return;
+      }
       expiredRef.current = false;
+      if (recoveryRef.current) {
+        // With a code device the password can only be changed after the code.
+        void needsCode(instance)
+          .then((needed) => {
+            if (!cancelled && seq === requestId) setPhase(needed ? "code" : "new-password");
+          })
+          .catch(() => {
+            if (!cancelled && seq === requestId) setPhase("new-password");
+          });
+        return;
+      }
       if (sessionRef.current?.userId !== authSession.user.id) {
         sessionRef.current = null;
         setSession(null);
@@ -347,8 +314,11 @@ export function CloudGate({ lang, children }: CloudGateProps) {
             prior.email === next.email &&
             prior.owner === next.owner &&
             prior.kinds.join() === next.kinds.join()
-          )
+          ) {
+            // After the code screen the check runs twice; the second must not leave a spinner.
+            setPhase("ready");
             return;
+          }
           sessionRef.current = next;
           setSession(next);
           setFailure(null);
@@ -359,7 +329,11 @@ export function CloudGate({ lang, children }: CloudGateProps) {
           const code = errorCode(error);
           sessionRef.current = null;
           setSession(null);
-          if (code === "no-access") {
+          if (code === "mfa-verify") {
+            setPhase("code");
+          } else if (code === "mfa-enroll") {
+            setPhase("enroll");
+          } else if (code === "no-access") {
             setFailure(code);
             setPhase("denied");
           } else if (code === "session-expired") {
@@ -377,9 +351,14 @@ export function CloudGate({ lang, children }: CloudGateProps) {
       data: { subscription },
     } = instance.auth.onAuthStateChange((event, authSession) => {
       initialReceived = true;
+      if (event === "PASSWORD_RECOVERY") recoveryRef.current = true;
       if (event === "SIGNED_OUT") {
+        recoveryRef.current = false;
         setEmail("");
-        setNotice("idle");
+        setPasswordValue("");
+        setView("password");
+        setSecurity(false);
+        setFormError(null);
         queueMicrotask(() => open(null));
       } else if (authSession) {
         queueMicrotask(() => open(authSession));
@@ -448,25 +427,51 @@ export function CloudGate({ lang, children }: CloudGateProps) {
     };
   }, [phase, client, expiresAt]);
 
-  const submitEmail = useCallback(
-    async (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      if (!client || notice === "sending") return;
-      setNotice("sending");
-      setNoticeCode(null);
-      try {
-        await requestEmailOtp(client, email, {
-          redirectTo: config.ok ? config.redirectTo : undefined,
-          lang,
-        });
-        setNotice("sent");
-      } catch (error) {
-        setNoticeCode(errorCode(error));
-        setNotice("error");
+  const attemptSignIn = async (action: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(true);
+    setFormError(null);
+    try {
+      await action();
+    } catch (error) {
+      setFormError(error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!client || !config.ok) return;
+    void attemptSignIn(async () => {
+      if (view === "password") {
+        await signInWithPassword(client, email, password);
+        setPasswordValue("");
+      } else if (view === "link") {
+        await requestEmailOtp(client, email, { redirectTo: config.redirectTo, lang });
+        setView("sent-link");
+      } else {
+        await requestPasswordReset(client, email, config.redirectTo);
+        setView("sent-reset");
       }
-    },
-    [client, email, notice, config, lang],
-  );
+    });
+  };
+
+  const saveNewPassword = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!client) return;
+    void attemptSignIn(async () => {
+      await setPassword(client, password);
+      recoveryRef.current = false;
+      setPasswordValue("");
+      retry();
+    });
+  };
+
+  const showView = (next: LoginView) => {
+    setFormError(null);
+    setView(next);
+  };
 
   const signOut = useCallback(async () => {
     expiredRef.current = false;
@@ -486,10 +491,24 @@ export function CloudGate({ lang, children }: CloudGateProps) {
     setSession(null);
     setExpiresAt(null);
     setFailure(null);
-    setNoticeCode(null);
-    setNotice("idle");
+    setFormError(null);
+    setView("password");
     setPhase("login");
   }, [client]);
+
+  // `security` in the deps: a new function after the dialog closes makes the dashboard recount.
+  const countDevices = useCallback(
+    async () => {
+      if (!client) return null;
+      try {
+        return (await listCodeDevices(client)).length;
+      } catch {
+        return null;
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [client, security],
+  );
 
   const retry = useCallback(() => {
     setFailure(null);
@@ -515,7 +534,7 @@ export function CloudGate({ lang, children }: CloudGateProps) {
   }
 
   if (phase !== "ready" || !session) {
-    const view: Phase = phase === "ready" ? "checking" : phase;
+    const screen: Phase = phase === "ready" ? "checking" : phase;
     return (
       <div className="adm-cloud-gate" lang={lang}>
         <section
@@ -525,17 +544,46 @@ export function CloudGate({ lang, children }: CloudGateProps) {
           aria-live="polite"
         >
           <span className="adm-cloud-eyebrow">{copy.appLabel}</span>
-          {view === "checking" && (
+          {screen === "checking" && (
             <>
               <h1 className="adm-cloud-title">{copy.checking.title}</h1>
               <p className="adm-cloud-body">{copy.checking.body}</p>
               <span className="adm-cloud-spinner" aria-hidden="true" />
             </>
           )}
-          {view === "login" && (
-            <form className="adm-cloud-form" onSubmit={submitEmail} noValidate>
-              <h1 className="adm-cloud-title">{copy.login.title}</h1>
-              <p className="adm-cloud-body">{copy.login.body}</p>
+          {screen === "login" && client && (view === "sent-link" || view === "sent-reset") && (
+            <div className="adm-cloud-form" role="status">
+              <h1 className="adm-cloud-title">{auth.sentTitle}</h1>
+              <p className="adm-cloud-body">{view === "sent-link" ? auth.sentLink : auth.sentReset}</p>
+              <button type="button" className="adm-cloud-btn" onClick={() => showView("password")}>
+                {auth.back}
+              </button>
+            </div>
+          )}
+          {screen === "login" && (view === "password" || view === "link" || view === "reset") && (
+            <form className="adm-cloud-form" onSubmit={submit} noValidate>
+              <h1 className="adm-cloud-title">
+                {view === "password" ? copy.login.title : view === "link" ? auth.linkTitle : auth.resetTitle}
+              </h1>
+              <p className="adm-cloud-body">
+                {view === "password" ? copy.login.body : view === "link" ? auth.linkBody : auth.resetBody}
+              </p>
+              {view === "password" && (
+                <>
+                  <button
+                    type="button"
+                    className="adm-cloud-btn"
+                    disabled={busy}
+                    onClick={() => {
+                      if (client && config.ok)
+                        void attemptSignIn(() => signInWithGoogle(client, config.redirectTo));
+                    }}
+                  >
+                    {auth.google}
+                  </button>
+                  <p className="adm-cloud-or">{auth.or}</p>
+                </>
+              )}
               <label className="adm-cloud-label" htmlFor="adm-cloud-email">
                 {copy.login.emailLabel}
               </label>
@@ -544,36 +592,103 @@ export function CloudGate({ lang, children }: CloudGateProps) {
                 className="adm-cloud-input"
                 type="email"
                 name="email"
-                autoComplete="email"
+                autoComplete="username"
                 inputMode="email"
                 required
                 placeholder={copy.login.emailPlaceholder}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                disabled={notice === "sending"}
               />
-              <button
-                type="submit"
-                className="adm-cloud-btn adm-cloud-btn-primary"
-                disabled={notice === "sending"}
-              >
-                {notice === "sending" ? copy.login.sending : copy.login.submit}
-              </button>
-              <p className="adm-cloud-hint">{copy.login.existingOnly}</p>
-              {notice === "sent" && (
-                <div className="adm-cloud-note" role="status">
-                  <strong>{copy.login.sentTitle}</strong>
-                  <span>{copy.login.sentBody}</span>
-                </div>
+              {view === "password" && (
+                <>
+                  <label className="adm-cloud-label" htmlFor="adm-cloud-password">
+                    {auth.password}
+                  </label>
+                  <input
+                    id="adm-cloud-password"
+                    className="adm-cloud-input"
+                    type="password"
+                    name="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(event) => setPasswordValue(event.target.value)}
+                  />
+                </>
               )}
-              {notice === "error" && (
+              <button type="submit" className="adm-cloud-btn adm-cloud-btn-primary" disabled={busy}>
+                {view === "password" ? auth.signIn : view === "link" ? auth.sendLink : auth.sendReset}
+              </button>
+              <div className="adm-cloud-links">
+                {view === "password" ? (
+                  <>
+                    <button type="button" className="adm-cloud-link" onClick={() => showView("reset")}>
+                      {auth.forgot}
+                    </button>
+                    <button type="button" className="adm-cloud-link" onClick={() => showView("link")}>
+                      {auth.linkInstead}
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" className="adm-cloud-link" onClick={() => showView("password")}>
+                    {auth.back}
+                  </button>
+                )}
+              </div>
+              {formError !== null && (
                 <p className="adm-cloud-alert" role="alert">
-                  {loginErrorMessage(copy, noticeCode)}
+                  {authMessage(lang, formError)}
                 </p>
               )}
             </form>
           )}
-          {view === "denied" && (
+          {screen === "code" && client && (
+            <>
+              <h1 className="adm-cloud-title">{auth.codeTitle}</h1>
+              <p className="adm-cloud-body">{auth.codeBody}</p>
+              <CodeForm lang={lang} client={client} onDone={retry} />
+              <p className="adm-cloud-hint">{auth.remembered}</p>
+              <button type="button" className="adm-cloud-link" onClick={() => void signOut()}>
+                {auth.back}
+              </button>
+            </>
+          )}
+          {screen === "enroll" && client && (
+            <>
+              <h1 className="adm-cloud-title">{auth.enrollTitle}</h1>
+              <p className="adm-cloud-body">{auth.enrollBody}</p>
+              <EnrollDevice lang={lang} client={client} label={auth.enrollStart} onDone={retry} />
+              <button type="button" className="adm-cloud-link" onClick={() => void signOut()}>
+                {auth.back}
+              </button>
+            </>
+          )}
+          {screen === "new-password" && (
+            <form className="adm-cloud-form" onSubmit={saveNewPassword} noValidate>
+              <h1 className="adm-cloud-title">{auth.newPasswordTitle}</h1>
+              <label className="adm-cloud-label" htmlFor="adm-new-password">
+                {auth.newPassword}
+              </label>
+              <input
+                id="adm-new-password"
+                className="adm-cloud-input"
+                type="password"
+                autoComplete="new-password"
+                minLength={MIN_PASSWORD}
+                value={password}
+                onChange={(event) => setPasswordValue(event.target.value)}
+              />
+              <p className="adm-cloud-hint">{auth.passwordRule}</p>
+              <button type="submit" className="adm-cloud-btn adm-cloud-btn-primary" disabled={busy}>
+                {auth.savePassword}
+              </button>
+              {formError !== null && (
+                <p className="adm-cloud-alert" role="alert">
+                  {authMessage(lang, formError)}
+                </p>
+              )}
+            </form>
+          )}
+          {screen === "denied" && (
             <>
               <h1 className="adm-cloud-title">{copy.denied.title}</h1>
               <p className="adm-cloud-body">{copy.denied.body}</p>
@@ -588,7 +703,7 @@ export function CloudGate({ lang, children }: CloudGateProps) {
               </div>
             </>
           )}
-          {view === "expired" && (
+          {screen === "expired" && (
             <>
               <h1 className="adm-cloud-title">{copy.expired.title}</h1>
               <p className="adm-cloud-body">{copy.expired.body}</p>
@@ -598,8 +713,8 @@ export function CloudGate({ lang, children }: CloudGateProps) {
                   className="adm-cloud-btn adm-cloud-btn-primary"
                   onClick={() => {
                     expiredRef.current = false;
-                    setNotice("idle");
-                    setNoticeCode(null);
+                    setFormError(null);
+                    setView("password");
                     setPhase("login");
                   }}
                 >
@@ -608,13 +723,11 @@ export function CloudGate({ lang, children }: CloudGateProps) {
               </div>
             </>
           )}
-          {view === "error" && (
+          {screen === "error" && (
             <>
               <h1 className="adm-cloud-title">{copy.error.title}</h1>
               <p className="adm-cloud-body">
-                {failure === "network"
-                  ? copy.login.errors.network
-                  : copy.error.body}
+                {failure === "network" ? auth.errors.network : copy.error.body}
               </p>
               <div className="adm-cloud-actions">
                 <button
@@ -632,5 +745,10 @@ export function CloudGate({ lang, children }: CloudGateProps) {
     );
   }
 
-  return <>{children(session)}</>;
+  return (
+    <>
+      {children(session, { open: () => setSecurity(true), countDevices })}
+      {security && client && <SecurityDialog lang={lang} client={client} onClose={() => setSecurity(false)} />}
+    </>
+  );
 }

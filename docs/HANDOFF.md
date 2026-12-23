@@ -3,7 +3,7 @@
 Na hasło **„przejmuj koordynację”** przeczytaj ten plik w całości. Repo ma wystarczyć: nowe konto nie widzi
 czatu projektu, plików projektu ani prywatnych makiet poprzedniego konta.
 
-_Stan na 2026-12-23 03:30 (UTC+0). Aktualizuj po każdym większym scaleniu._
+_Stan na 2026-12-23 13:00 (UTC+0), wydanie 0.23.0. Aktualizuj po każdym większym scaleniu._
 
 ## 1. Co czytać, po kolei
 
@@ -16,51 +16,24 @@ _Stan na 2026-12-23 03:30 (UTC+0). Aktualizuj po każdym większym scaleniu._
 
 Potem odpisz Krystianowi po polsku, krótko: co do scalenia, co w toku, czego potrzebujesz od niego.
 
-## 2. W toku (szkice PR)
+## 2. Stan po wydaniu 0.23.0
 
-| PR | Co |
-| --- | --- |
-| #340 | Przycisk „Widok” zamiast panelu Warstwy (stoi na #344) |
-| #341 | Panel konta i ustawień po prawej |
-| #342 | Cienki pasek konspektu, jeden konspekt na dzień (po #344; datę brać z ustawień z #341) |
-| #343 | Narzędzia rysowania otwierają Focus |
-| #344 | Poziomy pasek składu i formacji |
-| #345 | Biblioteka jako pasek pod boiskiem |
-| #346 | Dymki skrótów, pasek skrótów, nowa Pomoc |
-| #350 | Droga do Pro w pasku pod animacją |
-| #351 | Udostępnianie animacji na X (pasek z filmem i opisem) |
-| #352 | TMC Admin: logowanie Google i hasłem, kod z telefonu, dziennik zmian (etap 1) |
-| #354 | **Pilne:** utwardzenie bazy (tabela `profiles`). Scalić przed #352 |
-| #349 | **PRÓBA, nie scalać.** Wszystko razem, do podglądu. **Aktualna kolejność scalania jest w jego opisie lub w wątku integracji.** |
+Cały nowy edytor jest w `main`: paski składu, konspektu i biblioteki, przycisk Widok, panel konta, skróty i Pomoc,
+udostępnianie na X, menu kołowe i wspólny dolny pasek. Wersja, „Co nowego”, Pomoc i strona główna to opisują.
+Panel TMC Admin jest osobną pracą; aktualny stan w opisach jego PR-ów. #349 to była próba, nie scalać.
 
-W `main` są już #338 (0.22.0), #339 (zasady), #347 (eksport, druk, 2,5D, telefon) i #348 (cennik, okna zakupu).
-#337 jest nieaktualny, można zamknąć.
+## 3. Nowy układ edytora
 
-## Plan na noc z 23.12
+Wdrożony (`docs/handoff/uklad-edytora.md`). Telefon i samouczek zostają na starym pasku.
 
-- **Pilne:** #354.
-- Dokończyć bibliotekę (#345) i udostępnianie na X (#351).
-- Etap 2 TMC Admin (osobny PR na gałęzi z #352).
-- Nowy układ edytora: budowany na gałęzi z #349, w wątku „Wdróż nowy układ edytora”.
-- Lista testów na rano: w opisie #349.
-
-**Zgoda Krystiana na scalanie w nocy**, gdy CI będzie zielone: #344, #342, #354, #350, #340, #345, #341, #346 i ten plik
-(#353). Scalenie trafia od razu na tmcstudio.app, a #354 uruchamia też migrację na produkcji. #351, #352 i nowe PR
-nie były wymienione: przed ich scaleniem zapytaj. #349 nie scalać. Kolejność: opis #349.
-
-## 3. Zatwierdzone, czeka na kod
-
-- **Nowy układ edytora** (`docs/handoff/uklad-edytora.md`): scala się po paskach składu, biblioteki,
-  konspektu i panelu konta. Cztery osobne PR-y w kolejności z opisu.
-- **Udostępnianie animacji** (`docs/handoff/udostepnianie.md`) i **panel TMC Admin**
-  (`docs/handoff/panel-admin.md`): wdrożenie w osobnych wątkach; sprawdź, czy mają już PR.
+**Znany błąd bez poprawki:** przekazanie klubu innemu opiekunowi kończy się błędem bazy.
 
 ## 4. Czeka na Krystiana
 
-- Review i scalenie pasków edytora po sprawdzeniu podglądu.
+- Testy wersji 0.23.0 na żywej stronie (komputer, iPad, telefon).
 - Repo: po wszystkich zmianach Krystian ustawi je jako **prywatne**. Do tego czasu jest publiczne, więc nie wpisujemy
   sekretów ani danych użytkowników.
-- Testy na fizycznym iPadzie (#250) i własna lista testów widoku A.
+- Testy na fizycznym iPadzie (#250).
 - Lista „tylko Krystian”: `docs/agents/COORDINATOR.md` §7. Start sprzedaży: `TASKS.md`, „Blokuje start sprzedaży”.
 
 ## 5. Stałe ustalenia

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { BoardDocument } from "@tmc/core";
+import { AUTH_COPY } from "./auth";
 import type { CloudSession } from "./cloud";
 import {
   Brand,
@@ -16,6 +17,8 @@ import {
 import { PUBLISH_COPY, PublishPanel, usePublications } from "./PublishPanel";
 import { COPY, errorMessage } from "./site";
 import { tools } from "./boardCopy";
+import { Overview, SECTIONS, readSection, type Section } from "./Overview";
+import { OVERVIEW_COPY } from "./overviewCopy";
 import type { Lang } from "./types";
 
 export interface CloudCopy {
@@ -196,10 +199,14 @@ export function CloudWorkspace({
   lang,
   onLangChange,
   session,
+  onOpenSecurity,
+  countDevices,
 }: {
   lang: Lang;
   onLangChange: (lang: Lang) => void;
   session: CloudSession;
+  onOpenSecurity: () => void;
+  countDevices: () => Promise<number | null>;
 }) {
   const copy = COPY[lang];
   const cloudCopy = CLOUD_COPY[lang];
@@ -207,6 +214,8 @@ export function CloudWorkspace({
   const { dark, toggle } = useAdminTheme();
   const cloud = useCloudDrafts(session);
   const publishing = usePublications(session);
+  // The owner starts on the dashboard; everyone else only has drills.
+  const [section, setSection] = useState<Section>(() => (session.owner ? readSection() : "drills"));
   const [drawing, setDrawing] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
@@ -214,6 +223,22 @@ export function CloudWorkspace({
   useEffect(() => {
     setDrawing(false);
   }, [cloud.selectedId]);
+
+  // Re-read after the security dialog closes, so the reminder on the dashboard is current.
+  const [devices, setDevices] = useState<number | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    if (session.owner && section === "dashboard")
+      void countDevices().then((count) => !cancelled && setDevices(count));
+    return () => {
+      cancelled = true;
+    };
+  }, [session.owner, section, countDevices]);
+
+  const openSection = (next: Section) => {
+    setSection(next);
+    window.history.replaceState(null, "", `#${next}`);
+  };
 
   const handleSignOut = async () => {
     if (signingOut) return;
@@ -303,6 +328,9 @@ export function CloudWorkspace({
             {session.email}
           </span>
         </div>
+        <button type="button" className="adm-btn" onClick={onOpenSecurity}>
+          {AUTH_COPY[lang].security}
+        </button>
         <button
           type="button"
           className="adm-btn"
@@ -318,6 +346,32 @@ export function CloudWorkspace({
         </button>
         <LangSwitch lang={lang} onChange={onLangChange} />
       </header>
+      <div className={session.owner ? "adm-shell" : "adm-shell adm-shell-single"}>
+      {session.owner && (
+        <nav className="adm-nav" aria-label={OVERVIEW_COPY[lang].navLabel}>
+          {SECTIONS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className="adm-nav-item"
+              aria-current={section === id ? "page" : undefined}
+              onClick={() => openSection(id)}
+            >
+              {OVERVIEW_COPY[lang].sections[id]}
+            </button>
+          ))}
+        </nav>
+      )}
+      {section !== "drills" && <Overview
+          lang={lang}
+          session={session}
+          section={section}
+          devices={devices}
+          onSecurity={onOpenSecurity}
+          onOpen={openSection}
+        />}
+      {/* Stays mounted, so an unsaved draft survives a visit to another section. */}
+      <div className="adm-shell-main" hidden={section !== "drills"}>
       <WorkspaceLayout
         lang={lang}
         copy={copy}
@@ -411,6 +465,8 @@ export function CloudWorkspace({
               : undefined
         }
       />
+      </div>
+      </div>
     </div>
   );
 }
