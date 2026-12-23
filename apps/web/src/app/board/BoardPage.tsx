@@ -59,7 +59,6 @@ import { useViewportSync } from '../../hooks/useViewportSync';
 import { hasCoarsePointer, shouldShowTutorial } from './tutorialVisibility';
 import { auditShortcutConflicts, findShortcut } from '../../shortcuts/shortcutMap';
 import { shortcutKey, shortcutStripGroups } from '../../shortcuts/shortcutList';
-import { useUIStore } from '../../store/useUIStore';
 
 export { type BoardPageProps } from '../routes/useBoardPageState';
 
