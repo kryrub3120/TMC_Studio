@@ -16,7 +16,7 @@ import { useUIStore } from '../store/useUIStore';
 import { useAuthStore } from '../store/useAuthStore';
 import { isTextElement, isPlayerElement, isZoneElement, isArrowElement, PITCH_THEMES } from '@tmc/core';
 import { formations } from '@tmc/presets';
-import { useTranslation } from '@tmc/ui';
+import { isDialogOpen, useTranslation } from '@tmc/ui';
 import { confirmRemoveMove } from '../app/board/removeMove';
 import { useCommandRegistry } from './useCommandRegistry';
 import { ANIMATION_ENABLED } from '../config/featureFlags';
@@ -160,6 +160,8 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     // Both listeners run in capture on window. The presentation owns these keys.
     if (usePlaybackStore.getState().isShowOpen) return;
+    // The board under an open window must not change. The window has its own Escape.
+    if (isDialogOpen()) return;
     if (e.code === 'Space' && e.target instanceof Element && e.target.closest('[data-touch-layer] button')) return;
     const isCmd = e.metaKey || e.ctrlKey;
     const target = e.target as HTMLElement;
