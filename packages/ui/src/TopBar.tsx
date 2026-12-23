@@ -8,6 +8,7 @@ import type { ArrowType, EquipmentType, EquipmentVariant, ZoneShape, Team, Pitch
 import { DEFAULT_TEAM_SETTINGS, PITCH_BOARDS } from '@tmc/core';
 import { useTranslation } from './i18n.js';
 import { LanguageSwitcher } from './LanguageSwitcher.js';
+import { Avatar } from './Avatar.js';
 
 export type PlanType = 'guest' | 'free' | 'pro';
 export type ExportFormat = 'png' | 'png-all' | 'jpg' | 'pdf' | 'gif' | 'svg';
@@ -60,18 +61,14 @@ export interface TopBarProps {
   onRename?: (newName: string) => void;
   /** Toggle inspector (responsive) */
   onToggleInspector?: () => void;
-  /** Account menu callbacks */
+  /** Opens or closes the account and settings panel. */
   onOpenAccount?: () => void;
-  onUpgrade?: () => void;
-  onLogout?: () => void;
-  onOpenSettings?: () => void;
-  onOpenSquadSettingsFromAccount?: () => void;
-  /** DEV-ONLY: quickly switch the mock test session's plan, or end it.
-   *  Only pass this in when import.meta.env.DEV is true. Safe to remove
-   *  later along with the matching block in useAuthStore. */
-  onDevLogin?: (tier: 'guest' | 'free' | 'pro' | 'team') => void;
-  /** DEV-ONLY: see onDevLogin / useAuthStore.devClearData */
-  onClearDevData?: () => void;
+  /** Guest only: the plain "Sign in" button. */
+  onSignIn?: () => void;
+  /** Profile photo shown on the avatar button. */
+  avatarUrl?: string;
+  /** Whether the account and settings panel is open. */
+  accountOpen?: boolean;
   /** Optional element before the logo, e.g. a link back to the content site the coach came from. */
   leading?: React.ReactNode;
   viewSwitch?: React.ReactNode;
@@ -970,192 +967,59 @@ const IconButton: React.FC<{
   </button>
 );
 
-/** Account Menu Component */
-const AccountMenu: React.FC<{
+/**
+ * The one way into account and settings: the avatar opens the side panel.
+ * A guest also keeps a plain "Sign in" button next to it.
+ */
+const AccountButton: React.FC<{
   initials: string;
+  avatarUrl?: string;
   plan: PlanType;
+  open: boolean;
   onOpenAccount?: () => void;
-  onUpgrade?: () => void;
-  onLogout?: () => void;
-  onOpenSettings?: () => void;
-  onOpenSquadSettings?: () => void;
-  onDevLogin?: (tier: 'guest' | 'free' | 'pro' | 'team') => void;
-  /** DEV-ONLY: see onDevLogin / useAuthStore.devClearData */
-  onClearDevData?: () => void;
-}> = ({ initials, plan, onOpenAccount, onUpgrade, onLogout, onOpenSettings, onOpenSquadSettings, onDevLogin, onClearDevData }) => {
-  const [isOpen, setIsOpen] = React.useState(false);
+  onSignIn?: () => void;
+}> = ({ initials, avatarUrl, plan, open, onOpenAccount, onSignIn }) => {
   const { t } = useTranslation();
-
-  // A2: Gość widzi tylko "Sign In", bez dropdownu z Wyloguj
-  if (plan === 'guest') {
-    return (
-      <button
-        onClick={onOpenAccount}
-        className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11"
-        title={t('topbar.signIn')}
-        aria-label={t('topbar.signIn')}
-      >
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-        </svg>
-        <span className="hidden sm:inline">{t('topbar.signIn')}</span>
-      </button>
-    );
-  }
-
   return (
-    <div className="relative">
-      {/* Avatar Button */}
+    <>
+      {plan === 'guest' && (
+        <button
+          onClick={onSignIn}
+          className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11"
+          title={t('topbar.signIn')}
+          aria-label={t('topbar.signIn')}
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span className="hidden sm:inline">{t('topbar.signIn')}</span>
+        </button>
+      )}
       <button
         data-tour="premium"
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 p-1 rounded-md hover:bg-surface2 transition-colors [@media(pointer:coarse)]:min-h-11"
-        title={t('topbar.account')}
+        data-testid="topbar-user-button"
+        onClick={onOpenAccount}
+        aria-expanded={open}
+        aria-label={t('settingsPanel.title')}
+        title={t('settingsPanel.title')}
+        className="flex items-center gap-2 p-1 rounded-md hover:bg-surface2 transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 justify-center"
       >
-        {/* Avatar circle */}
-        <div className="w-7 h-7 rounded-full bg-accent/20 flex items-center justify-center text-accent font-medium text-xs">
-          {initials}
-        </div>
-        {/* Plan badge */}
-        <span
-          className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
-            plan === 'pro'
-              ? 'bg-accent/20 text-accent'
-              : 'bg-muted/20 text-muted'
-          }`}
-        >
-          {plan === 'pro' ? t('topbar.planPro') : t('topbar.planFree')}
-        </span>
+        {plan === 'guest' ? (
+          <SettingsIcon className="w-4 h-4 text-muted" />
+        ) : (
+          <>
+            <Avatar url={avatarUrl} initials={initials} className={`w-7 h-7 bg-accent/20 text-accent text-xs ${open ? 'ring-2 ring-accent' : ''}`} />
+            <span
+              className={`hidden sm:inline text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                plan === 'pro' ? 'bg-accent/20 text-accent' : 'bg-muted/20 text-muted'
+              }`}
+            >
+              {plan === 'pro' ? t('topbar.planPro') : t('topbar.planFree')}
+            </span>
+          </>
+        )}
       </button>
-
-      {/* Dropdown */}
-      {isOpen && (
-        <>
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => setIsOpen(false)}
-          />
-          
-          {/* Menu */}
-          <div className="absolute right-0 top-full mt-1 w-52 py-1 bg-surface border border-border rounded-lg shadow-lg z-50">
-            {/* A3: Nowa struktura menu — 6 pozycji */}
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                onOpenSettings?.();
-              }}
-              className="w-full px-3 py-2 text-left text-sm text-text hover:bg-surface2 transition-colors"
-            >
-              {t('topbar.accountEditorOptions')}
-            </button>
-            
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                onOpenAccount?.();
-              }}
-              className="w-full px-3 py-2 text-left text-sm text-text hover:bg-surface2 transition-colors"
-            >
-              {t('topbar.accountPitchSettings')}
-            </button>
-
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                onOpenSquadSettings?.();
-              }}
-              className="w-full px-3 py-2 text-left text-sm text-text hover:bg-surface2 transition-colors"
-            >
-              {t('topbar.accountSquadSettings')}
-            </button>
-
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                onOpenAccount?.();
-              }}
-              className="w-full px-3 py-2 text-left text-sm text-text hover:bg-surface2 transition-colors"
-            >
-              {t('topbar.accountYourProfile')}
-            </button>
-
-            {plan === 'free' && (
-              <>
-                <div className="h-px bg-border my-1" />
-                <button
-                  onClick={() => {
-                    setIsOpen(false);
-                    onUpgrade?.();
-                  }}
-                  className="w-full px-3 py-2 text-left text-sm text-accent font-medium hover:bg-surface2 transition-colors flex items-center gap-2"
-                >
-                  <span>⭐</span> {t('topbar.upgradePro')}
-                </button>
-              </>
-            )}
-            
-            {/* DEV-ONLY: quick plan switcher for testing */}
-            {onDevLogin && (
-              <>
-                <div className="h-px bg-border my-1" />
-                <div className="px-3 py-1 text-[10px] uppercase tracking-wide text-yellow-500 font-semibold">
-                  {t('topbar.devTestLogin')}
-                </div>
-                <div className="px-3 pb-1.5 flex gap-1.5">
-                  {([
-                    { tier: 'guest', label: t('topbar.devGuest') },
-                    { tier: 'free', label: t('topbar.devFree') },
-                    { tier: 'pro', label: t('topbar.devSolo') },
-                    { tier: 'team', label: t('topbar.devTeam') },
-                  ] as const).map(({ tier, label }) => (
-                    <button
-                      key={tier}
-                      onClick={() => {
-                        setIsOpen(false);
-                        onDevLogin(tier);
-                      }}
-                      className={`flex-1 px-1 py-1 text-[10px] leading-tight rounded border transition-colors ${
-                        (plan as string) === tier
-                          ? 'border-accent text-accent'
-                          : 'border-border text-muted hover:text-text hover:bg-surface2'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                {onClearDevData && (
-                  <div className="px-3 pb-1.5">
-                    <button
-                      onClick={() => {
-                        setIsOpen(false);
-                        onClearDevData();
-                      }}
-                      className="w-full px-1 py-1 text-[10px] leading-tight rounded border border-dashed border-red-500/50 text-red-400 hover:bg-red-500/10 transition-colors"
-                    >
-                      {t('topbar.clearDevData')}
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-
-            <div className="h-px bg-border my-1" />
-            
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                onLogout?.();
-              }}
-              className="w-full px-3 py-2 text-left text-sm text-muted hover:text-text hover:bg-surface2 transition-colors"
-            >
-              {t('topbar.logOut')}
-            </button>
-          </div>
-        </>
-      )}
-    </div>
+    </>
   );
 };
 
@@ -1228,12 +1092,9 @@ export const TopBar: React.FC<TopBarProps> = ({
   onRename,
   onToggleInspector,
   onOpenAccount,
-  onUpgrade,
-  onLogout,
-  onOpenSettings,
-  onOpenSquadSettingsFromAccount,
-  onDevLogin,
-  onClearDevData,
+  onSignIn,
+  avatarUrl,
+  accountOpen = false,
   leading,
   viewSwitch,
 }) => {
@@ -1427,14 +1288,6 @@ export const TopBar: React.FC<TopBarProps> = ({
           </IconButton>
         </div>
 
-        {onOpenSettings && (
-          <div className="hidden md:block">
-            <IconButton onClick={onOpenSettings} title={t('common.settings')}>
-              <SettingsIcon className="w-4 h-4" />
-            </IconButton>
-          </div>
-        )}
-
         {/* Language */}
         <div className="hidden lg:block"><LanguageSwitcher /></div>
 
@@ -1458,17 +1311,13 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         <div className="hidden h-5 w-px bg-border mx-1 sm:block" />
 
-        {/* Account Menu */}
-        <AccountMenu
+        <AccountButton
           initials={userInitials}
+          avatarUrl={avatarUrl}
           plan={plan}
+          open={accountOpen}
           onOpenAccount={onOpenAccount}
-          onUpgrade={onUpgrade}
-          onLogout={onLogout}
-          onOpenSettings={onOpenSettings}
-          onOpenSquadSettings={onOpenSquadSettingsFromAccount}
-          onDevLogin={onDevLogin}
-          onClearDevData={onClearDevData}
+          onSignIn={onSignIn}
         />
 
         <button type="button" data-testid="touch-enter-focus" onClick={onToggleFocus}
