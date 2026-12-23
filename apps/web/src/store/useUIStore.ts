@@ -8,7 +8,7 @@ import { trackSaveStatus } from '../lib/saveMonitoring';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { translate as t } from '@tmc/ui';
-import type { ArrowType, ArrowDefaults, ZoneDefaults, BallDefaults, TextDefaults, EquipmentDefaults, EquipmentType, CoachingProfile } from '@tmc/core';
+import type { ArrowType, ArrowDefaults, ZoneDefaults, BallDefaults, TextDefaults, EquipmentDefaults, EquipmentType, CoachingProfile, Team } from '@tmc/core';
 import { DEFAULT_ARROW_DEFAULTS, DEFAULT_ZONE_DEFAULTS, DEFAULT_BALL_DEFAULTS, DEFAULT_TEXT_DEFAULTS, DEFAULT_EQUIPMENT_DEFAULTS, DEFAULT_COACHING_PROFILE } from '@tmc/core';
 import { updatePreferences, isSupabaseEnabled } from '../lib/supabase';
 
@@ -88,6 +88,9 @@ export const INSPECTOR_MIN_WIDTH = 220;
 export const INSPECTOR_MAX_WIDTH = 480;
 
 /** Viewport breakpoint type */
+/** Strips that share the bottom of the editor. One is open at a time. */
+export type BottomStrip = 'library' | 'squad' | 'forms' | 'exercise' | 'session' | 'view' | 'shortcuts';
+
 export type Breakpoint = 'sm' | 'md' | 'lg' | 'xl';
 
 /** Get breakpoint from viewport width */
@@ -114,7 +117,6 @@ interface UIState {
   // Visibility toggles
   inspectorOpen: boolean;
   /** A8: controlled tab for the inspector — can be switched externally (e.g. double-click element) */
-  inspectorActiveTab: 'props' | 'layers';
   cheatSheetVisible: boolean;
   commandPaletteOpen: boolean;
   gridVisible: boolean;
@@ -136,7 +138,7 @@ interface UIState {
   bottomBarCollapsed: boolean;
   inspectorWidth: number;
   
-  // Layer visibility (for Layers tab)
+  // Layer visibility (for the Widok strip)
   layerVisibility: LayerVisibility;
   
   // Active tool (null = select mode)
@@ -183,6 +185,10 @@ interface UIState {
   // Squad Bench visibility (persisted user preference, not document state)
   squadBenchVisible: boolean;
 
+  // The one strip that takes the bottom bar's place (not persisted)
+  bottomStrip: BottomStrip | null;
+  squadStripTeam: Team;
+
   // Club identity and reusable staff, available to every signed-in coach.
   coachingProfile: CoachingProfile;
 
@@ -201,7 +207,6 @@ interface UIState {
   // Actions - Visibility
   toggleInspector: () => void;
   setInspectorOpen: (open: boolean) => void;
-  setInspectorActiveTab: (tab: 'props' | 'layers') => void;
   toggleCheatSheet: () => void;
   setCheatSheetVisible: (visible: boolean) => void;
   setHasSeenShortcutsHint: (seen: boolean) => void;
@@ -287,6 +292,8 @@ interface UIState {
   toggleSquadBenchVisible: () => void;
   setSquadBenchVisible: (visible: boolean) => void;
   setCoachingProfile: (profile: CoachingProfile) => void;
+  setBottomStrip: (strip: BottomStrip | null) => void;
+  setSquadStripTeam: (team: Team) => void;
   
   // Breakpoint
   breakpoint: Breakpoint;
@@ -412,7 +419,6 @@ export const useUIStore = create<UIState>()(
       ).matches,
       isPrintMode: false, // Print mode is UI-only, not persisted
       inspectorOpen: getInitialInspectorState(),
-      inspectorActiveTab: 'props',
       cheatSheetVisible: false, // Never auto-open (Hard Rule A)
       commandPaletteOpen: false,
       gridVisible: false,
@@ -457,6 +463,8 @@ export const useUIStore = create<UIState>()(
       clubWelcomeSeen: false,
       shortcutOverrides: {},
       squadBenchVisible: false,
+      bottomStrip: null,
+      squadStripTeam: 'home',
       coachingProfile: DEFAULT_COACHING_PROFILE,
       breakpoint: typeof window !== 'undefined' ? getBreakpoint(window.innerWidth) : 'xl',
 
@@ -517,10 +525,13 @@ export const useUIStore = create<UIState>()(
       // Visibility actions
       toggleInspector: () => set((s) => ({ inspectorOpen: !s.inspectorOpen })),
       setInspectorOpen: (open) => set({ inspectorOpen: open }),
-      setInspectorActiveTab: (tab) => set({ inspectorActiveTab: tab }),
       
-      toggleCheatSheet: () => set((s) => ({ cheatSheetVisible: !s.cheatSheetVisible })),
-      setCheatSheetVisible: (visible) => set({ cheatSheetVisible: visible }),
+      // The shortcuts list and the project library never stand open together.
+      toggleCheatSheet: () => get().setCheatSheetVisible(!get().cheatSheetVisible),
+      setCheatSheetVisible: (visible) => set((s) => ({
+        cheatSheetVisible: visible,
+        bottomStrip: visible && s.bottomStrip === 'library' ? null : s.bottomStrip,
+      })),
       setHasSeenShortcutsHint: (seen) => set({ hasSeenShortcutsHint: seen }),
       
       openCommandPalette: () => set({ commandPaletteOpen: true }),
@@ -760,6 +771,11 @@ export const useUIStore = create<UIState>()(
         set({ squadBenchVisible: visible });
         queueSync({ squadBenchVisible: visible });
       },
+      setBottomStrip: (bottomStrip) => set((s) => ({
+        bottomStrip,
+        cheatSheetVisible: bottomStrip === 'library' ? false : s.cheatSheetVisible,
+      })),
+      setSquadStripTeam: (squadStripTeam) => set({ squadStripTeam }),
       setCoachingProfile: (profile) => {
         set({ coachingProfile: profile });
         queueSync({ coachingProfile: profile });

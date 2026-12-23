@@ -111,7 +111,13 @@ export function AppShell() {
   const [limitCountMax, setLimitCountMax] = useState(0);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTab | undefined>(undefined);
-  const [projectsDrawerOpen, setProjectsDrawerOpen] = useState(false);
+  // The library shares the bottom of the editor with the other strips, so only one is ever open.
+  const projectsDrawerOpen = useUIStore((s) => s.bottomStrip === 'library');
+  const setProjectsDrawerOpen = useCallback((open: boolean) => {
+    const ui = useUIStore.getState();
+    if (open) ui.setBottomStrip('library');
+    else if (ui.bottomStrip === 'library') ui.setBottomStrip(null);
+  }, []);
   // "All projects" in the strip opens the full library over the board.
   const [libraryExpanded, setLibraryExpanded] = useState(false);
   const breakpoint = useUIStore((s) => s.breakpoint);
@@ -661,7 +667,7 @@ export function AppShell() {
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [showLibraryStrip]);
+  }, [showLibraryStrip, setProjectsDrawerOpen]);
 
   return (
     <>

@@ -239,7 +239,6 @@ export function getCanvasContextMenuItems(
       { label: autoNumLabel, icon: 'number', onClick: handlers.onToggleAutoNumbering ?? (() => {}), shortcut: 'Shift+N' },
       { label: label('renumberArrows', 'Renumber from 1'), icon: 'number', onClick: handlers.onRenumberArrows ?? (() => {}) },
       { label: label('changeColor', 'Change color'), icon: 'palette', onClick: handlers.onCycleColor ?? (() => {}), shortcut: `${opt}+↓` },
-      ...layerItems,
       ...commonItems,
     ];
   }
@@ -256,7 +255,6 @@ export function getCanvasContextMenuItems(
   return [
     ...(isBallElement(element) && handlers.onFaceBall
       ? [{ label: label('faceBall', 'Everyone looks at the ball'), icon: 'rotate', onClick: handlers.onFaceBall }] : []),
-    ...layerItems,
     ...commonItems,
   ];
 }

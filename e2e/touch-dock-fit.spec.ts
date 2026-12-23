@@ -38,12 +38,27 @@ for (const size of sizes) {
     if (size.width < 700) await page.setViewportSize(size);
     await expect(open).toBeVisible();
     await expect(open).toBeEnabled();
-    await expect(open).toContainText("Plantilla · Formaciones");
-    await open.tap();
-    const dialog = page.getByRole("dialog", { name: "Plantilla · Formaciones" });
-    await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Cerrar" }).tap();
-    await expect(dialog).toBeHidden();
+    if (size.width < 768) {
+      // A phone keeps one button and the sheet.
+      await expect(open).toContainText("Plantilla · Formaciones");
+      await open.tap();
+      const dialog = page.getByRole("dialog", { name: "Plantilla · Formaciones" });
+      await expect(dialog).toBeVisible();
+      await dialog.getByRole("button", { name: "Cerrar" }).tap();
+      await expect(dialog).toBeHidden();
+    } else {
+      await expect(open).toContainText("Plantilla");
+      for (const [button, mode] of [[open, "squad"], [page.getByTestId("focus-open-formations"), "forms"]] as const) {
+        await button.tap();
+        const strip = page.getByTestId("squad-strip");
+        await expect(strip).toHaveAttribute("data-mode", mode);
+        const close = strip.getByTestId("strip-close");
+        const box = (await close.boundingBox())!;
+        expect(box.x + box.width).toBeLessThanOrEqual(size.width);
+        await close.tap();
+        await expect(strip).toBeHidden();
+      }
+    }
     await nextFrame(page);
     const buttons = await bounds(dock.locator("button"));
     expect(buttons.length).toBeGreaterThan(1);

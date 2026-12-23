@@ -1,9 +1,8 @@
 /**
- * RightInspector - Collapsible side panel with Props/Layers/Objects tabs
- * Shows element properties, layer visibility toggles, and element navigation
+ * RightInspector - Collapsible side panel with the properties of the selection
  */
 
-import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import type { Team } from '@tmc/core';
 import { BottomSheet } from './BottomSheet.js';
 import { Toggle, Section, SettingRow, Slider, Field, SegmentedControl, ColorSwatchRow, inputClass } from './primitives.js';
@@ -50,43 +49,11 @@ export interface InspectorElement {
   scale?: number;
 }
 
-export interface ElementInList {
-  id: string;
-  type: string;
-  team?: Team;
-  label: string;
-}
-
-export interface LayerVisibility {
-  homePlayers: boolean;
-  awayPlayers: boolean;
-  ball: boolean;
-  arrows: boolean;
-  zones: boolean;
-  labels: boolean;
-  equipment: boolean;
-  drawings: boolean;
-}
-
-export type LayerType = 'homePlayers' | 'awayPlayers' | 'ball' | 'arrows' | 'zones' | 'labels' | 'equipment' | 'drawings';
-
-export interface GroupData {
-  id: string;
-  name: string;
-  memberIds: string[];
-  locked: boolean;
-  visible: boolean;
-}
-
 export interface RightInspectorProps {
-  embedded?: boolean;
   isOpen: boolean;
   onToggle: () => void;
   selectedCount: number;
   selectedElement?: InspectorElement;
-  elements: ElementInList[];
-  layerVisibility: LayerVisibility;
-  groups?: GroupData[];
   onUpdateElement?: (updates: { number?: number; label?: string; showLabel?: boolean; fontSize?: number; textColor?: string; opacity?: number; isGoalkeeper?: boolean; showNumber?: boolean; arrowNumber?: number; color?: string; strokeWidth?: number; borderStyle?: 'solid' | 'dashed' | 'none'; borderColor?: string; borderWidth?: number; showCorners?: boolean; startHead?: 'arrow' | 'none' | 'bar' | 'dot'; endHead?: 'arrow' | 'none' | 'bar' | 'dot' }) => void;
   /** Save the selected arrow's current style as the user default. */
   onSetArrowDefault?: () => void;
@@ -97,12 +64,6 @@ export interface RightInspectorProps {
   onToggleSelectedLock?: () => void;
   /** Ref forwarded to the player label input for Enter→focus from keyboard */
   labelInputRef?: React.RefObject<HTMLInputElement>;
-  onSelectElement?: (id: string) => void;
-  onToggleLayerVisibility?: (layer: LayerType) => void;
-  onSelectGroup?: (groupId: string) => void;
-  onToggleGroupLock?: (groupId: string) => void;
-  onToggleGroupVisibility?: (groupId: string) => void;
-  onRenameGroup?: (groupId: string, name: string) => void;
   onQuickAction?: (action: string) => void;
   playerOrientationSettings?: { followBall?: boolean; enabled: boolean; showArms: boolean; showVision: boolean; separateVision?: boolean; zoomThreshold: number };
   onUpdatePlayerOrientation?: (settings: { followBall?: boolean; enabled?: boolean; showArms?: boolean; showVision?: boolean; separateVision?: boolean; zoomThreshold?: number }) => void;
@@ -120,12 +81,7 @@ export interface RightInspectorProps {
   maxWidth?: number;
   /** Called with the new width while/after dragging. */
   onWidthChange?: (width: number) => void;
-  /** A8: controlled active tab. When not provided, uses local state. */
-  activeTab?: 'props' | 'layers';
-  onActiveTabChange?: (tab: 'props' | 'layers') => void;
 }
-
-type TabType = 'props' | 'layers';
 
 const DEFAULT_INSPECTOR_WIDTH = 340;
 const MIN_INSPECTOR_WIDTH = 220;
@@ -155,27 +111,6 @@ const SetAsDefaultButton: React.FC<{ onClick: () => void; testId: string }> = ({
 const CollapseIcon: React.FC<{ className?: string; collapsed?: boolean }> = ({ className, collapsed }) => (
   <svg className={`${className} transition-transform ${collapsed ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <polyline points="15 18 9 12 15 6" />
-  </svg>
-);
-
-const EyeIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-    <circle cx="12" cy="12" r="3" />
-  </svg>
-);
-
-const EyeOffIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-    <line x1="1" y1="1" x2="23" y2="23" />
-  </svg>
-);
-
-const SearchIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="11" cy="11" r="8" />
-    <line x1="21" y1="21" x2="16.65" y2="16.65" />
   </svg>
 );
 
@@ -222,40 +157,6 @@ const LineNoneIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-const PlayerIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="12" cy="7" r="4" />
-    <path d="M5.5 21a7.5 7.5 0 0 1 13 0" />
-  </svg>
-);
-
-const BallIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="12" cy="12" r="10" />
-  </svg>
-);
-
-const FolderIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-  </svg>
-);
-
-const LockIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-  </svg>
-);
-
-const UnlockIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-    <path d="M7 11V7a5 5 0 0 1 9.9-1" />
-  </svg>
-);
-
-/** Quick Actions Panel - when nothing selected */
 const QuickActionsPanel: React.FC<{ onAction?: (action: string) => void }> = ({ onAction }) => {
   const { t } = useTranslation();
   const actions = [
@@ -744,260 +645,14 @@ const PropsTab: React.FC<{
   );
 };
 
-/** Layers Tab Content - Category visibility toggles + Groups */
-const LayersTab: React.FC<{
-  layerVisibility: LayerVisibility;
-  groups?: GroupData[];
-  onToggle?: (layer: LayerType) => void;
-  onSelectGroup?: (groupId: string) => void;
-  onToggleGroupLock?: (groupId: string) => void;
-  onToggleGroupVisibility?: (groupId: string) => void;
-  onRenameGroup?: (groupId: string, name: string) => void;
-}> = ({ layerVisibility, groups, onToggle, onSelectGroup, onToggleGroupLock, onToggleGroupVisibility, onRenameGroup }) => {
-  const { t } = useTranslation();
-  const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
-  const [editingName, setEditingName] = useState('');
-  
-  const layers: { key: LayerType; color: string }[] = [
-    { key: 'homePlayers', color: '#e63946' },
-    { key: 'awayPlayers', color: '#457b9d' },
-    { key: 'ball', color: '#ffffff' },
-    { key: 'arrows', color: '#888888' },
-    { key: 'zones', color: '#888888' },
-    { key: 'labels', color: '#888888' },
-    { key: 'equipment', color: '#888888' },
-    { key: 'drawings', color: '#888888' },
-  ];
-  
-  const handleStartEdit = (group: GroupData, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setEditingGroupId(group.id);
-    setEditingName(group.name);
-  };
-  
-  const handleFinishEdit = () => {
-    if (editingGroupId && editingName.trim()) {
-      onRenameGroup?.(editingGroupId, editingName.trim());
-    }
-    setEditingGroupId(null);
-    setEditingName('');
-  };
-  
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleFinishEdit();
-    } else if (e.key === 'Escape') {
-      setEditingGroupId(null);
-      setEditingName('');
-    }
-  };
-
-  return (
-    <div className="py-2">
-      {/* Groups Section */}
-      {groups && groups.length > 0 && (
-        <div className="px-4 pb-2 mb-2 border-b border-border">
-          <div className="text-xs font-medium text-muted uppercase tracking-wide mb-2">
-            {t('inspector.groups')}
-          </div>
-          <div className="space-y-1">
-            {groups.map((group) => (
-              <div
-                key={group.id}
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-surface2 cursor-pointer transition-colors"
-                onClick={() => onSelectGroup?.(group.id)}
-              >
-                <FolderIcon className="h-4 w-4 text-accent flex-shrink-0" />
-                {editingGroupId === group.id ? (
-                  <input
-                    type="text"
-                    value={editingName}
-                    onChange={(e) => setEditingName(e.target.value)}
-                    onBlur={handleFinishEdit}
-                    onKeyDown={handleKeyDown}
-                    onClick={(e) => e.stopPropagation()}
-                    autoFocus
-                    className="flex-1 text-sm text-text bg-surface2 border border-accent rounded px-1 py-0.5 focus:outline-none"
-                  />
-                ) : (
-                  <span 
-                    className="flex-1 text-sm text-text truncate"
-                    onDoubleClick={(e) => handleStartEdit(group, e)}
-                    title={t('inspector.doubleClickRename')}
-                  >
-                    {group.name}
-                  </span>
-                )}
-                <span className="text-xs text-muted">{group.memberIds.length}</span>
-                <button
-                  onClick={(e) => { e.stopPropagation(); onToggleGroupLock?.(group.id); }}
-                  className="p-1 hover:bg-surface rounded transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
-                  title={group.locked ? t('inspector.unlockGroup') : t('inspector.lockGroup')}
-                >
-                  {group.locked ? (
-                    <LockIcon className="h-3 w-3 text-accent" />
-                  ) : (
-                    <UnlockIcon className="h-3 w-3 text-muted" />
-                  )}
-                </button>
-                <button
-                  onClick={(e) => { e.stopPropagation(); onToggleGroupVisibility?.(group.id); }}
-                  className="p-1 hover:bg-surface rounded transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
-                  title={group.visible ? t('inspector.hideGroup') : t('inspector.showGroup')}
-                >
-                  {group.visible ? (
-                    <EyeIcon className="h-3 w-3 text-accent" />
-                  ) : (
-                    <EyeOffIcon className="h-3 w-3 text-muted" />
-                  )}
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-      
-      {/* Layers Section */}
-      <div className="px-4 pb-2">
-        <div className="text-xs font-medium text-muted uppercase tracking-wide mb-2">
-          {t('inspector.layers')}
-        </div>
-      </div>
-      {layers.map((layer) => {
-        const isVisible = layerVisibility[layer.key];
-        return (
-          <button
-            key={layer.key}
-            onClick={() => onToggle?.(layer.key)}
-            className={`w-full px-4 py-2.5 flex items-center gap-3 text-left transition-colors hover:bg-surface2 [@media(pointer:coarse)]:min-h-11 ${!isVisible ? 'opacity-50' : ''}`}
-          >
-            <span className={`${isVisible ? 'text-accent' : 'text-muted'}`}>
-              {isVisible ? <EyeIcon className="w-4 h-4" /> : <EyeOffIcon className="w-4 h-4" />}
-            </span>
-            <span
-              className="w-3 h-3 rounded-full flex-shrink-0"
-              style={{ backgroundColor: layer.color, border: layer.color === '#ffffff' ? '1px solid #666' : 'none' }}
-            />
-            <span className={`text-sm ${isVisible ? 'text-text' : 'text-muted'}`}>{t(`inspector.layerNames.${layer.key}`)}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-};
-
-/** Objects Tab Content - Searchable element list */
-const ObjectsTab: React.FC<{
-  elements: ElementInList[];
-  selectedElement?: InspectorElement;
-  layerVisibility: LayerVisibility;
-  onSelectElement?: (id: string) => void;
-}> = ({ elements, selectedElement, layerVisibility, onSelectElement }) => {
-  const { t } = useTranslation();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filter, setFilter] = useState<'all' | 'home' | 'away' | 'ball'>('all');
-
-  const filteredElements = useMemo(() => {
-    return elements.filter((el) => {
-      // Text search
-      if (searchQuery && !el.label.toLowerCase().includes(searchQuery.toLowerCase())) {
-        return false;
-      }
-      // Type filter
-      if (filter === 'home' && (el.type !== 'player' || el.team !== 'home')) return false;
-      if (filter === 'away' && (el.type !== 'player' || el.team !== 'away')) return false;
-      if (filter === 'ball' && el.type !== 'ball') return false;
-      return true;
-    });
-  }, [elements, searchQuery, filter]);
-
-  // Check if element is hidden by layer visibility
-  const isElementHidden = (el: ElementInList) => {
-    if (el.type === 'player' && el.team === 'home' && !layerVisibility.homePlayers) return true;
-    if (el.type === 'player' && el.team === 'away' && !layerVisibility.awayPlayers) return true;
-    if (el.type === 'ball' && !layerVisibility.ball) return true;
-    return false;
-  };
-
-  return (
-    <div className="flex flex-col h-full">
-      {/* Search */}
-      <div className="p-3 border-b border-border">
-        <div className="relative">
-          <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t('inspector.searchPlaceholder')}
-            className="w-full pl-8 pr-3 py-1.5 rounded-md bg-surface2 border border-border text-sm text-text placeholder-muted focus:outline-none focus:border-accent"
-          />
-        </div>
-        
-        {/* Filters */}
-        <div className="flex gap-1 mt-2">
-          {(['all', 'home', 'away', 'ball'] as const).map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`px-2 py-1 rounded text-xs capitalize transition-colors [@media(pointer:coarse)]:min-h-11 ${
-                filter === f ? 'bg-accent/10 text-accent' : 'text-muted hover:text-text hover:bg-surface2'
-              }`}
-            >
-              {t(`inspector.filters.${f}`)}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Element List */}
-      <div className="flex-1 overflow-y-auto py-1">
-        {filteredElements.length === 0 ? (
-          <div className="p-4 text-center text-sm text-muted">{t('inspector.noElements')}</div>
-        ) : (
-          filteredElements.map((el) => {
-            const isHidden = isElementHidden(el);
-            const isSelected = selectedElement?.id === el.id;
-            
-            return (
-              <button
-                key={el.id}
-                onClick={() => onSelectElement?.(el.id)}
-                className={`w-full px-4 py-2 flex items-center gap-3 text-left transition-colors [@media(pointer:coarse)]:min-h-11 ${
-                  isSelected ? 'bg-accent/10' : 'hover:bg-surface2'
-                } ${isHidden ? 'opacity-40' : ''}`}
-              >
-                <span className="flex-shrink-0 text-muted">
-                  {el.type === 'player' ? <PlayerIcon className="w-4 h-4" /> : <BallIcon className="w-4 h-4" />}
-                </span>
-                <span className={`text-sm truncate ${isSelected ? 'text-accent' : 'text-text'}`}>{el.label}</span>
-                {isHidden && <EyeOffIcon className="w-3 h-3 text-muted ml-auto flex-shrink-0" />}
-              </button>
-            );
-          })
-        )}
-      </div>
-    </div>
-  );
-};
-
 /** Right Inspector Component */
 export const RightInspector: React.FC<RightInspectorProps> = ({
   isOpen,
   onToggle,
   selectedCount,
   selectedElement,
-  elements,
-  layerVisibility,
-  groups,
   onUpdateElement,
   onToggleSelectedLock,
-  onSelectElement,
-  onToggleLayerVisibility,
-  onSelectGroup,
-  onToggleGroupLock,
-  onToggleGroupVisibility,
-  onRenameGroup,
   onQuickAction,
   playerOrientationSettings,
   onUpdatePlayerOrientation,
@@ -1014,18 +669,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   minWidth = MIN_INSPECTOR_WIDTH,
   maxWidth = MAX_INSPECTOR_WIDTH,
   onWidthChange,
-  embedded,
-  activeTab: controlledActiveTab,
-  onActiveTabChange,
 }) => {
   const { t } = useTranslation();
-  const [localActiveTab, setLocalActiveTab] = useState<TabType>('props');
-  // A8: use controlled tab if provided, otherwise local state
-  const activeTab = controlledActiveTab ?? localActiveTab;
-  const setActiveTab = useCallback((tab: TabType) => {
-    setLocalActiveTab(tab);
-    onActiveTabChange?.(tab);
-  }, [onActiveTabChange]);
   const isBottomSheetLayout = breakpoint === 'sm';
   // isSheetOpen syncs with isOpen prop only on phone layout (TopBar toggle → open BottomSheet)
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -1034,11 +679,6 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   React.useEffect(() => {
     setIsSheetOpen(isBottomSheetLayout && isOpen);
   }, [isBottomSheetLayout, isOpen]);
-
-  const tabs: { id: TabType; label: string }[] = [
-    { id: 'props', label: 'Props' },
-    { id: 'layers', label: 'Layers' },
-  ];
 
   // Close on Escape key
   React.useEffect(() => {
@@ -1085,115 +725,24 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
     };
   }, [handleResizeMouseMove, handleResizeMouseUp]);
 
-  // ─── Shared tab content renderer ─────────────────────────────────────
-  const renderTabContent = () => {
-    return activeTab === 'props' ? (
-      <PropsTab
-        selectedCount={selectedCount}
-        selectedElement={selectedElement}
-        onUpdateElement={onUpdateElement}
-        onToggleSelectedLock={onToggleSelectedLock}
-        onQuickAction={onQuickAction}
-        playerOrientationSettings={playerOrientationSettings}
-        onUpdatePlayerOrientation={onUpdatePlayerOrientation}
-        labelInputRef={labelInputRef}
-        onToggleAutoNumbering={onToggleAutoNumbering}
-        isAutoNumbering={isAutoNumbering}
-        onRenumberArrows={onRenumberArrows}
-        onUpdateSelectedElements={onUpdateSelectedElements}
-        onSetArrowDefault={onSetArrowDefault}
-        onSetZoneDefault={onSetZoneDefault}
-        onSetElementDefault={onSetElementDefault}
-      />
-    ) : activeTab === 'layers' ? (
-      <div className="flex flex-col h-full">
-        {/* Groups + layer visibility (capped, scrolls if tall) */}
-        <div className="flex-shrink-0 max-h-[45%] overflow-y-auto border-b border-border">
-          <LayersTab
-            layerVisibility={layerVisibility}
-            groups={groups}
-            onToggle={onToggleLayerVisibility}
-            onSelectGroup={onSelectGroup}
-            onToggleGroupLock={onToggleGroupLock}
-            onToggleGroupVisibility={onToggleGroupVisibility}
-            onRenameGroup={onRenameGroup}
-          />
-        </div>
-        {/* Searchable object list */}
-        <div className="flex-1 min-h-0">
-          <ObjectsTab
-            elements={elements}
-            selectedElement={selectedElement}
-            layerVisibility={layerVisibility}
-            onSelectElement={onSelectElement}
-          />
-        </div>
-      </div>
-    ) : null;
-  };
-
-  if (embedded) {
-    const orientation = playerOrientationSettings;
-    const updateOrientation = onUpdatePlayerOrientation;
-    const armsOn = !!orientation?.enabled && orientation.showArms;
-    const visionOn = !!orientation?.enabled && orientation.showVision === true;
-    const toggleClass = 'min-h-8 flex-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium leading-tight text-muted transition-colors hover:bg-surface2 hover:text-text aria-pressed:border-accent aria-pressed:bg-accent/10 aria-pressed:text-accent [@media(pointer:coarse)]:min-h-11';
-    return (
-      <div className="h-full overflow-hidden flex flex-col">
-        {activeTab === 'layers' && orientation && updateOrientation && (
-          <div className="flex flex-shrink-0 items-center gap-1 border-b border-border p-2" role="group" aria-label={t('inspector.advanced')}>
-            <button
-              type="button"
-              data-testid="layers-arms"
-              aria-pressed={armsOn}
-              onClick={() => updateOrientation(armsOn ? { showArms: false } : { enabled: true, showArms: true })}
-              className={toggleClass}
-            >
-              {t('motionBar.arms')}
-            </button>
-            <button
-              type="button"
-              data-testid="layers-vision"
-              aria-pressed={visionOn}
-              onClick={() => updateOrientation(visionOn ? { showVision: false } : { enabled: true, showVision: true })}
-              className={toggleClass}
-            >
-              {t('motionBar.vision')}
-            </button>
-          </div>
-        )}
-        <div className="min-h-0 flex-1">{renderTabContent()}</div>
-      </div>
-    );
-  }
-
-  // ─── Tab navigation row ──────────────────────────────────────────────
-  const renderTabs = () => (
-    <div className="flex gap-0.5 p-2 border-b border-border flex-shrink-0">
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          onClick={() => setActiveTab(tab.id)}
-          className={`flex-1 px-1 py-1.5 text-[11px] font-medium rounded-md transition-colors [@media(pointer:coarse)]:min-h-11 ${
-            activeTab === tab.id
-              ? 'bg-accent/10 text-accent'
-              : 'text-muted hover:text-text hover:bg-surface2'
-          }`}
-        >
-          {t(`inspector.${tab.id}`)}
-        </button>
-      ))}
-    </div>
-  );
-
-  // ─── Sheet content ──────────────────────────────────────────────────
-  const SheetContent = () => (
-    <>
-      {renderTabs()}
-      <div className="flex-1 overflow-y-auto">
-        {renderTabContent()}
-      </div>
-    </>
+  const content = (
+    <PropsTab
+      selectedCount={selectedCount}
+      selectedElement={selectedElement}
+      onUpdateElement={onUpdateElement}
+      onToggleSelectedLock={onToggleSelectedLock}
+      onQuickAction={onQuickAction}
+      playerOrientationSettings={playerOrientationSettings}
+      onUpdatePlayerOrientation={onUpdatePlayerOrientation}
+      labelInputRef={labelInputRef}
+      onToggleAutoNumbering={onToggleAutoNumbering}
+      isAutoNumbering={isAutoNumbering}
+      onRenumberArrows={onRenumberArrows}
+      onUpdateSelectedElements={onUpdateSelectedElements}
+      onSetArrowDefault={onSetArrowDefault}
+      onSetZoneDefault={onSetZoneDefault}
+      onSetElementDefault={onSetElementDefault}
+    />
   );
 
   return (
@@ -1228,27 +777,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
           )}
           {isOpen && (
             <>
-              {/* Tab Headers */}
-              <div className="flex gap-0.5 p-2 border-b border-border">
-                {tabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex-1 px-1 py-1.5 text-[11px] font-medium rounded-md transition-colors [@media(pointer:coarse)]:min-h-11 ${
-                      activeTab === tab.id
-                        ? 'bg-accent/10 text-accent'
-                        : 'text-muted hover:text-text hover:bg-surface2'
-                    }`}
-                  >
-                    {t(`inspector.${tab.id}`)}
-                  </button>
-                ))}
-              </div>
-
-              {/* Tab Content */}
-              <div className="flex-1 overflow-hidden">
-                {renderTabContent()}
-              </div>
+              <div className="flex-1 overflow-hidden">{content}</div>
             </>
           )}
           {/* Collapse toggle when closed */}
@@ -1295,7 +824,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
           </button>
         )}
         <BottomSheet isOpen={isBottomSheetLayout && isSheetOpen} onClose={() => setIsSheetOpen(false)} maxHeight="sm">
-          <SheetContent />
+          <div className="flex-1 overflow-y-auto">{content}</div>
         </BottomSheet>
       </div>
     </>

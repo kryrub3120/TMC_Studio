@@ -85,6 +85,12 @@
   .coach-bottom { padding: 12px 4px; gap: 4px; }
   .coach-group .coach-tile { min-width: 48px; padding: 0 3px; }
 }
+/* Room for the view button beside the zoom: the percentage can go, the buttons cannot. */
+@media (min-width: 1100px) and (max-width: 1320px), (min-width: 1100px) and (max-width: 1400px) and (pointer: coarse) {
+  .coach-zoom output { display: none; }
+  .coach-group.coach-zoom { gap: 0; padding-inline: 2px; }
+  .coach-group.coach-zoom button { min-width: 44px; padding: 0 2px; }
+}
 @media (max-width: 680px) {
   .coach-bottom { padding: 8px; gap: 6px; }
   .coach-group button { padding: 0 9px; }
@@ -127,12 +133,6 @@
   /* A phone needs the whole board while players are chosen. */
   .coach-bottom:has(.coach-picker) > :not(.coach-above), .coach-bottom:has(.coach-picker) .coach-mark { display: none; }
 }
-
-.board-squad .coach-body { padding: 12px; font-size: 13px; }
-.board-squad .coach-body p { color: inherit; }
-.board-squad button { min-height: 44px; padding: 6px 10px; background: color-mix(in srgb, currentColor 7%, transparent); border-radius: 8px; }
-.board-squad button:disabled { opacity: .45; }
-.board-squad button:enabled:hover { outline: 1px solid currentColor; }
 
 /* Selecting the first stroke must not resize the canvas during the next one. */
 .board-page:has([data-ink]) [data-tour="inspector"] { display: none; }
