@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { BoardDocument } from "@tmc/core";
+import { AUTH_COPY } from "./auth";
 import type { CloudSession } from "./cloud";
 import {
   Brand,
@@ -196,10 +197,12 @@ export function CloudWorkspace({
   lang,
   onLangChange,
   session,
+  onOpenSecurity,
 }: {
   lang: Lang;
   onLangChange: (lang: Lang) => void;
   session: CloudSession;
+  onOpenSecurity: () => void;
 }) {
   const copy = COPY[lang];
   const cloudCopy = CLOUD_COPY[lang];
@@ -303,6 +306,9 @@ export function CloudWorkspace({
             {session.email}
           </span>
         </div>
+        <button type="button" className="adm-btn" onClick={onOpenSecurity}>
+          {AUTH_COPY[lang].security}
+        </button>
         <button
           type="button"
           className="adm-btn"

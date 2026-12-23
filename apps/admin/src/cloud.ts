@@ -56,6 +56,12 @@ export type CloudErrorCode =
   | "unauthenticated"
   | "session-expired"
   | "no-access"
+  | "mfa-verify"
+  | "mfa-enroll"
+  | "bad-credentials"
+  | "bad-code"
+  | "weak-password"
+  | "same-password"
   | "conflict"
   | "rate-limited"
   | "network"
@@ -314,7 +320,10 @@ export async function requestEmailOtp(
       email,
       options: authOptions,
     });
-    if (error) throw toCloudError(error, "unavailable");
+    // Same answer for an unknown address: the panel never says who has an account.
+    const code = providerErrorFields(error).code;
+    if (error && code !== "otp_disabled" && code !== "signup_disabled")
+      throw toCloudError(error, "unavailable");
   } catch (error) {
     throw toCloudError(error, "unavailable");
   }
@@ -340,6 +349,8 @@ export function isSessionExpired(
 interface AdminAccess {
   owner: boolean;
   kinds: Draft["kind"][];
+  /** Set when the server wants the code from the phone first. */
+  mfa?: "verify" | "enroll";
 }
 
 function parseAdminAccess(data: unknown): AdminAccess {
@@ -360,7 +371,8 @@ function parseAdminAccess(data: unknown): AdminAccess {
       kinds.push(rawKind);
     }
   }
-  return { owner: data.owner, kinds };
+  const mfa = data.mfa === "verify" || data.mfa === "enroll" ? data.mfa : undefined;
+  return { owner: data.owner, kinds, ...(mfa ? { mfa } : {}) };
 }
 
 async function fetchAdminAccess(client: SupabaseClient): Promise<AdminAccess> {
@@ -430,6 +442,7 @@ export async function createCloudSession(
   if (!userId || !email) throw new CloudError("unauthenticated");
 
   const access = await fetchAdminAccess(client);
+  if (access.mfa) throw new CloudError(access.mfa === "verify" ? "mfa-verify" : "mfa-enroll");
   if (!access.owner && access.kinds.length === 0)
     throw new CloudError("no-access");
 
