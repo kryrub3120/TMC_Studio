@@ -33,7 +33,7 @@ async function rename(page: Page) {
   await page.setViewportSize({ width: 1920, height: 900 });
   // A touch screen opens the board in Focus, without the header: leave it first.
   await expect(page.locator('canvas').first()).toBeVisible();
-  if (await page.getByTestId('focus-dock').isVisible()) await page.keyboard.press('f');
+  if (!(await page.getByTestId('project-name').isVisible())) await page.keyboard.press('f');
   await page.getByTestId('project-name').click();
   const input = page.locator('header input[type="text"]');
   await input.fill(NAME);
@@ -54,14 +54,14 @@ for (const language of LANGUAGES) {
   test(`mouse, guest, ${language}: the project name keeps at least 90px`, async ({ page }) => {
     await asGuest(page, language);
     await rename(page);
-    await check(page, [1024, 1180, 1280, 1366, 1440, 1536], language);
+    await check(page, [1024, 1180, 1280, 1366, 1440, 1536, 1700], language);
   });
 
   test(`mouse, Pro, ${language}: the project name keeps at least 90px`, async ({ page }) => {
     await useCloudUser(page, `dev-e2e-topbar-${language}`);
     await page.goto(`/board?lang=${language}&${FROM_SITE}`);
     await rename(page);
-    await check(page, [1024, 1180, 1280, 1366, 1440, 1536], language);
+    await check(page, [1024, 1180, 1280, 1366, 1440, 1536, 1700], language);
   });
 
   test.describe(`iPad ${language}`, () => {
@@ -73,3 +73,38 @@ for (const language of LANGUAGES) {
     });
   });
 }
+
+// On a phone the name has a row of its own, under the actions.
+test.describe('phone', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  for (const language of LANGUAGES) {
+    for (const from of ['', `&${FROM_SITE}`]) {
+      test(`guest, ${language}${from ? ', from a content site' : ''}: name and settings stay usable`, async ({ page }) => {
+        await page.addInitScript(() => {
+          localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' }));
+          localStorage.setItem('tmc-ui-settings', JSON.stringify({ state: { tutorialCompleted: true, clubWelcomeSeen: true }, version: 0 }));
+        });
+        await page.goto(`/board?lang=${language}${from}`);
+        const name = page.getByTestId('project-name');
+        for (const width of [360, 390, 430]) {
+          await page.setViewportSize({ width, height: 844 });
+          await expect.poll(async () => (await name.boundingBox())?.width ?? 0, { message: `${width}px name` })
+            .toBeGreaterThanOrEqual(60);
+          await expect(page.getByTestId('topbar-user-button')).toBeInViewport({ ratio: 1 });
+          if (from) await expect(page.getByTestId('content-site-return')).toBeInViewport({ ratio: 1 });
+          // Nothing in the header lies on top of anything else.
+          const covered = await page.evaluate(() => {
+            const controls = [...document.querySelectorAll('header button, header a')]
+              .filter(el => el.getBoundingClientRect().width > 0);
+            return controls.filter(el => {
+              const box = el.getBoundingClientRect();
+              const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+              return !top || !el.contains(top);
+            }).map(el => el.getAttribute('title') ?? el.textContent);
+          });
+          expect(covered, `${width}px covered controls`).toEqual([]);
+        }
+      });
+    }
+  }
+});
