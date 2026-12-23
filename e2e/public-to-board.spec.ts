@@ -17,8 +17,8 @@ test.beforeEach(async ({ page }) => {
 async function boardTheme(page: Page) {
   await expect(page).toHaveURL(/\/board$/);
   await expect(page.getByTestId('board-viewport').locator('canvas').first()).toBeVisible();
-  await expect(page.getByTitle('Add players', { exact: true })).toBeVisible();
-  await expect(page.getByTitle('Show arrows', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('work-rail')).toBeVisible();
+  await expect(page.getByTestId('rail-add')).toBeVisible();
   return page.evaluate(async () => {
     await document.fonts.ready;
     return {

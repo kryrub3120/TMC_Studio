@@ -20,6 +20,8 @@ import { EffectPanels } from './EffectPanels';
 import { useEffectPanel } from './effectPanel';
 import { MotionBar, StepTitle, VisionScope } from './MotionBar';
 import { ViewSwitch } from './ViewSwitch';
+import { ToolInHand } from '../workbench/ToolInHand';
+import { isDrawingTool, useWorkbench } from '../workbench/workbench';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { SelectionTrash } from './SelectionTrash';
 import { ZoneTools } from './ZoneTools';
@@ -202,8 +204,9 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   } = props;
 
   const setZoom = useUIStore((s) => s.setZoom);
+  const isWorkbench = useWorkbench();
   const viewportLocked = useUIStore(isViewLocked);
-  const touchFocus = useUIStore((s) => s.focusMode && hasCoarsePointer());
+  const touchFocus = useUIStore((s) => s.focusMode);
   const { t } = useTranslation();
   const snapEnabled = useUIStore((s) => s.snapEnabled);
 
@@ -655,6 +658,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const single = selectedIds.length === 1 ? elements.find((el) => el.id === selectedIds[0]) : undefined;
   const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
+  // A menu opened on the pitch in Focus does not stay over the panels after it.
+  useEffect(() => setTouchTarget(undefined), [touchFocus]);
   const effectPanel = useEffectPanel((s) => s.panel);
   const effectsOpen = useEffectPanel((s) => s.isBarOpen);
   const viewCenter = {
@@ -678,11 +683,13 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     setZoom(next);
   }
   function beginTap(e: React.PointerEvent) {
+    // In Focus a plain click does what a finger does; with a key held it still selects or pans.
+    const isFocusClick = touchFocus && e.button === 0 && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey;
     tap.current = undefined;
     setTouchTarget(undefined);
     if (
       !editable ||
-      (e.pointerType !== 'touch' && e.pointerType !== 'pen') ||
+      !(e.pointerType === 'touch' || e.pointerType === 'pen' || isFocusClick) ||
       !e.isPrimary ||
       !(e.target as Element).closest('.konvajs-content')
     ) {
@@ -890,7 +897,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           />
         )}
       </CanvasShell>
-      {!touchFocus && !isPrintMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
+      {!touchFocus && !isWorkbench && !isPrintMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
       {touchFocus && !isPrintMode && (
         <div data-touch-layer="" className="coach-bottom"
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
@@ -899,6 +906,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             {QUICK_ANIMATION_ENABLED && focusBars && (effectPanel
               ? <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
               : <><StepTitle /><VisionScope /></>)}
+            {isDrawingTool(activeTool) && <ToolInHand tool={activeTool!} />}
           </div>
           {editable && focusBars && (
             <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
@@ -934,7 +942,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             : <EquipmentTools equipment={selectedTool} onClose={() => setTouchTarget(undefined)} />}
         </div>
       )}
-      {editable && !origin && deletableCount > 0 && !marqueeStart && !touchDragging && hasCoarsePointer() && (
+      {editable && !origin && deletableCount > 0 && !marqueeStart && !touchDragging && (touchFocus || hasCoarsePointer()) && (
         <SelectionTrash stageRef={stageRef} ids={selectedIds} count={deletableCount}
           ballId={single && isBallElement(single) && elements.some(isPlayerElement) ? single.id : undefined}
           bentId={single && currentStepIndex > 0 && 'motionPath' in single && single.motionPath?.length ? single.id : undefined}

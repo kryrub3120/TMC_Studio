@@ -91,7 +91,7 @@ const MoonIcon: React.FC<{ className?: string }> = ({ className }) => (
 );
 
 /** Focus/Expand icon */
-const FocusIcon: React.FC<{ className?: string }> = ({ className }) => (
+export const FocusIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
   </svg>
@@ -285,7 +285,7 @@ const MiniEquipmentGlyph: React.FC<{ type: EquipmentType; variant?: EquipmentVar
   return <span className="h-7 w-1.5 rounded-full bg-current" />;
 };
 
-const EQUIPMENT_ITEMS: Array<{
+export const EQUIPMENT_ITEMS: Array<{
   type: EquipmentType;
   variant?: EquipmentVariant;
   labelKey: string;
@@ -303,14 +303,14 @@ const EQUIPMENT_ITEMS: Array<{
   { type: 'hurdle', labelKey: 'commands.toast.hurdle', shortcut: 'U' },
 ];
 
-const ARROW_ITEMS: Array<{ type: ArrowType; labelKey: string; shortcut: string }> = [
+export const ARROW_ITEMS: Array<{ type: ArrowType; labelKey: string; shortcut: string }> = [
   { type: 'pass', labelKey: 'commands.add-pass-arrow', shortcut: 'A' },
   { type: 'run', labelKey: 'commands.add-run-arrow', shortcut: 'R' },
   { type: 'shoot', labelKey: 'commands.add-shoot-arrow', shortcut: 'S' },
   { type: 'dribble', labelKey: 'commands.add-dribble-arrow', shortcut: 'D' },
 ];
 
-const ZONE_ITEMS: Array<{ shape: ZoneShape; labelKey: string; shortcut: string }> = [
+export const ZONE_ITEMS: Array<{ shape: ZoneShape; labelKey: string; shortcut: string }> = [
   { shape: 'rect', labelKey: 'topbar.rectangleZone', shortcut: 'Z' },
   { shape: 'ellipse', labelKey: 'commands.add-ellipse-zone', shortcut: 'Shift+Z' },
   { shape: 'polygon', labelKey: 'topbar.polygonZone', shortcut: 'Alt+Z' },
@@ -331,7 +331,8 @@ const ToolMenuButton: React.FC<{
   label: string;
   isOpen: boolean;
   onClick: () => void;
-}> = ({ dataTour, title, icon, label, isOpen, onClick }) => (
+  labelled?: boolean;
+}> = ({ dataTour, title, icon, label, isOpen, onClick, labelled = false }) => (
   <button
     data-tour={dataTour}
     onClick={onClick}
@@ -343,7 +344,7 @@ const ToolMenuButton: React.FC<{
     title={title}
   >
     {icon}
-    <span className="hidden 2xl:inline">{label}</span>
+    <span className={labelled ? 'hidden font-semibold min-[900px]:inline' : 'hidden 2xl:inline'}>{label}</span>
   </button>
 );
 
@@ -397,12 +398,28 @@ const MiniPlayerGlyph: React.FC<{ team: Team }> = ({ team }) => {
   return <svg viewBox="0 0 24 24" className="h-5 w-5"><path d="M12 3l9 17H3z" fill={color} /></svg>;
 };
 
-const PLAYER_ITEMS: Array<{ team: Team; labelKey: string; shortcut: string }> = [
+export const PLAYER_ITEMS: Array<{ team: Team; labelKey: string; shortcut: string }> = [
   { team: 'home', labelKey: 'teamsPanel.team1', shortcut: 'P' },
   { team: 'away', labelKey: 'teamsPanel.team2', shortcut: 'Shift+P' },
   { team: 'team3', labelKey: 'teamsPanel.team3', shortcut: 'Alt+P' },
   { team: 'team4', labelKey: 'teamsPanel.team4', shortcut: 'Alt+Shift+P' },
 ];
+
+export type Tool =
+  | { player: Team }
+  | { arrow: ArrowType }
+  | { zone: ZoneShape }
+  | { ball: 'single' | 'cluster' }
+  | { equipment: EquipmentType; variant?: EquipmentVariant };
+
+/** The picture of a tool, for a menu outside this bar. */
+export const ToolGlyph: React.FC<{ tool: Tool }> = ({ tool }) => {
+  if ('player' in tool) return <MiniPlayerGlyph team={tool.player} />;
+  if ('arrow' in tool) return <MiniArrowGlyph type={tool.arrow} />;
+  if ('zone' in tool) return <MiniZoneGlyph shape={tool.zone} />;
+  if ('ball' in tool) return tool.ball === 'single' ? <MiniBallGlyph /> : <MiniBallClusterGlyph />;
+  return <MiniEquipmentGlyph type={tool.equipment} variant={tool.variant} />;
+};
 
 const PlayersMenu: React.FC<{
   onAddPlayer?: (team: Team) => void;
@@ -775,11 +792,15 @@ const ProStarIcon: React.FC<{ className?: string }> = ({ className }) => (
 );
 
 /** ExportMenu - dropdown with all export format options */
-const ExportMenu: React.FC<{
+export const ExportMenu: React.FC<{
   onExport?: (format: ExportFormat) => void;
   plan?: PlanType;
   tutorialMenu?: string | null;
-}> = ({ onExport, plan = 'free', tutorialMenu }) => {
+  /** Opens the show, where a video is saved. */
+  onVideo?: () => void;
+  /** Always with its name, for a bar with room. */
+  labelled?: boolean;
+}> = ({ onExport, plan = 'free', tutorialMenu, onVideo, labelled = false }) => {
   const [isOpen, setIsOpen] = React.useState(false);
   React.useEffect(() => { setIsOpen(tutorialMenu === 'export'); }, [tutorialMenu]);
   const { t } = useTranslation();
@@ -811,7 +832,8 @@ const ExportMenu: React.FC<{
         dataTour="export"
         title={t('topbar.exportBoard')}
         icon={<ExportIcon className="h-4 w-4" />}
-        label={t('topbar.export')}
+        label={t(labelled ? 'workbench.share' : 'topbar.export')}
+        labelled={labelled}
         isOpen={isOpen}
         onClick={() => setIsOpen(!isOpen)}
       />
@@ -820,6 +842,18 @@ const ExportMenu: React.FC<{
           <MenuBackdrop onClose={() => setIsOpen(false)} interactive={!isTutorialOpen} />
           <ToolMenuPanel widthClass="w-[280px]" dataTour="export-menu">
             <div className="grid grid-cols-1 gap-1.5">
+              {onVideo && (
+                <button type="button" data-testid="share-video" onClick={() => { setIsOpen(false); onVideo(); }}
+                  className="flex min-h-[44px] items-center gap-3 rounded-md px-3 py-2 text-left transition-colors hover:bg-surface2">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent">
+                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3l15 9-15 9z" /></svg>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12px] font-semibold text-text">{t('workbench.video')}</span>
+                    <span className="block text-[10px] text-muted">{t('workbench.videoHint')}</span>
+                  </span>
+                </button>
+              )}
               {EXPPORT_ITEMS.map((item) => {
                 const isLocked = item.pro && !isPro;
                 return (
@@ -938,7 +972,7 @@ const IconButton: React.FC<{
 );
 
 /** Account Menu Component */
-const AccountMenu: React.FC<{
+export const AccountMenu: React.FC<{
   initials: string;
   plan: PlanType;
   onOpenAccount?: () => void;

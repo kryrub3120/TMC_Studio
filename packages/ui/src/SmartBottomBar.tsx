@@ -171,6 +171,9 @@ export interface SmartBottomBarProps {
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
 
+  /** Only the steps, larger: undo and the page links have their place elsewhere. */
+  stepsOnly?: boolean;
+
   /** Shown at the right end of the bar, for instance the zoom. */
   trailing?: React.ReactNode;
 
@@ -276,11 +279,13 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
   collapsed = false,
   onToggleCollapsed,
   trailing,
+  stepsOnly = false,
   version,
   onNavigate,
 }) => {
   const { t } = useTranslation();
-  const isEmpty = elementCount === 0;
+  // Beside the menu the adding tools are in its panel; the bar keeps the steps, also on an empty one.
+  const isEmpty = elementCount === 0 && !stepsOnly;
   const hasAnimation = animationEnabled && steps.length >= 1;
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editValue, setEditValue] = useState('');
@@ -417,7 +422,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
     <footer
       data-tour="timeline"
       className={`w-full shrink-0 flex flex-col relative bg-surface border-t border-border shadow-[0_-2px_12px_rgba(0,0,0,0.12)] z-bottombar overflow-hidden ${
-        collapsed ? '' : '[@media(pointer:coarse)]:min-h-[68px]'
+        collapsed ? '' : stepsOnly ? 'work-steps' : '[@media(pointer:coarse)]:min-h-[68px]'
       }`}
       style={{ height: barHeight, transition: dragStateRef.current ? 'none' : 'height 0.15s ease-out' }}
     >
@@ -446,8 +451,8 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
 
       {collapsed ? null : (<>
       <div className="flex-1 min-h-0 flex items-center justify-between gap-2 px-2 overflow-hidden">
-      {/* LEFT: Undo/Redo (always visible) */}
-      <div className="flex items-center gap-0.5 shrink-0">
+      {/* LEFT: Undo/Redo */}
+      {!stepsOnly && <div className="flex items-center gap-0.5 shrink-0">
         <button
           onClick={onUndo}
           disabled={!canUndo}
@@ -464,7 +469,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
         >
           <RedoIcon className="w-4 h-4" />
         </button>
-      </div>
+      </div>}
 
       {/* CENTER: Contextual content */}
       <div className="flex-1 flex items-center justify-center gap-2 overflow-x-auto min-w-0 px-2" onWheel={scrollHorizontalStrip}>
@@ -504,11 +509,11 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
           <div data-tour="steps" className="flex items-center gap-1 w-full justify-center animate-fade-in">
             {/* Playback controls */}
             <div className="flex items-center gap-0.5 shrink-0">
-              <button onClick={onPrevStep} disabled={currentStepIndex === 0}
+              {!stepsOnly && <button onClick={onPrevStep} disabled={currentStepIndex === 0}
                 className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors [@media(pointer:coarse)]:hidden"
                 title={t('bottomSteps.previous')}>
                 <SkipBackIcon className="w-3.5 h-3.5" />
-              </button>
+              </button>}
               <button onClick={isPlaying ? onPause : onPlay}
                 className={`${onOpenShow ? 'max-sm:hidden ' : ''}p-1.5 rounded-md inline-flex items-center justify-center bg-accent text-[#062016] hover:bg-accent-hover transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11`}
                 title={isPlaying ? t('bottomSteps.pause') : t('bottomSteps.play')}>
@@ -521,11 +526,11 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
                   {t('show.open')}
                 </button>
               )}
-              <button onClick={onNextStep} disabled={currentStepIndex === steps.length - 1}
+              {!stepsOnly && <button onClick={onNextStep} disabled={currentStepIndex === steps.length - 1}
                 className="p-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors [@media(pointer:coarse)]:hidden"
                 title={t('bottomSteps.next')}>
                 <SkipForwardIcon className="w-3.5 h-3.5" />
-              </button>
+              </button>}
               <button onClick={onToggleLoop}
                 className={`max-sm:hidden p-1.5 rounded-md transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${isLooping ? 'text-accent bg-accent/10' : 'text-muted hover:text-text hover:bg-surface2'}`}
                 title={t('bottomSteps.loop')}>
@@ -636,7 +641,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
       </div>
 
       {/* RIGHT: Step counter (animation mode) */}
-      {hasAnimation && (
+      {hasAnimation && !stepsOnly && (
         <div className="flex items-center gap-3 text-[11px] text-muted tabular-nums shrink-0 [@media(pointer:coarse)]:hidden">
           {/* Mini progress bar */}
           <div className="w-16 h-1.5 bg-surface2 rounded-full overflow-hidden hidden md:block">
@@ -649,7 +654,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
       </div>
 
       {/* Compact footer-links row (merged from app Footer) */}
-      <div
+      {!stepsOnly && <div
         className="shrink-0 flex items-center justify-center gap-3 px-3 text-[10px] text-muted border-t border-border/50 overflow-hidden"
         style={{ height: FOOTER_ROW_HEIGHT }}
       >
@@ -685,7 +690,7 @@ export const SmartBottomBar: React.FC<SmartBottomBarProps> = ({
             </svg>
           </a>
         </div>
-      </div>
+      </div>}
       </>)}
     </footer>
   );

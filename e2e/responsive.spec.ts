@@ -34,7 +34,7 @@ test.describe('Board responsive shell', () => {
 
     const drawer = page.locator('[data-tour="projects-panel"]');
     await expect(drawer).toBeVisible();
-    const scrollArea = drawer.locator('.overflow-y-auto').first();
+    const scrollArea = drawer.locator('.overflow-y-auto:visible').first();
     await expect(scrollArea).toBeVisible();
     expect(await scrollArea.evaluate((element) => getComputedStyle(element).overflowY)).toBe('auto');
   });
@@ -47,6 +47,8 @@ test.describe('Board responsive shell', () => {
         version: 0,
       }));
     });
+    // The squad bench is the phone's view; larger screens have the squad beside the pitch.
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/board');
     await page.getByRole('button', { name: /Dodaj pierwszego zawodnika|Add first player/i }).click();
     await page.getByPlaceholder(/Zawodnik|Player/i).fill('Wheel Test');

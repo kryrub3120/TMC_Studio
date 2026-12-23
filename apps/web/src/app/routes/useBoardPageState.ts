@@ -3,7 +3,7 @@
  * Extracted from App.tsx for modularity
  */
 
-import { useCallback, useRef, useMemo, useEffect } from 'react';
+import { useCallback, useRef, useMemo, useEffect, type ReactNode } from 'react';
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, DEFAULT_PLAYER_ORIENTATION_SETTINGS, getPitchDimensions, isPlayerElement, isArrowElement, isZoneElement, isTextElement, isBallElement, isEquipmentElement, hasPosition, isDefaultStepName } from '@tmc/core';
 import { useTranslation, type InspectorElement, type ElementInList, type SettingsTab } from '@tmc/ui';
@@ -15,6 +15,7 @@ import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useEntitlements, useExportController, useCanvasEventsController, useDrawingController, useCanvasInteraction, useKeyboardShortcuts } from '../../hooks';
 import { useCanvasContextMenu } from '../../hooks/useCanvasContextMenu';
 import { useTextEditController } from '../../hooks/useTextEditController';
+import { hasCoarsePointer } from '../board/tutorialVisibility';
 import { elementListLabel } from './elementListLabel';
 
 // Feature flag for new canvas architecture
@@ -41,6 +42,8 @@ export interface BoardPageProps {
   appVersion?: string;
   /** Navigate to a legal page (privacy/terms/cookies) from the bottom bar's footer links */
   onNavigateFooter?: (path: string) => void;
+  /** Exercise and session plan beside the pitch; without them (the admin board) the menu leaves them and the library out. */
+  coachingPanels?: { exercise: ReactNode; plan: ReactNode };
   /** Sign-in or limit dialog is open: the tutorial must not cover it. */
   tutorialModalOpen?: boolean;
   /** Session started from /import/...: the tutorial does not open by itself. */
@@ -82,7 +85,7 @@ export function useBoardPageState(props: BoardPageProps) {
   useEffect(() => {
     const stored = localStorage.getItem('tmc-ui-settings');
     const hasPreference = stored?.includes('inspectorOpen');
-    if (window.innerWidth < 1280) {
+    if (window.innerWidth < 1280 || hasCoarsePointer()) {
       setInspectorOpen(false);
     } else if (!hasPreference) {
       const shouldBeOpen = window.innerWidth >= 1280;

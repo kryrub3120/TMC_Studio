@@ -21,6 +21,7 @@ import {
 import { type ProjectFolder, type User } from '../../lib/supabase';
 import type { ArrowType, ArrowDefaults, ZoneDefaults, TeamSettings, TeamSetting, PitchSettings, Team, PitchBoardPreset, SquadPlayer, ProjectType, LineupPreset, ExerciseDetails, SessionPlanDetails, CoachingProfile } from '@tmc/core';
 import { useUIStore } from '../../store/useUIStore';
+import { useLibrarySlot } from '../workbench/LibrarySlot';
 
 interface ModalOrchestratorProps {
   // Auth Modal
@@ -174,6 +175,8 @@ interface ModalOrchestratorProps {
 }
 
 export function ModalOrchestrator(props: ModalOrchestratorProps) {
+  const slot = useLibrarySlot((s) => s.slot);
+  const isPanelWide = useUIStore((s) => s.isPanelWide);
   // Get confirm modal state from UI store
   const confirmModal = useUIStore((s) => s.confirmModal);
   const closeConfirmModal = useUIStore((s) => s.closeConfirmModal);
@@ -240,7 +243,10 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
       
       {/* Projects Drawer */}
       <ProjectsDrawer
-        isOpen={props.projectsDrawerOpen}
+        isOpen={props.projectsDrawerOpen || !!slot}
+        dock={props.projectsDrawerOpen ? undefined : slot}
+        isWide={isPanelWide}
+        onToggleWide={slot && !props.projectsDrawerOpen ? () => useUIStore.getState().setPanelWide(!isPanelWide) : undefined}
         onClose={props.onCloseProjectsDrawer}
         projects={props.projectItems}
         folders={props.projectsFolders}

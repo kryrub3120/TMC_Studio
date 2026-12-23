@@ -181,7 +181,7 @@ test.describe('Tactical Board — Guest Golden Path', () => {
   ]) {
     test(`white mode preserves the ${board.view} board`, async ({ page }) => {
       const viewport = page.getByTestId('board-viewport');
-      await page.locator('[data-tour="pitch"]').click();
+      await page.getByTestId('rail-pitch').click();
       await page.locator(`[data-board-id="${board.id}"]`).click();
       await page.getByRole('button', { name: /Zresetuj planszę|Reset board|Restablecer pizarra/i }).click();
       await expect(viewport).toHaveAttribute('data-pitch-view', board.view);
@@ -194,6 +194,8 @@ test.describe('Tactical Board — Guest Golden Path', () => {
   }
 
   test('collapsed squad bench offers direct first-player creation', async ({ page }) => {
+    // The squad bench is the phone's view; larger screens have the squad beside the pitch.
+    await page.setViewportSize({ width: 390, height: 844 });
     const quickAdd = page.getByRole('button', { name: /Dodaj pierwszego zawodnika|Add first player/i });
     await expect(quickAdd).toBeVisible();
     await quickAdd.click();
@@ -235,7 +237,13 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     await page.keyboard.press('a');
     await dragOnPitch(page);
     await expect(viewport).toHaveAttribute('data-element-count', '1');
-    await page.getByRole('button', { name: /Otwórz panel inspektora|Open inspector panel|Abrir panel del inspector/i }).click();
+    // Drawing opens Focus; the properties are in the view it came from.
+    const showProperties = async () => {
+      await page.getByTestId('touch-exit-focus').click();
+      const open = page.getByTestId('properties-open');
+      if (await open.isVisible()) await open.click();
+    };
+    await showProperties();
     await expect(page.getByTestId('set-arrow-default')).toBeVisible();
     await expect(page.getByTestId('set-arrow-default')).toContainText(/Ustaw jako domyślne|Set as default|Fijar como predeterminado/i);
 
@@ -245,6 +253,7 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     await page.keyboard.press('z');
     await dragOnPitch(page, { x: 0.68, y: 0.16 });
     await expect(viewport).toHaveAttribute('data-element-count', '2');
+    await showProperties();
     await expect(page.getByTestId('set-zone-default')).toBeVisible();
     await expect(page.getByTestId('set-zone-default')).toContainText(/Ustaw jako domyślne|Set as default|Fijar como predeterminado/i);
 
@@ -266,7 +275,8 @@ test.describe('Tactical Board — Guest Golden Path', () => {
   });
 
   test('topbar settings shortcut opens preferences directly', async ({ page }) => {
-    await page.locator('button[title="Ustawienia"], button[title="Settings"], button[title="Ajustes"]').click();
+    await page.getByTestId('rail-more').click();
+    await page.getByTestId('more-settings').click();
     await expect(page.locator('[data-tour="settings-modal"]')).toBeVisible();
     await expect(page.getByText(/Preferencje|Preferences|Preferencias/i).first()).toBeVisible();
   });

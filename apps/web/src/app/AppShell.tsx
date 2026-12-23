@@ -5,11 +5,11 @@
  */
 
 import { selectPitchBoard } from './board/selectPitchBoard';
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal } from '@tmc/ui';
 import { DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS } from '@tmc/core';
-import type { BoardElement, PitchBoardPreset, Team } from '@tmc/core';
+import type { BoardElement, ExerciseDetails, PitchBoardPreset, Team } from '@tmc/core';
 import { type ProjectFolder } from '../lib/supabase';
 import { supabase } from '../lib/supabase';
 import {
@@ -33,6 +33,9 @@ import { startBoardSession, track, EVENTS } from '../lib/analytics';
 import { useBillingController, useProjectsController, useSettingsController, usePaymentReturn, useOrganization } from '../hooks';
 import { createOrganization as createOrganizationApi } from '../lib/organizations';
 import { BoardPage } from './board/BoardPage';
+import { initialWorkPanel, isWorkbench, useWorkbench } from './workbench/workbench';
+import { WorkRail, type RailItem } from './workbench/WorkRail';
+import { ExercisePanel, PlanPanel } from './workbench/CoachingPanels';
 import { ExerciseWorkspace, SessionWorkspace } from './coaching/CoachingWorkspace';
 import { ModalOrchestrator } from './orchestrators/ModalOrchestrator';
 import { getFormationIds } from '@tmc/presets';
@@ -43,6 +46,9 @@ type PendingUpgrade = {
   plan: 'pro' | 'team';
   cycle: 'monthly' | 'yearly';
 };
+
+/** The menu beside the page of an exercise or a session plan. */
+const PAGE_ITEMS = ['library', 'board', 'exercise', 'plan'] as const;
 
 type LineupEditSession = {
   slot: number;
@@ -95,6 +101,9 @@ function GoogleAuthStatus({ title, description }: { title: string; description: 
   );
 }
 
+/** The board has its menu at the side, so an exercise fits next to it. */
+const isBesideBoard = () => isWorkbench() && !useUIStore.getState().focusMode;
+
 /** Global app shell - orchestrates auth, billing, projects, settings */
 export function AppShell() {
   const navigate = useNavigate();
@@ -115,7 +124,13 @@ export function AppShell() {
   const [folderOptionsModalOpen, setFolderOptionsModalOpen] = useState(false);
   const [editingFolder, setEditingFolder] = useState<ProjectFolder | null>(null);
   const [clubWelcomeModalOpen, setClubWelcomeModalOpen] = useState(false);
-  const [boardEditorOverride, setBoardEditorOverride] = useState(false);
+  // An exercise is drawn on the board. In the workbench its description stands beside it,
+  // elsewhere it opens on its own page first.
+  const [boardEditorOverride, setBoardEditorOverride] = useState(isBesideBoard);
+  const isWorkbenchScreen = useWorkbench();
+  const isFocusMode = useUIStore((s) => s.focusMode);
+  const workPanel = useUIStore((s) => s.workPanel);
+  const setWorkPanel = useUIStore((s) => s.setWorkPanel);
   const [lineupEditSession, setLineupEditSession] = useState<LineupEditSession | null>(null);
 
   // Auth store
@@ -244,9 +259,18 @@ export function AppShell() {
 
   const [blockedImport, setBlockedImport] = useState<ProjectImport | null>(null);
   const openImportedBoard = useCallback(() => setBoardEditorOverride(true), []);
+  /** After a project is opened: the tools come back where the library was. */
+  const leaveLibrary = useCallback(() => {
+    setProjectsDrawerOpen(false);
+    if (useUIStore.getState().workPanel === 'library') setWorkPanel(initialWorkPanel());
+  }, [setWorkPanel]);
+  const closeLibrary = useCallback(() => {
+    setProjectsDrawerOpen(false);
+    if (useUIStore.getState().workPanel === 'library') setWorkPanel(null);
+  }, [setWorkPanel]);
   const projectsController = useProjectsController({
     onDrillBoardReady: openImportedBoard,
-    isDrawerOpen: projectsDrawerOpen,
+    isDrawerOpen: projectsDrawerOpen || (isWorkbenchScreen && !isFocusMode && workPanel === 'library'),
     onOpenLimitModal: (type, current, max, content) => {
       if (content || type === 'guest-project') setBlockedImport(content ?? null);
       track(EVENTS.LIMIT_HIT, { type, current, max });
@@ -255,7 +279,7 @@ export function AppShell() {
       setLimitCountMax(max);
       setLimitReachedModalOpen(true);
     },
-    onCloseDrawer: () => setProjectsDrawerOpen(false),
+    onCloseDrawer: leaveLibrary,
   });
 
   const settingsController = useSettingsController({
@@ -342,18 +366,23 @@ export function AppShell() {
   }, []);
 
   // Projects drawer handlers
+  const isBoardShown = document.projectType !== 'session' && (document.projectType !== 'exercise' || boardEditorOverride);
   const handleOpenProjectsDrawer = useCallback(() => {
-    setProjectsDrawerOpen(true);
-  }, []);
+    if (isBoardShown && isBesideBoard()) setWorkPanel('library');
+    else setProjectsDrawerOpen(true);
+  }, [isBoardShown, setWorkPanel]);
+  useEffect(() => {
+    if (document.projectType === 'exercise' && isBesideBoard()) setWorkPanel('exercise');
+  }, [document.createdAt, document.projectType, setWorkPanel]);
 
   const selectProject = projectsController.selectProject;
   const createProject = projectsController.createProject;
   const handleSelectProject = useCallback(async (id: string) => {
-    setBoardEditorOverride(false);
+    setBoardEditorOverride(isBesideBoard());
     await selectProject(id);
   }, [selectProject]);
   const handleCreateProject = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string) => {
-    setBoardEditorOverride(false);
+    setBoardEditorOverride(isBesideBoard());
     await createProject(type, sourceGraphicProjectId);
   }, [createProject]);
   // "Open in TMC Studio" on Rondopedia / Throwinpedia: /import/drill/:code and /import/plan/:id.
@@ -430,7 +459,7 @@ export function AppShell() {
   useEffect(() => {
     if (!takeOnce(startedContentSeed, pendingContentSeed)) return;
     setPendingContentSeed(null);
-    setBoardEditorOverride(false);
+    setBoardEditorOverride(isBesideBoard());
     // Run like a click handler, outside this effect flush: creating the document synchronously
     // inside a passive effect cascades store updates into the library drawer (React #185).
     window.setTimeout(() => { void createProject(pendingContentSeed.seed.type, undefined, pendingContentSeed); }, 0);
@@ -545,6 +574,33 @@ export function AppShell() {
     else await handleCreateProject('graphic');
   };
 
+  /** The menu beside a page of an exercise or a session plan leads back to the board and its panels. */
+  const handleRailPick = async (item: RailItem) => {
+    if (item === 'library') return setProjectsDrawerOpen(true);
+    if (item === (document.projectType === 'session' ? 'plan' : 'exercise')) return;
+    if (document.projectType === 'exercise') setBoardEditorOverride(true);
+    else await handleOpenDrawingBoard();
+    if (item === 'board') return;
+    useUIStore.getState().setFocusMode(false);
+    setWorkPanel(item);
+  };
+  const withRail = (active: RailItem, page: ReactNode) => (
+    <div className="flex h-dvh print:block print:h-auto">
+      {isWorkbenchScreen && (
+        <WorkRail items={PAGE_ITEMS} active={active} onPick={(item) => void handleRailPick(item)}
+          onOpenSettings={() => {
+            setSettingsInitialTab('preferences');
+            setSettingsModalOpen(true);
+          }}
+          onNavigate={(path) => navigate(path)} version={appPkg.version} />
+      )}
+      <div className={`min-w-0 flex-1 ${isWorkbenchScreen ? 'work-page' : ''}`}>{page}</div>
+    </div>
+  );
+  const handleUpdateExercise = (exerciseDetails: ExerciseDetails, description?: string) => {
+    void projectsController.updateCurrentProjectMetadata({ exerciseDetails, description });
+  };
+
   /** Settings show the saved team, so an edit starts from it and never from a board that has other players. */
   const editSavedSquad = (edit: (board: ReturnType<typeof useBoardStore.getState>) => void) => {
     const board = useBoardStore.getState();
@@ -605,7 +661,7 @@ export function AppShell() {
 
   return (
     <>
-      {(document.projectType ?? 'graphic') === 'exercise' && !boardEditorOverride ? (
+      {document.projectType === 'exercise' && !boardEditorOverride ? withRail('exercise',
         <ExerciseWorkspace
           skipAutoGuide={importedDrill}
           project={activeProject}
@@ -626,15 +682,13 @@ export function AppShell() {
           }}
           onRename={handleRenameProject}
           userInitials={workspaceUserInitials}
-          onUpdate={(exerciseDetails, description) => {
-            void projectsController.updateCurrentProjectMetadata({ exerciseDetails, description });
-          }}
+          onUpdate={handleUpdateExercise}
           onAttachGraphic={(projectId) => {
             void projectsController.attachGraphicToExercise(projectId);
           }}
           onEditBoard={() => setBoardEditorOverride(true)}
         />
-      ) : document.projectType === 'session' && !boardEditorOverride ? (
+      ) : document.projectType === 'session' ? withRail('plan',
         <SessionWorkspace
           project={activeProject}
           projects={projectItems}
@@ -664,7 +718,7 @@ export function AppShell() {
       <>
         <BoardPage
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
-        onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
+        onCloseProjectsDrawer={closeLibrary}
         onOpenAuthModal={() => setAuthModalOpen(true)}
         tutorialModalOpen={authModalOpen || limitReachedModalOpen}
         startedFromContentImport={startedFromContentImport || importedDrill}
@@ -684,6 +738,25 @@ export function AppShell() {
         onRenameProject={handleRenameProject}
         onNewAnimation={() => void projectsController.createAnimation()}
         onEditLineupPreset={handleEditLineupPreset}
+        coachingPanels={{
+          exercise: (
+            <ExercisePanel project={activeProject} projects={projectItems} onUpdate={handleUpdateExercise}
+              onOpen={(id) => void handleSelectProject(id)} onOpenPage={() => setBoardEditorOverride(false)}
+              isSignedIn={authIsAuthenticated} onSignIn={() => setAuthModalOpen(true)}
+              onCreate={() => void (async () => {
+                // The exercise copies the saved drawing, so it has to be in the library first.
+                const saved = await useBoardStore.getState().saveToCloud();
+                const id = useBoardStore.getState().cloudProjectId;
+                if (saved && id) await handleCreateProject('exercise', id);
+                else showToast(t('projectToast.saveCloudFailed'));
+              })()} />
+          ),
+          plan: (
+            <PlanPanel projects={projectItems} onOpen={(id) => void handleSelectProject(id)}
+              onCreate={() => void handleCreateProject('session')}
+              isSignedIn={authIsAuthenticated} onSignIn={() => setAuthModalOpen(true)} />
+          ),
+        }}
         lineupEdit={lineupEditSession ? {
           name: lineupEditSession.name,
           onSave: () => {
@@ -729,7 +802,7 @@ export function AppShell() {
         appVersion={appPkg.version}
         onNavigateFooter={(path: string) => navigate(path)}
       />
-        {document.projectType === 'exercise' && boardEditorOverride && (
+        {document.projectType === 'exercise' && boardEditorOverride && !isWorkbenchScreen && (
           <button
             type="button"
             onClick={() => setBoardEditorOverride(false)}
@@ -818,14 +891,14 @@ export function AppShell() {
         onReplaceGuestBoard={!authIsAuthenticated && blockedImport?.seed.type === 'exercise' ? () => {
           setLimitReachedModalOpen(false);
           setBlockedImport(null);
-          setBoardEditorOverride(false);
+          setBoardEditorOverride(isBesideBoard());
           void createProject('exercise', undefined, { ...blockedImport, replaceGuestBoard: true });
         } : undefined}
         onOpenPricingModal={() => billingController.openPricingModal()}
 
         // Projects Drawer
         projectsDrawerOpen={projectsDrawerOpen}
-        onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
+        onCloseProjectsDrawer={closeLibrary}
         projectItems={projectItems}
         projectsFolders={projectsController.folders.map(f => ({
           id: f.id,

@@ -4,7 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 const OPTION_1 = /^(⌥|Alt\+)1$/;
 
 async function openSettings(page: Page, tab: RegExp) {
-  await page.locator('button[title="Ustawienia"], button[title="Settings"], button[title="Ajustes"]').click();
+  await page.getByTestId('rail-more').click();
+  await page.getByTestId('more-settings').click();
   const dialog = page.locator('[data-tour="settings-modal"]');
   await expect(dialog).toBeVisible();
   await dialog.getByRole('navigation').getByRole('button', { name: tab, exact: true }).click();
@@ -228,20 +229,17 @@ test.describe('Settings persistence', () => {
     await expect(viewport).toHaveAttribute('data-element-count', '2');
     await closeSettings(page);
 
-    await page.getByRole('button', { name: /Pokaż ławkę składu|Show squad bench/i }).click();
-    await page.getByTestId('squad-lineup-select').selectOption('0');
-    await expect(page.getByTestId('squad-lineup-select')).toHaveValue('0');
-    await page.getByTestId('squad-lineup-edit').click();
-    await expect(page.getByTestId('squad-lineup-actions')).toContainText('Low block');
-    await page.getByTestId('squad-lineup-actions').getByRole('button', { name: /Edytuj na boisku|Edit on pitch|Editar en el campo/i }).click();
+    // The same lineup is in the squad panel beside the pitch.
+    await page.getByTestId('rail-squad').click();
+    const lineups = page.getByTestId('squad-lineups');
+    await expect(lineups).toContainText('Low block');
+    await expect(lineups.locator('kbd')).toHaveText(OPTION_1);
+    await lineups.getByTestId('lineup-edit').click();
     await expect(editBar).toContainText('Low block');
     await editBar.getByRole('button', { name: /Zapisz zmiany|Save changes|Guardar cambios/i }).click();
     await expect(editBar).toBeHidden();
     await expect(page.locator('[data-tour="settings-modal"]')).toBeHidden();
-    await page.getByTestId('squad-team-switcher').getByRole('button').first().click();
-    await expect(page.getByTestId('squad-team-menu')).toContainText('Low block');
-    await expect(page.getByTestId('squad-team-menu').locator('kbd')).toHaveText(OPTION_1);
-    await page.getByTestId('squad-team-menu').getByRole('button', { name: /Low block/i }).click();
+    await lineups.getByTestId('lineup-apply').click();
   });
 
   test('plus and minus resize selected equipment on the board', async ({ page }) => {
@@ -301,7 +299,7 @@ test.describe('Settings persistence', () => {
     await billingCta.click();
     await expect(page.getByRole('heading', { name: /Current Plan|Aktualny plan|Plan actual/i })).toBeVisible();
 
-    await page.getByRole('navigation').getByRole('button', { name: /Pomoc|Help|Ayuda/i, exact: true }).click();
+    await page.locator('[data-tour="settings-modal"]').getByRole('navigation').getByRole('button', { name: /Pomoc|Help|Ayuda/i, exact: true }).click();
     await page.getByRole('button', { name: /Troubleshooting|Rozwiązywanie problemów|Solución de problemas/i }).click();
     await page.getByRole('button', { name: /My project didn't save|Projekt się nie zapisał|Mi proyecto no se guardó/i }).click();
     await page.getByRole('button', { name: /Manual save|Zapisz ręcznie|Guardado manual/i }).click();

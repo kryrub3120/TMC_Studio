@@ -21,11 +21,13 @@ test('a long exercise with Polish text exports to a multi-page PDF', async ({ pa
   });
   await openBoard(page);
 
-  await page.getByRole('button', { name: 'Otwórz projekty' }).click();
+  await page.getByTestId('rail-library').click();
   await expect(page.locator('[data-tour="projects-panel"]')).toBeVisible();
   await page.getByTestId('library-type-exercise').click();
   await page.getByTestId('create-exercise-project').click();
   await expect(page.getByTestId('exercise-workspace')).toBeVisible();
+  // A new exercise opens beside the pitch; the PDF is made from its full page.
+  await page.getByTestId('exercise-page').click();
 
   const name = page.getByLabel('Nazwa ćwiczenia').first();
   await name.fill('Łódź — gra pozycyjna');

@@ -314,7 +314,7 @@ const QuickActionsPanel: React.FC<{ onAction?: (action: string) => void }> = ({ 
 };
 
 /** Props Tab Content */
-const PropsTab: React.FC<{
+export const PropsTab: React.FC<{
   selectedCount: number;
   selectedElement?: InspectorElement;
   onUpdateElement?: (updates: { number?: number; label?: string; showLabel?: boolean; fontSize?: number; textColor?: string; opacity?: number; isGoalkeeper?: boolean; showNumber?: boolean; arrowNumber?: number; color?: string; strokeWidth?: number; borderStyle?: 'solid' | 'dashed' | 'none'; borderColor?: string; borderWidth?: number; showCorners?: boolean; startHead?: 'arrow' | 'none' | 'bar' | 'dot'; endHead?: 'arrow' | 'none' | 'bar' | 'dot' }) => void;
@@ -744,7 +744,7 @@ const PropsTab: React.FC<{
 };
 
 /** Layers Tab Content - Category visibility toggles + Groups */
-const LayersTab: React.FC<{
+export const LayersTab: React.FC<{
   layerVisibility: LayerVisibility;
   groups?: GroupData[];
   onToggle?: (layer: LayerType) => void;
@@ -886,7 +886,7 @@ const LayersTab: React.FC<{
 };
 
 /** Objects Tab Content - Searchable element list */
-const ObjectsTab: React.FC<{
+export const ObjectsTab: React.FC<{
   elements: ElementInList[];
   selectedElement?: InspectorElement;
   layerVisibility: LayerVisibility;

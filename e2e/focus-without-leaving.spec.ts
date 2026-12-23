@@ -143,8 +143,8 @@ test('one drawing without steps opens in 2.5D and goes back to 2D', async ({ pag
   const show = page.getByTestId('show');
   // It leans over once and stays, ready to be saved.
   await expect(show).toHaveAttribute('data-state', 'ended', { timeout: 15_000 });
-  await expect(page.getByTestId('view-tilted')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('view-flat').click();
+  await expect(show.getByTestId('view-tilted')).toHaveAttribute('aria-pressed', 'true');
+  await show.getByTestId('view-flat').click();
   await expect(show).toHaveCount(0);
   await expect(page.getByTestId('view-flat')).toHaveAttribute('aria-pressed', 'true');
 });
