@@ -1,3 +1,5 @@
+import { acceptInvitation, captureInvitation } from "./invitation";
+import { TEAM_COPY } from "./teamCopy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
@@ -235,6 +237,8 @@ export function CloudGate({ lang, children }: CloudGateProps) {
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<unknown>(null);
   const [security, setSecurity] = useState(false);
+  const [badInvitation, setBadInvitation] = useState(false);
+  useEffect(() => captureInvitation(), []);
   const recoveryRef = useRef(false);
   const clientRef = useRef<SupabaseClient | null>(null);
   const sessionRef = useRef<CloudSession | null>(null);
@@ -303,7 +307,12 @@ export function CloudGate({ lang, children }: CloudGateProps) {
         setSession(null);
         setPhase("checking");
       }
-      void createCloudSession(instance, authSession)
+      void acceptInvitation(instance)
+        .catch(() => "none" as const)
+        .then((invitation) => {
+          if (invitation === "invalid") setBadInvitation(true);
+          return createCloudSession(instance, authSession);
+        })
         .then((next) => {
           if (cancelled || seq !== requestId) return;
           // A refresh with unchanged access must not tear down the draft queue.
@@ -313,6 +322,7 @@ export function CloudGate({ lang, children }: CloudGateProps) {
             prior.userId === next.userId &&
             prior.email === next.email &&
             prior.owner === next.owner &&
+            prior.role === next.role &&
             prior.kinds.join() === next.kinds.join()
           ) {
             // After the code screen the check runs twice; the second must not leave a spinner.
@@ -692,6 +702,7 @@ export function CloudGate({ lang, children }: CloudGateProps) {
             <>
               <h1 className="adm-cloud-title">{copy.denied.title}</h1>
               <p className="adm-cloud-body">{copy.denied.body}</p>
+              {badInvitation && <p className="adm-cloud-body" role="alert">{TEAM_COPY[lang].invitationInvalid}</p>}
               <div className="adm-cloud-actions">
                 <button
                   type="button"
