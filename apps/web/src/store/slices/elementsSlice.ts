@@ -45,6 +45,7 @@ import {
   removeElementsByIds,
   filterElementsByIds,
   isPlayerElement,
+  type SquadPlayer,
   isArrowElement,
   isTextElement,
   isZoneElement,
@@ -57,6 +58,7 @@ import { formations, getFormationById, getAbsolutePositions } from '@tmc/presets
 import { SHARED_COLORS } from '@tmc/ui';
 import { useUIStore } from '../useUIStore';
 import { hasAutoFacing } from '../../utils/autoFacing';
+import { fillFormation } from '../../utils/squadBoard';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { applyElementDrag, runToFormation } from './elementDrag';
 import { withCurrentStepElements } from './documentSlice';
@@ -260,7 +262,8 @@ export interface ElementsSlice {
   clearAllDrawings: () => void;
   
   // Formation
-  applyFormation: (formationId: string, team: Team) => void;
+  /** `roster`: the coach's players, who take the places under their names. */
+  applyFormation: (formationId: string, team: Team, roster?: SquadPlayer[]) => void;
   
   // B5: Resize popover (players only) - preview/commit separation
   previewSetPlayersRadius: (ids: ElementId[], radius: number) => void;
@@ -1268,7 +1271,7 @@ export const createElementsSlice: StateCreator<
     get().pushHistory();
   },
   
-  applyFormation: (formationId, team) => {
+  applyFormation: (formationId, team, roster) => {
     const formation = getFormationById(formationId);
     if (!formation) return;
     
@@ -1293,7 +1296,9 @@ export const createElementsSlice: StateCreator<
       (el) => !isPlayerElement(el) || el.team !== team
     );
     
-    const newPlayers = positions.map((pos: { x: number; y: number; role: string; number: number }) => {
+    const named = fillFormation(positions, roster ?? []);
+    const newPlayers = positions.map((pos: { x: number; y: number; role: string; number: number }, index) => {
+      const squadPlayer = named[index];
       const prefs = resolvePlayerDefaults(team, document.playerDefaults ?? DEFAULT_PLAYER_DEFAULTS);
       // Formations always assign numbers from formation definition (autoNumber-independent).
       // Flag the goalkeeper so it renders in the team's distinct goalkeeperColor
@@ -1306,14 +1311,15 @@ export const createElementsSlice: StateCreator<
         orientation: facing % 360,
         position: { x: pos.x, y: pos.y },
         team,
-        number: pos.number,
+        number: squadPlayer?.number ?? pos.number,
+        label: squadPlayer?.name,
         shape: prefs.shape,
         color: prefs.color,
         radius: prefs.radius,
         fontSize: prefs.fontSize,
         textColor: prefs.textColor,
         opacity: prefs.opacity,
-        showLabel: prefs.showLabel,
+        showLabel: squadPlayer ? true : prefs.showLabel,
         isGoalkeeper,
       }), directionSet: false };
     });
