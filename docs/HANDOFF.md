@@ -3,7 +3,7 @@
 Na hasło **„przejmuj koordynację”** przeczytaj ten plik w całości. Repo ma wystarczyć: nowe konto nie widzi
 czatu projektu, plików projektu ani prywatnych makiet poprzedniego konta.
 
-_Stan na 2026-12-23 03:15 (UTC+0). Aktualizuj po każdym większym scaleniu._
+_Stan na 2026-12-23 03:20 (UTC+0). Aktualizuj po każdym większym scaleniu._
 
 ## 1. Co czytać, po kolei
 
@@ -28,6 +28,8 @@ Potem odpisz Krystianowi po polsku, krótko: co do scalenia, co w toku, czego po
 | #345 | Biblioteka jako pasek pod boiskiem |
 | #346 | Dymki skrótów, pasek skrótów, nowa Pomoc |
 | #350 | Droga do Pro w pasku pod animacją |
+| #351 | Udostępnianie animacji na X (pasek z filmem i opisem) |
+| #352 | TMC Admin: logowanie Google i hasłem, kod z telefonu, dziennik zmian (etap 1) |
 | #349 | **PRÓBA, nie scalać.** Wszystko razem, do podglądu. **Aktualna kolejność scalania jest w jego opisie lub w wątku integracji.** |
 
 W `main` są już #338 (0.22.0), #339 (zasady), #347 (eksport, druk, 2,5D, telefon) i #348 (cennik, okna zakupu).
@@ -43,6 +45,8 @@ W `main` są już #338 (0.22.0), #339 (zasady), #347 (eksport, druk, 2,5D, telef
 ## 4. Czeka na Krystiana
 
 - Review i scalenie pasków edytora po sprawdzeniu podglądu.
+- Repo: po wszystkich zmianach Krystian ustawi je jako **prywatne**. Do tego czasu jest publiczne, więc nie wpisujemy
+  sekretów ani danych użytkowników.
 - Testy na fizycznym iPadzie (#250) i własna lista testów widoku A.
 - Lista „tylko Krystian”: `docs/agents/COORDINATOR.md` §7. Start sprzedaży: `TASKS.md`, „Blokuje start sprzedaży”.
 
