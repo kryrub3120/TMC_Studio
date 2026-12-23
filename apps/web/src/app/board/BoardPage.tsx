@@ -341,6 +341,8 @@ export function BoardPage(props: BoardPageProps) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusMode]);
   const selectPanel = (next: BoardPanel) => {
+    // One wide panel at a time: opening a left one closes the account panel.
+    if (next !== panel) onCloseSettingsModal();
     if (next === 'library') {
       onOpenProjectsDrawer('all');
       return;

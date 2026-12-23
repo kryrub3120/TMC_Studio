@@ -390,6 +390,14 @@ test.describe('Settings persistence', () => {
     await expect(panel).toBeHidden();
   });
 
+  test('opening a left panel closes the account panel', async ({ page }) => {
+    await page.getByTestId('topbar-user-button').click();
+    const panel = page.locator('[data-tour="settings-modal"]');
+    await expect(panel).toBeVisible();
+    await page.getByTestId('rail-squad').click();
+    await expect(panel).toBeHidden();
+  });
+
   test('pitch shortcut opens the pitch, not the profile', async ({ page }) => {
     await openSettings(page, 'pitch');
     await expect(page.getByTestId('settings-view-pitch').locator('[data-pitch-theme="indoor"]')).toBeVisible();
