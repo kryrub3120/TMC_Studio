@@ -1385,6 +1385,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Command Palette Trigger */}
         <button
           data-tour="shortcuts"
+          title={`${cmdKey}+K`}
+          aria-label={`${cmdKey}+K`}
           onClick={onOpenPalette}
           className="
             hidden md:flex [@media(pointer:coarse)]:hidden items-center gap-2 px-2 py-1.5 rounded-md

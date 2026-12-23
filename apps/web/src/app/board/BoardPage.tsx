@@ -350,16 +350,24 @@ export function BoardPage(props: BoardPageProps) {
     onSelectBoard: handleSelectBoard,
     activeBoardId,
   };
+  // Keep the pitch usable beside a wide panel. The inspector handle swaps panels.
+  const compactInspector = rail && panel !== null && !layers && !hasCoarsePointer();
   const inspector = (
     <RightInspector
       embedded={layers}
-      isOpen={layers || state.inspectorOpen}
+      isOpen={layers || (!compactInspector && state.inspectorOpen)}
       width={state.inspectorWidth}
       onWidthChange={state.setInspectorWidth}
       activeTab={layers ? 'layers' : state.inspectorActiveTab}
       onActiveTabChange={state.setInspectorActiveTab}
       onToggle={() => {
         if (layers) { setPanel(null); return; }
+        if (compactInspector) {
+          setPanel(null);
+          state.setInspectorOpen(true);
+          state.setInspectorActiveTab('props');
+          return;
+        }
         // Mutex: close CheatSheet when Inspector opens
         if (!state.inspectorOpen && state.cheatSheetVisible) {
           state.setCheatSheetVisible(false);

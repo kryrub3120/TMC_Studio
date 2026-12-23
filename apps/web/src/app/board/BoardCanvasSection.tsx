@@ -263,10 +263,13 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   }, [containerSize.width]);
 
   // ─── Fit-zoom computation ────────────────────────────────────────────
+  // The Focus controls are overlaid on the stage. Leave room for both rows at fit zoom.
+  const desktopFocus = focusMode && !!props.switchInHeader && !hasCoarsePointer();
+  const focusInset = desktopFocus && containerSize.height >= 480 ? 108 : 0;
   const fitZoom = containerSize.width > MIN_CONTAINER_SIZE && containerSize.height > MIN_CONTAINER_SIZE
     ? Math.min(
         (containerSize.width - containerPadding) / canvasWidth,
-        (containerSize.height - containerPadding) / canvasHeight,
+        (containerSize.height - containerPadding - focusInset) / canvasHeight,
         MAX_FIT_UPSCALE,
       )
     : 1;
@@ -911,7 +914,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
               pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
           )}
-          {QUICK_ANIMATION_ENABLED && focusBars && <MotionBar center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />}
+          {QUICK_ANIMATION_ENABLED && focusBars && <MotionBar stepArrows={desktopFocus} center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />}
           <div data-testid="focus-zoom" className="coach-pill coach-group coach-zoom">
             <button type="button" aria-label={t('zoom.outAria')} disabled={zoom <= ZOOM_MIN}
               onClick={() => changeFocusZoom(-ZOOM_STEP)}>−</button>

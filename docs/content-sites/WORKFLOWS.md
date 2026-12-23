@@ -171,6 +171,10 @@ i `e2e/landing-demo.spec.ts` (S2).
   Każdy z obu formularzy umożliwia pobranie PDF. Ćwiczenie pokazuje aktualny diagram,
   a konspekt zawiera kopie diagramów z momentu dodania do planu.
   Zwinięta ławka jest na dole lewego menu. Rozwinięta pojawia się nad krokami.
+  Na laptopie przełącznik 2D i 2,5D jest u góry również w Focusie i podczas pokazu.
+  „Z góry” zmienia perspektywę pokazu, a „2D” i Escape wracają do edycji tego samego kroku.
+  Skróty tablicy są wyłączone w pokazie. Przy otwartym lewym panelu przycisk właściwości
+  po prawej zastępuje panel, żeby boisko pozostało czytelne.
   W Focusie trener wraca do menu przyciskiem w prawym górnym rogu lub klawiszem F.
   Przeglądarka zapamiętuje tryb w ustawieniach interfejsu. Tryb nie jest częścią diagramu.
 - **Ćwiczenie → TMC Studio**: przycisk prowadzi na `https://tmcstudio.app/import/drill/<KOD>?lang=..&utm_source=<domena>`.

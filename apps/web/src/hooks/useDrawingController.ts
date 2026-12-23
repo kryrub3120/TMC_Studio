@@ -10,7 +10,7 @@
  * Extracts ~50-120 lines from App.tsx
  */
 
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import type { Position } from '@tmc/core';
 import { useBoardStore } from '../store';
 import { useUIStore, type ActiveTool } from '../store/useUIStore';
@@ -192,6 +192,18 @@ export function useDrawingController(): DrawingController {
 
     return false;
   }, [finishArrowDrawing, finishZoneDrawing, finishFreehandDrawing, clearActiveTool]);
+
+  // A drag can end on a side panel, outside Konva. Commit its last on-board
+  // position once. Normal stage mouseup already clears drawingStart synchronously.
+  useEffect(() => {
+    const finishOutside = (event: MouseEvent) => {
+      if (event.button !== 0 || !useBoardStore.getState().drawingStart) return;
+      if (useUIStore.getState().isPlaying || (event.target instanceof Element && event.target.closest('.konvajs-content'))) return;
+      handleDrawingMouseUp();
+    };
+    window.addEventListener('mouseup', finishOutside, true);
+    return () => window.removeEventListener('mouseup', finishOutside, true);
+  }, [handleDrawingMouseUp]);
 
   const finishPolygon = useCallback(() => {
     if (activeTool !== 'zone-polygon') return;
