@@ -8,9 +8,10 @@ import type { ArrowType, EquipmentType, EquipmentVariant, ZoneShape, Team, Pitch
 import { DEFAULT_TEAM_SETTINGS, PITCH_BOARDS } from '@tmc/core';
 import { useTranslation } from './i18n.js';
 import { LanguageSwitcher } from './LanguageSwitcher.js';
+import { Avatar } from './Avatar.js';
 
 export type PlanType = 'guest' | 'free' | 'pro';
-export type ExportFormat = 'png' | 'png-all' | 'jpg' | 'pdf' | 'gif' | 'svg';
+export type ExportFormat = 'video' | 'png' | 'png-all' | 'jpg' | 'pdf' | 'gif' | 'svg';
 
 export interface TopBarProps {
   rail?: boolean;
@@ -36,6 +37,8 @@ export interface TopBarProps {
   onToggleTheme: () => void;
   onOpenPalette: () => void;
   onOpenHelp: () => void;
+  onToggleShortcuts?: () => void;
+  shortcutsOpen?: boolean;
   /** Select an arrow drawing tool from top bar dropdown */
   onSelectArrowTool?: (type: ArrowType) => void;
   /** Select a zone drawing tool from top bar dropdown */
@@ -60,18 +63,14 @@ export interface TopBarProps {
   onRename?: (newName: string) => void;
   /** Toggle inspector (responsive) */
   onToggleInspector?: () => void;
-  /** Account menu callbacks */
+  /** Opens or closes the account and settings panel. */
   onOpenAccount?: () => void;
-  onUpgrade?: () => void;
-  onLogout?: () => void;
-  onOpenSettings?: () => void;
-  onOpenSquadSettingsFromAccount?: () => void;
-  /** DEV-ONLY: quickly switch the mock test session's plan, or end it.
-   *  Only pass this in when import.meta.env.DEV is true. Safe to remove
-   *  later along with the matching block in useAuthStore. */
-  onDevLogin?: (tier: 'guest' | 'free' | 'pro' | 'team') => void;
-  /** DEV-ONLY: see onDevLogin / useAuthStore.devClearData */
-  onClearDevData?: () => void;
+  /** Guest only: the plain "Sign in" button. */
+  onSignIn?: () => void;
+  /** Profile photo shown on the avatar button. */
+  avatarUrl?: string;
+  /** Whether the account and settings panel is open. */
+  accountOpen?: boolean;
   /** Optional element before the logo, e.g. a link back to the content site the coach came from. */
   leading?: React.ReactNode;
   viewSwitch?: React.ReactNode;
@@ -105,15 +104,6 @@ const ExportIcon: React.FC<{ className?: string }> = ({ className }) => (
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
     <polyline points="7 10 12 15 17 10" />
     <line x1="12" y1="15" x2="12" y2="3" />
-  </svg>
-);
-
-/** Help/Question icon */
-const HelpIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="12" cy="12" r="10" />
-    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-    <line x1="12" y1="17" x2="12.01" y2="17" />
   </svg>
 );
 
@@ -355,11 +345,13 @@ const PitchBoardIcon: React.FC<{ className?: string }> = ({ className }) => (
 const ToolMenuButton: React.FC<{
   dataTour?: string;
   title: string;
+  /** Shortcut ids shown in the tooltip. */
+  keys?: string;
   icon: React.ReactNode;
   label: string;
   isOpen: boolean;
   onClick: () => void;
-}> = ({ dataTour, title, icon, label, isOpen, onClick }) => (
+}> = ({ dataTour, title, keys, icon, label, isOpen, onClick }) => (
   <button
     data-tour={dataTour}
     onClick={onClick}
@@ -368,7 +360,9 @@ const ToolMenuButton: React.FC<{
       [@media(pointer:coarse)]:min-h-11
       ${isOpen ? 'border-accent/80 bg-accent/10 text-text shadow-[0_0_0_1px_rgba(46,230,166,.25)]' : 'border-border bg-surface2 text-muted hover:border-accent/50 hover:text-text'}
     `}
-    title={title}
+    aria-label={title}
+    data-tip={keys ? undefined : title}
+    data-tip-keys={keys}
   >
     {icon}
     <span className="hidden 2xl:inline">{label}</span>
@@ -496,6 +490,7 @@ const PlayersMenu: React.FC<{
       <ToolMenuButton
         dataTour="players"
         title={t('topbar.addPlayers')}
+        keys="add-home-player add-away-player add-team3-player add-team4-player"
         icon={<PlayersIcon className="h-4 w-4" />}
         label={t('topbar.players')}
         isOpen={isOpen}
@@ -591,6 +586,7 @@ const PitchMenu: React.FC<{
       <ToolMenuButton
         dataTour="pitch"
         title={t('topbar.pitchTitle')}
+        keys="toggle-orientation print-mode toggle-grid"
         icon={<PitchBoardIcon className="h-4 w-4" />}
         label={t('topbar.pitch')}
         isOpen={isOpen}
@@ -644,6 +640,7 @@ const ArrowsMenu: React.FC<{
       <ToolMenuButton
         dataTour="arrows"
         title={t('topbar.showArrows')}
+        keys="add-pass-arrow add-run-arrow add-shoot-arrow add-dribble-arrow"
         icon={<ArrowsIcon className="h-4 w-4" />}
         label={t('topbar.arrows')}
         isOpen={isOpen}
@@ -694,6 +691,7 @@ const ZonesMenu: React.FC<{
       <ToolMenuButton
         dataTour="zones"
         title={t('topbar.showZones')}
+        keys="add-zone add-ellipse-zone add-polygon-zone"
         icon={<ZonesIcon className="h-4 w-4" />}
         label={t('topbar.zones')}
         isOpen={isOpen}
@@ -784,6 +782,7 @@ const EquipmentMenu: React.FC<{
       <ToolMenuButton
         data-tour="equipment"
         title={t('topbar.showEquipment')}
+        keys="add-goal add-mannequin add-cone add-ladder add-hoop add-hurdle add-ball"
         icon={<EquipmentIcon className="h-4 w-4" />}
         label={t('topbar.equipment')}
         isOpen={isOpen}
@@ -830,6 +829,7 @@ const ExportMenu: React.FC<{
     /** Works on every plan, but only after signing in. */
     account?: boolean;
   }> = [
+    { format: 'video', labelKey: 'showSheet.menu', shortcut: '' },
     { format: 'png', labelKey: 'topbar.exportPngCurrent', shortcut: '⌘E' },
     { format: 'png-all', labelKey: 'topbar.exportPngAll', shortcut: '⇧⌘E' },
     { format: 'jpg', labelKey: 'topbar.exportJpgCurrent', shortcut: '' },
@@ -843,6 +843,7 @@ const ExportMenu: React.FC<{
       <ToolMenuButton
         dataTour="export"
         title={t('topbar.exportBoard')}
+        keys="export-png export-all-steps export-pdf export-gif"
         icon={<ExportIcon className="h-4 w-4" />}
         label={t('topbar.export')}
         isOpen={isOpen}
@@ -958,7 +959,8 @@ const IconButton: React.FC<{
   <button
     data-tour={dataTour}
     onClick={onClick}
-    title={title}
+    aria-label={title}
+    data-tip={title}
     className={`
       p-2 rounded-md transition-all duration-fast
       [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11
@@ -970,192 +972,59 @@ const IconButton: React.FC<{
   </button>
 );
 
-/** Account Menu Component */
-const AccountMenu: React.FC<{
+/**
+ * The one way into account and settings: the avatar opens the side panel.
+ * A guest also keeps a plain "Sign in" button next to it.
+ */
+const AccountButton: React.FC<{
   initials: string;
+  avatarUrl?: string;
   plan: PlanType;
+  open: boolean;
   onOpenAccount?: () => void;
-  onUpgrade?: () => void;
-  onLogout?: () => void;
-  onOpenSettings?: () => void;
-  onOpenSquadSettings?: () => void;
-  onDevLogin?: (tier: 'guest' | 'free' | 'pro' | 'team') => void;
-  /** DEV-ONLY: see onDevLogin / useAuthStore.devClearData */
-  onClearDevData?: () => void;
-}> = ({ initials, plan, onOpenAccount, onUpgrade, onLogout, onOpenSettings, onOpenSquadSettings, onDevLogin, onClearDevData }) => {
-  const [isOpen, setIsOpen] = React.useState(false);
+  onSignIn?: () => void;
+}> = ({ initials, avatarUrl, plan, open, onOpenAccount, onSignIn }) => {
   const { t } = useTranslation();
-
-  // A2: Gość widzi tylko "Sign In", bez dropdownu z Wyloguj
-  if (plan === 'guest') {
-    return (
-      <button
-        onClick={onOpenAccount}
-        className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11"
-        title={t('topbar.signIn')}
-        aria-label={t('topbar.signIn')}
-      >
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-        </svg>
-        <span className="hidden sm:inline">{t('topbar.signIn')}</span>
-      </button>
-    );
-  }
-
   return (
-    <div className="relative">
-      {/* Avatar Button */}
+    <>
+      {plan === 'guest' && (
+        <button
+          onClick={onSignIn}
+          className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11"
+          title={t('topbar.signIn')}
+          aria-label={t('topbar.signIn')}
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span className="hidden sm:inline">{t('topbar.signIn')}</span>
+        </button>
+      )}
       <button
         data-tour="premium"
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 p-1 rounded-md hover:bg-surface2 transition-colors [@media(pointer:coarse)]:min-h-11"
-        title={t('topbar.account')}
+        data-testid="topbar-user-button"
+        onClick={onOpenAccount}
+        aria-expanded={open}
+        aria-label={t('settingsPanel.title')}
+        title={t('settingsPanel.title')}
+        className="flex items-center gap-2 p-1 rounded-md hover:bg-surface2 transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 justify-center"
       >
-        {/* Avatar circle */}
-        <div className="w-7 h-7 rounded-full bg-accent/20 flex items-center justify-center text-accent font-medium text-xs">
-          {initials}
-        </div>
-        {/* Plan badge */}
-        <span
-          className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
-            plan === 'pro'
-              ? 'bg-accent/20 text-accent'
-              : 'bg-muted/20 text-muted'
-          }`}
-        >
-          {plan === 'pro' ? t('topbar.planPro') : t('topbar.planFree')}
-        </span>
+        {plan === 'guest' ? (
+          <SettingsIcon className="w-4 h-4 text-muted" />
+        ) : (
+          <>
+            <Avatar url={avatarUrl} initials={initials} className={`w-7 h-7 bg-accent/20 text-accent text-xs ${open ? 'ring-2 ring-accent' : ''}`} />
+            <span
+              className={`hidden sm:inline text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                plan === 'pro' ? 'bg-accent/20 text-accent' : 'bg-muted/20 text-muted'
+              }`}
+            >
+              {plan === 'pro' ? t('topbar.planPro') : t('topbar.planFree')}
+            </span>
+          </>
+        )}
       </button>
-
-      {/* Dropdown */}
-      {isOpen && (
-        <>
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => setIsOpen(false)}
-          />
-          
-          {/* Menu */}
-          <div className="absolute right-0 top-full mt-1 w-52 py-1 bg-surface border border-border rounded-lg shadow-lg z-50">
-            {/* A3: Nowa struktura menu — 6 pozycji */}
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                onOpenSettings?.();
-              }}
-              className="w-full px-3 py-2 text-left text-sm text-text hover:bg-surface2 transition-colors"
-            >
-              {t('topbar.accountEditorOptions')}
-            </button>
-            
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                onOpenAccount?.();
-              }}
-              className="w-full px-3 py-2 text-left text-sm text-text hover:bg-surface2 transition-colors"
-            >
-              {t('topbar.accountPitchSettings')}
-            </button>
-
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                onOpenSquadSettings?.();
-              }}
-              className="w-full px-3 py-2 text-left text-sm text-text hover:bg-surface2 transition-colors"
-            >
-              {t('topbar.accountSquadSettings')}
-            </button>
-
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                onOpenAccount?.();
-              }}
-              className="w-full px-3 py-2 text-left text-sm text-text hover:bg-surface2 transition-colors"
-            >
-              {t('topbar.accountYourProfile')}
-            </button>
-
-            {plan === 'free' && (
-              <>
-                <div className="h-px bg-border my-1" />
-                <button
-                  onClick={() => {
-                    setIsOpen(false);
-                    onUpgrade?.();
-                  }}
-                  className="w-full px-3 py-2 text-left text-sm text-accent font-medium hover:bg-surface2 transition-colors flex items-center gap-2"
-                >
-                  <span>⭐</span> {t('topbar.upgradePro')}
-                </button>
-              </>
-            )}
-            
-            {/* DEV-ONLY: quick plan switcher for testing */}
-            {onDevLogin && (
-              <>
-                <div className="h-px bg-border my-1" />
-                <div className="px-3 py-1 text-[10px] uppercase tracking-wide text-yellow-500 font-semibold">
-                  {t('topbar.devTestLogin')}
-                </div>
-                <div className="px-3 pb-1.5 flex gap-1.5">
-                  {([
-                    { tier: 'guest', label: t('topbar.devGuest') },
-                    { tier: 'free', label: t('topbar.devFree') },
-                    { tier: 'pro', label: t('topbar.devSolo') },
-                    { tier: 'team', label: t('topbar.devTeam') },
-                  ] as const).map(({ tier, label }) => (
-                    <button
-                      key={tier}
-                      onClick={() => {
-                        setIsOpen(false);
-                        onDevLogin(tier);
-                      }}
-                      className={`flex-1 px-1 py-1 text-[10px] leading-tight rounded border transition-colors ${
-                        (plan as string) === tier
-                          ? 'border-accent text-accent'
-                          : 'border-border text-muted hover:text-text hover:bg-surface2'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                {onClearDevData && (
-                  <div className="px-3 pb-1.5">
-                    <button
-                      onClick={() => {
-                        setIsOpen(false);
-                        onClearDevData();
-                      }}
-                      className="w-full px-1 py-1 text-[10px] leading-tight rounded border border-dashed border-red-500/50 text-red-400 hover:bg-red-500/10 transition-colors"
-                    >
-                      {t('topbar.clearDevData')}
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-
-            <div className="h-px bg-border my-1" />
-            
-            <button
-              onClick={() => {
-                setIsOpen(false);
-                onLogout?.();
-              }}
-              className="w-full px-3 py-2 text-left text-sm text-muted hover:text-text hover:bg-surface2 transition-colors"
-            >
-              {t('topbar.logOut')}
-            </button>
-          </div>
-        </>
-      )}
-    </div>
+    </>
   );
 };
 
@@ -1215,6 +1084,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleTheme,
   onOpenPalette,
   onOpenHelp,
+  onToggleShortcuts,
+  shortcutsOpen,
   onSelectArrowTool,
   onSelectZoneTool,
   onAddEquipment,
@@ -1228,20 +1099,15 @@ export const TopBar: React.FC<TopBarProps> = ({
   onRename,
   onToggleInspector,
   onOpenAccount,
-  onUpgrade,
-  onLogout,
-  onOpenSettings,
-  onOpenSquadSettingsFromAccount,
-  onDevLogin,
-  onClearDevData,
+  onSignIn,
+  avatarUrl,
+  accountOpen = false,
   leading,
   viewSwitch,
 }) => {
   const { t } = useTranslation();
   const isMac = typeof navigator !== 'undefined' && navigator.platform.includes('Mac');
   const cmdKey = isMac ? '⌘' : 'Ctrl';
-  const coarsePointer = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    && window.matchMedia('(pointer: coarse)').matches;
   
   // Inline editing state
   const [isEditing, setIsEditing] = useState(false);
@@ -1299,7 +1165,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             onClick={onOpenProjects}
             className="p-1 -m-1 rounded hover:bg-surface2 transition-colors group"
-            title={t('topbar.openProjects')}
+            aria-label={t('topbar.openProjects')}
+            data-tip={t('topbar.openProjects')}
+            data-tip-keys="open-projects"
           >
             <svg className="w-4 h-4 text-muted group-hover:text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
@@ -1325,7 +1193,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 setIsEditing(true);
               }}
               className="max-w-[90px] truncate text-sm font-medium text-text transition-colors hover:text-accent cursor-text sm:max-w-[150px] xl:max-w-[200px]"
-              title={t('topbar.clickRename')}
+              data-tip={t('topbar.clickRename')}
             >
               {projectName}
             </button>
@@ -1333,7 +1201,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           
           {onNewAnimation && (
             <button type="button" onClick={onNewAnimation} data-testid="new-animation"
-              title={t('projects.newAnimation')} aria-label={t('projects.newAnimation')}
+              data-tip={t('projects.newAnimation')} aria-label={t('projects.newAnimation')}
               className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-accent/50 px-2 py-1 text-xs font-semibold text-accent transition-colors hover:bg-accent/10 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:justify-center">
               <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
               <span className="hidden xl:inline">{t('projects.newAnimation')}</span>
@@ -1385,7 +1253,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Command Palette Trigger */}
         <button
           data-tour="shortcuts"
-          title={`${cmdKey}+K`}
+          data-tip={t('shortcutNames.command-palette')}
+          data-tip-keys="command-palette"
           aria-label={`${cmdKey}+K`}
           onClick={onOpenPalette}
           className="
@@ -1397,7 +1266,8 @@ export const TopBar: React.FC<TopBarProps> = ({
           "
         >
           <CommandIcon className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">{cmdKey}+K</span>
+          {/* Icon only below 2xl: it makes room for the shortcuts button, so the project name keeps its width. */}
+          <span className="hidden 2xl:inline">{cmdKey}+K</span>
         </button>
 
         <div className="hidden h-5 w-px bg-border mx-1 md:block [@media(pointer:coarse)]:hidden" />
@@ -1427,22 +1297,32 @@ export const TopBar: React.FC<TopBarProps> = ({
           </IconButton>
         </div>
 
-        {onOpenSettings && (
-          <div className="hidden md:block">
-            <IconButton onClick={onOpenSettings} title={t('common.settings')}>
-              <SettingsIcon className="w-4 h-4" />
-            </IconButton>
-          </div>
-        )}
-
         {/* Language */}
         <div className="hidden lg:block"><LanguageSwitcher /></div>
 
+        {onToggleShortcuts && (
+          <button type="button" onClick={onToggleShortcuts} data-testid="shortcut-trigger" aria-pressed={!!shortcutsOpen}
+            aria-label={t('shortcutStrip.open')} data-tip-keys="toggle-shortcuts"
+            className={`hidden rounded-md p-2 hover:bg-surface2 md:block [@media(pointer:coarse)]:hidden ${shortcutsOpen ? 'bg-accent/10 text-accent' : 'text-muted hover:text-text'}`}>
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10" />
+            </svg>
+          </button>
+        )}
+
         {/* Help */}
         <div className="hidden xl:block">
-          <IconButton onClick={onOpenHelp} title={`${t('topbar.help')} (?)`} dataTour="help">
-            <HelpIcon className="w-4 h-4" />
-          </IconButton>
+          <button type="button" onClick={onOpenHelp} data-tour="help" data-testid="topbar-help"
+            aria-label={t('topbar.help')} data-tip={t('topbar.help')}
+            className="rounded-md p-2 text-sm font-medium text-muted hover:bg-surface2 hover:text-text 2xl:px-2.5 2xl:py-1.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+            {/* A lifebuoy, not "?": that key belongs to the shortcut list. */}
+            <svg className="h-4 w-4 2xl:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" />
+              <path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6" />
+            </svg>
+            <span className="hidden 2xl:inline">{t('topbar.help')}</span>
+          </button>
         </div>
 
         {/* Inspector Toggle - only visible on <xl */}
@@ -1450,7 +1330,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             onClick={onToggleInspector}
             className="xl:hidden p-2 rounded-md transition-all duration-fast hover:bg-surface2 active:scale-95 text-muted hover:text-text [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
-            title={t('topbar.toggleInspector')}
+            aria-label={t('topbar.toggleInspector')}
+            data-tip={t('topbar.toggleInspector')}
+            data-tip-keys="toggle-inspector"
           >
             <PanelRightIcon className="w-4 h-4" />
           </button>
@@ -1458,21 +1340,17 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         <div className="hidden h-5 w-px bg-border mx-1 sm:block" />
 
-        {/* Account Menu */}
-        <AccountMenu
+        <AccountButton
           initials={userInitials}
+          avatarUrl={avatarUrl}
           plan={plan}
+          open={accountOpen}
           onOpenAccount={onOpenAccount}
-          onUpgrade={onUpgrade}
-          onLogout={onLogout}
-          onOpenSettings={onOpenSettings}
-          onOpenSquadSettings={onOpenSquadSettingsFromAccount}
-          onDevLogin={onDevLogin}
-          onClearDevData={onClearDevData}
+          onSignIn={onSignIn}
         />
 
         <button type="button" data-testid="touch-enter-focus" onClick={onToggleFocus}
-          title={coarsePointer ? t('topbar.focusMode') : `${t('topbar.focusMode')} (F)`}
+          data-tip={t('topbar.focusMode')} data-tip-keys="focus-mode"
           aria-label={t('topbar.focusMode')}
           className="hidden h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-emerald-300 px-3 text-sm font-bold text-slate-950 max-md:flex lg:flex md:[@media(pointer:coarse)]:flex">
           <FocusIcon className="h-5 w-5" /> <span className="max-sm:hidden">Focus</span>

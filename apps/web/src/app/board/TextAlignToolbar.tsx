@@ -93,7 +93,7 @@ export function TextAlignToolbar({
         <button
           type="button"
           onClick={onToggleBold}
-          title={t('textEdit.bold')}
+          aria-label={t('textEdit.bold')} data-tip={t('textEdit.bold')}
           className={`p-1.5 rounded-md transition-colors ${ALIGN_TOUCH_CLASSES} ${
             bold ? 'text-accent bg-surface2' : 'text-muted hover:text-text hover:bg-surface2'
           }`}
@@ -103,7 +103,7 @@ export function TextAlignToolbar({
         <button
           type="button"
           onClick={onToggleItalic}
-          title={t('textEdit.italic')}
+          aria-label={t('textEdit.italic')} data-tip={t('textEdit.italic')}
           className={`p-1.5 rounded-md transition-colors ${ALIGN_TOUCH_CLASSES} ${
             italic ? 'text-accent bg-surface2' : 'text-muted hover:text-text hover:bg-surface2'
           }`}
@@ -118,7 +118,7 @@ export function TextAlignToolbar({
             key={a}
             type="button"
             onClick={() => onSetAlign(a)}
-            title={a}
+            aria-label={a} data-tip={a}
             className={`p-1.5 rounded-md transition-colors ${ALIGN_TOUCH_CLASSES} ${
               align === a
                 ? 'text-accent bg-surface2'
