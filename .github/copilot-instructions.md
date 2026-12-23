@@ -228,7 +228,7 @@ Nie zapisuj surowego toku rozumowania. Zapisuj decyzje, uzasadnienia, zalozenia,
 Przed kazda zmiana UI przeczytaj:
 
 - `docs/DESIGN_SYSTEM.md`
-- `docs/AGENTS_CHECKLIST.md`
+- `docs/EDITOR_RULES.md`
 
 Zasady:
 
@@ -260,7 +260,6 @@ Kazdy sprint moze zmieniac wersje produktu. Obowiazuja nastepujace zasady:
 Przed kazda zmiana DB przeczytaj:
 
 - `docs/DB_CONVENTIONS.md`
-- `docs/AGENTS_CHECKLIST.md`
 
 Zasady:
 

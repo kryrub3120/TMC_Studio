@@ -7,7 +7,16 @@ Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS*
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-22 13:30 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca. Krystian w samolocie do ~19:10: w chmurze idą DS-37 (#319) i DS-38 (#320)._
+_Stan na 2026-12-23 01:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca._
+
+## Edytor TMC Studio — widok A (0.22.0)
+
+| ID | Zadanie | Kto | Status |
+| --- | --- | --- | --- |
+| #336 | Boczne menu, Focus na komputerze, ćwiczenie i konspekt z PDF, 2,5D na laptopie | CX + DS | ✅ main |
+| A-TEST | Testy widoku A na laptopie i iPadzie, uwagi na czat projektu (agenci nie testują za KR) | KR | 🔄 |
+| A-PDF | PDF i konspekt w panelach bez Pro i bez limitu Free; główną wartością Pro mają być animacje | KR | ✅ decyzja 23.12 |
+| A-NEXT | Po testach: edycja zawodników, własne formacje, panel właściwości, oś animacji | K | ○ po A-TEST |
 
 Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróciła przekierowanie /download na tablicę.
 

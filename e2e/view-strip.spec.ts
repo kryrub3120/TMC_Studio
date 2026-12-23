@@ -47,7 +47,7 @@ for (const screen of SCREENS) {
       };
 
       await roundTrip('editor');
-      await page.keyboard.press('f'); // A phone has no Focus button.
+      await page.getByTestId('touch-enter-focus').click();
       await roundTrip('focus');
       await page.keyboard.press('w');
       await roundTrip('focus-print');

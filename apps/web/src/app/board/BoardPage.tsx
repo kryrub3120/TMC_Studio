@@ -9,6 +9,7 @@ import { BoardRail, type BoardPanel } from './BoardRail';
 import { useUIStore, type ActiveTool } from '../../store/useUIStore';
 import { SquadStrip } from './SquadStrip';
 import { ViewButton, ViewStrip } from './ViewStrip';
+import { boardCanvas } from '../../utils/exportUtils';
 import { selectPitchBoard } from './selectPitchBoard';
 import { useRef, useEffect, useState } from 'react';
 import {
@@ -182,9 +183,10 @@ export function BoardPage(props: BoardPageProps) {
   useEffect(() => {
     setThumbnailGenerator(async () => {
       const stage = state.stageRef.current;
-      if (!stage) return null;
+      // The print view is not the project: keep the picture it had.
+      if (!stage || useUIStore.getState().isPrintMode) return null;
       try {
-        const canvas = stage.toCanvas({ pixelRatio: 0.25 });
+        const canvas = boardCanvas(stage, { width: state.canvasWidth, height: state.canvasHeight }, 0.25);
         return await new Promise<Blob | null>((resolve) => {
           canvas.toBlob(resolve, 'image/png');
         });
@@ -193,7 +195,7 @@ export function BoardPage(props: BoardPageProps) {
       }
     });
     return () => setThumbnailGenerator(null);
-  }, [state.stageRef]);
+  }, [state.stageRef, state.canvasWidth, state.canvasHeight]);
 
   // Tutorial trigger (Sprint F): show once per user (rules in tutorialVisibility.ts).
   // New boards include an initial lineup, so this cannot depend on elements.length.
@@ -326,7 +328,7 @@ export function BoardPage(props: BoardPageProps) {
     };
   })();
 
-  const rail = !props.embedded && (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !state.isPrintMode && !tutorialVisible && !state.showTutorial;
+  const rail = !props.embedded && (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !tutorialVisible && !state.showTutorial;
   const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [benchTarget, setBenchTarget] = useState<HTMLDivElement | null>(null);
@@ -857,7 +859,8 @@ export function BoardPage(props: BoardPageProps) {
       {/* Toast */}
       <ToastHint message={state.activeToast?.message ?? null} />
 
-      {focusMode && !state.isPrintMode && <FocusSettings pitchSettings={state.pitchSettings}
+      {focusMode && <FocusSettings pitchSettings={state.pitchSettings}
+        isPrintMode={state.isPrintMode} onTogglePrintMode={state.togglePrintMode}
         onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
         onRotatePitch={rotatePitch}
         onNewAnimation={onNewAnimation} onRename={onRenameProject} onOpenProjects={onOpenProjectsDrawer}

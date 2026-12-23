@@ -236,7 +236,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
   // A pass starts at the player centre. On touch screens the selected
   // arrow must receive the first hit there, before the player underneath.
   const arrows = layerVisibility.arrows ? renderedElements.filter(isArrowElement) : [];
-  const touchSelection = !isPlaying && !isPrintMode && selectedIds.length === 1 &&
+  const touchSelection = !isPlaying && selectedIds.length === 1 &&
     typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
   // Keep the selected corners reachable when players overlap the zone.
   const zones = layerVisibility.zones ? renderedElements.filter(isZoneElement) : [];
@@ -303,7 +303,8 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     <>
     {/* The pitch has its own layer, so playback and dragging do not redraw it on every frame. */}
     <Layer {...view}>
-      {isPrintMode && (
+      {/* Also behind a white pitch kept in an old project: its black lines need it. */}
+      {(isPrintMode || pitchColor.toLowerCase() === '#ffffff') && (
         <Rect
           x={0}
           y={0}
