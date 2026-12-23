@@ -32,7 +32,7 @@ test('a free account prepares the file and opens X with the text and the link', 
   expect((await file).suggestedFilename()).toMatch(/\.png$/);
   const href = new URL((await page.getByTestId('share-x').getAttribute('href'))!);
   expect(href.searchParams.get('text')).toBe('Rondo 4 na 2');
-  expect(href.searchParams.get('url')).toBe('https://tmcstudio.app');
+  expect(href.searchParams.has('url')).toBe(false);
 });
 
 test('2.5D is shown, and asking for it leads to Pro with a free way back', async ({ page }) => {

@@ -144,6 +144,8 @@ export interface ZoneElement {
   points?: number[];
   /** The area to look at: everything outside it is dimmed in this step. */
   spotlight?: boolean;
+  /** A bright area that leaves the rest of the pitch as it is. */
+  noDim?: boolean;
 }
 
 /**

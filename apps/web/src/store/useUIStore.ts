@@ -313,7 +313,7 @@ const applyThemeToDocument = (theme: Theme) => {
   if (typeof document !== 'undefined') {
     const html = document.documentElement;
     // Print view stays light, also when the account's theme arrives late.
-    html.classList.toggle('dark', theme === 'dark' && !html.classList.contains('print-view'));
+    html.classList.toggle('dark', theme === 'dark');
   }
 };
 

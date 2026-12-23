@@ -12,6 +12,7 @@ import { arrivingElements, changesLook, interpolateArrowEndpoints, interpolateLo
 import { useBoardStore } from '../../../store';
 import { MovingGroup, WithProgress } from './PlaybackMotion';
 import { Dimmed, RunTrails, TeamOutline } from './RunTrails';
+import { useEffectPanel } from '../effectPanel';
 import { RunHandles } from './RunHandles';
 import { runsInto } from '../../../utils/runTrails';
 import { Pitch, PlayerNode, BallNode, ArrowNode, ZoneNode, TextNode, ArrowPreview, ZonePreview, PolygonPreview, SelectionBox, DrawingNode, EquipmentNode } from '@tmc/board';
@@ -243,11 +244,14 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
   const editingZone = touchSelection
     ? zones.find((zone) => zone.id === selectedIds[0] && zone.shape !== 'polygon' && !isElementLocked(zone.id))
     : undefined;
+  /** A white bright area is drawn in ink on the print pitch. */
+  const onPaper = (zone: (typeof zones)[number]) =>
+    isPrintMode && zone.spotlight ? { ...zone, fillColor: '#000000', opacity: 0.06, borderColor: '#000000' } : zone;
   const renderZone = (zone: (typeof zones)[number]) => {
     const draw = (progress: number) => (
       <ZoneNode
         key={zone.id}
-        zone={progress === 0 ? zone : { ...interpolateLook(zone, nextStepElements, progress), ...interpolateZone(nextStepElements, zone.id, zone.position, zone.width, zone.height, progress) }}
+        zone={onPaper(progress === 0 ? zone : { ...interpolateLook(zone, nextStepElements, progress), ...interpolateZone(nextStepElements, zone.id, zone.position, zone.width, zone.height, progress) })}
         pitchConfig={pitchConfig}
         isSelected={!isPlaying && selectedIds.includes(zone.id)}
         isLocked={isElementLocked(zone.id)}
@@ -296,6 +300,11 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     ? runsInto(runs.previous, elements).find((run) => run.id === selectedIds[0])
     : undefined;
 
+  const pickShape = (shape: number | 'team') => (activeTool && activeTool !== 'select' ? undefined : (x: number, y: number) => {
+    useBoardStore.getState().clearSelection();
+    useEffectPanel.getState().pick({ shape, x, y });
+  });
+
   const pitchColor = pitchSettings?.primaryColor ?? '';
   const view = { x: groupPanX, y: groupPanY, scaleX: groupZoom, scaleY: groupZoom };
 
@@ -321,9 +330,9 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     <Layer {...view}>
       {zones.filter((zone) => zone !== editingZone).map(renderZone)}
 
-      {stepOutline && !isPlaying && !isPrintMode && <TeamOutline ids={stepOutline} elements={elements} />}
-      {!isPlaying && !isPrintMode && stepOutlines?.map(({ players, color }, i) => (
-        <TeamOutline key={i} ids={players} color={color} elements={elements} />
+      {stepOutline && !isPlaying && <TeamOutline ids={stepOutline} elements={elements} print={isPrintMode} onPick={pickShape('team')} />}
+      {!isPlaying && stepOutlines?.map(({ players, color }, i) => (
+        <TeamOutline key={i} ids={players} color={color} elements={elements} print={isPrintMode} onPick={pickShape(i)} />
       ))}
       {runs && <RunTrails {...runs} />}
 

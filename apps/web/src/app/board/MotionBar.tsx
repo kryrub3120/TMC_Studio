@@ -3,7 +3,8 @@
  * and quick switches for arms and vision.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { isDefaultStepName, isPlayerElement, isTextElement, isZoneElement, type Position } from '@tmc/core';
 import { scrollHorizontalStrip, useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
@@ -34,7 +35,7 @@ function EffectIcon({ name }: { name: keyof typeof ICONS }) {
 }
 
 /** Where the vision shown in this step applies, and whether it turns apart from the body. */
-export function VisionScope() {
+export function VisionScope({ head, collapsed }: { head?: ReactNode; collapsed?: boolean }) {
   const { t } = useTranslation();
   const settings = useBoardStore((s) => s.document.playerOrientationSettings);
   const steps = useBoardStore((s) => s.document.steps);
@@ -49,7 +50,9 @@ export function VisionScope() {
   const everywhere = steps.every((step, i) => (i === index ? elements : step.elements).every((e) =>
     !isPlayerElement(e) || !seeing.includes(e.id) || (steps.length > 1 ? e.showVision !== false : e.showVision === undefined)));
   return (
-    <div className="coach-pill coach-group">
+    <div className="coach-pill coach-group" data-testid="cloud-vision">
+      {head}
+      {!collapsed && <>
       <button type="button" data-testid="motion-vision-all" aria-pressed={everywhere}
         onClick={() => {
           board.showVision(seeing, !everywhere, 'all');
@@ -62,6 +65,7 @@ export function VisionScope() {
         onClick={() => board.updatePlayerOrientationSettings({ separateVision: !settings.separateVision })}>
         {t('motionBar.separate')}
       </button>
+      </>}
     </div>
   );
 }
@@ -127,7 +131,6 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
   const step = steps[index];
   const caption = isDefaultStepName(step?.name) ? '' : step.name;
   const [draft, setDraft] = useState<string | null>(null);
-  const editingCaption = draft !== null;
   useEffect(() => {
     const button = active.current;
     const strip = button?.parentElement;
@@ -142,7 +145,7 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
     const observer = new ResizeObserver(reveal);
     observer.observe(strip);
     return () => observer.disconnect();
-  }, [index, steps.length, editingCaption, effectsOnly]);
+  }, [index, steps.length, effectsOnly]);
 
   const [dragged, setDragged] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
@@ -175,6 +178,17 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
     } else if (!outlined) board.setStepOutline(teamOf(elements));
     openPanel({ kind: 'outline', active: null });
   };
+  const toggleText = () => {
+    if (panel?.kind === 'text') {
+      // Words being typed are kept.
+      document.querySelector<HTMLFormElement>('[data-testid="motion-caption-form"]')?.requestSubmit();
+      return openPanel(null);
+    }
+    const one = selectedIds.length === 1 ? elements.find((e) => e.id === selectedIds[0]) : undefined;
+    const write = !one || !(isPlayerElement(one) || (isTextElement(one) && !!one.bubble));
+    // In the same tap, so that a tablet shows its keyboard for the field.
+    flushSync(() => openPanel({ kind: 'text', bubble: null, write }));
+  };
   const spotlit = elements.some((e) => isZoneElement(e) && e.spotlight);
   const texts = elements.some((e) => isTextElement(e) && e.bubble);
 
@@ -184,14 +198,9 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
     action();
   };
 
-  if (draft !== null) {
-    return (
-      <CaptionForm ref={captionInput} caption={draft} onSave={saveCaption} onCancel={() => setDraft(null)} />
-    );
-  }
-
   return (
     <>
+    {draft !== null && <CaptionForm ref={captionInput} caption={draft} onSave={saveCaption} onCancel={() => setDraft(null)} />}
     {!effectsOnly && <div className="coach-pill coach-group" data-testid="focus-motion" role="group" aria-label={t('motionBar.label')}>
       <button type="button" className="coach-play" data-testid="motion-play" disabled={steps.length < 2}
         aria-label={t(isPlaying ? 'bottomSteps.pause' : 'bottomSteps.play')} data-tip={t(isPlaying ? 'bottomSteps.pause' : 'bottomSteps.play')}
@@ -275,12 +284,14 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
         {t('motionBar.outline')}
       </button>
       <button type="button" className="coach-tile" data-testid="motion-area" aria-pressed={spotlit} data-tip={t('effects.areaHint')}
-        onClick={stopAnd(() => { openPanel(null); if (spotlit) board.removeSpotlights(); else board.addSpotlight(center); })}>
+        onClick={stopAnd(() => {
+          if (spotlit) { openPanel(null); board.removeSpotlights(); } else { board.addSpotlight(center); openPanel({ kind: 'area' }); }
+        })}>
         <EffectIcon name="area" />
         {t('effects.area')}
       </button>
       <button type="button" className="coach-tile" data-testid="motion-text" aria-pressed={texts} aria-expanded={panel?.kind === 'text'}
-        onClick={stopAnd(() => openPanel(panel?.kind === 'text' ? null : { kind: 'text', bubble: null }))}>
+        onClick={stopAnd(toggleText)}>
         <EffectIcon name="text" />
         {t('effects.text')}
       </button>

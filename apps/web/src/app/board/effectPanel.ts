@@ -5,11 +5,29 @@ import type { BubbleKind } from '@tmc/core';
 
 export type EffectPanel =
   | { kind: 'outline'; /** Shape whose players are being tapped. */ active: number | null }
-  | { kind: 'text'; /** Bubble that waits for its player. */ bubble: Exclude<BubbleKind, 'note'> | null };
+  | {
+    kind: 'text';
+    /** Bubble that waits for its player. */
+    bubble: Exclude<BubbleKind, 'note'> | null;
+    /** Start typing a note right away: there is no player to speak. */
+    write?: boolean;
+    /** Words typed before the kind of text was chosen. */
+    typed?: string;
+  }
+  | { kind: 'area'; /** Its corners are being tapped on the pitch. */ drawing?: boolean };
+
+/** A shape between players that was clicked on the pitch, and where on the screen. */
+export interface PickedOutline {
+  shape: number | 'team';
+  x: number;
+  y: number;
+}
 
 interface EffectPanelState {
   panel: EffectPanel | null;
   open: (panel: EffectPanel | null) => void;
+  picked: PickedOutline | null;
+  pick: (picked: PickedOutline | null) => void;
   /** The effects are open over the board outside the touch Focus, e.g. on a computer. */
   isBarOpen: boolean;
   toggleBar: () => void;
@@ -17,7 +35,9 @@ interface EffectPanelState {
 
 export const useEffectPanel = create<EffectPanelState>((set) => ({
   panel: null,
-  open: (panel) => set({ panel }),
+  open: (panel) => set({ panel, picked: null }),
+  picked: null,
+  pick: (picked) => set({ picked }),
   isBarOpen: false,
   toggleBar: () => set((s) => ({ isBarOpen: !s.isBarOpen, panel: null })),
 }));

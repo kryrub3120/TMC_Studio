@@ -131,7 +131,8 @@
 }
 @media (max-width: 680px) {
   /* A phone needs the whole board while players are chosen. */
-  .coach-bottom:has(.coach-picker) > :not(.coach-above), .coach-bottom:has(.coach-picker) .coach-mark { display: none; }
+  [data-testid=board-viewport]:has(.coach-picker) .coach-bottom > :not(.coach-above),
+  [data-testid=board-viewport]:has(.coach-picker) .coach-mark { display: none; }
 }
 
 /* Selecting the first stroke must not resize the canvas during the next one. */
@@ -228,3 +229,23 @@
   .coach-bottom .coach-group button:not(.coach-neighbor) { min-width: 44px; padding-inline: 3px; }
   .coach-bottom .coach-group .coach-tile { min-width: 44px; padding-inline: 1px; }
 }
+
+/* A computer has no screen keyboard: a caption is typed where it will show, at the foot of the pitch. */
+@media (pointer: fine) {
+  [data-testid=board-viewport] > .coach-caption { top: auto; bottom: 72px; }
+  [data-testid=board-viewport]:has(.coach-bottom:not(.docked)) > .coach-caption { bottom: 156px; }
+  /* A text stands on the pitch, so it is typed in its middle. */
+  [data-testid=board-viewport] > .coach-caption.note { bottom: auto; top: 40%; }
+}
+.coach-kinds { justify-content: center; flex-wrap: wrap; min-height: 0; padding: 0; }
+.coach-caption.note { border-radius: 26px; }
+/* The clouds of the effects, side by side above the bar. */
+.coach-clouds { flex: 1 1 0; min-width: 0; display: flex; justify-content: safe center; align-items: flex-end; gap: 8px; }
+.coach-clouds > .contents > * { flex: none; }
+.coach-bottom.docked > .coach-above { justify-content: center; }
+.coach-group .coach-cloud-name { color: #cbd5e1; font-size: 12px; letter-spacing: .04em; }
+.coach-shape { display: flex; align-items: center; border-radius: 17px; background: #ffffff14; }
+.coach-group .coach-shape button { min-width: 36px; padding: 0; }
+.coach-group .coach-shape .coach-shape-remove { font-size: 20px; }
+@media (pointer: coarse) { .coach-group .coach-shape button { min-width: 44px; } }
+.coach-outline-remove { position: fixed; z-index: 30; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; }

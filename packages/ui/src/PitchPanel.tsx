@@ -100,6 +100,32 @@ function BoardButton({
   );
 }
 
+/** A small picture of a pitch: its field, stripes and lines. */
+function MiniPitch({ field, stripe, line }: { field: string; stripe?: string; line?: string }) {
+  return (
+    <svg viewBox="0 0 48 32" className="h-8 w-full max-w-12 rounded-sm border border-white/20" aria-hidden="true">
+      <rect width="48" height="32" fill={field} />
+      {stripe && <path d="M0 0h12v32H0zM24 0h12v32H24z" fill={stripe} />}
+      {line && <path d="M24 0v32M24 11a5 5 0 1 0 .1 0M0 9h7v14H0M48 9h-7v14h7" fill="none" stroke={line} strokeWidth="1.5" />}
+    </svg>
+  );
+}
+
+/** A tile that is on or off, with a picture over its name. */
+function LookTile({ label, isActive, onClick, children, ...rest }: {
+  label: string; isActive: boolean; onClick: () => void; children: React.ReactNode; 'data-testid'?: string;
+}) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={isActive} {...rest}
+      className={`flex min-w-0 flex-col items-center gap-1.5 rounded-lg p-1.5 transition-all ${
+        isActive ? 'bg-accent/20 ring-2 ring-accent' : 'bg-surface2 hover:bg-surface2/80'
+      }`}>
+      {children}
+      <span className="text-center text-xs leading-tight text-text">{label}</span>
+    </button>
+  );
+}
+
 /** Theme button with preview */
 function ThemeButton({
   theme,
@@ -120,7 +146,7 @@ function ThemeButton({
       onClick={onClick}
       aria-pressed={isActive}
       data-pitch-theme={theme}
-      className={`flex flex-col items-center gap-1.5 p-2 rounded-lg transition-all ${
+      className={`flex min-w-0 flex-col items-center gap-1.5 p-1.5 rounded-lg transition-all ${
         isActive 
           ? 'bg-accent/20 ring-2 ring-accent' 
           : 'bg-surface2 hover:bg-surface2/80'
@@ -128,7 +154,7 @@ function ThemeButton({
     >
       {/* Mini pitch preview */}
       <div 
-        className="w-12 h-8 rounded-sm border border-white/20 relative overflow-hidden"
+        className="w-full max-w-12 h-8 rounded-sm border border-white/20 relative overflow-hidden"
         style={{ backgroundColor: colors.primaryColor }}
       >
         {/* Stripes preview */}
@@ -208,7 +234,7 @@ export function PitchPanel({
   const lines = pitchSettings.lines ?? DEFAULT_LINE_SETTINGS;
   const allLinesHidden = isPlainPitchLines(lines);
 
-  const handleWithoutLinesToggle = () => {
+  const handleLinesToggle = () => {
     if (allLinesHidden) {
       // Turn lines ON
       onUpdatePitch({
@@ -246,99 +272,56 @@ export function PitchPanel({
       {/* Theme presets */}
       <div className="space-y-2">
         <label className="block text-xs text-muted">{t('pitchPanel.theme')}</label>
-        <div className="grid grid-cols-4 gap-2">
+        <div className={`grid gap-1.5 ${onTogglePrintMode ? 'grid-cols-5' : 'grid-cols-4'}`}>
           <ThemeButton
             theme="grass"
             label={t('pitchPanel.grass')}
-            isActive={pitchSettings.theme === 'grass'}
+            isActive={!printActive && pitchSettings.theme === 'grass'}
             onClick={() => handleThemeSelect('grass')}
           />
           <ThemeButton
             theme="indoor"
             label={t('pitchPanel.indoor')}
-            isActive={pitchSettings.theme === 'indoor'}
+            isActive={!printActive && pitchSettings.theme === 'indoor'}
             onClick={() => handleThemeSelect('indoor')}
           />
           <ThemeButton
             theme="chalk"
             label={t('pitchPanel.chalk')}
-            isActive={pitchSettings.theme === 'chalk'}
+            isActive={!printActive && pitchSettings.theme === 'chalk'}
             onClick={() => handleThemeSelect('chalk')}
           />
           <ThemeButton
             theme="futsal"
             label={t('pitchPanel.futsal')}
-            isActive={pitchSettings.theme === 'futsal'}
+            isActive={!printActive && pitchSettings.theme === 'futsal'}
             onClick={() => handleThemeSelect('futsal')}
           />
+          {/* Print view: only what is shown and exported, the project keeps its colours. */}
+          {onTogglePrintMode && <LookTile label={t('pitchPanel.printFriendly')} isActive={printActive} data-testid="pitch-print"
+            onClick={() => {
+              // Saved white by an older version of this button: back to grass.
+              if (!isPrintMode && pitchSettings.primaryColor === '#ffffff') handleThemeSelect('grass');
+              else onTogglePrintMode();
+            }}>
+            <MiniPitch field="#ffffff" line="#111111" />
+          </LookTile>}
         </div>
       </div>
 
-      {/* Show stripes toggle */}
-      <div className="flex items-center justify-between pt-3 border-t border-border">
-        <span className="text-sm text-text">{t('pitchPanel.showStripes')}</span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={pitchSettings.showStripes}
-          aria-label={t('pitchPanel.showStripes')}
-          onClick={() => onUpdatePitch({ showStripes: !pitchSettings.showStripes })}
-          className={`relative w-10 h-5 rounded-full transition-colors ${
-            pitchSettings.showStripes ? 'bg-accent' : 'bg-surface2'
-          }`}
-        >
-          <span
-            className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition-transform ${
-              pitchSettings.showStripes ? 'translate-x-5' : ''
-            }`}
-          />
-        </button>
+      {/* What is on the pitch */}
+      <div className="space-y-2">
+        <label className="block text-xs text-muted">{t('pitchPanel.onPitch')}</label>
+        <div className="grid grid-cols-2 gap-2">
+          <LookTile label={t('pitchPanel.stripes')} isActive={pitchSettings.showStripes} data-testid="pitch-stripes"
+            onClick={() => onUpdatePitch({ showStripes: !pitchSettings.showStripes })}>
+            <MiniPitch field={pitchSettings.primaryColor} stripe={pitchSettings.stripeColor === pitchSettings.primaryColor ? '#ffffff33' : pitchSettings.stripeColor} />
+          </LookTile>
+          <LookTile label={t('pitchPanel.lines')} isActive={!allLinesHidden} data-testid="pitch-lines" onClick={handleLinesToggle}>
+            <MiniPitch field={pitchSettings.primaryColor} line={pitchSettings.lineColor} />
+          </LookTile>
+        </div>
       </div>
-
-      {/* Without Lines toggle */}
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-text">{t('pitchPanel.withoutLines')}</span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={allLinesHidden}
-          aria-label={t('pitchPanel.withoutLines')}
-          onClick={handleWithoutLinesToggle}
-          className={`relative w-10 h-5 rounded-full transition-colors ${
-            allLinesHidden ? 'bg-accent' : 'bg-surface2'
-          }`}
-        >
-          <span
-            className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition-transform ${
-              allLinesHidden ? 'translate-x-5' : ''
-            }`}
-          />
-        </button>
-      </div>
-
-      {/* Print view: only what is shown and exported, the project keeps its colours. */}
-      <button
-        type="button"
-        aria-pressed={printActive}
-        onClick={() => {
-          if (isPrintMode) onTogglePrintMode?.();
-          // Saved white by an older version of this button: back to grass.
-          else if (pitchSettings.primaryColor === '#ffffff') handleThemeSelect('grass');
-          else onTogglePrintMode?.();
-        }}
-        className={`w-full px-3 py-2.5 mt-2 flex items-center justify-center gap-2 rounded-lg border transition-colors ${
-          printActive
-            ? 'bg-green-500 text-white border-green-600 hover:bg-green-600'
-            : 'bg-white text-gray-900 border-gray-300 hover:bg-gray-100'
-        }`}
-      >
-        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <polyline points="6 9 6 2 18 2 18 9" />
-          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-          <rect x="6" y="14" width="12" height="8" />
-        </svg>
-        {t('pitchPanel.printFriendly')}
-      </button>
 
       {/* Custom colors section */}
       <div className="space-y-3 pt-3 border-t border-border">

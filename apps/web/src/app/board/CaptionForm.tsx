@@ -3,9 +3,11 @@
  * passwords, cards and addresses above the keyboard for every form field.
  */
 
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
+import { BoardHost } from './boardHost';
 import { captionAlign, CaptionStylePicker } from './CaptionStylePicker';
 
 interface CaptionFormProps {
@@ -14,21 +16,26 @@ interface CaptionFormProps {
   hint?: string;
   /** Without the place, colour and preview of captions. */
   plain?: boolean;
+  /** A text that will stand on the pitch: typed in its middle, not at its foot. */
+  note?: boolean;
+  /** Choices under the field; they get what was typed so far. */
+  extra?: (typed: string) => ReactNode;
   onSave: (caption: string) => void;
   onCancel: () => void;
 }
 
 export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(function CaptionForm(
-  { caption, maxLength = 48, hint, plain = false, onSave, onCancel },
+  { caption, maxLength = 48, hint, plain = false, note = false, extra, onSave, onCancel },
   ref,
 ) {
   const { t } = useTranslation();
   const { color, align } = useBoardStore((s) => s.document.captionStyle) ?? {};
+  const host = useContext(BoardHost);
   const form = useRef<HTMLFormElement>(null);
   const text = useRef<HTMLDivElement>(null);
   const closed = useRef(false);
   const [typed, setTyped] = useState(caption);
-  // The field is at the top, so the browser need not move the page to show it.
+  // The field is inside the board, so the browser need not move the page to show it.
   useImperativeHandle(ref, () => ({ focus: () => text.current?.focus({ preventScroll: true }) }), []);
 
   // The browser owns the text from here on; React must not render it again.
@@ -45,6 +52,8 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
     range.collapse(false);
     getSelection()?.removeAllRanges();
     getSelection()?.addRange(range);
+    // Within the tap that opened it, or iPadOS shows no keyboard.
+    node.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -69,8 +78,9 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
     return () => document.removeEventListener('pointerdown', onDown, true);
   }, []);
 
-  return (
-    <form ref={form} className="coach-pill coach-caption" data-testid="motion-caption-form"
+  const content = (
+    <form ref={form} className={'coach-pill coach-caption' + (note ? ' note' : '')} data-testid="motion-caption-form" data-touch-layer=""
+      onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}
       onSubmit={(e) => { e.preventDefault(); close(true); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) close(true); }}>
       <div className="coach-caption-line">
@@ -93,10 +103,12 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
           }} />
         <button type="submit" className="coach-caption-done" onMouseDown={(e) => e.preventDefault()}>{t('motionBar.done')}</button>
       </div>
+      {extra?.(typed)}
       {!plain && <CaptionStylePicker />}
       {!plain && typed.trim() && (
         <div className="coach-title" style={{ color, textAlign: captionAlign(align) }} aria-hidden="true" data-testid="caption-preview">{typed}</div>
       )}
     </form>
   );
+  return host?.current ? createPortal(content, host.current) : content;
 });

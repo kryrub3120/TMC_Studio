@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Show } from './ShowRenderer';
-import { hasNames, postWithLink, SHARE_LINK, withoutNames, xPostUrl } from './sharePost';
+import { hasNames, withoutNames, xPostUrl } from './sharePost';
 
 const player = { id: 'p1', type: 'player', team: 'home', position: { x: 1, y: 2 }, number: 7, label: 'Kowalski', showLabel: true };
 const show = { steps: [{ elements: [player] }] } as unknown as Show;
@@ -16,12 +16,11 @@ describe('sharePost', () => {
     expect(JSON.stringify(show)).toContain('Kowalski');
   });
 
-  it('puts the link after the text, also in the address for X', () => {
-    expect(postWithLink(' Rondo 4v2 ')).toBe(`Rondo 4v2 ${SHARE_LINK}`);
-    expect(postWithLink('  ')).toBe(SHARE_LINK);
-    const url = new URL(xPostUrl('Rondo 4v2 & press'));
+  it('gives X the text of the coach and no link of ours', () => {
+    const url = new URL(xPostUrl(' Rondo 4v2 & press '));
     expect(url.origin + url.pathname).toBe('https://x.com/intent/tweet');
     expect(url.searchParams.get('text')).toBe('Rondo 4v2 & press');
-    expect(url.searchParams.get('url')).toBe(SHARE_LINK);
+    expect(url.searchParams.has('url')).toBe(false);
+    expect(url.toString()).not.toContain('tmcstudio');
   });
 });

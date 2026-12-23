@@ -25,7 +25,7 @@ export function zonePoints({ position: { x, y }, width, height, shape, points }:
 }
 
 const isBright = (element: BoardElement): boolean =>
-  (isZoneElement(element) && element.spotlight === true) || (isTextElement(element) && element.bubble === 'detail');
+  (isZoneElement(element) && element.spotlight === true && !element.noDim) || (isTextElement(element) && element.bubble === 'detail');
 
 /** The bright area of one element on the way from `elements` to `next`. */
 function areaOf(element: BoardElement, elements: readonly BoardElement[], next: readonly BoardElement[] | null, progress: number): Position[] | undefined {
