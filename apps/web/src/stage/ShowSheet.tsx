@@ -9,7 +9,6 @@ import { EVENTS, track } from '../lib/analytics';
 import { logger } from '../lib/logger';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/useAuthStore';
-import { xPostUrl } from './sharePost';
 import type { SaveFormat, SaveScope } from './showIntent';
 
 export function ShowSheet({ name, label, onClose, children }: { name: string; label: string; onClose: () => void; children: ReactNode }) {
@@ -134,72 +133,6 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, thumbnail, portra
         <span className="tmc-show-sheet-gap" />
         {onShare && <button type="button" data-testid="show-then-share" onClick={onShare}>{t('sharePost.button')}</button>}
         <button type="button" className="tmc-show-main" data-testid="show-do-save" disabled={busy} onClick={onSave}>{label}</button>
-      </div>
-    </>
-  );
-}
-
-export type Post = { step: 'none' | 'failed' } | { step: 'busy'; percent: number } | { step: 'ready'; file: File; system: boolean };
-
-/** The text of the post and what goes with it. The animation above shows what will be seen. */
-export function SharePanel({ text, onText, flat, onFlat, names, onNames, single, post, need, onPrepare, onApps }: {
-  text: string;
-  onText: (text: string) => void;
-  flat: boolean;
-  onFlat: (flat: boolean) => void;
-  /** Missing when no player carries a name. */
-  names?: boolean;
-  onNames: (names: boolean) => void;
-  single: boolean;
-  post: Post;
-  need: Tile['needs'];
-  onPrepare: () => void;
-  onApps: (file: File) => void;
-}) {
-  const { t } = useTranslation();
-  const busy = post.step === 'busy';
-  const system = post.step === 'ready' && post.system;
-  return (
-    <>
-      <h2>{t('sharePost.title')}</h2>
-      <textarea rows={2} maxLength={240} value={text} data-testid="share-text" aria-label={t('sharePost.text')} onChange={(event) => onText(event.target.value)} />
-      {post.step === 'failed' && <p className="tmc-show-sheet-error" role="alert">{t(single ? 'show.pictureFailed' : 'show.failed')}</p>}
-      {post.step === 'ready' && (
-        <p className="tmc-show-sheet-note" role="status">{t(system ? 'sharePost.copyHint' : single ? 'sharePost.pictureHint' : 'sharePost.filmHint')}</p>
-      )}
-      <div className="tmc-show-sheet-row">
-        <div className="tmc-show-seg" role="group" aria-label={t('sharePost.view')}>
-          {[true, false].map((above) => (
-            <button type="button" key={String(above)} data-testid={above ? 'share-flat' : 'share-25d'} aria-pressed={flat === above} disabled={busy} onClick={() => onFlat(above)}>
-              {t(above ? 'show.flat' : 'show.tilted')}
-              {!above && <small>{t('showSheet.plans.pro')}</small>}
-            </button>
-          ))}
-        </div>
-        {names !== undefined && (
-          <label className="tmc-show-check">
-            <input type="checkbox" data-testid="share-names" checked={names} disabled={busy} onChange={(event) => onNames(event.target.checked)} />
-            {t('sharePost.names')}
-          </label>
-        )}
-        <span className="tmc-show-sheet-gap" />
-        {post.step === 'ready' ? (
-          system ? (
-            <button type="button" className="tmc-show-main" data-testid="share-apps" onClick={() => onApps(post.file)}>{t('sharePost.chooseApp')}</button>
-          ) : (
-            <a className="tmc-show-main" data-testid="share-x" href={xPostUrl(text)} target="_blank" rel="noopener noreferrer">{t('sharePost.openX')}</a>
-          )
-        ) : (
-          <>
-            {post.step === 'failed' && <a data-testid="share-x-plain" href={xPostUrl(text)} target="_blank" rel="noopener noreferrer">{t('sharePost.withoutFilm')}</a>}
-            <button type="button" className="tmc-show-main" data-testid="share-prepare" disabled={busy} onClick={onPrepare}>
-              {post.step === 'busy' ? t('show.saving', { percent: post.percent })
-                : need === 'account' ? t('showSheet.nextAccount')
-                : need === 'pro' ? t('showSheet.nextPro')
-                : t(single ? 'sharePost.makePicture' : 'sharePost.makeFilm')}
-            </button>
-          </>
-        )}
       </div>
     </>
   );

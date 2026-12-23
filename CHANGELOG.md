@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### TMC Studio: nowy panel udostępniania (po testach 0.23.0)
+- **Podgląd** to dokładnie klatka filmu do posta: całe boisko, 16:9, także na telefonie trzymanym pionowo.
+- **Jedna kolumna** (obok filmu, a w pionie pod nim): tekst, widok, nazwiska i kroki. Główny przycisk na dole mówi, co zrobi teraz.
+- **Konto i Pro** otwierają się w tej samej kolumnie.
+
 ### TMC Studio: widok 2,5D i pokaz (po testach 0.23.0)
 - **Nazwy zawodników** leżą nad wszystkimi pionkami; gdy ktoś stoi tuż pod spodem, nazwa przechodzi na bok. Ciemna tabliczka z kolorem drużyny, w 2D i 2,5D.
 - **Strefy w 2,5D** mają niską ściankę, a zawodnicy stoją w środku.
