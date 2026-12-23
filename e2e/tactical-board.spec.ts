@@ -235,6 +235,8 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     await page.keyboard.press('a');
     await dragOnPitch(page);
     await expect(viewport).toHaveAttribute('data-element-count', '1');
+    // Drawing opens Focus; the properties are in the view it came from.
+    await page.getByTestId('touch-exit-focus').click();
     await expect(page.getByTestId('set-arrow-default')).toBeVisible();
     await page.getByRole('button', { name: /Zamknij inspektor|Close inspector|Cerrar inspector/i }).click();
     await page.getByRole('button', { name: /Otwórz panel inspektora|Open inspector panel|Abrir panel del inspector/i }).click();
@@ -247,6 +249,7 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     await page.keyboard.press('z');
     await dragOnPitch(page, { x: 0.68, y: 0.16 });
     await expect(viewport).toHaveAttribute('data-element-count', '2');
+    await page.getByTestId('touch-exit-focus').click();
     await expect(page.getByTestId('set-zone-default')).toBeVisible();
     await expect(page.getByTestId('set-zone-default')).toContainText(/Ustaw jako domyślne|Set as default|Fijar como predeterminado/i);
 

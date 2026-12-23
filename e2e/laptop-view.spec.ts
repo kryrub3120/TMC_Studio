@@ -116,22 +116,23 @@ test('narrow laptop keeps the active Focus step visible after resizing', async (
   await fits(page, ['touch-enter-focus', 'view-flat', 'view-tilted'], { width: 1024, height: 720 });
 });
 
-test('a mouse release over the inspector ends a zone drag', async ({ page }) => {
+test('a mouse release over the Focus bar ends a zone drag', async ({ page }) => {
   await useCloudUser(page, 'dev-e2e-laptop-zone');
   await openBoard(page, 'default');
   const board = boardViewport(page);
   await page.keyboard.press('p');
   await expect(board).toHaveAttribute('data-selected-count', '1');
   const count = Number(await board.getAttribute('data-element-count'));
-  await expect(page.locator('[data-tour="inspector"]')).toBeVisible();
-  const box = (await board.boundingBox())!;
-  const edge = box.x + box.width;
-  const y = box.y + box.height * 0.3;
+  // The zone tool opens Focus, where the bars lie over the pitch.
   await page.keyboard.press('z');
-  await page.mouse.move(edge - 200, y);
+  const dock = page.getByTestId('focus-motion');
+  await expect(dock).toBeVisible();
+  const box = (await board.boundingBox())!;
+  const bar = (await page.getByTestId('touch-exit-focus').boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.45);
   await page.mouse.down();
-  await page.mouse.move(edge - 45, y + 80, { steps: 6 });
-  await page.mouse.move(edge + 35, y + 90);
+  await page.mouse.move(box.x + box.width * 0.6 + 120, box.y + box.height * 0.6, { steps: 6 });
+  await page.mouse.move(bar.x + bar.width / 2, bar.y + bar.height / 2);
   await page.mouse.up();
   await expect(board).toHaveAttribute('data-element-count', String(count + 1));
   await page.keyboard.press('Control+z');

@@ -279,6 +279,14 @@ export const pl: Dictionary = {
     }
 },
   changelog: { title: 'Co nowego', description: 'Czytelna historia tego, jak rozwijamy TMC Studio razem ze społecznością trenerów.', current: 'Aktualna wersja produktu: {{version}}', latest: 'Najnowsza', sections: { new: 'Nowości', improved: 'Usprawnienia', fixed: 'Naprawione' }, releases: {
+    v022: {
+      title: 'Narzędzia z boku ekranu',
+      summary: 'Na komputerze i poziomym tablecie skład, ćwiczenie i konspekt stoją obok boiska, a do rysowania jest cały ekran w Focusie.',
+      menu: 'Menu z boku: biblioteka, dodawanie, skład, ćwiczenie, konspekt, boisko i warstwy.',
+      coaching: 'Ćwiczenie i konspekt wypełniasz obok boiska i pobierasz PDF.',
+      focus: 'Focus na komputerze ma te same paski co na iPadzie, a po odświeżeniu wraca ostatni tryb.',
+      draw: 'Wybór strzałki, strefy, pisaka lub zakreślacza otwiera Focus z gotowym narzędziem, także skrótem z klawiatury.',
+    },
     v021: {
       title: 'Wypukłe strzałki w 2,5D',
       summary: 'Strzałki w pokazie 2,5D są teraz grube i czytelne, tak jak zawodnicy i sprzęt.',

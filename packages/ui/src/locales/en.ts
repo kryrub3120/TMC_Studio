@@ -277,6 +277,14 @@ export const en = {
     }
 },
   changelog: { title: 'What’s new', description: 'A clear history of how we improve TMC Studio together with the coaching community.', current: 'Current product version: {{version}}', latest: 'Latest', sections: { new: 'New', improved: 'Improved', fixed: 'Fixed' }, releases: {
+    v022: {
+      title: 'Tools at the side of the screen',
+      summary: 'On a computer and a landscape tablet the squad, the exercise and the session plan stand beside the pitch, and drawing has the whole screen in Focus.',
+      menu: 'A menu at the side: library, add, squad, exercise, session plan, pitch and layers.',
+      coaching: 'Fill in an exercise or a session plan beside the pitch and download the PDF.',
+      focus: 'Focus on a computer has the same bars as on an iPad, and after a reload the last mode returns.',
+      draw: 'Choosing an arrow, a zone, the pen or the highlighter opens Focus with the tool ready, from the keyboard too.',
+    },
     v021: {
       title: 'Raised arrows in 2.5D',
       summary: 'Arrows in the 2.5D show are now thick and easy to read, like the players and the equipment.',

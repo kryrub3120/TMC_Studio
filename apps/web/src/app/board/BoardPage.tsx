@@ -6,7 +6,6 @@
 import { RailPitch } from './RailPitch';
 import { RailCoaching } from '../coaching/RailCoaching';
 import { BoardRail, type BoardPanel } from './BoardRail';
-import type { ActiveTool } from '../../store/useUIStore';
 import { selectPitchBoard } from './selectPitchBoard';
 import { useRef, useEffect, useState } from 'react';
 import {
@@ -338,10 +337,6 @@ export function BoardPage(props: BoardPageProps) {
     setExpanded(next === 'session');
     setPanel(next === panel ? null : next);
   };
-  const draw = (tool: ActiveTool) => {
-    state.setActiveTool(tool);
-    state.toggleFocusMode();
-  };
   const tools = {
     onAddPlayer: state.addPlayerAtCursor,
     onAddEquipment: state.addEquipmentAtCursor,
@@ -528,7 +523,7 @@ export function BoardPage(props: BoardPageProps) {
                 {panel === 'squad' && <div ref={setSquadTarget} />}
                 {panel === 'add' && <div className="flex flex-wrap gap-2 p-3 pb-0">
                   {(['drawing', 'highlighter'] as const).map(tool => (
-                    <button type="button" key={tool} data-testid={`rail-${tool}`} onClick={() => draw(tool)}
+                    <button type="button" key={tool} data-testid={`rail-${tool}`} onClick={() => state.setActiveTool(tool)}
                       className="min-h-11 rounded-lg bg-surface2 px-3 text-xs font-medium hover:text-accent">
                       {t(tool === 'drawing' ? 'shortcuts.freehand-draw' : 'shortcuts.highlighter')}
                     </button>
@@ -543,8 +538,8 @@ export function BoardPage(props: BoardPageProps) {
                 )}
                 {panel === 'add' && (
                   <BoardTools {...tools} onAddText={state.addTextAtCursor}
-                    onSelectArrowTool={type => draw(type === 'pass' ? 'arrow-pass' : type === 'run' ? 'arrow-run' : type === 'shoot' ? 'arrow-shoot' : 'arrow-dribble')}
-                    onSelectZoneTool={shape => draw(shape === 'ellipse' ? 'zone-ellipse' : shape === 'polygon' ? 'zone-polygon' : 'zone')} />
+                    onSelectArrowTool={type => state.setActiveTool(type === 'pass' ? 'arrow-pass' : type === 'run' ? 'arrow-run' : type === 'shoot' ? 'arrow-shoot' : 'arrow-dribble')}
+                    onSelectZoneTool={shape => state.setActiveTool(shape === 'ellipse' ? 'zone-ellipse' : shape === 'polygon' ? 'zone-polygon' : 'zone')} />
                 )}
               </div>
             </aside>

@@ -400,6 +400,11 @@ if (typeof window !== 'undefined') {
 }
 
 /** Create the UI store with persistence for theme */
+/** Arrows, zones, pen and highlighter open Focus on a tablet and a computer; a phone keeps its view. */
+const opensFocus = (tool: string | null) =>
+  !!tool && /^(arrow|zone|drawing|highlighter)/.test(tool) &&
+  typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 768px) and (min-height: 500px)').matches;
+
 export const useUIStore = create<UIState>()(
   persist(
     (set, get) => ({
@@ -491,24 +496,19 @@ export const useUIStore = create<UIState>()(
       },
 
       // Focus mode actions
-      toggleFocusMode: () => {
-        const newFocusMode = !get().focusMode;
-        // When entering focus mode, hide cheat sheet
-        if (newFocusMode) {
-          set({ focusMode: true, cheatSheetVisible: false });
-        } else {
-          set({ focusMode: false });
-        }
-      },
-      
+      toggleFocusMode: () => get().setFocusMode(!get().focusMode),
+
       setFocusMode: (enabled) => {
         if (enabled) {
+          // Focus has no control that pauses the animation on the board.
+          if (get().isPlaying) get().pause();
           set({ focusMode: true, cheatSheetVisible: false });
         } else {
-          set({ focusMode: false });
+          // A tool left in the hand would draw on the next click in the other view.
+          set({ focusMode: false, activeTool: null });
         }
       },
-      
+
       // Print mode actions (UI-only, does NOT mutate document)
       togglePrintMode: () => {
         set((s) => ({ isPrintMode: !s.isPrintMode }));
@@ -636,6 +636,8 @@ export const useUIStore = create<UIState>()(
 
       // Tool actions
       setActiveTool: (tool) => {
+        // Drawing is done on the whole screen.
+        if (opensFocus(tool) && !get().focusMode) get().setFocusMode(true);
         set({ activeTool: tool });
         
         // Show toast hint when tool is activated
