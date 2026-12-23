@@ -6,7 +6,7 @@ Thank you for your interest in contributing to TMC Studio! 🎉
 
 ### Prerequisites
 
-- **Node.js**: v18 or higher
+- **Node.js**: 22.x
 - **pnpm**: v9 or higher (install with `npm install -g pnpm`)
 
 ### Setup
@@ -90,26 +90,8 @@ pnpm --filter @tmc/board typecheck
 
 ## 🌳 Branch Workflow
 
-We use **Git Flow** workflow:
-
-- `main` - Production-ready code
-- `develop` - Main development branch
-- `feature/*` - New features
-- `bugfix/*` - Bug fixes
-- `hotfix/*` - Urgent production fixes
-
-### Creating a Feature
-
-```bash
-# Create feature branch from develop
-git checkout develop
-git pull
-git checkout -b feature/my-feature-name
-
-# Work on your feature...
-# When ready, push and create PR to develop
-git push -u origin feature/my-feature-name
-```
+One branch per task from a fresh `origin/main`, one pull request to `main`. There is no `develop` branch.
+The full flow, product values and review rules are in [`AGENTS.md`](AGENTS.md) (in Polish).
 
 ## 📝 Commit Convention
 
@@ -147,7 +129,7 @@ git commit -m "docs: update README with shortcuts"
 ### Running Tests
 
 ```bash
-# Run all tests (when implemented)
+# Run all tests
 pnpm test
 
 # Run tests in watch mode
@@ -177,7 +159,7 @@ pnpm typecheck
 
 ## 🔄 Pull Request Process
 
-1. **Create** a feature branch from `develop`
+1. **Create** a branch from `main`
 2. **Implement** your changes
 3. **Test** locally (typecheck, build)
 4. **Push** and create a Pull Request
@@ -188,6 +170,7 @@ pnpm typecheck
 
 ### PR Checklist
 
+- [ ] Checklist in `.github/pull_request_template.md`
 - [ ] Code builds without errors
 - [ ] TypeScript has no errors
 - [ ] PR description explains the changes
