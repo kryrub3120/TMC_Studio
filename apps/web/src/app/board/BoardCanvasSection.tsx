@@ -16,6 +16,7 @@ import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRe
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, hasSetDirection, isBallElement, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline } from '@tmc/core';
+import { createPortal } from 'react-dom';
 import { CoachDock } from './CoachDock';
 import { SquadStrip } from './SquadStrip';
 import { ViewButton, ViewStrip } from './ViewStrip';
@@ -72,6 +73,10 @@ export interface BoardCanvasSectionProps {
   isPlaying: boolean;
   activeTool: string | null;
   isPrintMode: boolean;
+  /** Where the editor keeps the bottom bar, under the board; in Focus it floats over the pitch. */
+  barTarget?: HTMLElement | null;
+  /** Zoom and view controls of the bar under the board. */
+  barTools?: ReactNode;
   /** A right click: the wheel to open, in screen pixels. */
   menu?: { x: number; y: number; elementId: string | null; seq: number };
   onMenuClose: () => void;
@@ -807,6 +812,39 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     } else previousTap.current = { x: start.x, y: start.y, time: e.timeStamp };
   }
 
+  // One bar for the editor and Focus: only its place differs.
+  const docked = !focusMode;
+  const bottomBar = (
+        <div data-touch-layer="" className={docked ? 'coach-bottom docked' : 'coach-bottom'}
+          onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+          <div className="coach-above">
+            {!docked && !props.coachPro && <span className="coach-mark" aria-hidden="true">TMC STUDIO</span>}
+            {QUICK_ANIMATION_ENABLED && focusBars && (effectPanel
+              ? !squadStrip && <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
+              : <><StepTitle /><VisionScope /></>)}
+          </div>
+          {!docked && viewStrip ? <ViewStrip /> : !docked && squadStrip ? <SquadStrip pro={props.coachPro} /> : <>
+          {focusBars && (
+            <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
+              pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
+          )}
+          {QUICK_ANIMATION_ENABLED && focusBars && <MotionBar stepArrows={desktopFocus || (docked && !hasCoarsePointer())} center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />}
+          {docked ? (
+            <div data-testid="bar-zoom" className={`coach-pill coach-group coach-zoom ${isPrintMode ? '' : 'dark'}`}>
+              <div className="coach-tools">{props.barTools}</div>
+            </div>
+          ) : <div data-testid="focus-zoom" className="coach-pill coach-group coach-zoom">
+            <button type="button" aria-label={t('zoom.outAria')} disabled={zoom <= ZOOM_MIN}
+              onClick={() => changeFocusZoom(-ZOOM_STEP)}>−</button>
+            <output>{Math.round(zoom * 100)}%</output>
+            <button type="button" aria-label={t('zoom.inAria')} disabled={zoom >= ZOOM_MAX}
+              onClick={() => changeFocusZoom(ZOOM_STEP)}>+</button>
+            <ViewButton dark />
+          </div>}
+          </>}
+        </div>
+  );
+
   return (
     <div
       ref={containerRef}
@@ -968,33 +1006,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         )}
       </CanvasShell>
       {!props.switchInHeader && !focusMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
-      {focusMode && (
-        <div data-touch-layer="" className="coach-bottom"
-          onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
-          <div className="coach-above">
-            {!props.coachPro && <span className="coach-mark" aria-hidden="true">TMC STUDIO</span>}
-            {QUICK_ANIMATION_ENABLED && focusBars && (effectPanel
-              ? !squadStrip && <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
-              : <><StepTitle /><VisionScope /></>)}
-          </div>
-          {viewStrip ? <ViewStrip /> : squadStrip ? <SquadStrip pro={props.coachPro} /> : <>
-          {editable && focusBars && (
-            <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
-              pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
-          )}
-          {QUICK_ANIMATION_ENABLED && focusBars && <MotionBar stepArrows={desktopFocus} center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />}
-          <div data-testid="focus-zoom" className="coach-pill coach-group coach-zoom">
-            <button type="button" aria-label={t('zoom.outAria')} disabled={zoom <= ZOOM_MIN}
-              onClick={() => changeFocusZoom(-ZOOM_STEP)}>−</button>
-            <output>{Math.round(zoom * 100)}%</output>
-            <button type="button" aria-label={t('zoom.inAria')} disabled={zoom >= ZOOM_MAX}
-              onClick={() => changeFocusZoom(ZOOM_STEP)}>+</button>
-            <ViewButton dark />
-          </div>
-          </>}
-        </div>
-      )}
-      {!focusMode && effectsOpen && editable && QUICK_ANIMATION_ENABLED && (
+      {focusMode ? bottomBar : props.barTarget && createPortal(bottomBar, props.barTarget)}
+      {!focusMode && !props.barTarget && effectsOpen && editable && QUICK_ANIMATION_ENABLED && (
         <div data-touch-layer="" className="coach-bottom"
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <div className="coach-above justify-center">
