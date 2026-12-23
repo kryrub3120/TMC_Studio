@@ -59,7 +59,7 @@ test('the squad strip takes the bottom bar’s place without resizing the board'
   await expect(page.getByTestId('step-chip-0')).toBeVisible();
 });
 
-test('print mode keeps the usual bottom bar', async ({ page }) => {
+test('print mode keeps the rail and the squad strip', async ({ page }) => {
   await useCloudUser(page, 'dev-e2e-squad-strip-print');
   await openBoard(page, 'default');
   await page.getByTestId('rail-squad').click();
@@ -67,6 +67,7 @@ test('print mode keeps the usual bottom bar', async ({ page }) => {
   await page.keyboard.press('Escape');
   await page.getByTestId('rail-squad').click();
   await page.keyboard.press('w');
-  await expect(page.getByTestId('board-rail')).toBeHidden();
-  await expect(page.getByTestId('squad-strip')).toBeHidden();
+  await expect(page.getByTestId('board-viewport')).toHaveClass(/bg-white/);
+  await expect(page.getByTestId('board-rail')).toBeVisible();
+  await expect(page.getByTestId('squad-strip')).toBeVisible();
 });
