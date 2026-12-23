@@ -29,6 +29,7 @@ import appPkg from '../../package.json';
 import { useAuthStore } from '../store/useAuthStore';
 import { useUIStore } from '../store/useUIStore';
 import { useBoardStore } from '../store';
+import { openResume } from '../stage/openResume';
 import { startBoardSession, track, EVENTS } from '../lib/analytics';
 import { useBillingController, useProjectsController, useSettingsController, usePaymentReturn, useOrganization } from '../hooks';
 import { createOrganization as createOrganizationApi } from '../lib/organizations';
@@ -224,6 +225,9 @@ export function AppShell() {
   useEffect(() => {
     if (!authIsAuthenticated) return;
 
+    // Signed in from the show, maybe in a new tab from the link in the e-mail.
+    if (openResume('login')) return;
+
     const pending = takePendingUpgrade();
     if (!pending) return;
 
@@ -267,15 +271,18 @@ export function AppShell() {
 
   // Payment return flow
   usePaymentReturn({
+    // Bought from the show: the coach goes back there, and it says what is going on.
     onActivateStart: () => {
+      if (openResume('activating')) return;
       billingController.openUpgradeActivationModal();
     },
     onActivateSuccess: (tier) => {
       track(EVENTS.UPGRADE, { tier });
-      billingController.openUpgradeSuccessModal(tier);
+      if (!openResume('paid')) billingController.openUpgradeSuccessModal(tier);
       showToast(t('appToast.upgradeSuccessful'));
     },
     onActivateDelayed: () => {
+      if (openResume('delayed')) return;
       billingController.closeUpgradeSuccessModal();
       showToast(t('appToast.subscriptionActivating'));
     },
@@ -294,6 +301,7 @@ export function AppShell() {
     },
     onCancelled: () => {
       track(EVENTS.CHECKOUT_CANCELLED);
+      if (openResume('cancelled')) return;
       showToast(t('appToast.checkoutCancelled'));
     },
   });

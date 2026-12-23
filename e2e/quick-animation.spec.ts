@@ -224,6 +224,7 @@ test.describe('Focus', () => {
     await page.getByTestId('show-canvas').tap();
     const saved = page.waitForEvent('download', { timeout: 100_000 });
     await page.getByTestId('show-save').tap();
+    await page.getByTestId('show-do-save').tap();
     const file = await saved;
     expect(file.suggestedFilename()).toMatch(/\.(mp4|webm|gif)$/);
     const { size } = await stat(await file.path());

@@ -94,16 +94,19 @@ test('saves a picture of the step, flat or in 2.5D', async ({ page }) => {
   await expect(page.getByTestId('show-flat')).toHaveAttribute('aria-pressed', 'true');
   const save = async () => {
     const file = page.waitForEvent('download', { timeout: 30_000 });
-    await page.getByTestId('show-picture').tap();
+    await page.getByTestId('show-do-save').tap();
     const picture = await file;
     expect(picture.suggestedFilename()).toMatch(/\.png$/);
     const chunks: Buffer[] = [];
     for await (const chunk of await picture.createReadStream()) chunks.push(chunk as Buffer);
     return Buffer.concat(chunks);
   };
+  await expect(page.getByTestId('show-format-image')).toHaveAttribute('aria-pressed', 'true');
   const flat = await save();
   expect([flat.readUInt32BE(16), flat.readUInt32BE(20)]).toEqual([1920, 1080]);
+  await page.getByTestId('show-sheet-close').tap();
   await page.getByTestId('show-flat').tap();
+  await page.getByTestId('show-save').tap();
   await nextFrame(page);
   expect((await save()).equals(flat)).toBe(false);
   await expect(page.getByRole('alert')).toHaveCount(0);

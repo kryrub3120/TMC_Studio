@@ -154,3 +154,4 @@ export type { TutorialStep, Plan, TutorialStepContent } from './tutorialSteps.js
 
 // Color utilities
 export { SHARED_COLORS, getColorsForMode, sanitizeColorForPrint } from './colors.js';
+export { createCheckoutUrl } from './checkout.js';
