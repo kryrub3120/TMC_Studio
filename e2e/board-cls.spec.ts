@@ -26,10 +26,9 @@ for (const width of [390, 1440]) {
     });
 
     await page.goto('/board');
-    await expect(page.locator('[role="dialog"]:has(.tour-card)')).toBeVisible();
-    await expect(page.locator('[data-tour="players-menu"]')).toBeVisible();
+    await expect(page.locator('canvas').first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    // Include the tour's delayed measurements and a full quiet window.
+    // Include late layout and a full quiet window.
     await page.waitForTimeout(1600);
     const cls = await page.evaluate(() =>
       (window as Window & { readBoardCLS: () => number }).readBoardCLS()

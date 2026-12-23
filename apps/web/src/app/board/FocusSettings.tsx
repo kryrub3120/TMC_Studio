@@ -153,13 +153,15 @@ export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProj
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="inline">
               <path d="M12 15V3M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" />
             </svg>
+            {/* An arrow alone was not recognised. */}
+            <span className="ml-2 hidden text-sm font-semibold min-[1360px]:inline">{t('sharePost.button')}</span>
           </button>
         )}
         <button type="button" className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 text-xs font-medium text-slate-300 active:bg-white/20"
           data-testid="focus-save" data-status={saveState} aria-label={t('focusSettings.file')} data-tip={t('focusSettings.file')} aria-expanded={file}
           onClick={() => { ui.pause(); setQuick(false); setFile(!file); }}>
           <span className={`h-2 w-2 shrink-0 rounded-full ${DOTS[saveState]}`} aria-hidden="true" />
-          <span className="max-w-[170px] truncate text-sm font-semibold text-slate-50 max-[1159px]:hidden">{fileName}</span>
+          <span className="max-w-[170px] truncate text-sm font-semibold text-slate-50 max-[1535px]:hidden">{fileName}</span>
           <span className="max-md:sr-only" role="status">{t(`topbar.${saveState}`)}</span>
         </button>
         {onOpenHelp && (

@@ -98,8 +98,13 @@ export function StepTitle() {
   const style = useBoardStore((s) => s.document.captionStyle);
   if (isDefaultStepName(name)) return null;
   return (
-    <button type="button" className="coach-title" data-testid="step-title" data-align={style?.align} style={{ color: style?.color }} data-tip={t('motionBar.nameStep')}
-      onClick={() => { useUIStore.getState().pause(); stepCaption.edit?.(); }}>
+    <button type="button" className="coach-title on-pitch" data-testid="step-title" data-touch-layer="" data-align={style?.align} style={{ color: style?.color }} data-tip={t('motionBar.nameStep')}
+      onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}
+      onClick={() => { useUIStore.getState().pause(); stepCaption.edit?.(); }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        useEffectPanel.getState().pick({ shape: 'caption', x: e.clientX, y: e.clientY });
+      }}>
       {name}
     </button>
   );

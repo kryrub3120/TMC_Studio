@@ -18,7 +18,7 @@ export type EffectPanel =
 
 /** A shape between players that was clicked on the pitch, and where on the screen. */
 export interface PickedOutline {
-  shape: number | 'team';
+  shape: number | 'team' | 'caption';
   x: number;
   y: number;
 }

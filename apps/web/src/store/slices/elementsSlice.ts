@@ -36,6 +36,7 @@ import {
   createBall,
   createArrow,
   createZone,
+  currentZoneDefaults,
   createText,
   createEquipment,
   createDrawing,
@@ -436,7 +437,7 @@ export const createElementsSlice: StateCreator<
     const position = cursorPosition ?? getBoardCenter(document, { x: -60, y: -40 });
     const zone = createZone(position, shape, getGridSize());
     // Apply user-level zone defaults (border + fill + opacity).
-    const zDefaults = useUIStore.getState().zoneDefaults;
+    const zDefaults = currentZoneDefaults(useUIStore.getState().zoneDefaults);
     if (zDefaults) {
       zone.borderStyle = zDefaults.borderStyle;
       zone.borderWidth = zDefaults.borderWidth;

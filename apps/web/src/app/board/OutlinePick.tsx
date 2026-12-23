@@ -1,6 +1,6 @@
 /**
- * A shape between players that was clicked on the pitch: Delete removes it,
- * and so does the button beside the click.
+ * A shape between players, or the caption, clicked on the pitch: Delete removes
+ * it, and so does the button beside the click.
  */
 
 import { useEffect, useRef } from 'react';
@@ -18,7 +18,8 @@ export function OutlinePick() {
   const remove = () => {
     const { document, currentStepIndex, setStepOutline, setStepOutlines } = useBoardStore.getState();
     const shape = useEffectPanel.getState().picked?.shape;
-    if (shape === 'team') setStepOutline([]);
+    if (shape === 'caption') useBoardStore.getState().renameStep(currentStepIndex, '');
+    else if (shape === 'team') setStepOutline([]);
     else if (shape !== undefined) setStepOutlines((document.steps[currentStepIndex]?.outlines ?? []).filter((_, i) => i !== shape));
     pick(null);
   };
@@ -54,7 +55,7 @@ export function OutlinePick() {
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
         <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15" />
       </svg>
-      {t('effects.removeOutline')}
+      {t(picked.shape === 'caption' ? 'effects.removeCaption' : 'effects.removeOutline')}
     </button>
   );
 }

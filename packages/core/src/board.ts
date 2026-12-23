@@ -23,8 +23,7 @@ import {
   DrawingType,
   PlayerShape,
   SquadPlayer,
-  isArrowElement,
-} from './types.js';
+  isArrowElement, ZONE_COLOR } from './types.js';
 
 /** Generate a unique ID */
 export function generateId(): ElementId {
@@ -198,9 +197,11 @@ export function createZone(
     width: 120,
     height: 80,
     shape,
-    fillColor: '#ef4444', // Red default
-    opacity: 0.25,
-    borderStyle: 'none',
+    fillColor: ZONE_COLOR,
+    opacity: 0.35,
+    borderStyle: 'solid',
+    borderColor: ZONE_COLOR,
+    borderWidth: 3,
   };
   if (shape === 'polygon') {
     // Default to a triangle relative to position (used only as a fallback;
@@ -239,10 +240,11 @@ export function createPolygonZone(
     width: Math.max(1, maxX - minX),
     height: Math.max(1, maxY - minY),
     shape: 'polygon',
-    fillColor: '#ef4444',
-    opacity: 0.25,
+    fillColor: ZONE_COLOR,
+    opacity: 0.35,
     borderStyle: 'solid',
-    borderColor: '#ef4444',
+    borderColor: ZONE_COLOR,
+    borderWidth: 3,
     points: relative,
   };
 }

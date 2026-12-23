@@ -79,7 +79,7 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
   }, []);
 
   const content = (
-    <form ref={form} className={'coach-pill coach-caption' + (note ? ' note' : '')} data-testid="motion-caption-form" data-touch-layer=""
+    <form ref={form} className={'coach-pill coach-caption' + (note ? ' note' : '') + (plain ? '' : ' step')} data-testid="motion-caption-form" data-touch-layer=""
       onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}
       onSubmit={(e) => { e.preventDefault(); close(true); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) close(true); }}>

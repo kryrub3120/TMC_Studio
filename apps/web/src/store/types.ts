@@ -4,14 +4,15 @@
 
 import type {
   BoardElement,
-  ElementId,
-} from '@tmc/core';
+  ElementId, Step } from '@tmc/core';
 
 /** History entry for undo/redo */
 export interface HistoryEntry {
   elements: BoardElement[];
   selectedIds: ElementId[];
   groups?: Group[];
+  /** The step's caption and shapes, which live beside its elements. */
+  step?: Pick<Step, 'name' | 'outline' | 'outlines'>;
 }
 
 /** Group of elements that move together */

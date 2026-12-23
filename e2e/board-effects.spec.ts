@@ -127,3 +127,50 @@ test('print changes the pitch only, and the name has a pencil', async ({ page })
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('project-name')).toHaveText('Pressing wysoki');
 });
+
+test('the caption stands at the foot of the pitch, in the middle, and a right click removes it', async ({ page }) => {
+  const user = 'dev-e2e-board-caption-place';
+  await board(page, user);
+  await page.getByTestId('motion-caption').click();
+  await page.keyboard.type('Pressing');
+  await page.keyboard.press('Enter');
+  const title = page.getByTestId('step-title');
+  const [at, area] = [(await title.boundingBox())!, (await boardViewport(page).boundingBox())!];
+  const pitch = await boardViewport(page).evaluate((node) => ({
+    x: parseFloat(node.style.getPropertyValue('--pitch-x')), foot: parseFloat(node.style.getPropertyValue('--pitch-foot')),
+  }));
+  expect(Math.abs(at.x + at.width / 2 - area.x - pitch.x)).toBeLessThan(3);
+  expect(Math.abs(at.y + at.height - (area.y + area.height - pitch.foot))).toBeLessThan(80);
+  await title.click();
+  await expect(page.getByTestId('motion-caption-input')).toHaveText('Pressing');
+  await page.keyboard.press('Escape');
+  await title.click({ button: 'right' });
+  await page.getByTestId('outline-picked-remove').click();
+  await expect(title).toHaveCount(0);
+  await page.keyboard.press('Control+z');
+  await expect(title).toHaveText('Pressing');
+});
+
+test('a right click inside a shape removes it, and Undo brings it back', async ({ page }) => {
+  const user = 'dev-e2e-board-outline-right';
+  await board(page, user);
+  await page.getByTestId('motion-outline').click();
+  await expect.poll(async () => (await firstStep(page, user)).outline?.length, { timeout: 15_000 }).toBeGreaterThan(1);
+  await page.keyboard.press('Escape');
+  const inside = await boardViewport(page).evaluate(() => {
+    const stage = (window as unknown as { Konva: { stages: import('konva').default.Stage[] } }).Konva.stages[0];
+    const line = stage.findOne('.team-outline') as import('konva').default.Line;
+    const points = line.points();
+    const corners = points.length / 2;
+    // Between the middle of the shape and its first corner, where no line runs.
+    const mean = [0, 1].map((axis) => points.filter((_, i) => i % 2 === axis).reduce((a, b) => a + b, 0) / corners);
+    const at = line.getAbsoluteTransform().point({ x: mean[0] + 15, y: mean[1] + 15 });
+    const box = stage.container().getBoundingClientRect();
+    return { x: box.left + at.x, y: box.top + at.y };
+  });
+  await page.mouse.click(inside.x, inside.y, { button: 'right' });
+  await page.getByTestId('outline-picked-remove').click();
+  await expect.poll(async () => (await firstStep(page, user)).outline ?? null, { timeout: 15_000 }).toBeNull();
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await firstStep(page, user)).outline?.length ?? 0, { timeout: 15_000 }).toBeGreaterThan(1);
+});

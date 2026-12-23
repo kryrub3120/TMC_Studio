@@ -591,14 +591,26 @@ export interface ZoneDefaults {
   opacity: number;
 }
 
+/** The colour of a new zone: on grass it neither browns nor greys, unlike red. */
+export const ZONE_COLOR = '#facc15';
+
 /** Built-in zone defaults (match createZone). */
 export const DEFAULT_ZONE_DEFAULTS: ZoneDefaults = {
-  borderStyle: 'none',
+  borderStyle: 'solid',
+  borderColor: ZONE_COLOR,
   borderWidth: 3,
   showCorners: false,
-  fillColor: '#ef4444',
-  opacity: 0.25,
+  fillColor: ZONE_COLOR,
+  opacity: 0.35,
 };
+
+/**
+ * The built-in default is stored with the settings, on the device and in the
+ * cloud. A copy of the old one, never changed by the coach, gives way to the new.
+ */
+export const currentZoneDefaults = (stored: ZoneDefaults): ZoneDefaults =>
+  stored.fillColor === '#ef4444' && stored.opacity === 0.25 && stored.borderStyle === 'none' &&
+  !stored.borderColor && !stored.showCorners ? DEFAULT_ZONE_DEFAULTS : stored;
 
 /** User-level default style for newly created balls. */
 export interface BallDefaults {

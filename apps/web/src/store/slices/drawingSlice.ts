@@ -4,7 +4,7 @@
 
 import type { StateCreator } from 'zustand';
 import type { Position, ElementId, ArrowType, ZoneShape, DrawingType, BoardElement } from '@tmc/core';
-import { createArrow, createZone, createPolygonZone, isArrowElement } from '@tmc/core';
+import { createArrow, createZone, createPolygonZone, isArrowElement, currentZoneDefaults } from '@tmc/core';
 import type { AppState } from '../types';
 import { useUIStore } from '../useUIStore';
 
@@ -137,7 +137,7 @@ export const createDrawingSlice: StateCreator<
       width,
       height,
     };
-    const zoneDefaults = useUIStore.getState().zoneDefaults;
+    const zoneDefaults = currentZoneDefaults(useUIStore.getState().zoneDefaults);
     zone.borderStyle = zoneDefaults.borderStyle;
     zone.borderWidth = zoneDefaults.borderWidth;
     zone.borderColor = zoneDefaults.borderColor;
@@ -221,7 +221,7 @@ export const createDrawingSlice: StateCreator<
       return;
     }
     const zone = createPolygonZone(pts);
-    const zoneDefaults = useUIStore.getState().zoneDefaults;
+    const zoneDefaults = currentZoneDefaults(useUIStore.getState().zoneDefaults);
     zone.borderStyle = zoneDefaults.borderStyle;
     zone.borderWidth = zoneDefaults.borderWidth;
     zone.borderColor = zoneDefaults.borderColor;

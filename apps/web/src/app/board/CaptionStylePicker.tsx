@@ -12,9 +12,8 @@ const ALIGNS: { id: CaptionAlign; path: string }[] = [
   { id: 'right', path: 'M4 6h16M11 12h9M7 18h13' },
 ];
 
-/** Until the coach chooses, the place depends on the shape of the screen. */
-export const captionAlign = (chosen?: CaptionAlign): CaptionAlign =>
-  chosen ?? (window.innerWidth > window.innerHeight * 1.05 ? 'right' : 'center');
+/** Until the coach chooses, a caption stands in the middle, on screen and in the file. */
+export const captionAlign = (chosen?: CaptionAlign): CaptionAlign => chosen ?? 'center';
 
 export function CaptionStylePicker() {
   const { t } = useTranslation();

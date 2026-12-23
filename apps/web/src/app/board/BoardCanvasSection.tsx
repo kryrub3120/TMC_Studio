@@ -12,7 +12,7 @@
  */
 
 import { shownPitch } from '../../utils/printView';
-import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRefObject } from 'react';
+import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRefObject, type CSSProperties } from 'react';
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, hasSetDirection, isBallElement, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline } from '@tmc/core';
@@ -826,7 +826,6 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           <div className="coach-above">
             {!docked && !props.coachPro && <span className="coach-mark" aria-hidden="true">TMC STUDIO</span>}
             {QUICK_ANIMATION_ENABLED && focusBars && <>
-              {!effectPanel && <StepTitle />}
               {!squadStrip && editable && panels}
             </>}
           </div>
@@ -870,7 +869,13 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       data-step-count={stepCount}
       data-playing={isPlaying ? 'true' : 'false'}
       className={`absolute inset-0 overflow-hidden flex items-center justify-center shadow-canvas rounded-[20px] border border-border/50 bg-surface/50 backdrop-blur-sm ${cursorClass}`}
-      style={{ touchAction: 'none' }}
+      // Where the pitch lies, so that the caption can stand at its foot.
+      style={{
+        touchAction: 'none',
+        '--pitch-x': `${panOffset.x + (canvasWidth * effectiveZoom) / 2}px`,
+        '--pitch-w': `${canvasWidth * effectiveZoom}px`,
+        '--pitch-foot': `${containerSize.height - panOffset.y - canvasHeight * effectiveZoom}px`,
+      } as CSSProperties}
       onPointerDownCapture={e=>{if(!(e.target as HTMLElement).closest('[data-touch-layer]'))beginTap(e)}}
       onPointerMoveCapture={e => {
         const start = tap.current;
@@ -1014,6 +1019,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         )}
       </CanvasShell>
       {!props.switchInHeader && !focusMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
+      {/* On the pitch, at its foot: where the file will write it too. */}
+      {QUICK_ANIMATION_ENABLED && focusBars && !effectPanel && (focusMode || !!props.barTarget) && <StepTitle />}
       {focusMode ? bottomBar : props.barTarget && createPortal(bottomBar, props.barTarget)}
       {!focusMode && !props.barTarget && effectsOpen && editable && QUICK_ANIMATION_ENABLED && (
         <div data-touch-layer="" className="coach-bottom"

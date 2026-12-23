@@ -58,12 +58,14 @@ export function RunTrails({ previous, current }: { previous: BoardElement[]; cur
 }
 
 /** A shape between players, as in the 2.5D show. */
-export function TeamOutline({ ids, elements, color, print, onPick }: {
+export function TeamOutline({ ids, elements, color, print, shape, onPick }: {
   ids: readonly string[];
   elements: BoardElement[];
   color?: string;
   /** White on paper does not show. */
   print?: boolean;
+  /** Which shape of the step this is, for a right click inside it. */
+  shape?: number | 'team';
   /** A click on its line, in the pixels of the window. */
   onPick?: (x: number, y: number) => void;
 }) {
@@ -73,7 +75,7 @@ export function TeamOutline({ ids, elements, color, print, onPick }: {
   return (
     <>
       <Line points={points} closed fill={color ?? '#75efd0'} opacity={0.2} listening={false} />
-      <Line name="team-outline" points={points} closed lineJoin="round" strokeWidth={3}
+      <Line name="team-outline" shapeKey={shape} points={points} closed lineJoin="round" strokeWidth={3}
         stroke={print && (!color || color === '#ffffff') ? '#000000' : color ?? '#ffffff'}
         listening={!!onPick} hitStrokeWidth={18} fillEnabled={false}
         onClick={(e) => { if (onPick) { e.cancelBubble = true; onPick(e.evt.clientX, e.evt.clientY); } }}
