@@ -21,8 +21,7 @@ import {
   type ExerciseDetails,
   type ProjectType,
   type SessionPlanDetails,
-  hasLocalStorageDocument,
-} from '@tmc/core';
+  hasLocalStorageDocument, newSessionDate } from '@tmc/core';
 import { useBoardStore } from '../store';
 import { useAuthStore } from '../store/useAuthStore';
 import { useUIStore } from '../store/useUIStore';
@@ -40,7 +39,6 @@ import {
   toggleFolderPinned,
   moveProjectToFolder,
   updateFolderPosition,
-  renameProject as renameProjectApi,
   renameFolder as renameFolderApi,
   type ProjectFolder,
 } from '../lib/supabase';
@@ -59,7 +57,8 @@ export interface ProjectsController {
   
   // Project operations
   openDrawer: () => void;
-  selectProject: (id: string) => Promise<void>;
+  /** keepLibrary leaves the library open, for the strip under the pitch. */
+  selectProject: (id: string, options?: { keepLibrary?: boolean }) => Promise<void>;
   hasProjectSpace: (type: ProjectType) => boolean;
   createProject: (type?: ProjectType, sourceGraphicProjectId?: string, content?: ProjectImport) => Promise<void>;
   /** An empty pitch for the same teams; the open board is saved first. */
@@ -154,14 +153,14 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   /**
    * Load a project from cloud
    */
-  const selectProject = useCallback(async (id: string) => {
+  const selectProject = useCallback(async (id: string, options?: { keepLibrary?: boolean }) => {
     if (cloudProjectId && isDirty) {
       clearAutoSaveTimer();
       await saveToCloud();
     }
     const success = await loadFromCloud(id);
     if (success) {
-      onCloseDrawer();
+      if (!options?.keepLibrary) onCloseDrawer();
       showToast(t('projectToast.loaded'));
     } else {
       showToast(t('projectToast.loadFailed'));
@@ -233,9 +232,8 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     // A drill opened from Rondopedia / Throwinpedia brings its own diagram and coaching fields.
     const sourceBoard = sourceGraphic?.document ?? seed?.board ?? undefined;
 
-    const sessionDate = new Date();
     const sessionDefaults = coachingProfile.sessionDefaults;
-    sessionDate.setDate(sessionDate.getDate() + (sessionDefaults?.dateOffsetDays ?? 1));
+    const sessionDate = newSessionDate(sessionDefaults);
     const sessionDateValue = [
       sessionDate.getFullYear(),
       String(sessionDate.getMonth() + 1).padStart(2, '0'),
@@ -494,6 +492,12 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       }
     }
 
+    // The copy goes through the board, so save the open project first.
+    if (cloudProjectId && isDirty) {
+      clearAutoSaveTimer();
+      await saveToCloud();
+    }
+
     // Load the project first, then save as new (cloudProjectId will be cleared)
     const success = await loadFromCloud(id);
     if (success) {
@@ -517,7 +521,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       await fetchCloudProjects();
       showToast(t('projectToast.duplicated'));
     }
-  }, [authIsAuthenticated, authIsPro, can, cloudProjects, fetchCloudProjects, loadFromCloud, onCloseDrawer, onOpenLimitModal, saveToCloud, showToast, t]);
+  }, [authIsAuthenticated, authIsPro, can, clearAutoSaveTimer, cloudProjectId, cloudProjects, fetchCloudProjects, isDirty, loadFromCloud, onCloseDrawer, onOpenLimitModal, saveToCloud, showToast, t]);
   
   /**
    * Rename current project
@@ -681,14 +685,12 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
    * Rename project by ID (for drawer inline rename)
    */
   const renameProjectById = useCallback(async (projectId: string, newName: string) => {
-    try {
-      await renameProjectApi(projectId, newName);
-      await fetchCloudProjects(); // Refresh projects
-      showToast(t('projectToast.renamed'));
-    } catch (error) {
-      logger.error('Error renaming project:', error);
+    if (!(await useBoardStore.getState().renameCloudProject(projectId, newName))) {
       showToast(t('projectToast.renameProjectFailed'));
+      return;
     }
+    await fetchCloudProjects(); // Refresh projects
+    showToast(t('projectToast.renamed'));
   }, [fetchCloudProjects, showToast, t]);
   
   /**
