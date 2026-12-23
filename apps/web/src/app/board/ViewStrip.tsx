@@ -22,7 +22,7 @@ export function ViewButton({ dark = false }: { dark?: boolean }) {
   const tone = hidden ? (dark ? 'text-amber-300' : 'text-amber-600') : dark ? '' : 'text-text/80 hover:text-text';
   return (
     <button type="button" data-testid="view-button" aria-expanded={open} data-hidden={hidden || undefined}
-      className={dark ? tone : `inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors hover:bg-surface2 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${tone}`}
+      className={dark ? `coach-tile ${tone}` : `inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors hover:bg-surface2 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${tone}`}
       onClick={() => useUIStore.getState().setBottomStrip(open ? null : 'view')}>
       <Eye off={hidden} />
       <span>{t(hidden ? 'viewStrip.hidden' : 'viewStrip.button')}</span>
