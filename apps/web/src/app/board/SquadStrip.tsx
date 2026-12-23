@@ -113,6 +113,17 @@ export function SquadStrip({ pro }: { pro: boolean }) {
   const room = Math.max(0, pro ? PREMIUM_SQUAD_PER_TEAM_LIMIT - players.length : FREE_SQUAD_LIMIT - all.length);
   const locked = elements.some((el) => isPlayerElement(el) && el.team === team && store.isElementLocked(el.id));
   const edit = mode === 'squad' && (editing || !players.length);
+  const current = { primaryColor: settings.primaryColor, secondaryColor: settings.secondaryColor ?? '#ffffff', goalkeeperColor: keeperColor };
+  const myKit = profile.myKit;
+  const wearsMyKit = !!myKit && myKit.primaryColor === current.primaryColor
+    && myKit.secondaryColor === current.secondaryColor && myKit.goalkeeperColor === current.goalkeeperColor;
+  function saveMyKit() {
+    useUIStore.getState().setCoachingProfile({ ...profile, myKit: current });
+    useUIStore.getState().showToast(t('squadStrip.myKitSaved'));
+    // The new tile is first in the row, which may be scrolled away from it.
+    requestAnimationFrame(() => root.current?.querySelector('[data-testid="strip-kit-mine"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+  }
   const lineups = (document.lineupPresets ?? []).flatMap((p, slot) => (p?.team === team ? [{ ...p, slot }] : []));
 
   /** A change of the squad goes to the board and to the coach's saved team, never replacing one with the other. */
@@ -250,6 +261,9 @@ export function SquadStrip({ pro }: { pro: boolean }) {
     else useUIStore.getState().showToast(t('settings.lineupNeedsPlayers'));
   }
 
+  const saveKitButton = !wearsMyKit && (
+    <button key="save" type="button" className="strip-soft" data-testid="strip-kit-save" onClick={saveMyKit}>{t('squadStrip.saveMyKit')}</button>
+  );
   const close = () => useUIStore.getState().setBottomStrip(null);
   const segment = (pressed: boolean, onClick: () => void, label: string, testid?: string) => (
     <button key={label} type="button" aria-pressed={pressed} data-testid={testid} onClick={onClick}>{label}</button>
@@ -268,7 +282,7 @@ export function SquadStrip({ pro }: { pro: boolean }) {
   );
 
   return (
-    <div ref={root} className={'squad-strip' + (edit ? ' editing' : '')} data-testid="squad-strip" data-mode={mode}
+    <div ref={root} className={'squad-strip' + (edit ? ' editing' : '') + (mode === 'squad' && kit ? ' kit' : '')} data-testid="squad-strip" data-mode={mode}
       data-touch-layer="" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
         e.stopPropagation();
@@ -342,7 +356,14 @@ export function SquadStrip({ pro }: { pro: boolean }) {
             {(['kits', 'primaryColor', 'secondaryColor', 'goalkeeperColor'] as const).map((id) =>
               segment(part === id, () => setPart(id), t(`squadStrip.part.${id}`), 'strip-part-' + id))}
           </div>
-          {scroller(t('squadStrip.kit'), part === 'kits' ? TEAM_KIT_PRESETS.map((preset) => (
+          {scroller(t('squadStrip.kit'), part === 'kits' ? [myKit && (
+            <button key="mine" type="button" className="strip-kit mine" data-testid="strip-kit-mine" aria-pressed={wearsMyKit}
+              onClick={() => store.updateTeamSettings(team, { ...myKit })}>
+              <Shirt fill={myKit.primaryColor} trim={myKit.secondaryColor} />
+              <Shirt fill={myKit.goalkeeperColor} trim="#0b1425" size={22} />
+              <span>{t('squadStrip.myKit')}</span>
+            </button>
+          ), ...TEAM_KIT_PRESETS.map((preset) => (
             <button key={preset.id} type="button" className="strip-kit" data-testid={'strip-kit-' + preset.id}
               aria-label={t(preset.labelKey)}
               aria-pressed={preset.primaryColor === settings.primaryColor && preset.secondaryColor === settings.secondaryColor
@@ -353,7 +374,8 @@ export function SquadStrip({ pro }: { pro: boolean }) {
               <Shirt fill={preset.primaryColor} trim={preset.secondaryColor} />
               <Shirt fill={preset.goalkeeperColor} trim="#0b1425" size={22} />
             </button>
-          )) : <>
+          )), saveKitButton] : <>
+            {saveKitButton}
             {PALETTE.map((hex) => (
               <button key={hex} type="button" className="strip-color" aria-label={hex} aria-pressed={settings[part] === hex}
                 onClick={() => store.updateTeamSettings(team, { [part]: hex })}><i style={{ background: hex }} /></button>

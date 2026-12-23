@@ -19,6 +19,7 @@ test('rail PDF export works from exercise and again from the plan', async ({ pag
     const data = await readFile(path);
     expect(data.subarray(0, 5).toString('latin1')).toBe('%PDF-');
     expect(data.length).toBeGreaterThan(1000);
+    return data.toString('latin1');
   };
 
   await page.getByTestId('rail-exercise').click();
@@ -31,7 +32,8 @@ test('rail PDF export works from exercise and again from the plan', async ({ pag
 
   await page.getByTestId('rail-add-plan').click();
   await expect(page.getByTestId('plan-item').first()).toBeVisible();
-  await grab('plan.pdf');
+  // The training card is real text in embedded fonts, not a picture of the page.
+  expect(await grab('plan.pdf')).toContain('/Identity-H');
 
   await expect(boardViewport(page)).toBeVisible();
   await expect(page).toHaveURL(/\/board/);

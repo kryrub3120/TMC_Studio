@@ -752,8 +752,16 @@ export interface SessionDefaults {
   microcycleDay: string;
 }
 
+/** The coach's own set of kit colours, at hand on every board. */
+export interface TeamKit {
+  primaryColor: string;
+  secondaryColor: string;
+  goalkeeperColor: string;
+}
+
 export interface CoachingProfile {
   clubName: string;
+  myKit?: TeamKit;
   logoDataUrl?: string;
   staff: StaffPreset[];
   squad?: SquadPlayer[];
