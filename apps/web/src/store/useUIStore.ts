@@ -764,7 +764,10 @@ export const useUIStore = create<UIState>()(
         set({ squadBenchVisible: visible });
         queueSync({ squadBenchVisible: visible });
       },
-      setBottomStrip: (bottomStrip) => set({ bottomStrip }),
+      setBottomStrip: (bottomStrip) => set((s) => ({
+        bottomStrip,
+        cheatSheetVisible: bottomStrip === 'library' ? false : s.cheatSheetVisible,
+      })),
       setSquadStripTeam: (squadStripTeam) => set({ squadStripTeam }),
       setCoachingProfile: (profile) => {
         set({ coachingProfile: profile });
