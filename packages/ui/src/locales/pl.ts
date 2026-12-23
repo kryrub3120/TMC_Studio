@@ -1091,6 +1091,7 @@ export const pl: Dictionary = {
       guide: { title: 'Stwórz kompletne ćwiczenie', 1: { title: 'Dodaj grafikę', body: 'Wybierz istniejący rysunek albo wejdź do edytora tablicy i przygotuj nowe ustawienie.' }, 2: { title: 'Opisz pracę', body: 'Ustal cel, organizację, czas, liczbę zawodników i potrzebny sprzęt.' }, 3: { title: 'Zapisz i wykorzystaj', body: 'Ćwiczenie zapisuje się automatycznie i jest dostępne w każdym konspekcie.' } },
     },
     session: {
+      cardPlayers: 'Zawodnicy',
       loadPresetGroups: 'Wczytaj grupy',
       exportPdf: 'Pobierz PDF', nameLabel: 'Nazwa konspektu', downloadPdf: 'Pobierz PDF', downloadingPdf: 'Tworzenie PDF…', print: 'Drukuj', pdfError: 'Nie udało się utworzyć PDF. Spróbuj ponownie.', eyebrow: 'Konspekt jednostki treningowej', totalTime: 'Łączny czas', date: 'Data', microcycleDay: 'Dzień mikrocyklu', venue: 'Miejsce', startTime: 'Godzina', staff: 'Sztab', objectives: 'Cele jednostki', microcycle: 'Mikrocykl', mesocycle: 'Mezocykl', playerCount: 'Liczba', exerciseLibrary: 'Biblioteka ćwiczeń', exerciseLibraryHint: 'Dodawaj zapisane ćwiczenia bezpośrednio do jednostki.', searchExercises: 'Szukaj ćwiczeń…', noExercises: 'Brak pasujących ćwiczeń.', trainingContent: 'Środki i treści treningowe', emptyPlan: 'Dodaj pierwsze ćwiczenie z biblioteki po lewej.', exerciseNotes: 'Treść, zasady, warianty i wskazówki…', squad: 'Kadra', newGroup: 'Nowa grupa', addGroup: 'Dodaj grupę pozycyjną', playersPlaceholder: 'Jeden zawodnik w wierszu', workOrganization: 'Organizacja pracy sztabu', addStaff: 'Dodaj członka sztabu', coach: 'Trener', beforeTraining: 'Przed treningiem', exerciseShort: 'Śr.', organizationNotes: 'Organizacja środków / przestrzeni', equipmentNotes: 'Sprzęt i przygotowanie', lineupNotes: 'Składy i dodatkowe notatki',
       guide: { title: 'Zbuduj konspekt treningowy', 1: { title: 'Uzupełnij dane jednostki', body: 'Wpisz datę, MD, miejsce, sztab, cele, obciążenia oraz kadrę.' }, 2: { title: 'Dodaj ćwiczenia', body: 'Korzystaj z biblioteki ćwiczeń, ustaw kolejność, czas i instrukcje dla każdego środka.' }, 3: { title: 'Zorganizuj i eksportuj', body: 'Przypisz zadania sztabowi, dodaj sprzęt i składy, a następnie wydrukuj lub zapisz PDF.' } },
@@ -2323,6 +2324,9 @@ export const pl: Dictionary = {
     pasteHint: 'Wklej listę: jeden zawodnik w linii. BR to bramkarz.',
     pasteExample: '1 Nazwisko BR\n4 Nazwisko\nNazwisko 9\nNazwisko',
     addCount: 'Dodaj zawodników: {{count}}',
+    myKit: 'Mój strój',
+    saveMyKit: 'Zapisz jako mój strój',
+    myKitSaved: 'Zapisane. Znajdziesz go w Kompletach.',
     part: {
       kits: 'Komplety',
       primaryColor: 'Koszulka',

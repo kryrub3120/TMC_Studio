@@ -3,7 +3,7 @@
  */
 
 import { useState } from 'react';
-import type { TeamSettings, TeamSetting, Team } from '@tmc/core';
+import type { TeamSettings, TeamSetting, Team, TeamKit } from '@tmc/core';
 import { DEFAULT_TEAM_SETTINGS } from '@tmc/core';
 import { SHARED_COLORS, TEAM_KIT_PRESETS } from './colors';
 import { useTranslation } from './i18n.js';
@@ -11,6 +11,9 @@ import { useTranslation } from './i18n.js';
 export interface TeamsPanelProps {
   teamSettings: TeamSettings;
   onUpdateTeam: (team: Team, settings: Partial<TeamSetting>) => void;
+  /** The coach's own kit, offered next to the ready ones. */
+  myKit?: TeamKit;
+  onSaveMyKit?: (kit: TeamKit) => void;
 }
 
 function ColorField({
@@ -92,13 +95,22 @@ function TeamSection({
   team,
   settings,
   onUpdate,
+  myKit,
+  onSaveMyKit,
 }: {
   teamKey: Team;
   team: string;
   settings: TeamSetting;
   onUpdate: (settings: Partial<TeamSetting>) => void;
-}) {
+} & Pick<TeamsPanelProps, 'myKit' | 'onSaveMyKit'>) {
   const { t } = useTranslation();
+  const worn: TeamKit = {
+    primaryColor: settings.primaryColor,
+    secondaryColor: settings.secondaryColor ?? '#ffffff',
+    goalkeeperColor: settings.goalkeeperColor ?? DEFAULT_TEAM_SETTINGS[teamKey]?.goalkeeperColor ?? '#fbbf24',
+  };
+  const wearsMyKit = !!myKit && myKit.primaryColor === worn.primaryColor
+    && myKit.secondaryColor === worn.secondaryColor && myKit.goalkeeperColor === worn.goalkeeperColor;
   return (
     <div className="space-y-3">
       {/* Team header with color preview */}
@@ -114,6 +126,22 @@ function TeamSection({
       <div>
         <label className="block text-xs text-muted mb-1">{t('teamsPanel.kitPresets')}</label>
         <div className="flex flex-wrap gap-2">
+          {myKit && (
+            <button
+              type="button"
+              onClick={() => onUpdate({ ...myKit })}
+              aria-pressed={wearsMyKit}
+              className="flex items-center gap-1.5 rounded border border-accent px-1.5 text-xs text-text"
+              data-testid={`team-${teamKey}-my-kit`}
+            >
+              <span className="flex overflow-hidden rounded">
+                <span className="w-3 h-5" style={{ backgroundColor: myKit.primaryColor }} />
+                <span className="w-3 h-5" style={{ backgroundColor: myKit.secondaryColor }} />
+                <span className="w-3 h-5" style={{ backgroundColor: myKit.goalkeeperColor }} />
+              </span>
+              {t('squadStrip.myKit')}
+            </button>
+          )}
           {TEAM_KIT_PRESETS.map((kit) => (
             <button
               key={kit.id}
@@ -167,6 +195,17 @@ function TeamSection({
         onChange={(goalkeeperColor) => onUpdate({ goalkeeperColor })}
         testId={`team-${teamKey}-goalkeeper`}
       />
+
+      {onSaveMyKit && !wearsMyKit && (
+        <button
+          type="button"
+          onClick={() => onSaveMyKit(worn)}
+          className="w-full rounded border border-border bg-surface2 px-3 py-2 text-sm font-medium text-text hover:border-accent"
+          data-testid={`team-${teamKey}-save-kit`}
+        >
+          {t('squadStrip.saveMyKit')}
+        </button>
+      )}
     </div>
   );
 }
@@ -180,7 +219,7 @@ const TEAM_ORDER: Array<{ key: Team; label: string }> = [
 ];
 
 /** Main TeamsPanel component */
-export function TeamsPanel({ teamSettings, onUpdateTeam }: TeamsPanelProps) {
+export function TeamsPanel({ teamSettings, onUpdateTeam, myKit, onSaveMyKit }: TeamsPanelProps) {
   const { t } = useTranslation();
   return (
     <div className="space-y-6 sm:p-4">
@@ -198,6 +237,8 @@ export function TeamsPanel({ teamSettings, onUpdateTeam }: TeamsPanelProps) {
               team={t(label)}
               settings={settings}
               onUpdate={(patch) => onUpdateTeam(key, patch)}
+              myKit={myKit}
+              onSaveMyKit={onSaveMyKit}
             />
           </div>
         );

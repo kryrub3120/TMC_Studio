@@ -1091,6 +1091,7 @@ export const es: Dictionary = {
       guide: { title: 'Crea un ejercicio completo', 1: { title: 'Añade el gráfico', body: 'Elige un dibujo existente o prepara uno nuevo en el editor de pizarra.' }, 2: { title: 'Describe el trabajo', body: 'Define objetivo, organización, duración, jugadores y material.' }, 3: { title: 'Guarda y reutiliza', body: 'El ejercicio se guarda automáticamente y queda disponible en cada sesión.' } },
     },
     session: {
+      cardPlayers: 'Jugadores',
       loadPresetGroups: 'Cargar grupos',
       exportPdf: 'Descargar PDF', nameLabel: 'Nombre de la sesión', downloadPdf: 'Descargar PDF', downloadingPdf: 'Creando PDF…', print: 'Imprimir', pdfError: 'No se pudo crear el PDF. Inténtalo de nuevo.', eyebrow: 'Plan de sesión de entrenamiento', totalTime: 'Duración total', date: 'Fecha', microcycleDay: 'Día del microciclo', venue: 'Lugar', startTime: 'Hora', staff: 'Cuerpo técnico', objectives: 'Objetivos de la sesión', microcycle: 'Microciclo', mesocycle: 'Mesociclo', playerCount: 'Jugadores', exerciseLibrary: 'Biblioteca de ejercicios', exerciseLibraryHint: 'Añade ejercicios guardados directamente a la sesión.', searchExercises: 'Buscar ejercicios…', noExercises: 'No hay ejercicios coincidentes.', trainingContent: 'Contenido del entrenamiento', emptyPlan: 'Añade el primer ejercicio desde la biblioteca.', exerciseNotes: 'Contenido, reglas, variantes y notas…', squad: 'Plantilla', newGroup: 'Nuevo grupo', addGroup: 'Añadir grupo de posición', playersPlaceholder: 'Un jugador por línea', workOrganization: 'Organización del cuerpo técnico', addStaff: 'Añadir técnico', coach: 'Técnico', beforeTraining: 'Antes del entrenamiento', exerciseShort: 'Ej.', organizationNotes: 'Organización de espacios / material', equipmentNotes: 'Material y preparación', lineupNotes: 'Alineaciones y notas adicionales',
       guide: { title: 'Crea un plan de entrenamiento', 1: { title: 'Completa los datos', body: 'Define fecha, MD, lugar, técnicos, objetivos, cargas y plantilla.' }, 2: { title: 'Añade ejercicios', body: 'Usa la biblioteca y define orden, duración e instrucciones de cada bloque.' }, 3: { title: 'Organiza y exporta', body: 'Asigna responsabilidades, añade material y guarda o imprime el plan en PDF.' } },
@@ -2323,6 +2324,9 @@ export const es: Dictionary = {
     pasteHint: 'Pega una lista: un jugador por línea. GK marca al portero.',
     pasteExample: '1 Nombre GK\n4 Nombre\nNombre 9\nNombre',
     addCount: 'Añadir jugadores: {{count}}',
+    myKit: 'Mi equipación',
+    saveMyKit: 'Guardar como mi equipación',
+    myKitSaved: 'Guardado. Está en los conjuntos.',
     part: {
       kits: 'Conjuntos',
       primaryColor: 'Camiseta',

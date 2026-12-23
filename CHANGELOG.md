@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Na stronę** trafia tylko to, co widać w animacji; nazwiska tylko na życzenie. Ćwiczenia z biblioteki nie mają publicznego linku.
 - Baza: migracja `20261223230000_add_shared_animations` (nowa tabela i funkcje).
 
+### TMC Studio: PDF sesji i mój strój (po testach 0.23.0)
+- **PDF konspektu to „Karta treningu”** (A4 pionowo): nagłówek z datą, godzinami i herbem klubu, pasek czasu, liczby, cele, ćwiczenia z rysunkiem i godziną rozpoczęcia, kadra, sztab, sprzęt i notatki. Tekst można zaznaczyć i ostro wydrukować, puste pola nie trafiają na kartę.
+- **„Zapisz jako mój strój”** w Skład, Strój (i w ustawieniach drużyn): własny komplet jest pod ręką na każdej tablicy.
+
 ### TMC Studio: nowy panel udostępniania (po testach 0.23.0)
 - **Podgląd** to dokładnie klatka filmu do posta: całe boisko, 16:9, także na telefonie trzymanym pionowo.
 - **Jedna kolumna** (obok filmu, a w pionie pod nim): tekst, widok, nazwiska i kroki. Główny przycisk na dole mówi, co zrobi teraz.
@@ -41,7 +45,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Obszar** ma kształty (prostokąt, koło, korytarz, dowolny) i wyłącznik przyciemnienia.
 - **Boisko:** kafelki „Pasy” i „Linie”, a „Do druku” to piąty wygląd boiska i nie zmienia już kolorów pasków. Obrysy są widoczne w druku.
 - **Ołówek** przy nazwie animacji. Post na X nie dostaje już ogólnego linku.
-
 
 Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.23.0.
 

@@ -77,3 +77,23 @@ test('print mode keeps the rail, and the strip works there without resizing the 
   await page.getByTestId('strip-close').click();
   await expect(page.getByTestId('focus-dock')).toBeVisible();
 });
+
+test('a kit saved as my own is at hand on another board', async ({ page }) => {
+  await useCloudUser(page, 'dev-e2e-my-kit');
+  await openBoard(page, 'default');
+  await page.getByTestId('rail-squad').click();
+  await page.getByTestId('strip-kit').click();
+  await expect(page.getByTestId('strip-kit-mine')).toHaveCount(0);
+  await page.getByTestId('strip-kit-navy-skyblue').click();
+  await page.getByTestId('strip-kit-save').click();
+  await expect(page.getByTestId('strip-kit-mine')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('strip-kit-save')).toHaveCount(0);
+
+  await openBoard(page, 'default');
+  await page.getByTestId('rail-squad').click();
+  await page.getByTestId('strip-kit').click();
+  await page.getByTestId('focus-team-away').click();
+  await page.getByTestId('strip-kit-mine').click();
+  await expect(page.getByTestId('strip-kit-mine')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('strip-kit-navy-skyblue')).toHaveAttribute('aria-pressed', 'true');
+});
