@@ -111,6 +111,8 @@ export type { SquadBenchProps } from './SquadBench.js';
 export type { SquadPlayer } from '@tmc/core';
 export { ProjectsDrawer, ProjectPreview } from './ProjectsDrawer.js';
 export type { ProjectItem, FolderItem } from './ProjectsDrawer.js';
+export { ProjectLibraryStrip } from './ProjectLibraryStrip.js';
+export type { ProjectLibraryStripProps } from './ProjectLibraryStrip.js';
 export { ContextMenu } from './ContextMenu.js';
 export type { ContextMenuItem } from './ContextMenu.js';
 export { FolderColorPicker } from './FolderColorPicker.js';
@@ -147,5 +149,6 @@ export type { TutorialStep, Plan, TutorialStepContent } from './tutorialSteps.js
 
 // Color utilities
 export { SHARED_COLORS, getColorsForMode, sanitizeColorForPrint, TEAM_KIT_PRESETS } from './colors.js';
+export { createCheckoutUrl } from './checkout.js';
 export { parseSquadRoster } from './squadRoster.js';
 export { scrollHorizontalStrip } from './horizontalWheel.js';

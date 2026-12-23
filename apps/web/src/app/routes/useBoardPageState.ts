@@ -3,6 +3,7 @@
  * Extracted from App.tsx for modularity
  */
 
+import type { ReactNode } from 'react';
 import { useCallback, useRef, useMemo, useEffect } from 'react';
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, DEFAULT_PLAYER_ORIENTATION_SETTINGS, getPitchDimensions, isPlayerElement, isArrowElement, isZoneElement, isTextElement, isBallElement, isEquipmentElement, hasPosition, isDefaultStepName } from '@tmc/core';
@@ -26,6 +27,8 @@ export interface BoardPageProps {
   onCloseProjectsDrawer: () => void;
   /** Whether the account and settings panel is open. */
   settingsOpen?: boolean;
+  /** Project strip shown under the pitch; replaces the bench and playback bar. */
+  library?: ReactNode;
   onCloseSettingsModal: () => void;
   onOpenAuthModal: () => void;
   onOpenSettingsModal: (tab?: SettingsTab) => void;

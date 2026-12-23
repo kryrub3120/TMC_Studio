@@ -53,6 +53,9 @@ test.describe("Coaching library workflow", () => {
       if (await workspaceButton.isVisible().catch(() => false)) await workspaceButton.click();
       else await page.locator('[data-tour="projects"] button').first().click();
       await expect(page.locator('[data-tour="projects-panel"]')).toBeVisible();
+      // On the board the strip opens first; this test walks through the full library.
+      const expand = page.getByTestId("library-expand");
+      if (await expand.isVisible()) await expand.click();
     };
 
     await openLibrary();

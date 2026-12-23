@@ -11,8 +11,8 @@ const AnimationShow = lazy(() => import('./AnimationShow'));
 
 interface ShowHostProps {
   hiddenIds: ReadonlySet<string>;
-  onSignIn: () => void;
-  onSeePro: () => void;
+  onComparePlans: (cycle: 'monthly' | 'yearly') => void;
+  onSavePdf: () => Promise<void> | void;
 }
 
 export function ShowHost(props: ShowHostProps) {
@@ -20,7 +20,9 @@ export function ShowHost(props: ShowHostProps) {
   return open ? <OpenShow {...props} /> : null;
 }
 
-function OpenShow({ hiddenIds, onSignIn, onSeePro }: ShowHostProps) {
+function OpenShow({ hiddenIds, onComparePlans, onSavePdf }: ShowHostProps) {
+  const resume = usePlaybackStore((s) => s.resume);
+  const [step] = useState(() => useBoardStore.getState().currentStepIndex);
   // The show is a picture of the document at the moment it was opened.
   const [show] = useState(() => {
     const { document, currentStepIndex, elements } = useBoardStore.getState();
@@ -31,13 +33,14 @@ function OpenShow({ hiddenIds, onSignIn, onSeePro }: ShowHostProps) {
   const [name] = useState(() => useBoardStore.getState().document.name);
   // For a picture the show waits at the step the coach is looking at.
   const [still] = useState(() => (usePlaybackStore.getState().isStill ? useBoardStore.getState().currentStepIndex : undefined));
+  const [saveNow] = useState(() => usePlaybackStore.getState().isSaving);
   const [loop] = useState(() => useUIStore.getState().isLooping);
   const close = useCallback(() => usePlaybackStore.getState().setShowOpen(false), []);
   return (
     <Suspense fallback={null}>
       <AnimationShow show={show} name={name} loop={loop} still={still} onClose={close}
-        canSave={can('exportAnimation') === true} canSave25D={can('export25D') === true}
-        onSignIn={() => { close(); onSignIn(); }} onSeePro={() => { close(); onSeePro(); }} />
+        canSave={can('exportAnimation') === true} canSave25D={can('export25D') === true} canSavePdf={can('exportPDF') === true}
+        onSavePdf={onSavePdf} onComparePlans={onComparePlans} step={step} resume={resume} saveNow={saveNow} />
     </Suspense>
   );
 }

@@ -50,7 +50,7 @@ test('one step in 2.5D is a picture, shown with the whole pitch', async ({ page 
   const show = page.getByTestId('show');
   await expect(show).toHaveAttribute('data-state', 'paused');
   await expect(page.getByTestId('show-play')).toHaveCount(0);
-  await expect(page.getByTestId('show-picture')).toBeVisible();
+  await expect(page.getByTestId('show-save')).toHaveText('Save picture');
   // Two full teams fill the pitch, so there is nothing to come closer to.
   await expect(page.getByTestId('show-closeup')).toHaveCount(0);
   await page.getByTestId('show-canvas').click();

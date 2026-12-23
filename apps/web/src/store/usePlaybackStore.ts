@@ -4,6 +4,7 @@
  */
 
 import { create } from 'zustand';
+import type { ShowResume } from '../stage/showIntent';
 
 interface PlaybackState {
   /** Animation progress (0 = at currentStep, 1 = at nextStep) */
@@ -16,7 +17,12 @@ interface PlaybackState {
   isShowOpen: boolean;
   /** The show was opened to save a picture of the current step. */
   isStill: boolean;
-  setShowOpen: (open: boolean, still?: boolean) => void;
+  /** `save`: with the "what to save" strip already open. */
+  setShowOpen: (open: boolean, still?: boolean, save?: boolean) => void;
+  isSaving: boolean;
+  /** Set when the show is opened again after signing in or paying. */
+  resume: ShowResume | null;
+  setResume: (resume: ShowResume | null) => void;
   /** How many times faster the animation plays, on the board and in the show. */
   speed: number;
   /** The next speed, and after the fastest one the first. */
@@ -40,7 +46,10 @@ export const usePlaybackStore = create<PlaybackState>()((set, get) => ({
 
   isShowOpen: false,
   isStill: false,
-  setShowOpen: (isShowOpen, isStill = false) => set({ isShowOpen, isStill }),
+  isSaving: false,
+  setShowOpen: (isShowOpen, isStill = false, isSaving = isStill) => set(isShowOpen ? { isShowOpen, isStill, isSaving } : { isShowOpen, isStill, isSaving, resume: null }),
+  resume: null,
+  setResume: (resume) => set({ resume }),
 
   speed: 1,
   nextSpeed: () => set(({ speed }) => ({ speed: SPEEDS.find((s) => s > speed) ?? SPEEDS[0] })),

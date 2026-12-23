@@ -170,11 +170,6 @@ export function BoardPage(props: BoardPageProps) {
     : null;
   // The strip takes the place of the bottom bar, so the pitch keeps its size.
   const shortcutsOpen = state.cheatSheetVisible;
-  // The library is not one of the strips yet, so it gives way to the list here.
-  useEffect(() => {
-    if (shortcutsOpen) onCloseProjectsDrawer();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shortcutsOpen]);
   // Beside the steps the zoom does not cover the pitch. A narrow or upright screen has
   // no room there, but it has some under the pitch.
   const zoomInBar = (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !state.bottomBarCollapsed;
@@ -338,6 +333,13 @@ export function BoardPage(props: BoardPageProps) {
   const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [benchTarget, setBenchTarget] = useState<HTMLDivElement | null>(null);
+  const bottomStrip = useUIStore((s) => s.bottomStrip);
+  const setBottomStrip = useUIStore((s) => s.setBottomStrip);
+  const squadStrip = bottomStrip === 'squad' || bottomStrip === 'forms' ? bottomStrip : null;
+  // The rail opens it; where there is no rail, the bench stays as it was.
+  const squadShown = rail && !focusMode && squadStrip !== null;
+  const viewShown = !focusMode && bottomStrip === 'view';
+  const stripShown = squadShown || viewShown;
   // The settings panel takes the right side; a wide left panel would squeeze the pitch.
   useEffect(() => {
     if (props.settingsOpen) setPanel(null);
@@ -347,29 +349,26 @@ export function BoardPage(props: BoardPageProps) {
     if (focusMode) onCloseSettingsModal();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusMode]);
-  const bottomStrip = useUIStore((s) => s.bottomStrip);
-  const setBottomStrip = useUIStore((s) => s.setBottomStrip);
-  const squadStrip = bottomStrip === 'squad' || bottomStrip === 'forms' ? bottomStrip : null;
-  // The rail opens it; where there is no rail, the bench stays as it was.
-  const squadShown = rail && !focusMode && squadStrip !== null;
-  const viewShown = !focusMode && bottomStrip === 'view';
-  const stripShown = squadShown || viewShown;
+  // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
+  const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
+  const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
   const selectPanel = (next: BoardPanel) => {
+    // One wide panel at a time: opening a left one closes the account panel.
+    if (next !== panel) onCloseSettingsModal();
     if (next === 'library') {
-      setBottomStrip(null);
-      onOpenProjectsDrawer('all');
+      // Opening it replaces whatever strip was there.
+      if (props.library) onCloseProjectsDrawer();
+      else onOpenProjectsDrawer('all');
       return;
     }
     // One strip at the bottom at a time, and the side panel stays as it was.
-    if (next === 'squad' || next === 'formations') {
-      const strip = next === 'squad' ? 'squad' : 'forms';
+    if (next === 'squad' || next === 'formations' || next === 'exercise' || next === 'session') {
+      const strip = next === 'formations' ? 'forms' : next;
       onCloseProjectsDrawer();
-      if (panel === 'exercise' || panel === 'session') setPanel(null);
       setBottomStrip(bottomStrip === strip ? null : strip);
       return;
     }
-    if (next === 'exercise' || next === 'session') setBottomStrip(null);
-    setExpanded(next === 'session');
+    setExpanded(false);
     setPanel(next === panel ? null : next);
   };
   const draw = (tool: ActiveTool) => {
@@ -438,6 +437,7 @@ export function BoardPage(props: BoardPageProps) {
         isOnline={state.isOnline}
         onExport={(format) => {
           switch (format) {
+            case 'video': useUIStore.getState().pause(); usePlaybackStore.getState().setShowOpen(true, false, true); break;
             case 'png': state.exportController.exportPNG(); break;
             case 'png-all': state.exportController.exportAllSteps(); break;
             case 'jpg': state.exportController.exportJPG(); break;
@@ -518,7 +518,7 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {rail && !focusMode && <>
-          <BoardRail benchRef={setBenchTarget} active={panel} strip={squadStrip === 'forms' ? 'formations' : squadStrip} onSelect={selectPanel} />
+          <BoardRail benchRef={setBenchTarget} active={props.library ? 'library' : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
@@ -543,10 +543,6 @@ export function BoardPage(props: BoardPageProps) {
                 {panel === 'pitch' && <RailPitch pitchSettings={state.pitchSettings}
                   onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
                   onRotatePitch={rotatePitch} onTogglePrintMode={state.togglePrintMode} isPrintMode={state.isPrintMode} />}
-                {(panel === 'exercise' || panel === 'session') && props.coaching && (
-                  <RailCoaching key={panel} {...props.coaching} kind={panel}
-                    onBrowse={() => onOpenProjectsDrawer(panel)} onPlan={() => selectPanel('session')} />
-                )}
                 {panel === 'add' && (
                   <BoardTools {...tools} onAddText={state.addTextAtCursor}
                     onSelectArrowTool={type => draw(type === 'pass' ? 'arrow-pass' : type === 'run' ? 'arrow-run' : type === 'shoot' ? 'arrow-shoot' : 'arrow-dribble')}
@@ -556,8 +552,10 @@ export function BoardPage(props: BoardPageProps) {
             </aside>
           )}
         </>}
-        {/* Canvas area */}
-      <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative">
+        {/* Canvas area, with the project strip under the pitch when it is open */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-0">
+      {/* The strip replaces the Focus bottom dock too: over a smaller pitch it would cover it. */}
+      <div className={`flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative ${props.library ? `[&_.coach-bottom]:hidden ${focusMode ? 'md:pt-[68px]' : ''}` : ''}`}>
           <BoardCanvasSection
             switchInHeader={rail}
             coachPro={state.authIsPro}
@@ -646,7 +644,7 @@ export function BoardPage(props: BoardPageProps) {
             </div>
           )}
 
-          {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} onSignIn={onOpenAuthModal} onSeePro={() => onOpenPricingModal()} />}
+          {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} onComparePlans={() => onOpenPricingModal()} onSavePdf={state.exportController.exportPDF} />}
 
           {/* Shortcuts Hint (one-time) */}
           {!state.focusMode && (
@@ -672,7 +670,7 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {/* Zoom Widget */}
-          {!focusMode && !zoomInBar && (
+          {!focusMode && (!zoomInBar || coachingBar) && (
             <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end rounded-lg border border-border bg-surface/95 py-1 pl-1 shadow-md backdrop-blur-md sm:flex-row sm:items-center">
               <ViewButton />
               <ZoomWidget {...zoomProps} inline />
@@ -743,17 +741,20 @@ export function BoardPage(props: BoardPageProps) {
             onClose={state.contextMenu.hideMenu}
           />
         </div>
+        {props.library}
+        </div>
 
         {/* Right Inspector */}
-        {!focusMode && (!rail || state.selectedIds.length > 0) && inspector}
+        {!focusMode && !props.library && (!rail || state.selectedIds.length > 0) && inspector}
       </div>
 
-      <div className="relative shrink-0" data-testid="board-bottom">
+      {/* The library strip takes the place of the bench and playback bar. */}
+      {!props.library && <div className="relative shrink-0" data-testid="board-bottom">
       {/* The strip lies on the hidden bar, so the board keeps its size. */}
       <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: '' } : {})}>
       {!focusMode && <>
       {/* Expanded bench stays above playback controls. The desktop rail hosts collapsed actions. */}
-      <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
+      {(!coachingBar || !state.squadVisible) && <div className={rail && !state.squadVisible ? 'contents' : 'relative z-40 w-full shrink-0 overflow-visible border-t border-border bg-surface'}>
         <SquadBench
           collapsedTarget={rail ? benchTarget : null}
           squad={state.squad}
@@ -771,8 +772,13 @@ export function BoardPage(props: BoardPageProps) {
           onApplyLineupPreset={(slot) => useBoardStore.getState().applyLineupPreset(slot)}
           onEditLineupPreset={(slot) => { props.onEditLineupPreset(slot, 'bench'); }}
         />
-      </div>
-      <SmartBottomBar
+      </div>}
+      {coachingBar && props.coaching && (
+        <RailCoaching key={coachingBar} {...props.coaching} kind={coachingBar} onClose={() => setBottomStrip(null)}
+          onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => setBottomStrip('session')}
+          onLimit={() => onOpenPricingModal()} />
+      )}
+      {!coachingBar && <SmartBottomBar
         desktopRail={rail && !hasCoarsePointer()}
         elementCount={state.elements.length}
         canUndo={state.canUndo}
@@ -813,7 +819,7 @@ export function BoardPage(props: BoardPageProps) {
         trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<RotatePitchButton /><ViewButton /><ZoomWidget {...zoomProps} inline /></> : undefined}
         version={appVersion}
         onNavigate={onNavigateFooter}
-      />
+      />}
 
       </>}
       </div>
@@ -828,7 +834,7 @@ export function BoardPage(props: BoardPageProps) {
           />
         </div>
       )}
-      </div>
+      </div>}
       <Tooltips resolve={resolveShortcut} />
       </div>
       {/* Command Palette */}
