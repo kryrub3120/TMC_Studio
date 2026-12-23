@@ -78,7 +78,10 @@ for (const kind of ['zone', 'ladder']) {
     const x = origin.x + 420 * scale, y = origin.y + 310 * scale;
     await page.touchscreen.tap(x, y);
     await page.touchscreen.tap(x, y);
-    if (kind === 'zone') await page.getByRole('button', { name: 'Strefa', exact: true }).tap();
+    if (kind === 'zone') {
+      await page.getByTestId('touch-zones').tap();
+      await page.getByTestId('touch-zone').tap();
+    }
     else {
       await page.getByTestId('touch-equipment').tap();
       await page.getByTestId('touch-equipment-ladder').tap();

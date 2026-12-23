@@ -385,9 +385,9 @@ describe("email OTP sign-in", () => {
       data: null,
       error: {
         name: "AuthApiError",
-        message: "Signups not allowed for otp for user owner@example.test",
-        status: 422,
-        code: "signup_disabled",
+        message: "Unexpected failure for user owner@example.test",
+        status: 500,
+        code: "unexpected_failure",
       },
     });
     const unavailable = await expectCloudError(
@@ -395,7 +395,16 @@ describe("email OTP sign-in", () => {
     );
     expect(unavailable.code).toBe("unavailable");
     expect(unavailable.message).not.toContain("owner@example.test");
-    expect(unavailable.message).not.toContain("Signups");
+    expect(unavailable.message).not.toContain("Unexpected");
+
+    // An unknown address looks the same as a known one.
+    for (const code of ["otp_disabled", "signup_disabled"]) {
+      auth.signInWithOtp.mockResolvedValueOnce({
+        data: null,
+        error: { name: "AuthApiError", message: "Signups not allowed for otp", status: 422, code },
+      });
+      await expect(requestEmailOtp(client, "stranger@example.test")).resolves.toBeUndefined();
+    }
 
     auth.signInWithOtp.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     const network = await expectCloudError(

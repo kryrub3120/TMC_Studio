@@ -58,6 +58,7 @@ Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzeda�
 Nowy edytor: boisko na środku, narzędzia w paskach pod nim.
 
 ### Added
+- **TMC Studio, udostępnianie** — pasek „Udostępnij” pod animacją: opis posta, film (obraz przy jednym kroku) i przycisk X albo okno aplikacji. Z góry na darmowym koncie, 2,5D w Pro, nazwiska domyślnie ukryte. (#351)
 - **TMC Studio, panel konta i ustawień** — kliknięcie awatara otwiera wąski panel po prawej z działami Konto, Klub i sztab, Edytor, Trening i Pomoc; boisko obok zostaje widoczne. Zastępuje okno ustawień, menu konta i ikonę zębatki. Data nowego treningu ma domyślnie „Auto” (do 15:00 dziś, później jutro). Zdjęcie profilowe jest teraz widoczne, a „Boisko” otwiera boisko zamiast profilu.
 - **TMC Studio, biblioteka pod boiskiem** — na komputerze i iPadzie projekty są w poziomym pasku pod boiskiem: klik pokazuje projekt, a pasek zostaje otwarty; prawy przycisk, przytrzymanie lub „···” otwiera menu radialne (otwórz, nazwa, folder, powiel, ulubione, usuń). Pełna biblioteka jest pod przyciskiem obok „+ Nowe”. Telefon bez zmian.
 - **TMC Studio, droga do Pro** — w pokazie 2,5D pasek pod animacją: co zapisać (film 2,5D, film z góry, GIF, obraz, PDF), poziomo lub pionowo, plan Pro i konto bez zamykania pokazu. Po zalogowaniu, zakupie albo rezygnacji w Stripe wraca ten sam pokaz. W cenniku na telefonie i iPadzie Pro jest pierwszy i gra w nim animacja użytkownika.
@@ -66,7 +67,17 @@ Nowy edytor: boisko na środku, narzędzia w paskach pod nim.
 - **TMC Studio, przycisk Widok** — zastępuje panel Warstwy; przełączniki „Sprzęt” i „Rysunki” naprawdę chowają elementy (#340).
 - **TMC Studio, skróty i Pomoc** — dymki i pasek skrótów zamiast panelu po prawej; nowa Pomoc z wyszukiwarką i odpowiedziami krok po kroku (#346).
 
+### Changed
+- **TMC Studio** — Od tabletu w górę edytor ma ten sam dolny pasek co Focus: cofnij, skład i formacje, numerowane kroki, efekty, zoom i Widok. Pasek leży pod boiskiem, stopka z linkami zostaje.
+- **TMC Studio** — Przycisk odtwarzania puszcza animację na płaskim boisku (2,5D ma swój przełącznik). Powielanie kroku, pętla, czas i tempo są pod „⋯” przy krokach; kroki przestawia się przeciąganiem i `Alt+←/→`.
+- **TMC Studio** — Telefon i samouczek zostają na starym pasku. Zmiana wysokości paska zniknęła, zwijanie zostało.
+- **TMC Studio** — Prawy przycisk myszy otwiera to samo koło co dotyk, dla każdego elementu i pustego boiska, także w druku; pionowe menu zniknęło.
+- **TMC Studio** — Puste boisko na iPadzie i telefonie: koło z podmenu zamiast kafelków. Przytrzymanie dowolnego elementu otwiera jego koło.
+- **TMC Studio** — Kółko myszy i dwa palce na gładziku przybliżają i oddalają do kursora (bez `⌘/Ctrl`), także nad zaznaczonym elementem; po powiększeniu `Shift` + przeciągnięcie zaznacza ramką.
+- **TMC Studio** — Tryb do druku (`W`) ma jasne paski, także w Focusie i przy ciemnym motywie; po wyjściu wraca motyw użytkownika.
+
 ### Fixed
+- **TMC Studio, zaznaczanie** — prawy klik w element z zaznaczonej grupy nie rozbija zaznaczenia.
 - **TMC Studio, eksport** — PNG, JPG, GIF, PDF, SVG i miniatura projektu pokazują całe boisko niezależnie od zoomu, przesunięcia i otwartych paneli.
 - **TMC Studio, tryb do druku** — to tylko widok i eksport; kolory boiska w projekcie zostają. Nie chowa już pasków, narzędzi Focusa ani przełącznika 2,5D, a bramki są prostym obrysem.
 - **TMC Studio, 2,5D** — jedna klatka to obraz bez odtwarzania; widać całe wybrane boisko, a zbliżenie na akcję jest pod przyciskiem.

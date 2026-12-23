@@ -6,7 +6,7 @@
  * - Stage fills the container (width=containerW, height=containerH), scale=1, x=y=0
  * - Root Group inside Stage holds transform: scaleX/Y=effectiveZoom, x/y=panOffset
  * - World coords stable: worldX = (screenX - panX) / zoom
- * - Ctrl/Cmd+wheel = zoom to cursor point
+ * - Wheel, two fingers or Ctrl/Cmd+wheel = zoom to cursor point
  * - Space+drag = pan (modifies panOffset directly)
  * - Fit = reset pan so pitch centered, zoom=1
  */
@@ -16,6 +16,7 @@ import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRe
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, hasSetDirection, isBallElement, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline } from '@tmc/core';
+import { createPortal } from 'react-dom';
 import { CoachDock } from './CoachDock';
 import { SquadStrip } from './SquadStrip';
 import { ViewButton, ViewStrip } from './ViewStrip';
@@ -72,6 +73,13 @@ export interface BoardCanvasSectionProps {
   isPlaying: boolean;
   activeTool: string | null;
   isPrintMode: boolean;
+  /** Where the editor keeps the bottom bar, under the board; in Focus it floats over the pitch. */
+  barTarget?: HTMLElement | null;
+  /** Zoom and view controls of the bar under the board. */
+  barTools?: ReactNode;
+  /** A right click: the wheel to open, in screen pixels. */
+  menu?: { x: number; y: number; elementId: string | null; seq: number };
+  onMenuClose: () => void;
   
   // Marquee state
   marqueeStart: Position | null;
@@ -140,7 +148,11 @@ export interface BoardCanvasSectionProps {
 const MIN_CONTAINER_SIZE = 200;
 const MAX_FIT_UPSCALE = 2.8; // pitch is the hero — let it fill ~85-92% of the work area on laptops/Macs
 const PAN_CLAMP_MARGIN = 200;
-const WHEEL_ZOOM_FACTOR = 0.001; // sensitivity for Ctrl+wheel zoom
+// Ctrl/⌘ + wheel is also how a trackpad pinch arrives; plain scrolling is stronger.
+const PINCH_ZOOM_FACTOR = 0.001;
+const SCROLL_ZOOM_FACTOR = 0.0025;
+/** One event never jumps further: a mouse notch is about 100, a trackpad sends many small ones. */
+const SCROLL_STEP_MAX = 60;
 /** Minimum drag distance (px) to initiate natural pan — below this = click (clear selection) */
 const NATURAL_PAN_THRESHOLD = 5;
 
@@ -163,6 +175,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     isPlaying,
     activeTool,
     isPrintMode,
+    menu,
+    onMenuClose,
     marqueeStart,
     marqueeEnd,
     drawingStart,
@@ -333,7 +347,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   }, [canvasWidth, canvasHeight, effectiveZoom, containerSize]);
 
   const canStartNaturalPan = useCallback((e: React.PointerEvent) => {
-    if (e.button !== 0) return false;
+    // Shift keeps the selection frame on a zoomed pitch.
+    if (e.button !== 0 || e.shiftKey) return false;
     if (activeTool && activeTool !== 'select') return false;
     if (!(e.target instanceof HTMLCanvasElement)) return false;
 
@@ -438,14 +453,19 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     }
   }, []);
 
-  // ─── Ctrl/Cmd+Wheel zoom-to-cursor (True Virtual Canvas) ────────────
+  // ─── Wheel, two fingers and Ctrl/Cmd+wheel zoom to cursor (True Virtual Canvas) ────────────
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     const handleWheel = (e: WheelEvent) => {
-      if (!e.ctrlKey && !e.metaKey) return;
-      if (e.altKey) return;
+      // Alt + wheel turns a player; Shift + wheel scrolls sideways.
+      if (e.altKey || e.shiftKey) return;
+      // What lies over the pitch scrolls itself.
+      if ((e.target as Element).closest('[data-touch-layer], [role="dialog"], [role="menu"]')) return;
+      const pinch = e.ctrlKey || e.metaKey;
+      // A mostly sideways swipe is not a zoom.
+      if (!pinch && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       // ETAP 4: lock prevents wheel zoom
       if (isViewLocked(useUIStore.getState())) return;
       e.preventDefault();
@@ -454,7 +474,11 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       const currentZoom = useUIStore.getState().zoom;
       const currentEffective = currentZoom * fitZoom;
 
-      const delta = -e.deltaY * WHEEL_ZOOM_FACTOR;
+      // Lines and pages (some mice in Firefox) in pixels.
+      const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+      const delta = pinch
+        ? -pixels * PINCH_ZOOM_FACTOR
+        : -Math.max(-SCROLL_STEP_MAX, Math.min(SCROLL_STEP_MAX, pixels)) * SCROLL_ZOOM_FACTOR;
       const newUserZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, currentZoom * (1 + delta)));
       const newEffective = newUserZoom * fitZoom;
 
@@ -640,6 +664,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const [touchPoint, setTouchPoint] = useState<Position>();
   const [touchDragging, setTouchDragging] = useState(false);
   const [extended, setExtended] = useState(false);
+  const [heldAt, setHeldAt] = useState<Position>();
   const tap = useRef<{ pointerId: number; x: number; y: number; time: number; id?: string }>();
   const previousTap = useRef<Position & { time: number; id?: string }>();
   const [doubleTapped, setDoubleTapped] = useState(false);
@@ -648,7 +673,34 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     tap.current = undefined;
     previousTap.current = undefined;
     setTouchTarget(undefined);
-  }, [currentStepIndex, editable, focusMode]);
+    onMenuClose();
+  }, [currentStepIndex, editable, focusMode, onMenuClose]);
+  // Zooming moves everything from under the wheel.
+  useEffect(() => {
+    setTouchTarget(undefined);
+    onMenuClose();
+  }, [zoom, onMenuClose]);
+  // Where the right click fell, fixed at the moment of the click.
+  const clicked = useMemo(() => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!menu || !rect) return undefined;
+    return { x: (menu.x - rect.left - panOffset.x) / effectiveZoom, y: (menu.y - rect.top - panOffset.y) / effectiveZoom };
+    // Only a new click moves the wheel.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [menu?.seq]);
+  useEffect(() => {
+    if (!menu) return;
+    // While a tool draws or the animation plays there is no wheel to open.
+    if (!editable) {
+      onMenuClose();
+      return;
+    }
+    const outside = (e: PointerEvent) => {
+      if (!(e.target as Element).closest?.('[data-touch-layer]') && !containerRef.current?.contains(e.target as Node)) onMenuClose();
+    };
+    window.addEventListener('pointerdown', outside, true);
+    return () => window.removeEventListener('pointerdown', outside, true);
+  }, [menu, editable, onMenuClose, containerRef]);
   const target = elements.find((el) => el.id === touchTarget);
   const singleTarget = target && selectedIds.length === 1 && selectedIds[0] === target.id ? target : undefined;
   const selectedTool = editable && !touchDragging && !marqueeStart ? singleTarget : undefined;
@@ -658,9 +710,21 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const hasRotationGrip = player && playerOrientationSettings?.enabled &&
     (playerOrientationSettings.showArms || (playerOrientationSettings.showVision && player.showVision !== false));
   const menuPlayer = hasRotationGrip && !doubleTapped && !extended ? undefined : player;
-  const origin = menuPlayer?.position ?? (typeof touchTarget === 'object' ? touchTarget : undefined);
-  /** The wheel of a tapped spot needs the room of the bars. */
-  const focusBars = !origin || !!player;
+  // A held finger opens the wheel on anything else, too.
+  const held = extended && singleTarget && !player ? singleTarget : undefined;
+  const mouseWheel = editable && menu && clicked ? { target: elements.find((el) => el.id === menu.elementId) } : undefined;
+  const wheelTarget = mouseWheel ? mouseWheel.target : menuPlayer ?? held;
+  const centred = wheelTarget && (isPlayerElement(wheelTarget) || isBallElement(wheelTarget) || wheelTarget.type === 'equipment')
+    ? wheelTarget.position : undefined;
+  const origin = mouseWheel
+    ? centred ?? clicked
+    : menuPlayer?.position ?? (held ? centred ?? heldAt : typeof touchTarget === 'object' ? touchTarget : undefined);
+  /** In Focus the wheel of a tapped spot needs the room of the bars; under the board they are out of its way. */
+  const focusBars = !focusMode || !!mouseWheel || !origin || !!wheelTarget;
+  const closeWheel = () => {
+    setTouchTarget(undefined);
+    onMenuClose();
+  };
   const single = selectedIds.length === 1 ? elements.find((el) => el.id === selectedIds[0]) : undefined;
   const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
@@ -692,8 +756,11 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   function beginTap(e: React.PointerEvent) {
     tap.current = undefined;
     setTouchTarget(undefined);
+    onMenuClose();
     if (
       !editable ||
+      // A right click (on a Mac also Ctrl + click) opens the wheel by itself.
+      (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey)) ||
       (e.pointerType !== 'touch' && e.pointerType !== 'pen' && !(focusMode && e.pointerType === 'mouse' && e.button === 0 && !spaceHeld)) ||
       !e.isPrimary ||
       !(e.target as Element).closest('.konvajs-content')
@@ -733,6 +800,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     const repeated = prev && prev.id === start.id && e.timeStamp - prev.time < 350 &&
       Math.hypot(start.x - prev.x, start.y - prev.y) < 24;
     if (start.id) {
+      setHeldAt(pos);
       setDoubleTapped(!!repeated);
       if (!held && !repeated) previousTap.current = { x: start.x, y: start.y, time: e.timeStamp, id: start.id };
       setTouchPoint({ x: e.clientX, y: e.clientY });
@@ -743,6 +811,39 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       if (pos.x >= 0 && pos.y >= 0 && pos.x <= canvasWidth && pos.y <= canvasHeight) setTouchTarget(pos);
     } else previousTap.current = { x: start.x, y: start.y, time: e.timeStamp };
   }
+
+  // One bar for the editor and Focus: only its place differs.
+  const docked = !focusMode;
+  const bottomBar = (
+        <div data-touch-layer="" className={docked ? 'coach-bottom docked' : 'coach-bottom'}
+          onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+          <div className="coach-above">
+            {!docked && !props.coachPro && <span className="coach-mark" aria-hidden="true">TMC STUDIO</span>}
+            {QUICK_ANIMATION_ENABLED && focusBars && (effectPanel
+              ? !squadStrip && <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
+              : <><StepTitle /><VisionScope /></>)}
+          </div>
+          {!docked && viewStrip ? <ViewStrip /> : !docked && squadStrip ? <SquadStrip pro={props.coachPro} /> : <>
+          {focusBars && (
+            <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
+              pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
+          )}
+          {QUICK_ANIMATION_ENABLED && focusBars && <MotionBar stepArrows={desktopFocus || (docked && !hasCoarsePointer())} center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />}
+          {docked ? (
+            <div data-testid="bar-zoom" className={`coach-pill coach-group coach-zoom ${isPrintMode ? '' : 'dark'}`}>
+              <div className="coach-tools">{props.barTools}</div>
+            </div>
+          ) : <div data-testid="focus-zoom" className="coach-pill coach-group coach-zoom">
+            <button type="button" aria-label={t('zoom.outAria')} disabled={zoom <= ZOOM_MIN}
+              onClick={() => changeFocusZoom(-ZOOM_STEP)}>−</button>
+            <output>{Math.round(zoom * 100)}%</output>
+            <button type="button" aria-label={t('zoom.inAria')} disabled={zoom >= ZOOM_MAX}
+              onClick={() => changeFocusZoom(ZOOM_STEP)}>+</button>
+            <ViewButton dark />
+          </div>}
+          </>}
+        </div>
+  );
 
   return (
     <div
@@ -772,6 +873,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         }
       }}
       onContextMenuCapture={e => {
+        // The browser's own menu has no place on the pitch.
+        if ((e.target as Element).closest('.konvajs-content')) e.preventDefault();
         if (tap.current) {
           e.preventDefault();
           e.stopPropagation();
@@ -903,33 +1006,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         )}
       </CanvasShell>
       {!props.switchInHeader && !focusMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
-      {focusMode && (
-        <div data-touch-layer="" className="coach-bottom"
-          onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
-          <div className="coach-above">
-            {!props.coachPro && <span className="coach-mark" aria-hidden="true">TMC STUDIO</span>}
-            {QUICK_ANIMATION_ENABLED && focusBars && (effectPanel
-              ? !squadStrip && <EffectPanels view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />
-              : <><StepTitle /><VisionScope /></>)}
-          </div>
-          {viewStrip ? <ViewStrip /> : squadStrip ? <SquadStrip pro={props.coachPro} /> : <>
-          {editable && focusBars && (
-            <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
-              pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)} />
-          )}
-          {QUICK_ANIMATION_ENABLED && focusBars && <MotionBar stepArrows={desktopFocus} center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />}
-          <div data-testid="focus-zoom" className="coach-pill coach-group coach-zoom">
-            <button type="button" aria-label={t('zoom.outAria')} disabled={zoom <= ZOOM_MIN}
-              onClick={() => changeFocusZoom(-ZOOM_STEP)}>−</button>
-            <output>{Math.round(zoom * 100)}%</output>
-            <button type="button" aria-label={t('zoom.inAria')} disabled={zoom >= ZOOM_MAX}
-              onClick={() => changeFocusZoom(ZOOM_STEP)}>+</button>
-            <ViewButton dark />
-          </div>
-          </>}
-        </div>
-      )}
-      {!focusMode && effectsOpen && editable && QUICK_ANIMATION_ENABLED && (
+      {focusMode ? bottomBar : props.barTarget && createPortal(bottomBar, props.barTarget)}
+      {!focusMode && !props.barTarget && effectsOpen && editable && QUICK_ANIMATION_ENABLED && (
         <div data-touch-layer="" className="coach-bottom"
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <div className="coach-above justify-center">
@@ -940,7 +1018,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           <MotionBar effectsOnly center={viewCenter} dismissTools={() => setTouchTarget(undefined)} />
         </div>
       )}
-      {singleTap && ((selectedTool?.type === 'zone' && !selectedTool.spotlight) || selectedTool?.type === 'equipment') && (
+      {singleTap && !origin && ((selectedTool?.type === 'zone' && !selectedTool.spotlight) || selectedTool?.type === 'equipment') && (
         <div data-touch-layer="" data-testid="selection-options"
           className="absolute top-[72px] z-30 max-h-[60%] max-w-[min(94%,340px)] overflow-auto overscroll-contain rounded-3xl"
           style={singleTap.x < containerSize.width / 2 ? { right: 12 } : { left: 12 }}>
@@ -958,7 +1036,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           touch={singleTap} close={() => setTouchTarget(undefined)} />
       )}
       {editable&&origin&&<div data-touch-layer="" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>
-      <TouchTools selectInkAt={selectInkAt} extended={extended} key={player?.id??'field'} origin={origin} player={player} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={()=>setTouchTarget(undefined)}/>
+      <TouchTools selectInkAt={selectInkAt} mouse={!!mouseWheel} key={mouseWheel ? 'menu-' + menu!.seq : wheelTarget?.id ?? 'field'} origin={origin} target={wheelTarget} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={closeWheel} editText={id => onTextDoubleClick?.(id)}/>
       </div>}
     </div>
   );

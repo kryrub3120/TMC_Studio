@@ -71,6 +71,7 @@ test('after clearing in portrait the middle of the pitch accepts a double tap', 
   const y = box.y + box.height / 2;
   await page.touchscreen.tap(x, y);
   await page.touchscreen.tap(x, y);
+  await page.getByTestId('touch-field-more').tap();
   await page.getByTestId('touch-ink-start').tap();
   await expect(page.getByTestId('touch-ink')).toBeVisible();
   await expect(board).toHaveAttribute('data-element-count', '0');

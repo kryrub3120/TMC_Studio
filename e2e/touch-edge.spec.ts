@@ -108,9 +108,9 @@ async function expectMenuInsideViewport(page: Page, tools: Locator) {
 }
 
 async function expectMenuButtonsAccessible(page: Page, tools: Locator) {
-  const buttons = tools.getByRole("button");
-  await expect(buttons).toHaveCount(15);
-  for (let index = 0; index < 15; index++) {
+  const buttons = tools.getByRole("menuitem");
+  await expect(buttons).toHaveCount(8);
+  for (let index = 0; index < 8; index++) {
     const button = buttons.nth(index);
     await expect(button).toBeVisible();
     const box = (await button.boundingBox())!;
@@ -120,7 +120,7 @@ async function expectMenuButtonsAccessible(page: Page, tools: Locator) {
   }
   const viewport = page.viewportSize()!;
   const boxes = await tools
-    .getByRole("button")
+    .getByRole("menuitem")
     .evaluateAll((elements) =>
       elements.map((element) => element.getBoundingClientRect().toJSON()),
     );

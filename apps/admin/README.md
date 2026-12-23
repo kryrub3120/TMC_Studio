@@ -31,6 +31,12 @@ W Supabase Auth dodaj dokładny adres powrotu panelu z końcowym ukośnikiem. Op
 
 Uruchom node apps/admin/cloud-smoke.cjs z katalogu repozytorium. Test sam buduje wariant ze sztuczną konfiguracją i atrapami RPC. Po teście nie wdrażaj jego katalogu dist. Przebieg ręczny opisuje [TESTING.md](TESTING.md).
 
+## Logowanie i kod z telefonu
+
+Google, hasło, „Nie pamiętam hasła” i link na e-mail; o wejściu zawsze decyduje `admin_access()`. Panel nie nadaje dostępu przy rejestracji.
+
+Kod (TOTP) jest wymagany dopiero, gdy właściciel włączy go w „Bezpieczeństwo” (albo gdy dane konto ma własny). Sprawdza go baza (`aal2`). Po utracie wszystkich urządzeń operator usuwa kod w panelu Supabase (Authentication → Users). Konto z kodem może zmienić hasło w panelu, ale nie w TMC Studio, które nie ma ekranu kodu. Dziennik zmian (`admin_audit_log`) przyjmuje tylko dopisywanie.
+
 ## Publikacja
 
 Właściciel klika „Opublikuj” pod paskiem zapisu. Szkic bez tego kliknięcia jest prywatny. Redaktorzy tylko zapisują szkice.

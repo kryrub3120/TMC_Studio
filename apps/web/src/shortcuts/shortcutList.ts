@@ -51,9 +51,8 @@ function mouseItems(t: Translate) {
   return [
     item('menu'),
     item('addSelection', ['Shift', '⌘']),
-    item('zoom', ['⌘']),
+    item('zoom'),
     item('pan', [], `${t('shortcutStrip.mouse.space')} + `),
-    item('resize'),
     item('turn', ['Alt']),
     item('edit'),
   ];
