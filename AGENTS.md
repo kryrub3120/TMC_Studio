@@ -13,8 +13,10 @@ Język roboczy: polski. Właściciel: Krystian (`kryrub3120`).
 5. **Tablet friendly.** Pole dotykowe co najmniej 44 × 44 px, nic nie jest dostępne tylko przez `hover`, iPad w pionie i poziomie.
 6. **Cztery widoki razem:** komputer, telefon, iPad i tryb do druku (print friendly, klawisz `W`). Zmiana nie jest gotowa,
    dopóki żaden z nich się nie zepsuł.
-7. **Bez regresji.** Przebudowa nie gubi istniejących funkcji (eksport, ćwiczenie, konspekt, skład).
-8. **Uczciwie wobec użytkownika** (bez dark patterns): `docs/PRODUCT_PHILOSOPHY.md`.
+7. **Każde wejście przemyślane:** mysz (lewy, prawy, kółko), gładzik i gesty Maca, dotyk, rysik, telefon.
+   Tabela „działa dziś / cel”: `docs/EDITOR_RULES.md`.
+8. **Bez regresji.** Przebudowa nie gubi istniejących funkcji (eksport, ćwiczenie, konspekt, skład).
+9. **Uczciwie wobec użytkownika** (bez dark patterns): `docs/PRODUCT_PHILOSOPHY.md`.
 
 Uzgodnione decyzje o edytorze: `docs/EDITOR_RULES.md`. Błędy, których nie powtarzamy: `docs/agents/LESSONS.md`
 — przeczytaj przed zmianą, dopisz po każdym nowym błędzie.

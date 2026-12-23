@@ -11,6 +11,7 @@
 - [ ] New texts in `packages/ui/src/locales/{en,pl,es}.ts`
 - [ ] UI changes: screenshots from computer, phone, iPad (portrait and landscape) and print mode (`W`)
 - [ ] UI changes: pitch stays fully visible, touch targets ≥ 44 px, keyboard shortcuts still work, no lost features
+- [ ] Interaction changes: mouse, trackpad, touch, stylus and phone considered; table in `docs/EDITOR_RULES.md` updated
 - [ ] Checked against `docs/EDITOR_RULES.md` and `docs/agents/LESSONS.md`; new mistake added to LESSONS
 - [ ] What was NOT verified (e.g. physical iPad) is written in the summary
 - [ ] Impact on existing user data described (none / migration / cleanup)
