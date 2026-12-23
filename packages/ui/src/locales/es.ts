@@ -279,6 +279,18 @@ export const es: Dictionary = {
     }
 },
   changelog: { title: 'Novedades', description: 'Una historia clara de cómo mejoramos TMC Studio junto con la comunidad de entrenadores.', current: 'Versión actual del producto: {{version}}', latest: 'Última', sections: { new: 'Novedades', improved: 'Mejoras', fixed: 'Corregido' }, releases: {
+    v022: {
+      title: 'Nueva distribución en el ordenador',
+      summary: 'Las herramientas están en un menú lateral y describes el ejercicio y la sesión junto al campo.',
+      menu: 'En el ordenador, las herramientas, la plantilla, el campo y las capas están a la izquierda. El campo tiene más espacio.',
+      forms: 'Ejercicio y sesión junto al campo: añade ejercicios, ajusta el tiempo y el orden y descarga un PDF.',
+      focus: 'Focus en el ordenador: entra y sal con la tecla F y cambia de paso con las flechas.',
+      show: 'La presentación 2,5D tiene los controles fuera del campo, mejor encuadre y cambio de perspectiva. Al volver a 2D se mantienen el paso y la selección.',
+      squad: 'La plantilla recuerda el equipo y la pestaña elegidos.',
+      panels: 'Los paneles se adaptan a pantallas pequeñas y ya no estrechan el campo por los dos lados a la vez.',
+      drawing: 'Las zonas y flechas terminan bien aunque sueltes el ratón sobre un panel.',
+      size: 'El campo ya no cambia de tamaño al cambiar de modo ni al dibujar.',
+    },
     v021: {
       title: 'Flechas con relieve en 2,5D',
       summary: 'Las flechas de la vista 2,5D ahora son gruesas y fáciles de leer, como los jugadores y el material.',
