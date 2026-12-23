@@ -132,7 +132,7 @@ export function FocusSettings({ onNewAnimation, onRename, onOpenProjects, onShar
               strokeLinecap="round" aria-hidden="true" className="inline">
               <rect x="3" y="3" width="18" height="18" rx="5" /><path d="M12 8v8M8 12h8" />
             </svg>
-            <span className="coach-new-label ml-2 hidden md:inline">{t('projects.newAnimation')}</span>
+            <span className="coach-new-label ml-2 hidden lg:inline">{t('projects.newAnimation')}</span>
           </button>
         )}
         {QUICK_ANIMATION_ENABLED && (
