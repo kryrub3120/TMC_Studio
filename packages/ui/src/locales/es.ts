@@ -89,7 +89,7 @@ export const es: Dictionary = {
         "unlimited": "Ilimitado",
         "threePerType": "3 por tipo"
     },
-    "vatNote": "Los precios para consumidores de la UE incluyen IVA. Las empresas con un número de IVA intracomunitario válido se facturan con inversión del sujeto pasivo.",
+    "vatNote": "Los precios son finales e incluyen el IVA que corresponda. Las empresas de la UE de fuera de Polonia con un número de IVA intracomunitario válido se facturan con inversión del sujeto pasivo.",
     "faq": {
         "title": "Preguntas sobre facturación",
         "q1": "¿Gratis es realmente gratis?",
