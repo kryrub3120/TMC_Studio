@@ -6,6 +6,7 @@ import {
   sendCancellationScheduledEmail,
   sendPaymentFailedEmail,
   sendTrialEndingEmail,
+  sendPurchaseConfirmationEmail,
   sendWelcomeEmail,
   type BillingEmailStripe,
 } from '../_billingEmails';
@@ -65,8 +66,13 @@ describe('e-mail templates module', () => {
       retry_date: '14 grudnia 2026',
       cta_label: 'Otwórz ronda Premium',
       access_until: '17 grudnia 2026',
+      contract_date: '10 grudnia 2026',
+      price_line: 'Zapłacono dziś: 19 zł.',
+      consent_statement: 'Żądam…',
+      account_url: 'https://rondopedia.com/pl/account',
+      terms_url: 'https://tacticsmadeclear.store/pl/prawne/regulamin/',
     };
-    for (const template of ['welcome', 'trial-ending', 'payment-failed', 'confirm-subscription', 'account-deleted', 'cancellation-scheduled'] as const) {
+    for (const template of ['welcome', 'trial-ending', 'payment-failed', 'confirm-subscription', 'account-deleted', 'cancellation-scheduled', 'purchase-confirmation'] as const) {
       for (const language of ['pl', 'en', 'es'] as const) {
         const email = renderEmail(template, language, 'rondo', vars);
         expect(email.subject).not.toMatch(/\{\{/);
@@ -164,6 +170,42 @@ describe('sendTransactionalEmail', () => {
 });
 
 describe('billing e-mails', () => {
+  it('confirms every paid plan with the consent given and the terms attached', async () => {
+    const send = vi.fn(async (_input: SendEmailInput) => true);
+    const stripe = stripeStub({
+      subscriptions: { retrieve: vi.fn(async () => ({ id: 'sub_1', customer: 'cus_1', trial_end: null })) },
+    });
+    await sendPurchaseConfirmationEmail(stripe, {
+      id: 'cs_9', subscription: 'sub_1', created: TRIAL_END, amount_total: 4900, currency: 'pln',
+      metadata: { source: 'tmc-studio-web', plan: 'pro', locale: 'pl', billing_cycle: 'monthly' },
+      customer_details: { email: 'coach@example.com' },
+    }, send);
+    const [input] = send.mock.calls[0];
+    expect(input).toMatchObject({ to: 'coach@example.com', template: 'purchase-confirmation', site: 'tmc', language: 'pl' });
+    expect(input.vars.plan_name).toBe('TMC Studio Pro');
+    expect(input.vars.price_line).toContain('Zapłacono dziś: 49\u00a0zł');
+    expect(input.vars.terms_url).toBe('https://tmcstudio.app/pl/terms/');
+    expect(input.vars.consent_statement).toContain('Żądam rozpoczęcia świadczenia');
+    expect(input.attachments?.[0].content).toContain('Odstąpienie od umowy');
+    expect(() => renderEmail(input.template, input.language, input.site, input.vars)).not.toThrow();
+  });
+
+  it('confirms a trial with its end date even when the price preview fails', async () => {
+    const send = vi.fn(async (_input: SendEmailInput) => true);
+    const stripe = stripeStub({
+      subscriptions: { retrieve: vi.fn(async () => ({ id: 'sub_2', customer: 'cus_1', trial_end: TRIAL_END })) },
+      invoices: { createPreview: vi.fn(async () => { throw new Error('down'); }) },
+    });
+    await sendPurchaseConfirmationEmail(stripe, {
+      id: 'cs_10', subscription: 'sub_2', amount_total: 0, currency: 'eur',
+      metadata: { source: 'content-site', plan: 'content', product: 'pass', locale: 'en', billing_cycle: 'yearly' },
+      customer_email: 'coach@example.com',
+    }, send);
+    const [input] = send.mock.calls[0];
+    expect(input.vars.price_line).toContain('You pay nothing today. The trial lasts until 17 December 2026');
+    expect(input.vars.price_line).toContain('every year');
+  });
+
   it('welcome goes only to content checkouts, in the checkout language', async () => {
     vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'local-test');
     const send = vi.fn(async () => true);

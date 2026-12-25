@@ -1,0 +1,22 @@
+POTWIERDZENIE ZAWARCIA UMOWY
+
+{{site_name}}
+
+Dziękujemy za zakup {{plan_name}}. Umowa została zawarta {{contract_date}}.
+
+{{price_line}}
+
+Rezygnacja: w panelu płatności na stronie konta ({{account_url}}) albo mailem na support@tacticsmadeclear.store. Działa na koniec opłaconego okresu lub okresu próbnego.
+
+Oświadczenie zaznaczone przy zakupie: „{{consent_statement}}”
+
+Odstąpienie: jako konsument możesz odstąpić od umowy w 14 dni od jej zawarcia bez podania przyczyny. Wyślij oświadczenie na support@tacticsmadeclear.store lub na nasz adres. Płacisz tylko za dni płatnego dostępu przed odstąpieniem, proporcjonalnie do ceny okresu.
+
+Wzór (nieobowiązkowy): Do: SPORTPREDICTOR sp. z o.o., ul. Marii Curie-Skłodowskiej 12, 50-381 Wrocław, support@tacticsmadeclear.store. Niniejszym informuję o odstąpieniu od umowy o świadczenie usługi: {{plan_name}}. Data zawarcia umowy: {{contract_date}}. Imię i nazwisko: … . Adres e-mail konta: … . Data: … . Podpis (tylko w wersji papierowej): … .
+
+Reklamacje: support@tacticsmadeclear.store. Odpowiadamy w 14 dni.
+
+Regulamin z dnia zakupu jest w załączniku i pod adresem {{terms_url}}
+
+--
+Sprzedawca: SPORTPREDICTOR sp. z o.o., ul. Marii Curie-Skłodowskiej 12, 50-381 Wrocław, KRS 0000945245, NIP 8982272393, REGON 520952838.

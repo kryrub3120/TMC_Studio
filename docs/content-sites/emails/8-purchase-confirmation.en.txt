@@ -1,0 +1,22 @@
+CONFIRMATION OF YOUR CONTRACT
+
+{{site_name}}
+
+Thank you for buying {{plan_name}}. The contract was concluded on {{contract_date}}.
+
+{{price_line}}
+
+Cancelling: in the billing panel on your account page ({{account_url}}) or by e-mail to support@tacticsmadeclear.store. It takes effect at the end of the paid or trial period.
+
+At purchase you ticked: “{{consent_statement}}”
+
+Withdrawal: as a consumer you may withdraw within 14 days of concluding the contract without giving a reason. Send a statement to support@tacticsmadeclear.store or to our address. You pay only for the days of paid access before withdrawal, in proportion to the price of the period.
+
+Model form (optional): To: SPORTPREDICTOR sp. z o.o., ul. Marii Curie-Skłodowskiej 12, 50-381 Wrocław, Poland, support@tacticsmadeclear.store. I hereby give notice that I withdraw from the contract for the service: {{plan_name}}. Contract date: {{contract_date}}. Name: … . Account e-mail: … . Date: … . Signature (paper form only): … .
+
+Complaints: support@tacticsmadeclear.store. We reply within 14 days.
+
+The Terms in force on the day of purchase are attached and available at {{terms_url}}
+
+--
+Seller: SPORTPREDICTOR sp. z o.o., ul. Marii Curie-Skłodowskiej 12, 50-381 Wrocław, Poland, KRS 0000945245, NIP 8982272393, REGON 520952838.
