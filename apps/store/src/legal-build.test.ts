@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { LEGAL_PATHS, SITE_LANGUAGES } from '@tmc/site-kit';
+import { LEGAL_VERSION } from '@tmc/ui/legal-details';
 import { describe, expect, it } from 'vitest';
 
 const dist = new URL('../dist/', import.meta.url);
@@ -11,7 +12,7 @@ describe('legal links from the content-site footers', () => {
 
       expect(html).toContain(`<html lang="${language}">`);
       expect(html).toContain(`<link rel="canonical" href="https://tacticsmadeclear.store/${path}"`);
-      expect(html).toContain('<time dateTime="2026-12-11">');
+      expect(html).toContain(`<time dateTime="${LEGAL_VERSION}">`);
       expect(html).toContain('<article class="legal-document">');
     });
   }

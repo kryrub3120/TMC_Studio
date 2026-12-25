@@ -329,8 +329,6 @@
   .pass-club a { margin-left: 0; }
 }
 
-.legal-draft { border-bottom: 1px solid #f1d49b; background: #fdf5e4; color: #78470a; font-size: .9rem; }
-.legal-draft > p { padding-block: .65rem; }
 .legal-page { padding-block: clamp(2.4rem, 4vw, 3.25rem) 4.5rem; }
 .legal-page .store-section-intro { max-width: 46rem; }
 .legal-version { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: 1rem; color: #475569; font-size: .9rem; }

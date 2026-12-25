@@ -25,6 +25,7 @@ const NAMES = {
   '5-confirm-subscription': 'confirm-subscription',
   '6-account-deleted': 'account-deleted',
   '7-cancellation-scheduled': 'cancellation-scheduled',
+  '8-purchase-confirmation': 'purchase-confirmation',
 };
 const LANGUAGES = ['pl', 'en', 'es'];
 

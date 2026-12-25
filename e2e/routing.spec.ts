@@ -78,7 +78,7 @@ test.describe('Legal pages', () => {
       await page.goto(`${lang}/privacy`);
       const list = page.locator('main');
       for (const name of processors) {
-        await expect(list.getByText(name, { exact: true }).first(), `${name} on ${lang || '/'}privacy`).toBeVisible();
+        await expect(list.getByRole('listitem').filter({ hasText: name }).first(), `${name} on ${lang || '/'}privacy`).toBeVisible();
       }
     }
   });

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Teksty prawne i zgody (2026-12-25, przed przeglądem prawnika)
+- **Nowy regulamin, polityka prywatności, cookies i zwroty** (PL wiążąca, EN, ES), te same dla TMC Studio, sklepu i bibliotek. Bez paska „projekt do weryfikacji”.
+- **Płatność:** nowa treść zgody (żądanie rozpoczęcia świadczenia, zapłata proporcjonalna po odstąpieniu) i dopisek o obowiązku zapłaty przy przycisku.
+- **Mail z potwierdzeniem umowy** po każdym zakupie (także Pro i Team), z regulaminem w załączniku.
+- **Zapis na e-booka:** zgoda wskazuje spółkę i możliwość wycofania (`…-v2`); stopka newslettera ma adres spółki.
+
 ### TMC Admin (wewnętrzny): nowy panel
 - Logowanie przez Google lub hasło, opcjonalny kod z telefonu i dziennik zmian (#352).
 - Nowe menu, Pulpit i Użytkownicy (#355), Płatności i Usługi (#356), Zespół z rolami i zaproszeniami (#357), ręczne Pro i Kluby (#358), zakładanie klubów i zaproszenia (#361).

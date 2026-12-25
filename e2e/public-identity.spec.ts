@@ -53,9 +53,9 @@ test('language switcher code stays on one line at 320px in Spanish', async ({ pa
 });
 
 for (const [prefix, demo, updated, registered] of [
-  ['', ['Rondo', 'Throw-in', 'Match'], 'June 16, 2026', 'January 10, 2022'],
-  ['/pl', ['Rondo', 'Aut', 'Mecz'], '16 czerwca 2026', '10 stycznia 2022'],
-  ['/es', ['Rondo', 'Saque de banda', 'Partido'], '16 de junio de 2026', '10 de enero de 2022'],
+  ['', ['Rondo', 'Throw-in', 'Match'], 'December 25, 2026', 'January 10, 2022'],
+  ['/pl', ['Rondo', 'Aut', 'Mecz'], '25 grudnia 2026', '10 stycznia 2022'],
+  ['/es', ['Rondo', 'Saque de banda', 'Partido'], '25 de diciembre de 2026', '10 de enero de 2022'],
 ] as const) {
   test('localized landing films and dates ' + (prefix || 'en'), async ({ page }) => {
     await page.goto(prefix + '/');
