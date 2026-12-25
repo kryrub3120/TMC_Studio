@@ -9,9 +9,9 @@ export function confirmRemoveMove(index: number, t: ReturnType<typeof useTransla
   if (!id || steps.length < 2) return;
   const ui = useUIStore.getState();
   ui.showConfirmModal({
-    title: t('focusSettings.remove'),
-    description: t('focusSettings.warning', { number: index + 1 }),
-    confirmLabel: t('focusSettings.remove'),
+    title: t('phoneBar.removeTitle', { number: index + 1 }),
+    description: t('phoneBar.removeText'),
+    confirmLabel: t('phoneBar.removeConfirm'),
     danger: true,
     onConfirm: () => {
       ui.closeConfirmModal();

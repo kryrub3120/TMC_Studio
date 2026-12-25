@@ -41,7 +41,7 @@ export { RightPanel } from './RightPanel.js';
 export type { RightPanelProps } from './RightPanel.js';
 
 // New UI components (v2)
-export { BoardTools, TopBar } from './TopBar.js';
+export { BoardTools, TopBar, EQUIPMENT_ITEMS, MiniEquipmentGlyph } from './TopBar.js';
 export type { TopBarProps, ExportFormat } from './TopBar.js';
 
 export { RightInspector } from './RightInspector.js';

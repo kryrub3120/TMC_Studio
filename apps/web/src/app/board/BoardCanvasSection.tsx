@@ -43,6 +43,8 @@ import { useTouchGestures } from '../../hooks/useTouchGestures';
 
 export interface BoardCanvasSectionProps {
   switchInHeader?: boolean;
+  /** The phone bar has its own way to 2,5D. */
+  phone?: boolean;
   squadTarget?: HTMLElement | null;
   coachPro: boolean;
   onManageSquad: () => void;
@@ -1019,7 +1021,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           />
         )}
       </CanvasShell>
-      {!props.switchInHeader && !focusMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
+      {!props.switchInHeader && !props.phone && !focusMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
       {/* On the pitch, at its foot: where the file will write it too. */}
       {QUICK_ANIMATION_ENABLED && focusBars && !effectPanel && (focusMode || !!props.barTarget) && <StepTitle />}
       {focusMode ? bottomBar : props.barTarget && createPortal(bottomBar, props.barTarget)}
