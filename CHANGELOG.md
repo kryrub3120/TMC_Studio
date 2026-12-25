@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gdy nie ma czego zamknąć, pojawia się pytanie o wyjście (z nazwą Rondopedii itp., jeśli stamtąd przyszedłeś); czeka na zapis ostatniej zmiany, a drugi wstecz wychodzi.
 - Powrót do Rondopedii / Throwinpedii / Defensopedii ma ikonę drzwi zamiast strzałki.
 
+### Film i obraz w kształcie boiska
+- Film, GIF, obraz i post biorą kształt z widocznego boiska (16:9, 1:1 albo 9:16), nie z okna. Przełącznik „Kształt filmu” zniknął.
+- Podgląd w „Co zapisać?” i „Udostępnij” ma dokładnie proporcje pliku.
+- Podpis i znak stoją w pasie pod boiskiem. W pionie 2,5D pochyla się słabiej, żeby boisko wypełniło wysokość.
+- GIF ma krótszy bok 540 px (było 432) i paletę z kilku momentów animacji.
+
 ### Poprawki po testach na komputerze (2026-12-25)
 - `V` włącza i wyłącza Wzrok tak samo jak przycisk; „Ręce” i „Wzrok” pokazują skrót w dymku.
 - Skróty z Option na Macu działają; `Option+→` pogrubia strzałkę; `Shift+[` i `]` obraca sprzęt o 90°; poprawione nazwy i Spacja w `Cmd+K`; `I` nic nie przełącza w Focusie.
@@ -67,7 +73,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Obszar** ma kształty (prostokąt, koło, korytarz, dowolny) i wyłącznik przyciemnienia.
 - **Boisko:** kafelki „Pasy” i „Linie”, a „Do druku” to piąty wygląd boiska i nie zmienia już kolorów pasków. Obrysy są widoczne w druku.
 - **Ołówek** przy nazwie animacji. Post na X nie dostaje już ogólnego linku.
-
 
 Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.23.0.
 

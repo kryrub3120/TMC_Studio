@@ -4,6 +4,8 @@
  */
 
 import type { VideoCodec } from 'mediabunny';
+import type { PitchConfig } from '@tmc/core';
+import { wholeFrame } from './framing';
 import type { ShowRenderer } from './ShowRenderer';
 
 export interface VideoFile {
@@ -14,7 +16,7 @@ export interface VideoFile {
 interface VideoOptions {
   /** Creates a renderer of its own, so the show on the screen is not disturbed. */
   createRenderer: () => ShowRenderer;
-  portrait: boolean;
+  shape: Shape;
   /** Seen from straight above instead of in 2.5D. */
   flat: boolean;
   /** A GIF on purpose, not only where no video can be made. */
@@ -26,17 +28,42 @@ interface VideoOptions {
 }
 
 const FPS = 30;
-/** Long and short side in drawing units; the video has 1.5 times as many pixels (1080p). */
-const LONG = 1280;
-const SHORT = 720;
+export type Shape = 'wide' | 'square' | 'tall';
+
+/** The file in drawing units; a video or picture has 1.5 times as many pixels (1080p). */
+export const FRAMES: Record<Shape, { width: number; height: number }> = {
+  wide: { width: 1280, height: 720 },
+  square: { width: 720, height: 720 },
+  tall: { width: 720, height: 1280 },
+};
 const RATIO = 1.5;
 
 const GIF_FPS = 12;
-const GIF_RATIO = 0.6;
+/** The short side of a GIF is 540 pixels. */
+const GIF_RATIO = 0.75;
+/** Moments of the animation whose colours make up the palette of a GIF. */
+const PALETTE_SAMPLES = 5;
 
-function prepare({ createRenderer, portrait }: Pick<VideoOptions, 'createRenderer' | 'portrait'>, ratio: number) {
-  const width = portrait ? SHORT : LONG;
-  const height = portrait ? LONG : SHORT;
+/** The shape in which the visible pitch is the biggest. The window plays no part. */
+export function shapeOf(pitch: PitchConfig): Shape {
+  const { x0, y0, x1, y1 } = wholeFrame([], pitch);
+  const across = x1 - x0;
+  const down = y1 - y0;
+  let best: Shape = 'wide';
+  let most = 0;
+  for (const shape of ['wide', 'square', 'tall'] as const) {
+    const { width, height } = FRAMES[shape];
+    // The band under the pitch is higher on a tall file: the mark has a line of its own.
+    const band = Math.min(width, height) * (shape === 'tall' ? 0.158 : 0.094);
+    const scale = Math.min((width - 20) / across, (height - 10 - band) / down);
+    const share = (scale * scale * across * down) / (width * height);
+    if (share > most) { most = share; best = shape; }
+  }
+  return best;
+}
+
+function prepare({ createRenderer, shape }: Pick<VideoOptions, 'createRenderer' | 'shape'>, ratio: number) {
+  const { width, height } = FRAMES[shape];
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
@@ -54,7 +81,7 @@ const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 export async function exportVideo(options: VideoOptions): Promise<VideoFile> {
   if (!options.gif && typeof VideoEncoder === 'function') {
     const { getFirstEncodableVideoCodec } = await import('mediabunny');
-    const [width, height] = options.portrait ? [SHORT, LONG] : [LONG, SHORT];
+    const { width, height } = FRAMES[options.shape];
     const size = { width: width * RATIO, height: height * RATIO };
     if (await getFirstEncodableVideoCodec(['avc'], size)) return encode(options, 'avc', 'mp4');
     const open = await getFirstEncodableVideoCodec(['vp9', 'vp8'], size);
@@ -64,7 +91,7 @@ export async function exportVideo(options: VideoOptions): Promise<VideoFile> {
 }
 
 /** One moment of the show as a picture, in the size of the video. */
-export async function exportImage(options: Pick<VideoOptions, 'createRenderer' | 'portrait' | 'flat'> & { ms: number }): Promise<Blob> {
+export async function exportImage(options: Pick<VideoOptions, 'createRenderer' | 'shape' | 'flat'> & { ms: number }): Promise<Blob> {
   const { canvas, ctx, renderer } = prepare(options, RATIO);
   renderer.draw(ctx, options.ms, { flat: options.flat });
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -110,8 +137,15 @@ async function encodeGif(options: VideoOptions): Promise<VideoFile> {
     renderer.draw(ctx, ms, { flat: options.flat });
     return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
   };
-  // One palette for the whole GIF, taken from the end, where all is visible.
-  const palette = quantize(pixels(to), 256);
+  // One palette for the whole GIF, taken from moments all along it: a caption or
+  // a zone of one step would otherwise come out in the colours of another.
+  const size = canvas.width * canvas.height * 4;
+  const samples = new Uint8ClampedArray(size * PALETTE_SAMPLES);
+  for (let i = 0; i < PALETTE_SAMPLES; i += 1) {
+    samples.set(pixels(from + ((to - from) * (i + 1)) / PALETTE_SAMPLES), i * size);
+    await pause();
+  }
+  const palette = quantize(samples, 256);
   const gif = GIFEncoder();
   const frames = Math.ceil(((to - from) / 1000) * GIF_FPS);
   for (let i = 0; i < frames; i += 1) {
