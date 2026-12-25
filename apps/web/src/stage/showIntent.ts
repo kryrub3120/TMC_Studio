@@ -17,7 +17,6 @@ export interface ShowIntent {
   scope?: SaveScope;
   /** The step chosen for saving. */
   scene?: number;
-  portrait: boolean;
   /** Seen from straight above. */
   flat: boolean;
   cycle: 'monthly' | 'yearly';

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Film i obraz w kształcie boiska
+- Film, GIF, obraz i post biorą kształt z widocznego boiska (16:9, 1:1 albo 9:16), nie z okna. Przełącznik „Kształt filmu” zniknął.
+- Podgląd w „Co zapisać?” i „Udostępnij” ma dokładnie proporcje pliku.
+- Podpis i znak stoją w pasie pod boiskiem. W pionie 2,5D pochyla się słabiej, żeby boisko wypełniło wysokość.
+- GIF ma krótszy bok 540 px (było 432) i paletę z kilku momentów animacji.
+
 ### Teksty prawne i zgody (2026-12-25, przed przeglądem prawnika)
 - **Nowy regulamin, polityka prywatności, cookies i zwroty** (PL wiążąca, EN, ES), te same dla TMC Studio, sklepu i bibliotek. Bez paska „projekt do weryfikacji”.
 - **Płatność:** nowa treść zgody (żądanie rozpoczęcia świadczenia, zapłata proporcjonalna po odstąpieniu) i dopisek o obowiązku zapłaty przy przycisku.
