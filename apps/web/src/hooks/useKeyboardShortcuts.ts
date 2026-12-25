@@ -20,6 +20,8 @@ import { formations } from '@tmc/presets';
 import { isDialogOpen, useTranslation } from '@tmc/ui';
 import { confirmRemoveMove } from '../app/board/removeMove';
 import { useCommandRegistry } from './useCommandRegistry';
+import { toggleVision } from '../app/board/vision';
+import { shortcutKeyName } from './shortcutKeyName';
 import { ANIMATION_ENABLED } from '../config/featureFlags';
 
 /**
@@ -127,11 +129,9 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
   const setPlayerOrientation = useBoardStore((s) => s.setPlayerOrientation); // PR3
   const resetPlayerOrientation = useBoardStore((s) => s.resetPlayerOrientation); // PR3
   const updatePlayerOrientationSettings = useBoardStore((s) => s.updatePlayerOrientationSettings);
-  const setPlayerVision = useBoardStore((s) => s.setPlayerVision);
   const toggleArrowNumber = useBoardStore((s) => s.toggleArrowNumber); // PR-ARROW-NUMBER
   const toggleAutoNumbering = useBoardStore((s) => s.toggleAutoNumbering); // PR-ARROW-NUMBER
   const setNextArrowShouldBeNumbered = useBoardStore((s) => s.setNextArrowShouldBeNumbered); // PR-ARROW-NUMBER
-  // setPlayerVision available if needed for future use
   
   // ===== UI Store State & Actions =====
   const commandPaletteOpen = useUIStore((s) => s.commandPaletteOpen);
@@ -156,11 +156,20 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
   // Main keyboard event handler
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     // Both listeners run in capture on window. The presentation owns these keys.
-    if (usePlaybackStore.getState().isShowOpen) return;
+    if (usePlaybackStore.getState().isShowOpen) {
+      // Ctrl/Cmd+P would print the presentation with all its buttons; save the PDF instead.
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        if (!e.repeat) handleExportPDF();
+      }
+      return;
+    }
     // The board under an open window must not change. The window has its own Escape.
     if (isDialogOpen()) return;
     if (e.code === 'Space' && e.target instanceof Element && e.target.closest('[data-touch-layer] button')) return;
     const isCmd = e.metaKey || e.ctrlKey;
+    // An open menu of the top bar closes on Escape; the board keeps its selection.
+    if (e.key === 'Escape' && document.querySelector('[data-menu-backdrop]')) return;
     // An open wheel takes these keys for itself (see RadialMenu).
     if (!isCmd && !e.altKey && /^(Escape|[1-7]|Arrow(Up|Down|Left|Right))$/.test(e.key) && document.querySelector('.player-wheel')) return;
     const target = e.target as HTMLElement;
@@ -222,7 +231,8 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
       selectedIds.includes(el.id) && isArrowElement(el)
     );
     
-    const key = e.key.toLowerCase();
+    const pressedKey = shortcutKeyName(e);
+    const key = pressedKey.toLowerCase();
     
     // Prevent browser shortcuts that conflict with ours
     if (isCmd) {
@@ -237,11 +247,16 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
       if (event.metaKey || event.ctrlKey) parts.push('Cmd');
       if (event.altKey) parts.push('Alt');
       if (event.shiftKey) parts.push('Shift');
-      const rawKey = event.key === ' ' ? 'Space' : event.key;
+      const rawKey = event.key === ' ' ? 'Space' : shortcutKeyName(event);
       if (['Control', 'Meta', 'Alt', 'Shift'].includes(rawKey)) return null;
       const shortcutKey = rawKey.length === 1 ? rawKey.toUpperCase() : rawKey;
       parts.push(shortcutKey);
       return parts.join('+');
+    };
+
+    const pressVision = () => {
+      const on = toggleVision();
+      if (on !== null) showTranslatedToast(on ? 'visionOn' : 'visionOff');
     };
 
     const configurableShortcuts: Array<{ id: string; key: string; run: () => void }> = [
@@ -258,22 +273,7 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
       { id: 'add-cone', key: 'K', run: () => { addEquipmentAtCursor('cone'); showTranslatedToast('cone'); } },
       { id: 'add-hoop', key: 'Q', run: () => { addEquipmentAtCursor('hoop'); showTranslatedToast('hoop'); } },
       { id: 'goalkeeper', key: 'Shift+G', run: () => { cycleGoalkeeperColor(); } },
-      {
-        id: 'toggle-vision',
-        key: 'V',
-        run: () => {
-          const selectedPlayerIds = elements
-            .filter((el) => selectedIds.includes(el.id) && isPlayerElement(el))
-            .map((el) => el.id);
-          if (selectedPlayerIds.length > 0) {
-            updatePlayerOrientationSettings({ enabled: true, showVision: true });
-            setPlayerVision(selectedPlayerIds, true);
-            showTranslatedToast('visionSelectedOn', { count: selectedPlayerIds.length });
-          } else {
-            showTranslatedToast('selectPlayersForVision');
-          }
-        },
-      },
+      { id: 'toggle-vision', key: 'V', run: () => { pressVision(); } },
       {
         id: 'orientation-handles',
         key: 'Shift+V',
@@ -541,27 +541,15 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
           showTranslatedToast('pasted');
           break;
         }
-        // V = enable vision for selected players. Shift+V = orientation handles/arms mode.
-        // Handled ONLY here — no duplicate e.code block below.
+        // V = the "Vision" button. Shift+V = orientation handles/arms mode.
         e.preventDefault();
-        {
+        if (e.shiftKey) {
           const orientationSettings = useBoardStore.getState().getPlayerOrientationSettings();
-          if (e.shiftKey) {
-            const nextEnabled = !(orientationSettings.enabled && orientationSettings.showArms);
-            updatePlayerOrientationSettings({ enabled: nextEnabled, showArms: nextEnabled });
-            showTranslatedToast(nextEnabled ? 'orientationModeOn' : 'orientationModeOff');
-          } else {
-            const selectedPlayerIds = elements
-              .filter((el) => selectedIds.includes(el.id) && isPlayerElement(el))
-              .map((el) => el.id);
-            if (selectedPlayerIds.length > 0) {
-              updatePlayerOrientationSettings({ enabled: true, showVision: true });
-              setPlayerVision(selectedPlayerIds, true);
-              showTranslatedToast('visionSelectedOn', { count: selectedPlayerIds.length });
-            } else {
-              showTranslatedToast('selectPlayersForVision');
-            }
-          }
+          const nextEnabled = !(orientationSettings.enabled && orientationSettings.showArms);
+          updatePlayerOrientationSettings({ enabled: nextEnabled, showArms: nextEnabled });
+          showTranslatedToast(nextEnabled ? 'orientationModeOn' : 'orientationModeOff');
+        } else {
+          pressVision();
         }
         break;
         
@@ -681,7 +669,8 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
       case 'i':
         if (!isCmd) {
           e.preventDefault();
-          toggleInspector();
+          // Focus has no inspector, so there is nothing to show or hide.
+          if (!uiState.focusMode) toggleInspector();
         } else {
           // Ctrl/Cmd+I on selected (non-editing) text = toggle italic.
           const textEl = getSelectedText();
@@ -914,7 +903,7 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
         e.preventDefault();
         {
           // PR-ARROW-NUMBER: ArrowRight on selected arrow toggles numbering
-          if (hasSelectedArrow()) {
+          if (hasSelectedArrow() && !e.altKey) {
             const arrowId = selectedIds[0];
             toggleArrowNumber(arrowId);
             showTranslatedToast('arrowNumberToggled');
@@ -990,9 +979,9 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
         state.pushHistory();
         showTranslatedToast('playerOrientation', { delta });
       } else if (hasSelectedEquipment()) {
-        // [ = Equipment rotation (fallback)
-        rotateSelected(-15);
-        showTranslatedToast('rotatedLeft15');
+        // Equipment turns by 15°, with Shift by 90°. One turn for one press.
+        rotateSelected(-(e.shiftKey ? 90 : 15));
+        showTranslatedToast(e.shiftKey ? 'rotatedLeft90' : 'rotatedLeft15');
       }
     }
     
@@ -1007,23 +996,17 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
         state.pushHistory();
         showTranslatedToast('playerOrientation', { delta: `+${delta}` });
       } else if (hasSelectedEquipment()) {
-        // ] = Equipment rotation (fallback)
-        rotateSelected(15);
-        showTranslatedToast('rotatedRight15');
+        // Equipment turns by 15°, with Shift by 90°. One turn for one press.
+        rotateSelected((e.shiftKey ? 90 : 15));
+        showTranslatedToast(e.shiftKey ? 'rotatedRight90' : 'rotatedRight15');
       }
     }
     
-    // Shift+[ and Shift+] produce { and } - equipment 90° rotation
-    if (key === '{' && !isCmd && hasSelectedEquipment()) {
+    // { and } typed by another key than the brackets still turn equipment by 90°.
+    if ((key === '{' || key === '}') && !e.code.startsWith('Bracket') && !isCmd && hasSelectedEquipment()) {
       e.preventDefault();
-      rotateSelected(-90);
-      showTranslatedToast('rotatedLeft90');
-    }
-    
-    if (key === '}' && !isCmd && hasSelectedEquipment()) {
-      e.preventDefault();
-      rotateSelected(90);
-      showTranslatedToast('rotatedRight90');
+      rotateSelected(key === '{' ? -90 : 90);
+      showTranslatedToast(key === '{' ? 'rotatedLeft90' : 'rotatedRight90');
     }
     
     // ===== SAVED LINEUPS (Alt+1-9) =====
@@ -1070,7 +1053,7 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
     zoomIn, zoomOut, isPlaying, play, pause, toggleLoop, 
     prevStep, nextStep, addStep,
     authIsAuthenticated, authIsPro, // PR3
-    setPlayerOrientation, resetPlayerOrientation, updatePlayerOrientationSettings, setPlayerVision, // Vision/orientation
+    setPlayerOrientation, resetPlayerOrientation, updatePlayerOrientationSettings, // Vision/orientation
     handleExportPNG, handleExportAllSteps, handleExportPDF, handleExportGIF,
     showToast, onStartEditingText, onStartEditingPlayerNumber, onOpenPricingModal, // PR3
     onOpenProjectsDrawer,

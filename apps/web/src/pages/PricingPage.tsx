@@ -103,11 +103,11 @@ export function PricingPage() {
                 type="button"
                 onClick={() => setCycle(c)}
                 aria-current={cycle === c ? 'true' : undefined}
-                className={`rounded-md px-4 py-1.5 text-base font-medium transition-colors relative ${cycle === c ? 'bg-accent text-bg' : 'text-muted hover:text-text'}`}
+                className={`inline-flex items-center gap-2 rounded-md px-4 py-1.5 text-base font-medium transition-colors ${cycle === c ? 'bg-accent text-bg' : 'text-muted hover:text-text'}`}
               >
                 {t(`pricingPage.billing.${c}`)}
                 {c === 'yearly' && (
-                  <span className="absolute -top-2.5 -right-2.5 rounded-full tmc-saving px-1.5 py-0.5 text-[10px] font-bold text-white leading-tight">
+                  <span className="rounded-full tmc-saving px-1.5 py-0.5 text-[10px] font-bold text-white leading-tight">
                     {t('pricing.billing.savePercent', { percent: SAVE_PERCENT })}
                   </span>
                 )}

@@ -45,6 +45,14 @@ function register(pdf: jsPDF, fonts: CardFonts) {
   add('Anton-Regular.ttf', fonts.display, 'Anton', 'normal');
 }
 
+/** The embedded fonts have the four arrows, but not the two-headed one. */
+function printable<T>(value: T): T {
+  if (typeof value === 'string') return value.replaceAll('↔', '←→') as T;
+  if (Array.isArray(value)) return value.map(printable) as T;
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === 'board' ? item : printable(item)])) as T;
+}
+
 export function drawSessionCard(
   pdf: jsPDF,
   card: SessionCard,
@@ -53,6 +61,7 @@ export function drawSessionCard(
   logo?: CardImage,
 ) {
   register(pdf, fonts);
+  card = printable(card);
   let y = MARGIN;
 
   const style = (size: number, weight: 'normal' | 'bold' = 'normal', color = INK, family = 'Inter') => {

@@ -167,12 +167,15 @@
   .coach-bottom .coach-group:has(.coach-steps) { flex: 1 1 0; min-width: 242px; max-width: max-content; }
   .coach-bottom .coach-group .coach-steps { max-width: 308px; }
 }
-@media (min-width: 1024px) and (max-width: 1439px) and (pointer: fine) {
+/* The top bar may only reach the 2D / 2.5D switch in the middle: words give way first. */
+@media (min-width: 1024px) and (max-width: 1300px) and (pointer: fine) {
+  .coach-top .coach-setting-label { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1919px) and (pointer: fine) {
   .coach-top .coach-new-label { display: none; }
   .coach-top [data-status] span[role=status] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (min-width: 1024px) and (max-width: 1200px) and (pointer: fine) {
-  .coach-top .coach-setting-label { display: none; }
   .coach-bottom .coach-group { gap: 2px; padding: 4px; }
   .coach-bottom .coach-group button { min-width: 40px; min-height: 42px; padding-inline: 6px; }
   .coach-bottom .coach-group .coach-tile { min-width: 44px; padding-inline: 2px; }

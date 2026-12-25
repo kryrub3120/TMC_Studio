@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { belongsToOneStep, bubblePointer, bubbleText, carryBubbles, createBubble } from './bubble.js';
+import { belongsToOneStep, bubblePointer, bubbleText, carryBubbles, createBubble, freeTextPlace } from './bubble.js';
 import { createPlayer, createText, createZone } from './board.js';
 import type { BoardElement, PlayerElement } from './types.js';
 
@@ -52,5 +52,48 @@ describe('bubbles', () => {
     expect([
       createBubble('note', 'a', { x: 5, y: 5 }, board), { ...zone, spotlight: true }, zone, createText({ x: 0, y: 0 }),
     ].map(belongsToOneStep)).toEqual([true, true, false, false]);
+  });
+});
+
+describe('new texts do not stand on each other', () => {
+  const room = (text: { position: { x: number; y: number }; content: string; boxWidth?: number; fontSize: number }) => ({
+    x: text.position.x,
+    y: text.position.y,
+    width: text.boxWidth ?? text.content.length * text.fontSize * 0.62,
+    height: text.fontSize * 1.2 * Math.max(1, Math.ceil(text.content.length / 20)),
+  });
+  const apart = (texts: Parameters<typeof room>[0][]) => {
+    for (const [i, a] of texts.map(room).entries()) {
+      for (const b of texts.slice(i + 1).map(room)) {
+        const overlap = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+        expect(overlap).toBe(false);
+      }
+    }
+  };
+  const add = (all: ReturnType<typeof createBubble>[], kind: Parameters<typeof createBubble>[0], place: { x: number; y: number }, anchor?: string) =>
+    all.push(createBubble(kind, 'Patrz na piłkę', place, board, anchor, all));
+
+  it.each([[565, 380], [60, 40], [1100, 740]])('several notes and bubbles at %i, %i', (x, y) => {
+    const all: ReturnType<typeof createBubble>[] = [];
+    for (let i = 0; i < 4; i += 1) add(all, 'note', { x, y });
+    for (const kind of ['speech', 'thought', 'detail'] as const) add(all, kind, { x, y }, 'p');
+    apart(all);
+    for (const text of all) {
+      expect(text.position.x).toBeGreaterThanOrEqual(0);
+      expect(room(text).x + room(text).width).toBeLessThanOrEqual(board.width);
+      expect(room(text).y + room(text).height).toBeLessThanOrEqual(board.height);
+    }
+  });
+
+  it('leaves a text with free room where it was asked for', () => {
+    const first = createBubble('note', 'Raz', { x: 200, y: 200 }, board);
+    const alone = createBubble('note', 'Dwa', { x: 700, y: 500 }, board);
+    expect(createBubble('note', 'Dwa', { x: 700, y: 500 }, board, undefined, [first]).position).toEqual(alone.position);
+  });
+
+  it('moves a second plain text off the first one', () => {
+    const first = createText({ x: 300, y: 300 });
+    const second = createText({ x: 300, y: 300 });
+    apart([first, { ...second, position: freeTextPlace(second, [first], board) }]);
   });
 });

@@ -7,6 +7,7 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 ## Zdecydowane
 
 - Boisko zawsze wyeksponowane.
+- `V` robi to samo co przycisk „Wzrok” (włącza i wyłącza), a przycisk pokazuje ten skrót.
 - Prawy przycisk myszy otwiera menu radialne jak na iPadzie, nie pionową listę.
 - Jeśli skład to kafelki z koszulkami, układają się poziomo, nie pionowo.
 - Kółko myszy i dwa palce na gładziku przybliżają i oddalają; boisko przesuwa się, przeciągając puste miejsce.
