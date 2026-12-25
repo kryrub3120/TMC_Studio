@@ -1,126 +1,105 @@
-# Przejęcie koordynacji — zacznij tutaj
+# Przekazanie pracy — zacznij tutaj
 
-Na hasło **„przejmuj koordynację”** przeczytaj ten plik w całości. Repo ma wystarczyć: nowe konto nie widzi
-czatu projektu, plików projektu ani prywatnych makiet poprzedniego konta.
+Dla każdego, kto przejmuje pracę: Claude (konto A lub B), Codex, inny agent.
+To **jedyne miejsce z bieżącym stanem**. Czytaj w całości.
+Konto A = projekt „PROJEKT INTEGRACJA”; konto B = drugie konto Claude Krystiana.
 
-_Stan na 2026-12-25 21:00 (UTC+0), `main` = 314bed3 (#371), ostatnie wydanie 0.23.0. Aktualizuj po każdym większym scaleniu._
+## 1. Start (przed jakąkolwiek zmianą)
 
-## 1. Co czytać, po kolei
-
-1. **Otwarte PR-y** (`gh api 'repos/kryrub3120/TMC_Studio/pulls?state=open&per_page=50'`): w opisie każdego szukaj
-   „Stan i następny krok”. To najświeższe notatki.
-2. Ten plik.
+1. `git fetch origin`, potem otwarte PR-y
+   (`gh api 'repos/kryrub3120/tmc_studio/pulls?state=open&per_page=50'`). W opisie każdego czytaj „Stan i następny krok”.
+2. Ten plik **z `origin/main`**. Jeśli otwarty jest PR zmieniający `docs/HANDOFF.md`, jego wersja jest nowsza.
 3. `AGENTS.md`, `CLAUDE.md`, `docs/EDITOR_RULES.md`, `docs/agents/LESSONS.md`.
-4. `docs/agents/COORDINATOR.md`, `docs/agents/STATE.md`, `TASKS.md`. STATE i TASKS mogą być starsze niż PR-y.
-5. Opisy wdrożeń i źródła makiet: `docs/handoff/`.
+4. Odpisz Krystianowi po polsku, krótko: co do scalenia, co w toku, co robisz dalej, czego potrzebujesz.
 
-Potem odpisz Krystianowi po polsku, krótko: co do scalenia, co w toku, czego potrzebujesz od niego.
+## 2. Zasady pracy na zmianę
 
-## 2. Co się działo po wydaniu 0.23.0
+- **Hasło „przejmij koordynację”** (albo „przejmuj koordynację”): jesteś koordynatorem. Wpisz się w §3.
+  Bez tego hasła robisz tylko zadanie, które dostałeś.
+- **Temat zajęty** to taki, który ma otwarty PR albo świeżą gałąź. Nie zaczynaj go drugi raz. Przejmujesz tylko,
+  gdy Krystian przełączył się na Ciebie; jeśli ostatni commit ma mniej niż 2 godziny, najpierw go zapytaj.
+- **Przejęcie cudzej gałęzi:** pracuj dalej na niej. Jeśli możesz pisać tylko na własną, zacznij od `git merge` tamtej,
+  otwórz nowy PR i napisz w nim, który zastępuje. Stary zamknij.
+- **Zajmij temat od razu:** gałąź i **szkic PR** po pierwszym commicie, w opisie „Stan i następny krok”.
+- **Wypychaj często**, także niedokończone (po każdym kroku, najrzadziej co pół godziny). Limit może skończyć się
+  w każdej chwili, a to, co nie jest na GitHubie, dla następnego nie istnieje. Gdy nie możesz wypchnąć
+  (np. sandbox Codexa), powiedz to Krystianowi.
+- **Po każdym kroku** dopisz w opisie swojego PR: co zrobione, co zostało, czego nie sprawdzono.
+- **Makiety i pliki** potrzebne do wykonania zapisuj w `docs/handoff/makiety/<temat>/` (źródła, najlepiej HTML/kod).
+  Link `claude.ai/artifact/…` działa tylko na koncie, które go utworzyło.
+- **Repo jest publiczne:** żadnych haseł, kluczy, prywatnych adresów, danych użytkowników ani treści Premium.
+  Także w opisach PR i komentarzach.
 
-Krystian przetestował 0.23.0 na komputerze (29 uwag). Poprawki weszły do `main` w pięciu PR-ach:
+### Kto zmienia ten plik (żeby nie było konfliktów)
 
-| PR | Co |
-| --- | --- |
-| #367 | Efekty i boisko: podpis (Caption) i tekst, chmurki, usuwanie obrysów, kształty obszaru, „Do druku” jako wygląd boiska, samouczek nie startuje sam |
-| #368 | Górny pasek, bez „ławki składu”, biblioteka otwiera boisko |
-| #369 | Nazwy nad pionkami, strefy w 2,5D, numery kroków, zapis pojedynczego kroku |
-| #370 | Nowy panel udostępniania |
-| #371 | PDF konspektu „Karta treningu” (A4 pionowo), „Zapisz jako mój strój” |
+Tylko **koordynator**, w osobnym małym PR `docs(handoff): …` (nigdy razem z kodem), najwyżej jeden otwarty naraz.
+Przed edycją `git merge origin/main`. PR-y z funkcjami tego pliku nie dotykają: ich stan żyje w opisie PR.
+Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieaktualne usuwaj, nie dopisuj historii
+(historia jest w `CHANGELOG.md` i w gicie).
 
-Są w `CHANGELOG.md` pod „Unreleased”. **O nowym numerze wersji nikt jeszcze nie decydował.**
-Panel TMC Admin jest cały w `main` (#352, #355–#358, #360, #361). [Production smoke](https://github.com/kryrub3120/TMC_Studio/actions/workflows/production-smoke.yml)
-z 25.12 na 314bed3 zielony.
+## 3. Kto koordynuje
 
-**Otwarte:**
-- #372, szkic: publiczna strona animacji `/a/:id` (uwaga 21). **Nie scalać przed tekstami od prawnika**, bo scalenie
-  wgrywa migrację na produkcyjną bazę.
-- #343 (skróty rysowania otwierają Focus) i #337: stare szkice, prawdopodobnie do zamknięcia.
-- Dependabot: #115, #117, #309, #311–#313 (po starcie). #121–#124: nie scalać.
+**Claude, konto A** — od 2026-12-25 23:12 (godziny: Wyspy Kanaryjskie).
+_Stan tego pliku: 2026-12-25 23:55, `main` = a0c20f9 (#380), ostatnie wydanie 0.23.0 + „Unreleased”._
 
-### Kontrola żywej strony (25.12, `main` = 314bed3)
+## 4. Tematy w toku
 
-Sprawdzone jako gość w Chromium: komputer, symulacja iPada i telefonu. **Krystian nie odpowiedział jeszcze, czy
-naprawiać.** Propozycja: punkty 2–5 naprawić od razu, układ na telefonie najpierw pokazać na makiecie.
+Sześć zatwierdzonych makiet („Tak, wdrażamy”). Stan PR sprawdzaj na GitHubie, bo zmienia się częściej niż ten plik.
 
-1. **Telefon w pionie praktycznie nie pozwala zrobić animacji:** z paska kroków (`step-strip`) zostaje 8–37 px
-   (szerokości 390–430), bo miejsce zabierają „Pokaz 2,5D” i „Udostępnij” (`SmartBottomBar.tsx`). W poziomie działa.
-2. Cennik po polsku: „Oszczędzasz 17%” zasłania „Rocznie”.
-3. PDF „Karta treningu”: włączone nazwisko jest rysowane na pionku zamiast numeru i nachodzi na sąsiadów
-   (`packages/board-svg/src/elements.ts`, ten sam renderer co miniatury).
-4. Komputer: pasek formatowania tekstu zostaje w starym miejscu po otwarciu lub zamknięciu panelu.
-5. Komputer: Esc nie zamyka menu „Eksport”.
-6. Telefon: górny pasek w dwóch rzędach, pusta ramka wokół zoomu, w poziomie ucięte „Zapisane”.
-7. Konsola gościa: „Failed to sync preferences to cloud: Not authenticated”.
+| Temat | PR / gałąź | Stan | Robi | Makieta (tylko konto B) |
+| --- | --- | --- | --- | --- |
+| Film według kształtu boiska | #380 | część 1 na `main`; dalej okno „Co zapisać?”, „Drukuj”, pomoc, komunikaty | konto A | [film](https://claude.ai/artifact/DqJ4XM8JSrXbKZj8NbH5pW) |
+| PDF A4 i znak TMC na każdym pliku | #382 | część 1 z 3; dalej układ konspektu i PDF ćwiczenia, potem znak na obrazkach i filmach | konto A | [PDF](https://claude.ai/artifact/6kxA4tuXynRHBvjEpVEEkx) |
+| Cofanie: strzałka z nazwą i X | #381 | fundament; **nie scalać**, dopóki pytanie o wyjście do Rondopedii nie działa; na końcu podpięcie wszystkich okien | konto A | [cofanie](https://claude.ai/artifact/LNyw3yJmF53LGL7G6xX95V) |
+| Telefon w pionie, „Ruch −” z pytaniem | #383 | porcja 1 (dolny pasek), konflikt z `main`; dalej górny pasek, dopracowanie | konto A | [telefon](https://claude.ai/artifact/ML5En2qKtGupPeSBjkzoyi) |
+| Napisy na boisku (opcja B, ciemne domyślne + personalizacja) | jeszcze bez PR | wątek pracuje | konto A | [napisy](https://claude.ai/artifact/E6PUHEjtej3Q8YSEQuL4LQ) |
+| Konspekt z listami w lewym menu | jeszcze bez PR | wątek pracuje | konto A | [konspekt](https://claude.ai/artifact/TLyr55NDSshWe1fgdAdb5g) |
 
-Niesprawdzone: konto Free i Pro (biblioteka w chmurze, zapis MP4/GIF, film 2,5D, herb w PDF), płatność, post na X,
-prawdziwy Safari i iPad.
+Krystian ma też te makiety jako PDF-y (przesłane w projekcie na koncie A). Kto nie otworzy linku, prosi go o PDF.
 
-**Od 25.12 wieczorem:**
-- #376 jest w `main`: nowe teksty prawne (PL, EN, ES), nowa zgoda przy płatności, mail „Potwierdzenie umowy” po
-  zakupie. **Teksty nie były sprawdzone przez prawnika.** Dalej: sprawdzenie na produkcji, pytania właściciela o dane
-  spółki i przegląd prawnika (wątek „Przygotuj materiał dla prawnika”).
-- #375, otwarty: teksty o fakturze i VAT (wątek „Przygotuj podatki i księgowość sprzedaży”).
+**Kolejność scalania (osobno, po kolei):** #382 → #381 (po poprawce) → #383 → napisy → konspekt → reszta filmu →
+cofanie we wszystkich oknach.
 
-## 3. Znane braki i tematy na później
+**Inne otwarte:** #372 (publiczna strona animacji, szkic): nie scalać przed tekstami od prawnika, bo scalenie wgrywa
+migrację na produkcję. Dependabot #115, #117, #309, #311–#313 po starcie. #121–#124 nie scalać.
 
-- **Błąd bez poprawki:** przekazanie klubu innemu opiekunowi kończy się błędem bazy.
-- Nowy układ edytora jest wdrożony (`docs/handoff/uklad-edytora.md`). Telefon i samouczek zostają na starym pasku.
-- **Newsletter:** wysyłka wyłączona, brakuje strumienia Broadcast w Postmarku i `POSTMARK_BROADCAST_STREAM` w Netlify.
-  Rekomendacja (Krystian jeszcze nie zdecydował): zostać przy Postmarku, plan Basic (15 USD/mies.) kupić tuż przed
-  startem sprzedaży.
+## 5. Decyzje Krystiana
 
-Z audytu edytora (23.12) czekały na nowy układ albo start sprzedaży:
-
-1. Pierwsze 30 sekund: gotowa animacja na start, krótkie wprowadzenie bez klawiszy na iPadzie, puste boisko z przykładem.
-2. Jeden styl okien: potwierdzenia, reset hasła i ekran powrotu z logowania nadal w starym stylu.
-3. Oś animacji: osobny czas każdego kroku zapisany w projekcie.
-4. Właściwości przy zawodniku: numer, nazwisko i kolor na górze, reszta w menu radialnym.
-5. Wspólna biblioteka planu Team (wymaga zmian w bazie, po starcie).
-6. Drobne: „Eksportuj SVG” w menu daje zwykły obrazek w pliku SVG; sprawdzić, czy naprawdę dajemy
-   „Priorytetowe wsparcie” z cennika.
-
-(Link do animacji z tego audytu to #372.)
-
-## 4. Czeka na Krystiana
-
-- Rysunek R-001 i kolejne ćwiczenia (w bazie 0 prawdziwych; potem import robi koordynator).
-- Czy naprawiać błędy z kontroli żywej strony (wyżej).
-- Prawnik: przegląd tekstów z #376. Materiał jest przygotowany, ale według naszej wiedzy **jeszcze niewysłany**
-  ([dokument](https://claude.ai/artifact/G4mDk2kzEjdswQAqwpnDo1), może nie otworzyć się z drugiego konta).
-- Księgowa; Supabase Pro; zakup LIVE ze zwrotem.
-- Przegląd nowego panelu TMC Admin; włączenie w nim kodu z telefonu (Bezpieczeństwo → Włącz kod, potem drugie urządzenie).
-- Testy na żywej stronie i na fizycznym iPadzie (#250): lista w `docs/agents/IPAD_TESTY_25-12.md`.
-- Do 17.01.2027: odnowić domenę potencjaldosportu.pl.
-- Repo: ma zostać **prywatne** po zmianach. 25.12 nadal publiczne, więc bez sekretów i danych użytkowników.
-- Lista „tylko Krystian”: `docs/agents/COORDINATOR.md` §7. Start sprzedaży: `TASKS.md`, „Blokuje start sprzedaży”.
-
-## 5. Stałe ustalenia
-
-- Projektowanie (makiety) na Opusie, wykonanie na Sonnecie, w osobnych wątkach.
-- Przed przebudową UI klikalna makieta z opcjami A/B/C; Krystian wybiera.
-- Scalanie należy do Krystiana (albo jego wyraźne „scal N”). Produkcja i migracje po jego „tak”.
-- Boisko jest najważniejsze. Każdą zmianę sprawdzaj na komputerze, iPadzie, telefonie **i w trybie do druku**.
-- Komunikacja po polsku, krótko.
-
-## 6. Decyzje z 23–24.12
-
+- **Te sześć tematów (26.12):** bez podglądów i bez czekania na „scal”. Scalaj osobno po zielonych testach, Krystian
+  sprawdza na tmcstudio.app. Testuje turami: daj **jedną** wspólną listę „Scalono, zweryfikuj to” na turę.
+  Tura 1: #378, #380, #382, #381, #383 (lista na Maca i telefon). Tura 2: napisy i konspekt.
+- **Poza tym:** scalanie należy do Krystiana albo jego „scal N”. Migracje i produkcja zawsze po osobnym „tak”.
+- Projektowanie (makiety) na Opusie, wykonanie na Sonnecie, w osobnych wątkach. Przed przebudową UI klikalna makieta
+  z opcjami A/B/C.
+- Boisko jest najważniejsze. Każdą zmianę sprawdzaj na komputerze, iPadzie, telefonie i w trybie do druku.
 - Edytor: styl z Focusa jako jedyny układ; biblioteka z lewej; prawy przycisk = menu radialne.
-- Droga do Pro: opcja A (pasek pod animacją), **bez darmowej próby** 2,5D.
-- Udostępnianie: film i link z góry za darmo, 2,5D tylko w Pro.
-- PDF z paneli „Ćwiczenie” i „Konspekt” bez Pro. Pro sprzedają animacje.
-- Konto Free: najwyżej 3 konspekty z paska, tak jak w bibliotece.
-- Pulpit admina: opcja A.
+- Pro sprzedają animacje, **bez darmowej próby** 2,5D. Film i link z góry za darmo, 2,5D w Pro.
+- PDF ćwiczenia i konspektu bez Pro; Free najwyżej 3 konspekty. Pulpit admina: opcja A.
+- Komunikacja po polsku, krótko; przy każdym zadaniu, kto je robi.
 
-- PDF konspektu: „Karta treningu”, A4 pionowo. „Ławka składu” usunięta.
+## 6. Czeka na Krystiana
 
-## 7. Uwagi z testów
+- Rysunek R-001 i kolejne ćwiczenia (w bazie 0 prawdziwych; import robi koordynator).
+- Prawnik: przegląd tekstów z #376 (materiał przygotowany, według naszej wiedzy niewysłany).
+- Księgowa (VAT/OSS, KSeF przed 1.01.2027); Supabase Pro; zakup LIVE ze zwrotem.
+- TMC Admin: przegląd panelu i włączenie kodu z telefonu.
+- Testy na fizycznym iPadzie (#250, `docs/agents/IPAD_TESTY_25-12.md`).
+- Do 17.01.2027: odnowić domenę potencjaldosportu.pl. Repo ma docelowo być prywatne.
+- Start sprzedaży: `TASKS.md`, „Blokuje start sprzedaży”. Lista „tylko Krystian”: `docs/agents/COORDINATOR.md` §7.
 
-Krystian nagrywa ekran z głosem, Gemini robi z tego numerowaną notatkę „NOTATKA Z TESTÓW TMC”, a Krystian wkleja
-ją w czacie projektu. PR #372 zostaje szkicem do tekstów od prawnika, chyba że Krystian wprost napisze „scal 372”.
+## 7. Znane braki i tematy na później
 
-## 8. Notatki na bieżąco
+- **Błąd:** przekazanie klubu innemu opiekunowi kończy się błędem bazy.
+- Z kontroli żywej strony (25.12): górny pasek na telefonie (ma wejść w porcji 2 telefonu); w konsoli gościa
+  „Failed to sync preferences to cloud: Not authenticated”. Niesprawdzone: konta Free i Pro (chmura, zapis MP4/GIF,
+  2,5D, herb w PDF), płatność, post na X, prawdziwy Safari i iPad.
+- Newsletter: wysyłka wyłączona (brak strumienia Broadcast w Postmarku i `POSTMARK_BROADCAST_STREAM`);
+  rekomendacja: Postmark Basic tuż przed startem, decyzji brak.
+- Po sześciu tematach: gotowa animacja na start i krótkie wprowadzenie; jeden styl pozostałych okien; osobny czas
+  każdego kroku; numer, nazwisko i kolor na górze właściwości zawodnika; wspólna biblioteka Team (po starcie);
+  sprawdzić „Eksportuj SVG” i „Priorytetowe wsparcie” z cennika.
+- O numerze następnej wersji nikt jeszcze nie decydował.
 
-Po każdym większym kroku wątek dopisuje w opisie swojego PR sekcję „Stan i następny krok” (2–4 zdania).
-Po większym scaleniu koordynator aktualizuje ten plik. Bez haseł, kluczy, prywatnych adresów i danych
-użytkowników: **repo jest publiczne**.
+## 8. Uwagi z testów
+
+Krystian nagrywa ekran z głosem, Gemini robi z tego „NOTATKĘ Z TESTÓW TMC”, a Krystian wkleja ją koordynatorowi.
