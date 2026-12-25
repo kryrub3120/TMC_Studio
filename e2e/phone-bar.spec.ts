@@ -29,6 +29,10 @@ for (const size of [{ width: 390, height: 750 }, { width: 320, height: 568 }, { 
     await page.getByTestId('step-chip-1').tap();
     await expect(page.getByTestId('step-remove')).toBeVisible();
     await inside();
+    await page.getByTestId('motion-caption').tap();
+    await page.keyboard.type('Atak');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('step-title')).toHaveText('Atak');
     await page.getByTestId('phone-row-close').tap();
 
     const board = boardViewport(page);

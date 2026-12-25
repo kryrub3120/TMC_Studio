@@ -50,6 +50,7 @@ import { subscribeToProgress, usePlaybackStore } from '../../store/usePlaybackSt
 import { useAnimationPlayback, useStageEventHandlers, useContextMenuHandler } from './useBoardPageEffects';
 import { FocusSettings } from './FocusSettings';
 import { EffectsButton } from './MotionBar';
+import { useEffectPanel } from './effectPanel';
 import { RotatePitchButton } from './RotatePitchButton';
 import { confirmRemoveMove } from './removeMove';
 import { hasAutoFacing } from '../../utils/autoFacing';
@@ -296,6 +297,8 @@ export function BoardPage(props: BoardPageProps) {
   // A phone, standing or lying, has its own two rows; the tour keeps the old bar it points at.
   const phoneBar = QUICK_ANIMATION_ENABLED && !props.embedded && !props.library &&
     (state.breakpoint === 'sm' || window.innerHeight <= 500) && !tutorialVisible && !state.showTutorial;
+  // Over a phone board the effects take the place of the mark.
+  const effectsOverMark = useEffectPanel((s) => s.isBarOpen) && phoneBar;
   const [barTarget, setBarTarget] = useState<HTMLDivElement | null>(null);
   const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -609,7 +612,7 @@ export function BoardPage(props: BoardPageProps) {
             viewportTransformRef={viewportTransformRef}
           />
 
-          {!state.authIsPro && !state.isPrintMode && !focusMode && (
+          {!state.authIsPro && !state.isPrintMode && !focusMode && !effectsOverMark && (
             <div
               className="pointer-events-none absolute bottom-5 right-20 z-[2] select-none rounded-md border border-border/60 bg-surface/70 px-3 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-muted/70 shadow-sm backdrop-blur"
               aria-hidden="true"
