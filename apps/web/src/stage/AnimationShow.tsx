@@ -33,7 +33,10 @@ const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() 
 async function loadFonts(show: Show): Promise<void> {
   const titles = show.steps.map((step) => step.title ?? '').join('') || 'A';
   await Promise.race([
-    Promise.all([document.fonts?.load('400 40px Anton', titles), document.fonts?.load('700 20px Inter', '0123')]).catch(() => undefined),
+    Promise.all([
+      document.fonts?.load('400 40px Anton', titles.toLocaleUpperCase()),
+      ...['600', '700'].map((weight) => document.fonts?.load(`${weight} 20px 'Barlow Condensed'`, 'AaĄąŁłŻżÑñ0123')),
+    ]).catch(() => undefined),
     new Promise((resolve) => setTimeout(resolve, 1500)),
   ]);
 }
@@ -730,7 +733,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
           {gate}
         </ShowSheet>
       )}
-      <StageSource ref={assets} steps={show.steps} pitchConfig={show.pitchConfig} pitchSettings={show.pitchSettings} />
+      <StageSource ref={assets} steps={show.steps} pitchConfig={show.pitchConfig} pitchSettings={show.pitchSettings} accent={captionStyle?.color} />
     </div>,
     document.body,
   );

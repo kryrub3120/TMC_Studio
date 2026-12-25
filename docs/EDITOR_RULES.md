@@ -26,6 +26,10 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
   to „Szczegóły” w menu karty. Telefon i iPad pionowo zostają przy formularzu, bo nie mają tam tego paska.
 - „Do druku” to wygląd boiska: nie zmienia kolorów pasków ani reszty aplikacji (od tego jest jasny motyw).
 - Na komputerze każdy włączony efekt ma własną chmurkę i stoją obok siebie; na iPadzie i telefonie jedna naraz.
+- Napisy na boisku (makieta B, 26.12): dwie czcionki (Anton tylko w Podpisie, wielkimi literami; Barlow Condensed
+  w reszcie, także w numerach). Tło mówi, kto mówi: trener = granatowe z paskiem w kolorze podpisu (domyślnie żółtym),
+  zawodnik (Dymek, Myśl) = białe, opis (Detal, nazwy) = granatowe bez paska. Do druku: białe, czarne litery i ramka.
+  Napis o zmienionych ręcznie kolorach zostaje przy swoich. Klawisz `T` i przycisk „Tekst” wyglądają tak samo.
 - Napis (Caption, Text) wpisuje się tam, gdzie będzie widać; na dotyku pole jest u góry, bo dół zakrywa klawiatura.
 
 ## Nowy układ edytora (zatwierdzony z makiety, 23.12)
