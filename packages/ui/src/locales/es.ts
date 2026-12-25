@@ -417,6 +417,16 @@ export const es: Dictionary = {
     v011: { title: 'Una biblioteca para tus entrenamientos', summary: 'El primer gran paso desde una pizarra táctica hacia un entorno completo para preparar entrenamientos.', workflow: 'Creamos bibliotecas separadas para gráficos, ejercicios y sesiones.', seo: 'Añadimos páginas de producto multilingües e indexables.', oauth: 'Mejoramos el acceso con Google mediante un flujo PKCE seguro.', pdf: 'Corregimos la impresión y exportación de ejercicios y sesiones.', authCallback: 'Eliminamos la pantalla bloqueada al volver de la autorización de Google.' }
   } },
   bugReport: { title: 'Reportar un error', description: 'Describe un problema de TMC Studio y ayúdanos a mejorar.', community: 'TMC Studio crece con la comunidad de entrenadores. Cada reporte claro nos ayuda a mejorar más rápido para todos.', titleLabel: 'Título breve', descriptionLabel: '¿Qué ocurrió?', stepsLabel: '¿Cómo reproducirlo?', expectedLabel: '¿Cómo debería funcionar?', emailLabel: 'Email de respuesta (opcional)', submit: 'Enviar reporte', sending: 'Enviando…', sentTitle: 'Gracias por el reporte', sentBody: 'El equipo de TMC Studio recibió tu reporte. Gracias por ayudarnos a mejorar.', error: 'No se pudo enviar. Inténtalo de nuevo o escribe a support@tacticsmadeclear.store.' },
+  leavePrompt: {
+    title: '¿Salir de TMC Studio?',
+    siteTitle: '¿Volver a {{site}}?',
+    saved: 'El proyecto está guardado. Lo encontrarás en la Biblioteca.',
+    saving: 'Guardando el último cambio…',
+    notSaved: 'El último cambio aún no se ha guardado en la nube.',
+    stay: 'Quedarme en TMC Studio',
+    leave: 'Salir',
+    siteLeave: 'Salir a {{site}}',
+  },
   common: {
     mainNavigation: 'Navegación principal',
     productPages: 'Páginas del producto',

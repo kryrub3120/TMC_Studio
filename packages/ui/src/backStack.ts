@@ -23,6 +23,7 @@ const layers: Layer[] = [];
 let exitPrompt: (() => void) | null = null;
 /** True when the extra entry under the board exists, so the next back asks first. */
 let armed = false;
+let canLeave = false;
 /** True while our own history.go() is on its way. */
 let travelling: ReturnType<typeof setTimeout> | null = null;
 /** Our entries that still exist in front of the current one. */
@@ -95,7 +96,7 @@ function onPopState() {
 /** Every click or key arms the question again; the browser counts these as the user's own. */
 function onGesture(event: Event) {
   if (event instanceof KeyboardEvent && event.key === 'Escape') return;
-  if (exitPrompt && !armed && !promptOpen) armed = true;
+  if (exitPrompt && canLeave && !armed && !promptOpen) armed = true;
   // The handler of this very event may open a layer: count after it.
   setTimeout(sync, 0);
 }
@@ -158,14 +159,20 @@ export function setEscapeGuard(blocked: () => boolean) {
 export function setExitPrompt(ask: (() => void) | null) {
   start();
   exitPrompt = ask;
+  // A tab opened straight on the board has nowhere to go back to: nothing to ask about.
+  canLeave = window.history.length > 1 || level() > 0;
   if (!ask) {
     armed = false;
     schedule();
   }
 }
 
+/** Closing the question means "stay": the next back asks again. */
 export function setExitPromptOpen(open: boolean) {
   promptOpen = open;
+  if (open || !exitPrompt) return;
+  armed = true;
+  schedule();
 }
 
 /** Tests only. */
@@ -173,6 +180,7 @@ export function resetBackStack() {
   layers.length = 0;
   exitPrompt = null;
   armed = false;
+  canLeave = false;
   promptOpen = false;
   ahead = 0;
   seen = 0;

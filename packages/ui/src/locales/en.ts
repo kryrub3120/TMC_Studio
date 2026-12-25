@@ -415,6 +415,16 @@ export const en = {
     v011: { title: 'A library for training materials', summary: 'The first major step from a tactics board to a complete environment for preparing training materials.', workflow: 'Introduced separate libraries for graphics, exercises and session plans.', seo: 'Added multilingual, indexable product pages.', oauth: 'Made Google sign-in more reliable with a secure PKCE flow.', pdf: 'Fixed printing and export for the first exercise and session views.', authCallback: 'Removed the stalled screen after returning from Google authorization.' }
   } },
   bugReport: { title: 'Report a bug', description: 'Describe a TMC Studio problem and help us improve the product.', community: 'TMC Studio grows together with the coaching community. Every clear report helps us improve the product faster for everyone.', titleLabel: 'Short problem title', descriptionLabel: 'What happened?', stepsLabel: 'How can we reproduce it?', expectedLabel: 'What should have happened?', emailLabel: 'Reply email (optional)', submit: 'Send report', sending: 'Sending…', sentTitle: 'Thank you for the report', sentBody: 'Your report reached the TMC Studio team. You are helping make the product better.', error: 'The report could not be sent. Try again or email support@tacticsmadeclear.store.' },
+  leavePrompt: {
+    title: 'Leave TMC Studio?',
+    siteTitle: 'Go back to {{site}}?',
+    saved: 'Your project is saved. You will find it in the Library.',
+    saving: 'Saving your last change…',
+    notSaved: 'Your last change has not reached the cloud yet.',
+    stay: 'Stay in TMC Studio',
+    leave: 'Leave',
+    siteLeave: 'Leave for {{site}}',
+  },
   common: {
     mainNavigation: 'Main navigation',
     productPages: 'Product pages',
