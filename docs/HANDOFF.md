@@ -25,8 +25,9 @@ Konto A = projekt „PROJEKT INTEGRACJA”; konto B = drugie konto Claude Krysti
   w każdej chwili, a to, co nie jest na GitHubie, dla następnego nie istnieje. Gdy nie możesz wypchnąć
   (np. sandbox Codexa), powiedz to Krystianowi.
 - **Po każdym kroku** dopisz w opisie swojego PR: co zrobione, co zostało, czego nie sprawdzono.
-- **Makiety i pliki** potrzebne do wykonania zapisuj w `docs/handoff/makiety/<temat>/` (źródła, najlepiej HTML/kod).
-  Link `claude.ai/artifact/…` działa tylko na koncie, które go utworzyło.
+- **Makiety i pliki** potrzebne do wykonania wrzucaj od razu do PR-u, do `docs/handoff/makiety/<temat>/`
+  (źródła albo PDF). Krystian nie przekleja ich między kontami. Link `claude.ai/artifact/…` działa tylko na koncie,
+  które go utworzyło.
 - **Repo jest publiczne:** żadnych haseł, kluczy, prywatnych adresów, danych użytkowników ani treści Premium.
   Także w opisach PR i komentarzach.
 
@@ -46,16 +47,16 @@ _Stan tego pliku: 2026-12-25 23:55, `main` = a0c20f9 (#380), ostatnie wydanie 0.
 
 Sześć zatwierdzonych makiet („Tak, wdrażamy”). Stan PR sprawdzaj na GitHubie, bo zmienia się częściej niż ten plik.
 
-| Temat | PR / gałąź | Stan | Robi | Makieta (tylko konto B) |
+| Temat | PR / gałąź | Stan | Robi | Makieta w repo |
 | --- | --- | --- | --- | --- |
-| Film według kształtu boiska | #380 | część 1 na `main`; dalej okno „Co zapisać?”, „Drukuj”, pomoc, komunikaty | konto A | [film](https://claude.ai/artifact/DqJ4XM8JSrXbKZj8NbH5pW) |
-| PDF A4 i znak TMC na każdym pliku | #382 | część 1 z 3; dalej układ konspektu i PDF ćwiczenia, potem znak na obrazkach i filmach | konto A | [PDF](https://claude.ai/artifact/6kxA4tuXynRHBvjEpVEEkx) |
-| Cofanie: strzałka z nazwą i X | #381 | fundament; **nie scalać**, dopóki pytanie o wyjście do Rondopedii nie działa; na końcu podpięcie wszystkich okien | konto A | [cofanie](https://claude.ai/artifact/LNyw3yJmF53LGL7G6xX95V) |
-| Telefon w pionie, „Ruch −” z pytaniem | #383 | porcja 1 (dolny pasek), konflikt z `main`; dalej górny pasek, dopracowanie | konto A | [telefon](https://claude.ai/artifact/ML5En2qKtGupPeSBjkzoyi) |
-| Napisy na boisku (opcja B, ciemne domyślne + personalizacja) | jeszcze bez PR | wątek pracuje | konto A | [napisy](https://claude.ai/artifact/E6PUHEjtej3Q8YSEQuL4LQ) |
-| Konspekt z listami w lewym menu | jeszcze bez PR | wątek pracuje | konto A | [konspekt](https://claude.ai/artifact/TLyr55NDSshWe1fgdAdb5g) |
+| Film według kształtu boiska | #380 | część 1 na `main`; dalej okno „Co zapisać?”, „Drukuj”, pomoc, komunikaty | konto A | [film](handoff/makiety/film/makieta.pdf) |
+| PDF A4 i znak TMC na każdym pliku | #382 | część 1 z 3; dalej układ konspektu i PDF ćwiczenia, potem znak na obrazkach i filmach | konto A | [PDF](handoff/makiety/pdf-znak/makieta.pdf) |
+| Cofanie: strzałka z nazwą i X | #381 | fundament; **nie scalać**, dopóki pytanie o wyjście do Rondopedii nie działa; na końcu podpięcie wszystkich okien | konto A | [cofanie](handoff/makiety/cofanie/makieta.pdf) |
+| Telefon w pionie, „Ruch −” z pytaniem | #383 | porcja 1 (dolny pasek), konflikt z `main`; dalej górny pasek, dopracowanie | konto A | [telefon](handoff/makiety/telefon/makieta.pdf) |
+| Napisy na boisku (opcja B, ciemne domyślne + personalizacja) | jeszcze bez PR | wątek pracuje | konto A | [napisy](handoff/makiety/napisy/makieta.pdf) |
+| Konspekt z listami w lewym menu | jeszcze bez PR | wątek pracuje | konto A | [konspekt](handoff/makiety/konspekt/makieta.pdf) |
 
-Krystian ma też te makiety jako PDF-y (przesłane w projekcie na koncie A). Kto nie otworzy linku, prosi go o PDF.
+Makiety to wydruki PDF klikalnych plansz: układ, teksty i stany są na nich, klikanie nie działa.
 
 **Kolejność scalania (osobno, po kolei):** #382 → #381 (po poprawce) → #383 → napisy → konspekt → reszta filmu →
 cofanie we wszystkich oknach.
