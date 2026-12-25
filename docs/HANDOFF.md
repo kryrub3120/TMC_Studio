@@ -56,8 +56,11 @@ naprawiać.** Propozycja: punkty 2–5 naprawić od razu, układ na telefonie na
 Niesprawdzone: konto Free i Pro (biblioteka w chmurze, zapis MP4/GIF, film 2,5D, herb w PDF), płatność, post na X,
 prawdziwy Safari i iPad.
 
-**Od 25.12, 21:52 (czas polski), w osobnych wątkach:** „Przygotuj materiał dla prawnika” wdraża teksty prawne na
-strony, a „Przygotuj podatki i księgowość sprzedaży” przygotowuje podatki i księgowość. Sprawdź ich PR-y.
+**Od 25.12 wieczorem:**
+- #376 jest w `main`: nowe teksty prawne (PL, EN, ES), nowa zgoda przy płatności, mail „Potwierdzenie umowy” po
+  zakupie. **Teksty nie były sprawdzone przez prawnika.** Dalej: sprawdzenie na produkcji, pytania właściciela o dane
+  spółki i przegląd prawnika (wątek „Przygotuj materiał dla prawnika”).
+- #375, otwarty: teksty o fakturze i VAT (wątek „Przygotuj podatki i księgowość sprzedaży”).
 
 ## 3. Znane braki i tematy na później
 
@@ -83,7 +86,7 @@ Z audytu edytora (23.12) czekały na nowy układ albo start sprzedaży:
 
 - Rysunek R-001 i kolejne ćwiczenia (w bazie 0 prawdziwych; potem import robi koordynator).
 - Czy naprawiać błędy z kontroli żywej strony (wyżej).
-- Prawnik: materiał jest przygotowany, ale według naszej wiedzy **jeszcze niewysłany**
+- Prawnik: przegląd tekstów z #376. Materiał jest przygotowany, ale według naszej wiedzy **jeszcze niewysłany**
   ([dokument](https://claude.ai/artifact/G4mDk2kzEjdswQAqwpnDo1), może nie otworzyć się z drugiego konta).
 - Księgowa; Supabase Pro; zakup LIVE ze zwrotem.
 - Przegląd nowego panelu TMC Admin; włączenie w nim kodu z telefonu (Bezpieczeństwo → Włącz kod, potem drugie urządzenie).

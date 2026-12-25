@@ -22,7 +22,7 @@ _Stan na 2026-12-25 21:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny
 | #352–#361 | Nowy panel TMC Admin; przegląd przez KR | K / KR | ✅ main, przegląd 🔄 |
 | NEWS | Wysyłka newslettera: strumień Broadcast w Postmarku + zmienna w Netlify | KR | ⏳ |
 | #372 | Publiczna strona animacji; nie scalać przed tekstami prawnika | KR | ⏳ |
-| LAW | Materiał dla prawnika gotowy; wysłać | KR | ⏳ |
+| LAW | Teksty prawne na stronie (#376); wysłać prawnikowi przygotowany materiał | KR | ⏳ |
 | LIVE | Kontrola żywej strony zrobiona (docs/HANDOFF.md §2); decyzja o naprawach | KR | ⏳ |
 | IPAD | Testy wg docs/agents/IPAD_TESTY_25-12.md | KR | ⏳ |
 | A-TEST | Testy widoku A na laptopie i iPadzie, uwagi na czat projektu (agenci nie testują za KR) | KR | ✅ zastąpione przez T-023 |
