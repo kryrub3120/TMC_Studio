@@ -11,6 +11,8 @@ import { Avatar, ProjectPreview, useTranslation, type ProjectItem } from "@tmc/u
 import { ContentSiteReturnLink } from "../../components/ContentSiteReturnLink";
 import { boardPreviewImage } from "../../lib/exercisePreview";
 import { downloadSessionPdf } from "../../utils/sessionPdf";
+import { drawPdfFooter } from "../../utils/pdfMark";
+import { PrintMark } from "./PrintMark";
 
 type SaveStatus = "idle" | "saving" | "saved" | "unsaved" | "offline" | "error";
 
@@ -294,10 +296,13 @@ async function renderElementToCanvas(pdf: import("jspdf").jsPDF, element: HTMLEl
   });
 }
 
+/** Room kept above the bottom margin for the mark and the page number. */
+const PDF_FOOTER = 8;
+
 function addCanvasPagesToPdf(pdf: import("jspdf").jsPDF, canvas: HTMLCanvasElement) {
   const margin = 24;
   const pageWidth = pdf.internal.pageSize.getWidth() - margin * 2;
-  const pageHeight = pdf.internal.pageSize.getHeight() - margin * 2;
+  const pageHeight = pdf.internal.pageSize.getHeight() - margin * 2 - PDF_FOOTER;
   const pointsPerPixel = pageWidth / canvas.width;
   const pagePixelHeight = Math.max(1, Math.floor(pageHeight / pointsPerPixel));
 
@@ -325,11 +330,17 @@ function addCanvasPagesToPdf(pdf: import("jspdf").jsPDF, canvas: HTMLCanvasEleme
     );
     offset += sliceHeight;
   }
+
+  const pages = pdf.getNumberOfPages();
+  for (let page = 1; page <= pages; page += 1) {
+    pdf.setPage(page);
+    drawPdfFooter(pdf, { page, pages, margin });
+  }
 }
 
 function avoidPdfSectionSplits(root: HTMLElement, pdf: import("jspdf").jsPDF) {
   const pageWidth = pdf.internal.pageSize.getWidth() - 48;
-  const pageHeight = pdf.internal.pageSize.getHeight() - 48;
+  const pageHeight = pdf.internal.pageSize.getHeight() - 48 - PDF_FOOTER;
   const cssPageHeight = pageHeight * (root.scrollWidth / pageWidth);
 
   root.querySelectorAll<HTMLElement>("[data-pdf-keep]").forEach((section) => {
@@ -653,6 +664,7 @@ export function ExerciseWorkspace({
         userInitials={userInitials}
       />
 
+      <PrintMark />
       <main className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
         <div
           ref={pdfContentRef}
@@ -893,6 +905,7 @@ export function SessionWorkspace({
         userInitials={userInitials}
       />
 
+      <PrintMark />
       <main className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
         <div className="mx-auto max-w-[1500px] px-3 py-5 sm:px-6 print:max-w-none print:p-0">
           <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between print:mb-3">

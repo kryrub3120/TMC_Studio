@@ -93,7 +93,7 @@ SEO/Social ──► Landing (/) ──► /app guest (rysuje w 30 s) ──► 
 
 - **Aktywacja = pierwsza taktyka w guest mode.** Mierzymy „time-to-first-export" — musi potwierdzać obietnicę 30 s.
 - **Prompty upgrade kontekstowe** (limit kroków/projektów, eksport GIF/PDF) — nigdy na wejściu.
-- **Pętla wirusowa (ZDECYDOWANE):** watermark na eksportach Guest/Free → darmowa dystrybucja → ruch na `/`. Specyfikacja: **lewy dolny róg, tekst `tmcstudio.app`, niskie krycie (~40–50%), mały, niekontrastowy** — ma być elegancki i nieprzeszkadzający, nie psuć grafiki trenera. Znika w planie Pro.
+- **Pętla wirusowa (ZDECYDOWANE):** watermark na eksportach Guest/Free → darmowa dystrybucja → ruch na `/`. Specyfikacja: **lewy dolny róg, tekst `tmcstudio.app`, niskie krycie (~40–50%), mały, niekontrastowy** — ma być elegancki i nieprzeszkadzający, nie psuć grafiki trenera. Zmienione 22.12.2026: znak jest w każdym planie (`SITE_ARCHITECTURE.md` §7.4).
 
 ---
 
@@ -171,7 +171,7 @@ Use-case'y (coaches/creators/clubs) · `/blog` + 5–10 artykułów · publiczny
 1. **Domena:** `tmcstudio.app` (produkt) · `tacticsmadeclear.com` = marka-parasol z przekierowaniem.
 2. **Rozdział `/` (marketing) od `/board` (edytor):** tak. `/app` → `/board` legacy redirect.
 3. **Płatności:** **Stripe + Stripe Tax** (nie MoR). Stripe nalicza VAT per kraj; rozliczenie VAT OSS i faktury po naszej stronie. Pełna konfiguracja i analiza krajów: `STRIPE_TAX_SETUP.md`.
-4. **Watermark Guest/Free:** tak — lewy dolny róg, `tmcstudio.app`, niskie krycie, elegancki, znika w Pro (spec w §3).
+4. **Watermark Guest/Free:** tak — lewy dolny róg, `tmcstudio.app`, niskie krycie, elegancki (spec w §3; od 22.12.2026 w każdym planie).
 5. **`/product`:** na start **bogate sekcje na landingu `/`**, bez osobnej strony; osobny `/product` dopiero gdy treści urosną.
 6. **Hiszpański:** **castellano (es-ES)** na start (rynek Hiszpanii / UE); **es-419** w Fazie 3, jeśli pojawi się ruch z LatAm.
 

@@ -21,7 +21,6 @@ import {
   exportPDF as exportPDFUtil,
   exportSVG as exportSVGUtil,
   exportJPG as exportJPGUtil,
-  boardCanvas,
   markedBoard,
 } from '../utils/exportUtils';
 import { usePlaybackStore } from '../store/usePlaybackStore';
@@ -234,7 +233,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       await exportPDFUtil(
         async () => {
           await new Promise((r) => setTimeout(r, 50));
-          return stageRef.current ? boardCanvas(stageRef.current, board(), EXPORT_PIXEL_RATIO).toDataURL() : '';
+          return stageRef.current ? markedBoard(stageRef.current, board(), EXPORT_PIXEL_RATIO, pitchColor) : '';
         },
         goToStep,
         boardDoc.steps.length,
@@ -248,7 +247,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     }
 
     goToStep(originalStep);
-  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, showToast, board, t]);
+  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, showToast, board, pitchColor, t]);
 
   /**
    * Export as SVG
@@ -262,7 +261,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     try {
       const stage = stageRef.current;
       await exportSVGUtil(
-        { toDataURL: () => boardCanvas(stage, board(), EXPORT_PIXEL_RATIO).toDataURL() },
+        { toDataURL: () => markedBoard(stage, board(), EXPORT_PIXEL_RATIO, pitchColor) },
         canvasWidth,
         canvasHeight,
         { filename: boardDoc.name || 'tactics' }
@@ -273,7 +272,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       showToast(t('exportToast.svgFailed'));
       logger.error('SVG export error:', error);
     }
-  }, [stageRef, canvasWidth, canvasHeight, board, boardDoc.name, showToast, t]);
+  }, [stageRef, canvasWidth, canvasHeight, board, boardDoc.name, showToast, pitchColor, t]);
 
   /**
    * Export current step as JPG — always at full board resolution

@@ -1247,7 +1247,7 @@ Kill switch: `VITE_QUICK_ANIMATION=false`.
 - **Passes:** a ball at the feet of another player in the next step leaves quickly and meets the receiver in the run; passes longer than 170 px fly.
 - **Show:** full screen, `apps/web/src/stage`. The camera frames the area used in all steps; on a tall screen a wide pitch is seen from behind the left goal. Tap or `Space` pauses, `Esc` closes. A move takes 1.1–2.6 s by its longest run, scaled by the step duration. Named or outlined steps are held for 1 s, the last one for 1.8 s.
 - **Video:** 1080p, 30 fps, horizontal or vertical like the screen. MP4 (H.264), else WebM, else GIF. Touch devices get the share sheet, others a download.
-- **Mark:** guests and the Free plan have the TMC Studio mark in the lower-left corner; Pro has none.
+- **Mark:** every file carries the TMC Studio mark and `tmcstudio.app`, in every plan (`docs/SITE_ARCHITECTURE.md` §7.4).
 - Clicking step thumbnail while playing jumps to that step
 
 **Note:** `Space` key does NOT play/pause (it's reserved for pan)

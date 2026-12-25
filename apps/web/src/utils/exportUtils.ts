@@ -9,6 +9,7 @@
 import { isLightPitch } from '@tmc/core';
 import type Konva from 'konva';
 import { drawMark } from '../stage/drawMark';
+import { SITE_URL } from './pdfMark';
 import type { GifTimelineFrame } from './gifTimeline';
 
 export interface ExportOptions {
@@ -262,6 +263,8 @@ export async function exportPDF(
       pdf.addPage([width, height], orientation);
     }
     pdf.addImage(dataUrl, 'PNG', 0, 0, width, height);
+    // The mark is in the picture, in the lower left corner.
+    pdf.link(0, height * 0.9, width * 0.45, height * 0.1, { url: SITE_URL });
   });
   
   pdf.save(`${options.filename}.pdf`);

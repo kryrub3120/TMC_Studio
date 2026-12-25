@@ -50,3 +50,16 @@ describe('training card', () => {
     expect(file).not.toContain('/Subtype /Image');
   });
 });
+
+describe('training card footer', () => {
+  it('carries the mark, a link to the site and the page number on every page', () => {
+    const pages = (notes: string) => {
+      const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
+      drawSessionCard(pdf, card(plan({ exercises: [item('a', 'Gra', 10, notes)] })), fonts, []);
+      return { count: pdf.getNumberOfPages(), file: pdf.output() };
+    };
+    for (const { count, file } of [pages('Notatka.'), pages('Notatka. '.repeat(900))]) {
+      expect(file.match(/\/URI \(https:\/\/tmcstudio\.app\)/g)).toHaveLength(count);
+    }
+  });
+});

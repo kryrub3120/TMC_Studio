@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### TMC Studio: znak i adres na każdym pliku
+- PDF tablicy, SVG, PDF konspektu i ćwiczenia oraz wydruk z przeglądarki mają znak TMC Studio i adres tmcstudio.app, w każdym planie. W PDF-ach znak jest wektorem i linkiem do strony, a konspekt i ćwiczenie mają numer strony.
+- Znak na obrazach, filmie i GIF-ie jest większy (postać 5,2%, adres 3,1% krótszego boku), w pełnym kryciu i czytelny na białym boisku.
+
 ### Poprawki po testach na komputerze (2026-12-25)
 - `V` włącza i wyłącza Wzrok tak samo jak przycisk; „Ręce” i „Wzrok” pokazują skrót w dymku.
 - Skróty z Option na Macu działają; `Option+→` pogrubia strzałkę; `Shift+[` i `]` obraca sprzęt o 90°; poprawione nazwy i Spacja w `Cmd+K`; `I` nic nie przełącza w Focusie.

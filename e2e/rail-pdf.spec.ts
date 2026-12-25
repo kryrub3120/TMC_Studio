@@ -19,6 +19,8 @@ test('rail PDF export works from exercise and again from the plan', async ({ pag
     const data = await readFile(path);
     expect(data.subarray(0, 5).toString('latin1')).toBe('%PDF-');
     expect(data.length).toBeGreaterThan(1000);
+    // The mark at the foot of the page is a link to the site.
+    expect(data.toString('latin1')).toContain('/URI (https://tmcstudio.app)');
     return data.toString('latin1');
   };
 

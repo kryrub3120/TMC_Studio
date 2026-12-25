@@ -8,6 +8,7 @@ import interRegular from '../assets/pdf-fonts/Inter-Regular.ttf?url';
 import interBold from '../assets/pdf-fonts/Inter-Bold.ttf?url';
 import anton from '../assets/pdf-fonts/Anton-Regular.ttf?url';
 import { boardPreviewImage } from '../lib/exercisePreview';
+import { drawPdfFooter } from './pdfMark';
 import { buildSessionCard, type Labelled, type SessionCard, type SessionCardInput } from './sessionCard';
 
 /** Base64 of the three TTF files. */
@@ -218,12 +219,9 @@ export function drawSessionCard(
   }
 
   const pages = pdf.getNumberOfPages();
-  if (pages > 1) {
-    for (let page = 1; page <= pages; page += 1) {
-      pdf.setPage(page);
-      style(8, 'normal', MUTED);
-      pdf.text(`${page} / ${pages}`, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 18, { align: 'right' });
-    }
+  for (let page = 1; page <= pages; page += 1) {
+    pdf.setPage(page);
+    drawPdfFooter(pdf, { page, pages, margin: MARGIN });
   }
 }
 
