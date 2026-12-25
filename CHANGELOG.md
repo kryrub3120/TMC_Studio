@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Okno „Co zapisać?” z wyborem boiska w pliku
+- „Co zapisać?” stoi w kolumnie obok podglądu (na telefonie pod nim), tak jak „Udostępnij”.
+- „Boisko w pliku: Pionowo / Poziomo” obraca boisko tylko w zapisywanym pliku; tablica zostaje, jak była.
+- Pod podglądem: kształt i wielkość pliku w pikselach oraz pauza.
+
 ### Film i obraz w kształcie boiska
 - Film, GIF, obraz i post biorą kształt z widocznego boiska (16:9, 1:1 albo 9:16), nie z okna. Przełącznik „Kształt filmu” zniknął.
 - Podgląd w „Co zapisać?” i „Udostępnij” ma dokładnie proporcje pliku.
