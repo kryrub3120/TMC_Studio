@@ -90,7 +90,7 @@ export const pl: Dictionary = {
         "unlimited": "Bez limitu",
         "threePerType": "3 na rodzaj"
     },
-    "vatNote": "Ceny dla konsumentów w UE zawierają VAT. Firmy z ważnym numerem VAT-UE są rozliczane w procedurze odwrotnego obciążenia.",
+    "vatNote": "Ceny są cenami brutto i zawierają należny VAT. Firmy z UE spoza Polski z ważnym numerem VAT-UE rozliczamy w procedurze odwrotnego obciążenia.",
     "faq": {
         "title": "Pytania o rozliczenia",
         "q1": "Czy Darmowy jest naprawdę darmowy?",

@@ -85,7 +85,7 @@ export const rondoFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'How do I pay? Will I get an invoice?',
             answer:
-              'You pay by card through Stripe, monthly or yearly. Prices include VAT and the invoice is issued automatically after each payment.',
+              'You pay by card through Stripe, monthly or yearly. Prices include VAT and we provide the invoice electronically.',
           },
           {
             question: 'How do I cancel?',
@@ -211,7 +211,7 @@ export const rondoFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'Jak płacę? Czy dostanę fakturę?',
             answer:
-              'Płacisz kartą przez Stripe, miesięcznie albo rocznie. Ceny zawierają VAT, a faktura wystawia się automatycznie po każdej płatności.',
+              'Płacisz kartą przez Stripe, miesięcznie albo rocznie. Ceny zawierają VAT, a fakturę udostępniamy elektronicznie.',
           },
           {
             question: 'Jak anulować subskrypcję?',
@@ -337,7 +337,7 @@ export const rondoFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: '¿Cómo pago? ¿Recibiré factura?',
             answer:
-              'Pagas con tarjeta a través de Stripe, al mes o al año. Los precios incluyen IVA y la factura se emite automáticamente tras cada pago.',
+              'Pagas con tarjeta a través de Stripe, al mes o al año. Los precios incluyen IVA y te facilitamos la factura en formato electrónico.',
           },
           {
             question: '¿Cómo cancelo?',

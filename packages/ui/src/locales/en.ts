@@ -88,7 +88,7 @@ export const en = {
         "unlimited": "Unlimited",
         "threePerType": "3 per type"
     },
-    "vatNote": "Prices shown for EU consumers include VAT. Business customers with a valid EU VAT ID are billed under reverse charge.",
+    "vatNote": "Prices are gross and include any VAT due. EU businesses outside Poland with a valid EU VAT ID are billed under reverse charge.",
     "faq": {
         "title": "Billing questions",
         "q1": "Is Free really free?",
