@@ -193,6 +193,7 @@ const TAGS: Record<EmailTemplateName, string> = {
   'confirm-subscription': 'confirm-subscription',
   'account-deleted': 'account-deleted',
   'cancellation-scheduled': 'cancellation-scheduled',
+  'purchase-confirmation': 'purchase-confirmation',
 };
 
 export interface SendEmailInput {
@@ -202,6 +203,8 @@ export interface SendEmailInput {
   site: EmailSite;
   vars: Record<string, string>;
   metadata?: Record<string, string>;
+  /** Plain-text files (the terms, as a durable copy of the contract). */
+  attachments?: Array<{ name: string; content: string }>;
 }
 
 type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) =>
@@ -244,6 +247,15 @@ export async function sendTransactionalEmail(
         TrackOpens: false,
         TrackLinks: 'None',
         Metadata: { locale: input.language, site: input.site, ...(input.metadata ?? {}) },
+        ...(input.attachments?.length
+          ? {
+              Attachments: input.attachments.map((file) => ({
+                Name: file.name,
+                Content: Buffer.from(file.content, 'utf8').toString('base64'),
+                ContentType: 'text/plain; charset=utf-8',
+              })),
+            }
+          : {}),
       }),
       signal: AbortSignal.timeout(10_000),
     });

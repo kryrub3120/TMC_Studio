@@ -4,12 +4,18 @@
  *   3 trial ending    customer.subscription.trial_will_end (Stripe sends it 3 days before)
  *   4 payment failed  invoice.payment_failed, only while Stripe will retry
  *   7 cancellation    customer.subscription.updated, when cancel_at_period_end turns on
+ *   8 confirmation    checkout.session.completed, every plan (TMC Studio Pro/Team too)
  *
- * TMC Studio Pro/Team subscriptions get none of these (their copy is about the libraries).
+ * TMC Studio Pro/Team subscriptions get only the confirmation (the other copy is about the libraries).
  * The site and language come from the checkout metadata that create-checkout copies to the
  * subscription. Everything is best effort: errors are logged, never thrown.
  */
 
+import { legalEn } from '../../packages/ui/src/locales/legal/en';
+import { legalEs } from '../../packages/ui/src/locales/legal/es';
+import { legalPl } from '../../packages/ui/src/locales/legal/pl';
+import { LEGAL_VERSION } from '../../packages/ui/src/legal-details';
+import { CONSENT_STATEMENT, termsUrl } from './_checkoutConsent';
 import { unsubscribeUrl } from './_subscriptions';
 import { isContentProduct, type ContentProduct } from './_contentStripeConfig';
 import {
@@ -88,6 +94,10 @@ export interface BillingEmailStripe {
 
 export interface CheckoutSessionLike {
   id: string;
+  created?: number;
+  amount_total?: number | null;
+  currency?: string | null;
+  subscription?: string | { id: string } | null;
   metadata?: Metadata;
   customer_details?: { email?: string | null } | null;
   customer_email?: string | null;
@@ -180,6 +190,105 @@ async function bestEffort(label: string, task: () => Promise<boolean>): Promise<
     console.error(`${label} e-mail not sent:`, error instanceof Error ? error.message : error);
     return false;
   }
+}
+
+const TERMS_TEXT: Record<EmailLanguage, typeof legalPl> = { pl: legalPl, en: legalEn, es: legalEs };
+
+/** The terms in force, as plain text attached to the confirmation. */
+export function termsAsText(language: EmailLanguage): string {
+  const { terms, updated } = TERMS_TEXT[language];
+  const blocks = [terms.title, updated.replace('{{date}}', LEGAL_VERSION), terms.intro];
+  for (const section of terms.sections) {
+    blocks.push(section.title, ...(section.paragraphs ?? []));
+    if (section.items) blocks.push(section.items.map((item) => `- ${item}`).join('\n'));
+  }
+  return `${blocks.join('\n\n')}\n`;
+}
+
+const TERMS_FILE: Record<EmailLanguage, string> = { pl: 'regulamin', en: 'terms', es: 'condiciones' };
+
+const STUDIO_PLAN_NAMES: Record<string, string> = { pro: 'TMC Studio Pro', team: 'TMC Studio Team' };
+
+const PERIOD: Record<EmailLanguage, Record<'monthly' | 'yearly', string>> = {
+  pl: { monthly: 'miesiąc', yearly: 'rok' },
+  en: { monthly: 'month', yearly: 'year' },
+  es: { monthly: 'mes', yearly: 'año' },
+};
+
+interface PriceFacts {
+  period: string;
+  paid: string | null;
+  next: string | null;
+  trialEnd: string | null;
+}
+
+const PRICE_LINE: Record<EmailLanguage, (facts: PriceFacts) => string> = {
+  pl: ({ period, paid, next, trialEnd }) => trialEnd
+    ? `Dziś nic nie płacisz. Okres próbny trwa do ${trialEnd}, potem ${next ? `pobierzemy ${next}` : 'pobierzemy cenę z cennika'} i subskrypcja odnawia się co ${period}.`
+    : `${paid ? `Zapłacono dziś: ${paid}. ` : ''}Subskrypcja odnawia się automatycznie co ${period}${next ? `; następna płatność: ${next}` : ''}.`,
+  en: ({ period, paid, next, trialEnd }) => trialEnd
+    ? `You pay nothing today. The trial lasts until ${trialEnd}, then ${next ? `we charge ${next}` : 'we charge the listed price'} and the subscription renews every ${period}.`
+    : `${paid ? `Paid today: ${paid}. ` : ''}The subscription renews automatically every ${period}${next ? `; next payment: ${next}` : ''}.`,
+  es: ({ period, paid, next, trialEnd }) => trialEnd
+    ? `Hoy no pagas nada. La prueba dura hasta el ${trialEnd}; después ${next ? `cobraremos ${next}` : 'cobraremos el precio de la lista'} y la suscripción se renueva cada ${period}.`
+    : `${paid ? `Pagado hoy: ${paid}. ` : ''}La suscripción se renueva automáticamente cada ${period}${next ? `; próximo pago: ${next}` : ''}.`,
+};
+
+/**
+ * E-mail 8: confirmation of the contract on a durable medium (Consumer Rights Act art. 21),
+ * with the consent the buyer gave and the terms attached.
+ */
+export function sendPurchaseConfirmationEmail(
+  stripe: BillingEmailStripe,
+  session: CheckoutSessionLike,
+  send: Send = sendTransactionalEmail,
+): Promise<boolean> {
+  return bestEffort('Purchase confirmation', async () => {
+    const metadata = session.metadata ?? {};
+    const content = contentEmailContext(metadata);
+    const planName = content ? PRODUCT_NAMES[content.product] : STUDIO_PLAN_NAMES[metadata.plan ?? ''];
+    if (!planName) return false;
+    const language: EmailLanguage = content?.language
+      ?? (isEmailLanguage(metadata.locale) ? metadata.locale : 'en');
+    const site: EmailSite = content?.site ?? 'tmc';
+
+    let trialEnd: string | null = null;
+    let next: string | null = null;
+    // The price details are a courtesy: the confirmation goes out even when Stripe cannot give them.
+    try {
+      const subscriptionId = idOf(session.subscription);
+      if (subscriptionId) {
+        const subscription = (await stripe.subscriptions.retrieve(subscriptionId)) as SubscriptionLike;
+        if (subscription.trial_end) trialEnd = formatEmailDate(subscription.trial_end, language);
+        const payment = await firstPaymentOf(stripe, subscription);
+        if (payment) next = formatEmailAmount(payment.amount, payment.currency, language);
+      }
+    } catch (error) {
+      console.warn('Subscription lookup for the confirmation failed:', error instanceof Error ? error.message : error);
+    }
+
+    const cycle = metadata.billing_cycle === 'yearly' ? 'yearly' : 'monthly';
+    const paid = session.amount_total && session.currency
+      ? formatEmailAmount(session.amount_total, session.currency, language)
+      : null;
+
+    return send({
+      to: session.customer_details?.email ?? session.customer_email ?? '',
+      template: 'purchase-confirmation',
+      language,
+      site,
+      vars: {
+        plan_name: planName,
+        contract_date: formatEmailDate(session.created ?? Math.floor(Date.now() / 1000), language),
+        price_line: PRICE_LINE[language]({ period: PERIOD[language][cycle], paid, next, trialEnd }),
+        consent_statement: CONSENT_STATEMENT[language],
+        account_url: siteAccountUrl(site, language),
+        terms_url: termsUrl(Boolean(content), language),
+      },
+      metadata: { plan: planName },
+      attachments: [{ name: `${TERMS_FILE[language]}-${LEGAL_VERSION}.txt`, content: termsAsText(language) }],
+    });
+  });
 }
 
 /** E-mail 2 after a content checkout. */

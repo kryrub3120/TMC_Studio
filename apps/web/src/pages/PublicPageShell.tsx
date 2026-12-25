@@ -2,11 +2,11 @@ import './public-identity.css';
 import { useEffect, useCallback, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LanguageSwitcher, useTranslation } from '@tmc/ui';
-import { COMPANY_DETAILS } from '@tmc/ui/legal-details';
+import { COMPANY_DETAILS, LEGAL_VERSION } from '@tmc/ui/legal-details';
 import { LocalizedLink as Link } from '../components/LocalizedLink';
 import appPackage from '../../package.json';
 
-export const LEGAL_UPDATED_AT = '2026-06-16';
+export const LEGAL_UPDATED_AT = LEGAL_VERSION;
 
 export function formatLegalDate(date: string, language: string) {
   return new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
@@ -131,7 +131,6 @@ export function PublicPageShell({ title, description, updatedAt, children }: Pub
         </div>
 
         <div className="space-y-8">
-          {updatedAt && <LegalReviewBanner />}
           {children}
         </div>
 
@@ -161,18 +160,6 @@ export function LegalLink({ href, children }: { href: string; children: ReactNod
     <a href={href} className="font-medium text-accent hover:text-accent-hover hover:underline">
       {children}
     </a>
-  );
-}
-
-/**
- * LegalReviewBanner — visible draft marker for legal pages pending lawyer review.
- */
-export function LegalReviewBanner() {
-  const { t } = useTranslation();
-  return (
-    <div className="mb-6 rounded-lg border border-accent/40 bg-accent/5 p-4 text-sm text-text" role="alert">
-      <p className="font-medium">⚠ {t('legal.draftBanner')}</p>
-    </div>
   );
 }
 

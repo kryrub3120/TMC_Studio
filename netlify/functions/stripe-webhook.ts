@@ -36,6 +36,7 @@ import {
   sendCancellationScheduledEmail,
   sendPaymentFailedEmail,
   sendTrialEndingEmail,
+  sendPurchaseConfirmationEmail,
   sendWelcomeEmail,
   type BillingEmailStripe,
 } from './_billingEmails';
@@ -574,6 +575,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session): Promis
     : session.customer?.id ?? getCustomerId(await retrieveSubscription(subscriptionId));
 
   await syncCustomer(customerId, session.client_reference_id);
+  await sendPurchaseConfirmationEmail(stripe as unknown as BillingEmailStripe, session);
   await sendWelcomeEmail(session);
 }
 

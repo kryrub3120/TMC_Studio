@@ -1,0 +1,22 @@
+CONFIRMACIÓN DE TU CONTRATO
+
+{{site_name}}
+
+Gracias por comprar {{plan_name}}. El contrato se celebró el {{contract_date}}.
+
+{{price_line}}
+
+Cancelación: en el panel de pagos de tu cuenta ({{account_url}}) o por correo a support@tacticsmadeclear.store. Surte efecto al final del periodo pagado o de prueba.
+
+Al comprar marcaste: «{{consent_statement}}»
+
+Desistimiento: como consumidor puedes desistir en los 14 días siguientes a la celebración del contrato sin indicar el motivo. Envía tu declaración a support@tacticsmadeclear.store o a nuestra dirección. Solo pagas los días de acceso de pago anteriores al desistimiento, en proporción al precio del periodo.
+
+Modelo (opcional): A: SPORTPREDICTOR sp. z o.o., ul. Marii Curie-Skłodowskiej 12, 50-381 Wrocław, Polonia, support@tacticsmadeclear.store. Comunico que desisto del contrato del servicio: {{plan_name}}. Fecha del contrato: {{contract_date}}. Nombre: … . Correo de la cuenta: … . Fecha: … . Firma (solo en papel): … .
+
+Reclamaciones: support@tacticsmadeclear.store. Respondemos en 14 días.
+
+Las Condiciones vigentes el día de la compra van adjuntas y están en {{terms_url}}
+
+--
+Vendedor: SPORTPREDICTOR sp. z o.o., ul. Marii Curie-Skłodowskiej 12, 50-381 Wrocław, Polonia, KRS 0000945245, NIP 8982272393, REGON 520952838.

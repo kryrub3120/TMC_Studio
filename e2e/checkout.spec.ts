@@ -82,7 +82,7 @@ test.describe('Pricing & Checkout Flow', () => {
     if (await accept.isVisible()) await accept.click();
 
     await page.getByRole('button', {
-      name: /Change analytics consent|Zmień zgodę na analitykę|Cambiar el consentimiento/i,
+      name: /Change statistics consent|Zmień zgodę na statystyki|Cambiar el consentimiento/i,
     }).click();
 
     await expect(page.getByRole('region', { name: /Cookie consent|Zgoda na cookies|Consentimiento/i })).toBeVisible();

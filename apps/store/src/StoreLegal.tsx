@@ -6,13 +6,13 @@ import { CompanyDocument, CookiesDocument, PrivacyDocument, RefundsDocument, Ter
 import { legalDocuments, legalPageCopy, legalVersion, storeCopy, type LegalDocument } from './site';
 
 export function legalDocumentInfo(language: SiteLanguage, document: LegalDocument) {
-  const { terms, privacy, cookies } = legalLocales[language];
+  const { terms, privacy, cookies, refunds } = legalLocales[language];
   const { legal } = storeCopy[language];
   const documents = {
-    terms: { title: terms.title, excerpts: [terms.description.body, terms.payments.billing, terms.payments.cancellation] },
-    privacy: { title: privacy.title, excerpts: [privacy.intro.body, privacy.storage.body] },
-    cookies: { title: cookies.title, excerpts: [cookies.what.body, cookies.types.analyticsNote] },
-    refunds: { title: legal[3], excerpts: [terms.payments.refunds, terms.payments.cancellation] },
+    terms: { title: terms.title, excerpts: [terms.intro, ...terms.sections[6].paragraphs!.slice(0, 1), ...terms.sections[7].paragraphs!.slice(0, 1)] },
+    privacy: { title: privacy.title, excerpts: [privacy.intro, privacy.sections[0].paragraphs![0]] },
+    cookies: { title: cookies.title, excerpts: [cookies.intro, cookies.sections[2].paragraphs![0]] },
+    refunds: { title: legal[3], excerpts: [refunds.sections[0].paragraphs![0], refunds.sections[1].paragraphs![0]] },
     company: { title: legal[4], excerpts: [COMPANY_DETAILS.displayName, COMPANY_DETAILS.address] },
   };
   return documents[document];
@@ -25,13 +25,12 @@ export function StoreLegal({ site, language, document }: SitePageProps & { docum
   const content = {
     terms: <TermsDocument copy={source.terms} />,
     privacy: <PrivacyDocument copy={source.privacy} language={language} />,
-    cookies: <CookiesDocument copy={source.cookies} language={language} />,
-    refunds: <RefundsDocument copy={source.terms} />,
+    cookies: <CookiesDocument copy={source.cookies} />,
+    refunds: <RefundsDocument copy={source.refunds} />,
     company: <CompanyDocument copy={source} language={language} />,
   };
   return (
     <StoreFrame site={site} language={language} route={{ name: 'legal', document }}>
-      <div className="legal-draft"><p className="site-container">{source.draftBanner}</p></div>
       <div className="site-container legal-page">
         <h1 className="kit-display">{copy.title}</h1>
         <p className="store-section-intro">{copy.intro}</p>

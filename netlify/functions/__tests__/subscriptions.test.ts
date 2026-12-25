@@ -103,7 +103,7 @@ describe('e-book double opt-in', () => {
     expect(token).toMatch(/^[a-zA-Z0-9_-]{43}$/);
     expect(confirmUrl).toBe('https://tacticsmadeclear.store/es/ebook/confirm?token=' + token);
     expect(row).toMatchObject({ email: 'coach@example.org', locale: 'es', list: 'ebook_rondo_50',
-      confirmed_at: null, consent_version: 'ebook-50-2026-12-v1', confirm_token_hash: hash(token) });
+      confirmed_at: null, consent_version: 'ebook-50-2026-12-v2', confirm_token_hash: hash(token) });
     expect(JSON.stringify(row)).not.toContain(token);
     const issued = row.consent_at;
     const result = await submitConfirmation(token);
