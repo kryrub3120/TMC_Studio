@@ -3,6 +3,7 @@ import {
   PUBLIC_BASE_PATHS,
   getAlternates,
   getPrerenderRoutes,
+  getPublicMeta,
   getPublicRoute,
   localizePublicPath,
 } from "../publicSeo";
@@ -36,6 +37,15 @@ describe("public SEO routing", () => {
     expect(getPrerenderRoutes()).toHaveLength(PUBLIC_BASE_PATHS.length * 3);
     expect(getPublicRoute('/pl/changelog/')).toEqual({ language: 'pl', basePath: '/changelog' });
     expect(getPublicRoute('/es/report-bug/')).toEqual({ language: 'es', basePath: '/report-bug' });
+  });
+
+  it("gives every page a translated title and description, never a raw i18n key", () => {
+    for (const { basePath, language } of getPrerenderRoutes()) {
+      const { title, description } = getPublicMeta(basePath, language);
+      for (const text of [title, description]) {
+        expect(text, `${language} ${basePath}`).not.toMatch(/^[a-zA-Z]+(\.[a-zA-Z0-9]+)+( \||$)/);
+      }
+    }
   });
 
   it("localizes growth and template pages", () => {
