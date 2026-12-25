@@ -15,12 +15,24 @@ let paths: { wordmark: Path2D; strokes: Path2D[] } | undefined;
 
 export const markSize = (width: number, height: number) => Math.max(15, Math.min(width, height) * 0.036);
 
-export function drawMark(ctx: CanvasRenderingContext2D, width: number, height: number, onLight: boolean): void {
+const unitOf = (size: number) => (size * 0.74) / 716;
+const addressFont = (size: number) => `600 ${size * 0.62}px Inter, system-ui, sans-serif`;
+
+export function markWidth(ctx: CanvasRenderingContext2D, size: number): number {
+  ctx.save();
+  ctx.font = addressFont(size);
+  const address = ctx.measureText('tmcstudio.app').width;
+  ctx.restore();
+  return size * 2.2 + WORDMARK_WIDTH * unitOf(size) + address;
+}
+
+/** `at` = left edge and middle of the mark; missing = the lower left corner. */
+export function drawMark(ctx: CanvasRenderingContext2D, width: number, height: number, onLight: boolean, at?: { x: number; y: number }): void {
   paths ??= { wordmark: new Path2D(WORDMARK), strokes: STROKES.map(([, , path]) => new Path2D(path)) };
   const size = markSize(width, height);
   const ink = onLight ? '#10291c' : '#f8faf8';
-  const x = size * 0.95;
-  const y = height - size * 1.85;
+  const x = at?.x ?? size * 0.95;
+  const y = at ? at.y - size * 0.5 : height - size * 1.85;
   ctx.save();
   ctx.globalAlpha = 0.78;
   ctx.shadowColor = onLight ? 'rgba(255,255,255,0.8)' : 'rgba(4,18,11,0.7)';
@@ -42,7 +54,7 @@ export function drawMark(ctx: CanvasRenderingContext2D, width: number, height: n
   ctx.fill();
   ctx.restore();
 
-  const unit = (size * 0.74) / 716;
+  const unit = unitOf(size);
   ctx.save();
   ctx.translate(x + size * 1.62, y + size * 0.13);
   ctx.scale(unit, unit);
@@ -51,7 +63,7 @@ export function drawMark(ctx: CanvasRenderingContext2D, width: number, height: n
   ctx.fill(paths.wordmark);
   ctx.restore();
 
-  ctx.font = `600 ${size * 0.62}px Inter, system-ui, sans-serif`;
+  ctx.font = addressFont(size);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = ink;
