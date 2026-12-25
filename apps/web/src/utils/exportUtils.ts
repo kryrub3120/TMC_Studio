@@ -234,9 +234,14 @@ export async function exportPDF(
   if (frames.length === 0) return;
   
   // Get dimensions from first frame
-  const img = new Image();
-  img.src = frames[0];
-  await new Promise((r) => { img.onload = r; });
+  // A picture that does not load must end with a message, not with silence.
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const picture = new Image();
+    const timer = setTimeout(() => reject(new Error('Image load timed out')), 15_000);
+    picture.onload = () => { clearTimeout(timer); resolve(picture); };
+    picture.onerror = () => { clearTimeout(timer); reject(new Error('Failed to load image')); };
+    picture.src = frames[0];
+  });
   
   const { width, height } = img;
   
