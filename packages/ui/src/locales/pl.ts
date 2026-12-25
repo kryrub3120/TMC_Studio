@@ -1149,6 +1149,11 @@ export const pl: Dictionary = {
   },
   projects: {
     strip: {
+      section: { graphic: 'Grafiki', exercise: 'Ćwiczenia', session: 'Konspekty' },
+      newOf: { all: 'Nowy', graphic: 'Nowa grafika', exercise: 'Nowe ćwiczenie', session: 'Nowy konspekt' },
+      calendar: 'Kalendarz',
+      searchSessions: 'Nazwa, data, ćwiczenie',
+      describeBoard: 'Opisz tę tablicę',
       new: 'Nowe',
       all: 'Wszystkie projekty i foldery',
       open: 'Otwórz',
@@ -2053,6 +2058,9 @@ export const pl: Dictionary = {
     },
   },
   boardRail: {
+    graphics: 'Grafiki',
+    exercises: 'Ćwiczenia',
+    sessions: 'Konspekty',
     fromBoard: 'Z tej tablicy: +{{count}}',
     sharedNote: 'Wspólny dla wszystkich tablic',
     more: 'Więcej',

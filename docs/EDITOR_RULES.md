@@ -18,6 +18,10 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 - Każda zmiana sprawdzana na komputerze, telefonie, iPadzie i w trybie do druku.
 - Biblioteka, skład, ćwiczenie, konspekt i ustawienia: łatwe do klikania, nowoczesne na iPada i komputer.
 - W konspekcie datę wybiera się z kalendarza, domyślnie dziś albo jutro.
+- Lewe menu: „Grafiki”, „Ćwiczenia” i „Konspekty” rozwijają na dole swoje listy, „Biblioteka” pokazuje wszystko.
+  Pierwszy kafelek zakłada nowy. Przy konspektach jest kalendarz: dzień z konspektem go otwiera, pusty zakłada nowy.
+  Przy otwartej liście: `1` `2` `3` grafiki, ćwiczenia, konspekty; `N` nowy; `K` kalendarz. `⇧T` otwiera konspekt na pasku.
+  Gość nie ma list: u niego „Ćwiczenia” i „Konspekty” otwierają od razu pasek.
 
 - Górny pasek po prawej: Szukaj, Eksport, Udostępnij, pomoc, konto, Focus. Język, motyw i skróty są pod awatarem.
 - Ławki składu nie ma. Skład i Formacje nie powtarzają się: na szerokim ekranie tylko w lewym menu, w Focusie na dole.

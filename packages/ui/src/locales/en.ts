@@ -1343,6 +1343,11 @@ export const en = {
   },
   projects: {
     strip: {
+      section: { graphic: 'Graphics', exercise: 'Exercises', session: 'Session plans' },
+      newOf: { all: 'New', graphic: 'New graphic', exercise: 'New exercise', session: 'New session plan' },
+      calendar: 'Calendar',
+      searchSessions: 'Name, date, exercise',
+      describeBoard: 'Describe this board',
       new: 'New',
       all: 'All projects and folders',
       open: 'Open',
@@ -2247,6 +2252,9 @@ export const en = {
     },
   },
   boardRail: {
+    graphics: 'Graphics',
+    exercises: 'Drills',
+    sessions: 'Sessions',
     fromBoard: 'From this board: +{{count}}',
     sharedNote: 'Shared by all boards',
     more: 'More',

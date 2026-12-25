@@ -61,7 +61,8 @@ export interface ProjectsController {
   /** keepLibrary leaves the library open, for the strip under the pitch. */
   selectProject: (id: string, options?: { keepLibrary?: boolean }) => Promise<void>;
   hasProjectSpace: (type: ProjectType) => boolean;
-  createProject: (type?: ProjectType, sourceGraphicProjectId?: string, content?: ProjectImport) => Promise<void>;
+  /** sessionDay dates a new session plan (yyyy-mm-dd) instead of the default from Settings. */
+  createProject: (type?: ProjectType, sourceGraphicProjectId?: string, content?: ProjectImport, sessionDay?: string) => Promise<void>;
   /** An empty pitch for the same teams; the open board is saved first. */
   createAnimation: () => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
@@ -179,7 +180,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   const hasProjectSpace = (type: ProjectType) =>
     can('createProject', { projectCount: countProjects(type) }) !== 'hard-block';
 
-  const startProject = useCallback(async (type: ProjectType, sourceGraphicProjectId?: string, content?: ProjectImport, animation = false) => {
+  const startProject = useCallback(async (type: ProjectType, sourceGraphicProjectId?: string, content?: ProjectImport, animation = false, sessionDay?: string) => {
     const seed = content?.seed;
     const projectCount = countProjects(type);
     // AppShell defers creation to a timer. Check edits made since the render.
@@ -234,7 +235,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     const sourceBoard = sourceGraphic?.document ?? seed?.board ?? undefined;
 
     const sessionDefaults = coachingProfile.sessionDefaults;
-    const sessionDate = newSessionDate(sessionDefaults);
+    const sessionDate = sessionDay ? new Date(`${sessionDay}T12:00:00`) : newSessionDate(sessionDefaults);
     const sessionDateValue = [
       sessionDate.getFullYear(),
       String(sessionDate.getMonth() + 1).padStart(2, '0'),
@@ -356,8 +357,8 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     language,
   ]);
   const createProject = useCallback(
-    (type: ProjectType = 'graphic', sourceGraphicProjectId?: string, content?: ProjectImport) =>
-      startProject(type, sourceGraphicProjectId, content),
+    (type: ProjectType = 'graphic', sourceGraphicProjectId?: string, content?: ProjectImport, sessionDay?: string) =>
+      startProject(type, sourceGraphicProjectId, content, false, sessionDay),
     [startProject],
   );
   const createAnimation = useCallback(() => startProject('graphic', undefined, undefined, true), [startProject]);

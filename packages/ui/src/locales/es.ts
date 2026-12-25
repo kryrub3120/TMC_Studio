@@ -1149,6 +1149,11 @@ export const es: Dictionary = {
   },
   projects: {
     strip: {
+      section: { graphic: 'Gráficos', exercise: 'Ejercicios', session: 'Sesiones' },
+      newOf: { all: 'Nuevo', graphic: 'Nuevo gráfico', exercise: 'Nuevo ejercicio', session: 'Nueva sesión' },
+      calendar: 'Calendario',
+      searchSessions: 'Nombre, fecha, ejercicio',
+      describeBoard: 'Describir esta pizarra',
       new: 'Nuevo',
       all: 'Todos los proyectos y carpetas',
       open: 'Abrir',
@@ -2053,6 +2058,9 @@ export const es: Dictionary = {
     },
   },
   boardRail: {
+    graphics: 'Gráficos',
+    exercises: 'Ejercicios',
+    sessions: 'Sesiones',
     fromBoard: 'De esta pizarra: +{{count}}',
     sharedNote: 'Común a todas las pizarras',
     more: 'Más',

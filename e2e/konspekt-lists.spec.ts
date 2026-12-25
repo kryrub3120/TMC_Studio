@@ -1,0 +1,64 @@
+/**
+ * E2E: the left menu opens the lists of graphics, drills and session plans under
+ * the pitch, with "new" first, a calendar for the plans and keys 1 2 3, N and K.
+ */
+
+import { test, expect, type Page } from '@playwright/test';
+import { openBoard, readCloudProjects, useCloudUser } from './cloud-board';
+
+test.use({ viewport: { width: 1440, height: 900 } });
+
+const USER_ID = 'dev-e2e-konspekt-lists';
+
+async function start(page: Page) {
+  await useCloudUser(page, USER_ID);
+  await openBoard(page, 'default');
+  await expect(page.getByTestId('board-rail')).toBeVisible();
+}
+
+test('each list shows its own kind, and the keys switch between them', async ({ page }) => {
+  await start(page);
+  const strip = page.getByTestId('library-strip');
+  await page.getByTestId('rail-session').click();
+  await expect(strip.getByRole('heading', { name: 'Konspekty' })).toBeVisible();
+  await expect(strip.getByTestId('library-new')).toHaveText('+ Nowy konspekt');
+  await page.keyboard.press('1');
+  await expect(strip.getByRole('heading', { name: 'Grafiki' })).toBeVisible();
+  await expect(page.getByTestId('rail-graphics')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('2');
+  await expect(strip.getByRole('heading', { name: 'Ćwiczenia' })).toBeVisible();
+  await page.keyboard.press('3');
+  await page.keyboard.press('k');
+  await expect(strip.getByTestId('library-calendar-panel')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(strip.getByTestId('library-calendar-panel')).toBeHidden();
+  await expect(strip).toBeVisible();
+  // The same menu entry again closes its list.
+  await page.getByTestId('rail-session').click();
+  await expect(strip).toBeHidden();
+});
+
+test('a day picked in the calendar starts a plan for it, and picking it again opens the same one', async ({ page }) => {
+  await start(page);
+  const day = await page.evaluate(() => {
+    const date = new Date();
+    date.setDate(date.getDate() + 3);
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  });
+  type Stored = { document: { projectType?: string; sessionPlanDetails?: { date: string } } };
+  const plans = async () => (await readCloudProjects(page, USER_ID) as unknown as Stored[])
+    .filter((project) => project.document.projectType === 'session');
+  const pick = async () => {
+    await page.getByTestId('rail-session').click();
+    await page.getByTestId('library-calendar').click();
+    const cell = page.locator(`[data-date="${day}"]`);
+    if (!(await cell.isVisible())) await page.getByTestId('plan-calendar').getByRole('button', { name: 'Następny miesiąc' }).click();
+    await cell.click();
+  };
+  await pick();
+  await expect(page.getByTestId('rail-form-session')).toBeVisible();
+  await expect.poll(async () => (await plans()).map((p) => p.document.sessionPlanDetails?.date)).toEqual([day]);
+  await pick();
+  await expect(page.getByTestId('rail-form-session')).toBeVisible();
+  expect(await plans()).toHaveLength(1);
+});

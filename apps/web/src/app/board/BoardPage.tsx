@@ -4,6 +4,7 @@
  */
 
 import { RailPitch } from './RailPitch';
+import { useAuthStore } from '../../store/useAuthStore';
 import { RailCoaching } from '../coaching/RailCoaching';
 import { BoardRail, type BoardPanel } from './BoardRail';
 import { useUIStore, type ActiveTool } from '../../store/useUIStore';
@@ -293,7 +294,7 @@ export function BoardPage(props: BoardPageProps) {
   const sharedBar = QUICK_ANIMATION_ENABLED && !props.embedded && !props.library && state.breakpoint !== 'sm' &&
     window.innerHeight > 500 && !tutorialVisible && !state.showTutorial;
   const [barTarget, setBarTarget] = useState<HTMLDivElement | null>(null);
-  const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
+  const [panel, setPanel] = useState<Exclude<BoardPanel, 'library' | 'graphics'> | null>(null);
   const [expanded, setExpanded] = useState(false);
   const bottomStrip = useUIStore((s) => s.bottomStrip);
   const setBottomStrip = useUIStore((s) => s.setBottomStrip);
@@ -311,16 +312,22 @@ export function BoardPage(props: BoardPageProps) {
     if (focusMode) onCloseSettingsModal();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusMode]);
+  const guest = useAuthStore((s) => !s.isAuthenticated);
+  const section = props.librarySection ?? 'all';
+  const libraryMark: BoardPanel = section === 'all' ? 'library' : section === 'graphic' ? 'graphics' : section;
   // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
   const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
   const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
   const selectPanel = (next: BoardPanel) => {
     // One wide panel at a time: opening a left one closes the account panel.
     if (next !== panel) onCloseSettingsModal();
-    if (next === 'library') {
+    // A guest has one board and no lists, so Drills and Sessions open its bar as before.
+    const list = next === 'library' ? 'all' : next === 'graphics' ? 'graphic'
+      : !guest && (next === 'exercise' || next === 'session') ? next : null;
+    if (list) {
       // Opening it replaces whatever strip was there.
-      if (props.library) onCloseProjectsDrawer();
-      else onOpenProjectsDrawer('all');
+      if (props.library && section === list) onCloseProjectsDrawer();
+      else onOpenProjectsDrawer(list);
       return;
     }
     // One strip at the bottom at a time, and the side panel stays as it was.
@@ -331,7 +338,8 @@ export function BoardPage(props: BoardPageProps) {
       return;
     }
     setExpanded(false);
-    setPanel(next === panel ? null : next);
+    const side = next as Exclude<BoardPanel, 'library' | 'graphics'>;
+    setPanel(side === panel ? null : side);
   };
   const draw = (tool: ActiveTool) => {
     state.setActiveTool(tool);
@@ -478,7 +486,7 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {rail && !focusMode && <>
-          <BoardRail active={props.library ? 'library' : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
+          <BoardRail active={props.library ? libraryMark : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>

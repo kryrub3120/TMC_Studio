@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### TMC Studio: listy w lewym menu (nowy konspekt, porcja 1)
+
+- Lewe menu: Biblioteka, Grafiki, Ćwiczenia i Konspekty rozwijają listy pod boiskiem, pierwszy kafelek zakłada nowy.
+- Konspekty mają kalendarz; szukanie działa też po dacie i nazwie ćwiczenia.
+- Skróty przy otwartej liście: 1, 2, 3, N, K. Shift+T otwiera i zamyka pasek konspektu.
+
 ### Poprawki po testach na komputerze (2026-12-25)
 - `V` włącza i wyłącza Wzrok tak samo jak przycisk; „Ręce” i „Wzrok” pokazują skrót w dymku.
 - Skróty z Option na Macu działają; `Option+→` pogrubia strzałkę; `Shift+[` i `]` obraca sprzęt o 90°; poprawione nazwy i Spacja w `Cmd+K`; `I` nic nie przełącza w Focusie.
