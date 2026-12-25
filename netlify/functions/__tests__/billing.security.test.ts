@@ -519,15 +519,15 @@ describe('Checkout Security (create-checkout.ts)', () => {
     expect(callArgs.currency).toBe('pln');
     expect(callArgs.consent_collection).toEqual({ terms_of_service: 'required' });
     expect(callArgs.custom_text.terms_of_service_acceptance.message).toContain(
-      'tracę ustawowe prawo odstąpienia',
+      'po pełnym wykonaniu usługi utracę prawo odstąpienia',
     );
     expect(callArgs.custom_text.terms_of_service_acceptance.message).toContain(
       'https://tmcstudio.app/pl/terms/',
     );
-    expect(callArgs.metadata.terms_consent_version).toBe('2026-08-11');
+    expect(callArgs.metadata.terms_consent_version).toBe('2026-12-25');
     expect(callArgs.metadata.withdrawal_consent_required).toBe('true');
     expect(callArgs.metadata.checkout_currency).toBe('pln');
-    expect(callArgs.subscription_data.metadata.terms_consent_version).toBe('2026-08-11');
+    expect(callArgs.subscription_data.metadata.terms_consent_version).toBe('2026-12-25');
   });
 
   it('falls back to English for an unsupported checkout locale', async () => {
@@ -543,7 +543,7 @@ describe('Checkout Security (create-checkout.ts)', () => {
     expect(callArgs.locale).toBe('en');
     expect(callArgs.currency).toBe('usd');
     expect(callArgs.custom_text.terms_of_service_acceptance.message).toContain(
-      'right of withdrawal',
+      'lose the right of withdrawal',
     );
   });
 
