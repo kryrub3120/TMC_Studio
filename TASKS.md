@@ -7,7 +7,7 @@ Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS*
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-25 18:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca._
+_Stan na 2026-12-25 21:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca._
 
 ## Edytor TMC Studio — widok A (0.22.0)
 
@@ -22,8 +22,9 @@ _Stan na 2026-12-25 18:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny
 | #352–#361 | Nowy panel TMC Admin; przegląd przez KR | K / KR | ✅ main, przegląd 🔄 |
 | NEWS | Wysyłka newslettera: strumień Broadcast w Postmarku + zmienna w Netlify | KR | ⏳ |
 | #372 | Publiczna strona animacji; nie scalać przed tekstami prawnika | KR | ⏳ |
-| LAW | Materiał dla prawnika | K | 🔄 |
-| LIVE | Sprawdzenie żywej strony po zmianach; lista testów iPada | K | 🔄 |
+| LAW | Materiał dla prawnika gotowy; wysłać | KR | ⏳ |
+| LIVE | Kontrola żywej strony zrobiona (docs/HANDOFF.md §2); decyzja o naprawach | KR | ⏳ |
+| IPAD | Testy wg docs/agents/IPAD_TESTY_25-12.md | KR | ⏳ |
 | A-TEST | Testy widoku A na laptopie i iPadzie, uwagi na czat projektu (agenci nie testują za KR) | KR | ✅ zastąpione przez T-023 |
 | A-PDF | PDF z paneli bez Pro; konspekt z paska liczy się do limitu 3 w Free; główną wartością Pro mają być animacje | KR | ✅ decyzja 23.12 |
 | A-NEXT | Po testach: edycja zawodników, własne formacje, panel właściwości, oś animacji | K | ○ (tematy: docs/HANDOFF.md §3) |

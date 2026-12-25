@@ -3,7 +3,7 @@
 Na hasło **„przejmuj koordynację”** przeczytaj ten plik w całości. Repo ma wystarczyć: nowe konto nie widzi
 czatu projektu, plików projektu ani prywatnych makiet poprzedniego konta.
 
-_Stan na 2026-12-25 18:00 (UTC+0), `main` = 314bed3 (#371), ostatnie wydanie 0.23.0. Aktualizuj po każdym większym scaleniu._
+_Stan na 2026-12-25 21:00 (UTC+0), `main` = 314bed3 (#371), ostatnie wydanie 0.23.0. Aktualizuj po każdym większym scaleniu._
 
 ## 1. Co czytać, po kolei
 
@@ -38,8 +38,23 @@ z 25.12 na 314bed3 zielony.
 - #343 (skróty rysowania otwierają Focus) i #337: stare szkice, prawdopodobnie do zamknięcia.
 - Dependabot: #115, #117, #309, #311–#313 (po starcie). #121–#124: nie scalać.
 
-**W toku od 25.12** (osobne wątki; wynik będzie w ich PR-ach lub trzeba zacząć od nowa): materiał dla prawnika,
-sprawdzenie żywej strony po zmianach, nowa lista testów edytora na fizycznym iPadzie.
+### Kontrola żywej strony (25.12, `main` = 314bed3)
+
+Sprawdzone jako gość w Chromium: komputer, symulacja iPada i telefonu. **Krystian nie odpowiedział jeszcze, czy
+naprawiać.** Propozycja: punkty 2–5 naprawić od razu, układ na telefonie najpierw pokazać na makiecie.
+
+1. **Telefon w pionie praktycznie nie pozwala zrobić animacji:** z paska kroków (`step-strip`) zostaje 8–37 px
+   (szerokości 390–430), bo miejsce zabierają „Pokaz 2,5D” i „Udostępnij” (`SmartBottomBar.tsx`). W poziomie działa.
+2. Cennik po polsku: „Oszczędzasz 17%” zasłania „Rocznie”.
+3. PDF „Karta treningu”: włączone nazwisko jest rysowane na pionku zamiast numeru i nachodzi na sąsiadów
+   (`packages/board-svg/src/elements.ts`, ten sam renderer co miniatury).
+4. Komputer: pasek formatowania tekstu zostaje w starym miejscu po otwarciu lub zamknięciu panelu.
+5. Komputer: Esc nie zamyka menu „Eksport”.
+6. Telefon: górny pasek w dwóch rzędach, pusta ramka wokół zoomu, w poziomie ucięte „Zapisane”.
+7. Konsola gościa: „Failed to sync preferences to cloud: Not authenticated”.
+
+Niesprawdzone: konto Free i Pro (biblioteka w chmurze, zapis MP4/GIF, film 2,5D, herb w PDF), płatność, post na X,
+prawdziwy Safari i iPad.
 
 ## 3. Znane braki i tematy na później
 
@@ -64,9 +79,12 @@ Z audytu edytora (23.12) czekały na nowy układ albo start sprzedaży:
 ## 4. Czeka na Krystiana
 
 - Rysunek R-001 i kolejne ćwiczenia (w bazie 0 prawdziwych; potem import robi koordynator).
-- Prawnik i księgowa; Supabase Pro; zakup LIVE ze zwrotem.
+- Czy naprawiać błędy z kontroli żywej strony (wyżej).
+- Prawnik: materiał jest przygotowany, ale według naszej wiedzy **jeszcze niewysłany**
+  ([dokument](https://claude.ai/artifact/G4mDk2kzEjdswQAqwpnDo1), może nie otworzyć się z drugiego konta).
+- Księgowa; Supabase Pro; zakup LIVE ze zwrotem.
 - Przegląd nowego panelu TMC Admin; włączenie w nim kodu z telefonu (Bezpieczeństwo → Włącz kod, potem drugie urządzenie).
-- Testy na żywej stronie i na fizycznym iPadzie (#250).
+- Testy na żywej stronie i na fizycznym iPadzie (#250): lista w `docs/agents/IPAD_TESTY_25-12.md`.
 - Do 17.01.2027: odnowić domenę potencjaldosportu.pl.
 - Repo: ma zostać **prywatne** po zmianach. 25.12 nadal publiczne, więc bez sekretów i danych użytkowników.
 - Lista „tylko Krystian”: `docs/agents/COORDINATOR.md` §7. Start sprzedaży: `TASKS.md`, „Blokuje start sprzedaży”.
@@ -90,7 +108,12 @@ Z audytu edytora (23.12) czekały na nowy układ albo start sprzedaży:
 
 - PDF konspektu: „Karta treningu”, A4 pionowo. „Ławka składu” usunięta.
 
-## 7. Notatki na bieżąco
+## 7. Uwagi z testów
+
+Krystian nagrywa ekran z głosem, Gemini robi z tego numerowaną notatkę „NOTATKA Z TESTÓW TMC”, a Krystian wkleja
+ją w czacie projektu. PR #372 zostaje szkicem do tekstów od prawnika, chyba że Krystian wprost napisze „scal 372”.
+
+## 8. Notatki na bieżąco
 
 Po każdym większym kroku wątek dopisuje w opisie swojego PR sekcję „Stan i następny krok” (2–4 zdania).
 Po większym scaleniu koordynator aktualizuje ten plik. Bez haseł, kluczy, prywatnych adresów i danych

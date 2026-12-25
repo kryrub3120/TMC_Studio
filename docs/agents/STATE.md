@@ -1,6 +1,6 @@
 # Stan projektu — dla koordynatora
 
-_Stan na 2026-12-25 18:00 (UTC+0). `main` = 314bed3 (#371), TMC Studio 0.23.0 + poprawki po testach (Unreleased). Aktualizuj przy każdym kamieniu._
+_Stan na 2026-12-25 21:00 (UTC+0). `main` = 314bed3 (#371), TMC Studio 0.23.0 + poprawki po testach (Unreleased). Aktualizuj przy każdym kamieniu._
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
 
