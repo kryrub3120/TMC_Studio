@@ -56,7 +56,7 @@ export interface Tile {
 
 const PLAN_OF: Record<SaveFormat, 'pro' | 'account' | 'guest'> = { film25: 'pro', film2d: 'account', gif: 'account', image: 'guest', pdf: 'pro' };
 
-export function ExportPanel({ scenes, tiles, chosen, onChoose, thumbnail, portrait, onPortrait, label, busy, onSave, failed, onShare }: {
+export function ExportPanel({ scenes, tiles, chosen, onChoose, thumbnail, label, busy, onSave, failed, onShare }: {
   /** Missing for a single step: there is nothing to choose from. */
   scenes?: {
     scope: SaveScope;
@@ -72,8 +72,6 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, thumbnail, portra
   chosen: SaveFormat;
   onChoose: (format: SaveFormat) => void;
   thumbnail: (canvas: HTMLCanvasElement, format: SaveFormat) => void;
-  portrait: boolean;
-  onPortrait: (portrait: boolean) => void;
   /** Text of the main button. */
   label: string;
   busy: boolean;
@@ -83,7 +81,6 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, thumbnail, portra
   onShare?: () => void;
 }) {
   const { t } = useTranslation();
-  const film = chosen === 'film25' || chosen === 'film2d' || chosen === 'gif';
   return (
     <>
       <h2>{t('showSheet.title')}</h2>
@@ -110,16 +107,6 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, thumbnail, portra
       </div>
       {failed && <p className="tmc-show-sheet-error" role="alert">{failed}</p>}
       <div className="tmc-show-sheet-row">
-        {film && (
-          <div className="tmc-show-seg" role="group" aria-label={t('showSheet.shape')}>
-            {[false, true].map((upright) => (
-              <button type="button" key={String(upright)} data-testid={upright ? 'show-portrait' : 'show-landscape'} aria-pressed={portrait === upright} disabled={busy} onClick={() => onPortrait(upright)}>
-                <i className={upright ? 'tall' : ''} aria-hidden="true" />
-                {t(upright ? 'showSheet.portrait' : 'showSheet.landscape')}
-              </button>
-            ))}
-          </div>
-        )}
         {chosen === 'image' && scenes && (
           <div className="tmc-show-seg" role="group" aria-label={t('sharePost.view')}>
             {[false, true].map((above) => (

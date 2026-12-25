@@ -3,7 +3,7 @@ import { createDocument, DEFAULT_PITCH_SETTINGS, getPitchDimensions, type BoardE
 import { bodyOutline } from './bodyOutline';
 import { buildShow } from './buildShow';
 import { bestTilt, createCamera, DEFAULT_MARGIN, isTurned, MAX_TILT } from './camera';
-import { videoFileName } from './exportVideo';
+import { shapeOf, videoFileName } from './exportVideo';
 import { fillTall, frameOf, hullOf, wholeFrame } from './framing';
 import { buildTimeline, INTRO_MS, moveDuration } from './timeline';
 
@@ -175,6 +175,20 @@ describe('timeline', () => {
   it('works for a single step', () => {
     const { at, duration } = buildTimeline(steps.slice(0, 1), 0.8);
     expect(at(duration)).toMatchObject({ index: 0, progress: 0 });
+  });
+});
+
+describe('shapeOf', () => {
+  it.each([
+    ['portrait', 'full', 'tall'],
+    ['landscape', 'full', 'wide'],
+    ['portrait', 'half', 'square'],
+    ['landscape', 'half', 'square'],
+    // A penalty area with the goal at the top lies wide, with the goal at the side it stands.
+    ['portrait', 'penalty-area', 'wide'],
+    ['landscape', 'penalty-area', 'tall'],
+  ] as const)('a %s %s board is filmed %s', (orientation, view, shape) => {
+    expect(shapeOf(getPitchDimensions(orientation, view))).toBe(shape);
   });
 });
 
