@@ -56,6 +56,9 @@ naprawiać.** Propozycja: punkty 2–5 naprawić od razu, układ na telefonie na
 Niesprawdzone: konto Free i Pro (biblioteka w chmurze, zapis MP4/GIF, film 2,5D, herb w PDF), płatność, post na X,
 prawdziwy Safari i iPad.
 
+**Od 25.12, 21:52 (czas polski), w osobnych wątkach:** „Przygotuj materiał dla prawnika” wdraża teksty prawne na
+strony, a „Przygotuj podatki i księgowość sprzedaży” przygotowuje podatki i księgowość. Sprawdź ich PR-y.
+
 ## 3. Znane braki i tematy na później
 
 - **Błąd bez poprawki:** przekazanie klubu innemu opiekunowi kończy się błędem bazy.
