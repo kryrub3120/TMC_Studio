@@ -28,7 +28,7 @@ describe('shortcut list', () => {
   });
 
   it('names V as the field of view and O as turning the pitch', () => {
-    expect(pl.shortcutNames['toggle-vision']).toBe('Pole widzenia zaznaczonych');
+    expect(pl.shortcutNames['toggle-vision']).toBe('Wzrok');
     expect(pl.shortcutNames['toggle-orientation']).toBe('Obróć boisko');
     expect(shortcutKey('toggle-vision')).toBe('V');
     expect(shortcutKey('toggle-orientation')).toBe('O');

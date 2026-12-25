@@ -197,3 +197,6 @@ body:has(.tmc-show) [data-pricing-layer] { z-index: calc(var(--z-modal, 1000) + 
   .tmc-share-foot { grid-template-columns: auto 1fr; gap: 14px; padding: 8px 16px; }
   .tmc-show .tmc-share .tmc-share-foot .tmc-share-main { order: 2; min-height: 44px; }
 }
+
+/* Printed from the menu of the browser: the pitch without the buttons. */
+@media print { .tmc-show > :not(.tmc-show-stage) { display: none !important; } }

@@ -30,12 +30,57 @@ const LOOK: Record<BubbleKind, Pick<TextElement, 'backgroundColor' | 'borderColo
 };
 
 /** Close enough without measuring: used to find a place, not to draw. */
-function sizeOf(content: string): { width: number; height: number } {
+function sizeOf(content: string, fontSize = FONT_SIZE): { width: number; height: number } {
   const lines = content.length > LINE_LENGTH ? Math.ceil(content.length / LINE_LENGTH) : 1;
   return {
-    width: lines > 1 ? BUBBLE_WIDTH : content.length * FONT_SIZE * 0.62,
-    height: lines * FONT_SIZE * 1.2,
+    width: lines > 1 ? BUBBLE_WIDTH : content.length * fontSize * 0.62,
+    height: lines * fontSize * 1.2,
   };
+}
+
+/** Space left between two texts that were placed by themselves. */
+const APART = 8;
+
+/** The room a text takes on the board, its background included. */
+function textBox(text: TextElement, at: Position = text.position): Box {
+  const size = sizeOf(text.content, text.fontSize);
+  return {
+    x: at.x - PADDING,
+    y: at.y - PADDING,
+    width: (text.boxWidth ?? size.width) + 2 * PADDING,
+    height: size.height + 2 * PADDING,
+  };
+}
+
+const overlap = (a: Box, b: Box) =>
+  a.x < b.x + b.width + APART && b.x < a.x + a.width + APART &&
+  a.y < b.y + b.height + APART && b.y < a.y + a.height + APART;
+
+/**
+ * Where a new text stands: at its own place, or at the nearest one on the board
+ * that no other text takes. Where there is none, it stays where it was.
+ */
+export function freeTextPlace(
+  text: TextElement,
+  elements: readonly BoardElement[],
+  board: { width: number; height: number },
+): Position {
+  const taken = elements.flatMap((e) => (e.type === 'text' ? [textBox(e)] : []));
+  const free = (at: Position) => !taken.some((box) => overlap(textBox(text, at), box));
+  if (free(text.position)) return text.position;
+  const { width, height } = textBox(text);
+  const step = { x: width + APART + 1, y: height + APART + 1 };
+  const places: { at: Position; far: number }[] = [];
+  for (let row = -6; row <= 6; row += 1) {
+    for (let column = -3; column <= 3; column += 1) {
+      const at = { x: Math.round(text.position.x + column * step.x), y: Math.round(text.position.y + row * step.y) };
+      if (at.x < PADDING || at.y < PADDING || at.x + width - PADDING > board.width || at.y + height - PADDING > board.height) continue;
+      // Above or below first: that keeps a bubble beside its player.
+      places.push({ at, far: Math.hypot(column * step.x * 1.5, row * step.y) + (row > 0 ? 1 : 0) });
+    }
+  }
+  places.sort((a, b) => a.far - b.far);
+  return places.find(({ at }) => free(at))?.at ?? text.position;
 }
 
 /** A new bubble beside its player, or a note at `place`, that does not leave the board. */
@@ -45,6 +90,7 @@ export function createBubble(
   place: Position,
   board: { width: number; height: number },
   anchorId?: string,
+  others: readonly BoardElement[] = [],
 ): TextElement {
   const { width, height } = sizeOf(content);
   const margin = PADDING * 2;
@@ -58,7 +104,7 @@ export function createBubble(
     const above = place.y - (kind === 'detail' ? 34 : 62) - height;
     y = above >= margin ? above : place.y + 48;
   }
-  return {
+  const bubble: TextElement = {
     id: generateId(),
     type: 'text',
     position: {
@@ -76,6 +122,7 @@ export function createBubble(
     bubble: kind,
     ...(anchorId ? { anchorId } : {}),
   };
+  return { ...bubble, position: freeTextPlace(bubble, others, board) };
 }
 
 /** The text of a bubble together with the width that fits it. */

@@ -10,6 +10,7 @@
  * Part of PR-REFACTOR-3: Extract project logic from App.tsx
  */
 
+import { sessionNameForDate } from '../utils/sessionName';
 import { logger } from '../lib/logger';
 import { savePendingContentImport } from '../lib/contentImport';
 import { checkProjectCreation, type ProjectImport } from '../lib/projectImport';
@@ -372,15 +373,21 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       }
     }
 
+    const template = useUIStore.getState().coachingProfile.sessionDefaults?.nameTemplate.trim()
+      || t('projects.defaultSessionNameWithDate');
     useBoardStore.setState((state) => ({
       document: {
         ...state.document,
         ...updates,
+        ...(updates.sessionPlanDetails && {
+          name: sessionNameForDate(state.document.name, template,
+            state.document.sessionPlanDetails?.date ?? '', updates.sessionPlanDetails.date),
+        }),
         updatedAt: new Date().toISOString(),
       },
     }));
     markDirty();
-  }, [authIsAuthenticated, authIsPro, boardDoc.projectType, can, cloudProjectId, cloudProjects, markDirty, onOpenLimitModal]);
+  }, [authIsAuthenticated, authIsPro, boardDoc.projectType, can, cloudProjectId, cloudProjects, markDirty, onOpenLimitModal, t]);
 
   const attachGraphicToExercise = useCallback(async (sourceGraphicProjectId: string) => {
     const source = cloudProjects.find((project) => project.id === sourceGraphicProjectId);

@@ -16,7 +16,7 @@ import { openCaptionEditor, stepCaption } from './captionEditor';
 import { confirmRemoveMove } from './removeMove';
 import { nextOutlineColor, useEffectPanel } from './effectPanel';
 import { teamOf } from './pickPlayer';
-import { showsVision } from '../../store/slices/stepVision';
+import { toggleVision, visionShown } from './vision';
 
 const ICONS = {
   arms: 'M12 8.5a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4M3 9.5q3 5 9 5t9-5M12 14.5V21',
@@ -129,7 +129,7 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
   const arms = !!settings?.enabled && settings.showArms;
   const players = elements.filter(isPlayerElement);
   const chosen = players.filter((p) => selectedIds.includes(p.id));
-  const vision = !!settings?.enabled && settings.showVision === true && showsVision(chosen.length ? chosen : players);
+  const vision = useBoardStore(visionShown);
   const board = useBoardStore.getState();
   const ui = useUIStore.getState();
 
@@ -271,15 +271,15 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
       {steps.length > 1 && <PlaybackProgress step={index} steps={steps.length} />}
     </div>}
     <div className="coach-pill coach-group" data-testid="focus-effects" role="group" aria-label={t('motionBar.effects')}>
-      <button type="button" className="coach-tile" data-testid="motion-arms" aria-pressed={arms}
+      <button type="button" className="coach-tile" data-testid="motion-arms" aria-pressed={arms} data-tip-keys="orientation-handles"
         onClick={() => board.updatePlayerOrientationSettings(
           arms ? { showArms: false } : { enabled: true, showArms: true },
         )}>
         <EffectIcon name="arms" />
         {t('motionBar.arms')}
       </button>
-      <button type="button" className="coach-tile" data-testid="motion-vision" aria-pressed={vision}
-        onClick={() => board.showVision(chosen.map((p) => p.id), !vision, 'step')}>
+      <button type="button" className="coach-tile" data-testid="motion-vision" aria-pressed={vision} data-tip-keys="toggle-vision"
+        onClick={toggleVision}>
         <EffectIcon name="vision" />
         {t('motionBar.vision')}
       </button>

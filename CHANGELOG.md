@@ -13,6 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Podpis i znak stoją w pasie pod boiskiem. W pionie 2,5D pochyla się słabiej, żeby boisko wypełniło wysokość.
 - GIF ma krótszy bok 540 px (było 432) i paletę z kilku momentów animacji.
 
+### Poprawki po testach na komputerze (2026-12-25)
+- `V` włącza i wyłącza Wzrok tak samo jak przycisk; „Ręce” i „Wzrok” pokazują skrót w dymku.
+- Skróty z Option na Macu działają; `Option+→` pogrubia strzałkę; `Shift+[` i `]` obraca sprzęt o 90°; poprawione nazwy i Spacja w `Cmd+K`; `I` nic nie przełącza w Focusie.
+- Nowe napisy i chmurki nie stają jeden na drugim.
+- Komunikaty „Zapisz PDF” widać nad pokazem; na karcie treningu i miniaturach nazwiska stoją obok pionków.
+- `Ctrl/Cmd+P` w pokazie zapisuje PDF, a druk z menu przeglądarki pomija przyciski. Automatyczna nazwa konspektu idzie za datą; „↔” nie ginie w PDF.
+- Esc zamyka menu górnego paska, pasek formatowania tekstu idzie za boiskiem, górny pasek Focusa i plakietka w cenniku nie nachodzą.
+
 ### Teksty prawne i zgody (2026-12-25, przed przeglądem prawnika)
 - **Nowy regulamin, polityka prywatności, cookies i zwroty** (PL wiążąca, EN, ES), te same dla TMC Studio, sklepu i bibliotek. Bez paska „projekt do weryfikacji”.
 - **Płatność:** nowa treść zgody (żądanie rozpoczęcia świadczenia, zapłata proporcjonalna po odstąpieniu) i dopisek o obowiązku zapłaty przy przycisku.

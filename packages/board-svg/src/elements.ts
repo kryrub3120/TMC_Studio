@@ -77,7 +77,8 @@ export function renderPlayer(
     textColor = paint(player.textColor, player.team === 'home' ? '#0b1220' : '#ffffff');
   }
   const stroke = economy ? '#404040' : player.team === 'away' ? '#ffffff' : '#0b1220';
-  const label = player.showLabel ? player.label : player.number?.toString();
+  // As on the board of the editor, a name stands beside the player and the number stays on them.
+  const label = player.showLabel && teamColors !== 'document' ? player.label : player.number?.toString();
   // Same switches as the editor: the document toggle, then per-player vision opt-out.
   const facing = finite(player.orientation, 0);
   const shapes = {

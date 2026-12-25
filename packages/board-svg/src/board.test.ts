@@ -194,4 +194,21 @@ describe('DOM-free board rendering', () => {
     expect(png.readUInt32BE(16)).toBe(1200);
     expect(png.readUInt32BE(20)).toBe(630);
   });
+
+  it('writes names beside players, not on them or on their neighbours, on a Studio board', () => {
+    const named = (id: string, x: number, label: string): BoardElement =>
+      ({ id, type: 'player', team: 'home', position: { x, y: 200 }, number: 9, label, showLabel: true });
+    const svg = renderBoardSvg(diagram('plain', [named('a', 200, 'Lewandowski'), named('b', 244, 'Zieliński')]), { teamColors: 'document' });
+    const pills = [...svg.matchAll(/<rect x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="18"/g)]
+      .map((match) => match.slice(1).map(Number) as [number, number, number]);
+    expect(pills).toHaveLength(2);
+    const covers = (x: number, y: number, w: number, h: number, x2: number, y2: number, w2: number, h2: number) =>
+      x < x2 + w2 - 3 && x2 < x + w - 3 && y < y2 + h2 - 3 && y2 < y + h - 3;
+    for (const [x, y, width] of pills) {
+      for (const player of [200, 244]) expect(covers(x, y, width, 18, player - 18, 182, 36, 36)).toBe(false);
+    }
+    const [a, b] = pills as [[number, number, number], [number, number, number]];
+    expect(covers(a[0], a[1], a[2], 18, b[0], b[1], b[2], 18)).toBe(false);
+    expect(svg.match(/>9<\/text>/g)).toHaveLength(2);
+  });
 });
