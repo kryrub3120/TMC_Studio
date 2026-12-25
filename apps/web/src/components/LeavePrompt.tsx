@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { setExitPrompt, setExitPromptOpen, useDialog, useTranslation } from '@tmc/ui';
+import { hasPageBehind, setExitPrompt, setExitPromptOpen, useDialog, useTranslation } from '@tmc/ui';
 import { readContentSiteReturn } from '../lib/contentSiteReturn';
 import { useBoardStore } from '../store';
 import { useAuthStore } from '../store/useAuthStore';
@@ -56,7 +56,8 @@ export function LeavePrompt() {
   const leave = () => {
     setOpen(false);
     if (site) window.location.assign(site.href);
-    else window.history.back();
+    else if (hasPageBehind()) window.history.back();
+    else window.location.assign('/');
   };
 
   return (

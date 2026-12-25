@@ -56,3 +56,20 @@ test('from a content site the question names it and leads back there', async ({ 
   await prompt.getByRole('button', { name: 'Wyjdź do Rondopedii' }).click();
   await expect(page).toHaveURL(/^https:\/\/rondopedia\.com\//);
 });
+
+test('a board opened from a link in a new tab asks too', async ({ page }) => {
+  await page.goto('/');
+  // As from a chat or a site: a new tab, with no page behind the board.
+  const opened = page.context().waitForEvent('page');
+  await page.evaluate(() => { window.open('/board?lang=pl', '_blank', 'noopener'); });
+  const tab = await opened;
+  await expect(boardViewport(tab)).toBeVisible();
+  expect(await tab.evaluate(() => window.history.length)).toBe(1);
+  await touchBoard(tab);
+  await tab.goBack();
+  const prompt = tab.getByTestId('leave-prompt');
+  await expect(prompt).toBeVisible();
+  // Nothing to go back to: "Leave" goes to the start page.
+  await prompt.getByRole('button', { name: 'Wyjdź' }).click();
+  await expect(tab).not.toHaveURL(/\/board/);
+});

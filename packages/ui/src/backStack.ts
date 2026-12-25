@@ -23,7 +23,8 @@ const layers: Layer[] = [];
 let exitPrompt: (() => void) | null = null;
 /** True when the extra entry under the board exists, so the next back asks first. */
 let armed = false;
-let canLeave = false;
+/** False in a tab opened straight on the board: there is no page to go back to. */
+let pageBehind = false;
 /** True while our own history.go() is on its way. */
 let travelling: ReturnType<typeof setTimeout> | null = null;
 /** Our entries that still exist in front of the current one. */
@@ -96,7 +97,7 @@ function onPopState() {
 /** Every click or key arms the question again; the browser counts these as the user's own. */
 function onGesture(event: Event) {
   if (event instanceof KeyboardEvent && event.key === 'Escape') return;
-  if (exitPrompt && canLeave && !armed && !promptOpen) armed = true;
+  if (exitPrompt && !armed && !promptOpen) armed = true;
   // The handler of this very event may open a layer: count after it.
   setTimeout(sync, 0);
 }
@@ -159,8 +160,7 @@ export function setEscapeGuard(blocked: () => boolean) {
 export function setExitPrompt(ask: (() => void) | null) {
   start();
   exitPrompt = ask;
-  // A tab opened straight on the board has nowhere to go back to: nothing to ask about.
-  canLeave = window.history.length > 1 || level() > 0;
+  if (ask) pageBehind = window.history.length > 1;
   if (!ask) {
     armed = false;
     schedule();
@@ -175,12 +175,17 @@ export function setExitPromptOpen(open: boolean) {
   schedule();
 }
 
+/** Whether "leave" can go back, or has to open another page. */
+export function hasPageBehind() {
+  return pageBehind;
+}
+
 /** Tests only. */
 export function resetBackStack() {
   layers.length = 0;
   exitPrompt = null;
   armed = false;
-  canLeave = false;
+  pageBehind = false;
   promptOpen = false;
   ahead = 0;
   seen = 0;
