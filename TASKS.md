@@ -7,7 +7,7 @@ Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS*
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-23 13:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca._
+_Stan na 2026-12-25 18:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca._
 
 ## Edytor TMC Studio — widok A (0.22.0)
 
@@ -17,10 +17,16 @@ _Stan na 2026-12-23 13:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny
 | #344, #342, #350, #340, #345 | Paski składu, konspektu i biblioteki, droga do Pro, przycisk Widok | K | ✅ main |
 | #341, #346, #362, #351, #365, #364 | Panel konta, skróty i Pomoc, nazwa projektu, udostępnianie, menu kołowe, dolny pasek | K | ✅ main |
 | 0.23.0 | Wersja, „Co nowego”, Pomoc, strona główna | K | ✅ |
-| T-023 | Testy 0.23.0 na komputerze, iPadzie i telefonie | KR | ○ |
-| A-TEST | Testy widoku A na laptopie i iPadzie, uwagi na czat projektu (agenci nie testują za KR) | KR | 🔄 |
+| T-023 | Testy 0.23.0 na komputerze (29 uwag) | KR | ✅ |
+| #367–#371 | Poprawki po testach 0.23.0 (CHANGELOG „Unreleased”) | K | ✅ main |
+| #352–#361 | Nowy panel TMC Admin; przegląd przez KR | K / KR | ✅ main, przegląd 🔄 |
+| NEWS | Wysyłka newslettera: strumień Broadcast w Postmarku + zmienna w Netlify | KR | ⏳ |
+| #372 | Publiczna strona animacji; nie scalać przed tekstami prawnika | KR | ⏳ |
+| LAW | Materiał dla prawnika | K | 🔄 |
+| LIVE | Sprawdzenie żywej strony po zmianach; lista testów iPada | K | 🔄 |
+| A-TEST | Testy widoku A na laptopie i iPadzie, uwagi na czat projektu (agenci nie testują za KR) | KR | ✅ zastąpione przez T-023 |
 | A-PDF | PDF z paneli bez Pro; konspekt z paska liczy się do limitu 3 w Free; główną wartością Pro mają być animacje | KR | ✅ decyzja 23.12 |
-| A-NEXT | Po testach: edycja zawodników, własne formacje, panel właściwości, oś animacji | K | ○ po A-TEST |
+| A-NEXT | Po testach: edycja zawodników, własne formacje, panel właściwości, oś animacji | K | ○ (tematy: docs/HANDOFF.md §3) |
 
 Na main są #185, #188, #189, #191, #192 i #193. Po #169 poprawka #194 przywróciła przekierowanie /download na tablicę.
 

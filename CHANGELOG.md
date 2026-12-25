@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### TMC Admin (wewnętrzny): nowy panel
+- Logowanie przez Google lub hasło, opcjonalny kod z telefonu i dziennik zmian (#352).
+- Nowe menu, Pulpit i Użytkownicy (#355), Płatności i Usługi (#356), Zespół z rolami i zaproszeniami (#357), ręczne Pro i Kluby (#358), zakładanie klubów i zaproszenia (#361).
+- Newsletter (#360). Wysyłka jest wyłączona, dopóki nie ma strumienia Broadcast w Postmarku i zmiennej `POSTMARK_BROADCAST_STREAM`.
+
+### Bezpieczeństwo
+- Kolumny profilu ustawiane przez serwer może zmieniać tylko serwer (#354).
+
 ### TMC Studio: PDF sesji i mój strój (po testach 0.23.0)
 - **PDF konspektu to „Karta treningu”** (A4 pionowo): nagłówek z datą, godzinami i herbem klubu, pasek czasu, liczby, cele, ćwiczenia z rysunkiem i godziną rozpoczęcia, kadra, sztab, sprzęt i notatki. Tekst można zaznaczyć i ostro wydrukować, puste pola nie trafiają na kartę.
 - **„Zapisz jako mój strój”** w Skład, Strój (i w ustawieniach drużyn): własny komplet jest pod ręką na każdej tablicy.
