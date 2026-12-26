@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { stat } from "node:fs/promises";
 
+// The headless shell has no PDF viewer, which "Print" needs.
+test.use({ channel: 'chromium' });
+
 test.describe("Coaching library workflow", () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
@@ -112,9 +115,11 @@ test.describe("Coaching library workflow", () => {
     await expect(page.getByRole("button", { name: "Drukuj" })).toBeVisible();
 
     await page.evaluate(() => {
-      window.print = () => {
-        document.documentElement.dataset.exercisePrintCalled = "true";
-      };
+      // "Print" prints the PDF from a hidden frame, not the page.
+      Object.defineProperty(HTMLIFrameElement.prototype, "contentWindow", {
+        configurable: true,
+        get: () => ({ focus() {}, print() { document.documentElement.dataset.exercisePrintCalled = "true"; } }),
+      });
     });
     await page.getByRole("button", { name: "Drukuj" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-exercise-print-called", "true");
@@ -147,9 +152,8 @@ test.describe("Coaching library workflow", () => {
     const planned = new Date();
     if (planned.getHours() >= 15) planned.setDate(planned.getDate() + 1);
     const expectedDate = [planned.getFullYear(), String(planned.getMonth() + 1).padStart(2, "0"), String(planned.getDate()).padStart(2, "0")].join("-");
-    const expectedNameDate = [String(planned.getDate()).padStart(2, "0"), String(planned.getMonth() + 1).padStart(2, "0"), planned.getFullYear()].join(".");
     await expect(page.getByLabel("Data")).toHaveValue(expectedDate);
-    await expect(page.getByLabel("Nazwa konspektu").first()).toHaveValue(`Trening - ${expectedNameDate}`);
+    await expect(page.getByLabel("Nazwa konspektu").first()).toHaveValue("Trening");
     await page.getByRole("button", { name: "Szybki przewodnik" }).click();
     await expect(page.getByRole("heading", { name: "Zbuduj konspekt treningowy" })).toBeVisible();
     await page.getByRole("button", { name: "Zaczynamy" }).click();
@@ -183,9 +187,11 @@ test.describe("Coaching library workflow", () => {
     await page.waitForTimeout(2300);
 
     await page.evaluate(() => {
-      window.print = () => {
-        document.documentElement.dataset.printCalled = "true";
-      };
+      // "Print" prints the PDF from a hidden frame, not the page.
+      Object.defineProperty(HTMLIFrameElement.prototype, "contentWindow", {
+        configurable: true,
+        get: () => ({ focus() {}, print() { document.documentElement.dataset.printCalled = "true"; } }),
+      });
     });
     await page.getByRole("button", { name: "Drukuj" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-print-called", "true");

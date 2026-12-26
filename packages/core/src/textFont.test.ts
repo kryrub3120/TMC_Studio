@@ -4,14 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { textFontStack } from './textFont.js';
 
-const INTER_STACK = "'Inter Variable', Inter, system-ui, -apple-system, sans-serif";
+const BOARD_STACK = "'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif";
 
 describe('textFontStack', () => {
-  it('uses the loaded Inter Variable face for missing or Inter families', () => {
-    expect(textFontStack(undefined)).toBe(INTER_STACK);
-    expect(textFontStack('')).toBe(INTER_STACK);
-    expect(textFontStack('Inter')).toBe(INTER_STACK);
-    expect(textFontStack('Inter Variable')).toBe(INTER_STACK);
+  it('uses the face of the board for missing or Inter families', () => {
+    expect(textFontStack(undefined)).toBe(BOARD_STACK);
+    expect(textFontStack('')).toBe(BOARD_STACK);
+    expect(textFontStack('Inter')).toBe(BOARD_STACK);
+    expect(textFontStack('Inter Variable')).toBe(BOARD_STACK);
   });
 
   it('adds sans-serif fallbacks to another single family', () => {
@@ -29,11 +29,11 @@ describe('TextNode on the board and in the 2.5D show', () => {
 
   it('gives bubbles room around their text', () => {
     expect(source).toMatch(/const CHIP_PAD_X = 12;/);
-    expect(source).toMatch(/const CHIP_PAD_Y = 8;/);
+    expect(source).toMatch(/const CHIP_PAD_Y = 6;/);
   });
 
-  it('draws with the resolved font stack, never the bare family', () => {
+  it('draws with the face that has loaded, never the bare family', () => {
     expect(source).not.toContain('fontFamily={text.fontFamily}');
-    expect(source.match(/fontFamily=\{textFontStack\(text\.fontFamily\)\}/g)).toHaveLength(2);
+    expect(source.match(/fontFamily=\{family\}/g)).toHaveLength(2);
   });
 });

@@ -1,7 +1,4 @@
-/**
- * The TMC Studio mark: the figure, the name and the address. Every file that leaves
- * the app carries it, in every plan; `utils/pdfMark.ts` draws the same one as vectors.
- */
+/** The TMC Studio mark on videos: small, in the lower-left corner, with the address beside it. */
 
 /** "TMC STUDIO" in Anton as outlines (1000 units per em), so no font has to load. */
 export const WORDMARK =
@@ -16,43 +13,48 @@ export const STROKES: [color: string, width: number, path: string][] = [
 
 let paths: { wordmark: Path2D; strokes: Path2D[] } | undefined;
 
-/** Height of the figure's box and of the address, counted in mark sizes. */
-export const FIGURE = 1.32;
-/** The figure is 5.2% of the file's shorter side and the address 3.1%. */
-export const ADDRESS = (FIGURE * 3.1) / 5.2;
-/** The mark on white paper or a light pitch. */
-export const ON_LIGHT = { ink: '#0b1425', strokes: ['#17803f', '#0e8f86', '#0e8f86'], head: '#17803f' };
+export const markSize = (width: number, height: number) => Math.max(15, Math.min(width, height) * 0.036);
 
-export const markSize = (width: number, height: number) =>
-  Math.max(15, (Math.min(width, height) * 0.052) / FIGURE);
+const unitOf = (size: number) => (size * 0.74) / 716;
+const addressFont = (size: number) => `600 ${size * 0.62}px Inter, system-ui, sans-serif`;
 
-export function drawMark(ctx: CanvasRenderingContext2D, width: number, height: number, onLight: boolean): void {
+export function markWidth(ctx: CanvasRenderingContext2D, size: number): number {
+  ctx.save();
+  ctx.font = addressFont(size);
+  const address = ctx.measureText('tmcstudio.app').width;
+  ctx.restore();
+  return size * 2.2 + WORDMARK_WIDTH * unitOf(size) + address;
+}
+
+/** `at` = left edge and middle of the mark; missing = the lower left corner. */
+export function drawMark(ctx: CanvasRenderingContext2D, width: number, height: number, onLight: boolean, at?: { x: number; y: number }): void {
   paths ??= { wordmark: new Path2D(WORDMARK), strokes: STROKES.map(([, , path]) => new Path2D(path)) };
   const size = markSize(width, height);
-  const ink = onLight ? ON_LIGHT.ink : '#f8faf8';
-  const x = size * 0.95;
-  const y = height - size * 1.85;
+  const ink = onLight ? '#10291c' : '#f8faf8';
+  const x = at?.x ?? size * 0.95;
+  const y = at ? at.y - size * 0.5 : height - size * 1.85;
   ctx.save();
+  ctx.globalAlpha = 0.78;
   ctx.shadowColor = onLight ? 'rgba(255,255,255,0.8)' : 'rgba(4,18,11,0.7)';
   ctx.shadowBlur = size * 0.35;
 
   ctx.save();
   ctx.translate(x, y - size * 0.16);
-  ctx.scale((size * FIGURE) / 100, (size * FIGURE) / 100);
+  ctx.scale((size * 1.32) / 100, (size * 1.32) / 100);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   STROKES.forEach(([color, lineWidth], i) => {
-    ctx.strokeStyle = onLight ? ON_LIGHT.strokes[i] : color;
+    ctx.strokeStyle = color;
     ctx.lineWidth = lineWidth;
     ctx.stroke(paths!.strokes[i]);
   });
-  ctx.fillStyle = onLight ? ON_LIGHT.head : '#acfa68';
+  ctx.fillStyle = '#acfa68';
   ctx.beginPath();
   ctx.arc(63, 15, 10.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
-  const unit = (size * 0.74) / 716;
+  const unit = unitOf(size);
   ctx.save();
   ctx.translate(x + size * 1.62, y + size * 0.13);
   ctx.scale(unit, unit);
@@ -61,7 +63,7 @@ export function drawMark(ctx: CanvasRenderingContext2D, width: number, height: n
   ctx.fill(paths.wordmark);
   ctx.restore();
 
-  ctx.font = `600 ${size * ADDRESS}px Inter, system-ui, sans-serif`;
+  ctx.font = addressFont(size);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = ink;

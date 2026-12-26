@@ -12,6 +12,7 @@ import { logger } from '../lib/logger';
 import { trackExport } from '../lib/analytics';
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import type Konva from 'konva';
+import { isDefaultStepName } from '@tmc/core';
 import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../store';
 import { useUIStore } from '../store/useUIStore';
@@ -21,6 +22,7 @@ import {
   exportPDF as exportPDFUtil,
   exportSVG as exportSVGUtil,
   exportJPG as exportJPGUtil,
+  boardCanvas,
   markedBoard,
 } from '../utils/exportUtils';
 import { usePlaybackStore } from '../store/usePlaybackStore';
@@ -233,11 +235,21 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       await exportPDFUtil(
         async () => {
           await new Promise((r) => setTimeout(r, 50));
-          return stageRef.current ? markedBoard(stageRef.current, board(), EXPORT_PIXEL_RATIO, pitchColor) : '';
+          return stageRef.current ? boardCanvas(stageRef.current, board(), EXPORT_PIXEL_RATIO).toDataURL() : '';
         },
         goToStep,
         boardDoc.steps.length,
-        { filename: boardDoc.name || 'tactics' }
+        {
+          filename: boardDoc.name || 'tactics',
+          background: pitchColor,
+          describeStep: (index) => {
+            const name = boardDoc.steps[index]?.name;
+            return {
+              counter: boardDoc.steps.length > 1 ? t('exportToast.pdfStep', { current: index + 1, total: boardDoc.steps.length }) : '',
+              caption: isDefaultStepName(name) ? '' : name,
+            };
+          },
+        }
       );
       trackExport('pdf');
       showToast(t('exportToast.pdfExported'));
@@ -247,7 +259,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     }
 
     goToStep(originalStep);
-  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, showToast, board, pitchColor, t]);
+  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps, currentStepIndex, goToStep, showToast, board, pitchColor, t]);
 
   /**
    * Export as SVG
@@ -261,7 +273,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     try {
       const stage = stageRef.current;
       await exportSVGUtil(
-        { toDataURL: () => markedBoard(stage, board(), EXPORT_PIXEL_RATIO, pitchColor) },
+        { toDataURL: () => boardCanvas(stage, board(), EXPORT_PIXEL_RATIO).toDataURL() },
         canvasWidth,
         canvasHeight,
         { filename: boardDoc.name || 'tactics' }
@@ -272,7 +284,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       showToast(t('exportToast.svgFailed'));
       logger.error('SVG export error:', error);
     }
-  }, [stageRef, canvasWidth, canvasHeight, board, boardDoc.name, showToast, pitchColor, t]);
+  }, [stageRef, canvasWidth, canvasHeight, board, boardDoc.name, showToast, t]);
 
   /**
    * Export current step as JPG — always at full board resolution

@@ -21,18 +21,34 @@ describe('training card', () => {
     const empty = card(plan({ exercises: [item('a', 'Rondo', 20)], squadGroups: [{ id: 'g', label: 'Obrona', players: '' }] }));
     expect(empty.subtitle).toBe('');
     expect(empty.lead).toEqual([]);
-    expect(empty.sections).toEqual([]);
-    expect(empty.facts).toEqual([{ value: '20 min', label: 'totalTime' }]);
-    expect(empty.exercises[0]).toMatchObject({ title: '1. Rondo', meta: '20 min', body: [] });
+    expect(empty.lists).toEqual([]);
+    expect(empty.notes).toEqual([]);
+    expect(empty.facts).toEqual([{ value: '20 min', label: 'time' }]);
+    expect(empty.exercises[0]).toMatchObject({ title: '1. Rondo', meta: '20 min', body: [], points: [] });
+  });
+
+  it('prints the date once and the coaching points as bullets', () => {
+    const named = buildSessionCard({ name: 'Trening - 06.01.2027', projects: [], language: 'pl', t,
+      details: plan({ date: '2027-01-06', exercises: [{ ...item('a', 'Rondo', 10), previewDocument: {
+        steps: [], exerciseDetails: { coachingPoints: '• pierwsze\n- drugie' } } as never }] }) });
+    expect(named.title).toBe('Trening');
+    expect(named.exercises[0].points).toEqual(['pierwsze', 'drugie']);
+  });
+
+  it('fits three exercises and the notes on one page', () => {
+    const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
+    drawSessionCard(pdf, card(plan({ objectives: 'Szybka zmiana strony.', equipmentNotes: 'Pachołki', organizationNotes: 'Kwadraty', lineupNotes: '7 bez kontaktu',
+      exercises: ['a', 'b', 'c'].map((id) => item(id, 'Rondo z przejściem', 14, 'Notatka. '.repeat(20))) })), fonts, []);
+    expect(pdf.getNumberOfPages()).toBe(1);
   });
 
   it('gives each exercise its start time and the card its date', () => {
     const full = card(plan({ date: '2027-01-06', startTime: '17:30', staff: 'MH, KR',
       exercises: [item('a', 'Rozgrzewka', 15), item('b', 'Rondo', 20, 'Dwa kontakty.')] }));
     expect(full.subtitle).toBe('Środa, 6 stycznia 2027, 17:30–18:05');
-    expect(full.exercises.map((exercise) => exercise.meta)).toEqual(['17:30 · 15 min', '17:45 · 20 min']);
-    expect(full.exercises[1].body).toEqual([{ label: undefined, text: 'Dwa kontakty.' }]);
-    expect(full.facts).toContainEqual({ value: '2', label: 'staff' });
+    expect(full.exercises.map(({ time, meta }) => [time, meta])).toEqual([['17:30', '15 min'], ['17:45', '20 min']]);
+    expect(full.exercises[1].body).toEqual(['Dwa kontakty.']);
+    expect(full.facts).toContainEqual({ value: 'MH, KR', label: 'staff' });
     expect(clockAfter('23:50', 20)).toBe('00:10');
     expect(clockAfter('', 20)).toBe('');
   });
@@ -48,18 +64,5 @@ describe('training card', () => {
     const file = pdf.output();
     expect(file).toContain('/Identity-H');
     expect(file).not.toContain('/Subtype /Image');
-  });
-});
-
-describe('training card footer', () => {
-  it('carries the mark, a link to the site and the page number on every page', () => {
-    const pages = (notes: string) => {
-      const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
-      drawSessionCard(pdf, card(plan({ exercises: [item('a', 'Gra', 10, notes)] })), fonts, []);
-      return { count: pdf.getNumberOfPages(), file: pdf.output() };
-    };
-    for (const { count, file } of [pages('Notatka.'), pages('Notatka. '.repeat(900))]) {
-      expect(file.match(/\/URI \(https:\/\/tmcstudio\.app\)/g)).toHaveLength(count);
-    }
   });
 });

@@ -1,9 +1,8 @@
 /** The thin coaching bar under the pitch: the session plan and the exercise fields. */
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { flushSync } from 'react-dom';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
-  newSessionDate, DEFAULT_EXERCISE_DETAILS, DEFAULT_SESSION_PLAN_DETAILS,
+  newSessionDate, takeDateFromName, DEFAULT_EXERCISE_DETAILS, DEFAULT_SESSION_PLAN_DETAILS,
   type ExerciseDetails, type SessionExerciseItem, type SessionPlanDetails,
 } from '@tmc/core';
 import { ProjectPreview, useTranslation, type ProjectItem } from '@tmc/ui';
@@ -11,14 +10,20 @@ import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { withCurrentStepElements } from '../../store/slices/documentSlice';
 import { mergePlans } from '../../store/sharedPlan';
-import { downloadSessionPdf } from '../../utils/sessionPdf';
+import { downloadExercisePdf, downloadSessionPdf } from '../../utils/sessionPdf';
 import { toDateValue, useSharedPlan } from './useSharedPlan';
-import { downloadElementAsPdf, Field, GraphicPreview, pdfFilename, TextArea } from './CoachingWorkspace';
+import { Field, pdfFilename, TextArea } from './CoachingWorkspace';
+import { PlanCalendar } from './PlanCalendar';
 
 export interface CoachingData {
   project: ProjectItem;
   projects: ProjectItem[];
   update: (patch: { exerciseDetails?: ExerciseDetails; description?: string; sessionPlanDetails?: SessionPlanDetails }) => void;
+  /** Renames the open project. */
+  rename: (name: string) => void;
+  /** A new, empty session plan on the pitch. */
+  createPlan: () => void;
+  saveStatus?: string;
 }
 
 type Props = CoachingData & {
@@ -27,6 +32,8 @@ type Props = CoachingData & {
   onPlan: () => void;
   onClose: () => void;
   onLimit: () => void;
+  /** Show "name and date" right away, e.g. after "add to the plan". */
+  askName?: boolean;
 };
 
 const soft = 'shrink-0 rounded-2xl bg-surface2 text-sm font-semibold hover:text-accent disabled:opacity-40';
@@ -57,54 +64,37 @@ function Stepper({ name, value, placeholder, onLess, onMore, onType, type = 'num
   );
 }
 
-function Popover({ title, onClose, side, children }: { title: string; onClose: () => void; side: 'left' | 'center' | 'right'; children: ReactNode }) {
+/** Name of the plan. It is stored when the field is left, and a date typed in it goes to the calendar. */
+function PlanName({ name, onCommit }: { name: string; onCommit: (name: string, date?: string) => void }) {
+  const { t } = useTranslation();
+  const [value, setValue] = useState(name);
+  useEffect(() => setValue(name), [name]);
+  const commit = () => {
+    const next = takeDateFromName(value);
+    setValue(next.name || name);
+    if (next.date || (next.name && next.name !== name)) onCommit(next.name || name, next.date);
+  };
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-xs font-medium text-muted">{t('boardRail.planName')}</span>
+      <input data-testid="plan-name" className={input + ' w-full font-bold'} value={value} maxLength={120}
+        onChange={event => setValue(event.target.value)} onBlur={commit}
+        onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
+    </label>
+  );
+}
+
+function Popover({ title, onClose, side, wide, children }: { title: string; onClose: () => void; side: 'left' | 'center' | 'right'; wide?: boolean; children: ReactNode }) {
   const { t } = useTranslation();
   const place = { left: 'left-3', center: 'left-1/2 -translate-x-1/2', right: 'right-3' }[side];
   return (
     <div role="dialog" aria-label={title} data-testid="coaching-popover"
-      className={`absolute bottom-full z-50 mb-2 flex max-h-[min(60vh,520px)] w-[390px] max-w-[calc(100vw-24px)] flex-col gap-2 overflow-y-auto rounded-3xl border border-border bg-surface p-3 shadow-2xl ${place}`}>
+      className={`absolute bottom-full z-50 mb-2 flex max-h-[min(70vh,560px)] ${wide ? 'w-[600px]' : 'w-[390px]'} max-w-[calc(100vw-24px)] flex-col gap-2 overflow-y-auto rounded-3xl border border-border bg-surface p-3 shadow-2xl ${place}`}>
       <div className="flex items-center gap-2">
         <h2 className="min-w-0 flex-1 truncate text-base font-extrabold uppercase italic">{title}</h2>
         <button type="button" className={round} aria-label={t('boardRail.close')} onClick={onClose}>×</button>
       </div>
       {children}
-    </div>
-  );
-}
-
-function Calendar({ value, today, planned, onPick }: { value: string; today: Date; planned: Set<string>; onPick: (value: string) => void }) {
-  const { t, language } = useTranslation();
-  const [month, setMonth] = useState(() => {
-    const [year, m] = value.split('-').map(Number);
-    return new Date(year, m - 1, 1);
-  });
-  const lead = (month.getDay() + 6) % 7;
-  const length = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  const days = Array.from({ length: Math.ceil((lead + length) / 7) * 7 }, (_, i) =>
-    new Date(month.getFullYear(), month.getMonth(), 1 - lead + i));
-  const shift = (by: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + by, 1));
-  return (
-    <div data-testid="plan-calendar">
-      <div className="flex items-center">
-        <button type="button" className={round} aria-label={t('boardRail.prevMonth')} onClick={() => shift(-1)}>‹</button>
-        <span className="flex-1 text-center text-sm font-bold capitalize">{month.toLocaleDateString(language, { month: 'long', year: 'numeric' })}</span>
-        <button type="button" className={round} aria-label={t('boardRail.nextMonth')} onClick={() => shift(1)}>›</button>
-      </div>
-      <div className="mt-1 grid grid-cols-7 gap-0.5 text-center">
-        {days.slice(0, 7).map(day => <span key={day.getDay()} className="text-xs text-muted">{day.toLocaleDateString(language, { weekday: 'short' })}</span>)}
-        {days.map(day => {
-          const key = toDateValue(day);
-          const on = key === value;
-          return (
-            <button key={key} type="button" data-date={key} aria-pressed={on} onClick={() => onPick(key)}
-              aria-label={day.toLocaleDateString(language, { weekday: 'long', day: 'numeric', month: 'long' })}
-              className={`flex h-11 flex-col items-center justify-center rounded-xl text-sm ${on ? 'bg-accent font-bold text-bg' : 'hover:bg-surface2'} ${key === toDateValue(today) && !on ? 'ring-2 ring-inset ring-accent' : ''} ${day.getMonth() === month.getMonth() || on ? '' : 'text-muted/60'}`}>
-              {day.getDate()}
-              <span className={`h-1 w-1 rounded-full ${planned.has(key) ? (on ? 'bg-bg' : 'bg-accent') : ''}`} />
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }
@@ -119,7 +109,7 @@ function Thumb({ item }: { item: SessionExerciseItem }) {
   );
 }
 
-export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan, onClose, onLimit }: Props) {
+export function RailCoaching({ project, projects, update, rename, createPlan, saveStatus, kind, onBrowse, onPlan, onClose, onLimit, askName }: Props) {
   const { t, language } = useTranslation();
   const shared = useSharedPlan(project.projectType, onLimit);
   const own = { ...DEFAULT_SESSION_PLAN_DETAILS, ...project.sessionPlanDetails };
@@ -136,12 +126,9 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
   const toCopy = legacy.exercises.length - items.length;
   const details = { ...DEFAULT_EXERCISE_DETAILS, ...project.exerciseDetails };
   const boardPlayers = useBoardStore(s => s.elements.filter(element => element.type === 'player').length);
-  const pdfRef = useRef<HTMLDivElement>(null);
-  const [snapshot, setSnapshot] = useState<ProjectItem>();
-  const exercise = { ...DEFAULT_EXERCISE_DETAILS, ...snapshot?.exerciseDetails };
   const [pdfError, setPdfError] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [pop, setPop] = useState<'date' | 'more' | 'item' | 'add' | null>(null);
+  const [pop, setPop] = useState<'date' | 'more' | 'item' | 'add' | null>(askName ? 'date' : null);
   const [selected, setSelected] = useState('');
   const [query, setQuery] = useState('');
   const [removed, setRemoved] = useState<{ item: SessionExerciseItem; index: number }>();
@@ -153,8 +140,21 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
     const timer = setTimeout(() => setRemoved(undefined), 6000);
     return () => clearTimeout(timer);
   }, [removed]);
+  // Shift+W opens "name and date".
+  useEffect(() => {
+    if (kind !== 'session') return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== 'w' || !event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+      if ((event.target as HTMLElement).closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setPop(open => open === 'date' ? null : 'date');
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [kind]);
   const exportPdf = async () => {
-    if (snapshot || busy) return;
+    if (busy) return;
     setPdfError(false);
     if (kind === 'session') {
       setBusy(true);
@@ -162,7 +162,7 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
         await downloadSessionPdf(
           { name: planName, details: { ...plan, date }, profile: useUIStore.getState().coachingProfile,
             projects, language, t },
-          pdfFilename(planName + ' - ' + t('boardRail.session'), kind));
+          { filename: pdfFilename(planName + ' - ' + t('boardRail.session'), kind), forPrint: useUIStore.getState().isPrintMode });
       } catch {
         setPdfError(true);
       } finally {
@@ -170,15 +170,17 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
       }
       return;
     }
+    setBusy(true);
     try {
-      // Only mount the print layout for the synchronous DOM clone, never on every edit.
-      flushSync(() => setSnapshot({ ...project, name: project.name, document: currentBoard(), thumbnailUrl: undefined }));
-      if (!pdfRef.current) throw new Error('Missing PDF layout');
-      await downloadElementAsPdf(pdfRef.current, pdfFilename(project.name + ' - ' + t(`boardRail.${kind}`), kind));
+      await downloadExercisePdf(
+        { name: project.name, details, description: project.description ?? '', board: currentBoard(),
+          profile: useUIStore.getState().coachingProfile, t },
+        { filename: pdfFilename(project.name + ' - ' + t(`boardRail.${kind}`), kind), forPrint: useUIStore.getState().isPrintMode },
+      );
     } catch {
       setPdfError(true);
     } finally {
-      setSnapshot(undefined);
+      setBusy(false);
     }
   };
   const save = (patch: Partial<SessionPlanDetails>) => {
@@ -224,6 +226,21 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   const relative = date === toDateValue(now) ? t('boardRail.today') + ', ' : date === toDateValue(tomorrow) ? t('boardRail.tomorrow') + ', ' : '';
   const dayLabel = relative + dayDate.toLocaleDateString(language, { weekday: 'short', day: 'numeric', month: 'numeric' });
+  const after = (days: number) => toDateValue(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days));
+  const setDay = (value: string) => shared.shared ? shared.pickDate(value) : save({ date: value });
+  const setName = (next: string, day?: string) => {
+    if (shared.shared) {
+      if (day) shared.pickDate(day, next);
+      else shared.rename(next);
+      return;
+    }
+    if (next !== planName) rename(next);
+    if (day) save({ date: day });
+  };
+  const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+  const failed = shared.shared ? shared.failed : saveStatus === 'error';
+  const unsaved = shared.shared ? shared.unsaved : saveStatus === 'saving' || saveStatus === 'unsaved' || saveStatus === 'offline';
+  const status = unsaved && offline ? 'offline' : failed ? 'failed' : unsaved ? 'saving' : 'saved';
   const clock = (offset: number) => {
     const [h, m] = plan.startTime.split(':').map(Number);
     const at = h * 60 + m + offset;
@@ -251,9 +268,9 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
   const fieldValue = (key: typeof textFields[number]) => key === 'description' ? project.description ?? '' : details[key];
   const shown = textFields.filter(key => fieldValue(key) || opened.includes(key));
   const pdfButton = (
-    <button type="button" className={primary} data-testid="rail-pdf" disabled={!!snapshot || busy} onClick={exportPdf}
+    <button type="button" className={primary} data-testid="rail-pdf" disabled={busy} onClick={exportPdf}
       aria-label={t(kind === 'exercise' ? 'coaching.exercise.downloadPdf' : 'coaching.session.downloadPdf')}>
-      {snapshot || busy ? '…' : 'PDF'}
+      {busy ? '…' : 'PDF'}
     </button>
   );
   const browse = <button type="button" className={`${soft} min-h-11 px-3`} data-testid="rail-browse" onClick={onBrowse}>{t('boardRail.library')}</button>;
@@ -262,32 +279,17 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
     <section data-testid={'rail-form-' + kind} aria-label={t(`boardRail.${kind}`)}
       onKeyDown={event => { if (event.key === 'Escape' && pop) { event.stopPropagation(); setPop(null); } }}
       className={`relative flex h-20 w-full shrink-0 items-center gap-2 border-t border-border bg-surface px-3 text-text ${pop ? 'z-[200]' : 'z-30'}`}>
-      {snapshot && kind === 'exercise' && <div hidden>
-        <div ref={pdfRef} data-pdf-kind={kind} className="space-y-4">
-          <h1 className="break-words text-2xl font-bold">{t(`boardRail.${kind}`)} · {snapshot.name}</h1>
-          <div className="pt-4">
-            <GraphicPreview project={snapshot} projects={[]} emptyLabel={project.name} />
-          </div>
-          <div className="grid grid-cols-3 gap-4">
-            <p><b>{t('coaching.exercise.duration')}</b> · {exercise.durationMinutes}</p>
-            {exercise.intervalSets && <p><b>{t('coaching.exercise.intervals')}</b> · {exercise.intervalSets} × {exercise.intervalWorkMinutes} min · {t('coaching.exercise.restMinutes')} {exercise.intervalRestMinutes ?? 0}</p>}
-            {(['players', 'category', 'objective', 'description', 'organization', 'coachingPoints', 'progression', 'equipment'] as const).map(key => {
-              const value = key === 'description' ? snapshot.description : exercise[key];
-              return value && <div key={key} data-pdf-keep className="whitespace-pre-wrap break-words">
-                <b className="block">{t(`coaching.exercise.${key}`)}</b>{value}
-              </div>;
-            })}
-          </div>
-        </div>
-      </div>}
       {pdfError && <p role="alert" className="absolute bottom-full right-3 mb-2 rounded-xl bg-surface px-3 py-2 text-sm text-red-400">{t('coaching.exercise.pdfError')}</p>}
 
       <fieldset disabled={kind === 'session' && shared.shared && !shared.ready} className="contents">
       {kind === 'session' ? <>
-        <button type="button" data-testid="plan-date" aria-expanded={pop === 'date'} onClick={() => toggle('date')}
-          className={`${soft} h-14 px-4 text-left leading-5 ${pop === 'date' ? 'ring-2 ring-inset ring-accent' : ''}`}>
-          <span className="block font-extrabold">{dayLabel}</span>
-          <span className="block text-xs font-medium text-muted">{span(0, total) || t('coaching.session.startTime') + ' —'}</span>
+        <button type="button" data-testid="plan-head" aria-expanded={pop === 'date'} onClick={() => toggle('date')}
+          title={`${t('boardRail.nameAndDate')} (⇧W)`}
+          className={`${soft} h-14 max-w-[260px] px-4 text-left leading-5 ${pop === 'date' ? 'ring-2 ring-inset ring-accent' : ''}`}>
+          <span data-testid="plan-title" className="block truncate font-extrabold">{planName}</span>
+          <span data-testid="plan-date" className="block truncate text-xs font-medium text-muted">
+            {dayLabel}{plan.startTime ? ` · ${span(0, total)}` : ''}
+          </span>
         </button>
         <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
           {items.map((item, index) => (
@@ -308,8 +310,15 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
         {toCopy > 0 && <button type="button" data-testid="plan-copy-board" className={`${soft} h-11 px-3`} onClick={() => save(legacy)}>
           {t('boardRail.fromBoard', { count: toCopy })}
         </button>}
-        {shared.shared && shared.unsaved && <span role="status" title={t('projects.unsaved')} aria-label={t('projects.unsaved')} className="h-2 w-2 shrink-0 rounded-full bg-yellow-400" />}
-        <span data-testid="plan-total" className="shrink-0 whitespace-nowrap px-1 text-base font-extrabold text-accent">{total} min</span>
+        <div className="shrink-0 whitespace-nowrap px-1 text-right leading-5">
+          <span data-testid="plan-total" className="block text-base font-extrabold text-accent">{total} min</span>
+          <span role="status" data-testid="plan-status" data-status={status} className={`block text-xs ${status === 'failed' ? 'text-red-400' : 'text-muted'}`}>
+            {t(`boardRail.status.${status}`)}
+          </span>
+        </div>
+        {status === 'failed' && shared.shared && <button type="button" data-testid="plan-retry" className="h-11 shrink-0 rounded-2xl bg-red-400 px-3 text-sm font-bold text-bg" onClick={shared.retry}>
+          {t('boardRail.retry')}
+        </button>}
       </> : <>
         <span className="min-w-0 flex-1 truncate text-sm font-bold" title={project.name}>{project.name}</span>
         <Stepper name={t('coaching.exercise.duration')} value={details.durationMinutes}
@@ -331,15 +340,32 @@ export function RailCoaching({ project, projects, update, kind, onBrowse, onPlan
         <button type="button" className="h-11 rounded-xl bg-surface px-3 text-accent" onClick={restore}>{t('boardRail.undo')}</button>
       </div>}
 
-      {kind === 'session' && pop === 'date' && <Popover side="left" title={t('boardRail.pickDate')} onClose={() => setPop(null)}>
-        <Calendar value={date} today={now} planned={planned} onPick={value => shared.shared ? shared.pickDate(value) : save({ date: value })} />
-        <div className="grid grid-cols-3 gap-2">
-          <Field type="time" label={t('coaching.session.startTime')} value={plan.startTime} onChange={startTime => save({ startTime })} />
-          <Field label={t('coaching.session.venue')} value={plan.venue} onChange={venue => save({ venue })} />
-          <Field label={t('coaching.session.microcycleDay')} value={plan.microcycleDay} onChange={microcycleDay => save({ microcycleDay })} />
+      {kind === 'session' && pop === 'date' && <Popover side="left" wide title={t('boardRail.nameAndDate')} onClose={() => setPop(null)}>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex min-w-0 flex-col gap-2">
+            <PlanName name={planName} onCommit={setName} />
+            <p data-testid="plan-day" className="text-sm font-bold first-letter:uppercase">
+              {dayDate.toLocaleDateString(language, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {([['today', 0], ['tomorrow', 1], ['inAWeek', 7]] as const).map(([key, days]) => (
+                <button key={key} type="button" className={chip(date === after(days))} aria-pressed={date === after(days)} onClick={() => setDay(after(days))}>
+                  {t(`boardRail.${key}`)}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Field type="time" label={t('coaching.session.startTime')} value={plan.startTime} onChange={startTime => save({ startTime })} />
+              <Field label={t('coaching.session.venue')} value={plan.venue} onChange={venue => save({ venue })} />
+            </div>
+            <Field label={t('coaching.session.microcycleDay')} value={plan.microcycleDay} onChange={microcycleDay => save({ microcycleDay })} />
+            <button type="button" data-testid="plan-new" className={`${soft} min-h-11 self-start px-3`} onClick={createPlan}>+ {t('projects.strip.newOf.session')}</button>
+          </div>
+          <div className="min-w-0">
+            <PlanCalendar value={date} today={now} planned={planned} onPick={setDay} />
+            <p className="mt-1 text-xs text-muted">{t(planned.size ? 'boardRail.dateDots' : 'boardRail.dateAuto')}</p>
+          </div>
         </div>
-        <p className="text-xs text-muted">{planName}</p>
-        <p className="text-xs text-muted">{t(planned.size ? 'boardRail.dateDots' : 'boardRail.dateAuto')}</p>
       </Popover>}
 
       {kind === 'session' && pop === 'item' && current >= 0 && <Popover side="center" title={`${current + 1}. ${items[current].name}`} onClose={() => setPop(null)}>
