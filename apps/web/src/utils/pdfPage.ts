@@ -113,7 +113,8 @@ export function drawPageMark(pdf: jsPDF, mark: CardImage, x: number, y: number) 
  * printed from the viewer.
  */
 export function deliverPdf(pdf: jsPDF, filename: string, print = false) {
-  if (!print || !window.matchMedia('(pointer: fine)').matches) {
+  // With the built-in PDF viewer off, the frame never loads: save the file instead.
+  if (!print || !window.matchMedia('(pointer: fine)').matches || navigator.pdfViewerEnabled === false) {
     pdf.save(`${filename}.pdf`);
     return;
   }

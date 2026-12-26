@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { stat } from "node:fs/promises";
 
+// The headless shell has no PDF viewer, which "Print" needs.
+test.use({ channel: 'chromium' });
+
 test.describe("Coaching library workflow", () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {

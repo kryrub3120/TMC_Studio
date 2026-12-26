@@ -7,6 +7,9 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { openBoard, useCloudUser } from './cloud-board';
 
+// The headless shell has no PDF viewer, which "Print" needs.
+test.use({ channel: 'chromium' });
+
 const POLISH = 'Zażółć gęślą jaźń — ćwiczenie łączące pressing, przejście i wykończenie. ';
 
 test('a long exercise with Polish text exports to a multi-page PDF', async ({ page }, testInfo) => {
