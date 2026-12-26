@@ -48,6 +48,7 @@ export interface AccountExport {
   training_plans: unknown[];
   training_plan_items: unknown[];
   entitlements: unknown[];
+  shared_animations: unknown[];
   subscribers: unknown[];
 }
 
@@ -70,6 +71,7 @@ export async function buildAccountExport(
     training_plans,
     training_plan_items,
     entitlements,
+    shared_animations,
     subscribers,
   ] = await Promise.all([
     reader.profile(id),
@@ -87,6 +89,8 @@ export async function buildAccountExport(
       order: 'id',
     }),
     reader.readAll(byUser('entitlements', 'id')),
+    // Which links there are; what they show is a copy of the projects above.
+    reader.readAll(byUser('shared_animations', 'id', 'id,project_id,title,view,created_at,updated_at,revoked_at')),
     email
       ? reader.readAll({ table: 'subscribers', select: SUBSCRIBER_EXPORT_COLUMNS, eq: ['email', email], order: 'id' })
       : Promise.resolve([]),
@@ -103,6 +107,7 @@ export async function buildAccountExport(
     training_plans,
     training_plan_items,
     entitlements,
+    shared_animations,
     subscribers,
   };
 

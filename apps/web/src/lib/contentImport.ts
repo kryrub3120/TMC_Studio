@@ -19,16 +19,25 @@ import {
   type SessionPlanDetails,
 } from '@tmc/core';
 import { isDevCloudActive } from './devCloud';
+import { getSharedAnimation, SHARE_ID, sharedBoard } from './sharedAnimations';
 import { supabase } from './supabase';
 
 export type ContentLanguage = 'pl' | 'en' | 'es';
 
 export type ContentImportRequest =
   | { kind: 'drill'; code: string; language: ContentLanguage }
-  | { kind: 'plan'; id: string; language: ContentLanguage };
+  | { kind: 'plan'; id: string; language: ContentLanguage }
+  /** "Open and change" on the public page of an animation. */
+  | { kind: 'shared'; id: string; language: ContentLanguage };
 
 /** A ready-to-create project: an exercise from a drill or a session from a training plan. */
 export type ProjectSeed =
+  | {
+      type: 'graphic';
+      name: string;
+      description: string;
+      board: BoardDocument;
+    }
   | {
       type: 'exercise';
       name: string;
@@ -82,7 +91,7 @@ export function contentClient(): SupabaseClient | null {
 }
 
 export function parseContentImportPath(pathname: string, search: string): ContentImportRequest | null {
-  const match = /^\/import\/(drill|plan)\/([^/]+)\/?$/.exec(pathname);
+  const match = /^\/import\/(drill|plan|shared)\/([^/]+)\/?$/.exec(pathname);
   if (!match) return null;
   let value: string;
   try {
@@ -92,6 +101,7 @@ export function parseContentImportPath(pathname: string, search: string): Conten
   }
   const lang = new URLSearchParams(search).get('lang');
   const language = LANGUAGES.includes(lang as ContentLanguage) ? (lang as ContentLanguage) : 'en';
+  if (match[1] === 'shared') return SHARE_ID.test(value) ? { kind: 'shared', id: value, language } : null;
   if (match[1] === 'plan') return UUID.test(value) ? { kind: 'plan', id: value.toLowerCase(), language } : null;
   return DRILL_CODE.test(value) ? { kind: 'drill', code: value.toUpperCase(), language } : null;
 }
@@ -102,6 +112,7 @@ export function contentImportSource(request: ContentImportRequest, returnSite: s
   const rondo = { name: 'Rondopedia', premiumHref: `https://rondopedia.com${prefix}/premium/` };
   const throwin = { name: 'Throwinpedia', premiumHref: `https://throwinpedia.com${prefix}/premium/` };
   const defence = { name: 'Defensopedia', premiumHref: `https://defensopedia.com${prefix}/premium/` };
+  if (request.kind === 'shared') return rondo;
   if (request.kind === 'plan') return returnSite === defence.name ? defence : rondo;
   return { R: rondo, A: throwin, D: defence }[request.code[0]] ?? rondo;
 }
@@ -139,11 +150,11 @@ export function takePendingContentImport(
     if (expected) {
       if (value.language !== expected.language || (expected.kind === 'drill'
         ? value.kind !== 'drill' || value.code !== expected.code
-        : value.kind !== 'plan' || value.id !== expected.id)) return null;
+        : value.kind !== expected.kind || value.id !== expected.id)) return null;
     }
     storage?.removeItem(PENDING_KEY);
     if (typeof value.savedAt !== 'number' || now - value.savedAt > PENDING_CONTENT_IMPORT_TTL_MS || value.savedAt > now) return null;
-    const path = value.kind === 'plan' ? `/import/plan/${value.id}` : `/import/drill/${value.code}`;
+    const path = value.kind === 'drill' ? `/import/drill/${value.code}` : `/import/${value.kind}/${value.id}`;
     return parseContentImportPath(path, `?lang=${value.language}`);
   } catch {
     return null;
@@ -492,7 +503,7 @@ export function buildSessionSeed(data: PlanImportData, makeId: () => string = ()
 
 export async function importContent(
   client: SupabaseClient,
-  request: ContentImportRequest,
+  request: Exclude<ContentImportRequest, { kind: 'shared' }>,
   labels: ContentImportLabels,
   isSignedIn: boolean,
 ): Promise<ContentImportResult> {
@@ -506,4 +517,13 @@ export async function importContent(
   if (!data) return { status: 'not_found' };
   const result = buildExerciseSeed(data, labels);
   return result.status === 'locked' && !isSignedIn ? { status: 'sign_in' } : result;
+}
+
+/** The copy behind a shared animation, opened as a board of the visitor's own. No account is needed. */
+export async function importShared(request: Extract<ContentImportRequest, { kind: 'shared' }>): Promise<ContentImportResult> {
+  const shared = await getSharedAnimation(request.id);
+  const board = shared && sharedBoard(shared.title, shared.show);
+  return shared && board
+    ? { status: 'ok', seed: { type: 'graphic', name: shared.title, description: '', board } }
+    : { status: 'not_found' };
 }
