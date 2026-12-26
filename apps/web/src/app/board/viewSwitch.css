@@ -1,6 +1,6 @@
 .view-switch { display: flex; gap: 2px; padding: 3px; border-radius: 99px; border: 1px solid #ffffff38; background: #0b1425f2; box-shadow: 0 3px 14px #02061752; pointer-events: auto; }
 .view-switch button, .tmc-show .view-switch button { min-width: 58px; min-height: 34px; padding: 0 14px; border: 0; border-radius: 99px; background: transparent; color: #f8fafc; font: 800 15px/1 'Inter Variable', Inter, system-ui, sans-serif; touch-action: manipulation; }
-.view-switch button[aria-pressed=true], .tmc-show .view-switch button[aria-pressed=true] { background: #75efd0; color: #092d28; }
+.view-switch button[aria-pressed=true], .tmc-show .view-switch button[aria-pressed=true] { background: var(--color-accent); color: #092d28; }
 .view-switch button[aria-pressed=false]:hover { background: #ffffff1f; }
 @media (pointer: coarse) { .view-switch button { min-height: 44px; } }
 .tmc-show .view-switch button { min-height: 44px; }
@@ -13,7 +13,7 @@
 /* A phone lying down: the pitch reaches the top, but there is room beside it. */
 @media (max-height: 500px) { .view-switch.on-board { left: 6px; transform: none; flex-direction: column; border-radius: 26px; } }
 
-.view-switch button:focus-visible { outline: 2px solid #75efd0; outline-offset: 2px; }
+.view-switch button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 @media (min-width: 1024px) and (pointer: fine) {
   /* Same position in the editor, Focus and the presentation. */
   .board-page header:has(.view-switch.in-header) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); }
