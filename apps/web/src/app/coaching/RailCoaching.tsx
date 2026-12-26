@@ -5,7 +5,7 @@ import {
   newSessionDate, takeDateFromName, DEFAULT_EXERCISE_DETAILS, DEFAULT_SESSION_PLAN_DETAILS,
   type ExerciseDetails, type SessionExerciseItem, type SessionPlanDetails,
 } from '@tmc/core';
-import { ProjectPreview, useTranslation, type ProjectItem, useLayer } from '@tmc/ui';
+import { CloseButton, ProjectPreview, useTranslation, type ProjectItem, useLayer } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { withCurrentStepElements } from '../../store/slices/documentSlice';
@@ -38,7 +38,6 @@ type Props = CoachingData & {
 
 const soft = 'shrink-0 rounded-2xl bg-surface2 text-sm font-semibold hover:text-accent disabled:opacity-40';
 const primary = 'h-11 shrink-0 rounded-2xl bg-accent px-4 text-sm font-bold text-bg disabled:opacity-60';
-const round = 'h-11 w-11 shrink-0 rounded-full bg-surface2 text-xl hover:text-accent';
 const input = 'h-11 min-w-0 rounded-2xl border border-border bg-surface2 px-3 text-sm';
 const chip = (on: boolean) => `min-h-11 rounded-2xl px-3 text-sm font-semibold ${on ? 'bg-accent text-bg' : 'bg-surface2 hover:text-accent'}`;
 
@@ -92,7 +91,7 @@ function Popover({ title, onClose, side, wide, children }: { title: string; onCl
       className={`absolute bottom-full z-50 mb-2 flex max-h-[min(70vh,560px)] ${wide ? 'w-[600px]' : 'w-[390px]'} max-w-[calc(100vw-24px)] flex-col gap-2 overflow-y-auto rounded-3xl border border-border bg-surface p-3 shadow-2xl ${place}`}>
       <div className="flex items-center gap-2">
         <h2 className="min-w-0 flex-1 truncate text-base font-extrabold uppercase italic">{title}</h2>
-        <button type="button" className={round} aria-label={t('boardRail.close')} onClick={onClose}>×</button>
+        <CloseButton aria-label={t('boardRail.close')} onClick={onClose} />
       </div>
       {children}
     </div>
@@ -334,7 +333,7 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
       {kind === 'exercise' && <button type="button" data-testid="rail-add-plan" className={primary} onClick={() => add(project)}>+ {t('boardRail.addToPlan')}</button>}
       {pdfButton}
       </fieldset>
-      <button type="button" className={round} aria-label={t('boardRail.close')} onClick={onClose}>×</button>
+      <CloseButton aria-label={t('boardRail.close')} onClick={onClose} />
 
       {removed && kind === 'session' && <div role="status" className="absolute bottom-full left-1/2 z-40 mb-2 flex -translate-x-1/2 items-center gap-3 rounded-2xl bg-text py-1.5 pl-4 pr-1.5 text-sm font-semibold text-bg">
         <span className="whitespace-nowrap">{t('boardRail.removed', { name: removed.item.name })}</span>

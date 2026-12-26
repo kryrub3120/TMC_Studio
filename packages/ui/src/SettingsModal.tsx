@@ -15,6 +15,7 @@ import type { ArrowType, ArrowDefaults, ZoneDefaults, ArrowHead, TeamSettings, T
 import { DEFAULT_TEAM_SETTINGS, isAutoSessionDate, newSessionDate, FREE_SQUAD_LIMIT, PREMIUM_SQUAD_PER_TEAM_LIMIT, PREMIUM_SQUAD_TOTAL_LIMIT } from '@tmc/core';
 import { OrganizationPanel, type OrganizationPanelProps } from './OrganizationPanel.js';
 import { HelpPanel } from './HelpPanel.js';
+import { CloseButton } from './CloseButton.js';
 import type { HelpCta } from './helpContent.js';
 import type { Plan } from './tutorialSteps.js';
 import { parseSquadRoster } from './squadRoster.js';
@@ -746,13 +747,10 @@ export function SettingsModal({
       className="fixed inset-x-0 bottom-0 top-12 z-[45] flex flex-col overflow-hidden border border-border bg-surface shadow-2xl print:hidden md:inset-x-auto md:bottom-3 md:right-3 md:top-[56px] md:w-[384px] md:rounded-2xl md:[@media(pointer:coarse)]:w-[400px]"
     >
       <div className="flex min-h-16 shrink-0 items-center gap-2 border-b border-border px-3">
-        {view !== 'home' && (
-          <button type="button" onClick={() => go('home')} aria-label={t('settingsPanel.back')} data-testid="settings-back"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface2 text-xl text-text">‹</button>
-        )}
         <h2 id="settings-modal-title" className="min-w-0 flex-1 truncate pl-1 text-lg font-extrabold uppercase italic text-text">{title}</h2>
-        <button type="button" onClick={onClose} aria-label={t('settings.close')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface2 text-xl text-muted hover:text-text">×</button>
+        {view === 'home'
+          ? <CloseButton onClick={onClose} aria-label={t('settings.close')} />
+          : <CloseButton back={t('common.account')} onClick={() => go('home')} data-testid="settings-back" />}
       </div>
 
       <div key={view} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4" data-testid={`settings-view-${view}`}>

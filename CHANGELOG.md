@@ -5,6 +5,12 @@ All notable changes to TMC Studio will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## X i „← Nazwa” w prawym górnym rogu (2026-12-26)
+
+- Pokaz, zapis i udostępnianie: „← Tablica” lub „← Pokaz” w rogu ekranu (48 px). Okno otwarte z tablicy wraca do tablicy.
+- Paski, panele i okienka mają ten sam X po prawej; konto ma „← Konto” na podstronach; Focus ma „Focus ×”.
+- Panele „Dodaj” i „Boisko” otwierają się z prawej.
+
 ## [Unreleased]
 
 ### Wstecz i Esc zamykają wszystkie okna i paski (2026-12-26)

@@ -5,6 +5,7 @@
 
 import { useMemo } from 'react';
 import { useTranslation } from './i18n.js';
+import { CloseButton } from './CloseButton.js';
 import { useDialog } from './useDialog.js';
 
 type LimitType =
@@ -96,16 +97,7 @@ export function LimitReachedModal({
         className="relative max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface shadow-2xl outline-none"
       >
         {/* Close button */}
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t('common.close')}
-          className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-lg transition-colors hover:bg-surface2"
-        >
-          <svg className="w-5 h-5 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <CloseButton corner onClick={onClose} />
 
         {/* Content */}
         <div className="p-6 text-center sm:p-8">

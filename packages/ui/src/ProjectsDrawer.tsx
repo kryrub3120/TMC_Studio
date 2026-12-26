@@ -4,6 +4,7 @@
  */
 
 import { useLayer } from './backStack.js';
+import { CloseButton } from "./CloseButton.js";
 import { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { ContextMenu, ContextMenuItem } from "./ContextMenu";
 import { ConfirmModal } from "./ConfirmModal";
@@ -2504,15 +2505,7 @@ export function ProjectsDrawer({
         data-tour="projects-panel"
         className={`pointer-events-auto relative flex h-full w-full min-w-0 flex-col overflow-hidden border-border bg-bg shadow-2xl sm:rounded-md sm:border ${narrow ? "lg:max-w-[760px]" : "sm:max-w-[1280px]"}`}
       >
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-surface px-3 sm:px-5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-9 shrink-0 items-center gap-2 rounded-md border border-border bg-surface2 px-3 text-sm font-semibold text-text hover:border-accent"
-          >
-            <span aria-hidden="true">←</span>
-            <span>{t("projects.back")}</span>
-          </button>
+        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-surface pl-3 pr-1.5 sm:pl-5 sm:pr-2.5">
           <h2 className="min-w-0 flex-1 truncate text-base font-semibold text-text sm:text-lg">
             {t("projects.title")}
           </h2>
@@ -2539,14 +2532,7 @@ export function ProjectsDrawer({
               ↻
             </button>
           )}
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center text-2xl text-muted hover:text-text"
-            aria-label={t("projects.close")}
-          >
-            ×
-          </button>
+          <CloseButton back={t("common.board")} onClick={onClose} data-testid="library-back" />
         </header>
 
         <div className="shrink-0 border-b border-border bg-surface px-3 py-3 sm:px-5">
