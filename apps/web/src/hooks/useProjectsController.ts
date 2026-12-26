@@ -10,7 +10,6 @@
  * Part of PR-REFACTOR-3: Extract project logic from App.tsx
  */
 
-import { sessionNameForDate } from '../utils/sessionName';
 import { logger } from '../lib/logger';
 import { savePendingContentImport } from '../lib/contentImport';
 import { checkProjectCreation, type ProjectImport } from '../lib/projectImport';
@@ -22,7 +21,7 @@ import {
   type ExerciseDetails,
   type ProjectType,
   type SessionPlanDetails,
-  hasLocalStorageDocument, newSessionDate } from '@tmc/core';
+  hasLocalStorageDocument, newSessionDate, planDisplayName, planNameFromTemplate } from '@tmc/core';
 import { useBoardStore } from '../store';
 import { useAuthStore } from '../store/useAuthStore';
 import { useUIStore } from '../store/useUIStore';
@@ -241,13 +240,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       String(sessionDate.getMonth() + 1).padStart(2, '0'),
       String(sessionDate.getDate()).padStart(2, '0'),
     ].join('-');
-    const sessionDateLabel = [
-      String(sessionDate.getDate()).padStart(2, '0'),
-      String(sessionDate.getMonth() + 1).padStart(2, '0'),
-      sessionDate.getFullYear(),
-    ].join('.');
-    const sessionNameTemplate = sessionDefaults?.nameTemplate.trim() || t('projects.defaultSessionNameWithDate');
-    const sessionName = sessionNameTemplate.replaceAll('{date}', sessionDateLabel);
+    const sessionName = planNameFromTemplate(sessionDefaults?.nameTemplate, t('projects.defaultSessionNameWithDate'));
     const profileSquad = coachingProfile.squad?.length ? coachingProfile.squad : (boardDoc.squad ?? []);
     const sessionPlanDetails: SessionPlanDetails = {
       ...structuredClone(DEFAULT_SESSION_PLAN_DETAILS),
@@ -375,15 +368,13 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       }
     }
 
-    const template = useUIStore.getState().coachingProfile.sessionDefaults?.nameTemplate.trim()
-      || t('projects.defaultSessionNameWithDate');
     useBoardStore.setState((state) => ({
       document: {
         ...state.document,
         ...updates,
         ...(updates.sessionPlanDetails && {
-          name: sessionNameForDate(state.document.name, template,
-            state.document.sessionPlanDetails?.date ?? '', updates.sessionPlanDetails.date),
+          // An older name that ended with the date loses it: the date has its own field.
+          name: planDisplayName(state.document.name, state.document.sessionPlanDetails?.date),
         }),
         updatedAt: new Date().toISOString(),
       },

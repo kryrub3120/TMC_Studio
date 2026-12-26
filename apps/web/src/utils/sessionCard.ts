@@ -2,6 +2,7 @@
  * What goes on the training card (the session PDF). Only filled fields make it
  * onto the card; the drawing is in sessionPdf.ts.
  */
+import { planDisplayName } from '@tmc/core';
 import type { BoardDocument, CoachingProfile, ExerciseDetails, SessionExerciseItem, SessionPlanDetails } from '@tmc/core';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
@@ -100,15 +101,6 @@ export const bulletLines = (value: string | undefined) => (value ?? '')
   .map((line) => line.replace(/^\s*(?:[•·*–-]\s+|•)/, '').trim())
   .filter(Boolean);
 
-/** The automatic name ends with the date, which the card prints under it anyway. */
-function withoutDate(name: string, date: string): string {
-  const [year, month, day] = date.split('-');
-  if (!day) return name;
-  const written = `${day}.${month}.${year}`;
-  if (!name.endsWith(written)) return name;
-  return name.slice(0, -written.length).replace(/[\s,–-]+$/, '') || name;
-}
-
 function labelled(pairs: [string | undefined, string | undefined][]): Labelled[] {
   return pairs.flatMap(([label, text]) => (filled(text) ? [{ label, text: filled(text) }] : []));
 }
@@ -188,7 +180,7 @@ export function buildSessionCard({ name, details, profile, projects, language, t
   ].filter((note) => note.text);
 
   return {
-    title: withoutDate(filled(name), details.date) || session('eyebrow'),
+    title: planDisplayName(filled(name), details.date) || session('eyebrow'),
     subtitle,
     club: filled(profile?.clubName),
     logo: profile?.logoDataUrl,

@@ -147,44 +147,45 @@ test.describe("Coaching library workflow", () => {
     await page.getByTestId("library-type-session").click();
     await page.getByTestId("create-session-project").click();
     await expect(page.locator('[data-tour="projects-panel"]')).toBeHidden();
-    await expect(page.getByTestId("session-workspace")).toBeVisible();
-    // "Auto": today until 15:00, then planned.
-    const planned = new Date();
-    if (planned.getHours() >= 15) planned.setDate(planned.getDate() + 1);
-    const expectedDate = [planned.getFullYear(), String(planned.getMonth() + 1).padStart(2, "0"), String(planned.getDate()).padStart(2, "0")].join("-");
-    await expect(page.getByLabel("Data")).toHaveValue(expectedDate);
-    await expect(page.getByLabel("Nazwa konspektu").first()).toHaveValue("Trening");
-    await page.getByRole("button", { name: "Szybki przewodnik" }).click();
-    await expect(page.getByRole("heading", { name: "Zbuduj konspekt treningowy" })).toBeVisible();
-    await page.getByRole("button", { name: "Zaczynamy" }).click();
-
-    const sessionName = page.getByLabel("Nazwa konspektu").first();
-    await sessionName.fill("MD +2 — wysoki pressing");
-    await sessionName.press("Enter");
+    // A new plan opens in place of the pitch, with its bar under it.
+    const sheet = page.getByTestId("plan-sheet");
+    await expect(sheet).toBeVisible();
     await expect(page.getByRole("button", { name: "Pobierz PDF" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Drukuj" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Wróć do tablicy" })).toBeVisible();
+    await page.getByTestId("plan-head").click();
+    const popover = page.getByTestId("coaching-popover");
+    const sessionName = popover.getByTestId("plan-name");
+    await expect(sessionName).toHaveValue("Trening");
+    // A date typed in the name sets the day and leaves the name.
+    await sessionName.fill("MD +2 — wysoki pressing 12.08.2026");
+    await sessionName.press("Enter");
+    await expect(popover.getByTestId("plan-day")).toContainText("12 sierpnia 2026");
+    await expect(sessionName).toHaveValue("MD +2 — wysoki pressing");
+    await popover.getByLabel("Dzień mikrocyklu").fill("MD +2");
+    await popover.getByLabel("Miejsce").fill("Siechnice");
+    await popover.getByLabel("Godzina").fill("10:00");
+    await popover.getByRole("button", { name: "Zamknij" }).click();
 
-    await page.getByLabel("Data").fill("2026-08-12");
-    await page.getByLabel("Dzień mikrocyklu").fill("MD +2");
-    await page.getByLabel("Miejsce").fill("Siechnice");
-    await page.getByLabel("Godzina").fill("10:00");
-    await page.getByLabel("Sztab").fill("MH, MHA, KR");
-    await page.getByLabel("Cele jednostki").fill("Obrona wysoka i budowanie gry.");
+    await page.getByTestId("plan-add").click();
+    const panel = page.getByTestId("coaching-panel");
+    await panel.getByTestId("plan-source").first().click();
+    await panel.getByTestId("plan-source").nth(1).click();
+    await panel.getByRole("button", { name: "Zamknij" }).click();
+    await expect(sheet.getByTestId("plan-row")).toHaveCount(2);
+    await sheet.getByLabel("Notatka do tego ćwiczenia").first().fill("Rozgrzewka z piłką.");
 
-    const exerciseButtons = page.getByRole("complementary").getByRole("button");
-    await exerciseButtons.first().click();
-    await exerciseButtons.nth(1).click();
-    await expect(page.locator("article")).toHaveCount(2);
-    await expect(page.getByText("25 min", { exact: true }).first()).toBeVisible();
-    await page.getByPlaceholder("Treść, zasady, warianty i wskazówki…").first().fill("Rozgrzewka z piłką.");
+    await page.getByTestId("coaching-more").click();
+    await panel.getByLabel("Inne osoby").fill("MH, MHA, KR");
+    await panel.getByLabel("Cele jednostki").fill("Obrona wysoka i budowanie gry.");
+    await panel.getByLabel("Sprzęt i przygotowanie").fill("Bramki, piłki, GPS.");
+    await panel.getByRole("button", { name: "Zamknij" }).click();
 
-    await page.getByRole("button", { name: /Dodaj grupę pozycyjną/ }).click();
-    await page.getByPlaceholder("Jeden zawodnik w wierszu").fill("Nowak\nKowalski");
-    await page.getByRole("button", { name: /Dodaj członka sztabu/ }).click();
-    await page.locator("tbody input").first().fill("KR");
-    await page.getByLabel("Sprzęt i przygotowanie").fill("Bramki, piłki, GPS.");
-    await page.waitForTimeout(2300);
+    await sheet.locator("summary", { hasText: "Kadra" }).click();
+    await sheet.getByRole("button", { name: /Dodaj grupę pozycyjną/ }).click();
+    await sheet.getByPlaceholder("Jeden zawodnik w wierszu").fill("Nowak\nKowalski");
+    await sheet.locator("summary", { hasText: "Organizacja pracy sztabu" }).click();
+    await sheet.getByRole("button", { name: /Dodaj członka sztabu/ }).click();
+    await sheet.locator("tbody input").first().fill("KR");
+    await expect(page.getByTestId("plan-status")).toHaveAttribute("data-status", "saved", { timeout: 15_000 });
 
     await page.evaluate(() => {
       // "Print" prints the PDF from a hidden frame, not the page.
@@ -193,51 +194,35 @@ test.describe("Coaching library workflow", () => {
         get: () => ({ focus() {}, print() { document.documentElement.dataset.printCalled = "true"; } }),
       });
     });
-    await page.getByRole("button", { name: "Drukuj" }).click();
+    await sheet.getByTestId("plan-print").click();
     await expect(page.locator("html")).toHaveAttribute("data-print-called", "true");
 
     const downloadPromise = page.waitForEvent("download", { timeout: 30_000 });
-    await page.getByRole("button", { name: "Pobierz PDF" }).click();
+    await page.getByTestId("rail-pdf").click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toBe("MD-2-wysoki-pressing.pdf");
+    expect(download.suggestedFilename()).toBe("MD-2-wysoki-pressing, 12.08.2026.pdf");
     const sessionPdfPath = testInfo.outputPath("session.pdf");
     await download.saveAs(sessionPdfPath);
     expect((await stat(sessionPdfPath)).size).toBeGreaterThan(10_000);
 
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await expect(page.getByTestId("session-workspace")).toBeVisible();
-    await expect(page.getByLabel("Nazwa konspektu").first()).toHaveValue("MD +2 — wysoki pressing");
-    await expect(page.getByLabel("Miejsce")).toHaveValue("Siechnice");
-    await expect(page.locator("article")).toHaveCount(2);
-    await expect(page.getByPlaceholder("Treść, zasady, warianty i wskazówki…").first()).toHaveValue(
-      "Rozgrzewka z piłką.",
-    );
-    await expect(page.getByPlaceholder("Jeden zawodnik w wierszu")).toHaveValue("Nowak\nKowalski");
-    await expect(page.getByLabel("Sprzęt i przygotowanie")).toHaveValue("Bramki, piłki, GPS.");
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole("heading", { name: "MD +2 — wysoki pressing" })).toBeVisible();
+    await expect(sheet).toContainText("Siechnice");
+    await expect(sheet.getByTestId("plan-row")).toHaveCount(2);
+    await expect(sheet.getByLabel("Notatka do tego ćwiczenia").first()).toHaveValue("Rozgrzewka z piłką.");
+    await sheet.locator("summary", { hasText: "Kadra" }).click();
+    await expect(sheet.getByPlaceholder("Jeden zawodnik w wierszu")).toHaveValue("Nowak\nKowalski");
+    await page.getByTestId("coaching-more").click();
+    await expect(panel.getByLabel("Sprzęt i przygotowanie")).toHaveValue("Bramki, piłki, GPS.");
+    await panel.getByRole("button", { name: "Zamknij" }).click();
 
     await page.setViewportSize({ width: 390, height: 844 });
-    const workspaceDimensions = await page.getByTestId("session-workspace").evaluate((element) => ({
-      clientWidth: element.clientWidth,
-      scrollWidth: element.scrollWidth,
-    }));
-    expect(workspaceDimensions.scrollWidth).toBeLessThanOrEqual(workspaceDimensions.clientWidth);
-    await openLibrary();
-    const workspaceHeader = page.getByTestId("session-workspace").locator("header");
-    await expect(workspaceHeader).toBeVisible();
-    const panelTop = await page
-      .locator('[data-tour="projects-panel"]')
-      .evaluate((element) => element.getBoundingClientRect().top);
-    const headerBottom = await workspaceHeader.evaluate((element) => element.getBoundingClientRect().bottom);
-    expect(panelTop).toBeGreaterThanOrEqual(headerBottom - 1);
-    const drawerDimensions = await page.locator('[data-tour="projects-panel"]').evaluate((element) => ({
-      clientWidth: element.clientWidth,
-      scrollWidth: element.scrollWidth,
-    }));
-    expect(drawerDimensions.scrollWidth).toBeLessThanOrEqual(drawerDimensions.clientWidth);
-    await expect(page.getByTestId("recent-projects")).toBeVisible();
-    await page.getByTestId("library-back").click();
-    await expect(page.locator('[data-tour="projects-panel"]')).toBeHidden();
+    await expect(page.getByTestId("plan-phone")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    await page.getByTestId("plan-back").click();
+    await expect(sheet).toBeHidden();
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await openLibrary();
