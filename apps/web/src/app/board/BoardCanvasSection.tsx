@@ -755,7 +755,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     ? centred ?? clicked
     : player?.position ?? (held ? centred ?? heldAt : typeof touchTarget === 'object' ? touchTarget : undefined);
   /** In Focus the wheel of a tapped spot needs the room of the bars; under the board they are out of its way. */
-  const focusBars = !focusMode || !!mouseWheel || !origin || !!wheelTarget;
+  // A bar docked under the pitch keeps its tools: emptying it would make the pitch jump under the finger.
+  const focusBars = !focusMode || !!props.barTarget || !!mouseWheel || !origin || !!wheelTarget;
   const closeWheel = () => {
     setTouchTarget(undefined);
     onMenuClose();

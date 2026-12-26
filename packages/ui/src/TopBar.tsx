@@ -989,7 +989,8 @@ const AccountButton: React.FC<{
       {plan === 'guest' && (
         <button
           onClick={onSignIn}
-          className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11"
+          data-testid="topbar-sign-in"
+          className="flex items-center justify-center gap-2 [@media(pointer:coarse)]:min-w-11 p-2 sm:px-3 sm:py-1.5 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11"
           title={t('topbar.signIn')}
           aria-label={t('topbar.signIn')}
         >

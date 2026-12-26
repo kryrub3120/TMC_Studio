@@ -5,7 +5,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { boardOrigin, boardScale, nextFrame } from './board-touch-helpers';
+import { boardOrigin, boardScale, nextFrame, fromRail } from './board-touch-helpers';
 import {
   boardViewport, clearBoard, expectSingleCloudProject, openBoard, pressAndExpectCount, readCloudProjects, useCloudUser,
   type StoredPosition,
@@ -54,9 +54,7 @@ test('everyone turns to the ball', async ({ page }) => {
   const user = 'dev-e2e-tools-ball';
   await focusBoard(page, user);
   await enterFocus(page);
-  await page.getByTestId('focus-open-formations').tap();
-  await page.getByTestId('focus-formation-4-3-3').tap();
-  await page.getByTestId('strip-close').tap();
+  await fromRail(page, 'formations', () => page.getByTestId('focus-formation-4-3-3').tap());
   await pressAndExpectCount(page, 'b', 12);
   await page.getByTestId('touch-face-ball').tap();
   // The turn has to be visible at once.
@@ -145,7 +143,7 @@ test('a new animation starts empty and the previous one stays saved', async ({ p
   await focusBoard(page, user);
   await pressAndExpectCount(page, 'p', 1);
   await enterFocus(page);
-  await page.getByTestId('focus-new-animation').tap();
+  await page.getByTestId('new-animation').tap();
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '0');
   await expect(page.getByTestId('focus-motion')).toBeVisible();
   await expect.poll(async () => (await readCloudProjects(page, user)).map((p) => p.document.steps[0].elements.length), {

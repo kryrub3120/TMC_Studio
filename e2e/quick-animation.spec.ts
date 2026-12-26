@@ -5,7 +5,7 @@
 
 import { stat } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
-import { boardOrigin, boardScale, nextFrame } from './board-touch-helpers';
+import { boardOrigin, boardScale, nextFrame, fromRail } from './board-touch-helpers';
 import {
   boardViewport,
   clearBoard,
@@ -90,9 +90,7 @@ test.describe('Focus', () => {
     if (await page.getByTestId('touch-exit-focus').isHidden()) await page.keyboard.press('f');
     const viewport = boardViewport(page);
     const formation = async (id: string) => {
-      await page.getByTestId('focus-open-formations').tap();
-      await page.getByTestId(`focus-formation-${id}`).tap();
-      await page.getByTestId('strip-close').tap();
+      await fromRail(page, 'formations', () => page.getByTestId(`focus-formation-${id}`).tap());
     };
 
     await expect(page.getByTestId('motion-play')).toBeDisabled();
@@ -105,7 +103,7 @@ test.describe('Focus', () => {
     await page.getByTestId('motion-arms').tap();
     await page.getByTestId('motion-vision').tap();
     await expect(page.getByTestId('motion-vision')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByTestId('focus-save')).toHaveAttribute('data-status', 'saved', { timeout: 15_000 });
+    await expect(page.getByTestId('save-status')).toHaveAttribute('data-status', 'saved', { timeout: 15_000 });
     await expect.poll(async () => {
       const { document } = await expectSingleCloudProject(page, user);
       return [document.steps.length, document.steps[1]?.elements.length];

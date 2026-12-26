@@ -2,7 +2,7 @@
 
 > Plik robi `node docs/projekt/generuj.mjs` z `strona/dane.js`. Nie zmieniaj go ręcznie.
 
-Stan na 26 grudnia 2026, 17:25.
+Stan na 26 grudnia 2026, 23:00.
 
 ## Tablica
 
@@ -111,7 +111,7 @@ Przyjęte przez Krystiana 26 grudnia o 15:27, razem z całą listą. Najpierw uc
 
 ## Uwagi Krystiana
 
-Następny numer: 13.
+Następny numer: 20.
 
 | Nr | Uwaga | Stan | Co dalej |
 | --- | --- | --- | --- |
@@ -120,6 +120,13 @@ Następny numer: 13.
 | 8 | Nie widać „Kopiuj link” w Udostępnij. | zaakceptowane | Link idzie na górę. Czeka na wdrożenie. |
 | 9 | X jest za mały i nie zawsze w tym samym miejscu. | w robocie | PR 401. |
 | 10 | Styl napisu nie zmienia się po prawym przycisku. | w robocie | Poprawka w PR 405, wejdzie po zielonych testach. |
+| 13 | Na komputerze konspekty są schowane i nie widać, na które dni są zrobione. | w robocie | Wariant A: dni nad listą „Moje konspekty”, „Dodaj” na dole lewego menu. |
+| 14 | iPad i tablet z Androidem mają dwa menu i inne przyciski niż komputer. | w robocie | Jeden zestaw pasków. Rozmiary tabletów z Androidem: 1280×712, 800×1192, 960×512 (8 cali w pionie, 600×872, ma układ telefonu). |
+| 15 | Telefon poziomo nie obraca boiska i nie da się tego ustawić. | w robocie | Dwa kółka w rogu boiska: obrót i kłódka. Zmienia tylko widok. |
+| 16 | W 2,5D przyciski są krzywe i zasłaniają boisko. | w robocie | Wariant A: paski aplikacji zostają, 2,5D stoi w miejscu boiska. |
+| 17 | Menu na telefonie i droga do konspektu są niejasne, nie ma łatwej zmiany języka. | w robocie | Nowe menu z językami, „Narysuj nowe”, „Ta tablica” i powrót do konspektu. |
+| 18 | Na Androidzie film nie zapisuje się prosto do plików telefonu. | w robocie | „Zapisz do galerii” na iPhonie i iPadzie, na Androidzie zapis prosto do Pobranych. |
+| 19 | Trudno złapać zawodnika palcem, grupy nie da się przesunąć, przybliżenie przesuwa boisko w lewo. | w robocie | Większe pole dotyku, przesuwanie grupy, przybliżanie w miejscu palców. |
 
 ## Czeka na decyzję Krystiana
 

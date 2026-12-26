@@ -89,7 +89,7 @@ test.describe('tablet', () => {
     await useCloudUser(page, 'dev-e2e-share-ipad', 'free');
     await openBoard(page);
     await page.getByTestId('touch-enter-focus').click();
-    await page.getByTestId('focus-share').click();
+    await page.getByTestId('topbar-share').click();
     await expect(page.getByTestId('show-sheet')).toHaveAttribute('data-sheet', 'share');
   });
 });

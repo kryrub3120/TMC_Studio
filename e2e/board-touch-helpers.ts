@@ -96,3 +96,13 @@ export const openInspector = async (page: Page) => {
   // The keys that follow are for the board, not for the handle.
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 };
+
+/** A tablet's Focus hides the left menu: step out, do the work in one of its panels and come back. */
+export async function fromRail(page: Page, panel: 'squad' | 'formations', work: () => Promise<void>) {
+  const focused = await page.getByTestId('focus-menu').isVisible();
+  if (focused) await page.getByTestId('focus-menu').tap();
+  await page.getByTestId(`rail-${panel}`).tap();
+  await work();
+  await page.getByTestId('strip-close').tap();
+  if (focused) await page.getByTestId('touch-enter-focus').tap();
+}

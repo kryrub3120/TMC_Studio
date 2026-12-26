@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Telefon, iPad i tablety z Androidem (2026-12-26)
+- Palcem łatwiej złapać zawodnika, zaznaczoną grupę przesuwa się razem, a przybliżanie trzyma miejsce pod palcami.
+- Na telefonie i tablecie w rogu boiska są dwa kółka: obrót boiska i kłódka obrotu. Zmieniają tylko widok, nie tablicę.
+- 2,5D na telefonie i tablecie stoi w miejscu boiska, a paski aplikacji zostają.
+- Nowe menu telefonu ze zmianą języka i prostsza droga: konspekt → „Narysuj nowe” → z powrotem do konspektu.
+- iPad i tablety z Androidem mają jeden zestaw pasków, także w Focusie.
+- Komputer: nad listą konspektów widać dni z planem, „Dodaj” jest na dole lewego menu.
+- Film: „Zapisz do galerii” na iPhonie i iPadzie, na Androidzie zapis prosto do Pobranych.
+
 ### Naprawy z testów na Macu i iPadzie (2026-12-26)
 - Poza liniami jest strefa robocza 2,5 m: zawodnik, piłka, sprzęt, strzałka i ruch nie wyjdą dalej. Boisko w plikach stoi zawsze na środku.
 - Plik widziany z góry nie ma cieni pod zawodnikami. Zapis „każdy krok osobno” na komputerze to jeden ZIP. PDF mieści 1, 2, 4 albo 8 plansz na stronie.

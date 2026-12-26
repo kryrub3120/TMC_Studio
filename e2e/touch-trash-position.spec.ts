@@ -45,7 +45,7 @@ for (const item of [
       await expect(async () => {
         const { x, y, width, height } = await anchor();
         const box = (await trash.boundingBox())!;
-        const zoom = (await page.getByTestId("focus-zoom").boundingBox())!;
+        const zoom = (await page.getByTestId("bar-zoom").boundingBox())!;
         const dx = Math.abs(box.x + box.width / 2 - x);
         const dy = box.y + box.height / 2 - y;
         expect(dx > width / 2 + 26 || dy > height / 2 + 26).toBe(true);

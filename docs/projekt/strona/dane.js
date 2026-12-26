@@ -2,7 +2,7 @@
 // stan: 'strona' = na tmcstudio.app, 'robota' = zaakceptowane, wdrażane albo czeka w kolejce, 'propozycja' = czeka na akceptację Krystiana.
 // dzis / cel: pliki z img/ bez .webp. Końcówka -pc, -ipad, -tel mówi, jakie to urządzenie. cel = makieta.
 window.PROJEKT = {
-  stanNa: '26 grudnia 2026, 17:25',
+  stanNa: '26 grudnia 2026, 23:00',
   repo: 'https://github.com/kryrub3120/TMC_Studio/pull/',
   grupy: [
     { id: 'tablica', nazwa: 'Tablica', opis: 'Boisko jest najważniejsze. Lewe menu, górny pasek i dół mają zawsze to samo miejsce.', ekrany: [
@@ -61,9 +61,16 @@ window.PROJEKT = {
     { nr: 7, tekst: 'Wyjście do Rondopedii nie pyta, czy na pewno wyjść.', stan: 'zaakceptowane', gdzie: 'pedia-powrot', co: 'Drzwi mają pytać tak samo jak „wstecz”. Czeka na wdrożenie.' },
     { nr: 8, tekst: 'Nie widać „Kopiuj link” w Udostępnij.', stan: 'zaakceptowane', gdzie: 'udostepnij', co: 'Link idzie na górę. Czeka na wdrożenie.' },
     { nr: 9, tekst: 'X jest za mały i nie zawsze w tym samym miejscu.', stan: 'w robocie', gdzie: 'panele', co: 'PR 401.' },
-    { nr: 10, tekst: 'Styl napisu nie zmienia się po prawym przycisku.', stan: 'w robocie', gdzie: 'napisy', co: 'Poprawka w PR 405, wejdzie po zielonych testach.' }
+    { nr: 10, tekst: 'Styl napisu nie zmienia się po prawym przycisku.', stan: 'w robocie', gdzie: 'napisy', co: 'Poprawka w PR 405, wejdzie po zielonych testach.' },
+    { nr: 13, tekst: 'Na komputerze konspekty są schowane i nie widać, na które dni są zrobione.', stan: 'w robocie', gdzie: 'konspekty', co: 'Wariant A: dni nad listą „Moje konspekty”, „Dodaj” na dole lewego menu.' },
+    { nr: 14, tekst: 'iPad i tablet z Androidem mają dwa menu i inne przyciski niż komputer.', stan: 'w robocie', gdzie: 'tablica-2d', co: 'Jeden zestaw pasków. Rozmiary tabletów z Androidem: 1280×712, 800×1192, 960×512 (8 cali w pionie, 600×872, ma układ telefonu).' },
+    { nr: 15, tekst: 'Telefon poziomo nie obraca boiska i nie da się tego ustawić.', stan: 'w robocie', gdzie: 'tablica-2d', co: 'Dwa kółka w rogu boiska: obrót i kłódka. Zmienia tylko widok.' },
+    { nr: 16, tekst: 'W 2,5D przyciski są krzywe i zasłaniają boisko.', stan: 'w robocie', gdzie: 'pokaz', co: 'Wariant A: paski aplikacji zostają, 2,5D stoi w miejscu boiska.' },
+    { nr: 17, tekst: 'Menu na telefonie i droga do konspektu są niejasne, nie ma łatwej zmiany języka.', stan: 'w robocie', gdzie: 'telefon-menu', co: 'Nowe menu z językami, „Narysuj nowe”, „Ta tablica” i powrót do konspektu.' },
+    { nr: 18, tekst: 'Na Androidzie film nie zapisuje się prosto do plików telefonu.', stan: 'w robocie', gdzie: 'zapis', co: '„Zapisz do galerii” na iPhonie i iPadzie, na Androidzie zapis prosto do Pobranych.' },
+    { nr: 19, tekst: 'Trudno złapać zawodnika palcem, grupy nie da się przesunąć, przybliżenie przesuwa boisko w lewo.', stan: 'w robocie', gdzie: 'tablica-2d', co: 'Większe pole dotyku, przesuwanie grupy, przybliżanie w miejscu palców.' }
   ],
-  nastepnyNr: 13,
+  nastepnyNr: 20,
   decyzje: [
     { nr: 1, przyjal: 'koordynator', pytanie: 'Czy przycisk z drzwiami „Rondopedia” ma pytać przed wyjściem?', dlaczego: 'W przyjętym opisie pyta tylko „wstecz”. W testach brak pytania jest zapisany jako błąd.', polecam: 'Tak, to samo pytanie w obu miejscach.' },
     { nr: 2, przyjal: 'koordynator', pytanie: 'Który zielony jest kolorem przycisków w edytorze?', dlaczego: 'Dziś są dwa obok siebie: „Udostępnij” ma ciemniejszy, a „2D” i pokaz jaśniejszy.', polecam: 'Ciemniejszy #2EE6A6 wszędzie w aplikacji.', kolory: ['#2EE6A6', '#75EFD0'] },
