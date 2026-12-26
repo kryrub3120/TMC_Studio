@@ -318,6 +318,11 @@ export function BoardPage(props: BoardPageProps) {
   // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
   const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
   const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
+  // "Add to the plan" goes on to name and date the plan.
+  const [askPlanName, setAskPlanName] = useState(false);
+  useEffect(() => {
+    if (coachingKind !== 'session') setAskPlanName(false);
+  }, [coachingKind]);
   const selectPanel = (next: BoardPanel) => {
     // One wide panel at a time: opening a left one closes the account panel.
     if (next !== panel) onCloseSettingsModal();
@@ -701,7 +706,8 @@ export function BoardPage(props: BoardPageProps) {
       {!focusMode && <>
       {coachingBar && props.coaching && (
         <RailCoaching key={coachingBar} {...props.coaching} kind={coachingBar} onClose={() => setBottomStrip(null)}
-          onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => setBottomStrip('session')}
+          onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => { setAskPlanName(true); setBottomStrip('session'); }}
+          askName={askPlanName}
           onLimit={() => onOpenPricingModal()} />
       )}
       {sharedBar && !coachingBar && (

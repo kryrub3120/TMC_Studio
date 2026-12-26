@@ -768,7 +768,11 @@ export function AppShell() {
       ) : (
       <>
         <BoardPage
-        coaching={{ project: activeProject, projects: projectItems, update: projectsController.updateCurrentProjectMetadata }}
+        coaching={{
+          project: activeProject, projects: projectItems, update: projectsController.updateCurrentProjectMetadata,
+          rename: projectsController.renameProject, saveStatus: projectSaveStatus,
+          createPlan: () => void handleStripCreate('session'),
+        }}
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         librarySection={librarySection}

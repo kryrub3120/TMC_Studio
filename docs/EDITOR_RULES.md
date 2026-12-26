@@ -23,6 +23,9 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
   Pierwszy kafelek zakłada nowy. Przy konspektach jest kalendarz: dzień z konspektem go otwiera, pusty zakłada nowy.
   Przy otwartej liście: `1` `2` `3` grafiki, ćwiczenia, konspekty; `N` nowy; `K` kalendarz. `⇧T` otwiera konspekt na pasku.
   Gość nie ma list: u niego „Ćwiczenia” i „Konspekty” otwierają od razu pasek.
+- Pasek konspektu: nazwa i termin stale po lewej (`⇧W`). Nazwa nie zawiera daty, a data wpisana w nazwę trafia do
+  kalendarza. Wybór wolnego dnia przenosi otwarty konspekt; dzień, który ma już konspekt, otwiera tamten.
+  Obok sumy minut stan zapisu, przy błędzie „Ponów”.
 
 - Górny pasek po prawej: Szukaj, Eksport, Udostępnij, pomoc, konto, Focus. Język, motyw i skróty są pod awatarem.
 - Ławki składu nie ma. Skład i Formacje nie powtarzają się: na szerokim ekranie tylko w lewym menu, w Focusie na dole.

@@ -62,3 +62,27 @@ test('a day picked in the calendar starts a plan for it, and picking it again op
   await expect(page.getByTestId('rail-form-session')).toBeVisible();
   expect(await plans()).toHaveLength(1);
 });
+
+test('name and date are on the bar, and a date typed in the name goes to the calendar', async ({ page }) => {
+  await start(page);
+  await page.keyboard.press('Shift+T');
+  const bar = page.getByTestId('rail-form-session');
+  await page.keyboard.press('Shift+W');
+  const name = bar.getByTestId('plan-name');
+  await expect(name).toHaveValue('Trening');
+  await name.fill('Pressing 28.12.2027');
+  await name.press('Enter');
+  await expect(bar.getByTestId('plan-title')).toHaveText('Pressing');
+  await expect(bar.getByTestId('plan-day')).toContainText('28 grudnia 2027');
+  type Stored = { name: string; document: { projectType?: string; sessionPlanDetails?: { date: string } } };
+  const plans = async () => (await readCloudProjects(page, USER_ID) as unknown as Stored[])
+    .filter((project) => project.document.projectType === 'session')
+    .map((project) => [project.name, project.document.sessionPlanDetails?.date]);
+  await expect.poll(plans).toEqual([['Pressing', '2027-12-28']]);
+  await expect(bar.getByTestId('plan-status')).toHaveText('Konspekt zapisany');
+  // Another free day takes the same plan with it.
+  await bar.getByRole('button', { name: 'Jutro' }).click();
+  await expect.poll(async () => (await plans()).length).toBe(1);
+  await expect.poll(async () => (await plans())[0][1]).not.toBe('2027-12-28');
+  await expect(bar.getByTestId('plan-title')).toHaveText('Pressing');
+});
