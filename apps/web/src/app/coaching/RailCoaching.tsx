@@ -7,6 +7,7 @@ import {
 } from '@tmc/core';
 import { CloseButton, useTranslation, type ProjectItem, useLayer } from '@tmc/ui';
 import { useBoardStore } from '../../store';
+import { UndoRedo } from '../board/UndoRedo';
 import { useUIStore } from '../../store/useUIStore';
 import { withCurrentStepElements } from '../../store/slices/documentSlice';
 import { mergePlans } from '../../store/sharedPlan';
@@ -418,6 +419,7 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
       {kind === 'exercise' && <button type="button" data-testid="rail-add-plan" className={primary} onClick={() => add(project)}>+ {t('boardRail.addToPlan')}</button>}
       {pdfButton}
       </fieldset>
+      {!full && <UndoRedo className={`${soft} h-11 min-w-11 shrink-0 text-lg disabled:opacity-40`} />}
       {!full && <CloseButton aria-label={t('boardRail.close')} onClick={onClose} />}
 
       {full && (phone ? ownSheet : sheetHost) && <PlanSheet host={(phone ? ownSheet : sheetHost)!} name={planName} plan={{ ...DEFAULT_SESSION_PLAN_DETAILS, ...plan }}

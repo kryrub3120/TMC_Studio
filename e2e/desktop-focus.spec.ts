@@ -83,15 +83,16 @@ test('pen opens Focus and returns to Add, the view switches and pitch remain rea
   await expect(page.locator('[data-board-id="half-2d"]')).toBeVisible();
 });
 
-test('mouse opens the pitch menu in Focus and F dismisses it with the bars', async ({ page }) => {
+test('the right button opens the pitch menu in Focus, Escape closes it and F leaves', async ({ page }) => {
   await page.getByTestId('touch-enter-focus').click();
   const viewport = boardViewport(page);
   await expect(page.getByTestId('focus-motion')).toBeVisible();
   const box = (await viewport.boundingBox())!;
-  await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height * 0.42);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.42, { button: 'right' });
   await expect(page.getByTestId('touch-home')).toBeVisible();
-  await page.keyboard.press('f');
+  await page.keyboard.press('Escape');
   await expect(page.getByTestId('touch-tools')).toBeHidden();
+  await page.keyboard.press('f');
   await expect(page.getByTestId('board-rail')).toBeVisible();
 });
 
@@ -139,7 +140,7 @@ test('the plan is its own project, fed from the board, and survives a reload', a
   await expect(popover.getByRole('textbox', { name: 'Nazwa ćwiczenia' })).toHaveValue('Rondo');
   await popover.getByRole('button', { name: 'Usuń z konspektu' }).click();
   await expect(total).toHaveText('16 min');
-  await panel.getByRole('button', { name: 'Cofnij' }).click();
+  await panel.getByText('Cofnij', { exact: true }).click();
   await expect(total).toHaveText('25 min');
   await panel.getByTestId('coaching-more').click();
   await expect(popover.getByRole('textbox', { name: 'Inne osoby' })).toHaveValue('Jan');

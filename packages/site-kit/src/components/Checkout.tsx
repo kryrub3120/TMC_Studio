@@ -23,7 +23,7 @@ interface CheckoutButtonProps {
 
 export function CheckoutButton({ language, product, cycle, className, disabled, loginReturnPath }: CheckoutButtonProps) {
   const { session } = useSiteAuth();
-  const [status, setStatus] = useState<'idle' | 'busy' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'busy' | 'error' | 'unavailable'>('idle');
   const copy = checkoutLocales[language];
   // Activate only after the backend has prices for the target Stripe mode.
   if (product === 'defence_premium' && (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_DEFENCE_CHECKOUT !== 'true') {
@@ -51,15 +51,15 @@ export function CheckoutButton({ language, product, cycle, className, disabled, 
       if (destination.origin !== 'https://checkout.stripe.com') throw new Error('Invalid Stripe Checkout URL');
       track('checkout_started');
       location.assign(destination.href);
-    } catch {
-      setStatus('error');
+    } catch (error) {
+      setStatus((error as { code?: string }).code === 'country_unavailable' ? 'unavailable' : 'error');
     }
   }
 
   return <>
     <button type="button" className={className} disabled={disabled || status === 'busy'}
       aria-busy={status === 'busy'} onClick={() => void start(session.access_token)}>{copy.choose}</button>
-    {status === 'error' && <p role="alert" className="mt-2 text-sm">{copy.error}</p>}
+    {(status === 'error' || status === 'unavailable') && <p role="alert" className="mt-2 text-sm">{status === 'error' ? copy.error : copy.unavailable}</p>}
   </>;
 }
 

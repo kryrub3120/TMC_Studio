@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { boardOrigin, boardScale, fingerDrag, nextFrame } from './board-touch-helpers';
+import { boardOrigin, boardScale, fingerDrag, nextFrame, settled } from './board-touch-helpers';
 import { boardViewport, clearBoard, expectSavedAfterEdit, expectSingleCloudProject, openBoard, useCloudUser } from './cloud-board';
 
 test.use({ hasTouch: true, viewport: { width: 1194, height: 834 } });
@@ -30,6 +30,7 @@ test('director controls and pitch views survive rotation', async ({ page }) => {
   await expect(page.getByTestId('motion-follow')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('motion-duration')).toHaveValue('1.5');
   await page.getByTestId('motion-delete').tap();
+  await settled(page);
   await page.getByRole('button', { name: 'Usuń krok', exact: true }).tap();
   await expect(boardViewport(page)).toHaveAttribute('data-step-count', '1');
   await page.getByTestId('focus-pitch-settings').tap();

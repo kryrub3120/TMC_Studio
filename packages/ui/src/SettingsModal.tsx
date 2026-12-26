@@ -5,7 +5,7 @@
  */
 
 import { useLayer } from './backStack.js';
-import { useState, useRef, useEffect, type ReactNode } from 'react';
+import { useState, useRef, useEffect, useCallback, type ReactNode } from 'react';
 import { Toggle, SettingRow, SegmentedControl, Slider, ColorSwatchRow } from './primitives.js';
 import { Avatar } from './Avatar.js';
 import { TeamsPanel } from './TeamsPanel.js';
@@ -292,14 +292,20 @@ export function SettingsModal({
   // reopened panel never shows the previous screen for a frame.
   const openKey = isOpen ? `${initialTab ?? ''}:${requestId}` : null;
   const [shownKey, setShownKey] = useState(openKey);
+  const [viaHome, setViaHome] = useState(false);
+  const [helpBack, setHelpBack] = useState<(() => void) | null>(null);
+  const onHelpDepth = useCallback((back: (() => void) | null) => setHelpBack(() => back), []);
   if (openKey !== shownKey) {
     setShownKey(openKey);
     if (openKey !== null) {
       setView(requestedView());
       setError(null);
       setSuccess(null);
+      setViaHome(false);
     }
   }
+  // A section opened straight from the board is one step, not a step inside the account.
+  if (isOpen && view === 'home' && !viaHome) setViaHome(true);
 
   const [linkCount, setLinkCount] = useState<number | null>(null);
   const countLinks = sharedLinks?.count;
@@ -315,7 +321,7 @@ export function SettingsModal({
 
   // Back leads from a section to the account first, then closes the panel.
   useLayer(isOpen, onClose);
-  useLayer(isOpen && view !== 'home', () => setView('home'));
+  useLayer(isOpen && view !== 'home' && viaHome, () => setView('home'));
   useLayer(isOpen && view === 'links', () => setView('konto'));
 
   // The panel is not modal (the pitch stays usable), but Escape still closes it.
@@ -765,6 +771,7 @@ export function SettingsModal({
         <h2 id="settings-modal-title" className="min-w-0 flex-1 truncate pl-1 text-lg font-extrabold uppercase italic text-text">{title}</h2>
         {view === 'home'
           ? <CloseButton onClick={onClose} aria-label={t('settings.close')} />
+          : view === 'pomoc' && helpBack ? <CloseButton back={t('topbar.help')} onClick={helpBack} data-testid="help-back" />
           : <CloseButton back={t(view === 'links' ? 'settingsPanel.account' : 'common.account')} onClick={() => go(view === 'links' ? 'konto' : 'home')} data-testid="settings-back" />}
       </div>
 
@@ -1638,7 +1645,8 @@ export function SettingsModal({
         {view === 'pomoc' && (
           <>
             <HelpPanel plan={currentPlan} onCta={handleFaqCta} shortcutOverrides={shortcutOverrides}
-              onRestartTutorial={onRestartTutorial} onOpenShortcuts={onOpenShortcuts} onLeaveFocus={onLeaveFocus} />
+              onRestartTutorial={onRestartTutorial} onOpenShortcuts={onOpenShortcuts} onLeaveFocus={onLeaveFocus}
+              onDepth={onHelpDepth} />
             <div className="grid grid-cols-2 gap-2">
               {[
                 { label: t('settings.sendFeedback'), href: 'mailto:support@tacticsmadeclear.store?subject=TMC%20Studio%20feedback' },

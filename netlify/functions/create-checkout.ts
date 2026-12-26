@@ -40,6 +40,7 @@ import {
   consentMessage,
   type CheckoutLocale,
 } from './_checkoutConsent';
+import { UK_UNAVAILABLE_MESSAGE, isUkCountry, requestCountry } from './_ukBlock';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
   apiVersion: '2025-12-15.clover',
@@ -237,6 +238,15 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
     const checkoutCurrency = checkoutLocale === 'pl'
       ? 'pln'
       : isContentCheckout && checkoutLocale === 'es' ? 'eur' : 'usd';
+
+    // ── No UK sales until UK VAT registration (webhook re-checks the billing address) ──
+    if (isUkCountry(requestCountry(event.headers))) {
+      return {
+        statusCode: 403,
+        ...corsHeaders,
+        body: JSON.stringify({ error: UK_UNAVAILABLE_MESSAGE[checkoutLocale], code: 'country_unavailable' }),
+      };
+    }
 
     // ── Content products (Rondopedia / Throwinpedia Premium, Pass) ──
     let priceId = body.priceId;

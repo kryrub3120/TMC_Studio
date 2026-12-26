@@ -303,11 +303,14 @@ export function BoardPage(props: BoardPageProps) {
   // Opened from the rail, from the bar or, on a phone, from the players menu.
   const squadShown = !props.embedded && !focusMode && squadStrip !== null;
   const viewShown = !focusMode && bottomStrip === 'view';
-  const stripShown = squadShown || viewShown;
+  // The view strip stands above the bar, so its button closes it and undo stays; a phone has no room.
+  const stripShown = squadShown || (viewShown && phoneBar);
   // The settings panel takes the right side; a wide left panel would squeeze the pitch.
   useEffect(() => {
     if (props.settingsOpen) setPanel(null);
   }, [props.settingsOpen]);
+  const helpOpened = useRef(false);
+  if (!props.settingsOpen) helpOpened.current = false;
   // Only on entering Focus: the panel can still be opened from inside it.
   useEffect(() => {
     if (focusMode) onCloseSettingsModal();
@@ -346,7 +349,11 @@ export function BoardPage(props: BoardPageProps) {
       : !guest && (next === 'exercise' || next === 'session') ? next : null;
     if (list) {
       // Opening it replaces whatever strip was there.
-      if (props.library && section === list) onCloseProjectsDrawer();
+      if (props.library && section === list) {
+        onCloseProjectsDrawer();
+        // The list stood where the bar of the open drill or plan was.
+        if (useBoardStore.getState().document.projectType === list) setBottomStrip(list as 'exercise' | 'session');
+      }
       else onOpenProjectsDrawer(list);
       return;
     }
@@ -381,6 +388,11 @@ export function BoardPage(props: BoardPageProps) {
       isOpen={!props.settingsOpen && !compactInspector && state.inspectorOpen}
       width={state.inspectorWidth}
       onWidthChange={state.setInspectorWidth}
+      // Escape is one step: the strip under the pitch goes first.
+      keepOnEscape={() => {
+        const strip = useUIStore.getState().bottomStrip;
+        return strip !== null && strip !== 'library';
+      }}
       onToggle={() => {
         if (compactInspector) {
           setPanel(null);
@@ -455,7 +467,12 @@ export function BoardPage(props: BoardPageProps) {
         onSaveFilm={QUICK_ANIMATION_ENABLED && state.boardDoc.steps.length > 1 ? () => { useUIStore.getState().pause(); usePlaybackStore.getState().setShowOpen(true, false, 'save'); } : undefined}
         onToggleFocus={state.toggleFocusMode}
         onOpenPalette={state.openCommandPalette}
-        onOpenHelp={() => onOpenSettingsModal('faq')}
+        onOpenHelp={() => {
+          // The same button closes what it opened.
+          if (props.settingsOpen && helpOpened.current) return onCloseSettingsModal();
+          helpOpened.current = true;
+          onOpenSettingsModal('faq');
+        }}
         onSelectArrowTool={(type) => {
           const tool = type === 'pass'
             ? 'arrow-pass'
@@ -476,7 +493,7 @@ export function BoardPage(props: BoardPageProps) {
         onRenameProject={onRenameProject}
         onNewAnimation={onNewAnimation}
         onToggleInspector={state.toggleInspector}
-        onOpenAccount={() => (props.settingsOpen ? onCloseSettingsModal() : onOpenSettingsModal())}
+        onOpenAccount={() => { helpOpened.current = false; if (props.settingsOpen) onCloseSettingsModal(); else onOpenSettingsModal(); }}
         onSignIn={onOpenAuthModal}
         avatarUrl={state.authUser?.avatar_url}
         accountOpen={props.settingsOpen}
@@ -821,7 +838,7 @@ export function BoardPage(props: BoardPageProps) {
       </>}
       </div>
       {squadShown && <SquadStrip pro={state.authIsPro} />}
-      {viewShown && <ViewStrip />}
+      {viewShown && (phoneBar ? <ViewStrip history /> : <div className="view-above over-bar"><ViewStrip /></div>)}
       {shortcutsOpen && (
         <div className="absolute inset-x-2 bottom-1.5 z-50">
           <ShortcutsStrip

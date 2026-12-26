@@ -2135,6 +2135,7 @@ export const en = {
       transferSelect: 'Choose a new owner…',
       transferConfirm: 'Transfer',
       transferring: 'Transferring…',
+      transferNote: 'The Team subscription does not move with the club. If the club uses your plan, members lose Team access until the new owner has their own.',
       cancel: 'Cancel',
       deleteClub: 'Delete club',
       deleteClubConfirm: 'Delete this club permanently? This cannot be undone.',
@@ -2397,4 +2398,5 @@ export const checkout = {
   pending: 'Checking Premium access…',
   timeout: 'We could not confirm access yet. Refresh the page in a moment.',
   error: 'Unable to open checkout. Please try again.',
+  unavailable: 'Paid plans are not yet available in the United Kingdom.',
 };
