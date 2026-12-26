@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - „Zapamiętaj dla nowych projektów” i „Przywróć wygląd TMC”. Zapisane projekty i linki się nie zmieniają.
 - Panel napisu na boisku otwiera kolorowa kropka w pasku tekstu; przy Podpisie jest w polu wpisywania.
 
+### Wstecz i Esc zamykają wszystkie okna i paski (2026-12-26)
+- Wstecz w przeglądarce zamyka teraz także pokaz 2,5D, okno zapisu, konto i jego podstrony, bibliotekę, panele Dodaj i Boisko, paski Skład i Widok, Focus i menu. Jedno naciśnięcie, jeden krok.
+- Esc zamyka też panel Dodaj i Boisko, pełną bibliotekę, Focus i ekran ćwiczenia. Najpierw zdejmuje zaznaczenie.
+- Na komputerze i iPadzie obok drzwi zawsze widać nazwę Rondopedii itp.
+
 ### Nowy układ konspektu i PDF ćwiczenia (2026-12-26)
 - Konspekt: jedna data, nazwy na osi czasu, dane w jednym rzędzie, wskazówki w punktach, sprzęt, organizacja i uwagi obok siebie; boisko wypełnia cały obrazek.
 - PDF ćwiczenia to pionowe A4 z prawdziwym tekstem i dużym boiskiem.

@@ -4,6 +4,7 @@
  * Role-aware: adapts content per plan (guest/free/pro/team).
  */
 
+import { useLayer } from './backStack.js';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { getStepsForPlan, type TutorialStep, type Plan } from './tutorialSteps';
 import { useTranslation } from './i18n.js';
@@ -516,6 +517,8 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
     clearSettle();
     setCurrentStepIndex((prev) => Math.max(0, prev - 1));
   }, [clearSettle]);
+
+  useLayer(isVisible, handleSkip);
 
   // Keyboard navigation: →/Enter advance, ← back, Esc skip.
   useEffect(() => {

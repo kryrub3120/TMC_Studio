@@ -113,7 +113,7 @@ function cleanAuthCallbackUrl() {
 
   if (changed) {
     const next = `${url.pathname}${url.search}${url.hash}`;
-    window.history.replaceState(null, '', next || '/board');
+    window.history.replaceState(window.history.state, '', next || '/board');
   }
 }
 
