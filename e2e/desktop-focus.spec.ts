@@ -1,7 +1,13 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { boardViewport, openBoard, readCloudProjects, useCloudUser } from './cloud-board';
 
 test.use({ hasTouch: false, viewport: { width: 1366, height: 768 } });
+
+/** The exercise fields of the graphic on the pitch: the list of drills, then "describe this board". */
+async function openExerciseBar(page: Page) {
+  await page.getByTestId('rail-exercise').click();
+  await page.getByTestId('library-describe').click();
+}
 
 test.beforeEach(async ({ page }) => {
   await useCloudUser(page, 'dev-e2e-desktop-focus');
@@ -45,14 +51,12 @@ test('the last explicit mode survives reload in both directions', async ({ page 
 });
 
 test('library shortcuts open the requested type, and the full library can still shrink', async ({ page }) => {
-  for (const type of ['session', 'exercise', 'all']) {
-    await page.getByTestId('rail-' + (type === 'all' ? 'library' : type)).click();
-    if (type !== 'all') {
-      await page.getByTestId('coaching-more').click();
-      await page.getByTestId('rail-browse').click();
-    }
+  for (const [type, menu, title] of [['session', 'session', 'Konspekty'], ['exercise', 'exercise', 'Ćwiczenia'], ['graphic', 'graphics', 'Grafiki'], ['all', 'library', '']]) {
+    await page.getByTestId('rail-' + menu).click();
+    await expect(page.getByTestId('rail-' + menu)).toHaveAttribute('aria-pressed', 'true');
     const library = page.locator('[data-tour="projects-panel"]');
-    await expect(library.getByTestId('library-type-' + type)).toHaveAttribute('aria-pressed', 'true');
+    if (title) await expect(library.getByRole('heading', { name: title })).toBeVisible();
+    else await expect(library.getByTestId('library-type-all')).toHaveAttribute('aria-pressed', 'true');
     await page.getByTestId('library-expand').click();
     await expect(page.getByTestId('library-strip')).toBeHidden();
     await expect(library.getByTestId('library-type-' + type)).toHaveAttribute('aria-pressed', 'true');
@@ -92,7 +96,7 @@ test('mouse opens the pitch menu in Focus and F dismisses it with the bars', asy
 });
 
 test('the plan is its own project, fed from the board, and survives a reload', async ({ page }) => {
-  await page.getByTestId('rail-exercise').click();
+  await openExerciseBar(page);
   const form = page.getByTestId('rail-form-exercise');
   await form.getByRole('spinbutton').first().fill('16');
   await page.getByTestId('coaching-more').click();
@@ -127,7 +131,9 @@ test('the plan is its own project, fed from the board, and survives a reload', a
     if (project.document.projectType !== 'session') expect(project.document.sessionPlanDetails).toBeUndefined();
   }
   await page.reload();
-  await page.getByTestId('rail-session').click();
+  await expect(page.getByTestId('board-rail')).toBeVisible();
+  await page.keyboard.press('Shift+T');
+  await expect(panel).toBeVisible();
   await expect(rows.first()).toHaveAttribute('data-minutes', '9');
   await rows.first().click();
   await expect(popover.getByRole('textbox', { name: 'Nazwa ćwiczenia' })).toHaveValue('Rondo');
@@ -137,19 +143,19 @@ test('the plan is its own project, fed from the board, and survives a reload', a
   await expect(total).toHaveText('25 min');
   await panel.getByTestId('coaching-more').click();
   await expect(popover.locator('textarea').first()).toHaveValue('Jan');
-  await page.getByTestId('rail-exercise').click();
+  await openExerciseBar(page);
   await page.getByTestId('coaching-more').click();
   await expect(form.locator('textarea').first()).toHaveValue('Pressing');
 });
 
 test('only one strip at a time takes the bottom of the editor', async ({ page }) => {
   const plan = page.getByTestId('rail-form-session');
-  await page.getByTestId('rail-session').click();
+  await page.keyboard.press('Shift+T');
   await expect(plan).toBeVisible();
   await page.getByTestId('rail-squad').click();
   await expect(plan).toBeHidden();
   await expect(page.getByTestId('rail-squad')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('rail-session').click();
+  await page.keyboard.press('Shift+T');
   await expect(plan).toBeVisible();
   await expect(page.getByTestId('rail-squad')).toHaveAttribute('aria-pressed', 'false');
   await page.keyboard.press('Escape');
@@ -175,7 +181,7 @@ test('the session bar takes its date from the settings', async ({ page }) => {
   await page.getByTestId('settings-section-trening').click();
   await page.getByRole('radio', { name: 'Pojutrze' }).click();
   await page.keyboard.press('Escape');
-  await page.getByTestId('rail-session').click();
+  await page.keyboard.press('Shift+T');
   const expected = await page.evaluate(() => {
     const date = new Date();
     date.setDate(date.getDate() + 2);

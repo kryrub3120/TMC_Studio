@@ -147,9 +147,8 @@ test.describe("Coaching library workflow", () => {
     const planned = new Date();
     if (planned.getHours() >= 15) planned.setDate(planned.getDate() + 1);
     const expectedDate = [planned.getFullYear(), String(planned.getMonth() + 1).padStart(2, "0"), String(planned.getDate()).padStart(2, "0")].join("-");
-    const expectedNameDate = [String(planned.getDate()).padStart(2, "0"), String(planned.getMonth() + 1).padStart(2, "0"), planned.getFullYear()].join(".");
     await expect(page.getByLabel("Data")).toHaveValue(expectedDate);
-    await expect(page.getByLabel("Nazwa konspektu").first()).toHaveValue(`Trening - ${expectedNameDate}`);
+    await expect(page.getByLabel("Nazwa konspektu").first()).toHaveValue("Trening");
     await page.getByRole("button", { name: "Szybki przewodnik" }).click();
     await expect(page.getByRole("heading", { name: "Zbuduj konspekt treningowy" })).toBeVisible();
     await page.getByRole("button", { name: "Zaczynamy" }).click();

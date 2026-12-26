@@ -3,9 +3,13 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from '@tmc/ui';
 
-export type BoardPanel = 'library' | 'add' | 'squad' | 'formations' | 'exercise' | 'session' | 'pitch';
+export type LibrarySection = 'all' | 'graphic' | 'exercise' | 'session';
 
-const PANELS: BoardPanel[] = ['library', 'add', 'squad', 'formations', 'exercise', 'session', 'pitch'];
+export type BoardPanel = 'library' | 'graphics' | 'add' | 'squad' | 'formations' | 'exercise' | 'session' | 'pitch';
+
+const PANELS: BoardPanel[] = ['library', 'graphics', 'exercise', 'session', 'add', 'squad', 'formations', 'pitch'];
+/** These three open a list of saved work, so they are named in the plural. */
+const LABELS: Partial<Record<BoardPanel, string>> = { exercise: 'exercises', session: 'sessions' };
 
 function Icon({ children }: { children: ReactNode }) {
   return (
@@ -33,6 +37,13 @@ const ICONS: Record<BoardPanel, ReactNode> = {
       <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10v16H5.5A1.5 1.5 0 0 1 4 18.5z" />
       <path d="M10 4h4.5A1.5 1.5 0 0 1 16 5.5v13a1.5 1.5 0 0 1-1.5 1.5H10" />
       <path d="M18 6.5l2 .5-2.5 11.5-2-.5" />
+    </Icon>
+  ),
+  graphics: (
+    <Icon>
+      <rect x="3.5" y="5" width="17" height="14" rx="2" />
+      <circle cx="9" cy="10" r="1.5" />
+      <path d="M5 17l5-4 3 2.500 3-3.500 3.500 4" />
     </Icon>
   ),
   add: (
@@ -115,7 +126,7 @@ export function BoardRail({
               }`}
             >
               {ICONS[panel]}
-              <span>{t(`boardRail.${panel}`)}</span>
+              <span>{t(`boardRail.${LABELS[panel] ?? panel}`)}</span>
             </button>
           );
         })}
