@@ -1,29 +1,50 @@
 /**
- * ToastHint - Brief notification toast for tool/mode hints
- * Shows for ~1.2s when user activates a tool
+ * ToastHint - a small message at the bottom of the screen, one at a time.
+ * An error stays until it is closed; only that one takes touches.
  */
 
 import React from 'react';
 
 export interface ToastHintProps {
-  message: string | null;
+  toast: { id: string; message: string; kind: 'done' | 'info' | 'error' } | null;
+  onClose: () => void;
+  closeLabel: string;
 }
 
 /** ToastHint Component */
-export const ToastHint: React.FC<ToastHintProps> = ({ message }) => {
-  if (!message) return null;
-
+export const ToastHint: React.FC<ToastHintProps> = ({ toast, onClose, closeLabel }) => {
+  const error = toast?.kind === 'error';
+  // The status region stays in the page, so that a screen reader notices what appears in it.
+  // An alert is announced when it appears, so it is there only with an error.
   return (
-    <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-toast pointer-events-none"
+    <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-toast pointer-events-none w-max max-w-[calc(100vw-2rem)]"
       // Above an open window, such as the presentation with its "Save PDF".
       style={{ zIndex: 'calc(var(--z-palette) + 1)' }}>
-      <div className="animate-toast bg-surface/95 backdrop-blur-sm rounded-lg shadow-lg border border-border px-4 py-2">
-        <p className="text-sm text-text whitespace-nowrap">
-          {message}
-        </p>
-      </div>
+      <div role="status">{toast && !error && <Card key={toast.id} tick={toast.kind === 'done'} message={toast.message} />}</div>
+      {toast && error && (
+        <div role="alert">
+          <Card key={toast.id} message={toast.message}>
+            <button type="button" data-testid="toast-close" aria-label={closeLabel} onClick={onClose}
+              className="pointer-events-auto -my-2 -mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:text-text">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+                <path d="M5 5l14 14M19 5L5 19" />
+              </svg>
+            </button>
+          </Card>
+        </div>
+      )}
     </div>
   );
 };
+
+function Card({ tick, message, children }: { tick?: boolean; message: string; children?: React.ReactNode }) {
+  return (
+    <div data-testid="toast" className={`motion-safe:animate-toast flex items-center gap-2 rounded-lg border bg-surface/95 px-4 py-2 shadow-lg backdrop-blur-sm ${children ? 'border-red-500' : 'border-border'}`}>
+      {tick && <span aria-hidden="true" className="font-bold text-accent">✓</span>}
+      <p className="text-sm text-text">{message}</p>
+      {children}
+    </div>
+  );
+}
 
 export default ToastHint;

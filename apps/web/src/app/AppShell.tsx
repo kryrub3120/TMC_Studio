@@ -8,8 +8,8 @@ import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProjectLibraryStrip, isDialogOpen, setEscapeGuard, useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal, useLayer } from '@tmc/ui';
-import { DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS } from '@tmc/core';
-import type { BoardElement, PitchBoardPreset, Team } from '@tmc/core';
+import { nextFreeDay, DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS, planDisplayName } from '@tmc/core';
+import type { BoardDocument, BoardElement, PitchBoardPreset, Team } from '@tmc/core';
 import { type ProjectFolder } from '../lib/supabase';
 import { supabase } from '../lib/supabase';
 import {
@@ -42,6 +42,10 @@ import type { LibrarySection } from './board/BoardRail';
 import { ModalOrchestrator } from './orchestrators/ModalOrchestrator';
 import { LeavePrompt } from '../components/LeavePrompt';
 import { getFormationIds } from '@tmc/presets';
+
+/** A plan's older name ends with its date, which is shown next to the name anyway. */
+const shownName = (name: string, board: BoardDocument) =>
+  board.projectType === 'session' ? planDisplayName(name, board.sessionPlanDetails?.date) : name;
 
 const PENDING_UPGRADE_KEY = 'tmc-pending-upgrade';
 
@@ -208,6 +212,7 @@ export function AppShell() {
 
   // UI store actions
   const showToast = useUIStore((s) => s.showToast);
+  const showError = useUIStore((s) => s.showError);
   const clubWelcomeSeen = useUIStore((s) => s.clubWelcomeSeen);
   const setClubWelcomeSeen = useUIStore((s) => s.setClubWelcomeSeen);
 
@@ -315,7 +320,7 @@ export function AppShell() {
     onActivateDelayed: () => {
       if (openResume('delayed')) return;
       billingController.closeUpgradeSuccessModal();
-      showToast(t('appToast.subscriptionActivating'));
+      showToast(t('appToast.subscriptionActivating'), undefined, 'info');
     },
     onPortalReturn: (tierChanged, newTier) => {
       if (tierChanged && newTier) {
@@ -333,7 +338,7 @@ export function AppShell() {
     onCancelled: () => {
       track(EVENTS.CHECKOUT_CANCELLED);
       if (openResume('cancelled')) return;
-      showToast(t('appToast.checkoutCancelled'));
+      showToast(t('appToast.checkoutCancelled'), undefined, 'info');
     },
   });
 
@@ -397,7 +402,8 @@ export function AppShell() {
     const type = board.projectType;
     if (opened !== id || (type !== 'exercise' && type !== 'session')) return;
     const ui = useUIStore.getState();
-    if ((ui.breakpoint !== 'lg' && ui.breakpoint !== 'xl') || window.innerHeight <= 500) return;
+    // Without the left menu only the plan has a bar; an exercise keeps its form there.
+    if ((type === 'exercise' && ui.breakpoint !== 'lg' && ui.breakpoint !== 'xl') || window.innerHeight <= 500) return;
     // Focus hides the bar.
     if (ui.focusMode) ui.toggleFocusMode();
     setBoardEditorOverride(true);
@@ -412,36 +418,64 @@ export function AppShell() {
     barPending.current = false;
     showOnPitch(id);
   });
+  // A project the strip has only previewed: its bar or form is still to be shown.
+  const previewed = useRef<string | null>(null);
   const handleSelectProject = useCallback(async (id: string) => {
+    previewed.current = null;
     setBoardEditorOverride(false);
     await selectProject(id);
     showOnPitch(id);
   }, [selectProject, showOnPitch]);
   /** The full form of an exercise or a session plan, from the card's menu. */
   const handleOpenDetails = useCallback(async (id: string) => {
+    previewed.current = null;
     if (useBoardStore.getState().cloudProjectId !== id) await selectProject(id);
     else setProjectsDrawerOpen(false);
     useUIStore.getState().setBottomStrip(null);
     setBoardEditorOverride(false);
   }, [selectProject, setProjectsDrawerOpen]);
-  // The strip stays open so projects can be browsed one after another. Clicks
-  // during a load are ignored: two loads at once could finish out of order.
-  const stripLoading = useRef(false);
-  const handleStripSelect = useCallback(async (id: string) => {
-    if (stripLoading.current) return;
-    if (id === useBoardStore.getState().cloudProjectId) return showOnPitch(id);
-    stripLoading.current = true;
+  // One click in the strip previews a project on the pitch and the strip stays
+  // open; a double click opens it and hides the strip, which frees the editing bar.
+  // Clicks during a load are ignored: two loads at once could finish out of order.
+  const stripLoading = useRef<Promise<unknown> | null>(null);
+  const loadInStrip = useCallback(async (id: string) => {
+    // An exercise or a session plan stays on the pitch too, not on its own page.
+    setBoardEditorOverride(true);
+    sessionStorage.setItem('tmc-on-pitch', '1');
+    const loading = selectProject(id, { keepLibrary: true });
+    stripLoading.current = loading;
     try {
-      setBoardEditorOverride(false);
-      await selectProject(id, { keepLibrary: true });
-      showOnPitch(id);
-      // Without a bar under the pitch they have their own workspace, and the strip has no place there.
-      const type = useBoardStore.getState().document.projectType ?? 'graphic';
-      if (type !== 'graphic' && useUIStore.getState().bottomStrip === 'library') setProjectsDrawerOpen(false);
+      await loading;
     } finally {
-      stripLoading.current = false;
+      stripLoading.current = null;
     }
-  }, [selectProject, showOnPitch]);
+  }, [selectProject]);
+  /** The bar of an exercise or a plan under the pitch; a narrow screen has a form instead. */
+  const finishOpen = useCallback((id: string) => {
+    previewed.current = null;
+    setBoardEditorOverride(false);
+    showOnPitch(id);
+  }, [showOnPitch]);
+  const handleStripSelect = useCallback(async (id: string) => {
+    if (stripLoading.current || id === useBoardStore.getState().cloudProjectId) return;
+    await loadInStrip(id);
+    if (useBoardStore.getState().cloudProjectId === id) previewed.current = id;
+  }, [loadInStrip]);
+  const handleStripOpen = useCallback(async (id: string) => {
+    // The first click of a double click may still be loading this project.
+    await stripLoading.current;
+    if (stripLoading.current) return;
+    if (useBoardStore.getState().cloudProjectId !== id) await loadInStrip(id);
+    if (useBoardStore.getState().cloudProjectId !== id) return;
+    setProjectsDrawerOpen(false);
+    finishOpen(id);
+  }, [finishOpen, loadInStrip, setProjectsDrawerOpen]);
+  // Closing the strip after a preview opens what is on the pitch. Another strip
+  // taking its place is left alone.
+  useEffect(() => {
+    const id = previewed.current;
+    if (id && bottomStrip === null && useBoardStore.getState().cloudProjectId === id) finishOpen(id);
+  }, [bottomStrip, finishOpen]);
   const handleCreateProject = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string) => {
     setBoardEditorOverride(false);
     await createProject(type, sourceGraphicProjectId);
@@ -450,7 +484,11 @@ export function AppShell() {
   const handleStripCreate = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string, sessionDay?: string) => {
     const before = useBoardStore.getState().cloudProjectId;
     setBoardEditorOverride(false);
-    await createProject(type, sourceGraphicProjectId, undefined, sessionDay);
+    // A new plan from the bar or the list goes to the first free day.
+    const day = sessionDay ?? (type === 'session' ? nextFreeDay(new Set(useBoardStore.getState().cloudProjects
+      .filter(project => project.document.projectType === 'session')
+      .map(project => project.document.sessionPlanDetails?.date ?? ''))) : undefined);
+    await createProject(type, sourceGraphicProjectId, undefined, day);
     const opened = useBoardStore.getState().cloudProjectId;
     if (type === 'session' && opened && opened !== before) showOnPitch(opened);
   }, [createProject, showOnPitch]);
@@ -484,33 +522,33 @@ export function AppShell() {
     if (window.location.pathname.startsWith('/import/')) window.history.replaceState(window.history.state, '', '/board');
     if (request.kind === 'plan' && !authIsAuthenticated) {
       savePendingContentImport(request);
-      showToast(t('contentImport.signInPlan'));
+      showToast(t('contentImport.signInPlan'), undefined, 'info');
       setAuthModalOpen(true);
       return;
     }
     if (request.kind === 'shared') {
-      showToast(t('sharedPage.opening'));
+      showToast(t('sharedPage.opening'), undefined, 'info');
       void (async () => {
         try {
           if (authIsAuthenticated) await useBoardStore.getState().fetchCloudProjects();
           const result = await importShared(request);
           if (result.status === 'ok') setPendingContentSeed({ request, seed: result.seed });
-          else showToast(t('sharedPage.goneTitle'));
+          else showError(t('sharedPage.goneTitle'));
         } catch (error) {
           logger.error('[sharedImport] failed', error);
-          showToast(t('contentImport.failed'));
+          showError(t('contentImport.failed'));
         }
       })();
       return;
     }
     const client = contentClient();
     if (!client) {
-      showToast(t('contentImport.failed'));
+      showError(t('contentImport.failed'));
       return;
     }
     const source = contentImportSource(request, readContentSiteReturn()?.name ?? null);
     track(EVENTS.CONTENT_OPEN_BOARD, { source: source.name.toLowerCase(), kind: request.kind });
-    showToast(t(request.kind === 'plan' ? 'contentImport.openingPlan' : 'contentImport.opening'));
+    showToast(t(request.kind === 'plan' ? 'contentImport.openingPlan' : 'contentImport.opening'), undefined, 'info');
     void (async () => {
       try {
         if (authIsAuthenticated) await useBoardStore.getState().fetchCloudProjects();
@@ -531,14 +569,14 @@ export function AppShell() {
             href: source.premiumHref,
           });
         } else {
-          showToast(t(request.kind === 'plan' ? 'contentImport.planNotFound' : 'contentImport.notFound'));
+          showError(t(request.kind === 'plan' ? 'contentImport.planNotFound' : 'contentImport.notFound'));
         }
       } catch (error) {
         logger.error('[contentImport] failed', error);
-        showToast(t('contentImport.failed'));
+        showError(t('contentImport.failed'));
       }
     })();
-  }, [authIsAuthenticated, authIsLoading, blockedImport, readyImport, showToast, t]);
+  }, [authIsAuthenticated, authIsLoading, blockedImport, readyImport, showToast, showError, t]);
   const startedContentSeed = useRef<ProjectImport | null>(null);
   useEffect(() => {
     if (!takeOnce(startedContentSeed, pendingContentSeed)) return;
@@ -605,7 +643,7 @@ export function AppShell() {
     const projectDocument = cloudProjectId === p.id ? document : p.document;
     return ({
     id: p.id,
-    name: p.name,
+    name: shownName(p.name, projectDocument),
     updatedAt: projectDocument.updatedAt ?? p.updated_at,
     thumbnailUrl: p.thumbnail_url ?? undefined,
     document: projectDocument,
@@ -626,7 +664,7 @@ export function AppShell() {
   const activeCloudProject = cloudProjects.find((project) => project.id === cloudProjectId);
   const activeProject: ProjectItem = {
     id: cloudProjectId ?? 'local-current-project',
-    name: document.name,
+    name: shownName(document.name, document),
     updatedAt: document.updatedAt,
     thumbnailUrl: activeCloudProject?.thumbnail_url ?? undefined,
     document,
@@ -710,10 +748,10 @@ export function AppShell() {
       await createOrganizationApi(name);
       showToast(t('appToast.clubCreated'));
     } catch {
-      showToast(t('organizationPanel.errors.createFailed'));
+      showError(t('organizationPanel.errors.createFailed'));
       throw new Error('Failed to create club');
     }
-  }, [showToast, t]);
+  }, [showToast, showError, t]);
 
   const folderItems = projectsController.folders.map(f => ({
     id: f.id,
@@ -738,6 +776,17 @@ export function AppShell() {
       || (Boolean(window.document.querySelector('.board-page'))
         && (useBoardStore.getState().selectedIds.length > 0 || useUIStore.getState().activeTool !== null)));
   }, []);
+
+  // A plan is shown whole in the editor, not on a page of its own. A phone lying down keeps the page.
+  useEffect(() => {
+    if (document.projectType !== 'session' || boardEditorOverride || !tallEnough) return;
+    const ui = useUIStore.getState();
+    if (ui.focusMode) ui.toggleFocusMode();
+    setBoardEditorOverride(true);
+    sessionStorage.setItem('tmc-on-pitch', '1');
+    ui.setBottomStrip('session');
+    ui.setPlanFull(true);
+  }, [document.projectType, boardEditorOverride, tallEnough]);
 
   // Escape closes the strip once nothing else wants the key: a selection, a menu,
   // a dialog or a text field come first.
@@ -798,7 +847,7 @@ export function AppShell() {
         coaching={{
           project: activeProject, projects: projectItems, update: projectsController.updateCurrentProjectMetadata,
           rename: projectsController.renameProject, saveStatus: projectSaveStatus,
-          createPlan: () => void handleStripCreate('session'),
+          createPlan: () => void handleStripCreate('session'), folders: folderItems,
         }}
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
@@ -815,12 +864,12 @@ export function AppShell() {
                   close();
                   // The list is newest first, so this is the latest plan of that day.
                   const plan = plans.find((item) => item.sessionPlanDetails!.date === day);
-                  if (plan) void handleStripSelect(plan.id);
+                  if (plan) void handleStripOpen(plan.id);
                   else void handleStripCreate('session', undefined, day);
                 }} />;
             }}
             onDescribeBoard={() => useUIStore.getState().setBottomStrip('exercise')}
-            projects={projectItems.map((item) => item.id === cloudProjectId ? { ...item, name: document.name } : item)}
+            projects={projectItems.map((item) => item.id === cloudProjectId ? { ...item, name: shownName(document.name, document) } : item)}
             folders={folderItems}
             currentProjectId={cloudProjectId}
             isAuthenticated={authIsAuthenticated}
@@ -828,6 +877,7 @@ export function AppShell() {
             onClose={() => setProjectsDrawerOpen(false)}
             onExpand={() => setLibraryExpanded(true)}
             onSelectProject={(id) => void handleStripSelect(id)}
+            onOpenProject={(id) => void handleStripOpen(id)}
             onOpenDetails={(id) => void handleOpenDetails(id)}
             onCreateProject={(type, sourceGraphicProjectId) => void handleStripCreate(type, sourceGraphicProjectId)}
             onRenameProject={(id, name) => void handleRenameProjectById(id, name)}
@@ -875,7 +925,7 @@ export function AppShell() {
               showToast(t('settings.lineupChangesSaved', { name: lineupEditSession.name }));
               openSettings('squad');
             } else {
-              showToast(t('settings.lineupNeedsPlayers'));
+              showToast(t('settings.lineupNeedsPlayers'), undefined, 'info');
             }
           },
           onCancel: () => {
@@ -890,7 +940,7 @@ export function AppShell() {
               isDirty: lineupEditSession.originalIsDirty,
             });
                         setLineupEditSession(null);
-            showToast(t('settings.lineupEditCancelled'));
+            showToast(t('settings.lineupEditCancelled'), undefined, 'info');
             openSettings('squad');
           },
         } : undefined}
@@ -929,13 +979,13 @@ export function AppShell() {
         }}
         onSignUp={signUp}
         onSignInWithGoogle={async () => {
-          showToast(t('appToast.googleLoginStarted'), 3500);
+          showToast(t('appToast.googleLoginStarted'), 3500, 'info');
           try {
             await signInWithGoogle();
             setAuthModalOpen(false);
             showToast(t('appToast.welcomeBack'));
           } catch (error) {
-            showToast(t('appToast.googleLoginFailed'), 3500);
+            showError(t('appToast.googleLoginFailed'));
             throw error;
           }
         }}

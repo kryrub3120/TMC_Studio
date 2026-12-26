@@ -24,6 +24,10 @@ import {
 import { type ProjectFolder, type User } from '../../lib/supabase';
 import type { ArrowType, ArrowDefaults, ZoneDefaults, TeamSettings, TeamSetting, PitchSettings, Team, PitchBoardPreset, SquadPlayer, ProjectType, LineupPreset, ExerciseDetails, SessionPlanDetails, CoachingProfile } from '@tmc/core';
 import { useUIStore } from '../../store/useUIStore';
+import { usePlaybackStore } from '../../store/usePlaybackStore';
+import { useEntitlements } from '../../hooks/useEntitlements';
+import { SharedLinks } from '../../components/SharedLinks';
+import { listSharedAnimations } from '../../lib/sharedAnimations';
 
 const ShowPreview = lazy(() => import('../../stage/ShowPreview'));
 
@@ -186,6 +190,7 @@ interface ModalOrchestratorProps {
 }
 
 export function ModalOrchestrator(props: ModalOrchestratorProps) {
+  const paidLinks = useEntitlements().can('export25D') === true;
   const animated = useBoardStore((s) => s.document.steps.length > 1);
   // Get confirm modal state from UI store
   const confirmModal = useUIStore((s) => s.confirmModal);
@@ -375,6 +380,13 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         onExportBoard={props.onExportBoard}
         onImportBoard={props.onImportBoard}
         onManualSave={props.onManualSave}
+        sharedLinks={{
+          count: async () => (await listSharedAnimations()).length,
+          panel: (
+            <SharedLinks paid={paidLinks} onUpgrade={props.onUpgradeFromSettings}
+              onShare={() => { props.onCloseSettingsModal(); useUIStore.getState().pause(); usePlaybackStore.getState().setShowOpen(true, false, 'share'); }} />
+          ),
+        }}
         organizationPanelProps={props.organizationPanelProps}
       />
       

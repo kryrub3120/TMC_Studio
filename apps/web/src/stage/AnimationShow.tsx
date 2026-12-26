@@ -5,21 +5,25 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { isDialogOpen, useTranslation, type Cycle, useLayer } from '@tmc/ui';
+import { CloseButton, isDialogOpen, useTranslation, type Cycle, useLayer } from '@tmc/ui';
 import { CaptionStylePicker } from '../app/board/CaptionStylePicker';
 import { ViewSwitch } from '../app/board/ViewSwitch';
 import { EVENTS, track, trackExport } from '../lib/analytics';
 import { useBoardStore } from '../store';
+import { useUIStore } from '../store/useUIStore';
 import { usePlaybackStore, type ShowStrip } from '../store/usePlaybackStore';
 import { logger } from '../lib/logger';
 import { useAuthStore } from '../store/useAuthStore';
 import { canShare, download, exportImage, exportVideo, FRAMES, shapeOf, videoFileName } from './exportVideo';
+import { PdfPages } from './PdfPages';
+import { asPicture } from './asPicture';
 import { clearShowIntent, saveShowIntent, type SaveFormat, type SaveScope, type ShowIntent, type ShowResume } from './showIntent';
-import { turnShow } from './buildShow';
+import { dressShow, turnShow, type FileLook } from './buildShow';
 import { hasNames, withoutNames } from './sharePost';
 import { AccountPanel, ExportPanel, ProPanel, ShowSheet, StepNumbers, type Orientation, type Tile } from './ShowSheet';
 import { SharePanel, type Post, type PostLink } from './SharePanel';
-import { findSharedAnimation, revokeSharedAnimation, shareAnimation, sharedShow, shareUrl } from '../lib/sharedAnimations';
+import { SharedLinks } from '../components/SharedLinks';
+import { findSharedAnimation, listSharedAnimations, revokeSharedAnimation, shareAnimation, sharedShow, shareUrl } from '../lib/sharedAnimations';
 import { ShowRenderer, type Show } from './ShowRenderer';
 import { StageSource, type StageAssets } from './StageSource';
 import { stepAt, stepRange } from './timeline';
@@ -44,14 +48,22 @@ async function loadFonts(show: Show): Promise<void> {
 }
 
 /** The strip under the animation. `activating` waits for the payment to reach the account. */
-type Sheet = 'none' | 'export' | 'share' | 'pro' | 'account' | 'activating';
+type Sheet = 'none' | 'export' | 'share' | 'links' | 'pro' | 'account' | 'activating';
 
-const FILM_FORMATS: readonly SaveFormat[] = ['film25', 'film2d', 'gif', 'pdf'];
-/** One step or each of them: a picture, or a short film of the move to it. */
-const STEP_FORMATS: readonly SaveFormat[] = ['image', 'film25', 'film2d', 'gif'];
+/** Always the same tiles in the same order; a board with one step has nothing to film. */
+const FORMATS: readonly SaveFormat[] = ['image', 'pdf', 'film2d', 'film25', 'gif', 'jpg'];
+const ONE_STEP_FORMATS: readonly SaveFormat[] = ['image', 'pdf', 'jpg'];
+/** Files that stand still: one step or all of them, never the whole film. */
+const isStillFormat = (what: SaveFormat) => what === 'image' || what === 'pdf' || what === 'jpg' || what === 'svg';
+/** "Whole film" of a picture means every step of it. */
+const scopeFor = (what: SaveFormat, scope: SaveScope): SaveScope => (isStillFormat(what) && scope === 'film' ? 'steps' : scope);
 const SHAPE_LABEL = { wide: '16:9', square: '1:1', tall: '9:16' } as const;
-/** A picture of one step: there is nothing to film. */
-const STILL_FORMATS: readonly SaveFormat[] = ['image', 'pdf'];
+
+/** Which steps the PDF gets, and how it is painted. */
+export interface PdfChoice {
+  steps: number[];
+  look: FileLook;
+}
 
 interface AnimationShowProps {
   show: Show;
@@ -65,7 +77,7 @@ interface AnimationShowProps {
   canSave: boolean;
   canSave25D: boolean;
   canSavePdf: boolean;
-  onSavePdf: () => Promise<void> | void;
+  onSavePdf: (choice: PdfChoice) => Promise<void> | void;
   onComparePlans: (cycle: Cycle) => void;
   /** The step the show was opened at, for coming back to it. */
   step: number;
@@ -108,16 +120,24 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   /** The pitch in the file, when the coach wants it other than on the board. */
   const [turned, setTurned] = useState<Orientation | undefined>(resume?.orientation);
   const boardPitch: Orientation = show.pitchSettings.orientation === 'portrait' ? 'portrait' : 'landscape';
-  /** The PDF prints the board as it is. */
-  const turnedTo = sheet === 'none' || (action === 'save' && format === 'pdf') ? undefined : turned;
-  const fileShow = useMemo(() => (turnedTo ? turnShow(show, turnedTo) : show), [show, turnedTo]);
+  /** The PDF prints the board, which cannot be turned here. */
+  const pdfChosen = action === 'save' && format === 'pdf';
+  const turnedTo = sheet === 'none' || pdfChosen ? undefined : turned;
+  /** A file looks like the board unless the coach chooses otherwise. */
+  const boardLook: FileLook = useUIStore((s) => (s.isPrintMode ? 'print' : 'color'));
+  const [chosenLook, setChosenLook] = useState<FileLook | undefined>(resume?.look);
+  /** A PDF starts "for print"; the other files keep their own choice. */
+  const [pdfLook, setPdfLook] = useState<FileLook>(resume?.format === 'pdf' && resume.look ? resume.look : 'print');
+  const look = sheet === 'none' ? boardLook : pdfChosen ? pdfLook : chosenLook ?? boardLook;
+  const fileShow = useMemo(() => dressShow(turnedTo ? turnShow(show, turnedTo) : show, look), [show, turnedTo, look]);
   /** Files, and the preview of them, take the shape of the pitch. */
   const shape = shapeOf(fileShow.pitchConfig);
   const ratioOfFile = `${FRAMES[shape].width} / ${FRAMES[shape].height}`;
   const [cycle, setCycle] = useState<Cycle>(resume?.cycle ?? 'monthly');
   const needs = useCallback((what: SaveFormat): Tile['needs'] => {
     // A picture from above is free; in 2.5D it is like the film.
-    if ((what === 'image' && flat) || ((what === 'image' || what === 'film25') && canSave25D) || (what === 'pdf' && canSavePdf)) return 'none';
+    // JPG and SVG are always seen from above.
+    if (what === 'jpg' || what === 'svg' || (what === 'image' && flat) || ((what === 'image' || what === 'film25') && canSave25D) || (what === 'pdf' && canSavePdf)) return 'none';
     if ((what === 'film2d' || what === 'gif') && canSave) return 'none';
     // Signed in but still without it: only Pro is missing.
     return canSave ? 'pro' : 'account';
@@ -129,6 +149,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   /** The live link of this board; `fresh` while it shows what the preview shows. */
   const [link, setLink] = useState<{ id: string; fresh: boolean } | null>(null);
   const [linkState, setLinkState] = useState<PostLink['state']>('idle');
+  const [linkCount, setLinkCount] = useState<number>();
   /** A drill from our library has no public page, or paid content would get out for free. */
   const [fromLibrary] = useState(() => !!useBoardStore.getState().document.exerciseDetails?.sourceDrillCode);
   const named = useMemo(() => hasNames(show), [show]);
@@ -162,13 +183,18 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   }, [flat, closeUp, shape]);
 
   // iPadOS can leave the page shorter than the screen after typing: the grass goes on below it.
-  const grass = show.pitchSettings.primaryColor;
+  const grass = fileShow.pitchSettings.primaryColor;
   useEffect(() => {
     const { style } = document.documentElement;
     style.setProperty('--under-page', `color-mix(in srgb, ${grass} 93%, #061418)`);
     return () => { style.removeProperty('--under-page'); };
   }, [grass]);
 
+  /** What the preview shows: the board's own show, or as the file will be. */
+  const toDraw = hideNames ? nameless : fileShow;
+  const latestShow = useRef(toDraw);
+  latestShow.current = toDraw;
+  const drawn = useRef(show);
   const latestPaint = useRef(paint);
   latestPaint.current = paint;
   useEffect(() => {
@@ -179,7 +205,8 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       await nextFrame();
       await nextFrame();
       if (!alive || !assets.current) return;
-      renderer.current = new ShowRenderer(show, assets.current);
+      drawn.current = latestShow.current;
+      renderer.current = new ShowRenderer(drawn.current, assets.current);
       if (still !== undefined) clock.current = renderer.current.timeline.restAt(still);
       else if (single) clock.current = renderer.current.timeline.restAt(0);
       setState(still === undefined && !single ? 'playing' : 'paused');
@@ -213,7 +240,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       const { timeline } = renderer.current!;
       const { duration } = timeline;
       // Saving one step as a film: only that move plays, again and again.
-      const only = sheet === 'export' && !single && scope === 'step' && format !== 'image' ? stepRange(timeline, scene) : null;
+      const only = sheet === 'export' && !single && scope === 'step' && !isStillFormat(format) ? stepRange(timeline, scene) : null;
       if (only) {
         if (clock.current < only.from || clock.current >= only.to) clock.current = only.from;
       } else if (clock.current >= duration) {
@@ -232,9 +259,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     return () => cancelAnimationFrame(frame);
   }, [state, loop, paint, speed, show, sheet, single, scope, scene, format]);
 
-  // The preview is drawn again with or without the names, or on the turned pitch; the clock goes on.
-  const toDraw = hideNames ? nameless : fileShow;
-  const drawn = useRef(show);
+  // The preview is drawn again with or without the names, turned or repainted; the clock goes on.
   useEffect(() => {
     if (state === 'loading' || !assets.current || drawn.current === toDraw) return;
     let alive = true;
@@ -322,19 +347,18 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       const source = assets.current;
       const createRenderer = () => framed(source);
       const { timeline } = renderer.current;
-      const parts = single || scope === 'film' ? [null] : scope === 'step' ? [scene] : show.steps.map((_, i) => i);
+      const of = scopeFor(what, scope);
+      const still = isStillFormat(what);
+      const parts = single || of === 'film' ? [null] : of === 'step' ? [scene] : show.steps.map((_, i) => i);
       const files: File[] = [];
       for (const [i, part] of parts.entries()) {
         const title = part === null ? name : `${name} - ${t('bottomSteps.defaultName', { number: String(part + 1).padStart(2, '0') })}`;
         const onProgress = (share: number) => setSaving({ step: 'busy', percent: Math.floor(((i + share) / parts.length) * 100) });
-        const { blob, extension } = what === 'image'
-          ? {
-            blob: await exportImage({
-              createRenderer, shape, flat: above,
-              ms: part === null ? clock.current : timeline.restAt(part),
-            }),
-            extension: 'png' as const,
-          }
+        const { blob, extension } = still
+          ? await asPicture(what, await exportImage({
+            createRenderer, shape, flat: above,
+            ms: part === null ? clock.current : timeline.restAt(part),
+          }))
           : await exportVideo({
             createRenderer, shape, flat: what !== 'film25', gif: what === 'gif', signal: abort.signal, onProgress,
             range: part === null ? undefined : stepRange(timeline, part),
@@ -344,11 +368,11 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
         onProgress(1);
       }
       const extension = files[0].name.slice(files[0].name.lastIndexOf('.') + 1);
-      trackExport(extension === 'png' ? 'png' : extension === 'gif' ? 'gif' : 'video');
+      trackExport(extension === 'png' || extension === 'jpg' || extension === 'svg' || extension === 'gif' ? extension : 'video');
       if (!canShare(...files)) {
         await downloadAll(files);
         setSaving({ step: 'downloaded' });
-      } else if (what === 'image' && files.length === 1) {
+      } else if (still && files.length === 1) {
         await share(files);
         setSaving({ step: 'downloaded' });
       } else {
@@ -364,7 +388,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   const run = (what: SaveFormat, above = flat || !canSave25D) => {
     if (state === 'playing') setState('paused');
-    if (what === 'pdf') void onSavePdf();
+    if (what === 'pdf') {
+      const steps = single ? [0] : scopeFor('pdf', scope) === 'step' ? [scene] : show.steps.map((_, i) => i);
+      void onSavePdf({ steps, look: pdfLook });
+    }
     else void record(what, above);
   };
 
@@ -449,6 +476,12 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       .catch((error) => logger.error('Share link lookup error:', error));
     return () => { alive = false; };
   }, [sheet, canSave]);
+  useEffect(() => {
+    if (sheet !== 'share' || !canSave) return;
+    let alive = true;
+    void listSharedAnimations().then((all) => { if (alive) setLinkCount(all.length); }).catch((error) => logger.error('Share list error:', error));
+    return () => { alive = false; };
+  }, [sheet, canSave, link?.id]);
 
   /** The file for the post. Sharing it or opening X takes another tap. */
   const prepare = async (above: boolean) => {
@@ -497,7 +530,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   /** Keeps what is being saved, for the page that comes back from signing in or paying. */
   const keepIntent = (via: ShowIntent['via']) => saveShowIntent({
-    doc: useBoardStore.getState().document.createdAt, step, scope, scene, flat, cycle, via, action, text, names, orientation: turned,
+    doc: useBoardStore.getState().document.createdAt, step, scope, scene, flat, cycle, via, action, text, names, orientation: turned, look: action === 'save' && format === 'pdf' ? pdfLook : chosenLook,
     format: action === 'save' ? format : single ? 'image' : flat ? 'film2d' : 'film25',
   });
 
@@ -513,11 +546,11 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     setFlat(what === 'film25' ? false : what === 'image' ? flat || !canSave25D : true);
     if (single) return;
     // Choosing a film shows it moving; a picture stands still at its step.
-    if (what === 'image') {
+    if (isStillFormat(what)) {
       if (renderer.current) clock.current = renderer.current.timeline.restAt(at);
       setState('paused');
       latestPaint.current();
-    } else if (what !== 'pdf') {
+    } else {
       if (of === 'step' && renderer.current) clock.current = stepRange(renderer.current.timeline, at).from;
       setState('playing');
     }
@@ -525,9 +558,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   const chooseScope = (next: SaveScope) => {
     setScope(next);
-    const offered = next === 'film' ? FILM_FORMATS : STEP_FORMATS;
-    const what = offered.includes(format) ? format : next === 'film' ? (flat || !canSave25D ? 'film2d' : 'film25') : 'image';
-    choose(what, next);
+    choose(format, next);
   };
 
   const pickScene = (index: number) => {
@@ -537,8 +568,11 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   const openShare = () => {
     resetResult();
-    // Coming from "what to save" keeps the pitch as chosen there.
-    if (sheet === 'none') setTurned(undefined);
+    // Coming from "what to save" keeps the pitch and the look as chosen there.
+    if (sheet === 'none') {
+      setTurned(undefined);
+      setChosenLook(undefined);
+    }
     setAction('share');
     setCloseUp(false);
     // Sharing from above is free; 2.5D is where Pro starts.
@@ -550,6 +584,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const openSheet = () => {
     resetResult();
     setTurned(undefined);
+    setChosenLook(undefined);
     setAction('save');
     const at = current;
     setScene(at);
@@ -559,7 +594,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     setSheet('export');
   };
 
+  /** Opened straight from the board, so back from the window leads there. */
+  const fromBoard = useRef(!resume && opensWith !== null);
   const closeSheet = () => {
+    if (fromBoard.current) return close();
     work.current?.abort();
     resetResult();
     clearShowIntent();
@@ -637,7 +675,8 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
         return;
       }
       if (event.key === 'Escape') {
-        if (sheet === 'none') close();
+        if (sheet === 'links') setSheet('share');
+        else if (sheet === 'none') close();
         else closeSheet();
       }
       // Typing: arrows and space belong to the field.
@@ -686,7 +725,9 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   /** Posting has a panel of its own, with the account and Pro inside it. */
   const sharing = sheet !== 'none' && (sheet === 'share' || action === 'share');
 
-  useLayer(sharing && sheet !== 'share', () => { resetResult(); setSheet('share'); });
+  // The list of links changes nothing about the file, so a prepared one stays.
+  const backToShare = () => { if (sheet !== 'links') resetResult(); setSheet('share'); };
+  useLayer(sharing && sheet !== 'share', backToShare);
 
   // Moving the canvas into the file's frame and back changes what is drawn.
   const framing = sheet !== 'none';
@@ -696,14 +737,15 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   /** Pixels of the file for one drawing unit (see exportVideo). */
   const pixels = format === 'gif' && action === 'save' ? 0.75 : 1.5;
   const saveLabel = saving.step === 'busy' ? t('show.saving', { percent: saving.percent })
-    : saving.step === 'ready' ? t(format === 'image' ? 'sharePost.button' : 'show.share')
+    : saving.step === 'ready' ? t(isStillFormat(format) ? 'sharePost.button' : 'show.share')
     : saving.step === 'downloaded' ? `${t('show.downloaded')} ✓`
     : need === 'account' ? t('showSheet.nextAccount')
     : need === 'pro' ? t('showSheet.nextPro')
-    : single || scope === 'film' ? t(`showSheet.save.${format}`)
-    : t(scope === 'step' ? 'showSheet.saveStep' : 'showSheet.saveSteps', { number: scene + 1 });
-  const failed = saving.step === 'failed' ? t(format === 'image' ? 'show.pictureFailed' : 'show.failed') : null;
-  const offered = single ? STILL_FORMATS : scope === 'film' ? FILM_FORMATS : STEP_FORMATS;
+    : format === 'pdf' && !single ? (scopeFor(format, scope) === 'step' ? t('showSheet.savePdfStep', { number: scene + 1 }) : t('showSheet.savePdfPages', { count: show.steps.length }))
+    : single || scope === 'film' && !isStillFormat(format) ? t(`showSheet.save.${format}`)
+    : t(scopeFor(format, scope) === 'step' ? 'showSheet.saveStep' : 'showSheet.saveSteps', { number: scene + 1 });
+  const failed = saving.step === 'failed' ? t(isStillFormat(format) ? 'show.pictureFailed' : 'show.failed') : null;
+  const offered = single ? ONE_STEP_FORMATS : FORMATS;
   /** Where on the seek bar each step stands. */
   const marks = state === 'loading' || single || !renderer.current ? []
     : show.steps.map((_, i) => renderer.current!.timeline.restAt(i) / renderer.current!.timeline.duration);
@@ -728,6 +770,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
           }}
           onCompare={() => { keepIntent('checkout'); onComparePlans(cycle); }} />
       )}
+      {sheet === 'links' && (
+        <SharedLinks paid={canSave25D} onUpgrade={() => onComparePlans(cycle)} onShare={() => setSheet('share')}
+          onRevoked={(id) => { if (link?.id === id) { setLink(null); setAddLink(false); setLinkState('idle'); } }} />
+      )}
       {sheet === 'account' && (
         <AccountPanel share={action === 'share'} forPayment={action === 'share' ? !flat : format === 'film25' || format === 'pdf' || (format === 'image' && !flat)} onBeforeSignIn={() => keepIntent('login')} />
       )}
@@ -750,6 +796,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       data-touch-layer="" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
       <div className="tmc-show-stage">
         <canvas ref={canvas} data-testid="show-canvas" onClick={toggle} />
+        {sheet === 'export' && pdfChosen && state !== 'loading' && (
+          <PdfPages name={name} steps={show.steps} chosen={single || scopeFor('pdf', scope) === 'steps' ? undefined : scene}
+            source={toDraw} shape={shape} draw={framed} assets={assets} />
+        )}
         {sheet !== 'none' && !(action === 'save' && format === 'pdf') && (
           <div className="tmc-file-size" data-testid="show-file-size">
             {!single && (
@@ -793,11 +843,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
           <button type="button" data-testid="show-save" onClick={openSheet} disabled={state === 'loading'}>
             {t(single ? 'showSheet.savePicture' : 'showSheet.saveFilm')}
           </button>
-          <button type="button" data-testid="show-close" aria-label={t('show.close')} onClick={close}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-              <path d="M5 5l14 14M19 5L5 19" />
-            </svg>
-          </button>
+          <CloseButton corner back={t('common.board')} data-testid="show-close" onClick={close} />
         </div>
       </div>
       {!single && (
@@ -818,30 +864,33 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
         <div className="tmc-show-style"><CaptionStylePicker compact /></div>
       )}
       {sharing && (
-        <SharePanel name={sheet} gate={sheet === 'share' ? undefined : gate} onBack={() => { resetResult(); setSheet('share'); }} onClose={closeSheet}
+        <SharePanel name={sheet} gate={sheet === 'share' ? undefined : gate} onBack={backToShare} backLabel={sheet === 'links' ? `← ${t('sharePost.button')}` : undefined} onClose={closeSheet} backName={t(fromBoard.current ? 'common.board' : 'common.show')}
           text={text} onText={setText} flat={flat} single={single} post={post} account={canSave} pro={canSave25D}
           onFlat={(above) => { resetResult(); if (above !== flat) outdateLink(); setFlat(above); if (!single) setState('playing'); }}
           names={named ? names : undefined} onNames={(shown) => { resetResult(); outdateLink(); setNames(shown); }}
+          look={look} onLook={(value) => { resetResult(); if (value !== look) outdateLink(); setChosenLook(value); if (!single) setState('playing'); }}
           pitch={turned ?? boardPitch} onPitch={(value) => { resetResult(); if (value !== (turned ?? boardPitch)) outdateLink(); setTurned(value); if (!single) setState('playing'); }}
           link={fromLibrary ? undefined : {
             on: addLink, onToggle: setAddLink, url: linkUrl, live: !!link, state: linkState,
             onCopy: () => void copyLink(), onRevoke: () => void revokeLink(),
+            onAll: canSave ? () => setSheet('links') : undefined, count: linkCount,
           }}
           onPrepare={doPrepare} onApps={shareToApps} />
       )}
       {sheet === 'export' && !sharing && (
         <ExportPanel tiles={offered.map((what) => ({ format: what, needs: needs(what) }))}
           scenes={single ? undefined : {
-            scope, onScope: chooseScope, count: show.steps.length, current: scene, onPick: pickScene,
+            scope: scopeFor(format, scope), stills: isStillFormat(format), onScope: chooseScope, count: show.steps.length, current: scene, onPick: pickScene,
             flat, onFlat: (above) => { resetResult(); setFlat(above); },
           }}
           chosen={format} onChoose={(what) => choose(what)} shape={shape}
+          look={{ value: look, onChange: (value) => { resetResult(); (format === 'pdf' ? setPdfLook : setChosenLook)(value); } }}
           pitch={format === 'pdf' ? undefined : { value: turned ?? boardPitch, onChange: (value) => { resetResult(); setTurned(value); } }}
-          label={saveLabel} busy={saving.step === 'busy'} onSave={doSave} failed={failed} onClose={closeSheet}
+          label={saveLabel} busy={saving.step === 'busy'} onSave={doSave} failed={failed} onClose={closeSheet} backName={t(fromBoard.current ? 'common.board' : 'common.show')}
           onShare={saving.step === 'downloaded' || saving.step === 'ready' ? openShare : undefined} />
       )}
       {sheet !== 'none' && sheet !== 'export' && !sharing && (
-        <ShowSheet name={sheet} label={t(sheet === 'pro' ? 'showSheet.proTitle' : sheet === 'account' ? 'showSheet.accountTitle' : 'showSheet.title')} onClose={closeSheet}>
+        <ShowSheet name={sheet} label={t(sheet === 'pro' ? 'showSheet.proTitle' : sheet === 'account' ? 'showSheet.accountTitle' : 'showSheet.title')} onClose={closeSheet} backName={t(fromBoard.current ? 'common.board' : 'common.show')}>
           {gate}
         </ShowSheet>
       )}

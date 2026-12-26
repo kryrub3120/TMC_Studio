@@ -139,11 +139,13 @@ export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProj
         )}
         {QUICK_ANIMATION_ENABLED && (
           <button type="button" className="h-11 min-w-11 rounded-full px-3 active:bg-white/20 max-sm:hidden" data-testid="focus-picture"
-            aria-label={t('show.picture')} data-tip={t('show.picture')} onClick={savePicture}>
+            aria-label={t('topSave.full')} data-tip={t('topSave.full')} onClick={savePicture}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
               strokeLinejoin="round" aria-hidden="true" className="inline">
               <path d="M3 7h4l2-3h6l2 3h4v13H3z" /><circle cx="12" cy="13" r="4" />
             </svg>
+            <span className="coach-picture-short ml-2 hidden text-sm font-semibold md:inline">{t('topSave.short')}</span>
+            <span className="coach-picture-full ml-2 hidden text-sm font-semibold">{t('topSave.full')}</span>
           </button>
         )}
         {onShare && (
@@ -202,7 +204,7 @@ export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProj
               <span className="text-muted">{t('motionBar.nameStep')}</span>
               <strong className="truncate">{isDefaultStepName(steps[index]?.name) ? '+' : steps[index].name}</strong>
             </button>
-            <button type="button" data-testid="motion-picture" onClick={savePicture}>{t('show.picture')}</button>
+            <button type="button" data-testid="motion-picture" onClick={savePicture}>{t('topSave.full')}</button>
             {onShare && <button type="button" data-testid="motion-share" onClick={share}>{t('sharePost.button')}</button>}
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={() => { board.duplicateStep(index); close(); }}>{t('bottomSteps.duplicate')}</button>

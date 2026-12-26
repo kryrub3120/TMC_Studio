@@ -3,7 +3,7 @@
  * Provides quick CTAs to get started
  */
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useTranslation } from './i18n.js';
 
 export interface EmptyStateOverlayProps {
@@ -12,51 +12,7 @@ export interface EmptyStateOverlayProps {
   onAddBall: () => void;
   onAddArrow: () => void;
   onOpenPalette: () => void;
-  /** Show celebration confetti effect (first element added) */
-  showCelebration?: boolean;
 }
-
-/** Confetti particles for first element celebration */
-const CelebrationConfetti: React.FC<{ isVisible: boolean }> = ({ isVisible }) => {
-  const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; color: string; delay: number }>>([]);
-
-  useEffect(() => {
-    if (isVisible) {
-      const colors = ['#2EE6A6', '#e63946', '#457b9d', '#ffd60a', '#f97316'];
-      const newParticles = Array.from({ length: 20 }, (_, i) => ({
-        id: i,
-        x: 30 + Math.random() * 40,
-        y: 30 + Math.random() * 20,
-        color: colors[i % colors.length],
-        delay: Math.random() * 0.3,
-      }));
-      setParticles(newParticles);
-      const timer = setTimeout(() => setParticles([]), 2000);
-      return () => clearTimeout(timer);
-    }
-    setParticles([]);
-  }, [isVisible]);
-
-  if (!isVisible || particles.length === 0) return null;
-
-  return (
-    <div className="absolute inset-0 pointer-events-none z-50 overflow-hidden">
-      {particles.map((p) => (
-        <div
-          key={p.id}
-          className="absolute w-2 h-2 rounded-full animate-fade-in"
-          style={{
-            left: `${p.x}%`,
-            top: `${p.y}%`,
-            backgroundColor: p.color,
-            animationDelay: `${p.delay}s`,
-            animation: `confettiDrop 1.5s ease-out ${p.delay}s forwards`,
-          }}
-        />
-      ))}
-    </div>
-  );
-};
 
 /**
  * Empty state card with quick actions
@@ -68,18 +24,13 @@ export const EmptyStateOverlay: React.FC<EmptyStateOverlayProps> = ({
   onAddBall,
   onAddArrow,
   onOpenPalette,
-  showCelebration,
 }) => {
   const { t } = useTranslation();
 
-  if (!isVisible && !showCelebration) return null;
+  if (!isVisible) return null;
 
   return (
     <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-      {/* Celebration confetti on first element */}
-      <CelebrationConfetti isVisible={!!showCelebration && !isVisible} />
-
-      {isVisible && (
       <div className="bg-surface/90 backdrop-blur-sm border border-border/50 rounded-2xl shadow-2xl p-8 max-w-md pointer-events-auto animate-slide-up">
         {/* Title */}
         <div className="text-center mb-6">
@@ -167,7 +118,6 @@ export const EmptyStateOverlay: React.FC<EmptyStateOverlayProps> = ({
           </button>
         </div>
         </div>
-      )}
     </div>
   );
 };

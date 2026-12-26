@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(17);
+SELECT plan(19);
 INSERT INTO auth.users (id,email,aud,role) VALUES
  ('5a000000-0000-0000-0000-000000000001','free@share.test','authenticated','authenticated'),
  ('5a000000-0000-0000-0000-000000000002','other@share.test','authenticated','authenticated');
@@ -46,5 +46,17 @@ SELECT is(public.admin_revoke_shared_animation((SELECT id FROM reported), 'repor
 SELECT is(public.get_shared_animation((SELECT id FROM reported)), null, 'gone for everyone');
 RESET ROLE;
 SELECT is((SELECT count(*)::int FROM public.admin_audit_log WHERE action = 'shared_link_removed'), 1, 'it is in the change log');
+
+-- Deleting the project, or the account, takes the link with it.
+INSERT INTO public.projects (id, user_id, name) VALUES ('5b000000-0000-0000-0000-000000000001','5a000000-0000-0000-0000-000000000001','Rondo');
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claims = '{"role":"authenticated","sub":"5a000000-0000-0000-0000-000000000001"}';
+CREATE TEMP TABLE saved AS SELECT public.share_animation('5b000000-0000-0000-0000-000000000001', '5b000000-0000-0000-0000-000000000001', 'Rondo', 'flat', '{}', null) AS id;
+GRANT SELECT ON saved TO anon, authenticated;
+RESET ROLE;
+DELETE FROM public.projects WHERE id = '5b000000-0000-0000-0000-000000000001';
+SELECT is(public.get_shared_animation((SELECT id FROM saved)), null, 'gone with the project');
+DELETE FROM auth.users WHERE id = '5a000000-0000-0000-0000-000000000001';
+SELECT is((SELECT count(*)::int FROM public.shared_animations WHERE user_id = '5a000000-0000-0000-0000-000000000001'), 0, 'gone with the account');
 SELECT * FROM finish();
 ROLLBACK;

@@ -8,7 +8,7 @@
 
 import { isLightPitch } from '@tmc/core';
 import type Konva from 'konva';
-import { drawMark } from '../stage/drawMark';
+import { drawMark, markSize, markWidth } from '../stage/drawMark';
 import type { GifTimelineFrame } from './gifTimeline';
 import { drawBoardPage, pageOrientation, type BoardPage } from './boardPdf';
 import { loadPdfFonts, markImage, registerFonts, type CardImage } from './pdfPage';
@@ -43,20 +43,62 @@ export function boardCanvas(stage: Konva.Stage, board: BoardSize, pixelRatio: nu
   });
 }
 
-/** The board as a PNG data URL with the TMC Studio mark, which every plan has. */
-export function markedBoard(stage: Konva.Stage, board: BoardSize, pixelRatio: number, pitchColor: string): string {
-  const canvas = boardCanvas(stage, board, pixelRatio);
+/** Takes the colour out of a picture, for a black and white page. */
+export function toGrey(canvas: HTMLCanvasElement): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const { data } = image;
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] = data[i + 1] = data[i + 2] = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+  }
+  ctx.putImageData(image, 0, 0);
+}
+
+/** Where the board file grows a strip under the pitch, and where the mark stands in it. */
+export function markStrip(
+  grass: { x: number; y: number; width: number; height: number },
+  file: { width: number; height: number },
+) {
+  const size = markSize(file.width, file.height);
+  // Goals of an upright pitch hang below it, so the strip starts under them.
+  const upright = grass.height > grass.width;
+  const top = upright ? file.height : grass.y + grass.height;
+  const strip = Math.max(file.height - top, size * 2.2);
+  return { size, upright, height: Math.round(top + strip), middle: top + strip / 2 };
+}
+
+/**
+ * The board as a canvas for a file: on the colour of its pitch up to the edges, with
+ * the TMC Studio mark, which every plan has, under the pitch and off its lines.
+ */
+export function markedCanvas(stage: Konva.Stage, board: BoardSize, pixelRatio: number, pitchColor: string): HTMLCanvasElement {
+  const picture = boardCanvas(stage, board, pixelRatio);
+  const background = stage.findOne('.pitch-background');
+  const rect = background?.getClientRect({ relativeTo: background.getLayer() ?? undefined })
+    ?? { x: 0, y: 0, ...board };
+  const grass = {
+    x: rect.x * pixelRatio, y: rect.y * pixelRatio,
+    width: rect.width * pixelRatio, height: rect.height * pixelRatio,
+  };
+  const strip = markStrip(grass, picture);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = picture.width;
+  canvas.height = strip.height;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Failed to get canvas context');
-  // Konva leaves its own scale on the context.
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  // On the grass: the space around it is transparent in a PNG.
-  const background = stage.findOne('.pitch-background');
-  const grass = background?.getClientRect({ relativeTo: background.getLayer() ?? undefined })
-    ?? { x: 0, y: 0, ...board };
-  ctx.translate(grass.x * pixelRatio, grass.y * pixelRatio);
-  drawMark(ctx, grass.width * pixelRatio, grass.height * pixelRatio, isLightPitch(pitchColor));
-  return canvas.toDataURL();
+  ctx.fillStyle = pitchColor;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(picture, 0, 0);
+  // Left under an upright pitch, right under a lying one.
+  const x = strip.upright ? grass.x : grass.x + grass.width - markWidth(ctx, strip.size);
+  drawMark(ctx, picture.width, picture.height, isLightPitch(pitchColor), { x: Math.max(0, x), y: strip.middle });
+  return canvas;
+}
+
+export function markedBoard(stage: Konva.Stage, board: BoardSize, pixelRatio: number, pitchColor: string): string {
+  return markedCanvas(stage, board, pixelRatio, pitchColor).toDataURL();
 }
 
 /**
@@ -224,15 +266,17 @@ export interface PdfOptions extends ExportOptions {
 export async function exportPDF(
   captureFrame: () => Promise<string>,
   goToStep: (index: number) => void,
-  totalSteps: number,
+  /** How many steps from the first, or which ones. */
+  steps: number | readonly number[],
   options: PdfOptions,
   onProgress?: (percent: number) => void
 ): Promise<void> {
   const background = options.background ?? '#ffffff';
   const pages: BoardPage[] = [];
 
+  const wanted = typeof steps === 'number' ? Array.from({ length: steps }, (_, i) => i) : steps;
   // Capture all frames
-  for (let i = 0; i < totalSteps; i++) {
+  for (const [done, i] of wanted.entries()) {
     goToStep(i);
     await new Promise((r) => setTimeout(r, 100));
 
@@ -240,7 +284,7 @@ export async function exportPDF(
       picture: await pagePicture(await captureFrame(), background),
       ...(options.describeStep?.(i) ?? { counter: '', caption: '' }),
     });
-    onProgress?.((i + 1) / totalSteps * 100);
+    onProgress?.((done + 1) / wanted.length * 100);
   }
 
   if (pages.length === 0) return;

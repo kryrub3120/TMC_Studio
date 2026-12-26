@@ -29,11 +29,11 @@ test('Option keys of a Mac add what the list of shortcuts says', async ({ page }
   await expect(viewport).toHaveAttribute('data-element-count', String(before + 1));
 });
 
-test('Escape closes the export menu', async ({ page }) => {
-  await page.locator('[data-tour="export"]').click();
-  await expect(page.locator('[data-tour="export-menu"]')).toBeVisible();
+test('Escape closes the save window', async ({ page }) => {
+  await page.getByTestId('topbar-save-image').click();
+  await expect(page.getByTestId('show-sheet')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.locator('[data-tour="export-menu"]')).toBeHidden();
+  await expect(page.getByTestId('show-sheet')).toBeHidden();
 });
 
 test('the toolbar of a text follows the board when a panel opens', async ({ page }) => {
@@ -86,9 +86,8 @@ test('nothing in the top bar of Focus covers anything else', async ({ page }) =>
 });
 
 test('what "Save PDF" says is seen above the presentation', async ({ page }) => {
-  await page.locator('[data-tour="export"]').click();
-  await page.locator('[data-tour="export-menu"] button').first().click();
-  await page.getByRole('button', { name: /PDF/ }).first().click();
+  await page.getByTestId('topbar-save-image').click();
+  await page.getByTestId('show-format-pdf').click();
   await page.getByRole('button', { name: 'Zapisz PDF' }).click();
   const toast = page.getByText(/PDF wyeksportowany|Tworzę PDF/);
   await expect(toast).toBeVisible();
@@ -106,8 +105,7 @@ test('what "Save PDF" says is seen above the presentation', async ({ page }) => 
 });
 
 test('Ctrl+P in the presentation saves a PDF instead of printing its buttons', async ({ page }) => {
-  await page.locator('[data-tour="export"]').click();
-  await page.locator('[data-tour="export-menu"] button').first().click();
+  await page.getByTestId('topbar-save-image').click();
   await expect(page.getByTestId('show')).toBeVisible();
   await page.keyboard.press('Control+p');
   await expect(page.getByText(/PDF wyeksportowany|Tworzę PDF/)).toBeVisible();
