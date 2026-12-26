@@ -1082,7 +1082,11 @@ export class ShowRenderer {
     const { align: chosen, color: accent = DEFAULT_ACCENT } = this.captionStyle ?? {};
     const wide = this.isWide();
     const align = band?.align ?? chosen ?? 'center';
-    const room = band?.maxWidth ?? (wide ? width * 0.56 : width - 32);
+    // Beside each other on a wide screen: a plate in the middle must end before the mark.
+    const beside = wide && align === 'center' && this.show.mark;
+    const room = band?.maxWidth ?? (wide
+      ? Math.min(width * 0.56, beside ? width - 2 * (markWidth(ctx, markSize(width, height)) + markSize(width, height) * 1.6) : width)
+      : width - 32);
     const printed = isLightPitch(this.show.pitchSettings.primaryColor);
     const words = title.toLocaleUpperCase();
     const short = Math.min(width, height);
