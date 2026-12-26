@@ -432,6 +432,17 @@ export const es: Dictionary = {
     language: 'Idioma',
     settings: 'Ajustes',
   },
+  exit: {
+    titleRondopedia: '¿Volver a Rondopedia?',
+    titleThrowinpedia: '¿Volver a Throwinpedia?',
+    titleDefensopedia: '¿Volver a Defensopedia?',
+    titleApp: '¿Salir de TMC Studio?',
+    saved: 'El proyecto está guardado.',
+    saving: 'El último cambio aún se está guardando.',
+    local: 'La pizarra se queda en este navegador.',
+    stay: 'Quedarme',
+    leave: 'Salir',
+  },
   topbar: {
     pitch: 'Campo',
     pitchTitle: 'Ajustes del campo',

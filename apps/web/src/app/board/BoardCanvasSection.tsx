@@ -35,7 +35,7 @@ import { CanvasShell } from '../../components/CanvasShell';
 import { BoardCanvas } from '../../components/Canvas/BoardCanvas';
 import { CanvasAdapter, type CanvasAdapterProps } from './canvas/CanvasAdapter';
 import { hasCoarsePointer } from './tutorialVisibility';
-import { useTranslation } from '@tmc/ui';
+import { useTranslation, useLayer } from '@tmc/ui';
 import { useUIStore, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP } from '../../store/useUIStore';
 import { useBoardStore } from '../../store';
 import { zoomToCursorPan, clampPanOffset, centerPanOffset } from '../../utils/viewportUtils';
@@ -727,6 +727,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     setTouchTarget(undefined);
     onMenuClose();
   };
+  useLayer(editable && Boolean(origin), closeWheel);
   const single = selectedIds.length === 1 ? elements.find((el) => el.id === selectedIds[0]) : undefined;
   const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;

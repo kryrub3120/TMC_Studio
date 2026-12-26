@@ -3,6 +3,7 @@
  * Slide-out panel for listing, creating, and managing projects
  */
 
+import { useLayer } from './backStack.js';
 import { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { ContextMenu, ContextMenuItem } from "./ContextMenu";
 import { ConfirmModal } from "./ConfirmModal";
@@ -437,6 +438,7 @@ export function ProjectsDrawer({
   onUpdateCurrentProjectMetadata,
   onAttachGraphicToExercise,
 }: ProjectsDrawerProps) {
+  useLayer(isOpen, onClose, { escape: true });
   const { t } = useTranslation();
   const meta = useProjectMeta();
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);

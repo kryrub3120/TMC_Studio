@@ -430,6 +430,17 @@ export const en = {
     language: 'Language',
     settings: 'Settings',
   },
+  exit: {
+    titleRondopedia: 'Return to Rondopedia?',
+    titleThrowinpedia: 'Return to Throwinpedia?',
+    titleDefensopedia: 'Return to Defensopedia?',
+    titleApp: 'Leave TMC Studio?',
+    saved: 'Your project is saved.',
+    saving: 'The last change is still being saved.',
+    local: 'Your board stays in this browser.',
+    stay: 'Stay',
+    leave: 'Leave',
+  },
   topbar: {
     pitch: 'Pitch',
     pitchTitle: 'Pitch settings',

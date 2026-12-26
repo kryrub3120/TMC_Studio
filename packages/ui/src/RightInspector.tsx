@@ -2,6 +2,7 @@
  * RightInspector - Collapsible side panel with the properties of the selection
  */
 
+import { useLayer } from './backStack.js';
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import type { Team } from '@tmc/core';
 import { BottomSheet } from './BottomSheet.js';
@@ -674,6 +675,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   const isBottomSheetLayout = breakpoint === 'sm';
   // isSheetOpen syncs with isOpen prop only on phone layout (TopBar toggle → open BottomSheet)
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  useLayer(isBottomSheetLayout && isSheetOpen, () => setIsSheetOpen(false));
 
   // Sync sheet open state with isOpen prop only when the sheet can actually render.
   React.useEffect(() => {

@@ -432,6 +432,17 @@ export const pl: Dictionary = {
     language: 'Język',
     settings: 'Ustawienia',
   },
+  exit: {
+    titleRondopedia: 'Wrócić do Rondopedii?',
+    titleThrowinpedia: 'Wrócić do Throwinpedii?',
+    titleDefensopedia: 'Wrócić do Defensopedii?',
+    titleApp: 'Wyjść z TMC Studio?',
+    saved: 'Projekt jest zapisany.',
+    saving: 'Ostatnia zmiana jeszcze się zapisuje.',
+    local: 'Tablica zostaje w tej przeglądarce.',
+    stay: 'Zostań',
+    leave: 'Wyjdź',
+  },
   topbar: {
     pitch: 'Boisko',
     pitchTitle: 'Ustawienia boiska',

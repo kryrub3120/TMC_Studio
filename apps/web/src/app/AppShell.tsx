@@ -7,7 +7,7 @@
 import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ProjectLibraryStrip, useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal } from '@tmc/ui';
+import { ProjectLibraryStrip, useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal, useLayer } from '@tmc/ui';
 import { DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS } from '@tmc/core';
 import type { BoardElement, PitchBoardPreset, Team } from '@tmc/core';
 import { type ProjectFolder } from '../lib/supabase';
@@ -36,6 +36,7 @@ import { createOrganization as createOrganizationApi } from '../lib/organization
 import { BoardPage } from './board/BoardPage';
 import { ExerciseWorkspace, SessionWorkspace } from './coaching/CoachingWorkspace';
 import { ModalOrchestrator } from './orchestrators/ModalOrchestrator';
+import { ExitPrompt } from './ExitPrompt';
 import { getFormationIds } from '@tmc/presets';
 
 const PENDING_UPGRADE_KEY = 'tmc-pending-upgrade';
@@ -370,7 +371,7 @@ export function AppShell() {
 
     if (source || openProfile || upgrade === 'pro' || upgrade === 'team') {
       const qs = params.toString();
-      window.history.replaceState({}, '', window.location.pathname + (qs ? `?${qs}` : ''));
+      window.history.replaceState(window.history.state, '', window.location.pathname + (qs ? `?${qs}` : ''));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -468,7 +469,7 @@ export function AppShell() {
     contentImportRequest.current = null;
     setStartedFromContentImport(true);
     // Same pattern as the query-param intents above: the editor stays mounted, the address becomes /board.
-    if (window.location.pathname.startsWith('/import/')) window.history.replaceState({}, '', '/board');
+    if (window.location.pathname.startsWith('/import/')) window.history.replaceState(window.history.state, '', '/board');
     if (request.kind === 'plan' && !authIsAuthenticated) {
       savePendingContentImport(request);
       showToast(t('contentImport.signInPlan'));
@@ -701,6 +702,8 @@ export function AppShell() {
   // the workspaces keep the full library.
   const showLibraryStrip = projectsDrawerOpen && !libraryExpanded && !isWorkspace && breakpoint !== 'sm' && tallEnough;
 
+  useLayer(showLibraryStrip, () => setProjectsDrawerOpen(false));
+
   // Escape closes the strip once nothing else wants the key: a selection, a menu,
   // a dialog or a text field come first.
   useEffect(() => {
@@ -855,6 +858,7 @@ export function AppShell() {
       )}
 
       {/* Global Modals */}
+      <ExitPrompt />
       <ModalOrchestrator
         // Auth Modal
         authModalOpen={authModalOpen}

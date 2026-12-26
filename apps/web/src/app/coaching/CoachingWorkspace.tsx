@@ -7,7 +7,7 @@ import {
   type CoachingProfile,
   type SquadPlayer,
 } from "@tmc/core";
-import { Avatar, ProjectPreview, useTranslation, type ProjectItem } from "@tmc/ui";
+import { Avatar, ProjectPreview, useTranslation, type ProjectItem, useLayer, useDialog } from "@tmc/ui";
 import { ContentSiteReturnLink } from "../../components/ContentSiteReturnLink";
 import { boardPreviewImage } from "../../lib/exercisePreview";
 import { downloadSessionPdf } from "../../utils/sessionPdf";
@@ -140,8 +140,12 @@ function WorkspaceGuide({ kind, onClose }: { kind: "exercise" | "session"; onClo
     body: t(`coaching.${kind}.guide.${step}.body`),
   }));
 
+  const dialogRef = useDialog(true, onClose);
+
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 print:hidden"
       role="dialog"
       aria-modal="true"
@@ -597,6 +601,7 @@ export function ExerciseWorkspace({
   userInitials,
 }: ExerciseWorkspaceProps) {
   const { t } = useTranslation();
+  useLayer(true, onBackToBoard, { escape: true });
   const [showGuide, setShowGuide] = useState(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [pdfError, setPdfError] = useState(false);
@@ -608,6 +613,7 @@ export function ExerciseWorkspace({
   const hasDiagram = Boolean(preview.thumbnailUrl || preview.document?.steps.some((step) => step.elements.length));
   const [choosingGraphic, setChoosingGraphic] = useState(Boolean(source));
   const showPicker = !hasDiagram || choosingGraphic;
+  useLayer(hasDiagram && choosingGraphic, () => setChoosingGraphic(false), { escape: true });
 
   useEffect(() => {
     setShowGuide(!skipAutoGuide && localStorage.getItem("tmc-exercise-guide-seen") !== "1");
@@ -781,6 +787,7 @@ export function SessionWorkspace({
   userInitials,
 }: SessionWorkspaceProps) {
   const { t, language } = useTranslation();
+  useLayer(true, onBackToBoard, { escape: true });
   const [showGuide, setShowGuide] = useState(false);
   const [exerciseQuery, setExerciseQuery] = useState("");
   const [sessionName, setSessionName] = useState(project.name);

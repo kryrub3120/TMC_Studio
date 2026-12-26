@@ -3,6 +3,7 @@
  * VS Code-style command launcher with action search and keyboard shortcuts
  */
 
+import { useLayer } from './backStack.js';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 
 /** Command category types */
@@ -111,6 +112,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   onClose,
   actions,
 }) => {
+  useLayer(isOpen, onClose);
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);

@@ -2,6 +2,7 @@
  * Create Folder Modal - Create new project folder
  */
 
+import { useLayer } from './backStack.js';
 import { useState } from 'react';
 import { FolderColorPicker } from './FolderColorPicker';
 import { useTranslation } from './i18n.js';
@@ -19,6 +20,7 @@ export function CreateFolderModal({
 }: CreateFolderModalProps) {
   const { t } = useTranslation();
   const [name, setName] = useState('');
+  useLayer(isOpen, onClose);
   const [color, setColor] = useState('#3b82f6'); // Default blue
 
   if (!isOpen) return null;

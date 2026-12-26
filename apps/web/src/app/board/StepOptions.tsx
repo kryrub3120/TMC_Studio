@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { StepDuration, useTranslation } from '@tmc/ui';
+import { StepDuration, useTranslation, useLayer } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useUIStore } from '../../store/useUIStore';
@@ -10,6 +10,7 @@ import { useUIStore } from '../../store/useUIStore';
 export function StepOptions({ dismissTools }: { dismissTools: () => void }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  useLayer(open, () => setOpen(false));
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const isLooping = useUIStore((s) => s.isLooping);
