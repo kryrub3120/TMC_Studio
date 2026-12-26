@@ -62,8 +62,10 @@ test.describe('phone', () => {
 
   test('has a Focus button, and the export menu stays on the screen', async ({ page }) => {
     await openBoard(page);
-    await expect(page.getByTestId('touch-enter-focus')).toBeInViewport({ ratio: 1 });
-    await page.locator('[data-tour="export"]').tap();
+    await page.getByTestId('phone-menu').tap();
+    await expect(page.getByTestId('phone-menu-focus')).toBeInViewport({ ratio: 1 });
+    await page.getByTestId('phone-menu-close').tap();
+    await page.getByTestId('phone-save').tap();
     const box = (await page.locator('[data-tour="export-menu"]').boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(390);
