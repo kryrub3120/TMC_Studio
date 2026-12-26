@@ -105,20 +105,9 @@ export function BoardPage(props: BoardPageProps) {
   const activeBoardId = getPitchBoardId(state.pitchSettings ?? DEFAULT_PITCH_SETTINGS);
   const handleSelectBoard = (board: PitchBoardPreset) => selectPitchBoard(board, t);
 
-  // ─── First element celebration ─────────────────────────────────────
-  const [showCelebration, setShowCelebration] = useState(false);
   // Tutorial-driven: which toolbar dropdown to force open for the active step.
   const [tutorialMenu, setTutorialMenu] = useState<string | null>(null);
   const [resizingTextId, setResizingTextId] = useState<string | null>(null);
-  const prevElementCount = useRef(0);
-  useEffect(() => {
-    if (prevElementCount.current === 0 && state.elements.length > 0) {
-      setShowCelebration(true);
-      const timer = setTimeout(() => setShowCelebration(false), 2200);
-      return () => clearTimeout(timer);
-    }
-    prevElementCount.current = state.elements.length;
-  }, [state.elements.length]);
   
   // Handlers hook
   const dragTrail = useDragTrail();
@@ -588,7 +577,6 @@ export function BoardPage(props: BoardPageProps) {
             emptyStateOverlay={
               <EmptyStateOverlay
                 isVisible={state.elements.length === 0}
-                showCelebration={showCelebration}
                 onAddPlayer={() => state.addPlayerAtCursor('home')}
                 onAddBall={state.addBallAtCursor}
                 onAddArrow={() => state.addArrowAtCursor(state.defaultArrowType)}
@@ -817,7 +805,7 @@ export function BoardPage(props: BoardPageProps) {
       />
 
       {/* Toast */}
-      <ToastHint message={state.activeToast?.message ?? null} />
+      <ToastHint toast={state.activeToast} onClose={useUIStore.getState().clearToast} closeLabel={t('common.close')} />
 
       {focusMode && <FocusSettings pitchSettings={state.pitchSettings}
         isPrintMode={state.isPrintMode} onTogglePrintMode={state.togglePrintMode}

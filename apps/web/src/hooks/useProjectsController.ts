@@ -113,6 +113,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   const clearAutoSaveTimer = useBoardStore((s) => s.clearAutoSaveTimer);
   const isDirty = useBoardStore((s) => s.isDirty);
   const showToast = useUIStore((s) => s.showToast);
+  const showError = useUIStore((s) => s.showError);
   const coachingProfile = useUIStore((s) => s.coachingProfile);
   
   // Entitlements
@@ -165,9 +166,9 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       if (!options?.keepLibrary) onCloseDrawer();
       showToast(t('projectToast.loaded'));
     } else {
-      showToast(t('projectToast.loadFailed'));
+      showError(t('projectToast.loadFailed'));
     }
-  }, [clearAutoSaveTimer, cloudProjectId, isDirty, loadFromCloud, onCloseDrawer, saveToCloud, showToast, t]);
+  }, [clearAutoSaveTimer, cloudProjectId, isDirty, loadFromCloud, onCloseDrawer, saveToCloud, showToast, showError, t]);
   
   const deletedActiveId = useRef<string | null>(null);
   const countProjects = useCallback((type: ProjectType) => {
@@ -186,7 +187,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     // AppShell defers creation to a timer. Check edits made since the render.
     const canCreate = checkProjectCreation(plan, projectCount, content, useBoardStore.getState());
     if (canCreate === 'cancel') {
-      showToast(t('contentImport.failed'));
+      showError(t('contentImport.failed'));
       return;
     }
     if (canCreate === 'hard-block') {
@@ -197,7 +198,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
 
     // Free: soft-prompt at approaching limit
     if (authIsAuthenticated && !authIsPro && canCreate === 'soft-prompt') {
-      showToast(t('projectToast.limitFree', { count: projectCount + 1 }));
+      showToast(t('projectToast.limitFree', { count: projectCount + 1 }), undefined, 'info');
     }
 
     // Flush the current editor before switching documents. This also prevents
@@ -211,12 +212,12 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
         const saved = await saveToCloud();
         if (content && !saved) {
           savePendingContentImport(content.request);
-          showToast(t('projectToast.saveCloudFailed'));
+          showError(t('projectToast.saveCloudFailed'));
           return;
         }
         // One tap must never cost the coach the board they were working on.
         if (animation && !saved) {
-          showToast(t('projectToast.saveCloudFailed'));
+          showError(t('projectToast.saveCloudFailed'));
           return;
         }
       }
@@ -317,11 +318,11 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
           await fetchCloudProjects();
           showToast(t('projectToast.savedCloud'));
         } else {
-          showToast(t('projectToast.saveCloudFailed'));
+          showError(t('projectToast.saveCloudFailed'));
         }
       } catch (error) {
         logger.error('Cloud save error:', error);
-        showToast(t('projectToast.cloudSaveError'));
+        showError(t('projectToast.cloudSaveError'));
       }
     } else {
       // The guest's one local project: store it so a refresh keeps it.
@@ -348,7 +349,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     boardDoc,
     coachingProfile,
     newDocument,
-    showToast,
+    showToast, showError,
     saveToCloud,
     fetchCloudProjects,
     onCloseDrawer,
@@ -463,9 +464,9 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       await fetchCloudProjects();
       showToast(t('projectToast.deleted'));
     } else {
-      showToast(t('projectToast.deleteFailed'));
+      showError(t('projectToast.deleteFailed'));
     }
-  }, [fetchCloudProjects, preserveSessionPreviews, showToast, t]);
+  }, [fetchCloudProjects, preserveSessionPreviews, showToast, showError, t]);
 
   const deleteProjects = useCallback(async (ids: string[]) => {
     const uniqueIds = [...new Set(ids)];
@@ -570,9 +571,9 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       showToast(t('projectToast.folderCreated', { name }));
     } catch (error) {
       logger.error('Error creating folder:', error);
-      showToast(t('projectToast.folderCreateFailed'));
+      showError(t('projectToast.folderCreateFailed'));
     }
-  }, [fetchFoldersData, fetchCloudProjects, showToast, t]);
+  }, [fetchFoldersData, fetchCloudProjects, showToast, showError, t]);
   
   /**
    * Update folder properties
@@ -585,9 +586,9 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       showToast(t('projectToast.folderUpdated', { name }));
     } catch (error) {
       logger.error('Error updating folder:', error);
-      showToast(t('projectToast.folderUpdateFailed'));
+      showError(t('projectToast.folderUpdateFailed'));
     }
-  }, [fetchFoldersData, fetchCloudProjects, showToast, t]);
+  }, [fetchFoldersData, fetchCloudProjects, showToast, showError, t]);
   
   /**
    * Delete a folder (projects remain)
@@ -607,16 +608,16 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
             await fetchCloudProjects();
             showToast(t('projectToast.folderDeleted'));
           } else {
-            showToast(t('projectToast.folderDeleteFailed'));
+            showError(t('projectToast.folderDeleteFailed'));
           }
         } catch (error) {
           logger.error('Error deleting folder:', error);
-          showToast(t('projectToast.folderDeleteFailed'));
+          showError(t('projectToast.folderDeleteFailed'));
         }
         useUIStore.getState().closeConfirmModal();
       },
     });
-  }, [fetchFoldersData, fetchCloudProjects, showToast, t]);
+  }, [fetchFoldersData, fetchCloudProjects, showToast, showError, t]);
   
   /**
    * Toggle project favorite status
@@ -630,9 +631,9 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       showToast(newValue ? t('projectToast.favoriteAdded') : t('projectToast.favoriteRemoved'));
     } catch (error) {
       logger.error('Error toggling favorite:', error);
-      showToast(t('projectToast.favoriteFailed'));
+      showError(t('projectToast.favoriteFailed'));
     }
-  }, [cloudProjects, fetchCloudProjects, showToast, t]);
+  }, [cloudProjects, fetchCloudProjects, showToast, showError, t]);
   
   /**
    * Move project to folder
@@ -644,18 +645,18 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       showToast(folderId ? t('projectToast.movedToFolder') : t('projectToast.removedFromFolder'));
     } catch (error) {
       logger.error('Error moving project:', error);
-      showToast(t('projectToast.moveProjectFailed'));
+      showError(t('projectToast.moveProjectFailed'));
     }
-  }, [fetchCloudProjects, showToast, t]);
+  }, [fetchCloudProjects, showToast, showError, t]);
   
   const updateTagsHandler = useCallback(async (projectId: string, tags: string[]) => {
     const ok = await updateProjectTags(projectId, tags);
     if (!ok) {
-      showToast(t('projectToast.tagsFailed'));
+      showError(t('projectToast.tagsFailed'));
       return;
     }
     await fetchCloudProjects();
-  }, [fetchCloudProjects, showToast, t]);
+  }, [fetchCloudProjects, showToast, showError, t]);
 
   /**
    * Toggle project pin status
@@ -669,9 +670,9 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       showToast(newValue ? t('projectToast.projectPinned') : t('projectToast.projectUnpinned'));
     } catch (error) {
       logger.error('Error toggling pin:', error);
-      showToast(t('projectToast.pinProjectFailed'));
+      showError(t('projectToast.pinProjectFailed'));
     }
-  }, [cloudProjects, fetchCloudProjects, showToast, t]);
+  }, [cloudProjects, fetchCloudProjects, showToast, showError, t]);
   
   /**
    * Toggle folder pin status
@@ -686,21 +687,21 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       showToast(newValue ? t('projectToast.folderPinned') : t('projectToast.folderUnpinned'));
     } catch (error) {
       logger.error('Error toggling folder pin:', error);
-      showToast(t('projectToast.pinFolderFailed'));
+      showError(t('projectToast.pinFolderFailed'));
     }
-  }, [folders, fetchFoldersData, fetchCloudProjects, showToast, t]);
+  }, [folders, fetchFoldersData, fetchCloudProjects, showToast, showError, t]);
   
   /**
    * Rename project by ID (for drawer inline rename)
    */
   const renameProjectById = useCallback(async (projectId: string, newName: string) => {
     if (!(await useBoardStore.getState().renameCloudProject(projectId, newName))) {
-      showToast(t('projectToast.renameProjectFailed'));
+      showError(t('projectToast.renameProjectFailed'));
       return;
     }
     await fetchCloudProjects(); // Refresh projects
     showToast(t('projectToast.renamed'));
-  }, [fetchCloudProjects, showToast, t]);
+  }, [fetchCloudProjects, showToast, showError, t]);
   
   /**
    * Move folder to a new parent with position (for drag & drop)
@@ -712,13 +713,13 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
         await fetchFoldersData();
         showToast(t('projectToast.folderMoved'));
       } else {
-        showToast(t('projectToast.folderMoveFailed'));
+        showError(t('projectToast.folderMoveFailed'));
       }
     } catch (error) {
       logger.error('Error moving folder:', error);
-      showToast(t('projectToast.folderMoveFailed'));
+      showError(t('projectToast.folderMoveFailed'));
     }
-  }, [fetchFoldersData, showToast, t]);
+  }, [fetchFoldersData, showToast, showError, t]);
 
   /**
    * Rename folder by ID (for drawer inline rename)
@@ -731,9 +732,9 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       showToast(t('projectToast.folderRenamed'));
     } catch (error) {
       logger.error('Error renaming folder:', error);
-      showToast(t('projectToast.renameFolderFailed'));
+      showError(t('projectToast.renameFolderFailed'));
     }
-  }, [fetchFoldersData, fetchCloudProjects, showToast, t]);
+  }, [fetchFoldersData, fetchCloudProjects, showToast, showError, t]);
   
   return {
     // State

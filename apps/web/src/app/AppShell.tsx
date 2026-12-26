@@ -208,6 +208,7 @@ export function AppShell() {
 
   // UI store actions
   const showToast = useUIStore((s) => s.showToast);
+  const showError = useUIStore((s) => s.showError);
   const clubWelcomeSeen = useUIStore((s) => s.clubWelcomeSeen);
   const setClubWelcomeSeen = useUIStore((s) => s.setClubWelcomeSeen);
 
@@ -315,7 +316,7 @@ export function AppShell() {
     onActivateDelayed: () => {
       if (openResume('delayed')) return;
       billingController.closeUpgradeSuccessModal();
-      showToast(t('appToast.subscriptionActivating'));
+      showToast(t('appToast.subscriptionActivating'), undefined, 'info');
     },
     onPortalReturn: (tierChanged, newTier) => {
       if (tierChanged && newTier) {
@@ -333,7 +334,7 @@ export function AppShell() {
     onCancelled: () => {
       track(EVENTS.CHECKOUT_CANCELLED);
       if (openResume('cancelled')) return;
-      showToast(t('appToast.checkoutCancelled'));
+      showToast(t('appToast.checkoutCancelled'), undefined, 'info');
     },
   });
 
@@ -484,33 +485,33 @@ export function AppShell() {
     if (window.location.pathname.startsWith('/import/')) window.history.replaceState(window.history.state, '', '/board');
     if (request.kind === 'plan' && !authIsAuthenticated) {
       savePendingContentImport(request);
-      showToast(t('contentImport.signInPlan'));
+      showToast(t('contentImport.signInPlan'), undefined, 'info');
       setAuthModalOpen(true);
       return;
     }
     if (request.kind === 'shared') {
-      showToast(t('sharedPage.opening'));
+      showToast(t('sharedPage.opening'), undefined, 'info');
       void (async () => {
         try {
           if (authIsAuthenticated) await useBoardStore.getState().fetchCloudProjects();
           const result = await importShared(request);
           if (result.status === 'ok') setPendingContentSeed({ request, seed: result.seed });
-          else showToast(t('sharedPage.goneTitle'));
+          else showError(t('sharedPage.goneTitle'));
         } catch (error) {
           logger.error('[sharedImport] failed', error);
-          showToast(t('contentImport.failed'));
+          showError(t('contentImport.failed'));
         }
       })();
       return;
     }
     const client = contentClient();
     if (!client) {
-      showToast(t('contentImport.failed'));
+      showError(t('contentImport.failed'));
       return;
     }
     const source = contentImportSource(request, readContentSiteReturn()?.name ?? null);
     track(EVENTS.CONTENT_OPEN_BOARD, { source: source.name.toLowerCase(), kind: request.kind });
-    showToast(t(request.kind === 'plan' ? 'contentImport.openingPlan' : 'contentImport.opening'));
+    showToast(t(request.kind === 'plan' ? 'contentImport.openingPlan' : 'contentImport.opening'), undefined, 'info');
     void (async () => {
       try {
         if (authIsAuthenticated) await useBoardStore.getState().fetchCloudProjects();
@@ -531,14 +532,14 @@ export function AppShell() {
             href: source.premiumHref,
           });
         } else {
-          showToast(t(request.kind === 'plan' ? 'contentImport.planNotFound' : 'contentImport.notFound'));
+          showError(t(request.kind === 'plan' ? 'contentImport.planNotFound' : 'contentImport.notFound'));
         }
       } catch (error) {
         logger.error('[contentImport] failed', error);
-        showToast(t('contentImport.failed'));
+        showError(t('contentImport.failed'));
       }
     })();
-  }, [authIsAuthenticated, authIsLoading, blockedImport, readyImport, showToast, t]);
+  }, [authIsAuthenticated, authIsLoading, blockedImport, readyImport, showToast, showError, t]);
   const startedContentSeed = useRef<ProjectImport | null>(null);
   useEffect(() => {
     if (!takeOnce(startedContentSeed, pendingContentSeed)) return;
@@ -710,10 +711,10 @@ export function AppShell() {
       await createOrganizationApi(name);
       showToast(t('appToast.clubCreated'));
     } catch {
-      showToast(t('organizationPanel.errors.createFailed'));
+      showError(t('organizationPanel.errors.createFailed'));
       throw new Error('Failed to create club');
     }
-  }, [showToast, t]);
+  }, [showToast, showError, t]);
 
   const folderItems = projectsController.folders.map(f => ({
     id: f.id,
@@ -875,7 +876,7 @@ export function AppShell() {
               showToast(t('settings.lineupChangesSaved', { name: lineupEditSession.name }));
               openSettings('squad');
             } else {
-              showToast(t('settings.lineupNeedsPlayers'));
+              showToast(t('settings.lineupNeedsPlayers'), undefined, 'info');
             }
           },
           onCancel: () => {
@@ -890,7 +891,7 @@ export function AppShell() {
               isDirty: lineupEditSession.originalIsDirty,
             });
                         setLineupEditSession(null);
-            showToast(t('settings.lineupEditCancelled'));
+            showToast(t('settings.lineupEditCancelled'), undefined, 'info');
             openSettings('squad');
           },
         } : undefined}
@@ -929,13 +930,13 @@ export function AppShell() {
         }}
         onSignUp={signUp}
         onSignInWithGoogle={async () => {
-          showToast(t('appToast.googleLoginStarted'), 3500);
+          showToast(t('appToast.googleLoginStarted'), 3500, 'info');
           try {
             await signInWithGoogle();
             setAuthModalOpen(false);
             showToast(t('appToast.welcomeBack'));
           } catch (error) {
-            showToast(t('appToast.googleLoginFailed'), 3500);
+            showError(t('appToast.googleLoginFailed'));
             throw error;
           }
         }}

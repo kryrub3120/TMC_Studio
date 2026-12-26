@@ -260,7 +260,7 @@ export function SquadStrip({ pro }: { pro: boolean }) {
     const slot = empty >= 0 ? empty : presets.length;
     const label = lineupName.trim() || t('squadStrip.lineupDefault', { number: lineups.length + 1 });
     if (store.saveLineupPreset(slot, team, label)) setLineupName('');
-    else useUIStore.getState().showToast(t('settings.lineupNeedsPlayers'));
+    else useUIStore.getState().showToast(t('settings.lineupNeedsPlayers'), undefined, 'info');
   }
 
   const saveKitButton = !wearsMyKit && (

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Mały komunikat zamiast konfetti (2026-12-26)
+- Komunikaty są na dole nad paskiem, z ✓, i zostają 4 sekundy. Błąd zostaje, aż zamkniesz go X.
+- Pierwszy element na boisku nie wyrzuca już konfetti.
+
 ### Wstecz i Esc zamykają wszystkie okna i paski (2026-12-26)
 - Wstecz w przeglądarce zamyka teraz także pokaz 2,5D, okno zapisu, konto i jego podstrony, bibliotekę, panele Dodaj i Boisko, paski Skład i Widok, Focus i menu. Jedno naciśnięcie, jeden krok.
 - Esc zamyka też panel Dodaj i Boisko, pełną bibliotekę, Focus i ekran ćwiczenia. Najpierw zdejmuje zaznaczenie.

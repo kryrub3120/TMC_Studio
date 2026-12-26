@@ -50,6 +50,7 @@ export function useBillingController(_params?: UseBillingControllerParams): Bill
   const [upgradedTier, setUpgradedTier] = useState<'pro' | 'team'>('pro');
   
   const showToast = useUIStore((s) => s.showToast);
+  const showError = useUIStore((s) => s.showError);
   
   /**
    * Open pricing modal
@@ -96,7 +97,7 @@ export function useBillingController(_params?: UseBillingControllerParams): Bill
     try {
       const { data: { session } } = await supabase!.auth.getSession();
       if (!session?.access_token) {
-        showToast(t('billingToast.signInFirst'));
+        showToast(t('billingToast.signInFirst'), undefined, 'info');
         return;
       }
 
@@ -117,9 +118,9 @@ export function useBillingController(_params?: UseBillingControllerParams): Bill
     } catch (error) {
       track(EVENTS.BILLING_PORTAL_FAILED);
       logger.error('Billing portal error:', error);
-      showToast(t('billingToast.portalFailed'));
+      showError(t('billingToast.portalFailed'));
     }
-  }, [showToast, t]);
+  }, [showToast, showError, t]);
   
   return {
     // Modal state
