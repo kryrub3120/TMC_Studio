@@ -13,7 +13,7 @@ describe('textLook', () => {
     for (const text of [key, bubble('note')]) {
       expect(textLook(text)).toMatchObject({ fill: NAVY, ink: '#ffffff', bar: DEFAULT_ACCENT, borderWidth: 0 });
     }
-    expect(textLook(key, { accent: '#75efd0' }).bar).toBe('#75efd0');
+    expect(textLook(key, { style: { color: '#75efd0' } }).bar).toBe('#75efd0');
   });
 
   it('shows who speaks by the background', () => {
@@ -25,7 +25,7 @@ describe('textLook', () => {
 
   it('keeps the colours the coach changed, with letters that can be read', () => {
     expect(textLook({ ...key, backgroundColor: '#ffffff' })).toMatchObject({ fill: '#ffffff', ink: NAVY });
-    expect(textLook({ ...key, backgroundColor: '#3b82f6' })).toMatchObject({ fill: '#3b82f6', ink: '#ffffff' });
+    expect(textLook({ ...key, backgroundColor: '#3b82f6' })).toMatchObject({ fill: '#3b82f6', ink: NAVY });
     expect(textLook({ ...key, backgroundColor: '#3b82f6' }).bar).toBeUndefined();
     expect(textLook({ ...key, backgroundColor: undefined, color: '#ffd60a' })).toMatchObject({ ink: '#ffd60a' });
   });

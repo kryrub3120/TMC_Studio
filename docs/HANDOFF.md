@@ -40,7 +40,7 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 
 ## 3. Kto koordynuje
 
-**Codex** — od 26.12.2026. Krystian zlecił rozwiązanie konfliktów i scalenie bieżącej kolejki po zielonym CI.
+**Claude, projekt „INTEGRATOR TMC 2”** — od 26.12.2026, 14:07 czasu polskiego. Każdy PR scala się osobno, po „scal” Krystiana.
 _26.12.2026, wydanie 0.23.0 + „Unreleased”. Bieżący stan scaleń i testów sprawdzaj w GitHubie._
 
 ## 4. Zakres bieżącej tury i dalsze prace
@@ -84,8 +84,8 @@ Zakres weryfikacji
 
 ## 5. Decyzje Krystiana
 
-- **Te sześć tematów (26.12):** bez podglądów i bez czekania na „scal”. Scalaj osobno po zielonych testach, Krystian
-  sprawdza na tmcstudio.app. Testuje turami: daj **jedną** wspólną listę „Scalono, zweryfikuj to” na turę.
+- **Scalanie (od 26.12, 14:07):** każdy PR osobno, po „scal” Krystiana. Krystian sprawdza na tmcstudio.app
+  i testuje turami: daj **jedną** wspólną listę „Scalono, zweryfikuj to” na turę.
   Jedna lista na Maca i telefon obejmuje również napisy, konspekt, eksport i PDF.
 - **Link do animacji (26.12):** scalić #372 z migracją i nazwami zawodników (domyślnie ukryte, włącza trener), bez
   czekania na prawnika (zrobione). Szkic zapisów do regulaminu pokazać Krystianowi; nie publikować bez jego zgody.
