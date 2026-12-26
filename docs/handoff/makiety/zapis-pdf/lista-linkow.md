@@ -1,6 +1,6 @@
 # Lista udostępnionych linków w panelu konta: wdrożenie (Sonnet)
 Makieta: część „Lista linków” na tej samej stronie co zapis i PDF (`index.html`).
-Status: czeka na akceptację Krystiana. Życzenie (26.12.2026, 14:47): lista i zarządzanie linkami; pytał, jak długo link ma być ważny.
+Status: ZAAKCEPTOWANE przez Krystiana 26.12.2026, 14:51 („Wdrażaj, link bez terminu”). Życzenie (26.12.2026, 14:47): lista i zarządzanie linkami; pytał, jak długo link ma być ważny.
 Kod sprawdzony na main 26.12.2026. To punkt 3 („Udostępnione”) z opisu udostępniania.
 
 ## Ważność
