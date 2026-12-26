@@ -11,7 +11,7 @@ const previewRouting = (): Plugin => ({
   configurePreviewServer(server) {
     server.middlewares.use((request, _response, next) => {
       const url = new URL(request.url ?? '/', 'http://localhost');
-      const isSpaRoute = spaPreviewRoutes.includes(url.pathname) || url.pathname.startsWith('/board/');
+      const isSpaRoute = spaPreviewRoutes.includes(url.pathname) || url.pathname.startsWith('/board/') || url.pathname.startsWith('/a/') || url.pathname.startsWith('/import/shared/');
 
       if (isSpaRoute) {
         request.url = `/spa.html${url.search}`;
