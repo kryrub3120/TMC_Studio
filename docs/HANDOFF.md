@@ -10,6 +10,7 @@ Konto A = projekt „PROJEKT INTEGRACJA”; konto B = drugie konto Claude Krysti
    (`gh api 'repos/kryrub3120/tmc_studio/pulls?state=open&per_page=50'`). W opisie każdego czytaj „Stan i następny krok”.
 2. Ten plik **z `origin/main`**. Jeśli otwarty jest PR zmieniający `docs/HANDOFF.md`, jego wersja jest nowsza.
 3. `AGENTS.md`, `CLAUDE.md`, `docs/EDITOR_RULES.md`, `docs/agents/LESSONS.md`.
+   Wygląd i stan każdego ekranu: [`docs/projekt/README.md`](projekt/README.md). Nowa makieta trafia tam, nie na osobną stronę.
 4. Odpisz Krystianowi po polsku, krótko: co do scalenia, co w toku, co robisz dalej, czego potrzebujesz.
 
 ## 2. Zasady pracy na zmianę
