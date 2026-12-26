@@ -41,25 +41,23 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 ## 3. Kto koordynuje
 
 **Codex** — od 26.12.2026. Krystian zlecił rozwiązanie konfliktów i scalenie bieżącej kolejki po zielonym CI.
-_Stan tego pliku: 2026-12-26 02:22 CET, `main` = 19faf90 (#383), ostatnie wydanie 0.23.0 + „Unreleased”._
+_26.12.2026, wydanie 0.23.0 + „Unreleased”. Bieżący stan scaleń i testów sprawdzaj w GitHubie._
 
-## 4. Kolejka scalania i tematy w toku
+## 4. Zakres bieżącej tury i dalsze prace
 
-**Scalaj w tej kolejności, po jednym, po zielonych testach:** #391 → #388 → #387 → #386 → #385 → #389.
-Po każdym scaleniu wmerguj `main` do następnej gałęzi, rozwiąż konflikty (zwykle `CHANGELOG.md` i tłumaczenia:
-zostaw oba wpisy) i poczekaj na nowe testy. #388 ma „scal” Krystiana.
-Stan PR sprawdzaj na GitHubie, a „Stan i następny krok” czytaj w ich opisach: są nowsze niż ten plik.
+Kolejność tej tury to #381 → #383 → #391 → #388 → #387 → #386 → #385 → #389, potem dokumentacja #390.
+Przed zamknięciem tury potwierdź wdrożenie w Netlify. Dalsze etapy z ostatniej kolumny są poza tą turą.
 
 | Temat | PR, gałąź | Zrobione | Następny krok i reszta |
 | --- | --- | --- | --- |
 | Cofanie ([makieta](handoff/makiety/cofanie/makieta.pdf)) | #381 `claude/project-thread-np7iab` | rejestr warstw, pytanie o wyjście, drzwi przy powrocie, `CloseButton` | na main, ostatni etap po innych tematach: wszystkie okna i paski, Esc, „← nazwa” i X w prawym górnym rogu, „Wróć do Rondopedii” w menu telefonu |
-| Link do animacji | #372 na `main` (z migracją); poprawka #391 `claude/project-thread-jj45kf` | strona `/a/:id` i link z panelu udostępniania; #391 naprawia 404 i podgląd linku | scalić #391; potem lista „Udostępnione” w panelu konta i szkic zapisów do regulaminu (nie publikować bez zgody) |
-| Regulamin i FAQ | #388 `claude/project-thread-j7kc6s` | teksty gotowe | scalić; prawnik przegląda po publikacji |
+| Link do animacji | #372 na `main` (z migracją); poprawka #391 `claude/project-thread-jj45kf` | strona `/a/:id` i link z panelu udostępniania; #391 naprawia 404 i podgląd linku | lista „Udostępnione” w panelu konta i szkic zapisów do regulaminu (nie publikować bez zgody) |
+| Regulamin i FAQ | #388 `claude/project-thread-j7kc6s` | teksty gotowe | prawnik przegląda po publikacji |
 | Telefon w pionie ([makieta](handoff/makiety/telefon/makieta.pdf)) | #383 `claude/project-thread-f2iq6z` | porcja 1 z 3: dolny pasek, „Ruch −” z pytaniem | na main, porcja 2 górny pasek; porcja 3 koło przy krawędzi i jasny motyw |
-| Napisy, opcja B ([makieta](handoff/makiety/napisy/makieta.pdf)) | #387 `claude/project-thread-uc3wqh` | część 1 z 2: ciemne napisy, dwie czcionki, większe litery | scalić; część 2 personalizacja (kolor, tło, wielkość, „Wszystkie / Tylko ten”, styl na koncie) |
-| Konspekt i lewe menu ([makieta](handoff/makiety/konspekt/makieta.pdf)) | #386 `claude/project-thread-vyqf0b` | porcja 1 z 5: listy w lewym menu i kalendarz | scalić; dolny pasek konspektu (nazwa, termin, status zapisu), dalej według makiety |
-| Film według boiska ([makieta](handoff/makiety/film/makieta.pdf)) | #380 na `main`; #385 `claude/project-thread-j8cj0e` | część 1 z 4: kadr; #385: „Co zapisać?” w kolumnie, boisko w pliku | scalić po #387 (ten sam plik); „Wygląd pliku” (Kolor / Do druku / Czarno-białe) i przyciski w 2D; „Drukuj” i komunikaty |
-| PDF i znak TMC ([makieta](handoff/makiety/pdf-znak/makieta.pdf)) | #382 na `main`; #389 `claude/project-thread-hxv36j` | część 1 z 3: znak w PDF, tablica A4; #389: układ konspektu, PDF ćwiczenia, „Drukuj” = ten sam PDF | scalić; znak pod boiskiem na PNG/JPG/SVG/GIF/MP4 |
+| Napisy, opcja B ([makieta](handoff/makiety/napisy/makieta.pdf)) | #387 `claude/project-thread-uc3wqh` | część 1 z 2: ciemne napisy, dwie czcionki, większe litery | część 2 personalizacja (kolor, tło, wielkość, „Wszystkie / Tylko ten”, styl na koncie) |
+| Konspekt i lewe menu ([makieta](handoff/makiety/konspekt/makieta.pdf)) | #386 `claude/project-thread-vyqf0b` | porcje 1 i 2 z 5, listy, kalendarz i dolny pasek (nazwa, termin, status zapisu) | porcja 3 według makiety |
+| Film według boiska ([makieta](handoff/makiety/film/makieta.pdf)) | #380 na `main`; #385 `claude/project-thread-j8cj0e` | część 1 z 4: kadr; #385: „Co zapisać?” w kolumnie, boisko w pliku | „Wygląd pliku” (Kolor / Do druku / Czarno-białe) i przyciski w 2D; „Drukuj” i komunikaty |
+| PDF i znak TMC ([makieta](handoff/makiety/pdf-znak/makieta.pdf)) | #382 na `main`; #389 `claude/project-thread-hxv36j` | część 1 z 3: znak w PDF, tablica A4; #389: układ konspektu, PDF ćwiczenia, „Drukuj” = ten sam PDF | znak pod boiskiem na PNG/JPG/SVG/GIF/MP4 |
 | Blokada zakupów z UK | jeszcze bez PR; łatka w komentarzu pod #388 | kod gotowy, testy jednostkowe, typy, lint i build przeszły; E2E nie | po scaleniu #388: `git apply`, osobny szkic PR, scalenie za zgodą Krystiana |
 
 Makiety to wydruki PDF klikalnych plansz: układ, teksty i stany są na nich, klikanie nie działa.
@@ -69,24 +67,26 @@ Makiety to wydruki PDF klikalnych plansz: układ, teksty i stany są na nich, kl
 
 Krystian testuje turami i chce jedną listę. Podglądów nie używa. Wyślij jedną listę po wdrożeniu całej kolejki na produkcję.
 
-Na `main`:
+Zakres weryfikacji
 1. #378: `V` włącza Wzrok; skróty z Option; nowe napisy i chmurki nie nachodzą; Esc zamyka menu „Eksport”.
 2. #380: film, GIF i obraz mają kształt widocznego boiska; podpis i znak pod boiskiem (Mac i telefon).
 3. #382: „Zapisz PDF” daje A4, jeden krok na stronę, ze znakiem i linkiem na każdej stronie.
 4. #372: Udostępnij → „Link do animacji”; otwórz link w oknie prywatnym i na telefonie; nazwy zawodników ukryte,
    dopóki ich nie włączysz; wyłącz link i sprawdź, że przestał działać (podgląd i adres po #391).
-
-Po scaleniu:
-
 5. #381: otwórz https://tmcstudio.app/board?utm_source=rondopedia.com&lang=pl, kliknij w trawę, cofnij: pytanie
    „Wrócić do Rondopedii?”; „Zostań”, cofnij dwa razy: wychodzisz. Jako gość: „Zaloguj się”, cofnij: znika tylko okno.
 6. #383 (telefon w pionie): dwa rzędy pod boiskiem; „Ruch +” dodaje krok; „−” pyta „Usunąć ruch?”; Udostępnij u góry.
+
+7. #387 i #385. Porównaj kolory tekstów w 2,5D, w trybie do druku i w eksporcie. Obrót w pliku nie obraca tablicy.
+8. #386. Dodaj ćwiczenie, zmień nazwę i termin konspektu, sprawdź zapis oraz wyszukiwanie w kalendarzu.
+9. #389. Porównaj pobrany PDF z wydrukiem na Macu. Na telefonie „Drukuj” zapisuje plik.
+10. #388. Sprawdź spójność informacji o KSeF w FAQ i regulaminie.
 
 ## 5. Decyzje Krystiana
 
 - **Te sześć tematów (26.12):** bez podglądów i bez czekania na „scal”. Scalaj osobno po zielonych testach, Krystian
   sprawdza na tmcstudio.app. Testuje turami: daj **jedną** wspólną listę „Scalono, zweryfikuj to” na turę.
-  Tura 1: #378, #380, #382 (scalone), #381, #383 (lista na Maca i telefon). Tura 2: napisy i konspekt.
+  Jedna lista na Maca i telefon obejmuje również napisy, konspekt, eksport i PDF.
 - **Link do animacji (26.12):** scalić #372 z migracją i nazwami zawodników (domyślnie ukryte, włącza trener), bez
   czekania na prawnika (zrobione). Szkic zapisów do regulaminu pokazać Krystianowi; nie publikować bez jego zgody.
 - **Poza tym:** scalanie należy do Krystiana albo jego „scal N”. Migracje i produkcja zawsze po osobnym „tak”.
