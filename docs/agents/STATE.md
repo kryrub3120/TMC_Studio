@@ -53,6 +53,8 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 - Strony treści 1.0 (tag v1.0.0): biblioteki z filtrami, karty ćwiczeń, konto, plany treningu, druk A4,
   Stripe, e-maile, e-book double opt-in, FAQ, og:image, JSON-LD, a11y/axe, Lighthouse ≥ 95, PL/EN/ES.
 - Od 21.12 trzecia biblioteka, Defensopedia (10 działów, kolekcje, zapis na e-book), także w Pass i TMC Admin.
+- TMC Studio 0.24.0 (26.12): linki animacji dla zawodników i ich lista w koncie, nowy konspekt, okno „Zapisz obraz / PDF”, telefon w pionie,
+  napisy i wygląd pliku po swojemu, Wstecz i Esc. Czeka na testy Krystiana na produkcji.
 - TMC Studio 0.23.0: nowy edytor (paski pod boiskiem, menu kołowe, udostępnianie), Focus na iPadzie i komputerze, szybka animacja, pokaz 2,5D i wideo. Zapis animacji
   według planu: gość ogląda, Free zapisuje 2D (MP4, GIF), Pro także 2,5D (#326). Nowa strona główna (#310).
 - Identyfikacja „Zryw + Razem” na stronach i w sklepie. Edytor od 0.22.0 ma na komputerze układ widoku A.

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-26
+
 ### X i „← Nazwa” w prawym górnym rogu (2026-12-26)
 
 - Pokaz, zapis i udostępnianie: „← Tablica” lub „← Pokaz” w rogu ekranu (48 px). Okno otwarte z tablicy wraca do tablicy.
@@ -37,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - „Przekaż własność klubu” kończyło się błędem bazy za każdym razem (migracja `20261226150000`).
 - Przed przekazaniem widać, że subskrypcja Team nie przechodzi razem z klubem.
 
+### Zakupy z Wielkiej Brytanii wstrzymane (2026-12-26)
+- Do rejestracji VAT w UK nie sprzedajemy klientom z Wielkiej Brytanii i wyspy Man: płatność odmawia z komunikatem, a subskrypcja z brytyjskim adresem jest od razu anulowana (#397).
+
 ### Zasady kliknięć (2026-12-26)
 - Na komputerze jedno kliknięcie tylko zaznacza, także w Focusie. Panel z prawej otwiera wyłącznie jego uchwyt, więc boisko nie ucieka.
 - Na telefonie i iPadzie drugie szybkie dotknięcie nie uruchamia tego, co właśnie się otworzyło.
@@ -51,8 +56,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Koło prawego kliknięcia przy napisie (2026-12-26)
 - „Kolor” w kole otwiera wygląd napisu (kolor, tło, wielkość), więc zmianę od razu widać.
 - Pasek formatowania nie zasłania już koła.
-
-
 
 ### Konspekt: cały konspekt, panele, telefon i skróty (2026-12-26)
 - „Dodaj ćwiczenie” i „Więcej” to panel na całą wysokość obok boiska; ćwiczenia można szukać po nazwie, celu i numerze oraz zawęzić kategorią i folderem.
@@ -76,11 +79,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Mały komunikat zamiast konfetti (2026-12-26)
 - Komunikaty są na dole nad paskiem, z ✓, i zostają 4 sekundy. Błąd zostaje, aż zamkniesz go X.
 - Pierwszy element na boisku nie wyrzuca już konfetti.
-
-### Udostępnione linki w panelu konta (2026-12-26)
-- **Konto → Udostępnione linki** (i „Wszystkie Twoje linki” w Udostępnij): skopiuj, otwórz albo wyłącz każdy link, także z usuniętej lub niezapisanej tablicy.
-- Link nie ma terminu ważności. Wyłączenie pyta o potwierdzenie i jest ostateczne.
-- Testy bazy potwierdzają, że usunięcie projektu albo konta wyłącza link.
 
 ### Biblioteka pod boiskiem: otwieranie (2026-12-26)
 - Jedno kliknięcie pokazuje projekt na boisku, lista zostaje. Dwa kliknięcia (albo dwa stuknięcia, Enter na pokazanym) otwierają go, chowają listę i przywracają pasek edycji.
@@ -204,6 +202,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Obszar** ma kształty (prostokąt, koło, korytarz, dowolny) i wyłącznik przyciemnienia.
 - **Boisko:** kafelki „Pasy” i „Linie”, a „Do druku” to piąty wygląd boiska i nie zmienia już kolorów pasków. Obrysy są widoczne w druku.
 - **Ołówek** przy nazwie animacji. Post na X nie dostaje już ogólnego linku.
+
+## Strony treści (bez numeru wydania Studio)
 
 Zmiany stron treści i wspólne po `v1.0.0` (16.12.2026), przed startem sprzedaży. Zmiany samego TMC Studio są niżej, w wydaniach 0.14.0–0.23.0.
 

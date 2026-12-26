@@ -21,6 +21,8 @@ _Statusy na 2026-12-25 21:00 (UTC+0). DeepSeek Flash = domyślny wykonawca._
 | 0.23.0 | Wersja, „Co nowego”, Pomoc, strona główna | K | ✅ |
 | T-023 | Testy 0.23.0 na komputerze (29 uwag) | KR | ✅ |
 | #367–#371 | Poprawki po testach 0.23.0 (CHANGELOG „Unreleased”) | K | ✅ main |
+| 0.24.0 | Wersja, „Co nowego”, lista zmian i opisy | K | 🔄 |
+| T-024 | Testy 0.24.0 na produkcji (Mac i telefon) | KR | ○ po wydaniu |
 | #352–#361 | Nowy panel TMC Admin; przegląd przez KR | K / KR | ✅ main, przegląd 🔄 |
 | NEWS | Wysyłka newslettera: strumień Broadcast w Postmarku + zmienna w Netlify | KR | ⏳ |
 | #372 | Publiczna strona animacji; nie scalać przed tekstami prawnika | KR | ⏳ |
