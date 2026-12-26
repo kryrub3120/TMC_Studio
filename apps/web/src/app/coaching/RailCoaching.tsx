@@ -5,7 +5,7 @@ import {
   newSessionDate, takeDateFromName, DEFAULT_EXERCISE_DETAILS, DEFAULT_SESSION_PLAN_DETAILS,
   type ExerciseDetails, type SessionExerciseItem, type SessionPlanDetails,
 } from '@tmc/core';
-import { ProjectPreview, useTranslation, type ProjectItem } from '@tmc/ui';
+import { ProjectPreview, useTranslation, type ProjectItem, useLayer } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { withCurrentStepElements } from '../../store/slices/documentSlice';
@@ -129,6 +129,7 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
   const [pdfError, setPdfError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pop, setPop] = useState<'date' | 'more' | 'item' | 'add' | null>(askName ? 'date' : null);
+  useLayer(pop !== null, () => setPop(null));
   const [selected, setSelected] = useState('');
   const [query, setQuery] = useState('');
   const [removed, setRemoved] = useState<{ item: SessionExerciseItem; index: number }>();

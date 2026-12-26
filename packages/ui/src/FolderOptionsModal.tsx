@@ -2,6 +2,7 @@
  * Folder Options Modal - Rename and change color
  */
 
+import { useLayer } from './backStack.js';
 import { useState } from 'react';
 import { FolderColorPicker } from './FolderColorPicker';
 import { useTranslation } from './i18n.js';
@@ -23,6 +24,7 @@ export function FolderOptionsModal({
 }: FolderOptionsModalProps) {
   const { t } = useTranslation();
   const [name, setName] = useState(folderName);
+  useLayer(isOpen, onClose);
   const [color, setColor] = useState(folderColor);
 
   if (!isOpen) return null;

@@ -6,7 +6,7 @@ import {
   getPitchDimensions, type SquadPlayer, type Team,
 } from '@tmc/core';
 import { formations, getAbsolutePositions, type Formation } from '@tmc/presets';
-import { parseSquadRoster, scrollHorizontalStrip, TEAM_KIT_PRESETS, useTranslation } from '@tmc/ui';
+import { parseSquadRoster, scrollHorizontalStrip, TEAM_KIT_PRESETS, useTranslation, useLayer } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { boardSquad } from '../../utils/boardSquad';
@@ -83,6 +83,8 @@ export function SquadStrip({ pro }: { pro: boolean }) {
   const [part, setPart] = useState<'kits' | 'primaryColor' | 'secondaryColor' | 'goalkeeperColor'>('kits');
   const [saved, setSaved] = useState(false);
   const [popover, setPopover] = useState<Popover>();
+  useLayer(popover !== undefined, () => setPopover(undefined));
+  useLayer(kit, () => setKit(false));
   const [name, setName] = useState('');
   const [number, setNumber] = useState('');
   const [bulk, setBulk] = useState('');

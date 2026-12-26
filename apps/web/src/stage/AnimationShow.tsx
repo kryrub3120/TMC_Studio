@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { isDialogOpen, useTranslation, type Cycle } from '@tmc/ui';
+import { isDialogOpen, useTranslation, type Cycle, useLayer } from '@tmc/ui';
 import { CaptionStylePicker } from '../app/board/CaptionStylePicker';
 import { ViewSwitch } from '../app/board/ViewSwitch';
 import { EVENTS, track, trackExport } from '../lib/analytics';
@@ -589,6 +589,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     onClose();
   };
 
+  // Back closes the window over the show first, then the show.
+  useLayer(true, close);
+  useLayer(sheet !== 'none', closeSheet);
+
   useEffect(() => {
     if (sheet === 'share') track(EVENTS.SHARE_OPENED);
   }, [sheet]);
@@ -681,6 +685,8 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   /** Posting has a panel of its own, with the account and Pro inside it. */
   const sharing = sheet !== 'none' && (sheet === 'share' || action === 'share');
+
+  useLayer(sharing && sheet !== 'share', () => { resetResult(); setSheet('share'); });
 
   // Moving the canvas into the file's frame and back changes what is drawn.
   const framing = sheet !== 'none';

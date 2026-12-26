@@ -24,7 +24,7 @@ export function ContentSiteReturnLink({ showName = false }: { showName?: boolean
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
         <path d="M14 4H6v16h8M11 12h10M17 8l4 4-4 4" />
       </svg>
-      <span className={showName ? "min-w-0 truncate" : "hidden sm:inline lg:hidden 2xl:inline"}>{target.name}</span>
+      <span className={showName ? "min-w-0 truncate" : "hidden sm:inline"}>{target.name}</span>
     </a>
   );
 }

@@ -4,6 +4,7 @@
  * the squad with kits and to the pitch until those get their own places.
  */
 
+import { useLayer } from './backStack.js';
 import { useState, useRef, useEffect } from 'react';
 import { Toggle, SettingRow, SegmentedControl, Slider, ColorSwatchRow } from './primitives.js';
 import { Avatar } from './Avatar.js';
@@ -294,6 +295,10 @@ export function SettingsModal({
       setSuccess(null);
     }
   }
+
+  // Back leads from a section to the account first, then closes the panel.
+  useLayer(isOpen, onClose);
+  useLayer(isOpen && view !== 'home', () => setView('home'));
 
   // The panel is not modal (the pitch stays usable), but Escape still closes it.
   useEffect(() => {

@@ -1,4 +1,5 @@
 /** Help inside the account panel: search, common questions, topics and answers. */
+import { useLayer } from './backStack.js';
 import React, { useState } from 'react';
 import { useTranslation } from './i18n.js';
 import { KeyCaps } from './KeyCaps.js';
@@ -31,6 +32,7 @@ export const HelpPanel: React.FC<HelpPanelProps> = ({
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState<string | null>(null);
   const [answerId, setAnswerId] = useState<string | null>(null);
+  useLayer(topic !== null, () => { setTopic(null); setAnswerId(null); });
   const fine = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches;
 
   const questions = questionsForPlan(plan);
