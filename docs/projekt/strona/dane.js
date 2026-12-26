@@ -2,7 +2,7 @@
 // stan: 'strona' = na tmcstudio.app, 'robota' = zaakceptowane, wdrażane albo czeka w kolejce, 'propozycja' = czeka na akceptację Krystiana.
 // dzis / cel: pliki z img/ bez .webp. Końcówka -pc, -ipad, -tel mówi, jakie to urządzenie. cel = makieta.
 window.PROJEKT = {
-  stanNa: '26 grudnia 2026, 15:15',
+  stanNa: '26 grudnia 2026, 15:30',
   repo: 'https://github.com/kryrub3120/TMC_Studio/pull/',
   grupy: [
     { id: 'tablica', nazwa: 'Tablica', opis: 'Boisko jest najważniejsze. Lewe menu, górny pasek i dół mają zawsze to samo miejsce.', ekrany: [
@@ -63,44 +63,44 @@ window.PROJEKT = {
     { nr: 1, przyjal: 'koordynator', pytanie: 'Czy przycisk z drzwiami „Rondopedia” ma pytać przed wyjściem?', dlaczego: 'W przyjętym opisie pyta tylko „wstecz”. W testach brak pytania jest zapisany jako błąd.', polecam: 'Tak, to samo pytanie w obu miejscach.' },
     { nr: 2, przyjal: 'koordynator', pytanie: 'Który zielony jest kolorem przycisków w edytorze?', dlaczego: 'Dziś są dwa obok siebie: „Udostępnij” ma ciemniejszy, a „2D” i pokaz jaśniejszy.', polecam: 'Ciemniejszy #2EE6A6 wszędzie w aplikacji.', kolory: ['#2EE6A6', '#75EFD0'] },
     { nr: 3, przyjal: 'koordynator', pytanie: 'Czy „Drukuj” zostaje w menu na telefonie?', dlaczego: 'Na komputerze osobnego przycisku nie będzie, bo PDF jest w oknie zapisu. PR 395 ma jeszcze „Drukuj” w menu.', polecam: 'Zostawić do czasu nowego okna zapisu, potem usunąć.' },
-    { nr: 4, przyjal: 'koordynator', pytanie: 'Czy „Do druku” ma mieć własny przycisk na tablicy?', dlaczego: 'Makieta filmu ma go pod boiskiem, nowsza makieta zapisu już nie.', polecam: 'Nie. Wystarczy panel „Boisko”, klawisz W i „Wygląd pliku” przy zapisie.' },
-    { nr: 5, pytanie: 'Czy przyjmujesz zasady kliknięć?', dlaczego: 'Po przeklikaniu aplikacji jest 7 zasad i 20 miejsc, które działają różnie. Lista jest wyżej, w części „Kliknięcia”. Odpowiedz na karcie w czacie projektu.', polecam: 'Tak, a zacząć od trzech miejsc oznaczonych „Bardzo”.' }
+    { nr: 4, przyjal: 'koordynator', pytanie: 'Czy „Do druku” ma mieć własny przycisk na tablicy?', dlaczego: 'Makieta filmu ma go pod boiskiem, nowsza makieta zapisu już nie.', polecam: 'Nie. Wystarczy panel „Boisko”, klawisz W i „Wygląd pliku” przy zapisie.' }
   ],
   klikniecia: {
-    stan: 'propozycja',
+    stan: 'robota',
+    przyjete: 'Przyjęte przez Krystiana 26 grudnia o 15:27, razem z całą listą. Najpierw uciekające boisko i podwójne dotknięcia, potem Esc, wstecz i reszta.',
     strona: 'WbV1WybkXD66U1ZvxG2enX',
     // [zasada, stan]
     zasady: [
-      ['Jedno kliknięcie albo dotknięcie wybiera. Nic się nie przesuwa ani nie zasłania. Dotknięcie zawodnika otwiera koło.', 'propozycja'],
-      ['Dwa kliknięcia otwierają do pracy: projekt, numer, treść napisu, podpis kroku.', 'propozycja'],
-      ['Prawy przycisk i przytrzymanie robią to samo: otwierają koło.', 'propozycja'],
-      ['Ten sam przycisk drugi raz zamyka to, co otworzył.', 'propozycja'],
+      ['Jedno kliknięcie albo dotknięcie wybiera. Nic się nie przesuwa ani nie zasłania. Dotknięcie zawodnika otwiera koło.', 'robota'],
+      ['Dwa kliknięcia otwierają do pracy: projekt, numer, treść napisu, podpis kroku.', 'robota'],
+      ['Prawy przycisk i przytrzymanie robią to samo: otwierają koło.', 'robota'],
+      ['Ten sam przycisk drugi raz zamyka to, co otworzył.', 'robota'],
       ['Esc, X i „wstecz” robią to samo i cofają jeden krok.', 'robota'],
-      ['Pasek edycji wraca, gdy zaczynasz edycję. „Cofnij” i „Ponów” są widoczne przy każdym pasku na dole.', 'propozycja'],
-      ['Świeżo otwarte okno przez 0,35 s nie reaguje na dotknięcia, żeby drugie stuknięcie nic nie uruchomiło.', 'propozycja']
+      ['Pasek edycji wraca, gdy zaczynasz edycję. „Cofnij” i „Ponów” są widoczne przy każdym pasku na dole.', 'robota'],
+      ['Świeżo otwarte okno przez 0,35 s nie reaguje na dotknięcia, żeby drugie stuknięcie nic nie uruchomiło.', 'robota']
     ],
     // [miejsce, dziś, ma być, jak bardzo przeszkadza, kto naprawia]
     miejsca: [
-      ["Laptop, element na boisku", "1 kliknięcie otwiera panel z prawej, boisko maleje i ucieka o 130–210 px. Dwuklik gubi zaznaczenie zamiast otworzyć numer lub napis.", "1 zaznacza, boisko stoi. 2 otwierają numer lub napis.", "Bardzo", "Nikt jeszcze"],
+      ["Laptop, element na boisku", "1 kliknięcie otwiera panel z prawej, boisko maleje i ucieka o 130–210 px. Dwuklik gubi zaznaczenie zamiast otworzyć numer lub napis.", "1 zaznacza, boisko stoi. 2 otwierają numer lub napis.", "Bardzo", "W kolejce"],
       ["Biblioteka na dole", "Po 2 kliknięciach zostaje i zajmuje miejsce paska edycji.", "1 pokazuje projekt, 2 otwierają i chowają bibliotekę.", "Bardzo", "Wątek o bibliotece"],
-      ["Telefon: „Dodaj”, „Boisko”. iPad: „2,5D”", "Drugie szybkie stuknięcie dodaje piłkę, otwiera „Widok” albo „Udostępnij”. Po PR 395 i 401 „2,5D” otwiera tak okno zapisu, także na telefonie.", "Drugie stuknięcie nic nie robi.", "Bardzo", "Nikt jeszcze"],
-      ["Skład, Formacje, Widok, ćwiczenie, konspekt", "Pasek na dole zabiera cały pasek edycji, razem z Cofnij i Ponów.", "Cofnij i Ponów zostają widoczne.", "Średnio", "Nikt jeszcze"],
-      ["Pisanie podpisu kroku lub nazwy projektu", "Wstecz pyta, czy wyjść z aplikacji.", "Wstecz kończy pisanie.", "Średnio", "Nikt jeszcze"],
-      ["Focus: „Boisko”, „Nazwa i zapis”, „Reżyseria”", "Wstecz pyta o wyjście. Esc nie zamyka dwóch pierwszych.", "Esc i wstecz zamykają menu.", "Średnio", "Nikt jeszcze"],
-      ["Menu „···” przy krokach", "Esc go nie zamyka.", "Esc zamyka.", "Średnio", "Nikt jeszcze"],
-      ["Chmurki Wzrok, Obrys, Obszar", "Esc ich nie zamyka. Na Wzroku wstecz pyta o wyjście.", "Esc i wstecz zamykają chmurkę, efekt zostaje.", "Średnio", "Nikt jeszcze"],
-      ["Focus na laptopie", "1 kliknięcie w zawodnika otwiera koło, a w zwykłym widoku tylko zaznacza. 2 otwierają koło i pole numeru naraz.", "Tak samo jak w zwykłym widoku.", "Średnio", "Nikt jeszcze"],
-      ["iPad, zawodnik", "Przy włączonym Wzroku koło wymaga 2 dotknięć, bez Wzroku jednego.", "Zawsze jedno dotknięcie.", "Średnio", "Nikt jeszcze"],
+      ["Telefon: „Dodaj”, „Boisko”. iPad: „2,5D”", "Drugie szybkie stuknięcie dodaje piłkę, otwiera „Widok” albo „Udostępnij”. Po PR 395 i 401 „2,5D” otwiera tak okno zapisu, także na telefonie.", "Drugie stuknięcie nic nie robi.", "Bardzo", "W kolejce"],
+      ["Skład, Formacje, Widok, ćwiczenie, konspekt", "Pasek na dole zabiera cały pasek edycji, razem z Cofnij i Ponów.", "Cofnij i Ponów zostają widoczne.", "Średnio", "W kolejce"],
+      ["Pisanie podpisu kroku lub nazwy projektu", "Wstecz pyta, czy wyjść z aplikacji.", "Wstecz kończy pisanie.", "Średnio", "W kolejce"],
+      ["Focus: „Boisko”, „Nazwa i zapis”, „Reżyseria”", "Wstecz pyta o wyjście. Esc nie zamyka dwóch pierwszych.", "Esc i wstecz zamykają menu.", "Średnio", "W kolejce"],
+      ["Menu „···” przy krokach", "Esc go nie zamyka.", "Esc zamyka.", "Średnio", "W kolejce"],
+      ["Chmurki Wzrok, Obrys, Obszar", "Esc ich nie zamyka. Na Wzroku wstecz pyta o wyjście.", "Esc i wstecz zamykają chmurkę, efekt zostaje.", "Średnio", "W kolejce"],
+      ["Focus na laptopie", "1 kliknięcie w zawodnika otwiera koło, a w zwykłym widoku tylko zaznacza. 2 otwierają koło i pole numeru naraz.", "Tak samo jak w zwykłym widoku.", "Średnio", "W kolejce"],
+      ["iPad, zawodnik", "Przy włączonym Wzroku koło wymaga 2 dotknięć, bez Wzroku jednego.", "Zawsze jedno dotknięcie.", "Średnio", "W kolejce"],
       ["Biblioteka: grafika a ćwiczenie i konspekt", "1 kliknięcie w grafikę zostawia bibliotekę, w ćwiczenie lub konspekt ją zamyka.", "Wszystkie karty tak samo.", "Średnio", "Do dopilnowania w wątku o bibliotece"],
-      ["iPad pionowo, powrót z ćwiczenia", "Wstecz otwiera inny projekt niż ten sprzed ćwiczenia (na koncie testowym).", "Wraca do tego samego projektu.", "Średnio", "Nikt jeszcze"],
-      ["Otwarty konspekt, 2 razy „Konspekty” w menu", "Pierwszy raz pokazuje listę, drugi chowa listę razem z paskiem konspektu.", "Drugi raz wraca pasek konspektu.", "Mało", "Nikt jeszcze"],
-      ["Aktywny krok", "Na laptopie i iPadzie 1 kliknięcie od razu otwiera pisanie podpisu.", "1 wybiera krok, 2 otwierają podpis. Telefon bez zmian: pokazuje opcje kroku.", "Mało", "Nikt jeszcze"],
-      ["„?” na górnym pasku", "Drugi raz nie zamyka. Wstecz prowadzi do Konta, choć panel konta nie był otwarty.", "Drugi raz zamyka, wstecz wraca na tablicę.", "Mało", "Nikt jeszcze"],
-      ["„Widok”", "Jego pasek zakrywa przycisk, więc nie da się go wyłączyć tym samym kliknięciem.", "Drugi raz zamyka, jak Skład i Formacje.", "Mało", "Nikt jeszcze"],
-      ["Komunikat „Projekt wczytany”", "Zakrywa karty w bibliotece.", "Stoi nad paskiem biblioteki.", "Mało", "Nikt jeszcze"],
+      ["iPad pionowo, powrót z ćwiczenia", "Wstecz otwiera inny projekt niż ten sprzed ćwiczenia (na koncie testowym).", "Wraca do tego samego projektu.", "Średnio", "W kolejce"],
+      ["Otwarty konspekt, 2 razy „Konspekty” w menu", "Pierwszy raz pokazuje listę, drugi chowa listę razem z paskiem konspektu.", "Drugi raz wraca pasek konspektu.", "Mało", "W kolejce"],
+      ["Aktywny krok", "Na laptopie i iPadzie 1 kliknięcie od razu otwiera pisanie podpisu.", "1 wybiera krok, 2 otwierają podpis. Telefon bez zmian: pokazuje opcje kroku.", "Mało", "W kolejce"],
+      ["„?” na górnym pasku", "Drugi raz nie zamyka. Wstecz prowadzi do Konta, choć panel konta nie był otwarty.", "Drugi raz zamyka, wstecz wraca na tablicę.", "Mało", "W kolejce"],
+      ["„Widok”", "Jego pasek zakrywa przycisk, więc nie da się go wyłączyć tym samym kliknięciem.", "Drugi raz zamyka, jak Skład i Formacje.", "Mało", "W kolejce"],
+      ["Komunikat „Projekt wczytany”", "Zakrywa karty w bibliotece.", "Stoi nad paskiem biblioteki.", "Mało", "W kolejce"],
       ["Udostępnij i zapis otwarte z tablicy", "Esc i wstecz lądują w pokazie 2,5D.", "Wracają na tablicę.", "Średnio", "PR 401, sprawdzone"],
       ["Telefon: rzędy „Dodaj”, „Boisko”, opcje kroku", "Esc nie działa, wstecz pyta o wyjście.", "Zamykają rząd.", "Średnio", "PR 395, sprawdzone"],
-      ["Telefon: rząd „Efekty”", "Esc nie działa, wstecz pyta o wyjście. PR 395 tego nie obejmuje.", "Zamykają rząd.", "Średnio", "Nikt jeszcze"]
+      ["Telefon: rząd „Efekty”", "Esc nie działa, wstecz pyta o wyjście. PR 395 tego nie obejmuje.", "Zamykają rząd.", "Średnio", "W kolejce"]
     ]
   },
   sprzecznosci: [

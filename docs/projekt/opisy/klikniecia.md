@@ -1,5 +1,5 @@
 # Kliknięcia i okna: zasady i lista sprzeczności
-Status: PROPOZYCJA, czeka na akceptację Krystiana (oprócz Esc/X/wstecz, przyjętych 25.12). Sprawdzone 26.12.2026 na main 496ef3d, na scalonych lokalnie PR 395+400+401+402 i częściowo na tmcstudio.app. Tylko Chromium.
+Status: ZAAKCEPTOWANE przez Krystiana 26.12.2026, 15:27 („Tak, wszystko po kolei”). Kolejność: uciekające boisko i podwójne dotknięcia, potem Esc, wstecz i reszta, w małych PR-ach. Sprawdzone 26.12.2026 na main 496ef3d, na scalonych lokalnie PR 395+400+401+402 i częściowo na tmcstudio.app. Tylko Chromium.
 Pełna tabela 20 miejsc: [`ekrany.md`](../ekrany.md), „Zasady kliknięć”.
 
 ## Zasady

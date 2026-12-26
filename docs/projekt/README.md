@@ -9,7 +9,7 @@ tutaj, dopiero potem do kodu.
 - **Ekrany, uwagi, decyzje i różnice w ustaleniach:** [`ekrany.md`](ekrany.md).
 - **Szczegóły do wdrożenia:** [film i druk](opisy/film.md), [konspekt](opisy/konspekt.md), [napisy](opisy/napisy.md),
   [X i cofanie](opisy/cofanie.md), [PDF i znak](opisy/pdf-znak.md), [telefon](opisy/telefon.md),
-  [kliknięcia](opisy/klikniecia.md) (propozycja).
+  [kliknięcia](opisy/klikniecia.md).
   „Save image / PDF”, Udostępnij i lista linków: `docs/handoff/makiety/zapis-pdf/` (PR #399).
 
 ## Zasady
@@ -25,7 +25,7 @@ tutaj, dopiero potem do kodu.
 | „← Nazwa” | Wraca z innego ekranu („← Tablica”, „← Pokaz”, „← Konto”). Ten sam róg co X, nigdy oba naraz. |
 | Drzwi z nazwą | Wyjście z aplikacji do Rondopedii albo Throwinpedii. Z lewej, na telefonie w menu. |
 | Wstecz | X, Esc i „wstecz” cofają jeden krok. Na samej tablicy „wstecz” pyta o wyjście, drzwi pytają tak samo (wybór koordynatora). Pytania mają „Anuluj”, bez X. |
-| Kliknięcia | **Propozycja, czeka na Krystiana:** 1 klik wybiera, 2 otwierają do pracy, prawy przycisk otwiera koło. Lista w `ekrany.md`. |
+| Kliknięcia | Przyjęte przez Krystiana 26.12: 1 klik wybiera, 2 otwierają do pracy, prawy przycisk otwiera koło. Lista w `ekrany.md`. |
 | Napisy | Trener: ciemny pasek `#0B1425` ze znacznikiem `#FFD60A`. Zawodnik: biały. Opis: granat bez znacznika. Druk: czarne na białym. |
 | Pliki | Znak TMC i tmcstudio.app pod boiskiem, w każdym planie (znak 5,2%, adres 3,1% krótszego boku). Kształt pliku idzie za boiskiem. PDF: A4. |
 | Droga z pedii | Ćwiczenie, „Edytuj w TMC Studio”, tablica z tym ćwiczeniem, wyjście prosto na stronę tego ćwiczenia. |

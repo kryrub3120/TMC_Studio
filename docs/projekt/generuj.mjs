@@ -48,7 +48,7 @@ for (const g of p.grupy) {
 }
 const k = p.klikniecia;
 const clickState = { strona: 'na stronie', robota: 'przyjęte, w robocie', propozycja: 'propozycja, czeka na Krystiana' };
-out.push('', '## Zasady kliknięć', '', `Strona z przykładami: https://claude.ai/artifact/${k.strona}. Miejsca w kodzie: [opis](opisy/klikniecia.md).`, '');
+out.push('', '## Zasady kliknięć', '', `Strona z przykładami: https://claude.ai/artifact/${k.strona}. Miejsca w kodzie: [opis](opisy/klikniecia.md).`, '', k.przyjete, '');
 k.zasady.forEach(([rule, s], i) => out.push(`${i + 1}. ${rule} (${clickState[s]})`));
 out.push('', '| Miejsce | Dziś | Ma być | Przeszkadza | Kto naprawia |', '| --- | --- | --- | --- | --- |');
 for (const row of k.miejsca) out.push(`| ${row.join(' | ')} |`);
@@ -56,7 +56,8 @@ out.push('', '## Uwagi Krystiana', '', `Następny numer: ${p.nastepnyNr}.`, '', 
 for (const u of p.uwagi) out.push(`| ${u.nr} | ${u.tekst} | ${u.stan} | ${u.co} |`);
 out.push('', '## Czeka na decyzję Krystiana', '');
 const decision = (d) => `- **${d.nr}. ${d.pytanie}** ${d.dlaczego} ${d.przyjal ? 'Przyjęte' : 'Rekomendacja'}: ${d.polecam}`;
-out.push(...p.decyzje.filter((d) => !d.przyjal).map(decision));
+const open = p.decyzje.filter((d) => !d.przyjal).map(decision);
+out.push(...(open.length ? open : ['Teraz nic.']));
 out.push('', '## Przyjęte przez koordynatora, łatwo zmienić', '', 'To wybór koordynatora (26.12), nie odpowiedź Krystiana.', '');
 out.push(...p.decyzje.filter((d) => d.przyjal).map(decision));
 out.push('', '## Gdzie ustalenia się różniły', '', '| Temat | Wcześniej | Obowiązuje |', '| --- | --- | --- |');
