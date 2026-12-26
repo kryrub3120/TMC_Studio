@@ -128,6 +128,7 @@ export interface BoardCanvasSectionProps {
   onUpdateArrowEndpoint: (id: string, endpoint: 'start' | 'end' | 'control', position: Position) => void;
   onPlayerQuickEdit: (id: string, currentNumber: number | null | undefined) => void;
   onTextDoubleClick: (id: string) => void;
+  onStyleText?: (id: string) => void;
   onResizeText?: (id: string, boxWidth: number, position?: Position) => void;
   onMeasureText?: (id: string, box: { width: number; height: number }) => void;
   onTextResizeStateChange?: (id: string, isResizing: boolean) => void;
@@ -1061,7 +1062,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           touch={singleTap} close={() => setTouchTarget(undefined)} />
       )}
       {editable&&origin&&<div data-touch-layer="" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>
-      <TouchTools selectInkAt={selectInkAt} mouse={!!mouseWheel} key={mouseWheel ? 'menu-' + menu!.seq : wheelTarget?.id ?? 'field'} origin={origin} target={wheelTarget} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={closeWheel} editText={id => onTextDoubleClick?.(id)}/>
+      <TouchTools selectInkAt={selectInkAt} mouse={!!mouseWheel} key={mouseWheel ? 'menu-' + menu!.seq : wheelTarget?.id ?? 'field'} origin={origin} target={wheelTarget} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={closeWheel} editText={id => onTextDoubleClick?.(id)} styleText={props.onStyleText}/>
       </div>}
       {editable && <OutlinePick />}
     </div>

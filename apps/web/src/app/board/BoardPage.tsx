@@ -33,7 +33,7 @@ import {
 } from '@tmc/ui';
 import type { TutorialStep } from '@tmc/ui';
 import type { PitchBoardPreset, TextElement } from '@tmc/core';
-import { getPitchBoardId, DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, isTextElement } from '@tmc/core';
+import { getPitchBoardId, DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, isTextElement, planDisplayName } from '@tmc/core';
 import { ANIMATION_ENABLED, QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { useBoardStore } from '../../store';
 import { ShowHost } from '../../stage/ShowHost';
@@ -328,7 +328,14 @@ export function BoardPage(props: BoardPageProps) {
   const libraryMark: BoardPanel = section === 'all' ? 'library' : section === 'graphic' ? 'graphics' : section;
   // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
   const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
-  const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
+  // Without the left menu (a phone, an upright tablet) only the plan has a bar.
+  const planOnly = !rail && !props.embedded && !tutorialVisible && !state.showTutorial && window.innerHeight > 500 && bottomStrip === 'session';
+  const coachingBar = !focusMode && props.coaching ? (rail ? coachingKind : planOnly ? 'session' as const : null) : null;
+  const coachLayout = rail ? 'wide' as const : state.breakpoint === 'sm' ? 'phone' as const : 'portrait' as const;
+  const [portraitHost, setPortraitHost] = useState<HTMLDivElement | null>(null);
+  const [coachPanelHost, setCoachPanelHost] = useState<HTMLDivElement | null>(null);
+  const [coachPanel, setCoachPanel] = useState(false);
+  const [sheetHost, setSheetHost] = useState<HTMLDivElement | null>(null);
   // What back (and Escape) closes. A Focus the tablet starts in is not a step to undo.
   const startedInFocus = useRef(focusMode);
   if (!focusMode) startedInFocus.current = false;
@@ -423,10 +430,17 @@ export function BoardPage(props: BoardPageProps) {
           onOpenSquad: () => { onCloseProjectsDrawer(); setBottomStrip('squad'); },
           onOpenFormations: () => { onCloseProjectsDrawer(); setBottomStrip('forms'); },
           onOpenPlan: () => onOpenProjectsDrawer('session'),
+          // A phone lying down has no room for the plan.
+          onAddToPlan: props.coaching && state.boardDoc.projectType !== 'session' && window.innerHeight > 500 ? () => {
+            onCloseProjectsDrawer();
+            useUIStore.setState({ planAsk: 'board' });
+            setBottomStrip('session');
+          } : undefined,
         } : undefined}
         rail={rail}
         tutorialMenu={tutorialMenu}
-        projectName={state.boardDoc.name}
+        projectName={state.boardDoc.projectType === 'session'
+          ? planDisplayName(state.boardDoc.name, state.boardDoc.sessionPlanDetails?.date) : state.boardDoc.name}
         isSaved={state.isSaved}
         isSyncing={state.isSaving}
         stepInfo={state.boardDoc.steps.length > 1 ? t('bottomSteps.counter', { current: state.currentStepIndex + 1, total: state.boardDoc.steps.length }) : undefined}
@@ -628,6 +642,7 @@ export function BoardPage(props: BoardPageProps) {
             onUpdateArrowEndpoint={state.updateArrowEndpoint}
             onPlayerQuickEdit={handlers.handlePlayerQuickEdit}
             onTextDoubleClick={handlers.handleTextDoubleClick}
+            onStyleText={setLookFor}
             onResizeText={(id, boxWidth, position) => {
               useBoardStore.getState().updateTextProperties(id, { boxWidth, ...(position ? { position } : {}) });
             }}
@@ -730,12 +745,17 @@ export function BoardPage(props: BoardPageProps) {
               }}
             />
           )}
+          <div ref={setSheetHost} className="contents" />
         </div>
         {props.library}
+        {/* An upright tablet has the panel under the pitch. */}
+        <div ref={setPortraitHost} className="contents" />
         </div>
 
+        {/* The panel of the plan or exercise bar */}
+        <div ref={setCoachPanelHost} className="contents" />
         {/* Right Inspector */}
-        {!focusMode && !props.library && (!rail || state.selectedIds.length > 0) && inspector}
+        {!focusMode && !props.library && !coachPanel && (!rail || state.selectedIds.length > 0) && inspector}
       </div>
 
       {/* The library strip takes the place of the bench and playback bar. */}
@@ -744,7 +764,7 @@ export function BoardPage(props: BoardPageProps) {
       <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: '' } : {})}>
       {!focusMode && <>
       {coachingBar && props.coaching && (
-        <RailCoaching key={coachingBar} {...props.coaching} kind={coachingBar} onClose={() => setBottomStrip(null)}
+        <RailCoaching key={coachingBar} {...props.coaching} layout={coachLayout} panelHost={coachLayout === 'wide' ? coachPanelHost : coachLayout === 'portrait' ? portraitHost : document.body} onPanel={setCoachPanel} sheetHost={sheetHost} kind={coachingBar} onClose={() => setBottomStrip(null)}
           onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => { setAskPlanName(true); setBottomStrip('session'); }}
           askName={askPlanName}
           onLimit={() => onOpenPricingModal()} />

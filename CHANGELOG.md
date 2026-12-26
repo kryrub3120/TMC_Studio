@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Koło prawego kliknięcia przy napisie (2026-12-26)
+- „Kolor” w kole otwiera wygląd napisu (kolor, tło, wielkość), więc zmianę od razu widać.
+- Pasek formatowania nie zasłania już koła.
+
+### Konspekt: cały konspekt, panele, telefon i skróty (2026-12-26)
+- „Dodaj ćwiczenie” i „Więcej” to panel na całą wysokość obok boiska; ćwiczenia można szukać po nazwie, celu i numerze oraz zawęzić kategorią i folderem.
+- „Cały konspekt” (`Shift+F`) pokazuje listę w miejscu boiska i zastępuje osobną stronę. Na telefonie konspekt jest na cały ekran, na iPadzie w pionie panel jest pod boiskiem.
+- Wybór zajętego dnia pyta „Otwórz tamten / Zostaw”, po przeniesieniu konspektu jest „Cofnij”.
+- Nazwa konspektu nie zawiera już daty, także z własnego szablonu; data pokazuje się obok i w nazwie pliku.
+- Telefon: w menu ☰ pozycja „Dodaj do konspektu” dodaje otwartą tablicę.
+- Skróty konspektu na liście skrótów, w palecie `⌘K` i w dymkach; na ćwiczeniu strzałki, `Option`+strzałki, `−`/`+`, `Delete`.
+
 ### TMC Studio: większy znak pod boiskiem na obrazkach
 - PNG, JPG, GIF i SVG z tablicy mają tło w kolorze boiska aż do brzegu, a znak TMC Studio z adresem stoi pod liniami (pion: po lewej, poziom: po prawej). SVG wcześniej nie miał znaku.
 - Znak na obrazkach, filmie i GIF-ie jest większy (postać 5,2%, adres 3,1% krótszego boku), w pełnym kryciu i czytelny na białym boisku.
