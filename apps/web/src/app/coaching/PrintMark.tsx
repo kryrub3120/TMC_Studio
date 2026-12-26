@@ -14,7 +14,7 @@ export function PrintMark() {
       role="img"
       aria-label="TMC Studio, tmcstudio.app"
       viewBox={`0 ${-SIZE * 0.16} ${WIDTH} ${SIZE * FIGURE}`}
-      className="fixed bottom-0 right-0 hidden h-5 print:block"
+      className="fixed bottom-0 right-0 hidden h-6 bg-white p-0.5 print:block"
     >
       <g transform={`translate(0 ${-SIZE * 0.16}) scale(${(SIZE * FIGURE) / 100})`} fill="none" strokeLinecap="round" strokeLinejoin="round">
         {STROKES.map(([, width, path], i) => (
