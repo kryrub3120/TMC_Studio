@@ -524,10 +524,10 @@ describe('Checkout Security (create-checkout.ts)', () => {
     expect(callArgs.custom_text.terms_of_service_acceptance.message).toContain(
       'https://tmcstudio.app/pl/terms/',
     );
-    expect(callArgs.metadata.terms_consent_version).toBe('2026-12-25');
+    expect(callArgs.metadata.terms_consent_version).toBe('2026-12-26');
     expect(callArgs.metadata.withdrawal_consent_required).toBe('true');
     expect(callArgs.metadata.checkout_currency).toBe('pln');
-    expect(callArgs.subscription_data.metadata.terms_consent_version).toBe('2026-12-25');
+    expect(callArgs.subscription_data.metadata.terms_consent_version).toBe('2026-12-26');
   });
 
   it('falls back to English for an unsupported checkout locale', async () => {
