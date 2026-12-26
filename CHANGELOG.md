@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PNG, JPG, GIF i SVG z tablicy mają tło w kolorze boiska aż do brzegu, a znak TMC Studio z adresem stoi pod liniami (pion: po lewej, poziom: po prawej). SVG wcześniej nie miał znaku.
 - Znak na obrazkach, filmie i GIF-ie jest większy (postać 5,2%, adres 3,1% krótszego boku), w pełnym kryciu i czytelny na białym boisku.
 
+### Telefon w pionie: górny pasek i menu (2026-12-26)
+- Na telefonie u góry jest jeden rząd: menu, nazwa ze stanem zapisu, „Zapisz” i „Udostępnij”. Reszta (Biblioteka, Nowa animacja, Konspekt, Drukuj, Skład, Formacje, Focus, Pomoc, Konto) jest w menu.
+- Wstecz, Esc i X zamykają menu oraz otwarty rząd narzędzi.
+- Przeciągany palcem zawodnik ma pierścień, a jego numer widać nad palcem.
+- Nowa animacja utworzona na telefonie w pionie ma boisko pionowe.
+
 ### Napisy po swojemu (2026-12-26)
 - Kolor, tło i wielkość napisów trenera: dla wszystkich albo tylko dla jednego.
 - „Zapamiętaj dla nowych projektów” i „Przywróć wygląd TMC”. Zapisane projekty i linki się nie zmieniają.
