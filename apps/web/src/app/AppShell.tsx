@@ -401,7 +401,8 @@ export function AppShell() {
     const type = board.projectType;
     if (opened !== id || (type !== 'exercise' && type !== 'session')) return;
     const ui = useUIStore.getState();
-    if ((ui.breakpoint !== 'lg' && ui.breakpoint !== 'xl') || window.innerHeight <= 500) return;
+    // Without the left menu only the plan has a bar; an exercise keeps its form there.
+    if ((type === 'exercise' && ui.breakpoint !== 'lg' && ui.breakpoint !== 'xl') || window.innerHeight <= 500) return;
     // Focus hides the bar.
     if (ui.focusMode) ui.toggleFocusMode();
     setBoardEditorOverride(true);
@@ -742,6 +743,17 @@ export function AppShell() {
       || (Boolean(window.document.querySelector('.board-page'))
         && (useBoardStore.getState().selectedIds.length > 0 || useUIStore.getState().activeTool !== null)));
   }, []);
+
+  // A plan is shown whole in the editor, not on a page of its own. A phone lying down keeps the page.
+  useEffect(() => {
+    if (document.projectType !== 'session' || boardEditorOverride || !tallEnough) return;
+    const ui = useUIStore.getState();
+    if (ui.focusMode) ui.toggleFocusMode();
+    setBoardEditorOverride(true);
+    sessionStorage.setItem('tmc-on-pitch', '1');
+    ui.setBottomStrip('session');
+    ui.setPlanFull(true);
+  }, [document.projectType, boardEditorOverride, tallEnough]);
 
   // Escape closes the strip once nothing else wants the key: a selection, a menu,
   // a dialog or a text field come first.

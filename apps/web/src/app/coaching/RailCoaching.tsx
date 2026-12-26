@@ -1,11 +1,11 @@
 /** The thin coaching bar under the pitch: the session plan and the exercise fields. */
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   newSessionDate, planFileName, takeDateFromName, DEFAULT_EXERCISE_DETAILS, DEFAULT_SESSION_PLAN_DETAILS,
   type ExerciseDetails, type SessionExerciseItem, type SessionPlanDetails,
 } from '@tmc/core';
-import { ProjectPreview, useTranslation, type ProjectItem, useLayer } from '@tmc/ui';
+import { useTranslation, type ProjectItem, useLayer } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { withCurrentStepElements } from '../../store/slices/documentSlice';
@@ -17,6 +17,9 @@ import { PlanCalendar } from './PlanCalendar';
 import { SidePanel } from './SidePanel';
 import { AddExercisePanel } from './AddExercisePanel';
 import { PlanMore } from './PlanMore';
+import { PlanSheet } from './PlanSheet';
+import { Thumb } from './PlanThumb';
+import { itemKey } from './planKeys';
 
 export interface CoachingData {
   project: ProjectItem;
@@ -38,6 +41,10 @@ type Props = CoachingData & {
   onLimit: () => void;
   /** Show "name and date" right away, e.g. after "add to the plan". */
   askName?: boolean;
+  /** Beside the board, under it (an upright tablet), or the whole screen (a phone). */
+  layout: 'wide' | 'portrait' | 'phone';
+  /** Where the whole plan goes, over the pitch. */
+  sheetHost: HTMLElement | null;
   /** Where the panel on the right of the pitch goes. */
   panelHost: HTMLElement | null;
   onPanel: (open: boolean) => void;
@@ -89,12 +96,14 @@ function PlanName({ name, onCommit }: { name: string; onCommit: (name: string, d
   );
 }
 
-function Popover({ title, onClose, side, wide, children }: { title: string; onClose: () => void; side: 'left' | 'center' | 'right'; wide?: boolean; children: ReactNode }) {
+function Popover({ title, onClose, side, wide, phone, children }: { title: string; onClose: () => void; side: 'left' | 'center' | 'right'; wide?: boolean; phone?: boolean; children: ReactNode }) {
   const { t } = useTranslation();
   const place = { left: 'left-3', center: 'left-1/2 -translate-x-1/2', right: 'right-3' }[side];
   return (
     <div role="dialog" aria-label={title} data-testid="coaching-popover"
-      className={`absolute bottom-full z-50 mb-2 flex max-h-[min(70vh,560px)] ${wide ? 'w-[600px]' : 'w-[390px]'} max-w-[calc(100vw-24px)] flex-col gap-2 overflow-y-auto rounded-3xl border border-border bg-surface p-3 shadow-2xl ${place}`}>
+      className={`z-50 flex flex-col gap-2 overflow-y-auto border border-border bg-surface p-3 shadow-2xl ${phone
+        ? 'fixed inset-x-0 bottom-0 max-h-[85dvh] rounded-t-3xl pb-[calc(12px+env(safe-area-inset-bottom))]'
+        : `absolute bottom-full mb-2 max-h-[min(70vh,560px)] ${wide ? 'w-[600px]' : 'w-[390px]'} max-w-[calc(100vw-24px)] rounded-3xl ${place}`}`}>
       <div className="flex items-center gap-2">
         <h2 className="min-w-0 flex-1 truncate text-base font-extrabold uppercase italic">{title}</h2>
         <button type="button" className={round} aria-label={t('boardRail.close')} onClick={onClose}>×</button>
@@ -104,17 +113,7 @@ function Popover({ title, onClose, side, wide, children }: { title: string; onCl
   );
 }
 
-function Thumb({ item }: { item: SessionExerciseItem }) {
-  if (!item.previewDocument) return null;
-  return (
-    <span className="pointer-events-none block h-11 w-[68px] shrink-0 overflow-hidden rounded-lg">
-      <ProjectPreview project={{ id: item.id, name: item.name, updatedAt: item.previewDocument.updatedAt,
-        document: item.previewDocument, isCloud: false }} />
-    </span>
-  );
-}
-
-export function RailCoaching({ project, projects, update, rename, createPlan, saveStatus, kind, onBrowse, onPlan, onClose, onLimit, askName, panelHost, onPanel, folders }: Props) {
+export function RailCoaching({ project, projects, update, rename, createPlan, saveStatus, kind, onBrowse, onPlan, onClose, onLimit, askName, panelHost, onPanel, folders, sheetHost, layout }: Props) {
   const { t, language } = useTranslation();
   const shared = useSharedPlan(project.projectType, onLimit);
   const own = { ...DEFAULT_SESSION_PLAN_DETAILS, ...project.sessionPlanDetails };
@@ -134,6 +133,15 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
   const [pdfError, setPdfError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pop, setPop] = useState<'date' | 'more' | 'item' | 'add' | null>(askName ? 'date' : null);
+  // A picked day that has a plan already, and the last move, so it can be taken back.
+  const [clash, setClash] = useState<string>();
+  const [moved, setMoved] = useState<{ from: string; to: string }>();
+  useEffect(() => { if (pop !== 'date') setClash(undefined); }, [pop]);
+  useEffect(() => {
+    if (!moved) return;
+    const timer = setTimeout(() => setMoved(undefined), 6000);
+    return () => clearTimeout(timer);
+  }, [moved]);
   useLayer(pop !== null, () => setPop(null));
   const [selected, setSelected] = useState('');
   const [removed, setRemoved] = useState<{ item: SessionExerciseItem; index: number }>();
@@ -156,16 +164,30 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
       if (!event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
       const keys: Record<string, 'date' | 'add' | 'more'> = kind === 'session' ? { KeyW: 'date', KeyE: 'add', KeyI: 'more' } : { KeyI: 'more' };
       const next = keys[event.code];
-      if (!next) return;
+      if (!next && !(kind === 'session' && event.code === 'KeyF')) return;
       if ((event.target as HTMLElement).closest?.('input, textarea, select, [contenteditable="true"]')) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      if (!next) {
+        const ui = useUIStore.getState();
+        setPop(null);
+        ui.setPlanFull(!ui.planFull);
+        return;
+      }
       setPop(open => open === next ? null : next);
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [kind]);
-  const exportPdf = async () => {
+  const phone = layout === 'phone';
+  // A phone has no room for the pitch beside a plan: the plan is the screen.
+  const full = (useUIStore(s => s.planFull) || phone) && kind === 'session';
+  const [ownSheet, setOwnSheet] = useState<HTMLDivElement | null>(null);
+  const setFull = useUIStore(s => s.setPlanFull);
+  useLayer(full, () => phone ? onClose() : setFull(false), { escape: true });
+  // Nothing stays selected under the plan, so Escape goes straight back to the board.
+  useEffect(() => { if (full) useBoardStore.getState().clearSelection(); }, [full]);
+  const exportPdf = async (print = false) => {
     if (busy) return;
     setPdfError(false);
     if (kind === 'session') {
@@ -174,7 +196,7 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
         await downloadSessionPdf(
           { name: planName, details: { ...plan, date }, profile: useUIStore.getState().coachingProfile,
             projects, language, t },
-          { filename: planFileName(pdfFilename(planName, kind), date), forPrint: useUIStore.getState().isPrintMode });
+          { filename: planFileName(pdfFilename(planName, kind), date), forPrint: useUIStore.getState().isPrintMode, print });
       } catch {
         setPdfError(true);
       } finally {
@@ -225,6 +247,24 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
     setPop(null);
     save({ exercises: items.filter((_, i) => i !== index) });
   };
+  const actions = {
+    move,
+    minutes: (index: number, by: number) => editItem(index, { durationMinutes: Math.max(1, items[index].durationMinutes + by) }),
+    remove,
+  };
+  // Shift+Cmd+P: the PDF of the plan, not of the board.
+  const pdfRef = useRef(exportPdf);
+  pdfRef.current = exportPdf;
+  useEffect(() => {
+    if (kind !== 'session') return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.code !== 'KeyP' || !event.shiftKey || !(event.metaKey || event.ctrlKey)) return;
+      event.preventDefault();
+      if (!event.repeat) void pdfRef.current();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [kind]);
   const restore = () => {
     if (!removed) return;
     const next = [...items];
@@ -239,10 +279,21 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
   const relative = date === toDateValue(now) ? t('boardRail.today') + ', ' : date === toDateValue(tomorrow) ? t('boardRail.tomorrow') + ', ' : '';
   const dayLabel = relative + dayDate.toLocaleDateString(language, { weekday: 'short', day: 'numeric', month: 'numeric' });
   const after = (days: number) => toDateValue(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days));
-  const setDay = (value: string) => shared.shared ? shared.pickDate(value) : save({ date: value });
+  const moveTo = (value: string, name?: string) => {
+    if (shared.clashes(value)) {
+      if (name !== undefined) shared.rename(name);
+      setClash(value);
+      return;
+    }
+    setClash(undefined);
+    if (shared.moves(value)) setMoved({ from: date, to: value });
+    shared.pickDate(value, name);
+  };
+  const setDay = (value: string) => shared.shared ? moveTo(value) : save({ date: value });
+  const shortDay = (value: string) => new Date(value + 'T00:00').toLocaleDateString(language, { day: 'numeric', month: 'numeric' });
   const setName = (next: string, day?: string) => {
     if (shared.shared) {
-      if (day) shared.pickDate(day, next);
+      if (day) moveTo(day, next);
       else shared.rename(next);
       return;
     }
@@ -266,6 +317,10 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
     ...projects.filter(item => item.id !== project.id && (item.projectType === 'exercise' || item.exerciseDetails))]
     .filter(item => item.projectType !== 'session');
   const coachStaff = useUIStore(s => s.coachingProfile.staff);
+  const coachSquad = useUIStore(s => s.coachingProfile.squad);
+  const boardSquad = useBoardStore(s => s.document.squad);
+  const squad = coachSquad?.length ? coachSquad : boardSquad ?? [];
+  const positionGroups = useUIStore(s => s.coachingProfile.positionGroups) ?? [];
 
   const setExercise = (patch: Partial<ExerciseDetails>, description = project.description) =>
     update({ exerciseDetails: { ...details, ...patch }, description });
@@ -283,22 +338,22 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
   const fieldValue = (key: typeof textFields[number]) => key === 'description' ? project.description ?? '' : details[key];
   const shown = textFields.filter(key => fieldValue(key) || opened.includes(key));
   const pdfButton = (
-    <button type="button" className={primary} data-testid="rail-pdf" disabled={busy} onClick={exportPdf}
+    <button type="button" className={primary} data-testid="rail-pdf" disabled={busy} onClick={() => void exportPdf()}
       aria-label={t(kind === 'exercise' ? 'coaching.exercise.downloadPdf' : 'coaching.session.downloadPdf')}>
       {busy ? '…' : 'PDF'}
     </button>
   );
   const browse = <button type="button" className={`${soft} min-h-11 px-3`} data-testid="rail-browse" onClick={onBrowse}>{t('boardRail.library')}</button>;
 
-  return (
+  const bar = (
     <section data-testid={'rail-form-' + kind} aria-label={t(`boardRail.${kind}`)}
       onKeyDown={event => { if (event.key === 'Escape' && pop) { event.stopPropagation(); setPop(null); } }}
-      className={`relative flex h-20 w-full shrink-0 items-center gap-2 border-t border-border bg-surface px-3 text-text ${pop ? 'z-[200]' : 'z-30'}`}>
+      className={`relative flex w-full shrink-0 items-center gap-2 border-t border-border bg-surface px-3 text-text ${phone ? 'min-h-[72px] pb-[env(safe-area-inset-bottom)]' : 'h-20'} ${pop ? 'z-[200]' : 'z-30'}`}>
       {pdfError && <p role="alert" className="absolute bottom-full right-3 mb-2 rounded-xl bg-surface px-3 py-2 text-sm text-red-400">{t('coaching.exercise.pdfError')}</p>}
 
       <fieldset disabled={kind === 'session' && shared.shared && !shared.ready} className="contents">
       {kind === 'session' ? <>
-        <button type="button" data-testid="plan-head" aria-expanded={pop === 'date'} onClick={() => toggle('date')}
+        {!phone && <><button type="button" data-testid="plan-head" aria-expanded={pop === 'date'} onClick={() => toggle('date')}
           title={`${t('boardRail.nameAndDate')} (⇧W)`}
           className={`${soft} h-14 max-w-[260px] px-4 text-left leading-5 ${pop === 'date' ? 'ring-2 ring-inset ring-accent' : ''}`}>
           <span data-testid="plan-title" className="block truncate font-extrabold">{planName}</span>
@@ -306,9 +361,10 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
             {dayLabel}{plan.startTime ? ` · ${span(0, total)}` : ''}
           </span>
         </button>
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
+        <div data-plan-list className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
           {items.map((item, index) => (
-            <button key={item.id} type="button" data-testid="plan-item" data-minutes={item.durationMinutes}
+            <button key={item.id} type="button" data-testid="plan-item" data-minutes={item.durationMinutes} data-plan-entry
+              onKeyDown={event => itemKey(event, index, items.length, actions)}
               aria-label={`${index + 1}. ${item.name}, ${item.durationMinutes} min`} title={item.name}
               aria-expanded={pop === 'item' && selected === item.id}
               onClick={() => { setSelected(item.id); setPop(pop === 'item' && selected === item.id ? null : 'item'); }}
@@ -321,11 +377,13 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
           <button type="button" data-testid="plan-add" aria-label={t('boardRail.addExercise')} aria-expanded={pop === 'add'}
             onClick={() => toggle('add')}
             className="h-14 w-14 shrink-0 rounded-2xl border-2 border-dashed border-accent/60 text-2xl text-accent">+</button>
-        </div>
+        </div></>}
+        {phone && <button type="button" data-testid="plan-add" aria-label={t('boardRail.addExercise')} aria-expanded={pop === 'add'}
+          onClick={() => toggle('add')} className="h-12 w-12 shrink-0 rounded-2xl border-2 border-dashed border-accent/60 text-2xl text-accent">+</button>}
         {toCopy > 0 && <button type="button" data-testid="plan-copy-board" className={`${soft} h-11 px-3`} onClick={() => save(legacy)}>
           {t('boardRail.fromBoard', { count: toCopy })}
         </button>}
-        <div className="shrink-0 whitespace-nowrap px-1 text-right leading-5">
+        <div className={`shrink-0 whitespace-nowrap px-1 leading-5 ${phone ? 'mr-auto text-left' : 'text-right'}`}>
           <span data-testid="plan-total" className="block text-base font-extrabold text-accent">{total} min</span>
           <span role="status" data-testid="plan-status" data-status={status} className={`block text-xs ${status === 'failed' ? 'text-red-400' : 'text-muted'}`}>
             {t(`boardRail.status.${status}`)}
@@ -343,20 +401,36 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
         <Stepper name={t('coaching.exercise.players')} type="text" value={details.players} placeholder={String(boardPlayers)}
           onLess={() => playerStep(-1)} onMore={() => playerStep(1)} onType={players => setExercise({ players })} />
       </>}
+      {kind === 'session' && !full && <button type="button" data-testid="plan-full" title={`${t('boardRail.wholePlan')} (⇧F)`}
+        className={`${soft} h-11 px-3`} onClick={() => { setPop(null); setFull(true); }}>{t('boardRail.wholePlan')}</button>}
       <button type="button" data-testid="coaching-more" aria-expanded={pop === 'more'} onClick={() => toggle('more')}
         className={`${soft} h-11 px-3 ${pop === 'more' ? 'ring-2 ring-inset ring-accent' : ''}`}>{t('boardRail.more')}</button>
       {kind === 'exercise' && <button type="button" data-testid="rail-add-plan" className={primary} onClick={() => add(project)}>+ {t('boardRail.addToPlan')}</button>}
       {pdfButton}
       </fieldset>
-      <button type="button" className={round} aria-label={t('boardRail.close')} onClick={onClose}>×</button>
+      {!full && <button type="button" className={round} aria-label={t('boardRail.close')} onClick={onClose}>×</button>}
+
+      {full && (phone ? ownSheet : sheetHost) && <PlanSheet host={(phone ? ownSheet : sheetHost)!} name={planName} plan={{ ...DEFAULT_SESSION_PLAN_DETAILS, ...plan }}
+        subtitle={[dayDate.toLocaleDateString(language, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+          span(0, total), plan.venue].filter(Boolean).join(' · ')}
+        times={items.map((_, index) => plan.startTime ? clock(items.slice(0, index).reduce((sum, item) => sum + item.durationMinutes, 0)) : '')}
+        squad={squad} presets={positionGroups} save={patch => void save(patch)} actions={actions}
+        note={(index, notes) => editItem(index, { notes })} onPrint={() => void exportPdf(true)} onBack={() => phone ? onClose() : setFull(false)}
+        // One way back at a time: a panel or a sheet on a phone brings its own.
+        hideBack={phone && pop !== null} onHead={phone ? () => toggle('date') : undefined} />}
 
       {removed && kind === 'session' && <div role="status" className="absolute bottom-full left-1/2 z-40 mb-2 flex -translate-x-1/2 items-center gap-3 rounded-2xl bg-text py-1.5 pl-4 pr-1.5 text-sm font-semibold text-bg">
         <span className="whitespace-nowrap">{t('boardRail.removed', { name: removed.item.name })}</span>
         <button type="button" className="h-11 rounded-xl bg-surface px-3 text-accent" onClick={restore}>{t('boardRail.undo')}</button>
       </div>}
 
-      {kind === 'session' && pop === 'date' && <Popover side="left" wide title={t('boardRail.nameAndDate')} onClose={() => setPop(null)}>
-        <div className="grid grid-cols-2 gap-3">
+      {moved && moved.to === date && !removed && <div role="status" data-testid="plan-moved" className="absolute bottom-full left-1/2 z-40 mb-2 flex -translate-x-1/2 items-center gap-3 rounded-2xl bg-text py-1.5 pl-4 pr-1.5 text-sm font-semibold text-bg">
+        <span className="whitespace-nowrap">{t('boardRail.movedTo', { date: shortDay(moved.to) })}</span>
+        <button type="button" className="h-11 rounded-xl bg-surface px-3 text-accent" onClick={() => { setMoved(undefined); shared.pickDate(moved.from); }}>{t('boardRail.undo')}</button>
+      </div>}
+
+      {kind === 'session' && pop === 'date' && <Popover side="left" wide phone={phone} title={t('boardRail.nameAndDate')} onClose={() => setPop(null)}>
+        <div className={`grid gap-3 ${phone ? 'grid-cols-1' : 'grid-cols-2'}`}>
           <div className="flex min-w-0 flex-col gap-2">
             <PlanName name={planName} onCommit={setName} />
             <p data-testid="plan-day" className="text-sm font-bold first-letter:uppercase">
@@ -369,6 +443,13 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
                 </button>
               ))}
             </div>
+            {clash && <div role="alert" data-testid="plan-clash" className="flex flex-col gap-2 rounded-2xl border border-accent/60 p-2.5">
+              <p className="text-sm font-semibold">{t('boardRail.dayTaken', { date: shortDay(clash) })}</p>
+              <div className="flex flex-wrap gap-1.5">
+                <button type="button" className={chip(true)} onClick={() => { shared.pickDate(clash); setClash(undefined); }}>{t('boardRail.openOther')}</button>
+                <button type="button" className={chip(false)} onClick={() => setClash(undefined)}>{t('boardRail.keepDay', { date: shortDay(date) })}</button>
+              </div>
+            </div>}
             <div className="grid grid-cols-2 gap-2">
               <Field type="time" label={t('coaching.session.startTime')} value={plan.startTime} onChange={startTime => save({ startTime })} />
               <Field label={t('coaching.session.venue')} value={plan.venue} onChange={venue => save({ venue })} />
@@ -383,7 +464,7 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
         </div>
       </Popover>}
 
-      {kind === 'session' && pop === 'item' && current >= 0 && <Popover side="center" title={`${current + 1}. ${items[current].name}`} onClose={() => setPop(null)}>
+      {kind === 'session' && pop === 'item' && current >= 0 && <Popover side="center" phone={phone} title={`${current + 1}. ${items[current].name}`} onClose={() => setPop(null)}>
         {plan.startTime && <span className="text-sm text-muted">{span(items.slice(0, current).reduce((sum, item) => sum + item.durationMinutes, 0), items[current].durationMinutes)}</span>}
         <input aria-label={t('coaching.exercise.nameLabel')} className={input} value={items[current].name}
           onChange={event => editItem(current, { name: event.target.value })} />
@@ -399,17 +480,17 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
         <TextArea label={t('projects.session.notes')} rows={2} value={items[current].notes ?? ''} onChange={notes => editItem(current, { notes })} />
       </Popover>}
 
-      {kind === 'session' && pop === 'add' && panelHost && <SidePanel host={panelHost} title={t('boardRail.addExercise')} keys="⇧ E" onClose={() => setPop(null)}>
+      {kind === 'session' && pop === 'add' && panelHost && <SidePanel host={panelHost} title={t('boardRail.addExercise')} keys="⇧ E" layout={layout} onClose={() => setPop(null)}>
         <AddExercisePanel sources={library} folders={folders} openId={project.id} onAdd={add}
           counts={items.reduce((map, item) => map.set(item.projectId ?? '', (map.get(item.projectId ?? '') ?? 0) + 1), new Map<string, number>())} />
       </SidePanel>}
 
-      {kind === 'session' && pop === 'more' && panelHost && <SidePanel host={panelHost} title={t('boardRail.moreTraining')} keys="⇧ I" onClose={() => setPop(null)}>
+      {kind === 'session' && pop === 'more' && panelHost && <SidePanel host={panelHost} title={t('boardRail.moreTraining')} keys="⇧ I" layout={layout} onClose={() => setPop(null)}>
         <PlanMore plan={plan} staff={coachStaff} save={patch => save(patch)}
           note={`${planName} · ${t(shared.shared ? 'boardRail.sharedNote' : 'boardRail.projectNote')}`} />
       </SidePanel>}
 
-      {kind === 'exercise' && pop === 'more' && panelHost && <SidePanel host={panelHost} title={t('boardRail.more')} keys="⇧ I" onClose={() => setPop(null)}>
+      {kind === 'exercise' && pop === 'more' && panelHost && <SidePanel host={panelHost} title={t('boardRail.more')} keys="⇧ I" layout={layout} onClose={() => setPop(null)}>
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3">
         {series ? <>
           <div className="flex flex-col gap-2">
@@ -452,5 +533,12 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
         </div>
       </SidePanel>}
     </section>
+  );
+  if (!phone) return bar;
+  return (
+    <div data-testid="plan-phone" className="fixed inset-0 z-[150] flex flex-col bg-bg">
+      <div ref={setOwnSheet} className="relative min-h-0 flex-1" />
+      {bar}
+    </div>
   );
 }

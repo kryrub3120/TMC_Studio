@@ -2076,6 +2076,13 @@ export const pl: Dictionary = {
     },
   },
   boardRail: {
+    dayTaken: 'W dniu {{date}} jest już konspekt.',
+    openOther: 'Otwórz tamten',
+    keepDay: 'Zostaw {{date}}',
+    movedTo: 'Przeniesiono na {{date}}',
+    wholePlan: 'Cały konspekt',
+    load: 'Obciążenie i mikrocykl',
+    print: 'Drukuj',
     searchHint: 'Nazwa, cel albo numer',
     anyFolder: 'Każdy folder',
     allCategories: 'Wszystkie',

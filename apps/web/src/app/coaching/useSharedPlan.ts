@@ -106,8 +106,14 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
     }
   };
 
+  /** This plan is there and `next` already has another: the coach chooses which to keep. */
+  const present = Boolean(draft || existing);
+  const occupied = (next: string) => Boolean(drafts[next] || findPlan(cloudProjects, next));
+  const clashes = (next: string) => next !== date && present && occupied(next);
+  const moves = (next: string) => next !== date && present && !occupied(next);
+
   return {
-    shared, ready, date, name, details, planned, pickDate,
+    shared, ready, date, name, details, planned, pickDate, clashes, moves,
     change: (patch: Partial<SessionPlanDetails>) => write(patch),
     rename: (next: string) => write({}, next),
     unsaved: Boolean(draft),

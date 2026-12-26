@@ -2076,6 +2076,13 @@ export const es: Dictionary = {
     },
   },
   boardRail: {
+    dayTaken: 'Ya hay un plan el {{date}}.',
+    openOther: 'Abrir ese',
+    keepDay: 'Mantener {{date}}',
+    movedTo: 'Movido al {{date}}',
+    wholePlan: 'Plan completo',
+    load: 'Carga y microciclo',
+    print: 'Imprimir',
     searchHint: 'Nombre, objetivo o número',
     anyFolder: 'Cualquier carpeta',
     allCategories: 'Todas',

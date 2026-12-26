@@ -2270,6 +2270,13 @@ export const en = {
     },
   },
   boardRail: {
+    dayTaken: 'There is already a plan on {{date}}.',
+    openOther: 'Open that one',
+    keepDay: 'Keep {{date}}',
+    movedTo: 'Moved to {{date}}',
+    wholePlan: 'Whole plan',
+    load: 'Load and microcycle',
+    print: 'Print',
     searchHint: 'Name, aim or number',
     anyFolder: 'Any folder',
     allCategories: 'All',

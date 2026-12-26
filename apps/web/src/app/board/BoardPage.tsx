@@ -325,9 +325,14 @@ export function BoardPage(props: BoardPageProps) {
   const libraryMark: BoardPanel = section === 'all' ? 'library' : section === 'graphic' ? 'graphics' : section;
   // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
   const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
-  const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
+  // Without the left menu (a phone, an upright tablet) only the plan has a bar.
+  const planOnly = !rail && !props.embedded && !tutorialVisible && !state.showTutorial && window.innerHeight > 500 && bottomStrip === 'session';
+  const coachingBar = !focusMode && props.coaching ? (rail ? coachingKind : planOnly ? 'session' as const : null) : null;
+  const coachLayout = rail ? 'wide' as const : state.breakpoint === 'sm' ? 'phone' as const : 'portrait' as const;
+  const [portraitHost, setPortraitHost] = useState<HTMLDivElement | null>(null);
   const [coachPanelHost, setCoachPanelHost] = useState<HTMLDivElement | null>(null);
   const [coachPanel, setCoachPanel] = useState(false);
+  const [sheetHost, setSheetHost] = useState<HTMLDivElement | null>(null);
   // What back (and Escape) closes. A Focus the tablet starts in is not a step to undo.
   const startedInFocus = useRef(focusMode);
   if (!focusMode) startedInFocus.current = false;
@@ -718,8 +723,11 @@ export function BoardPage(props: BoardPageProps) {
               }}
             />
           )}
+          <div ref={setSheetHost} className="contents" />
         </div>
         {props.library}
+        {/* An upright tablet has the panel under the pitch. */}
+        <div ref={setPortraitHost} className="contents" />
         </div>
 
         {/* The panel of the plan or exercise bar */}
@@ -734,7 +742,7 @@ export function BoardPage(props: BoardPageProps) {
       <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: '' } : {})}>
       {!focusMode && <>
       {coachingBar && props.coaching && (
-        <RailCoaching key={coachingBar} {...props.coaching} panelHost={coachPanelHost} onPanel={setCoachPanel} kind={coachingBar} onClose={() => setBottomStrip(null)}
+        <RailCoaching key={coachingBar} {...props.coaching} layout={coachLayout} panelHost={coachLayout === 'wide' ? coachPanelHost : coachLayout === 'portrait' ? portraitHost : document.body} onPanel={setCoachPanel} sheetHost={sheetHost} kind={coachingBar} onClose={() => setBottomStrip(null)}
           onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => { setAskPlanName(true); setBottomStrip('session'); }}
           askName={askPlanName}
           onLimit={() => onOpenPricingModal()} />
