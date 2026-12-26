@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Social Media w panelu (2026-12-26)
+- Krótkie linki `tmcstudio.app/r/<kod>` liczą wejścia (bez danych o osobie), plan tygodnia i publikacje w TMC Admin, strona `tmcstudio.app/ig`.
+- Zapis, z którego linku przyszło konto, jest przygotowany i wyłączony do potwierdzenia podstawy prawnej.
+
 ## [0.24.0] - 2026-12-26
 
 ### X i „← Nazwa” w prawym górnym rogu (2026-12-26)
@@ -34,10 +38,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Telefon w pionie: druk i krótsze nazwy (2026-12-26)
 - Przy włączonym druku kafelek „Boisko” jest zaznaczony i ma ikonę drukarki.
 - Po hiszpańsku przycisk dodawania ruchu to „Mov.”, żeby kroki mieściły się na wąskim ekranie.
-
-### Social Media w panelu (2026-12-26)
-- Krótkie linki `tmcstudio.app/r/<kod>` liczą wejścia (bez danych o osobie), plan tygodnia i publikacje w TMC Admin, strona `tmcstudio.app/ig`.
-- Zapis, z którego linku przyszło konto, jest przygotowany i wyłączony do potwierdzenia podstawy prawnej.
 
 ### Klub: przekazanie własności działa (2026-12-26)
 - „Przekaż własność klubu” kończyło się błędem bazy za każdym razem (migracja `20261226150000`).
