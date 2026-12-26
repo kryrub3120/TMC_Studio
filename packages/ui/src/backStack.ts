@@ -171,6 +171,12 @@ export function setExitPrompt(ask: (() => void) | null) {
   }
 }
 
+/** The same question for a way out that is a button. False where nothing asks (desktop). */
+export function askToLeave() {
+  exitPrompt?.();
+  return exitPrompt !== null;
+}
+
 /** Closing the question means "stay": the next back asks again. */
 export function setExitPromptOpen(open: boolean) {
   promptOpen = open;
