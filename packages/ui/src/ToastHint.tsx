@@ -13,13 +13,16 @@ export interface ToastHintProps {
 
 /** ToastHint Component */
 export const ToastHint: React.FC<ToastHintProps> = ({ toast, onClose, closeLabel }) => {
+  // The list of projects stands at the bottom: the note goes above its cards.
+  const strip = toast ? document.querySelector('[data-testid="library-strip"]') : null;
+  const bottom = strip ? window.innerHeight - strip.getBoundingClientRect().top + 8 : undefined;
   const error = toast?.kind === 'error';
   // The status region stays in the page, so that a screen reader notices what appears in it.
   // An alert is announced when it appears, so it is there only with an error.
   return (
     <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-toast pointer-events-none w-max max-w-[calc(100vw-2rem)]"
       // Above an open window, such as the presentation with its "Save PDF".
-      style={{ zIndex: 'calc(var(--z-palette) + 1)' }}>
+      style={{ zIndex: 'calc(var(--z-palette) + 1)', bottom }}>
       <div role="status">{toast && !error && <Card key={toast.id} tick={toast.kind === 'done'} message={toast.message} />}</div>
       {toast && error && (
         <div role="alert">

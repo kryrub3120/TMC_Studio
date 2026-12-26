@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { boardViewport, openBoard, useCloudUser } from './cloud-board';
+import { settled } from './board-touch-helpers';
 
 test.use({ hasTouch: true, viewport: { width: 1194, height: 834 } });
 
@@ -47,6 +48,7 @@ test('place individual squad and saved lineup players in Focus', async ({ page }
   await expect(board).toHaveAttribute('data-element-count', String(count + 1));
   await page.getByTestId('strip-close').tap();
   await page.getByTestId('focus-open-formations').tap();
+  await settled(page);
   await page.getByTestId('strip-saved').tap();
   await page.getByTestId('strip-lineup-name').fill('Low block');
   await page.getByTestId('strip-lineup-save').tap();

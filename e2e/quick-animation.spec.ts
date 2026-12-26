@@ -165,7 +165,11 @@ test.describe('Focus', () => {
     const [start] = await players();
     const [scale, origin] = [await boardScale(page), await boardOrigin(page)];
     const center = { x: origin.x + start.position.x * scale, y: origin.y + start.position.y * scale };
-    if ((await boardViewport(page).getAttribute('data-selected-count')) !== '1') await page.touchscreen.tap(center.x, center.y);
+    if ((await boardViewport(page).getAttribute('data-selected-count')) !== '1') {
+      await page.touchscreen.tap(center.x, center.y);
+      // The wheel of the tapped player covers the grips.
+      await page.keyboard.press('Escape');
+    }
     const input = await page.context().newCDPSession(page);
     /** Move a finger round the player; degrees, 0 = up, clockwise. */
     const turn = async (radius: number, stops: number[]) => {

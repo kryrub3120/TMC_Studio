@@ -23,6 +23,7 @@
  */
 
 import type { Handler, HandlerEvent, HandlerContext } from '@netlify/functions';
+import { isUkCountry } from './_ukBlock';
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { getBillingCycleFromPriceId, getTierFromPriceId } from './_stripeConfig';
@@ -573,6 +574,15 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session): Promis
   const customerId = typeof session.customer === 'string'
     ? session.customer
     : session.customer?.id ?? getCustomerId(await retrieveSubscription(subscriptionId));
+
+  // A UK billing address got past the visitor-country check: end the subscription before
+  // it renews or the trial is charged. Money already taken is refunded by hand.
+  if (isUkCountry(session.customer_details?.address?.country)) {
+    await stripe.subscriptions.cancel(subscriptionId);
+    console.warn(`UK billing address: cancelled ${maskId(subscriptionId)}, amount to refund ${session.amount_total ?? 0}`);
+    await syncCustomer(customerId, session.client_reference_id);
+    return;
+  }
 
   await syncCustomer(customerId, session.client_reference_id);
   await sendPurchaseConfirmationEmail(stripe as unknown as BillingEmailStripe, session);

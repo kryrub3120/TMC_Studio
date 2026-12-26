@@ -53,6 +53,8 @@ export interface InspectorElement {
 export interface RightInspectorProps {
   isOpen: boolean;
   onToggle: () => void;
+  /** True while this Escape belongs to something else, so the panel stays. */
+  keepOnEscape?: () => boolean;
   selectedCount: number;
   /** The phone editor keeps the board clear until something is selected. */
   phone?: boolean;
@@ -652,6 +654,7 @@ const PropsTab: React.FC<{
 export const RightInspector: React.FC<RightInspectorProps> = ({
   isOpen,
   onToggle,
+  keepOnEscape,
   selectedCount,
   phone = false,
   selectedElement,
@@ -688,13 +691,14 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   // Close on Escape key
   React.useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape' && isOpen && !keepOnEscape?.()) {
         onToggle();
       }
     };
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [isOpen, onToggle]);
+    // In the capture phase: asked before the keyboard shortcuts change anything.
+    window.addEventListener('keydown', handleEscape, true);
+    return () => window.removeEventListener('keydown', handleEscape, true);
+  }, [isOpen, onToggle, keepOnEscape]);
 
   // ─── Drag handle: resize sidebar width by dragging its left edge ───
   const dragStateRef = useRef<{ startX: number; startWidth: number } | null>(null);

@@ -6,6 +6,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { boardViewport, expectSingleCloudProject, openBoard, useCloudUser } from './cloud-board';
+import { settled } from './board-touch-helpers';
 
 async function openFocus(page: Page, user: string, size = { width: 1194, height: 834 }) {
   await page.setViewportSize(size);
@@ -28,11 +29,12 @@ async function openPitchMenu(page: Page) {
 test.describe('Focus on a tablet', () => {
   test.use({ hasTouch: true });
 
-  test('a tap on the current step names it, and its caption is seen on the board', async ({ page }) => {
+  test('two taps on a step name it, and its caption is seen on the board', async ({ page }) => {
     const user = 'dev-e2e-focus-name';
     await openFocus(page, user);
     await page.getByTestId('motion-add').tap();
     await expect(boardViewport(page)).toHaveAttribute('data-step-count', '2');
+    await page.getByTestId('motion-step-1').tap();
     await page.getByTestId('motion-step-1').tap();
     const field = page.getByTestId('motion-caption-input');
     await expect(field).toBeFocused();
@@ -81,6 +83,7 @@ test.describe('Focus on a tablet', () => {
     await openFocus(page, 'dev-e2e-focus-long-caption', { width: 390, height: 844 });
     await page.getByTestId('motion-add').tap();
     await page.getByTestId('motion-step-1').tap();
+    await page.getByTestId('motion-step-1').tap();
     const field = page.getByTestId('motion-caption-input');
     await field.fill('Wysoki pressing po stracie piłki na połowie');
     await field.press('Enter');
@@ -103,6 +106,7 @@ test.describe('Focus on a tablet', () => {
       await openFocus(page, user);
       const { x, y } = await openPitchMenu(page);
       await page.getByTestId('touch-arrows').tap();
+      await settled(page);
       await page.getByTestId('touch-arrow-' + type).tap();
       await expect(page.getByTestId('touch-draw')).toBeVisible();
       await page.mouse.move(x + 160, y + 60);

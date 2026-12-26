@@ -5,7 +5,7 @@
 
 import { forwardRef, useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useTranslation } from '@tmc/ui';
+import { useLayer, useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { BoardHost } from './boardHost';
 import { captionAlign, CaptionStylePicker, titleVars } from './CaptionStylePicker';
@@ -72,6 +72,8 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
   };
   const finish = useRef(close);
   finish.current = close;
+  // Back ends typing and keeps the words; it does not leave the app.
+  useLayer(true, () => finish.current(true));
 
   // The board swallows taps, so tapping it would leave the keyboard open.
   useEffect(() => {

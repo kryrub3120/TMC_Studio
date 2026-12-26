@@ -307,11 +307,6 @@ interface UIState {
 }
 
 /** Get initial inspector state based on screen size */
-const getInitialInspectorState = () => {
-  if (typeof window === 'undefined') return true; // SSR safe
-  return window.innerWidth >= 1280; // lg breakpoint
-};
-
 /** Generate unique ID for toasts */
 let toastIdCounter = 0;
 const generateToastId = () => `toast-${++toastIdCounter}`;
@@ -430,7 +425,8 @@ export const useUIStore = create<UIState>()(
       ).matches,
       isPrintMode: false, // Print mode is UI-only, not persisted
       exportLook: null,
-      inspectorOpen: getInitialInspectorState(),
+      // Closed until its handle opens it: a panel that opens on a click moves the pitch away.
+      inspectorOpen: false,
       commandPaletteOpen: false,
       gridVisible: false,
       snapEnabled: true,
@@ -803,6 +799,12 @@ export const useUIStore = create<UIState>()(
     }),
     {
       name: 'tmc-ui-settings',
+      version: 1,
+      // Before version 1 the panel was saved as open without anyone opening it.
+      migrate: (stored) => {
+        const { inspectorOpen: _unchosen, ...rest } = stored as Record<string, unknown>;
+        return rest;
+      },
       partialize: (state) => ({
         // Only persist these settings
         theme: state.theme,

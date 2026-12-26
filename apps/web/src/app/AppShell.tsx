@@ -688,8 +688,13 @@ export function AppShell() {
     .map((part) => part[0]?.toUpperCase())
     .join('');
 
+  // The board the coach left for a drill or a plan is the one to come back to.
+  const boardId = useBoardStore((s) => (s.document.projectType ?? 'graphic') === 'graphic' ? s.cloudProjectId : null);
+  const lastBoardId = useRef<string | null>(null);
+  if (boardId) lastBoardId.current = boardId;
+
   const handleOpenDrawingBoard = async () => {
-    const graphic = [...projectItems]
+    const graphic = projectItems.find((project) => project.id === lastBoardId.current) ?? [...projectItems]
       .filter((project) => (project.projectType ?? 'graphic') === 'graphic')
       .sort((a, b) => new Date(b.lastOpenedAt ?? b.updatedAt).getTime() - new Date(a.lastOpenedAt ?? a.updatedAt).getTime())[0];
     if (graphic) await handleSelectProject(graphic.id);

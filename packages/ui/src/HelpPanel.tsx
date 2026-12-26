@@ -1,6 +1,6 @@
 /** Help inside the account panel: search, common questions, topics and answers. */
 import { useLayer } from './backStack.js';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from './i18n.js';
 import { KeyCaps } from './KeyCaps.js';
 import {
@@ -17,6 +17,8 @@ export interface HelpPanelProps {
   onOpenShortcuts?: () => void;
   /** Leaves Focus, where many buttons are not on screen. */
   onLeaveFocus?: () => void;
+  /** Gives the way one step back while a topic or an answer is open, and null on the first screen. */
+  onDepth?: (back: (() => void) | null) => void;
 }
 
 const SUPPORT = 'mailto:support@tacticsmadeclear.store';
@@ -26,13 +28,19 @@ const heading = 'pt-1 text-xs font-semibold text-muted';
 const primary = 'min-h-12 w-full rounded-2xl bg-accent px-3 text-sm font-bold text-[#062016] hover:bg-accent-hover';
 
 export const HelpPanel: React.FC<HelpPanelProps> = ({
-  plan, onCta, shortcutOverrides = {}, onRestartTutorial, onOpenShortcuts, onLeaveFocus,
+  plan, onCta, shortcutOverrides = {}, onRestartTutorial, onOpenShortcuts, onLeaveFocus, onDepth,
 }) => {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState<string | null>(null);
   const [answerId, setAnswerId] = useState<string | null>(null);
   useLayer(topic !== null, () => { setTopic(null); setAnswerId(null); });
+  // One step back, shown by the panel around as its "← Help" at the top right.
+  useEffect(() => {
+    if (!answerId && !topic) return;
+    onDepth?.(() => (answerId ? setAnswerId(null) : setTopic(null)));
+    return () => onDepth?.(null);
+  }, [answerId, topic, onDepth]);
   const fine = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches;
 
   const questions = questionsForPlan(plan);
@@ -51,12 +59,6 @@ export const HelpPanel: React.FC<HelpPanelProps> = ({
       ))}
     </div>
   );
-  const back = (action: () => void) => (
-    <button type="button" data-testid="help-back" onClick={action} className="flex min-h-11 items-center gap-1 text-sm font-semibold text-muted hover:text-text">
-      <span aria-hidden="true">‹</span> {t('helpPanel.back')}
-    </button>
-  );
-
   const show = (selector: string) => {
     const ring = () => {
       const element = findVisible(selector);
@@ -72,7 +74,6 @@ export const HelpPanel: React.FC<HelpPanelProps> = ({
     const related = questions.filter((item) => item.id !== answer.id && item.topics.some((entry) => answer.topics.includes(entry))).slice(0, 3);
     return (
       <div className="space-y-3" data-testid="help-answer">
-        {back(() => setAnswerId(null))}
         <h3 className="text-xl font-bold leading-7 text-text">{t(`helpPanel.q.${answer.id}.q`)}</h3>
         <ol className="space-y-3">
           {Array.from({ length: answer.steps }, (_, index) => (
@@ -103,7 +104,7 @@ export const HelpPanel: React.FC<HelpPanelProps> = ({
       <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} data-testid="help-search"
         aria-label={t('helpPanel.search')} placeholder={t('helpPanel.search')}
         className="min-h-12 w-full rounded-xl border border-border bg-surface2 px-3 text-base text-text placeholder:text-muted" />
-      {topic && !query.trim() && <>{back(() => setTopic(null))}<h3 className="text-base font-bold text-text">{t(`helpPanel.topics.${topic}`)}</h3></>}
+      {topic && !query.trim() && <h3 className="text-base font-bold text-text">{t(`helpPanel.topics.${topic}`)}</h3>}
       {found && found.length > 0 && list(found)}
       {found && found.length === 0 && (
         <div className="space-y-3 rounded-2xl bg-surface2 p-4">

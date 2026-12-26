@@ -5,6 +5,7 @@
 
 import { useTranslation } from './i18n.js';
 import { useDialog } from './useDialog.js';
+import { CloseButton } from './CloseButton.js';
 
 interface UpgradeSuccessModalProps {
   isOpen: boolean;
@@ -46,6 +47,8 @@ export function UpgradeSuccessModal({
         aria-busy={isActivating}
         className="relative max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-6 text-center shadow-2xl outline-none sm:p-8"
       >
+        {!isActivating && <CloseButton corner data-testid="upgrade-close" onClick={onClose} />}
+
         {/* Icon */}
         <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-accent/15">
           {isActivating ? (

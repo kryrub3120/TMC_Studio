@@ -5,6 +5,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { clearBoard, openBoard, pressAndExpectCount, readCloudProjects, useCloudUser } from './cloud-board';
+import { openInspector } from './board-touch-helpers';
 
 /** One step: a picture, which is quick to make. */
 async function board(page: Page) {
@@ -90,6 +91,7 @@ test('a player name stays out of the post unless asked for', async ({ page }) =>
   await useCloudUser(page, 'dev-e2e-share-names', 'free');
   await board(page);
   await page.keyboard.press('ControlOrMeta+a');
+  await openInspector(page);
   await page.getByRole('textbox', { name: 'Etykieta zawodnika' }).fill('Kowalski');
   await page.getByRole('switch', { name: /Pokaż etykietę/ }).or(page.getByRole('checkbox', { name: /Pokaż etykietę/ })).first().click();
   await page.getByTestId('topbar-share').click();

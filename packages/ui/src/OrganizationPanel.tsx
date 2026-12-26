@@ -341,31 +341,34 @@ export function OrganizationPanel({
         <div className="mt-3 pt-3 border-t border-border space-y-2">
           {otherMembers.length > 0 ? (
             showTransferPicker ? (
-              <div className="flex items-center gap-2">
-                <select
-                  className={`${inputClass} flex-1 py-1.5`}
-                  value={transferTargetId}
-                  onChange={(e) => setTransferTargetId(e.target.value)}
-                >
-                  <option value="">{t('organizationPanel.members.transferSelect')}</option>
-                  {otherMembers.map((m) => (
-                    <option key={m.id} value={m.userId}>{m.fullName || m.email || m.userId}</option>
-                  ))}
-                </select>
-                <Button
-                  onClick={handleTransferOwnership}
-                  disabled={isTransferring || !transferTargetId}
-                  variant="primary"
-                  size="sm"
-                >
-                  {isTransferring ? t('organizationPanel.members.transferring') : t('organizationPanel.members.transferConfirm')}
-                </Button>
-                <button
-                  onClick={() => { setShowTransferPicker(false); setTransferTargetId(''); }}
-                  className="text-xs text-muted hover:text-text px-2 py-1"
-                >
-                  {t('organizationPanel.members.cancel')}
-                </button>
+              <div className="space-y-2">
+                <p className="text-xs text-muted">{t('organizationPanel.members.transferNote')}</p>
+                <div className="flex items-center gap-2">
+                  <select
+                    className={`${inputClass} flex-1 py-1.5`}
+                    value={transferTargetId}
+                    onChange={(e) => setTransferTargetId(e.target.value)}
+                  >
+                    <option value="">{t('organizationPanel.members.transferSelect')}</option>
+                    {otherMembers.map((m) => (
+                      <option key={m.id} value={m.userId}>{m.fullName || m.email || m.userId}</option>
+                    ))}
+                  </select>
+                  <Button
+                    onClick={handleTransferOwnership}
+                    disabled={isTransferring || !transferTargetId}
+                    variant="primary"
+                    size="sm"
+                  >
+                    {isTransferring ? t('organizationPanel.members.transferring') : t('organizationPanel.members.transferConfirm')}
+                  </Button>
+                  <button
+                    onClick={() => { setShowTransferPicker(false); setTransferTargetId(''); }}
+                    className="text-xs text-muted hover:text-text px-2 py-1"
+                  >
+                    {t('organizationPanel.members.cancel')}
+                  </button>
+                </div>
               </div>
             ) : (
               <button

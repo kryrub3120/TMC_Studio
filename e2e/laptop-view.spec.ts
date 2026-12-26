@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { boardViewport, openBoard, useCloudUser } from './cloud-board';
+import { openInspector } from './board-touch-helpers';
 
 test.use({ hasTouch: false, viewport: { width: 1280, height: 720 } });
 
@@ -120,6 +121,7 @@ test('a mouse release over the inspector ends a zone drag', async ({ page }) => 
   await page.keyboard.press('p');
   await expect(board).toHaveAttribute('data-selected-count', '1');
   const count = Number(await board.getAttribute('data-element-count'));
+  await openInspector(page);
   await expect(page.locator('[data-tour="inspector"]')).toBeVisible();
   const box = (await board.boundingBox())!;
   const edge = box.x + box.width;

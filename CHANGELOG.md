@@ -37,9 +37,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Krótkie linki `tmcstudio.app/r/<kod>` liczą wejścia (bez danych o osobie), plan tygodnia i publikacje w TMC Admin, strona `tmcstudio.app/ig`.
 - Zapis, z którego linku przyszło konto, jest przygotowany i wyłączony do potwierdzenia podstawy prawnej.
 
+### Klub: przekazanie własności działa (2026-12-26)
+- „Przekaż własność klubu” kończyło się błędem bazy za każdym razem (migracja `20261226150000`).
+- Przed przekazaniem widać, że subskrypcja Team nie przechodzi razem z klubem.
+
+### Zasady kliknięć (2026-12-26)
+- Na komputerze jedno kliknięcie tylko zaznacza, także w Focusie. Panel z prawej otwiera wyłącznie jego uchwyt, więc boisko nie ucieka.
+- Na telefonie i iPadzie drugie szybkie dotknięcie nie uruchamia tego, co właśnie się otworzyło.
+- Podpis kroku: jedno kliknięcie wybiera krok, dwa otwierają pisanie. Telefon bez zmian.
+- Esc i „wstecz” zamykają menu Focusa, opcje kroku, chmurki Wzrok, Obrys i Obszar, rząd „Efekty” na telefonie i kończą pisanie.
+- „?” drugi raz zamyka pomoc; „wstecz” nie pokazuje po niej konta.
+- Koło zawodnika otwiera się jednym dotknięciem także przy włączonym Wzroku i Rękach (obrót: przeciągnij stożek albo zamknij koło).
+- Cofnij i Ponów są widoczne przy Składzie, Formacjach, Widoku, ćwiczeniu i konspekcie. „Widok” zamyka ten sam przycisk.
+- Pomoc wraca przyciskiem „← Pomoc” w prawym górnym rogu; okno po zakupie ma X.
+- Po ćwiczeniu lub konspekcie wraca ta sama grafika. Drugie „Konspekty” oddaje pasek konspektu. Komunikaty stoją nad biblioteką.
+
 ### Koło prawego kliknięcia przy napisie (2026-12-26)
 - „Kolor” w kole otwiera wygląd napisu (kolor, tło, wielkość), więc zmianę od razu widać.
 - Pasek formatowania nie zasłania już koła.
+
+
 
 ### Konspekt: cały konspekt, panele, telefon i skróty (2026-12-26)
 - „Dodaj ćwiczenie” i „Więcej” to panel na całą wysokość obok boiska; ćwiczenia można szukać po nazwie, celu i numerze oraz zawęzić kategorią i folderem.

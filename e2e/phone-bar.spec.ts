@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { boardViewport, clearBoard, useCloudUser } from './cloud-board';
+import { settled } from './board-touch-helpers';
 
 test.use({ hasTouch: true, isMobile: true });
 
@@ -40,6 +41,7 @@ for (const size of [{ width: 390, height: 750 }, { width: 320, height: 568 }, { 
     const elements = Number(await board.getAttribute('data-element-count'));
     await page.getByTestId('phone-add').tap();
     await inside();
+    await settled(page);
     await page.getByTestId('phone-add-ball').tap();
     await expect(board).toHaveAttribute('data-element-count', String(elements + 1));
 
