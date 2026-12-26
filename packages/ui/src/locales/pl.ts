@@ -1923,6 +1923,7 @@ export const pl: Dictionary = {
       transferSelect: 'Wybierz nowego właściciela…',
       transferConfirm: 'Przekaż',
       transferring: 'Przekazywanie…',
+      transferNote: 'Subskrypcja Team nie przechodzi razem z klubem. Jeśli klub korzysta z Twojego planu, członkowie stracą dostęp Team, dopóki nowy właściciel nie będzie miał własnego.',
       cancel: 'Anuluj',
       deleteClub: 'Usuń klub',
       deleteClubConfirm: 'Usunąć ten klub na zawsze? Tej operacji nie można odwrócić.',
@@ -2183,4 +2184,5 @@ export const checkout = {
   pending: 'Sprawdzamy dostęp do Premium…',
   timeout: 'Nie udało się jeszcze potwierdzić dostępu. Odśwież stronę za chwilę.',
   error: 'Nie udało się otworzyć płatności. Spróbuj ponownie.',
+  unavailable: 'Płatne plany nie są jeszcze dostępne w Wielkiej Brytanii.',
 };

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Social Media w TMC Admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="panel.css">
+<style>
+section[hidden]{display:none!important}
+.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wk>div{background:var(--s2);border-radius:10px;padding:10px;min-height:150px;display:flex;flex-direction:column;gap:8px}
+.wk .dn{font-size:13px;color:var(--mu)}.wk .on .dn{color:var(--tx);font-weight:700}
+.pu{background:var(--sf);border:1px solid var(--bd);border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:13px;line-height:1.35}
+.pu b{font-weight:600}
+.todo{display:flex;align-items:center;gap:12px;border-top:1px solid var(--bd);padding-top:14px}.todo div{flex:1}.todo p{font-size:13px;color:var(--mu)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+.thumb{width:96px;border-radius:10px;display:block}
+.film{display:flex;gap:16px;align-items:center}
+.ph{border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:var(--sf)}
+.ph img{display:block;width:100%;height:330px;object-fit:contain;background:#268a35}
+.ph .cap{padding:12px 14px;font-size:14px}
+.ln{display:flex;gap:10px;align-items:center}.ln code{flex:1 0 auto;font:600 14px Inter,sans-serif;background:var(--s2);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ts{display:grid;gap:0}.ts>div{display:flex;gap:12px;align-items:center;border-top:1px solid var(--bd);padding:10px 0}.ts>div:first-child{border-top:0}.ts span:first-child{flex:1}
+.note{font-size:13px;color:var(--mu)}
+.nav .note{padding:12px;margin-top:auto}
+textarea.in{resize:none;line-height:1.5}
+.ms{background:var(--s2);border-radius:14px;padding:12px 14px;max-width:420px}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.wk{grid-template-columns:minmax(0,1fr)}.wk>div{min-height:0;flex-direction:row;align-items:center}.wk .dn{width:66px;flex:none}.wk .pu{flex:1}.wk .e{display:none}.f2{grid-template-columns:minmax(0,1fr)}.ph img{height:240px}.ln{flex-wrap:wrap}.ln .b{flex:1}.hd .b.p{width:100%}.todo{flex-wrap:wrap}.todo div{flex:1 0 100%}}
+</style></head><body><div class="r A">
+<header class="tb"><button class="b" aria-label="Menu" style="padding:0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><strong style="font:700 17px 'Space Grotesk',Inter">Social Media</strong></header>
+<nav class="nav" aria-label="Działy panelu" id="nav"></nav>
+<main class="m">
+
+<section id="v-plan" class="col" style="gap:20px">
+<div class="hd"><h1>Social Media</h1><span class="sp"></span><a href="#nowa" class="b p" style="text-decoration:none;color:var(--ink)">Nowa publikacja</a></div>
+<div class="c"><div class="hd"><h2>Ten tydzień</h2><span class="mu sm">11–17 stycznia</span></div><div class="wk" id="wk"></div></div>
+<div class="d">
+<div class="c z1"><h2>Która publikacja dała konta</h2>
+<table class="t"><thead><tr><th>Publikacja</th><th class="num">Wejścia</th><th class="num">Nowe konta</th><th class="num hm">Pierwsza tablica</th></tr></thead><tbody>
+<tr><th scope="row">Wyjście za plecy<br><span class="mu sm" style="font-weight:400">Instagram, 6.01</span></th><td class="num">160</td><td class="num"><b>12</b></td><td class="num hm">8</td></tr>
+<tr><th scope="row">Rondo 4 na 2<br><span class="mu sm" style="font-weight:400">TikTok, 8.01</span></th><td class="num">95</td><td class="num"><b>5</b></td><td class="num hm">3</td></tr>
+<tr><th scope="row">Pressing po stracie<br><span class="mu sm" style="font-weight:400">Instagram, 3.01</span></th><td class="num">41</td><td class="num"><b>1</b></td><td class="num hm">1</td></tr>
+</tbody></table><p class="note">Konto liczy się do ostatniego klikniętego linku z 7 dni.</p></div>
+<div class="c z2"><h2>Skąd przyszły nowe konta</h2><p class="mu sm" style="margin-top:-8px">Ostatnie 30 dni: 31 kont</p><div class="col" id="src"></div></div>
+<div class="c" style="grid-column:span 12;order:9"><h2>Do zrobienia</h2>
+<div class="todo"><div><b>Czy rolka „Pressing 4-4-2” już wisi?</b><p>Miała iść dziś o 18:30. Wklej jej adres, żeby zapisać ją w wynikach.</p></div><button class="b">Wklej adres</button></div>
+<div class="todo"><div><b>„Rzut rożny na krótki słupek” nie ma opisu</b><p>Zaplanowane na piątek</p></div><button class="b">Dopisz</button></div></div>
+</div></section>
+
+<section id="v-nowa" class="col" style="gap:20px" hidden>
+<div class="hd"><h1>Nowa publikacja</h1><span class="sp"></span><span class="g">Szkic zapisany 14:20</span></div>
+<div class="two"><div class="col" style="gap:16px">
+<div class="c"><h2>Film</h2><div class="film"><img class="thumb" src="rolka.webp" alt="Animacja z TMC Studio"><div class="col"><b>Wyjście za plecy</b><span class="mu sm">Animacja z TMC Studio, pionowa, 12 s</span><div class="row"><button class="b">Zmień animację</button><button class="b">Dodaj plik</button></div></div></div></div>
+<div class="c"><h2>Opis</h2><textarea class="in" rows="6" aria-label="Opis">Obrona stoi wysoko? Jedno podanie za plecy i jesteś sam na sam.
+
+Zobacz, kiedy rusza „9” i kto jej robi miejsce. Animację zrobisz sam w kilka minut, za darmo. Link w bio.</textarea>
+<div class="row"><button class="b">Zaproponuj opis</button><button class="b">Skróć</button><button class="b">Po angielsku</button></div></div>
+<div class="c"><h2>Gdzie i kiedy</h2><div class="f2"><label class="f">Kanał<select class="in"><option>Instagram, rolka</option></select></label><label class="f">Termin<input class="in" value="środa 13.01, 18:30"></label></div>
+<label class="f">Dokąd prowadzi link<select class="in"><option>Ta animacja w TMC Studio</option></select></label></div>
+</div>
+<div class="col" style="gap:16px"><div class="ph"><img src="rolka.webp" alt="Podgląd rolki"><div class="cap"><b>tmcstudio</b> Obrona stoi wysoko? Jedno podanie za plecy i jesteś sam na sam. <span class="mu">więcej</span></div></div>
+<div class="c"><h2>Gotowe do wrzucenia</h2><div class="ln"><code>tmcstudio.app/r/plecy-ig</code><button class="b">Kopiuj</button></div>
+<div class="row"><button class="b" style="flex:1">Pobierz film</button><button class="b" style="flex:1">Kopiuj opis</button></div>
+<button class="b p">Dodaj do planu</button><p class="note">Publikujesz sam, w Instagramie albo w planerze. Link w bio prowadzi zawsze na tmcstudio.app/ig, a ta animacja stanie tam na górze ze swoim linkiem.</p></div></div>
+</div></section>
+
+<section id="v-start" class="col" style="gap:20px" hidden>
+<div class="hd"><h1>Odpowiedź na „START”</h1><span class="g ok">Działa</span><span class="sp"></span><button class="b">Wstrzymaj</button></div>
+<div class="two"><div class="col" style="gap:16px">
+<div class="c"><h2>Gdy ktoś napisze</h2><div class="f2"><label class="f">Słowo w komentarzu<input class="in" value="START"></label><label class="f">Pod publikacją<select class="in"><option>Wyjście za plecy, Instagram</option></select></label></div>
+<h2 style="margin-top:6px">Wyślij prywatną wiadomość</h2><textarea class="in" rows="3" aria-label="Wiadomość">Cześć! Tu jest ta animacja, możesz ją od razu przerobić po swojemu: tmcstudio.app/r/plecy-dm</textarea><p class="note">Jedna wiadomość na komentarz, najpóźniej 7 dni po nim. Takie są zasady Instagrama.</p></div>
+<div class="c"><h2>Komentarze, które czekają na Ciebie</h2>
+<div class="todo"><div><b>Czy mogę zacząć bez karty?</b><p>trener_przyklad, 10 minut temu</p></div><button class="b">Odpowiedz</button></div>
+<div class="todo"><div><b>Działa to na iPadzie?</b><p>akademia_przyklad, wczoraj</p></div><button class="b">Odpowiedz</button></div></div>
+</div><div class="col" style="gap:16px">
+<div class="c"><h2>Sprawdź, zanim włączysz</h2><div class="ts"><div><span>start!</span><span class="g ok">Wyśle</span></div><div><span>START</span><span class="g ok">Wyśle</span></div><div><span>kiedy start?</span><span class="g">Pominie</span></div><div><span>restart</span><span class="g">Pominie</span></div></div></div>
+<div class="c"><h2>Wynik</h2><div class="k" style="grid-template-columns:1fr 1fr"><div><span class="mu sm">Wysłane</span><div class="kv">84</div></div><div><span class="mu sm">Weszło z linku</span><div class="kv">37</div></div><div><span class="mu sm">Nowe konta</span><div class="kv">9</div></div><div><span class="mu sm">Do sprawdzenia</span><div class="kv">1</div></div></div></div>
+</div></div></section>
+</main></div>
+<script>{
+const N=[['Pulpit','M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z'],['Użytkownicy','M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M19 15a6 6 0 0 1 3 6'],['Kluby','M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'],['Płatności','M3 6h18v12H3zM3 10h18M7 15h4'],['Social Media','M4 10v4h4l8 5V5L8 10zM19 9a4 4 0 0 1 0 6'],['Newsletter','M3 6h18v12H3zM3 7l9 7 9-7'],['Ćwiczenia','M3 5h18v14H3zM12 5v14M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],['Zespół','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 21a7 7 0 0 1 14 0'],['Usługi','M3 12h4l3-8 4 16 3-8h4']]
+nav.innerHTML='<div class="row" style="gap:10px;padding:0 8px 14px"><svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" rx="8" fill="#0b1220"/><path d="M8 24C13 10 22 9 27 15" fill="none" stroke="#2ee6a6" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="24" r="3" fill="#2ee6a6"/><path d="M30 19l-7-1 5-6z" fill="#2ee6a6"/></svg><strong style="font:700 17px \'Space Grotesk\',Inter">TMC Admin</strong></div>'+N.map(([n,d])=>`<button class="ni"${n==='Social Media'?' aria-current="page"':''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${n}</button>`).join('')+'<p class="note">Makieta. Liczby i osoby są zmyślone.</p>'
+const W=[['pon. 11'],['wt. 12'],['śr. 13','Wyjście za plecy','Instagram 18:30','Gotowe','ok'],['czw. 14'],['pt. 15','Rzut rożny na krótki słupek','TikTok 17:00','Brak opisu','wn'],['sob. 16'],['niedz. 17','Rondo 5 na 2','Instagram 11:00','Szkic','']]
+W[0]=['pon. 11','Pressing 4-4-2','Instagram 18:30','Wklej adres','wn']
+wk.innerHTML=W.map(([d,t,c,s,k],i)=>`<div class="${t?'':'e'}${i===0?' on':''}"><span class="dn">${d}</span>${t?`<div class="pu"><b>${t}</b><span class="mu">${c}</span><span class="g ${k}">${s}</span></div>`:''}</div>`).join('')
+src.innerHTML=[['Instagram',13],['TikTok',5],['Rondopedia',4],['Nie wiadomo',9]].map(([n,v])=>`<div class="gr" style="grid-template-columns:104px minmax(0,1fr) 32px"><span>${n}</span><div class="fb" style="width:${v/13*100}%"></div><span class="fn num">${v}</span></div>`).join('')
+const go=()=>{const h=location.hash.slice(1)||'plan';document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=="v-"+h)}
+addEventListener('hashchange',go);go()
+}</script></body></html>
