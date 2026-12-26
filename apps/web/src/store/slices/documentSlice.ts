@@ -387,6 +387,10 @@ export const createDocumentSlice: StateCreator<
         doc.steps[0].elements = [];
         // Another animation for the same players: colours, names, squad and saved lineups stay.
         const { teamSettings, playerDefaults, lineupPresets } = get().document;
+        // A new board made on an upright phone starts upright, like the screen.
+        if (typeof window !== 'undefined' && window.innerWidth < 768 && window.innerHeight > window.innerWidth) {
+          doc.pitchSettings = { ...DEFAULT_PITCH_SETTINGS, ...doc.pitchSettings, orientation: 'portrait' };
+        }
         Object.assign(doc, structuredClone({
           teamSettings: teamSettings ?? doc.teamSettings,
           playerDefaults: playerDefaults ?? doc.playerDefaults,

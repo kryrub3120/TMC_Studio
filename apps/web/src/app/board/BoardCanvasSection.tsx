@@ -23,6 +23,7 @@ import { ViewButton, ViewStrip } from './ViewStrip';
 import { EffectPanels } from './EffectPanels';
 import { useEffectPanel } from './effectPanel';
 import { MotionBar, StepTitle } from './MotionBar';
+import { DragLoupe, useDragLoupe } from './DragLoupe';
 import { BoardHost } from './boardHost';
 import { OutlinePick } from './OutlinePick';
 import { ViewSwitch } from './ViewSwitch';
@@ -757,7 +758,9 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       (y - panOffset.y) / effectiveZoom, next * fitZoom));
     setZoom(next);
   }
+  const loupe = useDragLoupe(!!props.phone, elements, panOffset, effectiveZoom);
   function beginTap(e: React.PointerEvent) {
+    loupe.stop();
     tap.current = undefined;
     setTouchTarget(undefined);
     onMenuClose();
@@ -788,6 +791,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     };
   }
   function finishTap(e: React.PointerEvent) {
+    loupe.stop();
     setTouchDragging(false);
     const start = tap.current;
     tap.current = undefined;
@@ -881,8 +885,10 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       } as CSSProperties}
       onPointerDownCapture={e=>{if(!(e.target as HTMLElement).closest('[data-touch-layer]'))beginTap(e)}}
       onPointerMoveCapture={e => {
+        loupe.move(e);
         const start = tap.current;
         if (start && Math.hypot(start.x - e.clientX, start.y - e.clientY) > 10) {
+          if (start.id) loupe.start(e, start);
           setTouchDragging(true);
           tap.current = undefined;
           previousTap.current = undefined;
@@ -897,6 +903,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         }
       }}
       onPointerCancel={() => {
+        loupe.stop();
         setTouchDragging(false);
         tap.current = undefined;
         previousTap.current = undefined;
@@ -1021,6 +1028,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           />
         )}
       </CanvasShell>
+      <DragLoupe at={loupe.at} />
       {!props.switchInHeader && !props.phone && !focusMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
       {/* On the pitch, at its foot: where the file will write it too. */}
       {QUICK_ANIMATION_ENABLED && focusBars && !effectPanel && (focusMode || !!props.barTarget || props.phone) && <StepTitle />}

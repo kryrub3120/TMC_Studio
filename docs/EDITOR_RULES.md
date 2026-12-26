@@ -50,6 +50,7 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 - Telefon (makieta „Telefon w pionie”, 26.12): dwa rzędy na dole (`PhoneBar`): kroki z „− / Ruch +” i narzędzia.
   Narzędzie z własnymi opcjami otwiera się w rzędzie narzędzi; dotknięcie aktywnego kroku pokazuje jego opcje.
   Usunięcie ruchu zawsze pyta. Telefon poziomo: oba rzędy obok siebie. „Odtwórz” rusza animację na płaskim boisku; 2,5D ma własny przełącznik.
+- Telefon w pionie u góry: jeden rząd (`PhoneTopBar`), pozostałe działania w menu; X, Esc i wstecz zamykają menu i rząd narzędzi.
 - Kolejność wdrożenia: najpierw paski składu, biblioteki, konspektu i panel konta; potem wspólny układ, menu radialne
   i jasny druk.
 

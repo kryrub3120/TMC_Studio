@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Telefon w pionie: górny pasek i menu (2026-12-26)
+- Na telefonie u góry jest jeden rząd: menu, nazwa ze stanem zapisu, „Zapisz” i „Udostępnij”. Reszta (Biblioteka, Nowa animacja, Konspekt, Drukuj, Skład, Formacje, Focus, Pomoc, Konto) jest w menu.
+- Wstecz, Esc i X zamykają menu oraz otwarty rząd narzędzi.
+- Przeciągany palcem zawodnik ma pierścień, a jego numer widać nad palcem.
+- Nowa animacja utworzona na telefonie w pionie ma boisko pionowe.
+
 ### Nowy układ konspektu i PDF ćwiczenia (2026-12-26)
 - Konspekt: jedna data, nazwy na osi czasu, dane w jednym rzędzie, wskazówki w punktach, sprzęt, organizacja i uwagi obok siebie; boisko wypełnia cały obrazek.
 - PDF ćwiczenia to pionowe A4 z prawdziwym tekstem i dużym boiskiem.
