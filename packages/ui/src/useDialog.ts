@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLayer } from './backStack.js';
 
 /** Open dialogs, the newest last. Only the last one answers the keyboard. */
 const openDialogs: object[] = [];
@@ -17,11 +18,13 @@ const FOCUSABLE =
  * Put the returned ref on the element with role="dialog" and tabIndex={-1}.
  *
  * @param onClose leave undefined while the dialog must not be closed
+ * @param history false for a window that back must not close (the "leave?" question)
  */
-export function useDialog(isOpen: boolean, onClose?: () => void) {
+export function useDialog(isOpen: boolean, onClose?: () => void, { history = true } = {}) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  useLayer(isOpen && history, onClose);
 
   useEffect(() => {
     if (!isOpen) return;

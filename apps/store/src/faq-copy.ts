@@ -70,7 +70,7 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'Can I get an invoice for my club or company?',
             answer:
-              'Yes. Enter the company name, address and tax ID at checkout and they appear on the invoice. We provide invoices electronically.',
+              'Yes. Enter the company name, address and tax ID at checkout and they appear on the invoice. We provide invoices electronically; businesses with a Polish tax ID receive them through KSeF.',
           },
           {
             question: 'We are a club or academy. Is there a team offer?',
@@ -176,7 +176,7 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: 'Czy dostanę fakturę na klub albo firmę?',
             answer:
-              'Tak. Przy płatności wpisz nazwę firmy, adres i NIP, a znajdą się na fakturze. Faktury udostępniamy elektronicznie.',
+              'Tak. Przy płatności wpisz nazwę firmy, adres i NIP, a znajdą się na fakturze. Faktury udostępniamy elektronicznie, a firmom z polskim NIP wystawiamy je w KSeF.',
           },
           {
             question: 'Jesteśmy klubem albo akademią. Macie ofertę dla zespołu?',
@@ -282,7 +282,7 @@ export const storeFaq: Record<SiteLanguage, FaqCopy> = {
           {
             question: '¿Puedo recibir factura a nombre de mi club o empresa?',
             answer:
-              'Sí. Introduce el nombre de la empresa, la dirección y el número fiscal al pagar y aparecerán en la factura. Te facilitamos las facturas en formato electrónico.',
+              'Sí. Introduce el nombre de la empresa, la dirección y el número fiscal al pagar y aparecerán en la factura. Te facilitamos las facturas en formato electrónico; las empresas con número fiscal polaco las reciben a través de KSeF.',
           },
           {
             question: 'Somos un club o una academia. ¿Hay oferta para equipos?',

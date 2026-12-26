@@ -96,7 +96,7 @@ test('the price list opened from the show lies over it, with the animation in th
   await pressAndExpectCount(page, 'p', 1);
   await page.keyboard.press('Escape');
   await page.keyboard.press('n');
-  await page.getByRole('button', { name: 'Pokaz 2,5D' }).click();
+  await page.getByTestId('open-show').click();
   await page.getByTestId('show-canvas').click();
   await page.getByTestId('show-save').click();
   await page.getByTestId('show-do-save').click();

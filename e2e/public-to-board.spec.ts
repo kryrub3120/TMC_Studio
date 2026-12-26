@@ -39,7 +39,7 @@ async function openFrom(page: Page, path: string) {
   return boardTheme(page);
 }
 
-test('direct board loads only Inter and no public wrapper', async ({ page }, info) => {
+test('direct board loads only its own faces and no public wrapper', async ({ page }, info) => {
   const fonts: string[] = [];
   page.on('request', (request) => {
     if (request.resourceType() === 'font') fonts.push(request.url());
@@ -51,7 +51,8 @@ test('direct board loads only Inter and no public wrapper', async ({ page }, inf
     contentType: 'application/json',
   });
   await expect(page.locator('.tmc-public')).toHaveCount(0);
-  for (const font of fonts) expect(decodeURIComponent(font)).toMatch(/[/_-]inter(?:[/_.-]|variable)/i);
+  // Inter for the app, Barlow Condensed for what is written on the pitch.
+  for (const font of fonts) expect(decodeURIComponent(font)).toMatch(/[/_-](inter(?:[/_.-]|variable)|barlow-condensed-)/i);
 });
 
 for (const path of ['/', '/pricing', '/privacy']) {
@@ -70,6 +71,8 @@ test('back from board restores landing without console errors', async ({ page })
   });
   await openFrom(page, '/');
   await page.goBack();
+  // The coach has already clicked on the board, so it asks before leaving.
+  await page.getByTestId('leave-prompt').getByRole('button', { name: 'Leave', exact: true }).click();
   await expect(page).toHaveURL('/');
   await expect(page.locator('h1').first()).toBeVisible();
   expect(errors).toEqual([]);
