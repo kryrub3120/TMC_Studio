@@ -91,6 +91,7 @@ export function TextAlignToolbar({
   // stable without a portal.
   return (
     <div
+      data-testid="text-toolbar"
       className="fixed z-floating pointer-events-auto animate-fade-in [@media(pointer:coarse)]:w-max [@media(pointer:coarse)]:[--edge:150px] [@media(pointer:coarse)]:[--top:70px]"
       style={{ left: `clamp(var(--edge, 0px), ${style.left}px, 100vw - var(--edge, 0px))`, top: `max(var(--top, 0px), ${style.top}px)`, transform: `translate(-50%, calc(-100% - ${TOOLBAR_GAP_PX}px))` }}
     >

@@ -6,7 +6,7 @@ import {
   getPitchDimensions, type SquadPlayer, type Team,
 } from '@tmc/core';
 import { formations, getAbsolutePositions, type Formation } from '@tmc/presets';
-import { parseSquadRoster, scrollHorizontalStrip, TEAM_KIT_PRESETS, useTranslation, useLayer } from '@tmc/ui';
+import { CloseButton, parseSquadRoster, scrollHorizontalStrip, TEAM_KIT_PRESETS, useTranslation, useLayer } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { boardSquad } from '../../utils/boardSquad';
@@ -260,7 +260,7 @@ export function SquadStrip({ pro }: { pro: boolean }) {
     const slot = empty >= 0 ? empty : presets.length;
     const label = lineupName.trim() || t('squadStrip.lineupDefault', { number: lineups.length + 1 });
     if (store.saveLineupPreset(slot, team, label)) setLineupName('');
-    else useUIStore.getState().showToast(t('settings.lineupNeedsPlayers'));
+    else useUIStore.getState().showToast(t('settings.lineupNeedsPlayers'), undefined, 'info');
   }
 
   const saveKitButton = !wearsMyKit && (
@@ -280,7 +280,7 @@ export function SquadStrip({ pro }: { pro: boolean }) {
   const lineup = popover?.kind === 'lineup' && mode === 'forms' ? lineups.find((p) => p.slot === popover.slot) : undefined;
   const parsed = pasting ? parseSquadRoster(bulk, team, players).players : [];
   const closePopover = (
-    <button type="button" className="strip-icon" aria-label={t('squadStrip.closePopover')} onClick={() => setPopover(undefined)}>×</button>
+    <CloseButton aria-label={t('squadStrip.closePopover')} onClick={() => setPopover(undefined)} />
   );
 
   return (
@@ -440,7 +440,7 @@ export function SquadStrip({ pro }: { pro: boolean }) {
             <Icon d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
           </button>
         )}
-        <button type="button" className="strip-icon" data-testid="strip-close" aria-label={t('squadStrip.close')} onClick={close}>×</button>
+        <CloseButton data-testid="strip-close" aria-label={t('squadStrip.close')} onClick={close} />
       </section>
 
       {(chosen || adding || pasting || lineup) && (

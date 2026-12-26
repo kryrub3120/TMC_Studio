@@ -5,17 +5,18 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { isDialogOpen, useTranslation, type Cycle, useLayer } from '@tmc/ui';
+import { CloseButton, isDialogOpen, useTranslation, type Cycle, useLayer } from '@tmc/ui';
 import { CaptionStylePicker } from '../app/board/CaptionStylePicker';
 import { ViewSwitch } from '../app/board/ViewSwitch';
 import { EVENTS, track, trackExport } from '../lib/analytics';
 import { useBoardStore } from '../store';
+import { useUIStore } from '../store/useUIStore';
 import { usePlaybackStore, type ShowStrip } from '../store/usePlaybackStore';
 import { logger } from '../lib/logger';
 import { useAuthStore } from '../store/useAuthStore';
 import { canShare, download, exportImage, exportVideo, FRAMES, shapeOf, videoFileName } from './exportVideo';
 import { clearShowIntent, saveShowIntent, type SaveFormat, type SaveScope, type ShowIntent, type ShowResume } from './showIntent';
-import { turnShow } from './buildShow';
+import { dressShow, turnShow, type FileLook } from './buildShow';
 import { hasNames, withoutNames } from './sharePost';
 import { AccountPanel, ExportPanel, ProPanel, ShowSheet, StepNumbers, type Orientation, type Tile } from './ShowSheet';
 import { SharePanel, type Post, type PostLink } from './SharePanel';
@@ -111,7 +112,11 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const boardPitch: Orientation = show.pitchSettings.orientation === 'portrait' ? 'portrait' : 'landscape';
   /** The PDF prints the board as it is. */
   const turnedTo = sheet === 'none' || (action === 'save' && format === 'pdf') ? undefined : turned;
-  const fileShow = useMemo(() => (turnedTo ? turnShow(show, turnedTo) : show), [show, turnedTo]);
+  /** A file looks like the board unless the coach chooses otherwise. */
+  const boardLook: FileLook = useUIStore((s) => (s.isPrintMode ? 'print' : 'color'));
+  const [chosenLook, setChosenLook] = useState<FileLook | undefined>(resume?.look);
+  const look = sheet === 'none' || (action === 'save' && format === 'pdf') ? boardLook : chosenLook ?? boardLook;
+  const fileShow = useMemo(() => dressShow(turnedTo ? turnShow(show, turnedTo) : show, look), [show, turnedTo, look]);
   /** Files, and the preview of them, take the shape of the pitch. */
   const shape = shapeOf(fileShow.pitchConfig);
   const ratioOfFile = `${FRAMES[shape].width} / ${FRAMES[shape].height}`;
@@ -164,13 +169,18 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   }, [flat, closeUp, shape]);
 
   // iPadOS can leave the page shorter than the screen after typing: the grass goes on below it.
-  const grass = show.pitchSettings.primaryColor;
+  const grass = fileShow.pitchSettings.primaryColor;
   useEffect(() => {
     const { style } = document.documentElement;
     style.setProperty('--under-page', `color-mix(in srgb, ${grass} 93%, #061418)`);
     return () => { style.removeProperty('--under-page'); };
   }, [grass]);
 
+  /** What the preview shows: the board's own show, or as the file will be. */
+  const toDraw = hideNames ? nameless : fileShow;
+  const latestShow = useRef(toDraw);
+  latestShow.current = toDraw;
+  const drawn = useRef(show);
   const latestPaint = useRef(paint);
   latestPaint.current = paint;
   useEffect(() => {
@@ -181,7 +191,8 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       await nextFrame();
       await nextFrame();
       if (!alive || !assets.current) return;
-      renderer.current = new ShowRenderer(show, assets.current);
+      drawn.current = latestShow.current;
+      renderer.current = new ShowRenderer(drawn.current, assets.current);
       if (still !== undefined) clock.current = renderer.current.timeline.restAt(still);
       else if (single) clock.current = renderer.current.timeline.restAt(0);
       setState(still === undefined && !single ? 'playing' : 'paused');
@@ -234,9 +245,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     return () => cancelAnimationFrame(frame);
   }, [state, loop, paint, speed, show, sheet, single, scope, scene, format]);
 
-  // The preview is drawn again with or without the names, or on the turned pitch; the clock goes on.
-  const toDraw = hideNames ? nameless : fileShow;
-  const drawn = useRef(show);
+  // The preview is drawn again with or without the names, turned or repainted; the clock goes on.
   useEffect(() => {
     if (state === 'loading' || !assets.current || drawn.current === toDraw) return;
     let alive = true;
@@ -505,7 +514,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   /** Keeps what is being saved, for the page that comes back from signing in or paying. */
   const keepIntent = (via: ShowIntent['via']) => saveShowIntent({
-    doc: useBoardStore.getState().document.createdAt, step, scope, scene, flat, cycle, via, action, text, names, orientation: turned,
+    doc: useBoardStore.getState().document.createdAt, step, scope, scene, flat, cycle, via, action, text, names, orientation: turned, look: chosenLook,
     format: action === 'save' ? format : single ? 'image' : flat ? 'film2d' : 'film25',
   });
 
@@ -545,8 +554,11 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   const openShare = () => {
     resetResult();
-    // Coming from "what to save" keeps the pitch as chosen there.
-    if (sheet === 'none') setTurned(undefined);
+    // Coming from "what to save" keeps the pitch and the look as chosen there.
+    if (sheet === 'none') {
+      setTurned(undefined);
+      setChosenLook(undefined);
+    }
     setAction('share');
     setCloseUp(false);
     // Sharing from above is free; 2.5D is where Pro starts.
@@ -558,6 +570,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const openSheet = () => {
     resetResult();
     setTurned(undefined);
+    setChosenLook(undefined);
     setAction('save');
     const at = current;
     setScene(at);
@@ -567,7 +580,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     setSheet('export');
   };
 
+  /** Opened straight from the board, so back from the window leads there. */
+  const fromBoard = useRef(!resume && opensWith !== null);
   const closeSheet = () => {
+    if (fromBoard.current) return close();
     work.current?.abort();
     resetResult();
     clearShowIntent();
@@ -808,11 +824,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
           <button type="button" data-testid="show-save" onClick={openSheet} disabled={state === 'loading'}>
             {t(single ? 'showSheet.savePicture' : 'showSheet.saveFilm')}
           </button>
-          <button type="button" data-testid="show-close" aria-label={t('show.close')} onClick={close}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-              <path d="M5 5l14 14M19 5L5 19" />
-            </svg>
-          </button>
+          <CloseButton corner back={t('common.board')} data-testid="show-close" onClick={close} />
         </div>
       </div>
       {!single && (
@@ -833,10 +845,11 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
         <div className="tmc-show-style"><CaptionStylePicker compact /></div>
       )}
       {sharing && (
-        <SharePanel name={sheet} gate={sheet === 'share' ? undefined : gate} onBack={backToShare} backLabel={sheet === 'links' ? `← ${t('sharePost.button')}` : undefined} onClose={closeSheet}
+        <SharePanel name={sheet} gate={sheet === 'share' ? undefined : gate} onBack={backToShare} backLabel={sheet === 'links' ? `← ${t('sharePost.button')}` : undefined} onClose={closeSheet} backName={t(fromBoard.current ? 'common.board' : 'common.show')}
           text={text} onText={setText} flat={flat} single={single} post={post} account={canSave} pro={canSave25D}
           onFlat={(above) => { resetResult(); if (above !== flat) outdateLink(); setFlat(above); if (!single) setState('playing'); }}
           names={named ? names : undefined} onNames={(shown) => { resetResult(); outdateLink(); setNames(shown); }}
+          look={look} onLook={(value) => { resetResult(); if (value !== look) outdateLink(); setChosenLook(value); if (!single) setState('playing'); }}
           pitch={turned ?? boardPitch} onPitch={(value) => { resetResult(); if (value !== (turned ?? boardPitch)) outdateLink(); setTurned(value); if (!single) setState('playing'); }}
           link={fromLibrary ? undefined : {
             on: addLink, onToggle: setAddLink, url: linkUrl, live: !!link, state: linkState,
@@ -852,12 +865,13 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
             flat, onFlat: (above) => { resetResult(); setFlat(above); },
           }}
           chosen={format} onChoose={(what) => choose(what)} shape={shape}
+          look={format === 'pdf' ? undefined : { value: look, onChange: (value) => { resetResult(); setChosenLook(value); } }}
           pitch={format === 'pdf' ? undefined : { value: turned ?? boardPitch, onChange: (value) => { resetResult(); setTurned(value); } }}
-          label={saveLabel} busy={saving.step === 'busy'} onSave={doSave} failed={failed} onClose={closeSheet}
+          label={saveLabel} busy={saving.step === 'busy'} onSave={doSave} failed={failed} onClose={closeSheet} backName={t(fromBoard.current ? 'common.board' : 'common.show')}
           onShare={saving.step === 'downloaded' || saving.step === 'ready' ? openShare : undefined} />
       )}
       {sheet !== 'none' && sheet !== 'export' && !sharing && (
-        <ShowSheet name={sheet} label={t(sheet === 'pro' ? 'showSheet.proTitle' : sheet === 'account' ? 'showSheet.accountTitle' : 'showSheet.title')} onClose={closeSheet}>
+        <ShowSheet name={sheet} label={t(sheet === 'pro' ? 'showSheet.proTitle' : sheet === 'account' ? 'showSheet.accountTitle' : 'showSheet.title')} onClose={closeSheet} backName={t(fromBoard.current ? 'common.board' : 'common.show')}>
           {gate}
         </ShowSheet>
       )}

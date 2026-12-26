@@ -6,6 +6,7 @@
  */
 
 import { useLayer } from './backStack.js';
+import { CloseButton } from "./CloseButton.js";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ProjectType } from "@tmc/core";
 import { ConfirmModal } from "./ConfirmModal";
@@ -304,10 +305,7 @@ export function ProjectLibraryStrip({
           className={`${chip} ${chipOff} flex w-11 items-center justify-center !px-0`}>
           <Icon d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
         </button>
-        <button type="button" data-testid="library-close" onClick={onClose} aria-label={t("projects.close")}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface2">
-          <Icon d={ICONS.none} />
-        </button>
+        <CloseButton data-testid="library-close" onClick={onClose} aria-label={t("projects.close")} />
       </div>
 
       {calendar && type === "session" && renderCalendar && (

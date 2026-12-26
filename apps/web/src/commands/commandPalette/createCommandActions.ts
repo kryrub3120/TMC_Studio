@@ -46,6 +46,9 @@ export interface CreateCommandActionsDeps {
   pause: () => void;
   toggleLoop: () => void;
 
+  // Session plan
+  openPlan: (part: 'bar' | 'date' | 'add' | 'more' | 'full') => void;
+
   // Export
   exportPNG: () => void;
   exportAllStepsPNG: () => void;
@@ -121,6 +124,11 @@ export function createCommandActions(deps: CreateCommandActionsDeps): CommandAct
     { id: 'export-png', label: label('export-png', 'Export PNG'), shortcut: `${cmd}E`, category: 'export', onExecute: deps.exportPNG },
     { id: 'export-steps', label: label('export-steps', 'Export All Steps PNG'), shortcut: `Shift+${cmd}E`, category: 'export', onExecute: deps.exportAllStepsPNG },
     { id: 'export-gif', label: label('export-gif', 'Export Animated GIF'), shortcut: `Shift+${cmd}G`, category: 'export', onExecute: deps.exportGIF, disabled: !animationEnabled || deps.stepsCount < 2 },
+    { id: 'plan-toggle', label: label('plan-toggle', 'Session plan'), shortcut: 'Shift+T', category: 'view', onExecute: () => deps.openPlan('bar') },
+    { id: 'plan-date', label: label('plan-date', 'Name and date'), shortcut: 'Shift+W', category: 'view', onExecute: () => deps.openPlan('date') },
+    { id: 'plan-add', label: label('plan-add', 'Add exercise'), shortcut: 'Shift+E', category: 'view', onExecute: () => deps.openPlan('add') },
+    { id: 'plan-more', label: label('plan-more', 'More about the training'), shortcut: 'Shift+I', category: 'view', onExecute: () => deps.openPlan('more') },
+    { id: 'plan-full', label: label('plan-full', 'Whole plan'), shortcut: 'Shift+F', category: 'view', onExecute: () => deps.openPlan('full') },
     { id: 'export-pdf', label: label('export-pdf', 'Export PDF (all steps)'), shortcut: `Shift+${cmd}P`, category: 'export', onExecute: deps.exportPDF },
     { id: 'export-svg', label: label('export-svg', 'Export SVG'), category: 'export', onExecute: deps.exportSVG },
   ];
