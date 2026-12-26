@@ -769,7 +769,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       !editable ||
       // A right click (on a Mac also Ctrl + click) opens the wheel by itself.
       (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey)) ||
-      (e.pointerType !== 'touch' && e.pointerType !== 'pen' && !(focusMode && e.pointerType === 'mouse' && e.button === 0 && !spaceHeld)) ||
+      // A mouse click only chooses, in Focus too.
+      (e.pointerType !== 'touch' && e.pointerType !== 'pen') ||
       !e.isPrimary ||
       !(e.target as Element).closest('.konvajs-content')
     ) {
