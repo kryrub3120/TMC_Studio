@@ -37,6 +37,7 @@ import { createOrganization as createOrganizationApi } from '../lib/organization
 import { BoardPage } from './board/BoardPage';
 import { ExerciseWorkspace, SessionWorkspace } from './coaching/CoachingWorkspace';
 import { ModalOrchestrator } from './orchestrators/ModalOrchestrator';
+import { LeavePrompt } from '../components/LeavePrompt';
 import { getFormationIds } from '@tmc/presets';
 
 const PENDING_UPGRADE_KEY = 'tmc-pending-upgrade';
@@ -871,6 +872,7 @@ export function AppShell() {
       )}
 
       {/* Global Modals */}
+      <LeavePrompt />
       <ModalOrchestrator
         // Auth Modal
         authModalOpen={authModalOpen}
