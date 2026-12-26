@@ -181,3 +181,15 @@ export async function listSharedAnimations(): Promise<OwnShare[]> {
     id: row.id, title: row.title, view: row.view, projectId: row.project_id, createdAt: row.created_at, updatedAt: row.updated_at,
   }));
 }
+
+/** The limits of `share_animation` in the database; shown in the list, enforced there. */
+export const SHARE_LIMITS = { free: 20, paid: 500 };
+
+/** The picture of one link, as a base64 JPEG. Null when it has none. */
+export async function getSharedPreview(id: string): Promise<string | null> {
+  if (isDevCloudActive()) return devShares()[id]?.preview ?? null;
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('get_shared_preview', { p_id: id });
+  if (error) throw error;
+  return (data as string | null) ?? null;
+}

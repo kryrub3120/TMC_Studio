@@ -19,7 +19,8 @@ import { turnShow } from './buildShow';
 import { hasNames, withoutNames } from './sharePost';
 import { AccountPanel, ExportPanel, ProPanel, ShowSheet, StepNumbers, type Orientation, type Tile } from './ShowSheet';
 import { SharePanel, type Post, type PostLink } from './SharePanel';
-import { findSharedAnimation, revokeSharedAnimation, shareAnimation, sharedShow, shareUrl } from '../lib/sharedAnimations';
+import { SharedLinks } from '../components/SharedLinks';
+import { findSharedAnimation, listSharedAnimations, revokeSharedAnimation, shareAnimation, sharedShow, shareUrl } from '../lib/sharedAnimations';
 import { ShowRenderer, type Show } from './ShowRenderer';
 import { StageSource, type StageAssets } from './StageSource';
 import { stepAt, stepRange } from './timeline';
@@ -44,7 +45,7 @@ async function loadFonts(show: Show): Promise<void> {
 }
 
 /** The strip under the animation. `activating` waits for the payment to reach the account. */
-type Sheet = 'none' | 'export' | 'share' | 'pro' | 'account' | 'activating';
+type Sheet = 'none' | 'export' | 'share' | 'links' | 'pro' | 'account' | 'activating';
 
 const FILM_FORMATS: readonly SaveFormat[] = ['film25', 'film2d', 'gif', 'pdf'];
 /** One step or each of them: a picture, or a short film of the move to it. */
@@ -129,6 +130,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   /** The live link of this board; `fresh` while it shows what the preview shows. */
   const [link, setLink] = useState<{ id: string; fresh: boolean } | null>(null);
   const [linkState, setLinkState] = useState<PostLink['state']>('idle');
+  const [linkCount, setLinkCount] = useState<number>();
   /** A drill from our library has no public page, or paid content would get out for free. */
   const [fromLibrary] = useState(() => !!useBoardStore.getState().document.exerciseDetails?.sourceDrillCode);
   const named = useMemo(() => hasNames(show), [show]);
@@ -449,6 +451,12 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       .catch((error) => logger.error('Share link lookup error:', error));
     return () => { alive = false; };
   }, [sheet, canSave]);
+  useEffect(() => {
+    if (sheet !== 'share' || !canSave) return;
+    let alive = true;
+    void listSharedAnimations().then((all) => { if (alive) setLinkCount(all.length); }).catch((error) => logger.error('Share list error:', error));
+    return () => { alive = false; };
+  }, [sheet, canSave, link?.id]);
 
   /** The file for the post. Sharing it or opening X takes another tap. */
   const prepare = async (above: boolean) => {
@@ -637,7 +645,8 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
         return;
       }
       if (event.key === 'Escape') {
-        if (sheet === 'none') close();
+        if (sheet === 'links') setSheet('share');
+        else if (sheet === 'none') close();
         else closeSheet();
       }
       // Typing: arrows and space belong to the field.
@@ -686,7 +695,9 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   /** Posting has a panel of its own, with the account and Pro inside it. */
   const sharing = sheet !== 'none' && (sheet === 'share' || action === 'share');
 
-  useLayer(sharing && sheet !== 'share', () => { resetResult(); setSheet('share'); });
+  // The list of links changes nothing about the file, so a prepared one stays.
+  const backToShare = () => { if (sheet !== 'links') resetResult(); setSheet('share'); };
+  useLayer(sharing && sheet !== 'share', backToShare);
 
   // Moving the canvas into the file's frame and back changes what is drawn.
   const framing = sheet !== 'none';
@@ -727,6 +738,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
             if (canSave) { setSheet('export'); run('film2d', true); } else setSheet('account');
           }}
           onCompare={() => { keepIntent('checkout'); onComparePlans(cycle); }} />
+      )}
+      {sheet === 'links' && (
+        <SharedLinks paid={canSave25D} onUpgrade={() => onComparePlans(cycle)} onShare={() => setSheet('share')}
+          onRevoked={(id) => { if (link?.id === id) { setLink(null); setAddLink(false); setLinkState('idle'); } }} />
       )}
       {sheet === 'account' && (
         <AccountPanel share={action === 'share'} forPayment={action === 'share' ? !flat : format === 'film25' || format === 'pdf' || (format === 'image' && !flat)} onBeforeSignIn={() => keepIntent('login')} />
@@ -818,7 +833,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
         <div className="tmc-show-style"><CaptionStylePicker /></div>
       )}
       {sharing && (
-        <SharePanel name={sheet} gate={sheet === 'share' ? undefined : gate} onBack={() => { resetResult(); setSheet('share'); }} onClose={closeSheet}
+        <SharePanel name={sheet} gate={sheet === 'share' ? undefined : gate} onBack={backToShare} backLabel={sheet === 'links' ? `← ${t('sharePost.button')}` : undefined} onClose={closeSheet}
           text={text} onText={setText} flat={flat} single={single} post={post} account={canSave} pro={canSave25D}
           onFlat={(above) => { resetResult(); if (above !== flat) outdateLink(); setFlat(above); if (!single) setState('playing'); }}
           names={named ? names : undefined} onNames={(shown) => { resetResult(); outdateLink(); setNames(shown); }}
@@ -826,6 +841,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
           link={fromLibrary ? undefined : {
             on: addLink, onToggle: setAddLink, url: linkUrl, live: !!link, state: linkState,
             onCopy: () => void copyLink(), onRevoke: () => void revokeLink(),
+            onAll: canSave ? () => setSheet('links') : undefined, count: linkCount,
           }}
           onPrepare={doPrepare} onApps={shareToApps} />
       )}

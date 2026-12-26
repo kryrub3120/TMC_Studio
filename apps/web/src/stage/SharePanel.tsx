@@ -23,6 +23,9 @@ export interface PostLink {
   state: 'idle' | 'busy' | 'failed' | 'limit' | 'copied';
   onCopy: () => void;
   onRevoke: () => void;
+  /** The list of all the owner's links, and how many there are once known. */
+  onAll?: () => void;
+  count?: number;
 }
 
 /** The system share sheet takes films here; asked before the file exists. */
@@ -32,6 +35,8 @@ interface SharePanelProps {
   name: string;
   /** The account or Pro panel, asked for on the way; the steps make room for it. */
   gate?: ReactNode;
+  /** What the way back from the gate is called. */
+  backLabel?: string;
   onBack: () => void;
   onClose: () => void;
   text: string;
@@ -57,7 +62,7 @@ interface SharePanelProps {
   onApps: (file: File) => Promise<boolean>;
 }
 
-export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, onFlat, pitch, onPitch, names, onNames, single, post, account, pro, link, onPrepare, onApps }: SharePanelProps) {
+export function SharePanel({ name, gate, backLabel, onBack, onClose, text, onText, flat, onFlat, pitch, onPitch, names, onNames, single, post, account, pro, link, onPrepare, onApps }: SharePanelProps) {
   const url = link?.on ? link.url : undefined;
   const { t } = useTranslation();
   const panel = useRef<HTMLDivElement>(null);
@@ -165,6 +170,11 @@ export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, on
                     <button type="button" data-testid="share-link-off" disabled={busy || link.state === 'busy'} onClick={link.onRevoke}>{t('sharePost.linkOff')}</button>
                   )}
                 </div>
+                {link.onAll && (
+                  <button type="button" data-testid="share-link-all" disabled={busy} onClick={link.onAll}>
+                    {t('sharedLinks.all')}{link.count ? ` (${link.count})` : ''}
+                  </button>
+                )}
                 {(link.state === 'failed' || link.state === 'limit') && (
                   <p className="tmc-show-sheet-error" role="alert">{t(link.state === 'limit' ? 'sharePost.linkLimit' : 'sharePost.linkFailed')}</p>
                 )}
@@ -189,7 +199,7 @@ export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, on
       </div>
       <div className="tmc-share-foot">
         {gate ? (
-          <button type="button" className="tmc-share-alt" data-testid="share-back" onClick={onBack}>{t('sharePost.back')}</button>
+          <button type="button" className="tmc-share-alt" data-testid="share-back" onClick={onBack}>{backLabel ?? t('sharePost.back')}</button>
         ) : (
           <>
             {main()}

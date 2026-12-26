@@ -7,8 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Lista linków do animacji: odczyt (bez ekranu)
-- Aplikacja umie pobrać działające linki właściciela. Ekran „Udostępnione” dojdzie po akceptacji wyglądu.
+### Udostępnione linki w panelu konta (2026-12-26)
+- **Konto → Udostępnione linki** (i „Wszystkie Twoje linki” w Udostępnij): skopiuj, otwórz albo wyłącz każdy link, także z usuniętej lub niezapisanej tablicy.
+- Link nie ma terminu ważności. Wyłączenie pyta o potwierdzenie i jest ostateczne.
 - Testy bazy potwierdzają, że usunięcie projektu albo konta wyłącza link.
 
 ### Wstecz i Esc zamykają wszystkie okna i paski (2026-12-26)
