@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Naprawy z testów na Macu i iPadzie (2026-12-26)
+- Poza liniami jest strefa robocza 2,5 m: zawodnik, piłka, sprzęt, strzałka i ruch nie wyjdą dalej. Boisko w plikach stoi zawsze na środku.
+- Plik widziany z góry nie ma cieni pod zawodnikami. Zapis „każdy krok osobno” na komputerze to jeden ZIP. PDF mieści 1, 2, 4 albo 8 plansz na stronie.
+- Koło zawodnika z włączonym Wzrokiem zostawia otwór na uchwyt obrotu; „Wzrok” jest na pierwszym poziomie, „Kopia” w „Więcej”.
+- Na tablecie podpis pisze się w jednej linii nad klawiaturą; kolory i miejsce pod przyciskiem „Wygląd”.
+- „Udostępnij” ma dwie zakładki: „Utwórz link” (nic się nie pobiera) i „Zapisz film”. Odbiorca linku widzi samą animację i przycisk „Zrób takie za darmo w TMC Studio”.
+- Nowy konspekt pyta o datę (podpowiada pierwszy wolny dzień). Wybrana karta w bibliotece ma czerwony kosz z potwierdzeniem.
+
 ### Social Media w panelu (2026-12-26)
 - Krótkie linki `tmcstudio.app/r/<kod>` liczą wejścia (bez danych o osobie), plan tygodnia i publikacje w TMC Admin, strona `tmcstudio.app/ig`.
 - Zapis, z którego linku przyszło konto, jest przygotowany i wyłączony do potwierdzenia podstawy prawnej.

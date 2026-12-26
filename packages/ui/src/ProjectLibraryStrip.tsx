@@ -382,7 +382,7 @@ export function ProjectLibraryStrip({
                     <ProjectPreview project={project} projects={projects} />
                     <ProjectBadge project={project} className="absolute left-1.5 top-1.5" />
                     {current && (
-                      <span data-testid="library-open-hint" className="absolute inset-x-1 bottom-1 rounded-lg bg-bg/90 px-1.5 py-1 text-center text-xs font-bold leading-tight text-text">
+                      <span data-testid="library-open-hint" className="absolute bottom-1 left-1 right-12 rounded-lg bg-bg/90 px-1.5 py-1 text-center text-xs font-bold leading-tight text-text">
                         {t(finePointer ? "projects.strip.openHintMouse" : "projects.strip.openHintTouch")}
                       </span>
                     )}
@@ -402,6 +402,15 @@ export function ProjectLibraryStrip({
                   className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center">
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-bg/90"><Icon d={ICONS.more} filled size={18} /></span>
                 </button>
+                {current && (
+                  <span className="pointer-events-none absolute inset-x-0 top-0 aspect-[16/10]">
+                    <button type="button" data-testid="library-trash" aria-label={`${t("projects.delete")}: ${project.name}`}
+                      onClick={() => setDeleteId(project.id)}
+                      className="pointer-events-auto absolute bottom-0 right-0 flex h-11 w-11 items-center justify-center">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-white"><Icon d={ICONS.del} size={18} /></span>
+                    </button>
+                  </span>
+                )}
               </article>
             );
           })}

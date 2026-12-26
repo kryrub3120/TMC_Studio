@@ -115,6 +115,11 @@
 /* At the top, because the keyboard covers the bottom of a tablet. */
 .coach-caption { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); width: min(520px, calc(100% - 24px)); display: grid; gap: 4px; padding: 6px; border-radius: 30px; z-index: 21; }
 .coach-caption-line { display: flex; gap: 6px; }
+.coach-caption-looks { align-self: start; min-height: 44px; padding: 0 14px; border-radius: 99px; background: #ffffff1f; color: #f8fafc; font-weight: 600; }
+.coach-caption-looks[aria-pressed=true] { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
+/* A tablet: one line on top of the keyboard, the board stays in sight; the looks open above it. */
+.coach-caption.above-keys { position: fixed; top: auto; bottom: calc(var(--keyboard, 0px) + 8px); width: min(620px, calc(100% - 24px)); max-height: calc(100% - var(--keyboard, 0px) - 16px); overflow-y: auto; }
+.coach-caption.above-keys .coach-caption-line { order: 1; }
 .coach-caption-text { flex: 1; min-width: 0; min-height: 44px; padding: 11px 16px; border-radius: 24px; background: #ffffff14; color: #f8fafc; font-size: 16px; line-height: 22px; overflow-wrap: anywhere; outline: none; cursor: text; user-select: text; -webkit-user-select: text; }
 .coach-caption-text:focus { box-shadow: inset 0 0 0 2px var(--color-accent); }
 .coach-caption-text:empty::before { content: attr(data-placeholder); color: #cbd5e1; }

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type CSSProperties } from "react";
 import "../touchActions.css";
 
 export type RadialItem = {
@@ -35,15 +35,20 @@ type Props = {
   items: RadialItem[];
   center: RadialCenter;
   close: () => void;
+  /** A place on the board the wheel must leave open, such as the grip of the vision cone. */
+  keepClear?: { x: number; y: number };
 };
 
 const SIZE = 276;
+/** With a gap the same buttons share less of the circle, so the wheel is a bit larger. */
+const OPEN_SIZE = 304;
+const GAP = 70;
 const EDGE = 4;
 
 /** Whole on the board, as close to its place as it gets; smaller on a low board. */
-export function placeWheel(x: number, y: number, width: number, height: number) {
-  const scale = Math.min(1, (Math.min(width, height) - EDGE * 2) / SIZE);
-  const size = SIZE * scale;
+export function placeWheel(x: number, y: number, width: number, height: number, full = SIZE) {
+  const scale = Math.min(1, (Math.min(width, height) - EDGE * 2) / full);
+  const size = full * scale;
   const left = Math.max(EDGE, Math.min(width - size - EDGE, x - size / 2));
   const top = Math.max(EDGE, Math.min(height - size - EDGE, y - size / 2));
   const moved = Math.abs(left + size / 2 - x) > 8 || Math.abs(top + size / 2 - y) > 8;
@@ -60,12 +65,22 @@ const bottom = {
  * Up to seven actions around a spot and one button under them. Mouse, finger
  * and keyboard (1–7, arrows, Esc) work the same wheel.
  */
-export function RadialMenu({ x, y, width, height, label, title, items, center, close }: Props) {
+export function RadialMenu({ x, y, width, height, label, title, items, center, close, keepClear }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   // The click that ends the tap which opened the wheel must not press what
   // appeared under the finger.
   const armed = useRef(false);
-  const { left, top, scale, moved } = placeWheel(x, y, width, height);
+  const full = keepClear ? OPEN_SIZE : SIZE;
+  const { left, top, scale, moved } = placeWheel(x, y, width, height, full);
+  // Degrees clockwise from the right, seen from the middle of the wheel.
+  const gap = keepClear
+    ? (Math.atan2(keepClear.y - (top + (full * scale) / 2), keepClear.x - (left + (full * scale) / 2)) * 180) / Math.PI
+    : undefined;
+  /** Seven actions and the bottom button, spread over what the gap leaves. */
+  const around = (place: number) => {
+    const angle = ((gap! + GAP / 2 + ((place + 0.5) * (360 - GAP)) / (items.length + 1)) * Math.PI) / 180;
+    return { x: full / 2 + 112 * Math.cos(angle), y: full / 2 + 112 * Math.sin(angle) };
+  };
   const live = useRef({ items, close });
   live.current = { items, close };
 
@@ -119,8 +134,10 @@ export function RadialMenu({ x, y, width, height, label, title, items, center, c
       aria-label={label}
       tabIndex={-1}
       data-testid="touch-tools"
-      className="player-wheel"
-      style={{ left, top, transform: scale < 1 ? `scale(${scale})` : undefined }}
+      className={gap === undefined ? "player-wheel" : "player-wheel open-side"}
+      data-gap={gap === undefined ? undefined : Math.round(gap)}
+      style={{ left, top, transform: scale < 1 ? `scale(${scale})` : undefined,
+        ...(gap === undefined ? {} : { '--gap-from': `${gap + 90 - GAP / 2}deg` }) } as CSSProperties}
       onPointerDownCapture={() => {
         armed.current = true;
       }}
@@ -144,7 +161,9 @@ export function RadialMenu({ x, y, width, height, label, title, items, center, c
             aria-keyshortcuts={String(index + 1)}
             disabled={item.disabled}
             onClick={item.run}
-            style={{ left: 102 + 98 * Math.sin(angle), top: 106 - 98 * Math.cos(angle) }}
+            style={gap === undefined
+              ? { left: 102 + 98 * Math.sin(angle), top: 106 - 98 * Math.cos(angle) }
+              : { left: around(index).x - 36, top: around(index).y - 32 }}
           >
             <span>{item.icon}</span>
             {item.text}
@@ -159,6 +178,7 @@ export function RadialMenu({ x, y, width, height, label, title, items, center, c
         role="menuitem"
         className={center.kind === "delete" ? "touch-trash wheel-bottom" : "wheel-bottom wheel-plain"}
         data-testid={center.id}
+        style={gap === undefined ? undefined : { left: around(items.length).x - 24, top: around(items.length).y - 24, right: 'auto', bottom: 'auto', margin: 0, transform: 'none' }}
         aria-label={center.count && center.count > 1 ? `${center.name} (${center.count})` : center.name}
         onClick={center.run}
       >

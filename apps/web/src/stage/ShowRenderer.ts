@@ -793,7 +793,8 @@ export class ShowRenderer {
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.lineJoin = 'round';
-    ctx.fillStyle = this.printed ? 'transparent' : 'rgba(0,0,0,0.32)';
+    // Seen from straight above a body casts no shadow: a round one stuck out of a triangle.
+    ctx.fillStyle = this.printed || tilt === 0 ? 'transparent' : 'rgba(0,0,0,0.32)';
     ctx.beginPath();
     ctx.ellipse(at.x + radius * 0.2, at.y + radius * 0.2, radius * 1.04, radius * squash * (outline ? 0.92 : 1.02), 0, 0, Math.PI * 2);
     ctx.fill();

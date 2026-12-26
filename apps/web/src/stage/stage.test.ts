@@ -20,6 +20,12 @@ describe('the whole pitch', () => {
     expect(frame.y1).toBeGreaterThanOrEqual(pitch.padding + pitch.height);
   });
 
+  it('keeps the pitch in the middle when someone stands on one side', () => {
+    const frame = wholeFrame([{ elements: [player('a', 4, 300)] }], pitch);
+    expect(frame.x0 + frame.x1).toBeCloseTo(2 * pitch.padding + pitch.width);
+    expect(frame.y0 + frame.y1).toBeCloseTo(2 * pitch.padding + pitch.height);
+  });
+
   it('grows for a player standing beyond it', () => {
     expect(wholeFrame([{ elements: [player('a', 4, 300)] }], pitch).x0).toBeLessThan(0);
   });

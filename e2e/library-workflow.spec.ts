@@ -146,6 +146,7 @@ test.describe("Coaching library workflow", () => {
     await openLibrary();
     await page.getByTestId("library-type-session").click();
     await page.getByTestId("create-session-project").click();
+    await page.getByTestId("new-plan-create").click();
     await expect(page.locator('[data-tour="projects-panel"]')).toBeHidden();
     // A new plan opens in place of the pitch, with its bar under it.
     const sheet = page.getByTestId("plan-sheet");

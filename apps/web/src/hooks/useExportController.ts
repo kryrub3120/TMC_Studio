@@ -31,6 +31,7 @@ import {
 import { usePlaybackStore } from '../store/usePlaybackStore';
 import { buildGifTimeline } from '../utils/gifTimeline';
 import { shownPitch } from '../utils/printView';
+import { download, zipFiles } from '../stage/exportVideo';
 
 /** Saved pictures are twice the board's own size, so they stay sharp on a phone and on paper. */
 const EXPORT_PIXEL_RATIO = 2;
@@ -119,6 +120,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
 
     showToast(t('exportToast.exportingSteps', { count: totalSteps }), undefined, 'info');
 
+    const files: File[] = [];
     for (let i = 0; i < totalSteps; i++) {
       // Navigate to step
       goToStep(i);
@@ -131,19 +133,14 @@ export function useExportController(params: UseExportControllerParams): ExportCo
 
       // Export PNG
       const dataUrl = markedBoard(stageRef.current, board(), EXPORT_PIXEL_RATIO, pitchColor);
-      if (dataUrl) {
-        const link = document.createElement('a');
-        link.download = `${boardDoc.name || 'tactics'}-step-${i + 1}.png`;
-        link.href = dataUrl;
-        link.click();
-      }
-
-      // Small delay between downloads
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      const blob = await (await fetch(dataUrl)).blob();
+      files.push(new File([blob], `${boardDoc.name || 'tactics'}-step-${i + 1}.png`, { type: 'image/png' }));
 
       // I4: przerwij, jeśli widok został odmontowany w trakcie oczekiwania
       if (isAbortedRef.current) return;
     }
+    // One archive, or the computer asks about every file.
+    download(await zipFiles(files, boardDoc.name || 'tactics'));
 
     // Return to original step (tylko gdy nadal zamontowane)
     if (isAbortedRef.current) return;
@@ -254,6 +251,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
         {
           filename: boardDoc.name || 'tactics',
           background: paper,
+          perPage: choice?.perPage,
           describeStep: (index) => {
             const name = boardDoc.steps[index]?.name;
             return {

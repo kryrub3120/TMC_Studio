@@ -296,6 +296,9 @@ importers:
       '@tmc/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       gifenc:
         specifier: ^1.0.3
         version: 1.0.3

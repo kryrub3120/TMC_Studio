@@ -57,9 +57,9 @@ test('a right click opens the wheel on the pitch and on each element', async ({ 
   await nextFrame(page);
 
   await rightClick(page, 250, 300);
-  expect(await names(page)).toEqual(['Ruch', 'Podanie', 'Prowadź', 'Łuk', 'Kopia', 'Skala', 'Więcej', 'Usuń']);
+  expect(await names(page)).toEqual(['Ruch', 'Podanie', 'Prowadź', 'Łuk', 'Pokaż wizję', 'Skala', 'Więcej', 'Usuń']);
   await page.getByTestId('touch-more').click();
-  expect(await names(page)).toEqual(['Drużyna', 'Kształt', 'Numer', 'Kolor', 'Zablokuj', 'Kolejność', 'Patrzy', 'Wróć']);
+  expect(await names(page)).toEqual(['Drużyna', 'Kopia', 'Numer', 'Kolor', 'Zablokuj', 'Kolejność', 'Patrzy', 'Wróć']);
   // Esc closes the wheel first and leaves the player chosen.
   await page.keyboard.press('Escape');
   await expect(wheel(page)).toHaveCount(0);
@@ -135,6 +135,7 @@ test('print view and Focus keep the wheel, and its change can be undone', async 
   await page.getByTestId('touch-home').click();
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '1');
   await rightClick(page, 250, 300);
+  await page.getByTestId('touch-more').click();
   await page.getByTestId('touch-copy').click();
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '2');
   await page.keyboard.press('ControlOrMeta+z');

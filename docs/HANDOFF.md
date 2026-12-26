@@ -15,6 +15,8 @@ Konto A = projekt „PROJEKT INTEGRACJA”; konto B = drugie konto Claude Krysti
 
 ## 2. Zasady pracy na zmianę
 
+- **Chirurgiczne zmiany** (Krystian, 26.12): zasady w [`AGENTS.md` §3a](../AGENTS.md). Obowiązują każdego agenta.
+
 - **Hasło „przejmij koordynację”** (albo „przejmuj koordynację”): jesteś koordynatorem. Wpisz się w §3.
   Bez tego hasła robisz tylko zadanie, które dostałeś.
 - **Temat zajęty** to taki, który ma otwarty PR albo świeżą gałąź. Nie zaczynaj go drugi raz. Przejmujesz tylko,

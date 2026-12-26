@@ -35,3 +35,6 @@ export * from './formationTransition.js';
 export * from './sessionDate.js';
 export * from './labelPlacement.js';
 export * from './textLook.js';
+
+// The pitch and its short run-off, where elements may stand
+export * from './workZone.js';

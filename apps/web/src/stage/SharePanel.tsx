@@ -13,6 +13,9 @@ import { xPostUrl } from './sharePost';
 
 export type Post = { step: 'none' | 'failed' } | { step: 'busy'; percent: number } | { step: 'ready'; file: File; system: boolean };
 
+/** Two things a coach may want from "Share": a link to send, or a file to keep. */
+export type ShareTab = 'link' | 'film';
+
 export interface PostLink {
   /** Whether the post carries the link. */
   on: boolean;
@@ -61,12 +64,15 @@ interface SharePanelProps {
   pro: boolean;
   /** The page of the animation. Missing where there can be none (a drill from our library). */
   link?: PostLink;
+  /** Unset until chosen: the link, or the film where there can be no link. */
+  tab?: ShareTab;
+  onTab: (tab: ShareTab) => void;
   onPrepare: () => void;
   /** Opens the system share sheet; true once something was sent. */
   onApps: (file: File) => Promise<boolean>;
 }
 
-export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, text, onText, flat, onFlat, look, onLook, pitch, onPitch, names, onNames, single, post, account, pro, link, onPrepare, onApps }: SharePanelProps) {
+export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, text, onText, flat, onFlat, look, onLook, pitch, onPitch, names, onNames, single, post, account, pro, link, tab: chosen, onTab, onPrepare, onApps }: SharePanelProps) {
   const url = link?.on ? link.url : undefined;
   const { t } = useTranslation();
   const panel = useRef<HTMLDivElement>(null);
@@ -78,6 +84,7 @@ export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, t
   const busy = post.step === 'busy';
   const touch = post.step === 'ready' ? post.system : takesFiles();
   const needsPro = !flat && !pro;
+  const tab = chosen ?? (link ? 'link' : 'film');
 
   type Step = { id: string; title: string; hint: string };
   const steps: Step[] = [];
@@ -96,6 +103,13 @@ export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, t
   const at = !ready ? 0 : steps.findIndex((s) => s.id === 'make') + 1 + (sent ? 1 : 0);
 
   const main = () => {
+    if (tab === 'link') {
+      return link && (
+        <button type="button" className="tmc-share-main" data-testid="share-link-copy" disabled={busy || link.state === 'busy'} onClick={link.onCopy}>
+          {t(link.state === 'copied' ? 'sharePost.linkCopied' : link.url ? 'sharePost.linkCopy' : 'sharePost.linkCreate')}
+        </button>
+      );
+    }
     if (post.step === 'ready' && post.system && !sent) {
       return (
         <button type="button" className="tmc-share-main" data-testid="share-apps" onClick={() => void onApps(post.file).then(setSent)}>
@@ -132,45 +146,53 @@ export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, t
       <div className="tmc-share-body">
         {gate ?? (
           <>
-            {link ? (
-              <section className="tmc-share-link" data-testid="share-card">
-                <h3>{t('sharePost.link')}</h3>
-                <p>{t(link.live && !link.url ? 'sharePost.linkStale' : 'sharePost.linkHint')}</p>
-                {link.url && <output data-testid="share-link-url">{link.url}</output>}
-                <button type="button" className="tmc-share-copy" data-testid="share-link-copy" disabled={busy || link.state === 'busy'} onClick={link.onCopy}>
-                  {t(link.state === 'copied' ? 'sharePost.linkCopied' : 'sharePost.linkCopy')}
+            <div className="tmc-share-seg" role="tablist" aria-label={t('sharePost.heading')}>
+              {(['link', 'film'] as const).map((value) => (
+                <button type="button" role="tab" key={value} data-testid={`share-tab-${value}`} aria-selected={tab === value} aria-pressed={tab === value} disabled={busy} onClick={() => onTab(value)}>
+                  {t(value === 'link' ? 'sharePost.linkCreate' : single ? 'sharePost.makePicture' : 'sharePost.makeFilm')}
                 </button>
-                {(link.live || link.onAll) && (
-                  <div>
-                    {link.live && (
-                      <button type="button" data-testid="share-link-off" disabled={busy || link.state === 'busy'} onClick={link.onRevoke}>{t('sharePost.linkOff')}</button>
-                    )}
-                    {link.onAll && (
-                      <button type="button" data-testid="share-link-all" disabled={busy} onClick={link.onAll}>
-                        {t('sharedLinks.all')}{link.count ? ` (${link.count})` : ''}
-                      </button>
-                    )}
-                  </div>
-                )}
-                {(link.state === 'failed' || link.state === 'limit') && (
-                  <p className="tmc-show-sheet-error" role="alert">{t(link.state === 'limit' ? 'sharePost.linkLimit' : 'sharePost.linkFailed')}</p>
-                )}
-              </section>
-            ) : (
-              <section className="tmc-share-link" data-testid="share-card" data-locked="">
-                <h3>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                  </svg>
-                  {t('sharePost.link')}
-                </h3>
-                <p>{t('sharePost.linkLibrary')}</p>
-              </section>
-            )}
+              ))}
+            </div>
+            {tab === 'link' && (link ? (
+                <section className="tmc-share-link" data-testid="share-card">
+                  <h3>{t('sharePost.link')}</h3>
+                  <p>{t(link.live && !link.url ? 'sharePost.linkStale' : 'sharePost.linkHint')}</p>
+                  {link.url && <output data-testid="share-link-url">{link.url}</output>}
+                  {(link.live || link.onAll) && (
+                    <div>
+                      {link.live && (
+                        <button type="button" data-testid="share-link-off" disabled={busy || link.state === 'busy'} onClick={link.onRevoke}>{t('sharePost.linkOff')}</button>
+                      )}
+                      {link.onAll && (
+                        <button type="button" data-testid="share-link-all" disabled={busy} onClick={link.onAll}>
+                          {t('sharedLinks.all')}{link.count ? ` (${link.count})` : ''}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {(link.state === 'failed' || link.state === 'limit') && (
+                    <p className="tmc-show-sheet-error" role="alert">{t(link.state === 'limit' ? 'sharePost.linkLimit' : 'sharePost.linkFailed')}</p>
+                  )}
+                </section>
+              ) : (
+                <section className="tmc-share-link" data-testid="share-card" data-locked="">
+                  <h3>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                    </svg>
+                    {t('sharePost.link')}
+                  </h3>
+                  <p>{t('sharePost.linkLibrary')}</p>
+                </section>
+              ))}
+            {tab === 'film' && (
             <label>
               <span>{t('sharePost.text')}</span>
               <textarea rows={2} maxLength={240} value={text} data-testid="share-text" onChange={(event) => onText(event.target.value)} />
             </label>
+            )}
+            {(tab === 'film' || link) && (
+              <>
             <div>
               <span aria-hidden="true">{t(single ? 'sharePost.pictureView' : 'sharePost.filmView')}</span>
               <div className="tmc-share-seg" role="group" aria-label={t('sharePost.view')}>
@@ -190,6 +212,10 @@ export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, t
                 <i aria-hidden="true" />
               </button>
             )}
+              </>
+            )}
+            {tab === 'film' && (
+              <>
             {link && (
               <button type="button" role="switch" className="tmc-share-names" data-testid="share-link" aria-checked={link.on} disabled={busy} onClick={() => link.onToggle(!link.on)}>
                 {t('sharePost.linkInPost')}
@@ -208,6 +234,8 @@ export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, t
                 </li>
               ))}
             </ol>
+              </>
+            )}
           </>
         )}
       </div>
@@ -217,11 +245,11 @@ export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, t
         ) : (
           <>
             {main()}
-            {ready ? (
+            {tab === 'film' && (ready ? (
               <button type="button" className="tmc-share-alt" data-testid="share-again" onClick={() => onFlat(flat)}>{t('sharePost.again')}</button>
             ) : (
               <a className="tmc-share-alt" data-testid="share-x-plain" href={xPostUrl(text, url)} target="_blank" rel="noopener noreferrer">{t('sharePost.textOnly')}</a>
-            )}
+            ))}
           </>
         )}
       </div>

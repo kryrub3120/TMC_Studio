@@ -22,6 +22,7 @@ import {
   isTextElement,
   isZoneElement,
   standingDirection,
+  gazeOf,
 } from "@tmc/core";
 import { useBoardStore } from "../../store";
 import { hasAutoFacing } from "../../utils/autoFacing";
@@ -381,14 +382,16 @@ export function TouchTools({
         arrowTile("pass", "pass", "pass", "pass"),
         arrowTile("dribble", "dribble", "dribble", "dribble"),
         arrowTile("curve", "curve", "curve", "curve"),
-        copy,
+        item("vision-toggle", vision ? "lookOff" : "look", "vision",
+          done(() => board.showVision([player.id], !vision, "step")),
+          { name: w(vision ? "hideVision" : "showVision"), pressed: vision }),
         item("scale", "scale", "scale", mouse ? open("scale") : () => setMode("transform"), off),
         item("more", "more", "more", open("more")),
       ],
       scale: size(() => board.resizeSelected(0.9), () => board.resizeSelected(1.1)),
       more: [
         item("team", "team", "team", done(() => board.updateSelectedElement({ team: player.team === "home" ? "away" : "home" })), off),
-        item("shape", "shape", "shape", done(board.cyclePlayerShape), off),
+        copy,
         item("number", "number", "number", () => setMode("number"), off),
         color,
         lock,
@@ -397,9 +400,7 @@ export function TouchTools({
       ],
       looks: [
         ...(follow ? [follow] : []),
-        item("vision-toggle", vision ? "lookOff" : "look", "vision",
-          done(() => board.showVision([player.id], !vision, "step")),
-          { name: w(vision ? "hideVision" : "showVision"), pressed: vision }),
+        item("shape", "shape", "shape", done(board.cyclePlayerShape), off),
         item("turn", "rotate", "rotate", () => board.setPlayerOrientation([player.id], 45)),
       ],
     };
@@ -453,6 +454,16 @@ export function TouchTools({
   }
   rings.order = orderRing;
 
+  // The wheel opens up over the vision cone, so its grip can be seen and taken.
+  let keepClear: Position | undefined;
+  if (player && orientation?.enabled && orientation.showVision && player.showVision !== false) {
+    const facing = hasAutoFacing(board.document) ? standingDirection(player, board.elements) : player.orientation ?? 0;
+    const angle = ((facing + gazeOf(player, orientation) - 90) * Math.PI) / 180;
+    // The grip sits at the far end of the cone, six radii out (see PlayerNode).
+    const reach = (player.radius ?? 18) * 6 * scale;
+    keepClear = { x: x + Math.cos(angle) * reach, y: y + Math.sin(angle) * reach };
+  }
+
   const ring = path[path.length - 1] ?? "";
   const title = !target
     ? undefined
@@ -473,6 +484,7 @@ export function TouchTools({
   return (
     <RadialMenu
       key={ring}
+      keepClear={keepClear}
       x={x}
       y={y}
       width={width}

@@ -1,6 +1,6 @@
 /**
  * /a/:id — an animation somebody shared. It plays in the view its author chose,
- * and "Open and change" gives the visitor a copy of their own.
+ * with one way on: making their own in TMC Studio.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -17,7 +17,7 @@ import '../stage/show.css';
 type Loaded = { state: 'loading' | 'gone' | 'failed' } | { state: 'ok'; shared: SharedAnimation; show: Show };
 
 export default function SharedAnimationPage() {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const { id = '' } = useParams();
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' });
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -130,27 +130,26 @@ export default function SharedAnimationPage() {
       <header>
         <a href="/" aria-label={t('sharedPage.toStudio')}><img src="/brand/mark-on-dark.svg" alt="" width="36" height="36" /></a>
         <h1>{loaded.state === 'ok' ? loaded.shared.title : ''}</h1>
-        <a data-testid="shared-report" href={`mailto:legal@tacticsmadeclear.store?subject=${encodeURIComponent(`${t('sharedPage.report')}: /a/${id}`)}`}>{t('sharedPage.report')}</a>
-        <button type="button" className="tmc-show-main" data-testid="shared-open" disabled={loaded.state !== 'ok'}
-          onClick={() => window.location.assign(`/import/shared/${id}?lang=${language}`)}>
-          {t('sharedPage.open')}
-        </button>
       </header>
       <div className="tmc-shared-stage">
         <canvas ref={canvas} data-testid="shared-canvas" onClick={() => !single && setPlaying((value) => !value)} />
         {loaded.state === 'loading' && <p role="status">{t('sharedPage.loading')}</p>}
       </div>
-      {show && !single && (
-        <footer>
-          <button type="button" data-testid="shared-play" disabled={!ready} onClick={() => setPlaying((value) => !value)}>
-            {playing ? t('bottomSteps.pause') : t('bottomSteps.play')}
-          </button>
-          <StepNumbers count={show.steps.length} current={current} testId="shared-step" disabled={!ready}
-            onPick={(index) => renderer.current && stopAt(renderer.current.timeline.restAt(index))} />
-          <input ref={seek} type="range" min="0" max="1" step="any" defaultValue="0" aria-label={t('show.seek')} disabled={!ready}
-            onInput={(event) => renderer.current && stopAt(event.currentTarget.valueAsNumber * renderer.current.timeline.duration)} />
-        </footer>
-      )}
+      <footer>
+        {show && !single && (
+          <>
+            <button type="button" data-testid="shared-play" disabled={!ready} onClick={() => setPlaying((value) => !value)}>
+              {playing ? t('bottomSteps.pause') : t('bottomSteps.play')}
+            </button>
+            <StepNumbers count={show.steps.length} current={current} testId="shared-step" disabled={!ready}
+              onPick={(index) => renderer.current && stopAt(renderer.current.timeline.restAt(index))} />
+            <input ref={seek} type="range" min="0" max="1" step="any" defaultValue="0" aria-label={t('show.seek')} disabled={!ready}
+              onInput={(event) => renderer.current && stopAt(event.currentTarget.valueAsNumber * renderer.current.timeline.duration)} />
+          </>
+        )}
+        <a className="tmc-show-main" data-testid="shared-make" href="/">{t('sharedPage.make')}</a>
+        <a className="tmc-shared-report" data-testid="shared-report" href={`mailto:legal@tacticsmadeclear.store?subject=${encodeURIComponent(`${t('sharedPage.report')}: /a/${id}`)}`}>{t('sharedPage.report')}</a>
+      </footer>
       {show && <StageSource ref={assets} steps={show.steps} pitchConfig={show.pitchConfig} pitchSettings={show.pitchSettings} />}
     </main>
   );

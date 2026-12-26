@@ -28,6 +28,8 @@ export interface ShowIntent {
   cycle: 'monthly' | 'yearly';
   /** Saving a file (also when missing) or posting it with a text. */
   action?: 'save' | 'share';
+  /** The side of "Share" the coach was on. */
+  tab?: 'link' | 'film';
   /** The text of the post and whether player names go with it. */
   text?: string;
   names?: boolean;
