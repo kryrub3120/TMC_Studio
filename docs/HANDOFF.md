@@ -45,7 +45,7 @@ _Stan tego pliku: 2026-12-26 00:45, `main` = 70adce3 (#384), ostatnie wydanie 0.
 
 ## 4. Kolejka scalania i tematy w toku
 
-**Scalaj w tej kolejności, po jednym, po zielonych testach:** #381 → #391 → #388 → #383 → #387 → #386 → #385 → #389.
+**Scalaj w tej kolejności, po jednym, po zielonych testach:** #381 → #383 → #391 → #388 → #387 → #386 → #385 → #389.
 Po każdym scaleniu wmerguj `main` do następnej gałęzi, rozwiąż konflikty (zwykle `CHANGELOG.md` i tłumaczenia:
 zostaw oba wpisy) i poczekaj na nowe testy. #388 ma „scal” Krystiana.
 Stan PR sprawdzaj na GitHubie, a „Stan i następny krok” czytaj w ich opisach: są nowsze niż ten plik.
