@@ -11,9 +11,11 @@ import {
   isZoneElement,
   type BoardDocument,
   type BoardElement,
+  type PitchSettings,
 } from '@tmc/core';
 import { withCurrentStepElements } from '../store/slices/documentSlice';
 import { hasAutoFacing } from '../utils/autoFacing';
+import { pitchTurn } from '../utils/turnPitch';
 import type { Show } from './ShowRenderer';
 
 export interface LayerVisibility {
@@ -72,5 +74,21 @@ export function buildShow({ document, currentStepIndex, elements, layers, hidden
     autoFacing: hasAutoFacing(document),
     stepDuration,
     mark,
+  };
+}
+
+/** The same show on the pitch turned the other way, for a file; the board stays as it is. */
+export function turnShow(show: Show, orientation: PitchSettings['orientation']): Show {
+  const from = show.pitchSettings;
+  if (from.orientation === orientation) return show;
+  // As on the board: the goal of a smaller pitch changes ends when it goes to the top.
+  const changesEnds = orientation === 'portrait' && (from.view === 'half' || from.view === 'penalty-area');
+  const to = { ...from, orientation, ...(changesEnds ? { flipped: !from.flipped } : {}) };
+  const turn = pitchTurn(from, to, true);
+  return {
+    ...show,
+    steps: show.steps.map((step) => ({ ...step, elements: step.elements.map(turn) })),
+    pitchConfig: getPitchDimensions(to.orientation, to.view),
+    pitchSettings: to,
   };
 }

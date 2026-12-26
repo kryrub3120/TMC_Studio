@@ -50,3 +50,26 @@ test('a GIF of an upright pitch is 540 by 960', async ({ page }) => {
   const gif = await saved(page);
   expect([gif.readUInt16LE(6), gif.readUInt16LE(8)]).toEqual([540, 960]);
 });
+
+test('the file can stand upright while the board stays lying', async ({ page }) => {
+  await useCloudUser(page, 'dev-e2e-frame-choice');
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); });
+  await openBoard(page);
+  await clearBoard(page);
+  await pressAndExpectCount(page, 'p', 1);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('n');
+  await page.getByTestId('topbar-share').click();
+  await page.getByTestId('show-sheet-close').click();
+  await page.getByTestId('show-save').click();
+  await expect.poll(() => frameRatio(page)).toBeCloseTo(16 / 9, 2);
+  await page.getByTestId('show-pitch-portrait').click();
+  await expect.poll(() => frameRatio(page)).toBeCloseTo(9 / 16, 2);
+  await expect(page.getByTestId('show-file-size')).toContainText('1080 × 1920');
+  await page.getByTestId('show-format-gif').click();
+  const gif = await saved(page);
+  expect([gif.readUInt16LE(6), gif.readUInt16LE(8)]).toEqual([540, 960]);
+  await page.getByTestId('show-sheet-close').click();
+  await page.getByTestId('show-save').click();
+  await expect.poll(() => frameRatio(page)).toBeCloseTo(16 / 9, 2);
+});
