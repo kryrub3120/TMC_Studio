@@ -317,14 +317,15 @@ export function BoardPage(props: BoardPageProps) {
   const selectPanel = (next: BoardPanel) => {
     // One wide panel at a time: opening a left one closes the account panel.
     if (next !== panel) onCloseSettingsModal();
-    if (next === 'library') {
-      // Opening it replaces whatever strip was there.
-      if (props.library) onCloseProjectsDrawer();
-      else onOpenProjectsDrawer('all');
+    if (next === 'library' || next === 'graphic' || next === 'exercise' || next === 'session') {
+      // The list takes the place of the bar; the same entry closes it.
+      const type = next === 'library' ? 'all' : next;
+      if (props.library && props.libraryType === type) props.onCloseLibrary?.();
+      else onOpenProjectsDrawer(type);
       return;
     }
     // One strip at the bottom at a time, and the side panel stays as it was.
-    if (next === 'squad' || next === 'formations' || next === 'exercise' || next === 'session') {
+    if (next === 'squad' || next === 'formations') {
       const strip = next === 'formations' ? 'forms' : next;
       onCloseProjectsDrawer();
       setBottomStrip(bottomStrip === strip ? null : strip);
@@ -478,7 +479,9 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {rail && !focusMode && <>
-          <BoardRail active={props.library ? 'library' : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
+          <BoardRail active={props.library ? null : panel} onSelect={selectPanel}
+            strip={props.library ? (props.libraryType && props.libraryType !== 'all' ? props.libraryType : 'library')
+              : squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>

@@ -1153,6 +1153,8 @@ export const es: Dictionary = {
   },
   projects: {
     strip: {
+      create: { graphic: 'Nuevo gráfico', exercise: 'Nuevo ejercicio', session: 'Nuevo plan' },
+      describeBoard: 'Describir esta pizarra',
       new: 'Nuevo',
       all: 'Todos los proyectos y carpetas',
       open: 'Abrir',
@@ -1796,8 +1798,8 @@ export const es: Dictionary = {
       lineups: { q: '¿Cómo guardo una alineación?', s1: 'Coloca a los jugadores en el campo.', s2: 'Abre «Formaciones», elige «Mías» y pulsa «Guardar del campo».', s3: 'Cárgala después en el mismo sitio o con las teclas.' },
       slots: { q: '¿Cuántos jugadores caben en mi plantilla?', s1: 'Cuenta gratuita: 5 jugadores.', s2: 'Pro y Club: hasta 35 jugadores por equipo.' },
       tilt: { q: '¿Cómo muestro la jugada en 2,5D?', s1: 'Elige 2,5D arriba.', s2: 'Un paso es una imagen; con dos o más es una animación.' },
-      drill: { q: '¿Cómo creo un ejercicio?', s1: 'Abre «Ejercicio» a la izquierda.', s2: 'Añade el dibujo del campo.', s3: 'Escribe la organización, las consignas y el tiempo.' },
-      plan: { q: '¿Cómo preparo un plan de sesión?', s1: 'Abre «Sesión» a la izquierda.', s2: 'Añade ejercicios y ordénalos.', s3: 'Elige la plantilla y el cuerpo técnico, y descarga el PDF.' },
+      drill: { q: '¿Cómo creo un ejercicio?', s1: 'Abre «Ejercicios» a la izquierda y elige «Describir esta pizarra».', s2: 'Añade el dibujo del campo.', s3: 'Escribe la organización, las consignas y el tiempo.' },
+      plan: { q: '¿Cómo preparo un plan de sesión?', s1: 'Abre «Planes» a la izquierda y elige un plan o «+ Nuevo plan».', s2: 'Añade ejercicios y ordénalos.', s3: 'Elige la plantilla y el cuerpo técnico, y descarga el PDF.' },
       save: { q: '¿Cómo guardo un proyecto?', s1: 'Con la sesión iniciada, el proyecto se guarda solo.', s2: 'Junto al nombre del proyecto ves si todo está guardado.' },
       nosave: { q: 'Mi proyecto no se ha guardado', s1: 'Comprueba que tienes conexión.', s2: 'Guarda otra vez con el botón de abajo.', s3: '¿Sigue sin funcionar? Escríbenos.' },
       export: { q: '¿Cómo descargo un PDF o un GIF?', s1: 'Pulsa Exportar arriba y elige el formato.', s2: 'El GIF se guarda con la cuenta gratis. El PDF de la pizarra está en el plan Pro; el de ejercicios y sesiones es gratis.' },
@@ -2057,6 +2059,9 @@ export const es: Dictionary = {
     },
   },
   boardRail: {
+    menu: { graphic: 'Gráficos', exercise: 'Ejercicios', session: 'Planes' },
+    calendar: 'Calendario',
+    calendarHint: 'Un día con punto abre su plan. Un día vacío crea uno nuevo.',
     fromBoard: 'De esta pizarra: +{{count}}',
     sharedNote: 'Común a todas las pizarras',
     more: 'Más',

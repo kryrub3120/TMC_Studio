@@ -110,19 +110,22 @@ test.describe('Board responsive shell', () => {
 
     // On the board the strip offers new projects under "+ New"; a workspace shows the full library.
     const createExercise = async () => {
-      const add = page.getByTestId('library-new');
-      if (await add.isVisible()) await add.click();
-      else await page.getByTestId('library-type-exercise').click();
+      // Beside the board the left menu opens the list; a workspace shows the full library.
+      const rail = page.getByTestId('rail-exercise');
+      if (await rail.isVisible()) {
+        if ((await rail.getAttribute('aria-pressed')) !== 'true' || !(await page.getByTestId('library-strip').isVisible())) await rail.click();
+      } else {
+        await openLibrary();
+        await page.getByTestId('library-type-exercise').click();
+      }
       await page.getByTestId('create-exercise-project').click();
     };
 
     for (let count = 0; count < 3; count += 1) {
-      await openLibrary();
       await createExercise();
       await page.waitForTimeout(200);
     }
 
-    await openLibrary();
     await createExercise();
     await expect(page.getByRole('heading', { name: /Osiągnięto limit planu Free|Free plan limit reached|Límite del plan Free/i })).toBeVisible();
   });

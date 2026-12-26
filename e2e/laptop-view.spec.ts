@@ -69,6 +69,7 @@ test('presentation controls stay live and the selected player survives the previ
   await expect(board).toHaveAttribute('data-selected-count', '1');
   const count = await board.getAttribute('data-element-count');
   await page.getByTestId('rail-session').click();
+  await page.getByTestId('create-session-project').click();
   await expect.poll(async () => (await board.boundingBox())!.width).toBeGreaterThan(600);
   await page.getByTestId('view-tilted').click();
   const show = page.getByTestId('show');

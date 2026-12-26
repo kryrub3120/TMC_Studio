@@ -23,7 +23,9 @@ test('a long exercise with Polish text exports to a multi-page PDF', async ({ pa
 
   await page.getByRole('button', { name: 'Otwórz projekty' }).click();
   await expect(page.locator('[data-tour="projects-panel"]')).toBeVisible();
-  await page.getByTestId('library-new').click();
+  // The full library opens a new exercise in its written form.
+  await page.getByTestId('library-expand').click();
+  await page.locator('[data-tour="projects-panel"]').getByTestId('library-type-exercise').click();
   await page.getByTestId('create-exercise-project').click();
   await expect(page.getByTestId('exercise-workspace')).toBeVisible();
 

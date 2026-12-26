@@ -5,16 +5,25 @@
  * full library (ProjectsDrawer), reached with onExpand.
  */
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ProjectType } from "@tmc/core";
 import { ConfirmModal } from "./ConfirmModal";
 import { ProjectPreview, type FolderItem, type ProjectItem } from "./ProjectsDrawer";
 import { ProjectBadge, useProjectMeta } from "./ProjectBadge";
 import { useTranslation } from "./i18n.js";
+import { useLayer } from "./backStack.js";
 import { scrollHorizontalStrip } from "./horizontalWheel.js";
 
 export interface ProjectLibraryStripProps {
-  initialFilter?: "all" | ProjectType;
+  /** What the list shows; the left menu or the chips choose it. */
+  type: "all" | ProjectType;
+  onType: (type: "all" | ProjectType) => void;
+  /** Chips for the type, where there is no left menu. */
+  chooseType?: boolean;
+  /** Calendar of the plan list. `showDay` narrows the list to one day. */
+  renderCalendar?: (showDay: (date: string) => void) => ReactNode;
+  /** The exercise fields of the board that is open. */
+  onDescribeBoard?: () => void;
   projects: ProjectItem[];
   folders?: FolderItem[];
   currentProjectId: string | null;
@@ -68,8 +77,19 @@ function Icon({ d, filled = false, size = 22 }: { d: string; filled?: boolean; s
 type Menu = { id: string; x: number; y: number; view: "main" | "folder" | "rename"; page: number };
 type WheelItem = { label: string; icon: string; run: () => void; tone?: "danger" | "active" };
 
+/** Local calendar day, the form a plan stores it in. */
+const dayValue = (date: Date) =>
+  [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+const planDay = (project: ProjectItem) =>
+  project.sessionPlanDetails?.date ?? project.document?.sessionPlanDetails?.date ?? "";
+const atNoon = (day: string) => new Date(`${day}T12:00:00`);
+
 export function ProjectLibraryStrip({
-  initialFilter,
+  type,
+  onType,
+  chooseType = true,
+  renderCalendar,
+  onDescribeBoard,
   projects,
   folders = [],
   currentProjectId,
@@ -88,12 +108,13 @@ export function ProjectLibraryStrip({
   onCreateFolder,
   onSignIn,
 }: ProjectLibraryStripProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const meta = useProjectMeta();
-  const [type, setType] = useState<"all" | ProjectType>(initialFilter ?? "all");
+  const [day, setDay] = useState<string | null>(null);
+  const [calendar, setCalendar] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
   const [folderId, setFolderId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [creating, setCreating] = useState(false);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [name, setName] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -104,29 +125,56 @@ export function ProjectLibraryStrip({
   const [canDrag] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(pointer: fine)").matches);
 
   useEffect(() => {
-    setType(initialFilter ?? "all");
     setFolderId(null);
     setQuery("");
-  }, [initialFilter]);
+    setDay(null);
+    setCalendar(false);
+  }, [type]);
 
+  const today = dayValue(new Date());
+  const tomorrow = dayValue(new Date(Date.now() + 86_400_000));
   const search = query.trim().toLowerCase();
+  const matches = (project: ProjectItem) => {
+    const date = project.projectType === "session" ? planDay(project) : "";
+    const exercise = project.exerciseDetails;
+    return [
+      project.name, project.description, ...(project.tags ?? []),
+      exercise?.category, exercise?.objective, exercise?.sourceDrillCode,
+      ...(project.sessionPlanDetails?.exercises.map((item) => item.name) ?? []),
+      date && atNoon(date).toLocaleDateString(language, { weekday: "long", day: "numeric", month: "long" }),
+      date && atNoon(date).toLocaleDateString(language, { day: "2-digit", month: "2-digit", year: "numeric" }),
+    ].some((text) => text?.toLowerCase().includes(search));
+  };
   const rank = (project: ProjectItem) => (project.isPinned ? 2 : 0) + (project.isFavorite ? 1 : 0);
+  // Plans go by their day: the coming ones from the nearest, then the past from the newest, undated last.
+  const byDay = (a: string, b: string) => {
+    const group = (date: string) => (!date ? 2 : date >= today ? 0 : 1);
+    return group(a) - group(b) || (group(a) === 0 ? a.localeCompare(b) : b.localeCompare(a));
+  };
   const shown = projects
     .filter((project) =>
       (type === "all" || (project.projectType ?? "graphic") === type) &&
       (!folderId || project.folderId === folderId) &&
-      (!search ||
-        project.name.toLowerCase().includes(search) ||
-        project.description?.toLowerCase().includes(search) ||
-        project.tags?.some((tag) => tag.toLowerCase().includes(search))))
-    .sort((a, b) => rank(b) - rank(a) || new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+      (!day || planDay(project) === day) &&
+      (!search || matches(project)))
+    .sort((a, b) => (type === "session" ? byDay(planDay(a), planDay(b)) : rank(b) - rank(a))
+      || new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
 
-  const create = (next: ProjectType) => {
+  const cardMeta = (project: ProjectItem) => {
+    const date = project.projectType === "session" ? planDay(project) : "";
+    if (!date) return meta(project);
+    const relative = date === today ? `${t("boardRail.today")}, ` : date === tomorrow ? `${t("boardRail.tomorrow")}, ` : "";
+    const minutes = (project.sessionPlanDetails?.exercises ?? []).reduce((sum, item) => sum + item.durationMinutes, 0);
+    const label = atNoon(date).toLocaleDateString(language, { weekday: "short", day: "numeric", month: "numeric" });
+    return `${relative}${label} · ${minutes} min`;
+  };
+
+  const create = useCallback((next: ProjectType) => {
     const current = projects.find((project) => project.id === currentProjectId);
-    setCreating(false);
+    setCalendar(false);
     // A new exercise starts from the graphic on the pitch, as in the full library.
     onCreateProject(next, next === "exercise" && current && (current.projectType ?? "graphic") === "graphic" ? current.id : undefined);
-  };
+  }, [projects, currentProjectId, onCreateProject]);
 
   const openMenu = useCallback((id: string, x: number, y: number) => {
     const half = WHEEL / 2 + 4;
@@ -198,21 +246,52 @@ export function ProjectLibraryStrip({
   };
   const items = wheelItems();
 
+  // Keys of the open list. They stop here: the same ones pick formations and tools on the board.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || open || deleteId) return;
+      const element = event.target as HTMLElement;
+      const handle = () => { event.preventDefault(); event.stopPropagation(); };
+      if (calendar && event.key === "Escape") { handle(); setCalendar(false); return; }
+      if (element.closest?.("input, textarea, select")) return;
+      if (!calendar && document.querySelector('[role="dialog"], [role="menu"]')) return;
+      const picked = { Digit1: "graphic", Digit2: "exercise", Digit3: "session" }[event.code] as ProjectType | undefined;
+      if (picked) { handle(); onType(picked); }
+      else if (event.code === "KeyN" && type !== "all") { handle(); create(type); }
+      else if (event.code === "KeyK" && type === "session" && renderCalendar) { handle(); setCalendar((value) => !value); }
+      else if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && rootRef.current?.contains(element)) {
+        const all = [...rootRef.current.querySelectorAll<HTMLElement>("[data-lib]")];
+        const from = all.indexOf(element);
+        if (from < 0) return;
+        handle();
+        all[from + (event.key === "ArrowLeft" ? -1 : 1)]?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, deleteId, calendar, type, onType, create, renderCalendar]);
+
+  // Back closes the list, then whatever is open over it. Escape is handled here and in the app shell.
+  useLayer(true, onClose);
+  useLayer(calendar, () => setCalendar(false));
+
+  const newTypes = type === "all" ? NEW_TYPES : [type];
+
   return (
-    <section data-tour="projects-panel" data-testid="library-strip" aria-label={t("projects.title")}
-      className="flex min-w-0 shrink-0 flex-col gap-2.5 border-t border-border bg-surface p-2.5 text-text">
+    <section ref={rootRef} data-tour="projects-panel" data-testid="library-strip" aria-label={t("projects.title")}
+      className="relative flex min-w-0 shrink-0 flex-col gap-2.5 border-t border-border bg-surface p-2.5 text-text">
       <div className="flex min-w-0 items-center gap-2">
         <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none]" onWheel={scrollHorizontalStrip}>
-          {creating ? NEW_TYPES.map((next) => (
-            <button key={next} type="button" data-testid={`create-${next}-project`} onClick={() => create(next)} className={`${chip} bg-accent text-bg`}>
-              + {t(`projects.type.${next}`)}
-            </button>
-          )) : TYPES.map((next) => (
-            <button key={next} type="button" data-testid={`library-type-${next}`} aria-pressed={type === next} onClick={() => setType(next)}
+          {chooseType ? TYPES.map((next) => (
+            <button key={next} type="button" data-testid={`library-type-${next}`} aria-pressed={type === next} onClick={() => onType(next)}
               className={`${chip} ${type === next ? "bg-text text-bg" : chipOff}`}>
               {t(`projects.type.${next}`)}
             </button>
-          ))}
+          )) : (
+            <h2 data-testid="library-title" data-type={type} className="shrink-0 px-1.5 text-base font-extrabold">
+              {t(type === "all" ? "boardRail.library" : `boardRail.menu.${type}`)}
+            </h2>
+          )}
           <span className="mx-0.5 h-7 w-px shrink-0 bg-border" />
           {folders.map((folder) => (
             <button key={folder.id} type="button" data-testid="library-folder" aria-pressed={folderId === folder.id}
@@ -236,10 +315,13 @@ export function ProjectLibraryStrip({
         </div>
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("projects.search")} aria-label={t("projects.search")}
           className="h-11 w-28 shrink-0 rounded-xl border border-border bg-bg px-3 text-base text-text outline-none placeholder:text-muted focus:border-accent xl:w-52" />
-        <button type="button" data-testid="library-new" aria-expanded={creating} onClick={() => setCreating(!creating)}
-          className="h-11 shrink-0 whitespace-nowrap rounded-xl bg-accent px-4 text-sm font-bold text-bg">
-          {creating ? t("confirm.cancel") : `+ ${t("projects.strip.new")}`}
-        </button>
+        {type === "session" && renderCalendar && (
+          <button type="button" data-testid="library-calendar" aria-expanded={calendar} onClick={() => setCalendar(!calendar)}
+            className={`${chip} ${calendar ? "bg-accent/20 text-text ring-2 ring-inset ring-accent" : chipOff} flex items-center gap-2`}>
+            <Icon d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" size={18} />
+            {t("boardRail.calendar")}
+          </button>
+        )}
         <button type="button" data-testid="library-expand" onClick={onExpand} aria-label={t("projects.strip.all")} title={t("projects.strip.all")}
           className={`${chip} ${chipOff} flex w-11 items-center justify-center !px-0`}>
           <Icon d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
@@ -250,8 +332,26 @@ export function ProjectLibraryStrip({
         </button>
       </div>
 
-      {shown.length > 0 ? (
-        <div className="flex gap-2.5 overflow-x-auto p-0.5 [scrollbar-width:thin]" onWheel={scrollHorizontalStrip}>
+      {calendar && renderCalendar && (
+        <div role="dialog" aria-label={t("boardRail.calendar")} className="absolute bottom-full right-2 z-50 mb-2 flex w-[350px] flex-col gap-2 rounded-3xl border border-border bg-surface p-3 shadow-2xl">
+          {renderCalendar((date) => { setDay(date); setCalendar(false); })}
+        </div>
+      )}
+
+      <div className="flex min-h-[148px] gap-2.5 overflow-x-auto p-0.5 [scrollbar-width:thin]" onWheel={scrollHorizontalStrip}>
+          <div className="sticky left-0 z-10 flex w-40 shrink-0 flex-col gap-1.5 bg-surface xl:w-44">
+            {newTypes.map((next) => (
+              <button key={next} type="button" data-lib data-testid={`create-${next}-project`} onClick={() => create(next)}
+                className="min-h-11 flex-1 rounded-2xl border-2 border-dashed border-accent bg-accent/10 px-2 text-sm font-extrabold text-accent">
+                + {t(`projects.strip.create.${next}`)}
+              </button>
+            ))}
+            {type === "exercise" && onDescribeBoard && (
+              <button type="button" data-lib data-testid="library-describe-board" onClick={onDescribeBoard} className={`${chip} ${chipOff}`}>
+                {t("projects.strip.describeBoard")}
+              </button>
+            )}
+          </div>
           {shown.map((project) => {
             const current = project.id === currentProjectId;
             return (
@@ -271,7 +371,7 @@ export function ProjectLibraryStrip({
                 onPointerUp={cancelPress}
                 onPointerCancel={cancelPress}
                 className={`relative w-40 shrink-0 select-none overflow-hidden rounded-2xl bg-surface2 [-webkit-touch-callout:none] xl:w-44 ${current ? "outline outline-[3px] -outline-offset-[3px] outline-accent" : ""}`}>
-                <button type="button" aria-current={current || undefined} className="block w-full text-left"
+                <button type="button" data-lib aria-current={current || undefined} className="block w-full text-left"
                   onClick={() => {
                     if (longPressed.current) { longPressed.current = false; return; }
                     onSelectProject(project.id);
@@ -283,7 +383,7 @@ export function ProjectLibraryStrip({
                   <span className="block px-2.5 py-1.5">
                     <span className="block truncate text-[13px] font-semibold">{project.name}</span>
                     <span className="block min-h-4 truncate text-xs text-muted">
-                      {project.isFavorite ? "★ " : ""}{project.isPinned ? "📌 " : ""}{meta(project)}
+                      {project.isFavorite ? "★ " : ""}{project.isPinned ? "📌 " : ""}{cardMeta(project)}
                     </span>
                   </span>
                 </button>
@@ -298,28 +398,28 @@ export function ProjectLibraryStrip({
               </article>
             );
           })}
-        </div>
-      ) : (
-        <div className="flex min-h-[148px] items-center justify-center gap-4 text-sm text-muted">
-          {!isAuthenticated ? (
-            <>
-              <span>{t("projects.authRequired")}</span>
-              <button type="button" onClick={onSignIn} className={`${chip} ${chipOff}`}>{t("projects.signIn")}</button>
-            </>
-          ) : isLoading ? (
-            <span role="status">{t("projects.strip.loading")}</span>
-          ) : projects.length === 0 ? (
-            <span>{t("projects.createFirst")}</span>
-          ) : (
-            <>
-              <span>{t("projects.strip.noMatch")}</span>
-              <button type="button" onClick={() => { setType("all"); setFolderId(null); setQuery(""); }} className={`${chip} ${chipOff}`}>
-                {t("projects.strip.showAll")}
-              </button>
-            </>
+          {shown.length === 0 && (
+            <div className="flex flex-1 items-center justify-center gap-4 text-sm text-muted">
+              {!isAuthenticated ? (
+                <>
+                  <span>{t("projects.authRequired")}</span>
+                  <button type="button" onClick={onSignIn} className={`${chip} ${chipOff}`}>{t("projects.signIn")}</button>
+                </>
+              ) : isLoading ? (
+                <span role="status">{t("projects.strip.loading")}</span>
+              ) : projects.length === 0 ? (
+                <span>{t("projects.createFirst")}</span>
+              ) : (
+                <>
+                  <span>{t("projects.strip.noMatch")}</span>
+                  <button type="button" onClick={() => { onType("all"); setFolderId(null); setQuery(""); setDay(null); }} className={`${chip} ${chipOff}`}>
+                    {t("projects.strip.showAll")}
+                  </button>
+                </>
+              )}
+            </div>
           )}
-        </div>
-      )}
+      </div>
 
       {menu && target && (
         <>

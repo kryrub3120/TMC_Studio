@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { newSessionDate, DEFAULT_SESSION_PLAN_DETAILS, type SessionPlanDetails } from '@tmc/core';
+import { newSessionDate, DEFAULT_SESSION_PLAN_DETAILS, type CoachingProfile, type SessionPlanDetails } from '@tmc/core';
 import { useTranslation } from '@tmc/ui';
 import { useEntitlements } from '../../hooks/useEntitlements';
 import { isSupabaseEnabled } from '../../lib/supabase';
@@ -13,6 +13,30 @@ import {
 /** Local calendar day as the `yyyy-mm-dd` value a plan stores. */
 export function toDateValue(date: Date) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+}
+
+/** What a plan of that day starts with, before anything is written into it. */
+export function freshPlan(date: string, defaults: CoachingProfile['sessionDefaults'], t: (key: string) => string) {
+  const [year, month, day] = date.split('-');
+  const template = defaults?.nameTemplate.trim() || t('projects.defaultSessionNameWithDate');
+  return {
+    name: template.replaceAll('{date}', `${day}.${month}.${year}`),
+    details: {
+      ...DEFAULT_SESSION_PLAN_DETAILS,
+      date,
+      venue: defaults?.venue ?? '',
+      startTime: defaults?.startTime ?? '',
+      microcycleDay: defaults?.microcycleDay ?? '',
+    } satisfies SessionPlanDetails,
+  };
+}
+
+/** The first day from tomorrow that has no plan yet. */
+export function nextFreeDate(taken: Set<string>, now: Date): string {
+  for (let ahead = 1; ; ahead++) {
+    const date = toDateValue(new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead));
+    if (!taken.has(date)) return date;
+  }
 }
 
 /**
@@ -45,20 +69,7 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
   const draft = drafts[date];
   const existing = draft?.id ? cloudProjects.find(p => p.id === draft.id) : findPlan(cloudProjects, date);
 
-  const fresh = useMemo(() => {
-    const [year, month, day] = date.split('-');
-    const template = profile.sessionDefaults?.nameTemplate.trim() || t('projects.defaultSessionNameWithDate');
-    return {
-      name: template.replaceAll('{date}', `${day}.${month}.${year}`),
-      details: {
-        ...DEFAULT_SESSION_PLAN_DETAILS,
-        date,
-        venue: profile.sessionDefaults?.venue ?? '',
-        startTime: profile.sessionDefaults?.startTime ?? '',
-        microcycleDay: profile.sessionDefaults?.microcycleDay ?? '',
-      } satisfies SessionPlanDetails,
-    };
-  }, [date, profile.sessionDefaults, t]);
+  const fresh = useMemo(() => freshPlan(date, profile.sessionDefaults, t), [date, profile.sessionDefaults, t]);
 
   const name = draft?.name ?? existing?.name ?? fresh.name;
   const details = draft?.details ?? (existing ? planDetails(existing) : fresh.details);

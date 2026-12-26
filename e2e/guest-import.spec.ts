@@ -148,8 +148,7 @@ for (const { domain, library, prefix } of sources) {
           expect(await localDocument(page)).toEqual(local);
           expect(await readCloudProjects(page, user)).toEqual(saved);
           if (!(await exercise.isVisible())) {
-            await page.locator('[data-tip="Otwórz projekty"]').click();
-            await page.getByTestId('library-type-exercise').click();
+            await page.getByTestId('rail-exercise').click();
             // A click opens the pitch, the written form is under „Szczegóły”.
             await page
               .getByText(code + ' G1', { exact: true })

@@ -7,11 +7,11 @@ test('a saved exercise opens on the pitch with its bar, and the form under Detai
   await useCloudUser(page, 'dev-e2e-library-open');
   await openBoard(page, 'default');
   await page.getByTestId('rail-library').click();
-  await page.getByTestId('library-new').click();
+  await page.getByTestId('create-graphic-project').click();
+  await page.getByTestId('rail-exercise').click();
   await page.getByTestId('create-exercise-project').click();
-  // A new exercise still starts in its form, with the first-run guide over it.
-  await page.getByRole('button', { name: 'Zamknij' }).click();
-  await page.getByRole('button', { name: 'Wróć do tablicy' }).click();
+  // A new exercise from the list is drawn on the pitch, with its bar.
+  await expect(page.getByTestId('rail-form-exercise')).toBeVisible();
   await expect(boardViewport(page)).toBeVisible();
 
   await page.getByTestId('rail-library').click();
@@ -19,6 +19,7 @@ test('a saved exercise opens on the pitch with its bar, and the form under Detai
   await card.getByRole('button').first().click();
   await expect(boardViewport(page)).toBeVisible();
   await expect(page.getByTestId('rail-exercise')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('rail-form-exercise')).toBeVisible();
 
   await page.reload();
   await expect(page.getByTestId('rail-exercise')).toHaveAttribute('aria-pressed', 'true');

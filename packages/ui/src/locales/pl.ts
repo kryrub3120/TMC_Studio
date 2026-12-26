@@ -1153,6 +1153,8 @@ export const pl: Dictionary = {
   },
   projects: {
     strip: {
+      create: { graphic: 'Nowa grafika', exercise: 'Nowe ćwiczenie', session: 'Nowy konspekt' },
+      describeBoard: 'Opisz tę tablicę',
       new: 'Nowe',
       all: 'Wszystkie projekty i foldery',
       open: 'Otwórz',
@@ -1796,8 +1798,8 @@ export const pl: Dictionary = {
       lineups: { q: 'Jak zapisać ustawienie drużyny?', s1: 'Ustaw zawodników na boisku.', s2: 'Otwórz „Formacje”, wybierz „Moje” i kliknij „Zapisz z boiska”.', s3: 'Później wczytasz je w tym samym miejscu albo klawiszami.' },
       slots: { q: 'Ilu zawodników mogę mieć w składzie?', s1: 'Darmowe konto: 5 zawodników.', s2: 'Pro i Club: do 35 zawodników w każdej drużynie.' },
       tilt: { q: 'Jak pokazać akcję w 2,5D?', s1: 'Wybierz 2,5D na górze.', s2: 'Jeden krok to grafika. Od dwóch kroków to animacja.' },
-      drill: { q: 'Jak utworzyć ćwiczenie?', s1: 'Otwórz „Ćwiczenie” po lewej.', s2: 'Dodaj grafikę z boiska.', s3: 'Wpisz organizację, wskazówki i czas.' },
-      plan: { q: 'Jak ułożyć konspekt?', s1: 'Otwórz „Konspekt” po lewej.', s2: 'Dodaj ćwiczenia i ustaw kolejność.', s3: 'Wybierz skład i sztab, a potem pobierz PDF.' },
+      drill: { q: 'Jak utworzyć ćwiczenie?', s1: 'Otwórz „Ćwiczenia” po lewej i wybierz „Opisz tę tablicę”.', s2: 'Dodaj grafikę z boiska.', s3: 'Wpisz organizację, wskazówki i czas.' },
+      plan: { q: 'Jak ułożyć konspekt?', s1: 'Otwórz „Konspekty” po lewej i wybierz konspekt albo „+ Nowy konspekt”.', s2: 'Dodaj ćwiczenia i ustaw kolejność.', s3: 'Wybierz skład i sztab, a potem pobierz PDF.' },
       save: { q: 'Jak zapisać projekt?', s1: 'Po zalogowaniu projekt zapisuje się sam.', s2: 'Obok nazwy projektu widać, czy wszystko jest zapisane.' },
       nosave: { q: 'Projekt się nie zapisał', s1: 'Sprawdź, czy masz internet.', s2: 'Zapisz jeszcze raz przyciskiem poniżej.', s3: 'Dalej nie działa? Napisz do nas.' },
       export: { q: 'Jak pobrać PDF albo GIF?', s1: 'Kliknij Eksport na górze i wybierz format.', s2: 'GIF zapiszesz na darmowym koncie. PDF tablicy jest w planie Pro, a PDF ćwiczenia i konspektu jest darmowy.' },
@@ -2057,6 +2059,9 @@ export const pl: Dictionary = {
     },
   },
   boardRail: {
+    menu: { graphic: 'Grafiki', exercise: 'Ćwiczenia', session: 'Konspekty' },
+    calendar: 'Kalendarz',
+    calendarHint: 'Dzień z kropką otwiera konspekt. Pusty zakłada nowy.',
     fromBoard: 'Z tej tablicy: +{{count}}',
     sharedNote: 'Wspólny dla wszystkich tablic',
     more: 'Więcej',

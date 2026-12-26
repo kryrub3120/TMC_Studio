@@ -23,7 +23,11 @@ const USE_NEW_CANVAS = false;
 export interface BoardPageProps {
   embedded?: boolean;
   coaching?: import('../coaching/RailCoaching').CoachingData;
-  onOpenProjectsDrawer: (filter?: 'exercise' | 'session' | 'all') => void;
+  onOpenProjectsDrawer: (filter?: 'graphic' | 'exercise' | 'session' | 'all') => void;
+  /** What the project list under the pitch is showing. */
+  libraryType?: 'graphic' | 'exercise' | 'session' | 'all';
+  /** Close that list and bring back the bar it covered. */
+  onCloseLibrary?: () => void;
   onCloseProjectsDrawer: () => void;
   /** Whether the account and settings panel is open. */
   settingsOpen?: boolean;

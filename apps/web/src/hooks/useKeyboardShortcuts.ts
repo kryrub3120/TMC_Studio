@@ -168,6 +168,10 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
     if (isDialogOpen()) return;
     if (e.code === 'Space' && e.target instanceof Element && e.target.closest('[data-touch-layer] button')) return;
     const isCmd = e.metaKey || e.ctrlKey;
+    // The project list under the pitch owns 1-3, N, K and, from its cards, the arrows.
+    if (!isCmd && !e.altKey && !e.shiftKey && document.querySelector('[data-testid="library-strip"]')
+      && (/^(Digit[123]|Key[NK])$/.test(e.code)
+        || (/^Arrow(Left|Right)$/.test(e.key) && e.target instanceof Element && e.target.closest('[data-testid="library-strip"]')))) return;
     // An open menu of the top bar closes on Escape; the board keeps its selection.
     if (e.key === 'Escape' && document.querySelector('[data-menu-backdrop]')) return;
     // An open wheel takes these keys for itself (see RadialMenu).

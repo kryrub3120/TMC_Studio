@@ -1347,6 +1347,8 @@ export const en = {
   },
   projects: {
     strip: {
+      create: { graphic: 'New graphic', exercise: 'New exercise', session: 'New plan' },
+      describeBoard: 'Describe this board',
       new: 'New',
       all: 'All projects and folders',
       open: 'Open',
@@ -1990,8 +1992,8 @@ export const en = {
       lineups: { q: 'How do I save a line-up?', s1: 'Place the players on the pitch.', s2: 'Open “Formations”, choose “Mine” and click “Save from board”.', s3: 'Load it later from the same place or with the keys.' },
       slots: { q: 'How many players fit in my squad?', s1: 'Free account: 5 players.', s2: 'Pro and Club: up to 35 players in each team.' },
       tilt: { q: 'How do I show the action in 2.5D?', s1: 'Choose 2.5D at the top.', s2: 'One step gives a picture, two or more give an animation.' },
-      drill: { q: 'How do I make an exercise?', s1: 'Open “Exercise” on the left.', s2: 'Add the drawing from the pitch.', s3: 'Fill in the organisation, coaching points and time.' },
-      plan: { q: 'How do I build a session plan?', s1: 'Open “Session” on the left.', s2: 'Add exercises and put them in order.', s3: 'Choose the squad and staff, then download the PDF.' },
+      drill: { q: 'How do I make an exercise?', s1: 'Open “Exercises” on the left and choose “Describe this board”.', s2: 'Add the drawing from the pitch.', s3: 'Fill in the organisation, coaching points and time.' },
+      plan: { q: 'How do I build a session plan?', s1: 'Open “Plans” on the left and pick a plan or “+ New plan”.', s2: 'Add exercises and put them in order.', s3: 'Choose the squad and staff, then download the PDF.' },
       save: { q: 'How do I save a project?', s1: 'When you are signed in, the project saves itself.', s2: 'Next to the project name you can see whether everything is saved.' },
       nosave: { q: 'My project did not save', s1: 'Check that you are online.', s2: 'Save again with the button below.', s3: 'Still not working? Write to us.' },
       export: { q: 'How do I download a PDF or GIF?', s1: 'Choose Export at the top and pick a format.', s2: 'A free account can save GIF. Board PDF is on the Pro plan; drill and session PDFs are free.' },
@@ -2251,6 +2253,9 @@ export const en = {
     },
   },
   boardRail: {
+    menu: { graphic: 'Graphics', exercise: 'Exercises', session: 'Plans' },
+    calendar: 'Calendar',
+    calendarHint: 'A dotted day opens its plan. An empty day starts a new one.',
     fromBoard: 'From this board: +{{count}}',
     sharedNote: 'Shared by all boards',
     more: 'More',

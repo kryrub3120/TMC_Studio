@@ -26,10 +26,18 @@ import { takeImportForSession, type ProjectImport } from '../lib/projectImport';
 import { takeOnce } from '../lib/takeOnce';
 import { logger } from '../lib/logger';
 import appPkg from '../../package.json';
+
+const LIBRARY_TYPES = ['graphic', 'exercise', 'session', 'all'] as const;
+type LibraryType = typeof LIBRARY_TYPES[number];
 import { useAuthStore } from '../store/useAuthStore';
 import { useUIStore } from '../store/useUIStore';
 import { useBoardStore } from '../store';
 import { openResume } from '../stage/openResume';
+import { changePlan, claimSharedPlan, findPlan, flushPlan, useSharedPlanStore } from '../store/sharedPlan';
+import { freshPlan, nextFreeDate, toDateValue } from './coaching/useSharedPlan';
+import { PlanCalendar } from './coaching/PlanCalendar';
+import { useEntitlements } from '../hooks/useEntitlements';
+import { isSupabaseEnabled } from '../lib/supabase';
 import { startBoardSession, track, EVENTS } from '../lib/analytics';
 import { useBillingController, useProjectsController, useSettingsController, usePaymentReturn, useOrganization } from '../hooks';
 import { createOrganization as createOrganizationApi } from '../lib/organizations';
@@ -128,6 +136,7 @@ export function AppShell() {
   // "All projects" in the strip opens the full library over the board.
   const [libraryExpanded, setLibraryExpanded] = useState(false);
   const breakpoint = useUIStore((s) => s.breakpoint);
+  const focusMode = useUIStore((s) => s.focusMode);
   const [tallEnough, setTallEnough] = useState(() => window.matchMedia(STRIP_MIN_HEIGHT).matches);
   useEffect(() => {
     const query = window.matchMedia(STRIP_MIN_HEIGHT);
@@ -376,13 +385,29 @@ export function AppShell() {
   }, []);
 
   // Projects drawer handlers
-  const [libraryFilter, setLibraryFilter] = useState<'exercise' | 'session' | 'all'>();
-  const handleOpenProjectsDrawer = useCallback((filter?: 'exercise' | 'session' | 'all') => {
+  const [libraryFilter, setLibraryFilter] = useState<LibraryType>();
+  // The bar the list covered, to bring it back when the list closes.
+  const underLibrary = useRef<{ kind: 'exercise' | 'session'; board: string | null } | null>(null);
+  const handleOpenProjectsDrawer = useCallback((filter?: LibraryType) => {
     // Existing buttons can also pass a click event. Only rail links request a filter.
-    setLibraryFilter(filter === 'exercise' || filter === 'session' || filter === 'all' ? filter : undefined);
+    setLibraryFilter(LIBRARY_TYPES.find((type) => type === filter));
     setLibraryExpanded(false);
+    const open = useUIStore.getState().bottomStrip;
+    if (open !== 'library') {
+      underLibrary.current = open === 'exercise' || open === 'session'
+        ? { kind: open, board: useBoardStore.getState().cloudProjectId } : null;
+    }
     setProjectsDrawerOpen(true);
-  }, []);
+  }, [setProjectsDrawerOpen]);
+  const closeLibrary = useCallback(() => {
+    setProjectsDrawerOpen(false);
+    const under = underLibrary.current;
+    underLibrary.current = null;
+    // The plan of the day belongs to every board; the exercise fields to one.
+    if (under && (under.kind === 'session' || under.board === useBoardStore.getState().cloudProjectId)) {
+      useUIStore.getState().setBottomStrip(under.kind);
+    }
+  }, [setProjectsDrawerOpen]);
 
   const selectProject = projectsController.selectProject;
   const createProject = projectsController.createProject;
@@ -422,8 +447,63 @@ export function AppShell() {
   // The strip stays open so projects can be browsed one after another. Clicks
   // during a load are ignored: two loads at once could finish out of order.
   const stripLoading = useRef(false);
+  const { can } = useEntitlements();
+  /** The plan bar over the board being edited, for one day. */
+  const showPlanDay = useCallback((date: string) => {
+    setBoardEditorOverride(true);
+    sessionStorage.setItem('tmc-on-pitch', '1');
+    const ui = useUIStore.getState();
+    if (ui.focusMode) ui.toggleFocusMode();
+    claimSharedPlan(useAuthStore.getState().user!.id);
+    useSharedPlanStore.setState({ picked: { date, on: toDateValue(new Date()) } });
+    underLibrary.current = null;
+    ui.setBottomStrip('session');
+  }, []);
+  /** Whether the plan of a day can be shown beside the board that is open. */
+  const plansBesideBoard = useCallback(() => {
+    const { breakpoint: size } = useUIStore.getState();
+    return Boolean(useAuthStore.getState().isAuthenticated) && isSupabaseEnabled()
+      && (size === 'lg' || size === 'xl') && window.innerHeight > 500
+      && useBoardStore.getState().document.projectType !== 'session';
+  }, []);
+  /** "+ New plan" and an empty day of the calendar. */
+  const handleNewPlan = useCallback(async (picked?: string) => {
+    if (!useAuthStore.getState().isAuthenticated) {
+      // A guest keeps the plan in the one board they have.
+      setBoardEditorOverride(true);
+      underLibrary.current = null;
+      useUIStore.getState().setBottomStrip('session');
+      return;
+    }
+    if (!plansBesideBoard()) {
+      setBoardEditorOverride(false);
+      await createProject('session');
+      return;
+    }
+    const { cloudProjects } = useBoardStore.getState();
+    const plans = cloudProjects.filter((item) => item.document.projectType === 'session');
+    const drafts = useSharedPlanStore.getState().drafts;
+    const count = plans.length + Object.values(drafts).filter((draft) => !draft.id).length;
+    if (can('createProject', { projectCount: count }) === 'hard-block') {
+      billingController.openPricingModal();
+      return;
+    }
+    const date = picked ?? nextFreeDate(new Set([
+      ...plans.map((item) => item.document.sessionPlanDetails?.date ?? ''), ...Object.keys(drafts),
+    ]), new Date());
+    const fresh = freshPlan(date, useUIStore.getState().coachingProfile.sessionDefaults, t);
+    showPlanDay(date);
+    changePlan(date, { id: null, name: fresh.name, details: fresh.details });
+    await flushPlan(date);
+  }, [billingController, can, createProject, plansBesideBoard, showPlanDay, t]);
   const handleStripSelect = useCallback(async (id: string) => {
     if (stripLoading.current) return;
+    // A plan opens beside the board, which stays where it is.
+    const plan = useBoardStore.getState().cloudProjects.find((item) => item.id === id);
+    const date = plan?.document.projectType === 'session' ? plan.document.sessionPlanDetails?.date : undefined;
+    if (date && plansBesideBoard() && findPlan(useBoardStore.getState().cloudProjects, date)?.id === id) {
+      return showPlanDay(date);
+    }
     if (id === useBoardStore.getState().cloudProjectId) return showOnPitch(id);
     stripLoading.current = true;
     try {
@@ -436,11 +516,19 @@ export function AppShell() {
     } finally {
       stripLoading.current = false;
     }
-  }, [selectProject, showOnPitch]);
+  }, [selectProject, showOnPitch, plansBesideBoard, showPlanDay]);
   const handleCreateProject = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string) => {
     setBoardEditorOverride(false);
     await createProject(type, sourceGraphicProjectId);
   }, [createProject]);
+  /** A new project from the list under the pitch is drawn on the pitch. */
+  const handleStripCreate = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string) => {
+    if (type === 'session') return handleNewPlan();
+    const before = useBoardStore.getState().cloudProjectId;
+    await handleCreateProject(type, sourceGraphicProjectId);
+    const after = useBoardStore.getState().cloudProjectId;
+    if (type === 'exercise' && after && after !== before) showOnPitch(after);
+  }, [handleCreateProject, handleNewPlan, showOnPitch]);
   // "Open in TMC Studio" on Rondopedia / Throwinpedia: /import/drill/:code and /import/plan/:id.
   // Step 1 reads the content once auth is known (RLS decides what this session sees) and
   // refreshes the project list so the Free / guest limits count real projects. A plan, or a
@@ -709,11 +797,11 @@ export function AppShell() {
       if (event.key !== 'Escape' || useBoardStore.getState().selectedIds.length > 0) return;
       if (window.document.querySelector('[role="dialog"], [role="menu"]')) return;
       if ((event.target as HTMLElement).closest?.('input, textarea, select')) return;
-      setProjectsDrawerOpen(false);
+      closeLibrary();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [showLibraryStrip, setProjectsDrawerOpen]);
+  }, [showLibraryStrip, closeLibrary]);
 
   return (
     <>
@@ -760,19 +848,30 @@ export function AppShell() {
         coaching={{ project: activeProject, projects: projectItems, update: projectsController.updateCurrentProjectMetadata }}
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
+        libraryType={libraryFilter ?? 'all'}
+        onCloseLibrary={closeLibrary}
         library={showLibraryStrip ? (
           <ProjectLibraryStrip
-            initialFilter={libraryFilter}
+            type={libraryFilter ?? 'all'}
+            onType={setLibraryFilter}
+            // Beside the left menu the menu picks the type.
+            chooseType={!((breakpoint === 'lg' || breakpoint === 'xl') && !focusMode)}
+            onDescribeBoard={(document.projectType ?? 'graphic') === 'graphic' && !focusMode && (breakpoint === 'lg' || breakpoint === 'xl') ? () => {
+              underLibrary.current = null;
+              useUIStore.getState().setBottomStrip('exercise');
+            } : undefined}
+            renderCalendar={(showDay) => <PlanCalendar plans={projectItems} onOpen={(id) => void handleStripSelect(id)}
+              onNew={(date) => void handleNewPlan(date)} onDay={showDay} />}
             projects={projectItems.map((item) => item.id === cloudProjectId ? { ...item, name: document.name } : item)}
             folders={folderItems}
             currentProjectId={cloudProjectId}
             isAuthenticated={authIsAuthenticated}
             isLoading={projectsController.isLoading}
-            onClose={() => setProjectsDrawerOpen(false)}
+            onClose={closeLibrary}
             onExpand={() => setLibraryExpanded(true)}
             onSelectProject={(id) => void handleStripSelect(id)}
             onOpenDetails={(id) => void handleOpenDetails(id)}
-            onCreateProject={(type, sourceGraphicProjectId) => void handleCreateProject(type, sourceGraphicProjectId)}
+            onCreateProject={(type, sourceGraphicProjectId) => void handleStripCreate(type, sourceGraphicProjectId)}
             onRenameProject={(id, name) => void handleRenameProjectById(id, name)}
             onDeleteProject={(id) => void handleDeleteProject(id)}
             onDuplicateProject={(id) => void handleDuplicateProject(id)}

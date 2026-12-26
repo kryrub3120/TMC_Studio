@@ -72,7 +72,7 @@ function Popover({ title, onClose, side, children }: { title: string; onClose: (
   );
 }
 
-function Calendar({ value, today, planned, onPick }: { value: string; today: Date; planned: Set<string>; onPick: (value: string) => void }) {
+export function Calendar({ value, today, planned, onPick }: { value: string; today: Date; planned: Set<string>; onPick: (value: string) => void }) {
   const { t, language } = useTranslation();
   const [month, setMonth] = useState(() => {
     const [year, m] = value.split('-').map(Number);
