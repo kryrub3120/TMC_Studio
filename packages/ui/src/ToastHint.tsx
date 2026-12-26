@@ -14,14 +14,15 @@ export interface ToastHintProps {
 /** ToastHint Component */
 export const ToastHint: React.FC<ToastHintProps> = ({ toast, onClose, closeLabel }) => {
   const error = toast?.kind === 'error';
-  // The live regions stay in the page, so that a screen reader notices what appears in them.
+  // The status region stays in the page, so that a screen reader notices what appears in it.
+  // An alert is announced when it appears, so it is there only with an error.
   return (
     <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-toast pointer-events-none w-max max-w-[calc(100vw-2rem)]"
       // Above an open window, such as the presentation with its "Save PDF".
       style={{ zIndex: 'calc(var(--z-palette) + 1)' }}>
       <div role="status">{toast && !error && <Card key={toast.id} tick={toast.kind === 'done'} message={toast.message} />}</div>
-      <div role="alert">
-        {toast && error && (
+      {toast && error && (
+        <div role="alert">
           <Card key={toast.id} message={toast.message}>
             <button type="button" data-testid="toast-close" aria-label={closeLabel} onClick={onClose}
               className="pointer-events-auto -my-2 -mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:text-text">
@@ -30,8 +31,8 @@ export const ToastHint: React.FC<ToastHintProps> = ({ toast, onClose, closeLabel
               </svg>
             </button>
           </Card>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };
