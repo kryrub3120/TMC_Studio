@@ -326,6 +326,8 @@ export function BoardPage(props: BoardPageProps) {
   // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
   const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
   const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
+  const [coachPanelHost, setCoachPanelHost] = useState<HTMLDivElement | null>(null);
+  const [coachPanel, setCoachPanel] = useState(false);
   // What back (and Escape) closes. A Focus the tablet starts in is not a step to undo.
   const startedInFocus = useRef(focusMode);
   if (!focusMode) startedInFocus.current = false;
@@ -720,8 +722,10 @@ export function BoardPage(props: BoardPageProps) {
         {props.library}
         </div>
 
+        {/* The panel of the plan or exercise bar */}
+        <div ref={setCoachPanelHost} className="contents" />
         {/* Right Inspector */}
-        {!focusMode && !props.library && (!rail || state.selectedIds.length > 0) && inspector}
+        {!focusMode && !props.library && !coachPanel && (!rail || state.selectedIds.length > 0) && inspector}
       </div>
 
       {/* The library strip takes the place of the bench and playback bar. */}
@@ -730,7 +734,7 @@ export function BoardPage(props: BoardPageProps) {
       <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: '' } : {})}>
       {!focusMode && <>
       {coachingBar && props.coaching && (
-        <RailCoaching key={coachingBar} {...props.coaching} kind={coachingBar} onClose={() => setBottomStrip(null)}
+        <RailCoaching key={coachingBar} {...props.coaching} panelHost={coachPanelHost} onPanel={setCoachPanel} kind={coachingBar} onClose={() => setBottomStrip(null)}
           onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => { setAskPlanName(true); setBottomStrip('session'); }}
           askName={askPlanName}
           onLimit={() => onOpenPricingModal()} />

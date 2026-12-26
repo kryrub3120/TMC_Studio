@@ -14,6 +14,9 @@ import { downloadExercisePdf, downloadSessionPdf } from '../../utils/sessionPdf'
 import { toDateValue, useSharedPlan } from './useSharedPlan';
 import { Field, pdfFilename, TextArea } from './CoachingWorkspace';
 import { PlanCalendar } from './PlanCalendar';
+import { SidePanel } from './SidePanel';
+import { AddExercisePanel } from './AddExercisePanel';
+import { PlanMore } from './PlanMore';
 
 export interface CoachingData {
   project: ProjectItem;
@@ -24,6 +27,7 @@ export interface CoachingData {
   /** A new, empty session plan on the pitch. */
   createPlan: () => void;
   saveStatus?: string;
+  folders: { id: string; name: string }[];
 }
 
 type Props = CoachingData & {
@@ -34,6 +38,9 @@ type Props = CoachingData & {
   onLimit: () => void;
   /** Show "name and date" right away, e.g. after "add to the plan". */
   askName?: boolean;
+  /** Where the panel on the right of the pitch goes. */
+  panelHost: HTMLElement | null;
+  onPanel: (open: boolean) => void;
 };
 
 const soft = 'shrink-0 rounded-2xl bg-surface2 text-sm font-semibold hover:text-accent disabled:opacity-40';
@@ -46,8 +53,6 @@ function currentBoard() {
   const { document, elements, currentStepIndex } = useBoardStore.getState();
   return { ...document, currentStepIndex, steps: withCurrentStepElements(document.steps, currentStepIndex, elements) };
 }
-
-const notes = ['staff', 'objectives', 'organizationNotes', 'equipmentNotes', 'lineupNotes'] as const;
 
 function Stepper({ name, value, placeholder, onLess, onMore, onType, type = 'number' }: {
   name: string; value: string | number; onLess: () => void; onMore: () => void;
@@ -109,7 +114,7 @@ function Thumb({ item }: { item: SessionExerciseItem }) {
   );
 }
 
-export function RailCoaching({ project, projects, update, rename, createPlan, saveStatus, kind, onBrowse, onPlan, onClose, onLimit, askName }: Props) {
+export function RailCoaching({ project, projects, update, rename, createPlan, saveStatus, kind, onBrowse, onPlan, onClose, onLimit, askName, panelHost, onPanel, folders }: Props) {
   const { t, language } = useTranslation();
   const shared = useSharedPlan(project.projectType, onLimit);
   const own = { ...DEFAULT_SESSION_PLAN_DETAILS, ...project.sessionPlanDetails };
@@ -131,25 +136,31 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
   const [pop, setPop] = useState<'date' | 'more' | 'item' | 'add' | null>(askName ? 'date' : null);
   useLayer(pop !== null, () => setPop(null));
   const [selected, setSelected] = useState('');
-  const [query, setQuery] = useState('');
   const [removed, setRemoved] = useState<{ item: SessionExerciseItem; index: number }>();
   const [opened, setOpened] = useState<string[]>([]);
   const current = items.findIndex(item => item.id === selected);
   const toggle = (next: NonNullable<typeof pop>) => setPop(pop === next ? null : next);
+  const panelOpen = pop === 'add' || pop === 'more';
+  useEffect(() => {
+    onPanel(panelOpen);
+    return () => onPanel(false);
+  }, [panelOpen, onPanel]);
   useEffect(() => {
     if (!removed) return;
     const timer = setTimeout(() => setRemoved(undefined), 6000);
     return () => clearTimeout(timer);
   }, [removed]);
-  // Shift+W opens "name and date".
+  // Shift+W "name and date", Shift+E "add exercise", Shift+I "more". The code, so that the layout does not matter.
   useEffect(() => {
-    if (kind !== 'session') return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== 'w' || !event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (!event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+      const keys: Record<string, 'date' | 'add' | 'more'> = kind === 'session' ? { KeyW: 'date', KeyE: 'add', KeyI: 'more' } : { KeyI: 'more' };
+      const next = keys[event.code];
+      if (!next) return;
       if ((event.target as HTMLElement).closest?.('input, textarea, select, [contenteditable="true"]')) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      setPop(open => open === 'date' ? null : 'date');
+      setPop(open => open === next ? null : next);
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
@@ -250,8 +261,11 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
   const span = (from: number, length: number) => plan.startTime ? `${clock(from)} – ${clock(from + length)}` : '';
   const planned = shared.shared ? shared.planned : new Set(projects.filter(item => item.id !== project.id && item.projectType === 'session')
     .map(item => item.sessionPlanDetails?.date ?? item.document?.sessionPlanDetails?.date ?? ''));
-  const library = [project, ...projects.filter(item => item.id !== project.id && (item.projectType === 'exercise' || item.exerciseDetails))]
-    .filter(item => item.name.toLowerCase().includes(query.trim().toLowerCase()));
+  // The open board is shown with what is on the pitch now.
+  const library = [{ ...project, document: currentBoard(), thumbnailUrl: undefined },
+    ...projects.filter(item => item.id !== project.id && (item.projectType === 'exercise' || item.exerciseDetails))]
+    .filter(item => item.projectType !== 'session');
+  const coachStaff = useUIStore(s => s.coachingProfile.staff);
 
   const setExercise = (patch: Partial<ExerciseDetails>, description = project.description) =>
     update({ exerciseDetails: { ...details, ...patch }, description });
@@ -305,7 +319,7 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
           ))}
           {items.length === 0 && <span className="truncate text-sm text-muted">{t('projects.session.empty')}</span>}
           <button type="button" data-testid="plan-add" aria-label={t('boardRail.addExercise')} aria-expanded={pop === 'add'}
-            onClick={() => { setQuery(''); toggle('add'); }}
+            onClick={() => toggle('add')}
             className="h-14 w-14 shrink-0 rounded-2xl border-2 border-dashed border-accent/60 text-2xl text-accent">+</button>
         </div>
         {toCopy > 0 && <button type="button" data-testid="plan-copy-board" className={`${soft} h-11 px-3`} onClick={() => save(legacy)}>
@@ -385,36 +399,18 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
         <TextArea label={t('projects.session.notes')} rows={2} value={items[current].notes ?? ''} onChange={notes => editItem(current, { notes })} />
       </Popover>}
 
-      {kind === 'session' && pop === 'add' && <Popover side="center" title={t('boardRail.addExercise')} onClose={() => setPop(null)}>
-        <input aria-label={t('coaching.session.searchExercises')} placeholder={t('coaching.session.searchExercises')} className={input}
-          value={query} onChange={event => setQuery(event.target.value)} />
-        <div className="grid grid-cols-2 gap-2">
-          {library.map(source => {
-            const count = items.filter(item => item.projectId === source.id).length;
-            return (
-              <button key={source.id} type="button" data-testid="plan-source" onClick={() => add(source)}
-                className={`${soft} flex min-w-0 flex-col gap-1 border-2 p-1.5 text-left ${count ? 'border-accent' : 'border-transparent'}`}>
-                <span className="pointer-events-none block h-24 w-full overflow-hidden rounded-lg"><ProjectPreview project={source.id === project.id ? { ...source, document: currentBoard(), thumbnailUrl: undefined } : source} /></span>
-                <span className="w-full truncate">{source.name}</span>
-                <span className="text-xs font-medium text-muted">
-                  {source.id === project.id ? t('boardRail.thisBoard') + ' · ' : ''}{source.exerciseDetails?.durationMinutes ?? 15} min
-                  {count > 0 && <span className="text-accent"> · {t('boardRail.inPlan')}{count > 1 ? ` ×${count}` : ''}</span>}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <button type="button" className={primary} onClick={() => setPop(null)}>{t('boardRail.done')}</button>
-      </Popover>}
+      {kind === 'session' && pop === 'add' && panelHost && <SidePanel host={panelHost} title={t('boardRail.addExercise')} keys="⇧ E" onClose={() => setPop(null)}>
+        <AddExercisePanel sources={library} folders={folders} openId={project.id} onAdd={add}
+          counts={items.reduce((map, item) => map.set(item.projectId ?? '', (map.get(item.projectId ?? '') ?? 0) + 1), new Map<string, number>())} />
+      </SidePanel>}
 
-      {kind === 'session' && pop === 'more' && <Popover side="right" title={t('boardRail.more')} onClose={() => setPop(null)}>
-        {notes.map(key =>
-          <TextArea key={key} label={t(`coaching.session.${key}`)} rows={2} value={plan[key]} onChange={value => save({ [key]: value })} />)}
-        <p className="text-xs text-muted">{planName} · {t(shared.shared ? 'boardRail.sharedNote' : 'boardRail.projectNote')}</p>
-        {browse}
-      </Popover>}
+      {kind === 'session' && pop === 'more' && panelHost && <SidePanel host={panelHost} title={t('boardRail.moreTraining')} keys="⇧ I" onClose={() => setPop(null)}>
+        <PlanMore plan={plan} staff={coachStaff} save={patch => save(patch)}
+          note={`${planName} · ${t(shared.shared ? 'boardRail.sharedNote' : 'boardRail.projectNote')}`} />
+      </SidePanel>}
 
-      {kind === 'exercise' && pop === 'more' && <Popover side="right" title={t('boardRail.more')} onClose={() => setPop(null)}>
+      {kind === 'exercise' && pop === 'more' && panelHost && <SidePanel host={panelHost} title={t('boardRail.more')} keys="⇧ I" onClose={() => setPop(null)}>
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3">
         {series ? <>
           <div className="flex flex-col gap-2">
             {([
@@ -453,7 +449,8 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
             onClick={() => setOpened([...opened, key])}>+ {t(`coaching.exercise.${key}`)}</button>)}
         </div>
         {browse}
-      </Popover>}
+        </div>
+      </SidePanel>}
     </section>
   );
 }

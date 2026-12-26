@@ -802,7 +802,7 @@ export function AppShell() {
         coaching={{
           project: activeProject, projects: projectItems, update: projectsController.updateCurrentProjectMetadata,
           rename: projectsController.renameProject, saveStatus: projectSaveStatus,
-          createPlan: () => void handleStripCreate('session'),
+          createPlan: () => void handleStripCreate('session'), folders: folderItems,
         }}
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}

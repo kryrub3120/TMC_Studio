@@ -2076,6 +2076,13 @@ export const es: Dictionary = {
     },
   },
   boardRail: {
+    searchHint: 'Nombre, objetivo o número',
+    anyFolder: 'Cualquier carpeta',
+    allCategories: 'Todas',
+    otherCategory: 'Otras',
+    noExercise: 'Ningún ejercicio coincide.',
+    moreTraining: 'Más sobre el entrenamiento',
+    otherStaff: 'Otras personas',
     nameAndDate: 'Nombre y fecha',
     planName: 'Nombre del plan',
     inAWeek: 'En una semana',

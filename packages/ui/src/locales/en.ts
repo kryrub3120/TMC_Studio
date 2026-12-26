@@ -2270,6 +2270,13 @@ export const en = {
     },
   },
   boardRail: {
+    searchHint: 'Name, aim or number',
+    anyFolder: 'Any folder',
+    allCategories: 'All',
+    otherCategory: 'Other',
+    noExercise: 'No exercise matches.',
+    moreTraining: 'More about the training',
+    otherStaff: 'Other people',
     nameAndDate: 'Name and date',
     planName: 'Plan name',
     inAWeek: 'In a week',

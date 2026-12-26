@@ -168,6 +168,9 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
     if (isDialogOpen()) return;
     if (e.code === 'Space' && e.target instanceof Element && e.target.closest('[data-touch-layer] button')) return;
     const isCmd = e.metaKey || e.ctrlKey;
+    // With the plan bar open, Shift+W, E and I belong to the plan.
+    if (!isCmd && !e.altKey && e.shiftKey && ((/^Key[WEI]$/.test(e.code) && document.querySelector('[data-testid="rail-form-session"]'))
+      || (e.code === 'KeyI' && document.querySelector('[data-testid="rail-form-exercise"]')))) return;
     // An open menu of the top bar closes on Escape; the board keeps its selection.
     if (e.key === 'Escape' && document.querySelector('[data-menu-backdrop]')) return;
     // An open wheel takes these keys for itself (see RadialMenu).
