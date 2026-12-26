@@ -53,6 +53,12 @@ test('a taken day asks first and a move can be taken back', async ({ page }) => 
   await page.getByTestId('coaching-panel').getByRole('button', { name: 'Zamknij' }).click();
   await page.getByTestId('plan-head').click();
   const popover = page.getByTestId('coaching-popover');
+  // Arrows walk the calendar and stay out of the board.
+  const today = popover.locator('[data-date][aria-pressed="true"]');
+  const start = (await today.getAttribute('data-date'))!;
+  await today.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(popover.locator('[data-date]:focus')).not.toHaveAttribute('data-date', start);
   await popover.getByRole('button', { name: 'Za tydzień' }).click();
   await expect(page.getByTestId('plan-moved')).toBeVisible();
   const moved = await popover.getByTestId('plan-day').innerText();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { autoSessionDate, isAutoSessionDate, newSessionDate, takeDateFromName, planDisplayName, planFileName, planNameFromTemplate } from './sessionDate.js';
+import { autoSessionDate, isAutoSessionDate, newSessionDate, takeDateFromName, planDisplayName, planFileName, nextFreeDay, planNameFromTemplate } from './sessionDate.js';
 import type { SessionDefaults } from './types.js';
 
 const defaults = (patch: Partial<SessionDefaults>): SessionDefaults => ({
@@ -55,5 +55,13 @@ describe('the date stays out of the name of a plan', () => {
 
   it('names the file with the day', () => {
     expect(planFileName('Trening - 26.12.2026', '2026-12-26')).toBe('Trening, 26.12.2026');
+  });
+});
+
+describe('nextFreeDay', () => {
+  it('starts tomorrow and skips days that have a plan, over a month end', () => {
+    const now = new Date(2026, 11, 30, 9);
+    expect(nextFreeDay(new Set(), now)).toBe('2026-12-31');
+    expect(nextFreeDay(new Set(['2026-12-31', '2027-01-01']), now)).toBe('2027-01-02');
   });
 });

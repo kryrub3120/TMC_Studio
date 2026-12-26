@@ -31,3 +31,14 @@ export function itemKey(event: KeyboardEvent<HTMLElement>, index: number, count:
   event.preventDefault();
   event.stopPropagation();
 }
+
+/** Arrows walk a grid of buttons. Handled keys stop here, or they would reach the board. */
+export function gridKeys(event: KeyboardEvent<HTMLElement>, columns: number) {
+  const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[event.key];
+  const buttons = [...event.currentTarget.querySelectorAll<HTMLElement>('button')];
+  const at = buttons.indexOf(event.target as HTMLElement);
+  if (by === undefined || at < 0 || event.altKey || event.metaKey || event.ctrlKey) return;
+  buttons[at + by]?.focus();
+  event.preventDefault();
+  event.stopPropagation();
+}

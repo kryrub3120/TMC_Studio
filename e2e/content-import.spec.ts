@@ -210,8 +210,10 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
     await page.goto("/import/plan/22222222-2222-4222-8222-222222222222?lang=pl");
 
     await expect(page).toHaveURL(/\/board$/);
-    await expect.poll(() => page.$$eval("input", (inputs) => inputs.map((input) => (input as HTMLInputElement).value)))
-      .toEqual(expect.arrayContaining(["R-001 Dziadek 4v2", "Gra 7v7"]));
+    const rows = page.getByTestId("plan-sheet").getByTestId("plan-row");
+    await expect(rows).toHaveCount(2);
+    await expect(rows.first()).toContainText("R-001 Dziadek 4v2");
+    await expect(rows.nth(1)).toContainText("Gra 7v7");
     await expect.poll(async () => page.evaluate((user) => {
       const projects = JSON.parse(localStorage.getItem(`tmc-studio-dev-cloud-projects-${user}`) ?? "[]");
       return projects

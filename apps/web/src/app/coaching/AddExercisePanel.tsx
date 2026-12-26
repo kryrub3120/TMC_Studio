@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ProjectPreview, useTranslation, type ProjectItem } from '@tmc/ui';
 import { byRecentUse, matchesExercise, OTHER } from './exerciseSearch';
+import { gridKeys } from './planKeys';
 
 const control = 'h-11 min-w-0 rounded-2xl border border-border bg-surface2 px-3 text-sm';
 const chip = (on: boolean) => `min-h-11 rounded-2xl px-3 text-sm font-semibold ${on ? 'bg-accent text-bg' : 'bg-surface2 hover:text-accent'}`;
@@ -60,7 +61,7 @@ export function AddExercisePanel({ sources, folders, openId, counts, onAdd }: {
           )}
         </div>
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-2 content-start gap-2 overflow-y-auto px-3 pb-3">
+      <div onKeyDown={(event) => gridKeys(event, 2)} className="grid min-h-0 flex-1 grid-cols-2 content-start gap-2 overflow-y-auto px-3 pb-3">
         {shown.map((source) => {
           const count = counts.get(source.id) ?? 0;
           return (

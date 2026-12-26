@@ -27,6 +27,15 @@ export function newSessionDate(defaults?: SessionDefaults, now: Date = new Date(
   return date;
 }
 
+/** "+ New plan": the first day from tomorrow without a plan (yyyy-mm-dd). */
+export function nextFreeDay(taken: ReadonlySet<string>, now: Date = new Date()): string {
+  for (let ahead = 1; ; ahead++) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead);
+    const value = [day.getFullYear(), String(day.getMonth() + 1).padStart(2, '0'), String(day.getDate()).padStart(2, '0')].join('-');
+    if (!taken.has(value)) return value;
+  }
+}
+
 /**
  * A full date typed into a plan's name belongs to the plan, not to the name:
  * "Trening 28.12.2026" becomes "Trening" on 2026-12-28. An impossible date stays as text.

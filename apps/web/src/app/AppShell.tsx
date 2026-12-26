@@ -8,7 +8,7 @@ import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProjectLibraryStrip, isDialogOpen, setEscapeGuard, useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal, useLayer } from '@tmc/ui';
-import { DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS, planDisplayName } from '@tmc/core';
+import { nextFreeDay, DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS, planDisplayName } from '@tmc/core';
 import type { BoardDocument, BoardElement, PitchBoardPreset, Team } from '@tmc/core';
 import { type ProjectFolder } from '../lib/supabase';
 import { supabase } from '../lib/supabase';
@@ -455,7 +455,11 @@ export function AppShell() {
   const handleStripCreate = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string, sessionDay?: string) => {
     const before = useBoardStore.getState().cloudProjectId;
     setBoardEditorOverride(false);
-    await createProject(type, sourceGraphicProjectId, undefined, sessionDay);
+    // A new plan from the bar or the list goes to the first free day.
+    const day = sessionDay ?? (type === 'session' ? nextFreeDay(new Set(useBoardStore.getState().cloudProjects
+      .filter(project => project.document.projectType === 'session')
+      .map(project => project.document.sessionPlanDetails?.date ?? ''))) : undefined);
+    await createProject(type, sourceGraphicProjectId, undefined, day);
     const opened = useBoardStore.getState().cloudProjectId;
     if (type === 'session' && opened && opened !== before) showOnPitch(opened);
   }, [createProject, showOnPitch]);
