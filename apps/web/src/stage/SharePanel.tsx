@@ -12,6 +12,19 @@ import { xPostUrl } from './sharePost';
 
 export type Post = { step: 'none' | 'failed' } | { step: 'busy'; percent: number } | { step: 'ready'; file: File; system: boolean };
 
+export interface PostLink {
+  /** Whether the post carries the link. */
+  on: boolean;
+  onToggle: (on: boolean) => void;
+  /** Set once the page shows what the preview shows. */
+  url?: string;
+  /** A link of this board is live, also one that shows an earlier version. */
+  live: boolean;
+  state: 'idle' | 'busy' | 'failed' | 'limit' | 'copied';
+  onCopy: () => void;
+  onRevoke: () => void;
+}
+
 /** The system share sheet takes films here; asked before the file exists. */
 const takesFiles = () => canShare(new File([], 'a.mp4', { type: 'video/mp4' }));
 
@@ -37,12 +50,15 @@ interface SharePanelProps {
   /** Who is asking: a guest needs an account first, and 2.5D needs Pro. */
   account: boolean;
   pro: boolean;
+  /** The page of the animation. Missing where there can be none (a drill from our library). */
+  link?: PostLink;
   onPrepare: () => void;
   /** Opens the system share sheet; true once something was sent. */
   onApps: (file: File) => Promise<boolean>;
 }
 
-export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, onFlat, pitch, onPitch, names, onNames, single, post, account, pro, onPrepare, onApps }: SharePanelProps) {
+export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, onFlat, pitch, onPitch, names, onNames, single, post, account, pro, link, onPrepare, onApps }: SharePanelProps) {
+  const url = link?.on ? link.url : undefined;
   const { t } = useTranslation();
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => panel.current?.focus({ preventScroll: true }), [name]);
@@ -81,7 +97,7 @@ export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, on
     if (ready && !touch && !sent) {
       return (
         // Marked as sent only after the click has opened X: the link leaves the page then.
-        <a className="tmc-share-main" data-testid="share-x" href={xPostUrl(text)} target="_blank" rel="noopener noreferrer" onClick={() => setTimeout(() => setSent(true))}>
+        <a className="tmc-share-main" data-testid="share-x" href={xPostUrl(text, url)} target="_blank" rel="noopener noreferrer" onClick={() => setTimeout(() => setSent(true))}>
           {t('sharePost.openX')}
         </a>
       );
@@ -133,6 +149,29 @@ export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, on
                 <i aria-hidden="true" />
               </button>
             )}
+            {link ? (
+              <div className="tmc-share-link">
+                <button type="button" role="switch" className="tmc-share-names" data-testid="share-link" aria-checked={link.on} disabled={busy} onClick={() => link.onToggle(!link.on)}>
+                  {t('sharePost.link')}
+                  <i aria-hidden="true" />
+                </button>
+                <p>{t(link.live && !link.url ? 'sharePost.linkStale' : 'sharePost.linkHint')}</p>
+                {link.url && <output data-testid="share-link-url">{link.url}</output>}
+                <div>
+                  <button type="button" data-testid="share-link-copy" disabled={busy || link.state === 'busy'} onClick={link.onCopy}>
+                    {t(link.state === 'copied' ? 'sharePost.linkCopied' : 'sharePost.linkCopy')}
+                  </button>
+                  {link.live && (
+                    <button type="button" data-testid="share-link-off" disabled={busy || link.state === 'busy'} onClick={link.onRevoke}>{t('sharePost.linkOff')}</button>
+                  )}
+                </div>
+                {(link.state === 'failed' || link.state === 'limit') && (
+                  <p className="tmc-show-sheet-error" role="alert">{t(link.state === 'limit' ? 'sharePost.linkLimit' : 'sharePost.linkFailed')}</p>
+                )}
+              </div>
+            ) : (
+              <p className="tmc-share-note">{t('sharePost.linkLibrary')}</p>
+            )}
             {post.step === 'failed' && <p className="tmc-show-sheet-error" role="alert">{t(single ? 'show.pictureFailed' : 'show.failed')}</p>}
             <ol className="tmc-share-steps">
               {steps.map((step, index) => (
@@ -157,7 +196,7 @@ export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, on
             {ready ? (
               <button type="button" className="tmc-share-alt" data-testid="share-again" onClick={() => onFlat(flat)}>{t('sharePost.again')}</button>
             ) : (
-              <a className="tmc-share-alt" data-testid="share-x-plain" href={xPostUrl(text)} target="_blank" rel="noopener noreferrer">{t('sharePost.textOnly')}</a>
+              <a className="tmc-share-alt" data-testid="share-x-plain" href={xPostUrl(text, url)} target="_blank" rel="noopener noreferrer">{t('sharePost.textOnly')}</a>
             )}
           </>
         )}

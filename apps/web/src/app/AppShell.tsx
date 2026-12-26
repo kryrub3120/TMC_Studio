@@ -20,6 +20,7 @@ import {
   savePendingContentImport,
   type ContentImportRequest,
   contentImportSource,
+  importShared,
 } from '../lib/contentImport';
 import { readContentSiteReturn } from '../lib/contentSiteReturn';
 import { takeImportForSession, type ProjectImport } from '../lib/projectImport';
@@ -473,6 +474,21 @@ export function AppShell() {
       savePendingContentImport(request);
       showToast(t('contentImport.signInPlan'));
       setAuthModalOpen(true);
+      return;
+    }
+    if (request.kind === 'shared') {
+      showToast(t('sharedPage.opening'));
+      void (async () => {
+        try {
+          if (authIsAuthenticated) await useBoardStore.getState().fetchCloudProjects();
+          const result = await importShared(request);
+          if (result.status === 'ok') setPendingContentSeed({ request, seed: result.seed });
+          else showToast(t('sharedPage.goneTitle'));
+        } catch (error) {
+          logger.error('[sharedImport] failed', error);
+          showToast(t('contentImport.failed'));
+        }
+      })();
       return;
     }
     const client = contentClient();
