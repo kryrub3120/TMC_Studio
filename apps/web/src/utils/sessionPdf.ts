@@ -4,24 +4,9 @@
  */
 import type { jsPDF } from 'jspdf';
 import type { BoardDocument } from '@tmc/core';
-import interRegular from '../assets/pdf-fonts/Inter-Regular.ttf?url';
-import interBold from '../assets/pdf-fonts/Inter-Bold.ttf?url';
-import anton from '../assets/pdf-fonts/Anton-Regular.ttf?url';
 import { boardPreviewImage } from '../lib/exercisePreview';
+import { drawPageMark, loadPdfFonts, markImage, printableText, registerFonts, type CardFonts, type CardImage } from './pdfPage';
 import { buildSessionCard, type Labelled, type SessionCard, type SessionCardInput } from './sessionCard';
-
-/** Base64 of the three TTF files. */
-export interface CardFonts {
-  regular: string;
-  bold: string;
-  display: string;
-}
-
-export interface CardImage {
-  data: string;
-  width: number;
-  height: number;
-}
 
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
@@ -35,19 +20,9 @@ const BLOCKS = ['#ffd166', '#75efd0', '#acfa68', '#9cc9ff'];
 const IMAGE_WIDTH = WIDTH * 0.44;
 const IMAGE_HEIGHT = IMAGE_WIDTH * 10 / 16;
 
-function register(pdf: jsPDF, fonts: CardFonts) {
-  const add = (file: string, data: string, family: string, style: string) => {
-    pdf.addFileToVFS(file, data);
-    pdf.addFont(file, family, style);
-  };
-  add('Inter-Regular.ttf', fonts.regular, 'Inter', 'normal');
-  add('Inter-Bold.ttf', fonts.bold, 'Inter', 'bold');
-  add('Anton-Regular.ttf', fonts.display, 'Anton', 'normal');
-}
-
-/** The embedded fonts have the four arrows, but not the two-headed one. */
+/** The whole card in characters the embedded fonts have. */
 function printable<T>(value: T): T {
-  if (typeof value === 'string') return value.replaceAll('↔', '←→') as T;
+  if (typeof value === 'string') return printableText(value) as T;
   if (Array.isArray(value)) return value.map(printable) as T;
   if (!value || typeof value !== 'object') return value;
   return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === 'board' ? item : printable(item)])) as T;
@@ -59,8 +34,9 @@ export function drawSessionCard(
   fonts: CardFonts,
   images: (CardImage | undefined)[],
   logo?: CardImage,
+  mark?: CardImage,
 ) {
-  register(pdf, fonts);
+  registerFonts(pdf, fonts);
   card = printable(card);
   let y = MARGIN;
 
@@ -218,24 +194,14 @@ export function drawSessionCard(
   }
 
   const pages = pdf.getNumberOfPages();
-  if (pages > 1) {
-    for (let page = 1; page <= pages; page += 1) {
-      pdf.setPage(page);
+  for (let page = 1; page <= pages; page += 1) {
+    pdf.setPage(page);
+    if (mark) drawPageMark(pdf, mark, MARGIN, PAGE_HEIGHT - 29);
+    if (pages > 1) {
       style(8, 'normal', MUTED);
       pdf.text(`${page} / ${pages}`, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 18, { align: 'right' });
     }
   }
-}
-
-async function fontData(url: string): Promise<string> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Font not loaded: ${response.status}`);
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  let binary = '';
-  for (let start = 0; start < bytes.length; start += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(start, start + 0x8000));
-  }
-  return window.btoa(binary);
 }
 
 function loadImage(source: string): Promise<HTMLImageElement> {
@@ -282,12 +248,10 @@ async function badge(source: string | undefined): Promise<CardImage | undefined>
 
 export async function downloadSessionPdf(input: SessionCardInput, filename: string) {
   const card = buildSessionCard(input);
-  const [{ jsPDF }, regular, bold, display, logo] = await Promise.all([
-    import('jspdf'), fontData(interRegular), fontData(interBold), fontData(anton), badge(card.logo),
-  ]);
+  const [{ jsPDF }, fonts, logo] = await Promise.all([import('jspdf'), loadPdfFonts(), badge(card.logo)]);
   const images: (CardImage | undefined)[] = [];
   for (const exercise of card.exercises) images.push(await boardPicture(exercise.board));
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4', compress: true });
-  drawSessionCard(pdf, card, { regular, bold, display }, images, logo);
+  drawSessionCard(pdf, card, fonts, images, logo, markImage());
   pdf.save(`${filename}.pdf`);
 }

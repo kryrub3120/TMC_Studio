@@ -15,6 +15,7 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 - 2,5D pokazuje całe wybrane boisko; kamera nie robi sama zbliżenia bez możliwości oddalenia.
 - Nazwa zawodnika jest zawsze nad pionkami; gdy miejsce pod nim jest zajęte, przechodzi na bok, potem nad (2D i 2,5D).
 - Zapis z pokazu: najpierw zakres (cały film, ten krok, wszystkie kroki), potem format; 2,5D w Pro.
+- Film, GIF, obraz i post mają kształt widocznego boiska (16:9, 1:1, 9:16), nie okna; podgląd ma proporcje pliku, a podpis i znak stoją w pasie pod boiskiem.
 - Każda zmiana sprawdzana na komputerze, telefonie, iPadzie i w trybie do druku.
 - Biblioteka, skład, ćwiczenie, konspekt i ustawienia: łatwe do klikania, nowoczesne na iPada i komputer.
 - W konspekcie datę wybiera się z kalendarza, domyślnie dziś albo jutro.
@@ -26,6 +27,8 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 - „Do druku” to wygląd boiska: nie zmienia kolorów pasków ani reszty aplikacji (od tego jest jasny motyw).
 - Na komputerze każdy włączony efekt ma własną chmurkę i stoją obok siebie; na iPadzie i telefonie jedna naraz.
 - Napis (Caption, Text) wpisuje się tam, gdzie będzie widać; na dotyku pole jest u góry, bo dół zakrywa klawiatura.
+
+- Znak TMC Studio z adresem jest na każdym pliku i każdej stronie PDF, w każdym planie; stoi pod boiskiem, nie na nim. PDF to A4.
 
 ## Nowy układ edytora (zatwierdzony z makiety, 23.12)
 

@@ -95,8 +95,6 @@
 .tmc-show-sheet-gap { flex: 1; }
 .tmc-show-seg, .tmc-show-prices { display: flex; flex-wrap: wrap; gap: 8px; }
 .tmc-show .tmc-show-seg button[aria-pressed=true], .tmc-show .tmc-show-prices button[aria-pressed=true] { border-color: #75efd0; box-shadow: inset 0 0 0 1px #75efd0; }
-.tmc-show-seg i { width: 18px; height: 11px; border: 2px solid currentColor; border-radius: 3px; }
-.tmc-show-seg i.tall { width: 11px; height: 18px; }
 .tmc-show .tmc-show-prices button { flex-direction: column; gap: 3px; border-radius: 16px; }
 .tmc-show-prices b { font-size: 18px; }
 .tmc-show-prices small { font-size: 12px; font-weight: 500; color: #a8b4c8; }
@@ -111,6 +109,9 @@
 .tmc-show-sheet form { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 300px; }
 .tmc-show-sheet input { flex: 1; min-width: 160px; height: 52px; box-sizing: border-box; padding: 0 18px; border-radius: 99px; border: 1px solid #ffffff38; background: #0b1425; color: #f8fafc; font: 500 16px Inter, system-ui, sans-serif; user-select: text; -webkit-user-select: text; }
 .tmc-show[data-sheet] > .tmc-show-stage { bottom: var(--show-sheet, 0px); }
+/* While saving or sharing, the picture has exactly the shape of the file; the rest of the stage is dark. */
+.tmc-show[data-sheet] > .tmc-show-stage { container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #060c18; }
+.tmc-show[data-sheet] > .tmc-show-stage > canvas { width: min(100cqw, 100cqh * var(--show-ratio)); height: auto; aspect-ratio: var(--show-ratio); flex: none; }
 .tmc-show[data-sheet] > .tmc-show-bar, .tmc-show[data-sheet] > .tmc-show-seek, .tmc-show[data-sheet] > .tmc-show-style { display: none; }
 @media (max-width: 600px) {
   .tmc-show-tiles { display: flex; overflow-x: auto; }
@@ -128,8 +129,7 @@ body:has(.tmc-show) [data-pricing-layer] { z-index: calc(var(--z-modal, 1000) + 
 
 /* Sharing: the film as it will be sent, and one column beside or under it. */
 .tmc-show[data-share] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); background: #0b1425; font: 500 15px/1.4 Inter, system-ui, sans-serif; color: #f8fafc; }
-.tmc-show[data-share] > .tmc-show-stage { position: relative; inset: auto; height: min(56.25vw, 40dvh); container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #060c18; padding-top: env(safe-area-inset-top); box-sizing: content-box; }
-.tmc-show[data-share] > .tmc-show-stage > canvas { width: min(100cqw, 100cqh * 16 / 9); height: auto; aspect-ratio: 16 / 9; flex: none; }
+.tmc-show[data-share] > .tmc-show-stage { position: relative; inset: auto; height: min(calc(100vw / (var(--show-ratio))), 40dvh); padding-top: env(safe-area-inset-top); box-sizing: content-box; }
 .tmc-show-stage > p { display: none; margin: 12px 0 0; color: #b8c4da; font-size: 14px; }
 .tmc-share { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; background: #0f1a2f; outline: none; }
 .tmc-share-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px max(8px, env(safe-area-inset-right)) 4px 16px; }
@@ -173,7 +173,7 @@ body:has(.tmc-show) [data-pricing-layer] { z-index: calc(var(--z-modal, 1000) + 
 .tmc-share-body form button { flex: 1 1 100%; }
 .tmc-share-body .tmc-show-prices > button { flex: 1; }
 @media (orientation: portrait) and (min-width: 640px) {
-  .tmc-show[data-share] > .tmc-show-stage { height: min(calc((100vw - 48px) * 9 / 16), 46dvh); margin: 24px 24px 0; background: none; }
+  .tmc-show[data-share] > .tmc-show-stage { height: min(calc((100vw - 48px) / (var(--show-ratio))), 46dvh); margin: 24px 24px 0; background: none; }
   .tmc-share { background: none; }
   .tmc-share-head { padding: 14px 14px 6px 24px; }
   .tmc-share-body { gap: 18px; padding: 4px 24px 16px; }
@@ -187,7 +187,7 @@ body:has(.tmc-show) [data-pricing-layer] { z-index: calc(var(--z-modal, 1000) + 
 }
 @media (orientation: landscape) and (min-height: 560px) {
   .tmc-show[data-share] > .tmc-show-stage { margin: 24px; min-height: 0; background: none; }
-  .tmc-show[data-share] > .tmc-show-stage > canvas { width: min(100cqw, (100cqh - 40px) * 16 / 9); border-radius: 16px; }
+  .tmc-show[data-share] > .tmc-show-stage > canvas { width: min(100cqw, (100cqh - 40px) * var(--show-ratio)); border-radius: 16px; }
   .tmc-show-stage > p { display: block; }
   .tmc-share-head { padding: 16px 12px 6px 24px; }
   .tmc-share-body { gap: 20px; padding: 8px 24px 16px; }

@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Na telefonie kroki, „− / Ruch +” i narzędzia (Cofnij, Ponów, Dodaj, Efekty, Boisko, 2,5D) są w dwóch rzędach pod boiskiem; poziomo w jednym.
 - Usunięcie ruchu pyta „Usunąć ruch 2?” (na telefonie). Udostępnij jest w górnym pasku.
 
+### PDF-y ze znakiem TMC Studio (2026-12-26)
+- Znak TMC Studio z adresem (link do tmcstudio.app) jest na każdej stronie PDF tablicy, konspektu i ćwiczenia, w każdym planie.
+- PDF tablicy to zwykłe A4: jeden krok na stronę, z nazwą, numerem kroku i podpisem; widać bramki, plik jest dużo mniejszy.
+
+### Film i obraz w kształcie boiska
+- Film, GIF, obraz i post biorą kształt z widocznego boiska (16:9, 1:1 albo 9:16), nie z okna. Przełącznik „Kształt filmu” zniknął.
+- Podgląd w „Co zapisać?” i „Udostępnij” ma dokładnie proporcje pliku.
+- Podpis i znak stoją w pasie pod boiskiem. W pionie 2,5D pochyla się słabiej, żeby boisko wypełniło wysokość.
+- GIF ma krótszy bok 540 px (było 432) i paletę z kilku momentów animacji.
+
 ### Poprawki po testach na komputerze (2026-12-25)
 - `V` włącza i wyłącza Wzrok tak samo jak przycisk; „Ręce” i „Wzrok” pokazują skrót w dymku.
 - Skróty z Option na Macu działają; `Option+→` pogrubia strzałkę; `Shift+[` i `]` obraca sprzęt o 90°; poprawione nazwy i Spacja w `Cmd+K`; `I` nic nie przełącza w Focusie.
