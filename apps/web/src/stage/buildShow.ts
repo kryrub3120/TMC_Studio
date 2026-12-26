@@ -114,7 +114,7 @@ const GREYS: Record<(typeof TEAMS)[number], [fill: string, number: string]> = {
 /** White would vanish on paper. */
 const onPaper = (color: string): string => (color.trim().toLowerCase() === PAPER ? INK : color);
 
-function paintTeams(settings: TeamSettings | undefined, look: 'print' | 'bw'): TeamSettings {
+export function paintTeams(settings: TeamSettings | undefined, look: 'print' | 'bw'): TeamSettings {
   const own = settings ?? DEFAULT_TEAM_SETTINGS;
   const teams = TEAMS.map((team) => {
     const kit = own[team] ?? DEFAULT_TEAM_SETTINGS[team]!;

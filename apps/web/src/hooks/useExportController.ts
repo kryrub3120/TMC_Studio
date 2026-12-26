@@ -10,6 +10,7 @@
 
 import { logger } from '../lib/logger';
 import { trackExport } from '../lib/analytics';
+import type { PdfChoice } from '../stage/AnimationShow';
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import type Konva from 'konva';
 import { isDefaultStepName } from '@tmc/core';
@@ -23,6 +24,7 @@ import {
   exportSVG as exportSVGUtil,
   exportJPG as exportJPGUtil,
   boardCanvas,
+  toGrey,
   markedBoard,
 } from '../utils/exportUtils';
 import { usePlaybackStore } from '../store/usePlaybackStore';
@@ -47,7 +49,8 @@ export interface ExportController {
   exportAllSteps: () => Promise<void>;
   exportJPG: () => void;
   exportGIF: () => Promise<void>;
-  exportPDF: () => Promise<void>;
+  /** All steps painted like the board, unless the save window says otherwise. */
+  exportPDF: (choice?: Partial<PdfChoice>) => Promise<void>;
   exportSVG: () => Promise<void>;
 }
 
@@ -215,7 +218,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
   /**
    * Export multi-page PDF (Pro feature)
    */
-  const exportPDF = useCallback(async () => {
+  const exportPDF = useCallback(async (choice?: Partial<PdfChoice>) => {
     // Check entitlements
     const pdfAllowed = can('exportPDF');
     if (pdfAllowed !== true) {
@@ -231,18 +234,25 @@ export function useExportController(params: UseExportControllerParams): ExportCo
 
     const originalStep = currentStepIndex;
     showToast(t('exportToast.pdfCreating'), undefined, 'info');
+    const look = choice?.look ?? (isPrintMode ? 'print' : 'color');
+    const paper = shownPitch(boardDoc.pitchSettings, look !== 'color').primaryColor;
 
     try {
+      // The board is painted the chosen way only while its pages are taken.
+      if (choice?.look) useUIStore.setState({ exportLook: choice.look });
       await exportPDFUtil(
         async () => {
           await new Promise((r) => setTimeout(r, 50));
-          return stageRef.current ? boardCanvas(stageRef.current, board(), EXPORT_PIXEL_RATIO).toDataURL() : '';
+          if (!stageRef.current) return '';
+          const picture = boardCanvas(stageRef.current, board(), EXPORT_PIXEL_RATIO);
+          if (look === 'bw') toGrey(picture);
+          return picture.toDataURL();
         },
         goToStep,
-        boardDoc.steps.length,
+        choice?.steps ?? boardDoc.steps.length,
         {
           filename: boardDoc.name || 'tactics',
-          background: pitchColor,
+          background: paper,
           describeStep: (index) => {
             const name = boardDoc.steps[index]?.name;
             return {
@@ -257,10 +267,12 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     } catch (error) {
       showError(t('exportToast.pdfFailed'));
       logger.error('PDF export error:', error);
+    } finally {
+      useUIStore.setState({ exportLook: null });
     }
 
     goToStep(originalStep);
-  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps, currentStepIndex, goToStep, showToast, showError, board, pitchColor, t]);
+  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps, currentStepIndex, goToStep, showToast, showError, board, isPrintMode, t]);
 
   /**
    * Export as SVG

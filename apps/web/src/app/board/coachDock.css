@@ -169,8 +169,12 @@
   .coach-bottom .coach-group .coach-steps { max-width: 308px; }
 }
 /* The top bar may only reach the 2D / 2.5D switch in the middle: words give way first. */
-@media (min-width: 1024px) and (max-width: 1300px) and (pointer: fine) {
+@media (min-width: 1024px) and (max-width: 1400px) and (pointer: fine) {
   .coach-top .coach-setting-label { display: none; }
+}
+/* Spanish and Polish words are the longest: "Playback" gives way up to a wide desktop. */
+@media (min-width: 1024px) and (max-width: 2000px) and (pointer: fine) {
+  :is(:lang(es), :lang(pl)) .coach-top [data-testid=focus-motion-settings] .coach-setting-label { display: none; }
 }
 @media (min-width: 1024px) and (max-width: 1919px) and (pointer: fine) {
   .coach-top .coach-new-label { display: none; }
@@ -268,4 +272,17 @@
 @media (min-width: 1280px) {
   .coach-bottom.docked .coach-group .coach-tile { min-width: 56px; font-size: 12px; }
   .coach-bottom.docked .coach-group .coach-steps button { min-width: 48px; }
+}
+
+/* "Save image / PDF" by the camera: in full where there is room, short below that, never an icon alone. */
+@media (min-width: 1728px), (min-width: 1180px) and (orientation: landscape) and (pointer: coarse) {
+  .coach-top .coach-picture-short { display: none; }
+  .coach-top .coach-picture-full { display: inline; }
+}
+/* Fingers on a narrow bar: the camera keeps its words, the settings are icons. */
+@media (max-width: 1100px) and (pointer: coarse) {
+  .coach-top .coach-setting-label, .coach-top .coach-new-label { display: none; }
+}
+@media (min-width: 1101px) and (max-width: 1400px) and (pointer: coarse) {
+  :lang(es) .coach-top .coach-setting-label { display: none; }
 }

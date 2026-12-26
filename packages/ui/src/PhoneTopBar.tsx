@@ -27,13 +27,15 @@ export interface PhoneTopBarProps {
   onRename?: (name: string) => void;
   onExport?: (format: ExportFormat) => void;
   onShare?: () => void;
+  /** Opens the save window; without it "Save" is the export menu. */
+  onSaveImage?: () => void;
 }
 
 const STATE_TEXT = { saved: 'topbar.saved', saving: 'topbar.saving', unsaved: 'topbar.unsaved', offline: 'topbar.offline' };
 const STATE_TONE = { saved: 'text-accent', saving: 'text-blue-400', unsaved: 'text-orange-500', offline: 'text-red-400' };
 const ITEM = 'flex min-h-12 w-full items-center gap-2 rounded-lg px-4 text-left text-[15px] font-medium text-text hover:bg-surface2 active:bg-surface2';
 
-export const PhoneTopBar: React.FC<PhoneTopBarProps> = ({ projectName, saveState, plan, menu, onRename, onExport, onShare }) => {
+export const PhoneTopBar: React.FC<PhoneTopBarProps> = ({ projectName, saveState, plan, menu, onRename, onExport, onShare, onSaveImage }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
@@ -72,10 +74,15 @@ export const PhoneTopBar: React.FC<PhoneTopBarProps> = ({ projectName, saveState
         )}
       </div>
       {open && <CloseButton data-testid="phone-menu-close" onClick={() => setOpen(false)} />}
-      {!open && <ExportMenu onExport={onExport} plan={plan} trigger={(expanded, toggle) => (
-        <button type="button" data-testid="phone-save" aria-expanded={expanded} onClick={toggle}
+      {!open && (onSaveImage ? (
+        <button type="button" data-testid="phone-save" aria-label={t('topSave.full')} onClick={onSaveImage}
           className="h-11 shrink-0 rounded-xl bg-surface2 px-3 text-sm font-semibold text-text">{t('phoneBar.save')}</button>
-      )} />}
+      ) : (
+        <ExportMenu onExport={onExport} plan={plan} trigger={(expanded, toggle) => (
+          <button type="button" data-testid="phone-save" aria-expanded={expanded} onClick={toggle}
+            className="h-11 shrink-0 rounded-xl bg-surface2 px-3 text-sm font-semibold text-text">{t('phoneBar.save')}</button>
+        )} />
+      ))}
       {!open && onShare && (
         <button type="button" data-testid="topbar-share" onClick={onShare}
           className="h-11 shrink-0 rounded-xl bg-accent px-3 text-sm font-semibold text-[#062016]">{t('sharePost.button')}</button>

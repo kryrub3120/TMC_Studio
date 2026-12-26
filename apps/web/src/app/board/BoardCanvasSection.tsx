@@ -11,6 +11,7 @@
  * - Fit = reset pan so pitch centered, zoom=1
  */
 
+import { paintTeams } from '../../stage/buildShow';
 import { shownPitch } from '../../utils/printView';
 import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRefObject, type CSSProperties } from 'react';
 import type Konva from 'konva';
@@ -169,7 +170,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     zoom,
     pitchConfig,
     pitchSettings,
-    teamSettings,
+    teamSettings: ownTeams,
     playerOrientationSettings,
     gridVisible,
     layerVisibility,
@@ -179,7 +180,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     isElementLocked,
     isPlaying,
     activeTool,
-    isPrintMode,
+    isPrintMode: printMode,
     menu,
     onMenuClose,
     marqueeStart,
@@ -224,6 +225,12 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     activeCanvasInteraction,
     viewportTransformRef,
   } = props;
+
+  // While a PDF is made the board wears the look chosen for the file.
+  const exportLook = useUIStore((s) => s.exportLook);
+  const isPrintMode = exportLook ? exportLook !== 'color' : printMode;
+  const teamSettings = useMemo(() => (exportLook === 'bw' ? paintTeams(ownTeams, 'bw') : ownTeams), [exportLook, ownTeams]);
+
 
   const setZoom = useUIStore((s) => s.setZoom);
   const viewportLocked = useUIStore(isViewLocked);

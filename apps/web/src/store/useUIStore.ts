@@ -118,6 +118,8 @@ interface UIState {
   // Modes
   focusMode: boolean;
   isPrintMode: boolean; // Print-friendly mode (UI-only, not persisted)
+  /** How the board is painted while pages of a PDF are taken; null otherwise. */
+  exportLook: 'color' | 'print' | 'bw' | null;
   
   // Visibility toggles
   inspectorOpen: boolean;
@@ -415,6 +417,7 @@ export const useUIStore = create<UIState>()(
         '(pointer: coarse) and (min-width: 700px) and (min-height: 550px)'
       ).matches,
       isPrintMode: false, // Print mode is UI-only, not persisted
+      exportLook: null,
       inspectorOpen: getInitialInspectorState(),
       commandPaletteOpen: false,
       gridVisible: false,

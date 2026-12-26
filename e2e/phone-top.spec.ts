@@ -20,7 +20,7 @@ for (const size of [{ width: 360, height: 640 }, { width: 430, height: 932 }]) {
       expect(box.x + box.width, id).toBeLessThanOrEqual(size.width);
     }
     await page.getByTestId('phone-save').tap();
-    const menu = (await page.locator('[data-tour="export-menu"]').boundingBox())!;
+    const menu = (await page.getByTestId('show-sheet').boundingBox())!;
     expect(menu.x).toBeGreaterThanOrEqual(0);
     expect(menu.x + menu.width).toBeLessThanOrEqual(size.width);
   });

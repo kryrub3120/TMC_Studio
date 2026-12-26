@@ -32,6 +32,8 @@ export interface BoardTopBarSectionProps {
   // Handlers
   onExport: (format: ExportFormat) => void;
   onShare?: () => void;
+  onSaveImage?: () => void;
+  onSaveFilm?: () => void;
   onToggleFocus: () => void;
   onOpenPalette: () => void;
   onOpenHelp: () => void;
@@ -116,6 +118,7 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
         onRename={onRenameProject}
         onExport={onExport}
         onShare={props.onShare}
+        onSaveImage={props.onSaveImage}
       />
     );
   }
@@ -135,6 +138,8 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
       tutorialMenu={tutorialMenu}
       isOnline={isOnline}
       onExport={onExport}
+      onSaveImage={props.onSaveImage}
+      onSaveFilm={props.onSaveFilm}
       onShare={props.onShare}
       onToggleFocus={onToggleFocus}
       onOpenPalette={onOpenPalette}

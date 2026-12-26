@@ -43,6 +43,18 @@ export function boardCanvas(stage: Konva.Stage, board: BoardSize, pixelRatio: nu
   });
 }
 
+/** Takes the colour out of a picture, for a black and white page. */
+export function toGrey(canvas: HTMLCanvasElement): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const { data } = image;
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] = data[i + 1] = data[i + 2] = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+  }
+  ctx.putImageData(image, 0, 0);
+}
+
 /** The board as a PNG data URL with the TMC Studio mark, which every plan has. */
 export function markedBoard(stage: Konva.Stage, board: BoardSize, pixelRatio: number, pitchColor: string): string {
   const canvas = boardCanvas(stage, board, pixelRatio);
@@ -224,15 +236,17 @@ export interface PdfOptions extends ExportOptions {
 export async function exportPDF(
   captureFrame: () => Promise<string>,
   goToStep: (index: number) => void,
-  totalSteps: number,
+  /** How many steps from the first, or which ones. */
+  steps: number | readonly number[],
   options: PdfOptions,
   onProgress?: (percent: number) => void
 ): Promise<void> {
   const background = options.background ?? '#ffffff';
   const pages: BoardPage[] = [];
 
+  const wanted = typeof steps === 'number' ? Array.from({ length: steps }, (_, i) => i) : steps;
   // Capture all frames
-  for (let i = 0; i < totalSteps; i++) {
+  for (const [done, i] of wanted.entries()) {
     goToStep(i);
     await new Promise((r) => setTimeout(r, 100));
 
@@ -240,7 +254,7 @@ export async function exportPDF(
       picture: await pagePicture(await captureFrame(), background),
       ...(options.describeStep?.(i) ?? { counter: '', caption: '' }),
     });
-    onProgress?.((i + 1) / totalSteps * 100);
+    onProgress?.((done + 1) / wanted.length * 100);
   }
 
   if (pages.length === 0) return;

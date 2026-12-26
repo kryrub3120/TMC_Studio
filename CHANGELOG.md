@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Okno „Save image / PDF” (2026-12-26)
+- Aparat i pasek mają napis „Zapisz obraz / PDF” (węziej „Obraz / PDF”). „Export” zniknął; obok jest „Zapisz film”.
+- PDF jednego wybranego kroku albo wszystkich, domyślnie „Do druku”, z podglądem kartek. JPG i SVG są w tym samym oknie.
+- W „Udostępnij” link stoi na samej górze; ćwiczenie z biblioteki pokazuje tam powód braku linku.
+
 ### Udostępnione linki w panelu konta (2026-12-26)
 - **Konto → Udostępnione linki** (i „Wszystkie Twoje linki” w Udostępnij): skopiuj, otwórz albo wyłącz każdy link, także z usuniętej lub niezapisanej tablicy.
 - Link nie ma terminu ważności. Wyłączenie pyta o potwierdzenie i jest ostateczne.
