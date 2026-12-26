@@ -41,7 +41,7 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 ## 3. Kto koordynuje
 
 **Claude, konto A** — od 2026-12-25 23:12 (godziny: Wyspy Kanaryjskie).
-_Stan tego pliku: 2026-12-26 00:10, `main` = 62726c1 (#382), ostatnie wydanie 0.23.0 + „Unreleased”._
+_Stan tego pliku: 2026-12-26 00:40, `main` = 70adce3 (#384), ostatnie wydanie 0.23.0 + „Unreleased”._
 
 ## 4. Tematy w toku
 
@@ -50,25 +50,29 @@ Sześć zatwierdzonych makiet („Tak, wdrażamy”). Stan PR sprawdzaj na GitHu
 | Temat | PR / gałąź | Stan | Robi | Makieta w repo |
 | --- | --- | --- | --- | --- |
 | Film według kształtu boiska | #380, #385 | część 1 na `main`; #385: „Co zapisać?” w kolumnie i boisko w pliku | konto A | [film](handoff/makiety/film/makieta.pdf) |
-| PDF A4 i znak TMC na każdym pliku | #382 | część 1 z 3 na `main`; dalej układ konspektu i PDF ćwiczenia, potem znak na obrazkach i filmach | konto A | [PDF](handoff/makiety/pdf-znak/makieta.pdf) |
+| PDF A4 i znak TMC na każdym pliku | #382, #389 | część 1 z 3 na `main`; #389: nowy układ konspektu, PDF ćwiczenia, „Drukuj” = ten sam PDF; potem znak na obrazkach i filmach | konto A | [PDF](handoff/makiety/pdf-znak/makieta.pdf) |
 | Cofanie: strzałka z nazwą i X | #381 | fundament; **nie scalać**, dopóki pytanie o wyjście do Rondopedii nie działa; konflikt z `main`; na końcu podpięcie wszystkich okien | konto A | [cofanie](handoff/makiety/cofanie/makieta.pdf) |
 | Telefon w pionie, „Ruch −” z pytaniem | #383 | porcja 1 (dolny pasek), konflikt z `main`; dalej górny pasek, dopracowanie | konto A | [telefon](handoff/makiety/telefon/makieta.pdf) |
-| Napisy na boisku (opcja B, ciemne domyślne + personalizacja) | #387 | otwarty: ciemne napisy, dwie czcionki, większe litery | konto A | [napisy](handoff/makiety/napisy/makieta.pdf) |
-| Konspekt z listami w lewym menu | #386 | porcja 1: lewe menu z listami i kalendarzem | konto A | [konspekt](handoff/makiety/konspekt/makieta.pdf) |
+| Napisy na boisku (opcja B, ciemne domyślne + personalizacja) | #387 | część 1 z 2: ciemne napisy, dwie czcionki, większe litery; potem personalizacja | konto A | [napisy](handoff/makiety/napisy/makieta.pdf) |
+| Konspekt z listami w lewym menu | #386 | porcja 1 z 5: lewe menu z listami i kalendarzem; dalej dolny pasek konspektu | konto A | [konspekt](handoff/makiety/konspekt/makieta.pdf) |
 
 Makiety to wydruki PDF klikalnych plansz: układ, teksty i stany są na nich, klikanie nie działa.
 
 **Kolejność scalania (osobno, po kolei):** #381 (po poprawce) → #383 → #387 (napisy) → #386 (konspekt) → #385 (film) →
-cofanie we wszystkich oknach.
+#389 (konspekt i PDF) → cofanie we wszystkich oknach.
 
-**Inne otwarte:** #372 (publiczna strona animacji, szkic): nie scalać przed tekstami od prawnika, bo scalenie wgrywa
-migrację na produkcję. Dependabot #115, #117, #309, #311–#313 po starcie. #121–#124 nie scalać.
+**Publiczna strona animacji (#372)** jest na `main` od 26.12, razem z migracją (workflow „Deploy DB migrations” zielony).
+
+**Inne otwarte:** #388 (regulamin i FAQ, osobny wątek). Dependabot #115, #117, #309, #311–#313 po starcie.
+#121–#124 nie scalać.
 
 ## 5. Decyzje Krystiana
 
 - **Te sześć tematów (26.12):** bez podglądów i bez czekania na „scal”. Scalaj osobno po zielonych testach, Krystian
   sprawdza na tmcstudio.app. Testuje turami: daj **jedną** wspólną listę „Scalono, zweryfikuj to” na turę.
   Tura 1: #378, #380, #382 (scalone), #381, #383 (lista na Maca i telefon). Tura 2: napisy i konspekt.
+- **Link do animacji (26.12):** scalić #372 z migracją i nazwami zawodników (domyślnie ukryte, włącza trener), bez
+  czekania na prawnika (zrobione). Szkic zapisów do regulaminu pokazać Krystianowi; nie publikować bez jego zgody.
 - **Poza tym:** scalanie należy do Krystiana albo jego „scal N”. Migracje i produkcja zawsze po osobnym „tak”.
 - Projektowanie (makiety) na Opusie, wykonanie na Sonnecie, w osobnych wątkach. Przed przebudową UI klikalna makieta
   z opcjami A/B/C.
@@ -81,8 +85,8 @@ migrację na produkcję. Dependabot #115, #117, #309, #311–#313 po starcie. #1
 ## 6. Czeka na Krystiana
 
 - Rysunek R-001 i kolejne ćwiczenia (w bazie 0 prawdziwych; import robi koordynator).
-- Prawnik: przegląd tekstów z #376 (materiał przygotowany, według naszej wiedzy niewysłany).
-- Księgowa (VAT/OSS, KSeF przed 1.01.2027); Supabase Pro; zakup LIVE ze zwrotem.
+- Prawnik: przegląd tekstów z #376 (materiał przygotowany, według naszej wiedzy niewysłany) i publicznych linków z #372.
+- Sprawy księgowe (szczegóły poza repo); Supabase Pro; zakup LIVE ze zwrotem.
 - TMC Admin: przegląd panelu i włączenie kodu z telefonu.
 - Testy na fizycznym iPadzie (#250, `docs/agents/IPAD_TESTY_25-12.md`).
 - Do 17.01.2027: odnowić domenę potencjaldosportu.pl. Repo ma docelowo być prywatne.
