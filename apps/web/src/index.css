@@ -17,6 +17,10 @@
   line-gap-override: 0%;
 }
 
+/* Deploy previews only: Netlify adds its drawer at the foot of the page. Our CSP blocks what it
+   would show, but the empty frame still takes the taps meant for a phone's bottom bar. */
+div[data-netlify-deploy-id] { display: none !important; }
+
 /* See hooks/useScreenLock. */
 html.screen-lock, html.screen-lock body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 /* A tablet paints what lies below the page in these colours, the body over the html. */
