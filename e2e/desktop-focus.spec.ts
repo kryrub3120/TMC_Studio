@@ -38,6 +38,8 @@ test('the last explicit mode survives reload in both directions', async ({ page 
   await expect(page.getByTestId('focus-motion')).toBeVisible();
   await page.getByTestId('touch-exit-focus').click();
   await expect(page.getByTestId('board-rail')).toBeVisible();
+  // Leaving Focus drops its history entry a moment later; a reload before that is cancelled.
+  await expect.poll(() => page.evaluate(() => window.history.state?.tmcLayer)).toBe(1);
   await page.reload();
   await expect(page.getByTestId('board-rail')).toBeVisible();
 });

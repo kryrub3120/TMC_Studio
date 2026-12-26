@@ -723,7 +723,7 @@ export function AppShell() {
   // Escape first drops a selection or a drawing tool on the pitch, then closes windows.
   useEffect(() => {
     setEscapeGuard(() => isDialogOpen()
-      || Boolean(window.document.querySelector('[data-menu-backdrop], .player-wheel'))
+      || Boolean(window.document.querySelector('[data-menu-backdrop], [role="menu"], .player-wheel'))
       || (Boolean(window.document.querySelector('.board-page'))
         && (useBoardStore.getState().selectedIds.length > 0 || useUIStore.getState().activeTool !== null)));
   }, []);
