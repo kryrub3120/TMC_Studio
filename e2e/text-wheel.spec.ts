@@ -8,6 +8,8 @@ test('the wheel of a text stands clear of its toolbar and its colour changes wha
   await page.keyboard.press('t');
   const toolbar = page.getByTestId('text-toolbar');
   await expect(toolbar).toBeVisible();
+  // The new text takes a click only once the board has drawn it.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   await page.mouse.click(800, 448, { button: 'right' });
   await expect(page.getByTestId('touch-color')).toBeVisible();
   await expect(toolbar).toBeHidden();
