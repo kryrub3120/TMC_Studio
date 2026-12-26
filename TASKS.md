@@ -1,13 +1,15 @@
-# TASKS — bieżąca kolejka koordynatora
+# TASKS — zaległości i plan
+
+**Co dzieje się teraz (tematy w toku, PR-y, kolejność scalania): tylko [`docs/HANDOFF.md`](docs/HANDOFF.md).**
 
 Krótka, aktualna lista „co teraz”. Pełny plan etapów C0–C10 z kryteriami: `docs/content-sites/TASKS.md`.
-Stan projektu: `docs/agents/STATE.md`. Zasady koordynacji: `docs/agents/COORDINATOR.md`.
+Fakty o projekcie: `docs/agents/STATE.md`. Zasady koordynacji: `docs/agents/COORDINATOR.md`.
 
 Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS** = DeepSeek (Actions),
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-25 21:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca._
+_Statusy na 2026-12-25 21:00 (UTC+0). DeepSeek Flash = domyślny wykonawca._
 
 ## Edytor TMC Studio — widok A (0.22.0)
 
