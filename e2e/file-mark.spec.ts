@@ -29,9 +29,10 @@ test('PNG and SVG hold the same picture, on the pitch colour up to its edges', a
   await openBoard(page);
 
   const png = await download(page, () => page.keyboard.press('Control+e'));
+  // The board's own SVG is in the command list; the save window draws its picture from the show.
   const svg = (await download(page, async () => {
-    await page.locator('[data-tour="export"]').click();
-    await page.locator('[data-tour="export-menu"]').getByRole('button', { name: /SVG/ }).click();
+    await page.keyboard.press('Control+k');
+    await page.getByRole('button', { name: /(Export|Eksportuj) SVG/ }).click();
   })).toString();
   const embedded = /xlink:href="data:image\/png;base64,([^"]+)"/.exec(svg)![1];
   expect(Buffer.from(embedded, 'base64').equals(png)).toBe(true);
