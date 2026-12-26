@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Wygląd pliku: Kolor, Do druku, Czarno-białe (2026-12-26)
+- Przy włączonym widoku do druku pokaz, film, GIF, obraz i Udostępnij mają białe tło, w 2D i 2,5D (dotąd wychodziły zielone).
+- W oknach „Co zapisać?” i „Udostępnij” można wybrać wygląd samego pliku. Tablica się nie zmienia.
+
 ### Widoczne „?” (2026-12-26)
 - Przycisk pomocy to okrągłe „?” na górnym pasku od tabletu w pionie w górę (dotąd tylko na szerokim ekranie).
 

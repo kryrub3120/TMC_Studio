@@ -4,7 +4,7 @@ import { DEFAULT_PITCH_SETTINGS, PITCH_THEMES, type PitchSettings } from '@tmc/c
 import { useBoardStore } from '../store';
 import { useUIStore } from '../store/useUIStore';
 
-const PRINT_COLORS = {
+export const PRINT_COLORS = {
   theme: 'custom',
   primaryColor: '#ffffff',
   stripeColor: '#f5f5f5',

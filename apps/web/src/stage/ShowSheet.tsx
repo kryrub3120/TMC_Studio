@@ -9,6 +9,7 @@ import { EVENTS, track } from '../lib/analytics';
 import { logger } from '../lib/logger';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/useAuthStore';
+import type { FileLook } from './buildShow';
 import type { SaveFormat, SaveScope } from './showIntent';
 
 /** The column beside or under the preview: a title, what to choose and the main button. */
@@ -41,6 +42,23 @@ export function ShowSheet({ name, label, title, onClose, foot, children }: {
 }
 
 export type Orientation = 'portrait' | 'landscape';
+
+/** How the file is painted; the board stays as it is. */
+export function LookChoice({ value, onChange, disabled }: { value: FileLook; onChange: (value: FileLook) => void; disabled?: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <div>
+      <span aria-hidden="true">{t('showSheet.look')}</span>
+      <div className="tmc-share-seg" data-count="3" role="group" aria-label={t('showSheet.look')}>
+        {(['color', 'print', 'bw'] as const).map((option) => (
+          <button type="button" key={option} data-testid={`show-look-${option}`} aria-pressed={value === option} disabled={disabled} onClick={() => onChange(option)}>
+            {t(`showSheet.looks.${option}`)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /** How the pitch lies in the file; the board stays as it is. */
 export function PitchChoice({ value, onChange, disabled }: { value: Orientation; onChange: (value: Orientation) => void; disabled?: boolean }) {
@@ -89,7 +107,7 @@ export interface Tile {
 
 const PLAN_OF: Record<SaveFormat, 'pro' | 'account' | 'guest'> = { film25: 'pro', film2d: 'account', gif: 'account', image: 'guest', pdf: 'pro' };
 
-export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, pitch, label, busy, onSave, failed, onShare, onClose }: {
+export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, look, pitch, label, busy, onSave, failed, onShare, onClose }: {
   /** Missing for a single step: there is nothing to choose from. */
   scenes?: {
     scope: SaveScope;
@@ -106,7 +124,8 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, pitch, lab
   onChoose: (format: SaveFormat) => void;
   /** Shape of the file, drawn on each tile. */
   shape: 'wide' | 'square' | 'tall';
-  /** Missing for the PDF, which prints the board. */
+  /** Both missing for the PDF, which prints the board. */
+  look?: { value: FileLook; onChange: (value: FileLook) => void };
   pitch?: { value: Orientation; onChange: (value: Orientation) => void };
   /** Text of the main button. */
   label: string;
@@ -150,7 +169,6 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, pitch, lab
           </button>
         ))}
       </div>
-      {pitch && <PitchChoice value={pitch.value} onChange={pitch.onChange} disabled={busy} />}
       {chosen === 'image' && scenes && (
         <div>
           <span aria-hidden="true">{t('sharePost.pictureView')}</span>
@@ -164,6 +182,8 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, pitch, lab
           </div>
         </div>
       )}
+      {look && <LookChoice value={look.value} onChange={look.onChange} disabled={busy} />}
+      {pitch && <PitchChoice value={pitch.value} onChange={pitch.onChange} disabled={busy} />}
       {failed && <p className="tmc-show-sheet-error" role="alert">{failed}</p>}
     </ShowSheet>
   );

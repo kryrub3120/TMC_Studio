@@ -3,6 +3,8 @@
  * the page anew, a sign-in link even in another tab.
  */
 
+import type { FileLook } from './buildShow';
+
 export type SaveFormat = 'film25' | 'film2d' | 'gif' | 'image' | 'pdf';
 
 /** The whole animation, one step of it, or each step as a file of its own. */
@@ -21,6 +23,8 @@ export interface ShowIntent {
   flat: boolean;
   /** The pitch in the file, when not as on the board. */
   orientation?: 'portrait' | 'landscape';
+  /** The look of the file, when not as on the board. */
+  look?: FileLook;
   cycle: 'monthly' | 'yearly';
   /** Saving a file (also when missing) or posting it with a text. */
   action?: 'save' | 'share';
