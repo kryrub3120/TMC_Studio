@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Biblioteka pod boiskiem: otwieranie (2026-12-26)
+- Jedno kliknięcie pokazuje projekt na boisku, lista zostaje. Dwa kliknięcia (albo dwa stuknięcia, Enter na pokazanym) otwierają go, chowają listę i przywracają pasek edycji.
+- Przełączenie projektu nie gubi nowej, jeszcze niezapisanej tablicy; gdy zapis się nie uda, projekt się nie przełącza.
+
 ### Napisy po swojemu (2026-12-26)
 - Kolor, tło i wielkość napisów trenera: dla wszystkich albo tylko dla jednego.
 - „Zapamiętaj dla nowych projektów” i „Przywróć wygląd TMC”. Zapisane projekty i linki się nie zmieniają.

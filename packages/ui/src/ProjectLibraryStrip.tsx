@@ -1,6 +1,7 @@
 /**
  * Project library as a horizontal strip under the pitch.
- * The board stays visible; a click shows the project on it. Right click, long press
+ * The board stays visible; a click shows the project on it, a double click (or tap,
+ * or Enter on the shown card) opens it and hides the strip. Right click, long press
  * or "···" opens a radial menu. Folder management, tags and bulk actions stay in the
  * full library (ProjectsDrawer), reached with onExpand.
  */
@@ -29,7 +30,10 @@ export interface ProjectLibraryStripProps {
   isLoading: boolean;
   onClose: () => void;
   onExpand: () => void;
+  /** Shows the project on the pitch; the strip stays open. */
   onSelectProject: (id: string) => void;
+  /** Opens the project and hides the strip. */
+  onOpenProject: (id: string) => void;
   /** The full form of an exercise or a session plan. */
   onOpenDetails?: (id: string) => void;
   onCreateProject: (type?: ProjectType, sourceGraphicProjectId?: string) => void;
@@ -47,6 +51,8 @@ const NEW_TYPES = ["graphic", "exercise", "session"] as const;
 const WHEEL = 276;
 const WHEEL_FOLDERS = 4;
 const LONG_PRESS_MS = 500;
+const DOUBLE_MS = 500;
+const DOUBLE_SLOP = 30;
 
 /** A plan is also found by its date and by the names of its exercises. */
 function planText(project: ProjectItem): string {
@@ -100,6 +106,7 @@ export function ProjectLibraryStrip({
   onClose,
   onExpand,
   onSelectProject,
+  onOpenProject,
   onOpenDetails,
   onCreateProject,
   onRenameProject,
@@ -133,9 +140,12 @@ export function ProjectLibraryStrip({
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const press = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
   const longPressed = useRef(false);
+  // Where and when the last card click was. The second click of a pair opens that
+  // project even if saving has meanwhile moved another card under the pointer.
+  const lastClick = useRef<{ id: string; x: number; y: number; at: number } | null>(null);
   const wheelRef = useRef<HTMLDivElement>(null);
   // HTML5 drag competes with the long press on touch screens.
-  const [canDrag] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(pointer: fine)").matches);
+  const [finePointer] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(pointer: fine)").matches);
 
   useEffect(() => {
     setFolderId(null);
@@ -245,7 +255,7 @@ export function ProjectLibraryStrip({
       ];
     }
     return [
-      { label: t("projects.strip.open"), icon: ICONS.open, run: () => { close(); onSelectProject(target.id); }, tone: "active" },
+      { label: t("projects.strip.open"), icon: ICONS.open, run: () => { close(); onOpenProject(target.id); }, tone: "active" },
       { label: t("projects.strip.rename"), icon: ICONS.rename, run: () => { setName(target.name); setMenu({ ...menu, view: "rename" }); } },
       { label: t("projects.folder"), icon: ICONS.folder, run: () => setMenu({ ...menu, view: "folder", page: 0 }) },
       { label: t("projects.delete"), icon: ICONS.del, run: () => { close(); setDeleteId(target.id); }, tone: "danger" },
@@ -340,7 +350,7 @@ export function ProjectLibraryStrip({
           {shown.map((project) => {
             const current = project.id === currentProjectId;
             return (
-              <article key={project.id} data-testid="library-card" draggable={canDrag}
+              <article key={project.id} data-testid="library-card" draggable={finePointer}
                 onDragStart={(event) => event.dataTransfer.setData("application/x-tmc-project", project.id)}
                 onContextMenu={(event) => { event.preventDefault(); cancelPress(); openMenu(project.id, event.clientX, event.clientY); }}
                 onPointerDown={(event) => {
@@ -355,15 +365,29 @@ export function ProjectLibraryStrip({
                 }}
                 onPointerUp={cancelPress}
                 onPointerCancel={cancelPress}
-                className={`relative w-40 shrink-0 self-start select-none overflow-hidden rounded-2xl bg-surface2 [-webkit-touch-callout:none] xl:w-44 ${current ? "outline outline-[3px] -outline-offset-[3px] outline-accent" : ""}`}>
+                className={`relative w-40 shrink-0 touch-manipulation self-start select-none overflow-hidden rounded-2xl bg-surface2 [-webkit-touch-callout:none] xl:w-44 ${current ? "outline outline-[3px] -outline-offset-[3px] outline-accent" : ""}`}>
                 <button type="button" aria-current={current || undefined} className="block w-full text-left"
-                  onClick={() => {
+                  onClick={(event) => {
                     if (longPressed.current) { longPressed.current = false; return; }
+                    const { clientX: x, clientY: y, detail, timeStamp: at } = event;
+                    // Enter or Space: show first, open when it is already shown.
+                    if (detail === 0) return current ? onOpenProject(project.id) : onSelectProject(project.id);
+                    const last = lastClick.current;
+                    if (last && at - last.at < DOUBLE_MS && Math.hypot(x - last.x, y - last.y) < DOUBLE_SLOP) {
+                      lastClick.current = null;
+                      return onOpenProject(last.id);
+                    }
+                    lastClick.current = { id: project.id, x, y, at };
                     onSelectProject(project.id);
                   }}>
                   <span className="pointer-events-none relative block aspect-[16/10] overflow-hidden bg-bg">
                     <ProjectPreview project={project} projects={projects} />
                     <ProjectBadge project={project} className="absolute left-1.5 top-1.5" />
+                    {current && (
+                      <span data-testid="library-open-hint" className="absolute inset-x-1 bottom-1 rounded-lg bg-bg/90 px-1.5 py-1 text-center text-xs font-bold leading-tight text-text">
+                        {t(finePointer ? "projects.strip.openHintMouse" : "projects.strip.openHintTouch")}
+                      </span>
+                    )}
                   </span>
                   <span className="block px-2.5 py-1.5">
                     <span className="block truncate text-[13px] font-semibold">{project.name}</span>
