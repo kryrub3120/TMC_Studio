@@ -86,6 +86,16 @@ Sentry, Plausible (tmcstudio.app) i Umami Cloud (strony i sklep, region EU, darm
 | DeepSeek (GitHub Actions, etykieta `agent:deepseek`) i inne tanie modele | wydzielone zmiany kodu, UI, teksty, dokumentacja, testy | baza, płatności, auth, `netlify/functions` |
 | Gemini (wstrzymany od 2026-12-10, zadania przejął Claude) | tłumaczenia ES, treści | kod aplikacji |
 
+## 3a. Chirurgiczne zmiany
+
+Projekt jest duży i blisko startu.
+
+1. Najpierw odtwórz błąd i nazwij przyczynę (plik, funkcja). Bez tego nie ma poprawki.
+2. Popraw u źródła, możliwie mało linii. Bez przebudów i porządków przy okazji.
+3. Zmiana wyglądu albo gestu: makieta i zgoda Krystiana przed kodem.
+4. Poprawka ma test, który bez niej nie przechodzi. Wypisz, co jeszcze korzysta z tego kodu, i to sprawdź.
+5. Czego nie dało się sprawdzić (Safari, prawdziwy iPad), napisz w PR.
+
 ## 4. Jak idzie zmiana (flow)
 
 1. **Zadanie:** jeden cel, jeden wykonawca, jedna gałąź od świeżego `origin/main`, jeden PR. Zadanie spoza zakresu = osobne.

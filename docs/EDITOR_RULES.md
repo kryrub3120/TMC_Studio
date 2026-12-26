@@ -42,7 +42,7 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
   Napis o zmienionych ręcznie kolorach zostaje przy swoich. Klawisz `T` i przycisk „Tekst” wyglądają tak samo.
 - Trener zmienia tylko swoje napisy (Podpis, Caption/Text): kolor znacznika, tło i wielkość, dla wszystkich albo jednego.
   Słowa zawodnika są białe, detale granatowe; czcionek się nie wybiera. „Zapamiętaj” dotyczy tylko nowych projektów.
-- Napis (Caption, Text) wpisuje się tam, gdzie będzie widać; na dotyku pole jest u góry, bo dół zakrywa klawiatura.
+- Napis (Caption, Text) wpisuje się tam, gdzie będzie widać; na tablecie to jedna linia z „Gotowe” tuż nad klawiaturą, a kolory i miejsce otwiera „Wygląd”; na telefonie pole jest u góry.
 
 - Znak TMC Studio z adresem jest na każdym pliku i każdej stronie PDF, w każdym planie; stoi pod boiskiem, nie na nim. PDF to A4.
 
@@ -69,7 +69,7 @@ Zmieniasz gest, klik lub skrót = popraw tabelę w tym samym PR.
 | Gest | Dziś | Docelowo (propozycja) |
 | --- | --- | --- |
 | Lewy przycisk | zaznacza i przesuwa; niczego nie otwiera, także w Focusie; dwa razy: numer albo treść napisu | bez zmian |
-| Dotknięcie zawodnika | koło od pierwszego razu, także z włączonym Wzrokiem i Rękami; obrót: przeciągnięcie stożka niewybranego zawodnika albo uchwyt po zamknięciu koła | wdrożone |
+| Dotknięcie zawodnika | koło od pierwszego razu, także z włączonym Wzrokiem i Rękami; obrót: uchwyt na końcu stożka, także przy otwartym kole (koło zostawia w tę stronę otwór) | wdrożone |
 | Klik w aktywny krok (mysz, iPad) | pierwszy wybiera, drugi szybki otwiera podpis; telefon: opcje kroku | wdrożone |
 | Drugie dotknięcie w 0,35 s w to samo miejsce | nic nie robi, jeśli pod palcem jest już inny przycisk | wdrożone |
 | Prawy przycisk | koło (menu radialne) dla każdego elementu i pustego boiska, także w druku | wdrożone |
@@ -152,5 +152,7 @@ CI uruchamia te testy tylko w Chromium. Safari, Pencil i trackpad wymagają ręc
 ## Koło (menu radialne)
 
 - Maks. 7 pozycji dookoła, na dole jeden przycisk: kosz przy elemencie, × przy pustym polu, strzałka w podmenu.
+- Koło zawodnika z włączonym Wzrokiem ma otwór w stronę stożka i nic w nim nie łapie dotyku.
+- Na pierwszym poziomie zawodnika: Ruch, Podanie, Prowadź, Łuk, Wzrok, Skala, Więcej; „Kopia” jest w „Więcej”.
 - Zawsze w całości na boisku; odsunięte od elementu pokazuje w środku jego numer lub nazwę.
 - Klawisze 1–7, strzałki i Esc. Skróty `⌘/Ctrl+C`, `⌘/Ctrl+D`, `Shift+L`, `Del` i reszta działają jak dotąd.
