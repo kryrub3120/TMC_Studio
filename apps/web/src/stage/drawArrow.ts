@@ -9,7 +9,7 @@ import { shade } from './shade';
 const HEIGHT = 8;
 const BADGE = 12;
 
-export function drawArrow(ctx: CanvasRenderingContext2D, camera: Camera, { color, parts, badge }: ArrowShape, font: string): void {
+export function drawArrow(ctx: CanvasRenderingContext2D, camera: Camera, { color, parts, badge }: ArrowShape, font: string, shadow = true): void {
   const outline = (part: readonly Position[], height: number, aside = 0) => {
     part.forEach(({ x, y }, i) => {
       const at = camera.project(x, y, height);
@@ -33,7 +33,7 @@ export function drawArrow(ctx: CanvasRenderingContext2D, camera: Camera, { color
   const side = shade(color, -0.42);
   ctx.save();
   ctx.lineJoin = 'round';
-  fill(0, 'rgba(0,0,0,0.32)', 4);
+  if (shadow) fill(0, 'rgba(0,0,0,0.32)', 4);
   for (let i = 0; i < layers; i += 1) fill((HEIGHT * i) / layers, side);
   fill(HEIGHT, color);
 

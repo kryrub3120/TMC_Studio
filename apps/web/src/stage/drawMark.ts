@@ -13,10 +13,18 @@ export const STROKES: [color: string, width: number, path: string][] = [
 
 let paths: { wordmark: Path2D; strokes: Path2D[] } | undefined;
 
-export const markSize = (width: number, height: number) => Math.max(15, Math.min(width, height) * 0.036);
+/** Height of the figure's box, counted in mark sizes. */
+const FIGURE = 1.32;
+/** The figure is 5.2% of the file's shorter side and the address 3.1%. */
+const ADDRESS = (FIGURE * 3.1) / 5.2;
+/** The mark on white paper or a light pitch. */
+const ON_LIGHT = { ink: '#0b1425', strokes: ['#17803f', '#0e8f86', '#0e8f86'], head: '#17803f' };
+
+export const markSize = (width: number, height: number) =>
+  Math.max(15, (Math.min(width, height) * 0.052) / FIGURE);
 
 const unitOf = (size: number) => (size * 0.74) / 716;
-const addressFont = (size: number) => `600 ${size * 0.62}px Inter, system-ui, sans-serif`;
+const addressFont = (size: number) => `600 ${size * ADDRESS}px Inter, system-ui, sans-serif`;
 
 export function markWidth(ctx: CanvasRenderingContext2D, size: number): number {
   ctx.save();
@@ -30,25 +38,24 @@ export function markWidth(ctx: CanvasRenderingContext2D, size: number): number {
 export function drawMark(ctx: CanvasRenderingContext2D, width: number, height: number, onLight: boolean, at?: { x: number; y: number }): void {
   paths ??= { wordmark: new Path2D(WORDMARK), strokes: STROKES.map(([, , path]) => new Path2D(path)) };
   const size = markSize(width, height);
-  const ink = onLight ? '#10291c' : '#f8faf8';
+  const ink = onLight ? ON_LIGHT.ink : '#f8faf8';
   const x = at?.x ?? size * 0.95;
   const y = at ? at.y - size * 0.5 : height - size * 1.85;
   ctx.save();
-  ctx.globalAlpha = 0.78;
   ctx.shadowColor = onLight ? 'rgba(255,255,255,0.8)' : 'rgba(4,18,11,0.7)';
   ctx.shadowBlur = size * 0.35;
 
   ctx.save();
   ctx.translate(x, y - size * 0.16);
-  ctx.scale((size * 1.32) / 100, (size * 1.32) / 100);
+  ctx.scale((size * FIGURE) / 100, (size * FIGURE) / 100);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   STROKES.forEach(([color, lineWidth], i) => {
-    ctx.strokeStyle = color;
+    ctx.strokeStyle = onLight ? ON_LIGHT.strokes[i] : color;
     ctx.lineWidth = lineWidth;
     ctx.stroke(paths!.strokes[i]);
   });
-  ctx.fillStyle = '#acfa68';
+  ctx.fillStyle = onLight ? ON_LIGHT.head : '#acfa68';
   ctx.beginPath();
   ctx.arc(63, 15, 10.5, 0, Math.PI * 2);
   ctx.fill();
