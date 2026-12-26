@@ -280,6 +280,26 @@ export const pl: Dictionary = {
     }
 },
   changelog: { title: 'Co nowego', description: 'Czytelna historia tego, jak rozwijamy TMC Studio razem ze społecznością trenerów.', current: 'Aktualna wersja produktu: {{version}}', latest: 'Najnowsza', sections: { new: 'Nowości', improved: 'Usprawnienia', fixed: 'Naprawione' }, releases: {
+    v024: {
+      title: 'Linki, konspekt i telefon',
+      summary: 'Animację wyślesz zawodnikom linkiem, konspekt i zapis plików są ułożone od nowa, a telefon w pionie ma nowy układ.',
+      link: 'Link do animacji dla zawodników. Listę linków masz w panelu konta i każdy możesz wyłączyć.',
+      plan: 'Nowy konspekt: listy pod boiskiem, kalendarz i „Cały konspekt” na jednym widoku.',
+      save: '„Zapisz obraz / PDF” w jednym oknie: PDF wybranego kroku albo wszystkich, z podglądem kartek.',
+      labels: 'Napisy po swojemu: kolor, tło i wielkość, dla wszystkich albo dla jednego.',
+      look: 'Plik w kolorze, do druku albo czarno-biały, z boiskiem w pionie lub poziomie.',
+      outfit: '„Zapisz jako mój strój”: własny komplet jest pod ręką na każdej tablicy.',
+      phone: 'Telefon w pionie: narzędzia w dwóch rzędach pod boiskiem, reszta w menu na górze.',
+      shape: 'Film, GIF i obraz mają kształt widocznego boiska i większy znak TMC Studio.',
+      back: 'Wstecz i Esc zamykają okna i paski po kolei, a X jest zawsze w prawym górnym rogu.',
+      view25: 'W 2,5D nazwy zawodników leżą nad pionkami, a pokaz ma numery kroków.',
+      pdf: 'PDF ćwiczenia i konspektu to czytelne A4 z dużym boiskiem.',
+      clicks: 'Kliknięcie tylko zaznacza i boisko nie ucieka, a szybkie drugie dotknięcie nie uruchamia tego, co właśnie się otworzyło.',
+      club: 'Przekazanie klubu nowemu opiekunowi działa.',
+      keys: 'Skróty z Option na Macu działają, a V włącza Wzrok.',
+      overlap: 'Nowe napisy i chmurki nie stają jeden na drugim.',
+      printBack: 'Z widoku do druku powstają pliki z białym tłem, nie zielonym.',
+    },
     v023: {
       title: 'Nowy edytor',
       summary: 'Boisko jest na środku, a wszystko, czego potrzebujesz, pod nim: jeden pasek, skład, konspekt i projekty.',
