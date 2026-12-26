@@ -39,7 +39,14 @@ test.describe('Focus on a tablet', () => {
     const field = page.getByTestId('motion-caption-input');
     await expect(field).toBeFocused();
     await field.pressSequentially('Pressing');
+    // One line at the foot, above the keyboard; the looks are asked for.
+    await expect(page.getByTestId('caption-preview')).toHaveCount(0);
+    const line = (await page.getByTestId('motion-caption-form').boundingBox())!;
+    expect(line.height).toBeLessThan(80);
+    expect(line.y).toBeGreaterThan(page.viewportSize()!.height / 2);
+    await page.getByTestId('caption-looks').tap();
     await expect(page.getByTestId('caption-preview')).toHaveText('Pressing');
+    await expect(field).toBeFocused();
     await field.press('Enter');
     await expect(page.getByTestId('step-title')).toHaveText('Pressing');
     await page.getByTestId('motion-step-0').tap();
