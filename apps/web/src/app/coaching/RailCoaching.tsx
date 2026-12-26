@@ -148,11 +148,6 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
   const [opened, setOpened] = useState<string[]>([]);
   const current = items.findIndex(item => item.id === selected);
   const asked = useUIStore(s => s.planAsk);
-  useEffect(() => {
-    if (!asked || kind !== 'session') return;
-    setPop(asked);
-    useUIStore.setState({ planAsk: null });
-  }, [asked, kind]);
   const toggle = (next: NonNullable<typeof pop>) => setPop(pop === next ? null : next);
   const panelOpen = pop === 'add' || pop === 'more';
   useEffect(() => {
@@ -258,6 +253,16 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
     minutes: (index: number, by: number) => editItem(index, { durationMinutes: Math.max(1, items[index].durationMinutes + by) }),
     remove,
   };
+  // From the command palette and the phone menu. The shared plan is added to only once it is loaded.
+  const loading = shared.shared && !shared.ready;
+  useEffect(() => {
+    if (!asked || kind !== 'session' || loading) return;
+    useUIStore.setState({ planAsk: null });
+    if (asked !== 'board') return setPop(asked);
+    add(project);
+    // The first exercise of a day: say which day it is.
+    if (!items.length) setPop('date');
+  });
   // Shift+Cmd+P: the PDF of the plan, not of the board.
   const pdfRef = useRef(exportPdf);
   pdfRef.current = exportPdf;

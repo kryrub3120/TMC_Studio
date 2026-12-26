@@ -189,8 +189,8 @@ interface UIState {
   /** The whole plan is shown in place of the pitch. Not persisted. */
   planFull: boolean;
   setPlanFull: (full: boolean) => void;
-  /** What the command palette asked the plan bar to open. */
-  planAsk: 'date' | 'add' | 'more' | null;
+  /** What the command palette or the phone menu asked of the plan bar; 'board' adds the open board. */
+  planAsk: 'date' | 'add' | 'more' | 'board' | null;
   squadStripTeam: Team;
 
   // Club identity and reusable staff, available to every signed-in coach.

@@ -98,3 +98,16 @@ for (const [device, size] of [['phone', { width: 390, height: 844 }], ['tablet',
     });
   });
 }
+
+test.describe('phone menu', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  test('adds the open board to the plan', async ({ page }) => {
+    await useCloudUser(page, 'dev-e2e-konspekt-menu');
+    await openBoard(page, 'default');
+    await page.getByTestId('phone-menu').click();
+    await page.getByTestId('phone-menu-add-to-plan').click();
+    await expect(page.getByTestId('plan-name')).toBeVisible();
+    await page.getByTestId('coaching-popover').getByRole('button', { name: 'Zamknij' }).click();
+    await expect(page.getByTestId('plan-sheet').getByTestId('plan-row')).toHaveCount(1);
+  });
+});

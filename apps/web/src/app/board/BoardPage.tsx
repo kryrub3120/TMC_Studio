@@ -425,6 +425,18 @@ export function BoardPage(props: BoardPageProps) {
     <div className="board-page h-screen flex flex-col bg-bg overflow-hidden">
       {/* Top Bar */}
       <BoardTopBarSection
+        // Upright only: a phone lying down keeps the wider bar.
+        phone={phoneBar && state.breakpoint === 'sm' ? {
+          onOpenSquad: () => { onCloseProjectsDrawer(); setBottomStrip('squad'); },
+          onOpenFormations: () => { onCloseProjectsDrawer(); setBottomStrip('forms'); },
+          onOpenPlan: () => onOpenProjectsDrawer('session'),
+          // A phone lying down has no room for the plan.
+          onAddToPlan: props.coaching && state.boardDoc.projectType !== 'session' && window.innerHeight > 500 ? () => {
+            onCloseProjectsDrawer();
+            useUIStore.setState({ planAsk: 'board' });
+            setBottomStrip('session');
+          } : undefined,
+        } : undefined}
         rail={rail}
         tutorialMenu={tutorialMenu}
         projectName={state.boardDoc.projectType === 'session'
