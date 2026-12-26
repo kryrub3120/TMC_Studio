@@ -4,6 +4,7 @@ import { money, PaymentsPage, ServicesPage, useLoad, type Service } from "./Ops"
 import { OPS_COPY } from "./opsCopy";
 import { TeamPage } from "./Team";
 import { NewsletterPage } from "./Newsletter";
+import { SocialPage } from "./Social";
 import { ClubsPage, expiringClubs, GrantSection, type Club } from "./Clubs";
 import { CLUBS_COPY } from "./clubsCopy";
 import type { TeamRole } from "./roles";
@@ -11,7 +12,7 @@ import { OVERVIEW_COPY, type OverviewCopy } from "./overviewCopy";
 import type { Lang } from "./types";
 import "./overview.css";
 
-export const SECTIONS = ["dashboard", "users", "clubs", "payments", "newsletter", "drills", "team", "services"] as const;
+export const SECTIONS = ["dashboard", "users", "clubs", "payments", "social", "newsletter", "drills", "team", "services"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 /** The section survives a reload through the address (#users). */
@@ -552,6 +553,8 @@ export function Overview({
         <PaymentsPage lang={lang} session={session} />
       ) : section === "clubs" ? (
         <ClubsPage lang={lang} session={session} canChange={canChange} />
+      ) : section === "social" ? (
+        <SocialPage lang={lang} session={session} />
       ) : section === "newsletter" ? (
         <NewsletterPage lang={lang} session={session} canSend={role === "owner" || role === "newsletter"} />
       ) : section === "team" ? (
