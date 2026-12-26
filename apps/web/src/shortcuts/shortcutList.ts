@@ -30,6 +30,9 @@ export const SHORTCUT_GROUPS: { id: string; cards: string[][] }[] = [
     ['prev-step'], ['next-step'], ['add-step'], ['delete-step'], ['toggle-loop'],
     ['formation-1', 'formation-6'], ['formation-away-1', 'formation-away-6'], ['lineup-1', 'lineup-3'],
   ] },
+  { id: 'plan', cards: [
+    'plan-toggle', 'plan-date', 'plan-add', 'plan-more', 'plan-full', 'plan-order', 'plan-minutes', 'plan-remove',
+  ].map((id) => [id]) },
   { id: 'file', cards: [
     'undo', 'redo', 'save', 'export-png', 'export-all-steps', 'export-pdf', 'export-gif', 'clear-drawings',
     'clear-all-elements',

@@ -1,6 +1,6 @@
 /** What the coach sees on the board: a small button, and a strip of switches in the bottom bar's place. */
 
-import { useTranslation } from '@tmc/ui';
+import { CloseButton, useTranslation } from '@tmc/ui';
 import { useUIStore, type LayerType } from '../../store/useUIStore';
 import './squadStrip.css';
 
@@ -55,7 +55,7 @@ export function ViewStrip() {
         </div>
         <button type="button" className="strip-soft" data-testid="view-show-all" disabled={keys.every((key) => layers[key])}
           onClick={() => keys.forEach((key) => ui.setLayerVisibility(key, true))}>{t('viewStrip.showAll')}</button>
-        <button type="button" className="strip-icon" data-testid="view-close" aria-label={t('viewStrip.close')} onClick={close}>×</button>
+        <CloseButton data-testid="view-close" aria-label={t('viewStrip.close')} onClick={close} />
       </section>
     </div>
   );

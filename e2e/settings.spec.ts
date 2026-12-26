@@ -21,6 +21,9 @@ async function openShortcuts(page: Page) {
 }
 
 async function closeSettings(page: Page) {
+  // A sub-page has "← Konto" in the corner; X is on the first page only.
+  const back = page.getByTestId('settings-back');
+  if (await back.isVisible()) await back.click();
   await page.getByRole('button', { name: /Zamknij ustawienia|Close settings|Cerrar ajustes/i }).click();
 }
 

@@ -5,6 +5,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { useTranslation } from './i18n.js';
+import { CloseButton } from './CloseButton.js';
 import { useDialog } from './useDialog.js';
 
 type AuthMode = 'login' | 'register' | 'forgot' | 'link';
@@ -198,16 +199,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {mode === 'forgot' && t('auth.resetPassword')}
               {mode === 'link' && t('auth.signInLinkTitle')}
             </h2>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t('common.close')}
-              className="-mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-text"
-            >
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+            <CloseButton corner onClick={onClose} />
           </div>
           <p className="text-sm text-muted mt-1">
             {!emailOnly && t(premiumDrill ? 'contentImport.premiumSignIn' : 'auth.signInSubtitle')}

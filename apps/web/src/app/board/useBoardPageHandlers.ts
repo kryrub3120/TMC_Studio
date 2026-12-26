@@ -472,6 +472,13 @@ export function useBoardPageHandlers(input: BoardPageHandlersInput) {
       play,
       pause,
       toggleLoop,
+      openPlan: (part) => {
+        const ui = useUIStore.getState();
+        if (ui.focusMode) ui.toggleFocusMode();
+        ui.setBottomStrip('session');
+        if (part === 'full') ui.setPlanFull(true);
+        else if (part !== 'bar') useUIStore.setState({ planAsk: part });
+      },
       exportPNG: handleExportPNG,
       exportAllStepsPNG: handleExportAllSteps,
       exportGIF: handleExportGIF,
