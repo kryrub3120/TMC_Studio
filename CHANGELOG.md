@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Nowy układ konspektu i PDF ćwiczenia (2026-12-26)
+- Konspekt: jedna data, nazwy na osi czasu, dane w jednym rzędzie, wskazówki w punktach, sprzęt, organizacja i uwagi obok siebie; boisko wypełnia cały obrazek.
+- PDF ćwiczenia to pionowe A4 z prawdziwym tekstem i dużym boiskiem.
+- „Drukuj” na stronie ćwiczenia i konspektu drukuje ten sam PDF ze znakiem (na telefonie i iPadzie zapisuje plik).
+
 ### PDF-y ze znakiem TMC Studio (2026-12-26)
 - Znak TMC Studio z adresem (link do tmcstudio.app) jest na każdej stronie PDF tablicy, konspektu i ćwiczenia, w każdym planie.
 - PDF tablicy to zwykłe A4: jeden krok na stronę, z nazwą, numerem kroku i podpisem; widać bramki, plik jest dużo mniejszy.

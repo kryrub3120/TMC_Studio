@@ -1,8 +1,6 @@
 /**
  * E2E: exercise PDF with Polish text that does not fit on one page
- * (launch stage E2, P0). The PDF is a rendering of the page, so Polish
- * letters come from the browser fonts; this checks the long text is split
- * across pages instead of being cut off.
+ * (launch stage E2, P0). Long text must be carried over to more pages.
  */
 
 import { test, expect } from '@playwright/test';
@@ -10,7 +8,6 @@ import { readFile } from 'node:fs/promises';
 import { openBoard, useCloudUser } from './cloud-board';
 
 const POLISH = 'Zażółć gęślą jaźń — ćwiczenie łączące pressing, przejście i wykończenie. ';
-const POLISH_LENGTH = POLISH.length;
 
 test('a long exercise with Polish text exports to a multi-page PDF', async ({ page }, testInfo) => {
   test.setTimeout(120_000);
@@ -34,25 +31,6 @@ test('a long exercise with Polish text exports to a multi-page PDF', async ({ pa
   await page.getByLabel('Organizacja').fill(POLISH.repeat(25));
   await page.getByLabel('Kluczowe wskazówki').fill(POLISH.repeat(25));
 
-  // Capture the clone that is rendered into the PDF: html2canvas draws a
-  // textarea as one unwrapped line, so the clone must hold wrapped text blocks.
-  await page.evaluate(() => {
-    const seen: { textareas: number; longestText: number; placeholders: number }[] = [];
-    (window as unknown as { __pdfClones: typeof seen }).__pdfClones = seen;
-    new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        mutation.addedNodes.forEach((node) => {
-          if (!(node instanceof HTMLElement) || node.getAttribute('aria-hidden') !== 'true' || !node.dataset.pdfKind) return;
-          seen.push({
-            textareas: node.querySelectorAll('textarea').length,
-            longestText: Math.max(0, ...Array.from(node.querySelectorAll('[data-pdf-text]')).map((el) => el.textContent?.length ?? 0)),
-            placeholders: node.querySelectorAll('[placeholder]').length,
-          });
-        });
-      }
-    }).observe(document.body, { childList: true });
-  });
-
   const downloadPromise = page.waitForEvent('download', { timeout: 60_000 });
   await page.getByRole('button', { name: 'Pobierz PDF' }).click();
   const download = await downloadPromise;
@@ -64,8 +42,11 @@ test('a long exercise with Polish text exports to a multi-page PDF', async ({ pa
   const pages = pdf.match(/\/Type\s*\/Page(?!s)/g) ?? [];
   expect(pages.length).toBeGreaterThanOrEqual(2);
 
-  const clones = await page.evaluate(() => (window as unknown as { __pdfClones: unknown[] }).__pdfClones);
-  expect(clones).toEqual([
-    { textareas: 0, longestText: POLISH_LENGTH * 60, placeholders: 0 },
-  ]);
+  // The card of an exercise is real text in embedded fonts, with a link on every page.
+  expect(pdf).toContain('/Identity-H');
+  expect(pdf.match(/\/URI \(https:\/\/tmcstudio\.app\)/g)).toHaveLength(pages.length);
+
+  // "Print" opens the print window with the same PDF.
+  await page.getByRole('button', { name: 'Drukuj' }).click();
+  await expect(page.locator('iframe#tmc-print-frame')).toHaveAttribute('src', /^blob:/);
 });

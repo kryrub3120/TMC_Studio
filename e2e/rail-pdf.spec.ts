@@ -28,7 +28,7 @@ test('rail PDF export works from exercise and again from the plan', async ({ pag
   await page.getByTestId('coaching-more').click();
   await exercise.getByRole('button', { name: '+ Cel' }).click();
   await exercise.locator('textarea').first().fill('Pressing po stronie prawej');
-  await grab('exercise.pdf');
+  expect(await grab('exercise.pdf')).toContain('/Identity-H');
 
   await page.getByTestId('rail-add-plan').click();
   await expect(page.getByTestId('plan-item').first()).toBeVisible();

@@ -112,9 +112,11 @@ test.describe("Coaching library workflow", () => {
     await expect(page.getByRole("button", { name: "Drukuj" })).toBeVisible();
 
     await page.evaluate(() => {
-      window.print = () => {
-        document.documentElement.dataset.exercisePrintCalled = "true";
-      };
+      // "Print" prints the PDF from a hidden frame, not the page.
+      Object.defineProperty(HTMLIFrameElement.prototype, "contentWindow", {
+        configurable: true,
+        get: () => ({ focus() {}, print() { document.documentElement.dataset.exercisePrintCalled = "true"; } }),
+      });
     });
     await page.getByRole("button", { name: "Drukuj" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-exercise-print-called", "true");
@@ -183,9 +185,11 @@ test.describe("Coaching library workflow", () => {
     await page.waitForTimeout(2300);
 
     await page.evaluate(() => {
-      window.print = () => {
-        document.documentElement.dataset.printCalled = "true";
-      };
+      // "Print" prints the PDF from a hidden frame, not the page.
+      Object.defineProperty(HTMLIFrameElement.prototype, "contentWindow", {
+        configurable: true,
+        get: () => ({ focus() {}, print() { document.documentElement.dataset.printCalled = "true"; } }),
+      });
     });
     await page.getByRole("button", { name: "Drukuj" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-print-called", "true");
