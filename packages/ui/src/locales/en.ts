@@ -1495,6 +1495,8 @@ export const en = {
   },
   show: { closeUp: 'Zoom to action', wholePitch: 'Whole pitch', seek: 'Place in the animation', picture: 'Save image', pictureFailed: 'The image could not be saved. Try again.', flat: 'From above', tilted: 'In 2.5D', label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', saving: 'Saving {{percent}}%', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
   showSheet: { pitch: 'Pitch in the file', portrait: 'Portrait', landscape: 'Landscape', shapes: { wide: 'Landscape', square: 'Square', tall: 'Portrait' }, scope: { film: 'Whole film', step: 'This step ({{number}})', steps: 'All steps' }, saveStep: 'Save step {{number}}', saveSteps: 'Save all steps',
+    look: 'File look',
+    looks: { color: 'Color', print: 'For print', bw: 'Black & white' },
     title: 'What to save?', menu: 'Film (2D and 2.5D)', saveFilm: 'Save film', savePicture: 'Save picture',
     formats: { film25: '2.5D film', film2d: 'Top-down film', gif: 'GIF', image: 'Picture', pdf: 'PDF to print' }, plans: { pro: 'Pro plan', account: 'Free account', guest: 'No account' },
     save: { film25: 'Save 2.5D film', film2d: 'Save top-down film', gif: 'Save GIF', image: 'Save picture', pdf: 'Save PDF' }, nextAccount: 'Next: free account', nextPro: 'Next: Pro plan',
