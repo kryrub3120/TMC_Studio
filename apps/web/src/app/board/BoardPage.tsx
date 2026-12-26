@@ -463,6 +463,8 @@ export function BoardPage(props: BoardPageProps) {
           }
         }}
         onShare={QUICK_ANIMATION_ENABLED ? openShare : undefined}
+        onSaveImage={QUICK_ANIMATION_ENABLED ? () => { useUIStore.getState().pause(); usePlaybackStore.getState().setShowOpen(true, true); } : undefined}
+        onSaveFilm={QUICK_ANIMATION_ENABLED && state.boardDoc.steps.length > 1 ? () => { useUIStore.getState().pause(); usePlaybackStore.getState().setShowOpen(true, false, 'save'); } : undefined}
         onToggleFocus={state.toggleFocusMode}
         onOpenPalette={state.openCommandPalette}
         onOpenHelp={() => {

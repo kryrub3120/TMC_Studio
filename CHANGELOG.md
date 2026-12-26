@@ -5,13 +5,33 @@ All notable changes to TMC Studio will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## X i „← Nazwa” w prawym górnym rogu (2026-12-26)
+## [Unreleased]
+
+### X i „← Nazwa” w prawym górnym rogu (2026-12-26)
 
 - Pokaz, zapis i udostępnianie: „← Tablica” lub „← Pokaz” w rogu ekranu (48 px). Okno otwarte z tablicy wraca do tablicy.
 - Paski, panele i okienka mają ten sam X po prawej; konto ma „← Konto” na podstronach; Focus ma „Focus ×”.
 - Panele „Dodaj” i „Boisko” otwierają się z prawej.
 
-## [Unreleased]
+### Okno „Save image / PDF” (2026-12-26)
+- Aparat i pasek mają napis „Zapisz obraz / PDF” (węziej „Obraz / PDF”). „Export” zniknął; obok jest „Zapisz film”.
+- PDF jednego wybranego kroku albo wszystkich, domyślnie „Do druku”, z podglądem kartek. JPG i SVG są w tym samym oknie.
+- W „Udostępnij” link stoi na samej górze; ćwiczenie z biblioteki pokazuje tam powód braku linku.
+
+### Udostępnione linki w panelu konta (2026-12-26)
+- **Konto → Udostępnione linki** (i „Wszystkie Twoje linki” w Udostępnij): skopiuj, otwórz albo wyłącz każdy link, także z usuniętej lub niezapisanej tablicy.
+- Link nie ma terminu ważności. Wyłączenie pyta o potwierdzenie i jest ostateczne.
+- Testy bazy potwierdzają, że usunięcie projektu albo konta wyłącza link.
+
+### Drzwi do Rondopedii pytają (2026-12-26)
+- Przycisk z drzwiami (także „Wróć do Rondopedii” w menu telefonu) zadaje to samo pytanie co „wstecz”, zanim wyjdzie z tablicy.
+
+### Jeden zielony w edytorze (2026-12-26)
+- Przyciski i zaznaczenia w paskach boiska i w pokazie mają ten sam zielony co reszta edytora. Kolory napisów na boisku się nie zmieniają.
+
+### Telefon w pionie: druk i krótsze nazwy (2026-12-26)
+- Przy włączonym druku kafelek „Boisko” jest zaznaczony i ma ikonę drukarki.
+- Po hiszpańsku przycisk dodawania ruchu to „Mov.”, żeby kroki mieściły się na wąskim ekranie.
 
 ### Zasady kliknięć (2026-12-26)
 - Na komputerze jedno kliknięcie tylko zaznacza, także w Focusie. Panel z prawej otwiera wyłącznie jego uchwyt, więc boisko nie ucieka.

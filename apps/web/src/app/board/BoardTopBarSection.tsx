@@ -7,6 +7,7 @@ import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { ContentSiteReturnLink } from '../../components/ContentSiteReturnLink';
 import { TopBar, PhoneTopBar, useTranslation, type ExportFormat, type PhoneMenuItem } from '@tmc/ui';
 import { readContentSiteReturn } from '../../lib/contentSiteReturn';
+import { askOnExitClick } from '../../lib/askOnExitClick';
 import type { ArrowType, EquipmentType, EquipmentVariant, ZoneShape, Team, PitchBoardPreset } from '@tmc/core';
 
 export interface BoardTopBarSectionProps {
@@ -32,6 +33,8 @@ export interface BoardTopBarSectionProps {
   // Handlers
   onExport: (format: ExportFormat) => void;
   onShare?: () => void;
+  onSaveImage?: () => void;
+  onSaveFilm?: () => void;
   onToggleFocus: () => void;
   onOpenPalette: () => void;
   onOpenHelp: () => void;
@@ -106,7 +109,7 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
       { id: 'help', label: t('topbar.help'), onClick: onOpenHelp },
       ...(authIsAuthenticated ? [] : [{ id: 'sign-in', label: t('topbar.signIn'), onClick: onSignIn }]),
       { id: 'account', label: t('settingsPanel.title'), onClick: onOpenAccount },
-      ...(back ? [{ id: 'back', label: t('common.backToSite', { site: back.name }), href: back.href }] : []),
+      ...(back ? [{ id: 'back', label: t('common.backToSite', { site: back.name }), href: back.href, onClick: askOnExitClick }] : []),
     ];
     return (
       <PhoneTopBar
@@ -117,6 +120,7 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
         onRename={onRenameProject}
         onExport={onExport}
         onShare={props.onShare}
+        onSaveImage={props.onSaveImage}
       />
     );
   }
@@ -136,6 +140,8 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
       tutorialMenu={tutorialMenu}
       isOnline={isOnline}
       onExport={onExport}
+      onSaveImage={props.onSaveImage}
+      onSaveFilm={props.onSaveFilm}
       onShare={props.onShare}
       onToggleFocus={onToggleFocus}
       onOpenPalette={onOpenPalette}
