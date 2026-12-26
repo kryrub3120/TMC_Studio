@@ -1903,6 +1903,7 @@ export const pl: Dictionary = {
       transferSelect: 'Wybierz nowego właściciela…',
       transferConfirm: 'Przekaż',
       transferring: 'Przekazywanie…',
+      transferNote: 'Subskrypcja Team nie przechodzi razem z klubem. Jeśli klub korzysta z Twojego planu, członkowie stracą dostęp Team, dopóki nowy właściciel nie będzie miał własnego.',
       cancel: 'Anuluj',
       deleteClub: 'Usuń klub',
       deleteClubConfirm: 'Usunąć ten klub na zawsze? Tej operacji nie można odwrócić.',
