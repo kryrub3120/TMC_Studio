@@ -1231,7 +1231,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
       </div>
 
-      {viewSwitch && <div className="ml-auto shrink-0 px-2">{viewSwitch}</div>}
+      {viewSwitch && <div className="ml-auto shrink-0 px-1 xl:px-2">{viewSwitch}</div>}
 
       {/* Right: Actions */}
       <div className="ml-auto flex min-w-0 shrink-0 items-center gap-0.5 sm:gap-1 max-sm:h-12">
@@ -1271,8 +1271,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Help */}
         <button type="button" onClick={onOpenHelp} data-tour="help" data-testid="topbar-help"
           aria-label={t('topbar.help')} data-tip={t('topbar.help')}
-          className={`${action} hidden w-9 bg-surface2 text-text hover:text-accent xl:flex`}>
-          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          className={`${action} hidden !h-11 w-11 !rounded-full bg-surface2 text-text hover:text-accent md:flex`}>
+          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3q-1 .5-1 1.7M12 17h.01" />
           </svg>

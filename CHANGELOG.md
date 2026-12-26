@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Widoczne „?” (2026-12-26)
+- Przycisk pomocy to okrągłe „?” na górnym pasku od tabletu w pionie w górę (dotąd tylko na szerokim ekranie).
+
 ### Mały komunikat zamiast konfetti (2026-12-26)
 - Komunikaty są na dole nad paskiem, z ✓, i zostają 4 sekundy. Błąd zostaje, aż zamkniesz go X.
 - Pierwszy element na boisku nie wyrzuca już konfetti.
