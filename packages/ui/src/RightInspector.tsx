@@ -54,6 +54,8 @@ export interface RightInspectorProps {
   isOpen: boolean;
   onToggle: () => void;
   selectedCount: number;
+  /** The phone editor keeps the board clear until something is selected. */
+  phone?: boolean;
   selectedElement?: InspectorElement;
   onUpdateElement?: (updates: { number?: number; label?: string; showLabel?: boolean; fontSize?: number; textColor?: string; opacity?: number; isGoalkeeper?: boolean; showNumber?: boolean; arrowNumber?: number; color?: string; strokeWidth?: number; borderStyle?: 'solid' | 'dashed' | 'none'; borderColor?: string; borderWidth?: number; showCorners?: boolean; startHead?: 'arrow' | 'none' | 'bar' | 'dot'; endHead?: 'arrow' | 'none' | 'bar' | 'dot' }) => void;
   /** Save the selected arrow's current style as the user default. */
@@ -651,6 +653,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   isOpen,
   onToggle,
   selectedCount,
+  phone = false,
   selectedElement,
   onUpdateElement,
   onToggleSelectedLock,
@@ -812,10 +815,10 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
 
       {/* ── PHONE sm (<768px): FAB + BottomSheet ── */}
       <div className="md:hidden">
-        {!isOpen && (
+        {!isOpen && (!phone || selectedCount > 0) && (
           <button
             onClick={() => setIsSheetOpen(true)}
-            className="fixed bottom-20 right-4 z-30 w-10 h-10 rounded-full bg-accent shadow-lg flex items-center justify-center text-white hover:bg-accent-hover active:scale-95 transition-all duration-fast [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+            className={`fixed ${phone ? 'bottom-36' : 'bottom-20'} right-4 z-30 w-10 h-10 rounded-full bg-accent shadow-lg flex items-center justify-center text-white hover:bg-accent-hover active:scale-95 transition-all duration-fast [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11`}
             aria-label={t('inspector.openInspectorPanelAria')}
             title={t('inspector.inspectorTitle')}
           >

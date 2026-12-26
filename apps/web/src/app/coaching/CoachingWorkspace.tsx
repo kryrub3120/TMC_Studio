@@ -11,6 +11,7 @@ import { Avatar, ProjectPreview, useTranslation, type ProjectItem, useLayer, use
 import { ContentSiteReturnLink } from "../../components/ContentSiteReturnLink";
 import { boardPreviewImage } from "../../lib/exercisePreview";
 import { downloadSessionPdf } from "../../utils/sessionPdf";
+import { drawPageMark, MARK_HEIGHT, markImage } from "../../utils/pdfPage";
 
 type SaveStatus = "idle" | "saving" | "saved" | "unsaved" | "offline" | "error";
 
@@ -298,10 +299,13 @@ async function renderElementToCanvas(pdf: import("jspdf").jsPDF, element: HTMLEl
   });
 }
 
+/** Room under the content of a page for the mark. */
+const PDF_FOOTER = MARK_HEIGHT + 8;
+
 function addCanvasPagesToPdf(pdf: import("jspdf").jsPDF, canvas: HTMLCanvasElement) {
   const margin = 24;
   const pageWidth = pdf.internal.pageSize.getWidth() - margin * 2;
-  const pageHeight = pdf.internal.pageSize.getHeight() - margin * 2;
+  const pageHeight = pdf.internal.pageSize.getHeight() - margin * 2 - PDF_FOOTER;
   const pointsPerPixel = pageWidth / canvas.width;
   const pagePixelHeight = Math.max(1, Math.floor(pageHeight / pointsPerPixel));
 
@@ -333,7 +337,7 @@ function addCanvasPagesToPdf(pdf: import("jspdf").jsPDF, canvas: HTMLCanvasEleme
 
 function avoidPdfSectionSplits(root: HTMLElement, pdf: import("jspdf").jsPDF) {
   const pageWidth = pdf.internal.pageSize.getWidth() - 48;
-  const pageHeight = pdf.internal.pageSize.getHeight() - 48;
+  const pageHeight = pdf.internal.pageSize.getHeight() - 48 - PDF_FOOTER;
   const cssPageHeight = pageHeight * (root.scrollWidth / pageWidth);
 
   root.querySelectorAll<HTMLElement>("[data-pdf-keep]").forEach((section) => {
@@ -462,6 +466,11 @@ export async function downloadElementAsPdf(source: HTMLElement, filename: string
     await nextPaint();
     const canvas = await renderElementToCanvas(pdf, clone);
     addCanvasPagesToPdf(pdf, canvas);
+    const mark = markImage();
+    for (let page = 1; page <= pdf.getNumberOfPages(); page += 1) {
+      pdf.setPage(page);
+      drawPageMark(pdf, mark, 24, pdf.internal.pageSize.getHeight() - 24 - MARK_HEIGHT);
+    }
     pdf.save(`${filename}.pdf`);
   } finally {
     clone.remove();

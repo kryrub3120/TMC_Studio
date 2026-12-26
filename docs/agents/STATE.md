@@ -1,16 +1,9 @@
-# Stan projektu — dla koordynatora
+# Fakty o projekcie — produkty, usługi, stałe decyzje
 
-_Stan na 2026-12-25 21:00 (UTC+0). `main` = 314bed3 (#371), TMC Studio 0.23.0 + poprawki po testach (Unreleased). Aktualizuj przy każdym kamieniu._
+**Bieżący stan (kto koordynuje, co w toku, co czeka) jest tylko w [`../HANDOFF.md`](../HANDOFF.md).**
+Ten plik zmieniaj, gdy zmienia się coś trwałego: usługa, domena, gotowy produkt. _Ostatnio: 2026-12-25._
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
-
-## Koordynacja i edytor (25.12)
-
-Od 23.12 koordynację prowadzi Claude (decyzja Krystiana). Nowy edytor wyszedł jako 0.23.0; uwagi z testów
-poprawiły #367–#371. Aktualny stan, otwarte PR-y i tematy na później: `docs/HANDOFF.md` §2–4.
-
-Decyzja Krystiana (23.12): PDF z paneli „Ćwiczenie” i „Konspekt” zostaje bez wymogu Pro, a konto Free ma
-najwyżej 3 konspekty z paska, jak w bibliotece. Główną wartością Pro mają być animacje.
 
 ## 1. Produkty i gdzie działają
 
@@ -78,7 +71,7 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 - C8-4 (wydanie stron): brak tagów i plików CHANGELOG per witryna opisanych w `docs/VERSIONING.md`;
   `docs/INDEX.md` uzupełniony tylko częściowo względem raportu DS-14 (gałąź `agent/deepseek/issue-211`).
 
-Kolejka: `/TASKS.md`.
+Zaległości: `/TASKS.md`.
 
 ## 5. Agenci (stan 23.12)
 
@@ -86,7 +79,7 @@ Kolejka: `/TASKS.md`.
 - **DeepSeek**: OpenRouter `deepseek/deepseek-v4.1-flash-1214`, GitHub Actions `deepseek-agent.yml` (klucz OpenRouter w sekretach, limit kredytu na kluczu).
   Proste i średnie, dokładnie opisane zadania (plik, linie, teksty, test); testy po nim przeglądać. W #203 odrzucono zmianę routera spoza zakresu. W #207 odrzucono kopię licznika i sprawdzono istniejący komponent. Przy zlecaniu testów podawaj ścieżkę, rzeczywistą sygnaturę i przykład wywołania. Sprawdzaj diff oraz wyniki testów niezależnie od statusu zadania.
 - **Gemini**: wstrzymany od 10.12 (brak limitów).
-- **Koordynacja**: od 21.12 21:00 Claude; od 23.12 całość, z edytorem, prowadzi Claude. Kolejka w TASKS.md.
+- **Koordynacja**: kto teraz prowadzi, mówi `../HANDOFF.md` §3.
 - Krystian 20.12: DeepSeek Flash 1214 jest dobry — zlecać mu jak najwięcej dobrze opisanych zadań (issue + `agent:deepseek`).
 
 ## 6. Decyzje, które warto znać (pełny Dziennik decyzji: Google Doc „00 Integracja” na Dysku)

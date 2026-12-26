@@ -5,16 +5,14 @@ Wspólne zasady dla wszystkich agentów i integracji z Rondo i Autami: `AGENTS.m
 (wartości produktu §0, flow §4). Decyzje o edytorze: `docs/EDITOR_RULES.md`. Błędy do niepowtarzania:
 `docs/agents/LESSONS.md`.
 
-Na hasło **„przejmuj koordynację”** zacznij od `docs/HANDOFF.md`. Po większym kroku dopisz w opisie swojego PR
-„Stan i następny krok” (2–4 zdania).
+**Przed każdą pracą przeczytaj [`docs/HANDOFF.md`](docs/HANDOFF.md) i otwarte PR-y.** To jedyne miejsce z bieżącym
+stanem; Krystian pracuje na zmianę na dwóch kontach Claude i w Codexie. Zasady przekazywania: jego §2.
+Na hasło **„przejmij koordynację”** przejmujesz prowadzenie projektu (rola: `docs/agents/COORDINATOR.md`).
 
-## Bieżący cel: start sprzedaży (stan 2026-12-20)
+## Cel: start sprzedaży
 
-- Koordynacja projektu (rola, zasady Krystiana, pułapki, lista „tylko Krystian”): `docs/agents/COORDINATOR.md`.
-  Stan: `docs/agents/STATE.md`. Bieżąca kolejka: `TASKS.md`. Plan etapów C0–C10: `docs/content-sites/TASKS.md`.
-  Prompt „przejmij koordynację” dla innego modelu: `docs/agents/HANDOFF_PROMPT.md`.
-- Kod stron i TMC Studio gotowy (v1.0.0, sprzedaż Stripe LIVE włączona). Blokuje: treść (ćwiczenia rysuje Krystian,
-  import robi koordynator), zakup LIVE + zwrot, prawnik, księgowa, Supabase Pro.
+- Stałe fakty o produktach i usługach: `docs/agents/STATE.md`. Zaległości: `TASKS.md`. Etapy C0–C10:
+  `docs/content-sites/TASKS.md`.
 - Komunikacja z Krystianem po polsku i krótko; przy każdym zadaniu podaj, kto je robi.
 - Lokalnie: Playwright 1.61 nie importuje lokalnych modułów specs na Node 22.15.0 — E2E uruchamiaj na Node 20
   albo nowszym 22.x. Projekt dev Supabase jest wstrzymany.

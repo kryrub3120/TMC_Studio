@@ -7,7 +7,7 @@
 import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ProjectLibraryStrip, useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal, useLayer } from '@tmc/ui';
+import { ProjectLibraryStrip, isDialogOpen, setEscapeGuard, useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal, useLayer } from '@tmc/ui';
 import { DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS } from '@tmc/core';
 import type { BoardElement, PitchBoardPreset, Team } from '@tmc/core';
 import { type ProjectFolder } from '../lib/supabase';
@@ -20,6 +20,7 @@ import {
   savePendingContentImport,
   type ContentImportRequest,
   contentImportSource,
+  importShared,
 } from '../lib/contentImport';
 import { readContentSiteReturn } from '../lib/contentSiteReturn';
 import { takeImportForSession, type ProjectImport } from '../lib/projectImport';
@@ -36,7 +37,7 @@ import { createOrganization as createOrganizationApi } from '../lib/organization
 import { BoardPage } from './board/BoardPage';
 import { ExerciseWorkspace, SessionWorkspace } from './coaching/CoachingWorkspace';
 import { ModalOrchestrator } from './orchestrators/ModalOrchestrator';
-import { ExitPrompt } from './ExitPrompt';
+import { LeavePrompt } from '../components/LeavePrompt';
 import { getFormationIds } from '@tmc/presets';
 
 const PENDING_UPGRADE_KEY = 'tmc-pending-upgrade';
@@ -476,6 +477,21 @@ export function AppShell() {
       setAuthModalOpen(true);
       return;
     }
+    if (request.kind === 'shared') {
+      showToast(t('sharedPage.opening'));
+      void (async () => {
+        try {
+          if (authIsAuthenticated) await useBoardStore.getState().fetchCloudProjects();
+          const result = await importShared(request);
+          if (result.status === 'ok') setPendingContentSeed({ request, seed: result.seed });
+          else showToast(t('sharedPage.goneTitle'));
+        } catch (error) {
+          logger.error('[sharedImport] failed', error);
+          showToast(t('contentImport.failed'));
+        }
+      })();
+      return;
+    }
     const client = contentClient();
     if (!client) {
       showToast(t('contentImport.failed'));
@@ -704,6 +720,14 @@ export function AppShell() {
 
   useLayer(showLibraryStrip, () => setProjectsDrawerOpen(false));
 
+  // Escape first drops a selection or a drawing tool on the pitch, then closes windows.
+  useEffect(() => {
+    setEscapeGuard(() => isDialogOpen()
+      || Boolean(window.document.querySelector('[data-menu-backdrop], .player-wheel'))
+      || (Boolean(window.document.querySelector('.board-page'))
+        && (useBoardStore.getState().selectedIds.length > 0 || useUIStore.getState().activeTool !== null)));
+  }, []);
+
   // Escape closes the strip once nothing else wants the key: a selection, a menu,
   // a dialog or a text field come first.
   useEffect(() => {
@@ -858,7 +882,7 @@ export function AppShell() {
       )}
 
       {/* Global Modals */}
-      <ExitPrompt />
+      <LeavePrompt />
       <ModalOrchestrator
         // Auth Modal
         authModalOpen={authModalOpen}

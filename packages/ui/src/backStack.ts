@@ -23,6 +23,8 @@ const layers: Layer[] = [];
 let exitPrompt: (() => void) | null = null;
 /** True when the extra entry under the board exists, so the next back asks first. */
 let armed = false;
+/** False in a tab opened straight on the board: there is no page to go back to. */
+let pageBehind = false;
 /** True while our own history.go() is on its way. */
 let travelling: ReturnType<typeof setTimeout> | null = null;
 /** Our entries that still exist in front of the current one. */
@@ -96,8 +98,8 @@ function onPopState() {
 function onGesture(event: Event) {
   if (event instanceof KeyboardEvent && event.key === 'Escape') return;
   if (exitPrompt && !armed && !promptOpen) armed = true;
-  // At once, so a back right after this click is already caught.
-  sync();
+  // The handler of this very event may open a layer: count after it.
+  setTimeout(sync, 0);
 }
 
 let promptOpen = false;
@@ -162,14 +164,24 @@ export function setEscapeGuard(blocked: () => boolean) {
 export function setExitPrompt(ask: (() => void) | null) {
   start();
   exitPrompt = ask;
+  if (ask) pageBehind = window.history.length > 1;
   if (!ask) {
     armed = false;
     schedule();
   }
 }
 
+/** Closing the question means "stay": the next back asks again. */
 export function setExitPromptOpen(open: boolean) {
   promptOpen = open;
+  if (open || !exitPrompt) return;
+  armed = true;
+  schedule();
+}
+
+/** Whether "leave" can go back, or has to open another page. */
+export function hasPageBehind() {
+  return pageBehind;
 }
 
 /** Tests only. */
@@ -177,6 +189,7 @@ export function resetBackStack() {
   layers.length = 0;
   exitPrompt = null;
   armed = false;
+  pageBehind = false;
   promptOpen = false;
   ahead = 0;
   seen = 0;

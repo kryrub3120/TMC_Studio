@@ -1,0 +1,36 @@
+/* The two rows at the bottom of a phone. The colours follow the theme. */
+.phone-bar { display: flex; flex-direction: column; gap: 4px; padding: 6px 6px max(4px, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); }
+.phone-bar button { touch-action: manipulation; }
+.phone-bar button:disabled { opacity: .4; }
+.phone-moves-row { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; padding-bottom: 3px; }
+.phone-play, .phone-steps button, .phone-moves button { display: flex; flex: none; align-items: center; justify-content: center; gap: 4px; min-width: 44px; height: 44px; border-radius: 14px; font-size: 14px; font-weight: 700; }
+.phone-play { background: #75efd0; color: #092d28; }
+.phone-steps { display: flex; flex: 1; align-items: center; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.phone-steps button { background: var(--color-surface2); }
+.phone-steps button[aria-current=step] { padding: 0 10px; background: var(--color-text); color: var(--color-bg); }
+.phone-hint { min-width: 0; font-size: 11px; line-height: 13px; color: var(--color-muted); }
+.phone-moves { display: flex; flex: none; border-radius: 14px; background: #75efd026; }
+.phone-moves button { min-width: 40px; padding: 0 10px; white-space: nowrap; }
+.phone-moves button + button { border-left: 1px solid var(--color-border); border-radius: 0 14px 14px 0; }
+.phone-moves button:only-child { background: #75efd0; color: #092d28; border-radius: 14px; }
+.phone-moves b { font-size: 20px; line-height: 1; font-weight: 600; }
+.phone-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; }
+.phone-progress span { display: block; width: 100%; height: 100%; transform-origin: left; transform: scaleX(0); background: #75efd0; }
+.phone-tools, .phone-scroll { display: flex; align-items: stretch; min-width: 0; }
+.phone-scroll { flex: 1; overflow-x: auto; scrollbar-width: none; }
+.phone-scroll .phone-tool { flex: none; min-width: 64px; }
+.phone-tool { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 48px; border-radius: 12px; font-size: 11px; line-height: 13px; font-weight: 600; }
+.phone-tool span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone-tool[aria-pressed=true] { background: #75efd033; }
+.phone-home svg { color: #ef4444; }
+.phone-away svg { color: #3b82f6; }
+.phone-danger { color: #f43f5e; }
+.phone-warn { color: #f59e0b; }
+.phone-time button { min-height: 28px !important; padding-block: 0 !important; }
+.phone-close { display: flex; flex: none; align-items: center; justify-content: center; align-self: center; width: 44px; height: 44px; border-radius: 99px; border: 1px solid var(--color-border); background: var(--color-surface2); }
+/* A phone lying down has no height for two rows. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .phone-bar { flex-direction: row; align-items: center; }
+  .phone-moves-row { flex: 1 1 45%; }
+  .phone-tools { flex: 1 1 55%; }
+}
