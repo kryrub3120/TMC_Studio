@@ -21,7 +21,8 @@ test('stops at a step and saves every step as a numbered file', async ({ page })
   await expect(page.getByTestId('show-step-1')).toHaveAttribute('aria-pressed', 'true');
 
   await page.getByTestId('show-save').click();
-  await expect(page.getByTestId('show-format-image')).toHaveCount(0);
+  // Every kind of file stays on the list, whatever steps are chosen.
+  await expect(page.locator('[data-testid^="show-format-"]')).toHaveCount(6);
   await page.getByTestId('show-scope-steps').click();
   await page.getByTestId('show-format-image').click();
 

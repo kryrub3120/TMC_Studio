@@ -103,7 +103,7 @@ test('sign in → new project → edit → reload → export PNG → delete', as
   // Export PNG.
   await page.locator('[data-tour="export"]').click();
   const download = page.waitForEvent('download', { timeout: 30_000 });
-  await page.locator('[data-tour="export-menu"] button').filter({ hasText: 'PNG' }).first().click();
+  await page.getByTestId('show-do-save').click();
   expect((await download).suggestedFilename()).toMatch(/\.png$/);
   await page.keyboard.press('Escape');
 });

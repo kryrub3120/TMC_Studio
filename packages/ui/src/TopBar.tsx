@@ -32,6 +32,10 @@ export interface TopBarProps {
   isOnline?: boolean;
   /** Export with format selection — replaces single onExport */
   onExport?: (format: ExportFormat) => void;
+  /** Opens the save window on this step; with it there is no export menu. */
+  onSaveImage?: () => void;
+  /** The same window on the whole film; missing for a single step. */
+  onSaveFilm?: () => void;
   /** Posting the animation; on a phone the button is in the bottom bar. */
   onShare?: () => void;
   onToggleFocus: () => void;
@@ -1065,6 +1069,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   tutorialMenu = null,
   isOnline = true,
   onExport,
+  onSaveImage,
+  onSaveFilm,
   onShare,
   onToggleFocus,
   onOpenPalette,
@@ -1248,7 +1254,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           className={`${action} hidden border border-border px-2.5 text-text hover:border-accent md:flex [@media(pointer:coarse)]:hidden`}
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></svg>
-          <span className="hidden min-[1360px]:inline">{t('topbar.search')}</span>
+          <span className={onSaveImage ? 'hidden min-[1800px]:inline' : 'hidden min-[1360px]:inline'}>{t('topbar.search')}</span>
         </button>
 
         {!rail && <>
@@ -1259,8 +1265,28 @@ export const TopBar: React.FC<TopBarProps> = ({
         <div className="hidden md:block"><PitchMenu onSelectBoard={onSelectBoard} activeBoardId={activeBoardId} tutorialMenu={tutorialMenu} /></div>
 
         </>}
-        {/* Export dropdown */}
-        <ExportMenu onExport={onExport} plan={plan} tutorialMenu={tutorialMenu} />
+        {/* One window saves every file. Words get shorter with the window, down to one "Save". */}
+        {onSaveImage ? (
+          <>
+            <button type="button" data-testid="topbar-save-image" data-tour="export" onClick={onSaveImage}
+              aria-label={t('topSave.full')} data-tip={t('topSave.full')} data-tip-keys="export-png export-all-steps export-pdf export-gif"
+              className={`${action} flex bg-surface2 px-2.5 text-text hover:text-accent lg:px-3`}>
+              <ExportIcon className="h-4 w-4" />
+              <span className="min-[1440px]:hidden">{t('topSave.save')}</span>
+              <span className="hidden min-[1440px]:inline min-[1800px]:hidden">{t('topSave.short')}</span>
+              <span className="hidden min-[1800px]:inline">{t('topSave.full')}</span>
+            </button>
+            {onSaveFilm && (
+              <button type="button" data-testid="topbar-save-film" onClick={onSaveFilm} aria-label={t('topSave.film')} data-tip={t('topSave.film')}
+                className={`${action} hidden bg-surface2 px-3 text-text hover:text-accent min-[1440px]:flex`}>
+                <span className="min-[1800px]:hidden">{t('topSave.filmShort')}</span>
+                <span className="hidden min-[1800px]:inline">{t('topSave.film')}</span>
+              </button>
+            )}
+          </>
+        ) : (
+          <ExportMenu onExport={onExport} plan={plan} tutorialMenu={tutorialMenu} />
+        )}
 
         {onShare && (
           <button type="button" data-testid="topbar-share" onClick={onShare} title={t('sharePost.button')} aria-label={t('sharePost.button')}
