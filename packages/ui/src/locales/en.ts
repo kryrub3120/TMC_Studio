@@ -278,6 +278,24 @@ export const en = {
     }
 },
   changelog: { title: 'What’s new', description: 'A clear history of how we improve TMC Studio together with the coaching community.', current: 'Current product version: {{version}}', latest: 'Latest', sections: { new: 'New', improved: 'Improved', fixed: 'Fixed' }, releases: {
+    v024: {
+      title: 'Links, session plan and phone',
+      summary: 'Send an animation to your players as a link. The session plan and file saving are rebuilt, and upright phones have a new layout.',
+      link: 'A link to your animation for players. Your links are listed in the account panel and you can switch off any of them.',
+      plan: 'New session plan: lists under the pitch, a calendar and the whole plan in one view.',
+      save: '“Save image / PDF” in one window: a PDF of one step or all of them, with a page preview.',
+      labels: 'Labels your way: colour, background and size, for all of them or just one.',
+      look: 'Files in colour, print or black and white, with an upright or flat pitch.',
+      outfit: '“Save as my kit”: your own kit is ready on every board.',
+      phone: 'Upright phone: tools in two rows under the pitch, everything else in the top menu.',
+      shape: 'Video, GIF and pictures take the shape of the pitch you see, with a larger TMC Studio mark.',
+      back: 'Back and Esc close windows and bars one at a time, and X is always in the top right.',
+      view25: 'In 2.5D player names sit above the players, and the show has step numbers.',
+      pdf: 'Drill and session PDFs are clear A4 pages with a large pitch.',
+      keys: 'Option shortcuts work on Mac, and V switches Vision on.',
+      overlap: 'New labels and bubbles no longer land on top of each other.',
+      printBack: 'Files made from print view have a white background, not green.',
+    },
     v023: {
       title: 'A new editor',
       summary: 'The pitch is in the middle and everything you need is under it: one bar, squad, session plan and projects.',

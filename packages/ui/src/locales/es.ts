@@ -280,6 +280,24 @@ export const es: Dictionary = {
     }
 },
   changelog: { title: 'Novedades', description: 'Una historia clara de cómo mejoramos TMC Studio junto con la comunidad de entrenadores.', current: 'Versión actual del producto: {{version}}', latest: 'Última', sections: { new: 'Novedades', improved: 'Mejoras', fixed: 'Corregido' }, releases: {
+    v024: {
+      title: 'Enlaces, plan de sesión y móvil',
+      summary: 'Envía una animación a tus jugadores con un enlace. El plan de sesión y el guardado de archivos se han rehecho, y el móvil en vertical tiene un diseño nuevo.',
+      link: 'Un enlace a tu animación para los jugadores. Tus enlaces están en el panel de la cuenta y puedes desactivar cualquiera.',
+      plan: 'Nuevo plan de sesión: listas bajo el campo, calendario y todo el plan en una vista.',
+      save: '«Guardar imagen / PDF» en una sola ventana: PDF de un paso o de todos, con vista previa de las páginas.',
+      labels: 'Rótulos a tu manera: color, fondo y tamaño, para todos o solo para uno.',
+      look: 'Archivos en color, para imprimir o en blanco y negro, con el campo en vertical u horizontal.',
+      outfit: '«Guardar como mi equipación»: la tienes a mano en cada pizarra.',
+      phone: 'Móvil en vertical: herramientas en dos filas bajo el campo y lo demás en el menú superior.',
+      shape: 'Vídeo, GIF e imagen toman la forma del campo que ves, con la marca TMC Studio más grande.',
+      back: 'Atrás y Esc cierran ventanas y barras de una en una, y la X está siempre arriba a la derecha.',
+      view25: 'En 2,5D los nombres van por encima de los jugadores y la presentación numera los pasos.',
+      pdf: 'Los PDF de ejercicio y sesión son páginas A4 claras con un campo grande.',
+      keys: 'Los atajos con Option funcionan en Mac y V activa la Visión.',
+      overlap: 'Los rótulos y globos nuevos ya no se colocan uno encima de otro.',
+      printBack: 'Los archivos creados en vista de impresión tienen fondo blanco, no verde.',
+    },
     v023: {
       title: 'Un editor nuevo',
       summary: 'El campo está en el centro y todo lo que necesitas debajo: una barra, plantilla, sesión y proyectos.',
