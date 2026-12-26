@@ -1,6 +1,6 @@
 # Zapis obrazu i PDF, link w Udostępnij: wdrożenie (Sonnet)
 Makieta: `index.html` (otwórz w przeglądarce; wzór wyglądu, nie kod do wklejenia). Odwołania do innych `wdrozenie.md`: pliki projektu, w repo są ich makiety w `docs/handoff/makiety/`.
-Status: czeka na akceptację Krystiana. Kod aplikacji bez zmian. Sprawdzone 26.12.2026 na tmcstudio.app i main 8525cb1.
+Status: ZAAKCEPTOWANE przez Krystiana 26.12.2026, 14:30 („Wdrażaj, bez osobnego Drukuj”). Kod aplikacji bez zmian. Sprawdzone 26.12.2026 na tmcstudio.app i main 8525cb1.
 Życzenie Krystiana (26.12): napis przy aparacie „Save image / PDF”, PDF także dla wybranego kroku, widoczny link w Share.
 
 ## Przyczyny dziś
@@ -24,7 +24,7 @@ Status: czeka na akceptację Krystiana. Kod aplikacji bez zmian. Sprawdzone 26.1
 - iPad 1180: do przełącznika 2D jest 783 px, pełny ma 675 / 716 / 776. iPad 820: krótki 479 / 495 / 533, miejsca 588 / 575 / 551.
 - Zwykły widok: przycisk i „Save film” zastępują „Export”. Od 1800 px pełne napisy, 1440 do 1799 „Image / PDF” i „Film”, Szukaj jako ikona; 1024 do 1439 jeden „Save”. Gość ma szerszy pasek („Sign In”): przy 1440 schować napis „Focus”. Pomiary robione jako gość, szerokość po zalogowaniu jest wyliczona, sprawdzić.
 - To zmienia próg z `film-orientacja/wdrozenie.md` („Od 1280 px” dwa przyciski).
-- Osobny „Drukuj” z tamtego opisu: czeka na decyzję Krystiana (propozycja: bez niego, bo PDF jest w tym przycisku i trzeci napis nie mieści się przy 1440). Skrót ⇧⌘P zostaje.
+- Osobnego przycisku „Drukuj” z tamtego opisu nie robić (decyzja Krystiana, 26.12). PDF jest w tym przycisku i pod skrótem ⇧⌘P.
 
 ## Okno „What to save?”
 - Kolejność: plik, kroki, widok (tylko obraz), wygląd, boisko w pliku. Rodzaj pliku nigdy nie znika.
