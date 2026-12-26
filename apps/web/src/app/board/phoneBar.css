@@ -27,10 +27,13 @@
 .phone-danger { color: #f43f5e; }
 .phone-warn { color: #f59e0b; }
 .phone-time button { min-height: 28px !important; padding-block: 0 !important; }
-.phone-close { display: flex; flex: none; align-items: center; justify-content: center; align-self: center; width: 44px; height: 44px; border-radius: 99px; border: 1px solid var(--color-border); background: var(--color-surface2); }
+.phone-close { align-self: center; }
 /* A phone lying down has no height for two rows. */
 @media (orientation: landscape) and (max-height: 500px) {
   .phone-bar { flex-direction: row; align-items: center; }
   .phone-moves-row { flex: 1 1 45%; }
   .phone-tools { flex: 1 1 55%; }
 }
+.phone-loupe { position: absolute; z-index: 7; width: 60px; height: 60px; margin: -30px 0 0 -30px; border: 3px solid #fff; border-radius: 999px; box-shadow: 0 0 0 2px #0b142599; pointer-events: none; }
+.phone-loupe b { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); min-width: 30px; padding: 2px 8px; border-radius: 99px; background: #0b1425; color: #fff; font-size: 16px; line-height: 22px; text-align: center; }
+.phone-loupe[data-below] b { bottom: auto; top: calc(100% + 8px); }

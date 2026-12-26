@@ -828,11 +828,13 @@ const ProStarIcon: React.FC<{ className?: string }> = ({ className }) => (
 );
 
 /** ExportMenu - dropdown with all export format options */
-const ExportMenu: React.FC<{
+export const ExportMenu: React.FC<{
   onExport?: (format: ExportFormat) => void;
   plan?: PlanType;
   tutorialMenu?: string | null;
-}> = ({ onExport, plan = 'free', tutorialMenu }) => {
+  /** Its own button in place of the one of the wide bar (the phone). */
+  trigger?: (open: boolean, toggle: () => void) => React.ReactNode;
+}> = ({ onExport, plan = 'free', tutorialMenu, trigger }) => {
   const [isOpen, setIsOpen] = React.useState(false);
   React.useEffect(() => { setIsOpen(tutorialMenu === 'export'); }, [tutorialMenu]);
   const { t } = useTranslation();
@@ -861,7 +863,7 @@ const ExportMenu: React.FC<{
 
   return (
     <div className="relative">
-      <ToolMenuButton
+      {trigger ? trigger(isOpen, () => setIsOpen(!isOpen)) : <ToolMenuButton
         labelled
         dataTour="export"
         title={t('topbar.exportBoard')}
@@ -870,11 +872,11 @@ const ExportMenu: React.FC<{
         label={t('topbar.export')}
         isOpen={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-      />
+      />}
       {isOpen && (
         <>
           <MenuBackdrop onClose={() => setIsOpen(false)} interactive={!isTutorialOpen} />
-          <ToolMenuPanel widthClass="w-[280px]" dataTour="export-menu">
+          <ToolMenuPanel widthClass={trigger ? 'w-[280px] max-sm:!top-14' : 'w-[280px]'} dataTour="export-menu">
             <div className="grid grid-cols-1 gap-1.5">
               {EXPPORT_ITEMS.map((item) => {
                 const isLocked = item.pro && !isPro;
