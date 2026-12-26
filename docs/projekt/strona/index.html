@@ -134,7 +134,7 @@ dialog .cb{position:absolute;right:10px;top:4px}
 <ul class="u k" id="kz"></ul><h3 style="margin-top:36px">Co działa dziś inaczej</h3>
 <table class="stack"><thead><tr><th>Miejsce</th><th>Dziś</th><th>Ma być</th><th>Przeszkadza</th><th>Kto naprawia</th></tr></thead><tbody id="km"></tbody></table></section>
 <section id="uwagi"><h2>Uwagi</h2><p>Napisz uwagę w czacie projektu, wystarczy nazwa ekranu i jedno zdanie. Następna dostanie numer <b id="nn"></b>.</p><ul class="u" id="u"></ul></section>
-<section id="decyzje"><h2>Do Twojej decyzji</h2><p>Bez odpowiedzi nic się tu nie zmienia. Wystarczy napisać na przykład „1 tak, 2 tak”.</p><div class="dec" id="d"></div></section>
+<section id="decyzje"><h2>Do Twojej decyzji</h2><div class="dec" id="d"></div><h3 style="margin-top:36px">Przyjęte przez koordynatora, łatwo zmienić</h3><p>To nie jest Twoja odpowiedź. Jeśli coś ma być inaczej, napisz numer i jedno zdanie.</p><div class="dec" id="d2"></div></section>
 <section id="sprzecznosci"><h2>Gdzie ustalenia się różniły</h2><p>Obowiązuje nowsze ustalenie. Tabela jest po to, żeby nikt nie wrócił do starszego.</p>
 <table class="stack"><thead><tr><th>Temat</th><th>Wcześniej</th><th>Obowiązuje</th></tr></thead><tbody id="t"></tbody></table></section>
 <section id="jak"><h2>Jak ten projekt żyje</h2><ol><li>Uwaga trafia na listę wyżej i dostaje numer.</li><li>Zmiana jest rysowana najpierw tutaj, ze stanem „propozycja”.</li><li>Po Twoim „ok” stan zmienia się na „w robocie” i pojawia się link do PR.</li><li>Po scaleniu i sprawdzeniu żywej strony makieta ustępuje miejsca zrzutowi, a stan zmienia się na „na stronie”.</li></ol></section>
@@ -165,7 +165,8 @@ document.querySelectorAll('.g').forEach(g=>g.hidden=!g.querySelector('article:no
 $('nav').onclick=ev=>{const h=ev.target.hash?.slice(1);if(h&&$(h)?.hidden)$('f').firstChild.click()}
 $('u').innerHTML=P.uwagi.map(u=>`<li><span class="n">${u.nr}</span><div><b>${u.tekst}</b><p class="s">${u.co} <a href="#e-${u.gdzie}" data-e>${name[u.gdzie]}</a></p></div><span class="st ${u.stan==='decyzja'?'decyzja':u.stan==='na stronie'?'strona':'robota'}">${u.stan==='decyzja'?'czeka na decyzję':u.stan}</span></li>`).join('')
 $('u').onclick=ev=>{if(ev.target.closest('[data-e]'))$('f').firstChild.click()}
-$('d').innerHTML=P.decyzje.map(d=>`<div><h3>${d.nr}. ${d.pytanie}</h3>${(d.kolory||[]).map(c=>`<span style="background:${c}"></span>`).join('')}<p>${d.dlaczego}</p><p>Polecam: ${d.polecam}</p></div>`).join('')
+const dec=(i,a)=>$(i).innerHTML=a.map(d=>`<div><h3>${d.nr}. ${d.pytanie}</h3>${(d.kolory||[]).map(c=>`<span style="background:${c}"></span>`).join('')}<p>${d.dlaczego}</p><p>${d.przyjal?'Przyjęte':'Polecam'}: ${d.polecam}</p></div>`).join('')
+dec('d',P.decyzje.filter(d=>!d.przyjal));dec('d2',P.decyzje.filter(d=>d.przyjal))
 $('t').innerHTML=P.sprzecznosci.map(([a,b,c])=>`<tr><td>${a}</td><td data-l="Wcześniej">${b}</td><td data-l="Obowiązuje">${c}</td></tr>`).join('')
 $('kl').href='https://claude.ai/artifact/'+K.strona
 $('kz').innerHTML=K.zasady.map(([z,s],i)=>`<li><span class="n">${i+1}</span><div>${z}</div><span class="st ${s}">${s==='propozycja'?'czeka na Twoje ok':s==='robota'?'przyjęte, w robocie':'na stronie'}</span></li>`).join('')

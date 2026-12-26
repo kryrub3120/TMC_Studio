@@ -17,14 +17,14 @@ tutaj, dopiero potem do kodu.
 | Temat | Zasada |
 | --- | --- |
 | Boisko | Najważniejsze, zawsze całe widoczne. Lewe menu, górny pasek i dół mają stałe miejsca. |
-| Kolory edytora | Ciemny: tło `#0B1220`, paski `#111B2E`, akcent `#2EE6A6`. Jasny: `#F6F8FC`, `#FFFFFF`, `#12CFA0`. Akcent = główna czynność. |
+| Kolory edytora | Ciemny: tło `#0B1220`, paski `#111B2E`, akcent `#2EE6A6`. Jasny: `#F6F8FC`, `#FFFFFF`, `#12CFA0`. Akcent = główna czynność, jeden zielony w całym edytorze (wybór koordynatora). |
 | Kolory rodziny | Studio `#ACFA68` na ciemnym, `#3F7B0A` na jasnym; Rondopedia `#FF572C`; Throwinpedia `#235BEA`; Defensopedia `#7A3FF2`; tusz `#101D26`; papier `#FCFCF9`. |
 | Czcionki | Inter: interfejs. Anton: tytuły i Podpis, wielkimi literami. Barlow Condensed 600/700: pozostałe napisy na boisku i numery. |
 | Przyciski | Co najmniej 44 px. X i „← Nazwa”: 48 px, białe na `#2A3D60`, obwódka 1,5 px `#7F93B8`. |
 | X | Zamyka panel, pasek albo okno nad boiskiem. Prawy górny róg, środek 34 px od prawej i 28 px od góry (telefon 30 i 28). |
 | „← Nazwa” | Wraca z innego ekranu („← Tablica”, „← Pokaz”, „← Konto”). Ten sam róg co X, nigdy oba naraz. |
 | Drzwi z nazwą | Wyjście z aplikacji do Rondopedii albo Throwinpedii. Z lewej, na telefonie w menu. |
-| Wstecz | X, Esc i „wstecz” cofają jeden krok. Na samej tablicy „wstecz” pyta o wyjście. Pytania mają „Anuluj”, bez X. |
+| Wstecz | X, Esc i „wstecz” cofają jeden krok. Na samej tablicy „wstecz” pyta o wyjście, drzwi pytają tak samo (wybór koordynatora). Pytania mają „Anuluj”, bez X. |
 | Kliknięcia | **Propozycja, czeka na Krystiana:** 1 klik wybiera, 2 otwierają do pracy, prawy przycisk otwiera koło. Lista w `ekrany.md`. |
 | Napisy | Trener: ciemny pasek `#0B1425` ze znacznikiem `#FFD60A`. Zawodnik: biały. Opis: granat bez znacznika. Druk: czarne na białym. |
 | Pliki | Znak TMC i tmcstudio.app pod boiskiem, w każdym planie (znak 5,2%, adres 3,1% krótszego boku). Kształt pliku idzie za boiskiem. PDF: A4. |

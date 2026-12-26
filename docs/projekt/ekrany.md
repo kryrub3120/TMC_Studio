@@ -61,7 +61,7 @@ Stan na 26 grudnia 2026, 15:15.
 | Throwinpedia | na stronie | – | Ten sam układ w niebieskim. Zamiast ronda tygodnia jest wybór strefy na boisku. |
 | 1. Ćwiczenie w pedii | na stronie | – | Tu zaczyna się droga do tablicy. Zielony przycisk „Edytuj w TMC Studio” otwiera to ćwiczenie w edytorze. |
 | 2. To samo ćwiczenie na tablicy | w robocie | #395 | Ćwiczenie jest na boisku, a w lewym górnym rogu stoją drzwi z nazwą strony. Na telefonie są dziś same drzwi bez nazwy, po zmianie powrót będzie w menu. |
-| 3. Powrót do pedii | na stronie | #381 | „Wstecz” na samej tablicy najpierw pyta. „Wyjdź” prowadzi na stronę tego ćwiczenia, nie na stronę główną. Przycisk z drzwiami wychodzi dziś bez pytania. To decyzja 1 niżej. |
+| 3. Powrót do pedii | na stronie | #381 | „Wstecz” na samej tablicy najpierw pyta. „Wyjdź” prowadzi na stronę tego ćwiczenia, nie na stronę główną. Przycisk z drzwiami wychodzi dziś bez pytania. Ma pytać tak samo, PR jeszcze nie ma. |
 | Strona główna TMC Studio | na stronie | – | Wejście dla nowych osób, z animacją i przyciskiem do tablicy bez konta. |
 
 ## Zasady kliknięć
@@ -106,18 +106,23 @@ Następny numer: 13.
 | Nr | Uwaga | Stan | Co dalej |
 | --- | --- | --- | --- |
 | 5 | Aparat bez napisu, a PDF nie ma dla wybranego kroku animacji. | zaakceptowane | Makieta przyjęta 26.12. Czeka na wdrożenie. |
-| 7 | Wyjście do Rondopedii nie pyta, czy na pewno wyjść. | decyzja | Decyzja 1 niżej. |
+| 7 | Wyjście do Rondopedii nie pyta, czy na pewno wyjść. | zaakceptowane | Drzwi mają pytać tak samo jak „wstecz”. Czeka na wdrożenie. |
 | 8 | Nie widać „Kopiuj link” w Udostępnij. | zaakceptowane | Link idzie na górę. Czeka na wdrożenie. |
 | 9 | X jest za mały i nie zawsze w tym samym miejscu. | w robocie | PR 401. |
 | 10 | Styl napisu nie zmienia się po prawym przycisku. | w robocie | Poprawka w PR 405, wejdzie po zielonych testach. |
 
 ## Czeka na decyzję Krystiana
 
-1. **Czy przycisk z drzwiami „Rondopedia” ma pytać przed wyjściem?** W przyjętym opisie pyta tylko „wstecz”. W testach brak pytania jest zapisany jako błąd. Rekomendacja: Tak, to samo pytanie w obu miejscach.
-2. **Który zielony jest kolorem przycisków w edytorze?** Dziś są dwa obok siebie: „Udostępnij” ma ciemniejszy, a „2D” i pokaz jaśniejszy. Rekomendacja: Ciemniejszy #2EE6A6 wszędzie w aplikacji.
-3. **Czy „Drukuj” zostaje w menu na telefonie?** Na komputerze osobnego przycisku nie będzie, bo PDF jest w oknie zapisu. PR 395 ma jeszcze „Drukuj” w menu. Rekomendacja: Zostawić do czasu nowego okna zapisu, potem usunąć.
-4. **Czy „Do druku” ma mieć własny przycisk na tablicy?** Makieta filmu ma go pod boiskiem, nowsza makieta zapisu już nie. Rekomendacja: Nie. Wystarczy panel „Boisko”, klawisz W i „Wygląd pliku” przy zapisie.
-5. **Czy przyjmujesz zasady kliknięć?** Po przeklikaniu aplikacji jest 7 zasad i 20 miejsc, które działają różnie. Lista jest wyżej, w części „Kliknięcia”. Rekomendacja: Tak, a zacząć od trzech miejsc oznaczonych „Bardzo”.
+- **5. Czy przyjmujesz zasady kliknięć?** Po przeklikaniu aplikacji jest 7 zasad i 20 miejsc, które działają różnie. Lista jest wyżej, w części „Kliknięcia”. Odpowiedz na karcie w czacie projektu. Rekomendacja: Tak, a zacząć od trzech miejsc oznaczonych „Bardzo”.
+
+## Przyjęte przez koordynatora, łatwo zmienić
+
+To wybór koordynatora (26.12), nie odpowiedź Krystiana.
+
+- **1. Czy przycisk z drzwiami „Rondopedia” ma pytać przed wyjściem?** W przyjętym opisie pyta tylko „wstecz”. W testach brak pytania jest zapisany jako błąd. Przyjęte: Tak, to samo pytanie w obu miejscach.
+- **2. Który zielony jest kolorem przycisków w edytorze?** Dziś są dwa obok siebie: „Udostępnij” ma ciemniejszy, a „2D” i pokaz jaśniejszy. Przyjęte: Ciemniejszy #2EE6A6 wszędzie w aplikacji.
+- **3. Czy „Drukuj” zostaje w menu na telefonie?** Na komputerze osobnego przycisku nie będzie, bo PDF jest w oknie zapisu. PR 395 ma jeszcze „Drukuj” w menu. Przyjęte: Zostawić do czasu nowego okna zapisu, potem usunąć.
+- **4. Czy „Do druku” ma mieć własny przycisk na tablicy?** Makieta filmu ma go pod boiskiem, nowsza makieta zapisu już nie. Przyjęte: Nie. Wystarczy panel „Boisko”, klawisz W i „Wygląd pliku” przy zapisie.
 
 ## Gdzie ustalenia się różniły
 

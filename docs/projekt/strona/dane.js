@@ -47,24 +47,24 @@ window.PROJEKT = {
       { id: 'throwinpedia', nazwa: 'Throwinpedia', stan: 'strona', opis: 'Ten sam układ w niebieskim. Zamiast ronda tygodnia jest wybór strefy na boisku.', dzis: ['auty-home-pc', 'auty-home-ipad', 'auty-home-tel'] },
       { id: 'pedia-cwiczenie', nazwa: '1. Ćwiczenie w pedii', stan: 'strona', opis: 'Tu zaczyna się droga do tablicy. Zielony przycisk „Edytuj w TMC Studio” otwiera to ćwiczenie w edytorze.', dzis: ['rondo-cwiczenie-pc', 'auty-cwiczenie-ipad', 'rondo-cwiczenie-tel'] },
       { id: 'pedia-tablica', nazwa: '2. To samo ćwiczenie na tablicy', stan: 'robota', pr: [395], opis: 'Ćwiczenie jest na boisku, a w lewym górnym rogu stoją drzwi z nazwą strony. Na telefonie są dziś same drzwi bez nazwy, po zmianie powrót będzie w menu.', dzis: ['drzwi-pc', 'drzwi-ipad', 'drzwi-tel'], cel: ['c-menu-tel'] },
-      { id: 'pedia-powrot', nazwa: '3. Powrót do pedii', stan: 'strona', pr: [381], opis: '„Wstecz” na samej tablicy najpierw pyta. „Wyjdź” prowadzi na stronę tego ćwiczenia, nie na stronę główną.', brak: 'Przycisk z drzwiami wychodzi dziś bez pytania. To decyzja 1 niżej.', dzis: ['wyjscie-pc', 'wyjscie-ipad', 'wyjscie-tel'] },
+      { id: 'pedia-powrot', nazwa: '3. Powrót do pedii', stan: 'strona', pr: [381], opis: '„Wstecz” na samej tablicy najpierw pyta. „Wyjdź” prowadzi na stronę tego ćwiczenia, nie na stronę główną.', brak: 'Przycisk z drzwiami wychodzi dziś bez pytania. Ma pytać tak samo, PR jeszcze nie ma.', dzis: ['wyjscie-pc', 'wyjscie-ipad', 'wyjscie-tel'] },
       { id: 'strona-glowna', nazwa: 'Strona główna TMC Studio', stan: 'strona', opis: 'Wejście dla nowych osób, z animacją i przyciskiem do tablicy bez konta.', dzis: ['strona-pc', 'strona-ipad', 'strona-tel'] }
     ] }
   ],
   uwagi: [
     { nr: 5, tekst: 'Aparat bez napisu, a PDF nie ma dla wybranego kroku animacji.', stan: 'zaakceptowane', gdzie: 'zapis', co: 'Makieta przyjęta 26.12. Czeka na wdrożenie.' },
-    { nr: 7, tekst: 'Wyjście do Rondopedii nie pyta, czy na pewno wyjść.', stan: 'decyzja', gdzie: 'pedia-powrot', co: 'Decyzja 1 niżej.' },
+    { nr: 7, tekst: 'Wyjście do Rondopedii nie pyta, czy na pewno wyjść.', stan: 'zaakceptowane', gdzie: 'pedia-powrot', co: 'Drzwi mają pytać tak samo jak „wstecz”. Czeka na wdrożenie.' },
     { nr: 8, tekst: 'Nie widać „Kopiuj link” w Udostępnij.', stan: 'zaakceptowane', gdzie: 'udostepnij', co: 'Link idzie na górę. Czeka na wdrożenie.' },
     { nr: 9, tekst: 'X jest za mały i nie zawsze w tym samym miejscu.', stan: 'w robocie', gdzie: 'panele', co: 'PR 401.' },
     { nr: 10, tekst: 'Styl napisu nie zmienia się po prawym przycisku.', stan: 'w robocie', gdzie: 'napisy', co: 'Poprawka w PR 405, wejdzie po zielonych testach.' }
   ],
   nastepnyNr: 13,
   decyzje: [
-    { nr: 1, pytanie: 'Czy przycisk z drzwiami „Rondopedia” ma pytać przed wyjściem?', dlaczego: 'W przyjętym opisie pyta tylko „wstecz”. W testach brak pytania jest zapisany jako błąd.', polecam: 'Tak, to samo pytanie w obu miejscach.' },
-    { nr: 2, pytanie: 'Który zielony jest kolorem przycisków w edytorze?', dlaczego: 'Dziś są dwa obok siebie: „Udostępnij” ma ciemniejszy, a „2D” i pokaz jaśniejszy.', polecam: 'Ciemniejszy #2EE6A6 wszędzie w aplikacji.', kolory: ['#2EE6A6', '#75EFD0'] },
-    { nr: 3, pytanie: 'Czy „Drukuj” zostaje w menu na telefonie?', dlaczego: 'Na komputerze osobnego przycisku nie będzie, bo PDF jest w oknie zapisu. PR 395 ma jeszcze „Drukuj” w menu.', polecam: 'Zostawić do czasu nowego okna zapisu, potem usunąć.' },
-    { nr: 4, pytanie: 'Czy „Do druku” ma mieć własny przycisk na tablicy?', dlaczego: 'Makieta filmu ma go pod boiskiem, nowsza makieta zapisu już nie.', polecam: 'Nie. Wystarczy panel „Boisko”, klawisz W i „Wygląd pliku” przy zapisie.' },
-    { nr: 5, pytanie: 'Czy przyjmujesz zasady kliknięć?', dlaczego: 'Po przeklikaniu aplikacji jest 7 zasad i 20 miejsc, które działają różnie. Lista jest wyżej, w części „Kliknięcia”.', polecam: 'Tak, a zacząć od trzech miejsc oznaczonych „Bardzo”.' }
+    { nr: 1, przyjal: 'koordynator', pytanie: 'Czy przycisk z drzwiami „Rondopedia” ma pytać przed wyjściem?', dlaczego: 'W przyjętym opisie pyta tylko „wstecz”. W testach brak pytania jest zapisany jako błąd.', polecam: 'Tak, to samo pytanie w obu miejscach.' },
+    { nr: 2, przyjal: 'koordynator', pytanie: 'Który zielony jest kolorem przycisków w edytorze?', dlaczego: 'Dziś są dwa obok siebie: „Udostępnij” ma ciemniejszy, a „2D” i pokaz jaśniejszy.', polecam: 'Ciemniejszy #2EE6A6 wszędzie w aplikacji.', kolory: ['#2EE6A6', '#75EFD0'] },
+    { nr: 3, przyjal: 'koordynator', pytanie: 'Czy „Drukuj” zostaje w menu na telefonie?', dlaczego: 'Na komputerze osobnego przycisku nie będzie, bo PDF jest w oknie zapisu. PR 395 ma jeszcze „Drukuj” w menu.', polecam: 'Zostawić do czasu nowego okna zapisu, potem usunąć.' },
+    { nr: 4, przyjal: 'koordynator', pytanie: 'Czy „Do druku” ma mieć własny przycisk na tablicy?', dlaczego: 'Makieta filmu ma go pod boiskiem, nowsza makieta zapisu już nie.', polecam: 'Nie. Wystarczy panel „Boisko”, klawisz W i „Wygląd pliku” przy zapisie.' },
+    { nr: 5, pytanie: 'Czy przyjmujesz zasady kliknięć?', dlaczego: 'Po przeklikaniu aplikacji jest 7 zasad i 20 miejsc, które działają różnie. Lista jest wyżej, w części „Kliknięcia”. Odpowiedz na karcie w czacie projektu.', polecam: 'Tak, a zacząć od trzech miejsc oznaczonych „Bardzo”.' }
   ],
   klikniecia: {
     stan: 'propozycja',
