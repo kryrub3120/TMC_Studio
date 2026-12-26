@@ -9,23 +9,25 @@ import type { AppState, HistoryEntry } from '../types';
 const MAX_HISTORY = 50;
 
 export const stepExtras = (step: Step | undefined): HistoryEntry['step'] =>
-  step && structuredClone({ name: step.name, outline: step.outline, outlines: step.outlines });
+  step && structuredClone({ name: step.name, outline: step.outline, outlines: step.outlines, titleLook: step.titleLook });
 
 /** An undone or redone entry puts its caption and shapes back on the current step. */
 function withExtras(state: AppState, entry: HistoryEntry) {
   const extras = entry.step;
-  if (!extras) return {};
+  const look = 'captionStyle' in entry ? { captionStyle: entry.captionStyle } : {};
+  if (!extras) return 'captionStyle' in entry ? { document: { ...state.document, ...look } } : {};
   const steps = state.document.steps.map((step, i) => {
     if (i !== state.currentStepIndex) return step;
-    const { outline: _outline, outlines: _outlines, ...rest } = step;
+    const { outline: _outline, outlines: _outlines, titleLook: _titleLook, ...rest } = step;
     return {
       ...rest,
       name: extras.name,
       ...(extras.outline ? { outline: extras.outline } : {}),
       ...(extras.outlines ? { outlines: extras.outlines } : {}),
+      ...(extras.titleLook ? { titleLook: extras.titleLook } : {}),
     };
   });
-  return { document: { ...state.document, steps, updatedAt: new Date().toISOString() } };
+  return { document: { ...state.document, ...look, steps, updatedAt: new Date().toISOString() } };
 }
 
 export interface HistorySlice {
@@ -42,6 +44,8 @@ export interface HistorySlice {
   undo: () => void;
   redo: () => void;
   clearHistory: () => void;
+  /** Writes captions, their look and the shapes as they are into the entry that Undo will return to. */
+  keepForUndo: () => void;
   
   // Computed
   canUndo: () => boolean;
@@ -72,6 +76,15 @@ export const createHistorySlice: StateCreator<
     get().pushHistory();
   },
   
+  keepForUndo: () => {
+    if (get().historyIndex < 0) get().pushHistory();
+    const { history, historyIndex, currentStepIndex, document } = get();
+    const entry = history[historyIndex];
+    if (!entry) return;
+    const extras = { step: stepExtras(document.steps[currentStepIndex]), captionStyle: structuredClone(document.captionStyle) };
+    set({ history: history.map((e, i) => (i === historyIndex ? { ...e, ...extras } : e)) });
+  },
+
   pushHistory: () => {
     // ⚠️ Block during continuous operations
     if (get().isContinuous) return;
@@ -86,6 +99,7 @@ export const createHistorySlice: StateCreator<
         selectedIds: [...state.selectedIds],
         groups: structuredClone(state.groups),
         step: stepExtras(state.document.steps[state.currentStepIndex]),
+        captionStyle: structuredClone(state.document.captionStyle),
       });
       
       // Limit size
