@@ -27,5 +27,7 @@ Niezmienniki kodu (błąd = P0): `CLAUDE.md`.
 - PR przemycił migrację na produkcję (#64) → przed merge przejrzyj `git diff --name-only origin/main...HEAD`.
 - DeepSeek zmienił router spoza zakresu (#203) i skopiował istniejący licznik (#207) → czytaj cały diff;
   w zadaniu podaj pliki, sygnatury i czego nie ruszać.
+- Na iPhonie dolny pasek „nie działał” tylko w podglądzie Netlify (#418): pusta nakładka Netlify Drawer (CSP
+  blokuje jej treść) zjadała dotknięcia → chowamy ją w `index.css`, pilnuje `e2e/preview-drawer.spec.ts`.
 - Dwóch agentów w jednym folderze przełączało sobie gałęzie → każdy we własnym `git worktree`.
 - Pozostałe pułapki środowiska (Node, Netlify, Supabase, proxy): `COORDINATOR.md` §6.

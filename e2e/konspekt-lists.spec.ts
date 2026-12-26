@@ -20,8 +20,8 @@ test('each list shows its own kind, and the keys switch between them', async ({ 
   await start(page);
   const strip = page.getByTestId('library-strip');
   await page.getByTestId('rail-session').click();
-  await expect(strip.getByRole('heading', { name: 'Konspekty' })).toBeVisible();
-  await expect(strip.getByTestId('library-new')).toHaveText('+ Nowy konspekt');
+  await expect(strip.getByRole('heading', { name: 'Moje sesje' })).toBeVisible();
+  await expect(strip.getByTestId('library-new')).toHaveText('+ Nowa sesja');
   await page.keyboard.press('1');
   await expect(strip.getByRole('heading', { name: 'Grafiki' })).toBeVisible();
   await expect(page.getByTestId('rail-graphics')).toHaveAttribute('aria-pressed', 'true');
@@ -79,7 +79,7 @@ test('name and date are on the bar, and a date typed in the name goes to the cal
     .filter((project) => project.document.projectType === 'session')
     .map((project) => [project.name, project.document.sessionPlanDetails?.date]);
   await expect.poll(plans).toEqual([['Pressing', '2027-12-28']]);
-  await expect(bar.getByTestId('plan-status')).toHaveText('Konspekt zapisany');
+  await expect(bar.getByTestId('plan-status')).toHaveText('Sesja zapisana');
   // Another free day takes the same plan with it.
   await bar.getByRole('button', { name: 'Jutro' }).click();
   await expect.poll(async () => (await plans()).length).toBe(1);

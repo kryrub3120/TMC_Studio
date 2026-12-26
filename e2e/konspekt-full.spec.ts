@@ -84,7 +84,7 @@ for (const [device, size] of [['phone', { width: 390, height: 844 }], ['tablet',
       await page.getByTestId('plan-add').click();
       await page.getByTestId('plan-source').first().click();
       await page.screenshot({ path: testInfo.outputPath(`${device}-add.png`) });
-      await page.getByTestId('coaching-panel').getByRole('button', { name: device === 'phone' ? 'Konspekt' : 'Zamknij' }).click();
+      await page.getByTestId('coaching-panel').getByRole('button', { name: device === 'phone' ? 'Sesja' : 'Zamknij' }).click();
       await expect(sheet.getByTestId('plan-row')).toHaveCount(1);
       await page.screenshot({ path: testInfo.outputPath(`${device}-plan.png`) });
       await page.getByTestId('plan-head').click();

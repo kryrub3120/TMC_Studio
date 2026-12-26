@@ -541,11 +541,11 @@ describe('new board name', () => {
     localStorage.clear();
     localStorage.setItem('tmc-language', 'pl');
     const store = createTestStore();
-    expect(store.getState().document.name).toBe('Nowa tablica');
+    expect(store.getState().document.name).toBe('Nowa grafika');
 
     localStorage.setItem('tmc-language', 'es');
     store.getState().newDocument();
-    expect(store.getState().document.name).toBe('Pizarra nueva');
+    expect(store.getState().document.name).toBe('Gráfico nuevo');
   });
 });
 

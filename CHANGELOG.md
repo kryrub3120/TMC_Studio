@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Palcem łatwiej złapać zawodnika, zaznaczoną grupę przesuwa się razem, a przybliżanie trzyma miejsce pod palcami.
 - Na telefonie i tablecie w rogu boiska są dwa kółka: obrót boiska i kłódka obrotu. Zmieniają tylko widok, nie tablicę.
 - 2,5D na telefonie i tablecie stoi w miejscu boiska, a paski aplikacji zostają.
-- Nowe menu telefonu ze zmianą języka i prostsza droga: konspekt → „Narysuj nowe” → z powrotem do konspektu.
+- Nowe menu telefonu ze zmianą języka i prostsza droga: sesja → „Narysuj nowe” → z powrotem do sesji.
+- Nazwy: **grafika** (samo boisko), **ćwiczenie** (grafika z opisem i czasem), **sesja treningowa** (zbiór ćwiczeń). Po angielsku Graphic, Drill, Session; po hiszpańsku Gráfico, Ejercicio, Sesión.
 - iPad i tablety z Androidem mają jeden zestaw pasków, także w Focusie.
 - Komputer: nad listą konspektów widać dni z planem, „Dodaj” jest na dole lewego menu.
 - Film: „Zapisz do galerii” na iPhonie i iPadzie, na Androidzie zapis prosto do Pobranych.
