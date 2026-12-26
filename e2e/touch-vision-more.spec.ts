@@ -104,9 +104,8 @@ test("player More menu toggles the vision cone on and off and saves in devCloud"
   expect(savedPlayer(shown).showVision).not.toBe(false);
   expect(visionVisible(shown)).toBe(true);
 
-  // With the cone visible a single tap hits the rotation grip, so the wheel
-  // opens on a double tap. Go to "Więcej" and hide the cone again.
-  await page.touchscreen.tap(x, y);
+  // One tap opens the wheel with the cone on, as it does without it.
+  await page.waitForTimeout(400);
   await page.touchscreen.tap(x, y);
   const moreAgain = tools.getByTestId("touch-more");
   await expect(moreAgain).toHaveAccessibleName("Więcej");

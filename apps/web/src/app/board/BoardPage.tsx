@@ -314,7 +314,8 @@ export function BoardPage(props: BoardPageProps) {
   // Opened from the rail, from the bar or, on a phone, from the players menu.
   const squadShown = !props.embedded && !focusMode && squadStrip !== null;
   const viewShown = !focusMode && bottomStrip === 'view';
-  const stripShown = squadShown || viewShown;
+  // The view strip stands above the bar, so its button closes it and undo stays; a phone has no room.
+  const stripShown = squadShown || (viewShown && phoneBar);
   // The settings panel takes the right side; a wide left panel would squeeze the pitch.
   useEffect(() => {
     if (props.settingsOpen) setPanel(null);
@@ -842,7 +843,7 @@ export function BoardPage(props: BoardPageProps) {
       </>}
       </div>
       {squadShown && <SquadStrip pro={state.authIsPro} />}
-      {viewShown && <ViewStrip />}
+      {viewShown && (phoneBar ? <ViewStrip history /> : <div className="view-above over-bar"><ViewStrip /></div>)}
       {shortcutsOpen && (
         <div className="absolute inset-x-2 bottom-1.5 z-50">
           <ShortcutsStrip

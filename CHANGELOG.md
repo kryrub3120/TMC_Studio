@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Podpis kroku: jedno kliknięcie wybiera krok, dwa otwierają pisanie. Telefon bez zmian.
 - Esc i „wstecz” zamykają menu Focusa, opcje kroku, chmurki Wzrok, Obrys i Obszar, rząd „Efekty” na telefonie i kończą pisanie.
 - „?” drugi raz zamyka pomoc; „wstecz” nie pokazuje po niej konta.
+- Koło zawodnika otwiera się jednym dotknięciem także przy włączonym Wzroku i Rękach (obrót: przeciągnij stożek albo zamknij koło).
+- Cofnij i Ponów są widoczne przy Składzie, Formacjach, Widoku, ćwiczeniu i konspekcie. „Widok” zamyka ten sam przycisk.
+- Pomoc wraca przyciskiem „← Pomoc” w prawym górnym rogu; okno po zakupie ma X.
 - Po ćwiczeniu lub konspekcie wraca ta sama grafika. Drugie „Konspekty” oddaje pasek konspektu. Komunikaty stoją nad biblioteką.
 
 ### Koło prawego kliknięcia przy napisie (2026-12-26)

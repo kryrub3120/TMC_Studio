@@ -673,7 +673,6 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const [heldAt, setHeldAt] = useState<Position>();
   const tap = useRef<{ pointerId: number; x: number; y: number; time: number; id?: string }>();
   const previousTap = useRef<Position & { time: number; id?: string }>();
-  const [doubleTapped, setDoubleTapped] = useState(false);
   const editable = !isPlaying && (!activeTool || activeTool === 'select');
   useEffect(() => {
     tap.current = undefined;
@@ -712,19 +711,15 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const selectedTool = editable && !touchDragging && !marqueeStart ? singleTarget : undefined;
   const player = singleTarget && isPlayerElement(singleTarget) && !isElementLocked?.(singleTarget.id)
     ? singleTarget : undefined;
-  // The wheel's buttons otherwise intercept the end of the vision cone.
-  const hasRotationGrip = player && playerOrientationSettings?.enabled &&
-    (playerOrientationSettings.showArms || (playerOrientationSettings.showVision && player.showVision !== false));
-  const menuPlayer = hasRotationGrip && !doubleTapped && !extended ? undefined : player;
   // A held finger opens the wheel on anything else, too.
   const held = extended && singleTarget && !player ? singleTarget : undefined;
   const mouseWheel = editable && menu && clicked ? { target: elements.find((el) => el.id === menu.elementId) } : undefined;
-  const wheelTarget = mouseWheel ? mouseWheel.target : menuPlayer ?? held;
+  const wheelTarget = mouseWheel ? mouseWheel.target : player ?? held;
   const centred = wheelTarget && (isPlayerElement(wheelTarget) || isBallElement(wheelTarget) || wheelTarget.type === 'equipment')
     ? wheelTarget.position : undefined;
   const origin = mouseWheel
     ? centred ?? clicked
-    : menuPlayer?.position ?? (held ? centred ?? heldAt : typeof touchTarget === 'object' ? touchTarget : undefined);
+    : player?.position ?? (held ? centred ?? heldAt : typeof touchTarget === 'object' ? touchTarget : undefined);
   /** In Focus the wheel of a tapped spot needs the room of the bars; under the board they are out of its way. */
   const focusBars = !focusMode || !!mouseWheel || !origin || !!wheelTarget;
   const closeWheel = () => {
@@ -812,7 +807,6 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       Math.hypot(start.x - prev.x, start.y - prev.y) < 24;
     if (start.id) {
       setHeldAt(pos);
-      setDoubleTapped(!!repeated);
       if (!held && !repeated) previousTap.current = { x: start.x, y: start.y, time: e.timeStamp, id: start.id };
       setTouchPoint({ x: e.clientX, y: e.clientY });
       setTouchTarget(start.id);
@@ -837,8 +831,9 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             {QUICK_ANIMATION_ENABLED && focusBars && <>
               {!squadStrip && editable && panels}
             </>}
+            {!docked && viewStrip && !props.phone && <div className="view-above"><ViewStrip /></div>}
           </div>
-          {!docked && viewStrip ? <ViewStrip /> : !docked && squadStrip ? <SquadStrip pro={props.coachPro} /> : <>
+          {!docked && viewStrip && props.phone ? <ViewStrip history /> : !docked && squadStrip ? <SquadStrip pro={props.coachPro} /> : <>
           {focusBars && (
             <CoachDock pan={panOffset} scale={effectiveZoom} width={canvasWidth} height={canvasHeight}
               pro={props.coachPro} manage={props.onManageSquad} dismissTools={() => setTouchTarget(undefined)}

@@ -1,5 +1,6 @@
 /** What the coach sees on the board: a small button, and a strip of switches in the bottom bar's place. */
 
+import { UndoRedo } from './UndoRedo';
 import { CloseButton, useTranslation } from '@tmc/ui';
 import { useUIStore, type LayerType } from '../../store/useUIStore';
 import './squadStrip.css';
@@ -30,7 +31,8 @@ export function ViewButton({ dark = false }: { dark?: boolean }) {
   );
 }
 
-export function ViewStrip() {
+/** `history` where the strip takes the place of the bar with undo and redo. */
+export function ViewStrip({ history = false }: { history?: boolean }) {
   const { t } = useTranslation();
   const layers = useUIStore((s) => s.layerVisibility);
   const ui = useUIStore.getState();
@@ -55,6 +57,7 @@ export function ViewStrip() {
         </div>
         <button type="button" className="strip-soft" data-testid="view-show-all" disabled={keys.every((key) => layers[key])}
           onClick={() => keys.forEach((key) => ui.setLayerVisibility(key, true))}>{t('viewStrip.showAll')}</button>
+        {history && <UndoRedo className="strip-icon" />}
         <CloseButton data-testid="view-close" aria-label={t('viewStrip.close')} onClick={close} />
       </section>
     </div>

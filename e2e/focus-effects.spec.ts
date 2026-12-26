@@ -108,6 +108,7 @@ test('saves a picture of the step, flat or in 2.5D', async ({ page }) => {
   await page.getByTestId('show-sheet-close').tap();
   // Opened from the board, so closing led back there; the show opens tilted.
   await page.getByTestId('view-tilted').filter({ visible: true }).first().tap();
+  await settled(page);
   await page.getByTestId('show-save').tap();
   await nextFrame(page);
   expect((await save()).equals(flat)).toBe(false);

@@ -96,6 +96,16 @@ test.describe('Esc, back and the same button', () => {
     await expect(page.getByTestId('motion-vision')).toHaveAttribute('aria-pressed', 'true');
   });
 
+  test('"View" closes by its own button, with undo still in reach', async ({ page }) => {
+    const view = page.getByTestId('view-button');
+    await view.click();
+    await expect(page.getByTestId('view-strip')).toBeVisible();
+    await expect(page.getByTestId('focus-undo').or(page.getByTestId('focus-redo')).first()).toBeVisible();
+    await page.waitForTimeout(400);
+    await view.click();
+    await expect(page.getByTestId('view-strip')).toBeHidden();
+  });
+
   test('the "?" closes the help it opened, and back does not show the account', async ({ page }) => {
     const help = page.getByTestId('topbar-help');
     const panel = page.locator('[data-tour="settings-modal"]');

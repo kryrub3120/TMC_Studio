@@ -69,6 +69,7 @@ Zmieniasz gest, klik lub skrót = popraw tabelę w tym samym PR.
 | Gest | Dziś | Docelowo (propozycja) |
 | --- | --- | --- |
 | Lewy przycisk | zaznacza i przesuwa; niczego nie otwiera, także w Focusie; dwa razy: numer albo treść napisu | bez zmian |
+| Dotknięcie zawodnika | koło od pierwszego razu, także z włączonym Wzrokiem i Rękami; obrót: przeciągnięcie stożka niewybranego zawodnika albo uchwyt po zamknięciu koła | wdrożone |
 | Klik w aktywny krok (mysz, iPad) | pierwszy wybiera, drugi szybki otwiera podpis; telefon: opcje kroku | wdrożone |
 | Drugie dotknięcie w 0,35 s w to samo miejsce | nic nie robi, jeśli pod palcem jest już inny przycisk | wdrożone |
 | Prawy przycisk | koło (menu radialne) dla każdego elementu i pustego boiska, także w druku | wdrożone |

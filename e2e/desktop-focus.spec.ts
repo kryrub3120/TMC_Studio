@@ -140,7 +140,7 @@ test('the plan is its own project, fed from the board, and survives a reload', a
   await expect(popover.getByRole('textbox', { name: 'Nazwa ćwiczenia' })).toHaveValue('Rondo');
   await popover.getByRole('button', { name: 'Usuń z konspektu' }).click();
   await expect(total).toHaveText('16 min');
-  await panel.getByRole('button', { name: 'Cofnij' }).click();
+  await panel.getByText('Cofnij', { exact: true }).click();
   await expect(total).toHaveText('25 min');
   await panel.getByTestId('coaching-more').click();
   await expect(popover.getByRole('textbox', { name: 'Inne osoby' })).toHaveValue('Jan');
