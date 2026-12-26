@@ -3,12 +3,14 @@
  * passwords, cards and addresses above the keyboard for every form field.
  */
 
-import { forwardRef, useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { forwardRef, useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { BoardHost } from './boardHost';
 import { captionAlign, CaptionStylePicker } from './CaptionStylePicker';
+
+const PLACE = { left: 'flex-start', center: 'center', right: 'flex-end' } as const;
 
 interface CaptionFormProps {
   caption: string;
@@ -87,7 +89,6 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
         <div ref={text} role="textbox" tabIndex={0} spellCheck enterKeyHint="done" inputMode="text"
           className="coach-caption-text" data-testid="motion-caption-input"
           data-placeholder={hint ?? t('motionBar.captionHint')} aria-label={hint ?? t('motionBar.caption')}
-          style={plain ? undefined : { color }}
           onInput={(e) => setTyped(e.currentTarget.textContent ?? '')}
           onBeforeInput={(e) => {
             const typed = (e as unknown as { data?: string | null }).data ?? '';
@@ -106,7 +107,7 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
       {extra?.(typed)}
       {!plain && <CaptionStylePicker />}
       {!plain && typed.trim() && (
-        <div className="coach-title" style={{ color, textAlign: captionAlign(align) }} aria-hidden="true" data-testid="caption-preview">{typed}</div>
+        <div className="coach-title" style={{ '--accent': color, alignSelf: PLACE[captionAlign(align)] } as CSSProperties} aria-hidden="true" data-testid="caption-preview">{typed}</div>
       )}
     </form>
   );

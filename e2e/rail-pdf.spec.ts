@@ -23,6 +23,7 @@ test('rail PDF export works from exercise and again from the plan', async ({ pag
   };
 
   await page.getByTestId('rail-exercise').click();
+  await page.getByTestId('library-describe').click();
   const exercise = page.getByTestId('rail-form-exercise');
   await expect(exercise).toBeVisible();
   await page.getByTestId('coaching-more').click();

@@ -34,3 +34,4 @@ export * from './validation.js';
 export * from './formationTransition.js';
 export * from './sessionDate.js';
 export * from './labelPlacement.js';
+export * from './textLook.js';

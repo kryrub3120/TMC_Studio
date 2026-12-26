@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from '@tmc/ui';
 import { canShare } from './exportVideo';
+import { PitchChoice, type Orientation } from './ShowSheet';
 import { xPostUrl } from './sharePost';
 
 export type Post = { step: 'none' | 'failed' } | { step: 'busy'; percent: number } | { step: 'ready'; file: File; system: boolean };
@@ -37,6 +38,9 @@ interface SharePanelProps {
   onText: (text: string) => void;
   flat: boolean;
   onFlat: (flat: boolean) => void;
+  /** How the pitch lies in the file. */
+  pitch: Orientation;
+  onPitch: (value: Orientation) => void;
   /** Missing when no player carries a name. */
   names?: boolean;
   onNames: (names: boolean) => void;
@@ -53,7 +57,7 @@ interface SharePanelProps {
   onApps: (file: File) => Promise<boolean>;
 }
 
-export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, onFlat, names, onNames, single, post, account, pro, link, onPrepare, onApps }: SharePanelProps) {
+export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, onFlat, pitch, onPitch, names, onNames, single, post, account, pro, link, onPrepare, onApps }: SharePanelProps) {
   const url = link?.on ? link.url : undefined;
   const { t } = useTranslation();
   const panel = useRef<HTMLDivElement>(null);
@@ -138,6 +142,7 @@ export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, on
                 ))}
               </div>
             </div>
+            <PitchChoice value={pitch} onChange={onPitch} disabled={busy} />
             {names !== undefined && (
               <button type="button" role="switch" className="tmc-share-names" data-testid="share-names" aria-checked={names} disabled={busy} onClick={() => onNames(!names)}>
                 {t('sharePost.names')}

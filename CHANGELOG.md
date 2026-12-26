@@ -12,6 +12,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PDF ćwiczenia to pionowe A4 z prawdziwym tekstem i dużym boiskiem.
 - „Drukuj” na stronie ćwiczenia i konspektu drukuje ten sam PDF ze znakiem (na telefonie i iPadzie zapisuje plik).
 
+### Okno „Co zapisać?” z wyborem boiska w pliku
+- „Co zapisać?” stoi w kolumnie obok podglądu (na telefonie pod nim), tak jak „Udostępnij”.
+- „Boisko w pliku: Pionowo / Poziomo” obraca boisko tylko w zapisywanym pliku; tablica zostaje, jak była.
+- Pod podglądem: kształt i wielkość pliku w pikselach oraz pauza.
+
+### TMC Studio: nazwa i termin konspektu na pasku (porcja 2)
+
+- Nazwa i data konspektu są stale na dolnym pasku; okienko „Nazwa i termin” z kalendarzem (`Shift+W`), otwiera się też po „Dodaj do konspektu”.
+- Domyślna nazwa nowego konspektu nie ma daty. Data wpisana w nazwę przechodzi do kalendarza.
+- Wybór wolnego dnia przenosi konspekt na ten dzień. Stan zapisu obok sumy minut, z „Ponów” przy błędzie.
+
+### TMC Studio: listy w lewym menu (nowy konspekt, porcja 1)
+
+- Lewe menu: Biblioteka, Grafiki, Ćwiczenia i Konspekty rozwijają listy pod boiskiem, pierwszy kafelek zakłada nowy.
+- Konspekty mają kalendarz; szukanie działa też po dacie i nazwie ćwiczenia.
+- Skróty przy otwartej liście: 1, 2, 3, N, K. Shift+T otwiera i zamyka pasek konspektu.
+
+### Telefon: dwa rzędy na dole (2026-12-26)
+- Na telefonie kroki, „− / Ruch +” i narzędzia (Cofnij, Ponów, Dodaj, Efekty, Boisko, 2,5D) są w dwóch rzędach pod boiskiem; poziomo w jednym.
+- Usunięcie ruchu pyta „Usunąć ruch 2?” (na telefonie). Udostępnij jest w górnym pasku.
+
+### Wstecz nie wyrzuca z TMC Studio (2026-12-25)
+- Wstecz w przeglądarce zamyka po kolei to, co ostatnio otwarte (na razie: logowanie, cennik, okno limitu i okno po zakupie).
+- Gdy nie ma czego zamknąć, pojawia się pytanie o wyjście (z nazwą Rondopedii itp., jeśli stamtąd przyszedłeś); czeka na zapis ostatniej zmiany, a drugi wstecz wychodzi.
+- Powrót do Rondopedii / Throwinpedii / Defensopedii ma ikonę drzwi zamiast strzałki.
+
 ### TMC Studio: strona animacji i wyłączanie zgłoszonego linku
 - **Link w poście** prowadzi do strony `/a/…` z odtwarzaniem i „Otwórz i zmień”. Można go skopiować i wyłączyć, a w poście pominąć.
 - **Na stronę** trafia tylko to, co widać w animacji; nazwiska tylko na życzenie. Ćwiczenia z biblioteki nie mają publicznego linku.
@@ -21,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### PDF-y ze znakiem TMC Studio (2026-12-26)
 - Znak TMC Studio z adresem (link do tmcstudio.app) jest na każdej stronie PDF tablicy, konspektu i ćwiczenia, w każdym planie.
 - PDF tablicy to zwykłe A4: jeden krok na stronę, z nazwą, numerem kroku i podpisem; widać bramki, plik jest dużo mniejszy.
+
 
 ### Film i obraz w kształcie boiska
 - Film, GIF, obraz i post biorą kształt z widocznego boiska (16:9, 1:1 albo 9:16), nie z okna. Przełącznik „Kształt filmu” zniknął.
