@@ -18,6 +18,7 @@ import {
   isTextElement,
   type BallElement,
   type BoardElement,
+  type CaptionStyle,
   type EquipmentElement,
   type PitchConfig,
   type PitchSettings,
@@ -70,12 +71,12 @@ interface StageSourceProps {
   steps: readonly { elements: readonly BoardElement[] }[];
   pitchConfig: PitchConfig;
   pitchSettings: PitchSettings;
-  /** Colour of the marker on the coach's texts. */
-  accent?: string;
+  /** What the coach chose for the project's words. */
+  captionStyle?: CaptionStyle;
 }
 
 export const StageSource = forwardRef<StageAssets, StageSourceProps>(function StageSource(
-  { steps, pitchConfig, pitchSettings, accent },
+  { steps, pitchConfig, pitchSettings, captionStyle },
   ref,
 ) {
   const pitch = useRef<Konva.Group>(null);
@@ -91,7 +92,7 @@ export const StageSource = forwardRef<StageAssets, StageSourceProps>(function St
   // A picture made before the face loaded, or with another marker, is made again.
   const family = useBoardFont();
   const printed = isLightPitch(pitchSettings.primaryColor);
-  const look = `${family}|${accent}|${printed}`;
+  const look = `${family}|${JSON.stringify(captionStyle)}|${printed}`;
   const sprites = useMemo(() => {
     const found = new Map<string, SpriteElement>();
     for (const step of steps) for (const element of step.elements) if (isSprite(element)) found.set(spriteKey(element), element);
@@ -145,7 +146,7 @@ export const StageSource = forwardRef<StageAssets, StageSourceProps>(function St
           {sprites.map(([key, element]) => (
             <Group key={key} visible={false} ref={(node) => { if (node) nodes.current.set(key, node); else nodes.current.delete(key); }}>
               {isTextElement(element) ? (
-                <TextNode text={{ ...element, position: { x: 0, y: 0 } }} accent={accent} isPrintMode={printed} pitchConfig={pitchConfig} {...still} />
+                <TextNode text={{ ...element, position: { x: 0, y: 0 } }} captionStyle={captionStyle} isPrintMode={printed} pitchConfig={pitchConfig} {...still} />
               ) : isBallElement(element) ? (
                 <BallNode ball={{ ...element, position: { x: 0, y: 0 } }} pitchConfig={pitchConfig} {...still} />
               ) : (
