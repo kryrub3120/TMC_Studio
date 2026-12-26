@@ -106,3 +106,27 @@ export function drawPageMark(pdf: jsPDF, mark: CardImage, x: number, y: number) 
   pdf.addImage(mark.data, 'PNG', x, y, markWidth(mark), MARK_HEIGHT, 'tmc-mark', 'FAST');
   pdf.link(x, y, markWidth(mark), MARK_HEIGHT, { url: SITE_URL });
 }
+
+/**
+ * Saves the file, or opens the print window of the browser for it. A phone or a
+ * tablet cannot print from a hidden frame, so there the file is saved and
+ * printed from the viewer.
+ */
+export function deliverPdf(pdf: jsPDF, filename: string, print = false) {
+  // With the built-in PDF viewer off, the frame never loads: save the file instead.
+  if (!print || !window.matchMedia('(pointer: fine)').matches || navigator.pdfViewerEnabled === false) {
+    pdf.save(`${filename}.pdf`);
+    return;
+  }
+  document.getElementById('tmc-print-frame')?.remove();
+  const frame = document.createElement('iframe');
+  frame.id = 'tmc-print-frame';
+  frame.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  const url = URL.createObjectURL(pdf.output('blob'));
+  frame.onload = () => {
+    frame.contentWindow?.focus();
+    frame.contentWindow?.print();
+  };
+  frame.src = url;
+  document.body.appendChild(frame);
+}
