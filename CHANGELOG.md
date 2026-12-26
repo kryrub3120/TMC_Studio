@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Zasady kliknięć (2026-12-26)
+- Na komputerze jedno kliknięcie tylko zaznacza, także w Focusie. Panel z prawej otwiera wyłącznie jego uchwyt, więc boisko nie ucieka.
+- Na telefonie i iPadzie drugie szybkie dotknięcie nie uruchamia tego, co właśnie się otworzyło.
+- Podpis kroku: jedno kliknięcie wybiera krok, dwa otwierają pisanie. Telefon bez zmian.
+- Esc i „wstecz” zamykają menu Focusa, opcje kroku, chmurki Wzrok, Obrys i Obszar, rząd „Efekty” na telefonie i kończą pisanie.
+- „?” drugi raz zamyka pomoc; „wstecz” nie pokazuje po niej konta.
+- Po ćwiczeniu lub konspekcie wraca ta sama grafika. Drugie „Konspekty” oddaje pasek konspektu. Komunikaty stoją nad biblioteką.
+
 ### Telefon w pionie: górny pasek i menu (2026-12-26)
 - Na telefonie u góry jest jeden rząd: menu, nazwa ze stanem zapisu, „Zapisz” i „Udostępnij”. Reszta (Biblioteka, Nowa animacja, Konspekt, Drukuj, Skład, Formacje, Focus, Pomoc, Konto) jest w menu.
 - Wstecz, Esc i X zamykają menu oraz otwarty rząd narzędzi.

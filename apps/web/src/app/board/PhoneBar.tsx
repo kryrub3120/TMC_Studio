@@ -141,6 +141,7 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
   );
   // Back and Escape close the open row, like every other layer over the board.
   useLayer(row !== 'main', () => toRow('main'), { escape: true });
+  useLayer(effectsOpen, () => useEffectPanel.getState().toggleBar(), { escape: true });
 
   return (
     <div className="phone-bar" data-testid="phone-bar" data-touch-layer="">

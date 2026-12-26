@@ -37,3 +37,75 @@ for (const view of ['normal', 'focus'] as const) {
     await expect(page.getByTestId('touch-tools')).toHaveCount(0);
   });
 }
+
+test.describe('on a phone', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 750 } });
+
+  test('a second quick tap on "Add" adds nothing', async ({ page }) => {
+    await useCloudUser(page, 'dev-e2e-click-phone');
+    await page.goto('/board');
+    const add = page.getByTestId('phone-add');
+    await expect(add).toBeVisible();
+    const board = boardViewport(page);
+    const before = (await board.getAttribute('data-element-count'))!;
+    const box = (await add.boundingBox())!;
+    const spot = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+
+    await page.touchscreen.tap(spot.x, spot.y);
+    await page.touchscreen.tap(spot.x, spot.y);
+    await expect(page.getByTestId('phone-tools')).toHaveAttribute('data-row', 'add');
+    await expect(board).toHaveAttribute('data-element-count', before);
+  });
+});
+
+test.describe('Esc, back and the same button', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test.beforeEach(async ({ page }) => {
+    await useCloudUser(page, 'dev-e2e-click-close');
+    await page.goto('/');
+    await openBoard(page, 'default');
+    await page.mouse.click(700, 300);
+  });
+
+  test('one click chooses a step, two write its caption, back ends the typing', async ({ page }) => {
+    await page.getByTestId('motion-add').click();
+    const first = page.getByTestId('motion-step-0');
+    const form = page.getByTestId('motion-caption-form');
+    await first.click();
+    await page.waitForTimeout(500);
+    await first.click();
+    await expect(form).toBeHidden();
+    await first.dblclick();
+    await expect(form).toBeVisible();
+    await page.evaluate(() => window.history.back());
+    await expect(form).toBeHidden();
+    await expect(page.getByTestId('leave-prompt')).toBeHidden();
+  });
+
+  test('Esc closes the step options and the field of view choices', async ({ page }) => {
+    await page.getByTestId('step-options').click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('step-options-panel')).toBeHidden();
+
+    await page.keyboard.press('v');
+    const cloud = page.getByTestId('cloud-vision');
+    await expect(cloud).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(cloud).toBeHidden();
+    await expect(page.getByTestId('motion-vision')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('the "?" closes the help it opened, and back does not show the account', async ({ page }) => {
+    const help = page.getByTestId('topbar-help');
+    const panel = page.locator('[data-tour="settings-modal"]');
+    await help.click();
+    await expect(panel).toBeVisible();
+    await page.waitForTimeout(400);
+    await help.click();
+    await expect(panel).toBeHidden();
+    await help.click();
+    await page.evaluate(() => window.history.back());
+    await expect(panel).toBeHidden();
+  });
+});

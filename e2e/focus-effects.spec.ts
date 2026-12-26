@@ -4,7 +4,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { boardOrigin, boardScale, nextFrame } from './board-touch-helpers';
+import { boardOrigin, boardScale, nextFrame, settled } from './board-touch-helpers';
 import { boardViewport, clearBoard, expectSingleCloudProject, openBoard, useCloudUser, type StoredPosition } from './cloud-board';
 
 test.use({ hasTouch: true, viewport: { width: 1194, height: 834 } });
@@ -51,6 +51,7 @@ test('several outlines in chosen colours, next to the outline of the team', asyn
   await page.getByTestId('outline-add').tap();
   await player(2).tap();
   await page.getByTestId('outline-done').tap();
+  await settled(page);
   await page.getByTestId('effects-done').tap();
   await expect(page.getByTestId('effect-panel')).toHaveCount(0);
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '11');

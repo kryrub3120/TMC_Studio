@@ -71,3 +71,6 @@ export async function fingerDrag(
     touchPoints: [],
   });
 }
+
+/** Waits as a person does before touching what has just opened: sooner is taken for a slip. */
+export const settled = (page: Page) => page.waitForTimeout(400);

@@ -31,6 +31,8 @@ interface EffectPanelState {
   /** The effects are open over the board outside the touch Focus, e.g. on a computer. */
   isBarOpen: boolean;
   toggleBar: () => void;
+  /** The choices of the field of view were closed; the view itself stays on the pitch. */
+  visionClosed: boolean;
 }
 
 export const useEffectPanel = create<EffectPanelState>((set) => ({
@@ -40,6 +42,7 @@ export const useEffectPanel = create<EffectPanelState>((set) => ({
   pick: (picked) => set({ picked }),
   isBarOpen: false,
   toggleBar: () => set((s) => ({ isBarOpen: !s.isBarOpen, panel: null })),
+  visionClosed: false,
 }));
 
 export const OUTLINE_COLORS = ['#ffe45c', '#ff7a6b', '#6bb6ff', '#ffffff', '#c79bff'] as const;

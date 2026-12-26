@@ -287,18 +287,22 @@ export function SettingsModal({
   // reopened panel never shows the previous screen for a frame.
   const openKey = isOpen ? `${initialTab ?? ''}:${requestId}` : null;
   const [shownKey, setShownKey] = useState(openKey);
+  const [viaHome, setViaHome] = useState(false);
   if (openKey !== shownKey) {
     setShownKey(openKey);
     if (openKey !== null) {
       setView(requestedView());
       setError(null);
       setSuccess(null);
+      setViaHome(false);
     }
   }
+  // A section opened straight from the board is one step, not a step inside the account.
+  if (isOpen && view === 'home' && !viaHome) setViaHome(true);
 
   // Back leads from a section to the account first, then closes the panel.
   useLayer(isOpen, onClose);
-  useLayer(isOpen && view !== 'home', () => setView('home'));
+  useLayer(isOpen && view !== 'home' && viaHome, () => setView('home'));
 
   // The panel is not modal (the pitch stays usable), but Escape still closes it.
   useEffect(() => {

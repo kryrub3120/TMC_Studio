@@ -13,6 +13,7 @@ import { useTranslation, useLayer } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { BoardHost } from './boardHost';
 import { CaptionForm } from './CaptionForm';
+import { visionShown } from './vision';
 import { openCaptionEditor } from './captionEditor';
 import { nextOutlineColor, OUTLINE_COLORS, useEffectPanel } from './effectPanel';
 import { VisionScope } from './MotionBar';
@@ -389,7 +390,15 @@ export function EffectPanels({ view, desktop = false }: { view: View; desktop?: 
   const onSpotlight = useBoardStore((s) => s.selectedIds.length === 1 &&
     s.elements.some((e) => e.id === s.selectedIds[0] && isZoneElement(e) && e.spotlight));
   const settings = useBoardStore((s) => s.document.playerOrientationSettings);
-  useLayer(panel !== null, () => open(null));
+  // While one player of an outline is picked, Escape only drops the pick.
+  useLayer(panel !== null, () => open(null), { escape: !(panel?.kind === 'outline' && panel.active !== null) });
+  // Back and Escape also close the choices of the field of view; the view stays on.
+  const vision = useBoardStore(visionShown);
+  const visionClosed = useEffectPanel((s) => s.visionClosed);
+  const selection = useBoardStore((s) => s.selectedIds);
+  useLayer(vision && !visionClosed && panel === null, () => useEffectPanel.setState({ visionClosed: true }), { escape: true });
+  // Turned on again, or other players chosen: the choices are back.
+  useEffect(() => { useEffectPanel.setState({ visionClosed: false }); }, [vision, selection, index, project]);
   // Another step or board has its own effects.
   useEffect(() => () => open(null), [index, project, open]);
 
@@ -403,7 +412,7 @@ export function EffectPanels({ view, desktop = false }: { view: View; desktop?: 
 
   if (desktop) {
     const kinds: CloudKind[] = [
-      ...(settings?.enabled && settings.showVision ? ['vision' as const] : []),
+      ...(settings?.enabled && settings.showVision && !visionClosed ? ['vision' as const] : []),
       ...(panel?.kind === 'outline' || step?.outline?.length || step?.outlines?.length ? ['outline' as const] : []),
       ...(spotlit ? ['area' as const] : []),
       ...(panel?.kind === 'text' ? ['text' as const] : []),
@@ -420,5 +429,5 @@ export function EffectPanels({ view, desktop = false }: { view: View; desktop?: 
   if (panel?.kind === 'outline') return <OutlinePanel active={null} view={view} />;
   if (text) return <>{text}</>;
   if (panel?.kind === 'area' || onSpotlight) return <AreaPanel view={view} />;
-  return <VisionScope />;
+  return visionClosed ? null : <VisionScope />;
 }

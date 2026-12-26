@@ -165,6 +165,7 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
     board.moveStep(from, to);
   };
 
+  const lastPress = useRef<{ step: number; time: number } | null>(null);
   const captionInput = useRef<{ focus: () => void }>(null);
   const editCaption = () => openCaptionEditor(() => setDraft(caption), captionInput);
   useEffect(() => {
@@ -224,7 +225,12 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
       <div className="coach-steps" data-testid="step-strip" onWheel={scrollHorizontalStrip}>
         {steps.map((step, i) => (
           <button type="button" key={step.id} ref={i === index ? active : undefined} aria-pressed={i === index}
-            data-testid={'motion-step-' + i} onClick={stopAnd(() => (i === index ? editCaption() : board.goToStep(i)))}
+            data-testid={'motion-step-' + i} onClick={(e) => {
+              // One click chooses the step, a second quick one (or Enter on the chosen one) writes on it.
+              const again = i === index && lastPress.current?.step === i && e.timeStamp - lastPress.current.time < 400;
+              lastPress.current = { step: i, time: e.timeStamp };
+              stopAnd(() => (again || (i === index && e.detail === 0) ? editCaption() : board.goToStep(i)))();
+            }}
             data-tip={[isDefaultStepName(step.name) ? '' : step.name, i === index ? t('motionBar.nameStep') : '',
               steps.length > 1 ? t('motionBar.moveHint') : ''].filter(Boolean).join(' · ') || undefined}
             aria-label={t('bottomSteps.defaultName', { number: i + 1 }) + (isDefaultStepName(step.name) ? '' : ': ' + step.name)}
