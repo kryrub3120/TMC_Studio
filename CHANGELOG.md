@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Koło prawego kliknięcia przy napisie (2026-12-26)
+- „Kolor” w kole otwiera wygląd napisu (kolor, tło, wielkość), więc zmianę od razu widać.
+- Pasek formatowania nie zasłania już koła.
+
 ### Napisy po swojemu (2026-12-26)
 - Kolor, tło i wielkość napisów trenera: dla wszystkich albo tylko dla jednego.
 - „Zapamiętaj dla nowych projektów” i „Przywróć wygląd TMC”. Zapisane projekty i linki się nie zmieniają.
