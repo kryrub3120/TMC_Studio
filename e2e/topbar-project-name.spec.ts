@@ -74,7 +74,7 @@ for (const language of LANGUAGES) {
   });
 }
 
-// On a phone the name has a row of its own, under the actions.
+// On a phone the name shares the one row with the menu, Save and Share.
 test.describe('phone', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   for (const language of LANGUAGES) {
@@ -90,8 +90,12 @@ test.describe('phone', () => {
           await page.setViewportSize({ width, height: 844 });
           await expect.poll(async () => (await name.boundingBox())?.width ?? 0, { message: `${width}px name` })
             .toBeGreaterThanOrEqual(60);
-          await expect(page.getByTestId('topbar-user-button')).toBeInViewport({ ratio: 1 });
-          if (from) await expect(page.getByTestId('content-site-return')).toBeInViewport({ ratio: 1 });
+          for (const id of ['phone-menu', 'phone-save', 'topbar-share']) await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
+          if (from) {
+            await page.getByTestId('phone-menu').click();
+            await expect(page.getByTestId('phone-menu-back')).toBeInViewport({ ratio: 1 });
+            await page.getByTestId('phone-menu-close').click();
+          }
           // Nothing in the header lies on top of anything else.
           const covered = await page.evaluate(() => {
             const controls = [...document.querySelectorAll('header button, header a')]

@@ -3,6 +3,7 @@
  * Contains: logo, project name, saved status, search, export, share, help, account, Focus
  */
 
+import { useLayer } from './backStack.js';
 import React, { useState, useRef, useEffect } from 'react';
 import type { ArrowType, EquipmentType, EquipmentVariant, ZoneShape, Team, PitchBoardPreset } from '@tmc/core';
 import { DEFAULT_TEAM_SETTINGS, PITCH_BOARDS } from '@tmc/core';
@@ -31,6 +32,10 @@ export interface TopBarProps {
   isOnline?: boolean;
   /** Export with format selection — replaces single onExport */
   onExport?: (format: ExportFormat) => void;
+  /** Opens the save window on this step; with it there is no export menu. */
+  onSaveImage?: () => void;
+  /** The same window on the whole film; missing for a single step. */
+  onSaveFilm?: () => void;
   /** Posting the animation; on a phone the button is in the bottom bar. */
   onShare?: () => void;
   onToggleFocus: () => void;
@@ -368,6 +373,7 @@ const action = 'flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl t
 const MenuBackdrop: React.FC<{ onClose: () => void; interactive?: boolean }> = ({ onClose, interactive = true }) => {
   const close = React.useRef(onClose);
   close.current = onClose;
+  useLayer(interactive, onClose);
   React.useEffect(() => {
     if (!interactive) return;
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close.current(); };
@@ -828,11 +834,13 @@ const ProStarIcon: React.FC<{ className?: string }> = ({ className }) => (
 );
 
 /** ExportMenu - dropdown with all export format options */
-const ExportMenu: React.FC<{
+export const ExportMenu: React.FC<{
   onExport?: (format: ExportFormat) => void;
   plan?: PlanType;
   tutorialMenu?: string | null;
-}> = ({ onExport, plan = 'free', tutorialMenu }) => {
+  /** Its own button in place of the one of the wide bar (the phone). */
+  trigger?: (open: boolean, toggle: () => void) => React.ReactNode;
+}> = ({ onExport, plan = 'free', tutorialMenu, trigger }) => {
   const [isOpen, setIsOpen] = React.useState(false);
   React.useEffect(() => { setIsOpen(tutorialMenu === 'export'); }, [tutorialMenu]);
   const { t } = useTranslation();
@@ -861,7 +869,7 @@ const ExportMenu: React.FC<{
 
   return (
     <div className="relative">
-      <ToolMenuButton
+      {trigger ? trigger(isOpen, () => setIsOpen(!isOpen)) : <ToolMenuButton
         labelled
         dataTour="export"
         title={t('topbar.exportBoard')}
@@ -870,11 +878,11 @@ const ExportMenu: React.FC<{
         label={t('topbar.export')}
         isOpen={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-      />
+      />}
       {isOpen && (
         <>
           <MenuBackdrop onClose={() => setIsOpen(false)} interactive={!isTutorialOpen} />
-          <ToolMenuPanel widthClass="w-[280px]" dataTour="export-menu">
+          <ToolMenuPanel widthClass={trigger ? 'w-[280px] max-sm:!top-14' : 'w-[280px]'} dataTour="export-menu">
             <div className="grid grid-cols-1 gap-1.5">
               {EXPPORT_ITEMS.map((item) => {
                 const isLocked = item.pro && !isPro;
@@ -1061,6 +1069,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   tutorialMenu = null,
   isOnline = true,
   onExport,
+  onSaveImage,
+  onSaveFilm,
   onShare,
   onToggleFocus,
   onOpenPalette,
@@ -1127,7 +1137,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div className="flex min-w-0 max-w-[42%] shrink items-center gap-2 sm:max-w-[38%] sm:gap-3 xl:max-w-none max-sm:order-last max-sm:h-11 max-sm:max-w-none max-sm:basis-full">
         {leading}
         {/* Logo */}
-        <div className="flex items-center gap-2">
+        <div className="tmc-spare flex items-center gap-2">
           <div className="w-6 h-6 rounded-md bg-accent flex items-center justify-center">
             <span className="text-white text-xs font-bold">T</span>
           </div>
@@ -1137,7 +1147,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
 
         {/* Divider */}
-        <div className="w-px h-5 bg-border hidden sm:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden" />
+        <div className="tmc-spare w-px h-5 bg-border hidden sm:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden" />
 
         {/* Project name + saved status */}
         <div data-tour="projects" className="flex min-w-0 items-center gap-2 px-2 py-1 -mx-2 max-sm:flex-1">
@@ -1192,7 +1202,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
 
           {/* Save status indicator (PR-L5-MINI) */}
-          <div className="hidden sm:flex lg:shrink-0 lg:whitespace-nowrap 2xl:w-28">
+          <div className="tmc-save hidden sm:flex lg:shrink-0 lg:whitespace-nowrap 2xl:w-28">
             {!isOnline ? (
               <span data-testid="save-status" data-status="offline" className="hidden text-xs px-1.5 py-0.5 rounded bg-red-500/10 text-red-400 sm:inline-flex">
                 {t('topbar.offline')}
@@ -1229,7 +1239,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
       </div>
 
-      {viewSwitch && <div className="ml-auto shrink-0 px-2">{viewSwitch}</div>}
+      {viewSwitch && <div className="ml-auto shrink-0 px-1 xl:px-2">{viewSwitch}</div>}
 
       {/* Right: Actions */}
       <div className="ml-auto flex min-w-0 shrink-0 items-center gap-0.5 sm:gap-1 max-sm:h-12">
@@ -1244,7 +1254,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           className={`${action} hidden border border-border px-2.5 text-text hover:border-accent md:flex [@media(pointer:coarse)]:hidden`}
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></svg>
-          <span className="hidden min-[1360px]:inline">{t('topbar.search')}</span>
+          <span className={onSaveImage ? 'hidden min-[1800px]:inline' : 'hidden min-[1360px]:inline'}>{t('topbar.search')}</span>
         </button>
 
         {!rail && <>
@@ -1255,8 +1265,28 @@ export const TopBar: React.FC<TopBarProps> = ({
         <div className="hidden md:block"><PitchMenu onSelectBoard={onSelectBoard} activeBoardId={activeBoardId} tutorialMenu={tutorialMenu} /></div>
 
         </>}
-        {/* Export dropdown */}
-        <ExportMenu onExport={onExport} plan={plan} tutorialMenu={tutorialMenu} />
+        {/* One window saves every file. Words get shorter with the window, down to one "Save". */}
+        {onSaveImage ? (
+          <>
+            <button type="button" data-testid="topbar-save-image" data-tour="export" onClick={onSaveImage}
+              aria-label={t('topSave.full')} data-tip={t('topSave.full')} data-tip-keys="export-png export-all-steps export-pdf export-gif"
+              className={`${action} flex bg-surface2 px-2.5 text-text hover:text-accent lg:px-3`}>
+              <ExportIcon className="h-4 w-4" />
+              <span className="min-[1440px]:hidden">{t('topSave.save')}</span>
+              <span className="hidden min-[1440px]:inline min-[1800px]:hidden">{t('topSave.short')}</span>
+              <span className="hidden min-[1800px]:inline">{t('topSave.full')}</span>
+            </button>
+            {onSaveFilm && (
+              <button type="button" data-testid="topbar-save-film" onClick={onSaveFilm} aria-label={t('topSave.film')} data-tip={t('topSave.film')}
+                className={`${action} hidden bg-surface2 px-3 text-text hover:text-accent min-[1440px]:flex`}>
+                <span className="min-[1800px]:hidden">{t('topSave.filmShort')}</span>
+                <span className="hidden min-[1800px]:inline">{t('topSave.film')}</span>
+              </button>
+            )}
+          </>
+        ) : (
+          <ExportMenu onExport={onExport} plan={plan} tutorialMenu={tutorialMenu} />
+        )}
 
         {onShare && (
           <button type="button" data-testid="topbar-share" onClick={onShare} title={t('sharePost.button')} aria-label={t('sharePost.button')}
@@ -1269,8 +1299,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Help */}
         <button type="button" onClick={onOpenHelp} data-tour="help" data-testid="topbar-help"
           aria-label={t('topbar.help')} data-tip={t('topbar.help')}
-          className={`${action} hidden w-9 bg-surface2 text-text hover:text-accent xl:flex`}>
-          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          className={`${action} hidden !h-11 w-11 !rounded-full bg-surface2 text-text hover:text-accent md:flex`}>
+          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3q-1 .5-1 1.7M12 17h.01" />
           </svg>

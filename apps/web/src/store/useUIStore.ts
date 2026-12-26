@@ -37,10 +37,13 @@ export type Theme = 'light' | 'dark';
 export type ThemeMode = 'light' | 'dark' | 'system';
 
 /** Toast message with optional duration */
+export type ToastKind = 'done' | 'info' | 'error';
+
 export interface ToastMessage {
   id: string;
   message: string;
-  duration?: number;
+  /** `done` is confirmed with a tick; an `error` stays until it is closed. */
+  kind: ToastKind;
 }
 
 export type ShortcutOverrides = Record<string, string>;
@@ -115,6 +118,8 @@ interface UIState {
   // Modes
   focusMode: boolean;
   isPrintMode: boolean; // Print-friendly mode (UI-only, not persisted)
+  /** How the board is painted while pages of a PDF are taken; null otherwise. */
+  exportLook: 'color' | 'print' | 'bw' | null;
   
   // Visibility toggles
   inspectorOpen: boolean;
@@ -186,6 +191,11 @@ interface UIState {
 
   // The one strip that takes the bottom bar's place (not persisted)
   bottomStrip: BottomStrip | null;
+  /** The whole plan is shown in place of the pitch. Not persisted. */
+  planFull: boolean;
+  setPlanFull: (full: boolean) => void;
+  /** What the command palette or the phone menu asked of the plan bar; 'board' adds the open board. */
+  planAsk: 'date' | 'add' | 'more' | 'board' | null;
   squadStripTeam: Team;
 
   // Club identity and reusable staff, available to every signed-in coach.
@@ -244,7 +254,8 @@ interface UIState {
   setLayerVisibility: (layer: LayerType, visible: boolean) => void;
   
   // Actions - Toast
-  showToast: (message: string, duration?: number) => void;
+  showToast: (message: string, duration?: number, kind?: Exclude<ToastKind, 'error'>) => void;
+  showError: (message: string) => void;
   clearToast: () => void;
   
   // Actions - Confirm Modal
@@ -400,6 +411,13 @@ if (typeof window !== 'undefined') {
 }
 
 /** Create the UI store with persistence for theme */
+/** A reload returns to the whole plan if that was on the screen. */
+const keptPlanFull = () => typeof sessionStorage !== 'undefined' && sessionStorage.getItem('tmc-plan-full') === '1';
+const keepPlanFull = (full: boolean) => {
+  if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('tmc-plan-full', full ? '1' : '0');
+  return full;
+};
+
 export const useUIStore = create<UIState>()(
   persist(
     (set, get) => ({
@@ -411,6 +429,7 @@ export const useUIStore = create<UIState>()(
         '(pointer: coarse) and (min-width: 700px) and (min-height: 550px)'
       ).matches,
       isPrintMode: false, // Print mode is UI-only, not persisted
+      exportLook: null,
       inspectorOpen: getInitialInspectorState(),
       commandPaletteOpen: false,
       gridVisible: false,
@@ -454,6 +473,9 @@ export const useUIStore = create<UIState>()(
       clubWelcomeSeen: false,
       shortcutOverrides: {},
       bottomStrip: null,
+      planFull: keptPlanFull(),
+      setPlanFull: (planFull) => set({ planFull: keepPlanFull(planFull) }),
+      planAsk: null,
       squadStripTeam: 'home',
       coachingProfile: DEFAULT_COACHING_PROFILE,
       breakpoint: typeof window !== 'undefined' ? getBreakpoint(window.innerWidth) : 'xl',
@@ -678,22 +700,17 @@ export const useUIStore = create<UIState>()(
       },
 
       // Toast actions
-      showToast: (message, duration = 1200) => {
-        const toast: ToastMessage = {
-          id: generateToastId(),
-          message,
-          duration,
-        };
+      showToast: (message, duration = 4000, kind = 'done') => {
+        // A hint about the view must not wipe an error nobody has closed yet.
+        if (kind === 'info' && get().activeToast?.kind === 'error') return;
+        const toast: ToastMessage = { id: generateToastId(), message, kind };
         set({ activeToast: toast });
-        
-        // Auto-clear after duration
         setTimeout(() => {
-          const current = get().activeToast;
-          if (current?.id === toast.id) {
-            set({ activeToast: null });
-          }
+          if (get().activeToast?.id === toast.id) set({ activeToast: null });
         }, duration);
       },
+
+      showError: (message) => set({ activeToast: { id: generateToastId(), message, kind: 'error' } }),
       
       clearToast: () => set({ activeToast: null }),
       
@@ -705,19 +722,19 @@ export const useUIStore = create<UIState>()(
       zoomIn: () => {
         const newZoom = Math.min(ZOOM_MAX, get().zoom + ZOOM_STEP);
         set({ zoom: newZoom });
-        get().showToast(t('storeToast.zoom', { percent: Math.round(newZoom * 100) }), 800);
+        get().showToast(t('storeToast.zoom', { percent: Math.round(newZoom * 100) }), 800, 'info');
       },
       
       zoomOut: () => {
         const newZoom = Math.max(ZOOM_MIN, get().zoom - ZOOM_STEP);
         set({ zoom: newZoom });
-        get().showToast(t('storeToast.zoom', { percent: Math.round(newZoom * 100) }), 800);
+        get().showToast(t('storeToast.zoom', { percent: Math.round(newZoom * 100) }), 800, 'info');
       },
       
       zoomFit: () => {
         set({ zoom: 1 });
         // UX-C: BoardCanvasSection's zoom-fit pan effect will auto-center
-        get().showToast(t('storeToast.zoomFit'), 800);
+        get().showToast(t('storeToast.zoomFit'), 800, 'info');
       },
       
       setZoom: (zoom) => {
@@ -744,12 +761,13 @@ export const useUIStore = create<UIState>()(
         if (online) {
           get().showToast(t('storeToast.backOnline'), 1500);
         } else {
-          get().showToast(t('storeToast.offline'), 1500);
+          get().showToast(t('storeToast.offline'), 1500, 'info');
         }
       },
       
       // Squad Bench visibility actions
-      setBottomStrip: (bottomStrip) => set({ bottomStrip }),
+      // The whole plan belongs to the plan bar and leaves with it.
+      setBottomStrip: (bottomStrip) => set(bottomStrip === 'session' ? { bottomStrip } : { bottomStrip, planFull: keepPlanFull(false) }),
       setSquadStripTeam: (squadStripTeam) => set({ squadStripTeam }),
       setCoachingProfile: (profile) => {
         set({ coachingProfile: profile });
@@ -764,7 +782,7 @@ export const useUIStore = create<UIState>()(
         
         // Rate limit: only show toast if last failure was >5 seconds ago
         if (!lastFailure || now - lastFailure > 5000) {
-          get().showToast(t('storeToast.saveFailedRetry'), 3000);
+          get().showError(t('storeToast.saveFailedRetry'));
           set({ lastSaveFailureAt: now });
         }
       },

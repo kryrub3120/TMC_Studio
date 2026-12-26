@@ -12,8 +12,8 @@ import {
   boardFontSize,
   BOARD_FONT_STACK,
   CAPTION_FONT_STACK,
-  DEFAULT_ACCENT,
-  NAVY,
+  coachColors,
+  MAX_TITLE_FACTOR,
   textLook,
   bubblePointer,
   colorOnPitch,
@@ -32,6 +32,7 @@ import {
   type BallElement,
   type BallSpin,
   type BoardElement,
+  type CaptionLookOverride,
   type CaptionStyle,
   type PitchConfig,
   type PitchSettings,
@@ -72,6 +73,7 @@ export interface ShowStep {
   title?: string;
   outline?: readonly string[];
   outlines?: readonly PlayerOutline[];
+  titleLook?: CaptionLookOverride;
 }
 
 export interface Show {
@@ -191,6 +193,11 @@ export class ShowRenderer {
         colors: isPlayerElement(element) ? playerColors(element, teamSettings) : undefined,
       }));
     });
+  }
+
+  /** Black on white, for paper: no shadows and no evening light. */
+  private get printed(): boolean {
+    return isLightPitch(this.show.pitchSettings.primaryColor);
   }
 
   /** False when the action fills the pitch and there is nothing to come closer to. */
@@ -477,7 +484,7 @@ export class ShowRenderer {
     this.drawGrass(ctx);
     this.warp(ctx, this.sources().pitch, coarse);
     // Evening light: the far end is a little darker, the middle a little brighter.
-    const depth = Math.sin(this.camera.tilt);
+    const depth = this.printed ? 0 : Math.sin(this.camera.tilt);
     const haze = ctx.createLinearGradient(0, 0, 0, canvas.height);
     haze.addColorStop(0, `rgba(6,20,24,${0.42 * depth})`);
     haze.addColorStop(0.38, `rgba(6,20,24,${0.04 * depth})`);
@@ -543,7 +550,7 @@ export class ShowRenderer {
       ctx.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
       for (const arrow of arrows) {
         const shape = arrowShape(arrow, elements, this.show.pitchSettings.primaryColor, PLAYER_SIZE);
-        if (shape) drawArrow(ctx, this.camera, shape, BOARD_FONT_STACK);
+        if (shape) drawArrow(ctx, this.camera, shape, BOARD_FONT_STACK, !this.printed);
       }
     }
     if (this.markings.size > 1) this.markings.delete(this.markings.keys().next().value!);
@@ -656,7 +663,7 @@ export class ShowRenderer {
   /** The shapes of step `step`, following the players in the move from step `index`. */
   private drawOutlines(ctx: CanvasRenderingContext2D, step: number, index: number, progress: number, visible: number): void {
     const { outline, outlines } = this.show.steps[step] ?? {};
-    if (outline) this.drawOutline(ctx, outline, TEAM_OUTLINE, index, progress, visible);
+    if (outline) this.drawOutline(ctx, outline, this.printed ? { stroke: '#000000', fill: '#000000' } : TEAM_OUTLINE, index, progress, visible);
     for (const { players, color } of outlines ?? []) this.drawOutline(ctx, players, { stroke: color, fill: color }, index, progress, visible);
   }
 
@@ -718,8 +725,9 @@ export class ShowRenderer {
         return { x: -(to.y - from.y) * half, y: (to.x - from.x) * half };
       });
       const glow = ctx.createLinearGradient(seen[0].x, seen[0].y, seen[samples].x, seen[samples].y);
-      glow.addColorStop(0, 'rgba(255,228,92,0)');
-      glow.addColorStop(1, `rgba(255,228,92,${Math.min(1, moved / 50) * 0.6})`);
+      const trail = this.printed ? '0,0,0' : '255,228,92';
+      glow.addColorStop(0, `rgba(${trail},0)`);
+      glow.addColorStop(1, `rgba(${trail},${Math.min(1, moved / 50) * (this.printed ? 0.3 : 0.6)})`);
       ctx.fillStyle = glow;
       ctx.beginPath();
       seen.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x + sides[i].x, p.y + sides[i].y)));
@@ -750,7 +758,7 @@ export class ShowRenderer {
     ctx.fillStyle = colors.fill;
     ctx.fill();
     ctx.globalAlpha = alpha * 0.8;
-    ctx.strokeStyle = colors.fill;
+    ctx.strokeStyle = this.printed ? '#000000' : colors.fill;
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.restore();
@@ -785,7 +793,7 @@ export class ShowRenderer {
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.lineJoin = 'round';
-    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    ctx.fillStyle = this.printed ? 'transparent' : 'rgba(0,0,0,0.32)';
     ctx.beginPath();
     ctx.ellipse(at.x + radius * 0.2, at.y + radius * 0.2, radius * 1.04, radius * squash * (outline ? 0.92 : 1.02), 0, 0, Math.PI * 2);
     ctx.fill();
@@ -834,7 +842,7 @@ export class ShowRenderer {
     body(thickness);
     ctx.fillStyle = colors.fill;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+    ctx.strokeStyle = this.printed ? '#000000' : 'rgba(255,255,255,0.6)';
     ctx.lineWidth = Math.max(1, radius * 0.07);
     ctx.stroke();
 
@@ -921,7 +929,7 @@ export class ShowRenderer {
     ctx.globalAlpha = alpha;
     ctx.beginPath();
     ctx.roundRect(x, y, size.width, size.height, size.font * 0.3);
-    const printed = isLightPitch(this.show.pitchSettings.primaryColor);
+    const { printed } = this;
     ctx.fillStyle = printed ? '#ffffff' : 'rgba(11,20,37,0.92)';
     ctx.fill();
     if (printed) {
@@ -951,7 +959,7 @@ export class ShowRenderer {
     const radius = Math.max((ball.radius ?? BALL_RADIUS) * 0.82 * ground.scale * (1 + lift / 260), 4.5);
     const y = air.y - radius * 0.55 * Math.sin(this.camera.tilt);
     ctx.save();
-    ctx.globalAlpha = alpha * (0.42 - Math.min(0.2, lift / 400));
+    ctx.globalAlpha = this.printed ? 0 : alpha * (0.42 - Math.min(0.2, lift / 400));
     ctx.fillStyle = '#000000';
     ctx.beginPath();
     ctx.ellipse(ground.x + radius * 0.2, ground.y + radius * 0.15, radius, radius * this.camera.squash, 0, 0, Math.PI * 2);
@@ -986,7 +994,7 @@ export class ShowRenderer {
     const sprite = this.assets.sprite(bubble);
     if (!sprite || visible <= 0.01) return;
     const scale = Math.max(at.scale, this.leastText(MIN_BUBBLE_TEXT) / boardFontSize(bubble.fontSize));
-    const look = textLook(bubble, { print: isLightPitch(this.show.pitchSettings.primaryColor), accent: this.captionStyle?.color });
+    const look = textLook(bubble, { print: isLightPitch(this.show.pitchSettings.primaryColor), style: this.captionStyle });
     const anchor = actors.find(({ element }) => element.id === bubble.anchorId);
     const pop = visible < 1 ? 0.7 + 0.3 * visible + 0.16 * Math.sin(Math.PI * visible) : 1;
     const width = sprite.width * scale;
@@ -1068,18 +1076,20 @@ export class ShowRenderer {
     const { steps } = this.show;
     const title = steps[index]?.title;
     const next = steps[index + 1]?.title;
+    const own = steps[index]?.titleLook;
     // The same words in two phases stay on the screen.
-    if (title && title === next) this.drawTitle(ctx, title, index === 0 ? Math.max(emphasis, nextEmphasis) : 1, band);
+    if (title && title === next) this.drawTitle(ctx, title, index === 0 ? Math.max(emphasis, nextEmphasis) : 1, band, own);
     else {
-      if (title) this.drawTitle(ctx, title, emphasis, band);
-      if (next) this.drawTitle(ctx, next, nextEmphasis, band);
+      if (title) this.drawTitle(ctx, title, emphasis, band, own);
+      if (next) this.drawTitle(ctx, next, nextEmphasis, band, steps[index + 1]?.titleLook);
     }
   }
 
-  private drawTitle(ctx: CanvasRenderingContext2D, title: string, visible: number, band?: CaptionBand): void {
+  private drawTitle(ctx: CanvasRenderingContext2D, title: string, visible: number, band?: CaptionBand, own?: CaptionLookOverride): void {
     if (visible <= 0) return;
     const { width, height } = this;
-    const { align: chosen, color: accent = DEFAULT_ACCENT } = this.captionStyle ?? {};
+    const chosen = this.captionStyle?.align;
+    const colors = coachColors(this.captionStyle, own);
     const wide = this.isWide();
     const align = band?.align ?? chosen ?? 'center';
     // Beside each other on a wide screen: a plate in the middle must end before the mark.
@@ -1087,11 +1097,12 @@ export class ShowRenderer {
     const room = band?.maxWidth ?? (wide
       ? Math.min(width * 0.56, beside ? width - 2 * (markWidth(ctx, markSize(width, height)) + markSize(width, height) * 1.6) : width)
       : width - 32);
-    const printed = isLightPitch(this.show.pitchSettings.primaryColor);
+    const { printed } = this;
     const words = title.toLocaleUpperCase();
     const short = Math.min(width, height);
     ctx.save();
     let size = band ? Math.min(Math.max(this.captionSize(), short * FILE_CAPTION), short * 0.06) : this.captionSize();
+    size *= Math.min(colors.factor, MAX_TITLE_FACTOR);
     ctx.font = `400 ${size}px ${CAPTION_FONT_STACK}`;
     // One line: letters and plate get smaller together.
     const around = printed ? 0 : PLATE.pad * 2 + PLATE.bar + PLATE.slant;
@@ -1120,10 +1131,11 @@ export class ShowRenderer {
         ctx.fillStyle = color;
         ctx.fill();
       };
-      slab(left, left + plate - slant, NAVY);
-      slab(left, left + size * PLATE.bar, accent);
+      slab(left, left + plate - slant, colors.plate);
+      if (colors.mark) slab(left, left + size * PLATE.bar, colors.mark);
+      if (colors.markLine) slab(left + size * PLATE.bar, left + size * (PLATE.bar + 0.06), colors.markLine);
     }
-    ctx.fillStyle = printed ? '#000000' : '#ffffff';
+    ctx.fillStyle = printed ? '#000000' : colors.ink;
     ctx.fillText(words, left + (printed ? 0 : size * (PLATE.bar + PLATE.pad + PLATE.slant / 2)), y + size * 0.04);
     ctx.restore();
   }

@@ -25,7 +25,9 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
   Przy otwartej liście: `1` `2` `3` grafiki, ćwiczenia, konspekty; `N` nowy; `K` kalendarz. `⇧T` otwiera konspekt na pasku.
   Gość nie ma list: u niego „Ćwiczenia” i „Konspekty” otwierają od razu pasek.
 - Pasek konspektu: nazwa i termin stale po lewej (`⇧W`). Nazwa nie zawiera daty, a data wpisana w nazwę trafia do
-  kalendarza. Wybór wolnego dnia przenosi otwarty konspekt; dzień, który ma już konspekt, otwiera tamten.
+  kalendarza. Wybór wolnego dnia przenosi otwarty konspekt („Cofnij”); przy zajętym dniu pyta „Otwórz tamten / Zostaw”.
+- „Cały konspekt” (`⇧F`) to lista w miejscu boiska z tym samym paskiem i panelem; telefon ma konspekt na cały ekran.
+  Stara strona konspektu została tylko dla telefonu trzymanego poziomo.
   Obok sumy minut stan zapisu, przy błędzie „Ponów”.
 
 - Górny pasek po prawej: Szukaj, Eksport, Udostępnij, pomoc, konto, Focus. Język, motyw i skróty są pod awatarem.
@@ -38,6 +40,8 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
   w reszcie, także w numerach). Tło mówi, kto mówi: trener = granatowe z paskiem w kolorze podpisu (domyślnie żółtym),
   zawodnik (Dymek, Myśl) = białe, opis (Detal, nazwy) = granatowe bez paska. Do druku: białe, czarne litery i ramka.
   Napis o zmienionych ręcznie kolorach zostaje przy swoich. Klawisz `T` i przycisk „Tekst” wyglądają tak samo.
+- Trener zmienia tylko swoje napisy (Podpis, Caption/Text): kolor znacznika, tło i wielkość, dla wszystkich albo jednego.
+  Słowa zawodnika są białe, detale granatowe; czcionek się nie wybiera. „Zapamiętaj” dotyczy tylko nowych projektów.
 - Napis (Caption, Text) wpisuje się tam, gdzie będzie widać; na dotyku pole jest u góry, bo dół zakrywa klawiatura.
 
 - Znak TMC Studio z adresem jest na każdym pliku i każdej stronie PDF, w każdym planie; stoi pod boiskiem, nie na nim. PDF to A4.
@@ -50,6 +54,7 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 - Telefon (makieta „Telefon w pionie”, 26.12): dwa rzędy na dole (`PhoneBar`): kroki z „− / Ruch +” i narzędzia.
   Narzędzie z własnymi opcjami otwiera się w rzędzie narzędzi; dotknięcie aktywnego kroku pokazuje jego opcje.
   Usunięcie ruchu zawsze pyta. Telefon poziomo: oba rzędy obok siebie. „Odtwórz” rusza animację na płaskim boisku; 2,5D ma własny przełącznik.
+- Telefon w pionie u góry: jeden rząd (`PhoneTopBar`), pozostałe działania w menu; X, Esc i wstecz zamykają menu i rząd narzędzi.
 - Kolejność wdrożenia: najpierw paski składu, biblioteki, konspektu i panel konta; potem wspólny układ, menu radialne
   i jasny druk.
 
@@ -107,7 +112,7 @@ Propozycja:
 | Ikony po lewej | tak | tak, znikają w Focusie | nie ma miejsca: te same wejścia w belce albo w dole Focusa | nie | tak, jasne |
 | Biblioteka | pasek pod boiskiem | pasek | pasek | pełny ekran, jak dziś | jak na danym ekranie |
 | Skład i formacje | pasek | pasek | pasek w Focusie | obecne okno | jak na danym ekranie |
-| Ćwiczenie i konspekt | cienki pasek | cienki pasek | cienki pasek | podgląd i PDF, bez układania | jak na danym ekranie |
+| Ćwiczenie i konspekt | cienki pasek | cienki pasek | cienki pasek | ćwiczenie: podgląd i PDF; konspekt: cały ekran, z układaniem | jak na danym ekranie |
 | Konto i ustawienia | panel z prawej | panel z prawej | panel nad boiskiem | pełny ekran | jak na danym ekranie |
 | Menu elementu | koło pod prawym przyciskiem | koło po dotknięciu | koło po dotknięciu | koło albo zwarta siatka przy krawędzi | musi działać |
 | Focus | przycisk i F | przycisk, domyślnie włączony | przycisk, domyślnie włączony | przycisk widoczny (dziś go brak) | paski zostają |

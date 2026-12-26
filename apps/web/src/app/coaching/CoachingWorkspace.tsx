@@ -8,7 +8,7 @@ import {
   type CoachingProfile,
   type SquadPlayer,
 } from "@tmc/core";
-import { Avatar, ProjectPreview, useTranslation, type ProjectItem } from "@tmc/ui";
+import { CloseButton, Avatar, ProjectPreview, useTranslation, type ProjectItem, useLayer, useDialog } from "@tmc/ui";
 import { ContentSiteReturnLink } from "../../components/ContentSiteReturnLink";
 import { boardPreviewImage } from "../../lib/exercisePreview";
 import { downloadExercisePdf, downloadSessionPdf } from "../../utils/sessionPdf";
@@ -73,16 +73,6 @@ function WorkspaceHeader({
       <ContentSiteReturnLink showName />
       <button
         type="button"
-        onClick={onBackToBoard}
-        aria-label={boardLabel}
-        title={boardLabel}
-        className="flex h-9 shrink-0 items-center gap-2 rounded-md border border-border bg-surface2 px-2.5 text-sm font-semibold text-text hover:border-accent sm:px-3"
-      >
-        <span aria-hidden="true">←</span>
-        <span className="hidden min-[420px]:inline">{boardLabel}</span>
-      </button>
-      <button
-        type="button"
         onClick={onOpenProjects}
         className="flex h-9 shrink-0 items-center rounded-md border border-border px-2 text-sm font-medium text-muted hover:border-accent hover:text-text sm:px-3"
       >
@@ -130,6 +120,7 @@ function WorkspaceHeader({
       >
         ?
       </button>
+      <CloseButton back={t("common.board")} aria-label={boardLabel} title={boardLabel} onClick={onBackToBoard} />
     </header>
   );
 }
@@ -141,8 +132,12 @@ function WorkspaceGuide({ kind, onClose }: { kind: "exercise" | "session"; onClo
     body: t(`coaching.${kind}.guide.${step}.body`),
   }));
 
+  const dialogRef = useDialog(true, onClose);
+
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 print:hidden"
       role="dialog"
       aria-modal="true"
@@ -153,14 +148,7 @@ function WorkspaceGuide({ kind, onClose }: { kind: "exercise" | "session"; onClo
             <p className="text-xs font-semibold uppercase text-accent">{t("coaching.quickStart")}</p>
             <h2 className="mt-1 text-xl font-semibold text-text">{t(`coaching.${kind}.guide.title`)}</h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-8 w-8 text-xl text-muted hover:text-text"
-            aria-label={t("common.close")}
-          >
-            ×
-          </button>
+          <CloseButton corner onClick={onClose} />
         </div>
         <ol className="space-y-4 p-5">
           {steps.map((step, index) => (
@@ -385,6 +373,7 @@ export function ExerciseWorkspace({
   userInitials,
 }: ExerciseWorkspaceProps) {
   const { t } = useTranslation();
+  useLayer(true, onBackToBoard, { escape: true });
   const [showGuide, setShowGuide] = useState(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [pdfError, setPdfError] = useState(false);
@@ -395,6 +384,7 @@ export function ExerciseWorkspace({
   const hasDiagram = Boolean(preview.thumbnailUrl || preview.document?.steps.some((step) => step.elements.length));
   const [choosingGraphic, setChoosingGraphic] = useState(Boolean(source));
   const showPicker = !hasDiagram || choosingGraphic;
+  useLayer(hasDiagram && choosingGraphic, () => setChoosingGraphic(false), { escape: true });
 
   useEffect(() => {
     setShowGuide(!skipAutoGuide && localStorage.getItem("tmc-exercise-guide-seen") !== "1");
@@ -571,6 +561,7 @@ export function SessionWorkspace({
   userInitials,
 }: SessionWorkspaceProps) {
   const { t, language } = useTranslation();
+  useLayer(true, onBackToBoard, { escape: true });
   const [showGuide, setShowGuide] = useState(false);
   const [exerciseQuery, setExerciseQuery] = useState("");
   const [sessionName, setSessionName] = useState(project.name);

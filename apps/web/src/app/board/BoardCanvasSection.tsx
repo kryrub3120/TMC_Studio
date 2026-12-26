@@ -11,6 +11,7 @@
  * - Fit = reset pan so pitch centered, zoom=1
  */
 
+import { paintTeams } from '../../stage/buildShow';
 import { shownPitch } from '../../utils/printView';
 import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRefObject, type CSSProperties } from 'react';
 import type Konva from 'konva';
@@ -23,6 +24,7 @@ import { ViewButton, ViewStrip } from './ViewStrip';
 import { EffectPanels } from './EffectPanels';
 import { useEffectPanel } from './effectPanel';
 import { MotionBar, StepTitle } from './MotionBar';
+import { DragLoupe, useDragLoupe } from './DragLoupe';
 import { BoardHost } from './boardHost';
 import { OutlinePick } from './OutlinePick';
 import { ViewSwitch } from './ViewSwitch';
@@ -35,7 +37,7 @@ import { CanvasShell } from '../../components/CanvasShell';
 import { BoardCanvas } from '../../components/Canvas/BoardCanvas';
 import { CanvasAdapter, type CanvasAdapterProps } from './canvas/CanvasAdapter';
 import { hasCoarsePointer } from './tutorialVisibility';
-import { useTranslation } from '@tmc/ui';
+import { useTranslation, useLayer } from '@tmc/ui';
 import { useUIStore, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP } from '../../store/useUIStore';
 import { useBoardStore } from '../../store';
 import { zoomToCursorPan, clampPanOffset, centerPanOffset } from '../../utils/viewportUtils';
@@ -127,6 +129,7 @@ export interface BoardCanvasSectionProps {
   onUpdateArrowEndpoint: (id: string, endpoint: 'start' | 'end' | 'control', position: Position) => void;
   onPlayerQuickEdit: (id: string, currentNumber: number | null | undefined) => void;
   onTextDoubleClick: (id: string) => void;
+  onStyleText?: (id: string) => void;
   onResizeText?: (id: string, boxWidth: number, position?: Position) => void;
   onMeasureText?: (id: string, box: { width: number; height: number }) => void;
   onTextResizeStateChange?: (id: string, isResizing: boolean) => void;
@@ -168,7 +171,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     zoom,
     pitchConfig,
     pitchSettings,
-    teamSettings,
+    teamSettings: ownTeams,
     playerOrientationSettings,
     gridVisible,
     layerVisibility,
@@ -178,7 +181,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     isElementLocked,
     isPlaying,
     activeTool,
-    isPrintMode,
+    isPrintMode: printMode,
     menu,
     onMenuClose,
     marqueeStart,
@@ -223,6 +226,12 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     activeCanvasInteraction,
     viewportTransformRef,
   } = props;
+
+  // While a PDF is made the board wears the look chosen for the file.
+  const exportLook = useUIStore((s) => s.exportLook);
+  const isPrintMode = exportLook ? exportLook !== 'color' : printMode;
+  const teamSettings = useMemo(() => (exportLook === 'bw' ? paintTeams(ownTeams, 'bw') : ownTeams), [exportLook, ownTeams]);
+
 
   const setZoom = useUIStore((s) => s.setZoom);
   const viewportLocked = useUIStore(isViewLocked);
@@ -729,6 +738,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     setTouchTarget(undefined);
     onMenuClose();
   };
+  useLayer(editable && Boolean(origin), closeWheel);
   const single = selectedIds.length === 1 ? elements.find((el) => el.id === selectedIds[0]) : undefined;
   const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
@@ -757,7 +767,9 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       (y - panOffset.y) / effectiveZoom, next * fitZoom));
     setZoom(next);
   }
+  const loupe = useDragLoupe(!!props.phone, elements, panOffset, effectiveZoom);
   function beginTap(e: React.PointerEvent) {
+    loupe.stop();
     tap.current = undefined;
     setTouchTarget(undefined);
     onMenuClose();
@@ -788,6 +800,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     };
   }
   function finishTap(e: React.PointerEvent) {
+    loupe.stop();
     setTouchDragging(false);
     const start = tap.current;
     tap.current = undefined;
@@ -881,8 +894,10 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       } as CSSProperties}
       onPointerDownCapture={e=>{if(!(e.target as HTMLElement).closest('[data-touch-layer]'))beginTap(e)}}
       onPointerMoveCapture={e => {
+        loupe.move(e);
         const start = tap.current;
         if (start && Math.hypot(start.x - e.clientX, start.y - e.clientY) > 10) {
+          if (start.id) loupe.start(e, start);
           setTouchDragging(true);
           tap.current = undefined;
           previousTap.current = undefined;
@@ -897,6 +912,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         }
       }}
       onPointerCancel={() => {
+        loupe.stop();
         setTouchDragging(false);
         tap.current = undefined;
         previousTap.current = undefined;
@@ -1021,6 +1037,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           />
         )}
       </CanvasShell>
+      <DragLoupe at={loupe.at} />
       {!props.switchInHeader && !props.phone && !focusMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
       {/* On the pitch, at its foot: where the file will write it too. */}
       {QUICK_ANIMATION_ENABLED && focusBars && !effectPanel && (focusMode || !!props.barTarget || props.phone) && <StepTitle />}
@@ -1052,7 +1069,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           touch={singleTap} close={() => setTouchTarget(undefined)} />
       )}
       {editable&&origin&&<div data-touch-layer="" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>
-      <TouchTools selectInkAt={selectInkAt} mouse={!!mouseWheel} key={mouseWheel ? 'menu-' + menu!.seq : wheelTarget?.id ?? 'field'} origin={origin} target={wheelTarget} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={closeWheel} editText={id => onTextDoubleClick?.(id)}/>
+      <TouchTools selectInkAt={selectInkAt} mouse={!!mouseWheel} key={mouseWheel ? 'menu-' + menu!.seq : wheelTarget?.id ?? 'field'} origin={origin} target={wheelTarget} pan={panOffset} scale={effectiveZoom} width={containerSize.width} height={containerSize.height} close={closeWheel} editText={id => onTextDoubleClick?.(id)} styleText={props.onStyleText}/>
       </div>}
       {editable && <OutlinePick />}
     </div>

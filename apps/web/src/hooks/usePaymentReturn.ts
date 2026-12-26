@@ -78,13 +78,13 @@ export function usePaymentReturn(callbacks: PaymentReturnCallbacks): void {
           const tier = useAuthStore.getState().user?.subscription_tier ?? 'free';
           if (tier !== 'free') {
             callbacks.onActivateSuccess(tier as 'pro' | 'team');
-            window.history.replaceState({}, '', window.location.pathname);
+            window.history.replaceState(window.history.state, '', window.location.pathname);
             return;
           }
         }
         // Still free - webhook delayed
         callbacks.onActivateDelayed();
-        window.history.replaceState({}, '', window.location.pathname);
+        window.history.replaceState(window.history.state, '', window.location.pathname);
       })();
     }
 
@@ -101,7 +101,7 @@ export function usePaymentReturn(callbacks: PaymentReturnCallbacks): void {
         const tierChanged = newTier !== previousTier;
 
         callbacks.onPortalReturn(tierChanged, newTier);
-        window.history.replaceState({}, '', window.location.pathname);
+        window.history.replaceState(window.history.state, '', window.location.pathname);
       });
     }
 
@@ -109,7 +109,7 @@ export function usePaymentReturn(callbacks: PaymentReturnCallbacks): void {
     else if (checkoutStatus === 'cancelled') {
       hasRun.current = true;
       callbacks.onCancelled();
-      window.history.replaceState({}, '', window.location.pathname);
+      window.history.replaceState(window.history.state, '', window.location.pathname);
     }
   }, [callbacks]);
 }

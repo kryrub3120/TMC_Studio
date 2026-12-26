@@ -19,6 +19,9 @@ Niezmienniki kodu (błąd = P0): `CLAUDE.md`.
 - Nowe panele pozwalały pobrać PDF bez Pro i poza limitem (przegląd PR #336) → każda nowa droga do eksportu
   lub zapisu przechodzi przez te same uprawnienia (`docs/ENTITLEMENTS.md`) albo jest jawną decyzją Krystiana.
 
+- Strażnik opiekuna klubu blokował też `transfer_ownership()`, a test nie wywoływał tej funkcji (26.12) → każde nowe RPC
+  dostaje test pgTAP, który je wywołuje i sprawdza udany wynik.
+
 ## Proces i agenci
 
 - PR przemycił migrację na produkcję (#64) → przed merge przejrzyj `git diff --name-only origin/main...HEAD`.

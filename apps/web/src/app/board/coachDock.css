@@ -12,7 +12,7 @@
 .coach-dock button { touch-action: manipulation; min-height: 44px; min-width: 44px; }
 .coach-dock button:disabled { opacity: .43; }
 .coach-help { position: absolute; top: 12px; left: 12px; width: 48px; font-size: 22px; }
-.coach-body button[aria-pressed=true] { background: #75efd0; color: #092d28; }
+.coach-body button[aria-pressed=true] { background: var(--color-accent); color: #092d28; }
 .coach-sheet { position: fixed; inset: auto 0 12px; margin: auto; width: min(568px, 96vw); max-height: 80dvh; border-radius: 24px; padding: 0; overscroll-behavior: contain; }
 .coach-sheet.guide { inset: 12px auto auto 12px; width: min(414px, 94vw); }
 .coach-sheet::backdrop { background: #02061745; }
@@ -36,9 +36,9 @@
 .coach-group button { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 48px; min-height: 48px; padding: 0 12px; border-radius: 15px; white-space: nowrap; font-size: 14px; touch-action: manipulation; }
 .coach-group button:disabled { opacity: .43; }
 .coach-group button:enabled:active { background: #ffffff2e; }
-.coach-group button[aria-pressed=true] { background: #75efd033; color: #75efd0; }
+.coach-group button[aria-pressed=true] { background: color-mix(in srgb, var(--color-accent) 20%, transparent); color: var(--color-accent); }
 .coach-group .coach-tile { flex-direction: column; gap: 2px; min-width: 58px; padding: 0 6px; font-size: 11px; line-height: 14px; }
-.coach-group .coach-play, .coach-group .coach-launch { background: #75efd0; color: #092d28; }
+.coach-group .coach-play, .coach-group .coach-launch { background: var(--color-accent); color: #092d28; }
 .coach-group .coach-launch { touch-action: none; }
 .coach-steps { display: flex; gap: 4px; min-width: 48px; max-width: 308px; overflow-x: auto; scrollbar-width: none; overscroll-behavior: contain; }
 .coach-group .coach-steps button { padding: 0; }
@@ -53,12 +53,12 @@
 .coach-above .coach-group button { min-height: 44px; border-radius: 17px; }
 .coach-mark { margin-right: auto; user-select: none; border: 1px solid #ffffff26; border-radius: 6px; padding: 5px 11px; background: #0b14258c; color: #ffffffb3; font-size: 11px; font-weight: 600; letter-spacing: .18em; }
 /* The caption as the show writes it. */
-.coach-title { max-width: min(46vw, 520px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 16px 0 24px; border: 0; min-height: 44px; font: 400 24px/44px Anton, Impact, sans-serif; text-transform: uppercase; color: #fff; background: linear-gradient(100deg, var(--accent, #ffd60a) 0 13px, #0b1425 13px); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); text-align: center; pointer-events: auto; touch-action: manipulation; }
+.coach-title { max-width: min(46vw, 520px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 16px 0 24px; border: 0; min-height: 44px; font: 400 calc(24px * var(--grow, 1))/44px Anton, Impact, sans-serif; text-transform: uppercase; color: var(--ink, #fff); background: linear-gradient(100deg, var(--accent, #ffd60a) 0 13px, var(--line, #0b1425) 13px 15px, var(--plate, #0b1425) 15px); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); text-align: center; pointer-events: auto; touch-action: manipulation; }
 .coach-title[data-print] { background: transparent; color: #000; }
-.coach-caption .coach-title { max-width: 100%; }
+.coach-caption .coach-title { max-width: 100%; width: fit-content; }
 /* The caption stands at the foot of the pitch, above whatever lies on the bottom of the board. */
 .coach-title.on-pitch { --title-floor: 8px; position: absolute; z-index: 6; bottom: max(calc(var(--pitch-foot, 0px) + 18px), var(--title-floor)); left: var(--pitch-x, 50%); transform: translateX(-50%); width: max-content; max-width: max(160px, calc(var(--pitch-w, 100%) - 16px)); white-space: normal; text-wrap: balance; border-radius: 10px; }
-.coach-title.on-pitch:hover, .coach-title.on-pitch:focus-visible { outline: 2px dashed #75efd0; outline-offset: -5px; }
+.coach-title.on-pitch:hover, .coach-title.on-pitch:focus-visible { outline: 2px dashed var(--color-accent); outline-offset: -5px; }
 .coach-title.on-pitch[data-align=left] { left: calc(var(--pitch-x) - var(--pitch-w) / 2 + 8px); transform: none; }
 .coach-title.on-pitch[data-align=right] { left: calc(var(--pitch-x) + var(--pitch-w) / 2 - 8px); transform: translateX(-100%); }
 .board-page:has(.coach-above .coach-group) .coach-title.on-pitch { --title-floor: 64px; }
@@ -69,7 +69,7 @@
   [data-testid=board-viewport]:has(.coach-bottom:not(.docked) .coach-above .coach-group) > .coach-title.on-pitch { --title-floor: 214px; }
 }
 @media (max-width: 560px) {
-  .coach-title { font-size: 22px; line-height: 28px; padding-block: 8px; }
+  .coach-title { font-size: calc(22px * var(--grow, 1)); line-height: 28px; padding-block: 8px; }
 }
 .coach-rotate { position: fixed; top: 68px; right: 12px; width: 48px; height: 48px; display: grid; place-items: center; touch-action: manipulation; }
 .coach-file { position: fixed; top: 68px; left: 12px; z-index: 21; display: grid; gap: 8px; width: min(340px, calc(100% - 24px)); padding: 10px; border-radius: 24px; border: 1px solid #ffffff38; background: #0b1425f7; color: #f8fafc; box-shadow: 0 6px 24px #02061747; font-size: 14px; }
@@ -116,12 +116,12 @@
 .coach-caption { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); width: min(520px, calc(100% - 24px)); display: grid; gap: 4px; padding: 6px; border-radius: 30px; z-index: 21; }
 .coach-caption-line { display: flex; gap: 6px; }
 .coach-caption-text { flex: 1; min-width: 0; min-height: 44px; padding: 11px 16px; border-radius: 24px; background: #ffffff14; color: #f8fafc; font-size: 16px; line-height: 22px; overflow-wrap: anywhere; outline: none; cursor: text; user-select: text; -webkit-user-select: text; }
-.coach-caption-text:focus { box-shadow: inset 0 0 0 2px #75efd0; }
+.coach-caption-text:focus { box-shadow: inset 0 0 0 2px var(--color-accent); }
 .coach-caption-text:empty::before { content: attr(data-placeholder); color: #cbd5e1; }
-.coach-caption-done { align-self: start; min-height: 44px; padding: 0 18px; border-radius: 99px; background: #75efd0; color: #092d28; font-weight: 700; }
+.coach-caption-done { align-self: start; min-height: 44px; padding: 0 18px; border-radius: 99px; background: var(--color-accent); color: #092d28; font-weight: 700; }
 .coach-sheet-quick { position: fixed; top: 68px; left: 12px; z-index: 21; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: min(620px, calc(100% - 24px)); padding: 8px; border-radius: 24px; border: 1px solid #ffffff38; background: #0b1425f7; color: #f8fafc; box-shadow: 0 6px 24px #02061747; font-size: 12px; font-weight: 600; }
 .coach-sheet-quick button { display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 72px; min-width: 0; padding: 8px 4px; border-radius: 16px; line-height: 1.2; text-align: center; touch-action: manipulation; }
-.coach-sheet-quick button[aria-pressed=true] { background: #75efd033; color: #75efd0; }
+.coach-sheet-quick button[aria-pressed=true] { background: color-mix(in srgb, var(--color-accent) 20%, transparent); color: var(--color-accent); }
 .coach-sheet-quick button:active { background: #ffffff2e; }
 .coach-quick-thumb { display: flex; align-items: center; justify-content: center; width: 54px; height: 36px; }
 @media (max-width: 560px) { .coach-sheet-quick { grid-template-columns: repeat(3, 1fr); } }
@@ -133,7 +133,7 @@
 .coach-hint { padding: 0 10px; white-space: nowrap; }
 .coach-group .coach-swatch { min-width: 44px; padding: 0; }
 .coach-swatch span { width: 24px; height: 24px; border-radius: 99px; border: 2px solid #0b1425; }
-.coach-swatch[aria-pressed=true] span { box-shadow: 0 0 0 3px #75efd0; }
+.coach-swatch[aria-pressed=true] span { box-shadow: 0 0 0 3px var(--color-accent); }
 @media (max-width: 680px) {
   .coach-above .coach-group { flex-wrap: wrap; justify-content: center; }
 }
@@ -163,14 +163,18 @@
   .coach-top button:hover, .coach-group button:not(.coach-launch, .coach-play, [aria-pressed=true]):enabled:hover,
   .coach-help:hover, .coach-rotate:hover { background-color: #ffffff1f; }
   .coach-group .coach-launch:hover, .coach-group .coach-play:enabled:hover { background: #a4f6e1; }
-  .coach-group button:focus-visible, .coach-top button:focus-visible { outline: 2px solid #75efd0; outline-offset: -2px; }
+  .coach-group button:focus-visible, .coach-top button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
   /* Only the strip of numbered moves shrinks. Longer labels must not push zoom onto the pitch. */
   .coach-bottom .coach-group:has(.coach-steps) { flex: 1 1 0; min-width: 242px; max-width: max-content; }
   .coach-bottom .coach-group .coach-steps { max-width: 308px; }
 }
 /* The top bar may only reach the 2D / 2.5D switch in the middle: words give way first. */
-@media (min-width: 1024px) and (max-width: 1300px) and (pointer: fine) {
+@media (min-width: 1024px) and (max-width: 1400px) and (pointer: fine) {
   .coach-top .coach-setting-label { display: none; }
+}
+/* Spanish and Polish words are the longest: "Playback" gives way up to a wide desktop. */
+@media (min-width: 1024px) and (max-width: 2000px) and (pointer: fine) {
+  :is(:lang(es), :lang(pl)) .coach-top [data-testid=focus-motion-settings] .coach-setting-label { display: none; }
 }
 @media (min-width: 1024px) and (max-width: 1919px) and (pointer: fine) {
   .coach-top .coach-new-label { display: none; }
@@ -191,8 +195,8 @@
 /* The progress of the playback, along the lower edge of the steps group. */
 .coach-group:has(.coach-progress) { position: relative; }
 .coach-progress { position: absolute; left: 14px; right: 14px; bottom: 1px; height: 3px; overflow: hidden; border-radius: 99px; pointer-events: none; }
-.coach-progress > span { display: block; height: 100%; background: #75efd0; transform: scaleX(0); transform-origin: left; }
-.coach-group .coach-steps button[data-drop] { box-shadow: inset 0 0 0 2px #75efd0; }
+.coach-progress > span { display: block; height: 100%; background: var(--color-accent); transform: scaleX(0); transform-origin: left; }
+.coach-group .coach-steps button[data-drop] { box-shadow: inset 0 0 0 2px var(--color-accent); }
 /* Under the board in the editor: the same groups, on the page instead of over the pitch. */
 .coach-bottom.docked { position: relative; inset: auto; padding: 6px 12px; min-height: 70px; align-content: center; }
 .coach-bottom.docked > .coach-above { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 4px); }
@@ -268,4 +272,17 @@
 @media (min-width: 1280px) {
   .coach-bottom.docked .coach-group .coach-tile { min-width: 56px; font-size: 12px; }
   .coach-bottom.docked .coach-group .coach-steps button { min-width: 48px; }
+}
+
+/* "Save image / PDF" by the camera: in full where there is room, short below that, never an icon alone. */
+@media (min-width: 1728px), (min-width: 1180px) and (orientation: landscape) and (pointer: coarse) {
+  .coach-top .coach-picture-short { display: none; }
+  .coach-top .coach-picture-full { display: inline; }
+}
+/* Fingers on a narrow bar: the camera keeps its words, the settings are icons. */
+@media (max-width: 1100px) and (pointer: coarse) {
+  .coach-top .coach-setting-label, .coach-top .coach-new-label { display: none; }
+}
+@media (min-width: 1101px) and (max-width: 1400px) and (pointer: coarse) {
+  :lang(es) .coach-top .coach-setting-label { display: none; }
 }

@@ -60,11 +60,13 @@ test('one step in 2.5D is a picture, shown with the whole pitch', async ({ page 
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test('has a Focus button, and the export menu stays on the screen', async ({ page }) => {
+  test('has a Focus button, and the save window stays on the screen', async ({ page }) => {
     await openBoard(page);
-    await expect(page.getByTestId('touch-enter-focus')).toBeInViewport({ ratio: 1 });
-    await page.locator('[data-tour="export"]').tap();
-    const box = (await page.locator('[data-tour="export-menu"]').boundingBox())!;
+    await page.getByTestId('phone-menu').tap();
+    await expect(page.getByTestId('phone-menu-focus')).toBeInViewport({ ratio: 1 });
+    await page.getByTestId('phone-menu-close').tap();
+    await page.getByTestId('phone-save').tap();
+    const box = (await page.getByTestId('show-sheet').boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(390);
   });

@@ -45,7 +45,7 @@ function colorsOnly(settings?: TeamSettings): TeamSettings | undefined {
 export function sharedShow(show: Show, names: boolean): SharedShow {
   const { steps } = names ? show : withoutNames(show);
   return {
-    steps: steps.map(({ elements, title, outline, outlines }) => ({ elements, title, outline, outlines })),
+    steps: steps.map(({ elements, title, outline, outlines, titleLook }) => ({ elements, title, outline, outlines, titleLook })),
     pitchConfig: show.pitchConfig,
     pitchSettings: show.pitchSettings,
     teamSettings: colorsOnly(show.teamSettings),
@@ -72,6 +72,7 @@ export function sharedBoard(title: string, show: SharedShow): BoardDocument | nu
         elements: step.elements,
         outline: step.outline ? [...step.outline] : undefined,
         outlines: step.outlines ? [...step.outlines] : undefined,
+        titleLook: step.titleLook,
       })),
       pitchConfig: show.pitchConfig,
       pitchSettings: show.pitchSettings,
@@ -87,7 +88,7 @@ export function sharedBoard(title: string, show: SharedShow): BoardDocument | nu
 
 /* The dev test login has no server: its links live in this browser, for trying out. */
 const DEV_KEY = 'tmc-dev-shares';
-type DevShares = Record<string, NewShare & { revoked?: boolean }>;
+type DevShares = Record<string, NewShare & { revoked?: boolean; createdAt?: string; updatedAt?: string }>;
 const devShares = (): DevShares => JSON.parse(localStorage.getItem(DEV_KEY) ?? '{}') as DevShares;
 const keepDevShares = (shares: DevShares) => localStorage.setItem(DEV_KEY, JSON.stringify(shares));
 
@@ -95,7 +96,8 @@ export async function shareAnimation(share: NewShare): Promise<string> {
   if (isDevCloudActive()) {
     const all = devShares();
     const id = (await findSharedAnimation(share.sourceKey)) ?? crypto.randomUUID().replace(/-/g, '');
-    keepDevShares({ ...all, [id]: share });
+    const now = new Date().toISOString();
+    keepDevShares({ ...all, [id]: { ...share, createdAt: all[id]?.createdAt ?? now, updatedAt: now } });
     return id;
   }
   if (!supabase) throw new Error('No server for links');
@@ -146,4 +148,49 @@ export async function findSharedAnimation(sourceKey: string): Promise<string | n
   const { data, error } = await supabase.from('shared_animations').select('id').eq('source_key', sourceKey).is('revoked_at', null).maybeSingle();
   if (error) throw error;
   return (data as { id: string } | null)?.id ?? null;
+}
+
+/** One of the owner's working links, as the list in the account shows it. */
+export interface OwnShare {
+  id: string;
+  title: string;
+  view: ShareView;
+  /** The project it came from. Null when the board was not a saved project: deleting a project leaves such a link. */
+  projectId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** The owner's working links, the newest change first. Switched off ones are not kept in the list. */
+export async function listSharedAnimations(): Promise<OwnShare[]> {
+  if (isDevCloudActive()) {
+    return Object.entries(devShares())
+      .filter(([, share]) => !share.revoked)
+      .map(([id, { title, view, projectId, createdAt = '', updatedAt = '' }]) => ({ id, title, view, projectId, createdAt, updatedAt }))
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+  if (!supabase) return [];
+  // The row rule gives only one's own; the copy and its picture are not needed here.
+  const { data, error } = await supabase
+    .from('shared_animations')
+    .select('id, title, view, project_id, created_at, updated_at')
+    .is('revoked_at', null)
+    .order('updated_at', { ascending: false });
+  if (error) throw error;
+  type Row = { id: string; title: string; view: ShareView; project_id: string | null; created_at: string; updated_at: string };
+  return ((data ?? []) as Row[]).map((row) => ({
+    id: row.id, title: row.title, view: row.view, projectId: row.project_id, createdAt: row.created_at, updatedAt: row.updated_at,
+  }));
+}
+
+/** The limits of `share_animation` in the database; shown in the list, enforced there. */
+export const SHARE_LIMITS = { free: 20, paid: 500 };
+
+/** The picture of one link, as a base64 JPEG. Null when it has none. */
+export async function getSharedPreview(id: string): Promise<string | null> {
+  if (isDevCloudActive()) return devShares()[id]?.preview ?? null;
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('get_shared_preview', { p_id: id });
+  if (error) throw error;
+  return (data as string | null) ?? null;
 }

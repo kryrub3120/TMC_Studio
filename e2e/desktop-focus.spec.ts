@@ -44,6 +44,8 @@ test('the last explicit mode survives reload in both directions', async ({ page 
   await expect(page.getByTestId('focus-motion')).toBeVisible();
   await page.getByTestId('touch-exit-focus').click();
   await expect(page.getByTestId('board-rail')).toBeVisible();
+  // Leaving Focus drops its history entry a moment later; a reload before that is cancelled.
+  await expect.poll(() => page.evaluate(() => window.history.state?.tmcLayer)).toBe(1);
   await page.reload();
   await expect(page.getByTestId('board-rail')).toBeVisible();
 });
@@ -61,7 +63,7 @@ test('library shortcuts open the requested type, and the full library can still 
     const width = (await library.boundingBox())!.width;
     await page.getByTestId('library-resize').click();
     await expect.poll(async () => (await library.boundingBox())?.width).toBeLessThan(width);
-    await library.locator('header button').first().click();
+    await library.getByTestId('library-back').click();
     await expect(library).toBeHidden();
   }
 });
@@ -98,26 +100,26 @@ test('the plan is its own project, fed from the board, and survives a reload', a
   const form = page.getByTestId('rail-form-exercise');
   await form.getByRole('spinbutton').first().fill('16');
   await page.getByTestId('coaching-more').click();
-  await form.getByRole('button', { name: '+ Cel' }).click();
-  await form.locator('textarea').first().fill('Pressing');
+  await page.getByTestId('coaching-panel').getByRole('button', { name: '+ Cel' }).click();
+  await page.getByTestId('coaching-panel').locator('textarea').first().fill('Pressing');
   await page.getByTestId('rail-add-plan').click();
   const panel = page.getByTestId('rail-form-session');
   const rows = panel.getByTestId('plan-item');
-  const popover = panel.getByTestId('coaching-popover');
+  const popover = page.getByTestId('coaching-popover').or(page.getByTestId('coaching-panel'));
   const total = panel.getByTestId('plan-total');
   await expect(total).toHaveText('16 min');
   // The plan is dated without anyone picking a day.
   await expect(panel.getByTestId('plan-date')).toContainText(/^(Dziś|Jutro), /);
   await panel.getByTestId('plan-add').click();
-  await panel.getByTestId('plan-source').first().click();
-  await popover.getByRole('button', { name: 'Gotowe' }).click();
+  await page.getByTestId('plan-source').first().click();
+  await popover.getByRole('button', { name: 'Zamknij' }).click();
   await rows.last().click();
   await popover.getByRole('textbox', { name: 'Nazwa ćwiczenia' }).fill('Rondo');
   await popover.getByRole('spinbutton').fill('9');
   await popover.getByRole('button', { name: 'Wcześniej w planie' }).click();
   await expect(total).toHaveText('25 min');
   await panel.getByTestId('coaching-more').click();
-  await popover.locator('textarea').first().fill('Jan');
+  await popover.getByRole('textbox', { name: 'Inne osoby' }).fill('Jan');
   type Stored = { document: { projectType?: string; sessionPlanDetails?: { date: string; staff: string; exercises: unknown[] } } };
   const plans = async () => (await readCloudProjects(page, 'dev-e2e-desktop-focus') as unknown as Stored[])
     .filter(project => project.document.projectType === 'session');
@@ -140,10 +142,10 @@ test('the plan is its own project, fed from the board, and survives a reload', a
   await panel.getByRole('button', { name: 'Cofnij' }).click();
   await expect(total).toHaveText('25 min');
   await panel.getByTestId('coaching-more').click();
-  await expect(popover.locator('textarea').first()).toHaveValue('Jan');
+  await expect(popover.getByRole('textbox', { name: 'Inne osoby' })).toHaveValue('Jan');
   await openExerciseBar(page);
   await page.getByTestId('coaching-more').click();
-  await expect(form.locator('textarea').first()).toHaveValue('Pressing');
+  await expect(page.getByTestId('coaching-panel').locator('textarea').first()).toHaveValue('Pressing');
 });
 
 test('only one strip at a time takes the bottom of the editor', async ({ page }) => {

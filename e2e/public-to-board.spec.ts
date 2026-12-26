@@ -70,6 +70,9 @@ test('back from board restores landing without console errors', async ({ page })
     if (message.type() === 'error') errors.push(message.text());
   });
   await openFrom(page, '/');
+  // Back first closes the Add panel that was opened, one step a press.
+  await page.goBack();
+  await expect(page.getByTestId('board-panel')).toBeHidden();
   await page.goBack();
   // The coach has already clicked on the board, so it asks before leaving.
   await page.getByTestId('leave-prompt').getByRole('button', { name: 'Leave', exact: true }).click();

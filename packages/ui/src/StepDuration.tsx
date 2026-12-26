@@ -1,5 +1,6 @@
 /** Time of a step: ready values and a slider, in a small panel above the bar. */
 
+import { useLayer } from './backStack.js';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from './i18n.js';
@@ -19,6 +20,7 @@ export interface StepDurationProps {
 export const StepDuration: React.FC<StepDurationProps> = ({ value, onChange, className = '' }) => {
   const { t, language } = useTranslation();
   const [open, setOpen] = useState(false);
+  useLayer(open, () => setOpen(false));
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const name = (seconds: number) => (seconds === AUTO ? t('bottomSteps.auto')

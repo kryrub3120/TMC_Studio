@@ -175,7 +175,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     eyebrow: '📤 Share',
     title: 'Export and share with your team',
     description: 'Export your drill as PNG, GIF animation, or PDF. Press ? for the full shortcut sheet. Your tactical library is ready for matchday.',
-    targetSelector: '[data-tour="export-menu"]',
+    targetSelector: '[data-tour="export"]',
     position: 'bottom',
     durationMs: 8000,
     keycaps: ['⌘E', '⇧⌘G', '⇧⌘P', '?'],

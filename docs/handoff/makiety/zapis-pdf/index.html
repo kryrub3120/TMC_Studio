@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Zapis obrazu i PDF</title>
+<meta name="claude:search" content="Klikalna makieta edytora TMC Studio na jednej stronie do przewijania: przycisk Save image / PDF na górnym pasku, okno zapisu z PDF-em dla jednego kroku miejsce linku w Udostępnij i lista udostępnionych linków w panelu konta. Ekrany laptopa, iPada i telefonu na ciemnym tle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:#22324f;color:#f8fafc;font:500 17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}:focus-visible{outline:3px solid #75efd0;outline-offset:2px}
+nav{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:8px 16px;background:#22324f;border-bottom:1px solid #42557a}
+nav a{display:flex;align-items:center;min-height:44px;color:#f8fafc;font-weight:700;font-size:16px;text-decoration:none}nav a:hover{color:#75efd0}
+nav .seg{width:auto}nav .seg button{padding:0 14px}
+main{max-width:1472px;margin:0 auto;padding:0 16px 72px}section{padding-top:56px}
+h1,h2{margin:0;font-weight:800;line-height:1.12;text-wrap:balance}h1{font-size:clamp(30px,4vw,46px)}h2{font-size:clamp(26px,3.200vw,38px)}
+section>p{margin:10px 0 0;max-width:68ch;color:#d5deee}figure{margin:28px 0 0}figcaption{margin-bottom:8px;font-weight:700;font-size:16px}
+.fit{overflow-x:auto;border-radius:14px}.duo{display:flex;flex-wrap:wrap;gap:0 32px;align-items:flex-start}
+table{border-collapse:collapse;width:100%;margin-top:28px;font-size:17px}th,td{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid #42557a;vertical-align:top}th{color:#b8c4da;font-weight:600}td:first-child{font-weight:700}td:last-child{color:#75efd0;font-weight:600}
+.app,.bars{font:500 15px/1.4 Inter,system-ui,sans-serif}.app{position:relative;overflow:hidden;background:#0b1425;color:#f8fafc}.app canvas{display:block}
+.seg{display:grid;gap:4px;padding:4px;border-radius:12px;border:1px solid #42557a;background:#0b1425}.seg button{min-height:44px;padding:0 6px;border-radius:9px;font-weight:700;font-size:14px;line-height:1.2}.seg button[aria-pressed=true]{background:#f8fafc;color:#0b1425}.seg small{color:#75efd0;margin-left:6px;font-size:12px}.seg [aria-pressed=true] small{color:#0b6b55}
+.focus{position:absolute;z-index:2;inset:12px 12px auto;display:flex;align-items:center;gap:8px;height:48px}.focus .sw{position:absolute;left:50%;transform:translateX(-50%)}
+.focus.ipad .sw{left:auto;right:186px;transform:none}
+.q,.exit{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;min-width:48px;border-radius:99px;border:1px solid #ffffff38;background:#0b1425}.exit{margin-left:auto;padding:0 16px;background:#6ee7b7;color:#062016;font-size:14px}
+.pill{display:inline-flex;align-items:center;height:48px;padding:0 4px;border-radius:99px;border:1px solid #ffffff38;background:#0b1425;white-space:nowrap}
+.it{display:flex;align-items:center;gap:8px;height:40px;min-width:44px;justify-content:center;padding:0 11px;border-radius:99px;font-size:14px}.it b{font-weight:600}.dot{width:8px;height:8px;border-radius:9px;background:#75efd0}
+[data-hot]{box-shadow:0 0 0 2px #ffd60a}button.it:hover{background:#ffffff1f}
+.sw{display:flex;padding:3px;gap:2px;border:1px solid #ffffff38;border-radius:99px;background:#0b1425}.sw b{padding:6px 16px;border-radius:99px}.sw b:first-child{background:#75efd0;color:#092d28}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:8px;height:57px;padding:0 12px;background:#101a2e;border-bottom:1px solid #2a3a58;white-space:nowrap}.top .t{width:26px;height:26px;display:grid;place-items:center;border-radius:7px;background:#34d399}.nm{overflow:hidden;text-overflow:ellipsis;font-weight:600}.ok{color:#6ee7b7}.sp{flex:1}
+.top .sw{position:absolute;left:50%;transform:translateX(-50%)}.g{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 13px;border-radius:12px;background:#1b2942;font-weight:700;font-size:14px;flex:none}.g.m{background:#6ee7b7;color:#062016}.g.w{background:#f8fafc;color:#0b1425}.g.r{width:44px;padding:0;border-radius:99px}.av{background:#42557a}
+.rail{position:absolute;left:0;top:57px;bottom:0;width:84px;padding-top:14px;background:#101a2e;border-right:1px solid #2a3a58;text-align:center;font-size:12px}.rail span{display:block;padding:36px 0 10px;background:radial-gradient(circle at 50% 22px,#42557a 11px,#0000 12px)}
+.grass{position:absolute;right:0;display:grid;place-items:center}.grass canvas{border-radius:8px}
+.dock{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:10px}.dock>div,.telDock>div{display:flex;align-items:center;gap:6px;padding:5px;border-radius:26px;border:1px solid #ffffff38;background:#0b1425}.dock span,.dock b{display:grid;place-items:center;height:44px;min-width:44px;padding:0 10px;border-radius:15px;font-size:14px;font-weight:600}.dock .mint,.pl{background:#75efd0;color:#092d28}.dock .on,.telDock .on{background:#f8fafc;color:#0b1425}.mv{background:#1b2942}
+.telDock{position:absolute;inset:auto 0 0;padding:8px;display:grid;gap:8px;background:#101a2e}.telDock>div{border-radius:14px;justify-content:space-between}.telDock b,.telDock span{display:grid;place-items:center;min-height:52px;min-width:46px;padding:0 6px;border-radius:11px;font-size:13px;font-weight:600}
+.two{position:absolute;inset:0;display:flex}.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#060c18}.film{border-radius:12px;overflow:hidden}.info{margin:0;height:30px;color:#b8c4da}.info b{color:#f8fafc;margin-right:6px}
+.panel{width:400px;display:flex;flex-direction:column;background:#0f1a2f;border-left:1px solid #2a3a58}.head{display:flex;align-items:center;justify-content:space-between;min-height:62px;padding:6px 10px 0 20px}.head h3{margin:0;font-size:19px;font-weight:800}
+.back{display:flex;align-items:center;gap:9px;height:48px;padding:0 18px 0 13px;border-radius:99px;border:1.5px solid #7f93b8;background:#2a3d60;font-weight:700;font-size:16px}
+.body{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:15px;padding:10px 20px 14px}.foot{display:grid;gap:4px;padding:14px 20px 16px;border-top:1px solid #2a3a58}.main{min-height:52px;border-radius:14px;background:#75efd0;color:#092d28;font-weight:800;font-size:16px}.plain{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.field>span{display:block;margin-bottom:6px;font-size:14px;font-weight:600;color:#b8c4da}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tiles button{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 11px;border:1px solid #42557a;border-radius:14px;text-align:left;font-weight:700;line-height:1.25}.tiles [aria-pressed=true]{border-color:#75efd0;box-shadow:inset 0 0 0 1px #75efd0;background:#75efd014}.tiles small{display:block;font-weight:500;font-size:13px;color:#a8b4c8}.tiles .pPro{color:#75efd0}
+.nums{display:flex;gap:6px;margin-top:8px}.nums button{width:44px;height:44px;border-radius:99px;background:#1b2942;font-weight:700}.nums [aria-pressed=true]{background:#75efd0;color:#092d28}
+.link{display:grid;grid-template-columns:22px 1fr;gap:10px 12px;padding:14px;border-radius:14px;background:#1b2942}.link>:nth-child(n+3){grid-column:1/-1}.link b{font-size:16px}.link p{margin:2px 0 0;color:#cbd6ea;font-size:14px}.copy{min-height:48px;border-radius:12px;background:#f8fafc;color:#0b1425;font-weight:800;font-size:16px}.link output{padding:10px 12px;border-radius:10px;background:#0b1425}.no{border:1.5px solid #ffd60a}.no svg{color:#ffd60a}
+h4{margin:4px 0 -6px;font-size:16px}.area{min-height:60px;padding:10px 12px;border:1px solid #42557a;border-radius:12px;background:#0b1425}.switch{display:flex;align-items:center;justify-content:space-between;min-height:44px;flex:none;font-weight:600}.switch i{width:46px;height:28px;padding:3px;border-radius:99px;background:#42557a}.switch i::after{content:'';display:block;width:22px;height:22px;border-radius:99px;background:#fff}[aria-checked=true] i{background:#17b890}[aria-checked=true] i::after{margin-left:18px}
+.paper{background:#fff;color:#0b1425;display:flex;flex-direction:column;justify-content:space-between;border-radius:3px;line-height:1.2}.paper>div{display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap}.cap{font:400 1.350em Anton,sans-serif}.papers{display:flex;flex-wrap:wrap;gap:16px}
+.acc{position:absolute;z-index:3;right:12px;top:64px;bottom:12px;width:400px;display:flex;flex-direction:column;background:#101a2e;border:1px solid #42557a;border-radius:18px;overflow:hidden}.acc .head{border-bottom:1px solid #2a3a58;padding-right:8px}.acc .body{gap:10px;padding:14px}.acc .back{flex:none}.x{display:grid;place-items:center;width:48px;height:48px;border-radius:99px;border:1.5px solid #7f93b8;background:#2a3d60}
+.me{display:flex;align-items:center;gap:12px;font-size:16px}.me .av{display:grid;place-items:center;width:48px;height:48px;border-radius:99px;font-weight:700}.row{display:flex;align-items:center;gap:12px;flex:none;min-height:60px;padding:8px 16px;border-radius:16px;background:#1b2942;text-align:left}.row span{flex:1}.row small{display:block;color:#b8c4da;font-size:13px}.row i{min-width:28px;padding:3px 8px;border-radius:99px;background:#75efd0;color:#092d28;font-weight:800;font-style:normal;text-align:center}.row em{font-style:normal;font-size:20px;color:#b8c4da}
+.note{margin:0;color:#d5deee;font-size:14px}.count{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}.count i{flex:0 0 100%;height:6px;border-radius:9px;background:#2a3d60;overflow:hidden}.count u{display:block;height:100%;background:#75efd0}.full{padding:12px 14px;border:1.5px solid #ffd60a;border-radius:14px}.full p{margin:2px 0 10px;font-size:14px;color:#d5deee}.full button{min-height:44px;padding:0 18px;border-radius:12px;background:#75efd0;color:#092d28;font-weight:800}
+article{display:grid;grid-template-columns:104px 1fr;gap:10px 12px;flex:none;padding:12px;border-radius:16px;background:#1b2942}.th{border-radius:8px;overflow:hidden;height:58px}article b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}article small{display:block;color:#b8c4da;font-size:13px;line-height:1.35}article p{grid-column:1/-1;display:flex;gap:6px;margin:0}article p button{flex:1 1 auto;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid #42557a;font-weight:700;font-size:14px}article .cp{background:#f8fafc;border-color:#f8fafc;color:#0b1425}article .bad{color:#fda4a4}
+.empty{margin:auto;display:grid;justify-items:center;gap:8px;padding:0 24px;text-align:center}.empty svg{width:44px;height:44px;color:#75efd0}.empty b{font-size:19px}.empty p{margin:0 0 10px;color:#d5deee}.empty .main{padding:0 22px}
+.shade{position:absolute;z-index:6;inset:0;display:grid;place-items:center;background:#050a14c9}.card{width:min(420px,calc(100% - 32px));padding:22px;border-radius:20px;background:#101a2e;border:1px solid #42557a}.card h3{margin:0;font-size:20px}.card p{margin:8px 0 18px;color:#d5deee}.card div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card button{min-height:48px;border-radius:12px;background:#1b2942;font-weight:700}.card .kill{background:#dc2626}
+.two2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;margin:-6px 0 -10px}.plainT{padding:13px 20px}
+.toast{position:absolute;z-index:5;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:6px 8px 6px 18px;border-radius:99px;background:#f8fafc;color:#0b1425;font-weight:700;white-space:nowrap}.toast button{min-height:44px;padding:0 16px;border-radius:99px;background:#0b1425;color:#f8fafc}
+.telTwo{flex-direction:column}.telTwo .stage{flex:none;height:356px;padding-top:58px}.telTwo .panel{width:auto;flex:1;min-height:0;border:0}.telTwo>.back{position:absolute;top:4px;right:6px}.telTwo .head{min-height:44px}.telTwo .body,.telTwo .foot{padding-inline:16px}
+.bars{display:grid;gap:22px;width:1888px}.bars>div>p{margin:0 0 6px;font-size:22px;font-weight:700}.bars .scr{position:relative;height:72px;padding:12px;background:#0d1626;border-radius:10px 10px 0 0}.bars .scr.n{padding:0;height:57px;overflow:hidden}.bars .scr>.sw{position:absolute;top:14px;left:50%;transform:translateX(-50%)}.bars [data-bar]{pointer-events:none}
+.ba{display:grid;gap:14px;padding:28px;border-radius:14px;background:#0d1626;margin-top:28px;overflow-x:auto}.ba p{margin:0 0 6px;font-weight:700}
+@media(max-width:700px){th:nth-child(2),td:nth-child(2){display:none}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.tel .acc{inset:57px 0 0;width:auto;border-radius:0;border-width:0}
+#lista .top [data-hot]{box-shadow:none}
+</style></head><body>
+<nav aria-label="Części makiety"><a href="#pasek">Pasek</a><a href="#okno">Okno zapisu</a><a href="#link">Link</a><a href="#lista">Lista linków</a><a href="#menu">Całe menu</a><a href="#male">iPad i telefon</a>
+<div class="seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Język ekranów"><button data-g="en">English</button><button data-g="pl">Polski</button></div>
+<div class="seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Plan"><button data-g="true">Z planem Pro</button><button data-g="false">Bez Pro</button></div></nav>
+<main>
+<section id="pasek"><h1>Aparat dostaje napis „Save image / PDF”</h1><p>Kliknij go na pasku. Otworzy się okno, w którym obraz i PDF stoją obok siebie, a krok 2 jest już wybrany. Żółta obwódka tylko pokazuje miejsce, w aplikacji jej nie będzie.</p>
+<div class="ba"><div><p>Dziś</p><div data-bar="old:l"></div></div><div><p>Po zmianie</p><div data-bar="focus:l"></div></div></div>
+<figure><figcaption>Laptop, Focus. Kliknij Image / PDF albo ikonę Share obok.</figcaption><div class="fit"><div class="app" data-p='{}'></div></div></figure></section>
+<section id="okno"><h2>PDF jest zawsze, także dla jednego kroku</h2><p>Dziś PDF pokazuje się tylko pod „Whole film”, a aparat otwiera okno na „This step”. Dlatego go nie było. Teraz najpierw wybierasz plik, potem kroki, i żaden rodzaj pliku nie znika.</p>
+<figure><figcaption>Tylko krok 2 jako PDF</figcaption><div class="fit"><div class="app" data-p='{"screen":"save","fmt":"pdf","look":"print"}'></div></div></figure>
+<figure><figcaption>Wszystkie kroki w jednym PDF-ie, każdy na swojej stronie</figcaption><div class="fit"><div class="app" data-p='{"screen":"save","fmt":"pdf","look":"print","scope":"all"}'></div></div></figure></section>
+<section id="link"><h2>Link stoi na samej górze Udostępnij</h2><p>Dziś jest niżej, pod opisem posta i ustawieniami. Ćwiczenie z biblioteki linku nie ma i to się nie zmienia, ale teraz widać to od razu, razem z powodem. Adres linku na ekranie to przykład.</p>
+<figure><figcaption>Twoja tablica: Kopiuj link</figcaption><div class="fit"><div class="app" data-p='{"screen":"share"}'></div></div></figure>
+<figure><figcaption>Ćwiczenie z biblioteki, np. R-904</figcaption><div class="fit"><div class="app" data-p='{"screen":"share","lib":true}'></div></div></figure></section>
+<section id="lista"><h2>Wszystkie linki w panelu konta</h2><p>Link działa bez terminu, dopóki go nie wyłączysz, i lista mówi to wprost. Wejdziesz tu z konta albo z Udostępnij. Nazwy i daty są przykładowe.</p>
+<figure><figcaption>Komputer. Kliknij „Turn off” albo „Copy link”.</figcaption><div class="fit"><div class="app" data-p='{"home":"edit","screen":"links"}'></div></div></figure>
+<figure><figcaption>Pytanie przed wyłączeniem</figcaption><div class="fit"><div class="app" data-p='{"home":"edit","screen":"links","ask":1}'></div></div></figure>
+<figure><figcaption>iPad, wejście w panelu konta</figcaption><div class="fit"><div class="app" data-p='{"dev":"ipad","home":"edit","screen":"account"}'></div></div></figure>
+<div class="duo"><figure><figcaption>Telefon</figcaption><div class="fit"><div class="app" data-p='{"dev":"tel","screen":"links"}'></div></div></figure>
+<figure><figcaption>Darmowe konto, limit 20</figcaption><div class="fit"><div class="app" data-p='{"dev":"tel","screen":"links","links":"full"}'></div></div></figure>
+<figure><figcaption>Jeszcze bez linków</figcaption><div class="fit"><div class="app" data-p='{"dev":"tel","screen":"links","links":"empty"}'></div></div></figure></div></section>
+<section id="menu"><h2>Gdzie co jest w całym menu</h2><p>Ten sam przycisk stoi w Focusie i w zwykłym widoku. „Export” znika, a wszystko, co w nim było, jest w oknie zapisu.</p>
+<table><thead><tr><th>Co chcesz zrobić</th><th>Dziś</th><th>Po zmianie</th></tr></thead><tbody>
+<tr><td>Obraz jednego kroku</td><td>Aparat w Focusie albo Export</td><td>Save image / PDF</td></tr>
+<tr><td>PDF jednego kroku</td><td>Nie da się</td><td>Save image / PDF, potem PDF</td></tr>
+<tr><td>PDF wszystkich kroków</td><td>Export albo aparat i Whole film</td><td>Save image / PDF, potem PDF i All steps</td></tr>
+<tr><td>Film albo GIF</td><td>Export albo 2.5D i Save film</td><td>Save film, a w Focusie to samo okno zapisu</td></tr>
+<tr><td>JPG i SVG</td><td>Export</td><td>Save image / PDF, ostatni kafelek</td></tr>
+<tr><td>Link do animacji</td><td>Share, w środku kolumny</td><td>Share, na samej górze</td></tr>
+<tr><td>Lista linków i wyłączanie</td><td>Tylko pojedynczo, w Share danej tablicy</td><td>Konto, Shared links</td></tr></tbody></table>
+<figure><figcaption>Laptop, zwykły widok</figcaption><div class="fit"><div class="app" data-p='{"home":"edit"}'></div></div></figure>
+<figure><figcaption>Focus: napis zależy od szerokości okna, ale jest zawsze</figcaption><div class="fit" data-min="0.4"><div class="bars">
+<div style="width:1280px"><p>1280, mały laptop</p><div class="scr"><div data-bar="focus:s"></div><span class="sw"><b>2D</b><b>2.5D</b></span></div></div>
+<div style="width:1440px"><p>1440, laptop: krótszy napis</p><div class="scr"><div data-bar="focus:m"></div><span class="sw"><b>2D</b><b>2.5D</b></span></div></div>
+<div style="width:1728px"><p>1728, duży laptop: pełny napis</p><div class="scr"><div data-bar="focus:l"></div><span class="sw"><b>2D</b><b>2.5D</b></span></div></div>
+<div style="width:1888px"><p>1920 i więcej</p><div class="scr"><div data-bar="focus:xl"></div><span class="sw"><b>2D</b><b>2.5D</b></span></div></div></div></div></figure></section>
+<section id="male"><h2>iPad i telefon</h2><p>iPad ma miejsce na pełny napis. Na telefonie zostaje samo „Save”, tak jak w przyjętym projekcie telefonu, i prowadzi do tego samego okna.</p>
+<figure><figcaption>iPad</figcaption><div class="fit"><div class="app" data-p='{"dev":"ipad"}'></div></div></figure>
+<div class="duo"><figure><figcaption>Telefon, tablica</figcaption><div class="fit"><div class="app" data-p='{"dev":"tel"}'></div></div></figure>
+<figure><figcaption>Telefon, PDF kroku 2</figcaption><div class="fit"><div class="app" data-p='{"dev":"tel","screen":"save","fmt":"pdf","look":"print"}'></div></div></figure>
+<figure><figcaption>Telefon, ćwiczenie z biblioteki</figcaption><div class="fit"><div class="app" data-p='{"dev":"tel","screen":"share","lib":true}'></div></div></figure></div></section>
+</main>
+<script>{
+const DEPTH = { full: 105, half: 64, box: 43 };
+const SIZES = { wide: [1280, 720], square: [960, 960], tall: [720, 1280] };
+const PX = { wide: ['1920 × 1080', '960 × 540'], square: ['1080 × 1080', '540 × 540'], tall: ['1080 × 1920', '540 × 960'] };
+const NAME = { wide: 'Poziomo 16:9', square: 'Kwadrat 1:1', tall: 'Pionowo 9:16' };
+// u = metres towards the attacked goal, v = metres across
+const RED = [[5, 34, 1], [30, 10, 2], [26, 26, 5], [26, 42, 4], [32, 58, 3], [46, 34, 6], [66, 40, 8], [58, 52, 10], [80, 14, 7], [82, 34, 9], [78, 56, 11]];
+const BLUE = [[100, 34, 1], [86, 10, 3], [89, 28, 4], [89, 41, 5], [85, 58, 2], [72, 24, 6], [73, 46, 8], [60, 30, 10], [52, 14, 11], [46, 46, 9], [56, 60, 7]];
+const MOVES = { r7: [[80, 14], [84, 17], [93, 9]], r8: [[66, 40], [70, 32], [82, 26]], r9: [[82, 34], [80, 27], [92, 32]], b3: [[86, 10], [85, 15], [91, 12]], b6: [[72, 24], [76, 22], [82, 21]], b4: [[89, 28], [84, 28], [94, 30]] };
+const BALL = [[67.5, 38], [82.5, 18.5], [93, 11]];
+const CAPS = { pl: ['Zagraj na skrzydło', 'Trójkąt i ruch', 'Wyjście za plecy'], en: ['Play it wide', 'Triangle and move', 'Run in behind'] };
+const mix = (a, b, t) => a + (b - a) * t;
+
+function shapeOf(ori, area) {
+  const long = DEPTH[area] * 10 + 44, across = 724;
+  const w = ori === 'v' ? across : long, h = ori === 'v' ? long : across;
+  let best = 'wide', most = 0;
+  for (const s of ['wide', 'square', 'tall']) {
+    const [W, H] = SIZES[s];
+    const k = Math.min((W - 24) / w, (H - 12 - (s === 'tall' ? 106 : 60)) / h);
+    const fill = (k * k * w * h) / (W * H);
+    if (fill > most) { most = fill; best = s; }
+  }
+  return best;
+}
+
+function camera(f, W, H, tilt, m) {
+  const cx = (f.x0 + f.x1) / 2, cy = (f.y0 + f.y1) / 2, ac = f.x1 - f.x0, dp = f.y1 - f.y0;
+  const D = 1.6 * Math.max(ac, dp), c = Math.cos(tilt), s = Math.sin(tilt);
+  const z = (a) => D / Math.max(D * 0.03, D + a * s);
+  const top = (-dp / 2) * c * z(dp / 2), bot = (dp / 2) * c * z(-dp / 2), free = H - m.top - m.bottom;
+  const k = Math.min((W - 2 * m.side) / (ac * z(-dp / 2)), free / (bot - top));
+  const oy = m.top + (free - (bot - top) * k) / 2 - top * k;
+  return { c: Math.max(0.42, c), p: (x, y, up = 0) => { const a = cy - y, q = z(a) * k; return [W / 2 + (x - cx) * q, oy - (a * c + up * s) * q, q]; } };
+}
+
+// the three looks of a file; print colours as in the app's print view
+const LOOKS = {
+  color: { grass: '#278a35', stripe: '#ffffff0d', line: '#ffffffd9', dot: '#fff', tri: '#75efd047', edge: '#fff', cap: '#ffd60a', capLine: '#0b1425', ink: '#f8faf8', red: ['#ef4444', '#8f1f1f', '#fff'], keeper: ['#fbbf24', '#8f1f1f', '#111'], blue: ['#3b82f6', '#1e4fa8', '#fff'], rim: '#ffffffb0', shade: '#04140a59', logo: ['#acfa68', '#62d5cb'] },
+  print: { grass: '#fff', line: '#000', dot: '#000', tri: '#0f766e2e', edge: '#0f766e', cap: '#000', ink: '#10291c', red: ['#ef4444', '#8f1f1f', '#fff'], keeper: ['#fbbf24', '#8f1f1f', '#111'], blue: ['#3b82f6', '#1e4fa8', '#fff'], rim: '#00000080', logo: ['#4d9c12', '#168a80'] },
+  mono: { grass: '#fff', line: '#6b6b6b', dot: '#6b6b6b', tri: '#00000014', edge: '#000', cap: '#000', ink: '#000', red: ['#000', '#555', '#fff'], keeper: ['#000', '#555', '#fff'], blue: ['#fff', '#bbb', '#000'], rim: '#000', logo: ['#000', '#000'] },
+};
+
+function paint(node, o) {
+  const L = LOOKS[o.look ?? 'color'];
+  const cssW = parseFloat(node.style.width), cssH = parseFloat(node.style.height), r = 2;
+  if (node.width !== Math.round(cssW * r)) node.width = Math.round(cssW * r);
+  if (node.height !== Math.round(cssH * r)) node.height = Math.round(cssH * r);
+  const g = node.getContext('2d'), { ori, area, flat, old } = o;
+  const up = ori === 'v', depth = DEPTH[area], u0 = 105 - depth;
+  const bw = (up ? 68 : depth) * 10, bh = (up ? depth : 68) * 10;
+  const f = { x0: 18, y0: 18, x1: bw + 62, y1: bh + 62 };
+  let W, H;
+  if (o.bare) { W = bw + 44 + (o.pad ?? 0); H = bh + 44 + (o.pad ?? 0); if (o.fit) { const q = cssW / cssH; if (W / H < q) W = H * q; else H = W / q; } }
+  else [W, H] = SIZES[old ? 'wide' : shapeOf(ori, area)];
+  const S = Math.min(W, H), tall = H > W * 1.05;
+  const cs = old ? 43 : S * 0.075, ms = S * (old ? 0.036 : 0.034);
+  const under = o.bare ? 0 : old ? 74 : tall ? cs * 1.2 + ms * 2 : cs * 1.25;
+  const m = o.bare ? { top: 0, bottom: 0, side: 0 } : { top: old ? 20 : 10, bottom: under + (old ? 0 : 6), side: old ? 12 : 10 };
+  let tilt = 0;
+  if (!flat) for (tilt = 0.92; tilt > (tall && !old ? 0.3 : 0.5); tilt -= 0.04) { const c = camera(f, W, H, tilt, m); if (c.p(0, f.y1)[1] - c.p(0, f.y0)[1] >= (H - m.top - m.bottom + (old ? 60 : 0)) * (tall && !old ? 0.84 : 0.72)) break; }
+  const cam = camera(f, W, H, tilt, m);
+  const at = (u, v, h) => (up ? cam.p(40 + v * 10, 40 + (105 - u) * 10, h) : cam.p(40 + (u - u0) * 10, 40 + v * 10, h));
+  g.setTransform((cssW * r) / W, 0, 0, (cssH * r) / H, 0, 0);
+  g.fillStyle = L.grass; g.fillRect(0, 0, W, H);
+  const poly = (pts) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); };
+  if (L.stripe) g.fillStyle = L.stripe;
+  if (L.stripe) for (let i = -8; i < 20; i += 2) { const a = u0 + (i * 105) / 10, b = a + 10.5; poly([at(a, -140), at(b, -140), at(b, 208), at(a, 208)]); g.fill(); }
+  const k = at(u0 + depth / 2, 34)[2];
+  g.strokeStyle = L.line; g.lineWidth = Math.max(1.4, 2.4 * k); g.lineJoin = 'round';
+  const line = (pts) => { const q = pts.filter((p) => p[0] >= u0 - 0.01).map((p) => at(p[0], p[1])); if (q.length > 1) { poly(q); g.stroke(); } };
+  const arc = (u, v, rr, a, b) => { const q = []; for (let i = 0; i <= 40; i++) { const t = mix(a, b, i / 40); q.push([u + rr * Math.cos(t), v + rr * Math.sin(t)]); } line(q); };
+  const dot = (u, v) => { if (u < u0) return; const q = at(u, v); g.fillStyle = L.dot; g.beginPath(); g.arc(q[0], q[1], 3 * q[2], 0, 7); g.fill(); };
+  line([[u0, 0], [105, 0]]); line([[u0, 68], [105, 68]]); line([[105, 0], [105, 68]]); line([[0, 0], [0, 68]]); line([[52.5, 0], [52.5, 68]]);
+  if (u0 > 0) line([[u0, 0], [u0, 68]]);
+  if (area === 'full') arc(52.5, 34, 9.15, 0, 6.2832); else if (area === 'half') arc(52.5, 34, 9.15, -1.5708, 4.7124);
+  dot(52.5, 34); dot(94, 34); dot(11, 34);
+  const G = (e, d) => { line([[e, 13.85], [e + 16.5 * d, 13.85], [e + 16.5 * d, 54.15], [e, 54.15]]); line([[e, 24.85], [e + 5.5 * d, 24.85], [e + 5.5 * d, 43.15], [e, 43.15]]); line([[e, 30.3], [e - 2 * d, 30.3], [e - 2 * d, 37.7], [e, 37.7]]); };
+  G(105, -1); arc(94, 34, 9.15, 2.2143, 4.0689); if (!u0) { G(0, 1); arc(11, 34, 9.15, -0.9273, 0.9273); }
+
+  // where everybody is now
+  const st = o.step, pr = 1, e = pr * pr * (3 - 2 * pr);
+  const from = Math.max(0, st - 1);
+  const spot = (key, base) => { const q = MOVES[key]; return q ? [mix(q[from][0], q[st][0], e), mix(q[from][1], q[st][1], e)] : base; };
+  const men = [...BLUE.map((p) => ({ k: L.blue, n: p[2], q: spot('b' + p[2], p) })), ...RED.map((p) => ({ k: p[2] === 1 ? L.keeper : L.red, n: p[2], red: 1, q: spot('r' + p[2], p) }))].filter((p) => p.q[0] > u0 + 2);
+  const find = (n) => men.find((p) => p.red && p.n === n).q;
+  const tri = [7, 8, 9].map((n) => at(...find(n)));
+  poly(tri); g.closePath(); g.fillStyle = L.tri; g.fill(); g.strokeStyle = L.edge; g.lineWidth = 2.6 * k; g.stroke();
+  men.map((p) => ({ ...p, s: at(...p.q) })).sort((a, b) => a.s[1] - b.s[1]).forEach((p) => {
+    const [x, y, z] = p.s, R = 19 * z, sq = flat ? 1 : cam.c, lift = flat ? 0 : R * 0.5;
+    if (L.shade) g.fillStyle = L.shade; else g.fillStyle = '#0000';
+    g.beginPath(); g.ellipse(x + R * 0.2, y + R * 0.2, R * 1.05, R * 1.05 * sq, 0, 0, 7); g.fill();
+    if (lift) { g.fillStyle = p.k[1]; g.beginPath(); g.ellipse(x, y, R, R * sq, 0, 0, 3.1416); g.lineTo(x - R, y - lift); g.lineTo(x + R, y - lift); g.closePath(); g.fill(); if (!L.shade) { g.strokeStyle = L.rim; g.lineWidth = 1.3 * z; g.stroke(); } }
+    g.fillStyle = p.k[0]; g.beginPath(); g.ellipse(x, y - lift, R, R * sq, 0, 0, 7); g.fill(); g.strokeStyle = L.rim; g.lineWidth = (o.look === 'mono' ? 2.4 : 1.3) * z; g.stroke();
+    g.fillStyle = p.k[2]; g.font = `800 ${19 * z}px Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.n, x, y - lift + z);
+  });
+  const bl = at(mix(BALL[from][0], BALL[st][0], e), mix(BALL[from][1], BALL[st][1], e));
+  g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 1.6 * k; g.beginPath(); g.arc(bl[0], bl[1], 8 * bl[2], 0, 7); g.fill(); g.stroke();
+  // the bubble: never smaller than 3.2% of the short side
+  const nine = at(...find(9)), fs = Math.max(18 * k, old || (o.bare && !o.pad) ? 0 : S * (o.bare ? 0.026 : 0.032)), word = T('now');
+  g.font = `800 ${fs}px Inter, sans-serif`;
+  const tw = g.measureText(word).width + fs * 1.3, bx = Math.min(W - tw - 6, nine[0] + 24 * k), by = nine[1] - fs * 0.9 + (flat ? 0 : -10 * k);
+  g.fillStyle = '#fff'; g.beginPath(); g.roundRect(bx, by, tw, fs * 1.8, fs * 0.9); g.fill(); if (!L.shade) { g.strokeStyle = '#000'; g.lineWidth = fs * 0.08; g.stroke(); } g.fillStyle = '#0b1425'; g.fillText(word, bx + tw / 2, by + fs * 0.95);
+  if (o.bare) return;
+
+  const foot = cam.p(0, f.y1)[1], left = Math.max(ms * 0.6, cam.p(40, bh + 40)[0]);
+  const cap = CAPS[LANG][st].toUpperCase(), cy = old ? 688 : foot + (tall ? cs * 0.62 : cs * 0.6);
+  g.font = `400 ${ms * 0.95}px Anton, sans-serif`; let markW = ms * 2.2 + g.measureText('TMC STUDIO').width;
+  g.font = `600 ${ms * 0.72}px Inter, sans-serif`; markW += g.measureText('tmcstudio.app').width;
+  // one line under a wide pitch: the caption from its left edge, the mark at its right edge
+  const inLine = !old && !tall, right = cam.p(40 + bw, bh + 40)[0];
+  g.font = `400 ${cs}px Anton, Inter, sans-serif`;
+  const size = cs * Math.min(1, (inLine ? right - left - markW - ms : W * 0.92) / g.measureText(cap).width), cx = inLine ? left : W / 2;
+  g.font = `400 ${size}px Anton, Inter, sans-serif`; g.textAlign = inLine ? 'left' : 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  if (L.capLine) { g.strokeStyle = L.capLine; g.lineWidth = size * 0.16; g.strokeText(cap, cx, cy); } g.fillStyle = L.cap; g.fillText(cap, cx, cy);
+  const mx = old ? 26 : inLine ? right - markW : left, my = old ? 686 : tall ? foot + cs * 1.25 + ms : cy;
+  g.save(); g.translate(mx, my - ms * 0.75); g.scale((ms * 1.4) / 100, (ms * 1.4) / 100); g.lineCap = 'round';
+  [[L.logo[0], 16, 'M14 39Q50 36 85 28M48 38L25 84'], [L.logo[1], 14, 'M56 57Q68 64 74 78'], [L.logo[1], 6, 'M8 59L23 57']].forEach(([c, w, d]) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(new Path2D(d)); });
+  g.fillStyle = L.logo[0]; g.beginPath(); g.arc(63, 15, 10.5, 0, 7); g.fill(); g.restore();
+  g.save(); g.translate(mx + ms * 1.7, my); g.transform(1, 0, -0.12, 1, 0, 0); g.textAlign = 'left'; g.fillStyle = L.ink; g.font = `400 ${ms * 0.95}px Anton, sans-serif`; g.fillText('TMC STUDIO', 0, 0); const w = g.measureText('TMC STUDIO').width; g.restore();
+  g.textAlign = 'left'; g.fillStyle = L.ink; g.font = `600 ${ms * 0.72}px Inter, sans-serif`; g.fillText('tmcstudio.app', mx + ms * 2.2 + w, my);
+}
+
+let LANG = 'en', PRO = true;
+const TXT = {
+  now: ['Now!', 'Teraz!'], board: ['Board', 'Tablica'], pitch: ['Pitch', 'Boisko'], playback: ['Playback', 'Odtwarzanie'], fresh: ['New animation', 'Nowa animacja'],
+  full: ['Save image / PDF', 'Zapisz obraz / PDF'], short: ['Image / PDF', 'Obraz / PDF'], film: ['Save film', 'Zapisz film'], filmS: ['Film', 'Film'], save: ['Save', 'Zapisz'], share: ['Share', 'Udostępnij'], help: ['Help', 'Pomoc'], saved: ['Saved', 'Zapisane'], exit: ['Exit Focus', 'Wyjdź z Focusa'], search: ['Search', 'Szukaj'],
+  name: ['Triangle on the wing', 'Trójkąt na skrzydle'], lib: ['R-904 Sample: 3+2v3', 'R-904 Przykład: 3+2v3'],
+  what: ['What to save?', 'Co zapisać?'], image: ['Picture', 'Obraz'], pdf: ['PDF to print', 'PDF do druku'], film2d: ['Top-down film', 'Film z góry'], film25: ['2.5D film', 'Film w 2,5D'], gif: ['GIF', 'GIF'], other: ['JPG or SVG', 'JPG albo SVG'],
+  pPro: ['Pro plan', 'Plan Pro'], pFree: ['Free account', 'Darmowe konto'], pNone: ['No account', 'Bez konta'],
+  steps: ['Which steps?', 'Które kroki?'], one: ['One step', 'Jeden krok'], all: ['All steps', 'Wszystkie'], whole: ['Whole film', 'Cały film'], apart: ['Each step apart', 'Każdy osobno'],
+  look: ['Look of the file', 'Wygląd pliku'], color: ['Colour', 'Kolor'], print: ['For print', 'Do druku'], mono: ['Black and white', 'Czarno-białe'],
+  inFile: ['Pitch in the file', 'Boisko w pliku'], v: ['Portrait', 'Pionowo'], h: ['Landscape', 'Poziomo'], view: ['View', 'Widok'], flat: ['From above', 'Z góry'], tilted: ['In 2.5D', 'W 2,5D'], kind: ['File type', 'Rodzaj pliku'],
+  step: ['Step', 'Krok'], of: ['of', 'z'], page1: ['1 page', '1 strona'], page3: ['3 pages', '3 strony'], a4v: ['A4 portrait', 'A4 pionowo'], a4h: ['A4 landscape', 'A4 poziomo'],
+  making: ['Making the file…', 'Robię plik…'], next: ['Next: Pro plan', 'Dalej: plan Pro'], ready: ['is ready.', 'gotowy.'], open: ['Open', 'Otwórz'],
+  shareT: ['Share the animation', 'Udostępnij animację'], link: ['Link to the animation', 'Link do animacji'], linkP: ['A page with this animation. Anyone with the link can see it.', 'Strona z tą animacją. Widzi ją każdy, kto ma link.'], copy: ['Copy link', 'Kopiuj link'], copied: ['Copied', 'Skopiowano'], off: ['Turn link off', 'Wyłącz link'],
+  noLink: ['This drill has no link', 'To ćwiczenie nie ma linku'], noLinkP: ['It comes from the library, and a link would open it to everyone. Boards you draw yourself have a link. You can still send this one as a film.', 'Pochodzi z biblioteki, a link otworzyłby je każdemu. Link mają tablice, które rysujesz od zera. To ćwiczenie możesz wysłać jako film.'],
+  post: ['Post with the film', 'Post z filmem'], names: ['Show player names', 'Pokaż nazwiska'], addLink: ['Add the link to the post', 'Dodaj link do posta'], prep: ['Prepare video', 'Zrób film'], textOnly: ['Send the text only', 'Wyślij sam tekst'],
+  acc: ['Account', 'Konto'], accT: ['Account and settings', 'Konto i ustawienia'], accSub: ['Photo, password, plan, board backup', 'Zdjęcie, hasło, plan, kopia planszy'], club: ['Club and staff', 'Klub i sztab'], clubSub: ['Logo, name, staff, coach access', 'Logo, nazwa, sztab, dostęp trenerów'], editor: ['Editor', 'Edytor'], editorSub: ['Arrows, zones, grid, animation', 'Strzałki, strefy, siatka, animacja'], training: ['Training', 'Trening'], trainingSub: ['Starting date, time and place', 'Data, godzina i miejsce na start'], helpSub: ['Questions, contact, report a bug', 'Pytania, kontakt, zgłoś błąd'], coach: ['Sample Coach', 'Przykładowy Trener'],
+  links: ['Shared links', 'Udostępnione linki'], linksSub: ['Copy, open or turn off', 'Skopiuj, otwórz albo wyłącz'], forever: ['A link works until you turn it off. It shows the board as it was when you shared it.', 'Link działa, dopóki go nie wyłączysz. Pokazuje tablicę z chwili udostępnienia.'],
+  active: ['Active links', 'Działające linki'], fullT: ['All 20 links are in use', 'Masz już 20 działających linków'], fullP: ['Turn one off to share another board, or go Pro.', 'Wyłącz któryś, żeby udostępnić kolejną tablicę, albo przejdź na Pro.'], pro: ['See Pro', 'Zobacz Pro'],
+  shared: ['Shared', 'Udostępniono'], updated: ['Updated', 'Zaktualizowano'], openL: ['Open', 'Otwórz'], offS: ['Turn off', 'Wyłącz'], askT: ['Turn this link off?', 'Wyłączyć ten link?'], askP: ['stops opening for everyone who has it. You cannot turn the same link back on, but you can share the board again under a new one.', 'przestanie się otwierać każdemu, kto ma link. Tego samego linku nie włączysz ponownie, ale możesz udostępnić tablicę pod nowym.'], cancel: ['Cancel', 'Anuluj'], offDone: ['Link turned off.', 'Link wyłączony.'],
+  emptyT: ['No shared links yet', 'Nie masz jeszcze linków'], emptyP: ['Share a board and its link will wait for you here.', 'Udostępnij tablicę, a jej link znajdziesz tutaj.'], emptyB: ['Share this board', 'Udostępnij tę tablicę'], manage: ['All your links', 'Wszystkie Twoje linki'],
+  move: ['Move', 'Ruch'], squad: ['Squad', 'Skład'], forms: ['Formations', 'Formacje'], undo: ['Undo', 'Cofnij'], text: ['Text', 'Tekst'], caption: ['Caption', 'Podpis'], area: ['Area', 'Strefa'], library: ['Library', 'Biblioteka'], drills: ['Drills', 'Ćwiczenia'], sessions: ['Sessions', 'Konspekty'], add: ['Add', 'Dodaj'],
+};
+const T = (k) => TXT[k][LANG === 'en' ? 0 : 1];
+const I = (d, w = 20) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {
+  cam: I('<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>', 22), share: I('<path d="M12 15V3M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/>', 21),
+  pitch: I('<rect x="1" y="4" width="22" height="16" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M12 4v16M1 9h4v6H1M23 9h-4v6h4"/>', 21), play: I('<path d="M2 5h4m4 0h12M2 12h12m4 0h4M2 19h6m4 0h10M6 2h4v6H6zM14 9h4v6h-4zM8 16h4v6H8z"/>', 21),
+  plus: I('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>', 21), film: I('<rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 11 6-4v10l-6-4"/>'), find: I('<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>', 18), link: I('<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.300 1.300M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.300-1.300"/>', 22), lock: I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 22),
+  back: I('<path d="M20 12H5M11 6l-6 6 6 6"/>', 20), menu: I('<path d="M4 7h16M4 12h16M4 17h16"/>'), doc: I('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/>'), pic: I('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.500" cy="8.500" r="1.500"/><path d="m21 15-5-5L5 21"/>'), lockF: I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 18),
+};
+const DEV = { pc: [1440, 900], ipad: [1180, 820], tel: [390, 844] };
+const FMT = [['image', 'pNone', 'pic'], ['pdf', 'pPro', 'doc'], ['film2d', 'pFree', 'film'], ['film25', 'pPro', 'film'], ['gif', 'pFree', 'film'], ['other', 'pNone', 'pic']];
+const isFilm = (f) => f === 'film2d' || f === 'film25' || f === 'gif';
+const apps = [];
+const LINKS = [
+  [['Triangle on the wing', 'Trójkąt na skrzydle'], ['26 Dec 2026', '26.12.2026'], 1, 'full', true, true], [['High press after a loss', 'Pressing po stracie'], ['22 Dec 2026', '22.12.2026'], 0, 'half', false], [['Corner, near post', 'Rożny na krótki słupek'], ['18 Dec 2026', '18.12.2026'], 2, 'box', true],
+  [['Playing out from the back', 'Wyjście spod pressingu'], ['11 Dec 2026', '11.12.2026'], 0, 'full', true], [['3v2 to goal', '3 na 2 do bramki'], ['3 Dec 2026', '3.12.2026'], 1, 'half', true],
+];
+
+const seg = (key, opts, val) => `<div class="seg" style="grid-template-columns:repeat(${opts.length},1fr)" role="group">${opts.map(([v, n, x]) => `<button data-a="${key}:${v}" aria-pressed="${String(v) === String(val)}">${n}${x ? `<small>${x}</small>` : ''}</button>`).join('')}</div>`;
+const field = (label, body) => `<div class="field"><span>${label}</span>${body}</div>`;
+const backBtn = () => `<button class="back" data-a="screen:home">${IC.back}${T('board')}</button>`;
+
+/** The bar in Focus. `size`: which words fit. */
+function focusBar(size, title, hot) {
+  const wide = size === 'xl', words = size !== 's';
+  const it = (ic, n, show, extra = '') => `<button class="it" aria-label="${n}" ${extra}>${ic}${show ? `<b>${n}</b>` : ''}</button>`;
+  return `<div class="pill">${it(IC.pitch, T('pitch'), words)}${it(IC.play, T('playback'), words)}${it(IC.plus, T('fresh'), wide || size === 'ipad')}
+    ${hot === false ? it(IC.cam, T('full'), false, 'data-hot') : it(IC.cam, T(wide || size === 'l' || size === 'ipad' ? 'full' : 'short'), true, 'data-a="screen:save" data-hot')}
+    ${it(IC.share, T('share'), wide || size === 'l', 'data-a="screen:share"')}<span class="it"><i class="dot"></i>${wide ? `<b style="max-width:56px;overflow:hidden;text-overflow:ellipsis">${title}</b>` : ''}</span><span class="it"><b>${T('help')}</b></span></div>`;
+}
+const topBar = (size, title) => `<div class="top"><b class="t">T</b><b class="nm">${title}</b><small class="ok">${T('saved')}</small><span class="sw"><b>2D</b><b>2.5D</b></span><span class="sp"></span>
+  <button class="g">${IC.find}${size === 'xl' ? T('search') : ''}</button>${size === 's' ? `<button class="g" data-a="screen:save" data-hot>${IC.cam}${T('save')}</button>`
+  : `<button class="g" data-a="screen:save" data-hot>${IC.cam}${T(size === 'xl' ? 'full' : 'short')}</button><button class="g" data-a="screen:film">${IC.film}${T(size === 'xl' ? 'film' : 'filmS')}</button>`}
+  <button class="g m" data-a="screen:share">${IC.share}${T('share')}</button><button class="g r">?</button><button class="g r av" data-a="screen:account">KJ</button><button class="g w">Focus</button></div>`;
+const dock = (tel) => tel
+  ? `<div class="telDock"><div><b class="pl">▶</b><b>1</b><b class="on">2</b><b>3</b><span class="sp"></span><b class="mv">− ${T('move')} +</b></div><div>${['undo', 'add', 'text', 'area', 'caption'].map((k) => `<span>${T(k)}</span>`).join('')}</div></div>`
+  : `<div class="dock"><div><span>${T('undo')}</span><b class="mint">${T('squad')}</b><span>${T('forms')}</span></div><div><b class="mint">▶</b><b>1</b><b class="on">2</b><b>3</b><b class="mv">− ${T('move')} +</b></div><div>${['text', 'area', 'caption'].map((k) => `<span>${T(k)}</span>`).join('')}</div></div>`;
+
+class App {
+  constructor(el) {
+    this.el = el; this.o = JSON.parse(el.dataset.p || '{}'); this.list = this.o.links === 'empty' ? [] : this.o.links === 'full' ? Array.from({ length: 20 }, (_, i) => LINKS[i % 5]) : [...LINKS];
+    this.s = { screen: 'home', fmt: 'image', scope: 'one', step: 1, look: 'color', ori: 'h', flat: true, kind: 'JPG', names: false, add: true, link: '', job: '', toast: '', ...this.o };
+    [this.w, this.h] = DEV[this.o.dev || 'pc'];
+    el.classList.add(this.o.dev || 'pc'); el.style.width = this.w + 'px'; el.style.height = this.h + 'px';
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b) this.act(...b.dataset.a.split(':')); });
+    this.render();
+  }
+  act(k, v) {
+    const s = this.s; if (k !== 'open' && k !== 'copy') { s.toast = ''; if (k !== 'save') s.job = ''; }
+    if (k === 'screen') { if (v === 'film') { s.screen = 'save'; s.fmt = 'film2d'; s.scope = 'all'; } else { if (v === 'save') { s.fmt = 'image'; s.scope = 'one'; s.look = 'color'; } s.screen = v; } }
+    else if (k === 'fmt') { const was = s.fmt; s.fmt = v; if (v === 'pdf' && s.look === 'color') s.look = 'print'; else if (was === 'pdf' && v !== 'pdf') s.look = 'color'; if (isFilm(v) && !isFilm(was)) s.scope = 'all'; if (!isFilm(v) && s.scope === 'apart') s.scope = 'all'; }
+    else if (k === 'ask') s.ask = v === '' ? null : +v;
+    else if (k === 'kill') { this.list.splice(s.ask, 1); s.ask = null; s.toast = T('offDone'); }
+    else if (k === 'copyL') s.done = +v;
+    else if (k === 'step') s.step = +v; else if (k === 'flat') s.flat = v === 'true';
+    else if (k === 'names' || k === 'add') s[k] = !s[k];
+    else if (k === 'copy') { s.link = 'copied'; } else if (k === 'off') s.link = '';
+    else if (k === 'save') { s.job = 'busy'; setTimeout(() => { s.job = ''; s.toast = `${s.fmt === 'other' ? s.kind : s.fmt === 'pdf' ? 'PDF' : T(s.fmt)} ${T('ready')} ${s.fmt === 'pdf' ? `A4, ${T(s.scope === 'one' ? 'page1' : 'page3')}.` : ''}`; this.render(); }, 900); }
+    else if (k !== 'noop') s[k] = v;
+    this.render();
+  }
+  cv(id, w, h, o) { this.paints.push([id, o]); return `<canvas data-c="${id}" style="width:${Math.round(w)}px;height:${Math.round(h)}px"></canvas>`; }
+  paper(i, w) {
+    const s = this.s, up = s.ori === 'v', h = w * (up ? 1.414 : 1 / 1.414), u = w / (up ? 100 : 141);
+    return `<div class="paper" style="width:${w}px;height:${h}px;padding:${4.5 * u}px ${5 * u}px;font-size:${Math.max(3.300 * u, 9)}px"><div><b>${this.title()}</b><span>${T('step')} ${i + 1} ${T('of')} 3</span></div>${this.cv('p' + i, w - 10 * u, h - 21 * u, { step: i, ori: s.ori, area: 'full', flat: true, look: s.look, bare: true, fit: true, pad: 16 })}<div><b class="cap">${CAPS[LANG][i].toUpperCase()}</b><span>TMC STUDIO · tmcstudio.app</span></div></div>`;
+  }
+  title() { return T(this.o.lib ? 'lib' : 'name'); }
+  preview(W, H) {
+    const s = this.s, save = s.screen === 'save';
+    if (save && s.fmt === 'pdf') {
+      const up = s.ori === 'v', r = up ? 1.414 : 1 / 1.414, info = `<p class="info"><b>${T(up ? 'a4v' : 'a4h')}</b> ${T(s.scope === 'one' ? 'page1' : 'page3')}</p>`;
+      if (s.scope === 'one') return this.paper(s.step, Math.round(Math.min(W, (H - 50) / r))) + info;
+      const cols = up ? 3 : 2, rows = up ? 1 : 2, w = Math.floor(Math.min((W - 16 * (cols - 1)) / cols, (H - 50 - 16 * (rows - 1)) / rows / r));
+      return `<div class="papers" style="width:${w * cols + 16 * (cols - 1)}px">${[0, 1, 2].map((i) => this.paper(i, w)).join('')}</div>${info}`;
+    }
+    const k = shapeOf(s.ori, 'full'), [a, b] = SIZES[k], q = Math.min(W / a, (H - 50) / b);
+    const flat = save ? (s.fmt === 'image' ? s.flat : s.fmt !== 'film25') : s.flat;
+    const info = `<p class="info"><b>${{ wide: '16:9', square: '1:1', tall: '9:16' }[k]}</b> ${PX[k][s.fmt === 'gif' && save ? 1 : 0]}</p>`;
+    return `<div class="film">${this.cv('m', a * q, b * q, { step: s.step, ori: s.ori, area: 'full', flat, look: save ? s.look : 'color' })}</div>${info}`;
+  }
+  savePanel() {
+    const s = this.s, film = isFilm(s.fmt), pro = s.fmt === 'pdf' || s.fmt === 'film25' || (s.fmt === 'image' && !s.flat);
+    const what = s.fmt === 'pdf' ? 'PDF' : s.fmt === 'other' ? s.kind : T(s.fmt).toLowerCase().replace('gif', 'GIF').replace('2.5d', '2.5D').replace('2,5d', '2,5D');
+    const how = film && s.scope === 'all' ? '' : s.scope === 'one' ? `: ${T('step').toLowerCase()} ${s.step + 1}` : `: ${s.fmt === 'pdf' ? T('page3') : T('all').toLowerCase()}`;
+    return [T('what'), `<div class="tiles">${FMT.map(([f, p, ic]) => `<button data-a="fmt:${f}" aria-pressed="${s.fmt === f}">${IC[ic]}<span>${T(f)}<small class="${p}">${T(p)}</small></span></button>`).join('')}</div>
+      ${field(T('steps'), seg('scope', film ? [['all', T('whole')], ['one', T('one')], ['apart', T('apart')]] : [['one', T('one')], ['all', T('all')]], s.scope) + (s.scope === 'one' ? `<div class="nums">${[0, 1, 2].map((i) => `<button data-a="step:${i}" aria-pressed="${s.step === i}" aria-label="${T('step')} ${i + 1}">${i + 1}</button>`).join('')}</div>` : ''))}
+      ${s.fmt === 'other' ? field(T('kind'), seg('kind', [['JPG', 'JPG'], ['SVG', 'SVG']], s.kind)) : ''}
+      ${s.fmt === 'image' ? field(T('view'), seg('flat', [[true, T('flat')], [false, T('tilted'), PRO ? '' : T('pPro')]], s.flat)) : ''}
+      ${field(T('look'), seg('look', ['color', 'print', 'mono'].map((l) => [l, T(l)]), s.look))}
+      ${field(T('inFile'), seg('ori', [['v', T('v')], ['h', T('h')]], s.ori))}`,
+      `<button class="main" data-a="${pro && !PRO ? 'noop' : 'save'}">${s.job ? T('making') : pro && !PRO ? T('next') : `${T('save')} ${what}${how}`}</button>`];
+  }
+  sharePanel() {
+    const s = this.s, sw = (k, n) => `<button class="switch" role="switch" aria-checked="${s[k]}" data-a="${k}:">${n}<i></i></button>`;
+    const link = this.o.lib ? `<div class="link no">${IC.lock}<div><b>${T('noLink')}</b><p>${T('noLinkP')}</p></div></div>`
+      : `<div class="link">${IC.link}<div><b>${T('link')}</b><p>${T('linkP')}</p></div>${s.link ? '<output>tmcstudio.app/a/3f9c2a7e</output>' : ''}<button class="copy" data-a="copy:">${s.link ? '✓ ' + T('copied') : T('copy')}</button><div class="two2">${s.link ? `<button class="plain" data-a="off:">${T('off')}</button>` : ''}<button class="plain" data-a="screen:links">${T('manage')} (${this.list.length})</button></div></div>`;
+    return [T('shareT'), `${link}<h4>${T('post')}</h4><div class="area">${this.title()}</div>${field(T('view'), seg('flat', [[true, T('flat')], [false, T('tilted'), PRO ? '' : T('pPro')]], s.flat))}${field(T('inFile'), seg('ori', [['v', T('v')], ['h', T('h')]], s.ori))}${sw('names', T('names'))}${this.o.lib ? '' : sw('add', T('addLink'))}`,
+      `<button class="main" data-a="noop">${T('prep')}</button><button class="plain" data-a="noop">${T('textOnly')}</button>`];
+  }
+  accountPanel() {
+    const s = this.s, n = this.list.length, free = !PRO || this.o.links === 'full', L = (a) => a[LANG === 'en' ? 0 : 1];
+    if (s.screen === 'account') {
+      const rows = [['acc', 'accSub'], ['links', 'linksSub'], ['club', 'clubSub'], ['editor', 'editorSub'], ['training', 'trainingSub'], ['help', 'helpSub']];
+      return [T('accT'), `<button class="x" data-a="screen:home" aria-label="X">${I('<path d="M5 5l14 14M19 5 5 19"/>', 22)}</button>`, `<div class="me"><span class="av">KJ</span><b>${T('coach')}</b></div>${rows.map(([k, sub]) => `<button class="row" ${k === 'links' ? 'data-a="screen:links" data-hot' : 'data-a="noop"'}><span><b>${T(k)}</b><small>${T(sub)}</small></span>${k === 'links' && n ? `<i>${n}</i>` : ''}<em>›</em></button>`).join('')}`];
+    }
+    const top = n ? `<p class="note">${T('forever')}</p>${free ? `<div class="count"><span>${T('active')}</span><b>${n} ${T('of')} 20</b><i><u style="width:${n * 5}%"></u></i></div>${n >= 20 ? `<div class="full"><b>${T('fullT')}</b><p>${T('fullP')}</p><button data-a="noop">${T('pro')}</button></div>` : ''}` : `<div class="count"><span>${T('active')}</span><b>${n}</b></div>`}` : '';
+    const list = this.list.map((l, i) => `<article><div class="th">${this.cv('l' + i, 104, 58, { step: l[2], ori: 'h', area: l[3], flat: l[4], look: 'color', bare: true, fit: true })}</div><div><b>${L(l[0])}</b><small>${T(l[5] ? 'updated' : 'shared')} ${L(l[1])}</small><small>${T(l[4] ? 'flat' : 'tilted')}</small></div><p><button class="cp" data-a="copyL:${i}">${s.done === i ? '✓ ' + T('copied') : T('copy')}</button><button data-a="noop">${T('openL')}</button><button class="bad" data-a="ask:${i}">${T('offS')}</button></p></article>`).join('');
+    return [T('links'), `<button class="back" data-a="screen:account">${IC.back}${T('acc')}</button>`, top + (list || `<div class="empty">${IC.link}<b>${T('emptyT')}</b><p>${T('emptyP')}</p><button class="main" data-a="screen:share">${T('emptyB')}</button></div>`)];
+  }
+  render() {
+    const s = this.s, dev = this.o.dev || 'pc', tel = dev === 'tel', { w, h } = this, keep = this.el.querySelector('.body')?.scrollTop; this.paints = [];
+    let html;
+    const acc = s.screen === 'account' || s.screen === 'links';
+    if (s.screen === 'home' || acc) {
+      const edit = this.o.home === 'edit', size = dev === 'ipad' ? 'ipad' : 'm', rail = edit ? 84 : 0, top = edit ? 57 : 72;
+      const bw = w - rail - (tel ? 0 : 200), bh = h - (tel ? 57 + 190 : top + 90);
+      html = `${tel ? `<div class="top"><button class="g r">${IC.menu}</button><b class="nm">${this.title()}</b><span class="sp"></span><button class="g" data-a="screen:save" data-hot>${T('save')}</button><button class="g m" data-a="screen:share">${T('share')}</button></div>`
+        : edit ? topBar(dev === 'ipad' ? 's' : 'm', this.title()) : `<div class="focus ${dev}"><b class="q">?</b>${focusBar(size, this.title())}<span class="sw"><b>2D</b><b>2.5D</b></span><b class="exit">${IC.lockF}${T('exit')}</b></div>`}
+        ${edit ? `<div class="rail">${['library', 'drills', 'sessions', 'add', 'squad', 'forms', 'pitch'].map((k) => `<span>${T(k)}</span>`).join('')}</div>` : ''}
+        <div class="grass" style="left:${rail}px;top:${top}px;bottom:${tel ? 180 : 90}px">${this.cv('b', bw, bh, { step: s.step, ori: tel ? 'v' : 'h', area: 'full', flat: true, look: 'color', bare: true, fit: true })}</div>${dock(tel)}`;
+      if (acc) { const [t, corner, body] = this.accountPanel(), a = s.ask != null && this.list[s.ask]; html += `<div class="acc"><div class="head"><h3>${t}</h3>${corner}</div><div class="body">${body}</div></div>${a ? `<div class="shade"><div class="card" role="alertdialog"><h3>${T('askT')}</h3><p>${LANG === 'en' ? `“${a[0][0]}”` : `„${a[0][1]}”`} ${T('askP')}</p><div><button data-a="ask:">${T('cancel')}</button><button class="kill" data-a="kill:">${T('offS')}</button></div></div></div>` : ''}${s.toast ? `<div class="toast plainT" role="status">✓ ${s.toast}</div>` : ''}`; }
+    } else {
+      const [t, body, foot] = s.screen === 'save' ? this.savePanel() : this.sharePanel(), col = 400;
+      html = `<div class="two ${tel ? 'telTwo' : ''}"><div class="stage">${tel ? this.preview(s.fmt === 'pdf' && s.screen === 'save' ? 340 : 390, 290) : this.preview(w - col - 48, h - 60)}</div>
+        <div class="panel"><div class="head"><h3>${t}</h3>${tel ? '' : backBtn()}</div><div class="body">${body}</div><div class="foot">${foot}</div></div>${tel ? backBtn() : ''}</div>
+        ${s.toast ? `<div class="toast" role="status">✓ ${s.toast}<button data-a="noop">${T('open')}</button></div>` : ''}`;
+    }
+    this.el.innerHTML = html;
+    for (const [id, o] of this.paints) paint(this.el.querySelector(`[data-c="${id}"]`), o);
+    if (keep) { const b = this.el.querySelector('.body'); if (b) b.scrollTop = keep; }
+  }
+}
+const all = () => {
+  apps.forEach((a) => a.render());
+  document.querySelectorAll('[data-bar]').forEach((n) => { const [kind, size, title] = n.dataset.bar.split(':'); n.innerHTML = kind === 'old' ? focusBar(size, T('name'), false) : kind === 'focus' ? focusBar(size, T('name')) : topBar(size, T(title || 'name')); });
+  document.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === LANG || b.dataset.g === String(PRO)));
+};
+document.querySelectorAll('.app').forEach((el) => apps.push(new App(el)));
+document.addEventListener('click', (e) => { const g = e.target.closest('[data-g]')?.dataset.g; if (!g) return; if (g === 'en' || g === 'pl') LANG = g; else PRO = g === 'true'; all(); });
+const fit = new ResizeObserver((list) => list.forEach(({ target, contentRect }) => { const inner = target.firstElementChild; inner.style.zoom = Math.max(target.dataset.min || 0.55, Math.min(1, contentRect.width / +inner.dataset.w)); }));
+document.querySelectorAll('.fit').forEach((n) => { n.firstElementChild.dataset.w = n.firstElementChild.offsetWidth; fit.observe(n); });
+all();
+Promise.all(['400 40px Anton', '800 20px Inter'].map((f) => document.fonts.load(f, 'Aąę'))).then(all, () => {});
+
+}</script></body></html>

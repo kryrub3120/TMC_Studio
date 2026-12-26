@@ -10,6 +10,7 @@
 
 import { logger } from '../lib/logger';
 import { trackExport } from '../lib/analytics';
+import type { PdfChoice } from '../stage/AnimationShow';
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import type Konva from 'konva';
 import { isDefaultStepName } from '@tmc/core';
@@ -23,7 +24,9 @@ import {
   exportSVG as exportSVGUtil,
   exportJPG as exportJPGUtil,
   boardCanvas,
+  toGrey,
   markedBoard,
+  markedCanvas,
 } from '../utils/exportUtils';
 import { usePlaybackStore } from '../store/usePlaybackStore';
 import { buildGifTimeline } from '../utils/gifTimeline';
@@ -47,7 +50,8 @@ export interface ExportController {
   exportAllSteps: () => Promise<void>;
   exportJPG: () => void;
   exportGIF: () => Promise<void>;
-  exportPDF: () => Promise<void>;
+  /** All steps painted like the board, unless the save window says otherwise. */
+  exportPDF: (choice?: Partial<PdfChoice>) => Promise<void>;
   exportSVG: () => Promise<void>;
 }
 
@@ -66,6 +70,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
   const goToStep = useBoardStore((s) => s.goToStep);
   const stepDuration = useUIStore((s) => s.stepDuration);
   const showToast = useUIStore((s) => s.showToast);
+  const showError = useUIStore((s) => s.showError);
 
   // Entitlements
   const { can } = useEntitlements();
@@ -87,7 +92,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
    */
   const exportPNG = useCallback(() => {
     if (!stageRef.current) {
-      showToast(t('exportToast.canvasNotReady'));
+      showError(t('exportToast.canvasNotReady'));
       return;
     }
 
@@ -98,21 +103,21 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     link.click();
     trackExport('png');
     showToast(t('exportToast.pngExported'));
-  }, [stageRef, boardDoc.name, showToast, board, pitchColor, t]);
+  }, [stageRef, boardDoc.name, showToast, showError, board, pitchColor, t]);
 
   /**
    * Export all steps as separate PNGs — always at full board resolution
    */
   const exportAllSteps = useCallback(async () => {
     if (!stageRef.current) {
-      showToast(t('exportToast.canvasNotReady'));
+      showError(t('exportToast.canvasNotReady'));
       return;
     }
 
     const originalStep = currentStepIndex;
     const totalSteps = boardDoc.steps.length;
 
-    showToast(t('exportToast.exportingSteps', { count: totalSteps }));
+    showToast(t('exportToast.exportingSteps', { count: totalSteps }), undefined, 'info');
 
     for (let i = 0; i < totalSteps; i++) {
       // Navigate to step
@@ -144,7 +149,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     if (isAbortedRef.current) return;
     goToStep(originalStep);
     showToast(t('exportToast.exportedPngs', { count: totalSteps }));
-  }, [stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, showToast, board, pitchColor, t]);
+  }, [stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, showToast, showError, board, pitchColor, t]);
 
   /**
    * Export animated GIF (needs a free account)
@@ -153,23 +158,23 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     // Check entitlements
     if (can('exportAnimation') !== true) {
       onOpenAuthModal();
-      showToast(t('exportToast.animationSignIn'));
+      showToast(t('exportToast.animationSignIn'), undefined, 'info');
       return;
     }
 
     if (!stageRef.current) {
-      showToast(t('exportToast.canvasNotReady'));
+      showError(t('exportToast.canvasNotReady'));
       return;
     }
 
     if (boardDoc.steps.length < 2) {
-      showToast(t('exportToast.gifNeedSteps'));
+      showToast(t('exportToast.gifNeedSteps'), undefined, 'info');
       return;
     }
 
     const originalStep = currentStepIndex;
     const timeline = buildGifTimeline(boardDoc.steps.length, stepDuration);
-    showToast(t('exportToast.gifCreating'));
+    showToast(t('exportToast.gifCreating'), undefined, 'info');
 
     // Dozens of frames: sharp enough for a phone, small enough to send.
     const gifPR = Math.min(EXPORT_PIXEL_RATIO, GIF_MAX_WIDTH / canvasWidth);
@@ -195,13 +200,13 @@ export function useExportController(params: UseExportControllerParams): ExportCo
         showFrame,
         { filename: boardDoc.name || 'tactics', stepDuration },
         (percent: number) => {
-          if (percent === 20) showToast(t('exportToast.gifEncoding'));
+          if (percent === 20) showToast(t('exportToast.gifEncoding'), undefined, 'info');
         }
       );
       trackExport('gif');
       showToast(t('exportToast.gifExported'));
     } catch (error) {
-      showToast(t('exportToast.gifFailed'));
+      showError(t('exportToast.gifFailed'));
       logger.error('GIF export error:', error);
     } finally {
       useUIStore.setState({ isPlaying: false });
@@ -209,39 +214,46 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       usePlaybackStore.getState().setIsExporting(false);
       goToStep(originalStep);
     }
-  }, [can, onOpenAuthModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, stepDuration, showToast, board, pitchColor, t]);
+  }, [can, onOpenAuthModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, stepDuration, showToast, showError, board, pitchColor, t]);
 
   /**
    * Export multi-page PDF (Pro feature)
    */
-  const exportPDF = useCallback(async () => {
+  const exportPDF = useCallback(async (choice?: Partial<PdfChoice>) => {
     // Check entitlements
     const pdfAllowed = can('exportPDF');
     if (pdfAllowed !== true) {
       onOpenPricingModal();
-      showToast(t('exportToast.pdfPro'));
+      showToast(t('exportToast.pdfPro'), undefined, 'info');
       return;
     }
 
     if (!stageRef.current) {
-      showToast(t('exportToast.canvasNotReady'));
+      showError(t('exportToast.canvasNotReady'));
       return;
     }
 
     const originalStep = currentStepIndex;
-    showToast(t('exportToast.pdfCreating'));
+    showToast(t('exportToast.pdfCreating'), undefined, 'info');
+    const look = choice?.look ?? (isPrintMode ? 'print' : 'color');
+    const paper = shownPitch(boardDoc.pitchSettings, look !== 'color').primaryColor;
 
     try {
+      // The board is painted the chosen way only while its pages are taken.
+      if (choice?.look) useUIStore.setState({ exportLook: choice.look });
       await exportPDFUtil(
         async () => {
           await new Promise((r) => setTimeout(r, 50));
-          return stageRef.current ? boardCanvas(stageRef.current, board(), EXPORT_PIXEL_RATIO).toDataURL() : '';
+          if (!stageRef.current) return '';
+          const picture = boardCanvas(stageRef.current, board(), EXPORT_PIXEL_RATIO);
+          if (look === 'bw') toGrey(picture);
+          return picture.toDataURL();
         },
         goToStep,
-        boardDoc.steps.length,
+        choice?.steps ?? boardDoc.steps.length,
         {
           filename: boardDoc.name || 'tactics',
-          background: pitchColor,
+          background: paper,
           describeStep: (index) => {
             const name = boardDoc.steps[index]?.name;
             return {
@@ -254,50 +266,53 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       trackExport('pdf');
       showToast(t('exportToast.pdfExported'));
     } catch (error) {
-      showToast(t('exportToast.pdfFailed'));
+      showError(t('exportToast.pdfFailed'));
       logger.error('PDF export error:', error);
+    } finally {
+      useUIStore.setState({ exportLook: null });
     }
 
     goToStep(originalStep);
-  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps, currentStepIndex, goToStep, showToast, board, pitchColor, t]);
+  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps, currentStepIndex, goToStep, showToast, showError, board, isPrintMode, t]);
 
   /**
    * Export as SVG
    */
   const exportSVG = useCallback(async () => {
     if (!stageRef.current) {
-      showToast(t('exportToast.canvasNotReady'));
+      showError(t('exportToast.canvasNotReady'));
       return;
     }
 
     try {
       const stage = stageRef.current;
+      const picture = markedCanvas(stage, board(), EXPORT_PIXEL_RATIO, pitchColor);
       await exportSVGUtil(
-        { toDataURL: () => boardCanvas(stage, board(), EXPORT_PIXEL_RATIO).toDataURL() },
-        canvasWidth,
-        canvasHeight,
+        { toDataURL: () => picture.toDataURL() },
+        picture.width / EXPORT_PIXEL_RATIO,
+        picture.height / EXPORT_PIXEL_RATIO,
         { filename: boardDoc.name || 'tactics' }
       );
       trackExport('svg');
       showToast(t('exportToast.svgExported'));
     } catch (error) {
-      showToast(t('exportToast.svgFailed'));
+      showError(t('exportToast.svgFailed'));
       logger.error('SVG export error:', error);
     }
-  }, [stageRef, canvasWidth, canvasHeight, board, boardDoc.name, showToast, t]);
+  }, [stageRef, board, boardDoc.name, showToast, showError, pitchColor, t]);
 
   /**
    * Export current step as JPG — always at full board resolution
    */
   const exportJPG = useCallback(() => {
     if (!stageRef.current) {
-      showToast(t('exportToast.canvasNotReady'));
+      showError(t('exportToast.canvasNotReady'));
       return;
     }
     const stage = stageRef.current;
     exportJPGUtil({ toDataURL: ({ pixelRatio }) => markedBoard(stage, board(), pixelRatio, pitchColor) }, { filename: boardDoc.name || 'tactics', pixelRatio: EXPORT_PIXEL_RATIO });
     showToast(t('exportToast.jpgExported'));
-  }, [stageRef, boardDoc.name, showToast, board, pitchColor, t]);
+  }, [stageRef, boardDoc.name, showToast, showError, board, pitchColor, t]);
 
   return {
     exportPNG,

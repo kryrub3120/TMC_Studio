@@ -29,10 +29,12 @@ import {
   TutorialOverlay,
   useTranslation,
   SETTINGS_PANEL_SPACE,
+  useLayer,
+  CloseButton,
 } from '@tmc/ui';
 import type { TutorialStep } from '@tmc/ui';
 import type { PitchBoardPreset, TextElement } from '@tmc/core';
-import { getPitchBoardId, DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, isTextElement } from '@tmc/core';
+import { getPitchBoardId, DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, isTextElement, planDisplayName } from '@tmc/core';
 import { ANIMATION_ENABLED, QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { useBoardStore } from '../../store';
 import { ShowHost } from '../../stage/ShowHost';
@@ -41,6 +43,7 @@ import { setThumbnailGenerator } from '../../store/slices/documentSlice';
 import { BoardTopBarSection } from './BoardTopBarSection';
 import { BoardCanvasSection } from './BoardCanvasSection';
 import { BoardEditOverlays } from './BoardEditOverlays';
+import { TextLookSheet } from './TextLookSheet';
 import { TextAlignToolbar } from './TextAlignToolbar';
 import { useNodeAnchor } from './useNodeAnchor';
 import { FocusModeExitBar } from './BoardOverlays';
@@ -104,20 +107,9 @@ export function BoardPage(props: BoardPageProps) {
   const activeBoardId = getPitchBoardId(state.pitchSettings ?? DEFAULT_PITCH_SETTINGS);
   const handleSelectBoard = (board: PitchBoardPreset) => selectPitchBoard(board, t);
 
-  // ─── First element celebration ─────────────────────────────────────
-  const [showCelebration, setShowCelebration] = useState(false);
   // Tutorial-driven: which toolbar dropdown to force open for the active step.
   const [tutorialMenu, setTutorialMenu] = useState<string | null>(null);
   const [resizingTextId, setResizingTextId] = useState<string | null>(null);
-  const prevElementCount = useRef(0);
-  useEffect(() => {
-    if (prevElementCount.current === 0 && state.elements.length > 0) {
-      setShowCelebration(true);
-      const timer = setTimeout(() => setShowCelebration(false), 2200);
-      return () => clearTimeout(timer);
-    }
-    prevElementCount.current = state.elements.length;
-  }, [state.elements.length]);
   
   // Handlers hook
   const dragTrail = useDragTrail();
@@ -303,6 +295,8 @@ export function BoardPage(props: BoardPageProps) {
   const [barTarget, setBarTarget] = useState<HTMLDivElement | null>(null);
   const [panel, setPanel] = useState<Exclude<BoardPanel, 'library' | 'graphics'> | null>(null);
   const [expanded, setExpanded] = useState(false);
+  /** The text whose colour, plate and size are being chosen. */
+  const [lookFor, setLookFor] = useState<string | null>(null);
   const bottomStrip = useUIStore((s) => s.bottomStrip);
   const setBottomStrip = useUIStore((s) => s.setBottomStrip);
   const squadStrip = bottomStrip === 'squad' || bottomStrip === 'forms' ? bottomStrip : null;
@@ -324,7 +318,21 @@ export function BoardPage(props: BoardPageProps) {
   const libraryMark: BoardPanel = section === 'all' ? 'library' : section === 'graphic' ? 'graphics' : section;
   // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
   const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
-  const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
+  // Without the left menu (a phone, an upright tablet) only the plan has a bar.
+  const planOnly = !rail && !props.embedded && !tutorialVisible && !state.showTutorial && window.innerHeight > 500 && bottomStrip === 'session';
+  const coachingBar = !focusMode && props.coaching ? (rail ? coachingKind : planOnly ? 'session' as const : null) : null;
+  const coachLayout = rail ? 'wide' as const : state.breakpoint === 'sm' ? 'phone' as const : 'portrait' as const;
+  const [portraitHost, setPortraitHost] = useState<HTMLDivElement | null>(null);
+  const [coachPanelHost, setCoachPanelHost] = useState<HTMLDivElement | null>(null);
+  const [coachPanel, setCoachPanel] = useState(false);
+  const [sheetHost, setSheetHost] = useState<HTMLDivElement | null>(null);
+  // What back (and Escape) closes. A Focus the tablet starts in is not a step to undo.
+  const startedInFocus = useRef(focusMode);
+  if (!focusMode) startedInFocus.current = false;
+  useLayer(focusMode && !startedInFocus.current, () => useUIStore.getState().toggleFocusMode(), { escape: true });
+  useLayer(rail && !focusMode && panel !== null, () => setPanel(null), { escape: true });
+  useLayer(!props.embedded && (squadStrip !== null || bottomStrip === 'view' || bottomStrip === 'shortcuts' || coachingBar !== null),
+    () => setBottomStrip(null));
   // "Add to the plan" goes on to name and date the plan.
   const [askPlanName, setAskPlanName] = useState(false);
   useEffect(() => {
@@ -407,9 +415,22 @@ export function BoardPage(props: BoardPageProps) {
     <div className="board-page h-screen flex flex-col bg-bg overflow-hidden">
       {/* Top Bar */}
       <BoardTopBarSection
+        // Upright only: a phone lying down keeps the wider bar.
+        phone={phoneBar && state.breakpoint === 'sm' ? {
+          onOpenSquad: () => { onCloseProjectsDrawer(); setBottomStrip('squad'); },
+          onOpenFormations: () => { onCloseProjectsDrawer(); setBottomStrip('forms'); },
+          onOpenPlan: () => onOpenProjectsDrawer('session'),
+          // A phone lying down has no room for the plan.
+          onAddToPlan: props.coaching && state.boardDoc.projectType !== 'session' && window.innerHeight > 500 ? () => {
+            onCloseProjectsDrawer();
+            useUIStore.setState({ planAsk: 'board' });
+            setBottomStrip('session');
+          } : undefined,
+        } : undefined}
         rail={rail}
         tutorialMenu={tutorialMenu}
-        projectName={state.boardDoc.name}
+        projectName={state.boardDoc.projectType === 'session'
+          ? planDisplayName(state.boardDoc.name, state.boardDoc.sessionPlanDetails?.date) : state.boardDoc.name}
         isSaved={state.isSaved}
         isSyncing={state.isSaving}
         stepInfo={state.boardDoc.steps.length > 1 ? t('bottomSteps.counter', { current: state.currentStepIndex + 1, total: state.boardDoc.steps.length }) : undefined}
@@ -430,6 +451,8 @@ export function BoardPage(props: BoardPageProps) {
           }
         }}
         onShare={QUICK_ANIMATION_ENABLED ? openShare : undefined}
+        onSaveImage={QUICK_ANIMATION_ENABLED ? () => { useUIStore.getState().pause(); usePlaybackStore.getState().setShowOpen(true, true); } : undefined}
+        onSaveFilm={QUICK_ANIMATION_ENABLED && state.boardDoc.steps.length > 1 ? () => { useUIStore.getState().pause(); usePlaybackStore.getState().setShowOpen(true, false, 'save'); } : undefined}
         onToggleFocus={state.toggleFocusMode}
         onOpenPalette={state.openCommandPalette}
         onOpenHelp={() => onOpenSettingsModal('faq')}
@@ -502,15 +525,14 @@ export function BoardPage(props: BoardPageProps) {
           <BoardRail active={props.library ? libraryMark : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
-              className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
-              <div className="flex items-center border-b border-border pl-4 pr-1">
+              className={`order-last flex min-h-0 shrink-0 flex-col border-l border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
+              <div className="flex min-h-14 items-center border-b border-border pl-4 pr-2.5">
                 <h2 className="mr-auto text-sm font-semibold">{t(`boardRail.${panel}`)}</h2>
                 <button type="button" className="h-11 w-11 rounded-lg hover:bg-surface2" data-testid="panel-resize"
                   aria-label={t(expanded ? 'boardRail.shrink' : 'boardRail.expand')} onClick={() => setExpanded(!expanded)}>
                   {expanded ? '→←' : '↔'}
                 </button>
-                <button type="button" className="h-11 w-11 rounded-lg text-xl hover:bg-surface2"
-                  aria-label={t('boardRail.close')} onClick={() => setPanel(null)}>×</button>
+                <CloseButton className="my-1" aria-label={t('boardRail.close')} onClick={() => setPanel(null)} />
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
                 {panel === 'add' && <div className="flex flex-wrap gap-2 p-3 pb-0">
@@ -580,7 +602,6 @@ export function BoardPage(props: BoardPageProps) {
             emptyStateOverlay={
               <EmptyStateOverlay
                 isVisible={state.elements.length === 0}
-                showCelebration={showCelebration}
                 onAddPlayer={() => state.addPlayerAtCursor('home')}
                 onAddBall={state.addBallAtCursor}
                 onAddArrow={() => state.addArrowAtCursor(state.defaultArrowType)}
@@ -611,6 +632,7 @@ export function BoardPage(props: BoardPageProps) {
             onUpdateArrowEndpoint={state.updateArrowEndpoint}
             onPlayerQuickEdit={handlers.handlePlayerQuickEdit}
             onTextDoubleClick={handlers.handleTextDoubleClick}
+            onStyleText={setLookFor}
             onResizeText={(id, boxWidth, position) => {
               useBoardStore.getState().updateTextProperties(id, { boxWidth, ...(position ? { position } : {}) });
             }}
@@ -688,11 +710,17 @@ export function BoardPage(props: BoardPageProps) {
             }}
           />
 
+          {selectedTextForAlignToolbar && lookFor === selectedTextForAlignToolbar.id && (
+            <TextLookSheet id={selectedTextForAlignToolbar.id} onClose={() => setLookFor(null)} />
+          )}
+
           {/* Text format mini-toolbar (bold/italic/align) — floats above a selected, non-editing text element */}
           {selectedTextForAlignToolbar && alignToolbarScreenPos && (
             <TextAlignToolbar
               visible
               style={alignToolbarScreenPos}
+              look={lookFor === selectedTextForAlignToolbar.id}
+              onToggleLook={() => setLookFor((open) => (open === selectedTextForAlignToolbar.id ? null : selectedTextForAlignToolbar.id))}
               align={selectedTextForAlignToolbar.textAlign ?? 'left'}
               onSetAlign={(align) => {
                 useBoardStore.getState().updateTextProperties(selectedTextForAlignToolbar.id, { textAlign: align });
@@ -707,12 +735,17 @@ export function BoardPage(props: BoardPageProps) {
               }}
             />
           )}
+          <div ref={setSheetHost} className="contents" />
         </div>
         {props.library}
+        {/* An upright tablet has the panel under the pitch. */}
+        <div ref={setPortraitHost} className="contents" />
         </div>
 
+        {/* The panel of the plan or exercise bar */}
+        <div ref={setCoachPanelHost} className="contents" />
         {/* Right Inspector */}
-        {!focusMode && !props.library && (!rail || state.selectedIds.length > 0) && inspector}
+        {!focusMode && !props.library && !coachPanel && (!rail || state.selectedIds.length > 0) && inspector}
       </div>
 
       {/* The library strip takes the place of the bench and playback bar. */}
@@ -721,7 +754,7 @@ export function BoardPage(props: BoardPageProps) {
       <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: '' } : {})}>
       {!focusMode && <>
       {coachingBar && props.coaching && (
-        <RailCoaching key={coachingBar} {...props.coaching} kind={coachingBar} onClose={() => setBottomStrip(null)}
+        <RailCoaching key={coachingBar} {...props.coaching} layout={coachLayout} panelHost={coachLayout === 'wide' ? coachPanelHost : coachLayout === 'portrait' ? portraitHost : document.body} onPanel={setCoachPanel} sheetHost={sheetHost} kind={coachingBar} onClose={() => setBottomStrip(null)}
           onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => { setAskPlanName(true); setBottomStrip('session'); }}
           askName={askPlanName}
           onLimit={() => onOpenPricingModal()} />
@@ -809,7 +842,7 @@ export function BoardPage(props: BoardPageProps) {
       />
 
       {/* Toast */}
-      <ToastHint message={state.activeToast?.message ?? null} />
+      <ToastHint toast={state.activeToast} onClose={useUIStore.getState().clearToast} closeLabel={t('common.close')} />
 
       {focusMode && <FocusSettings pitchSettings={state.pitchSettings}
         isPrintMode={state.isPrintMode} onTogglePrintMode={state.togglePrintMode}

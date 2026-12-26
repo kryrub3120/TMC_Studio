@@ -3,6 +3,7 @@
  * Self-contained: reads/writes language via the i18n context.
  */
 
+import { useLayer } from './backStack.js';
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation, LANGUAGES, type Language } from './i18n.js';
 
@@ -50,6 +51,7 @@ const Check: React.FC<{ className?: string }> = ({ className }) => (
 export const LanguageSwitcher: React.FC = () => {
   const { language, setLanguage, t } = useTranslation();
   const [open, setOpen] = useState(false);
+  useLayer(open, () => setOpen(false));
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

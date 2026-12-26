@@ -16,7 +16,7 @@ test('a saved exercise opens on the pitch with its bar, and the form under Detai
 
   await page.getByTestId('rail-library').click();
   const card = page.getByTestId('library-card').filter({ has: page.locator('[data-kind=exercise]') });
-  await card.getByRole('button').first().click();
+  await card.getByRole('button').first().dblclick();
   await expect(boardViewport(page)).toBeVisible();
   await expect(page.getByTestId('rail-exercise')).toHaveAttribute('aria-pressed', 'true');
 

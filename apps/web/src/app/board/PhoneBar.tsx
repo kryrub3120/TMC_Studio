@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { createPortal } from 'react-dom';
 import { isDefaultStepName, PITCH_BOARDS, type PitchBoardPreset, type Team } from '@tmc/core';
 import {
-  EQUIPMENT_ITEMS, MiniEquipmentGlyph, StepDuration, scrollHorizontalStrip, useTranslation,
+  CloseButton, EQUIPMENT_ITEMS, MiniEquipmentGlyph, StepDuration, scrollHorizontalStrip, useLayer, useTranslation,
 } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
@@ -40,7 +40,6 @@ const ICONS = {
   rotate: 'M20 12a8 8 0 1 1-2.5-5.8M18 3v4h-4',
   print: 'M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
-  close: 'M6 6l12 12M18 6 6 18',
 };
 
 function Icon({ name }: { name: keyof typeof ICONS }) {
@@ -137,9 +136,11 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
       onClick={still(() => onSelectBoard(preset(id)))} />
   );
   const done = (
-    <button type="button" className="phone-close" data-testid="phone-row-close" aria-label={t('phoneBar.close')}
-      onClick={() => toRow('main')}><Icon name="close" /></button>
+    <CloseButton className="phone-close" data-testid="phone-row-close" aria-label={t('phoneBar.close')}
+      onClick={() => toRow('main')} />
   );
+  // Back and Escape close the open row, like every other layer over the board.
+  useLayer(row !== 'main', () => toRow('main'), { escape: true });
 
   return (
     <div className="phone-bar" data-testid="phone-bar" data-touch-layer="">
@@ -182,8 +183,8 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
         <div className="phone-moves">
           {steps.length > 1 && <button type="button" data-testid="motion-remove" aria-label={`− ${t('motionBar.add')}`}
             onClick={still(() => confirmRemoveMove(index, t, true))}>−</button>}
-          <button type="button" data-testid="motion-add" onClick={still(board.addStep)}>
-            {t('motionBar.add')} <b aria-hidden="true">+</b>
+          <button type="button" data-testid="motion-add" aria-label={`${t('motionBar.add')} +`} onClick={still(board.addStep)}>
+            {t('phoneBar.move')} <b aria-hidden="true">+</b>
           </button>
         </div>
         {steps.length > 1 && <Progress step={index} steps={steps.length} />}
@@ -196,7 +197,8 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
           <Tool icon="add" label={t('phoneBar.add')} data-testid="phone-add" onClick={() => toRow('add')} />
           <Tool icon="effects" label={t('phoneBar.effects')} data-testid="open-effects" aria-pressed={effectsOpen}
             onClick={() => useEffectPanel.getState().toggleBar()} />
-          <Tool icon="pitch" label={t('phoneBar.pitch')} data-testid="phone-pitch"
+          {/* A printout shows on the tile, without opening it. */}
+          <Tool icon={isPrintMode ? 'print' : 'pitch'} label={t('phoneBar.pitch')} data-testid="phone-pitch" aria-pressed={isPrintMode}
             className={hidden ? 'phone-warn' : ''} onClick={() => toRow('pitch')} />
           {onOpenShow && <Tool icon="tilted" label={t('viewSwitch.tilted')} data-testid="open-show" onClick={onOpenShow} />}
         </>}

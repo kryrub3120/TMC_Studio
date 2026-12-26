@@ -87,7 +87,6 @@ export const ClubWelcomeModal: React.FC<ClubWelcomeModalProps> = ({
         {step === 'name-team' && (
           <div className="px-6 py-5 space-y-4">
             <div className="text-center">
-              <div className="text-3xl mb-2">🎉</div>
               <h2 className="text-lg font-semibold text-text">{t('club.welcome.title')}</h2>
               <p className="text-sm text-muted mt-1">{t('club.welcome.subtitle')}</p>
             </div>
