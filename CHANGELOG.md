@@ -29,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Jeden zielony w edytorze (2026-12-26)
 - Przyciski i zaznaczenia w paskach boiska i w pokazie mają ten sam zielony co reszta edytora. Kolory napisów na boisku się nie zmieniają.
 
+### Telefon w pionie: druk i krótsze nazwy (2026-12-26)
+- Przy włączonym druku kafelek „Boisko” jest zaznaczony i ma ikonę drukarki.
+- Po hiszpańsku przycisk dodawania ruchu to „Mov.”, żeby kroki mieściły się na wąskim ekranie.
+
 ### Koło prawego kliknięcia przy napisie (2026-12-26)
 - „Kolor” w kole otwiera wygląd napisu (kolor, tło, wielkość), więc zmianę od razu widać.
 - Pasek formatowania nie zasłania już koła.
