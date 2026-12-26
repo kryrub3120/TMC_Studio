@@ -13,7 +13,7 @@
 
 import { paintTeams } from '../../stage/buildShow';
 import { shownPitch } from '../../utils/printView';
-import { ReactNode, useState, useRef, useEffect, useCallback, useMemo, MutableRefObject, type CSSProperties } from 'react';
+import { ReactNode, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, MutableRefObject, type CSSProperties } from 'react';
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, hasSetDirection, isBallElement, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline } from '@tmc/core';
@@ -42,6 +42,9 @@ import { useUIStore, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP } from '../../store/useUIStor
 import { useBoardStore } from '../../store';
 import { zoomToCursorPan, clampPanOffset, centerPanOffset } from '../../utils/viewportUtils';
 import { useTouchGestures } from '../../hooks/useTouchGestures';
+import { seenSize, toBoard, toScreen, type BoardSize, type Turn } from '../../utils/boardView';
+import { useScreenTurn, useViewTurn, useViewTurnStore } from '../../store/useViewTurnStore';
+import { ViewTurnButtons } from './ViewTurnButtons';
 
 export interface BoardCanvasSectionProps {
   switchInHeader?: boolean;
@@ -148,11 +151,14 @@ export interface BoardCanvasSectionProps {
    * current viewport transform. Allows sibling hooks (useStageEventHandlers) to
    * read { panX, panY, zoom } without re-render coupling.
    */
-  viewportTransformRef?: MutableRefObject<{ panX: number; panY: number; zoom: number }>;
+  viewportTransformRef?: MutableRefObject<ViewportTransform>;
 }
 
+export interface ViewportTransform { panX: number; panY: number; zoom: number; turn?: Turn; board?: BoardSize }
+
 // ─── Constants ──────────────────────────────────────────────────────────
-const MIN_CONTAINER_SIZE = 200;
+/** Below this there is no board to fit; a low phone screen still shrinks it to fit. */
+const MIN_CONTAINER_SIZE = 80;
 const MAX_FIT_UPSCALE = 2.8; // pitch is the hero — let it fill ~85-92% of the work area on laptops/Macs
 const PAN_CLAMP_MARGIN = 200;
 // Ctrl/⌘ + wheel is also how a trackpad pinch arrives; plain scrolling is stronger.
@@ -239,6 +245,13 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const { t } = useTranslation();
   const snapEnabled = useUIStore((s) => s.snapEnabled);
 
+  // On a phone or tablet the board is shown upright or lying, whichever fits the screen.
+  useScreenTurn();
+  const turn = useViewTurn();
+  const world = useMemo(() => ({ width: canvasWidth, height: canvasHeight }), [canvasWidth, canvasHeight]);
+  const { width: seenWidth, height: seenHeight } = seenSize(world, turn);
+  useLayoutEffect(() => { useViewTurnStore.setState({ board: world }); }, [world]);
+
   // ─── zoomRef: always-fresh snapshot for ResizeObserver callback ────
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
@@ -264,8 +277,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         // be cut off by browser window changes.
         const pad = cw < 768 ? 12 : 16;
         const newFitZoom = Math.min(
-          (cw - pad) / canvasWidth,
-          (ch - pad) / canvasHeight,
+          (cw - pad) / seenWidth,
+          (ch - pad) / seenHeight,
           MAX_FIT_UPSCALE,
         );
         if (newFitZoom > 0) {
@@ -274,8 +287,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           const curZoom = zoomRef.current;
           if (curZoom > 1 && !(useUIStore.getState().focusMode && hasCoarsePointer())) {
             useUIStore.getState().setZoom(1);
-            const newPanX = (cw - canvasWidth * newFitZoom) / 2;
-            const newPanY = (ch - canvasHeight * newFitZoom) / 2;
+            const newPanX = (cw - seenWidth * newFitZoom) / 2;
+            const newPanY = (ch - seenHeight * newFitZoom) / 2;
             setPanOffset({ x: newPanX, y: newPanY });
           }
         }
@@ -285,7 +298,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     });
     observer.observe(container);
     return () => observer.disconnect();
-  }, [canvasWidth, canvasHeight, zoomRef]);
+  }, [seenWidth, seenHeight, zoomRef]);
 
   // ─── Responsive container padding ────────────────────────────────────
   const containerPadding = useMemo(() => {
@@ -298,8 +311,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const focusInset = desktopFocus && containerSize.height >= 480 ? 108 : 0;
   const fitZoom = containerSize.width > MIN_CONTAINER_SIZE && containerSize.height > MIN_CONTAINER_SIZE
     ? Math.min(
-        (containerSize.width - containerPadding) / canvasWidth,
-        (containerSize.height - containerPadding - focusInset) / canvasHeight,
+        (containerSize.width - containerPadding) / seenWidth,
+        (containerSize.height - containerPadding - focusInset) / seenHeight,
         MAX_FIT_UPSCALE,
       )
     : 1;
@@ -353,11 +366,11 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     const s = scale ?? effectiveZoom;
     return clampPanOffset(
       px, py,
-      canvasWidth * s, canvasHeight * s,
+      seenWidth * s, seenHeight * s,
       containerSize.width, containerSize.height,
       PAN_CLAMP_MARGIN,
     );
-  }, [canvasWidth, canvasHeight, effectiveZoom, containerSize]);
+  }, [seenWidth, seenHeight, effectiveZoom, containerSize]);
 
   const canStartNaturalPan = useCallback((e: React.PointerEvent) => {
     // Shift keeps the selection frame on a zoomed pitch.
@@ -508,8 +521,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       let newPan = zoomToCursorPan(screenX, screenY, worldX, worldY, newEffective);
 
       // 🎯 BUG 2: Enforce auto-center when scaled pitch fits in container
-      const physW = canvasWidth * newEffective;
-      const physH = canvasHeight * newEffective;
+      const physW = seenWidth * newEffective;
+      const physH = seenHeight * newEffective;
       const cw = containerSize.width;
       const ch = containerSize.height;
       if (physW < cw) {
@@ -533,7 +546,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
 
     container.addEventListener('wheel', handleWheel, { passive: false });
     return () => container.removeEventListener('wheel', handleWheel);
-  }, [fitZoom, canvasWidth, canvasHeight, containerSize, panOffset, setZoom]);
+  }, [fitZoom, seenWidth, seenHeight, containerSize, panOffset, setZoom]);
 
   // ─── Mobile: pinch zoom + two-finger pan (via hook) ────────────────
   const canStartHistoryTap = useCallback((touch: Touch) => {
@@ -543,21 +556,21 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     const rect = stage.container().getBoundingClientRect();
     const x = touch.clientX - rect.left;
     const y = touch.clientY - rect.top;
-    if (x < panOffset.x || y < panOffset.y || x > panOffset.x + canvasWidth * effectiveZoom ||
-        y > panOffset.y + canvasHeight * effectiveZoom) return false;
+    if (x < panOffset.x || y < panOffset.y || x > panOffset.x + seenWidth * effectiveZoom ||
+        y > panOffset.y + seenHeight * effectiveZoom) return false;
     let node: Konva.Node | null = stage.getIntersection({x,y});
     while (node && node !== stage) {
       if (node.id() || node.draggable()) return false;
       node = node.getParent();
     }
     return true;
-  }, [stageRef, isPlaying, activeTool, panOffset, canvasWidth, canvasHeight, effectiveZoom]);
+  }, [stageRef, isPlaying, activeTool, panOffset, seenWidth, seenHeight, effectiveZoom]);
 
   useTouchGestures({
     canStartHistoryTap,
     containerRef,
-    canvasWidth,
-    canvasHeight,
+    canvasWidth: seenWidth,
+    canvasHeight: seenHeight,
     containerSize,
     fitZoom,
     panOffset,
@@ -570,8 +583,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   // back to viewport center whenever the scaled dimensions are smaller.
   useEffect(() => {
     const eff = zoom * fitZoom;
-    const physW = canvasWidth * eff;
-    const physH = canvasHeight * eff;
+    const physW = seenWidth * eff;
+    const physH = seenHeight * eff;
     const cw = containerSize.width;
     const ch = containerSize.height;
 
@@ -581,7 +594,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         y: physH < ch ? (ch - physH) / 2 : prev.y,
       }));
     }
-  }, [zoom, fitZoom, canvasWidth, canvasHeight, containerSize]);
+  }, [zoom, fitZoom, seenWidth, seenHeight, containerSize]);
 
   // ─── ETAP 3: Auto-fit on first valid container measurement ─────────
   // Centers the pitch on first load so it never sticks to top-left.
@@ -592,11 +605,11 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     hasInitializedRef.current = true;
     const centerPan = centerPanOffset(
       containerSize.width, containerSize.height,
-      canvasWidth, canvasHeight,
+      seenWidth, seenHeight,
       effectiveZoom,
     );
     setPanOffset(centerPan);
-  }, [containerSize, canvasWidth, canvasHeight, effectiveZoom]);
+  }, [containerSize, seenWidth, seenHeight, effectiveZoom]);
 
   // ─── 🎯 Auto-scale-down: on resize, if effectiveZoom > 1, force zoom & center ──
   // This runs AFTER containerSize state updates (from ResizeObserver above),
@@ -612,8 +625,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     // So we only act when the new fitZoom makes effective > 1.
     // Actually the ResizeObserver already forced the zoom down.
     // This is just for centering after the forced zoom.
-    const physW = canvasWidth * eff;
-    const physH = canvasHeight * eff;
+    const physW = seenWidth * eff;
+    const physH = seenHeight * eff;
     const cw = containerSize.width;
     const ch = containerSize.height;
 
@@ -623,7 +636,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         y: physH < ch ? (ch - physH) / 2 : prev.y,
       }));
     }
-  }, [containerSize, zoom, fitZoom, canvasWidth, canvasHeight]);
+  }, [containerSize, zoom, fitZoom, seenWidth, seenHeight]);
 
   // ─── Center pan when zoomFit (zoom=1 transition) is explicitly called ──
   // Uses a ref to track previous zoom and only fires on transition TO 1.
@@ -636,13 +649,25 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       const center = centerPanOffset(
         containerSize.width,
         containerSize.height,
-        canvasWidth,
-        canvasHeight,
+        seenWidth,
+        seenHeight,
         effectiveZoom, // = 1 * fitZoom = fitZoom
       );
       setPanOffset(center);
     }
-  }, [zoom, containerSize, canvasWidth, canvasHeight, effectiveZoom]);
+  }, [zoom, containerSize, seenWidth, seenHeight, effectiveZoom]);
+
+  // ─── A turned board starts fitted, in the middle ───────────────────
+  const shownTurn = useRef(turn);
+  useEffect(() => {
+    if (shownTurn.current === turn) return;
+    shownTurn.current = turn;
+    useUIStore.getState().setZoom(1);
+    setPanOffset(centerPanOffset(containerSize.width, containerSize.height, seenWidth, seenHeight, fitZoom));
+  }, [turn, containerSize, seenWidth, seenHeight, fitZoom]);
+
+  /** The board point under a point of its container. */
+  const under = (x: number, y: number) => toBoard({ x, y }, panOffset, effectiveZoom, turn, world);
 
   // ─── Group transform (panOffset IS groupPan directly) ───────────────
   // In True Virtual Canvas: panOffset = {x: groupPanX, y: groupPanY}
@@ -656,6 +681,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       panX: groupPan.x,
       panY: groupPan.y,
       zoom: effectiveZoom,
+      turn,
+      board: world,
     };
   }
 
@@ -696,7 +723,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const clicked = useMemo(() => {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!menu || !rect) return undefined;
-    return { x: (menu.x - rect.left - panOffset.x) / effectiveZoom, y: (menu.y - rect.top - panOffset.y) / effectiveZoom };
+    return under(menu.x - rect.left, menu.y - rect.top);
     // Only a new click moves the wheel.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [menu?.seq]);
@@ -742,9 +769,10 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const viewStrip = useUIStore((s) => s.bottomStrip === 'view');
   const effectPanel = useEffectPanel((s) => s.panel);
   const effectsOpen = useEffectPanel((s) => s.isBarOpen);
+  const middle = under(containerSize.width / 2, containerSize.height / 2);
   const viewCenter = {
-    x: Math.max(0, Math.min(canvasWidth, (containerSize.width / 2 - panOffset.x) / effectiveZoom)),
-    y: Math.max(0, Math.min(canvasHeight, (containerSize.height / 2 - panOffset.y) / effectiveZoom)),
+    x: Math.max(0, Math.min(canvasWidth, middle.x)),
+    y: Math.max(0, Math.min(canvasHeight, middle.y)),
   };
   function selectInkAt(x: number, y: number) {
     const nodeId = stageRef.current?.getIntersection({ x, y })?.id();
@@ -762,7 +790,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       (y - panOffset.y) / effectiveZoom, next * fitZoom));
     setZoom(next);
   }
-  const loupe = useDragLoupe(!!props.phone, elements, panOffset, effectiveZoom, teamSettings);
+  const loupe = useDragLoupe(!!props.phone, elements, (point) => toScreen(point, panOffset, effectiveZoom, turn, world), teamSettings);
   function beginTap(e: React.PointerEvent) {
     loupe.stop();
     tap.current = undefined;
@@ -809,7 +837,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left,
       y = e.clientY - rect.top;
-    const pos = { x: (x - panOffset.x) / effectiveZoom, y: (y - panOffset.y) / effectiveZoom };
+    const pos = under(x, y);
     const repeated = prev && prev.id === start.id && e.timeStamp - prev.time < 350 &&
       Math.hypot(start.x - prev.x, start.y - prev.y) < 24;
     if (start.id) {
@@ -876,6 +904,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       data-user-zoom={zoom.toFixed(3)}
       data-pan-x={panOffset.x.toFixed(2)}
       data-pan-y={panOffset.y.toFixed(2)}
+      data-view-turn={turn}
       data-marquee-active={marqueeStart !== null ? 'true' : 'false'}
       data-step-index={currentStepIndex}
       data-step-count={stepCount}
@@ -884,9 +913,9 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       // Where the pitch lies, so that the caption can stand at its foot.
       style={{
         touchAction: 'none',
-        '--pitch-x': `${panOffset.x + (canvasWidth * effectiveZoom) / 2}px`,
-        '--pitch-w': `${canvasWidth * effectiveZoom}px`,
-        '--pitch-foot': `${containerSize.height - panOffset.y - canvasHeight * effectiveZoom}px`,
+        '--pitch-x': `${panOffset.x + (seenWidth * effectiveZoom) / 2}px`,
+        '--pitch-w': `${seenWidth * effectiveZoom}px`,
+        '--pitch-foot': `${containerSize.height - panOffset.y - seenHeight * effectiveZoom}px`,
       } as CSSProperties}
       onPointerDownCapture={e=>{if(!(e.target as HTMLElement).closest('[data-touch-layer]'))beginTap(e)}}
       onPointerMoveCapture={e => {
@@ -918,6 +947,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       onPointerMove={handleContainerPointerMove}
       onPointerUp={handleContainerPointerUp}
     >
+      <ViewTurnButtons />
       <CanvasShell emptyStateOverlay={focusMode ? null : emptyStateOverlay}>
         {useNewCanvas ? (
           <BoardCanvas
@@ -979,6 +1009,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
             containerHeight={containerSize.height || canvasHeight}
             groupZoom={effectiveZoom}
             groupPan={groupPan}
+            viewTurn={turn}
             pitchConfig={pitchConfig}
             pitchSettings={boardPitch}
             teamSettings={teamSettings}

@@ -14,6 +14,8 @@ import { useBoardFont } from './boardFont.js';
 import { drawPointer } from './drawPointer.js';
 
 export interface TextNodeProps {
+  /** How far the board is turned on screen; the words stay upright. */
+  viewTurn?: number;
   text: TextElement;
   pitchConfig: PitchConfig;
   isSelected: boolean;
@@ -55,6 +57,7 @@ type TextResizePreview = {
 
 /** Draggable text element */
 const TextNodeComponent: React.FC<TextNodeProps> = ({
+  viewTurn = 0,
   text,
   pitchConfig,
   isSelected,
@@ -277,8 +280,13 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
 
   const place = held ?? resizePreview?.position ?? text.position;
   const box = { x: -CHIP_PAD_X - barWidth, y: -CHIP_PAD_Y, width: chipWidth, height: chipHeight };
+  // Turned back about its own middle; the player a bubble points at is found from there.
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const fromMiddle = anchor ? { x: anchor.x - place.x - middle.x, y: anchor.y - place.y - middle.y } : middle;
+  const turned = viewTurn === 90 ? { x: -fromMiddle.y, y: fromMiddle.x }
+    : viewTurn === -90 ? { x: fromMiddle.y, y: -fromMiddle.x } : fromMiddle;
   const pointer = text.bubble && anchor && hasChip
-    ? bubblePointer(text.bubble, box, { x: anchor.x - place.x, y: anchor.y - place.y },
+    ? bubblePointer(text.bubble, box, { x: middle.x + turned.x, y: middle.y + turned.y },
       anchor.radius * (text.bubble === 'detail' ? 1.55 : 1.2))
     : null;
 
@@ -303,6 +311,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
       onTransform={handleTransform}
       onTransformEnd={handleTransformEnd}
     >
+      <Group name="upright" x={middle.x} y={middle.y} offsetX={middle.x} offsetY={middle.y} rotation={-viewTurn}>
       {pointer && (
         <Shape
           listening={false}
@@ -386,6 +395,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
         shadowEnabled={showShadow}
         perfectDrawEnabled={false}
       />
+      </Group>
     </Group>
   );
 };
@@ -393,6 +403,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
 /** Memoized TextNode - only re-renders when props actually change */
 export const TextNode = memo(TextNodeComponent, (prevProps, nextProps) => {
   return (
+    prevProps.viewTurn === nextProps.viewTurn &&
     prevProps.text.id === nextProps.text.id &&
     prevProps.text.position.x === nextProps.text.position.x &&
     prevProps.text.position.y === nextProps.text.position.y &&

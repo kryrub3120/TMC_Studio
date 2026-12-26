@@ -1323,6 +1323,7 @@ export const pl: Dictionary = {
   },
   show: {
     saveToGallery: 'Zapisz do galerii', closeUp: 'Zbliż na akcję', wholePitch: 'Całe boisko', seek: 'Miejsce w animacji', picture: 'Zapisz obraz', pictureFailed: 'Nie udało się zapisać obrazu. Spróbuj jeszcze raz.', flat: 'Z góry', tilted: 'W 2,5D', label: 'Pokaz animacji', open: 'Pokaz 2,5D', again: 'Jeszcze raz', close: 'Zamknij pokaz', saving: 'Zapisuję {{percent}}%', share: 'Udostępnij wideo', downloaded: 'Pobrano', failed: 'Nie udało się zapisać wideo. Spróbuj jeszcze raz.' },
+  viewTurn: { rotate: 'Obróć boisko', lock: 'Zablokuj obrót', unlock: 'Odblokuj obrót' },
   topSave: { full: 'Zapisz obraz / PDF', short: 'Obraz / PDF', film: 'Zapisz film', filmShort: 'Film', save: 'Zapisz' },
   showSheet: { perPage: 'Plansz na stronie', pitch: 'Boisko w pliku', portrait: 'Pionowo', landscape: 'Poziomo', shapes: { wide: 'Poziomo', square: 'Kwadrat', tall: 'Pionowo' }, scope: { film: 'Cały film', step: 'Jeden krok', steps: 'Każdy osobno', all: 'Wszystkie kroki' }, saveStep: 'Zapisz krok {{number}}', saveSteps: 'Zapisz wszystkie kroki',
     look: 'Wygląd pliku',

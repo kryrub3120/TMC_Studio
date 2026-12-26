@@ -11,6 +11,7 @@
  * - Public API: getCanvasWorldCoords() — single source of truth for screen→world.
  */
 
+import { toBoard, type BoardSize, type Turn } from './boardView';
 import type Konva from 'konva';
 
 export interface WorldPoint {
@@ -34,18 +35,16 @@ export interface WorldPoint {
  * @param zoom  - Root Group zoom (= effectiveZoom = userZoom * fitZoom)
  */
 export function getCanvasWorldCoords(
-  stage: Konva.Stage | null,
+  stage: Konva.Stage,
   panX: number,
   panY: number,
   zoom: number,
+  turn: Turn = 0,
+  board: BoardSize = { width: 0, height: 0 },
 ): WorldPoint | null {
-  if (!stage) return null;
-  const pos = stage.getPointerPosition();
+  const pos = stage?.getPointerPosition();
   if (!pos) return null;
-  return {
-    x: (pos.x - panX) / zoom,
-    y: (pos.y - panY) / zoom,
-  };
+  return toBoard(pos, { x: panX, y: panY }, zoom, turn, board);
 }
 
 /**
@@ -81,7 +80,7 @@ export function groupPointerToWorld(
   panX: number,
   panY: number,
 ): WorldPoint | null {
-  return getCanvasWorldCoords(stage, panX, panY, zoom);
+  return stage ? getCanvasWorldCoords(stage, panX, panY, zoom) : null;
 }
 
 /**

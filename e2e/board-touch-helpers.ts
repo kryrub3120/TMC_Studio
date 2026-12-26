@@ -16,8 +16,12 @@ export async function nextFrame(page: Page) {
 
 export async function boardScale(page: Page): Promise<number> {
   return boardViewport(page).evaluate(
-    (element, { canvasWidth, canvasHeight, maxFitUpscale }) => {
+    (element, size) => {
       const board = element as HTMLElement;
+      const turned = Number(board.dataset.viewTurn) !== 0;
+      const canvasWidth = turned ? size.canvasHeight : size.canvasWidth;
+      const canvasHeight = turned ? size.canvasWidth : size.canvasHeight;
+      const maxFitUpscale = size.maxFitUpscale;
       const width = board.clientWidth;
       const height = board.clientHeight;
       const padding = width < 768 ? 12 : 16;
@@ -40,6 +44,17 @@ export async function boardOrigin(page: Page) {
       y: rect.top + Number(board.dataset.panY),
     };
   });
+}
+
+/** Where a place of the board is on screen, also when the pitch is turned (see utils/boardView). */
+export async function viewPoint(page: Page, world: { x: number; y: number }) {
+  const scale = await boardScale(page);
+  const origin = await boardOrigin(page);
+  const turn = Number(await boardViewport(page).getAttribute("data-view-turn"));
+  const seen = turn === 90 ? { x: CANVAS_HEIGHT - world.y, y: world.x }
+    : turn === -90 ? { x: world.y, y: CANVAS_WIDTH - world.x }
+    : world;
+  return { x: origin.x + seen.x * scale, y: origin.y + seen.y * scale };
 }
 
 /** Drag one finger from `from` to `from + (dx, dy)`, mirroring a finger path. */

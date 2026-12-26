@@ -3,6 +3,8 @@
  * Pure composition - orchestrates all board-related sections
  */
 
+import { toBoard } from '../../utils/boardView';
+import type { ViewportTransform } from './BoardCanvasSection';
 import { RailPitch } from './RailPitch';
 import { useAuthStore } from '../../store/useAuthStore';
 import { RailCoaching } from '../coaching/RailCoaching';
@@ -95,7 +97,7 @@ export function BoardPage(props: BoardPageProps) {
   // ─── Viewport transform ref (PR-UX-3 ETAP 1) ───────────────────────
   // BoardCanvasSection writes this every render; useStageEventHandlers reads it
   // to convert Stage screen coords → world coords without re-render coupling.
-  const viewportTransformRef = useRef({ panX: 0, panY: 0, zoom: 1 });
+  const viewportTransformRef = useRef<ViewportTransform>({ panX: 0, panY: 0, zoom: 1 });
 
   // State hook
   const state = useBoardPageState(props);
@@ -526,12 +528,9 @@ export function BoardPage(props: BoardPageProps) {
             if (data && data.name !== undefined && data.number !== undefined) {
               const stage = state.stageRef.current;
               const rect = stage?.container().getBoundingClientRect();
-              const { panX, panY, zoom } = viewportTransformRef.current;
+              const { panX, panY, zoom, turn = 0, board = { width: 0, height: 0 } } = viewportTransformRef.current;
               const dropPosition = rect && zoom > 0
-                ? {
-                    x: (e.clientX - rect.left - panX) / zoom,
-                    y: (e.clientY - rect.top - panY) / zoom,
-                  }
+                ? toBoard({ x: e.clientX - rect.left, y: e.clientY - rect.top }, { x: panX, y: panY }, zoom, turn, board)
                 : undefined;
               state.addPlayerFromSquad(data.team, data.name, data.number, dropPosition, data.isGoalkeeper === true || data.number === 1);
             }

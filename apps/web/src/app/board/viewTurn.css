@@ -1,0 +1,4 @@
+.view-turn { position: absolute; z-index: 6; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 8px; }
+.view-turn button { display: grid; place-items: center; width: 48px; height: 48px; border: 1.5px solid #7f93b8; border-radius: 999px; background: #2a3d60e6; color: #fff; touch-action: manipulation; }
+.view-turn button[aria-pressed="true"] { border-color: #fff; background: #fff; color: #0b1425; }
+.view-turn.below-focus { top: 68px; }

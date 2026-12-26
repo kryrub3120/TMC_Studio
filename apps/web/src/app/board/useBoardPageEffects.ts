@@ -17,6 +17,7 @@ import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { useAnimationPlayback as useAnimationPlaybackCore } from '../../hooks/useAnimationPlayback';
 import { getCanvasWorldCoords } from '../../utils/viewportUtils';
+import type { ViewportTransform } from './BoardCanvasSection';
 
 // Animation playback hook (wrapper for backward compatibility)
 export interface AnimationPlaybackInput {
@@ -83,7 +84,7 @@ export interface StageEventHandlersInput {
    *
    * Returns { panX, panY, zoom } where zoom = effectiveZoom (userZoom * fitZoom).
    */
-  getViewportTransform: () => { panX: number; panY: number; zoom: number };
+  getViewportTransform: () => ViewportTransform;
 }
 
 export function useStageEventHandlers(input: StageEventHandlersInput) {
@@ -107,8 +108,8 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
       const stage = e.target.getStage();
       // ✅ ETAP 1: Convert Stage screen coords → world coords via True Virtual Canvas formula.
       // Stage has scale=1, x=0, y=0. Zoom/pan live on the root Group.
-      const { panX, panY, zoom } = getViewportTransform();
-      const worldPos = getCanvasWorldCoords(stage, panX, panY, zoom);
+      const { panX, panY, zoom, turn, board } = getViewportTransform();
+      const worldPos = getCanvasWorldCoords(stage, panX, panY, zoom, turn, board);
       if (!worldPos) return;
       
       const handled = drawingController.handleDrawingMouseDown(worldPos);
@@ -136,8 +137,8 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
       if (navigating.current || useUIStore.getState().isPlaying) return;
       const stage = e.target.getStage();
       // ✅ ETAP 1: Convert Stage screen coords → world coords via True Virtual Canvas formula.
-      const { panX, panY, zoom } = getViewportTransform();
-      const worldPos = getCanvasWorldCoords(stage, panX, panY, zoom);
+      const { panX, panY, zoom, turn, board } = getViewportTransform();
+      const worldPos = getCanvasWorldCoords(stage, panX, panY, zoom, turn, board);
       if (!worldPos) return;
       
       drawingController.handleDrawingMouseMove(worldPos);

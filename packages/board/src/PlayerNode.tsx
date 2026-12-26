@@ -73,6 +73,8 @@ export interface PlayerNodeProps {
    */
   touchReach?: number;
   touchRivals?: Position[];
+  /** How far the board is turned on screen; the number stays upright. */
+  viewTurn?: number;
 }
 
 /** Default goalkeeper color (yellow) */
@@ -177,6 +179,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   isAlone = false,
   touchReach,
   touchRivals,
+  viewTurn = 0,
 }) => {
   const groupRef = useRef<Konva.Group>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -264,7 +267,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
 
   // Numer zawodnika to identyfikator, nie kierunek — nigdy się nie obraca,
   // niezależnie od orientacji/ustawień ciała.
-  const textRotation = 0;
+  const textRotation = -viewTurn;
 
   const handleClick = (e: Konva.KonvaEventObject<MouseEvent>) => {
     e.cancelBubble = true;
@@ -627,7 +630,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
       {/* NUMBER (on top) — rotates with body, flips for readability */}
       {/* Numer zawodnika jest osobnym mechanizmem — NIE jest podpisem */}
       {player.number != null && (
-        <Group rotation={textRotation} listening={false}>
+        <Group name="upright" rotation={textRotation} listening={false}>
           <Text
             x={-r}
             y={-numberSize / 2}
@@ -736,6 +739,7 @@ export const PlayerNode = memo(PlayerNodeComponent, (prevProps, nextProps) => {
     prevProps.isPrintMode === nextProps.isPrintMode &&
     prevProps.isSelected === nextProps.isSelected &&
     prevProps.isAlone === nextProps.isAlone &&
+    prevProps.viewTurn === nextProps.viewTurn &&
     prevProps.touchReach === nextProps.touchReach &&
     JSON.stringify(prevProps.touchRivals) === JSON.stringify(nextProps.touchRivals) &&
     prevProps.isLocked === nextProps.isLocked &&

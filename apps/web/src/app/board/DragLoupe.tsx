@@ -6,7 +6,7 @@ import { playerColors } from '@tmc/board';
 
 type At = Position & { label: string; color: string; ink: string };
 
-export function useDragLoupe(enabled: boolean, elements: readonly BoardElement[], pan: Position, scale: number, teams: TeamSettings) {
+export function useDragLoupe(enabled: boolean, elements: readonly BoardElement[], onScreen: (point: Position) => Position, teams: TeamSettings) {
   const [at, setAt] = useState<At | null>(null);
   const drag = useRef<{ pointerId: number; dx: number; dy: number; label: string; color: string; ink: string }>();
   const place = (event: PointerEvent) => {
@@ -22,11 +22,12 @@ export function useDragLoupe(enabled: boolean, elements: readonly BoardElement[]
       const player = elements.find((el) => el.id === from.id);
       if (!player || !isPlayerElement(player)) return;
       const box = event.currentTarget.getBoundingClientRect();
+      const seen = onScreen(player.position);
       // The player keeps the distance to the finger they were grabbed at.
       drag.current = {
         pointerId: event.pointerId,
-        dx: player.position.x * scale + pan.x - (from.x - box.left),
-        dy: player.position.y * scale + pan.y - (from.y - box.top),
+        dx: seen.x - (from.x - box.left),
+        dy: seen.y - (from.y - box.top),
         label: player.number == null ? player.label ?? '' : String(player.number),
         color: playerColors(player, teams).fill,
         ink: playerColors(player, teams).text,

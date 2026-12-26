@@ -14,6 +14,8 @@ import { EQUIPMENT_RENDERERS, getEquipmentHitBounds } from './equipment';
 import { cursorGrab, cursorDefault, applyGrabbing, applyGrab } from './cursorUtils';
 
 export interface EquipmentNodeProps {
+  /** How far the board is turned on screen. */
+  viewTurn?: number;
   element: EquipmentElement;
   isSelected: boolean;
   isLocked?: boolean;
@@ -52,6 +54,7 @@ export const EquipmentNode: React.FC<EquipmentNodeProps> = ({
   onDragStart,
   onRotate,
   onResize,
+  viewTurn = 0,
 }) => {
   const { id, position, equipmentType, variant, rotation, color, scale } = element;
   const groupRef = React.useRef<any>(null);
@@ -236,6 +239,9 @@ export const EquipmentNode: React.FC<EquipmentNodeProps> = ({
     { pos: 'sw', x: bx0, y: by1, cursor: 'nesw-resize' },
   ];
 
+  const standing = element.equipmentType === 'cone' || element.equipmentType === 'pole'
+    || (element.equipmentType === 'mannequin' && element.variant === 'standard');
+
   return (
     <Group
       ref={groupRef}
@@ -281,8 +287,8 @@ export const EquipmentNode: React.FC<EquipmentNodeProps> = ({
         />
       )}
 
-      {/* Equipment shape (listening=false) */}
-      <Group listening={false}>
+      {/* Equipment shape (listening=false). Cones, poles and dummies are seen from the side: they keep standing. */}
+      <Group listening={false} name={standing ? 'upright' : undefined} rotation={standing ? -viewTurn : 0}>
         {ShapeComponent && <ShapeComponent color={effectiveColor} scale={effScale} variant={variant} />}
       </Group>
 

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useViewTurn } from '../../store/useViewTurnStore';
 import { useTranslation } from "@tmc/ui";
 import { recordTurn, type PlayerElement, type TurnRecorder } from "@tmc/core";
 import { useBoardStore } from "../../store";
@@ -46,6 +47,7 @@ export function PlayerTransform({
     {},
   );
   const [preview, setPreview] = useState(draft.current);
+  const turn = useViewTurn();
   const radius = preview.radius ?? player.radius ?? 18;
   const angle = preview.orientation ?? player.orientation ?? 0;
   function reset() {
@@ -124,7 +126,7 @@ export function PlayerTransform({
       }}
     >
       <svg className="pointer-events-none absolute inset-0 h-full w-full">
-        <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+        <g transform={`translate(${x} ${y}) rotate(${angle + turn})`}>
           <circle
             r={radius * scale}
             stroke="white"

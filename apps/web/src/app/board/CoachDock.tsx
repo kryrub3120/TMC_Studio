@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useBoardPoints } from '../../store/useViewTurnStore';
 import { DEFAULT_TEAM_SETTINGS, FREE_SQUAD_LIMIT, isPlayerElement, type Position, type PlayerElement, type Team } from '@tmc/core';
 import { formations } from '@tmc/presets';
 import { useTranslation, useLayer } from '@tmc/ui';
@@ -56,6 +57,7 @@ type Props = {
 type Panel = 'squad' | 'formations' | 'help';
 
 export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools, squadInRail }: Props) {
+  const points = useBoardPoints(pan, scale);
   const { language } = useTranslation();
   const l = words[language];
   const [panel, setPanel] = useState<Panel>();
@@ -140,8 +142,7 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
     <div data-touch-layer="" className="absolute inset-0 z-40 cursor-crosshair touch-none"
       data-testid="focus-place" onClick={e => {
         const box = e.currentTarget.getBoundingClientRect();
-        const x = (e.clientX - box.left - pan.x) / scale;
-        const y = (e.clientY - box.top - pan.y) / scale;
+        const { x, y } = points.board({ x: e.clientX - box.left, y: e.clientY - box.top });
         if (x < 0 || y < 0 || x > width || y > height) return;
         placing.put({ x, y });
         setPlacing(undefined);

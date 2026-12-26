@@ -6,6 +6,7 @@
  * Uses window events for endpoint/control dragging (not Konva draggable).
  */
 
+import { alongBoard, viewRotation } from './viewRotation.js';
 import { pressPoint } from './groupPress';
 import React, { useRef, useCallback, useEffect, useState } from 'react';
 import { Group, Circle, Line, Text } from 'react-konva';
@@ -402,8 +403,9 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
     }
     const move = (point: MouseEvent | Touch) => {
       if (dragDataRef.current !== drag) return;
-      const x = drag.origin.x + (point.clientX - drag.client.x) / drag.scale.x;
-      const y = drag.origin.y + (point.clientY - drag.client.y) / drag.scale.y;
+      const moved = alongBoard(point.clientX - drag.client.x, point.clientY - drag.client.y, viewRotation(groupRef.current));
+      const x = drag.origin.x + moved.x / drag.scale.x;
+      const y = drag.origin.y + moved.y / drag.scale.y;
       if (draggingEndpoint === 'control') {
         drag.latest = { x: 2 * x - centerX, y: 2 * y - centerY };
         setPreviewControl(drag.latest);

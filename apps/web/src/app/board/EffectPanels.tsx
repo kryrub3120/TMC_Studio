@@ -6,6 +6,7 @@
  * over the board takes the taps, so nothing moves by accident.
  */
 
+import { useBoardPoints } from '../../store/useViewTurnStore';
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { isPlayerElement, isTextElement, isZoneElement, type BubbleKind, type PlayerElement, type Position, type ZoneElement } from '@tmc/core';
@@ -45,20 +46,22 @@ function PlayerPicker({ view, marked, color, onPick }: {
 }) {
   const elements = useBoardStore((s) => s.elements);
   const { pan, scale } = view;
+  const points = useBoardPoints(pan, scale);
   return (
     <OnBoard><div className="coach-picker" data-testid="player-picker" data-touch-layer=""
       onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}
       onClick={(e) => {
         const box = e.currentTarget.getBoundingClientRect();
-        const place = { x: (e.clientX - box.left - pan.x) / scale, y: (e.clientY - box.top - pan.y) / scale };
+        const place = points.board({ x: e.clientX - box.left, y: e.clientY - box.top });
         const player = playerAt(elements, place, scale);
         if (player) onPick(player);
       }}>
       <svg aria-hidden="true">
         {elements.filter(isPlayerElement).map((p) => {
           const on = marked.includes(p.id);
+          const at = points.screen(p.position);
           return (
-            <circle key={p.id} cx={pan.x + p.position.x * scale} cy={pan.y + p.position.y * scale}
+            <circle key={p.id} cx={at.x} cy={at.y}
               r={((p.radius ?? 18) + 7) * scale} fill="none" stroke={on ? color : '#ffffff'}
               strokeWidth={on ? 4 : 2} strokeDasharray={on ? undefined : '4 5'} opacity={on ? 1 : 0.65} />
           );
@@ -258,11 +261,12 @@ function AreaPicker({ view }: { view: View }) {
   const open = useEffectPanel((s) => s.open);
   const [corners, setCorners] = useState<Position[]>([]);
   const { pan, scale } = view;
+  const points = useBoardPoints(pan, scale);
   const finish = () => {
     useBoardStore.getState().addSpotlight(view.center, corners.flatMap((p) => [p.x, p.y]));
     open({ kind: 'area' });
   };
-  const shown = corners.map((p) => ({ x: pan.x + p.x * scale, y: pan.y + p.y * scale }));
+  const shown = corners.map(points.screen);
   return (
     <>
       <OnBoard>
@@ -273,7 +277,7 @@ function AreaPicker({ view }: { view: View }) {
             const [x, y] = [e.clientX - box.left, e.clientY - box.top];
             // A tap on the first corner closes the shape.
             if (corners.length > 2 && Math.hypot(x - shown[0].x, y - shown[0].y) < 24) return finish();
-            setCorners([...corners, { x: (x - pan.x) / scale, y: (y - pan.y) / scale }]);
+            setCorners([...corners, points.board({ x, y })]);
           }}>
           <svg aria-hidden="true">
             <polygon points={shown.map((p) => `${p.x},${p.y}`).join(' ')} fill="#ffffff26" stroke="#ffffff" strokeWidth="3" strokeDasharray="7 5" />
