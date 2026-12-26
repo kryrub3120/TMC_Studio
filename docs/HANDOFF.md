@@ -40,22 +40,22 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 
 ## 3. Kto koordynuje
 
-**Claude, konto A** — od 2026-12-25 23:12 (godziny: Wyspy Kanaryjskie).
-_Stan tego pliku: 2026-12-26 00:45, `main` = 70adce3 (#384), ostatnie wydanie 0.23.0 + „Unreleased”._
+**Codex** — od 26.12.2026. Krystian zlecił rozwiązanie konfliktów i scalenie bieżącej kolejki po zielonym CI.
+_Stan tego pliku: 2026-12-26 02:22 CET, `main` = 19faf90 (#383), ostatnie wydanie 0.23.0 + „Unreleased”._
 
 ## 4. Kolejka scalania i tematy w toku
 
-**Scalaj w tej kolejności, po jednym, po zielonych testach:** #381 → #383 → #391 → #388 → #387 → #386 → #385 → #389.
+**Scalaj w tej kolejności, po jednym, po zielonych testach:** #391 → #388 → #387 → #386 → #385 → #389.
 Po każdym scaleniu wmerguj `main` do następnej gałęzi, rozwiąż konflikty (zwykle `CHANGELOG.md` i tłumaczenia:
 zostaw oba wpisy) i poczekaj na nowe testy. #388 ma „scal” Krystiana.
 Stan PR sprawdzaj na GitHubie, a „Stan i następny krok” czytaj w ich opisach: są nowsze niż ten plik.
 
 | Temat | PR, gałąź | Zrobione | Następny krok i reszta |
 | --- | --- | --- | --- |
-| Cofanie ([makieta](handoff/makiety/cofanie/makieta.pdf)) | #381 `claude/project-thread-np7iab` | rejestr warstw, pytanie o wyjście, drzwi przy powrocie, `CloseButton` | scalić; ostatni etap po innych tematach: wszystkie okna i paski, Esc, „← nazwa” i X w prawym górnym rogu, „Wróć do Rondopedii” w menu telefonu |
+| Cofanie ([makieta](handoff/makiety/cofanie/makieta.pdf)) | #381 `claude/project-thread-np7iab` | rejestr warstw, pytanie o wyjście, drzwi przy powrocie, `CloseButton` | na main, ostatni etap po innych tematach: wszystkie okna i paski, Esc, „← nazwa” i X w prawym górnym rogu, „Wróć do Rondopedii” w menu telefonu |
 | Link do animacji | #372 na `main` (z migracją); poprawka #391 `claude/project-thread-jj45kf` | strona `/a/:id` i link z panelu udostępniania; #391 naprawia 404 i podgląd linku | scalić #391; potem lista „Udostępnione” w panelu konta i szkic zapisów do regulaminu (nie publikować bez zgody) |
 | Regulamin i FAQ | #388 `claude/project-thread-j7kc6s` | teksty gotowe | scalić; prawnik przegląda po publikacji |
-| Telefon w pionie ([makieta](handoff/makiety/telefon/makieta.pdf)) | #383 `claude/project-thread-f2iq6z` | porcja 1 z 3: dolny pasek, „Ruch −” z pytaniem | scalić; porcja 2 górny pasek; porcja 3 koło przy krawędzi i jasny motyw |
+| Telefon w pionie ([makieta](handoff/makiety/telefon/makieta.pdf)) | #383 `claude/project-thread-f2iq6z` | porcja 1 z 3: dolny pasek, „Ruch −” z pytaniem | na main, porcja 2 górny pasek; porcja 3 koło przy krawędzi i jasny motyw |
 | Napisy, opcja B ([makieta](handoff/makiety/napisy/makieta.pdf)) | #387 `claude/project-thread-uc3wqh` | część 1 z 2: ciemne napisy, dwie czcionki, większe litery | scalić; część 2 personalizacja (kolor, tło, wielkość, „Wszystkie / Tylko ten”, styl na koncie) |
 | Konspekt i lewe menu ([makieta](handoff/makiety/konspekt/makieta.pdf)) | #386 `claude/project-thread-vyqf0b` | porcja 1 z 5: listy w lewym menu i kalendarz | scalić; dolny pasek konspektu (nazwa, termin, status zapisu), dalej według makiety |
 | Film według boiska ([makieta](handoff/makiety/film/makieta.pdf)) | #380 na `main`; #385 `claude/project-thread-j8cj0e` | część 1 z 4: kadr; #385: „Co zapisać?” w kolumnie, boisko w pliku | scalić po #387 (ten sam plik); „Wygląd pliku” (Kolor / Do druku / Czarno-białe) i przyciski w 2D; „Drukuj” i komunikaty |
@@ -67,8 +67,7 @@ Makiety to wydruki PDF klikalnych plansz: układ, teksty i stany są na nich, kl
 
 ### „Scalono, zweryfikuj to” (tmcstudio.app, Mac i telefon)
 
-Krystian testuje turami i chce jedną listę. Podglądów nie używa. Wyślij ją, gdy #381 i #383 będą na żywej stronie;
-dopisuj kolejne po scaleniu.
+Krystian testuje turami i chce jedną listę. Podglądów nie używa. Wyślij jedną listę po wdrożeniu całej kolejki na produkcję.
 
 Na `main`:
 1. #378: `V` włącza Wzrok; skróty z Option; nowe napisy i chmurki nie nachodzą; Esc zamyka menu „Eksport”.
