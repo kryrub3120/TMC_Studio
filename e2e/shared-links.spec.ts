@@ -87,7 +87,8 @@ for (const [amount, counted, full, rows] of [[0, null, 0, 0], [20, '20 z 20', 1,
     await useCloudUser(page, `dev-e2e-links-${amount}`, 'free');
     await seed(page, amount);
     await openBoard(page);
-    await page.getByTestId('topbar-user-button').click();
+    await page.getByTestId('phone-menu').click();
+    await page.getByTestId('phone-menu-account').click();
     await page.getByTestId('settings-section-links').click();
     await expect(page.getByTestId('shared-links')).toBeVisible();
     await expect(page.getByTestId('links-row')).toHaveCount(rows);
