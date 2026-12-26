@@ -290,7 +290,7 @@ export function ProjectLibraryStrip({
         </div>
         <input value={query} onChange={(event) => setQuery(event.target.value)} aria-label={t("projects.search")}
           placeholder={type === "session" ? t("projects.strip.searchSessions") : t("projects.search")}
-          className="h-11 w-28 shrink-0 rounded-xl border border-border bg-bg px-3 text-base text-text outline-none placeholder:text-muted focus:border-accent xl:w-52" />
+          className={`h-11 shrink-0 rounded-xl border border-border bg-bg px-3 text-base text-text outline-none placeholder:text-muted focus:border-accent xl:w-52 ${type === "session" ? "w-52" : "w-28"}`} />
         {type === "session" && renderCalendar && (
           <button type="button" data-testid="library-calendar" aria-expanded={calendar} onClick={() => setCalendar(!calendar)}
             className={`${chip} ${chipOff} flex items-center gap-2 ${calendar ? "ring-2 ring-inset ring-accent" : ""}`}>
