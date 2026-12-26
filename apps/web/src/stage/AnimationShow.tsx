@@ -14,7 +14,7 @@ import { useUIStore } from '../store/useUIStore';
 import { usePlaybackStore, type ShowStrip } from '../store/usePlaybackStore';
 import { logger } from '../lib/logger';
 import { useAuthStore } from '../store/useAuthStore';
-import { canShare, download, exportImage, exportVideo, FRAMES, shapeOf, videoFileName, zipFiles } from './exportVideo';
+import { canSaveToPhotos, canShare, download, exportImage, exportVideo, FRAMES, shapeOf, videoFileName, zipFiles } from './exportVideo';
 import { PdfPages } from './PdfPages';
 import type { PerPage } from '../utils/boardPdf';
 import { asPicture } from './asPicture';
@@ -373,7 +373,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       }
       const extension = files[0].name.slice(files[0].name.lastIndexOf('.') + 1);
       trackExport(extension === 'png' || extension === 'jpg' || extension === 'svg' || extension === 'gif' ? extension : 'video');
-      if (!canShare(...files)) {
+      if (!canSaveToPhotos(...files)) {
         download(files.length > 1 ? await zipFiles(files, name) : files[0]);
         setSaving({ step: 'downloaded' });
       } else if (still && files.length === 1) {
@@ -741,7 +741,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   /** Pixels of the file for one drawing unit (see exportVideo). */
   const pixels = format === 'gif' && action === 'save' ? 0.75 : 1.5;
   const saveLabel = saving.step === 'busy' ? t('show.saving', { percent: saving.percent })
-    : saving.step === 'ready' ? t(isStillFormat(format) ? 'sharePost.button' : 'show.share')
+    : saving.step === 'ready' ? t('show.saveToGallery')
     : saving.step === 'downloaded' ? `${t('show.downloaded')} ✓`
     : need === 'account' ? t('showSheet.nextAccount')
     : need === 'pro' ? t('showSheet.nextPro')

@@ -1321,7 +1321,8 @@ export const es: Dictionary = {
     locked: 'Desbloquea la zona para cambiar el color o la opacidad',
     close: 'Cerrar opciones de la zona',
   },
-  show: { closeUp: 'Acercar la jugada', wholePitch: 'Campo entero', seek: 'Punto de la animación', picture: 'Guardar imagen', pictureFailed: 'No se pudo guardar la imagen. Inténtalo de nuevo.', flat: 'Desde arriba', tilted: 'En 2,5D', label: 'Presentación de la animación', open: 'Vista 2,5D', again: 'Otra vez', close: 'Cerrar presentación', saving: 'Guardando {{percent}}%', share: 'Compartir vídeo', downloaded: 'Descargado', failed: 'No se pudo guardar el vídeo. Inténtalo de nuevo.' },
+  show: {
+    saveToGallery: 'Guardar en la galería', closeUp: 'Acercar la jugada', wholePitch: 'Campo entero', seek: 'Punto de la animación', picture: 'Guardar imagen', pictureFailed: 'No se pudo guardar la imagen. Inténtalo de nuevo.', flat: 'Desde arriba', tilted: 'En 2,5D', label: 'Presentación de la animación', open: 'Vista 2,5D', again: 'Otra vez', close: 'Cerrar presentación', saving: 'Guardando {{percent}}%', share: 'Compartir vídeo', downloaded: 'Descargado', failed: 'No se pudo guardar el vídeo. Inténtalo de nuevo.' },
   topSave: { full: 'Guardar imagen / PDF', short: 'Imagen / PDF', film: 'Guardar vídeo', filmShort: 'Vídeo', save: 'Guardar' },
   showSheet: { perPage: 'Pizarras por página', pitch: 'Campo en el archivo', portrait: 'Vertical', landscape: 'Horizontal', shapes: { wide: 'Horizontal', square: 'Cuadrado', tall: 'Vertical' }, scope: { film: 'Vídeo completo', step: 'Un paso', steps: 'Cada uno aparte', all: 'Todos los pasos' }, saveStep: 'Guardar el paso {{number}}', saveSteps: 'Guardar todos los pasos',
     look: 'Aspecto del archivo',

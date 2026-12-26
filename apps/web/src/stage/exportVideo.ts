@@ -172,6 +172,19 @@ export function canShare(...files: File[]): boolean {
   return typeof navigator.canShare === 'function' && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files });
 }
 
+/** An iPhone or iPad (also an iPad that calls itself a Mac). */
+function isAppleTouch(): boolean {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+}
+
+/**
+ * Saving (not sharing) goes through the share sheet only where Photos is behind it. On Android
+ * the sheet usually has no way to keep a film, so the file is downloaded there.
+ */
+export function canSaveToPhotos(...files: File[]): boolean {
+  return isAppleTouch() && canShare(...files);
+}
+
 /** Several files as one, so the computer is not asked to save them one by one. Films and pictures are packed already. */
 export async function zipFiles(files: File[], name: string): Promise<File> {
   const { zipSync } = await import('fflate');

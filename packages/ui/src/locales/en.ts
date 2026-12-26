@@ -1515,7 +1515,8 @@ export const en = {
     locked: 'Unlock the zone to change its fill or opacity',
     close: 'Close zone options',
   },
-  show: { closeUp: 'Zoom to action', wholePitch: 'Whole pitch', seek: 'Place in the animation', picture: 'Save image', pictureFailed: 'The image could not be saved. Try again.', flat: 'From above', tilted: 'In 2.5D', label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', saving: 'Saving {{percent}}%', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
+  show: {
+    saveToGallery: 'Save to gallery', closeUp: 'Zoom to action', wholePitch: 'Whole pitch', seek: 'Place in the animation', picture: 'Save image', pictureFailed: 'The image could not be saved. Try again.', flat: 'From above', tilted: 'In 2.5D', label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', saving: 'Saving {{percent}}%', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
   topSave: { full: 'Save image / PDF', short: 'Image / PDF', film: 'Save film', filmShort: 'Film', save: 'Save' },
   showSheet: { perPage: 'Boards per page', pitch: 'Pitch in the file', portrait: 'Portrait', landscape: 'Landscape', shapes: { wide: 'Landscape', square: 'Square', tall: 'Portrait' }, scope: { film: 'Whole film', step: 'One step', steps: 'Each separately', all: 'All steps' }, saveStep: 'Save step {{number}}', saveSteps: 'Save all steps',
     look: 'File look',
