@@ -1073,6 +1073,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onSaveFilm,
   onShare,
   onToggleFocus,
+  focusMode,
   onOpenPalette,
   onOpenHelp,
   onSelectArrowTool,
@@ -1330,11 +1331,11 @@ export const TopBar: React.FC<TopBarProps> = ({
           onSignIn={onSignIn}
         />
 
-        <button type="button" data-testid="touch-enter-focus" onClick={onToggleFocus}
+        <button type="button" data-testid={focusMode ? 'touch-exit-focus' : 'touch-enter-focus'} onClick={onToggleFocus} aria-pressed={focusMode}
           data-tip={t('topbar.focusMode')} data-tip-keys="focus-mode"
           aria-label={t('topbar.focusMode')}
           className="hidden h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-text px-3 text-sm font-bold text-bg max-md:flex lg:flex md:[@media(pointer:coarse)]:flex">
-          <FocusIcon className="h-5 w-5" /> <span className="max-sm:hidden">Focus</span>
+          {focusMode ? <><span>Focus</span><span aria-hidden="true">✕</span></> : <><FocusIcon className="h-5 w-5" /> <span className="max-sm:hidden">Focus</span></>}
         </button>
       </div>
     </header>

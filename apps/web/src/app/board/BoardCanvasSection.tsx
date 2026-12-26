@@ -857,7 +857,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const panels = <EffectPanels desktop={desktopClouds} view={{ pan: panOffset, scale: effectiveZoom, center: viewCenter }} />;
 
   // One bar for the editor and Focus: only its place differs.
-  const docked = !focusMode;
+  // A tablet's Focus keeps the bar under the pitch, as the normal view does.
+  const docked = !focusMode || !!props.barTarget;
   const bottomBar = (
         <div data-touch-layer="" className={docked ? 'coach-bottom docked' : 'coach-bottom'}
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
@@ -1068,7 +1069,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       {!props.switchInHeader && !props.phone && !focusMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
       {/* On the pitch, at its foot: where the file will write it too. */}
       {QUICK_ANIMATION_ENABLED && focusBars && !effectPanel && (focusMode || !!props.barTarget || props.phone) && <StepTitle />}
-      {focusMode ? bottomBar : props.barTarget && createPortal(bottomBar, props.barTarget)}
+      {focusMode && !props.barTarget ? bottomBar : props.barTarget && createPortal(bottomBar, props.barTarget)}
       {!focusMode && !props.barTarget && effectsOpen && editable && QUICK_ANIMATION_ENABLED && (
         <div data-touch-layer="" className="coach-bottom"
           onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>

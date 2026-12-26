@@ -51,6 +51,10 @@ async function prepareBoard(
 async function pitchCornerPoint(page: Page, corner: Corner) {
   const board = boardViewport(page);
   const box = (await board.boundingBox())!;
+  // An upright iPad shows the pitch turned: width and height change places.
+  const turned = (await board.getAttribute("data-view-turn")) !== "0";
+  const across = turned ? CANVAS_HEIGHT : CANVAS_WIDTH;
+  const down = turned ? CANVAS_WIDTH : CANVAS_HEIGHT;
   const { panX, panY, zoom } = await board.evaluate((el) => ({
     panX: Number(el.dataset.panX),
     panY: Number(el.dataset.panY),
@@ -58,17 +62,17 @@ async function pitchCornerPoint(page: Page, corner: Corner) {
   }));
   const padding = box.width < 768 ? 12 : 16;
   const fitZoom = Math.min(
-    (box.width - padding) / CANVAS_WIDTH,
-    (box.height - padding) / CANVAS_HEIGHT,
+    (box.width - padding) / across,
+    (box.height - padding) / down,
     MAX_FIT_UPSCALE,
   );
   const scale = zoom * fitZoom;
   const worldX = corner.endsWith("left")
     ? EDGE_INSET
-    : CANVAS_WIDTH - EDGE_INSET;
+    : across - EDGE_INSET;
   const worldY = corner.startsWith("top")
     ? EDGE_INSET
-    : CANVAS_HEIGHT -
+    : down -
       (corner === "bottom-right" ? BOTTOM_RIGHT_INSET_Y : EDGE_INSET);
   const x = box.x + panX + worldX * scale;
   const y = box.y + panY + worldY * scale;

@@ -12,6 +12,8 @@ import type { ArrowType, EquipmentType, EquipmentVariant, ZoneShape, Team, Pitch
 
 export interface BoardTopBarSectionProps {
   rail?: boolean;
+  /** A tablet keeps this bar in Focus too; only the left menu goes. */
+  tablet?: boolean;
   /** An upright phone: one row, the rest in a menu. */
   phone?: {
     onOpenSquad: () => void; onOpenFormations: () => void; onOpenPlan: () => void; onAddToPlan?: () => void;
@@ -96,7 +98,7 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
   } = props;
 
   const { t } = useTranslation();
-  if (focusMode) return null;
+  if (focusMode && !props.tablet) return null;
 
   if (props.phone) {
     const back = readContentSiteReturn();
@@ -135,7 +137,12 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
     <TopBar
       rail={props.rail}
       viewSwitch={props.rail && QUICK_ANIMATION_ENABLED && <ViewSwitch className="in-header" />}
-      leading={<ContentSiteReturnLink />}
+      leading={focusMode ? (
+        <button type="button" data-testid="focus-menu" aria-label={t('phoneBar.menu')} onClick={onToggleFocus}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text hover:bg-surface2">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+      ) : <ContentSiteReturnLink />}
       projectName={projectName}
       isSaved={isSaved}
       focusMode={focusMode}

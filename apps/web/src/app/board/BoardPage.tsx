@@ -291,11 +291,28 @@ export function BoardPage(props: BoardPageProps) {
     window.innerHeight > 500 && !tutorialVisible && !state.showTutorial;
   // A phone, standing or lying, has its own two rows; the tour keeps the old bar it points at.
   const planReturn = useUIStore((s) => s.planReturn);
+  const showOpen = usePlaybackStore((s) => s.isShowOpen);
   const phoneBar = QUICK_ANIMATION_ENABLED && !props.embedded && !props.library &&
     (state.breakpoint === 'sm' || window.innerHeight <= 500) && !tutorialVisible && !state.showTutorial;
+  // A tablet has one set of bars for the normal view, Focus and 2.5D: Focus only takes the left menu away.
+  const tablet = sharedBar && !phoneBar && hasCoarsePointer();
+  const leftRail = rail || tablet;
+  /** Focus of a mouse hides the bars; a tablet keeps them. */
+  const bare = focusMode && !tablet;
   // Over a phone board the effects take the place of the mark.
   const effectsOverMark = useEffectPanel((s) => s.isBarOpen) && phoneBar;
   const [barTarget, setBarTarget] = useState<HTMLDivElement | null>(null);
+  /** A film in 2.5D: its play, steps and time bar take the place of the tools. One picture keeps the bar. */
+  const showControls = tablet && showOpen && state.boardDoc.steps.length > 1;
+  // A button of the bar, tapped under the 2.5D view, goes back to the board and does its work there.
+  useEffect(() => {
+    if (!barTarget || !tablet || !showOpen) return;
+    const back = (event: Event) => {
+      if ((event.target as Element).closest('button')) usePlaybackStore.getState().setShowOpen(false);
+    };
+    barTarget.addEventListener('click', back, true);
+    return () => barTarget.removeEventListener('click', back, true);
+  }, [barTarget, tablet, showOpen]);
   const [panel, setPanel] = useState<Exclude<BoardPanel, 'library' | 'graphics'> | null>(null);
   const [expanded, setExpanded] = useState(false);
   /** The text whose colour, plate and size are being chosen. */
@@ -304,8 +321,8 @@ export function BoardPage(props: BoardPageProps) {
   const setBottomStrip = useUIStore((s) => s.setBottomStrip);
   const squadStrip = bottomStrip === 'squad' || bottomStrip === 'forms' ? bottomStrip : null;
   // Opened from the rail, from the bar or, on a phone, from the players menu.
-  const squadShown = !props.embedded && !focusMode && squadStrip !== null;
-  const viewShown = !focusMode && bottomStrip === 'view';
+  const squadShown = !props.embedded && !bare && squadStrip !== null;
+  const viewShown = !bare && bottomStrip === 'view';
   // The view strip stands above the bar, so its button closes it and undo stays; a phone has no room.
   const stripShown = squadShown || (viewShown && phoneBar);
   // The settings panel takes the right side; a wide left panel would squeeze the pitch.
@@ -448,7 +465,8 @@ export function BoardPage(props: BoardPageProps) {
             setBottomStrip('session');
           } : undefined,
         } : undefined}
-        rail={rail}
+        rail={leftRail}
+        tablet={tablet}
         tutorialMenu={tutorialMenu}
         projectName={state.boardDoc.projectType === 'session'
           ? planDisplayName(state.boardDoc.name, state.boardDoc.sessionPlanDetails?.date) : state.boardDoc.name}
@@ -544,7 +562,7 @@ export function BoardPage(props: BoardPageProps) {
           } catch { /* not a squad player drop */ }
         }}
       >
-        {rail && !focusMode && <>
+        {leftRail && !focusMode && <>
           <BoardRail active={props.library ? libraryMark : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
@@ -583,7 +601,7 @@ export function BoardPage(props: BoardPageProps) {
       {/* The strip replaces the Focus bottom dock too: over a smaller pitch it would cover it. */}
       <div ref={setPitchArea} className={`flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative ${props.library ? `[&_.coach-bottom]:hidden ${focusMode ? 'md:pt-[68px]' : ''}` : ''}`}>
           <BoardCanvasSection
-            switchInHeader={rail}
+            switchInHeader={leftRail}
             phone={phoneBar}
             coachPro={state.authIsPro}
             onManageSquad={() => onOpenSettingsModal('squad')}
@@ -604,7 +622,7 @@ export function BoardPage(props: BoardPageProps) {
             isPlaying={state.isPlaying}
             activeTool={state.activeTool}
             isPrintMode={state.isPrintMode}
-            barTarget={sharedBar && !focusMode && !coachingBar ? barTarget : null}
+            barTarget={sharedBar && !bare && !coachingBar ? barTarget : null}
             barTools={<>
               <RotatePitchButton />
               <ViewButton />
@@ -680,7 +698,7 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} onComparePlans={() => onOpenPricingModal()} onSavePdf={state.exportController.exportPDF}
-            area={phoneBar && !coachingBar && !focusMode && hasCoarsePointer() ? pitchArea : null} />}
+            area={(phoneBar && !focusMode && hasCoarsePointer() || tablet) && !coachingBar ? pitchArea : null} />}
 
           {/* Tutorial Overlay (Sprint F + H1) — role-aware, controlled by state.showTutorial */}
           {state.showTutorial && (
@@ -776,7 +794,7 @@ export function BoardPage(props: BoardPageProps) {
       {!props.library && <div className="relative shrink-0" data-testid="board-bottom">
       {/* The strip lies on the hidden bar, so the board keeps its size. */}
       <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: '' } : {})}>
-      {!focusMode && <>
+      {!bare && <>
       {coachingBar && props.coaching && (
         <RailCoaching key={coachingBar} {...props.coaching} layout={coachLayout} panelHost={coachLayout === 'wide' ? coachPanelHost : coachLayout === 'portrait' ? portraitHost : document.body} onPanel={setCoachPanel} sheetHost={sheetHost} kind={coachingBar} onClose={() => setBottomStrip(null)}
           onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => { setAskPlanName(true); setBottomStrip('session'); }}
@@ -796,8 +814,10 @@ export function BoardPage(props: BoardPageProps) {
             data-tip={t(state.bottomBarCollapsed ? 'smartBottom.expand' : 'smartBottom.collapse')}>
             {state.bottomBarCollapsed ? '▲' : '▼'}
           </button>
-          <div ref={setBarTarget} className={state.bottomBarCollapsed ? 'hidden' : 'relative z-20'} />
-          <BoardFooterLinks version={appVersion} onNavigate={onNavigateFooter} />
+          <div ref={setBarTarget} className={state.bottomBarCollapsed || showControls ? 'hidden' : 'relative z-20'} />
+          {/* The 2.5D view puts its play, steps and time bar where the tools were. */}
+          {showControls && <div className="show-dock justify-center px-3 py-2" ref={usePlaybackStore.getState().setDock} />}
+          {!focusMode && <BoardFooterLinks version={appVersion} onNavigate={onNavigateFooter} />}
         </div>
       )}
       {phoneBar && !coachingBar && <PhoneBar onSelectBoard={handleSelectBoard} activeBoardId={activeBoardId}
@@ -873,7 +893,7 @@ export function BoardPage(props: BoardPageProps) {
       {/* Toast */}
       <ToastHint toast={state.activeToast} onClose={useUIStore.getState().clearToast} closeLabel={t('common.close')} />
 
-      {focusMode && <FocusSettings pitchSettings={state.pitchSettings}
+      {focusMode && !tablet && <FocusSettings pitchSettings={state.pitchSettings}
         isPrintMode={state.isPrintMode} onTogglePrintMode={state.togglePrintMode}
         onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
         onRotatePitch={rotatePitch}
@@ -882,7 +902,7 @@ export function BoardPage(props: BoardPageProps) {
         saveState={!state.isOnline ? 'offline' : state.isSaving ? 'saving' : state.isSaved ? 'saved' : 'unsaved'} />}
       {/* Focus Mode Exit */}
       <FocusModeExitBar
-        focusMode={state.focusMode}
+        focusMode={state.focusMode && !tablet}
         onExitFocusMode={state.toggleFocusMode}
       />
       

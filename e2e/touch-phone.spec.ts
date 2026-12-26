@@ -1,3 +1,4 @@
+import { viewPoint } from "./board-touch-helpers";
 import { test, expect, type Page } from "@playwright/test";
 import { openBoard, useCloudUser, boardViewport } from "./cloud-board";
 
@@ -13,34 +14,11 @@ test.use({ hasTouch: true });
  * viewport (not the window), the same fitZoom formula as BoardCanvasSection
  * and the current pan so the tap lands on the canvas at any phone size.
  */
-async function pitchPoint(page: Page, world: { x: number; y: number }) {
-  return boardViewport(page).evaluate(
-    (element, { point, canvasWidth, canvasHeight, maxFitUpscale }) => {
-      const board = element as HTMLElement;
-      const rect = board.getBoundingClientRect();
-      const width = board.clientWidth;
-      const height = board.clientHeight;
-      const padding = width < 768 ? 12 : 16;
-      const fitZoom = Math.min(
-        (width - padding) / canvasWidth,
-        (height - padding) / canvasHeight,
-        maxFitUpscale,
-      );
-      const panX = Number(board.dataset.panX);
-      const panY = Number(board.dataset.panY);
-      return {
-        x: Math.round(rect.left + panX + point.x * fitZoom),
-        y: Math.round(rect.top + panY + point.y * fitZoom),
-      };
-    },
-    {
-      point: world,
-      canvasWidth: CANVAS_WIDTH,
-      canvasHeight: CANVAS_HEIGHT,
-      maxFitUpscale: MAX_FIT_UPSCALE,
-    },
-  );
-}
+/** A place of the pitch on screen; an upright phone shows the pitch turned. */
+const pitchPoint = async (page: Page, world: { x: number; y: number }) => {
+  const at = await viewPoint(page, world);
+  return { x: Math.round(at.x), y: Math.round(at.y) };
+};
 
 async function expectNoHorizontalScroll(page: Page, viewportWidth: number) {
   const layout = await page.evaluate(() => {
