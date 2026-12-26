@@ -50,3 +50,10 @@ Po czterech tygodniach regularnych publikacji, gdy komentarzy jest za dużo na r
 - [TikTok: zasady](https://developers.tiktok.com/doc/content-sharing-guidelines)
 - [X: ceny](https://docs.x.com/x-api/getting-started/pricing)
 - [Metricool: plan darmowy](https://help.metricool.com/en/article/main-differences-between-free-and-paid-plans-bl0v9/)
+
+## Wdrożenie (#414)
+
+Zrobione: linki `/r/<kod>`, strona `/ig`, ekrany `#social` (plan i publikacja) w TMC Admin. Źródło konta jest w bazie i w Studio,
+ale wyłączone. Włączenie po potwierdzeniu podstawy prawnej: migracja z `GRANT EXECUTE ON FUNCTION
+public.claim_signup_source(TEXT, TIMESTAMPTZ) TO authenticated`, `VITE_SOCIAL_SOURCE=true` w Netlify, polityka prywatności
+i pole w eksporcie danych konta. Inaczej niż w makiecie: film zapisuje się w Studio, nie ma „Dodaj plik” ani przycisków AI.
