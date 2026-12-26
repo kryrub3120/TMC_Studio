@@ -69,7 +69,7 @@ interface ModalOrchestratorProps {
   
   // Projects Drawer
   projectsDrawerOpen: boolean;
-  libraryFilter?: 'exercise' | 'session' | 'all';
+  libraryFilter?: 'graphic' | 'exercise' | 'session' | 'all';
   onCloseProjectsDrawer: () => void;
   projectItems: ProjectItem[];
   projectsFolders: FolderItem[];
