@@ -134,7 +134,8 @@ test.describe('Focus', () => {
     await expect(show).toHaveAttribute('data-state', 'paused');
     await page.getByTestId('show-play').tap();
     await expect(show).toHaveAttribute('data-state', 'ended', { timeout: 20_000 });
-    await page.getByTestId('show-close').tap();
+    // A tablet's 2.5D stands where the pitch was: "2D" of the header goes back.
+    await page.getByTestId('view-flat').filter({ visible: true }).first().tap();
     await expect(show).toHaveCount(0);
     await expect(viewport).toHaveAttribute('data-step-index', '1');
   });
@@ -225,7 +226,7 @@ test.describe('Focus', () => {
     await expect(page.getByTestId('show')).toHaveAttribute('data-state', 'playing');
     await page.getByTestId('show-canvas').tap();
     const saved = page.waitForEvent('download', { timeout: 100_000 });
-    await page.getByTestId('show-save').tap();
+    await page.getByTestId('show-save').or(page.getByTestId('topbar-save-image')).filter({ visible: true }).first().tap();
     await page.getByTestId('show-do-save').tap();
     const file = await saved;
     expect(file.suggestedFilename()).toMatch(/\.(mp4|webm|gif)$/);

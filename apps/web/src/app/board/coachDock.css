@@ -291,3 +291,12 @@
 @media (min-width: 1101px) and (max-width: 1400px) and (pointer: coarse) {
   :lang(es) .coach-top .coach-setting-label { display: none; }
 }
+
+/* A lying tablet keeps its bar in one row. The circle on the pitch turns the view there, so the
+   quarter turn of the drawing is left to "Pitch", and "View" is its eye alone. */
+@media (pointer: coarse) and (min-width: 1100px) and (max-width: 1320px) {
+  .coach-bottom.docked [data-testid=rotate-pitch],
+  .coach-bottom.docked [data-testid=view-button]:not([data-hidden]) span { display: none; }
+  /* The list of moves gives way and scrolls, however many there are. */
+  .coach-bottom.docked .coach-group:has(.coach-steps) { flex: 1 1 0; min-width: 290px; max-width: max-content; }
+}

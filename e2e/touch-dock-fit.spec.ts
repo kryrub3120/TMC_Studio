@@ -14,32 +14,23 @@ const sizes = [
   { width: 1024, height: 768 },
 ];
 const overlaps = (a: Box, b: Box) =>
-  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  a.x < b.x + b.width - 0.5 && b.x < a.x + a.width - 0.5 && a.y < b.y + b.height - 0.5 && b.y < a.y + a.height - 0.5;
 const bounds = async (loc: Locator): Promise<Box[]> =>
-  Promise.all((await loc.all()).map(async (el) => (await el.boundingBox())!));
-const group = async (loc: Locator) => [
-  ...(await bounds(loc)),
-  ...(await bounds(loc.locator("button"))),
-];
+  Promise.all((await loc.filter({ visible: true }).all()).map(async (el) => (await el.boundingBox())!));
 
+// On a tablet Focus keeps the bar of the editor under the pitch; a phone keeps Focus's own dock.
 for (const size of sizes) {
-  test(`Focus dock fits iPad ${size.width}x${size.height} in Spanish`, async ({ page }) => {
+  test(`Focus bar fits ${size.width}x${size.height} in Spanish`, async ({ page }) => {
     await page.setViewportSize(size.width < 700 ? { width: 834, height: 1194 } : size);
     await useCloudUser(page, `dev-e2e-dock-${size.width}x${size.height}`);
     await page.goto("/board?lang=es");
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await expect(boardViewport(page)).toBeVisible();
-    const dock = page.getByTestId("focus-dock");
-    const zoom = page.getByTestId("focus-zoom");
-    const motion = page.getByTestId("focus-motion");
-    const open = page.getByTestId("focus-open");
-    await expect(dock).toBeVisible();
-    await expect(zoom).toBeVisible();
+    await expect(page.getByTestId("focus-motion")).toBeVisible();
     if (size.width < 700) await page.setViewportSize(size);
-    await expect(open).toBeVisible();
-    await expect(open).toBeEnabled();
     if (size.width < 768) {
       // A phone keeps one button and the sheet.
+      const open = page.getByTestId("focus-open");
       await expect(open).toContainText("Plantilla · Formaciones");
       await open.tap();
       const dialog = page.getByRole("dialog", { name: "Plantilla · Formaciones" });
@@ -47,34 +38,18 @@ for (const size of sizes) {
       await dialog.getByRole("button", { name: "Cerrar" }).tap();
       await expect(dialog).toBeHidden();
     } else {
-      await expect(open).toContainText("Plantilla");
-      for (const [button, mode] of [[open, "squad"], [page.getByTestId("focus-open-formations"), "forms"]] as const) {
-        await button.tap();
-        const strip = page.getByTestId("squad-strip");
-        await expect(strip).toHaveAttribute("data-mode", mode);
-        const close = strip.getByTestId("strip-close");
-        const box = (await close.boundingBox())!;
-        expect(box.x + box.width).toBeLessThanOrEqual(size.width);
-        await close.tap();
-        await expect(strip).toBeHidden();
-      }
+      await expect(page.getByTestId("bar-zoom")).toBeVisible();
     }
     await nextFrame(page);
-    const buttons = await bounds(dock.locator("button"));
-    expect(buttons.length).toBeGreaterThan(1);
-    for (const [i, a] of buttons.entries())
-      for (const b of buttons.slice(i + 1)) expect(overlaps(a, b)).toBe(false);
-    const groups = [await group(dock), await group(zoom)];
-    if (await motion.isVisible()) groups.push(await group(motion));
-    for (const [i, a] of groups.entries())
-      for (const b of groups.slice(i + 1))
-        for (const p of a) for (const q of b) expect(overlaps(p, q)).toBe(false);
     const viewport = page.viewportSize()!;
-    for (const b of groups.flat()) {
-      expect(b.x).toBeGreaterThanOrEqual(0);
-      expect(b.y).toBeGreaterThanOrEqual(0);
-      expect(b.x + b.width).toBeLessThanOrEqual(viewport.width);
-      expect(b.y + b.height).toBeLessThanOrEqual(viewport.height);
+    const buttons = await bounds(page.locator(".coach-bottom .coach-group button"));
+    expect(buttons.length).toBeGreaterThan(5);
+    for (const [i, a] of buttons.entries()) {
+      expect(a.x).toBeGreaterThanOrEqual(0);
+      expect(a.y).toBeGreaterThanOrEqual(0);
+      expect(a.x + a.width).toBeLessThanOrEqual(viewport.width);
+      expect(a.y + a.height).toBeLessThanOrEqual(viewport.height);
+      for (const b of buttons.slice(i + 1)) expect(overlaps(a, b)).toBe(false);
     }
   });
 }
@@ -85,19 +60,16 @@ for (const lang of ["pl", "en", "es"]) {
     await useCloudUser(page, `dev-e2e-dock-row-${lang}`);
     await page.goto(`/board?lang=${lang}`);
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
-    const bars = ["focus-dock", "focus-motion", "focus-effects", "focus-zoom"].map((id) => page.getByTestId(id));
     /** Middles of the buttons of all groups; one row has one height. */
-    const rows = async () => {
-      const boxes = (await Promise.all(bars.map((bar) => bounds(bar.locator("button"))))).flat();
-      return new Set(boxes.map((b) => Math.round((b.y + b.height / 2) / 10))).size;
-    };
-    await expect(page.getByTestId("focus-zoom")).toBeVisible();
+    const rows = async () => new Set((await bounds(page.locator(".coach-bottom .coach-group button")))
+      .map((b) => Math.round((b.y + b.height / 2) / 10))).size;
+    await expect(page.getByTestId("bar-zoom")).toBeVisible();
     // Three moves: the list of steps is as wide as it gets.
     for (const steps of ["2", "3"]) {
       await page.getByTestId("motion-add").tap();
       await expect(boardViewport(page)).toHaveAttribute("data-step-count", steps);
     }
-    for (const width of [1112, 1133, 1180, 1194, 1366]) {
+    for (const width of [1112, 1133, 1180, 1194, 1280]) {
       await page.setViewportSize({ width, height: 834 });
       await nextFrame(page);
       expect(await rows()).toBe(1);

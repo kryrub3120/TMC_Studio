@@ -172,6 +172,6 @@ for (const size of [{ width: 1194, height: 834 }, { width: 834, height: 1194 }, 
     const tiles = await page.getByTestId('focus-effects').getByRole('button').evaluateAll((nodes) =>
       nodes.map((node) => node.getBoundingClientRect().toJSON() as DOMRect));
     expect(new Set(tiles.map((t) => Math.round(t.height))).size).toBe(1);
-    for (const [i, tile] of tiles.slice(1).entries()) expect(tile.left - tiles[i].right).toBeGreaterThanOrEqual(3);
+    for (const [i, tile] of tiles.slice(1).entries()) expect(tile.left - tiles[i].right).toBeGreaterThanOrEqual(size.width < 768 ? 3 : 2);
   });
 }

@@ -49,7 +49,11 @@ for (const item of [
         const dx = Math.abs(box.x + box.width / 2 - x);
         const dy = box.y + box.height / 2 - y;
         expect(dx > width / 2 + 26 || dy > height / 2 + 26).toBe(true);
-        expect(Math.hypot(Math.max(0, dx - width / 2), Math.max(0, Math.abs(dy) - height / 2))).toBeLessThan(110);
+        // "Copy" stands between the item and the trash: it is the pair that has to stay near.
+        const pair = await trash.evaluate((node) => node.closest('.absolute[data-touch-layer]')!.getBoundingClientRect().toJSON() as DOMRect);
+        const gapX = Math.max(0, pair.x - (x + width / 2), x - width / 2 - (pair.x + pair.width));
+        const gapY = Math.max(0, pair.y - (y + height / 2), y - height / 2 - (pair.y + pair.height));
+        expect(Math.hypot(gapX, gapY)).toBeLessThan(110);
         expect(box.x + box.width <= zoom.x || box.y + box.height <= zoom.y).toBe(true);
       }).toPass({ timeout: 2500 });
     }

@@ -8,7 +8,8 @@ import { test, expect, type Page } from '@playwright/test';
 import { boardViewport, expectSingleCloudProject, openBoard, useCloudUser } from './cloud-board';
 import { settled } from './board-touch-helpers';
 
-async function openFocus(page: Page, user: string, size = { width: 1194, height: 834 }) {
+// A tablet's Focus keeps the bars of the editor (tablet-layout.spec); Focus's own menus live on a phone.
+async function openFocus(page: Page, user: string, size = { width: 390, height: 844 }) {
   await page.setViewportSize(size);
   await useCloudUser(page, user);
   await openBoard(page);
@@ -26,12 +27,12 @@ async function openPitchMenu(page: Page) {
   return { x, y };
 }
 
-test.describe('Focus on a tablet', () => {
+test.describe('Focus on a touch screen', () => {
   test.use({ hasTouch: true });
 
   test('two taps on a step name it, and its caption is seen on the board', async ({ page }) => {
     const user = 'dev-e2e-focus-name';
-    await openFocus(page, user);
+    await openFocus(page, user, { width: 1194, height: 834 });
     await page.getByTestId('motion-add').tap();
     await expect(boardViewport(page)).toHaveAttribute('data-step-count', '2');
     await page.getByTestId('motion-step-1').tap();
@@ -52,16 +53,9 @@ test.describe('Focus on a tablet', () => {
     await page.getByTestId('motion-step-0').tap();
     await expect(page.getByTestId('step-title')).toHaveCount(0);
 
-    // Directing: from step to step, and naming, without closing by hand.
-    await page.getByTestId('focus-motion-settings').tap();
-    await expect(page.getByTestId('motion-previous')).toBeDisabled();
-    await page.getByTestId('motion-next').tap();
-    await expect(page.getByTestId('motion-counter')).toContainText('2 / 2');
-    await expect(page.getByTestId('motion-next')).toBeDisabled();
-    await expect(page.getByTestId('motion-name')).toContainText('Pressing');
-    await page.getByTestId('motion-previous').tap();
-    await page.getByTestId('motion-name').tap();
-    await expect(field).toBeFocused();
+    // The first step is named the same way: chosen already, so two taps on it.
+    await page.getByTestId('motion-step-0').tap();
+    await page.getByTestId('motion-step-0').tap();
     await field.pressSequentially('Start');
     await field.press('Enter');
     await expect.poll(async () => (await expectSingleCloudProject(page, user)).document.steps
@@ -124,7 +118,7 @@ test.describe('Focus on a tablet', () => {
     });
   }
 
-  for (const size of [{ width: 1194, height: 834 }, { width: 834, height: 1194 }, { width: 390, height: 844 }]) {
+  for (const size of [{ width: 390, height: 844 }]) {
     test(`the switch, the round button and the bars stay apart at ${size.width}`, async ({ page }) => {
       await openFocus(page, 'dev-e2e-focus-apart-' + size.width, size);
       const boxes = await page.locator('.coach-pill, .view-switch, [data-testid="touch-exit-focus"]')
