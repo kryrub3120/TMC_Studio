@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Przeciągany palcem zawodnik ma pierścień, a jego numer widać nad palcem.
 - Nowa animacja utworzona na telefonie w pionie ma boisko pionowe.
 
+### Okno „Co zapisać?” z wyborem boiska w pliku
+- „Co zapisać?” stoi w kolumnie obok podglądu (na telefonie pod nim), tak jak „Udostępnij”.
+- „Boisko w pliku: Pionowo / Poziomo” obraca boisko tylko w zapisywanym pliku; tablica zostaje, jak była.
+- Pod podglądem: kształt i wielkość pliku w pikselach oraz pauza.
+
 ### TMC Studio: nazwa i termin konspektu na pasku (porcja 2)
 
 - Nazwa i data konspektu są stale na dolnym pasku; okienko „Nazwa i termin” z kalendarzem (`Shift+W`), otwiera się też po „Dodaj do konspektu”.
@@ -43,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### PDF-y ze znakiem TMC Studio (2026-12-26)
 - Znak TMC Studio z adresem (link do tmcstudio.app) jest na każdej stronie PDF tablicy, konspektu i ćwiczenia, w każdym planie.
 - PDF tablicy to zwykłe A4: jeden krok na stronę, z nazwą, numerem kroku i podpisem; widać bramki, plik jest dużo mniejszy.
+
 
 ### Film i obraz w kształcie boiska
 - Film, GIF, obraz i post biorą kształt z widocznego boiska (16:9, 1:1 albo 9:16), nie z okna. Przełącznik „Kształt filmu” zniknął.

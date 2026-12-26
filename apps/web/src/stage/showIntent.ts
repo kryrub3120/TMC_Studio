@@ -19,6 +19,8 @@ export interface ShowIntent {
   scene?: number;
   /** Seen from straight above. */
   flat: boolean;
+  /** The pitch in the file, when not as on the board. */
+  orientation?: 'portrait' | 'landscape';
   cycle: 'monthly' | 'yearly';
   /** Saving a file (also when missing) or posting it with a text. */
   action?: 'save' | 'share';
