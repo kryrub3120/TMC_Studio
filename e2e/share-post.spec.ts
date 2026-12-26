@@ -110,11 +110,14 @@ for (const width of [360, 700]) {
     await page.keyboard.press('n');
     await page.getByTestId('topbar-share').or(page.getByTestId('bar-share')).filter({ visible: true }).click();
     await page.getByTestId('show-sheet-close').click();
+    // Opened from the board, so closing led back there.
+    await page.getByTestId('view-tilted').or(page.getByTestId('open-show')).filter({ visible: true }).first().click();
     await page.getByTestId('show-canvas').click();
     const seek = (await page.getByTestId('show-seek').boundingBox())!;
     for (const name of ['show-share', 'show-save', 'show-close']) {
       const button = (await page.getByTestId(name).boundingBox())!;
-      expect(button.y + button.height, name).toBeLessThanOrEqual(seek.y);
+      // Above the bar, or (share and save on an upright phone) below it.
+      expect(button.y + button.height <= seek.y || button.y >= seek.y + seek.height, name).toBeTruthy();
     }
   });
 }

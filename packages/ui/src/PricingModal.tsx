@@ -4,6 +4,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from './i18n.js';
+import { CloseButton } from './CloseButton.js';
 import { useDialog } from './useDialog.js';
 import { createCheckoutUrl } from './checkout.js';
 import { STRIPE_PRICES, SAVE_PERCENT, getDisplayPrices } from './pricingConfig.js';
@@ -175,25 +176,7 @@ export function PricingModal({
               {t('pricing.subtitle')}
             </p>
           </div>
-          <button
-            onClick={onClose}
-            aria-label={t('common.close')}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-surface2"
-          >
-            <svg
-              className="w-5 h-5 text-muted"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
+          <CloseButton corner onClick={onClose} />
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="pricing-scroll">
