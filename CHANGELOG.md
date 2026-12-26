@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Drzwi do Rondopedii pytają (2026-12-26)
+- Przycisk z drzwiami (także „Wróć do Rondopedii” w menu telefonu) zadaje to samo pytanie co „wstecz”, zanim wyjdzie z tablicy.
+
 ### Jeden zielony w edytorze (2026-12-26)
 - Przyciski i zaznaczenia w paskach boiska i w pokazie mają ten sam zielony co reszta edytora. Kolory napisów na boisku się nie zmieniają.
 
