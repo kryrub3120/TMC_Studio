@@ -39,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - „Przekaż własność klubu” kończyło się błędem bazy za każdym razem (migracja `20261226150000`).
 - Przed przekazaniem widać, że subskrypcja Team nie przechodzi razem z klubem.
 
+### Zakupy z Wielkiej Brytanii wstrzymane (2026-12-26)
+- Do rejestracji VAT w UK nie sprzedajemy klientom z Wielkiej Brytanii i wyspy Man: płatność odmawia z komunikatem, a subskrypcja z brytyjskim adresem jest od razu anulowana (#397).
+
 ### Zasady kliknięć (2026-12-26)
 - Na komputerze jedno kliknięcie tylko zaznacza, także w Focusie. Panel z prawej otwiera wyłącznie jego uchwyt, więc boisko nie ucieka.
 - Na telefonie i iPadzie drugie szybkie dotknięcie nie uruchamia tego, co właśnie się otworzyło.
@@ -53,8 +56,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Koło prawego kliknięcia przy napisie (2026-12-26)
 - „Kolor” w kole otwiera wygląd napisu (kolor, tło, wielkość), więc zmianę od razu widać.
 - Pasek formatowania nie zasłania już koła.
-
-
 
 ### Konspekt: cały konspekt, panele, telefon i skróty (2026-12-26)
 - „Dodaj ćwiczenie” i „Więcej” to panel na całą wysokość obok boiska; ćwiczenia można szukać po nazwie, celu i numerze oraz zawęzić kategorią i folderem.

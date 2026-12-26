@@ -294,6 +294,8 @@ export const es: Dictionary = {
       back: 'Atrás y Esc cierran ventanas y barras de una en una, y la X está siempre arriba a la derecha.',
       view25: 'En 2,5D los nombres van por encima de los jugadores y la presentación numera los pasos.',
       pdf: 'Los PDF de ejercicio y sesión son páginas A4 claras con un campo grande.',
+      clicks: 'Un clic solo selecciona y el campo no se mueve, y un segundo toque rápido ya no activa lo que acaba de abrirse.',
+      club: 'El traspaso de un club a un nuevo responsable funciona.',
       keys: 'Los atajos con Option funcionan en Mac y V activa la Visión.',
       overlap: 'Los rótulos y globos nuevos ya no se colocan uno encima de otro.',
       printBack: 'Los archivos creados en vista de impresión tienen fondo blanco, no verde.',

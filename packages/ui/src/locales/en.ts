@@ -292,6 +292,8 @@ export const en = {
       back: 'Back and Esc close windows and bars one at a time, and X is always in the top right.',
       view25: 'In 2.5D player names sit above the players, and the show has step numbers.',
       pdf: 'Drill and session PDFs are clear A4 pages with a large pitch.',
+      clicks: 'A click only selects and the pitch stays put, and a quick second tap no longer triggers what has just opened.',
+      club: 'Transferring a club to a new owner works.',
       keys: 'Option shortcuts work on Mac, and V switches Vision on.',
       overlap: 'New labels and bubbles no longer land on top of each other.',
       printBack: 'Files made from print view have a white background, not green.',

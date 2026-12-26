@@ -294,6 +294,8 @@ export const pl: Dictionary = {
       back: 'Wstecz i Esc zamykają okna i paski po kolei, a X jest zawsze w prawym górnym rogu.',
       view25: 'W 2,5D nazwy zawodników leżą nad pionkami, a pokaz ma numery kroków.',
       pdf: 'PDF ćwiczenia i konspektu to czytelne A4 z dużym boiskiem.',
+      clicks: 'Kliknięcie tylko zaznacza i boisko nie ucieka, a szybkie drugie dotknięcie nie uruchamia tego, co właśnie się otworzyło.',
+      club: 'Przekazanie klubu nowemu opiekunowi działa.',
       keys: 'Skróty z Option na Macu działają, a V włącza Wzrok.',
       overlap: 'Nowe napisy i chmurki nie stają jeden na drugim.',
       printBack: 'Z widoku do druku powstają pliki z białym tłem, nie zielonym.',
