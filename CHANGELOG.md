@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Social Media w panelu (2026-12-26)
+- Krótkie linki `tmcstudio.app/r/<kod>` liczą wejścia (bez danych o osobie), plan tygodnia i publikacje w TMC Admin, strona `tmcstudio.app/ig`.
+- Zapis, z którego linku przyszło konto, jest przygotowany i wyłączony do potwierdzenia podstawy prawnej.
+
 ### Koło prawego kliknięcia przy napisie (2026-12-26)
 - „Kolor” w kole otwiera wygląd napisu (kolor, tło, wielkość), więc zmianę od razu widać.
 - Pasek formatowania nie zasłania już koła.

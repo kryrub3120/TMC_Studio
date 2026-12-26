@@ -143,7 +143,7 @@ function Plan({ lang, data, onOpen }: { lang: Lang; data: SocialOverview; onOpen
               <div className="adm-ov-row" key={post.id}>
                 <div>
                   <strong>{waiting ? copy.askPosted(post.title) : copy.noCaption(post.title)}</strong>
-                  <p className="adm-ov-muted">{waiting ? copy.askPostedHint : new Date(post.scheduledAt!).toLocaleString(lang)}</p>
+                  <p className="adm-ov-muted">{waiting ? copy.askPostedHint : new Date(post.scheduledAt!).toLocaleString(lang, { dateStyle: "short", timeStyle: "short" })}</p>
                 </div>
                 <button type="button" className="adm-ov-btn" onClick={() => onOpen({ id: post.id })}>{copy.open}</button>
               </div>
