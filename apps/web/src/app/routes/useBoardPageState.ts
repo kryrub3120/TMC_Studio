@@ -86,16 +86,9 @@ export function useBoardPageState(props: BoardPageProps) {
   // Pozyskane wcześnie, by efekt post-mount mógł spełnić exhaustive-deps
   const setInspectorOpen = useUIStore((s) => s.setInspectorOpen);
 
-  // Post-mount inspector correction (Hard Rule B)
+  // Post-mount inspector correction (Hard Rule B): no room for it on a narrow window.
   useEffect(() => {
-    const stored = localStorage.getItem('tmc-ui-settings');
-    const hasPreference = stored?.includes('inspectorOpen');
-    if (window.innerWidth < 1280) {
-      setInspectorOpen(false);
-    } else if (!hasPreference) {
-      const shouldBeOpen = window.innerWidth >= 1280;
-      setInspectorOpen(shouldBeOpen);
-    }
+    if (window.innerWidth < 1280) setInspectorOpen(false);
   }, [setInspectorOpen]);
 
   // Board store state

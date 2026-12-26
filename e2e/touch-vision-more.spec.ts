@@ -10,7 +10,7 @@
  */
 
 import { test, expect, type Page } from "@playwright/test";
-import { nextFrame } from "./board-touch-helpers";
+import { nextFrame, settled } from "./board-touch-helpers";
 import {
   openBoard,
   clearBoard,
@@ -88,8 +88,10 @@ test("player More menu toggles the vision cone on and off and saves in devCloud"
   const more = tools.getByTestId("touch-more");
   await expect(more).toHaveAccessibleName("Więcej");
   await more.tap({ timeout: 3000 });
+  await settled(page);
 
   await tools.getByTestId("touch-looks").tap({ timeout: 3000 });
+  await settled(page);
   const toggle = tools.getByTestId("touch-vision-toggle");
   await expect(toggle).toBeVisible();
   await expect(toggle).toHaveAccessibleName("Pokaż wizję");
@@ -102,15 +104,16 @@ test("player More menu toggles the vision cone on and off and saves in devCloud"
   expect(savedPlayer(shown).showVision).not.toBe(false);
   expect(visionVisible(shown)).toBe(true);
 
-  // With the cone visible a single tap hits the rotation grip, so the wheel
-  // opens on a double tap. Go to "Więcej" and hide the cone again.
-  await page.touchscreen.tap(x, y);
+  // One tap opens the wheel with the cone on, as it does without it.
+  await page.waitForTimeout(400);
   await page.touchscreen.tap(x, y);
   const moreAgain = tools.getByTestId("touch-more");
   await expect(moreAgain).toHaveAccessibleName("Więcej");
   await moreAgain.tap({ timeout: 3000 });
+  await settled(page);
 
   await tools.getByTestId("touch-looks").tap({ timeout: 3000 });
+  await settled(page);
   const toggleAgain = tools.getByTestId("touch-vision-toggle");
   await expect(toggleAgain).toBeVisible();
   await expect(toggleAgain).toHaveAccessibleName("Ukryj wizję");

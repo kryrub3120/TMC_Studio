@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter, HashRouter } from "react-router-dom";
 import { LanguageProvider, type Language } from "@tmc/ui";
 import { WebApp } from "./app/WebApp";
+import { guardGhostTaps } from "./utils/ghostTap";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { UpdatePrompt } from "./components/UpdatePrompt";
 import { initializeMonitoring } from "./lib/monitoring";
@@ -53,6 +54,8 @@ const tree = (
 const localizedPath = publicRoute && urlLanguage && urlLanguage !== publicRoute.language
   ? localizePublicPath(publicRoute.basePath, urlLanguage)
   : null;
+
+guardGhostTaps();
 
 const root = document.getElementById("root")!;
 if (localizedPath && localizedPath !== window.location.pathname) {

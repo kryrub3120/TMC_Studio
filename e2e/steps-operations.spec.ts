@@ -91,8 +91,8 @@ test.describe('Step operations', () => {
     await expectSteps(page, 2, 1);
     await expectSavedAfterEdit(page);
 
-    // A tap on the current step names it.
-    await page.getByTestId('motion-step-1').click();
+    // Two clicks on a step name it.
+    await page.getByTestId('motion-step-1').dblclick();
     const input = page.getByTestId('motion-caption-input');
     await input.fill('Pressing');
     await input.press('Enter');

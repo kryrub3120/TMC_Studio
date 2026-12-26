@@ -8,10 +8,7 @@ test('the wheel of a text stands clear of its toolbar and its colour changes wha
   await page.keyboard.press('t');
   const toolbar = page.getByTestId('text-toolbar');
   await expect(toolbar).toBeVisible();
-  // The panel on the right moves the pitch as it opens.
-  await page.waitForTimeout(800);
-
-  await page.mouse.click(605, 448, { button: 'right' });
+  await page.mouse.click(800, 448, { button: 'right' });
   await expect(page.getByTestId('touch-color')).toBeVisible();
   await expect(toolbar).toBeHidden();
 

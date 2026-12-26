@@ -1111,6 +1111,8 @@ export const TopBar: React.FC<TopBarProps> = ({
       inputRef.current.select();
     }
   }, [isEditing]);
+  // Back ends typing, as a click elsewhere does.
+  useLayer(isEditing, () => inputRef.current?.blur());
   
   // Handle save
   const handleSave = () => {
