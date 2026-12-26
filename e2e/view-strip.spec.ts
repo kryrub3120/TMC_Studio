@@ -29,7 +29,13 @@ for (const screen of SCREENS) {
 
       const button = page.getByTestId('view-button');
       const strip = page.getByTestId('view-strip');
+      // A phone keeps the button among the pitch choices.
+      const reach = async () => {
+        const pitch = page.getByTestId('phone-pitch');
+        if (await pitch.isVisible()) await pitch.click();
+      };
       const roundTrip = async (label: string) => {
+        await reach();
         await expect(button).toHaveText('Widok');
         const all = await shapes(page);
         await button.click();
@@ -38,6 +44,7 @@ for (const screen of SCREENS) {
         await expect.poll(() => shapes(page)).toBeLessThan(all);
         await page.screenshot({ path: info.outputPath(`${label}.png`) });
         await page.getByTestId('view-close').click();
+        await reach();
         await expect(button).toHaveText('Ukryte');
         await button.click();
         await page.getByTestId('view-show-all').click();

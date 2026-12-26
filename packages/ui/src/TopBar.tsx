@@ -231,7 +231,7 @@ const MiniBallClusterGlyph: React.FC = () => (
   </svg>
 );
 
-const MiniEquipmentGlyph: React.FC<{ type: EquipmentType; variant?: EquipmentVariant }> = ({ type, variant }) => {
+export const MiniEquipmentGlyph: React.FC<{ type: EquipmentType; variant?: EquipmentVariant }> = ({ type, variant }) => {
   if (type === 'goal') {
     return <span className="h-5 w-7 rounded-t-md border-2 border-current border-b-0" />;
   }
@@ -294,7 +294,7 @@ const MiniEquipmentGlyph: React.FC<{ type: EquipmentType; variant?: EquipmentVar
   return <span className="h-7 w-1.5 rounded-full bg-current" />;
 };
 
-const EQUIPMENT_ITEMS: Array<{
+export const EQUIPMENT_ITEMS: Array<{
   type: EquipmentType;
   variant?: EquipmentVariant;
   labelKey: string;
@@ -1260,7 +1260,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         {onShare && (
           <button type="button" data-testid="topbar-share" onClick={onShare} title={t('sharePost.button')} aria-label={t('sharePost.button')}
-            className={`${action} hidden bg-accent px-2.5 text-[#062016] hover:bg-accent-hover sm:flex lg:px-3`}>
+            className={`${action} flex bg-accent px-2.5 text-[#062016] hover:bg-accent-hover lg:px-3`}>
             <ShareIcon className="h-4 w-4" />
             <span className="hidden lg:inline">{t('sharePost.button')}</span>
           </button>
@@ -1280,7 +1280,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {!rail && onToggleInspector && (
           <button
             onClick={onToggleInspector}
-            className="xl:hidden p-2 rounded-md transition-all duration-fast hover:bg-surface2 active:scale-95 text-muted hover:text-text [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+            className="max-md:hidden xl:hidden p-2 rounded-md transition-all duration-fast hover:bg-surface2 active:scale-95 text-muted hover:text-text [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             aria-label={t('topbar.toggleInspector')}
             data-tip={t('topbar.toggleInspector')}
             data-tip-keys="toggle-inspector"

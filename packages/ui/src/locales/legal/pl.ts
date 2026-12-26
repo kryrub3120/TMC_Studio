@@ -55,7 +55,7 @@ export const legalPl: LegalContent = {
           'Dostępne są: TMC Studio Pro (dla jednej osoby), TMC Studio Team (dla klubu, do 5 miejsc), Rondopedia Premium, Throwinpedia Premium oraz Tactics Made Clear Pass (wszystkie trzy biblioteki Premium: Rondopedia, Throwinpedia i Defensopedia oraz TMC Studio Pro). Zakres każdego planu i jego cenę pokazujemy w cenniku przed zakupem.',
           'Ceny są cenami brutto i zawierają należny VAT. Kwotę do zapłaty widzisz przed zakupem.',
           'Umowa o płatny dostęp zostaje zawarta z chwilą potwierdzenia zakupu w formularzu płatności. Płatność kartą obsługuje Stripe; nie przechowujemy pełnych danych Twojej karty. Potwierdzenie umowy wysyłamy na Twój adres e-mail.',
-          'Fakturę wystawiamy zgodnie z obowiązującymi przepisami i udostępniamy ją elektronicznie. Dane do faktury, w tym NIP, podaj przed opłaceniem zamówienia. Zgadzasz się na otrzymywanie faktur w formie elektronicznej.',
+          'Fakturę wystawiamy zgodnie z obowiązującymi przepisami i udostępniamy ją elektronicznie. Firmom z polskim NIP wystawiamy fakturę w Krajowym Systemie e-Faktur (KSeF). Dane do faktury, w tym NIP, podaj przed opłaceniem zamówienia. Zgadzasz się na otrzymywanie faktur w formie elektronicznej.',
         ],
       },
       {

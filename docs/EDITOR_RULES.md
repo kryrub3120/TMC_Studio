@@ -33,6 +33,10 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
   to „Szczegóły” w menu karty. Telefon i iPad pionowo zostają przy formularzu, bo nie mają tam tego paska.
 - „Do druku” to wygląd boiska: nie zmienia kolorów pasków ani reszty aplikacji (od tego jest jasny motyw).
 - Na komputerze każdy włączony efekt ma własną chmurkę i stoją obok siebie; na iPadzie i telefonie jedna naraz.
+- Napisy na boisku (makieta B, 26.12): dwie czcionki (Anton tylko w Podpisie, wielkimi literami; Barlow Condensed
+  w reszcie, także w numerach). Tło mówi, kto mówi: trener = granatowe z paskiem w kolorze podpisu (domyślnie żółtym),
+  zawodnik (Dymek, Myśl) = białe, opis (Detal, nazwy) = granatowe bez paska. Do druku: białe, czarne litery i ramka.
+  Napis o zmienionych ręcznie kolorach zostaje przy swoich. Klawisz `T` i przycisk „Tekst” wyglądają tak samo.
 - Napis (Caption, Text) wpisuje się tam, gdzie będzie widać; na dotyku pole jest u góry, bo dół zakrywa klawiatura.
 
 - Znak TMC Studio z adresem jest na każdym pliku i każdej stronie PDF, w każdym planie; stoi pod boiskiem, nie na nim. PDF to A4.
@@ -40,8 +44,11 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 ## Nowy układ edytora (zatwierdzony z makiety, 23.12)
 
 - Jeden edytor: widok zwykły wygląda i działa jak Focus, a Focus tylko chowa belki (ten sam dolny pasek).
-- Dolny pasek: od 768 px jeden dla edytora i Focusa (w edytorze pod boiskiem, w Focusie na nim). Telefon i samouczek
-  mają jeszcze stary pasek (`SmartBottomBar`). „Odtwórz” rusza animację na płaskim boisku; 2,5D ma własny przełącznik.
+- Dolny pasek: od 768 px jeden dla edytora i Focusa (w edytorze pod boiskiem, w Focusie na nim). Samouczek ma jeszcze stary
+  pasek (`SmartBottomBar`).
+- Telefon (makieta „Telefon w pionie”, 26.12): dwa rzędy na dole (`PhoneBar`): kroki z „− / Ruch +” i narzędzia.
+  Narzędzie z własnymi opcjami otwiera się w rzędzie narzędzi; dotknięcie aktywnego kroku pokazuje jego opcje.
+  Usunięcie ruchu zawsze pyta. Telefon poziomo: oba rzędy obok siebie. „Odtwórz” rusza animację na płaskim boisku; 2,5D ma własny przełącznik.
 - Kolejność wdrożenia: najpierw paski składu, biblioteki, konspektu i panel konta; potem wspólny układ, menu radialne
   i jasny druk.
 
