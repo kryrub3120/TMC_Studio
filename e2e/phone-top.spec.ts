@@ -56,3 +56,12 @@ test('a new animation on an upright phone starts on an upright pitch', async ({ 
   await page.getByTestId('motion-add').tap();
   await expect.poll(() => page.evaluate(() => Object.values(localStorage).join().includes('"orientation":"portrait"'))).toBe(true);
 });
+
+test('the pitch tile shows that the printout is on', async ({ page }) => {
+  await open(page, 'phone-print');
+  const tile = page.getByTestId('phone-pitch');
+  await tile.click();
+  await page.getByTestId('phone-print').click();
+  await page.getByTestId('phone-row-close').click();
+  await expect(tile).toHaveAttribute('aria-pressed', 'true');
+});
