@@ -290,6 +290,7 @@ export function BoardPage(props: BoardPageProps) {
   const sharedBar = QUICK_ANIMATION_ENABLED && !props.embedded && !props.library && state.breakpoint !== 'sm' &&
     window.innerHeight > 500 && !tutorialVisible && !state.showTutorial;
   // A phone, standing or lying, has its own two rows; the tour keeps the old bar it points at.
+  const planReturn = useUIStore((s) => s.planReturn);
   const phoneBar = QUICK_ANIMATION_ENABLED && !props.embedded && !props.library &&
     (state.breakpoint === 'sm' || window.innerHeight <= 500) && !tutorialVisible && !state.showTutorial;
   // Over a phone board the effects take the place of the mark.
@@ -324,7 +325,7 @@ export function BoardPage(props: BoardPageProps) {
   // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
   const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
   // Without the left menu (a phone, an upright tablet) only the plan has a bar.
-  const planOnly = !rail && !props.embedded && !tutorialVisible && !state.showTutorial && window.innerHeight > 500 && bottomStrip === 'session';
+  const planOnly = !rail && !props.embedded && !tutorialVisible && !state.showTutorial && (window.innerHeight > 500 || phoneBar) && bottomStrip === 'session';
   const coachingBar = !focusMode && props.coaching ? (rail ? coachingKind : planOnly ? 'session' as const : null) : null;
   const coachLayout = rail ? 'wide' as const : state.breakpoint === 'sm' ? 'phone' as const : 'portrait' as const;
   const [portraitHost, setPortraitHost] = useState<HTMLDivElement | null>(null);
@@ -435,10 +436,15 @@ export function BoardPage(props: BoardPageProps) {
           onOpenSquad: () => { onCloseProjectsDrawer(); setBottomStrip('squad'); },
           onOpenFormations: () => { onCloseProjectsDrawer(); setBottomStrip('forms'); },
           onOpenPlan: () => onOpenProjectsDrawer('session'),
-          // A phone lying down has no room for the plan.
-          onAddToPlan: props.coaching && state.boardDoc.projectType !== 'session' && window.innerHeight > 500 ? () => {
+          onAddToPlan: props.coaching && state.boardDoc.projectType !== 'session' ? () => {
             onCloseProjectsDrawer();
             useUIStore.setState({ planAsk: 'board' });
+            setBottomStrip('session');
+          } : undefined,
+          onNewPlan: props.onCreateProject && (() => { onCloseProjectsDrawer(); void props.onCreateProject!('session'); }),
+          onNewBoard: props.onCreateProject && (() => { onCloseProjectsDrawer(); useUIStore.setState({ planReturn: false }); void props.onCreateProject!(); }),
+          onBackToPlan: planReturn && state.boardDoc.projectType !== 'session' ? () => {
+            useUIStore.setState({ planReturn: false, planAsk: 'return' });
             setBottomStrip('session');
           } : undefined,
         } : undefined}
@@ -775,6 +781,11 @@ export function BoardPage(props: BoardPageProps) {
         <RailCoaching key={coachingBar} {...props.coaching} layout={coachLayout} panelHost={coachLayout === 'wide' ? coachPanelHost : coachLayout === 'portrait' ? portraitHost : document.body} onPanel={setCoachPanel} sheetHost={sheetHost} kind={coachingBar} onClose={() => setBottomStrip(null)}
           onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => { setAskPlanName(true); setBottomStrip('session'); }}
           askName={askPlanName}
+          onDrawNew={props.onCreateProject && state.authIsAuthenticated ? () => {
+            setBottomStrip(null);
+            useUIStore.setState({ planReturn: true });
+            void props.onCreateProject!();
+          } : undefined}
           onLimit={() => onOpenPricingModal()} />
       )}
       {sharedBar && !coachingBar && (

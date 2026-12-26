@@ -862,6 +862,12 @@ export function AppShell() {
           rename: projectsController.renameProject, saveStatus: projectSaveStatus,
           createPlan: () => void handleStripCreate('session'), folders: folderItems,
         }}
+        onCreateProject={async (type) => {
+          await handleStripCreate(type);
+          // Leaving a plan for a new board, the plan's own effect may have reopened its sheet meanwhile.
+          const ui = useUIStore.getState();
+          if (!type && ui.bottomStrip === 'session') ui.setBottomStrip(null);
+        }}
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         librarySection={librarySection}

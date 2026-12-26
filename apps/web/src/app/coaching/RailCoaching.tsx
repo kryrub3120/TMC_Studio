@@ -1,5 +1,7 @@
 /** The thin coaching bar under the pitch: the session plan and the exercise fields. */
 
+import { useAuthStore } from '../../store/useAuthStore';
+import { claimSharedPlan, useSharedPlanStore } from '../../store/sharedPlan';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   newSessionDate, planFileName, takeDateFromName, DEFAULT_EXERCISE_DETAILS, DEFAULT_SESSION_PLAN_DETAILS,
@@ -37,6 +39,8 @@ export interface CoachingData {
 type Props = CoachingData & {
   kind: 'exercise' | 'session';
   onBrowse: () => void;
+  /** A new board to be drawn and put into the open plan. */
+  onDrawNew?: () => void;
   onPlan: () => void;
   onClose: () => void;
   onLimit: () => void;
@@ -113,7 +117,7 @@ function Popover({ title, onClose, side, wide, phone, children }: { title: strin
   );
 }
 
-export function RailCoaching({ project, projects, update, rename, createPlan, saveStatus, kind, onBrowse, onPlan, onClose, onLimit, askName, panelHost, onPanel, folders, sheetHost, layout }: Props) {
+export function RailCoaching({ project, projects, update, rename, createPlan, saveStatus, kind, onBrowse, onPlan, onClose, onLimit, onDrawNew, askName, panelHost, onPanel, folders, sheetHost, layout }: Props) {
   const { t, language } = useTranslation();
   const shared = useSharedPlan(project.projectType, onLimit);
   const own = { ...DEFAULT_SESSION_PLAN_DETAILS, ...project.sessionPlanDetails };
@@ -258,6 +262,11 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
   useEffect(() => {
     if (!asked || kind !== 'session' || loading) return;
     useUIStore.setState({ planAsk: null });
+    // Back from drawing a board for the plan: it goes in, once.
+    if (asked === 'return') {
+      if (!items.some(item => item.projectId === project.id)) add(project);
+      return;
+    }
     if (asked !== 'board') return setPop(asked);
     add(project);
     // The first exercise of a day: say which day it is.
@@ -494,6 +503,14 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
 
       {kind === 'session' && pop === 'add' && panelHost && <SidePanel host={panelHost} title={t('boardRail.addExercise')} keys="⇧ E" layout={layout} onClose={() => setPop(null)}>
         <AddExercisePanel sources={library} folders={folders} openId={project.id} onAdd={add}
+          onThisBoard={phone && project.projectType !== 'session' ? () => add(project) : undefined}
+          onDrawNew={phone && onDrawNew ? () => {
+            // The new board is no plan: the shared plan of this day is the way back.
+            const owner = useAuthStore.getState().user?.id;
+            if (owner) claimSharedPlan(owner);
+            useSharedPlanStore.setState({ picked: { date, on: toDateValue(now) } });
+            onDrawNew();
+          } : undefined}
           counts={items.reduce((map, item) => map.set(item.projectId ?? '', (map.get(item.projectId ?? '') ?? 0) + 1), new Map<string, number>())} />
       </SidePanel>}
 

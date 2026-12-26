@@ -13,7 +13,10 @@ import type { ArrowType, EquipmentType, EquipmentVariant, ZoneShape, Team, Pitch
 export interface BoardTopBarSectionProps {
   rail?: boolean;
   /** An upright phone: one row, the rest in a menu. */
-  phone?: { onOpenSquad: () => void; onOpenFormations: () => void; onOpenPlan: () => void; onAddToPlan?: () => void };
+  phone?: {
+    onOpenSquad: () => void; onOpenFormations: () => void; onOpenPlan: () => void; onAddToPlan?: () => void;
+    onNewPlan?: () => void; onNewBoard?: () => void; onBackToPlan?: () => void;
+  };
   // Document
   projectName: string;
   isSaved: boolean;
@@ -98,17 +101,19 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
   if (props.phone) {
     const back = readContentSiteReturn();
     const menu: PhoneMenuItem[] = [
-      { id: 'library', label: t('phoneBar.library'), onClick: () => onOpenProjects() },
-      ...(onNewAnimation ? [{ id: 'new', label: t('projects.newAnimation'), onClick: onNewAnimation }] : []),
-      { id: 'plan', label: t('phoneBar.plan'), onClick: props.phone.onOpenPlan },
-      ...(props.phone.onAddToPlan ? [{ id: 'add-to-plan', label: t('boardRail.addToPlan'), onClick: props.phone.onAddToPlan }] : []),
-      { id: 'print', label: t('phoneBar.printPdf'), pro: !authIsPro, onClick: () => onExport('pdf') },
-      { id: 'squad', label: t('boardRail.squad'), onClick: props.phone.onOpenSquad },
-      { id: 'formations', label: t('boardRail.formations'), onClick: props.phone.onOpenFormations },
-      { id: 'focus', label: 'Focus', onClick: onToggleFocus },
-      { id: 'help', label: t('topbar.help'), onClick: onOpenHelp },
-      ...(authIsAuthenticated ? [] : [{ id: 'sign-in', label: t('topbar.signIn'), onClick: onSignIn }]),
+      ...(props.phone.onNewPlan ? [{ id: 'new-plan', group: 'main' as const, label: t('phoneBar.newPlan'), onClick: props.phone.onNewPlan }] : []),
+      ...(props.phone.onAddToPlan ? [{ id: 'add-to-plan', group: 'main' as const, label: t('phoneBar.addBoardToPlan'), onClick: props.phone.onAddToPlan }] : []),
+      { id: 'plan', group: 'grid', label: t('phoneBar.plans'), onClick: props.phone.onOpenPlan },
+      { id: 'library', group: 'grid', label: t('phoneBar.library'), onClick: () => onOpenProjects() },
+      ...(props.phone.onNewBoard ? [{ id: 'new-board', group: 'grid' as const, label: t('phoneBar.newBoard'), onClick: props.phone.onNewBoard }] : []),
+      ...(onNewAnimation ? [{ id: 'new', group: 'grid' as const, label: t('projects.newAnimation'), onClick: onNewAnimation }] : []),
+      { id: 'squad', group: 'grid', label: t('boardRail.squad'), onClick: props.phone.onOpenSquad },
+      { id: 'formations', group: 'grid', label: t('boardRail.formations'), onClick: props.phone.onOpenFormations },
+      { id: 'print', group: 'grid', label: t('phoneBar.printPdf'), pro: !authIsPro, onClick: () => onExport('pdf') },
+      { id: 'help', group: 'grid', label: t('topbar.help'), onClick: onOpenHelp },
       { id: 'account', label: t('settingsPanel.title'), onClick: onOpenAccount },
+      { id: 'focus', label: 'Focus', onClick: onToggleFocus },
+      ...(authIsAuthenticated ? [] : [{ id: 'sign-in', label: t('topbar.signIn'), onClick: onSignIn }]),
       ...(back ? [{ id: 'back', label: t('common.backToSite', { site: back.name }), href: back.href, onClick: askOnExitClick }] : []),
     ];
     return (
@@ -121,6 +126,7 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
         onExport={onExport}
         onShare={props.onShare}
         onSaveImage={props.onSaveImage}
+        back={props.phone.onBackToPlan ? { label: t('phoneBar.backToPlan'), onClick: props.phone.onBackToPlan } : undefined}
       />
     );
   }

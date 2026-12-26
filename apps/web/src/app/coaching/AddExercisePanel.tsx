@@ -7,7 +7,10 @@ import { gridKeys } from './planKeys';
 const control = 'h-11 min-w-0 rounded-2xl border border-border bg-surface2 px-3 text-sm';
 const chip = (on: boolean) => `min-h-11 rounded-2xl px-3 text-sm font-semibold ${on ? 'bg-accent text-bg' : 'bg-surface2 hover:text-accent'}`;
 
-export function AddExercisePanel({ sources, folders, openId, counts, onAdd }: {
+export function AddExercisePanel({ sources, folders, openId, counts, onAdd, onDrawNew, onThisBoard }: {
+  /** On a phone: draw a new board for the plan, or put in the open one. */
+  onDrawNew?: () => void;
+  onThisBoard?: () => void;
   sources: ProjectItem[];
   folders: { id: string; name: string }[];
   /** The board that is open. */
@@ -38,6 +41,12 @@ export function AddExercisePanel({ sources, folders, openId, counts, onAdd }: {
   return (
     <>
       <div className="flex shrink-0 flex-col gap-2 px-3 py-2">
+        {(onDrawNew || onThisBoard) && (
+          <div className="flex gap-2">
+            {onDrawNew && <button type="button" data-testid="plan-draw-new" onClick={onDrawNew} className={`${chip(true)} min-h-12 flex-1`}>{t('phoneBar.drawNew')}</button>}
+            {onThisBoard && <button type="button" data-testid="plan-this-board" onClick={onThisBoard} className={`${chip(false)} min-h-12 flex-1`}>{t('boardRail.thisBoard')}</button>}
+          </div>
+        )}
         <div className="flex gap-2">
           <input ref={search} type="search" value={query} onChange={(event) => setQuery(event.target.value)}
             aria-label={t('coaching.session.searchExercises')} placeholder={t('boardRail.searchHint')} className={`${control} flex-1`}

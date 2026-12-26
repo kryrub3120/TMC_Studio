@@ -22,6 +22,8 @@ import { useTextEditController } from '../../hooks/useTextEditController';
 const USE_NEW_CANVAS = false;
 
 export interface BoardPageProps {
+  /** The phone menu makes a new plan or board; a new plan first asks for its day. */
+  onCreateProject?: (type?: 'exercise' | 'session') => unknown;
   embedded?: boolean;
   coaching?: import('../coaching/RailCoaching').CoachingData;
   onOpenProjectsDrawer: (section?: LibrarySection) => void;
