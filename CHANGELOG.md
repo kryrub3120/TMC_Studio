@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - „Boisko w pliku: Pionowo / Poziomo” obraca boisko tylko w zapisywanym pliku; tablica zostaje, jak była.
 - Pod podglądem: kształt i wielkość pliku w pikselach oraz pauza.
 
+### PDF-y ze znakiem TMC Studio (2026-12-26)
+- Znak TMC Studio z adresem (link do tmcstudio.app) jest na każdej stronie PDF tablicy, konspektu i ćwiczenia, w każdym planie.
+- PDF tablicy to zwykłe A4: jeden krok na stronę, z nazwą, numerem kroku i podpisem; widać bramki, plik jest dużo mniejszy.
+
+
 ### Film i obraz w kształcie boiska
 - Film, GIF, obraz i post biorą kształt z widocznego boiska (16:9, 1:1 albo 9:16), nie z okna. Przełącznik „Kształt filmu” zniknął.
 - Podgląd w „Co zapisać?” i „Udostępnij” ma dokładnie proporcje pliku.
