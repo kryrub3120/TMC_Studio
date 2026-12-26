@@ -8,7 +8,7 @@
     "lint": "eslint . --ext ts"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.1",
+    "@supabase/supabase-js": "^2.121.0",
     "@tmc/board-svg": "workspace:*",
     "@tmc/content": "workspace:*",
     "@tmc/core": "workspace:*",
