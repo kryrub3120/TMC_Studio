@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { isDialogOpen, useTranslation, type Cycle, useLayer } from '@tmc/ui';
+import { CloseButton, isDialogOpen, useTranslation, type Cycle, useLayer } from '@tmc/ui';
 import { CaptionStylePicker } from '../app/board/CaptionStylePicker';
 import { ViewSwitch } from '../app/board/ViewSwitch';
 import { EVENTS, track, trackExport } from '../lib/analytics';
@@ -559,7 +559,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     setSheet('export');
   };
 
+  /** Opened straight from the board, so back from the window leads there. */
+  const fromBoard = useRef(!resume && opensWith !== null);
   const closeSheet = () => {
+    if (fromBoard.current) return close();
     work.current?.abort();
     resetResult();
     clearShowIntent();
@@ -793,11 +796,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
           <button type="button" data-testid="show-save" onClick={openSheet} disabled={state === 'loading'}>
             {t(single ? 'showSheet.savePicture' : 'showSheet.saveFilm')}
           </button>
-          <button type="button" data-testid="show-close" aria-label={t('show.close')} onClick={close}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-              <path d="M5 5l14 14M19 5L5 19" />
-            </svg>
-          </button>
+          <CloseButton corner back={t('common.board')} data-testid="show-close" onClick={close} />
         </div>
       </div>
       {!single && (
@@ -818,7 +817,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
         <div className="tmc-show-style"><CaptionStylePicker compact /></div>
       )}
       {sharing && (
-        <SharePanel name={sheet} gate={sheet === 'share' ? undefined : gate} onBack={() => { resetResult(); setSheet('share'); }} onClose={closeSheet}
+        <SharePanel name={sheet} gate={sheet === 'share' ? undefined : gate} onBack={() => { resetResult(); setSheet('share'); }} onClose={closeSheet} backName={t(fromBoard.current ? 'common.board' : 'common.show')}
           text={text} onText={setText} flat={flat} single={single} post={post} account={canSave} pro={canSave25D}
           onFlat={(above) => { resetResult(); if (above !== flat) outdateLink(); setFlat(above); if (!single) setState('playing'); }}
           names={named ? names : undefined} onNames={(shown) => { resetResult(); outdateLink(); setNames(shown); }}
@@ -837,11 +836,11 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
           }}
           chosen={format} onChoose={(what) => choose(what)} shape={shape}
           pitch={format === 'pdf' ? undefined : { value: turned ?? boardPitch, onChange: (value) => { resetResult(); setTurned(value); } }}
-          label={saveLabel} busy={saving.step === 'busy'} onSave={doSave} failed={failed} onClose={closeSheet}
+          label={saveLabel} busy={saving.step === 'busy'} onSave={doSave} failed={failed} onClose={closeSheet} backName={t(fromBoard.current ? 'common.board' : 'common.show')}
           onShare={saving.step === 'downloaded' || saving.step === 'ready' ? openShare : undefined} />
       )}
       {sheet !== 'none' && sheet !== 'export' && !sharing && (
-        <ShowSheet name={sheet} label={t(sheet === 'pro' ? 'showSheet.proTitle' : sheet === 'account' ? 'showSheet.accountTitle' : 'showSheet.title')} onClose={closeSheet}>
+        <ShowSheet name={sheet} label={t(sheet === 'pro' ? 'showSheet.proTitle' : sheet === 'account' ? 'showSheet.accountTitle' : 'showSheet.title')} onClose={closeSheet} backName={t(fromBoard.current ? 'common.board' : 'common.show')}>
           {gate}
         </ShowSheet>
       )}

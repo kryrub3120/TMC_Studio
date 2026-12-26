@@ -25,7 +25,9 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
   Przy otwartej liście: `1` `2` `3` grafiki, ćwiczenia, konspekty; `N` nowy; `K` kalendarz. `⇧T` otwiera konspekt na pasku.
   Gość nie ma list: u niego „Ćwiczenia” i „Konspekty” otwierają od razu pasek.
 - Pasek konspektu: nazwa i termin stale po lewej (`⇧W`). Nazwa nie zawiera daty, a data wpisana w nazwę trafia do
-  kalendarza. Wybór wolnego dnia przenosi otwarty konspekt; dzień, który ma już konspekt, otwiera tamten.
+  kalendarza. Wybór wolnego dnia przenosi otwarty konspekt („Cofnij”); przy zajętym dniu pyta „Otwórz tamten / Zostaw”.
+- „Cały konspekt” (`⇧F`) to lista w miejscu boiska z tym samym paskiem i panelem; telefon ma konspekt na cały ekran.
+  Stara strona konspektu została tylko dla telefonu trzymanego poziomo.
   Obok sumy minut stan zapisu, przy błędzie „Ponów”.
 
 - Górny pasek po prawej: Szukaj, Eksport, Udostępnij, pomoc, konto, Focus. Język, motyw i skróty są pod awatarem.
@@ -110,7 +112,7 @@ Propozycja:
 | Ikony po lewej | tak | tak, znikają w Focusie | nie ma miejsca: te same wejścia w belce albo w dole Focusa | nie | tak, jasne |
 | Biblioteka | pasek pod boiskiem | pasek | pasek | pełny ekran, jak dziś | jak na danym ekranie |
 | Skład i formacje | pasek | pasek | pasek w Focusie | obecne okno | jak na danym ekranie |
-| Ćwiczenie i konspekt | cienki pasek | cienki pasek | cienki pasek | podgląd i PDF, bez układania | jak na danym ekranie |
+| Ćwiczenie i konspekt | cienki pasek | cienki pasek | cienki pasek | ćwiczenie: podgląd i PDF; konspekt: cały ekran, z układaniem | jak na danym ekranie |
 | Konto i ustawienia | panel z prawej | panel z prawej | panel nad boiskiem | pełny ekran | jak na danym ekranie |
 | Menu elementu | koło pod prawym przyciskiem | koło po dotknięciu | koło po dotknięciu | koło albo zwarta siatka przy krawędzi | musi działać |
 | Focus | przycisk i F | przycisk, domyślnie włączony | przycisk, domyślnie włączony | przycisk widoczny (dziś go brak) | paski zostają |

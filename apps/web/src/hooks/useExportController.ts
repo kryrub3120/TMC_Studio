@@ -24,6 +24,7 @@ import {
   exportJPG as exportJPGUtil,
   boardCanvas,
   markedBoard,
+  markedCanvas,
 } from '../utils/exportUtils';
 import { usePlaybackStore } from '../store/usePlaybackStore';
 import { buildGifTimeline } from '../utils/gifTimeline';
@@ -272,10 +273,11 @@ export function useExportController(params: UseExportControllerParams): ExportCo
 
     try {
       const stage = stageRef.current;
+      const picture = markedCanvas(stage, board(), EXPORT_PIXEL_RATIO, pitchColor);
       await exportSVGUtil(
-        { toDataURL: () => boardCanvas(stage, board(), EXPORT_PIXEL_RATIO).toDataURL() },
-        canvasWidth,
-        canvasHeight,
+        { toDataURL: () => picture.toDataURL() },
+        picture.width / EXPORT_PIXEL_RATIO,
+        picture.height / EXPORT_PIXEL_RATIO,
         { filename: boardDoc.name || 'tactics' }
       );
       trackExport('svg');
@@ -284,7 +286,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       showToast(t('exportToast.svgFailed'));
       logger.error('SVG export error:', error);
     }
-  }, [stageRef, canvasWidth, canvasHeight, board, boardDoc.name, showToast, t]);
+  }, [stageRef, board, boardDoc.name, showToast, pitchColor, t]);
 
   /**
    * Export current step as JPG — always at full board resolution

@@ -5,6 +5,12 @@ All notable changes to TMC Studio will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## X i „← Nazwa” w prawym górnym rogu (2026-12-26)
+
+- Pokaz, zapis i udostępnianie: „← Tablica” lub „← Pokaz” w rogu ekranu (48 px). Okno otwarte z tablicy wraca do tablicy.
+- Paski, panele i okienka mają ten sam X po prawej; konto ma „← Konto” na podstronach; Focus ma „Focus ×”.
+- Panele „Dodaj” i „Boisko” otwierają się z prawej.
+
 ## [Unreleased]
 
 ### Drzwi do Rondopedii pytają (2026-12-26)
@@ -16,6 +22,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Koło prawego kliknięcia przy napisie (2026-12-26)
 - „Kolor” w kole otwiera wygląd napisu (kolor, tło, wielkość), więc zmianę od razu widać.
 - Pasek formatowania nie zasłania już koła.
+
+### Konspekt: cały konspekt, panele, telefon i skróty (2026-12-26)
+- „Dodaj ćwiczenie” i „Więcej” to panel na całą wysokość obok boiska; ćwiczenia można szukać po nazwie, celu i numerze oraz zawęzić kategorią i folderem.
+- „Cały konspekt” (`Shift+F`) pokazuje listę w miejscu boiska i zastępuje osobną stronę. Na telefonie konspekt jest na cały ekran, na iPadzie w pionie panel jest pod boiskiem.
+- Wybór zajętego dnia pyta „Otwórz tamten / Zostaw”, po przeniesieniu konspektu jest „Cofnij”.
+- Nazwa konspektu nie zawiera już daty, także z własnego szablonu; data pokazuje się obok i w nazwie pliku.
+- Telefon: w menu ☰ pozycja „Dodaj do konspektu” dodaje otwartą tablicę.
+- Skróty konspektu na liście skrótów, w palecie `⌘K` i w dymkach; na ćwiczeniu strzałki, `Option`+strzałki, `−`/`+`, `Delete`.
+
+### TMC Studio: większy znak pod boiskiem na obrazkach
+- PNG, JPG, GIF i SVG z tablicy mają tło w kolorze boiska aż do brzegu, a znak TMC Studio z adresem stoi pod liniami (pion: po lewej, poziom: po prawej). SVG wcześniej nie miał znaku.
+- Znak na obrazkach, filmie i GIF-ie jest większy (postać 5,2%, adres 3,1% krótszego boku), w pełnym kryciu i czytelny na białym boisku.
 
 ### Telefon w pionie: górny pasek i menu (2026-12-26)
 - Na telefonie u góry jest jeden rząd: menu, nazwa ze stanem zapisu, „Zapisz” i „Udostępnij”. Reszta (Biblioteka, Nowa animacja, Konspekt, Drukuj, Skład, Formacje, Focus, Pomoc, Konto) jest w menu.
