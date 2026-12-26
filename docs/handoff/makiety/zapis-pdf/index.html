@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><title>Zapis obrazu i PDF</title>
-<meta name="claude:search" content="Klikalna makieta edytora TMC Studio na jednej stronie do przewijania: przycisk Save image / PDF na górnym pasku, okno zapisu z PDF-em dla jednego kroku i miejsce linku w Udostępnij. Ekrany laptopa, iPada i telefonu na ciemnym tle.">
+<meta name="claude:search" content="Klikalna makieta edytora TMC Studio na jednej stronie do przewijania: przycisk Save image / PDF na górnym pasku, okno zapisu z PDF-em dla jednego kroku miejsce linku w Udostępnij i lista udostępnionych linków w panelu konta. Ekrany laptopa, iPada i telefonu na ciemnym tle.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700;800&display=swap">
 <style>
@@ -39,13 +39,22 @@ table{border-collapse:collapse;width:100%;margin-top:28px;font-size:17px}th,td{t
 .link{display:grid;grid-template-columns:22px 1fr;gap:10px 12px;padding:14px;border-radius:14px;background:#1b2942}.link>:nth-child(n+3){grid-column:1/-1}.link b{font-size:16px}.link p{margin:2px 0 0;color:#cbd6ea;font-size:14px}.copy{min-height:48px;border-radius:12px;background:#f8fafc;color:#0b1425;font-weight:800;font-size:16px}.link output{padding:10px 12px;border-radius:10px;background:#0b1425}.no{border:1.5px solid #ffd60a}.no svg{color:#ffd60a}
 h4{margin:4px 0 -6px;font-size:16px}.area{min-height:60px;padding:10px 12px;border:1px solid #42557a;border-radius:12px;background:#0b1425}.switch{display:flex;align-items:center;justify-content:space-between;min-height:44px;flex:none;font-weight:600}.switch i{width:46px;height:28px;padding:3px;border-radius:99px;background:#42557a}.switch i::after{content:'';display:block;width:22px;height:22px;border-radius:99px;background:#fff}[aria-checked=true] i{background:#17b890}[aria-checked=true] i::after{margin-left:18px}
 .paper{background:#fff;color:#0b1425;display:flex;flex-direction:column;justify-content:space-between;border-radius:3px;line-height:1.2}.paper>div{display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap}.cap{font:400 1.350em Anton,sans-serif}.papers{display:flex;flex-wrap:wrap;gap:16px}
+.acc{position:absolute;z-index:3;right:12px;top:64px;bottom:12px;width:400px;display:flex;flex-direction:column;background:#101a2e;border:1px solid #42557a;border-radius:18px;overflow:hidden}.acc .head{border-bottom:1px solid #2a3a58;padding-right:8px}.acc .body{gap:10px;padding:14px}.acc .back{flex:none}.x{display:grid;place-items:center;width:48px;height:48px;border-radius:99px;border:1.5px solid #7f93b8;background:#2a3d60}
+.me{display:flex;align-items:center;gap:12px;font-size:16px}.me .av{display:grid;place-items:center;width:48px;height:48px;border-radius:99px;font-weight:700}.row{display:flex;align-items:center;gap:12px;flex:none;min-height:60px;padding:8px 16px;border-radius:16px;background:#1b2942;text-align:left}.row span{flex:1}.row small{display:block;color:#b8c4da;font-size:13px}.row i{min-width:28px;padding:3px 8px;border-radius:99px;background:#75efd0;color:#092d28;font-weight:800;font-style:normal;text-align:center}.row em{font-style:normal;font-size:20px;color:#b8c4da}
+.note{margin:0;color:#d5deee;font-size:14px}.count{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}.count i{flex:0 0 100%;height:6px;border-radius:9px;background:#2a3d60;overflow:hidden}.count u{display:block;height:100%;background:#75efd0}.full{padding:12px 14px;border:1.5px solid #ffd60a;border-radius:14px}.full p{margin:2px 0 10px;font-size:14px;color:#d5deee}.full button{min-height:44px;padding:0 18px;border-radius:12px;background:#75efd0;color:#092d28;font-weight:800}
+article{display:grid;grid-template-columns:104px 1fr;gap:10px 12px;flex:none;padding:12px;border-radius:16px;background:#1b2942}.th{border-radius:8px;overflow:hidden;height:58px}article b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}article small{display:block;color:#b8c4da;font-size:13px;line-height:1.35}article p{grid-column:1/-1;display:flex;gap:6px;margin:0}article p button{flex:1 1 auto;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid #42557a;font-weight:700;font-size:14px}article .cp{background:#f8fafc;border-color:#f8fafc;color:#0b1425}article .bad{color:#fda4a4}
+.empty{margin:auto;display:grid;justify-items:center;gap:8px;padding:0 24px;text-align:center}.empty svg{width:44px;height:44px;color:#75efd0}.empty b{font-size:19px}.empty p{margin:0 0 10px;color:#d5deee}.empty .main{padding:0 22px}
+.shade{position:absolute;z-index:6;inset:0;display:grid;place-items:center;background:#050a14c9}.card{width:min(420px,calc(100% - 32px));padding:22px;border-radius:20px;background:#101a2e;border:1px solid #42557a}.card h3{margin:0;font-size:20px}.card p{margin:8px 0 18px;color:#d5deee}.card div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card button{min-height:48px;border-radius:12px;background:#1b2942;font-weight:700}.card .kill{background:#dc2626}
+.two2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;margin:-6px 0 -10px}.plainT{padding:13px 20px}
 .toast{position:absolute;z-index:5;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:6px 8px 6px 18px;border-radius:99px;background:#f8fafc;color:#0b1425;font-weight:700;white-space:nowrap}.toast button{min-height:44px;padding:0 16px;border-radius:99px;background:#0b1425;color:#f8fafc}
 .telTwo{flex-direction:column}.telTwo .stage{flex:none;height:356px;padding-top:58px}.telTwo .panel{width:auto;flex:1;min-height:0;border:0}.telTwo>.back{position:absolute;top:4px;right:6px}.telTwo .head{min-height:44px}.telTwo .body,.telTwo .foot{padding-inline:16px}
 .bars{display:grid;gap:22px;width:1888px}.bars>div>p{margin:0 0 6px;font-size:22px;font-weight:700}.bars .scr{position:relative;height:72px;padding:12px;background:#0d1626;border-radius:10px 10px 0 0}.bars .scr.n{padding:0;height:57px;overflow:hidden}.bars .scr>.sw{position:absolute;top:14px;left:50%;transform:translateX(-50%)}.bars [data-bar]{pointer-events:none}
 .ba{display:grid;gap:14px;padding:28px;border-radius:14px;background:#0d1626;margin-top:28px;overflow-x:auto}.ba p{margin:0 0 6px;font-weight:700}
 @media(max-width:700px){th:nth-child(2),td:nth-child(2){display:none}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.tel .acc{inset:57px 0 0;width:auto;border-radius:0;border-width:0}
+#lista .top [data-hot]{box-shadow:none}
 </style></head><body>
-<nav aria-label="Części makiety"><a href="#pasek">Pasek</a><a href="#okno">Okno zapisu</a><a href="#link">Link</a><a href="#menu">Całe menu</a><a href="#male">iPad i telefon</a>
+<nav aria-label="Części makiety"><a href="#pasek">Pasek</a><a href="#okno">Okno zapisu</a><a href="#link">Link</a><a href="#lista">Lista linków</a><a href="#menu">Całe menu</a><a href="#male">iPad i telefon</a>
 <div class="seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Język ekranów"><button data-g="en">English</button><button data-g="pl">Polski</button></div>
 <div class="seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Plan"><button data-g="true">Z planem Pro</button><button data-g="false">Bez Pro</button></div></nav>
 <main>
@@ -58,6 +67,13 @@ h4{margin:4px 0 -6px;font-size:16px}.area{min-height:60px;padding:10px 12px;bord
 <section id="link"><h2>Link stoi na samej górze Udostępnij</h2><p>Dziś jest niżej, pod opisem posta i ustawieniami. Ćwiczenie z biblioteki linku nie ma i to się nie zmienia, ale teraz widać to od razu, razem z powodem. Adres linku na ekranie to przykład.</p>
 <figure><figcaption>Twoja tablica: Kopiuj link</figcaption><div class="fit"><div class="app" data-p='{"screen":"share"}'></div></div></figure>
 <figure><figcaption>Ćwiczenie z biblioteki, np. R-904</figcaption><div class="fit"><div class="app" data-p='{"screen":"share","lib":true}'></div></div></figure></section>
+<section id="lista"><h2>Wszystkie linki w panelu konta</h2><p>Link działa bez terminu, dopóki go nie wyłączysz, i lista mówi to wprost. Wejdziesz tu z konta albo z Udostępnij. Nazwy i daty są przykładowe.</p>
+<figure><figcaption>Komputer. Kliknij „Turn off” albo „Copy link”.</figcaption><div class="fit"><div class="app" data-p='{"home":"edit","screen":"links"}'></div></div></figure>
+<figure><figcaption>Pytanie przed wyłączeniem</figcaption><div class="fit"><div class="app" data-p='{"home":"edit","screen":"links","ask":1}'></div></div></figure>
+<figure><figcaption>iPad, wejście w panelu konta</figcaption><div class="fit"><div class="app" data-p='{"dev":"ipad","home":"edit","screen":"account"}'></div></div></figure>
+<div class="duo"><figure><figcaption>Telefon</figcaption><div class="fit"><div class="app" data-p='{"dev":"tel","screen":"links"}'></div></div></figure>
+<figure><figcaption>Darmowe konto, limit 20</figcaption><div class="fit"><div class="app" data-p='{"dev":"tel","screen":"links","links":"full"}'></div></div></figure>
+<figure><figcaption>Jeszcze bez linków</figcaption><div class="fit"><div class="app" data-p='{"dev":"tel","screen":"links","links":"empty"}'></div></div></figure></div></section>
 <section id="menu"><h2>Gdzie co jest w całym menu</h2><p>Ten sam przycisk stoi w Focusie i w zwykłym widoku. „Export” znika, a wszystko, co w nim było, jest w oknie zapisu.</p>
 <table><thead><tr><th>Co chcesz zrobić</th><th>Dziś</th><th>Po zmianie</th></tr></thead><tbody>
 <tr><td>Obraz jednego kroku</td><td>Aparat w Focusie albo Export</td><td>Save image / PDF</td></tr>
@@ -65,7 +81,8 @@ h4{margin:4px 0 -6px;font-size:16px}.area{min-height:60px;padding:10px 12px;bord
 <tr><td>PDF wszystkich kroków</td><td>Export albo aparat i Whole film</td><td>Save image / PDF, potem PDF i All steps</td></tr>
 <tr><td>Film albo GIF</td><td>Export albo 2.5D i Save film</td><td>Save film, a w Focusie to samo okno zapisu</td></tr>
 <tr><td>JPG i SVG</td><td>Export</td><td>Save image / PDF, ostatni kafelek</td></tr>
-<tr><td>Link do animacji</td><td>Share, w środku kolumny</td><td>Share, na samej górze</td></tr></tbody></table>
+<tr><td>Link do animacji</td><td>Share, w środku kolumny</td><td>Share, na samej górze</td></tr>
+<tr><td>Lista linków i wyłączanie</td><td>Tylko pojedynczo, w Share danej tablicy</td><td>Konto, Shared links</td></tr></tbody></table>
 <figure><figcaption>Laptop, zwykły widok</figcaption><div class="fit"><div class="app" data-p='{"home":"edit"}'></div></div></figure>
 <figure><figcaption>Focus: napis zależy od szerokości okna, ale jest zawsze</figcaption><div class="fit" data-min="0.4"><div class="bars">
 <div style="width:1280px"><p>1280, mały laptop</p><div class="scr"><div data-bar="focus:s"></div><span class="sw"><b>2D</b><b>2.5D</b></span></div></div>
@@ -216,6 +233,11 @@ const TXT = {
   shareT: ['Share the animation', 'Udostępnij animację'], link: ['Link to the animation', 'Link do animacji'], linkP: ['A page with this animation. Anyone with the link can see it.', 'Strona z tą animacją. Widzi ją każdy, kto ma link.'], copy: ['Copy link', 'Kopiuj link'], copied: ['Copied', 'Skopiowano'], off: ['Turn link off', 'Wyłącz link'],
   noLink: ['This drill has no link', 'To ćwiczenie nie ma linku'], noLinkP: ['It comes from the library, and a link would open it to everyone. Boards you draw yourself have a link. You can still send this one as a film.', 'Pochodzi z biblioteki, a link otworzyłby je każdemu. Link mają tablice, które rysujesz od zera. To ćwiczenie możesz wysłać jako film.'],
   post: ['Post with the film', 'Post z filmem'], names: ['Show player names', 'Pokaż nazwiska'], addLink: ['Add the link to the post', 'Dodaj link do posta'], prep: ['Prepare video', 'Zrób film'], textOnly: ['Send the text only', 'Wyślij sam tekst'],
+  acc: ['Account', 'Konto'], accT: ['Account and settings', 'Konto i ustawienia'], accSub: ['Photo, password, plan, board backup', 'Zdjęcie, hasło, plan, kopia planszy'], club: ['Club and staff', 'Klub i sztab'], clubSub: ['Logo, name, staff, coach access', 'Logo, nazwa, sztab, dostęp trenerów'], editor: ['Editor', 'Edytor'], editorSub: ['Arrows, zones, grid, animation', 'Strzałki, strefy, siatka, animacja'], training: ['Training', 'Trening'], trainingSub: ['Starting date, time and place', 'Data, godzina i miejsce na start'], helpSub: ['Questions, contact, report a bug', 'Pytania, kontakt, zgłoś błąd'], coach: ['Sample Coach', 'Przykładowy Trener'],
+  links: ['Shared links', 'Udostępnione linki'], linksSub: ['Copy, open or turn off', 'Skopiuj, otwórz albo wyłącz'], forever: ['A link works until you turn it off. It shows the board as it was when you shared it.', 'Link działa, dopóki go nie wyłączysz. Pokazuje tablicę z chwili udostępnienia.'],
+  active: ['Active links', 'Działające linki'], fullT: ['All 20 links are in use', 'Masz już 20 działających linków'], fullP: ['Turn one off to share another board, or go Pro.', 'Wyłącz któryś, żeby udostępnić kolejną tablicę, albo przejdź na Pro.'], pro: ['See Pro', 'Zobacz Pro'],
+  shared: ['Shared', 'Udostępniono'], updated: ['Updated', 'Zaktualizowano'], openL: ['Open', 'Otwórz'], offS: ['Turn off', 'Wyłącz'], askT: ['Turn this link off?', 'Wyłączyć ten link?'], askP: ['stops opening for everyone who has it. You cannot turn the same link back on, but you can share the board again under a new one.', 'przestanie się otwierać każdemu, kto ma link. Tego samego linku nie włączysz ponownie, ale możesz udostępnić tablicę pod nowym.'], cancel: ['Cancel', 'Anuluj'], offDone: ['Link turned off.', 'Link wyłączony.'],
+  emptyT: ['No shared links yet', 'Nie masz jeszcze linków'], emptyP: ['Share a board and its link will wait for you here.', 'Udostępnij tablicę, a jej link znajdziesz tutaj.'], emptyB: ['Share this board', 'Udostępnij tę tablicę'], manage: ['All your links', 'Wszystkie Twoje linki'],
   move: ['Move', 'Ruch'], squad: ['Squad', 'Skład'], forms: ['Formations', 'Formacje'], undo: ['Undo', 'Cofnij'], text: ['Text', 'Tekst'], caption: ['Caption', 'Podpis'], area: ['Area', 'Strefa'], library: ['Library', 'Biblioteka'], drills: ['Drills', 'Ćwiczenia'], sessions: ['Sessions', 'Konspekty'], add: ['Add', 'Dodaj'],
 };
 const T = (k) => TXT[k][LANG === 'en' ? 0 : 1];
@@ -230,6 +252,10 @@ const DEV = { pc: [1440, 900], ipad: [1180, 820], tel: [390, 844] };
 const FMT = [['image', 'pNone', 'pic'], ['pdf', 'pPro', 'doc'], ['film2d', 'pFree', 'film'], ['film25', 'pPro', 'film'], ['gif', 'pFree', 'film'], ['other', 'pNone', 'pic']];
 const isFilm = (f) => f === 'film2d' || f === 'film25' || f === 'gif';
 const apps = [];
+const LINKS = [
+  [['Triangle on the wing', 'Trójkąt na skrzydle'], ['26 Dec 2026', '26.12.2026'], 1, 'full', true, true], [['High press after a loss', 'Pressing po stracie'], ['22 Dec 2026', '22.12.2026'], 0, 'half', false], [['Corner, near post', 'Rożny na krótki słupek'], ['18 Dec 2026', '18.12.2026'], 2, 'box', true],
+  [['Playing out from the back', 'Wyjście spod pressingu'], ['11 Dec 2026', '11.12.2026'], 0, 'full', true], [['3v2 to goal', '3 na 2 do bramki'], ['3 Dec 2026', '3.12.2026'], 1, 'half', true],
+];
 
 const seg = (key, opts, val) => `<div class="seg" style="grid-template-columns:repeat(${opts.length},1fr)" role="group">${opts.map(([v, n, x]) => `<button data-a="${key}:${v}" aria-pressed="${String(v) === String(val)}">${n}${x ? `<small>${x}</small>` : ''}</button>`).join('')}</div>`;
 const field = (label, body) => `<div class="field"><span>${label}</span>${body}</div>`;
@@ -246,17 +272,17 @@ function focusBar(size, title, hot) {
 const topBar = (size, title) => `<div class="top"><b class="t">T</b><b class="nm">${title}</b><small class="ok">${T('saved')}</small><span class="sw"><b>2D</b><b>2.5D</b></span><span class="sp"></span>
   <button class="g">${IC.find}${size === 'xl' ? T('search') : ''}</button>${size === 's' ? `<button class="g" data-a="screen:save" data-hot>${IC.cam}${T('save')}</button>`
   : `<button class="g" data-a="screen:save" data-hot>${IC.cam}${T(size === 'xl' ? 'full' : 'short')}</button><button class="g" data-a="screen:film">${IC.film}${T(size === 'xl' ? 'film' : 'filmS')}</button>`}
-  <button class="g m" data-a="screen:share">${IC.share}${T('share')}</button><button class="g r">?</button><span class="g r av">KJ</span><button class="g w">Focus</button></div>`;
+  <button class="g m" data-a="screen:share">${IC.share}${T('share')}</button><button class="g r">?</button><button class="g r av" data-a="screen:account">KJ</button><button class="g w">Focus</button></div>`;
 const dock = (tel) => tel
   ? `<div class="telDock"><div><b class="pl">▶</b><b>1</b><b class="on">2</b><b>3</b><span class="sp"></span><b class="mv">− ${T('move')} +</b></div><div>${['undo', 'add', 'text', 'area', 'caption'].map((k) => `<span>${T(k)}</span>`).join('')}</div></div>`
   : `<div class="dock"><div><span>${T('undo')}</span><b class="mint">${T('squad')}</b><span>${T('forms')}</span></div><div><b class="mint">▶</b><b>1</b><b class="on">2</b><b>3</b><b class="mv">− ${T('move')} +</b></div><div>${['text', 'area', 'caption'].map((k) => `<span>${T(k)}</span>`).join('')}</div></div>`;
 
 class App {
   constructor(el) {
-    this.el = el; this.o = JSON.parse(el.dataset.p || '{}');
+    this.el = el; this.o = JSON.parse(el.dataset.p || '{}'); this.list = this.o.links === 'empty' ? [] : this.o.links === 'full' ? Array.from({ length: 20 }, (_, i) => LINKS[i % 5]) : [...LINKS];
     this.s = { screen: 'home', fmt: 'image', scope: 'one', step: 1, look: 'color', ori: 'h', flat: true, kind: 'JPG', names: false, add: true, link: '', job: '', toast: '', ...this.o };
     [this.w, this.h] = DEV[this.o.dev || 'pc'];
-    el.style.width = this.w + 'px'; el.style.height = this.h + 'px';
+    el.classList.add(this.o.dev || 'pc'); el.style.width = this.w + 'px'; el.style.height = this.h + 'px';
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b) this.act(...b.dataset.a.split(':')); });
     this.render();
   }
@@ -264,6 +290,9 @@ class App {
     const s = this.s; if (k !== 'open' && k !== 'copy') { s.toast = ''; if (k !== 'save') s.job = ''; }
     if (k === 'screen') { if (v === 'film') { s.screen = 'save'; s.fmt = 'film2d'; s.scope = 'all'; } else { if (v === 'save') { s.fmt = 'image'; s.scope = 'one'; s.look = 'color'; } s.screen = v; } }
     else if (k === 'fmt') { const was = s.fmt; s.fmt = v; if (v === 'pdf' && s.look === 'color') s.look = 'print'; else if (was === 'pdf' && v !== 'pdf') s.look = 'color'; if (isFilm(v) && !isFilm(was)) s.scope = 'all'; if (!isFilm(v) && s.scope === 'apart') s.scope = 'all'; }
+    else if (k === 'ask') s.ask = v === '' ? null : +v;
+    else if (k === 'kill') { this.list.splice(s.ask, 1); s.ask = null; s.toast = T('offDone'); }
+    else if (k === 'copyL') s.done = +v;
     else if (k === 'step') s.step = +v; else if (k === 'flat') s.flat = v === 'true';
     else if (k === 'names' || k === 'add') s[k] = !s[k];
     else if (k === 'copy') { s.link = 'copied'; } else if (k === 'off') s.link = '';
@@ -305,20 +334,32 @@ class App {
   sharePanel() {
     const s = this.s, sw = (k, n) => `<button class="switch" role="switch" aria-checked="${s[k]}" data-a="${k}:">${n}<i></i></button>`;
     const link = this.o.lib ? `<div class="link no">${IC.lock}<div><b>${T('noLink')}</b><p>${T('noLinkP')}</p></div></div>`
-      : `<div class="link">${IC.link}<div><b>${T('link')}</b><p>${T('linkP')}</p></div>${s.link ? '<output>tmcstudio.app/a/3f9c2a7e</output>' : ''}<button class="copy" data-a="copy:">${s.link ? '✓ ' + T('copied') : T('copy')}</button>${s.link ? `<button class="plain" data-a="off:">${T('off')}</button>` : ''}</div>`;
+      : `<div class="link">${IC.link}<div><b>${T('link')}</b><p>${T('linkP')}</p></div>${s.link ? '<output>tmcstudio.app/a/3f9c2a7e</output>' : ''}<button class="copy" data-a="copy:">${s.link ? '✓ ' + T('copied') : T('copy')}</button><div class="two2">${s.link ? `<button class="plain" data-a="off:">${T('off')}</button>` : ''}<button class="plain" data-a="screen:links">${T('manage')} (${this.list.length})</button></div></div>`;
     return [T('shareT'), `${link}<h4>${T('post')}</h4><div class="area">${this.title()}</div>${field(T('view'), seg('flat', [[true, T('flat')], [false, T('tilted'), PRO ? '' : T('pPro')]], s.flat))}${field(T('inFile'), seg('ori', [['v', T('v')], ['h', T('h')]], s.ori))}${sw('names', T('names'))}${this.o.lib ? '' : sw('add', T('addLink'))}`,
       `<button class="main" data-a="noop">${T('prep')}</button><button class="plain" data-a="noop">${T('textOnly')}</button>`];
+  }
+  accountPanel() {
+    const s = this.s, n = this.list.length, free = !PRO || this.o.links === 'full', L = (a) => a[LANG === 'en' ? 0 : 1];
+    if (s.screen === 'account') {
+      const rows = [['acc', 'accSub'], ['links', 'linksSub'], ['club', 'clubSub'], ['editor', 'editorSub'], ['training', 'trainingSub'], ['help', 'helpSub']];
+      return [T('accT'), `<button class="x" data-a="screen:home" aria-label="X">${I('<path d="M5 5l14 14M19 5 5 19"/>', 22)}</button>`, `<div class="me"><span class="av">KJ</span><b>${T('coach')}</b></div>${rows.map(([k, sub]) => `<button class="row" ${k === 'links' ? 'data-a="screen:links" data-hot' : 'data-a="noop"'}><span><b>${T(k)}</b><small>${T(sub)}</small></span>${k === 'links' && n ? `<i>${n}</i>` : ''}<em>›</em></button>`).join('')}`];
+    }
+    const top = n ? `<p class="note">${T('forever')}</p>${free ? `<div class="count"><span>${T('active')}</span><b>${n} ${T('of')} 20</b><i><u style="width:${n * 5}%"></u></i></div>${n >= 20 ? `<div class="full"><b>${T('fullT')}</b><p>${T('fullP')}</p><button data-a="noop">${T('pro')}</button></div>` : ''}` : `<div class="count"><span>${T('active')}</span><b>${n}</b></div>`}` : '';
+    const list = this.list.map((l, i) => `<article><div class="th">${this.cv('l' + i, 104, 58, { step: l[2], ori: 'h', area: l[3], flat: l[4], look: 'color', bare: true, fit: true })}</div><div><b>${L(l[0])}</b><small>${T(l[5] ? 'updated' : 'shared')} ${L(l[1])}</small><small>${T(l[4] ? 'flat' : 'tilted')}</small></div><p><button class="cp" data-a="copyL:${i}">${s.done === i ? '✓ ' + T('copied') : T('copy')}</button><button data-a="noop">${T('openL')}</button><button class="bad" data-a="ask:${i}">${T('offS')}</button></p></article>`).join('');
+    return [T('links'), `<button class="back" data-a="screen:account">${IC.back}${T('acc')}</button>`, top + (list || `<div class="empty">${IC.link}<b>${T('emptyT')}</b><p>${T('emptyP')}</p><button class="main" data-a="screen:share">${T('emptyB')}</button></div>`)];
   }
   render() {
     const s = this.s, dev = this.o.dev || 'pc', tel = dev === 'tel', { w, h } = this, keep = this.el.querySelector('.body')?.scrollTop; this.paints = [];
     let html;
-    if (s.screen === 'home') {
+    const acc = s.screen === 'account' || s.screen === 'links';
+    if (s.screen === 'home' || acc) {
       const edit = this.o.home === 'edit', size = dev === 'ipad' ? 'ipad' : 'm', rail = edit ? 84 : 0, top = edit ? 57 : 72;
       const bw = w - rail - (tel ? 0 : 200), bh = h - (tel ? 57 + 190 : top + 90);
       html = `${tel ? `<div class="top"><button class="g r">${IC.menu}</button><b class="nm">${this.title()}</b><span class="sp"></span><button class="g" data-a="screen:save" data-hot>${T('save')}</button><button class="g m" data-a="screen:share">${T('share')}</button></div>`
-        : edit ? topBar('m', this.title()) : `<div class="focus ${dev}"><b class="q">?</b>${focusBar(size, this.title())}<span class="sw"><b>2D</b><b>2.5D</b></span><b class="exit">${IC.lockF}${T('exit')}</b></div>`}
+        : edit ? topBar(dev === 'ipad' ? 's' : 'm', this.title()) : `<div class="focus ${dev}"><b class="q">?</b>${focusBar(size, this.title())}<span class="sw"><b>2D</b><b>2.5D</b></span><b class="exit">${IC.lockF}${T('exit')}</b></div>`}
         ${edit ? `<div class="rail">${['library', 'drills', 'sessions', 'add', 'squad', 'forms', 'pitch'].map((k) => `<span>${T(k)}</span>`).join('')}</div>` : ''}
         <div class="grass" style="left:${rail}px;top:${top}px;bottom:${tel ? 180 : 90}px">${this.cv('b', bw, bh, { step: s.step, ori: tel ? 'v' : 'h', area: 'full', flat: true, look: 'color', bare: true, fit: true })}</div>${dock(tel)}`;
+      if (acc) { const [t, corner, body] = this.accountPanel(), a = s.ask != null && this.list[s.ask]; html += `<div class="acc"><div class="head"><h3>${t}</h3>${corner}</div><div class="body">${body}</div></div>${a ? `<div class="shade"><div class="card" role="alertdialog"><h3>${T('askT')}</h3><p>${LANG === 'en' ? `“${a[0][0]}”` : `„${a[0][1]}”`} ${T('askP')}</p><div><button data-a="ask:">${T('cancel')}</button><button class="kill" data-a="kill:">${T('offS')}</button></div></div></div>` : ''}${s.toast ? `<div class="toast plainT" role="status">✓ ${s.toast}</div>` : ''}`; }
     } else {
       const [t, body, foot] = s.screen === 'save' ? this.savePanel() : this.sharePanel(), col = 400;
       html = `<div class="two ${tel ? 'telTwo' : ''}"><div class="stage">${tel ? this.preview(s.fmt === 'pdf' && s.screen === 'save' ? 340 : 390, 290) : this.preview(w - col - 48, h - 60)}</div>
