@@ -154,3 +154,4 @@ export { createCheckoutUrl } from './checkout.js';
 export { parseSquadRoster } from './squadRoster.js';
 export { scrollHorizontalStrip } from './horizontalWheel.js';
 export { StepDuration } from './StepDuration.js';
+export { PhoneTopBar, type PhoneTopBarProps, type PhoneMenuItem } from './PhoneTopBar.js';
