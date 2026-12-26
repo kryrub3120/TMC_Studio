@@ -35,16 +35,25 @@ for (const [width, height, edge] of [[1440, 820, 10], [1180, 820, 10], [820, 118
   });
 }
 
-test('a window opened from the phone board leads back to the board', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('a window opened from the board leads back to the board', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 820 });
   await useCloudUser(page, 'dev-e2e-corner');
   await openBoard(page, 'default');
-  await page.getByRole('button', { name: 'Eksportuj planszę' }).click();
-  await page.getByText('Film (2D i 2,5D)').click();
-  await inCorner(page, 'show-sheet-close', 6);
+  await page.getByTestId('topbar-share').click();
   await expect(page.getByTestId('show-sheet-close')).toHaveText('Tablica');
   await page.getByTestId('show-sheet-close').click();
   await expect(page.getByTestId('show')).toBeHidden();
+});
+
+test('the show on an upright phone: "← Tablica" in the corner, Save and Share at the bottom', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await useCloudUser(page, 'dev-e2e-corner');
+  await openBoard(page, 'default');
+  await page.getByTestId('open-show').click();
+  await inCorner(page, 'show-close', 6);
+  for (const name of ['show-save', 'show-share']) {
+    expect((await page.getByTestId(name).boundingBox())!.y).toBeGreaterThan(700);
+  }
 });
 
 test('"Dodaj" and "Boisko" open on the right, with X at the edge of the screen', async ({ page }) => {
