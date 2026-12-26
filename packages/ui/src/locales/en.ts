@@ -2380,4 +2380,5 @@ export const checkout = {
   pending: 'Checking Premium access…',
   timeout: 'We could not confirm access yet. Refresh the page in a moment.',
   error: 'Unable to open checkout. Please try again.',
+  unavailable: 'Paid plans are not yet available in the United Kingdom.',
 };

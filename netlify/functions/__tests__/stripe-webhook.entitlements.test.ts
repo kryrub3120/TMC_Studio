@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   constructEvent: vi.fn(),
   subscriptionsRetrieve: vi.fn(),
   subscriptionsList: vi.fn(),
+  subscriptionsCancel: vi.fn(),
   customersRetrieve: vi.fn(),
   sendCancellation: vi.fn(async () => true),
   db: {} as Record<string, Row[]>,
@@ -28,7 +29,7 @@ vi.mock('stripe', () => ({
   default: vi.fn(function () {
     return {
       webhooks: { constructEvent: mocks.constructEvent },
-      subscriptions: { retrieve: mocks.subscriptionsRetrieve, list: mocks.subscriptionsList },
+      subscriptions: { retrieve: mocks.subscriptionsRetrieve, list: mocks.subscriptionsList, cancel: mocks.subscriptionsCancel },
       customers: { retrieve: mocks.customersRetrieve },
     };
   }),
@@ -168,6 +169,19 @@ beforeEach(() => {
 });
 
 describe('Pass and library Premium', () => {
+  it('cancels at once when the billing address is in the UK', async () => {
+    customerHas(sub('sub_uk', 'price_test_pass_month', 'canceled'));
+
+    const res = await send('checkout.session.completed', {
+      id: 'cs_uk', customer: 'cus_1', subscription: 'sub_uk', client_reference_id: 'user-1',
+      customer_details: { address: { country: 'GB' } },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(mocks.subscriptionsCancel).toHaveBeenCalledWith('sub_uk');
+    expect(profile().subscription_tier).toBe('free');
+  });
+
   it('Pass gives TMC Pro and a pass entitlement', async () => {
     customerHas(sub('sub_pass', 'price_test_pass_month'));
 
