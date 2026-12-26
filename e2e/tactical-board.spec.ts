@@ -94,19 +94,13 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     await page.keyboard.press('p');
     await page.waitForTimeout(500);
 
-    // Act: click export button
+    // Act: open the save window on this step
     await page.locator('[data-tour="export"]').click();
-    await page.waitForTimeout(500);
+    await expect(page.getByTestId('show-format-image')).toHaveAttribute('aria-pressed', 'true');
 
-    // Assert: export menu is open
-    await expect(page.locator('[data-tour="export-menu"]')).toBeVisible({ timeout: 3000 });
-
-    // Arrange download listener BEFORE clicking the export option
+    // Arrange download listener BEFORE saving
     const downloadPromise = page.waitForEvent('download');
-
-    // Act: click "PNG — Current step" (locale-independent via data-tour + role)
-    const pngButton = page.locator('[data-tour="export-menu"] button').filter({ hasText: 'PNG' }).first();
-    await pngButton.click();
+    await page.getByTestId('show-do-save').click();
 
     // Assert: file download triggered
     const download = await downloadPromise;
@@ -130,9 +124,8 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     await expect(page.locator('[data-tour="timeline"]')).toBeVisible();
 
     await page.locator('[data-tour="export"]').click();
-    const exportMenu = page.locator('[data-tour="export-menu"]');
-    await expect(exportMenu).toBeVisible();
-    await expect(exportMenu.getByRole('button', { name: /SVG/i })).toBeVisible();
+    await page.getByTestId('show-format-jpg').click();
+    await expect(page.getByTestId('show-kind-svg')).toBeVisible();
   });
 
   test('empty drag selects at fit zoom instead of throwing the pitch aside', async ({ page }) => {

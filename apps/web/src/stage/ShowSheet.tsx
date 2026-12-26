@@ -103,12 +103,15 @@ export interface Tile {
   needs: 'none' | 'account' | 'pro';
 }
 
-const PLAN_OF: Record<SaveFormat, 'pro' | 'account' | 'guest'> = { film25: 'pro', film2d: 'account', gif: 'account', image: 'guest', pdf: 'pro' };
+const PLAN_OF: Record<SaveFormat, 'pro' | 'account' | 'guest'> = { film25: 'pro', film2d: 'account', gif: 'account', image: 'guest', pdf: 'pro', jpg: 'guest', svg: 'guest' };
+const isOther = (format: SaveFormat) => format === 'jpg' || format === 'svg';
 
 export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, look, pitch, label, busy, onSave, failed, onShare, onClose, backName }: {
   /** Missing for a single step: there is nothing to choose from. */
   scenes?: {
     scope: SaveScope;
+    /** The chosen file stands still: one step or all, no whole film. */
+    stills: boolean;
     onScope: (scope: SaveScope) => void;
     count: number;
     current: number;
@@ -122,7 +125,7 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, look, pitc
   onChoose: (format: SaveFormat) => void;
   /** Shape of the file, drawn on each tile. */
   shape: 'wide' | 'square' | 'tall';
-  /** Both missing for the PDF, which prints the board. */
+  /** The pitch is missing for the PDF, which prints the board as it lies. */
   look?: { value: FileLook; onChange: (value: FileLook) => void };
   pitch?: { value: Orientation; onChange: (value: Orientation) => void };
   /** Text of the main button. */
@@ -144,30 +147,43 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, look, pitc
           {onShare && <button type="button" className="tmc-share-alt" data-testid="show-then-share" onClick={onShare}>{t('sharePost.button')}</button>}
         </>
       )}>
+      <div className="tmc-show-tiles">
+        {tiles.map(({ format }) => (
+          <button type="button" key={format} data-testid={`show-format-${format}`} aria-pressed={format === chosen || (isOther(format) && isOther(chosen))} disabled={busy}
+            onClick={() => onChoose(isOther(format) && isOther(chosen) ? chosen : format)}>
+            {/* The PDF is a sheet of paper, upright whatever the pitch. */}
+            <i className="tmc-shape" data-shape={format === 'pdf' ? 'tall' : shape} aria-hidden="true" />
+            <span>
+              {t(isOther(format) ? 'showSheet.formats.other' : `showSheet.formats.${format}`)}
+              <small data-pro={PLAN_OF[format] === 'pro' || undefined}>{t(`showSheet.plans.${PLAN_OF[format]}`)}</small>
+            </span>
+          </button>
+        ))}
+      </div>
+      {isOther(chosen) && (
+        <div>
+          <span aria-hidden="true">{t('showSheet.kind')}</span>
+          <div className="tmc-share-seg" role="group" aria-label={t('showSheet.kind')}>
+            {(['jpg', 'svg'] as const).map((option) => (
+              <button type="button" key={option} data-testid={`show-kind-${option}`} aria-pressed={chosen === option} disabled={busy} onClick={() => onChoose(option)}>
+                {option.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {scenes && (
         <div className="tmc-show-scope">
-          <div className="tmc-share-seg" data-count="3" role="group" aria-label={t('showSheet.title')}>
-            {(['film', 'step', 'steps'] as const).map((option) => (
+          <div className="tmc-share-seg" data-count={scenes.stills ? undefined : '3'} role="group" aria-label={t('showSheet.steps')}>
+            {(scenes.stills ? ['step', 'steps'] as const : ['film', 'step', 'steps'] as const).map((option) => (
               <button type="button" key={option} data-testid={`show-scope-${option}`} aria-pressed={scenes.scope === option} disabled={busy} onClick={() => scenes.onScope(option)}>
-                {t(`showSheet.scope.${option}`, { number: scenes.current + 1 })}
+                {t(option === 'steps' && scenes.stills ? 'showSheet.scope.all' : `showSheet.scope.${option}`)}
               </button>
             ))}
           </div>
           {scenes.scope === 'step' && <StepNumbers count={scenes.count} current={scenes.current} onPick={scenes.onPick} testId="sheet-step" disabled={busy} />}
         </div>
       )}
-      <div className="tmc-show-tiles">
-        {tiles.map(({ format }) => (
-          <button type="button" key={format} data-testid={`show-format-${format}`} aria-pressed={format === chosen} disabled={busy} onClick={() => onChoose(format)}>
-            {/* The PDF is a sheet of paper, upright whatever the pitch. */}
-            <i className="tmc-shape" data-shape={format === 'pdf' ? 'tall' : shape} aria-hidden="true" />
-            <span>
-              {t(`showSheet.formats.${format}`)}
-              <small data-pro={PLAN_OF[format] === 'pro' || undefined}>{t(`showSheet.plans.${PLAN_OF[format]}`)}</small>
-            </span>
-          </button>
-        ))}
-      </div>
       {chosen === 'image' && scenes && (
         <div>
           <span aria-hidden="true">{t('sharePost.pictureView')}</span>

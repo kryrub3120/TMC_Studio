@@ -5,7 +5,7 @@
 
 import type { FileLook } from './buildShow';
 
-export type SaveFormat = 'film25' | 'film2d' | 'gif' | 'image' | 'pdf';
+export type SaveFormat = 'film25' | 'film2d' | 'gif' | 'image' | 'pdf' | 'jpg' | 'svg';
 
 /** The whole animation, one step of it, or each step as a file of its own. */
 export type SaveScope = 'film' | 'step' | 'steps';
@@ -42,7 +42,7 @@ export type ShowResume = ShowIntent & { status: ResumeStatus };
 const KEY = 'tmc-show-intent';
 /** A sign-in link or a payment taken up later than this starts afresh. */
 const LIFETIME_MS = 60 * 60 * 1000;
-const FORMATS: readonly string[] = ['film25', 'film2d', 'gif', 'image', 'pdf'];
+const FORMATS: readonly string[] = ['film25', 'film2d', 'gif', 'image', 'pdf', 'jpg', 'svg'];
 
 export function saveShowIntent(intent: Omit<ShowIntent, 'at'>): void {
   try {

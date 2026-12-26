@@ -73,3 +73,20 @@ test('a board opened from a link in a new tab asks too', async ({ page }) => {
   await prompt.getByRole('button', { name: 'Wyjdź' }).click();
   await expect(tab).not.toHaveURL(/\/board/);
 });
+
+test('the door to a content site asks the same question', async ({ page }) => {
+  await page.route('https://rondopedia.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Rondopedia</h1>' }));
+  await page.goto('/board?utm_source=rondopedia.com&lang=pl');
+  await expect(boardViewport(page)).toBeVisible();
+  const door = page.getByTestId('content-site-return');
+  const prompt = page.getByTestId('leave-prompt');
+  await door.click();
+  await expect(prompt.getByRole('heading')).toHaveText('Wrócić do Rondopedii?');
+  await prompt.getByRole('button', { name: 'Zostań w TMC Studio' }).click();
+  await expect(prompt).toBeHidden();
+  await expect(page).toHaveURL(/\/board/);
+
+  await door.click();
+  await prompt.getByRole('button', { name: 'Wyjdź do Rondopedii' }).click();
+  await expect(page).toHaveURL(/^https:\/\/rondopedia\.com\//);
+});

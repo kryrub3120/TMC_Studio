@@ -20,7 +20,7 @@ for (const size of [{ width: 360, height: 640 }, { width: 430, height: 932 }]) {
       expect(box.x + box.width, id).toBeLessThanOrEqual(size.width);
     }
     await page.getByTestId('phone-save').tap();
-    const menu = (await page.locator('[data-tour="export-menu"]').boundingBox())!;
+    const menu = (await page.getByTestId('show-sheet').boundingBox())!;
     expect(menu.x).toBeGreaterThanOrEqual(0);
     expect(menu.x + menu.width).toBeLessThanOrEqual(size.width);
   });
@@ -55,4 +55,13 @@ test('a new animation on an upright phone starts on an upright pitch', async ({ 
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '0');
   await page.getByTestId('motion-add').tap();
   await expect.poll(() => page.evaluate(() => Object.values(localStorage).join().includes('"orientation":"portrait"'))).toBe(true);
+});
+
+test('the pitch tile shows that the printout is on', async ({ page }) => {
+  await open(page, 'phone-print');
+  const tile = page.getByTestId('phone-pitch');
+  await tile.click();
+  await page.getByTestId('phone-print').click();
+  await page.getByTestId('phone-row-close').click();
+  await expect(tile).toHaveAttribute('aria-pressed', 'true');
 });

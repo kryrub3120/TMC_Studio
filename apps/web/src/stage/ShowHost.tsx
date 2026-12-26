@@ -6,13 +6,14 @@ import { useBoardStore } from '../store';
 import { usePlaybackStore } from '../store/usePlaybackStore';
 import { useUIStore } from '../store/useUIStore';
 import { buildShow } from './buildShow';
+import type { PdfChoice } from './AnimationShow';
 
 const AnimationShow = lazy(() => import('./AnimationShow'));
 
 interface ShowHostProps {
   hiddenIds: ReadonlySet<string>;
   onComparePlans: (cycle: 'monthly' | 'yearly') => void;
-  onSavePdf: () => Promise<void> | void;
+  onSavePdf: (choice: PdfChoice) => Promise<void> | void;
 }
 
 export function ShowHost(props: ShowHostProps) {
