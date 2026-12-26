@@ -212,3 +212,6 @@ html.screen-lock body { position: fixed; inset: 0; width: 100%; }
     align-self: center;
   }
 }
+
+/* The wheel of a right click stands where the toolbar of a text does, so the toolbar steps aside. */
+body:has([data-testid=touch-tools]) [data-testid=text-toolbar] { visibility: hidden; }

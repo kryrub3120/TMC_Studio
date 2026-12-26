@@ -28,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Komunikaty są na dole nad paskiem, z ✓, i zostają 4 sekundy. Błąd zostaje, aż zamkniesz go X.
 - Pierwszy element na boisku nie wyrzuca już konfetti.
 
+### Koło prawego kliknięcia przy napisie (2026-12-26)
+- „Kolor” w kole otwiera wygląd napisu (kolor, tło, wielkość), więc zmianę od razu widać.
+- Pasek formatowania nie zasłania już koła.
+
 ### Telefon w pionie: górny pasek i menu (2026-12-26)
 - Na telefonie u góry jest jeden rząd: menu, nazwa ze stanem zapisu, „Zapisz” i „Udostępnij”. Reszta (Biblioteka, Nowa animacja, Konspekt, Drukuj, Skład, Formacje, Focus, Pomoc, Konto) jest w menu.
 - Wstecz, Esc i X zamykają menu oraz otwarty rząd narzędzi.

@@ -1,0 +1,116 @@
+// Jedyne miejsce z danymi projektu: ekrany, uwagi, decyzje. Strona (index.html) rysuje się z tego pliku.
+// stan: 'strona' = na tmcstudio.app, 'robota' = zaakceptowane, wdrażane albo czeka w kolejce, 'propozycja' = czeka na akceptację Krystiana.
+// dzis / cel: pliki z img/ bez .webp. Końcówka -pc, -ipad, -tel mówi, jakie to urządzenie. cel = makieta.
+window.PROJEKT = {
+  stanNa: '26 grudnia 2026, 15:30',
+  repo: 'https://github.com/kryrub3120/TMC_Studio/pull/',
+  grupy: [
+    { id: 'tablica', nazwa: 'Tablica', opis: 'Boisko jest najważniejsze. Lewe menu, górny pasek i dół mają zawsze to samo miejsce.', ekrany: [
+      { id: 'tablica-2d', nazwa: 'Tablica 2D', stan: 'robota', pr: [395], opis: 'Zostaje układ, zmienia się górny pasek. Na komputerze „Eksport” zastąpią dwa przyciski: „Obraz / PDF” i „Film”. Telefon dostaje jeden rząd z menu i boisko od krawędzi do krawędzi.', brak: 'Przyciski zapisu na komputerze nie mają jeszcze PR.', dzis: ['tablica-pc', 'tablica-ipad', 'tablica-tel'], cel: ['c-tablica-pc', 'c-tablica-tel'], makieta: 'NbJ3hGJRMwdhL2ZYR58okZ' },
+      { id: 'telefon-menu', nazwa: 'Menu na telefonie', stan: 'robota', pr: [395], opis: 'Trzy kreski otwierają wszystko, co na komputerze jest z boku i u góry. „Wróć do Rondopedii” ma ikonę drzwi i widzi je tylko ten, kto stamtąd przyszedł.', brak: '„Dodaj do konspektu” dojdzie razem z konspektem na telefonie.', cel: ['c-menu-tel'], makieta: 'ML5En2qKtGupPeSBjkzoyi' },
+      { id: 'kroki', nazwa: 'Kroki animacji', stan: 'strona', pr: [383], opis: '„Ruch +” dodaje krok, „−” usuwa go po pytaniu. Na telefonie kroki mają własny rząd nad narzędziami.', dzis: ['kroki-pc', 'kroki-ipad', 'kroki-tel'] },
+      { id: 'panele', nazwa: 'Dodaj i Boisko', stan: 'robota', pr: [401], opis: 'Panele przechodzą z lewej na prawą stronę, żeby X był tam, gdzie wszędzie. Na telefonie zastępują rząd narzędzi i to już działa.', dzis: ['boisko-pc', 'dodaj-ipad', 'dodaj-tel'], cel: ['c-boisko-pc'], makieta: 'LNyw3yJmF53LGL7G6xX95V' },
+      { id: 'kolo', nazwa: 'Koło pod prawym przyciskiem', stan: 'strona', opis: 'To samo koło na każdym urządzeniu: prawy przycisk na komputerze, dotknięcie na iPadzie i telefonie.', dzis: ['kolo-pc', 'kolo-ipad', 'kolo-tel'] },
+      { id: 'telefon-reszta', nazwa: 'Telefon: koło przy krawędzi i jasny motyw', stan: 'robota', pr: [], opis: 'Koło odsuwa się od brzegu, żeby żadna pozycja nie była ucięta. W jasnym motywie jasne są paski, boisko zostaje zielone.', brak: 'Nie ma jeszcze PR. Wejdzie po górnym pasku telefonu.', cel: ['c-kolo-tel', 'c-jasny-tel'], makieta: 'ML5En2qKtGupPeSBjkzoyi' },
+      { id: 'napisy', nazwa: 'Napisy i ich kolory', stan: 'strona', pr: [387, 396, 405], opis: 'Kolor, tło i wielkość dla wszystkich napisów albo tylko dla jednego. Panel otwiera kolorowa kropka w pasku tekstu.', brak: 'Prawy klik ma też zmieniać styl napisu: poprawka jest w PR 405 i czeka na scalenie.', dzis: ['napisy-pc', 'napisy-ipad', 'napisy-tel'], makieta: 'E6PUHEjtej3Q8YSEQuL4LQ' },
+      { id: 'druk', nazwa: 'Boisko do druku', stan: 'strona', opis: 'Białe boisko i czarne linie, a paski aplikacji zostają bez zmian. Włącza je klawisz W albo panel „Boisko”.', dzis: ['druk-pc', 'druk-ipad', 'druk-tel'] },
+      { id: 'focus', nazwa: 'Focus', stan: 'robota', pr: [401], opis: 'Ten sam edytor bez belek. Aparat dostaje napis „Obraz / PDF”, a wyjście to zawsze pastylka „Focus ×” w prawym górnym rogu.', brak: 'Napis przy aparacie nie ma jeszcze PR. Na makiecie jest jeszcze stare „Exit Focus”, obowiązuje „Focus ×”.', dzis: ['focus-pc', 'focus-ipad'], cel: ['c-focus-pc', 'c-focus-ipad'], makieta: 'NbJ3hGJRMwdhL2ZYR58okZ' },
+      { id: 'sklad', nazwa: 'Skład i formacje', stan: 'robota', pr: [401], opis: 'Pasek pod boiskiem z drużynami, strojem i zawodnikami. Układ zostaje, X przechodzi na górę paska.', dzis: ['sklad-pc', 'sklad-ipad'] }
+    ] },
+    { id: 'trening', nazwa: 'Biblioteka i trening', opis: 'Listy, ćwiczenie i konspekt otwierają się przy boisku, nie na osobnej stronie.', ekrany: [
+      { id: 'biblioteka', nazwa: 'Biblioteka', stan: 'strona', pr: [386], opis: 'Wszystkie projekty pod boiskiem, typ widać na miniaturze. Kliknięcie od razu otwiera projekt.', dzis: ['biblioteka-pc', 'biblioteka-ipad'] },
+      { id: 'konspekty', nazwa: 'Lista konspektów i kalendarz', stan: 'robota', pr: [386, 400], opis: 'Na komputerze i iPadzie działa: dzień z konspektem otwiera go, pusty zakłada nowy. Na telefonie lista ma zająć cały ekran.', dzis: ['konspekty-pc', 'konspekty-ipad'], cel: ['c-lista-tel'], makieta: 'TLyr55NDSshWe1fgdAdb5g' },
+      { id: 'cwiczenie', nazwa: 'Pasek ćwiczenia', stan: 'strona', opis: 'Czas, liczba zawodników, „Dodaj do konspektu” i PDF pod boiskiem.', dzis: ['cwiczenie-pc', 'cwiczenie-ipad'] },
+      { id: 'konspekt', nazwa: 'Konspekt: nazwa i termin', stan: 'robota', pr: [386, 400], opis: 'Nazwa, data, suma minut i stan zapisu są stale na dole. Na telefonie nazwa i termin dostaną cały ekran.', dzis: ['termin-pc', 'konspekt-ipad'], cel: ['c-termin-tel'], makieta: 'TLyr55NDSshWe1fgdAdb5g' },
+      { id: 'dodaj-cwiczenie', nazwa: 'Dodaj ćwiczenie', stan: 'robota', pr: [400], opis: 'Małe okienko zmienia się w panel z prawej. Szuka po nazwie, kategorii i folderze, a boisko zostaje całe widoczne.', dzis: ['dodajcw-pc', 'dodajcw-ipad'], cel: ['c-dodajcw-pc', 'c-dodajcw-ipad', 'c-dodajcw-tel'], makieta: 'TLyr55NDSshWe1fgdAdb5g' },
+      { id: 'wiecej', nazwa: 'Więcej o treningu', stan: 'robota', pr: [400], opis: 'Panel na całą wysokość, bez przewijania na laptopie. iPad w pionie ma go pod boiskiem.', dzis: ['wiecej-pc', 'wiecej-ipad'], cel: ['c-wiecej-pc', 'c-wiecej-ipad', 'c-wiecej-tel'], makieta: 'TLyr55NDSshWe1fgdAdb5g' },
+      { id: 'caly-konspekt', nazwa: 'Cały konspekt', stan: 'robota', pr: [400], opis: 'Lista ćwiczeń staje w miejscu boiska, a dolny pasek i panel zostają na swoich miejscach. Zastępuje dzisiejszą osobną stronę.', cel: ['c-caly-pc', 'c-caly-tel'], makieta: 'TLyr55NDSshWe1fgdAdb5g' }
+    ] },
+    { id: 'pliki', nazwa: 'Pokaz, zapis i udostępnianie', opis: 'Podgląd wygląda jak plik. Kształt pliku idzie za boiskiem, a znak TMC Studio jest na każdym.', ekrany: [
+      { id: 'pokaz', nazwa: 'Pokaz 2,5D', stan: 'robota', pr: [401], opis: 'Pokaz zostaje bez zmian, a zamiast X pojawia się „← Tablica” w prawym górnym rogu. Na telefonie „Zapisz” i „Udostępnij” schodzą na dół.', brak: 'Dolny rząd na telefonie nie jest częścią PR 395.', dzis: ['pokaz-pc', 'pokaz-ipad', 'pokaz-tel'], cel: ['c-25d-tel'], makieta: 'LNyw3yJmF53LGL7G6xX95V' },
+      { id: 'zapis', nazwa: 'Co zapisać?', stan: 'robota', pr: [], opis: 'Najpierw wybierasz plik, potem kroki. Sześć rodzajów jest zawsze w tej samej kolejności, a PDF działa też dla jednego kroku.', brak: 'Zaakceptowane dziś. PR jeszcze nie ma, wchodzi po PR 402.', dzis: ['zapis-pc', 'zapis-ipad', 'zapis-tel'], cel: ['c-zapis-pc', 'c-zapis2-pc', 'c-zapis-tel'], makieta: 'NbJ3hGJRMwdhL2ZYR58okZ' },
+      { id: 'wyglad', nazwa: 'Wygląd pliku', stan: 'robota', pr: [402], opis: 'Kolor, Do druku albo Czarno-białe. Zmienia tylko plik, nigdy tablicę.', cel: ['c-wyglad-pc', 'c-wyglad2-pc'], makieta: 'DqJ4XM8JSrXbKZj8NbH5pW' },
+      { id: 'kadr', nazwa: 'Kształt pliku i znak pod boiskiem', stan: 'robota', pr: [380, 403], opis: 'Film, GIF i obraz mają już kształt boiska. Większy znak i pas pod boiskiem na PNG, JPG, GIF i SVG czekają na scalenie.', cel: ['c-kadr-pc'], makieta: '6kxA4tuXynRHBvjEpVEEkx' },
+      { id: 'udostepnij', nazwa: 'Udostępnij', stan: 'robota', pr: [], opis: '„Kopiuj link” przechodzi na samą górę. Ćwiczenie z Rondopedii pokazuje w tym miejscu, dlaczego linku nie ma.', brak: 'Zaakceptowane dziś, PR jeszcze nie ma.', dzis: ['udostepnij-pc', 'udostepnij-ipad', 'udostepnij-tel'], cel: ['c-share-pc', 'c-share2-pc', 'c-share-tel'], makieta: 'NbJ3hGJRMwdhL2ZYR58okZ' },
+      { id: 'link', nazwa: 'Strona animacji z linku', stan: 'strona', pr: [372, 391], opis: 'To widzi osoba, która dostała link. „Otwórz i zmień” robi jej własną kopię.', dzis: ['link-pc', 'link-ipad', 'link-tel'] },
+      { id: 'linki', nazwa: 'Lista udostępnionych linków', stan: 'robota', pr: [404], opis: 'Nowa podstrona w panelu konta: kopiuj, otwórz albo wyłącz link. Link działa, dopóki go nie wyłączysz.', brak: 'Ekran jest gotowy w PR 404 i czeka na scalenie.', cel: ['c-linki-pc', 'c-linki2-pc', 'c-linki-ipad', 'c-linki-tel'], makieta: 'NbJ3hGJRMwdhL2ZYR58okZ' },
+      { id: 'pdf', nazwa: 'PDF konspektu, ćwiczenia i tablicy', stan: 'strona', pr: [382, 389], opis: 'Prawdziwe pliki z aplikacji: A4, znak z adresem na każdej stronie, tablica po jednym kroku na stronę.', dzis: ['pdf-konspekt', 'pdf-cwiczenie', 'pdf-tablica'], makieta: '6kxA4tuXynRHBvjEpVEEkx' }
+    ] },
+    { id: 'konto', nazwa: 'Konto, okna i komunikaty', opis: 'Okna są nad boiskiem, więc zamyka je X. Podstrona ma w tym samym miejscu strzałkę z nazwą.', ekrany: [
+      { id: 'panel-konta', nazwa: 'Konto i podstrony', stan: 'robota', pr: [401], opis: 'Panel zostaje. Na podstronie znikają dwa przyciski, „‹” z lewej i X z prawej, a zastępuje je „← Konto”.', dzis: ['konto-pc', 'podstrona-ipad', 'konto-tel'], cel: ['c-podstrona-pc'], makieta: 'LNyw3yJmF53LGL7G6xX95V' },
+      { id: 'pomoc', nazwa: 'Pomoc', stan: 'robota', pr: [402], opis: 'Panel pomocy działa. Przycisk „?” będzie dobrze widoczny, także na iPadzie, a na telefonie jest w menu.', dzis: ['pomoc-pc'] },
+      { id: 'cennik', nazwa: 'Cennik, logowanie i limity', stan: 'robota', pr: [401], opis: 'Treść bez zmian. X przechodzi z karty w róg ekranu, jak wszędzie.', dzis: ['cennik-pc', 'cennik-ipad', 'cennik-tel'], cel: ['c-cennik-pc'], makieta: 'LNyw3yJmF53LGL7G6xX95V' },
+      { id: 'komunikaty', nazwa: 'Komunikaty', stan: 'robota', pr: [402], opis: 'Jeden mały komunikat na dole zamiast fajerwerków. Błąd zostaje, aż go zamkniesz.', brak: 'Wersja z przyciskiem, np. „Otwórz”, dojdzie z nowym oknem zapisu.', cel: ['c-komunikat-pc'], makieta: 'DqJ4XM8JSrXbKZj8NbH5pW' }
+    ] },
+    { id: 'pedie', nazwa: 'Rondopedia i Throwinpedia', opis: 'Każda strona ma swój kolor, ale tę samą czcionkę tytułów, ten sam układ i ten sam zielony przycisk do TMC Studio.', ekrany: [
+      { id: 'rondopedia', nazwa: 'Rondopedia', stan: 'strona', opis: 'Strona główna: szukanie, filtry i rondo tygodnia z przyciskiem „Edytuj w TMC Studio”.', dzis: ['rondo-home-pc', 'rondo-home-ipad', 'rondo-home-tel'] },
+      { id: 'throwinpedia', nazwa: 'Throwinpedia', stan: 'strona', opis: 'Ten sam układ w niebieskim. Zamiast ronda tygodnia jest wybór strefy na boisku.', dzis: ['auty-home-pc', 'auty-home-ipad', 'auty-home-tel'] },
+      { id: 'pedia-cwiczenie', nazwa: '1. Ćwiczenie w pedii', stan: 'strona', opis: 'Tu zaczyna się droga do tablicy. Zielony przycisk „Edytuj w TMC Studio” otwiera to ćwiczenie w edytorze.', dzis: ['rondo-cwiczenie-pc', 'auty-cwiczenie-ipad', 'rondo-cwiczenie-tel'] },
+      { id: 'pedia-tablica', nazwa: '2. To samo ćwiczenie na tablicy', stan: 'robota', pr: [395], opis: 'Ćwiczenie jest na boisku, a w lewym górnym rogu stoją drzwi z nazwą strony. Na telefonie są dziś same drzwi bez nazwy, po zmianie powrót będzie w menu.', dzis: ['drzwi-pc', 'drzwi-ipad', 'drzwi-tel'], cel: ['c-menu-tel'] },
+      { id: 'pedia-powrot', nazwa: '3. Powrót do pedii', stan: 'strona', pr: [381], opis: '„Wstecz” na samej tablicy najpierw pyta. „Wyjdź” prowadzi na stronę tego ćwiczenia, nie na stronę główną.', brak: 'Przycisk z drzwiami wychodzi dziś bez pytania. Ma pytać tak samo, PR jeszcze nie ma.', dzis: ['wyjscie-pc', 'wyjscie-ipad', 'wyjscie-tel'] },
+      { id: 'strona-glowna', nazwa: 'Strona główna TMC Studio', stan: 'strona', opis: 'Wejście dla nowych osób, z animacją i przyciskiem do tablicy bez konta.', dzis: ['strona-pc', 'strona-ipad', 'strona-tel'] }
+    ] }
+  ],
+  uwagi: [
+    { nr: 5, tekst: 'Aparat bez napisu, a PDF nie ma dla wybranego kroku animacji.', stan: 'zaakceptowane', gdzie: 'zapis', co: 'Makieta przyjęta 26.12. Czeka na wdrożenie.' },
+    { nr: 7, tekst: 'Wyjście do Rondopedii nie pyta, czy na pewno wyjść.', stan: 'zaakceptowane', gdzie: 'pedia-powrot', co: 'Drzwi mają pytać tak samo jak „wstecz”. Czeka na wdrożenie.' },
+    { nr: 8, tekst: 'Nie widać „Kopiuj link” w Udostępnij.', stan: 'zaakceptowane', gdzie: 'udostepnij', co: 'Link idzie na górę. Czeka na wdrożenie.' },
+    { nr: 9, tekst: 'X jest za mały i nie zawsze w tym samym miejscu.', stan: 'w robocie', gdzie: 'panele', co: 'PR 401.' },
+    { nr: 10, tekst: 'Styl napisu nie zmienia się po prawym przycisku.', stan: 'w robocie', gdzie: 'napisy', co: 'Poprawka w PR 405, wejdzie po zielonych testach.' }
+  ],
+  nastepnyNr: 13,
+  decyzje: [
+    { nr: 1, przyjal: 'koordynator', pytanie: 'Czy przycisk z drzwiami „Rondopedia” ma pytać przed wyjściem?', dlaczego: 'W przyjętym opisie pyta tylko „wstecz”. W testach brak pytania jest zapisany jako błąd.', polecam: 'Tak, to samo pytanie w obu miejscach.' },
+    { nr: 2, przyjal: 'koordynator', pytanie: 'Który zielony jest kolorem przycisków w edytorze?', dlaczego: 'Dziś są dwa obok siebie: „Udostępnij” ma ciemniejszy, a „2D” i pokaz jaśniejszy.', polecam: 'Ciemniejszy #2EE6A6 wszędzie w aplikacji.', kolory: ['#2EE6A6', '#75EFD0'] },
+    { nr: 3, przyjal: 'koordynator', pytanie: 'Czy „Drukuj” zostaje w menu na telefonie?', dlaczego: 'Na komputerze osobnego przycisku nie będzie, bo PDF jest w oknie zapisu. PR 395 ma jeszcze „Drukuj” w menu.', polecam: 'Zostawić do czasu nowego okna zapisu, potem usunąć.' },
+    { nr: 4, przyjal: 'koordynator', pytanie: 'Czy „Do druku” ma mieć własny przycisk na tablicy?', dlaczego: 'Makieta filmu ma go pod boiskiem, nowsza makieta zapisu już nie.', polecam: 'Nie. Wystarczy panel „Boisko”, klawisz W i „Wygląd pliku” przy zapisie.' }
+  ],
+  klikniecia: {
+    stan: 'robota',
+    przyjete: 'Przyjęte przez Krystiana 26 grudnia o 15:27, razem z całą listą. Najpierw uciekające boisko i podwójne dotknięcia, potem Esc, wstecz i reszta.',
+    strona: 'WbV1WybkXD66U1ZvxG2enX',
+    // [zasada, stan]
+    zasady: [
+      ['Jedno kliknięcie albo dotknięcie wybiera. Nic się nie przesuwa ani nie zasłania. Dotknięcie zawodnika otwiera koło.', 'robota'],
+      ['Dwa kliknięcia otwierają do pracy: projekt, numer, treść napisu, podpis kroku.', 'robota'],
+      ['Prawy przycisk i przytrzymanie robią to samo: otwierają koło.', 'robota'],
+      ['Ten sam przycisk drugi raz zamyka to, co otworzył.', 'robota'],
+      ['Esc, X i „wstecz” robią to samo i cofają jeden krok.', 'robota'],
+      ['Pasek edycji wraca, gdy zaczynasz edycję. „Cofnij” i „Ponów” są widoczne przy każdym pasku na dole.', 'robota'],
+      ['Świeżo otwarte okno przez 0,35 s nie reaguje na dotknięcia, żeby drugie stuknięcie nic nie uruchomiło.', 'robota']
+    ],
+    // [miejsce, dziś, ma być, jak bardzo przeszkadza, kto naprawia]
+    miejsca: [
+      ["Laptop, element na boisku", "1 kliknięcie otwiera panel z prawej, boisko maleje i ucieka o 130–210 px. Dwuklik gubi zaznaczenie zamiast otworzyć numer lub napis.", "1 zaznacza, boisko stoi. 2 otwierają numer lub napis.", "Bardzo", "W kolejce"],
+      ["Biblioteka na dole", "Po 2 kliknięciach zostaje i zajmuje miejsce paska edycji.", "1 pokazuje projekt, 2 otwierają i chowają bibliotekę.", "Bardzo", "Wątek o bibliotece"],
+      ["Telefon: „Dodaj”, „Boisko”. iPad: „2,5D”", "Drugie szybkie stuknięcie dodaje piłkę, otwiera „Widok” albo „Udostępnij”. Po PR 395 i 401 „2,5D” otwiera tak okno zapisu, także na telefonie.", "Drugie stuknięcie nic nie robi.", "Bardzo", "W kolejce"],
+      ["Skład, Formacje, Widok, ćwiczenie, konspekt", "Pasek na dole zabiera cały pasek edycji, razem z Cofnij i Ponów.", "Cofnij i Ponów zostają widoczne.", "Średnio", "W kolejce"],
+      ["Pisanie podpisu kroku lub nazwy projektu", "Wstecz pyta, czy wyjść z aplikacji.", "Wstecz kończy pisanie.", "Średnio", "W kolejce"],
+      ["Focus: „Boisko”, „Nazwa i zapis”, „Reżyseria”", "Wstecz pyta o wyjście. Esc nie zamyka dwóch pierwszych.", "Esc i wstecz zamykają menu.", "Średnio", "W kolejce"],
+      ["Menu „···” przy krokach", "Esc go nie zamyka.", "Esc zamyka.", "Średnio", "W kolejce"],
+      ["Chmurki Wzrok, Obrys, Obszar", "Esc ich nie zamyka. Na Wzroku wstecz pyta o wyjście.", "Esc i wstecz zamykają chmurkę, efekt zostaje.", "Średnio", "W kolejce"],
+      ["Focus na laptopie", "1 kliknięcie w zawodnika otwiera koło, a w zwykłym widoku tylko zaznacza. 2 otwierają koło i pole numeru naraz.", "Tak samo jak w zwykłym widoku.", "Średnio", "W kolejce"],
+      ["iPad, zawodnik", "Przy włączonym Wzroku koło wymaga 2 dotknięć, bez Wzroku jednego.", "Zawsze jedno dotknięcie.", "Średnio", "W kolejce"],
+      ["Biblioteka: grafika a ćwiczenie i konspekt", "1 kliknięcie w grafikę zostawia bibliotekę, w ćwiczenie lub konspekt ją zamyka.", "Wszystkie karty tak samo.", "Średnio", "Do dopilnowania w wątku o bibliotece"],
+      ["iPad pionowo, powrót z ćwiczenia", "Wstecz otwiera inny projekt niż ten sprzed ćwiczenia (na koncie testowym).", "Wraca do tego samego projektu.", "Średnio", "W kolejce"],
+      ["Otwarty konspekt, 2 razy „Konspekty” w menu", "Pierwszy raz pokazuje listę, drugi chowa listę razem z paskiem konspektu.", "Drugi raz wraca pasek konspektu.", "Mało", "W kolejce"],
+      ["Aktywny krok", "Na laptopie i iPadzie 1 kliknięcie od razu otwiera pisanie podpisu.", "1 wybiera krok, 2 otwierają podpis. Telefon bez zmian: pokazuje opcje kroku.", "Mało", "W kolejce"],
+      ["„?” na górnym pasku", "Drugi raz nie zamyka. Wstecz prowadzi do Konta, choć panel konta nie był otwarty.", "Drugi raz zamyka, wstecz wraca na tablicę.", "Mało", "W kolejce"],
+      ["„Widok”", "Jego pasek zakrywa przycisk, więc nie da się go wyłączyć tym samym kliknięciem.", "Drugi raz zamyka, jak Skład i Formacje.", "Mało", "W kolejce"],
+      ["Komunikat „Projekt wczytany”", "Zakrywa karty w bibliotece.", "Stoi nad paskiem biblioteki.", "Mało", "W kolejce"],
+      ["Udostępnij i zapis otwarte z tablicy", "Esc i wstecz lądują w pokazie 2,5D.", "Wracają na tablicę.", "Średnio", "PR 401, sprawdzone"],
+      ["Telefon: rzędy „Dodaj”, „Boisko”, opcje kroku", "Esc nie działa, wstecz pyta o wyjście.", "Zamykają rząd.", "Średnio", "PR 395, sprawdzone"],
+      ["Telefon: rząd „Efekty”", "Esc nie działa, wstecz pyta o wyjście. PR 395 tego nie obejmuje.", "Zamykają rząd.", "Średnio", "W kolejce"]
+    ]
+  },
+  sprzecznosci: [
+    ['Osobny przycisk „Drukuj” na komputerze', 'Film i druk, 25.12: jest', 'Zapis i PDF, 26.12: nie ma, PDF jest w oknie zapisu'],
+    ['Zamykanie zapisu, pokazu i Udostępnij', 'Film i druk, 23:48: X', 'Cofanie, 23:56: „← Tablica” albo „← Pokaz”'],
+    ['Kolejność w oknie zapisu', 'Zasady edytora: najpierw zakres, potem plik', 'Zapis i PDF: najpierw plik, potem kroki'],
+    ['Od jakiej szerokości są dwa przyciski zapisu', 'Film i druk: od 1280 px', 'Zapis i PDF: od 1440 px, węziej jeden „Zapisz”'],
+    ['Konspekt na telefonie', 'Zasady edytora: tylko podgląd i PDF', 'Konspekt: pełne układanie na całym ekranie'],
+    ['Najmniejszy napis w pliku', 'Film i druk: 3,2% krótszego boku', 'Napisy: 3,6%, przy małych ok. 3,2%'],
+    ['Wielkość adresu przy znaku', 'Film i druk podaje 3,3%', 'PDF i znak: 3,1%, tak jest w PR 403'],
+    ['Otwieranie stylu napisu', 'Napisy: panel sam po kliknięciu', 'PR 396: kolorowa kropka, bo panel zasłaniał dolny pasek']
+  ]
+};
