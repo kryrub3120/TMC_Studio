@@ -144,22 +144,16 @@ export interface FocusModeExitBarProps {
 
 export function FocusModeExitBar(props: FocusModeExitBarProps) {
   const { focusMode, onExitFocusMode } = props;
-  const { language, t } = useTranslation();
+  const { language } = useTranslation();
   const exit = { pl: 'Wyjdź z trybu skupienia', en: 'Exit focus mode', es: 'Salir del modo de concentración' }[language];
 
   if (!focusMode) return null;
 
   return (
-    <div className="fixed top-0 right-0 z-50 pointer-events-none">
-      <button type="button" aria-label={exit} data-tip={exit} data-testid="touch-exit-focus"
-        onClick={onExitFocusMode}
-        className="pointer-events-auto absolute right-3 top-3 whitespace-nowrap flex h-11 items-center gap-2 rounded-full bg-emerald-300 px-4 text-sm font-bold text-slate-950 shadow-lg">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/>
-        </svg>
-        <span className="[@media(pointer:coarse)]:hidden">{t('boardRail.exit')}</span>
-        <span className="hidden [@media(pointer:coarse)]:inline">Focus<span className="max-sm:hidden">· {{ pl: 'Odblokuj', en: 'Unlock', es: 'Desbloquear' }[language]}</span></span>
-      </button>
-    </div>
+    <button type="button" aria-label={exit} data-tip={exit} data-testid="touch-exit-focus" data-close="" onClick={onExitFocusMode}
+      className="fixed right-[calc(10px+env(safe-area-inset-right))] top-[calc(4px+env(safe-area-inset-top))] z-50 flex h-12 items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-[#7f93b8] bg-[#2a3d60] pl-4 pr-[13px] text-base font-bold text-white max-sm:right-[calc(6px+env(safe-area-inset-right))]">
+      Focus
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
   );
 }

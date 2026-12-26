@@ -91,7 +91,7 @@ export default {
         'fade-in': 'fadeIn 200ms ease',
         'slide-up': 'slideUp 200ms ease',
         'slide-down': 'slideDown 200ms ease',
-        'toast': 'toastSlide 1.2s ease forwards',
+        'toast': 'toastIn 0.18s ease-out',
       },
     },
   },

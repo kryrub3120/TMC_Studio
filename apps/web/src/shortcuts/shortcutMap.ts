@@ -18,7 +18,8 @@ export type ShortcutContext =
   | 'element-equipment'
   | 'steps-playback'
   | 'export'
-  | 'formations';
+  | 'formations'
+  | 'plan';
 
 export interface ShortcutEntry {
   /** Stable identifier (used for i18n key `shortcuts.{id}.label`) */
@@ -132,6 +133,16 @@ export const SHORTCUT_MAP: ShortcutEntry[] = [
   { id: 'zoom-in', key: '+', description: 'Zoom In', category: 'view', context: 'global' },
   { id: 'zoom-out', key: '-', description: 'Zoom Out', category: 'view', context: 'global' },
   { id: 'toggle-shortcuts', key: '?', description: 'Toggle Shortcuts', category: 'view', context: 'global' },
+
+  // ===== SESSION PLAN =====
+  { id: 'plan-toggle', key: 'Shift+T', description: 'Session Plan', category: 'view', context: 'plan' },
+  { id: 'plan-date', key: 'Shift+W', description: 'Plan Name And Date', category: 'view', context: 'plan' },
+  { id: 'plan-add', key: 'Shift+E', description: 'Add Exercise To Plan', category: 'view', context: 'plan' },
+  { id: 'plan-more', key: 'Shift+I', description: 'More About The Training', category: 'view', context: 'plan' },
+  { id: 'plan-full', key: 'Shift+F', description: 'Whole Plan', category: 'view', context: 'plan' },
+  { id: 'plan-order', key: '⌥←/→', description: 'Move Exercise In Plan', category: 'view', context: 'plan' },
+  { id: 'plan-minutes', key: '−/+', description: 'Exercise Minutes In Plan', category: 'view', context: 'plan' },
+  { id: 'plan-remove', key: 'Del', description: 'Remove Exercise From Plan', category: 'view', context: 'plan' },
 
   // ===== STEPS & PLAYBACK =====
   { id: 'prev-step', key: '←', description: 'Previous Step', category: 'steps', context: 'global', featureFlag: 'ANIMATION_ENABLED' },
