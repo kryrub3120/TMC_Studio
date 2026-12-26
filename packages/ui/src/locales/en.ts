@@ -415,11 +415,25 @@ export const en = {
     v011: { title: 'A library for training materials', summary: 'The first major step from a tactics board to a complete environment for preparing training materials.', workflow: 'Introduced separate libraries for graphics, exercises and session plans.', seo: 'Added multilingual, indexable product pages.', oauth: 'Made Google sign-in more reliable with a secure PKCE flow.', pdf: 'Fixed printing and export for the first exercise and session views.', authCallback: 'Removed the stalled screen after returning from Google authorization.' }
   } },
   bugReport: { title: 'Report a bug', description: 'Describe a TMC Studio problem and help us improve the product.', community: 'TMC Studio grows together with the coaching community. Every clear report helps us improve the product faster for everyone.', titleLabel: 'Short problem title', descriptionLabel: 'What happened?', stepsLabel: 'How can we reproduce it?', expectedLabel: 'What should have happened?', emailLabel: 'Reply email (optional)', submit: 'Send report', sending: 'Sending…', sentTitle: 'Thank you for the report', sentBody: 'Your report reached the TMC Studio team. You are helping make the product better.', error: 'The report could not be sent. Try again or email support@tacticsmadeclear.store.' },
+  leavePrompt: {
+    title: 'Leave TMC Studio?',
+    siteTitle: 'Go back to {{site}}?',
+    saved: 'Your project is saved. You will find it in the Library.',
+    saving: 'Saving your last change…',
+    notSaved: 'Your last change has not reached the cloud yet.',
+    stay: 'Stay in TMC Studio',
+    leave: 'Leave',
+    siteLeave: 'Leave for {{site}}',
+  },
   common: {
     mainNavigation: 'Main navigation',
     productPages: 'Product pages',
     backToSite: 'Back to {{site}}',
     close: 'Close',
+    backTo: 'Back: {{name}}',
+    board: 'Board',
+    show: 'Show',
+    account: 'Account',
     untitledBoard: 'New board',
     saving: 'Saving…',
     loading: 'Loading…',
@@ -1461,6 +1475,7 @@ export const en = {
   focusSettings: { fileName: 'File name', file: 'Name and saving', projects: 'My projects', previous: 'Previous step', next: 'Next step', saved: 'Everything is saved.', saving: 'Saving…', unsaved: 'For now the changes are only on this device.', offline: 'No internet. The changes will be saved when it is back.', quarter: 'Turn by 90°', rotate: 'Turn the pitch', more: 'More', pitch: 'Pitch', motion: 'Playback', follow: 'Face the ball', warning: 'Delete step {{number}}? This cannot be undone.', remove: 'Delete step' },
   effects: { areaRect: 'Box', areaCircle: 'Circle', areaLane: 'Lane', areaFree: 'Any shape', areaDim: 'Dim the rest', areaRemove: 'Remove', tapCorners: 'Tap the corners on the pitch', open: 'Effects', area: 'Area', areaHint: 'Lights up a chosen area and dims the rest in this step', text: 'Text', textHint: 'What should it say?', note: 'Note', speech: 'Speech', thought: 'Thought', detail: 'Detail', editText: 'Edit text', tapPlayer: 'Tap a player', tapPlayers: 'Tap the players', cancel: 'Cancel', team: 'Whole team', choosePlayers: 'Choose players', outline: 'Outline {{number}}', removeCaption: 'Remove caption', removeOutline: 'Remove outline', color: 'Outline color' },
   viewSwitch: { label: 'View', tilted: '2.5D', flatHint: 'The board from above, for drawing', tiltedHint: 'The show for the players in 2.5D' },
+  phoneBar: { add: 'Add', effects: 'Effects', pitch: 'Pitch', hint: 'Add a move and drag the players', full: 'Full', half: 'Half', penalty: 'Box', rotate: 'Rotate', print: 'Print', own: 'Home', rivals: 'Rivals', arrow: 'Arrow', zone: 'Zone', equipment: 'Kit', duplicate: 'Copy', time: 'Time', loop: 'Loop', remove: 'Delete', close: 'Close tools', fit: 'Fit', removeTitle: 'Delete move {{number}}?', removeText: 'The players’ positions from this step will be lost. This cannot be undone.', removeConfirm: 'Delete move' },
   motionBar: { options: 'Steps and playback', moveHint: 'drag or Alt+←/→ to move', nameStep: 'Step name and caption', allSteps: 'Vision in all steps', effects: 'Shown in this step', left: 'Left', center: 'Centre', right: 'Right', captionPlace: 'Caption position', captionColor: 'Caption colour', separate: 'Vision apart', separateHint: 'Turn the vision without turning the body', label: 'Animation', add: 'Move', arms: 'Arms', vision: 'Vision', outline: 'Shape', outlineHint: 'Team shape in this move', caption: 'Caption', captionHint: 'What should the players remember?', done: 'Done' },
   zoneTools: {
     label: 'Zone options',

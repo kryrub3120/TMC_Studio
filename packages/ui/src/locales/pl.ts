@@ -417,11 +417,25 @@ export const pl: Dictionary = {
     v011: { title: 'Biblioteka materiałów treningowych', summary: 'Pierwszy duży krok od samej tablicy taktycznej do kompletnego środowiska przygotowania materiałów treningowych.', workflow: 'Uruchomiliśmy osobną bibliotekę grafik, ćwiczeń i konspektów.', seo: 'Dodaliśmy wielojęzyczne, indeksowalne strony produktowe.', oauth: 'Ustabilizowaliśmy logowanie Google przez bezpieczny przepływ PKCE.', pdf: 'Naprawiliśmy druk i eksport pierwszych widoków ćwiczeń oraz konspektów.', authCallback: 'Usunęliśmy zawieszanie ekranu po powrocie z autoryzacji Google.' }
   } },
   bugReport: { title: 'Zgłoś błąd', description: 'Opisz problem w TMC Studio i pomóż nam poprawić produkt.', community: 'TMC Studio rozwija się razem ze społecznością trenerów. Każde konkretne zgłoszenie pomaga nam szybciej poprawiać produkt dla wszystkich.', titleLabel: 'Krótki tytuł problemu', descriptionLabel: 'Co się wydarzyło?', stepsLabel: 'Jak odtworzyć problem?', expectedLabel: 'Jak powinno to działać?', emailLabel: 'E-mail do odpowiedzi (opcjonalnie)', submit: 'Wyślij zgłoszenie', sending: 'Wysyłanie…', sentTitle: 'Dziękujemy za zgłoszenie', sentBody: 'Zgłoszenie dotarło do zespołu TMC Studio. Dzięki Tobie produkt będzie lepszy.', error: 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie lub napisz na support@tacticsmadeclear.store.' },
+  leavePrompt: {
+    title: 'Wyjść z TMC Studio?',
+    siteTitle: 'Wrócić do {{site}}?',
+    saved: 'Projekt jest zapisany. Znajdziesz go w Bibliotece.',
+    saving: 'Zapisuję ostatnią zmianę…',
+    notSaved: 'Ostatnia zmiana nie zapisała się jeszcze w chmurze.',
+    stay: 'Zostań w TMC Studio',
+    leave: 'Wyjdź',
+    siteLeave: 'Wyjdź do {{site}}',
+  },
   common: {
     mainNavigation: 'Główna nawigacja',
     productPages: 'Strony produktu',
     backToSite: 'Powrót na stronę {{site}}',
     close: 'Zamknij',
+    backTo: 'Wróć: {{name}}',
+    board: 'Tablica',
+    show: 'Pokaz',
+    account: 'Konto',
     untitledBoard: 'Nowa tablica',
     saving: 'Zapisywanie…',
     loading: 'Wczytywanie…',
@@ -1267,6 +1281,7 @@ export const pl: Dictionary = {
   focusSettings: { fileName: 'Nazwa pliku', file: 'Nazwa i zapis', projects: 'Moje projekty', previous: 'Poprzedni krok', next: 'Następny krok', saved: 'Wszystko jest zapisane.', saving: 'Zapisuję…', unsaved: 'Zmiany są na razie tylko na tym urządzeniu.', offline: 'Nie ma internetu. Zmiany zapiszą się, gdy wróci.', quarter: 'Obróć o 90°', rotate: 'Obróć boisko', more: 'Więcej', pitch: 'Boisko', motion: 'Reżyseria', follow: 'Śledzenie piłki', warning: 'Usunąć krok {{number}}? Tej czynności nie można cofnąć.', remove: 'Usuń krok' },
   effects: { areaRect: 'Prostokąt', areaCircle: 'Koło', areaLane: 'Korytarz', areaFree: 'Dowolny', areaDim: 'Przyciemnij resztę', areaRemove: 'Usuń', tapCorners: 'Klikaj rogi na boisku', open: 'Efekty', area: 'Obszar', areaHint: 'Rozjaśnia wybrany obszar, a resztę przyciemnia w tym kroku', text: 'Tekst', textHint: 'Co ma być napisane?', note: 'Napis', speech: 'Dymek', thought: 'Myśl', detail: 'Detal', editText: 'Zmień tekst', tapPlayer: 'Dotknij zawodnika', tapPlayers: 'Dotykaj zawodników', cancel: 'Anuluj', team: 'Cała drużyna', choosePlayers: 'Wybierz zawodników', outline: 'Obrys {{number}}', removeCaption: 'Usuń podpis', removeOutline: 'Usuń obrys', color: 'Kolor obrysu' },
   viewSwitch: { label: 'Widok', tilted: '2,5D', flatHint: 'Tablica z góry, do rysowania', tiltedHint: 'Pokaz dla zawodników w 2,5D' },
+  phoneBar: { add: 'Dodaj', effects: 'Efekty', pitch: 'Boisko', hint: 'Dodaj ruch i przesuń zawodników', full: 'Całe', half: 'Połowa', penalty: 'Karne', rotate: 'Obróć', print: 'Druk', own: 'Swoi', rivals: 'Rywale', arrow: 'Strzałka', zone: 'Strefa', equipment: 'Sprzęt', duplicate: 'Powiel', time: 'Czas', loop: 'Pętla', remove: 'Usuń', close: 'Zamknij narzędzia', fit: 'Dopasuj', removeTitle: 'Usunąć ruch {{number}}?', removeText: 'Ustawienie zawodników z tego kroku zniknie. Tego nie da się cofnąć.', removeConfirm: 'Usuń ruch' },
   motionBar: { options: 'Kroki i odtwarzanie', moveHint: 'przeciągnij lub Alt+←/→, aby przestawić', nameStep: 'Nazwa i podpis kroku', allSteps: 'Wzrok we wszystkich krokach', effects: 'Co widać w tym kroku', left: 'Do lewej', center: 'Na środku', right: 'Do prawej', captionPlace: 'Miejsce podpisu', captionColor: 'Kolor podpisu', separate: 'Wzrok osobno', separateHint: 'Obracaj wzrok bez obracania ciała', label: 'Animacja', add: 'Ruch', arms: 'Ręce', vision: 'Wzrok', outline: 'Obrys', outlineHint: 'Obrys drużyny w tym ruchu', caption: 'Podpis', captionHint: 'Co mają zapamiętać zawodnicy?', done: 'Gotowe' },
   zoneTools: {
     label: 'Ustawienia strefy',

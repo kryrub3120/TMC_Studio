@@ -70,6 +70,8 @@ test('back from board restores landing without console errors', async ({ page })
   });
   await openFrom(page, '/');
   await page.goBack();
+  // The coach has already clicked on the board, so it asks before leaving.
+  await page.getByTestId('leave-prompt').getByRole('button', { name: 'Leave', exact: true }).click();
   await expect(page).toHaveURL('/');
   await expect(page.locator('h1').first()).toBeVisible();
   expect(errors).toEqual([]);
