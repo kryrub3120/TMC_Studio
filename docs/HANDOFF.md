@@ -42,58 +42,34 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 ## 3. Kto koordynuje
 
 **Claude na koncie A** — od 26.12.2026, 15:33 czasu polskiego (na koncie B, projekt „INTEGRATOR TMC 2”, skończył się limit).
-_26.12.2026, wydanie 0.23.0 + „Unreleased”. Bieżący stan scaleń i testów sprawdzaj w GitHubie; §4 jest starszy niż ta część._
 
-Stan przy przekazaniu:
+## 4. Stan po 26.12.2026 (wieczór)
 
-- **Scalone 26.12:** #394, #395, #396, #398, #399.
-- **Zgoda Krystiana na scalenie po zielonych testach (26.12, 14:46):** #400, #401, #402, #403, #405 i przyszły PR „Save image / PDF”.
-  Scalaj po kolei.
-- **Bez zapisanej zgody, czekają na „scal”:** #404, #406, #407, #408. #397 (UK) osobno.
-- **Projekt całej aplikacji:** [`docs/projekt/`](projekt/README.md) (#406), stan każdego ekranu i uwagi Krystiana.
-- **Zasady kliknięć przyjęte** (26.12, 15:27, „Tak, wszystko po kolei”): [opis](projekt/opisy/klikniecia.md). Najpierw uciekające
-  boisko na laptopie i podwójne dotknięcia, potem Esc, wstecz i reszta, w małych PR-ach.
-- **Przyjęte, a PR nie widać:** okno „Save image / PDF” z linkiem na górze Udostępnij
-  (`docs/handoff/makiety/zapis-pdf/`), pytanie przed wyjściem przy drzwiach do Rondopedii, jeden zielony w edytorze.
+- **Na main i na produkcji:** #400–#408, #410 (z migracją), #411, #412, #397. Wcześniej #378–#399.
+- **Wydanie 0.24.0:** #415 (wersja, lista zmian, „Co nowego”).
+- **Otwarte:** #414 (Social Media; bez zgody na scalenie i migrację). Dependabot po starcie. #121–#124 nie scalać.
+- **Teraz:** Krystian testuje produkcję (Mac i telefon). Uwagi zbiera koordynator.
+- **Niesprawdzone:** prawdziwy Safari, iPad i iPhone; nagłówek kraju Netlify dla blokady UK; przekazanie klubu w przeglądarce.
 
-## 4. Zakres bieżącej tury i dalsze prace
+### Lista do testów na tmcstudio.app (0.24.0)
 
-Kolejność tej tury to #381 → #383 → #391 → #388 → #387 → #386 → #385 → #389, potem dokumentacja #390.
-Przed zamknięciem tury potwierdź wdrożenie w Netlify. Dalsze etapy z ostatniej kolumny są poza tą turą.
+Mac:
+1. `/changelog` pokazuje 0.24.0.
+2. Klik w zawodnika (także w Focusie): boisko stoi. Esc i „wstecz” zamykają po jednej rzeczy.
+3. „Zapisz obraz / PDF”: PDF jednego kroku, JPG; „Zapisz film”. W widoku do druku tło pliku jest białe.
+4. Udostępnij: link na górze, otwórz w oknie prywatnym. Konto → Udostępnione linki: wyłącz i sprawdź, że nie działa.
+5. Konspekt: dodaj ćwiczenie, `Shift+F`, przenieś na zajęty dzień.
+6. Biblioteka: jeden klik pokazuje, dwa otwierają.
+7. Napis: prawy klik → „Kolor”; zmień dla wszystkich i dla jednego.
+8. Z `/board?utm_source=rondopedia.com&lang=pl`: drzwi pytają przed wyjściem.
 
-| Temat | PR, gałąź | Zrobione | Następny krok i reszta |
-| --- | --- | --- | --- |
-| Cofanie ([makieta](handoff/makiety/cofanie/makieta.pdf)) | #381 `claude/project-thread-np7iab` | rejestr warstw, pytanie o wyjście, drzwi przy powrocie, `CloseButton` | na main, ostatni etap po innych tematach: wszystkie okna i paski, Esc, „← nazwa” i X w prawym górnym rogu, „Wróć do Rondopedii” w menu telefonu |
-| Link do animacji | #372 na `main` (z migracją); poprawka #391 `claude/project-thread-jj45kf` | strona `/a/:id` i link z panelu udostępniania; #391 naprawia 404 i podgląd linku | lista „Udostępnione” w panelu konta i szkic zapisów do regulaminu (nie publikować bez zgody) |
-| Regulamin i FAQ | #388 `claude/project-thread-j7kc6s` | teksty gotowe | prawnik przegląda po publikacji |
-| Telefon w pionie ([makieta](handoff/makiety/telefon/makieta.pdf)) | #383 `claude/project-thread-f2iq6z` | porcja 1 z 3: dolny pasek, „Ruch −” z pytaniem | na main, porcja 2 górny pasek; porcja 3 koło przy krawędzi i jasny motyw |
-| Napisy, opcja B ([makieta](handoff/makiety/napisy/makieta.pdf)) | #387 `claude/project-thread-uc3wqh` | część 1 z 2: ciemne napisy, dwie czcionki, większe litery | część 2 personalizacja (kolor, tło, wielkość, „Wszystkie / Tylko ten”, styl na koncie) |
-| Konspekt i lewe menu ([makieta](handoff/makiety/konspekt/makieta.pdf)) | #386 `claude/project-thread-vyqf0b` | porcje 1 i 2 z 5, listy, kalendarz i dolny pasek (nazwa, termin, status zapisu) | porcja 3 według makiety |
-| Film według boiska ([makieta](handoff/makiety/film/makieta.pdf)) | #380 na `main`; #385 `claude/project-thread-j8cj0e` | część 1 z 4: kadr; #385: „Co zapisać?” w kolumnie, boisko w pliku | „Wygląd pliku” (Kolor / Do druku / Czarno-białe) i przyciski w 2D; „Drukuj” i komunikaty |
-| PDF i znak TMC ([makieta](handoff/makiety/pdf-znak/makieta.pdf)) | #382 na `main`; #389 `claude/project-thread-hxv36j` | część 1 z 3: znak w PDF, tablica A4; #389: układ konspektu, PDF ćwiczenia, „Drukuj” = ten sam PDF | znak pod boiskiem na PNG/JPG/SVG/GIF/MP4 |
-| Blokada zakupów z UK | jeszcze bez PR; łatka w komentarzu pod #388 | kod gotowy, testy jednostkowe, typy, lint i build przeszły; E2E nie | po scaleniu #388: `git apply`, osobny szkic PR, scalenie za zgodą Krystiana |
-
-Makiety to wydruki PDF klikalnych plansz: układ, teksty i stany są na nich, klikanie nie działa.
-**Inne otwarte:** Dependabot #115, #117, #309, #311–#313 po starcie. #121–#124 nie scalać.
-
-### „Scalono, zweryfikuj to” (tmcstudio.app, Mac i telefon)
-
-Krystian testuje turami i chce jedną listę. Podglądów nie używa. Wyślij jedną listę po wdrożeniu całej kolejki na produkcję.
-
-Zakres weryfikacji
-1. #378: `V` włącza Wzrok; skróty z Option; nowe napisy i chmurki nie nachodzą; Esc zamyka menu „Eksport”.
-2. #380: film, GIF i obraz mają kształt widocznego boiska; podpis i znak pod boiskiem (Mac i telefon).
-3. #382: „Zapisz PDF” daje A4, jeden krok na stronę, ze znakiem i linkiem na każdej stronie.
-4. #372: Udostępnij → „Link do animacji”; otwórz link w oknie prywatnym i na telefonie; nazwy zawodników ukryte,
-   dopóki ich nie włączysz; wyłącz link i sprawdź, że przestał działać (podgląd i adres po #391).
-5. #381: otwórz https://tmcstudio.app/board?utm_source=rondopedia.com&lang=pl, kliknij w trawę, cofnij: pytanie
-   „Wrócić do Rondopedii?”; „Zostań”, cofnij dwa razy: wychodzisz. Jako gość: „Zaloguj się”, cofnij: znika tylko okno.
-6. #383 (telefon w pionie): dwa rzędy pod boiskiem; „Ruch +” dodaje krok; „−” pyta „Usunąć ruch?”; Udostępnij u góry.
-
-7. #387 i #385. Porównaj kolory tekstów w 2,5D, w trybie do druku i w eksporcie. Obrót w pliku nie obraca tablicy.
-8. #386. Dodaj ćwiczenie, zmień nazwę i termin konspektu, sprawdź zapis oraz wyszukiwanie w kalendarzu.
-9. #389. Porównaj pobrany PDF z wydrukiem na Macu. Na telefonie „Drukuj” zapisuje plik.
-10. #388. Sprawdź spójność informacji o KSeF w FAQ i regulaminie.
+Telefon (pionowo):
+1. Góra: menu, nazwa, „Zapisz”, „Udostępnij”. „Wstecz” zamyka menu.
+2. Dół w dwóch rzędach: „Ruch +”, a „−” pyta przed usunięciem.
+3. Szybkie podwójne „Dodaj” nie wstawia samo piłki.
+4. Przeciągany zawodnik ma pierścień i numer nad palcem.
+5. Menu → „Dodaj do konspektu”; konspekt na cały ekran.
+6. Otwórz link do animacji. Zapisz obraz: znak TMC pod boiskiem.
 
 ## 5. Decyzje Krystiana
 
@@ -124,7 +100,6 @@ Zakres weryfikacji
 
 ## 7. Znane braki i tematy na później
 
-- **Błąd:** przekazanie klubu innemu opiekunowi kończy się błędem bazy.
 - Z kontroli żywej strony (25.12): górny pasek na telefonie (ma wejść w porcji 2 telefonu); w konsoli gościa
   „Failed to sync preferences to cloud: Not authenticated”. Niesprawdzone: konta Free i Pro (chmura, zapis MP4/GIF,
   2,5D, herb w PDF), płatność, post na X, prawdziwy Safari i iPad.
@@ -133,7 +108,6 @@ Zakres weryfikacji
 - Po sześciu tematach: gotowa animacja na start i krótkie wprowadzenie; jeden styl pozostałych okien; osobny czas
   każdego kroku; numer, nazwisko i kolor na górze właściwości zawodnika; wspólna biblioteka Team (po starcie);
   sprawdzić „Eksportuj SVG” i „Priorytetowe wsparcie” z cennika.
-- O numerze następnej wersji nikt jeszcze nie decydował.
 
 ## 8. Uwagi z testów
 
