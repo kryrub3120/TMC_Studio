@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from '@tmc/ui';
 import { readContentSiteReturn } from '../lib/contentSiteReturn';
+import { askOnExitClick } from '../lib/askOnExitClick';
 
 /**
  * A door and "Rondopedia" / "Throwinpedia" for coaches who opened TMC Studio from a content site.
@@ -16,6 +17,7 @@ export function ContentSiteReturnLink({ showName = false }: { showName?: boolean
   return (
     <a
       href={target.href}
+      onClick={askOnExitClick}
       aria-label={label}
       title={label}
       data-testid="content-site-return"

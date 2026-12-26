@@ -12,7 +12,8 @@ import { ExportMenu, type ExportFormat, type PlanType } from './TopBar.js';
 export interface PhoneMenuItem {
   id: string;
   label: string;
-  onClick?: () => void;
+  /** With `href`, gets the click and may keep the editor open by preventing it. */
+  onClick?: (event: React.MouseEvent) => void;
   /** A link out of the editor, in place of an action. */
   href?: string;
   /** Marked for those without Pro. */
@@ -93,10 +94,11 @@ export const PhoneTopBar: React.FC<PhoneTopBarProps> = ({ projectName, saveState
           <nav data-testid="phone-menu-panel" aria-label={t('phoneBar.menu')}
             className="absolute left-0 top-full z-50 max-h-[calc(100dvh-4rem)] w-[min(320px,100%)] overflow-y-auto overscroll-contain border-r border-b border-border bg-surface p-2 shadow-xl">
             {menu.map((item) => item.href ? (
-              <a key={item.id} href={item.href} data-testid={`phone-menu-${item.id}`} className={ITEM}>{item.label}</a>
+              <a key={item.id} href={item.href} data-testid={`phone-menu-${item.id}`} className={ITEM}
+                onClick={(event) => { item.onClick?.(event); if (event.defaultPrevented) setOpen(false); }}>{item.label}</a>
             ) : (
               <button key={item.id} type="button" data-testid={`phone-menu-${item.id}`} className={ITEM}
-                onClick={() => { setOpen(false); item.onClick?.(); }}>
+                onClick={(event) => { setOpen(false); item.onClick?.(event); }}>
                 {item.label}
                 {item.pro && <span data-testid="phone-menu-pro" className="rounded-full bg-accent px-1.5 text-[11px] font-bold leading-4 text-[#062016]">Pro</span>}
               </button>
