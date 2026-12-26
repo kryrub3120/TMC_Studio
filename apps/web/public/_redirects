@@ -8,4 +8,7 @@
 /download             /board      301
 # The page of a shared animation, with the tags for the link preview.
 /a/*                  /.netlify/functions/share-page   200
+# Social posts: the short link of a post and the page a bio leads to.
+/r/*                  /.netlify/functions/social-redirect   200
+/ig                   /.netlify/functions/social-page       200
 /*                    /404.html   404
