@@ -2,7 +2,7 @@ import type { Lang } from "./types";
 
 export interface OverviewCopy {
   navLabel: string;
-  sections: { dashboard: string; users: string; payments: string; drills: string; team: string; services: string; clubs: string; newsletter: string };
+  sections: { dashboard: string; users: string; payments: string; drills: string; team: string; services: string; clubs: string; newsletter: string; social: string };
   loading: string;
   failed: string;
   retry: string;
@@ -67,7 +67,7 @@ export interface OverviewCopy {
 export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   pl: {
     navLabel: "Działy panelu",
-    sections: { dashboard: "Pulpit", users: "Użytkownicy", payments: "Płatności", drills: "Ćwiczenia", team: "Zespół", services: "Usługi", clubs: "Kluby", newsletter: "Newsletter" },
+    sections: { dashboard: "Pulpit", users: "Użytkownicy", payments: "Płatności", drills: "Ćwiczenia", team: "Zespół", services: "Usługi", clubs: "Kluby", newsletter: "Newsletter", social: "Social Media" },
     loading: "Wczytywanie…",
     failed: "Nie udało się wczytać danych.",
     retry: "Spróbuj ponownie",
@@ -130,7 +130,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   },
   en: {
     navLabel: "Panel sections",
-    sections: { dashboard: "Dashboard", users: "Users", payments: "Payments", drills: "Drills", team: "Team", services: "Services", clubs: "Clubs", newsletter: "Newsletter" },
+    sections: { dashboard: "Dashboard", users: "Users", payments: "Payments", drills: "Drills", team: "Team", services: "Services", clubs: "Clubs", newsletter: "Newsletter", social: "Social Media" },
     loading: "Loading…",
     failed: "Could not load the data.",
     retry: "Try again",
@@ -193,7 +193,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   },
   es: {
     navLabel: "Secciones del panel",
-    sections: { dashboard: "Resumen", users: "Usuarios", payments: "Pagos", drills: "Ejercicios", team: "Equipo", services: "Servicios", clubs: "Clubes", newsletter: "Newsletter" },
+    sections: { dashboard: "Resumen", users: "Usuarios", payments: "Pagos", drills: "Ejercicios", team: "Equipo", services: "Servicios", clubs: "Clubes", newsletter: "Newsletter", social: "Social Media" },
     loading: "Cargando…",
     failed: "No se pudieron cargar los datos.",
     retry: "Reintentar",

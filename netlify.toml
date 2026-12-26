@@ -105,6 +105,17 @@
   to = "/.netlify/functions/share-page"
   status = 200
 
+# Social posts: the short link of a post and the page a bio leads to.
+[[redirects]]
+  from = "/r/*"
+  to = "/.netlify/functions/social-redirect"
+  status = 200
+
+[[redirects]]
+  from = "/ig"
+  to = "/.netlify/functions/social-page"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/404.html"

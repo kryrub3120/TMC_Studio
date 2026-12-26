@@ -5,6 +5,7 @@
  * SIMPLIFIED VERSION - let Supabase handle OAuth automatically
  */
 
+import { claimSocialSource } from '../lib/socialSource';
 import { logger } from '../lib/logger';
 import { accessFromUser } from '../lib/entitlements';
 // DEV-ONLY: see ../lib/devCloud.ts
@@ -311,6 +312,7 @@ export const useAuthStore = create<AuthState>()(
               // Load preferences from cloud if user is authenticated
               if (user) {
                 void touchLastSeen();
+                void claimSocialSource();
                 logger.debug('[Auth] Loading preferences from cloud...');
                 try {
                   const cloudPrefs = await getPreferences();
