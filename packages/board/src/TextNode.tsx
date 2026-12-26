@@ -7,8 +7,8 @@ import React, { useRef, useState, useEffect, memo } from 'react';
 import { Group, Text, Rect, Shape } from 'react-konva';
 import type Konva from 'konva';
 import { cursorGrab, cursorDefault, applyGrabbing, applyGrab } from './cursorUtils';
-import type { TextElement, Position, PitchConfig } from '@tmc/core';
-import { boardFontSize, bubblePointer, clampToBounds, snapToGrid, textFontStack, textLook, DEFAULT_ACCENT } from '@tmc/core';
+import type { TextElement, Position, PitchConfig, CaptionStyle } from '@tmc/core';
+import { bubblePointer, clampToBounds, snapToGrid, textFontStack, textLook } from '@tmc/core';
 import { useBoardFont } from './boardFont.js';
 import { drawPointer } from './drawPointer.js';
 
@@ -34,8 +34,8 @@ export interface TextNodeProps {
   onMeasure?: (id: string, box: { width: number; height: number }) => void;
   /** Print mode flag for render-time color sanitization */
   isPrintMode?: boolean;
-  /** Colour of the marker on the coach's texts, the same as of the caption. */
-  accent?: string;
+  /** What the coach chose for the project's words: colour, plate and size. */
+  captionStyle?: CaptionStyle;
   snapEnabled?: boolean;
   /** Centre and radius of the player this bubble belongs to. */
   anchor?: { x: number; y: number; radius: number };
@@ -66,7 +66,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
   onResizeStateChange,
   onMeasure,
   isPrintMode,
-  accent = DEFAULT_ACCENT,
+  captionStyle,
   snapEnabled = true,
   anchor,
 }) => {
@@ -82,11 +82,11 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
   const [textSize, setTextSize] = useState({ width: 50, height: 20 });
   const [resizePreview, setResizePreview] = useState<TextResizePreview | null>(null);
 
-  const look = textLook(text, { print: isPrintMode, accent });
+  const look = textLook(text, { print: isPrintMode, style: captionStyle });
   const hasChip = !!look.fill;
   const boardFont = useBoardFont();
   const family = text.fontFamily && text.fontFamily !== 'Inter' ? textFontStack(text.fontFamily) : boardFont;
-  const fontSize = boardFontSize(text.fontSize);
+  const { fontSize } = look;
   const barWidth = look.bar ? BAR_WIDTH : 0;
 
   // Build font style string
@@ -339,6 +339,9 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
         <Rect x={box.x} y={box.y} width={barWidth} height={chipHeight} fill={look.bar}
           cornerRadius={[look.radius, 0, 0, look.radius]} perfectDrawEnabled={false} />
       )}
+      {look.barLine && (
+        <Rect x={box.x + barWidth - 1.5} y={box.y} width={1.5} height={chipHeight} fill={look.barLine} perfectDrawEnabled={false} />
+      )}
 
       {/* Selection indicator */}
       {isSelected && (
@@ -403,7 +406,8 @@ export const TextNode = memo(TextNodeComponent, (prevProps, nextProps) => {
     prevProps.text.position.x === nextProps.text.position.x &&
     prevProps.text.position.y === nextProps.text.position.y &&
     prevProps.text.content === nextProps.text.content &&
-    prevProps.accent === nextProps.accent &&
+    prevProps.captionStyle === nextProps.captionStyle &&
+    prevProps.text.look === nextProps.text.look &&
     prevProps.text.fontSize === nextProps.text.fontSize &&
     prevProps.text.fontFamily === nextProps.text.fontFamily &&
     prevProps.text.color === nextProps.text.color &&
