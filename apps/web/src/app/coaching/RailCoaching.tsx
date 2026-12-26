@@ -147,6 +147,12 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
   const [removed, setRemoved] = useState<{ item: SessionExerciseItem; index: number }>();
   const [opened, setOpened] = useState<string[]>([]);
   const current = items.findIndex(item => item.id === selected);
+  const asked = useUIStore(s => s.planAsk);
+  useEffect(() => {
+    if (!asked || kind !== 'session') return;
+    setPop(asked);
+    useUIStore.setState({ planAsk: null });
+  }, [asked, kind]);
   const toggle = (next: NonNullable<typeof pop>) => setPop(pop === next ? null : next);
   const panelOpen = pop === 'add' || pop === 'more';
   useEffect(() => {
@@ -354,7 +360,7 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
       <fieldset disabled={kind === 'session' && shared.shared && !shared.ready} className="contents">
       {kind === 'session' ? <>
         {!phone && <><button type="button" data-testid="plan-head" aria-expanded={pop === 'date'} onClick={() => toggle('date')}
-          title={`${t('boardRail.nameAndDate')} (⇧W)`}
+          data-tip={t('boardRail.nameAndDate')} data-tip-keys="plan-date"
           className={`${soft} h-14 max-w-[260px] px-4 text-left leading-5 ${pop === 'date' ? 'ring-2 ring-inset ring-accent' : ''}`}>
           <span data-testid="plan-title" className="block truncate font-extrabold">{planName}</span>
           <span data-testid="plan-date" className="block truncate text-xs font-medium text-muted">
@@ -374,7 +380,7 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
             </button>
           ))}
           {items.length === 0 && <span className="truncate text-sm text-muted">{t('projects.session.empty')}</span>}
-          <button type="button" data-testid="plan-add" aria-label={t('boardRail.addExercise')} aria-expanded={pop === 'add'}
+          <button type="button" data-testid="plan-add" aria-label={t('boardRail.addExercise')} aria-expanded={pop === 'add'} data-tip={t('boardRail.addExercise')} data-tip-keys="plan-add"
             onClick={() => toggle('add')}
             className="h-14 w-14 shrink-0 rounded-2xl border-2 border-dashed border-accent/60 text-2xl text-accent">+</button>
         </div></>}
@@ -401,9 +407,9 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
         <Stepper name={t('coaching.exercise.players')} type="text" value={details.players} placeholder={String(boardPlayers)}
           onLess={() => playerStep(-1)} onMore={() => playerStep(1)} onType={players => setExercise({ players })} />
       </>}
-      {kind === 'session' && !full && <button type="button" data-testid="plan-full" title={`${t('boardRail.wholePlan')} (⇧F)`}
+      {kind === 'session' && !full && <button type="button" data-testid="plan-full" data-tip={t('boardRail.wholePlan')} data-tip-keys="plan-full"
         className={`${soft} h-11 px-3`} onClick={() => { setPop(null); setFull(true); }}>{t('boardRail.wholePlan')}</button>}
-      <button type="button" data-testid="coaching-more" aria-expanded={pop === 'more'} onClick={() => toggle('more')}
+      <button type="button" data-testid="coaching-more" aria-expanded={pop === 'more'} data-tip={t('boardRail.more')} data-tip-keys={kind === 'session' ? 'plan-more' : undefined} onClick={() => toggle('more')}
         className={`${soft} h-11 px-3 ${pop === 'more' ? 'ring-2 ring-inset ring-accent' : ''}`}>{t('boardRail.more')}</button>
       {kind === 'exercise' && <button type="button" data-testid="rail-add-plan" className={primary} onClick={() => add(project)}>+ {t('boardRail.addToPlan')}</button>}
       {pdfButton}

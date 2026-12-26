@@ -189,6 +189,8 @@ interface UIState {
   /** The whole plan is shown in place of the pitch. Not persisted. */
   planFull: boolean;
   setPlanFull: (full: boolean) => void;
+  /** What the command palette asked the plan bar to open. */
+  planAsk: 'date' | 'add' | 'more' | null;
   squadStripTeam: Team;
 
   // Club identity and reusable staff, available to every signed-in coach.
@@ -466,6 +468,7 @@ export const useUIStore = create<UIState>()(
       bottomStrip: null,
       planFull: keptPlanFull(),
       setPlanFull: (planFull) => set({ planFull: keepPlanFull(planFull) }),
+      planAsk: null,
       squadStripTeam: 'home',
       coachingProfile: DEFAULT_COACHING_PROFILE,
       breakpoint: typeof window !== 'undefined' ? getBreakpoint(window.innerWidth) : 'xl',
