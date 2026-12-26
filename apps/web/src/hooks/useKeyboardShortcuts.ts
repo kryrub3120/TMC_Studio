@@ -392,7 +392,14 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
         break;
         
       case 't':
-        if (!isCmd) {
+        if (!isCmd && e.shiftKey) {
+          // The session plan bar. Only the wide layout has it.
+          const { breakpoint, focusMode, bottomStrip, setBottomStrip } = useUIStore.getState();
+          if (!focusMode && (breakpoint === 'lg' || breakpoint === 'xl')) {
+            e.preventDefault();
+            setBottomStrip(bottomStrip === 'session' ? null : 'session');
+          }
+        } else if (!isCmd) {
           e.preventDefault();
           addTextAtCursor();
           showTranslatedToast('text');

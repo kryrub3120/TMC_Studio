@@ -12,6 +12,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - „Zapamiętaj dla nowych projektów” i „Przywróć wygląd TMC”. Zapisane projekty i linki się nie zmieniają.
 - Panel napisu na boisku otwiera kolorowa kropka w pasku tekstu; przy Podpisie jest w polu wpisywania.
 
+### TMC Studio: nazwa i termin konspektu na pasku (porcja 2)
+
+- Nazwa i data konspektu są stale na dolnym pasku; okienko „Nazwa i termin” z kalendarzem (`Shift+W`), otwiera się też po „Dodaj do konspektu”.
+- Domyślna nazwa nowego konspektu nie ma daty. Data wpisana w nazwę przechodzi do kalendarza.
+- Wybór wolnego dnia przenosi konspekt na ten dzień. Stan zapisu obok sumy minut, z „Ponów” przy błędzie.
+
+### TMC Studio: listy w lewym menu (nowy konspekt, porcja 1)
+
+- Lewe menu: Biblioteka, Grafiki, Ćwiczenia i Konspekty rozwijają listy pod boiskiem, pierwszy kafelek zakłada nowy.
+- Konspekty mają kalendarz; szukanie działa też po dacie i nazwie ćwiczenia.
+- Skróty przy otwartej liście: 1, 2, 3, N, K. Shift+T otwiera i zamyka pasek konspektu.
+
 ### Telefon: dwa rzędy na dole (2026-12-26)
 - Na telefonie kroki, „− / Ruch +” i narzędzia (Cofnij, Ponów, Dodaj, Efekty, Boisko, 2,5D) są w dwóch rzędach pod boiskiem; poziomo w jednym.
 - Usunięcie ruchu pyta „Usunąć ruch 2?” (na telefonie). Udostępnij jest w górnym pasku.

@@ -36,6 +36,9 @@ import { useBillingController, useProjectsController, useSettingsController, use
 import { createOrganization as createOrganizationApi } from '../lib/organizations';
 import { BoardPage } from './board/BoardPage';
 import { ExerciseWorkspace, SessionWorkspace } from './coaching/CoachingWorkspace';
+import { PlanCalendar } from './coaching/PlanCalendar';
+import { toDateValue } from './coaching/useSharedPlan';
+import type { LibrarySection } from './board/BoardRail';
 import { ModalOrchestrator } from './orchestrators/ModalOrchestrator';
 import { LeavePrompt } from '../components/LeavePrompt';
 import { getFormationIds } from '@tmc/presets';
@@ -378,10 +381,10 @@ export function AppShell() {
   }, []);
 
   // Projects drawer handlers
-  const [libraryFilter, setLibraryFilter] = useState<'exercise' | 'session' | 'all'>();
-  const handleOpenProjectsDrawer = useCallback((filter?: 'exercise' | 'session' | 'all') => {
-    // Existing buttons can also pass a click event. Only rail links request a filter.
-    setLibraryFilter(filter === 'exercise' || filter === 'session' || filter === 'all' ? filter : undefined);
+  const [librarySection, setLibrarySection] = useState<LibrarySection>('all');
+  const handleOpenProjectsDrawer = useCallback((section?: LibrarySection) => {
+    // Existing buttons can also pass a click event. Only the left menu asks for a list.
+    setLibrarySection(section === 'graphic' || section === 'exercise' || section === 'session' ? section : 'all');
     setLibraryExpanded(false);
     setProjectsDrawerOpen(true);
   }, []);
@@ -443,6 +446,14 @@ export function AppShell() {
     setBoardEditorOverride(false);
     await createProject(type, sourceGraphicProjectId);
   }, [createProject]);
+  /** A new session plan from the list opens on the pitch with its bar, not on a page of its own. */
+  const handleStripCreate = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string, sessionDay?: string) => {
+    const before = useBoardStore.getState().cloudProjectId;
+    setBoardEditorOverride(false);
+    await createProject(type, sourceGraphicProjectId, undefined, sessionDay);
+    const opened = useBoardStore.getState().cloudProjectId;
+    if (type === 'session' && opened && opened !== before) showOnPitch(opened);
+  }, [createProject, showOnPitch]);
   // "Open in TMC Studio" on Rondopedia / Throwinpedia: /import/drill/:code and /import/plan/:id.
   // Step 1 reads the content once auth is known (RLS decides what this session sees) and
   // refreshes the project list so the Free / guest limits count real projects. A plan, or a
@@ -774,12 +785,31 @@ export function AppShell() {
       ) : (
       <>
         <BoardPage
-        coaching={{ project: activeProject, projects: projectItems, update: projectsController.updateCurrentProjectMetadata }}
+        coaching={{
+          project: activeProject, projects: projectItems, update: projectsController.updateCurrentProjectMetadata,
+          rename: projectsController.renameProject, saveStatus: projectSaveStatus,
+          createPlan: () => void handleStripCreate('session'),
+        }}
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
+        librarySection={librarySection}
         library={showLibraryStrip ? (
           <ProjectLibraryStrip
-            initialFilter={libraryFilter}
+            section={librarySection}
+            onSectionChange={setLibrarySection}
+            renderCalendar={(close) => {
+              const plans = projectItems.filter((item) => item.projectType === 'session' && item.sessionPlanDetails?.date);
+              return <PlanCalendar value={toDateValue(new Date())} today={new Date()}
+                planned={new Set(plans.map((item) => item.sessionPlanDetails!.date))}
+                onPick={(day) => {
+                  close();
+                  // The list is newest first, so this is the latest plan of that day.
+                  const plan = plans.find((item) => item.sessionPlanDetails!.date === day);
+                  if (plan) void handleStripSelect(plan.id);
+                  else void handleStripCreate('session', undefined, day);
+                }} />;
+            }}
+            onDescribeBoard={() => useUIStore.getState().setBottomStrip('exercise')}
             projects={projectItems.map((item) => item.id === cloudProjectId ? { ...item, name: document.name } : item)}
             folders={folderItems}
             currentProjectId={cloudProjectId}
@@ -789,7 +819,7 @@ export function AppShell() {
             onExpand={() => setLibraryExpanded(true)}
             onSelectProject={(id) => void handleStripSelect(id)}
             onOpenDetails={(id) => void handleOpenDetails(id)}
-            onCreateProject={(type, sourceGraphicProjectId) => void handleCreateProject(type, sourceGraphicProjectId)}
+            onCreateProject={(type, sourceGraphicProjectId) => void handleStripCreate(type, sourceGraphicProjectId)}
             onRenameProject={(id, name) => void handleRenameProjectById(id, name)}
             onDeleteProject={(id) => void handleDeleteProject(id)}
             onDuplicateProject={(id) => void handleDuplicateProject(id)}
@@ -956,7 +986,7 @@ export function AppShell() {
 
         // Projects Drawer
         projectsDrawerOpen={projectsDrawerOpen && !showLibraryStrip}
-        libraryFilter={libraryFilter}
+        libraryFilter={librarySection}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         projectItems={projectItems}
         projectsFolders={folderItems}
