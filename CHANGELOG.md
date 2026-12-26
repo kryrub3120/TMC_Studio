@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Telefon w pionie: górny pasek i menu (2026-12-26)
+- Na telefonie u góry jest jeden rząd: menu, nazwa ze stanem zapisu, „Zapisz” i „Udostępnij”. Reszta (Biblioteka, Nowa animacja, Konspekt, Drukuj, Skład, Formacje, Focus, Pomoc, Konto) jest w menu.
+- Wstecz, Esc i X zamykają menu oraz otwarty rząd narzędzi.
+- Przeciągany palcem zawodnik ma pierścień, a jego numer widać nad palcem.
+- Nowa animacja utworzona na telefonie w pionie ma boisko pionowe.
+
 ### Telefon: dwa rzędy na dole (2026-12-26)
 - Na telefonie kroki, „− / Ruch +” i narzędzia (Cofnij, Ponów, Dodaj, Efekty, Boisko, 2,5D) są w dwóch rzędach pod boiskiem; poziomo w jednym.
 - Usunięcie ruchu pyta „Usunąć ruch 2?” (na telefonie). Udostępnij jest w górnym pasku.
