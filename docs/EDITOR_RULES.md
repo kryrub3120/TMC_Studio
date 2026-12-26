@@ -30,6 +30,8 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
   w reszcie, także w numerach). Tło mówi, kto mówi: trener = granatowe z paskiem w kolorze podpisu (domyślnie żółtym),
   zawodnik (Dymek, Myśl) = białe, opis (Detal, nazwy) = granatowe bez paska. Do druku: białe, czarne litery i ramka.
   Napis o zmienionych ręcznie kolorach zostaje przy swoich. Klawisz `T` i przycisk „Tekst” wyglądają tak samo.
+- Trener zmienia tylko swoje napisy (Podpis, Caption/Text): kolor znacznika, tło i wielkość, dla wszystkich albo jednego.
+  Słowa zawodnika są białe, detale granatowe; czcionek się nie wybiera. „Zapamiętaj” dotyczy tylko nowych projektów.
 - Napis (Caption, Text) wpisuje się tam, gdzie będzie widać; na dotyku pole jest u góry, bo dół zakrywa klawiatura.
 
 - Znak TMC Studio z adresem jest na każdym pliku i każdej stronie PDF, w każdym planie; stoi pod boiskiem, nie na nim. PDF to A4.

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Napisy po swojemu (2026-12-26)
+- Kolor, tło i wielkość napisów trenera: dla wszystkich albo tylko dla jednego.
+- „Zapamiętaj dla nowych projektów” i „Przywróć wygląd TMC”. Zapisane projekty i linki się nie zmieniają.
+- Panel napisu na boisku otwiera kolorowa kropka w pasku tekstu; przy Podpisie jest w polu wpisywania.
+
 ### Telefon: dwa rzędy na dole (2026-12-26)
 - Na telefonie kroki, „− / Ruch +” i narzędzia (Cofnij, Ponów, Dodaj, Efekty, Boisko, 2,5D) są w dwóch rzędach pod boiskiem; poziomo w jednym.
 - Usunięcie ruchu pyta „Usunąć ruch 2?” (na telefonie). Udostępnij jest w górnym pasku.
