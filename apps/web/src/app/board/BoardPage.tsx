@@ -8,6 +8,7 @@ import { RailCoaching } from '../coaching/RailCoaching';
 import { BoardRail, type BoardPanel } from './BoardRail';
 import { useUIStore, type ActiveTool } from '../../store/useUIStore';
 import { SquadStrip } from './SquadStrip';
+import { PhoneBar } from './PhoneBar';
 import { ViewButton, ViewStrip } from './ViewStrip';
 import { boardCanvas } from '../../utils/exportUtils';
 import { selectPitchBoard } from './selectPitchBoard';
@@ -49,6 +50,7 @@ import { subscribeToProgress, usePlaybackStore } from '../../store/usePlaybackSt
 import { useAnimationPlayback, useStageEventHandlers, useContextMenuHandler } from './useBoardPageEffects';
 import { FocusSettings } from './FocusSettings';
 import { EffectsButton } from './MotionBar';
+import { useEffectPanel } from './effectPanel';
 import { RotatePitchButton } from './RotatePitchButton';
 import { confirmRemoveMove } from './removeMove';
 import { hasAutoFacing } from '../../utils/autoFacing';
@@ -292,6 +294,11 @@ export function BoardPage(props: BoardPageProps) {
   // From a tablet up the editor shows the bar of Focus. A phone and the tour keep the old one.
   const sharedBar = QUICK_ANIMATION_ENABLED && !props.embedded && !props.library && state.breakpoint !== 'sm' &&
     window.innerHeight > 500 && !tutorialVisible && !state.showTutorial;
+  // A phone, standing or lying, has its own two rows; the tour keeps the old bar it points at.
+  const phoneBar = QUICK_ANIMATION_ENABLED && !props.embedded && !props.library &&
+    (state.breakpoint === 'sm' || window.innerHeight <= 500) && !tutorialVisible && !state.showTutorial;
+  // Over a phone board the effects take the place of the mark.
+  const effectsOverMark = useEffectPanel((s) => s.isBarOpen) && phoneBar;
   const [barTarget, setBarTarget] = useState<HTMLDivElement | null>(null);
   const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -363,6 +370,7 @@ export function BoardPage(props: BoardPageProps) {
       }}
       labelInputRef={state.labelInputRef}
       breakpoint={state.breakpoint}
+      phone={phoneBar}
       selectedCount={state.selectedIds.length}
       selectedElement={state.inspectorElement}
       onUpdateElement={handlers.handleUpdateElement}
@@ -518,6 +526,7 @@ export function BoardPage(props: BoardPageProps) {
       <div className={`flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative ${props.library ? `[&_.coach-bottom]:hidden ${focusMode ? 'md:pt-[68px]' : ''}` : ''}`}>
           <BoardCanvasSection
             switchInHeader={rail}
+            phone={phoneBar}
             coachPro={state.authIsPro}
             onManageSquad={() => onOpenSettingsModal('squad')}
             stageRef={state.stageRef}
@@ -603,7 +612,7 @@ export function BoardPage(props: BoardPageProps) {
             viewportTransformRef={viewportTransformRef}
           />
 
-          {!state.authIsPro && !state.isPrintMode && !focusMode && (
+          {!state.authIsPro && !state.isPrintMode && !focusMode && !effectsOverMark && (
             <div
               className="pointer-events-none absolute bottom-5 right-20 z-[2] select-none rounded-md border border-border/60 bg-surface/70 px-3 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-muted/70 shadow-sm backdrop-blur"
               aria-hidden="true"
@@ -626,7 +635,14 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {/* Zoom Widget */}
-          {!focusMode && ((!zoomInBar && !sharedBar) || coachingBar) && (
+          {/* A phone zooms with two fingers and only needs the way back. */}
+          {!focusMode && phoneBar && state.zoom !== 1 && (
+            <button type="button" data-testid="phone-zoom-fit" onClick={state.zoomFit}
+              className="absolute bottom-4 left-4 z-20 min-h-11 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-text shadow-md">
+              {t('phoneBar.fit')}
+            </button>
+          )}
+          {!focusMode && !phoneBar && ((!zoomInBar && !sharedBar) || coachingBar) && (
             <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end rounded-lg max-md:right-[68px] border border-border bg-surface/95 py-1 pl-1 shadow-md backdrop-blur-md sm:flex-row sm:items-center">
               <ViewButton />
               <ZoomWidget {...zoomProps} inline />
@@ -708,7 +724,10 @@ export function BoardPage(props: BoardPageProps) {
           <BoardFooterLinks version={appVersion} onNavigate={onNavigateFooter} />
         </div>
       )}
-      {!sharedBar && !coachingBar && <SmartBottomBar
+      {phoneBar && !coachingBar && <PhoneBar onSelectBoard={handleSelectBoard} activeBoardId={activeBoardId}
+        onRotatePitch={rotatePitch} onTogglePrint={state.togglePrintMode} isPrintMode={state.isPrintMode}
+        onOpenShow={openShow} />}
+      {!sharedBar && !phoneBar && !coachingBar && <SmartBottomBar
         desktopRail={rail && !hasCoarsePointer()}
         elementCount={state.elements.length}
         canUndo={state.canUndo}
