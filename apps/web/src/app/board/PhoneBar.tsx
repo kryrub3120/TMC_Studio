@@ -181,7 +181,7 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
         </div>
         <div className="phone-moves">
           {steps.length > 1 && <button type="button" data-testid="motion-remove" aria-label={`− ${t('motionBar.add')}`}
-            onClick={still(() => confirmRemoveMove(index, t))}>−</button>}
+            onClick={still(() => confirmRemoveMove(index, t, true))}>−</button>}
           <button type="button" data-testid="motion-add" onClick={still(board.addStep)}>
             {t('motionBar.add')} <b aria-hidden="true">+</b>
           </button>
@@ -213,7 +213,7 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
             aria-pressed={speed !== 1} onClick={() => usePlaybackStore.getState().nextSpeed()} />
           <Tool icon="loop" label={t('phoneBar.loop')} data-testid="step-loop" aria-pressed={isLooping} onClick={ui.toggleLoop} />
           <Tool icon="trash" label={t('phoneBar.remove')} data-testid="step-remove" className="phone-danger" disabled={steps.length < 2}
-            onClick={still(() => confirmRemoveMove(index, t))} />
+            onClick={still(() => confirmRemoveMove(index, t, true))} />
           {done}
         </>}
         {row === 'add' && <>

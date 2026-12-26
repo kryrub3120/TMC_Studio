@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Telefon: dwa rzędy na dole (2026-12-26)
 - Na telefonie kroki, „− / Ruch +” i narzędzia (Cofnij, Ponów, Dodaj, Efekty, Boisko, 2,5D) są w dwóch rzędach pod boiskiem; poziomo w jednym.
-- Usunięcie ruchu pyta „Usunąć ruch 2?” (na każdym ekranie). Udostępnij jest w górnym pasku.
+- Usunięcie ruchu pyta „Usunąć ruch 2?” (na telefonie). Udostępnij jest w górnym pasku.
 
 ### Poprawki po testach na komputerze (2026-12-25)
 - `V` włącza i wyłącza Wzrok tak samo jak przycisk; „Ręce” i „Wzrok” pokazują skrót w dymku.
