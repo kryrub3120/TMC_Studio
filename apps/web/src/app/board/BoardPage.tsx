@@ -4,10 +4,12 @@
  */
 
 import { RailPitch } from './RailPitch';
+import { useAuthStore } from '../../store/useAuthStore';
 import { RailCoaching } from '../coaching/RailCoaching';
 import { BoardRail, type BoardPanel } from './BoardRail';
 import { useUIStore, type ActiveTool } from '../../store/useUIStore';
 import { SquadStrip } from './SquadStrip';
+import { PhoneBar } from './PhoneBar';
 import { ViewButton, ViewStrip } from './ViewStrip';
 import { boardCanvas } from '../../utils/exportUtils';
 import { selectPitchBoard } from './selectPitchBoard';
@@ -27,6 +29,7 @@ import {
   TutorialOverlay,
   useTranslation,
   SETTINGS_PANEL_SPACE,
+  useLayer,
 } from '@tmc/ui';
 import type { TutorialStep } from '@tmc/ui';
 import type { PitchBoardPreset, TextElement } from '@tmc/core';
@@ -49,6 +52,7 @@ import { subscribeToProgress, usePlaybackStore } from '../../store/usePlaybackSt
 import { useAnimationPlayback, useStageEventHandlers, useContextMenuHandler } from './useBoardPageEffects';
 import { FocusSettings } from './FocusSettings';
 import { EffectsButton } from './MotionBar';
+import { useEffectPanel } from './effectPanel';
 import { RotatePitchButton } from './RotatePitchButton';
 import { confirmRemoveMove } from './removeMove';
 import { hasAutoFacing } from '../../utils/autoFacing';
@@ -292,8 +296,13 @@ export function BoardPage(props: BoardPageProps) {
   // From a tablet up the editor shows the bar of Focus. A phone and the tour keep the old one.
   const sharedBar = QUICK_ANIMATION_ENABLED && !props.embedded && !props.library && state.breakpoint !== 'sm' &&
     window.innerHeight > 500 && !tutorialVisible && !state.showTutorial;
+  // A phone, standing or lying, has its own two rows; the tour keeps the old bar it points at.
+  const phoneBar = QUICK_ANIMATION_ENABLED && !props.embedded && !props.library &&
+    (state.breakpoint === 'sm' || window.innerHeight <= 500) && !tutorialVisible && !state.showTutorial;
+  // Over a phone board the effects take the place of the mark.
+  const effectsOverMark = useEffectPanel((s) => s.isBarOpen) && phoneBar;
   const [barTarget, setBarTarget] = useState<HTMLDivElement | null>(null);
-  const [panel, setPanel] = useState<Exclude<BoardPanel, 'library'> | null>(null);
+  const [panel, setPanel] = useState<Exclude<BoardPanel, 'library' | 'graphics'> | null>(null);
   const [expanded, setExpanded] = useState(false);
   const bottomStrip = useUIStore((s) => s.bottomStrip);
   const setBottomStrip = useUIStore((s) => s.setBottomStrip);
@@ -311,28 +320,46 @@ export function BoardPage(props: BoardPageProps) {
     if (focusMode) onCloseSettingsModal();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusMode]);
+  const guest = useAuthStore((s) => !s.isAuthenticated);
+  const section = props.librarySection ?? 'all';
+  const libraryMark: BoardPanel = section === 'all' ? 'library' : section === 'graphic' ? 'graphics' : section;
   // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
   const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
   const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
+  // What back (and Escape) closes. A Focus the tablet starts in is not a step to undo.
+  const startedInFocus = useRef(focusMode);
+  if (!focusMode) startedInFocus.current = false;
+  useLayer(focusMode && !startedInFocus.current, () => useUIStore.getState().toggleFocusMode(), { escape: true });
+  useLayer(rail && !focusMode && panel !== null, () => setPanel(null), { escape: true });
+  useLayer(!props.embedded && (squadStrip !== null || bottomStrip === 'view' || bottomStrip === 'shortcuts' || coachingBar !== null),
+    () => setBottomStrip(null));
+  // "Add to the plan" goes on to name and date the plan.
+  const [askPlanName, setAskPlanName] = useState(false);
+  useEffect(() => {
+    if (coachingKind !== 'session') setAskPlanName(false);
+  }, [coachingKind]);
   const selectPanel = (next: BoardPanel) => {
     // One wide panel at a time: opening a left one closes the account panel.
     if (next !== panel) onCloseSettingsModal();
-    if (next === 'library' || next === 'graphic' || next === 'exercise' || next === 'session') {
-      // The list takes the place of the bar; the same entry closes it.
-      const type = next === 'library' ? 'all' : next;
-      if (props.library && props.libraryType === type) props.onCloseLibrary?.();
-      else onOpenProjectsDrawer(type);
+    // A guest has one board and no lists, so Drills and Sessions open its bar as before.
+    const list = next === 'library' ? 'all' : next === 'graphics' ? 'graphic'
+      : !guest && (next === 'exercise' || next === 'session') ? next : null;
+    if (list) {
+      // Opening it replaces whatever strip was there.
+      if (props.library && section === list) onCloseProjectsDrawer();
+      else onOpenProjectsDrawer(list);
       return;
     }
     // One strip at the bottom at a time, and the side panel stays as it was.
-    if (next === 'squad' || next === 'formations') {
+    if (next === 'squad' || next === 'formations' || next === 'exercise' || next === 'session') {
       const strip = next === 'formations' ? 'forms' : next;
       onCloseProjectsDrawer();
       setBottomStrip(bottomStrip === strip ? null : strip);
       return;
     }
     setExpanded(false);
-    setPanel(next === panel ? null : next);
+    const side = next as Exclude<BoardPanel, 'library' | 'graphics'>;
+    setPanel(side === panel ? null : side);
   };
   const draw = (tool: ActiveTool) => {
     state.setActiveTool(tool);
@@ -364,6 +391,7 @@ export function BoardPage(props: BoardPageProps) {
       }}
       labelInputRef={state.labelInputRef}
       breakpoint={state.breakpoint}
+      phone={phoneBar}
       selectedCount={state.selectedIds.length}
       selectedElement={state.inspectorElement}
       onUpdateElement={handlers.handleUpdateElement}
@@ -479,9 +507,7 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {rail && !focusMode && <>
-          <BoardRail active={props.library ? null : panel} onSelect={selectPanel}
-            strip={props.library ? (props.libraryType && props.libraryType !== 'all' ? props.libraryType : 'library')
-              : squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} />
+          <BoardRail active={props.library ? libraryMark : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
@@ -521,6 +547,7 @@ export function BoardPage(props: BoardPageProps) {
       <div className={`flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative ${props.library ? `[&_.coach-bottom]:hidden ${focusMode ? 'md:pt-[68px]' : ''}` : ''}`}>
           <BoardCanvasSection
             switchInHeader={rail}
+            phone={phoneBar}
             coachPro={state.authIsPro}
             onManageSquad={() => onOpenSettingsModal('squad')}
             stageRef={state.stageRef}
@@ -606,7 +633,7 @@ export function BoardPage(props: BoardPageProps) {
             viewportTransformRef={viewportTransformRef}
           />
 
-          {!state.authIsPro && !state.isPrintMode && !focusMode && (
+          {!state.authIsPro && !state.isPrintMode && !focusMode && !effectsOverMark && (
             <div
               className="pointer-events-none absolute bottom-5 right-20 z-[2] select-none rounded-md border border-border/60 bg-surface/70 px-3 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-muted/70 shadow-sm backdrop-blur"
               aria-hidden="true"
@@ -629,7 +656,14 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {/* Zoom Widget */}
-          {!focusMode && ((!zoomInBar && !sharedBar) || coachingBar) && (
+          {/* A phone zooms with two fingers and only needs the way back. */}
+          {!focusMode && phoneBar && state.zoom !== 1 && (
+            <button type="button" data-testid="phone-zoom-fit" onClick={state.zoomFit}
+              className="absolute bottom-4 left-4 z-20 min-h-11 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-text shadow-md">
+              {t('phoneBar.fit')}
+            </button>
+          )}
+          {!focusMode && !phoneBar && ((!zoomInBar && !sharedBar) || coachingBar) && (
             <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end rounded-lg max-md:right-[68px] border border-border bg-surface/95 py-1 pl-1 shadow-md backdrop-blur-md sm:flex-row sm:items-center">
               <ViewButton />
               <ZoomWidget {...zoomProps} inline />
@@ -696,7 +730,8 @@ export function BoardPage(props: BoardPageProps) {
       {!focusMode && <>
       {coachingBar && props.coaching && (
         <RailCoaching key={coachingBar} {...props.coaching} kind={coachingBar} onClose={() => setBottomStrip(null)}
-          onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => setBottomStrip('session')}
+          onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => { setAskPlanName(true); setBottomStrip('session'); }}
+          askName={askPlanName}
           onLimit={() => onOpenPricingModal()} />
       )}
       {sharedBar && !coachingBar && (
@@ -711,7 +746,10 @@ export function BoardPage(props: BoardPageProps) {
           <BoardFooterLinks version={appVersion} onNavigate={onNavigateFooter} />
         </div>
       )}
-      {!sharedBar && !coachingBar && <SmartBottomBar
+      {phoneBar && !coachingBar && <PhoneBar onSelectBoard={handleSelectBoard} activeBoardId={activeBoardId}
+        onRotatePitch={rotatePitch} onTogglePrint={state.togglePrintMode} isPrintMode={state.isPrintMode}
+        onOpenShow={openShow} />}
+      {!sharedBar && !phoneBar && !coachingBar && <SmartBottomBar
         desktopRail={rail && !hasCoarsePointer()}
         elementCount={state.elements.length}
         canUndo={state.canUndo}

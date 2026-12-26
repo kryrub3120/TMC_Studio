@@ -6,4 +6,6 @@
 /invite               /spa.html   200
 /auth/*               /spa.html   200
 /download             /board      301
+# The page of a shared animation, with the tags for the link preview.
+/a/*                  /.netlify/functions/share-page   200
 /*                    /404.html   404

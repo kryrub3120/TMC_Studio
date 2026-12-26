@@ -7,13 +7,14 @@
 import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import { Group, Layer, Stage } from 'react-konva';
 import type Konva from 'konva';
-import { ArrowNode, BallNode, DrawingNode, EquipmentNode, Pitch, TextNode } from '@tmc/board';
+import { ArrowNode, BallNode, DrawingNode, EquipmentNode, Pitch, TextNode, useBoardFont } from '@tmc/board';
 import {
   colorOnPitch,
   isArrowElement,
   isBallElement,
   isDrawingElement,
   isEquipmentElement,
+  isLightPitch,
   isTextElement,
   type BallElement,
   type BoardElement,
@@ -69,10 +70,12 @@ interface StageSourceProps {
   steps: readonly { elements: readonly BoardElement[] }[];
   pitchConfig: PitchConfig;
   pitchSettings: PitchSettings;
+  /** Colour of the marker on the coach's texts. */
+  accent?: string;
 }
 
 export const StageSource = forwardRef<StageAssets, StageSourceProps>(function StageSource(
-  { steps, pitchConfig, pitchSettings },
+  { steps, pitchConfig, pitchSettings, accent },
   ref,
 ) {
   const pitch = useRef<Konva.Group>(null);
@@ -85,6 +88,10 @@ export const StageSource = forwardRef<StageAssets, StageSourceProps>(function St
     () => ({ ...pitchSettings, lines: { ...pitchSettings.lines, showGoals: false } }),
     [pitchSettings],
   );
+  // A picture made before the face loaded, or with another marker, is made again.
+  const family = useBoardFont();
+  const printed = isLightPitch(pitchSettings.primaryColor);
+  const look = `${family}|${accent}|${printed}`;
   const sprites = useMemo(() => {
     const found = new Map<string, SpriteElement>();
     for (const step of steps) for (const element of step.elements) if (isSprite(element)) found.set(spriteKey(element), element);
@@ -99,7 +106,8 @@ export const StageSource = forwardRef<StageAssets, StageSourceProps>(function St
     },
     sprite: (element) => {
       const key = spriteKey(element);
-      const ready = pictures.current.get(key);
+      const made = `${key}|${look}`;
+      const ready = pictures.current.get(made);
       if (ready) return ready;
       const node = nodes.current.get(key);
       if (!node) return undefined;
@@ -109,10 +117,10 @@ export const StageSource = forwardRef<StageAssets, StageSourceProps>(function St
       const region = { x0: box.x - 2, y0: box.y - 2, x1: box.x + box.width + 2, y1: box.y + box.height + 2 };
       if (!(box.width > 0) || !(box.height > 0)) return undefined;
       const sprite = { image: picture(node, region, SPRITE_RATIO), x: region.x0, y: region.y0, width: box.width + 4, height: box.height + 4 };
-      pictures.current.set(key, sprite);
+      pictures.current.set(made, sprite);
       return sprite;
     },
-  }), []);
+  }), [look]);
 
   const still = { isSelected: false, onSelect: noop, onDragEnd: noop };
   return (
@@ -137,7 +145,7 @@ export const StageSource = forwardRef<StageAssets, StageSourceProps>(function St
           {sprites.map(([key, element]) => (
             <Group key={key} visible={false} ref={(node) => { if (node) nodes.current.set(key, node); else nodes.current.delete(key); }}>
               {isTextElement(element) ? (
-                <TextNode text={{ ...element, position: { x: 0, y: 0 } }} pitchConfig={pitchConfig} {...still} />
+                <TextNode text={{ ...element, position: { x: 0, y: 0 } }} accent={accent} isPrintMode={printed} pitchConfig={pitchConfig} {...still} />
               ) : isBallElement(element) ? (
                 <BallNode ball={{ ...element, position: { x: 0, y: 0 } }} pitchConfig={pitchConfig} {...still} />
               ) : (

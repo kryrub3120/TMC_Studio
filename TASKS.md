@@ -1,13 +1,15 @@
-# TASKS — bieżąca kolejka koordynatora
+# TASKS — zaległości i plan
+
+**Co dzieje się teraz (tematy w toku, PR-y, kolejność scalania): tylko [`docs/HANDOFF.md`](docs/HANDOFF.md).**
 
 Krótka, aktualna lista „co teraz”. Pełny plan etapów C0–C10 z kryteriami: `docs/content-sites/TASKS.md`.
-Stan projektu: `docs/agents/STATE.md`. Zasady koordynacji: `docs/agents/COORDINATOR.md`.
+Fakty o projekcie: `docs/agents/STATE.md`. Zasady koordynacji: `docs/agents/COORDINATOR.md`.
 
 Kto: **K** = koordynator (model, który prowadzi projekt), **CX** = Codex, **DS** = DeepSeek (Actions),
 **KR** = Krystian. Status: ✅ zrobione, 🔄 w toku / PR otwarty, ⏳ czeka na kogoś, ○ do zrobienia.
 Aktualizuj przy każdym kamieniu (osobny mały PR `docs(agents): …`).
 
-_Stan na 2026-12-25 21:00 (UTC+0). Koordynuje Claude; DeepSeek Flash = domyślny wykonawca._
+_Statusy na 2026-12-25 21:00 (UTC+0). DeepSeek Flash = domyślny wykonawca._
 
 ## Edytor TMC Studio — widok A (0.22.0)
 
@@ -111,7 +113,8 @@ Zrobione: AV-3, AV-10 (#197), AV-4 (#212), AV-9 (#213), AV-5 (#214), AV-8 (#215)
 | IMPORT | Import ćwiczeń: „Content import” `apply: false` (raport braków) → `apply: true` po „tak”; tłumaczenia EN/ES (Premium tylko na Dysku) | K | ⏳ po C3-4 |
 | C8-3 | Prawdziwy zakup LIVE 19 zł + zwrot (pierwszy zakup = 7 dni próby) | KR | ⏳ |
 | C7-4 | Prawnik: regulamin, prywatność, kapitał zakładowy (nowe teksty na stronie od 2026-12-25, czekają na przegląd) | KR | ⏳ |
-| VAT | Księgowa: VAT/OSS | KR | ⏳ |
+| VAT | Księgowa: VAT/OSS (fakturowanie zaakceptowane wg KR 2026-12-26; OSS i UK do potwierdzenia) | KR | ⏳ |
+| KSEF | Faktury dla firm z polskim NIP wystawiać w KSeF, od 2027-01-01 bez wyjątków (`docs/STRIPE_TAX_SETUP.md`) | KR | ⏳ |
 | SB-PRO | Supabase Pro przed startem (ochrona wyciekniętych haseł tylko na Pro) | KR | ⏳ |
 
 ## Po starcie

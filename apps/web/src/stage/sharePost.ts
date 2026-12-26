@@ -20,9 +20,6 @@ export function withoutNames(show: Show): Show {
   };
 }
 
-/**
- * X's own "new post" page. It takes text, but no file. No link is added: until
- * an animation has a page of its own, there is nothing of the coach's to lead to.
- */
-export const xPostUrl = (text: string): string =>
-  `https://x.com/intent/tweet?${new URLSearchParams({ text: text.trim() })}`;
+/** X's own "new post" page. It takes text and the link to the animation, but no file. */
+export const xPostUrl = (text: string, url?: string): string =>
+  `https://x.com/intent/tweet?${new URLSearchParams({ text: text.trim(), ...(url ? { url } : {}) })}`;

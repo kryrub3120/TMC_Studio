@@ -24,6 +24,7 @@ export const EVENTS = {
   FIRST_ELEMENT_ADDED: 'first_element_added',
   SHARE_OPENED: 'share_opened',
   SHARE_PREPARED: 'share_prepared',
+  SHARE_LINK_MADE: 'share_link_made',
   FIRST_EXPORT: 'first_export',
   EXPORT: 'export',
   SIGNUP: 'signup',

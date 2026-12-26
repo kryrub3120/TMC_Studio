@@ -31,7 +31,7 @@ describe('account export', () => {
 
     expect(Object.keys(data)).toEqual([
       'exported_at', 'profile', 'projects', 'project_folders', 'project_tags', 'organization_memberships',
-      'saved_drills', 'training_plans', 'training_plan_items', 'entitlements', 'subscribers',
+      'saved_drills', 'training_plans', 'training_plan_items', 'entitlements', 'shared_animations', 'subscribers',
     ]);
     expect(data.exported_at).toBe('2026-12-11T15:00:00.000Z');
     expect(data.projects).toEqual([{ id: 'p1', name: 'Rondo 4v2', document: { steps: [] } }]);
@@ -50,7 +50,7 @@ describe('account export', () => {
     }
     expect(queries.map((q) => q.table).sort()).toEqual([
       'entitlements', 'organization_members', 'project_folders', 'project_tags', 'projects',
-      'saved_drills', 'subscribers', 'training_plan_items', 'training_plans',
+      'saved_drills', 'shared_animations', 'subscribers', 'training_plan_items', 'training_plans',
     ]);
   });
 

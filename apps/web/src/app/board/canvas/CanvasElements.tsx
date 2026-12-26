@@ -151,6 +151,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
   } = props;
   const turnPlayerGaze = useBoardStore((s) => s.turnPlayerGaze);
   const setMotionPath = useBoardStore((s) => s.setMotionPath);
+  const accent = useBoardStore((s) => s.document.captionStyle?.color);
   /** The run while one of its handles is being dragged. */
   const [bent, setBent] = useState<{ id: string; path?: Position[] } | null>(null);
 
@@ -184,7 +185,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
 
   /** The player a bubble points at, in the step where the bubble is. */
   const anchorOf = (text: TextElement) => {
-    if (!text.anchorId || isPrintMode) return undefined;
+    if (!text.anchorId) return undefined;
     const player = (elements.includes(text) ? elements : nextStepElements ?? []).find((e) => e.id === text.anchorId);
     return player && isPlayerElement(player) && !hiddenByGroup.has(player.id)
       ? { ...player.position, radius: player.radius ?? 18 }
@@ -402,7 +403,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
         const nextSide = nextLabelSides?.get(player.id);
         const facing = autoFacing ? standingDirection(player, elements) : undefined;
         const name = (progress: number) => (
-          <PlayerLabel key={player.id} player={player} teamSettings={teamSettings} side={side} nextSide={nextSide} progress={progress} facing={facing} />
+          <PlayerLabel key={player.id} player={player} print={isPrintMode} teamSettings={teamSettings} side={side} nextSide={nextSide} progress={progress} facing={facing} />
         );
         return isPlaying
           ? <WithProgress key={player.id} active={nextSide !== undefined && nextSide !== side}>{(t) => moving(player, name(t))}</WithProgress>
@@ -463,6 +464,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
         .map((textEl) => {
           return resizing(textEl, (shown) => (
             <TextNode
+              accent={accent}
               key={textEl.id}
               text={shown}
               anchor={anchorOf(textEl)}

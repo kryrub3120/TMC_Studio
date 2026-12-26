@@ -23,13 +23,13 @@ test('rail PDF export works from exercise and again from the plan', async ({ pag
   };
 
   await page.getByTestId('rail-exercise').click();
-  await page.getByTestId('library-describe-board').click();
+  await page.getByTestId('library-describe').click();
   const exercise = page.getByTestId('rail-form-exercise');
   await expect(exercise).toBeVisible();
   await page.getByTestId('coaching-more').click();
   await exercise.getByRole('button', { name: '+ Cel' }).click();
   await exercise.locator('textarea').first().fill('Pressing po stronie prawej');
-  await grab('exercise.pdf');
+  expect(await grab('exercise.pdf')).toContain('/Identity-H');
 
   await page.getByTestId('rail-add-plan').click();
   await expect(page.getByTestId('plan-item').first()).toBeVisible();

@@ -6,14 +6,14 @@
 import { memo, useEffect, useRef } from 'react';
 import { Group, Rect, Text } from 'react-konva';
 import type Konva from 'konva';
-import { labelOffset, type LabelBody, type LabelSide, type PlayerElement, type TeamSettings } from '@tmc/core';
+import { BOARD_FONT_STACK, labelOffset, type LabelBody, type LabelSide, type PlayerElement, type TeamSettings } from '@tmc/core';
 import { playerColors, triangleBottom } from './PlayerNode.js';
+import { useBoardFont } from './boardFont.js';
 
 const PLAYER_RADIUS = 18;
-const FONT_SIZE = 11;
-const FONT = 'Inter, system-ui, sans-serif';
-const HEIGHT = 18;
-const PAD = 7;
+const FONT_SIZE = 14.5;
+const HEIGHT = 20;
+const PAD = 6;
 const STRIPE = 4;
 const MAX_WIDTH = 160;
 export const LABEL_GAP = 4;
@@ -21,12 +21,15 @@ export const LABEL_GAP = 4;
 /** Memoized text measurement using an offscreen canvas. */
 const widths = new Map<string, number>();
 function textWidth(text: string): number {
-  let width = widths.get(text);
+  // Measured again once the face has loaded.
+  const loaded = typeof document !== 'undefined' && !!document.fonts?.check?.(`600 ${FONT_SIZE}px 'Barlow Condensed'`);
+  const key = `${loaded} ${text}`;
+  let width = widths.get(key);
   if (width === undefined) {
     const ctx = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
-    if (ctx) ctx.font = `bold ${FONT_SIZE}px ${FONT}`;
-    width = Math.ceil(ctx ? ctx.measureText(text).width : text.length * FONT_SIZE * 0.62);
-    widths.set(text, width);
+    if (ctx) ctx.font = `600 ${FONT_SIZE}px ${BOARD_FONT_STACK}`;
+    width = Math.ceil(ctx ? ctx.measureText(text).width : text.length * FONT_SIZE * 0.46);
+    widths.set(key, width);
   }
   return width;
 }
@@ -54,10 +57,13 @@ export interface PlayerLabelProps {
   nextSide?: LabelSide;
   progress?: number;
   facing?: number;
+  /** White with a black frame, for paper. */
+  print?: boolean;
 }
 
-export const PlayerLabel = memo(function PlayerLabel({ player, teamSettings, side, nextSide, progress = 0, facing }: PlayerLabelProps) {
+export const PlayerLabel = memo(function PlayerLabel({ player, teamSettings, side, nextSide, progress = 0, facing, print = false }: PlayerLabelProps) {
   const ref = useRef<Konva.Group>(null);
+  const family = useBoardFont();
   const body = playerLabelBody(player, facing);
 
   // While the player is dragged, only their node knows where they are.
@@ -78,10 +84,11 @@ export const PlayerLabel = memo(function PlayerLabel({ player, teamSettings, sid
   return (
     <Group ref={ref} x={player.position.x} y={player.position.y} opacity={player.opacity ?? 1} listening={false}>
       <Group x={from.x + (to.x - from.x) * progress - width / 2} y={from.y + (to.y - from.y) * progress - height / 2}>
-        <Rect width={width} height={height} cornerRadius={5} fill="rgba(8,16,30,0.88)" perfectDrawEnabled={false} />
-        <Rect width={STRIPE} height={height} cornerRadius={[5, 0, 0, 5]} fill={playerColors(player, teamSettings).fill} perfectDrawEnabled={false} />
-        <Text x={STRIPE + PAD} y={0} width={inner} height={height} text={player.label} fontSize={FONT_SIZE} fontFamily={FONT}
-          fontStyle="bold" fill="#ffffff" align="center" verticalAlign="middle" wrap="none" ellipsis perfectDrawEnabled={false} />
+        <Rect width={width} height={height} cornerRadius={4} fill={print ? '#ffffff' : 'rgba(11,20,37,0.92)'}
+          stroke={print ? '#000000' : undefined} strokeWidth={print ? 1 : 0} perfectDrawEnabled={false} />
+        <Rect width={STRIPE} height={height} cornerRadius={[4, 0, 0, 4]} fill={playerColors(player, teamSettings).fill} perfectDrawEnabled={false} />
+        <Text x={STRIPE + PAD} y={0} width={inner} height={height} text={player.label} fontSize={FONT_SIZE} fontFamily={family}
+          fontStyle="600" fill={print ? '#000000' : '#ffffff'} align="center" verticalAlign="middle" wrap="none" ellipsis perfectDrawEnabled={false} />
       </Group>
     </Group>
   );

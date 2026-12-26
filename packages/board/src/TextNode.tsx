@@ -8,7 +8,8 @@ import { Group, Text, Rect, Shape } from 'react-konva';
 import type Konva from 'konva';
 import { cursorGrab, cursorDefault, applyGrabbing, applyGrab } from './cursorUtils';
 import type { TextElement, Position, PitchConfig } from '@tmc/core';
-import { bubblePointer, clampToBounds, snapToGrid, textFontStack } from '@tmc/core';
+import { boardFontSize, bubblePointer, clampToBounds, snapToGrid, textFontStack, textLook, DEFAULT_ACCENT } from '@tmc/core';
+import { useBoardFont } from './boardFont.js';
 import { drawPointer } from './drawPointer.js';
 
 export interface TextNodeProps {
@@ -33,6 +34,8 @@ export interface TextNodeProps {
   onMeasure?: (id: string, box: { width: number; height: number }) => void;
   /** Print mode flag for render-time color sanitization */
   isPrintMode?: boolean;
+  /** Colour of the marker on the coach's texts, the same as of the caption. */
+  accent?: string;
   snapEnabled?: boolean;
   /** Centre and radius of the player this bubble belongs to. */
   anchor?: { x: number; y: number; radius: number };
@@ -40,65 +43,14 @@ export interface TextNodeProps {
 
 const SELECTION_PADDING = 6;
 const LINE_HEIGHT = 1.2;
-const CHIP_CORNER_RADIUS = 8;
-const THOUGHT_CORNER_RADIUS = 18;
 const CHIP_PAD_X = 12;
-const CHIP_PAD_Y = 8;
-const DEFAULT_BORDER_WIDTH = 2;
+const CHIP_PAD_Y = 6;
+const BAR_WIDTH = 6;
 const MIN_BOX_WIDTH = 30;
 type TextResizePreview = {
   boxWidth: number;
   position: Position;
 };
-
-/** Sanitize color for print mode — map all colors to solid black for B/W output.
- *  Only used for plain text (no chip background) — chip text uses auto-contrast
- *  below instead, since its color must track a background the user picks. */
-function sanitizeTextColor(color: string | undefined, isPrintMode: boolean): string {
-  // Default: black in print mode, white otherwise
-  if (!color) {
-    return isPrintMode ? '#000000' : '#ffffff';
-  }
-
-  // In print mode, ALL colors → black (pure B/W output)
-  if (isPrintMode) {
-    return '#000000';
-  }
-
-  // Normal mode: sanitize white fallback (defensive — white on white bg is invisible)
-  if (color.trim().toLowerCase() === '#ffffff') {
-    return '#000000';
-  }
-
-  return color;
-}
-
-/** Darken a hex color by percent (for a visible default chip border over same-hue fill). */
-function darkenHex(hex: string, percent = 30): string {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return hex;
-  const num = parseInt(m[1], 16);
-  const amt = Math.round(2.55 * percent);
-  const r = Math.max(0, (num >> 16) - amt);
-  const g = Math.max(0, ((num >> 8) & 0xff) - amt);
-  const b = Math.max(0, (num & 0xff) - amt);
-  return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
-}
-
-/** Pick white or black ink for readable contrast against a given hex fill.
- *  Used whenever a chip background is present — the user picks the chip
- *  color, ink follows automatically so it never blends into it (e.g. black
- *  or dark-gray backgrounds no longer strand dark text on top of them). */
-function getContrastInk(hex: string): string {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return '#ffffff';
-  const num = parseInt(m[1], 16);
-  const r = (num >> 16) & 0xff;
-  const g = (num >> 8) & 0xff;
-  const b = num & 0xff;
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.55 ? '#000000' : '#ffffff';
-}
 
 /** Draggable text element */
 const TextNodeComponent: React.FC<TextNodeProps> = ({
@@ -114,6 +66,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
   onResizeStateChange,
   onMeasure,
   isPrintMode,
+  accent = DEFAULT_ACCENT,
   snapEnabled = true,
   anchor,
 }) => {
@@ -129,21 +82,15 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
   const [textSize, setTextSize] = useState({ width: 50, height: 20 });
   const [resizePreview, setResizePreview] = useState<TextResizePreview | null>(null);
 
-  // Style B chip: solid fill + contrasting border. Background is dropped in
-  // print mode, but the border survives (sanitized to black) — that's the
-  // point of this style, it reads the same on screen and on paper.
-  const hasChip = !!text.backgroundColor;
-
-  // Ink color: when a chip is present, auto-contrast against its background
-  // instead of the user's independently-cycled ink color — this is what
-  // keeps black/dark-gray (or any) chip colors from stranding unreadable
-  // text on top of them. Plain text (no chip) keeps the manually cycled color.
-  const effectiveColor = hasChip
-    ? (isPrintMode ? '#000000' : getContrastInk(text.backgroundColor as string))
-    : sanitizeTextColor(text.color, isPrintMode ?? false);
+  const look = textLook(text, { print: isPrintMode, accent });
+  const hasChip = !!look.fill;
+  const boardFont = useBoardFont();
+  const family = text.fontFamily && text.fontFamily !== 'Inter' ? textFontStack(text.fontFamily) : boardFont;
+  const fontSize = boardFontSize(text.fontSize);
+  const barWidth = look.bar ? BAR_WIDTH : 0;
 
   // Build font style string
-  const fontStyle = `${text.bold ? 'bold ' : ''}${text.italic ? 'italic' : ''}`.trim() || 'normal';
+  const fontStyle = `${text.italic ? 'italic ' : ''}${text.bold && !text.bubble ? '700' : '600'}`;
 
   // Manual width override (drag-to-stretch via the Transformer). A local
   // resize preview takes precedence during handle drags so the text reflows
@@ -171,7 +118,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
         height: measureRef.current.height(),
       });
     }
-  }, [text.content, text.fontSize, text.fontFamily, text.bold, text.italic, constrainedBoxWidth]);
+  }, [text.content, fontSize, family, fontStyle, constrainedBoxWidth]);
 
   useEffect(() => {
     return () => {
@@ -315,12 +262,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
     onResizeStateChange?.(text.id, false);
   };
 
-  const effectiveBgColor = isPrintMode ? undefined : (text.backgroundColor || undefined);
-  const effectiveBorderColor = hasChip
-    ? (isPrintMode ? '#000000' : (text.borderColor || darkenHex(text.backgroundColor as string, 30)))
-    : undefined;
-  const borderWidth = text.borderWidth ?? DEFAULT_BORDER_WIDTH;
-  const showShadow = !isDragging && !isPrintMode && !text.bubble;
+  const showShadow = !isDragging && !isPrintMode && !text.bubble && !hasChip;
   const textAlign = text.textAlign ?? 'left';
   // Auto-fit width normally hugs the content exactly, which makes center/
   // right/justify invisible on single-line text (there's no slack to align
@@ -329,9 +271,9 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
   // the chip. Multiline content already has real width variance across
   // lines and doesn't need this — alignment is naturally visible there.
   const isSingleLine = !text.content.includes('\n');
-  const autoAlignPadding = !hasConstrainedWidth && textAlign !== 'left' && isSingleLine ? 32 : 0;
+  const autoAlignPadding = !text.bubble && !hasConstrainedWidth && textAlign !== 'left' && isSingleLine ? 32 : 0;
   const boxWidth = hasConstrainedWidth ? constrainedBoxWidth : textSize.width + autoAlignPadding;
-  const chipWidth = boxWidth + CHIP_PAD_X * 2;
+  const chipWidth = boxWidth + CHIP_PAD_X * 2 + barWidth;
   const chipHeight = textSize.height + CHIP_PAD_Y * 2;
 
   // Report the real, final chip box (after auto-fit/manual-width/alignment
@@ -344,7 +286,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
   }, [text.id, chipWidth, chipHeight, onMeasure]);
 
   const place = held ?? resizePreview?.position ?? text.position;
-  const box = { x: -CHIP_PAD_X, y: -CHIP_PAD_Y, width: chipWidth, height: chipHeight };
+  const box = { x: -CHIP_PAD_X - barWidth, y: -CHIP_PAD_Y, width: chipWidth, height: chipHeight };
   const pointer = text.bubble && anchor && hasChip
     ? bubblePointer(text.bubble, box, { x: anchor.x - place.x, y: anchor.y - place.y },
       anchor.radius * (text.bubble === 'detail' ? 1.55 : 1.2))
@@ -375,32 +317,36 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
           listening={false}
           // Its own place on the board must not widen the selection of the text.
           getSelfRect={() => ({ x: 0, y: 0, width: 0, height: 0 })}
-          sceneFunc={(context) => drawPointer(context._context, pointer, text)}
+          sceneFunc={(context) => drawPointer(context._context, pointer, look)}
         />
       )}
 
-      {/* Chip background + border (Style B). Border alone survives print mode. */}
+      {/* Background, and the marker of the coach on its left. */}
       {hasChip && (
         <Rect
-          x={-CHIP_PAD_X}
-          y={-CHIP_PAD_Y}
-          width={boxWidth + CHIP_PAD_X * 2}
-          height={textSize.height + CHIP_PAD_Y * 2}
-          fill={effectiveBgColor}
-          stroke={effectiveBorderColor}
-          strokeWidth={borderWidth}
-          cornerRadius={text.bubble === 'thought' ? Math.min(THOUGHT_CORNER_RADIUS, chipHeight / 2) : CHIP_CORNER_RADIUS}
+          x={box.x}
+          y={box.y}
+          width={chipWidth}
+          height={chipHeight}
+          fill={look.fill}
+          stroke={look.borderWidth ? look.border : undefined}
+          strokeWidth={look.borderWidth}
+          cornerRadius={Math.min(look.radius, chipHeight / 2)}
           perfectDrawEnabled={false}
         />
+      )}
+      {look.bar && (
+        <Rect x={box.x} y={box.y} width={barWidth} height={chipHeight} fill={look.bar}
+          cornerRadius={[look.radius, 0, 0, look.radius]} perfectDrawEnabled={false} />
       )}
 
       {/* Selection indicator */}
       {isSelected && (
         <Rect
-          x={-SELECTION_PADDING / 2}
-          y={-SELECTION_PADDING / 2}
-          width={boxWidth + SELECTION_PADDING}
-          height={textSize.height + SELECTION_PADDING}
+          x={box.x - SELECTION_PADDING / 2}
+          y={box.y - SELECTION_PADDING / 2}
+          width={chipWidth + SELECTION_PADDING}
+          height={chipHeight + SELECTION_PADDING}
           stroke="#3b82f6"
           strokeWidth={2}
           dash={[4, 4]}
@@ -417,8 +363,8 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
         x={0}
         y={0}
         text={text.content}
-        fontSize={text.fontSize}
-        fontFamily={textFontStack(text.fontFamily)}
+        fontSize={fontSize}
+        fontFamily={family}
         fontStyle={fontStyle}
         lineHeight={LINE_HEIGHT}
         {...boxWidthProps}
@@ -435,11 +381,11 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
         wrap={hasConstrainedWidth ? 'word' : 'none'}
         align={textAlign}
         text={text.content}
-        fontSize={text.fontSize}
-        fontFamily={textFontStack(text.fontFamily)}
+        fontSize={fontSize}
+        fontFamily={family}
         fontStyle={fontStyle}
         lineHeight={LINE_HEIGHT}
-        fill={effectiveColor}
+        fill={look.ink}
         shadowColor={showShadow ? 'rgba(0,0,0,0.5)' : undefined}
         shadowBlur={showShadow ? 2 : 0}
         shadowOffset={showShadow ? { x: 1, y: 1 } : undefined}
@@ -457,6 +403,7 @@ export const TextNode = memo(TextNodeComponent, (prevProps, nextProps) => {
     prevProps.text.position.x === nextProps.text.position.x &&
     prevProps.text.position.y === nextProps.text.position.y &&
     prevProps.text.content === nextProps.text.content &&
+    prevProps.accent === nextProps.accent &&
     prevProps.text.fontSize === nextProps.text.fontSize &&
     prevProps.text.fontFamily === nextProps.text.fontFamily &&
     prevProps.text.color === nextProps.text.color &&

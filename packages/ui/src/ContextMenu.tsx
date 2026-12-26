@@ -2,6 +2,7 @@
  * Context Menu - Right-click menu for projects and folders
  */
 
+import { useLayer } from './backStack.js';
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -70,6 +71,7 @@ export function ContextMenu({ x, y, items, onClose, header }: ContextMenuProps) 
   const menuRef = useRef<HTMLDivElement>(null);
 
   const focusMenuItem = (direction: 'first' | 'last' | 'next' | 'prev') => {
+  useLayer(true, onClose);
     const buttons = Array.from(
       menuRef.current?.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]:not(:disabled)') ?? []
     );

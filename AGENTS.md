@@ -3,10 +3,12 @@
 Ten plik czyta każdy agent pracujący w tym repo: Codex, Gemini, agenci w VS Code (Copilot, OpenRouter, Cline), Claude.
 Język roboczy: polski. Właściciel: Krystian (`kryrub3120`).
 
-## Przejęcie koordynacji i notatki
+## Praca na zmianę (konta Claude, Codex) — przeczytaj najpierw
 
-Na hasło **„przejmuj koordynację”** zacznij od [`docs/HANDOFF.md`](docs/HANDOFF.md).
-Każdy wątek po większym kroku dopisuje w opisie swojego PR sekcję **„Stan i następny krok”** (2–4 zdania).
+[`docs/HANDOFF.md`](docs/HANDOFF.md) to jedyne miejsce z bieżącym stanem: kto koordynuje, co w toku, kolejność
+scalania, decyzje Krystiana. **Każdy agent czyta go i otwarte PR-y przed pracą** i trzyma się jego §2
+(szkic PR od razu, częste wypychanie, „Stan i następny krok” w opisie PR).
+Na hasło **„przejmij koordynację”** przejmujesz prowadzenie projektu.
 
 ## 0. Wartości produktu (obowiązują przy każdym projekcie i PR)
 
@@ -36,9 +38,8 @@ i integruje zmiany. Przed przyjęciem każdego wyniku przeczytaj cały diff, pop
 i uruchom odpowiednie testy. Gdy Flash utknie, doprecyzuj zadanie lub przejmij trudną część.
 
 Projekt prowadzi jeden agent-koordynator (do 20.12.2026 Claude; może go zastąpić Codex lub inny model).
-Jeśli masz **koordynować** — planować, rozdzielać zadania, przeglądać PR-y — zacznij od
-`docs/agents/COORDINATOR.md`, potem `docs/agents/STATE.md` (stan) i `TASKS.md` (bieżąca kolejka).
-Prompt startowy: `docs/agents/HANDOFF_PROMPT.md`. Jeśli dostałeś jedno **zadanie wykonawcze**,
+Jeśli masz **koordynować** — planować, rozdzielać zadania, przeglądać PR-y — po `docs/HANDOFF.md`
+przeczytaj `docs/agents/COORDINATOR.md` (rola i zasady). Teksty do wklejenia: `docs/agents/HANDOFF_PROMPT.md`. Jeśli dostałeś jedno **zadanie wykonawcze**,
 trzymaj się jego opisu (`docs/agents/queue/<ID>.md` albo issue) i zasad poniżej.
 
 ## 1. Zanim zaczniesz
@@ -99,7 +100,7 @@ Sentry, Plausible (tmcstudio.app) i Umami Cloud (strony i sklep, region EU, darm
    Build, Run Tests, E2E Tests, DB Tests. Czerwone = popraw, nie wyłączaj testów.
 7. **Merge:** Krystian (przycisk albo „scal N” dla koordynatora). Agent wykonawca nie scala swoich PR-ów
    i po otwarciu PR nie robi rebase ani force-push. PR z migracją i każda zmiana produkcji: tylko po „tak” Krystiana.
-8. **Po merge:** sprawdź deploy, odhacz `TASKS.md` i `STATE.md` (robi koordynator); przy wydaniu wersja i `CHANGELOG.md`
+8. **Po merge:** sprawdź deploy, zaktualizuj `docs/HANDOFF.md` i `TASKS.md` (robi koordynator); przy wydaniu wersja i `CHANGELOG.md`
    (`docs/VERSIONING.md`).
 
 Zasady stałe:

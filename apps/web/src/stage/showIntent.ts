@@ -17,9 +17,10 @@ export interface ShowIntent {
   scope?: SaveScope;
   /** The step chosen for saving. */
   scene?: number;
-  portrait: boolean;
   /** Seen from straight above. */
   flat: boolean;
+  /** The pitch in the file, when not as on the board. */
+  orientation?: 'portrait' | 'landscape';
   cycle: 'monthly' | 'yearly';
   /** Saving a file (also when missing) or posting it with a text. */
   action?: 'save' | 'share';

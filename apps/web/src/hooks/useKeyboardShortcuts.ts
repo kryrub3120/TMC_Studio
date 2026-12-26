@@ -14,7 +14,7 @@ import { useBoardStore } from '../store';
 import { usePlaybackStore } from '../store/usePlaybackStore';
 import { useUIStore } from '../store/useUIStore';
 import { useAuthStore } from '../store/useAuthStore';
-import { isTextElement, isPlayerElement, isZoneElement, isArrowElement } from '@tmc/core';
+import { isTextElement, isPlayerElement, isZoneElement, isArrowElement, stepFontSize } from '@tmc/core';
 import { togglePrintView } from '../utils/printView';
 import { formations } from '@tmc/presets';
 import { isDialogOpen, useTranslation } from '@tmc/ui';
@@ -168,10 +168,6 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
     if (isDialogOpen()) return;
     if (e.code === 'Space' && e.target instanceof Element && e.target.closest('[data-touch-layer] button')) return;
     const isCmd = e.metaKey || e.ctrlKey;
-    // The project list under the pitch owns 1-3, N, K and, from its cards, the arrows.
-    if (!isCmd && !e.altKey && !e.shiftKey && document.querySelector('[data-testid="library-strip"]')
-      && (/^(Digit[123]|Key[NK])$/.test(e.code)
-        || (/^Arrow(Left|Right)$/.test(e.key) && e.target instanceof Element && e.target.closest('[data-testid="library-strip"]')))) return;
     // An open menu of the top bar closes on Escape; the board keeps its selection.
     if (e.key === 'Escape' && document.querySelector('[data-menu-backdrop]')) return;
     // An open wheel takes these keys for itself (see RadialMenu).
@@ -396,7 +392,14 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
         break;
         
       case 't':
-        if (!isCmd) {
+        if (!isCmd && e.shiftKey) {
+          // The session plan bar. Only the wide layout has it.
+          const { breakpoint, focusMode, bottomStrip, setBottomStrip } = useUIStore.getState();
+          if (!focusMode && (breakpoint === 'lg' || breakpoint === 'xl')) {
+            e.preventDefault();
+            setBottomStrip(bottomStrip === 'session' ? null : 'session');
+          }
+        } else if (!isCmd) {
           e.preventDefault();
           addTextAtCursor();
           showTranslatedToast('text');
@@ -841,7 +844,7 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
               }
             } else {
               // Up = increase font size
-              const newSize = Math.min(72, (textEl.fontSize || 18) + 2);
+              const newSize = stepFontSize(textEl.fontSize, 1);
               updateTextProperties(textEl.id, { fontSize: newSize });
               showTranslatedToast('fontSize', { size: newSize });
             }
@@ -867,7 +870,7 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
               updateTextProperties(textEl.id, { backgroundColor: undefined });
               showTranslatedToast('backgroundRemoved');
             } else {
-              const newSize = Math.max(8, (textEl.fontSize || 18) - 2);
+              const newSize = stepFontSize(textEl.fontSize, -1);
               updateTextProperties(textEl.id, { fontSize: newSize });
               showTranslatedToast('fontSize', { size: newSize });
             }

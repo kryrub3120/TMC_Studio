@@ -1,6 +1,6 @@
 /** Place and colour of the captions, kept to a few choices that always read well on grass. */
 
-import type { CaptionAlign } from '@tmc/core';
+import { DEFAULT_ACCENT, type CaptionAlign } from '@tmc/core';
 import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import './captionStyle.css';
@@ -20,7 +20,7 @@ export function CaptionStylePicker() {
   const style = useBoardStore((s) => s.document.captionStyle);
   const setStyle = useBoardStore((s) => s.setCaptionStyle);
   const align = captionAlign(style?.align);
-  const color = style?.color ?? CAPTION_COLORS[0];
+  const color = style?.color ?? DEFAULT_ACCENT;
   return (
     // Keeping the focus in the caption keeps the keyboard on the screen.
     <div className="caption-style" data-testid="caption-style" onMouseDown={(e) => e.preventDefault()}>

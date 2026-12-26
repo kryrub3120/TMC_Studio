@@ -7,6 +7,8 @@ import { BoardPage } from "./app/board/BoardPage";
 import { useBoardStore } from "./store";
 import { withCurrentStepElements } from "./store/slices/documentSlice";
 import "@fontsource-variable/inter";
+import "@fontsource/barlow-condensed/600.css";
+import "@fontsource/barlow-condensed/700.css";
 import "./index.css";
 
 // Local preview only. Never mount AppShell, restore a cloud project or initialize auth.

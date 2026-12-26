@@ -142,6 +142,23 @@ Utwórz produkty zgodne z `ENTITLEMENTS.md`:
 2. [x] Numeracja konta działa; stopka przyszłych faktur zawiera pełne dane spółki, NIP, REGON, KRS i adres (2026-08-11).
 3. [ ] Potwierdzić na drugim adresie klienta dostarczenie e-maila z fakturą po odnowieniu lub kolejnym kontrolowanym zakupie.
 
+### Faktury i KSeF (stan na 2026-12-26)
+
+Według właściciela (2026-12-26) spółka ma KSeF, a księgowa zaakceptowała sposób fakturowania. Sam zakres akceptacji nie jest spisany w repo.
+
+| Sprzedaż | KSeF |
+|---|---|
+| Firma z polskim NIP | **obowiązkowo**; od 2027-01-01 bez wyjątku dla małych sprzedawców (limit 10 000 zł/mies. kończy się 2026-12-31) |
+| Konsument (bez NIP) | nieobowiązkowo |
+| Firma z zagranicy (odwrotne obciążenie) | zasady przekazania faktury potwierdza księgowa |
+
+- Kary za błędy w KSeF odroczone do 2028-01-01 (ustawa podpisana 2026-12-16). Obowiązek wystawiania od 2027-01-01 obowiązuje.
+- **Stripe nie wysyła faktur do KSeF**, a repo nie ma takiej integracji. Fakturę dla polskiej firmy trzeba wystawić w KSeF z systemu spółki, na podstawie płatności w Stripe (NIP zbiera Checkout przez `tax_id_collection`).
+- Do ustalenia z księgową: dokument, który Stripe sam generuje dla subskrypcji, nie może działać jako druga faktura za tę samą sprzedaż.
+- VAT UE B2C: próg 10 000 EUR (42 000 zł) i OSS bez zmiany kwoty w 2027. UK: sprzedawca spoza UK rejestruje się do VAT przy sprzedaży usług cyfrowych konsumentom, a Checkout nie blokuje dziś klientów z UK.
+
+Źródła: [KSeF, ustawa o odroczeniu kar](https://kaszuby24.pl/ksef-bez-kar-w-2027-prezydent-podpisal-ustawe/) · [harmonogram KSeF](https://ksef-poradnik.pl/harmonogram-ksef-2026-2027/) · [GOV.UK, usługi cyfrowe](https://www.gov.uk/guidance/the-vat-rules-if-you-supply-digital-services-to-private-consumers)
+
 ### Krok 7 — Integracja z aplikacją (Supabase)
 1. Skonfiguruj **webhooki** Stripe → endpoint aplikacji: `checkout.session.completed`, `customer.subscription.created/updated/deleted`, `invoice.paid`, `invoice.payment_failed`.
 2. Na podstawie zdarzeń ustawiaj `subscriptionTier` użytkownika w Supabase (`free` / `pro` / `team`) — spójnie z `derivePlan()` w `entitlements.ts`.

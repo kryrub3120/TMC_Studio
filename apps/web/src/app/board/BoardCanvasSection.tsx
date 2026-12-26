@@ -35,7 +35,7 @@ import { CanvasShell } from '../../components/CanvasShell';
 import { BoardCanvas } from '../../components/Canvas/BoardCanvas';
 import { CanvasAdapter, type CanvasAdapterProps } from './canvas/CanvasAdapter';
 import { hasCoarsePointer } from './tutorialVisibility';
-import { useTranslation } from '@tmc/ui';
+import { useTranslation, useLayer } from '@tmc/ui';
 import { useUIStore, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP } from '../../store/useUIStore';
 import { useBoardStore } from '../../store';
 import { zoomToCursorPan, clampPanOffset, centerPanOffset } from '../../utils/viewportUtils';
@@ -43,6 +43,8 @@ import { useTouchGestures } from '../../hooks/useTouchGestures';
 
 export interface BoardCanvasSectionProps {
   switchInHeader?: boolean;
+  /** The phone bar has its own way to 2,5D. */
+  phone?: boolean;
   squadTarget?: HTMLElement | null;
   coachPro: boolean;
   onManageSquad: () => void;
@@ -727,6 +729,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     setTouchTarget(undefined);
     onMenuClose();
   };
+  useLayer(editable && Boolean(origin), closeWheel);
   const single = selectedIds.length === 1 ? elements.find((el) => el.id === selectedIds[0]) : undefined;
   const deletableCount = selectedIds.filter((id) => !isElementLocked?.(id)).length;
   const singleTap = selectedIds.length === 1 && touchTarget === selectedIds[0] ? touchPoint : undefined;
@@ -1019,9 +1022,9 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
           />
         )}
       </CanvasShell>
-      {!props.switchInHeader && !focusMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
+      {!props.switchInHeader && !props.phone && !focusMode && QUICK_ANIMATION_ENABLED && <ViewSwitch className="on-board" />}
       {/* On the pitch, at its foot: where the file will write it too. */}
-      {QUICK_ANIMATION_ENABLED && focusBars && !effectPanel && (focusMode || !!props.barTarget) && <StepTitle />}
+      {QUICK_ANIMATION_ENABLED && focusBars && !effectPanel && (focusMode || !!props.barTarget || props.phone) && <StepTitle />}
       {focusMode ? bottomBar : props.barTarget && createPortal(bottomBar, props.barTarget)}
       {!focusMode && !props.barTarget && effectsOpen && editable && QUICK_ANIMATION_ENABLED && (
         <div data-touch-layer="" className="coach-bottom"

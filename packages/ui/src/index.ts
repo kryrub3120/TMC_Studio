@@ -41,7 +41,7 @@ export { RightPanel } from './RightPanel.js';
 export type { RightPanelProps } from './RightPanel.js';
 
 // New UI components (v2)
-export { BoardTools, TopBar } from './TopBar.js';
+export { BoardTools, TopBar, EQUIPMENT_ITEMS, MiniEquipmentGlyph } from './TopBar.js';
 export type { TopBarProps, ExportFormat } from './TopBar.js';
 
 export { RightInspector } from './RightInspector.js';
@@ -127,7 +127,7 @@ export type { SettingsTab } from './SettingsModal.js';
 export { UpgradeSuccessModal } from './UpgradeSuccessModal.js';
 export { LimitReachedModal } from './LimitReachedModal.js';
 export { isDialogOpen, useDialog } from './useDialog.js';
-export { useLayer, setEscapeGuard, setExitPrompt, setExitPromptOpen } from './backStack.js';
+export { useLayer, setEscapeGuard, setExitPrompt, setExitPromptOpen, hasPageBehind } from './backStack.js';
 export { CloseButton } from './CloseButton.js';
 export { ConfirmModal } from './ConfirmModal.js';
 export type { ConfirmModalProps } from './ConfirmModal.js';

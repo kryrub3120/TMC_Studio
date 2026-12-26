@@ -23,6 +23,8 @@ const layers: Layer[] = [];
 let exitPrompt: (() => void) | null = null;
 /** True when the extra entry under the board exists, so the next back asks first. */
 let armed = false;
+/** False in a tab opened straight on the board: there is no page to go back to. */
+let pageBehind = false;
 /** True while our own history.go() is on its way. */
 let travelling: ReturnType<typeof setTimeout> | null = null;
 /** Our entries that still exist in front of the current one. */
@@ -107,6 +109,7 @@ function onEscape(event: KeyboardEvent) {
   if (event.key !== 'Escape' || event.defaultPrevented || !top?.escape || escapeBlocked()) return;
   if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
   event.preventDefault();
+  event.stopImmediatePropagation();
   top.close();
 }
 
@@ -119,8 +122,11 @@ function start() {
   window.addEventListener('popstate', onPopState);
   window.addEventListener('pointerup', onGesture, true);
   window.addEventListener('keydown', onGesture, true);
-  window.addEventListener('keydown', onEscape);
 }
+
+// Added when the module loads, so it runs before any shortcut has had a chance to
+// clear the selection that the guard looks at.
+if (typeof window !== 'undefined') window.addEventListener('keydown', onEscape, true);
 
 /** Adds a layer; the returned function takes it off the list. */
 export function addLayer(close: () => void, options: LayerOptions = {}): () => void {
@@ -158,14 +164,24 @@ export function setEscapeGuard(blocked: () => boolean) {
 export function setExitPrompt(ask: (() => void) | null) {
   start();
   exitPrompt = ask;
+  if (ask) pageBehind = window.history.length > 1;
   if (!ask) {
     armed = false;
     schedule();
   }
 }
 
+/** Closing the question means "stay": the next back asks again. */
 export function setExitPromptOpen(open: boolean) {
   promptOpen = open;
+  if (open || !exitPrompt) return;
+  armed = true;
+  schedule();
+}
+
+/** Whether "leave" can go back, or has to open another page. */
+export function hasPageBehind() {
+  return pageBehind;
 }
 
 /** Tests only. */
@@ -173,6 +189,7 @@ export function resetBackStack() {
   layers.length = 0;
   exitPrompt = null;
   armed = false;
+  pageBehind = false;
   promptOpen = false;
   ahead = 0;
   seen = 0;

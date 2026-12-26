@@ -12,6 +12,7 @@
  * - Double-click protection
  */
 
+import { useLayer } from './backStack.js';
 import React, { useEffect, useCallback, useRef, useState } from 'react';
 import { useTranslation } from './i18n.js';
 
@@ -38,6 +39,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  useLayer(isOpen, onCancel);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
   const previousActiveElementRef = useRef<HTMLElement | null>(null);

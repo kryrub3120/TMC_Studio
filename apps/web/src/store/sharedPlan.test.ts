@@ -5,7 +5,7 @@ import type { Project } from '../lib/supabase';
 const api = vi.hoisted(() => ({ getProjects: vi.fn(), createProject: vi.fn(), updateProject: vi.fn() }));
 vi.mock('../lib/supabase', async (original) => ({ ...await original<object>(), ...api }));
 
-const { changePlan, claimSharedPlan, flushPlan, mergePlans, openPlanDate, useSharedPlanStore } = await import('./sharedPlan');
+const { changePlan, claimSharedPlan, flushPlan, mergePlans, movePlan, openPlanDate, useSharedPlanStore } = await import('./sharedPlan');
 const { useBoardStore } = await import('./index');
 
 const DAY = '2026-12-23';
@@ -22,7 +22,7 @@ beforeEach(() => {
   api.getProjects.mockResolvedValue([]);
   api.createProject.mockImplementation(async input => ({ id: 'new', ...input }));
   api.updateProject.mockImplementation(async (id, input) => ({ id, ...input }));
-  useSharedPlanStore.setState({ userId: 'coach', picked: null, drafts: {} });
+  useSharedPlanStore.setState({ userId: 'coach', picked: null, drafts: {}, failed: {} });
   useBoardStore.setState({ cloudProjectId: null, cloudProjects: [] });
 });
 
@@ -77,5 +77,41 @@ describe('shared plan', () => {
     expect(merged.exercises.map(e => e.id)).toEqual(['a', 'b']);
     expect(merged.venue).toBe('Orlik');
     expect(merged.staff).toBe('Jan');
+  });
+});
+
+describe('moving and renaming a shared plan', () => {
+  it('moves the saved plan to the new day and keeps one project', async () => {
+    api.getProjects.mockResolvedValue([project('plan', details({ exercises: [item('a')] }))]);
+    await movePlan(DAY, '2026-12-28', { id: 'plan', name: 'Trening', details: details({ exercises: [item('a')] }) }, DAY);
+    expect(api.createProject).not.toHaveBeenCalled();
+    expect(savedDocument().sessionPlanDetails.date).toBe('2026-12-28');
+    expect(useSharedPlanStore.getState().picked?.date).toBe('2026-12-28');
+    expect(useSharedPlanStore.getState().drafts).toEqual({});
+  });
+
+  it('does not create a second plan when a new one moves while it is being saved', async () => {
+    let finish!: () => void;
+    api.createProject.mockImplementationOnce(input => new Promise(resolve => { finish = () => resolve({ id: 'new', ...input }); }));
+    changePlan(DAY, { id: null, name: 'Trening', details: details({ exercises: [item('a')] }) });
+    const first = flushPlan(DAY);
+    await vi.waitFor(() => expect(api.createProject).toHaveBeenCalled());
+    api.getProjects.mockResolvedValue([project('new', details({ exercises: [item('a')] }))]);
+    const second = movePlan(DAY, '2026-12-28', useSharedPlanStore.getState().drafts[DAY], DAY);
+    finish();
+    await first;
+    await second;
+    expect(api.createProject).toHaveBeenCalledTimes(1);
+    expect(api.updateProject.mock.calls[0][0]).toBe('new');
+  });
+
+  it('sends a typed name to the project and remembers a failed save', async () => {
+    api.getProjects.mockResolvedValue([project('plan', details({}))]);
+    api.updateProject.mockRejectedValueOnce(new Error('offline'));
+    changePlan(DAY, { id: 'plan', name: 'Pressing', renamed: true, details: details({}) });
+    expect(await flushPlan(DAY)).toBe(false);
+    expect(useSharedPlanStore.getState().failed?.[DAY]).toBe(true);
+    expect(await flushPlan(DAY)).toBe(true);
+    expect(api.updateProject.mock.calls[1][1]).toMatchObject({ name: 'Pressing', document: { name: 'Pressing' } });
   });
 });

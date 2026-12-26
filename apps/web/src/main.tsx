@@ -10,6 +10,8 @@ import { getPublicRoute, localizePublicPath } from "./seo/publicSeo";
 import { rememberLanguageFromUrl } from "./lib/languageFromUrl";
 import { rememberContentSiteReturn } from "./lib/contentSiteReturn";
 import "@fontsource-variable/inter";
+import "@fontsource/barlow-condensed/600.css";
+import "@fontsource/barlow-condensed/700.css";
 import "./index.css";
 
 const isTauri =

@@ -10,6 +10,8 @@ import { isLightPitch } from '@tmc/core';
 import type Konva from 'konva';
 import { drawMark } from '../stage/drawMark';
 import type { GifTimelineFrame } from './gifTimeline';
+import { drawBoardPage, pageOrientation, type BoardPage } from './boardPdf';
+import { loadPdfFonts, markImage, registerFonts, type CardImage } from './pdfPage';
 
 export interface ExportOptions {
   filename: string;
@@ -209,62 +211,74 @@ export async function exportGIF(
   URL.revokeObjectURL(url);
 }
 
+export interface PdfOptions extends ExportOptions {
+  /** Colour of the grass: it also fills the space around it, where the goals stand. */
+  background?: string;
+  /** Number and name of a step, as printed on its page. */
+  describeStep?: (index: number) => { counter: string; caption: string };
+}
+
 /**
- * Export all steps as multi-page PDF (lazy loaded jsPDF)
+ * Export all steps as an A4 PDF, one step per page (lazy loaded jsPDF)
  */
 export async function exportPDF(
   captureFrame: () => Promise<string>,
   goToStep: (index: number) => void,
   totalSteps: number,
-  options: ExportOptions,
+  options: PdfOptions,
   onProgress?: (percent: number) => void
 ): Promise<void> {
-  const frames: string[] = [];
-  
+  const background = options.background ?? '#ffffff';
+  const pages: BoardPage[] = [];
+
   // Capture all frames
   for (let i = 0; i < totalSteps; i++) {
     goToStep(i);
     await new Promise((r) => setTimeout(r, 100));
-    
-    const dataUrl = await captureFrame();
-    frames.push(dataUrl);
+
+    pages.push({
+      picture: await pagePicture(await captureFrame(), background),
+      ...(options.describeStep?.(i) ?? { counter: '', caption: '' }),
+    });
     onProgress?.((i + 1) / totalSteps * 100);
   }
-  
-  if (frames.length === 0) return;
-  
-  // Get dimensions from first frame
+
+  if (pages.length === 0) return;
+
+  // Lazy load jsPDF (code splitting)
+  const [{ jsPDF }, fonts] = await Promise.all([import('jspdf'), loadPdfFonts()]);
+  const orientation = pageOrientation(pages[0].picture);
+  const pdf = new jsPDF({ orientation, unit: 'pt', format: 'a4', compress: true });
+  registerFonts(pdf, fonts);
+  const shared = { title: options.filename, mark: markImage(), forPrint: isLightPitch(background) };
+
+  pages.forEach((page, index) => {
+    if (index > 0) pdf.addPage('a4', orientation);
+    drawBoardPage(pdf, page, shared);
+  });
+
+  pdf.save(`${options.filename}.pdf`);
+}
+
+/** The captured board on the colour of its grass, as JPEG to keep the file small. */
+async function pagePicture(dataUrl: string, background: string): Promise<CardImage> {
   // A picture that does not load must end with a message, not with silence.
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
     const picture = new Image();
     const timer = setTimeout(() => reject(new Error('Image load timed out')), 15_000);
     picture.onload = () => { clearTimeout(timer); resolve(picture); };
     picture.onerror = () => { clearTimeout(timer); reject(new Error('Failed to load image')); };
-    picture.src = frames[0];
+    picture.src = dataUrl;
   });
-  
-  const { width, height } = img;
-  
-  // Lazy load jsPDF (code splitting)
-  const { jsPDF } = await import('jspdf');
-  
-  // Create PDF with landscape/portrait based on dimensions
-  const orientation = width > height ? 'landscape' : 'portrait';
-  const pdf = new jsPDF({
-    orientation,
-    unit: 'px',
-    format: [width, height],
-  });
-  
-  // Add each frame as a page
-  frames.forEach((dataUrl, index) => {
-    if (index > 0) {
-      pdf.addPage([width, height], orientation);
-    }
-    pdf.addImage(dataUrl, 'PNG', 0, 0, width, height);
-  });
-  
-  pdf.save(`${options.filename}.pdf`);
+  const canvas = document.createElement('canvas');
+  canvas.width = img.width;
+  canvas.height = img.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Failed to get canvas context');
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0);
+  return { data: canvas.toDataURL('image/jpeg', 0.92), width: canvas.width, height: canvas.height };
 }
 
 /**

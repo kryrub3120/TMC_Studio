@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { newSessionDate, DEFAULT_SESSION_PLAN_DETAILS, type CoachingProfile, type SessionPlanDetails } from '@tmc/core';
+import { newSessionDate, DEFAULT_SESSION_PLAN_DETAILS, type SessionPlanDetails } from '@tmc/core';
 import { useTranslation } from '@tmc/ui';
 import { useEntitlements } from '../../hooks/useEntitlements';
 import { isSupabaseEnabled } from '../../lib/supabase';
@@ -7,36 +7,12 @@ import { useBoardStore } from '../../store';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useUIStore } from '../../store/useUIStore';
 import {
-  changePlan, claimSharedPlan, findPlan, flushAllPlans, openPlanDate, planDetails, useSharedPlanStore,
+  changePlan, claimSharedPlan, findPlan, flushAllPlans, flushPlan, movePlan, openPlanDate, planDetails, useSharedPlanStore,
 } from '../../store/sharedPlan';
 
 /** Local calendar day as the `yyyy-mm-dd` value a plan stores. */
 export function toDateValue(date: Date) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-}
-
-/** What a plan of that day starts with, before anything is written into it. */
-export function freshPlan(date: string, defaults: CoachingProfile['sessionDefaults'], t: (key: string) => string) {
-  const [year, month, day] = date.split('-');
-  const template = defaults?.nameTemplate.trim() || t('projects.defaultSessionNameWithDate');
-  return {
-    name: template.replaceAll('{date}', `${day}.${month}.${year}`),
-    details: {
-      ...DEFAULT_SESSION_PLAN_DETAILS,
-      date,
-      venue: defaults?.venue ?? '',
-      startTime: defaults?.startTime ?? '',
-      microcycleDay: defaults?.microcycleDay ?? '',
-    } satisfies SessionPlanDetails,
-  };
-}
-
-/** The first day from tomorrow that has no plan yet. */
-export function nextFreeDate(taken: Set<string>, now: Date): string {
-  for (let ahead = 1; ; ahead++) {
-    const date = toDateValue(new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead));
-    if (!taken.has(date)) return date;
-  }
 }
 
 /**
@@ -50,7 +26,7 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
   const shared = Boolean(userId) && isSupabaseEnabled() && boardType !== 'session';
   const cloudProjects = useBoardStore(s => s.cloudProjects);
   const fetchCloudProjects = useBoardStore(s => s.fetchCloudProjects);
-  const { picked, drafts } = useSharedPlanStore();
+  const { picked, drafts, failed } = useSharedPlanStore();
   const [now] = useState(() => new Date());
   const profile = useUIStore(s => s.coachingProfile);
   const auto = toDateValue(newSessionDate(profile.sessionDefaults, now));
@@ -69,20 +45,39 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
   const draft = drafts[date];
   const existing = draft?.id ? cloudProjects.find(p => p.id === draft.id) : findPlan(cloudProjects, date);
 
-  const fresh = useMemo(() => freshPlan(date, profile.sessionDefaults, t), [date, profile.sessionDefaults, t]);
+  const fresh = useMemo(() => {
+    const [year, month, day] = date.split('-');
+    const template = profile.sessionDefaults?.nameTemplate.trim() || t('projects.defaultSessionNameWithDate');
+    return {
+      name: template.replaceAll('{date}', `${day}.${month}.${year}`),
+      details: {
+        ...DEFAULT_SESSION_PLAN_DETAILS,
+        date,
+        venue: profile.sessionDefaults?.venue ?? '',
+        startTime: profile.sessionDefaults?.startTime ?? '',
+        microcycleDay: profile.sessionDefaults?.microcycleDay ?? '',
+      } satisfies SessionPlanDetails,
+    };
+  }, [date, profile.sessionDefaults, t]);
 
   const name = draft?.name ?? existing?.name ?? fresh.name;
   const details = draft?.details ?? (existing ? planDetails(existing) : fresh.details);
 
-  const change = (patch: Partial<SessionPlanDetails>) => {
+  /** False, with the offer shown, when this would be one plan too many. */
+  const allowed = () => {
+    if (draft || existing) return true;
+    const count = cloudProjects.filter(p => p.document.projectType === 'session').length
+      + Object.values(drafts).filter(other => !other.id).length;
+    // The same limit as for a plan made in the library.
+    if (can('createProject', { projectCount: count }) !== 'hard-block') return true;
+    onLimit();
+    return false;
+  };
+
+  const write = (patch: Partial<SessionPlanDetails>, rename?: string) => {
+    if (!allowed()) return false;
     const id = draft?.id ?? existing?.id ?? null;
-    if (!id && !draft) {
-      const count = cloudProjects.filter(p => p.document.projectType === 'session').length
-        + Object.values(drafts).filter(other => !other.id).length;
-      // The same limit as for a plan made in the library.
-      if (can('createProject', { projectCount: count }) === 'hard-block') { onLimit(); return false; }
-    }
-    changePlan(date, { id, name, details: { ...details, ...patch } });
+    changePlan(date, { id, name: rename ?? name, renamed: rename !== undefined || draft?.renamed, details: { ...details, ...patch } });
     return true;
   };
 
@@ -92,8 +87,31 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
     ...Object.entries(drafts).filter(([, other]) => other.details.exercises.length).map(([day]) => day),
   ]);
 
+  /**
+   * The day of the open plan. A day that already has a plan opens that one;
+   * a free day takes this plan with it.
+   */
+  const pickDate = (next: string, rename?: string) => {
+    const today = toDateValue(now);
+    const taken = drafts[next] || findPlan(cloudProjects, next);
+    // A plan nobody has touched is not there yet: there is nothing to take along.
+    if (next === date || taken || (!draft && !existing && rename === undefined)) {
+      if (rename !== undefined) write({}, rename);
+      useSharedPlanStore.setState({ picked: { date: next, on: today } });
+    } else if (allowed()) {
+      void movePlan(date, next, {
+        id: draft?.id ?? existing?.id ?? null, name: rename ?? name,
+        renamed: rename !== undefined || draft?.renamed, key: draft?.key, details,
+      }, today);
+    }
+  };
+
   return {
-    shared, ready, date, name, details, change, planned, unsaved: Boolean(draft),
-    pickDate: (next: string) => useSharedPlanStore.setState({ picked: { date: next, on: toDateValue(now) } }),
+    shared, ready, date, name, details, planned, pickDate,
+    change: (patch: Partial<SessionPlanDetails>) => write(patch),
+    rename: (next: string) => write({}, next),
+    unsaved: Boolean(draft),
+    failed: Boolean(draft && failed?.[date]),
+    retry: () => void flushPlan(date),
   };
 }

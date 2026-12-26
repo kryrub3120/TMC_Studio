@@ -35,3 +35,5 @@ export type { DrawingNodeProps } from './DrawingNode.js';
 
 export { EquipmentNode } from './EquipmentNode.js';
 export type { EquipmentNodeProps } from './EquipmentNode.js';
+
+export { useBoardFont } from './boardFont.js';

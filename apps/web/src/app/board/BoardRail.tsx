@@ -3,13 +3,13 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from '@tmc/ui';
 
-export type BoardPanel = 'library' | 'graphic' | 'exercise' | 'session' | 'add' | 'squad' | 'formations' | 'pitch';
+export type LibrarySection = 'all' | 'graphic' | 'exercise' | 'session';
 
-/** The first four open a list under the pitch; the rest are tools for the board. */
-const PANELS: BoardPanel[] = ['library', 'graphic', 'exercise', 'session', 'add', 'squad', 'formations', 'pitch'];
-const LABELS: Partial<Record<BoardPanel, string>> = {
-  graphic: 'boardRail.menu.graphic', exercise: 'boardRail.menu.exercise', session: 'boardRail.menu.session',
-};
+export type BoardPanel = 'library' | 'graphics' | 'add' | 'squad' | 'formations' | 'exercise' | 'session' | 'pitch';
+
+const PANELS: BoardPanel[] = ['library', 'graphics', 'exercise', 'session', 'add', 'squad', 'formations', 'pitch'];
+/** These three open a list of saved work, so they are named in the plural. */
+const LABELS: Partial<Record<BoardPanel, string>> = { exercise: 'exercises', session: 'sessions' };
 
 function Icon({ children }: { children: ReactNode }) {
   return (
@@ -39,10 +39,11 @@ const ICONS: Record<BoardPanel, ReactNode> = {
       <path d="M18 6.5l2 .5-2.5 11.5-2-.5" />
     </Icon>
   ),
-  graphic: (
+  graphics: (
     <Icon>
-      <rect x="4" y="5" width="16" height="14" rx="1.5" />
-      <path d="M4 16l5-5 4 4 3-3 4 4M15 9h.01" />
+      <rect x="3.5" y="5" width="17" height="14" rx="2" />
+      <circle cx="9" cy="10" r="1.5" />
+      <path d="M5 17l5-4 3 2.500 3-3.500 3.500 4" />
     </Icon>
   ),
   add: (
@@ -108,7 +109,7 @@ export function BoardRail({
       data-testid="board-rail"
       className="flex w-20 flex-col shrink-0 self-stretch overflow-y-auto bg-surface border-r border-border"
     >
-      <div className="flex min-h-full flex-col gap-1 p-1.5">
+      <div className="flex flex-col gap-1 p-1.5">
         {PANELS.map((panel) => {
           const selected = active === panel || strip === panel;
           return (
@@ -118,14 +119,14 @@ export function BoardRail({
               data-testid={`rail-${panel}`}
               aria-pressed={selected}
               onClick={() => onSelect(panel)}
-              className={`flex min-h-[44px] w-full flex-[0_1_58px] flex-col ${panel === 'add' ? 'mt-2' : ''} items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-xs font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-surface ${
+              className={`flex min-h-[64px] w-full shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-xs font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-surface ${
                 selected
                   ? 'bg-accent/10 text-accent hover:bg-accent/15'
                   : 'text-muted hover:bg-surface2 hover:text-text'
               }`}
             >
               {ICONS[panel]}
-              <span>{t(LABELS[panel] ?? `boardRail.${panel}`)}</span>
+              <span>{t(`boardRail.${LABELS[panel] ?? panel}`)}</span>
             </button>
           );
         })}

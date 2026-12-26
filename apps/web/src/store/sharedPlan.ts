@@ -22,6 +22,10 @@ export interface PlanDraft {
   id: string | null;
   name: string;
   details: SessionPlanDetails;
+  /** The coach typed the name, so it replaces the one the project has. */
+  renamed?: boolean;
+  /** Follows the draft when it moves to another day while being saved. */
+  key?: string;
 }
 
 interface Saved {
@@ -29,6 +33,8 @@ interface Saved {
   picked: { date: string; on: string } | null;
   /** Unsaved plans by day. */
   drafts: Record<string, PlanDraft>;
+  /** Days whose last upload failed. */
+  failed?: Record<string, boolean>;
 }
 
 export const SHARED_PLAN_STORAGE_KEY = 'tmc-studio-shared-plan';
@@ -81,10 +87,28 @@ export function mergePlans(base: SessionPlanDetails, extra: SessionPlanDetails):
 
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
+const markFailed = (date: string, failed: boolean) =>
+  useSharedPlanStore.setState(state => ({ failed: { ...state.failed, [date]: failed } }));
+
 export function changePlan(date: string, draft: PlanDraft) {
-  useSharedPlanStore.setState(state => ({ drafts: { ...state.drafts, [date]: draft } }));
+  markFailed(date, false);
+  useSharedPlanStore.setState(state => ({
+    drafts: { ...state.drafts, [date]: { ...draft, key: draft.key ?? state.drafts[date]?.key ?? crypto.randomUUID() } },
+  }));
   clearTimeout(timers.get(date));
   timers.set(date, setTimeout(() => void flushPlan(date), 600));
+}
+
+/** Gives the plan another day that has none yet, and saves it there right away. */
+export function movePlan(from: string, to: string, draft: PlanDraft, today: string) {
+  clearTimeout(timers.get(from));
+  useSharedPlanStore.setState(state => {
+    const drafts = { ...state.drafts };
+    delete drafts[from];
+    drafts[to] = { ...draft, key: draft.key ?? crypto.randomUUID(), details: { ...draft.details, date: to } };
+    return { drafts, picked: { date: to, on: today }, failed: { ...state.failed, [from]: false, [to]: false } };
+  });
+  return flushPlan(to);
 }
 
 function dropDraft(date: string, saved: PlanDraft, id: string) {
@@ -93,6 +117,10 @@ function dropDraft(date: string, saved: PlanDraft, id: string) {
     // Edited while the write was in flight: keep the newer draft and remember its project.
     if (drafts[date] === saved) delete drafts[date];
     else if (drafts[date]) drafts[date] = { ...drafts[date], id };
+    else {
+      const moved = Object.keys(drafts).find(day => drafts[day].key === saved.key);
+      if (moved) drafts[moved] = { ...drafts[moved], id };
+    }
     return { drafts };
   });
 }
@@ -119,7 +147,7 @@ export function flushPlan(date: string): Promise<boolean> {
 
       if (target && target.id === useBoardStore.getState().cloudProjectId) {
         // The plan is open as the board: the editor saves it with everything else.
-        useBoardStore.setState(state => ({ document: { ...state.document, sessionPlanDetails: details, updatedAt: new Date().toISOString() } }));
+        useBoardStore.setState(state => ({ document: { ...state.document, ...(draft.renamed ? { name: draft.name } : {}), sessionPlanDetails: details, updatedAt: new Date().toISOString() } }));
         useBoardStore.getState().markDirty();
         dropDraft(date, draft, target.id);
         return true;
@@ -127,13 +155,14 @@ export function flushPlan(date: string): Promise<boolean> {
 
       const document: BoardDocument = {
         ...(target?.document ?? createDocument(draft.name)),
+        ...(draft.renamed ? { name: draft.name } : {}),
         projectType: 'session',
         sessionPlanDetails: details,
         updatedAt: new Date().toISOString(),
       };
       if (!validateBoardDocument(document).ok) throw new Error('Invalid plan document');
       const saved = target
-        ? await updateProject(target.id, { document })
+        ? await updateProject(target.id, draft.renamed ? { name: draft.name, document } : { document })
         : await createProject({ name: draft.name, description: null, document });
       if (!saved) throw new Error('Failed to save the plan');
       remember(saved);
@@ -141,6 +170,7 @@ export function flushPlan(date: string): Promise<boolean> {
       return true;
     } catch (error) {
       logger.warn('[Shared plan] Save failed:', error);
+      markFailed(date, true);
       useUIStore.getState().showSaveFailureToast();
       return false;
     }

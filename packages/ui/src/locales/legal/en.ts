@@ -55,7 +55,7 @@ export const legalEn: LegalContent = {
           'The plans are: TMC Studio Pro (one person), TMC Studio Team (a club, up to 5 seats), Rondopedia Premium, Throwinpedia Premium and the Tactics Made Clear Pass (all three Premium libraries: Rondopedia, Throwinpedia and Defensopedia, plus TMC Studio Pro). What each plan includes and what it costs is shown in the price list before purchase.',
           'Prices are gross and include any VAT due. You see the amount payable before you buy.',
           'The contract for paid access is concluded when you confirm the purchase in the payment form. Card payments are handled by Stripe; we do not store your full card details. We send a confirmation of the contract to your e-mail address.',
-          'We issue invoices as required by law and make them available electronically. Provide your invoice details, including your tax number, before you pay. You agree to receive invoices electronically.',
+          'We issue invoices as required by law and make them available electronically. Invoices for businesses with a Polish tax ID (NIP) are issued in Poland’s National e-Invoicing System (KSeF). Provide your invoice details, including your tax number, before you pay. You agree to receive invoices electronically.',
         ],
       },
       {

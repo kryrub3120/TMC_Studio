@@ -362,6 +362,55 @@ function PersonCard({ lang, session, id, canChange, onClose }: { lang: Lang; ses
   );
 }
 
+/** The id at the end of the address of a shared animation. */
+export const sharedLinkId = (address: string): string | null => /(?:^|\/a\/)([0-9a-f]{32})\/?(?:[?#].*)?$/.exec(address.trim())?.[1] ?? null;
+
+/** Switches off a reported link; the server checks the role and writes the change log. */
+function SharedLinkOff({ lang, session }: { lang: Lang; session: CloudSession }) {
+  const copy = OVERVIEW_COPY[lang];
+  const [address, setAddress] = useState("");
+  const [reason, setReason] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const id = sharedLinkId(address);
+    if (!id) return setNote(copy.link.wrong);
+    if (!window.confirm(copy.link.confirm)) return;
+    setBusy(true);
+    setNote("");
+    try {
+      const off = await session.read("admin_revoke_shared_animation", { p_id: id, p_reason: reason.trim() });
+      setNote(off ? copy.link.done : copy.link.missing);
+      if (off) {
+        setAddress("");
+        setReason("");
+      }
+    } catch {
+      setNote(copy.failed);
+    }
+    setBusy(false);
+  };
+  return (
+    <form className="adm-ov-card adm-ov-grant" onSubmit={(event) => void submit(event)}>
+      <h2>{copy.link.title}</h2>
+      <p className="adm-ov-muted">{copy.link.hint}</p>
+      <label className="adm-ov-field">
+        <span className="adm-ov-muted">{copy.link.address}</span>
+        <input required maxLength={300} value={address} onChange={(event) => setAddress(event.target.value)} />
+      </label>
+      <label className="adm-ov-field">
+        <span className="adm-ov-muted">{copy.link.reason}</span>
+        <input required maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)} />
+      </label>
+      <div>
+        <button type="submit" className="adm-ov-btn" disabled={busy || !reason.trim()}>{copy.link.off}</button>
+      </div>
+      {note && <p role="status">{note}</p>}
+    </form>
+  );
+}
+
 function UsersPage({ lang, session, initialFilter, canChange }: { lang: Lang; session: CloudSession; initialFilter: Filter; canChange: boolean }) {
   const copy = OVERVIEW_COPY[lang];
   const [search, setSearch] = useState("");
@@ -456,6 +505,7 @@ function UsersPage({ lang, session, initialFilter, canChange }: { lang: Lang; se
           {open && <PersonCard key={open} lang={lang} session={session} id={open} canChange={canChange} onClose={() => setOpen(null)} />}
         </div>
       )}
+      {canChange && <SharedLinkOff lang={lang} session={session} />}
     </>
   );
 }

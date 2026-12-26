@@ -9,6 +9,12 @@ import {
   armShape,
   ballSpin,
   belongsToOneStep,
+  boardFontSize,
+  BOARD_FONT_STACK,
+  CAPTION_FONT_STACK,
+  DEFAULT_ACCENT,
+  NAVY,
+  textLook,
   bubblePointer,
   colorOnPitch,
   hasPosition,
@@ -54,7 +60,7 @@ import { bodyOutline } from './bodyOutline';
 import { bestTilt, createCamera, DEFAULT_MARGIN, isTurned, type Camera, type Frame, type ScreenPoint } from './camera';
 import { drawArrow } from './drawArrow';
 import { drawEquipment, drawGoal } from './drawEquipment';
-import { drawMark, markSize } from './drawMark';
+import { drawMark, markSize, markWidth } from './drawMark';
 import { fillTall, frameOf, hullOf, wholeFrame } from './framing';
 import { shade } from './shade';
 import type { StageAssets } from './StageSource';
@@ -89,6 +95,14 @@ interface DrawOptions {
   flat?: boolean;
 }
 
+interface CaptionBand {
+  x: number;
+  /** Middle of the letters. */
+  y: number;
+  align: CanvasTextAlign;
+  maxWidth: number;
+}
+
 interface Actor {
   element: BoardElement;
   motion: (progress: number) => { x: number; y: number; opacity: number };
@@ -105,8 +119,13 @@ const PLAYER_SIZE = 1.14;
 const BALL_RADIUS = 11;
 const VISION_REACH = 6;
 const GOAL_HEIGHT = 0.38;
-const FONT = 'Inter, system-ui, sans-serif';
-const TITLE_FONT = 'Anton, Impact, "Arial Narrow", sans-serif';
+/** Smallest letters in a file, as a share of its shorter side: 30, 19, 13 and 15 px of a 540 px GIF. */
+const FILE_CAPTION = 0.056;
+const FILE_TEXT = 0.036;
+const FILE_NAME = 0.024;
+const FILE_NUMBER = 15 / 540;
+/** The plate of the caption, in sizes of its letters. */
+const PLATE = { height: 1.45, pad: 0.45, bar: 0.24, slant: 0.24 };
 const TRAIL_MS = 0.2;
 const TEAM_OUTLINE = { stroke: '#ffffff', fill: '#75efd0' };
 /** How high the walls of a zone stand, in board pixels. */
@@ -121,6 +140,7 @@ export class ShowRenderer {
   private readonly exercise: Frame;
   private readonly whole: Frame;
   private closeUp = false;
+  private filed = false;
   private frame: Frame;
   private turned = false;
   private readonly goals: PitchGoal[];
@@ -186,20 +206,40 @@ export class ShowRenderer {
     this.width = 0;
   }
 
+  /**
+   * Frame the picture as a file: the pitch above, and a band under it for the
+   * caption and the mark, so that nothing lies on the lines. Applied by `resize`.
+   */
+  setFiled(filed: boolean): void {
+    if (filed === this.filed) return;
+    this.filed = filed;
+    this.width = 0;
+  }
+
   /** Size of the picture in CSS pixels; `ratio` = canvas pixels per CSS pixel. */
   resize(width: number, height: number, ratio: number): void {
     const same = width === this.width && height === this.height && ratio === this.ratio;
     this.width = width;
     this.height = height;
     this.ratio = ratio;
-    const bottom = DEFAULT_MARGIN.bottom + this.captionRoom();
+    const bottom = this.filed ? this.bandHeight().all : DEFAULT_MARGIN.bottom + this.captionRoom();
     if (same && bottom === this.margin.bottom) return;
-    this.margin = { ...DEFAULT_MARGIN, bottom };
-    // A pitch the coach has already stood upright stays upright.
+    this.margin = this.filed ? { top: 10, side: 10, bottom } : { ...DEFAULT_MARGIN, bottom };
     const shown = this.closeUp ? this.exercise : this.whole;
-    this.turned = this.show.pitchSettings.orientation !== 'portrait' && isTurned(shown, width, height);
-    this.frame = this.turned ? shown : fillTall(shown, this.show.pitchConfig, width, height - this.captionRoom());
-    this.tilt = bestTilt(this.frame, width, height, this.turned, this.margin);
+    if (this.filed) {
+      // The shape of a file follows the pitch, so it is never turned. A tall file
+      // is filled with a camera that looks more from above.
+      this.turned = false;
+      this.frame = shown;
+      const tall = height > width * 1.05;
+      this.tilt = bestTilt(shown, width, height, false, { ...this.margin, bottom: bottom + DEFAULT_MARGIN.bottom },
+        tall ? { least: 0.3, share: 0.84 } : undefined);
+    } else {
+      // A pitch the coach has already stood upright stays upright.
+      this.turned = this.show.pitchSettings.orientation !== 'portrait' && isTurned(shown, width, height);
+      this.frame = this.turned ? shown : fillTall(shown, this.show.pitchConfig, width, height - this.captionRoom());
+      this.tilt = bestTilt(this.frame, width, height, this.turned, this.margin);
+    }
     this.texture = null;
     this.sides.clear();
     this.forgetGround();
@@ -209,7 +249,48 @@ export class ShowRenderer {
   private captionRoom(): number {
     if (!this.show.steps.some(({ title }) => title)) return 0;
     if (this.isWide() && !this.standsUpright()) return 0;
-    return this.captionSize() * 1.1 + this.captionLift();
+    return this.captionSize() * PLATE.height + this.captionLift();
+  }
+
+  /** A tall file has the mark under the caption; a wide one has both in one line. */
+  private bandHeight(): { caption: number; mark: number; all: number } {
+    const short = Math.min(this.width, this.height);
+    const titled = this.show.steps.some(({ title }) => title);
+    const marked = this.show.mark;
+    if (this.height > this.width * 1.05) {
+      const caption = titled ? short * 0.09 : 0;
+      const mark = marked ? short * 0.068 : 0;
+      return { caption, mark, all: caption + mark };
+    }
+    const all = short * (titled ? 0.094 : marked ? 0.068 : 0);
+    return { caption: all, mark: all, all };
+  }
+
+  /** Where the caption and the mark stand in a file, measured from the pitch lines. */
+  private fileBand(ctx: CanvasRenderingContext2D, flat: boolean) {
+    const { width, height, frame, margin } = this;
+    const { padding, width: long, height: across } = this.show.pitchConfig;
+    // Seen by the camera at rest, so the words stand still while it tilts in.
+    const rest = createCamera({ frame, width, height, tilt: flat ? 0 : this.tilt, turned: false, margin });
+    const size = markSize(width, height);
+    const edge = size * 0.6;
+    const left = Math.max(edge, rest.project(padding, padding + across).x);
+    const right = Math.min(width - edge, rest.project(padding + long, padding + across).x);
+    const foot = Math.min(height - margin.bottom, rest.project(padding, frame.y1).y);
+    const room = this.bandHeight();
+    const own = this.show.mark ? markWidth(ctx, size) : 0;
+    const tall = height > width * 1.05;
+    const align = this.captionStyle?.align ?? (tall ? 'center' : 'left');
+    const maxWidth = tall ? width * 0.92 : right - left - (own ? own + size : 0);
+    const x = tall
+      ? align === 'left' ? left : align === 'right' ? right : width / 2
+      : align === 'left' ? left : align === 'right' ? left + maxWidth : left + maxWidth / 2;
+    return {
+      caption: { x, y: foot + room.caption / 2, align, maxWidth },
+      mark: tall
+        ? { x: left, y: foot + room.caption + room.mark / 2 }
+        : { x: Math.max(0, right - own), y: foot + room.mark / 2 },
+    };
   }
 
   /** A pitch that is higher than wide, so the goal and its keeper are above the captions. */
@@ -316,8 +397,9 @@ export class ShowRenderer {
     }
     above.forEach((draw) => draw());
 
-    this.drawTitles(ctx, moment);
-    if (this.show.mark) drawMark(ctx, width, height, isLightPitch(this.show.pitchSettings.primaryColor));
+    const band = this.filed ? this.fileBand(ctx, flat) : undefined;
+    this.drawTitles(ctx, moment, band?.caption);
+    if (this.show.mark) drawMark(ctx, width, height, isLightPitch(this.show.pitchSettings.primaryColor), band?.mark);
     return moment;
   }
 
@@ -461,7 +543,7 @@ export class ShowRenderer {
       ctx.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
       for (const arrow of arrows) {
         const shape = arrowShape(arrow, elements, this.show.pitchSettings.primaryColor, PLAYER_SIZE);
-        if (shape) drawArrow(ctx, this.camera, shape, FONT);
+        if (shape) drawArrow(ctx, this.camera, shape, BOARD_FONT_STACK);
       }
     }
     if (this.markings.size > 1) this.markings.delete(this.markings.keys().next().value!);
@@ -674,6 +756,11 @@ export class ShowRenderer {
     ctx.restore();
   }
 
+  /** Smallest size of a text on the screen; a file has its own. */
+  private leastText(onScreen: number): number {
+    return this.filed ? Math.min(this.width, this.height) * FILE_TEXT : onScreen;
+  }
+
   private drawPlayer(ctx: CanvasRenderingContext2D, player: PlayerElement, at: ScreenPoint, facing: number, colors: TeamColors, alpha: number): void {
     const { squash, tilt, look } = this.camera;
     const radius = this.playerRadius(player, at.scale);
@@ -754,8 +841,10 @@ export class ShowRenderer {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (player.number != null) {
-      const size = ((player.fontSize ?? 14) / (player.radius ?? PLAYER_RADIUS)) * radius * 1.12;
-      ctx.font = `700 ${size}px ${FONT}`;
+      let size = ((player.fontSize ?? 14) / (player.radius ?? PLAYER_RADIUS)) * radius * 1.53;
+      // A file is read small, but the number stays on its piece.
+      if (this.filed) size = Math.max(size, Math.min(radius * 1.7, Math.min(this.width, this.height) * FILE_NUMBER));
+      ctx.font = `700 ${size}px ${BOARD_FONT_STACK}`;
       ctx.fillStyle = colors.text;
       ctx.fillText(String(player.number), at.x, at.y - thickness + size * 0.05);
     }
@@ -777,8 +866,9 @@ export class ShowRenderer {
   }
 
   private nameSize(ctx: CanvasRenderingContext2D, player: PlayerElement, scale: number): { font: number; width: number; height: number } {
-    const font = Math.max(10, this.playerRadius(player, scale) * 0.62);
-    ctx.font = `700 ${font}px ${FONT}`;
+    const least = this.filed ? Math.min(this.width, this.height) * FILE_NAME : 11;
+    const font = Math.max(least, this.playerRadius(player, scale) * 0.8);
+    ctx.font = `600 ${font}px ${BOARD_FONT_STACK}`;
     return { font, width: ctx.measureText(player.label ?? '').width + font * 1.3, height: font * 1.55 };
   }
 
@@ -830,13 +920,19 @@ export class ShowRenderer {
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.beginPath();
-    ctx.roundRect(x, y, size.width, size.height, size.font * 0.42);
-    ctx.fillStyle = 'rgba(8,16,30,0.88)';
+    ctx.roundRect(x, y, size.width, size.height, size.font * 0.3);
+    const printed = isLightPitch(this.show.pitchSettings.primaryColor);
+    ctx.fillStyle = printed ? '#ffffff' : 'rgba(11,20,37,0.92)';
     ctx.fill();
+    if (printed) {
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
     ctx.clip();
     ctx.fillStyle = colors.fill;
     ctx.fillRect(x, y, stripe, size.height);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = printed ? '#000000' : '#ffffff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(player.label!, x + (size.width + stripe) / 2, y + size.height / 2 + size.font * 0.05);
@@ -889,7 +985,8 @@ export class ShowRenderer {
     const visible = has(index) && has(index + 1) && time > 0 ? 1 : has(index) ? emphasis : nextEmphasis;
     const sprite = this.assets.sprite(bubble);
     if (!sprite || visible <= 0.01) return;
-    const scale = Math.max(at.scale, MIN_BUBBLE_TEXT / bubble.fontSize);
+    const scale = Math.max(at.scale, this.leastText(MIN_BUBBLE_TEXT) / boardFontSize(bubble.fontSize));
+    const look = textLook(bubble, { print: isLightPitch(this.show.pitchSettings.primaryColor), accent: this.captionStyle?.color });
     const anchor = actors.find(({ element }) => element.id === bubble.anchorId);
     const pop = visible < 1 ? 0.7 + 0.3 * visible + 0.16 * Math.sin(Math.PI * visible) : 1;
     const width = sprite.width * scale;
@@ -913,12 +1010,12 @@ export class ShowRenderer {
       if (bubble.bubble === 'detail') {
         ctx.beginPath();
         ctx.ellipse(foot.x, foot.y, size * 1.5, size * 1.5 * this.camera.squash, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = bubble.borderColor ?? '#ffe45c';
+        ctx.strokeStyle = look.pointer;
         ctx.lineWidth = Math.max(2, size * 0.16);
         ctx.stroke();
       }
       const pointer = bubblePointer(bubble.bubble, box, head, size * (bubble.bubble === 'detail' ? 1.55 : 1.2), scale);
-      if (pointer) drawPointer(ctx, pointer, bubble, scale);
+      if (pointer) drawPointer(ctx, pointer, look, scale);
     }
     ctx.translate(box.x + width / 2, box.y + height / 2);
     ctx.scale(pop, pop);
@@ -941,10 +1038,10 @@ export class ShowRenderer {
       // Its middle, wherever the camera stands, so a turned board does not move it aside.
       const at = this.camera.project(place.x + (sprite.x + sprite.width / 2) * grown, place.y + (sprite.y + sprite.height / 2) * grown);
       // Text stays readable at the far end, too.
-      const scale = Math.max(at.scale * grown, 11 / element.fontSize);
+      const scale = Math.max(at.scale * grown, this.leastText(11) / boardFontSize(element.fontSize));
       ctx.translate(at.x, at.y);
-      // It lies on the grass, but not so flat that nobody can read it.
-      ctx.scale(scale, scale * Math.max(0.76, this.camera.squash));
+      // It stands upright and faces the viewer.
+      ctx.scale(scale, scale);
       if (!flat) {
         ctx.shadowColor = 'rgba(0,0,0,0.45)';
         ctx.shadowOffsetY = 1.6 * scale * this.ratio;
@@ -967,42 +1064,67 @@ export class ShowRenderer {
 
   // ---- titles -----------------------------------------------------------------
 
-  private drawTitles(ctx: CanvasRenderingContext2D, { index, emphasis, nextEmphasis }: Moment): void {
+  private drawTitles(ctx: CanvasRenderingContext2D, { index, emphasis, nextEmphasis }: Moment, band?: CaptionBand): void {
     const { steps } = this.show;
     const title = steps[index]?.title;
     const next = steps[index + 1]?.title;
     // The same words in two phases stay on the screen.
-    if (title && title === next) this.drawTitle(ctx, title, index === 0 ? Math.max(emphasis, nextEmphasis) : 1);
+    if (title && title === next) this.drawTitle(ctx, title, index === 0 ? Math.max(emphasis, nextEmphasis) : 1, band);
     else {
-      if (title) this.drawTitle(ctx, title, emphasis);
-      if (next) this.drawTitle(ctx, next, nextEmphasis);
+      if (title) this.drawTitle(ctx, title, emphasis, band);
+      if (next) this.drawTitle(ctx, next, nextEmphasis, band);
     }
   }
 
-  private drawTitle(ctx: CanvasRenderingContext2D, title: string, visible: number): void {
+  private drawTitle(ctx: CanvasRenderingContext2D, title: string, visible: number, band?: CaptionBand): void {
     if (visible <= 0) return;
     const { width, height } = this;
-    const { align: chosen, color = '#ffffff' } = this.captionStyle ?? {};
+    const { align: chosen, color: accent = DEFAULT_ACCENT } = this.captionStyle ?? {};
     const wide = this.isWide();
-    const align = chosen ?? 'center';
-    const room = wide ? width * 0.56 : width - 32;
+    const align = band?.align ?? chosen ?? 'center';
+    // Beside each other on a wide screen: a plate in the middle must end before the mark.
+    const beside = wide && align === 'center' && this.show.mark;
+    const room = band?.maxWidth ?? (wide
+      ? Math.min(width * 0.56, beside ? width - 2 * (markWidth(ctx, markSize(width, height)) + markSize(width, height) * 1.6) : width)
+      : width - 32);
+    const printed = isLightPitch(this.show.pitchSettings.primaryColor);
+    const words = title.toLocaleUpperCase();
+    const short = Math.min(width, height);
     ctx.save();
-    let size = this.captionSize();
-    ctx.font = `400 ${size}px ${TITLE_FONT}`;
-    size *= Math.min(1, room / ctx.measureText(title).width);
-    ctx.font = `400 ${size}px ${TITLE_FONT}`;
+    let size = band ? Math.min(Math.max(this.captionSize(), short * FILE_CAPTION), short * 0.06) : this.captionSize();
+    ctx.font = `400 ${size}px ${CAPTION_FONT_STACK}`;
+    // One line: letters and plate get smaller together.
+    const around = printed ? 0 : PLATE.pad * 2 + PLATE.bar + PLATE.slant;
+    size *= Math.min(1, room / (ctx.measureText(words).width + around * size));
+    ctx.font = `400 ${size}px ${CAPTION_FONT_STACK}`;
+    const text = ctx.measureText(words).width;
+    const plate = text + around * size;
     ctx.globalAlpha = Math.min(1, visible);
-    ctx.textBaseline = 'alphabetic';
-    ctx.textAlign = align;
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = size * 0.14;
-    ctx.strokeStyle = 'rgba(11,18,32,0.8)';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
     const mark = markSize(width, height);
-    const x = align === 'left' ? mark * 1.2 : align === 'right' ? width - mark * 1.2 : width / 2;
-    const y = height - this.captionLift() + (1 - visible) * size * 0.3;
-    ctx.strokeText(title, x, y);
-    ctx.fillStyle = color;
-    ctx.fillText(title, x, y);
+    const x = band?.x ?? (align === 'left' ? mark * 1.2 : align === 'right' ? width - mark * 1.2 : width / 2);
+    const left = align === 'left' ? x : align === 'right' ? x - plate : x - plate / 2;
+    const y = (band?.y ?? height - this.captionLift() - size * 0.36) + (1 - visible) * size * 0.3;
+    if (!printed) {
+      const top = y - (size * PLATE.height) / 2;
+      const bottom = top + size * PLATE.height;
+      const slant = size * PLATE.slant;
+      const slab = (from: number, to: number, color: string) => {
+        ctx.beginPath();
+        ctx.moveTo(from + slant, top);
+        ctx.lineTo(to + slant, top);
+        ctx.lineTo(to, bottom);
+        ctx.lineTo(from, bottom);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+      };
+      slab(left, left + plate - slant, NAVY);
+      slab(left, left + size * PLATE.bar, accent);
+    }
+    ctx.fillStyle = printed ? '#000000' : '#ffffff';
+    ctx.fillText(words, left + (printed ? 0 : size * (PLATE.bar + PLATE.pad + PLATE.slant / 2)), y + size * 0.04);
     ctx.restore();
   }
 }

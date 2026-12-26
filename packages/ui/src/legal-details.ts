@@ -1,5 +1,5 @@
 /** Date of the legal texts in ./locales/legal; checkout consent and both sites show it. */
-export const LEGAL_VERSION = '2026-12-25';
+export const LEGAL_VERSION = '2026-12-26';
 
 export const CONTACT_EMAILS = {
   support: 'support@tacticsmadeclear.store',

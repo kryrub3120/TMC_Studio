@@ -53,11 +53,12 @@
 .coach-above .coach-group button { min-height: 44px; border-radius: 17px; }
 .coach-mark { margin-right: auto; user-select: none; border: 1px solid #ffffff26; border-radius: 6px; padding: 5px 11px; background: #0b14258c; color: #ffffffb3; font-size: 11px; font-weight: 600; letter-spacing: .18em; }
 /* The caption as the show writes it. */
-.coach-title { max-width: min(46vw, 520px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 8px; min-height: 44px; font: 400 26px/44px Anton, Impact, sans-serif; color: #fff; paint-order: stroke fill; -webkit-text-stroke: 4px #0b1220cc; text-align: center; pointer-events: auto; touch-action: manipulation; }
+.coach-title { max-width: min(46vw, 520px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 16px 0 24px; border: 0; min-height: 44px; font: 400 24px/44px Anton, Impact, sans-serif; text-transform: uppercase; color: #fff; background: linear-gradient(100deg, var(--accent, #ffd60a) 0 13px, #0b1425 13px); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); text-align: center; pointer-events: auto; touch-action: manipulation; }
+.coach-title[data-print] { background: transparent; color: #000; }
 .coach-caption .coach-title { max-width: 100%; }
 /* The caption stands at the foot of the pitch, above whatever lies on the bottom of the board. */
 .coach-title.on-pitch { --title-floor: 8px; position: absolute; z-index: 6; bottom: max(calc(var(--pitch-foot, 0px) + 18px), var(--title-floor)); left: var(--pitch-x, 50%); transform: translateX(-50%); width: max-content; max-width: max(160px, calc(var(--pitch-w, 100%) - 16px)); white-space: normal; text-wrap: balance; border-radius: 10px; }
-.coach-title.on-pitch:hover, .coach-title.on-pitch:focus-visible { outline: 2px dashed #75efd0; }
+.coach-title.on-pitch:hover, .coach-title.on-pitch:focus-visible { outline: 2px dashed #75efd0; outline-offset: -5px; }
 .coach-title.on-pitch[data-align=left] { left: calc(var(--pitch-x) - var(--pitch-w) / 2 + 8px); transform: none; }
 .coach-title.on-pitch[data-align=right] { left: calc(var(--pitch-x) + var(--pitch-w) / 2 - 8px); transform: translateX(-100%); }
 .board-page:has(.coach-above .coach-group) .coach-title.on-pitch { --title-floor: 64px; }

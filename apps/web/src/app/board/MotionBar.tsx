@@ -3,10 +3,10 @@
  * and quick switches for arms and vision.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import { isDefaultStepName, isPlayerElement, isTextElement, isZoneElement, type Position } from '@tmc/core';
-import { scrollHorizontalStrip, useTranslation } from '@tmc/ui';
+import { scrollHorizontalStrip, useTranslation, useLayer } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { subscribeToProgress } from '../../store/usePlaybackStore';
 import { StepOptions } from './StepOptions';
@@ -74,6 +74,7 @@ export function VisionScope({ head, collapsed }: { head?: ReactNode; collapsed?:
 export function EffectsButton() {
   const { t } = useTranslation();
   const { isBarOpen, toggleBar } = useEffectPanel();
+  useLayer(isBarOpen, () => useEffectPanel.getState().toggleBar());
   return (
     <button type="button" data-testid="open-effects" aria-pressed={isBarOpen} onClick={toggleBar}
       className="mr-1 h-7 whitespace-nowrap rounded-md px-2.5 text-xs font-semibold text-text hover:bg-surface2 aria-pressed:bg-accent aria-pressed:text-slate-950 [@media(pointer:coarse)]:h-11">
@@ -96,9 +97,10 @@ export function StepTitle() {
   const { t } = useTranslation();
   const name = useBoardStore((s) => s.document.steps[s.currentStepIndex]?.name);
   const style = useBoardStore((s) => s.document.captionStyle);
+  const printed = useUIStore((s) => s.isPrintMode);
   if (isDefaultStepName(name)) return null;
   return (
-    <button type="button" className="coach-title on-pitch" data-testid="step-title" data-touch-layer="" data-align={style?.align} style={{ color: style?.color }} data-tip={t('motionBar.nameStep')}
+    <button type="button" className="coach-title on-pitch" data-testid="step-title" data-touch-layer="" data-align={style?.align} style={{ '--accent': style?.color } as CSSProperties} data-print={printed || undefined} data-tip={t('motionBar.nameStep')}
       onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}
       onClick={() => { useUIStore.getState().pause(); stepCaption.edit?.(); }}
       onContextMenu={(e) => {

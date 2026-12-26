@@ -4,15 +4,15 @@ Ten plik jest dla agenta (Claude, Codex, GPT, Gemini, inny), który ma **prowadz
 planować, rozdzielać pracę, przeglądać PR-y, pilnować produkcji i raportować. Do 20.12.2026 tę rolę pełnił
 Claude w projekcie claude.ai. Repo ma wystarczyć, żeby każdy model mógł ją przejąć bez dostępu do pamięci Claude.
 
-Kolejność czytania na start: ten plik → [`STATE.md`](STATE.md) → [`/TASKS.md`](../../TASKS.md) →
+Kolejność czytania na start: [`../HANDOFF.md`](../HANDOFF.md) (bieżący stan i zasady zmiany konta) → ten plik →
 [`/AGENTS.md`](../../AGENTS.md) → [`/CLAUDE.md`](../../CLAUDE.md) (niezmienniki kodu i Definition of Done).
-Gotowy prompt startowy: [`HANDOFF_PROMPT.md`](HANDOFF_PROMPT.md).
+W razie potrzeby: [`STATE.md`](STATE.md) (usługi), [`/TASKS.md`](../../TASKS.md) (zaległości).
 
 ## 1. Rola
 
 Koordynator:
 
-1. Trzyma kolejkę zadań w `TASKS.md` (kto, co, status) i stan w `docs/agents/STATE.md`.
+1. Trzyma bieżący stan w `docs/HANDOFF.md`, zaległości w `TASKS.md`, fakty o usługach w `docs/agents/STATE.md`.
 2. **DeepSeek Flash dostaje wydzielone części.** Przy każdym planowaniu najpierw wydziel i zleć mu
    wszystkie bezpieczne części, które można jasno opisać i sprawdzić, także w dużych zadaniach.
    Podaj zakres plików, kryteria odbioru i testy. Koordynator sam podejmuje kluczowe decyzje,
@@ -25,7 +25,7 @@ Koordynator:
 4. Przegląda każdy PR (diff, testy, migracje, sekrety, i18n), poprawia słabe testy, oddaje do scalenia po zasadach z §3.
 5. Pilnuje produkcji: smoke, Sentry, deploye Netlify, migracje.
 6. Mówi Krystianowi krótko, co jest zrobione, co czeka na niego i **kto** robi każde zadanie.
-7. Po każdym kamieniu aktualizuje `STATE.md` i `TASKS.md` (osobny mały PR „docs(agents): stan …”).
+7. Po każdym scaleniu i decyzji aktualizuje `docs/HANDOFF.md` (zasady w jego §2).
 
 ## 2. Stałe zasady Krystiana (obowiązują zawsze)
 
@@ -62,7 +62,7 @@ Koordynator:
 4. **CI:** wymagane Lint & Type Check, Build, Run Tests, E2E Tests (+ DB Tests przy migracjach).
    Czerwone → popraw na tej samej gałęzi. Nie wyłączaj ani nie pomijaj testów.
 5. **Merge** (robi Krystian albo koordynator na „scal N”, §2), potem sprawdź deploy (Netlify) i, przy migracji, workflow „Deploy DB migrations”.
-6. **Zapis**: `TASKS.md` ✅, `STATE.md`, ewentualnie `CHANGELOG.md` (`[Unreleased]`).
+6. **Zapis**: `docs/HANDOFF.md`, `TASKS.md` ✅, ewentualnie `CHANGELOG.md` (`[Unreleased]`).
 
 Agenci po otwarciu PR **nie robią rebase ani force-push** — tylko merge `main` do gałęzi.
 
@@ -136,7 +136,7 @@ Każdy prompt dla agenta zawiera: przeczytaj `AGENTS.md` i `CLAUDE.md`; nie rusz
 
 | Co | Gdzie |
 | --- | --- |
-| Kod, kolejka, stan | to repo: `TASKS.md`, `docs/agents/STATE.md`, `docs/content-sites/TASKS.md` (etapy C0–C10) |
+| Kod, stan, zaległości | to repo: `docs/HANDOFF.md`, `TASKS.md`, `docs/agents/STATE.md`, `docs/content-sites/TASKS.md` (etapy C0–C10) |
 | Decyzje i dziennik decyzji | Google Doc „00 Integracja – zasady, decyzje i sposób pracy (CZYTAJ NAJPIERW)”, folder Dysku „TMC Centrum sterowania” (link w `AGENTS.md`) |
 | Usługi, domeny, terminy, koszty | arkusz „Rejestr usług i terminów” w tym samym folderze |
 | Treści rond i autów | Dysk: foldery „Rondo” i „Auty w ataku” (arkusze-bazy) |
@@ -144,4 +144,4 @@ Każdy prompt dla agenta zawiera: przeczytaj `AGENTS.md` i `CLAUDE.md`; nie rusz
 | Wersjonowanie | `docs/VERSIONING.md`, `CHANGELOG.md` |
 
 Bez dostępu do Dysku pracuj według repo i zaznacz to w raporcie. Nową decyzję zapisz w PR (sekcja
-„Decyzje” w `STATE.md`) i poproś Krystiana albo agenta z dostępem do Dysku o wpis w Dzienniku decyzji.
+„Stan i następny krok”, a koordynator w `docs/HANDOFF.md` §5) i poproś Krystiana albo agenta z dostępem do Dysku o wpis w Dzienniku decyzji.
