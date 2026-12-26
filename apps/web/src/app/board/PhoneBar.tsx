@@ -183,8 +183,8 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
         <div className="phone-moves">
           {steps.length > 1 && <button type="button" data-testid="motion-remove" aria-label={`− ${t('motionBar.add')}`}
             onClick={still(() => confirmRemoveMove(index, t, true))}>−</button>}
-          <button type="button" data-testid="motion-add" onClick={still(board.addStep)}>
-            {t('motionBar.add')} <b aria-hidden="true">+</b>
+          <button type="button" data-testid="motion-add" aria-label={`${t('motionBar.add')} +`} onClick={still(board.addStep)}>
+            {t('phoneBar.move')} <b aria-hidden="true">+</b>
           </button>
         </div>
         {steps.length > 1 && <Progress step={index} steps={steps.length} />}
@@ -197,7 +197,8 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
           <Tool icon="add" label={t('phoneBar.add')} data-testid="phone-add" onClick={() => toRow('add')} />
           <Tool icon="effects" label={t('phoneBar.effects')} data-testid="open-effects" aria-pressed={effectsOpen}
             onClick={() => useEffectPanel.getState().toggleBar()} />
-          <Tool icon="pitch" label={t('phoneBar.pitch')} data-testid="phone-pitch"
+          {/* A printout shows on the tile, without opening it. */}
+          <Tool icon={isPrintMode ? 'print' : 'pitch'} label={t('phoneBar.pitch')} data-testid="phone-pitch" aria-pressed={isPrintMode}
             className={hidden ? 'phone-warn' : ''} onClick={() => toRow('pitch')} />
           {onOpenShow && <Tool icon="tilted" label={t('viewSwitch.tilted')} data-testid="open-show" onClick={onOpenShow} />}
         </>}
