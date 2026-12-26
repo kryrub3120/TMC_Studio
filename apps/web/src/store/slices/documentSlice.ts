@@ -28,6 +28,7 @@ import type {
   SquadPlayer,
   Position,
   PlayerElement,
+  CaptionLookOverride,
 } from "@tmc/core";
 import {
   DEFAULT_PITCH_CONFIG,
@@ -40,6 +41,9 @@ import {
   DEFAULT_PLAYER_DEFAULTS,
   PREMIUM_SQUAD_PER_TEAM_LIMIT,
   createDocument,
+  followProject,
+  isTextElement,
+  withOwnLook,
   getPitchDimensions,
   createSquadPlayer,
   saveToLocalStorage,
@@ -162,6 +166,9 @@ export function setThumbnailGenerator(fn: (() => Promise<Blob | null>) | null) {
   thumbnailGenerator = fn;
 }
 
+/** A text on the board, or the caption of the current step. */
+export type CaptionTarget = 'title' | (string & Record<never, never>);
+
 export interface DocumentSlice {
   // State
   document: BoardDocument;
@@ -214,6 +221,13 @@ export interface DocumentSlice {
     lines?: PitchLineSettings;
   }, shift?: Position) => void;
   setCaptionStyle: (style: Partial<CaptionStyle>) => void;
+  /**
+   * Colour, plate or size chosen for one caption. For all: the project takes it
+   * and this caption gives up its own look. For one: only it changes.
+   */
+  setCaptionLook: (target: CaptionTarget, change: CaptionLookOverride, scope: 'all' | 'one') => void;
+  /** Back to the TMC look: the project's style and every own look of this step. */
+  resetCaptionLooks: () => void;
   getPitchSettings: () => PitchSettings | undefined;
 
   // Player orientation settings
@@ -305,6 +319,8 @@ export const createDocumentSlice: StateCreator<
   const local = readLocalBoard();
   const savedDoc = local?.document ?? null;
   const initialDoc = savedDoc ?? createDocument(translate("common.untitledBoard"));
+  const keptLook = savedDoc ? undefined : useUIStore.getState?.().coachingProfile?.captionStyle;
+  if (keptLook) initialDoc.captionStyle = { ...keptLook };
 
   return {
     document: initialDoc,
@@ -392,6 +408,10 @@ export const createDocumentSlice: StateCreator<
 
     newDocument: (blankForSameTeams = false) => {
       const doc = createDocument(translate("common.untitledBoard"));
+      // A new project starts with the look the coach keeps; saved ones keep their own.
+      const kept = useUIStore.getState().coachingProfile.captionStyle;
+      const captionStyle = kept ?? (blankForSameTeams ? get().document.captionStyle : undefined);
+      if (captionStyle) doc.captionStyle = { ...captionStyle };
       if (blankForSameTeams) {
         doc.steps[0].elements = [];
         // Another animation for the same players: colours, names, squad and saved lineups stay.
@@ -736,11 +756,64 @@ export const createDocumentSlice: StateCreator<
     },
 
     setCaptionStyle: (style) => {
+      get().keepForUndo();
       const { document } = get();
       set({
         document: { ...document, captionStyle: { ...document.captionStyle, ...style }, updatedAt: new Date().toISOString() },
       });
-      get().markDirty();
+      get().pushHistory();
+    },
+
+    setCaptionLook: (target, change, scope) => {
+      get().keepForUndo();
+      const { document, elements, currentStepIndex } = get();
+      const all = scope === 'all';
+      const parts = { plate: change.color !== undefined || change.background !== undefined, size: change.size !== undefined };
+      const nextElements = target === 'title' ? elements : elements.map((el) => {
+        if (el.id !== target || !isTextElement(el)) return el;
+        if (!all) return withOwnLook(el, change);
+        const { look: _own, ...plain } = followProject(el, parts);
+        return plain;
+      });
+      const steps = document.steps.map((step, i) => {
+        if (i !== currentStepIndex || target !== 'title') return step;
+        const { titleLook, ...rest } = step;
+        return all ? rest : { ...rest, titleLook: { ...titleLook, ...change } };
+      });
+      set({
+        elements: nextElements,
+        document: {
+          ...document,
+          steps,
+          ...(all ? { captionStyle: { ...document.captionStyle, ...change } } : {}),
+          updatedAt: new Date().toISOString(),
+        },
+      });
+      get().pushHistory();
+    },
+
+    resetCaptionLooks: () => {
+      get().keepForUndo();
+      const { document, elements, currentStepIndex } = get();
+      const { align } = document.captionStyle ?? {};
+      set({
+        elements: elements.map((el) => {
+          if (!isTextElement(el) || !el.look) return el;
+          const { look: _own, ...plain } = el;
+          return plain;
+        }),
+        document: {
+          ...document,
+          captionStyle: align ? { align } : {},
+          steps: document.steps.map((step, i) => {
+            if (i !== currentStepIndex || !step.titleLook) return step;
+            const { titleLook: _own, ...rest } = step;
+            return rest;
+          }),
+          updatedAt: new Date().toISOString(),
+        },
+      });
+      get().pushHistory();
     },
 
     getPitchSettings: () => get().document.pitchSettings,

@@ -3,7 +3,7 @@
  * and quick switches for arms and vision.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { isDefaultStepName, isPlayerElement, isTextElement, isZoneElement, type Position } from '@tmc/core';
 import { scrollHorizontalStrip, useTranslation } from '@tmc/ui';
@@ -12,6 +12,7 @@ import { subscribeToProgress } from '../../store/usePlaybackStore';
 import { StepOptions } from './StepOptions';
 import { useUIStore } from '../../store/useUIStore';
 import { CaptionForm } from './CaptionForm';
+import { titleVars } from './CaptionStylePicker';
 import { openCaptionEditor, stepCaption } from './captionEditor';
 import { confirmRemoveMove } from './removeMove';
 import { nextOutlineColor, useEffectPanel } from './effectPanel';
@@ -96,10 +97,11 @@ export function StepTitle() {
   const { t } = useTranslation();
   const name = useBoardStore((s) => s.document.steps[s.currentStepIndex]?.name);
   const style = useBoardStore((s) => s.document.captionStyle);
+  const titleLook = useBoardStore((s) => s.document.steps[s.currentStepIndex]?.titleLook);
   const printed = useUIStore((s) => s.isPrintMode);
   if (isDefaultStepName(name)) return null;
   return (
-    <button type="button" className="coach-title on-pitch" data-testid="step-title" data-touch-layer="" data-align={style?.align} style={{ '--accent': style?.color } as CSSProperties} data-print={printed || undefined} data-tip={t('motionBar.nameStep')}
+    <button type="button" className="coach-title on-pitch" data-testid="step-title" data-touch-layer="" data-align={style?.align} style={titleVars(style, titleLook)} data-print={printed || undefined} data-tip={t('motionBar.nameStep')}
       onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}
       onClick={() => { useUIStore.getState().pause(); stepCaption.edit?.(); }}
       onContextMenu={(e) => {

@@ -8,7 +8,6 @@ import type { BoardElement, PlayerElement, PlayerOutline, Step } from '@tmc/core
 import type { AppState } from '../types';
 import { withCurrentStepElements } from './documentSlice';
 import { visionForNextStep } from './stepVision';
-import { stepExtras } from './historySlice';
 
 /** Copy of a step's elements for a new step: nothing has moved into it yet. */
 const cloneWithoutMotion = (elements: BoardElement[]): BoardElement[] =>
@@ -47,15 +46,7 @@ export const createStepsSlice: StateCreator<
   [],
   StepsSlice
 > = (set, get) => {
-  /** Writes the caption and shapes as they are into the entry that Undo will return to. */
-  const keepForUndo = () => {
-    if (get().historyIndex < 0) get().pushHistory();
-    const { history, historyIndex, currentStepIndex, document } = get();
-    const entry = history[historyIndex];
-    if (!entry) return;
-    const step = stepExtras(document.steps[currentStepIndex]);
-    set({ history: history.map((e, i) => (i === historyIndex ? { ...e, step } : e)) });
-  };
+  const keepForUndo = () => get().keepForUndo();
 
   return {
   currentStepIndex: 0,

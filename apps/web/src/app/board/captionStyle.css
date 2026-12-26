@@ -1,6 +1,25 @@
-.caption-style { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; }
-.caption-style > div { display: flex; gap: 2px; }
+.caption-style { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 100%; }
+.caption-style.compact { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }
+.caption-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; }
+.caption-style [role=group] { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; }
 .caption-style button { display: flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 99px; background: transparent; color: #f8fafc; touch-action: manipulation; }
+.caption-style button.caption-word { width: auto; padding: 0 12px; border-radius: 12px; font: 700 14px/1.2 'Inter Variable', Inter, sans-serif; white-space: nowrap; }
+.caption-style button:disabled { opacity: .55; }
 .caption-style button[aria-pressed=true] { background: #ffffff2e; }
 .caption-style span { width: 24px; height: 24px; border-radius: 99px; border: 2px solid #0b1425; box-shadow: 0 0 0 1px #ffffff80; }
 .caption-style button[aria-pressed=true] span { box-shadow: 0 0 0 2.5px #f8fafc; }
+.caption-restore { text-decoration: underline; }
+.caption-own { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+.caption-own input { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+.caption-hint { margin: 0; color: #cbd5e1; font-size: 13px; text-align: center; }
+.caption-tabs { display: none !important; }
+@media (max-width: 600px) {
+  .caption-style:not(.compact) .caption-tabs { display: flex !important; width: 100%; }
+  .caption-tabs button { flex: 1; width: auto; border-radius: 10px; font: 700 14px/1.2 'Inter Variable', Inter, sans-serif; }
+  .caption-style:not(.compact)[data-tab=color] :is([data-part=background], [data-part=size]),
+  .caption-style:not(.compact)[data-tab=background] :is([data-part=color], [data-part=size]),
+  .caption-style:not(.compact)[data-tab=size] :is([data-part=color], [data-part=background]) { display: none; }
+}
+/* The panel of a text chosen on the board. */
+.caption-sheet { position: fixed; z-index: 45; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(96vw, 820px); max-height: 46vh; overflow: auto; padding: 8px 12px 10px; border: 1px solid #2a3a58; border-radius: 20px; background: #101a2ef2; box-shadow: 0 10px 30px #0006; }
+.caption-sheet-close { display: block; margin-left: auto; min-width: 44px; min-height: 36px; border: 0; background: transparent; color: #cbd5e1; font-size: 18px; }

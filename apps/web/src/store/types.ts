@@ -4,7 +4,7 @@
 
 import type {
   BoardElement,
-  ElementId, Step } from '@tmc/core';
+  ElementId, Step, CaptionStyle } from '@tmc/core';
 
 /** History entry for undo/redo */
 export interface HistoryEntry {
@@ -12,7 +12,9 @@ export interface HistoryEntry {
   selectedIds: ElementId[];
   groups?: Group[];
   /** The step's caption and shapes, which live beside its elements. */
-  step?: Pick<Step, 'name' | 'outline' | 'outlines'>;
+  step?: Pick<Step, 'name' | 'outline' | 'outlines' | 'titleLook'>;
+  /** The look of captions, the same in the whole project. */
+  captionStyle?: CaptionStyle;
 }
 
 /** Group of elements that move together */

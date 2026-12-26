@@ -32,6 +32,10 @@ import {
   bubbleText,
   carryBubbles,
   createBubble,
+  CAPTION_PALETTE,
+  coachColors,
+  hasCaptionColor,
+  withOwnLook,
   createPlayer,
   createBall,
   createArrow,
@@ -1024,6 +1028,12 @@ export const createElementsSlice: StateCreator<
     let changed = false;
     const next = elements.map((el) => {
       if (!ids.has(el.id) || el.type === 'ball') return el;
+      // On the coach's own plate the colour is that of its marker; letters follow by themselves.
+      if (isTextElement(el) && hasCaptionColor(el)) {
+        if (el.look?.color === color) return el;
+        changed = true;
+        return withOwnLook(el, { color });
+      }
       const key = el.type === 'zone' ? 'fillColor' : 'color';
       if ((el as { fillColor?: string; color?: string })[key] === color) return el;
       changed = true;
@@ -1079,6 +1089,12 @@ export const createElementsSlice: StateCreator<
               ? 0 
               : (currentIndex + direction + SHARED_COLORS.length) % SHARED_COLORS.length;
             return { ...el, color: SHARED_COLORS[newIndex] };
+          }
+          if (isTextElement(el) && hasCaptionColor(el)) {
+            const palette: readonly string[] = CAPTION_PALETTE;
+            const currentIndex = palette.indexOf(coachColors(state.document.captionStyle, el.look).mark ?? el.look?.color ?? '');
+            const newIndex = currentIndex === -1 ? 0 : (currentIndex + direction + palette.length) % palette.length;
+            return withOwnLook(el, { color: palette[newIndex] });
           }
           // Text - cycle text color
           if (isTextElement(el)) {

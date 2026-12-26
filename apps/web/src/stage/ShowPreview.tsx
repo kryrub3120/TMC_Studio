@@ -50,7 +50,7 @@ export default function ShowPreview() {
   return (
     <>
       <canvas ref={canvas} data-testid="pricing-preview" aria-hidden="true" className="block aspect-video w-full rounded-lg" />
-      <StageSource ref={assets} steps={show.steps} pitchConfig={show.pitchConfig} pitchSettings={show.pitchSettings} accent={show.captionStyle?.color} />
+      <StageSource ref={assets} steps={show.steps} pitchConfig={show.pitchConfig} pitchSettings={show.pitchSettings} captionStyle={show.captionStyle} />
     </>
   );
 }

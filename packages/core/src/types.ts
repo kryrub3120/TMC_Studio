@@ -174,6 +174,8 @@ export interface TextElement extends BoardElementBase {
   bubble?: BubbleKind;
   /** The player this bubble belongs to; it moves with them. */
   anchorId?: ElementId;
+  /** A look of this text alone, apart from the project's `captionStyle`. */
+  look?: CaptionLookOverride;
 }
 
 /** Drawing types for coach tools */
@@ -517,9 +519,19 @@ export type CaptionAlign = 'left' | 'center' | 'right';
 /** Look of the captions, the same in the whole animation. */
 export interface CaptionStyle {
   align?: CaptionAlign;
-  /** Hex colour; missing = white. */
+  /** Hex colour of the marker (or of the plate); missing = the TMC yellow. */
   color?: string;
+  /** Plate of the coach's words; missing = dark. */
+  background?: CaptionBackground;
+  /** Size of all texts on the pitch; missing = medium. */
+  size?: CaptionSize;
 }
+
+export type CaptionBackground = 'dark' | 'light' | 'color';
+export type CaptionSize = 'small' | 'medium' | 'large';
+
+/** A look of one caption that differs from the rest of the project. */
+export type CaptionLookOverride = Pick<CaptionStyle, 'color' | 'background' | 'size'>;
 
 /** A single step in the animation */
 export interface Step {
@@ -531,6 +543,8 @@ export interface Step {
   outline?: ElementId[];
   /** Shapes between players the coach has chosen, each in its own colour. */
   outlines?: PlayerOutline[];
+  /** A look of this step's caption alone, apart from the project's `captionStyle`. */
+  titleLook?: CaptionLookOverride;
 }
 
 export interface PlayerOutline {
@@ -762,6 +776,8 @@ export interface TeamKit {
 export interface CoachingProfile {
   clubName: string;
   myKit?: TeamKit;
+  /** Look of texts the coach keeps for new projects. */
+  captionStyle?: Omit<CaptionStyle, 'align'>;
   logoDataUrl?: string;
   staff: StaffPreset[];
   squad?: SquadPlayer[];

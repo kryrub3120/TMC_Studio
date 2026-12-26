@@ -801,7 +801,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
         </div>
       )}
       {!playing && state !== 'loading' && show.steps.some((step) => step.title) && (
-        <div className="tmc-show-style"><CaptionStylePicker /></div>
+        <div className="tmc-show-style"><CaptionStylePicker compact /></div>
       )}
       {sharing && (
         <SharePanel name={sheet} gate={sheet === 'share' ? undefined : gate} onBack={() => { resetResult(); setSheet('share'); }} onClose={closeSheet}
@@ -829,7 +829,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
           {gate}
         </ShowSheet>
       )}
-      <StageSource ref={assets} steps={show.steps} pitchConfig={show.pitchConfig} pitchSettings={show.pitchSettings} accent={captionStyle?.color} />
+      <StageSource ref={assets} steps={show.steps} pitchConfig={show.pitchConfig} pitchSettings={show.pitchSettings} captionStyle={captionStyle} />
     </div>,
     document.body,
   );

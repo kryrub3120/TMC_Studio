@@ -21,6 +21,9 @@ export interface TextAlignToolbarProps {
   italic: boolean;
   onToggleBold: () => void;
   onToggleItalic: () => void;
+  /** Colour, plate and size of the text. */
+  look: boolean;
+  onToggleLook: () => void;
 }
 
 const ALIGN_ICONS: Record<TextAlign, React.ReactNode> = {
@@ -75,6 +78,8 @@ export function TextAlignToolbar({
   italic,
   onToggleBold,
   onToggleItalic,
+  look,
+  onToggleLook,
 }: TextAlignToolbarProps) {
   const { t } = useTranslation();
   if (!visible || !style || typeof document === 'undefined') return null;
@@ -90,6 +95,19 @@ export function TextAlignToolbar({
       style={{ left: `clamp(var(--edge, 0px), ${style.left}px, 100vw - var(--edge, 0px))`, top: `max(var(--top, 0px), ${style.top}px)`, transform: `translate(-50%, calc(-100% - ${TOOLBAR_GAP_PX}px))` }}
     >
       <div className="flex items-center gap-0.5 px-1 py-0.5 bg-surface/95 backdrop-blur-md border border-border rounded-lg shadow-lg">
+        <button
+          type="button"
+          onClick={onToggleLook}
+          aria-pressed={look} data-testid="text-look-open"
+          aria-label={t('captionLook.title')} data-tip={t('captionLook.title')}
+          className={`p-1.5 rounded-md transition-colors ${ALIGN_TOUCH_CLASSES} ${
+            look ? 'bg-surface2' : 'hover:bg-surface2'
+          }`}
+        >
+          <span aria-hidden="true" className="block h-4 w-4 rounded-full border border-white/70"
+            style={{ background: 'conic-gradient(#ffd60a, #ff7a6b, #7a3ff2, #75efd0, #ffd60a)' }} />
+        </button>
+        <div className="w-px h-5 bg-border mx-0.5" />
         <button
           type="button"
           onClick={onToggleBold}
