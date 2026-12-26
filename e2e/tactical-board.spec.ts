@@ -181,7 +181,7 @@ test.describe('Tactical Board — Guest Golden Path', () => {
       const viewport = page.getByTestId('board-viewport');
       await page.getByTestId('rail-pitch').click();
       await page.locator(`[data-board-id="${board.id}"]`).click();
-      await page.getByRole('button', { name: /Zresetuj planszę|Reset board|Restablecer pizarra/i }).click();
+      await page.getByRole('button', { name: /Zresetuj grafikę|Reset graphic|Restablecer gráfico/i }).click();
       await expect(viewport).toHaveAttribute('data-pitch-view', board.view);
 
       await page.keyboard.press('w');

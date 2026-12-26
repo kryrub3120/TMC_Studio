@@ -67,7 +67,7 @@ test('after clearing in portrait the middle of the pitch accepts a double tap', 
     await page.getByRole('dialog').getByRole('button', { name: 'Wyczyść tablicę' }).tap();
   });
   await expect(board).toHaveAttribute('data-element-count', '0');
-  await expect(page.getByText('Zacznij planszę', { exact: true })).toBeHidden();
+  await expect(page.getByText('Zacznij grafikę', { exact: true })).toBeHidden();
   const box = (await board.boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;

@@ -236,7 +236,7 @@ test('guest can cancel and then replace the existing board with a second exercis
   await serveDrill(page, 'rondo', 'R-001', false);
   const before = await guestWork(page);
   await page.goto('/import/drill/r-001?lang=pl&utm_source=rondopedia.com');
-  const replace = page.getByRole('button', { name: 'Zastąp obecną tablicę tym ćwiczeniem' });
+  const replace = page.getByRole('button', { name: 'Zastąp obecną grafikę tym ćwiczeniem' });
   await expect(replace).toBeVisible();
   const pending = () => page.evaluate(() => localStorage.getItem('tmc-content-import'));
   expect(await pending()).toContain('R-001');
