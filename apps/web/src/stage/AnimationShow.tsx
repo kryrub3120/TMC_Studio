@@ -17,7 +17,8 @@ import { canShare, download, exportImage, exportVideo, FRAMES, shapeOf, videoFil
 import { clearShowIntent, saveShowIntent, type SaveFormat, type SaveScope, type ShowIntent, type ShowResume } from './showIntent';
 import { hasNames, withoutNames } from './sharePost';
 import { AccountPanel, ExportPanel, ProPanel, ShowSheet, StepNumbers, type Tile } from './ShowSheet';
-import { SharePanel, type Post } from './SharePanel';
+import { SharePanel, type Post, type PostLink } from './SharePanel';
+import { findSharedAnimation, revokeSharedAnimation, shareAnimation, sharedShow, shareUrl } from '../lib/sharedAnimations';
 import { ShowRenderer, type Show } from './ShowRenderer';
 import { StageSource, type StageAssets } from './StageSource';
 import { stepAt, stepRange } from './timeline';
@@ -117,6 +118,12 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const [text, setText] = useState(resume?.text ?? name);
   const [names, setNames] = useState(resume?.names ?? false);
   const [post, setPost] = useState<Post>({ step: 'none' });
+  const [addLink, setAddLink] = useState(true);
+  /** The live link of this board; `fresh` while it shows what the preview shows. */
+  const [link, setLink] = useState<{ id: string; fresh: boolean } | null>(null);
+  const [linkState, setLinkState] = useState<PostLink['state']>('idle');
+  /** A drill from our library has no public page, or paid content would get out for free. */
+  const [fromLibrary] = useState(() => !!useBoardStore.getState().document.exerciseDetails?.sourceDrillCode);
   const named = useMemo(() => hasNames(show), [show]);
   const nameless = useMemo(() => withoutNames(show), [show]);
   /** A post leaves the names out unless asked; the preview shows just that. */
@@ -345,6 +352,88 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     else void record(what, above);
   };
 
+  const sourceKey = () => useBoardStore.getState().cloudProjectId ?? useBoardStore.getState().document.createdAt;
+
+  /** Makes the page of the animation, or brings it up to date. Null when it could not be done. */
+  const publish = async (above: boolean): Promise<string | null> => {
+    if (!assets.current || !renderer.current) return null;
+    setLinkState('busy');
+    try {
+      const copy = sharedShow({ ...show, captionStyle }, names);
+      const picture = new ShowRenderer({ ...copy, mark: true }, assets.current);
+      const node = document.createElement('canvas');
+      node.width = 1200;
+      node.height = 630;
+      picture.resize(1200, 630, 1);
+      const ctx = node.getContext('2d');
+      if (ctx) picture.draw(ctx, picture.timeline.restAt(show.steps.length - 1), { flat: above, intro: false });
+      const projectId = useBoardStore.getState().cloudProjectId;
+      const id = await shareAnimation({
+        sourceKey: sourceKey(),
+        projectId: projectId && /^[0-9a-f-]{36}$/i.test(projectId) ? projectId : null,
+        title: name.slice(0, 120),
+        view: above ? 'flat' : '25d',
+        show: copy,
+        preview: ctx ? node.toDataURL('image/jpeg', 0.8).split(',')[1] : null,
+      });
+      setLink({ id, fresh: true });
+      setLinkState('idle');
+      track(EVENTS.SHARE_LINK_MADE, { view: above ? 'flat' : '25d' });
+      return id;
+    } catch (error) {
+      logger.error('Share link error:', error);
+      setLinkState(String((error as { message?: string }).message).includes('share_limit') ? 'limit' : 'failed');
+      return null;
+    }
+  };
+
+  const linkUrl = link?.fresh ? shareUrl(link.id) : undefined;
+
+  const copyLink = async () => {
+    const need = shareNeed(flat);
+    if (need !== 'none') return setSheet(need);
+    const id = link?.fresh ? link.id : await publish(flat);
+    if (!id) return;
+    setAddLink(true);
+    try {
+      await navigator.clipboard.writeText(shareUrl(id));
+      setLinkState('copied');
+    } catch {
+      // Some browsers only copy right after a tap: the address is shown, and the next tap copies it.
+      setLinkState('idle');
+    }
+  };
+
+  const revokeLink = async () => {
+    if (!link) return;
+    setLinkState('busy');
+    try {
+      await revokeSharedAnimation(link.id);
+      setLink(null);
+      setAddLink(false);
+      setLinkState('idle');
+    } catch (error) {
+      logger.error('Share link revoke error:', error);
+      setLinkState('failed');
+    }
+  };
+
+  /** What the preview shows has changed; a live link still shows the earlier version. */
+  const outdateLink = () => {
+    setLink((old) => old && { ...old, fresh: false });
+    setLinkState('idle');
+  };
+
+  // A board shared before shows its link again, so it can be switched off.
+  useEffect(() => {
+    if (sheet !== 'share' || !canSave) return;
+    let alive = true;
+    void findSharedAnimation(sourceKey())
+      .then((id) => { if (alive && id) setLink((old) => old ?? { id, fresh: false }); })
+      .catch((error) => logger.error('Share link lookup error:', error));
+    return () => { alive = false; };
+  }, [sheet, canSave]);
+
   /** The file for the post. Sharing it or opening X takes another tap. */
   const prepare = async (above: boolean) => {
     if (!assets.current) return;
@@ -366,6 +455,9 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       track(EVENTS.SHARE_PREPARED, { view: above ? 'flat' : '25d', kind: single ? 'picture' : 'film' });
       const system = canShare(file);
       if (!system) download(file);
+      // The link first, so the post has it. Without one the film is still good.
+      if (addLink && !fromLibrary && !link?.fresh) await publish(above);
+      if (abort.signal.aborted) return;
       setPost({ step: 'ready', file, system });
     } catch (error) {
       if (abort.signal.aborted) return;
@@ -376,7 +468,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   /** Some apps drop the text that comes with a file, so it waits on the clipboard too. */
   const shareToApps = async (file: File) => {
-    const message = text.trim();
+    const message = [text.trim(), addLink ? linkUrl : undefined].filter(Boolean).join('\n');
     navigator.clipboard?.writeText(message).catch(() => undefined);
     try {
       await navigator.share({ files: [file], text: message });
@@ -714,8 +806,12 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       {sharing && (
         <SharePanel name={sheet} gate={sheet === 'share' ? undefined : gate} onBack={() => { resetResult(); setSheet('share'); }} onClose={closeSheet}
           text={text} onText={setText} flat={flat} single={single} post={post} account={canSave} pro={canSave25D}
-          onFlat={(above) => { resetResult(); setFlat(above); if (!single) setState('playing'); }}
-          names={named ? names : undefined} onNames={(shown) => { resetResult(); setNames(shown); }}
+          onFlat={(above) => { resetResult(); if (above !== flat) outdateLink(); setFlat(above); if (!single) setState('playing'); }}
+          names={named ? names : undefined} onNames={(shown) => { resetResult(); outdateLink(); setNames(shown); }}
+          link={fromLibrary ? undefined : {
+            on: addLink, onToggle: setAddLink, url: linkUrl, live: !!link, state: linkState,
+            onCopy: () => void copyLink(), onRevoke: () => void revokeLink(),
+          }}
           onPrepare={doPrepare} onApps={shareToApps} />
       )}
       {sheet !== 'none' && !sharing && (
