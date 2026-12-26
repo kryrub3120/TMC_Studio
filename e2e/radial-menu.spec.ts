@@ -135,6 +135,7 @@ test('print view and Focus keep the wheel, and its change can be undone', async 
   await page.getByTestId('touch-home').click();
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '1');
   await rightClick(page, 250, 300);
+  await page.getByTestId('touch-more').click();
   await page.getByTestId('touch-copy').click();
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '2');
   await page.keyboard.press('ControlOrMeta+z');
