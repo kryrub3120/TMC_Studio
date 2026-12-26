@@ -46,6 +46,12 @@ for (const g of p.grupy) {
     out.push(`| ${e.nazwa} | ${state[e.stan]} | ${prs || '–'} | ${[e.opis, e.brak].filter(Boolean).join(' ')} |`);
   }
 }
+const k = p.klikniecia;
+const clickState = { strona: 'na stronie', robota: 'przyjęte, w robocie', propozycja: 'propozycja, czeka na Krystiana' };
+out.push('', '## Zasady kliknięć', '', `Strona z przykładami: https://claude.ai/artifact/${k.strona}. Miejsca w kodzie: [opis](opisy/klikniecia.md).`, '');
+k.zasady.forEach(([rule, s], i) => out.push(`${i + 1}. ${rule} (${clickState[s]})`));
+out.push('', '| Miejsce | Dziś | Ma być | Przeszkadza | Kto naprawia |', '| --- | --- | --- | --- | --- |');
+for (const row of k.miejsca) out.push(`| ${row.join(' | ')} |`);
 out.push('', '## Uwagi Krystiana', '', `Następny numer: ${p.nastepnyNr}.`, '', '| Nr | Uwaga | Stan | Co dalej |', '| --- | --- | --- | --- |');
 for (const u of p.uwagi) out.push(`| ${u.nr} | ${u.tekst} | ${u.stan} | ${u.co} |`);
 out.push('', '## Czeka na decyzję Krystiana', '');

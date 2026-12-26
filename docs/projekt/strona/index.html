@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
 <title>TMC Studio: cała aplikacja</title>
-<meta name="claude:search" content="Jeden żywy projekt całej aplikacji TMC Studio: zasady wyglądu, wszystkie ekrany na komputerze, iPadzie i telefonie oraz połączenie z Rondopedią i Throwinpedią. Przy każdym ekranie jest stan, zrzut z aplikacji i makieta. Na dole są uwagi, decyzje i sprzeczności. Inne nazwy: makieta całości, design system, przegląd ekranów.">
+<meta name="claude:search" content="Jeden żywy projekt całej aplikacji TMC Studio: zasady wyglądu, wszystkie ekrany na komputerze, iPadzie i telefonie oraz połączenie z Rondopedią i Throwinpedią. Przy każdym ekranie jest stan, zrzut z aplikacji i makieta. Na dole są zasady kliknięć, uwagi, decyzje i sprzeczności. Inne nazwy: makieta całości, design system, przegląd ekranów.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
@@ -130,6 +130,9 @@ dialog .cb{position:absolute;right:10px;top:4px}
 </div></section>
 <section id="ekrany"><h2>Wszystkie ekrany</h2><p>„Dziś” to zrzut z aplikacji, „Docelowo” to przyjęta makieta. Kliknij obraz, żeby go powiększyć.</p><div class="f" id="f"></div></section>
 <div id="g"></div>
+<section id="klikniecia"><h2>Kliknięcia</h2><p>Zasady i lista miejsc, które działają dziś różnie. Pochodzą z przeklikania aplikacji na laptopie, iPadzie i telefonie. <a id="kl">Strona z przykładami</a></p>
+<ul class="u k" id="kz"></ul><h3 style="margin-top:36px">Co działa dziś inaczej</h3>
+<table class="stack"><thead><tr><th>Miejsce</th><th>Dziś</th><th>Ma być</th><th>Przeszkadza</th><th>Kto naprawia</th></tr></thead><tbody id="km"></tbody></table></section>
 <section id="uwagi"><h2>Uwagi</h2><p>Napisz uwagę w czacie projektu, wystarczy nazwa ekranu i jedno zdanie. Następna dostanie numer <b id="nn"></b>.</p><ul class="u" id="u"></ul></section>
 <section id="decyzje"><h2>Do Twojej decyzji</h2><p>Bez odpowiedzi nic się tu nie zmienia. Wystarczy napisać na przykład „1 tak, 2 tak”.</p><div class="dec" id="d"></div></section>
 <section id="sprzecznosci"><h2>Gdzie ustalenia się różniły</h2><p>Obowiązuje nowsze ustalenie. Tabela jest po to, żeby nikt nie wrócił do starszego.</p>
@@ -143,11 +146,12 @@ dialog .cb{position:absolute;right:10px;top:4px}
 const P=window.PROJEKT,W=window.WYMIARY,$=i=>document.getElementById(i)
 const S={strona:'Na stronie',robota:'W robocie',propozycja:'Propozycja, czeka na Ciebie'}
 const all=P.grupy.flatMap(g=>g.ekrany),n=s=>all.filter(e=>e.stan===s).length
+const K=P.klikniecia
 const D={pc:'Komputer',ipad:'iPad',tel:'Telefon'},dev=i=>i.split('-').pop()
 const name={};all.forEach(e=>name[e.id]=e.nazwa)
 $('stan').textContent=P.stanNa;$('nn').textContent=P.nastepnyNr
-$('cnt').innerHTML=[['strona','na stronie'],['robota','przyjęte, w robocie'],['propozycja','czeka na Twoje ok']].map(([s,t])=>`<div><b>${n(s)}</b><span>${t}</span></div>`).join('')
-$('nav').innerHTML=[['zasady','Zasady'],...P.grupy.map(g=>[g.id,g.id==='pedie'?'Pedie':g.nazwa.split(/[ ,]/)[0]]),['uwagi','Uwagi'],['decyzje','Decyzje'],['sprzecznosci','Różnice']].map(([i,t])=>`<a href="#${i}">${t}</a>`).join('')
+$('cnt').innerHTML=[['strona','na stronie'],['robota','przyjęte, w robocie'],['propozycja','czeka na Twoje ok']].map(([s,t])=>`<div><b>${n(s)+(s==='propozycja'&&K.stan===s?1:0)}</b><span>${t}</span></div>`).join('')
+$('nav').innerHTML=[['zasady','Zasady'],...P.grupy.map(g=>[g.id,g.id==='pedie'?'Pedie':g.nazwa.split(/[ ,]/)[0]]),['klikniecia','Kliknięcia'],['uwagi','Uwagi'],['decyzje','Decyzje'],['sprzecznosci','Różnice']].map(([i,t])=>`<a href="#${i}">${t}</a>`).join('')
 const sw=(i,a)=>$(i).innerHTML=a.map(([c,t])=>`<div><i style="background:${c}"></i><span>${t}<br>${c}</span></div>`).join('')
 sw('sw',[['#0B1220','Tło, ciemny'],['#111B2E','Paski, ciemny'],['#2EE6A6','Akcent, ciemny'],['#F6F8FC','Tło, jasny'],['#FFFFFF','Paski, jasny'],['#12CFA0','Akcent, jasny'],['#2A3D60','X i strzałka']])
 sw('sw2',[['#ACFA68','TMC Studio'],['#3F7B0A','Studio na jasnym'],['#FF572C','Rondopedia'],['#235BEA','Throwinpedia'],['#7A3FF2','Defensopedia'],['#101D26','Tusz'],['#FCFCF9','Papier']])
@@ -163,6 +167,9 @@ $('u').innerHTML=P.uwagi.map(u=>`<li><span class="n">${u.nr}</span><div><b>${u.t
 $('u').onclick=ev=>{if(ev.target.closest('[data-e]'))$('f').firstChild.click()}
 $('d').innerHTML=P.decyzje.map(d=>`<div><h3>${d.nr}. ${d.pytanie}</h3>${(d.kolory||[]).map(c=>`<span style="background:${c}"></span>`).join('')}<p>${d.dlaczego}</p><p>Polecam: ${d.polecam}</p></div>`).join('')
 $('t').innerHTML=P.sprzecznosci.map(([a,b,c])=>`<tr><td>${a}</td><td data-l="Wcześniej">${b}</td><td data-l="Obowiązuje">${c}</td></tr>`).join('')
+$('kl').href='https://claude.ai/artifact/'+K.strona
+$('kz').innerHTML=K.zasady.map(([z,s],i)=>`<li><span class="n">${i+1}</span><div>${z}</div><span class="st ${s}">${s==='propozycja'?'czeka na Twoje ok':s==='robota'?'przyjęte, w robocie':'na stronie'}</span></li>`).join('')
+$('km').innerHTML=K.miejsca.map(r=>`<tr>${r.map((c,i)=>`<td${i?` data-l="${['','Dziś','Ma być','Przeszkadza','Naprawia'][i]}"`:''}>${c}</td>`).join('')}</tr>`).join('')
 let L=[],k=0
 const show=()=>{const b=L[k],i=b.dataset.i;$('dl').className=dev(i)==='pc'&&innerWidth<700?'':'fit';$('dx').innerHTML=`<img src="img/${i}.webp" alt="">`;$('dp').textContent=b.dataset.t}
 $('g').addEventListener('click',ev=>{const b=ev.target.closest('[data-i]');if(!b)return;L=[...document.querySelectorAll('article:not([hidden]) [data-i]')];k=L.indexOf(b);show();$('dl').showModal()})
