@@ -2,7 +2,7 @@
 
 > Plik robi `node docs/projekt/generuj.mjs` z `strona/dane.js`. Nie zmieniaj go ręcznie.
 
-Stan na 26 grudnia 2026, 15:30.
+Stan na 26 grudnia 2026, 17:30.
 
 ## Tablica
 
@@ -63,6 +63,14 @@ Stan na 26 grudnia 2026, 15:30.
 | 2. To samo ćwiczenie na tablicy | w robocie | #395 | Ćwiczenie jest na boisku, a w lewym górnym rogu stoją drzwi z nazwą strony. Na telefonie są dziś same drzwi bez nazwy, po zmianie powrót będzie w menu. |
 | 3. Powrót do pedii | na stronie | #381 | „Wstecz” na samej tablicy najpierw pyta. „Wyjdź” prowadzi na stronę tego ćwiczenia, nie na stronę główną. Przycisk z drzwiami wychodzi dziś bez pytania. Ma pytać tak samo, PR jeszcze nie ma. |
 | Strona główna TMC Studio | na stronie | – | Wejście dla nowych osób, z animacją i przyciskiem do tablicy bez konta. |
+
+## Panel administratora
+
+| Ekran | Stan | PR | Ustalenie |
+| --- | --- | --- | --- |
+| Social Media: plan i wyniki | propozycja | – | Tydzień publikacji, lista rzeczy do zrobienia i odpowiedź na jedno pytanie: która publikacja dała nowe konta. Bez podłączania Instagrama. Liczby na makiecie są zmyślone. Dziś aplikacja nie zapisuje, skąd przyszło konto. |
+| Social Media: nowa publikacja | propozycja | – | Bierzesz animację z TMC Studio, dopisujesz opis i dostajesz film, tekst i link do wrzucenia. Publikujesz sam. Podpowiedzi opisu można dodać później, bo to osobny koszt AI. |
+| Social Media: odpowiedź na „START” | propozycja | – | Komentarz „START” wysyła prywatną wiadomość z linkiem, a pytania czekają na człowieka. Nie na teraz. Wymaga weryfikacji firmy i zgody Mety, a na próbę wystarczy darmowa funkcja w Meta Business Suite. |
 
 ## Zasady kliknięć
 
