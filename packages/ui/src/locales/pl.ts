@@ -2148,4 +2148,5 @@ export const checkout = {
   pending: 'Sprawdzamy dostęp do Premium…',
   timeout: 'Nie udało się jeszcze potwierdzić dostępu. Odśwież stronę za chwilę.',
   error: 'Nie udało się otworzyć płatności. Spróbuj ponownie.',
+  unavailable: 'Płatne plany nie są jeszcze dostępne w Wielkiej Brytanii.',
 };
