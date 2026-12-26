@@ -13,6 +13,7 @@ import {
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { subscribeToProgress, usePlaybackStore } from '../../store/usePlaybackStore';
+import { hasCoarsePointer } from './tutorialVisibility';
 import { CaptionForm } from './CaptionForm';
 import { openCaptionEditor } from './captionEditor';
 import { useEffectPanel } from './effectPanel';
@@ -88,7 +89,10 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
   const speed = usePlaybackStore((s) => s.speed);
   const hidden = useUIStore((s) => Object.values(s.layerVisibility).includes(false));
   const effectsOpen = useEffectPanel((s) => s.isBarOpen);
-  const [row, setRow] = useState<Row>('main');
+  const [chosenRow, setRow] = useState<Row>('main');
+  /** The 2.5D show is open between the bars: its controls take the row of moves. */
+  const inShow = usePlaybackStore((s) => s.isShowOpen) && hasCoarsePointer();
+  const row: Row = inShow ? 'main' : chosenRow;
   const [draft, setDraft] = useState<string | null>(null);
   const captionInput = useRef<{ focus: () => void }>(null);
   const active = useRef<HTMLButtonElement>(null);
@@ -144,14 +148,18 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
   useLayer(effectsOpen, () => useEffectPanel.getState().toggleBar(), { escape: true });
 
   return (
-    <div className="phone-bar" data-testid="phone-bar" data-touch-layer="">
+    <div className="phone-bar" data-testid="phone-bar" data-touch-layer="" data-show={inShow || undefined}
+      // A tool of the board, tapped under the 2.5D view, goes back to the board and does its work there.
+      onClickCapture={inShow ? (e) => {
+        if ((e.target as Element).closest('.phone-tool')) usePlaybackStore.getState().setShowOpen(false);
+      } : undefined}>
       {draft !== null && viewport && createPortal(
         <CaptionForm ref={captionInput} caption={draft}
           onSave={(text) => { if (text !== caption) board.renameStep(index, text); setDraft(null); }}
           onCancel={() => setDraft(null)} />,
         viewport,
       )}
-      <div className="phone-moves-row">
+      {inShow ? <div className="phone-moves-row" ref={usePlaybackStore.getState().setDock} /> : <div className="phone-moves-row">
         <button type="button" className="phone-play" data-testid="motion-play" disabled={steps.length < 2}
           aria-label={t(isPlaying ? 'bottomSteps.pause' : 'bottomSteps.play')}
           onClick={() => (isPlaying ? ui.pause() : ui.play())}>
@@ -189,7 +197,7 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
           </button>
         </div>
         {steps.length > 1 && <Progress step={index} steps={steps.length} />}
-      </div>
+      </div>}
 
       <div className="phone-tools" data-testid="phone-tools" data-row={row} onWheel={scrollHorizontalStrip}>
         {row === 'main' && <>
@@ -201,7 +209,8 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
           {/* A printout shows on the tile, without opening it. */}
           <Tool icon={isPrintMode ? 'print' : 'pitch'} label={t('phoneBar.pitch')} data-testid="phone-pitch" aria-pressed={isPrintMode}
             className={hidden ? 'phone-warn' : ''} onClick={() => toRow('pitch')} />
-          {onOpenShow && <Tool icon="tilted" label={t('viewSwitch.tilted')} data-testid="open-show" onClick={onOpenShow} />}
+          {inShow ? <Tool key="back-2d" icon="pitch" label="2D" data-testid="show-back-2d" />
+            : onOpenShow && <Tool key="tilted" icon="tilted" label={t('viewSwitch.tilted')} data-testid="open-show" onClick={onOpenShow} />}
         </>}
         {row === 'step' && <>
           <Tool icon="duplicate" label={t('phoneBar.duplicate')} data-testid="step-duplicate"

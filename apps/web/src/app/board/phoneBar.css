@@ -28,11 +28,25 @@
 .phone-warn { color: #f59e0b; }
 .phone-time button { min-height: 28px !important; padding-block: 0 !important; }
 .phone-close { align-self: center; }
+/* The row of the 2.5D show: play, steps, the time bar and the pace. */
+.show-dock { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; }
+.show-dock button { display: flex; flex: none; align-items: center; justify-content: center; min-width: 44px; height: 44px; border-radius: 14px; background: var(--color-surface2); color: var(--color-text); font-size: 14px; font-weight: 700; }
+.show-dock .tmc-show-main { background: var(--color-accent); color: #092d28; }
+.show-dock .tmc-show-steps { display: flex; flex: 0 1 auto; gap: 4px; min-width: 0; max-width: 40%; overflow-x: auto; scrollbar-width: none; }
+.show-dock .tmc-show-steps button[aria-pressed=true] { background: var(--color-text); color: var(--color-bg); }
+.show-dock .tmc-show-track { position: relative; display: flex; flex: 1; min-width: 60px; }
+.show-dock .tmc-show-track input { width: 100%; height: 44px; accent-color: var(--color-accent); touch-action: none; }
+.show-dock .tmc-show-track i { position: absolute; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9px; background: var(--color-text); pointer-events: none; }
 /* A phone lying down has no height for two rows. */
 @media (orientation: landscape) and (max-height: 500px) {
   .phone-bar { flex-direction: row; align-items: center; }
   .phone-moves-row { flex: 1 1 45%; }
   .phone-tools { flex: 1 1 55%; }
+  /* Under the 2.5D view lying down there is room for one row: the moves and "2D". */
+  .phone-bar[data-show] .phone-moves-row { flex: 1 1 auto; }
+  .phone-bar[data-show] .phone-tools { flex: none; }
+  .phone-bar[data-show] .phone-tool:not([data-testid=show-back-2d]) { display: none; }
+  .phone-bar[data-show] [data-testid=show-back-2d] { min-width: 56px; }
 }
 .phone-loupe { position: absolute; z-index: 7; display: grid; place-items: center; width: 44px; height: 44px; margin: -88px 0 0 -22px; border: 2px solid #2ee6a6; border-radius: 999px; background: #0b1425e6; pointer-events: none; }
 .phone-loupe::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 20px; margin-left: -1px; background: #2ee6a6; }

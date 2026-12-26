@@ -22,6 +22,9 @@ interface PlaybackState {
   /** `strip`: with "what to save" or "share" already open. */
   setShowOpen: (open: boolean, still?: boolean, strip?: ShowStrip | null) => void;
   strip: ShowStrip | null;
+  /** On a phone the show keeps the bars of the board; its controls go into this place of the bottom bar. */
+  dock: HTMLElement | null;
+  setDock: (dock: HTMLElement | null) => void;
   /** Set when the show is opened again after signing in or paying. */
   resume: ShowResume | null;
   setResume: (resume: ShowResume | null) => void;
@@ -50,6 +53,8 @@ export const usePlaybackStore = create<PlaybackState>()((set, get) => ({
   isStill: false,
   strip: null,
   setShowOpen: (isShowOpen, isStill = false, strip = isStill ? 'save' : null) => set(isShowOpen ? { isShowOpen, isStill, strip } : { isShowOpen, isStill, strip, resume: null }),
+  dock: null,
+  setDock: (dock) => set({ dock }),
   resume: null,
   setResume: (resume) => set({ resume }),
 

@@ -14,6 +14,8 @@ interface ShowHostProps {
   hiddenIds: ReadonlySet<string>;
   onComparePlans: (cycle: 'monthly' | 'yearly') => void;
   onSavePdf: (choice: PdfChoice) => Promise<void> | void;
+  /** Phone and tablet: the place of the pitch, between the bars, which stay. */
+  area?: HTMLElement | null;
 }
 
 export function ShowHost(props: ShowHostProps) {
@@ -21,7 +23,7 @@ export function ShowHost(props: ShowHostProps) {
   return open ? <OpenShow {...props} /> : null;
 }
 
-function OpenShow({ hiddenIds, onComparePlans, onSavePdf }: ShowHostProps) {
+function OpenShow({ hiddenIds, onComparePlans, onSavePdf, area }: ShowHostProps) {
   const resume = usePlaybackStore((s) => s.resume);
   const [step] = useState(() => useBoardStore.getState().currentStepIndex);
   // The show is a picture of the document at the moment it was opened.
@@ -41,7 +43,7 @@ function OpenShow({ hiddenIds, onComparePlans, onSavePdf }: ShowHostProps) {
     <Suspense fallback={null}>
       <AnimationShow show={show} name={name} loop={loop} still={still} onClose={close}
         canSave={can('exportAnimation') === true} canSave25D={can('export25D') === true} canSavePdf={can('exportPDF') === true}
-        onSavePdf={onSavePdf} onComparePlans={onComparePlans} step={step} resume={resume} opensWith={opensWith} />
+        onSavePdf={onSavePdf} onComparePlans={onComparePlans} step={step} resume={resume} opensWith={opensWith} area={area} />
     </Suspense>
   );
 }

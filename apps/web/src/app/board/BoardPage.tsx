@@ -331,6 +331,7 @@ export function BoardPage(props: BoardPageProps) {
   const [coachPanelHost, setCoachPanelHost] = useState<HTMLDivElement | null>(null);
   const [coachPanel, setCoachPanel] = useState(false);
   const [sheetHost, setSheetHost] = useState<HTMLDivElement | null>(null);
+  const [pitchArea, setPitchArea] = useState<HTMLDivElement | null>(null);
   // What back (and Escape) closes. A Focus the tablet starts in is not a step to undo.
   const startedInFocus = useRef(focusMode);
   if (!focusMode) startedInFocus.current = false;
@@ -574,7 +575,7 @@ export function BoardPage(props: BoardPageProps) {
         {/* Canvas area, with the project strip under the pitch when it is open */}
       <div className="flex-1 flex flex-col min-w-0 min-h-0">
       {/* The strip replaces the Focus bottom dock too: over a smaller pitch it would cover it. */}
-      <div className={`flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative ${props.library ? `[&_.coach-bottom]:hidden ${focusMode ? 'md:pt-[68px]' : ''}` : ''}`}>
+      <div ref={setPitchArea} className={`flex-1 flex min-w-0 min-h-0 overflow-hidden p-2 sm:p-3 relative ${props.library ? `[&_.coach-bottom]:hidden ${focusMode ? 'md:pt-[68px]' : ''}` : ''}`}>
           <BoardCanvasSection
             switchInHeader={rail}
             phone={phoneBar}
@@ -672,7 +673,8 @@ export function BoardPage(props: BoardPageProps) {
             </div>
           )}
 
-          {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} onComparePlans={() => onOpenPricingModal()} onSavePdf={state.exportController.exportPDF} />}
+          {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} onComparePlans={() => onOpenPricingModal()} onSavePdf={state.exportController.exportPDF}
+            area={phoneBar && !coachingBar && !focusMode && hasCoarsePointer() ? pitchArea : null} />}
 
           {/* Tutorial Overlay (Sprint F + H1) — role-aware, controlled by state.showTutorial */}
           {state.showTutorial && (

@@ -4,7 +4,7 @@ import { useUIStore } from '../../store/useUIStore';
 import { usePortraitView, useViewTurnStore } from '../../store/useViewTurnStore';
 import './viewTurn.css';
 
-export function ViewTurnButtons() {
+export function ViewTurnButtons({ inShow = false }: { inShow?: boolean }) {
   const { t } = useTranslation();
   const portrait = usePortraitView();
   const locked = useViewTurnStore((s) => s.locked);
@@ -14,7 +14,7 @@ export function ViewTurnButtons() {
   // A computer shows the pitch as the project has it.
   if (portrait === null) return null;
   return (
-    <div className={focus ? 'view-turn below-focus' : 'view-turn'} data-touch-layer="" data-testid="view-turn"
+    <div className={focus && !inShow ? 'view-turn below-focus' : 'view-turn'} data-touch-layer="" data-testid={inShow ? 'show-view-turn' : 'view-turn'}
       onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
       <button type="button" data-testid="view-turn-rotate" aria-label={t('viewTurn.rotate')} onClick={rotate}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
