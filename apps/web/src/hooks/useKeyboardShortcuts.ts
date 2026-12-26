@@ -14,7 +14,7 @@ import { useBoardStore } from '../store';
 import { usePlaybackStore } from '../store/usePlaybackStore';
 import { useUIStore } from '../store/useUIStore';
 import { useAuthStore } from '../store/useAuthStore';
-import { isTextElement, isPlayerElement, isZoneElement, isArrowElement } from '@tmc/core';
+import { isTextElement, isPlayerElement, isZoneElement, isArrowElement, stepFontSize } from '@tmc/core';
 import { togglePrintView } from '../utils/printView';
 import { formations } from '@tmc/presets';
 import { isDialogOpen, useTranslation } from '@tmc/ui';
@@ -837,7 +837,7 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
               }
             } else {
               // Up = increase font size
-              const newSize = Math.min(72, (textEl.fontSize || 18) + 2);
+              const newSize = stepFontSize(textEl.fontSize, 1);
               updateTextProperties(textEl.id, { fontSize: newSize });
               showTranslatedToast('fontSize', { size: newSize });
             }
@@ -863,7 +863,7 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
               updateTextProperties(textEl.id, { backgroundColor: undefined });
               showTranslatedToast('backgroundRemoved');
             } else {
-              const newSize = Math.max(8, (textEl.fontSize || 18) - 2);
+              const newSize = stepFontSize(textEl.fontSize, -1);
               updateTextProperties(textEl.id, { fontSize: newSize });
               showTranslatedToast('fontSize', { size: newSize });
             }
