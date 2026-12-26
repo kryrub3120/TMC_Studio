@@ -188,3 +188,29 @@ it.each(['monthly', 'yearly'])('sells only the selected Defensopedia cycle (%s) 
   }
   expect(mocks.sessionsCreate).toHaveBeenCalledTimes(1);
 });
+
+describe('UK sales block', () => {
+  const from = (headers: Record<string, string>) => handler({
+    httpMethod: 'POST',
+    headers: { origin: 'https://rondopedia.com', authorization: 'Bearer token', 'x-forwarded-for': `10.2.${++ip}.1`, ...headers },
+    body: JSON.stringify({
+      product: 'rondo_premium', cycle: 'monthly', locale: 'pl',
+      successUrl: 'https://rondopedia.com/pl/welcome', cancelUrl: 'https://rondopedia.com/pl/premium/',
+    }),
+  } as never, {} as never) as Promise<{ statusCode: number; body: string }>;
+
+  it.each([
+    ['x-country', { 'x-country': 'GB' }],
+    ['x-nf-geo', { 'x-nf-geo': Buffer.from(JSON.stringify({ country: { code: 'GB' } })).toString('base64') }],
+  ])('refuses a UK visitor (%s)', async (_name, headers) => {
+    const res = await from(headers as Record<string, string>);
+    expect(res.statusCode).toBe(403);
+    expect(JSON.parse(res.body).code).toBe('country_unavailable');
+    expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+  });
+
+  it('lets other countries through', async () => {
+    mocks.sessionsCreate.mockResolvedValue({ id: 'cs_1', url: 'https://checkout.stripe.com/x' });
+    expect((await from({ 'x-country': 'PL' })).statusCode).toBe(200);
+  });
+});
