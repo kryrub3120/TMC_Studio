@@ -60,7 +60,7 @@ test('2.5D is shown, and asking for it leads to Pro with a free way back', async
   await expect(page.getByTestId('share-x')).toBeVisible();
 });
 
-test('a guest is asked for an account, on a phone from the bottom bar', async ({ page }) => {
+test('a guest is asked for an account, on a phone from the top bar', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   // The cookie banner would cover the bottom bar.
   await page.addInitScript(() => {
@@ -69,7 +69,7 @@ test('a guest is asked for an account, on a phone from the bottom bar', async ({
   });
   await board(page);
   await page.keyboard.press('n');
-  await page.getByTestId('bar-share').click();
+  await page.getByTestId('topbar-share').click();
   await page.getByTestId('share-prepare').click();
   await expect(page.getByTestId('show-sheet')).toContainText('Załóż darmowe konto, żeby udostępnić');
 });
