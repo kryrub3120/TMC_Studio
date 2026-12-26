@@ -63,7 +63,7 @@ test('library shortcuts open the requested type, and the full library can still 
     const width = (await library.boundingBox())!.width;
     await page.getByTestId('library-resize').click();
     await expect.poll(async () => (await library.boundingBox())?.width).toBeLessThan(width);
-    await library.locator('header button').first().click();
+    await library.getByTestId('library-back').click();
     await expect(library).toBeHidden();
   }
 });

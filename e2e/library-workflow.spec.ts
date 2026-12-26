@@ -236,7 +236,7 @@ test.describe("Coaching library workflow", () => {
     }));
     expect(drawerDimensions.scrollWidth).toBeLessThanOrEqual(drawerDimensions.clientWidth);
     await expect(page.getByTestId("recent-projects")).toBeVisible();
-    await page.getByRole("button", { name: "Wróć", exact: true }).click();
+    await page.getByTestId("library-back").click();
     await expect(page.locator('[data-tour="projects-panel"]')).toBeHidden();
 
     await page.setViewportSize({ width: 1440, height: 900 });
