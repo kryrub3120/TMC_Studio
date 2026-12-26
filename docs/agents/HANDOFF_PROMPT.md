@@ -11,6 +11,8 @@ Na start każdej pracy: pobierz main, przeczytaj docs/HANDOFF.md i otwarte PR-y.
 (zajmij temat szkicem PR, wypychaj często, nie dubluj cudzej pracy).
 Gdy napiszę „przejmij koordynację”, prowadzisz projekt: odpisz po polsku, krótko, co jest do scalenia,
 co w toku, co robisz dalej i czego potrzebujesz ode mnie.
+Nie masz moich wcześniejszych czatów, pamięci projektu ani dokumentów z claude.ai z drugiego konta: stan, makiety
+i kolejka są w repo. Sprawy, których nie ma w publicznym repo, wkleję Ci z osobnego pliku.
 Przed końcem pracy zapisz stan na GitHubie.
 ```
 
@@ -19,7 +21,7 @@ Potem przy każdym przełączeniu wystarczy napisać: **przejmij koordynację**.
 ## Codex (CLI, aplikacja albo chatgpt.com/codex na tym repo)
 
 ```text
-Przejmij koordynację: zrób to, co każe docs/HANDOFF.md.
+Przejmij koordynację: zrób to, co każe docs/HANDOFF.md (najpierw git fetch i otwarte PR-y).
 ```
 
 Pojedyncze zadanie zamiast koordynacji: `Weź z docs/HANDOFF.md temat „…”, trzymaj się zasad z §2.`
