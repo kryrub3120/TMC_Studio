@@ -10,6 +10,7 @@ Konto A = projekt „PROJEKT INTEGRACJA”; konto B = drugie konto Claude Krysti
    (`gh api 'repos/kryrub3120/tmc_studio/pulls?state=open&per_page=50'`). W opisie każdego czytaj „Stan i następny krok”.
 2. Ten plik **z `origin/main`**. Jeśli otwarty jest PR zmieniający `docs/HANDOFF.md`, jego wersja jest nowsza.
 3. `AGENTS.md`, `CLAUDE.md`, `docs/EDITOR_RULES.md`, `docs/agents/LESSONS.md`.
+   Wygląd i stan każdego ekranu: [`docs/projekt/README.md`](projekt/README.md). Nowa makieta trafia tam, nie na osobną stronę.
 4. Odpisz Krystianowi po polsku, krótko: co do scalenia, co w toku, co robisz dalej, czego potrzebujesz.
 
 ## 2. Zasady pracy na zmianę
@@ -40,8 +41,20 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 
 ## 3. Kto koordynuje
 
-**Claude, projekt „INTEGRATOR TMC 2”** — od 26.12.2026, 14:07 czasu polskiego. Każdy PR scala się osobno, po „scal” Krystiana.
-_26.12.2026, wydanie 0.23.0 + „Unreleased”. Bieżący stan scaleń i testów sprawdzaj w GitHubie._
+**Claude na koncie A** — od 26.12.2026, 15:33 czasu polskiego (na koncie B, projekt „INTEGRATOR TMC 2”, skończył się limit).
+_26.12.2026, wydanie 0.23.0 + „Unreleased”. Bieżący stan scaleń i testów sprawdzaj w GitHubie; §4 jest starszy niż ta część._
+
+Stan przy przekazaniu:
+
+- **Scalone 26.12:** #394, #395, #396, #398, #399.
+- **Zgoda Krystiana na scalenie po zielonych testach (26.12, 14:46):** #400, #401, #402, #403, #405 i przyszły PR „Save image / PDF”.
+  Scalaj po kolei.
+- **Bez zapisanej zgody, czekają na „scal”:** #404, #406, #407, #408. #397 (UK) osobno.
+- **Projekt całej aplikacji:** [`docs/projekt/`](projekt/README.md) (#406), stan każdego ekranu i uwagi Krystiana.
+- **Zasady kliknięć przyjęte** (26.12, 15:27, „Tak, wszystko po kolei”): [opis](projekt/opisy/klikniecia.md). Najpierw uciekające
+  boisko na laptopie i podwójne dotknięcia, potem Esc, wstecz i reszta, w małych PR-ach.
+- **Przyjęte, a PR nie widać:** okno „Save image / PDF” z linkiem na górze Udostępnij
+  (`docs/handoff/makiety/zapis-pdf/`), pytanie przed wyjściem przy drzwiach do Rondopedii, jeden zielony w edytorze.
 
 ## 4. Zakres bieżącej tury i dalsze prace
 

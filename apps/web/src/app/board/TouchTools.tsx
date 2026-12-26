@@ -54,6 +54,8 @@ type Props = {
   height: number;
   close: () => void;
   editText: (id: string) => void;
+  /** Opens the look of a text (colour, plate, size), the same as from its toolbar. */
+  styleText?: (id: string) => void;
 };
 
 export function TouchTools({
@@ -67,6 +69,7 @@ export function TouchTools({
   height,
   close,
   editText,
+  styleText,
 }: Props) {
   const { language, t } = useTranslation();
   const w = (key: string) => t(`wheel.${key}`);
@@ -416,7 +419,8 @@ export function TouchTools({
       const align = target.textAlign ?? "left";
       rings[""] = [
         item("edit", "edit", "edit", done(() => editText(target.id)), off),
-        color,
+        // The colour of a text is in its look: a plain swatch would change what the plate does not show.
+        styleText ? item("color", "color", "color", done(() => styleText(target.id)), off) : color,
         item("align", "alignLeft", "align", open("align"), off),
         ...basics,
       ];
