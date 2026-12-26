@@ -56,7 +56,7 @@ window.PROJEKT = {
     { nr: 7, tekst: 'Wyjście do Rondopedii nie pyta, czy na pewno wyjść.', stan: 'decyzja', gdzie: 'pedia-powrot', co: 'Decyzja 1 niżej.' },
     { nr: 8, tekst: 'Nie widać „Kopiuj link” w Udostępnij.', stan: 'zaakceptowane', gdzie: 'udostepnij', co: 'Link idzie na górę. Czeka na wdrożenie.' },
     { nr: 9, tekst: 'X jest za mały i nie zawsze w tym samym miejscu.', stan: 'w robocie', gdzie: 'panele', co: 'PR 401.' },
-    { nr: 10, tekst: 'Styl napisu nie zmienia się po prawym przycisku.', stan: 'w robocie', gdzie: 'napisy', co: 'Poprawka w PR 405, czeka na „scal”.' }
+    { nr: 10, tekst: 'Styl napisu nie zmienia się po prawym przycisku.', stan: 'w robocie', gdzie: 'napisy', co: 'Poprawka w PR 405, wejdzie po zielonych testach.' }
   ],
   nastepnyNr: 13,
   decyzje: [

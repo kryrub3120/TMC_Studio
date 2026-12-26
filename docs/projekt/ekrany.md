@@ -74,7 +74,7 @@ Następny numer: 13.
 | 7 | Wyjście do Rondopedii nie pyta, czy na pewno wyjść. | decyzja | Decyzja 1 niżej. |
 | 8 | Nie widać „Kopiuj link” w Udostępnij. | zaakceptowane | Link idzie na górę. Czeka na wdrożenie. |
 | 9 | X jest za mały i nie zawsze w tym samym miejscu. | w robocie | PR 401. |
-| 10 | Styl napisu nie zmienia się po prawym przycisku. | w robocie | Poprawka w PR 405, czeka na „scal”. |
+| 10 | Styl napisu nie zmienia się po prawym przycisku. | w robocie | Poprawka w PR 405, wejdzie po zielonych testach. |
 
 ## Czeka na decyzję Krystiana
 
