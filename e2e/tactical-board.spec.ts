@@ -12,6 +12,7 @@
 
 import { test, expect } from '@playwright/test';
 import { startTour } from './tour';
+import { openInspector } from './board-touch-helpers';
 
 test.describe('Board onboarding', () => {
   test('a new visitor gets no tour; started from Help it can be skipped', async ({ page }) => {
@@ -240,6 +241,7 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     await page.keyboard.press('a');
     await dragOnPitch(page);
     await expect(viewport).toHaveAttribute('data-element-count', '1');
+    await openInspector(page);
     await expect(page.getByTestId('set-arrow-default')).toBeVisible();
     await page.getByRole('button', { name: /Zamknij inspektor|Close inspector|Cerrar inspector/i }).click();
     await page.getByRole('button', { name: /Otwórz panel inspektora|Open inspector panel|Abrir panel del inspector/i }).click();

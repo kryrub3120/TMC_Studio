@@ -16,6 +16,7 @@ import {
   expectSavedAfterEdit,
   expectSingleCloudProject,
 } from "./cloud-board";
+import { settled } from "./board-touch-helpers";
 
 test.use({ hasTouch: true, viewport: { width: 1194, height: 834 } });
 
@@ -46,6 +47,7 @@ async function placeEquipment(page: Page, type: string, x: number, y: number) {
   await page.touchscreen.tap(x, y);
   await page.touchscreen.tap(x, y);
   await page.getByTestId("touch-equipment").tap({ timeout: 3000 });
+  await settled(page);
   await page.getByTestId("touch-equipment-" + type).tap({ timeout: 3000 });
 }
 

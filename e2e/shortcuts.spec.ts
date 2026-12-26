@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { openInspector } from './board-touch-helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('tmc-ui-settings', JSON.stringify({
@@ -64,6 +65,7 @@ test('the shortcuts strip and the other bottom strips replace each other', async
 
 test('Escape closes the shortcuts strip before it clears the selection', async ({ page }) => {
   await page.keyboard.press('p');
+  await openInspector(page);
   const strip = page.getByTestId('shortcuts-strip');
   await page.keyboard.press('?');
   await expect(strip).toBeVisible();

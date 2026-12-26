@@ -74,3 +74,10 @@ export async function fingerDrag(
 
 /** Waits as a person does before touching what has just opened: sooner is taken for a slip. */
 export const settled = (page: Page) => page.waitForTimeout(400);
+
+/** The panel on the right opens only by its own handle. */
+export const openInspector = async (page: Page) => {
+  await page.getByRole('button', { name: /Otwórz panel inspektora|Open inspector panel/ }).click();
+  // The keys that follow are for the board, not for the handle.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+};

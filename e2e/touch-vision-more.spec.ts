@@ -10,7 +10,7 @@
  */
 
 import { test, expect, type Page } from "@playwright/test";
-import { nextFrame } from "./board-touch-helpers";
+import { nextFrame, settled } from "./board-touch-helpers";
 import {
   openBoard,
   clearBoard,
@@ -88,8 +88,10 @@ test("player More menu toggles the vision cone on and off and saves in devCloud"
   const more = tools.getByTestId("touch-more");
   await expect(more).toHaveAccessibleName("Więcej");
   await more.tap({ timeout: 3000 });
+  await settled(page);
 
   await tools.getByTestId("touch-looks").tap({ timeout: 3000 });
+  await settled(page);
   const toggle = tools.getByTestId("touch-vision-toggle");
   await expect(toggle).toBeVisible();
   await expect(toggle).toHaveAccessibleName("Pokaż wizję");
@@ -109,8 +111,10 @@ test("player More menu toggles the vision cone on and off and saves in devCloud"
   const moreAgain = tools.getByTestId("touch-more");
   await expect(moreAgain).toHaveAccessibleName("Więcej");
   await moreAgain.tap({ timeout: 3000 });
+  await settled(page);
 
   await tools.getByTestId("touch-looks").tap({ timeout: 3000 });
+  await settled(page);
   const toggleAgain = tools.getByTestId("touch-vision-toggle");
   await expect(toggleAgain).toBeVisible();
   await expect(toggleAgain).toHaveAccessibleName("Ukryj wizję");
