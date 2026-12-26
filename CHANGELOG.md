@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### TMC Studio: większy znak pod boiskiem na obrazkach
+- PNG, JPG, GIF i SVG z tablicy mają tło w kolorze boiska aż do brzegu, a znak TMC Studio z adresem stoi pod liniami (pion: po lewej, poziom: po prawej). SVG wcześniej nie miał znaku.
+- Znak na obrazkach, filmie i GIF-ie jest większy (postać 5,2%, adres 3,1% krótszego boku), w pełnym kryciu i czytelny na białym boisku.
+
 ### Wstecz i Esc zamykają wszystkie okna i paski (2026-12-26)
 - Wstecz w przeglądarce zamyka teraz także pokaz 2,5D, okno zapisu, konto i jego podstrony, bibliotekę, panele Dodaj i Boisko, paski Skład i Widok, Focus i menu. Jedno naciśnięcie, jeden krok.
 - Esc zamyka też panel Dodaj i Boisko, pełną bibliotekę, Focus i ekran ćwiczenia. Najpierw zdejmuje zaznaczenie.
