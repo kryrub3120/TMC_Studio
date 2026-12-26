@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Napisy po swojemu (2026-12-26)
+- Kolor, tło i wielkość napisów trenera: dla wszystkich albo tylko dla jednego.
+- „Zapamiętaj dla nowych projektów” i „Przywróć wygląd TMC”. Zapisane projekty i linki się nie zmieniają.
+- Panel napisu na boisku otwiera kolorowa kropka w pasku tekstu; przy Podpisie jest w polu wpisywania.
+
 ### Nowy układ konspektu i PDF ćwiczenia (2026-12-26)
 - Konspekt: jedna data, nazwy na osi czasu, dane w jednym rzędzie, wskazówki w punktach, sprzęt, organizacja i uwagi obok siebie; boisko wypełnia cały obrazek.
 - PDF ćwiczenia to pionowe A4 z prawdziwym tekstem i dużym boiskiem.

@@ -41,6 +41,7 @@ import { setThumbnailGenerator } from '../../store/slices/documentSlice';
 import { BoardTopBarSection } from './BoardTopBarSection';
 import { BoardCanvasSection } from './BoardCanvasSection';
 import { BoardEditOverlays } from './BoardEditOverlays';
+import { TextLookSheet } from './TextLookSheet';
 import { TextAlignToolbar } from './TextAlignToolbar';
 import { useNodeAnchor } from './useNodeAnchor';
 import { FocusModeExitBar } from './BoardOverlays';
@@ -303,6 +304,8 @@ export function BoardPage(props: BoardPageProps) {
   const [barTarget, setBarTarget] = useState<HTMLDivElement | null>(null);
   const [panel, setPanel] = useState<Exclude<BoardPanel, 'library' | 'graphics'> | null>(null);
   const [expanded, setExpanded] = useState(false);
+  /** The text whose colour, plate and size are being chosen. */
+  const [lookFor, setLookFor] = useState<string | null>(null);
   const bottomStrip = useUIStore((s) => s.bottomStrip);
   const setBottomStrip = useUIStore((s) => s.setBottomStrip);
   const squadStrip = bottomStrip === 'squad' || bottomStrip === 'forms' ? bottomStrip : null;
@@ -688,11 +691,17 @@ export function BoardPage(props: BoardPageProps) {
             }}
           />
 
+          {selectedTextForAlignToolbar && lookFor === selectedTextForAlignToolbar.id && (
+            <TextLookSheet id={selectedTextForAlignToolbar.id} onClose={() => setLookFor(null)} />
+          )}
+
           {/* Text format mini-toolbar (bold/italic/align) — floats above a selected, non-editing text element */}
           {selectedTextForAlignToolbar && alignToolbarScreenPos && (
             <TextAlignToolbar
               visible
               style={alignToolbarScreenPos}
+              look={lookFor === selectedTextForAlignToolbar.id}
+              onToggleLook={() => setLookFor((open) => (open === selectedTextForAlignToolbar.id ? null : selectedTextForAlignToolbar.id))}
               align={selectedTextForAlignToolbar.textAlign ?? 'left'}
               onSetAlign={(align) => {
                 useBoardStore.getState().updateTextProperties(selectedTextForAlignToolbar.id, { textAlign: align });

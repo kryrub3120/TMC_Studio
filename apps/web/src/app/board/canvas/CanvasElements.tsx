@@ -3,7 +3,7 @@
  * Receives all data via props; only PlaybackMotion listens to the playback progress.
  */
 
-import React, { useRef, useEffect, useMemo, useState } from 'react';
+import React, { useRef, useCallback, useEffect, useMemo, useState } from 'react';
 import { Group, Layer, Line, Rect, Transformer } from 'react-konva';
 import type Konva from 'konva';
 import type { BoardElement, Position, TextElement, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline, EquipmentElement } from '@tmc/core';
@@ -151,7 +151,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
   } = props;
   const turnPlayerGaze = useBoardStore((s) => s.turnPlayerGaze);
   const setMotionPath = useBoardStore((s) => s.setMotionPath);
-  const accent = useBoardStore((s) => s.document.captionStyle?.color);
+  const captionStyle = useBoardStore((s) => s.document.captionStyle);
   /** The run while one of its handles is being dragged. */
   const [bent, setBent] = useState<{ id: string; path?: Position[] } | null>(null);
 
@@ -218,6 +218,11 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
   const nextLabelSides = isPlaying && nextStepElements ? sidesIn(nextStepElements) : undefined;
 
   const transformerRef = useRef<Konva.Transformer>(null);
+  // The frame of a chosen text must follow when its letters or its font change its size.
+  const measuredText = useCallback((id: string, box: { width: number; height: number }) => {
+    transformerRef.current?.forceUpdate();
+    onMeasureText?.(id, box);
+  }, [onMeasureText]);
   const lockedSelectedElements = elements.filter((el) => selectedIds.includes(el.id) && isElementLocked(el.id));
 
   const getLockBadgePosition = (el: BoardElement): Position | null => {
@@ -336,6 +341,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
   });
 
   const pitchColor = pitchSettings?.primaryColor ?? '';
+
   const view = { x: groupPanX, y: groupPanY, scaleX: groupZoom, scaleY: groupZoom };
 
   return (
@@ -464,10 +470,10 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
         .map((textEl) => {
           return resizing(textEl, (shown) => (
             <TextNode
-              accent={accent}
               key={textEl.id}
               text={shown}
               anchor={anchorOf(textEl)}
+              captionStyle={captionStyle}
               pitchConfig={pitchConfig}
               isPrintMode={isPrintMode}
               isSelected={!isPlaying && selectedIds.includes(textEl.id)}
@@ -479,7 +485,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
               onDoubleClick={isPlaying ? undefined : onTextDoubleClick}
               onResize={isPlaying ? undefined : onResizeText}
               onResizeStateChange={isPlaying ? undefined : onTextResizeStateChange}
-              onMeasure={onMeasureText}
+              onMeasure={measuredText}
             />
           ));
         })}
