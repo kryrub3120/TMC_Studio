@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Konspekt: cały konspekt, panele, telefon i skróty (2026-12-26)
+- „Dodaj ćwiczenie” i „Więcej” to panel na całą wysokość obok boiska; ćwiczenia można szukać po nazwie, celu i numerze oraz zawęzić kategorią i folderem.
+- „Cały konspekt” (`Shift+F`) pokazuje listę w miejscu boiska i zastępuje osobną stronę. Na telefonie konspekt jest na cały ekran, na iPadzie w pionie panel jest pod boiskiem.
+- Wybór zajętego dnia pyta „Otwórz tamten / Zostaw”, po przeniesieniu konspektu jest „Cofnij”.
+- Nazwa konspektu nie zawiera już daty, także z własnego szablonu; data pokazuje się obok i w nazwie pliku.
+- Skróty konspektu na liście skrótów, w palecie `⌘K` i w dymkach; na ćwiczeniu strzałki, `Option`+strzałki, `−`/`+`, `Delete`.
+
 ### Wstecz i Esc zamykają wszystkie okna i paski (2026-12-26)
 - Wstecz w przeglądarce zamyka teraz także pokaz 2,5D, okno zapisu, konto i jego podstrony, bibliotekę, panele Dodaj i Boisko, paski Skład i Widok, Focus i menu. Jedno naciśnięcie, jeden krok.
 - Esc zamyka też panel Dodaj i Boisko, pełną bibliotekę, Focus i ekran ćwiczenia. Najpierw zdejmuje zaznaczenie.
