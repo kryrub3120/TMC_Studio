@@ -1359,6 +1359,8 @@ export const en = {
   },
   projects: {
     strip: {
+      openHintMouse: 'Double-click to open',
+      openHintTouch: 'Double-tap to open',
       section: { graphic: 'Graphics', exercise: 'Exercises', session: 'Session plans' },
       newOf: { all: 'New', graphic: 'New graphic', exercise: 'New exercise', session: 'New session plan' },
       calendar: 'Calendar',

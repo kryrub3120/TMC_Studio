@@ -152,24 +152,33 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     // Kept for interface consistency
   }, []);
   
+  const deletedActiveId = useRef<string | null>(null);
+
   /**
    * Load a project from cloud
    */
   const selectProject = useCallback(async (id: string, options?: { keepLibrary?: boolean }) => {
-    if (cloudProjectId && isDirty) {
+    // A board not saved yet has no id and is kept too. A deleted one must not come back.
+    if (isDirty && (cloudProjectId || authIsAuthenticated) && !(cloudProjectId && cloudProjectId === deletedActiveId.current)) {
       clearAutoSaveTimer();
-      await saveToCloud();
+      // Loading would replace the only copy of the unsaved changes.
+      if (!await saveToCloud()) {
+        showToast(t('projectToast.saveCloudFailed'));
+        return;
+      }
     }
     const success = await loadFromCloud(id);
     if (success) {
-      if (!options?.keepLibrary) onCloseDrawer();
-      showToast(t('projectToast.loaded'));
+      // A preview in the strip shows itself on the pitch; a toast would cover the card.
+      if (!options?.keepLibrary) {
+        onCloseDrawer();
+        showToast(t('projectToast.loaded'));
+      }
     } else {
       showError(t('projectToast.loadFailed'));
     }
-  }, [clearAutoSaveTimer, cloudProjectId, isDirty, loadFromCloud, onCloseDrawer, saveToCloud, showToast, showError, t]);
+  }, [authIsAuthenticated, clearAutoSaveTimer, cloudProjectId, isDirty, loadFromCloud, onCloseDrawer, saveToCloud, showToast, showError, t]);
   
-  const deletedActiveId = useRef<string | null>(null);
   const countProjects = useCallback((type: ProjectType) => {
     // An untouched demo board does not use the guest slot.
     if (!authIsAuthenticated) return hasLocalStorageDocument() || isDirty ? 1 : 0;
