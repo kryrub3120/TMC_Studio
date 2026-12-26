@@ -2117,6 +2117,7 @@ export const en = {
       transferSelect: 'Choose a new owner…',
       transferConfirm: 'Transfer',
       transferring: 'Transferring…',
+      transferNote: 'The Team subscription does not move with the club. If the club uses your plan, members lose Team access until the new owner has their own.',
       cancel: 'Cancel',
       deleteClub: 'Delete club',
       deleteClubConfirm: 'Delete this club permanently? This cannot be undone.',

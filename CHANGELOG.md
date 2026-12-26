@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Przy włączonym druku kafelek „Boisko” jest zaznaczony i ma ikonę drukarki.
 - Po hiszpańsku przycisk dodawania ruchu to „Mov.”, żeby kroki mieściły się na wąskim ekranie.
 
+### Klub: przekazanie własności działa (2026-12-26)
+- „Przekaż własność klubu” kończyło się błędem bazy za każdym razem (migracja `20261226150000`).
+- Przed przekazaniem widać, że subskrypcja Team nie przechodzi razem z klubem.
+
 ### Koło prawego kliknięcia przy napisie (2026-12-26)
 - „Kolor” w kole otwiera wygląd napisu (kolor, tło, wielkość), więc zmianę od razu widać.
 - Pasek formatowania nie zasłania już koła.
