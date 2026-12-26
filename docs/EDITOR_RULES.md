@@ -28,6 +28,8 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 - Na komputerze każdy włączony efekt ma własną chmurkę i stoją obok siebie; na iPadzie i telefonie jedna naraz.
 - Napis (Caption, Text) wpisuje się tam, gdzie będzie widać; na dotyku pole jest u góry, bo dół zakrywa klawiatura.
 
+- Znak TMC Studio z adresem jest na każdym pliku i każdej stronie PDF, w każdym planie; stoi pod boiskiem, nie na nim. PDF to A4.
+
 ## Nowy układ edytora (zatwierdzony z makiety, 23.12)
 
 - Jeden edytor: widok zwykły wygląda i działa jak Focus, a Focus tylko chowa belki (ten sam dolny pasek).

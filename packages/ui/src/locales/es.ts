@@ -982,6 +982,7 @@ export const es: Dictionary = {
     pdfPro: 'La exportación PDF de la pizarra es una función Pro',
     pdfCreating: 'Creando PDF…',
     pdfExported: 'PDF exportado.',
+    pdfStep: 'Paso {{current}} de {{total}}',
     pdfFailed: 'Error al exportar PDF',
     svgExported: 'SVG exportado.',
     svgFailed: 'Error al exportar SVG',
