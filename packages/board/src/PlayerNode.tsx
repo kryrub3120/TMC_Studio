@@ -3,6 +3,7 @@
  * Performance optimized with React.memo
  */
 
+import { useBoardFont } from './boardFont.js';
 import React, { Fragment, useRef, useState, memo, useEffect } from 'react';
 import { Group, Circle, Rect, RegularPolygon, Line, Text, Wedge, Arc } from 'react-konva';
 import type Konva from 'konva';
@@ -147,6 +148,8 @@ const PLAYER_RADIUS = 18;
 const SELECTED_STROKE_WIDTH = 3;
 const NORMAL_STROKE_WIDTH = 2;
 
+const NUMBER_GROWTH = 22 / 14;
+
 const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   player,
   pitchConfig,
@@ -183,6 +186,9 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   const isGK = resolveIsGoalkeeper(player.isGoalkeeper, player.number);
   const colors = getTeamColors(player.team, teamSettings, isGK, player.color, isPrintMode);
   const r = player.radius ?? PLAYER_RADIUS;
+  // The narrow face is set bigger; a number still follows the size chosen for the player.
+  const numberSize = Math.round((player.fontSize ?? 14) * NUMBER_GROWTH);
+  const numberFont = useBoardFont();
 
   const orientationSettings = playerOrientationSettings ?? DEFAULT_PLAYER_ORIENTATION_SETTINGS;
 
@@ -595,12 +601,12 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
         <Group rotation={textRotation} listening={false}>
           <Text
             x={-r}
-            y={-(player.fontSize ?? 14) / 2}
+            y={-numberSize / 2}
             width={r * 2}
-            height={player.fontSize ?? 14}
+            height={numberSize}
             text={String(player.number)}
-            fontSize={player.fontSize ?? 14}
-            fontFamily="Inter, system-ui, sans-serif"
+            fontSize={numberSize}
+            fontFamily={numberFont}
             fontStyle="bold"
             fill={player.textColor ?? colors.text}
             align="center"

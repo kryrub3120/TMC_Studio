@@ -25,16 +25,16 @@ async function askToSave(page: Page) {
   await page.getByTestId('show-save').click();
 }
 
-/** The animation ends where the strip begins, so nothing of it is covered. */
-async function expectAbove(page: Page) {
+/** The panel stands beside the animation or under it, so nothing of it is covered. */
+async function expectClear(page: Page) {
   await expect.poll(async () => {
     const canvas = (await page.getByTestId('show-canvas').boundingBox())!;
     const sheet = (await page.getByTestId('show-sheet').boundingBox())!;
-    return Math.round(canvas.y + canvas.height - sheet.y);
+    return Math.round(Math.min(canvas.y + canvas.height - sheet.y, canvas.x + canvas.width - sheet.x));
   }).toBeLessThanOrEqual(1);
 }
 
-test('Pro is offered under the animation, and a stopped payment comes back to it', async ({ page }) => {
+test('Pro is offered beside the animation, and a stopped payment comes back to it', async ({ page }) => {
   await useCloudUser(page, 'dev-e2e-road-cancel', 'free');
   let asked: Record<string, string> | undefined;
   await page.route('**/.netlify/functions/create-checkout', async (route) => {
@@ -43,12 +43,12 @@ test('Pro is offered under the animation, and a stopped payment comes back to it
   });
   await animation(page);
   await askToSave(page);
-  await expectAbove(page);
+  await expectClear(page);
   await expect(page.getByTestId('show')).toHaveAttribute('data-state', 'playing');
 
   await page.getByTestId('show-do-save').click();
   await expect(page.getByTestId('show-sheet')).toContainText('Zapisz ten film w 2,5D');
-  await expectAbove(page);
+  await expectClear(page);
   await page.getByTestId('show-cycle-yearly').click();
   await page.getByTestId('show-buy').click();
 

@@ -113,7 +113,8 @@ Zrobione: AV-3, AV-10 (#197), AV-4 (#212), AV-9 (#213), AV-5 (#214), AV-8 (#215)
 | IMPORT | Import ćwiczeń: „Content import” `apply: false` (raport braków) → `apply: true` po „tak”; tłumaczenia EN/ES (Premium tylko na Dysku) | K | ⏳ po C3-4 |
 | C8-3 | Prawdziwy zakup LIVE 19 zł + zwrot (pierwszy zakup = 7 dni próby) | KR | ⏳ |
 | C7-4 | Prawnik: regulamin, prywatność, kapitał zakładowy (nowe teksty na stronie od 2026-12-25, czekają na przegląd) | KR | ⏳ |
-| VAT | Księgowa: VAT/OSS | KR | ⏳ |
+| VAT | Księgowa: VAT/OSS (fakturowanie zaakceptowane wg KR 2026-12-26; OSS i UK do potwierdzenia) | KR | ⏳ |
+| KSEF | Faktury dla firm z polskim NIP wystawiać w KSeF, od 2027-01-01 bez wyjątków (`docs/STRIPE_TAX_SETUP.md`) | KR | ⏳ |
 | SB-PRO | Supabase Pro przed startem (ochrona wyciekniętych haseł tylko na Pro) | KR | ⏳ |
 
 ## Po starcie

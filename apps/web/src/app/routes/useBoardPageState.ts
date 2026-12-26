@@ -3,6 +3,7 @@
  * Extracted from App.tsx for modularity
  */
 
+import type { LibrarySection } from '../board/BoardRail';
 import type { ReactNode } from 'react';
 import { useCallback, useRef, useMemo, useEffect } from 'react';
 import type Konva from 'konva';
@@ -23,7 +24,9 @@ const USE_NEW_CANVAS = false;
 export interface BoardPageProps {
   embedded?: boolean;
   coaching?: import('../coaching/RailCoaching').CoachingData;
-  onOpenProjectsDrawer: (filter?: 'exercise' | 'session' | 'all') => void;
+  onOpenProjectsDrawer: (section?: LibrarySection) => void;
+  /** The list open in the strip, marked in the left menu. */
+  librarySection?: LibrarySection;
   onCloseProjectsDrawer: () => void;
   /** Whether the account and settings panel is open. */
   settingsOpen?: boolean;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createDocument, DEFAULT_PITCH_SETTINGS, getPitchDimensions, type BoardElement } from '@tmc/core';
 import { bodyOutline } from './bodyOutline';
-import { buildShow } from './buildShow';
+import { buildShow, turnShow } from './buildShow';
 import { bestTilt, createCamera, DEFAULT_MARGIN, isTurned, MAX_TILT } from './camera';
 import { shapeOf, videoFileName } from './exportVideo';
 import { fillTall, frameOf, hullOf, wholeFrame } from './framing';
@@ -212,4 +212,25 @@ describe('buildShow', () => {
       expect(show.pitchConfig).toMatchObject(getPitchDimensions(orientation, view));
       expect(show.captionStyle).toEqual({ align: 'center', color: '#ffd60a' });
     });
+});
+
+describe('turnShow', () => {
+  const show = buildShow({
+    document: createDocument('Test'), currentStepIndex: 0,
+    elements: [{ id: 'p', type: 'player', team: 'home', position: { x: 140, y: 380 } } as BoardElement],
+    layers: { homePlayers: true, awayPlayers: true, ball: true, arrows: true, zones: true, labels: true },
+    hiddenIds: new Set(), stepDuration: 1, mark: true,
+  });
+
+  it('turns the pitch and what is on it, and leaves the show of the board alone', () => {
+    const turned = turnShow(show, 'portrait');
+    expect(turned.pitchConfig).toEqual(getPitchDimensions('portrait', 'full'));
+    // The left end of the pitch goes to the top.
+    expect(turned.steps[0].elements[0]).toMatchObject({ position: { x: 380, y: 140 } });
+    expect(show.steps[0].elements[0]).toMatchObject({ position: { x: 140, y: 380 } });
+  });
+
+  it('changes nothing for the orientation of the board', () => {
+    expect(turnShow(show, 'landscape')).toBe(show);
+  });
 });
