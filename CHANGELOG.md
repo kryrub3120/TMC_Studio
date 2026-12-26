@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Udostępnione linki w panelu konta (2026-12-26)
+- **Konto → Udostępnione linki** (i „Wszystkie Twoje linki” w Udostępnij): skopiuj, otwórz albo wyłącz każdy link, także z usuniętej lub niezapisanej tablicy.
+- Link nie ma terminu ważności. Wyłączenie pyta o potwierdzenie i jest ostateczne.
+- Testy bazy potwierdzają, że usunięcie projektu albo konta wyłącza link.
+
 ### Wygląd pliku: Kolor, Do druku, Czarno-białe (2026-12-26)
 - Przy włączonym widoku do druku pokaz, film, GIF, obraz i Udostępnij mają białe tło, w 2D i 2,5D (dotąd wychodziły zielone).
 - W oknach „Co zapisać?” i „Udostępnij” można wybrać wygląd samego pliku. Tablica się nie zmienia.
@@ -74,7 +79,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### PDF-y ze znakiem TMC Studio (2026-12-26)
 - Znak TMC Studio z adresem (link do tmcstudio.app) jest na każdej stronie PDF tablicy, konspektu i ćwiczenia, w każdym planie.
 - PDF tablicy to zwykłe A4: jeden krok na stronę, z nazwą, numerem kroku i podpisem; widać bramki, plik jest dużo mniejszy.
-
 
 ### Film i obraz w kształcie boiska
 - Film, GIF, obraz i post biorą kształt z widocznego boiska (16:9, 1:1 albo 9:16), nie z okna. Przełącznik „Kształt filmu” zniknął.

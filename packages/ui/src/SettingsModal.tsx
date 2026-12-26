@@ -5,7 +5,7 @@
  */
 
 import { useLayer } from './backStack.js';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, type ReactNode } from 'react';
 import { Toggle, SettingRow, SegmentedControl, Slider, ColorSwatchRow } from './primitives.js';
 import { Avatar } from './Avatar.js';
 import { TeamsPanel } from './TeamsPanel.js';
@@ -35,7 +35,7 @@ interface User {
 export type { SquadPlayer } from '@tmc/core';
 
 /** Screens of the side panel. `SettingsTab` values from the rest of the app map onto them. */
-type View = 'home' | 'konto' | 'klub' | 'edytor' | 'trening' | 'pomoc' | 'squad' | 'pitch';
+type View = 'home' | 'konto' | 'links' | 'klub' | 'edytor' | 'trening' | 'pomoc' | 'squad' | 'pitch';
 
 const TAB_VIEW: Record<SettingsTab, View> = {
   home: 'home', language: 'home',
@@ -49,7 +49,7 @@ const TAB_VIEW: Record<SettingsTab, View> = {
 };
 
 /** Views that need an account. */
-const ACCOUNT_VIEWS: View[] = ['konto', 'klub', 'trening'];
+const ACCOUNT_VIEWS: View[] = ['konto', 'links', 'klub', 'trening'];
 
 /**
  * Room the page leaves on the right while the panel is open, so the pitch stays
@@ -58,8 +58,9 @@ const ACCOUNT_VIEWS: View[] = ['konto', 'klub', 'trening'];
  */
 export const SETTINGS_PANEL_SPACE = 'lg:pr-[396px] lg:[@media(pointer:coarse)]:pr-[412px] print:!pr-0';
 
-const SECTION_ICONS: Record<'konto' | 'klub' | 'edytor' | 'trening' | 'pomoc', string> = {
+const SECTION_ICONS: Record<'konto' | 'links' | 'klub' | 'edytor' | 'trening' | 'pomoc', string> = {
   konto: 'M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21q1-7 8-7t8 7',
+  links: 'M9 15l6-6M8 11l-2 2a4 4 0 0 0 5 5l2-2M16 13l2-2a4 4 0 0 0-5-5l-2 2',
   klub: 'M12 3l8 3v6q0 6-8 9q-8-3-8-9V6z',
   edytor: 'M4 7h9m4 0h3M4 17h3m4 0h9M13 4.5h4v5h-4zM7 14.5h4v5H7z',
   trening: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 15h4',
@@ -165,6 +166,8 @@ interface SettingsModalProps {
   onManualSave?: () => Promise<boolean>;
   /** Club / organization management (Team plan). When provided, adds a 'Club' settings tab. */
   organizationPanelProps?: OrganizationPanelProps;
+  /** The owner's public links: their number for the row, and the screen itself. */
+  sharedLinks?: { count: () => Promise<number>; panel: ReactNode };
 }
 
 export function SettingsModal({
@@ -236,6 +239,7 @@ export function SettingsModal({
   onImportBoard,
   onManualSave,
   organizationPanelProps,
+  sharedLinks,
 }: SettingsModalProps) {
   const { t, language, setLanguage } = useTranslation();
   const requestedView = (): View => {
@@ -296,19 +300,35 @@ export function SettingsModal({
     }
   }
 
+  const [linkCount, setLinkCount] = useState<number | null>(null);
+  const countLinks = sharedLinks?.count;
+  const counting = isOpen && view === 'home' && Boolean(user);
+  const countRef = useRef(countLinks);
+  countRef.current = countLinks;
+  useEffect(() => {
+    if (!counting) return;
+    let alive = true;
+    void countRef.current?.().then((count) => { if (alive) setLinkCount(count); }).catch(() => { if (alive) setLinkCount(null); });
+    return () => { alive = false; };
+  }, [counting, user?.id]);
+
   // Back leads from a section to the account first, then closes the panel.
   useLayer(isOpen, onClose);
   useLayer(isOpen && view !== 'home', () => setView('home'));
+  useLayer(isOpen && view === 'links', () => setView('konto'));
 
   // The panel is not modal (the pitch stays usable), but Escape still closes it.
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key !== 'Escape') return;
+      // The list of links is a page under "Account": Escape goes back there first.
+      if (view === 'links') setView('konto');
+      else onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, view]);
 
   useEffect(() => {
     if (isOpen) setFullName(user?.full_name || '');
@@ -664,11 +684,12 @@ export function SettingsModal({
   const planName = getPlanName(user?.subscription_tier || 'free');
   const sections = ([
     ['konto', t('settingsPanel.account'), t('settingsPanel.accountSub')],
+    ['links', t('sharedLinks.title'), t('sharedLinks.sub')],
     ['klub', t('settingsPanel.club'), t('settingsPanel.clubSub')],
     ['edytor', t('settingsPanel.editor'), t('settingsPanel.editorSub')],
     ['trening', t('settingsPanel.training'), t('settingsPanel.trainingSub')],
     ['pomoc', t('settingsPanel.help'), t('settingsPanel.helpSub')],
-  ] as const).filter(([id]) => user || !ACCOUNT_VIEWS.includes(id));
+  ] as const).filter(([id]) => (user || !ACCOUNT_VIEWS.includes(id)) && (id !== 'links' || sharedLinks));
   const title = view === 'home'
     ? t('settingsPanel.title')
     : view === 'squad'
@@ -747,7 +768,7 @@ export function SettingsModal({
     >
       <div className="flex min-h-16 shrink-0 items-center gap-2 border-b border-border px-3">
         {view !== 'home' && (
-          <button type="button" onClick={() => go('home')} aria-label={t('settingsPanel.back')} data-testid="settings-back"
+          <button type="button" onClick={() => go(view === 'links' ? 'konto' : 'home')} aria-label={t('settingsPanel.back')} data-testid="settings-back"
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface2 text-xl text-text">‹</button>
         )}
         <h2 id="settings-modal-title" className="min-w-0 flex-1 truncate pl-1 text-lg font-extrabold uppercase italic text-text">{title}</h2>
@@ -809,6 +830,7 @@ export function SettingsModal({
                     <span className="block text-sm font-semibold text-text">{label}</span>
                     <span className="block text-xs text-muted">{sub}</span>
                   </span>
+                  {id === 'links' && Boolean(linkCount) && <span className="text-sm font-semibold text-muted" data-testid="settings-links-count">{linkCount}</span>}
                   <span aria-hidden="true" className="text-muted">›</span>
                 </button>
               ))}
@@ -845,6 +867,8 @@ export function SettingsModal({
             )}
           </>
         )}
+
+        {view === 'links' && user && sharedLinks?.panel}
 
         {view === 'konto' && user && (
           <>
