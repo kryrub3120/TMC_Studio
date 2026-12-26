@@ -12,8 +12,8 @@ import {
   boardFontSize,
   BOARD_FONT_STACK,
   CAPTION_FONT_STACK,
-  DEFAULT_ACCENT,
-  NAVY,
+  coachColors,
+  MAX_TITLE_FACTOR,
   textLook,
   bubblePointer,
   colorOnPitch,
@@ -32,6 +32,7 @@ import {
   type BallElement,
   type BallSpin,
   type BoardElement,
+  type CaptionLookOverride,
   type CaptionStyle,
   type PitchConfig,
   type PitchSettings,
@@ -72,6 +73,7 @@ export interface ShowStep {
   title?: string;
   outline?: readonly string[];
   outlines?: readonly PlayerOutline[];
+  titleLook?: CaptionLookOverride;
 }
 
 export interface Show {
@@ -986,7 +988,7 @@ export class ShowRenderer {
     const sprite = this.assets.sprite(bubble);
     if (!sprite || visible <= 0.01) return;
     const scale = Math.max(at.scale, this.leastText(MIN_BUBBLE_TEXT) / boardFontSize(bubble.fontSize));
-    const look = textLook(bubble, { print: isLightPitch(this.show.pitchSettings.primaryColor), accent: this.captionStyle?.color });
+    const look = textLook(bubble, { print: isLightPitch(this.show.pitchSettings.primaryColor), style: this.captionStyle });
     const anchor = actors.find(({ element }) => element.id === bubble.anchorId);
     const pop = visible < 1 ? 0.7 + 0.3 * visible + 0.16 * Math.sin(Math.PI * visible) : 1;
     const width = sprite.width * scale;
@@ -1068,18 +1070,20 @@ export class ShowRenderer {
     const { steps } = this.show;
     const title = steps[index]?.title;
     const next = steps[index + 1]?.title;
+    const own = steps[index]?.titleLook;
     // The same words in two phases stay on the screen.
-    if (title && title === next) this.drawTitle(ctx, title, index === 0 ? Math.max(emphasis, nextEmphasis) : 1, band);
+    if (title && title === next) this.drawTitle(ctx, title, index === 0 ? Math.max(emphasis, nextEmphasis) : 1, band, own);
     else {
-      if (title) this.drawTitle(ctx, title, emphasis, band);
-      if (next) this.drawTitle(ctx, next, nextEmphasis, band);
+      if (title) this.drawTitle(ctx, title, emphasis, band, own);
+      if (next) this.drawTitle(ctx, next, nextEmphasis, band, steps[index + 1]?.titleLook);
     }
   }
 
-  private drawTitle(ctx: CanvasRenderingContext2D, title: string, visible: number, band?: CaptionBand): void {
+  private drawTitle(ctx: CanvasRenderingContext2D, title: string, visible: number, band?: CaptionBand, own?: CaptionLookOverride): void {
     if (visible <= 0) return;
     const { width, height } = this;
-    const { align: chosen, color: accent = DEFAULT_ACCENT } = this.captionStyle ?? {};
+    const chosen = this.captionStyle?.align;
+    const colors = coachColors(this.captionStyle, own);
     const wide = this.isWide();
     const align = band?.align ?? chosen ?? 'center';
     // Beside each other on a wide screen: a plate in the middle must end before the mark.
@@ -1092,6 +1096,7 @@ export class ShowRenderer {
     const short = Math.min(width, height);
     ctx.save();
     let size = band ? Math.min(Math.max(this.captionSize(), short * FILE_CAPTION), short * 0.06) : this.captionSize();
+    size *= Math.min(colors.factor, MAX_TITLE_FACTOR);
     ctx.font = `400 ${size}px ${CAPTION_FONT_STACK}`;
     // One line: letters and plate get smaller together.
     const around = printed ? 0 : PLATE.pad * 2 + PLATE.bar + PLATE.slant;
@@ -1120,10 +1125,11 @@ export class ShowRenderer {
         ctx.fillStyle = color;
         ctx.fill();
       };
-      slab(left, left + plate - slant, NAVY);
-      slab(left, left + size * PLATE.bar, accent);
+      slab(left, left + plate - slant, colors.plate);
+      if (colors.mark) slab(left, left + size * PLATE.bar, colors.mark);
+      if (colors.markLine) slab(left + size * PLATE.bar, left + size * (PLATE.bar + 0.06), colors.markLine);
     }
-    ctx.fillStyle = printed ? '#000000' : '#ffffff';
+    ctx.fillStyle = printed ? '#000000' : colors.ink;
     ctx.fillText(words, left + (printed ? 0 : size * (PLATE.bar + PLATE.pad + PLATE.slant / 2)), y + size * 0.04);
     ctx.restore();
   }

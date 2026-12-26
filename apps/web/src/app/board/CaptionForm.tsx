@@ -3,12 +3,12 @@
  * passwords, cards and addresses above the keyboard for every form field.
  */
 
-import { forwardRef, useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { forwardRef, useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { BoardHost } from './boardHost';
-import { captionAlign, CaptionStylePicker } from './CaptionStylePicker';
+import { captionAlign, CaptionStylePicker, titleVars } from './CaptionStylePicker';
 
 const PLACE = { left: 'flex-start', center: 'center', right: 'flex-end' } as const;
 
@@ -31,7 +31,9 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
   ref,
 ) {
   const { t } = useTranslation();
-  const { color, align } = useBoardStore((s) => s.document.captionStyle) ?? {};
+  const style = useBoardStore((s) => s.document.captionStyle);
+  const titleLook = useBoardStore((s) => s.document.steps[s.currentStepIndex]?.titleLook);
+  const align = style?.align;
   const host = useContext(BoardHost);
   const form = useRef<HTMLFormElement>(null);
   const text = useRef<HTMLDivElement>(null);
@@ -107,7 +109,7 @@ export const CaptionForm = forwardRef<{ focus: () => void }, CaptionFormProps>(f
       {extra?.(typed)}
       {!plain && <CaptionStylePicker />}
       {!plain && typed.trim() && (
-        <div className="coach-title" style={{ '--accent': color, alignSelf: PLACE[captionAlign(align)] } as CSSProperties} aria-hidden="true" data-testid="caption-preview">{typed}</div>
+        <div className="coach-title" style={{ ...titleVars(style, titleLook), alignSelf: PLACE[captionAlign(align)] }} aria-hidden="true" data-testid="caption-preview">{typed}</div>
       )}
     </form>
   );
