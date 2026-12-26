@@ -1190,7 +1190,7 @@ export const pl: Dictionary = {
       section: { graphic: 'Grafiki', exercise: 'Ćwiczenia', session: 'Konspekty' },
       newOf: { all: 'Nowy', graphic: 'Nowa grafika', exercise: 'Nowe ćwiczenie', session: 'Nowy konspekt' },
       calendar: 'Kalendarz',
-      searchSessions: 'Nazwa, data, ćwiczenie',
+      mySessions: 'Moje konspekty', wholeMonth: 'Cały miesiąc', searchSessions: 'Nazwa, data, ćwiczenie',
       describeBoard: 'Opisz tę tablicę',
       new: 'Nowe',
       all: 'Wszystkie projekty i foldery',

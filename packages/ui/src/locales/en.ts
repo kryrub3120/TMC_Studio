@@ -1384,7 +1384,7 @@ export const en = {
       section: { graphic: 'Graphics', exercise: 'Exercises', session: 'Session plans' },
       newOf: { all: 'New', graphic: 'New graphic', exercise: 'New exercise', session: 'New session plan' },
       calendar: 'Calendar',
-      searchSessions: 'Name, date, exercise',
+      mySessions: 'My session plans', wholeMonth: 'Whole month', searchSessions: 'Name, date, exercise',
       describeBoard: 'Describe this board',
       new: 'New',
       all: 'All projects and folders',

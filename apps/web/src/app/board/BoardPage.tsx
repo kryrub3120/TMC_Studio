@@ -295,7 +295,9 @@ export function BoardPage(props: BoardPageProps) {
   const phoneBar = QUICK_ANIMATION_ENABLED && !props.embedded && !props.library &&
     (state.breakpoint === 'sm' || window.innerHeight <= 500) && !tutorialVisible && !state.showTutorial;
   // A tablet has one set of bars for the normal view, Focus and 2.5D: Focus only takes the left menu away.
-  const tablet = sharedBar && !phoneBar && hasCoarsePointer();
+  // Also with a list under the pitch: the left menu must not go when "Sessions" opens its list.
+  const tablet = QUICK_ANIMATION_ENABLED && !props.embedded && !phoneBar && state.breakpoint !== 'sm' && window.innerHeight > 500 &&
+    !tutorialVisible && !state.showTutorial && hasCoarsePointer();
   const leftRail = rail || tablet;
   /** Focus of a mouse hides the bars; a tablet keeps them. */
   const bare = focusMode && !tablet;
