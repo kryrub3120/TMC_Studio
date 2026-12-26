@@ -140,7 +140,10 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
         const board = page.getByTestId("board-viewport");
         await expect(board).toHaveAttribute("data-element-count", "1");
         await expect(board.locator("canvas").first()).toBeVisible();
-        await expect(page.getByTestId("content-site-return").first()).toBeVisible();
+        // An upright phone keeps the way back in the menu.
+        await page.getByTestId("phone-menu").click();
+        await expect(page.getByTestId("phone-menu-back")).toBeVisible();
+        await page.getByTestId("phone-menu-close").click();
         await page.getByRole("button", { name: "Zakończ edycję grafiki" }).click();
       }
       await expect(page.getByLabel("Cel treningowy")).toHaveValue("Utrzymanie piłki");

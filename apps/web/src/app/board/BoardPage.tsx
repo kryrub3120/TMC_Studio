@@ -407,6 +407,12 @@ export function BoardPage(props: BoardPageProps) {
     <div className="board-page h-screen flex flex-col bg-bg overflow-hidden">
       {/* Top Bar */}
       <BoardTopBarSection
+        // Upright only: a phone lying down keeps the wider bar.
+        phone={phoneBar && state.breakpoint === 'sm' ? {
+          onOpenSquad: () => { onCloseProjectsDrawer(); setBottomStrip('squad'); },
+          onOpenFormations: () => { onCloseProjectsDrawer(); setBottomStrip('forms'); },
+          onOpenPlan: () => onOpenProjectsDrawer('session'),
+        } : undefined}
         rail={rail}
         tutorialMenu={tutorialMenu}
         projectName={state.boardDoc.name}
