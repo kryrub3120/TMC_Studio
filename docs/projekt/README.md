@@ -9,7 +9,7 @@ tutaj, dopiero potem do kodu.
 - **Ekrany, uwagi, decyzje i różnice w ustaleniach:** [`ekrany.md`](ekrany.md).
 - **Szczegóły do wdrożenia:** [film i druk](opisy/film.md), [konspekt](opisy/konspekt.md), [napisy](opisy/napisy.md),
   [X i cofanie](opisy/cofanie.md), [PDF i znak](opisy/pdf-znak.md), [telefon](opisy/telefon.md),
-  [kliknięcia](opisy/klikniecia.md), [Social Media w adminie](opisy/social-media.md) (propozycja).
+  [kliknięcia](opisy/klikniecia.md), [Social Media w adminie](opisy/social-media.md).
   „Save image / PDF”, Udostępnij i lista linków: `docs/handoff/makiety/zapis-pdf/` (PR #399).
 
 ## Zasady
@@ -51,5 +51,5 @@ Repo jest publiczne: na zrzutach tylko przykładowe dane, bez prawdziwych klubó
 ## Czego tu nie ma
 
 - Zrzuty pedii pochodzą z kodu w `apps/rondo` i `apps/auty` z przykładowymi ćwiczeniami, nie z żywych stron.
-- Defensopedia i sklep nie są jeszcze częścią projektu. Z panelu administratora jest tylko propozycja działu „Social Media”.
+- Defensopedia i sklep nie są jeszcze częścią projektu. Z panelu administratora jest tylko dział „Social Media”.
 - Zrzuty są z Chromium. Safari i fizyczne urządzenia nie były sprawdzane.

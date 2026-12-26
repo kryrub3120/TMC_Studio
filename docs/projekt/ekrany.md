@@ -2,7 +2,7 @@
 
 > Plik robi `node docs/projekt/generuj.mjs` z `strona/dane.js`. Nie zmieniaj go ręcznie.
 
-Stan na 26 grudnia 2026, 17:30.
+Stan na 26 grudnia 2026, 17:25.
 
 ## Tablica
 
@@ -68,9 +68,9 @@ Stan na 26 grudnia 2026, 17:30.
 
 | Ekran | Stan | PR | Ustalenie |
 | --- | --- | --- | --- |
-| Social Media: plan i wyniki | propozycja | – | Tydzień publikacji, lista rzeczy do zrobienia i odpowiedź na jedno pytanie: która publikacja dała nowe konta. Bez podłączania Instagrama. Liczby na makiecie są zmyślone. Dziś aplikacja nie zapisuje, skąd przyszło konto. |
-| Social Media: nowa publikacja | propozycja | – | Bierzesz animację z TMC Studio, dopisujesz opis i dostajesz film, tekst i link do wrzucenia. Publikujesz sam. Podpowiedzi opisu można dodać później, bo to osobny koszt AI. |
-| Social Media: odpowiedź na „START” | propozycja | – | Komentarz „START” wysyła prywatną wiadomość z linkiem, a pytania czekają na człowieka. Nie na teraz. Wymaga weryfikacji firmy i zgody Mety, a na próbę wystarczy darmowa funkcja w Meta Business Suite. |
+| Social Media: plan i wyniki | w robocie | – | Tydzień publikacji, lista rzeczy do zrobienia i odpowiedź na jedno pytanie: która publikacja dała nowe konta. Bez podłączania Instagrama. Liczby na makiecie są zmyślone. Dziś aplikacja nie zapisuje, skąd przyszło konto. |
+| Social Media: nowa publikacja | w robocie | – | Bierzesz animację z TMC Studio, dopisujesz opis i dostajesz film, tekst i link do wrzucenia. Publikujesz sam. Podpowiedzi opisu można dodać później, bo to osobny koszt AI. |
+| Social Media: odpowiedź na „START” | propozycja | – | Komentarz „START” wysyła prywatną wiadomość z linkiem, a pytania czekają na człowieka. Odłożone, nic nie musisz robić. Wymaga weryfikacji firmy i zgody Mety, a na próbę wystarczy darmowa funkcja w Meta Business Suite. |
 
 ## Zasady kliknięć
 

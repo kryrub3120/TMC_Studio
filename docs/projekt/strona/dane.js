@@ -2,7 +2,7 @@
 // stan: 'strona' = na tmcstudio.app, 'robota' = zaakceptowane, wdrażane albo czeka w kolejce, 'propozycja' = czeka na akceptację Krystiana.
 // dzis / cel: pliki z img/ bez .webp. Końcówka -pc, -ipad, -tel mówi, jakie to urządzenie. cel = makieta.
 window.PROJEKT = {
-  stanNa: '26 grudnia 2026, 17:30',
+  stanNa: '26 grudnia 2026, 17:25',
   repo: 'https://github.com/kryrub3120/TMC_Studio/pull/',
   grupy: [
     { id: 'tablica', nazwa: 'Tablica', opis: 'Boisko jest najważniejsze. Lewe menu, górny pasek i dół mają zawsze to samo miejsce.', ekrany: [
@@ -51,9 +51,9 @@ window.PROJEKT = {
       { id: 'strona-glowna', nazwa: 'Strona główna TMC Studio', stan: 'strona', opis: 'Wejście dla nowych osób, z animacją i przyciskiem do tablicy bez konta.', dzis: ['strona-pc', 'strona-ipad', 'strona-tel'] }
     ] },
     { id: 'admin', nazwa: 'Panel administratora', opis: 'Widzi go tylko właściciel i zespół. Na razie jest tu tylko nowy dział „Social Media”.', ekrany: [
-      { id: 'social', nazwa: 'Social Media: plan i wyniki', stan: 'propozycja', opis: 'Tydzień publikacji, lista rzeczy do zrobienia i odpowiedź na jedno pytanie: która publikacja dała nowe konta. Bez podłączania Instagrama.', brak: 'Liczby na makiecie są zmyślone. Dziś aplikacja nie zapisuje, skąd przyszło konto.', cel: ['c-social-pc', 'c-social-tel'] },
-      { id: 'social-nowa', nazwa: 'Social Media: nowa publikacja', stan: 'propozycja', opis: 'Bierzesz animację z TMC Studio, dopisujesz opis i dostajesz film, tekst i link do wrzucenia. Publikujesz sam.', brak: 'Podpowiedzi opisu można dodać później, bo to osobny koszt AI.', cel: ['c-social-nowa-pc', 'c-social-nowa-tel'] },
-      { id: 'social-start', nazwa: 'Social Media: odpowiedź na „START”', stan: 'propozycja', opis: 'Komentarz „START” wysyła prywatną wiadomość z linkiem, a pytania czekają na człowieka.', brak: 'Nie na teraz. Wymaga weryfikacji firmy i zgody Mety, a na próbę wystarczy darmowa funkcja w Meta Business Suite.', cel: ['c-social-start-pc', 'c-social-start-tel'] }
+      { id: 'social', nazwa: 'Social Media: plan i wyniki', stan: 'robota', pr: [], opis: 'Tydzień publikacji, lista rzeczy do zrobienia i odpowiedź na jedno pytanie: która publikacja dała nowe konta. Bez podłączania Instagrama.', brak: 'Liczby na makiecie są zmyślone. Dziś aplikacja nie zapisuje, skąd przyszło konto.', cel: ['c-social-pc', 'c-social-tel'] },
+      { id: 'social-nowa', nazwa: 'Social Media: nowa publikacja', stan: 'robota', pr: [], opis: 'Bierzesz animację z TMC Studio, dopisujesz opis i dostajesz film, tekst i link do wrzucenia. Publikujesz sam.', brak: 'Podpowiedzi opisu można dodać później, bo to osobny koszt AI.', cel: ['c-social-nowa-pc', 'c-social-nowa-tel'] },
+      { id: 'social-start', nazwa: 'Social Media: odpowiedź na „START”', stan: 'propozycja', opis: 'Komentarz „START” wysyła prywatną wiadomość z linkiem, a pytania czekają na człowieka.', brak: 'Odłożone, nic nie musisz robić. Wymaga weryfikacji firmy i zgody Mety, a na próbę wystarczy darmowa funkcja w Meta Business Suite.', cel: ['c-social-start-pc', 'c-social-start-tel'] }
     ] }
   ],
   uwagi: [

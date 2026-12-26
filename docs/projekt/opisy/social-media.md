@@ -1,6 +1,6 @@
 # Social Media w panelu administratora
 
-Propozycja z 26.12.2026, czeka na decyzję Krystiana. Klikalne źródło: `docs/handoff/makiety/social-media/index.html`
+Krystian wybrał 26.12.2026 mały dział („Tak, mały dział”): `#plan` i `#nowa`. `#start` jest odłożone. Klikalne źródło: `docs/handoff/makiety/social-media/index.html`
 (`#plan`, `#nowa`, `#start`).
 
 ## Ocena
@@ -24,7 +24,7 @@ Publikowanie i odpowiedź na „START” na próbę załatwiają gotowe narzędz
 - `track(EVENTS.SIGNUP)` działa tylko przy koncie na e-mail i tylko po zgodzie na statystyki. Konto przez Google
   zapisuje się jako `auth_success`, tak samo jak zwykłe logowanie. Źródła konta nie ma w bazie.
 
-## Pierwszy krok, gdy będzie „tak”
+## Pierwszy krok (przyjęty)
 
 1. Krótkie linki `tmcstudio.app/r/<kod>`: zliczają wejście i przekierowują tylko na nasze strony.
 2. Kod przy zakładaniu konta (e-mail i Google), ostatni kliknięty link z 7 dni, raz na konto. Zapis kodu w przeglądarce
@@ -32,6 +32,11 @@ Publikowanie i odpowiedź na „START” na próbę załatwiają gotowe narzędz
 3. Strona `tmcstudio.app/ig` z ostatnimi animacjami. Link w opisie rolki nie jest klikalny, więc bio prowadzi tutaj,
    a każda animacja ma własny kod.
 4. Dział „Social Media” dla właściciela: plan tygodnia, nowa publikacja, wyniki.
+
+Kolejność PR-ów: najpierw linki i zapis źródła konta (migracja, pgTAP, funkcja), potem ekrany działu, na końcu `/ig`.
+Zapis źródła konta jest wyłączony, dopóki Krystian nie potwierdzi podstawy prawnej; same wejścia liczą się bez danych osoby.
+Link przyjmuje tylko adresy naszych stron, nigdy dowolny adres. Przyciski „Zaproponuj opis”, „Skróć” i „Po angielsku”
+wymagają AI, więc w pierwszej wersji ich nie ma. Migracja na produkcję tylko po osobnym „tak” Krystiana.
 
 ## Kiedy wrócić do „START” i publikowania z panelu
 
