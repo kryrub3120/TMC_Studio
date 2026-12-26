@@ -22,9 +22,11 @@ test.describe('Board responsive shell', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/board');
 
-    await expect(page.locator('[data-tour="players"]')).toBeVisible();
-    await expect(page.locator('[data-tour="export"]')).toBeVisible();
-    await expect(page.getByRole('button', { name: /sign in|zaloguj/i })).toBeVisible();
+    await expect(page.getByTestId('phone-save')).toBeVisible();
+    await expect(page.getByTestId('topbar-share')).toBeVisible();
+    await page.getByTestId('phone-menu').click();
+    await expect(page.getByTestId('phone-menu-squad')).toBeVisible();
+    await expect(page.getByTestId('phone-menu-sign-in')).toBeVisible();
     await expect(page.locator('[data-tour="inspector"]')).toBeHidden();
   });
 
@@ -48,23 +50,24 @@ test.describe('Board responsive shell', () => {
     });
     await page.goto('/board');
     await expect(page.getByTestId('squad-bench')).toHaveCount(0);
-    await page.locator('[data-tour="players"]').click();
-    await page.getByRole('button', { name: /Przygotuj skład|Preset your squad|Preparar plantilla/i }).click();
+    await page.getByTestId('phone-menu').click();
+    await page.getByTestId('phone-menu-squad').click();
     const strip = page.getByTestId('squad-strip');
     for (const id of ['strip-add', 'strip-close']) {
       const box = (await strip.getByTestId(id).boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(390);
     }
-    await page.locator('[data-tour="players"]').click();
-    await page.getByTestId('players-formations').click();
+    await page.getByTestId('phone-menu').click();
+    await page.getByTestId('phone-menu-formations').click();
     await expect(strip.getByTestId('focus-formation-4-3-3')).toBeInViewport();
   });
 
   test('projects drawer exposes graphics, exercises and session plans without horizontal overflow', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/board');
-    await page.locator('[data-tour="projects"] button').first().click();
+    await page.getByTestId('phone-menu').click();
+    await page.getByTestId('phone-menu-library').click();
     const drawer = page.locator('[data-tour="projects-panel"]');
     await expect(drawer).toBeVisible();
     await expect(drawer.getByTestId('create-graphic-project')).toBeVisible();
@@ -137,7 +140,8 @@ test.describe('Board responsive shell', () => {
       }));
     });
     await page.goto('/board');
-    await page.getByTestId('topbar-user-button').click();
+    await page.getByTestId('phone-menu').click();
+    await page.getByTestId('phone-menu-account').click();
     await page.getByTestId('settings-section-squad').click();
 
     const modal = page.locator('[data-tour="settings-modal"]');

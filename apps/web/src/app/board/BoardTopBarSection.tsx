@@ -5,11 +5,14 @@
 import { ViewSwitch } from './ViewSwitch';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { ContentSiteReturnLink } from '../../components/ContentSiteReturnLink';
-import { TopBar, type ExportFormat } from '@tmc/ui';
+import { TopBar, PhoneTopBar, useTranslation, type ExportFormat, type PhoneMenuItem } from '@tmc/ui';
+import { readContentSiteReturn } from '../../lib/contentSiteReturn';
 import type { ArrowType, EquipmentType, EquipmentVariant, ZoneShape, Team, PitchBoardPreset } from '@tmc/core';
 
 export interface BoardTopBarSectionProps {
   rail?: boolean;
+  /** An upright phone: one row, the rest in a menu. */
+  phone?: { onOpenSquad: () => void; onOpenFormations: () => void; onOpenPlan: () => void };
   // Document
   projectName: string;
   isSaved: boolean;
@@ -86,7 +89,36 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
     accountOpen,
   } = props;
 
+  const { t } = useTranslation();
   if (focusMode) return null;
+
+  if (props.phone) {
+    const back = readContentSiteReturn();
+    const menu: PhoneMenuItem[] = [
+      { id: 'library', label: t('phoneBar.library'), onClick: () => onOpenProjects() },
+      ...(onNewAnimation ? [{ id: 'new', label: t('projects.newAnimation'), onClick: onNewAnimation }] : []),
+      { id: 'plan', label: t('phoneBar.plan'), onClick: props.phone.onOpenPlan },
+      { id: 'print', label: t('phoneBar.printPdf'), pro: !authIsPro, onClick: () => onExport('pdf') },
+      { id: 'squad', label: t('boardRail.squad'), onClick: props.phone.onOpenSquad },
+      { id: 'formations', label: t('boardRail.formations'), onClick: props.phone.onOpenFormations },
+      { id: 'focus', label: 'Focus', onClick: onToggleFocus },
+      { id: 'help', label: t('topbar.help'), onClick: onOpenHelp },
+      ...(authIsAuthenticated ? [] : [{ id: 'sign-in', label: t('topbar.signIn'), onClick: onSignIn }]),
+      { id: 'account', label: t('settingsPanel.title'), onClick: onOpenAccount },
+      ...(back ? [{ id: 'back', label: t('common.backToSite', { site: back.name }), href: back.href }] : []),
+    ];
+    return (
+      <PhoneTopBar
+        projectName={projectName}
+        saveState={!isOnline ? 'offline' : isSyncing ? 'saving' : isSaved ? 'saved' : 'unsaved'}
+        plan={authIsPro ? 'pro' : (authIsAuthenticated ? 'free' : 'guest')}
+        menu={menu}
+        onRename={onRenameProject}
+        onExport={onExport}
+        onShare={props.onShare}
+      />
+    );
+  }
 
   return (
     <TopBar

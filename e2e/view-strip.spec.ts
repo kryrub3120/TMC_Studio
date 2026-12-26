@@ -54,7 +54,11 @@ for (const screen of SCREENS) {
       };
 
       await roundTrip('editor');
-      await page.getByTestId('touch-enter-focus').click();
+      // An upright phone keeps Focus in the menu.
+      if (await page.getByTestId('phone-menu').isVisible()) {
+        await page.getByTestId('phone-menu').click();
+        await page.getByTestId('phone-menu-focus').click();
+      } else await page.getByTestId('touch-enter-focus').click();
       await roundTrip('focus');
       await page.keyboard.press('w');
       await roundTrip('focus-print');
