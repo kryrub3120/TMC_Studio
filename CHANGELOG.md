@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Lista linków do animacji: odczyt (bez ekranu)
+- Aplikacja umie pobrać działające linki właściciela. Ekran „Udostępnione” dojdzie po akceptacji wyglądu.
+- Testy bazy potwierdzają, że usunięcie projektu albo konta wyłącza link.
+
 ### Wstecz i Esc zamykają wszystkie okna i paski (2026-12-26)
 - Wstecz w przeglądarce zamyka teraz także pokaz 2,5D, okno zapisu, konto i jego podstrony, bibliotekę, panele Dodaj i Boisko, paski Skład i Widok, Focus i menu. Jedno naciśnięcie, jeden krok.
 - Esc zamyka też panel Dodaj i Boisko, pełną bibliotekę, Focus i ekran ćwiczenia. Najpierw zdejmuje zaznaczenie.
