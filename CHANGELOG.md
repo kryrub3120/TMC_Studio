@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### X i „← Nazwa” w prawym górnym rogu (2026-12-26)
+
+- Pokaz, zapis i udostępnianie: „← Tablica” lub „← Pokaz” w rogu ekranu (48 px). Okno otwarte z tablicy wraca do tablicy.
+- Paski, panele i okienka mają ten sam X po prawej; konto ma „← Konto” na podstronach; Focus ma „Focus ×”.
+- Panele „Dodaj” i „Boisko” otwierają się z prawej.
+
 ### Okno „Save image / PDF” (2026-12-26)
 - Aparat i pasek mają napis „Zapisz obraz / PDF” (węziej „Obraz / PDF”). „Export” zniknął; obok jest „Zapisz film”.
 - PDF jednego wybranego kroku albo wszystkich, domyślnie „Do druku”, z podglądem kartek. JPG i SVG są w tym samym oknie.
@@ -16,6 +22,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Konto → Udostępnione linki** (i „Wszystkie Twoje linki” w Udostępnij): skopiuj, otwórz albo wyłącz każdy link, także z usuniętej lub niezapisanej tablicy.
 - Link nie ma terminu ważności. Wyłączenie pyta o potwierdzenie i jest ostateczne.
 - Testy bazy potwierdzają, że usunięcie projektu albo konta wyłącza link.
+
+### Koło prawego kliknięcia przy napisie (2026-12-26)
+- „Kolor” w kole otwiera wygląd napisu (kolor, tło, wielkość), więc zmianę od razu widać.
+- Pasek formatowania nie zasłania już koła.
+
+### Konspekt: cały konspekt, panele, telefon i skróty (2026-12-26)
+- „Dodaj ćwiczenie” i „Więcej” to panel na całą wysokość obok boiska; ćwiczenia można szukać po nazwie, celu i numerze oraz zawęzić kategorią i folderem.
+- „Cały konspekt” (`Shift+F`) pokazuje listę w miejscu boiska i zastępuje osobną stronę. Na telefonie konspekt jest na cały ekran, na iPadzie w pionie panel jest pod boiskiem.
+- Wybór zajętego dnia pyta „Otwórz tamten / Zostaw”, po przeniesieniu konspektu jest „Cofnij”.
+- Nazwa konspektu nie zawiera już daty, także z własnego szablonu; data pokazuje się obok i w nazwie pliku.
+- Telefon: w menu ☰ pozycja „Dodaj do konspektu” dodaje otwartą tablicę.
+- Skróty konspektu na liście skrótów, w palecie `⌘K` i w dymkach; na ćwiczeniu strzałki, `Option`+strzałki, `−`/`+`, `Delete`.
+
+### TMC Studio: większy znak pod boiskiem na obrazkach
+- PNG, JPG, GIF i SVG z tablicy mają tło w kolorze boiska aż do brzegu, a znak TMC Studio z adresem stoi pod liniami (pion: po lewej, poziom: po prawej). SVG wcześniej nie miał znaku.
+- Znak na obrazkach, filmie i GIF-ie jest większy (postać 5,2%, adres 3,1% krótszego boku), w pełnym kryciu i czytelny na białym boisku.
 
 ### Wygląd pliku: Kolor, Do druku, Czarno-białe (2026-12-26)
 - Przy włączonym widoku do druku pokaz, film, GIF, obraz i Udostępnij mają białe tło, w 2D i 2,5D (dotąd wychodziły zielone).
@@ -27,10 +49,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Mały komunikat zamiast konfetti (2026-12-26)
 - Komunikaty są na dole nad paskiem, z ✓, i zostają 4 sekundy. Błąd zostaje, aż zamkniesz go X.
 - Pierwszy element na boisku nie wyrzuca już konfetti.
-
-### Koło prawego kliknięcia przy napisie (2026-12-26)
-- „Kolor” w kole otwiera wygląd napisu (kolor, tło, wielkość), więc zmianę od razu widać.
-- Pasek formatowania nie zasłania już koła.
 
 ### Telefon w pionie: górny pasek i menu (2026-12-26)
 - Na telefonie u góry jest jeden rząd: menu, nazwa ze stanem zapisu, „Zapisz” i „Udostępnij”. Reszta (Biblioteka, Nowa animacja, Konspekt, Drukuj, Skład, Formacje, Focus, Pomoc, Konto) jest w menu.

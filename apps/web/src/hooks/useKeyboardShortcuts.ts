@@ -168,6 +168,12 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
     if (isDialogOpen()) return;
     if (e.code === 'Space' && e.target instanceof Element && e.target.closest('[data-touch-layer] button')) return;
     const isCmd = e.metaKey || e.ctrlKey;
+    // The whole plan covers the pitch: no key may change a board nobody sees.
+    if (document.querySelector('[data-testid="plan-sheet"]') && !(isCmd && /^[ks]$/i.test(e.key))) return;
+    if (isCmd && e.shiftKey && e.code === 'KeyP' && document.querySelector('[data-testid="rail-form-session"]')) return;
+    // With the plan bar open, Shift+W, E and I belong to the plan.
+    if (!isCmd && !e.altKey && e.shiftKey && ((/^Key[WEIF]$/.test(e.code) && document.querySelector('[data-testid="rail-form-session"]'))
+      || (e.code === 'KeyI' && document.querySelector('[data-testid="rail-form-exercise"]')))) return;
     // An open menu of the top bar closes on Escape; the board keeps its selection.
     if (e.key === 'Escape' && document.querySelector('[data-menu-backdrop]')) return;
     // An open wheel takes these keys for itself (see RadialMenu).
@@ -393,10 +399,13 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
         
       case 't':
         if (!isCmd && e.shiftKey) {
-          // The session plan bar. Only the wide layout has it.
-          const { breakpoint, focusMode, bottomStrip, setBottomStrip } = useUIStore.getState();
-          if (!focusMode && (breakpoint === 'lg' || breakpoint === 'xl')) {
+          // The session plan. A phone lying down has no room for it.
+          const { breakpoint, focusMode, toggleFocusMode, bottomStrip, setBottomStrip } = useUIStore.getState();
+          const wide = breakpoint === 'lg' || breakpoint === 'xl';
+          if ((!focusMode || !wide) && window.innerHeight > 500) {
             e.preventDefault();
+            // An upright tablet starts in Focus, which has no bar.
+            if (focusMode) toggleFocusMode();
             setBottomStrip(bottomStrip === 'session' ? null : 'session');
           }
         } else if (!isCmd) {

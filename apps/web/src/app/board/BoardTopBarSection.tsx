@@ -12,7 +12,7 @@ import type { ArrowType, EquipmentType, EquipmentVariant, ZoneShape, Team, Pitch
 export interface BoardTopBarSectionProps {
   rail?: boolean;
   /** An upright phone: one row, the rest in a menu. */
-  phone?: { onOpenSquad: () => void; onOpenFormations: () => void; onOpenPlan: () => void };
+  phone?: { onOpenSquad: () => void; onOpenFormations: () => void; onOpenPlan: () => void; onAddToPlan?: () => void };
   // Document
   projectName: string;
   isSaved: boolean;
@@ -100,6 +100,7 @@ export function BoardTopBarSection(props: BoardTopBarSectionProps) {
       { id: 'library', label: t('phoneBar.library'), onClick: () => onOpenProjects() },
       ...(onNewAnimation ? [{ id: 'new', label: t('projects.newAnimation'), onClick: onNewAnimation }] : []),
       { id: 'plan', label: t('phoneBar.plan'), onClick: props.phone.onOpenPlan },
+      ...(props.phone.onAddToPlan ? [{ id: 'add-to-plan', label: t('boardRail.addToPlan'), onClick: props.phone.onAddToPlan }] : []),
       { id: 'print', label: t('phoneBar.printPdf'), pro: !authIsPro, onClick: () => onExport('pdf') },
       { id: 'squad', label: t('boardRail.squad'), onClick: props.phone.onOpenSquad },
       { id: 'formations', label: t('boardRail.formations'), onClick: props.phone.onOpenFormations },

@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { useTranslation } from '@tmc/ui';
+import { CloseButton, useTranslation } from '@tmc/ui';
 import { canShare } from './exportVideo';
 import type { FileLook } from './buildShow';
 import { LookChoice, PitchChoice, type Orientation } from './ShowSheet';
@@ -40,6 +40,7 @@ interface SharePanelProps {
   backLabel?: string;
   onBack: () => void;
   onClose: () => void;
+  backName?: string;
   text: string;
   onText: (text: string) => void;
   flat: boolean;
@@ -65,7 +66,7 @@ interface SharePanelProps {
   onApps: (file: File) => Promise<boolean>;
 }
 
-export function SharePanel({ name, gate, backLabel, onBack, onClose, text, onText, flat, onFlat, look, onLook, pitch, onPitch, names, onNames, single, post, account, pro, link, onPrepare, onApps }: SharePanelProps) {
+export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, text, onText, flat, onFlat, look, onLook, pitch, onPitch, names, onNames, single, post, account, pro, link, onPrepare, onApps }: SharePanelProps) {
   const url = link?.on ? link.url : undefined;
   const { t } = useTranslation();
   const panel = useRef<HTMLDivElement>(null);
@@ -126,11 +127,7 @@ export function SharePanel({ name, gate, backLabel, onBack, onClose, text, onTex
     <div className="tmc-share" data-testid="show-sheet" data-sheet={name} role="group" aria-label={t('sharePost.heading')} ref={panel} tabIndex={-1}>
       <div className="tmc-share-head">
         <h2>{t('sharePost.heading')}</h2>
-        <button type="button" className="tmc-share-close" data-testid="show-sheet-close" aria-label={t('common.close')} onClick={onClose}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-            <path d="M5 5l14 14M19 5L5 19" />
-          </svg>
-        </button>
+        <CloseButton corner back={backName ?? t('common.show')} data-testid="show-sheet-close" onClick={onClose} />
       </div>
       <div className="tmc-share-body">
         {gate ?? (

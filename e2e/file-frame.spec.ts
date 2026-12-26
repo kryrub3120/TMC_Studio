@@ -33,6 +33,7 @@ test('an upright pitch gives an upright preview and picture in a wide window', a
   await page.getByTestId('topbar-share').click();
   await expect.poll(() => frameRatio(page)).toBeCloseTo(9 / 16, 2);
   await page.getByTestId('show-sheet-close').click();
+  await page.getByTestId('view-tilted').filter({ visible: true }).first().click();
 
   await page.getByTestId('show-save').click();
   await expect.poll(() => frameRatio(page)).toBeCloseTo(9 / 16, 2);
@@ -45,6 +46,7 @@ test('a GIF of an upright pitch is 540 by 960', async ({ page }) => {
   await page.keyboard.press('n');
   await page.getByTestId('topbar-share').click();
   await page.getByTestId('show-sheet-close').click();
+  await page.getByTestId('view-tilted').filter({ visible: true }).first().click();
   await page.getByTestId('show-save').click();
   await page.getByTestId('show-format-gif').click();
   const gif = await saved(page);
@@ -61,6 +63,7 @@ test('the file can stand upright while the board stays lying', async ({ page }) 
   await page.keyboard.press('n');
   await page.getByTestId('topbar-share').click();
   await page.getByTestId('show-sheet-close').click();
+  await page.getByTestId('view-tilted').filter({ visible: true }).first().click();
   await page.getByTestId('show-save').click();
   await expect.poll(() => frameRatio(page)).toBeCloseTo(16 / 9, 2);
   await page.getByTestId('show-pitch-portrait').click();

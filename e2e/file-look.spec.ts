@@ -37,6 +37,8 @@ test('the show and its files follow the print view, in 2D and 2.5D', async ({ pa
   await expect.poll(() => corner(page)).toEqual([255, 255, 255]);
   await page.getByTestId('show-sheet-close').click();
 
+  // Opened from the board, so closing led back there; the show is opened again to save.
+  await page.getByTestId('view-tilted').or(page.getByTestId('open-show')).filter({ visible: true }).first().click();
   await page.getByTestId('show-save').click();
   await expect(page.getByTestId('show-look-print')).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => corner(page)).toEqual([255, 255, 255]);
