@@ -1165,6 +1165,8 @@ export const es: Dictionary = {
   },
   projects: {
     strip: {
+      openHintMouse: 'Doble clic para abrir',
+      openHintTouch: 'Toca 2× para abrir',
       section: { graphic: 'Gráficos', exercise: 'Ejercicios', session: 'Sesiones' },
       newOf: { all: 'Nuevo', graphic: 'Nuevo gráfico', exercise: 'Nuevo ejercicio', session: 'Nueva sesión' },
       calendar: 'Calendario',

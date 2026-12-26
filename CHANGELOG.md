@@ -45,6 +45,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Link nie ma terminu ważności. Wyłączenie pyta o potwierdzenie i jest ostateczne.
 - Testy bazy potwierdzają, że usunięcie projektu albo konta wyłącza link.
 
+### Biblioteka pod boiskiem: otwieranie (2026-12-26)
+- Jedno kliknięcie pokazuje projekt na boisku, lista zostaje. Dwa kliknięcia (albo dwa stuknięcia, Enter na pokazanym) otwierają go, chowają listę i przywracają pasek edycji.
+- Przełączenie projektu nie gubi nowej, jeszcze niezapisanej tablicy; gdy zapis się nie uda, projekt się nie przełącza.
+
 ### Telefon w pionie: górny pasek i menu (2026-12-26)
 - Na telefonie u góry jest jeden rząd: menu, nazwa ze stanem zapisu, „Zapisz” i „Udostępnij”. Reszta (Biblioteka, Nowa animacja, Konspekt, Drukuj, Skład, Formacje, Focus, Pomoc, Konto) jest w menu.
 - Wstecz, Esc i X zamykają menu oraz otwarty rząd narzędzi.
