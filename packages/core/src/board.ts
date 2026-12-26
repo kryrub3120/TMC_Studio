@@ -2,6 +2,7 @@
  * Board operations for TMC Studio
  */
 
+import { WORK_MARGIN } from './workZone.js';
 import {
   BoardElement,
   PlayerElement,
@@ -440,15 +441,15 @@ export function isWithinBounds(
   );
 }
 
-/** Clamp position to pitch bounds */
+/** Keep a dragged piece in the working zone: the pitch and a short run off each line. */
 export function clampToBounds(
   position: Position,
   pitchConfig: PitchConfig
 ): Position {
   const { width, height, padding } = pitchConfig;
   return {
-    x: Math.max(padding, Math.min(width + padding, position.x)),
-    y: Math.max(padding, Math.min(height + padding, position.y)),
+    x: Math.max(padding - WORK_MARGIN, Math.min(width + padding + WORK_MARGIN, position.x)),
+    y: Math.max(padding - WORK_MARGIN, Math.min(height + padding + WORK_MARGIN, position.y)),
   };
 }
 

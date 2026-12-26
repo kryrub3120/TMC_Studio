@@ -3,6 +3,7 @@
 import {
   DEFAULT_PITCH_SETTINGS,
   getPitchDimensions,
+  keepInWorkZone,
   isArrowElement,
   isBallElement,
   isDefaultStepName,
@@ -64,7 +65,9 @@ export function buildShow({ document, currentStepIndex, elements, layers, hidden
   return {
     captionStyle: document.captionStyle,
     steps: withCurrentStepElements(document.steps, currentStepIndex, elements).map((step) => ({
-      elements: step.elements.filter((e) => !hiddenIds.has(e.id) && isVisible(e, layers)),
+      elements: step.elements.filter((e) => !hiddenIds.has(e.id) && isVisible(e, layers))
+        // An older board may have someone far outside: files show them at the edge.
+        .map((e) => keepInWorkZone(e, getPitchDimensions(pitchSettings.orientation, pitchSettings.view))),
       title: isDefaultStepName(step.name) ? undefined : step.name.trim(),
       outline: step.outline,
       outlines: step.outlines,

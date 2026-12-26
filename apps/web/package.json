@@ -29,6 +29,7 @@
     "@tmc/presets": "workspace:*",
     "@tmc/site-kit": "workspace:*",
     "@tmc/ui": "workspace:*",
+    "fflate": "0.8.4",
     "gifenc": "^1.0.3",
     "jspdf": "^4.2.1",
     "konva": "^9.3.6",

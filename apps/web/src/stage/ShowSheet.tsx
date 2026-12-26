@@ -11,6 +11,7 @@ import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/useAuthStore';
 import type { FileLook } from './buildShow';
 import type { SaveFormat, SaveScope } from './showIntent';
+import type { PerPage } from '../utils/boardPdf';
 
 /** The column beside or under the preview: a title, what to choose and the main button. */
 export function ShowSheet({ name, label, title, onClose, backName, foot, children }: {
@@ -106,7 +107,7 @@ export interface Tile {
 const PLAN_OF: Record<SaveFormat, 'pro' | 'account' | 'guest'> = { film25: 'pro', film2d: 'account', gif: 'account', image: 'guest', pdf: 'pro', jpg: 'guest', svg: 'guest' };
 const isOther = (format: SaveFormat) => format === 'jpg' || format === 'svg';
 
-export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, look, pitch, label, busy, onSave, failed, onShare, onClose, backName }: {
+export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, perPage, look, pitch, label, busy, onSave, failed, onShare, onClose, backName }: {
   /** Missing for a single step: there is nothing to choose from. */
   scenes?: {
     scope: SaveScope;
@@ -125,6 +126,8 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, look, pitc
   onChoose: (format: SaveFormat) => void;
   /** Shape of the file, drawn on each tile. */
   shape: 'wide' | 'square' | 'tall';
+  /** Only for a PDF of several steps. */
+  perPage?: { value: PerPage; onChange: (value: PerPage) => void };
   /** The pitch is missing for the PDF, which prints the board as it lies. */
   look?: { value: FileLook; onChange: (value: FileLook) => void };
   pitch?: { value: Orientation; onChange: (value: Orientation) => void };
@@ -192,6 +195,18 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, look, pitc
               <button type="button" key={String(above)} data-testid={above ? 'show-image-flat' : 'show-image-25d'} aria-pressed={scenes.flat === above} disabled={busy} onClick={() => scenes.onFlat(above)}>
                 {t(above ? 'show.flat' : 'show.tilted')}
                 {!above && <small>{t('showSheet.plans.pro')}</small>}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {perPage && (
+        <div>
+          <span aria-hidden="true">{t('showSheet.perPage')}</span>
+          <div className="tmc-share-seg" role="group" aria-label={t('showSheet.perPage')}>
+            {([1, 2, 4, 8] as const).map((option) => (
+              <button type="button" key={option} data-testid={`show-per-page-${option}`} aria-pressed={perPage.value === option} disabled={busy} onClick={() => perPage.onChange(option)}>
+                {option}
               </button>
             ))}
           </div>

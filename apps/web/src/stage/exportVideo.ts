@@ -172,6 +172,14 @@ export function canShare(...files: File[]): boolean {
   return typeof navigator.canShare === 'function' && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files });
 }
 
+/** Several files as one, so the computer is not asked to save them one by one. Films and pictures are packed already. */
+export async function zipFiles(files: File[], name: string): Promise<File> {
+  const { zipSync } = await import('fflate');
+  const entries = await Promise.all(files.map(async (file) => [file.name, new Uint8Array(await file.arrayBuffer())] as const));
+  const packed = zipSync(Object.fromEntries(entries), { level: 0 });
+  return new File([new Uint8Array(packed)], videoFileName(name, 'zip'), { type: 'application/zip' });
+}
+
 export function download(file: File): void {
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');

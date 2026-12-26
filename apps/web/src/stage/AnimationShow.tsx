@@ -14,8 +14,9 @@ import { useUIStore } from '../store/useUIStore';
 import { usePlaybackStore, type ShowStrip } from '../store/usePlaybackStore';
 import { logger } from '../lib/logger';
 import { useAuthStore } from '../store/useAuthStore';
-import { canShare, download, exportImage, exportVideo, FRAMES, shapeOf, videoFileName } from './exportVideo';
+import { canShare, download, exportImage, exportVideo, FRAMES, shapeOf, videoFileName, zipFiles } from './exportVideo';
 import { PdfPages } from './PdfPages';
+import type { PerPage } from '../utils/boardPdf';
 import { asPicture } from './asPicture';
 import { clearShowIntent, saveShowIntent, type SaveFormat, type SaveScope, type ShowIntent, type ShowResume } from './showIntent';
 import { dressShow, turnShow, type FileLook } from './buildShow';
@@ -63,6 +64,7 @@ const SHAPE_LABEL = { wide: '16:9', square: '1:1', tall: '9:16' } as const;
 export interface PdfChoice {
   steps: number[];
   look: FileLook;
+  perPage?: PerPage;
 }
 
 interface AnimationShowProps {
@@ -128,6 +130,8 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const [chosenLook, setChosenLook] = useState<FileLook | undefined>(resume?.look);
   /** A PDF starts "for print"; the other files keep their own choice. */
   const [pdfLook, setPdfLook] = useState<FileLook>(resume?.format === 'pdf' && resume.look ? resume.look : 'print');
+  /** Steps on one sheet of the PDF. */
+  const [perPage, setPerPage] = useState<PerPage>(1);
   const look = sheet === 'none' ? boardLook : pdfChosen ? pdfLook : chosenLook ?? boardLook;
   const fileShow = useMemo(() => dressShow(turnedTo ? turnShow(show, turnedTo) : show, look), [show, turnedTo, look]);
   /** Files, and the preview of them, take the shape of the pitch. */
@@ -370,7 +374,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       const extension = files[0].name.slice(files[0].name.lastIndexOf('.') + 1);
       trackExport(extension === 'png' || extension === 'jpg' || extension === 'svg' || extension === 'gif' ? extension : 'video');
       if (!canShare(...files)) {
-        await downloadAll(files);
+        download(files.length > 1 ? await zipFiles(files, name) : files[0]);
         setSaving({ step: 'downloaded' });
       } else if (still && files.length === 1) {
         await share(files);
@@ -390,7 +394,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     if (state === 'playing') setState('paused');
     if (what === 'pdf') {
       const steps = single ? [0] : scopeFor('pdf', scope) === 'step' ? [scene] : show.steps.map((_, i) => i);
-      void onSavePdf({ steps, look: pdfLook });
+      void onSavePdf({ steps, look: pdfLook, perPage });
     }
     else void record(what, above);
   };
@@ -884,6 +888,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
             flat, onFlat: (above) => { resetResult(); setFlat(above); },
           }}
           chosen={format} onChoose={(what) => choose(what)} shape={shape}
+          perPage={pdfChosen && !single && scopeFor('pdf', scope) === 'steps' ? { value: perPage, onChange: setPerPage } : undefined}
           look={{ value: look, onChange: (value) => { resetResult(); (format === 'pdf' ? setPdfLook : setChosenLook)(value); } }}
           pitch={format === 'pdf' ? undefined : { value: turned ?? boardPitch, onChange: (value) => { resetResult(); setTurned(value); } }}
           label={saveLabel} busy={saving.step === 'busy'} onSave={doSave} failed={failed} onClose={closeSheet} backName={t(fromBoard.current ? 'common.board' : 'common.show')}

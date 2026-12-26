@@ -3,7 +3,7 @@
  */
 
 import type { StateCreator } from 'zustand';
-import type { Step } from '@tmc/core';
+import { DEFAULT_PITCH_SETTINGS, getPitchDimensions, keepInWorkZone, type BoardElement, type Step } from '@tmc/core';
 import type { AppState, HistoryEntry } from '../types';
 
 const MAX_HISTORY = 50;
@@ -28,6 +28,26 @@ function withExtras(state: AppState, entry: HistoryEntry) {
     };
   });
   return { document: { ...state.document, ...look, steps, updatedAt: new Date().toISOString() } };
+}
+
+/**
+ * What this edit moved or added may not stay outside the working zone. Elements
+ * the edit did not touch stay where an older board has them.
+ */
+function heldInZone(state: AppState): BoardElement[] {
+  const last = state.history[state.historyIndex];
+  if (!last) return state.elements;
+  const { orientation = 'landscape', view = 'full' } = state.document.pitchSettings ?? DEFAULT_PITCH_SETTINGS;
+  const pitch = getPitchDimensions(orientation, view);
+  const before = new Map(last.elements.map((element) => [element.id, JSON.stringify(element)]));
+  let held = false;
+  const elements = state.elements.map((element) => {
+    if (before.get(element.id) === JSON.stringify(element)) return element;
+    const inside = keepInWorkZone(element, pitch);
+    held ||= inside !== element;
+    return inside;
+  });
+  return held ? elements : state.elements;
 }
 
 export interface HistorySlice {
@@ -88,6 +108,9 @@ export const createHistorySlice: StateCreator<
   pushHistory: () => {
     // ⚠️ Block during continuous operations
     if (get().isContinuous) return;
+    
+    const held = heldInZone(get());
+    if (held !== get().elements) set({ elements: held });
     
     set((state) => {
       // Truncate future history

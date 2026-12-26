@@ -10,7 +10,7 @@ import { isLightPitch } from '@tmc/core';
 import type Konva from 'konva';
 import { drawMark, markSize, markWidth } from '../stage/drawMark';
 import type { GifTimelineFrame } from './gifTimeline';
-import { drawBoardPage, pageOrientation, type BoardPage } from './boardPdf';
+import { drawBoardPage, drawBoardSheet, pageOrientation, sheetLayout, type BoardPage, type PerPage } from './boardPdf';
 import { loadPdfFonts, markImage, registerFonts, type CardImage } from './pdfPage';
 
 export interface ExportOptions {
@@ -258,6 +258,8 @@ export interface PdfOptions extends ExportOptions {
   background?: string;
   /** Number and name of a step, as printed on its page. */
   describeStep?: (index: number) => { counter: string; caption: string };
+  /** How many steps share a sheet; one when missing. */
+  perPage?: PerPage;
 }
 
 /**
@@ -291,15 +293,17 @@ export async function exportPDF(
 
   // Lazy load jsPDF (code splitting)
   const [{ jsPDF }, fonts] = await Promise.all([import('jspdf'), loadPdfFonts()]);
-  const orientation = pageOrientation(pages[0].picture);
+  const perPage = pages.length > 1 ? options.perPage ?? 1 : 1;
+  const orientation = perPage > 1 ? sheetLayout(pages[0].picture, perPage).orientation : pageOrientation(pages[0].picture);
   const pdf = new jsPDF({ orientation, unit: 'pt', format: 'a4', compress: true });
   registerFonts(pdf, fonts);
   const shared = { title: options.filename, mark: markImage(), forPrint: isLightPitch(background) };
 
-  pages.forEach((page, index) => {
-    if (index > 0) pdf.addPage('a4', orientation);
-    drawBoardPage(pdf, page, shared);
-  });
+  for (let start = 0; start < pages.length; start += perPage) {
+    if (start > 0) pdf.addPage('a4', orientation);
+    if (perPage > 1) drawBoardSheet(pdf, pages.slice(start, start + perPage), perPage, shared);
+    else drawBoardPage(pdf, pages[start], shared);
+  }
 
   pdf.save(`${options.filename}.pdf`);
 }
