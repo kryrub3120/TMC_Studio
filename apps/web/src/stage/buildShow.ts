@@ -14,6 +14,7 @@ import {
 } from '@tmc/core';
 import { withCurrentStepElements } from '../store/slices/documentSlice';
 import { hasAutoFacing } from '../utils/autoFacing';
+import { quarterTurn, turnElement } from '../utils/turnPitch';
 import type { Show } from './ShowRenderer';
 
 export interface LayerVisibility {
@@ -51,14 +52,18 @@ export interface ShowSource {
   hiddenIds: ReadonlySet<string>;
   stepDuration: number;
   mark: boolean;
+  /** The pitch a quarter turn round, for a file; the document stays as it is. */
+  turned?: boolean;
 }
 
-export function buildShow({ document, currentStepIndex, elements, layers, hiddenIds, stepDuration, mark }: ShowSource): Show {
-  const pitchSettings = document.pitchSettings ?? DEFAULT_PITCH_SETTINGS;
+export function buildShow({ document, currentStepIndex, elements, layers, hiddenIds, stepDuration, mark, turned }: ShowSource): Show {
+  const onBoard = document.pitchSettings ?? DEFAULT_PITCH_SETTINGS;
+  const pitchSettings = turned ? { ...onBoard, ...quarterTurn(onBoard) } : onBoard;
+  const turn = turned ? turnElement(onBoard, pitchSettings, true) : (e: BoardElement) => e;
   return {
     captionStyle: document.captionStyle,
     steps: withCurrentStepElements(document.steps, currentStepIndex, elements).map((step) => ({
-      elements: step.elements.filter((e) => !hiddenIds.has(e.id) && isVisible(e, layers)),
+      elements: step.elements.filter((e) => !hiddenIds.has(e.id) && isVisible(e, layers)).map(turn),
       title: isDefaultStepName(step.name) ? undefined : step.name.trim(),
       outline: step.outline,
       outlines: step.outlines,

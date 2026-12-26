@@ -17,6 +17,8 @@ export interface ShowIntent {
   scope?: SaveScope;
   /** The step chosen for saving. */
   scene?: number;
+  /** The pitch in the file stands the other way round than on the board. */
+  turned?: boolean;
   /** Seen from straight above. */
   flat: boolean;
   cycle: 'monthly' | 'yearly';

@@ -24,11 +24,14 @@ function OpenShow({ hiddenIds, onComparePlans, onSavePdf }: ShowHostProps) {
   const resume = usePlaybackStore((s) => s.resume);
   const [step] = useState(() => useBoardStore.getState().currentStepIndex);
   // The show is a picture of the document at the moment it was opened.
-  const [show] = useState(() => {
+  const [source] = useState(() => {
     const { document, currentStepIndex, elements } = useBoardStore.getState();
     const { layerVisibility, stepDuration } = useUIStore.getState();
-    return buildShow({ document, currentStepIndex, elements, layers: layerVisibility, hiddenIds, stepDuration, mark: true });
+    return { document, currentStepIndex, elements, layers: layerVisibility, hiddenIds, stepDuration, mark: true };
   });
+  const [show] = useState(() => buildShow(source));
+  /** The same with the pitch turned, for a file the other way round. */
+  const turnShow = useCallback(() => buildShow({ ...source, turned: true }), [source]);
   const { can } = useEntitlements();
   const [name] = useState(() => useBoardStore.getState().document.name);
   // For a picture the show waits at the step the coach is looking at.
@@ -38,7 +41,7 @@ function OpenShow({ hiddenIds, onComparePlans, onSavePdf }: ShowHostProps) {
   const close = useCallback(() => usePlaybackStore.getState().setShowOpen(false), []);
   return (
     <Suspense fallback={null}>
-      <AnimationShow show={show} name={name} loop={loop} still={still} onClose={close}
+      <AnimationShow show={show} turnShow={turnShow} name={name} loop={loop} still={still} onClose={close}
         canSave={can('exportAnimation') === true} canSave25D={can('export25D') === true} canSavePdf={can('exportPDF') === true}
         onSavePdf={onSavePdf} onComparePlans={onComparePlans} step={step} resume={resume} opensWith={opensWith} />
     </Suspense>

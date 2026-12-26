@@ -4,9 +4,10 @@
  * bottom always says what it will do next.
  */
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from '@tmc/ui';
 import { canShare } from './exportVideo';
+import { SidePanel } from './ShowSheet';
 import { xPostUrl } from './sharePost';
 
 export type Post = { step: 'none' | 'failed' } | { step: 'busy'; percent: number } | { step: 'ready'; file: File; system: boolean };
@@ -18,8 +19,11 @@ interface SharePanelProps {
   name: string;
   /** The account or Pro panel, asked for on the way; the steps make room for it. */
   gate?: ReactNode;
-  onBack: () => void;
   onClose: () => void;
+  /** Which way the pitch stands in the file. */
+  pitch: ReactNode;
+  /** A file already made no longer fits the choices. */
+  changed: boolean;
   text: string;
   onText: (text: string) => void;
   flat: boolean;
@@ -38,10 +42,8 @@ interface SharePanelProps {
   onApps: (file: File) => Promise<boolean>;
 }
 
-export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, onFlat, names, onNames, single, post, account, pro, onPrepare, onApps }: SharePanelProps) {
+export function SharePanel({ name, gate, onClose, pitch, changed, text, onText, flat, onFlat, names, onNames, single, post, account, pro, onPrepare, onApps }: SharePanelProps) {
   const { t } = useTranslation();
-  const panel = useRef<HTMLDivElement>(null);
-  useEffect(() => panel.current?.focus({ preventScroll: true }), [name]);
   /** X was opened, or the file left through another app. */
   const [sent, setSent] = useState(false);
   const ready = post.step === 'ready';
@@ -95,16 +97,16 @@ export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, on
   };
 
   return (
-    <div className="tmc-share" data-testid="show-sheet" data-sheet={name} role="group" aria-label={t('sharePost.heading')} ref={panel} tabIndex={-1}>
-      <div className="tmc-share-head">
-        <h2>{t('sharePost.heading')}</h2>
-        <button type="button" className="tmc-share-close" data-testid="show-sheet-close" aria-label={t('common.close')} onClick={onClose}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-            <path d="M5 5l14 14M19 5L5 19" />
-          </svg>
-        </button>
-      </div>
-      <div className="tmc-share-body">
+    <SidePanel name={name} title={t('sharePost.heading')} foot={gate ? undefined : (
+      <>
+        {main()}
+        {ready ? (
+          <button type="button" className="tmc-share-alt" data-testid="share-again" onClick={() => onFlat(flat)}>{t('sharePost.again')}</button>
+        ) : (
+          <a className="tmc-share-alt" data-testid="share-x-plain" href={xPostUrl(text)} target="_blank" rel="noopener noreferrer">{t('sharePost.textOnly')}</a>
+        )}
+      </>
+    )}>
         {gate ?? (
           <>
             <label>
@@ -122,12 +124,14 @@ export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, on
                 ))}
               </div>
             </div>
+            {pitch}
             {names !== undefined && (
               <button type="button" role="switch" className="tmc-share-names" data-testid="share-names" aria-checked={names} disabled={busy} onClick={() => onNames(!names)}>
                 {t('sharePost.names')}
                 <i aria-hidden="true" />
               </button>
             )}
+            {changed && <p className="tmc-share-note" role="status">{t('showSheet.changed')}</p>}
             {post.step === 'failed' && <p className="tmc-show-sheet-error" role="alert">{t(single ? 'show.pictureFailed' : 'show.failed')}</p>}
             <ol className="tmc-share-steps">
               {steps.map((step, index) => (
@@ -142,21 +146,6 @@ export function SharePanel({ name, gate, onBack, onClose, text, onText, flat, on
             </ol>
           </>
         )}
-      </div>
-      <div className="tmc-share-foot">
-        {gate ? (
-          <button type="button" className="tmc-share-alt" data-testid="share-back" onClick={onBack}>{t('sharePost.back')}</button>
-        ) : (
-          <>
-            {main()}
-            {ready ? (
-              <button type="button" className="tmc-share-alt" data-testid="share-again" onClick={() => onFlat(flat)}>{t('sharePost.again')}</button>
-            ) : (
-              <a className="tmc-share-alt" data-testid="share-x-plain" href={xPostUrl(text)} target="_blank" rel="noopener noreferrer">{t('sharePost.textOnly')}</a>
-            )}
-          </>
-        )}
-      </div>
-    </div>
+    </SidePanel>
   );
 }

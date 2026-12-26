@@ -1,6 +1,6 @@
 /**
- * The strip under the animation in the show: what to save or share, the Pro plan
- * and the account. The animation keeps playing above it, so nothing has to be closed.
+ * The column beside the animation in the show: what to save, the Pro plan and
+ * the account. The animation keeps playing next to it, framed like the file.
  */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -11,18 +11,39 @@ import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/useAuthStore';
 import type { SaveFormat, SaveScope } from './showIntent';
 
-export function ShowSheet({ name, label, onClose, children }: { name: string; label: string; onClose: () => void; children: ReactNode }) {
-  const { t } = useTranslation();
-  const sheet = useRef<HTMLDivElement>(null);
-  useEffect(() => sheet.current?.focus({ preventScroll: true }), [name]);
+/** A title, what there is to choose, and the main button at the bottom. */
+export function SidePanel({ name, title, children, foot }: { name: string; title: string; children: ReactNode; foot?: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => panel.current?.focus({ preventScroll: true }), [name]);
   return (
-    <div className="tmc-show-sheet" data-testid="show-sheet" data-sheet={name} role="group" aria-label={label} ref={sheet} tabIndex={-1}>
-      <button type="button" className="tmc-show-sheet-close" data-testid="show-sheet-close" aria-label={t('common.close')} onClick={onClose}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-          <path d="M5 5l14 14M19 5L5 19" />
-        </svg>
-      </button>
-      {children}
+    <div className="tmc-share" data-testid="show-sheet" data-sheet={name} role="group" aria-label={title} ref={panel} tabIndex={-1}>
+      <div className="tmc-share-head"><h2>{title}</h2></div>
+      <div className="tmc-share-body">{children}</div>
+      <div className="tmc-share-foot">{foot}</div>
+    </div>
+  );
+}
+
+/** Which way the pitch stands in the file; the board stays as it is. */
+export function FilePitch({ upright, half, onUpright, disabled }: {
+  upright: boolean;
+  /** Only a part of the pitch is shown, so the two ways are named after its goal. */
+  half: boolean;
+  onUpright: (upright: boolean) => void;
+  disabled?: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div>
+      <span aria-hidden="true">{t('showSheet.filePitch')}</span>
+      <div className="tmc-share-seg" role="group" aria-label={t('showSheet.filePitch')}>
+        {[true, false].map((way) => (
+          <button type="button" key={String(way)} data-testid={way ? 'file-upright' : 'file-lying'} aria-pressed={upright === way} disabled={disabled} onClick={() => onUpright(way)}>
+            <i className={way ? 'tmc-shape-tall' : 'tmc-shape-wide'} aria-hidden="true" />
+            {t(half ? (way ? 'showSheet.goalTop' : 'showSheet.goalSide') : (way ? 'showSheet.upright' : 'showSheet.lying'))}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -56,7 +77,10 @@ export interface Tile {
 
 const PLAN_OF: Record<SaveFormat, 'pro' | 'account' | 'guest'> = { film25: 'pro', film2d: 'account', gif: 'account', image: 'guest', pdf: 'pro' };
 
-export function ExportPanel({ scenes, tiles, chosen, onChoose, thumbnail, label, busy, onSave, failed, onShare }: {
+export function SavePanel({ name, gate, scenes, tiles, chosen, onChoose, shape, pitch, label, busy, onSave, failed, changed, onShare }: {
+  name: string;
+  /** The account or Pro panel, asked for on the way; it takes the place of the choices. */
+  gate?: ReactNode;
   /** Missing for a single step: there is nothing to choose from. */
   scenes?: {
     scope: SaveScope;
@@ -71,57 +95,69 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, thumbnail, label,
   tiles: Tile[];
   chosen: SaveFormat;
   onChoose: (format: SaveFormat) => void;
-  thumbnail: (canvas: HTMLCanvasElement, format: SaveFormat) => void;
+  /** The shape of the file. */
+  shape: 'wide' | 'square' | 'tall';
+  /** Missing where the file cannot turn the pitch. */
+  pitch?: ReactNode;
   /** Text of the main button. */
   label: string;
   busy: boolean;
   onSave: () => void;
   failed: string | null;
+  /** A file already made no longer fits the choices. */
+  changed: boolean;
   /** Offered once the file is made. */
   onShare?: () => void;
 }) {
   const { t } = useTranslation();
   return (
-    <>
-      <h2>{t('showSheet.title')}</h2>
-      {scenes && (
-        <div className="tmc-show-sheet-row tmc-show-scope">
-          <div className="tmc-show-seg" role="group" aria-label={t('showSheet.title')}>
-            {(['film', 'step', 'steps'] as const).map((option) => (
-              <button type="button" key={option} data-testid={`show-scope-${option}`} aria-pressed={scenes.scope === option} disabled={busy} onClick={() => scenes.onScope(option)}>
-                {t(`showSheet.scope.${option}`, { number: scenes.current + 1 })}
+    <SidePanel name={name} title={t('showSheet.title')} foot={gate ? undefined : (
+      <>
+        <button type="button" className="tmc-share-main" data-testid="show-do-save" disabled={busy} onClick={onSave}>{label}</button>
+        {onShare && <button type="button" className="tmc-share-alt" data-testid="show-then-share" onClick={onShare}>{t('sharePost.button')}</button>}
+      </>
+    )}>
+      {gate ?? (
+        <>
+          {scenes && (
+            <div>
+              <div className="tmc-share-seg tmc-share-scope" role="group" aria-label={t('showSheet.title')}>
+                {(['film', 'step', 'steps'] as const).map((option) => (
+                  <button type="button" key={option} data-testid={`show-scope-${option}`} aria-pressed={scenes.scope === option} disabled={busy} onClick={() => scenes.onScope(option)}>
+                    {t(`showSheet.scope.${option}`, { number: scenes.current + 1 })}
+                  </button>
+                ))}
+              </div>
+              {scenes.scope === 'step' && <StepNumbers count={scenes.count} current={scenes.current} onPick={scenes.onPick} testId="sheet-step" disabled={busy} />}
+            </div>
+          )}
+          <div className="tmc-share-kinds" role="group" aria-label={t('showSheet.kind')}>
+            {tiles.map(({ format }) => (
+              <button type="button" key={format} data-testid={`show-format-${format}`} aria-pressed={format === chosen} disabled={busy} onClick={() => onChoose(format)}>
+                <i className={`tmc-shape-${shape}`} aria-hidden="true" />
+                <span>
+                  {t(`showSheet.formats.${format}`)}
+                  <small data-pro={PLAN_OF[format] === 'pro' || undefined}>{t(`showSheet.plans.${PLAN_OF[format]}`)}</small>
+                </span>
               </button>
             ))}
           </div>
-          {scenes.scope === 'step' && <StepNumbers count={scenes.count} current={scenes.current} onPick={scenes.onPick} testId="sheet-step" disabled={busy} />}
-        </div>
+          {chosen === 'image' && scenes && (
+            <div className="tmc-share-seg" role="group" aria-label={t('sharePost.view')}>
+              {[false, true].map((above) => (
+                <button type="button" key={String(above)} data-testid={above ? 'show-image-flat' : 'show-image-25d'} aria-pressed={scenes.flat === above} disabled={busy} onClick={() => scenes.onFlat(above)}>
+                  {t(above ? 'show.flat' : 'show.tilted')}
+                  {!above && <small>{t('showSheet.plans.pro')}</small>}
+                </button>
+              ))}
+            </div>
+          )}
+          {pitch}
+          {changed && <p className="tmc-share-note" role="status">{t('showSheet.changed')}</p>}
+          {failed && <p className="tmc-show-sheet-error" role="alert">{failed}</p>}
+        </>
       )}
-      <div className="tmc-show-tiles">
-        {tiles.map(({ format }) => (
-          <button type="button" key={format} data-testid={`show-format-${format}`} aria-pressed={format === chosen} disabled={busy} onClick={() => onChoose(format)}>
-            <canvas width="240" height="136" aria-hidden="true" ref={(node) => { if (node) thumbnail(node, format); }} />
-            <span>{t(`showSheet.formats.${format}`)}</span>
-            <small data-pro={PLAN_OF[format] === 'pro' || undefined}>{t(`showSheet.plans.${PLAN_OF[format]}`)}</small>
-          </button>
-        ))}
-      </div>
-      {failed && <p className="tmc-show-sheet-error" role="alert">{failed}</p>}
-      <div className="tmc-show-sheet-row">
-        {chosen === 'image' && scenes && (
-          <div className="tmc-show-seg" role="group" aria-label={t('sharePost.view')}>
-            {[false, true].map((above) => (
-              <button type="button" key={String(above)} data-testid={above ? 'show-image-flat' : 'show-image-25d'} aria-pressed={scenes.flat === above} disabled={busy} onClick={() => scenes.onFlat(above)}>
-                {t(above ? 'show.flat' : 'show.tilted')}
-                {!above && <small>{t('showSheet.plans.pro')}</small>}
-              </button>
-            ))}
-          </div>
-        )}
-        <span className="tmc-show-sheet-gap" />
-        {onShare && <button type="button" data-testid="show-then-share" onClick={onShare}>{t('sharePost.button')}</button>}
-        <button type="button" className="tmc-show-main" data-testid="show-do-save" disabled={busy} onClick={onSave}>{label}</button>
-      </div>
-    </>
+    </SidePanel>
   );
 }
 
