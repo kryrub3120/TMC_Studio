@@ -628,6 +628,7 @@ export function BoardPage(props: BoardPageProps) {
             onUpdateArrowEndpoint={state.updateArrowEndpoint}
             onPlayerQuickEdit={handlers.handlePlayerQuickEdit}
             onTextDoubleClick={handlers.handleTextDoubleClick}
+            onStyleText={setLookFor}
             onResizeText={(id, boxWidth, position) => {
               useBoardStore.getState().updateTextProperties(id, { boxWidth, ...(position ? { position } : {}) });
             }}
