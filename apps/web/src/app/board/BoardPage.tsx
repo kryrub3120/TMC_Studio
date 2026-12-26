@@ -388,6 +388,11 @@ export function BoardPage(props: BoardPageProps) {
       isOpen={!props.settingsOpen && !compactInspector && state.inspectorOpen}
       width={state.inspectorWidth}
       onWidthChange={state.setInspectorWidth}
+      // Escape is one step: the strip under the pitch goes first.
+      keepOnEscape={() => {
+        const strip = useUIStore.getState().bottomStrip;
+        return strip !== null && strip !== 'library';
+      }}
       onToggle={() => {
         if (compactInspector) {
           setPanel(null);

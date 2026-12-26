@@ -71,6 +71,8 @@ test('Escape closes the shortcuts strip before it clears the selection', async (
   await expect(strip).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(strip).toBeHidden();
+  // The panel would be gone by now if the same Escape had closed it too.
+  await page.waitForTimeout(400);
   await expect(page.locator('[data-tour="inspector"]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-tour="inspector"]')).toBeHidden();
