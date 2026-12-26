@@ -11,16 +11,45 @@ export function fitPreviewToElements(board: Pick<BoardDocument, 'pitchSettings'>
   return view !== 'half' && view !== 'penalty-area';
 }
 
+function previewStep(board: BoardDocument): number {
+  return board.steps[board.currentStepIndex]?.elements.length
+    ? board.currentStepIndex
+    : board.steps.findIndex((step) => step.elements.length);
+}
+
 /**
  * The picture of a board as a 16:10 SVG image: the current step, or the first one
  * with anything on it. Undefined for an empty board. The width and height are
  * needed by canvas and html2canvas to draw the whole viewBox.
  */
 export function boardPreviewImage(board: BoardDocument): string | undefined {
-  const stepIndex = board.steps[board.currentStepIndex]?.elements.length
-    ? board.currentStepIndex
-    : board.steps.findIndex((step) => step.elements.length);
+  const stepIndex = previewStep(board);
   if (stepIndex < 0) return;
   const svg = renderBoardSvg(board, { stepIndex, teamColors: 'document', fitToElements: fitPreviewToElements(board) });
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', '<svg width="1200" height="750" '))}`;
+}
+
+/**
+ * The same for a PDF, cut to the board's own shape: the current step, or the
+ * first one with anything on it. Undefined for an empty board. The width and
+ * height are needed by a canvas to draw the whole viewBox; `ratio` is its
+ * width over height, kept between a tall and a very wide picture.
+ */
+export function boardPdfImage(board: BoardDocument, economy = false): { src: string; ratio: number } | undefined {
+  const stepIndex = previewStep(board);
+  if (stepIndex < 0) return;
+  const svg = renderBoardSvg(board, { stepIndex, teamColors: 'document', economy, fitToElements: fitPreviewToElements(board) });
+  const [, x, y, width, height] = /viewBox="(\S+) (\S+) (\S+) (\S+)"/.exec(svg)!.map(Number);
+  const ratio = Math.min(1.75, Math.max(1.2, width / height));
+  // Widen the window on the board to the shape of the picture and let the grass cover it.
+  const wide = Math.max(width, height * ratio);
+  const high = wide / ratio;
+  const box = [x - (wide - width) / 2, y - (high - height) / 2, wide, high];
+  const grass = economy ? '#ffffff' : '#2d8a3e';
+  const framed = svg.replace(/viewBox="[^"]*"([^>]*)>/, (_, attributes: string) =>
+    `viewBox="${box.join(' ')}"${attributes}><rect x="${box[0]}" y="${box[1]}" width="${wide}" height="${high}" fill="${grass}"/>`);
+  return {
+    src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(framed.replace('<svg ', `<svg width="1200" height="${Math.round(1200 / ratio)}" `))}`,
+    ratio,
+  };
 }

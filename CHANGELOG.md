@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Nowy układ konspektu i PDF ćwiczenia (2026-12-26)
+- Konspekt: jedna data, nazwy na osi czasu, dane w jednym rzędzie, wskazówki w punktach, sprzęt, organizacja i uwagi obok siebie; boisko wypełnia cały obrazek.
+- PDF ćwiczenia to pionowe A4 z prawdziwym tekstem i dużym boiskiem.
+- „Drukuj” na stronie ćwiczenia i konspektu drukuje ten sam PDF ze znakiem (na telefonie i iPadzie zapisuje plik).
+
 ### Okno „Co zapisać?” z wyborem boiska w pliku
 - „Co zapisać?” stoi w kolumnie obok podglądu (na telefonie pod nim), tak jak „Udostępnij”.
 - „Boisko w pliku: Pionowo / Poziomo” obraca boisko tylko w zapisywanym pliku; tablica zostaje, jak była.
