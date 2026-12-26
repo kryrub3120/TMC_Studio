@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { autoSessionDate, isAutoSessionDate, newSessionDate } from './sessionDate.js';
+import { autoSessionDate, isAutoSessionDate, newSessionDate, takeDateFromName } from './sessionDate.js';
 import type { SessionDefaults } from './types.js';
 
 const defaults = (patch: Partial<SessionDefaults>): SessionDefaults => ({
@@ -22,5 +22,17 @@ describe('session date', () => {
 
   it('lets the coach pin tomorrow', () => {
     expect(newSessionDate(defaults({ dateAuto: false }), at(10)).getDate()).toBe(1);
+  });
+});
+
+describe('takeDateFromName', () => {
+  it('moves a full date out of the name', () => {
+    expect(takeDateFromName('Trening 28.12.2026')).toEqual({ name: 'Trening', date: '2026-12-28' });
+    expect(takeDateFromName('Pressing - 3.1.2027')).toEqual({ name: 'Pressing', date: '2027-01-03' });
+  });
+
+  it('leaves other numbers and impossible dates alone', () => {
+    expect(takeDateFromName('Rondo 3+2, cz. 1.2')).toEqual({ name: 'Rondo 3+2, cz. 1.2' });
+    expect(takeDateFromName('Trening 31.02.2026')).toEqual({ name: 'Trening 31.02.2026' });
   });
 });
