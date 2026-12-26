@@ -1,12 +1,16 @@
 /**
- * The training card: A4 portrait, real (selectable) text, drawn with jsPDF.
- * jsPDF and the fonts are loaded only when a coach asks for the file.
+ * The training card and the card of one exercise: A4 portrait, real
+ * (selectable) text, drawn with jsPDF. jsPDF and the fonts are loaded only
+ * when a coach asks for the file.
  */
 import type { jsPDF } from 'jspdf';
 import type { BoardDocument } from '@tmc/core';
-import { boardPreviewImage } from '../lib/exercisePreview';
-import { drawPageMark, loadPdfFonts, markImage, printableText, registerFonts, type CardFonts, type CardImage } from './pdfPage';
-import { buildSessionCard, type Labelled, type SessionCard, type SessionCardInput } from './sessionCard';
+import { boardPdfImage } from '../lib/exercisePreview';
+import { deliverPdf, drawPageMark, loadPdfFonts, markImage, printableText, registerFonts, type CardFonts, type CardImage } from './pdfPage';
+import {
+  buildExerciseCard, buildSessionCard, type ExerciseCard, type ExerciseCardInput, type Fact,
+  type SessionCard, type SessionCardInput,
+} from './sessionCard';
 
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
@@ -16,9 +20,9 @@ const BOTTOM = PAGE_HEIGHT - MARGIN;
 const INK = '#111b2e';
 const MUTED = '#55647d';
 const RULE = '#cfd8e6';
+const FOCUS = '#0b6b4f';
 const BLOCKS = ['#ffd166', '#75efd0', '#acfa68', '#9cc9ff'];
-const IMAGE_WIDTH = WIDTH * 0.44;
-const IMAGE_HEIGHT = IMAGE_WIDTH * 10 / 16;
+const IMAGE_WIDTH = WIDTH * 0.38;
 
 /** The whole card in characters the embedded fonts have. */
 function printable<T>(value: T): T {
@@ -26,6 +30,116 @@ function printable<T>(value: T): T {
   if (Array.isArray(value)) return value.map(printable) as T;
   if (!value || typeof value !== 'object') return value;
   return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === 'board' ? item : printable(item)])) as T;
+}
+
+/** A position on the sheet and the ways of putting text there. */
+function sheet(pdf: jsPDF, fonts: CardFonts) {
+  registerFonts(pdf, fonts);
+  const at = { y: MARGIN };
+  /** Repeated at the top of every page after the first. */
+  let running: (() => void) | undefined;
+
+  const style = (size: number, weight: 'normal' | 'bold' = 'normal', color = INK, family = 'Inter') => {
+    pdf.setFont(family, weight);
+    pdf.setFontSize(size);
+    pdf.setTextColor(color);
+  };
+  const wrap = (text: string, width: number): string[] => pdf.splitTextToSize(text, width) as string[];
+  const nextPage = () => {
+    const page = pdf.getCurrentPageInfo().pageNumber;
+    if (page < pdf.getNumberOfPages()) pdf.setPage(page + 1);
+    else pdf.addPage();
+    at.y = MARGIN;
+    running?.();
+  };
+  const room = (height: number) => {
+    if (at.y + height > BOTTOM) nextPage();
+  };
+  /** Lines from the current position down, carried over to the next page. */
+  const write = (lines: string[], x: number, size: number, weight: 'normal' | 'bold' = 'normal', color = INK) => {
+    for (const line of lines) {
+      room(size * 1.4);
+      style(size, weight, color);
+      pdf.text(line, x, at.y + size);
+      at.y += size * 1.4;
+    }
+  };
+  const bullets = (points: string[], x: number, width: number, size: number) => {
+    for (const point of points) {
+      style(size);
+      const lines = wrap(point, width - 10);
+      room(size * 1.4);
+      pdf.setFillColor(INK);
+      pdf.circle(x + 2, at.y + size * 0.68, 1.4, 'F');
+      write(lines, x + 10, size);
+      at.y += 1;
+    }
+  };
+  const rule = () => {
+    pdf.setDrawColor(RULE);
+    pdf.setLineWidth(0.75);
+    pdf.line(MARGIN, at.y, MARGIN + WIDTH, at.y);
+  };
+
+  /** Name and line under it on the left, the club and its badge on the right. */
+  const heading = (title: string, subtitle: string, club: string, logo?: CardImage) => {
+    const badgeWidth = logo ? (40 * logo.width) / Math.max(logo.width, logo.height) : 0;
+    style(11, 'bold');
+    const clubLines = club ? wrap(club, WIDTH * 0.34).slice(0, 2) : [];
+    const clubWidth = Math.max(0, ...clubLines.map((line) => pdf.getTextWidth(line)));
+    const side = clubWidth + (badgeWidth ? badgeWidth + 8 : 0);
+    if (logo) {
+      const scale = 40 / Math.max(logo.width, logo.height);
+      pdf.addImage(logo.data, 'PNG', MARGIN + WIDTH - badgeWidth, MARGIN, badgeWidth, logo.height * scale);
+    }
+    style(11, 'bold');
+    clubLines.forEach((line, index) => {
+      pdf.text(line, MARGIN + WIDTH - (badgeWidth ? badgeWidth + 8 : 0), MARGIN + (clubLines.length > 1 ? 16 : 24) + index * 14, { align: 'right' });
+    });
+    const width = side ? WIDTH - side - 16 : WIDTH;
+    style(24, 'normal', INK, 'Anton');
+    for (const line of wrap(title, width)) {
+      pdf.text(line, MARGIN, at.y + 22);
+      at.y += 29;
+    }
+    if (subtitle) {
+      style(11);
+      write(wrap(subtitle, width), MARGIN, 11);
+    }
+    at.y = Math.max(at.y, side ? MARGIN + 40 : at.y) + 12;
+  };
+
+  /** Label above, value below, in equal columns. */
+  const facts = (list: Fact[]) => {
+    if (!list.length) return;
+    const column = WIDTH / list.length;
+    let height = 0;
+    list.forEach((fact, index) => {
+      const x = MARGIN + column * index;
+      style(8, 'normal', MUTED);
+      pdf.text(wrap(fact.label, column - 8)[0] ?? '', x, at.y + 8);
+      style(12, 'bold');
+      const lines = wrap(fact.value, column - 8);
+      lines.forEach((line, row) => pdf.text(line, x, at.y + 23 + row * 14));
+      height = Math.max(height, 26 + lines.length * 14);
+    });
+    at.y += height;
+  };
+
+  return { at, style, wrap, room, write, bullets, rule, heading, facts, nextPage, setRunning: (draw: () => void) => { running = draw; } };
+}
+
+/** The mark on every page, and page numbers when there is more than one. */
+function footer(pdf: jsPDF, style: ReturnType<typeof sheet>['style'], mark?: CardImage) {
+  const pages = pdf.getNumberOfPages();
+  for (let page = 1; page <= pages; page += 1) {
+    pdf.setPage(page);
+    if (mark) drawPageMark(pdf, mark, MARGIN, PAGE_HEIGHT - 29);
+    if (pages > 1) {
+      style(8, 'normal', MUTED);
+      pdf.text(`${page} / ${pages}`, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 18, { align: 'right' });
+    }
+  }
 }
 
 export function drawSessionCard(
@@ -36,78 +150,17 @@ export function drawSessionCard(
   logo?: CardImage,
   mark?: CardImage,
 ) {
-  registerFonts(pdf, fonts);
+  const { at, style, wrap, room, write, bullets, rule, heading, facts, setRunning } = sheet(pdf, fonts);
   card = printable(card);
-  let y = MARGIN;
 
-  const style = (size: number, weight: 'normal' | 'bold' = 'normal', color = INK, family = 'Inter') => {
-    pdf.setFont(family, weight);
-    pdf.setFontSize(size);
-    pdf.setTextColor(color);
-  };
-  const wrap = (text: string, width: number): string[] => pdf.splitTextToSize(text, width) as string[];
-  const room = (height: number) => {
-    if (y + height <= BOTTOM) return;
-    pdf.addPage();
-    y = MARGIN;
-  };
-  /** Lines from the current position down, carried over to the next page. */
-  const write = (lines: string[], x: number, size: number, weight: 'normal' | 'bold' = 'normal', color = INK) => {
-    for (const line of lines) {
-      room(size * 1.4);
-      style(size, weight, color);
-      pdf.text(line, x, y + size);
-      y += size * 1.4;
-    }
-  };
-  /** "Label: text" with a bold label, wrapped to the width. */
-  const paragraph = ({ label, text }: Labelled, x: number, width: number, size = 10) => {
-    if (!label) return write((style(size), wrap(text, width)), x, size);
-    style(size, 'bold');
-    const head = `${label}: `;
-    const headWidth = pdf.getTextWidth(head);
-    style(size);
-    // A long label takes a line of its own; otherwise the text starts beside it.
-    if (headWidth > width / 2) {
-      write([`${label}:`], x, size, 'bold');
-      style(size);
-      return write(wrap(text, width), x, size);
-    }
-    const [first = '', ...rest] = wrap(text, width - headWidth);
-    room(size * 1.4);
-    style(size, 'bold');
-    pdf.text(head, x, y + size);
-    write([first], x + headWidth, size);
-    if (rest.length) {
-      const remaining = text.slice(text.indexOf(first) + first.length).trim();
-      style(size);
-      write(wrap(remaining, width), x, size);
-    }
-  };
-  const rule = () => {
-    pdf.setDrawColor(RULE);
-    pdf.setLineWidth(0.75);
-    pdf.line(MARGIN, y, MARGIN + WIDTH, y);
-  };
-
-  // Heading: name, date and club on the left, the club's badge on the right.
-  const headWidth = logo ? WIDTH - 64 : WIDTH;
-  if (logo) {
-    const scale = 52 / Math.max(logo.width, logo.height);
-    const width = logo.width * scale;
-    pdf.addImage(logo.data, 'PNG', MARGIN + WIDTH - width, y, width, logo.height * scale);
-  }
-  style(24, 'normal', INK, 'Anton');
-  for (const line of wrap(card.title, headWidth)) {
-    pdf.text(line, MARGIN, y + 22);
-    y += 29;
-  }
-  y += 2;
-  for (const line of [card.subtitle, card.club].filter(Boolean)) {
-    style(11, 'normal', line === card.club ? MUTED : INK);
-    write(wrap(line, headWidth), MARGIN, 11, 'normal', line === card.club ? MUTED : INK);
-  }
-  y = Math.max(y, logo ? MARGIN + 52 : y) + 12;
+  heading(card.title, card.subtitle, card.club, logo);
+  setRunning(() => {
+    style(9, 'bold');
+    pdf.text(wrap(card.title, WIDTH / 2)[0] ?? '', MARGIN, at.y + 9);
+    style(9);
+    pdf.text(card.subtitle, MARGIN + WIDTH, at.y + 9, { align: 'right' });
+    at.y += 18;
+  });
 
   // Timeline: one block per exercise, as wide as its share of the time.
   const total = card.exercises.reduce((sum, item) => sum + item.minutes, 0);
@@ -121,87 +174,189 @@ export function drawSessionCard(
     card.exercises.forEach((item, index) => {
       const width = least + spare * (item.minutes / total);
       pdf.setFillColor(BLOCKS[index % BLOCKS.length]);
-      pdf.rect(x, y, width, 30, 'F');
-      style(9, 'bold', '#08231f');
-      pdf.text(String(index + 1), x + 4, y + 12);
+      pdf.rect(x, at.y, width, 20, 'F');
+      style(8, 'bold', '#08231f');
       const minutes = `${item.minutes}'`;
-      if (pdf.getTextWidth(minutes) <= width - 6) pdf.text(minutes, x + 4, y + 24);
+      const minutesWidth = pdf.getTextWidth(minutes);
+      const nameRoom = width - minutesWidth - 14;
+      // The name when it fits in one line, otherwise the number of the exercise.
+      const label = pdf.getTextWidth(item.name) <= nameRoom ? item.name : String(index + 1);
+      if (pdf.getTextWidth(label) <= width - 6) pdf.text(label, x + 4, at.y + 13);
+      if (pdf.getTextWidth(label) + minutesWidth <= width - 12) pdf.text(minutes, x + width - 4, at.y + 13, { align: 'right' });
       x += width + gap;
     });
-    y += 42;
+    at.y += 28;
   }
 
-  if (card.facts.length) {
-    const column = WIDTH / card.facts.length;
-    card.facts.forEach((fact, index) => {
-      const x = MARGIN + column * index;
-      style(14, 'bold');
-      pdf.text(wrap(fact.value, column - 8)[0] ?? '', x, y + 14);
-      style(8, 'normal', MUTED);
-      pdf.text(wrap(fact.label, column - 8)[0] ?? '', x, y + 26);
-    });
-    y += 38;
-  }
+  facts(card.facts);
 
-  for (const line of card.lead) {
-    paragraph(line, MARGIN, WIDTH);
-    y += 2;
+  for (const { label, text } of card.lead) {
+    style(10, 'bold');
+    const head = label ? `${label}: ` : '';
+    const headWidth = pdf.getTextWidth(head);
+    style(10);
+    const lines = wrap(text, WIDTH - headWidth);
+    room(14);
+    style(10, 'bold');
+    if (head) pdf.text(head, MARGIN, at.y + 10);
+    write(lines, MARGIN + headWidth, 10);
+    at.y += 2;
   }
 
   card.exercises.forEach((item, index) => {
     const image = images[index];
-    const textX = image ? MARGIN + IMAGE_WIDTH + 14 : MARGIN;
-    const textWidth = image ? WIDTH - IMAGE_WIDTH - 14 : WIDTH;
+    const imageHeight = image ? (IMAGE_WIDTH * image.height) / image.width : 0;
+    const textX = image ? MARGIN + IMAGE_WIDTH + 12 : MARGIN;
+    const textWidth = image ? WIDTH - IMAGE_WIDTH - 12 : WIDTH;
     // Measured first, so that a block that fits on a page is never split.
-    style(12, 'bold');
+    style(11, 'bold');
     const title = wrap(item.title, textWidth);
+    const time = item.time ? pdf.getTextWidth(`${item.time}  `) : 0;
     style(9);
-    const meta = wrap(item.meta, textWidth);
-    style(10);
-    const bodyLines = item.body.reduce((sum, part) => sum + wrap(part.label ? `${part.label}: ${part.text}` : part.text, textWidth).length, 0);
-    const textHeight = title.length * 16.8 + meta.length * 12.6 + bodyLines * 14 + item.body.length * 3 + 4;
-    const height = Math.max(textHeight, image ? IMAGE_HEIGHT : 0) + 22;
-    y += 8;
-    room(Math.min(height, BOTTOM - MARGIN));
+    const meta = wrap(item.meta, textWidth - time);
+    style(9, 'bold');
+    const focus = item.focus ? wrap(item.focus, textWidth) : [];
+    style(9);
+    const body = item.body.map((text) => wrap(text, textWidth));
+    const points = item.points.reduce((sum, point) => sum + wrap(point, textWidth - 10).length * 12.6 + 1, 0);
+    const textHeight = title.length * 15.4 + meta.length * 12.6 + focus.length * 12.6 + 4
+      + body.reduce((sum, lines) => sum + lines.length * 12.6 + 3, 0) + points;
+    const height = Math.max(textHeight, imageHeight) + 16;
+    at.y += 6;
+    room(Math.min(height, BOTTOM - MARGIN - 18));
     rule();
-    y += 10;
+    at.y += 8;
 
-    const top = y;
+    const top = at.y;
     const page = pdf.getCurrentPageInfo().pageNumber;
-    if (image) pdf.addImage(image.data, 'JPEG', MARGIN, top, IMAGE_WIDTH, IMAGE_HEIGHT);
-    write(title, textX, 12, 'bold');
-    write(meta, textX, 9, 'normal', MUTED);
-    y += 4;
-    for (const part of item.body) {
-      paragraph(part, textX, textWidth);
-      y += 3;
+    if (image) pdf.addImage(image.data, 'JPEG', MARGIN, top, IMAGE_WIDTH, imageHeight);
+    write(title, textX, 11, 'bold');
+    if (item.time) {
+      style(9, 'bold');
+      pdf.text(item.time, textX, at.y + 9);
     }
-    if (image && pdf.getCurrentPageInfo().pageNumber === page) y = Math.max(y, top + IMAGE_HEIGHT);
+    meta.forEach((line) => write([line], textX + time, 9, 'normal', MUTED));
+    at.y += 2;
+    write(focus, textX, 9, 'bold', FOCUS);
+    at.y += 2;
+    for (const lines of body) {
+      write(lines, textX, 9);
+      at.y += 3;
+    }
+    bullets(item.points, textX, textWidth, 9);
+    if (image && pdf.getCurrentPageInfo().pageNumber === page) at.y = Math.max(at.y, top + imageHeight);
   });
 
-  for (const section of card.sections) {
-    y += 8;
+  for (const list of card.lists) {
+    at.y += 8;
     // The heading stays with its first line.
     room(48);
     rule();
-    y += 10;
-    write([section.title], MARGIN, 12, 'bold');
-    y += 2;
-    for (const line of section.lines) {
-      paragraph(line, MARGIN, WIDTH);
-      y += 2;
+    at.y += 8;
+    write([list.title], MARGIN, 10, 'bold');
+    at.y += 2;
+    style(9, 'bold');
+    const labelWidth = Math.min(WIDTH * 0.3, Math.max(0, ...list.lines.map(({ label }) => pdf.getTextWidth(label ?? ''))) + 14);
+    for (const { label, text } of list.lines) {
+      room(12.6);
+      style(9, 'bold');
+      if (label) pdf.text(wrap(label, labelWidth - 6)[0] ?? '', MARGIN, at.y + 9);
+      style(9);
+      write(wrap(text, WIDTH - labelWidth), MARGIN + labelWidth, 9);
+      at.y += 2;
     }
   }
 
-  const pages = pdf.getNumberOfPages();
-  for (let page = 1; page <= pages; page += 1) {
-    pdf.setPage(page);
-    if (mark) drawPageMark(pdf, mark, MARGIN, PAGE_HEIGHT - 29);
-    if (pages > 1) {
-      style(8, 'normal', MUTED);
-      pdf.text(`${page} / ${pages}`, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 18, { align: 'right' });
+  if (card.notes.length) {
+    const gap = 16;
+    const column = (WIDTH - gap * (card.notes.length - 1)) / card.notes.length;
+    const columns = card.notes.map((note) => {
+      style(9, 'bold');
+      const title = wrap(note.title, column);
+      style(9);
+      return { title, text: wrap(note.text, column) };
+    });
+    const height = Math.max(...columns.map(({ title, text }) => (title.length + text.length) * 12.6)) + 24;
+    at.y += 8;
+    // Side by side when they fit on a page, one under another when they are long.
+    if (height <= BOTTOM - MARGIN - 18) {
+      room(height);
+      rule();
+      at.y += 8;
+      const top = at.y;
+      let end = top;
+      columns.forEach(({ title, text }, index) => {
+        at.y = top;
+        const x = MARGIN + (column + gap) * index;
+        write(title, x, 9, 'bold');
+        write(text, x, 9);
+        end = Math.max(end, at.y);
+      });
+      at.y = end;
+    } else {
+      for (const note of card.notes) {
+        room(48);
+        rule();
+        at.y += 8;
+        write([note.title], MARGIN, 9, 'bold');
+        style(9);
+        write(wrap(note.text, WIDTH), MARGIN, 9);
+        at.y += 6;
+      }
     }
   }
+
+  footer(pdf, style, mark);
+}
+
+export function drawExerciseCard(
+  pdf: jsPDF,
+  card: ExerciseCard,
+  fonts: CardFonts,
+  picture?: CardImage,
+  logo?: CardImage,
+  mark?: CardImage,
+) {
+  const { at, style, wrap, room, write, bullets, heading, facts } = sheet(pdf, fonts);
+  card = printable(card);
+
+  heading(card.title, card.subtitle, card.club, logo);
+  facts(card.facts);
+
+  if (picture) {
+    at.y += 6;
+    const scale = Math.min(WIDTH / picture.width, 390 / picture.height);
+    const width = picture.width * scale;
+    room(picture.height * scale);
+    pdf.addImage(picture.data, 'JPEG', MARGIN + (WIDTH - width) / 2, at.y, width, picture.height * scale);
+    at.y += picture.height * scale + 10;
+  }
+
+  const gap = 18;
+  const column = card.left.length && card.right.length ? (WIDTH - gap) / 2 : WIDTH;
+  const top = { y: at.y, page: pdf.getCurrentPageInfo().pageNumber };
+  const part = (title: string, x: number) => {
+    // The heading stays with its first line.
+    room(30);
+    write([title], x, 10, 'bold');
+    at.y += 1;
+  };
+  for (const { title, text } of card.left) {
+    part(title, MARGIN);
+    style(9);
+    write(wrap(text, column), MARGIN, 9);
+    at.y += 8;
+  }
+  const x = card.left.length ? MARGIN + column + gap : MARGIN;
+  pdf.setPage(top.page);
+  at.y = top.y;
+  for (const { title, points } of card.right) {
+    part(title, x);
+    bullets(points, x, column, 9);
+    at.y += 8;
+  }
+
+  footer(pdf, style, mark);
 }
 
 function loadImage(source: string): Promise<HTMLImageElement> {
@@ -213,15 +368,16 @@ function loadImage(source: string): Promise<HTMLImageElement> {
   });
 }
 
-async function boardPicture(board: BoardDocument | undefined): Promise<CardImage | undefined> {
-  const source = board && boardPreviewImage(board);
+/** The board cut to its own shape, so that the pitch fills the whole picture. */
+async function boardPicture(board: BoardDocument | undefined, forPrint: boolean): Promise<CardImage | undefined> {
+  const source = board && boardPdfImage(board, forPrint);
   if (!source) return;
-  const image = await loadImage(source);
+  const image = await loadImage(source.src);
   const canvas = document.createElement('canvas');
   canvas.width = 1200;
-  canvas.height = 750;
+  canvas.height = Math.round(1200 / source.ratio);
   const context = canvas.getContext('2d')!;
-  context.fillStyle = '#2d8a3e';
+  context.fillStyle = forPrint ? '#ffffff' : '#2d8a3e';
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   return { data: canvas.toDataURL('image/jpeg', 0.9), width: canvas.width, height: canvas.height };
@@ -246,12 +402,33 @@ async function badge(source: string | undefined): Promise<CardImage | undefined>
   }
 }
 
-export async function downloadSessionPdf(input: SessionCardInput, filename: string) {
+export interface PdfRequest {
+  filename: string;
+  /** Pictures of the boards in black on white, when the board is set for printing. */
+  forPrint?: boolean;
+  /** Open the print window instead of saving the file. */
+  print?: boolean;
+}
+
+const newDocument = async () => {
+  const { jsPDF } = await import('jspdf');
+  return new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4', compress: true });
+};
+
+export async function downloadSessionPdf(input: SessionCardInput, { filename, forPrint = false, print }: PdfRequest) {
   const card = buildSessionCard(input);
-  const [{ jsPDF }, fonts, logo] = await Promise.all([import('jspdf'), loadPdfFonts(), badge(card.logo)]);
+  const [pdf, fonts, logo] = await Promise.all([newDocument(), loadPdfFonts(), badge(card.logo)]);
   const images: (CardImage | undefined)[] = [];
-  for (const exercise of card.exercises) images.push(await boardPicture(exercise.board));
-  const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4', compress: true });
+  for (const exercise of card.exercises) images.push(await boardPicture(exercise.board, forPrint));
   drawSessionCard(pdf, card, fonts, images, logo, markImage());
-  pdf.save(`${filename}.pdf`);
+  deliverPdf(pdf, filename, print);
+}
+
+export async function downloadExercisePdf(input: ExerciseCardInput, { filename, forPrint = false, print }: PdfRequest) {
+  const card = buildExerciseCard(input);
+  const [pdf, fonts, logo, picture] = await Promise.all([
+    newDocument(), loadPdfFonts(), badge(card.logo), boardPicture(card.board, forPrint),
+  ]);
+  drawExerciseCard(pdf, card, fonts, picture, logo, markImage());
+  deliverPdf(pdf, filename, print);
 }

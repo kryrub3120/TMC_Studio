@@ -1,3 +1,4 @@
+import { useUIStore } from "../../store/useUIStore";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DEFAULT_EXERCISE_DETAILS,
@@ -10,8 +11,7 @@ import {
 import { Avatar, ProjectPreview, useTranslation, type ProjectItem } from "@tmc/ui";
 import { ContentSiteReturnLink } from "../../components/ContentSiteReturnLink";
 import { boardPreviewImage } from "../../lib/exercisePreview";
-import { downloadSessionPdf } from "../../utils/sessionPdf";
-import { drawPageMark, MARK_HEIGHT, markImage } from "../../utils/pdfPage";
+import { downloadExercisePdf, downloadSessionPdf } from "../../utils/sessionPdf";
 
 type SaveStatus = "idle" | "saving" | "saved" | "unsaved" | "offline" | "error";
 
@@ -252,227 +252,6 @@ export function pdfFilename(name: string, fallback: string) {
   );
 }
 
-async function nextPaint() {
-  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-}
-
-type PdfCanvasWorker = {
-  from: (source: HTMLElement) => PdfCanvasWorker;
-  toCanvas: () => PdfCanvasWorker;
-  get: (key: "canvas", callback: (canvas: HTMLCanvasElement) => void) => PdfCanvasWorker;
-  catchExternal: (callback: (error: unknown) => void) => Promise<unknown>;
-};
-
-async function renderElementToCanvas(pdf: import("jspdf").jsPDF, element: HTMLElement) {
-  const scale = 1.25;
-  const width = Math.ceil(element.scrollWidth);
-  const height = Math.ceil(element.scrollHeight);
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.ceil(width * scale);
-  canvas.height = Math.ceil(height * scale);
-  const createWorker = pdf.html.bind(pdf) as unknown as (
-    source: HTMLElement,
-    options: Record<string, unknown>,
-  ) => PdfCanvasWorker;
-  const worker = createWorker(element, {
-    worker: true,
-    html2canvas: {
-      canvas,
-      backgroundColor: "#ffffff",
-      scale,
-      width,
-      height,
-      windowWidth: width,
-      windowHeight: height,
-      useCORS: true,
-      logging: false,
-      imageTimeout: 15_000,
-    },
-  }) as unknown as PdfCanvasWorker;
-
-  return new Promise<HTMLCanvasElement>((resolve, reject) => {
-    worker.from(element).toCanvas().get("canvas", resolve).catchExternal(reject);
-  });
-}
-
-/** Room under the content of a page for the mark. */
-const PDF_FOOTER = MARK_HEIGHT + 8;
-
-function addCanvasPagesToPdf(pdf: import("jspdf").jsPDF, canvas: HTMLCanvasElement) {
-  const margin = 24;
-  const pageWidth = pdf.internal.pageSize.getWidth() - margin * 2;
-  const pageHeight = pdf.internal.pageSize.getHeight() - margin * 2 - PDF_FOOTER;
-  const pointsPerPixel = pageWidth / canvas.width;
-  const pagePixelHeight = Math.max(1, Math.floor(pageHeight / pointsPerPixel));
-
-  for (let offset = 0, page = 0; offset < canvas.height; page += 1) {
-    const sliceHeight = Math.min(pagePixelHeight, canvas.height - offset);
-    const slice = document.createElement("canvas");
-    slice.width = canvas.width;
-    slice.height = sliceHeight;
-    const context = slice.getContext("2d");
-    if (!context) throw new Error("Canvas rendering is unavailable.");
-    context.fillStyle = "#ffffff";
-    context.fillRect(0, 0, slice.width, slice.height);
-    context.drawImage(canvas, 0, offset, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
-
-    if (page > 0) pdf.addPage();
-    pdf.addImage(
-      slice.toDataURL("image/jpeg", 0.94),
-      "JPEG",
-      margin,
-      margin,
-      pageWidth,
-      sliceHeight * pointsPerPixel,
-      undefined,
-      "FAST",
-    );
-    offset += sliceHeight;
-  }
-}
-
-function avoidPdfSectionSplits(root: HTMLElement, pdf: import("jspdf").jsPDF) {
-  const pageWidth = pdf.internal.pageSize.getWidth() - 48;
-  const pageHeight = pdf.internal.pageSize.getHeight() - 48 - PDF_FOOTER;
-  const cssPageHeight = pageHeight * (root.scrollWidth / pageWidth);
-
-  root.querySelectorAll<HTMLElement>("[data-pdf-keep]").forEach((section) => {
-    const top = section.offsetTop;
-    const height = section.offsetHeight;
-    const remaining = cssPageHeight - (top % cssPageHeight);
-    if (height > remaining && height < cssPageHeight) {
-      section.style.marginTop = `${remaining + 16}px`;
-    }
-  });
-}
-
-export async function downloadElementAsPdf(source: HTMLElement, filename: string) {
-  const clone = source.cloneNode(true) as HTMLElement;
-  const sourceFields = source.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
-  const cloneFields = clone.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
-
-  sourceFields.forEach((field, index) => {
-    const clonedField = cloneFields[index];
-    if (!clonedField) return;
-    // A placeholder in the PDF reads like content the coach typed.
-    clonedField.removeAttribute("placeholder");
-
-    if (clonedField instanceof HTMLTextAreaElement) {
-      // html2canvas draws a textarea as one unwrapped line, so everything after
-      // the first line was lost. A block with the same look wraps the full text.
-      const text = document.createElement("div");
-      text.className = clonedField.className;
-      text.setAttribute("style", clonedField.getAttribute("style") ?? "");
-      Object.assign(text.style, {
-        whiteSpace: "pre-wrap",
-        overflowWrap: "anywhere",
-        height: "auto",
-        minHeight: "72px",
-        overflow: "visible",
-      });
-      text.textContent = field.value;
-      text.dataset.pdfText = "";
-      clonedField.replaceWith(text);
-      return;
-    }
-
-    clonedField.value = field.value;
-    clonedField.setAttribute("value", field.value);
-  });
-
-  const sourceCanvases = source.querySelectorAll<HTMLCanvasElement>("canvas");
-  const cloneCanvases = clone.querySelectorAll<HTMLCanvasElement>("canvas");
-  sourceCanvases.forEach((canvas, index) => {
-    const clonedCanvas = cloneCanvases[index];
-    if (!clonedCanvas) return;
-    const image = document.createElement("img");
-    image.src = canvas.toDataURL("image/png");
-    image.width = canvas.width;
-    image.height = canvas.height;
-    image.className = clonedCanvas.className;
-    image.setAttribute("style", clonedCanvas.getAttribute("style") ?? "");
-    clonedCanvas.replaceWith(image);
-  });
-
-  clone.querySelectorAll("button, [data-pdf-hide]").forEach((element) => element.remove());
-  clone.setAttribute("aria-hidden", "true");
-  Object.assign(clone.style, {
-    position: "absolute",
-    left: "0",
-    top: `${window.scrollY}px`,
-    width: "1200px",
-    maxWidth: "none",
-    boxSizing: "border-box",
-    height: "auto",
-    overflow: "visible",
-    background: "#ffffff",
-    color: "#0b1220",
-    padding: "24px",
-    pointerEvents: "none",
-    zIndex: "2147483647",
-    fontFamily: "Arial, Helvetica, sans-serif",
-  });
-  clone.style.setProperty("--color-bg", "#f6f8fc");
-  clone.style.setProperty("--color-surface", "#ffffff");
-  clone.style.setProperty("--color-surface2", "#f1f4fa");
-  clone.style.setProperty("--color-border", "#aab6c8");
-  clone.style.setProperty("--color-text", "#0b1220");
-  clone.style.setProperty("--color-muted", "#516079");
-  clone.style.setProperty("--color-accent", "#087f5b");
-  document.body.appendChild(clone);
-
-  try {
-    if (clone.dataset.pdfKind === "exercise") {
-      const grid = clone.querySelector<HTMLElement>("[data-exercise-grid]");
-      const graphic = clone.querySelector<HTMLElement>("[data-exercise-graphic]");
-      const preview = clone.querySelector<HTMLElement>("[data-exercise-preview]");
-      const details = clone.querySelector<HTMLElement>("[data-exercise-details]");
-      if (grid) grid.style.display = "block";
-      if (graphic) {
-        graphic.style.position = "static";
-        graphic.style.borderRight = "0";
-      }
-      if (preview) {
-        preview.style.width = "760px";
-        preview.style.height = "430px";
-        preview.style.minHeight = "0";
-        preview.style.aspectRatio = "auto";
-        preview.style.margin = "0 auto";
-      }
-      if (details) {
-        details.style.display = "grid";
-        details.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
-        details.style.gap = "14px";
-      }
-      const summary = details?.firstElementChild as HTMLElement | null;
-      if (summary) summary.style.gridColumn = "1 / -1";
-    }
-
-    await document.fonts?.ready;
-    await nextPaint();
-    await nextPaint();
-
-    const { jsPDF } = await import("jspdf");
-    const pdf = new jsPDF({
-      orientation: "landscape",
-      unit: "pt",
-      format: "a4",
-    });
-    avoidPdfSectionSplits(clone, pdf);
-    await nextPaint();
-    const canvas = await renderElementToCanvas(pdf, clone);
-    addCanvasPagesToPdf(pdf, canvas);
-    const mark = markImage();
-    for (let page = 1; page <= pdf.getNumberOfPages(); page += 1) {
-      pdf.setPage(page);
-      drawPageMark(pdf, mark, 24, pdf.internal.pageSize.getHeight() - 24 - MARK_HEIGHT);
-    }
-    pdf.save(`${filename}.pdf`);
-  } finally {
-    clone.remove();
-  }
-}
-
 export function GraphicPreview({
   project,
   projects,
@@ -609,7 +388,6 @@ export function ExerciseWorkspace({
   const [showGuide, setShowGuide] = useState(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [pdfError, setPdfError] = useState(false);
-  const pdfContentRef = useRef<HTMLDivElement>(null);
   const graphics = useMemo(() => projects.filter((item) => (item.projectType ?? "graphic") === "graphic"), [projects]);
   const details = { ...DEFAULT_EXERCISE_DETAILS, ...project.exerciseDetails };
   const source = graphics.find((item) => item.id === details.sourceGraphicProjectId);
@@ -627,12 +405,16 @@ export function ExerciseWorkspace({
     setShowGuide(false);
   };
 
-  const downloadPdf = async () => {
-    if (!pdfContentRef.current || isDownloadingPdf) return;
+  const downloadPdf = async (print = false) => {
+    if (isDownloadingPdf) return;
     setIsDownloadingPdf(true);
     setPdfError(false);
     try {
-      await downloadElementAsPdf(pdfContentRef.current, pdfFilename(project.name, "cwiczenie"));
+      await downloadExercisePdf(
+        { name: project.name, details, description: project.description ?? "", board: hasDiagram ? preview.document : undefined,
+          profile: useUIStore.getState().coachingProfile, t },
+        { filename: pdfFilename(project.name, "cwiczenie"), forPrint: useUIStore.getState().isPrintMode, print },
+      );
     } catch (error) {
       console.error("[Coaching PDF] Exercise export failed", error);
       setPdfError(true);
@@ -664,8 +446,6 @@ export function ExerciseWorkspace({
 
       <main className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
         <div
-          ref={pdfContentRef}
-          data-pdf-kind="exercise"
           className="mx-auto max-w-[1440px] print:max-w-none print:bg-white print:text-black"
         >
           <div
@@ -689,7 +469,8 @@ export function ExerciseWorkspace({
             </button>
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={() => void downloadPdf(true)}
+              disabled={isDownloadingPdf}
               className="h-10 rounded-md border border-border bg-surface px-4 text-sm font-semibold text-text hover:border-accent"
             >
               {t("coaching.exercise.print")}
@@ -863,7 +644,7 @@ export function SessionWorkspace({
     setShowGuide(false);
   };
 
-  const downloadPdf = async () => {
+  const downloadPdf = async (print = false) => {
     if (isDownloadingPdf) return;
     setIsDownloadingPdf(true);
     setPdfError(false);
@@ -871,7 +652,7 @@ export function SessionWorkspace({
     try {
       await downloadSessionPdf(
         { name: sessionName, details: detailsRef.current, profile: coachingProfile, projects, language, t },
-        pdfFilename(sessionName, "konspekt"),
+        { filename: pdfFilename(sessionName, "konspekt"), forPrint: useUIStore.getState().isPrintMode, print },
       );
     } catch (error) {
       console.error("[Coaching PDF] Session export failed", error);
@@ -949,7 +730,8 @@ export function SessionWorkspace({
               <button
                 type="button"
                
-                onClick={() => window.print()}
+                onClick={() => void downloadPdf(true)}
+                disabled={isDownloadingPdf}
                 className="h-10 rounded-md border border-border bg-surface px-4 text-sm font-semibold text-text hover:border-accent print:hidden"
               >
                 {t("coaching.session.print")}

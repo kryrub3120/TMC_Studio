@@ -2,7 +2,7 @@
  * What goes on the training card (the session PDF). Only filled fields make it
  * onto the card; the drawing is in sessionPdf.ts.
  */
-import type { BoardDocument, CoachingProfile, SessionExerciseItem, SessionPlanDetails } from '@tmc/core';
+import type { BoardDocument, CoachingProfile, ExerciseDetails, SessionExerciseItem, SessionPlanDetails } from '@tmc/core';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 
@@ -21,10 +21,23 @@ export interface Labelled {
 
 export interface SessionCardExercise {
   title: string;
+  /** Name without the number, for the block of the timeline. */
+  name: string;
+  /** Start time, empty when the plan has none. */
+  time: string;
   meta: string;
   minutes: number;
-  body: Labelled[];
+  /** What the exercise teaches, printed in colour under the title. */
+  focus: string;
+  body: string[];
+  /** Coaching points, one bullet each. */
+  points: string[];
   board?: BoardDocument;
+}
+
+export interface Fact {
+  label: string;
+  value: string;
 }
 
 export interface SessionCard {
@@ -32,10 +45,25 @@ export interface SessionCard {
   subtitle: string;
   club: string;
   logo?: string;
-  facts: { value: string; label: string }[];
+  facts: Fact[];
   lead: Labelled[];
   exercises: SessionCardExercise[];
-  sections: { title: string; lines: Labelled[] }[];
+  /** Squad and tasks of the staff: a name, then what goes with it. */
+  lists: { title: string; lines: Labelled[] }[];
+  /** Short notes printed side by side at the end. */
+  notes: { title: string; text: string }[];
+}
+
+/** One exercise on its own page. */
+export interface ExerciseCard {
+  title: string;
+  subtitle: string;
+  club: string;
+  logo?: string;
+  facts: Fact[];
+  left: { title: string; text: string }[];
+  right: { title: string; points: string[] }[];
+  board?: BoardDocument;
 }
 
 export interface SessionCardInput {
@@ -66,6 +94,21 @@ function longDate(value: string, language: string): string {
 
 const filled = (value: string | undefined) => (value ?? '').trim();
 
+/** One point per line, without the bullet the coach may have typed. */
+export const bulletLines = (value: string | undefined) => (value ?? '')
+  .split('\n')
+  .map((line) => line.replace(/^\s*(?:[•·*–-]\s+|•)/, '').trim())
+  .filter(Boolean);
+
+/** The automatic name ends with the date, which the card prints under it anyway. */
+function withoutDate(name: string, date: string): string {
+  const [year, month, day] = date.split('-');
+  if (!day) return name;
+  const written = `${day}.${month}.${year}`;
+  if (!name.endsWith(written)) return name;
+  return name.slice(0, -written.length).replace(/[\s,–-]+$/, '') || name;
+}
+
 function labelled(pairs: [string | undefined, string | undefined][]): Labelled[] {
   return pairs.flatMap(([label, text]) => (filled(text) ? [{ label, text: filled(text) }] : []));
 }
@@ -80,12 +123,14 @@ export function buildSessionCard({ name, details, profile, projects, language, t
     start && (end ? `${start}–${end}` : start),
   ].filter(Boolean).join(', ');
 
-  const coaches = details.staff.split(',').map((value) => value.trim()).filter(Boolean).length;
+  const card = (key: string) => t(`coaching.card.${key}`);
+  const staff = details.staff.split(',').map((value) => value.trim()).filter(Boolean).join(', ');
   const facts = [
-    { value: total ? `${total} min` : '', label: session('totalTime') },
-    { value: filled(details.playerCount), label: session('cardPlayers') },
-    { value: coaches ? String(coaches) : '', label: session('staff') },
-    { value: filled(details.microcycleDay), label: session('microcycleDay') },
+    { label: card('time'), value: total ? `${total} min` : '' },
+    { label: card('players'), value: filled(details.playerCount) },
+    { label: session('microcycleDay'), value: filled(details.microcycleDay) },
+    { label: session('venue'), value: filled(details.venue) },
+    { label: session('staff'), value: staff },
   ].filter((fact) => fact.value);
 
   let elapsed = 0;
@@ -96,23 +141,25 @@ export function buildSessionCard({ name, details, profile, projects, language, t
     const time = clockAfter(details.startTime, elapsed);
     elapsed += item.durationMinutes;
     const intervals = item.intervalSets
-      ? `${item.intervalSets} × ${item.intervalWorkMinutes ?? 0} min, ${t('coaching.exercise.restMinutes')} ${item.intervalRestMinutes ?? 0}`
+      ? `${item.intervalSets} × ${item.intervalWorkMinutes ?? 0} min, ${card('rest').toLowerCase()} ${item.intervalRestMinutes ?? 0} min`
       : '';
     return {
       title: `${index + 1}. ${item.name}`,
-      meta: [time, `${item.durationMinutes} min`, intervals].filter(Boolean).join(' · '),
+      name: item.name,
+      time,
+      meta: [`${item.durationMinutes} min`, intervals].filter(Boolean).join(', '),
       minutes: item.durationMinutes,
-      body: labelled([
-        [undefined, own?.objective],
-        [undefined, filled(own?.organization) || source?.description || item.previewDocument?.description || undefined],
-        [t('coaching.exercise.coachingPoints'), own?.coachingPoints],
-        [undefined, item.notes],
-      ]),
+      focus: filled(own?.objective) || filled(own?.category),
+      body: [
+        filled(own?.organization) || filled(source?.description ?? '') || filled(item.previewDocument?.description),
+        filled(item.notes),
+      ].filter(Boolean),
+      points: bulletLines(own?.coachingPoints),
       board: graphic?.document ?? source?.document ?? item.previewDocument,
     };
   });
 
-  const sections = [
+  const lists = [
     {
       title: session('squad'),
       lines: details.squadGroups.flatMap((group) => (filled(group.players)
@@ -132,21 +179,22 @@ export function buildSessionCard({ name, details, profile, projects, language, t
         return tasks ? [{ label: filled(assignment.staffName) || session('coach'), text: tasks }] : [];
       }),
     },
-    { title: session('equipmentNotes'), lines: labelled([[undefined, details.equipmentNotes]]) },
-    { title: session('organizationNotes'), lines: labelled([[undefined, details.organizationNotes]]) },
-    { title: session('lineupNotes'), lines: labelled([[undefined, details.lineupNotes]]) },
-  ].filter((section) => section.lines.length);
+  ].filter((list) => list.lines.length);
+
+  const notes = [
+    { title: session('equipmentNotes'), text: filled(details.equipmentNotes) },
+    { title: session('organizationNotes'), text: filled(details.organizationNotes) },
+    { title: session('lineupNotes'), text: filled(details.lineupNotes) },
+  ].filter((note) => note.text);
 
   return {
-    title: filled(name) || session('eyebrow'),
+    title: withoutDate(filled(name), details.date) || session('eyebrow'),
     subtitle,
     club: filled(profile?.clubName),
     logo: profile?.logoDataUrl,
     facts,
     lead: labelled([
       [session('objectives'), details.objectives],
-      [session('venue'), details.venue],
-      [session('staff'), details.staff],
       [session('microcycle'), details.microcycle],
       [session('mesocycle'), details.mesocycle],
       ['TD', details.totalDistance],
@@ -154,6 +202,48 @@ export function buildSessionCard({ name, details, profile, projects, language, t
       ['Sprint', details.sprintDistance],
     ]),
     exercises,
-    sections,
+    lists,
+    notes,
+  };
+}
+
+export interface ExerciseCardInput {
+  name: string;
+  details: ExerciseDetails;
+  description: string;
+  board?: BoardDocument;
+  profile?: CoachingProfile;
+  t: Translate;
+}
+
+export function buildExerciseCard({ name, details, description, board, profile, t }: ExerciseCardInput): ExerciseCard {
+  const exercise = (key: string) => t(`coaching.exercise.${key}`);
+  const card = (key: string) => t(`coaching.card.${key}`);
+  const sets = details.intervalSets ?? 0;
+  const focus = [filled(details.objective), filled(details.category)].find(Boolean) ?? '';
+  // A long objective is a paragraph, not a line under the name.
+  const short = focus.length <= 140 && !focus.includes('\n');
+  return {
+    title: filled(name) || exercise('workspaceTitle'),
+    subtitle: short ? focus : '',
+    club: filled(profile?.clubName),
+    logo: profile?.logoDataUrl,
+    facts: [
+      { label: card('time'), value: details.durationMinutes ? `${details.durationMinutes} min` : '' },
+      { label: exercise('sets'), value: sets ? `${sets} × ${details.intervalWorkMinutes ?? 0} min` : '' },
+      { label: card('rest'), value: sets ? `${details.intervalRestMinutes ?? 0} min` : '' },
+      { label: card('players'), value: filled(details.players) },
+    ].filter((fact) => fact.value),
+    left: [
+      { title: exercise('objective'), text: short ? '' : focus },
+      { title: exercise('description'), text: filled(description) },
+      { title: exercise('organization'), text: filled(details.organization) },
+      { title: exercise('equipment'), text: filled(details.equipment) },
+    ].filter((part) => part.text),
+    right: [
+      { title: exercise('coachingPoints'), points: bulletLines(details.coachingPoints) },
+      { title: exercise('progression'), points: bulletLines(details.progression) },
+    ].filter((part) => part.points.length),
+    board,
   };
 }
