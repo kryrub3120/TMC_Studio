@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslation } from '@tmc/ui';
 import { toDateValue } from './useSharedPlan';
+import { gridKeys } from './planKeys';
 
 const round = 'h-11 w-11 shrink-0 rounded-full bg-surface2 text-xl hover:text-accent';
 
@@ -24,7 +25,7 @@ export function PlanCalendar({ value, today, planned, onPick }: { value: string;
         <span className="flex-1 text-center text-sm font-bold capitalize">{month.toLocaleDateString(language, { month: 'long', year: 'numeric' })}</span>
         <button type="button" className={round} aria-label={t('boardRail.nextMonth')} onClick={() => shift(1)}>›</button>
       </div>
-      <div className="mt-1 grid grid-cols-7 gap-0.5 text-center">
+      <div className="mt-1 grid grid-cols-7 gap-0.5 text-center" onKeyDown={event => gridKeys(event, 7)}>
         {days.slice(0, 7).map(day => <span key={day.getDay()} className="text-xs text-muted">{day.toLocaleDateString(language, { weekday: 'short' })}</span>)}
         {days.map(day => {
           const key = toDateValue(day);

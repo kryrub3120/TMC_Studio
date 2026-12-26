@@ -186,6 +186,11 @@ interface UIState {
 
   // The one strip that takes the bottom bar's place (not persisted)
   bottomStrip: BottomStrip | null;
+  /** The whole plan is shown in place of the pitch. Not persisted. */
+  planFull: boolean;
+  setPlanFull: (full: boolean) => void;
+  /** What the command palette or the phone menu asked of the plan bar; 'board' adds the open board. */
+  planAsk: 'date' | 'add' | 'more' | 'board' | null;
   squadStripTeam: Team;
 
   // Club identity and reusable staff, available to every signed-in coach.
@@ -400,6 +405,13 @@ if (typeof window !== 'undefined') {
 }
 
 /** Create the UI store with persistence for theme */
+/** A reload returns to the whole plan if that was on the screen. */
+const keptPlanFull = () => typeof sessionStorage !== 'undefined' && sessionStorage.getItem('tmc-plan-full') === '1';
+const keepPlanFull = (full: boolean) => {
+  if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('tmc-plan-full', full ? '1' : '0');
+  return full;
+};
+
 export const useUIStore = create<UIState>()(
   persist(
     (set, get) => ({
@@ -454,6 +466,9 @@ export const useUIStore = create<UIState>()(
       clubWelcomeSeen: false,
       shortcutOverrides: {},
       bottomStrip: null,
+      planFull: keptPlanFull(),
+      setPlanFull: (planFull) => set({ planFull: keepPlanFull(planFull) }),
+      planAsk: null,
       squadStripTeam: 'home',
       coachingProfile: DEFAULT_COACHING_PROFILE,
       breakpoint: typeof window !== 'undefined' ? getBreakpoint(window.innerWidth) : 'xl',
@@ -749,7 +764,8 @@ export const useUIStore = create<UIState>()(
       },
       
       // Squad Bench visibility actions
-      setBottomStrip: (bottomStrip) => set({ bottomStrip }),
+      // The whole plan belongs to the plan bar and leaves with it.
+      setBottomStrip: (bottomStrip) => set(bottomStrip === 'session' ? { bottomStrip } : { bottomStrip, planFull: keepPlanFull(false) }),
       setSquadStripTeam: (squadStripTeam) => set({ squadStripTeam }),
       setCoachingProfile: (profile) => {
         set({ coachingProfile: profile });

@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - „Kolor” w kole otwiera wygląd napisu (kolor, tło, wielkość), więc zmianę od razu widać.
 - Pasek formatowania nie zasłania już koła.
 
+### Konspekt: cały konspekt, panele, telefon i skróty (2026-12-26)
+- „Dodaj ćwiczenie” i „Więcej” to panel na całą wysokość obok boiska; ćwiczenia można szukać po nazwie, celu i numerze oraz zawęzić kategorią i folderem.
+- „Cały konspekt” (`Shift+F`) pokazuje listę w miejscu boiska i zastępuje osobną stronę. Na telefonie konspekt jest na cały ekran, na iPadzie w pionie panel jest pod boiskiem.
+- Wybór zajętego dnia pyta „Otwórz tamten / Zostaw”, po przeniesieniu konspektu jest „Cofnij”.
+- Nazwa konspektu nie zawiera już daty, także z własnego szablonu; data pokazuje się obok i w nazwie pliku.
+- Telefon: w menu ☰ pozycja „Dodaj do konspektu” dodaje otwartą tablicę.
+- Skróty konspektu na liście skrótów, w palecie `⌘K` i w dymkach; na ćwiczeniu strzałki, `Option`+strzałki, `−`/`+`, `Delete`.
+
 ### Telefon w pionie: górny pasek i menu (2026-12-26)
 - Na telefonie u góry jest jeden rząd: menu, nazwa ze stanem zapisu, „Zapisz” i „Udostępnij”. Reszta (Biblioteka, Nowa animacja, Konspekt, Drukuj, Skład, Formacje, Focus, Pomoc, Konto) jest w menu.
 - Wstecz, Esc i X zamykają menu oraz otwarty rząd narzędzi.
