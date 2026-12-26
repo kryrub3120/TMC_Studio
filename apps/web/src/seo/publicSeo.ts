@@ -28,15 +28,15 @@ const LEGAL_META: Partial<
 > = {
   "/privacy": {
     title: "legal.privacy.title",
-    description: "legal.privacy.intro.body",
+    description: "legal.privacy.intro",
   },
   "/terms": {
     title: "legal.terms.title",
-    description: "legal.terms.description.body",
+    description: "legal.terms.intro",
   },
   "/cookies": {
     title: "legal.cookies.title",
-    description: "legal.cookies.what.body",
+    description: "legal.cookies.intro",
   },
   "/refunds": {
     title: "legal.refunds.title",

@@ -1,26 +1,16 @@
 # Stan projektu — dla koordynatora
 
-_Stan na 2026-12-23 13:00 (UTC+0). TMC Studio 0.23.0 (nowy edytor w całości). Aktualizuj przy każdym kamieniu._
+_Stan na 2026-12-25 21:00 (UTC+0). `main` = 314bed3 (#371), TMC Studio 0.23.0 + poprawki po testach (Unreleased). Aktualizuj przy każdym kamieniu._
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
 
-## Koordynacja i edytor (23.12)
+## Koordynacja i edytor (25.12)
 
-Od 23.12 koordynację prowadzi Claude (decyzja Krystiana). Zastępuje to opisany w #337 podział z Codexem.
-Widok A i Focus na komputerze są na `main` (#336, wersja 0.22.0). Krystian testuje je sam i wrzuca uwagi
-na czat projektu; agenci nie przechodzą za niego tej listy. Po tej rundzie do dopracowania: bezpośrednia
-edycja zawodników, własne formacje, panel właściwości i obsługa osi animacji.
+Od 23.12 koordynację prowadzi Claude (decyzja Krystiana). Nowy edytor wyszedł jako 0.23.0; uwagi z testów
+poprawiły #367–#371. Aktualny stan, otwarte PR-y i tematy na później: `docs/HANDOFF.md` §2–4.
 
 Decyzja Krystiana (23.12): PDF z paneli „Ćwiczenie” i „Konspekt” zostaje bez wymogu Pro, a konto Free ma
 najwyżej 3 konspekty z paska, jak w bibliotece. Główną wartością Pro mają być animacje.
-
-### Otwarte PR-y (23.12)
-
-Aktualna tabela jest w `docs/HANDOFF.md` §2. Poza nią:
-
-- Dependabot: #309, #311, #312 oraz #313 (Vite 8), #115 (`pnpm/action-setup` 6) i #117 (`@types/node` 26).
-  Duże skoki wersji czekają na po starcie (C9).
-- #121–124: szkice identyfikacji, nie scalać.
 
 ## 1. Produkty i gdzie działają
 
@@ -52,9 +42,11 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
   ID cen w `netlify/functions/_contentStripeConfig.ts` (test i live). Stripe Tax PL aktywny, ceny brutto.
   Portal klienta: anulowanie z końcem okresu. Webhook: `tmcstudio.app/.netlify/functions/stripe-webhook`.
   Pierwszy zakup = 7 dni próby.
-- **Poczta:** domena `tacticsmadeclear.store` w cyber_Folks (MX s23.cyber-folks.pl, DirectAdmin).
-  `support@` = prawdziwa skrzynka (bez przekierowania); aliasy → Gmail Krystiana: `social@`, `privacy@`,
-  `rondopedia@`, `throwinpedia@`. `legal@` **nie istnieje**. Maile automatyczne: Postmark z tej domeny.
+- **Poczta:** od 23.12 cyber_Folks, serwer `s177.cyber-folks.pl` (cyber_GO; wcześniej s23). Skrzynki:
+  `support@tacticsmadeclear.store` oraz `biuro@` i `support@potencjaldosportu.pl`; `social@`, `privacy@`, `rondopedia@`,
+  `throwinpedia@` i `legal@` to przekierowania do właściciela. Odbiór i wysyłka sprawdzone 23.12 (jedna wiadomość
+  z `support@` trafiła w Gmailu do spamu mimo SPF/DKIM/DMARC). Do sprawdzenia: mail o wygaśnięciu certyfikatu
+  Commercial SSL dla tacticsmadeclear.store. Maile automatyczne: Postmark z tej domeny.
 - **DNS:** Netlify (wszystkie 4 domeny). Rekordy TXT `google-site-verification` — nie usuwać.
 - **Search Console:** 4 domeny zweryfikowane, sitemapy przesłane 19.12.
 - **Analityka:** strony i sklep → Umami Cloud (plan Hobby, 1 witryna dla 3 domen, rozróżnienie po hostname,
@@ -73,9 +65,9 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 - Identyfikacja „Zryw + Razem” na stronach i w sklepie. Edytor od 0.22.0 ma na komputerze układ widoku A.
 - Ścieżka strona → TMC Studio („Otwórz w TMC Studio”, import, limit gościa, logowanie linkiem, Premium).
 - Konto testowe (Free) `social@tacticsmadeclear.store` istnieje (hasło nie w repo).
-- Ostatni [Production smoke](https://github.com/kryrub3120/TMC_Studio/actions/runs/51064796841): 22.12 13:05,
-  na 2e0cc5a, zielone 4/4 (smoke, strony treści, Premium guard, Lighthouse). Późniejsze scalenia (#322–#336)
-  przeszły CI na `main`, ale nie mają jeszcze przebiegu kontroli produkcji.
+- Ostatni [Production smoke](https://github.com/kryrub3120/TMC_Studio/actions/workflows/production-smoke.yml):
+  25.12, na 314bed3, zielony.
+- Nowy panel TMC Admin w całości na `main` (#352, #355–#358, #360, #361); wysyłka newslettera wyłączona.
 - iPad: kolejka w #250 i #234. Testy na fizycznym urządzeniu według [checklisty](IPAD_MORNING.md) nadal czekają.
 
 ## 4. Nie zrobione (blokuje start sprzedaży)

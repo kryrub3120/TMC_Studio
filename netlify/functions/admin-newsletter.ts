@@ -17,9 +17,9 @@ const BATCH = 200;
 const INACTIVE = 406;
 
 const FOOTER = {
-  pl: ['Tactics Made Clear. Dostajesz tę wiadomość, bo zapisany jest na nią Twój adres.', 'Wypisz się'],
-  en: ['Tactics Made Clear. You receive this because your address is subscribed.', 'Unsubscribe'],
-  es: ['Tactics Made Clear. Recibes este correo porque tu dirección está suscrita.', 'Darse de baja'],
+  pl: ['Tactics Made Clear, SPORTPREDICTOR sp. z o.o., ul. Marii Curie-Skłodowskiej 12, 50-381 Wrocław. Dostajesz tę wiadomość, bo zapisany jest na nią Twój adres.', 'Wypisz się'],
+  en: ['Tactics Made Clear, SPORTPREDICTOR sp. z o.o., ul. Marii Curie-Skłodowskiej 12, 50-381 Wrocław, Poland. You receive this because your address is subscribed.', 'Unsubscribe'],
+  es: ['Tactics Made Clear, SPORTPREDICTOR sp. z o.o., ul. Marii Curie-Skłodowskiej 12, 50-381 Wrocław, Polonia. Recibes este correo porque tu dirección está suscrita.', 'Darse de baja'],
 };
 type Locale = keyof typeof FOOTER;
 

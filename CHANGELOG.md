@@ -7,10 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### TMC Studio: strona animacji (czeka na teksty od prawnika)
+### TMC Studio: strona animacji i wyłączanie zgłoszonego linku
 - **Link w poście** prowadzi do strony `/a/…` z odtwarzaniem i „Otwórz i zmień”. Można go skopiować i wyłączyć, a w poście pominąć.
 - **Na stronę** trafia tylko to, co widać w animacji; nazwiska tylko na życzenie. Ćwiczenia z biblioteki nie mają publicznego linku.
 - Baza: migracja `20261223230000_add_shared_animations` (nowa tabela i funkcje).
+- **TMC Admin, Użytkownicy:** właściciel i obsługa mogą wyłączyć zgłoszony link, z powodem zapisanym w dzienniku zmian.
+
+### Film i obraz w kształcie boiska
+- Film, GIF, obraz i post biorą kształt z widocznego boiska (16:9, 1:1 albo 9:16), nie z okna. Przełącznik „Kształt filmu” zniknął.
+- Podgląd w „Co zapisać?” i „Udostępnij” ma dokładnie proporcje pliku.
+- Podpis i znak stoją w pasie pod boiskiem. W pionie 2,5D pochyla się słabiej, żeby boisko wypełniło wysokość.
+- GIF ma krótszy bok 540 px (było 432) i paletę z kilku momentów animacji.
+
+### Poprawki po testach na komputerze (2026-12-25)
+- `V` włącza i wyłącza Wzrok tak samo jak przycisk; „Ręce” i „Wzrok” pokazują skrót w dymku.
+- Skróty z Option na Macu działają; `Option+→` pogrubia strzałkę; `Shift+[` i `]` obraca sprzęt o 90°; poprawione nazwy i Spacja w `Cmd+K`; `I` nic nie przełącza w Focusie.
+- Nowe napisy i chmurki nie stają jeden na drugim.
+- Komunikaty „Zapisz PDF” widać nad pokazem; na karcie treningu i miniaturach nazwiska stoją obok pionków.
+- `Ctrl/Cmd+P` w pokazie zapisuje PDF, a druk z menu przeglądarki pomija przyciski. Automatyczna nazwa konspektu idzie za datą; „↔” nie ginie w PDF.
+- Esc zamyka menu górnego paska, pasek formatowania tekstu idzie za boiskiem, górny pasek Focusa i plakietka w cenniku nie nachodzą.
+
+### Teksty prawne i zgody (2026-12-25, przed przeglądem prawnika)
+- **Nowy regulamin, polityka prywatności, cookies i zwroty** (PL wiążąca, EN, ES), te same dla TMC Studio, sklepu i bibliotek. Bez paska „projekt do weryfikacji”.
+- **Płatność:** nowa treść zgody (żądanie rozpoczęcia świadczenia, zapłata proporcjonalna po odstąpieniu) i dopisek o obowiązku zapłaty przy przycisku.
+- **Mail z potwierdzeniem umowy** po każdym zakupie (także Pro i Team), z regulaminem w załączniku.
+- **Zapis na e-booka:** zgoda wskazuje spółkę i możliwość wycofania (`…-v2`); stopka newslettera ma adres spółki.
+
+### TMC Admin (wewnętrzny): nowy panel
+- Logowanie przez Google lub hasło, opcjonalny kod z telefonu i dziennik zmian (#352).
+- Nowe menu, Pulpit i Użytkownicy (#355), Płatności i Usługi (#356), Zespół z rolami i zaproszeniami (#357), ręczne Pro i Kluby (#358), zakładanie klubów i zaproszenia (#361).
+- Newsletter (#360). Wysyłka jest wyłączona, dopóki nie ma strumienia Broadcast w Postmarku i zmiennej `POSTMARK_BROADCAST_STREAM`.
+
+### Bezpieczeństwo
+- Kolumny profilu ustawiane przez serwer może zmieniać tylko serwer (#354).
 
 ### TMC Studio: PDF sesji i mój strój (po testach 0.23.0)
 - **PDF konspektu to „Karta treningu”** (A4 pionowo): nagłówek z datą, godzinami i herbem klubu, pasek czasu, liczby, cele, ćwiczenia z rysunkiem i godziną rozpoczęcia, kadra, sztab, sprzęt i notatki. Tekst można zaznaczyć i ostro wydrukować, puste pola nie trafiają na kartę.

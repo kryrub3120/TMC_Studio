@@ -17,6 +17,7 @@ jest źródłem treści i zmiennych.
 | 5 | Potwierdzenie listy e-booka | `subscribe` | `confirm-subscription-{pl,en,es}` | `5-confirm-subscription.{pl,en,es}.{html,txt}` |
 | 6 | Konto usunięte | funkcja `delete-account` | `account-deleted-{pl,en,es}` | `6-account-deleted.{pl,en,es}.{html,txt}` |
 | 7 | Anulowanie subskrypcji (dostęp do końca okresu) | `customer.subscription.updated`, gdy `cancel_at_period_end` zmienia się na `true` | `cancellation-scheduled-{pl,en,es}` | `7-cancellation-scheduled.{pl,en,es}.{html,txt}` |
+| 8 | Potwierdzenie umowy (art. 21 ustawy o prawach konsumenta), regulamin w załączniku | `checkout.session.completed`, każdy płatny plan | `purchase-confirmation-{pl,en,es}` | `8-purchase-confirmation.{pl,en,es}.{html,txt}` |
 
 Szablon 1 (link do logowania) obsługuje Supabase Auth (`supabase/templates/`).
 Szkice sekwencji marketingowych (start z kontem, e-book, nowości, powrót, próba) są w
@@ -127,7 +128,7 @@ jednorazowa.
 - Strumień: `transactional` (Postmark Message Stream ID).
 - `From`: `support@tacticsmadeclear.store`, nazwa nadawcy = `{{site_name}}`.
 - `Reply-To`: `support@tacticsmadeclear.store` (szablon 2 zaprasza do odpowiedzi).
-- `Tag`: `welcome`, `trial-ending`, `payment-failed`, `account-deleted`, `cancellation-scheduled`.
+- `Tag`: `welcome`, `trial-ending`, `payment-failed`, `account-deleted`, `cancellation-scheduled`, `purchase-confirmation`.
 - `Metadata`: `user_id`, `subscription_id` (maskowane w logach), `locale`.
 - Open/link tracking **wyłączony** dla tego serwera (spójnie z `docs/EMAIL_DELIVERY_AND_TEMPLATES.md`).
 

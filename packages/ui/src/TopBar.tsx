@@ -365,12 +365,23 @@ const ToolMenuButton: React.FC<{
 /** One shape for the actions on the right of the bar. */
 const action = 'flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors duration-fast active:scale-95 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11';
 
-const MenuBackdrop: React.FC<{ onClose: () => void; interactive?: boolean }> = ({ onClose, interactive = true }) => (
-  <div
-    className={`fixed inset-0 z-40 ${interactive ? '' : 'pointer-events-none'}`}
-    onClick={interactive ? onClose : undefined}
-  />
-);
+const MenuBackdrop: React.FC<{ onClose: () => void; interactive?: boolean }> = ({ onClose, interactive = true }) => {
+  const close = React.useRef(onClose);
+  close.current = onClose;
+  React.useEffect(() => {
+    if (!interactive) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close.current(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [interactive]);
+  return (
+    <div
+      data-menu-backdrop={interactive ? '' : undefined}
+      className={`fixed inset-0 z-40 ${interactive ? '' : 'pointer-events-none'}`}
+      onClick={interactive ? onClose : undefined}
+    />
+  );
+};
 
 const ToolMenuPanel: React.FC<{ widthClass?: string; dataTour?: string; children: React.ReactNode }> = ({ widthClass = 'w-[320px]', dataTour, children }) => (
   <div data-tour={dataTour} className={`absolute right-0 top-full z-50 mt-2 rounded-lg border border-border bg-surface p-2 shadow-lg ${widthClass} max-sm:fixed max-sm:inset-x-2 max-sm:top-[93px] max-sm:w-auto max-h-[calc(100dvh-4rem)] max-sm:max-h-[calc(100dvh-7rem)] overflow-y-auto`}>

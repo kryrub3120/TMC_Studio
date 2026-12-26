@@ -95,6 +95,32 @@ BEGIN
 END;
 $$;
 
+-- A reported link can be switched off from TMC Admin, not only by its author.
+CREATE FUNCTION public.admin_revoke_shared_animation(p_id TEXT, p_reason TEXT)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF auth.uid() IS NULL OR NOT public.admin_can(ARRAY['support']) THEN
+    RAISE EXCEPTION 'admin_access_denied' USING ERRCODE = '42501';
+  END IF;
+  IF btrim(coalesce(p_reason, '')) = '' THEN
+    RAISE EXCEPTION 'reason_required' USING ERRCODE = '22023';
+  END IF;
+  UPDATE public.shared_animations
+  SET revoked_at = now(), payload = '{}'::jsonb, preview = NULL, title = ''
+  WHERE id = p_id AND revoked_at IS NULL;
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+  INSERT INTO public.admin_audit_log (actor_id, action, target, reason)
+  VALUES (auth.uid(), 'shared_link_removed', p_id, left(btrim(p_reason), 1000));
+  RETURN true;
+END;
+$$;
+
 CREATE FUNCTION public.get_shared_animation(p_id TEXT)
 RETURNS JSONB
 LANGUAGE sql
@@ -119,9 +145,11 @@ $$;
 
 REVOKE ALL ON FUNCTION public.share_animation(TEXT, UUID, TEXT, TEXT, JSONB, TEXT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.revoke_shared_animation(TEXT) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.admin_revoke_shared_animation(TEXT, TEXT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.get_shared_animation(TEXT) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.get_shared_preview(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.share_animation(TEXT, UUID, TEXT, TEXT, JSONB, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.revoke_shared_animation(TEXT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_revoke_shared_animation(TEXT, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_shared_animation(TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_shared_preview(TEXT) TO anon, authenticated;

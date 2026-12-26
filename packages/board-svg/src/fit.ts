@@ -2,7 +2,12 @@ import type { BoardElement, PlayerOrientationSettings } from '@tmc/core';
 import { finite } from './svg.js';
 
 /** World coordinates, including the space occupied by player arms and vision. */
-export function fittedViewBox(elements: BoardElement[], orientation?: PlayerOrientationSettings) {
+export function fittedViewBox(
+  elements: BoardElement[],
+  orientation?: PlayerOrientationSettings,
+  /** Other things that must stay in view, as centres with half sizes. */
+  boxes: readonly { x: number; y: number; rx: number; ry: number }[] = [],
+) {
   let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
   function include(x: number, y: number, radius = 0) {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
@@ -45,6 +50,10 @@ export function fittedViewBox(elements: BoardElement[], orientation?: PlayerOrie
           break;
       }
     }
+  }
+  for (const { x, y, rx, ry } of boxes) {
+    include(x - rx, y - ry);
+    include(x + rx, y + ry);
   }
   if (!Number.isFinite(left)) return undefined;
   const margin = 32;

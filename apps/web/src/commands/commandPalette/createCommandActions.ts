@@ -113,7 +113,7 @@ export function createCommandActions(deps: CreateCommandActionsDeps): CommandAct
       { id: 'add-step', label: label('add-step', 'Add Step'), shortcut: 'N', category: 'steps', onExecute: () => { deps.addStepWithGating(); deps.showToast(toast('stepAdded', 'New step added')); } },
       { id: 'prev-step', label: label('prev-step', 'Previous Step'), shortcut: '←', category: 'steps', onExecute: deps.prevStep, disabled: deps.currentStepIndex === 0 },
       { id: 'next-step', label: label('next-step', 'Next Step'), shortcut: '→', category: 'steps', onExecute: deps.nextStep, disabled: deps.currentStepIndex >= deps.stepsCount - 1 },
-      { id: 'play-pause', label: deps.isPlaying ? label('pause', 'Pause') : label('play', 'Play'), shortcut: 'Space', category: 'steps', onExecute: () => { deps.isPlaying ? deps.pause() : deps.play(); } },
+      { id: 'play-pause', label: deps.isPlaying ? label('pause', 'Pause') : label('play', 'Play'), category: 'steps', onExecute: () => { deps.isPlaying ? deps.pause() : deps.play(); } },
       { id: 'toggle-loop', label: label('toggle-loop', 'Toggle Loop'), shortcut: 'L', category: 'steps', onExecute: () => { deps.toggleLoop(); deps.showToast(deps.isLooping ? toast('loopOff', 'Loop disabled') : toast('loopOn', 'Loop enabled')); } },
     ] as CommandAction[] : []),
 

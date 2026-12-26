@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(12);
+SELECT plan(17);
 INSERT INTO auth.users (id,email,aud,role) VALUES
  ('5a000000-0000-0000-0000-000000000001','free@share.test','authenticated','authenticated'),
  ('5a000000-0000-0000-0000-000000000002','other@share.test','authenticated','authenticated');
@@ -30,5 +30,21 @@ SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claims = '{"role":"authenticated","sub":"5a000000-0000-0000-0000-000000000001"}';
 SELECT is(public.revoke_shared_animation((SELECT id FROM made)), true, 'owner switches it off');
 SELECT is(public.get_shared_animation((SELECT id FROM made)), null, 'gone at once');
+
+-- Switching off somebody else's link from TMC Admin.
+RESET ROLE;
+INSERT INTO auth.users (id,email,aud,role,email_confirmed_at) VALUES
+ ('5a000000-0000-0000-0000-000000000003','owner@share.test','authenticated','authenticated',now());
+INSERT INTO public.admin_owners (user_id) VALUES ('5a000000-0000-0000-0000-000000000003');
+CREATE TEMP TABLE reported AS SELECT id FROM public.shared_animations WHERE source_key = 'b1';
+GRANT SELECT ON reported TO anon, authenticated;
+SET LOCAL ROLE authenticated;
+SELECT throws_ok($$SELECT public.admin_revoke_shared_animation((SELECT id FROM reported), 'x')$$, '42501', 'admin_access_denied', 'an ordinary account cannot');
+SET LOCAL request.jwt.claims = '{"role":"authenticated","sub":"5a000000-0000-0000-0000-000000000003"}';
+SELECT throws_ok($$SELECT public.admin_revoke_shared_animation((SELECT id FROM reported), ' ')$$, '22023', 'reason_required', 'a reason is needed');
+SELECT is(public.admin_revoke_shared_animation((SELECT id FROM reported), 'report'), true, 'the admin switches it off');
+SELECT is(public.get_shared_animation((SELECT id FROM reported)), null, 'gone for everyone');
+RESET ROLE;
+SELECT is((SELECT count(*)::int FROM public.admin_audit_log WHERE action = 'shared_link_removed'), 1, 'it is in the change log');
 SELECT * FROM finish();
 ROLLBACK;

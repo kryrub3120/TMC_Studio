@@ -31,7 +31,7 @@ export const handler: Handler = async event => {
     const token = randomBytes(32).toString('base64url');
     const consent_at = new Date().toISOString();
     const row = { email, locale, list, consent_at, source_site: 'tacticsmadeclear.store',
-      consent_version: list === defaultList ? 'ebook-50-2026-12-v1' : list + '-2026-12-v1', confirm_token_hash: hash(token), confirmed_at: null, unsubscribed_at: null };
+      consent_version: list === defaultList ? 'ebook-50-2026-12-v2' : list + '-2026-12-v2', confirm_token_hash: hash(token), confirmed_at: null, unsubscribed_at: null };
     // A repeat request must never reset a confirmed subscription.
     const { error } = await subscribers().insert(row);
     if (error) {

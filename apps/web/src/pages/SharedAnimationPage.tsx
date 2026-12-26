@@ -130,7 +130,7 @@ export default function SharedAnimationPage() {
       <header>
         <a href="/" aria-label={t('sharedPage.toStudio')}><img src="/brand/mark-on-dark.svg" alt="" width="36" height="36" /></a>
         <h1>{loaded.state === 'ok' ? loaded.shared.title : ''}</h1>
-        <a data-testid="shared-report" href={`mailto:support@tacticsmadeclear.store?subject=${encodeURIComponent(`${t('sharedPage.report')}: /a/${id}`)}`}>{t('sharedPage.report')}</a>
+        <a data-testid="shared-report" href={`mailto:legal@tacticsmadeclear.store?subject=${encodeURIComponent(`${t('sharedPage.report')}: /a/${id}`)}`}>{t('sharedPage.report')}</a>
         <button type="button" className="tmc-show-main" data-testid="shared-open" disabled={loaded.state !== 'ok'}
           onClick={() => window.location.assign(`/import/shared/${id}?lang=${language}`)}>
           {t('sharedPage.open')}

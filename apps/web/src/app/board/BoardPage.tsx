@@ -40,6 +40,7 @@ import { BoardTopBarSection } from './BoardTopBarSection';
 import { BoardCanvasSection } from './BoardCanvasSection';
 import { BoardEditOverlays } from './BoardEditOverlays';
 import { TextAlignToolbar } from './TextAlignToolbar';
+import { useNodeAnchor } from './useNodeAnchor';
 import { FocusModeExitBar } from './BoardOverlays';
 import { useBoardPageState, type BoardPageProps } from '../routes/useBoardPageState';
 import { useBoardPageHandlers } from './useBoardPageHandlers';
@@ -284,26 +285,8 @@ export function BoardPage(props: BoardPageProps) {
   })();
 
   // Screen (page) position for the toolbar, read straight from Konva's own
-  // rendered transform via getClientRect — deliberately NOT reusing the
-  // CSS calc()-based getStyleForPosition/getTextStyle formula, which only
-  // accounts for the raw user zoom and not the separate `fitZoom`/pan that
-  // BoardCanvasSection computes internally for "fit to view". That mismatch
-  // is what sent the toolbar flying off to an unrelated part of the board.
-  // getClientRect({relativeTo: stage}) already reflects the real, current
-  // zoom+pan Konva is applying, so this stays correct at any viewport state.
-  const alignToolbarScreenPos = (() => {
-    if (!selectedTextForAlignToolbar) return null;
-    const stage = state.stageRef.current;
-    if (!stage) return null;
-    const node = stage.findOne('#' + selectedTextForAlignToolbar.id);
-    if (!node) return null;
-    const stageBox = stage.container().getBoundingClientRect();
-    const nodeBox = node.getClientRect({ relativeTo: stage });
-    return {
-      left: stageBox.left + nodeBox.x + nodeBox.width / 2,
-      top: stageBox.top + nodeBox.y,
-    };
-  })();
+  // rendered transform, which includes the fit zoom and pan of the canvas.
+  const alignToolbarScreenPos = useNodeAnchor(state.stageRef, selectedTextForAlignToolbar?.id);
 
   const rail = !props.embedded && (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !tutorialVisible && !state.showTutorial;
   // From a tablet up the editor shows the bar of Focus. A phone and the tour keep the old one.

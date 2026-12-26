@@ -6,6 +6,7 @@ import {
 } from '@tmc/core';
 import { renderArrow, renderBall, renderPlayer } from './elements.js';
 import { fittedViewBox } from './fit.js';
+import { playerNames } from './names.js';
 import { escapeXml, finite, paint } from './svg.js';
 
 /** Brand colour of the attacking side per content library. */
@@ -139,13 +140,14 @@ export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = 
       return activeAction !== undefined && element.type === 'arrow' && element.number !== activeAction
         ? `<g opacity=".25">${markup}</g>` : index === firstPlayer ? visions + markup : markup;
     }).join('');
-  const fit = options.fitToElements && fittedViewBox(visible, board.playerOrientationSettings);
+  const names = options.teamColors === 'document' ? playerNames(visible) : { markup: '', boxes: [] };
+  const fit = options.fitToElements && fittedViewBox(visible, board.playerOrientationSettings, names.boxes);
   // Keep the percentage-based pitch stripes relative to the original board.
   const background = fit
     ? `<svg width="${width + 2 * padding}" height="${height + 2 * padding}">${pitch(board, economy)}</svg>`
     : pitch(board, economy);
   const viewBox = fit || `0 0 ${width + 2 * padding} ${height + 2 * padding}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" font-family="sans-serif"${title ? ' role="img"' : ' aria-hidden="true"'}>${title}${background}${content}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" font-family="sans-serif"${title ? ' role="img"' : ' aria-hidden="true"'}>${title}${background}${content}${names.markup}</svg>`;
 }
 
 /** The page diagram centered on a 1200×630 canvas for social previews. Also rasterized in TMC Admin. */

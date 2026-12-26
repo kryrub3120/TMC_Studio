@@ -160,7 +160,7 @@ describe('content checkout', () => {
     expect(pl.custom_text.terms_of_service_acceptance.message).toContain('https://tacticsmadeclear.store/pl/prawne/regulamin/');
     expect(pl.custom_text.terms_of_service_acceptance.message).not.toContain('tmcstudio.app');
     expect(es.custom_text.terms_of_service_acceptance.message).toContain('https://tacticsmadeclear.store/es/legal/terms/');
-    expect(pl.metadata.terms_consent_version).toBe('2026-12-11');
+    expect(pl.metadata.terms_consent_version).toBe('2026-12-25');
   });
 
   it('refuses an origin that is not ours', async () => {

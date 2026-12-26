@@ -38,6 +38,7 @@ import {
   createZone,
   currentZoneDefaults,
   createText,
+  freeTextPlace,
   createEquipment,
   createDrawing,
   moveElement,
@@ -450,10 +451,10 @@ export const createElementsSlice: StateCreator<
   },
   
   addTextAtCursor: () => {
-    const { cursorPosition, document } = get();
+    const { cursorPosition, document, elements } = get();
     const position = cursorPosition ?? getBoardCenter(document);
     const text = createText(snapToGrid(position, getGridSize()), 'Text', useUIStore.getState().textDefaults);
-    get().addElement(text);
+    get().addElement({ ...text, position: freeTextPlace(text, elements, boardSize(document)) });
   },
   
   addEquipmentAtCursor: (equipmentType, variant = 'standard') => {
@@ -558,7 +559,8 @@ export const createElementsSlice: StateCreator<
   },
 
   addBubble: (kind, content, place, playerId) => {
-    get().addElement(createBubble(kind, content, place, boardSize(get().document), playerId));
+    const { document, elements } = get();
+    get().addElement(createBubble(kind, content, place, boardSize(document), playerId, elements));
   },
 
   updateBubble: (id, content) => {

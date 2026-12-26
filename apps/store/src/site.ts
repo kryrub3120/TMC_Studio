@@ -1,3 +1,4 @@
+import { LEGAL_VERSION } from '@tmc/ui/legal-details';
 import { pathForLanguage, siteLoginCopy } from '@tmc/site-kit';
 import { storeFaq } from './faq-copy';
 import type { SiteConfig, SiteCopy, SiteLanguage } from '@tmc/site-kit';
@@ -329,7 +330,7 @@ export const pricingCopy = {
     libraryBodies: ['Dla trenerów, którzy prowadzą ronda co tydzień.', 'Dla trenerów, którzy grają o każdy stały fragment.', 'Dla trenerów pracujących nad obroną zespołową i indywidualną.'],
     libraryFeatures: [['Wszystko z planu Darmowy', 'Kolekcje Premium rond z wideo z treningu', 'Plan rond na cały sezon i progresje wiekowe'], ['Wszystko z planu Darmowy', 'Schematy Premium z wideo meczowym', 'Plan autów na sezon dla Twojej drużyny'], ['Wszystko z planu Darmowy', 'Ćwiczenia i kolekcje Premium z obrony', 'Plany treningowe bez limitu']],
     badge: 'Najlepsza wartość', passBody: 'Wszystkie trzy biblioteki i TMC Studio Pro w jednym.', studioFeature: 'TMC Studio Pro: bez limitu projektów, zapis animacji w 2,5D i eksport PDF',
-    notes: ['Faktura VAT automatycznie', 'Przypomnienie e-mailem przed końcem próby', 'Anulujesz jednym kliknięciem'],
+    notes: ['Faktura elektroniczna', 'Przypomnienie e-mailem przed końcem próby', 'Anulujesz jednym kliknięciem'],
     comparison: 'Porównanie planów', features: 'Co dostajesz', withAccount: 'z kontem', oneLibrary: 'jedna biblioteka', allLibraries: 'wszystkie trzy biblioteki',
     season: 'Plan na sezon i kolejność ćwiczeń', trial: 'Okres próbny', days: '7 dni', yes: 'Tak', no: 'Brak',
     club: 'Klub albo akademia?', clubBody: 'Konta dla całego sztabu, wspólne biblioteki i faktura na klub: TMC Studio Team.', write: 'Napisz do nas',
@@ -339,7 +340,7 @@ export const pricingCopy = {
       ['Czy jedno konto działa na Rondopedii, Throwinpedii, Defensopedii i w TMC Studio?', 'Tak, wszystkie narzędzia korzystają z jednego konta TMC.'],
       ['Mam już TMC Studio Pro. Co z Passem?', 'Pass obejmuje TMC Studio Pro. Jeśli masz już subskrypcję, skontaktuj się z nami.'],
       ['Jak anulować subskrypcję?', 'Subskrypcję możesz anulować w ustawieniach konta.'],
-      ['Czy dostanę fakturę?', 'Fakturę VAT otrzymasz automatycznie.'],
+      ['Czy dostanę fakturę?', 'Tak, fakturę udostępniamy elektronicznie.'],
     ],
   },
   en: {
@@ -351,7 +352,7 @@ export const pricingCopy = {
     libraryBodies: ['For coaches who run rondos every week.', 'For coaches who work on every set piece.', 'For coaches working on team and individual defending.'],
     libraryFeatures: [['Everything in Free', 'Premium rondo collections with training videos', 'Season-long rondo plans and age progressions'], ['Everything in Free', 'Premium routines with match videos', 'A season-long throw-in plan for your team'], ['Everything in Free', 'Premium defending drills and collections', 'Unlimited training plans']],
     badge: 'Best value', passBody: 'All three libraries and TMC Studio Pro in one.', studioFeature: 'TMC Studio Pro: unlimited projects, animations saved in 2.5D and PDF export',
-    notes: ['Automatic VAT invoice', 'Email reminder before your trial ends', 'Cancel in one click'],
+    notes: ['Electronic invoice', 'Email reminder before your trial ends', 'Cancel in one click'],
     comparison: 'Compare plans', features: 'What you get', withAccount: 'with an account', oneLibrary: 'one library', allLibraries: 'all three libraries',
     season: 'Season plan and drill sequence', trial: 'Trial period', days: '7 days', yes: 'Yes', no: 'No',
     club: 'Club or academy?', clubBody: 'Accounts for the whole staff, shared libraries and club invoicing with TMC Studio Team.', write: 'Contact us',
@@ -361,7 +362,7 @@ export const pricingCopy = {
       ['Does one account work on Rondopedia, Throwinpedia, Defensopedia and TMC Studio?', 'Yes. All the tools use one TMC account.'],
       ['I already have TMC Studio Pro. What about Pass?', 'Pass includes TMC Studio Pro. If you already subscribe, contact us.'],
       ['How do I cancel?', 'You can cancel your subscription in your account settings.'],
-      ['Will I get an invoice?', 'You receive a VAT invoice automatically.'],
+      ['Will I get an invoice?', 'Yes, we provide your invoice electronically.'],
     ],
   },
   es: {
@@ -373,7 +374,7 @@ export const pricingCopy = {
     libraryBodies: ['Para entrenadores que trabajan rondos cada semana.', 'Para entrenadores que trabajan todas las jugadas a balón parado.', 'Para entrenadores que trabajan la defensa colectiva e individual.'],
     libraryFeatures: [['Todo lo del plan Gratis', 'Colecciones Premium de rondos con vídeos de entrenamiento', 'Plan de rondos para la temporada y progresiones por edad'], ['Todo lo del plan Gratis', 'Jugadas Premium con vídeos de partidos', 'Plan de saques de banda de temporada para tu equipo'], ['Todo lo del plan Gratis', 'Ejercicios y colecciones de defensa Premium', 'Planes de entrenamiento ilimitados']],
     badge: 'Mejor opción', passBody: 'Las tres bibliotecas y TMC Studio Pro en un solo plan.', studioFeature: 'TMC Studio Pro: proyectos ilimitados, animaciones guardadas en 2,5D y exportación PDF',
-    notes: ['Factura con IVA automática', 'Recordatorio por correo antes del fin de la prueba', 'Cancela con un clic'],
+    notes: ['Factura electrónica', 'Recordatorio por correo antes del fin de la prueba', 'Cancela con un clic'],
     comparison: 'Compara los planes', features: 'Qué incluye', withAccount: 'con una cuenta', oneLibrary: 'una biblioteca', allLibraries: 'las tres bibliotecas',
     season: 'Plan de temporada y secuencia de ejercicios', trial: 'Periodo de prueba', days: '7 días', yes: 'Sí', no: 'No',
     club: '¿Club o academia?', clubBody: 'Cuentas para todo el cuerpo técnico, bibliotecas compartidas y facturación al club con TMC Studio Team.', write: 'Escríbenos',
@@ -383,31 +384,31 @@ export const pricingCopy = {
       ['¿Una cuenta sirve para Rondopedia, Throwinpedia, Defensopedia y TMC Studio?', 'Sí. Todas las herramientas utilizan la misma cuenta TMC.'],
       ['Ya tengo TMC Studio Pro. ¿Y el Pass?', 'Pass incluye TMC Studio Pro. Si ya tienes una suscripción, escríbenos.'],
       ['¿Cómo cancelo la suscripción?', 'Puedes cancelar la suscripción desde los ajustes de tu cuenta.'],
-      ['¿Recibiré una factura?', 'Recibirás una factura con IVA automáticamente.'],
+      ['¿Recibiré una factura?', 'Sí, te facilitamos la factura en formato electrónico.'],
     ],
   },
 };
 
 export const legalDocuments = ['terms', 'privacy', 'cookies', 'refunds', 'company'] as const;
 export type LegalDocument = (typeof legalDocuments)[number];
-export const legalVersion = '2026-12-11';
+export const legalVersion = LEGAL_VERSION;
 
 export const legalPageCopy = {
   pl: {
-    title: 'Dokumenty i zasady', version: 'Wersja z 11.12.2026', translation: '',
+    title: 'Dokumenty i zasady', version: 'Wersja z 25.12.2026', translation: '',
     intro: 'Dokumenty TMC Studio, Rondopedii, Throwinpedii i sklepu.',
     summary: 'W skrócie', print: 'Drukuj lub zapisz PDF', details: 'Dane firmy',
     account: 'Konto i subskrypcje',
   },
   en: {
-    title: 'Legal documents and policies', version: 'Version dated 11.12.2026',
+    title: 'Legal documents and policies', version: 'Version dated 25.12.2026',
     translation: 'This is a translation. The Polish version is binding.',
     intro: 'Documents for TMC Studio, Rondopedia, Throwinpedia and the store.',
     summary: 'At a glance', print: 'Print or save as PDF', details: 'Company details',
     account: 'Account and subscriptions',
   },
   es: {
-    title: 'Documentos y políticas', version: 'Versión del 11.12.2026',
+    title: 'Documentos y políticas', version: 'Versión del 25.12.2026',
     translation: 'Esta es una traducción. La versión en polaco es vinculante.',
     intro: 'Documentos de TMC Studio, Rondopedia, Throwinpedia y la tienda.',
     summary: 'En resumen', print: 'Imprimir o guardar como PDF', details: 'Datos de la empresa',

@@ -3,7 +3,7 @@
  * A tap pauses and brings the buttons back.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { isDialogOpen, useTranslation, type Cycle } from '@tmc/ui';
 import { CaptionStylePicker } from '../app/board/CaptionStylePicker';
@@ -13,7 +13,7 @@ import { useBoardStore } from '../store';
 import { usePlaybackStore, type ShowStrip } from '../store/usePlaybackStore';
 import { logger } from '../lib/logger';
 import { useAuthStore } from '../store/useAuthStore';
-import { canShare, download, exportImage, exportVideo, videoFileName } from './exportVideo';
+import { canShare, download, exportImage, exportVideo, FRAMES, shapeOf, videoFileName } from './exportVideo';
 import { clearShowIntent, saveShowIntent, type SaveFormat, type SaveScope, type ShowIntent, type ShowResume } from './showIntent';
 import { hasNames, withoutNames } from './sharePost';
 import { AccountPanel, ExportPanel, ProPanel, ShowSheet, StepNumbers, type Tile } from './ShowSheet';
@@ -45,8 +45,7 @@ type Sheet = 'none' | 'export' | 'share' | 'pro' | 'account' | 'activating';
 const FILM_FORMATS: readonly SaveFormat[] = ['film25', 'film2d', 'gif', 'pdf'];
 /** One step or each of them: a picture, or a short film of the move to it. */
 const STEP_FORMATS: readonly SaveFormat[] = ['image', 'film25', 'film2d', 'gif'];
-/** A post goes out as a landscape film of the whole pitch, also from an upright phone. */
-const POST_FRAME = { width: 1280, height: 720 };
+const SHAPE_LABEL = { wide: '16:9', square: '1:1', tall: '9:16' } as const;
 /** A picture of one step: there is nothing to film. */
 const STILL_FORMATS: readonly SaveFormat[] = ['image', 'pdf'];
 
@@ -102,7 +101,9 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const [scene, setScene] = useState(resume?.scene ?? still ?? step);
   /** The step on the screen. */
   const [current, setCurrent] = useState(still ?? 0);
-  const [portrait, setPortrait] = useState(() => resume?.portrait ?? window.innerHeight > window.innerWidth);
+  /** Files, and the preview of them, take the shape of the pitch. */
+  const shape = shapeOf(show.pitchConfig);
+  const ratioOfFile = `${FRAMES[shape].width} / ${FRAMES[shape].height}`;
   const [cycle, setCycle] = useState<Cycle>(resume?.cycle ?? 'monthly');
   const needs = useCallback((what: SaveFormat): Tile['needs'] => {
     // A picture from above is free; in 2.5D it is like the film.
@@ -135,8 +136,8 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     if (!node || !ctx || !renderer.current) return;
     const { clientWidth, clientHeight } = node;
     if (!clientWidth || !clientHeight) return;
-    // While sharing, the screen shows a frame of the file, only smaller.
-    const framing = node.closest('[data-share]') ? POST_FRAME : null;
+    // While saving or sharing, the screen shows a frame of the file, only smaller.
+    const framing = node.closest('[data-sheet]') ? FRAMES[shape] : null;
     const { width, height } = framing ?? { width: clientWidth, height: clientHeight };
     const ratio = sharpness.current * (clientWidth / width);
     if (node.width !== Math.round(width * ratio) || node.height !== Math.round(height * ratio)) {
@@ -144,10 +145,11 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       node.height = Math.round(height * ratio);
     }
     renderer.current.setCloseUp(closeUp);
+    renderer.current.setFiled(!!framing);
     renderer.current.resize(width, height, ratio);
     setCurrent(stepAt(renderer.current.draw(ctx, clock.current, { intro: !calm.current, flat })));
     if (seek.current) seek.current.value = String(clock.current / renderer.current.timeline.duration);
-  }, [flat, closeUp]);
+  }, [flat, closeUp, shape]);
 
   // iPadOS can leave the page shorter than the screen after typing: the grass goes on below it.
   const grass = show.pitchSettings.primaryColor;
@@ -279,6 +281,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const framed = (source: StageAssets) => {
     const made = new ShowRenderer({ ...(hideNames ? nameless : show), captionStyle }, source);
     made.setCloseUp(closeUp);
+    made.setFiled(true);
     return made;
   };
 
@@ -308,13 +311,13 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
         const { blob, extension } = what === 'image'
           ? {
             blob: await exportImage({
-              createRenderer, portrait: window.innerHeight > window.innerWidth, flat: above,
+              createRenderer, shape, flat: above,
               ms: part === null ? clock.current : timeline.restAt(part),
             }),
             extension: 'png' as const,
           }
           : await exportVideo({
-            createRenderer, portrait, flat: what !== 'film25', gif: what === 'gif', signal: abort.signal, onProgress,
+            createRenderer, shape, flat: what !== 'film25', gif: what === 'gif', signal: abort.signal, onProgress,
             range: part === null ? undefined : stepRange(timeline, part),
           });
         if (abort.signal.aborted) return;
@@ -438,9 +441,9 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       const source = assets.current;
       const createRenderer = () => framed(source);
       const { blob, extension } = single
-        ? { blob: await exportImage({ createRenderer, portrait: false, flat: above, ms: clock.current }), extension: 'png' as const }
+        ? { blob: await exportImage({ createRenderer, shape, flat: above, ms: clock.current }), extension: 'png' as const }
         : await exportVideo({
-          createRenderer, portrait: false, flat: above, signal: abort.signal,
+          createRenderer, shape, flat: above, signal: abort.signal,
           onProgress: (share) => setPost({ step: 'busy', percent: Math.floor(share * 100) }),
         });
       if (abort.signal.aborted) return;
@@ -475,7 +478,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   /** Keeps what is being saved, for the page that comes back from signing in or paying. */
   const keepIntent = (via: ShowIntent['via']) => saveShowIntent({
-    doc: useBoardStore.getState().document.createdAt, step, scope, scene, portrait, flat, cycle, via, action, text, names,
+    doc: useBoardStore.getState().document.createdAt, step, scope, scene, flat, cycle, via, action, text, names,
     format: action === 'save' ? format : single ? 'image' : flat ? 'film2d' : 'film25',
   });
 
@@ -657,8 +660,9 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   /** Posting has a panel of its own, with the account and Pro inside it. */
   const sharing = sheet !== 'none' && (sheet === 'share' || action === 'share');
 
-  // Moving the canvas into the panel's frame and back changes what is drawn.
-  useEffect(() => latestPaint.current(), [sharing]);
+  // Moving the canvas into the file's frame and back changes what is drawn.
+  const framing = sheet !== 'none';
+  useEffect(() => latestPaint.current(), [framing]);
 
   // The canvas ends where the strip begins.
   useEffect(() => {
@@ -738,12 +742,12 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     </>
   );
   return createPortal(
-    <div className="tmc-show" role="dialog" tabIndex={-1} ref={dialog} aria-modal="true" aria-label={t('show.label')} data-testid="show" data-state={state} data-sheet={sheet === 'none' ? undefined : sheet}
+    <div className="tmc-show" role="dialog" tabIndex={-1} ref={dialog} aria-modal="true" aria-label={t('show.label')} data-testid="show" style={{ '--show-ratio': ratioOfFile } as CSSProperties} data-state={state} data-sheet={sheet === 'none' ? undefined : sheet}
       data-titled={show.steps.some((s) => s.title) || undefined} data-share={sharing || undefined}
       data-touch-layer="" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
       <div className="tmc-show-stage">
         <canvas ref={canvas} data-testid="show-canvas" onClick={toggle} />
-        {sharing && <p>{t(single ? 'sharePost.picturePreview' : 'sharePost.filmPreview')}</p>}
+        {sharing && <p>{t(single ? 'sharePost.picturePreview' : 'sharePost.filmPreview', { shape: SHAPE_LABEL[shape] })}</p>}
       </div>
       <div className="tmc-show-bar" ref={bar}>
         <div>
@@ -815,8 +819,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
                 scope, onScope: chooseScope, count: show.steps.length, current: scene, onPick: pickScene,
                 flat, onFlat: (above) => { resetResult(); setFlat(above); },
               }}
-              chosen={format} onChoose={(what) => choose(what)} thumbnail={thumbnail} portrait={portrait}
-              onPortrait={(upright) => { setPortrait(upright); resetResult(); }}
+              chosen={format} onChoose={(what) => choose(what)} thumbnail={thumbnail}
               label={saveLabel} busy={saving.step === 'busy'} onSave={doSave} failed={failed}
               onShare={saving.step === 'downloaded' || saving.step === 'ready' ? openShare : undefined} />
           )}
