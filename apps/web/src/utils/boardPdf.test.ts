@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { jsPDF } from 'jspdf';
 import { DEFAULT_SESSION_PLAN_DETAILS } from '@tmc/core';
-import { drawBoardPage, pageOrientation } from './boardPdf';
+import { drawBoardPage, pageOrientation, sheetLayout } from './boardPdf';
 import { registerFonts } from './pdfPage';
 import { buildSessionCard } from './sessionCard';
 import { drawSessionCard } from './sessionPdf';
@@ -37,5 +37,11 @@ describe('TMC Studio mark in PDFs', () => {
     drawSessionCard(pdf, card, fonts, [], undefined, mark);
     expect(pdf.getNumberOfPages()).toBeGreaterThan(1);
     expect(links(pdf.output())).toBe(pdf.getNumberOfPages());
+  });
+});
+
+describe('several boards on a page', () => {
+  it.each([[2, 1, 2], [4, 2, 2], [8, 2, 4]] as const)('puts %i lying boards in %i columns and %i rows', (perPage, columns, rows) => {
+    expect(sheetLayout({ width: 1130, height: 760 }, perPage)).toMatchObject({ columns, rows });
   });
 });

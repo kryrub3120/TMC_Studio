@@ -46,6 +46,19 @@ test('the PDF takes the chosen step or all of them, and the board stays', async 
   await expect(page.getByTestId('pdf-page')).toHaveCount(3);
   expect(await savedPages(page, testInfo.outputPath('all.pdf'))).toBe(3);
 
+  // Four boards fit on one page.
+  await page.getByTestId('show-per-page-4').click();
+  expect(await savedPages(page, testInfo.outputPath('grid.pdf'))).toBe(1);
+
+  // Each step separately comes down as one ZIP, not as three files.
+  await page.getByTestId('show-format-jpg').click();
+  const names: string[] = [];
+  page.on('download', (download) => names.push(download.suggestedFilename()));
+  await page.getByTestId('show-do-save').click();
+  await expect.poll(() => names.length, { timeout: 60_000 }).toBeGreaterThan(0);
+  expect(names).toHaveLength(1);
+  expect(names[0]).toMatch(/\.zip$/);
+
   // Changing steps and files in any order never takes a kind of file away.
   for (const id of ['show-format-gif', 'show-scope-film', 'show-format-jpg', 'show-scope-step', 'show-format-film2d']) {
     await page.getByTestId(id).click();

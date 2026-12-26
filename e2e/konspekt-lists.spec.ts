@@ -86,3 +86,21 @@ test('name and date are on the bar, and a date typed in the name goes to the cal
   await expect.poll(async () => (await plans())[0][1]).not.toBe('2027-12-28');
   await expect(bar.getByTestId('plan-title')).toHaveText('Pressing');
 });
+
+test('a new plan asks for its day, with the first free one already picked', async ({ page }) => {
+  await start(page);
+  await page.getByTestId('rail-session').click();
+  await page.getByTestId('library-strip').getByTestId('library-new').click();
+  const dialog = page.getByTestId('new-plan-day');
+  const suggested = await dialog.locator('[data-date][aria-pressed="true"]').getAttribute('data-date');
+  expect(suggested).toBeTruthy();
+  // Another day than the suggested one, in the month that is shown.
+  const other = dialog.locator('[data-date][aria-pressed="false"]').nth(20);
+  const day = await other.getAttribute('data-date');
+  await other.click();
+  await page.getByTestId('new-plan-create').click();
+  await expect(page.getByTestId('rail-form-session')).toBeVisible();
+  await expect.poll(async () => (await readCloudProjects(page, USER_ID) as unknown as { document: { projectType?: string; sessionPlanDetails?: { date: string } } }[])
+    .filter((project) => project.document.projectType === 'session')
+    .map((project) => project.document.sessionPlanDetails?.date)).toEqual([day]);
+});

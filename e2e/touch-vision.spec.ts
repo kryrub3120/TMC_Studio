@@ -67,9 +67,10 @@ test("dragging the tip of a player vision cone rotates without moving and undoes
     x: origin.x + before.position.x * scale,
     y: origin.y + before.position.y * scale - radius,
   };
-  // The wheel of the tapped player covers the cone: close it, the choice stays.
+  // The wheel of the tapped player stays open: it leaves the cone and its grip free.
   await page.keyboard.press("Escape");
-  await expect(page.getByTestId("touch-tools")).toHaveCount(0);
+  await page.touchscreen.tap(tapX, tapY);
+  await expect(page.getByTestId("touch-tools")).toHaveAttribute("data-gap", /-?\d+/);
   await expect(board).toHaveAttribute("data-selected-count", "1");
   const input = await page.context().newCDPSession(page);
   await fingerDrag(input, tip, radius, radius, true);

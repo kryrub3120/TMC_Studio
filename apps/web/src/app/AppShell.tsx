@@ -8,7 +8,7 @@ import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProjectLibraryStrip, isDialogOpen, setEscapeGuard, useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal, useLayer } from '@tmc/ui';
-import { nextFreeDay, DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS, planDisplayName } from '@tmc/core';
+import { DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS, planDisplayName } from '@tmc/core';
 import type { BoardDocument, BoardElement, PitchBoardPreset, Team } from '@tmc/core';
 import { type ProjectFolder } from '../lib/supabase';
 import { supabase } from '../lib/supabase';
@@ -36,6 +36,7 @@ import { useBillingController, useProjectsController, useSettingsController, use
 import { createOrganization as createOrganizationApi } from '../lib/organizations';
 import { BoardPage } from './board/BoardPage';
 import { ExerciseWorkspace, SessionWorkspace } from './coaching/CoachingWorkspace';
+import { NewPlanDay } from './coaching/NewPlanDay';
 import { PlanCalendar } from './coaching/PlanCalendar';
 import { toDateValue } from './coaching/useSharedPlan';
 import type { LibrarySection } from './board/BoardRail';
@@ -476,21 +477,28 @@ export function AppShell() {
     const id = previewed.current;
     if (id && bottomStrip === null && useBoardStore.getState().cloudProjectId === id) finishOpen(id);
   }, [bottomStrip, finishOpen]);
+  /** A new session plan first asks for its day; this keeps what to make after the answer. */
+  const [planDayFor, setPlanDayFor] = useState<((day: string) => void) | null>(null);
   const handleCreateProject = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string) => {
-    setBoardEditorOverride(false);
-    await createProject(type, sourceGraphicProjectId);
+    const create = async (day?: string) => {
+      setBoardEditorOverride(false);
+      await createProject(type, sourceGraphicProjectId, undefined, day);
+    };
+    if (type === 'session') return setPlanDayFor(() => (day: string) => void create(day));
+    await create();
   }, [createProject]);
   /** A new session plan from the list opens on the pitch with its bar, not on a page of its own. */
   const handleStripCreate = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string, sessionDay?: string) => {
-    const before = useBoardStore.getState().cloudProjectId;
-    setBoardEditorOverride(false);
-    // A new plan from the bar or the list goes to the first free day.
-    const day = sessionDay ?? (type === 'session' ? nextFreeDay(new Set(useBoardStore.getState().cloudProjects
-      .filter(project => project.document.projectType === 'session')
-      .map(project => project.document.sessionPlanDetails?.date ?? ''))) : undefined);
-    await createProject(type, sourceGraphicProjectId, undefined, day);
-    const opened = useBoardStore.getState().cloudProjectId;
-    if (type === 'session' && opened && opened !== before) showOnPitch(opened);
+    const create = async (day?: string) => {
+      const before = useBoardStore.getState().cloudProjectId;
+      setBoardEditorOverride(false);
+      await createProject(type, sourceGraphicProjectId, undefined, day);
+      const opened = useBoardStore.getState().cloudProjectId;
+      if (type === 'session' && opened && opened !== before) showOnPitch(opened);
+    };
+    // A day picked in the calendar needs no second question.
+    if (type === 'session' && !sessionDay) return setPlanDayFor(() => (day: string) => void create(day));
+    await create(sessionDay);
   }, [createProject, showOnPitch]);
   // "Open in TMC Studio" on Rondopedia / Throwinpedia: /import/drill/:code and /import/plan/:id.
   // Step 1 reads the content once auth is known (RLS decides what this session sees) and
@@ -968,6 +976,9 @@ export function AppShell() {
 
       {/* Global Modals */}
       <LeavePrompt />
+      {planDayFor && (
+        <NewPlanDay onClose={() => setPlanDayFor(null)} onPick={(day) => { setPlanDayFor(null); planDayFor(day); }} />
+      )}
       <ModalOrchestrator
         // Auth Modal
         authModalOpen={authModalOpen}

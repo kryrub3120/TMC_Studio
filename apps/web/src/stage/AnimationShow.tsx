@@ -22,7 +22,7 @@ import { clearShowIntent, saveShowIntent, type SaveFormat, type SaveScope, type 
 import { dressShow, turnShow, type FileLook } from './buildShow';
 import { hasNames, withoutNames } from './sharePost';
 import { AccountPanel, ExportPanel, ProPanel, ShowSheet, StepNumbers, type Orientation, type Tile } from './ShowSheet';
-import { SharePanel, type Post, type PostLink } from './SharePanel';
+import { SharePanel, type Post, type PostLink, type ShareTab } from './SharePanel';
 import { SharedLinks } from '../components/SharedLinks';
 import { findSharedAnimation, listSharedAnimations, revokeSharedAnimation, shareAnimation, sharedShow, shareUrl } from '../lib/sharedAnimations';
 import { ShowRenderer, type Show } from './ShowRenderer';
@@ -150,6 +150,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const [names, setNames] = useState(resume?.names ?? false);
   const [post, setPost] = useState<Post>({ step: 'none' });
   const [addLink, setAddLink] = useState(true);
+  const [shareTab, setShareTab] = useState<ShareTab | undefined>(resume?.tab);
   /** The live link of this board; `fresh` while it shows what the preview shows. */
   const [link, setLink] = useState<{ id: string; fresh: boolean } | null>(null);
   const [linkState, setLinkState] = useState<PostLink['state']>('idle');
@@ -534,7 +535,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   /** Keeps what is being saved, for the page that comes back from signing in or paying. */
   const keepIntent = (via: ShowIntent['via']) => saveShowIntent({
-    doc: useBoardStore.getState().document.createdAt, step, scope, scene, flat, cycle, via, action, text, names, orientation: turned, look: action === 'save' && format === 'pdf' ? pdfLook : chosenLook,
+    doc: useBoardStore.getState().document.createdAt, step, scope, scene, flat, cycle, via, action, text, names, tab: shareTab, orientation: turned, look: action === 'save' && format === 'pdf' ? pdfLook : chosenLook,
     format: action === 'save' ? format : single ? 'image' : flat ? 'film2d' : 'film25',
   });
 
@@ -647,6 +648,8 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     if (stillNeeds !== 'none') return;
     clearShowIntent();
     if (action === 'save') return run(format);
+    // Asking for a link never makes or downloads a file.
+    if (shareTab !== 'film' && !fromLibrary) return;
     if (state === 'playing') setState('paused');
     void prepare(flat);
   });
@@ -879,6 +882,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
             onCopy: () => void copyLink(), onRevoke: () => void revokeLink(),
             onAll: canSave ? () => setSheet('links') : undefined, count: linkCount,
           }}
+          tab={shareTab} onTab={setShareTab}
           onPrepare={doPrepare} onApps={shareToApps} />
       )}
       {sheet === 'export' && !sharing && (

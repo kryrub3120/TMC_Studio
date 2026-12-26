@@ -4,7 +4,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { clearBoard, openBoard, pressAndExpectCount, readCloudProjects, useCloudUser } from './cloud-board';
+import { clearBoard, openBoard, pressAndExpectCount, useCloudUser } from './cloud-board';
 import { openInspector } from './board-touch-helpers';
 
 /** One step: a picture, which is quick to make. */
@@ -23,6 +23,10 @@ test('a free account prepares the file and opens X with the text and the link', 
   await page.getByTestId('topbar-share').click();
   await expect(page.getByTestId('show-sheet')).toHaveAttribute('data-sheet', 'share');
   await expect(page.getByTestId('share-flat')).toHaveAttribute('aria-pressed', 'true');
+  // The link comes first, with nothing of the file beside it.
+  await expect(page.getByTestId('share-tab-link')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('share-prepare')).toHaveCount(0);
+  await page.getByTestId('share-tab-film').click();
 
   // Typing keeps spaces and arrows in the field.
   await page.getByTestId('share-text').fill('Rondo');
@@ -30,6 +34,7 @@ test('a free account prepares the file and opens X with the text and the link', 
   await page.getByTestId('share-text').pressSequentially(' 4 na 2');
 
   const file = page.waitForEvent('download');
+  await page.getByTestId('share-tab-film').click();
   await page.getByTestId('share-prepare').click();
   expect((await file).suggestedFilename()).toMatch(/\.png$/);
   const href = new URL((await page.getByTestId('share-x').getAttribute('href'))!);
@@ -53,6 +58,7 @@ test('2.5D is shown, and asking for it leads to Pro with a free way back', async
   await board(page);
   await page.getByTestId('topbar-share').click();
   await page.getByTestId('share-25d').click();
+  await page.getByTestId('share-tab-film').click();
   await page.getByTestId('share-prepare').click();
   await expect(page.getByTestId('show-sheet')).toContainText('Pokaż to w 2,5D');
   const file = page.waitForEvent('download');
@@ -71,6 +77,7 @@ test('a guest is asked for an account, on a phone from the top bar', async ({ pa
   await board(page);
   await page.keyboard.press('n');
   await page.getByTestId('topbar-share').click();
+  await page.getByTestId('share-tab-film').click();
   await page.getByTestId('share-prepare').click();
   await expect(page.getByTestId('show-sheet')).toContainText('Załóż darmowe konto, żeby udostępnić');
 });
@@ -136,22 +143,29 @@ for (const [width, height] of [[1440, 810], [820, 1180], [390, 844], [844, 390]]
     // Beside the film when the screen lies, under it when it stands.
     if (width > height) expect(panel.x).toBeGreaterThanOrEqual(frame.x + frame.width);
     else expect(panel.y).toBeGreaterThanOrEqual(frame.y + frame.height);
+    await page.getByTestId('share-tab-film').click();
     const main = (await page.getByTestId('share-prepare').boundingBox())!;
     expect(main.y + main.height).toBeLessThanOrEqual(height);
   });
 }
 
-test('a link leads to the animation, can be opened as a copy and switched off', async ({ page }) => {
+test('a link is made without a download, shows only the animation and can be switched off', async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); });
   await useCloudUser(page, 'dev-e2e-share-link', 'free');
   await board(page);
   await page.getByTestId('topbar-share').click();
+  const downloads: string[] = [];
+  page.on('download', (download) => downloads.push(download.suggestedFilename()));
+  await expect(page.getByTestId('share-link-copy')).toHaveText('Utwórz link');
   await page.getByTestId('share-link-copy').click();
   const url = (await page.getByTestId('share-link-url').textContent())!;
   expect(url).toMatch(/\/a\/[0-9a-f]{32}$/);
 
+  expect(downloads).toEqual([]);
+
   // The post carries the link.
   const file = page.waitForEvent('download');
+  await page.getByTestId('share-tab-film').click();
   await page.getByTestId('share-prepare').click();
   await file;
   const href = new URL((await page.getByTestId('share-x').getAttribute('href'))!);
@@ -161,14 +175,13 @@ test('a link leads to the animation, can be opened as a copy and switched off', 
   const visitor = await page.context().newPage();
   await visitor.goto(url);
   await expect(visitor.getByTestId('shared-page')).toHaveAttribute('data-ready', 'true');
-  const before = (await readCloudProjects(visitor, 'dev-e2e-share-link')).length;
-  await visitor.getByTestId('shared-open').click();
-  await visitor.waitForURL('**/board**');
-  // The copy is a board of its own, with the player that was shared.
-  await expect.poll(async () => (await readCloudProjects(visitor, 'dev-e2e-share-link')).length).toBe(before + 1);
-  const copy = (await readCloudProjects(visitor, 'dev-e2e-share-link')).at(-1)!;
-  expect(copy.document.steps[0].elements.map((element) => element.type)).toEqual(['player']);
+  // One way on, and nothing that would edit the author's animation.
+  await expect(visitor.getByTestId('shared-open')).toHaveCount(0);
+  await expect(visitor.getByTestId('shared-make')).toHaveText('Zrób takie za darmo w TMC Studio');
+  await expect(visitor.getByTestId('shared-make')).toHaveAttribute('href', '/');
+  await expect(visitor.getByTestId('shared-report')).toBeInViewport();
 
+  await page.getByTestId('share-tab-link').click();
   await page.getByTestId('share-link-off').click();
   await expect(page.getByTestId('share-link-off')).toHaveCount(0);
   await visitor.goto(url);
