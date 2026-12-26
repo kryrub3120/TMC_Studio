@@ -6,6 +6,7 @@
  * Uses window events for endpoint/control dragging (not Konva draggable).
  */
 
+import { pressPoint } from './groupPress';
 import React, { useRef, useCallback, useEffect, useState } from 'react';
 import { Group, Circle, Line, Text } from 'react-konva';
 import type Konva from 'konva';
@@ -444,7 +445,7 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
   );
 
   const handleMouseDown = useCallback(
-    (e: Konva.KonvaEventObject<MouseEvent>) => {
+    (e: Konva.KonvaEventObject<any>) => {
       if (isLocked) {
         setMultiDragActive(false);
         return;
@@ -454,18 +455,8 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
         return;
       }
 
-      const stage = e.target.getStage();
-      const rect = stage?.container().getBoundingClientRect();
-      if (!rect) {
-        setMultiDragActive(false);
-        return;
-      }
-
-      const shouldMultiDrag = onDragStart(
-        arrow.id,
-        e.evt.clientX - rect.left,
-        e.evt.clientY - rect.top
-      );
+      const at = pressPoint(e);
+      const shouldMultiDrag = !!at && onDragStart(arrow.id, at.x, at.y);
       if (shouldMultiDrag) {
         e.cancelBubble = true;
         setMultiDragActive(true);
@@ -569,6 +560,7 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
       onClick={handleClick}
       onTap={handleClick}
       onMouseDown={handleMouseDown}
+      onTouchStart={handleMouseDown}
       onMouseEnter={isLocked ? cursorDefault : cursorGrab}
       onMouseLeave={cursorDefault}
       onDragStart={() => { if (!multiDragActive && !isLocked) applyGrabbing(groupRef); }}

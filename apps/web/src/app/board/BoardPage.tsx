@@ -634,7 +634,7 @@ export function BoardPage(props: BoardPageProps) {
             onContextMenu={contextMenuHandler}
             menu={state.contextMenu.menuState.visible ? state.contextMenu.menuState : undefined}
             onMenuClose={state.contextMenu.hideMenu}
-            onElementSelect={handlers.handleElementSelect}
+            onElementSelect={(id, add) => { if (!state.canvasEventsController.justDragged()) handlers.handleElementSelect(id, add); }}
             onElementDragEnd={handlers.handleElementDragEnd}
             onElementDragStart={(id, mouseX, mouseY) => state.canvasEventsController.startMultiDrag(id, mouseX ?? 0, mouseY ?? 0)}
             onStageDragStart={dragTrail.start}

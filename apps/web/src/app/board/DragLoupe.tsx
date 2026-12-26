@@ -1,18 +1,19 @@
-/** A dragged player hides under the finger: a ring around them, their number above it. */
+/** A dragged player hides under the finger: their piece is shown above it. */
 
 import { useRef, useState, type PointerEvent } from 'react';
-import { isPlayerElement, type BoardElement, type Position } from '@tmc/core';
+import { isPlayerElement, type BoardElement, type Position, type TeamSettings } from '@tmc/core';
+import { playerColors } from '@tmc/board';
 
-type At = Position & { label: string };
+type At = Position & { label: string; color: string; ink: string };
 
-export function useDragLoupe(enabled: boolean, elements: readonly BoardElement[], pan: Position, scale: number) {
+export function useDragLoupe(enabled: boolean, elements: readonly BoardElement[], pan: Position, scale: number, teams: TeamSettings) {
   const [at, setAt] = useState<At | null>(null);
-  const drag = useRef<{ pointerId: number; dx: number; dy: number; label: string }>();
+  const drag = useRef<{ pointerId: number; dx: number; dy: number; label: string; color: string; ink: string }>();
   const place = (event: PointerEvent) => {
     const held = drag.current;
     if (!held || held.pointerId !== event.pointerId) return;
     const box = event.currentTarget.getBoundingClientRect();
-    setAt({ x: event.clientX - box.left + held.dx, y: event.clientY - box.top + held.dy, label: held.label });
+    setAt({ x: event.clientX - box.left + held.dx, y: event.clientY - box.top + held.dy, label: held.label, color: held.color, ink: held.ink });
   };
   return {
     at,
@@ -27,6 +28,8 @@ export function useDragLoupe(enabled: boolean, elements: readonly BoardElement[]
         dx: player.position.x * scale + pan.x - (from.x - box.left),
         dy: player.position.y * scale + pan.y - (from.y - box.top),
         label: player.number == null ? player.label ?? '' : String(player.number),
+        color: playerColors(player, teams).fill,
+        ink: playerColors(player, teams).text,
       };
       place(event);
     },
@@ -42,8 +45,8 @@ export function DragLoupe({ at }: { at: At | null }) {
   if (!at) return null;
   return (
     // At the top edge the number goes under the finger.
-    <div className="phone-loupe" data-testid="drag-loupe" data-below={at.y < 80 || undefined} style={{ left: at.x, top: at.y }} aria-hidden="true">
-      {at.label && <b>{at.label}</b>}
+    <div className="phone-loupe" data-testid="drag-loupe" data-below={at.y < 100 || undefined} style={{ left: at.x, top: at.y }} aria-hidden="true">
+      <b style={{ background: at.color, color: at.ink }}>{at.label}</b>
     </div>
   );
 }

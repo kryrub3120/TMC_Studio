@@ -6,7 +6,7 @@
 import React, { useRef, useCallback, useEffect, useMemo, useState } from 'react';
 import { Group, Layer, Line, Rect, Transformer } from 'react-konva';
 import type Konva from 'konva';
-import type { BoardElement, Position, TextElement, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline, EquipmentElement } from '@tmc/core';
+import type { BoardElement, PlayerElement, Position, TextElement, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline, EquipmentElement } from '@tmc/core';
 import { isPlayerElement, isBallElement, isArrowElement, isZoneElement, isTextElement, isDrawingElement, isEquipmentElement, standingDirection, colorOnPitch, ZONE_COLOR, placeLabels } from '@tmc/core';
 import { arrivingElements, changesLook, interpolateArrowEndpoints, interpolateLook, interpolateZone } from '../../../hooks/useAnimationInterpolation';
 import { useBoardStore } from '../../../store';
@@ -16,6 +16,9 @@ import { useEffectPanel } from '../effectPanel';
 import { RunHandles } from './RunHandles';
 import { runsInto } from '../../../utils/runTrails';
 import { Pitch, PlayerNode, PlayerLabel, playerLabelBody, LABEL_GAP, BallNode, ArrowNode, ZoneNode, TextNode, ArrowPreview, ZonePreview, PolygonPreview, SelectionBox, DrawingNode, EquipmentNode } from '@tmc/board';
+
+/** Screen pixels around a player that a finger still hits. */
+const FINGER_REACH = 24;
 
 export interface CanvasElementsProps {
   // Data
@@ -215,6 +218,17 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     LABEL_GAP,
   );
   const labelSides = sidesIn(elements);
+
+  // A finger takes the nearest player within 24 px; a ball or another player close by keeps its half.
+  const touchReach = !isPlaying && (!activeTool || activeTool === 'select') &&
+    typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+    ? FINGER_REACH / (groupZoom || 1) : undefined;
+  const pieces = touchReach ? renderedElements.filter((e) => isPlayerElement(e) || isBallElement(e)) : [];
+  const rivalsOf = (player: PlayerElement) => touchReach
+    ? pieces.filter((e) => e.id !== player.id && !hiddenByGroup.has(e.id)).map((e) => ({
+        x: e.position.x - player.position.x, y: e.position.y - player.position.y,
+      })).filter((at) => Math.hypot(at.x, at.y) < touchReach * 2)
+    : undefined;
   const nextLabelSides = isPlaying && nextStepElements ? sidesIn(nextStepElements) : undefined;
 
   const transformerRef = useRef<Konva.Transformer>(null);
@@ -398,6 +412,8 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
               onOrientationPreview={isPlaying ? undefined : onOrientationPreview}
               onOrientationCommit={isPlaying ? undefined : onOrientationCommit}
               onGazeCommit={isPlaying ? undefined : turnPlayerGaze}
+              touchReach={touchReach}
+              touchRivals={rivalsOf(player)}
             />
           ));
         })}

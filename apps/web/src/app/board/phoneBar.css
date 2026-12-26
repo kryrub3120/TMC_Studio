@@ -34,6 +34,10 @@
   .phone-moves-row { flex: 1 1 45%; }
   .phone-tools { flex: 1 1 55%; }
 }
-.phone-loupe { position: absolute; z-index: 7; width: 60px; height: 60px; margin: -30px 0 0 -30px; border: 3px solid #fff; border-radius: 999px; box-shadow: 0 0 0 2px #0b142599; pointer-events: none; }
-.phone-loupe b { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); min-width: 30px; padding: 2px 8px; border-radius: 99px; background: #0b1425; color: #fff; font-size: 16px; line-height: 22px; text-align: center; }
-.phone-loupe[data-below] b { bottom: auto; top: calc(100% + 8px); }
+.phone-loupe { position: absolute; z-index: 7; display: grid; place-items: center; width: 44px; height: 44px; margin: -88px 0 0 -22px; border: 2px solid #2ee6a6; border-radius: 999px; background: #0b1425e6; pointer-events: none; }
+.phone-loupe::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 20px; margin-left: -1px; background: #2ee6a6; }
+.phone-loupe b { min-width: 28px; height: 28px; padding: 0 4px; border: 1.5px solid #fff; border-radius: 99px; color: #fff; font-size: 16px; line-height: 25px; text-align: center; }
+.phone-loupe[data-below] { margin-top: 44px; }
+.phone-loupe[data-below]::after { top: auto; bottom: 100%; }
+/* Two fingers zoom the pitch; on a bar they must not zoom the whole page and push buttons off it. */
+@media (pointer: coarse) { .board-page { touch-action: pan-x pan-y; } }

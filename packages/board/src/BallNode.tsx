@@ -7,6 +7,7 @@
  * Performance optimized with React.memo
  */
 
+import { pressPoint } from './groupPress';
 import React, { useRef, useState, memo } from 'react';
 import { Group, Circle, Ellipse, Shape } from 'react-konva';
 import type Konva from 'konva';
@@ -100,26 +101,16 @@ const BallNodeComponent: React.FC<BallNodeProps> = ({
     onSelect(ball.id, addToSelection);
   };
 
-  const handleMouseDown = (e: Konva.KonvaEventObject<MouseEvent>) => {
+  const handleMouseDown = (e: Konva.KonvaEventObject<any>) => {
     if (isLocked) {
       setMultiDragActive(false);
       return;
     }
-    if (onDragStart) {
-      const stage = e.target.getStage();
-      const rect = stage?.container().getBoundingClientRect();
-      if (rect) {
-        const shouldMultiDrag = onDragStart(
-          ball.id,
-          e.evt.clientX - rect.left,
-          e.evt.clientY - rect.top
-        );
-        if (shouldMultiDrag) {
-          e.cancelBubble = true;
-          setMultiDragActive(true);
-          return;
-        }
-      }
+    const at = onDragStart && pressPoint(e);
+    if (at && onDragStart(ball.id, at.x, at.y)) {
+      e.cancelBubble = true;
+      setMultiDragActive(true);
+      return;
     }
     setMultiDragActive(false);
   };
@@ -179,6 +170,7 @@ const BallNodeComponent: React.FC<BallNodeProps> = ({
       onMouseLeave={cursorDefault}
       onTap={handleClick}
       onMouseDown={handleMouseDown}
+      onTouchStart={handleMouseDown}
       onDragStart={handleDragStartKonva}
       onDragEnd={handleDragEnd}
     >

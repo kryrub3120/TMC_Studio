@@ -3,6 +3,7 @@
  * Performance optimized with React.memo
  */
 
+import { pressPoint } from './groupPress';
 import React, { useRef, useState, useEffect, memo } from 'react';
 import { Group, Text, Rect, Shape } from 'react-konva';
 import type Konva from 'konva';
@@ -141,28 +142,17 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
     onDoubleClick?.(text.id);
   };
 
-  const handleMouseDown = (e: Konva.KonvaEventObject<MouseEvent>) => {
+  const handleMouseDown = (e: Konva.KonvaEventObject<any>) => {
     if (isLocked) {
       setMultiDragActive(false);
       return;
     }
     // Check if multi-drag should handle this
-    if (onDragStart) {
-      const stage = e.target.getStage();
-      const rect = stage?.container().getBoundingClientRect();
-      if (rect) {
-        const shouldMultiDrag = onDragStart(
-          text.id,
-          e.evt.clientX - rect.left,
-          e.evt.clientY - rect.top
-        );
-        if (shouldMultiDrag) {
-          // Prevent default Konva drag
-          e.cancelBubble = true;
-          setMultiDragActive(true);
-          return;
-        }
-      }
+    const at = onDragStart && pressPoint(e);
+    if (at && onDragStart(text.id, at.x, at.y)) {
+      e.cancelBubble = true;
+      setMultiDragActive(true);
+      return;
     }
     setMultiDragActive(false);
   };
@@ -303,6 +293,7 @@ const TextNodeComponent: React.FC<TextNodeProps> = ({
       onDblClick={handleDblClick}
       onDblTap={handleDblClick}
       onMouseDown={handleMouseDown}
+      onTouchStart={handleMouseDown}
       onMouseEnter={isLocked ? cursorDefault : cursorGrab}
       onMouseLeave={cursorDefault}
       onDragStart={handleDragStart}

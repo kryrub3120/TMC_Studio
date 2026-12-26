@@ -762,7 +762,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       (y - panOffset.y) / effectiveZoom, next * fitZoom));
     setZoom(next);
   }
-  const loupe = useDragLoupe(!!props.phone, elements, panOffset, effectiveZoom);
+  const loupe = useDragLoupe(!!props.phone, elements, panOffset, effectiveZoom, teamSettings);
   function beginTap(e: React.PointerEvent) {
     loupe.stop();
     tap.current = undefined;

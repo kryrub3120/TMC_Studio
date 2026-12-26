@@ -4,6 +4,7 @@
  * Adds corner drag-handles for uniform scale resize (rotation-aware).
  */
 
+import { pressPoint } from './groupPress';
 import React from 'react';
 import type Konva from 'konva';
 import { rotationFromTouch, roundHandleHit, useHandleTouch } from './useHandleTouch';
@@ -105,18 +106,8 @@ export const EquipmentNode: React.FC<EquipmentNodeProps> = ({
       return;
     }
 
-    const stage = e.target.getStage?.();
-    const rect = stage?.container().getBoundingClientRect();
-    if (!rect) {
-      setMultiDragActive(false);
-      return;
-    }
-
-    const shouldMultiDrag = onDragStart(
-      id,
-      e.evt.clientX - rect.left,
-      e.evt.clientY - rect.top
-    );
+    const at = pressPoint(e);
+    const shouldMultiDrag = !!at && onDragStart(id, at.x, at.y);
     if (shouldMultiDrag) {
       e.cancelBubble = true;
       setMultiDragActive(true);
@@ -268,6 +259,7 @@ export const EquipmentNode: React.FC<EquipmentNodeProps> = ({
         onTap={handleClick}
         onContextMenu={handleContextMenu}
         onMouseDown={handleMouseDown}
+          onTouchStart={handleMouseDown}
         onPointerDown={handleMouseDown}
         onMouseEnter={isLocked ? cursorDefault : cursorGrab}
         onMouseLeave={cursorDefault}
