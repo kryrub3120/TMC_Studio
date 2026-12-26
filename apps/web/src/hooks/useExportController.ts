@@ -12,6 +12,7 @@ import { logger } from '../lib/logger';
 import { trackExport } from '../lib/analytics';
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import type Konva from 'konva';
+import { isDefaultStepName } from '@tmc/core';
 import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../store';
 import { useUIStore } from '../store/useUIStore';
@@ -238,7 +239,17 @@ export function useExportController(params: UseExportControllerParams): ExportCo
         },
         goToStep,
         boardDoc.steps.length,
-        { filename: boardDoc.name || 'tactics' }
+        {
+          filename: boardDoc.name || 'tactics',
+          background: pitchColor,
+          describeStep: (index) => {
+            const name = boardDoc.steps[index]?.name;
+            return {
+              counter: boardDoc.steps.length > 1 ? t('exportToast.pdfStep', { current: index + 1, total: boardDoc.steps.length }) : '',
+              caption: isDefaultStepName(name) ? '' : name,
+            };
+          },
+        }
       );
       trackExport('pdf');
       showToast(t('exportToast.pdfExported'));
@@ -248,7 +259,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     }
 
     goToStep(originalStep);
-  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, showToast, board, t]);
+  }, [can, onOpenPricingModal, stageRef, boardDoc.name, boardDoc.steps, currentStepIndex, goToStep, showToast, board, pitchColor, t]);
 
   /**
    * Export as SVG

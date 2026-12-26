@@ -968,6 +968,7 @@ export const pl: Dictionary = {
     pdfPro: 'Eksport PDF tablicy jest funkcją Pro',
     pdfCreating: 'Tworzenie PDF…',
     pdfExported: 'PDF wyeksportowany.',
+    pdfStep: 'Krok {{current}} z {{total}}',
     pdfFailed: 'Eksport PDF nieudany',
     svgExported: 'SVG wyeksportowany.',
     svgFailed: 'Eksport SVG nieudany',

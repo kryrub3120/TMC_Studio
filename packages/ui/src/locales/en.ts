@@ -1162,6 +1162,7 @@ export const en = {
     pdfPro: 'Board PDF export is a Pro feature',
     pdfCreating: 'Creating PDF…',
     pdfExported: 'PDF exported.',
+    pdfStep: 'Step {{current}} of {{total}}',
     pdfFailed: 'PDF export failed',
     svgExported: 'SVG exported.',
     svgFailed: 'SVG export failed',
