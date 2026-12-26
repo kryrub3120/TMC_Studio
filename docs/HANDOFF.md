@@ -47,7 +47,7 @@ _Stan tego pliku: 2026-12-26 00:45, `main` = 70adce3 (#384), ostatnie wydanie 0.
 
 **Scalaj w tej kolejności, po jednym, po zielonych testach:** #381 → #391 → #388 → #383 → #387 → #386 → #385 → #389.
 Po każdym scaleniu wmerguj `main` do następnej gałęzi, rozwiąż konflikty (zwykle `CHANGELOG.md` i tłumaczenia:
-zostaw oba wpisy) i poczekaj na nowe testy. Przed #388 sprawdź w jego opisie, czy jest „scal” Krystiana.
+zostaw oba wpisy) i poczekaj na nowe testy. #388 ma „scal” Krystiana.
 Stan PR sprawdzaj na GitHubie, a „Stan i następny krok” czytaj w ich opisach: są nowsze niż ten plik.
 
 | Temat | PR, gałąź | Zrobione | Następny krok i reszta |
@@ -60,7 +60,7 @@ Stan PR sprawdzaj na GitHubie, a „Stan i następny krok” czytaj w ich opisac
 | Konspekt i lewe menu ([makieta](handoff/makiety/konspekt/makieta.pdf)) | #386 `claude/project-thread-vyqf0b` | porcja 1 z 5: listy w lewym menu i kalendarz | scalić; dolny pasek konspektu (nazwa, termin, status zapisu), dalej według makiety |
 | Film według boiska ([makieta](handoff/makiety/film/makieta.pdf)) | #380 na `main`; #385 `claude/project-thread-j8cj0e` | część 1 z 4: kadr; #385: „Co zapisać?” w kolumnie, boisko w pliku | scalić po #387 (ten sam plik); „Wygląd pliku” (Kolor / Do druku / Czarno-białe) i przyciski w 2D; „Drukuj” i komunikaty |
 | PDF i znak TMC ([makieta](handoff/makiety/pdf-znak/makieta.pdf)) | #382 na `main`; #389 `claude/project-thread-hxv36j` | część 1 z 3: znak w PDF, tablica A4; #389: układ konspektu, PDF ćwiczenia, „Drukuj” = ten sam PDF | scalić; znak pod boiskiem na PNG/JPG/SVG/GIF/MP4 |
-| Blokada zakupów z UK | osobny PR, w przygotowaniu (poszukaj w otwartych) | — | Krystian akceptuje przed scaleniem |
+| Blokada zakupów z UK | jeszcze bez PR; łatka w komentarzu pod #388 | kod gotowy, testy jednostkowe, typy, lint i build przeszły; E2E nie | po scaleniu #388: `git apply`, osobny szkic PR, scalenie za zgodą Krystiana |
 
 Makiety to wydruki PDF klikalnych plansz: układ, teksty i stany są na nich, klikanie nie działa.
 **Inne otwarte:** Dependabot #115, #117, #309, #311–#313 po starcie. #121–#124 nie scalać.
