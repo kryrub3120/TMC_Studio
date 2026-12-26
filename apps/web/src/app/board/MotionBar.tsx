@@ -6,7 +6,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import { isDefaultStepName, isPlayerElement, isTextElement, isZoneElement, type Position } from '@tmc/core';
-import { scrollHorizontalStrip, useTranslation } from '@tmc/ui';
+import { scrollHorizontalStrip, useTranslation, useLayer } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { subscribeToProgress } from '../../store/usePlaybackStore';
 import { StepOptions } from './StepOptions';
@@ -74,6 +74,7 @@ export function VisionScope({ head, collapsed }: { head?: ReactNode; collapsed?:
 export function EffectsButton() {
   const { t } = useTranslation();
   const { isBarOpen, toggleBar } = useEffectPanel();
+  useLayer(isBarOpen, () => useEffectPanel.getState().toggleBar());
   return (
     <button type="button" data-testid="open-effects" aria-pressed={isBarOpen} onClick={toggleBar}
       className="mr-1 h-7 whitespace-nowrap rounded-md px-2.5 text-xs font-semibold text-text hover:bg-surface2 aria-pressed:bg-accent aria-pressed:text-slate-950 [@media(pointer:coarse)]:h-11">

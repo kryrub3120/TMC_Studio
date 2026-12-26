@@ -29,6 +29,7 @@ import {
   TutorialOverlay,
   useTranslation,
   SETTINGS_PANEL_SPACE,
+  useLayer,
 } from '@tmc/ui';
 import type { TutorialStep } from '@tmc/ui';
 import type { PitchBoardPreset, TextElement } from '@tmc/core';
@@ -325,6 +326,13 @@ export function BoardPage(props: BoardPageProps) {
   // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
   const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
   const coachingBar = rail && !focusMode && props.coaching ? coachingKind : null;
+  // What back (and Escape) closes. A Focus the tablet starts in is not a step to undo.
+  const startedInFocus = useRef(focusMode);
+  if (!focusMode) startedInFocus.current = false;
+  useLayer(focusMode && !startedInFocus.current, () => useUIStore.getState().toggleFocusMode(), { escape: true });
+  useLayer(rail && !focusMode && panel !== null, () => setPanel(null), { escape: true });
+  useLayer(!props.embedded && (squadStrip !== null || bottomStrip === 'view' || bottomStrip === 'shortcuts' || coachingBar !== null),
+    () => setBottomStrip(null));
   // "Add to the plan" goes on to name and date the plan.
   const [askPlanName, setAskPlanName] = useState(false);
   useEffect(() => {
