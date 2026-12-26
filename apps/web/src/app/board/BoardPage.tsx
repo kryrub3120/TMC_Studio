@@ -33,7 +33,7 @@ import {
 } from '@tmc/ui';
 import type { TutorialStep } from '@tmc/ui';
 import type { PitchBoardPreset, TextElement } from '@tmc/core';
-import { getPitchBoardId, DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, isTextElement } from '@tmc/core';
+import { getPitchBoardId, DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, isTextElement, planDisplayName } from '@tmc/core';
 import { ANIMATION_ENABLED, QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { useBoardStore } from '../../store';
 import { ShowHost } from '../../stage/ShowHost';
@@ -417,7 +417,8 @@ export function BoardPage(props: BoardPageProps) {
       <BoardTopBarSection
         rail={rail}
         tutorialMenu={tutorialMenu}
-        projectName={state.boardDoc.name}
+        projectName={state.boardDoc.projectType === 'session'
+          ? planDisplayName(state.boardDoc.name, state.boardDoc.sessionPlanDetails?.date) : state.boardDoc.name}
         isSaved={state.isSaved}
         isSyncing={state.isSaving}
         stepInfo={state.boardDoc.steps.length > 1 ? t('bottomSteps.counter', { current: state.currentStepIndex + 1, total: state.boardDoc.steps.length }) : undefined}

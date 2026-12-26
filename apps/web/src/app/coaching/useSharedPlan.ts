@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { newSessionDate, DEFAULT_SESSION_PLAN_DETAILS, type SessionPlanDetails } from '@tmc/core';
+import { newSessionDate, planDisplayName, planNameFromTemplate, DEFAULT_SESSION_PLAN_DETAILS, type SessionPlanDetails } from '@tmc/core';
 import { useTranslation } from '@tmc/ui';
 import { useEntitlements } from '../../hooks/useEntitlements';
 import { isSupabaseEnabled } from '../../lib/supabase';
@@ -46,10 +46,8 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
   const existing = draft?.id ? cloudProjects.find(p => p.id === draft.id) : findPlan(cloudProjects, date);
 
   const fresh = useMemo(() => {
-    const [year, month, day] = date.split('-');
-    const template = profile.sessionDefaults?.nameTemplate.trim() || t('projects.defaultSessionNameWithDate');
     return {
-      name: template.replaceAll('{date}', `${day}.${month}.${year}`),
+      name: planNameFromTemplate(profile.sessionDefaults?.nameTemplate, t('projects.defaultSessionNameWithDate')),
       details: {
         ...DEFAULT_SESSION_PLAN_DETAILS,
         date,
@@ -60,7 +58,7 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
     };
   }, [date, profile.sessionDefaults, t]);
 
-  const name = draft?.name ?? existing?.name ?? fresh.name;
+  const name = planDisplayName(draft?.name ?? existing?.name ?? fresh.name, date);
   const details = draft?.details ?? (existing ? planDetails(existing) : fresh.details);
 
   /** False, with the offer shown, when this would be one plan too many. */
@@ -99,9 +97,11 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
       if (rename !== undefined) write({}, rename);
       useSharedPlanStore.setState({ picked: { date: next, on: today } });
     } else if (allowed()) {
+      // An older name that ended with the old date loses it for good.
+      const stored = draft?.name ?? existing?.name ?? fresh.name;
       void movePlan(date, next, {
         id: draft?.id ?? existing?.id ?? null, name: rename ?? name,
-        renamed: rename !== undefined || draft?.renamed, key: draft?.key, details,
+        renamed: rename !== undefined || draft?.renamed || stored !== name, key: draft?.key, details,
       }, today);
     }
   };

@@ -40,3 +40,29 @@ export function takeDateFromName(input: string): { name: string; date?: string }
   const name = input.replace(text, ' ').replace(/\s+/g, ' ').replace(/^[\s,·–-]+|[\s,·–-]+$/g, '');
   return { name, date: `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}` };
 }
+
+const EDGES = /^[\s,·–—-]+|[\s,·–—-]+$/g;
+const written = (date: string) => date.split('-').reverse().join('.');
+
+/**
+ * The name of a new plan. The date lives in the plan's own field, so `{date}` in a
+ * template from Settings goes away together with the dash before it.
+ */
+export function planNameFromTemplate(template: string | undefined, fallback: string): string {
+  return (template ?? '').replace(/[\s,·–—-]*\{date\}/g, '').replace(EDGES, '') || fallback;
+}
+
+/**
+ * A plan's name as shown: older automatic names end with the date of the plan,
+ * which is printed next to the name anyway. Nothing is written back.
+ */
+export function planDisplayName(name: string, date: string | undefined): string {
+  if (!date || !name.endsWith(written(date))) return name;
+  return name.slice(0, -written(date).length).replace(EDGES, '') || name;
+}
+
+/** "Trening, 28.12.2026": the file of a plan says which day it is for. */
+export function planFileName(name: string, date: string | undefined): string {
+  const shown = planDisplayName(name, date);
+  return date ? `${shown}, ${written(date)}` : shown;
+}

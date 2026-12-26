@@ -12,7 +12,7 @@ import { TeamsPanel } from './TeamsPanel.js';
 import { useTranslation, LANGUAGES } from './i18n.js';
 import { PitchPanel } from './PitchPanel.js';
 import type { ArrowType, ArrowDefaults, ZoneDefaults, ArrowHead, TeamSettings, TeamSetting, PitchSettings, Team, SquadPlayer, PitchBoardPreset, LineupPreset, CoachingProfile } from '@tmc/core';
-import { DEFAULT_TEAM_SETTINGS, isAutoSessionDate, newSessionDate, FREE_SQUAD_LIMIT, PREMIUM_SQUAD_PER_TEAM_LIMIT, PREMIUM_SQUAD_TOTAL_LIMIT } from '@tmc/core';
+import { DEFAULT_TEAM_SETTINGS, isAutoSessionDate, newSessionDate, FREE_SQUAD_LIMIT, PREMIUM_SQUAD_PER_TEAM_LIMIT, PREMIUM_SQUAD_TOTAL_LIMIT, planNameFromTemplate } from '@tmc/core';
 import { OrganizationPanel, type OrganizationPanelProps } from './OrganizationPanel.js';
 import { HelpPanel } from './HelpPanel.js';
 import type { HelpCta } from './helpContent.js';
@@ -721,13 +721,7 @@ export function SettingsModal({
   const dateOffset = sessionDefaults?.dateOffsetDays ?? 1;
   const autoDate = isAutoSessionDate(sessionDefaults);
   const nextSessionDate = newSessionDate(sessionDefaults);
-  const nextSessionDateLabel = [
-    String(nextSessionDate.getDate()).padStart(2, '0'),
-    String(nextSessionDate.getMonth() + 1).padStart(2, '0'),
-    nextSessionDate.getFullYear(),
-  ].join('.');
-  const nextSessionName = (sessionDefaults?.nameTemplate.trim() || t('projects.defaultSessionNameWithDate'))
-    .replaceAll('{date}', nextSessionDateLabel);
+  const nextSessionName = planNameFromTemplate(sessionDefaults?.nameTemplate, t('projects.defaultSessionNameWithDate'));
   // Values saved before the chips existed (0–30 days) stay selectable.
   const dayChoices = [0, 1, 2, ...(dateOffset > 2 ? [dateOffset] : [])];
   const dayLabel = (days: number) => days === 0

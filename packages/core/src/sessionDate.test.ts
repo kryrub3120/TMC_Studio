@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { autoSessionDate, isAutoSessionDate, newSessionDate, takeDateFromName } from './sessionDate.js';
+import { autoSessionDate, isAutoSessionDate, newSessionDate, takeDateFromName, planDisplayName, planFileName, planNameFromTemplate } from './sessionDate.js';
 import type { SessionDefaults } from './types.js';
 
 const defaults = (patch: Partial<SessionDefaults>): SessionDefaults => ({
@@ -34,5 +34,26 @@ describe('takeDateFromName', () => {
   it('leaves other numbers and impossible dates alone', () => {
     expect(takeDateFromName('Rondo 3+2, cz. 1.2')).toEqual({ name: 'Rondo 3+2, cz. 1.2' });
     expect(takeDateFromName('Trening 31.02.2026')).toEqual({ name: 'Trening 31.02.2026' });
+  });
+});
+
+describe('the date stays out of the name of a plan', () => {
+  it('drops {date} and the dash before it from a template', () => {
+    expect(planNameFromTemplate('Trening - {date}', 'Trening')).toBe('Trening');
+    expect(planNameFromTemplate('U15 {date}', 'Trening')).toBe('U15');
+    expect(planNameFromTemplate('{date} – U15', 'Trening')).toBe('U15');
+    expect(planNameFromTemplate('{date}', 'Trening')).toBe('Trening');
+    expect(planNameFromTemplate('', 'Trening')).toBe('Trening');
+  });
+
+  it('hides the plan date at the end of an older name, and no other date', () => {
+    expect(planDisplayName('Trening - 26.12.2026', '2026-12-26')).toBe('Trening');
+    expect(planDisplayName('Po meczu 20.12.2026', '2026-12-26')).toBe('Po meczu 20.12.2026');
+    expect(planDisplayName('4-3-3', '2026-12-26')).toBe('4-3-3');
+    expect(planDisplayName('26.12.2026', '2026-12-26')).toBe('26.12.2026');
+  });
+
+  it('names the file with the day', () => {
+    expect(planFileName('Trening - 26.12.2026', '2026-12-26')).toBe('Trening, 26.12.2026');
   });
 });

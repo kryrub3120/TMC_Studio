@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  newSessionDate, takeDateFromName, DEFAULT_EXERCISE_DETAILS, DEFAULT_SESSION_PLAN_DETAILS,
+  newSessionDate, planFileName, takeDateFromName, DEFAULT_EXERCISE_DETAILS, DEFAULT_SESSION_PLAN_DETAILS,
   type ExerciseDetails, type SessionExerciseItem, type SessionPlanDetails,
 } from '@tmc/core';
 import { ProjectPreview, useTranslation, type ProjectItem, useLayer } from '@tmc/ui';
@@ -163,7 +163,7 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
         await downloadSessionPdf(
           { name: planName, details: { ...plan, date }, profile: useUIStore.getState().coachingProfile,
             projects, language, t },
-          { filename: pdfFilename(planName + ' - ' + t('boardRail.session'), kind), forPrint: useUIStore.getState().isPrintMode });
+          { filename: planFileName(pdfFilename(planName, kind), date), forPrint: useUIStore.getState().isPrintMode });
       } catch {
         setPdfError(true);
       } finally {

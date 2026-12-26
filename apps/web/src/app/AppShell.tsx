@@ -8,8 +8,8 @@ import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProjectLibraryStrip, isDialogOpen, setEscapeGuard, useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal, useLayer } from '@tmc/ui';
-import { DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS } from '@tmc/core';
-import type { BoardElement, PitchBoardPreset, Team } from '@tmc/core';
+import { DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS, planDisplayName } from '@tmc/core';
+import type { BoardDocument, BoardElement, PitchBoardPreset, Team } from '@tmc/core';
 import { type ProjectFolder } from '../lib/supabase';
 import { supabase } from '../lib/supabase';
 import {
@@ -42,6 +42,10 @@ import type { LibrarySection } from './board/BoardRail';
 import { ModalOrchestrator } from './orchestrators/ModalOrchestrator';
 import { LeavePrompt } from '../components/LeavePrompt';
 import { getFormationIds } from '@tmc/presets';
+
+/** A plan's older name ends with its date, which is shown next to the name anyway. */
+const shownName = (name: string, board: BoardDocument) =>
+  board.projectType === 'session' ? planDisplayName(name, board.sessionPlanDetails?.date) : name;
 
 const PENDING_UPGRADE_KEY = 'tmc-pending-upgrade';
 
@@ -605,7 +609,7 @@ export function AppShell() {
     const projectDocument = cloudProjectId === p.id ? document : p.document;
     return ({
     id: p.id,
-    name: p.name,
+    name: shownName(p.name, projectDocument),
     updatedAt: projectDocument.updatedAt ?? p.updated_at,
     thumbnailUrl: p.thumbnail_url ?? undefined,
     document: projectDocument,
@@ -626,7 +630,7 @@ export function AppShell() {
   const activeCloudProject = cloudProjects.find((project) => project.id === cloudProjectId);
   const activeProject: ProjectItem = {
     id: cloudProjectId ?? 'local-current-project',
-    name: document.name,
+    name: shownName(document.name, document),
     updatedAt: document.updatedAt,
     thumbnailUrl: activeCloudProject?.thumbnail_url ?? undefined,
     document,
@@ -820,7 +824,7 @@ export function AppShell() {
                 }} />;
             }}
             onDescribeBoard={() => useUIStore.getState().setBottomStrip('exercise')}
-            projects={projectItems.map((item) => item.id === cloudProjectId ? { ...item, name: document.name } : item)}
+            projects={projectItems.map((item) => item.id === cloudProjectId ? { ...item, name: shownName(document.name, document) } : item)}
             folders={folderItems}
             currentProjectId={cloudProjectId}
             isAuthenticated={authIsAuthenticated}
