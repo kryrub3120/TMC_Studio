@@ -4,20 +4,23 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { createCheckoutUrl, getDisplayPrices, SAVE_PERCENT, STRIPE_PRICES, useTranslation, type Cycle } from '@tmc/ui';
+import { CloseButton, createCheckoutUrl, getDisplayPrices, SAVE_PERCENT, STRIPE_PRICES, useTranslation, type Cycle } from '@tmc/ui';
 import { EVENTS, track } from '../lib/analytics';
 import { logger } from '../lib/logger';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/useAuthStore';
+import type { FileLook } from './buildShow';
 import type { SaveFormat, SaveScope } from './showIntent';
 
 /** The column beside or under the preview: a title, what to choose and the main button. */
-export function ShowSheet({ name, label, title, onClose, foot, children }: {
+export function ShowSheet({ name, label, title, onClose, backName, foot, children }: {
   name: string;
   label: string;
   /** Missing when the panel inside has a heading of its own. */
   title?: string;
   onClose: () => void;
+  /** Where closing leads, when not to the show. */
+  backName?: string;
   foot?: ReactNode;
   children: ReactNode;
 }) {
@@ -28,11 +31,7 @@ export function ShowSheet({ name, label, title, onClose, foot, children }: {
     <div className="tmc-share" data-testid="show-sheet" data-sheet={name} role="group" aria-label={label} ref={sheet} tabIndex={-1}>
       <div className="tmc-share-head">
         {title && <h2>{title}</h2>}
-        <button type="button" className="tmc-share-close" data-testid="show-sheet-close" aria-label={t('common.close')} onClick={onClose}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-            <path d="M5 5l14 14M19 5L5 19" />
-          </svg>
-        </button>
+        <CloseButton corner back={backName ?? t('common.show')} data-testid="show-sheet-close" onClick={onClose} />
       </div>
       <div className="tmc-share-body">{children}</div>
       {foot && <div className="tmc-share-foot">{foot}</div>}
@@ -41,6 +40,23 @@ export function ShowSheet({ name, label, title, onClose, foot, children }: {
 }
 
 export type Orientation = 'portrait' | 'landscape';
+
+/** How the file is painted; the board stays as it is. */
+export function LookChoice({ value, onChange, disabled }: { value: FileLook; onChange: (value: FileLook) => void; disabled?: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <div>
+      <span aria-hidden="true">{t('showSheet.look')}</span>
+      <div className="tmc-share-seg" data-count="3" role="group" aria-label={t('showSheet.look')}>
+        {(['color', 'print', 'bw'] as const).map((option) => (
+          <button type="button" key={option} data-testid={`show-look-${option}`} aria-pressed={value === option} disabled={disabled} onClick={() => onChange(option)}>
+            {t(`showSheet.looks.${option}`)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /** How the pitch lies in the file; the board stays as it is. */
 export function PitchChoice({ value, onChange, disabled }: { value: Orientation; onChange: (value: Orientation) => void; disabled?: boolean }) {
@@ -89,7 +105,7 @@ export interface Tile {
 
 const PLAN_OF: Record<SaveFormat, 'pro' | 'account' | 'guest'> = { film25: 'pro', film2d: 'account', gif: 'account', image: 'guest', pdf: 'pro' };
 
-export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, pitch, label, busy, onSave, failed, onShare, onClose }: {
+export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, look, pitch, label, busy, onSave, failed, onShare, onClose, backName }: {
   /** Missing for a single step: there is nothing to choose from. */
   scenes?: {
     scope: SaveScope;
@@ -106,7 +122,8 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, pitch, lab
   onChoose: (format: SaveFormat) => void;
   /** Shape of the file, drawn on each tile. */
   shape: 'wide' | 'square' | 'tall';
-  /** Missing for the PDF, which prints the board. */
+  /** Both missing for the PDF, which prints the board. */
+  look?: { value: FileLook; onChange: (value: FileLook) => void };
   pitch?: { value: Orientation; onChange: (value: Orientation) => void };
   /** Text of the main button. */
   label: string;
@@ -116,10 +133,11 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, pitch, lab
   /** Offered once the file is made. */
   onShare?: () => void;
   onClose: () => void;
+  backName?: string;
 }) {
   const { t } = useTranslation();
   return (
-    <ShowSheet name="export" label={t('showSheet.title')} title={t('showSheet.title')} onClose={onClose}
+    <ShowSheet name="export" label={t('showSheet.title')} title={t('showSheet.title')} onClose={onClose} backName={backName}
       foot={(
         <>
           <button type="button" className="tmc-share-main" data-testid="show-do-save" disabled={busy} onClick={onSave}>{label}</button>
@@ -150,7 +168,6 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, pitch, lab
           </button>
         ))}
       </div>
-      {pitch && <PitchChoice value={pitch.value} onChange={pitch.onChange} disabled={busy} />}
       {chosen === 'image' && scenes && (
         <div>
           <span aria-hidden="true">{t('sharePost.pictureView')}</span>
@@ -164,6 +181,8 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, pitch, lab
           </div>
         </div>
       )}
+      {look && <LookChoice value={look.value} onChange={look.onChange} disabled={busy} />}
+      {pitch && <PitchChoice value={pitch.value} onChange={pitch.onChange} disabled={busy} />}
       {failed && <p className="tmc-show-sheet-error" role="alert">{failed}</p>}
     </ShowSheet>
   );

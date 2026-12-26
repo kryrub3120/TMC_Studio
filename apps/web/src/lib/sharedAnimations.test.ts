@@ -1,7 +1,11 @@
 import { createDocument } from '@tmc/core';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Show } from '../stage/ShowRenderer';
-import { sharedBoard, sharedShow } from './sharedAnimations';
+import { listSharedAnimations, revokeSharedAnimation, shareAnimation, sharedBoard, sharedShow, type NewShare } from './sharedAnimations';
+
+const cloud = vi.hoisted(() => ({ dev: true, from: vi.fn() }));
+vi.mock('./devCloud', () => ({ isDevCloudActive: () => cloud.dev }));
+vi.mock('./supabase', () => ({ supabase: { from: cloud.from } }));
 
 const document = createDocument('Test');
 const player = { id: 'p1', type: 'player', team: 'home', number: 7, label: 'Kowalski', showLabel: true, position: { x: 10, y: 20 } };
@@ -32,5 +36,35 @@ describe('sharedShow', () => {
     expect(sharedBoard('Kopia', copy)?.steps[0].elements).toHaveLength(1);
     expect(sharedBoard('Kopia', { ...copy, steps: [] })).toBeNull();
     expect(sharedBoard('Kopia', {} as never)).toBeNull();
+  });
+});
+
+describe('the list of own links', () => {
+  const stored = new Map<string, string>();
+  beforeEach(() => {
+    cloud.dev = true;
+    stored.clear();
+    vi.stubGlobal('localStorage', { getItem: (key: string) => stored.get(key) ?? null, setItem: (key: string, value: string) => stored.set(key, value) });
+  });
+
+  const share = (sourceKey: string): NewShare => ({ sourceKey, projectId: null, title: sourceKey, view: 'flat', preview: null, show: sharedShow(show, false) });
+
+  it('holds working links only', async () => {
+    const first = await shareAnimation(share('a'));
+    await shareAnimation(share('b'));
+    await revokeSharedAnimation(first);
+    expect((await listSharedAnimations()).map((link) => link.title)).toEqual(['b']);
+  });
+
+  it('asks the server for working links, without the copy or the picture', async () => {
+    cloud.dev = false;
+    const order = vi.fn().mockResolvedValue({ data: [{ id: 'i', title: 'T', view: '25d', project_id: 'p', created_at: 'c', updated_at: 'u' }], error: null });
+    const is = vi.fn(() => ({ order }));
+    const select = vi.fn((_columns: string) => ({ is }));
+    cloud.from.mockReturnValue({ select });
+    expect(await listSharedAnimations()).toEqual([{ id: 'i', title: 'T', view: '25d', projectId: 'p', createdAt: 'c', updatedAt: 'u' }]);
+    expect(cloud.from).toHaveBeenCalledWith('shared_animations');
+    expect(select.mock.calls[0][0]).not.toMatch(/payload|preview|\*/);
+    expect(is).toHaveBeenCalledWith('revoked_at', null);
   });
 });

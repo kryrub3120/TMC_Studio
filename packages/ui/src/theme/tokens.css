@@ -119,25 +119,11 @@
 }
 
 /* Toast animation */
-@keyframes toastSlide {
-  0% { 
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  10% { 
-    opacity: 1;
-    transform: translateY(0);
-  }
-  90% { 
-    opacity: 1;
-    transform: translateY(0);
-  }
-  100% { 
-    opacity: 0;
-    transform: translateY(-8px);
-  }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-toast {
-  animation: toastSlide 1.2s ease forwards;
+  animation: toastIn 0.18s ease-out;
 }
