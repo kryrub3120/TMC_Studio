@@ -20,6 +20,7 @@ import {
   savePendingContentImport,
   type ContentImportRequest,
   contentImportSource,
+  importShared,
 } from '../lib/contentImport';
 import { readContentSiteReturn } from '../lib/contentSiteReturn';
 import { takeImportForSession, type ProjectImport } from '../lib/projectImport';
@@ -36,6 +37,7 @@ import { createOrganization as createOrganizationApi } from '../lib/organization
 import { BoardPage } from './board/BoardPage';
 import { ExerciseWorkspace, SessionWorkspace } from './coaching/CoachingWorkspace';
 import { ModalOrchestrator } from './orchestrators/ModalOrchestrator';
+import { LeavePrompt } from '../components/LeavePrompt';
 import { getFormationIds } from '@tmc/presets';
 
 const PENDING_UPGRADE_KEY = 'tmc-pending-upgrade';
@@ -475,6 +477,21 @@ export function AppShell() {
       setAuthModalOpen(true);
       return;
     }
+    if (request.kind === 'shared') {
+      showToast(t('sharedPage.opening'));
+      void (async () => {
+        try {
+          if (authIsAuthenticated) await useBoardStore.getState().fetchCloudProjects();
+          const result = await importShared(request);
+          if (result.status === 'ok') setPendingContentSeed({ request, seed: result.seed });
+          else showToast(t('sharedPage.goneTitle'));
+        } catch (error) {
+          logger.error('[sharedImport] failed', error);
+          showToast(t('contentImport.failed'));
+        }
+      })();
+      return;
+    }
     const client = contentClient();
     if (!client) {
       showToast(t('contentImport.failed'));
@@ -855,6 +872,7 @@ export function AppShell() {
       )}
 
       {/* Global Modals */}
+      <LeavePrompt />
       <ModalOrchestrator
         // Auth Modal
         authModalOpen={authModalOpen}

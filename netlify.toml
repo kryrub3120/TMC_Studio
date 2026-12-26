@@ -99,6 +99,12 @@
   to = "/board"
   status = 301
 
+# The page of a shared animation: the app with the tags for the link preview.
+[[redirects]]
+  from = "/a/*"
+  to = "/.netlify/functions/share-page"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/404.html"
