@@ -14,6 +14,9 @@
 .caption-hint { margin: 0; color: #cbd5e1; font-size: 13px; text-align: center; }
 .caption-tabs { display: none !important; }
 @media (max-width: 600px) {
+  /* All eight colours in one row. */
+  .caption-style:not(.compact) [data-part=color] { flex-wrap: nowrap; gap: 0; }
+  .caption-style:not(.compact) [data-part=color] button, .caption-style:not(.compact) .caption-own { width: 40px; min-width: 40px; }
   .caption-style:not(.compact) .caption-tabs { display: flex !important; width: 100%; }
   .caption-tabs button { flex: 1; width: auto; border-radius: 10px; font: 700 14px/1.2 'Inter Variable', Inter, sans-serif; }
   .caption-style:not(.compact)[data-tab=color] :is([data-part=background], [data-part=size]),

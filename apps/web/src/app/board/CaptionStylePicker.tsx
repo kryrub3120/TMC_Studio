@@ -75,9 +75,10 @@ export function CaptionStylePicker({ target = 'title', compact = false }: Props)
   const teamColor = profile.myKit?.primaryColor ?? homeColor;
   // The palette keeps its numbers; the team's colour is one more, if it is not among them.
   const extra = teamColor && !CAPTION_PALETTE.some((c) => c === teamColor.toLowerCase()) ? teamColor : undefined;
+  // Beside the animation there is room for the first four only.
   const colors: { value: string; id: string }[] = [
-    ...CAPTION_PALETTE.map((value, i) => ({ value: value as string, id: String(i) })),
-    ...(extra ? [{ value: extra, id: 'team' }] : []),
+    ...CAPTION_PALETTE.slice(0, compact ? 4 : undefined).map((value, i) => ({ value: value as string, id: String(i) })),
+    ...(extra && !compact ? [{ value: extra, id: 'team' }] : []),
   ];
   const showColors = coach && !print;
   const kept = profile.captionStyle;
