@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Konspekty mają kalendarz; szukanie działa też po dacie i nazwie ćwiczenia.
 - Skróty przy otwartej liście: 1, 2, 3, N, K. Shift+T otwiera i zamyka pasek konspektu.
 
+### Wstecz nie wyrzuca z TMC Studio (2026-12-25)
+- Wstecz w przeglądarce zamyka po kolei to, co ostatnio otwarte (na razie: logowanie, cennik, okno limitu i okno po zakupie).
+- Gdy nie ma czego zamknąć, pojawia się pytanie o wyjście (z nazwą Rondopedii itp., jeśli stamtąd przyszedłeś); czeka na zapis ostatniej zmiany, a drugi wstecz wychodzi.
+- Powrót do Rondopedii / Throwinpedii / Defensopedii ma ikonę drzwi zamiast strzałki.
+
 ### TMC Studio: strona animacji i wyłączanie zgłoszonego linku
 - **Link w poście** prowadzi do strony `/a/…` z odtwarzaniem i „Otwórz i zmień”. Można go skopiować i wyłączyć, a w poście pominąć.
 - **Na stronę** trafia tylko to, co widać w animacji; nazwiska tylko na życzenie. Ćwiczenia z biblioteki nie mają publicznego linku.

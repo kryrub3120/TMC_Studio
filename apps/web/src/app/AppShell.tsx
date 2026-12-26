@@ -40,6 +40,7 @@ import { PlanCalendar } from './coaching/PlanCalendar';
 import { toDateValue } from './coaching/useSharedPlan';
 import type { LibrarySection } from './board/BoardRail';
 import { ModalOrchestrator } from './orchestrators/ModalOrchestrator';
+import { LeavePrompt } from '../components/LeavePrompt';
 import { getFormationIds } from '@tmc/presets';
 
 const PENDING_UPGRADE_KEY = 'tmc-pending-upgrade';
@@ -901,6 +902,7 @@ export function AppShell() {
       )}
 
       {/* Global Modals */}
+      <LeavePrompt />
       <ModalOrchestrator
         // Auth Modal
         authModalOpen={authModalOpen}
