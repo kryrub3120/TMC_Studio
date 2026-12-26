@@ -624,6 +624,9 @@ export function AppShell() {
   });
 
   const activeCloudProject = cloudProjects.find((project) => project.id === cloudProjectId);
+  // The board someone came from, so that leaving an exercise or a plan returns to it.
+  const lastBoard = useRef<string>();
+  if (cloudProjectId && (document.projectType ?? 'graphic') === 'graphic') lastBoard.current = cloudProjectId;
   const activeProject: ProjectItem = {
     id: cloudProjectId ?? 'local-current-project',
     name: document.name,
@@ -653,7 +656,8 @@ export function AppShell() {
   const handleOpenDrawingBoard = async () => {
     const graphic = [...projectItems]
       .filter((project) => (project.projectType ?? 'graphic') === 'graphic')
-      .sort((a, b) => new Date(b.lastOpenedAt ?? b.updatedAt).getTime() - new Date(a.lastOpenedAt ?? a.updatedAt).getTime())[0];
+      .sort((a, b) => Number(b.id === lastBoard.current) - Number(a.id === lastBoard.current)
+        || new Date(b.lastOpenedAt ?? b.updatedAt).getTime() - new Date(a.lastOpenedAt ?? a.updatedAt).getTime())[0];
     if (graphic) await handleSelectProject(graphic.id);
     else await handleCreateProject('graphic');
   };

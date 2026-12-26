@@ -10,8 +10,8 @@ import { useUIStore } from '../../store/useUIStore';
 export function StepOptions({ dismissTools }: { dismissTools: () => void }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  useLayer(open, () => setOpen(false));
   const button = useRef<HTMLButtonElement>(null);
+  useLayer(open, () => { setOpen(false); button.current?.focus(); }, { escape: true });
   const panel = useRef<HTMLDivElement>(null);
   const isLooping = useUIStore((s) => s.isLooping);
   const duration = useUIStore((s) => s.stepDuration);

@@ -389,7 +389,7 @@ export function EffectPanels({ view, desktop = false }: { view: View; desktop?: 
   const onSpotlight = useBoardStore((s) => s.selectedIds.length === 1 &&
     s.elements.some((e) => e.id === s.selectedIds[0] && isZoneElement(e) && e.spotlight));
   const settings = useBoardStore((s) => s.document.playerOrientationSettings);
-  useLayer(panel !== null, () => open(null));
+  useLayer(panel !== null, () => open(null), { escape: true });
   // Another step or board has its own effects.
   useEffect(() => () => open(null), [index, project, open]);
 

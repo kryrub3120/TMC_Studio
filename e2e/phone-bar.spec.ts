@@ -40,6 +40,8 @@ for (const size of [{ width: 390, height: 750 }, { width: 320, height: 568 }, { 
     const elements = Number(await board.getAttribute('data-element-count'));
     await page.getByTestId('phone-add').tap();
     await inside();
+    // A person needs a moment; a second tap sooner than this is ignored.
+    await page.waitForTimeout(400);
     await page.getByTestId('phone-add-ball').tap();
     await expect(board).toHaveAttribute('data-element-count', String(elements + 1));
 

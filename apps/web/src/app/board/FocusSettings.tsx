@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isDefaultStepName } from '@tmc/core';
-import { PitchPanel, useTranslation, type PitchPanelProps } from '@tmc/ui';
+import { PitchPanel, useLayer, useTranslation, type PitchPanelProps } from '@tmc/ui';
 import { PitchQuick } from './PitchQuick';
 import { CaptionForm } from './CaptionForm';
 import { openCaptionEditor, stepCaption } from './captionEditor';
@@ -83,7 +83,12 @@ export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProj
   const ui = useUIStore.getState();
   const board = useBoardStore.getState();
   const close = () => dialog.current?.close();
-  const openDialog = (next: typeof tab) => { setTab(next); dialog.current?.showModal(); };
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const openDialog = (next: typeof tab) => { setTab(next); setDialogOpen(true); dialog.current?.showModal(); };
+  // Back and Escape close the newest of these, not the app.
+  useLayer(quick, closeQuick, { escape: true });
+  useLayer(file, closeFile, { escape: true });
+  useLayer(dialogOpen, close);
 
   /** Opens the show standing still at this step; there the picture is saved, flat or in 2.5D. */
   function savePicture() {
@@ -181,7 +186,7 @@ export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProj
         onSelectBoard={props.onSelectBoard} onClose={closeQuick} onMore={() => { closeQuick(); openDialog('pitch'); }} />}
       <dialog ref={dialog} aria-label={t(`focusSettings.${tab}`)} data-testid="focus-dialog"
         className="m-auto max-h-[86dvh] w-[min(94vw,480px)] overscroll-contain rounded-3xl bg-surface p-0 text-text shadow-xl backdrop:bg-black/50 [&_button]:min-h-11"
-        onKeyDown={e => e.stopPropagation()} onClick={e => { if (e.target === e.currentTarget) close(); }}>
+        onClose={() => setDialogOpen(false)} onKeyDown={e => e.stopPropagation()} onClick={e => { if (e.target === e.currentTarget) close(); }}>
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-surface px-4 py-1 font-semibold">
           {t(`focusSettings.${tab}`)}
           <button type="button" className="px-3 text-accent" onClick={close}>{t('motionBar.done')}</button>

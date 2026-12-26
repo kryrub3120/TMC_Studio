@@ -6,6 +6,7 @@ import { WebApp } from "./app/WebApp";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { UpdatePrompt } from "./components/UpdatePrompt";
 import { initializeMonitoring } from "./lib/monitoring";
+import { installGhostTapGuard } from "./lib/ghostTap";
 import { getPublicRoute, localizePublicPath } from "./seo/publicSeo";
 import { rememberLanguageFromUrl } from "./lib/languageFromUrl";
 import { rememberContentSiteReturn } from "./lib/contentSiteReturn";
@@ -23,6 +24,7 @@ const urlLanguage = isTauri ? null : rememberLanguageFromUrl(window.location.sea
 if (!isTauri) rememberContentSiteReturn(window.location.search, document.referrer, urlLanguage);
 
 void initializeMonitoring();
+installGhostTapGuard();
 
 function handleLanguageChange(language: Language) {
   // The app can navigate from a public page to /board without a reload. Resolve

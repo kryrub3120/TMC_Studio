@@ -75,7 +75,7 @@ export function VisionScope({ head, collapsed }: { head?: ReactNode; collapsed?:
 export function EffectsButton() {
   const { t } = useTranslation();
   const { isBarOpen, toggleBar } = useEffectPanel();
-  useLayer(isBarOpen, () => useEffectPanel.getState().toggleBar());
+  useLayer(isBarOpen, () => useEffectPanel.getState().toggleBar(), { escape: true });
   return (
     <button type="button" data-testid="open-effects" aria-pressed={isBarOpen} onClick={toggleBar}
       className="mr-1 h-7 whitespace-nowrap rounded-md px-2.5 text-xs font-semibold text-text hover:bg-surface2 aria-pressed:bg-accent aria-pressed:text-slate-950 [@media(pointer:coarse)]:h-11">
@@ -224,7 +224,12 @@ export function MotionBar({ dismissTools, center, stepArrows = false, effectsOnl
       <div className="coach-steps" data-testid="step-strip" onWheel={scrollHorizontalStrip}>
         {steps.map((step, i) => (
           <button type="button" key={step.id} ref={i === index ? active : undefined} aria-pressed={i === index}
-            data-testid={'motion-step-' + i} onClick={stopAnd(() => (i === index ? editCaption() : board.goToStep(i)))}
+            data-testid={'motion-step-' + i} onClick={(e) => stopAnd(() => {
+              if (i !== index) board.goToStep(i);
+              // One click only chooses; Enter on the chosen step still writes its caption.
+              else if (e.detail === 0) editCaption();
+            })()}
+            onDoubleClick={stopAnd(editCaption)}
             data-tip={[isDefaultStepName(step.name) ? '' : step.name, i === index ? t('motionBar.nameStep') : '',
               steps.length > 1 ? t('motionBar.moveHint') : ''].filter(Boolean).join(' · ') || undefined}
             aria-label={t('bottomSteps.defaultName', { number: i + 1 }) + (isDefaultStepName(step.name) ? '' : ': ' + step.name)}

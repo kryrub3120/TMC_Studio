@@ -1114,6 +1114,8 @@ export const TopBar: React.FC<TopBarProps> = ({
     }
     setIsEditing(false);
   };
+  // Back ends the typing and keeps the name.
+  useLayer(isEditing, handleSave);
   
   // Handle key events
   const handleKeyDown = (e: React.KeyboardEvent) => {
