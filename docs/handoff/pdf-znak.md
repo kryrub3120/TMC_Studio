@@ -11,7 +11,7 @@ Makieta zatwierdzona przez Krystiana („Tak, wdrażamy całość”): [makiety/
 
 ## Co zostało w PR 389
 
-1. Poczekać na kolejkę scalania: 381, 391, 388, 383, 387, potem 389 (każde scalenie uruchamia innym pełne testy).
+1. Poczekać na kolejkę scalania: 381, 391, 388, 383, 387, 386, 385, potem 389 (każde scalenie uruchamia innym pełne testy).
 2. W swojej kolejce: `git merge origin/main` (konflikt tylko w `CHANGELOG.md`, zostawić oba wpisy).
    Dopóki jest konflikt, GitHub nie uruchamia testów w Actions, więc ostatni commit nie ma jeszcze pełnego CI.
 3. Po zielonym CI: squash merge, sprawdzić tmcstudio.app, napisać Krystianowi „Scalono, zweryfikuj to”.
