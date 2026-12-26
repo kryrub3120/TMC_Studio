@@ -42,6 +42,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PNG, JPG, GIF i SVG z tablicy mają tło w kolorze boiska aż do brzegu, a znak TMC Studio z adresem stoi pod liniami (pion: po lewej, poziom: po prawej). SVG wcześniej nie miał znaku.
 - Znak na obrazkach, filmie i GIF-ie jest większy (postać 5,2%, adres 3,1% krótszego boku), w pełnym kryciu i czytelny na białym boisku.
 
+### Wygląd pliku: Kolor, Do druku, Czarno-białe (2026-12-26)
+- Przy włączonym widoku do druku pokaz, film, GIF, obraz i Udostępnij mają białe tło, w 2D i 2,5D (dotąd wychodziły zielone).
+- W oknach „Co zapisać?” i „Udostępnij” można wybrać wygląd samego pliku. Tablica się nie zmienia.
+
+### Widoczne „?” (2026-12-26)
+- Przycisk pomocy to okrągłe „?” na górnym pasku od tabletu w pionie w górę (dotąd tylko na szerokim ekranie).
+
+### Mały komunikat zamiast konfetti (2026-12-26)
+- Komunikaty są na dole nad paskiem, z ✓, i zostają 4 sekundy. Błąd zostaje, aż zamkniesz go X.
+- Pierwszy element na boisku nie wyrzuca już konfetti.
+
+### Udostępnione linki w panelu konta (2026-12-26)
+- **Konto → Udostępnione linki** (i „Wszystkie Twoje linki” w Udostępnij): skopiuj, otwórz albo wyłącz każdy link, także z usuniętej lub niezapisanej tablicy.
+- Link nie ma terminu ważności. Wyłączenie pyta o potwierdzenie i jest ostateczne.
+- Testy bazy potwierdzają, że usunięcie projektu albo konta wyłącza link.
+
+### Biblioteka pod boiskiem: otwieranie (2026-12-26)
+- Jedno kliknięcie pokazuje projekt na boisku, lista zostaje. Dwa kliknięcia (albo dwa stuknięcia, Enter na pokazanym) otwierają go, chowają listę i przywracają pasek edycji.
+- Przełączenie projektu nie gubi nowej, jeszcze niezapisanej tablicy; gdy zapis się nie uda, projekt się nie przełącza.
 
 ### Telefon w pionie: górny pasek i menu (2026-12-26)
 - Na telefonie u góry jest jeden rząd: menu, nazwa ze stanem zapisu, „Zapisz” i „Udostępnij”. Reszta (Biblioteka, Nowa animacja, Konspekt, Drukuj, Skład, Formacje, Focus, Pomoc, Konto) jest w menu.
@@ -99,7 +118,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### PDF-y ze znakiem TMC Studio (2026-12-26)
 - Znak TMC Studio z adresem (link do tmcstudio.app) jest na każdej stronie PDF tablicy, konspektu i ćwiczenia, w każdym planie.
 - PDF tablicy to zwykłe A4: jeden krok na stronę, z nazwą, numerem kroku i podpisem; widać bramki, plik jest dużo mniejszy.
-
 
 ### Film i obraz w kształcie boiska
 - Film, GIF, obraz i post biorą kształt z widocznego boiska (16:9, 1:1 albo 9:16), nie z okna. Przełącznik „Kształt filmu” zniknął.

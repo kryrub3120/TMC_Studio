@@ -7,7 +7,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CloseButton, useTranslation } from '@tmc/ui';
 import { canShare } from './exportVideo';
-import { PitchChoice, type Orientation } from './ShowSheet';
+import type { FileLook } from './buildShow';
+import { LookChoice, PitchChoice, type Orientation } from './ShowSheet';
 import { xPostUrl } from './sharePost';
 
 export type Post = { step: 'none' | 'failed' } | { step: 'busy'; percent: number } | { step: 'ready'; file: File; system: boolean };
@@ -23,6 +24,9 @@ export interface PostLink {
   state: 'idle' | 'busy' | 'failed' | 'limit' | 'copied';
   onCopy: () => void;
   onRevoke: () => void;
+  /** The list of all the owner's links, and how many there are once known. */
+  onAll?: () => void;
+  count?: number;
 }
 
 /** The system share sheet takes films here; asked before the file exists. */
@@ -32,6 +36,8 @@ interface SharePanelProps {
   name: string;
   /** The account or Pro panel, asked for on the way; the steps make room for it. */
   gate?: ReactNode;
+  /** What the way back from the gate is called. */
+  backLabel?: string;
   onBack: () => void;
   onClose: () => void;
   backName?: string;
@@ -39,6 +45,8 @@ interface SharePanelProps {
   onText: (text: string) => void;
   flat: boolean;
   onFlat: (flat: boolean) => void;
+  look: FileLook;
+  onLook: (value: FileLook) => void;
   /** How the pitch lies in the file. */
   pitch: Orientation;
   onPitch: (value: Orientation) => void;
@@ -58,7 +66,7 @@ interface SharePanelProps {
   onApps: (file: File) => Promise<boolean>;
 }
 
-export function SharePanel({ name, gate, onBack, onClose, backName, text, onText, flat, onFlat, pitch, onPitch, names, onNames, single, post, account, pro, link, onPrepare, onApps }: SharePanelProps) {
+export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, text, onText, flat, onFlat, look, onLook, pitch, onPitch, names, onNames, single, post, account, pro, link, onPrepare, onApps }: SharePanelProps) {
   const url = link?.on ? link.url : undefined;
   const { t } = useTranslation();
   const panel = useRef<HTMLDivElement>(null);
@@ -139,6 +147,7 @@ export function SharePanel({ name, gate, onBack, onClose, backName, text, onText
                 ))}
               </div>
             </div>
+            <LookChoice value={look} onChange={onLook} disabled={busy} />
             <PitchChoice value={pitch} onChange={onPitch} disabled={busy} />
             {names !== undefined && (
               <button type="button" role="switch" className="tmc-share-names" data-testid="share-names" aria-checked={names} disabled={busy} onClick={() => onNames(!names)}>
@@ -162,6 +171,11 @@ export function SharePanel({ name, gate, onBack, onClose, backName, text, onText
                     <button type="button" data-testid="share-link-off" disabled={busy || link.state === 'busy'} onClick={link.onRevoke}>{t('sharePost.linkOff')}</button>
                   )}
                 </div>
+                {link.onAll && (
+                  <button type="button" data-testid="share-link-all" disabled={busy} onClick={link.onAll}>
+                    {t('sharedLinks.all')}{link.count ? ` (${link.count})` : ''}
+                  </button>
+                )}
                 {(link.state === 'failed' || link.state === 'limit') && (
                   <p className="tmc-show-sheet-error" role="alert">{t(link.state === 'limit' ? 'sharePost.linkLimit' : 'sharePost.linkFailed')}</p>
                 )}
@@ -186,7 +200,7 @@ export function SharePanel({ name, gate, onBack, onClose, backName, text, onText
       </div>
       <div className="tmc-share-foot">
         {gate ? (
-          <button type="button" className="tmc-share-alt" data-testid="share-back" onClick={onBack}>{t('sharePost.back')}</button>
+          <button type="button" className="tmc-share-alt" data-testid="share-back" onClick={onBack}>{backLabel ?? t('sharePost.back')}</button>
         ) : (
           <>
             {main()}

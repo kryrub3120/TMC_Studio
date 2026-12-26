@@ -37,10 +37,13 @@ export type Theme = 'light' | 'dark';
 export type ThemeMode = 'light' | 'dark' | 'system';
 
 /** Toast message with optional duration */
+export type ToastKind = 'done' | 'info' | 'error';
+
 export interface ToastMessage {
   id: string;
   message: string;
-  duration?: number;
+  /** `done` is confirmed with a tick; an `error` stays until it is closed. */
+  kind: ToastKind;
 }
 
 export type ShortcutOverrides = Record<string, string>;
@@ -249,7 +252,8 @@ interface UIState {
   setLayerVisibility: (layer: LayerType, visible: boolean) => void;
   
   // Actions - Toast
-  showToast: (message: string, duration?: number) => void;
+  showToast: (message: string, duration?: number, kind?: Exclude<ToastKind, 'error'>) => void;
+  showError: (message: string) => void;
   clearToast: () => void;
   
   // Actions - Confirm Modal
@@ -689,22 +693,17 @@ export const useUIStore = create<UIState>()(
       },
 
       // Toast actions
-      showToast: (message, duration = 1200) => {
-        const toast: ToastMessage = {
-          id: generateToastId(),
-          message,
-          duration,
-        };
+      showToast: (message, duration = 4000, kind = 'done') => {
+        // A hint about the view must not wipe an error nobody has closed yet.
+        if (kind === 'info' && get().activeToast?.kind === 'error') return;
+        const toast: ToastMessage = { id: generateToastId(), message, kind };
         set({ activeToast: toast });
-        
-        // Auto-clear after duration
         setTimeout(() => {
-          const current = get().activeToast;
-          if (current?.id === toast.id) {
-            set({ activeToast: null });
-          }
+          if (get().activeToast?.id === toast.id) set({ activeToast: null });
         }, duration);
       },
+
+      showError: (message) => set({ activeToast: { id: generateToastId(), message, kind: 'error' } }),
       
       clearToast: () => set({ activeToast: null }),
       
@@ -716,19 +715,19 @@ export const useUIStore = create<UIState>()(
       zoomIn: () => {
         const newZoom = Math.min(ZOOM_MAX, get().zoom + ZOOM_STEP);
         set({ zoom: newZoom });
-        get().showToast(t('storeToast.zoom', { percent: Math.round(newZoom * 100) }), 800);
+        get().showToast(t('storeToast.zoom', { percent: Math.round(newZoom * 100) }), 800, 'info');
       },
       
       zoomOut: () => {
         const newZoom = Math.max(ZOOM_MIN, get().zoom - ZOOM_STEP);
         set({ zoom: newZoom });
-        get().showToast(t('storeToast.zoom', { percent: Math.round(newZoom * 100) }), 800);
+        get().showToast(t('storeToast.zoom', { percent: Math.round(newZoom * 100) }), 800, 'info');
       },
       
       zoomFit: () => {
         set({ zoom: 1 });
         // UX-C: BoardCanvasSection's zoom-fit pan effect will auto-center
-        get().showToast(t('storeToast.zoomFit'), 800);
+        get().showToast(t('storeToast.zoomFit'), 800, 'info');
       },
       
       setZoom: (zoom) => {
@@ -755,7 +754,7 @@ export const useUIStore = create<UIState>()(
         if (online) {
           get().showToast(t('storeToast.backOnline'), 1500);
         } else {
-          get().showToast(t('storeToast.offline'), 1500);
+          get().showToast(t('storeToast.offline'), 1500, 'info');
         }
       },
       
@@ -776,7 +775,7 @@ export const useUIStore = create<UIState>()(
         
         // Rate limit: only show toast if last failure was >5 seconds ago
         if (!lastFailure || now - lastFailure > 5000) {
-          get().showToast(t('storeToast.saveFailedRetry'), 3000);
+          get().showError(t('storeToast.saveFailedRetry'));
           set({ lastSaveFailureAt: now });
         }
       },
