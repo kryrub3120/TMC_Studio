@@ -30,6 +30,7 @@ import {
   useTranslation,
   SETTINGS_PANEL_SPACE,
   useLayer,
+  CloseButton,
 } from '@tmc/ui';
 import type { TutorialStep } from '@tmc/ui';
 import type { PitchBoardPreset, TextElement } from '@tmc/core';
@@ -533,15 +534,14 @@ export function BoardPage(props: BoardPageProps) {
           <BoardRail active={props.library ? libraryMark : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
-              className={`flex min-h-0 shrink-0 flex-col border-r border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
-              <div className="flex items-center border-b border-border pl-4 pr-1">
+              className={`order-last flex min-h-0 shrink-0 flex-col border-l border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
+              <div className="flex min-h-14 items-center border-b border-border pl-4 pr-2.5">
                 <h2 className="mr-auto text-sm font-semibold">{t(`boardRail.${panel}`)}</h2>
                 <button type="button" className="h-11 w-11 rounded-lg hover:bg-surface2" data-testid="panel-resize"
                   aria-label={t(expanded ? 'boardRail.shrink' : 'boardRail.expand')} onClick={() => setExpanded(!expanded)}>
                   {expanded ? '→←' : '↔'}
                 </button>
-                <button type="button" className="h-11 w-11 rounded-lg text-xl hover:bg-surface2"
-                  aria-label={t('boardRail.close')} onClick={() => setPanel(null)}>×</button>
+                <CloseButton className="my-1" aria-label={t('boardRail.close')} onClick={() => setPanel(null)} />
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
                 {panel === 'add' && <div className="flex flex-wrap gap-2 p-3 pb-0">

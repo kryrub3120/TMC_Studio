@@ -5,7 +5,7 @@ import {
   newSessionDate, planFileName, takeDateFromName, DEFAULT_EXERCISE_DETAILS, DEFAULT_SESSION_PLAN_DETAILS,
   type ExerciseDetails, type SessionExerciseItem, type SessionPlanDetails,
 } from '@tmc/core';
-import { useTranslation, type ProjectItem, useLayer } from '@tmc/ui';
+import { CloseButton, useTranslation, type ProjectItem, useLayer } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { withCurrentStepElements } from '../../store/slices/documentSlice';
@@ -52,7 +52,6 @@ type Props = CoachingData & {
 
 const soft = 'shrink-0 rounded-2xl bg-surface2 text-sm font-semibold hover:text-accent disabled:opacity-40';
 const primary = 'h-11 shrink-0 rounded-2xl bg-accent px-4 text-sm font-bold text-bg disabled:opacity-60';
-const round = 'h-11 w-11 shrink-0 rounded-full bg-surface2 text-xl hover:text-accent';
 const input = 'h-11 min-w-0 rounded-2xl border border-border bg-surface2 px-3 text-sm';
 const chip = (on: boolean) => `min-h-11 rounded-2xl px-3 text-sm font-semibold ${on ? 'bg-accent text-bg' : 'bg-surface2 hover:text-accent'}`;
 
@@ -106,7 +105,7 @@ function Popover({ title, onClose, side, wide, phone, children }: { title: strin
         : `absolute bottom-full mb-2 max-h-[min(70vh,560px)] ${wide ? 'w-[600px]' : 'w-[390px]'} max-w-[calc(100vw-24px)] rounded-3xl ${place}`}`}>
       <div className="flex items-center gap-2">
         <h2 className="min-w-0 flex-1 truncate text-base font-extrabold uppercase italic">{title}</h2>
-        <button type="button" className={round} aria-label={t('boardRail.close')} onClick={onClose}>×</button>
+        <CloseButton aria-label={t('boardRail.close')} onClick={onClose} />
       </div>
       {children}
     </div>
@@ -419,7 +418,7 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
       {kind === 'exercise' && <button type="button" data-testid="rail-add-plan" className={primary} onClick={() => add(project)}>+ {t('boardRail.addToPlan')}</button>}
       {pdfButton}
       </fieldset>
-      {!full && <button type="button" className={round} aria-label={t('boardRail.close')} onClick={onClose}>×</button>}
+      {!full && <CloseButton aria-label={t('boardRail.close')} onClick={onClose} />}
 
       {full && (phone ? ownSheet : sheetHost) && <PlanSheet host={(phone ? ownSheet : sheetHost)!} name={planName} plan={{ ...DEFAULT_SESSION_PLAN_DETAILS, ...plan }}
         subtitle={[dayDate.toLocaleDateString(language, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
