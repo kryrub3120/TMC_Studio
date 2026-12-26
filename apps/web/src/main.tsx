@@ -9,6 +9,7 @@ import { initializeMonitoring } from "./lib/monitoring";
 import { getPublicRoute, localizePublicPath } from "./seo/publicSeo";
 import { rememberLanguageFromUrl } from "./lib/languageFromUrl";
 import { rememberContentSiteReturn } from "./lib/contentSiteReturn";
+import { rememberSocialSource } from "./lib/socialSource";
 import "@fontsource-variable/inter";
 import "@fontsource/barlow-condensed/600.css";
 import "@fontsource/barlow-condensed/700.css";
@@ -21,6 +22,8 @@ const publicRoute = isTauri ? null : getPublicRoute(window.location.pathname);
 // Links from the content sites carry ?lang=; a localized public path (/pl/...) still wins.
 const urlLanguage = isTauri ? null : rememberLanguageFromUrl(window.location.search);
 if (!isTauri) rememberContentSiteReturn(window.location.search, document.referrer, urlLanguage);
+
+if (!isTauri) rememberSocialSource(window.location.search);
 
 void initializeMonitoring();
 
