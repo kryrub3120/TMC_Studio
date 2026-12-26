@@ -109,6 +109,7 @@ function onEscape(event: KeyboardEvent) {
   if (event.key !== 'Escape' || event.defaultPrevented || !top?.escape || escapeBlocked()) return;
   if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
   event.preventDefault();
+  event.stopImmediatePropagation();
   top.close();
 }
 
@@ -121,8 +122,11 @@ function start() {
   window.addEventListener('popstate', onPopState);
   window.addEventListener('pointerup', onGesture, true);
   window.addEventListener('keydown', onGesture, true);
-  window.addEventListener('keydown', onEscape);
 }
+
+// Added when the module loads, so it runs before any shortcut has had a chance to
+// clear the selection that the guard looks at.
+if (typeof window !== 'undefined') window.addEventListener('keydown', onEscape, true);
 
 /** Adds a layer; the returned function takes it off the list. */
 export function addLayer(close: () => void, options: LayerOptions = {}): () => void {

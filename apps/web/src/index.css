@@ -209,3 +209,22 @@ html.screen-lock body { position: fixed; inset: 0; width: 100%; }
     display: none !important;
   }
 }
+
+/* A small laptop or a lying iPad: the way back to the content site keeps its name,
+   so the logo and the "Saved" note make room for it, and "Not saved" shrinks to a dot. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  header:has([data-testid='content-site-return']) :is(.tmc-spare, .tmc-save:has([data-status='saved'])) {
+    display: none;
+  }
+  header:has([data-testid='content-site-return']) .tmc-save [data-status='unsaved'] {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: #f97316;
+    color: transparent;
+    font-size: 0;
+    align-self: center;
+  }
+}

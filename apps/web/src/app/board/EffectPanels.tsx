@@ -9,7 +9,7 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { isPlayerElement, isTextElement, isZoneElement, type BubbleKind, type PlayerElement, type Position, type ZoneElement } from '@tmc/core';
-import { useTranslation } from '@tmc/ui';
+import { useTranslation, useLayer } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { BoardHost } from './boardHost';
 import { CaptionForm } from './CaptionForm';
@@ -389,6 +389,7 @@ export function EffectPanels({ view, desktop = false }: { view: View; desktop?: 
   const onSpotlight = useBoardStore((s) => s.selectedIds.length === 1 &&
     s.elements.some((e) => e.id === s.selectedIds[0] && isZoneElement(e) && e.spotlight));
   const settings = useBoardStore((s) => s.document.playerOrientationSettings);
+  useLayer(panel !== null, () => open(null));
   // Another step or board has its own effects.
   useEffect(() => () => open(null), [index, project, open]);
 

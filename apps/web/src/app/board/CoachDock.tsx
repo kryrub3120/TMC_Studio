@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_TEAM_SETTINGS, FREE_SQUAD_LIMIT, isPlayerElement, type Position, type PlayerElement, type Team } from '@tmc/core';
 import { formations } from '@tmc/presets';
-import { useTranslation } from '@tmc/ui';
+import { useTranslation, useLayer } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 import { boardSquad } from '../../utils/boardSquad';
@@ -64,6 +64,8 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
   const strip = useUIStore(s => s.breakpoint !== 'sm');
   const [placing, setPlacing] = useState<{ name: string; number?: number | null; put: (position: Position) => void }>();
   const sheet = useRef<HTMLDialogElement>(null);
+  useLayer(panel !== undefined, () => setPanel(undefined));
+  useLayer(placing !== undefined, () => setPlacing(undefined));
   const startY = useRef<number>();
   const canUndo = useBoardStore(s => s.historyIndex > 0);
   const canRedo = useBoardStore(s => s.historyIndex < s.history.length - 1);

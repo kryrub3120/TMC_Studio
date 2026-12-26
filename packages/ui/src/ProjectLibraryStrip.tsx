@@ -5,6 +5,7 @@
  * full library (ProjectsDrawer), reached with onExpand.
  */
 
+import { useLayer } from './backStack.js';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ProjectType } from "@tmc/core";
 import { ConfirmModal } from "./ConfirmModal";
@@ -200,6 +201,7 @@ export function ProjectLibraryStrip({
 
   const target = menu ? projects.find((project) => project.id === menu.id) : undefined;
   const close = () => setMenu(null);
+  useLayer(Boolean(target), close);
 
   // While the menu is open, its keys must not reach the board (Delete, arrows, Escape).
   const open = Boolean(target);

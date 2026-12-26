@@ -3,6 +3,7 @@
  * Contains: logo, project name, saved status, search, export, share, help, account, Focus
  */
 
+import { useLayer } from './backStack.js';
 import React, { useState, useRef, useEffect } from 'react';
 import type { ArrowType, EquipmentType, EquipmentVariant, ZoneShape, Team, PitchBoardPreset } from '@tmc/core';
 import { DEFAULT_TEAM_SETTINGS, PITCH_BOARDS } from '@tmc/core';
@@ -368,6 +369,7 @@ const action = 'flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl t
 const MenuBackdrop: React.FC<{ onClose: () => void; interactive?: boolean }> = ({ onClose, interactive = true }) => {
   const close = React.useRef(onClose);
   close.current = onClose;
+  useLayer(interactive, onClose);
   React.useEffect(() => {
     if (!interactive) return;
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close.current(); };
@@ -1127,7 +1129,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div className="flex min-w-0 max-w-[42%] shrink items-center gap-2 sm:max-w-[38%] sm:gap-3 xl:max-w-none max-sm:order-last max-sm:h-11 max-sm:max-w-none max-sm:basis-full">
         {leading}
         {/* Logo */}
-        <div className="flex items-center gap-2">
+        <div className="tmc-spare flex items-center gap-2">
           <div className="w-6 h-6 rounded-md bg-accent flex items-center justify-center">
             <span className="text-white text-xs font-bold">T</span>
           </div>
@@ -1137,7 +1139,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
 
         {/* Divider */}
-        <div className="w-px h-5 bg-border hidden sm:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden" />
+        <div className="tmc-spare w-px h-5 bg-border hidden sm:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden" />
 
         {/* Project name + saved status */}
         <div data-tour="projects" className="flex min-w-0 items-center gap-2 px-2 py-1 -mx-2 max-sm:flex-1">
@@ -1192,7 +1194,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
 
           {/* Save status indicator (PR-L5-MINI) */}
-          <div className="hidden sm:flex lg:shrink-0 lg:whitespace-nowrap 2xl:w-28">
+          <div className="tmc-save hidden sm:flex lg:shrink-0 lg:whitespace-nowrap 2xl:w-28">
             {!isOnline ? (
               <span data-testid="save-status" data-status="offline" className="hidden text-xs px-1.5 py-0.5 rounded bg-red-500/10 text-red-400 sm:inline-flex">
                 {t('topbar.offline')}
