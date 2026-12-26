@@ -4,6 +4,7 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { clearBoard, openBoard, pressAndExpectCount, useCloudUser } from './cloud-board';
 
 test('stops at a step and saves every step as a numbered file', async ({ page }) => {
@@ -26,10 +27,13 @@ test('stops at a step and saves every step as a numbered file', async ({ page })
   await page.getByTestId('show-scope-steps').click();
   await page.getByTestId('show-format-image').click();
 
-  const names: string[] = [];
-  page.on('download', (download) => names.push(download.suggestedFilename()));
+  // On a computer the steps come down together, in one ZIP.
+  const pending = page.waitForEvent('download');
   await page.getByTestId('show-do-save').click();
-  await expect.poll(() => names.length).toBe(2);
-  expect(names[0]).toMatch(/ 01\.png$/);
-  expect(names[1]).toMatch(/ 02\.png$/);
+  const download = await pending;
+  expect(download.suggestedFilename()).toMatch(/\.zip$/);
+  // A ZIP lists the names of its files as they are.
+  const zip = (await readFile((await download.path())!)).toString('latin1');
+  expect(zip).toContain(' 01.png');
+  expect(zip).toContain(' 02.png');
 });
