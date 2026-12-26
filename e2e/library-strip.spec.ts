@@ -186,3 +186,16 @@ test('the library and the other strips are never open together', async ({ page }
   await page.keyboard.press('?');
   await expect(library).toBeHidden();
 });
+
+test('the picked project has a red trash on its picture, which asks first', async ({ page }) => {
+  await start(page);
+  const strip = page.getByTestId('library-strip');
+  await expect(strip.getByTestId('library-trash')).toHaveCount(0);
+  await strip.getByText('Pressing wysoki').click();
+  await strip.getByTestId('library-trash').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Anuluj' }).click();
+  await expect(strip.getByText('Pressing wysoki')).toBeVisible();
+  await strip.getByTestId('library-trash').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Usuń', exact: true }).click();
+  await expect(strip.getByText('Pressing wysoki')).toHaveCount(0);
+});

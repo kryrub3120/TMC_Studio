@@ -1377,7 +1377,7 @@ export const en = {
       },
     },
   },
-  projects: {
+  projects: { planDay: 'Which day?', planCreate: 'Create plan',
     strip: {
       openHintMouse: 'Double-click to open',
       openHintTouch: 'Double-tap to open',

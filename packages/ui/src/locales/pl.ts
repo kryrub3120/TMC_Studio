@@ -540,7 +540,7 @@ export const pl: Dictionary = {
     order: 'Kolejność',
     looks: 'Patrzy',
     followBall: 'Za piłką',
-    vision: 'Widzenie',
+    vision: 'Wzrok',
     showVision: 'Pokaż wizję',
     hideVision: 'Ukryj wizję',
     rotate: 'Obróć',
@@ -1183,7 +1183,7 @@ export const pl: Dictionary = {
       },
     },
   },
-  projects: {
+  projects: { planDay: 'Na który dzień?', planCreate: 'Utwórz konspekt',
     strip: {
       openHintMouse: 'Kliknij 2×, aby otworzyć',
       openHintTouch: 'Stuknij 2×, aby otworzyć',

@@ -1183,7 +1183,7 @@ export const es: Dictionary = {
       },
     },
   },
-  projects: {
+  projects: { planDay: '¿Para qué día?', planCreate: 'Crear plan',
     strip: {
       openHintMouse: 'Doble clic para abrir',
       openHintTouch: 'Toca 2× para abrir',
