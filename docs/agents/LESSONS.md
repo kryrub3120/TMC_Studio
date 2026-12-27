@@ -22,6 +22,10 @@ Niezmienniki kodu (błąd = P0): `CLAUDE.md`.
 - Strażnik opiekuna klubu blokował też `transfer_ownership()`, a test nie wywoływał tej funkcji (26.12) → każde nowe RPC
   dostaje test pgTAP, który je wywołuje i sprawdza udany wynik.
 
+- Logowanie Google stanęło na produkcji (27.12): okno zamknięte tuż po `location.assign` cofało historię (`backStack`)
+  i przerywało wyjście ze strony → gdy strona wychodzi na inny adres, nie zamykaj okien. W teście odpowiedź obcego
+  serwera musi być opóźniona, bo natychmiastowa ukrywa błąd (`e2e/google-login`).
+
 ## Proces i agenci
 
 - PR przemycił migrację na produkcję (#64) → przed merge przejrzyj `git diff --name-only origin/main...HEAD`.

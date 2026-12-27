@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Logowanie przez Google (2026-12-27)
+- Naprawione: „Kontynuuj z Google” znowu przechodzi do Google. Od 26.12 zamknięcie okna logowania przerywało to przejście.
+- Po powrocie z Google przyciskiem „wstecz” można kliknąć logowanie jeszcze raz.
+
 ### TMC Admin: klucze w sejfie (2026-12-27)
 - Klucze Google, Stripe do zmian i Buffera są czytane z sejfu Supabase (Vault), bo w Netlify nie mieszczą się w limicie 4 KB. Kolejny klucz nie wymaga zmiany w bazie.
 
