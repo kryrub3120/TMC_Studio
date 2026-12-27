@@ -18,7 +18,7 @@ import { ReactNode, useState, useRef, useEffect, useLayoutEffect, useCallback, u
 import type Konva from 'konva';
 import { DEFAULT_PITCH_SETTINGS, DEFAULT_TEAM_SETTINGS, hasSetDirection, isBallElement, isPlayerElement } from '@tmc/core';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline } from '@tmc/core';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { CoachDock } from './CoachDock';
 import { SquadStrip } from './SquadStrip';
 import { ViewButton, ViewStrip } from './ViewStrip';
@@ -58,7 +58,6 @@ export interface BoardCanvasSectionProps {
   stageRef: React.RefObject<Konva.Stage>;
   canvasWidth: number;
   canvasHeight: number;
-  zoom: number;
   pitchConfig: ReturnType<typeof import('@tmc/core').getPitchDimensions>;
   pitchSettings: PitchSettings;
   teamSettings: TeamSettings;
@@ -163,9 +162,10 @@ const MIN_CONTAINER_SIZE = 80;
 const MAX_FIT_UPSCALE = 2.8; // pitch is the hero — let it fill ~85-92% of the work area on laptops/Macs
 const PAN_CLAMP_MARGIN = 200;
 // Ctrl/⌘ + wheel is also how a trackpad pinch arrives, in steps of a few pixels.
-const PINCH_ZOOM_FACTOR = 0.01;
-/** A mouse notch with Ctrl/⌘ is about 100 and must not jump like that. */
-const PINCH_STEP_MAX = 25;
+// Twice the fingers' own scale: one hand on a Mac trackpad has little room.
+const PINCH_ZOOM_FACTOR = 0.02;
+/** A mouse notch with Ctrl/⌘ is about 100 and must not jump like that: a quarter at most. */
+const PINCH_STEP_MAX = 12.5;
 const SCROLL_ZOOM_FACTOR = 0.0025;
 /** One event never jumps further: a mouse notch is about 100, a trackpad sends many small ones. */
 const SCROLL_STEP_MAX = 60;
@@ -177,7 +177,6 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     stageRef,
     canvasWidth,
     canvasHeight,
-    zoom,
     pitchConfig,
     pitchSettings,
     teamSettings: ownTeams,
@@ -242,6 +241,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const teamSettings = useMemo(() => (exportLook === 'bw' ? paintTeams(ownTeams, 'bw') : ownTeams), [exportLook, ownTeams]);
 
 
+  const zoom = useUIStore((s) => s.zoom);
   const setZoom = useUIStore((s) => s.setZoom);
   const viewportLocked = useUIStore(isViewLocked);
   const focusMode = useUIStore((s) => s.focusMode);
@@ -535,6 +535,22 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     const isOverlay = (target: EventTarget | null) =>
       !!(target as Element).closest('[data-touch-layer], [role="dialog"], [role="menu"]');
 
+    // A trackpad sends more events than the screen shows frames: one redraw per frame.
+    let next: { x: number; y: number; zoom: number } | null = null;
+    let frame = 0;
+    const askZoom = (x: number, y: number, userZoom: number) => {
+      next = { x, y, zoom: Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, userZoom)) };
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        const asked = next;
+        next = null;
+        // Zoom and pan in one commit, or a frame shows the new size in the old place.
+        if (asked) flushSync(() => zoomAt(asked.x, asked.y, asked.zoom));
+      });
+    };
+    /** The zoom the last event left, painted or not yet. */
+    const askedZoom = () => next?.zoom ?? useUIStore.getState().zoom;
+
     const handleWheel = (e: WheelEvent) => {
       // Alt + wheel turns a player; Shift + wheel scrolls sideways.
       if (e.altKey || e.shiftKey) return;
@@ -555,7 +571,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
         ? [PINCH_STEP_MAX, PINCH_ZOOM_FACTOR]
         : [SCROLL_STEP_MAX, SCROLL_ZOOM_FACTOR];
       const delta = -Math.max(-max, Math.min(max, pixels)) * factor;
-      zoomAt(e.clientX, e.clientY, useUIStore.getState().zoom * (1 + delta));
+      askZoom(e.clientX, e.clientY, askedZoom() * (1 + delta));
     };
 
     // Safari on a Mac: a trackpad pinch. A touch screen sends these too and has its own pinch.
@@ -568,9 +584,10 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       if (e.type === 'gestureend' || isViewLocked(useUIStore.getState())) {
         pinchStartZoomRef.current = null;
       } else if (e.type === 'gesturestart' || pinchStartZoomRef.current === null) {
-        pinchStartZoomRef.current = useUIStore.getState().zoom;
+        pinchStartZoomRef.current = askedZoom();
       } else {
-        zoomAt(e.clientX, e.clientY, pinchStartZoomRef.current * e.scale);
+        // Squared, the twin of PINCH_ZOOM_FACTOR.
+        askZoom(e.clientX, e.clientY, pinchStartZoomRef.current * e.scale ** 2);
       }
     };
 
@@ -578,6 +595,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     container.addEventListener('wheel', handleWheel, { passive: false });
     gestures.forEach((type) => container.addEventListener(type, handleGesture));
     return () => {
+      cancelAnimationFrame(frame);
       container.removeEventListener('wheel', handleWheel);
       gestures.forEach((type) => container.removeEventListener(type, handleGesture));
     };
