@@ -47,6 +47,12 @@ describe('organization invitation authorization', () => {
     ).not.toThrow();
   });
 
+  it('lets a coordinator invite a coach, but not name another coordinator', () => {
+    const input = { role: 'coordinator', subscriptionTier: 'team', seatUsage: 1 };
+    expect(() => assertInvitationPermission({ ...input, invitedRole: 'member' })).not.toThrow();
+    expect(() => assertInvitationPermission({ ...input, invitedRole: 'coordinator' })).toThrow(InvitationRequestError);
+  });
+
   it.each([
     [
       { role: 'member', subscriptionTier: 'team', seatUsage: 1 },

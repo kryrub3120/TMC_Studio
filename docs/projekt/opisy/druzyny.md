@@ -15,9 +15,22 @@ Zaakceptowane przez Krystiana 27.12. Makieta zostaje poza repozytorium (repo jes
 - Zapis: `projects.version` rośnie przy każdej zmianie treści; zapis idzie tylko na wersję, od której zaczął
   (`lib/documentMerge.ts`), konspekt przez `patch_session`, drużyna przez `save_squad`.
 
-## Zostaje (PR 3)
-Wspólna praca na żywo, bazy Sztab i Klub, koordynator, zaproszenia z drużyną, limity w TMC Admin, cennik,
-lżejsza lista projektów (bez całych dokumentów), usunięcie starych tabel `teams`, `team_members` i starych pól.
+## Wspólna praca (PR 3)
+- Klub i Team: zaproszenia z rolą i drużyną, koordynator, drużyny i sztaby w Ustawieniach, limity w TMC Admin,
+  zapytanie o wycenę na cenniku (formularz i WhatsApp, `config/clubContact.ts`).
+- Bazy: Moje i Team, w Klubie Moje, Sztab i Klub. W górę idzie zawsze kopia, do bazy Klubu bez nazwisk. Kosz
+  wspólny z „kto usunął”.
+- Na żywo: kanały `squad:<id>` i `org:<id>` (Supabase Realtime, prywatne). Jedna sesja na dzień w drużynie.
+  Konspekt piszą wszyscy naraz; pole, w którym ktoś pisze, jest zajęte. Gdy oboje zmienili ten sam tekst, aplikacja
+  pyta (Moja, Ta druga, Zostaw obie). Ćwiczenie albo grafikę rysuje jedna osoba, reszta patrzy i może przejąć.
+- Lista projektów czytana porcjami po 100.
+
+## Czego jeszcze nie ma
+- Więcej niż dwa składy w drużynie Klubu (aplikacja pokazuje dwa).
+- Lista projektów nadal pobiera całe dokumenty.
+- Zajęte pole działa w „Więcej o treningu” i w arkuszu konspektu, nie w tabeli zadań sztabu i grupach.
+- Dodawanie wielu drużyn i trenerów naraz z listy.
+- Konflikt rysunku po pracy bez internetu: druga wersja zapisuje się jako prywatna kopia, bez okna.
 
 ## Co może się zepsuć i co tego pilnuje
 | Ryzyko | Test |
@@ -25,3 +38,5 @@ lżejsza lista projektów (bez całych dokumentów), usunięcie starych tabel `t
 | Ktoś zobaczy cudzą drużynę albo wrzuci projekt do cudzego klubu | `supabase/tests/database/squads.test.sql` |
 | Zniknie skład z ustawień | `squadSync.test.ts`, `squadData.test.ts` |
 | Zapis z drugiego urządzenia skasuje zmiany | `documentMerge.test.ts`, `documentSlice.cloudSave.integration.test.ts`, `sharedPlan.test.ts` |
+| Ktoś z innego klubu usłyszy zmiany na żywo | `supabase/tests/database/team_club.test.sql` |
+| Lista projektów urwie się w połowie | `pages.test.ts` |

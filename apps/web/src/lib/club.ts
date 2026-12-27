@@ -66,10 +66,12 @@ function fail(error: { message: string } | null): void {
 }
 
 export async function createClubSquad(organizationId: string, name: string, lineupNames: string[]): Promise<void> {
+  if (isDevCloudActive()) return; // DEV-ONLY: the development cloud has no squads of a club.
   fail((await supabase!.from('squads').insert({ organization_id: organizationId, name, lineup_names: lineupNames })).error);
 }
 
 export async function moveSquadToClub(squadId: string, organizationId: string): Promise<void> {
+  if (isDevCloudActive()) return; // DEV-ONLY: the development cloud has no squads of a club.
   fail((await supabase!.rpc('move_squad_to_org', { p_squad: squadId, p_org: organizationId })).error);
 }
 
