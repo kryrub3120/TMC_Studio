@@ -106,3 +106,18 @@ for (const language of ['en', 'pl', 'es']) {
     }
   });
 }
+
+test('"Save" waits until there is a picture to save, also on slow fonts', async ({ page }) => {
+  await useCloudUser(page, 'dev-e2e-save-slow-fonts', 'pro');
+  await page.route(/\.(woff2?|ttf)(\?.*)?$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await route.continue().catch(() => undefined);
+  });
+  await openBoard(page);
+  await page.getByTestId('topbar-save-image').click();
+  const save = page.getByTestId('show-do-save');
+  await expect(save).toBeDisabled();
+  const download = page.waitForEvent('download', { timeout: 15_000 });
+  await save.click();
+  expect((await download).suggestedFilename()).toMatch(/\.png$/);
+});

@@ -937,7 +937,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
           perPage={pdfChosen && !single && scopeFor('pdf', scope) === 'steps' ? { value: perPage, onChange: setPerPage } : undefined}
           look={{ value: look, onChange: (value) => { resetResult(); (format === 'pdf' ? setPdfLook : setChosenLook)(value); } }}
           pitch={format === 'pdf' ? undefined : { value: turned ?? boardPitch, onChange: (value) => { resetResult(); setTurned(value); } }}
-          label={saveLabel} busy={saving.step === 'busy'} onSave={doSave} failed={failed} onClose={closeSheet} backName={t(fromBoard.current ? 'common.board' : 'common.show')}
+          label={saveLabel} busy={saving.step === 'busy'} ready={state !== 'loading'} onSave={doSave} failed={failed} onClose={closeSheet} backName={t(fromBoard.current ? 'common.board' : 'common.show')}
           onShare={saving.step === 'downloaded' || saving.step === 'ready' ? openShare : undefined} />
       )}
       {sheet !== 'none' && sheet !== 'export' && !sharing && (
