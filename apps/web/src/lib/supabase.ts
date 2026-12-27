@@ -484,6 +484,9 @@ export interface Project {
   is_favorite: boolean;
   is_pinned: boolean;
   position: number;
+  /** Set while the project waits in Trash. */
+  deleted_at?: string | null;
+  deleted_by?: string | null;
 }
 
 export interface ProjectInsert {
@@ -495,6 +498,7 @@ export interface ProjectInsert {
 }
 
 export interface ProjectUpdate {
+  deleted_at?: string | null;
   name?: string;
   description?: string | null;
   document?: BoardDocument;
@@ -556,7 +560,36 @@ export async function getProjects(): Promise<Project[]> {
     return [];
   }
   
+  // Filtered here: a preview may run against a database that has no Trash yet.
+  return ((data ?? []) as Project[]).filter((project) => !project.deleted_at);
+}
+
+/** My projects in Trash, the latest first. Older than 7 days are gone, also before the daily cleanup. */
+export async function getTrashedProjects(): Promise<Project[]> {
+  if (isDevCloudActive()) return devCloud.getTrashedProjects(); // DEV-ONLY
+  if (!supabase) return [];
+  const user = await getCurrentUser();
+  if (!user) return [];
+  const { data, error } = await supabase
+    .from('projects')
+    .select('*')
+    .eq('user_id', user.id)
+    .gt('deleted_at', new Date(Date.now() - 7 * 86_400_000).toISOString())
+    .order('deleted_at', { ascending: false });
+  if (error) {
+    logger.error('Error fetching the Trash:', error);
+    return [];
+  }
   return (data ?? []) as Project[];
+}
+
+/** Move a project to Trash; the server sets the time and the person. */
+export async function trashProject(id: string): Promise<boolean> {
+  try {
+    return Boolean(await updateProject(id, { deleted_at: new Date().toISOString() }));
+  } catch {
+    return false;
+  }
 }
 
 /** Get single project by ID */
@@ -575,7 +608,7 @@ export async function getProject(id: string): Promise<Project | null> {
     return null;
   }
   
-  return data as Project;
+  return (data as Project).deleted_at ? null : (data as Project);
 }
 
 /** Create new project */

@@ -44,6 +44,8 @@ export interface ToastMessage {
   message: string;
   /** `done` is confirmed with a tick; an `error` stays until it is closed. */
   kind: ToastKind;
+  /** One thing to do about it, such as Undo. */
+  action?: { label: string; run: () => void };
 }
 
 export type ShortcutOverrides = Record<string, string>;
@@ -258,7 +260,7 @@ interface UIState {
   setLayerVisibility: (layer: LayerType, visible: boolean) => void;
   
   // Actions - Toast
-  showToast: (message: string, duration?: number, kind?: Exclude<ToastKind, 'error'>) => void;
+  showToast: (message: string, duration?: number, kind?: Exclude<ToastKind, 'error'>, action?: ToastMessage['action']) => void;
   showError: (message: string) => void;
   clearToast: () => void;
   
@@ -702,10 +704,10 @@ export const useUIStore = create<UIState>()(
       },
 
       // Toast actions
-      showToast: (message, duration = 4000, kind = 'done') => {
+      showToast: (message, duration = 4000, kind = 'done', action) => {
         // A hint about the view must not wipe an error nobody has closed yet.
         if (kind === 'info' && get().activeToast?.kind === 'error') return;
-        const toast: ToastMessage = { id: generateToastId(), message, kind };
+        const toast: ToastMessage = { id: generateToastId(), message, kind, action };
         set({ activeToast: toast });
         setTimeout(() => {
           if (get().activeToast?.id === toast.id) set({ activeToast: null });

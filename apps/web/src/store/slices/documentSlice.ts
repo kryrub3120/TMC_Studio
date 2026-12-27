@@ -60,6 +60,7 @@ import {
   updateProject,
   getProject,
   getProjects,
+  getTrashedProjects,
   getFolders,
   createFolder,
   uploadThumbnail,
@@ -166,6 +167,7 @@ export interface DocumentSlice {
   cloudProjectId: string | null;
   isSaving: boolean;
   cloudProjects: Project[];
+  cloudTrash: Project[];
   cloudFolders: ProjectFolder[];
   autoSaveTimer: NodeJS.Timeout | null;
   isDirty: boolean;
@@ -318,6 +320,7 @@ export const createDocumentSlice: StateCreator<
     cloudProjectId: restoreCloudProjectId(savedDoc),
     isSaving: false,
     cloudProjects: [],
+    cloudTrash: [],
     cloudFolders: [],
     autoSaveTimer: null,
     isDirty: false,
@@ -783,7 +786,9 @@ export const createDocumentSlice: StateCreator<
               // PGRST116 = the row is not visible any more (deleted elsewhere
               // or restored id from another account). Save as a new project
               // instead of failing forever.
-              if ((error as { code?: string } | null)?.code !== "PGRST116") {
+              // Nothing is written into Trash: a board still being edited is kept the same way.
+              const { code, message } = (error ?? {}) as { code?: string; message?: string };
+              if (code !== "PGRST116" && message !== "project_trashed") {
                 throw error;
               }
               logger.warn("[Cloud save] Project not found, saving as new");
@@ -918,6 +923,7 @@ export const createDocumentSlice: StateCreator<
       try {
         const projects = await getProjects();
         set({ cloudProjects: projects });
+        set({ cloudTrash: await getTrashedProjects() });
       } catch (error) {
         logger.error("Fetch projects error:", error);
       }

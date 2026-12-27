@@ -110,6 +110,7 @@ export type { Cycle } from './pricingConfig.js';
 export type { SquadPlayer } from '@tmc/core';
 export { ProjectsDrawer, ProjectPreview } from './ProjectsDrawer.js';
 export type { ProjectItem, FolderItem } from './ProjectsDrawer.js';
+export { TrashView, trashDaysLeft, TRASH_DAYS } from './TrashView.js';
 export { ProjectLibraryStrip } from './ProjectLibraryStrip.js';
 export type { ProjectLibraryStripProps } from './ProjectLibraryStrip.js';
 export { ContextMenu } from './ContextMenu.js';
