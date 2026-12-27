@@ -53,8 +53,11 @@ Od 27.12.2026, 21:27, całość koordynuje projekt Claude „INTEGRATOR TMC 2”
 - **Zrobione 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po wylogowaniu),
   #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu: mocniejsze szczypanie i jedno
   rysowanie na klatkę; język w górnym pasku po zalogowaniu i po odświeżeniu). Wcześniej #414, #417–#432. Bazy migracje po `20261231110000`.
-- **W toku:** iPhone (logowanie z filmu, konto, „Wstecz”); przeglądanie sesji
-  treningowej (makieta i opis w #435, kod w osobnym wątku, wchodzi ostatnie).
+- **W toku:** iPhone (logowanie z filmu, konto, „Wstecz”).
+- **Sesja treningowa (#441, czeka na „scal”):** części 1 i 2 z [`opisy/sesja.md`](projekt/opisy/sesja.md): plan
+  w prawym panelu, przełączanie ćwiczeń, „Usuń z sesji” z „Cofnij”, telefon i iPad, link do strony ćwiczenia.
+  Bez zmian w bazie. Na prawdziwym Macu, iPadzie i telefonie nie sprawdzono. Następny krok: część 3 (link do
+  całej sesji) po osobnym „tak” na migrację i opinii prawnika.
 - **Po scaleniu #437 do sprawdzenia:** nowe konto przez Google dostaje mail „Witamy” z regulaminem (prawdziwej
   wysyłki nie sprawdzono).
 - **Po scaleniu #439 do sprawdzenia na Macu:** szczypanie jedną ręką wystarcza i nie jest za czułe; przybliżanie

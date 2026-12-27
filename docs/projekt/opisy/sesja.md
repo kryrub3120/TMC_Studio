@@ -1,6 +1,6 @@
 # Sesja: przeglądanie, usuwanie i linki
 
-Status: części 1 i 2 DO WDROŻENIA (Krystian, 27.12.2026, 23:45: „Przemyśl to kompleksowo, zaktualizuj makietę, no i lecimy”).
+Status: części 1 i 2 W KODZIE, PR #441 (Krystian, 27.12.2026, 23:45: „Przemyśl to kompleksowo, zaktualizuj makietę, no i lecimy”).
 Część 3 (link do sesji) później, osobny PR; migracja po osobnym „tak”.
 Obrazy: `strona/img/c-sesja*`, `c-linksesji*`, `c-linkcw-pc`. Źródło makiety: `docs/handoff/makiety/sesja/`
 (`makieta.mjs`, `sesja.css`; `zrzuty.mjs` wstawia ją w działającą aplikację). To wzór wyglądu, nie kod do wklejenia.
