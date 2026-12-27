@@ -5,7 +5,7 @@
 
 /// <reference types="vite/client" />
 
-import { inPages } from './pages';
+import { projectList, PROJECT_LIST_COLUMNS } from './projectList';
 import { logger } from './logger';
 import { createClient, SupabaseClient, type User as SupabaseAuthUser } from '@supabase/supabase-js';
 import type { BoardDocument, BallDefaults, TextDefaults, EquipmentDefaults } from '@tmc/core';
@@ -549,19 +549,28 @@ export interface ProjectFolderUpdate {
   position?: number;
 }
 
+/** Documents already read, by project; a newer version is read again. */
+const knownDocuments = new Map<string, Pick<Project, 'id' | 'version' | 'document'>>();
+
 /** Get all projects for current user */
 export async function getProjects(): Promise<Project[]> {
   if (isDevCloudActive()) return devCloud.getProjects(); // DEV-ONLY
   if (!supabase) return [];
   
   const client = supabase;
-  const { data, error } = await inPages<Project>((from, to) => client
-    .from('projects')
-    .select('*')
-    .order('updated_at', { ascending: false })
-    // Two saves in one moment must not swap places between portions.
-    .order('id')
-    .range(from, to));
+  const { data, error } = await projectList<Omit<Project, 'document'>>(
+    (from, to) => client
+      .from('projects')
+      .select(PROJECT_LIST_COLUMNS)
+      .order('updated_at', { ascending: false })
+      // Two saves in one moment must not swap places between portions.
+      .order('id')
+      .range(from, to)
+      .returns<Omit<Project, 'document'>[]>(),
+    (ids) => client.from('projects').select('id, version, document').in('id', ids)
+      .returns<Pick<Project, 'id' | 'version' | 'document'>[]>(),
+    knownDocuments,
+  )();
   
   if (error) {
     logger.error('Error fetching projects:', error);
