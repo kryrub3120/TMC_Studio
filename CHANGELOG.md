@@ -20,6 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Z adresów znikają parametry (poza `utm_*`), identyfikatory i tokeny. Reklamy i Google Signals wyłączone.
 - Nowy tekst banera, polityki cookies i prywatności (PL/EN/ES), wersja dokumentów 2026-12-27.
 
+### TMC Admin: zespół, sprawdzanie ćwiczeń, kanały i statystyki (2026-12-27)
+- Jedna osoba może mieć kilka ról; nowa rola „Social media” przygotowuje wpisy, które zatwierdza właściciel.
+- Autor wysyła ćwiczenie do sprawdzenia, właściciel odsyła je z uwagą albo publikuje dokładnie tę wersję.
+- Social Media: lista naszych kont, wpis z opublikowanego ćwiczenia na kilka kont po polsku, angielsku i hiszpańsku, limity znaków. Ćwiczenie Premium daje tylko tytuł i cel.
+- Statystyki i SEO: Search Console, Google Analytics i nowe subskrypcje, pobierane raz na dobę. Bez klucza ekran mówi „Niepodłączone”.
+- Płatności: kody rabatowe, zwroty i anulowanie subskrypcji z panelu (potrzebny klucz `STRIPE_ADMIN_WRITE_KEY`; nie sprawdzone jeszcze na trybie testowym Stripe).
+- Oferty: PDF z logami i podpisem po polsku, angielsku i hiszpańsku, podgląd i wysyłka przez Postmark do jednej osoby. Wysłanej oferty nie da się zmienić. Wzór „Klub” czeka na funkcje klubowe.
+- Social Media: publikacja na Instagram, Facebook i X przez Buffera z zaplanowaną datą, sprawdzenie stanu i zasięgi raz na dobę (potrzebny klucz `BUFFER_API_KEY`; nie sprawdzone na prawdziwym koncie Buffer).
+
 ### Telefon, iPad i tablety z Androidem (2026-12-26)
 - Palcem łatwiej złapać zawodnika, zaznaczoną grupę przesuwa się razem, a przybliżanie trzyma miejsce pod palcami.
 - Na telefonie i tablecie w rogu boiska są dwa kółka: obrót boiska i kłódka obrotu. Zmieniają tylko widok, nie tablicę.

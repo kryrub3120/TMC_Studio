@@ -1,5 +1,5 @@
 /** Plain rules of the Social Media screen, kept apart so they can be tested. */
-export const CHANNELS = ["instagram", "tiktok", "facebook", "x", "rondopedia", "other"] as const;
+export const CHANNELS = ["instagram", "tiktok", "facebook", "x", "youtube", "rondopedia", "other"] as const;
 export type Channel = (typeof CHANNELS)[number];
 
 export const CHANNEL_NAMES: Record<Exclude<Channel, "other">, string> = {
@@ -7,8 +7,44 @@ export const CHANNEL_NAMES: Record<Exclude<Channel, "other">, string> = {
   tiktok: "TikTok",
   facebook: "Facebook",
   x: "X",
+  youtube: "YouTube",
   rondopedia: "Rondopedia",
 };
+
+export const NETWORKS = ["instagram", "facebook", "x", "tiktok", "youtube"] as const;
+export type Network = (typeof NETWORKS)[number];
+export const BRANDS = ["tmc", "rondo", "throwin", "defence"] as const;
+export type Brand = (typeof BRANDS)[number];
+export const BRAND_NAMES: Record<Brand, string> = { tmc: "TMC", rondo: "Rondopedia", throwin: "Throwinpedia", defence: "Defensopedia" };
+/** Longest caption each network takes. Channels without a limit of their own use the database's. */
+export const NETWORK_MAX: Partial<Record<Channel, number>> = { instagram: 2200, facebook: 5000, x: 280, tiktok: 2200, youtube: 5000 };
+export const maxLength = (channel: Channel) => NETWORK_MAX[channel] ?? 5000;
+
+export interface SocialAccount {
+  id: string;
+  network: Network;
+  handle: string;
+  brand: Brand;
+  enabled: boolean;
+  /** Connected in Buffer, so the panel can publish there itself. */
+  connected: boolean;
+}
+export const accountName = (account: Pick<SocialAccount, "network" | "handle">) => `${CHANNEL_NAMES[account.network]} @${account.handle}`;
+
+/** A published drill, as far as a post may use it. A Premium drill has no description here. */
+export interface SocialDrill {
+  id: string;
+  kind: "rondo" | "throwin" | "defence";
+  title: string;
+  access: "free" | "premium";
+  code: string;
+  slug: string;
+  changedAt: string;
+  players: string;
+  zone: string;
+  goal: string | null;
+  description: string;
+}
 
 export const SITE = "https://tmcstudio.app";
 
@@ -25,9 +61,16 @@ export interface SocialPost {
   hits: number;
   signups: number;
   boards: number;
+  accountId?: string | null;
+  campaign?: string | null;
+  draftId?: string | null;
+  lang?: "pl" | "en" | "es";
+  approval?: "ok" | "waiting";
 }
 
 export interface SocialOverview {
+  accounts_list?: SocialAccount[];
+  drills?: SocialDrill[];
   posts: SocialPost[];
   animations: { id: string; title: string }[];
   /** Whether new accounts are linked to the post they came from. */
@@ -46,7 +89,7 @@ export function statusOf(post: Pick<SocialPost, "postedUrl" | "scheduledAt" | "c
   return post.caption.trim() ? "ready" : "no-caption";
 }
 
-const SUFFIX: Record<Channel, string> = { instagram: "ig", tiktok: "tt", facebook: "fb", x: "x", rondopedia: "rondo", other: "link" };
+const SUFFIX: Record<Channel, string> = { instagram: "ig", tiktok: "tt", facebook: "fb", x: "x", youtube: "yt", rondopedia: "rondo", other: "link" };
 
 /** A short, readable code from the title, not used by any other post. */
 export function suggestCode(title: string, channel: Channel, taken: readonly string[]): string {

@@ -5,6 +5,11 @@ import { OPS_COPY } from "./opsCopy";
 import { TeamPage } from "./Team";
 import { NewsletterPage } from "./Newsletter";
 import { SocialPage } from "./Social";
+import { StatsPage } from "./Stats";
+import { Billing } from "./Billing";
+import { Offers } from "./Offers";
+import { visitors, type Stats } from "./stats";
+import { STATS_COPY } from "./statsCopy";
 import { ClubsPage, expiringClubs, GrantSection, type Club } from "./Clubs";
 import { CLUBS_COPY } from "./clubsCopy";
 import type { TeamRole } from "./roles";
@@ -12,7 +17,7 @@ import { OVERVIEW_COPY, type OverviewCopy } from "./overviewCopy";
 import type { Lang } from "./types";
 import "./overview.css";
 
-export const SECTIONS = ["dashboard", "users", "clubs", "payments", "social", "newsletter", "drills", "team", "services"] as const;
+export const SECTIONS = ["dashboard", "users", "clubs", "payments", "offers", "stats", "social", "newsletter", "drills", "team", "services"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 /** The section survives a reload through the address (#users). */
@@ -137,8 +142,37 @@ function DashboardPage({
       [session, role],
     ),
   );
+  const waiting = useLoad<{ reviews: number; posts: number }>(
+    useCallback(async () => {
+      if (role !== "owner") return { reviews: 0, posts: 0 };
+      const [reviews, social] = await Promise.all([
+        session.read("admin_reviews", {}) as Promise<{ status: string }[]>,
+        session.read("admin_social_overview", {}) as Promise<{ posts: { approval?: string }[] }>,
+      ]);
+      return {
+        reviews: reviews.filter((item) => item.status === "review").length,
+        posts: social.posts.filter((post) => post.approval === "waiting").length,
+      };
+    }, [session, role]),
+  );
+  // Visitors come from the nightly copy, so the dashboard never waits for Google.
+  const traffic = useLoad<Stats | null>(
+    useCallback(
+      () => (role === "owner" || role === "viewer"
+        ? (session.read("admin_stats", { p_days: 28 }) as Promise<Stats>)
+        : Promise.resolve(null)),
+      [session, role],
+    ),
+  );
+  const seen = traffic.data?.runs ? visitors(traffic.data) : null;
   const todo = data
     ? [
+        ...(waiting.data?.reviews
+          ? [{ title: copy.toReview(waiting.data.reviews), hint: copy.toReviewHint, action: copy.open, go: () => onOpen("drills") }]
+          : []),
+        ...(waiting.data?.posts
+          ? [{ title: copy.toApprove(waiting.data.posts), hint: copy.toApproveHint, action: copy.open, go: () => onOpen("social") }]
+          : []),
         ...expiringClubs(Array.isArray(clubs.data) ? clubs.data : []).map((club) => ({
           title: CLUBS_COPY[lang].expiring(club.name),
           hint: CLUBS_COPY[lang].until(formatDate(lang, club.grant!.until, "")),
@@ -227,6 +261,12 @@ function DashboardPage({
                 <dd>{data.paying}</dd>
                 <dd className="adm-ov-note">{copy.payingHint}</dd>
               </div>
+              {traffic.data?.runs && (
+              <div>
+                <dt>{STATS_COPY[lang].visitors}, {copy.days(28)}</dt>
+                {seen === null ? <dd className="adm-ov-note">{STATS_COPY[lang].notConnected}</dd> : <dd>{seen}</dd>}
+              </div>
+              )}
               {seesMoney && (
               <div>
                 <dt>{copy.revenue}</dt>
@@ -519,11 +559,13 @@ export function Overview({
   onSecurity,
   onOpen,
   role,
+  roles,
   onPreview,
 }: {
   /** The role whose view is shown (the main admin can preview others). */
   role: CloudSession["role"];
   onPreview: (role: TeamRole) => void;
+  roles: readonly TeamRole[];
   lang: Lang;
   session: CloudSession;
   section: Exclude<Section, "drills">;
@@ -533,7 +575,7 @@ export function Overview({
   onOpen: (section: Section) => void;
 }) {
   const [usersFilter, setUsersFilter] = useState<Filter>("all");
-  const canChange = role === "owner" || role === "support";
+  const canChange = role === "owner" || roles.includes("support");
   return (
     <main className="adm-ov">
       {section === "dashboard" ? (
@@ -550,13 +592,20 @@ export function Overview({
           }}
         />
       ) : section === "payments" ? (
-        <PaymentsPage lang={lang} session={session} />
+        <>
+          <PaymentsPage lang={lang} session={session} />
+          <Billing lang={lang} session={session} />
+        </>
+      ) : section === "offers" ? (
+        <Offers lang={lang} session={session} />
+      ) : section === "stats" ? (
+        <StatsPage lang={lang} session={session} />
       ) : section === "clubs" ? (
         <ClubsPage lang={lang} session={session} canChange={canChange} />
       ) : section === "social" ? (
-        <SocialPage lang={lang} session={session} />
+        <SocialPage lang={lang} session={session} owner={role === "owner"} />
       ) : section === "newsletter" ? (
-        <NewsletterPage lang={lang} session={session} canSend={role === "owner" || role === "newsletter"} />
+        <NewsletterPage lang={lang} session={session} canSend={role === "owner" || roles.includes("newsletter")} />
       ) : section === "team" ? (
         <TeamPage lang={lang} session={session} onPreview={onPreview} />
       ) : section === "services" ? (

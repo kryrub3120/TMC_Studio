@@ -15,6 +15,7 @@ import {
   type CloudSaveState,
 } from "./useCloudDrafts";
 import { PUBLISH_COPY, PublishPanel, usePublications } from "./PublishPanel";
+import { ReviewBar, useReviews } from "./Review";
 import { COPY, errorMessage } from "./site";
 import { tools } from "./boardCopy";
 import { Overview, readSection, type Section } from "./Overview";
@@ -216,13 +217,16 @@ export function CloudWorkspace({
   const { dark, toggle } = useAdminTheme();
   const cloud = useCloudDrafts(session);
   const publishing = usePublications(session);
+  const reviews = useReviews(session);
   // The main admin can look at the panel the way a team role sees it.
   const [preview, setPreview] = useState<TeamRole | null>(null);
   const role = preview ?? session.role;
-  const sections = sectionsFor(role);
+  const roles = preview ? [preview] : session.roles;
+  const own = session.owner ? session.role : session.roles.length ? session.roles : session.role;
+  const sections = sectionsFor(preview ?? own);
   const [section, setSection] = useState<Section>(() => {
     const wanted = readSection();
-    const allowed = sectionsFor(session.role);
+    const allowed = sectionsFor(own);
     return allowed.includes(wanted) ? wanted : allowed[0] ?? "drills";
   });
   const [drawing, setDrawing] = useState(false);
@@ -251,7 +255,7 @@ export function CloudWorkspace({
 
   const showAs = (next: TeamRole | null) => {
     setPreview(next);
-    openSection(sectionsFor(next ?? session.role)[0] ?? "drills");
+    openSection(sectionsFor(next ?? own)[0] ?? "drills");
   };
 
   const handleSignOut = async () => {
@@ -317,7 +321,7 @@ export function CloudWorkspace({
           {session.owner
             ? cloudCopy.roleOwner
             : session.role
-              ? TEAM_COPY[lang].roles[session.role as TeamRole].name
+              ? session.roles.map((id) => TEAM_COPY[lang].roles[id].name).join(", ")
               : cloudCopy.roleEditor}
         </span>
         <span
@@ -389,6 +393,7 @@ export function CloudWorkspace({
       {sections.length === 0 && <main className="adm-ov"><p>{TEAM_COPY[lang].nothingYet}</p></main>}
       {sections.length > 0 && section !== "drills" && <Overview
           role={role}
+          roles={roles}
           onPreview={showAs}
           lang={lang}
           session={session}
@@ -469,16 +474,28 @@ export function CloudWorkspace({
             : undefined
         }
         publishPanel={
-          session.owner && cloud.draft ? (
-            <PublishPanel
-              key={cloud.draft.id}
-              draft={cloud.draft}
-              lang={lang}
-              session={session}
-              saved={cloud.status.state === "idle" || cloud.status.state === "saved"}
-              publications={publishing}
-              save={cloud.saveForPublish}
-            />
+          cloud.draft ? (
+            <>
+              <ReviewBar
+                key={`review-${cloud.draft.id}`}
+                draft={cloud.draft}
+                lang={lang}
+                session={session}
+                reviews={reviews}
+                save={cloud.saveForPublish}
+              />
+              {session.owner && (
+                <PublishPanel
+                  key={cloud.draft.id}
+                  draft={cloud.draft}
+                  lang={lang}
+                  session={session}
+                  saved={cloud.status.state === "idle" || cloud.status.state === "saved"}
+                  publications={publishing}
+                  save={cloud.saveForPublish}
+                />
+              )}
+            </>
           ) : null
         }
         publishedIds={publishing.publishedIds}

@@ -63,6 +63,8 @@ export type CloudSession = {
   email: string;
   owner: boolean;
   role: Role;
+  /** All team roles; empty for the main admin. `role` is the first of them. */
+  roles: TeamRole[];
   kinds: Draft["kind"][];
   list: () => Promise<Draft[]>;
   save: (draft: Draft) => Promise<Draft>;
@@ -73,7 +75,13 @@ export type CloudSession = {
   payments: () => Promise<PaymentsResult>;
   checkServices: () => Promise<void>;
   newsletter: <T>(payload: Record<string, unknown>) => Promise<T>;
-  invite: (email: string, role: TeamRole, lang: string) => Promise<{ link: string; sent: boolean }>;
+  /** Discount codes, refunds and cancellations (main admin, after the code from the phone). */
+  billing: <T>(payload: Record<string, unknown>) => Promise<T>;
+  /** Offers as PDF and their e-mail. Main admin only. */
+  offers: <T>(payload: Record<string, unknown>) => Promise<T>;
+  /** Publishing through Buffer. Main admin only. */
+  buffer: <T>(payload: Record<string, unknown>) => Promise<T>;
+  invite: (email: string, roles: readonly TeamRole[], lang: string) => Promise<{ link: string; sent: boolean }>;
   /** Creates a club or invites a person to one; `link` is null when nothing had to be sent. */
   clubAction: (payload: Record<string, unknown>) => Promise<{ link: string | null; sent: boolean }>;
   signOut: () => Promise<void>;
@@ -89,11 +97,13 @@ export type CloudErrorCode =
   | "unauthenticated"
   | "session-expired"
   | "no-access"
+  | "second-step"
   | "not-configured"
   | "stripe-unavailable"
   | "sending-off"
   | "already-sent"
   | "nobody" | "club-without-access" | "already-member" | "already-pending" | "no-seat"
+  | "not-yet" | "expired" | "unknown-result" | "refused" | "not-connected" | "needs-picture" | "still-there"
   | "mfa-verify"
   | "mfa-enroll"
   | "bad-credentials"
@@ -387,6 +397,7 @@ export function isSessionExpired(
 interface AdminAccess {
   owner: boolean;
   role?: TeamRole;
+  roles?: TeamRole[];
   kinds: Draft["kind"][];
   /** Set when the server wants the code from the phone first. */
   mfa?: "verify" | "enroll";
@@ -412,7 +423,8 @@ function parseAdminAccess(data: unknown): AdminAccess {
   }
   const mfa = data.mfa === "verify" || data.mfa === "enroll" ? data.mfa : undefined;
   const role = TEAM_ROLES.find((item) => item === data.role);
-  return { owner: data.owner, kinds, ...(role ? { role } : {}), ...(mfa ? { mfa } : {}) };
+  const roles = Array.isArray(data.roles) ? TEAM_ROLES.filter((item) => (data.roles as unknown[]).includes(item)) : role ? [role] : [];
+  return { owner: data.owner, kinds, ...(role ? { role, roles } : {}), ...(mfa ? { mfa } : {}) };
 }
 
 async function fetchAdminAccess(client: SupabaseClient): Promise<AdminAccess> {
@@ -583,7 +595,8 @@ export async function createCloudSession(
     if (response.ok && isRecord(body)) return body;
     const code = isRecord(body) ? body.code : null;
     const known: readonly CloudErrorCode[] = [
-      "no-access", "session-expired", "rate-limited", "not-configured", "stripe-unavailable", "invalid-input", "sending-off", "already-sent", "nobody", "club-without-access", "already-member", "already-pending", "no-seat",
+      "no-access", "second-step", "session-expired", "rate-limited", "not-configured", "stripe-unavailable", "invalid-input", "sending-off", "already-sent", "nobody", "club-without-access", "already-member", "already-pending", "no-seat",
+      "conflict", "not-yet", "expired", "unknown-result", "refused", "not-connected", "needs-picture", "still-there",
     ];
     throw new CloudError(known.find((item) => item === code) ?? "unavailable");
   };
@@ -592,13 +605,17 @@ export async function createCloudSession(
     await call("admin-services");
   };
 
-  const invite = async (address: string, role: TeamRole, lang: string) =>
-    (await call("admin-invite", { email: address, role, lang })) as unknown as { link: string; sent: boolean };
+  const invite = async (address: string, roles: readonly TeamRole[], lang: string) =>
+    (await call("admin-invite", { email: address, role: roles.join(","), lang })) as unknown as { link: string; sent: boolean };
 
   const clubAction = async (payload: Record<string, unknown>) =>
     (await call("admin-clubs", payload)) as unknown as { link: string | null; sent: boolean };
 
   const newsletter = async <T,>(payload: Record<string, unknown>) => (await call("admin-newsletter", payload)) as unknown as T;
+
+  const billing = async <T,>(payload: Record<string, unknown>) => (await call("admin-billing", payload)) as unknown as T;
+  const offers = async <T,>(payload: Record<string, unknown>) => (await call("admin-offers", payload)) as unknown as T;
+  const buffer = async <T,>(payload: Record<string, unknown>) => (await call("admin-buffer", payload)) as unknown as T;
 
   const signOut = async (): Promise<void> => {
     try {
@@ -614,6 +631,7 @@ export async function createCloudSession(
     email,
     owner: access.owner,
     role: access.owner ? "owner" : access.role ?? null,
+    roles: access.owner ? [] : access.roles ?? [],
     kinds: access.kinds,
     list,
     save,
@@ -625,6 +643,9 @@ export async function createCloudSession(
     invite,
     clubAction,
     newsletter,
+    billing,
+    offers,
+    buffer,
     signOut,
   };
 }

@@ -2,13 +2,17 @@ import type { Lang } from "./types";
 
 export interface OverviewCopy {
   navLabel: string;
-  sections: { dashboard: string; users: string; payments: string; drills: string; team: string; services: string; clubs: string; newsletter: string; social: string };
+  sections: { dashboard: string; users: string; payments: string; offers: string; drills: string; team: string; services: string; stats: string; clubs: string; newsletter: string; social: string };
   loading: string;
   failed: string;
   retry: string;
   period: string;
   days: (n: number) => string;
   todo: string;
+  toReview: (n: number) => string;
+  toReviewHint: string;
+  toApprove: (n: number) => string;
+  toApproveHint: string;
   nothing: string;
   outdated: (title: string) => string;
   outdatedHint: (code: string) => string;
@@ -67,13 +71,17 @@ export interface OverviewCopy {
 export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   pl: {
     navLabel: "Działy panelu",
-    sections: { dashboard: "Pulpit", users: "Użytkownicy", payments: "Płatności", drills: "Ćwiczenia", team: "Zespół", services: "Usługi", clubs: "Kluby", newsletter: "Newsletter", social: "Social Media" },
+    sections: { dashboard: "Pulpit", users: "Użytkownicy", payments: "Płatności", offers: "Oferty", drills: "Ćwiczenia", team: "Zespół", services: "Usługi", clubs: "Kluby", newsletter: "Newsletter", social: "Social Media", stats: "Statystyki" },
     loading: "Wczytywanie…",
     failed: "Nie udało się wczytać danych.",
     retry: "Spróbuj ponownie",
     period: "Okres",
     days: (n) => `${n} dni`,
     todo: "Do załatwienia",
+    toReview: (n) => `Ćwiczenia do sprawdzenia: ${n}`,
+    toReviewHint: "Przysłane przez zespół.",
+    toApprove: (n) => `Wpisy do zatwierdzenia: ${n}`,
+    toApproveHint: "Bez Twojej zgody nie wyjdą.",
     nothing: "Nic nie czeka.",
     outdated: (title) => `Na stronie jest starsza wersja: ${title}`,
     outdatedHint: (code) => `${code}, zmiany po publikacji`,
@@ -102,7 +110,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
     week: (from, to, n) => `${from} do ${to}: ${n}`,
     changes: "Ostatnie zmiany w panelu",
     noChanges: "Brak zmian.",
-    actions: { mfa_added: "Dodane urządzenie z kodem", mfa_removed: "Usunięte urządzenie z kodem", drill_published: "Opublikowane", drill_hidden: "Zdjęte ze strony", team_invited: "Zaproszenie do zespołu", team_joined: "Nowa osoba w zespole", team_removed: "Zabrany dostęp", team_invitation_cancelled: "Cofnięte zaproszenie", pro_granted: "Nadane Pro", grant_ended: "Zabrany nadany dostęp", club_access: "Dostęp dla klubu", club_seats: "Zmiana liczby miejsc", club_member_removed: "Usunięta osoba z klubu", club_created: "Założony klub", club_invited: "Klub czeka na opiekuna", club_member_invited: "Zaproszenie do klubu", club_invitation_revoked: "Cofnięte zaproszenie do klubu", newsletter_sent: "Wysłany newsletter", shared_link_removed: "Wyłączony link do animacji" },
+    actions: { money_code_done: "Nowy kod rabatowy", money_code_end_done: "Wyłączony kod", money_refund_done: "Zwrot pieniędzy", money_cancel_done: "Anulowana subskrypcja", money_resume_done: "Przywrócona subskrypcja", team_roles_changed: "Zmienione role", drill_sent_to_review: "Wysłane do sprawdzenia", drill_returned: "Odesłane do poprawy", social_post_approved: "Zatwierdzony wpis", social_account_saved: "Zapisane konto społecznościowe", mfa_added: "Dodane urządzenie z kodem", mfa_removed: "Usunięte urządzenie z kodem", drill_published: "Opublikowane", drill_hidden: "Zdjęte ze strony", team_invited: "Zaproszenie do zespołu", team_joined: "Nowa osoba w zespole", team_removed: "Zabrany dostęp", team_invitation_cancelled: "Cofnięte zaproszenie", pro_granted: "Nadane Pro", grant_ended: "Zabrany nadany dostęp", club_access: "Dostęp dla klubu", club_seats: "Zmiana liczby miejsc", club_member_removed: "Usunięta osoba z klubu", club_created: "Założony klub", club_invited: "Klub czeka na opiekuna", club_member_invited: "Zaproszenie do klubu", club_invitation_revoked: "Cofnięte zaproszenie do klubu", newsletter_sent: "Wysłany newsletter", shared_link_removed: "Wyłączony link do animacji" },
     search: "Szukaj po nazwisku, e-mailu albo klubie",
     show: "Pokaż",
     filters: { all: "Wszyscy", free: "Darmowe", paid: "Płacący", idle: "Bez tablic" },
@@ -130,13 +138,17 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   },
   en: {
     navLabel: "Panel sections",
-    sections: { dashboard: "Dashboard", users: "Users", payments: "Payments", drills: "Drills", team: "Team", services: "Services", clubs: "Clubs", newsletter: "Newsletter", social: "Social Media" },
+    sections: { dashboard: "Dashboard", users: "Users", payments: "Payments", offers: "Offers", drills: "Drills", team: "Team", services: "Services", clubs: "Clubs", newsletter: "Newsletter", social: "Social Media", stats: "Statistics" },
     loading: "Loading…",
     failed: "Could not load the data.",
     retry: "Try again",
     period: "Period",
     days: (n) => `${n} days`,
     todo: "To do",
+    toReview: (n) => `Drills to review: ${n}`,
+    toReviewHint: "Sent by the team.",
+    toApprove: (n) => `Posts to approve: ${n}`,
+    toApproveHint: "They do not go out without you.",
     nothing: "Nothing is waiting.",
     outdated: (title) => `The site shows an older version: ${title}`,
     outdatedHint: (code) => `${code}, changed after publishing`,
@@ -165,7 +177,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
     week: (from, to, n) => `${from} to ${to}: ${n}`,
     changes: "Latest panel changes",
     noChanges: "No changes.",
-    actions: { mfa_added: "Code device added", mfa_removed: "Code device removed", drill_published: "Published", drill_hidden: "Taken off the site", team_invited: "Invitation sent", team_joined: "Joined the team", team_removed: "Access removed", team_invitation_cancelled: "Invitation cancelled", pro_granted: "Pro granted", grant_ended: "Granted access removed", club_access: "Club access", club_seats: "Seats changed", club_member_removed: "Removed from a club", club_created: "Club created", club_invited: "Club waiting for its owner", club_member_invited: "Invited to a club", club_invitation_revoked: "Club invitation withdrawn", newsletter_sent: "Newsletter sent", shared_link_removed: "Animation link turned off" },
+    actions: { money_code_done: "New discount code", money_code_end_done: "Code switched off", money_refund_done: "Refund", money_cancel_done: "Subscription cancelled", money_resume_done: "Subscription resumed", team_roles_changed: "Roles changed", drill_sent_to_review: "Sent for review", drill_returned: "Sent back", social_post_approved: "Post approved", social_account_saved: "Social account saved", mfa_added: "Code device added", mfa_removed: "Code device removed", drill_published: "Published", drill_hidden: "Taken off the site", team_invited: "Invitation sent", team_joined: "Joined the team", team_removed: "Access removed", team_invitation_cancelled: "Invitation cancelled", pro_granted: "Pro granted", grant_ended: "Granted access removed", club_access: "Club access", club_seats: "Seats changed", club_member_removed: "Removed from a club", club_created: "Club created", club_invited: "Club waiting for its owner", club_member_invited: "Invited to a club", club_invitation_revoked: "Club invitation withdrawn", newsletter_sent: "Newsletter sent", shared_link_removed: "Animation link turned off" },
     search: "Search by name, email or club",
     show: "Show",
     filters: { all: "Everyone", free: "Free", paid: "Paying", idle: "No boards" },
@@ -193,13 +205,17 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
   },
   es: {
     navLabel: "Secciones del panel",
-    sections: { dashboard: "Resumen", users: "Usuarios", payments: "Pagos", drills: "Ejercicios", team: "Equipo", services: "Servicios", clubs: "Clubes", newsletter: "Newsletter", social: "Social Media" },
+    sections: { dashboard: "Resumen", users: "Usuarios", payments: "Pagos", offers: "Ofertas", drills: "Ejercicios", team: "Equipo", services: "Servicios", clubs: "Clubes", newsletter: "Newsletter", social: "Social Media", stats: "Estadísticas" },
     loading: "Cargando…",
     failed: "No se pudieron cargar los datos.",
     retry: "Reintentar",
     period: "Periodo",
     days: (n) => `${n} días`,
     todo: "Pendiente",
+    toReview: (n) => `Ejercicios por revisar: ${n}`,
+    toReviewHint: "Enviados por el equipo.",
+    toApprove: (n) => `Publicaciones por aprobar: ${n}`,
+    toApproveHint: "No salen sin tu aprobación.",
     nothing: "Nada pendiente.",
     outdated: (title) => `El sitio muestra una versión anterior: ${title}`,
     outdatedHint: (code) => `${code}, cambios tras publicar`,
@@ -228,7 +244,7 @@ export const OVERVIEW_COPY: Record<Lang, OverviewCopy> = {
     week: (from, to, n) => `${from} a ${to}: ${n}`,
     changes: "Últimos cambios en el panel",
     noChanges: "Sin cambios.",
-    actions: { mfa_added: "Dispositivo con código añadido", mfa_removed: "Dispositivo con código quitado", drill_published: "Publicado", drill_hidden: "Retirado del sitio", team_invited: "Invitación enviada", team_joined: "Se unió al equipo", team_removed: "Acceso retirado", team_invitation_cancelled: "Invitación anulada", pro_granted: "Pro concedido", grant_ended: "Acceso concedido retirado", club_access: "Acceso para un club", club_seats: "Cambio de plazas", club_member_removed: "Persona retirada de un club", club_created: "Club creado", club_invited: "Club a la espera de responsable", club_member_invited: "Invitación a un club", club_invitation_revoked: "Invitación de club anulada", newsletter_sent: "Newsletter enviado", shared_link_removed: "Enlace a animación desactivado" },
+    actions: { money_code_done: "Nuevo código de descuento", money_code_end_done: "Código desactivado", money_refund_done: "Reembolso", money_cancel_done: "Suscripción cancelada", money_resume_done: "Suscripción reanudada", team_roles_changed: "Roles cambiados", drill_sent_to_review: "Enviado a revisión", drill_returned: "Devuelto para corregir", social_post_approved: "Publicación aprobada", social_account_saved: "Cuenta social guardada", mfa_added: "Dispositivo con código añadido", mfa_removed: "Dispositivo con código quitado", drill_published: "Publicado", drill_hidden: "Retirado del sitio", team_invited: "Invitación enviada", team_joined: "Se unió al equipo", team_removed: "Acceso retirado", team_invitation_cancelled: "Invitación anulada", pro_granted: "Pro concedido", grant_ended: "Acceso concedido retirado", club_access: "Acceso para un club", club_seats: "Cambio de plazas", club_member_removed: "Persona retirada de un club", club_created: "Club creado", club_invited: "Club a la espera de responsable", club_member_invited: "Invitación a un club", club_invitation_revoked: "Invitación de club anulada", newsletter_sent: "Newsletter enviado", shared_link_removed: "Enlace a animación desactivado" },
     search: "Buscar por nombre, correo o club",
     show: "Mostrar",
     filters: { all: "Todos", free: "Gratis", paid: "De pago", idle: "Sin pizarras" },
