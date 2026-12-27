@@ -11,11 +11,8 @@
  * subscription. Everything is best effort: errors are logged, never thrown.
  */
 
-import { legalEn } from '../../packages/ui/src/locales/legal/en';
-import { legalEs } from '../../packages/ui/src/locales/legal/es';
-import { legalPl } from '../../packages/ui/src/locales/legal/pl';
-import { LEGAL_VERSION } from '../../packages/ui/src/legal-details';
 import { CONSENT_STATEMENT, termsUrl } from './_checkoutConsent';
+import { termsAttachment } from './_termsText';
 import { unsubscribeUrl } from './_subscriptions';
 import { isContentProduct, type ContentProduct } from './_contentStripeConfig';
 import {
@@ -192,21 +189,6 @@ async function bestEffort(label: string, task: () => Promise<boolean>): Promise<
   }
 }
 
-const TERMS_TEXT: Record<EmailLanguage, typeof legalPl> = { pl: legalPl, en: legalEn, es: legalEs };
-
-/** The terms in force, as plain text attached to the confirmation. */
-export function termsAsText(language: EmailLanguage): string {
-  const { terms, updated } = TERMS_TEXT[language];
-  const blocks = [terms.title, updated.replace('{{date}}', LEGAL_VERSION), terms.intro];
-  for (const section of terms.sections) {
-    blocks.push(section.title, ...(section.paragraphs ?? []));
-    if (section.items) blocks.push(section.items.map((item) => `- ${item}`).join('\n'));
-  }
-  return `${blocks.join('\n\n')}\n`;
-}
-
-const TERMS_FILE: Record<EmailLanguage, string> = { pl: 'regulamin', en: 'terms', es: 'condiciones' };
-
 const STUDIO_PLAN_NAMES: Record<string, string> = { pro: 'TMC Studio Pro', team: 'TMC Studio Team' };
 
 const PERIOD: Record<EmailLanguage, Record<'monthly' | 'yearly', string>> = {
@@ -286,7 +268,7 @@ export function sendPurchaseConfirmationEmail(
         terms_url: termsUrl(Boolean(content), language),
       },
       metadata: { plan: planName },
-      attachments: [{ name: `${TERMS_FILE[language]}-${LEGAL_VERSION}.txt`, content: termsAsText(language) }],
+      attachments: [termsAttachment(language)],
     });
   });
 }

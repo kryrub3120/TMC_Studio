@@ -1,0 +1,14 @@
+Welcome!
+
+Your account is ready. One account works in TMC Studio, Rondopedia, Throwinpedia and Defensopedia.
+
+Open {{site_name}}: {{base_url}}
+
+By creating the account you accepted the Terms. They are attached and available at {{terms_url}}
+
+How we process your data: {{privacy_url}}
+
+A question, or something not working? Just reply to this message. If this account is not yours, write to us and we will delete it.
+
+--
+SPORTPREDICTOR sp. z o.o., ul. Marii Curie-Skłodowskiej 12, 50-381 Wrocław, Poland, KRS 0000945245, NIP 8982272393, REGON 520952838.
