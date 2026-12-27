@@ -51,11 +51,15 @@ Od 27.12.2026, 21:27, całość koordynuje projekt Claude „INTEGRATOR TMC 2”
 (źródło i aktualizacja: [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md)).
 
 - **Zrobione 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po wylogowaniu),
-  #437 (regulamin przy zakładaniu konta i mail powitalny). Wcześniej #414, #417–#432. Bazy migracje po `20261231110000`.
-- **W toku:** gładzik i język na komputerze; iPhone (logowanie z filmu, konto, „Wstecz”); przeglądanie sesji
+  #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu: mocniejsze szczypanie i jedno
+  rysowanie na klatkę; język w górnym pasku po zalogowaniu i po odświeżeniu). Wcześniej #414, #417–#432. Bazy migracje po `20261231110000`.
+- **W toku:** iPhone (logowanie z filmu, konto, „Wstecz”); przeglądanie sesji
   treningowej (makieta i opis w #435, kod w osobnym wątku, wchodzi ostatnie).
 - **Po scaleniu #437 do sprawdzenia:** nowe konto przez Google dostaje mail „Witamy” z regulaminem (prawdziwej
   wysyłki nie sprawdzono).
+- **Po scaleniu #439 do sprawdzenia na Macu:** szczypanie jedną ręką wystarcza i nie jest za czułe; przybliżanie
+  nie klatkuje; język jest w górnym pasku po zalogowaniu i zostaje po odświeżeniu. Prawdziwego gładzika nie
+  sprawdzono. Zmiany języka w ustawieniach nie udało się odtworzyć jako błędu.
 - **Nowych tematów nie zaczynać**, dopóki powyższe nie wejdzie; wyjątek: poważne błędy.
 - **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
 
