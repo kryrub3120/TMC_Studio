@@ -14,6 +14,9 @@ Niezmienniki kodu (błąd = P0): `CLAUDE.md`.
 - Emulacja to nie iPad: Pencil, dłoń i wielodotyk wymagają sprzętu → napisz w PR, czego nie sprawdzono
   (`IPAD_QA.md`).
 
+- Między 768 a 1023 px (duży telefon w poziomie, wąskie okno) górny pasek nachodził na siebie, bo testy miały 390 i 1366
+  (27.12) → układ sprawdzaj też na 768×700 myszą i 844×390 dotykiem.
+
 ## Funkcje i płatności
 
 - Nowe panele pozwalały pobrać PDF bez Pro i poza limitem (przegląd PR #336) → każda nowa droga do eksportu
@@ -26,8 +29,13 @@ Niezmienniki kodu (błąd = P0): `CLAUDE.md`.
   i przerywało wyjście ze strony → gdy strona wychodzi na inny adres, nie zamykaj okien. W teście odpowiedź obcego
   serwera musi być opóźniona, bo natychmiastowa ukrywa błąd (`e2e/google-login`).
 
+- Przycisk „Zapisz” był aktywny, zanim animacja była gotowa, a zapis kończył się po cichu (`return`) → przycisk,
+  który nie ma jeszcze z czego działać, jest nieaktywny. W teście opóźnij fonty, bo z pamięci podręcznej błąd znika.
+
 ## Proces i agenci
 
+- Netlify nie wysyła GitHubowi statusów wdrożeń: „automatyczny” smoke ruszał tylko po workflow migracji i sprawdzał
+  starą stronę → test po wdrożeniu sam pyta stronę, który commit serwuje (`/version.json`).
 - PR przemycił migrację na produkcję (#64) → przed merge przejrzyj `git diff --name-only origin/main...HEAD`.
 - DeepSeek zmienił router spoza zakresu (#203) i skopiował istniejący licznik (#207) → czytaj cały diff;
   w zadaniu podaj pliki, sygnatury i czego nie ruszać.
