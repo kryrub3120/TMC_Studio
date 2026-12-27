@@ -1300,7 +1300,7 @@ export const pl: Dictionary = {
     newFolder: 'Nowy folder',
     newSubfolder: 'Nowy podfolder',
     allProjects: 'Wszystkie projekty',
-    trash: { title: 'Kosz', note: 'Projekty leżą tu 7 dni, potem znikają na stałe.', empty: 'Opróżnij kosz', isEmpty: 'Kosz jest pusty.', restore: 'Przywróć', forever: 'Usuń na zawsze', foreverTitle: 'Usunąć na zawsze?', foreverText: 'Projekty do usunięcia na stałe: {{count}}. Tego nie można cofnąć.', daysLeft: 'Zostało dni: {{count}}', lastDay: 'Ostatni dzień' },
+    trash: { deletedBy: "Usunął(a): {{name}}", title: 'Kosz', note: 'Projekty leżą tu 7 dni, potem znikają na stałe.', empty: 'Opróżnij kosz', isEmpty: 'Kosz jest pusty.', restore: 'Przywróć', forever: 'Usuń na zawsze', foreverTitle: 'Usunąć na zawsze?', foreverText: 'Projekty do usunięcia na stałe: {{count}}. Tego nie można cofnąć.', daysLeft: 'Zostało dni: {{count}}', lastDay: 'Ostatni dzień' },
     unsorted: 'Nieposegregowane', selectProject: 'Zaznacz {{name}}', unselectProject: 'Odznacz {{name}}', selectedCount: 'Zaznaczono: {{count}}', selectAll: 'Zaznacz widoczne', clearSelection: 'Wyczyść', deleteSelected: 'Usuń zaznaczone', deleteSelectedTitle: 'Usunąć {{count}} projektów?', deleteSelectedDescription: 'Możesz je przywrócić z kosza przez 7 dni. Konspekty zachowują zapisane obrazki ćwiczeń.',
     moveToRoot: 'Przenieś do głównego',
     noProjectsYet: 'Brak projektów',
@@ -1961,6 +1961,7 @@ export const pl: Dictionary = {
     },
   },
   legal: legalPl,
+  club: {"bank": {"label": "Baza", "mine": "Moje", "team": "Team", "staff": "Sztab", "club": "Klub"}, "squad": "Drużyna", "proposed": "Propozycja", "failed": "Nie udało się. Spróbuj ponownie.", "step": {"toTeam": "Daj Teamowi", "toStaff": "Daj sztabowi", "propose": "Zaproponuj do bazy Klubu", "toClub": "Dodaj do bazy Klubu", "copyMine": "Zrób swoją kopię", "accept": "Przyjmij do bazy Klubu", "reject": "Odrzuć"}, "done": {"toTeam": "Kopia jest w bazie Teamu.", "toStaff": "Kopia jest w bazie sztabu.", "propose": "Wysłane do koordynatora.", "toClub": "Kopia jest w bazie Klubu.", "copyMine": "Kopia jest w Twojej bazie.", "accept": "Kopia jest w bazie Klubu.", "reject": "Odrzucone."}},
   organizationPanel: {
     expired: "Plan wygasł. Wspólne rzeczy można czytać, ale nie zmieniać; prywatne działają dalej.",
     squads: { title: "Drużyny i sztaby", everyone: "Cały Team pracuje z tą drużyną.", placeholder: "np. U15", add: "Dodaj drużynę", more: "Macie więcej drużyn? Porozmawiajmy" },

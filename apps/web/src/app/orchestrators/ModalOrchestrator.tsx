@@ -133,6 +133,10 @@ interface ModalOrchestratorProps {
   onSettingsDevLogin?: (tier: 'guest' | 'free' | 'pro' | 'team') => void;
   onClearDevData?: () => void;
   organizationPanelProps?: OrganizationPanelProps;
+  /** The library of a Team or Club: its tabs, the projects in the open one and what can be done with them. */
+  libraryHeader?: React.ReactNode;
+  libraryItems?: ProjectItem[];
+  libraryActions?: (projectId: string) => { label: string; onClick: () => void }[];
   theme: 'light' | 'dark';
   gridVisible: boolean;
   snapEnabled: boolean;
@@ -265,7 +269,9 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         isOpen={props.projectsDrawerOpen}
         initialFilter={props.libraryFilter}
         onClose={props.onCloseProjectsDrawer}
-        projects={props.projectItems}
+        projects={props.libraryItems ?? props.projectItems}
+        header={props.libraryHeader}
+        projectActions={props.libraryActions}
         folders={props.projectsFolders}
         currentProjectId={props.currentProjectId}
         isAuthenticated={props.authIsAuthenticated}

@@ -24,6 +24,10 @@ import { ProjectBadge, useProjectMeta } from "./ProjectBadge";
 export interface ProjectItem {
   /** When it was moved to Trash. */
   deletedAt?: string;
+  /** Who moved it to Trash, shown in a shared Trash. */
+  deletedBy?: string;
+  /** A Team's or a Club's work. */
+  shared?: boolean;
   id: string;
   name: string;
   updatedAt: string;
@@ -413,6 +417,10 @@ interface ProjectsDrawerProps {
     sessionPlanDetails?: SessionPlanDetails;
   }) => void;
   onAttachGraphicToExercise?: (sourceGraphicProjectId: string) => void;
+  /** Shown above the list, e.g. which library of a club is open. */
+  header?: React.ReactNode;
+  /** More rows in a project's menu. */
+  projectActions?: (projectId: string) => { label: string; onClick: () => void }[];
 }
 
 export function ProjectsDrawer({
@@ -448,6 +456,8 @@ export function ProjectsDrawer({
   onRefresh,
   onUpdateCurrentProjectMetadata,
   onAttachGraphicToExercise,
+  header,
+  projectActions,
 }: ProjectsDrawerProps) {
   useLayer(isOpen, onClose, { escape: true });
   const { t } = useTranslation();
@@ -828,6 +838,7 @@ export function ProjectsDrawer({
         icon: "📋",
         onClick: () => onDuplicateProject(project.id),
       },
+      ...(projectActions?.(project.id) ?? []).map((action, index) => ({ ...action, icon: "↗️", divider: index === 0 })),
       {
         label: t("projects.delete"),
         icon: "🗑️",
@@ -2614,6 +2625,8 @@ export function ProjectsDrawer({
             </div>
           )}
         </div>
+
+        {header}
 
         <div className="grid min-h-0 flex-1 md:grid-cols-[210px_minmax(0,1fr)]">
           <aside className="hidden min-h-0 border-r border-border bg-surface md:flex md:flex-col">

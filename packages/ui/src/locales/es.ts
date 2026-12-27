@@ -1300,7 +1300,7 @@ export const es: Dictionary = {
     newFolder: 'Nueva carpeta',
     newSubfolder: 'Nueva subcarpeta',
     allProjects: 'Todos los proyectos',
-    trash: { title: 'Papelera', note: 'Los proyectos se quedan aquí 7 días y después desaparecen para siempre.', empty: 'Vaciar papelera', isEmpty: 'La papelera está vacía.', restore: 'Restaurar', forever: 'Eliminar para siempre', foreverTitle: '¿Eliminar para siempre?', foreverText: 'Se eliminarán para siempre: {{count}}. No se puede deshacer.', daysLeft: 'Quedan {{count}} días', lastDay: 'Último día' },
+    trash: { deletedBy: "Eliminado por {{name}}", title: 'Papelera', note: 'Los proyectos se quedan aquí 7 días y después desaparecen para siempre.', empty: 'Vaciar papelera', isEmpty: 'La papelera está vacía.', restore: 'Restaurar', forever: 'Eliminar para siempre', foreverTitle: '¿Eliminar para siempre?', foreverText: 'Se eliminarán para siempre: {{count}}. No se puede deshacer.', daysLeft: 'Quedan {{count}} días', lastDay: 'Último día' },
     unsorted: 'Sin clasificar', selectProject: 'Seleccionar {{name}}', unselectProject: 'Deseleccionar {{name}}', selectedCount: 'Seleccionados: {{count}}', selectAll: 'Seleccionar visibles', clearSelection: 'Limpiar', deleteSelected: 'Eliminar seleccionados', deleteSelectedTitle: '¿Eliminar {{count}} proyectos?', deleteSelectedDescription: 'Puedes restaurarlos desde la papelera durante 7 días. Las sesiones conservan las imágenes guardadas de los ejercicios.',
     moveToRoot: 'Mover a raíz',
     noProjectsYet: 'Aún no hay proyectos',
@@ -1961,6 +1961,7 @@ export const es: Dictionary = {
     },
   },
   legal: legalEs,
+  club: {"bank": {"label": "Biblioteca", "mine": "Mía", "team": "Team", "staff": "Cuerpo técnico", "club": "Club"}, "squad": "Equipo", "proposed": "Propuesta", "failed": "No ha funcionado. Inténtalo de nuevo.", "step": {"toTeam": "Dar al Team", "toStaff": "Dar al cuerpo técnico", "propose": "Proponer a la biblioteca del club", "toClub": "Añadir a la biblioteca del club", "copyMine": "Hacer mi copia", "accept": "Aceptar en la biblioteca del club", "reject": "Rechazar"}, "done": {"toTeam": "Hay una copia en la biblioteca del Team.", "toStaff": "Hay una copia en la biblioteca del cuerpo técnico.", "propose": "Enviado al coordinador.", "toClub": "Hay una copia en la biblioteca del club.", "copyMine": "La copia está en tu biblioteca.", "accept": "Hay una copia en la biblioteca del club.", "reject": "Rechazado."}},
   organizationPanel: {
     expired: "El plan ha terminado. Lo compartido se puede leer, pero no cambiar; lo privado sigue funcionando.",
     squads: { title: "Equipos y cuerpos técnicos", everyone: "Todo el Team trabaja con este equipo.", placeholder: "p. ej. U15", add: "Añadir equipo", more: "¿Más equipos? Hablemos" },

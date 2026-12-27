@@ -4,6 +4,9 @@
  * Pure composition - no board/canvas logic
  */
 
+import { useClubStore } from '../store/useClubStore';
+import { useLibraryBanks } from './coaching/useLibraryBanks';
+import { isPrivate } from '../lib/banks';
 import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -220,6 +223,7 @@ export function AppShell() {
 
   // Board store - minimal global state
   const cloudProjects = useBoardStore((s) => s.cloudProjects);
+  const clubPeople = useClubStore((s) => s.people);
   const cloudProjectId = useBoardStore((s) => s.cloudProjectId);
   const hasElements = useBoardStore((s) => s.elements.length > 0);
   const document = useBoardStore((s) => s.document);
@@ -690,6 +694,7 @@ export function AppShell() {
     thumbnailUrl: p.thumbnail_url ?? undefined, projectType: p.document.projectType ?? 'graphic',
     isCloud: true,
     sessionPlanDetails: p.document.sessionPlanDetails, deletedAt: p.deleted_at ?? undefined,
+    shared: !isPrivate(p), deletedBy: !isPrivate(p) && p.deleted_by ? clubPeople[p.deleted_by] : undefined,
   }));
   const projectItems: ProjectItem[] = cloudProjects.map((p) => {
     const projectDocument = cloudProjectId === p.id ? document : p.document;
@@ -713,6 +718,7 @@ export function AppShell() {
   });
   });
 
+  const library = useLibraryBanks(cloudProjects, projectItems);
   const activeCloudProject = cloudProjects.find((project) => project.id === cloudProjectId);
   const activeProject: ProjectItem = {
     id: cloudProjectId ?? 'local-current-project',
@@ -1119,6 +1125,9 @@ export function AppShell() {
         libraryFilter={librarySection}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         projectItems={projectItems}
+        libraryHeader={library.header}
+        libraryItems={library.items}
+        libraryActions={library.actions}
         projectsFolders={folderItems}
         currentProjectId={cloudProjectId}
         projectsIsLoading={projectsController.isLoading}

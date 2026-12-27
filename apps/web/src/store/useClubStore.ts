@@ -1,6 +1,7 @@
 /** The club I belong to, the squads I work with and the one that is open. */
 import { create } from 'zustand';
-import { getClubPeople, getMyClub, getSquads, type Club, type SquadInfo } from '../lib/club';
+import { getClubPeople, getMyClub, getProposals, getSquads, type Club, type SquadInfo } from '../lib/club';
+import type { Bank } from '../lib/banks';
 
 export const ACTIVE_SQUAD_KEY = 'tmc-studio-active-squad';
 
@@ -10,6 +11,11 @@ interface ClubState {
   people: Record<string, string>;
   /** The squad chosen on this device; null until one is picked. */
   picked: string | null;
+  /** The library shown. */
+  bank: Bank;
+  /** Projects waiting for the coordinator. */
+  proposals: string[];
+  showBank: (bank: Bank) => void;
   refresh: () => Promise<void>;
   pick: (squadId: string) => void;
   clear: () => void;
@@ -28,15 +34,18 @@ export const useClubStore = create<ClubState>((set) => ({
   squads: [],
   people: {},
   picked: read(),
+  bank: 'mine',
+  proposals: [],
+  showBank: (bank) => set({ bank }),
   refresh: async () => {
     const club = await getMyClub();
     if (!club) {
-      set({ club: null, squads: [], people: {} });
+      set({ club: null, squads: [], people: {}, proposals: [], bank: 'mine' });
       return;
     }
-    const [squads, people] = await Promise.all([getSquads(), getClubPeople(club.id)]);
+    const [squads, people, proposals] = await Promise.all([getSquads(), getClubPeople(club.id), getProposals()]);
     // Only the squads I work with: a coordinator sees all, a coach their own staffs.
-    set({ club, squads: squads.filter((s) => s.organizationId === club.id || s.organizationId === null), people });
+    set({ club, squads, people, proposals });
   },
   pick: (squadId) => {
     try {
@@ -44,7 +53,7 @@ export const useClubStore = create<ClubState>((set) => ({
     } catch { /* Private mode: kept in memory. */ }
     set({ picked: squadId });
   },
-  clear: () => set({ club: null, squads: [], people: {} }),
+  clear: () => set({ club: null, squads: [], people: {}, proposals: [], bank: 'mine' }),
 }));
 
 /**

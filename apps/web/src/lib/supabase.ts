@@ -567,7 +567,7 @@ export async function getProjects(): Promise<Project[]> {
   return ((data ?? []) as Project[]).filter((project) => !project.deleted_at);
 }
 
-/** My projects in Trash, the latest first. Older than 7 days are gone, also before the daily cleanup. */
+/** My projects and my club's in Trash, the latest first. Older than 7 days are gone, also before the daily cleanup. */
 export async function getTrashedProjects(): Promise<Project[]> {
   if (isDevCloudActive()) return devCloud.getTrashedProjects(); // DEV-ONLY
   if (!supabase) return [];
@@ -576,7 +576,8 @@ export async function getTrashedProjects(): Promise<Project[]> {
   const { data, error } = await supabase
     .from('projects')
     .select('*')
-    .eq('user_id', user.id)
+    // Row security already limits the club's part to what I may see.
+    .or(`user_id.eq.${user.id},organization_id.not.is.null`)
     .gt('deleted_at', new Date(Date.now() - 7 * 86_400_000).toISOString())
     .order('deleted_at', { ascending: false });
   if (error) {

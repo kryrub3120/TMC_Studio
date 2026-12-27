@@ -1494,7 +1494,7 @@ export const en = {
     newFolder: 'New Folder',
     newSubfolder: 'New Subfolder',
     allProjects: 'All Projects',
-    trash: { title: 'Trash', note: 'Projects stay here for 7 days, then they are gone for good.', empty: 'Empty trash', isEmpty: 'Trash is empty.', restore: 'Restore', forever: 'Delete forever', foreverTitle: 'Delete forever?', foreverText: '{{count}} will be removed for good. This cannot be undone.', daysLeft: '{{count}} days left', lastDay: 'Last day' },
+    trash: { deletedBy: "Deleted by {{name}}", title: 'Trash', note: 'Projects stay here for 7 days, then they are gone for good.', empty: 'Empty trash', isEmpty: 'Trash is empty.', restore: 'Restore', forever: 'Delete forever', foreverTitle: 'Delete forever?', foreverText: '{{count}} will be removed for good. This cannot be undone.', daysLeft: '{{count}} days left', lastDay: 'Last day' },
     unsorted: 'Unsorted', selectProject: 'Select {{name}}', unselectProject: 'Unselect {{name}}', selectedCount: 'Selected: {{count}}', selectAll: 'Select visible', clearSelection: 'Clear', deleteSelected: 'Delete selected', deleteSelectedTitle: 'Delete {{count}} projects?', deleteSelectedDescription: 'You can restore them from Trash for 7 days. Sessions keep their saved drill snapshots.',
     moveToRoot: 'Move to root',
     noProjectsYet: 'No projects yet',
@@ -2155,6 +2155,7 @@ export const en = {
     },
   },
   legal: legalEn,
+  club: {"bank": {"label": "Library", "mine": "Mine", "team": "Team", "staff": "Staff", "club": "Club"}, "squad": "Squad", "proposed": "Proposal", "failed": "That did not work. Try again.", "step": {"toTeam": "Give to the Team", "toStaff": "Give to the staff", "propose": "Propose to the Club library", "toClub": "Add to the Club library", "copyMine": "Make my own copy", "accept": "Accept into the Club library", "reject": "Turn down"}, "done": {"toTeam": "A copy is in the Team library.", "toStaff": "A copy is in the staff library.", "propose": "Sent to the coordinator.", "toClub": "A copy is in the Club library.", "copyMine": "The copy is in your library.", "accept": "A copy is in the Club library.", "reject": "Turned down."}},
   organizationPanel: {
     expired: "The plan has run out. Shared work can be read but not changed; your private work goes on.",
     squads: { title: "Squads and staff", everyone: "Everyone in the Team works with this squad.", placeholder: "e.g. U15", add: "Add squad", more: "More squads? Let’s talk" },

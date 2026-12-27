@@ -10,6 +10,7 @@
  * Part of PR-REFACTOR-3: Extract project logic from App.tsx
  */
 
+import { isPrivate } from '../lib/banks';
 import { logger } from '../lib/logger';
 import { savePendingContentImport } from '../lib/contentImport';
 import { checkProjectCreation, type ProjectImport } from '../lib/projectImport';
@@ -186,7 +187,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   const countProjects = useCallback((type: ProjectType) => {
     // An untouched demo board does not use the guest slot.
     if (!authIsAuthenticated) return hasLocalStorageDocument() || isDirty ? 1 : 0;
-    const saved = cloudProjects.filter((project) => (project.document.projectType ?? 'graphic') === type).length;
+    const saved = cloudProjects.filter((project) => isPrivate(project) && (project.document.projectType ?? 'graphic') === type).length;
     return saved + Number(!cloudProjectId && (boardDoc.projectType ?? 'graphic') === type);
   }, [authIsAuthenticated, isDirty, cloudProjects, cloudProjectId, boardDoc.projectType]);
 
@@ -373,7 +374,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
 
   const updateCurrentProjectMetadata = useCallback(async (updates: { projectType?: ProjectType; description?: string; exerciseDetails?: ExerciseDetails; sessionPlanDetails?: SessionPlanDetails }) => {
     if (updates.projectType && updates.projectType !== (boardDoc.projectType ?? 'graphic') && authIsAuthenticated && !authIsPro) {
-      const projectCount = cloudProjects.filter((project) =>
+      const projectCount = cloudProjects.filter((project) => isPrivate(project) &&
         project.id !== cloudProjectId && (project.document.projectType ?? 'graphic') === updates.projectType
       ).length;
       if (can('createProject', { projectCount }) === 'hard-block') {
@@ -550,7 +551,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
 
     if (source && authIsAuthenticated && !authIsPro) {
       const sourceType = source.document.projectType ?? 'graphic';
-      const projectCount = cloudProjects.filter((project) => (project.document.projectType ?? 'graphic') === sourceType).length;
+      const projectCount = cloudProjects.filter((project) => isPrivate(project) && (project.document.projectType ?? 'graphic') === sourceType).length;
       if (can('createProject', { projectCount }) === 'hard-block') {
         onCloseDrawer();
         onOpenLimitModal('free-project', projectCount, 3);
