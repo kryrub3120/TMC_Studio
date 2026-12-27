@@ -42,7 +42,7 @@ export const es: Dictionary = {
   },
   cookieBanner: {
     "label": "Consentimiento de cookies",
-    "message": "Usamos cookies esenciales para que TMC Studio funcione. Con tu consentimiento también usamos cookies analíticas para mejorar el producto.",
+    "message": "Usamos cookies necesarias. ¿Podemos medir también las visitas con Google Analytics? Usa sus propias cookies.",
     "accept": "Aceptar todas",
     "reject": "Rechazar las no esenciales",
     "policy": "Política de cookies"

@@ -39,3 +39,7 @@ export * from './textLook.js';
 
 // The pitch and its short run-off, where elements may stand
 export * from './workZone.js';
+
+// Cookie consent and Google Analytics (TMC Studio and the content sites)
+export * from './consent.js';
+export * from './ga.js';

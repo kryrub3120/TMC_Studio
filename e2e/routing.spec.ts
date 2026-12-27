@@ -73,7 +73,7 @@ test.describe("Public routing", () => {
 test.describe('Legal pages', () => {
   test('privacy policy lists every service that processes user data', async ({ page }) => {
     // Keep in sync with the services the app actually calls (see PR notes).
-    const processors = ['Supabase', 'Netlify', 'Stripe', 'Sentry', 'Postmark', 'Google', 'Plausible'];
+    const processors = ['Supabase', 'Netlify', 'Stripe', 'Sentry', 'Postmark', 'Google'];
     for (const lang of ['', '/pl', '/es']) {
       await page.goto(`${lang}/privacy`);
       const list = page.locator('main');

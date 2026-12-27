@@ -75,7 +75,7 @@ Wspólne pakiety: `packages/core` (model diagramu), `packages/board` (canvas i p
 
 Wszystkie aplikacje mają **jedno zaplecze**: ten sam projekt Supabase (prod `pgacjczecyfnwsaadyvj`),
 jedno konto Netlify (osobna witryna na domenę), jeden Stripe, Postmark z domeny `tacticsmadeclear.store`,
-Sentry, Plausible (tmcstudio.app) i Umami Cloud (strony i sklep, region EU, darmowy plan). Nie dodawaj nowych usług zewnętrznych bez decyzji zapisanej w centrali.
+Sentry i Google Analytics 4 (wszystkie strony, tylko po zgodzie). Nie dodawaj nowych usług zewnętrznych bez decyzji zapisanej w centrali.
 
 ## 3. Podział pracy
 

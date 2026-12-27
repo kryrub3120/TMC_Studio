@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import React, { Suspense, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
   AuthCallbackPage,
@@ -7,6 +7,7 @@ import {
   ResetPasswordPage,
 } from "../pages";
 import { CookieConsentBanner } from "../components/CookieConsentBanner";
+import { startAnalytics } from "../lib/analytics";
 import { renderPublicRouteElements } from "./PublicRoutes";
 
 const App = React.lazy(() => import("../App"));
@@ -29,6 +30,10 @@ function LegacyAppRedirect() {
 }
 
 export function WebApp() {
+  const { pathname } = useLocation();
+  // Counts a page view on every change of page, only after consent.
+  useEffect(() => startAnalytics(), [pathname]);
+
   return (
     <>
       <Routes>

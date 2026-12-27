@@ -12,10 +12,10 @@ import type { SiteConfig } from './types';
 const kitRoutes = ['premium', 'login', 'authCallback', 'account'] as const;
 
 /** Hydrates the same route as the build-time render, with a client-only auth session. */
-export function hydrateSite(site: SiteConfig, container: HTMLElement, env: SiteAuthEnv & { VITE_SENTRY_DSN?: string } = {}): void {
+export function hydrateSite(site: SiteConfig, container: HTMLElement, env: SiteAuthEnv & { VITE_SENTRY_DSN?: string; VITE_GA_ID?: string } = {}): void {
   const { pathname } = window.location;
   const language = languageFromPath(pathname);
-  initAnalytics(site.domain);
+  initAnalytics(env.VITE_GA_ID);
   void initErrors(env.VITE_SENTRY_DSN).catch(() => undefined);
   const banner = document.createElement('div');
   container.before(banner);

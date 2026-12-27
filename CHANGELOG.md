@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - „Dodaj na tablicę” jest na dole lewego paska i znika przy listach. Ikonki w panelu wyglądają jak na boisku, doszedł mały rebounder, płotek ma biało-czerwoną belkę.
 - „Wyczyść krok” przy krokach (z pytaniem i Cofnij) oraz „+ Ta grafika” na karcie sesji.
 
+### Google Analytics na stronach (2026-12-27)
+- Umami i Plausible zastępuje jedna usługa Google Analytics 4 (`VITE_GA_ID`; bez niej nic się nie ładuje).
+- Skrypt Google ładuje się dopiero po „Akceptuję”. Stara zgoda pyta ponownie, stara odmowa zostaje.
+- Z adresów znikają parametry (poza `utm_*`), identyfikatory i tokeny. Reklamy i Google Signals wyłączone.
+- Nowy tekst banera, polityki cookies i prywatności (PL/EN/ES), wersja dokumentów 2026-12-27.
+
 ### Telefon, iPad i tablety z Androidem (2026-12-26)
 - Palcem łatwiej złapać zawodnika, zaznaczoną grupę przesuwa się razem, a przybliżanie trzyma miejsce pod palcami.
 - Na telefonie i tablecie w rogu boiska są dwa kółka: obrót boiska i kłódka obrotu. Zmieniają tylko widok, nie tablicę.
