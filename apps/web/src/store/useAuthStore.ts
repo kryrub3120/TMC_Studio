@@ -1034,6 +1034,15 @@ if (typeof window !== 'undefined') {
   }, 100);
 }
 
+// Back from the Google page can bring this page back exactly as it was left, still
+// waiting for Google: give the sign-in button back.
+if (typeof window !== 'undefined') {
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted || !useAuthStore.getState().isOAuthInProgress) return;
+    useAuthStore.setState({ isOAuthInProgress: false, authFlow: idleAuthFlow });
+  });
+}
+
 // The next account on this browser starts with its own team.
 useAuthStore.subscribe((state, previous) => {
   if (previous.user && !state.user) {

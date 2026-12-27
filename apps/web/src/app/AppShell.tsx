@@ -1067,6 +1067,9 @@ export function AppShell() {
           showToast(t('appToast.googleLoginStarted'), 3500, 'info');
           try {
             await signInWithGoogle();
+            // On the web this page is now leaving for Google. Closing the window here steps
+            // back in history, and that cancels the way to Google.
+            if (!useAuthStore.getState().isAuthenticated) return;
             setAuthModalOpen(false);
             showToast(t('appToast.welcomeBack'));
           } catch (error) {
