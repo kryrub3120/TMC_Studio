@@ -53,7 +53,10 @@ Od 27.12.2026, 21:27, całość koordynuje projekt Claude „INTEGRATOR TMC 2”
 - **Zrobione 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po wylogowaniu),
   #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu: mocniejsze szczypanie i jedno
   rysowanie na klatkę; język w górnym pasku po zalogowaniu i po odświeżeniu). Wcześniej #414, #417–#432. Bazy migracje po `20261231110000`.
-- **W toku:** iPhone (logowanie z filmu, konto, „Wstecz”).
+- **#436 (iPhone i płatność):** pola nie przybliżają strony, konto Pro nie dostaje oferty Pro po logowaniu,
+  jeden klik Google, serwer odmawia drugiej subskrypcji (409). Czeka na test I1–I6 na prawdziwym iPhonie.
+  Otwarte: „Wstecz” po logowaniu Google; Pro → Team przez nowy zakup zostawia starą subskrypcję Pro.
+- **W toku:** iPhone („Wstecz”).
 - **Sesja treningowa (#441, czeka na „scal”):** części 1 i 2 z [`opisy/sesja.md`](projekt/opisy/sesja.md): plan
   w prawym panelu, przełączanie ćwiczeń, „Usuń z sesji” z „Cofnij”, telefon i iPad, link do strony ćwiczenia.
   Bez zmian w bazie. Na prawdziwym Macu, iPadzie i telefonie nie sprawdzono. Następny krok: część 3 (link do

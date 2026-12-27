@@ -22,13 +22,14 @@ export async function createCheckoutUrl({ priceId, language, accessToken, messag
     }),
   });
 
-  let data: { url?: string; error?: string };
+  let data: { url?: string; error?: string; code?: string };
   try {
     data = await response.json();
   } catch {
     throw new Error(messages.failed);
   }
-  if (!response.ok) throw new Error(data.error || messages.session);
+  // With a code the server's message is written for the buyer, in their language.
+  if (!response.ok) throw Object.assign(new Error(data.error || messages.session), { code: data.code });
   if (!data.url) throw new Error(messages.failed);
   return data.url;
 }

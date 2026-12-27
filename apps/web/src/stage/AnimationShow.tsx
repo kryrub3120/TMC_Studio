@@ -684,8 +684,10 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   }, [sheet]);
 
   // Signed in or paid: go on to what the coach asked for.
+  const planPending = useAuthStore((s) => s.user?.planPending === true);
   useEffect(() => {
-    if (state === 'loading') return;
+    // Right after signing in everybody looks free: wait for the plan.
+    if (state === 'loading' || planPending) return;
     if (!(sheet === 'account' && canSave) && !(sheet === 'activating' && stillNeeds === 'none')) return;
     setSheet(stillNeeds !== 'none' ? 'pro' : action === 'share' ? 'share' : 'export');
     if (stillNeeds !== 'none') return;

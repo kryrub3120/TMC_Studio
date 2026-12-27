@@ -7,6 +7,7 @@
  * - client_reference_id set from authenticated user, NOT from body
  * - customer_id/email from user profile, NOT from body
  * - priceId validated against allowlist in _stripeConfig.ts
+ * - no second TMC Studio subscription: a customer paying for the plan or a higher one is refused (409)
  * - content products ({ product, cycle }) map to prices in _contentStripeConfig.ts;
  *   7-day trial once per user and product, no second subscription for access the user already has
  * - successUrl/cancelUrl validated against CORS allowlist (content checkout: absolute URLs on a content site)
@@ -26,6 +27,8 @@ import {
   getTierFromPriceId,
 } from './_stripeConfig';
 import {
+  CONTENT_PRICE_DETAILS,
+  CONTENT_PRODUCT_TMC_TIER,
   CONTENT_TRIAL_DAYS,
   getContentPriceId,
   isContentProduct,
@@ -104,6 +107,36 @@ function isMissingStripeCustomer(error: unknown): error is Stripe.errors.StripeE
 }
 
 const ACCESS_STATUSES = new Set(['active', 'trialing', 'past_due']);
+
+const TIER_RANK = { free: 0, pro: 1, team: 2 } as const;
+
+const ALREADY_PAID_MESSAGE: Record<CheckoutLocale, string> = {
+  pl: 'To konto ma już ten plan, więc nie pobierzemy opłaty drugi raz. Szczegóły są w „Konto i ustawienia”.',
+  en: 'This account already has this plan, so you will not be charged twice. See “Account and settings”.',
+  es: 'Esta cuenta ya tiene este plan, así que no se te cobrará dos veces. Míralo en «Cuenta y ajustes».',
+};
+
+/**
+ * The TMC Studio plan this customer is paying for now, the Pass counted as Pro.
+ * Asked of Stripe, not of the profile: a plan set by hand has no subscription to double.
+ */
+async function paidPlanRank(customerId: string): Promise<number> {
+  let subscriptions: Stripe.Subscription[];
+  try {
+    ({ data: subscriptions } = await stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 100 }));
+  } catch (error) {
+    // A customer left from Test Mode pays for nothing; the checkout below replaces it.
+    if (isMissingStripeCustomer(error)) return 0;
+    throw error;
+  }
+  return Math.max(0, ...subscriptions
+    .filter((subscription) => ACCESS_STATUSES.has(subscription.status))
+    .flatMap((subscription) => subscription.items.data.map(({ price }) => {
+      const content = CONTENT_PRICE_DETAILS[price.id];
+      const tier = content ? CONTENT_PRODUCT_TMC_TIER[content.product] : getTierFromPriceId(price.id);
+      return TIER_RANK[tier ?? 'free'];
+    })));
+}
 
 type ContentCheckout =
   | { ok: true; priceId: string; trialDays: number | null }
@@ -307,6 +340,19 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
       .select('stripe_customer_id')
       .eq('id', authUser.id)
       .single();
+
+    // ── No second subscription for a plan already paid for ───────
+    // A higher plan stays open: Pro may buy Team.
+    if (
+      !isContentCheckout && profile?.stripe_customer_id
+      && await paidPlanRank(profile.stripe_customer_id) >= TIER_RANK[getTierFromPriceId(priceId)]
+    ) {
+      return {
+        statusCode: 409,
+        ...corsHeaders,
+        body: JSON.stringify({ error: ALREADY_PAID_MESSAGE[checkoutLocale], code: 'already_subscribed' }),
+      };
+    }
 
     // ── Determine tier from priceId ──────────────────────────────
     const tier = isContentCheckout ? 'content' : getTierFromPriceId(priceId);

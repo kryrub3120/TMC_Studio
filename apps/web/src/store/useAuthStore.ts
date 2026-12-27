@@ -515,16 +515,19 @@ export const useAuthStore = create<AuthState>()(
           // getCurrentUser() here to prevent racing with the listener on
           // supabase-js internal locks (locks.js AbortError).
           const authUser = authResponse?.user ?? null;
-          set({
+          // The listener may have brought the full profile already.
+          if (!authUser || _get().user?.id !== authUser.id) set({
             user: authUser ? {
               id: authUser.id,
               email: authUser.email ?? '',
               subscription_tier: 'free',
+              planPending: true,
             } : null,
             isAuthenticated: !!authUser,
             isLoading: false,
             authFlow: { ...idleAuthFlow, status: authUser ? 'done' : 'idle' },
           });
+          else set({ isLoading: false });
           if (authUser) track(EVENTS.AUTH_SUCCESS, { method: 'email' });
         } catch (error) {
           const key = authErrorKey(error);
