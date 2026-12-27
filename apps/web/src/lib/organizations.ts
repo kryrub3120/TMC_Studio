@@ -152,7 +152,8 @@ export async function getMembers(organizationId: string): Promise<OrganizationMe
 
   const { data, error } = await supabase
     .from('organization_members')
-    .select('*, profiles(email, full_name, avatar_url)')
+    // Named: a membership points at two profiles (the member and who invited them).
+    .select('*, profiles!organization_members_user_id_fkey(email, full_name, avatar_url)')
     .eq('organization_id', organizationId)
     .order('created_at', { ascending: true });
 

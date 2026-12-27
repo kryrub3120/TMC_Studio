@@ -10,7 +10,7 @@ export function ClashDialog() {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
-      <div role="alertdialog" aria-labelledby="clash-title" className="flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto rounded-3xl border border-border bg-surface p-5">
+      <div role="alertdialog" aria-labelledby="clash-title" className="flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto rounded-3xl border border-border bg-surface p-5 text-text">
         <h2 id="clash-title" className="text-lg font-bold">{t('club.clash.title')}</h2>
         <p className="text-sm text-muted">{t('club.clash.text', { field: t(`coaching.session.${clash.field}`) })}</p>
         {versions.map(([who, text]) => (

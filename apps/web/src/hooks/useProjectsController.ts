@@ -11,12 +11,15 @@
  */
 
 import { isPrivate } from '../lib/banks';
+import { openSession } from '../lib/supabase';
+import { activeSquad } from '../store/useClubStore';
 import { logger } from '../lib/logger';
 import { savePendingContentImport } from '../lib/contentImport';
 import { checkProjectCreation, type ProjectImport } from '../lib/projectImport';
 import { useCallback, useState, useEffect, useRef } from 'react';
 import { useTranslation } from '@tmc/ui';
 import {
+  createDocument,
   DEFAULT_EXERCISE_DETAILS,
   DEFAULT_SESSION_PLAN_DETAILS,
   type ExerciseDetails,
@@ -274,6 +277,23 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       })),
     };
 
+    // A club squad has one session a day, shared with its staff.
+    const squad = type === 'session' && !seed && authIsAuthenticated ? activeSquad() : null;
+    if (squad) {
+      try {
+        const id = await openSession(squad.id, sessionDateValue, sessionName, {
+          ...createDocument(sessionName), projectType: 'session',
+          squad: structuredClone(profileSquad), sessionPlanDetails,
+        });
+        if (id && await loadFromCloud(id)) await fetchCloudProjects();
+        onCloseDrawer();
+      } catch (error) {
+        logger.error('Cloud save error:', error);
+        showError(t('projectToast.cloudSaveError'));
+      }
+      return;
+    }
+
     // Create the project
     newDocument(animation);
     useBoardStore.setState((state) => ({
@@ -358,6 +378,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     newDocument,
     showToast, showError,
     saveToCloud,
+    loadFromCloud,
     fetchCloudProjects,
     onCloseDrawer,
     onOpenLimitModal,

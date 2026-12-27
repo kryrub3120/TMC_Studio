@@ -7,6 +7,8 @@
 import { useClubStore } from '../store/useClubStore';
 import { useLibraryBanks } from './coaching/useLibraryBanks';
 import { useLive } from './coaching/useLive';
+import { activeSquad } from '../store/useClubStore';
+import { findPlan } from '../store/sharedPlan';
 import { ClashDialog } from './coaching/ClashDialog';
 import { isPrivate } from '../lib/banks';
 import { selectPitchBoard } from './board/selectPitchBoard';
@@ -528,7 +530,10 @@ export function AppShell() {
   /** A day picked in the list of plans: its plan opens, a free day gets a new one. */
   const openPlanOfDay = (day: string) => {
     // The list is newest first, so this is the latest plan of that day.
-    const plan = projectItems.find((item) => item.projectType === 'session' && item.sessionPlanDetails?.date === day);
+    // In a club: the session of the open squad.
+    const squad = activeSquad()?.id;
+    const plan = squad ? findPlan(useBoardStore.getState().cloudProjects, day, squad)
+      : projectItems.find((item) => item.projectType === 'session' && item.sessionPlanDetails?.date === day);
     if (plan) void handleStripOpen(plan.id);
     else void handleStripCreate('session', undefined, day);
   };
