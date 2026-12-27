@@ -132,8 +132,14 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
   limit 4 KB funkcji i wywracają wdrożenie. Nowa migracja: numer po `20261231110000`.
 - **TMC Admin:** statystyki Google pokazują brak dostępu; kody, zwroty i Buffer nie sprawdzone na prawdziwych usługach.
 - **Team i Klub:** lista projektów przy pierwszym wczytaniu pobiera wszystkie tablice (odłożone).
-- **Testy w chmurze:** bez `LANG=C.UTF-8` padają testy PDF, które porównują polskie litery. Chromium:
-  `executablePath: '/opt/pw-browsers/chromium'` w tymczasowym configu (nie commitować).
+- **Testy w chmurze:** bez locale UTF-8 Chromium nazywał pobrany PDF z polskimi literami „download”; config E2E
+  ustawia teraz `LANG=C.UTF-8`, gdy brak. Wersja przeglądarki w chmurze bywa starsza niż w repo: `executablePath`
+  w tymczasowym configu (nie commitować).
+- **Production smoke, eksport PNG:** padł po wdrożeniu #427 i #428 (obie próby: brak pobrania po „Zapisz”), ręczne
+  uruchomienie 27.12 wieczorem i 8 powtórek lokalnie zielone. Przyczyna nieustalona. Po #429–#431 smoke nie
+  uruchomił się sam, bo GitHub nie dostał od Netlify informacji o wdrożeniu: sprawdź po następnym scaleniu.
+- **`pnpm e2e:site-auth`** (poza CI): 3 testy nie przechodzą (przycisk próby na Rondo i Auty, `locale` przy
+  usuwaniu konta w sklepie). Niezbadane.
 - W konsoli gościa „Failed to sync preferences to cloud: Not authenticated”.
 - Newsletter: wysyłka wyłączona (brak strumienia Broadcast w Postmarku).
 - Na później: gotowa animacja na start i krótkie wprowadzenie, jeden styl pozostałych okien, osobny czas każdego
