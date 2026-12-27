@@ -188,7 +188,7 @@ test.describe("Open a drill from the content sites in TMC Studio", () => {
     await expect(page.getByRole("heading", { name: "To ćwiczenie jest w Rondopedia Premium" })).toBeVisible();
     await expect(page.getByText("Zaloguj się kontem z dostępem")).toBeVisible();
     await expect(page.getByRole("link", { name: "Zobacz Premium" })).toHaveAttribute("href", "https://rondopedia.com/pl/premium/");
-    await expect(page.getByText("Kontynuuj za darmo")).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: "Zaloguj się" })).toHaveCount(0);
     await expect(page).toHaveURL(/\/board$/);
     const names = await page.evaluate((user) => {
       const projects = JSON.parse(localStorage.getItem(`tmc-studio-dev-cloud-projects-${user}`) ?? "[]");

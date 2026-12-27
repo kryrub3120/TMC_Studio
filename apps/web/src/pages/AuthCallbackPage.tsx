@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/useAuthStore';
 import { logger } from '../lib/logger';
+import { authErrorKey } from '../lib/authErrors';
 import { EVENTS, track } from '../lib/analytics';
 import { translate, useTranslation, type Language } from '@tmc/ui';
 
@@ -53,7 +54,15 @@ export function AuthCallbackPage() {
       const providerError = params.get('error_description') || params.get('error');
       if (providerError) {
         clearTimeout(safety);
-        fail(providerError);
+        const expired = params.get('error_code') === 'otp_expired';
+        // Cancelled on the Google page: back to the board, with the sign-in window open.
+        if (params.get('error') === 'access_denied' && !expired) {
+          useAuthStore.setState({ oauthInterrupted: true });
+          finish();
+          return;
+        }
+        logger.error('[Auth] OAuth callback: provider error', providerError);
+        fail(callbackT(expired ? 'auth.errorLinkExpired' : 'auth.callbackFailed'));
         return;
       }
 
@@ -78,7 +87,7 @@ export function AuthCallbackPage() {
         if (error || !session?.user) {
           logger.error(`[Auth] OAuth callback failed after ${elapsed}ms`, error);
           clearTimeout(safety);
-          fail(error?.message || callbackT('auth.callbackSessionFailed'));
+          fail(callbackT('auth.callbackSessionFailed'));
           return;
         } else {
           // Use session metadata directly — skip extra DB round-trip.
@@ -98,13 +107,13 @@ export function AuthCallbackPage() {
             teamId: null,
             isLoading: false,
           });
-          track(EVENTS.AUTH_SUCCESS, { method: 'google' });
+          track(EVENTS.AUTH_SUCCESS, { method: u.app_metadata?.provider ?? 'google' });
           logger.debug(`[Auth] OAuth callback completed in ${elapsed}ms`);
         }
       } catch (err) {
         logger.error('[Auth] OAuth callback: unexpected error', err);
         clearTimeout(safety);
-        fail(err instanceof Error ? err.message : callbackT('auth.callbackFailed'));
+        fail(callbackT(authErrorKey(err) === 'auth.errorNetwork' ? 'auth.errorNetwork' : 'auth.callbackFailed'));
         return;
       }
 
@@ -122,15 +131,17 @@ export function AuthCallbackPage() {
 
   if (error) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#0f0f0f] p-4 text-white">
-        <section className="w-full max-w-md rounded-lg border border-red-400/30 bg-[#1a1a2e] p-6 shadow-2xl" role="alert">
-          <h1 className="text-xl font-semibold">{t('auth.callbackErrorTitle')}</h1>
-          <p className="mt-2 text-sm text-gray-300">{t('auth.callbackErrorDescription')}</p>
-          <p className="mt-4 rounded-md bg-red-500/10 p-3 text-sm text-red-200">{error}</p>
+      <main className="flex min-h-screen items-center justify-center bg-bg p-4 text-text">
+        <section className="w-full max-w-[440px] space-y-5 rounded-[20px] border border-border bg-surface p-7 shadow-2xl" role="alert">
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold">{t('auth.callbackErrorTitle')}</h1>
+            <p className="text-[15px] leading-6 text-muted">{t('auth.callbackErrorDescription')}</p>
+          </div>
+          <p className="rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-3 text-sm text-red-700 dark:text-red-300">{error}</p>
           <button
             type="button"
             onClick={() => navigate('/board', { replace: true })}
-            className="mt-5 w-full rounded-md bg-blue-600 px-4 py-2.5 font-medium hover:bg-blue-500"
+            className="min-h-[52px] w-full rounded-xl bg-accent px-4 font-bold text-[#062016] hover:bg-accent-hover"
           >
             {t('auth.callbackBack')}
           </button>
@@ -140,16 +151,7 @@ export function AuthCallbackPage() {
   }
 
   return (
-    <div style={{
-      display: 'flex',
-      height: '100vh',
-      alignItems: 'center',
-      justifyContent: 'center',
-      background: '#0f0f0f',
-      color: '#ffffff',
-      fontFamily: 'sans-serif',
-      fontSize: '16px',
-    }}>
+    <div className="flex h-screen items-center justify-center bg-bg text-base text-text">
       {t('auth.callbackLoading')}
     </div>
   );

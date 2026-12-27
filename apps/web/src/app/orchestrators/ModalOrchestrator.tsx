@@ -42,6 +42,11 @@ interface ModalOrchestratorProps {
   onSignInWithGoogle: () => Promise<void>;
   onSendResetLink: (email: string) => Promise<void>;
   onSendSignInLink: (email: string) => Promise<void>;
+  onSignInWithApple: () => Promise<void>;
+  onCancelOAuth: () => void;
+  onClearAuthError: () => void;
+  authOAuthInterrupted: boolean;
+  authOAuthProvider: 'google' | 'apple';
   onResendConfirmation: (email: string) => Promise<void>;
   authError: string | null;
   authIsLoading: boolean;
@@ -219,6 +224,11 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         onSignInWithGoogle={props.onSignInWithGoogle}
         onSendResetLink={props.onSendResetLink}
         onSendSignInLink={props.onSendSignInLink}
+        onSignInWithApple={props.onSignInWithApple}
+        onCancelOAuth={props.onCancelOAuth}
+        onClearError={props.onClearAuthError}
+        oauthInterrupted={props.authOAuthInterrupted}
+        oauthProvider={props.authOAuthProvider}
         onResendConfirmation={props.onResendConfirmation}
         onDevLogin={props.onDevLogin}
         error={props.authError}

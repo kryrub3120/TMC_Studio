@@ -193,9 +193,15 @@ export function AppShell() {
   const sendSignInLink = useAuthStore((s) => s.sendSignInLink);
   const resendConfirmation = useAuthStore((s) => s.resendConfirmation);
   const clearAuthError = useAuthStore((s) => s.clearError);
+  const signInWithApple = useAuthStore((s) => s.signInWithApple);
+  const oauthInterrupted = useAuthStore((s) => s.oauthInterrupted);
   // DEV-ONLY: see useAuthStore.devLogin
   const devLogin = useAuthStore((s) => s.devLogin);
   const teamId = useAuthStore((s) => s.teamId);
+  // Back from Google without signing in: the sign-in window says so and offers another try.
+  useEffect(() => {
+    if (oauthInterrupted) setAuthModalOpen((open) => open || true);
+  }, [oauthInterrupted]);
 
   // Track Supabase access token for billing API calls
   const [authAccessToken, setAuthAccessToken] = useState<string | null>(null);
@@ -1053,6 +1059,7 @@ export function AppShell() {
         authModalOpen={authModalOpen}
         premiumDrill={typeof authModal === 'object' ? authModal : undefined}
         onCloseAuthModal={() => {
+          if (useAuthStore.getState().isOAuthInProgress) useAuthStore.getState().cancelOAuth(false);
           setAuthModalOpen(false);
           clearPendingUpgrade();
           clearAuthError();
@@ -1064,7 +1071,6 @@ export function AppShell() {
         }}
         onSignUp={signUp}
         onSignInWithGoogle={async () => {
-          showToast(t('appToast.googleLoginStarted'), 3500, 'info');
           try {
             await signInWithGoogle();
             // On the web this page is now leaving for Google. Closing the window here steps
@@ -1077,6 +1083,11 @@ export function AppShell() {
             throw error;
           }
         }}
+        onSignInWithApple={signInWithApple}
+        onCancelOAuth={() => useAuthStore.getState().cancelOAuth(true)}
+        authOAuthInterrupted={oauthInterrupted}
+        onClearAuthError={clearAuthError}
+        authOAuthProvider={authFlow.method === 'apple' ? 'apple' : 'google'}
         onSendResetLink={sendResetLink}
         onSendSignInLink={sendSignInLink}
         onResendConfirmation={resendConfirmation}

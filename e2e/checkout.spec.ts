@@ -112,7 +112,7 @@ test.describe('Pricing & Checkout Flow', () => {
     await expect(dialog).toContainText(/\/yr|\/rok/i);
 
     await dialog.getByRole('button', { name: /Upgrade to Pro|Przejdź na Pro|Mejorar a Pro/i }).click();
-    await expect(page.getByRole('heading', { name: /Continue for free|Kontynuuj za darmo|Continuar gratis/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Sign in|Zaloguj się|Iniciar sesión/i })).toBeVisible();
     await expect.poll(async () => page.evaluate(() => sessionStorage.getItem('tmc-pending-upgrade'))).toContain('"plan":"pro"');
     await expect.poll(async () => page.evaluate(() => sessionStorage.getItem('tmc-pending-upgrade'))).toContain('"cycle":"yearly"');
 

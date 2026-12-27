@@ -8,6 +8,7 @@
 import { useClubStore } from './useClubStore';
 import { claimSocialSource } from '../lib/socialSource';
 import { logger } from '../lib/logger';
+import { authErrorKey } from '../lib/authErrors';
 import { accessFromUser } from '../lib/entitlements';
 // DEV-ONLY: see ../lib/devCloud.ts
 import { setDevCloudUser, clearDevCloudData, clearAllDevCloudData, isDevCloudActive } from '../lib/devCloud';
@@ -26,6 +27,7 @@ import {
   signUp as supabaseSignUp,
   signOut as supabaseSignOut,
   signInWithGoogle as supabaseSignInWithGoogle,
+  signInWithApple as supabaseSignInWithApple,
   onAuthStateChange,
   touchLastSeen,
   getPreferences,
@@ -42,6 +44,8 @@ interface AuthState {
   user: User | null;
   isLoading: boolean;
   isOAuthInProgress: boolean;
+  /** Google or Apple sign-in was started and not finished: the sign-in window says so. */
+  oauthInterrupted: boolean;
   authFlow: AuthFlowState;
   isInitialized: boolean;
   error: string | null;
@@ -52,8 +56,11 @@ interface AuthState {
   // Actions
   initialize: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, fullName?: string) => Promise<void>;
+  signUp: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
+  signInWithApple: () => Promise<void>;
+  /** Stop leaving for Google or Apple. */
+  cancelOAuth: (interrupted: boolean) => void;
   signOut: () => Promise<void>;
   sendResetLink: (email: string) => Promise<void>;
   sendSignInLink: (email: string) => Promise<void>;
@@ -243,6 +250,7 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       isLoading: false,
       isOAuthInProgress: false,
+      oauthInterrupted: false,
       authFlow: idleAuthFlow,
       isInitialized: false,
       error: null,
@@ -479,7 +487,7 @@ export const useAuthStore = create<AuthState>()(
       signIn: async (email: string, password: string) => {
         if (!isSupabaseEnabled()) {
           set({ error: 'auth.errorOfflineMode' });
-          return;
+          throw new Error('auth.errorOfflineMode');
         }
 
         set({
@@ -516,27 +524,16 @@ export const useAuthStore = create<AuthState>()(
           });
           if (authUser) track(EVENTS.AUTH_SUCCESS, { method: 'email' });
         } catch (error) {
-          const message = error instanceof Error ? error.message : 'Sign in failed';
-
-          // Supabase returns a generic error for unconfirmed emails.
-          // Detect the pattern and forward a clearer sentinel key so the
-          // UI can show "check your inbox / resend" instead of a raw error.
-          const msgLower = message.toLowerCase();
-          const isUnconfirmed =
-            msgLower.includes('email_not_confirmed') ||
-            msgLower.includes('email not confirmed') ||
-            msgLower.includes('confirm') ||
-            message === 'Sign in failed';
-
+          const key = authErrorKey(error);
           set({
             isLoading: false,
-            error: isUnconfirmed ? 'auth.errorEmailNotConfirmed' : message,
+            error: key,
             authFlow: {
               status: 'error',
               method: 'email',
               surface: null,
               startedAt: null,
-              error: isUnconfirmed ? 'auth.errorEmailNotConfirmed' : message,
+              error: key,
               retryable: true,
             },
           });
@@ -545,16 +542,16 @@ export const useAuthStore = create<AuthState>()(
       },
 
       // Sign up with email/password
-      signUp: async (email: string, password: string, fullName?: string) => {
+      signUp: async (email: string, password: string) => {
         if (!isSupabaseEnabled()) {
           set({ error: 'auth.errorOfflineMode' });
-          return;
+          throw new Error('auth.errorOfflineMode');
         }
 
         set({ isLoading: true, error: null });
 
         try {
-          await supabaseSignUp(email, password, fullName);
+          await supabaseSignUp(email, password);
           set({
             isLoading: false,
             error: null,
@@ -562,8 +559,7 @@ export const useAuthStore = create<AuthState>()(
           track(EVENTS.SIGNUP, { method: 'email' });
           // Note: User needs to verify email, so don't set authenticated yet
         } catch (error) {
-          const message = error instanceof Error ? error.message : 'Sign up failed';
-          set({ isLoading: false, error: message });
+          set({ isLoading: false, error: authErrorKey(error) });
           throw error;
         }
       },
@@ -572,13 +568,14 @@ export const useAuthStore = create<AuthState>()(
       signInWithGoogle: async () => {
         if (!isSupabaseEnabled()) {
           set({ error: 'auth.errorOfflineMode' });
-          return;
+          throw new Error('auth.errorOfflineMode');
         }
 
         let popup: Window | null = null;
         set({
           isLoading: false,
           isOAuthInProgress: true,
+          oauthInterrupted: false,
           error: null,
           authFlow: {
             status: 'oauthOpening',
@@ -754,7 +751,8 @@ export const useAuthStore = create<AuthState>()(
           set((state) => ({
             isLoading: false,
             isOAuthInProgress: false,
-            error: message,
+            error: null,
+            oauthInterrupted: true,
             authFlow: {
               status: 'error',
               method: 'google',
@@ -766,6 +764,34 @@ export const useAuthStore = create<AuthState>()(
           }));
           throw error;
         }
+      },
+
+      // Apple: the same full-page way as Google on the web. Shown only once switched on in AuthModal.
+      signInWithApple: async () => {
+        if (!isSupabaseEnabled()) {
+          set({ error: 'auth.errorOfflineMode' });
+          return;
+        }
+        set({
+          isOAuthInProgress: true,
+          oauthInterrupted: false,
+          error: null,
+          authFlow: { ...idleAuthFlow, status: 'oauthWaitingForProvider', method: 'apple' },
+        });
+        try {
+          const { useBoardStore } = await import('./index');
+          useBoardStore.getState().saveDocument();
+          await supabaseSignInWithApple(`${window.location.origin}/auth/callback`);
+        } catch (error) {
+          logger.error('[Auth] Apple sign in error:', error);
+          set({ isOAuthInProgress: false, oauthInterrupted: true, authFlow: idleAuthFlow });
+          throw error;
+        }
+      },
+
+      cancelOAuth: (interrupted) => {
+        window.stop();
+        set({ isOAuthInProgress: false, oauthInterrupted: interrupted, authFlow: idleAuthFlow });
       },
 
       // Sign out
@@ -819,13 +845,13 @@ export const useAuthStore = create<AuthState>()(
       },
 
       // Clear error
-      clearError: () => set({ error: null }),
+      clearError: () => set({ error: null, oauthInterrupted: false }),
 
       // Send reset password email
       sendResetLink: async (email: string) => {
         if (!isSupabaseEnabled()) {
           set({ error: 'auth.errorOfflineMode' });
-          return;
+          throw new Error('auth.errorOfflineMode');
         }
 
         set({ isLoading: true, error: null });
@@ -835,8 +861,7 @@ export const useAuthStore = create<AuthState>()(
           set({ isLoading: false });
           // Don't clear the form state — let the modal show success message
         } catch (error) {
-          const message = error instanceof Error ? error.message : 'Failed to send reset link';
-          set({ isLoading: false, error: message });
+          set({ isLoading: false, error: authErrorKey(error) });
           throw error;
         }
       },
@@ -855,8 +880,7 @@ export const useAuthStore = create<AuthState>()(
           await supabaseSignInWithEmailLink(email);
           set({ isLoading: false });
         } catch (error) {
-          const message = error instanceof Error ? error.message : 'Failed to send sign-in link';
-          set({ isLoading: false, error: message });
+          set({ isLoading: false, error: authErrorKey(error) });
           throw error;
         }
       },
@@ -865,7 +889,7 @@ export const useAuthStore = create<AuthState>()(
       resendConfirmation: async (email: string) => {
         if (!isSupabaseEnabled()) {
           set({ error: 'auth.errorOfflineMode' });
-          return;
+          throw new Error('auth.errorOfflineMode');
         }
 
         set({ isLoading: true, error: null });
@@ -874,8 +898,7 @@ export const useAuthStore = create<AuthState>()(
           await supabaseResendConfirmation(email);
           set({ isLoading: false, error: null });
         } catch (error) {
-          const message = error instanceof Error ? error.message : 'Failed to resend confirmation email';
-          set({ isLoading: false, error: message });
+          set({ isLoading: false, error: authErrorKey(error) });
           throw error;
         }
       },
@@ -1039,7 +1062,7 @@ if (typeof window !== 'undefined') {
 if (typeof window !== 'undefined') {
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted || !useAuthStore.getState().isOAuthInProgress) return;
-    useAuthStore.setState({ isOAuthInProgress: false, authFlow: idleAuthFlow });
+    useAuthStore.setState({ isOAuthInProgress: false, oauthInterrupted: true, authFlow: idleAuthFlow });
   });
 }
 

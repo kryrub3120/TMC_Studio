@@ -18,10 +18,12 @@ test.describe('Authentication — Dev Login Flow', () => {
       window.localStorage.setItem('tmc-language', 'en');
     });
 
-    await page.goto('/auth/callback?error=access_denied&error_description=Simulated');
+    await page.goto('/auth/callback?error=server_error&error_description=Simulated');
     await expect(page).toHaveURL(/\/auth\/callback/);
     await expect(page.getByRole('heading', { name: 'Sign-in failed' })).toBeVisible();
-    await expect(page.getByText('Simulated')).toBeVisible();
+    // The server's English sentence is not shown to the coach.
+    await expect(page.getByText('Sign-in failed. Please try again.')).toBeVisible();
+    await expect(page.getByText('Simulated')).toHaveCount(0);
     await page.getByRole('button', { name: 'Back to TMC Studio' }).click();
     await expect(page).toHaveURL(/\/board$/);
     await expect(page.locator('#root')).toBeVisible();
@@ -88,26 +90,64 @@ test.describe('Authentication — Dev Login Flow', () => {
   });
 });
 
+const guest = async (page: import('@playwright/test').Page, language = 'en') => {
+  await page.addInitScript((lang) => {
+    localStorage.setItem('tmc-language', lang);
+    localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' }));
+    localStorage.setItem('tmc-ui-settings', JSON.stringify({ state: { tutorialCompleted: true, clubWelcomeSeen: true }, version: 0 }));
+  }, language);
+};
+
+const openSignIn = async (page: import('@playwright/test').Page) => {
+  await page.goto('/board');
+  await page.getByRole('button', { name: 'Sign In', exact: true }).first().click();
+  return page.getByRole('dialog');
+};
+
+test('the sign-in window keeps the e-mail and asks a new coach for two things only', async ({ page }) => {
+  await guest(page);
+  const dialog = await openSignIn(page);
+  await dialog.getByLabel('Email').fill('coach@example.com');
+  await dialog.getByRole('button', { name: 'Create account' }).click();
+  await expect(dialog.locator('input')).toHaveCount(2);
+  await expect(dialog.getByLabel('Email')).toHaveValue('coach@example.com');
+  await dialog.getByLabel('Password, at least 8 characters').fill('short');
+  await dialog.locator('form button[type="submit"]').click();
+  await expect(dialog.getByRole('alert')).toHaveText('Password must be at least 8 characters');
+  await dialog.getByRole('button', { name: 'I already have an account' }).click();
+  await dialog.getByRole('button', { name: 'Forgot password?' }).click();
+  await expect(dialog.getByLabel('Email')).toHaveValue('coach@example.com');
+  await expect(dialog.getByRole('link', { name: 'Terms' })).toHaveCount(0);
+});
+
+test('legal links are under the form and Apple stays hidden', async ({ page }) => {
+  await guest(page);
+  const dialog = await openSignIn(page);
+  await expect(dialog.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
+  await expect(dialog.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
+  await expect(dialog.getByRole('button', { name: /Apple/ })).toHaveCount(0);
+});
+
+test('cancelled Google sign-in comes back to the window in the coach\'s language', async ({ page }) => {
+  await guest(page, 'pl');
+  await page.goto('/auth/callback?error=access_denied&error_description=Denied');
+  await expect(page).toHaveURL(/\/board$/);
+  await expect(page.getByRole('dialog')).toContainText('Logowanie przez Google zostało przerwane.');
+});
+
 test('a coach without a password can ask for a sign-in link', async ({ page }) => {
   // Accounts created on Rondopedia / Throwinpedia sign in with an e-mail link only.
   // E2E runs without Supabase, so the request itself is covered by supabaseEmailLink.test.ts;
-  // here the modal offers the link, asks only for the e-mail and never fakes success.
-  await page.addInitScript(() => {
-    localStorage.setItem('tmc-language', 'en');
-    localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' }));
-    localStorage.setItem('tmc-ui-settings', JSON.stringify({ state: { tutorialCompleted: true, clubWelcomeSeen: true }, version: 0 }));
-  });
+  // here the forgot-password screen offers the link and never fakes success.
+  await guest(page);
+  const dialog = await openSignIn(page);
+  await dialog.getByRole('button', { name: 'Forgot password?' }).click();
+  await expect(dialog.locator('input[type="password"]')).toHaveCount(0);
+  await dialog.getByLabel('Email').fill('coach@example.com');
+  await dialog.getByRole('button', { name: 'Email me a sign-in link' }).click();
 
-  await page.goto('/board');
-  await page.getByRole('button', { name: 'Sign In' }).first().click();
-  await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
-  await expect(page.getByRole('heading', { name: 'Sign in with a link' })).toBeVisible();
-  await expect(page.locator('input[type="password"]')).toHaveCount(0);
-  await page.getByPlaceholder('you@example.com').fill('coach@example.com');
-  await page.getByRole('button', { name: 'Send sign-in link' }).click();
-
-  await expect(page.getByText('Authentication is not available in offline mode')).toBeVisible();
-  await expect(page.getByText('Check your inbox: we sent a sign-in link. Open it in this browser.')).toHaveCount(0);
-  await page.getByRole('button', { name: /Back to sign in/i }).click();
-  await expect(page.getByRole('button', { name: 'Email me a sign-in link' })).toBeVisible();
+  await expect(dialog.getByText('Authentication is not available in offline mode')).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Check your inbox' })).toHaveCount(0);
+  await dialog.getByRole('button', { name: /Back to sign in/i }).click();
+  await expect(dialog.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 });
