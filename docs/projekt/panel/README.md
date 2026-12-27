@@ -2,8 +2,9 @@
 
 Makieta zaakceptowana 27.12.2026 (`index.html`, dane w niej są zmyślone). Wdrażana etapami.
 
-- Zrobione: role, sprawdzanie ćwiczeń, kanały i wpisy z ćwiczenia, statystyki i SEO.
-- Następne: kody, zwroty, oferty PDF, publikacja przez Buffer.
+- Zrobione: role, sprawdzanie ćwiczeń, kanały i wpisy z ćwiczenia, statystyki i SEO,
+  kody, zwroty i anulowanie, oferty PDF z wysyłką.
+- Następne: publikacja przez Buffer i zasięgi.
 - Na później: promocja i agenci.
 
 ## Czego potrzebują statystyki
@@ -18,3 +19,9 @@ Nocna funkcja `stats-refresh` czyta z Netlify (funkcje, nigdy w repo ani w przeg
 
 Konto usługi trzeba dodać w Search Console (każda domena) i w Google Analytics (rola: przeglądający).
 Włączyć Search Console API i Google Analytics Data API w projekcie Google.
+
+## Oferty
+
+Funkcja `admin-offers` rysuje PDF (`_offerPdf.ts`, teksty w `_offerTexts.ts`, czcionki i obrazy w
+`_offerAssets.ts`) i wysyła go przez Postmark (`POSTMARK_SERVER_TOKEN`, ten sam co dla innych maili).
+Wzór „Klub” jest zablokowany w `NOT_YET` do czasu funkcji klubowych z PR „Team i Klub”.

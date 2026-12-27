@@ -7,6 +7,7 @@ import { NewsletterPage } from "./Newsletter";
 import { SocialPage } from "./Social";
 import { StatsPage } from "./Stats";
 import { Billing } from "./Billing";
+import { Offers } from "./Offers";
 import { visitors, type Stats } from "./stats";
 import { STATS_COPY } from "./statsCopy";
 import { ClubsPage, expiringClubs, GrantSection, type Club } from "./Clubs";
@@ -16,7 +17,7 @@ import { OVERVIEW_COPY, type OverviewCopy } from "./overviewCopy";
 import type { Lang } from "./types";
 import "./overview.css";
 
-export const SECTIONS = ["dashboard", "users", "clubs", "payments", "stats", "social", "newsletter", "drills", "team", "services"] as const;
+export const SECTIONS = ["dashboard", "users", "clubs", "payments", "offers", "stats", "social", "newsletter", "drills", "team", "services"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 /** The section survives a reload through the address (#users). */
@@ -595,6 +596,8 @@ export function Overview({
           <PaymentsPage lang={lang} session={session} />
           <Billing lang={lang} session={session} />
         </>
+      ) : section === "offers" ? (
+        <Offers lang={lang} session={session} />
       ) : section === "stats" ? (
         <StatsPage lang={lang} session={session} />
       ) : section === "clubs" ? (

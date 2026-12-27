@@ -77,6 +77,8 @@ export type CloudSession = {
   newsletter: <T>(payload: Record<string, unknown>) => Promise<T>;
   /** Discount codes, refunds and cancellations (main admin, after the code from the phone). */
   billing: <T>(payload: Record<string, unknown>) => Promise<T>;
+  /** Offers as PDF and their e-mail. Main admin only. */
+  offers: <T>(payload: Record<string, unknown>) => Promise<T>;
   invite: (email: string, roles: readonly TeamRole[], lang: string) => Promise<{ link: string; sent: boolean }>;
   /** Creates a club or invites a person to one; `link` is null when nothing had to be sent. */
   clubAction: (payload: Record<string, unknown>) => Promise<{ link: string | null; sent: boolean }>;
@@ -99,6 +101,7 @@ export type CloudErrorCode =
   | "sending-off"
   | "already-sent"
   | "nobody" | "club-without-access" | "already-member" | "already-pending" | "no-seat"
+  | "not-yet" | "expired" | "unknown-result" | "refused"
   | "mfa-verify"
   | "mfa-enroll"
   | "bad-credentials"
@@ -591,6 +594,7 @@ export async function createCloudSession(
     const code = isRecord(body) ? body.code : null;
     const known: readonly CloudErrorCode[] = [
       "no-access", "second-step", "session-expired", "rate-limited", "not-configured", "stripe-unavailable", "invalid-input", "sending-off", "already-sent", "nobody", "club-without-access", "already-member", "already-pending", "no-seat",
+      "conflict", "not-yet", "expired", "unknown-result", "refused",
     ];
     throw new CloudError(known.find((item) => item === code) ?? "unavailable");
   };
@@ -608,6 +612,7 @@ export async function createCloudSession(
   const newsletter = async <T,>(payload: Record<string, unknown>) => (await call("admin-newsletter", payload)) as unknown as T;
 
   const billing = async <T,>(payload: Record<string, unknown>) => (await call("admin-billing", payload)) as unknown as T;
+  const offers = async <T,>(payload: Record<string, unknown>) => (await call("admin-offers", payload)) as unknown as T;
 
   const signOut = async (): Promise<void> => {
     try {
@@ -636,6 +641,7 @@ export async function createCloudSession(
     clubAction,
     newsletter,
     billing,
+    offers,
     signOut,
   };
 }

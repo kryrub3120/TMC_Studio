@@ -124,6 +124,7 @@ class FakeCloud {
       role: this.owner ? "owner" as const : null,
       roles: [],
       billing: async <T,>() => ({}) as T,
+      offers: async <T,>() => ({}) as T,
       kinds: this.kinds,
       list: this.list,
       save: this.save,
