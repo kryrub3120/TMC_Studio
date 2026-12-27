@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Statystyki i SEO: Search Console, Google Analytics i nowe subskrypcje, pobierane raz na dobę. Bez klucza ekran mówi „Niepodłączone”.
 - Płatności: kody rabatowe, zwroty i anulowanie subskrypcji z panelu (potrzebny klucz `STRIPE_ADMIN_WRITE_KEY`; nie sprawdzone jeszcze na trybie testowym Stripe).
 - Oferty: PDF z logami i podpisem po polsku, angielsku i hiszpańsku, podgląd i wysyłka przez Postmark do jednej osoby. Wysłanej oferty nie da się zmienić. Wzór „Klub” czeka na funkcje klubowe.
+- Social Media: publikacja na Instagram, Facebook i X przez Buffera z zaplanowaną datą, sprawdzenie stanu i zasięgi raz na dobę (potrzebny klucz `BUFFER_API_KEY`; nie sprawdzone na prawdziwym koncie Buffer).
 
 ### Telefon, iPad i tablety z Androidem (2026-12-26)
 - Palcem łatwiej złapać zawodnika, zaznaczoną grupę przesuwa się razem, a przybliżanie trzyma miejsce pod palcami.

@@ -1,5 +1,6 @@
 /** Social Media, the accounts we post on. Only the main admin changes them; the server checks it. */
 import { useState, type FormEvent, type ReactNode } from "react";
+import { BUFFER_COPY, bufferProblem } from "./bufferCopy";
 import type { CloudSession } from "./cloud";
 import { CHANNELS_COPY } from "./channelsCopy";
 import { BRANDS, CHANNEL_NAMES, NETWORKS, accountName, type Brand, type Network, type SocialAccount } from "./social";
@@ -19,6 +20,21 @@ export function Channels({ lang, session, accounts, owner, tabs, onSaved }: {
   const [brand, setBrand] = useState<Brand>("tmc");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [synced, setSynced] = useState<string | null>(null);
+  const buffer = BUFFER_COPY[lang];
+
+  const sync = async () => {
+    setBusy(true);
+    try {
+      const result = await session.buffer<{ connected: number; inBuffer: string[] }>({ action: "sync" });
+      setSynced(buffer.synced(result.connected, result.inBuffer.join(", ")));
+      onSaved();
+    } catch (error) {
+      setSynced(bufferProblem(buffer, error));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const save = async (account: Record<string, unknown>) => {
     setBusy(true);
@@ -65,6 +81,8 @@ export function Channels({ lang, session, accounts, owner, tabs, onSaved }: {
             </div>
           ))}
           <p className="adm-ov-muted">{copy.hint}</p>
+          {owner && <div><button type="button" className="adm-ov-btn" disabled={busy} onClick={() => void sync()}>{buffer.sync}</button></div>}
+          {synced && <p role="status">{synced}</p>}
         </section>
         {owner && (
           <form className="adm-ov-card adm-ov-narrow adm-so-side" onSubmit={add}>

@@ -1,5 +1,6 @@
 /** Social Media: the week's plan, short links and what came from them. The owner publishes by hand. */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { BufferPanel } from "./BufferPanel";
 import { Channels } from "./Channels";
 import { CHANNELS_COPY } from "./channelsCopy";
 import { Compose } from "./Compose";
@@ -364,6 +365,9 @@ function PostForm({ lang, session, data, post, day, dirty, onDone, onClose, owne
         <button type="button" className="adm-ov-btn" onClick={onClose}>{copy.back}</button>
       </div>
       {problem && <p className="adm-ov-alert" role="alert">{problem}</p>}
+      {owner && post?.accountId && (
+        <BufferPanel lang={lang} session={session} postId={post.id} scheduledAt={post.scheduledAt} unsaved={dirty.current || post.approval === "waiting"} />
+      )}
       <div className="adm-ov-grid">
         <section className="adm-ov-card adm-ov-wide">
           <label className="adm-ov-field">
