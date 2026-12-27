@@ -42,13 +42,36 @@ export function useLive() {
       if (payload.by !== userId) void reloadSquad();
     };
     const channels = [`org:${orgId}`, ...(squadId ? [`squad:${squadId}`] : [])].map((topic) =>
-      client.channel(topic, { config: { private: true } })
+      client.channel(topic, { config: { private: true, presence: { key: deviceId() } } })
         .on('broadcast', { event: 'project' }, project)
         .on('broadcast', { event: 'editing' }, editing)
-        .on('broadcast', { event: 'squad' }, squad)
-        .subscribe());
+        .on('broadcast', { event: 'squad' }, squad));
+    // Who is writing where: the field is theirs until they leave it.
+    const staff = squadId ? channels[1] : undefined;
+    staff?.on('presence', { event: 'sync' }, () => {
+      const busy: Record<string, string> = {};
+      for (const [device, entries] of Object.entries(staff.presenceState<{ field: string; user: string }>())) {
+        const last = entries[entries.length - 1];
+        if (device !== deviceId() && last?.field) busy[last.field] = last.user;
+      }
+      useLiveStore.setState({ busy });
+    });
+    channels.forEach((channel) => channel.subscribe());
+    const field = (event: Event) => (event.target as HTMLElement).dataset?.planField;
+    const enter = (event: FocusEvent) => {
+      const name = field(event);
+      if (name) void staff?.track({ field: name, user: userId });
+    };
+    const leave = (event: FocusEvent) => {
+      if (field(event)) void staff?.untrack();
+    };
+    document.addEventListener('focusin', enter);
+    document.addEventListener('focusout', leave);
     return () => {
       clearTimeout(timer);
+      document.removeEventListener('focusin', enter);
+      document.removeEventListener('focusout', leave);
+      useLiveStore.setState({ busy: {} });
       channels.forEach((channel) => void client.removeChannel(channel));
     };
   }, [userId, orgId, squadId]);

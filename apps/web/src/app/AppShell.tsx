@@ -7,6 +7,7 @@
 import { useClubStore } from '../store/useClubStore';
 import { useLibraryBanks } from './coaching/useLibraryBanks';
 import { useLive } from './coaching/useLive';
+import { ClashDialog } from './coaching/ClashDialog';
 import { isPrivate } from '../lib/banks';
 import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
@@ -1041,6 +1042,7 @@ export function AppShell() {
         <NewPlanDay confirmLabel={t('projects.trash.restore')} onClose={() => setRestorePlan(null)}
           onPick={(day) => { setRestorePlan(null); restorePlan(day); }} />
       )}
+      <ClashDialog />
       <ModalOrchestrator
         // Auth Modal
         authModalOpen={authModalOpen}

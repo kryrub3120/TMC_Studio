@@ -33,6 +33,14 @@ export interface PlanDraft {
   squad?: string | null;
 }
 
+/** A text that I and someone else both changed before mine got through. */
+export interface Clash {
+  projectId: string;
+  field: string;
+  mine: string;
+  theirs: string;
+}
+
 interface Saved {
   userId: string;
   picked: { date: string; on: string } | null;
@@ -40,6 +48,8 @@ interface Saved {
   drafts: Record<string, PlanDraft>;
   /** Days whose last upload failed. */
   failed?: Record<string, boolean>;
+  /** Waiting for me to choose. */
+  clashes?: Clash[];
 }
 
 export const SHARED_PLAN_STORAGE_KEY = 'tmc-studio-shared-plan';
@@ -162,7 +172,22 @@ async function saveSquadPlan(key: string, draft: PlanDraft, squad: string, proje
     target = (id ? await getProject(id) : null) ?? undefined;
     if (!target) throw new Error('Failed to open the session');
   }
-  const changes = planChanges(draft.id && draft.base ? draft.base : empty, draft.details);
+  const base = draft.id && draft.base ? draft.base : empty;
+  const changes = planChanges(base, draft.details);
+  // A text somebody else changed too is not overwritten: the coach chooses.
+  const was = base as unknown as Record<string, unknown>;
+  const now = planDetails(target) as unknown as Record<string, unknown>;
+  const clashes: Clash[] = [];
+  for (const [field, mine] of Object.entries(changes.set)) {
+    const theirs = now[field];
+    if (typeof mine !== 'string' || typeof theirs !== 'string' || !theirs) continue;
+    if (theirs === mine || theirs === (was[field] ?? '')) continue;
+    clashes.push({ projectId: target.id, field, mine, theirs });
+    delete changes.set[field];
+  }
+  if (clashes.length) {
+    useSharedPlanStore.setState(state => ({ clashes: [...(state.clashes ?? []), ...clashes] }));
+  }
   let saved = hasPlanChanges(changes) ? await patchSession(target.id, changes) : target;
   if (saved && draft.renamed) {
     saved = await updateProject(saved.id, { name: draft.name, document: { ...saved.document, name: draft.name } }, saved.version);
@@ -172,6 +197,25 @@ async function saveSquadPlan(key: string, draft: PlanDraft, squad: string, proje
   // The session is open as the board: show what is saved there now.
   if (saved.id === useBoardStore.getState().cloudProjectId) await useBoardStore.getState().refreshFromCloud();
   dropDraft(key, draft, saved.id);
+}
+
+/** The coach's answer to a clash: mine, theirs, or both texts one under the other. */
+export function resolveClash(clash: Clash, keep: 'mine' | 'theirs' | 'both') {
+  return enqueueCloudWrite(async () => {
+    try {
+      if (keep !== 'theirs') {
+        const value = keep === 'mine' ? clash.mine : `${clash.theirs}\n${clash.mine}`;
+        const saved = await patchSession(clash.projectId, { set: { [clash.field]: value }, lists: {} });
+        if (saved) remember(saved);
+      }
+      useSharedPlanStore.setState(state => ({ clashes: state.clashes?.filter(other => other !== clash) }));
+    } catch (error) {
+      logger.warn('[Shared plan] Save failed:', error);
+      useUIStore.getState().showSaveFailureToast();
+    }
+  }).then(async () => {
+    if (clash.projectId === useBoardStore.getState().cloudProjectId) await useBoardStore.getState().refreshFromCloud();
+  });
 }
 
 /** Upload one day's draft. A failure keeps the draft for the next try. */

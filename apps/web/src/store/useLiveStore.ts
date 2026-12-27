@@ -6,6 +6,8 @@ interface LiveState {
   watching: { projectId: string; userId: string | null } | null;
   watch: (projectId: string, userId?: string | null) => void;
   draw: () => void;
+  /** Plan fields somebody else is writing in, by "date:field". */
+  busy: Record<string, string>;
 }
 
 export const useLiveStore = create<LiveState>((set) => ({
@@ -14,4 +16,5 @@ export const useLiveStore = create<LiveState>((set) => ({
     watching: { projectId, userId: userId ?? (state.watching?.projectId === projectId ? state.watching.userId : null) },
   })),
   draw: () => set({ watching: null }),
+  busy: {},
 }));
