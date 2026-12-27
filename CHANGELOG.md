@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Wydruk sesji, kosz i panel „Dodaj” (2026-12-27)
+- Przycisk PDF sesji otwiera okno z układami: Na trening (1 strona), Minimalny, Średni, Pełny. Wydruk ma wszystkie wpisane pola; można go wydrukować czarno-biało.
+- Czarno-biały wydruk rozróżnia drużyny: czarna, biała z grubą obwódką, paski, jasnoszara; bramkarz ma drugą obwódkę.
+- Usunięty projekt trafia na 7 dni do **kosza** w Bibliotece. Od razu jest „Cofnij”, a link dla zawodników wraca razem z projektem.
+- „Dodaj na tablicę” jest na dole lewego paska i znika przy listach. Ikonki w panelu wyglądają jak na boisku, doszedł mały rebounder, płotek ma biało-czerwoną belkę.
+- „Wyczyść krok” przy krokach (z pytaniem i Cofnij) oraz „+ Ta grafika” na karcie sesji.
+
 ### Telefon, iPad i tablety z Androidem (2026-12-26)
 - Palcem łatwiej złapać zawodnika, zaznaczoną grupę przesuwa się razem, a przybliżanie trzyma miejsce pod palcami.
 - Na telefonie i tablecie w rogu boiska są dwa kółka: obrót boiska i kłódka obrotu. Zmieniają tylko widok, nie tablicę.
