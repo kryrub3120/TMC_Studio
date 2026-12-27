@@ -31,7 +31,7 @@ export const STATS_COPY: Record<Lang, StatsCopy> = {
     notConnected: "Niepodłączone",
     never: "Statystyki pobierają się raz na dobę, w nocy. Pierwszego pobrania jeszcze nie było.",
     missing: {
-      google: "Google nie jest podłączone. W Netlify brakuje klucza konta usługi (GOOGLE_SERVICE_ACCOUNT_KEY).",
+      google: "Google nie jest podłączone. W sejfie Supabase (Vault) brakuje klucza konta usługi (panel_google_service_account_key).",
       ga: "Google Analytics nie jest podłączone. W Netlify brakuje GA4_PROPERTY_ID albo klucza Google.",
       stripe: "Sprzedaż nie jest liczona: brakuje klucza Stripe do odczytu (STRIPE_ADMIN_READONLY_KEY).",
       denied: (site) => `${site}: konto usługi nie ma tu dostępu. Dodaj je w Google (Search Console albo Analytics).`,
@@ -61,7 +61,7 @@ export const STATS_COPY: Record<Lang, StatsCopy> = {
     notConnected: "Not connected",
     never: "Statistics are copied once a night. The first run has not happened yet.",
     missing: {
-      google: "Google is not connected. The service account key (GOOGLE_SERVICE_ACCOUNT_KEY) is missing in Netlify.",
+      google: "Google is not connected. The service account key (panel_google_service_account_key) is missing in the Supabase Vault.",
       ga: "Google Analytics is not connected. GA4_PROPERTY_ID or the Google key is missing in Netlify.",
       stripe: "Sales are not counted: the read-only Stripe key (STRIPE_ADMIN_READONLY_KEY) is missing.",
       denied: (site) => `${site}: the service account has no access. Add it in Google (Search Console or Analytics).`,
@@ -91,7 +91,7 @@ export const STATS_COPY: Record<Lang, StatsCopy> = {
     notConnected: "Sin conectar",
     never: "Las estadísticas se copian una vez por noche. Aún no ha habido ninguna copia.",
     missing: {
-      google: "Google no está conectado. Falta en Netlify la clave de la cuenta de servicio (GOOGLE_SERVICE_ACCOUNT_KEY).",
+      google: "Google no está conectado. Falta en el Vault de Supabase la clave de la cuenta de servicio (panel_google_service_account_key).",
       ga: "Google Analytics no está conectado. Falta en Netlify GA4_PROPERTY_ID o la clave de Google.",
       stripe: "Las ventas no se cuentan: falta la clave de lectura de Stripe (STRIPE_ADMIN_READONLY_KEY).",
       denied: (site) => `${site}: la cuenta de servicio no tiene acceso. Añádela en Google (Search Console o Analytics).`,

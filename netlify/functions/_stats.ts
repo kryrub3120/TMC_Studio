@@ -7,6 +7,7 @@
 import { createSign } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
+import { panelSecret } from './_panelSecrets';
 
 export const DOMAINS = [
   'tmcstudio.app', 'rondopedia.com', 'throwinpedia.com', 'defensopedia.com', 'tacticsmadeclear.store',
@@ -30,7 +31,7 @@ const isoDay = (now: Date, daysAgo = 0) => new Date(now.getTime() - daysAgo * 86
 const base64url = (value: object | Buffer) =>
   (Buffer.isBuffer(value) ? value : Buffer.from(JSON.stringify(value))).toString('base64url');
 
-/** A token of the service account whose JSON key is in GOOGLE_SERVICE_ACCOUNT_KEY. */
+/** A token of the service account whose JSON key is the panel key GOOGLE_SERVICE_ACCOUNT_KEY. */
 export async function googleToken(key: string, now: Date, request: Fetch): Promise<string> {
   let account: { client_email?: string; private_key?: string };
   try {
@@ -210,7 +211,7 @@ export async function refreshStats(
     });
   };
 
-  const key = env.GOOGLE_SERVICE_ACCOUNT_KEY;
+  const key = await panelSecret(db, 'GOOGLE_SERVICE_ACCOUNT_KEY', env);
   let token: Promise<string> | undefined;
   const signIn = () => {
     if (!key) throw new SourceError('not-configured');

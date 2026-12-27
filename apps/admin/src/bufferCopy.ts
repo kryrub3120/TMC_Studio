@@ -17,7 +17,7 @@ export const BUFFER_COPY: Record<Lang, BufferCopy> = {
     check: "Sprawdź w Bufferze", release: "Usunąłem w Bufferze", confirmRelease: "Czy ten wpis jest już usunięty w Bufferze?", metrics: "Zasięg", noData: "brak danych",
     names: { reach: "Zasięg", impressions: "Wyświetlenia" },
     errors: {
-      "not-configured": "Brakuje klucza BUFFER_API_KEY w Netlify.", "not-connected": "To konto nie jest połączone z Bufferem (zakładka Kanały).",
+      "not-configured": "Brakuje klucza panel_buffer_api_key w sejfie Supabase (Vault).", "not-connected": "To konto nie jest połączone z Bufferem (zakładka Kanały).",
       "needs-picture": "Instagram wymaga obrazka.", "already-sent": "Ten wpis już jest w Bufferze.", refused: "Buffer odmówił. Nic nie poszło (np. pełna kolejka albo zły adres obrazka).",
       "unknown-result": "Buffer nie odpowiedział. Sprawdź stan, zanim cokolwiek zrobisz.", "still-there": "Ten wpis nadal jest w Bufferze.",
       conflict: "Tego wpisu nie da się teraz wysłać (czeka na zatwierdzenie albo jest już opublikowany).", "invalid-input": "Sprawdź tekst, jego długość i adres obrazka.",
@@ -33,7 +33,7 @@ export const BUFFER_COPY: Record<Lang, BufferCopy> = {
     check: "Check in Buffer", release: "Deleted in Buffer", confirmRelease: "Is this post already deleted in Buffer?", metrics: "Reach", noData: "no data",
     names: { reach: "Reach", impressions: "Impressions" },
     errors: {
-      "not-configured": "BUFFER_API_KEY is missing in Netlify.", "not-connected": "This account is not connected to Buffer (Channels tab).",
+      "not-configured": "panel_buffer_api_key is missing in the Supabase Vault.", "not-connected": "This account is not connected to Buffer (Channels tab).",
       "needs-picture": "Instagram needs a picture.", "already-sent": "This post is already in Buffer.", refused: "Buffer refused. Nothing went out (for example a full queue or a bad picture address).",
       "unknown-result": "Buffer did not answer. Check the state before doing anything.", "still-there": "This post is still in Buffer.",
       conflict: "This post cannot be sent now (it waits for approval or is already published).", "invalid-input": "Check the text, its length and the picture address.",
@@ -49,7 +49,7 @@ export const BUFFER_COPY: Record<Lang, BufferCopy> = {
     check: "Comprobar en Buffer", release: "La borré en Buffer", confirmRelease: "¿Ya está borrada en Buffer?", metrics: "Alcance", noData: "sin datos",
     names: { reach: "Alcance", impressions: "Impresiones" },
     errors: {
-      "not-configured": "Falta BUFFER_API_KEY en Netlify.", "not-connected": "Esta cuenta no está conectada con Buffer (pestaña Canales).",
+      "not-configured": "Falta panel_buffer_api_key en el Vault de Supabase.", "not-connected": "Esta cuenta no está conectada con Buffer (pestaña Canales).",
       "needs-picture": "Instagram exige una imagen.", "already-sent": "Esta publicación ya está en Buffer.", refused: "Buffer la rechazó. No salió nada (por ejemplo, cola llena o mala dirección de imagen).",
       "unknown-result": "Buffer no respondió. Comprueba el estado antes de hacer nada.", "still-there": "La publicación sigue en Buffer.",
       conflict: "Ahora no se puede enviar (espera aprobación o ya está publicada).", "invalid-input": "Revisa el texto, su longitud y la dirección de la imagen.",

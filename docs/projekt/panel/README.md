@@ -9,13 +9,22 @@ Makieta zaakceptowana 27.12.2026 (`index.html`, dane w niej są zmyślone). Wdra
 
 ## Czego potrzebują statystyki
 
-Nocna funkcja `stats-refresh` czyta z Netlify (funkcje, nigdy w repo ani w przeglądarce):
+## Gdzie leżą klucze
 
-| Zmienna | Co to |
+Funkcje Netlify mieszczą tylko 4 KB zmiennych, więc nowe klucze panelu leżą w sejfie Supabase
+(Dashboard → Vault, szyfrowane), pod nazwą `panel_<nazwa małymi literami>`. Czyta je wyłącznie serwer
+(`_panelSecrets.ts`, funkcja `panel_secret` tylko dla `service_role`) i tylko tam, gdzie w Netlify
+ustawiono `PANEL_VAULT=on` (tylko Production, więc podglądy PR nie mają kluczy). Zmienna Netlify o tej
+samej nazwie ma pierwszeństwo. Nowy klucz: dodać w Vault i odczytać `panelSecret(db, 'NAZWA')`,
+bez migracji. Wartości wpisuje właściciel, nigdy w repo ani w rozmowie.
+
+Nocna funkcja `stats-refresh` potrzebuje:
+
+| Nazwa | Co to |
 |---|---|
-| `GOOGLE_SERVICE_ACCOUNT_KEY` | cały plik JSON konta usługi Google (tylko odczyt) |
-| `GA4_PROPERTY_ID` | numer usługi Google Analytics (same cyfry, nie `G-…`) |
-| `STRIPE_ADMIN_READONLY_KEY` | już ustawiony dla płatności |
+| `panel_google_service_account_key` (Vault) | cały plik JSON konta usługi Google (tylko odczyt) |
+| `GA4_PROPERTY_ID` (Netlify) | numer usługi Google Analytics (same cyfry, nie `G-…`) |
+| `STRIPE_ADMIN_READONLY_KEY` (Netlify) | już ustawiony dla płatności |
 
 Konto usługi trzeba dodać w Search Console (każda domena) i w Google Analytics (rola: przeglądający).
 Włączyć Search Console API i Google Analytics Data API w projekcie Google.
@@ -28,6 +37,6 @@ Wzór „Klub” jest zablokowany w `NOT_YET` do czasu funkcji klubowych z PR �
 
 ## Buffer
 
-Funkcja `admin-buffer` (klucz `BUFFER_API_KEY`). Wpis idzie do Buffera tylko raz (wiersz w `social_sends`);
+Funkcja `admin-buffer` (klucz `panel_buffer_api_key` w Vault). Wpis idzie do Buffera tylko raz (wiersz w `social_sends`);
 gdy Buffer nie odpowie, panel najpierw szuka go w Bufferze. Instagram wymaga publicznego adresu obrazka.
 Darmowy plan: 3 kanały, 10 zaplanowanych wpisów na kanał, 31 dni historii.
