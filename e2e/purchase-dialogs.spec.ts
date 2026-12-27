@@ -76,7 +76,7 @@ test('Escape closes the dialog and keeps the selection on the board', async ({ p
   // Delete must not reach the player under the window.
   await page.keyboard.press('Delete');
   await page.keyboard.press('Shift+Tab');
-  await expect(dialog.getByRole('link', { name: 'Politykę prywatności' })).toBeFocused();
+  await expect(dialog.getByRole('link', { name: 'Polityka prywatności' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(dialog.getByRole('button', { name: 'Zamknij' })).toBeFocused();
   await page.keyboard.press('Escape');

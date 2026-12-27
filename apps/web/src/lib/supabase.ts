@@ -5,6 +5,7 @@
 
 /// <reference types="vite/client" />
 
+import { welcomeNewAccount } from '@tmc/ui/welcome-account';
 import { projectList, PROJECT_LIST_COLUMNS } from './projectList';
 import { logger } from './logger';
 import { createClient, SupabaseClient, type User as SupabaseAuthUser } from '@supabase/supabase-js';
@@ -51,6 +52,11 @@ export const supabase: SupabaseClient | null = supabaseUrl && supabaseAnonKey
       },
     })
   : null;
+
+// New accounts: record the accepted terms and send the welcome e-mail, however they signed up.
+supabase?.auth?.onAuthStateChange?.((_event, session) => {
+  void welcomeNewAccount(session, getAuthEmailLocale());
+});
 
 // Check if Supabase is available
 export const isSupabaseEnabled = (): boolean => {

@@ -61,3 +61,4 @@ supabase/.temp/
 
 # Left behind by an interrupted prerender test
 .prerender-test-*/
+docs/projekt/stan-projektu/*.pdf

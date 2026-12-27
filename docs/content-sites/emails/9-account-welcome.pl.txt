@@ -1,0 +1,14 @@
+Witamy!
+
+Twoje konto jest gotowe. Jedno konto działa w TMC Studio, Rondopedii, Throwinpedii i Defensopedii.
+
+Otwórz {{site_name}}: {{base_url}}
+
+Zakładając konto, akceptujesz Regulamin. Masz go w załączniku i pod adresem {{terms_url}}
+
+O tym, jak przetwarzamy dane: {{privacy_url}}
+
+Masz pytanie albo coś nie działa? Odpisz na tę wiadomość. Jeśli to konto nie jest Twoje, napisz do nas, a je usuniemy.
+
+--
+SPORTPREDICTOR sp. z o.o., ul. Marii Curie-Skłodowskiej 12, 50-381 Wrocław, KRS 0000945245, NIP 8982272393, REGON 520952838.

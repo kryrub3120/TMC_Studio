@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Welcome! Your account is ready</title>
+<!--
+  E-mail 9: welcome of a new account (netlify/functions/welcome-account.ts), once, with the Terms attached.
+  Variables: site_name, accent_color, button_text_color, base_url, terms_url, privacy_url, lang
+  Transactional: no marketing, no unsubscribe link.
+-->
+<style>
+  body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
+  table,td{mso-table-lspace:0;mso-table-rspace:0}
+  img{border:0;height:auto;line-height:100%;outline:none;text-decoration:none;-ms-interpolation-mode:bicubic}
+  a{text-decoration:none}
+  @media (prefers-color-scheme: dark) {
+    .dm-page{background:#0B1220 !important}
+    .dm-card{background:#111827 !important;border-color:#263247 !important}
+    .dm-text{color:#E5E7EB !important}
+    .dm-muted{color:#A7B3C9 !important}
+    .dm-logo{background:#E5E7EB !important}
+    .dm-line{border-color:#263247 !important}
+  }
+  [data-ogsc] .dm-page{background:#0B1220 !important}
+  [data-ogsc] .dm-card{background:#111827 !important;border-color:#263247 !important}
+  [data-ogsc] .dm-text{color:#E5E7EB !important}
+  [data-ogsc] .dm-muted{color:#A7B3C9 !important}
+  [data-ogsc] .dm-logo{background:#E5E7EB !important}
+  [data-ogsc] .dm-line{border-color:#263247 !important}
+</style>
+</head>
+<body class="dm-page" style="margin:0;padding:0;background:#F6F7F9;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;color:#F6F7F9;">One account for all the tools. The Terms are attached.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="dm-page" style="background:#F6F7F9;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="dm-card" style="width:100%;max-width:600px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;">
+        <tr>
+          <td height="4" bgcolor="{{accent_color}}" style="height:4px;line-height:4px;font-size:0;background:{{accent_color}};">&nbsp;</td>
+        </tr>
+        <tr>
+          <td style="padding:24px 32px 0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="32" height="32" align="center" valign="middle" class="dm-logo" bgcolor="#0B1220" style="width:32px;height:32px;background:#0B1220;border-radius:8px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:32px;color:{{accent_color}};">&#9679;</td>
+                <td class="dm-text" style="padding-left:10px;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:700;line-height:1.2;color:#0B1220;">{{site_name}}</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 32px 0;">
+            <h1 class="dm-text" style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:700;line-height:1.3;color:#0B1220;">Welcome!</h1>
+            <p class="dm-muted" style="margin:14px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#475569;">Your account is ready. One account works in TMC Studio, Rondopedia, Throwinpedia and Defensopedia.</p>
+            <p style="margin:20px 0 0;"><a href="{{base_url}}" style="display:inline-block;background:{{accent_color}};border-radius:8px;padding:14px 24px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;color:{{button_text_color}};text-decoration:none;">Open {{site_name}}</a></p>
+            <p class="dm-muted" style="margin:14px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#475569;">By creating the account you accepted the Terms. They are attached and available at {{terms_url}}</p>
+            <p class="dm-muted" style="margin:14px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#475569;">How we process your data: {{privacy_url}}</p>
+            <p class="dm-muted" style="margin:14px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#475569;">A question, or something not working? Just reply to this message. If this account is not yours, write to us and we will delete it.</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 32px 28px;">
+            <p class="dm-muted dm-line" style="margin:0;border-top:1px solid #E2E8F0;padding-top:16px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#64748B;">SPORTPREDICTOR sp. z o.o., ul. Marii Curie-Skłodowskiej 12, 50-381 Wrocław, Poland, KRS 0000945245, NIP 8982272393, REGON 520952838.</p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

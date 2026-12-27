@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { CloseButton, createCheckoutUrl, getDisplayPrices, SAVE_PERCENT, STRIPE_PRICES, useTranslation, type Cycle } from '@tmc/ui';
+import { CloseButton, createCheckoutUrl, getDisplayPrices, SAVE_PERCENT, STRIPE_PRICES, useTranslation, type Cycle, AccountTerms } from '@tmc/ui';
 import { EVENTS, track } from '../lib/analytics';
 import { logger } from '../lib/logger';
 import { supabase } from '../lib/supabase';
@@ -322,6 +322,7 @@ export function AccountPanel({ share, forPayment, onBeforeSignIn }: { share?: bo
         </>
       )}
       {state === 'failed' && <p className="tmc-show-sheet-error" role="alert">{t('showSheet.signInFailed')}</p>}
+      <AccountTerms />
     </div>
   );
 }
