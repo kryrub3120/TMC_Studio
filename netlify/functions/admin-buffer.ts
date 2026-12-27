@@ -6,6 +6,7 @@
 import type { Handler, HandlerEvent } from '@netlify/functions';
 import { requireOwner } from './_adminAuth';
 import { channelPosts, channels, createPost, refreshSend, Refused } from './_buffer';
+import { panelSecret } from './_panelSecrets';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** Buffer publishes these by itself; TikTok and YouTube stay manual. */
@@ -23,7 +24,7 @@ export const handler: Handler = async (event: HandlerEvent) => {
     console.error(`admin-buffer: ${step}: ${error?.code ?? error?.message ?? 'unknown'}`);
     return reply(500, { code: 'unavailable' });
   };
-  const key = process.env.BUFFER_API_KEY;
+  const key = await panelSecret(db, 'BUFFER_API_KEY');
 
   let input: { action?: unknown; postId?: unknown; mediaUrl?: unknown };
   try {

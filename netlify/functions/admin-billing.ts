@@ -11,6 +11,7 @@ import type { Handler, HandlerEvent } from '@netlify/functions';
 import Stripe from 'stripe';
 import { requireOwner } from './_adminAuth';
 import { planName } from './_adminPayments';
+import { panelSecret } from './_panelSecrets';
 import { selectContentPriceDetails } from './_contentStripeConfig';
 import { PRICE_DETAILS } from './_stripeConfig';
 
@@ -168,10 +169,10 @@ async function refund(stripe: Stripe, input: Record<string, unknown>) {
 export const handler: Handler = async (event: HandlerEvent) => {
   const request = await requireOwner('admin-billing', event);
   if (!('reply' in request)) return request;
-  const { user, reply } = request;
+  const { user, service, reply } = request;
   if (!passedSecondStep(event.headers.authorization)) return reply(403, { code: 'second-step' });
 
-  const key = process.env.STRIPE_ADMIN_WRITE_KEY;
+  const key = await panelSecret(service, 'STRIPE_ADMIN_WRITE_KEY');
   if (!key?.startsWith('rk_')) {
     if (key) console.error('admin-billing: STRIPE_ADMIN_WRITE_KEY must be a restricted key (rk_…)');
     return reply(503, { code: 'not-configured' });

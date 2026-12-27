@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### TMC Admin: klucze w sejfie (2026-12-27)
+- Klucze Google, Stripe do zmian i Buffera są czytane z sejfu Supabase (Vault), bo w Netlify nie mieszczą się w limicie 4 KB. Kolejny klucz nie wymaga zmiany w bazie.
+
 ### Wiele drużyn naraz (2026-12-27)
 - Klub: **Wklej listę drużyn** w Ustawienia → Klub. Jedna nazwa w wierszu; powtórki są pomijane, wchodzą wszystkie drużyny albo żadna.
 - Lista drużyn jest zwinięta: jeden wiersz na drużynę, sztab po kliknięciu.
