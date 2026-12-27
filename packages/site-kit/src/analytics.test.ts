@@ -1,51 +1,56 @@
+import { resetGa } from '@tmc/core';
 import { afterEach, expect, it, vi } from 'vitest';
 import { decide, initAnalytics, track } from './analytics';
 
 afterEach(() => vi.unstubAllGlobals());
 
-function setup(initial?: string) {
+function setup(initial?: string, id: string | undefined = 'G-TEST123') {
+  resetGa();
   let raw = initial;
-  const fetch = vi.fn().mockResolvedValue({ ok: true });
-  vi.stubGlobal('localStorage', { getItem: () => raw, setItem: (_: string, value: string) => { raw = value; } });
-  vi.stubGlobal('location', { pathname: '/pl/account/plans/12345678-0000-0000-0000-123456789abc', search: '?token=private' });
-  vi.stubGlobal('window', new EventTarget());
-  vi.stubGlobal('document', new EventTarget());
-  vi.stubGlobal('fetch', fetch);
-  initAnalytics('rondopedia.com');
-  return fetch;
+  const scripts: { src: string }[] = [];
+  const location = { pathname: '/pl/premium', href: 'https://rondopedia.com/pl/premium?token=private', hostname: 'rondopedia.com' };
+  const win = Object.assign(new EventTarget(), { location }) as EventTarget & { location: typeof location; dataLayer?: IArguments[] };
+  vi.stubGlobal('localStorage', { getItem: () => raw ?? null, setItem: (_: string, value: string) => { raw = value; } });
+  vi.stubGlobal('location', location);
+  vi.stubGlobal('window', win);
+  vi.stubGlobal('document', Object.assign(new EventTarget(), {
+    referrer: '', cookie: '', getElementById: () => scripts[0] ?? null, createElement: () => ({}),
+    head: { appendChild: (node: { src: string }) => scripts.push(node) },
+  }));
+  initAnalytics(id);
+  const names = () => (win.dataLayer ?? []).map((a) => Array.from(a)).filter((a) => a[0] === 'event').map((a) => a[1]);
+  return { scripts, names, win };
 }
 
-it.each([undefined, '{', '{"analytics":false}', '{"analytics":"true"}'])('sends nothing before opt-in (%s)', raw => {
-  const fetch = setup(raw);
+it.each([undefined, '{', '{"analytics":false}', '{"analytics":"true"}', '{"analytics":true}'])('loads nothing from Google before opt-in (%s)', (raw) => {
+  const { scripts, names } = setup(raw);
   track('signup');
   window.dispatchEvent(new Event('beforeprint'));
   decide(false);
   track('login');
-  expect(fetch).not.toHaveBeenCalled();
+  expect(scripts).toEqual([]);
+  expect(names()).toEqual([]);
 });
 
-it('sends one anonymous pageview on opt-in and stops immediately on withdrawal', () => {
-  const fetch = setup();
+it('counts the page once on opt-in and stops on withdrawal', () => {
+  const { scripts, names } = setup();
   decide(true);
   decide(true);
   decide(false);
   track('save_drill');
-  expect(fetch).toHaveBeenCalledTimes(1);
-  expect(fetch).toHaveBeenCalledWith('https://cloud.umami.is/api/send', expect.objectContaining({
-    credentials: 'omit', referrerPolicy: 'no-referrer',
-  }));
-  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ type: 'event', payload: {
-    website: '0d614c5f-3a14-4c2b-9b89-913e17e539f0', hostname: 'rondopedia.com', url: '/pl/account/plans/:id', language: 'pl',
-  } });
+  expect(scripts).toHaveLength(1);
+  expect(names()).toEqual(['page_view', 'pricing_view']);
 });
 
-it('uses saved consent on reload', () => {
-  const fetch = setup('{"analytics":true}');
-  expect(fetch.mock.calls.map(([, options]) => JSON.parse(options.body).payload.name ?? 'pageview')).toEqual(['pageview']);
-});
-
-it('sends custom events by name on the same website, split by hostname', () => {
-  const fetch = setup('{"analytics":true}');
+it('uses saved consent on reload and keeps tokens out of the address', () => {
+  const { names, win } = setup('{"analytics":true,"v":2}');
   track('checkout_started');
-  expect(JSON.parse(fetch.mock.calls[1][1].body).payload).toMatchObject({ name: 'checkout_started', hostname: 'rondopedia.com' });
+  expect(names()).toEqual(['page_view', 'pricing_view', 'checkout_started']);
+  expect(JSON.stringify(win.dataLayer!.map((a) => Array.from(a)))).not.toContain('private');
+});
+
+it('does nothing when the id is not set', () => {
+  const { scripts, names } = setup('{"analytics":true,"v":2}', '');
+  expect(scripts).toEqual([]);
+  expect(names()).toEqual([]);
 });

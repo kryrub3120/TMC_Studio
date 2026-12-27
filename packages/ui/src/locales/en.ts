@@ -40,7 +40,7 @@ export const en = {
   },
   cookieBanner: {
     "label": "Cookie consent",
-    "message": "We use essential cookies to run TMC Studio. With your consent we also use analytics cookies to improve the product.",
+    "message": "We use essential cookies. May we also measure visits with Google Analytics? It sets its own cookies.",
     "accept": "Accept all",
     "reject": "Reject non-essential",
     "policy": "Cookie Policy"

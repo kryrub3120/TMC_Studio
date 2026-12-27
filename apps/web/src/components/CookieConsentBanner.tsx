@@ -8,24 +8,22 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@tmc/ui';
+import { CONSENT_KEY, readConsent, stopGa, writeConsent, type CookieConsent } from '@tmc/core';
+import { startAnalytics } from '../lib/analytics';
 
-const STORAGE_KEY = 'tmc-cookie-consent';
 const RESET_EVENT = 'tmc-cookie-consent-reset';
 
-export type CookieConsent = { analytics: boolean; ts: string };
+export type { CookieConsent };
 
 export function getCookieConsent(): CookieConsent | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as CookieConsent) : null;
-  } catch {
-    return null;
-  }
+  return readConsent();
 }
 
 export function resetCookieConsent(): void {
+  // Until the new answer, nothing is sent.
+  stopGa();
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(CONSENT_KEY);
   } catch {
     /* ignore storage errors */
   }
@@ -45,11 +43,9 @@ export function CookieConsentBanner() {
   }, []);
 
   const decide = (analytics: boolean) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ analytics, ts: new Date().toISOString() }));
-    } catch {
-      /* ignore storage errors */
-    }
+    writeConsent(analytics);
+    if (analytics) startAnalytics();
+    else stopGa();
     setVisible(false);
   };
 

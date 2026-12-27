@@ -4,9 +4,10 @@ _Utworzono: 2026-06-15 · Domyka Fazę 1_
 
 ## Analityka — co wdrożono
 
-Moduł `apps/web/src/lib/analytics.ts` jest **gated zgodą**: nic nie wysyła,
-dopóki użytkownik nie zaakceptuje analityki w banerze. Zdarzenia trafiają do
-Plausible przez skonfigurowany host lub zgodne API eventów.
+Google Analytics 4 w podstawowym trybie zgody, wspólny kod `packages/core/src/ga.ts` i `consent.ts`
+(TMC Studio: `apps/web/src/lib/analytics.ts`, strony: `packages/site-kit/src/analytics.ts`).
+Przed „Akceptuję” nie ma żadnego połączenia z Google. Identyfikator `G-…` to zmienna `VITE_GA_ID`
+w każdej witrynie Netlify (publiczna). W usłudze GA4 wyłączyć „Pomiar zaawansowany” i Google Signals.
 
 ### Wpięte zdarzenia lejka
 
@@ -33,7 +34,7 @@ Plausible przez skonfigurowany host lub zgodne API eventów.
 Timer startuje przy montażu edytora (`startBoardSession`), a `first_export` niesie `ttfeMs`. To bezpośredni dowód obietnicy „30 sekund". Cel: mediana < 60 s.
 
 ### Kontrola przed płatnym ruchem
-Sprawdzić w panelu Plausible, czy wszystkie zdarzenia lejka są widoczne po
+Sprawdzić w Google Analytics, czy wszystkie zdarzenia lejka są widoczne po
 wyrażeniu zgody oraz utworzyć cele dla `signup`, `checkout_started` i `upgrade`.
 
 ## QA Gate — checklist (uruchomić lokalnie na macOS)

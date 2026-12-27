@@ -4,9 +4,9 @@ import { pathForRoute } from '../routes';
 import type { SiteLanguage } from '../types';
 
 const labels = {
-  pl: ['Używamy niezbędnych plików cookies. Czy możemy też anonimowo mierzyć odwiedziny (Umami, bez cookies)?', 'Polityka cookies', 'Odrzucam', 'Akceptuję'],
-  en: ['We use essential cookies. May we also measure visits anonymously (Umami, no cookies)?', 'Cookie policy', 'Reject', 'Accept'],
-  es: ['Usamos cookies necesarias. ¿Podemos medir también las visitas de forma anónima (Umami, sin cookies)?', 'Política de cookies', 'Rechazar', 'Aceptar'],
+  pl: ['Używamy niezbędnych plików cookies. Czy możemy też mierzyć odwiedziny przez Google Analytics? Używa własnych cookies.', 'Polityka cookies', 'Odrzucam', 'Akceptuję'],
+  en: ['We use essential cookies. May we also measure visits with Google Analytics? It sets its own cookies.', 'Cookie policy', 'Reject', 'Accept'],
+  es: ['Usamos cookies necesarias. ¿Podemos medir también las visitas con Google Analytics? Usa sus propias cookies.', 'Política de cookies', 'Rechazar', 'Aceptar'],
 };
 
 export function CookieConsentBanner({ language }: { language: SiteLanguage }) {

@@ -217,9 +217,8 @@ export const legalEs: LegalContent = {
           'Stripe: pagos, impuestos y documentos de venta; en parte como responsable independiente.',
           'Postmark: envío de correo.',
           'Sentry: informes de errores (servidores en Alemania), sin enviar intencionadamente datos personales y sin grabar sesiones.',
-          'Google: acceso con Google (si lo eliges) y gestión de nuestro correo.',
+          'Google: inicio de sesión con una cuenta de Google (si la eliges), nuestro correo y las estadísticas de Google Analytics, solo con tu consentimiento.',
           'cyber_Folks: nuestros buzones.',
-          'Umami y Plausible: estadísticas, solo con tu consentimiento.',
           'Nuestra asesoría contable, asesores legales y autoridades públicas cuando lo exijan la ley o la defensa de derechos.',
         ],
       },
@@ -275,7 +274,7 @@ export const legalEs: LegalContent = {
       },
       {
         title: '3. Estadísticas (solo con consentimiento)',
-        paragraphs: ['Si aceptas, medimos visitas y uso de funciones: con Plausible en TMC Studio y con Umami en las bibliotecas y la tienda. No creamos perfiles publicitarios. Sin consentimiento no se envía nada de esto.'],
+        paragraphs: ['Con tu consentimiento medimos las visitas y el uso de funciones con Google Analytics (Google Ireland Limited). Guarda las cookies _ga y _ga_<id>, que distinguen a los visitantes y mantienen la sesión, 2 años por defecto. No activamos funciones publicitarias ni enviamos tu nombre, correo o el contenido de las pizarras. Sin consentimiento no nos conectamos a Google Analytics.'],
       },
       {
         title: '4. Informes de errores',
