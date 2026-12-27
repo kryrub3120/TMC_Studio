@@ -97,7 +97,9 @@ export function BoardRail({
   active,
   strip,
   onSelect,
+  showAdd = true,
 }: {
+  showAdd?: boolean;
   active: BoardPanel | null;
   /** The bottom strip that is open, marked next to the side panel. */
   strip: BoardPanel | null;
@@ -136,7 +138,7 @@ export function BoardRail({
         <hr className="mx-2 border-border" />
         {PANELS.slice(4).map(entry)}
       </div>
-      <div className="shrink-0 border-t border-border p-1.5">{entry('add')}</div>
+      {showAdd && <div className="shrink-0 border-t border-border p-1.5">{entry('add')}</div>}
     </nav>
   );
 }

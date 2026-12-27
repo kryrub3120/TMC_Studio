@@ -283,8 +283,15 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
       if (!items.some(item => item.projectId === project.id)) add(project);
       return;
     }
-    if (asked !== 'board') return setPop(asked);
-    add(project);
+    if (asked === 'graphic') {
+      const source = useUIStore.getState().planSource;
+      useUIStore.setState({ planSource: null });
+      if (!source) return;
+      add(source);
+    } else {
+      if (asked !== 'board') return setPop(asked);
+      add(project);
+    }
     // The first exercise of a day: say which day it is.
     if (!items.length) setPop('date');
   });

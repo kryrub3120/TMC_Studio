@@ -9,6 +9,7 @@
  * @see docs/REFACTOR_ROADMAP.md - PR-REFACTOR-1
  */
 
+import { confirmClearStep } from '../app/board/clearStep';
 import { useEffect, useCallback } from 'react';
 import { useBoardStore } from '../store';
 import { usePlaybackStore } from '../store/usePlaybackStore';
@@ -525,17 +526,7 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
         } else if (e.shiftKey) {
           // Shift+C = Clear all elements on this step
           e.preventDefault();
-          useUIStore.getState().showConfirmModal({
-            title: t('commands.confirm.clearAllTitle'),
-            description: t('commands.confirm.clearAllDescription'),
-            confirmLabel: t('commands.confirm.clearAllConfirm'),
-            danger: true,
-            onConfirm: () => {
-              setElements([]);
-              showTranslatedToast('allElementsCleared');
-              useUIStore.getState().closeConfirmModal();
-            },
-          });
+          confirmClearStep(t);
         } else {
           // C = Clear drawings only (no confirmation, undoable)
           e.preventDefault();

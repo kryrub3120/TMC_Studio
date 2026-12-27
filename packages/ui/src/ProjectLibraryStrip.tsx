@@ -26,6 +26,8 @@ export interface ProjectLibraryStripProps {
   renderDays?: () => ReactNode;
   /** Opens the exercise fields of the graphic on the pitch. */
   onDescribeBoard?: () => void;
+  /** Puts the graphic or drill on the pitch into this training; absent when there is none. */
+  onAddToPlan?: (planId: string) => void;
   projects: ProjectItem[];
   folders?: FolderItem[];
   currentProjectId: string | null;
@@ -102,6 +104,7 @@ export function ProjectLibraryStrip({
   renderCalendar,
   renderDays,
   onDescribeBoard,
+  onAddToPlan,
   projects,
   folders = [],
   currentProjectId,
@@ -399,6 +402,12 @@ export function ProjectLibraryStrip({
                     </span>
                   </span>
                 </button>
+                {onAddToPlan && project.projectType === "session" && (
+                  <button type="button" data-testid="library-add-graphic" onClick={() => onAddToPlan(project.id)}
+                    className="min-h-11 w-full border-t border-border px-2 text-xs font-bold text-accent hover:bg-accent/10">
+                    {t("projects.strip.addGraphic")}
+                  </button>
+                )}
                 <button type="button" aria-label={t("projects.projectActions", { name: project.name })} aria-haspopup="menu"
                   onClick={(event) => {
                     const box = event.currentTarget.getBoundingClientRect();

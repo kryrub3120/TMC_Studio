@@ -221,6 +221,7 @@ export function AppShell() {
   // Board store - minimal global state
   const cloudProjects = useBoardStore((s) => s.cloudProjects);
   const cloudProjectId = useBoardStore((s) => s.cloudProjectId);
+  const hasElements = useBoardStore((s) => s.elements.length > 0);
   const document = useBoardStore((s) => s.document);
   const addSquadPlayer = useBoardStore((s) => s.addSquadPlayer);
   const removeSquadPlayer = useBoardStore((s) => s.removeSquadPlayer);
@@ -478,6 +479,21 @@ export function AppShell() {
     const id = previewed.current;
     if (id && bottomStrip === null && useBoardStore.getState().cloudProjectId === id) finishOpen(id);
   }, [bottomStrip, finishOpen]);
+  // "+ This graphic" on a training of the list: the graphic is saved, the training
+  // is opened with its bar, and the bar adds the graphic as it adds any exercise.
+  const addGraphicToPlan = useCallback(async (planId: string) => {
+    await stripLoading.current;
+    if (!useBoardStore.getState().cloudProjectId || useBoardStore.getState().isDirty) await useBoardStore.getState().saveToCloud();
+    const { cloudProjectId: id, document: board } = useBoardStore.getState();
+    const source: ProjectItem = {
+      // Refused or offline: it goes in as a copy of what is on the pitch.
+      id: id ?? `unsaved-${crypto.randomUUID()}`, name: shownName(board.name, board),
+      projectType: board.projectType, document: structuredClone(board), exerciseDetails: board.exerciseDetails,
+      isCloud: !!id, updatedAt: new Date().toISOString(),
+    };
+    await handleStripOpen(planId);
+    if (useBoardStore.getState().cloudProjectId === planId) useUIStore.setState({ planAsk: 'graphic', planSource: source });
+  }, [handleStripOpen]);
   /** A new session plan first asks for its day; this keeps what to make after the answer. */
   const [planDayFor, setPlanDayFor] = useState<((day: string) => void) | null>(null);
   const handleCreateProject = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string) => {
@@ -892,6 +908,7 @@ export function AppShell() {
             renderDays={() => <PlanDays onPick={openPlanOfDay}
               planned={new Set(projectItems.filter((item) => item.projectType === 'session').map((item) => item.sessionPlanDetails?.date ?? ''))} />}
             onDescribeBoard={() => useUIStore.getState().setBottomStrip('exercise')}
+            onAddToPlan={document.projectType !== 'session' && hasElements ? (id) => void addGraphicToPlan(id) : undefined}
             projects={projectItems.map((item) => item.id === cloudProjectId ? { ...item, name: shownName(document.name, document) } : item)}
             folders={folderItems}
             currentProjectId={cloudProjectId}

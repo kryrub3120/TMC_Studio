@@ -364,6 +364,11 @@ export function BoardPage(props: BoardPageProps) {
   useEffect(() => {
     if (coachingKind !== 'session') setAskPlanName(false);
   }, [coachingKind]);
+  // "Add to Board" belongs to the board: a list of saved work or the plan of a training puts it away.
+  const awayFromBoard = !!props.library || coachingKind === 'session';
+  useEffect(() => {
+    if (awayFromBoard) setPanel((open) => (open === 'add' ? null : open));
+  }, [awayFromBoard]);
   const selectPanel = (next: BoardPanel) => {
     // One wide panel at a time: opening a left one closes the account panel.
     if (next !== panel) onCloseSettingsModal();
@@ -565,7 +570,7 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {leftRail && !focusMode && <>
-          <BoardRail active={props.library ? libraryMark : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
+          <BoardRail showAdd={!awayFromBoard} active={props.library ? libraryMark : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`order-last flex min-h-0 shrink-0 flex-col border-l border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>

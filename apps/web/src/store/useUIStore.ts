@@ -7,7 +7,7 @@ import { logger } from '../lib/logger';
 import { trackSaveStatus } from '../lib/saveMonitoring';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { translate as t } from '@tmc/ui';
+import { translate as t, type ProjectItem } from '@tmc/ui';
 import type { ArrowType, ArrowDefaults, ZoneDefaults, BallDefaults, TextDefaults, EquipmentDefaults, EquipmentType, CoachingProfile, Team } from '@tmc/core';
 import { DEFAULT_ARROW_DEFAULTS, DEFAULT_ZONE_DEFAULTS, DEFAULT_BALL_DEFAULTS, DEFAULT_TEXT_DEFAULTS, DEFAULT_EQUIPMENT_DEFAULTS, DEFAULT_COACHING_PROFILE } from '@tmc/core';
 import { updatePreferences, isSupabaseEnabled } from '../lib/supabase';
@@ -195,7 +195,9 @@ interface UIState {
   planFull: boolean;
   setPlanFull: (full: boolean) => void;
   /** What the command palette or the phone menu asked of the plan bar; 'board' adds the open board. */
-  planAsk: 'date' | 'add' | 'more' | 'board' | 'return' | null;
+  planAsk: 'date' | 'add' | 'more' | 'board' | 'return' | 'graphic' | null;
+  /** The graphic to put into the plan that is being opened (planAsk 'graphic'). */
+  planSource: ProjectItem | null;
   /** A board drawn for the plan: the phone shows the way back to it. */
   planReturn: boolean;
   squadStripTeam: Team;
@@ -474,6 +476,7 @@ export const useUIStore = create<UIState>()(
       planFull: keptPlanFull(),
       setPlanFull: (planFull) => set({ planFull: keepPlanFull(planFull) }),
       planAsk: null,
+      planSource: null,
       planReturn: false,
       squadStripTeam: 'home',
       coachingProfile: DEFAULT_COACHING_PROFILE,
