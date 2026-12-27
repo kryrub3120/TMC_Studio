@@ -14,6 +14,7 @@ import {
   type CloudSquad, type DefaultNames, type SquadContent,
 } from '../lib/squadData';
 import { useUIStore } from './useUIStore';
+import { activeSquad, useClubStore } from './useClubStore';
 
 export const SQUAD_STORAGE_KEY = 'tmc-studio-squad';
 
@@ -63,7 +64,7 @@ async function write(userId: string, base: CloudSquad, wanted: SquadContent): Pr
     remember(userId, { ...wanted, id: base.id, version });
     return;
   }
-  const server = await getMySquad(userId);
+  const server = await getMySquad(userId, base.id);
   if (!server) return;
   const merged = mergeSquads(content(base), wanted, content(server));
   const { players: rows, ...rest } = merged;
@@ -97,7 +98,11 @@ function askAboutOtherTeams() {
 async function load(): Promise<void> {
   if (!account) return;
   const { userId, pro } = account;
-  const server = await getMySquad(userId);
+  await useClubStore.getState().refresh();
+  const shared = activeSquad();
+  const server = await getMySquad(userId, shared?.id);
+  // Only a coach's own squad is made from the settings; a club's is made in Settings > Club.
+  if (!server && shared) return;
   const profile = useUIStore.getState().coachingProfile;
   if (!server) {
     // The first time: what the coach had in settings moves to their team.
@@ -111,7 +116,9 @@ async function load(): Promise<void> {
     askAboutOtherTeams();
     return;
   }
-  const before = stored(userId);
+  const kept = stored(userId);
+  // What another squad had must not be merged into this one.
+  const before = kept?.id === server.id ? kept : undefined;
   // Changes this device has not sent yet go on top of what the cloud has.
   const local = before && squadFromProfile(profile, pro, names(), before.players);
   const merged = before && local ? mergeSquads(content(before), local, content(server)) : content(server);
@@ -139,6 +146,17 @@ useUIStore.subscribe((state, previous) => {
   clearTimeout(timer);
   timer = setTimeout(() => void run(push), 800);
 });
+
+/** Opens another of the club's squads, after sending what is left of this one. */
+export function switchSquad(squadId: string) {
+  clearTimeout(timer);
+  void run(push);
+  return run(async () => {
+    useClubStore.getState().pick(squadId);
+    synced = null;
+    await load();
+  });
+}
 
 /** Called once the account's preferences are loaded; null when nobody is signed in. */
 export function syncSquad(user: { userId: string; pro: boolean } | null) {

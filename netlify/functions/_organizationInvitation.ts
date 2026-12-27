@@ -46,11 +46,14 @@ export function isUuid(value: unknown): value is string {
 
 export function assertInvitationPermission(input: {
   role?: string | null;
+  /** What the invited person becomes; only the owner names a coordinator. */
+  invitedRole?: string;
   subscriptionTier?: string | null;
   seatUsage: number;
   maxSeats?: number;
 }): void {
-  if (input.role !== 'owner') {
+  const coordinator = input.role === 'coordinator' && input.invitedRole !== 'coordinator';
+  if (input.role !== 'owner' && !coordinator) {
     throw new InvitationRequestError(
       'notAuthorized',
       403,

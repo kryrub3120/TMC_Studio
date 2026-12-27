@@ -1962,6 +1962,8 @@ export const pl: Dictionary = {
   },
   legal: legalPl,
   organizationPanel: {
+    expired: "Plan wygasł. Wspólne rzeczy można czytać, ale nie zmieniać; prywatne działają dalej.",
+    squads: { title: "Drużyny i sztaby", everyone: "Cały Team pracuje z tą drużyną.", placeholder: "np. U15", add: "Dodaj drużynę", more: "Macie więcej drużyn? Porozmawiajmy" },
     title: 'Klub',
     seats: 'Wykorzystane miejsca: {{used}} / {{max}}',
     upsell: {
@@ -1975,6 +1977,9 @@ export const pl: Dictionary = {
       step3: '3. Każdy członek ma dostęp do wspólnych projektów klubu.',
     },
     create: {
+      haveSquad: "Masz już drużynę „{{name}}”",
+      moveSquad: "Przenieś ją do Teamu, ze składami i sesjami",
+      keepSquad: "Zostaw prywatną, Team zacznie z pustą",
       description: 'Stwórz swój klub, aby zapraszać trenerów i członków sztabu.',
       nameLabel: 'Nazwa klubu',
       namePlaceholder: 'np. Akademia Młodzieżowa FC Przykład',
@@ -1998,6 +2003,7 @@ export const pl: Dictionary = {
       deleting: 'Usuwanie…',
     },
     invite: {
+      role: "Rola",
       title: 'Zaproszenia',
       emailPlaceholder: 'trener@przyklad.pl',
       cta: 'Wyślij zaproszenie',
@@ -2011,6 +2017,7 @@ export const pl: Dictionary = {
       sent: 'Zaproszenie wysłano na {{email}}.',
     },
     roles: {
+      coordinator: "Koordynator",
       owner: 'Właściciel',
       member: 'Członek',
     },
@@ -2019,6 +2026,9 @@ export const pl: Dictionary = {
       description: 'Masz dostęp do wspólnych projektów i materiałów tego klubu.',
     },
     errors: {
+      squadLimit: "Klub ma już tyle drużyn, ile pozwala limit.",
+      staffLimit: "Ten sztab jest pełny.",
+      changeFailed: "Nie udało się zapisać zmiany.",
       createFailed: 'Nie udało się utworzyć klubu. Spróbuj ponownie.',
       inviteFailed: 'Nie udało się wysłać zaproszenia. Spróbuj ponownie.',
       invalidRequest: 'Żądanie zaproszenia jest nieprawidłowe.',

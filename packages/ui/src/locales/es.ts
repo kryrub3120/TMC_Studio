@@ -1962,6 +1962,8 @@ export const es: Dictionary = {
   },
   legal: legalEs,
   organizationPanel: {
+    expired: "El plan ha terminado. Lo compartido se puede leer, pero no cambiar; lo privado sigue funcionando.",
+    squads: { title: "Equipos y cuerpos técnicos", everyone: "Todo el Team trabaja con este equipo.", placeholder: "p. ej. U15", add: "Añadir equipo", more: "¿Más equipos? Hablemos" },
     title: 'Club',
     seats: 'Plazas usadas: {{used}} / {{max}}',
     upsell: {
@@ -1975,6 +1977,9 @@ export const es: Dictionary = {
       step3: '3. Cada miembro tiene acceso a los proyectos compartidos del club.',
     },
     create: {
+      haveSquad: "Ya tienes el equipo «{{name}}»",
+      moveSquad: "Pasarlo al Team, con sus plantillas y sesiones",
+      keepSquad: "Dejarlo privado; el Team empieza con uno vacío",
       description: 'Crea tu club para invitar a entrenadores y personal.',
       nameLabel: 'Nombre del club',
       namePlaceholder: 'p. ej. Academia Juvenil FC Ejemplo',
@@ -1998,6 +2003,7 @@ export const es: Dictionary = {
       deleting: 'Eliminando…',
     },
     invite: {
+      role: "Función",
       title: 'Invitar',
       emailPlaceholder: 'entrenador@ejemplo.com',
       cta: 'Enviar invitación',
@@ -2011,6 +2017,7 @@ export const es: Dictionary = {
       sent: 'Invitación enviada a {{email}}.',
     },
     roles: {
+      coordinator: "Coordinador",
       owner: 'Propietario',
       member: 'Miembro',
     },
@@ -2019,6 +2026,9 @@ export const es: Dictionary = {
       description: 'Tienes acceso a los proyectos y recursos compartidos de este club.',
     },
     errors: {
+      squadLimit: "El club ya tiene todos los equipos que permite su límite.",
+      staffLimit: "Este cuerpo técnico está completo.",
+      changeFailed: "No se pudo guardar el cambio.",
       createFailed: 'No se pudo crear el club. Inténtalo de nuevo.',
       inviteFailed: 'No se pudo enviar la invitación. Inténtalo de nuevo.',
       invalidRequest: 'La solicitud de invitación no es válida.',

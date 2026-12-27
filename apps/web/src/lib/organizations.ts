@@ -17,9 +17,9 @@ import { getAuthEmailLocale } from '../auth/authEmailLocale';
 // TYPES
 // =====================================================
 
-export type OrgRole = 'owner' | 'member';
-/** Invitations always create plain members - only owners send invites. */
-export type InvitationRole = 'member';
+export type OrgRole = 'owner' | 'coordinator' | 'member';
+/** Only the owner invites a coordinator. */
+export type InvitationRole = 'coordinator' | 'member';
 export type InvitationStatus = 'pending' | 'accepted' | 'revoked' | 'expired' | 'declined';
 
 export type Organization = {
@@ -242,7 +242,9 @@ export async function getInvitations(organizationId: string): Promise<Invitation
  */
 export async function inviteMember(
   organizationId: string,
-  email: string
+  email: string,
+  role: InvitationRole = 'member',
+  squadIds: string[] = []
 ): Promise<Invitation> {
   const normalizedEmail = email.trim().toLowerCase();
   if (!normalizedEmail) throw new Error('Email is required');
@@ -259,7 +261,7 @@ export async function inviteMember(
       Authorization: `Bearer ${session.access_token}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ organizationId, email: normalizedEmail, locale: getAuthEmailLocale() }),
+    body: JSON.stringify({ organizationId, email: normalizedEmail, locale: getAuthEmailLocale(), role, squadIds }),
   });
   const result = await response.json() as { invitation?: Invitation; error?: string; code?: string };
   if (!response.ok || !result.invitation) {

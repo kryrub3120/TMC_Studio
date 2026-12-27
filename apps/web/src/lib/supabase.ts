@@ -487,6 +487,9 @@ export interface Project {
   /** Set while the project waits in Trash. */
   deleted_at?: string | null;
   deleted_by?: string | null;
+  /** Set for work that belongs to a club; with a squad it is that staff's. */
+  organization_id?: string | null;
+  squad_id?: string | null;
 }
 
 export interface ProjectInsert {
@@ -611,6 +614,14 @@ export async function getProject(id: string): Promise<Project | null> {
   return (data as Project).deleted_at ? null : (data as Project);
 }
 
+/** The id of the day's session of a squad, made when there is none: one a day. */
+export async function openSession(squadId: string, date: string, name: string, document: BoardDocument): Promise<string | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('open_session', { p_squad: squadId, p_date: date, p_name: name, p_document: document });
+  if (error) throw error;
+  return data as string;
+}
+
 /** Create new project */
 export async function createProject(project: ProjectInsert): Promise<Project | null> {
   if (isDevCloudActive()) return devCloud.createProject(project); // DEV-ONLY
@@ -688,14 +699,17 @@ export async function patchSession(id: string, changes: PlanChanges): Promise<Pr
 // SQUAD API
 // =====================================================
 
-/** The coach's own squad; null when there is none yet. Throws when it cannot be read. */
-export async function getMySquad(userId: string): Promise<CloudSquad | null> {
+/**
+ * The coach's own squad, or the club squad `squadId`; null when there is none.
+ * Throws when it cannot be read.
+ */
+export async function getMySquad(userId: string, squadId?: string): Promise<CloudSquad | null> {
   if (isDevCloudActive()) return devCloud.getMySquad(); // DEV-ONLY
   if (!supabase) return null;
   const { data, error } = await supabase
     .from('squads')
     .select('id, version, name, lineup_names, people, groups, defaults, squad_players(id, lineup, position, number, name, goalkeeper)')
-    .eq('owner_id', userId)
+    .eq(squadId ? 'id' : 'owner_id', squadId ?? userId)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;

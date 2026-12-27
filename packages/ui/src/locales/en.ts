@@ -2156,6 +2156,8 @@ export const en = {
   },
   legal: legalEn,
   organizationPanel: {
+    expired: "The plan has run out. Shared work can be read but not changed; your private work goes on.",
+    squads: { title: "Squads and staff", everyone: "Everyone in the Team works with this squad.", placeholder: "e.g. U15", add: "Add squad", more: "More squads? Let’s talk" },
     title: 'Club',
     seats: 'Seats used: {{used}} / {{max}}',
     upsell: {
@@ -2169,6 +2171,9 @@ export const en = {
       step3: '3. Every member gets access to the club\'s shared projects.',
     },
     create: {
+      haveSquad: "You already have the squad “{{name}}”",
+      moveSquad: "Move it to the Team, with its players and sessions",
+      keepSquad: "Keep it private; the Team starts with an empty one",
       description: 'Create your club to invite coaches and staff members.',
       nameLabel: 'Club name',
       namePlaceholder: 'e.g. FC Example Youth Academy',
@@ -2192,6 +2197,7 @@ export const en = {
       deleting: 'Deleting…',
     },
     invite: {
+      role: "Role",
       title: 'Invite',
       emailPlaceholder: 'coach@example.com',
       cta: 'Send invite',
@@ -2205,6 +2211,7 @@ export const en = {
       sent: 'Invitation sent to {{email}}.',
     },
     roles: {
+      coordinator: "Coordinator",
       owner: 'Owner',
       member: 'Member',
     },
@@ -2213,6 +2220,9 @@ export const en = {
       description: 'You have access to this club\'s shared projects and resources.',
     },
     errors: {
+      squadLimit: "The club has as many squads as its limit allows.",
+      staffLimit: "This staff is full.",
+      changeFailed: "The change could not be saved.",
       createFailed: 'Could not create the club. Please try again.',
       inviteFailed: 'Could not send the invitation. Please try again.',
       invalidRequest: 'The invitation request is invalid.',
