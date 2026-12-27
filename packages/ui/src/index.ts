@@ -90,6 +90,8 @@ export type { QuickEditOverlayProps } from './QuickEditOverlay.js';
 
 // Auth components
 export { AuthModal } from './AuthModal.js';
+export { AccountTerms } from './AccountTerms.js';
+export { welcomeNewAccount } from './welcome-account.js';
 export { UserMenu } from './UserMenu.js';
 export { PricingModal } from './PricingModal.js';
 

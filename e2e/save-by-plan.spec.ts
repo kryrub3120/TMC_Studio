@@ -46,6 +46,8 @@ test('a guest watches the animation and signs in to save it', async ({ page }) =
   // Sign-in in the same place: the show stays.
   await expect(page.getByTestId('show-sheet')).toHaveAttribute('data-sheet', 'account');
   await expect(page.getByTestId('show-email')).toBeVisible();
+  // Every way to an account says what is accepted, with links in the user's language.
+  await expect(page.getByTestId('account-terms').getByRole('link')).toHaveCount(2);
   expect(downloads).toBe(0);
   // The work is still on the board.
   await expect(boardViewport(page)).toHaveAttribute('data-step-count', '2');

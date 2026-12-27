@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { LANGUAGES, useTranslation, type Language } from "@tmc/ui";
 import {
   AuthCallbackPage,
   InvitePage,
@@ -17,6 +18,19 @@ const isTauri =
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 function Editor() {
+  const { setLanguage } = useTranslation();
+  // A public page speaks the language of its address, and keeps it on the way here
+  // without a reload. The editor speaks the one that was chosen, if one was.
+  useEffect(() => {
+    let chosen: string | null = null;
+    try {
+      chosen = window.localStorage.getItem("tmc-language");
+    } catch {
+      // Private mode: nothing was remembered.
+    }
+    if (LANGUAGES.includes(chosen as Language)) setLanguage(chosen as Language);
+  }, [setLanguage]);
+
   return (
     <Suspense fallback={null}>
       <App />

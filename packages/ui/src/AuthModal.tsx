@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from './i18n.js';
 import { CloseButton } from './CloseButton.js';
 import { useDialog } from './useDialog.js';
+import { AccountTerms } from './AccountTerms.js';
 
 /** Apple sign-in is ready but hidden until the Apple developer account exists
  *  (and the provider is switched on in Supabase). This is the only switch. */
@@ -399,14 +400,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             )}
           </div>
 
-          {!emailOnly && (
-            <p className="text-center text-[13px] leading-5 text-muted">
-              {t('auth.legalPrefix')}{' '}
-              <a className="text-text underline" href="/terms" target="_blank" rel="noopener">{t('auth.legalTerms')}</a>{' '}
-              {t('auth.legalAnd')}{' '}
-              <a className="text-text underline" href="/privacy" target="_blank" rel="noopener">{t('auth.legalPrivacy')}</a>.
-            </p>
-          )}
+          <AccountTerms />
       </>
     );
   }

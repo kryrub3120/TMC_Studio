@@ -7,6 +7,8 @@ Wspólne zasady dla wszystkich agentów i integracji z Rondo i Autami: `AGENTS.m
 
 **Przed każdą pracą przeczytaj [`docs/HANDOFF.md`](docs/HANDOFF.md) i otwarte PR-y.** To jedyne miejsce z bieżącym
 stanem; Krystian pracuje na zmianę na dwóch kontach Claude i w Codexie. Zasady przekazywania: jego §2.
+Co jest na stronie, a co nie: [`docs/projekt/stan-projektu`](docs/projekt/stan-projektu/JAK-AKTUALIZOWAC.md) (jedna kartka A4).
+W opisie PR podaj, co zrobione, żeby inny agent to widział; link do „Stanu projektu” dołączaj przy każdym PR.
 Na hasło **„przejmij koordynację”** przejmujesz prowadzenie projektu (rola: `docs/agents/COORDINATOR.md`).
 
 ## Cel: start sprzedaży

@@ -43,19 +43,30 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 
 ## 3. Kto koordynuje
 
-Od 27.12.2026, 21:27, koordynuje projekt Claude „INTEGRATOR TMC 2”.
+Od 27.12.2026, 21:27, całość koordynuje projekt Claude „INTEGRATOR TMC 2”.
 
-## 4. Stan po 27.12.2026 (wieczór)
+## 4. Stan po 27.12.2026 (noc)
 
-- **Na main i na produkcji:** #414, #417–#432. Bazy migracje po `20261231110000` włącznie.
-- **Wydanie 0.25.0** jest na produkcji (#432; `/changelog` pokazuje 0.25.0).
+**Co jest na stronie, a co nie:** [Stan projektu](https://claude.ai/artifact/BBGV8rpXu2UHJh9XsRdHzT)
+(źródło i aktualizacja: [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md)).
+
+- **Zrobione 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po wylogowaniu),
+  #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu: mocniejsze szczypanie i jedno
+  rysowanie na klatkę; język w górnym pasku po zalogowaniu i po odświeżeniu). Wcześniej #414, #417–#432. Bazy migracje po `20261231110000`.
+- **W toku:** iPhone (logowanie z filmu, konto, „Wstecz”); przeglądanie sesji
+  treningowej (makieta i opis w #435, kod w osobnym wątku, wchodzi ostatnie).
+- **Po scaleniu #437 do sprawdzenia:** nowe konto przez Google dostaje mail „Witamy” z regulaminem (prawdziwej
+  wysyłki nie sprawdzono).
+- **Po scaleniu #439 do sprawdzenia na Macu:** szczypanie jedną ręką wystarcza i nie jest za czułe; przybliżanie
+  nie klatkuje; język jest w górnym pasku po zalogowaniu i zostaje po odświeżeniu. Prawdziwego gładzika nie
+  sprawdzono. Zmiany języka w ustawieniach nie udało się odtworzyć jako błędu.
+- **Nowych tematów nie zaczynać**, dopóki powyższe nie wejdzie; wyjątek: poważne błędy.
 - **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
-- **Teraz:** Krystian testuje produkcję. Uwagi z tej rundy idą do jednego nowego PR: najpierw odtworzenie,
-  przyczyna i propozycja, kod po jego zgodzie.
 
 ### Czego Krystian jeszcze nie sprawdził (tmcstudio.app)
 
-Odpowiada po numerach („M3 ok”, „T2 źle” ze zrzutem). Żaden punkt nie jest jeszcze potwierdzony.
+Odpowiada po numerach („M3 ok”, „T2 źle” ze zrzutem). Z rundy 27.12 potwierdzone: logowanie i maile dla konta
+na e-mail, przybliżanie i przesuwanie zawodników na iPhonie. Reszta listy czeka.
 
 Mac, jedno konto:
 - M1. Zwykłe logowanie, widać plan i projekty.
@@ -99,7 +110,8 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 - **Zmiany chirurgiczne** i kolejność: odtworzyć błąd, opisać przyczynę, zaproponować (makieta, gdy zmienia się
   wygląd lub działanie), kod po zgodzie. Jak najmniej PR-ów, testy lokalnie przed wypchnięciem, dokumentacja
   w tym samym PR.
-- **Scalanie:** po „scal”; baza na produkcji wymaga osobnego „tak” (scalenie PR z migracją samo ją wgrywa).
+- **Scalanie:** praca nad obszarami idzie równolegle, scalanie po kolei po „scal” (jeden PR na obszar,
+  po każdym 3–5 testów, też czego jeszcze nie klikać); baza na produkcji wymaga osobnego „tak” (scalenie PR z migracją samo ją wgrywa).
   Po każdym scaleniu od razu „Scalono, zweryfikuj to” z krótką listą.
 - Makiety i projektowanie na Opusie, kod na Sonnecie, osobne wątki. Po polsku, prosto i krótko.
 - **Plany:** Darmowy: skład do 11 zawodników. Pro i Team: 1 drużyna, 2 składy. Team: do 5 trenerów.
@@ -143,7 +155,6 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
   prawdopodobna, nie potwierdzona przyczyna.
 - **`pnpm e2e:site-auth`** (poza CI, wymaga lokalnego Supabase): 3 testy były nieaktualne (przycisk płatnego planu,
   `locale` przy usuwaniu konta). Poprawione, 8 zielonych i 1 celowo pominięty.
-- W konsoli gościa „Failed to sync preferences to cloud: Not authenticated”.
 - Newsletter: wysyłka wyłączona (brak strumienia Broadcast w Postmarku).
 - Na później: gotowa animacja na start i krótkie wprowadzenie, jeden styl pozostałych okien, osobny czas każdego
   kroku, numer i nazwisko na górze właściwości zawodnika.

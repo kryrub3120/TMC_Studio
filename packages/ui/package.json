@@ -19,6 +19,10 @@
       "import": "./dist/legal-details.js",
       "types": "./dist/legal-details.d.ts"
     },
+    "./welcome-account": {
+      "import": "./dist/welcome-account.js",
+      "types": "./dist/welcome-account.d.ts"
+    },
     "./legal-locales": {
       "import": "./dist/legal-locales.js",
       "types": "./dist/legal-locales.d.ts"

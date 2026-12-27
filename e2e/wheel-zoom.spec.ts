@@ -96,6 +96,36 @@ test('a pinch on a trackpad zooms briskly', async ({ page }) => {
   await expect.poll(() => zoom(page)).toBeGreaterThan(1.8);
 });
 
+test('a short one-hand pinch is enough', async ({ page }) => {
+  await prepare(page, 'dev-e2e-wheel-one-hand');
+  const box = (await boardViewport(page).boundingBox())!;
+  await burst(page, box.x + box.width / 2, box.y + box.height / 2, -2, 6, true);
+  await expect.poll(() => zoom(page)).toBeGreaterThan(1.2);
+});
+
+test('events that come faster than frames are painted once a frame', async ({ page }) => {
+  await prepare(page, 'dev-e2e-wheel-frames');
+  const box = (await boardViewport(page).boundingBox())!;
+  const paints = await boardViewport(page).evaluate(async (board, [x, y]) => {
+    let changes = 0;
+    new MutationObserver((list) => { changes += list.length; }).observe(board, { attributeFilter: ['data-user-zoom'] });
+    const target = document.elementFromPoint(x, y)!;
+    // A task each, as from a trackpad, without the 4 ms floor of timers.
+    const task = () => new Promise<void>((done) => { const c = new MessageChannel(); c.port1.onmessage = () => done(); c.port2.postMessage(null); });
+    const start = performance.now();
+    for (let i = 0; i < 30; i++) {
+      target.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, clientX: x, clientY: y, deltaY: -1, ctrlKey: true }));
+      await task();
+    }
+    const frames = Math.ceil((performance.now() - start) / 16) + 1;
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    return { changes, frames };
+  }, [box.x + box.width / 2, box.y + box.height / 2]);
+  expect(paints.changes).toBeLessThanOrEqual(Math.min(paints.frames, 29));
+  // Every event counted: 30 steps of 2%.
+  await expect.poll(() => zoom(page)).toBeCloseTo(1.02 ** 30, 2);
+});
+
 test('a Safari pinch zooms, without a touch screen', async ({ page }) => {
   await prepare(page, 'dev-e2e-wheel-safari');
   const box = (await boardViewport(page).boundingBox())!;
@@ -103,13 +133,13 @@ test('a Safari pinch zooms, without a touch screen', async ({ page }) => {
   const prevented = await page.evaluate(([x, y]) => {
     const target = document.elementFromPoint(x, y)!;
     return ['gesturestart', 'gesturechange', 'gestureend'].map((type) => {
-      const event = Object.assign(new Event(type, { bubbles: true, cancelable: true }), { scale: type === 'gesturestart' ? 1 : 1.5, clientX: x, clientY: y });
+      const event = Object.assign(new Event(type, { bubbles: true, cancelable: true }), { scale: type === 'gesturestart' ? 1 : 1.3, clientX: x, clientY: y });
       target.dispatchEvent(event);
       return event.defaultPrevented;
     });
   }, [box.x + box.width / 2, box.y + box.height / 2]);
   expect(prevented).toEqual([true, true, true]);
-  await expect.poll(() => zoom(page)).toBeCloseTo(1.5);
+  await expect.poll(() => zoom(page)).toBeCloseTo(1.3 ** 2);
 });
 
 test('zoomed all the way out the pitch stays in the middle', async ({ page }) => {

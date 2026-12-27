@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Stan projektu TMC</title>
+<meta name="claude:search" content="Stan projektu TMC na jednej stronie A4: ile procent aplikacji jest na stronie, co potwierdził właściciel, co czeka na test, co jest w naprawie i czego jeszcze nie ma. Lista punktów w działach, pod nią co testować teraz i czego nie klikać. Raport postępu, status, do druku.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Anton&display=swap');
+:root{color-scheme:light;--ink:#101d26;--soft:#4a5963;--ok:#3f7b0a;--test:#235bea;--trwa:#d83a10;--brak:#75828b;--line:#d5dade}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:#e4e8ea;color:var(--ink);font-family:Inter,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{background:#fff;margin:0 auto;font-size:15px;line-height:1.4}
+header{background:var(--ink);color:#fff;padding:1.5em 2em 1.4em}
+.top{display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;font-size:.95em;color:#c9d3d9}
+.big{display:flex;align-items:center;gap:1.6em;margin-top:.5em}
+.pct,.key b{flex:none}.pct{font:400 5.6em/1 Anton,Impact,sans-serif;color:#acfa68}
+h1{font-size:1.65em;line-height:1.2;font-weight:700}
+.big p{margin-top:.4em;color:#dfe6ea}
+.bar{display:flex;height:1.1em;margin-top:1.1em;gap:2px}
+.bar i{display:block}
+.ok{--c:var(--ok)}.test{--c:var(--test)}.trwa{--c:var(--trwa)}.brak{--c:var(--brak)}
+.bar i,.dot{background:var(--c)}.bar .ok{background:#8fdc4b}.bar .test{background:#6c95ff}.bar .trwa{background:#ff7a52}.bar .brak{background:#8d9aa3}
+.key{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);padding:.8em 2em}
+.key div{display:flex;gap:.55em;align-items:center;line-height:1.2}.key b{font-size:1.7em;color:var(--c)}
+.dot{flex:none;width:1.25em;height:1.25em;border-radius:50%;color:#fff;display:inline-grid;place-items:center}
+.dot svg{width:.8em;height:.8em;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.brak>.dot,.dot.brak{background:#fff;box-shadow:inset 0 0 0 .14em var(--brak)}
+#lista{columns:3;column-gap:1.5em;padding:1em 2em .3em}
+section{break-inside:avoid;margin-bottom:.85em}
+h2{font-size:1.06em;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:.15em;margin-bottom:.25em}
+h2 span{font-weight:400;font-size:.82em;color:var(--soft)}
+li{list-style:none}
+section li{display:flex;gap:.5em;padding:.13em 0;line-height:1.28}
+section li .dot{font-size:.86em;margin-top:.05em}
+small{font-size:.88em;color:var(--soft)}
+.dol{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5em;padding:.9em 2em;background:#f0f3f4}
+.dol h3{font-size:1.1em;margin-bottom:.25em;color:var(--c)}.dol li{padding:.13em 0 .13em .9em;position:relative;line-height:1.3}.dol li::before{content:'';position:absolute;left:0;top:.62em;width:.38em;height:.38em;background:var(--c)}
+footer{padding:.8em 2em 1em;color:var(--soft);font-size:.9em}
+@media screen and (min-width:900px){body{padding:24px 0}main{width:1086px;font-size:14.4px}}
+@media screen and (max-width:899px){#lista{columns:2}}
+@media screen and (max-width:640px){header,.key,#lista,.dol,footer{padding-left:16px;padding-right:16px}#lista{columns:1}.key{grid-template-columns:1fr 1fr;gap:.6em}.dol{grid-template-columns:1fr}.big{gap:1em}.pct,.key b{flex:none}.pct{font-size:4.2em}h1{font-size:1.25em}}
+@page{size:A4 portrait;margin:0}
+@media print{body{background:#fff;padding:0}main{width:210mm;height:296.5mm;overflow:hidden;font-size:12.1px}}
+</style></head><body><main>
+<header><div class="top"><span id="kiedy"></span><span id="wersja"></span></div>
+<div class="big"><div class="pct" id="pct"></div><div><h1 id="tytul"></h1><p id="zdanie"></p></div></div>
+<div class="bar" id="bar"></div></header>
+<div class="key" id="key"></div><div id="lista"></div>
+<div class="dol" id="dol"></div>
+<footer id="stopka"></footer></main>
+<script src="dane.js"></script><script>{
+const S=['ok','test','trwa','brak'],N={ok:'działa, potwierdziłeś',test:'na stronie, czeka na Twój test',trwa:'w naprawie albo w budowie',brak:'niezrobione'};
+const I={ok:'<path d="M2 6.5 5 9.5 10 3"/>',test:'<path d="M3 6h6"/>',trwa:'<path d="M6 2v4.5M6 9.8v.1"/>',brak:''};
+const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),$=i=>document.getElementById(i);
+const dot=s=>`<span class="dot ${s}" role="img" aria-label="${N[s]}"><svg viewBox="0 0 12 12">${I[s]}</svg></span>`;
+const all=STAN.dzialy.flatMap(d=>d.p),c=Object.fromEntries(S.map(s=>[s,all.filter(p=>p[0]===s).length])),n=all.length,live=c.ok+c.test,P=x=>Math.round(100*x/n);
+$('kiedy').textContent='Stan projektu TMC, '+STAN.data;$('wersja').textContent=STAN.wersja;
+$('pct').textContent=P(live)+'%';
+$('tytul').textContent=`${live} z ${n} rzeczy jest już na stronie, a Ty potwierdziłeś ${c.ok}`;
+$('zdanie').textContent=`Procent to liczba punktów z listy niżej, które są na żywej stronie, podzielona przez wszystkie ${n}. Punkty w naprawie się do niego nie wliczają.`;
+$('bar').innerHTML=S.map(s=>`<i class="${s}" style="flex:${c[s]}"></i>`).join('');
+$('key').innerHTML=S.map(s=>`<div class="${s}">${dot(s)}<b>${c[s]}</b><span>${N[s]}</span></div>`).join('');
+$('lista').innerHTML=STAN.dzialy.map(d=>`<section><h2>${e(d.n)}<span>${d.p.filter(p=>p[0]==='ok'||p[0]==='test').length} z ${d.p.length} na stronie</span></h2><ul>${d.p.map(p=>`<li class="${p[0]}">${dot(p[0])}<span>${e(p[1])}${p[2]?` <small>(${e(p[2])})</small>`:''}</span></li>`).join('')}</ul></section>`).join('');
+$('dol').innerHTML=[['ok','Testuj teraz, na Macu',STAN.klikaj],['trwa','Jeszcze nie klikaj',STAN.nieKlikaj],['test','Czeka na Ciebie',STAN.krystian]].map(b=>`<div class="${b[0]}"><h3>${b[1]}</h3><ul>${b[2].map(x=>`<li>${e(x)}</li>`).join('')}</ul></div>`).join('');
+$('stopka').textContent=STAN.zmiana+' Odłożone i nieliczone: '+STAN.odlozone;
+}</script></body></html>
