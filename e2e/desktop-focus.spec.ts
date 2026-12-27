@@ -190,3 +190,10 @@ test('the session bar takes its date from the settings', async ({ page }) => {
   });
   await expect(page.getByTestId('plan-date')).toContainText(expected);
 });
+
+test('Focus is as tall as the other buttons of the top bar, when signed in', async ({ page }) => {
+  const height = async (id: string) => (await page.getByTestId(id).boundingBox())!.height;
+  const share = await height('topbar-share');
+  expect(await height('touch-enter-focus')).toBe(share);
+  await page.screenshot({ path: 'test-results/topbar-signed-in.png', clip: { x: 683, y: 0, width: 683, height: 56 } });
+});

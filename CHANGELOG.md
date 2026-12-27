@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Górny pasek (2026-12-27)
+- Przyciski **Focus** i **Zaloguj się** mają tę samą wysokość co reszta paska.
+
 ### Gładzik i przybliżanie (2026-12-27)
 - Przybliżanie dwoma palcami jest płynne: boisko nie drga i nie przeskakuje. Szczypanie przybliża wyraźniej, także w Safari.
 - Naprawione: po oddaleniu boisko uciekało w lewy górny róg, a po mocnym przybliżeniu nie dało się dojechać do prawej i dolnej krawędzi.
