@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gość przy wyjściu widzi, że tablica zostaje w tej przeglądarce.
 - Zmiana ustawień u gościa nie zgłasza już błędu „Not authenticated”.
 - Komunikat na dole staje nad opcjami efektu, a nie na nich.
+- Linki do X w ustawieniach prowadzą do @TMCstudio i @K_Rubajczyk.
 - „Zapisz” w oknie zapisu czeka, aż obraz będzie gotowy. Wcześniej kliknięcie tuż po otwarciu okna nie robiło nic.
 - Test produkcji (smoke) rusza po każdym wdrożeniu i czeka na opublikowanie nowej wersji (`/version.json`).
 

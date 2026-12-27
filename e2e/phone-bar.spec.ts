@@ -20,8 +20,8 @@ for (const size of [{ width: 390, height: 750 }, { width: 320, height: 568 }, { 
       }
     };
     await inside();
-    // Upright, Focus is in the menu; lying down it keeps its button.
-    for (const id of ['topbar-share', size.width < 768 ? 'phone-menu' : 'touch-enter-focus']) {
+    // Standing or lying, Focus is in the menu.
+    for (const id of ['topbar-share', 'phone-menu']) {
       const box = (await page.getByTestId(id).boundingBox())!;
       expect(box.x + box.width).toBeLessThanOrEqual(size.width);
     }
