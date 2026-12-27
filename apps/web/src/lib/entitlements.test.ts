@@ -5,7 +5,6 @@ describe('accessFromUser', () => {
   it('gives a Free club member Team access through the club', () => {
     const access = accessFromUser({
       subscription_tier: 'free',
-      team_id: null,
       club_organization_id: 'org-1',
     });
 
@@ -23,11 +22,9 @@ describe('accessFromUser', () => {
 
   it('keeps own plans unchanged', () => {
     expect(accessFromUser({ subscription_tier: 'pro' })).toEqual({ isPro: true, isTeam: false, teamId: null });
-    expect(accessFromUser({ subscription_tier: 'team', team_id: 'team-1' })).toEqual({
-      isPro: true,
-      isTeam: true,
-      teamId: 'team-1',
-    });
+    // A buyer of Team whose plan ended is not kept on Team by anything left over.
+    expect(accessFromUser({ subscription_tier: 'team' })).toEqual({ isPro: true, isTeam: true, teamId: null });
+    expect(accessFromUser({ subscription_tier: 'free', team_id: 'old' } as never).isTeam).toBe(false);
   });
 
   it('treats a signed-out user as no access', () => {

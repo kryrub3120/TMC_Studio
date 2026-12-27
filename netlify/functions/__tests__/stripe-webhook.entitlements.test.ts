@@ -2,7 +2,7 @@
  * Stripe webhook: TMC tier recalculation and content-library entitlements (task C6-3).
  *
  * Supabase is replaced with a small in-memory fake, so the tests assert on the resulting
- * rows (profiles, entitlements, teams) instead of on the exact sequence of client calls.
+ * rows (profiles, entitlements) instead of on the exact sequence of client calls.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -239,14 +239,14 @@ describe('Pass and library Premium', () => {
     expect(profile()).toMatchObject({ subscription_tier: 'free', subscription_expires_at: null });
   });
 
-  it('Team wins over Pass and creates the team', async () => {
+  it('Team wins over Pass and leaves the old team tables alone', async () => {
     customerHas(sub('sub_pass', 'price_test_pass_month'), sub('sub_team', TMC_TEAM_MONTH));
 
     await send('customer.subscription.updated', sub('sub_pass', 'price_test_pass_month'));
 
     expect(profile().subscription_tier).toBe('team');
-    expect(mocks.db.teams).toHaveLength(1);
-    expect(mocks.db.team_members).toEqual([expect.objectContaining({ user_id: 'user-1', role: 'admin' })]);
+    expect(mocks.db.teams ?? []).toHaveLength(0);
+    expect(mocks.db.team_members ?? []).toHaveLength(0);
   });
 
   it('past_due keeps access while Stripe retries the card', async () => {

@@ -373,10 +373,6 @@ async function syncCustomer(customerId: string, preferredUserId?: string | null)
       `User ${maskId(userId)} tier ${profileUpdate.subscription_tier} (expires: ${profileUpdate.subscription_expires_at ?? 'never'})`
     );
   }
-
-  if (best?.tier === 'team') {
-    await ensureTeamForUser(userId, customerId);
-  }
 }
 
 /**
@@ -487,72 +483,6 @@ async function markEventError(eventId: string, errorMessage: string): Promise<vo
       processed_at: new Date().toISOString(),
     })
     .eq('event_id', eventId);
-}
-
-/**
- * Create a team + team_members row for Club Premium checkout.
- * Idempotent — checks stripe_customer_id before creating.
- */
-async function ensureTeamForUser(userId: string, customerId: string): Promise<void> {
-  // Check if team already exists for this customer (idempotent)
-  const { data: existingTeam } = await supabase
-    .from('teams')
-    .select('id')
-    .eq('stripe_customer_id', customerId)
-    .single();
-
-  if (existingTeam) {
-    console.log(`Team already exists for customer ${maskId(customerId)}, skipping creation`);
-    return;
-  }
-
-  // Create team
-  const { data: team, error: teamError } = await supabase
-    .from('teams')
-    .insert({
-      name: 'My Club',
-      owner_id: userId,
-      stripe_customer_id: customerId,
-      max_members: 5,
-    })
-    .select('id')
-    .single();
-
-  if (teamError || !team) {
-    console.error('Failed to create team:', teamError);
-    throw teamError;
-  }
-
-  console.log(`Created team ${maskId(team.id)} for user ${maskId(userId)}`);
-
-  // Add owner as admin member
-  const { error: memberError } = await supabase
-    .from('team_members')
-    .insert({
-      team_id: team.id,
-      user_id: userId,
-      role: 'admin',
-    });
-
-  if (memberError) {
-    console.error('Failed to add admin member:', memberError);
-    throw memberError;
-  }
-
-  console.log(`Added user ${maskId(userId)} as admin of team ${maskId(team.id)}`);
-
-  // Update user's team_id in profiles
-  const { error: profileError } = await supabase
-    .from('profiles')
-    .update({ team_id: team.id })
-    .eq('id', userId);
-
-  if (profileError) {
-    console.error('Failed to update profile team_id:', profileError);
-    throw profileError;
-  }
-
-  console.log(`Updated profile team_id for user ${maskId(userId)}`);
 }
 
 /**
