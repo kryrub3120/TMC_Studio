@@ -23,13 +23,15 @@ Zaakceptowane przez Krystiana 27.12. Makieta zostaje poza repozytorium (repo jes
 - Na żywo: kanały `squad:<id>` i `org:<id>` (Supabase Realtime, prywatne). Jedna sesja na dzień w drużynie.
   Konspekt piszą wszyscy naraz; pole, w którym ktoś pisze, jest zajęte. Gdy oboje zmienili ten sam tekst, aplikacja
   pyta (Moja, Ta druga, Zostaw obie). Ćwiczenie albo grafikę rysuje jedna osoba, reszta patrzy i może przejąć.
-- Lista projektów czytana porcjami po 100.
+- W drużynie Klubu dowolna liczba zapisanych składów; na boisku są dwa naraz (Ustawienia → Skład: „+ Skład”, wybór gospodarzy i rywali).
+- Lista projektów czytana porcjami po 100 bez dokumentów; tablica jest pobierana tylko, gdy zmieniła się jej wersja.
 
 ## Czego jeszcze nie ma
-- Więcej niż dwa składy w drużynie Klubu (aplikacja pokazuje dwa).
-- Lista projektów nadal pobiera całe dokumenty.
+- Pierwsze wczytanie listy nadal pobiera wszystkie tablice.
+- Zmiany nazwy i usuwania składu (poza dwoma na boisku).
 - Zajęte pole działa w „Więcej o treningu” i w arkuszu konspektu, nie w tabeli zadań sztabu i grupach.
-- Dodawanie wielu drużyn i trenerów naraz z listy.
+- Dodawanie wielu drużyn i trenerów naraz z listy (nie ma go w zaakceptowanej makiecie).
+- Usunięcie starych tabel `teams`, `team_members`, `team_invites` i `profiles.team_id`: osobny PR, bo nie da się go cofnąć.
 - Konflikt rysunku po pracy bez internetu: druga wersja zapisuje się jako prywatna kopia, bez okna.
 
 ## Co może się zepsuć i co tego pilnuje
@@ -39,4 +41,5 @@ Zaakceptowane przez Krystiana 27.12. Makieta zostaje poza repozytorium (repo jes
 | Zniknie skład z ustawień | `squadSync.test.ts`, `squadData.test.ts` |
 | Zapis z drugiego urządzenia skasuje zmiany | `documentMerge.test.ts`, `documentSlice.cloudSave.integration.test.ts`, `sharedPlan.test.ts` |
 | Ktoś z innego klubu usłyszy zmiany na żywo | `supabase/tests/database/team_club.test.sql` |
-| Lista projektów urwie się w połowie | `pages.test.ts` |
+| Lista projektów urwie się w połowie albo pokaże starą tablicę | `pages.test.ts`, `projectList.test.ts` |
+| Trzeci skład zniknie przy zapisie | `squadData.test.ts` |

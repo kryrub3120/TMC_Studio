@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Zaproszenia z rolą i drużyną, nowa rola koordynatora, drużyny i sztaby w Ustawieniach.
 - Bazy ćwiczeń Moje i Team albo Moje, Sztab i Klub. Do bazy Klubu trafia kopia bez nazwisk; trener proponuje, koordynator przyjmuje.
 - Praca na żywo: jedna sesja na dzień w drużynie, konspekt piszą wszyscy naraz, rysuje jedna osoba z przyciskiem „Przejmij rysowanie”.
+- W drużynie Klubu można zapisać dowolną liczbę składów; na boisku są dwa wybrane.
+- Lista projektów pobiera tablicę tylko wtedy, gdy się zmieniła.
 - Wspólny kosz pokazuje, kto usunął. Po końcu planu wspólne rzeczy są tylko do odczytu.
 - Naprawione: lista członków w oknie zespołu nie wczytywała się.
 
