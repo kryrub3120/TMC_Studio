@@ -62,7 +62,7 @@ for (const next of ['/pl/premium/?source=email#plans', 'https://zla-strona.com']
       await page.route('https://tmcstudio.app/.netlify/functions/delete-account', async (route) => {
         deleteRequests += 1;
         expect(route.request().headers().authorization).toMatch(/^Bearer /);
-        expect(route.request().postDataJSON()).toEqual({ confirm: 'DELETE' });
+        expect(route.request().postDataJSON()).toEqual({ confirm: 'DELETE', locale: 'pl' });
         await route.fulfill({ json: { deleted: true } });
       });
       const open = page.getByRole('button', { name: 'Usuń moje konto' });
@@ -79,10 +79,9 @@ for (const next of ['/pl/premium/?source=email#plans', 'https://zla-strona.com']
   });
 }
 
-test('the pricing trial leads guests back to the same localized pricing page', async ({ page }, worker) => {
+test('a paid plan leads guests back to the same localized pricing page', async ({ page }, worker) => {
   test.skip(worker.project.name === 'store', 'The store has a separate Pass page.');
   await page.goto('/pl/premium/');
-  const trial = page.getByRole('link', { name: 'Wypróbuj 7 dni za darmo', exact: true }).first();
-  await trial.click();
+  await page.getByRole('link', { name: 'Wybierz', exact: true }).first().click();
   await expect(page).toHaveURL((url) => url.pathname === '/pl/login' && url.searchParams.get('next') === '/pl/premium/');
 });

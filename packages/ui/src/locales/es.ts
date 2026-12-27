@@ -463,6 +463,7 @@ export const es: Dictionary = {
     saved: 'El proyecto está guardado. Lo encontrarás en la Biblioteca.',
     saving: 'Guardando el último cambio…',
     notSaved: 'El último cambio aún no se ha guardado en la nube.',
+    guest: 'La pizarra se queda en este navegador.',
     stay: 'Quedarme en TMC Studio',
     leave: 'Salir',
     siteLeave: 'Salir a {{site}}',
@@ -1398,7 +1399,7 @@ export const es: Dictionary = {
     close: 'Cerrar opciones de la zona',
   },
   show: {
-    saveToGallery: 'Guardar en la galería', closeUp: 'Acercar la jugada', wholePitch: 'Campo entero', seek: 'Punto de la animación', picture: 'Guardar imagen', pictureFailed: 'No se pudo guardar la imagen. Inténtalo de nuevo.', flat: 'Desde arriba', tilted: 'En 2,5D', label: 'Presentación de la animación', open: 'Vista 2,5D', again: 'Otra vez', close: 'Cerrar presentación', saving: 'Guardando {{percent}}%', share: 'Compartir vídeo', downloaded: 'Descargado', failed: 'No se pudo guardar el vídeo. Inténtalo de nuevo.' },
+    interrupted: 'Se ha interrumpido el guardado del vídeo', startAgain: 'Empezar de nuevo', saveToGallery: 'Guardar en la galería', closeUp: 'Acercar la jugada', wholePitch: 'Campo entero', seek: 'Punto de la animación', picture: 'Guardar imagen', pictureFailed: 'No se pudo guardar la imagen. Inténtalo de nuevo.', flat: 'Desde arriba', tilted: 'En 2,5D', label: 'Presentación de la animación', open: 'Vista 2,5D', again: 'Otra vez', close: 'Cerrar presentación', saving: 'Guardando {{percent}}%', share: 'Compartir vídeo', downloaded: 'Descargado', failed: 'No se pudo guardar el vídeo. Inténtalo de nuevo.' },
   viewTurn: { rotate: 'Girar el campo', lock: 'Bloquear el giro', unlock: 'Desbloquear el giro' },
   topSave: { full: 'Guardar imagen / PDF', short: 'Imagen / PDF', film: 'Guardar vídeo', filmShort: 'Vídeo', save: 'Guardar' },
   showSheet: { perPage: 'Gráficos por página', pitch: 'Campo en el archivo', portrait: 'Vertical', landscape: 'Horizontal', shapes: { wide: 'Horizontal', square: 'Cuadrado', tall: 'Vertical' }, scope: { film: 'Vídeo completo', step: 'Un paso', steps: 'Cada uno aparte', all: 'Todos los pasos' }, saveStep: 'Guardar el paso {{number}}', saveSteps: 'Guardar todos los pasos',

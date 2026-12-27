@@ -107,7 +107,7 @@ export interface Tile {
 const PLAN_OF: Record<SaveFormat, 'pro' | 'account' | 'guest'> = { film25: 'pro', film2d: 'account', gif: 'account', image: 'guest', pdf: 'pro', jpg: 'guest', svg: 'guest' };
 const isOther = (format: SaveFormat) => format === 'jpg' || format === 'svg';
 
-export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, perPage, look, pitch, label, busy, onSave, failed, onShare, onClose, backName }: {
+export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, perPage, look, pitch, label, busy, ready, onSave, failed, onShare, onClose, backName }: {
   /** Missing for a single step: there is nothing to choose from. */
   scenes?: {
     scope: SaveScope;
@@ -134,6 +134,8 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, perPage, l
   /** Text of the main button. */
   label: string;
   busy: boolean;
+  /** False while the picture is still being set up: there is nothing to save from yet. */
+  ready: boolean;
   onSave: () => void;
   failed: string | null;
   /** Offered once the file is made. */
@@ -146,7 +148,7 @@ export function ExportPanel({ scenes, tiles, chosen, onChoose, shape, perPage, l
     <ShowSheet name="export" label={t('showSheet.title')} title={t('showSheet.title')} onClose={onClose} backName={backName}
       foot={(
         <>
-          <button type="button" className="tmc-share-main" data-testid="show-do-save" disabled={busy} onClick={onSave}>{label}</button>
+          <button type="button" className="tmc-share-main" data-testid="show-do-save" disabled={busy || !ready} onClick={onSave}>{label}</button>
           {onShare && <button type="button" className="tmc-share-alt" data-testid="show-then-share" onClick={onShare}>{t('sharePost.button')}</button>}
         </>
       )}>

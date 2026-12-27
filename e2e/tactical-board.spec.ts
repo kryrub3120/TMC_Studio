@@ -204,7 +204,8 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     await expect(page.getByTestId('squad-bench')).toHaveCount(0);
     await page.setViewportSize({ width: 800, height: 1100 });
     await expect(page.getByTestId('squad-bench')).toHaveCount(0);
-    await page.getByTestId('focus-open').click();
+    // A narrow window has the left menu, as a tablet does.
+    await page.getByTestId('rail-squad').click();
     await expect(page.getByTestId('squad-strip')).toBeVisible();
   });
 

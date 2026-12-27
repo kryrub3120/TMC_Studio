@@ -461,6 +461,7 @@ export const en = {
     saved: 'Your project is saved. You will find it in the Library.',
     saving: 'Saving your last change…',
     notSaved: 'Your last change has not reached the cloud yet.',
+    guest: 'The board stays in this browser.',
     stay: 'Stay in TMC Studio',
     leave: 'Leave',
     siteLeave: 'Leave for {{site}}',
@@ -1592,7 +1593,7 @@ export const en = {
     close: 'Close zone options',
   },
   show: {
-    saveToGallery: 'Save to gallery', closeUp: 'Zoom to action', wholePitch: 'Whole pitch', seek: 'Place in the animation', picture: 'Save image', pictureFailed: 'The image could not be saved. Try again.', flat: 'From above', tilted: 'In 2.5D', label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', saving: 'Saving {{percent}}%', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
+    interrupted: 'Saving the film was interrupted', startAgain: 'Start again', saveToGallery: 'Save to gallery', closeUp: 'Zoom to action', wholePitch: 'Whole pitch', seek: 'Place in the animation', picture: 'Save image', pictureFailed: 'The image could not be saved. Try again.', flat: 'From above', tilted: 'In 2.5D', label: 'Animation show', open: '2.5D show', again: 'Play again', close: 'Close show', saving: 'Saving {{percent}}%', share: 'Share video', downloaded: 'Downloaded', failed: 'The video could not be saved. Try again.' },
   viewTurn: { rotate: 'Turn the pitch', lock: 'Lock rotation', unlock: 'Unlock rotation' },
   topSave: { full: 'Save image / PDF', short: 'Image / PDF', film: 'Save film', filmShort: 'Film', save: 'Save' },
   showSheet: { perPage: 'Graphics per page', pitch: 'Pitch in the file', portrait: 'Portrait', landscape: 'Landscape', shapes: { wide: 'Landscape', square: 'Square', tall: 'Portrait' }, scope: { film: 'Whole film', step: 'One step', steps: 'Each separately', all: 'All steps' }, saveStep: 'Save step {{number}}', saveSteps: 'Save all steps',

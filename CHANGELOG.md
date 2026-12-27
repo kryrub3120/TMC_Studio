@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Duży telefon w poziomie ma ten sam górny pasek co w pionie, a wąskie okno na komputerze lewe menu z „Dodaj na tablicę”. Wcześniej przyciski na górze nachodziły na siebie i znikała nazwa projektu.
+- Zamknięcie okna w trakcie zapisu filmu mówi „Przerwano zapis filmu” i pozwala zacząć jeszcze raz.
+- Gość przy wyjściu widzi, że tablica zostaje w tej przeglądarce.
+- Zmiana ustawień u gościa nie zgłasza już błędu „Not authenticated”.
+- Komunikat na dole staje nad opcjami efektu, a nie na nich.
+- Linki do X w ustawieniach prowadzą do @TMCstudio i @K_Rubajczyk.
+- „Zapisz” w oknie zapisu czeka, aż obraz będzie gotowy. Wcześniej kliknięcie tuż po otwarciu okna nie robiło nic.
+- Test produkcji (smoke) rusza po każdym wdrożeniu i czeka na opublikowanie nowej wersji (`/version.json`).
+
 ### Zakładanie konta: regulamin i powitanie
 - Przy każdym przycisku, który może założyć konto (okno logowania, także link do logowania, panel konta przy eksporcie i udostępnianiu, strony bibliotek): akceptacja regulaminu, 16 lat i link do polityki prywatności w języku użytkownika.
 - Nowe konto (także przez Google) dostaje raz mail „Witamy” z regulaminem w załączniku; na koncie zapisuje się wersja regulaminu i godzina akceptacji (bez migracji bazy).

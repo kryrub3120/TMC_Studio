@@ -122,3 +122,22 @@ describe('getCurrentUser', () => {
     });
   });
 });
+
+describe('updatePreferences', () => {
+  it('does nothing for a guest instead of failing', async () => {
+    vi.resetModules();
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://test.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon-key');
+    mocks.getUser.mockReset();
+    mocks.from.mockReset();
+    mocks.createClient.mockReturnValue({
+      auth: { getSession: vi.fn().mockResolvedValue({ data: { session: null } }), getUser: mocks.getUser },
+      from: mocks.from,
+    });
+
+    const { updatePreferences } = await import('./supabase');
+
+    await expect(updatePreferences({ gridVisible: true })).resolves.toBeUndefined();
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+});

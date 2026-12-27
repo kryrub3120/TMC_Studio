@@ -322,6 +322,9 @@ export async function getPreferences(): Promise<UserPreferences | null> {
 export async function updatePreferences(preferences: Partial<UserPreferences>): Promise<void> {
   if (isDevCloudActive()) return; // DEV-ONLY: no-op for mock sessions
   if (!supabase) throw new Error('Supabase not configured');
+  // A guest keeps preferences in this browser only: nothing to send, and nothing went wrong.
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return;
   
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');

@@ -13,8 +13,8 @@ export interface ToastHintProps {
 
 /** ToastHint Component */
 export const ToastHint: React.FC<ToastHintProps> = ({ toast, onClose, closeLabel }) => {
-  // The list of projects stands at the bottom: the note goes above its cards.
-  const strip = toast ? document.querySelector('[data-testid="library-strip"]') : null;
+  // The list of projects and the options of an effect stand at the bottom: the note goes above them.
+  const strip = toast ? document.querySelector('[data-testid="library-strip"], .coach-above .coach-group') : null;
   const bottom = strip ? window.innerHeight - strip.getBoundingClientRect().top + 8 : undefined;
   const error = toast?.kind === 'error';
   // The status region stays in the page, so that a screen reader notices what appears in it.
