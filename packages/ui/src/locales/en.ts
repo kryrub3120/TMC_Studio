@@ -70,7 +70,7 @@ export const en = {
         "guestTagline": "No account needed",
         "freeTagline": "Free forever after sign-in",
         "proTagline": "For coaches & creators",
-        "teamTagline": "For clubs & staff"
+        "teamTagline": "For one staff, up to 5 coaches"
     },
     "matrix": {
         "feature": "Feature",
@@ -88,6 +88,7 @@ export const en = {
         "unlimited": "Unlimited",
         "threePerType": "3 per type"
     },
+    "club": {"name": "Club and academy", "tagline": "More than one squad, or more than 5 coaches", "price": "A quote for you", "languages": "We speak Polish, English and Spanish.", "whatsapp": "Write on WhatsApp", "whatsappMessage": "Hello, I am asking about TMC Studio for our club: {{club}}, squads: {{teams}}.", "cta": "Ask for a quote", "form": {"name": "Your name", "email": "E-mail", "club": "Club or academy", "teams": "How many squads do you have?", "choose": "Choose", "over40": "over 40", "phone": "Phone (optional)", "needs": "What do you need? (optional)"}, "sending": "Sending…", "error": "It did not go out. Write to us on WhatsApp or by e-mail.", "sentTitle": "Thank you, we have your question", "sentBody": "We will answer the e-mail you gave within one business day.", "privacy": "We use these details only to answer your question.", "privacyLink": "Privacy policy", "features": {"squads": "As many squads as you have, each with its own staff", "banks": "Three libraries: Club, squad staff and coach", "coordinator": "A coordinator sees every squad", "lineups": "Unlimited saved line-ups", "modules": "Extra modules made for your club"}},
     "vatNote": "Prices are gross and include any VAT due. EU businesses outside Poland with a valid EU VAT ID are billed under reverse charge.",
     "faq": {
         "title": "Billing questions",
@@ -101,8 +102,8 @@ export const en = {
         "a4": "Yes. Yearly billing gives you two months free compared to paying monthly."
     },
     "teamCalc": {
-        "title": "Perfect for clubs & staff",
-        "subtitle": "Team gives every coach their own workspace with shared billing — at a fraction of the cost of separate Pro subscriptions.",
+        "title": "Made for one staff",
+        "subtitle": "Team gives the staff a shared squad, shared sessions and a Team library, and every coach keeps a private one, for less than separate Pro subscriptions.",
         "fivePro": "5 × Pro subscriptions",
         "teamPlan": "Team plan",
         "savings": "Save {{amount}}{{period}}",
@@ -963,8 +964,8 @@ export const en = {
     squadRoster: 'Squad Roster',
     playersCount: '{{count}}/{{max}} players',
     proFeature: 'Pro Feature',
-    squadFreeHint: 'Free plan allows up to 11 squad players. Pro and Club Premium allow up to 35 per team (max 140 total).',
-    squadFull: 'The selected team is full. Pro and Club Premium allow 35 players per team.',
+    squadFreeHint: 'Free plan allows up to 11 squad players. Pro and Team allow up to 35 per team (max 140 total).',
+    squadFull: 'The selected team is full. Pro and Team allow 35 players per team.',
     name: 'Name',
     playerName: 'Player name',
     numberShort: '#',
@@ -986,13 +987,13 @@ export const en = {
     squadTip: 'Add players here, then put them on the pitch from the Squad bar.',
     languageHint: 'Choose the application language.',
     keyboardShortcuts: 'Keyboard shortcuts',
-    shortcutCustomizationHint: 'Shortcuts are grouped by editor workflow. Pro and Club Pro can click a shortcut and record a custom combo.',
+    shortcutCustomizationHint: 'Shortcuts are grouped by editor workflow. Pro and Team can click a shortcut and record a custom combo.',
     resetShortcuts: 'Reset to factory',
     shortcutResetSuccess: 'Keyboard shortcuts restored to the factory layout.',
     shortcutPressKeys: 'Press keys',
     shortcutSaved: 'Shortcut saved: {{shortcut}}',
     shortcutDuplicate: '{{shortcut}} is already assigned to: {{action}}',
-    shortcutProOnly: 'Shortcut editing is available in Pro and Club Pro.',
+    shortcutProOnly: 'Shortcut editing is available in Pro and Team.',
     editShortcutAria: 'Edit shortcut: {{action}}',
     aboutVersion: 'Version {{version}} — Tactics Made Clear',
     aboutBy: 'by Sportpredictor',
@@ -1412,8 +1413,8 @@ export const en = {
         name: 'Team',
         price: '$29',
         period: '/month',
-        microcopy: 'Pro + invite your staff with a secure link',
-        features: '5 team members|Shared billing|Individual workspaces|Everything in Pro',
+        microcopy: 'One staff works together',
+        features: 'Up to 5 coaches|One shared squad with two line-ups|Shared sessions and a Team library|Everything in Pro for every coach',
         cta: 'Upgrade to Team',
       },
     },
@@ -2230,7 +2231,7 @@ export const en = {
       leaveFailed: 'Could not leave the club. Please try again.',
     },
     welcome: {
-      title: 'Welcome to Club Premium!',
+      title: 'Welcome to Team!',
       subtitle: 'Set up your club in 3 quick steps',
       nameTeamLabel: 'Name your club',
       nameTeamPlaceholder: 'e.g. FC Example Youth Academy',
@@ -2239,7 +2240,7 @@ export const en = {
       inviteTitle: 'Invite your first member',
       inviteDescription: 'Open the Team panel to invite coaches and staff to your club.',
       teamPanelHint: 'Open Team panel in Inspector',
-      teamPanelDesc: 'Add members by email — they get instant Club Premium access',
+      teamPanelDesc: 'Add members by email — they get instant Team access',
       openTeamPanel: 'Open Team panel',
       doLater: 'I\'ll invite later',
       completeTitle: 'You\'re all set!',

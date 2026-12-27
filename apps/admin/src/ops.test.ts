@@ -34,7 +34,7 @@ describe("clubs", () => {
   it("warns only about access that really ends within a week", () => {
     const now = Date.parse("2026-12-20T00:00:00Z");
     const club = (teamPlan: boolean, until: string | null) => ({
-      id: "c", name: "c", teamPlan, seatLimit: 5, pending: 0, members: [],
+      id: "c", name: "c", teamPlan, seatLimit: 5, staffOnly: false, squadLimit: 1, staffLimit: 5, squads: 0, modules: [], pending: 0, members: [],
       grant: until ? { id: "g", until, reason: "r" } : null,
     });
     const found = expiringClubs([

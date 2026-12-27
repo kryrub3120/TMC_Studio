@@ -10,7 +10,7 @@ export const es: Dictionary = {
     },
     "pricing": {
         "title": "Precios — TMC Studio",
-        "description": "Empieza gratis, sin cuenta. Compara los planes Gratis, Pro y Equipo. Pro ofrece proyectos ilimitados, animaciones guardadas en 2,5D y PDF de la pizarra."
+        "description": "Empieza gratis, sin cuenta. Compara los planes Gratis, Pro y Team. Pro ofrece proyectos ilimitados, animaciones guardadas en 2,5D y PDF de la pizarra."
     }
 },
   downloadPage: {
@@ -61,18 +61,18 @@ export const es: Dictionary = {
         "guestName": "Invitado",
         "freeName": "Gratis",
         "proName": "Pro",
-        "teamName": "Equipo",
+        "teamName": "Team",
         "guestCta": "Abrir la pizarra",
         "freeCta": "Continuar gratis",
         "proCta": "Pasar a Pro",
-        "teamCta": "Pasar a Equipo",
+        "teamCta": "Pasar a Team",
         "perMonth": "/mes",
         "perYear": "/año",
         "free": "Gratis",
         "guestTagline": "Sin cuenta",
         "freeTagline": "Gratis para siempre tras registrarte",
         "proTagline": "Para entrenadores y creadores",
-        "teamTagline": "Para clubes y cuerpo técnico"
+        "teamTagline": "Para un cuerpo técnico, hasta 5 entrenadores"
     },
     "matrix": {
         "feature": "Función",
@@ -90,6 +90,7 @@ export const es: Dictionary = {
         "unlimited": "Ilimitado",
         "threePerType": "3 por tipo"
     },
+    "club": {"name": "Club y academia", "tagline": "Más de un equipo o más de 5 entrenadores", "price": "Presupuesto a medida", "languages": "Hablamos polaco, inglés y español.", "whatsapp": "Escribir por WhatsApp", "whatsappMessage": "Hola, pregunto por TMC Studio para nuestro club: {{club}}, equipos: {{teams}}.", "cta": "Pedir presupuesto", "form": {"name": "Nombre y apellidos", "email": "Correo electrónico", "club": "Club o academia", "teams": "¿Cuántos equipos tenéis?", "choose": "Elegir", "over40": "más de 40", "phone": "Teléfono (opcional)", "needs": "¿Qué necesitáis? (opcional)"}, "sending": "Enviando…", "error": "No se pudo enviar. Escríbenos por WhatsApp o correo.", "sentTitle": "Gracias, hemos recibido tu consulta", "sentBody": "Responderemos al correo indicado en un día laborable.", "privacy": "Usaremos estos datos solo para responder a tu consulta.", "privacyLink": "Política de privacidad", "features": {"squads": "Todos los equipos que tengáis, cada uno con su cuerpo técnico", "banks": "Tres bibliotecas: del club, del cuerpo técnico y del entrenador", "coordinator": "El coordinador ve todos los equipos", "lineups": "Plantillas guardadas sin límite", "modules": "Módulos adicionales hechos para vuestro club"}},
     "vatNote": "Los precios son finales e incluyen el IVA que corresponda. Las empresas de la UE de fuera de Polonia con un número de IVA intracomunitario válido se facturan con inversión del sujeto pasivo.",
     "faq": {
         "title": "Preguntas sobre facturación",
@@ -103,8 +104,8 @@ export const es: Dictionary = {
         "a4": "Sí. La facturación anual te da dos meses gratis frente al pago mensual."
     },
     "teamCalc": {
-        "title": "Perfecto para clubes y cuerpo técnico",
-        "subtitle": "Team ofrece a cada entrenador su propio espacio de trabajo con facturación compartida — por una fracción del costo de suscripciones Pro separadas.",
+        "title": "Ideal para un cuerpo técnico",
+        "subtitle": "Team da al cuerpo técnico un equipo, sesiones y una biblioteca compartidos, y cada entrenador conserva la suya privada, por menos que varias suscripciones Pro.",
         "fivePro": "5 × suscripciones Pro",
         "teamPlan": "Plan Team",
         "savings": "Ahorra {{amount}}{{period}}",
@@ -893,8 +894,8 @@ export const es: Dictionary = {
     dangerZone: 'Zona de riesgo', deleteAccount: 'Eliminar cuenta', deleteWarning: 'Esta acción no se puede deshacer. Eliminaremos tu cuenta, proyectos, archivos y club, y se cancelará cualquier suscripción.', typeDelete: 'Escribe DELETE para confirmar', enterPassword: 'Introduce tu contraseña', yourPassword: 'Tu contraseña', deleting: 'Eliminando…', deleteMyAccount: 'Eliminar mi cuenta',
     currentPlan: 'Plan actual', plan: 'Plan', upgrade: 'Mejorar', renewsOn: 'Se renueva el {{date}}', freeNudgeTitle: 'Estás en Free — mejora a Pro para más', freeNudgeText: 'Obtén proyectos ilimitados, pasos ilimitados, animaciones guardadas en 2,5D, PDF del gráfico y soporte prioritario', upgradeProArrow: 'Mejorar a Pro →', manageSubscription: 'Gestionar suscripción', openBillingPortal: 'Abrir portal de facturación', billingPortalHint: 'Actualiza método de pago, mira facturas o cancela la suscripción',
     appearance: 'Apariencia', theme: 'Tema', light: 'Claro', dark: 'Oscuro', system: 'Sistema', showGrid: 'Mostrar cuadrícula', showGridHint: 'Muestra la cuadrícula de alineación en el canvas', snapGrid: 'Ajustar a cuadrícula', snapGridHint: 'Alinea elementos automáticamente a la cuadrícula', gridDensity: 'Densidad de cuadrícula', gridDensityHint: 'Controla el espaciado visible de la cuadrícula y el ajuste de elementos nuevos o movidos.', pixelsValue: '{{value}}px', editorDefaults: 'Valores predeterminados del editor', defaultArrow: 'Flecha predeterminada', defaultArrowHint: 'Se usa en botones genéricos de Añadir flecha en estados vacíos y barras rápidas.', arrowPass: 'Pase', arrowRun: 'Carrera', arrowShoot: 'Tiro', arrowDribble: 'Regate', defaultStepDuration: 'Duración predeterminada del paso', defaultStepDurationHint: 'Se usa para el ritmo de reproducción y exportación animada.', secondsValue: '{{value}}s', styleDefaults: 'Estilos predeterminados', resetDefaults: 'Restablecer', arrowDefaults: 'Flechas', zoneDefaults: 'Zonas', zoneFill: 'Relleno', zoneOpacity: 'Opacidad', preferencesHint: 'Las preferencias se sincronizan entre dispositivos mediante la nube.', coachingProfile: 'Perfil técnico', coachingProfileHint: 'Datos del club y del cuerpo técnico usados en las sesiones.', clubLogo: 'Escudo del club', changeLogo: 'Cambiar escudo', clubName: 'Nombre del club', clubNamePlaceholder: 'p. ej. TMC Academy', logoHint: 'El escudo se imprime en el PDF de la sesión. PNG, JPG, WebP o SVG hasta 5 MB.', addLogo: 'Añadir escudo', removeLogo: 'Quitar escudo', logoPro: 'El escudo del club en las impresiones está en Pro y Team.', logoProblem: { type: 'No es una imagen. Elige un archivo PNG, JPG, WebP o SVG.', size: 'El archivo es demasiado grande. El escudo puede pesar hasta 5 MB.', read: 'No se pudo leer este archivo. Elige otro.' }, staffPresets: 'Tu cuerpo técnico', staffPresetsHint: 'Añade técnicos a la sesión con un clic.', staffRoleFallback: 'Cuerpo técnico', removeStaff: 'Eliminar a {{name}} del cuerpo técnico', staffName: 'Nombre completo', staffRole: 'Rol, p. ej. asistente', addStaff: 'Añadir', sessionDefaults: 'Valores de nueva sesión', sessionDefaultsHint: 'Define una vez la fecha, el nombre y el lugar de cada nueva sesión.', sessionDateOffset: 'Días desde hoy', sessionNameTemplate: 'Plantilla de nombre', sessionNameTemplatePlaceholder: 'Entrenamiento', sessionVenue: 'Lugar', sessionStartTime: 'Hora', sessionMicrocycleDay: 'Día del microciclo', positionGroups: 'Grupos de jugadores', positionGroupsHint: 'Asigna jugadores a grupos añadidos automáticamente a cada sesión.', positionGroupPlaceholder: 'p. ej. Centrocampistas', addPositionGroup: 'Añadir grupo', removePositionGroup: 'Eliminar grupo {{name}}', positionGroupsEmptySquad: 'Añade jugadores en la pestaña Plantilla primero.', teamColors: 'Colores de equipos',
-    squadRoster: 'Plantilla', playersCount: '{{count}}/{{max}} jugadores', proFeature: 'Función Pro', squadFreeHint: 'El plan Free permite hasta 11 jugadores. Pro y Club Premium permiten hasta 35 por equipo (máx. 140).', squadFull: 'El equipo seleccionado está lleno. Pro y Club Premium permiten 35 jugadores por equipo.', name: 'Nombre', playerName: 'Nombre del jugador', numberShort: '#', numberPlaceholder: 'N.º', team: 'Equipo', add: 'Añadir', addMany: 'Añadir varios', addPlayers: 'Añadir jugadores', bulkPlayersLabel: 'Pega una lista de jugadores', bulkPlayersPlaceholder: '1 Juan García\n7, Pedro López\nAdán Verde', bulkPlayersHint: 'Un jugador por línea. Los números indicados, incluidos los repetidos, se conservan; si falta, se asigna el primero libre.', bulkNoValidPlayers: 'No se encontraron jugadores válidos.', bulkSkippedLines: 'Se omitieron líneas con nombre o número inválido: {{lines}}', editPlayerName: 'Editar nombre de {{name}}', editPlayerNumber: 'Editar número de {{name}}', editPlayerTeam: 'Editar equipo de {{name}}', noPlayers: 'Aún no hay jugadores definidos. Añade tu plantilla arriba.', removePlayer: 'Eliminar {{name}}', squadTip: 'Añade jugadores aquí y colócalos en el campo desde la barra Plantilla.',
-    languageHint: 'Elige el idioma de la aplicación.', keyboardShortcuts: 'Atajos de teclado', shortcutCustomizationHint: 'Los atajos están agrupados por flujo del editor. Pro y Club Pro pueden hacer clic en un atajo y grabar una combinación propia.', resetShortcuts: 'Restablecer fábrica', shortcutResetSuccess: 'Atajos restaurados al diseño de fábrica.', shortcutPressKeys: 'Pulsa teclas', shortcutSaved: 'Atajo guardado: {{shortcut}}', shortcutDuplicate: '{{shortcut}} ya está asignado a: {{action}}', shortcutProOnly: 'La edición de atajos está disponible en Pro y Club Pro.', editShortcutAria: 'Editar atajo: {{action}}', aboutVersion: 'Versión {{version}} — Tactics Made Clear', aboutBy: 'by Sportpredictor', contact: 'Contacto', reportBug: 'Reportar error', sendFeedback: 'Enviar feedback', contactFounder: 'Krystian Rubajczyk', contactFounderHint: 'Contacto de producto y reportes rápidos por email o X.', legalPrivacy: 'Privacidad', legalTerms: 'Términos', legalCookies: 'Cookies', legalInfo: 'Información legal', rights: 'Todos los derechos reservados.', dataHint: 'Exporta tu gráfico a un archivo o importa uno guardado antes.', exportBoard: 'Exportar gráfico (.json)', importBoard: 'Importar gráfico', importSuccess: 'Gráfico importado correctamente.', importInvalid: 'Archivo de gráfico no válido.', manualSaveSuccess: 'Proyecto guardado.', manualSaveError: 'No se pudo guardar el proyecto en la nube. Inténtalo de nuevo.', importWarning: 'Importar reemplaza el gráfico actual — exporta primero si quieres conservarlo.',
+    squadRoster: 'Plantilla', playersCount: '{{count}}/{{max}} jugadores', proFeature: 'Función Pro', squadFreeHint: 'El plan Free permite hasta 11 jugadores. Pro y Team permiten hasta 35 por equipo (máx. 140).', squadFull: 'El equipo seleccionado está lleno. Pro y Team permiten 35 jugadores por equipo.', name: 'Nombre', playerName: 'Nombre del jugador', numberShort: '#', numberPlaceholder: 'N.º', team: 'Equipo', add: 'Añadir', addMany: 'Añadir varios', addPlayers: 'Añadir jugadores', bulkPlayersLabel: 'Pega una lista de jugadores', bulkPlayersPlaceholder: '1 Juan García\n7, Pedro López\nAdán Verde', bulkPlayersHint: 'Un jugador por línea. Los números indicados, incluidos los repetidos, se conservan; si falta, se asigna el primero libre.', bulkNoValidPlayers: 'No se encontraron jugadores válidos.', bulkSkippedLines: 'Se omitieron líneas con nombre o número inválido: {{lines}}', editPlayerName: 'Editar nombre de {{name}}', editPlayerNumber: 'Editar número de {{name}}', editPlayerTeam: 'Editar equipo de {{name}}', noPlayers: 'Aún no hay jugadores definidos. Añade tu plantilla arriba.', removePlayer: 'Eliminar {{name}}', squadTip: 'Añade jugadores aquí y colócalos en el campo desde la barra Plantilla.',
+    languageHint: 'Elige el idioma de la aplicación.', keyboardShortcuts: 'Atajos de teclado', shortcutCustomizationHint: 'Los atajos están agrupados por flujo del editor. Pro y Team pueden hacer clic en un atajo y grabar una combinación propia.', resetShortcuts: 'Restablecer fábrica', shortcutResetSuccess: 'Atajos restaurados al diseño de fábrica.', shortcutPressKeys: 'Pulsa teclas', shortcutSaved: 'Atajo guardado: {{shortcut}}', shortcutDuplicate: '{{shortcut}} ya está asignado a: {{action}}', shortcutProOnly: 'La edición de atajos está disponible en Pro y Team.', editShortcutAria: 'Editar atajo: {{action}}', aboutVersion: 'Versión {{version}} — Tactics Made Clear', aboutBy: 'by Sportpredictor', contact: 'Contacto', reportBug: 'Reportar error', sendFeedback: 'Enviar feedback', contactFounder: 'Krystian Rubajczyk', contactFounderHint: 'Contacto de producto y reportes rápidos por email o X.', legalPrivacy: 'Privacidad', legalTerms: 'Términos', legalCookies: 'Cookies', legalInfo: 'Información legal', rights: 'Todos los derechos reservados.', dataHint: 'Exporta tu gráfico a un archivo o importa uno guardado antes.', exportBoard: 'Exportar gráfico (.json)', importBoard: 'Importar gráfico', importSuccess: 'Gráfico importado correctamente.', importInvalid: 'Archivo de gráfico no válido.', manualSaveSuccess: 'Proyecto guardado.', manualSaveError: 'No se pudo guardar el proyecto en la nube. Inténtalo de nuevo.', importWarning: 'Importar reemplaza el gráfico actual — exporta primero si quieres conservarlo.',
     errors: { nameRequired: 'El nombre es obligatorio', profileFailed: 'No se pudo actualizar el perfil', passwordFields: 'Rellena todos los campos de contraseña', passwordLength: 'La nueva contraseña debe tener al menos 8 caracteres', passwordsMismatch: 'Las contraseñas no coinciden', passwordFailed: 'No se pudo cambiar la contraseña', typeDelete: 'Escribe DELETE para confirmar', passwordRequired: 'La contraseña es obligatoria', deleteFailed: 'No se pudo eliminar la cuenta', ownsClubWithMembers: 'Eres propietario de un club con otros miembros. Transfiere la propiedad o elimina a los miembros y después elimina tu cuenta.', imageFile: 'Selecciona un archivo de imagen', imageSize: 'La imagen debe pesar menos de 2 MB', avatarFailed: 'No se pudo subir el avatar' },
     success: { profile: 'Perfil actualizado.', password: 'Contraseña cambiada.', avatar: 'Avatar actualizado.' },
     shortcutGroups: { create: 'Crear elementos', players: 'Jugadores y orientación', selection: 'Selección', workflow: 'Workflow' },
@@ -1218,8 +1219,8 @@ export const es: Dictionary = {
         name: 'Team',
         price: '$29',
         period: '/mes',
-        microcopy: 'Pro + invita a tu staff con un enlace seguro',
-        features: '5 miembros de equipo|Facturación compartida|Espacios de trabajo individuales|Todo lo de Pro',
+        microcopy: 'Un cuerpo técnico trabaja junto',
+        features: 'Hasta 5 entrenadores|1 equipo compartido con 2 plantillas|Sesiones y biblioteca del Team compartidas|Todo lo de Pro para cada entrenador',
         cta: 'Actualizar a Team',
       },
     },
@@ -2036,7 +2037,7 @@ export const es: Dictionary = {
       leaveFailed: 'No se pudo abandonar el club. Inténtalo de nuevo.',
     },
     welcome: {
-      title: '¡Bienvenido a Club Premium!',
+      title: '¡Bienvenido a Team!',
       subtitle: 'Configura tu club en 3 pasos rápidos',
       nameTeamLabel: 'Nombra tu club',
       nameTeamPlaceholder: 'ej. FC Ejemplo Cantera Activa',
@@ -2045,7 +2046,7 @@ export const es: Dictionary = {
       inviteTitle: 'Invita a tu primer miembro',
       inviteDescription: 'Abre el panel de Equipo para invitar a entrenadores y staff a tu club.',
       teamPanelHint: 'Abrir panel de Equipo en el Inspector',
-      teamPanelDesc: 'Añade miembros por email — obtienen acceso instantáneo a Club Premium',
+      teamPanelDesc: 'Añade miembros por email — obtienen acceso instantáneo a Team',
       openTeamPanel: 'Abrir panel de Equipo',
       doLater: 'Invitaré después',
       completeTitle: '¡Todo listo!',
