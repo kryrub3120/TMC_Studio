@@ -1,0 +1,115 @@
+/**
+ * create-checkout refuses a second TMC Studio subscription for a plan already paid for.
+ */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  sessionsCreate: vi.fn(),
+  subscriptionsList: vi.fn(),
+  getUser: vi.fn(),
+  customerId: 'cus_1' as string | null,
+}));
+
+vi.hoisted(() => {
+  process.env.SUPABASE_URL = 'https://test.supabase.co';
+  process.env.SUPABASE_ANON_KEY = 'test-anon-key';
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key';
+  process.env.STRIPE_SECRET_KEY = 'sk_test_mock';
+});
+
+vi.mock('stripe', () => {
+  class StripeError extends Error {}
+  const MockStripe = vi.fn(function () {
+    return { checkout: { sessions: { create: mocks.sessionsCreate } }, subscriptions: { list: mocks.subscriptionsList } };
+  });
+  (MockStripe as unknown as { errors: unknown }).errors = { StripeError };
+  return { default: MockStripe };
+});
+
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: vi.fn(() => ({
+    auth: { getUser: mocks.getUser },
+    from: () => {
+      const chain = {
+        select: () => chain,
+        eq: () => chain,
+        single: async () => ({ data: { stripe_customer_id: mocks.customerId }, error: null }),
+      };
+      return chain;
+    },
+  })),
+}));
+
+import Stripe from 'stripe';
+import { CONTENT_PRICE_DETAILS } from '../_contentStripeConfig';
+import { LEGACY_STRIPE_PRICES, STRIPE_PRICES } from '../_stripeConfig';
+import { handler } from '../create-checkout';
+
+CONTENT_PRICE_DETAILS.price_test_pass = { product: 'pass', cycle: 'monthly' };
+CONTENT_PRICE_DETAILS.price_test_rondo = { product: 'rondo_premium', cycle: 'monthly' };
+
+let ip = 0;
+async function buy(priceId: string, locale = 'pl') {
+  const response = await handler({
+    httpMethod: 'POST',
+    headers: { origin: 'https://tmcstudio.app', authorization: 'Bearer token', 'x-forwarded-for': `10.2.${++ip}.1` },
+    body: JSON.stringify({ priceId, locale, successUrl: '/board?checkout=success', cancelUrl: '/board?checkout=cancelled' }),
+  } as never, {} as never) as { statusCode: number; body: string };
+  return { status: response.statusCode, ...JSON.parse(response.body) };
+}
+
+const has = (price: string, status = 'active') =>
+  mocks.subscriptionsList.mockResolvedValue({ data: [{ status, items: { data: [{ price: { id: price } }] } }] });
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.customerId = 'cus_1';
+  mocks.getUser.mockResolvedValue({ data: { user: { id: 'user-1', email: 'coach@example.com' } }, error: null });
+  mocks.sessionsCreate.mockResolvedValue({ id: 'cs_1', url: 'https://checkout.stripe.com/c/cs_1' });
+  mocks.subscriptionsList.mockResolvedValue({ data: [] });
+});
+
+describe('a second purchase', () => {
+  it.each([
+    ['Pro, monthly again as yearly', STRIPE_PRICES.pro.monthly, STRIPE_PRICES.pro.yearly, 'active'],
+    ['Pro on an old price', LEGACY_STRIPE_PRICES.pro.monthly, STRIPE_PRICES.pro.monthly, 'active'],
+    ['Pro in trial', STRIPE_PRICES.pro.monthly, STRIPE_PRICES.pro.monthly, 'trialing'],
+    ['Pro with a failed renewal', STRIPE_PRICES.pro.monthly, STRIPE_PRICES.pro.monthly, 'past_due'],
+    ['Pro through the Pass', 'price_test_pass', STRIPE_PRICES.pro.monthly, 'active'],
+    ['Pro while on Team', STRIPE_PRICES.team.monthly, STRIPE_PRICES.pro.monthly, 'active'],
+    ['Team again', STRIPE_PRICES.team.monthly, STRIPE_PRICES.team.yearly, 'active'],
+  ])('refuses %s', async (_name, owned, wanted, status) => {
+    has(owned, status);
+    const result = await buy(wanted);
+    expect(result).toMatchObject({ status: 409, code: 'already_subscribed' });
+    expect(result.error).toContain('nie pobierzemy opłaty drugi raz');
+    expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['Team for a Pro coach', STRIPE_PRICES.pro.monthly, STRIPE_PRICES.team.monthly, 'active'],
+    ['Pro again after it ended', STRIPE_PRICES.pro.monthly, STRIPE_PRICES.pro.monthly, 'canceled'],
+    ['Pro after a payment that never went through', STRIPE_PRICES.pro.monthly, STRIPE_PRICES.pro.monthly, 'incomplete_expired'],
+    ['Pro next to a library subscription', 'price_test_rondo', STRIPE_PRICES.pro.monthly, 'active'],
+  ])('allows %s', async (_name, owned, wanted, status) => {
+    has(owned, status);
+    expect(await buy(wanted)).toMatchObject({ status: 200 });
+  });
+
+  it('allows a first purchase without asking Stripe for subscriptions', async () => {
+    mocks.customerId = null;
+    expect(await buy(STRIPE_PRICES.pro.monthly)).toMatchObject({ status: 200 });
+    expect(mocks.subscriptionsList).not.toHaveBeenCalled();
+  });
+
+  it('lets a customer left from Test Mode through', async () => {
+    mocks.subscriptionsList.mockRejectedValue(Object.assign(new (Stripe.errors.StripeError as unknown as typeof Error)('No such customer'), { code: 'resource_missing', param: 'customer' }));
+    expect(await buy(STRIPE_PRICES.pro.monthly)).toMatchObject({ status: 200 });
+  });
+
+  it('does not sell when Stripe cannot say what is already paid for', async () => {
+    mocks.subscriptionsList.mockRejectedValue(new Error('network'));
+    expect(await buy(STRIPE_PRICES.pro.monthly)).toMatchObject({ status: 500 });
+    expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+  });
+});

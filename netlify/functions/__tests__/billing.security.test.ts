@@ -22,6 +22,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('stripe', () => {
   const mockCheckoutSessionsCreate = vi.fn();
   const mockBillingPortalSessionsCreate = vi.fn();
+  const mockSubscriptionsList = vi.fn().mockResolvedValue({ data: [] });
 
   class StripeError extends Error {
     constructor(msg: string) { super(msg); this.name = 'StripeError'; }
@@ -31,6 +32,7 @@ vi.mock('stripe', () => {
     return {
       checkout: { sessions: { create: mockCheckoutSessionsCreate } },
       billingPortal: { sessions: { create: mockBillingPortalSessionsCreate } },
+      subscriptions: { list: mockSubscriptionsList },
     };
   });
 
@@ -44,6 +46,7 @@ vi.mock('stripe', () => {
     // Expose mocks for assertions
     __mockCheckoutSessionsCreate: mockCheckoutSessionsCreate,
     __mockBillingPortalSessionsCreate: mockBillingPortalSessionsCreate,
+    __mockSubscriptionsList: mockSubscriptionsList,
   };
 });
 

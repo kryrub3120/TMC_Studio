@@ -236,10 +236,13 @@ export function ProPanel({ share, pdf, cancelled, cycle, onCycle, onBeforeChecko
 }) {
   const { t, language } = useTranslation();
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  /** The server's own words, when it says why it will not sell. */
+  const [refusal, setRefusal] = useState<string | null>(null);
   const prices = getDisplayPrices(language).pro;
 
   const buy = async () => {
     setState('busy');
+    setRefusal(null);
     track(EVENTS.PLAN_SELECTED, { plan: 'pro', cycle, isAuthenticated: true, from: 'show' });
     try {
       await onBeforeCheckout();
@@ -252,6 +255,7 @@ export function ProPanel({ share, pdf, cancelled, cycle, onCycle, onBeforeChecko
       });
     } catch (error) {
       logger.error('Checkout error:', error);
+      if (error instanceof Error && (error as { code?: string }).code) setRefusal(error.message);
       setState('failed');
     }
   };
@@ -275,7 +279,7 @@ export function ProPanel({ share, pdf, cancelled, cycle, onCycle, onBeforeChecko
           {t(state === 'busy' ? 'pricing.processing' : 'showSheet.buy')}
         </button>
       </div>
-      {state === 'failed' && <p className="tmc-show-sheet-error" role="alert">{t('pricing.checkoutFailed')}</p>}
+      {state === 'failed' && <p className="tmc-show-sheet-error" role="alert">{refusal ?? t('pricing.checkoutFailed')}</p>}
       <div className="tmc-show-sheet-links">
         {onSaveFlat && <button type="button" data-testid="show-save-flat" onClick={onSaveFlat}>{t(share ? 'sharePost.saveFlat' : 'showSheet.saveFlat')}</button>}
         <button type="button" data-testid="show-compare" onClick={onCompare}>{t('showSheet.compare')}</button>
