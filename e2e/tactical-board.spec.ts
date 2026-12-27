@@ -80,6 +80,15 @@ test.describe('Tactical Board — Guest Golden Path', () => {
     expect(title).toContain('TMC Studio');
   });
 
+  test('Sign in and Focus are as tall as the other buttons of the top bar', async ({ page }) => {
+    await page.goto('/board');
+    const height = async (id: string) => (await page.getByTestId(id).boundingBox())!.height;
+    const share = await height('topbar-share');
+    expect(await height('topbar-sign-in')).toBe(share);
+    expect(await height('touch-enter-focus')).toBe(share);
+    await page.screenshot({ path: 'test-results/topbar-guest.png', clip: { x: 640, y: 0, width: 640, height: 56 } });
+  });
+
   test('add player via keyboard does not crash the app', async ({ page }) => {
     await page.keyboard.press('p');
     await page.waitForTimeout(500);

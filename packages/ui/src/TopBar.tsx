@@ -872,7 +872,7 @@ const AccountButton: React.FC<{
         <button
           onClick={onSignIn}
           data-testid="topbar-sign-in"
-          className="flex items-center justify-center gap-2 [@media(pointer:coarse)]:min-w-11 p-2 sm:px-3 sm:py-1.5 bg-accent hover:bg-accent-hover text-[#062016] text-sm font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11"
+          className="flex h-9 items-center justify-center gap-2 [@media(pointer:coarse)]:min-w-11 px-2 sm:px-3 bg-accent hover:bg-accent-hover text-[#062016] text-sm font-medium rounded-xl transition-colors [@media(pointer:coarse)]:min-h-11"
           title={t('topbar.signIn')}
           aria-label={t('topbar.signIn')}
         >
@@ -1203,7 +1203,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button type="button" data-testid={focusMode ? 'touch-exit-focus' : 'touch-enter-focus'} onClick={onToggleFocus} aria-pressed={focusMode}
           data-tip={t('topbar.focusMode')} data-tip-keys="focus-mode"
           aria-label={t('topbar.focusMode')}
-          className="hidden h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-text px-3 text-sm font-bold text-bg max-md:flex lg:flex md:[@media(pointer:coarse)]:flex">
+          className={`hidden ${focusMode ? 'h-11' : 'h-9 [@media(pointer:coarse)]:h-11'} min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-text px-3 text-sm font-bold text-bg max-md:flex lg:flex md:[@media(pointer:coarse)]:flex`}>
           {focusMode ? <><span>Focus</span><span aria-hidden="true">✕</span></> : <><FocusIcon className="h-5 w-5" /> <span className="max-sm:hidden">Focus</span></>}
         </button>
       </div>
