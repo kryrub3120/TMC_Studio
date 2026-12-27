@@ -93,8 +93,10 @@ export function AuthCallbackPage() {
           // Use session metadata directly — skip extra DB round-trip.
           // onAuthStateChange in useAuthStore fetches the real profile later.
           const u = session.user;
-          useAuthStore.setState({
+          // The profile may already be here; never put the placeholder over it.
+          if (useAuthStore.getState().user?.id !== u.id) useAuthStore.setState({
             user: {
+              planPending: true,
               id: u.id,
               email: u.email ?? '',
               full_name: u.user_metadata?.full_name ?? u.user_metadata?.name ?? undefined,

@@ -291,6 +291,14 @@ export function AccountPanel({ share, forPayment, onBeforeSignIn }: { share?: bo
   const sendSignInLink = useAuthStore((s) => s.sendSignInLink);
   const [email, setEmail] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'failed'>('idle');
+  // The page is on its way to Google: another tap would start the way anew.
+  const leaving = useAuthStore((s) => s.isOAuthInProgress);
+  useEffect(() => {
+    // "Back" from Google can bring this very page out of the browser's memory.
+    const back = (event: PageTransitionEvent) => { if (event.persisted) useAuthStore.getState().cancelOAuth(false); };
+    window.addEventListener('pageshow', back);
+    return () => window.removeEventListener('pageshow', back);
+  }, []);
 
   const attempt = async (action: () => Promise<void>, done: 'idle' | 'sent') => {
     setState('busy');
@@ -314,7 +322,7 @@ export function AccountPanel({ share, forPayment, onBeforeSignIn }: { share?: bo
         <p className="tmc-show-sheet-sent" role="status" data-testid="show-link-sent">{t('showSheet.linkSent', { email })}</p>
       ) : (
         <>
-          <button type="button" data-testid="show-google" disabled={state === 'busy'} onClick={() => void attempt(signInWithGoogle, 'idle')}>{t('showSheet.google')}</button>
+          <button type="button" data-testid="show-google" disabled={state === 'busy' || leaving} onClick={() => void attempt(signInWithGoogle, 'idle')}>{t('showSheet.google')}</button>
           <form onSubmit={(event) => { event.preventDefault(); void attempt(() => sendSignInLink(email.trim()), 'sent'); }}>
             <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} aria-label={t('auth.email')} placeholder={t('auth.email')} data-testid="show-email" />
             <button type="submit" className="tmc-show-main" data-testid="show-send-link" disabled={state === 'busy'}>{t('showSheet.sendLink')}</button>

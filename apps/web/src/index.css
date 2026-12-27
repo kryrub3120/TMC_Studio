@@ -32,6 +32,11 @@ html.screen-lock body { position: fixed; inset: 0; width: 100%; }
   font-family: 'Inter Variable', 'Inter', 'Board Inter Fallback', system-ui, sans-serif;
 }
 
+/* iPhone and iPad zoom the page into a field with letters under 16px and leave it zoomed. */
+@media (pointer: coarse) {
+  input:not(.text-lg, .text-xl), textarea:not(.text-lg, .text-xl), select { font-size: 16px; }
+}
+
 /* Base styles */
 @layer base {
   html {

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- iPhone i iPad: dotknięcie pola z tekstem (np. nazwy tablicy) nie przybliża już strony.
+- Po zalogowaniu z okna animacji konto Pro nie dostaje już propozycji kupna Pro, zanim wczyta się plan.
+- „Kontynuuj z Google” w oknie animacji nie pozwala na kolejne dotknięcia, gdy strona już przechodzi do Google.
+
 - Duży telefon w poziomie ma ten sam górny pasek co w pionie, a wąskie okno na komputerze lewe menu z „Dodaj na tablicę”. Wcześniej przyciski na górze nachodziły na siebie i znikała nazwa projektu.
 - Zamknięcie okna w trakcie zapisu filmu mówi „Przerwano zapis filmu” i pozwala zacząć jeszcze raz.
 - Gość przy wyjściu widzi, że tablica zostaje w tej przeglądarce.

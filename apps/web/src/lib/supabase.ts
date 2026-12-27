@@ -64,6 +64,8 @@ export const isSupabaseEnabled = (): boolean => {
 // =====================================================
 
 export type User = {
+  /** Signed in a moment ago: the profile, and with it the plan, is still on its way. */
+  planPending?: boolean;
   id: string;
   email: string;
   full_name?: string;
