@@ -63,6 +63,9 @@ SELECT throws_ok($$INSERT INTO public.squads (name,lineup_names,owner_id) VALUES
 SELECT pg_temp.login(2);
 SELECT throws_ok($$INSERT INTO public.squads (name,lineup_names,organization_id) VALUES ('X','{A,B}',pg_temp.u(100))$$, 'TM005', 'squad_limit', 'a Team has one squad');
 SELECT pg_temp.login(12);
+-- A pasted list is one insert: over the limit, none of it goes in (U15, U17 and room for one).
+SELECT throws_ok($$INSERT INTO public.squads (name,lineup_names,organization_id) VALUES ('U8','{A,B}',pg_temp.u(200)), ('U9','{A,B}',pg_temp.u(200))$$, 'TM005', 'squad_limit', 'a list too long is refused');
+SELECT is((SELECT count(*) FROM public.squads WHERE organization_id = pg_temp.u(200)), 2::bigint, 'and nothing of it stays');
 SELECT lives_ok($$INSERT INTO public.squads (id,name,lineup_names,organization_id) VALUES (pg_temp.u(603),'U19','{A,B}',pg_temp.u(200))$$, 'the Club takes a third squad');
 SELECT throws_ok($$INSERT INTO public.squads (name,lineup_names,organization_id) VALUES ('X','{A,B}',pg_temp.u(200))$$, 'TM005', 'squad_limit', 'but not a fourth (its limit is 3)');
 SELECT throws_ok($$INSERT INTO public.squad_staff VALUES (pg_temp.u(601),pg_temp.u(15)),(pg_temp.u(601),pg_temp.u(16))$$, 'TM006', 'staff_limit', 'staff limit');

@@ -150,6 +150,11 @@ export async function getMembers(organizationId: string): Promise<OrganizationMe
   if (isDevCloudActive()) return devCloud.getOrgMembers(); // DEV-ONLY
   if (!supabase) return [];
 
+  // A profile can be read only by its owner; the others' names come from the club's own list.
+  const { data: people } = await supabase.rpc('org_people', { p_org: organizationId });
+  const known = new Map(((people ?? []) as { user_id: string; full_name: string | null; email: string }[])
+    .map((p) => [p.user_id, p]));
+
   const { data, error } = await supabase
     .from('organization_members')
     // Named: a membership points at two profiles (the member and who invited them).
@@ -164,6 +169,7 @@ export async function getMembers(organizationId: string): Promise<OrganizationMe
 
   return (data ?? []).map((row: Record<string, unknown>) => {
     const profile = (row.profiles ?? {}) as { email?: string; full_name?: string | null; avatar_url?: string | null };
+    const person = known.get(row.user_id as string);
     return {
       id: row.id as string,
       organization_id: row.organization_id as string,
@@ -171,8 +177,8 @@ export async function getMembers(organizationId: string): Promise<OrganizationMe
       role: row.role as OrgRole,
       invited_by: (row.invited_by as string | null) ?? null,
       created_at: row.created_at as string,
-      email: profile.email,
-      full_name: profile.full_name ?? null,
+      email: profile.email ?? person?.email,
+      full_name: profile.full_name ?? person?.full_name ?? null,
       avatar_url: profile.avatar_url ?? null,
     };
   });

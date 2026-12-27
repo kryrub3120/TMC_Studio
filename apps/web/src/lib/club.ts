@@ -70,6 +70,20 @@ export async function createClubSquad(organizationId: string, name: string, line
   fail((await supabase!.from('squads').insert({ organization_id: organizationId, name, lineup_names: lineupNames })).error);
 }
 
+/** Several squads in one write: the database takes all of them or none. */
+export async function createClubSquads(organizationId: string, names: string[], lineupNames: string[]): Promise<void> {
+  if (isDevCloudActive()) return; // DEV-ONLY: the development cloud has no squads of a club.
+  const last = await supabase!.from('squads').select('created_at').eq('organization_id', organizationId)
+    .order('created_at', { ascending: false }).limit(1);
+  fail(last.error);
+  // Listed by creation time, which one insert would give them all alike: in the order pasted, after the rest.
+  const newest = last.data?.[0]?.created_at as string | undefined;
+  const from = Math.max(Date.now(), newest ? Date.parse(newest) + 1 : 0);
+  fail((await supabase!.from('squads').insert(names.map((name, index) => ({
+    organization_id: organizationId, name, lineup_names: lineupNames, created_at: new Date(from + index).toISOString(),
+  })))).error);
+}
+
 export async function moveSquadToClub(squadId: string, organizationId: string): Promise<void> {
   if (isDevCloudActive()) return; // DEV-ONLY: the development cloud has no squads of a club.
   fail((await supabase!.rpc('move_squad_to_org', { p_squad: squadId, p_org: organizationId })).error);

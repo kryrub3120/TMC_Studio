@@ -12,6 +12,7 @@
 import { useState } from 'react';
 import { Section, Field, inputClass, SettingRow } from './primitives.js';
 import { Button } from './Button.js';
+import { SquadBulkAdd, SquadRows } from './SquadList.js';
 import { useTranslation } from './i18n.js';
 
 export type OrgRole = 'owner' | 'coordinator' | 'member';
@@ -61,6 +62,8 @@ export interface OrganizationPanelProps {
   onSetRole?: (memberId: string, role: 'coordinator' | 'member') => Promise<void>;
   onSetStaff?: (squadId: string, userId: string, on: boolean) => Promise<void>;
   onAddSquad?: (name: string) => Promise<void>;
+  /** Several squads at once: all of them or none. */
+  onAddSquads?: (names: string[]) => Promise<void>;
   onCreateOrganization: (name: string, moveOwnSquad?: boolean) => Promise<void>;
   onInvite: (email: string, role?: InvitationRole, squadIds?: string[]) => Promise<InvitationView>;
   onRevokeInvitation: (invitationId: string) => Promise<void>;
@@ -97,6 +100,7 @@ export function OrganizationPanel({
   onSetRole,
   onSetStaff,
   onAddSquad,
+  onAddSquads,
 }: OrganizationPanelProps) {
   const { t } = useTranslation();
 
@@ -308,17 +312,20 @@ export function OrganizationPanel({
     }
   };
 
+  const errorText = (err: unknown) => {
+    const code = (err as { message?: string }).message ?? '';
+    return t(
+      code === 'squad_limit' ? 'organizationPanel.errors.squadLimit'
+        : code === 'staff_limit' ? 'organizationPanel.errors.staffLimit'
+          : 'organizationPanel.errors.changeFailed'
+    );
+  };
   const act = async (action: () => Promise<void> | undefined) => {
     setLocalError(null);
     try {
       await action();
     } catch (err) {
-      const code = (err as { message?: string }).message ?? '';
-      setLocalError(t(
-        code === 'squad_limit' ? 'organizationPanel.errors.squadLimit'
-          : code === 'staff_limit' ? 'organizationPanel.errors.staffLimit'
-            : 'organizationPanel.errors.changeFailed'
-      ));
+      setLocalError(errorText(err));
     }
   };
 
@@ -356,27 +363,18 @@ export function OrganizationPanel({
       {club && (
         <Section title={t('organizationPanel.squads.title')} defaultOpen>
           <div className="space-y-3">
-            {club.squads.map((squad) => (
+            {club.staffOnly ? (
+              <SquadRows
+                squads={club.squads}
+                people={members.map((m) => ({ userId: m.userId, name: m.fullName || m.email || '' }))}
+                staffLimit={club.staffLimit}
+                active={club.active}
+                onSetStaff={(squadId, userId, on) => void act(() => onSetStaff?.(squadId, userId, on))}
+              />
+            ) : club.squads.map((squad) => (
               <div key={squad.id} className="rounded-lg border border-border bg-surface2 p-3">
-                <p className="text-sm font-medium text-text">
-                  {squad.name}
-                  {club.staffOnly && <span className="ml-2 text-xs text-muted">{squad.staff.length}/{club.staffLimit}</span>}
-                </p>
-                {club.staffOnly ? (
-                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                    {members.map((m) => (
-                      <label key={m.id} className="flex items-center gap-1.5 text-sm text-muted">
-                        <input
-                          type="checkbox"
-                          checked={squad.staff.includes(m.userId)}
-                          disabled={!club.active || (!squad.staff.includes(m.userId) && squad.staff.length >= club.staffLimit)}
-                          onChange={(e) => act(() => onSetStaff?.(squad.id, m.userId, e.target.checked))}
-                        />
-                        {m.fullName || m.email}
-                      </label>
-                    ))}
-                  </div>
-                ) : <p className="mt-1 text-xs text-muted">{t('organizationPanel.squads.everyone')}</p>}
+                <p className="text-sm font-medium text-text">{squad.name}</p>
+                <p className="mt-1 text-xs text-muted">{t('organizationPanel.squads.everyone')}</p>
               </div>
             ))}
             {club.squads.length < club.squadLimit && club.active ? (
@@ -402,6 +400,9 @@ export function OrganizationPanel({
               <p className="text-xs text-muted">
                 <a className="text-accent hover:underline" href="/pricing#club" target="_blank" rel="noreferrer">{t('organizationPanel.squads.more')}</a>
               </p>
+            )}
+            {club.staffOnly && club.active && onAddSquads && (
+              <SquadBulkAdd squads={club.squads} squadLimit={club.squadLimit} onAddMany={onAddSquads} errorText={errorText} />
             )}
           </div>
         </Section>

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Wiele drużyn naraz (2026-12-27)
+- Klub: **Wklej listę drużyn** w Ustawienia → Klub. Jedna nazwa w wierszu; powtórki są pomijane, wchodzą wszystkie drużyny albo żadna.
+- Lista drużyn jest zwinięta: jeden wiersz na drużynę, sztab po kliknięciu.
+- Naprawione: właściciel Klubu i Teamu widzi nazwiska i e-maile pozostałych trenerów (wcześniej identyfikator i puste pole przy sztabie).
+
 ### Usuwanie składów w Klubie (2026-12-27)
 - Gdy drużyna Klubu ma więcej niż dwa składy, w Ustawienia → Skład i stroje można usunąć wybrany (z potwierdzeniem). Grafiki się nie zmieniają.
 - Po zakupie planu Team przycisk „Utwórz Team” prowadzi od razu do zakładania Teamu (nazwa i pytanie o swoją drużynę).
