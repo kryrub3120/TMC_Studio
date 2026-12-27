@@ -364,6 +364,11 @@ export function BoardPage(props: BoardPageProps) {
   useEffect(() => {
     if (coachingKind !== 'session') setAskPlanName(false);
   }, [coachingKind]);
+  // "Add to Board" belongs to the board: a list of saved work or the plan of a training puts it away.
+  const awayFromBoard = !!props.library || coachingKind === 'session';
+  useEffect(() => {
+    if (awayFromBoard) setPanel((open) => (open === 'add' ? null : open));
+  }, [awayFromBoard]);
   const selectPanel = (next: BoardPanel) => {
     // One wide panel at a time: opening a left one closes the account panel.
     if (next !== panel) onCloseSettingsModal();
@@ -565,7 +570,7 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {leftRail && !focusMode && <>
-          <BoardRail active={props.library ? libraryMark : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
+          <BoardRail showAdd={!awayFromBoard} active={props.library ? libraryMark : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`order-last flex min-h-0 shrink-0 flex-col border-l border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
@@ -578,19 +583,11 @@ export function BoardPage(props: BoardPageProps) {
                 <CloseButton className="my-1" aria-label={t('boardRail.close')} onClick={() => setPanel(null)} />
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
-                {panel === 'add' && <div className="flex flex-wrap gap-2 p-3 pb-0">
-                  {(['drawing', 'highlighter'] as const).map(tool => (
-                    <button type="button" key={tool} data-testid={`rail-${tool}`} onClick={() => draw(tool)}
-                      className="min-h-11 rounded-lg bg-surface2 px-3 text-xs font-medium hover:text-accent">
-                      {t(tool === 'drawing' ? 'shortcuts.freehand-draw' : 'shortcuts.highlighter')}
-                    </button>
-                  ))}
-                </div>}
                 {panel === 'pitch' && <RailPitch pitchSettings={state.pitchSettings}
                   onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
                   onRotatePitch={rotatePitch} onTogglePrintMode={state.togglePrintMode} isPrintMode={state.isPrintMode} />}
                 {panel === 'add' && (
-                  <BoardTools {...tools} onAddText={state.addTextAtCursor}
+                  <BoardTools {...tools} onAddText={state.addTextAtCursor} onDraw={draw}
                     onSelectArrowTool={type => draw(type === 'pass' ? 'arrow-pass' : type === 'run' ? 'arrow-run' : type === 'shoot' ? 'arrow-shoot' : 'arrow-dribble')}
                     onSelectZoneTool={shape => draw(shape === 'ellipse' ? 'zone-ellipse' : shape === 'polygon' ? 'zone-polygon' : 'zone')} />
                 )}

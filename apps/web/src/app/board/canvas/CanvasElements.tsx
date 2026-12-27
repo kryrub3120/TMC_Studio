@@ -10,6 +10,7 @@ import type { BoardElement, PlayerElement, Position, TextElement, PitchSettings,
 import { isPlayerElement, isBallElement, isArrowElement, isZoneElement, isTextElement, isDrawingElement, isEquipmentElement, standingDirection, colorOnPitch, ZONE_COLOR, placeLabels } from '@tmc/core';
 import { arrivingElements, changesLook, interpolateArrowEndpoints, interpolateLook, interpolateZone } from '../../../hooks/useAnimationInterpolation';
 import { useBoardStore } from '../../../store';
+import { useUIStore } from '../../../store/useUIStore';
 import { MovingGroup, WithProgress } from './PlaybackMotion';
 import { layerPlace, type Turn } from '../../../utils/boardView';
 import { Dimmed, RunTrails, TeamOutline } from './RunTrails';
@@ -242,6 +243,9 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
 
   const transformerRef = useRef<Konva.Transformer>(null);
   // The frame of a chosen text must follow when its letters or its font change its size.
+  // A black-and-white file is being made of the board.
+  const mono = useUIStore((s) => s.exportLook === 'bw');
+
   const measuredText = useCallback((id: string, box: { width: number; height: number }) => {
     transformerRef.current?.forceUpdate();
     onMeasureText?.(id, box);
@@ -410,6 +414,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
               playerOrientationSettings={playerOrientationSettings}
               zoom={Math.round(zoom * 100)}
               isPrintMode={isPrintMode}
+              mono={mono}
               isSelected={!isPlaying && selectedIds.includes(player.id)}
               isAlone={!isPlaying && selectedIds.length === 1 && selectedIds[0] === player.id && (!activeTool || activeTool === 'select')}
               isLocked={isElementLocked(player.id)}

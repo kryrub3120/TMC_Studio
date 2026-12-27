@@ -27,7 +27,7 @@ const equipment = [
   { type: "cone", color: "#f97316" },
   { type: "ladder", color: "#eab308" },
   { type: "hoop", color: "#ef4444" },
-  { type: "hurdle", color: "#4a4a4a" },
+  { type: "hurdle", color: "#dc2626" },
   { type: "pole", color: "#f97316" },
 ] as const;
 

@@ -19,6 +19,7 @@ export * from './facing.js';
 export * from './faceBall.js';
 export * from './turning.js';
 export * from './playerArms.js';
+export * from './playerLook.js';
 export * from './ballArt.js';
 
 // Serialization

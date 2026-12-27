@@ -28,6 +28,7 @@ import { useUIStore } from '../store/useUIStore';
 import { useEntitlements } from './useEntitlements';
 import {
   deleteProject as deleteProjectApi,
+  trashProject,
   getFolders,
   createFolder,
   updateFolder,
@@ -66,6 +67,9 @@ export interface ProjectsController {
   createAnimation: () => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
   deleteProjects: (ids: string[]) => Promise<void>;
+  restoreProjects: (ids: string[], sessionDay?: string) => Promise<void>;
+  restoreNeedsSpace: (id: string) => boolean;
+  deleteForever: (ids: string[]) => Promise<void>;
   duplicateProject: (id: string) => Promise<void>;
   renameProject: (newName: string) => void;
   renameProjectById: (projectId: string, newName: string) => Promise<void>;
@@ -456,33 +460,85 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     }));
   }, [cloudProjects]);
 
-  const deleteProject = useCallback(async (id: string) => {
-    await preserveSessionPreviews([id]);
-    const success = await deleteProjectApi(id);
-    if (success) {
-      if (id === useBoardStore.getState().cloudProjectId) deletedActiveId.current = id;
-      await fetchCloudProjects();
-      showToast(t('projectToast.deleted'));
-    } else {
-      showError(t('projectToast.deleteFailed'));
+  /** Undo and Restore. A session plan may come back on another day. */
+  const restoreProjects = useCallback(async (ids: string[], sessionDay?: string) => {
+    const trashed = useBoardStore.getState().cloudTrash;
+    let restored = 0;
+    for (const id of ids) {
+      const project = trashed.find((item) => item.id === id);
+      const plan = project?.document.sessionPlanDetails;
+      try {
+        await updateProjectApi(id, {
+          deleted_at: null,
+          ...(sessionDay && project && plan ? {
+            document: { ...project.document, sessionPlanDetails: { ...plan, date: sessionDay }, updatedAt: new Date().toISOString() },
+          } : {}),
+        });
+        if (deletedActiveId.current === id) deletedActiveId.current = null;
+        restored += 1;
+      } catch (error) {
+        logger.error('Restore from Trash failed:', error);
+      }
     }
-  }, [fetchCloudProjects, preserveSessionPreviews, showToast, showError, t]);
+    await fetchCloudProjects();
+    if (restored === ids.length) showToast(t('projectToast.restored'));
+    else showError(t('projectToast.restoreFailed'));
+  }, [fetchCloudProjects, showToast, showError, t]);
+
+  /** True when Restore would need a place on the Free plan. */
+  const restoreNeedsSpace = useCallback((id: string) => {
+    const project = useBoardStore.getState().cloudTrash.find((item) => item.id === id);
+    if (!project || authIsPro) return false;
+    const projectCount = countProjects(project.document.projectType ?? 'graphic');
+    if (can('createProject', { projectCount }) !== 'hard-block') return false;
+    onCloseDrawer();
+    onOpenLimitModal('free-project', projectCount, 3);
+    return true;
+  }, [authIsPro, can, countProjects, onCloseDrawer, onOpenLimitModal]);
+
+  const moveToTrash = useCallback(async (ids: string[]) => {
+    const activeId = useBoardStore.getState().cloudProjectId;
+    // The copy in Trash gets the latest changes, and nothing waits to be saved into it.
+    if (activeId && ids.includes(activeId)) {
+      clearAutoSaveTimer();
+      if (useBoardStore.getState().isDirty) await saveToCloud();
+    }
+    await preserveSessionPreviews(ids);
+    const results = await Promise.all(ids.map((id) => trashProject(id)));
+    const deleted = ids.filter((_, index) => results[index]);
+    if (activeId && deleted.includes(activeId)) deletedActiveId.current = activeId;
+    await fetchCloudProjects();
+    return deleted;
+  }, [clearAutoSaveTimer, saveToCloud, preserveSessionPreviews, fetchCloudProjects]);
+
+  const undo = useCallback((ids: string[]) => ({
+    label: t('projectToast.undo'), run: () => void restoreProjects(ids),
+  }), [restoreProjects, t]);
+
+  const deleteProject = useCallback(async (id: string) => {
+    const deleted = await moveToTrash([id]);
+    if (deleted.length) showToast(t('projectToast.deleted'), 8000, 'done', undo(deleted));
+    else showError(t('projectToast.deleteFailed'));
+  }, [moveToTrash, undo, showToast, showError, t]);
 
   const deleteProjects = useCallback(async (ids: string[]) => {
     const uniqueIds = [...new Set(ids)];
     if (uniqueIds.length === 0) return;
-    await preserveSessionPreviews(uniqueIds);
-    const results = await Promise.all(uniqueIds.map((id) => deleteProjectApi(id)));
-    const activeId = useBoardStore.getState().cloudProjectId;
-    if (activeId && results[uniqueIds.indexOf(activeId)]) deletedActiveId.current = activeId;
-    await fetchCloudProjects();
-    const deletedCount = results.filter(Boolean).length;
+    const deleted = await moveToTrash(uniqueIds);
     showToast(
-      deletedCount === uniqueIds.length
-        ? t('projectToast.deletedMany', { count: deletedCount })
-        : t('projectToast.deletedManyPartial', { count: deletedCount, total: uniqueIds.length }),
+      deleted.length === uniqueIds.length
+        ? t('projectToast.deletedMany', { count: deleted.length })
+        : t('projectToast.deletedManyPartial', { count: deleted.length, total: uniqueIds.length }),
+      8000, 'done', deleted.length ? undo(deleted) : undefined,
     );
-  }, [fetchCloudProjects, preserveSessionPreviews, showToast, t]);
+  }, [moveToTrash, undo, showToast, t]);
+
+  /** From Trash, with no way back. */
+  const deleteForever = useCallback(async (ids: string[]) => {
+    const results = await Promise.all(ids.map((id) => deleteProjectApi(id)));
+    await fetchCloudProjects();
+    if (results.some((ok) => !ok)) showError(t('projectToast.deleteFailed'));
+  }, [fetchCloudProjects, showError, t]);
   
   /**
    * Duplicate a project
@@ -749,6 +805,9 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     createAnimation,
     deleteProject,
     deleteProjects,
+    restoreProjects,
+    restoreNeedsSpace,
+    deleteForever,
     duplicateProject,
     renameProject,
     renameProjectById,

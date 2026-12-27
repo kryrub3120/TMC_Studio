@@ -131,14 +131,20 @@ function nowIso(): string {
 // PROJECTS
 // =====================================================
 
+export function getTrashedProjects(): Project[] {
+  return readList<Project>('projects')
+    .filter((p) => p.deleted_at && Date.now() - new Date(p.deleted_at).getTime() < 7 * 86_400_000)
+    .sort((a, b) => b.deleted_at!.localeCompare(a.deleted_at!));
+}
+
 export function getProjects(): Project[] {
-  return readList<Project>('projects').slice().sort(
+  return readList<Project>('projects').filter((p) => !p.deleted_at).sort(
     (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
   );
 }
 
 export function getProject(id: string): Project | null {
-  return readList<Project>('projects').find((p) => p.id === id) ?? null;
+  return readList<Project>('projects').find((p) => p.id === id && !p.deleted_at) ?? null;
 }
 
 export function createProject(project: ProjectInsert): Project {
@@ -172,6 +178,10 @@ export function updateProject(id: string, updates: ProjectUpdate): Project | nul
   const list = readList<Project>('projects');
   const idx = list.findIndex((p) => p.id === id);
   if (idx === -1) return null;
+  // The same rule as the database trigger.
+  if (list[idx].deleted_at && updates.deleted_at === undefined && (updates.document || updates.name)) {
+    throw Object.assign(new Error('project_trashed'), { code: 'P0001' });
+  }
 
   const updated: Project = {
     ...list[idx],

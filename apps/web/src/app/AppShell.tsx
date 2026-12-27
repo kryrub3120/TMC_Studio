@@ -221,6 +221,7 @@ export function AppShell() {
   // Board store - minimal global state
   const cloudProjects = useBoardStore((s) => s.cloudProjects);
   const cloudProjectId = useBoardStore((s) => s.cloudProjectId);
+  const hasElements = useBoardStore((s) => s.elements.length > 0);
   const document = useBoardStore((s) => s.document);
   const addSquadPlayer = useBoardStore((s) => s.addSquadPlayer);
   const removeSquadPlayer = useBoardStore((s) => s.removeSquadPlayer);
@@ -478,7 +479,23 @@ export function AppShell() {
     const id = previewed.current;
     if (id && bottomStrip === null && useBoardStore.getState().cloudProjectId === id) finishOpen(id);
   }, [bottomStrip, finishOpen]);
+  // "+ This graphic" on a training of the list: the graphic is saved, the training
+  // is opened with its bar, and the bar adds the graphic as it adds any exercise.
+  const addGraphicToPlan = useCallback(async (planId: string) => {
+    await stripLoading.current;
+    if (!useBoardStore.getState().cloudProjectId || useBoardStore.getState().isDirty) await useBoardStore.getState().saveToCloud();
+    const { cloudProjectId: id, document: board } = useBoardStore.getState();
+    const source: ProjectItem = {
+      // Refused or offline: it goes in as a copy of what is on the pitch.
+      id: id ?? `unsaved-${crypto.randomUUID()}`, name: shownName(board.name, board),
+      projectType: board.projectType, document: structuredClone(board), exerciseDetails: board.exerciseDetails,
+      isCloud: !!id, updatedAt: new Date().toISOString(),
+    };
+    await handleStripOpen(planId);
+    if (useBoardStore.getState().cloudProjectId === planId) useUIStore.setState({ planAsk: 'graphic', planSource: source });
+  }, [handleStripOpen]);
   /** A new session plan first asks for its day; this keeps what to make after the answer. */
+  const [restorePlan, setRestorePlan] = useState<((day: string) => void) | null>(null);
   const [planDayFor, setPlanDayFor] = useState<((day: string) => void) | null>(null);
   const handleCreateProject = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string) => {
     const create = async (day?: string) => {
@@ -604,6 +621,18 @@ export function AppShell() {
   }, [pendingContentSeed, createProject]);
 
   const handleDeleteProject = projectsController.deleteProject;
+  const handleDeleteForever = (ids: string[]) => void projectsController.deleteForever(ids);
+  const handleRestoreProject = (id: string) => {
+    if (projectsController.restoreNeedsSpace(id)) return;
+    const project = cloudTrash.find((item) => item.id === id);
+    const day = project?.document.projectType === 'session' ? project.document.sessionPlanDetails?.date : undefined;
+    // One session a day: a taken day asks for another one.
+    if (day && cloudProjects.some((item) => item.document.projectType === 'session' && item.document.sessionPlanDetails?.date === day)) {
+      setRestorePlan(() => (next: string) => void projectsController.restoreProjects([id], next));
+      return;
+    }
+    void projectsController.restoreProjects([id]);
+  };
   const handleDuplicateProject = projectsController.duplicateProject;
   const handleRenameProject = projectsController.renameProject;
   const handleCreateFolder = projectsController.createFolder;
@@ -655,6 +684,13 @@ export function AppShell() {
   }, []);
 
   // Convert cloud projects to ProjectItem format
+  const cloudTrash = useBoardStore((s) => s.cloudTrash);
+  const trashItems: ProjectItem[] = cloudTrash.map((p) => ({
+    id: p.id, name: shownName(p.name, p.document), updatedAt: p.updated_at, document: p.document,
+    thumbnailUrl: p.thumbnail_url ?? undefined, projectType: p.document.projectType ?? 'graphic',
+    isCloud: true,
+    sessionPlanDetails: p.document.sessionPlanDetails, deletedAt: p.deleted_at ?? undefined,
+  }));
   const projectItems: ProjectItem[] = cloudProjects.map((p) => {
     const projectDocument = cloudProjectId === p.id ? document : p.document;
     return ({
@@ -892,6 +928,7 @@ export function AppShell() {
             renderDays={() => <PlanDays onPick={openPlanOfDay}
               planned={new Set(projectItems.filter((item) => item.projectType === 'session').map((item) => item.sessionPlanDetails?.date ?? ''))} />}
             onDescribeBoard={() => useUIStore.getState().setBottomStrip('exercise')}
+            onAddToPlan={document.projectType !== 'session' && hasElements ? (id) => void addGraphicToPlan(id) : undefined}
             projects={projectItems.map((item) => item.id === cloudProjectId ? { ...item, name: shownName(document.name, document) } : item)}
             folders={folderItems}
             currentProjectId={cloudProjectId}
@@ -905,6 +942,9 @@ export function AppShell() {
             onCreateProject={(type, sourceGraphicProjectId) => void handleStripCreate(type, sourceGraphicProjectId)}
             onRenameProject={(id, name) => void handleRenameProjectById(id, name)}
             onDeleteProject={(id) => void handleDeleteProject(id)}
+            trash={trashItems}
+            onRestoreProject={handleRestoreProject}
+            onDeleteForever={handleDeleteForever}
             onDuplicateProject={(id) => void handleDuplicateProject(id)}
             onToggleFavorite={(id) => void handleToggleFavorite(id)}
             onMoveToFolder={(id, folderId) => void handleMoveToFolder(id, folderId)}
@@ -988,6 +1028,10 @@ export function AppShell() {
       <LeavePrompt />
       {planDayFor && (
         <NewPlanDay onClose={() => setPlanDayFor(null)} onPick={(day) => { setPlanDayFor(null); planDayFor(day); }} />
+      )}
+      {restorePlan && (
+        <NewPlanDay confirmLabel={t('projects.trash.restore')} onClose={() => setRestorePlan(null)}
+          onPick={(day) => { setRestorePlan(null); restorePlan(day); }} />
       )}
       <ModalOrchestrator
         // Auth Modal
@@ -1083,6 +1127,9 @@ export function AppShell() {
         onCreateProject={handleCreateProject}
         onDeleteProject={handleDeleteProject}
         onDeleteProjects={projectsController.deleteProjects}
+        trashItems={trashItems}
+        onRestoreProject={handleRestoreProject}
+        onDeleteForever={handleDeleteForever}
         onDuplicateProject={handleDuplicateProject}
         onToggleFavorite={handleToggleFavorite}
         onTogglePinProject={handleTogglePinProject}

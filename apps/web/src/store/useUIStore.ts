@@ -7,7 +7,7 @@ import { logger } from '../lib/logger';
 import { trackSaveStatus } from '../lib/saveMonitoring';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { translate as t } from '@tmc/ui';
+import { translate as t, type ProjectItem } from '@tmc/ui';
 import type { ArrowType, ArrowDefaults, ZoneDefaults, BallDefaults, TextDefaults, EquipmentDefaults, EquipmentType, CoachingProfile, Team } from '@tmc/core';
 import { DEFAULT_ARROW_DEFAULTS, DEFAULT_ZONE_DEFAULTS, DEFAULT_BALL_DEFAULTS, DEFAULT_TEXT_DEFAULTS, DEFAULT_EQUIPMENT_DEFAULTS, DEFAULT_COACHING_PROFILE } from '@tmc/core';
 import { updatePreferences, isSupabaseEnabled } from '../lib/supabase';
@@ -44,6 +44,8 @@ export interface ToastMessage {
   message: string;
   /** `done` is confirmed with a tick; an `error` stays until it is closed. */
   kind: ToastKind;
+  /** One thing to do about it, such as Undo. */
+  action?: { label: string; run: () => void };
 }
 
 export type ShortcutOverrides = Record<string, string>;
@@ -195,7 +197,9 @@ interface UIState {
   planFull: boolean;
   setPlanFull: (full: boolean) => void;
   /** What the command palette or the phone menu asked of the plan bar; 'board' adds the open board. */
-  planAsk: 'date' | 'add' | 'more' | 'board' | 'return' | null;
+  planAsk: 'date' | 'add' | 'more' | 'board' | 'return' | 'graphic' | null;
+  /** The graphic to put into the plan that is being opened (planAsk 'graphic'). */
+  planSource: ProjectItem | null;
   /** A board drawn for the plan: the phone shows the way back to it. */
   planReturn: boolean;
   squadStripTeam: Team;
@@ -256,7 +260,7 @@ interface UIState {
   setLayerVisibility: (layer: LayerType, visible: boolean) => void;
   
   // Actions - Toast
-  showToast: (message: string, duration?: number, kind?: Exclude<ToastKind, 'error'>) => void;
+  showToast: (message: string, duration?: number, kind?: Exclude<ToastKind, 'error'>, action?: ToastMessage['action']) => void;
   showError: (message: string) => void;
   clearToast: () => void;
   
@@ -474,6 +478,7 @@ export const useUIStore = create<UIState>()(
       planFull: keptPlanFull(),
       setPlanFull: (planFull) => set({ planFull: keepPlanFull(planFull) }),
       planAsk: null,
+      planSource: null,
       planReturn: false,
       squadStripTeam: 'home',
       coachingProfile: DEFAULT_COACHING_PROFILE,
@@ -699,10 +704,10 @@ export const useUIStore = create<UIState>()(
       },
 
       // Toast actions
-      showToast: (message, duration = 4000, kind = 'done') => {
+      showToast: (message, duration = 4000, kind = 'done', action) => {
         // A hint about the view must not wipe an error nobody has closed yet.
         if (kind === 'info' && get().activeToast?.kind === 'error') return;
-        const toast: ToastMessage = { id: generateToastId(), message, kind };
+        const toast: ToastMessage = { id: generateToastId(), message, kind, action };
         set({ activeToast: toast });
         setTimeout(() => {
           if (get().activeToast?.id === toast.id) set({ activeToast: null });

@@ -6,8 +6,8 @@
 import { memo, useEffect, useRef } from 'react';
 import { Group, Rect, Text } from 'react-konva';
 import type Konva from 'konva';
-import { BOARD_FONT_STACK, labelOffset, type LabelBody, type LabelSide, type PlayerElement, type TeamSettings } from '@tmc/core';
-import { playerColors, triangleBottom } from './PlayerNode.js';
+import { BOARD_FONT_STACK, labelOffset, playerReach, type LabelBody, type LabelSide, type PlayerElement, type TeamSettings } from '@tmc/core';
+import { playerColors } from './PlayerNode.js';
 import { useBoardFont } from './boardFont.js';
 
 const PLAYER_RADIUS = 18;
@@ -44,7 +44,7 @@ export function playerLabelBody(player: PlayerElement, facing: number = player.o
     id: player.id,
     ...player.position,
     rx: radius,
-    ry: player.shape === 'triangle' ? triangleBottom(radius + 2, facing) : radius,
+    ry: player.shape === 'triangle' ? playerReach(player.shape, radius, facing) : radius,
     label,
   };
 }

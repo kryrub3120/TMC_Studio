@@ -35,17 +35,17 @@ export function boardPreviewImage(board: BoardDocument): string | undefined {
  * height are needed by a canvas to draw the whole viewBox; `ratio` is its
  * width over height, kept between a tall and a very wide picture.
  */
-export function boardPdfImage(board: BoardDocument, economy = false): { src: string; ratio: number } | undefined {
+export function boardPdfImage(board: BoardDocument, economy = false, mono = false): { src: string; ratio: number } | undefined {
   const stepIndex = previewStep(board);
   if (stepIndex < 0) return;
-  const svg = renderBoardSvg(board, { stepIndex, teamColors: 'document', economy, fitToElements: fitPreviewToElements(board) });
+  const svg = renderBoardSvg(board, { stepIndex, teamColors: 'document', economy, mono, fitToElements: fitPreviewToElements(board) });
   const [, x, y, width, height] = /viewBox="(\S+) (\S+) (\S+) (\S+)"/.exec(svg)!.map(Number);
   const ratio = Math.min(1.75, Math.max(1.2, width / height));
   // Widen the window on the board to the shape of the picture and let the grass cover it.
   const wide = Math.max(width, height * ratio);
   const high = wide / ratio;
   const box = [x - (wide - width) / 2, y - (high - height) / 2, wide, high];
-  const grass = economy ? '#ffffff' : '#2d8a3e';
+  const grass = economy || mono ? '#ffffff' : '#2d8a3e';
   const framed = svg.replace(/viewBox="[^"]*"([^>]*)>/, (_, attributes: string) =>
     `viewBox="${box.join(' ')}"${attributes}><rect x="${box[0]}" y="${box[1]}" width="${wide}" height="${high}" fill="${grass}"/>`);
   return {

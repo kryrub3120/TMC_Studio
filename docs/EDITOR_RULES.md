@@ -154,6 +154,15 @@ Lista obowiązkowa:
 
 CI uruchamia te testy tylko w Chromium. Safari, Pencil i trackpad wymagają ręcznego sprawdzenia na urządzeniu.
 
+## Kosz, „Dodaj na tablicę” i wyczyszczenie kroku (27.12, zatwierdzone z makiety)
+
+- „Dodaj na tablicę” stoi na dole lewego paska. Przy Bibliotece, Grafikach, Ćwiczeniach i Sesjach znika razem z panelem; przy pasku ćwiczenia zostaje, bo trener wtedy rysuje. Focus i telefon bez zmian.
+- „Wyczyść krok” (menu kroków, telefon w rzędzie kroków, Shift+C) pyta, czyści tylko ten krok i da się cofnąć.
+- Usunięcie projektu pyta, przenosi do kosza na 7 dni i pokazuje „Cofnij”. Kosz: obok „+ Nowe” na liście, na telefonie na końcu pełnej listy. „Usuń na zawsze” i „Opróżnij kosz” pytają.
+- Do projektu w koszu nic się nie zapisuje. Praca nad otwartą, usuniętą tablicą zapisuje się jako nowy projekt.
+- Przywrócona sesja na zajęty dzień pyta o inny. Na darmowym koncie przy komplecie przywrócenie pokazuje okno limitu.
+- Mysz i dotyk tak samo (przyciski co najmniej 44 px); kosz nie ma skrótu klawiszowego.
+
 ## Koło (menu radialne)
 
 - Maks. 7 pozycji dookoła, na dole jeden przycisk: kosz przy elemencie, × przy pustym polu, strzałka w podmenu.

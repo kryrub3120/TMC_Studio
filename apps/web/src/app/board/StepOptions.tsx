@@ -7,6 +7,7 @@ import { useBoardStore } from '../../store';
 import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useUIStore } from '../../store/useUIStore';
 import { hasCoarsePointer } from './tutorialVisibility';
+import { confirmClearStep } from './clearStep';
 
 export function StepOptions({ dismissTools }: { dismissTools: () => void }) {
   const { t } = useTranslation();
@@ -19,6 +20,7 @@ export function StepOptions({ dismissTools }: { dismissTools: () => void }) {
   // On a tablet what "Directing" of Focus did lives here too.
   const follow = useBoardStore((s) => !!s.document.playerOrientationSettings?.followBall);
   const speed = usePlaybackStore((s) => s.speed);
+  const empty = useBoardStore((s) => s.elements.length === 0);
 
   // The bar clips what sticks out of it, so the panel lives outside.
   useLayoutEffect(() => {
@@ -87,6 +89,10 @@ export function StepOptions({ dismissTools }: { dismissTools: () => void }) {
           <button type="button" className={`${row} tabular-nums`} data-testid="playback-speed"
             onClick={() => usePlaybackStore.getState().nextSpeed()}>
             {t('bottomSteps.speed', { speed })}
+          </button>
+          <button type="button" className={`${row} disabled:opacity-40`} data-testid="step-clear" disabled={empty}
+            onClick={() => { setOpen(false); confirmClearStep(t); }}>
+            {t('motionBar.clearStep')}
           </button>
           {hasCoarsePointer() && (
             <button type="button" className={row} data-testid="motion-follow" aria-pressed={follow}

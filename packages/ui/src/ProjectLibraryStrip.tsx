@@ -11,6 +11,7 @@ import { CloseButton } from "./CloseButton.js";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ProjectType } from "@tmc/core";
 import { ConfirmModal } from "./ConfirmModal";
+import { TrashView } from "./TrashView";
 import { ProjectPreview, type FolderItem, type ProjectItem } from "./ProjectsDrawer";
 import { ProjectBadge, useProjectMeta } from "./ProjectBadge";
 import { useTranslation } from "./i18n.js";
@@ -26,6 +27,8 @@ export interface ProjectLibraryStripProps {
   renderDays?: () => ReactNode;
   /** Opens the exercise fields of the graphic on the pitch. */
   onDescribeBoard?: () => void;
+  /** Puts the graphic or drill on the pitch into this training; absent when there is none. */
+  onAddToPlan?: (planId: string) => void;
   projects: ProjectItem[];
   folders?: FolderItem[];
   currentProjectId: string | null;
@@ -42,6 +45,10 @@ export interface ProjectLibraryStripProps {
   onCreateProject: (type?: ProjectType, sourceGraphicProjectId?: string) => void;
   onRenameProject: (id: string, name: string) => void;
   onDeleteProject: (id: string) => void;
+  /** Projects in Trash; without it there is no Trash button. */
+  trash?: ProjectItem[];
+  onRestoreProject?: (id: string) => void;
+  onDeleteForever?: (ids: string[]) => void;
   onDuplicateProject: (id: string) => void;
   onToggleFavorite: (id: string) => void;
   onMoveToFolder: (id: string, folderId: string | null) => void;
@@ -102,6 +109,7 @@ export function ProjectLibraryStrip({
   renderCalendar,
   renderDays,
   onDescribeBoard,
+  onAddToPlan,
   projects,
   folders = [],
   currentProjectId,
@@ -115,6 +123,9 @@ export function ProjectLibraryStrip({
   onCreateProject,
   onRenameProject,
   onDeleteProject,
+  trash,
+  onRestoreProject,
+  onDeleteForever,
   onDuplicateProject,
   onToggleFavorite,
   onMoveToFolder,
@@ -136,6 +147,7 @@ export function ProjectLibraryStrip({
   const type = section ?? ownType;
   const setType = (next: "all" | ProjectType) => { setOwnType(next); onSectionChange?.(next); };
   const [calendar, setCalendar] = useState(false);
+  const [inTrash, setInTrash] = useState(false);
   const [folderId, setFolderId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
@@ -156,6 +168,7 @@ export function ProjectLibraryStrip({
     setQuery("");
     setCreating(false);
     setCalendar(false);
+    setInTrash(false);
   }, [type]);
 
   const search = query.trim().toLowerCase();
@@ -272,6 +285,14 @@ export function ProjectLibraryStrip({
   };
   const items = wheelItems();
 
+  if (inTrash && trash && onRestoreProject && onDeleteForever) return (
+    <section data-testid="library-strip" aria-label={t("projects.trash.title")}
+      className="relative min-w-0 shrink-0 border-t border-border bg-surface p-2.5">
+      <TrashView layout="row" items={trash} projects={projects} onRestore={onRestoreProject}
+        onDeleteForever={onDeleteForever} onBack={() => setInTrash(false)} />
+    </section>
+  );
+
   return (
     <section data-tour="projects-panel" data-testid="library-strip" aria-label={t("projects.title")}
       className="relative flex min-w-0 shrink-0 flex-col gap-2.5 border-t border-border bg-surface p-2.5 text-text">
@@ -345,6 +366,14 @@ export function ProjectLibraryStrip({
               + {t(`projects.strip.newOf.${type}`)}
             </button>
           )}
+          {trash && isAuthenticated && !(creating && type === "all") && (
+            <button type="button" data-testid="library-trash-open" onClick={() => setInTrash(true)}
+              className="flex w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-border bg-surface2/40 px-1 text-sm font-bold text-muted hover:text-text">
+              <Icon d={ICONS.del} />
+              {t("projects.trash.title")}
+              {trash.length > 0 && <span className="rounded-full bg-surface2 px-2 text-xs text-text">{trash.length}</span>}
+            </button>
+          )}
           {type === "exercise" && onDescribeBoard && (current?.projectType ?? "graphic") === "graphic" && (
             <button type="button" data-testid="library-describe" className={`${tile} !border-border !bg-surface2 !text-text`} onClick={onDescribeBoard}>
               {t("projects.strip.describeBoard")}
@@ -399,6 +428,12 @@ export function ProjectLibraryStrip({
                     </span>
                   </span>
                 </button>
+                {onAddToPlan && project.projectType === "session" && (
+                  <button type="button" data-testid="library-add-graphic" onClick={() => onAddToPlan(project.id)}
+                    className="min-h-11 w-full border-t border-border px-2 text-xs font-bold text-accent hover:bg-accent/10">
+                    {t("projects.strip.addGraphic")}
+                  </button>
+                )}
                 <button type="button" aria-label={t("projects.projectActions", { name: project.name })} aria-haspopup="menu"
                   onClick={(event) => {
                     const box = event.currentTarget.getBoundingClientRect();

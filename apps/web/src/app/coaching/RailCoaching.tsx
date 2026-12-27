@@ -7,13 +7,15 @@ import {
   newSessionDate, planFileName, takeDateFromName, DEFAULT_EXERCISE_DETAILS, DEFAULT_SESSION_PLAN_DETAILS,
   type ExerciseDetails, type SessionExerciseItem, type SessionPlanDetails,
 } from '@tmc/core';
-import { CloseButton, useTranslation, type ProjectItem, useLayer } from '@tmc/ui';
+import { CloseButton, useTranslation, type ProjectItem, useLayer, isDialogOpen } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { UndoRedo } from '../board/UndoRedo';
 import { useUIStore } from '../../store/useUIStore';
 import { withCurrentStepElements } from '../../store/slices/documentSlice';
 import { mergePlans } from '../../store/sharedPlan';
-import { downloadExercisePdf, downloadSessionPdf } from '../../utils/sessionPdf';
+import { downloadExercisePdf } from '../../utils/sessionPdf';
+import { keepStaffTasks } from './staffTasks';
+import { SessionPdfDialog, type SessionPrintRequest } from './SessionPdfDialog';
 import { toDateValue, useSharedPlan } from './useSharedPlan';
 import { Field, pdfFilename, TextArea } from './CoachingWorkspace';
 import { PlanCalendar } from './PlanCalendar';
@@ -148,7 +150,7 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
   }, [moved]);
   useLayer(pop !== null, () => setPop(null));
   const [selected, setSelected] = useState('');
-  const [removed, setRemoved] = useState<{ item: SessionExerciseItem; index: number }>();
+  const [removed, setRemoved] = useState<{ item: SessionExerciseItem; index: number; tasks: string[] }>();
   const [opened, setOpened] = useState<string[]>([]);
   const current = items.findIndex(item => item.id === selected);
   const asked = useUIStore(s => s.planAsk);
@@ -166,7 +168,7 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
   // Shift+W "name and date", Shift+E "add exercise", Shift+I "more". The code, so that the layout does not matter.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (!event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (!event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || isDialogOpen()) return;
       const keys: Record<string, 'date' | 'add' | 'more'> = kind === 'session' ? { KeyW: 'date', KeyE: 'add', KeyI: 'more' } : { KeyI: 'more' };
       const next = keys[event.code];
       if (!next && !(kind === 'session' && event.code === 'KeyF')) return;
@@ -192,21 +194,15 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
   useLayer(full, () => phone ? onClose() : setFull(false), { escape: true });
   // Nothing stays selected under the plan, so Escape goes straight back to the board.
   useEffect(() => { if (full) useBoardStore.getState().clearSelection(); }, [full]);
-  const exportPdf = async (print = false) => {
+  const [printing, setPrinting] = useState<SessionPrintRequest>();
+  const exportPdf = async () => {
     if (busy) return;
     setPdfError(false);
     if (kind === 'session') {
-      setBusy(true);
-      try {
-        await downloadSessionPdf(
-          { name: planName, details: { ...plan, date }, profile: useUIStore.getState().coachingProfile,
-            projects, language, t },
-          { filename: planFileName(pdfFilename(planName, kind), date), forPrint: useUIStore.getState().isPrintMode, print });
-      } catch {
-        setPdfError(true);
-      } finally {
-        setBusy(false);
-      }
+      // Printing a plan goes through its window: layout, what to show, save or print.
+      setPop(null);
+      setPrinting({ name: planName, details: { ...plan, date }, projects,
+        filename: planFileName(pdfFilename(planName, kind), date) });
       return;
     }
     setBusy(true);
@@ -222,14 +218,33 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
       setBusy(false);
     }
   };
-  const save = (patch: Partial<SessionPlanDetails>) => {
+  const save = (change: Partial<SessionPlanDetails>) => {
+    // The tasks of the staff belong to an exercise, not to its number.
+    const patch = change.exercises && !change.staffAssignments
+      ? { ...change, staffAssignments: keepStaffTasks(plan.staffAssignments ?? [], items, change.exercises) }
+      : change;
     if (shared.shared) return shared.change(patch);
     update({ sessionPlanDetails: { ...plan, date, ...patch } });
     return true;
   };
+  const saving = useRef(false);
+  const addRef = useRef<(source: ProjectItem) => void>(() => {});
   const add = (source: ProjectItem) => {
+    // A board that is not in the cloud yet has no id the plan could follow: it
+    // is saved first, so that what is written about it later reaches the PDF.
+    if (source.id === 'local-current-project' && useAuthStore.getState().isAuthenticated && navigator.onLine) {
+      if (saving.current) return;
+      saving.current = true;
+      void useBoardStore.getState().saveToCloud().finally(() => {
+        saving.current = false;
+        const id = useBoardStore.getState().cloudProjectId;
+        // Offline or refused: it goes in as a copy of what is on the pitch.
+        addRef.current({ ...source, id: id ?? `unsaved-${crypto.randomUUID()}` });
+      });
+      return;
+    }
     const sourceDetails = source.exerciseDetails;
-    const board = source.id === project.id ? currentBoard() : source.document;
+    const board = source.id === project.id || source.id.startsWith('unsaved-') ? currentBoard() : source.document;
     // A snapshot must never include its parent plan or any nested exercise previews.
     const previewDocument = board ? structuredClone({ ...board, sessionPlanDetails: undefined }) : undefined;
     const added = save({ exercises: [...items, {
@@ -240,6 +255,7 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
     }] });
     if (added && kind === 'exercise') onPlan();
   };
+  addRef.current = add;
   const editItem = (index: number, patch: Partial<SessionPlanDetails['exercises'][number]>) =>
     save({ exercises: items.map((item, i) => i === index ? { ...item, ...patch } : item) });
   const move = (index: number, by: number) => {
@@ -248,7 +264,7 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
     save({ exercises: next });
   };
   const remove = (index: number) => {
-    setRemoved({ item: items[index], index });
+    setRemoved({ item: items[index], index, tasks: (plan.staffAssignments ?? []).map(row => row.exerciseResponsibilities[index] ?? '') });
     setPop(null);
     save({ exercises: items.filter((_, i) => i !== index) });
   };
@@ -267,8 +283,15 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
       if (!items.some(item => item.projectId === project.id)) add(project);
       return;
     }
-    if (asked !== 'board') return setPop(asked);
-    add(project);
+    if (asked === 'graphic') {
+      const source = useUIStore.getState().planSource;
+      useUIStore.setState({ planSource: null });
+      if (!source) return;
+      add(source);
+    } else {
+      if (asked !== 'board') return setPop(asked);
+      add(project);
+    }
     // The first exercise of a day: say which day it is.
     if (!items.length) setPop('date');
   });
@@ -289,7 +312,12 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
     if (!removed) return;
     const next = [...items];
     next.splice(removed.index, 0, removed.item);
-    save({ exercises: next });
+    const staffAssignments = keepStaffTasks(plan.staffAssignments ?? [], items, next).map((row, at) => {
+      const exerciseResponsibilities = [...row.exerciseResponsibilities];
+      exerciseResponsibilities[removed.index] = removed.tasks[at] ?? '';
+      return { ...row, exerciseResponsibilities };
+    });
+    save({ exercises: next, staffAssignments });
     setRemoved(undefined);
   };
 
@@ -436,9 +464,11 @@ export function RailCoaching({ project, projects, update, rename, createPlan, sa
           span(0, total), plan.venue].filter(Boolean).join(' · ')}
         times={items.map((_, index) => plan.startTime ? clock(items.slice(0, index).reduce((sum, item) => sum + item.durationMinutes, 0)) : '')}
         squad={squad} presets={positionGroups} save={patch => void save(patch)} actions={actions}
-        note={(index, notes) => editItem(index, { notes })} onPrint={() => void exportPdf(true)} onBack={() => phone ? onClose() : setFull(false)}
+        note={(index, notes) => editItem(index, { notes })} onPrint={() => void exportPdf()} onBack={() => phone ? onClose() : setFull(false)}
         // One way back at a time: a panel or a sheet on a phone brings its own.
         hideBack={phone && pop !== null} onHead={phone ? () => toggle('date') : undefined} />}
+
+      {printing && <SessionPdfDialog request={printing} onClose={() => setPrinting(undefined)} />}
 
       {removed && kind === 'session' && <div role="status" className="absolute bottom-full left-1/2 z-40 mb-2 flex -translate-x-1/2 items-center gap-3 rounded-2xl bg-text py-1.5 pl-4 pr-1.5 text-sm font-semibold text-bg">
         <span className="whitespace-nowrap">{t('boardRail.removed', { name: removed.item.name })}</span>

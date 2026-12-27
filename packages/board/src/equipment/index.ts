@@ -10,6 +10,7 @@ import { ConeShape } from './cone';
 import { MannequinShape } from './mannequin';
 import { HoopShape } from './hoop';
 import { PoleShape } from './pole';
+import { RebounderShape } from './rebounder';
 
 /**
  * Equipment renderer map
@@ -23,6 +24,7 @@ export const EQUIPMENT_RENDERERS = {
   mannequin: MannequinShape,
   hoop: HoopShape,
   pole: PoleShape,
+  rebounder: RebounderShape,
 } as const;
 
 export type EquipmentType = keyof typeof EQUIPMENT_RENDERERS;

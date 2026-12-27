@@ -182,7 +182,7 @@ export interface TextElement extends BoardElementBase {
 export type DrawingType = 'freehand' | 'highlighter';
 
 /** Equipment types for training */
-export type EquipmentType = 'goal' | 'mannequin' | 'cone' | 'ladder' | 'hoop' | 'hurdle' | 'pole';
+export type EquipmentType = 'goal' | 'mannequin' | 'cone' | 'ladder' | 'hoop' | 'hurdle' | 'pole' | 'rebounder';
 
 /** Equipment variants */
 export type EquipmentVariant = 'standard' | 'mini' | 'tall' | 'flat' | 'wall_3';

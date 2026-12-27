@@ -6,7 +6,9 @@ import { nextFreeDay } from '@tmc/core';
 import { useBoardStore } from '../../store';
 import { PlanCalendar } from './PlanCalendar';
 
-export function NewPlanDay({ onPick, onClose }: { onPick: (day: string) => void; onClose: () => void }) {
+export function NewPlanDay({ onPick, onClose, confirmLabel }: {
+  onPick: (day: string) => void; onClose: () => void; confirmLabel?: string;
+}) {
   const { t } = useTranslation();
   const [planned] = useState(() => new Set(useBoardStore.getState().cloudProjects
     .filter((project) => project.document.projectType === 'session')
@@ -25,7 +27,7 @@ export function NewPlanDay({ onPick, onClose }: { onPick: (day: string) => void;
         <PlanCalendar value={day} today={new Date()} planned={planned} onPick={setDay} />
         <button type="button" autoFocus data-testid="new-plan-create" onClick={() => onPick(day)}
           className="mt-2 h-12 w-full rounded-full bg-accent text-sm font-bold text-bg">
-          {t('projects.planCreate')}
+          {confirmLabel ?? t('projects.planCreate')}
         </button>
       </div>
     </div>

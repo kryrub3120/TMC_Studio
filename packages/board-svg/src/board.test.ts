@@ -52,7 +52,9 @@ describe('DOM-free board rendering', () => {
     };
     const fills = (svg: string) => Array.from(svg.matchAll(/<g fill="([^"]+)" stroke=/g), match => match[1]);
     expect(fills(renderBoardSvg(board))).toEqual(['#ff6b2c', '#0b1220']);
-    expect(fills(renderBoardSvg(board, { teamColors: 'document' }))).toEqual(['#ff0000', '#0000ff']);
+    // A picture of the coach's own board is lit like the editor: the colour sits in the middle of the light.
+    const shirts = (svg: string) => Array.from(svg.matchAll(/<stop offset="\.5" stop-color="([^"]+)"/g), match => match[1]);
+    expect(shirts(renderBoardSvg(board, { teamColors: 'document' }))).toEqual(['#ff0000', '#0000ff']);
   });
 
   it('matches player overrides, legacy goalkeepers and missing team settings in Studio', () => {
@@ -63,10 +65,10 @@ describe('DOM-free board rendering', () => {
     ]);
     delete board.teamSettings;
     const svg = renderBoardSvg(board, { teamColors: 'document' });
-    expect(svg).toContain('<g fill="#123456"');
-    expect(svg).toContain(`<g fill="${DEFAULT_TEAM_SETTINGS.away.goalkeeperColor}"`);
-    expect(svg).toContain(`<g fill="${DEFAULT_TEAM_SETTINGS.home.primaryColor}"`);
-    expect(svg).toContain(`<g fill="${DEFAULT_TEAM_SETTINGS.away.primaryColor}"`);
+    expect(svg).toContain('<stop offset=".5" stop-color="#123456"/>');
+    expect(svg).toContain(`<stop offset=".5" stop-color="${DEFAULT_TEAM_SETTINGS.away.goalkeeperColor}"/>`);
+    expect(svg).toContain(`<stop offset=".5" stop-color="${DEFAULT_TEAM_SETTINGS.home.primaryColor}"/>`);
+    expect(svg).toContain(`<stop offset=".5" stop-color="${DEFAULT_TEAM_SETTINGS.away.primaryColor}"/>`);
   });
 
   it('renders a rondo on a plain pitch', () => {
@@ -210,5 +212,18 @@ describe('DOM-free board rendering', () => {
     const [a, b] = pills as [[number, number, number], [number, number, number]];
     expect(covers(a[0], a[1], a[2], 18, b[0], b[1], b[2], 18)).toBe(false);
     expect(svg.match(/>9<\/text>/g)).toHaveLength(2);
+  });
+});
+
+describe('a black-and-white picture', () => {
+  it('draws every team differently, the second one white', () => {
+    const players = (['home', 'away', 'team3', 'team4'] as const).map((team, i) => ({
+      id: team, type: 'player' as const, team, number: 7, position: { x: 100 + 60 * i, y: 100 },
+    }));
+    const board = createDocument();
+    board.steps[0].elements = players;
+    const svg = renderBoardSvg(board, { mono: true, teamColors: 'document' });
+    const bodies = [...svg.matchAll(/<path d="M[^"]+Z" fill="([^"]+)" stroke="#0b0b0b" stroke-width="([\d.]+)"/g)].map((m) => `${m[1]} ${m[2]}`);
+    expect(bodies).toEqual(['#0b0b0b 2', '#ffffff 3.4', 'url(#mono-stripes) 2.6', '#bdbdbd 2.2']);
   });
 });

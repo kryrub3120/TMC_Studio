@@ -18,6 +18,7 @@ import { CaptionForm } from './CaptionForm';
 import { openCaptionEditor } from './captionEditor';
 import { useEffectPanel } from './effectPanel';
 import { confirmRemoveMove } from './removeMove';
+import { confirmClearStep } from './clearStep';
 import './phoneBar.css';
 
 const ICONS = {
@@ -32,6 +33,7 @@ const ICONS = {
   speed: 'M4 17a8 8 0 1 1 16 0M12 17l4-5',
   loop: 'M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  clear: 'M14 4l6 6-9 9H8l-4-4zM9 9l6 6M11 19h9',
   player: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M5 20a7 7 0 0 1 14 0',
   ball: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
   arrow: 'M5 19 19 5M9 5h10v10',
@@ -224,6 +226,8 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
           <Tool icon="speed" label={`${speed}×`} data-testid="playback-speed" aria-label={t('bottomSteps.speed', { speed })}
             aria-pressed={speed !== 1} onClick={() => usePlaybackStore.getState().nextSpeed()} />
           <Tool icon="loop" label={t('phoneBar.loop')} data-testid="step-loop" aria-pressed={isLooping} onClick={ui.toggleLoop} />
+          <Tool icon="clear" label={t('phoneBar.clear')} data-testid="step-clear"
+            onClick={still(() => { setRow('main'); confirmClearStep(t); })} />
           <Tool icon="trash" label={t('phoneBar.remove')} data-testid="step-remove" className="phone-danger" disabled={steps.length < 2}
             onClick={still(() => confirmRemoveMove(index, t, true))} />
           {done}

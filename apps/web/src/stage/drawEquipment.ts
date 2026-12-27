@@ -4,7 +4,7 @@
  * heights above it, so they turn and shrink together with the pitch.
  */
 
-import type { EquipmentElement, Position } from '@tmc/core';
+import { hurdleStripe, type EquipmentElement, type Position } from '@tmc/core';
 import type { Camera, ScreenPoint } from './camera';
 import { shade } from './shade';
 
@@ -224,14 +224,54 @@ export function drawEquipment(ctx: CanvasRenderingContext2D, camera: Camera, ite
       disc(spot(0, 0, 3), 6, shade(color, -0.2));
       bar(spot(0, 0, 3), spot(0, 0, 50), 4.4);
       break;
-    case 'hurdle':
+    case 'hurdle': {
+      const stripe = hurdleStripe(color);
+      const legs = stripe === '#000000' ? stripe : '#cbd5e1';
       for (const u of [-23, 23]) {
         bar({ ...spot(u, -6), x: spot(u, -6).x + 2 }, spot(u, 8), 3, '#1f2937');
-        bar(spot(u, -6), spot(u, 6), 3.4);
-        bar(spot(u, 0), spot(u, 0, 17), 3.4);
+        bar(spot(u, -6), spot(u, 6), 3.4, legs);
+        bar(spot(u, 0), spot(u, 0, 17), 3.4, legs);
       }
-      bar(spot(-24, 0, 17), spot(24, 0, 17), 4.6);
+      bar(spot(-24, 0, 17), spot(24, 0, 17), 4.6, '#f1f5f9');
+      // Red pieces on the white bar.
+      ctx.strokeStyle = stripe;
+      ctx.lineCap = 'butt';
+      ctx.lineWidth = Math.max(1.2, 3.4 * size * spot(0, 0).scale);
+      for (const u of [-24, -4.8, 14.4]) {
+        trace(ctx, [spot(u, 0, 17), spot(u + 9.6, 0, 17)]);
+        ctx.stroke();
+      }
       break;
+    }
+    case 'rebounder': {
+      // The frame leans back: its foot on the grass in front, its top edge high behind it.
+      const low = [spot(-26, 8, 0), spot(26, 8, 0)];
+      const high = [spot(-19, -8, 30), spot(19, -8, 30)];
+      const between = (a: ScreenPoint, b: ScreenPoint, part: number) => ({ x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part, scale: a.scale + (b.scale - a.scale) * part });
+      shadow(spot(0, 2), 18);
+      for (const [i, u] of [-22, 22].entries()) {
+        bar(high[i], spot(u, -18, 0), 2.6, '#64748b');
+        bar(spot(u, -18, 0), low[i], 2.6, '#64748b');
+      }
+      trace(ctx, [high[0], high[1], low[1], low[0]], true);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.25;
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = color === '#000000' ? color : 'rgba(226,232,240,0.85)';
+      ctx.lineWidth = Math.max(0.6, 0.9 * size * low[0].scale);
+      for (const part of [0.25, 0.5, 0.75]) {
+        trace(ctx, [between(high[0], high[1], part), between(low[0], low[1], part)]);
+        ctx.stroke();
+      }
+      for (const part of [0.33, 0.66]) {
+        trace(ctx, [between(high[0], low[0], part), between(high[1], low[1], part)]);
+        ctx.stroke();
+      }
+      for (const [from, to] of [[high[0], high[1]], [high[1], low[1]], [low[1], low[0]], [low[0], high[0]]]) bar(from, to, 3.6);
+      break;
+    }
     case 'hoop': {
       const ring = (height: number) => Array.from({ length: 36 }, (_, i) => spot(Math.cos((i / 18) * Math.PI) * 20, Math.sin((i / 18) * Math.PI) * 20, height));
       for (const [height, stroke] of [[0, shade(color, -0.45)], [2.4, color]] as const) {

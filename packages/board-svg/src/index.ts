@@ -4,7 +4,7 @@ import {
   type BoardDocument,
   type BoardElement,
 } from '@tmc/core';
-import { renderArrow, renderBall, renderPlayer } from './elements.js';
+import { renderArrow, renderBall, renderPlayer, renderTraining } from './elements.js';
 import { fittedViewBox } from './fit.js';
 import { playerNames } from './names.js';
 import { escapeXml, finite, paint } from './svg.js';
@@ -18,6 +18,8 @@ const CORNER = 12;
 export interface BoardSvgOptions {
   fitToElements?: boolean;
   economy?: boolean;
+  /** Black and white: ink on white, teams told apart by fill and edge, arrows by their line. */
+  mono?: boolean;
   /** Use Studio player colors instead of the default library branding. */
   teamColors?: 'brand' | 'document';
   library?: keyof typeof ACCENTS;
@@ -84,20 +86,22 @@ function pitch(board: BoardDocument, economy: boolean): string {
   return `${stripes}<g transform="${transform}${turned}" fill="none" stroke="${markingColor}" stroke-opacity=".85" stroke-width="2.5">${markings}</g>`;
 }
 
-function renderElement(element: BoardElement, board: BoardDocument, accent: string, economy: boolean, teamColors: BoardSvgOptions['teamColors']): string {
-  const ink = (color?: string) => economy ? '#525252' : paint(color, '#ffffff');
+function renderElement(element: BoardElement, board: BoardDocument, accent: string, economy: boolean, teamColors: BoardSvgOptions['teamColors'], mono: boolean): string {
+  const ink = (color?: string) => mono ? '#0b0b0b' : economy ? '#525252' : paint(color, '#ffffff');
   switch (element.type) {
     case 'player':
-      return renderPlayer(element, board.teamSettings, accent, economy, board.playerOrientationSettings, teamColors).body;
+      return renderPlayer(element, board.teamSettings, accent, economy, board.playerOrientationSettings, teamColors, mono).body;
     case 'arrow':
-      return renderArrow(element, accent, economy);
+      return renderArrow(element, accent, economy, mono);
     case 'ball':
       return renderBall(element, economy);
     case 'zone': {
       const x = finite(element.position.x);
       const y = finite(element.position.y);
       const border = element.borderStyle === 'none' ? 'none' : ink(element.borderColor);
-      const style = `fill="${ink(element.fillColor)}" fill-opacity="${finite(element.opacity)}" stroke="${border}" stroke-width="${finite(element.borderWidth, 3)}"${element.borderStyle === 'dashed' ? ' stroke-dasharray="10 8"' : ''}`;
+      // Without colour a zone is lightly hatched.
+      const fill = mono ? 'url(#mono-hatch)' : ink(element.fillColor);
+      const style = `fill="${fill}" fill-opacity="${mono ? 1 : finite(element.opacity)}" stroke="${border}" stroke-width="${finite(element.borderWidth, 3)}"${element.borderStyle === 'dashed' ? ' stroke-dasharray="10 8"' : ''}`;
       if (element.shape === 'ellipse') {
         return `<ellipse cx="${x + element.width / 2}" cy="${y + element.height / 2}" rx="${element.width / 2}" ry="${element.height / 2}" ${style}/>`;
       }
@@ -111,6 +115,8 @@ function renderElement(element: BoardElement, board: BoardDocument, accent: stri
     case 'drawing':
       return `<polyline points="${element.points.map((value) => finite(value)).join(' ')}" fill="none" stroke="${ink(element.color)}" stroke-width="${finite(element.strokeWidth)}" opacity="${finite(element.opacity)}" stroke-linecap="round" stroke-linejoin="round"/>`;
     case 'equipment': {
+      const drawn = mono || teamColors === 'document' ? renderTraining(element, mono || economy ? ink() : undefined) : undefined;
+      if (drawn) return drawn;
       const shape = element.equipmentType === 'cone' ? '<path d="M0 -9 8 7H-8Z"/>' : '<rect x="-8" y="-6" width="16" height="12" rx="2"/>';
       return `<g transform="translate(${finite(element.position.x)} ${finite(element.position.y)}) rotate(${finite(element.rotation)}) scale(${finite(element.scale, 1)})" fill="${ink(element.color)}">${shape}</g>`;
     }
@@ -125,7 +131,8 @@ export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = 
   const width = finite(board.pitchConfig.width, 1050);
   const height = finite(board.pitchConfig.height, 680);
   const padding = finite(board.pitchConfig.padding, 40);
-  const economy = options.economy ?? false;
+  const mono = options.mono ?? false;
+  const economy = mono || (options.economy ?? false);
   const accent = ACCENTS[options.library ?? 'rondo'];
   const title = options.title === undefined ? '' : `<title>${escapeXml(options.title)}</title>`;
   const activeAction = elements.some((element) => element.type === 'arrow' && element.number === options.activeAction)
@@ -134,9 +141,9 @@ export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = 
     .filter((element) => !options.setupOnly || element.type !== 'arrow');
   const firstPlayer = visible.findIndex((element) => element.type === 'player');
   const visions = visible.map((element) => element.type === 'player'
-    ? renderPlayer(element, board.teamSettings, accent, economy, board.playerOrientationSettings, options.teamColors).vision : '').join('');
+    ? renderPlayer(element, board.teamSettings, accent, economy, board.playerOrientationSettings, options.teamColors, mono).vision : '').join('');
   const content = visible.map((element, index) => {
-      const markup = renderElement(element, board, accent, economy, options.teamColors);
+      const markup = renderElement(element, board, accent, economy, options.teamColors, mono);
       return activeAction !== undefined && element.type === 'arrow' && element.number !== activeAction
         ? `<g opacity=".25">${markup}</g>` : index === firstPlayer ? visions + markup : markup;
     }).join('');
@@ -147,7 +154,8 @@ export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = 
     ? `<svg width="${width + 2 * padding}" height="${height + 2 * padding}">${pitch(board, economy)}</svg>`
     : pitch(board, economy);
   const viewBox = fit || `0 0 ${width + 2 * padding} ${height + 2 * padding}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" font-family="sans-serif"${title ? ' role="img"' : ' aria-hidden="true"'}>${title}${background}${content}${names.markup}</svg>`;
+  const hatch = mono ? '<pattern id="mono-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="1.2" height="12" fill="#777777"/></pattern>' : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" font-family="sans-serif"${title ? ' role="img"' : ' aria-hidden="true"'}>${title}${hatch}${background}${content}${names.markup}</svg>`;
 }
 
 /** The page diagram centered on a 1200×630 canvas for social previews. Also rasterized in TMC Admin. */

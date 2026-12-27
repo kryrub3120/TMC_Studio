@@ -8,6 +8,7 @@ import { CloseButton } from "./CloseButton.js";
 import { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { ContextMenu, ContextMenuItem } from "./ContextMenu";
 import { ConfirmModal } from "./ConfirmModal";
+import { TrashView } from "./TrashView";
 import { useTranslation } from "./i18n.js";
 import { scrollHorizontalStrip } from "./horizontalWheel.js";
 import {
@@ -21,6 +22,8 @@ import {
 import { ProjectBadge, useProjectMeta } from "./ProjectBadge";
 
 export interface ProjectItem {
+  /** When it was moved to Trash. */
+  deletedAt?: string;
   id: string;
   name: string;
   updatedAt: string;
@@ -381,6 +384,10 @@ interface ProjectsDrawerProps {
   ) => void;
   onDeleteProject: (id: string) => void;
   onDeleteProjects?: (ids: string[]) => void;
+  /** Projects in Trash; without it there is no Trash button. */
+  trash?: ProjectItem[];
+  onRestoreProject?: (id: string) => void;
+  onDeleteForever?: (ids: string[]) => void;
   onDuplicateProject: (id: string) => void;
   onCreateFolder?: (parentFolderId?: string | null) => void;
   onToggleFavorite?: (projectId: string) => void;
@@ -422,6 +429,9 @@ export function ProjectsDrawer({
   onCreateProject,
   onDeleteProject,
   onDeleteProjects,
+  trash,
+  onRestoreProject,
+  onDeleteForever,
   onDuplicateProject,
   onCreateFolder,
   onToggleFavorite,
@@ -445,6 +455,7 @@ export function ProjectsDrawer({
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [organizeProjectId, setOrganizeProjectId] = useState<string | null>(null);
   const [bulkDeleteIds, setBulkDeleteIds] = useState<string[]>([]);
+  const [inTrash, setInTrash] = useState(false);
   const [selectedProjectIds, setSelectedProjectIds] = useState<Set<string>>(new Set());
   const [smartCollection, setSmartCollection] = useState<"all" | "recent" | "unsorted">("all");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -2671,6 +2682,9 @@ export function ProjectsDrawer({
                 <p className="text-sm text-muted">{t("projects.signInSync")}</p>
                 <button type="button" onClick={onSignIn} className="mt-4 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-bg">{t("projects.signIn")}</button>
               </div>
+            ) : inTrash && trash && onRestoreProject && onDeleteForever ? (
+              <TrashView layout="grid" items={trash} projects={projects} onRestore={onRestoreProject}
+                onDeleteForever={onDeleteForever} onBack={() => setInTrash(false)} />
             ) : (
               <>
                 {!selectedFolderId && smartCollection === "all" && !searchQuery && visibleRecentProjects.length > 0 && (
@@ -2702,6 +2716,12 @@ export function ProjectsDrawer({
                     </div>
                   )}
                 </section>
+                {trash && (
+                  <button type="button" data-testid="library-trash-open" onClick={() => { setInTrash(true); setSelectedProjectIds(new Set()); }}
+                    className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-md border border-border bg-surface text-sm font-semibold text-muted hover:text-text">
+                    {t("projects.trash.title")}{trash.length > 0 ? ` (${trash.length})` : ""}
+                  </button>
+                )}
               </>
             )}
           </main>

@@ -84,6 +84,9 @@ interface ModalOrchestratorProps {
   onCreateProject: (type?: ProjectType, sourceGraphicProjectId?: string) => void;
   onDeleteProject: (projectId: string) => void;
   onDeleteProjects?: (projectIds: string[]) => void;
+  trashItems: ProjectItem[];
+  onRestoreProject: (projectId: string) => void;
+  onDeleteForever: (projectIds: string[]) => void;
   onDuplicateProject: (projectId: string) => void;
   onToggleFavorite: (projectId: string) => void;
   onTogglePinProject?: (projectId: string) => void;
@@ -272,6 +275,9 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         onCreateProject={props.onCreateProject}
         onDeleteProject={props.onDeleteProject}
         onDeleteProjects={props.onDeleteProjects}
+        trash={props.trashItems}
+        onRestoreProject={props.onRestoreProject}
+        onDeleteForever={props.onDeleteForever}
         onDuplicateProject={props.onDuplicateProject}
         onCreateFolder={props.onOpenCreateFolderModal}
         onToggleFavorite={props.onToggleFavorite}
