@@ -18,6 +18,14 @@ Przed końcem pracy zapisz stan na GitHubie.
 
 Potem przy każdym przełączeniu wystarczy napisać: **przejmij koordynację**.
 
+## Nowy agent albo nowy wątek w tym samym projekcie
+
+```text
+Przejmij koordynację TMC Studio. Zacznij od git fetch, otwartych PR-ów i docs/HANDOFF.md z main, potem przeczytaj
+pliki z /mnt/project-files/przekazanie/ (najpierw START.md). Odpisz mi po polsku, krótko: co do scalenia,
+co w toku, co robisz teraz i czego potrzebujesz ode mnie.
+```
+
 ## Codex (CLI, aplikacja albo chatgpt.com/codex na tym repo)
 
 ```text

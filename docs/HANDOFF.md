@@ -43,74 +43,109 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 
 ## 3. Kto koordynuje
 
-**Claude na koncie A** — od 26.12.2026, 15:33 czasu polskiego (na koncie B, projekt „INTEGRATOR TMC 2”, skończył się limit).
+**Zmiana 27.12.2026 wieczorem:** Krystian przekazuje koordynację z konta A nowemu agentowi. Do czasu, aż nowy
+się tu wpisze, prowadzi konto A.
 
-## 4. Stan po 26.12.2026 (wieczór)
+## 4. Stan po 27.12.2026 (wieczór)
 
-- **Na main i na produkcji:** #400–#408, #410 (z migracją), #411, #412, #397. Wcześniej #378–#399.
-- **Wydanie 0.24.0:** #415 (wersja, lista zmian, „Co nowego”).
-- **Otwarte:** #414 (Social Media; bez zgody na scalenie i migrację). Dependabot po starcie. #121–#124 nie scalać.
-- **Teraz:** Krystian testuje produkcję (Mac i telefon). Uwagi zbiera koordynator.
-- **Niesprawdzone:** prawdziwy Safari, iPad i iPhone; nagłówek kraju Netlify dla blokady UK; przekazanie klubu w przeglądarce.
+- **Na main i na produkcji:** #414, #417–#431. Bazy migracje po `20261231110000` włącznie.
+- **Wydanie 0.25.0:** wersja, `CHANGELOG.md` i „Co nowego” (PR z tym plikiem, scalenie po „scal”).
+- **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
+- **Teraz:** Krystian testuje produkcję. Uwagi z tej rundy idą do jednego nowego PR: najpierw odtworzenie,
+  przyczyna i propozycja, kod po jego zgodzie.
 
-### Lista do testów na tmcstudio.app (0.24.0)
+### Czego Krystian jeszcze nie sprawdził (tmcstudio.app)
 
-Mac:
-1. `/changelog` pokazuje 0.24.0.
-2. Klik w zawodnika (także w Focusie): boisko stoi. Esc i „wstecz” zamykają po jednej rzeczy.
-3. „Zapisz obraz / PDF”: PDF jednego kroku, JPG; „Zapisz film”. W widoku do druku tło pliku jest białe.
-4. Udostępnij: link na górze, otwórz w oknie prywatnym. Konto → Udostępnione linki: wyłącz i sprawdź, że nie działa.
-5. Konspekt: dodaj ćwiczenie, `Shift+F`, przenieś na zajęty dzień.
-6. Biblioteka: jeden klik pokazuje, dwa otwierają.
-7. Napis: prawy klik → „Kolor”; zmień dla wszystkich i dla jednego.
-8. Z `/board?utm_source=rondopedia.com&lang=pl`: drzwi pytają przed wyjściem.
+Odpowiada po numerach („M3 ok”, „T2 źle” ze zrzutem). Żaden punkt nie jest jeszcze potwierdzony.
 
-Telefon (pionowo):
-1. Góra: menu, nazwa, „Zapisz”, „Udostępnij”. „Wstecz” zamyka menu.
-2. Dół w dwóch rzędach: „Ruch +”, a „−” pyta przed usunięciem.
-3. Szybkie podwójne „Dodaj” nie wstawia samo piłki.
-4. Przeciągany zawodnik ma pierścień i numer nad palcem.
-5. Menu → „Dodaj do konspektu”; konspekt na cały ekran.
-6. Otwórz link do animacji. Zapisz obraz: znak TMC pod boiskiem.
+Mac, jedno konto:
+- M1. Zwykłe logowanie, widać plan i projekty.
+- M2. Ustawienia → Skład i stroje → „Twoja drużyna”: dawny skład jest, nazwa zostaje po odświeżeniu.
+- M3. Zmiana w projekcie i sesji zostaje po odświeżeniu.
+- M4. PDF sesji: cztery układy, wszystkie wpisane pola.
+- M5. PDF czarno-biały (drużyny się różnią) i logo klubu.
+- M6. Zapis obrazka PNG.
+- M7. Biblioteka: usuń, „Cofnij”, usuń i przywróć z kosza.
+- M8. „+ Ta grafika” na karcie sesji i „Wyczyść krok” pod trzema kropkami.
+
+Mac, dwa konta (drugie w oknie prywatnym):
+- K1. TMC Admin → Kluby → Nowy klub: opiekun, dostęp, rodzaj Team.
+- K2. Studio: inicjały → Klub, zaproszenie drugiego adresu i przyjęcie linku.
+- K3. Ta sama sesja na obu kontach, różne pola: oba wpisy zostają.
+- K4. Ta sama grafika: jeden rysuje, drugi widzi na żywo i może „Przejąć rysowanie”.
+- K5. Biblioteka → „Daj Teamowi”.
+- K6. W Adminie rodzaj Klub, potem Ustawienia → Klub → „Wklej listę drużyn”.
+- K7. Drugie konto w jednej drużynie widzi tylko ją, przy trenerach nazwiska.
+- K8. Przy więcej niż dwóch składach „Usuń skład”.
+
+iPhone, iPad, konto darmowe:
+- T1. Palcem łapie się zawodnika, grupa przesuwa się razem. T2. Przybliżanie, obrót i kłódka.
+  T3. Dolny pasek, menu, 2,5D. T4. Film → „Zapisz do galerii”. T5. Ta sama sesja na iPhonie i Macu.
+  T6. Ten sam rysunek zmieniony na obu: druga wersja jako kopia.
+- P1. Paski w pionie i poziomie, także w Focusie. P2. Obrót, 2,5D, zapis filmu.
+  P3. „Dodaj na tablicę” na dole lewego paska i nowe ikonki.
+- D1. Konto darmowe przyjmuje 11 zawodników.
+
+Logowanie i gładzik:
+- L1. Google na komputerze i telefonie: jeden klik i powrót na tablicę. L2. Anuluj u Google: okno wraca
+  z komunikatem. L3. „Załóż konto” nowym adresem, mail i link. L4. Złe hasło. L5. „Nie pamiętam hasła”: oba maile.
+- G1. Dwa palce przybliżają płynnie. G2. Po oddaleniu boisko na środku. G3. Po przybliżeniu da się dojechać
+  do każdej krawędzi. Pytanie bez odpowiedzi: zablokować oddalanie poniżej całego boiska? (polecane: tak).
+
+Poza listą też niesprawdzone: dział Social Media i reszta nowego TMC Admin na prawdziwych usługach,
+nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 
 ## 5. Decyzje Krystiana
 
-- **Scalanie (od 26.12, 14:07):** każdy PR osobno, po „scal” Krystiana. Krystian sprawdza na tmcstudio.app
-  i testuje turami: daj **jedną** wspólną listę „Scalono, zweryfikuj to” na turę.
-  Jedna lista na Maca i telefon obejmuje również napisy, konspekt, eksport i PDF.
-- **Link do animacji (26.12):** scalić #372 z migracją i nazwami zawodników (domyślnie ukryte, włącza trener), bez
-  czekania na prawnika (zrobione). Szkic zapisów do regulaminu pokazać Krystianowi; nie publikować bez jego zgody.
-- **Poza tym:** scalanie należy do Krystiana albo jego „scal N”. Migracje i produkcja zawsze po osobnym „tak”.
-- **Zakupy z UK:** zablokować (osobny PR do akceptacji Krystiana).
-- Projektowanie (makiety) na Opusie, wykonanie na Sonnecie, w osobnych wątkach. Przed przebudową UI klikalna makieta
-  z opcjami A/B/C.
-- Boisko jest najważniejsze. Każdą zmianę sprawdzaj na komputerze, iPadzie, telefonie i w trybie do druku.
-- Edytor: styl z Focusa jako jedyny układ; biblioteka z lewej; prawy przycisk = menu radialne.
-- Pro sprzedają animacje, **bez darmowej próby** 2,5D. Film i link z góry za darmo, 2,5D w Pro.
-- PDF ćwiczenia i konspektu bez Pro; Free najwyżej 3 konspekty. Pulpit admina: opcja A.
-- Komunikacja po polsku, krótko; przy każdym zadaniu, kto je robi.
+- **Zmiany chirurgiczne** i kolejność: odtworzyć błąd, opisać przyczynę, zaproponować (makieta, gdy zmienia się
+  wygląd lub działanie), kod po zgodzie. Jak najmniej PR-ów, testy lokalnie przed wypchnięciem, dokumentacja
+  w tym samym PR.
+- **Scalanie:** po „scal”; baza na produkcji wymaga osobnego „tak” (scalenie PR z migracją samo ją wgrywa).
+  Po każdym scaleniu od razu „Scalono, zweryfikuj to” z krótką listą.
+- Makiety i projektowanie na Opusie, kod na Sonnecie, osobne wątki. Po polsku, prosto i krótko.
+- **Plany:** Darmowy: skład do 11 zawodników. Pro i Team: 1 drużyna, 2 składy. Team: do 5 trenerów.
+  Klub: wiele drużyn, składy bez limitu, sztab do 5 na drużynę, bez ceny (zapytanie), PL/EN/ES.
+  Sprzedaż Pro ciągnie grafika i animacje 2,5D; bez darmowej próby 2,5D. PDF ćwiczenia i sesji bez Pro.
+- **Nazwy:** Grafika / Ćwiczenie / Sesja treningowa (Graphic / Drill / Session; Gráfico / Ejercicio / Sesión).
+  „Konspekt” zostaje na stronie publicznej, w SEO, tekstach prawnych i historii wydań.
+- **Logowanie:** Google jednym kliknięciem, bez kodu z maila. Apple przygotowane i ukryte
+  (`APPLE_SIGN_IN_ENABLED`), włączenie ok. 10.01.2027 przy aplikacji na iPada.
+- **Gładzik:** dwa palce przybliżają i oddalają (nie przesuwają).
+- **TMC Admin:** najpierw proste zarządzanie przez Krystiana; agenci i kampanie później. Oferty na razie zostają.
+- **Zakupy z UK:** wstrzymane do rejestracji VAT.
+- Boisko jest najważniejsze. Każdą zmianę sprawdzaj na komputerze, iPadzie, telefonie i w druku.
 
 ## 6. Czeka na Krystiana
 
-- Rysunek R-001 i kolejne ćwiczenia (w bazie 0 prawdziwych; import robi koordynator).
-- Prawnik: przegląd tekstów z #376 (materiał przygotowany, według naszej wiedzy niewysłany) i publicznych linków z #372.
-- Sprawy księgowe (szczegóły poza repo); Supabase Pro; zakup LIVE ze zwrotem.
-- TMC Admin: przegląd panelu i włączenie kodu z telefonu.
+- Testy z §4.
+- Rysunki prawdziwych ćwiczeń (w bazie tylko przykłady; import robi koordynator).
+- Prawnik (teksty z #376, publiczne linki; przed pierwszym Klubem umowa powierzenia danych dzieci).
+- Supabase Pro (przed pierwszym Klubem), zakup LIVE ze zwrotem, sprawy księgowe (poza repo).
+- TMC Admin: dostęp konta usługi Google do statystyk, drugie urządzenie z kodem, później klucz Buffera.
 - Testy na fizycznym iPadzie (#250, `docs/agents/IPAD_TESTY_25-12.md`).
-- Do 17.01.2027: odnowić domenę potencjaldosportu.pl. Repo ma docelowo być prywatne.
 - Start sprzedaży: `TASKS.md`, „Blokuje start sprzedaży”. Lista „tylko Krystian”: `docs/agents/COORDINATOR.md` §7.
 
-## 7. Znane braki i tematy na później
+## 7. Znane braki i pułapki
 
-- Z kontroli żywej strony (25.12): górny pasek na telefonie (ma wejść w porcji 2 telefonu); w konsoli gościa
-  „Failed to sync preferences to cloud: Not authenticated”. Niesprawdzone: konta Free i Pro (chmura, zapis MP4/GIF,
-  2,5D, herb w PDF), płatność, post na X, prawdziwy Safari i iPad.
-- Newsletter: wysyłka wyłączona (brak strumienia Broadcast w Postmarku i `POSTMARK_BROADCAST_STREAM`);
-  rekomendacja: Postmark Basic tuż przed startem, decyzji brak.
-- Po sześciu tematach: gotowa animacja na start i krótkie wprowadzenie; jeden styl pozostałych okien; osobny czas
-  każdego kroku; numer, nazwisko i kolor na górze właściwości zawodnika; wspólna biblioteka Team (po starcie);
-  sprawdzić „Eksportuj SVG” i „Priorytetowe wsparcie” z cennika.
+- **Klucze panelu** (Google, Stripe do zmian, Buffer) tylko w Supabase Vault (`panel_google_service_account_key`,
+  `panel_stripe_admin_write_key`, `panel_buffer_api_key`), wkleja je Krystian. Jako zmienne Netlify przekraczają
+  limit 4 KB funkcji i wywracają wdrożenie. Nowa migracja: numer po `20261231110000`.
+- **TMC Admin:** statystyki Google pokazują brak dostępu; kody, zwroty i Buffer nie sprawdzone na prawdziwych usługach.
+- **Team i Klub:** lista projektów przy pierwszym wczytaniu pobiera wszystkie tablice (odłożone).
+- **Testy w chmurze:** bez locale UTF-8 Chromium nazywał pobrany PDF z polskimi literami „download”; config E2E
+  ustawia teraz `LANG=C.UTF-8`, gdy brak. Wersja przeglądarki w chmurze bywa starsza niż w repo: `executablePath`
+  w tymczasowym configu (nie commitować).
+- **Production smoke, eksport PNG:** padł po wdrożeniu #427 i #428 (obie próby: brak pobrania po „Zapisz”), ręczne
+  uruchomienie 27.12 wieczorem i 8 powtórek lokalnie zielone. Przyczyna nieustalona. Po #429–#431 smoke nie
+  uruchomił się sam, bo GitHub nie dostał od Netlify informacji o wdrożeniu: sprawdź po następnym scaleniu.
+- **`pnpm e2e:site-auth`** (poza CI): 3 testy nie przechodzą (przycisk próby na Rondo i Auty, `locale` przy
+  usuwaniu konta w sklepie). Niezbadane.
+- W konsoli gościa „Failed to sync preferences to cloud: Not authenticated”.
+- Newsletter: wysyłka wyłączona (brak strumienia Broadcast w Postmarku).
+- Na później: gotowa animacja na start i krótkie wprowadzenie, jeden styl pozostałych okien, osobny czas każdego
+  kroku, numer i nazwisko na górze właściwości zawodnika.
 
 ## 8. Uwagi z testów
 
-Krystian nagrywa ekran z głosem, Gemini robi z tego „NOTATKĘ Z TESTÓW TMC”, a Krystian wkleja ją koordynatorowi.
+Krystian odpisuje po numerach z listy albo nagrywa ekran z głosem, Gemini robi z tego „NOTATKĘ Z TESTÓW TMC”,
+a Krystian wkleja ją koordynatorowi.

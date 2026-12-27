@@ -279,6 +279,25 @@ export const en = {
     }
 },
   changelog: { title: 'What’s new', description: 'A clear history of how we improve TMC Studio together with the coaching community.', current: 'Current product version: {{version}}', latest: 'Latest', sections: { new: 'New', improved: 'Improved', fixed: 'Fixed' }, releases: {
+    v025: {
+      title: 'Squads, Team and Club',
+      summary: 'Save your squad and work with your staff. Plus new session printing, a trash, simpler sign-in and a more comfortable phone.',
+      team: 'Team (up to 5 coaches) and Club (many squads): shared drills and a training session written together, live.',
+      squad: '“Your team”: a name and two squads saved in your account, with staff, groups, training place and time.',
+      print: 'Session printing in four layouts, from one page for training to the full version, also in black and white.',
+      trash: 'Trash: you can restore a deleted project for 7 days.',
+      login: 'New sign-in window: Google in one click, or email and password.',
+      turn: 'On phones and tablets you can turn the pitch with a button in the corner and lock the rotation.',
+      devices: 'A new phone menu and one set of bars on iPad and Android tablets.',
+      touch: 'It is easier to grab a player with your finger, and a selected group moves together.',
+      names: 'Clear names: a graphic is the pitch, a drill has a description and time, a training session collects drills.',
+      files: '“Share” keeps the link and the video apart, and on iPhone and iPad the video goes to your gallery.',
+      free: 'The free plan now holds up to 11 players in a squad (was 5).',
+      google: 'Signing in with Google works again.',
+      zoom: 'Two-finger zoom on a trackpad is smooth and the pitch stays put.',
+      sync: 'Saving from a second device no longer wipes your changes.',
+      area: 'Players, equipment and arrows can no longer drift far off the pitch.',
+    },
     v024: {
       title: 'Links, session plan and phone',
       summary: 'Send an animation to your players as a link. The session plan and file saving are rebuilt, and upright phones have a new layout.',

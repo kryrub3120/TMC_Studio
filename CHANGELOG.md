@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-27
+
+### Stare tabele Team (2026-12-27)
+- Baza: usunięte puste tabele pierwszej wersji Team (migracja `20261231100000`).
+
 ### Nowe okno logowania i rejestracji (2026-12-27)
 - Jedno okno: „Kontynuuj z Google” na górze (jeden klik), pod nim email i hasło. Na telefonie zajmuje cały ekran.
 - „Załóż konto” ma dwa pola: email i hasło (co najmniej 8 znaków). Bez imienia i powtarzania hasła.

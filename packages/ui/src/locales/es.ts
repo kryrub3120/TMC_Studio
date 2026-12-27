@@ -281,6 +281,25 @@ export const es: Dictionary = {
     }
 },
   changelog: { title: 'Novedades', description: 'Una historia clara de cómo mejoramos TMC Studio junto con la comunidad de entrenadores.', current: 'Versión actual del producto: {{version}}', latest: 'Última', sections: { new: 'Novedades', improved: 'Mejoras', fixed: 'Corregido' }, releases: {
+    v025: {
+      title: 'Equipos, Team y Club',
+      summary: 'Guarda tu equipo y trabaja con tu cuerpo técnico. Además: nueva impresión de sesiones, papelera, acceso más sencillo y un móvil más cómodo.',
+      team: 'Team (hasta 5 entrenadores) y Club (muchos equipos): ejercicios compartidos y una sesión de entrenamiento escrita entre varios, en directo.',
+      squad: '«Tu equipo»: nombre y dos plantillas guardadas en tu cuenta, con cuerpo técnico, grupos, lugar y hora de entrenamiento.',
+      print: 'Impresión de la sesión en cuatro diseños, desde una página para el campo hasta la versión completa, también en blanco y negro.',
+      trash: 'Papelera: puedes recuperar un proyecto eliminado durante 7 días.',
+      login: 'Nueva ventana de acceso: Google con un clic, o correo y contraseña.',
+      turn: 'En móvil y tableta puedes girar el campo con un botón en la esquina y bloquear el giro.',
+      devices: 'Nuevo menú en el móvil y un solo juego de barras en iPad y tabletas Android.',
+      touch: 'Es más fácil coger a un jugador con el dedo, y un grupo seleccionado se mueve junto.',
+      names: 'Nombres claros: el gráfico es el campo, el ejercicio tiene descripción y tiempo, la sesión reúne ejercicios.',
+      files: '«Compartir» separa el enlace y el vídeo, y en iPhone y iPad el vídeo va a la galería.',
+      free: 'El plan gratuito permite hasta 11 jugadores en la plantilla (antes 5).',
+      google: 'El acceso con Google vuelve a funcionar.',
+      zoom: 'El zoom con dos dedos en el panel táctil es fluido y el campo no se escapa.',
+      sync: 'Guardar desde un segundo dispositivo ya no borra tus cambios.',
+      area: 'Jugadores, material y flechas ya no pueden alejarse demasiado del campo.',
+    },
     v024: {
       title: 'Enlaces, plan de sesión y móvil',
       summary: 'Envía una animación a tus jugadores con un enlace. El plan de sesión y el guardado de archivos se han rehecho, y el móvil en vertical tiene un diseño nuevo.',

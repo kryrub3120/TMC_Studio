@@ -1,5 +1,7 @@
 # TMC Studio - Current Sprint Plan
 
+> **Archiwum z sierpnia 2026.** Bieżący stan i następne kroki: [`docs/HANDOFF.md`](HANDOFF.md).
+
 **Data:** 2026-08-11
 **Status:** ACTIVE, krotki wskaznik operacyjny  
 **Source of truth:** `docs/INDEX.md` oraz dokumenty wskazane w jego sekcji Source of Truth.

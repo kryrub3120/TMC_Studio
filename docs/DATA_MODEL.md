@@ -664,6 +664,17 @@ ALTER TABLE stripe_webhook_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE project_shares ENABLE ROW LEVEL SECURITY;
 ```
 
+#### Squads, Team and Club (added 2026-12-27)
+
+Migrations `20261229100000_squads.sql` and `20261230100000_team_club.sql` are the source of truth:
+
+- `squads` (owned by a coach **or** an organization), `squad_staff`, `squad_players`.
+- `projects`: `squad_id`, `updated_by`, `version` (bumped on every content change), `project_type`, `session_date`,
+  soft delete for the 7-day Trash (`20261227100000_project_trash.sql`).
+- `project_marks` (per-user favourite, pinned, last opened), `project_editing` (who is drawing), `club_proposals`.
+- `organizations.staff_only` (Club vs Team); member roles are `owner`, `coordinator`, `member`.
+- The first Team tables (`teams`, `team_members`, `team_invites`) were dropped by `20261231100000`.
+
 #### `organizations` Table
 
 Club/team organizations for Team plan collaboration (added by 20260615000000):

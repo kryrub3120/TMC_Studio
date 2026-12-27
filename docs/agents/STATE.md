@@ -1,7 +1,7 @@
 # Fakty o projekcie — produkty, usługi, stałe decyzje
 
 **Bieżący stan (kto koordynuje, co w toku, co czeka) jest tylko w [`../HANDOFF.md`](../HANDOFF.md).**
-Ten plik zmieniaj, gdy zmienia się coś trwałego: usługa, domena, gotowy produkt. _Ostatnio: 2026-12-25._
+Ten plik zmieniaj, gdy zmienia się coś trwałego: usługa, domena, gotowy produkt. _Ostatnio: 2026-12-27._
 
 Bez sekretów: hasła, klucze i tokeny są tylko w GitHub Secrets, Netlify env i panelach usług.
 
@@ -24,6 +24,7 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
   Auth: e-mail (link) + Google; redirect URLs dla `https://{rondopedia.com,throwinpedia.com,tacticsmadeclear.store}/auth/callback`.
   Szablony maili Auth = `supabase/templates` (neutralne „Tactics Made Clear”, tematy wg `.Data.locale`).
   Strony używają tej samej `VITE_SUPABASE_URL` / anon key co tmcstudio.app.
+- **Klucze panelu TMC Admin** są w Supabase Vault (`panel_*`), nie w Netlify: funkcje mają limit 4 KB zmiennych.
 - **Migracje na prod:** workflow „Deploy DB migrations” (środowisko GitHub `production`).
 - **Import treści:** workflow „Content import” (var `SUPABASE_URL`, sekrety service role i build hooki Netlify w repo).
   W przebiegach z 22.12 `NETLIFY_BUILD_HOOK_DEFENSO` był pusty, więc import nie przebudował sam Defensopedii.
@@ -53,6 +54,9 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 - Strony treści 1.0 (tag v1.0.0): biblioteki z filtrami, karty ćwiczeń, konto, plany treningu, druk A4,
   Stripe, e-maile, e-book double opt-in, FAQ, og:image, JSON-LD, a11y/axe, Lighthouse ≥ 95, PL/EN/ES.
 - Od 21.12 trzecia biblioteka, Defensopedia (10 działów, kolekcje, zapis na e-book), także w Pass i TMC Admin.
+- TMC Studio 0.25.0 (27.12): „Twoja drużyna” z dwoma składami, Team i Klub, wydruk sesji w czterech układach,
+  kosz 7 dni, nowe logowanie, nowe menu telefonu i iPada; Free mieści 11 zawodników. TMC Admin: role, sprawdzanie
+  ćwiczeń, Social Media, statystyki, kody i zwroty, oferty PDF. Czeka na testy Krystiana.
 - TMC Studio 0.24.0 (26.12): linki animacji dla zawodników i ich lista w koncie, nowy konspekt, okno „Zapisz obraz / PDF”, telefon w pionie,
   napisy i wygląd pliku po swojemu, Wstecz i Esc. Czeka na testy Krystiana na produkcji.
 - TMC Studio 0.23.0: nowy edytor (paski pod boiskiem, menu kołowe, udostępnianie), Focus na iPadzie i komputerze, szybka animacja, pokaz 2,5D i wideo. Zapis animacji

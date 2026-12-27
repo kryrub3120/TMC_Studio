@@ -44,10 +44,15 @@ Each plan has a specific set of entitlements:
 | **Max Folders** | 0 | 3 | ∞ | ∞ |
 | **Cloud Sync** | ❌ | ✅ | ✅ | ✅ |
 | **Export PNG** | ✅ | ✅ | ✅ | ✅ |
-| **Export JPG** | ✅ | ✅ | ✅ | ✅ |
-| **Export GIF** | ❌ | ❌ | ✅ | ✅ |
-| **Export PDF** | ❌ | ❌ | ✅ | ✅ |
-| **Team Features** | ❌ | ❌ | ❌ | ✅ |
+| **Animation 2D (MP4, GIF)** | ❌ | ✅ | ✅ | ✅ |
+| **Video and pictures 2.5D** | ❌ | ❌ | ✅ | ✅ |
+| **Board PDF (`exportPDF`)** | ❌ | ❌ | ✅ | ✅ |
+| **Max seats** | 1 | 1 | 1 | 5 |
+
+Saved squad: Free holds 11 players (`FREE_SQUAD_LIMIT`), Pro and Team 35 per squad. A Club is not a plan in this
+table: it is a Team-level access with its own limits set in TMC Admin (squads, staff per squad). `canExportAnimation`,
+`canExport25D` and `canExportPDF` are the flags behind the rows above; the action list further down is older than
+these names.
 
 **Source of Truth:** `ENTITLEMENTS_BY_PLAN` object in `entitlements.ts`
 

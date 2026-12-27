@@ -281,6 +281,25 @@ export const pl: Dictionary = {
     }
 },
   changelog: { title: 'Co nowego', description: 'Czytelna historia tego, jak rozwijamy TMC Studio razem ze społecznością trenerów.', current: 'Aktualna wersja produktu: {{version}}', latest: 'Najnowsza', sections: { new: 'Nowości', improved: 'Usprawnienia', fixed: 'Naprawione' }, releases: {
+    v025: {
+      title: 'Drużyny, Team i Klub',
+      summary: 'Zapisujesz swoją drużynę i pracujesz ze sztabem. Do tego nowy wydruk sesji, kosz, prostsze logowanie i wygodniejszy telefon.',
+      team: 'Team (do 5 trenerów) i Klub (wiele drużyn): wspólne ćwiczenia i sesja treningowa pisana razem na żywo.',
+      squad: '„Twoja drużyna”: nazwa i dwa składy zapisane na koncie, ze sztabem, grupami, miejscem i godziną treningu.',
+      print: 'Wydruk sesji w czterech układach, od jednej strony na trening po pełny, także czarno-biały.',
+      trash: 'Kosz: usunięty projekt możesz przywrócić przez 7 dni.',
+      login: 'Nowe okno logowania: Google jednym kliknięciem albo email i hasło.',
+      turn: 'Na telefonie i tablecie obrócisz boisko przyciskiem w rogu i zablokujesz obrót.',
+      devices: 'Nowe menu telefonu i jeden zestaw pasków na iPadzie oraz tabletach z Androidem.',
+      touch: 'Palcem łatwiej złapać zawodnika, a zaznaczoną grupę przesuniesz razem.',
+      names: 'Jasne nazwy: grafika to boisko, ćwiczenie ma opis i czas, sesja treningowa zbiera ćwiczenia.',
+      files: '„Udostępnij” osobno tworzy link i zapisuje film, a na iPhonie i iPadzie film trafia do galerii.',
+      free: 'W darmowym planie skład ma do 11 zawodników (było 5).',
+      google: 'Logowanie przez Google znowu działa.',
+      zoom: 'Przybliżanie dwoma palcami na gładziku jest płynne i boisko nie ucieka.',
+      sync: 'Zapis z drugiego urządzenia nie kasuje zmian.',
+      area: 'Zawodnicy, sprzęt i strzałki nie wyjdą za daleko poza boisko.',
+    },
     v024: {
       title: 'Linki, konspekt i telefon',
       summary: 'Animację wyślesz zawodnikom linkiem, konspekt i zapis plików są ułożone od nowa, a telefon w pionie ma nowy układ.',

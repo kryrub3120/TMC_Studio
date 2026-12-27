@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Without a UTF-8 locale Chromium on Linux names a download with Polish letters "download".
+if (!process.env.LANG && !process.env.LC_ALL) process.env.LANG = 'C.UTF-8';
+
 export default defineConfig({
   testDir: '.',
   testMatch: '*.spec.ts',
