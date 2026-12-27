@@ -34,7 +34,8 @@ export function planChanges(base: SessionPlanDetails, next: SessionPlanDetails):
       del: [...old.keys()].filter((id) => !ids.includes(id)),
     };
     const stayed = [...old.keys()].filter((id) => ids.includes(id));
-    if (!same(stayed, ids.filter((id) => old.has(id)))) change.order = ids;
+    // Without an order, new items land at the end.
+    if (!same([...stayed, ...ids.filter((id) => !old.has(id))], ids)) change.order = ids;
     changes.lists[key] = change;
   }
   return changes;
