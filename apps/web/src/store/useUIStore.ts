@@ -378,6 +378,12 @@ const queueSync = (patch: Record<string, any>) => {
   debouncedSyncPreferences();
 };
 
+/** Unsent preferences must not reach the next account. */
+export const clearPendingPreferences = () => {
+  if (syncTimer) clearTimeout(syncTimer);
+  pendingPrefs = {};
+};
+
 /** B1.3: flush pending preferences on tab close — uses RPC merge_preferences for atomic JSONB-merge */
 if (typeof window !== 'undefined') {
   const SB_URL = import.meta.env.VITE_SUPABASE_URL as string;
