@@ -540,11 +540,14 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     }
   };
 
-  /** Keeps what is being saved, for the page that comes back from signing in or paying. */
-  const keepIntent = (via: ShowIntent['via']) => saveShowIntent({
+  /** What is being saved, as chosen now. */
+  const intent = (via: ShowIntent['via']) => ({
     doc: useBoardStore.getState().document.createdAt, step, scope, scene, flat, cycle, via, action, text, names, tab: shareTab, orientation: turned, look: action === 'save' && format === 'pdf' ? pdfLook : chosenLook,
-    format: action === 'save' ? format : single ? 'image' : flat ? 'film2d' : 'film25',
+    format: (action === 'save' ? format : single ? 'image' : flat ? 'film2d' : 'film25') as SaveFormat,
   });
+
+  /** Keeps it for the page that comes back from signing in or paying. */
+  const keepIntent = (via: ShowIntent['via']) => saveShowIntent(intent(via));
 
   const resetResult = () => {
     setSaving({ step: 'none' });
@@ -606,10 +609,35 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
     setSheet('export');
   };
 
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+
+  /** Leaving while a film is being made stops it: say so, and offer to start over. */
+  const sayInterrupted = () => {
+    const posting = post.step === 'busy' && !single;
+    if (!posting && !(saving.step === 'busy' && !isStillFormat(format))) return;
+    const from = sheet;
+    // The show may close with its window: the choice comes back with it.
+    const resume = { ...intent('login'), at: Date.now(), status: 'login' as const };
+    useUIStore.getState().showToast(t('show.interrupted'), 8000, 'info', {
+      label: t('show.startAgain'),
+      run: () => {
+        if (!mounted.current) return usePlaybackStore.setState({ isShowOpen: true, isStill: false, strip: posting ? 'share' : 'save', resume });
+        setSheet(from);
+        if (posting) void prepare(flat);
+        else run(format);
+      },
+    });
+  };
+
   /** Opened straight from the board, so back from the window leads there. */
   const fromBoard = useRef(!resume && opensWith !== null);
   const closeSheet = () => {
     if (fromBoard.current) return close();
+    sayInterrupted();
     work.current?.abort();
     resetResult();
     clearShowIntent();
@@ -635,6 +663,8 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   };
 
   const close = () => {
+    sayInterrupted();
+    work.current?.abort();
     clearShowIntent();
     onClose();
   };
@@ -937,7 +967,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
           perPage={pdfChosen && !single && scopeFor('pdf', scope) === 'steps' ? { value: perPage, onChange: setPerPage } : undefined}
           look={{ value: look, onChange: (value) => { resetResult(); (format === 'pdf' ? setPdfLook : setChosenLook)(value); } }}
           pitch={format === 'pdf' ? undefined : { value: turned ?? boardPitch, onChange: (value) => { resetResult(); setTurned(value); } }}
-          label={saveLabel} busy={saving.step === 'busy'} onSave={doSave} failed={failed} onClose={closeSheet} backName={t(fromBoard.current ? 'common.board' : 'common.show')}
+          label={saveLabel} busy={saving.step === 'busy'} ready={state !== 'loading'} onSave={doSave} failed={failed} onClose={closeSheet} backName={t(fromBoard.current ? 'common.board' : 'common.show')}
           onShare={saving.step === 'downloaded' || saving.step === 'ready' ? openShare : undefined} />
       )}
       {sheet !== 'none' && sheet !== 'export' && !sharing && (

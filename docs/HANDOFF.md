@@ -43,13 +43,12 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 
 ## 3. Kto koordynuje
 
-**Zmiana 27.12.2026 wieczorem:** Krystian przekazuje koordynację z konta A nowemu agentowi. Do czasu, aż nowy
-się tu wpisze, prowadzi konto A.
+Od 27.12.2026, 21:27, koordynuje projekt Claude „INTEGRATOR TMC 2”.
 
 ## 4. Stan po 27.12.2026 (wieczór)
 
-- **Na main i na produkcji:** #414, #417–#431. Bazy migracje po `20261231110000` włącznie.
-- **Wydanie 0.25.0:** wersja, `CHANGELOG.md` i „Co nowego” (PR z tym plikiem, scalenie po „scal”).
+- **Na main i na produkcji:** #414, #417–#432. Bazy migracje po `20261231110000` włącznie.
+- **Wydanie 0.25.0** jest na produkcji (#432; `/changelog` pokazuje 0.25.0).
 - **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
 - **Teraz:** Krystian testuje produkcję. Uwagi z tej rundy idą do jednego nowego PR: najpierw odtworzenie,
   przyczyna i propozycja, kod po jego zgodzie.
@@ -135,11 +134,15 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 - **Testy w chmurze:** bez locale UTF-8 Chromium nazywał pobrany PDF z polskimi literami „download”; config E2E
   ustawia teraz `LANG=C.UTF-8`, gdy brak. Wersja przeglądarki w chmurze bywa starsza niż w repo: `executablePath`
   w tymczasowym configu (nie commitować).
-- **Production smoke, eksport PNG:** padł po wdrożeniu #427 i #428 (obie próby: brak pobrania po „Zapisz”), ręczne
-  uruchomienie 27.12 wieczorem i 8 powtórek lokalnie zielone. Przyczyna nieustalona. Po #429–#431 smoke nie
-  uruchomił się sam, bo GitHub nie dostał od Netlify informacji o wdrożeniu: sprawdź po następnym scaleniu.
-- **`pnpm e2e:site-auth`** (poza CI): 3 testy nie przechodzą (przycisk próby na Rondo i Auty, `locale` przy
-  usuwaniu konta w sklepie). Niezbadane.
+- **Production smoke** uruchamia się po każdym wypchnięciu na `main`: czeka, aż `tmcstudio.app/version.json`
+  pokaże ten commit (najwyżej 20 minut), i dopiero testuje. Netlify nie wysyła GitHubowi statusów wdrożeń. Wcześniej
+  automat ruszał tylko po workflow migracji, zanim nowa strona była opublikowana. Strony treści mają osobne wdrożenia,
+  na które smoke nie czeka.
+- **Eksport PNG w smoke po #427 i #428:** „Zapisz” kliknięte, zanim animacja była gotowa (fonty), nie robiło nic.
+  Odtworzone lokalnie i naprawione: przycisk czeka. Z tamtych przebiegów nie ma zrzutów, więc to najbardziej
+  prawdopodobna, nie potwierdzona przyczyna.
+- **`pnpm e2e:site-auth`** (poza CI, wymaga lokalnego Supabase): 3 testy były nieaktualne (przycisk płatnego planu,
+  `locale` przy usuwaniu konta). Poprawione, 8 zielonych i 1 celowo pominięty.
 - W konsoli gościa „Failed to sync preferences to cloud: Not authenticated”.
 - Newsletter: wysyłka wyłączona (brak strumienia Broadcast w Postmarku).
 - Na później: gotowa animacja na start i krótkie wprowadzenie, jeden styl pozostałych okien, osobny czas każdego

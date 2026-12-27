@@ -5,6 +5,11 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
+    "@tmc/web#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"],
+      "env": ["COMMIT_REF"]
+    },
     "@tmc/rondo#build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"],

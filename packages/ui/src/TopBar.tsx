@@ -879,7 +879,7 @@ const AccountButton: React.FC<{
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
-          <span className="hidden sm:inline">{t('topbar.signIn')}</span>
+          <span className="hidden lg:inline">{t('topbar.signIn')}</span>
         </button>
       )}
     </>
@@ -1013,13 +1013,13 @@ export const TopBar: React.FC<TopBarProps> = ({
           <div className="w-6 h-6 rounded-md bg-accent flex items-center justify-center">
             <span className="text-white text-xs font-bold">T</span>
           </div>
-          <span className="font-semibold text-text text-sm hidden whitespace-nowrap sm:block lg:hidden xl:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden">
+          <span className="font-semibold text-text text-sm hidden whitespace-nowrap xl:block">
             TMC Studio
           </span>
         </div>
 
         {/* Divider */}
-        <div className="tmc-spare w-px h-5 bg-border hidden sm:block [@media(pointer:coarse)_and_(max-width:1023px)]:hidden" />
+        <div className="tmc-spare w-px h-5 bg-border hidden lg:block" />
 
         {/* Project name + saved status */}
         <div data-tour="projects" className="flex min-w-0 items-center gap-2 px-2 py-1 -mx-2 max-sm:flex-1">

@@ -21,6 +21,7 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 - Każda zmiana sprawdzana na komputerze, telefonie, iPadzie i w trybie do druku.
 - Biblioteka, skład, ćwiczenie, konspekt i ustawienia: łatwe do klikania, nowoczesne na iPada i komputer.
 - W konspekcie datę wybiera się z kalendarza, domyślnie dziś albo jutro.
+- Wąskie okno na komputerze (768–1023 px) ma lewe menu jak iPad, a nie menu narzędzi w górnym pasku.
 - Lewe menu: „Grafiki”, „Ćwiczenia” i „Konspekty” rozwijają na dole swoje listy, „Biblioteka” pokazuje wszystko.
   Pierwszy kafelek zakłada nowy. Przy konspektach jest kalendarz: dzień z konspektem go otwiera, pusty zakłada nowy.
   Przy otwartej liście: `1` `2` `3` grafiki, ćwiczenia, konspekty; `N` nowy; `K` kalendarz. `⇧T` otwiera konspekt na pasku.
@@ -54,7 +55,7 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
   pasek (`SmartBottomBar`).
 - Telefon (makieta „Telefon w pionie”, 26.12): dwa rzędy na dole (`PhoneBar`): kroki z „− / Ruch +” i narzędzia.
   Narzędzie z własnymi opcjami otwiera się w rzędzie narzędzi; dotknięcie aktywnego kroku pokazuje jego opcje.
-  Usunięcie ruchu zawsze pyta. Telefon poziomo: oba rzędy obok siebie. „Odtwórz” rusza animację na płaskim boisku; 2,5D ma własny przełącznik.
+  Usunięcie ruchu zawsze pyta. Telefon poziomo: oba rzędy obok siebie, a u góry ten sam pasek co w pionie, także od 768 px szerokości. „Odtwórz” rusza animację na płaskim boisku; 2,5D ma własny przełącznik.
 - Telefon w pionie u góry: jeden rząd (`PhoneTopBar`), pozostałe działania w menu; X, Esc i wstecz zamykają menu i rząd narzędzi.
 - Kolejność wdrożenia: najpierw paski składu, biblioteki, konspektu i panel konta; potem wspólny układ, menu radialne
   i jasny druk.
