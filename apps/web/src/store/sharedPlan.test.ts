@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDocument, DEFAULT_SESSION_PLAN_DETAILS, type SessionPlanDetails } from '@tmc/core';
 import type { Project } from '../lib/supabase';
 
-const api = vi.hoisted(() => ({ getProjects: vi.fn(), createProject: vi.fn(), updateProject: vi.fn() }));
+const api = vi.hoisted(() => ({ getProjects: vi.fn(), createProject: vi.fn(), updateProject: vi.fn(), patchSession: vi.fn() }));
 vi.mock('../lib/supabase', async (original) => ({ ...await original<object>(), ...api }));
 
 const { changePlan, claimSharedPlan, flushPlan, mergePlans, movePlan, openPlanDate, useSharedPlanStore } = await import('./sharedPlan');
@@ -22,6 +22,7 @@ beforeEach(() => {
   api.getProjects.mockResolvedValue([]);
   api.createProject.mockImplementation(async input => ({ id: 'new', ...input }));
   api.updateProject.mockImplementation(async (id, input) => ({ id, ...input }));
+  api.patchSession.mockImplementation(async id => project(id, details({})));
   useSharedPlanStore.setState({ userId: 'coach', picked: null, drafts: {}, failed: {} });
   useBoardStore.setState({ cloudProjectId: null, cloudProjects: [] });
 });
@@ -44,6 +45,17 @@ describe('shared plan', () => {
     expect(api.createProject).not.toHaveBeenCalled();
     expect(savedDocument().sessionPlanDetails.exercises.map((e: { id: string }) => e.id)).toEqual(['old', 'new']);
     expect(savedDocument().sessionPlanDetails.staff).toBe('Jan');
+  });
+
+  it('writes only what the coach changed, so another device keeps its work', async () => {
+    const seen = project('plan', details({ exercises: [item('a')] }));
+    useBoardStore.setState({ cloudProjects: [seen] });
+    // Meanwhile the phone added a goal and an exercise.
+    api.getProjects.mockResolvedValue([project('plan', details({ objectives: 'Press', exercises: [item('a'), item('phone')] }))]);
+    changePlan(DAY, { id: 'plan', name: 'Trening', details: details({ venue: 'Orlik', exercises: [item('a'), item('mac')] }) });
+    expect(await flushPlan(DAY)).toBe(true);
+    expect(api.updateProject).not.toHaveBeenCalled();
+    expect(api.patchSession.mock.calls).toEqual([['plan', { set: { venue: 'Orlik' }, lists: { exercises: { put: [item('mac')], del: [] } } }]]);
   });
 
   it('keeps the draft when the save fails', async () => {
@@ -102,7 +114,8 @@ describe('moving and renaming a shared plan', () => {
     await first;
     await second;
     expect(api.createProject).toHaveBeenCalledTimes(1);
-    expect(api.updateProject.mock.calls[0][0]).toBe('new');
+    // Only the day changed since the plan was saved.
+    expect(api.patchSession.mock.calls).toEqual([['new', { set: { date: '2026-12-28' }, lists: {} }]]);
   });
 
   it('sends a typed name to the project and remembers a failed save', async () => {

@@ -13,6 +13,7 @@ import type { BoardDocument, BallDefaults, TextDefaults, EquipmentDefaults } fro
 import { isDevCloudActive } from './devCloud';
 import * as devCloud from './devCloud';
 import type { CloudSquad, SquadFields, SquadRow } from './squadData';
+import type { PlanChanges } from './documentMerge';
 import { buildLocalizedAuthUrl, getAuthEmailLocale } from '../auth/authEmailLocale';
 
 // Environment variables (Vite)
@@ -633,17 +634,20 @@ export async function createProject(project: ProjectInsert): Promise<Project | n
   return data as Project;
 }
 
-/** Update existing project */
-export async function updateProject(id: string, updates: ProjectUpdate): Promise<Project | null> {
-  if (isDevCloudActive()) return devCloud.updateProject(id, updates); // DEV-ONLY
+/**
+ * Update existing project. With `ifVersion` nothing is written when the content
+ * changed since that version: the call fails like a missing row (PGRST116).
+ */
+export async function updateProject(id: string, updates: ProjectUpdate, ifVersion?: number): Promise<Project | null> {
+  if (isDevCloudActive()) return devCloud.updateProject(id, updates, ifVersion); // DEV-ONLY
   if (!supabase) return null;
   
-  const { data, error } = await supabase
+  let query = supabase
     .from('projects')
     .update(updates)
-    .eq('id', id)
-    .select()
-    .single();
+    .eq('id', id);
+  if (ifVersion !== undefined) query = query.eq('version', ifVersion);
+  const { data, error } = await query.select().single();
   
   if (error) {
     logger.error('Error updating project:', error);
@@ -669,6 +673,15 @@ export async function deleteProject(id: string): Promise<boolean> {
   }
   
   return true;
+}
+
+/** Changes single fields and list items of a session's plan, keeping what others changed. */
+export async function patchSession(id: string, changes: PlanChanges): Promise<Project | null> {
+  if (isDevCloudActive()) return devCloud.patchSession(id, changes); // DEV-ONLY
+  if (!supabase) return null;
+  const { error } = await supabase.rpc('patch_session', { p_id: id, p_set: changes.set, p_lists: changes.lists });
+  if (error) throw error;
+  return getProject(id);
 }
 
 // =====================================================

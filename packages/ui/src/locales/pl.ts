@@ -448,6 +448,8 @@ export const pl: Dictionary = {
     siteLeave: 'Wyjdź do {{site}}',
   },
   common: {
+    otherDeviceCopy: '{{name}} (z tego urządzenia)',
+    savedAsCopy: 'Ten projekt zmienił się też na innym urządzeniu. Twoja wersja jest zapisana jako kopia.',
     mainNavigation: 'Główna nawigacja',
     productPages: 'Strony produktu',
     backToSite: 'Powrót na stronę {{site}}',

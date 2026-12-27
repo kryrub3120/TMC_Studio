@@ -24,6 +24,9 @@
  * test-login is no longer needed. Nothing here touches real Supabase.
  */
 
+import { applyPlanChanges, type PlanChanges } from './documentMerge';
+import { same } from './squadData';
+import { DEFAULT_SESSION_PLAN_DETAILS } from '@tmc/core';
 import type { CloudSquad, SquadFields, SquadRow } from './squadData';
 import type {
   Project,
@@ -176,7 +179,7 @@ export function createProject(project: ProjectInsert): Project {
   return created;
 }
 
-export function updateProject(id: string, updates: ProjectUpdate): Project | null {
+export function updateProject(id: string, updates: ProjectUpdate, ifVersion?: number): Project | null {
   const list = readList<Project>('projects');
   const idx = list.findIndex((p) => p.id === id);
   if (idx === -1) return null;
@@ -185,14 +188,31 @@ export function updateProject(id: string, updates: ProjectUpdate): Project | nul
     throw Object.assign(new Error('project_trashed'), { code: 'P0001' });
   }
 
+  if (ifVersion !== undefined && list[idx].version !== ifVersion) {
+    throw Object.assign(new Error('stale_version'), { code: 'PGRST116' });
+  }
+  // Like the database trigger: new content, next version.
+  const content = (document: Project['document']) => {
+    const { updatedAt: _updated, lastOpenedAt: _opened, ...rest } = document;
+    return rest;
+  };
+  const changed = updates.document !== undefined && !same(content(updates.document), content(list[idx].document));
   const updated: Project = {
     ...list[idx],
     ...updates,
+    version: list[idx].version + (changed ? 1 : 0),
     updated_at: nowIso(),
   };
   list[idx] = updated;
   writeList('projects', list);
   return updated;
+}
+
+export function patchSession(id: string, changes: PlanChanges): Project | null {
+  const project = getProject(id);
+  if (!project) return null;
+  const sessionPlanDetails = applyPlanChanges(project.document.sessionPlanDetails ?? DEFAULT_SESSION_PLAN_DETAILS, changes);
+  return updateProject(id, { document: { ...project.document, sessionPlanDetails } });
 }
 
 export function deleteProject(id: string): boolean {

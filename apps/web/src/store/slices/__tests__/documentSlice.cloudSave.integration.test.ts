@@ -13,11 +13,15 @@ import { createDocument, saveToLocalStorage, type BoardElement } from '@tmc/core
 const cloud = vi.hoisted(() => {
   let seq = 0;
   const rows = new Map<string, unknown>();
+  // Set only by the tests about two devices.
+  const versions = new Map<string, number>();
   return {
+    versions,
     rows,
     reset() {
       seq = 0;
       rows.clear();
+      versions.clear();
     },
     createProject: vi.fn(async (p: { document: unknown }) => {
       await new Promise((r) => setTimeout(r, 5));
@@ -25,13 +29,15 @@ const cloud = vi.hoisted(() => {
       rows.set(id, p.document);
       return { id, ...p };
     }),
-    updateProject: vi.fn(async (id: string, u: { document?: unknown }) => {
+    updateProject: vi.fn(async (id: string, u: { document?: unknown }, ifVersion?: number) => {
       await new Promise((r) => setTimeout(r, 5));
-      if (!rows.has(id)) {
+      if (!rows.has(id) || (ifVersion !== undefined && ifVersion !== versions.get(id))) {
         throw Object.assign(new Error('not found'), { code: 'PGRST116' });
       }
       if (u.document) rows.set(id, u.document);
-      return { id, ...u };
+      const version = versions.get(id);
+      if (version !== undefined) versions.set(id, version + 1);
+      return { id, ...u, ...(version !== undefined ? { version: version + 1 } : {}) };
     }),
   };
 });
@@ -41,7 +47,9 @@ vi.mock('../../../lib/supabase', () => ({
   createProject: cloud.createProject,
   updateProject: cloud.updateProject,
   getProject: vi.fn(async (id: string) =>
-    cloud.rows.has(id) ? { id, document: cloud.rows.get(id) } : null,
+    cloud.rows.has(id)
+      ? { id, document: cloud.rows.get(id), ...(cloud.versions.has(id) ? { version: cloud.versions.get(id) } : {}) }
+      : null,
   ),
   getProjects: vi.fn(async () => []),
   getFolders: vi.fn(async () => []),
@@ -126,6 +134,58 @@ function marker(id: string): BoardElement {
     content: id,
   } as unknown as BoardElement;
 }
+
+// First in the file: later tests leave fake-timer writes in the shared queue.
+describe('two devices', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    localStorage.clear();
+    cloud.reset();
+    useUIStore.setState({ isOnline: true, projectSaveStatus: 'saved' });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  async function savedOnce() {
+    const store = createTestStore();
+    store.getState().markDirty();
+    await runAutosave(store);
+    const id = store.getState().cloudProjectId!;
+    cloud.versions.set(id, 1);
+    // Opening reads the version this device starts from.
+    const opened = store.getState().loadFromCloud(id);
+    await vi.advanceTimersByTimeAsync(50);
+    await opened;
+    await vi.advanceTimersByTimeAsync(50);
+    return { store, id };
+  }
+  const there = (id: string, change: Record<string, unknown>) => {
+    cloud.rows.set(id, { ...(cloud.rows.get(id) as object), ...change });
+    cloud.versions.set(id, cloud.versions.get(id)! + 1);
+  };
+
+  it('keeps a copy instead of removing the drawing saved on the other device', async () => {
+    const { store, id } = await savedOnce();
+    there(id, { name: 'Phone version' });
+    store.setState((state) => ({ document: { ...state.document, name: 'Mac version' } }));
+    store.getState().markDirty();
+    await runAutosave(store);
+    expect((cloud.rows.get(id) as { name: string }).name).toBe('Phone version');
+    expect(store.getState().cloudProjectId).not.toBe(id);
+    expect((cloud.rows.get(store.getState().cloudProjectId!) as { name: string }).name).toContain('Mac version');
+  });
+
+  it('merges the plan added there with the drawing made here', async () => {
+    const { store, id } = await savedOnce();
+    there(id, { sessionPlanDetails: { date: '2026-12-28', objectives: 'From the phone', exercises: [] } });
+    store.setState((state) => ({ document: { ...state.document, name: 'Mac version' } }));
+    store.getState().markDirty();
+    await runAutosave(store);
+    expect(store.getState().cloudProjectId).toBe(id);
+    expect(cloud.rows.get(id)).toMatchObject({ name: 'Mac version', sessionPlanDetails: { objectives: 'From the phone' } });
+    expect(store.getState().document.sessionPlanDetails?.objectives).toBe('From the phone');
+  });
+});
 
 describe('cloud save integrity', () => {
   beforeEach(() => {
@@ -571,4 +631,5 @@ describe('rename of a cloud project', () => {
     expect(store.getState().isDirty).toBe(true);
     store.getState().clearAutoSaveTimer();
   });
+
 });

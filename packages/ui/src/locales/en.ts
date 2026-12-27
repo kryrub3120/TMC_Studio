@@ -446,6 +446,8 @@ export const en = {
     siteLeave: 'Leave for {{site}}',
   },
   common: {
+    otherDeviceCopy: '{{name}} (from this device)',
+    savedAsCopy: 'This project also changed on another device. Your version is saved as a copy.',
     mainNavigation: 'Main navigation',
     productPages: 'Product pages',
     backToSite: 'Back to {{site}}',
