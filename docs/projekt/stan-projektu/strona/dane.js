@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '27 grudnia 2026, 23:55',
+  data: '28 grudnia 2026, 00:50',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'Dziś o 23:44 weszła paczka poprawek: górny pasek, przerwany zapis filmu, komunikaty.',
+  zmiana: 'O 00:35 weszły: płynniejszy gładzik i język w górnym pasku.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -18,9 +18,9 @@ const STAN = {
       ['test', 'Biblioteka, foldery i kosz na 7 dni'],
       ['test', 'X, „← Tablica”, Wstecz i Esc'],
       ['test', '1 klik zaznacza, 2 otwierają'],
-      ['test', 'Dzisiejsze poprawki', 'weszły 23:44'],
-      ['trwa', 'Przybliżanie gładzikiem', 'klatkuje, ciężko reaguje'],
-      ['trwa', 'Zmiana języka po zalogowaniu', 'brak w górnym pasku'],
+      ['test', 'Poprawki z 27 grudnia', 'weszły 23:44'],
+      ['test', 'Przybliżanie gładzikiem', 'weszło 00:35'],
+      ['test', 'Zmiana języka po zalogowaniu', 'weszło 00:35'],
     ]},
     { n: 'Zapis i udostępnianie', p: [
       ['ok', 'GIF w kształcie boiska'],
@@ -51,8 +51,8 @@ const STAN = {
       ['ok', 'Logowanie przez Google'],
       ['test', 'Darmowy skład do 11 zawodników'],
       ['test', 'Dwa urządzenia, nic nie ginie'],
-      ['trwa', 'Dane poprzedniego konta po wylogowaniu'],
-      ['trwa', 'Regulamin przy koncie i mail powitalny'],
+      ['test', 'Dane poprzedniego konta po wylogowaniu', 'weszło 00:07'],
+      ['test', 'Regulamin przy koncie i mail powitalny', 'weszło 00:20'],
       ['trwa', 'Kupowanie Pro', 'błąd na iPhonie'],
       ['brak', 'Logowanie Apple', 'ok. 10 stycznia'],
     ]},
@@ -88,18 +88,17 @@ const STAN = {
     ]},
   ],
   klikaj: [
+    'Gładzik i język w górnym pasku',
+    'Nowe konto przez Google: przychodzi mail „Witamy”',
+    'Wylogowanie i drugie konto w jednym Chrome (D1)',
     'Skład: nazwa drużyny zostaje po odświeżeniu (M2)',
     'Sesja: zmiana zostaje po odświeżeniu (M3)',
     'Wydruk sesji: cztery układy (M4)',
-    'Zapis obrazu PNG (M6)',
-    'Biblioteka: usuń, cofnij, przywróć z kosza (M7)',
   ],
   nieKlikaj: [
     'iPhone: film 2,5D z logowaniem',
     'Kupowanie Pro',
-    'Gładzik i zmiana języka',
     'Przeglądanie i usuwanie w sesji',
-    'Drugie konto w tym samym profilu Chrome',
   ],
   krystian: [
     'Narysować ćwiczenia: 30 rond i 20 autów',
