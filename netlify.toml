@@ -56,6 +56,10 @@
 [functions."service-check"]
   schedule = "*/5 * * * *"
 
+# TMC Admin Statistics: copies Search Console, Analytics and new subscriptions once a night.
+[functions."stats-refresh"]
+  schedule = "0 3 * * *"
+
 # API routes to functions (MUST be first!)
 [[redirects]]
   from = "/api/*"

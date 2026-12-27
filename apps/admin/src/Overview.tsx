@@ -5,6 +5,9 @@ import { OPS_COPY } from "./opsCopy";
 import { TeamPage } from "./Team";
 import { NewsletterPage } from "./Newsletter";
 import { SocialPage } from "./Social";
+import { StatsPage } from "./Stats";
+import { visitors, type Stats } from "./stats";
+import { STATS_COPY } from "./statsCopy";
 import { ClubsPage, expiringClubs, GrantSection, type Club } from "./Clubs";
 import { CLUBS_COPY } from "./clubsCopy";
 import type { TeamRole } from "./roles";
@@ -12,7 +15,7 @@ import { OVERVIEW_COPY, type OverviewCopy } from "./overviewCopy";
 import type { Lang } from "./types";
 import "./overview.css";
 
-export const SECTIONS = ["dashboard", "users", "clubs", "payments", "social", "newsletter", "drills", "team", "services"] as const;
+export const SECTIONS = ["dashboard", "users", "clubs", "payments", "stats", "social", "newsletter", "drills", "team", "services"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 /** The section survives a reload through the address (#users). */
@@ -150,6 +153,16 @@ function DashboardPage({
       };
     }, [session, role]),
   );
+  // Visitors come from the nightly copy, so the dashboard never waits for Google.
+  const traffic = useLoad<Stats | null>(
+    useCallback(
+      () => (role === "owner" || role === "viewer"
+        ? (session.read("admin_stats", { p_days: 28 }) as Promise<Stats>)
+        : Promise.resolve(null)),
+      [session, role],
+    ),
+  );
+  const seen = traffic.data?.runs ? visitors(traffic.data) : null;
   const todo = data
     ? [
         ...(waiting.data?.reviews
@@ -246,6 +259,12 @@ function DashboardPage({
                 <dd>{data.paying}</dd>
                 <dd className="adm-ov-note">{copy.payingHint}</dd>
               </div>
+              {traffic.data?.runs && (
+              <div>
+                <dt>{STATS_COPY[lang].visitors}, {copy.days(28)}</dt>
+                {seen === null ? <dd className="adm-ov-note">{STATS_COPY[lang].notConnected}</dd> : <dd>{seen}</dd>}
+              </div>
+              )}
               {seesMoney && (
               <div>
                 <dt>{copy.revenue}</dt>
@@ -572,6 +591,8 @@ export function Overview({
         />
       ) : section === "payments" ? (
         <PaymentsPage lang={lang} session={session} />
+      ) : section === "stats" ? (
+        <StatsPage lang={lang} session={session} />
       ) : section === "clubs" ? (
         <ClubsPage lang={lang} session={session} canChange={canChange} />
       ) : section === "social" ? (

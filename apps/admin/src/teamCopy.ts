@@ -43,7 +43,7 @@ export const TEAM_COPY: Record<Lang, TeamCopy> = {
     edit: "Zmień role",
     saveRoles: "Zapisz role",
     roles: {
-      viewer: { name: "Podgląd", does: "Widzi pulpit, użytkowników, kluby, newsletter i usługi. Niczego nie zmienia, nie widzi kwot." },
+      viewer: { name: "Podgląd", does: "Widzi pulpit, użytkowników, kluby, statystyki, newsletter i usługi. Niczego nie zmienia, nie widzi kwot." },
       support: { name: "Obsługa", does: "Nadaje Pro i prowadzi kluby, bez kwot." },
       content: { name: "Treści", does: "Tworzy i poprawia ćwiczenia. Publikujesz Ty." },
       social: { name: "Social media", does: "Przygotowuje i planuje wpisy. Bez Twojej zgody nic nie jest zatwierdzone." },
@@ -84,7 +84,7 @@ export const TEAM_COPY: Record<Lang, TeamCopy> = {
     edit: "Change roles",
     saveRoles: "Save roles",
     roles: {
-      viewer: { name: "Viewer", does: "Sees the dashboard, users, clubs, newsletter and services. Changes nothing, sees no amounts." },
+      viewer: { name: "Viewer", does: "Sees the dashboard, users, clubs, statistics, newsletter and services. Changes nothing, sees no amounts." },
       support: { name: "Support", does: "Grants Pro and looks after clubs, without amounts." },
       content: { name: "Content", does: "Creates and edits drills. You publish." },
       social: { name: "Social media", does: "Prepares and plans posts. Nothing is approved without you." },
@@ -125,7 +125,7 @@ export const TEAM_COPY: Record<Lang, TeamCopy> = {
     edit: "Cambiar roles",
     saveRoles: "Guardar roles",
     roles: {
-      viewer: { name: "Lectura", does: "Ve el resumen, usuarios, clubes, newsletter y servicios. No cambia nada ni ve importes." },
+      viewer: { name: "Lectura", does: "Ve el resumen, usuarios, clubes, estadísticas, newsletter y servicios. No cambia nada ni ve importes." },
       support: { name: "Soporte", does: "Concede Pro y gestiona los clubes, sin importes." },
       content: { name: "Contenidos", does: "Crea y edita ejercicios. Tú publicas." },
       social: { name: "Redes sociales", does: "Prepara y planifica publicaciones. Nada se aprueba sin ti." },
