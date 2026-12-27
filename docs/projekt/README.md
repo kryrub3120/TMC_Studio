@@ -9,7 +9,8 @@ tutaj, dopiero potem do kodu.
 - **Ekrany, uwagi, decyzje i różnice w ustaleniach:** [`ekrany.md`](ekrany.md).
 - **Szczegóły do wdrożenia:** [film i druk](opisy/film.md), [konspekt](opisy/konspekt.md), [napisy](opisy/napisy.md),
   [X i cofanie](opisy/cofanie.md), [PDF i znak](opisy/pdf-znak.md), [telefon](opisy/telefon.md),
-  [kliknięcia](opisy/klikniecia.md), [Social Media w adminie](opisy/social-media.md), [wydruk sesji, kosz i ikonki](opisy/wydruk-kosz.md).
+  [kliknięcia](opisy/klikniecia.md), [Social Media w adminie](opisy/social-media.md), [wydruk sesji, kosz i ikonki](opisy/wydruk-kosz.md),
+  [drużyny, Team i Klub](opisy/druzyny.md).
   „Save image / PDF”, Udostępnij i lista linków: `docs/handoff/makiety/zapis-pdf/` (PR #399).
 
 ## Zasady

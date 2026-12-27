@@ -14,6 +14,8 @@ interface FakeData {
   otherMembers?: number;
   customerId?: string | null;
   projects?: string[];
+  /** Projects of a club somebody else owns. */
+  clubProjects?: string[];
   avatars?: string[];
   subscriptions?: Array<{ id: string; status: string }>;
   stripeError?: { code?: string; message: string };
@@ -36,7 +38,7 @@ function fakes(data: FakeData = {}) {
                 table === 'organizations'
                   ? ok(rows(data.ownedClubs ?? []))
                   : table === 'projects'
-                    ? ok(rows(data.projects ?? []))
+                    ? ok([...rows(data.projects ?? []), ...(data.clubProjects ?? []).map((id) => ({ id, organization_id: 'other-club' }))])
                     : ok([]);
               return Object.assign(result, {
                 maybeSingle: () => ok(table === 'profiles' ? { stripe_customer_id: data.customerId ?? null } : null),
@@ -126,6 +128,12 @@ describe('account deletion', () => {
       `remove avatars ${USER}/avatar.png`,
       `deleteUser ${USER}`,
     ]);
+  });
+
+  it('leaves the thumbnails of work that stays with a club', async () => {
+    const { supabase, calls } = fakes({ projects: ['p1'], clubProjects: ['club-1'] });
+    await deleteUserAccount({ supabase, stripe: null }, USER);
+    expect(calls).toEqual(['remove thumbnails p1/thumbnail.png', `deleteUser ${USER}`]);
   });
 
   it('skips Stripe for a user who never paid', async () => {

@@ -679,7 +679,7 @@ export interface SquadPlayer {
   isGoalkeeper?: boolean;
 }
 
-export const FREE_SQUAD_LIMIT = 5;
+export const FREE_SQUAD_LIMIT = 11;
 export const PREMIUM_SQUAD_PER_TEAM_LIMIT = 35;
 export const PREMIUM_SQUAD_TOTAL_LIMIT = PREMIUM_SQUAD_PER_TEAM_LIMIT * 4;
 
@@ -781,6 +781,9 @@ export interface CoachingProfile {
   logoDataUrl?: string;
   staff: StaffPreset[];
   squad?: SquadPlayer[];
+  /** Name of the coach's own team and of its two saved squads (home, away). */
+  teamName?: string;
+  lineupNames?: [string, string];
   positionGroups?: CoachingPositionGroup[];
   sessionDefaults?: SessionDefaults;
 }

@@ -12,6 +12,8 @@ import type { BoardDocument, BallDefaults, TextDefaults, EquipmentDefaults } fro
 // devCloud.ts and the isDevCloudActive() guards below.
 import { isDevCloudActive } from './devCloud';
 import * as devCloud from './devCloud';
+import type { CloudSquad, SquadFields, SquadRow } from './squadData';
+import type { PlanChanges } from './documentMerge';
 import { buildLocalizedAuthUrl, getAuthEmailLocale } from '../auth/authEmailLocale';
 
 // Environment variables (Vite)
@@ -67,7 +69,6 @@ export type User = {
   avatar_url?: string;
   subscription_tier: 'free' | 'pro' | 'team';
   stripe_customer_id?: string | null;
-  team_id?: string | null;
   /** Club whose Team subscription covers this user as a member, if any. */
   club_organization_id?: string | null;
   preferences?: UserPreferences;
@@ -194,7 +195,6 @@ export async function getCurrentUser(authUser?: SupabaseAuthUser | null): Promis
     avatar_url: profile.avatar_url ?? undefined,
     subscription_tier: profile.subscription_tier ?? 'free',
     stripe_customer_id: profile.stripe_customer_id ?? null,
-    team_id: profile.team_id ?? null,
     club_organization_id: clubOrganizationId,
   };
 }
@@ -634,17 +634,20 @@ export async function createProject(project: ProjectInsert): Promise<Project | n
   return data as Project;
 }
 
-/** Update existing project */
-export async function updateProject(id: string, updates: ProjectUpdate): Promise<Project | null> {
-  if (isDevCloudActive()) return devCloud.updateProject(id, updates); // DEV-ONLY
+/**
+ * Update existing project. With `ifVersion` nothing is written when the content
+ * changed since that version: the call fails like a missing row (PGRST116).
+ */
+export async function updateProject(id: string, updates: ProjectUpdate, ifVersion?: number): Promise<Project | null> {
+  if (isDevCloudActive()) return devCloud.updateProject(id, updates, ifVersion); // DEV-ONLY
   if (!supabase) return null;
   
-  const { data, error } = await supabase
+  let query = supabase
     .from('projects')
     .update(updates)
-    .eq('id', id)
-    .select()
-    .single();
+    .eq('id', id);
+  if (ifVersion !== undefined) query = query.eq('version', ifVersion);
+  const { data, error } = await query.select().single();
   
   if (error) {
     logger.error('Error updating project:', error);
@@ -670,6 +673,57 @@ export async function deleteProject(id: string): Promise<boolean> {
   }
   
   return true;
+}
+
+/** Changes single fields and list items of a session's plan, keeping what others changed. */
+export async function patchSession(id: string, changes: PlanChanges): Promise<Project | null> {
+  if (isDevCloudActive()) return devCloud.patchSession(id, changes); // DEV-ONLY
+  if (!supabase) return null;
+  const { error } = await supabase.rpc('patch_session', { p_id: id, p_set: changes.set, p_lists: changes.lists });
+  if (error) throw error;
+  return getProject(id);
+}
+
+// =====================================================
+// SQUAD API
+// =====================================================
+
+/** The coach's own squad; null when there is none yet. Throws when it cannot be read. */
+export async function getMySquad(userId: string): Promise<CloudSquad | null> {
+  if (isDevCloudActive()) return devCloud.getMySquad(); // DEV-ONLY
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('squads')
+    .select('id, version, name, lineup_names, people, groups, defaults, squad_players(id, lineup, position, number, name, goalkeeper)')
+    .eq('owner_id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const { squad_players, lineup_names, ...rest } = data as unknown as Omit<CloudSquad, 'players' | 'lineupNames'>
+    & { squad_players: SquadRow[]; lineup_names: string[] };
+  return { ...rest, lineupNames: lineup_names, players: [...squad_players].sort((a, b) => a.position - b.position) };
+}
+
+export async function createMySquad(userId: string, squad: SquadFields): Promise<CloudSquad> {
+  if (isDevCloudActive()) return devCloud.createMySquad(squad); // DEV-ONLY
+  if (!supabase) throw new Error('Cloud is off');
+  const { lineupNames, ...fields } = squad;
+  const { data, error } = await supabase
+    .from('squads')
+    .insert({ ...fields, lineup_names: lineupNames, owner_id: userId })
+    .select('id, version')
+    .single();
+  if (error) throw error;
+  return { ...squad, id: data.id as string, version: data.version as number, players: [] };
+}
+
+/** The new version, or null when somebody saved after `version`: read and merge. */
+export async function saveSquad(id: string, version: number, squad: SquadFields, players: SquadRow[]): Promise<number | null> {
+  if (isDevCloudActive()) return devCloud.saveSquad(id, version, squad, players); // DEV-ONLY
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('save_squad', { p_id: id, p_version: version, p_squad: squad, p_players: players });
+  if (error) throw error;
+  return data as number | null;
 }
 
 // =====================================================

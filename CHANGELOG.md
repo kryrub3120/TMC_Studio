@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Drużyna i bezpieczny zapis (2026-12-27)
+- Ustawienia → Skład i stroje: **Twoja drużyna** z nazwą i dwoma składami. Skład, sztab bez konta, grupy, miejsce i godzina treningu są zapisane w drużynie na koncie.
+- Darmowy plan: skład do **11 zawodników** (było 5).
+- Zapis z drugiego urządzenia nie kasuje zmian: konspekt łączy pola i ćwiczenia, a gdy rysunek zmienił się na obu, druga wersja zapisuje się jako kopia.
+- Baza gotowa pod Team i Klub (składy, sztaby, prawa, limity); praca klubu zostaje w klubie. Zakup Team przestał używać starych tabel.
+
 ### Wydruk sesji, kosz i panel „Dodaj” (2026-12-27)
 - Przycisk PDF sesji otwiera okno z układami: Na trening (1 strona), Minimalny, Średni, Pełny. Wydruk ma wszystkie wpisane pola; można go wydrukować czarno-biało.
 - Czarno-biały wydruk rozróżnia drużyny: czarna, biała z grubą obwódką, paski, jasnoszara; bramkarz ma drugą obwódkę.

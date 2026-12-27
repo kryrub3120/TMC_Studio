@@ -31,7 +31,7 @@ describe('account export', () => {
 
     expect(Object.keys(data)).toEqual([
       'exported_at', 'profile', 'projects', 'project_folders', 'project_tags', 'organization_memberships',
-      'saved_drills', 'training_plans', 'training_plan_items', 'entitlements', 'shared_animations', 'subscribers',
+      'saved_drills', 'training_plans', 'training_plan_items', 'entitlements', 'shared_animations', 'squads', 'squad_players', 'subscribers',
     ]);
     expect(data.exported_at).toBe('2026-12-11T15:00:00.000Z');
     expect(data.projects).toEqual([{ id: 'p1', name: 'Rondo 4v2', document: { steps: [] } }]);
@@ -44,13 +44,18 @@ describe('account export', () => {
         expect(query.select).not.toContain('token');
       } else if (query.table === 'training_plan_items') {
         expect(query.eq).toEqual(['training_plans.user_id', USER]);
+      } else if (query.table === 'squads') {
+        expect(query.eq).toEqual(['owner_id', USER]);
+      } else if (query.table === 'squad_players') {
+        expect(query.eq).toEqual(['squads.owner_id', USER]);
       } else {
         expect(query.eq).toEqual(['user_id', USER]);
       }
     }
     expect(queries.map((q) => q.table).sort()).toEqual([
       'entitlements', 'organization_members', 'project_folders', 'project_tags', 'projects',
-      'saved_drills', 'shared_animations', 'subscribers', 'training_plan_items', 'training_plans',
+      'saved_drills', 'shared_animations', 'squad_players', 'squads', 'subscribers', 'training_plan_items',
+      'training_plans',
     ]);
   });
 

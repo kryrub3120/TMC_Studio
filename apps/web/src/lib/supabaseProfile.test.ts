@@ -88,7 +88,7 @@ describe('getCurrentUser', () => {
     expect(user).toMatchObject({ subscription_tier: 'free', club_organization_id: null });
   });
 
-  it('returns team_id from the fresh profile record', async () => {
+  it('takes the plan from the fresh profile record', async () => {
     const authUser = {
       id: 'user-1',
       email: 'coach@example.com',
@@ -105,7 +105,6 @@ describe('getCurrentUser', () => {
         avatar_url: null,
         subscription_tier: 'team',
         stripe_customer_id: 'cus_123',
-        team_id: 'team-123',
       },
       error: null,
     });
@@ -120,7 +119,6 @@ describe('getCurrentUser', () => {
       id: 'user-1',
       subscription_tier: 'team',
       stripe_customer_id: 'cus_123',
-      team_id: 'team-123',
     });
   });
 });

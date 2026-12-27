@@ -24,6 +24,9 @@ insert into public.profiles (id, email)
     ('44444444-4444-4444-4444-444444444444', 'invitee@test.local')
   on conflict (id) do nothing;
 
+-- The club has an active Team plan; without one its shared work is read-only.
+update public.profiles set subscription_tier = 'team' where id = '11111111-1111-1111-1111-111111111111';
+
 -- The on_organization_created trigger adds the owner as a member.
 insert into public.organizations (id, name, owner_id)
   values ('aaaaaaaa-0000-0000-0000-000000000001', 'Test Club', '11111111-1111-1111-1111-111111111111');

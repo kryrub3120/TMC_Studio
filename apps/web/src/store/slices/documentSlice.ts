@@ -67,6 +67,8 @@ import {
   type Project,
   type ProjectFolder,
 } from "../../lib/supabase";
+import { mergeDocuments } from "../../lib/documentMerge";
+import { same } from "../../lib/squadData";
 import { boardSquad } from '../../utils/boardSquad';
 import { shiftElement } from '../../utils/pitchView';
 import { withoutGroupMembers } from './groupsSlice';
@@ -84,8 +86,13 @@ let cloudSaveQueue: Promise<void> = Promise.resolve();
  */
 export const CLOUD_PROJECT_STORAGE_KEY = "tmc-studio-cloud-project";
 
+/** What the cloud had when this device last read or wrote the open project. */
+let seen: { projectId: string; version: number; document?: BoardDocument } | null = null;
+
 interface PersistedCloudProject {
   projectId: string;
+  /** Version of the content the local document started from. */
+  version?: number;
   /** Fingerprint of the local document the id belongs to. */
   documentCreatedAt: string;
 }
@@ -96,10 +103,12 @@ export function persistCloudProjectId(
 ): void {
   try {
     if (!projectId) {
+      seen = null;
       localStorage.removeItem(CLOUD_PROJECT_STORAGE_KEY);
       return;
     }
     const value: PersistedCloudProject = { projectId, documentCreatedAt };
+    if (seen?.projectId === projectId) value.version = seen.version;
     localStorage.setItem(CLOUD_PROJECT_STORAGE_KEY, JSON.stringify(value));
   } catch {
     // Storage can be unavailable (private mode, quota). Cloud save still works
@@ -108,6 +117,7 @@ export function persistCloudProjectId(
 }
 
 export function restoreCloudProjectId(doc: BoardDocument | null): string | null {
+  seen = null;
   if (!doc) return null;
   try {
     const raw = localStorage.getItem(CLOUD_PROJECT_STORAGE_KEY);
@@ -117,12 +127,19 @@ export function restoreCloudProjectId(doc: BoardDocument | null): string | null 
       typeof parsed.projectId === "string" &&
       parsed.documentCreatedAt === doc.createdAt
     ) {
+      if (typeof parsed.version === "number") seen = { projectId: parsed.projectId, version: parsed.version };
       return parsed.projectId;
     }
   } catch {
     // Corrupted entry: treat as a local-only document.
   }
   return null;
+}
+
+function sawProject(project: Project, documentCreatedAt: string): void {
+  if (typeof project.version !== "number") return;
+  seen = { projectId: project.id, version: project.version, document: structuredClone(project.document) };
+  persistCloudProjectId(project.id, documentCreatedAt);
 }
 
 /**
@@ -774,14 +791,46 @@ export const createDocumentSlice: StateCreator<
             return false;
           }
 
+          /** The other side's changes, when they were merged into this save. */
+          let merged: BoardDocument | null = null;
+          const startSeq = get().changeSeq;
           if (targetProjectId) {
             try {
-              const project = await updateProject(targetProjectId, {
+              const changes = {
                 name: document.name,
                 description: updatedDoc.description ?? null,
                 document: updatedDoc,
-              });
-              if (!project) throw new Error("Failed to update project");
+              };
+              const known = seen?.projectId === targetProjectId ? seen : null;
+              try {
+                const project = known
+                  ? await updateProject(targetProjectId, changes, known.version)
+                  : await updateProject(targetProjectId, changes);
+                if (!project) throw new Error("Failed to update project");
+                sawProject(project, updatedDoc.createdAt);
+              } catch (error) {
+                if (!known || (error as { code?: string }).code !== "PGRST116") throw error;
+                const server = await getProject(targetProjectId);
+                if (!server) throw error;
+                // Somebody saved this project since we read it (another device or tab).
+                merged = known.document
+                  ? mergeDocuments(known.document, updatedDoc, server.document)
+                  : same(updatedDoc.steps, server.document.steps) ? updatedDoc : null;
+                if (merged) {
+                  const project = await updateProject(targetProjectId,
+                    { name: merged.name, description: merged.description ?? null, document: merged }, server.version);
+                  if (!project) throw new Error("Failed to update project");
+                  // Adopted below only when nothing was typed meanwhile; else the next save merges again.
+                  if (get().changeSeq === startSeq) sawProject(project, updatedDoc.createdAt);
+                } else {
+                  // Both changed the drawing: keep theirs, and ours as a copy.
+                  updatedDoc.name = translate("common.otherDeviceCopy", { name: updatedDoc.name });
+                  targetProjectId = null;
+                  op = "create";
+                  set((state) => ({ document: { ...state.document, name: updatedDoc.name } }));
+                  useUIStore.getState().showToast(translate("common.savedAsCopy"), 8000, "info");
+                }
+              }
             } catch (error) {
               // PGRST116 = the row is not visible any more (deleted elsewhere
               // or restored id from another account). Save as a new project
@@ -798,13 +847,28 @@ export const createDocumentSlice: StateCreator<
           }
           if (!targetProjectId) {
             const project = await createProject({
-              name: document.name,
+              name: updatedDoc.name,
               description: updatedDoc.description ?? null,
               document: updatedDoc,
             });
             if (!project) throw new Error("Failed to create project");
             set({ cloudProjectId: project.id });
             persistCloudProjectId(project.id, updatedDoc.createdAt);
+            sawProject(project, updatedDoc.createdAt);
+          }
+
+          // Show what came from the other device, unless the coach typed meanwhile.
+          if (merged && get().changeSeq === startSeq && get().cloudProjectId === targetProjectId) {
+            const index = Math.min(get().currentStepIndex, merged.steps.length - 1);
+            const shown = structuredClone(merged.steps[index]?.elements ?? []);
+            const changed = !same(shown, get().elements);
+            set({
+              isSaving: false,
+              document: structuredClone(merged),
+              ...(changed ? { elements: shown, currentStepIndex: index, selectedIds: [], history: [{ elements: structuredClone(shown), selectedIds: [] }], historyIndex: 0 } : {}),
+            });
+            noteSaveSucceeded(trigger, op);
+            return true;
           }
 
           // A cloud request may finish after the user has already typed another
@@ -858,6 +922,7 @@ export const createDocumentSlice: StateCreator<
         };
         const elements = doc.steps[0]?.elements ?? [];
 
+        sawProject(project, doc.createdAt);
         set({
           document: doc,
           guestImportSeq: null,
@@ -877,8 +942,9 @@ export const createDocumentSlice: StateCreator<
 
         // Record lastOpenedAt through the write queue so it can never land
         // after (and overwrite) a newer autosave of the same project.
+        // Only over the version just read: an older copy must never replace newer work.
         void enqueueCloudWrite(() =>
-          updateProject(projectId, { document: doc }),
+          updateProject(projectId, { document: doc }, project.version),
         ).catch(() => {});
 
         return true;

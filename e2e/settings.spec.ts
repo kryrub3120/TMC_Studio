@@ -324,7 +324,7 @@ test.describe('Settings persistence', () => {
     await expect(page.getByTestId('pitch-lines')).toHaveAttribute('aria-pressed', 'false');
   });
 
-  test('Free users can manage five players and recover a slot', async ({ page }) => {
+  test('Free users can manage eleven players and recover a slot', async ({ page }) => {
     await page.evaluate(() => {
       localStorage.removeItem('tmc-studio-board');
       localStorage.setItem('tmc-studio-dev-cloud-user', 'dev-free-user');
@@ -349,14 +349,14 @@ test.describe('Settings persistence', () => {
     await page.waitForLoadState('networkidle');
     await openSettings(page, 'squad');
 
-    for (let number = 1; number <= 5; number += 1) {
+    for (let number = 1; number <= 11; number += 1) {
       await page.getByTestId('squad-name-input').fill(`Free Player ${number}`);
       await page.getByTestId('squad-number-input').fill(String(number));
       await page.getByTestId('squad-add-player').click();
     }
     await expect(page.getByTestId('squad-name-input')).toBeHidden();
-    await expect(page.getByLabel(/Edit Free Player 1 name|Zmień nazwę zawodnika Free Player 1/i)).toBeVisible();
-    await page.getByRole('button', { name: /Remove Free Player 1|Usuń Free Player 1/i }).click({ force: true });
+    await expect(page.getByLabel(/(Edit Free Player 1 name|Zmień nazwę zawodnika Free Player 1)$/i)).toBeVisible();
+    await page.getByRole('button', { name: /^(Remove|Usuń) Free Player 1$/i }).click({ force: true });
     await expect(page.getByTestId('squad-name-input')).toBeVisible();
   });
 

@@ -139,11 +139,10 @@ export function derivePlan(
  */
 export function accessFromUser(user: {
   subscription_tier?: 'free' | 'pro' | 'team';
-  team_id?: string | null;
   club_organization_id?: string | null;
 } | null): { isPro: boolean; isTeam: boolean; teamId: string | null } {
   const tier = user?.subscription_tier;
-  const teamId = user?.team_id ?? user?.club_organization_id ?? null;
+  const teamId = user?.club_organization_id ?? null;
   const isTeam = tier === 'team' || teamId !== null;
   return { isPro: isTeam || tier === 'pro', isTeam, teamId };
 }
