@@ -12,6 +12,17 @@ export function languageFromSearch(search: string): Language | null {
   return lang && (LANGUAGES as readonly string[]).includes(lang) ? (lang as Language) : null;
 }
 
+/**
+ * On the board a `lang` has done its job once remembered. Left in the address it
+ * would win over a language chosen later, on every reload.
+ */
+export function dropBoardLanguageFromUrl(): void {
+  const url = new URL(window.location.href);
+  if (url.pathname !== '/board' || !languageFromSearch(url.search)) return;
+  url.searchParams.delete('lang');
+  window.history.replaceState(window.history.state, '', url);
+}
+
 /** Remembers the language so later visits and non-React helpers (translate()) use it too. */
 export function rememberLanguageFromUrl(search: string, storage: Storage | undefined = globalThis.localStorage): Language | null {
   const language = languageFromSearch(search);
