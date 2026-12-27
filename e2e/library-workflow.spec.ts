@@ -196,15 +196,20 @@ test.describe("Coaching library workflow", () => {
       });
     });
     await sheet.getByTestId("plan-print").click();
+    const printWindow = page.getByTestId("session-pdf");
+    await printWindow.getByTestId("pdf-print").click();
     await expect(page.locator("html")).toHaveAttribute("data-print-called", "true");
+    await printWindow.getByRole("button", { name: "Zamknij" }).click();
 
     const downloadPromise = page.waitForEvent("download", { timeout: 30_000 });
     await page.getByTestId("rail-pdf").click();
+    await printWindow.getByTestId("pdf-save").click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe("MD-2-wysoki-pressing, 12.08.2026.pdf");
     const sessionPdfPath = testInfo.outputPath("session.pdf");
     await download.saveAs(sessionPdfPath);
     expect((await stat(sessionPdfPath)).size).toBeGreaterThan(10_000);
+    await printWindow.getByRole("button", { name: "Zamknij" }).click();
 
     await page.reload();
     await page.waitForLoadState("networkidle");

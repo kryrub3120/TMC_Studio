@@ -5,7 +5,8 @@ import { DEFAULT_SESSION_PLAN_DETAILS } from '@tmc/core';
 import { drawBoardPage, pageOrientation, sheetLayout } from './boardPdf';
 import { registerFonts } from './pdfPage';
 import { buildSessionCard } from './sessionCard';
-import { drawSessionCard } from './sessionPdf';
+import { layoutSession } from './sessionLayout';
+import { measureWith, paintPages } from './sessionPrint';
 
 const font = (name: string) => readFileSync(new URL(`../assets/pdf-fonts/${name}.ttf`, import.meta.url)).toString('base64');
 const fonts = { regular: font('Inter-Regular'), bold: font('Inter-Bold'), display: font('Anton-Regular') };
@@ -34,7 +35,12 @@ describe('TMC Studio mark in PDFs', () => {
         exercises: Array.from({ length: 6 }, (_, i) => ({ id: String(i), projectId: String(i), name: 'Gra', durationMinutes: 10, notes: 'Notatka. '.repeat(120) })) },
     });
     const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
-    drawSessionCard(pdf, card, fonts, [], undefined, mark);
+    const { pages } = layoutSession({
+      card, layout: 'full', parts: { squad: true, notes: true, staff: true, load: true }, forPrint: false, pictures: [], logo: 0,
+      labels: { goal: '', load: '', staff: '', beforeTraining: '', note: '', content: '', organization: '', progression: '', equipment: '' },
+      measure: measureWith(new jsPDF({ unit: 'pt', format: 'a4' }), fonts),
+    });
+    paintPages(pdf, pages, { fonts, measure: () => 0, pictures: [], mark });
     expect(pdf.getNumberOfPages()).toBeGreaterThan(1);
     expect(links(pdf.output())).toBe(pdf.getNumberOfPages());
   });

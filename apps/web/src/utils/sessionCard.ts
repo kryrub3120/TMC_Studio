@@ -1,6 +1,6 @@
 /**
  * What goes on the training card (the session PDF). Only filled fields make it
- * onto the card; the drawing is in sessionPdf.ts.
+ * onto the card; the plan is laid out in sessionLayout.ts, one exercise is drawn in sessionPdf.ts.
  */
 import { planDisplayName } from '@tmc/core';
 import type { BoardDocument, CoachingProfile, ExerciseDetails, SessionExerciseItem, SessionPlanDetails } from '@tmc/core';
@@ -15,24 +15,25 @@ export interface SessionCardSource {
   exerciseDetails?: BoardDocument['exerciseDetails'];
 }
 
-export interface Labelled {
-  label?: string;
-  text: string;
-}
-
 export interface SessionCardExercise {
-  title: string;
-  /** Name without the number, for the block of the timeline. */
   name: string;
   /** Start time, empty when the plan has none. */
   time: string;
-  meta: string;
   minutes: number;
-  /** What the exercise teaches, printed in colour under the title. */
-  focus: string;
-  body: string[];
+  /** Time, series and number of players. */
+  meta: string[];
+  category: string;
+  objective: string;
+  /** The note the coach wrote for this exercise in this plan. */
+  note: string;
+  content: string;
+  organization: string;
   /** Coaching points, one bullet each. */
   points: string[];
+  progression: string;
+  equipment: string;
+  /** What the staff does during this exercise. */
+  staffTasks: string;
   board?: BoardDocument;
 }
 
@@ -43,15 +44,19 @@ export interface Fact {
 
 export interface SessionCard {
   title: string;
-  subtitle: string;
+  /** Date and hours. */
+  when: string;
+  /** Total time, number of players, microcycle day, venue. */
+  facts: string[];
   club: string;
   logo?: string;
-  facts: Fact[];
-  lead: Labelled[];
+  goal: string;
+  load: string;
+  staff: string;
+  beforeTraining: string;
+  squad: { label: string; players: string }[];
   exercises: SessionCardExercise[];
-  /** Squad and tasks of the staff: a name, then what goes with it. */
-  lists: { title: string; lines: Labelled[] }[];
-  /** Short notes printed side by side at the end. */
+  /** Notes for the whole training, printed at the end. */
   notes: { title: string; text: string }[];
 }
 
@@ -101,29 +106,22 @@ export const bulletLines = (value: string | undefined) => (value ?? '')
   .map((line) => line.replace(/^\s*(?:[•·*–-]\s+|•)/, '').trim())
   .filter(Boolean);
 
-function labelled(pairs: [string | undefined, string | undefined][]): Labelled[] {
-  return pairs.flatMap(([label, text]) => (filled(text) ? [{ label, text: filled(text) }] : []));
-}
-
 export function buildSessionCard({ name, details, profile, projects, language, t }: SessionCardInput): SessionCard {
   const session = (key: string) => t(`coaching.session.${key}`);
+  const card = (key: string) => t(`coaching.card.${key}`);
   const total = details.exercises.reduce((sum, item) => sum + item.durationMinutes, 0);
   const end = total ? clockAfter(details.startTime, total) : '';
   const start = clockAfter(details.startTime, 0);
-  const subtitle = [
+  const when = [
     details.date ? longDate(details.date, language) : '',
     start && (end ? `${start}–${end}` : start),
   ].filter(Boolean).join(', ');
-
-  const card = (key: string) => t(`coaching.card.${key}`);
   const staff = details.staff.split(',').map((value) => value.trim()).filter(Boolean).join(', ');
-  const facts = [
-    { label: card('time'), value: total ? `${total} min` : '' },
-    { label: card('players'), value: filled(details.playerCount) },
-    { label: session('microcycleDay'), value: filled(details.microcycleDay) },
-    { label: session('venue'), value: filled(details.venue) },
-    { label: session('staff'), value: staff },
-  ].filter((fact) => fact.value);
+  const players = filled(details.playerCount);
+  /** "Name: task" of everyone on the staff who has one. */
+  const tasks = (pick: (row: SessionPlanDetails['staffAssignments'][number]) => string | undefined) => details.staffAssignments
+    .flatMap((row) => (filled(pick(row)) ? [`${filled(row.staffName) || session('coach')}: ${filled(pick(row))}`] : []))
+    .join(' · ');
 
   let elapsed = 0;
   const exercises = details.exercises.map((item: SessionExerciseItem, index): SessionCardExercise => {
@@ -135,67 +133,55 @@ export function buildSessionCard({ name, details, profile, projects, language, t
     const intervals = item.intervalSets
       ? `${item.intervalSets} × ${item.intervalWorkMinutes ?? 0} min, ${card('rest').toLowerCase()} ${item.intervalRestMinutes ?? 0} min`
       : '';
+    const count = filled(own?.players);
     return {
-      title: `${index + 1}. ${item.name}`,
       name: item.name,
       time,
-      meta: [`${item.durationMinutes} min`, intervals].filter(Boolean).join(', '),
       minutes: item.durationMinutes,
-      focus: filled(own?.objective) || filled(own?.category),
-      body: [
-        filled(own?.organization) || filled(source?.description ?? '') || filled(item.previewDocument?.description),
-        filled(item.notes),
-      ].filter(Boolean),
+      meta: [`${item.durationMinutes} min`, intervals, count && `${card('players')}: ${count}`].filter(Boolean),
+      category: filled(own?.category),
+      objective: filled(own?.objective),
+      note: filled(item.notes),
+      content: filled(source?.description ?? '') || filled(item.previewDocument?.description),
+      organization: filled(own?.organization),
       points: bulletLines(own?.coachingPoints),
+      progression: bulletLines(own?.progression).join(' · '),
+      equipment: filled(own?.equipment),
+      staffTasks: tasks((row) => row.exerciseResponsibilities[index]),
       board: graphic?.document ?? source?.document ?? item.previewDocument,
     };
   });
 
-  const lists = [
-    {
-      title: session('squad'),
-      lines: details.squadGroups.flatMap((group) => (filled(group.players)
-        ? [{ label: filled(group.label), text: group.players.split('\n').map((line) => line.trim()).filter(Boolean).join(', ') }]
-        : [])),
-    },
-    {
-      title: session('workOrganization'),
-      lines: details.staffAssignments.flatMap((assignment) => {
-        const tasks = [
-          filled(assignment.beforeTraining) && `${session('beforeTraining')}: ${filled(assignment.beforeTraining)}`,
-          ...details.exercises.map((_, index) => {
-            const task = filled(assignment.exerciseResponsibilities[index]);
-            return task && `${session('exerciseShort')} ${index + 1}: ${task}`;
-          }),
-        ].filter(Boolean).join(' · ');
-        return tasks ? [{ label: filled(assignment.staffName) || session('coach'), text: tasks }] : [];
-      }),
-    },
-  ].filter((list) => list.lines.length);
-
-  const notes = [
-    { title: session('equipmentNotes'), text: filled(details.equipmentNotes) },
-    { title: session('organizationNotes'), text: filled(details.organizationNotes) },
-    { title: session('lineupNotes'), text: filled(details.lineupNotes) },
-  ].filter((note) => note.text);
-
   return {
     title: planDisplayName(filled(name), details.date) || session('eyebrow'),
-    subtitle,
+    when,
+    facts: [
+      total ? `${total} min` : '',
+      players && `${card('players')}: ${players}`,
+      filled(details.microcycleDay),
+      filled(details.venue),
+    ].filter(Boolean),
     club: filled(profile?.clubName),
     logo: profile?.logoDataUrl,
-    facts,
-    lead: labelled([
-      [session('objectives'), details.objectives],
-      [session('microcycle'), details.microcycle],
-      [session('mesocycle'), details.mesocycle],
+    goal: filled(details.objectives),
+    load: [
       ['TD', details.totalDistance],
       ['HSD', details.highSpeedDistance],
       ['Sprint', details.sprintDistance],
-    ]),
+      [session('microcycle'), details.microcycle],
+      [session('mesocycle'), details.mesocycle],
+    ].flatMap(([label, value]) => (filled(value) ? [`${label} ${filled(value)}`] : [])).join(' · '),
+    staff,
+    beforeTraining: tasks((row) => row.beforeTraining),
+    squad: details.squadGroups.flatMap((group) => (filled(group.players)
+      ? [{ label: filled(group.label), players: group.players.split('\n').map((line) => line.trim()).filter(Boolean).join(', ') }]
+      : [])),
     exercises,
-    lists,
-    notes,
+    notes: [
+      { title: session('organizationNotes'), text: filled(details.organizationNotes) },
+      { title: session('equipmentNotes'), text: filled(details.equipmentNotes) },
+      { title: session('lineupNotes'), text: filled(details.lineupNotes) },
+    ].filter((note) => note.text),
   };
 }
 

@@ -155,3 +155,5 @@ export { parseSquadRoster } from './squadRoster.js';
 export { scrollHorizontalStrip } from './horizontalWheel.js';
 export { StepDuration } from './StepDuration.js';
 export { PhoneTopBar, type PhoneTopBarProps, type PhoneMenuItem } from './PhoneTopBar.js';
+export { readClubLogo } from './readClubLogo.js';
+export type { LogoProblem } from './readClubLogo.js';

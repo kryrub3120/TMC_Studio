@@ -20,6 +20,7 @@ import type { HelpCta } from './helpContent.js';
 import type { Plan } from './tutorialSteps.js';
 import { parseSquadRoster } from './squadRoster.js';
 import { SHARED_COLORS } from './colors.js';
+import { readClubLogo, type LogoProblem } from './readClubLogo.js';
 import { formatOptionShortcut, formatOptionShortcutRange, isApplePlatform } from './keyboardPlatform.js';
 
 export type SettingsTab = 'home' | 'trening' | 'profile' | 'security' | 'billing' | 'preferences' | 'squad' | 'teams' | 'pitch' | 'club' | 'language' | 'shortcuts' | 'faq' | 'about' | 'data';
@@ -341,6 +342,7 @@ export function SettingsModal({
     if (isOpen) setFullName(user?.full_name || '');
   }, [isOpen, user?.full_name]);
 
+  const [logoProblem, setLogoProblem] = useState<LogoProblem>();
   if (!isOpen) return null;
 
   const squadLimit = isPro ? PREMIUM_SQUAD_TOTAL_LIMIT : FREE_SQUAD_LIMIT;
@@ -438,11 +440,11 @@ export function SettingsModal({
     setPositionGroupName('');
   };
 
-  const loadClubLogo = (file?: File) => {
-    if (!file || !file.type.startsWith('image/') || file.size > 1024 * 1024) return;
-    const reader = new FileReader();
-    reader.onload = () => updateCoachingProfile({ logoDataUrl: typeof reader.result === 'string' ? reader.result : undefined });
-    reader.readAsDataURL(file);
+  const loadClubLogo = async (file?: File) => {
+    if (!file) return;
+    const read = await readClubLogo(file);
+    setLogoProblem('problem' in read ? read.problem : undefined);
+    if ('data' in read) updateCoachingProfile({ logoDataUrl: read.data });
   };
 
   const currentPlan: Plan = !user
@@ -957,10 +959,21 @@ export function SettingsModal({
                           <span className="text-xs text-muted">{t('settings.clubLogo')}</span>
                         )}
                       </div>
-                      <label className="mt-2 block cursor-pointer text-center text-xs font-medium text-accent hover:underline">
-                        {t('settings.changeLogo')}
-                        <input type="file" accept="image/png,image/jpeg,image/webp" data-testid="coaching-club-logo-input" className="sr-only" onChange={(event) => loadClubLogo(event.target.files?.[0])} />
-                      </label>
+                      {isPro && (
+                        <>
+                          <label className="mt-2 block cursor-pointer text-center text-xs font-medium text-accent hover:underline">
+                            {t(coachingProfile.logoDataUrl ? 'settings.changeLogo' : 'settings.addLogo')}
+                            <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-testid="coaching-club-logo-input" className="sr-only"
+                              onChange={(event) => { void loadClubLogo(event.target.files?.[0]); event.target.value = ''; }} />
+                          </label>
+                          {coachingProfile.logoDataUrl && (
+                            <button type="button" data-testid="coaching-club-logo-remove" className="mt-2 block w-full text-center text-xs font-medium text-muted hover:text-red-400"
+                              onClick={() => updateCoachingProfile({ logoDataUrl: undefined })}>
+                              {t('settings.removeLogo')}
+                            </button>
+                          )}
+                        </>
+                      )}
                     </div>
                     <label className="block self-center">
                       <span className="mb-1.5 block text-xs font-medium text-muted">{t('settings.clubName')}</span>
@@ -971,7 +984,8 @@ export function SettingsModal({
                         placeholder={t('settings.clubNamePlaceholder')}
                         className="h-11 w-full rounded-md border border-border bg-surface2 px-3 text-sm text-text outline-none focus:border-accent"
                       />
-                      <p className="mt-2 text-xs text-muted">{t('settings.logoHint')}</p>
+                      <p className="mt-2 text-xs text-muted">{t(isPro ? 'settings.logoHint' : 'settings.logoPro')}</p>
+                      {logoProblem && <p role="alert" className="mt-1 text-xs text-red-400">{t(`settings.logoProblem.${logoProblem}`)}</p>}
                     </label>
                   </div>
 

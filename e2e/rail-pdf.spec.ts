@@ -9,9 +9,11 @@ test('rail PDF export works from exercise and again from the plan', async ({ pag
   await openBoard(page, 'default');
   await expect(page.getByTestId('board-rail')).toBeVisible();
 
-  const grab = async (name: string) => {
+  const grab = async (name: string, throughWindow = false) => {
     const pending = page.waitForEvent('download', { timeout: 60_000 });
     await page.getByTestId('rail-pdf').click();
+    // A plan is saved from its print window, an exercise at once.
+    if (throughWindow) await page.getByTestId('pdf-save').click();
     const download = await pending;
     expect(download.suggestedFilename()).toMatch(/\.pdf$/);
     const path = testInfo.outputPath(name);
@@ -34,7 +36,8 @@ test('rail PDF export works from exercise and again from the plan', async ({ pag
   await page.getByTestId('rail-add-plan').click();
   await expect(page.getByTestId('plan-item').first()).toBeVisible();
   // The training card is real text in embedded fonts, not a picture of the page.
-  expect(await grab('plan.pdf')).toContain('/Identity-H');
+  expect(await grab('plan.pdf', true)).toContain('/Identity-H');
+  await page.getByTestId('session-pdf').getByRole('button', { name: 'Zamknij' }).click();
 
   await expect(boardViewport(page)).toBeVisible();
   await expect(page).toHaveURL(/\/board/);

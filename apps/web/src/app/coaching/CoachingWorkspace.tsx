@@ -11,7 +11,9 @@ import {
 import { CloseButton, Avatar, ProjectPreview, useTranslation, type ProjectItem, useLayer, useDialog } from "@tmc/ui";
 import { ContentSiteReturnLink } from "../../components/ContentSiteReturnLink";
 import { boardPreviewImage } from "../../lib/exercisePreview";
-import { downloadExercisePdf, downloadSessionPdf } from "../../utils/sessionPdf";
+import { downloadExercisePdf } from "../../utils/sessionPdf";
+import { keepStaffTasks } from "./staffTasks";
+import { SessionPdfDialog, type SessionPrintRequest } from "./SessionPdfDialog";
 
 type SaveStatus = "idle" | "saving" | "saved" | "unsaved" | "offline" | "error";
 
@@ -560,13 +562,12 @@ export function SessionWorkspace({
   squad = [],
   userInitials,
 }: SessionWorkspaceProps) {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   useLayer(true, onBackToBoard, { escape: true });
   const [showGuide, setShowGuide] = useState(false);
   const [exerciseQuery, setExerciseQuery] = useState("");
   const [sessionName, setSessionName] = useState(project.name);
-  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
-  const [pdfError, setPdfError] = useState(false);
+  const [printing, setPrinting] = useState<SessionPrintRequest>();
   const details: SessionPlanDetails = {
     ...DEFAULT_SESSION_PLAN_DETAILS,
     ...project.sessionPlanDetails,
@@ -592,7 +593,11 @@ export function SessionWorkspace({
   }, []);
 
   const update = (patch: Partial<SessionPlanDetails>, description = project.description) => {
-    const next = { ...detailsRef.current, ...patch };
+    const before = detailsRef.current;
+    const next = { ...before, ...patch };
+    if (patch.exercises && !patch.staffAssignments) {
+      next.staffAssignments = keepStaffTasks(before.staffAssignments, before.exercises, patch.exercises);
+    }
     detailsRef.current = next;
     onUpdate(next, description);
   };
@@ -635,23 +640,9 @@ export function SessionWorkspace({
     setShowGuide(false);
   };
 
-  const downloadPdf = async (print = false) => {
-    if (isDownloadingPdf) return;
-    setIsDownloadingPdf(true);
-    setPdfError(false);
-
-    try {
-      await downloadSessionPdf(
-        { name: sessionName, details: detailsRef.current, profile: coachingProfile, projects, language, t },
-        { filename: pdfFilename(sessionName, "konspekt"), forPrint: useUIStore.getState().isPrintMode, print },
-      );
-    } catch (error) {
-      console.error("[Coaching PDF] Session export failed", error);
-      setPdfError(true);
-    } finally {
-      setIsDownloadingPdf(false);
-    }
-  };
+  const openPrint = () => setPrinting({
+    name: sessionName, details: detailsRef.current, projects, filename: pdfFilename(sessionName, "konspekt"),
+  });
 
   return (
     <div
@@ -712,24 +703,21 @@ export function SessionWorkspace({
               <button
                 type="button"
                
-                onClick={() => void downloadPdf()}
-                disabled={isDownloadingPdf}
-                className="h-10 rounded-md bg-accent px-4 text-sm font-semibold text-bg disabled:opacity-50 print:hidden"
+                onClick={openPrint}
+                className="h-10 rounded-md bg-accent px-4 text-sm font-semibold text-bg print:hidden"
               >
-                {isDownloadingPdf ? t("coaching.session.downloadingPdf") : t("coaching.session.downloadPdf")}
+                {t("coaching.session.downloadPdf")}
               </button>
               <button
                 type="button"
                
-                onClick={() => void downloadPdf(true)}
-                disabled={isDownloadingPdf}
+                onClick={openPrint}
                 className="h-10 rounded-md border border-border bg-surface px-4 text-sm font-semibold text-text hover:border-accent print:hidden"
               >
                 {t("coaching.session.print")}
               </button>
             </div>
           </div>
-          {pdfError && <p className="mb-4 text-sm text-red-400 print:hidden">{t("coaching.session.pdfError")}</p>}
 
           <section className="border-y border-border bg-surface py-4 print:border-black print:bg-white">
             <div className="grid gap-3 px-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -1195,6 +1183,7 @@ export function SessionWorkspace({
           </section>
         </div>
       </main>
+      {printing && <SessionPdfDialog request={printing} onClose={() => setPrinting(undefined)} />}
       {showGuide && <WorkspaceGuide kind="session" onClose={closeGuide} />}
     </div>
   );
