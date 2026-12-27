@@ -123,6 +123,7 @@ class FakeCloud {
       owner: this.owner,
       role: this.owner ? "owner" as const : null,
       roles: [],
+      billing: async <T,>() => ({}) as T,
       kinds: this.kinds,
       list: this.list,
       save: this.save,

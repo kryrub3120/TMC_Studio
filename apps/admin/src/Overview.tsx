@@ -6,6 +6,7 @@ import { TeamPage } from "./Team";
 import { NewsletterPage } from "./Newsletter";
 import { SocialPage } from "./Social";
 import { StatsPage } from "./Stats";
+import { Billing } from "./Billing";
 import { visitors, type Stats } from "./stats";
 import { STATS_COPY } from "./statsCopy";
 import { ClubsPage, expiringClubs, GrantSection, type Club } from "./Clubs";
@@ -590,7 +591,10 @@ export function Overview({
           }}
         />
       ) : section === "payments" ? (
-        <PaymentsPage lang={lang} session={session} />
+        <>
+          <PaymentsPage lang={lang} session={session} />
+          <Billing lang={lang} session={session} />
+        </>
       ) : section === "stats" ? (
         <StatsPage lang={lang} session={session} />
       ) : section === "clubs" ? (
