@@ -673,7 +673,7 @@ export function SessionPanel({ project, projects, update, rename, createPlan, sa
     return (
       <div data-testid="session-detail" className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto px-2 py-2">
         <h3 className="truncate text-base font-bold">{lyingChosen.name}</h3>
-        {board && <div className="pointer-events-none h-40 shrink-0 overflow-hidden rounded-xl">
+        {board && <div className="pointer-events-none h-24 shrink-0 overflow-hidden rounded-xl">
           <ProjectPreview project={{ id: lyingChosen.id, name: lyingChosen.name, updatedAt: board.updatedAt, document: board, isCloud: false }} />
         </div>}
         {available(lyingChosen) && <div className="flex gap-2">
