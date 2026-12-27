@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { translate, useTranslation, type Language } from '@tmc/ui';
 import { supabase } from '../lib/supabase';
 import { logger } from '../lib/logger';
+import { authErrorKey } from '../lib/authErrors';
 
 export function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -101,7 +102,8 @@ export function ResetPasswordPage() {
         navigate('/board', { replace: true });
       }, 2000);
     } catch (err) {
-      const message = err instanceof Error ? err.message : t('auth.resetFailed');
+      const key = authErrorKey(err);
+      const message = t(key === 'auth.errorGeneric' ? 'auth.resetFailed' : key);
       logger.error('[Auth] Password reset error:', err);
       setError(message);
     } finally {
@@ -110,15 +112,15 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0f0f0f] flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="bg-[#1a1a2e] rounded-xl shadow-2xl overflow-hidden border border-white/10">
+    <div className="min-h-screen bg-bg flex items-center justify-center p-4">
+      <div className="w-full max-w-[440px]">
+        <div className="bg-surface rounded-[20px] shadow-2xl overflow-hidden border border-border">
           {/* Header */}
-          <div className="px-6 pt-6 pb-4 border-b border-white/10">
-            <h1 className="text-xl font-bold text-white">
+          <div className="px-6 pt-6 pb-4 border-b border-border">
+            <h1 className="text-2xl font-bold text-text">
               {t('auth.resetPasswordTitle')}
             </h1>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className="text-sm text-muted mt-1">
               {t('auth.resetPasswordSubtitle')}
             </p>
           </div>
@@ -127,29 +129,29 @@ export function ResetPasswordPage() {
           <div className="p-6">
             {/* Success */}
             {success && (
-              <div className="mb-4 p-3 bg-green-500/20 border border-green-500/50 rounded-lg text-green-400 text-sm">
+              <div className="mb-4 p-3 bg-green-500/10 border border-green-500/40 rounded-xl text-green-800 dark:text-green-400 text-sm">
                 {t('auth.resetPasswordSuccess')}
               </div>
             )}
 
             {/* Error */}
             {error && (
-              <div className="mb-4 p-3 bg-red-500/20 border border-red-500/50 rounded-lg text-red-400 text-sm">
+              <div className="mb-4 p-3 bg-red-500/10 border border-red-500/40 rounded-xl text-red-700 dark:text-red-300 text-sm">
                 {error}
               </div>
             )}
 
             {!isReady && !error && (
               <div className="text-center py-8">
-                <div className="inline-block w-8 h-8 border-4 border-white/20 border-t-blue-500 rounded-full animate-spin mb-3" />
-                <p className="text-gray-400 text-sm">{t('auth.resetPasswordVerifying')}</p>
+                <div className="inline-block w-8 h-8 border-4 border-border border-t-accent rounded-full animate-spin mb-3" />
+                <p className="text-muted text-sm">{t('auth.resetPasswordVerifying')}</p>
               </div>
             )}
 
             {isReady && !success && (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-1.5">
+                  <label className="block text-sm font-semibold text-text mb-2">
                     {t('auth.newPassword')}
                   </label>
                   <input
@@ -160,12 +162,12 @@ export function ResetPasswordPage() {
                     required
                     minLength={8}
                     autoComplete="new-password"
-                    className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full min-h-[52px] px-4 bg-surface2 border border-border rounded-xl text-text placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-1.5">
+                  <label className="block text-sm font-semibold text-text mb-2">
                     {t('auth.confirmNewPassword')}
                   </label>
                   <input
@@ -176,14 +178,14 @@ export function ResetPasswordPage() {
                     required
                     minLength={8}
                     autoComplete="new-password"
-                    className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full min-h-[52px] px-4 bg-surface2 border border-border rounded-xl text-text placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full min-h-[52px] px-4 bg-accent hover:bg-accent-hover text-[#062016] font-bold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isLoading ? (
                     <span className="flex items-center justify-center gap-2">
@@ -206,7 +208,7 @@ export function ResetPasswordPage() {
             <div className="px-6 pb-6 text-center">
               <button
                 onClick={() => navigate('/', { replace: true })}
-                className="text-sm text-blue-400 hover:text-blue-300"
+                className="min-h-11 text-[15px] font-medium text-text underline decoration-accent decoration-2 underline-offset-[5px]"
               >
                 {t('auth.resetPasswordBackHome')}
               </button>

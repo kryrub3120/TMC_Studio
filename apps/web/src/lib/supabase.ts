@@ -221,7 +221,7 @@ async function getMyClubAccess(): Promise<string | null> {
 }
 
 /** Sign up with email and password */
-export async function signUp(email: string, password: string, fullName?: string) {
+export async function signUp(email: string, password: string) {
   if (!supabase) throw new Error('Supabase not configured');
 
   const locale = getAuthEmailLocale();
@@ -230,7 +230,7 @@ export async function signUp(email: string, password: string, fullName?: string)
     email,
     password,
     options: {
-      data: { full_name: fullName, locale },
+      data: { locale },
       emailRedirectTo: buildLocalizedAuthUrl('/auth/callback'),
     },
   });
@@ -250,6 +250,13 @@ export async function signIn(email: string, password: string) {
   
   if (error) throw error;
   return data;
+}
+
+/** Sign in with Apple: full-page redirect. Needs the Apple provider switched on in Supabase. */
+export async function signInWithApple(redirectTo: string) {
+  if (!supabase) throw new Error('Supabase not configured');
+  const { error } = await supabase.auth.signInWithOAuth({ provider: 'apple', options: { redirectTo } });
+  if (error) throw error;
 }
 
 /** Sign out */

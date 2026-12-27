@@ -12,7 +12,7 @@ export type AuthFlowStatus =
   | 'cancelled'
   | 'error';
 
-export type AuthFlowMethod = 'email' | 'google' | null;
+export type AuthFlowMethod = 'email' | 'google' | 'apple' | null;
 
 export type AuthFlowState = {
   status: AuthFlowStatus;
