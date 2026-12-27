@@ -19,6 +19,7 @@ export type FieldIconName =
   | "ladder"
   | "hoop"
   | "hurdle"
+  | "rebounder"
   | "pole"
   | "back";
 
@@ -115,6 +116,7 @@ const icons: Record<FieldIconName, ReactNode> = {
       <ellipse cx="12" cy="12" rx="5.4" ry="3.4" opacity="0.65" />
     </>
   ),
+  rebounder: <path d="M7 6h10l3 13H4zM12 6v13M5.5 13h13" />,
   hurdle: <path d="M5.5 8h13M5.5 8v12M18.5 8v12M3 20h5M16 20h5" />,
   back: <path d="M20 12H5M11 5.5 4.5 12l6.5 6.5" />,
   pole: (

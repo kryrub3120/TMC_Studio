@@ -5,8 +5,9 @@
 
 import { useLayer } from './backStack.js';
 import React, { useState, useRef, useEffect } from 'react';
+import { AddIcon, type AddIconName } from './AddIcons.js';
 import type { ArrowType, EquipmentType, EquipmentVariant, ZoneShape, Team, PitchBoardPreset } from '@tmc/core';
-import { DEFAULT_TEAM_SETTINGS, PITCH_BOARDS } from '@tmc/core';
+import { PITCH_BOARDS } from '@tmc/core';
 import { useTranslation } from './i18n.js';
 import { Avatar } from './Avatar.js';
 import { LanguageSwitcher } from './LanguageSwitcher.js';
@@ -136,16 +137,10 @@ const ZonesIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-const TextIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M5 6h14M12 6v13M9 19h6" />
-  </svg>
-);
-
-/** Compact 44px tile used only by the inline Add panel. */
+/** A place of the Add panel: the picture, its name and the key. */
 const InlineToolTile: React.FC<{
   label: string;
-  icon: React.ReactNode;
+  icon: AddIconName;
   shortcut?: string;
   testId?: string;
   onClick: () => void;
@@ -154,151 +149,37 @@ const InlineToolTile: React.FC<{
     type="button"
     data-testid={testId}
     onClick={onClick}
-    className="group flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md bg-surface2 px-1 py-1 text-center transition-colors hover:bg-accent/10 active:scale-95 [@media(pointer:coarse)]:min-h-12"
+    className="group flex min-h-11 min-w-0 flex-col items-center justify-start gap-0.5 rounded-md bg-surface2 px-0.5 py-1 text-center transition-colors hover:bg-accent/10 active:scale-95"
   >
-    <span className="flex h-7 items-center justify-center text-accent">{icon}</span>
+    <AddIcon name={icon} />
     <span className="block max-w-full truncate text-[10px] font-semibold leading-tight text-text">{label}</span>
-    {shortcut ? <span className="block text-[9px] leading-none text-muted">{shortcut}</span> : null}
+    {shortcut ? <span className="block text-[9px] leading-none text-muted">{shortcut.replace('Alt+', '⌥').replace('Shift+', '⇧')}</span> : null}
   </button>
 );
 
-const MiniArrowGlyph: React.FC<{ type: ArrowType }> = ({ type }) => {
-  if (type === 'run') {
-    return (
-      <svg viewBox="0 0 44 28" className="h-7 w-11" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 14h26" strokeDasharray="5 4" />
-        <path d="M27 7l10 7-10 7" />
-      </svg>
-    );
-  }
-  if (type === 'shoot') {
-    return (
-      <svg viewBox="0 0 44 28" className="h-7 w-11" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 11h25" />
-        <path d="M5 17h25" />
-        <path d="M29 6l10 8-10 8" fill="currentColor" stroke="none" />
-      </svg>
-    );
-  }
-  if (type === 'dribble') {
-    return (
-      <svg viewBox="0 0 44 28" className="h-7 w-11" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 19c5-13 9 13 14 0s9 13 14-1" />
-        <path d="M29 10l10 7-10 7" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 44 28" className="h-7 w-11" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 14h27" />
-      <path d="M28 7l10 7-10 7" />
-    </svg>
-  );
-};
+const ARROW_ICONS = { pass: 'pass', run: 'run', shoot: 'shot', dribble: 'dribble' } as const;
+const ZONE_ICONS = { rect: 'rectangle', ellipse: 'ellipse', polygon: 'polygon' } as const;
+const TEAM_ICONS = { home: 'team1', away: 'team2', team3: 'team3', team4: 'team4' } as const;
 
-const MiniZoneGlyph: React.FC<{ shape: ZoneShape }> = ({ shape }) => {
-  if (shape === 'ellipse') {
-    return <span className="h-6 w-8 rounded-full border-2 border-current bg-current/10" />;
-  }
-  if (shape === 'polygon') {
-    return (
-      <svg viewBox="0 0 24 24" className="h-6 w-8" fill="currentColor" fillOpacity={0.12} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-        <polygon points="12,3 21,9 17,20 7,20 3,9" />
-      </svg>
-    );
-  }
-  return <span className="h-6 w-8 rounded-md border-2 border-current bg-current/10" />;
-};
+const MiniArrowGlyph: React.FC<{ type: ArrowType }> = ({ type }) => <AddIcon name={ARROW_ICONS[type]} className="h-8 w-9" />;
+
+const MiniZoneGlyph: React.FC<{ shape: ZoneShape }> = ({ shape }) => <AddIcon name={ZONE_ICONS[shape]} className="h-8 w-9" />;
 
 /** Mini ball glyph (single classic football) */
-const MiniBallGlyph: React.FC = () => (
-  <svg viewBox="0 0 24 24" className="h-6 w-6">
-    <circle cx="12" cy="12" r="9.5" fill="#fff" stroke="#1a1a1a" strokeWidth="1.5" />
-    <polygon points="12,7 15.2,9.4 14,13.2 10,13.2 8.8,9.4" fill="#1a1a1a" />
-  </svg>
-);
+const MiniBallGlyph: React.FC = () => <AddIcon name="ball" className="h-8 w-9" />;
 
 /** Mini ball-cluster glyph (pile of balls) */
-const MiniBallClusterGlyph: React.FC = () => (
-  <svg viewBox="0 0 28 24" className="h-6 w-7">
-    {[
-      { cx: 8, cy: 14, r: 6 },
-      { cx: 19, cy: 14, r: 6 },
-      { cx: 13.5, cy: 8, r: 6.4 },
-    ].map((b, i) => (
-      <g key={i}>
-        <circle cx={b.cx} cy={b.cy} r={b.r} fill="#fff" stroke="#1a1a1a" strokeWidth="1.3" />
-        <polygon
-          points={`${b.cx},${b.cy - b.r * 0.55} ${b.cx + b.r * 0.5},${b.cy - b.r * 0.1} ${b.cx + b.r * 0.32},${b.cy + b.r * 0.45} ${b.cx - b.r * 0.32},${b.cy + b.r * 0.45} ${b.cx - b.r * 0.5},${b.cy - b.r * 0.1}`}
-          fill="#1a1a1a"
-        />
-      </g>
-    ))}
-  </svg>
+const MiniBallClusterGlyph: React.FC = () => <AddIcon name="balls" className="h-8 w-9" />;
+
+export const MiniEquipmentGlyph: React.FC<{ type: EquipmentType; variant?: EquipmentVariant; className?: string }> = ({ type, variant, className = 'h-8 w-9' }) => (
+  <AddIcon name={equipmentIcon(type, variant)} className={className} />
 );
 
-export const MiniEquipmentGlyph: React.FC<{ type: EquipmentType; variant?: EquipmentVariant }> = ({ type, variant }) => {
-  if (type === 'goal') {
-    return <span className="h-5 w-7 rounded-t-md border-2 border-current border-b-0" />;
-  }
-  if (type === 'mannequin') {
-    return (
-      <span className="relative h-7 w-5">
-        <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-current" />
-        <span className="absolute bottom-0 left-1/2 h-[18px] w-3.5 -translate-x-1/2 rounded-t-full border-2 border-current" />
-      </span>
-    );
-  }
-  if (type === 'cone') {
-    if (variant === 'flat') {
-      // low disc / marker dome
-      return (
-        <svg viewBox="0 0 24 24" className="h-5 w-7" fill="currentColor">
-          <path d="M4 15c0-5.5 16-5.5 16 0z" />
-          <ellipse cx="12" cy="15.5" rx="9" ry="2" fillOpacity="0.55" />
-        </svg>
-      );
-    }
-    if (variant === 'tall') {
-      // taller, narrower cone on a base plate
-      return (
-        <svg viewBox="0 0 24 24" className="h-7 w-5" fill="currentColor">
-          <polygon points="12,2 16,18 8,18" />
-          <rect x="4" y="18.5" width="16" height="2.6" rx="1.2" />
-        </svg>
-      );
-    }
-    // standard cone on a base plate
-    return (
-      <svg viewBox="0 0 24 24" className="h-7 w-6" fill="currentColor">
-        <polygon points="12,4 17,18 7,18" />
-        <rect x="3" y="18.5" width="18" height="2.6" rx="1.2" />
-      </svg>
-    );
-  }
-  if (type === 'ladder') {
-    return (
-      <span className="grid h-7 w-7 grid-rows-4 gap-0.5">
-        {[0, 1, 2, 3].map((item) => (
-          <span key={item} className="rounded-sm border border-current" />
-        ))}
-      </span>
-    );
-  }
-  if (type === 'hoop') {
-    return <span className="h-6 w-6 rounded-full border-2 border-current" />;
-  }
-  if (type === 'hurdle') {
-    return (
-      <span className="relative h-6 w-7">
-        <span className="absolute left-1 top-1 h-4 w-px bg-current" />
-        <span className="absolute right-1 top-1 h-4 w-px bg-current" />
-        <span className="absolute left-1 right-1 top-1 h-0.5 bg-current" />
-      </span>
-    );
-  }
-  return <span className="h-7 w-1.5 rounded-full bg-current" />;
-};
+function equipmentIcon(type: EquipmentType, variant?: EquipmentVariant): AddIconName {
+  if (type === 'goal') return variant === 'mini' ? 'miniGoal' : 'goal';
+  if (type === 'cone') return variant === 'tall' ? 'tallCone' : variant === 'flat' ? 'disc' : 'cone';
+  return type;
+}
 
 export const EQUIPMENT_ITEMS: Array<{
   type: EquipmentType;
@@ -308,10 +189,11 @@ export const EQUIPMENT_ITEMS: Array<{
 }> = [
   { type: 'goal', labelKey: 'commands.toast.goal', shortcut: 'J' },
   { type: 'goal', variant: 'mini', labelKey: 'commands.toast.miniGoal', shortcut: 'Shift+J' },
+  { type: 'rebounder', labelKey: 'commands.toast.rebounder', shortcut: '' },
   { type: 'mannequin', labelKey: 'commands.toast.mannequin', shortcut: 'M' },
-  { type: 'cone', variant: 'flat', labelKey: 'commands.toast.discMarker', shortcut: 'Alt+K' },
   { type: 'cone', labelKey: 'commands.toast.cone', shortcut: 'K' },
   { type: 'cone', variant: 'tall', labelKey: 'topbar.tallCone', shortcut: '' },
+  { type: 'cone', variant: 'flat', labelKey: 'commands.toast.discMarker', shortcut: 'Alt+K' },
   { type: 'pole', labelKey: 'commands.toast.pole', shortcut: 'Shift+K' },
   { type: 'ladder', labelKey: 'commands.toast.ladder', shortcut: 'Y' },
   { type: 'hoop', labelKey: 'commands.toast.hoop', shortcut: 'Q' },
@@ -411,27 +293,7 @@ const PlayersIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-const TEAM_GLYPH_SHAPE: Record<Team, 'triangle' | 'circle' | 'square' | 'diamond'> = {
-  home: 'triangle',
-  away: 'circle',
-  team3: 'square',
-  team4: 'diamond',
-};
-
-const MiniPlayerGlyph: React.FC<{ team: Team }> = ({ team }) => {
-  const color = (DEFAULT_TEAM_SETTINGS[team] ?? DEFAULT_TEAM_SETTINGS.home).primaryColor;
-  const shape = TEAM_GLYPH_SHAPE[team];
-  if (shape === 'circle') {
-    return <svg viewBox="0 0 24 24" className="h-5 w-5"><circle cx="12" cy="12" r="9" fill={color} /></svg>;
-  }
-  if (shape === 'square') {
-    return <svg viewBox="0 0 24 24" className="h-5 w-5"><rect x="3" y="3" width="18" height="18" rx="3" fill={color} /></svg>;
-  }
-  if (shape === 'diamond') {
-    return <svg viewBox="0 0 24 24" className="h-5 w-5"><path d="M12 2l10 10-10 10L2 12z" fill={color} /></svg>;
-  }
-  return <svg viewBox="0 0 24 24" className="h-5 w-5"><path d="M12 3l9 17H3z" fill={color} /></svg>;
-};
+const MiniPlayerGlyph: React.FC<{ team: Team }> = ({ team }) => <AddIcon name={TEAM_ICONS[team]} className="h-8 w-9" />;
 
 const PLAYER_ITEMS: Array<{ team: Team; labelKey: string; shortcut: string }> = [
   { team: 'home', labelKey: 'teamsPanel.team1', shortcut: 'P' },
@@ -1027,39 +889,40 @@ const AccountButton: React.FC<{
 /** Tools in the desktop side panel share definitions and shortcuts with the tutorial menus. */
 export function BoardTools(props: Required<Pick<TopBarProps,
   'onAddPlayer' | 'onAddEquipment' | 'onAddBall' | 'onSelectArrowTool' | 'onSelectZoneTool'
->> & { onAddText: () => void }) {
+>> & { onAddText: () => void; onDraw: (tool: 'drawing' | 'highlighter') => void }) {
   const { t } = useTranslation();
-  const group = (heading: string, children: React.ReactNode) => (
+  const group = (heading: string, children: React.ReactNode, columns = 'grid-cols-3') => (
     <section className="border-b border-border p-2">
       <h3 className="mb-1.5 text-xs font-semibold text-muted">{heading}</h3>
-      <div className="grid grid-cols-2 gap-1">{children}</div>
+      <div className={`grid ${columns} gap-1`}>{children}</div>
     </section>
   );
   return <>
+    {group(t('addPanel.draw'), <>
+      <InlineToolTile testId="rail-drawing" label={t('addPanel.pen')} icon="pen" onClick={() => props.onDraw('drawing')} />
+      <InlineToolTile testId="rail-highlighter" label={t('addPanel.highlighter')} icon="highlighter" onClick={() => props.onDraw('highlighter')} />
+      <InlineToolTile testId="rail-text" label={t('addPanel.text')} shortcut="T" icon="text" onClick={props.onAddText} />
+    </>)}
     {group(t('topbar.players'), PLAYER_ITEMS.map(item => (
       <InlineToolTile key={item.team} label={t(item.labelKey)} shortcut={item.shortcut}
-        icon={<MiniPlayerGlyph team={item.team} />} onClick={() => props.onAddPlayer(item.team)} />
-    )))}
+        icon={TEAM_ICONS[item.team]} onClick={() => props.onAddPlayer(item.team)} />
+    )), 'grid-cols-4')}
     {group(t('topbar.equipment'), <>
-      <InlineToolTile label={t('commands.toast.ball')} shortcut="B" icon={<MiniBallGlyph />}
-        onClick={() => props.onAddBall('single')} />
-      <InlineToolTile testId="rail-text" label={t('shortcuts.text-label')} shortcut="T"
-        icon={<TextIcon className="h-5 w-5" />} onClick={props.onAddText} />
+      <InlineToolTile label={t('commands.toast.ball')} shortcut="B" icon="ball" onClick={() => props.onAddBall('single')} />
+      <InlineToolTile label={t('topbar.ballCluster')} shortcut="Shift+B" icon="balls" onClick={() => props.onAddBall('cluster')} />
       {EQUIPMENT_ITEMS.map(item => (
-        <InlineToolTile key={item.type + '-' + item.variant} label={t(item.labelKey)} shortcut={item.shortcut}
-          icon={<MiniEquipmentGlyph type={item.type} variant={item.variant} />}
+        <InlineToolTile key={item.type + '-' + item.variant} testId={`add-${item.type}-${item.variant ?? 'standard'}`}
+          label={t(item.labelKey)} shortcut={item.shortcut} icon={equipmentIcon(item.type, item.variant)}
           onClick={() => props.onAddEquipment(item.type, item.variant)} />
       ))}
-      <InlineToolTile label={t('topbar.ballCluster')} shortcut="Shift+B" icon={<MiniBallClusterGlyph />}
-        onClick={() => props.onAddBall('cluster')} />
     </>)}
     {group(t('topbar.arrows'), ARROW_ITEMS.map(item => (
-      <InlineToolTile key={item.type} label={t(item.labelKey)} shortcut={item.shortcut}
-        icon={<MiniArrowGlyph type={item.type} />} onClick={() => props.onSelectArrowTool(item.type)} />
+      <InlineToolTile key={item.type} label={t(`addPanel.${ARROW_ICONS[item.type]}`)} shortcut={item.shortcut}
+        icon={ARROW_ICONS[item.type]} onClick={() => props.onSelectArrowTool(item.type)} />
     )))}
     {group(t('topbar.zones'), ZONE_ITEMS.map(item => (
-      <InlineToolTile key={item.shape} label={t(item.labelKey)} shortcut={item.shortcut}
-        icon={<MiniZoneGlyph shape={item.shape} />} onClick={() => props.onSelectZoneTool(item.shape)} />
+      <InlineToolTile key={item.shape} label={t(`addPanel.${ZONE_ICONS[item.shape]}`)} shortcut={item.shortcut}
+        icon={ZONE_ICONS[item.shape]} onClick={() => props.onSelectZoneTool(item.shape)} />
     )))}
   </>;
 }

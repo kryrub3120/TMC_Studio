@@ -1,6 +1,6 @@
-import { armShape, ballArt, DEFAULT_BALL_DEFAULTS, DEFAULT_TEAM_SETTINGS, gazeOf, KEEPER_RING, mixColor, MONO_INK, monoLook, NUMBER_PLATE, playerOutline, resolveReadableTextColor } from '@tmc/core';
+import { armShape, ballArt, DEFAULT_BALL_DEFAULTS, DEFAULT_TEAM_SETTINGS, gazeOf, hurdleStripe, KEEPER_RING, mixColor, MONO_INK, monoLook, NUMBER_PLATE, playerOutline, REBOUNDER, resolveReadableTextColor } from '@tmc/core';
 import type { BoardSvgOptions } from './index.js';
-import type { ArrowElement, ArrowHead, BallElement, PlayerElement, PlayerOrientationSettings, Position, TeamSettings } from '@tmc/core';
+import type { ArrowElement, ArrowHead, BallElement, EquipmentElement, PlayerElement, PlayerOrientationSettings, Position, TeamSettings } from '@tmc/core';
 import { escapeXml, finite, paint } from './svg.js';
 
 function centeredText(label: string, x: number, y: number, size: number, color: string): string {
@@ -30,6 +30,28 @@ function renderArms(radius: number, facing: number, shape: PlayerElement['shape'
 }
 
 /** The same football as in the editor, without its light and shade. */
+/** A hurdle and a rebounder on a picture of the coach's board, as in the editor. */
+export function renderTraining(item: EquipmentElement, ink?: string): string | undefined {
+  if (item.equipmentType !== 'hurdle' && item.equipmentType !== 'rebounder') return undefined;
+  const points = (list: readonly number[]) => list.flatMap((value, i) => (i % 2 ? [] : [`${value} ${list[i + 1]}`])).join('L');
+  const color = ink ?? paint(item.color, item.equipmentType === 'hurdle' ? '#dc2626' : '#38bdf8');
+  let art: string;
+  if (item.equipmentType === 'hurdle') {
+    const legs = ink ?? '#cbd5e1';
+    const stripe = ink ?? hurdleStripe(color);
+    art = [-21, 17].map((x) => `<path d="M${x} -12h4v17h-4zM${x - 3} 4h10v3h-10z" fill="${legs}"/>`).join('')
+      + `<path d="M-25 -15h50v6h-50z" fill="#ffffff" stroke="${legs}" stroke-width=".6"/>`
+      + `<path d="M-25 -15h10v6h-10zM-5 -15h10v6h-10zM15 -15h10v6h-10z" fill="${stripe}"/>`;
+  } else {
+    const frame = `M${points(REBOUNDER.frame)}Z`;
+    art = REBOUNDER.stand.map((leg) => `<path d="M${points(leg)}" fill="none" stroke="${ink ?? '#64748b'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+      + `<path d="${frame}" fill="${color}" fill-opacity=".22"/>`
+      + REBOUNDER.net.map((line) => `<path d="M${points(line)}" stroke="${ink ?? '#94a3b8'}" stroke-width=".8"/>`).join('')
+      + `<path d="${frame}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round"/>`;
+  }
+  return `<g transform="translate(${finite(item.position.x)} ${finite(item.position.y)}) rotate(${finite(item.rotation)}) scale(${finite(item.scale, 1)})">${art}</g>`;
+}
+
 export function renderBall(ball: BallElement, economy = false): string {
   const defaults = DEFAULT_BALL_DEFAULTS;
   const radius = finite(ball.radius, defaults.radius);

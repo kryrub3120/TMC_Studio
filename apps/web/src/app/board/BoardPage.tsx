@@ -578,19 +578,11 @@ export function BoardPage(props: BoardPageProps) {
                 <CloseButton className="my-1" aria-label={t('boardRail.close')} onClick={() => setPanel(null)} />
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
-                {panel === 'add' && <div className="flex flex-wrap gap-2 p-3 pb-0">
-                  {(['drawing', 'highlighter'] as const).map(tool => (
-                    <button type="button" key={tool} data-testid={`rail-${tool}`} onClick={() => draw(tool)}
-                      className="min-h-11 rounded-lg bg-surface2 px-3 text-xs font-medium hover:text-accent">
-                      {t(tool === 'drawing' ? 'shortcuts.freehand-draw' : 'shortcuts.highlighter')}
-                    </button>
-                  ))}
-                </div>}
                 {panel === 'pitch' && <RailPitch pitchSettings={state.pitchSettings}
                   onUpdatePitch={state.updatePitchSettings} onSelectBoard={handleSelectBoard}
                   onRotatePitch={rotatePitch} onTogglePrintMode={state.togglePrintMode} isPrintMode={state.isPrintMode} />}
                 {panel === 'add' && (
-                  <BoardTools {...tools} onAddText={state.addTextAtCursor}
+                  <BoardTools {...tools} onAddText={state.addTextAtCursor} onDraw={draw}
                     onSelectArrowTool={type => draw(type === 'pass' ? 'arrow-pass' : type === 'run' ? 'arrow-run' : type === 'shoot' ? 'arrow-shoot' : 'arrow-dribble')}
                     onSelectZoneTool={shape => draw(shape === 'ellipse' ? 'zone-ellipse' : shape === 'polygon' ? 'zone-polygon' : 'zone')} />
                 )}

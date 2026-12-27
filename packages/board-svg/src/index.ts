@@ -4,7 +4,7 @@ import {
   type BoardDocument,
   type BoardElement,
 } from '@tmc/core';
-import { renderArrow, renderBall, renderPlayer } from './elements.js';
+import { renderArrow, renderBall, renderPlayer, renderTraining } from './elements.js';
 import { fittedViewBox } from './fit.js';
 import { playerNames } from './names.js';
 import { escapeXml, finite, paint } from './svg.js';
@@ -115,6 +115,8 @@ function renderElement(element: BoardElement, board: BoardDocument, accent: stri
     case 'drawing':
       return `<polyline points="${element.points.map((value) => finite(value)).join(' ')}" fill="none" stroke="${ink(element.color)}" stroke-width="${finite(element.strokeWidth)}" opacity="${finite(element.opacity)}" stroke-linecap="round" stroke-linejoin="round"/>`;
     case 'equipment': {
+      const drawn = mono || teamColors === 'document' ? renderTraining(element, mono || economy ? ink() : undefined) : undefined;
+      if (drawn) return drawn;
       const shape = element.equipmentType === 'cone' ? '<path d="M0 -9 8 7H-8Z"/>' : '<rect x="-8" y="-6" width="16" height="12" rx="2"/>';
       return `<g transform="translate(${finite(element.position.x)} ${finite(element.position.y)}) rotate(${finite(element.rotation)}) scale(${finite(element.scale, 1)})" fill="${ink(element.color)}">${shape}</g>`;
     }

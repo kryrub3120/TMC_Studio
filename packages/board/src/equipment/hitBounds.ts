@@ -48,6 +48,9 @@ export function getEquipmentHitBounds(element: EquipmentElement): {
       return { x: -width/2, y: -rungSpacing * 2, width, height };
     }
 
+    case 'rebounder':
+      return { x: -28 * scale, y: -18 * scale, width: 56 * scale, height: 36 * scale };
+
     case 'hurdle': {
       const width = 50 * scale;
       const height = 25 * scale;

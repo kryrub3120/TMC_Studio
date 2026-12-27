@@ -303,9 +303,22 @@ const EQUIPMENT_COLORS: Record<EquipmentType, string> = {
   cone: '#f97316',      // Orange cone
   ladder: '#eab308',    // Yellow ladder
   hoop: '#ef4444',      // Red hoop
-  hurdle: '#4a4a4a',    // Dark gray hurdle
+  hurdle: '#dc2626',    // Red stripes of a red-and-white bar
+  rebounder: '#38bdf8', // Blue edge
   pole: '#f97316',      // Orange pole
 };
+
+/** The stripes of a hurdle's white bar. Hurdles from before the bar had stripes were dark grey. */
+export function hurdleStripe(color: string): string {
+  return color.toLowerCase() === '#4a4a4a' ? '#dc2626' : color;
+}
+
+/** A rebounder seen from above, in the size of a mini goal. */
+export const REBOUNDER = {
+  frame: [-19, -14, 19, -14, 26, 15, -26, 15],
+  net: [[-9.5, -14, -13, 15], [0, -14, 0, 15], [9.5, -14, 13, 15], [-21.5, -4.5, 21.5, -4.5], [-23.8, 5, 23.8, 5]],
+  stand: [[-19, -14, -27, 11, -22, 11], [19, -14, 27, 11, 22, 11]],
+} as const;
 
 /** Create a new equipment element */
 export function createEquipment(

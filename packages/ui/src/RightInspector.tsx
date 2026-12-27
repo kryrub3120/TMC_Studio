@@ -44,7 +44,7 @@ export interface InspectorElement {
   bold?: boolean;
   italic?: boolean;
   textAlign?: 'left' | 'center' | 'right' | 'justify';
-  equipmentType?: 'goal' | 'mannequin' | 'cone' | 'ladder' | 'hoop' | 'hurdle' | 'pole';
+  equipmentType?: 'goal' | 'mannequin' | 'cone' | 'ladder' | 'hoop' | 'hurdle' | 'pole' | 'rebounder';
   variant?: 'standard' | 'mini' | 'tall' | 'flat' | 'wall_3';
   rotation?: number;
   scale?: number;

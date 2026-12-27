@@ -41,6 +41,7 @@ const equipmentTypes: EquipmentType[] = [
   "hoop",
   "hurdle",
   "pole",
+  "rebounder",
 ];
 
 type Props = {
