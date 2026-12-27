@@ -78,16 +78,17 @@ async function write(userId: string, base: CloudSquad, wanted: SquadContent): Pr
   if (same(wanted, content(base))) return;
   const { players, ...fields } = wanted;
   const version = await saveSquad(base.id, base.version, fields, players);
+  if (account?.userId !== userId) return; // Signed out or switched while saving.
   if (version !== null) {
     remember(userId, { ...wanted, id: base.id, version });
     return;
   }
   const server = await getMySquad(userId, base.id);
-  if (!server) return;
+  if (!server || account?.userId !== userId) return;
   const merged = mergeSquads(content(base), wanted, content(server));
   const { players: rows, ...rest } = merged;
   const next = same(merged, content(server)) ? server.version : await saveSquad(server.id, server.version, rest, rows);
-  if (next === null) return; // A third write in between: the next change tries again.
+  if (next === null || account?.userId !== userId) return; // A third write in between: the next change tries again.
   remember(userId, { ...merged, id: server.id, version: next });
   show(merged);
 }
@@ -119,6 +120,8 @@ async function load(): Promise<void> {
   await useClubStore.getState().refresh();
   const shared = activeSquad();
   const server = await getMySquad(userId, shared?.id);
+  // What was read is not for whoever is signed in by now.
+  if (account?.userId !== userId) return;
   // Only a coach's own squad is made from the settings; a club's is made in Settings > Club.
   if (!server && shared) return;
   const profile = useUIStore.getState().coachingProfile;
@@ -128,6 +131,7 @@ async function load(): Promise<void> {
     if (!wanted.players.length && !wanted.people.length && !wanted.groups.length) return;
     const { players: _players, ...fields } = wanted;
     const created = await createMySquad(userId, fields);
+    if (account?.userId !== userId) return;
     remember(userId, created);
     await write(userId, created, wanted);
     show(wanted);
