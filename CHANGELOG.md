@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Linki do X w ustawieniach prowadzą do @TMCstudio i @K_Rubajczyk.
 - „Zapisz” w oknie zapisu czeka, aż obraz będzie gotowy. Wcześniej kliknięcie tuż po otwarciu okna nie robiło nic.
 - Test produkcji (smoke) rusza po każdym wdrożeniu i czeka na opublikowanie nowej wersji (`/version.json`).
+- Gładzik: szczypanie przybliża dwa razy mocniej (wystarcza jedna ręka), a tablica przerysowuje się raz na klatkę, bez przeliczania całej strony.
+- Po zalogowaniu na szerokim ekranie język jest w górnym pasku.
+- Język wybrany w aplikacji zostaje po odświeżeniu, także po wejściu z linku z `?lang=`.
 
 ## [0.25.0] - 2026-12-27
 

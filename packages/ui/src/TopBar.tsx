@@ -849,8 +849,11 @@ const AccountButton: React.FC<{
   const { t } = useTranslation();
   return (
     <>
-      {/* A guest has no avatar: the language and the settings stand in the open. */}
-      {plan === 'guest' && <LanguageSwitcher compact />}
+      {/* A guest has no avatar: the language and the settings stand in the open.
+          Signed in, the language keeps its place where the bar has room for it. */}
+      {plan === 'guest'
+        ? <LanguageSwitcher compact />
+        : <div className="hidden xl:block"><LanguageSwitcher compact /></div>}
       <button
         data-tour="premium"
         data-testid="topbar-user-button"

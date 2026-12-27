@@ -172,7 +172,6 @@ export function useBoardPageState(props: BoardPageProps) {
   const commandPaletteOpen = useUIStore((s) => s.commandPaletteOpen);
   const activeToast = useUIStore((s) => s.activeToast);
   const layerVisibility = useUIStore((s) => s.layerVisibility);
-  const zoom = useUIStore((s) => s.zoom);
   const viewportLocked = useUIStore((s) => s.viewportLocked); // ETAP 4
   const hasSeenShortcutsHint = useUIStore((s) => s.hasSeenShortcutsHint);
   const activeTool = useUIStore((s) => s.activeTool);
@@ -413,7 +412,7 @@ export function useBoardPageState(props: BoardPageProps) {
   // Text edit controller (new hook with overlay positioning)
   const editOverlay = useTextEditController({
     elements,
-    getZoom: () => zoom,
+    getZoom: () => useUIStore.getState().zoom,
     getCanvasRect: () => ({ width: canvasWidth, height: canvasHeight }),
     onUpdateText: updateTextContent,
     onUpdatePlayerNumber: (id: string, number: number) => {
@@ -547,8 +546,6 @@ export function useBoardPageState(props: BoardPageProps) {
     commandPaletteOpen,
     activeToast,
     layerVisibility,
-    zoom,
-    effectiveZoom: zoom,
     hasSeenShortcutsHint,
     activeTool,
     setActiveTool,

@@ -15,7 +15,7 @@ import { PhoneBar } from './PhoneBar';
 import { ViewButton, ViewStrip } from './ViewStrip';
 import { boardCanvas } from '../../utils/exportUtils';
 import { selectPitchBoard } from './selectPitchBoard';
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState, type ComponentProps } from 'react';
 import {
   BoardTools,
   RightInspector,
@@ -67,6 +67,23 @@ import { auditShortcutConflicts, findShortcut } from '../../shortcuts/shortcutMa
 import { shortcutKey, shortcutStripGroups } from '../../shortcuts/shortcutList';
 
 export { type BoardPageProps } from '../routes/useBoardPageState';
+
+// The zoom changes with every frame of a pinch: only what shows it listens, not the whole page.
+function BoardZoomWidget(props: Omit<ComponentProps<typeof ZoomWidget>, 'zoom' | 'inline'>) {
+  return <ZoomWidget {...props} zoom={useUIStore((s) => s.zoom)} inline />;
+}
+
+function PhoneZoomFit({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation();
+  const zoomed = useUIStore((s) => s.zoom !== 1);
+  if (!zoomed) return null;
+  return (
+    <button type="button" data-testid="phone-zoom-fit" onClick={onClick}
+      className="absolute bottom-4 left-4 z-20 min-h-11 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-text shadow-md">
+      {t('phoneBar.fit')}
+    </button>
+  );
+}
 
 export function BoardPage(props: BoardPageProps) {
   const { t } = useTranslation();
@@ -173,7 +190,6 @@ export function BoardPage(props: BoardPageProps) {
   // no room there, but it has some under the pitch.
   const zoomInBar = (state.breakpoint === 'lg' || state.breakpoint === 'xl') && !state.bottomBarCollapsed;
   const zoomProps = {
-    zoom: state.zoom,
     locked: state.viewportLocked,
     onZoomIn: state.zoomIn,
     onZoomOut: state.zoomOut,
@@ -608,7 +624,6 @@ export function BoardPage(props: BoardPageProps) {
             stageRef={state.stageRef}
             canvasWidth={state.canvasWidth}
             canvasHeight={state.canvasHeight}
-            zoom={state.effectiveZoom}
             pitchConfig={state.pitchConfig}
             pitchSettings={state.pitchSettings}
             teamSettings={state.teamSettings ?? DEFAULT_TEAM_SETTINGS}
@@ -626,7 +641,7 @@ export function BoardPage(props: BoardPageProps) {
             barTools={<>
               <RotatePitchButton />
               <ViewButton />
-              <ZoomWidget {...zoomProps} inline />
+              <BoardZoomWidget {...zoomProps} />
             </>}
             marqueeStart={state.canvasEventsController.marqueeStart}
             marqueeEnd={state.canvasEventsController.marqueeEnd}
@@ -713,16 +728,11 @@ export function BoardPage(props: BoardPageProps) {
 
           {/* Zoom Widget */}
           {/* A phone zooms with two fingers and only needs the way back. */}
-          {!focusMode && phoneBar && state.zoom !== 1 && (
-            <button type="button" data-testid="phone-zoom-fit" onClick={state.zoomFit}
-              className="absolute bottom-4 left-4 z-20 min-h-11 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-text shadow-md">
-              {t('phoneBar.fit')}
-            </button>
-          )}
+          {!focusMode && phoneBar && <PhoneZoomFit onClick={state.zoomFit} />}
           {!focusMode && !phoneBar && ((!zoomInBar && !sharedBar) || coachingBar) && (
             <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end rounded-lg max-md:right-[68px] border border-border bg-surface/95 py-1 pl-1 shadow-md backdrop-blur-md sm:flex-row sm:items-center">
               <ViewButton />
-              <ZoomWidget {...zoomProps} inline />
+              <BoardZoomWidget {...zoomProps} />
             </div>
           )}
 
@@ -862,7 +872,7 @@ export function BoardPage(props: BoardPageProps) {
         onHeightChange={state.setBottomBarHeight}
         collapsed={state.bottomBarCollapsed}
         onToggleCollapsed={state.toggleBottomBarCollapsed}
-        trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<RotatePitchButton /><ViewButton /><ZoomWidget {...zoomProps} inline /></> : undefined}
+        trailing={zoomInBar ? <>{QUICK_ANIMATION_ENABLED && <EffectsButton />}<RotatePitchButton /><ViewButton /><BoardZoomWidget {...zoomProps} /></> : undefined}
         version={appVersion}
         onNavigate={onNavigateFooter}
       />}
