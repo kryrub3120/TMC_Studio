@@ -16,6 +16,14 @@ describe('plan changes', () => {
   });
 });
 
+describe('an item put in the middle', () => {
+  it('keeps its place', () => {
+    const base = plan({ exercises: [item('a')] });
+    const next = plan({ exercises: [item('new'), item('a')] });
+    expect(applyPlanChanges(base, planChanges(base, next)).exercises.map((e) => e.id)).toEqual(['new', 'a']);
+  });
+});
+
 describe('two devices', () => {
   const base = board({ sessionPlanDetails: plan({ exercises: [item('a')] }) });
 
