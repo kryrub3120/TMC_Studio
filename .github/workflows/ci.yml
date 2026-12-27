@@ -217,6 +217,9 @@ jobs:
       - name: Check mobile layout on prerendered pages
         run: pnpm exec playwright test -c e2e/content-mobile
 
+      - name: Test Google sign-in in TMC Studio
+        run: pnpm e2e:google
+
       - name: Test content checkout
         run: pnpm e2e:site-checkout
 
