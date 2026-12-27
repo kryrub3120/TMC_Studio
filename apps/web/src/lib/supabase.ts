@@ -12,6 +12,7 @@ import type { BoardDocument, BallDefaults, TextDefaults, EquipmentDefaults } fro
 // devCloud.ts and the isDevCloudActive() guards below.
 import { isDevCloudActive } from './devCloud';
 import * as devCloud from './devCloud';
+import type { CloudSquad, SquadFields, SquadRow } from './squadData';
 import { buildLocalizedAuthUrl, getAuthEmailLocale } from '../auth/authEmailLocale';
 
 // Environment variables (Vite)
@@ -668,6 +669,48 @@ export async function deleteProject(id: string): Promise<boolean> {
   }
   
   return true;
+}
+
+// =====================================================
+// SQUAD API
+// =====================================================
+
+/** The coach's own squad; null when there is none yet. Throws when it cannot be read. */
+export async function getMySquad(userId: string): Promise<CloudSquad | null> {
+  if (isDevCloudActive()) return devCloud.getMySquad(); // DEV-ONLY
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('squads')
+    .select('id, version, name, lineup_names, people, groups, defaults, squad_players(id, lineup, position, number, name, goalkeeper)')
+    .eq('owner_id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const { squad_players, lineup_names, ...rest } = data as unknown as Omit<CloudSquad, 'players' | 'lineupNames'>
+    & { squad_players: SquadRow[]; lineup_names: string[] };
+  return { ...rest, lineupNames: lineup_names, players: [...squad_players].sort((a, b) => a.position - b.position) };
+}
+
+export async function createMySquad(userId: string, squad: SquadFields): Promise<CloudSquad> {
+  if (isDevCloudActive()) return devCloud.createMySquad(squad); // DEV-ONLY
+  if (!supabase) throw new Error('Cloud is off');
+  const { lineupNames, ...fields } = squad;
+  const { data, error } = await supabase
+    .from('squads')
+    .insert({ ...fields, lineup_names: lineupNames, owner_id: userId })
+    .select('id, version')
+    .single();
+  if (error) throw error;
+  return { ...squad, id: data.id as string, version: data.version as number, players: [] };
+}
+
+/** The new version, or null when somebody saved after `version`: read and merge. */
+export async function saveSquad(id: string, version: number, squad: SquadFields, players: SquadRow[]): Promise<number | null> {
+  if (isDevCloudActive()) return devCloud.saveSquad(id, version, squad, players); // DEV-ONLY
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('save_squad', { p_id: id, p_version: version, p_squad: squad, p_players: players });
+  if (error) throw error;
+  return data as number | null;
 }
 
 // =====================================================

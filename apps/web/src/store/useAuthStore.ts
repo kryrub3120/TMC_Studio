@@ -128,6 +128,11 @@ let authUnsubscribe: (() => void) | null = null;
  */
 async function applyCloudPreferences(cloudPrefs?: any): Promise<void> {
   const { useUIStore } = await import('./useUIStore');
+  // The saved team comes from its own tables, after the preferences.
+  const loadSquad = () => {
+    const { user, isPro } = useAuthStore.getState();
+    if (user) void import('./squadSync').then(({ syncSquad }) => syncSquad({ userId: user.id, pro: isPro }));
+  };
   
   if (!cloudPrefs || Object.keys(cloudPrefs).length === 0) {
     // B1.5: first login — push local preferences to cloud
@@ -162,6 +167,7 @@ async function applyCloudPreferences(cloudPrefs?: any): Promise<void> {
       bottomBar: { height: local.bottomBarHeight, collapsed: local.bottomBarCollapsed },
       inspector: { width: local.inspectorWidth },
     }).catch(() => {});
+    loadSquad();
     return;
   }
 
@@ -226,6 +232,7 @@ async function applyCloudPreferences(cloudPrefs?: any): Promise<void> {
   if (cloudPrefs.inspector) {
     useUIStore.setState({ inspectorWidth: cloudPrefs.inspector.width });
   }
+  loadSquad();
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -1025,3 +1032,8 @@ if (typeof window !== 'undefined') {
     initialize();
   }, 100);
 }
+
+// The next account on this browser starts with its own team.
+useAuthStore.subscribe((state, previous) => {
+  if (previous.user && !state.user) void import('./squadSync').then(({ syncSquad }) => syncSquad(null));
+});

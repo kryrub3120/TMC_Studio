@@ -2107,6 +2107,13 @@ export const pl: Dictionary = {
     unlock: 'Odblokuj sprzęt',
     lockedHint: 'Odblokuj sprzęt, aby zmienić rozmiar, obrót lub kolor.',
   },
+  myTeam: {
+    name: 'Nazwa drużyny', squad1: 'Skład 1 (kolor gospodarzy)', squad2: 'Skład 2 (kolor rywali)',
+    defaultName: 'Moja drużyna', lineup1: 'Modelowy', lineup2: 'Niemodelowy',
+    hint: 'Zapisane na Twoim koncie i dostępne na każdej tablicy. Zawodnicy w kolorze gospodarzy i rywali to te dwa składy.',
+    otherTitle: 'Zawodnicy z Drużyny 3 i 4', otherText: 'Liczba zawodników w Drużynie 3 i 4: {{count}}. Twoja drużyna zapisuje dwa składy. Dodać ich do składu „{{squad}}”?',
+    otherMove: 'Dodaj do składu', otherKeep: 'Zostaw bez zmian',
+  },
   squadStrip: {
     squad: 'Skład',
     formations: 'Formacje',

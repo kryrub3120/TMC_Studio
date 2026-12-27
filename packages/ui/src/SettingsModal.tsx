@@ -1289,6 +1289,31 @@ export function SettingsModal({
                 </div>
               </div>
 
+              {coachingProfile && onUpdateCoachingProfile && (
+                <div className="p-4 bg-surface2 border border-border rounded-lg space-y-3" data-testid="my-team">
+                  <label className="block text-xs font-medium text-muted">
+                    {t('myTeam.name')}
+                    <input data-testid="my-team-name" maxLength={40} value={coachingProfile.teamName ?? ''} placeholder={t('myTeam.defaultName')}
+                      onChange={(event) => updateCoachingProfile({ teamName: event.target.value })} className={textInput} />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[0, 1].map((i) => (
+                      <label key={i} className="block text-xs font-medium text-muted">
+                        {t(i ? 'myTeam.squad2' : 'myTeam.squad1')}
+                        <input data-testid={`my-team-lineup-${i + 1}`} maxLength={40} value={coachingProfile.lineupNames?.[i] ?? ''}
+                          placeholder={t(i ? 'myTeam.lineup2' : 'myTeam.lineup1')} disabled={i === 1 && !isPro}
+                          onChange={(event) => {
+                            const lineupNames: [string, string] = [coachingProfile.lineupNames?.[0] ?? '', coachingProfile.lineupNames?.[1] ?? ''];
+                            lineupNames[i] = event.target.value;
+                            updateCoachingProfile({ lineupNames });
+                          }} className={textInput} />
+                      </label>
+                    ))}
+                  </div>
+                  <p className="text-xs text-muted">{t('myTeam.hint')}</p>
+                </div>
+              )}
+
               {!isPro && (
                 <div className="p-4 bg-accent/10 border border-accent/20 rounded-lg">
                   <p className="text-sm font-medium text-accent mb-1">⭐ {t('settings.proFeature')}</p>
@@ -1460,6 +1485,8 @@ export function SettingsModal({
                           return (
                             <option key={team} value={team}>
                               {settings.name || t(`teamsPanel.${team === 'home' ? 'team1' : team === 'away' ? 'team2' : team}`)}
+                              {team === 'home' ? ` · ${coachingProfile?.lineupNames?.[0] || t('myTeam.lineup1')}`
+                                : team === 'away' && isPro ? ` · ${coachingProfile?.lineupNames?.[1] || t('myTeam.lineup2')}` : ''}
                             </option>
                           );
                         })}

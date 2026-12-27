@@ -2301,6 +2301,13 @@ export const en = {
     unlock: 'Unlock equipment',
     lockedHint: 'Unlock the equipment to change its size, rotation or color.',
   },
+  myTeam: {
+    name: 'Team name', squad1: 'Squad 1 (home colour)', squad2: 'Squad 2 (away colour)',
+    defaultName: 'My team', lineup1: 'First choice', lineup2: 'Second choice',
+    hint: 'Saved with your account and used on every board. Players of the home and away colours are these two squads.',
+    otherTitle: 'Players of Team 3 and Team 4', otherText: 'You have {{count}} players in Team 3 and Team 4. Your team saves two squads. Add them to “{{squad}}”?',
+    otherMove: 'Add to the squad', otherKeep: 'Leave as they are',
+  },
   squadStrip: {
     squad: 'Squad',
     formations: 'Formations',

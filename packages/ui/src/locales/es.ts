@@ -2107,6 +2107,13 @@ export const es: Dictionary = {
     unlock: 'Desbloquear equipo',
     lockedHint: 'Desbloquea el equipo para cambiar su tamaño, rotación o color.',
   },
+  myTeam: {
+    name: 'Nombre del equipo', squad1: 'Plantilla 1 (color local)', squad2: 'Plantilla 2 (color visitante)',
+    defaultName: 'Mi equipo', lineup1: 'Titular', lineup2: 'Suplente',
+    hint: 'Se guarda en tu cuenta y está en todas las pizarras. Los jugadores de los colores local y visitante son estas dos plantillas.',
+    otherTitle: 'Jugadores del Equipo 3 y 4', otherText: 'Jugadores en el Equipo 3 y 4: {{count}}. Tu equipo guarda dos plantillas. ¿Añadirlos a «{{squad}}»?',
+    otherMove: 'Añadir a la plantilla', otherKeep: 'Dejar como están',
+  },
   squadStrip: {
     squad: 'Plantilla',
     formations: 'Formaciones',

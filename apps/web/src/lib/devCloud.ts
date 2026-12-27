@@ -24,6 +24,7 @@
  * test-login is no longer needed. Nothing here touches real Supabase.
  */
 
+import type { CloudSquad, SquadFields, SquadRow } from './squadData';
 import type {
   Project,
   ProjectInsert,
@@ -87,6 +88,7 @@ export function clearAllDevCloudData(): void {
   for (const userId of tiers) {
     window.localStorage.removeItem(storageKey('projects', userId));
     window.localStorage.removeItem(storageKey('folders', userId));
+    window.localStorage.removeItem(storageKey('squad', userId));
     window.localStorage.removeItem(orgStorageKey('org', userId));
     window.localStorage.removeItem(orgStorageKey('members', userId));
     window.localStorage.removeItem(orgStorageKey('invitations', userId));
@@ -95,11 +97,11 @@ export function clearAllDevCloudData(): void {
 
 // ===== storage helpers =====
 
-function storageKey(kind: 'projects' | 'folders', userId: string): string {
+function storageKey(kind: 'projects' | 'folders' | 'squad', userId: string): string {
   return `tmc-studio-dev-cloud-${kind}-${userId}`;
 }
 
-function readList<T>(kind: 'projects' | 'folders'): T[] {
+function readList<T>(kind: 'projects' | 'folders' | 'squad'): T[] {
   const userId = getDevCloudUserId();
   if (!userId || typeof window === 'undefined') return [];
   try {
@@ -110,7 +112,7 @@ function readList<T>(kind: 'projects' | 'folders'): T[] {
   }
 }
 
-function writeList<T>(kind: 'projects' | 'folders', list: T[]): void {
+function writeList<T>(kind: 'projects' | 'folders' | 'squad', list: T[]): void {
   const userId = getDevCloudUserId();
   if (!userId || typeof window === 'undefined') return;
   window.localStorage.setItem(storageKey(kind, userId), JSON.stringify(list));
@@ -510,4 +512,26 @@ export function getOrgSeatUsage(): number {
   const members = readOrgValue<OrganizationMember[]>('members') ?? [];
   const invitations = readOrgValue<Invitation[]>('invitations') ?? [];
   return members.length + invitations.filter((inv) => inv.status === 'pending').length;
+}
+
+// =====================================================
+// SQUAD
+// =====================================================
+
+export function getMySquad(): CloudSquad | null {
+  return readList<CloudSquad>('squad')[0] ?? null;
+}
+
+export function createMySquad(squad: SquadFields): CloudSquad {
+  const created: CloudSquad = { ...squad, id: crypto.randomUUID(), version: 1, players: [] };
+  writeList('squad', [created]);
+  return created;
+}
+
+/** Null when the squad changed since `version`, like save_squad. */
+export function saveSquad(id: string, version: number, squad: SquadFields, players: SquadRow[]): number | null {
+  const current = getMySquad();
+  if (!current || current.id !== id || current.version !== version) return null;
+  writeList('squad', [{ ...squad, id, version: version + 1, players }]);
+  return version + 1;
 }

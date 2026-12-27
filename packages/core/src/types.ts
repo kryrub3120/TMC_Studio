@@ -781,6 +781,9 @@ export interface CoachingProfile {
   logoDataUrl?: string;
   staff: StaffPreset[];
   squad?: SquadPlayer[];
+  /** Name of the coach's own team and of its two saved squads (home, away). */
+  teamName?: string;
+  lineupNames?: [string, string];
   positionGroups?: CoachingPositionGroup[];
   sessionDefaults?: SessionDefaults;
 }
