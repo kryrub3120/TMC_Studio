@@ -1,10 +1,13 @@
 /** Social Media: the week's plan, short links and what came from them. The owner publishes by hand. */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Channels } from "./Channels";
+import { CHANNELS_COPY } from "./channelsCopy";
+import { Compose } from "./Compose";
 import type { CloudSession } from "./cloud";
 import { useLoad } from "./Ops";
 import { OVERVIEW_COPY } from "./overviewCopy";
 import {
-  CHANNELS, CHANNEL_NAMES, SITE, fromLocalInput, isCode, isTarget, sameDay, statusOf, suggestCode, toLocalInput, weekOf,
+  CHANNELS, CHANNEL_NAMES, SITE, accountName, maxLength, fromLocalInput, isCode, isTarget, sameDay, statusOf, suggestCode, toLocalInput, weekOf,
   type Channel, type SocialOverview, type SocialPost,
 } from "./social";
 import { SOCIAL_COPY, type SocialCopy } from "./socialCopy";
@@ -17,13 +20,14 @@ const dayMonth = (lang: Lang, date: Date) => date.toLocaleDateString(lang, { day
 const statusClass = { published: "is-ok", ready: "is-ok", waiting: "is-warn", "no-caption": "is-warn" } as const;
 
 /** The post being written: null is the plan, "new" an empty form. */
-type Open = { id: string | "new"; day?: Date } | null;
+type Open = { id: string | "new" | "drill"; day?: Date } | null;
 
-export function SocialPage({ lang, session }: { lang: Lang; session: CloudSession }) {
+export function SocialPage({ lang, session, owner }: { lang: Lang; session: CloudSession; owner: boolean }) {
   const shared = OVERVIEW_COPY[lang];
   const load = useCallback(() => session.read("admin_social_overview", {}) as Promise<SocialOverview>, [session]);
   const { data, error, retry } = useLoad(load);
   const [open, setOpen] = useState<Open>(null);
+  const [tab, setTab] = useState<"plan" | "channels">("plan");
   const dirty = useRef(false);
   const copy = SOCIAL_COPY[lang];
 
@@ -58,9 +62,26 @@ export function SocialPage({ lang, session }: { lang: Lang; session: CloudSessio
     );
   }
 
+  if (open?.id === "drill") {
+    return (
+      <Compose
+        lang={lang}
+        session={session}
+        data={data}
+        dirty={dirty}
+        onDone={() => {
+          retry();
+          dirty.current = false;
+          close();
+        }}
+        onClose={close}
+      />
+    );
+  }
   if (open) {
     return (
       <PostForm
+        owner={owner}
         key={open.id}
         lang={lang}
         session={session}
@@ -77,10 +98,19 @@ export function SocialPage({ lang, session }: { lang: Lang; session: CloudSessio
       />
     );
   }
-  return <Plan lang={lang} data={data} onOpen={show} />;
+  const tabs = (
+    <div className="adm-ov-seg" role="group" aria-label="Social Media">
+      {(["plan", "channels"] as const).map((id) => (
+        <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{CHANNELS_COPY[lang].tabs[id]}</button>
+      ))}
+    </div>
+  );
+  return tab === "plan"
+    ? <Plan lang={lang} data={data} onOpen={show} tabs={tabs} />
+    : <Channels lang={lang} session={session} accounts={data.accounts_list ?? []} owner={owner} tabs={tabs} onSaved={retry} />;
 }
 
-function Plan({ lang, data, onOpen }: { lang: Lang; data: SocialOverview; onOpen: (open: NonNullable<Open>) => void }) {
+function Plan({ lang, data, onOpen, tabs }: { lang: Lang; data: SocialOverview; onOpen: (open: NonNullable<Open>) => void; tabs: ReactNode }) {
   const copy = SOCIAL_COPY[lang];
   const [offset, setOffset] = useState(0);
   const now = new Date();
@@ -99,7 +129,9 @@ function Plan({ lang, data, onOpen }: { lang: Lang; data: SocialOverview; onOpen
     <>
       <div className="adm-ov-head">
         <h1>Social Media</h1>
-        <button type="button" className="adm-ov-btn adm-so-main" onClick={() => onOpen({ id: "new" })}>{copy.add}</button>
+        {tabs}
+        <button type="button" className="adm-ov-btn adm-so-main" onClick={() => onOpen({ id: "drill" })}>{CHANNELS_COPY[lang].fromDrill}</button>
+        <button type="button" className="adm-ov-btn" onClick={() => onOpen({ id: "new" })}>{copy.add}</button>
       </div>
       <div className="adm-ov-grid">
         <section className="adm-ov-card adm-ov-full">
@@ -124,6 +156,7 @@ function Plan({ lang, data, onOpen }: { lang: Lang; data: SocialOverview; onOpen
                       <button type="button" key={post.id} className="adm-so-post" onClick={() => onOpen({ id: post.id })}>
                         <b>{post.title}</b>
                         <span className="adm-ov-muted">{channelName(copy, post.channel)} {time(lang, post.scheduledAt!)}</span>
+                        {post.approval === "waiting" && <span className="adm-ov-tag is-warn">{CHANNELS_COPY[lang].waiting}</span>}
                         <span className={`adm-ov-tag ${statusClass[status]}`}>{copy.status[status]}</span>
                       </button>
                     );
@@ -228,6 +261,7 @@ function initialValues(post: SocialPost | null, day: Date | undefined) {
   return {
     title: post?.title ?? "",
     channel: post?.channel ?? ("instagram" as Channel),
+    accountId: post?.accountId ?? "",
     when: toLocalInput(post ? post.scheduledAt : at),
     animationId: post?.animationId ?? "",
     target,
@@ -238,7 +272,8 @@ function initialValues(post: SocialPost | null, day: Date | undefined) {
   };
 }
 
-function PostForm({ lang, session, data, post, day, dirty, onDone, onClose }: {
+function PostForm({ lang, session, data, post, day, dirty, onDone, onClose, owner }: {
+  owner: boolean;
   lang: Lang;
   session: CloudSession;
   data: SocialOverview;
@@ -250,6 +285,7 @@ function PostForm({ lang, session, data, post, day, dirty, onDone, onClose }: {
   onClose: () => void;
 }) {
   const copy = SOCIAL_COPY[lang];
+  const extra = CHANNELS_COPY[lang];
   const [values, setValues] = useState(() => initialValues(post, day));
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -276,7 +312,10 @@ function PostForm({ lang, session, data, post, day, dirty, onDone, onClose }: {
   const badCode = !isCode(code) ? copy.codeHint : taken.includes(code) ? copy.codeTaken : null;
   const badAddress = !isTarget(address);
   const badUrl = values.postedUrl.trim() !== "" && !/^https:\/\/\S+$/.test(values.postedUrl.trim());
-  const valid = values.title.trim() !== "" && !badCode && !badAddress && !badUrl;
+  const max = maxLength(values.channel);
+  const tooLong = values.caption.length > max;
+  const valid = values.title.trim() !== "" && !badCode && !badAddress && !badUrl && !tooLong;
+  const accounts = (data.accounts_list ?? []).filter((item) => item.enabled || item.id === values.accountId);
   const link = `tmcstudio.app/r/${post?.code ?? code}`;
 
   const run = async (task: () => Promise<void>) => {
@@ -284,8 +323,9 @@ function PostForm({ lang, session, data, post, day, dirty, onDone, onClose }: {
     setProblem(null);
     try {
       await task();
-    } catch {
-      setProblem(copy.saveFailed);
+    } catch (failure) {
+      const reason = (failure as { code?: string }).code;
+      setProblem(reason === "conflict" ? extra.changedMeanwhile : copy.saveFailed);
     } finally {
       setBusy(false);
     }
@@ -298,6 +338,10 @@ function PostForm({ lang, session, data, post, day, dirty, onDone, onClose }: {
         code,
         title: values.title.trim(),
         channel: values.channel,
+        accountId: values.accountId,
+        campaign: post?.campaign ?? "",
+        draftId: post?.draftId ?? "",
+        lang: post?.lang ?? "pl",
         scheduledAt: fromLocalInput(values.when) ?? "",
         caption: values.caption,
         target: address,
@@ -344,11 +388,28 @@ function PostForm({ lang, session, data, post, day, dirty, onDone, onClose }: {
           <label className="adm-ov-field">
             <span className="adm-ov-muted">{copy.caption}</span>
             <textarea rows={6} maxLength={5000} value={values.caption} disabled={busy} onChange={(event) => set({ caption: event.target.value })} />
+            <span className={tooLong ? "adm-so-bad" : "adm-ov-muted"}>{extra.count(values.caption.length, max)}</span>
           </label>
+          {accounts.length > 0 && (
+            <label className="adm-ov-field">
+              <span className="adm-ov-muted">{extra.account}</span>
+              <select
+                value={values.accountId}
+                disabled={busy}
+                onChange={(event) => {
+                  const picked = accounts.find((item) => item.id === event.target.value);
+                  set({ accountId: event.target.value, channel: picked?.network ?? values.channel });
+                }}
+              >
+                <option value="">{extra.noAccount}</option>
+                {accounts.map((item) => <option key={item.id} value={item.id}>{accountName(item)}</option>)}
+              </select>
+            </label>
+          )}
           <div className="adm-so-two">
             <label className="adm-ov-field">
               <span className="adm-ov-muted">{copy.channel}</span>
-              <select value={values.channel} disabled={busy} onChange={(event) => set({ channel: event.target.value as Channel })}>
+              <select value={values.channel} disabled={busy || values.accountId !== ""} onChange={(event) => set({ channel: event.target.value as Channel })}>
                 {CHANNELS.map((channel) => <option key={channel} value={channel}>{channelName(copy, channel)}</option>)}
               </select>
             </label>
@@ -381,15 +442,34 @@ function PostForm({ lang, session, data, post, day, dirty, onDone, onClose }: {
           </label>
           <label className="adm-ov-field">
             <span className="adm-ov-muted">{copy.postedUrl}</span>
-            <input value={values.postedUrl} disabled={busy} placeholder="https://" onChange={(event) => set({ postedUrl: event.target.value })} />
+            <input value={values.postedUrl} disabled={busy || (!owner && post?.approval !== "ok")} placeholder="https://" onChange={(event) => set({ postedUrl: event.target.value })} />
             {badUrl && <span className="adm-so-bad">{copy.badUrl}</span>}
           </label>
+          {post?.approval === "waiting" && (
+            <div className="adm-so-head" role="status">
+              <span className="adm-ov-tag is-warn">{extra.waiting}</span>
+              {owner ? (
+                <button
+                  type="button"
+                  className="adm-ov-btn adm-so-main"
+                  // What is accepted is the saved text, so unsaved changes are saved instead.
+                  disabled={busy || values.caption !== post.caption}
+                  onClick={() => void run(async () => {
+                    await session.read("admin_social_approve", { p_id: post.id, p_updated_caption: post.caption });
+                    onDone();
+                  })}
+                >
+                  {extra.approve}
+                </button>
+              ) : <span className="adm-ov-muted">{extra.waitingHint}</span>}
+            </div>
+          )}
           <div className="adm-so-head">
             <button type="button" className="adm-ov-btn adm-so-main" disabled={busy || !valid} onClick={() => void save()}>
               {busy ? copy.saving : copy.save}
             </button>
             <span role="status" className="adm-ov-muted">{note}</span>
-            {post && post.hits === 0 && post.signups === 0 && (
+            {post && post.hits === 0 && post.signups === 0 && (owner || post.approval === "waiting") && (
               <button
                 type="button"
                 className="adm-ov-btn adm-so-remove"

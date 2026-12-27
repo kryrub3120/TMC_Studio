@@ -63,6 +63,8 @@ export type CloudSession = {
   email: string;
   owner: boolean;
   role: Role;
+  /** All team roles; empty for the main admin. `role` is the first of them. */
+  roles: TeamRole[];
   kinds: Draft["kind"][];
   list: () => Promise<Draft[]>;
   save: (draft: Draft) => Promise<Draft>;
@@ -73,7 +75,7 @@ export type CloudSession = {
   payments: () => Promise<PaymentsResult>;
   checkServices: () => Promise<void>;
   newsletter: <T>(payload: Record<string, unknown>) => Promise<T>;
-  invite: (email: string, role: TeamRole, lang: string) => Promise<{ link: string; sent: boolean }>;
+  invite: (email: string, roles: readonly TeamRole[], lang: string) => Promise<{ link: string; sent: boolean }>;
   /** Creates a club or invites a person to one; `link` is null when nothing had to be sent. */
   clubAction: (payload: Record<string, unknown>) => Promise<{ link: string | null; sent: boolean }>;
   signOut: () => Promise<void>;
@@ -387,6 +389,7 @@ export function isSessionExpired(
 interface AdminAccess {
   owner: boolean;
   role?: TeamRole;
+  roles?: TeamRole[];
   kinds: Draft["kind"][];
   /** Set when the server wants the code from the phone first. */
   mfa?: "verify" | "enroll";
@@ -412,7 +415,8 @@ function parseAdminAccess(data: unknown): AdminAccess {
   }
   const mfa = data.mfa === "verify" || data.mfa === "enroll" ? data.mfa : undefined;
   const role = TEAM_ROLES.find((item) => item === data.role);
-  return { owner: data.owner, kinds, ...(role ? { role } : {}), ...(mfa ? { mfa } : {}) };
+  const roles = Array.isArray(data.roles) ? TEAM_ROLES.filter((item) => (data.roles as unknown[]).includes(item)) : role ? [role] : [];
+  return { owner: data.owner, kinds, ...(role ? { role, roles } : {}), ...(mfa ? { mfa } : {}) };
 }
 
 async function fetchAdminAccess(client: SupabaseClient): Promise<AdminAccess> {
@@ -592,8 +596,8 @@ export async function createCloudSession(
     await call("admin-services");
   };
 
-  const invite = async (address: string, role: TeamRole, lang: string) =>
-    (await call("admin-invite", { email: address, role, lang })) as unknown as { link: string; sent: boolean };
+  const invite = async (address: string, roles: readonly TeamRole[], lang: string) =>
+    (await call("admin-invite", { email: address, role: roles.join(","), lang })) as unknown as { link: string; sent: boolean };
 
   const clubAction = async (payload: Record<string, unknown>) =>
     (await call("admin-clubs", payload)) as unknown as { link: string | null; sent: boolean };
@@ -614,6 +618,7 @@ export async function createCloudSession(
     email,
     owner: access.owner,
     role: access.owner ? "owner" : access.role ?? null,
+    roles: access.owner ? [] : access.roles ?? [],
     kinds: access.kinds,
     list,
     save,

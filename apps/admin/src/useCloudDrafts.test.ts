@@ -122,6 +122,7 @@ class FakeCloud {
       email: this.email,
       owner: this.owner,
       role: this.owner ? "owner" as const : null,
+      roles: [],
       kinds: this.kinds,
       list: this.list,
       save: this.save,

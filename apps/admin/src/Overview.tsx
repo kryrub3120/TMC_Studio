@@ -137,8 +137,27 @@ function DashboardPage({
       [session, role],
     ),
   );
+  const waiting = useLoad<{ reviews: number; posts: number }>(
+    useCallback(async () => {
+      if (role !== "owner") return { reviews: 0, posts: 0 };
+      const [reviews, social] = await Promise.all([
+        session.read("admin_reviews", {}) as Promise<{ status: string }[]>,
+        session.read("admin_social_overview", {}) as Promise<{ posts: { approval?: string }[] }>,
+      ]);
+      return {
+        reviews: reviews.filter((item) => item.status === "review").length,
+        posts: social.posts.filter((post) => post.approval === "waiting").length,
+      };
+    }, [session, role]),
+  );
   const todo = data
     ? [
+        ...(waiting.data?.reviews
+          ? [{ title: copy.toReview(waiting.data.reviews), hint: copy.toReviewHint, action: copy.open, go: () => onOpen("drills") }]
+          : []),
+        ...(waiting.data?.posts
+          ? [{ title: copy.toApprove(waiting.data.posts), hint: copy.toApproveHint, action: copy.open, go: () => onOpen("social") }]
+          : []),
         ...expiringClubs(Array.isArray(clubs.data) ? clubs.data : []).map((club) => ({
           title: CLUBS_COPY[lang].expiring(club.name),
           hint: CLUBS_COPY[lang].until(formatDate(lang, club.grant!.until, "")),
@@ -519,11 +538,13 @@ export function Overview({
   onSecurity,
   onOpen,
   role,
+  roles,
   onPreview,
 }: {
   /** The role whose view is shown (the main admin can preview others). */
   role: CloudSession["role"];
   onPreview: (role: TeamRole) => void;
+  roles: readonly TeamRole[];
   lang: Lang;
   session: CloudSession;
   section: Exclude<Section, "drills">;
@@ -533,7 +554,7 @@ export function Overview({
   onOpen: (section: Section) => void;
 }) {
   const [usersFilter, setUsersFilter] = useState<Filter>("all");
-  const canChange = role === "owner" || role === "support";
+  const canChange = role === "owner" || roles.includes("support");
   return (
     <main className="adm-ov">
       {section === "dashboard" ? (
@@ -554,9 +575,9 @@ export function Overview({
       ) : section === "clubs" ? (
         <ClubsPage lang={lang} session={session} canChange={canChange} />
       ) : section === "social" ? (
-        <SocialPage lang={lang} session={session} />
+        <SocialPage lang={lang} session={session} owner={role === "owner"} />
       ) : section === "newsletter" ? (
-        <NewsletterPage lang={lang} session={session} canSend={role === "owner" || role === "newsletter"} />
+        <NewsletterPage lang={lang} session={session} canSend={role === "owner" || roles.includes("newsletter")} />
       ) : section === "team" ? (
         <TeamPage lang={lang} session={session} onPreview={onPreview} />
       ) : section === "services" ? (

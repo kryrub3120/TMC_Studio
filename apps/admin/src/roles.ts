@@ -1,7 +1,7 @@
 import type { Section } from "./Overview";
 
 /** Team roles. The main admin is "owner"; `null` is a drill editor added before the team screen. */
-export const TEAM_ROLES = ["viewer", "support", "content", "newsletter"] as const;
+export const TEAM_ROLES = ["viewer", "support", "content", "social", "newsletter"] as const;
 export type TeamRole = (typeof TEAM_ROLES)[number];
 export type Role = "owner" | TeamRole | null;
 
@@ -11,9 +11,14 @@ const SECTIONS_BY_ROLE: Record<"owner" | TeamRole, Section[]> = {
   viewer: ["dashboard", "users", "clubs", "newsletter", "services"],
   support: ["dashboard", "users", "clubs"],
   content: ["drills"],
+  social: ["social"],
   newsletter: ["newsletter"],
 };
 
-export function sectionsFor(role: Role): Section[] {
-  return role ? SECTIONS_BY_ROLE[role] : ["drills"];
+/** One role, or all the roles of a person: they then see the sections of each. */
+export function sectionsFor(role: Role | readonly TeamRole[]): Section[] {
+  if (typeof role === "string") return SECTIONS_BY_ROLE[role];
+  if (!role?.length) return ["drills"];
+  const seen = new Set(role.flatMap((item) => SECTIONS_BY_ROLE[item]));
+  return SECTIONS_BY_ROLE.owner.filter((section) => seen.has(section));
 }

@@ -3,6 +3,8 @@ import type { Lang } from "./types";
 
 export interface TeamCopy {
   team: string;
+  edit: string;
+  saveRoles: string;
   roles: Record<TeamRole, { name: string; does: string }>;
   invite: string;
   email: string;
@@ -38,10 +40,13 @@ export interface TeamCopy {
 export const TEAM_COPY: Record<Lang, TeamCopy> = {
   pl: {
     team: "Zespół",
+    edit: "Zmień role",
+    saveRoles: "Zapisz role",
     roles: {
       viewer: { name: "Podgląd", does: "Widzi pulpit, użytkowników, kluby, newsletter i usługi. Niczego nie zmienia, nie widzi kwot." },
       support: { name: "Obsługa", does: "Nadaje Pro i prowadzi kluby, bez kwot." },
       content: { name: "Treści", does: "Tworzy i poprawia ćwiczenia. Publikujesz Ty." },
+      social: { name: "Social media", does: "Przygotowuje i planuje wpisy. Bez Twojej zgody nic nie jest zatwierdzone." },
       newsletter: { name: "Newsletter", does: "Pisze i wysyła newsletter. Nie widzi adresów." },
     },
     invite: "Daj komuś dostęp",
@@ -76,10 +81,13 @@ export const TEAM_COPY: Record<Lang, TeamCopy> = {
   },
   en: {
     team: "Team",
+    edit: "Change roles",
+    saveRoles: "Save roles",
     roles: {
       viewer: { name: "Viewer", does: "Sees the dashboard, users, clubs, newsletter and services. Changes nothing, sees no amounts." },
       support: { name: "Support", does: "Grants Pro and looks after clubs, without amounts." },
       content: { name: "Content", does: "Creates and edits drills. You publish." },
+      social: { name: "Social media", does: "Prepares and plans posts. Nothing is approved without you." },
       newsletter: { name: "Newsletter", does: "Writes and sends the newsletter. Sees no addresses." },
     },
     invite: "Give someone access",
@@ -114,10 +122,13 @@ export const TEAM_COPY: Record<Lang, TeamCopy> = {
   },
   es: {
     team: "Equipo",
+    edit: "Cambiar roles",
+    saveRoles: "Guardar roles",
     roles: {
       viewer: { name: "Lectura", does: "Ve el resumen, usuarios, clubes, newsletter y servicios. No cambia nada ni ve importes." },
       support: { name: "Soporte", does: "Concede Pro y gestiona los clubes, sin importes." },
       content: { name: "Contenidos", does: "Crea y edita ejercicios. Tú publicas." },
+      social: { name: "Redes sociales", does: "Prepara y planifica publicaciones. Nada se aprueba sin ti." },
       newsletter: { name: "Newsletter", does: "Escribe y envía el newsletter. No ve las direcciones." },
     },
     invite: "Dar acceso a alguien",

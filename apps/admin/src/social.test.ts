@@ -31,8 +31,14 @@ describe("social media", () => {
     expect(fromLocalInput("")).toBeNull();
   });
 
-  it("is shown to the main admin only", () => {
+  it("is shown to the main admin and the social media role", () => {
     expect(sectionsFor("owner")).toContain("social");
+    expect(sectionsFor("social")).toEqual(["social"]);
     for (const role of ["viewer", "support", "content", "newsletter", null] as const) expect(sectionsFor(role)).not.toContain("social");
+  });
+
+  it("shows a person with two roles the screens of both", () => {
+    expect(sectionsFor(["content", "social"])).toEqual(["social", "drills"]);
+    expect(sectionsFor([])).toEqual(["drills"]);
   });
 });
