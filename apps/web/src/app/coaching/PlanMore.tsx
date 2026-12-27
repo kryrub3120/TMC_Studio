@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useTranslation } from '@tmc/ui';
 import type { SessionPlanDetails, StaffPreset } from '@tmc/core';
+import { useFieldLock } from './useFieldLock';
 
 const texts = ['objectives', 'organizationNotes', 'equipmentNotes', 'lineupNotes'] as const;
 
@@ -22,6 +23,7 @@ export function PlanMore({ plan, staff, save, note }: {
   const write = (picked: string[], others: string) => save({ staff: [...picked, ...names(others)].join(', ') });
   const picked = chosen.filter((name) => known.includes(name));
   const others = typed ?? chosen.filter((name) => !known.includes(name)).join(', ');
+  const lock = useFieldLock(plan.date);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-3 pt-2">
@@ -43,8 +45,12 @@ export function PlanMore({ plan, staff, save, note }: {
       </div>
       {texts.map((key) => (
         <label key={key} className="flex min-h-[84px] flex-1 basis-0 flex-col gap-1">
-          <span className="text-xs font-semibold text-muted">{t(`coaching.session.${key}`)}</span>
+          <span className="text-xs font-semibold text-muted">
+            {t(`coaching.session.${key}`)}
+            {lock(key).who && <em className="ml-2 text-accent">{t('club.writing', { name: lock(key).who ?? '' })}</em>}
+          </span>
           <textarea value={plan[key]} onChange={(event) => save({ [key]: event.target.value })}
+            data-plan-field={lock(key).field} readOnly={Boolean(lock(key).who)}
             className="min-h-0 w-full flex-1 resize-none rounded-2xl border border-border bg-surface2 px-3 py-2 text-sm leading-6" />
         </label>
       ))}

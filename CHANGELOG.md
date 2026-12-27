@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Team i Klub (2026-12-27)
+- **Team** (do 5 trenerów) i **Klub** (wiele drużyn ze sztabami). Klub nie ma ceny: na cenniku jest zapytanie o wycenę.
+- Zaproszenia z rolą i drużyną, nowa rola koordynatora, drużyny i sztaby w Ustawieniach.
+- Bazy ćwiczeń Moje i Team albo Moje, Sztab i Klub. Do bazy Klubu trafia kopia bez nazwisk; trener proponuje, koordynator przyjmuje.
+- Praca na żywo: jedna sesja na dzień w drużynie, konspekt piszą wszyscy naraz, rysuje jedna osoba z przyciskiem „Przejmij rysowanie”.
+- W drużynie Klubu można zapisać dowolną liczbę składów; na boisku są dwa wybrane.
+- Lista projektów pobiera tablicę tylko wtedy, gdy się zmieniła.
+- Wspólny kosz pokazuje, kto usunął. Po końcu planu wspólne rzeczy są tylko do odczytu.
+- Naprawione: lista członków w oknie zespołu nie wczytywała się.
+
 ### Drużyna i bezpieczny zapis (2026-12-27)
 - Ustawienia → Skład i stroje: **Twoja drużyna** z nazwą i dwoma składami. Skład, sztab bez konta, grupy, miejsce i godzina treningu są zapisane w drużynie na koncie.
 - Darmowy plan: skład do **11 zawodników** (było 5).

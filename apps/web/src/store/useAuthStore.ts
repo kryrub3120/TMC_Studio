@@ -5,6 +5,7 @@
  * SIMPLIFIED VERSION - let Supabase handle OAuth automatically
  */
 
+import { useClubStore } from './useClubStore';
 import { claimSocialSource } from '../lib/socialSource';
 import { logger } from '../lib/logger';
 import { accessFromUser } from '../lib/entitlements';
@@ -1035,5 +1036,8 @@ if (typeof window !== 'undefined') {
 
 // The next account on this browser starts with its own team.
 useAuthStore.subscribe((state, previous) => {
-  if (previous.user && !state.user) void import('./squadSync').then(({ syncSquad }) => syncSquad(null));
+  if (previous.user && !state.user) {
+    useClubStore.getState().clear();
+    void import('./squadSync').then(({ syncSquad }) => syncSquad(null));
+  }
 });

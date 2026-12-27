@@ -3,6 +3,7 @@
  * Dumb orchestrator: receives all state + callbacks from AppShell
  */
 
+import { useLineups } from '../../hooks/useLineups';
 import { lazy, Suspense } from 'react';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { useBoardStore } from '../../store';
@@ -133,6 +134,10 @@ interface ModalOrchestratorProps {
   onSettingsDevLogin?: (tier: 'guest' | 'free' | 'pro' | 'team') => void;
   onClearDevData?: () => void;
   organizationPanelProps?: OrganizationPanelProps;
+  /** The library of a Team or Club: its tabs, the projects in the open one and what can be done with them. */
+  libraryHeader?: React.ReactNode;
+  libraryItems?: ProjectItem[];
+  libraryActions?: (projectId: string) => { label: string; onClick: () => void }[];
   theme: 'light' | 'dark';
   gridVisible: boolean;
   snapEnabled: boolean;
@@ -193,6 +198,7 @@ interface ModalOrchestratorProps {
 }
 
 export function ModalOrchestrator(props: ModalOrchestratorProps) {
+  const lineups = useLineups();
   const paidLinks = useEntitlements().can('export25D') === true;
   const animated = useBoardStore((s) => s.document.steps.length > 1);
   // Get confirm modal state from UI store
@@ -265,7 +271,9 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         isOpen={props.projectsDrawerOpen}
         initialFilter={props.libraryFilter}
         onClose={props.onCloseProjectsDrawer}
-        projects={props.projectItems}
+        projects={props.libraryItems ?? props.projectItems}
+        header={props.libraryHeader}
+        projectActions={props.libraryActions}
         folders={props.projectsFolders}
         currentProjectId={props.currentProjectId}
         isAuthenticated={props.authIsAuthenticated}
@@ -376,6 +384,7 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         teamSettings={props.teamSettings}
         onUpdateTeam={props.onUpdateTeam}
         coachingProfile={props.coachingProfile}
+        lineups={lineups}
         onUpdateCoachingProfile={props.onUpdateCoachingProfile}
         pitchSettings={props.pitchSettings}
         onUpdatePitch={props.onUpdatePitch}

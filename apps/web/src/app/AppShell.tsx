@@ -4,6 +4,13 @@
  * Pure composition - no board/canvas logic
  */
 
+import { useClubStore } from '../store/useClubStore';
+import { useLibraryBanks } from './coaching/useLibraryBanks';
+import { useLive } from './coaching/useLive';
+import { activeSquad } from '../store/useClubStore';
+import { findPlan } from '../store/sharedPlan';
+import { ClashDialog } from './coaching/ClashDialog';
+import { isPrivate } from '../lib/banks';
 import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -220,7 +227,9 @@ export function AppShell() {
 
   // Board store - minimal global state
   const cloudProjects = useBoardStore((s) => s.cloudProjects);
+  const clubPeople = useClubStore((s) => s.people);
   const cloudProjectId = useBoardStore((s) => s.cloudProjectId);
+  useLive();
   const hasElements = useBoardStore((s) => s.elements.length > 0);
   const document = useBoardStore((s) => s.document);
   const addSquadPlayer = useBoardStore((s) => s.addSquadPlayer);
@@ -521,7 +530,10 @@ export function AppShell() {
   /** A day picked in the list of plans: its plan opens, a free day gets a new one. */
   const openPlanOfDay = (day: string) => {
     // The list is newest first, so this is the latest plan of that day.
-    const plan = projectItems.find((item) => item.projectType === 'session' && item.sessionPlanDetails?.date === day);
+    // In a club: the session of the open squad.
+    const squad = activeSquad()?.id;
+    const plan = squad ? findPlan(useBoardStore.getState().cloudProjects, day, squad)
+      : projectItems.find((item) => item.projectType === 'session' && item.sessionPlanDetails?.date === day);
     if (plan) void handleStripOpen(plan.id);
     else void handleStripCreate('session', undefined, day);
   };
@@ -690,6 +702,7 @@ export function AppShell() {
     thumbnailUrl: p.thumbnail_url ?? undefined, projectType: p.document.projectType ?? 'graphic',
     isCloud: true,
     sessionPlanDetails: p.document.sessionPlanDetails, deletedAt: p.deleted_at ?? undefined,
+    shared: !isPrivate(p), deletedBy: !isPrivate(p) && p.deleted_by ? clubPeople[p.deleted_by] : undefined,
   }));
   const projectItems: ProjectItem[] = cloudProjects.map((p) => {
     const projectDocument = cloudProjectId === p.id ? document : p.document;
@@ -713,6 +726,7 @@ export function AppShell() {
   });
   });
 
+  const library = useLibraryBanks(cloudProjects, projectItems);
   const activeCloudProject = cloudProjects.find((project) => project.id === cloudProjectId);
   const activeProject: ProjectItem = {
     id: cloudProjectId ?? 'local-current-project',
@@ -1033,6 +1047,7 @@ export function AppShell() {
         <NewPlanDay confirmLabel={t('projects.trash.restore')} onClose={() => setRestorePlan(null)}
           onPick={(day) => { setRestorePlan(null); restorePlan(day); }} />
       )}
+      <ClashDialog />
       <ModalOrchestrator
         // Auth Modal
         authModalOpen={authModalOpen}
@@ -1119,6 +1134,9 @@ export function AppShell() {
         libraryFilter={librarySection}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         projectItems={projectItems}
+        libraryHeader={library.header}
+        libraryItems={library.items}
+        libraryActions={library.actions}
         projectsFolders={folderItems}
         currentProjectId={cloudProjectId}
         projectsIsLoading={projectsController.isLoading}

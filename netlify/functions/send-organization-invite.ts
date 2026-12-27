@@ -80,6 +80,8 @@ export const handler: Handler = async (event: HandlerEvent) => {
       organizationId?: unknown;
       email?: unknown;
       locale?: unknown;
+      role?: unknown;
+      squadIds?: unknown;
     };
     if (!isUuid(body.organizationId)) {
       throw new InvitationRequestError(
@@ -92,6 +94,9 @@ export const handler: Handler = async (event: HandlerEvent) => {
     const organizationId = body.organizationId;
     const email = normalizeInvitationEmail(body.email);
     const locale = normalizeInvitationLocale(body.locale);
+    const role = body.role === 'coordinator' ? 'coordinator' : 'member';
+    // Squads of another club are skipped when the invitation is accepted.
+    const squadIds = Array.isArray(body.squadIds) ? body.squadIds.filter(isUuid).slice(0, 50) : [];
 
     const [
       membershipResult,
@@ -113,7 +118,7 @@ export const handler: Handler = async (event: HandlerEvent) => {
         .single(),
       supabase
         .from('organizations')
-        .select('id, name')
+        .select('id, name, owner_id')
         .eq('id', organizationId)
         .single(),
       supabase
@@ -146,6 +151,17 @@ export const handler: Handler = async (event: HandlerEvent) => {
       );
     }
 
+    // A coordinator invites for the owner, whose plan the club runs on.
+    let tier = profileResult.data?.subscription_tier;
+    if (membershipResult.data?.role === 'coordinator') {
+      const owner = await supabase
+        .from('profiles')
+        .select('subscription_tier')
+        .eq('id', organizationResult.data.owner_id)
+        .single();
+      tier = owner.data?.subscription_tier;
+    }
+
     // Seats and access given from TMC Admin. Without a row the club keeps the default limit.
     const [settings, grant] = await Promise.all([
       supabase.from('admin_club_settings').select('seat_limit').eq('organization_id', organizationId).maybeSingle(),
@@ -155,7 +171,8 @@ export const handler: Handler = async (event: HandlerEvent) => {
 
     assertInvitationPermission({
       role: membershipResult.data?.role,
-      subscriptionTier: grant.data ? 'team' : profileResult.data?.subscription_tier,
+      invitedRole: role,
+      subscriptionTier: grant.data ? 'team' : tier,
       seatUsage:
         (memberCountResult.count ?? 0) + (pendingCountResult.count ?? 0),
       maxSeats: settings.data?.seat_limit ?? MAX_TEAM_SEATS,
@@ -188,7 +205,8 @@ export const handler: Handler = async (event: HandlerEvent) => {
       .insert({
         organization_id: organizationId,
         email,
-        role: 'member',
+        role,
+        squad_ids: squadIds,
         invited_by: authUser.id,
       })
       .select('*')

@@ -24,7 +24,12 @@ import {
   deleteOrganization as deleteOrganizationApi,
   type Organization,
   type OrgRole,
+  type InvitationRole,
 } from '../lib/organizations';
+import { createClubSquad, moveSquadToClub, setMemberRole, setStaff } from '../lib/club';
+import { useClubStore } from '../store/useClubStore';
+import { getMySquad } from '../lib/supabase';
+import { translate } from '@tmc/ui';
 import type {
   OrganizationPanelProps,
   OrganizationMemberView,
@@ -43,6 +48,9 @@ export function useOrganization(): OrganizationPanelProps {
   const [seatUsage, setSeatUsage] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const club = useClubStore((s) => s.club);
+  const squads = useClubStore((s) => s.squads);
+  const [ownSquad, setOwnSquad] = useState<{ id: string; name: string } | null>(null);
 
   const refresh = useCallback(async () => {
     if (!isAuthenticated) {
@@ -57,7 +65,9 @@ export function useOrganization(): OrganizationPanelProps {
     setIsLoading(true);
     setError(null);
     try {
-      const result = await getMyOrganization();
+      const [result] = await Promise.all([getMyOrganization(), useClubStore.getState().refresh()]);
+      const own = authUser ? await getMySquad(authUser.id).catch(() => null) : null;
+      setOwnSquad(own && { id: own.id, name: own.name });
       if (!result) {
         setOrganization(null);
         setRole(null);
@@ -72,7 +82,7 @@ export function useOrganization(): OrganizationPanelProps {
 
       const [memberRows, invitationRows, usage] = await Promise.all([
         getMembers(result.organization.id),
-        result.role === 'owner'
+        result.role !== 'member'
           ? getInvitations(result.organization.id)
           : Promise.resolve([]),
         getSeatUsage(result.organization.id),
@@ -110,19 +120,25 @@ export function useOrganization(): OrganizationPanelProps {
     refresh();
   }, [refresh]);
 
-  const handleCreateOrganization = useCallback(async (name: string) => {
-    await createOrganizationApi(name);
+  const handleCreateOrganization = useCallback(async (name: string, moveOwnSquad?: boolean) => {
+    const created = await createOrganizationApi(name);
+    // The Team starts with the coach's squad and its sessions, or with an empty one.
+    if (moveOwnSquad && ownSquad) await moveSquadToClub(ownSquad.id, created.id);
+    else {
+      await createClubSquad(created.id, ownSquad?.name ?? translate('myTeam.defaultName'),
+        [translate('myTeam.lineup1'), translate('myTeam.lineup2')]);
+    }
     await refresh();
-  }, [refresh]);
+  }, [refresh, ownSquad]);
 
-  const handleInvite = useCallback(async (email: string) => {
+  const handleInvite = useCallback(async (email: string, inviteRole: InvitationRole = 'member', squadIds: string[] = []) => {
     if (!organization) throw new Error('No organization');
-    const invitation = await inviteMemberApi(organization.id, email);
+    const invitation = await inviteMemberApi(organization.id, email, inviteRole, squadIds);
     await refresh();
     return {
       id: invitation.id,
       email: invitation.email,
-      role: 'member' as const,
+      role: invitation.role,
       token: invitation.token,
       status: invitation.status,
     };
@@ -149,6 +165,21 @@ export function useOrganization(): OrganizationPanelProps {
     await refresh();
   }, [organization, refresh]);
 
+  const handleSetRole = useCallback(async (memberId: string, next: 'coordinator' | 'member') => {
+    await setMemberRole(memberId, next);
+    await refresh();
+  }, [refresh]);
+
+  const handleSetStaff = useCallback(async (squadId: string, userId: string, on: boolean) => {
+    await setStaff(squadId, userId, on);
+    await refresh();
+  }, [refresh]);
+
+  const handleAddSquad = useCallback(async (name: string) => {
+    await createClubSquad(organization!.id, name, [translate('myTeam.lineup1'), translate('myTeam.lineup2')]);
+    await refresh();
+  }, [organization, refresh]);
+
   const getInviteLink = useCallback((token: string) => {
     if (typeof window === 'undefined') return `/invite?token=${token}`;
     return `${window.location.origin}/invite?token=${token}`;
@@ -160,7 +191,19 @@ export function useOrganization(): OrganizationPanelProps {
     role,
     members,
     invitations,
-    maxSeats: entitlements.maxSeats,
+    // The club's own limit, set in TMC Admin, not the plan's.
+    maxSeats: club?.seats ?? entitlements.maxSeats,
+    club: club && {
+      staffOnly: club.staffOnly,
+      active: club.active,
+      squadLimit: club.squadLimit,
+      staffLimit: club.staffLimit,
+      squads: squads.filter((squad) => squad.organizationId === club.id),
+    },
+    ownSquadName: ownSquad?.name ?? null,
+    onSetRole: handleSetRole,
+    onSetStaff: handleSetStaff,
+    onAddSquad: handleAddSquad,
     seatUsage,
     isLoading,
     error,

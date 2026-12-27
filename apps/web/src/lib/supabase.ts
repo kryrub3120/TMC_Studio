@@ -5,6 +5,7 @@
 
 /// <reference types="vite/client" />
 
+import { projectList, PROJECT_LIST_COLUMNS } from './projectList';
 import { logger } from './logger';
 import { createClient, SupabaseClient, type User as SupabaseAuthUser } from '@supabase/supabase-js';
 import type { BoardDocument, BallDefaults, TextDefaults, EquipmentDefaults } from '@tmc/core';
@@ -487,6 +488,9 @@ export interface Project {
   /** Set while the project waits in Trash. */
   deleted_at?: string | null;
   deleted_by?: string | null;
+  /** Set for work that belongs to a club; with a squad it is that staff's. */
+  organization_id?: string | null;
+  squad_id?: string | null;
 }
 
 export interface ProjectInsert {
@@ -545,15 +549,28 @@ export interface ProjectFolderUpdate {
   position?: number;
 }
 
+/** Documents already read, by project; a newer version is read again. */
+const knownDocuments = new Map<string, Pick<Project, 'id' | 'version' | 'document'>>();
+
 /** Get all projects for current user */
 export async function getProjects(): Promise<Project[]> {
   if (isDevCloudActive()) return devCloud.getProjects(); // DEV-ONLY
   if (!supabase) return [];
   
-  const { data, error } = await supabase
-    .from('projects')
-    .select('*')
-    .order('updated_at', { ascending: false });
+  const client = supabase;
+  const { data, error } = await projectList<Omit<Project, 'document'>>(
+    (from, to) => client
+      .from('projects')
+      .select(PROJECT_LIST_COLUMNS)
+      .order('updated_at', { ascending: false })
+      // Two saves in one moment must not swap places between portions.
+      .order('id')
+      .range(from, to)
+      .returns<Omit<Project, 'document'>[]>(),
+    (ids) => client.from('projects').select('id, version, document').in('id', ids)
+      .returns<Pick<Project, 'id' | 'version' | 'document'>[]>(),
+    knownDocuments,
+  )();
   
   if (error) {
     logger.error('Error fetching projects:', error);
@@ -561,10 +578,10 @@ export async function getProjects(): Promise<Project[]> {
   }
   
   // Filtered here: a preview may run against a database that has no Trash yet.
-  return ((data ?? []) as Project[]).filter((project) => !project.deleted_at);
+  return data.filter((project) => !project.deleted_at);
 }
 
-/** My projects in Trash, the latest first. Older than 7 days are gone, also before the daily cleanup. */
+/** My projects and my club's in Trash, the latest first. Older than 7 days are gone, also before the daily cleanup. */
 export async function getTrashedProjects(): Promise<Project[]> {
   if (isDevCloudActive()) return devCloud.getTrashedProjects(); // DEV-ONLY
   if (!supabase) return [];
@@ -573,7 +590,8 @@ export async function getTrashedProjects(): Promise<Project[]> {
   const { data, error } = await supabase
     .from('projects')
     .select('*')
-    .eq('user_id', user.id)
+    // Row security already limits the club's part to what I may see.
+    .or(`user_id.eq.${user.id},organization_id.not.is.null`)
     .gt('deleted_at', new Date(Date.now() - 7 * 86_400_000).toISOString())
     .order('deleted_at', { ascending: false });
   if (error) {
@@ -609,6 +627,22 @@ export async function getProject(id: string): Promise<Project | null> {
   }
   
   return (data as Project).deleted_at ? null : (data as Project);
+}
+
+/** The id of the day's session of a squad, made when there is none: one a day. */
+export async function openSession(squadId: string, date: string, name: string, document: BoardDocument): Promise<string | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('open_session', { p_squad: squadId, p_date: date, p_name: name, p_document: document });
+  if (error) throw error;
+  return data as string;
+}
+
+/** The new version; null when the copy is stale or I may not write. Throws TM008 while someone else draws. */
+export async function saveProject(id: string, version: number, document: BoardDocument, device: string): Promise<number | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('save_project', { p_id: id, p_version: version, p_document: document, p_device: device });
+  if (error) throw error;
+  return data as number | null;
 }
 
 /** Create new project */
@@ -688,14 +722,17 @@ export async function patchSession(id: string, changes: PlanChanges): Promise<Pr
 // SQUAD API
 // =====================================================
 
-/** The coach's own squad; null when there is none yet. Throws when it cannot be read. */
-export async function getMySquad(userId: string): Promise<CloudSquad | null> {
+/**
+ * The coach's own squad, or the club squad `squadId`; null when there is none.
+ * Throws when it cannot be read.
+ */
+export async function getMySquad(userId: string, squadId?: string): Promise<CloudSquad | null> {
   if (isDevCloudActive()) return devCloud.getMySquad(); // DEV-ONLY
   if (!supabase) return null;
   const { data, error } = await supabase
     .from('squads')
     .select('id, version, name, lineup_names, people, groups, defaults, squad_players(id, lineup, position, number, name, goalkeeper)')
-    .eq('owner_id', userId)
+    .eq(squadId ? 'id' : 'owner_id', squadId ?? userId)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;

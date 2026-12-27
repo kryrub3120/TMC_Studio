@@ -2,6 +2,12 @@ import type { Lang } from "./types";
 
 export interface ClubsCopy {
   clubs: string;
+  kind: string;
+  team: string;
+  club: string;
+  squadLimit: string;
+  staffLimit: string;
+  squadCount: (used: number, limit: number) => string;
   none: string;
   owner: string;
   teamPlan: string;
@@ -48,9 +54,15 @@ export interface ClubsCopy {
 export const CLUBS_COPY: Record<Lang, ClubsCopy> = {
   pl: {
     clubs: "Kluby",
-    none: "Nie ma jeszcze żadnego klubu. Załóż go tutaj albo w TMC Studio (plan Zespół).",
+    kind: "Rodzaj",
+    team: "Team",
+    club: "Klub (osobne sztaby)",
+    squadLimit: "Limit drużyn",
+    staffLimit: "Osób w sztabie",
+    squadCount: (used, limit) => `Drużyny: ${used} z ${limit}`,
+    none: "Nie ma jeszcze żadnego klubu. Załóż go tutaj albo w TMC Studio (plan Team).",
     owner: "opiekun",
-    teamPlan: "Plan Zespół opiekuna",
+    teamPlan: "Plan Team opiekuna",
     granted: (date) => `Dostęp nadany do ${date}`,
     noAccess: "Bez dostępu",
     seats: (used, limit) => `Miejsca: ${used} z ${limit}`,
@@ -98,6 +110,12 @@ export const CLUBS_COPY: Record<Lang, ClubsCopy> = {
   },
   en: {
     clubs: "Clubs",
+    kind: "Kind",
+    team: "Team",
+    club: "Club (separate staffs)",
+    squadLimit: "Squad limit",
+    staffLimit: "Staff per squad",
+    squadCount: (used, limit) => `Squads: ${used} of ${limit}`,
     none: "No clubs yet. Create one here, or a person on the Team plan creates it in TMC Studio.",
     owner: "owner",
     teamPlan: "Owner's Team plan",
@@ -148,9 +166,15 @@ export const CLUBS_COPY: Record<Lang, ClubsCopy> = {
   },
   es: {
     clubs: "Clubes",
-    none: "Todavía no hay clubes. Créalo aquí o en TMC Studio con el plan Equipo.",
+    kind: "Tipo",
+    team: "Team",
+    club: "Club (cuerpos técnicos separados)",
+    squadLimit: "Límite de equipos",
+    staffLimit: "Personas por cuerpo técnico",
+    squadCount: (used, limit) => `Equipos: ${used} de ${limit}`,
+    none: "Todavía no hay clubes. Créalo aquí o en TMC Studio con el plan Team.",
     owner: "responsable",
-    teamPlan: "Plan Equipo del responsable",
+    teamPlan: "Plan Team del responsable",
     granted: (date) => `Acceso concedido hasta ${date}`,
     noAccess: "Sin acceso",
     seats: (used, limit) => `Plazas: ${used} de ${limit}`,

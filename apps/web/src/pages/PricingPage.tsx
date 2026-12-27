@@ -15,6 +15,7 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { track, EVENTS } from '../lib/analytics';
 import { ENTITLEMENTS_BY_PLAN, type Plan } from '../lib/entitlements';
 import { usePublicDarkTheme, PublicBrand, PublicFooter } from './PublicPageShell';
+import { ClubOffer } from './ClubOffer';
 
 const PLANS: Plan[] = ['guest', 'free', 'pro', 'team'];
 
@@ -148,6 +149,8 @@ export function PricingPage() {
             );
           })}
         </div>
+
+        <ClubOffer />
 
         {/* Comparison matrix */}
         <div className="mt-14 overflow-x-auto">

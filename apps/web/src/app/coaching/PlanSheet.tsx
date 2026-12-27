@@ -5,6 +5,7 @@ import type { SessionPlanDetails, SquadPlayer, CoachingPositionGroup } from '@tm
 import { itemKey, type ItemActions } from './planKeys';
 import { PlanGroups, PlanStaffTable } from './PlanSections';
 import { Thumb } from './PlanThumb';
+import { useFieldLock } from './useFieldLock';
 
 const soft = 'rounded-2xl bg-surface2 text-sm font-semibold hover:text-accent disabled:opacity-30';
 const field = 'h-11 w-full min-w-0 rounded-2xl border border-border bg-surface2 px-3 text-sm';
@@ -35,6 +36,7 @@ export function PlanSheet({ host, name, subtitle, plan, squad, presets, times, s
   onHead?: () => void;
 }) {
   const { t } = useTranslation();
+  const lock = useFieldLock(plan.date);
   const items = plan.exercises;
   return (
     <>
@@ -95,7 +97,8 @@ export function PlanSheet({ host, name, subtitle, plan, squad, presets, times, s
                 {load.map(([key, label]) => (
                   <label key={key} className="block min-w-0">
                     <span className="mb-1 block text-xs font-medium text-muted">{label.includes('.') ? t(label) : label}</span>
-                    <input className={field} value={plan[key]} onChange={(event) => save({ [key]: event.target.value })} />
+                    <input className={field} value={plan[key]} onChange={(event) => save({ [key]: event.target.value })}
+                      data-plan-field={lock(key).field} readOnly={Boolean(lock(key).who)} title={lock(key).who && t('club.writing', { name: lock(key).who ?? '' })} />
                   </label>
                 ))}
               </div>

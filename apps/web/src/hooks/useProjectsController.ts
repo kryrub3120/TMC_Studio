@@ -10,12 +10,16 @@
  * Part of PR-REFACTOR-3: Extract project logic from App.tsx
  */
 
+import { isPrivate } from '../lib/banks';
+import { openSession } from '../lib/supabase';
+import { activeSquad } from '../store/useClubStore';
 import { logger } from '../lib/logger';
 import { savePendingContentImport } from '../lib/contentImport';
 import { checkProjectCreation, type ProjectImport } from '../lib/projectImport';
 import { useCallback, useState, useEffect, useRef } from 'react';
 import { useTranslation } from '@tmc/ui';
 import {
+  createDocument,
   DEFAULT_EXERCISE_DETAILS,
   DEFAULT_SESSION_PLAN_DETAILS,
   type ExerciseDetails,
@@ -186,7 +190,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   const countProjects = useCallback((type: ProjectType) => {
     // An untouched demo board does not use the guest slot.
     if (!authIsAuthenticated) return hasLocalStorageDocument() || isDirty ? 1 : 0;
-    const saved = cloudProjects.filter((project) => (project.document.projectType ?? 'graphic') === type).length;
+    const saved = cloudProjects.filter((project) => isPrivate(project) && (project.document.projectType ?? 'graphic') === type).length;
     return saved + Number(!cloudProjectId && (boardDoc.projectType ?? 'graphic') === type);
   }, [authIsAuthenticated, isDirty, cloudProjects, cloudProjectId, boardDoc.projectType]);
 
@@ -273,6 +277,23 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       })),
     };
 
+    // A club squad has one session a day, shared with its staff.
+    const squad = type === 'session' && !seed && authIsAuthenticated ? activeSquad() : null;
+    if (squad) {
+      try {
+        const id = await openSession(squad.id, sessionDateValue, sessionName, {
+          ...createDocument(sessionName), projectType: 'session',
+          squad: structuredClone(profileSquad), sessionPlanDetails,
+        });
+        if (id && await loadFromCloud(id)) await fetchCloudProjects();
+        onCloseDrawer();
+      } catch (error) {
+        logger.error('Cloud save error:', error);
+        showError(t('projectToast.cloudSaveError'));
+      }
+      return;
+    }
+
     // Create the project
     newDocument(animation);
     useBoardStore.setState((state) => ({
@@ -357,6 +378,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     newDocument,
     showToast, showError,
     saveToCloud,
+    loadFromCloud,
     fetchCloudProjects,
     onCloseDrawer,
     onOpenLimitModal,
@@ -373,7 +395,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
 
   const updateCurrentProjectMetadata = useCallback(async (updates: { projectType?: ProjectType; description?: string; exerciseDetails?: ExerciseDetails; sessionPlanDetails?: SessionPlanDetails }) => {
     if (updates.projectType && updates.projectType !== (boardDoc.projectType ?? 'graphic') && authIsAuthenticated && !authIsPro) {
-      const projectCount = cloudProjects.filter((project) =>
+      const projectCount = cloudProjects.filter((project) => isPrivate(project) &&
         project.id !== cloudProjectId && (project.document.projectType ?? 'graphic') === updates.projectType
       ).length;
       if (can('createProject', { projectCount }) === 'hard-block') {
@@ -550,7 +572,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
 
     if (source && authIsAuthenticated && !authIsPro) {
       const sourceType = source.document.projectType ?? 'graphic';
-      const projectCount = cloudProjects.filter((project) => (project.document.projectType ?? 'graphic') === sourceType).length;
+      const projectCount = cloudProjects.filter((project) => isPrivate(project) && (project.document.projectType ?? 'graphic') === sourceType).length;
       if (can('createProject', { projectCount }) === 'hard-block') {
         onCloseDrawer();
         onOpenLimitModal('free-project', projectCount, 3);

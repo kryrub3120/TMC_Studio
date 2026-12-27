@@ -35,35 +35,50 @@ export type SquadContent = SquadFields & { players: SquadRow[] };
 
 export interface DefaultNames { team: string; lineups: [string, string] }
 
-const TEAM_OF_LINEUP = ['home', 'away'] as const;
+/** Which of the saved squads are on the pitch: home, then away. A Club squad may have more than two. */
+export type Shown = [number, number];
+const FIRST_TWO: Shown = [1, 2];
+/** 1 for the home squad on the pitch, 2 for the away one, 0 for a team that is not saved. */
 export const lineupOf = (team: SquadPlayer['team']) => (team === 'home' ? 1 : team === 'away' ? 2 : 0);
 
 /**
  * What the profile wants saved. `saved` are the players the cloud already has:
  * they stay also after a plan ends; only new ones are held to the plan's limit.
  */
-export function squadFromProfile(profile: CoachingProfile, pro: boolean, names: DefaultNames, saved: SquadRow[] = []): SquadContent {
+export function squadFromProfile(
+  profile: CoachingProfile, pro: boolean, names: DefaultNames, saved: SquadRow[] = [],
+  shown: Shown = FIRST_TWO, savedNames: string[] = [],
+): SquadContent {
   const known = new Map(saved.map((row) => [row.id, row]));
   const room = [0, 0];
   let total = 0;
   const players: SquadRow[] = [];
   for (const p of profile.squad ?? []) {
-    const lineup = lineupOf(p.team);
+    const side = lineupOf(p.team);
     const name = p.name.trim().slice(0, 60);
-    if (!lineup || !name) continue;
-    const fits = pro ? room[lineup - 1] < PREMIUM_SQUAD_PER_TEAM_LIMIT : lineup === 1 && total < FREE_SQUAD_LIMIT;
+    if (!side || !name) continue;
+    const lineup = shown[side - 1]!;
+    const fits = pro ? room[side - 1] < PREMIUM_SQUAD_PER_TEAM_LIMIT : side === 1 && total < FREE_SQUAD_LIMIT;
     if (!fits && known.get(p.id)?.lineup !== lineup) continue;
-    room[lineup - 1]++;
+    room[side - 1]++;
     total++;
     players.push({
       id: p.id.slice(0, 80), lineup, position: players.length, name,
       number: Math.min(99, Math.max(1, Math.round(p.number) || 1)), goalkeeper: p.isGoalkeeper === true,
     });
   }
+  // Squads that are not on the pitch stay as they are.
+  for (const row of saved) {
+    if (!shown.includes(row.lineup) && !players.some((p) => p.id === row.id)) players.push({ ...row, position: players.length });
+  }
+  const lineupNames = savedNames.length > 2 ? [...savedNames] : ['', ''];
+  shown.forEach((lineup, side) => {
+    lineupNames[lineup - 1] = profile.lineupNames?.[side]?.trim().slice(0, 40) || savedNames[lineup - 1] || names.lineups[side]!;
+  });
   const session = profile.sessionDefaults;
   return {
     name: profile.teamName?.trim().slice(0, 40) || names.team,
-    lineupNames: [0, 1].map((i) => profile.lineupNames?.[i]?.trim().slice(0, 40) || names.lineups[i]!),
+    lineupNames,
     people: profile.staff ?? [],
     groups: profile.positionGroups ?? [],
     defaults: { venue: session?.venue ?? '', startTime: session?.startTime ?? '', microcycleDay: session?.microcycleDay ?? '' },
@@ -72,18 +87,18 @@ export function squadFromProfile(profile: CoachingProfile, pro: boolean, names: 
 }
 
 /** The profile with the saved team in it. Players of teams that have no saved squad stay. */
-export function profileWithSquad(profile: CoachingProfile, squad: SquadContent): CoachingProfile {
+export function profileWithSquad(profile: CoachingProfile, squad: SquadContent, shown: Shown = FIRST_TWO): CoachingProfile {
   const saved = new Set(squad.players.map((p) => p.id));
   const own = (profile.squad ?? []).filter((p) => !lineupOf(p.team) && !saved.has(p.id));
   return {
     ...profile,
     teamName: squad.name,
-    lineupNames: [squad.lineupNames[0]!, squad.lineupNames[1] ?? ''],
+    lineupNames: [squad.lineupNames[shown[0] - 1]!, squad.lineupNames[shown[1] - 1] ?? ''],
     staff: squad.people,
     positionGroups: squad.groups,
     squad: [
-      ...squad.players.map((p): SquadPlayer => ({
-        id: p.id, name: p.name, number: p.number, team: TEAM_OF_LINEUP[p.lineup - 1] ?? 'away', isGoalkeeper: p.goalkeeper,
+      ...squad.players.filter((p) => shown.includes(p.lineup)).map((p): SquadPlayer => ({
+        id: p.id, name: p.name, number: p.number, team: p.lineup === shown[0] ? 'home' : 'away', isGoalkeeper: p.goalkeeper,
       })),
       ...own,
     ],

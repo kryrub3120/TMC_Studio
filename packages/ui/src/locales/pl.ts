@@ -10,7 +10,7 @@ export const pl: Dictionary = {
     },
     "pricing": {
         "title": "Cennik — TMC Studio",
-        "description": "Zacznij za darmo, bez konta. Porównaj plany Darmowy, Pro i Zespół. Pro daje nielimitowane projekty, zapis animacji w 2,5D i eksport PDF tablicy."
+        "description": "Zacznij za darmo, bez konta. Porównaj plany Darmowy, Pro i Team. Pro daje nielimitowane projekty, zapis animacji w 2,5D i eksport PDF tablicy."
     }
 },
   downloadPage: {
@@ -61,18 +61,18 @@ export const pl: Dictionary = {
         "guestName": "Gość",
         "freeName": "Darmowy",
         "proName": "Pro",
-        "teamName": "Zespół",
+        "teamName": "Team",
         "guestCta": "Otwórz tablicę",
         "freeCta": "Kontynuuj za darmo",
         "proCta": "Przejdź na Pro",
-        "teamCta": "Przejdź na Zespół",
+        "teamCta": "Przejdź na Team",
         "perMonth": "/mies.",
         "perYear": "/rok",
         "free": "Za darmo",
         "guestTagline": "Bez konta",
         "freeTagline": "Darmowy na zawsze po rejestracji",
         "proTagline": "Dla trenerów i twórców",
-        "teamTagline": "Dla klubów i sztabu"
+        "teamTagline": "Dla jednego sztabu, do 5 trenerów"
     },
     "matrix": {
         "feature": "Funkcja",
@@ -90,6 +90,7 @@ export const pl: Dictionary = {
         "unlimited": "Bez limitu",
         "threePerType": "3 na rodzaj"
     },
+    "club": {"name": "Klub i akademia", "tagline": "Więcej niż jedna drużyna albo ponad 5 trenerów", "price": "Wycena dla Was", "languages": "Rozmawiamy po polsku, angielsku i hiszpańsku.", "whatsapp": "Napisz na WhatsApp", "whatsappMessage": "Dzień dobry, pytam o TMC Studio dla klubu: {{club}}, liczba drużyn: {{teams}}.", "cta": "Zapytaj o wycenę", "form": {"name": "Imię i nazwisko", "email": "E-mail", "club": "Klub lub akademia", "teams": "Ile macie drużyn?", "choose": "Wybierz", "over40": "ponad 40", "phone": "Telefon (nieobowiązkowe)", "needs": "Czego potrzebujecie? (nieobowiązkowe)"}, "sending": "Wysyłanie…", "error": "Nie udało się wysłać. Napisz na WhatsApp albo mailem.", "sentTitle": "Dziękujemy, mamy Twoje zapytanie", "sentBody": "Odpowiemy na podany e-mail w ciągu jednego dnia roboczego.", "privacy": "Dane wykorzystamy tylko do odpowiedzi na zapytanie.", "privacyLink": "Polityka prywatności", "features": {"squads": "Tyle drużyn, ile macie, każda z własnym sztabem", "banks": "Trzy bazy: Klubu, sztabu i trenera", "coordinator": "Koordynator widzi wszystkie drużyny", "lineups": "Nielimitowana liczba składów", "modules": "Dodatkowe moduły przygotowane pod Wasz klub"}},
     "vatNote": "Ceny są cenami brutto i zawierają należny VAT. Firmy z UE spoza Polski z ważnym numerem VAT-UE rozliczamy w procedurze odwrotnego obciążenia.",
     "faq": {
         "title": "Pytania o rozliczenia",
@@ -103,8 +104,8 @@ export const pl: Dictionary = {
         "a4": "Tak. Płatność roczna daje dwa miesiące gratis względem płatności miesięcznej."
     },
     "teamCalc": {
-        "title": "Idealny dla klubów i sztabu",
-        "subtitle": "Team daje każdemu trenerowi osobny obszar roboczy ze wspólnymi fakturami — za ułamek kosztu osobnych subskrypcji Pro.",
+        "title": "Idealny dla jednego sztabu",
+        "subtitle": "Team daje sztabowi wspólną drużynę, sesje i bazę Teamu, a każdy trener zachowuje prywatną, za mniej niż osobne subskrypcje Pro.",
         "fivePro": "5 × subskrypcji Pro",
         "teamPlan": "Plan Team",
         "savings": "Oszczędzasz {{amount}}{{period}}",
@@ -893,8 +894,8 @@ export const pl: Dictionary = {
     dangerZone: 'Strefa ryzyka', deleteAccount: 'Usuń konto', deleteWarning: 'Tej akcji nie można cofnąć. Usuniemy konto, projekty, pliki i klub, a subskrypcja zostanie anulowana.', typeDelete: 'Wpisz DELETE, aby potwierdzić', enterPassword: 'Wpisz hasło', yourPassword: 'Twoje hasło', deleting: 'Usuwanie…', deleteMyAccount: 'Usuń moje konto',
     currentPlan: 'Aktualny plan', plan: 'Plan', upgrade: 'Upgrade', renewsOn: 'Odnawia się {{date}}', freeNudgeTitle: 'Jesteś na Free — przejdź na Pro, aby mieć więcej', freeNudgeText: 'Odblokuj nielimitowane projekty, nielimitowane kroki, zapis animacji w 2,5D, eksport PDF grafiki i priorytetowe wsparcie', upgradeProArrow: 'Przejdź na Pro →', manageSubscription: 'Zarządzaj subskrypcją', openBillingPortal: 'Otwórz portal płatności', billingPortalHint: 'Zmień metodę płatności, zobacz faktury albo anuluj subskrypcję',
     appearance: 'Wygląd', theme: 'Motyw', light: 'Jasny', dark: 'Ciemny', system: 'Systemowy', showGrid: 'Pokaż siatkę', showGridHint: 'Wyświetl siatkę wyrównania na planszy', snapGrid: 'Przyciągaj do siatki', snapGridHint: 'Automatycznie wyrównuj elementy do siatki', gridDensity: 'Gęstość siatki', gridDensityHint: 'Steruje odstępami widocznej siatki i przyciągania nowych lub przesuwanych elementów.', pixelsValue: '{{value}}px', editorDefaults: 'Domyślne ustawienia edytora', defaultArrow: 'Domyślna strzałka', defaultArrowHint: 'Używana przez ogólne przyciski Dodaj strzałkę w pustym stanie i szybkich paskach.', arrowPass: 'Podanie', arrowRun: 'Bieg', arrowShoot: 'Strzał', arrowDribble: 'Drybling', defaultStepDuration: 'Domyślny czas kroku', defaultStepDurationHint: 'Używany do tempa odtwarzania i eksportu animacji.', secondsValue: '{{value}}s', styleDefaults: 'Domyślne style elementów', resetDefaults: 'Przywróć domyślne', arrowDefaults: 'Strzałki', zoneDefaults: 'Strefy', zoneFill: 'Wypełnienie', zoneOpacity: 'Krycie', preferencesHint: 'Preferencje są synchronizowane między urządzeniami przez chmurę.', coachingProfile: 'Profil trenerski', coachingProfileHint: 'Dane klubu i sztabu używane w sesjach treningowych.', clubLogo: 'Logo klubu', changeLogo: 'Zmień logo', clubName: 'Nazwa klubu', clubNamePlaceholder: 'np. TMC Academy', logoHint: 'Logo trafia na wydruk sesji. PNG, JPG, WebP albo SVG do 5 MB.', addLogo: 'Dodaj logo', removeLogo: 'Usuń logo', logoPro: 'Logo klubu na wydruku jest w planach Pro i Team.', logoProblem: { type: 'To nie jest obraz. Wybierz plik PNG, JPG, WebP albo SVG.', size: 'Plik jest za duży. Logo może mieć do 5 MB.', read: 'Nie udało się odczytać tego pliku. Wybierz inny.' }, staffPresets: 'Twój sztab', staffPresetsHint: 'Dodawaj osoby do sesji jednym kliknięciem.', staffRoleFallback: 'Sztab', removeStaff: 'Usuń {{name}} ze sztabu', staffName: 'Imię i nazwisko', staffRole: 'Rola, np. asystent', addStaff: 'Dodaj', sessionDefaults: 'Domyślna nowa sesja', sessionDefaultsHint: 'Ustaw raz datę, nazwę i miejsce używane przy tworzeniu kolejnych sesji.', sessionDateOffset: 'Dni od dzisiaj', sessionNameTemplate: 'Wzór nazwy', sessionNameTemplatePlaceholder: 'Trening', sessionVenue: 'Miejsce', sessionStartTime: 'Godzina', sessionMicrocycleDay: 'Dzień mikrocyklu', positionGroups: 'Grupy zawodników', positionGroupsHint: 'Przypisz skład do grup, które będą automatycznie dodawane do sesji.', positionGroupPlaceholder: 'np. Pomocnicy', addPositionGroup: 'Dodaj grupę', removePositionGroup: 'Usuń grupę {{name}}', positionGroupsEmptySquad: 'Najpierw dodaj zawodników w zakładce Skład.', teamColors: 'Kolory drużyn',
-    squadRoster: 'Lista składu', playersCount: '{{count}}/{{max}} zawodników', proFeature: 'Funkcja Pro', squadFreeHint: 'Plan Free pozwala na 11 zawodników w składzie. Pro i Club Premium pozwalają na 35 na drużynę (maks. 140).', squadFull: 'Wybrana drużyna jest pełna. Limit Pro i Club Premium to 35 zawodników na drużynę.', name: 'Imię', playerName: 'Imię zawodnika', numberShort: '#', numberPlaceholder: 'Nr', team: 'Drużyna', add: 'Dodaj', addMany: 'Dodaj wielu', addPlayers: 'Dodaj zawodników', bulkPlayersLabel: 'Wklej listę zawodników', bulkPlayersPlaceholder: '1 Jan Kowalski\n7, Piotr Nowak\nAdam Zieliński', bulkPlayersHint: 'Jeden zawodnik w wierszu. Podane numery, także powtórzone, zostaną zachowane; bez numeru zostanie nadany pierwszy wolny.', bulkNoValidPlayers: 'Nie znaleziono poprawnych zawodników do dodania.', bulkSkippedLines: 'Pominięto wiersze z błędną nazwą lub numerem: {{lines}}', editPlayerName: 'Zmień nazwę zawodnika {{name}}', editPlayerNumber: 'Zmień numer zawodnika {{name}}', editPlayerTeam: 'Zmień drużynę zawodnika {{name}}', noPlayers: 'Nie zdefiniowano jeszcze zawodników. Dodaj skład powyżej.', removePlayer: 'Usuń {{name}}', squadTip: 'Zawodników dodanych tutaj wstawisz na boisko w pasku „Skład”.',
-    languageHint: 'Wybierz język aplikacji.', keyboardShortcuts: 'Skróty klawiszowe', shortcutCustomizationHint: 'Skróty są pogrupowane według pracy w edytorze. Pro i Club Pro mogą kliknąć skrót i nagrać własną kombinację.', resetShortcuts: 'Reset do fabrycznych', shortcutResetSuccess: 'Skróty przywrócone do układu fabrycznego.', shortcutPressKeys: 'Naciśnij skrót', shortcutSaved: 'Skrót zapisany: {{shortcut}}', shortcutDuplicate: 'Skrót {{shortcut}} jest już przypisany do: {{action}}', shortcutProOnly: 'Edycja skrótów jest dostępna w Pro i Club Pro.', editShortcutAria: 'Edytuj skrót: {{action}}', aboutVersion: 'Wersja {{version}} — Tactics Made Clear', aboutBy: 'by Sportpredictor', contact: 'Kontakt', reportBug: 'Zgłoś błąd', sendFeedback: 'Wyślij feedback', contactFounder: 'Krystian Rubajczyk', contactFounderHint: 'Kontakt produktowy i szybkie zgłoszenia przez e-mail albo X.', legalPrivacy: 'Prywatność', legalTerms: 'Regulamin', legalCookies: 'Cookies', legalInfo: 'Informacje prawne', rights: 'Wszelkie prawa zastrzeżone.', dataHint: 'Wyeksportuj grafikę do pliku albo zaimportuj wcześniej zapisany plik.', exportBoard: 'Eksportuj grafikę (.json)', importBoard: 'Importuj grafikę', importSuccess: 'Grafika zaimportowana.', importInvalid: 'Nieprawidłowy plik grafiki.', manualSaveSuccess: 'Projekt zapisany.', manualSaveError: 'Nie udało się zapisać projektu w chmurze. Spróbuj ponownie.', importWarning: 'Import zastępuje bieżącą grafikę — najpierw zrób eksport, jeśli chcesz ją zachować.',
+    squadRoster: 'Lista składu', playersCount: '{{count}}/{{max}} zawodników', proFeature: 'Funkcja Pro', squadFreeHint: 'Plan Free pozwala na 11 zawodników w składzie. Pro i Team pozwalają na 35 na drużynę (maks. 140).', squadFull: 'Wybrana drużyna jest pełna. Limit Pro i Team to 35 zawodników na drużynę.', name: 'Imię', playerName: 'Imię zawodnika', numberShort: '#', numberPlaceholder: 'Nr', team: 'Drużyna', add: 'Dodaj', addMany: 'Dodaj wielu', addPlayers: 'Dodaj zawodników', bulkPlayersLabel: 'Wklej listę zawodników', bulkPlayersPlaceholder: '1 Jan Kowalski\n7, Piotr Nowak\nAdam Zieliński', bulkPlayersHint: 'Jeden zawodnik w wierszu. Podane numery, także powtórzone, zostaną zachowane; bez numeru zostanie nadany pierwszy wolny.', bulkNoValidPlayers: 'Nie znaleziono poprawnych zawodników do dodania.', bulkSkippedLines: 'Pominięto wiersze z błędną nazwą lub numerem: {{lines}}', editPlayerName: 'Zmień nazwę zawodnika {{name}}', editPlayerNumber: 'Zmień numer zawodnika {{name}}', editPlayerTeam: 'Zmień drużynę zawodnika {{name}}', noPlayers: 'Nie zdefiniowano jeszcze zawodników. Dodaj skład powyżej.', removePlayer: 'Usuń {{name}}', squadTip: 'Zawodników dodanych tutaj wstawisz na boisko w pasku „Skład”.',
+    languageHint: 'Wybierz język aplikacji.', keyboardShortcuts: 'Skróty klawiszowe', shortcutCustomizationHint: 'Skróty są pogrupowane według pracy w edytorze. Pro i Team mogą kliknąć skrót i nagrać własną kombinację.', resetShortcuts: 'Reset do fabrycznych', shortcutResetSuccess: 'Skróty przywrócone do układu fabrycznego.', shortcutPressKeys: 'Naciśnij skrót', shortcutSaved: 'Skrót zapisany: {{shortcut}}', shortcutDuplicate: 'Skrót {{shortcut}} jest już przypisany do: {{action}}', shortcutProOnly: 'Edycja skrótów jest dostępna w Pro i Team.', editShortcutAria: 'Edytuj skrót: {{action}}', aboutVersion: 'Wersja {{version}} — Tactics Made Clear', aboutBy: 'by Sportpredictor', contact: 'Kontakt', reportBug: 'Zgłoś błąd', sendFeedback: 'Wyślij feedback', contactFounder: 'Krystian Rubajczyk', contactFounderHint: 'Kontakt produktowy i szybkie zgłoszenia przez e-mail albo X.', legalPrivacy: 'Prywatność', legalTerms: 'Regulamin', legalCookies: 'Cookies', legalInfo: 'Informacje prawne', rights: 'Wszelkie prawa zastrzeżone.', dataHint: 'Wyeksportuj grafikę do pliku albo zaimportuj wcześniej zapisany plik.', exportBoard: 'Eksportuj grafikę (.json)', importBoard: 'Importuj grafikę', importSuccess: 'Grafika zaimportowana.', importInvalid: 'Nieprawidłowy plik grafiki.', manualSaveSuccess: 'Projekt zapisany.', manualSaveError: 'Nie udało się zapisać projektu w chmurze. Spróbuj ponownie.', importWarning: 'Import zastępuje bieżącą grafikę — najpierw zrób eksport, jeśli chcesz ją zachować.',
     errors: { nameRequired: 'Imię jest wymagane', profileFailed: 'Nie udało się zaktualizować profilu', passwordFields: 'Uzupełnij wszystkie pola hasła', passwordLength: 'Nowe hasło musi mieć co najmniej 8 znaków', passwordsMismatch: 'Hasła nie są takie same', passwordFailed: 'Nie udało się zmienić hasła', typeDelete: 'Wpisz DELETE, aby potwierdzić', passwordRequired: 'Hasło jest wymagane', deleteFailed: 'Nie udało się usunąć konta', ownsClubWithMembers: 'Jesteś właścicielem klubu z innymi członkami. Najpierw przekaż własność albo usuń członków, potem usuń konto.', imageFile: 'Wybierz plik obrazu', imageSize: 'Obraz musi mieć mniej niż 2 MB', avatarFailed: 'Nie udało się przesłać avatara' },
     success: { profile: 'Profil zaktualizowany!', password: 'Hasło zmienione!', avatar: 'Avatar zaktualizowany!' },
     shortcutGroups: { create: 'Tworzenie elementów', players: 'Zawodnicy i orientacja', selection: 'Zaznaczenie', workflow: 'Workflow' },
@@ -1218,8 +1219,8 @@ export const pl: Dictionary = {
         name: 'Team',
         price: '$29',
         period: '/miesiąc',
-        microcopy: 'Pro + zaproś sztab bezpiecznym linkiem',
-        features: '5 członków zespołu|Wspólne rozliczenie|Indywidualne przestrzenie pracy|Wszystko z Pro',
+        microcopy: 'Jeden sztab pracuje razem',
+        features: 'Do 5 trenerów|1 wspólna drużyna, 2 składy|Wspólne sesje i baza Teamu|Wszystko z Pro dla każdego trenera',
         cta: 'Przejdź na Team',
       },
     },
@@ -1299,7 +1300,7 @@ export const pl: Dictionary = {
     newFolder: 'Nowy folder',
     newSubfolder: 'Nowy podfolder',
     allProjects: 'Wszystkie projekty',
-    trash: { title: 'Kosz', note: 'Projekty leżą tu 7 dni, potem znikają na stałe.', empty: 'Opróżnij kosz', isEmpty: 'Kosz jest pusty.', restore: 'Przywróć', forever: 'Usuń na zawsze', foreverTitle: 'Usunąć na zawsze?', foreverText: 'Projekty do usunięcia na stałe: {{count}}. Tego nie można cofnąć.', daysLeft: 'Zostało dni: {{count}}', lastDay: 'Ostatni dzień' },
+    trash: { deletedBy: "Usunął(a): {{name}}", title: 'Kosz', note: 'Projekty leżą tu 7 dni, potem znikają na stałe.', empty: 'Opróżnij kosz', isEmpty: 'Kosz jest pusty.', restore: 'Przywróć', forever: 'Usuń na zawsze', foreverTitle: 'Usunąć na zawsze?', foreverText: 'Projekty do usunięcia na stałe: {{count}}. Tego nie można cofnąć.', daysLeft: 'Zostało dni: {{count}}', lastDay: 'Ostatni dzień' },
     unsorted: 'Nieposegregowane', selectProject: 'Zaznacz {{name}}', unselectProject: 'Odznacz {{name}}', selectedCount: 'Zaznaczono: {{count}}', selectAll: 'Zaznacz widoczne', clearSelection: 'Wyczyść', deleteSelected: 'Usuń zaznaczone', deleteSelectedTitle: 'Usunąć {{count}} projektów?', deleteSelectedDescription: 'Możesz je przywrócić z kosza przez 7 dni. Konspekty zachowują zapisane obrazki ćwiczeń.',
     moveToRoot: 'Przenieś do głównego',
     noProjectsYet: 'Brak projektów',
@@ -1960,7 +1961,10 @@ export const pl: Dictionary = {
     },
   },
   legal: legalPl,
+  club: {"homeSide": "Gospodarze", "awaySide": "Rywale", "addLineup": "+ Skład", "lineupName": "Skład {{number}}", "writing": "{{name}} pisze", "clash": {"title": "To samo pole zmieniliście oboje", "text": "{{field}}: którą wersję zostawić?", "mineLabel": "Twoja", "theirsLabel": "Druga", "mine": "Moja", "theirs": "Ta druga", "both": "Zostaw obie"}, "watching": "Rysuje {{name}}. Masz podgląd na żywo.", "watchingUnknown": "Rysuje ktoś inny. Masz podgląd na żywo.", "takeOver": "Przejmij rysowanie", "readOnly": "Plan Klubu się skończył. Można oglądać, nie można zmieniać.", "bank": {"label": "Baza", "mine": "Moje", "team": "Team", "staff": "Sztab", "club": "Klub"}, "squad": "Drużyna", "proposed": "Propozycja", "failed": "Nie udało się. Spróbuj ponownie.", "step": {"toTeam": "Daj Teamowi", "toStaff": "Daj sztabowi", "propose": "Zaproponuj do bazy Klubu", "toClub": "Dodaj do bazy Klubu", "copyMine": "Zrób swoją kopię", "accept": "Przyjmij do bazy Klubu", "reject": "Odrzuć"}, "done": {"toTeam": "Kopia jest w bazie Teamu.", "toStaff": "Kopia jest w bazie sztabu.", "propose": "Wysłane do koordynatora.", "toClub": "Kopia jest w bazie Klubu.", "copyMine": "Kopia jest w Twojej bazie.", "accept": "Kopia jest w bazie Klubu.", "reject": "Odrzucone."}},
   organizationPanel: {
+    expired: "Plan wygasł. Wspólne rzeczy można czytać, ale nie zmieniać; prywatne działają dalej.",
+    squads: { title: "Drużyny i sztaby", everyone: "Cały Team pracuje z tą drużyną.", placeholder: "np. U15", add: "Dodaj drużynę", more: "Macie więcej drużyn? Porozmawiajmy" },
     title: 'Klub',
     seats: 'Wykorzystane miejsca: {{used}} / {{max}}',
     upsell: {
@@ -1974,6 +1978,9 @@ export const pl: Dictionary = {
       step3: '3. Każdy członek ma dostęp do wspólnych projektów klubu.',
     },
     create: {
+      haveSquad: "Masz już drużynę „{{name}}”",
+      moveSquad: "Przenieś ją do Teamu, ze składami i sesjami",
+      keepSquad: "Zostaw prywatną, Team zacznie z pustą",
       description: 'Stwórz swój klub, aby zapraszać trenerów i członków sztabu.',
       nameLabel: 'Nazwa klubu',
       namePlaceholder: 'np. Akademia Młodzieżowa FC Przykład',
@@ -1997,6 +2004,7 @@ export const pl: Dictionary = {
       deleting: 'Usuwanie…',
     },
     invite: {
+      role: "Rola",
       title: 'Zaproszenia',
       emailPlaceholder: 'trener@przyklad.pl',
       cta: 'Wyślij zaproszenie',
@@ -2010,6 +2018,7 @@ export const pl: Dictionary = {
       sent: 'Zaproszenie wysłano na {{email}}.',
     },
     roles: {
+      coordinator: "Koordynator",
       owner: 'Właściciel',
       member: 'Członek',
     },
@@ -2018,6 +2027,9 @@ export const pl: Dictionary = {
       description: 'Masz dostęp do wspólnych projektów i materiałów tego klubu.',
     },
     errors: {
+      squadLimit: "Klub ma już tyle drużyn, ile pozwala limit.",
+      staffLimit: "Ten sztab jest pełny.",
+      changeFailed: "Nie udało się zapisać zmiany.",
       createFailed: 'Nie udało się utworzyć klubu. Spróbuj ponownie.',
       inviteFailed: 'Nie udało się wysłać zaproszenia. Spróbuj ponownie.',
       invalidRequest: 'Żądanie zaproszenia jest nieprawidłowe.',
@@ -2036,7 +2048,7 @@ export const pl: Dictionary = {
       leaveFailed: 'Nie udało się opuścić klubu. Spróbuj ponownie.',
     },
     welcome: {
-      title: 'Witaj w Club Premium!',
+      title: 'Witaj w Team!',
       subtitle: 'Skonfiguruj swój klub w 3 prostych krokach',
       nameTeamLabel: 'Nazwij swój klub',
       nameTeamPlaceholder: 'np. FC Przykład Aktywna Młodzież',
@@ -2045,7 +2057,7 @@ export const pl: Dictionary = {
       inviteTitle: 'Zaproś pierwszego członka',
       inviteDescription: 'Otwórz panel Drużyny, aby zaprosić trenerów i sztab do swojego klubu.',
       teamPanelHint: 'Otwórz panel Drużyny w Inspektorze',
-      teamPanelDesc: 'Dodawaj członków przez email — od razu zyskują dostęp do Club Premium',
+      teamPanelDesc: 'Dodawaj członków przez email — od razu zyskują dostęp do Team',
       openTeamPanel: 'Otwórz panel Drużyny',
       doLater: 'Zaproś później',
       completeTitle: 'Wszystko gotowe!',

@@ -17,6 +17,12 @@ export interface Club {
   name: string;
   teamPlan: boolean;
   seatLimit: number;
+  /** A Club: every squad has its own staff. Otherwise a Team. */
+  staffOnly: boolean;
+  squadLimit: number;
+  staffLimit: number;
+  squads: number;
+  modules: string[];
   grant: Grant | null;
   pending: number;
   members: { id: string; email: string; name: string; owner: boolean }[];
@@ -215,6 +221,50 @@ function NewClubForm({ copy, send }: { copy: ClubsCopy; send: Send }) {
   );
 }
 
+function PlanForm({ copy, club, change }: { copy: ClubsCopy; club: Club; change: (name: string, args: Record<string, unknown>) => Promise<void> }) {
+  const [staffOnly, setStaffOnly] = useState(club.staffOnly);
+  const [squads, setSquads] = useState(String(club.squadLimit));
+  const [staff, setStaff] = useState(String(club.staffLimit));
+  // A Team has one squad that everyone sees.
+  const squadLimit = staffOnly ? Number(squads) : 1;
+  const staffLimit = Number(staff);
+  const valid = Number.isInteger(squadLimit) && squadLimit >= 1 && squadLimit <= 500
+    && Number.isInteger(staffLimit) && staffLimit >= 1 && staffLimit <= 50;
+  const changed = staffOnly !== club.staffOnly || squadLimit !== club.squadLimit || staffLimit !== club.staffLimit;
+  return (
+    <form
+      className="adm-ov-row"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void change("admin_set_club_plan", {
+          p_organization_id: club.id, p_staff_only: staffOnly, p_squads: squadLimit, p_staff: staffLimit, p_modules: club.modules,
+        });
+      }}
+    >
+      <div className="adm-ov-seg" role="group" aria-label={copy.kind}>
+        {[false, true].map((value) => (
+          <button key={String(value)} type="button" aria-pressed={staffOnly === value} onClick={() => setStaffOnly(value)}>
+            {value ? copy.club : copy.team}
+          </button>
+        ))}
+      </div>
+      {staffOnly && (
+        <>
+          <label className="adm-ov-field">
+            <span className="adm-ov-muted">{copy.squadLimit}</span>
+            <input type="number" min={1} max={500} value={squads} onChange={(event) => setSquads(event.target.value)} />
+          </label>
+          <label className="adm-ov-field">
+            <span className="adm-ov-muted">{copy.staffLimit}</span>
+            <input type="number" min={1} max={50} value={staff} onChange={(event) => setStaff(event.target.value)} />
+          </label>
+        </>
+      )}
+      <button type="submit" className="adm-ov-btn" disabled={!valid || !changed}>{copy.save}</button>
+    </form>
+  );
+}
+
 function ClubCard({ lang, club, canChange, change, send, invited }: {
   lang: Lang;
   send: Send;
@@ -235,6 +285,8 @@ function ClubCard({ lang, club, canChange, change, send, invited }: {
         </span>
       </div>
       <p className="adm-ov-muted">
+        {`${club.staffOnly ? copy.club : copy.team}. `}
+        {club.staffOnly ? `${copy.squadCount(club.squads, club.squadLimit)}. ` : ""}
         {copy.seats(club.members.length + club.pending, club.seatLimit)}
         {club.pending > 0 ? `. ${copy.pending(club.pending)}` : ""}
       </p>
@@ -270,6 +322,7 @@ function ClubCard({ lang, club, canChange, change, send, invited }: {
       {canChange && (
         <>
           {(club.teamPlan || club.grant) && <InviteForm copy={copy} clubId={club.id} send={send} />}
+          <PlanForm copy={copy} club={club} change={change} />
           <form
             className="adm-ov-row"
             onSubmit={(event) => {

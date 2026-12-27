@@ -5,10 +5,8 @@
  * Pure presentational component: all data fetching / mutation happens via
  * the callbacks passed in (see apps/web/src/hooks/useOrganization.ts).
  *
- * Access within a club is binary: you're either the 'owner' (who manages
- * members, invitations and the club itself) or a plain 'member' (who gets
- * access to the club's shared projects). There's no separate admin/coach
- * distinction - it never gated anything in the UI.
+ * The 'owner' answers for the club, a 'coordinator' arranges squads and staffs,
+ * a 'member' works in their squads. In a Team everyone sees everything.
  */
 
 import { useState } from 'react';
@@ -16,9 +14,17 @@ import { Section, Field, inputClass, SettingRow } from './primitives.js';
 import { Button } from './Button.js';
 import { useTranslation } from './i18n.js';
 
-export type OrgRole = 'owner' | 'member';
-/** Invitations always create plain members - only owners send invites. */
-export type InvitationRole = 'member';
+export type OrgRole = 'owner' | 'coordinator' | 'member';
+/** Only the owner invites a coordinator. */
+export type InvitationRole = 'coordinator' | 'member';
+
+export interface ClubView {
+  staffOnly: boolean;
+  active: boolean;
+  squadLimit: number;
+  staffLimit: number;
+  squads: { id: string; name: string; staff: string[] }[];
+}
 
 export interface OrganizationMemberView {
   id: string;
@@ -48,8 +54,15 @@ export interface OrganizationPanelProps {
   seatUsage: number;
   isLoading?: boolean;
   error?: string | null;
-  onCreateOrganization: (name: string) => Promise<void>;
-  onInvite: (email: string) => Promise<InvitationView>;
+  /** The club's squads and limits; absent without a club. */
+  club?: ClubView | null;
+  /** The coach's own squad, offered to a new Team. */
+  ownSquadName?: string | null;
+  onSetRole?: (memberId: string, role: 'coordinator' | 'member') => Promise<void>;
+  onSetStaff?: (squadId: string, userId: string, on: boolean) => Promise<void>;
+  onAddSquad?: (name: string) => Promise<void>;
+  onCreateOrganization: (name: string, moveOwnSquad?: boolean) => Promise<void>;
+  onInvite: (email: string, role?: InvitationRole, squadIds?: string[]) => Promise<InvitationView>;
   onRevokeInvitation: (invitationId: string) => Promise<void>;
   onRemoveMember: (memberId: string) => Promise<void>;
   /** Owner-only: hand the 'owner' role to another existing member. */
@@ -79,12 +92,21 @@ export function OrganizationPanel({
   onDeleteOrganization,
   getInviteLink,
   onUpgrade,
+  club,
+  ownSquadName,
+  onSetRole,
+  onSetStaff,
+  onAddSquad,
 }: OrganizationPanelProps) {
   const { t } = useTranslation();
 
   const [clubName, setClubName] = useState('');
   const [isCreating, setIsCreating] = useState(false);
 
+  const [moveSquad, setMoveSquad] = useState(true);
+  const [inviteRole, setInviteRole] = useState<InvitationRole>('member');
+  const [inviteSquads, setInviteSquads] = useState<string[]>([]);
+  const [squadName, setSquadName] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
   const [isInviting, setIsInviting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -101,13 +123,14 @@ export function OrganizationPanel({
   const [isLeaving, setIsLeaving] = useState(false);
 
   const isOwner = role === 'owner';
+  const manages = isOwner || role === 'coordinator';
   const pendingInvitations = invitations.filter((inv) => inv.status === 'pending');
   const atSeatLimit = maxSeats !== Infinity && seatUsage >= maxSeats;
   const otherMembers = members.filter((m) => !m.isSelf);
   const selfMember = members.find((m) => m.isSelf);
 
   // ─── Locked: not on the Team plan ───────────────────────────────────
-  if (!isEnabled) {
+  if (!isEnabled && !organization) {
     return (
       <div className="space-y-4">
         <h3 className="text-lg font-semibold text-text">{t('organizationPanel.title')}</h3>
@@ -130,7 +153,7 @@ export function OrganizationPanel({
       setLocalError(null);
       setIsCreating(true);
       try {
-        await onCreateOrganization(clubName.trim());
+        await onCreateOrganization(clubName.trim(), Boolean(ownSquadName) && moveSquad);
         setClubName('');
       } catch (err) {
         setLocalError(err instanceof Error ? err.message : t('organizationPanel.errors.createFailed'));
@@ -156,6 +179,17 @@ export function OrganizationPanel({
             {localError ?? error}
           </div>
         )}
+        {ownSquadName && (
+          <fieldset className="space-y-1.5 text-sm text-text">
+            <legend className="mb-1 text-muted">{t('organizationPanel.create.haveSquad', { name: ownSquadName })}</legend>
+            {[true, false].map((move) => (
+              <label key={String(move)} className="flex items-start gap-2">
+                <input type="radio" name="team-squad" className="mt-1" checked={moveSquad === move} onChange={() => setMoveSquad(move)} />
+                {t(move ? 'organizationPanel.create.moveSquad' : 'organizationPanel.create.keepSquad')}
+              </label>
+            ))}
+          </fieldset>
+        )}
         <Field label={t('organizationPanel.create.nameLabel')}>
           <div className="flex gap-2">
             <input
@@ -178,7 +212,7 @@ export function OrganizationPanel({
   // ─── Existing organization, but the current user is just a member ───
   // Owners get the full management UI below; plain members just need a
   // clear confirmation that they belong to the club and have access.
-  if (!isOwner) {
+  if (!manages) {
     const handleLeave = async () => {
       if (!selfMember) return;
       setLocalError(null);
@@ -206,6 +240,7 @@ export function OrganizationPanel({
             {t('organizationPanel.memberAccess.title', { club: organization.name })}
           </p>
           <p className="text-sm text-muted">{t('organizationPanel.memberAccess.description')}</p>
+          {club && !club.active && <p className="text-sm text-text" role="status">{t('organizationPanel.expired')}</p>}
         </div>
 
         {selfMember && (
@@ -231,9 +266,10 @@ export function OrganizationPanel({
     setInviteSentEmail(null);
     setIsInviting(true);
     try {
-      await onInvite(email);
+      await onInvite(email, inviteRole, inviteSquads);
       setInviteSentEmail(email);
       setInviteEmail('');
+      setInviteRole('member');
     } catch (err) {
       const message = err instanceof Error ? err.message : '';
       setLocalError(
@@ -272,6 +308,20 @@ export function OrganizationPanel({
     }
   };
 
+  const act = async (action: () => Promise<void> | undefined) => {
+    setLocalError(null);
+    try {
+      await action();
+    } catch (err) {
+      const code = (err as { message?: string }).message ?? '';
+      setLocalError(t(
+        code === 'squad_limit' ? 'organizationPanel.errors.squadLimit'
+          : code === 'staff_limit' ? 'organizationPanel.errors.staffLimit'
+            : 'organizationPanel.errors.changeFailed'
+      ));
+    }
+  };
+
   const handleCopyLink = async (token: string) => {
     const link = getInviteLink(token);
     try {
@@ -298,6 +348,65 @@ export function OrganizationPanel({
         </div>
       )}
 
+      {club && !club.active && (
+        <p className="rounded-lg border border-border bg-surface2 p-3 text-sm text-text" role="status">{t('organizationPanel.expired')}</p>
+      )}
+
+      {/* Squads and who works with each */}
+      {club && (
+        <Section title={t('organizationPanel.squads.title')} defaultOpen>
+          <div className="space-y-3">
+            {club.squads.map((squad) => (
+              <div key={squad.id} className="rounded-lg border border-border bg-surface2 p-3">
+                <p className="text-sm font-medium text-text">
+                  {squad.name}
+                  {club.staffOnly && <span className="ml-2 text-xs text-muted">{squad.staff.length}/{club.staffLimit}</span>}
+                </p>
+                {club.staffOnly ? (
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                    {members.map((m) => (
+                      <label key={m.id} className="flex items-center gap-1.5 text-sm text-muted">
+                        <input
+                          type="checkbox"
+                          checked={squad.staff.includes(m.userId)}
+                          disabled={!club.active || (!squad.staff.includes(m.userId) && squad.staff.length >= club.staffLimit)}
+                          onChange={(e) => act(() => onSetStaff?.(squad.id, m.userId, e.target.checked))}
+                        />
+                        {m.fullName || m.email}
+                      </label>
+                    ))}
+                  </div>
+                ) : <p className="mt-1 text-xs text-muted">{t('organizationPanel.squads.everyone')}</p>}
+              </div>
+            ))}
+            {club.squads.length < club.squadLimit && club.active ? (
+              <div className="flex gap-2">
+                <input
+                  className={inputClass}
+                  value={squadName}
+                  maxLength={40}
+                  placeholder={t('organizationPanel.squads.placeholder')}
+                  aria-label={t('organizationPanel.squads.add')}
+                  onChange={(e) => setSquadName(e.target.value)}
+                />
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={!squadName.trim()}
+                  onClick={() => act(async () => { await onAddSquad?.(squadName.trim()); setSquadName(''); })}
+                >
+                  {t('organizationPanel.squads.add')}
+                </Button>
+              </div>
+            ) : (
+              <p className="text-xs text-muted">
+                <a className="text-accent hover:underline" href="/pricing#club" target="_blank" rel="noreferrer">{t('organizationPanel.squads.more')}</a>
+              </p>
+            )}
+          </div>
+        </Section>
+      )}
+
       {/* How it works (collapsed reminder) */}
       <Section title={t('organizationPanel.intro.title')}>
         <div className="space-y-1.5">
@@ -317,10 +426,22 @@ export function OrganizationPanel({
               description={member.email && member.fullName ? member.email : undefined}
               control={
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-muted px-2 py-1 rounded-md bg-surface2">
-                    {t(`organizationPanel.roles.${member.role}`)}
-                  </span>
-                  {member.role !== 'owner' ? (
+                  {isOwner && club?.staffOnly && member.role !== 'owner' ? (
+                    <select
+                      className={`${inputClass} w-auto py-1 text-xs`}
+                      value={member.role}
+                      aria-label={member.fullName || member.email}
+                      onChange={(e) => act(() => onSetRole?.(member.id, e.target.value as 'coordinator' | 'member'))}
+                    >
+                      <option value="member">{t('organizationPanel.roles.member')}</option>
+                      <option value="coordinator">{t('organizationPanel.roles.coordinator')}</option>
+                    </select>
+                  ) : (
+                    <span className="text-xs text-muted px-2 py-1 rounded-md bg-surface2">
+                      {t(`organizationPanel.roles.${member.role}`)}
+                    </span>
+                  )}
+                  {member.role !== 'owner' && (isOwner || member.role === 'member' || member.isSelf) ? (
                     <button
                       onClick={() => onRemoveMember(member.id)}
                       className="text-xs text-red-400 hover:text-red-300 px-2 py-1 rounded-md hover:bg-red-500/10 transition-colors"
@@ -339,7 +460,7 @@ export function OrganizationPanel({
             if it has no other members. The owner role itself can never be
             removed directly (enforced by a DB trigger). */}
         <div className="mt-3 pt-3 border-t border-border space-y-2">
-          {otherMembers.length > 0 ? (
+          {!isOwner ? null : otherMembers.length > 0 ? (
             showTransferPicker ? (
               <div className="space-y-2">
                 <p className="text-xs text-muted">{t('organizationPanel.members.transferNote')}</p>
@@ -406,12 +527,13 @@ export function OrganizationPanel({
         </div>
       </Section>
 
-      {/* Invite (owner only) */}
+      {/* Invite */}
       <Section title={t('organizationPanel.invite.title')} defaultOpen>
         <div className="space-y-3">
           {atSeatLimit ? (
             <div className="rounded-lg border border-border bg-surface2 p-3 text-sm text-muted">
-              {t('organizationPanel.invite.seatLimitReached')}
+              {t('organizationPanel.invite.seatLimitReached')}{' '}
+              <a className="text-accent hover:underline" href="/pricing#club" target="_blank" rel="noreferrer">{t('organizationPanel.squads.more')}</a>
             </div>
           ) : (
             <div>
@@ -430,6 +552,29 @@ export function OrganizationPanel({
                   {isInviting ? t('organizationPanel.invite.sending') : t('organizationPanel.invite.cta')}
                 </Button>
               </div>
+              {club?.staffOnly && (
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+                  {isOwner && (
+                    <label className="flex items-center gap-1.5">
+                      {t('organizationPanel.invite.role')}
+                      <select className={`${inputClass} w-auto py-1`} value={inviteRole} onChange={(e) => setInviteRole(e.target.value as InvitationRole)}>
+                        <option value="member">{t('organizationPanel.roles.member')}</option>
+                        <option value="coordinator">{t('organizationPanel.roles.coordinator')}</option>
+                      </select>
+                    </label>
+                  )}
+                  {club.squads.map((squad) => (
+                    <label key={squad.id} className="flex items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={inviteSquads.includes(squad.id)}
+                        onChange={(e) => setInviteSquads(e.target.checked ? [...inviteSquads, squad.id] : inviteSquads.filter((id) => id !== squad.id))}
+                      />
+                      {squad.name}
+                    </label>
+                  ))}
+                </div>
+              )}
               <p className="mt-2 text-xs text-muted">{t('organizationPanel.invite.shareHint')}</p>
               {inviteSentEmail && (
                 <p className="mt-2 text-xs text-accent" role="status">
@@ -449,7 +594,7 @@ export function OrganizationPanel({
                 <SettingRow
                   key={inv.id}
                   label={inv.email}
-                  description={t('organizationPanel.roles.member')}
+                  description={t(`organizationPanel.roles.${inv.role}`)}
                   control={
                     <div className="flex items-center gap-2">
                       <button

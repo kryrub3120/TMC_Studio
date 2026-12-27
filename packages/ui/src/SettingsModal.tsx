@@ -155,6 +155,8 @@ interface SettingsModalProps {
   teamSettings?: TeamSettings;
   onUpdateTeam?: (team: Team, settings: Partial<TeamSetting>) => void;
   coachingProfile?: CoachingProfile;
+  /** A Club squad may hold more than two squads; two of them are on the pitch. */
+  lineups?: { names: string[]; shown: [number, number]; onShow: (pair: [number, number]) => void; onAdd: () => void };
   onUpdateCoachingProfile?: (profile: CoachingProfile) => void;
   pitchSettings?: PitchSettings;
   onUpdatePitch?: (settings: Partial<PitchSettings>) => void;
@@ -241,6 +243,7 @@ export function SettingsModal({
   onImportBoard,
   onManualSave,
   organizationPanelProps,
+  lineups,
   sharedLinks,
 }: SettingsModalProps) {
   const { t, language, setLanguage } = useTranslation();
@@ -1310,6 +1313,27 @@ export function SettingsModal({
                       </label>
                     ))}
                   </div>
+                  {lineups && (
+                    <div className="flex flex-wrap items-center gap-2" data-testid="club-lineups">
+                      {lineups.names.length > 2 && ([0, 1] as const).map((side) => (
+                        <label key={side} className="flex items-center gap-1.5 text-xs font-medium text-muted">
+                          {t(side ? 'club.awaySide' : 'club.homeSide')}
+                          <select className={textInput} value={lineups.shown[side]} onChange={(event) => {
+                            const pair: [number, number] = [...lineups.shown];
+                            pair[side] = Number(event.target.value);
+                            // Picking the other side's squad swaps them.
+                            if (pair[0] === pair[1]) pair[1 - side] = lineups.shown[side];
+                            lineups.onShow(pair);
+                          }}>
+                            {lineups.names.map((name, index) => <option key={index} value={index + 1}>{name}</option>)}
+                          </select>
+                        </label>
+                      ))}
+                      <button type="button" className="h-9 rounded-lg border border-border px-3 text-sm font-semibold text-text" onClick={lineups.onAdd}>
+                        {t('club.addLineup')}
+                      </button>
+                    </div>
+                  )}
                   <p className="text-xs text-muted">{t('myTeam.hint')}</p>
                 </div>
               )}

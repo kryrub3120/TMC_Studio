@@ -36,8 +36,8 @@ export function TrashView({ items, projects, onRestore, onDeleteForever, onBack,
         </button>
         <h2 className="shrink-0 px-1 text-base font-extrabold">{t("projects.trash.title")}</h2>
         <p className="min-w-0 flex-1 text-xs text-muted">{t("projects.trash.note")}</p>
-        {items.length > 0 && (
-          <button type="button" data-testid="trash-empty" onClick={() => setAsking(items.map((item) => item.id))} className={`${button} bg-surface2 text-red-400`}>
+        {items.some((item) => !item.shared) && (
+          <button type="button" data-testid="trash-empty" onClick={() => setAsking(items.filter((item) => !item.shared).map((item) => item.id))} className={`${button} bg-surface2 text-red-400`}>
             {t("projects.trash.empty")}
           </button>
         )}
@@ -59,17 +59,19 @@ export function TrashView({ items, projects, onRestore, onDeleteForever, onBack,
                   <p className={`text-xs ${days < 3 ? "text-red-400" : "text-muted"}`}>
                     {days <= 1 ? t("projects.trash.lastDay") : t("projects.trash.daysLeft", { count: days })}
                   </p>
+                  {item.deletedBy && <p className="truncate text-xs text-muted">{t("projects.trash.deletedBy", { name: item.deletedBy })}</p>}
                   <div className="mt-1.5 flex gap-1.5">
                     <button type="button" data-testid="trash-restore" onClick={() => onRestore(item.id)} className={`${button} flex-1 bg-accent text-bg`}>
                       {t("projects.trash.restore")}
                     </button>
-                    <button type="button" data-testid="trash-delete" onClick={() => setAsking([item.id])}
+                    {/* A club's work is never removed by one person; it goes after 7 days. */}
+                    {!item.shared && <button type="button" data-testid="trash-delete" onClick={() => setAsking([item.id])}
                       aria-label={`${t("projects.trash.forever")}: ${item.name}`} title={t("projects.trash.forever")}
                       className={`${button} flex w-11 items-center justify-center bg-bg !px-0 text-red-400`}>
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7" />
                       </svg>
-                    </button>
+                    </button>}
                   </div>
                 </div>
               </article>
