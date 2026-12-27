@@ -2,7 +2,7 @@
 // stan: 'strona' = na tmcstudio.app, 'robota' = zaakceptowane, wdrażane albo czeka w kolejce, 'propozycja' = czeka na akceptację Krystiana.
 // dzis / cel: pliki z img/ bez .webp. Końcówka -pc, -ipad, -tel mówi, jakie to urządzenie. cel = makieta.
 window.PROJEKT = {
-  stanNa: '26 grudnia 2026, 23:00',
+  stanNa: '28 grudnia 2026, 00:00',
   repo: 'https://github.com/kryrub3120/TMC_Studio/pull/',
   grupy: [
     { id: 'tablica', nazwa: 'Tablica', opis: 'Boisko jest najważniejsze. Lewe menu, górny pasek i dół mają zawsze to samo miejsce.', ekrany: [
@@ -24,7 +24,9 @@ window.PROJEKT = {
       { id: 'konspekt', nazwa: 'Konspekt: nazwa i termin', stan: 'robota', pr: [386, 400], opis: 'Nazwa, data, suma minut i stan zapisu są stale na dole. Na telefonie nazwa i termin dostaną cały ekran.', dzis: ['termin-pc', 'konspekt-ipad'], cel: ['c-termin-tel'], makieta: 'TLyr55NDSshWe1fgdAdb5g' },
       { id: 'dodaj-cwiczenie', nazwa: 'Dodaj ćwiczenie', stan: 'robota', pr: [400], opis: 'Małe okienko zmienia się w panel z prawej. Szuka po nazwie, kategorii i folderze, a boisko zostaje całe widoczne.', dzis: ['dodajcw-pc', 'dodajcw-ipad'], cel: ['c-dodajcw-pc', 'c-dodajcw-ipad', 'c-dodajcw-tel'], makieta: 'TLyr55NDSshWe1fgdAdb5g' },
       { id: 'wiecej', nazwa: 'Więcej o treningu', stan: 'robota', pr: [400], opis: 'Panel na całą wysokość, bez przewijania na laptopie. iPad w pionie ma go pod boiskiem.', dzis: ['wiecej-pc', 'wiecej-ipad'], cel: ['c-wiecej-pc', 'c-wiecej-ipad', 'c-wiecej-tel'], makieta: 'TLyr55NDSshWe1fgdAdb5g' },
-      { id: 'caly-konspekt', nazwa: 'Cały konspekt', stan: 'robota', pr: [400], opis: 'Lista ćwiczeń staje w miejscu boiska, a dolny pasek i panel zostają na swoich miejscach. Zastępuje dzisiejszą osobną stronę.', cel: ['c-caly-pc', 'c-caly-tel'], makieta: 'TLyr55NDSshWe1fgdAdb5g' }
+      { id: 'caly-konspekt', nazwa: 'Cały konspekt', stan: 'robota', pr: [400], opis: 'Lista ćwiczeń staje w miejscu boiska, a dolny pasek i panel zostają na swoich miejscach. Zastępuje dzisiejszą osobną stronę.', cel: ['c-caly-pc', 'c-caly-tel'], makieta: 'TLyr55NDSshWe1fgdAdb5g' },
+      { id: 'sesja-panel', nazwa: 'Sesja: plan z prawej, ćwiczenia się przełączają', stan: 'propozycja', opis: 'Plan stoi z prawej, a kliknięte ćwiczenie od razu pojawia się na boisku i można je poprawiać, bo narzędzia zostają na dole. iPad w pionie ma plan pod boiskiem. Na telefonie dotknięcie otwiera ćwiczenie z przyciskami „Poprzednie” i „Następne”.', brak: 'Zastąpi pasek sesji na dole. Dziś kliknięcie ćwiczenia otwiera tylko okienko, a na boisku zostaje inny rysunek.', dzis: ['sesja-pc'], cel: ['c-sesja-pc', 'c-sesja-ipad', 'c-sesja-tel', 'c-sesja2-tel'] },
+      { id: 'sesja-usun', nazwa: 'Sesja: usuwanie ćwiczenia', stan: 'propozycja', opis: 'Zamiast małego „×” jest czerwony przycisk „Usuń z sesji” na całą szerokość. Nie pyta, bo przez 10 sekund jest duże „Cofnij”, a ćwiczenie zostaje w bibliotece.', cel: ['c-sesja-usun-pc'] }
     ] },
     { id: 'pliki', nazwa: 'Pokaz, zapis i udostępnianie', opis: 'Podgląd wygląda jak plik. Kształt pliku idzie za boiskiem, a znak TMC Studio jest na każdym.', ekrany: [
       { id: 'pokaz', nazwa: 'Pokaz 2,5D', stan: 'robota', pr: [401], opis: 'Pokaz zostaje bez zmian, a zamiast X pojawia się „← Tablica” w prawym górnym rogu. Na telefonie „Zapisz” i „Udostępnij” schodzą na dół.', brak: 'Dolny rząd na telefonie nie jest częścią PR 395.', dzis: ['pokaz-pc', 'pokaz-ipad', 'pokaz-tel'], cel: ['c-25d-tel'], makieta: 'LNyw3yJmF53LGL7G6xX95V' },
@@ -33,6 +35,8 @@ window.PROJEKT = {
       { id: 'kadr', nazwa: 'Kształt pliku i znak pod boiskiem', stan: 'robota', pr: [380, 403], opis: 'Film, GIF i obraz mają już kształt boiska. Większy znak i pas pod boiskiem na PNG, JPG, GIF i SVG czekają na scalenie.', cel: ['c-kadr-pc'], makieta: '6kxA4tuXynRHBvjEpVEEkx' },
       { id: 'udostepnij', nazwa: 'Udostępnij', stan: 'robota', pr: [], opis: '„Kopiuj link” przechodzi na samą górę. Ćwiczenie z Rondopedii pokazuje w tym miejscu, dlaczego linku nie ma.', brak: 'Zaakceptowane dziś, PR jeszcze nie ma.', dzis: ['udostepnij-pc', 'udostepnij-ipad', 'udostepnij-tel'], cel: ['c-share-pc', 'c-share2-pc', 'c-share-tel'], makieta: 'NbJ3hGJRMwdhL2ZYR58okZ' },
       { id: 'link', nazwa: 'Strona animacji z linku', stan: 'strona', pr: [372, 391], opis: 'To widzi osoba, która dostała link. „Otwórz i zmień” robi jej własną kopię.', dzis: ['link-pc', 'link-ipad', 'link-tel'] },
+      { id: 'link-sesji', nazwa: 'Link do sesji', stan: 'propozycja', opis: 'Przycisk w planie sesji tworzy stronę do wysłania, np. na WhatsAppie. Widać na niej rysunki, nazwy i minuty. Godzinę z miejscem, notatki i nazwiska włączasz sam, a składu, sztabu i celów nie ma tam nigdy.', brak: 'Ćwiczenie z Rondopedii, Throwinpedii i Defensopedii ma w linku przycisk do swojej strony zamiast rysunku, żeby treści Premium nie wyciekły. Wymaga zmiany w bazie. Linki trafią na tę samą listę co dziś.', cel: ['c-linksesji-pc', 'c-linksesji-tel'] },
+      { id: 'link-cwiczenia', nazwa: 'Link do ćwiczenia', stan: 'propozycja', opis: 'Własne ćwiczenie ma link już dziś, w „Udostępnij”. Ćwiczenie z Rondopedii pokazuje teraz tylko kłódkę, a dostanie „Kopiuj link do Rondopedii”.', dzis: ['udostepnij-pc'], cel: ['c-linkcw-pc'] },
       { id: 'linki', nazwa: 'Lista udostępnionych linków', stan: 'robota', pr: [404], opis: 'Nowa podstrona w panelu konta: kopiuj, otwórz albo wyłącz link. Link działa, dopóki go nie wyłączysz.', brak: 'Ekran jest gotowy w PR 404 i czeka na scalenie.', cel: ['c-linki-pc', 'c-linki2-pc', 'c-linki-ipad', 'c-linki-tel'], makieta: 'NbJ3hGJRMwdhL2ZYR58okZ' },
       { id: 'pdf', nazwa: 'PDF konspektu, ćwiczenia i tablicy', stan: 'strona', pr: [382, 389], opis: 'Prawdziwe pliki z aplikacji: A4, znak z adresem na każdej stronie, tablica po jednym kroku na stronę.', dzis: ['pdf-konspekt', 'pdf-cwiczenie', 'pdf-tablica'], makieta: '6kxA4tuXynRHBvjEpVEEkx' }
     ] },
@@ -69,10 +73,13 @@ window.PROJEKT = {
     { nr: 16, tekst: 'W 2,5D przyciski są krzywe i zasłaniają boisko.', stan: 'w robocie', gdzie: 'pokaz', co: 'Wariant A: paski aplikacji zostają, 2,5D stoi w miejscu boiska. PR 418.' },
     { nr: 17, tekst: 'Menu na telefonie i droga do konspektu są niejasne, nie ma łatwej zmiany języka.', stan: 'w robocie', gdzie: 'telefon-menu', co: 'Nowe menu z językami, „Narysuj nowe”, „Ta tablica” i powrót do konspektu. PR 418.' },
     { nr: 18, tekst: 'Na Androidzie film nie zapisuje się prosto do plików telefonu.', stan: 'w robocie', gdzie: 'zapis', co: '„Zapisz do galerii” na iPhonie i iPadzie, na Androidzie zapis prosto do Pobranych. PR 418.' },
-    { nr: 19, tekst: 'Trudno złapać zawodnika palcem, grupy nie da się przesunąć, przybliżenie przesuwa boisko w lewo.', stan: 'w robocie', gdzie: 'tablica-2d', co: 'Większe pole dotyku, przesuwanie grupy, przybliżanie w miejscu palców. PR 418.' }
+    { nr: 19, tekst: 'Trudno złapać zawodnika palcem, grupy nie da się przesunąć, przybliżenie przesuwa boisko w lewo.', stan: 'w robocie', gdzie: 'tablica-2d', co: 'Większe pole dotyku, przesuwanie grupy, przybliżanie w miejscu palców. PR 418.' },
+    { nr: 20, tekst: 'Sesję przegląda się nieintuicyjnie, a przycisk usuwania ćwiczenia jest malutki.', stan: 'decyzja', gdzie: 'sesja-panel', co: 'Makieta z 28.12 czeka na Twoje „ok”.' },
+    { nr: 21, tekst: 'Nie da się zrobić linku do ćwiczenia ani do sesji.', stan: 'decyzja', gdzie: 'link-sesji', co: 'Makieta z 28.12 i pytanie nr 5 niżej.' }
   ],
-  nastepnyNr: 20,
+  nastepnyNr: 22,
   decyzje: [
+    { nr: 5, pytanie: 'Czy robić link do całej sesji?', dlaczego: 'PDF już działa, a w Teamie trenerzy widzą wspólną sesję w aplikacji. Link przyda się do wysłania planu zawodnikom i osobom bez konta.', polecam: 'Tak, ale jako drugi krok, po nowym panelu sesji.' },
     { nr: 1, przyjal: 'koordynator', pytanie: 'Czy przycisk z drzwiami „Rondopedia” ma pytać przed wyjściem?', dlaczego: 'W przyjętym opisie pyta tylko „wstecz”. W testach brak pytania jest zapisany jako błąd.', polecam: 'Tak, to samo pytanie w obu miejscach.' },
     { nr: 2, przyjal: 'koordynator', pytanie: 'Który zielony jest kolorem przycisków w edytorze?', dlaczego: 'Dziś są dwa obok siebie: „Udostępnij” ma ciemniejszy, a „2D” i pokaz jaśniejszy.', polecam: 'Ciemniejszy #2EE6A6 wszędzie w aplikacji.', kolory: ['#2EE6A6', '#75EFD0'] },
     { nr: 3, przyjal: 'koordynator', pytanie: 'Czy „Drukuj” zostaje w menu na telefonie?', dlaczego: 'Na komputerze osobnego przycisku nie będzie, bo PDF jest w oknie zapisu. PR 395 ma jeszcze „Drukuj” w menu.', polecam: 'Zostawić do czasu nowego okna zapisu, potem usunąć.' },

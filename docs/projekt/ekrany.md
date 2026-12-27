@@ -2,7 +2,7 @@
 
 > Plik robi `node docs/projekt/generuj.mjs` z `strona/dane.js`. Nie zmieniaj go ręcznie.
 
-Stan na 26 grudnia 2026, 23:00.
+Stan na 28 grudnia 2026, 00:00.
 
 ## Tablica
 
@@ -30,6 +30,8 @@ Stan na 26 grudnia 2026, 23:00.
 | Dodaj ćwiczenie | w robocie | #400 | Małe okienko zmienia się w panel z prawej. Szuka po nazwie, kategorii i folderze, a boisko zostaje całe widoczne. |
 | Więcej o treningu | w robocie | #400 | Panel na całą wysokość, bez przewijania na laptopie. iPad w pionie ma go pod boiskiem. |
 | Cały konspekt | w robocie | #400 | Lista ćwiczeń staje w miejscu boiska, a dolny pasek i panel zostają na swoich miejscach. Zastępuje dzisiejszą osobną stronę. |
+| Sesja: plan z prawej, ćwiczenia się przełączają | propozycja | – | Plan stoi z prawej, a kliknięte ćwiczenie od razu pojawia się na boisku i można je poprawiać, bo narzędzia zostają na dole. iPad w pionie ma plan pod boiskiem. Na telefonie dotknięcie otwiera ćwiczenie z przyciskami „Poprzednie” i „Następne”. Zastąpi pasek sesji na dole. Dziś kliknięcie ćwiczenia otwiera tylko okienko, a na boisku zostaje inny rysunek. |
+| Sesja: usuwanie ćwiczenia | propozycja | – | Zamiast małego „×” jest czerwony przycisk „Usuń z sesji” na całą szerokość. Nie pyta, bo przez 10 sekund jest duże „Cofnij”, a ćwiczenie zostaje w bibliotece. |
 
 ## Pokaz, zapis i udostępnianie
 
@@ -41,6 +43,8 @@ Stan na 26 grudnia 2026, 23:00.
 | Kształt pliku i znak pod boiskiem | w robocie | #380, #403 | Film, GIF i obraz mają już kształt boiska. Większy znak i pas pod boiskiem na PNG, JPG, GIF i SVG czekają na scalenie. |
 | Udostępnij | w robocie | – | „Kopiuj link” przechodzi na samą górę. Ćwiczenie z Rondopedii pokazuje w tym miejscu, dlaczego linku nie ma. Zaakceptowane dziś, PR jeszcze nie ma. |
 | Strona animacji z linku | na stronie | #372, #391 | To widzi osoba, która dostała link. „Otwórz i zmień” robi jej własną kopię. |
+| Link do sesji | propozycja | – | Przycisk w planie sesji tworzy stronę do wysłania, np. na WhatsAppie. Widać na niej rysunki, nazwy i minuty. Godzinę z miejscem, notatki i nazwiska włączasz sam, a składu, sztabu i celów nie ma tam nigdy. Ćwiczenie z Rondopedii, Throwinpedii i Defensopedii ma w linku przycisk do swojej strony zamiast rysunku, żeby treści Premium nie wyciekły. Wymaga zmiany w bazie. Linki trafią na tę samą listę co dziś. |
+| Link do ćwiczenia | propozycja | – | Własne ćwiczenie ma link już dziś, w „Udostępnij”. Ćwiczenie z Rondopedii pokazuje teraz tylko kłódkę, a dostanie „Kopiuj link do Rondopedii”. |
 | Lista udostępnionych linków | w robocie | #404 | Nowa podstrona w panelu konta: kopiuj, otwórz albo wyłącz link. Link działa, dopóki go nie wyłączysz. Ekran jest gotowy w PR 404 i czeka na scalenie. |
 | PDF konspektu, ćwiczenia i tablicy | na stronie | #382, #389 | Prawdziwe pliki z aplikacji: A4, znak z adresem na każdej stronie, tablica po jednym kroku na stronę. |
 
@@ -112,7 +116,7 @@ Przyjęte przez Krystiana 26 grudnia o 15:27, razem z całą listą. Najpierw uc
 
 ## Uwagi Krystiana
 
-Następny numer: 20.
+Następny numer: 22.
 
 | Nr | Uwaga | Stan | Co dalej |
 | --- | --- | --- | --- |
@@ -128,10 +132,12 @@ Następny numer: 20.
 | 17 | Menu na telefonie i droga do konspektu są niejasne, nie ma łatwej zmiany języka. | w robocie | Nowe menu z językami, „Narysuj nowe”, „Ta tablica” i powrót do konspektu. PR 418. |
 | 18 | Na Androidzie film nie zapisuje się prosto do plików telefonu. | w robocie | „Zapisz do galerii” na iPhonie i iPadzie, na Androidzie zapis prosto do Pobranych. PR 418. |
 | 19 | Trudno złapać zawodnika palcem, grupy nie da się przesunąć, przybliżenie przesuwa boisko w lewo. | w robocie | Większe pole dotyku, przesuwanie grupy, przybliżanie w miejscu palców. PR 418. |
+| 20 | Sesję przegląda się nieintuicyjnie, a przycisk usuwania ćwiczenia jest malutki. | decyzja | Makieta z 28.12 czeka na Twoje „ok”. |
+| 21 | Nie da się zrobić linku do ćwiczenia ani do sesji. | decyzja | Makieta z 28.12 i pytanie nr 5 niżej. |
 
 ## Czeka na decyzję Krystiana
 
-Teraz nic.
+- **5. Czy robić link do całej sesji?** PDF już działa, a w Teamie trenerzy widzą wspólną sesję w aplikacji. Link przyda się do wysłania planu zawodnikom i osobom bez konta. Rekomendacja: Tak, ale jako drugi krok, po nowym panelu sesji.
 
 ## Przyjęte przez koordynatora, łatwo zmienić
 
