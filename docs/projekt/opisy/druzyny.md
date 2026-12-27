@@ -28,6 +28,8 @@ Zaakceptowane przez Krystiana 27.12. Makieta zostaje poza repozytorium (repo jes
 
 - Klub dodaje wiele drużyn z wklejonej listy (jeden zapis, wszystkie albo żadna); lista drużyn jest zwijana.
 
+- Stare tabele `teams`, `team_members`, `team_invites` i kolumna `profiles.team_id` są usunięte.
+
 ## Czego jeszcze nie ma
 - Pierwsze wczytanie listy nadal pobiera wszystkie tablice. Pomiar z 27.12: tablica to średnio 7 KB,
   największe konto 130 projektów i około 1 MB przed kompresją. Zalecenie: nie przebudowywać teraz.
@@ -35,7 +37,6 @@ Zaakceptowane przez Krystiana 27.12. Makieta zostaje poza repozytorium (repo jes
 - Zajęte pole działa w „Więcej o treningu” i w arkuszu konspektu, nie w tabeli zadań sztabu i grupach.
 - Zapraszanie wielu trenerów naraz z listy (drużyny z listy już można dodać).
 - Włączania dodatkowych modułów Klubu w TMC Admin (baza je przechowuje, modułów jeszcze nie ma).
-- Usunięcie starych tabel `teams`, `team_members`, `team_invites` i `profiles.team_id`: osobny PR, bo nie da się go cofnąć.
 - Konflikt rysunku po pracy bez internetu: druga wersja zapisuje się jako prywatna kopia, bez okna.
 
 ## Co może się zepsuć i co tego pilnuje
