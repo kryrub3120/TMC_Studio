@@ -623,6 +623,14 @@ export async function openSession(squadId: string, date: string, name: string, d
   return data as string;
 }
 
+/** The new version; null when the copy is stale or I may not write. Throws TM008 while someone else draws. */
+export async function saveProject(id: string, version: number, document: BoardDocument, device: string): Promise<number | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('save_project', { p_id: id, p_version: version, p_document: document, p_device: device });
+  if (error) throw error;
+  return data as number | null;
+}
+
 /** Create new project */
 export async function createProject(project: ProjectInsert): Promise<Project | null> {
   if (isDevCloudActive()) return devCloud.createProject(project); // DEV-ONLY

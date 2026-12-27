@@ -3,6 +3,9 @@
  */
 
 import { translate } from "@tmc/ui";
+import { writeSharedProject } from "../../lib/sharedProject";
+import { useClubStore } from "../useClubStore";
+import { useLiveStore } from "../useLiveStore";
 import { logger } from "../../lib/logger";
 import { pitchTurn } from "../../utils/turnPitch";
 import {
@@ -87,7 +90,7 @@ let cloudSaveQueue: Promise<void> = Promise.resolve();
 export const CLOUD_PROJECT_STORAGE_KEY = "tmc-studio-cloud-project";
 
 /** What the cloud had when this device last read or wrote the open project. */
-let seen: { projectId: string; version: number; document?: BoardDocument } | null = null;
+let seen: { projectId: string; version: number; document?: BoardDocument; shared?: boolean } | null = null;
 
 interface PersistedCloudProject {
   projectId: string;
@@ -138,7 +141,7 @@ export function restoreCloudProjectId(doc: BoardDocument | null): string | null 
 
 function sawProject(project: Project, documentCreatedAt: string): void {
   if (typeof project.version !== "number") return;
-  seen = { projectId: project.id, version: project.version, document: structuredClone(project.document) };
+  seen = { projectId: project.id, version: project.version, document: structuredClone(project.document), shared: Boolean(project.organization_id) };
   persistCloudProjectId(project.id, documentCreatedAt);
 }
 
@@ -285,6 +288,8 @@ export interface DocumentSlice {
   /** `trigger` only labels monitoring events; it does not change the save. */
   saveToCloud: (trigger?: SaveTrigger) => Promise<boolean>;
   loadFromCloud: (projectId: string) => Promise<boolean>;
+  /** Shows what somebody else saved in the open project, staying on the same step. Unsaved work is kept. */
+  refreshFromCloud: () => Promise<void>;
   /** Rename any cloud project, including the open one, without autosave undoing it. */
   renameCloudProject: (projectId: string, name: string) => Promise<boolean>;
   fetchCloudProjects: () => Promise<void>;
@@ -801,11 +806,22 @@ export const createDocumentSlice: StateCreator<
                 description: updatedDoc.description ?? null,
                 document: updatedDoc,
               };
-              const known = seen?.projectId === targetProjectId ? seen : null;
+              let known = seen?.projectId === targetProjectId ? seen : null;
+              // After a reload only the version is known: a club project is read again.
+              if (!known?.document && useClubStore.getState().club) {
+                const current = await getProject(targetProjectId);
+                if (current?.organization_id) {
+                  known = { projectId: current.id, version: current.version, document: current.document, shared: true };
+                }
+              }
+              const write = (next: typeof changes, version?: number, base?: BoardDocument) =>
+                known?.shared
+                  ? writeSharedProject(targetProjectId!, next, version!, base)
+                  : version === undefined
+                    ? updateProject(targetProjectId!, next)
+                    : updateProject(targetProjectId!, next, version);
               try {
-                const project = known
-                  ? await updateProject(targetProjectId, changes, known.version)
-                  : await updateProject(targetProjectId, changes);
+                const project = await write(changes, known?.version, known?.document);
                 if (!project) throw new Error("Failed to update project");
                 sawProject(project, updatedDoc.createdAt);
               } catch (error) {
@@ -817,8 +833,8 @@ export const createDocumentSlice: StateCreator<
                   ? mergeDocuments(known.document, updatedDoc, server.document)
                   : same(updatedDoc.steps, server.document.steps) ? updatedDoc : null;
                 if (merged) {
-                  const project = await updateProject(targetProjectId,
-                    { name: merged.name, description: merged.description ?? null, document: merged }, server.version);
+                  const project = await write(
+                    { name: merged.name, description: merged.description ?? null, document: merged }, server.version, server.document);
                   if (!project) throw new Error("Failed to update project");
                   // Adopted below only when nothing was typed meanwhile; else the next save merges again.
                   if (get().changeSeq === startSeq) sawProject(project, updatedDoc.createdAt);
@@ -837,6 +853,13 @@ export const createDocumentSlice: StateCreator<
               // instead of failing forever.
               // Nothing is written into Trash: a board still being edited is kept the same way.
               const { code, message } = (error ?? {}) as { code?: string; message?: string };
+              // Someone else draws, or the club's plan has ended: nothing is saved and nothing copied.
+              if (code === "TM008" || code === "TM_READONLY") {
+                set({ isSaving: false });
+                if (code === "TM008") useLiveStore.getState().watch(targetProjectId!);
+                else useUIStore.getState().showToast(translate("club.readOnly"), 6000, "info");
+                return false;
+              }
               if (code !== "PGRST116" && message !== "project_trashed") {
                 throw error;
               }
@@ -943,7 +966,8 @@ export const createDocumentSlice: StateCreator<
         // Record lastOpenedAt through the write queue so it can never land
         // after (and overwrite) a newer autosave of the same project.
         // Only over the version just read: an older copy must never replace newer work.
-        void enqueueCloudWrite(() =>
+        // Opening a club project changes nothing in it, so that the others are not interrupted.
+        if (!project.organization_id) void enqueueCloudWrite(() =>
           updateProject(projectId, { document: doc }, project.version),
         ).catch(() => {});
 
@@ -953,6 +977,31 @@ export const createDocumentSlice: StateCreator<
         return false;
       }
     },
+
+    refreshFromCloud: () => enqueueCloudWrite(async () => {
+      const projectId = get().cloudProjectId;
+      if (!projectId) return;
+      const project = await getProject(projectId);
+      if (!project || get().cloudProjectId !== projectId) return;
+      if (seen?.projectId === projectId && seen.version >= project.version) return;
+      // While I only watch, whatever is on my screen gives way to what the other person draws.
+      const watching = useLiveStore.getState().watching?.projectId === projectId;
+      if (get().isDirty && !watching) return;
+      const doc = structuredClone(project.document);
+      const index = Math.min(get().currentStepIndex, doc.steps.length - 1);
+      const elements = structuredClone(doc.steps[index]?.elements ?? []);
+      sawProject(project, doc.createdAt);
+      set({
+        document: doc,
+        elements,
+        currentStepIndex: index,
+        selectedIds: [],
+        history: [{ elements: structuredClone(elements), selectedIds: [] }],
+        historyIndex: 0,
+        isDirty: false,
+      });
+      saveToLocalStorage(doc);
+    }).catch((error) => logger.warn("Cloud refresh error:", error)),
 
     renameCloudProject: async (projectId, name) => {
       if (!isSupabaseEnabled()) return false;

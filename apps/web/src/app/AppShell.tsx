@@ -6,6 +6,7 @@
 
 import { useClubStore } from '../store/useClubStore';
 import { useLibraryBanks } from './coaching/useLibraryBanks';
+import { useLive } from './coaching/useLive';
 import { isPrivate } from '../lib/banks';
 import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
@@ -225,6 +226,7 @@ export function AppShell() {
   const cloudProjects = useBoardStore((s) => s.cloudProjects);
   const clubPeople = useClubStore((s) => s.people);
   const cloudProjectId = useBoardStore((s) => s.cloudProjectId);
+  useLive();
   const hasElements = useBoardStore((s) => s.elements.length > 0);
   const document = useBoardStore((s) => s.document);
   const addSquadPlayer = useBoardStore((s) => s.addSquadPlayer);

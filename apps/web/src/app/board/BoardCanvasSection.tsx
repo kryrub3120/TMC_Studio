@@ -11,6 +11,7 @@
  * - Fit = reset pan so pitch centered, zoom=1
  */
 
+import { WatchOverlay } from '../coaching/WatchOverlay';
 import { paintTeams } from '../../stage/buildShow';
 import { shownPitch } from '../../utils/printView';
 import { ReactNode, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, MutableRefObject, type CSSProperties } from 'react';
@@ -950,6 +951,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       onPointerUp={handleContainerPointerUp}
     >
       <ViewTurnButtons />
+      <WatchOverlay />
       <CanvasShell emptyStateOverlay={focusMode ? null : emptyStateOverlay}>
         {useNewCanvas ? (
           <BoardCanvas

@@ -11,7 +11,7 @@ import {
   createDocument, DEFAULT_SESSION_PLAN_DETAILS, validateBoardDocument,
   type BoardDocument, type SessionPlanDetails,
 } from '@tmc/core';
-import { createProject, getProjects, patchSession, updateProject, type Project } from '../lib/supabase';
+import { createProject, getProject, getProjects, openSession, patchSession, updateProject, type Project } from '../lib/supabase';
 import { applyPlanChanges, hasPlanChanges, planChanges } from '../lib/documentMerge';
 import { logger } from '../lib/logger';
 import { useBoardStore } from './index';
@@ -29,12 +29,14 @@ export interface PlanDraft {
   key?: string;
   /** The saved plan this draft started from: only what differs from it is written. */
   base?: SessionPlanDetails;
+  /** The club squad whose session this is; none for my own plan. */
+  squad?: string | null;
 }
 
 interface Saved {
   userId: string;
   picked: { date: string; on: string } | null;
-  /** Unsaved plans by day. */
+  /** Unsaved plans by `planKey`. */
   drafts: Record<string, PlanDraft>;
   /** Days whose last upload failed. */
   failed?: Record<string, boolean>;
@@ -72,10 +74,17 @@ export function openPlanDate(picked: Saved['picked'], today: string, auto: strin
 export const planDetails = (project: Project): SessionPlanDetails =>
   ({ ...DEFAULT_SESSION_PLAN_DETAILS, ...project.document.sessionPlanDetails });
 
+/** A day has one plan in each club squad and one of my own. */
+export const planKey = (date: string, squad?: string | null) => squad ? `${squad}|${date}` : date;
+
+/** Whether a project belongs to that squad; without one, whether it is my own. */
+export const inSquad = (project: Project, squad?: string | null) =>
+  squad ? Boolean(project.organization_id) && project.squad_id === squad : !project.organization_id;
+
 /** The most recently changed plan of that day (the list comes newest first). */
-export function findPlan(projects: Project[], date: string): Project | undefined {
+export function findPlan(projects: Project[], date: string, squad?: string | null): Project | undefined {
   return projects.find(project => project.document.projectType === 'session'
-    && project.document.sessionPlanDetails?.date === date);
+    && project.document.sessionPlanDetails?.date === date && inSquad(project, squad));
 }
 
 /** Adds what `extra` has and `base` lacks. Nothing in `base` is replaced. */
@@ -94,29 +103,31 @@ const markFailed = (date: string, failed: boolean) =>
   useSharedPlanStore.setState(state => ({ failed: { ...state.failed, [date]: failed } }));
 
 export function changePlan(date: string, draft: PlanDraft) {
-  markFailed(date, false);
+  const key = planKey(date, draft.squad);
+  markFailed(key, false);
   const shown = draft.id ? useBoardStore.getState().cloudProjects.find(project => project.id === draft.id) : undefined;
   useSharedPlanStore.setState(state => {
-    const before = state.drafts[date];
+    const before = state.drafts[key];
     const base = before ? before.base : shown && planDetails(shown);
-    return { drafts: { ...state.drafts, [date]: { ...draft, base, key: draft.key ?? before?.key ?? crypto.randomUUID() } } };
+    return { drafts: { ...state.drafts, [key]: { ...draft, base, key: draft.key ?? before?.key ?? crypto.randomUUID() } } };
   });
-  clearTimeout(timers.get(date));
-  timers.set(date, setTimeout(() => void flushPlan(date), 600));
+  clearTimeout(timers.get(key));
+  timers.set(key, setTimeout(() => void flushPlan(key), 600));
 }
 
 /** Gives the plan another day that has none yet, and saves it there right away. */
 export function movePlan(from: string, to: string, draft: PlanDraft, today: string) {
-  clearTimeout(timers.get(from));
+  const [source, target] = [planKey(from, draft.squad), planKey(to, draft.squad)];
+  clearTimeout(timers.get(source));
   useSharedPlanStore.setState(state => {
     const drafts = { ...state.drafts };
-    delete drafts[from];
+    delete drafts[source];
     const shown = draft.id ? useBoardStore.getState().cloudProjects.find(project => project.id === draft.id) : undefined;
-    const base = state.drafts[from]?.base ?? (shown && planDetails(shown));
-    drafts[to] = { ...draft, base, key: draft.key ?? crypto.randomUUID(), details: { ...draft.details, date: to } };
-    return { drafts, picked: { date: to, on: today }, failed: { ...state.failed, [from]: false, [to]: false } };
+    const base = state.drafts[source]?.base ?? (shown && planDetails(shown));
+    drafts[target] = { ...draft, base, key: draft.key ?? crypto.randomUUID(), details: { ...draft.details, date: to } };
+    return { drafts, picked: { date: to, on: today }, failed: { ...state.failed, [source]: false, [target]: false } };
   });
-  return flushPlan(to);
+  return flushPlan(target);
 }
 
 function dropDraft(date: string, saved: PlanDraft, id: string) {
@@ -139,17 +150,45 @@ function remember(project: Project) {
   }));
 }
 
+/** A plan of a club squad: one session a day, and only what I changed is written. */
+async function saveSquadPlan(key: string, draft: PlanDraft, squad: string, projects: Project[]) {
+  const date = draft.details.date;
+  const empty = { ...DEFAULT_SESSION_PLAN_DETAILS, date };
+  let target = draft.id ? projects.find(project => project.id === draft.id) : findPlan(projects, date, squad);
+  if (!target) {
+    // Somebody may open the same day at this moment: the database answers with one session.
+    const id = await openSession(squad, date, draft.name,
+      { ...createDocument(draft.name), projectType: 'session', sessionPlanDetails: empty });
+    target = (id ? await getProject(id) : null) ?? undefined;
+    if (!target) throw new Error('Failed to open the session');
+  }
+  const changes = planChanges(draft.id && draft.base ? draft.base : empty, draft.details);
+  let saved = hasPlanChanges(changes) ? await patchSession(target.id, changes) : target;
+  if (saved && draft.renamed) {
+    saved = await updateProject(saved.id, { name: draft.name, document: { ...saved.document, name: draft.name } }, saved.version);
+  }
+  if (!saved) throw new Error('Failed to save the plan');
+  remember(saved);
+  // The session is open as the board: show what is saved there now.
+  if (saved.id === useBoardStore.getState().cloudProjectId) await useBoardStore.getState().refreshFromCloud();
+  dropDraft(key, draft, saved.id);
+}
+
 /** Upload one day's draft. A failure keeps the draft for the next try. */
-export function flushPlan(date: string): Promise<boolean> {
+export function flushPlan(key: string): Promise<boolean> {
   return enqueueCloudWrite(async () => {
-    const draft = useSharedPlanStore.getState().drafts[date];
+    const draft = useSharedPlanStore.getState().drafts[key];
     if (!draft) return true;
     try {
       const projects = await getProjects();
       const known = useBoardStore.getState();
       // getProjects answers [] on an error too; creating then could make a second plan.
       if (!projects.length && (known.cloudProjects.length || known.cloudProjectId)) throw new Error('Project list unavailable');
-      const target = draft.id ? projects.find(project => project.id === draft.id) : findPlan(projects, date);
+      if (draft.squad) {
+        await saveSquadPlan(key, draft, draft.squad, projects);
+        return true;
+      }
+      const target = draft.id ? projects.find(project => project.id === draft.id) : findPlan(projects, key);
       // Only what the coach changed goes onto what is saved now: another device's work stays.
       const changes = target && draft.id && draft.base ? planChanges(draft.base, draft.details) : null;
       const open = target && target.id === useBoardStore.getState().cloudProjectId;
@@ -162,7 +201,7 @@ export function flushPlan(date: string): Promise<boolean> {
         // The plan is open as the board: the editor saves it with everything else.
         useBoardStore.setState(state => ({ document: { ...state.document, ...(draft.renamed ? { name: draft.name } : {}), sessionPlanDetails: details, updatedAt: new Date().toISOString() } }));
         useBoardStore.getState().markDirty();
-        dropDraft(date, draft, target.id);
+        dropDraft(key, draft, target.id);
         return true;
       }
 
@@ -170,7 +209,7 @@ export function flushPlan(date: string): Promise<boolean> {
         const patched = hasPlanChanges(changes) ? await patchSession(target.id, changes) : target;
         if (!patched) throw new Error('Failed to save the plan');
         remember(patched);
-        dropDraft(date, draft, patched.id);
+        dropDraft(key, draft, patched.id);
         return true;
       }
 
@@ -189,11 +228,11 @@ export function flushPlan(date: string): Promise<boolean> {
         : await createProject({ name: draft.name, description: null, document });
       if (!saved) throw new Error('Failed to save the plan');
       remember(saved);
-      dropDraft(date, draft, saved.id);
+      dropDraft(key, draft, saved.id);
       return true;
     } catch (error) {
       logger.warn('[Shared plan] Save failed:', error);
-      markFailed(date, true);
+      markFailed(key, true);
       useUIStore.getState().showSaveFailureToast();
       return false;
     }

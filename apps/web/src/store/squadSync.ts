@@ -147,6 +147,11 @@ useUIStore.subscribe((state, previous) => {
   timer = setTimeout(() => void run(push), 800);
 });
 
+/** Somebody else changed the squad: merge it in. */
+export function reloadSquad() {
+  return run(load);
+}
+
 /** Opens another of the club's squads, after sending what is left of this one. */
 export function switchSquad(squadId: string) {
   clearTimeout(timer);

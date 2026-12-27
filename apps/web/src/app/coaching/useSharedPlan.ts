@@ -7,8 +7,10 @@ import { useBoardStore } from '../../store';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useUIStore } from '../../store/useUIStore';
 import {
-  changePlan, claimSharedPlan, findPlan, flushAllPlans, flushPlan, movePlan, openPlanDate, planDetails, useSharedPlanStore,
+  changePlan, claimSharedPlan, findPlan, flushAllPlans, flushPlan, inSquad, movePlan, openPlanDate, planDetails, planKey,
+  useSharedPlanStore,
 } from '../../store/sharedPlan';
+import { activeSquad, useClubStore } from '../../store/useClubStore';
 
 /** Local calendar day as the `yyyy-mm-dd` value a plan stores. */
 export function toDateValue(date: Date) {
@@ -42,8 +44,11 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
     return () => window.removeEventListener('online', flushAllPlans);
   }, [shared, userId, fetchCloudProjects]);
 
-  const draft = drafts[date];
-  const existing = draft?.id ? cloudProjects.find(p => p.id === draft.id) : findPlan(cloudProjects, date);
+  // In a club the plan is the session of the open squad, shared with its staff.
+  const squad = useClubStore(s => activeSquad(s)?.id ?? null);
+  const expired = useClubStore(s => Boolean(s.club && !s.club.active));
+  const draft = drafts[planKey(date, squad)];
+  const existing = draft?.id ? cloudProjects.find(p => p.id === draft.id) : findPlan(cloudProjects, date, squad);
 
   const fresh = useMemo(() => {
     return {
@@ -63,9 +68,14 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
 
   /** False, with the offer shown, when this would be one plan too many. */
   const allowed = () => {
-    if (draft || existing) return true;
-    const count = cloudProjects.filter(p => p.document.projectType === 'session').length
-      + Object.values(drafts).filter(other => !other.id).length;
+    if (squad && expired) {
+      useUIStore.getState().showToast(t('club.readOnly'), 6000, 'info');
+      return false;
+    }
+    // The club's sessions are not counted against my own plan's limit.
+    if (squad || draft || existing) return true;
+    const count = cloudProjects.filter(p => p.document.projectType === 'session' && !p.organization_id).length
+      + Object.values(drafts).filter(other => !other.id && !other.squad).length;
     // The same limit as for a plan made in the library.
     if (can('createProject', { projectCount: count }) !== 'hard-block') return true;
     onLimit();
@@ -75,14 +85,15 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
   const write = (patch: Partial<SessionPlanDetails>, rename?: string) => {
     if (!allowed()) return false;
     const id = draft?.id ?? existing?.id ?? null;
-    changePlan(date, { id, name: rename ?? name, renamed: rename !== undefined || draft?.renamed, details: { ...details, ...patch } });
+    changePlan(date, { id, squad, name: rename ?? name, renamed: rename !== undefined || draft?.renamed, details: { ...details, ...patch } });
     return true;
   };
 
   const planned = new Set([
-    ...cloudProjects.filter(p => p.document.projectType === 'session' && p.document.sessionPlanDetails?.exercises?.length)
-      .map(p => p.document.sessionPlanDetails!.date),
-    ...Object.entries(drafts).filter(([, other]) => other.details.exercises.length).map(([day]) => day),
+    ...cloudProjects.filter(p => p.document.projectType === 'session' && p.document.sessionPlanDetails?.exercises?.length
+      && inSquad(p, squad)).map(p => p.document.sessionPlanDetails!.date),
+    ...Object.values(drafts).filter(other => (other.squad ?? null) === squad && other.details.exercises.length)
+      .map(other => other.details.date),
   ]);
 
   /**
@@ -91,7 +102,7 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
    */
   const pickDate = (next: string, rename?: string) => {
     const today = toDateValue(now);
-    const taken = drafts[next] || findPlan(cloudProjects, next);
+    const taken = drafts[planKey(next, squad)] || findPlan(cloudProjects, next, squad);
     // A plan nobody has touched is not there yet: there is nothing to take along.
     if (next === date || taken || (!draft && !existing && rename === undefined)) {
       if (rename !== undefined) write({}, rename);
@@ -100,7 +111,7 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
       // An older name that ended with the old date loses it for good.
       const stored = draft?.name ?? existing?.name ?? fresh.name;
       void movePlan(date, next, {
-        id: draft?.id ?? existing?.id ?? null, name: rename ?? name,
+        id: draft?.id ?? existing?.id ?? null, squad, name: rename ?? name,
         renamed: rename !== undefined || draft?.renamed || stored !== name, key: draft?.key, details,
       }, today);
     }
@@ -108,7 +119,7 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
 
   /** This plan is there and `next` already has another: the coach chooses which to keep. */
   const present = Boolean(draft || existing);
-  const occupied = (next: string) => Boolean(drafts[next] || findPlan(cloudProjects, next));
+  const occupied = (next: string) => Boolean(drafts[planKey(next, squad)] || findPlan(cloudProjects, next, squad));
   const clashes = (next: string) => next !== date && present && occupied(next);
   const moves = (next: string) => next !== date && present && !occupied(next);
 
@@ -117,7 +128,7 @@ export function useSharedPlan(boardType: string | undefined, onLimit: () => void
     change: (patch: Partial<SessionPlanDetails>) => write(patch),
     rename: (next: string) => write({}, next),
     unsaved: Boolean(draft),
-    failed: Boolean(draft && failed?.[date]),
-    retry: () => void flushPlan(date),
+    failed: Boolean(draft && failed?.[planKey(date, squad)]),
+    retry: () => void flushPlan(planKey(date, squad)),
   };
 }

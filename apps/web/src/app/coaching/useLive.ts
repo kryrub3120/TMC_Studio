@@ -1,0 +1,71 @@
+/**
+ * The open squad and club, live: the database announces what changed and this
+ * reads it again. In the open project one person draws; the others watch.
+ */
+import { useEffect } from 'react';
+import { isSupabaseEnabled, supabase } from '../../lib/supabase';
+import { takeEditing } from '../../lib/club';
+import { deviceId } from '../../lib/sharedProject';
+import { useBoardStore } from '../../store';
+import { useAuthStore } from '../../store/useAuthStore';
+import { activeSquad, useClubStore } from '../../store/useClubStore';
+import { useLiveStore } from '../../store/useLiveStore';
+import { reloadSquad } from '../../store/squadSync';
+
+/** The lease on drawing lasts a minute. */
+const RENEW_MS = 20_000;
+
+export function useLive() {
+  const userId = useAuthStore((s) => (s.isAuthenticated ? s.user?.id : undefined));
+  const orgId = useClubStore((s) => s.club?.id);
+  const squadId = useClubStore((s) => activeSquad(s)?.id);
+  const projectId = useBoardStore((s) => s.cloudProjectId);
+  // Plans are written field by field, by everybody at once: no one holds them.
+  const drawn = useBoardStore((s) => s.cloudProjects.some((p) =>
+    p.id === s.cloudProjectId && Boolean(p.organization_id) && p.document.projectType !== 'session'));
+
+  useEffect(() => {
+    if (!userId || !orgId || !isSupabaseEnabled() || !supabase) return;
+    const client = supabase;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const project = ({ payload }: { payload: { id: string } }) => {
+      if (payload.id === useBoardStore.getState().cloudProjectId) void useBoardStore.getState().refreshFromCloud();
+      clearTimeout(timer);
+      timer = setTimeout(() => void useBoardStore.getState().fetchCloudProjects(), 500);
+    };
+    const editing = ({ payload }: { payload: { id: string; user: string; device: string; until: string } }) => {
+      if (payload.id !== useBoardStore.getState().cloudProjectId) return;
+      if (payload.user === userId && payload.device === deviceId()) useLiveStore.getState().draw();
+      else if (Date.parse(payload.until) > Date.now()) useLiveStore.getState().watch(payload.id, payload.user);
+    };
+    const squad = ({ payload }: { payload: { by: string | null } }) => {
+      if (payload.by !== userId) void reloadSquad();
+    };
+    const channels = [`org:${orgId}`, ...(squadId ? [`squad:${squadId}`] : [])].map((topic) =>
+      client.channel(topic, { config: { private: true } })
+        .on('broadcast', { event: 'project' }, project)
+        .on('broadcast', { event: 'editing' }, editing)
+        .on('broadcast', { event: 'squad' }, squad)
+        .subscribe());
+    return () => {
+      clearTimeout(timer);
+      channels.forEach((channel) => void client.removeChannel(channel));
+    };
+  }, [userId, orgId, squadId]);
+
+  // The first one to open a club board or drill draws it.
+  useEffect(() => {
+    useLiveStore.getState().draw();
+    if (!userId || !projectId || !drawn) return;
+    const take = async () => {
+      if (document.hidden || useLiveStore.getState().watching) return;
+      const who = await takeEditing(projectId, deviceId());
+      if (who && who !== userId && useBoardStore.getState().cloudProjectId === projectId) {
+        useLiveStore.getState().watch(projectId, who);
+      }
+    };
+    void take();
+    const timer = setInterval(() => void take(), RENEW_MS);
+    return () => clearInterval(timer);
+  }, [userId, projectId, drawn]);
+}
