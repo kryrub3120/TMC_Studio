@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Duży telefon w poziomie ma ten sam górny pasek co w pionie, a wąskie okno na komputerze lewe menu z „Dodaj na tablicę”. Wcześniej przyciski na górze nachodziły na siebie i znikała nazwa projektu.
+- Zamknięcie okna w trakcie zapisu filmu mówi „Przerwano zapis filmu” i pozwala zacząć jeszcze raz.
+- Gość przy wyjściu widzi, że tablica zostaje w tej przeglądarce.
+- Zmiana ustawień u gościa nie zgłasza już błędu „Not authenticated”.
+- Komunikat na dole staje nad opcjami efektu, a nie na nich.
 - „Zapisz” w oknie zapisu czeka, aż obraz będzie gotowy. Wcześniej kliknięcie tuż po otwarciu okna nie robiło nic.
 - Test produkcji (smoke) rusza po każdym wdrożeniu i czeka na opublikowanie nowej wersji (`/version.json`).
 

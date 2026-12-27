@@ -14,6 +14,9 @@ Niezmienniki kodu (błąd = P0): `CLAUDE.md`.
 - Emulacja to nie iPad: Pencil, dłoń i wielodotyk wymagają sprzętu → napisz w PR, czego nie sprawdzono
   (`IPAD_QA.md`).
 
+- Między 768 a 1023 px (duży telefon w poziomie, wąskie okno) górny pasek nachodził na siebie, bo testy miały 390 i 1366
+  (27.12) → układ sprawdzaj też na 768×700 myszą i 844×390 dotykiem.
+
 ## Funkcje i płatności
 
 - Nowe panele pozwalały pobrać PDF bez Pro i poza limitem (przegląd PR #336) → każda nowa droga do eksportu

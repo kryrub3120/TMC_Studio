@@ -298,7 +298,8 @@ export function BoardPage(props: BoardPageProps) {
   // Also with a list under the pitch: the left menu must not go when "Sessions" opens its list.
   const tablet = QUICK_ANIMATION_ENABLED && !props.embedded && !phoneBar && state.breakpoint !== 'sm' && window.innerHeight > 500 &&
     !tutorialVisible && !state.showTutorial && hasCoarsePointer();
-  const leftRail = rail || tablet;
+  // A narrow window of a mouse has no room for the tool menus at the top either: it gets the menu too.
+  const leftRail = rail || tablet || sharedBar;
   /** Focus of a mouse hides the bars; a tablet keeps them. */
   const bare = focusMode && !tablet;
   // Over a phone board the effects take the place of the mark.
@@ -455,8 +456,8 @@ export function BoardPage(props: BoardPageProps) {
     <div className="board-page h-screen flex flex-col bg-bg overflow-hidden">
       {/* Top Bar */}
       <BoardTopBarSection
-        // Upright only: a phone lying down keeps the wider bar.
-        phone={phoneBar && state.breakpoint === 'sm' ? {
+        // A phone, standing or lying: the wider bar has no room for its buttons.
+        phone={phoneBar && !rail ? {
           onOpenSquad: () => { onCloseProjectsDrawer(); setBottomStrip('squad'); },
           onOpenFormations: () => { onCloseProjectsDrawer(); setBottomStrip('forms'); },
           onOpenPlan: () => onOpenProjectsDrawer('session'),

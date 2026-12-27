@@ -51,7 +51,8 @@ export function LeavePrompt() {
   const name = site && (language === 'pl' ? site.name.replace(/pedia$/, 'pedii') : site.name);
   const note = saving
     ? t(gaveUp ? 'leavePrompt.notSaved' : 'leavePrompt.saving')
-    : inCloud && projectId ? t('leavePrompt.saved') : null;
+    : !inCloud ? t('leavePrompt.guest')
+    : projectId ? t('leavePrompt.saved') : null;
 
   const leave = () => {
     setOpen(false);
