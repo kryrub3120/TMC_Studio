@@ -71,8 +71,9 @@ describe('e-mail templates module', () => {
       consent_statement: 'Żądam…',
       account_url: 'https://rondopedia.com/pl/account',
       terms_url: 'https://tacticsmadeclear.store/pl/prawne/regulamin/',
+      privacy_url: 'https://tacticsmadeclear.store/pl/prawne/prywatnosc/',
     };
-    for (const template of ['welcome', 'trial-ending', 'payment-failed', 'confirm-subscription', 'account-deleted', 'cancellation-scheduled', 'purchase-confirmation'] as const) {
+    for (const template of ['welcome', 'trial-ending', 'payment-failed', 'confirm-subscription', 'account-deleted', 'cancellation-scheduled', 'purchase-confirmation', 'account-welcome'] as const) {
       for (const language of ['pl', 'en', 'es'] as const) {
         const email = renderEmail(template, language, 'rondo', vars);
         expect(email.subject).not.toMatch(/\{\{/);

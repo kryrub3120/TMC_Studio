@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
+import { welcomeNewAccount } from '@tmc/ui/welcome-account';
 import { pathForRoute } from './routes';
 import type { SiteLanguage } from './types';
 
@@ -31,6 +32,8 @@ export function SiteAuthProvider({ client, children }: { client: SupabaseClient 
       return;
     }
     const { data: { subscription } } = client.auth.onAuthStateChange((_event, currentSession) => {
+      // Records the accepted terms and welcomes a new account; the function lives with TMC Studio.
+      void welcomeNewAccount(currentSession, document.documentElement.lang, 'https://tmcstudio.app');
       setSession(currentSession);
       setReady(true);
     });

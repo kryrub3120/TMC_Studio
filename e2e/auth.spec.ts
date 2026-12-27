@@ -117,14 +117,15 @@ test('the sign-in window keeps the e-mail and asks a new coach for two things on
   await dialog.getByRole('button', { name: 'I already have an account' }).click();
   await dialog.getByRole('button', { name: 'Forgot password?' }).click();
   await expect(dialog.getByLabel('Email')).toHaveValue('coach@example.com');
-  await expect(dialog.getByRole('link', { name: 'Terms' })).toHaveCount(0);
+  // The sign-in link on this screen creates an account too, so the terms are here as well.
+  await expect(dialog.getByRole('link', { name: 'Terms' })).toHaveCount(1);
 });
 
 test('legal links are under the form and Apple stays hidden', async ({ page }) => {
   await guest(page);
   const dialog = await openSignIn(page);
-  await expect(dialog.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
-  await expect(dialog.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
+  await expect(dialog.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms/');
+  await expect(dialog.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy/');
   await expect(dialog.getByRole('button', { name: /Apple/ })).toHaveCount(0);
 });
 
