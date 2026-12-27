@@ -8,6 +8,7 @@ Ten katalog zawiera aktywne dokumenty potrzebne do prowadzenia prac nad produkte
 
 Czytaj w tej kolejnosci:
 
+0. `docs/HANDOFF.md` - biezacy stan, decyzje i otwarte sprawy (jedyne aktualne zrodlo stanu).
 1. `docs/CURRENT_SPRINT_PLAN.md` - krotki wskaznik aktualnego sprintu i ostatnie decyzje.
 2. `tasks/NEXT_TASK.md` - najblizsze zadanie wykonawcze.
 3. `docs/FEATURE_SPEC.md` - aktualne zachowanie funkcji, w tym presety boiska.

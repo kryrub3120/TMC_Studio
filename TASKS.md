@@ -21,8 +21,9 @@ _Statusy na 2026-12-25 21:00 (UTC+0). DeepSeek Flash = domyślny wykonawca._
 | 0.23.0 | Wersja, „Co nowego”, Pomoc, strona główna | K | ✅ |
 | T-023 | Testy 0.23.0 na komputerze (29 uwag) | KR | ✅ |
 | #367–#371 | Poprawki po testach 0.23.0 (CHANGELOG „Unreleased”) | K | ✅ main |
-| 0.24.0 | Wersja, „Co nowego”, lista zmian i opisy | K | 🔄 |
-| T-024 | Testy 0.24.0 na produkcji (Mac i telefon) | KR | ○ po wydaniu |
+| 0.24.0 | Wersja, „Co nowego”, lista zmian i opisy | K | ✅ |
+| 0.25.0 | Wersja, „Co nowego”, dokumentacja i przekazanie | K | 🔄 PR otwarty |
+| T-025 | Testy 0.25.0 na produkcji (lista w `docs/HANDOFF.md` §4) | KR | ⏳ |
 | #352–#361 | Nowy panel TMC Admin; przegląd przez KR | K / KR | ✅ main, przegląd 🔄 |
 | NEWS | Wysyłka newslettera: strumień Broadcast w Postmarku + zmienna w Netlify | KR | ⏳ |
 | #372 | Publiczna strona animacji; nie scalać przed tekstami prawnika | KR | ⏳ |
@@ -81,7 +82,7 @@ Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 pr
 | --- | --- | --- | --- |
 | RMS | Usunąć mocki R-901…904 / A-901…904 po pierwszych 10 prawdziwych ćwiczeniach (`content/samples/README.md`) | K | ⏳ czeka na treść |
 | C8-4 | Wydanie stron: wersje, CHANGELOG z DS-8, `docs/INDEX.md`, tag (tag wypycha agent na Macu) | K | 🔄 changelog i indeks uzupełnione po DS-14 (#211), wersje i tagi po akceptacji zakresu wydania |
-| PLAUS | Google Analytics zamiast Plausible i Umami: założyć usługę GA4 i wpisać `VITE_GA_ID` w 5 witrynach Netlify | KR | ⏳ kod w PR |
+| PLAUS | Google Analytics zamiast Plausible i Umami (#420); dane widać w GA | KR / K | ✅ |
 | LEGAL@ | Alias `legal@tacticsmadeclear.store` nie istnieje (strony go podają) + przekierowanie `support@` na Gmail | KR „tak”, K w DirectAdmin | ⏳ |
 
 ## Defensopedia (trzecia biblioteka, decyzja KR 21.12)

@@ -1,5 +1,7 @@
 # Current Task: LAUNCH-1 - Monitoring, Stripe LIVE readiness i beta
 
+> **Archiwum z sierpnia 2026.** Bieżący stan i następne kroki: [`docs/HANDOFF.md`](../docs/HANDOFF.md).
+
 **Status:** ACTIVE
 **Updated:** 2026-08-09
 **Source of truth:** `docs/WEB_LAUNCH_CHECKLIST.md`,
