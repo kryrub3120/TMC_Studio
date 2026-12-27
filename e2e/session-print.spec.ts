@@ -17,6 +17,8 @@ test('layouts, logo and what is typed after the exercise was added', async ({ pa
   await page.getByTestId('rail-exercise').click();
   await page.getByTestId('library-describe').click();
   await page.getByTestId('rail-add-plan').click();
+  // The session opens asking for its name and day; back to the plan.
+  await page.getByTestId('coaching-popover').getByRole('button', { name: 'Zamknij' }).click();
   await expect(page.getByTestId('plan-item').first()).toBeVisible();
   // Written only now, after the exercise is in the plan.
   await page.getByTestId('rail-exercise').click();
@@ -28,6 +30,8 @@ test('layouts, logo and what is typed after the exercise was added', async ({ pa
   await panel.getByRole('button', { name: 'Zamknij' }).click();
   // Added a second time, which also brings the plan back: both entries must say it.
   await page.getByTestId('rail-add-plan').click();
+  // The session opens asking for its name and day; back to the plan.
+  await page.getByTestId('coaching-popover').getByRole('button', { name: 'Zamknij' }).click();
   await expect(page.getByTestId('plan-item')).toHaveCount(2);
 
   await page.getByTestId('rail-pdf').click();

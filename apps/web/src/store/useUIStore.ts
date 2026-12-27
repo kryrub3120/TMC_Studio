@@ -193,6 +193,10 @@ interface UIState {
 
   // The one strip that takes the bottom bar's place (not persisted)
   bottomStrip: BottomStrip | null;
+  /** The open training session, beside the pitch: its plan id and the chosen entry. Kept for a reload of the tab. */
+  session: OpenSession | null;
+  setSession: (patch: Partial<OpenSession>) => void;
+  closeSession: () => void;
   /** The whole plan is shown in place of the pitch. Not persisted. */
   planFull: boolean;
   setPlanFull: (full: boolean) => void;
@@ -411,6 +415,32 @@ if (typeof window !== 'undefined') {
   });
 }
 
+export interface OpenSession {
+  /** The session project; null until the plan of the day has one. */
+  id: string | null;
+  /** The chosen entry of the plan. */
+  item: string | null;
+  /** Opened from a list: the first exercise goes on the pitch. */
+  show?: boolean;
+  /** A phone has the drawing of the chosen exercise on the pitch. */
+  editing?: boolean;
+}
+
+const keptSession = (): OpenSession | null => {
+  try {
+    return JSON.parse(sessionStorage.getItem('tmc-session') ?? 'null');
+  } catch {
+    return null;
+  }
+};
+const keepSession = (session: OpenSession | null) => {
+  if (typeof sessionStorage !== 'undefined') {
+    if (session) sessionStorage.setItem('tmc-session', JSON.stringify(session));
+    else sessionStorage.removeItem('tmc-session');
+  }
+  return session;
+};
+
 /** Create the UI store with persistence for theme */
 /** A reload returns to the whole plan if that was on the screen. */
 const keptPlanFull = () => typeof sessionStorage !== 'undefined' && sessionStorage.getItem('tmc-plan-full') === '1';
@@ -476,6 +506,7 @@ export const useUIStore = create<UIState>()(
       shortcutOverrides: {},
       bottomStrip: null,
       planFull: keptPlanFull(),
+      session: keptSession(),
       setPlanFull: (planFull) => set({ planFull: keepPlanFull(planFull) }),
       planAsk: null,
       planSource: null,
@@ -771,7 +802,13 @@ export const useUIStore = create<UIState>()(
       
       // Squad Bench visibility actions
       // The whole plan belongs to the plan bar and leaves with it.
-      setBottomStrip: (bottomStrip) => set(bottomStrip === 'session' ? { bottomStrip } : { bottomStrip, planFull: keepPlanFull(false) }),
+      // The session stands beside the pitch, not in the bottom bar: the other strips leave it open.
+      // The bar of one exercise is the other coaching view and takes its place.
+      setBottomStrip: (bottomStrip) => set(bottomStrip === 'session'
+        ? { bottomStrip: null, session: keepSession(get().session ?? { id: null, item: null }) }
+        : { bottomStrip, planFull: keepPlanFull(false), ...(bottomStrip === 'exercise' ? { session: keepSession(null) } : {}) }),
+      setSession: (patch) => set({ session: keepSession({ id: null, item: null, ...get().session, ...patch }) }),
+      closeSession: () => set({ session: keepSession(null), planFull: keepPlanFull(false) }),
       setSquadStripTeam: (squadStripTeam) => set({ squadStripTeam }),
       setCoachingProfile: (profile) => {
         set({ coachingProfile: profile });

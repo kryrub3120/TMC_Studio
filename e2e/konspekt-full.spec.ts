@@ -19,7 +19,7 @@ test('the whole plan edits exercises from the keyboard without touching the boar
   await items.first().focus();
   await page.keyboard.press('Equal');
   await expect(items.first()).toHaveAttribute('data-minutes', '20');
-  await page.keyboard.press('Alt+ArrowRight');
+  await page.keyboard.press('Alt+ArrowDown');
   await expect(items.nth(1)).toHaveAttribute('data-minutes', '20');
 
   await page.keyboard.press('Shift+F');
@@ -79,13 +79,13 @@ for (const [device, size] of [['phone', { width: 390, height: 844 }], ['tablet',
       await openBoard(page, 'default');
       await page.keyboard.press('Shift+T');
       const sheet = page.getByTestId('plan-sheet');
-      if (device === 'tablet') await page.getByTestId('plan-full').click();
-      await expect(sheet).toBeVisible();
-      await page.getByTestId('plan-add').click();
+      const panel = page.getByTestId('rail-form-session');
+      await expect(panel).toBeVisible();
+      await page.getByTestId('plan-add').first().click();
       await page.getByTestId('plan-source').first().click();
       await page.screenshot({ path: testInfo.outputPath(`${device}-add.png`) });
-      await page.getByTestId('coaching-panel').getByRole('button', { name: device === 'phone' ? 'Sesja' : 'Zamknij' }).click();
-      await expect(sheet.getByTestId('plan-row')).toHaveCount(1);
+      await page.getByTestId('coaching-panel').getByRole('button', { name: 'Zamknij' }).click();
+      await expect(panel.getByTestId('plan-row')).toHaveCount(1);
       await page.screenshot({ path: testInfo.outputPath(`${device}-plan.png`) });
       await page.getByTestId('plan-head').click();
       await expect(page.getByTestId('plan-name')).toBeVisible();
@@ -93,8 +93,14 @@ for (const [device, size] of [['phone', { width: 390, height: 844 }], ['tablet',
       await page.getByTestId('coaching-popover').getByRole('button', { name: 'Zamknij' }).click();
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(wide).toBeLessThanOrEqual(0);
-      await page.getByTestId('plan-back').click();
-      await expect(sheet).toBeHidden();
+      if (device === 'tablet') {
+        await page.getByTestId('plan-full').click();
+        await expect(sheet.getByTestId('plan-row')).toHaveCount(1);
+        await page.getByTestId('plan-back').click();
+        await expect(sheet).toBeHidden();
+      }
+      await page.getByTestId('session-close').click();
+      await expect(panel).toBeHidden();
     });
   });
 }
@@ -108,6 +114,6 @@ test.describe('phone menu', () => {
     await page.getByTestId('phone-menu-add-to-plan').click();
     await expect(page.getByTestId('plan-name')).toBeVisible();
     await page.getByTestId('coaching-popover').getByRole('button', { name: 'Zamknij' }).click();
-    await expect(page.getByTestId('plan-sheet').getByTestId('plan-row')).toHaveCount(1);
+    await expect(page.getByTestId('rail-form-session').getByTestId('plan-row')).toHaveCount(1);
   });
 });

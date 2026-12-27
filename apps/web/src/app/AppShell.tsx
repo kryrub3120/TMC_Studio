@@ -8,7 +8,8 @@ import { useClubStore } from '../store/useClubStore';
 import { useLibraryBanks } from './coaching/useLibraryBanks';
 import { useLive } from './coaching/useLive';
 import { activeSquad } from '../store/useClubStore';
-import { findPlan } from '../store/sharedPlan';
+import { findPlan, flushPlan, useSharedPlanStore } from '../store/sharedPlan';
+import { withCurrentStepElements } from '../store/slices/documentSlice';
 import { ClashDialog } from './coaching/ClashDialog';
 import { isPrivate } from '../lib/banks';
 import { selectPitchBoard } from './board/selectPitchBoard';
@@ -138,6 +139,7 @@ export function AppShell() {
   // The library shares the bottom of the editor with the other strips, so only one is ever open.
   const projectsDrawerOpen = useUIStore((s) => s.bottomStrip === 'library');
   const bottomStrip = useUIStore((s) => s.bottomStrip);
+  const sessionOpen = useUIStore((s) => s.session !== null);
   const setProjectsDrawerOpen = useCallback((open: boolean) => {
     const ui = useUIStore.getState();
     if (open) ui.setBottomStrip('library');
@@ -426,7 +428,11 @@ export function AppShell() {
     if (ui.focusMode) ui.toggleFocusMode();
     setBoardEditorOverride(true);
     sessionStorage.setItem('tmc-on-pitch', '1');
+    // An open session stays: an exercise looked at from a list does not replace it with its bar.
+    if (type === 'exercise' && ui.session) return;
     ui.setBottomStrip(type);
+    // Another session than the open one starts at its first exercise.
+    if (type === 'session' && useUIStore.getState().session?.id !== id) ui.setSession({ id, item: null, show: true });
   }, []);
   // After a reload the bar returns with the pitch.
   const barPending = useRef(boardEditorOverride);
@@ -468,6 +474,35 @@ export function AppShell() {
       stripLoading.current = null;
     }
   }, [selectProject]);
+  /** Puts an exercise of the open session on the pitch, keeping what leaves it. */
+  const openBoard = useCallback(async (id: string) => {
+    await stripLoading.current;
+    const board = useBoardStore.getState();
+    if (board.cloudProjectId === id) return true;
+    // The session's own changes first: they may still be on their way into the board that leaves.
+    await Promise.all(Object.keys(useSharedPlanStore.getState().drafts).map(flushPlan));
+    if (useBoardStore.getState().isDirty) {
+      board.clearAutoSaveTimer();
+      // Loading would replace the only copy of the unsaved changes.
+      if (!await useBoardStore.getState().saveToCloud()) {
+        showToast(t('projectToast.saveCloudFailed'));
+        return false;
+      }
+    }
+    // The list keeps the board as it left the pitch, for its picture and for the plan in it.
+    const { cloudProjectId: left, document: leaving, elements, currentStepIndex } = useBoardStore.getState();
+    const newest = { ...leaving, steps: withCurrentStepElements(leaving.steps, currentStepIndex, elements) };
+    useBoardStore.setState((state) => ({
+      cloudProjects: state.cloudProjects.map((item) => item.id === left ? { ...item, name: newest.name, document: newest } : item),
+    }));
+    setBoardEditorOverride(true);
+    sessionStorage.setItem('tmc-on-pitch', '1');
+    if (!await useBoardStore.getState().loadFromCloud(id)) {
+      showError(t('projectToast.loadFailed'));
+      return false;
+    }
+    return true;
+  }, [showToast, showError, t]);
   /** The bar of an exercise or a plan under the pitch; a narrow screen has a form instead. */
   const finishOpen = useCallback((id: string) => {
     previewed.current = null;
@@ -924,13 +959,13 @@ export function AppShell() {
         coaching={{
           project: activeProject, projects: projectItems, update: projectsController.updateCurrentProjectMetadata,
           rename: projectsController.renameProject, saveStatus: projectSaveStatus,
-          createPlan: () => void handleStripCreate('session'), folders: folderItems,
+          createPlan: () => void handleStripCreate('session'), folders: folderItems, openBoard,
         }}
         onCreateProject={async (type) => {
           await handleStripCreate(type);
           // Leaving a plan for a new board, the plan's own effect may have reopened its sheet meanwhile.
           const ui = useUIStore.getState();
-          if (!type && ui.bottomStrip === 'session') ui.setBottomStrip(null);
+          if (!type && ui.session) ui.closeSession();
         }}
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
@@ -1032,7 +1067,7 @@ export function AppShell() {
         appVersion={appPkg.version}
         onNavigateFooter={(path: string) => navigate(path)}
       />
-        {document.projectType === 'exercise' && boardEditorOverride && bottomStrip !== 'exercise' && (
+        {document.projectType === 'exercise' && boardEditorOverride && bottomStrip !== 'exercise' && !sessionOpen && (
           <button
             type="button"
             onClick={() => setBoardEditorOverride(false)}

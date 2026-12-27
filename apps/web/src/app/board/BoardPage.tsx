@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 /**
  * BoardPage - Main board page component
  * Pure composition - orchestrates all board-related sections
@@ -8,6 +9,7 @@ import type { ViewportTransform } from './BoardCanvasSection';
 import { RailPitch } from './RailPitch';
 import { useAuthStore } from '../../store/useAuthStore';
 import { RailCoaching } from '../coaching/RailCoaching';
+import { SessionPanel } from '../coaching/SessionPanel';
 import { BoardRail, type BoardPanel } from './BoardRail';
 import { useUIStore, type ActiveTool } from '../../store/useUIStore';
 import { SquadStrip } from './SquadStrip';
@@ -343,11 +345,19 @@ export function BoardPage(props: BoardPageProps) {
   const section = props.librarySection ?? 'all';
   const libraryMark: BoardPanel = section === 'all' ? 'library' : section === 'graphic' ? 'graphics' : section;
   // Exercise and Konspekt are a thin bar under the pitch, not a side panel.
-  const coachingKind = bottomStrip === 'exercise' || bottomStrip === 'session' ? bottomStrip : null;
+  // The session stands beside the pitch, so it has its own state and the strips leave it open.
+  const sessionOpen = useUIStore((s) => s.session !== null);
+  const closeSession = useUIStore((s) => s.closeSession);
+  const coachingKind = bottomStrip === 'exercise' ? 'exercise' as const : sessionOpen ? 'session' as const : null;
   // Without the left menu (a phone, an upright tablet) only the plan has a bar.
-  const planOnly = !rail && !props.embedded && !tutorialVisible && !state.showTutorial && (window.innerHeight > 500 || phoneBar) && bottomStrip === 'session';
+  const planOnly = !rail && !props.embedded && !tutorialVisible && !state.showTutorial && (window.innerHeight > 500 || phoneBar) && sessionOpen;
   const coachingBar = !focusMode && props.coaching ? (rail ? coachingKind : planOnly ? 'session' as const : null) : null;
-  const coachLayout = rail ? 'wide' as const : state.breakpoint === 'sm' ? 'phone' as const : 'portrait' as const;
+  // A phone lying down is a phone too: a panel under the pitch would leave no pitch.
+  const coachLayout = rail ? 'wide' as const : state.breakpoint === 'sm' || window.innerHeight <= 500 ? 'phone' as const : 'portrait' as const;
+  const exerciseBar = coachingBar === 'exercise';
+  const planShown = coachingBar === 'session';
+  // The settings of a chosen element take the place of the plan; "← Session" leads back.
+  const inPlace = planShown && coachLayout !== 'phone' && state.selectedIds.length > 0 && state.inspectorOpen;
   const [portraitHost, setPortraitHost] = useState<HTMLDivElement | null>(null);
   const [coachPanelHost, setCoachPanelHost] = useState<HTMLDivElement | null>(null);
   const [coachPanel, setCoachPanel] = useState(false);
@@ -358,15 +368,15 @@ export function BoardPage(props: BoardPageProps) {
   if (!focusMode) startedInFocus.current = false;
   useLayer(focusMode && !startedInFocus.current, () => useUIStore.getState().toggleFocusMode(), { escape: true });
   useLayer(rail && !focusMode && panel !== null, () => setPanel(null), { escape: true });
-  useLayer(!props.embedded && (squadStrip !== null || bottomStrip === 'view' || bottomStrip === 'shortcuts' || coachingBar !== null),
+  useLayer(!props.embedded && (squadStrip !== null || bottomStrip === 'view' || bottomStrip === 'shortcuts' || exerciseBar),
     () => setBottomStrip(null));
   // "Add to the plan" goes on to name and date the plan.
   const [askPlanName, setAskPlanName] = useState(false);
   useEffect(() => {
-    if (coachingKind !== 'session') setAskPlanName(false);
-  }, [coachingKind]);
+    if (!sessionOpen) setAskPlanName(false);
+  }, [sessionOpen]);
   // "Add to Board" belongs to the board: a list of saved work or the plan of a training puts it away.
-  const awayFromBoard = !!props.library || coachingKind === 'session';
+  const awayFromBoard = !!props.library;
   useEffect(() => {
     if (awayFromBoard) setPanel((open) => (open === 'add' ? null : open));
   }, [awayFromBoard]);
@@ -381,7 +391,9 @@ export function BoardPage(props: BoardPageProps) {
       if (props.library && section === list) {
         onCloseProjectsDrawer();
         // The list stood where the bar of the open drill or plan was.
-        if (useBoardStore.getState().document.projectType === list) setBottomStrip(list as 'exercise' | 'session');
+        if (useBoardStore.getState().document.projectType === list && !(list === 'exercise' && sessionOpen)) {
+          setBottomStrip(list as 'exercise' | 'session');
+        }
       }
       else onOpenProjectsDrawer(list);
       return;
@@ -390,7 +402,8 @@ export function BoardPage(props: BoardPageProps) {
     if (next === 'squad' || next === 'formations' || next === 'exercise' || next === 'session') {
       const strip = next === 'formations' ? 'forms' : next;
       onCloseProjectsDrawer();
-      setBottomStrip(bottomStrip === strip ? null : strip);
+      if (strip === 'session' && sessionOpen) closeSession();
+      else setBottomStrip(bottomStrip === strip ? null : strip);
       return;
     }
     setExpanded(false);
@@ -415,12 +428,14 @@ export function BoardPage(props: BoardPageProps) {
   const inspector = (
     <RightInspector
       isOpen={!props.settingsOpen && !compactInspector && state.inspectorOpen}
+      // In the place of the plan its frame sets the width, so the pitch does not move.
       width={state.inspectorWidth}
-      onWidthChange={state.setInspectorWidth}
+      onWidthChange={inPlace ? undefined : state.setInspectorWidth}
       // Escape is one step: the strip under the pitch goes first.
       keepOnEscape={() => {
         const strip = useUIStore.getState().bottomStrip;
-        return strip !== null && strip !== 'library';
+        // Beside a session Escape only puts the element down; the plan comes back.
+        return planShown || (strip !== null && strip !== 'library');
       }}
       onToggle={() => {
         if (compactInspector) {
@@ -571,7 +586,7 @@ export function BoardPage(props: BoardPageProps) {
         }}
       >
         {leftRail && !focusMode && <>
-          <BoardRail showAdd={!awayFromBoard} active={props.library ? libraryMark : panel} strip={squadStrip === 'forms' ? 'formations' : coachingKind ?? squadStrip} onSelect={selectPanel} />
+          <BoardRail showAdd={!awayFromBoard} active={props.library ? libraryMark : panel} strip={squadStrip === 'forms' ? 'formations' : squadStrip ?? coachingKind} onSelect={selectPanel} />
           {panel && (
             <aside data-testid="board-panel" aria-label={t(`boardRail.${panel}`)}
               className={`order-last flex min-h-0 shrink-0 flex-col border-l border-border bg-surface text-text ${expanded ? 'w-[min(42vw,540px)]' : 'w-[300px]'}`}>
@@ -622,7 +637,7 @@ export function BoardPage(props: BoardPageProps) {
             isPlaying={state.isPlaying}
             activeTool={state.activeTool}
             isPrintMode={state.isPrintMode}
-            barTarget={sharedBar && !bare && !coachingBar ? barTarget : null}
+            barTarget={sharedBar && !bare && !exerciseBar ? barTarget : null}
             barTools={<>
               <RotatePitchButton />
               <ViewButton />
@@ -698,7 +713,7 @@ export function BoardPage(props: BoardPageProps) {
           )}
 
           {QUICK_ANIMATION_ENABLED && <ShowHost hiddenIds={state.hiddenByGroup} onComparePlans={() => onOpenPricingModal()} onSavePdf={state.exportController.exportPDF}
-            area={(phoneBar && !focusMode && hasCoarsePointer() || tablet) && !coachingBar ? pitchArea : null} />}
+            area={(phoneBar && !focusMode && hasCoarsePointer() || tablet) && !exerciseBar ? pitchArea : null} />}
 
           {/* Tutorial Overlay (Sprint F + H1) — role-aware, controlled by state.showTutorial */}
           {state.showTutorial && (
@@ -719,7 +734,7 @@ export function BoardPage(props: BoardPageProps) {
               {t('phoneBar.fit')}
             </button>
           )}
-          {!focusMode && !phoneBar && ((!zoomInBar && !sharedBar) || coachingBar) && (
+          {!focusMode && !phoneBar && ((!zoomInBar && !sharedBar) || exerciseBar) && (
             <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end rounded-lg max-md:right-[68px] border border-border bg-surface/95 py-1 pl-1 shadow-md backdrop-blur-md sm:flex-row sm:items-center">
               <ViewButton />
               <ZoomWidget {...zoomProps} inline />
@@ -787,7 +802,22 @@ export function BoardPage(props: BoardPageProps) {
         {/* The panel of the plan or exercise bar */}
         <div ref={setCoachPanelHost} className="contents" />
         {/* Right Inspector */}
-        {!focusMode && !props.library && !coachPanel && (!rail || state.selectedIds.length > 0) && inspector}
+        {!focusMode && !props.library && !coachPanel && !inPlace && (!rail || state.selectedIds.length > 0) && inspector}
+        {inPlace && !props.settingsOpen && (() => {
+          const back = <div className="flex min-h-14 shrink-0 items-center justify-end border-b border-border px-2">
+            <CloseButton data-testid="session-back" back={t('boardRail.session')} onClick={() => useBoardStore.getState().clearSelection()} />
+          </div>;
+          if (coachLayout === 'wide') {
+            return <div data-session-inspector className="my-2 mr-2 flex min-h-0 w-[360px] shrink-0 flex-col overflow-hidden rounded-3xl border border-border bg-surface [@media(pointer:fine)]:w-[400px]">
+              {back}<div className="flex min-h-0 flex-1 [&_[data-tour=inspector]]:w-full [&_[data-tour=inspector]]:border-l-0 [&_[data-tour=inspector]>div]:!w-full">{inspector}</div>
+            </div>;
+          }
+          // Under an upright tablet's pitch, where the plan was.
+          return portraitHost && createPortal(
+            <div data-session-inspector className="mx-2 mb-2 flex h-[460px] shrink-0 flex-col overflow-hidden rounded-3xl border border-border bg-surface">
+              {back}<div className="flex min-h-0 flex-1 [&_[data-tour=inspector]]:w-full [&_[data-tour=inspector]>div]:!w-full">{inspector}</div>
+            </div>, portraitHost);
+        })()}
       </div>
 
       {/* The library strip takes the place of the bench and playback bar. */}
@@ -795,21 +825,29 @@ export function BoardPage(props: BoardPageProps) {
       {/* The strip lies on the hidden bar, so the board keeps its size. */}
       <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: '' } : {})}>
       {!bare && <>
-      {coachingBar && props.coaching && (
-        <RailCoaching key={coachingBar} {...props.coaching} layout={coachLayout} panelHost={coachLayout === 'wide' ? coachPanelHost : coachLayout === 'portrait' ? portraitHost : document.body} onPanel={setCoachPanel} sheetHost={sheetHost} kind={coachingBar} onClose={() => setBottomStrip(null)}
-          onBrowse={() => onOpenProjectsDrawer(coachingBar)} onPlan={() => { setAskPlanName(true); setBottomStrip('session'); }}
-          askName={askPlanName}
+      {exerciseBar && props.coaching && (
+        <RailCoaching {...props.coaching} layout={coachLayout} panelHost={coachLayout === 'wide' ? coachPanelHost : coachLayout === 'portrait' ? portraitHost : document.body}
+          onPanel={setCoachPanel} onClose={() => setBottomStrip(null)}
+          onBrowse={() => onOpenProjectsDrawer('exercise')} onPlan={() => { setAskPlanName(true); setBottomStrip('session'); }}
+          onLimit={() => onOpenPricingModal()} />
+      )}
+      {planShown && props.coaching && (
+        <SessionPanel {...props.coaching} layout={coachLayout} sheetHost={sheetHost}
+          panelHost={coachLayout === 'wide' ? coachPanelHost : coachLayout === 'portrait' ? portraitHost : document.body}
+          hidden={inPlace || props.settingsOpen || showOpen} leftOpen={panel !== null}
+          askName={askPlanName} onClose={closeSession}
           onDrawNew={props.onCreateProject && state.authIsAuthenticated ? () => {
-            setBottomStrip(null);
+            closeSession();
             useUIStore.setState({ planReturn: true });
             void props.onCreateProject!();
           } : undefined}
           onLimit={() => onOpenPricingModal()} />
       )}
-      {sharedBar && !coachingBar && (
+      {sharedBar && !exerciseBar && (
         <div className="relative shrink-0 border-t border-border bg-surface" data-tour="timeline">
           <button type="button" data-testid="bar-collapse" onClick={state.toggleBottomBarCollapsed}
-            className="absolute right-3 top-0 z-10 -translate-y-full rounded-t-md border border-b-0 border-border bg-surface px-2 py-0.5 text-[10px] text-muted hover:text-text [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+            // Beside an open session the arrow stands on the left, clear of its panel.
+            className={`absolute ${planShown ? 'left-3' : 'right-3'} top-0 z-10 -translate-y-full rounded-t-md border border-b-0 border-border bg-surface px-2 py-0.5 text-[10px] text-muted hover:text-text [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11`}
             aria-label={t(state.bottomBarCollapsed ? 'smartBottom.expand' : 'smartBottom.collapse')}
             data-tip={t(state.bottomBarCollapsed ? 'smartBottom.expand' : 'smartBottom.collapse')}>
             {state.bottomBarCollapsed ? '▲' : '▼'}
@@ -820,10 +858,10 @@ export function BoardPage(props: BoardPageProps) {
           {!focusMode && <BoardFooterLinks version={appVersion} onNavigate={onNavigateFooter} />}
         </div>
       )}
-      {phoneBar && !coachingBar && <PhoneBar onSelectBoard={handleSelectBoard} activeBoardId={activeBoardId}
+      {phoneBar && !exerciseBar && <PhoneBar onSelectBoard={handleSelectBoard} activeBoardId={activeBoardId}
         onRotatePitch={rotatePitch} onTogglePrint={state.togglePrintMode} isPrintMode={state.isPrintMode}
         onOpenShow={openShow} />}
-      {!sharedBar && !phoneBar && !coachingBar && <SmartBottomBar
+      {!sharedBar && !phoneBar && !exerciseBar && <SmartBottomBar
         desktopRail={rail && !hasCoarsePointer()}
         elementCount={state.elements.length}
         canUndo={state.canUndo}

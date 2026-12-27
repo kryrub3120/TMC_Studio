@@ -401,13 +401,14 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
       case 't':
         if (!isCmd && e.shiftKey) {
           // The session plan. A phone lying down has no room for it.
-          const { breakpoint, focusMode, toggleFocusMode, bottomStrip, setBottomStrip } = useUIStore.getState();
+          const { breakpoint, focusMode, toggleFocusMode, session, closeSession, setBottomStrip } = useUIStore.getState();
           const wide = breakpoint === 'lg' || breakpoint === 'xl';
           if ((!focusMode || !wide) && window.innerHeight > 500) {
             e.preventDefault();
             // An upright tablet starts in Focus, which has no bar.
             if (focusMode) toggleFocusMode();
-            setBottomStrip(bottomStrip === 'session' ? null : 'session');
+            if (session) closeSession();
+            else setBottomStrip('session');
           }
         } else if (!isCmd) {
           e.preventDefault();

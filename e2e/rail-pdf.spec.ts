@@ -34,6 +34,8 @@ test('rail PDF export works from exercise and again from the plan', async ({ pag
   expect(await grab('exercise.pdf')).toContain('/Identity-H');
 
   await page.getByTestId('rail-add-plan').click();
+  // The session opens asking for its name and day; back to the plan.
+  await page.getByTestId('coaching-popover').getByRole('button', { name: 'Zamknij' }).click();
   await expect(page.getByTestId('plan-item').first()).toBeVisible();
   // The training card is real text in embedded fonts, not a picture of the page.
   expect(await grab('plan.pdf', true)).toContain('/Identity-H');
