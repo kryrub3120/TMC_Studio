@@ -5,6 +5,7 @@
 
 /// <reference types="vite/client" />
 
+import { inPages } from './pages';
 import { logger } from './logger';
 import { createClient, SupabaseClient, type User as SupabaseAuthUser } from '@supabase/supabase-js';
 import type { BoardDocument, BallDefaults, TextDefaults, EquipmentDefaults } from '@tmc/core';
@@ -553,10 +554,14 @@ export async function getProjects(): Promise<Project[]> {
   if (isDevCloudActive()) return devCloud.getProjects(); // DEV-ONLY
   if (!supabase) return [];
   
-  const { data, error } = await supabase
+  const client = supabase;
+  const { data, error } = await inPages<Project>((from, to) => client
     .from('projects')
     .select('*')
-    .order('updated_at', { ascending: false });
+    .order('updated_at', { ascending: false })
+    // Two saves in one moment must not swap places between portions.
+    .order('id')
+    .range(from, to));
   
   if (error) {
     logger.error('Error fetching projects:', error);
@@ -564,7 +569,7 @@ export async function getProjects(): Promise<Project[]> {
   }
   
   // Filtered here: a preview may run against a database that has no Trash yet.
-  return ((data ?? []) as Project[]).filter((project) => !project.deleted_at);
+  return data.filter((project) => !project.deleted_at);
 }
 
 /** My projects and my club's in Trash, the latest first. Older than 7 days are gone, also before the daily cleanup. */
