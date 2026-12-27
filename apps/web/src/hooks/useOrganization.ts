@@ -26,7 +26,7 @@ import {
   type OrgRole,
   type InvitationRole,
 } from '../lib/organizations';
-import { createClubSquad, moveSquadToClub, setMemberRole, setStaff } from '../lib/club';
+import { createClubSquad, createClubSquads, moveSquadToClub, setMemberRole, setStaff } from '../lib/club';
 import { useClubStore } from '../store/useClubStore';
 import { getMySquad } from '../lib/supabase';
 import { translate } from '@tmc/ui';
@@ -180,6 +180,11 @@ export function useOrganization(): OrganizationPanelProps {
     await refresh();
   }, [organization, refresh]);
 
+  const handleAddSquads = useCallback(async (names: string[]) => {
+    await createClubSquads(organization!.id, names, [translate('myTeam.lineup1'), translate('myTeam.lineup2')]);
+    await refresh();
+  }, [organization, refresh]);
+
   const getInviteLink = useCallback((token: string) => {
     if (typeof window === 'undefined') return `/invite?token=${token}`;
     return `${window.location.origin}/invite?token=${token}`;
@@ -204,6 +209,7 @@ export function useOrganization(): OrganizationPanelProps {
     onSetRole: handleSetRole,
     onSetStaff: handleSetStaff,
     onAddSquad: handleAddSquad,
+    onAddSquads: handleAddSquads,
     seatUsage,
     isLoading,
     error,
