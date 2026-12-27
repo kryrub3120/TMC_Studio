@@ -25,3 +25,15 @@ test('the language chosen in the app wins over the one in the address after a re
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
 });
+
+test('from the English home page the board keeps the chosen language', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' }));
+    localStorage.setItem('tmc-language', 'pl');
+  });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.locator('a.tmc-open-board').click();
+  await expect(page).toHaveURL(/\/board/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
+});
