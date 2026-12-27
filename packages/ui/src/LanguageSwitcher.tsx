@@ -48,7 +48,8 @@ const Check: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-export const LanguageSwitcher: React.FC = () => {
+/** `compact` is the editor's round button: the letters only, not on a narrow window. */
+export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const { language, setLanguage, t } = useTranslation();
   const [open, setOpen] = useState(false);
   useLayer(open, () => setOpen(false));
@@ -71,19 +72,22 @@ export const LanguageSwitcher: React.FC = () => {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className={compact ? 'relative hidden md:block' : 'relative'}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 px-2 py-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 transition-colors"
+        data-testid={compact ? 'topbar-language' : undefined}
+        className={compact
+          ? 'flex h-11 items-center gap-1 rounded-full bg-surface2 px-3 text-sm font-semibold text-text transition-colors hover:text-accent'
+          : 'flex items-center gap-1.5 px-2 py-1.5 rounded-md text-muted hover:text-text hover:bg-surface2 transition-colors'}
         title={t('common.language')}
         aria-label={t('common.language')}
         aria-haspopup="listbox"
         aria-expanded={open}
       >
-        <span className="w-5 h-3.5 rounded-sm overflow-hidden border border-border inline-flex">
+        {!compact && <span className="w-5 h-3.5 rounded-sm overflow-hidden border border-border inline-flex">
           <Flag lang={language} className="w-full h-full" />
-        </span>
-        <span className="text-xs font-medium uppercase">{language}</span>
+        </span>}
+        <span className={compact ? 'uppercase' : 'text-xs font-medium uppercase'}>{language}</span>
         <ChevronDown className="w-3 h-3" />
       </button>
 

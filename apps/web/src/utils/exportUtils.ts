@@ -32,15 +32,41 @@ export interface BoardSize {
  */
 export function boardCanvas(stage: Konva.Stage, board: BoardSize, pixelRatio: number): HTMLCanvasElement {
   // The layers carry the zoom and pan of the view; the stage is only the window on them.
-  const layer = stage.findOne('.pitch-background')?.getLayer();
-  const scale = layer?.scaleX() || 1;
-  return stage.toCanvas({
-    x: layer?.x() ?? 0,
-    y: layer?.y() ?? 0,
-    width: board.width * scale,
-    height: board.height * scale,
-    pixelRatio: pixelRatio / scale,
-  });
+  const restore = unturned(stage);
+  try {
+    const layer = stage.findOne('.pitch-background')?.getLayer();
+    const scale = layer?.scaleX() || 1;
+    return stage.toCanvas({
+      x: layer?.x() ?? 0,
+      y: layer?.y() ?? 0,
+      width: board.width * scale,
+      height: board.height * scale,
+      pixelRatio: pixelRatio / scale,
+    });
+  } finally {
+    restore();
+  }
+}
+
+/**
+ * On a phone or tablet the board may lie turned on screen. A file shows it as the project
+ * has it, so it is turned back for the moment of the picture. Returns how to turn it again.
+ */
+function unturned(stage: Konva.Stage): () => void {
+  const layers = (stage.getLayers?.() ?? []).filter((layer) => layer.rotation());
+  if (!layers.length) return () => {};
+  const undo: (() => void)[] = [];
+  const set = (node: Konva.Node, attrs: { x?: number; y?: number; rotation?: number }) => {
+    const before = { x: node.x(), y: node.y(), rotation: node.rotation() };
+    node.setAttrs(attrs);
+    undo.push(() => node.setAttrs(before));
+  };
+  for (const layer of layers) {
+    set(layer, { ...(layer.getAttr('viewPan') as { x: number; y: number }), rotation: 0 });
+    for (const node of layer.find('.upright')) set(node, { rotation: 0 });
+    for (const node of layer.find((n: Konva.Node) => !!n.getAttr('flatPlace'))) set(node, node.getAttr('flatPlace'));
+  }
+  return () => { for (const step of undo.reverse()) step(); };
 }
 
 /** Takes the colour out of a picture, for a black and white page. */

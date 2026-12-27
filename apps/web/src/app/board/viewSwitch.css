@@ -24,3 +24,30 @@
   .board-page header:has(.view-switch.in-header) [data-tour=shortcuts] span { display: none; }
   .board-page header:has(.view-switch.in-header) > div:last-child { gap: 1px; }
 }
+
+/* A tablet held upright: the row of the header keeps the name of the board, so the rest is icons. */
+@media (pointer: coarse) and (min-width: 640px) and (max-width: 1023px) {
+  .view-switch.in-header { padding: 1px; }
+  .view-switch.in-header button { min-width: 48px; padding: 0 10px; }
+  .board-page header:has(.view-switch.in-header) .tmc-spare,
+  .board-page header:has(.view-switch.in-header) [data-testid=topbar-help],
+  .board-page header:has(.view-switch.in-header) [data-testid=topbar-save-image] span,
+  .board-page header:has(.view-switch.in-header) [data-testid=topbar-sign-in] span { display: none; }
+  .board-page header:has(.view-switch.in-header) > div:first-child { flex: 1 1 0; max-width: none; }
+  .board-page header:has(.view-switch.in-header) [data-tour=projects] { flex: 1 1 0; }
+  .board-page header:has(.view-switch.in-header) [data-testid=project-name] { flex: 1 1 0; min-width: 0; max-width: none; text-align: left; }
+  .board-page header:has(.view-switch.in-header) [data-tour=projects] input { flex: 1 1 0; min-width: 0; width: auto; }
+  /* Saved or not is a dot: green, or orange until it is. */
+  .board-page header:has(.view-switch.in-header) [data-testid=save-status] { width: 10px; height: 10px; padding: 0; overflow: hidden; font-size: 0; background: currentColor; border-radius: 99px; }
+}
+/* A guest's language button takes room from the name's side: on a small laptop "Saved" is a dot. */
+@media (min-width: 768px) and (max-width: 1149px) {
+  .board-page header:has([data-testid=topbar-language]) [data-testid=save-status] { width: 10px; height: 10px; padding: 0; overflow: hidden; font-size: 0; background: currentColor; border-radius: 99px; }
+}
+/* With the way back to a content site there is no room for it below this width; it stays in the settings. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .board-page header:has([data-testid=content-site-return]) div:has(> [data-testid=topbar-language]) { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1149px) {
+  .board-page header:has([data-testid=content-site-return]) [data-testid=topbar-user-button] { width: 32px !important; min-width: 32px; }
+}

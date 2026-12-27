@@ -28,6 +28,7 @@ import { Stage } from 'react-konva';
 import type Konva from 'konva';
 import type { BoardElement, Position, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline } from '@tmc/core';
 import { CanvasElements } from './CanvasElements';
+import type { Turn } from '../../../utils/boardView';
 
 export interface CanvasAdapterProps {
   // Canvas config
@@ -40,6 +41,7 @@ export interface CanvasAdapterProps {
   groupZoom: number;
   /** Pan offset applied to root Group (world origin position in screen coords) */
   groupPan: { x: number; y: number };
+  viewTurn?: Turn;
   pitchConfig: ReturnType<typeof import('@tmc/core').getPitchDimensions>;
   pitchSettings: PitchSettings;
   teamSettings: TeamSettings;
@@ -127,6 +129,7 @@ export function CanvasAdapter(props: CanvasAdapterProps) {
     containerHeight,
     groupZoom,
     groupPan,
+    viewTurn,
     pitchConfig,
     pitchSettings,
     teamSettings,
@@ -221,6 +224,7 @@ export function CanvasAdapter(props: CanvasAdapterProps) {
         groupZoom={groupZoom}
         groupPanX={groupPan.x}
         groupPanY={groupPan.y}
+        viewTurn={viewTurn}
         isPlaying={isPlaying}
         activeTool={activeTool}
         isPrintMode={isPrintMode}

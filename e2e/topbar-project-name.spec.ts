@@ -33,7 +33,8 @@ async function rename(page: Page) {
   await page.setViewportSize({ width: 1920, height: 900 });
   // A touch screen opens the board in Focus, without the header: leave it first.
   await expect(page.locator('canvas').first()).toBeVisible();
-  if (!(await page.getByTestId('project-name').isVisible())) await page.keyboard.press('f');
+  const exit = page.getByTestId('touch-exit-focus');
+  if (await exit.isVisible() || !(await page.getByTestId('project-name').isVisible())) await page.keyboard.press('f');
   await page.getByTestId('project-name').click();
   const input = page.locator('header input[type="text"]');
   await input.fill(NAME);

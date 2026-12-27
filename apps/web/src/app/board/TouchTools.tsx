@@ -1,4 +1,5 @@
 import { TouchInk } from "./TouchInk";
+import { useBoardPoints } from '../../store/useViewTurnStore';
 import { TouchArrowPreview } from "./TouchArrowPreview";
 import { PlayerTransform } from "./PlayerTransform";
 import { PlayerForm } from "./wheel/PlayerForm";
@@ -77,6 +78,7 @@ export function TouchTools({
   const l = hints[language];
   const elements = useBoardStore((s) => s.elements);
   const selectedIds = useBoardStore((s) => s.selectedIds);
+  const points = useBoardPoints(pan, scale);
   const autoNumber = useBoardStore((s) => s.isAutoNumbering);
   const orientation = useBoardStore((s) => s.document.playerOrientationSettings);
   const isElementLocked = useBoardStore((s) => s.isElementLocked);
@@ -89,8 +91,7 @@ export function TouchTools({
   const [end, setEnd] = useState<Position>();
   const pointer = useRef<number | null>(null);
   const board = useBoardStore.getState();
-  const x = origin.x * scale + pan.x,
-    y = origin.y * scale + pan.y;
+  const { x, y } = points.screen(origin);
 
   function place(action: () => void) {
     const previous = board.cursorPosition;
@@ -184,12 +185,10 @@ export function TouchTools({
           )
             return;
           board.startDrawing(origin);
-          board.updateDrawing({
-            x: (p.x - pan.x) / scale,
-            y: (p.y - pan.y) / scale,
-          });
-          const dx = (p.x - x) / scale,
-            dy = (p.y - y) / scale;
+          const tip = points.board(p);
+          board.updateDrawing(tip);
+          const dx = tip.x - origin.x,
+            dy = tip.y - origin.y;
           board.finishArrowDrawing(
             arrow === "curve" ? "pass" : arrow,
             arrow === "curve"
@@ -460,8 +459,8 @@ export function TouchTools({
     const facing = hasAutoFacing(board.document) ? standingDirection(player, board.elements) : player.orientation ?? 0;
     const angle = ((facing + gazeOf(player, orientation) - 90) * Math.PI) / 180;
     // The grip sits at the far end of the cone, six radii out (see PlayerNode).
-    const reach = (player.radius ?? 18) * 6 * scale;
-    keepClear = { x: x + Math.cos(angle) * reach, y: y + Math.sin(angle) * reach };
+    const reach = (player.radius ?? 18) * 6;
+    keepClear = points.screen({ x: origin.x + Math.cos(angle) * reach, y: origin.y + Math.sin(angle) * reach });
   }
 
   const ring = path[path.length - 1] ?? "";

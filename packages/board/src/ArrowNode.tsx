@@ -6,6 +6,8 @@
  * Uses window events for endpoint/control dragging (not Konva draggable).
  */
 
+import { alongBoard, viewRotation } from './viewRotation.js';
+import { pressPoint } from './groupPress';
 import React, { useRef, useCallback, useEffect, useState } from 'react';
 import { Group, Circle, Line, Text } from 'react-konva';
 import type Konva from 'konva';
@@ -401,8 +403,9 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
     }
     const move = (point: MouseEvent | Touch) => {
       if (dragDataRef.current !== drag) return;
-      const x = drag.origin.x + (point.clientX - drag.client.x) / drag.scale.x;
-      const y = drag.origin.y + (point.clientY - drag.client.y) / drag.scale.y;
+      const moved = alongBoard(point.clientX - drag.client.x, point.clientY - drag.client.y, viewRotation(groupRef.current));
+      const x = drag.origin.x + moved.x / drag.scale.x;
+      const y = drag.origin.y + moved.y / drag.scale.y;
       if (draggingEndpoint === 'control') {
         drag.latest = { x: 2 * x - centerX, y: 2 * y - centerY };
         setPreviewControl(drag.latest);
@@ -444,7 +447,7 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
   );
 
   const handleMouseDown = useCallback(
-    (e: Konva.KonvaEventObject<MouseEvent>) => {
+    (e: Konva.KonvaEventObject<any>) => {
       if (isLocked) {
         setMultiDragActive(false);
         return;
@@ -454,18 +457,8 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
         return;
       }
 
-      const stage = e.target.getStage();
-      const rect = stage?.container().getBoundingClientRect();
-      if (!rect) {
-        setMultiDragActive(false);
-        return;
-      }
-
-      const shouldMultiDrag = onDragStart(
-        arrow.id,
-        e.evt.clientX - rect.left,
-        e.evt.clientY - rect.top
-      );
+      const at = pressPoint(e);
+      const shouldMultiDrag = !!at && onDragStart(arrow.id, at.x, at.y);
       if (shouldMultiDrag) {
         e.cancelBubble = true;
         setMultiDragActive(true);
@@ -569,6 +562,7 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
       onClick={handleClick}
       onTap={handleClick}
       onMouseDown={handleMouseDown}
+      onTouchStart={handleMouseDown}
       onMouseEnter={isLocked ? cursorDefault : cursorGrab}
       onMouseLeave={cursorDefault}
       onDragStart={() => { if (!multiDragActive && !isLocked) applyGrabbing(groupRef); }}

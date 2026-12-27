@@ -229,6 +229,10 @@ body:has(.tmc-show) [data-pricing-layer] { z-index: calc(var(--z-modal, 1000) + 
 .tmc-share-link > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .tmc-show .tmc-share .tmc-share-link > div button { flex: 1 1 auto; min-height: 44px; border-radius: 12px; }
 
+/* A phone: the show lies where the pitch was, the bars of the board stay around it. */
+.tmc-show.tmc-show-inplace { z-index: 20; box-shadow: none; }
+.tmc-show-inplace > .tmc-show-bar, .tmc-show-inplace > .tmc-show-style { display: none; }
+
 /* Printed from the menu of the browser: the pitch without the buttons. */
 /* "← Board" sits in the corner of the screen; the row leaves it room. */
 .tmc-show .tmc-show-bar > div:last-child { padding-right: 136px; }

@@ -7,6 +7,8 @@
  *   right-click a vertex to remove it. The whole shape drags as a group.
  */
 
+import { alongBoard, viewRotation } from './viewRotation.js';
+import { pressPoint } from './groupPress';
 import React, { useRef, useCallback, useEffect, useState } from 'react';
 import { Group, Rect, Ellipse, Line, Circle } from 'react-konva';
 import type Konva from 'konva';
@@ -129,8 +131,9 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
     const data = resizeDataRef.current;
     if (!data) return null;
 
-    const dx = (mouseX - data.startMouseX) / data.scale.x;
-    const dy = (mouseY - data.startMouseY) / data.scale.y;
+    const moved = alongBoard(mouseX - data.startMouseX, mouseY - data.startMouseY, viewRotation(groupRef.current));
+    const dx = moved.x / data.scale.x;
+    const dy = moved.y / data.scale.y;
     const minSize = 20;
 
     let x = data.startZoneX;
@@ -270,7 +273,7 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
       ) {
         return;
       }
-      const next = zoneDragPosition(drag.origin, touch.clientX, touch.clientY, drag.scale);
+      const next = zoneDragPosition(drag.origin, touch.clientX, touch.clientY, drag.scale, viewRotation(groupRef.current));
       drag.latest = next;
       setTouchPosition(next);
     }, options);
@@ -291,6 +294,13 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
         suppressTapTimerRef.current = undefined;
       }
       if (touchDragRef.current) return;
+      // One of a chosen group: the whole group goes with the finger.
+      const at = !isLocked && !activeHandle && !draggingVertex && onDragStart ? pressPoint(e) : null;
+      if (at && onDragStart!(zone.id, at.x, at.y)) {
+        e.cancelBubble = true;
+        setMultiDragActive(true);
+        return;
+      }
       const target = e.target as Konva.Node;
       const targetDraggable = target !== groupRef.current && target.draggable();
       if (
@@ -325,7 +335,7 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
       setTouchPosition({ x: zone.position.x, y: zone.position.y });
       setTouchDragging(true);
     },
-    [isLocked, activeHandle, draggingVertex, zone.position.x, zone.position.y, onDragEnd]
+    [isLocked, activeHandle, draggingVertex, zone.id, zone.position.x, zone.position.y, onDragEnd, onDragStart]
   );
 
   const handleGroupMouseDown = useCallback(
@@ -339,18 +349,8 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
         return;
       }
 
-      const stage = e.target.getStage();
-      const rect = stage?.container().getBoundingClientRect();
-      if (!rect) {
-        setMultiDragActive(false);
-        return;
-      }
-
-      const shouldMultiDrag = onDragStart(
-        zone.id,
-        e.evt.clientX - rect.left,
-        e.evt.clientY - rect.top
-      );
+      const at = pressPoint(e);
+      const shouldMultiDrag = !!at && onDragStart(zone.id, at.x, at.y);
       if (shouldMultiDrag) {
         e.cancelBubble = true;
         setMultiDragActive(true);

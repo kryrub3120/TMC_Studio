@@ -1,4 +1,5 @@
 import { compactStroke } from "./compactStroke";
+import { useBoardPoints } from '../../store/useViewTurnStore';
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "@tmc/ui";
 import type { Position } from "@tmc/core";
@@ -26,6 +27,7 @@ type Stroke = {
 };
 
 export function TouchInk({ pan, scale, width, height, close, selectInkAt }: Props) {
+  const points = useBoardPoints(pan, scale);
   const { language } = useTranslation();
   const words = copy[language];
   const [penOnly, setPenOnly] = useState(false);
@@ -58,7 +60,8 @@ export function TouchInk({ pan, scale, width, height, close, selectInkAt }: Prop
       const x = Math.max(0, Math.min(width, sample.clientX - box.left));
       const y = Math.max(0, Math.min(height, sample.clientY - box.top));
       if (Math.hypot(x - current.x, y - current.y) < 1.5) continue;
-      current.points.push((x - pan.x) / scale, (y - pan.y) / scale);
+      const spot = points.board({ x, y });
+      current.points.push(spot.x, spot.y);
       ctx.lineTo(x, y);
       current.x = x;
       current.y = y;
@@ -120,7 +123,7 @@ export function TouchInk({ pan, scale, width, height, close, selectInkAt }: Prop
             pen,
             x,
             y,
-            points: [(x - pan.x) / scale, (y - pan.y) / scale],
+            points: [points.board({ x, y }).x, points.board({ x, y }).y],
           };
         }}
         onPointerMove={(e) => append(e.currentTarget, e.nativeEvent)}

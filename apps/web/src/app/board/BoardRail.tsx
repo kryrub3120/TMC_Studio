@@ -7,7 +7,8 @@ export type LibrarySection = 'all' | 'graphic' | 'exercise' | 'session';
 
 export type BoardPanel = 'library' | 'graphics' | 'add' | 'squad' | 'formations' | 'exercise' | 'session' | 'pitch';
 
-const PANELS: BoardPanel[] = ['library', 'graphics', 'exercise', 'session', 'add', 'squad', 'formations', 'pitch'];
+/** "Add" is not here: it has its own place at the foot of the rail. */
+const PANELS: BoardPanel[] = ['library', 'graphics', 'exercise', 'session', 'squad', 'formations', 'pitch'];
 /** These three open a list of saved work, so they are named in the plural. */
 const LABELS: Partial<Record<BoardPanel, string>> = { exercise: 'exercises', session: 'sessions' };
 
@@ -103,34 +104,39 @@ export function BoardRail({
   onSelect: (panel: BoardPanel) => void;
 }) {
   const { t } = useTranslation();
+  const entry = (panel: BoardPanel) => {
+    const selected = active === panel || strip === panel;
+    return (
+      <button
+        key={panel}
+        type="button"
+        data-testid={`rail-${panel}`}
+        aria-pressed={selected}
+        onClick={() => onSelect(panel)}
+        className={`flex min-h-[64px] w-full [@media(max-height:700px)]:min-h-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-xs font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-surface ${
+          selected
+            ? 'bg-accent/10 text-accent hover:bg-accent/15'
+            : 'text-muted hover:bg-surface2 hover:text-text'
+        }`}
+      >
+        {ICONS[panel]}
+        <span>{t(`boardRail.${LABELS[panel] ?? panel}`)}</span>
+      </button>
+    );
+  };
   return (
     <nav
       aria-label={t('boardRail.tools')}
       data-testid="board-rail"
-      className="flex w-20 flex-col shrink-0 self-stretch overflow-y-auto bg-surface border-r border-border"
+      className="flex w-20 flex-col shrink-0 self-stretch bg-surface border-r border-border"
     >
-      <div className="flex flex-col gap-1 p-1.5">
-        {PANELS.map((panel) => {
-          const selected = active === panel || strip === panel;
-          return (
-            <button
-              key={panel}
-              type="button"
-              data-testid={`rail-${panel}`}
-              aria-pressed={selected}
-              onClick={() => onSelect(panel)}
-              className={`flex min-h-[64px] w-full shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-xs font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-surface ${
-                selected
-                  ? 'bg-accent/10 text-accent hover:bg-accent/15'
-                  : 'text-muted hover:bg-surface2 hover:text-text'
-              }`}
-            >
-              {ICONS[panel]}
-              <span>{t(`boardRail.${LABELS[panel] ?? panel}`)}</span>
-            </button>
-          );
-        })}
+      {/* A low screen scrolls the places; "Add" stays where it is. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-1.5">
+        {PANELS.slice(0, 4).map(entry)}
+        <hr className="mx-2 border-border" />
+        {PANELS.slice(4).map(entry)}
       </div>
+      <div className="shrink-0 border-t border-border p-1.5">{entry('add')}</div>
     </nav>
   );
 }

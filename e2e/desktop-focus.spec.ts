@@ -51,7 +51,7 @@ test('the last explicit mode survives reload in both directions', async ({ page 
 });
 
 test('library shortcuts open the requested type, and the full library can still shrink', async ({ page }) => {
-  for (const [type, menu, title] of [['session', 'session', 'Konspekty'], ['exercise', 'exercise', 'Ćwiczenia'], ['graphic', 'graphics', 'Grafiki'], ['all', 'library', '']]) {
+  for (const [type, menu, title] of [['session', 'session', 'Moje sesje'], ['exercise', 'exercise', 'Ćwiczenia'], ['graphic', 'graphics', 'Grafiki'], ['all', 'library', '']]) {
     await page.getByTestId('rail-' + menu).click();
     await expect(page.getByTestId('rail-' + menu)).toHaveAttribute('aria-pressed', 'true');
     const library = page.locator('[data-tour="projects-panel"]');
@@ -138,7 +138,7 @@ test('the plan is its own project, fed from the board, and survives a reload', a
   await expect(rows.first()).toHaveAttribute('data-minutes', '9');
   await rows.first().click();
   await expect(popover.getByRole('textbox', { name: 'Nazwa ćwiczenia' })).toHaveValue('Rondo');
-  await popover.getByRole('button', { name: 'Usuń z konspektu' }).click();
+  await popover.getByRole('button', { name: 'Usuń z sesji' }).click();
   await expect(total).toHaveText('16 min');
   await panel.getByText('Cofnij', { exact: true }).click();
   await expect(total).toHaveText('25 min');

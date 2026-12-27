@@ -22,6 +22,8 @@ export interface ProjectLibraryStripProps {
   onSectionChange?: (section: "all" | ProjectType) => void;
   /** The calendar of session plans, offered beside their list. */
   renderCalendar?: (close: () => void) => ReactNode;
+  /** The coming days with a dot where a plan is, above the plans. */
+  renderDays?: () => ReactNode;
   /** Opens the exercise fields of the graphic on the pitch. */
   onDescribeBoard?: () => void;
   projects: ProjectItem[];
@@ -98,6 +100,7 @@ export function ProjectLibraryStrip({
   section,
   onSectionChange,
   renderCalendar,
+  renderDays,
   onDescribeBoard,
   projects,
   folders = [],
@@ -279,7 +282,7 @@ export function ProjectLibraryStrip({
               className={`${chip} ${type === next ? "bg-text text-bg" : chipOff}`}>
               {t(`projects.type.${next}`)}
             </button>
-          )) : <h2 className="shrink-0 px-1 text-base font-extrabold">{t(`projects.strip.section.${type}`)}</h2>}
+          )) : <h2 className="shrink-0 px-1 text-base font-extrabold">{t(type === "session" ? "projects.strip.mySessions" : `projects.strip.section.${type}`)}</h2>}
           <span className="mx-0.5 h-7 w-px shrink-0 bg-border" />
           {folders.map((folder) => (
             <button key={folder.id} type="button" data-testid="library-folder" aria-pressed={folderId === folder.id}
@@ -308,7 +311,7 @@ export function ProjectLibraryStrip({
           <button type="button" data-testid="library-calendar" aria-expanded={calendar} onClick={() => setCalendar(!calendar)}
             className={`${chip} ${chipOff} flex items-center gap-2 ${calendar ? "ring-2 ring-inset ring-accent" : ""}`}>
             <Icon d={ICONS.calendar} size={18} />
-            {t("projects.strip.calendar")}
+            {t("projects.strip.wholeMonth")}
           </button>
         )}
         <button type="button" data-testid="library-expand" onClick={onExpand} aria-label={t("projects.strip.all")} title={t("projects.strip.all")}
@@ -324,6 +327,8 @@ export function ProjectLibraryStrip({
           {renderCalendar(() => setCalendar(false))}
         </div>
       )}
+
+      {type === "session" && renderDays?.()}
 
       <div className="flex min-h-[148px] gap-2.5 overflow-x-auto p-0.5 [scrollbar-width:thin]" onWheel={scrollHorizontalStrip}>
           {creating && type === "all" ? (

@@ -6,6 +6,7 @@ import { StepDuration, useTranslation, useLayer } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useUIStore } from '../../store/useUIStore';
+import { hasCoarsePointer } from './tutorialVisibility';
 
 export function StepOptions({ dismissTools }: { dismissTools: () => void }) {
   const { t } = useTranslation();
@@ -15,6 +16,8 @@ export function StepOptions({ dismissTools }: { dismissTools: () => void }) {
   const panel = useRef<HTMLDivElement>(null);
   const isLooping = useUIStore((s) => s.isLooping);
   const duration = useUIStore((s) => s.stepDuration);
+  // On a tablet what "Directing" of Focus did lives here too.
+  const follow = useBoardStore((s) => !!s.document.playerOrientationSettings?.followBall);
   const speed = usePlaybackStore((s) => s.speed);
 
   // The bar clips what sticks out of it, so the panel lives outside.
@@ -85,6 +88,12 @@ export function StepOptions({ dismissTools }: { dismissTools: () => void }) {
             onClick={() => usePlaybackStore.getState().nextSpeed()}>
             {t('bottomSteps.speed', { speed })}
           </button>
+          {hasCoarsePointer() && (
+            <button type="button" className={row} data-testid="motion-follow" aria-pressed={follow}
+              onClick={() => useBoardStore.getState().updatePlayerOrientationSettings({ followBall: !follow })}>
+              {t('focusSettings.follow')}
+            </button>
+          )}
         </div>,
         document.body,
       )}

@@ -68,7 +68,7 @@ test.describe("Coaching library workflow", () => {
     await libraryGuide.getByRole("button", { name: "Dalej" }).click();
     await expect(libraryGuide).toContainText("Zbuduj ćwiczenie");
     await libraryGuide.getByRole("button", { name: "Dalej" }).click();
-    await expect(libraryGuide).toContainText("Ułóż konspekt");
+    await expect(libraryGuide).toContainText("Ułóż sesję");
     await libraryGuide.getByRole("button", { name: "Gotowe" }).click();
 
     await page.getByTestId("create-graphic-project").click();
@@ -176,7 +176,7 @@ test.describe("Coaching library workflow", () => {
 
     await page.getByTestId("coaching-more").click();
     await panel.getByLabel("Inne osoby").fill("MH, MHA, KR");
-    await panel.getByLabel("Cele jednostki").fill("Obrona wysoka i budowanie gry.");
+    await panel.getByLabel("Cele sesji").fill("Obrona wysoka i budowanie gry.");
     await panel.getByLabel("Sprzęt i przygotowanie").fill("Bramki, piłki, GPS.");
     await panel.getByRole("button", { name: "Zamknij" }).click();
 

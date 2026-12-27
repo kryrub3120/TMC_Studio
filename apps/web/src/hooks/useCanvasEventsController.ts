@@ -46,6 +46,8 @@ interface CanvasEventsController {
   marqueeStart: Position | null;
   marqueeEnd: Position | null;
   isMultiDragging: boolean;
+  /** A group drag has just ended: its click or tap is not a choice. */
+  justDragged: () => boolean;
   
   // Handlers for multi-drag
   startMultiDrag: (draggedId: string, mouseX: number, mouseY: number) => boolean;
@@ -96,7 +98,10 @@ export function useCanvasEventsController(options: UseCanvasEventsOptions): Canv
     startMouseX: number;
     startMouseY: number;
     elementOffsets: Map<string, { x: number; y: number; isArrow?: boolean; startPoint?: Position; endPoint?: Position; controlPoint?: Position }>;
+    moved: boolean;
   } | null>(null);
+  /** The click or tap that ends a group drag must not narrow the group to one. */
+  const justDraggedRef = useRef(false);
   const [isMultiDragging, setIsMultiDragging] = useState(false);
 
   /**
@@ -149,6 +154,7 @@ export function useCanvasEventsController(options: UseCanvasEventsOptions): Canv
     if (offsets.size === 0) return false;
 
     multiDragRef.current = {
+      moved: false,
       startMouseX: mouseX,
       startMouseY: mouseY,
       elementOffsets: offsets,
@@ -158,34 +164,25 @@ export function useCanvasEventsController(options: UseCanvasEventsOptions): Canv
   }, [selectedIds, elements, isElementLocked]);
 
   /**
-   * Multi-drag window event handlers
-   * Handles mouse move and mouse up during multi-drag
-   * 
-   * ✅ PR2: Intent/Effect separation
-   * - handleMouseMove: moveElementLive (Intent - high frequency, no history)
-   * - handleMouseUp: commitUserAction (Effect - ONLY on pointer up)
+   * The group follows the mouse, a finger or a pencil; one undo step for the whole drag.
+   * Distances are measured on the board, so the zoom of the view does not matter.
    */
   useEffect(() => {
     if (!isMultiDragging) return;
 
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!multiDragRef.current) return;
-      
-      const stage = stageRef.current;
-      if (!stage) return;
-      
-      const rect = stage.container().getBoundingClientRect();
-      const mouseX = e.clientX - rect.left;
-      const mouseY = e.clientY - rect.top;
-      
-      const dx = mouseX - multiDragRef.current.startMouseX;
-      const dy = mouseY - multiDragRef.current.startMouseY;
+    const move = (from: { x: number; y: number }, to: { x: number; y: number }) => {
+      const drag = multiDragRef.current;
+      if (!drag) return;
+      const board = stageRef.current?.getLayers()[0]?.getAbsoluteTransform().copy().invert();
+      const a = board ? board.point(from) : from;
+      const b = board ? board.point(to) : to;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
       const snapEnabled = useUIStore.getState().snapEnabled !== false;
       const gridSize = useUIStore.getState().gridSize ?? DEFAULT_PITCH_CONFIG.gridSize;
-      
-      // Update all selected elements
+
       // ✅ INTENT: moveElementLive - no history commits during drag
-      multiDragRef.current.elementOffsets.forEach((offset, id) => {
+      drag.elementOffsets.forEach((offset, id) => {
         if (offset.isArrow && offset.startPoint && offset.endPoint) {
           const oldCenter = {
             x: (offset.startPoint.x + offset.endPoint.x) / 2,
@@ -195,47 +192,64 @@ export function useCanvasEventsController(options: UseCanvasEventsOptions): Canv
           const nextCenter = snapEnabled ? snapToGrid(targetCenter, gridSize) : targetCenter;
           const arrowDx = nextCenter.x - oldCenter.x;
           const arrowDy = nextCenter.y - oldCenter.y;
-
-          // For arrows, update both endpoints
-          updateArrowEndpoint(id, 'start', {
-            x: offset.startPoint.x + arrowDx,
-            y: offset.startPoint.y + arrowDy,
-          });
-          updateArrowEndpoint(id, 'end', {
-            x: offset.endPoint.x + arrowDx,
-            y: offset.endPoint.y + arrowDy,
-          });
-          if (offset.controlPoint) {
-            updateArrowEndpoint(id, 'control', {
-              x: offset.controlPoint.x + arrowDx,
-              y: offset.controlPoint.y + arrowDy,
-            });
-          }
+          const shifted = (p: Position) => ({ x: p.x + arrowDx, y: p.y + arrowDy });
+          updateArrowEndpoint(id, 'start', shifted(offset.startPoint));
+          updateArrowEndpoint(id, 'end', shifted(offset.endPoint));
+          if (offset.controlPoint) updateArrowEndpoint(id, 'control', shifted(offset.controlPoint));
         } else {
-          // For position-based elements - INTENT (live update)
-          cmdRegistry.board.canvas.moveElementLive(id, {
-            x: offset.x + dx,
-            y: offset.y + dy,
-          });
+          cmdRegistry.board.canvas.moveElementLive(id, { x: offset.x + dx, y: offset.y + dy });
         }
       });
     };
 
-    const handleMouseUp = () => {
-      setIsMultiDragging(false);
-      multiDragRef.current = null;
-      // ✅ EFFECT: commitUserAction - ONLY on pointer up
-      cmdRegistry.board.history.commitUserAction();
+    const handlePointerMove = (e: PointerEvent) => {
+      const drag = multiDragRef.current;
+      const stage = stageRef.current;
+      if (!drag || !stage || !e.isPrimary) return;
+      const rect = stage.container().getBoundingClientRect();
+      const from = { x: drag.startMouseX, y: drag.startMouseY };
+      const to = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      // A finger that only taps stays a tap.
+      const slack = e.pointerType === 'mouse' ? 0 : 10;
+      if (!drag.moved && Math.hypot(to.x - from.x, to.y - from.y) <= slack) return;
+      drag.moved = true;
+      move(from, to);
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    const finish = (keep: boolean) => {
+      const drag = multiDragRef.current;
+      if (drag?.moved) {
+        justDraggedRef.current = true;
+        if (!keep) move({ x: 0, y: 0 }, { x: 0, y: 0 });
+        // ✅ EFFECT: commitUserAction - ONLY on pointer up
+        else cmdRegistry.board.history.commitUserAction();
+      }
+      multiDragRef.current = null;
+      setIsMultiDragging(false);
+    };
+    const handlePointerUp = (e: PointerEvent) => { if (e.isPrimary) finish(true); };
+    // A cancelled touch, or a second finger (zooming), puts the group back.
+    const handleCancel = () => finish(false);
+    const handleSecondFinger = (e: PointerEvent) => { if (!e.isPrimary && e.pointerType === 'touch') handleCancel(); };
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handleCancel);
+    window.addEventListener('pointerdown', handleSecondFinger, true);
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handleCancel);
+      window.removeEventListener('pointerdown', handleSecondFinger, true);
     };
   }, [isMultiDragging, updateArrowEndpoint, stageRef, cmdRegistry]);
+
+  useEffect(() => {
+    const forget = (e: PointerEvent) => { if (e.isPrimary) justDraggedRef.current = false; };
+    window.addEventListener('pointerdown', forget, true);
+    return () => window.removeEventListener('pointerdown', forget, true);
+  }, []);
 
   /**
    * Handle element selection (from node click)
@@ -329,6 +343,7 @@ export function useCanvasEventsController(options: UseCanvasEventsOptions): Canv
     marqueeStart,
     marqueeEnd,
     isMultiDragging,
+    justDragged: useCallback(() => justDraggedRef.current, []),
     startMultiDrag,
     handleElementSelect,
     handleElementDragEnd,

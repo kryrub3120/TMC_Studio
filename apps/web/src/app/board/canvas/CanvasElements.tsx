@@ -6,16 +6,20 @@
 import React, { useRef, useCallback, useEffect, useMemo, useState } from 'react';
 import { Group, Layer, Line, Rect, Transformer } from 'react-konva';
 import type Konva from 'konva';
-import type { BoardElement, Position, TextElement, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline, EquipmentElement } from '@tmc/core';
+import type { BoardElement, PlayerElement, Position, TextElement, PitchSettings, TeamSettings, PlayerOrientationSettings, PlayerOutline, EquipmentElement } from '@tmc/core';
 import { isPlayerElement, isBallElement, isArrowElement, isZoneElement, isTextElement, isDrawingElement, isEquipmentElement, standingDirection, colorOnPitch, ZONE_COLOR, placeLabels } from '@tmc/core';
 import { arrivingElements, changesLook, interpolateArrowEndpoints, interpolateLook, interpolateZone } from '../../../hooks/useAnimationInterpolation';
 import { useBoardStore } from '../../../store';
 import { MovingGroup, WithProgress } from './PlaybackMotion';
+import { layerPlace, type Turn } from '../../../utils/boardView';
 import { Dimmed, RunTrails, TeamOutline } from './RunTrails';
 import { useEffectPanel } from '../effectPanel';
 import { RunHandles } from './RunHandles';
 import { runsInto } from '../../../utils/runTrails';
 import { Pitch, PlayerNode, PlayerLabel, playerLabelBody, LABEL_GAP, BallNode, ArrowNode, ZoneNode, TextNode, ArrowPreview, ZonePreview, PolygonPreview, SelectionBox, DrawingNode, EquipmentNode } from '@tmc/board';
+
+/** Screen pixels around a player that a finger still hits. */
+const FINGER_REACH = 24;
 
 export interface CanvasElementsProps {
   // Data
@@ -75,6 +79,8 @@ export interface CanvasElementsProps {
   groupZoom?: number;
   groupPanX?: number;
   groupPanY?: number;
+  /** The quarter turn of the view on a phone or tablet. */
+  viewTurn?: Turn;
   
   // Handlers
   onElementSelect: (id: string, addToSelection: boolean) => void;
@@ -131,6 +137,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     groupZoom = 1,
     groupPanX = 0,
     groupPanY = 0,
+    viewTurn = 0,
     onElementSelect,
     onElementDragEnd,
     onElementDragStart,
@@ -202,7 +209,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
         (layerVisibility.homePlayers || layerVisibility.awayPlayers))
     );
   /** On which side of each player their name goes, so no other piece covers it. */
-  const sidesIn = (step: BoardElement[]) => placeLabels(
+  const sidesIn = (step: BoardElement[], turn: Turn = viewTurn) => placeLabels(
     step.flatMap((e) => {
       if (hiddenByGroup.has(e.id)) return [];
       if (isPlayerElement(e)) {
@@ -211,10 +218,26 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
         return shown ? [playerLabelBody(e, autoFacing ? standingDirection(e, step) : undefined)] : [];
       }
       return isBallElement(e) && layerVisibility.ball ? [{ id: e.id, ...e.position, rx: e.radius ?? 11, ry: e.radius ?? 11 }] : [];
-    }),
+    }).map((body) => (turn
+      // Names go beside players as they are seen, so the neighbours are turned too.
+      ? { ...body, x: turn === 90 ? -body.y : body.y, y: turn === 90 ? body.x : -body.x, rx: body.ry, ry: body.rx }
+      : body)),
     LABEL_GAP,
   );
   const labelSides = sidesIn(elements);
+  /** Files show the board unturned. */
+  const flatSides = viewTurn ? sidesIn(elements, 0) : labelSides;
+
+  // A finger takes the nearest player within 24 px; a ball or another player close by keeps its half.
+  const touchReach = !isPlaying && (!activeTool || activeTool === 'select') &&
+    typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+    ? FINGER_REACH / (groupZoom || 1) : undefined;
+  const pieces = touchReach ? renderedElements.filter((e) => isPlayerElement(e) || isBallElement(e)) : [];
+  const rivalsOf = (player: PlayerElement) => touchReach
+    ? pieces.filter((e) => e.id !== player.id && !hiddenByGroup.has(e.id)).map((e) => ({
+        x: e.position.x - player.position.x, y: e.position.y - player.position.y,
+      })).filter((at) => Math.hypot(at.x, at.y) < touchReach * 2)
+    : undefined;
   const nextLabelSides = isPlaying && nextStepElements ? sidesIn(nextStepElements) : undefined;
 
   const transformerRef = useRef<Konva.Transformer>(null);
@@ -342,7 +365,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
 
   const pitchColor = pitchSettings?.primaryColor ?? '';
 
-  const view = { x: groupPanX, y: groupPanY, scaleX: groupZoom, scaleY: groupZoom };
+  const view = layerPlace({ x: groupPanX, y: groupPanY }, groupZoom, viewTurn, { width: canvasWidth, height: canvasHeight });
 
   return (
     <>
@@ -398,6 +421,9 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
               onOrientationPreview={isPlaying ? undefined : onOrientationPreview}
               onOrientationCommit={isPlaying ? undefined : onOrientationCommit}
               onGazeCommit={isPlaying ? undefined : turnPlayerGaze}
+              viewTurn={viewTurn}
+              touchReach={touchReach}
+              touchRivals={rivalsOf(player)}
             />
           ));
         })}
@@ -409,7 +435,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
         const nextSide = nextLabelSides?.get(player.id);
         const facing = autoFacing ? standingDirection(player, elements) : undefined;
         const name = (progress: number) => (
-          <PlayerLabel key={player.id} player={player} print={isPrintMode} teamSettings={teamSettings} side={side} nextSide={nextSide} progress={progress} facing={facing} />
+          <PlayerLabel key={player.id} player={player} print={isPrintMode} teamSettings={teamSettings} side={side} nextSide={nextSide} progress={progress} facing={facing} viewTurn={viewTurn} flatSide={flatSides.get(player.id) ?? side} />
         );
         return isPlaying
           ? <WithProgress key={player.id} active={nextSide !== undefined && nextSide !== side}>{(t) => moving(player, name(t))}</WithProgress>
@@ -442,6 +468,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
         .map((equipment) => {
           return resizing(equipment, (shown) => (
             <EquipmentNode
+              viewTurn={viewTurn}
               key={equipment.id}
               element={{ ...(shown as EquipmentElement), color: colorOnPitch((shown as EquipmentElement).color, pitchColor) }}
               isSelected={!isPlaying && selectedIds.includes(equipment.id)}
@@ -472,6 +499,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
             <TextNode
               key={textEl.id}
               text={shown}
+              viewTurn={viewTurn}
               anchor={anchorOf(textEl)}
               captionStyle={captionStyle}
               pitchConfig={pitchConfig}

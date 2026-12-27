@@ -96,8 +96,9 @@ test.describe('on a tablet', () => {
     await start(page, user);
     await pressAndExpectCount(page, 'b', 1);
     if (await page.getByTestId('touch-exit-focus').isHidden()) await page.keyboard.press('f');
+    // A tablet has "follow the ball" behind the dots of the steps.
     const follow = async () => {
-      await page.getByTestId('focus-motion-settings').tap();
+      await page.getByTestId('step-options').tap();
       await page.getByTestId('motion-follow').tap();
       await page.keyboard.press('Escape');
     };

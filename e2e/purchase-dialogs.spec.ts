@@ -98,9 +98,9 @@ test('a guest at the step limit can close the window with Escape', async ({ page
 });
 
 for (const [language, title, feature] of [
-  ['pl', 'Witaj w planie Pro', 'Eksport PDF tablicy'],
-  ['en', 'Welcome to Pro', 'Board PDF export'],
-  ['es', 'Te damos la bienvenida a Pro', 'PDF de la pizarra'],
+  ['pl', 'Witaj w planie Pro', 'Eksport PDF grafiki'],
+  ['en', 'Welcome to Pro', 'Graphic PDF export'],
+  ['es', 'Te damos la bienvenida a Pro', 'PDF del gráfico'],
 ] as const) {
   test(`the after-purchase window speaks ${language}`, async ({ page }) => {
     await useCloudUser(page, `dev-e2e-paid-${language}`, 'pro');

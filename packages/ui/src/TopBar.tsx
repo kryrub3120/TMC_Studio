@@ -9,6 +9,7 @@ import type { ArrowType, EquipmentType, EquipmentVariant, ZoneShape, Team, Pitch
 import { DEFAULT_TEAM_SETTINGS, PITCH_BOARDS } from '@tmc/core';
 import { useTranslation } from './i18n.js';
 import { Avatar } from './Avatar.js';
+import { LanguageSwitcher } from './LanguageSwitcher.js';
 
 export type PlanType = 'guest' | 'free' | 'pro';
 export type ExportFormat = 'video' | 'png' | 'png-all' | 'jpg' | 'pdf' | 'gif' | 'svg';
@@ -986,10 +987,30 @@ const AccountButton: React.FC<{
   const { t } = useTranslation();
   return (
     <>
+      {/* A guest has no avatar: the language and the settings stand in the open. */}
+      {plan === 'guest' && <LanguageSwitcher compact />}
+      <button
+        data-tour="premium"
+        data-testid="topbar-user-button"
+        onClick={onOpenAccount}
+        aria-expanded={open}
+        aria-label={t('settingsPanel.title')}
+        title={t('settingsPanel.title')}
+        className={plan === 'guest'
+          ? `${action} !h-11 w-11 !rounded-full bg-surface2 text-text hover:text-accent`
+          : 'flex items-center gap-2 p-1 rounded-md hover:bg-surface2 transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 justify-center'}
+      >
+        {plan === 'guest' ? (
+          <SettingsIcon className="h-5 w-5" />
+        ) : (
+          <Avatar url={avatarUrl} initials={initials} className={`w-8 h-8 bg-accent/20 text-accent text-xs ${open ? 'ring-2 ring-accent' : ''}`} />
+        )}
+      </button>
       {plan === 'guest' && (
         <button
           onClick={onSignIn}
-          className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11"
+          data-testid="topbar-sign-in"
+          className="flex items-center justify-center gap-2 [@media(pointer:coarse)]:min-w-11 p-2 sm:px-3 sm:py-1.5 bg-accent hover:bg-accent-hover text-[#062016] text-sm font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11"
           title={t('topbar.signIn')}
           aria-label={t('topbar.signIn')}
         >
@@ -999,21 +1020,6 @@ const AccountButton: React.FC<{
           <span className="hidden sm:inline">{t('topbar.signIn')}</span>
         </button>
       )}
-      <button
-        data-tour="premium"
-        data-testid="topbar-user-button"
-        onClick={onOpenAccount}
-        aria-expanded={open}
-        aria-label={t('settingsPanel.title')}
-        title={t('settingsPanel.title')}
-        className="flex items-center gap-2 p-1 rounded-md hover:bg-surface2 transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 justify-center"
-      >
-        {plan === 'guest' ? (
-          <SettingsIcon className="w-4 h-4 text-muted" />
-        ) : (
-          <Avatar url={avatarUrl} initials={initials} className={`w-8 h-8 bg-accent/20 text-accent text-xs ${open ? 'ring-2 ring-accent' : ''}`} />
-        )}
-      </button>
     </>
   );
 };
@@ -1073,6 +1079,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onSaveFilm,
   onShare,
   onToggleFocus,
+  focusMode,
   onOpenPalette,
   onOpenHelp,
   onSelectArrowTool,
@@ -1330,11 +1337,11 @@ export const TopBar: React.FC<TopBarProps> = ({
           onSignIn={onSignIn}
         />
 
-        <button type="button" data-testid="touch-enter-focus" onClick={onToggleFocus}
+        <button type="button" data-testid={focusMode ? 'touch-exit-focus' : 'touch-enter-focus'} onClick={onToggleFocus} aria-pressed={focusMode}
           data-tip={t('topbar.focusMode')} data-tip-keys="focus-mode"
           aria-label={t('topbar.focusMode')}
           className="hidden h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-text px-3 text-sm font-bold text-bg max-md:flex lg:flex md:[@media(pointer:coarse)]:flex">
-          <FocusIcon className="h-5 w-5" /> <span className="max-sm:hidden">Focus</span>
+          {focusMode ? <><span>Focus</span><span aria-hidden="true">✕</span></> : <><FocusIcon className="h-5 w-5" /> <span className="max-sm:hidden">Focus</span></>}
         </button>
       </div>
     </header>

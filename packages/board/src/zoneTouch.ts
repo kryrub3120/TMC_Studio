@@ -1,4 +1,5 @@
 import type { Position } from '@tmc/core';
+import { alongBoard } from './viewRotation.js';
 
 /** Largest radius of a corner resize touch target, in screen pixels. */
 export const ZONE_CORNER_TOUCH_RADIUS = 26;
@@ -36,10 +37,12 @@ export function zoneDragPosition(
   clientX: number,
   clientY: number,
   scale: Position,
+  rotation = 0,
 ): Position {
+  const moved = alongBoard(clientX - origin.clientX, clientY - origin.clientY, rotation);
   return {
-    x: origin.zoneX + (clientX - origin.clientX) / (scale.x || 1),
-    y: origin.zoneY + (clientY - origin.clientY) / (scale.y || 1),
+    x: origin.zoneX + moved.x / (scale.x || 1),
+    y: origin.zoneY + moved.y / (scale.y || 1),
   };
 }
 

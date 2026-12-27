@@ -3,9 +3,10 @@
  * Performance optimized with React.memo
  */
 
+import { pressPoint } from './groupPress';
 import { useBoardFont } from './boardFont.js';
 import React, { Fragment, useRef, useState, memo, useEffect } from 'react';
-import { Group, Circle, Rect, RegularPolygon, Line, Text, Wedge, Arc } from 'react-konva';
+import { Group, Circle, Rect, RegularPolygon, Line, Text, Wedge, Arc, Shape } from 'react-konva';
 import type Konva from 'konva';
 import { rotationFromTouch, roundHandleHit, useHandleTouch } from './useHandleTouch';
 import { cursorGrab, cursorDefault, applyGrabbing, applyGrab } from './cursorUtils';
@@ -66,6 +67,14 @@ export interface PlayerNodeProps {
   onGazeCommit?: (id: string, gesture: number[]) => void;
   /** The only selected element, so it gets a grip to turn the player with the mouse. */
   isAlone?: boolean;
+  /**
+   * On touch screens: how far a finger reaches (board units) and where the pieces close by are,
+   * relative to this player. A finger takes the nearest of them.
+   */
+  touchReach?: number;
+  touchRivals?: Position[];
+  /** How far the board is turned on screen; the number stays upright. */
+  viewTurn?: number;
 }
 
 /** Default goalkeeper color (yellow) */
@@ -168,6 +177,9 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   onOrientationCommit,
   onGazeCommit,
   isAlone = false,
+  touchReach,
+  touchRivals,
+  viewTurn = 0,
 }) => {
   const groupRef = useRef<Konva.Group>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -255,7 +267,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
 
   // Numer zawodnika to identyfikator, nie kierunek — nigdy się nie obraca,
   // niezależnie od orientacji/ustawień ciała.
-  const textRotation = 0;
+  const textRotation = -viewTurn;
 
   const handleClick = (e: Konva.KonvaEventObject<MouseEvent>) => {
     e.cancelBubble = true;
@@ -272,7 +284,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
     onQuickEditNumber?.(player.id, player.number);
   };
 
-  const handleMouseDown = (e: Konva.KonvaEventObject<MouseEvent>) => {
+  const handleMouseDown = (e: Konva.KonvaEventObject<any>) => {
     if (isLocked) {
       setMultiDragActive(false);
       return;
@@ -282,21 +294,11 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
       startRotationDrag(e);
       return;
     }
-    if (onDragStart) {
-      const stage = e.target.getStage();
-      const rect = stage?.container().getBoundingClientRect();
-      if (rect) {
-        const shouldMultiDrag = onDragStart(
-          player.id,
-          e.evt.clientX - rect.left,
-          e.evt.clientY - rect.top
-        );
-        if (shouldMultiDrag) {
-          e.cancelBubble = true;
-          setMultiDragActive(true);
-          return;
-        }
-      }
+    const at = onDragStart && pressPoint(e);
+    if (at && onDragStart(player.id, at.x, at.y)) {
+      e.cancelBubble = true;
+      setMultiDragActive(true);
+      return;
     }
     setMultiDragActive(false);
   };
@@ -567,6 +569,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
       onMouseEnter={isLocked ? cursorDefault : cursorGrab}
       onMouseLeave={cursorDefault}
       onMouseDown={handleMouseDown}
+      onTouchStart={handleMouseDown}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
@@ -586,6 +589,35 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
         />
       )}
 
+      {/* Room for a finger: up to halfway to the next piece, so the nearest one wins. */}
+      {touchReach && !isLocked && (
+        <Shape
+          name="touch-reach"
+          sceneFunc={() => {}}
+          hitFunc={(context, shape) => {
+            context.save();
+            for (const rival of touchRivals ?? []) {
+              const d = Math.hypot(rival.x, rival.y) || 1;
+              const nx = rival.x / d, ny = rival.y / d;
+              const mx = rival.x / 2, my = rival.y / 2;
+              const far = touchReach * 4;
+              context.beginPath();
+              context.moveTo(mx - ny * far, my + nx * far);
+              context.lineTo(mx + ny * far, my - nx * far);
+              context.lineTo(mx + ny * far - nx * far, my - nx * far - ny * far);
+              context.lineTo(mx - ny * far - nx * far, my + nx * far - ny * far);
+              context.closePath();
+              context.clip();
+            }
+            context.beginPath();
+            context.arc(0, 0, touchReach, 0, Math.PI * 2);
+            context.closePath();
+            context.fillStrokeShape(shape);
+            context.restore();
+          }}
+        />
+      )}
+
       {/* VISION (behind) */}
       {renderVision()}
 
@@ -598,7 +630,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
       {/* NUMBER (on top) — rotates with body, flips for readability */}
       {/* Numer zawodnika jest osobnym mechanizmem — NIE jest podpisem */}
       {player.number != null && (
-        <Group rotation={textRotation} listening={false}>
+        <Group name="upright" rotation={textRotation} listening={false}>
           <Text
             x={-r}
             y={-numberSize / 2}
@@ -707,6 +739,9 @@ export const PlayerNode = memo(PlayerNodeComponent, (prevProps, nextProps) => {
     prevProps.isPrintMode === nextProps.isPrintMode &&
     prevProps.isSelected === nextProps.isSelected &&
     prevProps.isAlone === nextProps.isAlone &&
+    prevProps.viewTurn === nextProps.viewTurn &&
+    prevProps.touchReach === nextProps.touchReach &&
+    JSON.stringify(prevProps.touchRivals) === JSON.stringify(nextProps.touchRivals) &&
     prevProps.isLocked === nextProps.isLocked &&
     prevProps.snapEnabled === nextProps.snapEnabled &&
     prevProps.zoom === nextProps.zoom &&

@@ -38,6 +38,7 @@ import { BoardPage } from './board/BoardPage';
 import { ExerciseWorkspace, SessionWorkspace } from './coaching/CoachingWorkspace';
 import { NewPlanDay } from './coaching/NewPlanDay';
 import { PlanCalendar } from './coaching/PlanCalendar';
+import { PlanDays } from './coaching/PlanDays';
 import { toDateValue } from './coaching/useSharedPlan';
 import type { LibrarySection } from './board/BoardRail';
 import { ModalOrchestrator } from './orchestrators/ModalOrchestrator';
@@ -500,6 +501,13 @@ export function AppShell() {
     if (type === 'session' && !sessionDay) return setPlanDayFor(() => (day: string) => void create(day));
     await create(sessionDay);
   }, [createProject, showOnPitch]);
+  /** A day picked in the list of plans: its plan opens, a free day gets a new one. */
+  const openPlanOfDay = (day: string) => {
+    // The list is newest first, so this is the latest plan of that day.
+    const plan = projectItems.find((item) => item.projectType === 'session' && item.sessionPlanDetails?.date === day);
+    if (plan) void handleStripOpen(plan.id);
+    else void handleStripCreate('session', undefined, day);
+  };
   // "Open in TMC Studio" on Rondopedia / Throwinpedia: /import/drill/:code and /import/plan/:id.
   // Step 1 reads the content once auth is known (RLS decides what this session sees) and
   // refreshes the project list so the Free / guest limits count real projects. A plan, or a
@@ -862,6 +870,12 @@ export function AppShell() {
           rename: projectsController.renameProject, saveStatus: projectSaveStatus,
           createPlan: () => void handleStripCreate('session'), folders: folderItems,
         }}
+        onCreateProject={async (type) => {
+          await handleStripCreate(type);
+          // Leaving a plan for a new board, the plan's own effect may have reopened its sheet meanwhile.
+          const ui = useUIStore.getState();
+          if (!type && ui.bottomStrip === 'session') ui.setBottomStrip(null);
+        }}
         onOpenProjectsDrawer={handleOpenProjectsDrawer}
         onCloseProjectsDrawer={() => setProjectsDrawerOpen(false)}
         librarySection={librarySection}
@@ -873,14 +887,10 @@ export function AppShell() {
               const plans = projectItems.filter((item) => item.projectType === 'session' && item.sessionPlanDetails?.date);
               return <PlanCalendar value={toDateValue(new Date())} today={new Date()}
                 planned={new Set(plans.map((item) => item.sessionPlanDetails!.date))}
-                onPick={(day) => {
-                  close();
-                  // The list is newest first, so this is the latest plan of that day.
-                  const plan = plans.find((item) => item.sessionPlanDetails!.date === day);
-                  if (plan) void handleStripOpen(plan.id);
-                  else void handleStripCreate('session', undefined, day);
-                }} />;
+                onPick={(day) => { close(); openPlanOfDay(day); }} />;
             }}
+            renderDays={() => <PlanDays onPick={openPlanOfDay}
+              planned={new Set(projectItems.filter((item) => item.projectType === 'session').map((item) => item.sessionPlanDetails?.date ?? ''))} />}
             onDescribeBoard={() => useUIStore.getState().setBottomStrip('exercise')}
             projects={projectItems.map((item) => item.id === cloudProjectId ? { ...item, name: shownName(document.name, document) } : item)}
             folders={folderItems}

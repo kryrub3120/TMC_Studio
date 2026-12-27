@@ -3,18 +3,20 @@
  * A tap pauses and brings the buttons back.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseButton, isDialogOpen, useTranslation, type Cycle, useLayer } from '@tmc/ui';
 import { CaptionStylePicker } from '../app/board/CaptionStylePicker';
 import { ViewSwitch } from '../app/board/ViewSwitch';
+import { ViewTurnButtons } from '../app/board/ViewTurnButtons';
+import { usePortraitView } from '../store/useViewTurnStore';
 import { EVENTS, track, trackExport } from '../lib/analytics';
 import { useBoardStore } from '../store';
 import { useUIStore } from '../store/useUIStore';
 import { usePlaybackStore, type ShowStrip } from '../store/usePlaybackStore';
 import { logger } from '../lib/logger';
 import { useAuthStore } from '../store/useAuthStore';
-import { canShare, download, exportImage, exportVideo, FRAMES, shapeOf, videoFileName, zipFiles } from './exportVideo';
+import { canSaveToPhotos, canShare, download, exportImage, exportVideo, FRAMES, shapeOf, videoFileName, zipFiles } from './exportVideo';
 import { PdfPages } from './PdfPages';
 import type { PerPage } from '../utils/boardPdf';
 import { asPicture } from './asPicture';
@@ -87,9 +89,11 @@ interface AnimationShowProps {
   resume: ShowResume | null;
   /** Opened from "save" or "share": the strip is there from the start. */
   opensWith: ShowStrip | null;
+  /** See ShowHost: the bars of the board stay around the pitch. */
+  area?: HTMLElement | null;
 }
 
-export default function AnimationShow({ show, name, loop, still, onClose, canSave, canSave25D, canSavePdf, onSavePdf, onComparePlans, step, resume, opensWith }: AnimationShowProps) {
+export default function AnimationShow({ show, name, loop, still, onClose, canSave, canSave25D, canSavePdf, onSavePdf, onComparePlans, step, resume, opensWith, area }: AnimationShowProps) {
   const { t } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const assets = useRef<StageAssets>(null);
@@ -122,9 +126,12 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   /** The pitch in the file, when the coach wants it other than on the board. */
   const [turned, setTurned] = useState<Orientation | undefined>(resume?.orientation);
   const boardPitch: Orientation = show.pitchSettings.orientation === 'portrait' ? 'portrait' : 'landscape';
+  /** On the screen of a phone or tablet the pitch lies as in 2D; files keep their own. */
+  const portraitView = usePortraitView();
+  const viewPitch: Orientation | undefined = portraitView === null ? undefined : portraitView ? 'portrait' : 'landscape';
   /** The PDF prints the board, which cannot be turned here. */
   const pdfChosen = action === 'save' && format === 'pdf';
-  const turnedTo = sheet === 'none' || pdfChosen ? undefined : turned;
+  const turnedTo = sheet === 'none' ? viewPitch : pdfChosen ? undefined : turned;
   /** A file looks like the board unless the coach chooses otherwise. */
   const boardLook: FileLook = useUIStore((s) => (s.isPrintMode ? 'print' : 'color'));
   const [chosenLook, setChosenLook] = useState<FileLook | undefined>(resume?.look);
@@ -374,7 +381,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       }
       const extension = files[0].name.slice(files[0].name.lastIndexOf('.') + 1);
       trackExport(extension === 'png' || extension === 'jpg' || extension === 'svg' || extension === 'gif' ? extension : 'video');
-      if (!canShare(...files)) {
+      if (!canSaveToPhotos(...files)) {
         download(files.length > 1 ? await zipFiles(files, name) : files[0]);
         setSaving({ step: 'downloaded' });
       } else if (still && files.length === 1) {
@@ -715,6 +722,36 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
 
   const playing = state === 'playing';
 
+  /** Between the bars of the board; saving and sharing take the whole screen. */
+  const inPlace = !!area && sheet === 'none';
+  const dock = usePlaybackStore((s) => s.dock);
+  const [box, setBox] = useState<CSSProperties>();
+  useLayoutEffect(() => {
+    if (!area) return;
+    const measure = () => {
+      const { top, left, width, height } = area.getBoundingClientRect();
+      setBox({ top, left, width, height, right: 'auto', bottom: 'auto' });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(area);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [area]);
+  // Between the bars the only view is the tilted one: from above is the board itself.
+  useEffect(() => { if (inPlace) setFlat(false); }, [inPlace]);
+  // "Save" and "Share" of the top bar, tapped while the show is open.
+  const asked = usePlaybackStore((s) => s.strip);
+  useEffect(() => {
+    if (!area || !asked) return;
+    usePlaybackStore.setState({ strip: null });
+    if (asked === 'share') openShare(); else openSheet();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asked]);
+
   // The buttons wrap to as many rows as they need; the seek bar stays under them.
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -744,7 +781,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   /** Pixels of the file for one drawing unit (see exportVideo). */
   const pixels = format === 'gif' && action === 'save' ? 0.75 : 1.5;
   const saveLabel = saving.step === 'busy' ? t('show.saving', { percent: saving.percent })
-    : saving.step === 'ready' ? t(isStillFormat(format) ? 'sharePost.button' : 'show.share')
+    : saving.step === 'ready' ? t('show.saveToGallery')
     : saving.step === 'downloaded' ? `${t('show.downloaded')} ✓`
     : need === 'account' ? t('showSheet.nextAccount')
     : need === 'pro' ? t('showSheet.nextPro')
@@ -797,8 +834,31 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       )}
     </>
   );
+  const playButton = !single && (
+    <button type="button" className="tmc-show-main" data-testid="show-play" onClick={toggle} disabled={state === 'loading'}
+      aria-label={playing ? t('bottomSteps.pause') : state === 'ended' ? t('show.again') : t('bottomSteps.play')}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d={playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M6 3l15 9-15 9z'} />
+      </svg>
+      {!area && (playing ? t('bottomSteps.pause') : state === 'ended' ? t('show.again') : t('bottomSteps.play'))}
+    </button>
+  );
+  const timeline = (
+    <>
+      <StepNumbers count={show.steps.length} current={current} onPick={showStep} testId="show-step" disabled={state === 'loading'} />
+      <span className="tmc-show-track">
+        <input ref={seek} type="range" min="0" max="1" step="any" defaultValue="0" aria-label={t('show.seek')} data-testid="show-seek"
+          disabled={state === 'loading'}
+          onInput={(event) => {
+            if (renderer.current) goTo(event.currentTarget.valueAsNumber * renderer.current.timeline.duration);
+          }} />
+        {marks.map((at, i) => <i key={i} aria-hidden="true" style={{ left: `calc(8px + ${at} * (100% - 16px))` }} />)}
+      </span>
+      <button type="button" data-testid="show-speed" aria-label={t('bottomSteps.speed', { speed })} onClick={nextSpeed}>{speed}×</button>
+    </>
+  );
   return createPortal(
-    <div className="tmc-show" role="dialog" tabIndex={-1} ref={dialog} aria-modal="true" aria-label={t('show.label')} data-testid="show" style={{ '--show-ratio': ratioOfFile } as CSSProperties} data-state={state} data-sheet={sheet === 'none' ? undefined : sheet}
+    <div className={inPlace ? 'tmc-show tmc-show-inplace' : 'tmc-show'} role="dialog" tabIndex={-1} ref={dialog} aria-modal={inPlace ? undefined : true} aria-label={t('show.label')} data-testid="show" style={{ '--show-ratio': ratioOfFile, ...(inPlace ? box : undefined) } as CSSProperties} data-state={state} data-sheet={sheet === 'none' ? undefined : sheet}
       data-titled={show.steps.some((s) => s.title) || undefined} data-column={sheet !== 'none' || undefined} data-tall={shape === 'tall' || undefined}
       data-touch-layer="" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
       <div className="tmc-show-stage">
@@ -825,14 +885,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
       </div>
       <div className="tmc-show-bar" ref={bar}>
         <div>
-          {!single && (
-            <button type="button" className="tmc-show-main" data-testid="show-play" onClick={toggle} disabled={state === 'loading'}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d={playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M6 3l15 9-15 9z'} />
-              </svg>
-              {playing ? t('bottomSteps.pause') : state === 'ended' ? t('show.again') : t('bottomSteps.play')}
-            </button>
-          )}
+          {!area && playButton}
           <ViewSwitch flatPreview={flat} onTilt={() => setFlat(false)} />
         </div>
         <div>
@@ -853,20 +906,9 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
           <CloseButton corner back={t('common.board')} data-testid="show-close" onClick={close} />
         </div>
       </div>
-      {!single && (
-        <div className="tmc-show-seek">
-          <StepNumbers count={show.steps.length} current={current} onPick={showStep} testId="show-step" disabled={state === 'loading'} />
-          <span className="tmc-show-track">
-          <input ref={seek} type="range" min="0" max="1" step="any" defaultValue="0" aria-label={t('show.seek')} data-testid="show-seek"
-            disabled={state === 'loading'}
-            onInput={(event) => {
-              if (renderer.current) goTo(event.currentTarget.valueAsNumber * renderer.current.timeline.duration);
-            }} />
-          {marks.map((at, i) => <i key={i} aria-hidden="true" style={{ left: `calc(8px + ${at} * (100% - 16px))` }} />)}
-          </span>
-          <button type="button" data-testid="show-speed" aria-label={t('bottomSteps.speed', { speed })} onClick={nextSpeed}>{speed}×</button>
-        </div>
-      )}
+      {!single && !area && <div className="tmc-show-seek">{timeline}</div>}
+      {!single && area && dock && createPortal(<div className="show-dock">{playButton}{timeline}</div>, dock)}
+      {inPlace && <ViewTurnButtons inShow />}
       {!playing && state !== 'loading' && show.steps.some((step) => step.title) && (
         <div className="tmc-show-style"><CaptionStylePicker compact /></div>
       )}

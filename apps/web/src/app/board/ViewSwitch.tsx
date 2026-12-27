@@ -14,7 +14,8 @@ export function ViewSwitch({ className = '', flatPreview = false, onTilt }: {
   const { t } = useTranslation();
   const isShowOpen = usePlaybackStore((s) => s.isShowOpen);
   // The show has its own switch.
-  if (isShowOpen && className) return null;
+  // On a touch screen the show lies between the bars, so the switch in the header stays.
+  if (isShowOpen && className && !hasCoarsePointer()) return null;
   const openShow = () => {
     if (isShowOpen) {
       if (flatPreview) onTilt?.();

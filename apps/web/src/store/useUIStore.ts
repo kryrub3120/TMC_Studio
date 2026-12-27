@@ -195,7 +195,9 @@ interface UIState {
   planFull: boolean;
   setPlanFull: (full: boolean) => void;
   /** What the command palette or the phone menu asked of the plan bar; 'board' adds the open board. */
-  planAsk: 'date' | 'add' | 'more' | 'board' | null;
+  planAsk: 'date' | 'add' | 'more' | 'board' | 'return' | null;
+  /** A board drawn for the plan: the phone shows the way back to it. */
+  planReturn: boolean;
   squadStripTeam: Team;
 
   // Club identity and reusable staff, available to every signed-in coach.
@@ -472,6 +474,7 @@ export const useUIStore = create<UIState>()(
       planFull: keptPlanFull(),
       setPlanFull: (planFull) => set({ planFull: keepPlanFull(planFull) }),
       planAsk: null,
+      planReturn: false,
       squadStripTeam: 'home',
       coachingProfile: DEFAULT_COACHING_PROFILE,
       breakpoint: typeof window !== 'undefined' ? getBreakpoint(window.innerWidth) : 'xl',

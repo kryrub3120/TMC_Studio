@@ -161,16 +161,25 @@ export function useTouchGestures(options: TouchGesturesOptions) {
         const newEffective = newUserZoom * fitZoom;
 
         // Compute pan with clamp (using current start offset + movement)
-        const newPanX = pinch.startPanOffset.x + dx;
-        const newPanY = pinch.startPanOffset.y + dy;
-
+        // The spot between the fingers stays between them.
+        const box = container!.getBoundingClientRect();
+        const atX = pinch.startCenter.x - box.left;
+        const atY = pinch.startCenter.y - box.top;
+        const grow = newEffective / (pinch.startZoom * fitZoom);
+        const width = canvasWidth * newEffective;
+        const height = canvasHeight * newEffective;
         const clamped = clampPanOffset(
-          newPanX, newPanY,
-          canvasWidth * newEffective, canvasHeight * newEffective,
+          atX - (atX - pinch.startPanOffset.x) * grow + dx,
+          atY - (atY - pinch.startPanOffset.y) * grow + dy,
+          width, height,
           containerSize.width, containerSize.height,
           PAN_CLAMP_MARGIN,
         );
-        setPanOffset(clamped);
+        // A board smaller than its place stays in the middle.
+        setPanOffset({
+          x: width < containerSize.width ? (containerSize.width - width) / 2 : clamped.x,
+          y: height < containerSize.height ? (containerSize.height - height) / 2 : clamped.y,
+        });
 
       }
     };

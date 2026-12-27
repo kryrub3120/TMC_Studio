@@ -87,6 +87,11 @@ Zmieniasz gest, klik lub skrót = popraw tabelę w tym samym PR.
 | `⌘` / `Ctrl` / `Shift` + klik | dodaje do zaznaczenia | bez zmian |
 | Klik / dotknięcie linii obrysu | zaznacza obrys: „Usuń obrys” obok, także `Del` | bez zmian |
 | Dwuklik | na zawodniku numer; na elemencie właściwości; kończy strefę wielokątną | bez zmian |
+| Palec obok zawodnika (telefon, tablet) | łapie najbliższego w zasięgu 24 px | wdrożone |
+| Przeciągnięcie zaznaczonej grupy palcem | przesuwa całą grupę, jedno „cofnij” | wdrożone |
+| Kółka w rogu boiska (telefon, tablet) | górne obraca boisko, kłódka blokuje obrót przy przekręceniu urządzenia; tylko widok, pamiętane na urządzeniu | wdrożone |
+| 2,5D (telefon, tablet) | stoi w miejscu boiska, paski zostają; dotknięcie narzędzia zamyka 2,5D | wdrożone |
+| iPad i tablet z Androidem (od 600 px szerokości i 500 px wysokości) | jeden zestaw pasków; w Focusie zostają, z menu ☰ i „Focus ✕” | wdrożone |
 | Telefon | te same gesty dotykowe; Focus nie włącza się sam | najpierw oglądanie, pokazywanie i eksport; rysowanie nie jest priorytetem |
 | Gesty Safari na Macu | w kodzie nie ma obsługi | ustalić |
 

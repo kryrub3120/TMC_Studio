@@ -82,18 +82,26 @@ test("locked view blocks pinch zoom and after unlocking zoom works, selection an
       dataset.userZoom, dataset.panX, dataset.panY,
     ]);
     // The zoom group also holds the view button, so pick − and + themselves.
-    const buttons = page.getByTestId("focus-zoom").locator('button:not([data-testid="view-button"])');
+    const buttons = page.getByTestId("bar-zoom").getByRole("button", { name: /Oddal|Przybliż|Zoom (in|out)/ });
     const initial = await view();
-    await buttons.last().tap();
-    await nextFrame(page);
-    const before = await view();
-    expect(Number(before[0])).toBeGreaterThan(Number(initial[0]));
-    await pinch();
-    await nextFrame(page);
-    expect(await view()).toEqual(before);
-    await buttons.first().tap();
-    await nextFrame(page);
-    expect(await view()).toEqual(initial);
+    // A tablet's Focus keeps the bar of the editor, so its buttons follow the coach's own lock.
+    if (priorLock === "true") {
+      await expect(buttons.last()).toBeDisabled();
+      await pinch();
+      await nextFrame(page);
+      expect(await view()).toEqual(initial);
+    } else {
+      await buttons.last().tap();
+      await nextFrame(page);
+      const before = await view();
+      expect(Number(before[0])).toBeGreaterThan(Number(initial[0]));
+      await pinch();
+      await nextFrame(page);
+      expect(await view()).toEqual(before);
+      await buttons.first().tap();
+      await nextFrame(page);
+      expect(await view()).toEqual(initial);
+    }
     await page.getByTestId("touch-exit-focus").tap();
     await expect(lockButton).toHaveAttribute("aria-pressed", priorLock);
     await nextFrame(page);

@@ -4,6 +4,7 @@
  * Adds corner drag-handles for uniform scale resize (rotation-aware).
  */
 
+import { pressPoint } from './groupPress';
 import React from 'react';
 import type Konva from 'konva';
 import { rotationFromTouch, roundHandleHit, useHandleTouch } from './useHandleTouch';
@@ -13,6 +14,8 @@ import { EQUIPMENT_RENDERERS, getEquipmentHitBounds } from './equipment';
 import { cursorGrab, cursorDefault, applyGrabbing, applyGrab } from './cursorUtils';
 
 export interface EquipmentNodeProps {
+  /** How far the board is turned on screen. */
+  viewTurn?: number;
   element: EquipmentElement;
   isSelected: boolean;
   isLocked?: boolean;
@@ -51,6 +54,7 @@ export const EquipmentNode: React.FC<EquipmentNodeProps> = ({
   onDragStart,
   onRotate,
   onResize,
+  viewTurn = 0,
 }) => {
   const { id, position, equipmentType, variant, rotation, color, scale } = element;
   const groupRef = React.useRef<any>(null);
@@ -105,18 +109,8 @@ export const EquipmentNode: React.FC<EquipmentNodeProps> = ({
       return;
     }
 
-    const stage = e.target.getStage?.();
-    const rect = stage?.container().getBoundingClientRect();
-    if (!rect) {
-      setMultiDragActive(false);
-      return;
-    }
-
-    const shouldMultiDrag = onDragStart(
-      id,
-      e.evt.clientX - rect.left,
-      e.evt.clientY - rect.top
-    );
+    const at = pressPoint(e);
+    const shouldMultiDrag = !!at && onDragStart(id, at.x, at.y);
     if (shouldMultiDrag) {
       e.cancelBubble = true;
       setMultiDragActive(true);
@@ -245,6 +239,9 @@ export const EquipmentNode: React.FC<EquipmentNodeProps> = ({
     { pos: 'sw', x: bx0, y: by1, cursor: 'nesw-resize' },
   ];
 
+  const standing = element.equipmentType === 'cone' || element.equipmentType === 'pole'
+    || (element.equipmentType === 'mannequin' && element.variant === 'standard');
+
   return (
     <Group
       ref={groupRef}
@@ -268,6 +265,7 @@ export const EquipmentNode: React.FC<EquipmentNodeProps> = ({
         onTap={handleClick}
         onContextMenu={handleContextMenu}
         onMouseDown={handleMouseDown}
+          onTouchStart={handleMouseDown}
         onPointerDown={handleMouseDown}
         onMouseEnter={isLocked ? cursorDefault : cursorGrab}
         onMouseLeave={cursorDefault}
@@ -289,8 +287,8 @@ export const EquipmentNode: React.FC<EquipmentNodeProps> = ({
         />
       )}
 
-      {/* Equipment shape (listening=false) */}
-      <Group listening={false}>
+      {/* Equipment shape (listening=false). Cones, poles and dummies are seen from the side: they keep standing. */}
+      <Group listening={false} name={standing ? 'upright' : undefined} rotation={standing ? -viewTurn : 0}>
         {ShapeComponent && <ShapeComponent color={effectiveColor} scale={effScale} variant={variant} />}
       </Group>
 

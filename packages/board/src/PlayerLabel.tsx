@@ -59,9 +59,13 @@ export interface PlayerLabelProps {
   facing?: number;
   /** White with a black frame, for paper. */
   print?: boolean;
+  /** How far the board is turned on screen; the name stays upright, under the player as seen. */
+  viewTurn?: number;
+  /** The side on the board as the project has it, used for files. */
+  flatSide?: LabelSide;
 }
 
-export const PlayerLabel = memo(function PlayerLabel({ player, teamSettings, side, nextSide, progress = 0, facing, print = false }: PlayerLabelProps) {
+export const PlayerLabel = memo(function PlayerLabel({ player, teamSettings, side, nextSide, progress = 0, facing, print = false, viewTurn = 0, flatSide }: PlayerLabelProps) {
   const ref = useRef<Konva.Group>(null);
   const family = useBoardFont();
   const body = playerLabelBody(player, facing);
@@ -81,9 +85,11 @@ export const PlayerLabel = memo(function PlayerLabel({ player, teamSettings, sid
   const from = labelOffset(side, body, body.label, LABEL_GAP);
   const to = nextSide ? labelOffset(nextSide, body, body.label, LABEL_GAP) : from;
   const inner = width - STRIPE - PAD * 2;
+  const flat = labelOffset(flatSide ?? side, body, body.label, LABEL_GAP);
   return (
-    <Group ref={ref} x={player.position.x} y={player.position.y} opacity={player.opacity ?? 1} listening={false}>
-      <Group x={from.x + (to.x - from.x) * progress - width / 2} y={from.y + (to.y - from.y) * progress - height / 2}>
+    <Group ref={ref} name="upright" rotation={-viewTurn} x={player.position.x} y={player.position.y} opacity={player.opacity ?? 1} listening={false}>
+      <Group x={from.x + (to.x - from.x) * progress - width / 2} y={from.y + (to.y - from.y) * progress - height / 2}
+        flatPlace={viewTurn ? { x: flat.x - width / 2, y: flat.y - height / 2 } : undefined}>
         <Rect width={width} height={height} cornerRadius={4} fill={print ? '#ffffff' : 'rgba(11,20,37,0.92)'}
           stroke={print ? '#000000' : undefined} strokeWidth={print ? 1 : 0} perfectDrawEnabled={false} />
         <Rect width={STRIPE} height={height} cornerRadius={[4, 0, 0, 4]} fill={playerColors(player, teamSettings).fill} perfectDrawEnabled={false} />

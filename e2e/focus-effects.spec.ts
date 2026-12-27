@@ -4,7 +4,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { boardOrigin, boardScale, nextFrame, settled } from './board-touch-helpers';
+import { boardOrigin, boardScale, nextFrame, settled, fromRail } from './board-touch-helpers';
 import { boardViewport, clearBoard, expectSingleCloudProject, openBoard, useCloudUser, type StoredPosition } from './cloud-board';
 
 test.use({ hasTouch: true, viewport: { width: 1194, height: 834 } });
@@ -21,9 +21,7 @@ async function team(page: Page, user: string) {
   await openBoard(page);
   await clearBoard(page);
   if (await page.getByTestId('touch-exit-focus').isHidden()) await page.keyboard.press('f');
-  await page.getByTestId('focus-open-formations').tap();
-  await page.getByTestId('focus-formation-4-3-3').tap();
-  await page.getByTestId('strip-close').tap();
+  await fromRail(page, 'formations', () => page.getByTestId('focus-formation-4-3-3').tap());
   await expect(boardViewport(page)).toHaveAttribute('data-element-count', '11');
   await expect.poll(async () => (await steps(page, user))[0].elements.length, { timeout: 15_000 }).toBe(11);
   const players = (await steps(page, user))[0].elements;
@@ -90,7 +88,7 @@ test('a bright area and the words of a player belong to one step', async ({ page
 
 test('saves a picture of the step, flat or in 2.5D', async ({ page }) => {
   await team(page, 'dev-e2e-effects-picture');
-  await page.getByTestId('focus-picture').tap();
+  await page.getByTestId('topbar-save-image').tap();
   await expect(page.getByTestId('show')).toHaveAttribute('data-state', 'paused');
   await expect(page.getByTestId('show-flat')).toHaveAttribute('aria-pressed', 'true');
   const save = async () => {
@@ -109,7 +107,7 @@ test('saves a picture of the step, flat or in 2.5D', async ({ page }) => {
   // Opened from the board, so closing led back there; the show opens tilted.
   await page.getByTestId('view-tilted').filter({ visible: true }).first().tap();
   await settled(page);
-  await page.getByTestId('show-save').tap();
+  await page.getByTestId('topbar-save-image').tap();
   await nextFrame(page);
   expect((await save()).equals(flat)).toBe(false);
   await expect(page.getByRole('alert')).toHaveCount(0);
