@@ -193,6 +193,7 @@ interface ModalOrchestratorProps {
   // Upgrade Success Modal
   upgradeSuccessModalOpen: boolean;
   onCloseUpgradeSuccessModal: () => void;
+  onCreateTeam?: () => void;
   upgradedTier: 'pro' | 'team';
   subscriptionActivating: boolean;
 }
@@ -409,6 +410,7 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
       <UpgradeSuccessModal
         isOpen={props.upgradeSuccessModalOpen}
         onClose={props.onCloseUpgradeSuccessModal}
+        onCreateTeam={props.onCreateTeam}
         plan={props.upgradedTier}
         mode={props.subscriptionActivating ? 'activating' : 'success'}
       />

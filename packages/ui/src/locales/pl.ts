@@ -1090,6 +1090,7 @@ export const pl: Dictionary = {
     activatingDescription: 'To może potrwać kilka sekund.',
     title: 'Witaj w planie {{plan}}',
     description: 'Płatność się powiodła, a plan jest aktywny.',
+    createTeam: 'Utwórz Team',
     cta: 'Wróć do tablicy',
   },
   limits: {

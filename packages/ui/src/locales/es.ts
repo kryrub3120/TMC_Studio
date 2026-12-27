@@ -1090,6 +1090,7 @@ export const es: Dictionary = {
     activatingDescription: 'Puede tardar unos segundos.',
     title: 'Te damos la bienvenida a {{plan}}',
     description: 'El pago se ha completado y tu plan está activo.',
+    createTeam: 'Crear tu Team',
     cta: 'Volver a la pizarra',
   },
   limits: {

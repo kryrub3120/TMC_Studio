@@ -32,6 +32,7 @@ Zaakceptowane przez Krystiana 27.12. Makieta zostaje poza repozytorium (repo jes
 - Zmiany nazwy składu, który nie jest na boisku (usunąć go już można: Ustawienia → Skład i stroje).
 - Zajęte pole działa w „Więcej o treningu” i w arkuszu konspektu, nie w tabeli zadań sztabu i grupach.
 - Dodawanie wielu drużyn i trenerów naraz z listy (nie ma go w zaakceptowanej makiecie).
+- Włączania dodatkowych modułów Klubu w TMC Admin (baza je przechowuje, modułów jeszcze nie ma).
 - Usunięcie starych tabel `teams`, `team_members`, `team_invites` i `profiles.team_id`: osobny PR, bo nie da się go cofnąć.
 - Konflikt rysunku po pracy bez internetu: druga wersja zapisuje się jako prywatna kopia, bez okna.
 

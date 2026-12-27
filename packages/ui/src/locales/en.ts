@@ -1284,6 +1284,7 @@ export const en = {
     activatingDescription: 'This can take a few seconds.',
     title: 'Welcome to {{plan}}',
     description: 'Your payment went through and your plan is active.',
+    createTeam: 'Set up your Team',
     cta: 'Back to the board',
   },
   limits: {
