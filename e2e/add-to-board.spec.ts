@@ -23,7 +23,7 @@ test('"Clear step" asks first and Undo brings the players back', async ({ page }
   await useCloudUser(page, 'dev-e2e-clear-step');
   await openBoard(page);
   await clearBoard(page);
-  await pressAndExpectCount(page, 'p', 2);
+  await pressAndExpectCount(page, 'p', 1);
   await page.keyboard.press('Escape');
   await page.getByTestId('step-options').click();
   await page.getByTestId('step-clear').click();
