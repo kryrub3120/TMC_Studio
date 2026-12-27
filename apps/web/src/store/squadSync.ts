@@ -10,7 +10,7 @@ import { translate } from '@tmc/ui';
 import { createMySquad, getMySquad, saveSquad } from '../lib/supabase';
 import { logger } from '../lib/logger';
 import {
-  mergeSquads, profileWithSquad, same, squadFromProfile,
+  mergeSquads, profileWithSquad, same, shownWithout, squadFromProfile, withoutLineup,
   type CloudSquad, type DefaultNames, type Shown, type SquadContent,
 } from '../lib/squadData';
 import { useUIStore } from './useUIStore';
@@ -213,6 +213,35 @@ export async function addLineup() {
     if (next !== null) pair = [shownOf(server)[0], lineupNames.length];
   });
   if (pair) await showLineups(pair);
+}
+
+/** How many players saved lineup `lineup` of the open squad has. */
+export const lineupSize = (lineup: number) => synced?.squad.players.filter((p) => p.lineup === lineup).length ?? 0;
+
+/** Removes a saved lineup of the open Club squad, with its players. */
+export function removeLineup(lineup: number) {
+  clearTimeout(timer);
+  void run(push);
+  return run(async () => {
+    if (!synced) return;
+    const { userId, squad } = synced;
+    const server = await getMySquad(userId, squad.id);
+    // Somebody changed the list since it was shown here: the number may mean another squad now.
+    if (!server || server.lineupNames.length <= 2 || server.lineupNames[lineup - 1] !== squad.lineupNames[lineup - 1]) return load();
+    let version: number | null = server.version;
+    for (const { players, ...fields } of withoutLineup(content(server), lineup)) {
+      version = await saveSquad(server.id, version, fields, players);
+      if (version === null) break; // Somebody else saved in between: show what there is.
+    }
+    try {
+      if (version !== null) {
+        localStorage.setItem(LINEUPS_STORAGE_KEY, JSON.stringify({ ...readPairs(), [server.id]: shownWithout(shownOf(server), lineup) }));
+      }
+      localStorage.removeItem(SQUAD_STORAGE_KEY);
+    } catch { /* Private mode: the first two are shown. */ }
+    synced = null;
+    await load();
+  });
 }
 
 /** Called once the account's preferences are loaded; null when nobody is signed in. */

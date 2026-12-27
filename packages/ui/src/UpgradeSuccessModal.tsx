@@ -10,6 +10,8 @@ import { CloseButton } from './CloseButton.js';
 interface UpgradeSuccessModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** A Team just bought and not yet set up: the main button goes there. */
+  onCreateTeam?: () => void;
   plan: 'pro' | 'team';
   mode?: 'activating' | 'success'; // activating = loading, success = celebration
 }
@@ -17,6 +19,7 @@ interface UpgradeSuccessModalProps {
 export function UpgradeSuccessModal({
   isOpen,
   onClose,
+  onCreateTeam,
   plan,
   mode = 'success',
 }: UpgradeSuccessModalProps) {
@@ -83,10 +86,10 @@ export function UpgradeSuccessModal({
             </ul>
             <button
               type="button"
-              onClick={onClose}
+              onClick={onCreateTeam ?? onClose}
               className="min-h-11 w-full rounded-lg bg-accent px-4 py-3 font-semibold text-[#062016] transition-colors hover:bg-accent-hover"
             >
-              {t('upgradeSuccess.cta')}
+              {t(onCreateTeam ? 'upgradeSuccess.createTeam' : 'upgradeSuccess.cta')}
             </button>
           </>
         )}

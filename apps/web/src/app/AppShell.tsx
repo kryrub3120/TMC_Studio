@@ -1290,6 +1290,11 @@ export function AppShell() {
         // Upgrade Success Modal
         upgradeSuccessModalOpen={billingController.upgradeSuccessModalOpen}
         onCloseUpgradeSuccessModal={() => billingController.closeUpgradeSuccessModal()}
+        // A new Team still has to be named, and asked about the coach's own squad.
+        onCreateTeam={billingController.upgradedTier === 'team' && !organizationPanelProps.organization ? () => {
+          billingController.closeUpgradeSuccessModal();
+          openSettings('club');
+        } : undefined}
         upgradedTier={billingController.upgradedTier}
         subscriptionActivating={billingController.subscriptionActivating}
       />

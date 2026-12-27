@@ -156,7 +156,7 @@ interface SettingsModalProps {
   onUpdateTeam?: (team: Team, settings: Partial<TeamSetting>) => void;
   coachingProfile?: CoachingProfile;
   /** A Club squad may hold more than two squads; two of them are on the pitch. */
-  lineups?: { names: string[]; shown: [number, number]; onShow: (pair: [number, number]) => void; onAdd: () => void };
+  lineups?: { names: string[]; shown: [number, number]; onShow: (pair: [number, number]) => void; onAdd: () => void; onRemove: (lineup: number) => void };
   onUpdateCoachingProfile?: (profile: CoachingProfile) => void;
   pitchSettings?: PitchSettings;
   onUpdatePitch?: (settings: Partial<PitchSettings>) => void;
@@ -1332,6 +1332,13 @@ export function SettingsModal({
                       <button type="button" className="h-9 rounded-lg border border-border px-3 text-sm font-semibold text-text" onClick={lineups.onAdd}>
                         {t('club.addLineup')}
                       </button>
+                      {lineups.names.length > 2 && (
+                        <select className={textInput} value="" aria-label={t('club.removeLineup')}
+                          onChange={(event) => lineups.onRemove(Number(event.target.value))}>
+                          <option value="" disabled>{t('club.removeLineup')}</option>
+                          {lineups.names.map((name, index) => <option key={index} value={index + 1}>{name}</option>)}
+                        </select>
+                      )}
                     </div>
                   )}
                   <p className="text-xs text-muted">{t('myTeam.hint')}</p>
