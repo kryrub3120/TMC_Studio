@@ -20,6 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - „Zapisz” w oknie zapisu czeka, aż obraz będzie gotowy. Wcześniej kliknięcie tuż po otwarciu okna nie robiło nic.
 - Test produkcji (smoke) rusza po każdym wdrożeniu i czeka na opublikowanie nowej wersji (`/version.json`).
 
+### Dane konta na wspólnym komputerze
+- Naprawione: po wylogowaniu skład i sztab zostawały w przeglądarce i trafiały na następne konto. Teraz zostają przy swoim koncie i wracają po ponownym zalogowaniu. Praca gościa nadal przechodzi na konto, na które się zaloguje.
+
+### Zakładanie konta: regulamin i powitanie
+- Przy każdym przycisku, który może założyć konto (okno logowania, także link do logowania, panel konta przy eksporcie i udostępnianiu, strony bibliotek): akceptacja regulaminu, 16 lat i link do polityki prywatności w języku użytkownika.
+- Nowe konto (także przez Google) dostaje raz mail „Witamy” z regulaminem w załączniku; na koncie zapisuje się wersja regulaminu i godzina akceptacji (bez migracji bazy).
+
 ## [0.25.0] - 2026-12-27
 
 ### Stare tabele Team (2026-12-27)

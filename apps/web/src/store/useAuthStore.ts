@@ -6,6 +6,7 @@
  */
 
 import { useClubStore } from './useClubStore';
+import { BOARD_OWNER_KEY, changeAccount, checkAccountData } from './accountData';
 import { claimSocialSource } from '../lib/socialSource';
 import { logger } from '../lib/logger';
 import { authErrorKey } from '../lib/authErrors';
@@ -134,8 +135,10 @@ let authUnsubscribe: (() => void) | null = null;
  * and merges them into useUIStore. Must be called from any auth path that
  * establishes a session (init, restore, Google popup, fallback).
  */
-async function applyCloudPreferences(cloudPrefs?: any): Promise<void> {
+async function applyCloudPreferences(cloudPrefs: any, userId: string): Promise<void> {
   const { useUIStore } = await import('./useUIStore');
+  // Signed out or switched while they were on the way: they are not for this account.
+  if (useAuthStore.getState().user?.id !== userId) return;
   // The saved team comes from its own tables, after the preferences.
   const loadSquad = () => {
     const { user, isPro } = useAuthStore.getState();
@@ -332,7 +335,7 @@ export const useAuthStore = create<AuthState>()(
                 logger.debug('[Auth] Loading preferences from cloud...');
                 try {
                   const cloudPrefs = await getPreferences();
-                  await applyCloudPreferences(cloudPrefs);
+                  await applyCloudPreferences(cloudPrefs, user.id);
                   logger.debug('[Auth] Preferences loaded from cloud');
                 } catch (error) {
                   logger.error('[Auth] Failed to load preferences:', error);
@@ -403,7 +406,7 @@ export const useAuthStore = create<AuthState>()(
                 // Load preferences
                 try {
                   const cloudPrefs = await getPreferences();
-                  await applyCloudPreferences(cloudPrefs);
+                  await applyCloudPreferences(cloudPrefs, user.id);
                   logger.debug('[Auth] Preferences loaded from cloud (fallback)');
                 } catch (error) {
                   logger.error('[Auth] Failed to load preferences (fallback):', error);
@@ -454,7 +457,7 @@ export const useAuthStore = create<AuthState>()(
                   // Load preferences for existing session
                   try {
                     const cloudPrefs = await getPreferences();
-                    await applyCloudPreferences(cloudPrefs);
+                    await applyCloudPreferences(cloudPrefs, user.id);
                     logger.debug('[Auth] Preferences loaded from cloud');
                   } catch (error) {
                     logger.error('[Auth] Failed to load preferences:', error);
@@ -632,7 +635,7 @@ export const useAuthStore = create<AuthState>()(
               try {
                 const cloudPrefs = await getPreferences();
                 // B1.4 + B1.5: load cloud prefs (or push local if first login)
-                await applyCloudPreferences(cloudPrefs);
+                await applyCloudPreferences(cloudPrefs, user.id);
               } catch (error) {
                 logger.error('[Auth] Failed to load/preferences after Google login:', error);
               }
@@ -833,6 +836,8 @@ export const useAuthStore = create<AuthState>()(
             // 2. Clear persisted board document from localStorage
             localStorage.removeItem('tmc-studio-board');
             
+            localStorage.removeItem(BOARD_OWNER_KEY);
+            
             // 3. Clear any active autosave timer
             boardState.clearAutoSaveTimer();
             
@@ -990,6 +995,7 @@ export const useAuthStore = create<AuthState>()(
             const boardState = useBoardStore.getState();
             boardState.newDocument();
             localStorage.removeItem('tmc-studio-board');
+            localStorage.removeItem(BOARD_OWNER_KEY);
             boardState.clearAutoSaveTimer();
           } catch (error) {
             logger.error('[Auth][DEV] Failed to clean up board state:', error);
@@ -1069,10 +1075,18 @@ if (typeof window !== 'undefined') {
   });
 }
 
-// The next account on this browser starts with its own team.
+// The next account on this browser starts with its own team. Runs before the new
+// account's preferences are loaded.
 useAuthStore.subscribe((state, previous) => {
-  if (previous.user && !state.user) {
+  if (state.user?.id === previous.user?.id) return;
+  if (previous.user) {
     useClubStore.getState().clear();
-    void import('./squadSync').then(({ syncSquad }) => syncSquad(null));
+    void import('./squadSync').then(({ syncSquad }) => { if (!useAuthStore.getState().user) return syncSquad(null); });
   }
+  changeAccount(state.user?.id ?? null);
 });
+
+if (typeof window !== 'undefined') {
+  const { isMockUser, user } = useAuthStore.getState();
+  checkAccountData(isMockUser ? user?.id ?? null : null);
+}

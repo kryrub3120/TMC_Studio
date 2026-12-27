@@ -12,8 +12,8 @@ export function siteLoginCopy(body: Record<SiteLanguage, string>): Record<SiteLa
       send: "Send sign-in link",
       emailSent: "Check your inbox and open the sign-in link in this browser.",
       finePrint: "Password-free. The link is valid for one hour. No card needed.",
-      consent: "By creating an account, you agree to the",
-      consentAnd: "and",
+      consent: "By creating an account, you accept the",
+      consentAnd: "and confirm that you are at least 16. About your data:",
       back: "Back",
       familyTitle: "One account for all your tools",
       familyDescriptions: {
@@ -40,7 +40,7 @@ export function siteLoginCopy(body: Record<SiteLanguage, string>): Record<SiteLa
       emailSent: "Sprawdź skrzynkę i otwórz link do logowania w tej samej przeglądarce.",
       finePrint: "Bez hasła: dostaniesz link ważny 1 godzinę. Bez karty płatniczej.",
       consent: "Zakładając konto, akceptujesz",
-      consentAnd: "i",
+      consentAnd: "i oświadczasz, że masz co najmniej 16 lat. O danych:",
       back: "Wróć",
       familyTitle: "Jedno konto we wszystkich narzędziach",
       familyDescriptions: {
@@ -67,7 +67,7 @@ export function siteLoginCopy(body: Record<SiteLanguage, string>): Record<SiteLa
       emailSent: "Revisa tu correo y abre el enlace en este mismo navegador.",
       finePrint: "Sin contraseña. El enlace caduca en una hora. No necesitas tarjeta.",
       consent: "Al crear una cuenta, aceptas las",
-      consentAnd: "y la",
+      consentAnd: "y declaras que tienes al menos 16 años. Sobre tus datos:",
       back: "Volver",
       familyTitle: "Una cuenta para todas tus herramientas",
       familyDescriptions: {
