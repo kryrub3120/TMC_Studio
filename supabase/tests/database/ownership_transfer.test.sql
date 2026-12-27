@@ -32,8 +32,8 @@ select pg_temp.login(2);
 select throws_ok($$ select public.transfer_ownership('e1000000-0000-0000-0000-0000000000c1',
   'e1000000-0000-0000-0000-000000000002') $$, 'P0001', 'Only the current owner can transfer ownership', 'a member cannot transfer');
 select pg_temp.login(1);
-select throws_ok($$ update public.organization_members set role = 'member'
-  where user_id = 'e1000000-0000-0000-0000-000000000001' $$, 'P0001', null, 'the owner cannot step down by hand');
+update public.organization_members set role = 'member' where user_id = 'e1000000-0000-0000-0000-000000000001';
+select is(pg_temp.role_of(1), 'owner', 'the owner cannot step down by hand');
 select throws_ok($$ select public.transfer_ownership('e1000000-0000-0000-0000-0000000000c1',
   'e1000000-0000-0000-0000-000000000009') $$, 'P0001', null, 'only to a member');
 
@@ -50,8 +50,8 @@ select is(pg_temp.role_of(1), 'member', 'the old owner is a member');
 select throws_ok($$ select public.transfer_ownership('e1000000-0000-0000-0000-0000000000c1',
   'e1000000-0000-0000-0000-000000000002') $$, 'P0001', 'Only the current owner can transfer ownership', 'the old owner lost the right');
 select pg_temp.login(3);
-select throws_ok($$ update public.organization_members set role = 'member'
-  where user_id = 'e1000000-0000-0000-0000-000000000003' $$, 'P0001', null, 'the new owner cannot be demoted by hand');
+update public.organization_members set role = 'member' where user_id = 'e1000000-0000-0000-0000-000000000003';
+select is(pg_temp.role_of(3), 'owner', 'the new owner cannot be demoted by hand');
 select throws_ok($$ delete from public.organization_members
   where user_id = 'e1000000-0000-0000-0000-000000000003' $$, 'P0001', null, 'or removed');
 select pg_temp.login(1);

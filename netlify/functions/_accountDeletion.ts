@@ -135,9 +135,12 @@ export async function deleteUserAccount(
   }
 
   // 3. Files.
-  const projects = await supabase.from('projects').select('id').eq('user_id', userId);
+  const projects = await supabase.from('projects').select('id, organization_id').eq('user_id', userId);
   if (projects.error) fail('projects', projects.error);
-  const thumbnails = (projects.data ?? []).map((row) => `${String(row.id)}/thumbnail.png`);
+  // Work in a club that stays is handed to the club's owner, with its thumbnail.
+  const thumbnails = (projects.data ?? [])
+    .filter((row) => !row.organization_id || ownedIds.includes(String(row.organization_id)))
+    .map((row) => `${String(row.id)}/thumbnail.png`);
   if (thumbnails.length > 0) {
     const removed = await supabase.storage.from('thumbnails').remove(thumbnails);
     if (removed.error) fail('thumbnails', removed.error);
