@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gładzik: szczypanie przybliża dwa razy mocniej (wystarcza jedna ręka), a tablica przerysowuje się raz na klatkę, bez przeliczania całej strony.
 - Po zalogowaniu na szerokim ekranie język jest w górnym pasku.
 - Język wybrany w aplikacji zostaje po odświeżeniu, także po wejściu z linku z `?lang=`.
+- Przejście ze strony publicznej (np. angielskiej „/”) na tablicę nie zmienia już wybranego języka na język tamtej strony.
 
 ### Dane konta na wspólnym komputerze
 - Naprawione: po wylogowaniu skład i sztab zostawały w przeglądarce i trafiały na następne konto. Teraz zostają przy swoim koncie i wracają po ponownym zalogowaniu. Praca gościa nadal przechodzi na konto, na które się zaloguje.
