@@ -1,6 +1,7 @@
 # Sesja: przeglądanie, usuwanie i linki
 
-Status: PROPOZYCJA z 28.12.2026, czeka na „ok” Krystiana. Kod aplikacji bez zmian.
+Status: części 1 i 2 DO WDROŻENIA (Krystian, 27.12.2026, 23:45: „Przemyśl to kompleksowo, zaktualizuj makietę, no i lecimy”).
+Część 3 (link do sesji) później, osobny PR; migracja po osobnym „tak”.
 Obrazy: `strona/img/c-sesja*`, `c-linksesji*`, `c-linkcw-pc`. Źródło makiety: `docs/handoff/makiety/sesja/`
 (`makieta.mjs`, `sesja.css`; `zrzuty.mjs` wstawia ją w działającą aplikację). To wzór wyglądu, nie kod do wklejenia.
 Życzenie Krystiana (27.12, 23:34): plan w prawym pasku, ćwiczenia mają się przełączać, czytelne usuwanie, link do
@@ -20,23 +21,56 @@ Obrazy: `strona/img/c-sesja*`, `c-linksesji*`, `c-linkcw-pc`. Źródło makiety:
 **Układ**
 - Panel z prawej (`SidePanel`): 400 px z myszą, 360 px na iPadzie w poziomie. iPad w pionie: 460 px pod boiskiem,
   lista z lewej, wybrane ćwiczenie z prawej. Dolny pasek sesji znika, na dole zostają zwykłe narzędzia z Cofnij i Ponów.
-- Góra: nazwa, stan zapisu, termin i suma minut. Kliknięcie otwiera „Nazwa i termin”. X zamyka sesję.
+- Góra: nazwa, stan zapisu, termin i suma minut. Kliknięcie otwiera „Nazwa i termin”. Obok „»” zwija, X zamyka sesję.
   Błąd zapisu: czerwone „Nie zapisano” i „Ponów”, jak dziś (`status`, `shared.retry`).
-- Lista: numer, miniatura, nazwa do dwóch linii, minuty. Wybrane ma zieloną obwódkę i pod spodem czas, kolejność,
+- Lista: numer, miniatura, nazwa do dwóch linii, godzina startu (`clock`, tylko gdy sesja ma godzinę), minuty. Wybrane ma zieloną obwódkę i pod spodem czas, kolejność,
   notatkę i „Usuń z sesji”. Zmiana nazwy ćwiczenia w sesji: dwuklik w nazwę, jak przy innych napisach.
-- Dół: „Szczegóły” (dziś „Więcej”), „Cała sesja”, „PDF”, „Link do sesji” (dopiero w części 2).
+- Dół: „Szczegóły” (dziś „Więcej”), „Cała sesja”, „PDF”. „Link do sesji” dochodzi dopiero w części 3.
 - „Dodaj ćwiczenie”, „Szczegóły” i „Link do sesji” otwierają się w tym samym panelu, w rogu jest wtedy „← Sesja”.
 - Strzałka zwijania dolnego paska (`bar-collapse`) nachodzi na panel. Przesunąć ją na lewo od panelu.
-- Focus chowa panel i po wyjściu przywraca to samo ćwiczenie.
+- Focus, 2,5D i Ustawienia chowają panel, po wyjściu wraca to samo ćwiczenie.
+- Miniatura wiersza bierze aktualny rysunek z biblioteki, a `previewDocument` dopiero, gdy źródła nie ma. Dziś `Thumb`
+  pokazuje kopię z chwili dodania, więc po poprawce na boisku byłaby nieaktualna. PDF już tak robi (`sessionCard.ts`).
+
+**Panel i reszta edytora (tu dziś są pułapki)**
+- **Zaznaczony zawodnik.** Dziś otwarty panel z prawej chowa ustawienia elementu (`!coachPanel` w `BoardPage.tsx`),
+  więc przy stałym planie nie dałoby się zmienić numeru ani koloru. Zaznaczenie pokazuje ustawienia w tym samym miejscu
+  i tej samej szerokości, z „← Sesja” w rogu. Klik w puste boisko, Esc i „← Sesja” odznaczają i wraca plan. Boisko stoi.
+  Kto ma schowany panel ustawień (`inspectorOpen`), temu plan zostaje. iPad w pionie: tak samo, pod boiskiem.
+- **Delete.** Po kliknięciu wiersza fokus zostaje na nim, a klik w boisko go nie zabiera, więc Delete po zaznaczeniu
+  zawodnika skasowałby ćwiczenie. Klik w boisko i zaznaczenie elementu muszą zdjąć fokus z listy. Test obowiązkowy.
+- **Osobny stan sesji.** Dziś sesja to `bottomStrip === 'session'`, więc „Skład”, „Formacje” i „Widok” by ją zamykały.
+  Otwarta sesja dostaje własny stan w `useUIStore` (id sesji i id wybranego wpisu); dolne paski działają obok niej.
+  Biblioteka i listy chowają panel, a po zamknięciu listy wraca. Dopisać wyjątek w `docs/EDITOR_RULES.md` §„Jeden stan”.
+- **Esc i wstecz**, po jednym kroku: otwarty pasek na dole, zaznaczenie, podpanel („Dodaj”, „Szczegóły”), sesja.
+- **Odświeżenie strony** w tej samej karcie wraca do sesji i ćwiczenia (`sessionStorage`, jak `planFull`).
+  Nowa karta nie otwiera niczego sama.
+- **Zwinięty plan:** 76 px, X, rozwiń, numery z minutami (60 × 60), „+”. Klik przełącza ćwiczenie. Usuwanie i notatka
+  są po rozwinięciu. Stan pamiętany w przeglądarce. Poniżej 1400 px szerokości otwarcie lewego panelu („Dodaj na
+  tablicę”) zwija plan samo, zamknięcie go rozwija. „Dodaj na tablicę” ma działać przy otwartej sesji (dziś
+  `awayFromBoard` je chowa), bo teraz trener w niej rysuje.
+- **Udostępnij i Obraz / PDF** u góry dotyczą ćwiczenia na boisku. Plan ma swój „PDF” w panelu.
+- **Cofnij i Ponów** dotyczą rysunku. Po przełączeniu nie mogą cofnąć niczego w poprzednim ćwiczeniu.
 
 **Przełączanie**
 - Jeden klik wczytuje ćwiczenie na boisko tą samą drogą co biblioteka (`loadInStrip`: zapis poprzedniego,
   blokada podwójnego wczytania). Panel zostaje. To prawdziwe ćwiczenie: zmiana na boisku zmienia je wszędzie.
 - Sesja otwarta z listy od razu pokazuje pierwsze ćwiczenie. `⇧T` i „Dodaj do sesji” niczego nie przełączają,
   bo trener ma na boisku to, co chce dodać; jeśli ta tablica jest w planie, jej wiersz jest zaznaczony.
-- Pusta sesja: na boisku zostaje bieżąca tablica, w panelu „+ Dodaj ćwiczenie”.
-- Nie ma już źródła (usunięte, w koszu, gość, inny trener bez dostępu): boisko pokazuje `previewDocument` tylko do
-  oglądania, z napisem „Kopia z sesji” i „Zapisz jako grafikę”. Podgląd nie trafia do `document` ani do autozapisu.
+- Dodanie z panelu „Dodaj” nie przełącza boiska: trener często dodaje kilka naraz. Nowe wiersze widać po powrocie.
+- Pusta sesja: na boisku zostaje bieżąca tablica, w panelu „+ Dodaj ćwiczenie”, „Dodaj to, co jest na boisku”
+  (tylko gdy coś na nim jest) i „Narysuj nowe”. Dwa ostatnie to dzisiejsze `planAsk: 'board'` i `onDrawNew`.
+- **Rysunek na tablicy sesji.** Kto coś narysował na własnej tablicy sesji, nie może tego stracić z oczu. Jeśli różni się
+  od domyślnej, nad pozycją 1 jest wiersz „Tablica sesji” bez numeru i minut. Nic nie przenosić ani nie kasować samemu.
+- Poprzedniego ćwiczenia nie udało się zapisać: nie przełączać (`selectProject` już tak robi), zaznaczenie wraca,
+  komunikat jak dziś. Nigdy zielona obwódka przy innym ćwiczeniu niż to na boisku.
+- Strzałki przenoszą tylko fokus, Enter wczytuje. Inaczej szybkie strzałki uruchamiałyby kilka zapisów i wczytań.
+- Pierwsza zmiana rysunku ćwiczenia w sesji: raz na urządzenie komunikat „Zmieniasz ćwiczenie także w bibliotece”.
+- Nie ma już źródła (usunięte, w koszu, gość, inny trener bez dostępu): na boisku leży obraz
+  z `previewDocument` (`ProjectPreview` w `sheetHost`), tylko do oglądania, z napisem „Kopia z sesji”. W wierszu
+  „Zapisz kopię w bibliotece”: tworzy projekt i podmienia `projectId` wpisu. Podgląd nie trafia do `document` ani autozapisu.
+- Brak internetu: ćwiczenie, którego nie da się wczytać, pokazuje się tak samo, z napisem „Bez internetu, tylko podgląd”.
+- Bez prawa zmiany (wygasły Klub, tylko podgląd): plan i przełączanie działają, przyciski zmian są schowane.
 - Wiele wpisów z tym samym ćwiczeniem: zaznaczenie po `item.id`, nie po `projectId`.
 - X zostawia na boisku ostatnie ćwiczenie. Wstecz i Esc robią to samo co X (`useLayer`), jeden krok naraz.
 
@@ -60,7 +94,10 @@ Obrazy: `strona/img/c-sesja*`, `c-linksesji*`, `c-linkcw-pc`. Źródło makiety:
 **Telefon**
 - Lista na cały ekran, wiersz 72 px. Dotknięcie otwiera ćwiczenie: rysunek, czas, kolejność, notatka, „Edytuj rysunek”,
   „Usuń z sesji”, na dole „Poprzednie” i „Następne”. Bez przesuwania palcem: koliduje z cofaniem iPhone’a.
-- Tutaj rysunek jest podglądem, dopiero „Edytuj rysunek” wczytuje ćwiczenie na tablicę. Powrót: „Wróć do sesji” w menu.
+- Tutaj rysunek jest podglądem, dopiero „Edytuj rysunek” wczytuje ćwiczenie na tablicę. Powrót: „← Sesja” w prawym
+  górnym rogu boiska (48 px), wraca do tego samego ćwiczenia. „Wstecz” w telefonie robi to samo.
+- „Odtwórz” tylko, gdy ćwiczenie ma więcej niż jeden krok: wczytuje je i otwiera dzisiejszy pokaz, „← Sesja” wraca.
+- W poziomie: lista z lewej (330 px), z prawej rysunek i przyciski. Bez „Poprzednie” i „Następne”, bo lista jest obok.
 - Grupy, sztab i obciążenia z dzisiejszej listy na telefonie przechodzą do „Szczegóły”. Nic nie może zniknąć.
 
 ## Część 2: link do ćwiczenia
@@ -99,10 +136,21 @@ bez konta i wejścia na stronę TMC.
 - Zmiana minut, przełączenie, odświeżenie: minuty zostają w tej samej sesji. Dwie sesje jednego dnia, sesja bez daty, offline.
 - Usuń, „Cofnij”: to samo miejsce, notatka i zadania sztabu. Usuń ostatnie i jedyne.
 - Źródło w koszu, gość, sesja Teamu na dwóch kontach, ćwiczenie dodane dwa razy.
+- Klik w wiersz, klik w zawodnika, Delete: znika zawodnik, ćwiczenie zostaje.
+- Zaznacz zawodnika przy otwartym planie: są jego ustawienia, boisko się nie przesuwa, „← Sesja” wraca do planu.
+- „Skład” i „Widok” przy otwartej sesji jej nie zamykają. Odświeżenie wraca do tej samej sesji i ćwiczenia.
+- Sesja z rysunkiem na własnej tablicy: jest wiersz „Tablica sesji” i niczego nie ubyło.
+- Nieudany zapis przy przełączaniu: na boisku i w planie zostaje to samo ćwiczenie. Miniatura po zmianie jest aktualna.
 - 1440 × 820, 1366 × 768, 1194 × 834, 834 × 1194, 390 × 844, 844 × 390; jasny motyw, druk, Focus, EN i ES.
 - Link: w odpowiedzi serwera nie ma nazwisk, miejsca, notatek, składu ani rysunków z bibliotek, gdy są wyłączone.
 
 ## Czego makieta nie pokazuje
 
-iPada w poziomie, telefonu w poziomie, jasnego motywu, EN i ES, pustej sesji i błędów. Sprawdzona tylko w Chromium.
-Liczba linków, nazwy ćwiczeń i adresy są przykładowe.
+Wiersza „Tablica sesji”, podglądu kopii na boisku, EN i ES (dłuższe napisy sprawdzić w kodzie). Sprawdzona tylko
+w Chromium. Czerwony w jasnym motywie: `#B4232F`, w ciemnym `#FF9A9A`. Liczba linków, nazwy ćwiczeń i adresy są przykładowe.
+
+## Kolejność prac
+
+1. Osobny stan sesji, plan po `id`, przełączanie i testy zapisu. Bez zmiany wyglądu, bo tu jest całe ryzyko utraty danych.
+2. Panel z prawej z ustawieniami elementu, usuwanie i „Cofnij”, zwijanie. 3. iPad i telefon. 4. Link do ćwiczenia.
+Wszystko w jednym PR, commit po każdym punkcie. Baza bez zmian.

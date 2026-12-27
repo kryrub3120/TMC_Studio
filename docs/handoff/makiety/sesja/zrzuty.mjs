@@ -36,25 +36,25 @@ async function seed({ root, user }) {
 }
 const pictures = [];
 const settle = (page) => page.waitForTimeout(900);
-async function open(browser, viewport, touch) {
+async function open(browser, viewport, touch, theme = 'dark') {
   const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch, deviceScaleFactor: 2, locale: 'pl-PL', timezoneId: 'Europe/Warsaw' });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(new Date('2026-12-28T10:00:00+01:00'));
-  await page.addInitScript(({ user }) => {
+  await page.addInitScript(({ user, theme }) => {
     sessionStorage.setItem('tmc-on-pitch', '1');
     localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' }));
     localStorage.setItem('tmc-language', 'pl');
     localStorage.setItem('tmc-studio-dev-cloud-user', user);
     localStorage.setItem('tmc-auth', JSON.stringify({ state: { isInitialized: true, isMockUser: true, isAuthenticated: true, isPro: true, isTeam: false, user: { id: user, email: 'trener@example.com', full_name: 'Jan Trener', subscription_tier: 'pro' } }, version: 0 }));
-    localStorage.setItem('tmc-ui-settings', JSON.stringify({ state: { tutorialCompleted: true, clubWelcomeSeen: true, theme: 'dark' }, version: 0 }));
-  }, { user });
+    localStorage.setItem('tmc-ui-settings', JSON.stringify({ state: { tutorialCompleted: true, clubWelcomeSeen: true, theme }, version: 0 }));
+  }, { user, theme });
   await page.goto(URL0 + '/robots.txt');
   const drills = await page.evaluate(seed, { root, user });
   await page.goto(URL0 + '/board');
   await page.getByTestId('board-viewport').waitFor();
   await page.addStyleTag({ content: css });
   await settle(page);
-  drills.forEach((d, i) => { d.svg = pictures[i]; });
+  drills.forEach((d, i) => { d.svg = pictures[i]; d.at = ['18:00', '18:12', '18:26', '18:42'][i]; });
   return { page, drills, ctx };
 }
 /** Puts a drill on the pitch, as the library does. */
@@ -112,13 +112,69 @@ const jobs = {
     await drill(page, 'cw-3');
     await put(page, M.panel(drills, 2, 'pc'), 'side');
     await shot(page, 'c-sesja-pc');
+    await put(page, M.folded(drills, 2), 'side');
+    await shot(page, 'c-sesja-zwin-pc');
     await put(page, M.linkPanel(), 'side');
     await shot(page, 'c-link-sesja-pc');
     await drill(page, 'cw-4');
-    const left = drills.filter((_, i) => i !== 2);
+    const left = drills.filter((_, i) => i !== 2).map((d, i) => (i === 2 ? { ...d, at: '18:26' } : d));
     await put(page, M.panel(left, 2, 'pc', 'Dziś, pon. 28.12, 18:00–18:40, 40 min'), 'side');
     await page.evaluate((html) => document.body.insertAdjacentHTML('beforeend', html), M.toast('Gra 4v4+3 w dwóch strefach', 'bottom:112px;left:560px'));
     await shot(page, 'c-sesja-usun-pc');
+  },
+  async zawodnik() {
+    const { page } = await open(browser, PC, false);
+    await drill(page, 'cw-3');
+    await page.evaluate(async () => {
+      const { useBoardStore } = await import('/src/store/index.ts');
+      const { useUIStore } = await import('/src/store/useUIStore.ts');
+      useUIStore.getState().setInspectorOpen(true);
+      useUIStore.getState().setInspectorWidth(400);
+      useBoardStore.getState().selectElement(useBoardStore.getState().elements.find((item) => item.type === 'player').id);
+    });
+    await page.waitForTimeout(700);
+    // The real properties of a player, in the frame of the session panel.
+    await page.evaluate((html) => {
+      let box = document.querySelector('[data-testid="set-player-default"]');
+      while (box.parentElement.getBoundingClientRect().width < 500) box = box.parentElement;
+      box.style.cssText += ';width:400px;margin:8px 8px 8px 0;border:1px solid var(--color-border);border-radius:24px;overflow:hidden';
+      // The name of the player moves to the head of the panel.
+      const gear = [...box.querySelectorAll('*')].find((node) => node.children.length === 0 && node.textContent.startsWith('Zawodnik ·'));
+      let bar = gear;
+      while (bar.getBoundingClientRect().width < 380) bar = bar.parentElement;
+      bar.insertAdjacentHTML('beforebegin', html);
+      bar.style.display = 'none';
+    }, M.elementHead());
+    await page.waitForTimeout(400);
+    await shot(page, 'c-sesja-zawodnik-pc');
+  },
+  async jasny() {
+    const { page, drills } = await open(browser, PC, false, 'light');
+    await drill(page, 'cw-3');
+    await put(page, M.panel(drills, 2, 'pc'), 'side');
+    await shot(page, 'c-sesja-jasny-pc');
+  },
+  async stany() {
+    const { page, drills } = await open(browser, PC, false);
+    await put(page, M.states(drills), 'body');
+    await shot(page, 'c-sesja-stany-pc');
+  },
+  async ipadpoziom() {
+    const { page, drills } = await open(browser, { width: 1180, height: 820 }, true);
+    await drill(page, 'cw-3');
+    await put(page, M.panel(drills, 2, 'pc', 'Pon. 28.12, 18:00, 56 min').replace('ms pc', 'ms pc" style="width:360px'), 'side');
+    await shot(page, 'c-sesja-poziom-ipad');
+  },
+  async telpoziom() {
+    const { page, drills } = await open(browser, { width: 844, height: 390 }, true);
+    await put(page, M.phoneWide(drills, 2), 'body');
+    await shot(page, 'c-sesja-poziom-tel');
+  },
+  async telrysunek() {
+    const { page } = await open(browser, TEL, true);
+    await drill(page, 'cw-3');
+    await put(page, M.backPill(), 'body');
+    await shot(page, 'c-sesja-rysunek-tel');
   },
   async ipad() {
     const { page, drills } = await open(browser, IPAD, true);
