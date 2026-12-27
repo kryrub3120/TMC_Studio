@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Okno logowania</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#E8EEF9}a:hover{color:#2EE6A6}
+</style>
+</helmet>
+<div style="box-sizing: border-box; width: 100%; padding: 28px; border-radius: 20px; border: 1px solid {{ edge }}; background: #111B2E; color: #E8EEF9; font-family: Inter, system-ui, sans-serif">
+<sc-if value="{{ isStart }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em">{{ title }}</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #A7B3C9">Bez karty. Rysunek z tablicy zostaje na miejscu.</p></div>
+<sc-if value="{{ isCancelled }}" hint-placeholder-val="{{ false }}">
+<p role="status" style="margin: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid #8C3A45; background: #3A1C28; color: #FFC2C7; font-size: 14px; line-height: 1.45">Logowanie przez Google zostało przerwane. Spróbuj jeszcze raz albo użyj maila.</p>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 12px"><button type="button" onClick="{{ google }}" style="width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 12px; border: 0; border-radius: 12px; background: #FFFFFF; color: #0B1220; font: 600 16px Inter, system-ui, sans-serif; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.23 5.48-4.74 7.18l7.73 6C44.45 38 46.98 31.85 46.98 24.55Z"></path><path fill="#FBBC05" d="M10.53 28.59a14.39 14.39 0 0 1 0-9.18l-7.98-6.19a24.05 24.05 0 0 0 0 21.56l7.98-6.19Z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.93-5.8l-7.73-6c-2.15 1.45-4.93 2.3-8.2 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"></path></svg>Kontynuuj z Google</button>
+<sc-if value="{{ showApple }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ apple }}" style="width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 12px; border: 0; border-radius: 12px; background: #FFFFFF; color: #0B1220; font: 600 16px Inter, system-ui, sans-serif; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path fill="#0B1220" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"></path></svg>Kontynuuj z Apple</button>
+</sc-if>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; color: #A7B3C9; font-size: 14px"><div style="flex-grow: 1; height: 1px; background: #22314D"></div>albo mailem<div style="flex-grow: 1; height: 1px; background: #22314D"></div></div>
+<sc-if value="{{ isBadPass }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid #8C3A45; background: #3A1C28; color: #FFC2C7; font-size: 14px; line-height: 1.45">Email albo hasło się nie zgadza. Sprawdź je albo ustaw nowe hasło.</p>
+</sc-if>
+
+<form onSubmit="{{ submit }}" style="display: flex; flex-direction: column; gap: 12px"><label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; font-weight: 600">Email</span><input type="email" autocomplete="email" inputmode="email" placeholder="trener@klub.pl" value="{{ email }}" onChange="{{ setEmail }}" style="width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 16px; border: 1px solid #3B4F75; border-radius: 12px; background: #182338; color: #E8EEF9; font: 400 16px Inter, system-ui, sans-serif"></label><label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; font-weight: 600">{{ passLabel }}</span><input type="password" autocomplete="{{ passAuto }}" value="{{ pass }}" onChange="{{ setPass }}" style="width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 16px; border: 1px solid #3B4F75; border-radius: 12px; background: #182338; color: #E8EEF9; font: 400 16px Inter, system-ui, sans-serif"></label><button type="submit" style="width: 100%; min-height: 52px; border: 0; border-radius: 12px; background: #2EE6A6; color: #062016; font: 700 16px Inter, system-ui, sans-serif; cursor: pointer">{{ submitText }}</button></form>
+<sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 16px"><button type="button" onClick="{{ toRegister }}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #E8EEF9; font: 500 15px Inter, system-ui, sans-serif; text-decoration: underline; text-decoration-color: #2EE6A6; text-decoration-thickness: 2px; text-underline-offset: 5px; cursor: pointer">Załóż konto</button><button type="button" onClick="{{ forgot }}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #E8EEF9; font: 500 15px Inter, system-ui, sans-serif; text-decoration: underline; text-decoration-color: #2EE6A6; text-decoration-thickness: 2px; text-underline-offset: 5px; cursor: pointer">Nie pamiętam hasła</button></div>
+</sc-if>
+
+<sc-if value="{{ isRegister }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: center"><button type="button" onClick="{{ toLogin }}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #E8EEF9; font: 500 15px Inter, system-ui, sans-serif; text-decoration: underline; text-decoration-color: #2EE6A6; text-decoration-thickness: 2px; text-underline-offset: 5px; cursor: pointer">Mam już konto</button></div></div>
+</sc-if>
+
+<p style="margin: 0; text-align: center; font-size: 13px; line-height: 1.5; color: #A7B3C9">Zakładając konto, akceptujesz <a href="https://tacticsmadeclear.store">Regulamin</a> i <a href="https://tacticsmadeclear.store">Politykę prywatności</a>.</p></div>
+</sc-if>
+<sc-if value="{{ isCode }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em">Sprawdź skrzynkę</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #A7B3C9">Wysłaliśmy link na <strong style="color: #E8EEF9">{{ shown }}</strong>. Otwórz go w tej przeglądarce. Rysuj dalej, nic nie zginie.</p></div>
+<button type="button" onClick="{{ done }}" style="width: 100%; min-height: 52px; border: 0; border-radius: 12px; background: #2EE6A6; color: #062016; font: 700 16px Inter, system-ui, sans-serif; cursor: pointer">Wróć na tablicę</button>
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 16px"><button type="button" onClick="{{ toLogin }}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #E8EEF9; font: 500 15px Inter, system-ui, sans-serif; text-decoration: underline; text-decoration-color: #2EE6A6; text-decoration-thickness: 2px; text-underline-offset: 5px; cursor: pointer">Zmień email</button><button type="button" onClick="{{ resend }}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #E8EEF9; font: 500 15px Inter, system-ui, sans-serif; text-decoration: underline; text-decoration-color: #2EE6A6; text-decoration-thickness: 2px; text-underline-offset: 5px; cursor: pointer">{{ resendText }}</button></div></div>
+</sc-if>
+<sc-if value="{{ isGo }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em">Przechodzimy do {{ provider }}</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #A7B3C9">Strona zaraz się zmieni. Po zalogowaniu wrócisz tu, do tego samego rysunku.</p></div>
+<div role="status" aria-label="Trwa przejście" style="height: 6px; border-radius: 3px; background: #22314D; overflow: hidden"><div style="width: 45%; height: 6px; border-radius: 3px; background: #2EE6A6"></div></div>
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 16px"><button type="button" onClick="{{ cancel }}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #E8EEF9; font: 500 15px Inter, system-ui, sans-serif; text-decoration: underline; text-decoration-color: #2EE6A6; text-decoration-thickness: 2px; text-underline-offset: 5px; cursor: pointer">Anuluj</button><button type="button" onClick="{{ finish }}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #E8EEF9; font: 500 15px Inter, system-ui, sans-serif; text-decoration: underline; text-decoration-color: #2EE6A6; text-decoration-thickness: 2px; text-underline-offset: 5px; cursor: pointer">Nic się nie dzieje? Otwórz jeszcze raz</button></div></div>
+</sc-if>
+<sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em">Gotowe, jesteś w środku</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #A7B3C9">W aplikacji okno samo się zamyka, a rysunek zapisuje się na koncie. Ten ekran jest tylko w makiecie.</p></div>
+<button type="button" onClick="{{ restart }}" style="width: 100%; min-height: 52px; border: 0; border-radius: 12px; background: #2EE6A6; color: #062016; font: 700 16px Inter, system-ui, sans-serif; cursor: pointer">Pokaż od początku</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start": {"editor": "enum", "options": ["start", "register", "badpass", "mail", "cancelled", "go", "done"], "default": "start", "tsType": "string"}, "apple": {"editor": "boolean", "default": false}, "$preview": {"width": 440, "height": 650}}'>
+class Component extends DCLogic {
+state = { s: null, email: '', pass: '', provider: 'Google', sent: 0 };
+renderVals() {
+const s = this.state.s ?? this.props.start ?? 'start';
+const go = (n, more) => (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ s: n, ...(more || {}) }); };
+const reg = s === 'register';
+return {
+edge: this.props.flat ? '#111B2E' : '#22314D',
+isStart: reg || s === 'start' || s === 'cancelled' || s === 'badpass', isLogin: !reg, isRegister: reg,
+isCancelled: s === 'cancelled', isBadPass: s === 'badpass',
+isCode: s === 'mail', isGo: s === 'go', isDone: s === 'done', showApple: this.props.apple ?? false,
+title: reg ? 'Załóż konto' : 'Zaloguj się',
+passLabel: reg ? 'Hasło, co najmniej 8 znaków' : 'Hasło', passAuto: reg ? 'new-password' : 'current-password',
+submitText: reg ? 'Załóż konto' : 'Zaloguj',
+email: this.state.email, pass: this.state.pass, provider: this.state.provider,
+shown: this.state.email || 'trener@klub.pl', resendText: this.state.sent ? 'Wysłano ponownie' : 'Wyślij ponownie',
+setEmail: (e) => this.setState({ email: e.target.value }), setPass: (e) => this.setState({ pass: e.target.value }),
+google: go('go', { provider: 'Google' }), apple: go('go', { provider: 'Apple' }),
+submit: (e) => { e.preventDefault(); this.setState({ s: reg ? 'mail' : (this.state.pass ? 'done' : 'badpass'), sent: 0 }); },
+toRegister: go('register'), toLogin: go('start'), forgot: go('mail', { sent: 0 }), resend: go('mail', { sent: 1 }),
+cancel: go('cancelled'), finish: go('done'), done: go('done'), restart: go('start', { email: '', pass: '' }),
+};
+}
+}
+</script>
+</body>
+</html>

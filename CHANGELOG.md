@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Nowe okno logowania i rejestracji (2026-12-27)
+- Jedno okno: „Kontynuuj z Google” na górze (jeden klik), pod nim email i hasło. Na telefonie zajmuje cały ekran.
+- „Załóż konto” ma dwa pola: email i hasło (co najmniej 8 znaków). Bez imienia i powtarzania hasła.
+- Email zostaje w polu przy przejściu między logowaniem, rejestracją i resetem hasła.
+- Po wysłaniu linku ekran „Sprawdź skrzynkę”: „Wróć na tablicę”, „Zmień email”, „Wyślij ponownie”.
+- Link do logowania bez hasła jest na ekranie „Nie pamiętam hasła”.
+- Błędy logowania w języku aplikacji. Przerwane logowanie Google wraca do okna z komunikatem.
+- Regulamin i Polityka prywatności pod formularzem. Ekrany resetu hasła i powrotu z logowania mają wygląd okna.
+- Logowanie Apple jest przygotowane, ale ukryte (`APPLE_SIGN_IN_ENABLED` w `AuthModal.tsx`).
+
 ### Logowanie przez Google (2026-12-27)
 - Naprawione: „Kontynuuj z Google” znowu przechodzi do Google. Od 26.12 zamknięcie okna logowania przerywało to przejście.
 - Po powrocie z Google przyciskiem „wstecz” można kliknąć logowanie jeszcze raz.

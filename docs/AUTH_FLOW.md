@@ -1,7 +1,7 @@
 # TMC Studio - Authentication Flow
 
 > Aktualny opis logowania, sesji i konfiguracji produkcyjnej.
-> **Last updated:** 2026-08-09
+> **Last updated:** 2026-12-27
 
 ## Status
 
@@ -14,6 +14,17 @@ domyślny i wspierany przepływ dla `https://tmcstudio.app`.
 - Powrót: po udanej wymianie aplikacja przechodzi na `/board`.
 - Popup: pozostaje wyłącznie eksperymentalną powierzchnią do testów; nie jest
   częścią produkcyjnego flow.
+
+## Okno logowania (`packages/ui/src/AuthModal.tsx`)
+
+- Google na górze, pod nim email i hasło. Rejestracja: email i hasło (min. 8 znaków), bez imienia.
+- „Nie pamiętam hasła”: link resetujący albo jednorazowy link do logowania (konta z pedii nie mają hasła).
+- Błędy Supabase zamienia na klucze tłumaczeń `apps/web/src/lib/authErrors.ts`; złe hasło i brak konta
+  dają ten sam komunikat.
+- Przerwane Google (`Anuluj`, „wstecz”, `error=access_denied` na `/auth/callback`) ustawia w store
+  `oauthInterrupted`: okno otwiera się z komunikatem.
+- Apple: kod gotowy, przycisk ukryty. Włączenie: `APPLE_SIGN_IN_ENABLED = true` w `AuthModal.tsx` **po**
+  założeniu konta Apple Developer i włączeniu providera Apple w Supabase.
 
 ## Google OAuth - przebieg produkcyjny
 

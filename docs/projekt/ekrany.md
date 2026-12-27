@@ -50,8 +50,9 @@ Stan na 26 grudnia 2026, 23:00.
 | --- | --- | --- | --- |
 | Konto i podstrony | w robocie | #401 | Panel zostaje. Na podstronie znikają dwa przyciski, „‹” z lewej i X z prawej, a zastępuje je „← Konto”. |
 | Pomoc | w robocie | #402 | Panel pomocy działa. Przycisk „?” będzie dobrze widoczny, także na iPadzie, a na telefonie jest w menu. |
-| Cennik, logowanie i limity | w robocie | #401 | Treść bez zmian. X przechodzi z karty w róg ekranu, jak wszędzie. |
+| Cennik i limity | w robocie | #401 | Treść bez zmian. X przechodzi z karty w róg ekranu, jak wszędzie. |
 | Komunikaty | w robocie | #402 | Jeden mały komunikat na dole zamiast fajerwerków. Błąd zostaje, aż go zamkniesz. Wersja z przyciskiem, np. „Otwórz”, dojdzie z nowym oknem zapisu. |
+| Logowanie i rejestracja | w robocie | – | Jedno okno: Google na górze (jeden klik), pod nim mail i hasło. „Załóż konto” ma dwa pola. Po wysłaniu linku „Sprawdź skrzynkę”. Apple jest w kodzie, ale ukryte do stycznia. Czeka na scalenie i sprawdzenie na tmcstudio.app. |
 
 ## Rondopedia i Throwinpedia
 
