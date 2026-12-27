@@ -106,6 +106,32 @@ export function profileWithSquad(profile: CoachingProfile, squad: SquadContent, 
   };
 }
 
+/**
+ * The squad without saved lineup `removed`, as the writes that get there. Later
+ * lineups move up one at a time, into a place just emptied: the database counts
+ * the players in a lineup row by row and must never see two lineups in one.
+ */
+export function withoutLineup(squad: SquadContent, removed: number): SquadContent[] {
+  const count = squad.lineupNames.length;
+  let players = squad.players.filter((p) => p.lineup !== removed);
+  const names = [...squad.lineupNames];
+  if (removed === count) return [{ ...squad, players, lineupNames: names.slice(0, -1) }];
+  const steps: SquadContent[] = [];
+  for (let from = removed + 1; from <= count; from++) {
+    players = players.map((p) => (p.lineup === from ? { ...p, lineup: from - 1 } : p));
+    names[from - 2] = names[from - 1]!;
+    steps.push({ ...squad, players, lineupNames: from === count ? names.slice(0, -1) : [...names] });
+  }
+  return steps;
+}
+
+/** The pair on the pitch after lineup `removed` is gone. */
+export function shownWithout(shown: Shown, removed: number): Shown {
+  const moved = shown.map((n) => (n === removed ? 0 : n > removed ? n - 1 : n));
+  const free = () => (moved.includes(1) ? 2 : 1);
+  return [moved[0] || free(), moved[1] || free()];
+}
+
 /** Key order must not decide: the database returns JSON with its own. */
 export function same(a: unknown, b: unknown): boolean {
   if (a === b) return true;

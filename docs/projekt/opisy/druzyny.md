@@ -27,8 +27,9 @@ Zaakceptowane przez Krystiana 27.12. Makieta zostaje poza repozytorium (repo jes
 - Lista projektów czytana porcjami po 100 bez dokumentów; tablica jest pobierana tylko, gdy zmieniła się jej wersja.
 
 ## Czego jeszcze nie ma
-- Pierwsze wczytanie listy nadal pobiera wszystkie tablice.
-- Zmiany nazwy i usuwania składu (poza dwoma na boisku).
+- Pierwsze wczytanie listy nadal pobiera wszystkie tablice. Pomiar z 27.12: tablica to średnio 7 KB,
+  największe konto 130 projektów i około 1 MB przed kompresją. Zalecenie: nie przebudowywać teraz.
+- Zmiany nazwy składu, który nie jest na boisku (usunąć go już można: Ustawienia → Skład i stroje).
 - Zajęte pole działa w „Więcej o treningu” i w arkuszu konspektu, nie w tabeli zadań sztabu i grupach.
 - Dodawanie wielu drużyn i trenerów naraz z listy (nie ma go w zaakceptowanej makiecie).
 - Usunięcie starych tabel `teams`, `team_members`, `team_invites` i `profiles.team_id`: osobny PR, bo nie da się go cofnąć.

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Usuwanie składów w Klubie (2026-12-27)
+- Gdy drużyna Klubu ma więcej niż dwa składy, w Ustawienia → Skład i stroje można usunąć wybrany (z potwierdzeniem). Grafiki się nie zmieniają.
+
 ### Team i Klub (2026-12-27)
 - **Team** (do 5 trenerów) i **Klub** (wiele drużyn ze sztabami). Klub nie ma ceny: na cenniku jest zapytanie o wycenę.
 - Zaproszenia z rolą i drużyną, nowa rola koordynatora, drużyny i sztaby w Ustawieniach.
