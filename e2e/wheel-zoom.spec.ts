@@ -1,4 +1,4 @@
-/** A mouse wheel and a pinch zoom to the cursor; two fingers only move a zoomed pitch. */
+/** Scrolling and pinching over the pitch zoom to the cursor; they do not resize what is selected. */
 import { test, expect, type Page } from '@playwright/test';
 import { boardViewport, clearBoard, expectSingleCloudProject, openBoard, useCloudUser } from './cloud-board';
 import { boardOrigin, boardScale, nextFrame } from './board-touch-helpers';
@@ -59,46 +59,41 @@ test('a locked view does not zoom', async ({ page }) => {
   expect(await zoom(page)).toBe(1);
 });
 
-/** What a Mac trackpad sends: many small steps, `wheelDeltaY` three times the pixels. */
-async function twoFingers(page: Page, x: number, y: number, dx: number, dy: number) {
-  await page.evaluate(([x, y, dx, dy]) => {
-    const target = document.elementFromPoint(x, y)!;
-    for (let i = 0; i < 20; i++) {
-      const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, clientX: x, clientY: y, deltaX: dx, deltaY: dy });
-      Object.defineProperty(event, 'wheelDeltaY', { value: -3 * dy });
-      target.dispatchEvent(event);
+/** A Mac trackpad sends many small steps, several between two frames. */
+async function burst(page: Page, x: number, y: number, dy: number, count: number, ctrlKey = false) {
+  await page.evaluate(([x, y, dy, count, ctrlKey]) => {
+    const target = document.elementFromPoint(x as number, y as number)!;
+    for (let i = 0; i < (count as number); i++) {
+      target.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, clientX: x as number, clientY: y as number, deltaY: dy as number, ctrlKey: ctrlKey as boolean }));
     }
-  }, [x, y, dx, dy]);
+  }, [x, y, dy, count, ctrlKey]);
   await nextFrame(page);
 }
 
-test('two fingers do not zoom; they move a zoomed pitch', async ({ page }) => {
+test('two fingers zoom to the cursor without drifting, also many events at once', async ({ page }) => {
   await prepare(page, 'dev-e2e-wheel-fingers');
   const box = (await boardViewport(page).boundingBox())!;
-  const x = box.x + box.width / 2, y = box.y + box.height / 2;
-
-  const whole = await under(page, x, y);
-  await twoFingers(page, x, y, 0, -8);
-  await twoFingers(page, x, y, 8, 8);
-  expect(await zoom(page)).toBe(1);
-  expect(Math.abs((await under(page, x, y)).x - whole.x)).toBeLessThan(2);
-  expect(Math.abs((await under(page, x, y)).y - whole.y)).toBeLessThan(2);
-
-  // A pinch arrives as Ctrl + wheel.
-  await page.mouse.move(x, y);
-  await page.keyboard.down('Control');
-  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -6);
-  await page.keyboard.up('Control');
-  await expect.poll(() => zoom(page)).toBeGreaterThan(1.8);
+  const x = box.x + box.width * 0.45, y = box.y + box.height * 0.45;
+  // Past the size at which the pitch fits, so that it is free to follow the cursor.
+  await burst(page, x, y, -8, 30);
+  await expect.poll(() => zoom(page)).toBeGreaterThan(1.5);
   await nextFrame(page);
-
-  const pinched = await zoom(page);
   const before = await under(page, x, y);
-  await page.waitForTimeout(400);
-  await twoFingers(page, x, y, 4, 4);
-  expect(await zoom(page)).toBe(pinched);
-  await expect.poll(async () => (await under(page, x, y)).x - before.x).toBeGreaterThan(5);
-  expect((await under(page, x, y)).y - before.y).toBeGreaterThan(5);
+  const was = await zoom(page);
+  await burst(page, x, y, -4, 8);
+  await expect.poll(() => zoom(page)).toBeGreaterThan(was);
+  await nextFrame(page);
+  const after = await under(page, x, y);
+  expect(Math.abs(after.x - before.x)).toBeLessThan(2);
+  expect(Math.abs(after.y - before.y)).toBeLessThan(2);
+});
+
+test('a pinch on a trackpad zooms briskly', async ({ page }) => {
+  await prepare(page, 'dev-e2e-wheel-pinch');
+  const box = (await boardViewport(page).boundingBox())!;
+  // A pinch arrives as Ctrl + wheel, a few pixels at a time.
+  await burst(page, box.x + box.width / 2, box.y + box.height / 2, -6, 12, true);
+  await expect.poll(() => zoom(page)).toBeGreaterThan(1.8);
 });
 
 test('a Safari pinch zooms, without a touch screen', async ({ page }) => {
@@ -115,4 +110,19 @@ test('a Safari pinch zooms, without a touch screen', async ({ page }) => {
   }, [box.x + box.width / 2, box.y + box.height / 2]);
   expect(prevented).toEqual([true, true, true]);
   await expect.poll(() => zoom(page)).toBeCloseTo(1.5);
+});
+
+test('zoomed all the way out the pitch stays in the middle', async ({ page }) => {
+  await prepare(page, 'dev-e2e-wheel-out');
+  const box = (await boardViewport(page).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 100);
+  await expect.poll(() => zoom(page)).toBe(0.25);
+  await nextFrame(page);
+  const origin = await boardOrigin(page);
+  const scale = await boardScale(page);
+  const { width, height } = await boardViewport(page).evaluate((board) => ({ width: board.clientWidth, height: board.clientHeight }));
+  // The board with its margins is 1130 × 760 (see board-touch-helpers).
+  expect(Math.abs(origin.x - box.x - (width - 1130 * scale) / 2)).toBeLessThan(2);
+  expect(Math.abs(origin.y - box.y - (height - 760 * scale) / 2)).toBeLessThan(2);
 });

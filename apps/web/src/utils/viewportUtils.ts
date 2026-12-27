@@ -173,8 +173,11 @@ export function computeZoomToCursorPan(
 }
 
 /**
- * Clamp panOffset so the pitch can't be panned completely out of view.
- * Ensures at least `margin` px of pitch remain visible on each side.
+ * Keep a panned pitch in reach. panOffset is where the pitch's left top corner
+ * sits in the container (see centerPanOffset below), so a pitch larger than the
+ * container can be moved until either of its edges is `margin` px inside, and a
+ * smaller one anywhere it stays whole. The margin grows from nothing as the pitch
+ * outgrows the container, so zooming out ends in the middle without a jump.
  */
 export function clampPanOffset(
   panX: number,
@@ -185,12 +188,17 @@ export function clampPanOffset(
   containerH: number,
   margin: number = 80,
 ): { x: number; y: number } {
-  const maxPanX = Math.max(0, (scaledW - containerW) / 2 + margin);
-  const maxPanY = Math.max(0, (scaledH - containerH) / 2 + margin);
-  
+  const clamp = (pan: number, scaled: number, container: number) => {
+    const slack = Math.max(0, Math.min(margin, scaled - container));
+    return Math.max(
+      Math.min(0, container - scaled) - slack,
+      Math.min(Math.max(0, container - scaled) + slack, pan),
+    );
+  };
+
   return {
-    x: Math.max(-maxPanX, Math.min(maxPanX, panX)),
-    y: Math.max(-maxPanY, Math.min(maxPanY, panY)),
+    x: clamp(panX, scaledW, containerW),
+    y: clamp(panY, scaledH, containerH),
   };
 }
 

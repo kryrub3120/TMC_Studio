@@ -190,50 +190,31 @@ describe('computeZoomToCursorPan', () => {
 });
 
 describe('clampPanOffset', () => {
-  it('should return {0,0} when scaled size fits within container', () => {
-    // scaledW < containerW, scaledH < containerH
-    const result = clampPanOffset(100, 100, 500, 400, 800, 600, 80);
-    // maxPanX = max(0, (500-800)/2 + 80) = max(0, -150+80) = max(0, -70) = 0
-    // maxPanY = max(0, (400-600)/2 + 80) = max(0, -100+80) = max(0, -20) = 0
-    expect(result.x).toBe(0);
-    expect(result.y).toBe(0);
+  it('keeps a smaller pitch whole, wherever it is', () => {
+    expect(clampPanOffset(150, 100, 500, 400, 800, 600, 80)).toEqual({ x: 150, y: 100 });
+    expect(clampPanOffset(-50, 900, 500, 400, 800, 600, 80)).toEqual({ x: 0, y: 200 });
   });
 
-  it('should clamp pan within bounds when scaled content is larger', () => {
-    // scaledW > containerW
-    const result = clampPanOffset(500, 500, 1600, 1200, 800, 600, 80);
-    // maxPanX = max(0, (1600-800)/2 + 80) = max(0, 400+80) = 480
-    // maxPanY = max(0, (1200-600)/2 + 80) = max(0, 300+80) = 380
-    expect(result.x).toBe(480);
-    expect(result.y).toBe(380);
+  it('leaves a pitch zoomed all the way out in the middle, not in the corner', () => {
+    const centre = centerPanOffset(1358, 675, 1050, 680, 0.25);
+    expect(clampPanOffset(centre.x, centre.y, 262.5, 170, 1358, 675, 200)).toEqual(centre);
   });
 
-  it('should clamp negative pan values', () => {
-    const result = clampPanOffset(-500, -500, 1600, 1200, 800, 600, 80);
-    expect(result.x).toBe(-480);
-    expect(result.y).toBe(-380);
+  it('reaches both edges of a larger pitch', () => {
+    expect(clampPanOffset(-9999, -9999, 1600, 1200, 800, 600, 80)).toEqual({ x: -880, y: -680 });
+    expect(clampPanOffset(9999, 9999, 1600, 1200, 800, 600, 80)).toEqual({ x: 80, y: 80 });
+  });
+
+  it('narrows the margin as the pitch comes to fit, so there is no jump', () => {
+    expect(clampPanOffset(-500, 500, 810, 601, 800, 600, 80)).toEqual({ x: -20, y: 1 });
   });
 
   it('should pass through values within bounds', () => {
-    const result = clampPanOffset(100, 50, 1600, 1200, 800, 600, 80);
-    expect(result.x).toBe(100);
-    expect(result.y).toBe(50);
+    expect(clampPanOffset(-700, -50, 1600, 1200, 800, 600, 80)).toEqual({ x: -700, y: -50 });
   });
 
   it('should use default margin of 80', () => {
-    const result = clampPanOffset(0, 0, 1000, 800, 800, 600);
-    // maxPanX = max(0, (1000-800)/2 + 80) = max(0, 100+80) = 180
-    // maxPanY = max(0, (800-600)/2 + 80) = max(0, 100+80) = 180
-    expect(result.x).toBe(0);
-    expect(result.y).toBe(0);
-  });
-
-  it('should handle zero margin', () => {
-    const result = clampPanOffset(200, 200, 1600, 1200, 800, 600, 0);
-    // maxPanX = max(0, (1600-800)/2 + 0) = 400
-    // maxPanY = max(0, (1200-600)/2 + 0) = 300
-    expect(result.x).toBe(200);
-    expect(result.y).toBe(200);
+    expect(clampPanOffset(500, 500, 1000, 800, 800, 600)).toEqual({ x: 80, y: 80 });
   });
 });
 

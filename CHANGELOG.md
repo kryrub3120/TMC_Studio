@@ -7,8 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Gładzik (2026-12-27)
-- Dwa palce na gładziku nie przybliżają już boiska: przesuwają powiększone. Przybliża szczypanie (teraz wyraźniej, także w Safari) i kółko myszy.
+### Gładzik i przybliżanie (2026-12-27)
+- Przybliżanie dwoma palcami jest płynne: boisko nie drga i nie przeskakuje. Szczypanie przybliża wyraźniej, także w Safari.
+- Naprawione: po oddaleniu boisko uciekało w lewy górny róg, a po mocnym przybliżeniu nie dało się dojechać do prawej i dolnej krawędzi.
 
 ### TMC Admin: klucze w sejfie (2026-12-27)
 - Klucze Google, Stripe do zmian i Buffera są czytane z sejfu Supabase (Vault), bo w Netlify nie mieszczą się w limicie 4 KB. Kolejny klucz nie wymaga zmiany w bazie.

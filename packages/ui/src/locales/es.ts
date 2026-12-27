@@ -1898,7 +1898,7 @@ export const es: Dictionary = {
       anim: { q: '¿Cómo hago una animación?', s1: 'Añade un paso en la barra inferior con «Movimiento +».', s2: 'Mueve a los jugadores adonde deben llegar.', s3: 'Pulsa Reproducir.' },
       steps: { q: '¿Cómo duplico un paso o cambio la velocidad?', s1: 'En ordenador o tableta, pulsa «⋯» junto a los números de los pasos.', s2: 'Elige duplicar, repetir, duración del paso o velocidad.' },
       wheel: { q: '¿Cómo cambio un elemento del campo?', s1: 'Haz clic derecho sobre él o mantén el dedo encima.', s2: 'Elige una acción en el menú circular. En el campo vacío, el menú añade elementos.' },
-      zoom: { q: '¿Cómo acerco el campo?', s1: 'Usa la rueda del ratón, o pellizca con dos dedos en el trackpad o la pantalla.', s2: 'También puedes usar los botones de abajo.' },
+      zoom: { q: '¿Cómo acerco el campo?', s1: 'Usa la rueda del ratón o dos dedos en el trackpad o la pantalla.', s2: 'También puedes usar los botones de abajo.' },
       share: { q: '¿Cómo comparto una animación en X?', s1: 'Pulsa «Compartir» arriba o debajo de la animación.', s2: 'Escribe el texto, elige la vista y prepara el vídeo.', s3: 'En ordenador, abre X y arrastra el archivo. En móvil o iPad, elige la aplicación.' },
       hidden: { q: 'No veo un elemento en el campo', s1: 'Pulsa «Vista» abajo y activa lo que esté oculto.', s2: 'Mira el número de paso. Puede estar en otro paso.' },
       lineups: { q: '¿Cómo guardo una alineación?', s1: 'Coloca a los jugadores en el campo.', s2: 'Abre «Formaciones», elige «Mías» y pulsa «Guardar del campo».', s3: 'Cárgala después en el mismo sitio o con las teclas.' },

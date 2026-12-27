@@ -6,7 +6,7 @@
  * - Stage fills the container (width=containerW, height=containerH), scale=1, x=y=0
  * - Root Group inside Stage holds transform: scaleX/Y=effectiveZoom, x/y=panOffset
  * - World coords stable: worldX = (screenX - panX) / zoom
- * - Mouse wheel, pinch or Ctrl/Cmd+wheel = zoom to cursor point; two fingers on a trackpad = pan
+ * - Wheel, two fingers, pinch or Ctrl/Cmd+wheel = zoom to cursor point
  * - Space+drag = pan (modifies panOffset directly)
  * - Fit = reset pan so pitch centered, zoom=1
  */
@@ -42,7 +42,6 @@ import { useTranslation, useLayer } from '@tmc/ui';
 import { useUIStore, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP } from '../../store/useUIStore';
 import { useBoardStore } from '../../store';
 import { zoomToCursorPan, clampPanOffset, centerPanOffset } from '../../utils/viewportUtils';
-import { createWheelDeviceReader } from '../../utils/wheelDevice';
 import { useTouchGestures } from '../../hooks/useTouchGestures';
 import { seenSize, toBoard, toScreen, type BoardSize, type Turn } from '../../utils/boardView';
 import { useScreenTurn, useViewTurn, useViewTurnStore } from '../../store/useViewTurnStore';
@@ -168,7 +167,7 @@ const PINCH_ZOOM_FACTOR = 0.01;
 /** A mouse notch with Ctrl/⌘ is about 100 and must not jump like that. */
 const PINCH_STEP_MAX = 25;
 const SCROLL_ZOOM_FACTOR = 0.0025;
-/** One notch of a mouse wheel never zooms further than this. */
+/** One event never jumps further: a mouse notch is about 100, a trackpad sends many small ones. */
 const SCROLL_STEP_MAX = 60;
 /** Minimum drag distance (px) to initiate natural pan — below this = click (clear selection) */
 const NATURAL_PAN_THRESHOLD = 5;
@@ -483,8 +482,10 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     }
   }, []);
 
-  // ─── Mouse wheel and pinch zoom to cursor, two fingers move (True Virtual Canvas) ────────────
-  const readWheelDevice = useRef(createWheelDeviceReader()).current;
+  // ─── Wheel, two fingers and pinch zoom to cursor (True Virtual Canvas) ────────────
+  /** A trackpad sends several events between two renders; each must see the pan the last one left. */
+  const wheelPanRef = useRef(panOffset);
+  wheelPanRef.current = panOffset;
   /** The zoom Safari's pinch began at, while it lasts. */
   const pinchStartZoomRef = useRef<number | null>(null);
   useEffect(() => {
@@ -502,14 +503,16 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       const screenX = clientX - rect.left;
       const screenY = clientY - rect.top;
 
-      // World point under cursor at OLD zoom (using current groupPan)
-      const worldX = (screenX - groupPan.x) / currentEffective;
-      const worldY = (screenY - groupPan.y) / currentEffective;
+      // World point under cursor at OLD zoom
+      const pan = wheelPanRef.current;
+      const worldX = (screenX - pan.x) / currentEffective;
+      const worldY = (screenY - pan.y) / currentEffective;
 
       // New pan so same world point stays under cursor
       const newPan = zoomToCursorPan(screenX, screenY, worldX, worldY, newEffective);
 
-      setPanOffset(keepInView(newPan, newEffective));
+      wheelPanRef.current = keepInView(newPan, newEffective);
+      setPanOffset(wheelPanRef.current);
       setZoom(newUserZoom);
     };
 
@@ -537,43 +540,21 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       if (e.altKey || e.shiftKey) return;
       if (isOverlay(e.target)) return;
       const pinch = e.ctrlKey || e.metaKey;
-      // Firefox counts a mouse in lines only if asked for the mode before the deltas.
-      const deltaMode = e.deltaMode;
-      const device = pinch ? null : readWheelDevice({
-        deltaMode,
-        deltaX: e.deltaX,
-        deltaY: e.deltaY,
-        wheelDeltaY: (e as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY,
-        timeStamp: e.timeStamp,
-      });
+      // A mostly sideways swipe is not a zoom.
+      if (!pinch && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       // ETAP 4: lock prevents wheel zoom
       if (isViewLocked(useUIStore.getState())) return;
       e.preventDefault();
       e.stopPropagation();
-
-      // Lines and pages (some mice in Firefox) in pixels.
-      const unit = deltaMode === 1 ? 16 : deltaMode === 2 ? 400 : 1;
-
-      // Two fingers move the board; along a side that is shown whole it stays where it is.
-      if (device === 'trackpad') {
-        const scale = useUIStore.getState().zoom * fitZoom;
-        setPanOffset((pan) => {
-          const moved = keepInView({ x: pan.x - e.deltaX * unit, y: pan.y - e.deltaY * unit }, scale);
-          return {
-            x: seenWidth * scale < containerSize.width ? pan.x : moved.x,
-            y: seenHeight * scale < containerSize.height ? pan.y : moved.y,
-          };
-        });
-        return;
-      }
-
       // Safari reports its pinch through the gesture events below.
       if (pinchStartZoomRef.current !== null) return;
 
+      // Lines and pages (some mice in Firefox) in pixels.
+      const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
       const [max, factor] = pinch
         ? [PINCH_STEP_MAX, PINCH_ZOOM_FACTOR]
         : [SCROLL_STEP_MAX, SCROLL_ZOOM_FACTOR];
-      const delta = -Math.max(-max, Math.min(max, e.deltaY * unit)) * factor;
+      const delta = -Math.max(-max, Math.min(max, pixels)) * factor;
       zoomAt(e.clientX, e.clientY, useUIStore.getState().zoom * (1 + delta));
     };
 
@@ -600,7 +581,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
       container.removeEventListener('wheel', handleWheel);
       gestures.forEach((type) => container.removeEventListener(type, handleGesture));
     };
-  }, [fitZoom, seenWidth, seenHeight, containerSize, panOffset, setZoom, readWheelDevice]);
+  }, [fitZoom, seenWidth, seenHeight, containerSize, setZoom]);
 
   // ─── Mobile: pinch zoom + two-finger pan (via hook) ────────────────
   const canStartHistoryTap = useCallback((touch: Touch) => {

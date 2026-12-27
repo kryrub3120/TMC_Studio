@@ -10,8 +10,8 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 - `V` robi to samo co przycisk „Wzrok” (włącza i wyłącza), a przycisk pokazuje ten skrót.
 - Prawy przycisk myszy otwiera menu radialne jak na iPadzie, nie pionową listę.
 - Jeśli skład to kafelki z koszulkami, układają się poziomo, nie pionowo.
-- Kółko myszy i szczypanie przybliżają i oddalają. Dwa palce na gładziku nie przybliżają: przesuwają powiększone
-  boisko, a całe zostawiają w miejscu (27.12). Boisko przesuwa się też, przeciągając puste miejsce.
+- Kółko myszy i dwa palce na gładziku przybliżają i oddalają, płynnie i do kursora (potwierdzone 27.12); boisko
+  przesuwa się, przeciągając puste miejsce. Po oddaleniu boisko zostaje na środku.
 - 2,5D: jedna klatka = grafika (bez „Play again”), animacja od dwóch klatek.
 - 2,5D pokazuje całe wybrane boisko; kamera nie robi sama zbliżenia bez możliwości oddalenia.
 - Nazwa zawodnika jest zawsze nad pionkami; gdy miejsce pod nim jest zajęte, przechodzi na bok, potem nad (2D i 2,5D).
@@ -74,9 +74,8 @@ Zmieniasz gest, klik lub skrót = popraw tabelę w tym samym PR.
 | Klik w aktywny krok (mysz, iPad) | pierwszy wybiera, drugi szybki otwiera podpis; telefon: opcje kroku | wdrożone |
 | Drugie dotknięcie w 0,35 s w to samo miejsce | nic nie robi, jeśli pod palcem jest już inny przycisk | wdrożone |
 | Prawy przycisk | koło (menu radialne) dla każdego elementu i pustego boiska, także w druku | wdrożone |
-| Kółko myszy | przybliża i oddala do kursora, także nad zaznaczonym elementem; rozmiar zmienia się z koła (Skala) i `Alt+⌘/Ctrl +/−` | do sprawdzenia na Macu |
-| Dwa palce na gładziku | przesuwają powiększone boisko; mysz od gładzika odróżnia `utils/wheelDevice.ts` (przeglądarka tego nie mówi, Magic Mouse działa jak gładzik) | do sprawdzenia na Macu |
-| Szczypanie na gładziku, Ctrl/Cmd + kółko | zoom do kursora | do sprawdzenia na Macu (Chrome i Safari) |
+| Kółko / dwa palce na trackpadzie | przybliża i oddala do kursora, także nad zaznaczonym elementem; rozmiar zmienia się z koła (Skala) i `Alt+⌘/Ctrl +/−` | do sprawdzenia na Macu |
+| Szczypanie na trackpadzie, Ctrl/Cmd + kółko | zoom do kursora | do sprawdzenia na Macu (Chrome i Safari) |
 | Spacja + przeciągnięcie | przesuwa widok | bez zmian |
 | Alt + kółko | obrót zawodnika | bez zmian |
 | Ctrl + klik na Macu | otwiera koło (do sprawdzenia na Macu) | bez zmian |
