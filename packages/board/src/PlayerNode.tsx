@@ -6,14 +6,21 @@
 import { pressPoint } from './groupPress';
 import { useBoardFont } from './boardFont.js';
 import React, { Fragment, useRef, useState, memo, useEffect } from 'react';
-import { Group, Circle, Rect, RegularPolygon, Line, Text, Wedge, Arc, Shape } from 'react-konva';
+import { Group, Circle, Rect, Line, Text, Wedge, Arc, Shape } from 'react-konva';
 import type Konva from 'konva';
 import { rotationFromTouch, roundHandleHit, useHandleTouch } from './useHandleTouch';
 import { cursorGrab, cursorDefault, applyGrabbing, applyGrab } from './cursorUtils';
 import type { PlayerElement, TurnRecorder, Position, PitchConfig, TeamSettings, PlayerOrientationSettings, Team } from '@tmc/core';
 import {
   armShape,
+  drawMonoBody,
   gazeOf,
+  KEEPER_RING,
+  mixColor,
+  MONO_INK,
+  monoLook,
+  NUMBER_PLATE,
+  playerOutline,
   MAX_GAZE,
   recordTurn,
   snapToGrid,
@@ -55,6 +62,8 @@ export interface PlayerNodeProps {
   teamSettings?: TeamSettings;
   onQuickEditNumber?: (id: string, currentNumber: number | null | undefined) => void;
   isPrintMode?: boolean;
+  /** A black-and-white file: the teams are told apart by fill and edge, not by colour. */
+  mono?: boolean;
   snapEnabled?: boolean;
   playerOrientationSettings?: PlayerOrientationSettings;
   /** zoom in PERCENT, e.g. 100 */
@@ -148,14 +157,9 @@ export function playerColors(player: PlayerElement, teamSettings?: TeamSettings)
   return player.textColor ? { ...colors, text: player.textColor } : colors;
 }
 
-/** How far below the centre a triangle turned by `facing` reaches (0 = apex up). */
-export function triangleBottom(radius: number, facing: number): number {
-  return Math.max(...[0, 120, 240].map((corner) => -Math.cos(((facing + corner) * Math.PI) / 180))) * radius;
-}
-
 const PLAYER_RADIUS = 18;
 const SELECTED_STROKE_WIDTH = 3;
-const NORMAL_STROKE_WIDTH = 2;
+const NORMAL_STROKE_WIDTH = 1.8;
 
 const NUMBER_GROWTH = 22 / 14;
 
@@ -170,6 +174,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   teamSettings,
   onQuickEditNumber,
   isPrintMode,
+  mono = false,
   snapEnabled = true,
   playerOrientationSettings,
   zoom = 100,
@@ -199,7 +204,11 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   const colors = getTeamColors(player.team, teamSettings, isGK, player.color, isPrintMode);
   const r = player.radius ?? PLAYER_RADIUS;
   // The narrow face is set bigger; a number still follows the size chosen for the player.
-  const numberSize = Math.round((player.fontSize ?? 14) * NUMBER_GROWTH);
+  // Two digits need a little less room inside a triangle.
+  const narrow = player.shape === 'triangle' && (player.number ?? 0) > 9;
+  const numberSize = Math.round((player.fontSize ?? 14) * NUMBER_GROWTH * (narrow ? 21 / 22 : 1));
+  const look = mono ? monoLook({ ...player, isGoalkeeper: isGK }) : null;
+  const unit = r / PLAYER_RADIUS;
   const numberFont = useBoardFont();
 
   const orientationSettings = playerOrientationSettings ?? DEFAULT_PLAYER_ORIENTATION_SETTINGS;
@@ -468,14 +477,15 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   // Open arms in the shirt colour, coming out from under the disc.
   const renderArms = () => {
     if (!showArms) return null;
-    const outline = { stroke: colors.stroke, strokeWidth: Math.max(1.5, r * 0.11), listening: false, perfectDrawEnabled: false };
+    const shirt = look ? (look.fill === MONO_INK ? MONO_INK : '#ffffff') : colors.fill;
+    const outline = { stroke: look ? MONO_INK : colors.stroke, strokeWidth: Math.max(1.5, r * 0.11), listening: false, perfectDrawEnabled: false };
     return (
       <Group name={FACING_NODE} rotation={facingKonva} listening={false}>
         {([-1, 1] as const).map((side) => {
           const arm = armShape(r, side, player.shape);
           return (
             <Fragment key={side}>
-              <Line points={arm.outline} closed lineJoin="round" fill={colors.fill} {...outline} />
+              <Line points={arm.outline} closed lineJoin="round" fill={shirt} {...outline} />
               <Circle x={arm.hand.x} y={arm.hand.y} radius={r * 0.19} fill="#ffffff" {...outline} />
             </Fragment>
           );
@@ -513,46 +523,66 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   };
 
   const renderBodyShape = () => {
+    const outline = playerOutline(player.shape, r);
+    // The apex of a triangle is the front of the player, so it turns with the body.
+    const turning = (body: React.ReactElement) => player.shape === 'triangle'
+      ? <Group name={FACING_NODE} rotation={facingKonva}><Group rotation={90}>{body}</Group></Group>
+      : body;
+
+    if (look) {
+      const trace = (context: Pick<CanvasRenderingContext2D, 'beginPath' | 'moveTo' | 'lineTo' | 'closePath'>, grow = 1) => {
+        context.beginPath();
+        outline.forEach(([x, y], i) => (i ? context.lineTo(x * grow, y * grow) : context.moveTo(x * grow, y * grow)));
+        context.closePath();
+      };
+      return turning(
+        <Shape
+          fill={look.fill}
+          perfectDrawEnabled={false}
+          sceneFunc={(context) => {
+            const ctx = context._context;
+            if (look.keeper) {
+              trace(ctx, KEEPER_RING.grow);
+              ctx.fillStyle = '#ffffff';
+              ctx.strokeStyle = MONO_INK;
+              ctx.lineWidth = KEEPER_RING.width * unit;
+              ctx.lineJoin = 'round';
+              ctx.fill();
+              ctx.stroke();
+            }
+            drawMonoBody(ctx, () => trace(ctx), look, r);
+          }}
+          hitFunc={(context, shape) => {
+            trace(context);
+            context.fillStrokeShape(shape);
+          }}
+        />,
+      );
+    }
+
     const common = {
       fill: colors.fill,
-      stroke: isSelected ? '#ffd60a' : colors.stroke,
+      // Light from the top left.
+      fillLinearGradientStartPoint: { x: -10 * unit, y: -18 * unit },
+      fillLinearGradientEndPoint: { x: 10 * unit, y: 18 * unit },
+      fillLinearGradientColorStops: [0, mixColor(colors.fill, 255, 0.18), 0.5, colors.fill, 1, mixColor(colors.fill, 0, 0.12)],
+      fillPriority: 'linear-gradient',
+      // A light edge lifts the player off the grass; on white paper it has to be dark.
+      stroke: isSelected ? '#ffd60a' : isPrintMode ? colors.stroke : '#ffffff',
       strokeWidth: isSelected ? SELECTED_STROKE_WIDTH : NORMAL_STROKE_WIDTH,
-      shadowColor: isDragging ? undefined : 'rgba(0,0,0,0.25)',
-      shadowBlur: isDragging ? 0 : 3,
-      shadowOffset: isDragging ? undefined : { x: 1, y: 1 },
-      shadowEnabled: !isDragging,
+      lineJoin: 'round' as const,
+      shadowColor: '#000000',
+      shadowOpacity: 0.26,
+      shadowBlur: 1,
+      shadowOffset: { x: 0.8, y: 2.4 },
+      shadowEnabled: !isDragging && !isPrintMode,
       perfectDrawEnabled: false,
-    } as const;
+    };
 
     if (!player.shape || player.shape === 'circle') {
       return <Circle x={0} y={0} radius={r} {...common} />;
     }
-
-    if (player.shape === 'square') {
-      return <Rect x={-r} y={-r} width={r * 2} height={r * 2} cornerRadius={4} {...common} />;
-    }
-
-    if (player.shape === 'triangle') {
-      // The apex is the front of the player, so it turns with the body.
-      return (
-        <Group name={FACING_NODE} rotation={facingKonva}>
-          <RegularPolygon x={0} y={0} sides={3} radius={r + 2} rotation={90} {...common} />
-        </Group>
-      );
-    }
-
-    if (player.shape === 'diamond') {
-      return (
-        <Line
-          points={[0, -r, r, 0, 0, r, -r, 0]}
-          closed
-          {...common}
-        />
-      );
-    }
-
-    // fallback
-    return <Circle x={0} y={0} radius={r} {...common} />;
+    return turning(<Line points={outline.flat()} closed {...common} />);
   };
 
   return (
@@ -631,6 +661,17 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
       {/* Numer zawodnika jest osobnym mechanizmem — NIE jest podpisem */}
       {player.number != null && (
         <Group name="upright" rotation={textRotation} listening={false}>
+          {look?.stripes && (
+            <Rect
+              x={(-NUMBER_PLATE.width / 2) * unit}
+              y={(-NUMBER_PLATE.height / 2) * unit}
+              width={NUMBER_PLATE.width * unit}
+              height={NUMBER_PLATE.height * unit}
+              cornerRadius={NUMBER_PLATE.radius * unit}
+              fill="#ffffff"
+              listening={false}
+            />
+          )}
           <Text
             x={-r}
             y={-numberSize / 2}
@@ -640,7 +681,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
             fontSize={numberSize}
             fontFamily={numberFont}
             fontStyle="bold"
-            fill={player.textColor ?? colors.text}
+            fill={look ? look.number : player.textColor ?? colors.text}
             align="center"
             verticalAlign="middle"
             listening={false}
@@ -737,6 +778,7 @@ export const PlayerNode = memo(PlayerNodeComponent, (prevProps, nextProps) => {
     prevProps.player.gaze === nextProps.player.gaze &&
     prevProps.player.showVision === nextProps.player.showVision && // Per-player vision toggle
     prevProps.isPrintMode === nextProps.isPrintMode &&
+    prevProps.mono === nextProps.mono &&
     prevProps.isSelected === nextProps.isSelected &&
     prevProps.isAlone === nextProps.isAlone &&
     prevProps.viewTurn === nextProps.viewTurn &&

@@ -44,7 +44,9 @@ describe('the look of a file', () => {
     expect(dressed.teamSettings!.home).toMatchObject({ primaryColor: '#000000', secondaryColor: '#ffffff' });
     expect(dressed.teamSettings!.away).toMatchObject({ primaryColor: '#ffffff', secondaryColor: '#000000' });
     const found = byId(dressed);
-    expect(found.h.color).toBeUndefined();
+    expect(dressed.mono).toBe(true);
+    // Only the mark of an own colour is left of it.
+    expect(found.h.color).toBe('#ffffff');
     expect(found.h.textColor).toBeUndefined();
     expect([found.z1.borderStyle, found.z2.borderStyle]).toEqual(['solid', 'dashed']);
     expect(found.z2.fillColor).toBe('#000000');

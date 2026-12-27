@@ -25,6 +25,8 @@ interface Choice {
   /** What the coach switched off. */
   off: (PrintPart | 'logo')[];
   forPrint: boolean;
+  /** For paper without any colour: only together with forPrint. */
+  bw?: boolean;
 }
 
 function savedChoice(): Choice {
@@ -98,16 +100,18 @@ export function SessionPdfDialog({ request, onClose }: { request: SessionPrintRe
     () => buildSessionCard({ ...request, profile: isPro ? profile : { ...profile, logoDataUrl: undefined }, language, t }),
     [request, profile, isPro, language, t],
   );
-  const key = `${choice.forPrint}|${card.logo ?? ''}`;
+  const bw = choice.forPrint && !!choice.bw;
+  const colors = bw ? 'bw' : choice.forPrint ? 'forPrint' : 'color';
+  const key = `${colors}|${card.logo ?? ''}`;
   const cardRef = useRef(card);
   cardRef.current = card;
   useEffect(() => {
     let current = true;
-    loadPrintAssets(cardRef.current, choice.forPrint)
+    loadPrintAssets(cardRef.current, choice.forPrint, bw)
       .then((assets) => { if (current) setLoaded({ key, assets }); })
       .catch(() => { if (current) setMessage(t('coaching.session.pdfError')); });
     return () => { current = false; };
-  }, [key, choice.forPrint, t]);
+  }, [key, choice.forPrint, bw, t]);
 
   const change = (patch: Partial<Choice>) => {
     setMessage('');
@@ -216,9 +220,9 @@ export function SessionPdfDialog({ request, onClose }: { request: SessionPrintRe
                 onChange={(event) => { void upload(event.target.files?.[0]); event.target.value = ''; }} />
             </fieldset>
             <div role="group" aria-label={t('coaching.print.colors')} className="mx-3 flex self-start rounded-full bg-bg p-1 md:mx-0">
-              {([[false, 'color'], [true, 'forPrint']] as const).map(([value, name]) => (
-                <button key={name} type="button" aria-pressed={choice.forPrint === value} onClick={() => change({ forPrint: value })}
-                  className={`min-h-11 rounded-full px-4 text-sm font-semibold ${choice.forPrint === value ? 'bg-accent text-bg' : ''}`}>{t(`coaching.print.${name}`)}</button>
+              {(['color', 'forPrint', 'bw'] as const).map((name) => (
+                <button key={name} type="button" aria-pressed={colors === name} onClick={() => change({ forPrint: name !== 'color', bw: name === 'bw' })}
+                  className={`min-h-11 rounded-full px-3 text-sm font-semibold ${colors === name ? 'bg-accent text-bg' : ''}`}>{t(`coaching.print.${name}`)}</button>
               ))}
             </div>
           </div>

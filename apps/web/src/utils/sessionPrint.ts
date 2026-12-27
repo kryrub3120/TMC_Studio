@@ -42,10 +42,10 @@ export interface PrintAssets {
   mark?: CardImage;
 }
 
-export async function loadPrintAssets(card: SessionCard, forPrint: boolean): Promise<PrintAssets> {
+export async function loadPrintAssets(card: SessionCard, forPrint: boolean, mono = false): Promise<PrintAssets> {
   const [pdf, fonts, logo] = await Promise.all([newDocument(), loadPdfFonts(), badge(card.logo)]);
   const pictures: (CardImage | undefined)[] = [];
-  for (const exercise of card.exercises) pictures.push(await boardPicture(exercise.board, forPrint));
+  for (const exercise of card.exercises) pictures.push(await boardPicture(exercise.board, forPrint, mono));
   return { fonts, measure: measureWith(pdf, fonts), pictures, logo, mark: markImage() };
 }
 

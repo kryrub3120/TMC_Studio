@@ -188,8 +188,8 @@ function loadImage(source: string): Promise<HTMLImageElement> {
 }
 
 /** The board cut to its own shape, so that the pitch fills the whole picture. */
-export async function boardPicture(board: BoardDocument | undefined, forPrint: boolean): Promise<CardImage | undefined> {
-  const source = board && boardPdfImage(board, forPrint);
+export async function boardPicture(board: BoardDocument | undefined, forPrint: boolean, mono = false): Promise<CardImage | undefined> {
+  const source = board && boardPdfImage(board, forPrint, mono);
   if (!source) return;
   const image = await loadImage(source.src);
   const canvas = document.createElement('canvas');

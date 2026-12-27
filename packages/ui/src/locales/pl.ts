@@ -1143,6 +1143,7 @@ export const pl: Dictionary = {
       colors: 'Kolor rysunków',
       color: 'Kolor',
       forPrint: 'Do druku',
+      bw: 'Czarno-białe',
       zoom: 'Powiększ',
       wholePage: 'Cała strona',
       printIt: 'Drukuj',

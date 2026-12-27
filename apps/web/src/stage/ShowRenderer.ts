@@ -7,6 +7,12 @@
 import { ballRimWidth, drawBall, drawPointer, pitchGoals, playerColors, type PitchGoal, type TeamColors } from '@tmc/board';
 import {
   armShape,
+  drawMonoBody,
+  KEEPER_RING,
+  mixColor,
+  MONO_INK,
+  monoLook,
+  NUMBER_PLATE,
   ballSpin,
   belongsToOneStep,
   boardFontSize,
@@ -57,7 +63,7 @@ import {
 } from '../hooks/useAnimationInterpolation';
 import { easeInOutCubic } from '../hooks/useAnimationPlayback';
 import { arrowShape } from './arrowShape';
-import { bodyOutline } from './bodyOutline';
+import { bodyOutline, flatOutline } from './bodyOutline';
 import { bestTilt, createCamera, DEFAULT_MARGIN, isTurned, type Camera, type Frame, type ScreenPoint } from './camera';
 import { drawArrow } from './drawArrow';
 import { drawEquipment, drawGoal } from './drawEquipment';
@@ -88,6 +94,8 @@ export interface Show {
   captionStyle?: CaptionStyle;
   /** The TMC Studio mark in the corner. */
   mark: boolean;
+  /** A black-and-white file: players are told apart by fill and edge. */
+  mono?: boolean;
 }
 
 interface DrawOptions {
@@ -774,7 +782,10 @@ export class ShowRenderer {
     const radius = this.playerRadius(player, at.scale);
     const thickness = radius * 0.62 * Math.sin(tilt);
     const { orientation } = this.show;
-    const outline = bodyOutline(player.shape, facing, look);
+    // From straight above a player looks as on the board.
+    const flat = tilt === 0;
+    const mono = this.show.mono ? monoLook(player) : null;
+    const outline = flat ? flatOutline(player.shape, facing, look) : bodyOutline(player.shape, facing, look);
     const body = (lift: number, grow = 0) => {
       const r = radius + grow;
       ctx.beginPath();
@@ -794,12 +805,25 @@ export class ShowRenderer {
     ctx.globalAlpha = alpha;
     ctx.lineJoin = 'round';
     // Seen from straight above a body casts no shadow: a round one stuck out of a triangle.
-    ctx.fillStyle = this.printed || tilt === 0 ? 'transparent' : 'rgba(0,0,0,0.32)';
+    ctx.fillStyle = this.printed || flat ? 'transparent' : 'rgba(0,0,0,0.32)';
     ctx.beginPath();
     ctx.ellipse(at.x + radius * 0.2, at.y + radius * 0.2, radius * 1.04, radius * squash * (outline ? 0.92 : 1.02), 0, 0, Math.PI * 2);
     ctx.fill();
+    if (flat && !this.printed && !mono) {
+      body(-radius * 0.13);
+      ctx.fillStyle = 'rgba(0,0,0,0.26)';
+      ctx.fill();
+    }
+    if (mono?.keeper) {
+      body(0, radius * (KEEPER_RING.grow - 1));
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = MONO_INK;
+      ctx.lineWidth = (radius * KEEPER_RING.width) / PLAYER_RADIUS;
+      ctx.stroke();
+    }
 
-    const side = shade(colors.fill, -0.42);
+    const side = shade(mono ? mono.fill : colors.fill, mono?.fill === '#ffffff' ? -0.2 : -0.42);
     if (orientation?.enabled && orientation.showArms) {
       const angle = ((facing - 90) * Math.PI) / 180;
       const cos = Math.cos(angle);
@@ -841,11 +865,23 @@ export class ShowRenderer {
       ctx.fill();
     }
     body(thickness);
-    ctx.fillStyle = colors.fill;
-    ctx.fill();
-    ctx.strokeStyle = this.printed ? '#000000' : 'rgba(255,255,255,0.6)';
-    ctx.lineWidth = Math.max(1, radius * 0.07);
-    ctx.stroke();
+    if (mono) {
+      drawMonoBody(ctx, () => body(thickness), mono, radius, at.x, at.y - thickness);
+    } else {
+      let fill: string | CanvasGradient = colors.fill;
+      if (flat) {
+        const unit = radius / PLAYER_RADIUS;
+        fill = ctx.createLinearGradient(at.x - 10 * unit, at.y - 18 * unit, at.x + 10 * unit, at.y + 18 * unit);
+        fill.addColorStop(0, mixColor(colors.fill, 255, 0.18));
+        fill.addColorStop(0.5, colors.fill);
+        fill.addColorStop(1, mixColor(colors.fill, 0, 0.12));
+      }
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = this.printed ? '#000000' : flat ? '#ffffff' : 'rgba(255,255,255,0.6)';
+      ctx.lineWidth = Math.max(1, radius * (flat ? 0.1 : 0.07));
+      ctx.stroke();
+    }
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -854,7 +890,12 @@ export class ShowRenderer {
       // A file is read small, but the number stays on its piece.
       if (this.filed) size = Math.max(size, Math.min(radius * 1.7, Math.min(this.width, this.height) * FILE_NUMBER));
       ctx.font = `700 ${size}px ${BOARD_FONT_STACK}`;
-      ctx.fillStyle = colors.text;
+      if (mono?.stripes) {
+        const unit = radius / PLAYER_RADIUS;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(at.x - (NUMBER_PLATE.width / 2) * unit, at.y - thickness - (NUMBER_PLATE.height / 2) * unit, NUMBER_PLATE.width * unit, NUMBER_PLATE.height * unit);
+      }
+      ctx.fillStyle = mono?.number ?? colors.text;
       ctx.fillText(String(player.number), at.x, at.y - thickness + size * 0.05);
     }
     ctx.restore();

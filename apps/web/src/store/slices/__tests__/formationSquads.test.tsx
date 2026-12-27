@@ -58,7 +58,7 @@ describe('formation squads', () => {
     ];
     const svg = renderBoardSvg(board, { teamColors: 'document' });
 
-    expect(svg).toContain('<g fill="#f97316"');
+    expect(svg).toContain('<stop offset=".5" stop-color="#f97316"/>');
   });
 
   it('shows the away goalkeeper default in the team colour editor', () => {

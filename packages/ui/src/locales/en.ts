@@ -1337,6 +1337,7 @@ export const en = {
       colors: 'Colour of drawings',
       color: 'Colour',
       forPrint: 'For printing',
+      bw: 'Black and white',
       zoom: 'Zoom in',
       wholePage: 'Whole page',
       printIt: 'Print',

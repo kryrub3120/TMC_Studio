@@ -109,9 +109,9 @@ const PAPER = '#ffffff';
 const YELLOW = '#eab308';
 const DARK_YELLOW = '#a16207';
 const TEAMS = ['home', 'away', 'team3', 'team4'] as const;
-/** Without colour the teams differ by how dark they are: black, white, dark and light grey. */
+/** Without colour the teams differ by how dark they are. Players add their own marks (see monoLook). */
 const GREYS: Record<(typeof TEAMS)[number], [fill: string, number: string]> = {
-  home: [INK, PAPER], away: [PAPER, INK], team3: ['#5f5f5f', PAPER], team4: ['#c4c4c4', INK],
+  home: [INK, PAPER], away: [PAPER, INK], team3: ['#5f5f5f', PAPER], team4: ['#bdbdbd', INK],
 };
 
 /** White would vanish on paper. */
@@ -149,7 +149,8 @@ function paint(element: BoardElement, look: 'print' | 'bw', fills: string[]): Bo
   if (isArrowElement(element) || element.type === 'equipment') return { ...element, color: INK };
   if (element.type === 'drawing') return { ...element, color: look === 'bw' ? INK : onPaper(element.color) };
   if (isPlayerElement(element)) {
-    if (look === 'bw') return { ...element, color: undefined, textColor: undefined };
+    // An own colour stays marked: such a player is drawn with a dashed edge.
+    if (look === 'bw') return { ...element, color: element.color && PAPER, textColor: undefined };
     return element.color ? { ...element, color: onPaper(element.color) } : element;
   }
   return element;
@@ -162,6 +163,7 @@ export function dressShow(show: Show, look: FileLook): Show {
   const fills: string[] = [];
   return {
     ...show,
+    mono: look === 'bw',
     steps: show.steps.map((step) => ({
       ...step,
       elements: step.elements.map((element) => paint(element, look, fills)),
