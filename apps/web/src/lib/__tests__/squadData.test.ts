@@ -37,4 +37,19 @@ describe('the saved team', () => {
     expect(merged.players.map((p) => p.position)).toEqual([0, 1, 2, 3]);
     expect(merged.name).toBe('U15');
   });
+
+  it('with more than two squads, changes the two on the pitch and leaves the others', () => {
+    const saved = [
+      { id: 'a', lineup: 1, position: 0, number: 1, name: 'A', goalkeeper: false },
+      { id: 'c', lineup: 3, position: 1, number: 3, name: 'C', goalkeeper: false },
+    ];
+    const names3 = ['One', 'Two', 'Three'];
+    const shown: [number, number] = [3, 2];
+    const view = profileWithSquad(profile([]), { ...squadFromProfile(profile([]), true, names), lineupNames: names3, players: saved }, shown);
+    expect(view.squad?.map((p) => [p.id, p.team])).toEqual([['c', 'home']]);
+    expect(view.lineupNames).toEqual(['Three', 'Two']);
+    const next = squadFromProfile({ ...view, squad: [...view.squad!, player('d', 'away')] }, true, names, saved, shown, names3);
+    expect(next.players.map((p) => [p.id, p.lineup])).toEqual([['c', 3], ['d', 2], ['a', 1]]);
+    expect(next.lineupNames).toEqual(names3);
+  });
 });

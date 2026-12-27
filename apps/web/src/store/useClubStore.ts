@@ -11,6 +11,8 @@ interface ClubState {
   people: Record<string, string>;
   /** The squad chosen on this device; null until one is picked. */
   picked: string | null;
+  /** Saved squads of the open squad and the two that are on the pitch. */
+  lineups: { names: string[]; shown: [number, number] } | null;
   /** The library shown. */
   bank: Bank;
   /** Projects waiting for the coordinator. */
@@ -35,6 +37,7 @@ export const useClubStore = create<ClubState>((set) => ({
   people: {},
   picked: read(),
   bank: 'mine',
+  lineups: null,
   proposals: [],
   showBank: (bank) => set({ bank }),
   refresh: async () => {
@@ -53,7 +56,7 @@ export const useClubStore = create<ClubState>((set) => ({
     } catch { /* Private mode: kept in memory. */ }
     set({ picked: squadId });
   },
-  clear: () => set({ club: null, squads: [], people: {}, proposals: [], bank: 'mine' }),
+  clear: () => set({ club: null, squads: [], people: {}, proposals: [], bank: 'mine', lineups: null }),
 }));
 
 /**

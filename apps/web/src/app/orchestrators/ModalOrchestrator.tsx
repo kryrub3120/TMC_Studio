@@ -3,6 +3,7 @@
  * Dumb orchestrator: receives all state + callbacks from AppShell
  */
 
+import { useLineups } from '../../hooks/useLineups';
 import { lazy, Suspense } from 'react';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
 import { useBoardStore } from '../../store';
@@ -197,6 +198,7 @@ interface ModalOrchestratorProps {
 }
 
 export function ModalOrchestrator(props: ModalOrchestratorProps) {
+  const lineups = useLineups();
   const paidLinks = useEntitlements().can('export25D') === true;
   const animated = useBoardStore((s) => s.document.steps.length > 1);
   // Get confirm modal state from UI store
@@ -382,6 +384,7 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         teamSettings={props.teamSettings}
         onUpdateTeam={props.onUpdateTeam}
         coachingProfile={props.coachingProfile}
+        lineups={lineups}
         onUpdateCoachingProfile={props.onUpdateCoachingProfile}
         pitchSettings={props.pitchSettings}
         onUpdatePitch={props.onUpdatePitch}

@@ -11,14 +11,30 @@ import { createMySquad, getMySquad, saveSquad } from '../lib/supabase';
 import { logger } from '../lib/logger';
 import {
   mergeSquads, profileWithSquad, same, squadFromProfile,
-  type CloudSquad, type DefaultNames, type SquadContent,
+  type CloudSquad, type DefaultNames, type Shown, type SquadContent,
 } from '../lib/squadData';
 import { useUIStore } from './useUIStore';
 import { activeSquad, useClubStore } from './useClubStore';
 
 export const SQUAD_STORAGE_KEY = 'tmc-studio-squad';
 
-interface Synced { userId: string; squad: CloudSquad }
+interface Synced { userId: string; squad: CloudSquad; shown?: Shown }
+
+/** The two squads of each Club squad that this device has on the pitch. */
+export const LINEUPS_STORAGE_KEY = 'tmc-studio-lineups';
+
+function readPairs(): Record<string, Shown> {
+  try {
+    return JSON.parse(localStorage.getItem(LINEUPS_STORAGE_KEY) ?? '{}') as Record<string, Shown>;
+  } catch {
+    return {};
+  }
+}
+
+function shownOf(squad: { id: string; lineupNames: string[] }): Shown {
+  const pair = readPairs()[squad.id];
+  return pair && pair[0] !== pair[1] && pair.every((n) => n >= 1 && n <= squad.lineupNames.length) ? pair : [1, 2];
+}
 
 let account: { userId: string; pro: boolean } | null = null;
 let synced: Synced | null = null;
@@ -32,17 +48,19 @@ const names = (): DefaultNames => ({
 
 const content = ({ id: _id, version: _version, ...squad }: CloudSquad): SquadContent => squad;
 
-function stored(userId: string): CloudSquad | undefined {
+function stored(userId: string): Synced | undefined {
   try {
     const saved = JSON.parse(localStorage.getItem(SQUAD_STORAGE_KEY) ?? 'null') as Synced | null;
-    return saved?.userId === userId ? saved.squad : undefined;
+    return saved?.userId === userId ? saved : undefined;
   } catch {
     return undefined;
   }
 }
 
 function remember(userId: string, squad: CloudSquad) {
-  synced = { userId, squad };
+  const shown = shownOf(squad);
+  synced = { userId, squad, shown };
+  useClubStore.setState({ lineups: { names: squad.lineupNames, shown } });
   try {
     localStorage.setItem(SQUAD_STORAGE_KEY, JSON.stringify(synced));
   } catch { /* Private mode: kept in memory. */ }
@@ -51,7 +69,7 @@ function remember(userId: string, squad: CloudSquad) {
 /** Shows the merged team in the app without sending the whole profile anywhere. */
 function show(squad: SquadContent) {
   const profile = useUIStore.getState().coachingProfile;
-  const next = profileWithSquad(profile, squad);
+  const next = profileWithSquad(profile, squad, synced?.shown);
   if (!same(next, profile)) useUIStore.setState({ coachingProfile: next });
 }
 
@@ -117,10 +135,11 @@ async function load(): Promise<void> {
     return;
   }
   const kept = stored(userId);
-  // What another squad had must not be merged into this one.
-  const before = kept?.id === server.id ? kept : undefined;
+  const shown = shownOf(server);
+  // What another squad, or other squads on the pitch, had must not be merged into this one.
+  const before = kept?.squad.id === server.id && String(kept.shown ?? [1, 2]) === String(shown) ? kept.squad : undefined;
   // Changes this device has not sent yet go on top of what the cloud has.
-  const local = before && squadFromProfile(profile, pro, names(), before.players);
+  const local = before && squadFromProfile(profile, pro, names(), before.players, shown, before.lineupNames);
   const merged = before && local ? mergeSquads(content(before), local, content(server)) : content(server);
   remember(userId, server);
   show(merged);
@@ -132,7 +151,8 @@ async function push(): Promise<void> {
   const { userId, pro } = account;
   const profile = useUIStore.getState().coachingProfile;
   if (synced?.userId !== userId) return load();
-  await write(userId, synced.squad, squadFromProfile(profile, pro, names(), synced.squad.players));
+  const { squad, shown } = synced;
+  await write(userId, squad, squadFromProfile(profile, pro, names(), squad.players, shown, squad.lineupNames));
 }
 
 function run(task: () => Promise<void>) {
@@ -161,6 +181,38 @@ export function switchSquad(squadId: string) {
     synced = null;
     await load();
   });
+}
+
+/** Puts two other squads of the open Club squad on the pitch, after sending what is left of these. */
+export function showLineups(pair: Shown) {
+  clearTimeout(timer);
+  void run(push);
+  return run(async () => {
+    if (!synced) return;
+    try {
+      localStorage.setItem(LINEUPS_STORAGE_KEY, JSON.stringify({ ...readPairs(), [synced.squad.id]: pair }));
+    } catch { /* Private mode: the first two stay. */ }
+    synced = null;
+    await load();
+  });
+}
+
+/** A new empty squad in the open Club squad; it goes to the away side, ready to be filled. */
+export async function addLineup() {
+  clearTimeout(timer);
+  await run(push);
+  let pair: Shown | undefined;
+  await run(async () => {
+    if (!synced) return;
+    const { userId, squad } = synced;
+    const server = await getMySquad(userId, squad.id);
+    if (!server) return;
+    const { id, version, players, ...fields } = server;
+    const lineupNames = [...server.lineupNames, translate('club.lineupName', { number: server.lineupNames.length + 1 })];
+    const next = await saveSquad(id, version, { ...fields, lineupNames }, players);
+    if (next !== null) pair = [shownOf(server)[0], lineupNames.length];
+  });
+  if (pair) await showLineups(pair);
 }
 
 /** Called once the account's preferences are loaded; null when nobody is signed in. */
