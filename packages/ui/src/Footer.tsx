@@ -85,7 +85,7 @@ export function Footer({ className = '', version, onNavigate, isVisible = true, 
             </a>
             <a href="/report-bug" onClick={(e) => handleLinkClick(e, '/report-bug')} className="hover:text-text transition-colors cursor-pointer">{t('footer.reportBug')}</a>
             <a
-              href="https://x.com/tmcstudio"
+              href="https://x.com/TMCstudio"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-text transition-colors"

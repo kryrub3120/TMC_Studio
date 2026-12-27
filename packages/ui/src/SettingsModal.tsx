@@ -1722,9 +1722,9 @@ export function SettingsModal({
             <div className="grid grid-cols-2 gap-2">
               {[
                 { label: t('settings.sendFeedback'), href: 'mailto:support@tacticsmadeclear.store?subject=TMC%20Studio%20feedback' },
-                { label: 'X: Krystian Rubajczyk', href: 'https://x.com/krystianrub' },
+                { label: 'X: Krystian Rubajczyk', href: 'https://x.com/K_Rubajczyk' },
                 { label: 'Instagram', href: 'https://www.instagram.com/tacticsmadeclear' },
-                { label: 'X', href: 'https://x.com/tacticsmadeclear' },
+                { label: 'X', href: 'https://x.com/TMCstudio' },
                 { label: 'TikTok', href: 'https://www.tiktok.com/@tacticsmadeclear' },
                 { label: 'LinkedIn', href: 'https://www.linkedin.com/company/tactics-made-clear' },
               ].map((link) => (

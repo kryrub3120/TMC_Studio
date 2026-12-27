@@ -22,8 +22,16 @@ const previewRouting = (): Plugin => ({
   },
 });
 
+/** Says which commit is live, so the production smoke test can wait for it (Netlify sets COMMIT_REF). */
+const versionFile = (): Plugin => ({
+  name: 'tmc-version-file',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ commit: process.env.COMMIT_REF ?? null }) });
+  },
+});
+
 export default defineConfig(({ isSsrBuild }) => ({
-  plugins: [react(), previewRouting()],
+  plugins: [react(), previewRouting(), ...(isSsrBuild ? [] : [versionFile()])],
   envDir,
   ssr: {
     // Keep one shared i18n context instance while rendering workspace packages.

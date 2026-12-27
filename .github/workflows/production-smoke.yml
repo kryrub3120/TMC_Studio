@@ -1,12 +1,14 @@
 name: Production smoke test
 
-# Runs the smoke E2E against production after every successful production
-# deploy (Netlify reports GitHub deployment statuses), daily, and on demand.
+# Runs the smoke E2E against production after every push to main (once Netlify
+# has published that commit), daily, and on demand. Netlify sends GitHub no
+# deployment statuses, so the run asks the site which commit is live.
 # Needs repository secrets SMOKE_TEST_EMAIL and SMOKE_TEST_PASSWORD for a
 # dedicated test account; the test only touches projects named "Smoke …".
 
 on:
-  deployment_status:
+  push:
+    branches: [main]
   schedule:
     - cron: '0 6 * * *'
   workflow_dispatch:
@@ -25,14 +27,39 @@ env:
   E2E_BASE_URL: https://tmcstudio.app
 
 jobs:
+  wait-for-deploy:
+    name: Wait for the new version
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout code
+        if: github.event_name == 'push'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # A later commit also counts: Netlify may skip straight to it after quick merges.
+      - name: Wait until tmcstudio.app serves this commit
+        if: github.event_name == 'push'
+        run: |
+          for attempt in $(seq 1 80); do
+            live=$(curl -fsS --max-time 10 "$E2E_BASE_URL/version.json?run=$GITHUB_RUN_ID-$attempt" | jq -r '.commit // empty' || true)
+            if [ -n "$live" ]; then
+              git fetch --quiet origin main
+              if git merge-base --is-ancestor "$GITHUB_SHA" "$live"; then
+                echo "Live commit: $live"
+                exit 0
+              fi
+            fi
+            sleep 15
+          done
+          echo "::error::$E2E_BASE_URL did not publish $GITHUB_SHA in time (live: ${live:-unknown}). Check the deploy in Netlify."
+          exit 1
+
   smoke:
     name: Production smoke
     runs-on: ubuntu-latest
-    if: >-
-      github.event_name != 'deployment_status' ||
-      (github.event.deployment_status.state == 'success' &&
-       contains(github.event.deployment.environment, 'Production') &&
-       !contains(github.event.deployment.environment, 'Preview'))
+    needs: wait-for-deploy
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -70,11 +97,7 @@ jobs:
     # (Supabase REST as anon + prerendered Premium pages listed in the sitemaps).
     name: Premium content guard
     runs-on: ubuntu-latest
-    if: >-
-      github.event_name != 'deployment_status' ||
-      (github.event.deployment_status.state == 'success' &&
-       contains(github.event.deployment.environment, 'Production') &&
-       !contains(github.event.deployment.environment, 'Preview'))
+    needs: wait-for-deploy
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -90,11 +113,7 @@ jobs:
   content-sites-smoke:
     name: Content sites smoke
     runs-on: ubuntu-latest
-    if: >-
-      github.event_name != 'deployment_status' ||
-      (github.event.deployment_status.state == 'success' &&
-       contains(github.event.deployment.environment, 'Production') &&
-       !contains(github.event.deployment.environment, 'Preview'))
+    needs: wait-for-deploy
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
