@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - iPad i tablety z Androidem mają jeden zestaw pasków, także w Focusie.
 - Komputer: nad listą konspektów widać dni z planem, „Dodaj” jest na dole lewego menu.
 - Film: „Zapisz do galerii” na iPhonie i iPadzie, na Androidzie zapis prosto do Pobranych.
+- Górny pasek bez logowania: ustawienia jako duże kółko, obok widoczny wybór języka, ciemny napis „Zaloguj się”.
 
 ### Naprawy z testów na Macu i iPadzie (2026-12-26)
 - Poza liniami jest strefa robocza 2,5 m: zawodnik, piłka, sprzęt, strzałka i ruch nie wyjdą dalej. Boisko w plikach stoi zawsze na środku.
