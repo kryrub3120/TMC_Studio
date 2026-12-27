@@ -221,9 +221,8 @@ export const legalPl: LegalContent = {
           'Stripe: płatności, podatki i dokumenty sprzedaży; w części działa jako odrębny administrator.',
           'Postmark: wysyłka wiadomości e-mail.',
           'Sentry: raporty błędów (serwery w Niemczech), bez celowego przesyłania danych osobowych i bez nagrywania sesji.',
-          'Google: logowanie kontem Google (jeśli je wybierzesz) i obsługa naszej poczty.',
+          'Google: logowanie kontem Google (jeśli je wybierzesz), obsługa naszej poczty oraz statystyki Google Analytics, tylko po Twojej zgodzie.',
           'cyber_Folks: nasze skrzynki e-mail.',
-          'Umami i Plausible: statystyki, tylko po Twojej zgodzie.',
           'Biuro rachunkowe, doradcy prawni oraz organy publiczne, gdy wymagają tego przepisy lub ochrona praw.',
         ],
       },
@@ -287,9 +286,7 @@ export const legalPl: LegalContent = {
       },
       {
         title: '3. Statystyki (tylko po zgodzie)',
-        paragraphs: [
-          'Po kliknięciu zgody mierzymy odwiedziny i użycie funkcji: w TMC Studio narzędziem Plausible, w bibliotekach i sklepie narzędziem Umami. Nie tworzymy profili reklamowych. Bez zgody nic z tego nie jest wysyłane.',
-        ],
+        paragraphs: ['Po Twojej zgodzie mierzymy odwiedziny i użycie funkcji narzędziem Google Analytics (Google Ireland Limited). Zapisuje ono cookies _ga i _ga_<identyfikator>, które odróżniają odwiedzających i utrzymują sesję, domyślnie na 2 lata. Nie włączamy funkcji reklamowych i nie wysyłamy Twojego imienia, e-maila ani treści tablic. Bez zgody nie łączymy się z Google Analytics.'],
       },
       {
         title: '4. Raporty błędów',

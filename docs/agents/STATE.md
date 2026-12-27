@@ -42,8 +42,8 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
   Commercial SSL dla tacticsmadeclear.store. Maile automatyczne: Postmark z tej domeny.
 - **DNS:** Netlify (wszystkie 4 domeny). Rekordy TXT `google-site-verification` — nie usuwać.
 - **Search Console:** 4 domeny zweryfikowane, sitemapy przesłane 19.12.
-- **Analityka:** strony i sklep → Umami Cloud (plan Hobby, 1 witryna dla 3 domen, rozróżnienie po hostname,
-  tylko po zgodzie z banera; PR #186). tmcstudio.app ma kod Plausible bez konta — decyzja otwarta.
+- **Analityka:** Google Analytics 4 na wszystkich stronach, tylko po zgodzie z banera (`VITE_GA_ID` w Netlify).
+  Zastąpiła Umami i Plausible 27.12. Konto i dane w Umami zostają, nic tam nie kasować.
 - **Sentry:** błędy + uptime tmcstudio.app; zdarzenia zapisu `module:save`.
 - **Social:** rezerwacja nazw (publikujemy tylko z tacticsmadeclear). IG rondopedia/throwinpedia założone,
   X @TMCstudio istnieje, YT @TacticsMadeClear zajęty przez obcy kanał. Konta zakłada Krystian w aplikacjach.
