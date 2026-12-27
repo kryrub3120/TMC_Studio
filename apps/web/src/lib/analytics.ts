@@ -1,23 +1,15 @@
 /**
- * analytics — privacy-aware, consent-gated event tracking.
+ * analytics — privacy-aware, consent-gated event tracking with Google Analytics 4.
  *
- * No events are sent unless the user granted analytics consent via the cookie
- * banner (see components/CookieConsentBanner).
- *
- * Provider: Plausible-compatible API. Supports:
- *  - `window.plausible` (if Plausible script is loaded)
- *  - Fallback via `navigator.sendBeacon` to a self-hosted endpoint or Plausible
- *    proxy (configure PLUASIBLE_HOST / VITE_PLAUSIBLE_HOST env var).
+ * Nothing is loaded from Google and no events are sent unless the user granted analytics consent
+ * via the cookie banner (see components/CookieConsentBanner). The id is VITE_GA_ID.
  *
  * Key product metric: time-to-first-export (TTFE) — proves the "30 seconds"
  * promise. We start a timer when the editor mounts and record the delta on the
  * first export of a session.
  */
+import { gaEvent, gaPageView, readConsent, startGa } from '@tmc/core';
 import { logger } from './logger';
-import { getCookieConsent } from '../components/CookieConsentBanner';
-
-const PLAUSIBLE_HOST = import.meta.env.VITE_PLAUSIBLE_HOST || 'https://plausible.io';
-
 export const EVENTS = {
   LANDING_VIEW: 'landing_view',
   OPEN_BOARD: 'open_board',
@@ -48,38 +40,21 @@ let boardSessionStart: number | null = null;
 let firstExportFired = false;
 
 function analyticsAllowed(): boolean {
-  return getCookieConsent()?.analytics === true;
+  return readConsent()?.analytics === true;
 }
 
-/** Forward an event to Plausible-compatible endpoint. */
-function forward(event: string, props: Record<string, unknown>): void {
-  try {
-    // If Plausible script is loaded, use it (supports custom props via callback)
-    if (typeof (window as any).plausible === 'function') {
-      (window as any).plausible(event, { props });
-      return;
-    }
-    // Fallback: fetch to Plausible proxy endpoint.
-    // sendBeacon sends credentials=include by default, which breaks Plausible's
-    // Access-Control-Allow-Origin: * (CORS spec forbids wildcard + credentials).
-    // fetch with credentials:omit + keepalive:true is the fix.
-    const payload = { name: event, url: window.location.href, domain: window.location.hostname, props };
-    void fetch(`${PLAUSIBLE_HOST}/api/event`, {
-      method: 'POST',
-      keepalive: true,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      credentials: 'omit',
-    });
-  } catch {
-    // analytics failure is non-blocking — silently ignore
-  }
+/** Loads Google Analytics if the visitor agreed, and counts the current page. Safe to call often. */
+export function startAnalytics(): void {
+  // The desktop app has no web pages to count.
+  if (!analyticsAllowed() || '__TAURI__' in window) return;
+  startGa(import.meta.env.VITE_GA_ID);
+  gaPageView();
 }
 
 /** Track an event (no-op unless analytics consent was granted). */
 export function track(event: string, props: Record<string, unknown> = {}): void {
   if (!analyticsAllowed()) return;
-  forward(event, props);
+  gaEvent(event, props);
   logger.debug('[analytics]', event, props);
 }
 

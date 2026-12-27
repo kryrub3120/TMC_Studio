@@ -48,11 +48,18 @@ for (const [product, start, cycle] of [
 ] as const) {
   test(`${product} unlocks only the purchased libraries after a delayed webhook`, async ({ page }) => {
     await signIn(page);
+    // Google's script is replaced by nothing; every event the page asks to send is reported here.
     const events: string[] = [];
-    await page.route('https://cloud.umami.is/api/send', route => {
-      events.push(JSON.parse(route.request().postData()!).payload.name ?? 'pageview');
-      return route.fulfill({ json: {} });
+    await page.exposeFunction('gaSeen', (name: string) => { events.push(name); });
+    await page.addInitScript(() => {
+      const layer: unknown[] = [];
+      layer.push = (...items: IArguments[]) => {
+        for (const item of items) if (item[0] === 'event') void (window as unknown as { gaSeen: (name: string) => void }).gaSeen(item[1]);
+        return Array.prototype.push.apply(layer, items);
+      };
+      (window as unknown as { dataLayer: unknown[] }).dataLayer = layer;
     });
+    await page.route('https://www.googletagmanager.com/**', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
     let purchased = '';
     let reads = 0;
     let successUrl = '';
@@ -90,7 +97,7 @@ for (const [product, start, cycle] of [
     await expect(accept).toBeVisible();
     expect(events).toEqual([]);
     await accept.click();
-    await expect.poll(() => events.includes('pageview')).toBe(true);
+    await expect.poll(() => events.includes('page_view')).toBe(true);
     if (product === 'pass') {
       await page.getByText('Rocznie', { exact: true }).click();
       await page.locator('article').filter({ hasText: 'Tactics Made Clear Pass' }).getByRole('button', choose).click();

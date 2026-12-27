@@ -10,7 +10,7 @@ export default defineConfig({
       command: `pnpm --filter @tmc/${app} dev --host 127.0.0.1 --port ${port} --strictPort`,
       port,
       cwd: process.cwd(),
-      env: { VITE_SUPABASE_URL: 'https://mock.supabase.co', VITE_SUPABASE_ANON_KEY: 'mock' },
+      env: { VITE_SUPABASE_URL: 'https://mock.supabase.co', VITE_SUPABASE_ANON_KEY: 'mock', VITE_GA_ID: 'G-TEST123' },
     };
   }),
 });
