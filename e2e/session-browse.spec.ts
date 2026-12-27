@@ -141,9 +141,12 @@ test.describe('phone', () => {
 
 for (const [name, size] of [['tablet-upright', { width: 834, height: 1194 }], ['tablet-lying', { width: 1194, height: 834 }], ['phone-lying', { width: 844, height: 390 }], ['laptop', { width: 1366, height: 768 }]] as const) {
   test.describe(name, () => {
-    test.use({ viewport: size, hasTouch: name !== 'laptop' });
+    test.use({ viewport: size });
     test(`the session fits ${name}`, async ({ page }) => {
+      // The session is made on a screen that has its keys, then the screen is turned to the one under test.
+      await page.setViewportSize({ width: 1440, height: 900 });
       await sessionOfTwo(page);
+      await page.setViewportSize(size);
       await page.getByTestId('plan-item').nth(1).click();
       await page.waitForTimeout(800);
       await page.screenshot({ path: `test-results/session-${name}.png` });
