@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Przejście z Premium biblioteki (Rondopedia, Throwinpedia, Defensopedia) na Pass zmienia istniejącą subskrypcję. Pozostałe opłaty, które Pass już obejmuje, przestają się odnawiać.
 - Przejście z Pro na Team (i z Pro na Tactics Made Clear Pass) zmienia istniejącą subskrypcję: Stripe pokazuje dopłatę za resztę okresu i klient ją potwierdza. Wcześniej powstawała druga subskrypcja i płacił za obie.
 - iPhone i iPad: dotknięcie pola z tekstem (np. nazwy tablicy) nie przybliża już strony.
 - Po zalogowaniu z okna animacji konto Pro nie dostaje już propozycji kupna Pro, zanim wczyta się plan.
