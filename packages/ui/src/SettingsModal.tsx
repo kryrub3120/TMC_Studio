@@ -109,6 +109,8 @@ interface SettingsModalProps {
   onUploadAvatar?: (file: File) => Promise<string | null>;
   onChangePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   onDeleteAccount: () => Promise<void>;
+  /** Downloads a JSON file with the signed-in user's account data. */
+  onDownloadData?: () => Promise<void>;
   onManageBilling: () => void;
   onUpgrade: () => void;
   isLoading?: boolean;
@@ -192,6 +194,7 @@ export function SettingsModal({
   onUploadAvatar,
   onChangePassword,
   onDeleteAccount,
+  onDownloadData,
   onManageBilling,
   onUpgrade,
   isLoading: _isLoading = false,
@@ -275,6 +278,8 @@ export function SettingsModal({
   // Delete account form
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [isDownloadingData, setIsDownloadingData] = useState(false);
+  const [downloadDataError, setDownloadDataError] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [editingShortcutId, setEditingShortcutId] = useState<string | null>(null);
   const [squadName, setSquadName] = useState('');
@@ -305,6 +310,7 @@ export function SettingsModal({
       setView(requestedView());
       setError(null);
       setSuccess(null);
+      setDownloadDataError(null);
       setViaHome(false);
     }
   }
@@ -630,6 +636,19 @@ export function SettingsModal({
     }
   };
 
+  const handleDownloadData = async () => {
+    if (!onDownloadData || isDownloadingData) return;
+    setIsDownloadingData(true);
+    setDownloadDataError(null);
+    try {
+      await onDownloadData();
+    } catch {
+      setDownloadDataError(t('settings.errors.downloadDataFailed'));
+    } finally {
+      setIsDownloadingData(false);
+    }
+  };
+
   const handleDeleteAccount = async () => {
     setError(null);
 
@@ -927,6 +946,22 @@ export function SettingsModal({
             )}
 
             {boardBackup}
+
+            {onDownloadData && (
+              <div className={card} data-testid="settings-download-data">
+                <button
+                  type="button"
+                  onClick={() => { void handleDownloadData(); }}
+                  disabled={isDownloadingData}
+                  className={`${quietButton} w-full disabled:opacity-50`}
+                  data-testid="settings-download-data-button"
+                >
+                  {isDownloadingData ? t('settings.downloadingData') : t('settings.downloadData')}
+                </button>
+                <p className="mt-2 text-xs text-muted">{t('settings.downloadDataHint')}</p>
+                {downloadDataError && <p role="alert" className="mt-2 text-xs text-red-400">{downloadDataError}</p>}
+              </div>
+            )}
 
             <div className="flex justify-between gap-2">
               {onLogout && <button type="button" onClick={onLogout} className="min-h-11 text-sm font-medium text-text">{t('topbar.logOut')}</button>}
