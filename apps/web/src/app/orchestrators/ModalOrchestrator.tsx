@@ -28,7 +28,7 @@ import { useUIStore } from '../../store/useUIStore';
 import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useEntitlements } from '../../hooks/useEntitlements';
 import { SharedLinks } from '../../components/SharedLinks';
-import { listSharedAnimations } from '../../lib/sharedAnimations';
+import { listSharedLinks } from '../../lib/sharedSessions';
 
 const ShowPreview = lazy(() => import('../../stage/ShowPreview'));
 
@@ -407,7 +407,7 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         onImportBoard={props.onImportBoard}
         onManualSave={props.onManualSave}
         sharedLinks={{
-          count: async () => (await listSharedAnimations()).length,
+          count: async () => (await listSharedLinks()).length,
           panel: (
             <SharedLinks paid={paidLinks} onUpgrade={props.onUpgradeFromSettings}
               onShare={() => { props.onCloseSettingsModal(); useUIStore.getState().pause(); usePlaybackStore.getState().setShowOpen(true, false, 'share'); }} />

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Link do sesji treningowej
+- W panelu sesji przycisk „Link” tworzy stronę do wysłania (`/s/…`): nazwa, dzień, ćwiczenia, minuty, rysunki i animacje. Godzinę z miejscem, notatki i nazwiska włącza trener; składu, sztabu, celów i obciążeń nie ma w linku nigdy.
+- Ćwiczenie z Rondopedii, Throwinpedii i Defensopedii ma przycisk do swojej strony zamiast rysunku.
+- Linki do sesji są na liście „Udostępnione linki”, w tym samym limicie co animacje. Baza: migracja `20261231150000_shared_sessions`.
+
 - iPhone i iPad: dotknięcie pola z tekstem (np. nazwy tablicy) nie przybliża już strony.
 - Po zalogowaniu z okna animacji konto Pro nie dostaje już propozycji kupna Pro, zanim wczyta się plan.
 - „Kontynuuj z Google” w oknie animacji nie pozwala na kolejne dotknięcia, gdy strona już przechodzi do Google.

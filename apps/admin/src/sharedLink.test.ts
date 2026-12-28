@@ -6,6 +6,7 @@ describe('sharedLinkId', () => {
   it('takes the id from the address a person pastes', () => {
     expect(sharedLinkId(` https://tmcstudio.app/a/${id} `)).toBe(id);
     expect(sharedLinkId(`https://tmcstudio.app/a/${id}/?utm=x`)).toBe(id);
+    expect(sharedLinkId(`https://tmcstudio.app/s/${id}`)).toBe(id);
     expect(sharedLinkId(id)).toBe(id);
   });
   it('refuses anything else', () => {
