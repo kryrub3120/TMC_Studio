@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 05:05',
+  data: '28 grudnia 2026, 05:53',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'Weszła poprawka kosza (M7). Na Macu OpenCode sprawdził M2–M6, M8, S1–S4, S6, S8–S10.',
+  zmiana: 'OpenCode sprawdził konta Pro i Free. Jeden błąd: przy pełnym darmowym składzie brak komunikatu.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -15,7 +15,7 @@ const STAN = {
       ['ok', 'Pokaz 2,5D na komputerze'],
       ['test', 'Własny kolor i wielkość napisów'],
       ['test', 'Składy, formacje, „Twoja drużyna”', 'Mac: OpenCode ok'],
-      ['test', 'Biblioteka, foldery i kosz na 7 dni', 'kosz poprawiony'],
+      ['test', 'Biblioteka, foldery i kosz na 7 dni', 'kosz: OpenCode ok'],
       ['test', 'X, „← Tablica”, Wstecz i Esc'],
       ['test', '1 klik zaznacza, 2 otwierają'],
       ['test', 'Poprawki z 27 grudnia', 'weszły 23:44'],
@@ -24,10 +24,10 @@ const STAN = {
     ]},
     { n: 'Zapis i udostępnianie', p: [
       ['ok', 'GIF w kształcie boiska'],
-      ['test', 'Film MP4 na komputerze'],
+      ['test', 'Film MP4 na komputerze', 'Mac: OpenCode ok'],
       ['test', 'Obraz PNG i JPG'],
       ['test', 'PDF tablicy, też jednego kroku'],
-      ['test', 'Wersja do druku i czarno-biała', 'Mac ok, logo nie'],
+      ['test', 'Wersja do druku i czarno-biała', 'Mac: OpenCode ok, z logo'],
       ['test', 'Znak TMC i adres na plikach'],
       ['test', 'Link do animacji i lista linków'],
     ]},
@@ -36,7 +36,7 @@ const STAN = {
       ['test', 'Karta ćwiczenia i jej PDF'],
       ['test', 'Wydruk sesji w 4 układach', 'Mac: OpenCode ok'],
       ['test', 'Przeglądanie sesji i usuwanie ćwiczeń', 'Mac: OpenCode ok'],
-      ['test', 'Link do sesji', 'Mac: OpenCode ok, poza S7'],
+      ['test', 'Link do sesji', 'Mac: OpenCode ok'],
     ]},
     { n: 'Telefon i tablet', p: [
       ['ok', 'iPhone: przybliżanie i przesuwanie'],
@@ -50,7 +50,7 @@ const STAN = {
     { n: 'Konto i plany', p: [
       ['ok', 'Konto na e-mail, maile z linkiem'],
       ['ok', 'Logowanie przez Google'],
-      ['test', 'Darmowy skład do 11 zawodników'],
+      ['trwa', 'Darmowy skład do 11 zawodników', 'brak komunikatu przy 12.'],
       ['test', 'Dwa urządzenia, nic nie ginie'],
       ['test', 'Dane poprzedniego konta po wylogowaniu', 'weszło 00:07'],
       ['test', 'Regulamin przy koncie i mail powitalny', 'weszło 00:20'],
@@ -93,8 +93,8 @@ const STAN = {
     'Gładzik i język w górnym pasku',
     'Nowe konto przez Google: przychodzi mail „Witamy”',
     'Wylogowanie i drugie konto w jednym Chrome (D1)',
-    'Kosz na koncie Free (M7); link sesji: S7 i S11',
-    'iPhone i iPad: sesja (S1–S11); logo klubu w PDF',
+    'Link sesji: S11; iPhone: „wstecz” od Google (L2)',
+    'iPhone i iPad: sesja (S1–S11)',
   ],
   nieKlikaj: [
     'iPhone: „Wstecz” w Chrome',

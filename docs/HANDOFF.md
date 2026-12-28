@@ -63,7 +63,7 @@ z krótkim podsumowaniem** (jego prośba, 28.12). Źródło i kroki:
 [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md). Link z innego konta nie zadziała:
 opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego jednego.
 
-## 4. Stan po 28.12.2026, 05:30
+## 4. Stan po 28.12.2026, 05:53
 
 - **Na stronie od 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po
   wylogowaniu), #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu, język w górnym
@@ -73,17 +73,24 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   `docs/projekt/opisy/sesja.md`; czeka na test), #447 (publiczny link do całej sesji `/s/:id`; czeka na test; prawnik nie potwierdził publicznych
   linków), #446 (przejście z Pro na Team lub Pass i z Premium na Pass zmienia istniejącą subskrypcję, bez drugiej;
   nie sprawdzone na prawdziwym Stripe), #445 (osobny zakup Defensopedii gotowy, wyłączony przełącznikiem
-  `DEFENCE_SALE_OPEN`; włączenie: `docs/CONTENT_SITES.md`). Bazy migracje po `20261231150000`.
-- **Sprawdzone na Macu (OpenCode, nie Krystian):** M2–M6, M8, S1–S4, S6, S8–S10. Zostają: M7 (poprawione w #453, na koncie Free niesprawdzone), S5, S7 z własnym
-  rysunkiem, S11, logo klubu w M5 oraz iPhone i iPad.
+  `DEFENCE_SALE_OPEN`; włączenie: `docs/CONTENT_SITES.md`), #454 (ostrzeżenie przed zakupem Team przy Passie;
+  po hiszpańsku Pro 9 € / 90 €, Team 29 € / 290 €; CI i smoke zielone, nie sprawdzone na prawdziwym Stripe).
+  Bazy migracje po `20261231150000`.
+- **Sprawdzone na Macu (OpenCode, nie Krystian):** M2–M6, M8, S1–S4, S6, S8–S10. Zostają: S5, S11 oraz
+  iPhone i iPad.
+- **Sprawdzone na koncie Pro (OpenCode, 28.12):** M5 z logo klubu, M7, M9 (link i film), M10 (granice boiska),
+  P2 (animacja i film 2,5D na Macu), S7 (rysunek i animacja w linku sesji). Grupa Pro zamknięta.
+- **Sprawdzone na koncie Free (OpenCode, 28.12):** KO1–KO3 (kosz po #453), D1, D3, L4. **D2 źle.** L2 niesprawdzone:
+  dla Krystiana na iPhonie. Grupa Free zamknięta.
 - **Nienaprawione:**
+  - D2: przy 11 zawodnikach na koncie Free „+ Zawodnik” jest wyłączony bez widocznego komunikatu, a podpowiedź mówi
+    o limicie 35 dla Pro i Team. Osobny wątek odtwarza i przygotuje propozycję.
   - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
-  - Właściciel Pass kupujący Team nadal dostaje drugą subskrypcję (opis #446, „Not covered”).
 - **W budowie:** „Wstecz” na iPhonie, wysyłka newslettera.
-- **Czeka:** szkic #454 (ostrzeżenie przed zakupem Team przy Passie; po hiszpańsku Pro 9 € / 90 €, Team 29 € / 290 €).
-  Stripe Live ma już ceny w EUR na wszystkich planach (28.12); Team miesięcznie dostał nową cenę, stara zostaje
-  aktywna. #454 podmienia identyfikator i czeka na testy oraz osobne „scal” Krystiana, potem sprawdzenie na produkcji.
-- **Od testera czekamy:** wyniki zadań 4–10 (`docs/agents/TESTER.md`).
+- **Zostało po #454:** próbny zakup ze zwrotem razem z Krystianem (Z1–Z3 niżej) i sprawdzenie w Stripe, czy nowa
+  cena Team miesięcznie jest pod tym samym produktem co roczna. Pass + Team to celowo dwie subskrypcje (decyzja
+  Krystiana: zostają obie, z ostrzeżeniem przed zakupem).
+- **Od testera czekamy:** wyniki zadań 4, 5, 7 i 8 (`docs/agents/TESTER.md`).
 - **Testy Krystiana przy ok. 90%** (jego decyzja, 28.12): najpierw wdrażamy jak najwięcej, potem JEDNA lista,
   najpierw Mac, potem iPhone (niżej; dopisuj punkty po każdym scaleniu).
 - **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
@@ -100,14 +107,17 @@ Sesja (#441 i #447, Mac, iPad i telefon; na prawdziwym sprzęcie nie sprawdzono)
 - S4. ✓ Mac (OpenCode). Kliknij zawodnika przy otwartym planie: są jego ustawienia, `Delete` usuwa zawodnika, nie ćwiczenie.
 - S5. Telefon: lista, ćwiczenie, „Edytuj rysunek”, „← Sesja”.
 - S6. ✓ Mac (OpenCode). Ćwiczenie z biblioteki: „Udostępnij” daje link do jego strony.
-- S7. ~ Mac (OpenCode): bez rysunków, bo same ćwiczenia z Rondopedii. Sesja → „Link” → utwórz i otwórz w oknie prywatnym: ćwiczenia, minuty i rysunki, bez nazwisk, godziny i miejsca.
+- S7. ✓ Mac (OpenCode, konto Pro). Sesja → „Link” → utwórz i otwórz w oknie prywatnym: ćwiczenia, minuty i rysunki, bez nazwisk, godziny i miejsca.
 - S8. ✓ Mac (OpenCode). Włącz godzinę z miejscem i „Zaktualizuj link”, potem wyłącz: znikają od razu.
 - S9. ✓ Mac (OpenCode). W linku ćwiczenie z Rondopedii ma przycisk do strony zamiast rysunku.
 - S10. ✓ Mac (OpenCode). „Wyłącz”: strona z linku przestaje działać.
 - S11. Link wysłany na WhatsAppie pokazuje obrazek i nazwę (sesja z samym ćwiczeniem z biblioteki nie ma obrazka).
 
-Płatności (#446, razem z Krystianem, prawdziwe pieniądze):
+Płatności (#446 i #454, razem z Krystianem, prawdziwe pieniądze):
 - Z1. Przejście z Pro na Team: strona Stripe pokazuje dopłatę, zostaje jedna subskrypcja, plan Team; potem zwrot.
+- Z2. Konto z Passem, „Przejdź na Team”: najpierw ostrzeżenie z sumą; po zakupie zostają obie; potem zwrot.
+- Z3. Aplikacja po hiszpańsku: ceny w euro na kartach i ta sama waluta na stronie Stripe (przy istniejącej
+  subskrypcji w innej walucie zostaje dotychczasowa).
 
 Mac:
 1. Szczypanie jedną ręką na gładziku wystarcza, nie jest za czułe i nie klatkuje (#439).
@@ -128,6 +138,7 @@ iPhone (#436): testy I1–I6 z [opisu #436](https://github.com/kryrub3120/TMC_St
 - I4. Obróć telefon w poziom i z powrotem: nic nie jest ucięte.
 - I5. Po logowaniu „wstecz” w Chrome: jeśli coś się rozsypie, nagraj (to nie było poprawiane).
 - I6. Film → „Zapisz do galerii”.
+- L2. Wyloguj się, kliknij „Google” i wróć „wstecz” bez logowania: okno wraca z komunikatem.
 
 ### Czego Krystian jeszcze nie sprawdził (tmcstudio.app)
 
@@ -139,9 +150,9 @@ Mac, jedno konto:
 - M2. ✓ Mac (OpenCode). Ustawienia → Skład i stroje → „Twoja drużyna”: dawny skład jest, nazwa zostaje po odświeżeniu.
 - M3. ✓ Mac (OpenCode). Zmiana w projekcie i sesji zostaje po odświeżeniu.
 - M4. ✓ Mac (OpenCode). PDF sesji: cztery układy, wszystkie wpisane pola.
-- M5. ✓ Mac (OpenCode), bez logo klubu (konto Free). PDF czarno-biały (drużyny się różnią) i logo klubu.
+- M5. ✓ Mac (OpenCode), z logo klubu na koncie Pro. PDF czarno-biały (drużyny się różnią) i logo klubu.
 - M6. ✓ Mac (OpenCode). Zapis obrazka PNG.
-- M7. Na test po #453, konto Free. Biblioteka: usuń, „Cofnij”, usuń i przywróć z kosza.
+- M7. ✓ Pro i Free (OpenCode). Biblioteka: usuń, „Cofnij”, usuń i przywróć z kosza.
 - M8. ✓ Mac (OpenCode). „+ Ta grafika” na karcie sesji i „Wyczyść krok” pod trzema kropkami.
 
 Mac, dwa konta (drugie w oknie prywatnym):
@@ -160,7 +171,7 @@ iPhone, iPad, konto darmowe:
   T6. Ten sam rysunek zmieniony na obu: druga wersja jako kopia.
 - P1. Paski w pionie i poziomie, także w Focusie. P2. Obrót, 2,5D, zapis filmu.
   P3. „Dodaj na tablicę” na dole lewego paska i nowe ikonki.
-- D1. Konto darmowe przyjmuje 11 zawodników.
+- D1. ✓ Free (OpenCode). Konto darmowe przyjmuje 11 zawodników.
 
 Logowanie i gładzik:
 - L1. Google na komputerze i telefonie: jeden klik i powrót na tablicę. L2. Anuluj u Google: okno wraca
