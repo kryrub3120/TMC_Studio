@@ -129,6 +129,7 @@ interface ModalOrchestratorProps {
   onUploadAvatar: (file: File) => Promise<string | null>;
   onChangePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   onDeleteAccount: () => Promise<void>;
+  onDownloadData: () => Promise<void>;
   onManageBilling: () => Promise<void>;
   onUpgradeFromSettings: () => void;
   settingsRequestId: number;
@@ -355,6 +356,7 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         onUploadAvatar={props.onUploadAvatar}
         onChangePassword={props.onChangePassword}
         onDeleteAccount={props.onDeleteAccount}
+        onDownloadData={props.onDownloadData}
         onManageBilling={props.onManageBilling}
         onUpgrade={props.onUpgradeFromSettings}
         theme={props.theme}

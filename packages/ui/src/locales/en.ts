@@ -1035,6 +1035,7 @@ export const en = {
     manualSaveSuccess: 'Project saved.',
     manualSaveError: 'The project could not be saved to the cloud. Try again.',
     importWarning: 'Importing replaces the current graphic — export first if you want to keep it.',
+    downloadData: 'Download my data', downloadingData: 'Downloading…', downloadDataHint: 'A JSON file with your account data and projects.',
     errors: {
       nameRequired: 'Name is required',
       profileFailed: 'Failed to update profile',
@@ -1047,7 +1048,7 @@ export const en = {
       deleteFailed: 'Failed to delete account', ownsClubWithMembers: 'You own a club with other members. Transfer ownership or remove the members first, then delete your account.',
       imageFile: 'Please select an image file',
       imageSize: 'Image must be smaller than 2MB',
-      avatarFailed: 'Failed to upload avatar',
+      avatarFailed: 'Failed to upload avatar', downloadDataFailed: 'Could not download your data. Check your connection and try again.',
     },
     success: {
       profile: 'Profile updated successfully!',
