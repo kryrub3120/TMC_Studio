@@ -149,20 +149,10 @@ for (const { domain, library, prefix } of sources) {
           expect(local.projectType).toBe('exercise');
           expect(await readPersistedCloudProjectId(page)).toBe(saved[0].id);
           await page.reload();
-          await expect(boardViewport(page)).toBeVisible();
+          // A reload stays in the imported exercise and uploads nothing again.
+          await expect(exercise).toHaveValue(code + '\n\nG1');
           expect(await localDocument(page)).toEqual(local);
           expect(await readCloudProjects(page, user)).toEqual(saved);
-          if (!(await exercise.isVisible())) {
-            await page.locator('[data-tip="Otwórz projekty"]').click();
-            await page.getByTestId('library-type-exercise').click();
-            // A click opens the pitch, the written form is under „Szczegóły”.
-            await page
-              .getByText(code + ' G1', { exact: true })
-              .first()
-              .click({ button: 'right' });
-            await page.getByRole('menuitem', { name: 'Szczegóły' }).click();
-          }
-          await expect(exercise).toHaveValue(code + '\n\nG1');
           return;
         } else {
           await expect(limit.or(exercise)).toBeVisible();
