@@ -30,14 +30,18 @@ Keep the Pass active. Standalone access covers only defence drills and collectio
 Stripe Sandbox product `prod_VqyKVhI9qsuARv` mirrors the other libraries at PLN 19/190,
 EUR 4.99/49 and USD 4.99/49 (monthly/yearly).
 
-1. Obtain owner approval before merging the migration or changing production. Merge the home changes first.
-2. Apply `20261222100000_defence_premium.sql` before accepting subscriptions or e-book signups.
-   Check the entitlement and collection policies and the `ebook_defence` subscriber list.
-3. After pricing approval, configure Live recurring prices, update the Pass description and
-   register both IDs in `CONTENT_PRICE_DETAILS_LIVE`. Update the sandbox-only test with Live ID checks.
-4. Verify webhook access and cancellation in Sandbox. Deploy functions before setting
-   `VITE_DEFENCE_CHECKOUT=true` and rebuilding the store and all three libraries.
-   Unset the flag and rebuild to hide new purchases without revoking existing access.
+The sale is closed by one switch, `DEFENCE_SALE_OPEN` in `packages/site-kit/src/defenceSale.ts`. While it is `false`,
+the buttons say "Coming soon" and `create-checkout` refuses a live purchase. The database part
+(`20261222100000_defence_premium.sql`) and the webhook are already in place.
+
+To open the sale, all with the owner's approval:
+
+1. Publish Premium defence drills.
+2. In Stripe, copy the Sandbox product to Live ("Copy to live mode").
+3. In one pull request: register both Live price IDs in `CONTENT_PRICE_DETAILS_LIVE`
+   (`netlify/functions/_contentStripeConfig.ts`) and set `DEFENCE_SALE_OPEN = true`. Merging redeploys the Studio
+   functions, the store and the three libraries.
+4. Setting the switch back to `false` hides new purchases without revoking existing access.
 5. Check the three languages, the starter collection and the dedicated book confirmation link.
    The book page collects interest only.
 

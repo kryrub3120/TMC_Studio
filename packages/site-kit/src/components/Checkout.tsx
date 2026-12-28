@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { checkoutLocales } from '@tmc/ui/checkout-locales';
 import { accountRequest, products, useMembership, type Entitlement } from '../account';
 import { loginPath, useSiteAuth } from '../auth';
+import { DEFENCE_SALE_OPEN } from '../defenceSale';
 import type { PricingCycle } from '../pricing';
 import { pathForRoute } from '../routes';
 import type { SiteLanguage } from '../types';
@@ -25,8 +26,7 @@ export function CheckoutButton({ language, product, cycle, className, disabled, 
   const { session } = useSiteAuth();
   const [status, setStatus] = useState<'idle' | 'busy' | 'error' | 'unavailable'>('idle');
   const copy = checkoutLocales[language];
-  // Activate only after the backend has prices for the target Stripe mode.
-  if (product === 'defence_premium' && (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_DEFENCE_CHECKOUT !== 'true') {
+  if (product === 'defence_premium' && !DEFENCE_SALE_OPEN) {
     return <button type="button" className={className} disabled>
       {{ en: 'Coming soon', pl: 'Wkrótce', es: 'Próximamente' }[language]}
     </button>;
