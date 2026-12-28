@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 05:05',
+  data: '28 grudnia 2026, 05:35',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'Weszła poprawka kosza (M7). Na Macu OpenCode sprawdził M2–M6, M8, S1–S4, S6, S8–S10.',
+  zmiana: 'Weszło ostrzeżenie przed Teamem przy Passie i ceny w euro po hiszpańsku. Próbny zakup jeszcze przed nami.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],

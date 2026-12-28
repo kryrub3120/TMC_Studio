@@ -63,7 +63,7 @@ z krótkim podsumowaniem** (jego prośba, 28.12). Źródło i kroki:
 [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md). Link z innego konta nie zadziała:
 opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego jednego.
 
-## 4. Stan po 28.12.2026, 05:30
+## 4. Stan po 28.12.2026, 05:35
 
 - **Na stronie od 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po
   wylogowaniu), #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu, język w górnym
@@ -73,16 +73,17 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   `docs/projekt/opisy/sesja.md`; czeka na test), #447 (publiczny link do całej sesji `/s/:id`; czeka na test; prawnik nie potwierdził publicznych
   linków), #446 (przejście z Pro na Team lub Pass i z Premium na Pass zmienia istniejącą subskrypcję, bez drugiej;
   nie sprawdzone na prawdziwym Stripe), #445 (osobny zakup Defensopedii gotowy, wyłączony przełącznikiem
-  `DEFENCE_SALE_OPEN`; włączenie: `docs/CONTENT_SITES.md`). Bazy migracje po `20261231150000`.
+  `DEFENCE_SALE_OPEN`; włączenie: `docs/CONTENT_SITES.md`), #454 (ostrzeżenie przed zakupem Team przy Passie;
+  po hiszpańsku Pro 9 € / 90 €, Team 29 € / 290 €; CI i smoke zielone, nie sprawdzone na prawdziwym Stripe).
+  Bazy migracje po `20261231150000`.
 - **Sprawdzone na Macu (OpenCode, nie Krystian):** M2–M6, M8, S1–S4, S6, S8–S10. Zostają: M7 (poprawione w #453, na koncie Free niesprawdzone), S5, S7 z własnym
   rysunkiem, S11, logo klubu w M5 oraz iPhone i iPad.
 - **Nienaprawione:**
   - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
-  - Właściciel Pass kupujący Team nadal dostaje drugą subskrypcję (opis #446, „Not covered”).
 - **W budowie:** „Wstecz” na iPhonie, wysyłka newslettera.
-- **Czeka:** szkic #454 (ostrzeżenie przed zakupem Team przy Passie; po hiszpańsku Pro 9 € / 90 €, Team 29 € / 290 €).
-  Stripe Live ma już ceny w EUR na wszystkich planach (28.12); Team miesięcznie dostał nową cenę, stara zostaje
-  aktywna. #454 podmienia identyfikator i czeka na testy oraz osobne „scal” Krystiana, potem sprawdzenie na produkcji.
+- **Zostało po #454:** próbny zakup ze zwrotem razem z Krystianem (Z1–Z3 niżej) i sprawdzenie w Stripe, czy nowa
+  cena Team miesięcznie jest pod tym samym produktem co roczna. Pass + Team to celowo dwie subskrypcje (decyzja
+  Krystiana: zostają obie, z ostrzeżeniem przed zakupem).
 - **Od testera czekamy:** wyniki zadań 4–10 (`docs/agents/TESTER.md`).
 - **Testy Krystiana przy ok. 90%** (jego decyzja, 28.12): najpierw wdrażamy jak najwięcej, potem JEDNA lista,
   najpierw Mac, potem iPhone (niżej; dopisuj punkty po każdym scaleniu).
@@ -106,8 +107,11 @@ Sesja (#441 i #447, Mac, iPad i telefon; na prawdziwym sprzęcie nie sprawdzono)
 - S10. ✓ Mac (OpenCode). „Wyłącz”: strona z linku przestaje działać.
 - S11. Link wysłany na WhatsAppie pokazuje obrazek i nazwę (sesja z samym ćwiczeniem z biblioteki nie ma obrazka).
 
-Płatności (#446, razem z Krystianem, prawdziwe pieniądze):
+Płatności (#446 i #454, razem z Krystianem, prawdziwe pieniądze):
 - Z1. Przejście z Pro na Team: strona Stripe pokazuje dopłatę, zostaje jedna subskrypcja, plan Team; potem zwrot.
+- Z2. Konto z Passem, „Przejdź na Team”: najpierw ostrzeżenie z sumą; po zakupie zostają obie; potem zwrot.
+- Z3. Aplikacja po hiszpańsku: ceny w euro na kartach i ta sama waluta na stronie Stripe (przy istniejącej
+  subskrypcji w innej walucie zostaje dotychczasowa).
 
 Mac:
 1. Szczypanie jedną ręką na gładziku wystarcza, nie jest za czułe i nie klatkuje (#439).
