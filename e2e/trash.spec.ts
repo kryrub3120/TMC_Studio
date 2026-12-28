@@ -51,20 +51,49 @@ test('delete, Undo, restore and delete forever', async ({ page }) => {
   await expect.poll(async () => (await stored(page, user)).length).toBe(0);
 });
 
-test('a board deleted while on the pitch is not written into Trash', async ({ page }) => {
+test('a board deleted while on the pitch leaves it and takes no place on Free', async ({ page }) => {
   const user = 'dev-e2e-trash-open';
+  await useCloudUser(page, user, 'free');
+  await openBoard(page);
+  const live = async () => (await stored(page, user)).filter((project) => !project.deleted_at).length;
+  for (const count of [1, 2, 3]) {
+    // A new board closes the library.
+    if (!await page.getByTestId('library-new').isVisible()) await page.getByTestId('rail-graphics').click();
+    await page.getByTestId('library-new').click();
+    await expect.poll(live, { timeout: 15_000 }).toBe(count);
+  }
+  if (!await page.getByTestId('library-new').isVisible()) await page.getByTestId('rail-graphics').click();
+
+  await removeCurrent(page);
+  await expect(page.getByTestId('library-card')).toHaveCount(2);
+  await page.getByTestId('library-close').click();
+  const onPitch = Number(await page.getByTestId('board-viewport').getAttribute('data-element-count'));
+  await pressAndExpectCount(page, 'p', onPitch + 1);
+  await page.keyboard.press('Escape');
+  await expectSavedAfterEdit(page);
+  // The edit went into another graphic; the one in Trash was not copied.
+  expect((await stored(page, user)).length).toBe(3);
+
+  await page.reload();
+  await page.getByTestId('rail-graphics').click();
+  await page.getByTestId('library-trash-open').click();
+  await page.getByTestId('trash-restore').click();
+  await expect.poll(live, { timeout: 15_000 }).toBe(3);
+  expect((await stored(page, user)).length).toBe(3);
+});
+
+test('deleting the only graphic leaves an empty board that is not saved', async ({ page }) => {
+  const user = 'dev-e2e-trash-only';
   await savedGraphic(page, user);
   await page.getByTestId('rail-graphics').click();
   await removeCurrent(page);
   await expect(page.getByTestId('library-card')).toHaveCount(0);
-
-  await page.getByTestId('library-close').click();
-  await pressAndExpectCount(page, 'p', 2);
-  await page.keyboard.press('Escape');
-  // The work goes on as a new project; the one in Trash stays as it was deleted.
-  await expect.poll(async () => (await stored(page, user)).length, { timeout: 15_000 }).toBe(2);
-  const [trashed] = (await stored(page, user)).filter((project) => project.deleted_at);
-  expect(trashed.document.steps[0].elements).toHaveLength(1);
+  await page.reload();
+  await page.getByTestId('rail-graphics').click();
+  await page.getByTestId('library-trash-open').click();
+  await page.getByTestId('trash-restore').click();
+  await expect(page.getByTestId('board-viewport')).toHaveAttribute('data-element-count', '1');
+  expect((await stored(page, user)).length).toBe(1);
 });
 
 test('"+ This graphic" adds the graphic on the pitch to a training', async ({ page }) => {
