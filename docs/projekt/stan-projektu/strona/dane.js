@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 03:20',
+  data: '28 grudnia 2026, 04:35',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'Nocą weszły: przeglądanie sesji, link do sesji i koniec podwójnej opłaty przy zmianie planu.',
+  zmiana: 'Na Macu OpenCode sprawdził: M2–M6, M8, S1–S4, S6 i S8–S10 działają, M7 nie.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -14,8 +14,8 @@ const STAN = {
       ['ok', 'Animacja krok po kroku'],
       ['ok', 'Pokaz 2,5D na komputerze'],
       ['test', 'Własny kolor i wielkość napisów'],
-      ['test', 'Składy, formacje, „Twoja drużyna”'],
-      ['test', 'Biblioteka, foldery i kosz na 7 dni'],
+      ['test', 'Składy, formacje, „Twoja drużyna”', 'Mac: OpenCode ok'],
+      ['trwa', 'Biblioteka, foldery i kosz na 7 dni', 'kosz: limit planu'],
       ['test', 'X, „← Tablica”, Wstecz i Esc'],
       ['test', '1 klik zaznacza, 2 otwierają'],
       ['test', 'Poprawki z 27 grudnia', 'weszły 23:44'],
@@ -27,16 +27,16 @@ const STAN = {
       ['test', 'Film MP4 na komputerze'],
       ['test', 'Obraz PNG i JPG'],
       ['test', 'PDF tablicy, też jednego kroku'],
-      ['test', 'Wersja do druku i czarno-biała'],
+      ['test', 'Wersja do druku i czarno-biała', 'Mac ok, logo nie'],
       ['test', 'Znak TMC i adres na plikach'],
       ['test', 'Link do animacji i lista linków'],
     ]},
     { n: 'Sesje treningowe', p: [
       ['test', 'Tworzenie sesji, data, kalendarz'],
       ['test', 'Karta ćwiczenia i jej PDF'],
-      ['test', 'Wydruk sesji w 4 układach'],
-      ['test', 'Przeglądanie sesji i usuwanie ćwiczeń', 'weszło 02:10'],
-      ['test', 'Link do sesji', 'weszło 03:03'],
+      ['test', 'Wydruk sesji w 4 układach', 'Mac: OpenCode ok'],
+      ['test', 'Przeglądanie sesji i usuwanie ćwiczeń', 'Mac: OpenCode ok'],
+      ['test', 'Link do sesji', 'Mac: OpenCode ok, poza S7'],
     ]},
     { n: 'Telefon i tablet', p: [
       ['ok', 'iPhone: przybliżanie i przesuwanie'],
@@ -77,7 +77,7 @@ const STAN = {
       ['test', 'Kluby i ręczne Pro'],
       ['test', 'Kody rabatowe i zwroty'],
       ['test', 'Oferty PDF'],
-      ['trwa', 'Social Media', 'Instagram podłączony, X nie'],
+      ['test', 'Social Media', 'Instagram, TikTok, X w Bufferze'],
       ['trwa', 'Statystyki Google', 'brak dostępu'],
       ['trwa', 'Wysyłka newslettera'],
     ]},
@@ -93,8 +93,8 @@ const STAN = {
     'Gładzik i język w górnym pasku',
     'Nowe konto przez Google: przychodzi mail „Witamy”',
     'Wylogowanie i drugie konto w jednym Chrome (D1)',
-    'Skład: nazwa drużyny zostaje po odświeżeniu (M2)',
-    'Sesja i link do sesji (S1–S11)',
+    'Link do sesji: rysunek własnego ćwiczenia (S7), WhatsApp (S11)',
+    'iPhone i iPad: sesja (S1–S11); logo klubu w PDF',
   ],
   nieKlikaj: [
     'iPhone: „Wstecz” w Chrome',
