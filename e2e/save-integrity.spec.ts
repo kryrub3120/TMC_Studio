@@ -47,6 +47,13 @@ async function savedGraphic(page: Parameters<typeof openBoard>[0], userId: strin
   return created;
 }
 
+async function newSession(page: Parameters<typeof openBoard>[0]) {
+  await page.getByTestId('rail-session').click();
+  await page.getByTestId('library-new').click();
+  await expect(page.getByTestId('new-plan-create')).toBeVisible();
+  await page.getByTestId('new-plan-create').click();
+}
+
 test.describe('Cloud save integrity', () => {
   test('create → edit → reload keeps one project and shows Saved', async ({ page }) => {
     const userId = 'dev-e2e-save-reload';
@@ -196,5 +203,110 @@ test.describe('Cloud save integrity', () => {
     const sessions = projects.filter((project) => project.document.projectType === 'session');
     expect(sessions).toHaveLength(1);
     await expect.poll(() => readPersistedCloudProjectId(page)).toBe(sessions[0].id);
+  });
+
+  test('offline edits of the graphic survive a blocked new session and reload under the same id', async ({ page }) => {
+    const userId = 'dev-e2e-offline-edit-new-session';
+    const created = await savedGraphic(page, userId);
+    const context = page.context();
+    await context.setOffline(true);
+    await expect(saveStatus(page)).toHaveAttribute('data-status', 'offline');
+    await pressAndExpectCount(page, 'p', 2);
+
+    await newSession(page);
+    await expect(page.getByTestId('toast')).toContainText('Nie udało się zapisać w chmurze');
+    expect(await page.evaluate(() => {
+      const local = JSON.parse(localStorage.getItem('tmc-studio-board')!) as { projectType?: string; steps: Array<{ elements: unknown[] }> };
+      return { projectType: local.projectType ?? 'graphic', elements: local.steps[0].elements.length };
+    })).toEqual({ projectType: 'graphic', elements: 2 });
+    expect(await readPersistedCloudProjectId(page)).toBe(created.id);
+
+    await context.setOffline(false);
+    await expect(saveStatus(page)).toHaveAttribute('data-status', 'saved', { timeout: 15_000 });
+    expect(await rows(page, userId)).toHaveLength(1);
+    const saved = await rows(page, userId);
+    expect(graphics(saved)).toHaveLength(1);
+    expect(graphics(saved)[0].id).toBe(created.id);
+    expect(graphics(saved)[0].document.steps[0].elements).toHaveLength(2);
+    expect(saved.some((project) => project.document.projectType === 'session')).toBe(false);
+
+    await page.reload();
+    await expect(boardViewport(page)).toHaveAttribute('data-element-count', '2');
+    await page.waitForTimeout(2600);
+    const projects = await rows(page, userId);
+    expect(projects).toHaveLength(1);
+    expect(graphics(projects)).toHaveLength(1);
+    expect(graphics(projects)[0].id).toBe(created.id);
+    expect(graphics(projects)[0].document.steps[0].elements).toHaveLength(2);
+    expect(projects.some((project) => project.document.projectType === 'session')).toBe(false);
+  });
+
+  test('a session created offline uploads after the network returns and one edit keeps one session and one graphic', async ({ page }) => {
+    const userId = 'dev-e2e-offline-session-network-back';
+    const graphic = await savedGraphic(page, userId);
+    const context = page.context();
+    await context.setOffline(true);
+    await expect(saveStatus(page)).toHaveAttribute('data-status', 'offline');
+    await newSession(page);
+    await expect.poll(() => page.evaluate(() => {
+      const local = JSON.parse(localStorage.getItem('tmc-studio-board') || 'null') as { projectType?: string } | null;
+      return local?.projectType ?? null;
+    }), { timeout: 5000 }).toBe('session');
+    await expect(page.getByTestId('toast')).toContainText('Nie udało się zapisać w chmurze');
+
+    await context.setOffline(false);
+    const before = Number(await boardViewport(page).getAttribute('data-element-count'));
+    await page.keyboard.press('Escape');
+    await pressAndExpectCount(page, 'p', before + 1);
+    await expectSavedAfterEdit(page);
+    await expect.poll(async () => (await rows(page, userId)).length, { timeout: 15_000 }).toBe(2);
+    await page.waitForTimeout(2600);
+    const projects = await rows(page, userId);
+    expect(projects).toHaveLength(2);
+    expect(graphics(projects)).toHaveLength(1);
+    expect(graphics(projects)[0].id).toBe(graphic.id);
+    const sessions = projects.filter((project) => project.document.projectType === 'session');
+    expect(sessions).toHaveLength(1);
+    expect(sessions[0].document.steps[0].elements).toHaveLength(before + 1);
+  });
+
+  test('an unsaved local board without a cloud id is saved once before a new session', async ({ page }) => {
+    const userId = 'dev-e2e-unsaved-board-new-session';
+    await useCloudUser(page, userId);
+    const now = new Date().toISOString();
+    const board = {
+      version: '1.0.0',
+      name: 'Lokalna taktyka',
+      createdAt: now,
+      updatedAt: now,
+      currentStepIndex: 0,
+      steps: [{
+        id: 's1',
+        name: '',
+        duration: 0.8,
+        elements: [
+          { id: 'local-p1', type: 'player', team: 'home', number: 1, position: { x: 400, y: 300 } },
+          { id: 'local-p2', type: 'player', team: 'home', number: 2, position: { x: 500, y: 300 } },
+        ],
+      }],
+      pitchConfig: { width: 1050, height: 680, padding: 40, gridSize: 10 },
+    };
+    await page.addInitScript((doc) => {
+      if (!localStorage.getItem('tmc-studio-board')) {
+        localStorage.setItem('tmc-studio-board', JSON.stringify(doc));
+        localStorage.removeItem('tmc-studio-cloud-project');
+      }
+    }, board);
+    await openBoard(page);
+    await newSession(page);
+    await expect(page.getByTestId('toast')).toContainText('Projekt zapisany w chmurze');
+    await expect.poll(async () => (await rows(page, userId)).length, { timeout: 15_000 }).toBe(2);
+    await page.waitForTimeout(2600);
+    const projects = await rows(page, userId);
+    expect(projects).toHaveLength(2);
+    expect(graphics(projects)).toHaveLength(1);
+    expect(graphics(projects)[0].document.steps[0].elements).toHaveLength(2);
+    const sessions = projects.filter((project) => project.document.projectType === 'session');
+    expect(sessions).toHaveLength(1);
   });
 });
