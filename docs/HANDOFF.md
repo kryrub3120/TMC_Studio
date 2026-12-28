@@ -55,20 +55,20 @@ z krótkim podsumowaniem** (jego prośba, 28.12). Źródło i kroki:
 [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md). Link z innego konta nie zadziała:
 opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego jednego.
 
-## 4. Stan po 28.12.2026, 02:15
+## 4. Stan po 28.12.2026, 03:05
 
 - **Na stronie od 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po
   wylogowaniu), #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu, język w górnym
   pasku), #440 (język po wejściu ze strony głównej na tablicę), #436 (iPhone: pola nie przybliżają strony, konto
   Pro nie dostaje oferty Pro po logowaniu, jeden klik Google; serwer odmawia drugiej subskrypcji tego samego
   planu), #441 (przeglądanie sesji: plan obok boiska, „Usuń z sesji” z „Cofnij”; części 1 i 2 z
-  `docs/projekt/opisy/sesja.md`; czeka na test). Bazy migracje po `20261231110000`.
+  `docs/projekt/opisy/sesja.md`; czeka na test), #447 (publiczny link do całej sesji `/s/:id`; czeka na test; prawnik nie potwierdził publicznych
+  linków). Bazy migracje po `20261231150000`.
 - **Nienaprawione:**
   - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
   - Przejście z Pro na Team przez nowy zakup zostawia starą subskrypcję Pro: klient płaciłby dwa razy.
     **Naprawić przed startem sprzedaży; pierwsze zadanie.**
-- Link do całej sesji (część 3): zmiana bazy wymaga osobnego „tak”, włączenie po opinii prawnika.
-- **W budowie:** link do sesji, „Wstecz” na iPhonie, osobny zakup Defensopedii, wysyłka newslettera.
+- **W budowie:** „Wstecz” na iPhonie, osobny zakup Defensopedii, wysyłka newslettera.
 - **Testy Krystiana przy ok. 90%** (jego decyzja, 28.12): najpierw wdrażamy jak najwięcej, potem JEDNA lista,
   najpierw Mac, potem iPhone (niżej; dopisuj punkty po każdym scaleniu).
 - **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
@@ -77,11 +77,18 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
 
 Przy liście napisz też, czego jeszcze nie klikać.
 
-Sesja (#441, Mac, iPad i telefon; na prawdziwym sprzęcie nie sprawdzono):
-- S1. Plan sesji stoi obok boiska (iPad pionowo: pod nim), jedno kliknięcie pokazuje ćwiczenie.
-- S2. „Usuń z sesji”, potem „Cofnij”: ćwiczenie wraca.
-- S3. `Delete` po kliknięciu w boisko nie usuwa ćwiczenia z sesji.
-- S4. Ćwiczenie z biblioteki TMC: widać adres strony i „Kopiuj link”.
+Sesja (#441 i #447, Mac, iPad i telefon; na prawdziwym sprzęcie nie sprawdzono):
+- S1. Otwórz sesję i klikaj kolejne ćwiczenia: boisko się zmienia, plan zostaje.
+- S2. Zmień coś na boisku, przełącz i wróć: zmiana zostaje.
+- S3. „Usuń z sesji”, potem „Cofnij” (10 s).
+- S4. Kliknij zawodnika przy otwartym planie: są jego ustawienia, `Delete` usuwa zawodnika, nie ćwiczenie.
+- S5. Telefon: lista, ćwiczenie, „Edytuj rysunek”, „← Sesja”.
+- S6. Ćwiczenie z biblioteki: „Udostępnij” daje link do jego strony.
+- S7. Sesja → „Link” → utwórz i otwórz w oknie prywatnym: ćwiczenia, minuty i rysunki, bez nazwisk, godziny i miejsca.
+- S8. Włącz godzinę z miejscem i „Zaktualizuj link”, potem wyłącz: znikają od razu.
+- S9. W linku ćwiczenie z Rondopedii ma przycisk do strony zamiast rysunku.
+- S10. „Wyłącz”: strona z linku przestaje działać.
+- S11. Link wysłany na WhatsAppie pokazuje obrazek i nazwę (sesja z samym ćwiczeniem z biblioteki nie ma obrazka).
 
 Mac:
 1. Szczypanie jedną ręką na gładziku wystarcza, nie jest za czułe i nie klatkuje (#439).

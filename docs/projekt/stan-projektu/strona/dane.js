@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 02:25',
+  data: '28 grudnia 2026, 03:05',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'O 02:10 weszło przeglądanie sesji: plan obok boiska i usuwanie ćwiczeń.',
+  zmiana: 'O 03:03 wszedł publiczny link do całej sesji, o 02:10 przeglądanie sesji.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -36,7 +36,7 @@ const STAN = {
       ['test', 'Karta ćwiczenia i jej PDF'],
       ['test', 'Wydruk sesji w 4 układach'],
       ['test', 'Przeglądanie sesji i usuwanie ćwiczeń', 'weszło 02:10'],
-      ['trwa', 'Link do sesji'],
+      ['test', 'Link do sesji', 'weszło 03:03'],
     ]},
     { n: 'Telefon i tablet', p: [
       ['ok', 'iPhone: przybliżanie i przesuwanie'],
@@ -94,7 +94,7 @@ const STAN = {
     'Nowe konto przez Google: przychodzi mail „Witamy”',
     'Wylogowanie i drugie konto w jednym Chrome (D1)',
     'Skład: nazwa drużyny zostaje po odświeżeniu (M2)',
-    'Sesja: usuń i „Cofnij”, odśwież (M3)',
+    'Sesja i link do sesji (S1–S11)',
   ],
   nieKlikaj: [
     'iPhone: „Wstecz” w Chrome',
@@ -102,7 +102,7 @@ const STAN = {
   ],
   krystian: [
     'Narysować ćwiczenia: 30 rond i 20 autów',
-    'Prawnik: czy potwierdził cały regulamin, czy tylko zgody przy koncie',
+    'Prawnik: cały regulamin czy tylko zgody, i publiczne linki',
     'Księgowa: VAT i KSeF (firmy, od 1 stycznia)',
     'Próbny zakup za 19 zł i zwrot',
     'Płatny plan bazy, dostęp Google do statystyk',
