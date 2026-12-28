@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 02:00',
+  data: '28 grudnia 2026, 03:20',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'O 01:00 weszły: poprawki na iPhonie i blokada drugiego zakupu Pro.',
+  zmiana: 'Nocą weszły: przeglądanie sesji, link do sesji i koniec podwójnej opłaty przy zmianie planu.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -35,8 +35,8 @@ const STAN = {
       ['test', 'Tworzenie sesji, data, kalendarz'],
       ['test', 'Karta ćwiczenia i jej PDF'],
       ['test', 'Wydruk sesji w 4 układach'],
-      ['trwa', 'Przeglądanie sesji i usuwanie ćwiczeń', 'gotowe, czeka na scalenie'],
-      ['brak', 'Link do sesji', 'po panelu sesji'],
+      ['test', 'Przeglądanie sesji i usuwanie ćwiczeń', 'weszło 02:10'],
+      ['test', 'Link do sesji', 'weszło 03:03'],
     ]},
     { n: 'Telefon i tablet', p: [
       ['ok', 'iPhone: przybliżanie i przesuwanie'],
@@ -54,7 +54,7 @@ const STAN = {
       ['test', 'Dwa urządzenia, nic nie ginie'],
       ['test', 'Dane poprzedniego konta po wylogowaniu', 'weszło 00:07'],
       ['test', 'Regulamin przy koncie i mail powitalny', 'weszło 00:20'],
-      ['trwa', 'Kupowanie Pro i przejście na Team'],
+      ['test', 'Kupowanie Pro i przejście na Team', 'próbny zakup razem'],
       ['brak', 'Logowanie Apple', 'ok. 10 stycznia'],
     ]},
     { n: 'Team i Klub', p: [
@@ -69,7 +69,7 @@ const STAN = {
       ['test', 'Defensopedia'],
       ['test', 'Sklep i Pass'],
       ['brak', 'Prawdziwe ćwiczenia', '0 z 50, są przykłady'],
-      ['brak', 'Osobny zakup Defensopedii', '„Wkrótce”'],
+      ['trwa', 'Osobny zakup Defensopedii', 'gotowy, wyłączony'],
     ]},
     { n: 'TMC Admin', p: [
       ['ok', 'Pulpit z danymi'],
@@ -79,7 +79,7 @@ const STAN = {
       ['test', 'Oferty PDF'],
       ['trwa', 'Social Media', 'Instagram podłączony, X nie'],
       ['trwa', 'Statystyki Google', 'brak dostępu'],
-      ['brak', 'Wysyłka newslettera'],
+      ['trwa', 'Wysyłka newslettera'],
     ]},
     { n: 'Start sprzedaży', p: [
       ['trwa', 'Regulamin i polityka', 'są na stronie, u prawnika'],
@@ -94,16 +94,15 @@ const STAN = {
     'Nowe konto przez Google: przychodzi mail „Witamy”',
     'Wylogowanie i drugie konto w jednym Chrome (D1)',
     'Skład: nazwa drużyny zostaje po odświeżeniu (M2)',
-    'Sesja: zmiana zostaje po odświeżeniu (M3)',
+    'Sesja i link do sesji (S1–S11)',
   ],
   nieKlikaj: [
     'iPhone: „Wstecz” w Chrome',
-    'Kupowanie Pro',
-    'Przeglądanie i usuwanie w sesji',
+    'Kupowanie Pro (próbny zakup zrobimy razem)',
   ],
   krystian: [
     'Narysować ćwiczenia: 30 rond i 20 autów',
-    'Prawnik: czy potwierdził cały regulamin, czy tylko zgody przy koncie',
+    'Prawnik: cały regulamin czy tylko zgody, i publiczne linki',
     'Księgowa: VAT i KSeF (firmy, od 1 stycznia)',
     'Próbny zakup za 19 zł i zwrot',
     'Płatny plan bazy, dostęp Google do statystyk',

@@ -55,29 +55,44 @@ z krótkim podsumowaniem** (jego prośba, 28.12). Źródło i kroki:
 [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md). Link z innego konta nie zadziała:
 opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego jednego.
 
-## 4. Stan po 28.12.2026, 01:00
+## 4. Stan po 28.12.2026, 03:20
 
 - **Na stronie od 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po
   wylogowaniu), #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu, język w górnym
   pasku), #440 (język po wejściu ze strony głównej na tablicę), #436 (iPhone: pola nie przybliżają strony, konto
   Pro nie dostaje oferty Pro po logowaniu, jeden klik Google; serwer odmawia drugiej subskrypcji tego samego
-  planu). Bazy migracje po `20261231110000`.
+  planu), #441 (przeglądanie sesji: plan obok boiska, „Usuń z sesji” z „Cofnij”; części 1 i 2 z
+  `docs/projekt/opisy/sesja.md`; czeka na test), #447 (publiczny link do całej sesji `/s/:id`; czeka na test; prawnik nie potwierdził publicznych
+  linków), #446 (przejście z Pro na Team lub Pass i z Premium na Pass zmienia istniejącą subskrypcję, bez drugiej;
+  nie sprawdzone na prawdziwym Stripe), #445 (osobny zakup Defensopedii gotowy, wyłączony przełącznikiem
+  `DEFENCE_SALE_OPEN`; włączenie: `docs/CONTENT_SITES.md`). Bazy migracje po `20261231150000`.
 - **Nienaprawione:**
   - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
-  - Przejście z Pro na Team przez nowy zakup zostawia starą subskrypcję Pro: klient płaciłby dwa razy.
-    **Naprawić przed startem sprzedaży; pierwsze zadanie po sesji.**
-- **W toku:**
-  - Przeglądanie sesji treningowej: PR #441, gotowy, czeka na „scal” (nowy wygląd). Części 1 i 2 z
-    `docs/projekt/opisy/sesja.md`, bez zmian w bazie; na prawdziwym Macu, iPadzie i telefonie nie sprawdzono.
-    Po scaleniu testy z opisu #441. Link do całej sesji (część 3) później, po osobnym „tak” na zmianę bazy
-    i opinii prawnika.
-- **Potem:** JEDNA lista testów po kolei, najpierw Mac, potem iPhone (obiecana Krystianowi, niżej).
-- **Nowych tematów nie zaczynać**, dopóki powyższe nie wejdzie; wyjątek: poważne błędy.
+  - Właściciel Pass kupujący Team nadal dostaje drugą subskrypcję (opis #446, „Not covered”).
+- **W budowie:** „Wstecz” na iPhonie, wysyłka newslettera.
+- **Testy Krystiana przy ok. 90%** (jego decyzja, 28.12): najpierw wdrażamy jak najwięcej, potem JEDNA lista,
+  najpierw Mac, potem iPhone (niżej; dopisuj punkty po każdym scaleniu).
 - **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
 
 ### Lista testów po wejściu iPhone'a i sesji (dać Krystianowi jako jedną)
 
-Testy z sesji treningowej dopisz z jej PR. Przy liście napisz też, czego jeszcze nie klikać.
+Przy liście napisz też, czego jeszcze nie klikać.
+
+Sesja (#441 i #447, Mac, iPad i telefon; na prawdziwym sprzęcie nie sprawdzono):
+- S1. Otwórz sesję i klikaj kolejne ćwiczenia: boisko się zmienia, plan zostaje.
+- S2. Zmień coś na boisku, przełącz i wróć: zmiana zostaje.
+- S3. „Usuń z sesji”, potem „Cofnij” (10 s).
+- S4. Kliknij zawodnika przy otwartym planie: są jego ustawienia, `Delete` usuwa zawodnika, nie ćwiczenie.
+- S5. Telefon: lista, ćwiczenie, „Edytuj rysunek”, „← Sesja”.
+- S6. Ćwiczenie z biblioteki: „Udostępnij” daje link do jego strony.
+- S7. Sesja → „Link” → utwórz i otwórz w oknie prywatnym: ćwiczenia, minuty i rysunki, bez nazwisk, godziny i miejsca.
+- S8. Włącz godzinę z miejscem i „Zaktualizuj link”, potem wyłącz: znikają od razu.
+- S9. W linku ćwiczenie z Rondopedii ma przycisk do strony zamiast rysunku.
+- S10. „Wyłącz”: strona z linku przestaje działać.
+- S11. Link wysłany na WhatsAppie pokazuje obrazek i nazwę (sesja z samym ćwiczeniem z biblioteki nie ma obrazka).
+
+Płatności (#446, razem z Krystianem, prawdziwe pieniądze):
+- Z1. Przejście z Pro na Team: strona Stripe pokazuje dopłatę, zostaje jedna subskrypcja, plan Team; potem zwrot.
 
 Mac:
 1. Szczypanie jedną ręką na gładziku wystarcza, nie jest za czułe i nie klatkuje (#439).
