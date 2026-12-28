@@ -3,6 +3,7 @@
  * A tap pauses and brings the buttons back.
  */
 
+import { fetchDrillPage, type DrillPage } from '../lib/drillPage';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseButton, isDialogOpen, useTranslation, type Cycle, useLayer } from '@tmc/ui';
@@ -94,7 +95,7 @@ interface AnimationShowProps {
 }
 
 export default function AnimationShow({ show, name, loop, still, onClose, canSave, canSave25D, canSavePdf, onSavePdf, onComparePlans, step, resume, opensWith, area }: AnimationShowProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const assets = useRef<StageAssets>(null);
   const renderer = useRef<ShowRenderer | null>(null);
@@ -163,7 +164,12 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const [linkState, setLinkState] = useState<PostLink['state']>('idle');
   const [linkCount, setLinkCount] = useState<number>();
   /** A drill from our library has no public page, or paid content would get out for free. */
-  const [fromLibrary] = useState(() => !!useBoardStore.getState().document.exerciseDetails?.sourceDrillCode);
+  const [drillCode] = useState(() => useBoardStore.getState().document.exerciseDetails?.sourceDrillCode);
+  const fromLibrary = !!drillCode;
+  const [drillPage, setDrillPage] = useState<DrillPage>();
+  useEffect(() => {
+    if (drillCode) void fetchDrillPage(drillCode, language).then(page => setDrillPage(page ?? undefined)).catch(() => {});
+  }, [drillCode, language]);
   const named = useMemo(() => hasNames(show), [show]);
   const nameless = useMemo(() => withoutNames(fileShow), [fileShow]);
   /** A post leaves the names out unless asked; the preview shows just that. */
@@ -951,6 +957,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
           names={named ? names : undefined} onNames={(shown) => { resetResult(); outdateLink(); setNames(shown); }}
           look={look} onLook={(value) => { resetResult(); if (value !== look) outdateLink(); setChosenLook(value); if (!single) setState('playing'); }}
           pitch={turned ?? boardPitch} onPitch={(value) => { resetResult(); if (value !== (turned ?? boardPitch)) outdateLink(); setTurned(value); if (!single) setState('playing'); }}
+          page={drillPage}
           link={fromLibrary ? undefined : {
             on: addLink, onToggle: setAddLink, url: linkUrl, live: !!link, state: linkState,
             onCopy: () => void copyLink(), onRevoke: () => void revokeLink(),

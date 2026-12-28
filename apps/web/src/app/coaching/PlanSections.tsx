@@ -1,5 +1,6 @@
 /** Player groups and who is responsible for what. */
 import { useTranslation } from '@tmc/ui';
+import { useFieldLock } from './useFieldLock';
 import type { CoachingPositionGroup, SessionPlanDetails, SessionSquadGroup, SquadPlayer } from '@tmc/core';
 
 type Save = (patch: Partial<SessionPlanDetails>) => void;
@@ -87,6 +88,28 @@ export function PlanStaffTable({ plan, save }: { plan: SessionPlanDetails; save:
           </tbody>
         </table>
       </div>}
+    </div>
+  );
+}
+
+const load = [
+  ['totalDistance', 'TD'], ['highSpeedDistance', 'HSD'], ['sprintDistance', 'Sprint'],
+  ['microcycleDay', 'coaching.session.microcycleDay'], ['microcycle', 'coaching.session.microcycle'],
+  ['mesocycle', 'coaching.session.mesocycle'], ['playerCount', 'coaching.session.playerCount'],
+] as const;
+
+export function PlanLoad({ plan, save }: { plan: SessionPlanDetails; save: Save }) {
+  const { t } = useTranslation();
+  const lock = useFieldLock(plan.date);
+  return (
+    <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-4">
+      {load.map(([key, label]) => (
+        <label key={key} className="block min-w-0">
+          <span className="mb-1 block text-xs font-medium text-muted">{label.includes('.') ? t(label) : label}</span>
+          <input className={field} value={plan[key]} onChange={(event) => save({ [key]: event.target.value })}
+            data-plan-field={lock(key).field} readOnly={Boolean(lock(key).who)} title={lock(key).who && t('club.writing', { name: lock(key).who ?? '' })} />
+        </label>
+      ))}
     </div>
   );
 }

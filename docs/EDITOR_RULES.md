@@ -107,6 +107,8 @@ Decyzja: Focus to ten sam edytor bez belek.
 Propozycja:
 1. Na dole jest jedno miejsce i jeden otwarty pasek: biblioteka, skład, formacje, ćwiczenie, konspekt, Widok (oraz skróty i pomoc, jeśli wygra wersja na dole).
 2. Jeden stan w `useUIStore`, np. `bottomStrip: 'library' | 'squad' | 'forms' | 'exercise' | 'session' | 'view' | null`. Bez osobnych stanów, które zamykają się parami.
+   **Wyjątek:** otwarta sesja treningowa ma własny stan (`useUIStore.session`: id sesji i wybranego ćwiczenia) i panel
+   z prawej. Dolne paski jej nie zamykają; biblioteka chowa panel na czas przeglądania.
 3. Otwarcie paska zamyka poprzedni. Krzyżyk i Esc zamykają pasek i przywracają zwykły dół. Esc zamyka najpierw koło, potem pasek, potem zaznaczenie.
 4. Dolny pasek pod spodem zostaje zamontowany, ale nie przyjmuje kliknięć ani fokusu klawiatury. Cofnij i Ponów są dostępne także przy otwartym pasku.
 5. Panel konta z prawej może być otwarty razem z paskiem na dole tylko od 1280 px. Węziej otwarcie jednego zamyka drugi. Inspektor i panel konta nigdy razem.

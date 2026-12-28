@@ -112,8 +112,8 @@ const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const markFailed = (date: string, failed: boolean) =>
   useSharedPlanStore.setState(state => ({ failed: { ...state.failed, [date]: failed } }));
 
-export function changePlan(date: string, draft: PlanDraft) {
-  const key = planKey(date, draft.squad);
+export function changePlan(date: string, draft: PlanDraft, at?: string) {
+  const key = at ?? planKey(date, draft.squad);
   markFailed(key, false);
   const shown = draft.id ? useBoardStore.getState().cloudProjects.find(project => project.id === draft.id) : undefined;
   useSharedPlanStore.setState(state => {
@@ -126,8 +126,8 @@ export function changePlan(date: string, draft: PlanDraft) {
 }
 
 /** Gives the plan another day that has none yet, and saves it there right away. */
-export function movePlan(from: string, to: string, draft: PlanDraft, today: string) {
-  const [source, target] = [planKey(from, draft.squad), planKey(to, draft.squad)];
+export function movePlan(from: string, to: string, draft: PlanDraft, today: string, at?: string) {
+  const [source, target] = [at ?? planKey(from, draft.squad), planKey(to, draft.squad)];
   clearTimeout(timers.get(source));
   useSharedPlanStore.setState(state => {
     const drafts = { ...state.drafts };

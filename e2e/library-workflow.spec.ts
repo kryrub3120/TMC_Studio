@@ -225,10 +225,10 @@ test.describe("Coaching library workflow", () => {
     await panel.getByRole("button", { name: "Zamknij" }).click();
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByTestId("plan-phone")).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-    await page.getByTestId("plan-back").click();
+    // A phone has no whole-session sheet: the panel is the screen.
+    await expect(page.getByTestId("rail-form-session").getByTestId("plan-row")).toHaveCount(2);
     await expect(sheet).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await openLibrary();
