@@ -45,8 +45,8 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 
 ## 3. Kto koordynuje
 
-Od 27.12.2026, 21:27, całość koordynował projekt Claude „INTEGRATOR TMC 2”. 28.12 ok. 00:50 Krystian zapowiedział
-przejście na drugie konto: kto je przejmuje („przejmij koordynację”), wpisuje się tutaj.
+**Od 28.12.2026, 11:17, całość koordynuje znowu projekt Claude „INTEGRATOR TMC 2” (konto B).** Wcześniej tej nocy
+prowadził projekt „PROJEKT INTEGRACJA” (konto A). Kto przejmuje („przejmij koordynację”), wpisuje się tutaj.
 
 ### Tester (OpenCode)
 
@@ -85,7 +85,8 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   dla Krystiana na iPhonie. Grupa Free zamknięta.
 - **Nienaprawione:**
   - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
-- **W budowie:** „Wstecz” na iPhonie, wysyłka newslettera.
+- **W budowie:** „Wstecz” na iPhonie (najpierw przyczyna i propozycja), wysyłka newslettera. 28.12, 11:20 żaden
+  z tych tematów nie ma na GitHubie gałęzi ani PR.
 - **Zostało po #454:** próbny zakup ze zwrotem razem z Krystianem (Z1–Z3 niżej) i sprawdzenie w Stripe, czy nowa
   cena Team miesięcznie jest pod tym samym produktem co roczna. Pass + Team to celowo dwie subskrypcje (decyzja
   Krystiana: zostają obie, z ostrzeżeniem przed zakupem).

@@ -3,7 +3,7 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 06:23',
+  data: '28 grudnia 2026, 11:20',
   wersja: 'TMC Studio 0.25.0',
   zmiana: 'Weszła poprawka pełnego składu: aplikacja mówi teraz, jaki jest limit. Czeka na sprawdzenie.',
   dzialy: [
