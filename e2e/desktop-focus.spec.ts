@@ -108,19 +108,25 @@ test('the plan is its own project, fed from the board, and survives a reload', a
   const rows = panel.getByTestId('plan-item');
   const popover = page.getByTestId('coaching-popover').or(page.getByTestId('coaching-panel'));
   const total = panel.getByTestId('plan-total');
+  const edit = panel.getByTestId('plan-item-edit');
+  await popover.getByRole('button', { name: 'Zamknij' }).click();
   await expect(total).toHaveText('16 min');
   // The plan is dated without anyone picking a day.
   await expect(panel.getByTestId('plan-date')).toContainText(/^(Dziś|Jutro), /);
   await panel.getByTestId('plan-add').click();
   await page.getByTestId('plan-source').first().click();
   await popover.getByRole('button', { name: 'Zamknij' }).click();
+  await expect(rows).toHaveCount(2);
+  await rows.last().locator('span.line-clamp-2').dblclick();
+  await panel.getByRole('textbox', { name: 'Nazwa ćwiczenia' }).fill('Rondo');
+  await panel.getByRole('textbox', { name: 'Nazwa ćwiczenia' }).press('Enter');
   await rows.last().click();
-  await popover.getByRole('textbox', { name: 'Nazwa ćwiczenia' }).fill('Rondo');
-  await popover.getByRole('spinbutton').fill('9');
-  await popover.getByRole('button', { name: 'Wcześniej w planie' }).click();
+  await edit.getByRole('spinbutton').fill('9');
+  await edit.getByRole('button', { name: 'Wcześniej w planie' }).click();
   await expect(total).toHaveText('25 min');
   await panel.getByTestId('coaching-more').click();
   await popover.getByRole('textbox', { name: 'Inne osoby' }).fill('Jan');
+  await popover.getByRole('button', { name: 'Zamknij' }).click();
   type Stored = { document: { projectType?: string; sessionPlanDetails?: { date: string; staff: string; exercises: unknown[] } } };
   const plans = async () => (await readCloudProjects(page, 'dev-e2e-desktop-focus') as unknown as Stored[])
     .filter(project => project.document.projectType === 'session');
@@ -133,32 +139,34 @@ test('the plan is its own project, fed from the board, and survives a reload', a
   }
   await page.reload();
   await expect(page.getByTestId('board-rail')).toBeVisible();
-  await page.keyboard.press('Shift+T');
+  // The open session comes back after a reload of the tab.
   await expect(panel).toBeVisible();
   await expect(rows.first()).toHaveAttribute('data-minutes', '9');
+  await expect(rows.first()).toContainText('Rondo');
   await rows.first().click();
-  await expect(popover.getByRole('textbox', { name: 'Nazwa ćwiczenia' })).toHaveValue('Rondo');
-  await popover.getByRole('button', { name: 'Usuń z sesji' }).click();
+  await edit.getByRole('button', { name: 'Usuń z sesji' }).click();
   await expect(total).toHaveText('16 min');
-  await panel.getByText('Cofnij', { exact: true }).click();
+  await page.getByTestId('plan-removed').getByRole('button', { name: 'Cofnij' }).click();
   await expect(total).toHaveText('25 min');
   await panel.getByTestId('coaching-more').click();
   await expect(popover.getByRole('textbox', { name: 'Inne osoby' })).toHaveValue('Jan');
+  await popover.getByRole('button', { name: 'Zamknij' }).click();
   await openExerciseBar(page);
-  await page.getByTestId('coaching-more').click();
+  await page.getByTestId('rail-form-exercise').getByTestId('coaching-more').click();
   await expect(page.getByTestId('coaching-panel').locator('textarea').first()).toHaveValue('Pressing');
 });
 
-test('only one strip at a time takes the bottom of the editor', async ({ page }) => {
+test('the session stays beside the strips of the bottom bar', async ({ page }) => {
   const plan = page.getByTestId('rail-form-session');
   await page.keyboard.press('Shift+T');
   await expect(plan).toBeVisible();
   await page.getByTestId('rail-squad').click();
-  await expect(plan).toBeHidden();
   await expect(page.getByTestId('rail-squad')).toHaveAttribute('aria-pressed', 'true');
-  await page.keyboard.press('Shift+T');
   await expect(plan).toBeVisible();
+  // One step a press: the strip, then the session.
+  await page.keyboard.press('Escape');
   await expect(page.getByTestId('rail-squad')).toHaveAttribute('aria-pressed', 'false');
+  await expect(plan).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(plan).toBeHidden();
 });

@@ -23,9 +23,10 @@ test('the panel sits beside the whole pitch, finds an exercise and needs no scro
   await search.fill('');
   await expect(panel.getByTestId('plan-source')).toHaveCount(1);
   await search.press('Enter');
+  await expect(panel.getByTestId('plan-source')).toContainText('✓');
+  await panel.getByRole('button', { name: 'Zamknij' }).click();
   await expect(page.getByTestId('plan-item')).toHaveCount(1);
 
-  await search.blur();
   await page.keyboard.press('Shift+I');
   await expect(panel.locator('textarea')).toHaveCount(4);
   const scrolls = await panel.locator('textarea').first().evaluate(node => {

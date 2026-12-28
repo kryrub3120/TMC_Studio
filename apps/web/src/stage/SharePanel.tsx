@@ -64,6 +64,8 @@ interface SharePanelProps {
   pro: boolean;
   /** The page of the animation. Missing where there can be none (a drill from our library). */
   link?: PostLink;
+  /** For a library drill: the public page it has instead of a link of its own. */
+  page?: { url: string; site: string };
   /** Unset until chosen: the link, or the film where there can be no link. */
   tab?: ShareTab;
   onTab: (tab: ShareTab) => void;
@@ -72,9 +74,9 @@ interface SharePanelProps {
   onApps: (file: File) => Promise<boolean>;
 }
 
-export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, text, onText, flat, onFlat, look, onLook, pitch, onPitch, names, onNames, single, post, account, pro, link, tab: chosen, onTab, onPrepare, onApps }: SharePanelProps) {
+export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, text, onText, flat, onFlat, look, onLook, pitch, onPitch, names, onNames, single, post, account, pro, link, page, tab: chosen, onTab, onPrepare, onApps }: SharePanelProps) {
   const url = link?.on ? link.url : undefined;
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => panel.current?.focus({ preventScroll: true }), [name]);
   /** X was opened, or the file left through another app. */
@@ -84,7 +86,10 @@ export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, t
   const busy = post.step === 'busy';
   const touch = post.step === 'ready' ? post.system : takesFiles();
   const needsPro = !flat && !pro;
-  const tab = chosen ?? (link ? 'link' : 'film');
+  const tab = chosen ?? (link || page ? 'link' : 'film');
+  const [pageCopied, setPageCopied] = useState(false);
+  // Polish declines the names: "do Rondopedii".
+  const siteName = page && (language === 'pl' ? page.site.replace(/pedia$/, 'pedii') : page.site);
 
   type Step = { id: string; title: string; hint: string };
   const steps: Step[] = [];
@@ -104,6 +109,14 @@ export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, t
 
   const main = () => {
     if (tab === 'link') {
+      if (page) {
+        return (
+          <button type="button" className="tmc-share-main" data-testid="share-page-copy"
+            onClick={() => void navigator.clipboard.writeText(page.url).then(() => setPageCopied(true))}>
+            {pageCopied ? t('sharePost.linkCopied') : t('sharePost.drillCopy', { site: siteName ?? '' })}
+          </button>
+        );
+      }
       return link && (
         <button type="button" className="tmc-share-main" data-testid="share-link-copy" disabled={busy || link.state === 'busy'} onClick={link.onCopy}>
           {t(link.state === 'copied' ? 'sharePost.linkCopied' : link.url ? 'sharePost.linkCopy' : 'sharePost.linkCreate')}
@@ -173,6 +186,12 @@ export function SharePanel({ name, gate, backLabel, onBack, onClose, backName, t
                   {(link.state === 'failed' || link.state === 'limit') && (
                     <p className="tmc-show-sheet-error" role="alert">{t(link.state === 'limit' ? 'sharePost.linkLimit' : 'sharePost.linkFailed')}</p>
                   )}
+                </section>
+              ) : page ? (
+                <section className="tmc-share-link" data-testid="share-card">
+                  <h3>{t('sharePost.drillLink')}</h3>
+                  <p>{t('sharePost.drillText', { site: page.site })}</p>
+                  <output data-testid="share-link-url">{page.url}</output>
                 </section>
               ) : (
                 <section className="tmc-share-link" data-testid="share-card" data-locked="">

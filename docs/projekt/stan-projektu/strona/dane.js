@@ -3,7 +3,7 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 01:00',
+  data: '28 grudnia 2026, 02:00',
   wersja: 'TMC Studio 0.25.0',
   zmiana: 'O 01:00 weszły: poprawki na iPhonie i blokada drugiego zakupu Pro.',
   dzialy: [
@@ -35,7 +35,7 @@ const STAN = {
       ['test', 'Tworzenie sesji, data, kalendarz'],
       ['test', 'Karta ćwiczenia i jej PDF'],
       ['test', 'Wydruk sesji w 4 układach'],
-      ['trwa', 'Przeglądanie sesji i usuwanie ćwiczeń', 'nowa makieta'],
+      ['trwa', 'Przeglądanie sesji i usuwanie ćwiczeń', 'gotowe, czeka na scalenie'],
       ['brak', 'Link do sesji', 'po panelu sesji'],
     ]},
     { n: 'Telefon i tablet', p: [

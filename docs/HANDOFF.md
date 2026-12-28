@@ -67,9 +67,10 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   - Przejście z Pro na Team przez nowy zakup zostawia starą subskrypcję Pro: klient płaciłby dwa razy.
     **Naprawić przed startem sprzedaży; pierwsze zadanie po sesji.**
 - **W toku:**
-  - Przeglądanie sesji treningowej: szkic PR #441 (zastąpił #435, ma jego opis i makietę, `docs/projekt/opisy/sesja.md`).
-    Części 1 i 2 napisane; zostały testy układu w poziomie, zrzuty, pełne E2E i `EDITOR_RULES.md`. Wchodzi ostatnie.
-    Nowy wygląd, więc scalenie po zgodzie. Link do całej sesji (część 3) później, po osobnym „tak” na zmianę bazy.
+  - Przeglądanie sesji treningowej: PR #441, gotowy, czeka na „scal” (nowy wygląd). Części 1 i 2 z
+    `docs/projekt/opisy/sesja.md`, bez zmian w bazie; na prawdziwym Macu, iPadzie i telefonie nie sprawdzono.
+    Po scaleniu testy z opisu #441. Link do całej sesji (część 3) później, po osobnym „tak” na zmianę bazy
+    i opinii prawnika.
 - **Potem:** JEDNA lista testów po kolei, najpierw Mac, potem iPhone (obiecana Krystianowi, niżej).
 - **Nowych tematów nie zaczynać**, dopóki powyższe nie wejdzie; wyjątek: poważne błędy.
 - **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
