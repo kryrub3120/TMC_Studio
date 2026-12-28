@@ -50,7 +50,8 @@ przejście na drugie konto: kto je przejmuje („przejmij koordynację”), wpis
 
 ### Tester (OpenCode)
 
-Drobne testy robi OpenCode uruchamiany przez Krystiana. Jak pisać mu zadania, co robić z wynikami i gotowe teksty
+Drobne testy robi OpenCode uruchamiany przez Krystiana. **Gdy jest otwarty, sam uruchamia prompty wklejone
+w głównym czacie projektu**, więc wstawiaj tam tylko gotowe i bezpieczne zadania. Jak pisać mu zadania, co robić z wynikami i gotowe teksty
 zadań 4–9: [`docs/agents/TESTER.md`](agents/TESTER.md). Przeczytaj, zanim zlecisz albo przyjmiesz test.
 
 ### Zaraz po przejęciu: „Stan projektu”
@@ -60,7 +61,7 @@ z krótkim podsumowaniem** (jego prośba, 28.12). Źródło i kroki:
 [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md). Link z innego konta nie zadziała:
 opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego jednego.
 
-## 4. Stan po 28.12.2026, 05:05
+## 4. Stan po 28.12.2026, 05:20
 
 - **Na stronie od 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po
   wylogowaniu), #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu, język w górnym
@@ -77,8 +78,9 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
   - Właściciel Pass kupujący Team nadal dostaje drugą subskrypcję (opis #446, „Not covered”).
 - **W budowie:** „Wstecz” na iPhonie, wysyłka newslettera.
-- **Otwarte, do zrobienia:** ostrzeżenie o Pass i Team z ceną w euro (makieta i cena Team 29 € / 290 € zaakceptowane);
-  w toku w #454.
+- **Czeka:** szkic #454 (ostrzeżenie przed zakupem Team przy Passie; po hiszpańsku Pro 9 € / 90 €, Team 29 € / 290 €).
+  Nie scalać przed dodaniem cen EUR do istniejących cen Pro i Team w żywym Stripe (kroki w opisie PR); potem „scal”
+  Krystiana i sprawdzenie na produkcji.
 - **Od testera czekamy:** wyniki zadań 4–9 (`docs/agents/TESTER.md`).
 - **Testy Krystiana przy ok. 90%** (jego decyzja, 28.12): najpierw wdrażamy jak najwięcej, potem JEDNA lista,
   najpierw Mac, potem iPhone (niżej; dopisuj punkty po każdym scaleniu).
