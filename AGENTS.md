@@ -108,6 +108,8 @@ Projekt jest duży i blisko startu.
    (cztery widoki, klawiatura, dotyk, zrzuty).
 6. **PR do `main`:** opis co i dlaczego, czego nie sprawdzono, wpływ na dane. Wymagane checki CI: Lint & Type Check,
    Build, Run Tests, E2E Tests, DB Tests. Czerwone = popraw, nie wyłączaj testów.
+   Jak działa CI (joby, PR z samymi dokumentami bez ciężkich jobów, E2E w 5 shardach, cache, koszty po zmianie
+   na prywatne repo): [`docs/agents/CI.md`](docs/agents/CI.md).
 7. **Merge:** Krystian (przycisk albo „scal N” dla koordynatora). Agent wykonawca nie scala swoich PR-ów
    i po otwarciu PR nie robi rebase ani force-push. PR z migracją i każda zmiana produkcji: tylko po „tak” Krystiana.
 8. **Po merge:** sprawdź deploy, zaktualizuj `docs/HANDOFF.md` i `TASKS.md` (robi koordynator); przy wydaniu wersja i `CHANGELOG.md`
