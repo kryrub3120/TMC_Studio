@@ -33,6 +33,11 @@ function supabaseReader(url: string, serviceKey: string): ExportReader {
       if (error) throw new Error('Could not read profile');
       return data;
     },
+    async appMetadata(userId) {
+      const { data, error } = await client.auth.admin.getUserById(userId);
+      if (error || !data.user) throw new Error('Could not read account');
+      return data.user.app_metadata;
+    },
   };
 }
 

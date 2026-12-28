@@ -1,7 +1,8 @@
 /**
  * Account data export (GDPR right of access and portability).
  *
- * One JSON file with everything stored for the account: the profile, TMC Studio
+ * One JSON file with everything stored for the account: the profile, the terms accepted
+ * when it was made (auth app_metadata), TMC Studio
  * projects, folders, tags and club memberships, and the content-site data
  * (saved drills, training plans with their items, entitlements, mailing-list
  * entries by e-mail). Reads run with the service role after the caller's JWT
@@ -26,6 +27,8 @@ export interface ExportReader {
   readAll(query: ExportQuery): Promise<unknown[]>;
   /** The caller's profile row. Throws when it cannot be read. */
   profile(userId: string): Promise<unknown>;
+  /** The app_metadata of the caller's auth user. Throws when it cannot be read. */
+  appMetadata(userId: string): Promise<Record<string, unknown>>;
 }
 
 export const EXPORT_MAX_BYTES = 5_500_000;
@@ -39,6 +42,8 @@ const PROJECT_SUMMARY_COLUMNS =
 export interface AccountExport {
   exported_at: string;
   profile: unknown;
+  /** Written once by welcome-account.ts; accounts made before it have none. */
+  terms_consent: { terms_version: unknown; accepted_at: unknown } | null;
   projects: unknown[];
   projects_without_documents?: true;
   project_folders: unknown[];
@@ -66,6 +71,7 @@ export async function buildAccountExport(
 
   const [
     profile,
+    appMetadata,
     projects,
     project_folders,
     project_tags,
@@ -81,6 +87,7 @@ export async function buildAccountExport(
     subscribers,
   ] = await Promise.all([
     reader.profile(id),
+    reader.appMetadata(id),
     // Board documents can be large: smaller pages keep each response modest.
     reader.readAll({ ...byUser('projects', 'id'), pageSize: 50 }),
     reader.readAll(byUser('project_folders', 'id')),
@@ -113,6 +120,9 @@ export async function buildAccountExport(
   const data: AccountExport = {
     exported_at: (options.now ?? new Date()).toISOString(),
     profile,
+    terms_consent: appMetadata.terms_version
+      ? { terms_version: appMetadata.terms_version, accepted_at: appMetadata.terms_accepted_at }
+      : null,
     projects,
     project_folders,
     project_tags,

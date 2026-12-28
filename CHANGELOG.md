@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **Boisko** nie oddala się już poniżej widoku całego boiska (wyjątek: Focus na telefonie, gdzie przyciski leżą na
+  boisku).
+- **Eksport danych konta** zawiera wersję i godzinę akceptacji regulaminu z zakładania konta.
+
 - Na telefonie nie łamią się już wyrazy w strefach Throwinpedii, w tabeli planów sklepu (Pass) i w dolnym menu bibliotek. W cenniku przy „5 ×” jest kwota, a we wpisie „Strata po aucie” poprawiona literówka.
 - Po zalogowaniu przez Google „wstecz” w przeglądarce nie prowadzi już na strony Google.
 - Pełny skład mówi teraz wprost o limicie (Free: 11 w składzie; Pro i Team: 35 na drużynę). „+ Zawodnik” i „Wklej listę” pokazują dymek także na iPadzie i telefonie.

@@ -43,7 +43,8 @@ od razu loguje to konto (28.12, L2: zalogowało się konto Pro). „Wstecz” od
 - Praca tylko na nowych projektach i sesjach „TEST” (na koncie Pro „TEST PRO”). Innych rzeczy nie zmienia i nie usuwa.
 - Jasne „zatrzymaj się i napisz” (płatność, prośba o hasło albo kod, inne konto niż oczekiwane).
 - Nic nie kupuje, nie publikuje, nie zmienia kodu, nie robi PR.
-- **Nie dostaje** dostępu do Stripe, Supabase ani Netlify, żadnych kluczy, haseł ani danych klientów.
+- **Nie dostaje** dostępu do Stripe ani Supabase. Netlify tylko w zadaniach, na które Krystian się zgodzi.
+  Żadnych kluczy, haseł ani danych klientów.
 - Do testów konto testowe, nie główne konto Krystiana.
 
 Na końcu każdego zadania dopisz format raportu:
@@ -84,6 +85,9 @@ Bez wyniku, w tej kolejności:
 
 | Konto | Nr | Zadanie | Stan |
 | --- | --- | --- | --- |
+| Free | 11 | N1–N9: napisy, cofanie, kliknięcia, PNG/JPG, PDF całości i kroku, lista linków, sesja z kalendarzem, karta ćwiczenia, język | w czacie projektu, czeka na wynik |
+| Postmark i Netlify | 12 | Identyfikator strumienia Broadcast z Postmarka jako `POSTMARK_BROADCAST_STREAM` w Netlify (tylko Production) i wdrożenie | po zadaniu 11, czeka na wynik |
+| Google | 13 | Konto usługi Google: rola przeglądającego w Analytics i pięciu domenach Search Console, włączenie dwóch API | po zadaniu 11, czeka na wynik |
 | bez logowania | 8 | Konkurencja i ceny | w toku |
 | Instagram | 4 | Literówka | przekazane |
 | Team | 7 | Dwa konta naraz | na końcu, po uzgodnieniu z Krystianem |
