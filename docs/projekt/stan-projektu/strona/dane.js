@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 05:42',
+  data: '28 grudnia 2026, 05:53',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'OpenCode sprawdził na koncie Pro logo w PDF, kosz, film, 2,5D i link sesji: wszystko ok. Weszły też ceny w euro.',
+  zmiana: 'OpenCode sprawdził konta Pro i Free. Jeden błąd: przy pełnym darmowym składzie brak komunikatu.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -15,7 +15,7 @@ const STAN = {
       ['ok', 'Pokaz 2,5D na komputerze'],
       ['test', 'Własny kolor i wielkość napisów'],
       ['test', 'Składy, formacje, „Twoja drużyna”', 'Mac: OpenCode ok'],
-      ['test', 'Biblioteka, foldery i kosz na 7 dni', 'kosz: Pro ok, Free czeka'],
+      ['test', 'Biblioteka, foldery i kosz na 7 dni', 'kosz: OpenCode ok'],
       ['test', 'X, „← Tablica”, Wstecz i Esc'],
       ['test', '1 klik zaznacza, 2 otwierają'],
       ['test', 'Poprawki z 27 grudnia', 'weszły 23:44'],
@@ -50,7 +50,7 @@ const STAN = {
     { n: 'Konto i plany', p: [
       ['ok', 'Konto na e-mail, maile z linkiem'],
       ['ok', 'Logowanie przez Google'],
-      ['test', 'Darmowy skład do 11 zawodników'],
+      ['trwa', 'Darmowy skład do 11 zawodników', 'brak komunikatu przy 12.'],
       ['test', 'Dwa urządzenia, nic nie ginie'],
       ['test', 'Dane poprzedniego konta po wylogowaniu', 'weszło 00:07'],
       ['test', 'Regulamin przy koncie i mail powitalny', 'weszło 00:20'],
@@ -93,7 +93,7 @@ const STAN = {
     'Gładzik i język w górnym pasku',
     'Nowe konto przez Google: przychodzi mail „Witamy”',
     'Wylogowanie i drugie konto w jednym Chrome (D1)',
-    'Kosz na koncie Free (M7); link sesji: S11',
+    'Link sesji: S11; iPhone: „wstecz” od Google (L2)',
     'iPhone i iPad: sesja (S1–S11)',
   ],
   nieKlikaj: [

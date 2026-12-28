@@ -63,7 +63,7 @@ z krótkim podsumowaniem** (jego prośba, 28.12). Źródło i kroki:
 [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md). Link z innego konta nie zadziała:
 opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego jednego.
 
-## 4. Stan po 28.12.2026, 05:42
+## 4. Stan po 28.12.2026, 05:53
 
 - **Na stronie od 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po
   wylogowaniu), #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu, język w górnym
@@ -76,17 +76,21 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   `DEFENCE_SALE_OPEN`; włączenie: `docs/CONTENT_SITES.md`), #454 (ostrzeżenie przed zakupem Team przy Passie;
   po hiszpańsku Pro 9 € / 90 €, Team 29 € / 290 €; CI i smoke zielone, nie sprawdzone na prawdziwym Stripe).
   Bazy migracje po `20261231150000`.
-- **Sprawdzone na Macu (OpenCode, nie Krystian):** M2–M6, M8, S1–S4, S6, S8–S10. Zostają: M7 (#453) na koncie Free,
-  S5, S11 oraz iPhone i iPad.
+- **Sprawdzone na Macu (OpenCode, nie Krystian):** M2–M6, M8, S1–S4, S6, S8–S10. Zostają: S5, S11 oraz
+  iPhone i iPad.
 - **Sprawdzone na koncie Pro (OpenCode, 28.12):** M5 z logo klubu, M7, M9 (link i film), M10 (granice boiska),
   P2 (animacja i film 2,5D na Macu), S7 (rysunek i animacja w linku sesji). Grupa Pro zamknięta.
+- **Sprawdzone na koncie Free (OpenCode, 28.12):** KO1–KO3 (kosz po #453), D1, D3, L4. **D2 źle.** L2 niesprawdzone:
+  dla Krystiana na iPhonie. Grupa Free zamknięta.
 - **Nienaprawione:**
+  - D2: przy 11 zawodnikach na koncie Free „+ Zawodnik” jest wyłączony bez widocznego komunikatu, a podpowiedź mówi
+    o limicie 35 dla Pro i Team. Osobny wątek odtwarza i przygotuje propozycję.
   - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
 - **W budowie:** „Wstecz” na iPhonie, wysyłka newslettera.
 - **Zostało po #454:** próbny zakup ze zwrotem razem z Krystianem (Z1–Z3 niżej) i sprawdzenie w Stripe, czy nowa
   cena Team miesięcznie jest pod tym samym produktem co roczna. Pass + Team to celowo dwie subskrypcje (decyzja
   Krystiana: zostają obie, z ostrzeżeniem przed zakupem).
-- **Od testera czekamy:** wyniki zadań 4–8 i 10 (`docs/agents/TESTER.md`).
+- **Od testera czekamy:** wyniki zadań 4, 5, 7 i 8 (`docs/agents/TESTER.md`).
 - **Testy Krystiana przy ok. 90%** (jego decyzja, 28.12): najpierw wdrażamy jak najwięcej, potem JEDNA lista,
   najpierw Mac, potem iPhone (niżej; dopisuj punkty po każdym scaleniu).
 - **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
@@ -134,6 +138,7 @@ iPhone (#436): testy I1–I6 z [opisu #436](https://github.com/kryrub3120/TMC_St
 - I4. Obróć telefon w poziom i z powrotem: nic nie jest ucięte.
 - I5. Po logowaniu „wstecz” w Chrome: jeśli coś się rozsypie, nagraj (to nie było poprawiane).
 - I6. Film → „Zapisz do galerii”.
+- L2. Wyloguj się, kliknij „Google” i wróć „wstecz” bez logowania: okno wraca z komunikatem.
 
 ### Czego Krystian jeszcze nie sprawdził (tmcstudio.app)
 
@@ -147,7 +152,7 @@ Mac, jedno konto:
 - M4. ✓ Mac (OpenCode). PDF sesji: cztery układy, wszystkie wpisane pola.
 - M5. ✓ Mac (OpenCode), z logo klubu na koncie Pro. PDF czarno-biały (drużyny się różnią) i logo klubu.
 - M6. ✓ Mac (OpenCode). Zapis obrazka PNG.
-- M7. ✓ Pro (OpenCode). Na test po #453 jeszcze konto Free. Biblioteka: usuń, „Cofnij”, usuń i przywróć z kosza.
+- M7. ✓ Pro i Free (OpenCode). Biblioteka: usuń, „Cofnij”, usuń i przywróć z kosza.
 - M8. ✓ Mac (OpenCode). „+ Ta grafika” na karcie sesji i „Wyczyść krok” pod trzema kropkami.
 
 Mac, dwa konta (drugie w oknie prywatnym):
@@ -166,7 +171,7 @@ iPhone, iPad, konto darmowe:
   T6. Ten sam rysunek zmieniony na obu: druga wersja jako kopia.
 - P1. Paski w pionie i poziomie, także w Focusie. P2. Obrót, 2,5D, zapis filmu.
   P3. „Dodaj na tablicę” na dole lewego paska i nowe ikonki.
-- D1. Konto darmowe przyjmuje 11 zawodników.
+- D1. ✓ Free (OpenCode). Konto darmowe przyjmuje 11 zawodników.
 
 Logowanie i gładzik:
 - L1. Google na komputerze i telefonie: jeden klik i powrót na tablicę. L2. Anuluj u Google: okno wraca

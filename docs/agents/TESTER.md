@@ -33,6 +33,9 @@ jest osobne, na samym końcu i tylko po uzgodnieniu z Krystianem.
 Każdy tekst zaczyna się od oznaczenia konta. Zadania bez logowania trzymamy osobno i puszczamy w oknie prywatnym,
 bez wylogowywania otwartego konta. Tak samo układamy listy testów dla Krystiana.
 
+**Logowania przez Google nie zlecamy testerowi:** jego przeglądarka ma aktywną sesję Google i „Kontynuuj z Google”
+od razu loguje to konto (28.12, L2: zalogowało się konto Pro). „Wstecz” od Google sprawdza Krystian.
+
 ## Jak pisać zadanie
 
 - Gotowy tekst do wklejenia, **każde zadanie osobno**, po polsku.
@@ -73,14 +76,14 @@ Zrobione:
 | 2 | Buffer: kanały | zrobione (Instagram, TikTok, X) |
 | 3 | Testy na Macu (konto Free) | M7 źle (poprawione w #453, sprawdza to zadanie 10), S7 bez rysunków; reszta M2–M8, S1–S10 bez S5 ok |
 | 9 | Testy na koncie Pro | 28.12: M5, M7, M9, M10, P2, S7 ok (sprawdził OpenCode; Chrome, 0.25.0). Szło na koncie Krystiana z jego projektami, nie na osobnym testowym |
+| 10 | Kosz na koncie Free | 28.12: KO1–KO3 ok |
+| 6 | Konto darmowe i logowanie | 28.12: D1, D3, L4 ok; D2 źle (przy 11 zawodnikach brak widocznego komunikatu); L2 nie dało się sprawdzić |
 
 Bez wyniku, w tej kolejności:
 
 | Konto | Nr | Zadanie | Stan |
 | --- | --- | --- | --- |
-| Free | 10 | Kosz (KO1–KO3, po #453) | wpisane w czacie projektu |
-| Free | 6 | Konto darmowe i logowanie | przekazane (po zadaniu 10, bo się wylogowuje) |
-| bez logowania | 5 | Przegląd stron w 3 językach | przekazane |
+| bez logowania | 5 | Przegląd stron w 3 językach | wpisane w czacie projektu |
 | bez logowania | 8 | Konkurencja i ceny | przekazane |
 | Instagram | 4 | Literówka | przekazane |
 | Team | 7 | Dwa konta naraz | na końcu, po uzgodnieniu z Krystianem |
@@ -88,31 +91,6 @@ Bez wyniku, w tej kolejności:
 ## Teksty zadań bez wyniku
 
 Do każdego dopisz format raportu z góry.
-
-## Konto Free
-
-### 10. Kosz (po #453)
-
-```
-KONTO: FREE. Jeśli plan konta jest inny, zatrzymaj się i napisz.
-Testujesz https://tmcstudio.app na testowym koncie Free, loguję je ja. Najpierw odśwież stronę. Używaj tylko grafik „TEST”. Niczego nie kupuj.
-KO1. Mając razem 3 grafiki, usuń otwartą: znika z boiska i otwiera się inna.
-KO2. Zmień coś na boisku, potem przywróć usuniętą z kosza: wraca bez komunikatu o limicie.
-KO3. Usuń otwartą i kliknij „Cofnij”: ta sama grafika wraca na boisko.
-Jeśli konto ma 3 inne grafiki bez „TEST”, zatrzymaj się i napisz.
-```
-
-### 6. Konto darmowe i logowanie (okno prywatne)
-
-```
-KONTO: FREE, w oknie prywatnym. Jeśli plan konta jest inny, zatrzymaj się i napisz.
-Testujesz https://tmcstudio.app w oknie prywatnym. Konto testowe z darmowym planem loguję ja. Tylko klikasz i zapisujesz wyniki, niczego nie kupujesz i nie zmieniasz kodu.
-D1. Na koncie darmowym dodaj do składu 11 zawodników: wszyscy się zapisują i zostają po odświeżeniu.
-D2. Spróbuj dodać dwunastego: jest jasny komunikat, a nie błąd.
-D3. Kliknij zapis filmu 2,5D: pojawia się propozycja Pro. Zamknij ją, tablica zostaje bez zmian.
-L2. Wyloguj się, kliknij „Google” i wróć „wstecz” bez logowania: okno wraca z komunikatem.
-L4. Zaloguj się adresem test@example.com i zmyślonym hasłem, jeden raz: komunikat jest po polsku i zrozumiały.
-```
 
 ## Bez logowania
 
