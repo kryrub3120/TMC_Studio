@@ -1,8 +1,20 @@
 # Współpraca z testerem (OpenCode)
 
 Tester to **OpenCode z modelem DeepSeek**: agent wspomagający do drobnych zadań (klikanie po stronie, przeglądy,
-proste ustawienia w panelach). Uruchamia go Krystian, loguje go Krystian i Krystian wkleja wyniki w czacie projektu.
+proste ustawienia w panelach). Uruchamia go Krystian i Krystian go loguje; wyniki trafiają do czatu projektu.
 Zadania pisze koordynator.
+
+## Uwaga: prompt w głównym czacie uruchamia się sam
+
+Od Krystiana (28.12): gdy OpenCode jest otwarty, śledzi główny czat projektu i od razu uruchamia wklejone tam prompty
+z testami. Krystian nie musi ich przeklejać.
+
+Nasze zalecenia z tego wynikające (nie są słowami Krystiana):
+
+- Każdy blok z promptem w głównym czacie traktuj jak uruchomiony. Wstawiaj tylko zadania gotowe i bezpieczne.
+- Testy zmian zlecaj dopiero po wdrożeniu zmiany na stronę.
+- Każdy prompt ma warunki zatrzymania i mówi, jakie konto ma być zalogowane; przy innym każe się zatrzymać.
+- Szkice i propozycje opisuj słowami, bez bloku z promptem.
 
 ## Jak pisać zadanie
 
@@ -40,7 +52,7 @@ Zrzuty zostają na dysku Krystiana: poproś, żeby wrzucił do czatu te z błęd
 | --- | --- | --- |
 | 1 | Postmark: strumień Broadcast | zrobione (strumień istnieje) |
 | 2 | Buffer: kanały | zrobione (Instagram, TikTok, X) |
-| 3 | Testy na Macu | zrobione: M7 źle, S7 bez rysunków; reszta M2–M8, S1–S10 bez S5 ok |
+| 3 | Testy na Macu | zrobione: M7 źle (poprawione w #453, do powtórzenia), S7 bez rysunków; reszta M2–M8, S1–S10 bez S5 ok |
 | 4 | Instagram, literówka | przekazane Krystianowi, bez wyniku |
 | 5 | Przegląd stron w 3 językach | przekazane, bez wyniku |
 | 6 | Konto darmowe i logowanie | przekazane, bez wyniku |

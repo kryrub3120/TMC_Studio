@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 04:35',
+  data: '28 grudnia 2026, 05:05',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'Na Macu OpenCode sprawdził: M2–M6, M8, S1–S4, S6 i S8–S10 działają, M7 nie.',
+  zmiana: 'Weszła poprawka kosza (M7). Na Macu OpenCode sprawdził M2–M6, M8, S1–S4, S6, S8–S10.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -15,7 +15,7 @@ const STAN = {
       ['ok', 'Pokaz 2,5D na komputerze'],
       ['test', 'Własny kolor i wielkość napisów'],
       ['test', 'Składy, formacje, „Twoja drużyna”', 'Mac: OpenCode ok'],
-      ['trwa', 'Biblioteka, foldery i kosz na 7 dni', 'kosz: limit planu'],
+      ['test', 'Biblioteka, foldery i kosz na 7 dni', 'kosz poprawiony'],
       ['test', 'X, „← Tablica”, Wstecz i Esc'],
       ['test', '1 klik zaznacza, 2 otwierają'],
       ['test', 'Poprawki z 27 grudnia', 'weszły 23:44'],
@@ -93,7 +93,7 @@ const STAN = {
     'Gładzik i język w górnym pasku',
     'Nowe konto przez Google: przychodzi mail „Witamy”',
     'Wylogowanie i drugie konto w jednym Chrome (D1)',
-    'Link do sesji: rysunek własnego ćwiczenia (S7), WhatsApp (S11)',
+    'Kosz na koncie Free (M7); link sesji: S7 i S11',
     'iPhone i iPad: sesja (S1–S11); logo klubu w PDF',
   ],
   nieKlikaj: [
