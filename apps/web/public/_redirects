@@ -1,3 +1,5 @@
+# The functions the app calls. Without this rule the 404 at the end takes them.
+/api/*                /.netlify/functions/:splat   200
 # Only interactive application routes use the noindex SPA shell.
 /app                  /spa.html   200
 /board                /spa.html   200
