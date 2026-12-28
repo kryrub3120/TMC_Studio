@@ -14,7 +14,7 @@
 import { CONSENT_STATEMENT, termsUrl } from './_checkoutConsent';
 import { termsAttachment } from './_termsText';
 import { unsubscribeUrl } from './_subscriptions';
-import { isContentProduct, type ContentProduct } from './_contentStripeConfig';
+import { CONTENT_PRICE_DETAILS, isContentProduct, type ContentProduct } from './_contentStripeConfig';
 import {
   formatEmailAmount,
   formatEmailDate,
@@ -69,6 +69,16 @@ export function contentEmailContext(metadata: Metadata): ContentEmailContext | n
   return { product, site: PRODUCT_SITE[product], language };
 }
 
+/**
+ * The price says what is sold now: a subscription moved from TMC Studio Pro to the Pass
+ * still carries the metadata of its first checkout.
+ */
+function subscriptionEmailContext(subscription: SubscriptionLike): ContentEmailContext | null {
+  const priceId = subscription.items?.data?.[0]?.price?.id;
+  const product = priceId ? CONTENT_PRICE_DETAILS[priceId]?.product : undefined;
+  return contentEmailContext(product ? { ...subscription.metadata, product } : subscription.metadata);
+}
+
 type Send = (input: SendEmailInput) => Promise<boolean>;
 
 interface StripeCustomerLike {
@@ -112,7 +122,7 @@ export interface SubscriptionLike {
   current_period_end?: number | null;
   items?: {
     data?: Array<{
-      price?: { unit_amount?: number | null; currency?: string | null } | null;
+      price?: { id?: string; unit_amount?: number | null; currency?: string | null } | null;
       current_period_end?: number | null;
     }>;
   };
@@ -305,7 +315,7 @@ export function sendTrialEndingEmail(
   send: Send = sendTransactionalEmail,
 ): Promise<boolean> {
   return bestEffort('Trial ending', async () => {
-    const context = contentEmailContext(subscription.metadata);
+    const context = subscriptionEmailContext(subscription);
     if (!context || !subscription.trial_end) return false;
     const customer = await customerOf(stripe, idOf(subscription.customer));
     if (!customer?.email) return false;
@@ -345,7 +355,7 @@ export function sendPaymentFailedEmail(
   return bestEffort('Payment failed', async () => {
     if (!invoice.next_payment_attempt) return false;
     const subscription = (await stripe.subscriptions.retrieve(subscriptionId)) as SubscriptionLike;
-    const context = contentEmailContext(subscription.metadata);
+    const context = subscriptionEmailContext(subscription);
     if (!context) return false;
     const to = invoice.customer_email
       ?? (await customerOf(stripe, idOf(invoice.customer ?? subscription.customer)))?.email
@@ -379,7 +389,7 @@ export function sendCancellationScheduledEmail(
 ): Promise<boolean> {
   return bestEffort('Cancellation', async () => {
     if (!subscription.cancel_at_period_end || previous?.cancel_at_period_end !== false) return false;
-    const context = contentEmailContext(subscription.metadata);
+    const context = subscriptionEmailContext(subscription);
     if (!context) return false;
     const accessUntil = subscription.cancel_at
       ?? subscription.items?.data?.[0]?.current_period_end

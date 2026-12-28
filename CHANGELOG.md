@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Przejście z Pro na Team (i z Pro na Tactics Made Clear Pass) zmienia istniejącą subskrypcję: Stripe pokazuje dopłatę za resztę okresu i klient ją potwierdza. Wcześniej powstawała druga subskrypcja i płacił za obie.
 - iPhone i iPad: dotknięcie pola z tekstem (np. nazwy tablicy) nie przybliża już strony.
 - Po zalogowaniu z okna animacji konto Pro nie dostaje już propozycji kupna Pro, zanim wczyta się plan.
 - „Kontynuuj z Google” w oknie animacji nie pozwala na kolejne dotknięcia, gdy strona już przechodzi do Google.

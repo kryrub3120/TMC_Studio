@@ -23,6 +23,7 @@ import {
 } from '../_postmark';
 // @ts-expect-error plain ESM build script without types
 import { buildEmailTemplatesModule } from '../../../scripts/build-email-templates.mjs';
+import { CONTENT_PRICE_DETAILS } from '../_contentStripeConfig';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -269,6 +270,16 @@ describe('billing e-mails', () => {
     await sendCancellationScheduledEmail(stripe, { ...subscription, cancel_at_period_end: false }, { cancel_at_period_end: true }, send);
     await sendCancellationScheduledEmail(stripe, { ...subscription, metadata: { plan: 'pro' } }, { cancel_at_period_end: false }, send);
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it('a Pro subscription moved to the Pass is e-mailed about the Pass', async () => {
+    CONTENT_PRICE_DETAILS.price_moved_pass = { product: 'pass', cycle: 'monthly' };
+    const send = vi.fn(async (_input: SendEmailInput) => true);
+    await sendCancellationScheduledEmail(stripeStub(), {
+      id: 'sub_1', customer: 'cus_1', cancel_at_period_end: true, cancel_at: TRIAL_END,
+      metadata: { plan: 'pro', locale: 'pl' }, items: { data: [{ price: { id: 'price_moved_pass' } }] },
+    }, { cancel_at_period_end: false }, send);
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ site: 'store', metadata: { product: 'pass' } }));
   });
 
   it('trial ending carries the first payment, date and card', async () => {

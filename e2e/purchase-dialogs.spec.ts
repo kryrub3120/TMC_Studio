@@ -113,3 +113,12 @@ for (const [language, title, feature] of [
     await expect(dialog).toHaveCount(0);
   });
 }
+
+test('after a change to Team a Pro account waits for Team, not for any paid plan', async ({ page }) => {
+  await useCloudUser(page, 'dev-e2e-pro-to-team', 'pro');
+  await page.addInitScript(() => localStorage.setItem('tmc-language', 'pl'));
+  await page.goto('/board?checkout=success&plan=team');
+  await expect(page.locator('[role="dialog"][aria-busy="true"]')).toBeVisible();
+  await page.waitForTimeout(3000);
+  await expect(page.getByRole('dialog', { name: 'Witaj w planie Pro' })).toHaveCount(0);
+});
