@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { boardViewport, clearBoard, openBoard, pressAndExpectCount, readCloudProjects } from './cloud-board';
+import { boardViewport, clearBoard, openBoard, pressAndExpectCount, readCloudProjects, readPersistedCloudProjectId } from './cloud-board';
 
 const sources = [
   { domain: 'rondopedia.com', library: 'rondo', prefix: 'R' },
@@ -142,7 +142,12 @@ for (const { domain, library, prefix } of sources) {
             .toEqual([code + ' G1']);
           const saved = await readCloudProjects(page, user);
           const local = await localDocument(page);
-          expect(local).toEqual(before);
+          // The browser keeps the new project, not the board that was open before it:
+          // otherwise a reload uploads that board a second time.
+          expect(before).toBeNull();
+          expect(local.name).toBe(code + ' G1');
+          expect(local.projectType).toBe('exercise');
+          expect(await readPersistedCloudProjectId(page)).toBe(saved[0].id);
           await page.reload();
           await expect(boardViewport(page)).toBeVisible();
           expect(await localDocument(page)).toEqual(local);
