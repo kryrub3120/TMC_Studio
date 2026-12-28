@@ -1425,6 +1425,21 @@ export const en = {
     checkoutFailed: 'Checkout failed. Please try again.',
     checkoutSessionFailed: 'Failed to create checkout session',
     genericError: 'Something went wrong',
+    passWarning: {
+      title: 'You already have Tactics Made Clear Pass',
+      lead: 'Team does not replace the Pass. After buying it, you pay for both subscriptions.',
+      have: 'You have now',
+      adding: 'You are adding',
+      total: 'Total',
+      monthly: 'Every month',
+      yearly: 'Once a year',
+      duplicate: 'TMC Studio Pro is in both plans, so you pay for it twice.',
+      libraries: 'Rondopedia, Throwinpedia and Defensopedia Premium come only with the Pass. Team does not include them.',
+      stop: 'You can cancel the Pass under “Manage Subscription”. You then lose the Premium libraries.',
+      stay: 'Keep only the Pass',
+      add: 'Add Team',
+      next: 'You confirm the payment in the next step.',
+    },
     plans: {
       free: {
         name: 'Free',

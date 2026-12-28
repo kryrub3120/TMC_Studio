@@ -104,7 +104,7 @@ Po zielonym CI scalono #212–216. W lokalnej próbie połączenia AV-4/5/8/9 pr
 | AV-7 | Pass w cenniku i oknie ulepszenia TMC Studio | CX | ✅ cennik #248 i okno #257 |
 | AV-11 | Kadrowanie diagramów kart do obrysu elementów | CX | ○ po starcie |
 | AV-13 | Kontrast landingu i cennika TMC | CX + DS | ✅ baner #260; test axe kontrastu landingu i cennika w 3 językach przy 390 i 1440 px (#266, `e2e/studio-contrast.spec.ts`) w każdym CI |
-| AV-16 | ES: ceny TMC w EUR zamiast USD | KR decyduje | ⏳ |
+| AV-16 | ES: ceny TMC w EUR zamiast USD | KR decyduje | Team w EUR (29/290, decyzja 28.12, czeka na cenę w Stripe); Pro ⏳ |
 
 Zrobione: AV-3, AV-10 (#197), AV-4 (#212), AV-9 (#213), AV-5 (#214), AV-8 (#215). AV-2, AV-6, AV-15, AV-12, AV-14 wdrożone (#240–242, #245, #246).
 

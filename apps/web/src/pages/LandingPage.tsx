@@ -99,7 +99,7 @@ export function LandingPage() {
             offer: [
               { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: structuredPriceCurrency },
               { '@type': 'Offer', name: 'Pro', price: structuredMonthlyPrices.pro, priceCurrency: structuredPriceCurrency },
-              { '@type': 'Offer', name: 'Team', price: structuredMonthlyPrices.team, priceCurrency: structuredPriceCurrency },
+              { '@type': 'Offer', name: 'Team', price: structuredMonthlyPrices.team, priceCurrency: language === 'es' ? 'EUR' : structuredPriceCurrency },
             ],
             priceCurrency: structuredPriceCurrency,
           },

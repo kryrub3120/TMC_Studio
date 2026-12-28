@@ -6,7 +6,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from './i18n.js';
 import { CloseButton } from './CloseButton.js';
 import { useDialog } from './useDialog.js';
-import { createCheckoutUrl } from './checkout.js';
+import { createCheckoutUrl, passHeld, type PassHeld } from './checkout.js';
+import { PassTeamWarning } from './PassTeamWarning.js';
 import { STRIPE_PRICES, SAVE_PERCENT, getDisplayPrices } from './pricingConfig.js';
 import type { Cycle } from './pricingConfig.js';
 
@@ -101,12 +102,14 @@ export function PricingModal({
   const [cycle, setCycle] = useState<Cycle>(initialCycle ?? 'monthly');
   const [isLoading, setIsLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [warning, setWarning] = useState<(PassHeld & { plan: Plan; teamCycle: Cycle }) | null>(null);
 
   const dialogRef = useDialog(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {
       setCycle(initialCycle ?? 'monthly');
+      setWarning(null);
     }
   }, [initialCycle, isOpen]);
 
@@ -132,20 +135,31 @@ export function PricingModal({
       return;
     }
 
+    onCheckoutStarted?.(planId as 'pro' | 'team', cycle);
+    await startCheckout(plan, cycle);
+  };
+
+  const startCheckout = async (plan: Plan, chosenCycle: Cycle, passConfirmed?: boolean) => {
     setIsLoading(plan.id);
     setError(null);
-    onCheckoutStarted?.(planId as 'pro' | 'team', cycle);
 
     try {
       window.location.href = await createCheckoutUrl({
         priceId: plan.priceId!,
         language,
         accessToken,
+        passConfirmed,
         messages: { failed: t('pricing.checkoutFailed'), session: t('pricing.checkoutSessionFailed') },
       });
     } catch (err) {
-      onCheckoutFailed?.(planId as 'pro' | 'team', cycle);
-      setError(err instanceof Error ? err.message : t('pricing.genericError'));
+      const pass = passHeld(err);
+      if (pass) {
+        setWarning({ ...pass, plan, teamCycle: chosenCycle });
+      } else {
+        setWarning(null);
+        onCheckoutFailed?.(plan.id as 'pro' | 'team', chosenCycle);
+        setError(err instanceof Error ? err.message : t('pricing.genericError'));
+      }
     } finally {
       setIsLoading(null);
     }
@@ -372,6 +386,17 @@ export function PricingModal({
         </div>
         </div>
       </div>
+
+      {warning && (
+        <PassTeamWarning
+          currency={warning.currency}
+          passCycle={warning.passCycle}
+          teamCycle={warning.teamCycle}
+          busy={isLoading !== null}
+          onStay={() => setWarning(null)}
+          onAddTeam={() => startCheckout(warning.plan, warning.teamCycle, true)}
+        />
+      )}
     </div>
   );
 }

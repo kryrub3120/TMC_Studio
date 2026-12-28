@@ -122,3 +122,38 @@ test('after a change to Team a Pro account waits for Team, not for any paid plan
   await page.waitForTimeout(3000);
   await expect(page.getByRole('dialog', { name: 'Witaj w planie Pro' })).toHaveCount(0);
 });
+
+for (const [width, height] of [[390, 844], [1366, 768]] as const) {
+  test(`a coach with the Pass confirms Team first at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await useCloudUser(page, `dev-e2e-pass-team-${width}`, 'pro');
+    await page.addInitScript(() => localStorage.setItem('tmc-language', 'es'));
+    const sent: Array<boolean | undefined> = [];
+    await page.route('**/.netlify/functions/create-checkout', (route) => {
+      const { passConfirmed } = route.request().postDataJSON();
+      sent.push(passConfirmed);
+      return passConfirmed
+        ? route.fulfill({ json: { url: '/board?checkout=cancelled' } })
+        : route.fulfill({ status: 409, json: { error: 'x', code: 'pass_held', currency: 'eur', passCycle: 'monthly' } });
+    });
+    await page.goto('/board?upgrade=team');
+    const team = page.getByTestId('plan-team');
+    await expect(team).toContainText('29 €');
+    const warning = page.getByTestId('pass-team-warning');
+
+    await team.getByRole('button').click();
+    await expect(warning).toContainText('40,99 €');
+    // Escape closes the warning only; the price list stays.
+    await page.keyboard.press('Escape');
+    await expect(warning).toHaveCount(0);
+    await expect(team).toBeVisible();
+
+    await team.getByRole('button').click();
+    const add = warning.getByRole('button', { name: 'Añadir Team' });
+    await add.scrollIntoViewIfNeeded();
+    await expectOnTop(add);
+    expect(sent).toEqual([undefined, undefined]);
+    await add.click();
+    await expect.poll(() => sent).toEqual([undefined, undefined, true]);
+  });
+}

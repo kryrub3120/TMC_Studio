@@ -1231,6 +1231,21 @@ export const es: Dictionary = {
     checkoutFailed: 'Checkout fallido. Inténtalo de nuevo.',
     checkoutSessionFailed: 'No se pudo crear la sesión de checkout',
     genericError: 'Algo salió mal',
+    passWarning: {
+      title: 'Ya tienes Tactics Made Clear Pass',
+      lead: 'Team no sustituye al Pass. Tras la compra, pagas las dos suscripciones.',
+      have: 'Tienes ahora',
+      adding: 'Añades',
+      total: 'Total',
+      monthly: 'Cada mes',
+      yearly: 'Una vez al año',
+      duplicate: 'TMC Studio Pro está en los dos planes, así que lo pagas dos veces.',
+      libraries: 'Rondopedia, Throwinpedia y Defensopedia Premium solo están en el Pass. Team no las incluye.',
+      stop: 'Puedes cancelar el Pass en «Gestionar suscripción». Entonces pierdes las bibliotecas Premium.',
+      stay: 'Me quedo con el Pass',
+      add: 'Añadir Team',
+      next: 'Confirmarás el pago en el siguiente paso.',
+    },
     plans: {
       free: {
         name: 'Free',
@@ -1250,7 +1265,7 @@ export const es: Dictionary = {
       },
       team: {
         name: 'Team',
-        price: '$29',
+        price: '29 €',
         period: '/mes',
         microcopy: 'Un cuerpo técnico trabaja junto',
         features: 'Hasta 5 entrenadores|1 equipo compartido con 2 plantillas|Sesiones y biblioteca del Team compartidas|Todo lo de Pro para cada entrenador',

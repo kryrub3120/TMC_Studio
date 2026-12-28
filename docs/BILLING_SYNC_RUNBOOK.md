@@ -59,7 +59,12 @@ Stripe's confirmation page for the existing one (`netlify/functions/_planChange.
 change arrives as `customer.subscription.updated`. That page uses its own portal configuration
 (metadata `purpose: plan-change`), created on first use; the default portal is not changed.
 There is no new Checkout, so no purchase confirmation e-mail: Stripe issues the invoice.
-A `past_due` subscription has to be paid first. A Pass holder buying Team still gets a new subscription.
+A `past_due` subscription has to be paid first. A Pass holder buying Team keeps both subscriptions:
+`create-checkout` first answers 409 `pass_held` (with the Pass currency and cycle), the app shows
+what will be paid, and the confirmed request carries `passConfirmed: true`.
+Stripe allows one currency per customer, so a TMC Studio checkout uses the currency of what is
+already paid. Both live Team prices need a `eur` currency option (29 and 290); without it Spanish
+Team checkouts fail. Pro has no euro price.
 A library trial carries on into the Pass (`continue_trial`). While a Pass is active or trialing, the
 webhook sets `cancel_at_period_end` on any other TMC Pro or library subscription of that customer
 (this also sends the usual "cancellation scheduled" e-mail for a library).

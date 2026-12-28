@@ -192,48 +192,51 @@ export function PricingPage() {
         </section>
 
         {/* Team value calculator */}
-        <section className="mx-auto mt-16 max-w-3xl rounded-xl border border-border bg-surface p-8">
-          <h2 className="tmc-display text-center text-2xl font-bold tracking-tight">{t('pricingPage.teamCalc.title')}</h2>
-          <p className="mx-auto mt-3 max-w-xl text-center text-base text-muted">{t('pricingPage.teamCalc.subtitle')}</p>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            <div className="rounded-lg border border-border bg-surface2 p-5 text-center">
-              <p className="text-sm text-muted">{t('pricingPage.teamCalc.fivePro')}</p>
-              <p className="mt-1 text-2xl font-bold text-text">
-                {fiveProPrice}
-                <span className="text-base font-normal text-muted">{cycle === 'yearly' ? t('pricingPage.plans.perYear') : t('pricingPage.plans.perMonth')}</span>
-              </p>
-              <p className="mt-1 text-xs text-muted">5 × {t(`pricingPage.plans.${cycle === 'yearly' ? 'perYear' : 'perMonth'}`)}</p>
+        {/* Not in Spanish: Team is priced in euro there and Pro in dollars, so they cannot be compared. */}
+        {language !== 'es' && (
+          <section className="mx-auto mt-16 max-w-3xl rounded-xl border border-border bg-surface p-8">
+            <h2 className="tmc-display text-center text-2xl font-bold tracking-tight">{t('pricingPage.teamCalc.title')}</h2>
+            <p className="mx-auto mt-3 max-w-xl text-center text-base text-muted">{t('pricingPage.teamCalc.subtitle')}</p>
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              <div className="rounded-lg border border-border bg-surface2 p-5 text-center">
+                <p className="text-sm text-muted">{t('pricingPage.teamCalc.fivePro')}</p>
+                <p className="mt-1 text-2xl font-bold text-text">
+                  {fiveProPrice}
+                  <span className="text-base font-normal text-muted">{cycle === 'yearly' ? t('pricingPage.plans.perYear') : t('pricingPage.plans.perMonth')}</span>
+                </p>
+                <p className="mt-1 text-xs text-muted">5 × {t(`pricingPage.plans.${cycle === 'yearly' ? 'perYear' : 'perMonth'}`)}</p>
+              </div>
+              <div className="flex items-center justify-center">
+                <svg className="h-8 w-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </div>
+              <div className="rounded-lg border-2 border-accent bg-accent/5 p-5 text-center">
+                <p className="text-sm font-semibold text-accent">{t('pricingPage.teamCalc.teamPlan')}</p>
+                <p className="mt-1 text-2xl font-bold text-text">
+                  {displayPrices.team[cycle]}
+                  <span className="text-base font-normal text-muted">{cycle === 'yearly' ? t('pricingPage.plans.perYear') : t('pricingPage.plans.perMonth')}</span>
+                </p>
+                <p className="mt-1 text-xs font-medium text-accent">
+                  {t('pricingPage.teamCalc.savings', {
+                    amount: teamSavings,
+                    period: cycle === 'yearly'
+                      ? t('pricingPage.plans.perYear')
+                      : t('pricingPage.plans.perMonth'),
+                  })}
+                </p>
+              </div>
             </div>
-            <div className="flex items-center justify-center">
-              <svg className="h-8 w-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
+            <div className="mt-6 text-center">
+              <Link
+                to={`/board?upgrade=team&cycle=${cycle}`}
+                className="inline-flex items-center rounded-md bg-accent px-6 py-3 text-base font-medium text-bg transition-colors hover:bg-accent-hover"
+              >
+                {t('pricingPage.teamCalc.cta')}
+              </Link>
             </div>
-            <div className="rounded-lg border-2 border-accent bg-accent/5 p-5 text-center">
-              <p className="text-sm font-semibold text-accent">{t('pricingPage.teamCalc.teamPlan')}</p>
-              <p className="mt-1 text-2xl font-bold text-text">
-                {displayPrices.team[cycle]}
-                <span className="text-base font-normal text-muted">{cycle === 'yearly' ? t('pricingPage.plans.perYear') : t('pricingPage.plans.perMonth')}</span>
-              </p>
-              <p className="mt-1 text-xs font-medium text-accent">
-                {t('pricingPage.teamCalc.savings', {
-                  amount: teamSavings,
-                  period: cycle === 'yearly'
-                    ? t('pricingPage.plans.perYear')
-                    : t('pricingPage.plans.perMonth'),
-                })}
-              </p>
-            </div>
-          </div>
-          <div className="mt-6 text-center">
-            <Link
-              to={`/board?upgrade=team&cycle=${cycle}`}
-              className="inline-flex items-center rounded-md bg-accent px-6 py-3 text-base font-medium text-bg transition-colors hover:bg-accent-hover"
-            >
-              {t('pricingPage.teamCalc.cta')}
-            </Link>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* Pass cross-sell — links to the store site (different domain, plain <a>) */}
         <section className="mx-auto mt-12 max-w-3xl rounded-xl border border-border bg-surface p-6 text-center">

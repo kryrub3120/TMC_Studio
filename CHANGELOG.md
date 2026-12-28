@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Trener z Passem, który kupuje Team, najpierw widzi ostrzeżenie: co ma teraz, co dokupuje, ile razem płaci i że TMC Studio Pro płaci dwa razy. Obie subskrypcje zostają.
+- Po hiszpańsku Team kosztuje 29 € miesięcznie i 290 € rocznie. Pro zostaje w dolarach. Kto płaci już w innej walucie, płaci za Team w niej, bo Stripe nie pozwala na dwie waluty u jednego klienta. **Przed wdrożeniem** obie ceny Team w Stripe muszą mieć kwotę w EUR.
 - Osobny zakup Defensopedii Premium jest przygotowany za jednym przełącznikiem w kodzie, który zostaje wyłączony. Na stronach nadal widać „Wkrótce”.
 - Przejście z Premium biblioteki (Rondopedia, Throwinpedia, Defensopedia) na Pass zmienia istniejącą subskrypcję. Pozostałe opłaty, które Pass już obejmuje, przestają się odnawiać.
 - Przejście z Pro na Team (i z Pro na Tactics Made Clear Pass) zmienia istniejącą subskrypcję: Stripe pokazuje dopłatę za resztę okresu i klient ją potwierdza. Wcześniej powstawała druga subskrypcja i płacił za obie.

@@ -1231,6 +1231,21 @@ export const pl: Dictionary = {
     checkoutFailed: 'Checkout nieudany. Spróbuj ponownie.',
     checkoutSessionFailed: 'Nie udało się utworzyć sesji checkout',
     genericError: 'Coś poszło nie tak',
+    passWarning: {
+      title: 'Masz już Tactics Made Clear Pass',
+      lead: 'Team nie zastępuje Passa. Po zakupie płacisz za obie subskrypcje.',
+      have: 'Masz teraz',
+      adding: 'Dokupujesz',
+      total: 'Razem',
+      monthly: 'Co miesiąc',
+      yearly: 'Raz w roku',
+      duplicate: 'TMC Studio Pro jest w obu planach, więc płacisz za nie dwa razy.',
+      libraries: 'Rondopedia, Throwinpedia i Defensopedia Premium są tylko w Passie. Team ich nie zawiera.',
+      stop: 'Z Passa możesz zrezygnować w „Zarządzaj subskrypcją”. Tracisz wtedy biblioteki Premium.',
+      stay: 'Zostaję przy Passie',
+      add: 'Dokup Team',
+      next: 'Płatność potwierdzisz w następnym kroku.',
+    },
     plans: {
       free: {
         name: 'Free',
