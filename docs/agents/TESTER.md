@@ -40,7 +40,7 @@ Zrzuty zostają na dysku Krystiana: poproś, żeby wrzucił do czatu te z błęd
 | --- | --- | --- |
 | 1 | Postmark: strumień Broadcast | zrobione (strumień istnieje) |
 | 2 | Buffer: kanały | zrobione (Instagram, TikTok, X) |
-| 3 | Testy na Macu | zrobione: M7 źle, S7 bez rysunków; reszta M2–M8, S1–S10 bez S5 ok |
+| 3 | Testy na Macu | zrobione: M7 źle (poprawione w #453, do powtórzenia), S7 bez rysunków; reszta M2–M8, S1–S10 bez S5 ok |
 | 4 | Instagram, literówka | przekazane Krystianowi, bez wyniku |
 | 5 | Przegląd stron w 3 językach | przekazane, bez wyniku |
 | 6 | Konto darmowe i logowanie | przekazane, bez wyniku |
