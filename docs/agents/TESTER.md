@@ -6,8 +6,8 @@ Zadania pisze koordynator.
 
 ## Uwaga: prompt w głównym czacie uruchamia się sam
 
-Od Krystiana (28.12): gdy OpenCode jest otwarty, śledzi główny czat projektu i od razu uruchamia wklejone tam prompty
-z testami. Krystian nie musi ich przeklejać.
+Od 28.12 zlecenia przekazuje skrypt z czatu koordynatora: blok od linii „Zlecenie testowe” (z linią `KONTO: FREE`, `PRO`,
+`TEAM` albo `BRAK`) do linii „Koniec zlecenia”. Jedna wiadomość to jedno zlecenie. Szczegóły: `docs/HANDOFF.md` §3.
 
 Nasze zalecenia z tego wynikające (nie są słowami Krystiana):
 
@@ -80,14 +80,15 @@ Zrobione:
 | 10 | Kosz na koncie Free | 28.12: KO1–KO3 ok |
 | 6 | Konto darmowe i logowanie | 28.12: D1, D3, L4 ok; D2 źle (przy 11 zawodnikach brak widocznego komunikatu); L2 nie dało się sprawdzić. D2 poprawione w #458; 28.12 OpenCode ok (Free, Chrome w szerokości telefonu), prawdziwy telefon i iPad niesprawdzone |
 | 5 | Przegląd stron w 3 językach | 28.12: 7 błędów (cennik, łamane wyrazy, literówka), poprawione; USD/EUR po hiszpańsku załatwił #454 |
+| 11 | N1–N9 na koncie Free | 28.12: ok (Chrome, 1440 px), bez PDF tablicy (Pro). Przy okazji znaleziona kopia tablicy, poprawka #464 |
+| 14 | Powtórka 7 błędów z zadania 5 | 28.12: ok, bez logowania, 390 i 1440 px |
 
 Bez wyniku, w tej kolejności:
 
 | Konto | Nr | Zadanie | Stan |
 | --- | --- | --- | --- |
-| Free | 11 | N1–N9: napisy, cofanie, kliknięcia, PNG/JPG, PDF całości i kroku, lista linków, sesja z kalendarzem, karta ćwiczenia, język | w czacie projektu, czeka na wynik |
-| Postmark i Netlify | 12 | Identyfikator strumienia Broadcast z Postmarka jako `POSTMARK_BROADCAST_STREAM` w Netlify (tylko Production) i wdrożenie | po zadaniu 11, czeka na wynik |
-| Google | 13 | Konto usługi Google: rola przeglądającego w Analytics i pięciu domenach Search Console, włączenie dwóch API | po zadaniu 11, czeka na wynik |
+| Postmark i Netlify | 12 | Identyfikator strumienia Broadcast z Postmarka jako `POSTMARK_BROADCAST_STREAM` w Netlify (tylko Production) i wdrożenie | czeka na wynik |
+| Google | 13 | Konto usługi Google: rola przeglądającego w Analytics i pięciu domenach Search Console, włączenie dwóch API | czeka na wynik |
 | bez logowania | 8 | Konkurencja i ceny | w toku |
 | Instagram | 4 | Literówka | przekazane |
 | Team | 7 | Dwa konta naraz | na końcu, po uzgodnieniu z Krystianem |
