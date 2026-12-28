@@ -48,6 +48,11 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 Od 27.12.2026, 21:27, całość koordynował projekt Claude „INTEGRATOR TMC 2”. 28.12 ok. 00:50 Krystian zapowiedział
 przejście na drugie konto: kto je przejmuje („przejmij koordynację”), wpisuje się tutaj.
 
+### Tester (OpenCode)
+
+Drobne testy robi OpenCode uruchamiany przez Krystiana. Jak pisać mu zadania, co robić z wynikami i gotowe teksty
+zadań 4–9: [`docs/agents/TESTER.md`](agents/TESTER.md). Przeczytaj, zanim zlecisz albo przyjmiesz test.
+
 ### Zaraz po przejęciu: „Stan projektu”
 
 **Po każdym scaleniu i po każdym wyniku testu zaktualizuj stronę „Stan projektu” i ZAWSZE pokaż Krystianowi link
@@ -55,7 +60,7 @@ z krótkim podsumowaniem** (jego prośba, 28.12). Źródło i kroki:
 [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md). Link z innego konta nie zadziała:
 opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego jednego.
 
-## 4. Stan po 28.12.2026, 03:20
+## 4. Stan po 28.12.2026, 04:35
 
 - **Na stronie od 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po
   wylogowaniu), #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu, język w górnym
@@ -66,10 +71,16 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   linków), #446 (przejście z Pro na Team lub Pass i z Premium na Pass zmienia istniejącą subskrypcję, bez drugiej;
   nie sprawdzone na prawdziwym Stripe), #445 (osobny zakup Defensopedii gotowy, wyłączony przełącznikiem
   `DEFENCE_SALE_OPEN`; włączenie: `docs/CONTENT_SITES.md`). Bazy migracje po `20261231150000`.
+- **Sprawdzone na Macu (OpenCode, nie Krystian):** M2–M6, M8, S1–S4, S6, S8–S10. Zostają: M7, S5, S7 z własnym
+  rysunkiem, S11, logo klubu w M5 oraz iPhone i iPad.
 - **Nienaprawione:**
+  - M7: po „Usuń” → „Cofnij” i ponownym usunięciu „Kosz” → „Przywróć” blokuje limit Free („4 projekty”, 4/3).
   - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
   - Właściciel Pass kupujący Team nadal dostaje drugą subskrypcję (opis #446, „Not covered”).
 - **W budowie:** „Wstecz” na iPhonie, wysyłka newslettera.
+- **Otwarte, do zrobienia:** ostrzeżenie o Pass i Team z ceną w euro (makieta i cena Team 29 € / 290 € zaakceptowane);
+  błąd M7 (wyżej).
+- **Od testera czekamy:** wyniki zadań 4–9 (`docs/agents/TESTER.md`).
 - **Testy Krystiana przy ok. 90%** (jego decyzja, 28.12): najpierw wdrażamy jak najwięcej, potem JEDNA lista,
   najpierw Mac, potem iPhone (niżej; dopisuj punkty po każdym scaleniu).
 - **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
@@ -79,16 +90,16 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
 Przy liście napisz też, czego jeszcze nie klikać.
 
 Sesja (#441 i #447, Mac, iPad i telefon; na prawdziwym sprzęcie nie sprawdzono):
-- S1. Otwórz sesję i klikaj kolejne ćwiczenia: boisko się zmienia, plan zostaje.
-- S2. Zmień coś na boisku, przełącz i wróć: zmiana zostaje.
-- S3. „Usuń z sesji”, potem „Cofnij” (10 s).
-- S4. Kliknij zawodnika przy otwartym planie: są jego ustawienia, `Delete` usuwa zawodnika, nie ćwiczenie.
+- S1. ✓ Mac (OpenCode). Otwórz sesję i klikaj kolejne ćwiczenia: boisko się zmienia, plan zostaje.
+- S2. ✓ Mac (OpenCode). Zmień coś na boisku, przełącz i wróć: zmiana zostaje.
+- S3. ✓ Mac (OpenCode). „Usuń z sesji”, potem „Cofnij” (10 s).
+- S4. ✓ Mac (OpenCode). Kliknij zawodnika przy otwartym planie: są jego ustawienia, `Delete` usuwa zawodnika, nie ćwiczenie.
 - S5. Telefon: lista, ćwiczenie, „Edytuj rysunek”, „← Sesja”.
-- S6. Ćwiczenie z biblioteki: „Udostępnij” daje link do jego strony.
-- S7. Sesja → „Link” → utwórz i otwórz w oknie prywatnym: ćwiczenia, minuty i rysunki, bez nazwisk, godziny i miejsca.
-- S8. Włącz godzinę z miejscem i „Zaktualizuj link”, potem wyłącz: znikają od razu.
-- S9. W linku ćwiczenie z Rondopedii ma przycisk do strony zamiast rysunku.
-- S10. „Wyłącz”: strona z linku przestaje działać.
+- S6. ✓ Mac (OpenCode). Ćwiczenie z biblioteki: „Udostępnij” daje link do jego strony.
+- S7. ~ Mac (OpenCode): bez rysunków, bo same ćwiczenia z Rondopedii. Sesja → „Link” → utwórz i otwórz w oknie prywatnym: ćwiczenia, minuty i rysunki, bez nazwisk, godziny i miejsca.
+- S8. ✓ Mac (OpenCode). Włącz godzinę z miejscem i „Zaktualizuj link”, potem wyłącz: znikają od razu.
+- S9. ✓ Mac (OpenCode). W linku ćwiczenie z Rondopedii ma przycisk do strony zamiast rysunku.
+- S10. ✓ Mac (OpenCode). „Wyłącz”: strona z linku przestaje działać.
 - S11. Link wysłany na WhatsAppie pokazuje obrazek i nazwę (sesja z samym ćwiczeniem z biblioteki nie ma obrazka).
 
 Płatności (#446, razem z Krystianem, prawdziwe pieniądze):
@@ -121,13 +132,13 @@ na e-mail, przybliżanie i przesuwanie zawodników na iPhonie. Reszta listy czek
 
 Mac, jedno konto:
 - M1. Zwykłe logowanie, widać plan i projekty.
-- M2. Ustawienia → Skład i stroje → „Twoja drużyna”: dawny skład jest, nazwa zostaje po odświeżeniu.
-- M3. Zmiana w projekcie i sesji zostaje po odświeżeniu.
-- M4. PDF sesji: cztery układy, wszystkie wpisane pola.
-- M5. PDF czarno-biały (drużyny się różnią) i logo klubu.
-- M6. Zapis obrazka PNG.
-- M7. Biblioteka: usuń, „Cofnij”, usuń i przywróć z kosza.
-- M8. „+ Ta grafika” na karcie sesji i „Wyczyść krok” pod trzema kropkami.
+- M2. ✓ Mac (OpenCode). Ustawienia → Skład i stroje → „Twoja drużyna”: dawny skład jest, nazwa zostaje po odświeżeniu.
+- M3. ✓ Mac (OpenCode). Zmiana w projekcie i sesji zostaje po odświeżeniu.
+- M4. ✓ Mac (OpenCode). PDF sesji: cztery układy, wszystkie wpisane pola.
+- M5. ✓ Mac (OpenCode), bez logo klubu (konto Free). PDF czarno-biały (drużyny się różnią) i logo klubu.
+- M6. ✓ Mac (OpenCode). Zapis obrazka PNG.
+- M7. ✗ Mac (OpenCode), patrz „Nienaprawione”. Biblioteka: usuń, „Cofnij”, usuń i przywróć z kosza.
+- M8. ✓ Mac (OpenCode). „+ Ta grafika” na karcie sesji i „Wyczyść krok” pod trzema kropkami.
 
 Mac, dwa konta (drugie w oknie prywatnym):
 - K1. TMC Admin → Kluby → Nowy klub: opiekun, dostęp, rodzaj Team.
