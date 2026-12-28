@@ -27,7 +27,8 @@ import { hasNames, withoutNames } from './sharePost';
 import { AccountPanel, ExportPanel, ProPanel, ShowSheet, StepNumbers, type Orientation, type Tile } from './ShowSheet';
 import { SharePanel, type Post, type PostLink, type ShareTab } from './SharePanel';
 import { SharedLinks } from '../components/SharedLinks';
-import { findSharedAnimation, listSharedAnimations, revokeSharedAnimation, shareAnimation, sharedShow, shareUrl } from '../lib/sharedAnimations';
+import { findSharedAnimation, revokeSharedAnimation, shareAnimation, sharedShow, shareUrl } from '../lib/sharedAnimations';
+import { listSharedLinks } from '../lib/sharedSessions';
 import { ShowRenderer, type Show } from './ShowRenderer';
 import { StageSource, type StageAssets } from './StageSource';
 import { stepAt, stepRange } from './timeline';
@@ -497,7 +498,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   useEffect(() => {
     if (sheet !== 'share' || !canSave) return;
     let alive = true;
-    void listSharedAnimations().then((all) => { if (alive) setLinkCount(all.length); }).catch((error) => logger.error('Share list error:', error));
+    void listSharedLinks().then((all) => { if (alive) setLinkCount(all.length); }).catch((error) => logger.error('Share list error:', error));
     return () => { alive = false; };
   }, [sheet, canSave, link?.id]);
 

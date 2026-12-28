@@ -404,7 +404,7 @@ function PersonCard({ lang, session, id, canChange, onClose }: { lang: Lang; ses
 }
 
 /** The id at the end of the address of a shared animation. */
-export const sharedLinkId = (address: string): string | null => /(?:^|\/a\/)([0-9a-f]{32})\/?(?:[?#].*)?$/.exec(address.trim())?.[1] ?? null;
+export const sharedLinkId = (address: string): string | null => /(?:^|\/[as]\/)([0-9a-f]{32})\/?(?:[?#].*)?$/.exec(address.trim())?.[1] ?? null;
 
 /** Switches off a reported link; the server checks the role and writes the change log. */
 function SharedLinkOff({ lang, session }: { lang: Lang; session: CloudSession }) {

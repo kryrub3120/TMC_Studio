@@ -13,6 +13,7 @@ import { renderPublicRouteElements } from "./PublicRoutes";
 
 const App = React.lazy(() => import("../App"));
 const SharedAnimationPage = React.lazy(() => import("../pages/SharedAnimationPage"));
+const SharedSessionPage = React.lazy(() => import("../pages/SharedSessionPage"));
 
 const isTauri =
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -57,6 +58,7 @@ export function WebApp() {
         <Route path="/import/plan/:id" element={<Editor />} />
         <Route path="/import/shared/:id" element={<Editor />} />
         <Route path="/a/:id" element={<Suspense fallback={null}><SharedAnimationPage /></Suspense>} />
+        <Route path="/s/:id" element={<Suspense fallback={null}><SharedSessionPage /></Suspense>} />
         <Route path="/app" element={<LegacyAppRedirect />} />
         <Route path="/invite" element={<InvitePage />} />
         <Route path="/download" element={<Navigate to="/board" replace />} />

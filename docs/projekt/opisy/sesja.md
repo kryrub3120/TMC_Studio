@@ -1,7 +1,7 @@
 # Sesja: przeglądanie, usuwanie i linki
 
 Status: części 1 i 2 W KODZIE, PR #441 (Krystian, 27.12.2026, 23:45: „Przemyśl to kompleksowo, zaktualizuj makietę, no i lecimy”).
-Część 3 (link do sesji) później, osobny PR; migracja po osobnym „tak”.
+Część 3 (link do sesji) W KODZIE, osobny PR; scalenie (wgrywa migrację) po osobnym „tak”.
 Obrazy: `strona/img/c-sesja*`, `c-linksesji*`, `c-linkcw-pc`. Źródło makiety: `docs/handoff/makiety/sesja/`
 (`makieta.mjs`, `sesja.css`; `zrzuty.mjs` wstawia ją w działającą aplikację). To wzór wyglądu, nie kod do wklejenia.
 Życzenie Krystiana (27.12, 23:34): plan w prawym pasku, ćwiczenia mają się przełączać, czytelne usuwanie, link do
@@ -107,7 +107,13 @@ Obrazy: `strona/img/c-sesja*`, `c-linksesji*`, `c-linkcw-pc`. Źródło makiety:
   Throwinpedii, Defensopedii). Strona sama pilnuje, co widać bez Premium. Adres potrzebuje `slug` z
   `drill_translations` w języku aplikacji (zapasowo EN); w projekcie jest dziś tylko kod. Brak strony: dzisiejszy tekst.
 
-## Część 3: link do sesji (czeka na osobną decyzję)
+## Część 3: link do sesji (w kodzie, czeka na „tak” na bazę)
+
+Jak zbudowane: tabela `shared_sessions` obok `shared_animations` (jeden działający link na sesję, wspólny dla trenerów
+Teamu), kopia budowana w `lib/sharedSessions.ts` polem po polu i sprawdzana drugi raz w bazie
+(`check_session_payload`), strona `pages/SharedSessionPage.tsx`, panel `app/coaching/SessionLinkView.tsx`. Limit kopii 2 MB.
+W panelu przycisk nazywa się „Link”. Testy: `sharedSessions.test.ts`, `shared_sessions.test.sql`, `e2e/session-link.spec.ts`.
+Nie sprawdzono: prawdziwej bazy, podglądu linku w komunikatorze, Safari, iPada i telefonu na sprzęcie.
 
 Ocena: warto, ale po części 1. PDF już działa, a w Teamie sztab widzi sesję w aplikacji. Zysk to wysłanie planu osobom
 bez konta i wejścia na stronę TMC.
