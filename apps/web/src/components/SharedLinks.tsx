@@ -6,13 +6,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDialog, useTranslation } from '@tmc/ui';
-import { getSharedPreview, listSharedAnimations, revokeSharedAnimation, SHARE_LIMITS, shareUrl, type OwnShare } from '../lib/sharedAnimations';
+import { SHARE_LIMITS, shareUrl } from '../lib/sharedAnimations';
+import { linkPreview, listSharedLinks, revokeLink, sessionUrl, type OwnLink } from '../lib/sharedSessions';
 import { logger } from '../lib/logger';
 import './sharedLinks.css';
 
 const PAGE = 20;
 /** Above this a paid account is told where its limit is. */
 const PAID_WARNING = 450;
+const addressOf = (link: OwnLink) => link.kind === 'session' ? sessionUrl(link.id) : shareUrl(link.id);
 
 interface SharedLinksProps {
   paid: boolean;
@@ -22,12 +24,12 @@ interface SharedLinksProps {
   onRevoked?: (id: string) => void;
 }
 
-function Preview({ id }: { id: string }) {
+function Preview({ link }: { link: OwnLink }) {
   const [picture, setPicture] = useState<string | null>(null);
   const box = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     let alive = true;
-    const load = () => void getSharedPreview(id)
+    const load = () => void linkPreview(link)
       .then((data) => { if (alive) setPicture(data); })
       .catch((error) => logger.error('Share preview error:', error));
     // Each picture is large: only the rows that are looked at fetch theirs.
@@ -39,7 +41,9 @@ function Preview({ id }: { id: string }) {
     });
     if (box.current) seen.observe(box.current);
     return () => { alive = false; seen.disconnect(); };
-  }, [id]);
+    // A row keeps its link: the id is enough to say it changed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [link.id]);
   return (
     <span className="tmc-links-picture" ref={box} aria-hidden="true">
       {picture && <img alt="" src={`data:image/jpeg;base64,${picture}`} />}
@@ -47,14 +51,14 @@ function Preview({ id }: { id: string }) {
   );
 }
 
-function Confirm({ link, onCancel, onDone }: { link: OwnShare; onCancel: () => void; onDone: () => void }) {
+function Confirm({ link, onCancel, onDone }: { link: OwnLink; onCancel: () => void; onDone: () => void }) {
   const { t } = useTranslation();
   const [state, setState] = useState<'ask' | 'busy' | 'failed'>('ask');
   const dialog = useDialog(true, state === 'busy' ? undefined : onCancel);
   const turnOff = async () => {
     setState('busy');
     try {
-      await revokeSharedAnimation(link.id);
+      await revokeLink(link);
       onDone();
     } catch (error) {
       logger.error('Share link revoke error:', error);
@@ -81,25 +85,26 @@ function Confirm({ link, onCancel, onDone }: { link: OwnShare; onCancel: () => v
 
 export function SharedLinks({ paid, onUpgrade, onShare, onRevoked }: SharedLinksProps) {
   const { t, language } = useTranslation();
-  const [links, setLinks] = useState<OwnShare[] | 'loading' | 'failed'>('loading');
+  const [links, setLinks] = useState<OwnLink[] | 'loading' | 'failed'>('loading');
   const [shown, setShown] = useState(PAGE);
-  const [asking, setAsking] = useState<OwnShare | null>(null);
+  const [asking, setAsking] = useState<OwnLink | null>(null);
   const [turnedOff, setTurnedOff] = useState(false);
   /** The last copy: done, or refused by the clipboard and then shown to be selected. */
   const [copy, setCopy] = useState<{ id: string; ok: boolean } | null>(null);
 
   const load = useCallback(() => {
     setLinks('loading');
-    void listSharedAnimations().then(setLinks).catch((error) => {
+    void listSharedLinks().then(setLinks).catch((error) => {
       logger.error('Share list error:', error);
       setLinks('failed');
     });
   }, []);
   useEffect(load, [load]);
 
-  const copyLink = async (id: string) => {
+  const copyLink = async (link: OwnLink) => {
+    const { id } = link;
     try {
-      await navigator.clipboard.writeText(shareUrl(id));
+      await navigator.clipboard.writeText(addressOf(link));
       setCopy({ id, ok: true });
     } catch {
       setCopy({ id, ok: false });
@@ -156,21 +161,21 @@ export function SharedLinks({ paid, onUpgrade, onShare, onRevoked }: SharedLinks
               return (
                 <li key={link.id} className="tmc-links-row" data-testid="links-row">
                   <div className="tmc-links-about">
-                    <Preview id={link.id} />
+                    <Preview link={link} />
                     <div>
                       <b>{link.title}</b>
                       <small>{t(updated ? 'sharedLinks.updated' : 'sharedLinks.shared', { date: date(updated ? link.updatedAt : link.createdAt) })}</small>
-                      <small>{t(link.view === '25d' ? 'show.tilted' : 'show.flat')}</small>
+                      <small>{t(link.kind === 'session' ? 'sessionLink.tag' : link.view === '25d' ? 'show.tilted' : 'show.flat')}</small>
                     </div>
                   </div>
                   <div className="tmc-links-actions">
-                    <button type="button" className="tmc-links-btn tmc-links-copy" data-testid="links-copy" onClick={() => void copyLink(link.id)}>
+                    <button type="button" className="tmc-links-btn tmc-links-copy" data-testid="links-copy" onClick={() => void copyLink(link)}>
                       {copy?.id === link.id && copy.ok ? `✓ ${t('sharePost.linkCopied')}` : t('sharePost.linkCopy')}
                     </button>
-                    <a className="tmc-links-btn" data-testid="links-open" href={shareUrl(link.id)} target="_blank" rel="noopener noreferrer">{t('sharedLinks.open')}</a>
+                    <a className="tmc-links-btn" data-testid="links-open" href={addressOf(link)} target="_blank" rel="noopener noreferrer">{t('sharedLinks.open')}</a>
                     <button type="button" className="tmc-links-btn tmc-links-danger" data-testid="links-off" onClick={() => { setTurnedOff(false); setAsking(link); }}>{t('sharedLinks.off')}</button>
                   </div>
-                  {copy?.id === link.id && !copy.ok && <output>{shareUrl(link.id)}</output>}
+                  {copy?.id === link.id && !copy.ok && <output>{addressOf(link)}</output>}
                 </li>
               );
             })}

@@ -49,6 +49,7 @@ export interface AccountExport {
   training_plan_items: unknown[];
   entitlements: unknown[];
   shared_animations: unknown[];
+  shared_sessions: unknown[];
   squads: unknown[];
   squad_players: unknown[];
   subscribers: unknown[];
@@ -74,6 +75,7 @@ export async function buildAccountExport(
     training_plan_items,
     entitlements,
     shared_animations,
+    shared_sessions,
     squads,
     squad_players,
     subscribers,
@@ -95,6 +97,7 @@ export async function buildAccountExport(
     reader.readAll(byUser('entitlements', 'id')),
     // Which links there are; what they show is a copy of the projects above.
     reader.readAll(byUser('shared_animations', 'id', 'id,project_id,title,view,created_at,updated_at,revoked_at')),
+    reader.readAll(byUser('shared_sessions', 'id', 'id,project_id,title,payload,created_at,updated_at,revoked_at')),
     reader.readAll({ table: 'squads', select: '*', eq: ['owner_id', id], order: 'id' }),
     reader.readAll({
       table: 'squad_players',
@@ -119,6 +122,7 @@ export async function buildAccountExport(
     training_plan_items,
     entitlements,
     shared_animations,
+    shared_sessions,
     squads,
     squad_players,
     subscribers,
