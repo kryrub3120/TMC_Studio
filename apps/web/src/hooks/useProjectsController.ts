@@ -25,7 +25,7 @@ import {
   type ExerciseDetails,
   type ProjectType,
   type SessionPlanDetails,
-  hasLocalStorageDocument, newSessionDate, planDisplayName, planNameFromTemplate } from '@tmc/core';
+  clearLocalStorage, hasLocalStorageDocument, newSessionDate, planDisplayName, planNameFromTemplate } from '@tmc/core';
 import { useBoardStore } from '../store';
 import { useAuthStore } from '../store/useAuthStore';
 import { useUIStore } from '../store/useUIStore';
@@ -483,8 +483,9 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   }, [cloudProjects]);
 
   /** Undo and Restore. A session plan may come back on another day. */
-  const restoreProjects = useCallback(async (ids: string[], sessionDay?: string) => {
+  const restoreProjects = useCallback(async (ids: string[], sessionDay?: string, reopen = false) => {
     const trashed = useBoardStore.getState().cloudTrash;
+    const removed = deletedActiveId.current;
     let restored = 0;
     for (const id of ids) {
       const project = trashed.find((item) => item.id === id);
@@ -503,20 +504,51 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       }
     }
     await fetchCloudProjects();
+    // Undo brings the board back to the pitch. A board that is not a project yet and has
+    // nothing drawn gives way too, so it cannot become one more project than the plan allows.
+    const current = useBoardStore.getState();
+    const back = reopen && removed && ids.includes(removed) ? removed : !current.cloudProjectId ? ids[0] : undefined;
+    if (restored && back && !current.isDirty) await loadFromCloud(back);
     if (restored === ids.length) showToast(t('projectToast.restored'));
     else showError(t('projectToast.restoreFailed'));
-  }, [fetchCloudProjects, showToast, showError, t]);
+  }, [fetchCloudProjects, loadFromCloud, showToast, showError, t]);
 
-  /** True when Restore would need a place on the Free plan. */
-  const restoreNeedsSpace = useCallback((id: string) => {
-    const project = useBoardStore.getState().cloudTrash.find((item) => item.id === id);
-    if (!project || authIsPro) return false;
-    const projectCount = countProjects(project.document.projectType ?? 'graphic');
-    if (can('createProject', { projectCount }) !== 'hard-block') return false;
-    onCloseDrawer();
-    onOpenLimitModal('free-project', projectCount, 3);
-    return true;
-  }, [authIsPro, can, countProjects, onCloseDrawer, onOpenLimitModal]);
+  /** True when Restore would need more places than the Free plan has left. */
+  const restoreNeedsSpace = useCallback((...ids: string[]) => {
+    if (authIsPro) return false;
+    const { cloudTrash, cloudProjects: saved, cloudProjectId: openId, isDirty: drawn, document: board } = useBoardStore.getState();
+    const returning = cloudTrash
+      .filter((item) => ids.includes(item.id))
+      .map((item) => item.document.projectType ?? 'graphic');
+    for (const type of new Set(returning)) {
+      // An untouched board that is not a project yet takes no place.
+      const projectCount = saved.filter((project) => isPrivate(project) && (project.document.projectType ?? 'graphic') === type).length
+        + Number(!openId && drawn && (board.projectType ?? 'graphic') === type);
+      const last = projectCount + returning.filter((other) => other === type).length - 1;
+      if (can('createProject', { projectCount: last }) !== 'hard-block') continue;
+      onCloseDrawer();
+      onOpenLimitModal('free-project', projectCount, 3);
+      return true;
+    }
+    return false;
+  }, [authIsPro, can, onCloseDrawer, onOpenLimitModal]);
+
+  /**
+   * The open project went to Trash: it leaves the pitch, or the next edit would save
+   * it again as a new project. The latest other project takes its place.
+   */
+  const leaveTrashed = useCallback(async (deleted: string[]) => {
+    clearAutoSaveTimer();
+    useBoardStore.setState({ isDirty: false });
+    const { cloudProjects: list, document: board } = useBoardStore.getState();
+    const others = list.filter((project) => isPrivate(project) && !deleted.includes(project.id));
+    const type = board.projectType ?? 'graphic';
+    const next = others.find((project) => (project.document.projectType ?? 'graphic') === type) ?? others[0];
+    if (next && await loadFromCloud(next.id)) return;
+    newDocument();
+    // Nothing to keep: after a reload the deleted board must not come back from this browser.
+    clearLocalStorage();
+  }, [clearAutoSaveTimer, loadFromCloud, newDocument]);
 
   const moveToTrash = useCallback(async (ids: string[]) => {
     const activeId = useBoardStore.getState().cloudProjectId;
@@ -528,14 +560,18 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     await preserveSessionPreviews(ids);
     const results = await Promise.all(ids.map((id) => trashProject(id)));
     const deleted = ids.filter((_, index) => results[index]);
-    if (activeId && deleted.includes(activeId)) deletedActiveId.current = activeId;
+    if (activeId && deleted.includes(activeId)) {
+      deletedActiveId.current = activeId;
+      if (useBoardStore.getState().cloudProjectId === activeId) await leaveTrashed(deleted);
+    }
     await fetchCloudProjects();
     return deleted;
-  }, [clearAutoSaveTimer, saveToCloud, preserveSessionPreviews, fetchCloudProjects]);
+  }, [clearAutoSaveTimer, saveToCloud, preserveSessionPreviews, leaveTrashed, fetchCloudProjects]);
 
   const undo = useCallback((ids: string[]) => ({
-    label: t('projectToast.undo'), run: () => void restoreProjects(ids),
-  }), [restoreProjects, t]);
+    label: t('projectToast.undo'),
+    run: () => { if (!restoreNeedsSpace(...ids)) void restoreProjects(ids, undefined, true); },
+  }), [restoreNeedsSpace, restoreProjects, t]);
 
   const deleteProject = useCallback(async (id: string) => {
     const deleted = await moveToTrash([id]);

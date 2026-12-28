@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Usunięty otwarty projekt od razu znika z boiska (otwiera się inny albo pusta tablica), więc nie zapisuje się po cichu jako nowa kopia i nie blokuje „Przywróć” na planie Free. „Cofnij” też pilnuje limitu.
 - Osobny zakup Defensopedii Premium jest przygotowany za jednym przełącznikiem w kodzie, który zostaje wyłączony. Na stronach nadal widać „Wkrótce”.
 - Przejście z Premium biblioteki (Rondopedia, Throwinpedia, Defensopedia) na Pass zmienia istniejącą subskrypcję. Pozostałe opłaty, które Pass już obejmuje, przestają się odnawiać.
 - Przejście z Pro na Team (i z Pro na Tactics Made Clear Pass) zmienia istniejącą subskrypcję: Stripe pokazuje dopłatę za resztę okresu i klient ją potwierdza. Wcześniej powstawała druga subskrypcja i płacił za obie.
