@@ -69,6 +69,8 @@ export function usePaymentReturn(callbacks: PaymentReturnCallbacks): void {
     if (checkoutStatus === 'success') {
       hasRun.current = true;
       callbacks.onActivateStart();
+      // A plan change names the plan to wait for: the account was paid before it.
+      const wanted = params.get('plan');
 
       (async () => {
         // The webhook can be late: ask more and more rarely, about half a minute in all.
@@ -76,13 +78,13 @@ export function usePaymentReturn(callbacks: PaymentReturnCallbacks): void {
           if (wait) await new Promise((r) => setTimeout(r, wait));
           await useAuthStore.getState().initialize();
           const tier = useAuthStore.getState().user?.subscription_tier ?? 'free';
-          if (tier !== 'free') {
+          if (wanted ? tier === wanted : tier !== 'free') {
             callbacks.onActivateSuccess(tier as 'pro' | 'team');
             window.history.replaceState(window.history.state, '', window.location.pathname);
             return;
           }
         }
-        // Still free - webhook delayed
+        // Still the old plan - webhook delayed
         callbacks.onActivateDelayed();
         window.history.replaceState(window.history.state, '', window.location.pathname);
       })();

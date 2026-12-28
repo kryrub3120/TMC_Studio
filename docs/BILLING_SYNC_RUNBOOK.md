@@ -52,6 +52,15 @@ not immediately overwrite a paid plan if the customer still has another active
 or trialing subscription. The handler checks Stripe first and synchronizes the
 active subscription when one exists.
 
+## Plan change (Pro to Team or the Pass)
+
+`create-checkout` does not sell a second subscription to a TMC Studio Pro subscriber. It opens
+Stripe's confirmation page for the existing one (`netlify/functions/_planChange.ts`), and the
+change arrives as `customer.subscription.updated`. That page uses its own portal configuration
+(metadata `purpose: plan-change`), created on first use; the default portal is not changed.
+There is no new Checkout, so no purchase confirmation e-mail: Stripe issues the invoice.
+A `past_due` Pro has to be paid first. A Pass holder buying Team still gets a new subscription.
+
 ## Diagnosis
 
 Use read-only checks first:
