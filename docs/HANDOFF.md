@@ -85,8 +85,9 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
 - **Nienaprawione:**
   - D2: przy 11 zawodnikach na koncie Free „+ Zawodnik” jest wyłączony bez widocznego komunikatu, a podpowiedź mówi
     o limicie 35 dla Pro i Team. Osobny wątek odtwarza i przygotuje propozycję.
-  - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
-- **W budowie:** „Wstecz” na iPhonie, wysyłka newslettera.
+- **„Wstecz” po logowaniu Google** (błąd odtworzony z udawanym Google, poprawka: `apps/web/src/lib/oauthHistory.ts`):
+  czeka na test na prawdziwym iPhonie.
+- **W budowie:** wysyłka newslettera.
 - **Zostało po #454:** próbny zakup ze zwrotem razem z Krystianem (Z1–Z3 niżej) i sprawdzenie w Stripe, czy nowa
   cena Team miesięcznie jest pod tym samym produktem co roczna. Pass + Team to celowo dwie subskrypcje (decyzja
   Krystiana: zostają obie, z ostrzeżeniem przed zakupem).
