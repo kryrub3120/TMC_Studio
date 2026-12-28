@@ -175,18 +175,19 @@ jobs:
       - name: Run database tests
         run: supabase test db
 
-  # The app suite takes most of the CI time, so it is split across four machines
-  # (one worker each, as before). Playwright shares the spec files out by itself,
-  # so a new spec needs no change here. The builds do not wait for lint.
+  # The app suite takes most of the CI time, so it is split across five machines
+  # with two workers each (the runner has four cores). Playwright shares the spec
+  # files out by itself, so a new spec needs no change here. The builds do not
+  # wait for lint.
   e2e-app:
-    name: E2E app (${{ matrix.shard }}/4)
+    name: E2E app (${{ matrix.shard }}/5)
     runs-on: ubuntu-latest
     needs: changes
     if: needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
 
     steps:
       - name: Checkout code
@@ -214,11 +215,15 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
 
+      # GitHub's Ubuntu image already has the system libraries Chromium needs;
+      # `--with-deps` ran apt-get and once stalled a shard for over 2 minutes.
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
 
-      - name: Build packages
-        run: pnpm build
+      # Only @tmc/web and its workspace dependencies; the other apps are built
+      # for their own checks.
+      - name: Build @tmc/web packages
+        run: pnpm turbo run build --filter=@tmc/web...
 
       # The packages are already built by the step above; the preview server
       # only starts, without a second build from Playwright's webServer.
@@ -268,8 +273,10 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
 
+      # The full build is needed here: content-mobile reads the built dist of
+      # rondo, auty and store straight from disk.
       - name: Build packages
         run: pnpm build
 
@@ -285,6 +292,50 @@ jobs:
       - name: Test content checkout
         run: pnpm e2e:site-checkout
 
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-sites
+          path: e2e/playwright-report/
+          retention-days: 7
+
+  # The two slowest site suites (accessibility, localized journeys) build what
+  # they need on their own, so they run on a separate machine in parallel with
+  # e2e-sites instead of adding to its wall time.
+  e2e-sites-a11y:
+    name: E2E sites a11y
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: '9.15.0'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright browsers
+        run: npx playwright install chromium
+
       - name: Check content accessibility
         run: pnpm e2e:site-a11y
 
@@ -295,7 +346,7 @@ jobs:
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: playwright-report-sites
+          name: playwright-report-sites-a11y
           path: e2e/playwright-report/
           retention-days: 7
 
@@ -305,7 +356,7 @@ jobs:
   e2e:
     name: E2E Tests
     runs-on: ubuntu-latest
-    needs: [changes, e2e-app, e2e-sites]
+    needs: [changes, e2e-app, e2e-sites, e2e-sites-a11y]
     if: ${{ always() }}
 
     steps:
@@ -315,11 +366,12 @@ jobs:
           CODE: ${{ needs.changes.outputs.code }}
           APP: ${{ needs.e2e-app.result }}
           SITES: ${{ needs.e2e-sites.result }}
+          SITES_A11Y: ${{ needs.e2e-sites-a11y.result }}
         run: |
-          echo "changes: $CHANGES, code: $CODE, app: $APP, sites: $SITES"
+          echo "changes: $CHANGES, code: $CODE, app: $APP, sites: $SITES, sites a11y: $SITES_A11Y"
           test "$CHANGES" = success
           if [ "$CODE" != "true" ]; then
             echo "Docs-only change: E2E skipped"
             exit 0
           fi
-          test "$APP" = success && test "$SITES" = success
+          test "$APP" = success && test "$SITES" = success && test "$SITES_A11Y" = success
