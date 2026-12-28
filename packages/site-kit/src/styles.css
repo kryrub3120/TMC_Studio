@@ -46,6 +46,12 @@ html {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Phones: items as wide as their labels, so a long word ("Colecciones") is never split. */
+@media (max-width: 639px) {
+  .kit-bottom-bar li { flex: 1 1 auto; min-width: auto; }
+  .kit-bottom-bar a { padding-inline: .125rem; font-size: .6875rem; overflow-wrap: normal; }
+}
+
 .kit-with-bottom-bar {
   padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
 }

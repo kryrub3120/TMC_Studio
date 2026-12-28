@@ -41,6 +41,12 @@
   background: linear-gradient(transparent 62%, rgb(11 18 32 / 80%));
 }
 
+/* Phones: the two narrow zones must fit "Ultraniska" and "Niska" on one line. */
+@media (max-width: 639px) {
+  #throwin-zones .throwin-zone { padding-inline: 0; }
+  .throwin-zone > span { padding-inline: .125rem; font-size: clamp(.5625rem, 2.8vw, .75rem); }
+}
+
 /* Maintain contrast even where labels overlap white pitch markings. */
 .throwin-zone > span {
   padding-top: .5rem;

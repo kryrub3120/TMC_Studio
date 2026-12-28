@@ -203,7 +203,7 @@ export function PricingPage() {
                 {fiveProPrice}
                 <span className="text-base font-normal text-muted">{cycle === 'yearly' ? t('pricingPage.plans.perYear') : t('pricingPage.plans.perMonth')}</span>
               </p>
-              <p className="mt-1 text-xs text-muted">5 × {t(`pricingPage.plans.${cycle === 'yearly' ? 'perYear' : 'perMonth'}`)}</p>
+              <p className="mt-1 text-xs text-muted">5 × {displayPrices.pro[cycle]}{t(`pricingPage.plans.${cycle === 'yearly' ? 'perYear' : 'perMonth'}`)}</p>
             </div>
             <div className="flex items-center justify-center">
               <svg className="h-8 w-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">

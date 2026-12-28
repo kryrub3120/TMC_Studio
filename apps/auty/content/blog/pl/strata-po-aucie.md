@@ -20,7 +20,7 @@ Po aucie zawodnicy często stoją blisko siebie i czekają na piłkę. Rywal ła
 
 ## Trzy zasady ustawienia
 
-Pierwszy zawodnik staje do tyłu, jako bezpieczne podanie. Drugi wzdłuż linii, gotowy zagrać do przodu. Trzeci w środku, przedem do gry. Wrzucający wybiera tę opcję, którą rywal zostawił wolną.
+Pierwszy zawodnik staje do tyłu, jako bezpieczne podanie. Drugi wzdłuż linii, gotowy zagrać do przodu. Trzeci w środku, przodem do gry. Wrzucający wybiera tę opcję, którą rywal zostawił wolną.
 
 ::drill{code="A-001"}
 

@@ -324,8 +324,8 @@
   .portrait-home .portrait-badge { left: -.3rem; }
   .home-career { gap: .6rem; }
   .about-hero { padding-block: 1.85rem 2rem; }
-  .comparison-card th, .comparison-card td { padding: .6rem .33rem; font-size: .72rem; }
-  .comparison-card th:first-child { width: 42%; }
+  .comparison-card th, .comparison-card td { padding: .6rem .2rem; font-size: clamp(.625rem, 3vw, .72rem); }
+  .comparison-card th:first-child { width: 37%; }
   .pass-club a { margin-left: 0; }
 }
 
