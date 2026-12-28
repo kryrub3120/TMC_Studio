@@ -7,7 +7,7 @@ import React from 'react';
 import { useTranslation } from './i18n.js';
 
 export interface ZoomWidgetProps {
-  /** Current zoom level (0.25 - 2) */
+  /** Current zoom level (1 = whole pitch, up to 2) */
   zoom: number;
   /** Viewport lock state (PR-UX-3 ETAP 4) */
   locked?: boolean;
@@ -21,7 +21,7 @@ export interface ZoomWidgetProps {
   onToggleLock?: () => void;
 }
 
-const ZOOM_MIN = 0.25;
+const ZOOM_MIN = 1;
 const ZOOM_MAX = 2;
 
 /** Touch targets on coarse pointers (phones/tablets): at least 44px, desktop unchanged */
@@ -75,17 +75,8 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
   const isAtMax = zoom >= ZOOM_MAX;
   const isAtFit = Math.abs(zoom - 1) < 0.01;
 
-  // Zoom level indicator progress (0-100% of min-max range)
-  const zoomRange = ZOOM_MAX - ZOOM_MIN;
-  const zoomProgress = ((zoom - ZOOM_MIN) / zoomRange) * 100;
-  const clampedProgress = Math.max(0, Math.min(100, zoomProgress));
-
-  // Color coding based on zoom level
-  const indicatorColor = isAtFit
-    ? 'bg-accent'
-    : zoom < 1
-    ? 'bg-blue-500'
-    : 'bg-accent';
+  // The bar is the zoom out of the largest one, so the fitted pitch is half of it.
+  const progress = Math.max(0, Math.min(100, (zoom / ZOOM_MAX) * 100));
 
   return (
     <div data-testid="zoom-widget" className={`flex shrink-0 items-center gap-1 px-1 ${inline ? '' : 'absolute bottom-4 right-4 z-20 py-1 bg-surface/95 backdrop-blur-md border border-border rounded-lg shadow-md'}`}>
@@ -115,8 +106,8 @@ export const ZoomWidget: React.FC<ZoomWidgetProps> = ({
         {/* Visual indicator bar */}
         <div className="w-full h-1 rounded-full bg-surface2 overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all duration-slow ${indicatorColor}`}
-            style={{ width: `${clampedProgress}%` }}
+            className="h-full rounded-full bg-accent transition-all duration-slow"
+            style={{ width: `${progress}%` }}
           />
         </div>
       </div>

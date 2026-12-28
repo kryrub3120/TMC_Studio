@@ -718,11 +718,7 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
           const currentOrientation = getPitchSettings()?.orientation ?? 'landscape';
           const newOrientation = currentOrientation === 'landscape' ? 'portrait' : 'landscape';
           updatePitchSettings({ orientation: newOrientation });
-          if (newOrientation === 'portrait') {
-            useUIStore.getState().setZoom(0.75);
-          } else {
-            useUIStore.getState().setZoom(1.0);
-          }
+          useUIStore.getState().setZoom(1);
           showTranslatedToast(newOrientation === 'portrait' ? 'portraitMode' : 'landscapeMode');
         }
         break;
