@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  createDocument, planFileName, takeDateFromName, DEFAULT_SESSION_PLAN_DETAILS,
+  createDocument, planFileName, takeDateFromName, DEFAULT_EXERCISE_DETAILS, DEFAULT_SESSION_PLAN_DETAILS,
   type BoardDocument, type SessionExerciseItem,
 } from '@tmc/core';
 import { CloseButton, ProjectPreview, useTranslation, useLayer, isDialogOpen } from '@tmc/ui';
@@ -28,6 +28,8 @@ import { PlanGroups, PlanLoad, PlanStaffTable } from './PlanSections';
 import { Thumb } from './PlanThumb';
 import { itemKey } from './planKeys';
 import { SessionPdfDialog, type SessionPrintRequest } from './SessionPdfDialog';
+import { SessionLinkView } from './SessionLinkView';
+import { libraryCode, type SessionSource } from '../../lib/sharedSessions';
 import { Stepper, soft, chip, input } from './planUi';
 import type { CoachingData } from './RailCoaching';
 
@@ -36,6 +38,9 @@ type Props = CoachingData & {
   onLimit: () => void;
   /** A new board to be drawn and put into the open session. */
   onDrawNew?: () => void;
+  onSignIn: () => void;
+  /** The list of all public links, in the account. */
+  onAllLinks: () => void;
   /** Show "name and date" right away, e.g. after "add to the plan". */
   askName?: boolean;
   layout: 'wide' | 'portrait' | 'phone';
@@ -49,7 +54,7 @@ type Props = CoachingData & {
   panelHost: HTMLElement | null;
 };
 
-type View = 'list' | 'date' | 'add' | 'more';
+type View = 'list' | 'date' | 'add' | 'more' | 'link';
 
 const FOLD_KEY = 'tmc-session-fold';
 const HINT_KEY = 'tmc-session-library-hint';
@@ -88,7 +93,7 @@ const Icon = ({ d }: { d: string }) => (
 const BIN = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5';
 
 export function SessionPanel({ project, projects, update, rename, createPlan, saveStatus, onClose, onLimit, onDrawNew,
-  askName, panelHost, sheetHost, folders, layout, hidden, leftOpen, openBoard }: Props) {
+  askName, panelHost, sheetHost, folders, layout, hidden, leftOpen, openBoard, onSignIn, onAllLinks }: Props) {
   const { t, language } = useTranslation();
   const session = useUIStore(s => s.session) ?? { id: null, item: null };
   const setSession = useUIStore(s => s.setSession);
@@ -387,6 +392,8 @@ export function SessionPanel({ project, projects, update, rename, createPlan, sa
   const library = [{ ...project, document: currentBoard(), thumbnailUrl: undefined },
     ...projects.filter(item => item.id !== project.id && (item.projectType === 'exercise' || item.exerciseDetails))]
     .filter(item => item.projectType !== 'session');
+  const signedIn = useAuthStore(s => s.isAuthenticated);
+  const stepDuration = useUIStore(s => s.stepDuration);
   const coachStaff = useUIStore(s => s.coachingProfile.staff);
   const coachSquad = useUIStore(s => s.coachingProfile.squad);
   const boardSquad = useBoardStore(s => s.document.squad);
@@ -404,9 +411,24 @@ export function SessionPanel({ project, projects, update, rename, createPlan, sa
   const boardOf = (item: SessionExerciseItem) => item.projectId === pitchId ? currentBoard() : sourceOf(item)?.document ?? item.previewDocument;
   const canPlay = (item: SessionExerciseItem) => (boardOf(item)?.steps.length ?? 0) > 1;
 
+  const linkId = shared.shared ? shared.id : project.id;
+  const linkSource = (): SessionSource => ({
+    date, time: plan.startTime, venue: plan.venue, stepDuration,
+    items: items.map(item => {
+      const board = boardOf(item);
+      return {
+        name: item.name, minutes: item.durationMinutes, note: item.notes, projectId: item.projectId, board,
+        code: libraryCode(item.projectId ?? '', board, sourceOf(item)?.document, item.previewDocument),
+      };
+    }),
+  });
+
   const saveCopy = async (item: SessionExerciseItem) => {
     if (!item.previewDocument) return;
     const document = { ...structuredClone(item.previewDocument), name: item.name, projectType: 'exercise' as const };
+    // The copy of a drill of our library stays one: its drawing never goes into a public link.
+    const code = libraryCode(item.projectId ?? '', document);
+    if (code) document.exerciseDetails = { ...DEFAULT_EXERCISE_DETAILS, ...document.exerciseDetails, sourceDrillCode: code };
     const created = await createProject({ name: item.name, description: null, document }).catch(() => null);
     if (!created) return useUIStore.getState().showSaveFailureToast();
     useBoardStore.setState(state => ({ cloudProjects: [created, ...state.cloudProjects] }));
@@ -543,6 +565,9 @@ export function SessionPanel({ project, projects, update, rename, createPlan, sa
       {!phone && <button type="button" data-testid="plan-full" data-tip={t('boardRail.wholePlan')} data-tip-keys="plan-full" className={footButton} onClick={() => setFull(!full)}>
         <Icon d="M4 4h5v5H4zM4 15h5v5H4zM13 6h7M13 17h7" />{t('boardRail.wholePlan')}
       </button>}
+      <button type="button" data-testid="plan-link" className={footButton} onClick={() => setView('link')}>
+        <Icon d="M9 15l6-6M8 11l-2 2a4 4 0 0 0 5 5l2-2M16 13l2-2a4 4 0 0 0-5-5l-2 2" />Link
+      </button>
       <button type="button" data-testid="rail-pdf" aria-label={t('coaching.session.downloadPdf')} className={footButton} onClick={exportPdf}>
         <Icon d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6" />PDF
       </button>
@@ -575,7 +600,7 @@ export function SessionPanel({ project, projects, update, rename, createPlan, sa
     </div>
   );
 
-  const subTitle = view === 'date' ? t('boardRail.nameAndDate') : view === 'add' ? t('boardRail.addExercise') : t('boardRail.moreTraining');
+  const subTitle = view === 'link' ? t('sessionLink.title') : view === 'date' ? t('boardRail.nameAndDate') : view === 'add' ? t('boardRail.addExercise') : t('boardRail.moreTraining');
   const sub = view !== 'list' && (
     <div data-testid={view === 'date' ? 'coaching-popover' : 'coaching-panel'} role="group" aria-label={subTitle} className="flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-16 shrink-0 items-center gap-2 pl-4 pr-2.5">
@@ -616,6 +641,8 @@ export function SessionPanel({ project, projects, update, rename, createPlan, sa
         onThisBoard={phone && project.projectType !== 'session' ? () => add(project) : undefined}
         onDrawNew={phone ? drawNew : undefined}
         counts={items.reduce((map, item) => map.set(item.projectId ?? '', (map.get(item.projectId ?? '') ?? 0) + 1), new Map<string, number>())} />}
+      {view === 'link' && <SessionLinkView projectId={linkId && linkId !== 'local-current-project' ? linkId : null} title={planName}
+        source={linkSource()} signedIn={signedIn} readOnly={readOnly} onSignIn={onSignIn} onAllLinks={onAllLinks} />}
       {view === 'more' && (phone
         // A phone has no whole-session sheet: groups, staff and loads are here.
         ? <div className="min-h-0 flex-1 overflow-y-auto">

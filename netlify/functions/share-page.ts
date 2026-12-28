@@ -1,5 +1,5 @@
 /**
- * /a/:id — the app's page with the meta tags X and messengers read for the large
+ * /a/:id (an animation) and /s/:id (a training session) — the app's page with the meta tags X and messengers read for the large
  * preview, and /a/:id/preview.jpg with the picture itself. A link that was
  * switched off answers 410 and gives no picture.
  */
@@ -7,9 +7,11 @@
 import type { Handler } from '@netlify/functions';
 import { createClient } from '@supabase/supabase-js';
 
+export type ShareKind = 'a' | 's';
+
 export interface SharePageDeps {
-  title(id: string): Promise<string | null>;
-  preview(id: string): Promise<string | null>;
+  title(id: string, kind: ShareKind): Promise<string | null>;
+  preview(id: string, kind: ShareKind): Promise<string | null>;
   /** The HTML of the app and the headers it is served with. */
   shell(origin: string): Promise<{ html: string; headers: Record<string, string> }>;
 }
@@ -45,20 +47,21 @@ export function createSharePage(deps: SharePageDeps, fallbackOrigin: string): Ha
   return async (event) => {
     const match = /\/([0-9a-f]{32})(\/preview\.jpg)?\/?$/.exec(event.path);
     const id = match?.[1];
+    const kind: ShareKind = /\/s\/[0-9a-f]{32}/.test(event.path) ? 's' : 'a';
     // Nothing is cached, so a link switched off is gone at once.
     const noStore = { 'Cache-Control': 'no-store' };
     try {
       if (match?.[2]) {
-        const picture = id ? await deps.preview(id) : null;
+        const picture = id ? await deps.preview(id, kind) : null;
         if (!picture) return { statusCode: 410, headers: noStore, body: '' };
         return { statusCode: 200, headers: { ...noStore, 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff' }, body: picture, isBase64Encoded: true };
       }
       const origin = originOf(event.headers.host, fallbackOrigin);
-      const [shell, title] = await Promise.all([deps.shell(origin), id ? deps.title(id) : null]);
+      const [shell, title] = await Promise.all([deps.shell(origin), id ? deps.title(id, kind) : null]);
       const headers = { ...shell.headers, ...noStore, 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' };
       // The app says itself that a link is off.
       if (title === null) return { statusCode: 410, headers, body: shell.html };
-      const url = `${origin}/a/${id}`;
+      const url = `${origin}/${kind}/${id}`;
       return { statusCode: 200, headers, body: withMeta(shell.html, { title, url, image: `${url}/preview.jpg` }) };
     } catch (error) {
       console.error('share-page failed', error);
@@ -80,8 +83,8 @@ async function rpc<T>(name: string, id: string): Promise<T | null> {
 }
 
 export const handler = createSharePage({
-  title: async (id) => (await rpc<{ title: string }>('get_shared_animation', id))?.title ?? null,
-  preview: (id) => rpc<string>('get_shared_preview', id),
+  title: async (id, kind) => (await rpc<{ title: string }>(kind === 's' ? 'get_shared_session' : 'get_shared_animation', id))?.title ?? null,
+  preview: (id, kind) => rpc<string>(kind === 's' ? 'get_shared_session_preview' : 'get_shared_preview', id),
   shell: async (origin) => {
     const response = await fetch(`${origin}/spa.html`);
     if (!response.ok) throw new Error(`spa.html: ${response.status}`);

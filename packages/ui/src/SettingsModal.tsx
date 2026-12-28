@@ -23,7 +23,7 @@ import { SHARED_COLORS } from './colors.js';
 import { readClubLogo, type LogoProblem } from './readClubLogo.js';
 import { formatOptionShortcut, formatOptionShortcutRange, isApplePlatform } from './keyboardPlatform.js';
 
-export type SettingsTab = 'home' | 'trening' | 'profile' | 'security' | 'billing' | 'preferences' | 'squad' | 'teams' | 'pitch' | 'club' | 'language' | 'shortcuts' | 'faq' | 'about' | 'data';
+export type SettingsTab = 'home' | 'trening' | 'profile' | 'security' | 'billing' | 'preferences' | 'squad' | 'teams' | 'pitch' | 'club' | 'language' | 'shortcuts' | 'faq' | 'about' | 'data' | 'links';
 
 interface User {
   id: string;
@@ -39,7 +39,7 @@ export type { SquadPlayer } from '@tmc/core';
 /** Screens of the side panel. `SettingsTab` values from the rest of the app map onto them. */
 type View = 'home' | 'konto' | 'links' | 'klub' | 'edytor' | 'trening' | 'pomoc' | 'squad' | 'pitch';
 
-const TAB_VIEW: Record<SettingsTab, View> = {
+const TAB_VIEW: Record<SettingsTab, View> = { links: 'links',
   home: 'home', language: 'home',
   profile: 'konto', security: 'konto', billing: 'konto', data: 'konto',
   club: 'klub',

@@ -38,3 +38,17 @@ describe('share page', () => {
     expect(originOf('tmcstudio.app.evil.example', 'f')).toBe('f');
   });
 });
+
+describe('share page of a session', () => {
+  it('asks for the session and links to /s/', async () => {
+    const asked: string[] = [];
+    const handler = createSharePage({
+      title: async (_id, kind) => { asked.push(kind); return 'Trening'; },
+      preview: async (_id, kind) => { asked.push(kind); return 'QUJD'; },
+      shell: async () => ({ html, headers: {} }),
+    }, 'https://tmcstudio.app');
+    expect((await get(handler, `/s/${id}`)).body).toContain(`content="https://tmcstudio.app/s/${id}/preview.jpg"`);
+    await get(handler, `/s/${id}/preview.jpg`);
+    expect(asked).toEqual(['s', 's']);
+  });
+});

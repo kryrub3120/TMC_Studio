@@ -846,6 +846,7 @@ export function BoardPage(props: BoardPageProps) {
           panelHost={coachLayout === 'wide' ? coachPanelHost : coachLayout === 'portrait' ? portraitHost : document.body}
           hidden={inPlace || props.settingsOpen || showOpen} leftOpen={panel !== null}
           askName={askPlanName} onClose={closeSession}
+          onSignIn={onOpenAuthModal} onAllLinks={() => onOpenSettingsModal('links')}
           onDrawNew={props.onCreateProject && state.authIsAuthenticated ? () => {
             closeSession();
             useUIStore.setState({ planReturn: true });
