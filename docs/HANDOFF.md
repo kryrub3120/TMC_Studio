@@ -55,29 +55,32 @@ z krótkim podsumowaniem** (jego prośba, 28.12). Źródło i kroki:
 [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md). Link z innego konta nie zadziała:
 opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego jednego.
 
-## 4. Stan po 28.12.2026, 01:00
+## 4. Stan po 28.12.2026, 02:15
 
 - **Na stronie od 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po
   wylogowaniu), #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu, język w górnym
   pasku), #440 (język po wejściu ze strony głównej na tablicę), #436 (iPhone: pola nie przybliżają strony, konto
   Pro nie dostaje oferty Pro po logowaniu, jeden klik Google; serwer odmawia drugiej subskrypcji tego samego
-  planu). Bazy migracje po `20261231110000`.
+  planu), #441 (przeglądanie sesji: plan obok boiska, „Usuń z sesji” z „Cofnij”; części 1 i 2 z
+  `docs/projekt/opisy/sesja.md`; czeka na test). Bazy migracje po `20261231110000`.
 - **Nienaprawione:**
   - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
   - Przejście z Pro na Team przez nowy zakup zostawia starą subskrypcję Pro: klient płaciłby dwa razy.
-    **Naprawić przed startem sprzedaży; pierwsze zadanie po sesji.**
-- **W toku:**
-  - Przeglądanie sesji treningowej: PR #441, gotowy, czeka na „scal” (nowy wygląd). Części 1 i 2 z
-    `docs/projekt/opisy/sesja.md`, bez zmian w bazie; na prawdziwym Macu, iPadzie i telefonie nie sprawdzono.
-    Po scaleniu testy z opisu #441. Link do całej sesji (część 3) później, po osobnym „tak” na zmianę bazy
-    i opinii prawnika.
+    **Naprawić przed startem sprzedaży; pierwsze zadanie.**
+- **Później:** link do całej sesji (część 3), po osobnym „tak” na zmianę bazy i opinii prawnika.
 - **Potem:** JEDNA lista testów po kolei, najpierw Mac, potem iPhone (obiecana Krystianowi, niżej).
 - **Nowych tematów nie zaczynać**, dopóki powyższe nie wejdzie; wyjątek: poważne błędy.
 - **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
 
 ### Lista testów po wejściu iPhone'a i sesji (dać Krystianowi jako jedną)
 
-Testy z sesji treningowej dopisz z jej PR. Przy liście napisz też, czego jeszcze nie klikać.
+Przy liście napisz też, czego jeszcze nie klikać.
+
+Sesja (#441, Mac, iPad i telefon; na prawdziwym sprzęcie nie sprawdzono):
+- S1. Plan sesji stoi obok boiska (iPad pionowo: pod nim), jedno kliknięcie pokazuje ćwiczenie.
+- S2. „Usuń z sesji”, potem „Cofnij”: ćwiczenie wraca.
+- S3. `Delete` po kliknięciu w boisko nie usuwa ćwiczenia z sesji.
+- S4. Ćwiczenie z biblioteki TMC: widać adres strony i „Kopiuj link”.
 
 Mac:
 1. Szczypanie jedną ręką na gładziku wystarcza, nie jest za czułe i nie klatkuje (#439).

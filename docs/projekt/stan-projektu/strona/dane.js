@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 02:00',
+  data: '28 grudnia 2026, 02:15',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'O 01:00 weszły: poprawki na iPhonie i blokada drugiego zakupu Pro.',
+  zmiana: 'O 02:10 weszło przeglądanie sesji: plan obok boiska i usuwanie ćwiczeń.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -35,7 +35,7 @@ const STAN = {
       ['test', 'Tworzenie sesji, data, kalendarz'],
       ['test', 'Karta ćwiczenia i jej PDF'],
       ['test', 'Wydruk sesji w 4 układach'],
-      ['trwa', 'Przeglądanie sesji i usuwanie ćwiczeń', 'gotowe, czeka na scalenie'],
+      ['test', 'Przeglądanie sesji i usuwanie ćwiczeń', 'weszło 02:10'],
       ['brak', 'Link do sesji', 'po panelu sesji'],
     ]},
     { n: 'Telefon i tablet', p: [
@@ -94,12 +94,11 @@ const STAN = {
     'Nowe konto przez Google: przychodzi mail „Witamy”',
     'Wylogowanie i drugie konto w jednym Chrome (D1)',
     'Skład: nazwa drużyny zostaje po odświeżeniu (M2)',
-    'Sesja: zmiana zostaje po odświeżeniu (M3)',
+    'Sesja: usuń i „Cofnij”, odśwież (M3)',
   ],
   nieKlikaj: [
     'iPhone: „Wstecz” w Chrome',
     'Kupowanie Pro',
-    'Przeglądanie i usuwanie w sesji',
   ],
   krystian: [
     'Narysować ćwiczenia: 30 rond i 20 autów',
