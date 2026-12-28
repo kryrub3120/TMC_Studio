@@ -464,6 +464,40 @@ export async function deleteAccount() {
   await supabase.auth.signOut({ scope: 'local' });
 }
 
+/**
+ * Download all data of the signed-in user as `tmc-account-data.json`.
+ * Runs server-side through `/api/export-account-data` (netlify/functions/export-account-data.ts),
+ * so the relative address works locally and on Netlify previews too.
+ * The access token stays in the Authorization header and is never logged.
+ */
+export async function downloadAccountData() {
+  if (!supabase) throw new Error('Supabase not configured');
+
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.access_token) throw new Error('Not authenticated');
+
+  const response = await fetch('/api/export-account-data', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({}),
+  });
+  if (!response.ok) {
+    throw Object.assign(new Error('Account data download failed'), { status: response.status });
+  }
+
+  const objectUrl = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = 'tmc-account-data.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+}
+
 /** Sign in with OAuth (Google) */
 export async function signInWithGoogle(options?: {
   redirectTo?: string;

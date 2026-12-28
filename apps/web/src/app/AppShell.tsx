@@ -1257,6 +1257,7 @@ export function AppShell() {
         onUploadAvatar={settingsController.uploadAvatar}
         onChangePassword={settingsController.changePassword}
         onDeleteAccount={settingsController.deleteAccount}
+        onDownloadData={settingsController.downloadAccountData}
         onManageBilling={billingController.manageBilling}
         onUpgradeFromSettings={() => {
           setSettingsModalOpen(false);

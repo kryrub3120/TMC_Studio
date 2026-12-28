@@ -11,9 +11,9 @@
  */
 
 import { logger } from '../lib/logger';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from '@tmc/ui';
-import { updateProfile, changePassword, deleteAccount, uploadAvatar } from '../lib/supabase';
+import { updateProfile, changePassword, deleteAccount, uploadAvatar, downloadAccountData as requestAccountDataDownload } from '../lib/supabase';
 import { useAuthStore } from '../store/useAuthStore';
 
 interface UseSettingsControllerOptions {
@@ -26,6 +26,18 @@ interface SettingsController {
   uploadAvatar: (file: File) => Promise<string | null>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   deleteAccount: () => Promise<void>;
+  downloadAccountData: () => Promise<void>;
+}
+
+/** Runs the task once while it is pending, so a double click sends one request. */
+export function createSingleFlight<T>(task: () => Promise<T>): () => Promise<T> {
+  let pending: Promise<T> | null = null;
+  return () => {
+    if (!pending) {
+      pending = task().finally(() => { pending = null; });
+    }
+    return pending;
+  };
 }
 
 /**
@@ -107,10 +119,16 @@ export function useSettingsController(options: UseSettingsControllerOptions): Se
     }
   }, [showToast, onCloseModal, t]);
 
+  const handleDownloadAccountData = useMemo(
+    () => createSingleFlight(() => requestAccountDataDownload()),
+    [],
+  );
+
   return {
     updateProfile: handleUpdateProfile,
     uploadAvatar: handleUploadAvatar,
     changePassword: handleChangePassword,
     deleteAccount: handleDeleteAccount,
+    downloadAccountData: handleDownloadAccountData,
   };
 }
