@@ -2,7 +2,9 @@
 
 Dla każdego, kto przejmuje pracę: Claude (konto A lub B), Codex, inny agent.
 To **jedyne miejsce z bieżącym stanem**. Czytaj w całości.
-Konto A = projekt „PROJEKT INTEGRACJA”; konto B = drugie konto Claude Krystiana.
+Konto A = projekt „PROJEKT INTEGRACJA”; konto B = drugie konto Claude Krystiana. Jedno konto nie widzi pamięci,
+plików ani linków drugiego: wszystko, co ma przejść dalej, musi być w tym repo.
+Historia 25–28.12 i powody decyzji: [`docs/projekt/HISTORIA.md`](projekt/HISTORIA.md).
 
 ## 1. Start (przed jakąkolwiek zmianą)
 
@@ -43,31 +45,59 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 
 ## 3. Kto koordynuje
 
-Od 27.12.2026, 21:27, całość koordynuje projekt Claude „INTEGRATOR TMC 2”.
+Od 27.12.2026, 21:27, całość koordynował projekt Claude „INTEGRATOR TMC 2”. 28.12 ok. 00:50 Krystian zapowiedział
+przejście na drugie konto: kto je przejmuje („przejmij koordynację”), wpisuje się tutaj.
 
-## 4. Stan po 27.12.2026 (noc)
+### Zaraz po przejęciu: „Stan projektu”
 
-**Co jest na stronie, a co nie:** [Stan projektu](https://claude.ai/artifact/BBGV8rpXu2UHJh9XsRdHzT)
-(źródło i aktualizacja: [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md)).
+**Po każdym scaleniu i po każdym wyniku testu zaktualizuj stronę „Stan projektu” i ZAWSZE pokaż Krystianowi link
+z krótkim podsumowaniem** (jego prośba, 28.12). Źródło i kroki:
+[`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md). Link z innego konta nie zadziała:
+opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego jednego.
 
-- **Zrobione 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po wylogowaniu),
-  #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu: mocniejsze szczypanie i jedno
-  rysowanie na klatkę; język w górnym pasku po zalogowaniu i po odświeżeniu). Wcześniej #414, #417–#432. Bazy migracje po `20261231110000`.
-- **#436 (iPhone i płatność):** pola nie przybliżają strony, konto Pro nie dostaje oferty Pro po logowaniu,
-  jeden klik Google, serwer odmawia drugiej subskrypcji (409). Czeka na test I1–I6 na prawdziwym iPhonie.
-  Otwarte: „Wstecz” po logowaniu Google; Pro → Team przez nowy zakup zostawia starą subskrypcję Pro.
-- **W toku:** iPhone („Wstecz”).
-- **Sesja treningowa (#441, czeka na „scal”):** części 1 i 2 z [`opisy/sesja.md`](projekt/opisy/sesja.md): plan
-  w prawym panelu, przełączanie ćwiczeń, „Usuń z sesji” z „Cofnij”, telefon i iPad, link do strony ćwiczenia.
-  Bez zmian w bazie. Na prawdziwym Macu, iPadzie i telefonie nie sprawdzono. Następny krok: część 3 (link do
-  całej sesji) po osobnym „tak” na migrację i opinii prawnika.
-- **Po scaleniu #437 do sprawdzenia:** nowe konto przez Google dostaje mail „Witamy” z regulaminem (prawdziwej
-  wysyłki nie sprawdzono).
-- **Po scaleniu #439 do sprawdzenia na Macu:** szczypanie jedną ręką wystarcza i nie jest za czułe; przybliżanie
-  nie klatkuje; język jest w górnym pasku po zalogowaniu i zostaje po odświeżeniu. Prawdziwego gładzika nie
-  sprawdzono. Zmiany języka w ustawieniach nie udało się odtworzyć jako błędu.
+## 4. Stan po 28.12.2026, 01:00
+
+- **Na stronie od 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po
+  wylogowaniu), #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu, język w górnym
+  pasku), #440 (język po wejściu ze strony głównej na tablicę), #436 (iPhone: pola nie przybliżają strony, konto
+  Pro nie dostaje oferty Pro po logowaniu, jeden klik Google; serwer odmawia drugiej subskrypcji tego samego
+  planu). Bazy migracje po `20261231110000`.
+- **Nienaprawione:**
+  - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
+  - Przejście z Pro na Team przez nowy zakup zostawia starą subskrypcję Pro: klient płaciłby dwa razy.
+    **Naprawić przed startem sprzedaży; pierwsze zadanie po sesji.**
+- **W toku:**
+  - Przeglądanie sesji treningowej: PR #441, gotowy, czeka na „scal” (nowy wygląd). Części 1 i 2 z
+    `docs/projekt/opisy/sesja.md`, bez zmian w bazie; na prawdziwym Macu, iPadzie i telefonie nie sprawdzono.
+    Po scaleniu testy z opisu #441. Link do całej sesji (część 3) później, po osobnym „tak” na zmianę bazy
+    i opinii prawnika.
+- **Potem:** JEDNA lista testów po kolei, najpierw Mac, potem iPhone (obiecana Krystianowi, niżej).
 - **Nowych tematów nie zaczynać**, dopóki powyższe nie wejdzie; wyjątek: poważne błędy.
 - **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
+
+### Lista testów po wejściu iPhone'a i sesji (dać Krystianowi jako jedną)
+
+Testy z sesji treningowej dopisz z jej PR. Przy liście napisz też, czego jeszcze nie klikać.
+
+Mac:
+1. Szczypanie jedną ręką na gładziku wystarcza, nie jest za czułe i nie klatkuje (#439).
+2. Po zalogowaniu język jest w górnym pasku i zostaje po odświeżeniu (#439).
+3. Zapisany polski, angielska strona główna, „Otwórz tablicę”: tablica jest po polsku (#440).
+4. Po wylogowaniu drugie konto w tym samym Chrome nie widzi składu ani sztabu pierwszego; po ponownym
+   zalogowaniu na pierwsze skład wraca (#438).
+5. Nowe konto przez Google, adresem, którego tu nie było: przychodzi jeden mail „Witamy” z regulaminem
+   w załączniku; po ponownym logowaniu drugi nie przychodzi (#437).
+6. W oknie logowania (też po „Nie pamiętam hasła”) jest zdanie o regulaminie, 16 latach i prywatności, oba linki
+   otwierają się po polsku (#437).
+
+iPhone (#436): testy I1–I6 z [opisu #436](https://github.com/kryrub3120/TMC_Studio/pull/436):
+- I1. Zmień nazwę tablicy i zamknij klawiaturę: nic się nie przybliża ani nie ucina.
+- I2. Wyloguj się (wylogowuje wszystkie urządzenia), zrób animację, „Zapisz film 2,5D”, jeden raz Google: konto
+  Pro nie dostaje propozycji Pro, film się zapisuje.
+- I3. ☰ → „Konto i ustawienia”: widać, kto jest zalogowany.
+- I4. Obróć telefon w poziom i z powrotem: nic nie jest ucięte.
+- I5. Po logowaniu „wstecz” w Chrome: jeśli coś się rozsypie, nagraj (to nie było poprawiane).
+- I6. Film → „Zapisz do galerii”.
 
 ### Czego Krystian jeszcze nie sprawdził (tmcstudio.app)
 
@@ -116,9 +146,10 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 - **Zmiany chirurgiczne** i kolejność: odtworzyć błąd, opisać przyczynę, zaproponować (makieta, gdy zmienia się
   wygląd lub działanie), kod po zgodzie. Jak najmniej PR-ów, testy lokalnie przed wypchnięciem, dokumentacja
   w tym samym PR.
-- **Scalanie:** praca nad obszarami idzie równolegle, scalanie po kolei po „scal” (jeden PR na obszar,
-  po każdym 3–5 testów, też czego jeszcze nie klikać); baza na produkcji wymaga osobnego „tak” (scalenie PR z migracją samo ją wgrywa).
-  Po każdym scaleniu od razu „Scalono, zweryfikuj to” z krótką listą.
+- **Scalanie (28.12):** drobne poprawki błędów Claude scala sam po zielonych testach. Nowy wygląd, pieniądze
+  i zmiany w bazie wymagają zgody Krystiana (scalenie PR z migracją samo ją wgrywa). Praca nad obszarami równolegle,
+  scalanie po kolei, od razu gdy gotowe. Po każdym scaleniu „Scalono, zweryfikuj to” z krótką listą.
+- **Nie pytaj o rzeczy oczywiste** (złości go to): zdecyduj i napisz, co wybrałeś.
 - Makiety i projektowanie na Opusie, kod na Sonnecie, osobne wątki. Po polsku, prosto i krótko.
 - **Plany:** Darmowy: skład do 11 zawodników. Pro i Team: 1 drużyna, 2 składy. Team: do 5 trenerów.
   Klub: wiele drużyn, składy bez limitu, sztab do 5 na drużynę, bez ceny (zapytanie), PL/EN/ES.
@@ -135,6 +166,10 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 ## 6. Czeka na Krystiana
 
 - Testy z §4.
+- Bez odpowiedzi: czy blokować oddalanie poniżej całego boiska (polecane: tak; `ZOOM_MIN` bez zmian).
+- Kopie składu na kontach właściciela po błędzie sprzed #438: usunięcie to zapis do bazy, osobne „tak”.
+- Czy prawnik potwierdził cały regulamin, czy tylko zgody przy koncie.
+- Adresy w stopce (X, LinkedIn `tmcstudio`) i osobisty LinkedIn: potwierdzić, które są jego.
 - Rysunki prawdziwych ćwiczeń (w bazie tylko przykłady; import robi koordynator).
 - Prawnik (teksty z #376, publiczne linki; przed pierwszym Klubem umowa powierzenia danych dzieci).
 - Supabase Pro (przed pierwszym Klubem), zakup LIVE ze zwrotem, sprawy księgowe (poza repo).
@@ -161,6 +196,18 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
   prawdopodobna, nie potwierdzona przyczyna.
 - **`pnpm e2e:site-auth`** (poza CI, wymaga lokalnego Supabase): 3 testy były nieaktualne (przycisk płatnego planu,
   `locale` przy usuwaniu konta). Poprawione, 8 zielonych i 1 celowo pominięty.
+- **Zgody przy koncie (#437):** wersja i godzina akceptacji są w `app_metadata` użytkownika (bez migracji; godzina =
+  utworzenie konta). Mail „Witamy” tylko dla kont od 28.12.2026 i do 14 dni. Prawdziwej wysyłki nie sprawdzono.
+  Eksport danych konta nie zawiera tego zapisu, polityka prywatności o nim nie wspomina.
+- Google loguje bez wyboru konta, gdy w przeglądarce jest jedno.
+- **Testy w chmurze:** E2E w częściach `--shard=1/2`, `2/2` (po ok. 5 min); `touch-ink` „rotation” bywa czerwony
+  także na `main`. Silnik Safari: `webkit2gtk-driver` + `xvfb`, albo WebKit Playwright z obrazu
+  `mcr.microsoft.com/playwright` (bez dotyku w WebKitGTK).
+- **Sesje:** klik w ćwiczenie nie zmienia dziś boiska; otwarty panel z prawej chowa ustawienia zawodnika; Delete po
+  kliknięciu wiersza mógłby skasować ćwiczenie zamiast zawodnika; plan jest szukany po dacie, nie po id.
+- **Panel Social Media** wysyła przez Buffera tylko Instagram, Facebook i X; TikTok ręcznie w Bufferze. Zapis źródła
+  konta wyłączony do potwierdzenia z prawnikiem (`docs/projekt/opisy/social-media.md`).
+- Język interfejsu jest pamiętany w przeglądarce, nie na koncie.
 - Newsletter: wysyłka wyłączona (brak strumienia Broadcast w Postmarku).
 - Na później: gotowa animacja na start i krótkie wprowadzenie, jeden styl pozostałych okien, osobny czas każdego
   kroku, numer i nazwisko na górze właściwości zawodnika.
