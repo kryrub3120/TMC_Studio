@@ -95,6 +95,7 @@ describe('a second purchase', () => {
     ['Pro through the Pass', 'price_test_pass', STRIPE_PRICES.pro.monthly, 'active'],
     ['Pro while on Team', STRIPE_PRICES.team.monthly, STRIPE_PRICES.pro.monthly, 'active'],
     ['Team again', STRIPE_PRICES.team.monthly, STRIPE_PRICES.team.yearly, 'active'],
+    ['Team while on the replaced Team monthly price', 'price_1U3JadANogcZdSR3opimMNnN', STRIPE_PRICES.team.monthly, 'active'],
   ])('refuses %s', async (_name, owned, wanted, status) => {
     has(owned, status);
     const result = await buy(wanted);

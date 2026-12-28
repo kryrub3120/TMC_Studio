@@ -838,6 +838,10 @@ describe('Stripe Config Consistency', () => {
       expect(backend.getBillingCycleFromPriceId(id)).not.toBeNull();
     }
 
+    // Subscriptions bought on the first Team monthly price stay Team monthly after it was replaced.
+    expect(backend.getTierFromPriceId('price_1U3JadANogcZdSR3opimMNnN')).toBe('team');
+    expect(backend.getBillingCycleFromPriceId('price_1U3JadANogcZdSR3opimMNnN')).toBe('monthly');
+
     // Unknown ID returns 'free'
     expect(backend.getTierFromPriceId('price_unknown')).toBe('free');
     expect(backend.getBillingCycleFromPriceId('price_unknown')).toBeNull();
