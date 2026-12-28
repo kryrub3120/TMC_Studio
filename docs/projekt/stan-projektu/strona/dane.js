@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 03:05',
+  data: '28 grudnia 2026, 03:20',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'O 03:03 wszedł publiczny link do całej sesji, o 02:10 przeglądanie sesji.',
+  zmiana: 'Nocą weszły: przeglądanie sesji, link do sesji i koniec podwójnej opłaty przy zmianie planu.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -54,7 +54,7 @@ const STAN = {
       ['test', 'Dwa urządzenia, nic nie ginie'],
       ['test', 'Dane poprzedniego konta po wylogowaniu', 'weszło 00:07'],
       ['test', 'Regulamin przy koncie i mail powitalny', 'weszło 00:20'],
-      ['trwa', 'Kupowanie Pro i przejście na Team'],
+      ['test', 'Kupowanie Pro i przejście na Team', 'próbny zakup razem'],
       ['brak', 'Logowanie Apple', 'ok. 10 stycznia'],
     ]},
     { n: 'Team i Klub', p: [
@@ -69,7 +69,7 @@ const STAN = {
       ['test', 'Defensopedia'],
       ['test', 'Sklep i Pass'],
       ['brak', 'Prawdziwe ćwiczenia', '0 z 50, są przykłady'],
-      ['trwa', 'Osobny zakup Defensopedii', '„Wkrótce”'],
+      ['trwa', 'Osobny zakup Defensopedii', 'gotowy, wyłączony'],
     ]},
     { n: 'TMC Admin', p: [
       ['ok', 'Pulpit z danymi'],
@@ -98,7 +98,7 @@ const STAN = {
   ],
   nieKlikaj: [
     'iPhone: „Wstecz” w Chrome',
-    'Kupowanie Pro',
+    'Kupowanie Pro (próbny zakup zrobimy razem)',
   ],
   krystian: [
     'Narysować ćwiczenia: 30 rond i 20 autów',
