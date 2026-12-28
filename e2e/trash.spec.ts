@@ -56,16 +56,19 @@ test('a board deleted while on the pitch leaves it and takes no place on Free', 
   await useCloudUser(page, user, 'free');
   await openBoard(page);
   const live = async () => (await stored(page, user)).filter((project) => !project.deleted_at).length;
-  await page.getByTestId('rail-graphics').click();
   for (const count of [1, 2, 3]) {
+    // A new board closes the library.
+    if (!await page.getByTestId('library-new').isVisible()) await page.getByTestId('rail-graphics').click();
     await page.getByTestId('library-new').click();
     await expect.poll(live, { timeout: 15_000 }).toBe(count);
   }
+  if (!await page.getByTestId('library-new').isVisible()) await page.getByTestId('rail-graphics').click();
 
   await removeCurrent(page);
   await expect(page.getByTestId('library-card')).toHaveCount(2);
   await page.getByTestId('library-close').click();
-  await pressAndExpectCount(page, 'p', 1);
+  const onPitch = Number(await page.getByTestId('board-viewport').getAttribute('data-element-count'));
+  await pressAndExpectCount(page, 'p', onPitch + 1);
   await page.keyboard.press('Escape');
   await expectSavedAfterEdit(page);
   // The edit went into another graphic; the one in Trash was not copied.
