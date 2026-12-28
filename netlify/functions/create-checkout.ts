@@ -33,11 +33,13 @@ import {
   CONTENT_TRIAL_DAYS,
   getContentPriceId,
   isContentProduct,
+  isStripeTestKey,
   productsCovering,
   type ContentBillingCycle,
   type ContentProduct,
 } from './_contentStripeConfig';
 import { CONTENT_SITE_ORIGINS } from './_contentSites';
+import { DEFENCE_SALE_OPEN } from '../../packages/site-kit/src/defenceSale';
 import {
   SUBMIT_NOTE,
   TERMS_CONSENT_VERSION,
@@ -166,7 +168,9 @@ async function resolveContentCheckout(
     return { ok: false, statusCode: 400, error: 'Invalid product' };
   }
   const priceId = getContentPriceId(product as ContentProduct, cycle as ContentBillingCycle);
-  if (!priceId) {
+  // Hidden buttons are not enough: live prices may be configured before the sale opens. Sandbox stays buyable.
+  const closed = product === 'defence_premium' && !DEFENCE_SALE_OPEN && !isStripeTestKey(process.env.STRIPE_SECRET_KEY);
+  if (!priceId || closed) {
     return { ok: false, statusCode: 400, error: 'Product not available yet' };
   }
 

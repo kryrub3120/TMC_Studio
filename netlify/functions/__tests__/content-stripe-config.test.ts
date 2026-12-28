@@ -11,6 +11,7 @@ import {
   selectContentPriceDetails,
 } from '../_contentStripeConfig';
 import { PRICE_DETAILS } from '../_stripeConfig';
+import { DEFENCE_SALE_OPEN } from '../../../packages/site-kit/src/defenceSale';
 
 describe('content Stripe prices', () => {
   it('recognises test keys only', () => {
@@ -42,10 +43,10 @@ describe('content Stripe prices', () => {
   ])('%s set covers both cycles for released products', (mode, details) => {
     const pairs = new Set(Object.values(details).map((d) => `${d.product}/${d.cycle}`));
     for (const product of CONTENT_PRODUCTS) {
-      // Defence is staged in Sandbox until its live prices are approved.
-      const released = mode === 'test' || product !== 'defence_premium';
-      expect(pairs.has(`${product}/monthly`)).toBe(released);
-      expect(pairs.has(`${product}/yearly`)).toBe(released);
+      // Opening the Defensopedia sale requires its live prices; they may be registered earlier.
+      if (mode === 'live' && product === 'defence_premium' && !DEFENCE_SALE_OPEN) continue;
+      expect(pairs.has(`${product}/monthly`)).toBe(true);
+      expect(pairs.has(`${product}/yearly`)).toBe(true);
     }
   });
 
