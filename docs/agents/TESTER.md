@@ -25,6 +25,11 @@ Wylogowywanie jednego konta i logowanie drugiego w tej samej przeglądarce robi 
 2. potem wszystko na **Free**,
 3. potem **Team**.
 
+**Nigdy dwa konta równolegle** (Krystian, 28.12): zamykamy temat na jednym koncie, dopiero potem następne, inaczej
+tester wylogowuje się z aplikacji. Nasz wniosek: OpenCode uruchamia prompty od razu, więc koordynator wkleja w czacie
+jedną grupę naraz, a następną dopiero po wyniku poprzedniej. Zadanie 7 (dwa konta naraz) łamie tę zasadę z natury:
+jest osobne, na samym końcu i tylko po uzgodnieniu z Krystianem.
+
 Każdy tekst zaczyna się od oznaczenia konta. Zadania bez logowania trzymamy osobno i puszczamy w oknie prywatnym,
 bez wylogowywania otwartego konta. Tak samo układamy listy testów dla Krystiana.
 
@@ -75,10 +80,10 @@ Bez wyniku, w tej kolejności:
 | Pro | 9 | Testy na koncie Pro | przekazane |
 | Free | 10 | Kosz (KO1–KO3, po #453) | wpisane w czacie projektu |
 | Free | 6 | Konto darmowe i logowanie | przekazane (po zadaniu 10, bo się wylogowuje) |
-| Team | 7 | Dwa konta, wspólna praca | przekazane |
 | bez logowania | 5 | Przegląd stron w 3 językach | przekazane |
 | bez logowania | 8 | Konkurencja i ceny | przekazane |
 | Instagram | 4 | Literówka | przekazane |
+| Team | 7 | Dwa konta naraz | na końcu, po uzgodnieniu z Krystianem |
 
 ## Teksty zadań bez wyniku
 
@@ -124,19 +129,6 @@ L2. Wyloguj się, kliknij „Google” i wróć „wstecz” bez logowania: okno
 L4. Zaloguj się adresem test@example.com i zmyślonym hasłem, jeden raz: komunikat jest po polsku i zrozumiały.
 ```
 
-## Konto Team
-
-### 7. Dwa konta, wspólna praca
-
-```
-KONTO: TEAM (dwa konta w jednym Teamie). Jeśli plan jest inny, zatrzymaj się i napisz.
-Testujesz https://tmcstudio.app na dwóch kontach testowych: A w zwykłym oknie, B w oknie prywatnym. Loguję je sam. Oba są już w jednym Teamie; jeśli nie są, zatrzymaj się i napisz.
-Pracuj tylko na nowych projektach i sesjach „TEST”. Niczego innego nie zmieniaj, nie usuwaj i nie kupuj.
-K3. Otwórz tę samą sesję TEST na A i B, wpisz coś w różnych polach: po odświeżeniu oba wpisy zostają.
-K4. Otwórz tę samą grafikę: A rysuje, B widzi to na żywo i może „Przejąć rysowanie”.
-K5. Na A: Biblioteka → „Daj Teamowi”. Na B grafika się pojawia.
-```
-
 ## Bez logowania
 
 ### 5. Przegląd stron w trzech językach
@@ -176,4 +168,17 @@ Pracujesz w przeglądarce. Jestem zalogowany na Instagramie na koncie „STARA�
 3. Jeśli jest zajęta, sprawdź warianty, które Ci podam, ale nic nie zapisuj, tylko napisz, co jest wolne.
 4. Popraw tę samą literówkę w wyświetlanej nazwie i opisie, jeśli tam jest.
 Nic nie publikuj i nie zmieniaj innych ustawień. Jeśli Instagram prosi o kod lub hasło, zatrzymaj się i napisz.
+```
+
+## Na samym końcu, po uzgodnieniu z Krystianem: konto Team, dwa konta naraz
+
+### 7. Dwa konta, wspólna praca
+
+```
+KONTO: TEAM (dwa konta w jednym Teamie). Jeśli plan jest inny, zatrzymaj się i napisz.
+Testujesz https://tmcstudio.app na dwóch kontach testowych: A w zwykłym oknie, B w oknie prywatnym. Loguję je sam. Oba są już w jednym Teamie; jeśli nie są, zatrzymaj się i napisz.
+Pracuj tylko na nowych projektach i sesjach „TEST”. Niczego innego nie zmieniaj, nie usuwaj i nie kupuj.
+K3. Otwórz tę samą sesję TEST na A i B, wpisz coś w różnych polach: po odświeżeniu oba wpisy zostają.
+K4. Otwórz tę samą grafikę: A rysuje, B widzi to na żywo i może „Przejąć rysowanie”.
+K5. Na A: Biblioteka → „Daj Teamowi”. Na B grafika się pojawia.
 ```

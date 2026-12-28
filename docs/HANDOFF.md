@@ -53,7 +53,8 @@ przejście na drugie konto: kto je przejmuje („przejmij koordynację”), wpis
 Drobne testy robi OpenCode uruchamiany przez Krystiana. **Gdy jest otwarty, sam uruchamia prompty wklejone
 w głównym czacie projektu**, więc wstawiaj tam tylko gotowe i bezpieczne zadania. Jak pisać mu zadania, co robić z wynikami i gotowe teksty
 zadań bez wyniku: [`docs/agents/TESTER.md`](agents/TESTER.md). **Testy dziel na konta: najpierw wszystko na Pro,
-potem Free, potem Team; bez logowania osobno** (Krystian, 28.12). Przeczytaj, zanim zlecisz albo przyjmiesz test.
+potem Free, potem Team; bez logowania osobno. Nigdy dwa konta równolegle:
+jedna grupa naraz, następna po wyniku; test dwóch kont naraz tylko na końcu, po uzgodnieniu** (Krystian, 28.12). Przeczytaj, zanim zlecisz albo przyjmiesz test.
 
 ### Zaraz po przejęciu: „Stan projektu”
 
