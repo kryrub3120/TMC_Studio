@@ -171,7 +171,26 @@ describe('a Pro subscriber moving up', () => {
     expect(mocks.portalCreate.mock.calls[0][0].flow_data.subscription_update_confirm.items[0].price).toBe(getContentPriceId('pass', 'monthly'));
   });
 
-  it('sells the Pass as before to a coach without Pro', async () => {
+  it.each([
+    ['a library Premium', 'price_test_rondo', 'active'],
+    ['a library Premium in its trial', 'price_test_rondo', 'trialing'],
+  ])('changes %s to the Pass', async (_name, owned, status) => {
+    has(owned, status);
+    expect(await buyPass()).toMatchObject({ status: 200, url: 'https://billing.stripe.com/p/session/x' });
+    expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+    expect(mocks.configurationsCreate.mock.calls[0][0].features.subscription_update.trial_update_behavior).toBe('continue_trial');
+  });
+
+  it('changes Pro first when a library is paid for too', async () => {
+    mocks.subscriptionsList.mockResolvedValue({ data: [
+      { id: 'sub_rondo', status: 'active', items: { data: [{ id: 'si_r', price: { id: 'price_test_rondo' } }] } },
+      { id: 'sub_pro', status: 'active', items: { data: [{ id: 'si_p', price: { id: STRIPE_PRICES.pro.monthly } }] } },
+    ] });
+    await buyPass();
+    expect(mocks.portalCreate.mock.calls[0][0].flow_data.subscription_update_confirm.subscription).toBe('sub_pro');
+  });
+
+  it('sells the Pass as before to a coach who pays for nothing', async () => {
     expect(await buyPass()).toMatchObject({ status: 200 });
     expect(mocks.portalCreate).not.toHaveBeenCalled();
   });
@@ -186,7 +205,7 @@ describe('a Pro subscriber moving up', () => {
     expect(mocks.portalCreate.mock.calls[1][0].configuration).toBe('bpc_old');
   });
 
-  it('asks for a failed Pro payment first, and sells nothing', async () => {
+  it('asks for a failed payment first, and sells nothing', async () => {
     has(STRIPE_PRICES.pro.monthly, 'past_due');
     expect(await buy(STRIPE_PRICES.team.monthly)).toMatchObject({ status: 409, code: 'payment_due' });
     expect(mocks.sessionsCreate).not.toHaveBeenCalled();

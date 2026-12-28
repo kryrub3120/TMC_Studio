@@ -109,6 +109,12 @@
   to = "/.netlify/functions/share-page"
   status = 200
 
+# The page of a shared training session.
+[[redirects]]
+  from = "/s/*"
+  to = "/.netlify/functions/share-page"
+  status = 200
+
 # Social posts: the short link of a post and the page a bio leads to.
 [[redirects]]
   from = "/r/*"

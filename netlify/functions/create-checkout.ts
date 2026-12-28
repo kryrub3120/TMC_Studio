@@ -8,7 +8,8 @@
  * - customer_id/email from user profile, NOT from body
  * - priceId validated against allowlist in _stripeConfig.ts
  * - no second TMC Studio subscription: a customer paying for the plan or a higher one is refused (409);
- *   a Pro subscriber buying Team or the Pass changes that subscription instead (_planChange.ts)
+ *   a Pro subscriber buying Team or the Pass, and a library Premium subscriber buying the Pass,
+ *   change that subscription instead (_planChange.ts)
  * - content products ({ product, cycle }) map to prices in _contentStripeConfig.ts;
  *   7-day trial once per user and product, no second subscription for access the user already has
  * - successUrl/cancelUrl validated against CORS allowlist (content checkout: absolute URLs on a content site)
@@ -121,9 +122,9 @@ const ALREADY_PAID_MESSAGE: Record<CheckoutLocale, string> = {
 };
 
 const PAYMENT_DUE_MESSAGE: Record<CheckoutLocale, string> = {
-  pl: 'Ostatnia płatność za Pro nie przeszła. Uregulujesz ją w „Zarządzaj subskrypcją”, a potem zmienisz plan.',
-  en: 'The last Pro payment failed. Settle it under “Manage subscription”, then change your plan.',
-  es: 'El último pago de Pro ha fallado. Resuélvelo en «Gestionar suscripción» y después cambia de plan.',
+  pl: 'Ostatnia płatność nie przeszła. Uregulujesz ją w „Zarządzaj subskrypcją”, a potem zmienisz plan.',
+  en: 'The last payment failed. Settle it under “Manage subscription”, then change your plan.',
+  es: 'El último pago ha fallado. Resuélvelo en «Gestionar suscripción» y después cambia de plan.',
 };
 
 /**
@@ -368,13 +369,18 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
       };
     }
 
-    // ── Pro moving to Team or the Pass: change that subscription ──
-    // Only TMC Studio Pro itself. A Pass also pays for the libraries, so it is not replaced.
-    const pro = isContentCheckout || getTierFromPriceId(priceId) === 'team'
-      ? paid.find((subscription) => getTierFromPriceId(subscription.items.data[0]?.price.id) === 'pro')
-      : undefined;
-    if (customerId && pro) {
-      if (pro.status === 'past_due') {
+    // ── Moving to a plan that includes what is paid: change that subscription ──
+    // Team includes TMC Studio Pro. The Pass includes Pro and the libraries. A Pass is never
+    // replaced by Team, because it also pays for the libraries. Pro goes first (it costs more);
+    // the webhook ends whatever else the Pass covers.
+    const owned = (matches: (priceId: string) => boolean) =>
+      paid.filter((subscription) => matches(subscription.items.data[0]?.price.id ?? ''));
+    const pro = owned((id) => getTierFromPriceId(id) === 'pro');
+    const covered = isContentCheckout
+      ? [...pro, ...owned((id) => (CONTENT_PRICE_DETAILS[id]?.product ?? 'pass') !== 'pass')]
+      : getTierFromPriceId(priceId) === 'team' ? pro : [];
+    if (customerId && covered.length > 0) {
+      if (covered.some((subscription) => subscription.status === 'past_due')) {
         return {
           statusCode: 409,
           ...corsHeaders,
@@ -387,7 +393,7 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
       if (!isContentCheckout) done.searchParams.set('plan', 'team');
       const change = await createPlanChangeSession(stripe, {
         customerId,
-        subscription: pro,
+        subscription: covered[0],
         priceId,
         locale: checkoutLocale,
         returnUrl: absolute(cancelUrl).href,

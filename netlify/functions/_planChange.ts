@@ -1,7 +1,8 @@
 /**
- * Moving a paid TMC Studio Pro subscription to a plan that includes it (Team, or the Pass).
+ * Moving a paid subscription to a plan that includes it: TMC Studio Pro to Team or the Pass,
+ * a library Premium to the Pass.
  *
- * A second Checkout would leave the Pro subscription running and charge for both. Instead the
+ * A second Checkout would leave the first subscription running and charge for both. Instead the
  * customer confirms a price change of the subscription they already have, on Stripe's own page,
  * which shows the amount due (the difference for the rest of the period, charged at once).
  */
@@ -12,7 +13,7 @@ import { STRIPE_PRICES } from './_stripeConfig';
 
 const PURPOSE = 'plan-change';
 
-/** Prices a Pro subscription may be moved to. */
+/** Prices a subscription may be moved to. */
 function targetPrices(): string[] {
   return [
     STRIPE_PRICES.team.monthly,
@@ -49,6 +50,8 @@ async function planChangeConfiguration(stripe: Stripe): Promise<string> {
         enabled: true,
         default_allowed_updates: ['price'],
         proration_behavior: 'always_invoice',
+        // Only libraries have a trial. Moving during it must not take money early.
+        trial_update_behavior: 'continue_trial',
         products: [...byProduct].map(([product, ids]) => ({ product, prices: ids })),
       },
     },

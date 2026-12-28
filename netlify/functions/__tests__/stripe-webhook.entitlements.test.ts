@@ -11,6 +11,7 @@ type Row = Record<string, unknown>;
 const mocks = vi.hoisted(() => ({
   constructEvent: vi.fn(),
   subscriptionsRetrieve: vi.fn(),
+  subscriptionsUpdate: vi.fn(),
   subscriptionsList: vi.fn(),
   subscriptionsCancel: vi.fn(),
   customersRetrieve: vi.fn(),
@@ -29,7 +30,7 @@ vi.mock('stripe', () => ({
   default: vi.fn(function () {
     return {
       webhooks: { constructEvent: mocks.constructEvent },
-      subscriptions: { retrieve: mocks.subscriptionsRetrieve, list: mocks.subscriptionsList, cancel: mocks.subscriptionsCancel },
+      subscriptions: { retrieve: mocks.subscriptionsRetrieve, list: mocks.subscriptionsList, cancel: mocks.subscriptionsCancel, update: mocks.subscriptionsUpdate },
       customers: { retrieve: mocks.customersRetrieve },
     };
   }),
@@ -294,6 +295,33 @@ describe('Pass and library Premium', () => {
     expect(res.statusCode).toBe(200);
     expect(mocks.db.entitlements ?? []).toHaveLength(0);
     expect(profile().subscription_tier).toBe('free');
+  });
+});
+
+describe('a Pass covers what is already paid for', () => {
+  const stopped = () => mocks.subscriptionsUpdate.mock.calls.map(([id, params]) => {
+    expect(params).toEqual({ cancel_at_period_end: true });
+    return id;
+  });
+  const others = () => [
+    sub('sub_rondo', 'price_test_rondo_month', 'trialing'),
+    sub('sub_defence', 'price_test_defence_year', 'past_due'),
+    sub('sub_pro', TMC_PRO_MONTH),
+    sub('sub_team', TMC_TEAM_MONTH),
+    sub('sub_ending', 'price_test_throwin_year', 'active', { cancel_at_period_end: true }),
+  ];
+
+  it('stops the renewal of libraries and TMC Pro, not of Team', async () => {
+    customerHas(sub('sub_pass', 'price_test_pass_month'), ...others());
+    await send('customer.subscription.updated', sub('sub_pass', 'price_test_pass_month'));
+    expect(stopped()).toEqual(['sub_rondo', 'sub_defence', 'sub_pro']);
+    expect(entitlement('sub_rondo')).toMatchObject({ cancel_at_period_end: true });
+  });
+
+  it.each(['past_due', 'canceled', 'incomplete'])('ends nothing while the Pass is %s', async (status) => {
+    customerHas(sub('sub_pass', 'price_test_pass_month', status), ...others());
+    await send('customer.subscription.updated', sub('sub_pass', 'price_test_pass_month', status));
+    expect(mocks.subscriptionsUpdate).not.toHaveBeenCalled();
   });
 });
 
