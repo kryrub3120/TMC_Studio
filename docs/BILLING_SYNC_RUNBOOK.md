@@ -63,8 +63,8 @@ A `past_due` subscription has to be paid first. A Pass holder buying Team keeps 
 `create-checkout` first answers 409 `pass_held` (with the Pass currency and cycle), the app shows
 what will be paid, and the confirmed request carries `passConfirmed: true`.
 Stripe allows one currency per customer, so a TMC Studio checkout uses the currency of what is
-already paid. Both live Team prices need a `eur` currency option (29 and 290); without it Spanish
-Team checkouts fail. Pro has no euro price.
+already paid. All four live prices need a `eur` currency option (Pro 9 and 90, Team 29 and 290);
+without it Spanish checkouts fail.
 A library trial carries on into the Pass (`continue_trial`). While a Pass is active or trialing, the
 webhook sets `cancel_at_period_end` on any other TMC Pro or library subscription of that customer
 (this also sends the usual "cancellation scheduled" e-mail for a library).

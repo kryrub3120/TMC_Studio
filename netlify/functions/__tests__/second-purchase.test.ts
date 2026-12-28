@@ -166,7 +166,9 @@ describe('the currency of a first purchase', () => {
     ['Team', STRIPE_PRICES.team.yearly, 'es', 'eur'],
     ['Team', STRIPE_PRICES.team.monthly, 'en', 'usd'],
     ['Team', STRIPE_PRICES.team.monthly, 'pl', 'pln'],
-    ['Pro, which has no euro price,', STRIPE_PRICES.pro.monthly, 'es', 'usd'],
+    ['Pro', STRIPE_PRICES.pro.monthly, 'es', 'eur'],
+    ['Pro', STRIPE_PRICES.pro.yearly, 'es', 'eur'],
+    ['Pro', STRIPE_PRICES.pro.monthly, 'en', 'usd'],
   ])('%s %s in %s is %s', async (_name, price, locale, currency) => {
     mocks.customerId = null;
     await buy(price, locale);

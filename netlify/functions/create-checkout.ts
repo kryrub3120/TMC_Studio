@@ -291,12 +291,8 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
     const { successUrl, cancelUrl } = body;
     const checkoutLocale = getCheckoutLocale(body.locale);
     const isContentCheckout = body.product !== undefined;
-    // Content and Team prices carry PLN, EUR and USD; the Pro price PLN and USD.
-    const hasEuroPrice = isContentCheckout
-      || body.priceId === STRIPE_PRICES.team.monthly || body.priceId === STRIPE_PRICES.team.yearly;
-    let checkoutCurrency: string = checkoutLocale === 'pl'
-      ? 'pln'
-      : hasEuroPrice && checkoutLocale === 'es' ? 'eur' : 'usd';
+    // Every price sold carries PLN, EUR and USD.
+    let checkoutCurrency: string = checkoutLocale === 'pl' ? 'pln' : checkoutLocale === 'es' ? 'eur' : 'usd';
 
     // ── No UK sales until UK VAT registration (webhook re-checks the billing address) ──
     if (isUkCountry(requestCountry(event.headers))) {
@@ -398,7 +394,7 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
 
     // Stripe refuses a second subscription in another currency, so the one already paid in wins.
     const paidCurrency = paid[0]?.currency;
-    if (!isContentCheckout && paidCurrency && (paidCurrency !== 'eur' || hasEuroPrice)) {
+    if (!isContentCheckout && paidCurrency) {
       checkoutCurrency = paidCurrency;
     }
 

@@ -76,7 +76,7 @@ const LIBRARIES = [
 export function LandingPage() {
   const { t, language } = useTranslation();
   const displayPrices = getDisplayPrices(language);
-  const structuredPriceCurrency = language === 'pl' ? 'PLN' : 'USD';
+  const structuredPriceCurrency = language === 'pl' ? 'PLN' : language === 'es' ? 'EUR' : 'USD';
   const structuredMonthlyPrices = language === 'pl'
     ? { pro: '29', team: '99' }
     : { pro: '9', team: '29' };
@@ -99,7 +99,7 @@ export function LandingPage() {
             offer: [
               { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: structuredPriceCurrency },
               { '@type': 'Offer', name: 'Pro', price: structuredMonthlyPrices.pro, priceCurrency: structuredPriceCurrency },
-              { '@type': 'Offer', name: 'Team', price: structuredMonthlyPrices.team, priceCurrency: language === 'es' ? 'EUR' : structuredPriceCurrency },
+              { '@type': 'Offer', name: 'Team', price: structuredMonthlyPrices.team, priceCurrency: structuredPriceCurrency },
             ],
             priceCurrency: structuredPriceCurrency,
           },

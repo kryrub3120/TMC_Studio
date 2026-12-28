@@ -18,8 +18,8 @@ export type Cycle = 'monthly' | 'yearly';
  */
 export const STRIPE_PRICES = {
   pro: {
-    monthly: 'price_1U3JbYANogcZdSR3J6Nvw41T', // PLN 29 / $9 per month
-    yearly: 'price_1U3JblANogcZdSR3PsBkwsqJ',  // PLN 290 / $90 per year
+    monthly: 'price_1U3JbYANogcZdSR3J6Nvw41T', // PLN 29 / $9 / €9 per month
+    yearly: 'price_1U3JblANogcZdSR3PsBkwsqJ',  // PLN 290 / $90 / €90 per year
   },
   team: {
     monthly: 'price_1U3JadANogcZdSR3opimMNnN', // PLN 99 / $29 / €29 per month
@@ -52,9 +52,8 @@ export const DISPLAY_PRICES_PLN: Record<'pro' | 'team', Record<Cycle, string>> =
   team: { monthly: '99 PLN', yearly: '990 PLN' },
 };
 
-/** Spanish shows the Team price in euro. Pro has no euro price, so it stays in dollars. */
 export const DISPLAY_PRICES_ES: Record<'pro' | 'team', Record<Cycle, string>> = {
-  pro: DISPLAY_PRICES.pro,
+  pro: { monthly: '9 €', yearly: '90 €' },
   team: { monthly: '29 €', yearly: '290 €' },
 };
 

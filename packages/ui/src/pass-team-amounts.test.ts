@@ -19,6 +19,10 @@ describe('amounts in the Pass + Team warning', () => {
     }
   });
 
+  it('shows every Spanish TMC Studio price in euro', () => {
+    expect(getDisplayPrices('es')).toEqual({ pro: { monthly: '9 €', yearly: '90 €' }, team: { monthly: '29 €', yearly: '290 €' } });
+  });
+
   it('writes the sums', () => {
     expect(formatAmount(99 + 49, 'pln', 'pl')).toBe('148 PLN');
     expect(formatAmount(29 + 11.99, 'usd', 'en')).toBe('$40.99');
