@@ -63,7 +63,7 @@ function MiniPitch({ spots, fill, keeper }: { spots: Array<{ x: number; y: numbe
 
 type Popover =
   | { kind: 'player'; id: string; x: number }
-  | { kind: 'add' | 'paste'; x: number }
+  | { kind: 'add' | 'paste' | 'full'; x: number }
   | { kind: 'lineup'; slot: number; x: number };
 
 export function SquadStrip({ pro }: { pro: boolean }) {
@@ -277,6 +277,8 @@ export function SquadStrip({ pro }: { pro: boolean }) {
   const chosen = popover?.kind === 'player' && edit && !kit ? players.find((p) => p.id === popover.id) : undefined;
   const adding = edit && !kit && popover?.kind === 'add';
   const pasting = edit && !kit && popover?.kind === 'paste';
+  // A full squad says so: a disabled button shows nothing on a touch screen.
+  const full = !room && edit && !kit && (popover?.kind === 'full' || popover?.kind === 'add');
   const lineup = popover?.kind === 'lineup' && mode === 'forms' ? lineups.find((p) => p.slot === popover.slot) : undefined;
   const parsed = pasting ? parseSquadRoster(bulk, team, players).players : [];
   const closePopover = (
@@ -326,9 +328,8 @@ export function SquadStrip({ pro }: { pro: boolean }) {
               data-testid="strip-team-name"
               value={settings.name === DEFAULT_TEAM_SETTINGS[team]!.name ? '' : settings.name}
               onChange={(e) => store.updateTeamSettings(team, { name: e.target.value })} />
-            <button type="button" className="strip-soft" data-testid="strip-add" disabled={!room}
-              title={room ? undefined : t('settings.squadFull')}
-              onClick={(e) => { setPopover({ kind: 'add', x: at(e) }); setNumber(''); }}>+ {t('squadStrip.player')}</button>
+            <button type="button" className="strip-soft" data-testid="strip-add" data-full={!room || undefined}
+              onClick={(e) => { setPopover({ kind: room ? 'add' : 'full', x: at(e) }); setNumber(''); }}>+ {t('squadStrip.player')}</button>
           </>}
           {scroller(t('squadStrip.squad'), players.map((p) => {
             const on = !!findOnBoard(elements, p);
@@ -348,8 +349,8 @@ export function SquadStrip({ pro }: { pro: boolean }) {
             );
           }))}
           {edit && !players.length && (
-            <button type="button" className="strip-soft" data-testid="strip-paste" disabled={!room}
-              onClick={(e) => setPopover({ kind: 'paste', x: at(e) })}>{t('squadStrip.pasteList')}</button>
+            <button type="button" className="strip-soft" data-testid="strip-paste" data-full={!room || undefined}
+              onClick={(e) => setPopover({ kind: room ? 'paste' : 'full', x: at(e) })}>{t('squadStrip.pasteList')}</button>
           )}
         </>}
 
@@ -443,9 +444,9 @@ export function SquadStrip({ pro }: { pro: boolean }) {
         <CloseButton data-testid="strip-close" aria-label={t('squadStrip.close')} onClick={close} />
       </section>
 
-      {(chosen || adding || pasting || lineup) && (
+      {(chosen || adding || pasting || full || lineup) && (
         <div className="strip-popover" data-testid="strip-popover"
-          style={{ left: `clamp(8px, ${popover!.x}px - ${pasting ? 176 : 270}px, 100% - ${pasting ? 360 : 548}px)` }}>
+          style={{ left: `clamp(8px, ${popover!.x}px - ${pasting ? 176 : full ? 230 : 270}px, 100% - ${pasting ? 360 : full ? 468 : 548}px)` }}>
           {chosen && <>
             <button type="button" className="strip-icon" aria-label={t('squadStrip.lower')}
               onClick={() => changePlayer(chosen.id, { number: Math.max(1, chosen.number - 1) })}>−</button>
@@ -469,7 +470,13 @@ export function SquadStrip({ pro }: { pro: boolean }) {
             }}>{t('squadStrip.remove')}</button>
             {closePopover}
           </>}
-          {adding && <>
+          {full && (
+            <div className="strip-full">
+              <span role="status">{t(pro ? 'settings.squadFull' : 'settings.squadFullFree')}</span>
+              {closePopover}
+            </div>
+          )}
+          {adding && !full && <>
             <input className="strip-number" aria-label={t('squadStrip.number')} inputMode="numeric" value={number}
               placeholder={String(nextNumber())} data-testid="strip-new-number"
               onChange={(e) => setNumber(e.target.value.replace(/\D/g, '').slice(0, 2))} onKeyDown={onEnter(add)} />
