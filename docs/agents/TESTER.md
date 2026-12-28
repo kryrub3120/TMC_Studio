@@ -72,12 +72,12 @@ Zrobione:
 | 1 | Postmark: strumień Broadcast | zrobione (strumień istnieje) |
 | 2 | Buffer: kanały | zrobione (Instagram, TikTok, X) |
 | 3 | Testy na Macu (konto Free) | M7 źle (poprawione w #453, sprawdza to zadanie 10), S7 bez rysunków; reszta M2–M8, S1–S10 bez S5 ok |
+| 9 | Testy na koncie Pro | 28.12: M5, M7, M9, M10, P2, S7 ok (sprawdził OpenCode; Chrome, 0.25.0). Szło na koncie Krystiana z jego projektami, nie na osobnym testowym |
 
 Bez wyniku, w tej kolejności:
 
 | Konto | Nr | Zadanie | Stan |
 | --- | --- | --- | --- |
-| Pro | 9 | Testy na koncie Pro | przekazane |
 | Free | 10 | Kosz (KO1–KO3, po #453) | wpisane w czacie projektu |
 | Free | 6 | Konto darmowe i logowanie | przekazane (po zadaniu 10, bo się wylogowuje) |
 | bez logowania | 5 | Przegląd stron w 3 językach | przekazane |
@@ -88,21 +88,6 @@ Bez wyniku, w tej kolejności:
 ## Teksty zadań bez wyniku
 
 Do każdego dopisz format raportu z góry.
-
-## Konto Pro
-
-### 9. Testy na koncie z Pro (to, co zablokował plan darmowy)
-
-```
-KONTO: PRO. Jeśli zalogowane jest inne, zatrzymaj się i napisz.
-Testujesz https://tmcstudio.app na testowym koncie z planem Pro, loguję je ja. Pracuj tylko na nowych projektach i sesjach „TEST PRO”. Innych rzeczy nie zmieniaj, nic nie kupuj, nie zmieniaj kodu.
-M5. Ustawienia: dodaj logo klubu, zrób PDF sesji w kolorze i czarno-biały: logo jest i nie jest zniekształcone. Potem usuń logo.
-M7. Usuń projekt, „Cofnij”, usuń znowu, przywróć z kosza: projekt wraca z całym rysunkiem.
-M9. „Udostępnij”: „Utwórz link” nic nie pobiera, „Zapisz film” zapisuje film, który się odtwarza.
-M10. Przeciągnij zawodnika i strzałkę daleko za linie: zatrzymują się niedaleko boiska.
-P2. Animacja z 3 krokami: włącz 2,5D, odtwórz i zapisz film 2,5D.
-S7. Sesja z własnym rysunkiem i animacją: utwórz link i otwórz w oknie prywatnym. Rysunek i animacja są widoczne, bez nazwisk, godziny i miejsca.
-```
 
 ## Konto Free
 
