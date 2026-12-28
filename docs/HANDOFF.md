@@ -63,7 +63,7 @@ z krótkim podsumowaniem** (jego prośba, 28.12). Źródło i kroki:
 [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md). Link z innego konta nie zadziała:
 opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego jednego.
 
-## 4. Stan po 28.12.2026, 05:53
+## 4. Stan po 28.12.2026, 06:23
 
 - **Na stronie od 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po
   wylogowaniu), #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu, język w górnym
@@ -75,16 +75,15 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   nie sprawdzone na prawdziwym Stripe), #445 (osobny zakup Defensopedii gotowy, wyłączony przełącznikiem
   `DEFENCE_SALE_OPEN`; włączenie: `docs/CONTENT_SITES.md`), #454 (ostrzeżenie przed zakupem Team przy Passie;
   po hiszpańsku Pro 9 € / 90 €, Team 29 € / 290 €; CI i smoke zielone, nie sprawdzone na prawdziwym Stripe).
-  Bazy migracje po `20261231150000`.
+  #458 (pełny skład: „+ Zawodnik” i „Wklej listę” pokazują dymek z limitem Free 11 albo Pro i Team 35;
+  smoke zielony, na produkcji nie sprawdzone ręcznie). Bazy migracje po `20261231150000`.
 - **Sprawdzone na Macu (OpenCode, nie Krystian):** M2–M6, M8, S1–S4, S6, S8–S10. Zostają: S5, S11 oraz
   iPhone i iPad.
 - **Sprawdzone na koncie Pro (OpenCode, 28.12):** M5 z logo klubu, M7, M9 (link i film), M10 (granice boiska),
   P2 (animacja i film 2,5D na Macu), S7 (rysunek i animacja w linku sesji). Grupa Pro zamknięta.
-- **Sprawdzone na koncie Free (OpenCode, 28.12):** KO1–KO3 (kosz po #453), D1, D3, L4. **D2 źle.** L2 niesprawdzone:
+- **Sprawdzone na koncie Free (OpenCode, 28.12):** KO1–KO3 (kosz po #453), D1, D3, L4. D2 było źle (poprawione w #458, czeka na test). L2 niesprawdzone:
   dla Krystiana na iPhonie. Grupa Free zamknięta.
 - **Nienaprawione:**
-  - D2: przy 11 zawodnikach na koncie Free „+ Zawodnik” jest wyłączony bez widocznego komunikatu, a podpowiedź mówi
-    o limicie 35 dla Pro i Team. Osobny wątek odtwarza i przygotuje propozycję.
   - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
 - **W budowie:** „Wstecz” na iPhonie, wysyłka newslettera.
 - **Zostało po #454:** próbny zakup ze zwrotem razem z Krystianem (Z1–Z3 niżej) i sprawdzenie w Stripe, czy nowa
@@ -172,6 +171,8 @@ iPhone, iPad, konto darmowe:
 - P1. Paski w pionie i poziomie, także w Focusie. P2. Obrót, 2,5D, zapis filmu.
   P3. „Dodaj na tablicę” na dole lewego paska i nowe ikonki.
 - D1. ✓ Free (OpenCode). Konto darmowe przyjmuje 11 zawodników.
+- D2. Na test po #458, konto Free, iPad lub telefon. Przy 11 zawodnikach „+ Zawodnik” oraz „Wklej listę” przy
+  „Rywale” pokazują dymek z limitem 11. Dymek Pro i Team przy 35 sprawdzony tylko lokalnie.
 
 Logowanie i gładzik:
 - L1. Google na komputerze i telefonie: jeden klik i powrót na tablicę. L2. Anuluj u Google: okno wraca
