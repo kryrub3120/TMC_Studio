@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Nowa sesja, ćwiczenie, grafika i animacja nie tworzą już po odświeżeniu kopii poprzedniej tablicy: przerwane tworzenie wraca do poprzedniej tablicy, a nowy projekt zostaje w tej przeglądarce także, gdy chmura nie odpowiedziała.
 - **Boisko** nie oddala się już poniżej widoku całego boiska (wyjątek: Focus na telefonie, gdzie przyciski leżą na
   boisku).
 - **Eksport danych konta** zawiera wersję i godzinę akceptacji regulaminu z zakładania konta.
