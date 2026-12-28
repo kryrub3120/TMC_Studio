@@ -236,10 +236,13 @@ export function ProPanel({ share, pdf, cancelled, cycle, onCycle, onBeforeChecko
 }) {
   const { t, language } = useTranslation();
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  /** The server's own words, when it says why it will not sell. */
+  const [refusal, setRefusal] = useState<string | null>(null);
   const prices = getDisplayPrices(language).pro;
 
   const buy = async () => {
     setState('busy');
+    setRefusal(null);
     track(EVENTS.PLAN_SELECTED, { plan: 'pro', cycle, isAuthenticated: true, from: 'show' });
     try {
       await onBeforeCheckout();
@@ -252,6 +255,7 @@ export function ProPanel({ share, pdf, cancelled, cycle, onCycle, onBeforeChecko
       });
     } catch (error) {
       logger.error('Checkout error:', error);
+      if (error instanceof Error && (error as { code?: string }).code) setRefusal(error.message);
       setState('failed');
     }
   };
@@ -275,7 +279,7 @@ export function ProPanel({ share, pdf, cancelled, cycle, onCycle, onBeforeChecko
           {t(state === 'busy' ? 'pricing.processing' : 'showSheet.buy')}
         </button>
       </div>
-      {state === 'failed' && <p className="tmc-show-sheet-error" role="alert">{t('pricing.checkoutFailed')}</p>}
+      {state === 'failed' && <p className="tmc-show-sheet-error" role="alert">{refusal ?? t('pricing.checkoutFailed')}</p>}
       <div className="tmc-show-sheet-links">
         {onSaveFlat && <button type="button" data-testid="show-save-flat" onClick={onSaveFlat}>{t(share ? 'sharePost.saveFlat' : 'showSheet.saveFlat')}</button>}
         <button type="button" data-testid="show-compare" onClick={onCompare}>{t('showSheet.compare')}</button>
@@ -291,6 +295,14 @@ export function AccountPanel({ share, forPayment, onBeforeSignIn }: { share?: bo
   const sendSignInLink = useAuthStore((s) => s.sendSignInLink);
   const [email, setEmail] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'failed'>('idle');
+  // The page is on its way to Google: another tap would start the way anew.
+  const leaving = useAuthStore((s) => s.isOAuthInProgress);
+  useEffect(() => {
+    // "Back" from Google can bring this very page out of the browser's memory.
+    const back = (event: PageTransitionEvent) => { if (event.persisted) useAuthStore.getState().cancelOAuth(false); };
+    window.addEventListener('pageshow', back);
+    return () => window.removeEventListener('pageshow', back);
+  }, []);
 
   const attempt = async (action: () => Promise<void>, done: 'idle' | 'sent') => {
     setState('busy');
@@ -314,7 +326,7 @@ export function AccountPanel({ share, forPayment, onBeforeSignIn }: { share?: bo
         <p className="tmc-show-sheet-sent" role="status" data-testid="show-link-sent">{t('showSheet.linkSent', { email })}</p>
       ) : (
         <>
-          <button type="button" data-testid="show-google" disabled={state === 'busy'} onClick={() => void attempt(signInWithGoogle, 'idle')}>{t('showSheet.google')}</button>
+          <button type="button" data-testid="show-google" disabled={state === 'busy' || leaving} onClick={() => void attempt(signInWithGoogle, 'idle')}>{t('showSheet.google')}</button>
           <form onSubmit={(event) => { event.preventDefault(); void attempt(() => sendSignInLink(email.trim()), 'sent'); }}>
             <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} aria-label={t('auth.email')} placeholder={t('auth.email')} data-testid="show-email" />
             <button type="submit" className="tmc-show-main" data-testid="show-send-link" disabled={state === 'busy'}>{t('showSheet.sendLink')}</button>

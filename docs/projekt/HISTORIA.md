@@ -39,5 +39,6 @@ Krystian przetestował 0.25.0. Zasada: jeden PR na obszar, scalane po kolei, po 
   potwierdził: zdanie bez pola do zaznaczenia, zapis wersji i godziny, mail „Witamy”.
 - #439, #440: gładzik na Macu klatkował i był za mało czuły; język znikał z górnego paska po zalogowaniu i przy
   wejściu ze strony głównej.
-- W toku w chwili pisania: #436 (iPhone, drugi zakup Pro) i przeglądanie sesji treningowej (#441, zastąpił #435).
+- #436: na iPhonie strona się przybliżała i ucinała, a konto Pro mogło kupić Pro drugi raz.
+- W toku w chwili pisania: przeglądanie sesji treningowej (#441, zastąpił #435).
 - Powstała strona „Stan projektu” (`stan-projektu/`), bo Krystian chce jednej kartki: co jest, a czego nie ma.

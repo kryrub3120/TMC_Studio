@@ -55,14 +55,18 @@ z krótkim podsumowaniem** (jego prośba, 28.12). Źródło i kroki:
 [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md). Link z innego konta nie zadziała:
 opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego jednego.
 
-## 4. Stan po 28.12.2026, 00:50
+## 4. Stan po 28.12.2026, 01:00
 
 - **Na stronie od 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po
   wylogowaniu), #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu, język w górnym
-  pasku), #440 (język po wejściu ze strony głównej na tablicę). Bazy migracje po `20261231110000`.
+  pasku), #440 (język po wejściu ze strony głównej na tablicę), #436 (iPhone: pola nie przybliżają strony, konto
+  Pro nie dostaje oferty Pro po logowaniu, jeden klik Google; serwer odmawia drugiej subskrypcji tego samego
+  planu). Bazy migracje po `20261231110000`.
+- **Nienaprawione:**
+  - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
+  - Przejście z Pro na Team przez nowy zakup zostawia starą subskrypcję Pro: klient płaciłby dwa razy.
+    **Naprawić przed startem sprzedaży; pierwsze zadanie po sesji.**
 - **W toku:**
-  - #436: iPhone (przybliżanie pól, podwójne logowanie, oferta Pro dla konta Pro) i blokada drugiego zakupu tego
-    samego planu. Ma zgodę na scalenie po zielonych testach.
   - Przeglądanie sesji treningowej: szkic PR #441 (zastąpił #435, ma jego opis i makietę, `docs/projekt/opisy/sesja.md`).
     Części 1 i 2 napisane; zostały testy układu w poziomie, zrzuty, pełne E2E i `EDITOR_RULES.md`. Wchodzi ostatnie.
     Nowy wygląd, więc scalenie po zgodzie. Link do całej sesji (część 3) później, po osobnym „tak” na zmianę bazy.
@@ -85,11 +89,14 @@ Mac:
 6. W oknie logowania (też po „Nie pamiętam hasła”) jest zdanie o regulaminie, 16 latach i prywatności, oba linki
    otwierają się po polsku (#437).
 
-iPhone (po scaleniu #436):
-7. Stuknięcie w pole tekstowe nie przybliża i nie ucina strony.
-8. Film 2,5D, „Kontynuuj z Google”: przycisk reaguje raz, konto z Pro nie dostaje propozycji kupna Pro.
-9. Konto z Pro nie może kupić Pro drugi raz.
-10. „Wstecz” po logowaniu Google: czy nie prowadzi na strony Google.
+iPhone (#436): testy I1–I6 z [opisu #436](https://github.com/kryrub3120/TMC_Studio/pull/436):
+- I1. Zmień nazwę tablicy i zamknij klawiaturę: nic się nie przybliża ani nie ucina.
+- I2. Wyloguj się (wylogowuje wszystkie urządzenia), zrób animację, „Zapisz film 2,5D”, jeden raz Google: konto
+  Pro nie dostaje propozycji Pro, film się zapisuje.
+- I3. ☰ → „Konto i ustawienia”: widać, kto jest zalogowany.
+- I4. Obróć telefon w poziom i z powrotem: nic nie jest ucięte.
+- I5. Po logowaniu „wstecz” w Chrome: jeśli coś się rozsypie, nagraj (to nie było poprawiane).
+- I6. Film → „Zapisz do galerii”.
 
 ### Czego Krystian jeszcze nie sprawdził (tmcstudio.app)
 
@@ -191,7 +198,6 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 - **Zgody przy koncie (#437):** wersja i godzina akceptacji są w `app_metadata` użytkownika (bez migracji; godzina =
   utworzenie konta). Mail „Witamy” tylko dla kont od 28.12.2026 i do 14 dni. Prawdziwej wysyłki nie sprawdzono.
   Eksport danych konta nie zawiera tego zapisu, polityka prywatności o nim nie wspomina.
-- **Pro → Team** przez nowy zakup zostawia starą subskrypcję Pro (dwie opłaty), także po #436.
 - Google loguje bez wyboru konta, gdy w przeglądarce jest jedno.
 - **Testy w chmurze:** E2E w częściach `--shard=1/2`, `2/2` (po ok. 5 min); `touch-ink` „rotation” bywa czerwony
   także na `main`. Silnik Safari: `webkit2gtk-driver` + `xvfb`, albo WebKit Playwright z obrazu

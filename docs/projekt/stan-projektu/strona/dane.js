@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 00:50',
+  data: '28 grudnia 2026, 01:00',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'O 00:35 weszły: płynniejszy gładzik i język w górnym pasku.',
+  zmiana: 'O 01:00 weszły: poprawki na iPhonie i blokada drugiego zakupu Pro.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -44,7 +44,8 @@ const STAN = {
       ['test', 'Menu i paski, pion i poziom'],
       ['test', 'iPad'],
       ['test', 'Telefon i tablet z Androidem'],
-      ['trwa', 'iPhone: logowanie z filmu, konto, Wstecz'],
+      ['test', 'iPhone: logowanie z filmu, konto', 'weszło 01:00'],
+      ['trwa', 'iPhone: „Wstecz” w Chrome'],
     ]},
     { n: 'Konto i plany', p: [
       ['ok', 'Konto na e-mail, maile z linkiem'],
@@ -53,7 +54,7 @@ const STAN = {
       ['test', 'Dwa urządzenia, nic nie ginie'],
       ['test', 'Dane poprzedniego konta po wylogowaniu', 'weszło 00:07'],
       ['test', 'Regulamin przy koncie i mail powitalny', 'weszło 00:20'],
-      ['trwa', 'Kupowanie Pro', 'błąd na iPhonie'],
+      ['trwa', 'Kupowanie Pro i przejście na Team'],
       ['brak', 'Logowanie Apple', 'ok. 10 stycznia'],
     ]},
     { n: 'Team i Klub', p: [
@@ -88,15 +89,15 @@ const STAN = {
     ]},
   ],
   klikaj: [
+    'iPhone: film 2,5D z logowaniem',
     'Gładzik i język w górnym pasku',
     'Nowe konto przez Google: przychodzi mail „Witamy”',
     'Wylogowanie i drugie konto w jednym Chrome (D1)',
     'Skład: nazwa drużyny zostaje po odświeżeniu (M2)',
     'Sesja: zmiana zostaje po odświeżeniu (M3)',
-    'Wydruk sesji: cztery układy (M4)',
   ],
   nieKlikaj: [
-    'iPhone: film 2,5D z logowaniem',
+    'iPhone: „Wstecz” w Chrome',
     'Kupowanie Pro',
     'Przeglądanie i usuwanie w sesji',
   ],
