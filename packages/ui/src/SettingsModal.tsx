@@ -1363,7 +1363,7 @@ export function SettingsModal({
               {!canAddToSelectedTeam && (
                 <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                   <p className="text-sm text-yellow-600 dark:text-yellow-400">
-                    ⭐ {t('settings.squadFull')}
+                    ⭐ {t(isPro ? 'settings.squadFull' : 'settings.squadFullFree')}
                   </p>
                 </div>
               )}

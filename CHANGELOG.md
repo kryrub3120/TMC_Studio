@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Pełny skład mówi teraz wprost o limicie (Free: 11 w składzie; Pro i Team: 35 na drużynę). „+ Zawodnik” i „Wklej listę” pokazują dymek także na iPadzie i telefonie.
 - Trener z Passem, który kupuje Team, najpierw widzi ostrzeżenie: co ma teraz, co dokupuje, ile razem płaci i że TMC Studio Pro płaci dwa razy. Obie subskrypcje zostają.
 - Po hiszpańsku Pro kosztuje 9 € miesięcznie i 90 € rocznie, a Team 29 € i 290 €. Kto płaci już w innej walucie, płaci w niej dalej, bo Stripe nie pozwala na dwie waluty u jednego klienta. Team miesięczny ma w Stripe nową cenę, bo do użytej nie dało się dodać euro; stara dalej liczy się jako Team.
 - Usunięty otwarty projekt od razu znika z boiska (otwiera się inny albo pusta tablica), więc nie zapisuje się po cichu jako nowa kopia i nie blokuje „Przywróć” na planie Free. „Cofnij” też pilnuje limitu.

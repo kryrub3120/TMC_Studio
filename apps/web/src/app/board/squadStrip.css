@@ -2,7 +2,7 @@
 .squad-strip { position: absolute; left: 12px; right: 12px; bottom: 6px; z-index: 30; pointer-events: auto; color: #f8fafc; font-size: 14px; font-weight: 600; }
 .squad-strip section { display: flex; align-items: center; gap: 6px; height: 60px; padding: 0 8px; border-radius: 20px; background: #0b1425; border: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent); box-shadow: 0 6px 24px #02061747; }
 .squad-strip button { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; border-radius: 14px; touch-action: manipulation; }
-.squad-strip button:disabled { opacity: .43; }
+.squad-strip button:disabled, .squad-strip button[data-full] { opacity: .43; }
 .squad-strip button:enabled:active { filter: brightness(1.25); }
 .squad-strip button:focus-visible, .squad-strip input:focus-visible, .squad-strip textarea:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
 .squad-strip input, .squad-strip textarea { min-width: 0; min-height: 44px; border: 1px solid #ffffff50; border-radius: 12px; background: #0d1526; color: #f8fafc; padding: 0 10px; font-size: 16px; }
@@ -44,6 +44,9 @@
 .strip-popover b { min-width: 28px; text-align: center; font-size: 18px; }
 .squad-strip .strip-popover input { width: 170px; }
 .squad-strip .strip-popover .strip-number { width: 56px; text-align: center; background: #f8fafc; color: #0b1425; font-weight: 800; }
+.strip-full { width: 444px; max-width: 100%; display: flex; align-items: center; gap: 10px; }
+.strip-full span { flex: 1; font-size: 14px; line-height: 1.35; color: #fff; padding-left: 4px; }
+.squad-strip .strip-full .strip-icon { background: #ffffff18; }
 .strip-paste { width: 330px; max-width: 100%; display: grid; gap: 8px; }
 .squad-strip .strip-paste textarea { height: 120px; resize: none; padding: 8px 12px; font-weight: 500; }
 .strip-paste > div { display: flex; gap: 6px; }

@@ -985,7 +985,7 @@ export const en = {
     playersCount: '{{count}}/{{max}} players',
     proFeature: 'Pro Feature',
     squadFreeHint: 'Free plan allows up to 11 squad players. Pro and Team allow up to 35 per team (max 140 total).',
-    squadFull: 'The selected team is full. Pro and Team allow 35 players per team.',
+    squadFull: 'This team already has 35 players, the most a team can have.', squadFullFree: 'Free plan: up to 11 players in your squad. Pro and Team: 35 per team.',
     name: 'Name',
     playerName: 'Player name',
     numberShort: '#',
