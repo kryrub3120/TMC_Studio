@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 12:35',
+  data: '28 grudnia 2026, 19:50',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'OpenCode potwierdził komunikat o limicie 11 zawodników. „Wstecz” na iPhonie czeka na test.',
+  zmiana: 'Nowa sesja lub ćwiczenie nie tworzy już kopii grafiki. Wysyłka newslettera ustawiona.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -32,7 +32,7 @@ const STAN = {
       ['test', 'Link do animacji i lista linków'],
     ]},
     { n: 'Sesje treningowe', p: [
-      ['test', 'Tworzenie sesji, data, kalendarz'],
+      ['test', 'Tworzenie sesji, data, kalendarz', 'bez kopii grafiki: 19:41'],
       ['test', 'Karta ćwiczenia i jej PDF'],
       ['test', 'Wydruk sesji w 4 układach', 'Mac: OpenCode ok'],
       ['test', 'Przeglądanie sesji i usuwanie ćwiczeń', 'Mac: OpenCode ok'],
@@ -79,7 +79,7 @@ const STAN = {
       ['test', 'Oferty PDF'],
       ['test', 'Social Media', 'Instagram, TikTok, X w Bufferze'],
       ['trwa', 'Statystyki Google', 'brak dostępu'],
-      ['trwa', 'Wysyłka newslettera'],
+      ['test', 'Wysyłka newslettera', 'ustawiona 19:41'],
     ]},
     { n: 'Start sprzedaży', p: [
       ['trwa', 'Regulamin i polityka', 'są na stronie, u prawnika'],
