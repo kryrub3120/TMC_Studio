@@ -48,6 +48,11 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 Od 27.12.2026, 21:27, całość koordynował projekt Claude „INTEGRATOR TMC 2”. 28.12 ok. 00:50 Krystian zapowiedział
 przejście na drugie konto: kto je przejmuje („przejmij koordynację”), wpisuje się tutaj.
 
+### Tester (OpenCode)
+
+Drobne testy robi OpenCode uruchamiany przez Krystiana. Jak pisać mu zadania, co robić z wynikami i gotowe teksty
+zadań 4–9: [`docs/agents/TESTER.md`](agents/TESTER.md). Przeczytaj, zanim zlecisz albo przyjmiesz test.
+
 ### Zaraz po przejęciu: „Stan projektu”
 
 **Po każdym scaleniu i po każdym wyniku testu zaktualizuj stronę „Stan projektu” i ZAWSZE pokaż Krystianowi link
@@ -73,6 +78,9 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
   - Właściciel Pass kupujący Team nadal dostaje drugą subskrypcję (opis #446, „Not covered”).
 - **W budowie:** „Wstecz” na iPhonie, wysyłka newslettera.
+- **Otwarte, do zrobienia:** ostrzeżenie o Pass i Team z ceną w euro (makieta i cena Team 29 € / 290 € zaakceptowane);
+  błąd M7 (wyżej).
+- **Od testera czekamy:** wyniki zadań 4–9 (`docs/agents/TESTER.md`).
 - **Testy Krystiana przy ok. 90%** (jego decyzja, 28.12): najpierw wdrażamy jak najwięcej, potem JEDNA lista,
   najpierw Mac, potem iPhone (niżej; dopisuj punkty po każdym scaleniu).
 - **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
