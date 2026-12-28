@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 11:20',
+  data: '28 grudnia 2026, 12:35',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'Weszła poprawka pełnego składu: aplikacja mówi teraz, jaki jest limit. Czeka na sprawdzenie.',
+  zmiana: 'OpenCode potwierdził komunikat o limicie 11 zawodników. „Wstecz” na iPhonie czeka na test.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -45,12 +45,12 @@ const STAN = {
       ['test', 'iPad'],
       ['test', 'Telefon i tablet z Androidem'],
       ['test', 'iPhone: logowanie z filmu, konto', 'weszło 01:00'],
-      ['trwa', 'iPhone: „Wstecz” w Chrome'],
+      ['test', 'iPhone: „Wstecz” w Chrome', 'weszło 12:26'],
     ]},
     { n: 'Konto i plany', p: [
       ['ok', 'Konto na e-mail, maile z linkiem'],
       ['ok', 'Logowanie przez Google'],
-      ['test', 'Darmowy skład do 11 zawodników', 'komunikat poprawiony'],
+      ['test', 'Darmowy skład do 11 zawodników', 'telefon: OpenCode ok'],
       ['test', 'Dwa urządzenia, nic nie ginie'],
       ['test', 'Dane poprzedniego konta po wylogowaniu', 'weszło 00:07'],
       ['test', 'Regulamin przy koncie i mail powitalny', 'weszło 00:20'],
@@ -89,15 +89,14 @@ const STAN = {
     ]},
   ],
   klikaj: [
-    'iPhone: film 2,5D z logowaniem',
+    'iPhone: film 2,5D z logowaniem, potem „Wstecz”',
     'Gładzik i język w górnym pasku',
     'Nowe konto przez Google: przychodzi mail „Witamy”',
     'Wylogowanie i drugie konto w jednym Chrome (D1)',
-    'Link sesji: S11; iPhone: L2 i limit 11 na Free (D2)',
+    'Link sesji: S11; iPhone: L2',
     'iPhone i iPad: sesja (S1–S11)',
   ],
   nieKlikaj: [
-    'iPhone: „Wstecz” w Chrome',
     'Kupowanie Pro (próbny zakup zrobimy razem)',
   ],
   krystian: [

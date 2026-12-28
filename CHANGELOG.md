@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Na telefonie nie łamią się już wyrazy w strefach Throwinpedii, w tabeli planów sklepu (Pass) i w dolnym menu bibliotek. W cenniku przy „5 ×” jest kwota, a we wpisie „Strata po aucie” poprawiona literówka.
 - Po zalogowaniu przez Google „wstecz” w przeglądarce nie prowadzi już na strony Google.
 - Pełny skład mówi teraz wprost o limicie (Free: 11 w składzie; Pro i Team: 35 na drużynę). „+ Zawodnik” i „Wklej listę” pokazują dymek także na iPadzie i telefonie.
 - Trener z Passem, który kupuje Team, najpierw widzi ostrzeżenie: co ma teraz, co dokupuje, ile razem płaci i że TMC Studio Pro płaci dwa razy. Obie subskrypcje zostają.

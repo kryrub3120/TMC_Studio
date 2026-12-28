@@ -77,14 +77,14 @@ Zrobione:
 | 3 | Testy na Macu (konto Free) | M7 źle (poprawione w #453, sprawdza to zadanie 10), S7 bez rysunków; reszta M2–M8, S1–S10 bez S5 ok |
 | 9 | Testy na koncie Pro | 28.12: M5, M7, M9, M10, P2, S7 ok (sprawdził OpenCode; Chrome, 0.25.0). Szło na koncie Krystiana z jego projektami, nie na osobnym testowym |
 | 10 | Kosz na koncie Free | 28.12: KO1–KO3 ok |
-| 6 | Konto darmowe i logowanie | 28.12: D1, D3, L4 ok; D2 źle (przy 11 zawodnikach brak widocznego komunikatu); L2 nie dało się sprawdzić. D2 poprawione w #458, do sprawdzenia |
+| 6 | Konto darmowe i logowanie | 28.12: D1, D3, L4 ok; D2 źle (przy 11 zawodnikach brak widocznego komunikatu); L2 nie dało się sprawdzić. D2 poprawione w #458; 28.12 OpenCode ok (Free, Chrome w szerokości telefonu), prawdziwy telefon i iPad niesprawdzone |
+| 5 | Przegląd stron w 3 językach | 28.12: 7 błędów (cennik, łamane wyrazy, literówka), poprawione; USD/EUR po hiszpańsku załatwił #454 |
 
 Bez wyniku, w tej kolejności:
 
 | Konto | Nr | Zadanie | Stan |
 | --- | --- | --- | --- |
-| bez logowania | 5 | Przegląd stron w 3 językach | wpisane w czacie projektu |
-| bez logowania | 8 | Konkurencja i ceny | przekazane |
+| bez logowania | 8 | Konkurencja i ceny | w toku |
 | Instagram | 4 | Literówka | przekazane |
 | Team | 7 | Dwa konta naraz | na końcu, po uzgodnieniu z Krystianem |
 
@@ -93,18 +93,6 @@ Bez wyniku, w tej kolejności:
 Do każdego dopisz format raportu z góry.
 
 ## Bez logowania
-
-### 5. Przegląd stron w trzech językach
-
-```
-BEZ LOGOWANIA, w oknie prywatnym. Nie wylogowuj konta w zwykłym oknie.
-Przejrzyj w przeglądarce, bez logowania, strony: https://tmcstudio.app, https://rondopedia.com, https://throwinpedia.com, https://defensopedia.com, https://tacticsmadeclear.store.
-Każdą sprawdź po polsku, angielsku i hiszpańsku, w szerokości 1440 px i 390 px. Otwórz stronę główną, cennik, blog, regulamin, politykę prywatności i 3 przykładowe ćwiczenia, jeśli są.
-Szukaj: martwych linków, tekstu w złym języku, literówek, uciętych lub nachodzących napisów, brakujących obrazków, różnych cen za to samo w różnych miejscach.
-Nie kupuj, nie wysyłaj formularzy, nie zapisuj się do newslettera, nie zmieniaj kodu.
-„Wkrótce” przy zakupie Defensopedii jest celowe.
-Wynik: tabela z adresem, językiem, szerokością, opisem problemu i zrzutem. Najpierw rzeczy poważne. Osobno napisz, czego nie sprawdziłeś.
-```
 
 ### 8. Konkurencja i ceny
 

@@ -52,6 +52,12 @@ describe('PricingPage Pass section', () => {
     expect(html).toMatch(/11,99[\u00A0 ]€/);
   });
 
+  it('shows the amount in the "5 × Pro" line of the Team calculator', () => {
+    expect(renderPricing('en')).toContain('5 × $9/mo');
+    expect(renderPricing('pl')).toContain('5 × 29 PLN/mies.');
+    expect(renderPricing('es')).toMatch(/5 × 9[\u00A0 ]€\/mes/);
+  });
+
   it('has the pass keys in all three locales', () => {
     for (const locale of [en, pl, es]) {
       expect(locale.pricingPage.pass.title).toBeTruthy();
