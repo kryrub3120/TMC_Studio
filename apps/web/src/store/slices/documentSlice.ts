@@ -205,8 +205,11 @@ export interface DocumentSlice {
   exportBoardToFile: () => void;
   /** Load a board from an uploaded .json file. Returns false on invalid file. */
   importBoardFromFile: (file: File) => Promise<boolean>;
-  /** `blankForSameTeams`: an empty pitch that takes the teams of the open board along. */
-  newDocument: (blankForSameTeams?: boolean) => void;
+  /**
+   * `blankForSameTeams`: an empty pitch that takes the teams of the open board along.
+   * `keepCloudProjectLink`: keep the previous board's reload link until the new one is saved.
+   */
+  newDocument: (blankForSameTeams?: boolean, options?: { keepCloudProjectLink?: boolean }) => void;
 
   // Sprint G: manual save (Cmd+S) — always generates thumbnail, returns cloud result
   manualSave: () => Promise<boolean>;
@@ -422,7 +425,7 @@ export const createDocumentSlice: StateCreator<
       return true;
     },
 
-    newDocument: (blankForSameTeams = false) => {
+    newDocument: (blankForSameTeams = false, options?: { keepCloudProjectLink?: boolean }) => {
       const doc = createDocument(translate("common.untitledBoard"));
       // A new project starts with the look the coach keeps; saved ones keep their own.
       const kept = useUIStore.getState().coachingProfile.captionStyle;
@@ -455,7 +458,13 @@ export const createDocumentSlice: StateCreator<
         currentStepIndex: 0,
         plainPitchLinesBackup: null,
       });
-      persistCloudProjectId(null, doc.createdAt);
+      if (options?.keepCloudProjectLink) {
+        // Keep the previous board's reload link until the new project is saved:
+        // closing the tab while the create request is in flight restores that board.
+        seen = null;
+      } else {
+        persistCloudProjectId(null, doc.createdAt);
+      }
       if (blankForSameTeams) return;
       // Reset tutorial for new empty board
       import("../useUIStore")

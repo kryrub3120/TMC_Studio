@@ -27,6 +27,7 @@ import {
   type SessionPlanDetails,
   clearLocalStorage, hasLocalStorageDocument, newSessionDate, planDisplayName, planNameFromTemplate } from '@tmc/core';
 import { useBoardStore } from '../store';
+import { persistCloudProjectId } from '../store/slices/documentSlice';
 import { useAuthStore } from '../store/useAuthStore';
 import { useUIStore } from '../store/useUIStore';
 import { useEntitlements } from './useEntitlements';
@@ -116,6 +117,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   const saveToCloud = useBoardStore((s) => s.saveToCloud);
   const fetchCloudProjects = useBoardStore((s) => s.fetchCloudProjects);
   const newDocument = useBoardStore((s) => s.newDocument);
+  const saveDocument = useBoardStore((s) => s.saveDocument);
   const markDirty = useBoardStore((s) => s.markDirty);
   const clearAutoSaveTimer = useBoardStore((s) => s.clearAutoSaveTimer);
   const isDirty = useBoardStore((s) => s.isDirty);
@@ -219,20 +221,31 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
 
     // Flush the current editor before switching documents. This also prevents
     // exercise/session metadata typed immediately before creation from being lost.
-    const unsaved = useBoardStore.getState().isDirty;
-    if (authIsAuthenticated && (cloudProjectId || (content && isDirty) || (animation && unsaved))) {
+    const current = useBoardStore.getState();
+    const unsaved = current.isDirty;
+    // The guest board may still be awaiting its first autosave after sign-in.
+    // Conversely, saving a just-deleted active project would recreate it.
+    const activeDeleted = Boolean(current.cloudProjectId && current.cloudProjectId === deletedActiveId.current);
+    if (authIsAuthenticated && !activeDeleted && (current.cloudProjectId || unsaved)) {
       clearAutoSaveTimer();
-      // The guest board may still be awaiting its first autosave after sign-in.
-      // Conversely, saving a just-deleted active project would recreate it.
-      if (!content || !cloudProjectId || cloudProjectId !== deletedActiveId.current) {
-        const saved = await saveToCloud();
-        if (content && !saved) {
+      const saved = await saveToCloud();
+      if (!saved) {
+        if (unsaved) {
+          // Keep the board, its dirty flag and the local copy; the timer was
+          // cleared above, so arm the autosave retry again.
+          saveDocument();
+          markDirty();
+          if (content) savePendingContentImport(content.request);
+          showError(t('projectToast.saveCloudFailed'));
+          return;
+        }
+        if (content) {
           savePendingContentImport(content.request);
           showError(t('projectToast.saveCloudFailed'));
           return;
         }
         // One tap must never cost the coach the board they were working on.
-        if (animation && !saved) {
+        if (animation) {
           showError(t('projectToast.saveCloudFailed'));
           return;
         }
@@ -294,8 +307,9 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       return;
     }
 
-    // Create the project
-    newDocument(animation);
+    // Create the project. Signed in, keep the previous board's reload link until
+    // this project is saved, so closing the tab during the request restores it.
+    newDocument(animation, { keepCloudProjectLink: authIsAuthenticated });
     useBoardStore.setState((state) => ({
       document: {
         ...state.document,
@@ -330,6 +344,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       history: sourceBoard ? [{ elements: structuredClone(sourceBoard.steps[0]?.elements ?? []), selectedIds: [] }] : state.history,
       historyIndex: sourceBoard ? 0 : state.historyIndex,
       currentStepIndex: 0,
+      ...(authIsAuthenticated ? { isDirty: false } : {}),
     }));
     // Only switch views once the drill has passed the project limit and save checks.
     if (content?.request.kind === 'drill' && seed?.type === 'exercise' && seed.board) {
@@ -342,13 +357,23 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
       try {
         const success = await saveToCloud();
         if (success) {
+          // Save the new board and its id locally: a reload right after creation
+          // must open the new project, not the previous board.
+          saveDocument();
           await fetchCloudProjects();
           showToast(t('projectToast.savedCloud'));
         } else {
+          // Keep the new board locally without a cloud id; it uploads after a reload.
+          persistCloudProjectId(null, useBoardStore.getState().document.createdAt);
+          saveDocument();
+          markDirty();
           showError(t('projectToast.saveCloudFailed'));
         }
       } catch (error) {
         logger.error('Cloud save error:', error);
+        persistCloudProjectId(null, useBoardStore.getState().document.createdAt);
+        saveDocument();
+        markDirty();
         showError(t('projectToast.cloudSaveError'));
       }
     } else {
@@ -376,6 +401,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     boardDoc,
     coachingProfile,
     newDocument,
+    saveDocument,
     showToast, showError,
     saveToCloud,
     loadFromCloud,

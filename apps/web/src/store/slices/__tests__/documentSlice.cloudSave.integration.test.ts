@@ -91,7 +91,7 @@ import {
   createSelectionSlice,
   createStepsSlice,
 } from '../index';
-import { CLOUD_PROJECT_STORAGE_KEY } from '../documentSlice';
+import { CLOUD_PROJECT_STORAGE_KEY, persistCloudProjectId } from '../documentSlice';
 import { useUIStore } from '../../useUIStore';
 
 function createTestStore() {
@@ -253,6 +253,78 @@ describe('cloud save integrity', () => {
     store.getState().newDocument();
     expect(localStorage.getItem(CLOUD_PROJECT_STORAGE_KEY)).toBeNull();
     expect(store.getState().cloudProjectId).toBeNull();
+  });
+
+  it('keeps the previous board link while a new cloud document is still being created', async () => {
+    const store = createTestStore();
+    store.getState().markDirty();
+    await runAutosave(store);
+    const link = localStorage.getItem(CLOUD_PROJECT_STORAGE_KEY);
+    const previousCreatedAt = store.getState().document.createdAt;
+
+    store.getState().newDocument(false, { keepCloudProjectLink: true });
+    expect(store.getState().cloudProjectId).toBeNull();
+    expect(localStorage.getItem(CLOUD_PROJECT_STORAGE_KEY)).toBe(link);
+
+    // A reload during the request brings back the previous board under its id.
+    const reloaded = createTestStore();
+    expect(reloaded.getState().cloudProjectId).toBe('project-1');
+    expect(reloaded.getState().document.createdAt).toBe(previousCreatedAt);
+  });
+
+  it('keeps the previous board link while a new animation is still being created', async () => {
+    const store = createTestStore();
+    store.getState().markDirty();
+    await runAutosave(store);
+    const link = localStorage.getItem(CLOUD_PROJECT_STORAGE_KEY);
+    const previousCreatedAt = store.getState().document.createdAt;
+
+    store.getState().newDocument(true, { keepCloudProjectLink: true });
+    expect(store.getState().cloudProjectId).toBeNull();
+    expect(localStorage.getItem(CLOUD_PROJECT_STORAGE_KEY)).toBe(link);
+
+    const reloaded = createTestStore();
+    expect(reloaded.getState().cloudProjectId).toBe('project-1');
+    expect(reloaded.getState().document.createdAt).toBe(previousCreatedAt);
+  });
+
+  it('saves a new project and its id locally so a reload after creation opens it without a copy', async () => {
+    const store = createTestStore();
+    store.getState().markDirty();
+    await runAutosave(store);
+    const previousCreatedAt = store.getState().document.createdAt;
+
+    store.getState().newDocument(false, { keepCloudProjectLink: true });
+    store.setState((state) => ({ document: { ...state.document, projectType: 'session' } }));
+    store.getState().markDirty();
+    await runAutosave(store);
+    expect(store.getState().cloudProjectId).toBe('project-2');
+
+    const reloaded = createTestStore();
+    expect(reloaded.getState().cloudProjectId).toBe('project-2');
+    expect(reloaded.getState().document.createdAt).toBe(store.getState().document.createdAt);
+    expect(reloaded.getState().document.createdAt).not.toBe(previousCreatedAt);
+    expect(reloaded.getState().document.projectType).toBe('session');
+    expect(reloaded.getState().adoptLocalDocument()).toBe(false);
+  });
+
+  it('keeps a new document locally without an id when creation failed, leaving the previous project alone', async () => {
+    const store = createTestStore();
+    store.getState().markDirty();
+    await runAutosave(store);
+
+    store.getState().newDocument(false, { keepCloudProjectLink: true });
+    store.setState((state) => ({ document: { ...state.document, projectType: 'exercise' } }));
+    const newCreatedAt = store.getState().document.createdAt;
+    persistCloudProjectId(null, newCreatedAt);
+    store.getState().saveDocument();
+
+    const reloaded = createTestStore();
+    expect(reloaded.getState().cloudProjectId).toBeNull();
+    expect(reloaded.getState().document.createdAt).toBe(newCreatedAt);
+    expect(reloaded.getState().document.projectType).toBe('exercise');
+    expect(reloaded.getState().adoptLocalDocument()).toBe(true);
+    expect([...cloud.rows.keys()]).toEqual(['project-1']);
   });
 
   it('reports "saved" after a successful autosave', async () => {
