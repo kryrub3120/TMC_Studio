@@ -81,7 +81,11 @@ function onPopState() {
   }
   const back = seen - now;
   seen = now;
-  if (back <= 0) return schedule();
+  if (back <= 0) {
+    // The browser's "forward": fewer entries are left in front of us.
+    ahead = Math.max(0, ahead + back);
+    return schedule();
+  }
   ahead += back;
   const closing = layers.slice(-back).reverse();
   if (back > closing.length && armed) {
@@ -183,6 +187,11 @@ export function setExitPromptOpen(open: boolean) {
   if (open || !exitPrompt) return;
   armed = true;
   schedule();
+}
+
+/** Entries of ours still in front of the current one; leaving the page drops them. */
+export function entriesAhead() {
+  return ahead;
 }
 
 /** Whether "leave" can go back, or has to open another page. */
