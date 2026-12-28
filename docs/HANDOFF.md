@@ -215,8 +215,12 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
   utworzenie konta). Mail „Witamy” tylko dla kont od 28.12.2026 i do 14 dni. Prawdziwej wysyłki nie sprawdzono.
   Eksport danych konta nie zawiera tego zapisu, polityka prywatności o nim nie wspomina.
 - Google loguje bez wyboru konta, gdy w przeglądarce jest jedno.
-- **Testy w chmurze:** E2E w częściach `--shard=1/2`, `2/2` (po ok. 5 min); `touch-ink` „rotation” bywa czerwony
-  także na `main`. Silnik Safari: `webkit2gtk-driver` + `xvfb`, albo WebKit Playwright z obrazu
+- **Testy w chmurze:** CI na PR trwa ~4–5 min (28.12.2026, PR #448 i #449): E2E aplikacji w 5 shardach po 2 workery
+  (2,5–3,9 min), `e2e-sites` i `e2e-sites-a11y` równolegle, `build` i `test` równolegle z lintem, cache przeglądarki
+  Playwright (instalacja bez `--with-deps`). PR zmieniający tylko dokumenty (`docs/`, `tasks/`, `*.md` itd.) pomija
+  ciężkie joby i kończy się w ~20 s („Docs-only change: E2E skipped”); push na `main` zawsze odpala pełne CI.
+  Szczegóły i koszty po zmianie repo na prywatne: `docs/agents/CI.md`. `touch-ink` „rotation” bywa czerwony także
+  na `main`. Silnik Safari: `webkit2gtk-driver` + `xvfb`, albo WebKit Playwright z obrazu
   `mcr.microsoft.com/playwright` (bez dotyku w WebKitGTK).
 - **Sesje:** klik w ćwiczenie nie zmienia dziś boiska; otwarty panel z prawej chowa ustawienia zawodnika; Delete po
   kliknięciu wiersza mógłby skasować ćwiczenie zamiast zawodnika; plan jest szukany po dacie, nie po id.

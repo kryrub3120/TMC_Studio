@@ -66,6 +66,7 @@ Uruchomienie, build i miejsce na teksty każdej witryny:
 |---|---|
 | `../AGENTS.md` | **Start**: wartości produktu, flow zmian i PR, podział pracy |
 | `agents/LESSONS.md` | Błędy, których nie powtarzamy |
+| `agents/CI.md` | Jak działa CI: wymagane checki, joby, PR z samymi dokumentami, cache, koszty po zmianie na prywatne repo |
 | `EDITOR_RULES.md` | Uzgodnione decyzje o edytorze i widokach |
 | `agents/COORDINATOR.md` | Rola koordynatora projektu (Claude, Codex lub inny model): zasady, agenci, pułapki |
 | `HANDOFF.md` | **Bieżący stan** i zasady pracy na zmianę (konta Claude, Codex) |

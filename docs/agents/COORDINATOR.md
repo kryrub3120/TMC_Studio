@@ -61,6 +61,7 @@ Koordynator:
    - zmiana zachowania → aktualizacja `docs/content-sites/WORKFLOWS.md` w tym samym PR.
 4. **CI:** wymagane Lint & Type Check, Build, Run Tests, E2E Tests (+ DB Tests przy migracjach).
    Czerwone → popraw na tej samej gałęzi. Nie wyłączaj ani nie pomijaj testów.
+   Jak działa CI (joby, PR z samymi dokumentami, koszty): [`CI.md`](CI.md).
 5. **Merge** (robi Krystian albo koordynator na „scal N”, §2), potem sprawdź deploy (Netlify) i, przy migracji, workflow „Deploy DB migrations”.
 6. **Zapis**: `docs/HANDOFF.md`, `TASKS.md` ✅, ewentualnie `CHANGELOG.md` (`[Unreleased]`).
 
