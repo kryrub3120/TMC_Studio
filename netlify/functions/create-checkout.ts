@@ -7,7 +7,9 @@
  * - client_reference_id set from authenticated user, NOT from body
  * - customer_id/email from user profile, NOT from body
  * - priceId validated against allowlist in _stripeConfig.ts
- * - no second TMC Studio subscription: a customer paying for the plan or a higher one is refused (409)
+ * - no second TMC Studio subscription: a customer paying for the plan or a higher one is refused (409);
+ *   a Pro subscriber buying Team or the Pass, and a library Premium subscriber buying the Pass,
+ *   change that subscription instead (_planChange.ts)
  * - content products ({ product, cycle }) map to prices in _contentStripeConfig.ts;
  *   7-day trial once per user and product, no second subscription for access the user already has
  * - successUrl/cancelUrl validated against CORS allowlist (content checkout: absolute URLs on a content site)
@@ -44,6 +46,7 @@ import {
   type CheckoutLocale,
 } from './_checkoutConsent';
 import { UK_UNAVAILABLE_MESSAGE, isUkCountry, requestCountry } from './_ukBlock';
+import { createPlanChangeSession } from './_planChange';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
   apiVersion: '2025-12-15.clover',
@@ -116,26 +119,34 @@ const ALREADY_PAID_MESSAGE: Record<CheckoutLocale, string> = {
   es: 'Esta cuenta ya tiene este plan, así que no se te cobrará dos veces. Míralo en «Cuenta y ajustes».',
 };
 
+const PAYMENT_DUE_MESSAGE: Record<CheckoutLocale, string> = {
+  pl: 'Ostatnia płatność nie przeszła. Uregulujesz ją w „Zarządzaj subskrypcją”, a potem zmienisz plan.',
+  en: 'The last payment failed. Settle it under “Manage subscription”, then change your plan.',
+  es: 'El último pago ha fallado. Resuélvelo en «Gestionar suscripción» y después cambia de plan.',
+};
+
 /**
- * The TMC Studio plan this customer is paying for now, the Pass counted as Pro.
- * Asked of Stripe, not of the profile: a plan set by hand has no subscription to double.
+ * What this customer is paying for now. Asked of Stripe, not of the profile:
+ * a plan set by hand has no subscription to double.
  */
-async function paidPlanRank(customerId: string): Promise<number> {
-  let subscriptions: Stripe.Subscription[];
+async function paidSubscriptions(customerId: string): Promise<Stripe.Subscription[]> {
   try {
-    ({ data: subscriptions } = await stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 100 }));
+    const { data } = await stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 100 });
+    return data.filter((subscription) => ACCESS_STATUSES.has(subscription.status));
   } catch (error) {
     // A customer left from Test Mode pays for nothing; the checkout below replaces it.
-    if (isMissingStripeCustomer(error)) return 0;
+    if (isMissingStripeCustomer(error)) return [];
     throw error;
   }
-  return Math.max(0, ...subscriptions
-    .filter((subscription) => ACCESS_STATUSES.has(subscription.status))
-    .flatMap((subscription) => subscription.items.data.map(({ price }) => {
-      const content = CONTENT_PRICE_DETAILS[price.id];
-      const tier = content ? CONTENT_PRODUCT_TMC_TIER[content.product] : getTierFromPriceId(price.id);
-      return TIER_RANK[tier ?? 'free'];
-    })));
+}
+
+/** The TMC Studio plan those subscriptions give, the Pass counted as Pro. */
+function paidPlanRank(subscriptions: Stripe.Subscription[]): number {
+  return Math.max(0, ...subscriptions.flatMap((subscription) => subscription.items.data.map(({ price }) => {
+    const content = CONTENT_PRICE_DETAILS[price.id];
+    const tier = content ? CONTENT_PRODUCT_TMC_TIER[content.product] : getTierFromPriceId(price.id);
+    return TIER_RANK[tier ?? 'free'];
+  })));
 }
 
 type ContentCheckout =
@@ -342,16 +353,49 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
       .single();
 
     // ── No second subscription for a plan already paid for ───────
-    // A higher plan stays open: Pro may buy Team.
-    if (
-      !isContentCheckout && profile?.stripe_customer_id
-      && await paidPlanRank(profile.stripe_customer_id) >= TIER_RANK[getTierFromPriceId(priceId)]
-    ) {
+    const customerId = profile?.stripe_customer_id;
+    const paid = customerId && (!isContentCheckout || body.product === 'pass')
+      ? await paidSubscriptions(customerId)
+      : [];
+    if (!isContentCheckout && paidPlanRank(paid) >= TIER_RANK[getTierFromPriceId(priceId)]) {
       return {
         statusCode: 409,
         ...corsHeaders,
         body: JSON.stringify({ error: ALREADY_PAID_MESSAGE[checkoutLocale], code: 'already_subscribed' }),
       };
+    }
+
+    // ── Moving to a plan that includes what is paid: change that subscription ──
+    // Team includes TMC Studio Pro. The Pass includes Pro and the libraries. A Pass is never
+    // replaced by Team, because it also pays for the libraries. Pro goes first (it costs more);
+    // the webhook ends whatever else the Pass covers.
+    const owned = (matches: (priceId: string) => boolean) =>
+      paid.filter((subscription) => matches(subscription.items.data[0]?.price.id ?? ''));
+    const pro = owned((id) => getTierFromPriceId(id) === 'pro');
+    const covered = isContentCheckout
+      ? [...pro, ...owned((id) => (CONTENT_PRICE_DETAILS[id]?.product ?? 'pass') !== 'pass')]
+      : getTierFromPriceId(priceId) === 'team' ? pro : [];
+    if (customerId && covered.length > 0) {
+      if (covered.some((subscription) => subscription.status === 'past_due')) {
+        return {
+          statusCode: 409,
+          ...corsHeaders,
+          body: JSON.stringify({ error: PAYMENT_DUE_MESSAGE[checkoutLocale], code: 'payment_due' }),
+        };
+      }
+      const absolute = (url: string) => new URL(url, origin ?? 'https://tmcstudio.app');
+      const done = absolute(successUrl);
+      // The app waits for this plan: the account is already paid, so "not Free" says nothing.
+      if (!isContentCheckout) done.searchParams.set('plan', 'team');
+      const change = await createPlanChangeSession(stripe, {
+        customerId,
+        subscription: covered[0],
+        priceId,
+        locale: checkoutLocale,
+        returnUrl: absolute(cancelUrl).href,
+        doneUrl: done.href,
+      });
+      return { statusCode: 200, ...corsHeaders, body: JSON.stringify({ url: change.url }) };
     }
 
     // ── Determine tier from priceId ──────────────────────────────

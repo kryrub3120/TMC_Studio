@@ -330,6 +330,26 @@ async function upsertEntitlement(
 }
 
 /**
+ * The Pass includes TMC Studio Pro and every library. A plan change moves one subscription to
+ * it; any other one it covers stops renewing, so nobody keeps paying twice. The period already
+ * paid for stays, and no money moves here.
+ */
+async function endWhatThePassCovers(subscriptions: Stripe.Subscription[]): Promise<void> {
+  const isPass = (plan: SubscriptionPlan | null) => plan?.kind === 'content' && plan.product === 'pass';
+  // Only a Pass that is really paid (or on trial): a failed change must not end anything.
+  if (!subscriptions.some((s) => isActivePaidStatus(s.status) && isPass(getSubscriptionPlan(s)))) return;
+
+  for (const subscription of subscriptions) {
+    const plan = getSubscriptionPlan(subscription);
+    const covered = plan?.kind === 'content' ? !isPass(plan) : plan?.tier === 'pro';
+    if (!covered || !TIER_GRANTING_STATUSES.has(subscription.status) || subscription.cancel_at_period_end) continue;
+    await stripe.subscriptions.update(subscription.id, { cancel_at_period_end: true });
+    subscription.cancel_at_period_end = true;
+    console.log(`Subscription ${maskId(subscription.id)} is covered by the Pass and will not renew`);
+  }
+}
+
+/**
  * Recalculate everything a Stripe customer is entitled to from ALL of their subscriptions:
  * - every content-library subscription (Rondopedia/Throwinpedia Premium, Pass) → entitlements row;
  * - profiles.subscription_tier = team > pro (TMC Pro or Pass) > free.
@@ -344,6 +364,7 @@ async function upsertEntitlement(
 async function syncCustomer(customerId: string, preferredUserId?: string | null): Promise<void> {
   const subscriptions = await listCustomerSubscriptions(customerId);
   const userId = await resolveUserId(customerId, preferredUserId);
+  await endWhatThePassCovers(subscriptions);
 
   let hasTierSubscription = false;
   for (const subscription of subscriptions) {

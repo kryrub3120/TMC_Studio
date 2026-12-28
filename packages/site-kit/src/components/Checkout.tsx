@@ -48,7 +48,8 @@ export function CheckoutButton({ language, product, cycle, className, disabled, 
         product, cycle, locale: language, successUrl: successUrl.href, cancelUrl: cancelUrl.href,
       });
       const destination = new URL((await response.json()).url);
-      if (destination.origin !== 'https://checkout.stripe.com') throw new Error('Invalid Stripe Checkout URL');
+      // billing.stripe.com: a TMC Studio Pro subscription being changed to the Pass.
+      if (!['https://checkout.stripe.com', 'https://billing.stripe.com'].includes(destination.origin)) throw new Error('Invalid Stripe Checkout URL');
       track('checkout_started');
       location.assign(destination.href);
     } catch (error) {

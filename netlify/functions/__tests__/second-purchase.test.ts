@@ -8,6 +8,10 @@ const mocks = vi.hoisted(() => ({
   subscriptionsList: vi.fn(),
   getUser: vi.fn(),
   customerId: 'cus_1' as string | null,
+  portalCreate: vi.fn(),
+  configurationsList: vi.fn(),
+  configurationsCreate: vi.fn(),
+  entitlements: [] as Array<{ product: string; status: string }>,
 }));
 
 vi.hoisted(() => {
@@ -20,7 +24,15 @@ vi.hoisted(() => {
 vi.mock('stripe', () => {
   class StripeError extends Error {}
   const MockStripe = vi.fn(function () {
-    return { checkout: { sessions: { create: mocks.sessionsCreate } }, subscriptions: { list: mocks.subscriptionsList } };
+    return {
+      checkout: { sessions: { create: mocks.sessionsCreate } },
+      subscriptions: { list: mocks.subscriptionsList },
+      prices: { retrieve: async (id: string) => ({ product: CONTENT_PRICE_DETAILS[id] ? 'prod_pass' : 'prod_team' }) },
+      billingPortal: {
+        sessions: { create: mocks.portalCreate },
+        configurations: { list: mocks.configurationsList, create: mocks.configurationsCreate },
+      },
+    };
   });
   (MockStripe as unknown as { errors: unknown }).errors = { StripeError };
   return { default: MockStripe };
@@ -34,6 +46,7 @@ vi.mock('@supabase/supabase-js', () => ({
         select: () => chain,
         eq: () => chain,
         single: async () => ({ data: { stripe_customer_id: mocks.customerId }, error: null }),
+        then: (resolve: (value: unknown) => void) => resolve({ data: mocks.entitlements, error: null }),
       };
       return chain;
     },
@@ -41,7 +54,7 @@ vi.mock('@supabase/supabase-js', () => ({
 }));
 
 import Stripe from 'stripe';
-import { CONTENT_PRICE_DETAILS } from '../_contentStripeConfig';
+import { CONTENT_PRICE_DETAILS, getContentPriceId } from '../_contentStripeConfig';
 import { LEGACY_STRIPE_PRICES, STRIPE_PRICES } from '../_stripeConfig';
 import { handler } from '../create-checkout';
 
@@ -59,7 +72,7 @@ async function buy(priceId: string, locale = 'pl') {
 }
 
 const has = (price: string, status = 'active') =>
-  mocks.subscriptionsList.mockResolvedValue({ data: [{ status, items: { data: [{ price: { id: price } }] } }] });
+  mocks.subscriptionsList.mockResolvedValue({ data: [{ id: 'sub_1', status, items: { data: [{ id: 'si_1', price: { id: price } }] } }] });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -67,6 +80,10 @@ beforeEach(() => {
   mocks.getUser.mockResolvedValue({ data: { user: { id: 'user-1', email: 'coach@example.com' } }, error: null });
   mocks.sessionsCreate.mockResolvedValue({ id: 'cs_1', url: 'https://checkout.stripe.com/c/cs_1' });
   mocks.subscriptionsList.mockResolvedValue({ data: [] });
+  mocks.entitlements = [];
+  mocks.portalCreate.mockResolvedValue({ url: 'https://billing.stripe.com/p/session/x' });
+  mocks.configurationsList.mockResolvedValue({ data: [] });
+  mocks.configurationsCreate.mockResolvedValue({ id: 'bpc_1' });
 });
 
 describe('a second purchase', () => {
@@ -87,7 +104,7 @@ describe('a second purchase', () => {
   });
 
   it.each([
-    ['Team for a Pro coach', STRIPE_PRICES.pro.monthly, STRIPE_PRICES.team.monthly, 'active'],
+    ['Team for a coach with the Pass', 'price_test_pass', STRIPE_PRICES.team.monthly, 'active'],
     ['Pro again after it ended', STRIPE_PRICES.pro.monthly, STRIPE_PRICES.pro.monthly, 'canceled'],
     ['Pro after a payment that never went through', STRIPE_PRICES.pro.monthly, STRIPE_PRICES.pro.monthly, 'incomplete_expired'],
     ['Pro next to a library subscription', 'price_test_rondo', STRIPE_PRICES.pro.monthly, 'active'],
@@ -111,5 +128,87 @@ describe('a second purchase', () => {
     mocks.subscriptionsList.mockRejectedValue(new Error('network'));
     expect(await buy(STRIPE_PRICES.pro.monthly)).toMatchObject({ status: 500 });
     expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+  });
+});
+
+/** A content-site purchase sends absolute URLs on its own domain. */
+async function buyPass() {
+  const response = await handler({
+    httpMethod: 'POST',
+    headers: { origin: 'https://tacticsmadeclear.store', authorization: 'Bearer token', 'x-forwarded-for': `10.3.${++ip}.1` },
+    body: JSON.stringify({ product: 'pass', cycle: 'monthly', locale: 'pl', successUrl: 'https://tacticsmadeclear.store/pl/premium?checkout=success&product=pass', cancelUrl: 'https://tacticsmadeclear.store/pl/premium' }),
+  } as never, {} as never) as { statusCode: number; body: string };
+  return { status: response.statusCode, ...JSON.parse(response.body) };
+}
+
+describe('a Pro subscriber moving up', () => {
+  it.each([
+    ['Team, monthly', STRIPE_PRICES.pro.monthly, STRIPE_PRICES.team.monthly, 'active'],
+    ['Team, yearly from an old price', LEGACY_STRIPE_PRICES.pro.monthly, STRIPE_PRICES.team.yearly, 'trialing'],
+  ])('changes the subscription for %s', async (_name, owned, wanted, status) => {
+    has(owned, status);
+    expect(await buy(wanted)).toMatchObject({ status: 200, url: 'https://billing.stripe.com/p/session/x' });
+    expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+    expect(mocks.portalCreate).toHaveBeenCalledWith(expect.objectContaining({
+      customer: 'cus_1',
+      configuration: 'bpc_1',
+      return_url: 'https://tmcstudio.app/board?checkout=cancelled',
+      flow_data: {
+        type: 'subscription_update_confirm',
+        after_completion: { type: 'redirect', redirect: { return_url: 'https://tmcstudio.app/board?checkout=success&plan=team' } },
+        subscription_update_confirm: { subscription: 'sub_1', items: [{ id: 'si_1', price: wanted, quantity: 1 }] },
+      },
+    }));
+    expect(mocks.configurationsCreate).toHaveBeenCalledWith(expect.objectContaining({
+      features: expect.objectContaining({ subscription_update: expect.objectContaining({ proration_behavior: 'always_invoice' }) }),
+    }));
+  });
+
+  it('changes the subscription for the Pass', async () => {
+    has(STRIPE_PRICES.pro.yearly);
+    expect(await buyPass()).toMatchObject({ status: 200, url: 'https://billing.stripe.com/p/session/x' });
+    expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+    expect(mocks.portalCreate.mock.calls[0][0].flow_data.subscription_update_confirm.items[0].price).toBe(getContentPriceId('pass', 'monthly'));
+  });
+
+  it.each([
+    ['a library Premium', 'price_test_rondo', 'active'],
+    ['a library Premium in its trial', 'price_test_rondo', 'trialing'],
+  ])('changes %s to the Pass', async (_name, owned, status) => {
+    has(owned, status);
+    expect(await buyPass()).toMatchObject({ status: 200, url: 'https://billing.stripe.com/p/session/x' });
+    expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+    expect(mocks.configurationsCreate.mock.calls[0][0].features.subscription_update.trial_update_behavior).toBe('continue_trial');
+  });
+
+  it('changes Pro first when a library is paid for too', async () => {
+    mocks.subscriptionsList.mockResolvedValue({ data: [
+      { id: 'sub_rondo', status: 'active', items: { data: [{ id: 'si_r', price: { id: 'price_test_rondo' } }] } },
+      { id: 'sub_pro', status: 'active', items: { data: [{ id: 'si_p', price: { id: STRIPE_PRICES.pro.monthly } }] } },
+    ] });
+    await buyPass();
+    expect(mocks.portalCreate.mock.calls[0][0].flow_data.subscription_update_confirm.subscription).toBe('sub_pro');
+  });
+
+  it('sells the Pass as before to a coach who pays for nothing', async () => {
+    expect(await buyPass()).toMatchObject({ status: 200 });
+    expect(mocks.portalCreate).not.toHaveBeenCalled();
+  });
+
+  it('reuses the plan-change page settings', async () => {
+    has(STRIPE_PRICES.pro.monthly);
+    await buy(STRIPE_PRICES.team.monthly);
+    mocks.configurationsList.mockResolvedValue({ data: [{ id: 'bpc_old', metadata: mocks.configurationsCreate.mock.calls[0][0].metadata }] });
+    mocks.configurationsCreate.mockClear();
+    await buy(STRIPE_PRICES.team.monthly);
+    expect(mocks.configurationsCreate).not.toHaveBeenCalled();
+    expect(mocks.portalCreate.mock.calls[1][0].configuration).toBe('bpc_old');
+  });
+
+  it('asks for a failed payment first, and sells nothing', async () => {
+    has(STRIPE_PRICES.pro.monthly, 'past_due');
+    expect(await buy(STRIPE_PRICES.team.monthly)).toMatchObject({ status: 409, code: 'payment_due' });
+    expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+    expect(mocks.portalCreate).not.toHaveBeenCalled();
   });
 });
