@@ -9,6 +9,7 @@ Wspólne zasady dla wszystkich agentów i integracji z Rondo i Autami: `AGENTS.m
 stanem; Krystian pracuje na zmianę na dwóch kontach Claude i w Codexie. Zasady przekazywania: jego §2.
 Co jest na stronie, a co nie: [`docs/projekt/stan-projektu`](docs/projekt/stan-projektu/JAK-AKTUALIZOWAC.md) (jedna kartka A4).
 W opisie PR podaj, co zrobione, żeby inny agent to widział; link do „Stanu projektu” dołączaj przy każdym PR.
+Po każdym scaleniu i wyniku testu zaktualizuj tę stronę i pokaż Krystianowi link z krótkim podsumowaniem.
 Na hasło **„przejmij koordynację”** przejmujesz prowadzenie projektu (rola: `docs/agents/COORDINATOR.md`).
 
 ## Cel: start sprzedaży
