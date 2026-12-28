@@ -77,7 +77,7 @@ Zrobione:
 | 3 | Testy na Macu (konto Free) | M7 źle (poprawione w #453, sprawdza to zadanie 10), S7 bez rysunków; reszta M2–M8, S1–S10 bez S5 ok |
 | 9 | Testy na koncie Pro | 28.12: M5, M7, M9, M10, P2, S7 ok (sprawdził OpenCode; Chrome, 0.25.0). Szło na koncie Krystiana z jego projektami, nie na osobnym testowym |
 | 10 | Kosz na koncie Free | 28.12: KO1–KO3 ok |
-| 6 | Konto darmowe i logowanie | 28.12: D1, D3, L4 ok; D2 źle (przy 11 zawodnikach brak widocznego komunikatu); L2 nie dało się sprawdzić |
+| 6 | Konto darmowe i logowanie | 28.12: D1, D3, L4 ok; D2 źle (przy 11 zawodnikach brak widocznego komunikatu); L2 nie dało się sprawdzić. D2 poprawione w #458, do sprawdzenia |
 
 Bez wyniku, w tej kolejności:
 
