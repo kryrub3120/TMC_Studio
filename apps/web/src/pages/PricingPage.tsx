@@ -43,12 +43,12 @@ export function PricingPage() {
 
   const [cycle, setCycle] = useState<Cycle>('monthly');
   const displayPrices = getDisplayPrices(language);
-  const fiveProPrice = language === 'pl'
-    ? (cycle === 'yearly' ? '1450 PLN' : '145 PLN')
-    : (cycle === 'yearly' ? '$450' : '$45');
-  const teamSavings = language === 'pl'
-    ? (cycle === 'yearly' ? '460 PLN' : '46 PLN')
-    : (cycle === 'yearly' ? '$160' : '$16');
+  // Five Pro subscriptions, and what Team saves next to them, in the currency shown.
+  const [fiveProPrice, teamSavings] = {
+    pl: { monthly: ['145 PLN', '46 PLN'], yearly: ['1450 PLN', '460 PLN'] },
+    es: { monthly: ['45 €', '16 €'], yearly: ['450 €', '160 €'] },
+    en: { monthly: ['$45', '$16'], yearly: ['$450', '$160'] },
+  }[language === 'pl' || language === 'es' ? language : 'en'][cycle];
 
   const num = (v: number | 'unlimited') =>
     v === 'unlimited' ? t('pricingPage.matrix.unlimited') : String(v);
@@ -191,6 +191,7 @@ export function PricingPage() {
           </dl>
         </section>
 
+        {/* Team value calculator */}
         {/* Team value calculator */}
         <section className="mx-auto mt-16 max-w-3xl rounded-xl border border-border bg-surface p-8">
           <h2 className="tmc-display text-center text-2xl font-bold tracking-tight">{t('pricingPage.teamCalc.title')}</h2>

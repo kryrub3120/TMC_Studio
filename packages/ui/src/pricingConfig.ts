@@ -18,12 +18,12 @@ export type Cycle = 'monthly' | 'yearly';
  */
 export const STRIPE_PRICES = {
   pro: {
-    monthly: 'price_1U3JbYANogcZdSR3J6Nvw41T', // PLN 29 / $9 per month
-    yearly: 'price_1U3JblANogcZdSR3PsBkwsqJ',  // PLN 290 / $90 per year
+    monthly: 'price_1U3JbYANogcZdSR3J6Nvw41T', // PLN 29 / $9 / €9 per month
+    yearly: 'price_1U3JblANogcZdSR3PsBkwsqJ',  // PLN 290 / $90 / €90 per year
   },
   team: {
-    monthly: 'price_1U3JadANogcZdSR3opimMNnN', // PLN 99 / $29 per month
-    yearly: 'price_1U3Jb7ANogcZdSR32Kqr5Jx5',  // PLN 990 / $290 per year
+    monthly: 'price_1UrVPWANogcZdSR35ZJPddkC', // PLN 99 / $29 / €29 per month
+    yearly: 'price_1U3Jb7ANogcZdSR32Kqr5Jx5',  // PLN 990 / $290 / €290 per year
   },
 } as const;
 
@@ -52,8 +52,38 @@ export const DISPLAY_PRICES_PLN: Record<'pro' | 'team', Record<Cycle, string>> =
   team: { monthly: '99 PLN', yearly: '990 PLN' },
 };
 
+export const DISPLAY_PRICES_ES: Record<'pro' | 'team', Record<Cycle, string>> = {
+  pro: { monthly: '9 €', yearly: '90 €' },
+  team: { monthly: '29 €', yearly: '290 €' },
+};
+
 export function getDisplayPrices(language: string) {
-  return language === 'pl' ? DISPLAY_PRICES_PLN : DISPLAY_PRICES;
+  if (language === 'pl') return DISPLAY_PRICES_PLN;
+  return language === 'es' ? DISPLAY_PRICES_ES : DISPLAY_PRICES;
+}
+
+export type Currency = 'pln' | 'eur' | 'usd';
+
+/** The two prices the Pass + Team warning adds up. The Pass mirrors packages/site-kit/src/pricing.ts. */
+export const PASS_AMOUNTS: Record<Currency, Record<Cycle, number>> = {
+  pln: { monthly: 49, yearly: 490 },
+  eur: { monthly: 11.99, yearly: 119 },
+  usd: { monthly: 11.99, yearly: 119 },
+};
+
+export const TEAM_AMOUNTS: Record<Currency, Record<Cycle, number>> = {
+  pln: { monthly: 99, yearly: 990 },
+  eur: { monthly: 29, yearly: 290 },
+  usd: { monthly: 29, yearly: 290 },
+};
+
+/** `148 PLN`, `$40.99`, `40,99 €`: in the currency being charged, written for `language`. */
+export function formatAmount(amount: number, currency: Currency, language: string): string {
+  const fixed = Number.isInteger(Math.round(amount * 100) / 100) ? String(Math.round(amount)) : amount.toFixed(2);
+  const value = language === 'en' ? fixed : fixed.replace('.', ',');
+  if (currency === 'pln') return `${value} PLN`;
+  if (currency === 'usd') return `$${value}`;
+  return language === 'en' ? `€${value}` : `${value} €`;
 }
 
 /**

@@ -15,12 +15,12 @@
  */
 export const STRIPE_PRICES = {
   pro: {
-    monthly: 'price_1U3JbYANogcZdSR3J6Nvw41T', // PLN 29 / $9 per month
-    yearly: 'price_1U3JblANogcZdSR3PsBkwsqJ',  // PLN 290 / $90 per year
+    monthly: 'price_1U3JbYANogcZdSR3J6Nvw41T', // PLN 29 / $9 / €9 per month
+    yearly: 'price_1U3JblANogcZdSR3PsBkwsqJ',  // PLN 290 / $90 / €90 per year
   },
   team: {
-    monthly: 'price_1U3JadANogcZdSR3opimMNnN', // PLN 99 / $29 per month
-    yearly: 'price_1U3Jb7ANogcZdSR32Kqr5Jx5',  // PLN 990 / $290 per year
+    monthly: 'price_1UrVPWANogcZdSR35ZJPddkC', // PLN 99 / $29 / €29 per month
+    yearly: 'price_1U3Jb7ANogcZdSR32Kqr5Jx5',  // PLN 990 / $290 / €290 per year
   },
 } as const;
 
@@ -52,6 +52,9 @@ export const PRICE_DETAILS: Record<string, { tier: PaidTier; cycle: BillingCycle
   [LEGACY_STRIPE_PRICES.pro.yearly]: { tier: 'pro', cycle: 'yearly' },
   [LEGACY_STRIPE_PRICES.team.monthly]: { tier: 'team', cycle: 'monthly' },
   [LEGACY_STRIPE_PRICES.team.yearly]: { tier: 'team', cycle: 'yearly' },
+  // The first Team monthly price: Stripe will not add euro to a used price, so a new one replaced it.
+  // Subscriptions bought on it stay Team.
+  price_1U3JadANogcZdSR3opimMNnN: { tier: 'team', cycle: 'monthly' },
 };
 
 export const PRICE_TO_TIER: Record<string, PaidTier> = Object.fromEntries(

@@ -62,11 +62,11 @@ CONTENT_PRICE_DETAILS.price_test_pass = { product: 'pass', cycle: 'monthly' };
 CONTENT_PRICE_DETAILS.price_test_rondo = { product: 'rondo_premium', cycle: 'monthly' };
 
 let ip = 0;
-async function buy(priceId: string, locale = 'pl') {
+async function buy(priceId: string, locale = 'pl', passConfirmed?: boolean) {
   const response = await handler({
     httpMethod: 'POST',
     headers: { origin: 'https://tmcstudio.app', authorization: 'Bearer token', 'x-forwarded-for': `10.2.${++ip}.1` },
-    body: JSON.stringify({ priceId, locale, successUrl: '/board?checkout=success', cancelUrl: '/board?checkout=cancelled' }),
+    body: JSON.stringify({ priceId, locale, passConfirmed, successUrl: '/board?checkout=success', cancelUrl: '/board?checkout=cancelled' }),
   } as never, {} as never) as { statusCode: number; body: string };
   return { status: response.statusCode, ...JSON.parse(response.body) };
 }
@@ -95,6 +95,7 @@ describe('a second purchase', () => {
     ['Pro through the Pass', 'price_test_pass', STRIPE_PRICES.pro.monthly, 'active'],
     ['Pro while on Team', STRIPE_PRICES.team.monthly, STRIPE_PRICES.pro.monthly, 'active'],
     ['Team again', STRIPE_PRICES.team.monthly, STRIPE_PRICES.team.yearly, 'active'],
+    ['Team while on the replaced Team monthly price', 'price_1U3JadANogcZdSR3opimMNnN', STRIPE_PRICES.team.monthly, 'active'],
   ])('refuses %s', async (_name, owned, wanted, status) => {
     has(owned, status);
     const result = await buy(wanted);
@@ -104,7 +105,6 @@ describe('a second purchase', () => {
   });
 
   it.each([
-    ['Team for a coach with the Pass', 'price_test_pass', STRIPE_PRICES.team.monthly, 'active'],
     ['Pro again after it ended', STRIPE_PRICES.pro.monthly, STRIPE_PRICES.pro.monthly, 'canceled'],
     ['Pro after a payment that never went through', STRIPE_PRICES.pro.monthly, STRIPE_PRICES.pro.monthly, 'incomplete_expired'],
     ['Pro next to a library subscription', 'price_test_rondo', STRIPE_PRICES.pro.monthly, 'active'],
@@ -128,6 +128,52 @@ describe('a second purchase', () => {
     mocks.subscriptionsList.mockRejectedValue(new Error('network'));
     expect(await buy(STRIPE_PRICES.pro.monthly)).toMatchObject({ status: 500 });
     expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe('Team next to a Pass', () => {
+  const paysFor = (...subscriptions: Array<[price: string, currency: string, status?: string]>) =>
+    mocks.subscriptionsList.mockResolvedValue({ data: subscriptions.map(([price, currency, status = 'active'], i) => (
+      { id: `sub_${i}`, status, currency, items: { data: [{ id: `si_${i}`, price: { id: price } }] } })) });
+
+  it.each(['active', 'trialing', 'past_due'])('asks for confirmation first (%s Pass)', async (status) => {
+    paysFor(['price_test_pass', 'eur', status]);
+    expect(await buy(STRIPE_PRICES.team.yearly, 'es')).toMatchObject({ status: 409, code: 'pass_held', currency: 'eur', passCycle: 'monthly' });
+    expect(mocks.sessionsCreate).not.toHaveBeenCalled();
+  });
+
+  it('asks before changing a Pro plan that sits next to the Pass', async () => {
+    paysFor(['price_test_pass', 'pln'], [STRIPE_PRICES.pro.monthly, 'pln']);
+    expect(await buy(STRIPE_PRICES.team.monthly)).toMatchObject({ status: 409, code: 'pass_held' });
+    expect(mocks.portalCreate).not.toHaveBeenCalled();
+    expect(await buy(STRIPE_PRICES.team.monthly, 'pl', true)).toMatchObject({ status: 200 });
+    expect(mocks.portalCreate).toHaveBeenCalled();
+  });
+
+  it.each([
+    ['pln', 'en'],
+    ['eur', 'en'],
+    ['usd', 'es'],
+  ])('sells Team in the Pass currency (%s, app in %s) once confirmed', async (currency, locale) => {
+    paysFor(['price_test_pass', currency]);
+    expect(await buy(STRIPE_PRICES.team.monthly, locale, true)).toMatchObject({ status: 200 });
+    expect(mocks.sessionsCreate.mock.calls[0][0]).toMatchObject({ currency, metadata: expect.objectContaining({ checkout_currency: currency }) });
+  });
+});
+
+describe('the currency of a first purchase', () => {
+  it.each([
+    ['Team', STRIPE_PRICES.team.monthly, 'es', 'eur'],
+    ['Team', STRIPE_PRICES.team.yearly, 'es', 'eur'],
+    ['Team', STRIPE_PRICES.team.monthly, 'en', 'usd'],
+    ['Team', STRIPE_PRICES.team.monthly, 'pl', 'pln'],
+    ['Pro', STRIPE_PRICES.pro.monthly, 'es', 'eur'],
+    ['Pro', STRIPE_PRICES.pro.yearly, 'es', 'eur'],
+    ['Pro', STRIPE_PRICES.pro.monthly, 'en', 'usd'],
+  ])('%s %s in %s is %s', async (_name, price, locale, currency) => {
+    mocks.customerId = null;
+    await buy(price, locale);
+    expect(mocks.sessionsCreate.mock.calls[0][0].currency).toBe(currency);
   });
 });
 

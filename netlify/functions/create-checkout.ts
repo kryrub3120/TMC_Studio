@@ -127,6 +127,13 @@ const PAYMENT_DUE_MESSAGE: Record<CheckoutLocale, string> = {
   es: 'El último pago ha fallado. Resuélvelo en «Gestionar suscripción» y después cambia de plan.',
 };
 
+/** Shown only by an app loaded before the warning existed; a current one draws its own window. */
+const PASS_HELD_MESSAGE: Record<CheckoutLocale, string> = {
+  pl: 'Masz Tactics Made Clear Pass, a Team go nie zastępuje. Odśwież stronę, żeby potwierdzić zakup.',
+  en: 'You have Tactics Made Clear Pass and Team does not replace it. Reload the page to confirm the purchase.',
+  es: 'Tienes Tactics Made Clear Pass y Team no lo sustituye. Recarga la página para confirmar la compra.',
+};
+
 /**
  * What this customer is paying for now. Asked of Stripe, not of the profile:
  * a plan set by hand has no subscription to double.
@@ -277,15 +284,15 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
       successUrl?: string;
       cancelUrl?: string;
       locale?: string;
+      /** The buyer has seen the Pass + Team warning and wants both. */
+      passConfirmed?: boolean;
     } = JSON.parse(event.body || '{}');
 
     const { successUrl, cancelUrl } = body;
     const checkoutLocale = getCheckoutLocale(body.locale);
     const isContentCheckout = body.product !== undefined;
-    // Content prices carry PLN, EUR and USD; TMC Studio prices PLN and USD.
-    const checkoutCurrency = checkoutLocale === 'pl'
-      ? 'pln'
-      : isContentCheckout && checkoutLocale === 'es' ? 'eur' : 'usd';
+    // Every price sold carries PLN, EUR and USD.
+    let checkoutCurrency: string = checkoutLocale === 'pl' ? 'pln' : checkoutLocale === 'es' ? 'eur' : 'usd';
 
     // ── No UK sales until UK VAT registration (webhook re-checks the billing address) ──
     if (isUkCountry(requestCountry(event.headers))) {
@@ -367,6 +374,28 @@ const handler: Handler = async (event: HandlerEvent, _context: HandlerContext) =
         ...corsHeaders,
         body: JSON.stringify({ error: ALREADY_PAID_MESSAGE[checkoutLocale], code: 'already_subscribed' }),
       };
+    }
+
+    // ── Team next to a Pass: both stay, so the buyer confirms that first ──
+    const pass = paid.find((subscription) =>
+      CONTENT_PRICE_DETAILS[subscription.items.data[0]?.price.id ?? '']?.product === 'pass');
+    if (!isContentCheckout && pass && getTierFromPriceId(priceId) === 'team' && body.passConfirmed !== true) {
+      return {
+        statusCode: 409,
+        ...corsHeaders,
+        body: JSON.stringify({
+          error: PASS_HELD_MESSAGE[checkoutLocale],
+          code: 'pass_held',
+          currency: pass.currency,
+          passCycle: CONTENT_PRICE_DETAILS[pass.items.data[0].price.id].cycle,
+        }),
+      };
+    }
+
+    // Stripe refuses a second subscription in another currency, so the one already paid in wins.
+    const paidCurrency = paid[0]?.currency;
+    if (!isContentCheckout && paidCurrency) {
+      checkoutCurrency = paidCurrency;
     }
 
     // ── Moving to a plan that includes what is paid: change that subscription ──

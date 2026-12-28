@@ -76,7 +76,7 @@ const LIBRARIES = [
 export function LandingPage() {
   const { t, language } = useTranslation();
   const displayPrices = getDisplayPrices(language);
-  const structuredPriceCurrency = language === 'pl' ? 'PLN' : 'USD';
+  const structuredPriceCurrency = language === 'pl' ? 'PLN' : language === 'es' ? 'EUR' : 'USD';
   const structuredMonthlyPrices = language === 'pl'
     ? { pro: '29', team: '99' }
     : { pro: '9', team: '29' };
