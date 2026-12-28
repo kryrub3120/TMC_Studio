@@ -142,12 +142,13 @@ test('a Safari pinch zooms, without a touch screen', async ({ page }) => {
   await expect.poll(() => zoom(page)).toBeCloseTo(1.3 ** 2);
 });
 
-test('zoomed all the way out the pitch stays in the middle', async ({ page }) => {
+test('zooming out stops at the whole pitch, in the middle', async ({ page }) => {
   await prepare(page, 'dev-e2e-wheel-out');
   const box = (await boardViewport(page).boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 100);
-  await expect.poll(() => zoom(page)).toBe(0.25);
+  await page.keyboard.press('Control+-');
+  await expect.poll(() => zoom(page)).toBe(1);
   await nextFrame(page);
   const origin = await boardOrigin(page);
   const scale = await boardScale(page);

@@ -65,3 +65,16 @@ test('the pitch tile shows that the printout is on', async ({ page }) => {
   await page.getByTestId('phone-row-close').click();
   await expect(tile).toHaveAttribute('aria-pressed', 'true');
 });
+
+test("only a phone's Focus zooms out past the whole pitch, to clear it from the controls", async ({ page }) => {
+  await open(page, 'phone-zoom-floor');
+  const zoom = () => boardViewport(page).getAttribute('data-user-zoom');
+  await page.keyboard.press('Control+-');
+  expect(await zoom()).toBe('1.000');
+  await page.keyboard.press('f');
+  const out = page.getByTestId('focus-zoom').getByRole('button').first();
+  await out.tap();
+  await expect.poll(zoom).toBe('0.750');
+  await page.keyboard.press('f');
+  await expect.poll(zoom).toBe('1.000');
+});

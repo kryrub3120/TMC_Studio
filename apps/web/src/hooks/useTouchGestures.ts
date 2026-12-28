@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { useUIStore, ZOOM_MIN, ZOOM_MAX } from '../store/useUIStore';
+import { useUIStore, ZOOM_MAX } from '../store/useUIStore';
 import { useBoardStore } from '../store';
 import { clampPanOffset } from '../utils/viewportUtils';
 
@@ -152,7 +152,7 @@ export function useTouchGestures(options: TouchGesturesOptions) {
         const dpr = window.devicePixelRatio || 1;
         const deltaPixels = dist - pinch.startDist;
         const zoomDelta = deltaPixels * PINCH_ZOOM_SENSITIVITY_BASE * Math.sqrt(dpr);
-        const newUserZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, pinch.startZoom * (1 + zoomDelta)));
+        const newUserZoom = Math.max(useUIStore.getState().minZoom, Math.min(ZOOM_MAX, pinch.startZoom * (1 + zoomDelta)));
         useUIStore.getState().setZoom(newUserZoom);
 
         // ── Two-finger pan ──

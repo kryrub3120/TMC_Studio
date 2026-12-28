@@ -39,7 +39,7 @@ import { BoardCanvas } from '../../components/Canvas/BoardCanvas';
 import { CanvasAdapter, type CanvasAdapterProps } from './canvas/CanvasAdapter';
 import { hasCoarsePointer } from './tutorialVisibility';
 import { useTranslation, useLayer } from '@tmc/ui';
-import { useUIStore, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP } from '../../store/useUIStore';
+import { useUIStore, ZOOM_MIN, ZOOM_MIN_UNDER_CONTROLS, ZOOM_MAX, ZOOM_STEP } from '../../store/useUIStore';
 import { useBoardStore } from '../../store';
 import { zoomToCursorPan, clampPanOffset, centerPanOffset } from '../../utils/viewportUtils';
 import { useTouchGestures } from '../../hooks/useTouchGestures';
@@ -322,6 +322,12 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
 
   const effectiveZoom = zoom * fitZoom;
 
+  // A phone's Focus lays its controls over the pitch; only there may it shrink below the fit.
+  const minZoom = focusMode && !props.barTarget && hasCoarsePointer() ? ZOOM_MIN_UNDER_CONTROLS : ZOOM_MIN;
+  useEffect(() => {
+    useUIStore.getState().setMinZoom(minZoom);
+  }, [minZoom]);
+
   // ─── Pan state (= Group x/y offset) ─────────────────────────────────
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
   
@@ -495,7 +501,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     // The point of the board under the cursor stays there.
     const zoomAt = (clientX: number, clientY: number, userZoom: number) => {
       const currentEffective = useUIStore.getState().zoom * fitZoom;
-      const newUserZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, userZoom));
+      const newUserZoom = Math.max(useUIStore.getState().minZoom, Math.min(ZOOM_MAX, userZoom));
       const newEffective = newUserZoom * fitZoom;
 
       // Cursor position relative to container
@@ -539,7 +545,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     let next: { x: number; y: number; zoom: number } | null = null;
     let frame = 0;
     const askZoom = (x: number, y: number, userZoom: number) => {
-      next = { x, y, zoom: Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, userZoom)) };
+      next = { x, y, zoom: Math.max(useUIStore.getState().minZoom, Math.min(ZOOM_MAX, userZoom)) };
       frame ||= requestAnimationFrame(() => {
         frame = 0;
         const asked = next;
@@ -837,7 +843,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
     return true;
   }
   function changeFocusZoom(step: number) {
-    const next = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom + step));
+    const next = Math.max(minZoom, Math.min(ZOOM_MAX, zoom + step));
     const x = containerSize.width / 2;
     const y = containerSize.height / 2;
     setPanOffset(zoomToCursorPan(x, y, (x - panOffset.x) / effectiveZoom,
@@ -935,7 +941,7 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
               <div className="coach-tools">{props.barTools}</div>
             </div>
           ) : <div data-testid="focus-zoom" className="coach-pill coach-group coach-zoom">
-            <button type="button" aria-label={t('zoom.outAria')} disabled={zoom <= ZOOM_MIN}
+            <button type="button" aria-label={t('zoom.outAria')} disabled={zoom <= minZoom}
               onClick={() => changeFocusZoom(-ZOOM_STEP)}>−</button>
             <output>{Math.round(zoom * 100)}%</output>
             <button type="button" aria-label={t('zoom.inAria')} disabled={zoom >= ZOOM_MAX}

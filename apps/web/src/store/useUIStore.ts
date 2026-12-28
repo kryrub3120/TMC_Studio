@@ -77,7 +77,10 @@ export interface LayerVisibility {
 }
 
 /** Zoom constants */
-export const ZOOM_MIN = 0.25;
+/** 1 is the whole pitch fitted to its window; there is nothing to see by zooming out further. */
+export const ZOOM_MIN = 1;
+/** Except where the controls lie over the pitch (a phone's Focus): a smaller pitch comes out from under them. */
+export const ZOOM_MIN_UNDER_CONTROLS = 0.25;
 export const ZOOM_MAX = 2;
 export const ZOOM_STEP = 0.25;
 
@@ -160,6 +163,8 @@ interface UIState {
   
   // Zoom
   zoom: number;
+  /** The smallest zoom of the board as it is shown now. */
+  minZoom: number;
   
   // Viewport lock (PR-UX-3 ETAP 4)
   viewportLocked: boolean;
@@ -277,6 +282,7 @@ interface UIState {
   zoomOut: () => void;
   zoomFit: () => void;
   setZoom: (zoom: number) => void;
+  setMinZoom: (minZoom: number) => void;
   
   // Actions - Viewport Lock (PR-UX-3 ETAP 4)
   toggleViewportLock: () => void;
@@ -498,6 +504,7 @@ export const useUIStore = create<UIState>()(
       activeToast: null,
       confirmModal: null,
       zoom: 1,
+      minZoom: ZOOM_MIN,
       viewportLocked: false,
       isPlaying: false,
       isLooping: false,
@@ -767,7 +774,7 @@ export const useUIStore = create<UIState>()(
       },
       
       zoomOut: () => {
-        const newZoom = Math.max(ZOOM_MIN, get().zoom - ZOOM_STEP);
+        const newZoom = Math.max(get().minZoom, get().zoom - ZOOM_STEP);
         set({ zoom: newZoom });
         get().showToast(t('storeToast.zoom', { percent: Math.round(newZoom * 100) }), 800, 'info');
       },
@@ -779,9 +786,11 @@ export const useUIStore = create<UIState>()(
       },
       
       setZoom: (zoom) => {
-        const clampedZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom));
+        const clampedZoom = Math.max(get().minZoom, Math.min(ZOOM_MAX, zoom));
         set({ zoom: clampedZoom });
       },
+
+      setMinZoom: (minZoom) => set({ minZoom, zoom: Math.max(minZoom, get().zoom) }),
       
       // Viewport Lock actions (PR-UX-3 ETAP 4)
       toggleViewportLock: () => set((s) => ({ viewportLocked: !s.viewportLocked })),

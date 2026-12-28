@@ -93,7 +93,11 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
 - **Zostało po #454:** próbny zakup ze zwrotem razem z Krystianem (Z1–Z3 niżej) i sprawdzenie w Stripe, czy nowa
   cena Team miesięcznie jest pod tym samym produktem co roczna. Pass + Team to celowo dwie subskrypcje (decyzja
   Krystiana: zostają obie, z ostrzeżeniem przed zakupem).
-- **Od testera czekamy:** wyniki zadań 4, 7 i 8 (`docs/agents/TESTER.md`).
+- **Drobne braki przed testami (czekają na test po scaleniu):** boiska nie da się oddalić poniżej widoku całego
+  boiska (wyjątek: Focus na telefonie, gdzie przyciski leżą na boisku); eksport danych konta zawiera wersję
+  i godzinę akceptacji regulaminu.
+- **Od testera czekamy:** wyniki zadań 4, 7, 8, 11, 12 i 13 (`docs/agents/TESTER.md`). Newsletter (12) i statystyki
+  Google w Adminie (13) przeklikuje OpenCode; próbny zakup zostaje na koniec (decyzja Krystiana, 28.12).
 - **Testy Krystiana przy ok. 90%** (jego decyzja, 28.12): najpierw wdrażamy jak najwięcej, potem JEDNA lista,
   najpierw Mac, potem iPhone (niżej; dopisuj punkty po każdym scaleniu).
 - **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
@@ -182,7 +186,8 @@ Logowanie i gładzik:
 - L1. Google na komputerze i telefonie: jeden klik i powrót na tablicę. L2. Anuluj u Google: okno wraca
   z komunikatem. L3. „Załóż konto” nowym adresem, mail i link. L4. Złe hasło. L5. „Nie pamiętam hasła”: oba maile.
 - G1. Dwa palce przybliżają płynnie. G2. Po oddaleniu boisko na środku. G3. Po przybliżeniu da się dojechać
-  do każdej krawędzi. Pytanie bez odpowiedzi: zablokować oddalanie poniżej całego boiska? (polecane: tak).
+  do każdej krawędzi. G4. Boiska nie da się oddalić poniżej całego boiska (kółko, gładzik, palce, `Ctrl -`,
+  „−”); w Focusie na telefonie się da, a po wyjściu z Focusa wraca całe boisko.
 
 Poza listą też niesprawdzone: dział Social Media i reszta nowego TMC Admin na prawdziwych usługach,
 nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
@@ -212,7 +217,8 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 ## 6. Czeka na Krystiana
 
 - Testy z §4.
-- Bez odpowiedzi: czy blokować oddalanie poniżej całego boiska (polecane: tak; `ZOOM_MIN` bez zmian).
+- Polityka prywatności (u prawnika) nie wspomina o zapisie akceptacji. Brakuje w §2 przy „Konto” zdania:
+  „Przy zakładaniu konta zapisujemy wersję zaakceptowanego Regulaminu i czas akceptacji.” (także EN i ES).
 - Kopie składu na kontach właściciela po błędzie sprzed #438: usunięcie to zapis do bazy, osobne „tak”.
 - Czy prawnik potwierdził cały regulamin, czy tylko zgody przy koncie.
 - Adresy w stopce (X, LinkedIn `tmcstudio`) i osobisty LinkedIn: potwierdzić, które są jego.
@@ -228,7 +234,11 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 - **Klucze panelu** (Google, Stripe do zmian, Buffer) tylko w Supabase Vault (`panel_google_service_account_key`,
   `panel_stripe_admin_write_key`, `panel_buffer_api_key`), wkleja je Krystian. Jako zmienne Netlify przekraczają
   limit 4 KB funkcji i wywracają wdrożenie. Nowa migracja: numer po `20261231110000`.
-- **TMC Admin:** statystyki Google pokazują brak dostępu; kody, zwroty i Buffer nie sprawdzone na prawdziwych usługach.
+- **Oddalanie boiska:** najmniejszy zoom to 1 (dopasowanie do okna); 0.25 tylko w Focusie na dotyku bez paska pod
+  boiskiem (`minZoom` w `useUIStore`). Zawodnika wyciągniętego poza planszę (na margines szerokiego ekranu) na
+  węższym ekranie widać dopiero po przybliżeniu i przesunięciu.
+- **TMC Admin:** statystyki Google pokazują brak dostępu (28.12: klucz konta usługi jest w Vault, wszystkie źródła
+  Google mają status „denied”, więc brakuje uprawnień, nie klucza; Stripe „ok”); kody, zwroty i Buffer nie sprawdzone na prawdziwych usługach.
 - **Team i Klub:** lista projektów przy pierwszym wczytaniu pobiera wszystkie tablice (odłożone).
 - **Testy w chmurze:** bez locale UTF-8 Chromium nazywał pobrany PDF z polskimi literami „download”; config E2E
   ustawia teraz `LANG=C.UTF-8`, gdy brak. Wersja przeglądarki w chmurze bywa starsza niż w repo: `executablePath`
@@ -244,7 +254,7 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
   `locale` przy usuwaniu konta). Poprawione, 8 zielonych i 1 celowo pominięty.
 - **Zgody przy koncie (#437):** wersja i godzina akceptacji są w `app_metadata` użytkownika (bez migracji; godzina =
   utworzenie konta). Mail „Witamy” tylko dla kont od 28.12.2026 i do 14 dni. Prawdziwej wysyłki nie sprawdzono.
-  Eksport danych konta nie zawiera tego zapisu, polityka prywatności o nim nie wspomina.
+  Eksport danych konta pokazuje go jako `terms_consent` (starsze konta: `null`); zdanie do polityki: §6.
 - Google loguje bez wyboru konta, gdy w przeglądarce jest jedno.
 - **Testy w chmurze:** CI na PR trwa ~4–5 min (28.12.2026, PR #448 i #449): E2E aplikacji w 5 shardach po 2 workery
   (2,5–3,9 min), `e2e-sites` i `e2e-sites-a11y` równolegle, `build` i `test` równolegle z lintem, cache przeglądarki
