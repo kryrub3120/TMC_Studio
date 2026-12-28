@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 19:50',
+  data: '28 grudnia 2026, 23:39',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'Nowa sesja lub ćwiczenie nie tworzy już kopii grafiki. Wysyłka newslettera ustawiona.',
+  zmiana: '„Pobierz moje dane” działa. Naprawione adresy zaproszeń do klubu, usuwania konta i formularzy.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -59,7 +59,7 @@ const STAN = {
     ]},
     { n: 'Team i Klub', p: [
       ['test', 'Team: do 5 trenerów, wspólna baza'],
-      ['test', 'Klub: drużyny, sztaby, zaproszenia'],
+      ['test', 'Klub: drużyny, sztaby, zaproszenia', 'zaproszenia: poprawka 21:05'],
       ['test', 'Wspólna praca na żywo'],
     ]},
     { n: 'Biblioteki ćwiczeń i sklep', p: [
