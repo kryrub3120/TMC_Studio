@@ -59,6 +59,6 @@ $('zdanie').textContent=`Procent to liczba punktów z listy niżej, które są n
 $('bar').innerHTML=S.map(s=>`<i class="${s}" style="flex:${c[s]}"></i>`).join('');
 $('key').innerHTML=S.map(s=>`<div class="${s}">${dot(s)}<b>${c[s]}</b><span>${N[s]}</span></div>`).join('');
 $('lista').innerHTML=STAN.dzialy.map(d=>`<section><h2>${e(d.n)}<span>${d.p.filter(p=>p[0]==='ok'||p[0]==='test').length} z ${d.p.length} na stronie</span></h2><ul>${d.p.map(p=>`<li class="${p[0]}">${dot(p[0])}<span>${e(p[1])}${p[2]?` <small>(${e(p[2])})</small>`:''}</span></li>`).join('')}</ul></section>`).join('');
-$('dol').innerHTML=[['ok','Testuj teraz, na Macu',STAN.klikaj],['trwa','Jeszcze nie klikaj',STAN.nieKlikaj],['test','Czeka na Ciebie',STAN.krystian]].map(b=>`<div class="${b[0]}"><h3>${b[1]}</h3><ul>${b[2].map(x=>`<li>${e(x)}</li>`).join('')}</ul></div>`).join('');
+$('dol').innerHTML=[['ok','Do testu przy ok. 90%',STAN.klikaj],['trwa','Jeszcze nie klikaj',STAN.nieKlikaj],['test','Czeka na Ciebie',STAN.krystian]].map(b=>`<div class="${b[0]}"><h3>${b[1]}</h3><ul>${b[2].map(x=>`<li>${e(x)}</li>`).join('')}</ul></div>`).join('');
 $('stopka').textContent=STAN.zmiana+' Odłożone i nieliczone: '+STAN.odlozone;
 }</script></body></html>

@@ -67,9 +67,10 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   - „Wstecz” w Chrome na iPhonie po logowaniu Google (może prowadzić na strony Google; do potwierdzenia).
   - Przejście z Pro na Team przez nowy zakup zostawia starą subskrypcję Pro: klient płaciłby dwa razy.
     **Naprawić przed startem sprzedaży; pierwsze zadanie.**
-- **Później:** link do całej sesji (część 3), po osobnym „tak” na zmianę bazy i opinii prawnika.
-- **Potem:** JEDNA lista testów po kolei, najpierw Mac, potem iPhone (obiecana Krystianowi, niżej).
-- **Nowych tematów nie zaczynać**, dopóki powyższe nie wejdzie; wyjątek: poważne błędy.
+- Link do całej sesji (część 3): zmiana bazy wymaga osobnego „tak”, włączenie po opinii prawnika.
+- **W budowie:** link do sesji, „Wstecz” na iPhonie, osobny zakup Defensopedii, wysyłka newslettera.
+- **Testy Krystiana przy ok. 90%** (jego decyzja, 28.12): najpierw wdrażamy jak najwięcej, potem JEDNA lista,
+  najpierw Mac, potem iPhone (niżej; dopisuj punkty po każdym scaleniu).
 - **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
 
 ### Lista testów po wejściu iPhone'a i sesji (dać Krystianowi jako jedną)

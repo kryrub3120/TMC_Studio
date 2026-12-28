@@ -3,7 +3,7 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 02:15',
+  data: '28 grudnia 2026, 02:25',
   wersja: 'TMC Studio 0.25.0',
   zmiana: 'O 02:10 weszło przeglądanie sesji: plan obok boiska i usuwanie ćwiczeń.',
   dzialy: [
@@ -36,7 +36,7 @@ const STAN = {
       ['test', 'Karta ćwiczenia i jej PDF'],
       ['test', 'Wydruk sesji w 4 układach'],
       ['test', 'Przeglądanie sesji i usuwanie ćwiczeń', 'weszło 02:10'],
-      ['brak', 'Link do sesji', 'po panelu sesji'],
+      ['trwa', 'Link do sesji'],
     ]},
     { n: 'Telefon i tablet', p: [
       ['ok', 'iPhone: przybliżanie i przesuwanie'],
@@ -69,7 +69,7 @@ const STAN = {
       ['test', 'Defensopedia'],
       ['test', 'Sklep i Pass'],
       ['brak', 'Prawdziwe ćwiczenia', '0 z 50, są przykłady'],
-      ['brak', 'Osobny zakup Defensopedii', '„Wkrótce”'],
+      ['trwa', 'Osobny zakup Defensopedii', '„Wkrótce”'],
     ]},
     { n: 'TMC Admin', p: [
       ['ok', 'Pulpit z danymi'],
@@ -79,7 +79,7 @@ const STAN = {
       ['test', 'Oferty PDF'],
       ['trwa', 'Social Media', 'Instagram podłączony, X nie'],
       ['trwa', 'Statystyki Google', 'brak dostępu'],
-      ['brak', 'Wysyłka newslettera'],
+      ['trwa', 'Wysyłka newslettera'],
     ]},
     { n: 'Start sprzedaży', p: [
       ['trwa', 'Regulamin i polityka', 'są na stronie, u prawnika'],
