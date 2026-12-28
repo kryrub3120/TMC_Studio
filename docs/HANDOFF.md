@@ -45,13 +45,25 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 
 ## 3. Kto koordynuje
 
-**Od 28.12.2026, 11:17, całość koordynuje znowu projekt Claude „INTEGRATOR TMC 2” (konto B).** Wcześniej tej nocy
-prowadził projekt „PROJEKT INTEGRACJA” (konto A). Kto przejmuje („przejmij koordynację”), wpisuje się tutaj.
+**Od 28.12.2026, 16:37, całość koordynuje sesja Claude Code „Koordynator TMC 2” na Macu Krystiana (konto B).**
+Zastąpiła projekt „INTEGRATOR TMC 2”; tam nic nowego nie zlecamy. Kto przejmuje („przejmij koordynację”), wpisuje się
+tutaj.
+
+### Praca z OpenCode (od 28.12)
+
+Koordynator projektuje, zleca i odbiera; OpenCode koduje i testuje. Zasady i format zleceń leżą na Macu Krystiana,
+w katalogu nad repo: `PROTOKOL_PETLI.md`, `PROTOKOL_TESTOW.md`, wyniki w `wyniki-implementacji/`
+i `wyniki-testu-tmcstudio/REJESTR.md`.
+
+- Zlecenie to blok w czacie koordynatora: „Zlecenie testowe” z linią `KONTO:` albo „Zlecenie implementacyjne” z linią
+  `ID: IMP-…`, na końcu „Koniec zlecenia”. Skrypt co minutę przekazuje je do OpenCode. Zwykły tekst nic nie uruchamia.
+- Jedno zadanie naraz i jedno konto Claude naraz.
+- OpenCode robi najwyżej lokalny commit. Koordynator czyta cały diff i powtarza testy; wypchnięcie, PR i scalenie
+  po „tak” Krystiana.
 
 ### Tester (OpenCode)
 
-Drobne testy robi OpenCode uruchamiany przez Krystiana. **Gdy jest otwarty, sam uruchamia prompty wklejone
-w głównym czacie projektu**, więc wstawiaj tam tylko gotowe i bezpieczne zadania. Jak pisać mu zadania, co robić z wynikami i gotowe teksty
+Testy robi OpenCode. Zlecenie z czatu koordynatora rusza samo, więc wstawiaj tylko gotowe i bezpieczne zadania. Jak pisać mu zadania, co robić z wynikami i gotowe teksty
 zadań bez wyniku: [`docs/agents/TESTER.md`](agents/TESTER.md). **Testy dziel na konta: najpierw wszystko na Pro,
 potem Free, potem Team; bez logowania osobno. Nigdy dwa konta równolegle:
 jedna grupa naraz, następna po wyniku; test dwóch kont naraz tylko na końcu, po uzgodnieniu** (Krystian, 28.12). Przeczytaj, zanim zlecisz albo przyjmiesz test.
@@ -63,7 +75,7 @@ z krótkim podsumowaniem** (jego prośba, 28.12). Źródło i kroki:
 [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md). Link z innego konta nie zadziała:
 opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego jednego.
 
-## 4. Stan po 28.12.2026, 13:00
+## 4. Stan po 28.12.2026, 19:00
 
 - **Na stronie od 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po
   wylogowaniu), #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu, język w górnym
@@ -86,17 +98,25 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
 - **Sprawdzone na koncie Free (OpenCode, 28.12):** KO1–KO3 (kosz po #453), D1, D3, L4. D2 było źle, po #458 ok (Free, Chrome w szerokości telefonu;
   prawdziwy telefon i iPad niesprawdzone). L2 niesprawdzone:
   dla Krystiana na iPhonie. Grupa Free zamknięta.
-- **W budowie:** wysyłka newslettera. 28.12, 11:20 ten temat nie ma na GitHubie gałęzi ani PR.
+- **Sprawdzone na koncie Free, druga runda (OpenCode, 28.12):** G4 na Macu, napisy, cofanie, kliknięcia, PNG i JPG,
+  link i lista linków, sesja z kalendarzem, karta ćwiczenia z PDF, zmiana języka. PDF tablicy (jest w Pro) czeka na test
+  na koncie Pro.
+- **Kopia tablicy w bibliotece:** zamknięcie karty w trakcie tworzenia projektu dodawało kopię poprzedniej tablicy.
+  Poprawka w #464; po wdrożeniu powtórzyć test na Free.
+- **„Pobierz moje dane”** jest na stronach bibliotek i w sklepie, brakuje go w ustawieniach TMC Studio. Krystian zgodził
+  się dodać przycisk w Ustawienia → Konto (28.12).
+- **Newsletter:** kod i panel są gotowe (#360). Brakuje tylko `POSTMARK_BROADCAST_STREAM` w Netlify; Krystian zgodził się
+  na ustawienie (28.12).
 - **Przegląd pięciu stron (zadanie 5, 28.12):** 7 błędów poprawionych w jednym PR (kwota przy „5 ×” w cenniku,
   łamane wyrazy w strefach Throwinpedii, tabeli Passa i dolnym menu bibliotek na telefonie, literówka w blogu);
-  czeka na sprawdzenie na prawdziwym telefonie. USD obok EUR po hiszpańsku załatwił #454.
-- **Zostało po #454:** próbny zakup ze zwrotem razem z Krystianem (Z1–Z3 niżej) i sprawdzenie w Stripe, czy nowa
-  cena Team miesięcznie jest pod tym samym produktem co roczna. Pass + Team to celowo dwie subskrypcje (decyzja
+  sprawdzone na stronie w szerokości telefonu, zostaje prawdziwy telefon. USD obok EUR po hiszpańsku załatwił #454.
+- **Zostało po #454:** próbny zakup ze zwrotem razem z Krystianem (Z1–Z3 niżej). Nowa cena Team miesięcznie jest w Stripe
+  pod tym samym produktem co roczna (OpenCode, 28.12). Pass + Team to celowo dwie subskrypcje (decyzja
   Krystiana: zostają obie, z ostrzeżeniem przed zakupem).
-- **Drobne braki przed testami (czekają na test po scaleniu):** boiska nie da się oddalić poniżej widoku całego
+- **Drobne braki przed testami (na Macu OpenCode ok, 28.12):** boiska nie da się oddalić poniżej widoku całego
   boiska (wyjątek: Focus na telefonie, gdzie przyciski leżą na boisku); eksport danych konta zawiera wersję
   i godzinę akceptacji regulaminu.
-- **Od testera czekamy:** wyniki zadań 4, 7, 8, 11, 12 i 13 (`docs/agents/TESTER.md`). Newsletter (12) i statystyki
+- **Od testera czekamy:** wyniki zadań 4, 7, 8, 12 i 13 (`docs/agents/TESTER.md`). Newsletter (12) i statystyki
   Google w Adminie (13) przeklikuje OpenCode; próbny zakup zostaje na koniec (decyzja Krystiana, 28.12).
 - **Testy Krystiana przy ok. 90%** (jego decyzja, 28.12): najpierw wdrażamy jak najwięcej, potem JEDNA lista,
   najpierw Mac, potem iPhone (niżej; dopisuj punkty po każdym scaleniu).
