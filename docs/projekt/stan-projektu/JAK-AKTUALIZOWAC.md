@@ -3,6 +3,7 @@
 Jedna kartka A4: co jest na stronie, co Krystian potwierdził, co w naprawie, czego brak.
 Stały link: https://claude.ai/artifact/BBGV8rpXu2UHJh9XsRdHzT (działa na koncie, które go utworzyło, albo po udostępnieniu;
 bez linku otwórz `strona/index.html` w przeglądarce).
+Konto A („PROJEKT INTEGRACJA”): https://claude.ai/artifact/KCUMu13iEsz6qmMWsA9Jy2 (od 28.12; konto A aktualizuje ten).
 
 1. Zmień tylko `strona/dane.js`: stan punktu (ok / test / trwa / brak), `data`, `zmiana`, trzy listy na dole.
    Procent liczy się sam. `ok` tylko wtedy, gdy Krystian napisał, że działa.
