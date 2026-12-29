@@ -18,7 +18,7 @@ import { activeSquad, useClubStore } from './useClubStore';
 
 export const SQUAD_STORAGE_KEY = 'tmc-studio-squad';
 
-interface Synced { userId: string; squad: CloudSquad; shown?: Shown }
+interface Synced { userId: string; squad: CloudSquad; shown?: Shown; /** Saved from a club squad, not the coach's own. */ club?: boolean }
 
 /** The two squads of each Club squad that this device has on the pitch. */
 export const LINEUPS_STORAGE_KEY = 'tmc-studio-lineups';
@@ -57,9 +57,14 @@ function stored(userId: string): Synced | undefined {
   }
 }
 
-function remember(userId: string, squad: CloudSquad) {
+/** Whether this device remembers a team for that account (from settings; never a reason to overwrite a club). */
+export function hasRememberedSquad(userId: string): boolean {
+  return Boolean(stored(userId));
+}
+
+function remember(userId: string, squad: CloudSquad, club = synced?.userId === userId && synced.club === true) {
   const shown = shownOf(squad);
-  synced = { userId, squad, shown };
+  synced = { userId, squad, shown, club };
   useClubStore.setState({ lineups: { names: squad.lineupNames, shown } });
   try {
     localStorage.setItem(SQUAD_STORAGE_KEY, JSON.stringify(synced));
@@ -126,13 +131,40 @@ async function load(): Promise<void> {
   if (!server && shared) return;
   const profile = useUIStore.getState().coachingProfile;
   if (!server) {
+    const kept = stored(userId);
+    // This device showed a club squad that is gone (left or deleted): it must not become the coach's own team.
+    if (kept && kept.club !== false) {
+      try {
+        localStorage.removeItem(SQUAD_STORAGE_KEY);
+      } catch { /* Private mode: kept in memory. */ }
+      synced = null;
+      const { teamName: _teamName, lineupNames: _lineupNames, ...rest } = useUIStore.getState().coachingProfile;
+      useUIStore.setState({
+        coachingProfile: {
+          ...rest,
+          staff: [],
+          positionGroups: [],
+          squad: [],
+          sessionDefaults: {
+            dateOffsetDays: 1,
+            nameTemplate: '',
+            ...rest.sessionDefaults,
+            venue: '',
+            startTime: '',
+            microcycleDay: '',
+          },
+        },
+      });
+      useClubStore.setState({ lineups: null });
+      return;
+    }
     // The first time: what the coach had in settings moves to their team.
     const wanted = squadFromProfile(profile, pro, names());
     if (!wanted.players.length && !wanted.people.length && !wanted.groups.length) return;
     const { players: _players, ...fields } = wanted;
     const created = await createMySquad(userId, fields);
     if (account?.userId !== userId) return;
-    remember(userId, created);
+    remember(userId, created, false);
     await write(userId, created, wanted);
     show(wanted);
     askAboutOtherTeams();
@@ -145,7 +177,7 @@ async function load(): Promise<void> {
   // Changes this device has not sent yet go on top of what the cloud has.
   const local = before && squadFromProfile(profile, pro, names(), before.players, shown, before.lineupNames);
   const merged = before && local ? mergeSquads(content(before), local, content(server)) : content(server);
-  remember(userId, server);
+  remember(userId, server, Boolean(shared));
   show(merged);
   await write(userId, server, merged);
 }

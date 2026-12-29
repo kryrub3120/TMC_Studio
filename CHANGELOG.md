@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Drużyna klubu nie jest już nadpisywana prywatną drużyną z ustawień konta ani zamieniana w prywatną po odejściu z klubu.
 - „Zgłoś błąd” po udanej wysyłce pokazuje podziękowanie. Wcześniej zgłoszenie dochodziło, a strona pisała, że się nie udało.
 - „Kontynuuj z Google” znów loguje. Od 28 grudnia Chrome wracał z Google na tablicę bez zalogowania; „wstecz” zaraz po zalogowaniu może znów pokazać stronę Google.
 - Na stronie znów działają: zaproszenia do klubu, usuwanie konta, pobieranie danych konta, zapytanie o ofertę klubową i zgłoszenie błędu (adresy `/api/*` trafiały na stronę 404).
