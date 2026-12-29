@@ -6,6 +6,9 @@ import {
 import type { CloudSquad, SquadFields, SquadRow } from '../../lib/squadData';
 import type { Club, SquadInfo } from '../../lib/club';
 
+// Each tab loads the whole app again, which is slow on the CI machine.
+vi.setConfig({ testTimeout: 30_000 });
+
 const api = vi.hoisted(() => ({
   getMySquad: vi.fn(),
   createMySquad: vi.fn(),

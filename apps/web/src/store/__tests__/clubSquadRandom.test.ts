@@ -162,8 +162,9 @@ afterEach(async () => {
 });
 
 describe('H9 random', () => {
-  it('two cards and another coach keep both teams clean and consistent across 300 seeds', async () => {
-    for (let seed = 1; seed <= 300; seed++) {
+  // In parts: one run of all 300 seeds takes up to half a minute on the CI machine.
+  it.each([1, 76, 151, 226])('two cards and another coach keep both teams clean and consistent, 75 seeds from %i', async (first) => {
+    for (let seed = first; seed < first + 75; seed++) {
       const rnd = PRNG(seed);
       const steps: string[] = [];
       try {
@@ -361,5 +362,5 @@ describe('H9 random', () => {
         throw new Error(`seed ${seed}\n${steps.join('\n')}\n${error instanceof Error ? error.message : String(error)}`);
       }
     }
-  }, 30_000);
+  }, 60_000);
 });
