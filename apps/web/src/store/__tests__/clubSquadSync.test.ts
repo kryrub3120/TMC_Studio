@@ -204,8 +204,9 @@ describe('club and private team on one device', () => {
     const base = clubSquad();
     world.squads.set(base.id, base);
     joinClub();
-    remember('u1', base);
-    const shown = profileWithSquad(settings(), base);
+    await start({ themeMode: 'light' });
+    const shown = useUIStore.getState().coachingProfile;
+    // A real edit of the coach, made while offline.
     useUIStore.setState({
       coachingProfile: {
         ...shown,

@@ -153,8 +153,8 @@ export function mergeById<T extends { id: string }>(base: T[], local: T[], serve
     return [now && !same(now, before) ? now : item];
   });
   const have = new Set(merged.map((item) => item.id));
-  // New here, or removed there but edited here: kept.
-  merged.push(...local.filter((item) => !have.has(item.id) && !same(item, was.get(item.id))));
+  // Only items new here are added: when the other device removed one, its removal wins.
+  merged.push(...local.filter((item) => !have.has(item.id) && !was.has(item.id)));
   return merged;
 }
 
@@ -170,5 +170,27 @@ export function mergeSquads(base: SquadContent, local: SquadContent, server: Squ
     groups: mergeById(base.groups, local.groups, server.groups),
     players: mergeById(unplaced(base.players), unplaced(local.players), unplaced(server.players))
       .map((row, position) => ({ ...row, position })),
+  };
+}
+
+/**
+ * `server` with several unsent changes made on this device. What one of them
+ * removed stays removed, whichever comes first: the removal may be of an item
+ * that another one is only about to add.
+ */
+export function mergeAll(server: SquadContent, changes: { base: SquadContent; local: SquadContent }[]): SquadContent {
+  const merged = changes.reduce((squad, { base, local }) => mergeSquads(base, local, squad), server);
+  const kept = <T extends { id: string }>(items: T[], list: (squad: SquadContent) => { id: string }[]) => {
+    const removed = new Set(changes.flatMap(({ base, local }) => {
+      const mine = new Set(list(local).map((item) => item.id));
+      return list(base).filter((item) => !mine.has(item.id)).map((item) => item.id);
+    }));
+    return items.filter((item) => !removed.has(item.id));
+  };
+  return {
+    ...merged,
+    people: kept(merged.people, (squad) => squad.people),
+    groups: kept(merged.groups, (squad) => squad.groups),
+    players: kept(merged.players, (squad) => squad.players).map((row, position) => ({ ...row, position })),
   };
 }

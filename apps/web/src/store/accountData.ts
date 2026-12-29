@@ -7,7 +7,7 @@
 import { DEFAULT_COACHING_PROFILE, type CoachingProfile } from '@tmc/core';
 import { logger } from '../lib/logger';
 import { clearPendingPreferences, useUIStore } from './useUIStore';
-import { SQUAD_STORAGE_KEY, syncSquad } from './squadSync';
+import { SQUAD_STORAGE_KEY, recordGuestWork, syncSquad, withoutSquadChange } from './squadSync';
 import type { useSharedPlanStore } from './sharedPlan';
 
 /** Whose team is in the coaching profile now; none for a guest. */
@@ -86,12 +86,16 @@ export function changeAccount(userId: string | null, keepSession = true): void {
       void syncSquad(null);
       clearPendingPreferences();
       if (squadRecord(leaving)) localStorage.removeItem(SQUAD_STORAGE_KEY);
-      useUIStore.setState({ coachingProfile: DEFAULT_COACHING_PROFILE });
+      withoutSquadChange(() => useUIStore.setState({ coachingProfile: DEFAULT_COACHING_PROFILE }));
     }
 
     if (arriving) {
-      useUIStore.setState({ coachingProfile: withGuestWork(arriving.profile, useUIStore.getState().coachingProfile) });
+      withoutSquadChange(() => useUIStore.setState({
+        coachingProfile: withGuestWork(arriving.profile, useUIStore.getState().coachingProfile),
+      }));
       if (arriving.squad) localStorage.setItem(SQUAD_STORAGE_KEY, arriving.squad);
+      // What was added here as a guest is an unsent change of the account's own team.
+      recordGuestWork(userId!);
       localStorage.removeItem(parkedKey(userId!));
     }
 
