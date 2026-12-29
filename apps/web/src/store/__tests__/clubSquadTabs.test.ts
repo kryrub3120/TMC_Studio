@@ -460,4 +460,115 @@ describe('D: private team and club squad across cards', () => {
     expect(world.squads.get('club-2')).toEqual(b);
     expect(c.ui.useUIStore.getState().coachingProfile.teamName).toBe('Klub Żubr');
   });
+
+  it('H6: offline start shows the remembered club even when the profile is private, and saves only the club edit', async () => {
+    const club = clubSquad();
+    const own = privateSquad();
+    world.squads.set(club.id, club);
+    world.squads.set(own.id, own);
+    world.privateIds.set('u1', own.id);
+    joinClub();
+    const first = await newCard();
+    await first.sync.syncSquad(null);
+    cards.splice(cards.indexOf(first), 1);
+
+    const c = await card();
+    cards.push(c);
+    c.ui.useUIStore.setState({ coachingProfile: c.data.profileWithSquad(DEFAULT_COACHING_PROFILE, own) });
+    const read = api.getMySquad.getMockImplementation()!;
+    api.getMySquad.mockRejectedValue(new Error('offline'));
+    await start(c);
+    api.getMySquad.mockImplementation(read);
+    expect(c.ui.useUIStore.getState().coachingProfile.teamName).toBe('Klub Orzeł');
+
+    const profile = c.ui.useUIStore.getState().coachingProfile;
+    editProfile(c, { squad: [...(profile.squad ?? []), player('c3', 'Klub Edycja', 'away')] });
+    await c.sync.syncSquad(null);
+    cards.splice(cards.indexOf(c), 1);
+
+    const online = await newCard();
+    expect(world.squads.get('club-1')?.name).toBe('Klub Orzeł');
+    expect(world.squads.get('club-1')?.players.map((p) => p.name))
+      .toEqual(['Klub Ala', 'Klub Bartek', 'Klub Edycja']);
+    expect(world.squads.get('private-1')).toEqual(own);
+    expect(online.ui.useUIStore.getState().coachingProfile.teamName).toBe('Klub Orzeł');
+  });
+
+  it('H7: a closed card keeps its added player when the open card renames the team', async () => {
+    usePrivate();
+    const a = await newCard();
+    const b = await newCard();
+    const profileA = a.ui.useUIStore.getState().coachingProfile;
+    editProfile(a, { squad: [...(profileA.squad ?? []), player('a', 'Zamknięta Karta')] });
+    await a.sync.syncSquad(null);
+    cards.splice(cards.indexOf(a), 1);
+
+    editProfile(b, { teamName: 'Nazwa Karty B' });
+    await flushCard(b);
+    expect(world.squads.get('private-1')?.name).toBe('Nazwa Karty B');
+    expect(world.squads.get('private-1')?.players.map((p) => p.name).sort())
+      .toEqual(['Prywatny Ala', 'Zamknięta Karta']);
+    expect(b.ui.useUIStore.getState().coachingProfile.squad?.map((p) => p.name).sort())
+      .toEqual(['Prywatny Ala', 'Zamknięta Karta']);
+  });
+
+  it('H8: leaving a club keeps an unsent private change and does not move club data into it', async () => {
+    const club = clubSquad();
+    const own = privateSquad();
+    world.squads.set(club.id, club);
+    world.squads.set(own.id, own);
+    world.privateIds.set('u1', own.id);
+
+    const c = await newCard();
+    expect(c.ui.useUIStore.getState().coachingProfile.teamName).toBe('Prywatna Drużyna');
+    const profile = c.ui.useUIStore.getState().coachingProfile;
+    editProfile(c, { squad: [...(profile.squad ?? []), player('p9', 'Prywatny Niewysłany')] });
+
+    joinClub();
+    await c.sync.syncSquad({ userId: 'u1', pro: true });
+    expect(c.ui.useUIStore.getState().coachingProfile.teamName).toBe('Klub Orzeł');
+
+    world.club = null;
+    world.clubRows = [];
+    await c.sync.reloadSquad();
+    expect(world.squads.get('private-1')?.name).toBe('Prywatna Drużyna');
+    expect(world.squads.get('private-1')?.players.map((p) => p.name)).toContain('Prywatny Niewysłany');
+    expect(world.squads.get('club-1')).toEqual(club);
+    expect(JSON.stringify(world.squads.get('private-1'))).not.toContain('Klub');
+  });
+
+
+  it('H9 fix: another tab sending my entry clears it from this tab memory', async () => {
+    usePrivate();
+    const a = await newCard();
+    const b = await newCard();
+    const profile = a.ui.useUIStore.getState().coachingProfile;
+    editProfile(a, { squad: [...(profile.squad ?? []), player('u1', 'Z Karty A')] });
+    await b.sync.reloadSquad();
+    expect(world.squads.get('private-1')?.players.map((p) => p.id)).toContain('u1');
+
+    const server = structuredClone(world.squads.get('private-1')!);
+    server.version += 1;
+    server.players = server.players.filter((p) => p.id !== 'u1');
+    world.squads.set('private-1', server);
+    await a.sync.reloadSquad();
+    expect(world.squads.get('private-1')?.players.map((p) => p.id)).not.toContain('u1');
+    expect(a.ui.useUIStore.getState().coachingProfile.squad?.map((p) => p.id)).not.toContain('u1');
+  });
+
+  it('H9 fix: a pending rename does not bring back a player deleted on the server', async () => {
+    usePrivate();
+    const a = await newCard();
+    const profile = a.ui.useUIStore.getState().coachingProfile;
+    editProfile(a, {
+      squad: (profile.squad ?? []).map((p) => p.id === 'p1' ? { ...p, name: 'Zmieniony' } : p),
+    });
+    const server = structuredClone(world.squads.get('private-1')!);
+    server.version += 1;
+    server.players = server.players.filter((p) => p.id !== 'p1');
+    world.squads.set('private-1', server);
+    await flushCard(a);
+    expect(world.squads.get('private-1')?.players.map((p) => p.id)).not.toContain('p1');
+  });
+
 });

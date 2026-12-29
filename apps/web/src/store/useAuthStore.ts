@@ -252,7 +252,7 @@ export async function applyCloudPreferences(cloudPrefs: any, userId: string): Pr
           sessionDefaults,
         }),
       },
-    }));
+    }), keepTeam);
   }
   if (cloudPrefs.bottomBar) {
     useUIStore.setState({

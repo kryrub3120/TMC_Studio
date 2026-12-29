@@ -153,8 +153,8 @@ export function mergeById<T extends { id: string }>(base: T[], local: T[], serve
     return [now && !same(now, before) ? now : item];
   });
   const have = new Set(merged.map((item) => item.id));
-  // New here, or removed there but edited here: kept.
-  merged.push(...local.filter((item) => !have.has(item.id) && !same(item, was.get(item.id))));
+  // Only items new here are added: when the other device removed one, its removal wins.
+  merged.push(...local.filter((item) => !have.has(item.id) && !was.has(item.id)));
   return merged;
 }
 

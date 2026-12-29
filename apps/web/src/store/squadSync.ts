@@ -96,9 +96,9 @@ export function hasRememberedSquad(userId: string): boolean {
 }
 
 /** The app changing the profile (loading settings, another tab) is not a coach edit. */
-export function withoutSquadChange(fn: () => void): void {
+export function withoutSquadChange(fn: () => void, keepSource = false): void {
   muted += 1;
-  profileSquadId = null;
+  if (!keepSource) profileSquadId = null;
   try {
     fn();
   } finally {
@@ -108,9 +108,20 @@ export function withoutSquadChange(fn: () => void): void {
 
 /** Entries of this squad from disk, with this tab's newest entry on top. */
 function readPending(userId: string, squadId: string): Record<string, PendingEntry> {
-  const disk = stored(userId)?.pending?.[squadId] ?? {};
+  const record = stored(userId);
+  if (!record) {
+    const own = ownPending.get(squadId);
+    return own ? { [TAB_ID]: own } : {};
+  }
+  const disk = record.pending?.[squadId] ?? {};
+  // Another tab may have sent and removed this tab's entry: forget the memory copy.
+  if (!disk[TAB_ID] && ownPending.has(squadId)) ownPending.delete(squadId);
   const own = ownPending.get(squadId);
   return own ? { ...disk, [TAB_ID]: own } : { ...disk };
+}
+
+function ownEntry(userId: string, squadId: string): PendingEntry | undefined {
+  return readPending(userId, squadId)[TAB_ID];
 }
 
 function writeDisk(userId: string, squad: CloudSquad, shown: Shown, club: boolean, pending: PendingMap) {
@@ -182,13 +193,25 @@ function settleAfterSave(userId: string, saved: CloudSquad, applied: Record<stri
         delete entries[tabId];
         if (tabId === TAB_ID) ownPending.delete(saved.id);
       } else {
-        const newer: PendingEntry = { base: savedContent, local: current.local };
+        // An edit made while saving: keep its changes and the server's changes together.
+        const local = mergeSquads(sent.local, current.local, savedContent);
+        const newer: PendingEntry = { base: savedContent, local };
         entries[tabId] = newer;
         if (tabId === TAB_ID) ownPending.set(saved.id, newer);
       }
     }
   }
   writeDisk(userId, saved, shownOf(saved), club, pending);
+}
+
+/** After a save, show the server state with what is still unsent here (own edits only for push). */
+function showAfterSave(userId: string, saved: CloudSquad, includeAll: boolean) {
+  const entries = readPending(userId, saved.id);
+  const own = entries[TAB_ID];
+  const chosen = includeAll ? entries : (own ? { [TAB_ID]: own } : {});
+  let target = content(saved);
+  for (const entry of Object.values(chosen)) target = mergeSquads(entry.base, entry.local, target);
+  show(target);
 }
 
 /** Shows the merged team in the app without sending the whole profile anywhere. */
@@ -206,27 +229,35 @@ function show(squad: SquadContent) {
 }
 
 /** Writes `wanted`; when somebody else saved in between, merges with them first. */
-async function write(userId: string, base: CloudSquad, wanted: SquadContent, applied: Record<string, PendingEntry>): Promise<void> {
+async function write(
+  userId: string, base: CloudSquad, wanted: SquadContent,
+  applied: Record<string, PendingEntry>, includeAll: boolean,
+): Promise<void> {
   if (!Object.keys(applied).length) return;
   if (same(wanted, content(base))) {
     settleAfterSave(userId, base, applied, synced?.club === true);
+    showAfterSave(userId, base, includeAll);
     return;
   }
   const { players, ...fields } = wanted;
   const version = await saveSquad(base.id, base.version, fields, players);
   if (account?.userId !== userId || synced?.squad.id !== base.id) return; // Signed out or switched while saving.
   if (version !== null) {
-    settleAfterSave(userId, { ...wanted, id: base.id, version }, applied, synced?.club === true);
+    const saved = { ...wanted, id: base.id, version };
+    settleAfterSave(userId, saved, applied, synced?.club === true);
+    showAfterSave(userId, saved, includeAll);
     return;
   }
   const server = await getMySquad(userId, base.id);
   if (!server || account?.userId !== userId || synced?.squad.id !== base.id) return;
-  const merged = mergeSquads(content(base), wanted, content(server));
+  let merged = content(server);
+  for (const entry of Object.values(applied)) merged = mergeSquads(entry.base, entry.local, merged);
   const { players: rows, ...rest } = merged;
   const next = same(merged, content(server)) ? server.version : await saveSquad(server.id, server.version, rest, rows);
   if (next === null || account?.userId !== userId || synced?.squad.id !== base.id) return; // A third write in between: the next change tries again.
-  settleAfterSave(userId, { ...merged, id: server.id, version: next }, applied, synced?.club === true);
-  if (!ownPending.has(base.id)) show(merged);
+  const saved = { ...merged, id: server.id, version: next };
+  settleAfterSave(userId, saved, applied, synced?.club === true);
+  showAfterSave(userId, saved, includeAll);
 }
 
 /** Players of "team 3" and "team 4" had their own list; ask once where they go. */
@@ -265,14 +296,23 @@ async function load(): Promise<void> {
     const kept = stored(userId);
     // This device showed a club squad that is gone (left or deleted): it must not become the coach's own team.
     if (kept && kept.club !== false) {
+      const clubId = kept.squad.id;
+      const pending: PendingMap = kept.pending ? structuredClone(kept.pending) : {};
+      delete pending[clubId];
+      ownPending.delete(clubId);
       try {
-        localStorage.removeItem(SQUAD_STORAGE_KEY);
+        if (Object.keys(pending).length) {
+          // Changes of another squad (e.g. the private team) stay on the device.
+          const rest = { ...kept, pending };
+          localStorage.setItem(SQUAD_STORAGE_KEY, JSON.stringify(rest));
+        } else {
+          localStorage.removeItem(SQUAD_STORAGE_KEY);
+        }
       } catch { /* Private mode: kept in memory. */ }
       synced = null;
       profileSquadId = null;
-      ownPending.clear();
       const { teamName: _teamName, lineupNames: _lineupNames, ...rest } = useUIStore.getState().coachingProfile;
-      useUIStore.setState({
+      withoutSquadChange(() => useUIStore.setState({
         coachingProfile: {
           ...rest,
           staff: [],
@@ -287,7 +327,7 @@ async function load(): Promise<void> {
             microcycleDay: '',
           },
         },
-      });
+      }));
       useClubStore.setState({ lineups: null });
       return;
     }
@@ -300,7 +340,7 @@ async function load(): Promise<void> {
     remember(userId, created, false);
     const entry: PendingEntry = { base: content(created), local: wanted };
     ownPending.set(created.id, entry);
-    await write(userId, created, wanted, { [TAB_ID]: entry });
+    await write(userId, created, wanted, { [TAB_ID]: entry }, true);
     show(wanted);
     askAboutOtherTeams();
     return;
@@ -311,7 +351,7 @@ async function load(): Promise<void> {
   for (const entry of Object.values(entries)) merged = mergeSquads(entry.base, entry.local, merged);
   remember(userId, server, Boolean(shared));
   show(merged);
-  if (Object.keys(entries).length) await write(userId, server, merged, entries);
+  if (Object.keys(entries).length) await write(userId, server, merged, entries, true);
 }
 
 async function push(): Promise<void> {
@@ -321,23 +361,25 @@ async function push(): Promise<void> {
   const { squad } = synced;
   // Only a change of the squad this tab is showing goes to that squad.
   if (profileSquadId !== squad.id) return;
-  const entries = readPending(userId, squad.id);
-  if (!Object.keys(entries).length) return;
-  let merged = content(squad);
-  for (const entry of Object.values(entries)) merged = mergeSquads(entry.base, entry.local, merged);
-  await write(userId, squad, merged, entries);
+  // Only this tab's own entry; entries of other tabs join in load(), which also calls show().
+  const own = ownEntry(userId, squad.id);
+  if (!own) return;
+  await write(userId, squad, own.local, { [TAB_ID]: own }, false);
 }
 
-function recordChange(profile: CoachingProfile): void {
+function recordChange(profile: CoachingProfile, previousProfile: CoachingProfile): void {
   if (!account || !synced || synced.userId !== account.userId) return;
   if (profileSquadId !== synced.squad.id) return;
   const { userId, pro } = account;
   const { squad, shown, club } = synced;
-  const base = content(squad);
+  const existing = ownEntry(userId, squad.id);
+  // The base is what this tab had on screen before the coach's edit.
+  const base = existing ? existing.base
+    : squadFromProfile(previousProfile, pro, names(), squad.players, shown, squad.lineupNames);
   const wanted = squadFromProfile(profile, pro, names(), squad.players, shown, squad.lineupNames);
   const side = shownOf(squad);
   if (same(wanted, base)) {
-    // The coach went back to what the cloud has: this tab has nothing left to send.
+    // The coach went back to what was on screen before the edge: this tab has nothing left to send.
     clearOwnPending(userId, squad, side, club === true);
     return;
   }
@@ -355,7 +397,7 @@ function run(task: () => Promise<void>) {
 
 useUIStore.subscribe((state, previous) => {
   if (!account || muted || state.coachingProfile === previous.coachingProfile) return;
-  recordChange(state.coachingProfile);
+  recordChange(state.coachingProfile, previous.coachingProfile);
 });
 
 /** Club team data does not belong in the account's settings copy. */
@@ -490,7 +532,12 @@ export function syncSquad(user: { userId: string; pro: boolean } | null) {
     const record = stored(user.userId);
     if (record) {
       synced = { userId: user.userId, squad: record.squad, shown: record.shown, club: record.club };
-      profileSquadId = record.squad.id;
+      // The tab's profile may still belong to another squad: show the remembered
+      // one (with its unsent changes) before accepting any edit.
+      const entries = readPending(user.userId, record.squad.id);
+      let screen = content(record.squad);
+      for (const entry of Object.values(entries)) screen = mergeSquads(entry.base, entry.local, screen);
+      show(screen);
     } else if (!sameUser) {
       synced = null;
       profileSquadId = null;
