@@ -368,6 +368,13 @@ const updateSystemThemeListener = (mode: ThemeMode, onChange: (t: Theme) => void
 let syncTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingPrefs: Record<string, any> = {};
 
+/** Club team data stays out of the account settings copy; squadSync sets the filter. */
+let cloudProfileFilter: (profile: CoachingProfile) => CoachingProfile = (profile) => profile;
+export const setCloudProfileFilter = (filter: (profile: CoachingProfile) => CoachingProfile) => {
+  cloudProfileFilter = filter;
+};
+export const cloudCoachingProfile = (profile: CoachingProfile) => cloudProfileFilter(profile);
+
 const debouncedSyncPreferences = () => {
   if (syncTimer) clearTimeout(syncTimer);
   syncTimer = setTimeout(async () => {
@@ -827,7 +834,7 @@ export const useUIStore = create<UIState>()(
       setSquadStripTeam: (squadStripTeam) => set({ squadStripTeam }),
       setCoachingProfile: (profile) => {
         set({ coachingProfile: profile });
-        queueSync({ coachingProfile: profile });
+        queueSync({ coachingProfile: cloudProfileFilter(profile) });
       },
       
       setBreakpoint: (bp) => set({ breakpoint: bp }),

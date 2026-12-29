@@ -136,7 +136,7 @@ let authUnsubscribe: (() => void) | null = null;
  * establishes a session (init, restore, Google popup, fallback).
  */
 export async function applyCloudPreferences(cloudPrefs: any, userId: string): Promise<void> {
-  const { useUIStore } = await import('./useUIStore');
+  const { useUIStore, cloudCoachingProfile } = await import('./useUIStore');
   // Signed out or switched while they were on the way: they are not for this account.
   if (useAuthStore.getState().user?.id !== userId) return;
   // The saved team comes from its own tables, after the preferences.
@@ -174,7 +174,7 @@ export async function applyCloudPreferences(cloudPrefs: any, userId: string): Pr
       textDefaults: local.textDefaults,
       equipmentDefaults: local.equipmentDefaults,
       shortcutOverrides: local.shortcutOverrides,
-      coachingProfile: local.coachingProfile,
+      coachingProfile: cloudCoachingProfile(local.coachingProfile),
       bottomBar: { height: local.bottomBarHeight, collapsed: local.bottomBarCollapsed },
       inspector: { width: local.inspectorWidth },
     }).catch(() => {});
@@ -215,7 +215,7 @@ export async function applyCloudPreferences(cloudPrefs: any, userId: string): Pr
   if (cloudPrefs.shortcutOverrides) useUIStore.setState({ shortcutOverrides: cloudPrefs.shortcutOverrides });
   if (cloudPrefs.coachingProfile) {
     const currentProfile = useUIStore.getState().coachingProfile;
-    const { hasRememberedSquad } = await import('./squadSync');
+    const { hasRememberedSquad, withoutSquadChange } = await import('./squadSync');
     if (useAuthStore.getState().user?.id !== userId) return;
     const incoming = cloudPrefs.coachingProfile;
     // The team lives in the squads tables: settings copy must not overwrite it or pass for an unsent edit.
@@ -229,7 +229,7 @@ export async function applyCloudPreferences(cloudPrefs: any, userId: string): Pr
       ...currentProfile.sessionDefaults,
       ...incoming.sessionDefaults,
     };
-    useUIStore.setState({
+    withoutSquadChange(() => useUIStore.setState({
       coachingProfile: {
         ...currentProfile,
         ...incoming,
@@ -252,7 +252,7 @@ export async function applyCloudPreferences(cloudPrefs: any, userId: string): Pr
           sessionDefaults,
         }),
       },
-    });
+    }));
   }
   if (cloudPrefs.bottomBar) {
     useUIStore.setState({
@@ -314,6 +314,9 @@ export const useAuthStore = create<AuthState>()(
           }
           logger.debug('[Auth] Mock dev session active - skipping Supabase init');
           set({ isInitialized: true, isLoading: false, isOAuthInProgress: false, authFlow: idleAuthFlow });
+          // The development cloud also keeps the team in its squads, like the real one.
+          const mock = _get().user;
+          if (mock) void import('./squadSync').then(({ syncSquad }) => syncSquad({ userId: mock.id, pro: _get().isPro }));
           return;
         }
 
