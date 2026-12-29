@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Drużyna klubu nie jest już nadpisywana prywatną drużyną z ustawień konta ani zamieniana w prywatną po odejściu z klubu.
 - Zapis planu klubu nie wiesza już kolejki zapisów: szkic znika, a zapis planu z tablicy i kolejne zapisy dochodzą do końca.
+- Podgląd na żywo na tablicy działa: CSP pozwala na połączenie WebSocket z Supabase.
 - „Zgłoś błąd” po udanej wysyłce pokazuje podziękowanie. Wcześniej zgłoszenie dochodziło, a strona pisała, że się nie udało.
 - „Kontynuuj z Google” znów loguje. Od 28 grudnia Chrome wracał z Google na tablicę bez zalogowania; „wstecz” zaraz po zalogowaniu może znów pokazać stronę Google.
 - Na stronie znów działają: zaproszenia do klubu, usuwanie konta, pobieranie danych konta, zapytanie o ofertę klubową i zgłoszenie błędu (adresy `/api/*` trafiały na stronę 404).

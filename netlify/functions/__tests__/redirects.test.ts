@@ -15,3 +15,15 @@ describe('redirects of TMC Studio', () => {
     expect(file[0]).toBe('/api/* /.netlify/functions/:splat 200');
   });
 });
+
+describe('security headers of TMC Studio', () => {
+  it('lets the app reach Supabase over https and live WebSocket (wss)', () => {
+    const csp = read('netlify.toml').match(/Content-Security-Policy = "([^"]+)"/)?.[1] ?? '';
+    const connect = csp.split(';').map((part) => part.trim()).find((part) => part.startsWith('connect-src ')) ?? '';
+    const sources = connect.split(/\s+/).slice(1);
+    expect(sources).toContain('https://*.supabase.co');
+    expect(sources).toContain('wss://*.supabase.co');
+    expect(sources).not.toContain('wss:');
+    expect(sources).not.toContain('*');
+  });
+});
