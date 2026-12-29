@@ -172,3 +172,25 @@ export function mergeSquads(base: SquadContent, local: SquadContent, server: Squ
       .map((row, position) => ({ ...row, position })),
   };
 }
+
+/**
+ * `server` with several unsent changes made on this device. What one of them
+ * removed stays removed, whichever comes first: the removal may be of an item
+ * that another one is only about to add.
+ */
+export function mergeAll(server: SquadContent, changes: { base: SquadContent; local: SquadContent }[]): SquadContent {
+  const merged = changes.reduce((squad, { base, local }) => mergeSquads(base, local, squad), server);
+  const kept = <T extends { id: string }>(items: T[], list: (squad: SquadContent) => { id: string }[]) => {
+    const removed = new Set(changes.flatMap(({ base, local }) => {
+      const mine = new Set(list(local).map((item) => item.id));
+      return list(base).filter((item) => !mine.has(item.id)).map((item) => item.id);
+    }));
+    return items.filter((item) => !removed.has(item.id));
+  };
+  return {
+    ...merged,
+    people: kept(merged.people, (squad) => squad.people),
+    groups: kept(merged.groups, (squad) => squad.groups),
+    players: kept(merged.players, (squad) => squad.players).map((row, position) => ({ ...row, position })),
+  };
+}

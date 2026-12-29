@@ -57,6 +57,8 @@ const world = {
   clubRows: [] as SquadInfo[],
   nextId: 1,
   offline: false,
+  savesFail: false,
+  duringSave: null as (() => void) | null,
 };
 
 const player = (id: string, name: string, team: SquadPlayer['team'] = 'home'): SquadPlayer => ({ id, name, number: 7, team });
@@ -173,6 +175,8 @@ describe('H9 random', () => {
         world.club = null;
         world.clubRows = [];
         world.offline = false;
+        world.savesFail = false;
+        world.duringSave = null;
         Object.values(api).forEach((mock) => mock.mockReset());
         api.getMySquad.mockImplementation(async (userId: string, squadId?: string) => {
           if (world.offline) throw new Error('offline');
@@ -188,7 +192,10 @@ describe('H9 random', () => {
           return structuredClone(created);
         });
         api.saveSquad.mockImplementation(async (id: string, version: number, fields: SquadFields, players: SquadRow[]) => {
-          if (world.offline) throw new Error('offline');
+          if (world.offline || world.savesFail) throw new Error('offline');
+          const during = world.duringSave;
+          world.duringSave = null;
+          during?.();
           const previous = world.squads.get(id);
           if (!previous || previous.version !== version) return null;
           const next: CloudSquad = {
@@ -236,7 +243,7 @@ describe('H9 random', () => {
         };
 
         for (let step = 0; step < 24; step++) {
-          const op = Math.floor(rnd() * 10);
+          const op = Math.floor(rnd() * 12);
           const target = rnd() < 0.5 ? a : b;
           if (op === 0 || op === 1) {
             const id = `u-${seed}-${step}`;
@@ -273,6 +280,18 @@ describe('H9 random', () => {
           } else if (op === 7) {
             world.offline = !world.offline;
             steps.push(world.offline ? 'offline' : 'online');
+          } else if (op === 10) {
+            // Reading works, saving does not.
+            world.savesFail = !world.savesFail;
+            steps.push(world.savesFail ? 'saves fail' : 'saves work');
+          } else if (op === 11) {
+            const id = `s-${seed}-${step}`;
+            const where = target === a ? 'A' : 'B';
+            world.duringSave = () => {
+              edit(target, { squad: [...(cardProfile(target).squad ?? []), player(id, `W trakcie ${step}`)] });
+              added.add(id);
+              steps.push(`add ${id} during a save @${where}`);
+            };
           } else if (op === 8) {
             // Another coach changes the active squad on the server.
             if (rnd() < 0.5) {
@@ -305,6 +324,8 @@ describe('H9 random', () => {
         }
 
         world.offline = false;
+        world.savesFail = false;
+        world.duringSave = null;
         for (let i = 0; i < 3; i++) {
           await vi.advanceTimersByTimeAsync(3000);
           await a.sync.reloadSquad();
