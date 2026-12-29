@@ -163,7 +163,8 @@ iPhone (#436): testy I1–I6 z [opisu #436](https://github.com/kryrub3120/TMC_St
   Pro nie dostaje propozycji Pro, film się zapisuje.
 - I3. ☰ → „Konto i ustawienia”: widać, kto jest zalogowany.
 - I4. Obróć telefon w poziom i z powrotem: nic nie jest ucięte.
-- I5. Po logowaniu przez Google „wstecz” w Chrome: nie wracają strony Google (#461); jeśli coś się rozsypie, nagraj.
+- I5. Logowanie przez Google w zwykłym Chrome loguje. Zmiana z #461 (cofanie historii za strony Google) jest wycofana: w Chrome
+  z pamięcią cofania gubiła kod logowania. Testy przeglądarkowe miały tę pamięć wyłączoną.
 - I6. Film → „Zapisz do galerii”.
 - L2. Wyloguj się, kliknij „Google” i wróć „wstecz” bez logowania: okno wraca z komunikatem.
 

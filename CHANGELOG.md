@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 - „Zgłoś błąd” po udanej wysyłce pokazuje podziękowanie. Wcześniej zgłoszenie dochodziło, a strona pisała, że się nie udało.
+- „Kontynuuj z Google” znów loguje. Od 28 grudnia Chrome wracał z Google na tablicę bez zalogowania; „wstecz” zaraz po zalogowaniu może znów pokazać stronę Google.
 - Na stronie znów działają: zaproszenia do klubu, usuwanie konta, pobieranie danych konta, zapytanie o ofertę klubową i zgłoszenie błędu (adresy `/api/*` trafiały na stronę 404).
 - Nowa sesja, ćwiczenie, grafika i animacja nie tworzą już po odświeżeniu kopii poprzedniej tablicy: przerwane tworzenie wraca do poprzedniej tablicy, a nowy projekt zostaje w tej przeglądarce także, gdy chmura nie odpowiedziała.
 - W Ustawienia → Konto jest przycisk „Pobierz moje dane”, który zapisuje plik JSON z danymi konta i projektami.
@@ -16,7 +17,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Eksport danych konta** zawiera wersję i godzinę akceptacji regulaminu z zakładania konta.
 
 - Na telefonie nie łamią się już wyrazy w strefach Throwinpedii, w tabeli planów sklepu (Pass) i w dolnym menu bibliotek. W cenniku przy „5 ×” jest kwota, a we wpisie „Strata po aucie” poprawiona literówka.
-- Po zalogowaniu przez Google „wstecz” w przeglądarce nie prowadzi już na strony Google.
 - Pełny skład mówi teraz wprost o limicie (Free: 11 w składzie; Pro i Team: 35 na drużynę). „+ Zawodnik” i „Wklej listę” pokazują dymek także na iPadzie i telefonie.
 - Trener z Passem, który kupuje Team, najpierw widzi ostrzeżenie: co ma teraz, co dokupuje, ile razem płaci i że TMC Studio Pro płaci dwa razy. Obie subskrypcje zostają.
 - Po hiszpańsku Pro kosztuje 9 € miesięcznie i 90 € rocznie, a Team 29 € i 290 €. Kto płaci już w innej walucie, płaci w niej dalej, bo Stripe nie pozwala na dwie waluty u jednego klienta. Team miesięczny ma w Stripe nową cenę, bo do użytej nie dało się dodać euro; stara dalej liczy się jako Team.
