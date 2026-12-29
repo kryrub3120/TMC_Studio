@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '28 grudnia 2026, 23:39',
+  data: '29 grudnia 2026, 11:39',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: '„Pobierz moje dane” działa. Naprawione adresy zaproszeń do klubu, usuwania konta i formularzy.',
+  zmiana: 'Naprawione logowanie przez Google w Chrome i podziękowanie po „Zgłoś błąd”. PDF tablicy sprawdzony na Pro.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -26,7 +26,7 @@ const STAN = {
       ['ok', 'GIF w kształcie boiska'],
       ['test', 'Film MP4 na komputerze', 'Mac: OpenCode ok'],
       ['test', 'Obraz PNG i JPG'],
-      ['test', 'PDF tablicy, też jednego kroku'],
+      ['test', 'PDF tablicy, też jednego kroku', 'Mac: OpenCode ok'],
       ['test', 'Wersja do druku i czarno-biała', 'Mac: OpenCode ok, z logo'],
       ['test', 'Znak TMC i adres na plikach'],
       ['test', 'Link do animacji i lista linków'],
@@ -49,7 +49,7 @@ const STAN = {
     ]},
     { n: 'Konto i plany', p: [
       ['ok', 'Konto na e-mail, maile z linkiem'],
-      ['ok', 'Logowanie przez Google'],
+      ['ok', 'Logowanie przez Google', 'naprawione 29.12, 10:12'],
       ['test', 'Darmowy skład do 11 zawodników', 'telefon: OpenCode ok'],
       ['test', 'Dwa urządzenia, nic nie ginie'],
       ['test', 'Dane poprzedniego konta po wylogowaniu', 'weszło 00:07'],
