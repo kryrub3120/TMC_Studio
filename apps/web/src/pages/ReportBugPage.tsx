@@ -18,7 +18,6 @@ export function ReportBugPage() {
     try {
       const response = await fetch('/api/report-bug', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, context }) });
       if (!response.ok) throw new Error('delivery failed');
-      event.currentTarget.reset();
       setStatus('sent');
     } catch { setStatus('error'); }
   };
