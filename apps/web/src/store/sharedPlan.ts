@@ -13,6 +13,7 @@ import {
 } from '@tmc/core';
 import { createProject, getProject, getProjects, openSession, patchSession, updateProject, type Project } from '../lib/supabase';
 import { applyPlanChanges, hasPlanChanges, planChanges } from '../lib/documentMerge';
+import { same } from '../lib/squadData';
 import { logger } from '../lib/logger';
 import { useBoardStore } from './index';
 import { useUIStore } from './useUIStore';
@@ -161,7 +162,7 @@ function remember(project: Project) {
 }
 
 /** A plan of a club squad: one session a day, and only what I changed is written. */
-async function saveSquadPlan(key: string, draft: PlanDraft, squad: string, projects: Project[]) {
+async function saveSquadPlan(key: string, draft: PlanDraft, squad: string, projects: Project[]): Promise<string> {
   const date = draft.details.date;
   const empty = { ...DEFAULT_SESSION_PLAN_DETAILS, date };
   let target = draft.id ? projects.find(project => project.id === draft.id) : findPlan(projects, date, squad);
@@ -180,23 +181,29 @@ async function saveSquadPlan(key: string, draft: PlanDraft, squad: string, proje
   const clashes: Clash[] = [];
   for (const [field, mine] of Object.entries(changes.set)) {
     const theirs = now[field];
+    // Already saved (a draft left over from an interrupted save): nothing to send or pick.
+    if (same(theirs, mine)) {
+      delete changes.set[field];
+      continue;
+    }
     if (typeof mine !== 'string' || typeof theirs !== 'string' || !theirs) continue;
-    if (theirs === mine || theirs === (was[field] ?? '')) continue;
+    if (theirs === (was[field] ?? '')) continue;
     clashes.push({ projectId: target.id, field, mine, theirs });
     delete changes.set[field];
   }
   if (clashes.length) {
     useSharedPlanStore.setState(state => ({ clashes: [...(state.clashes ?? []), ...clashes] }));
   }
-  let saved = hasPlanChanges(changes) ? await patchSession(target.id, changes) : target;
+  const alreadySaved = !hasPlanChanges(changes)
+    || same(applyPlanChanges(planDetails(target), changes), planDetails(target));
+  let saved = !alreadySaved ? await patchSession(target.id, changes) : target;
   if (saved && draft.renamed) {
     saved = await updateProject(saved.id, { name: draft.name, document: { ...saved.document, name: draft.name } }, saved.version);
   }
   if (!saved) throw new Error('Failed to save the plan');
   remember(saved);
-  // The session is open as the board: show what is saved there now.
-  if (saved.id === useBoardStore.getState().cloudProjectId) await useBoardStore.getState().refreshFromCloud();
   dropDraft(key, draft, saved.id);
+  return saved.id;
 }
 
 /** The coach's answer to a clash: mine, theirs, or both texts one under the other. */
@@ -220,6 +227,7 @@ export function resolveClash(clash: Clash, keep: 'mine' | 'theirs' | 'both') {
 
 /** Upload one day's draft. A failure keeps the draft for the next try. */
 export function flushPlan(key: string): Promise<boolean> {
+  let refreshId: string | null = null;
   return enqueueCloudWrite(async () => {
     const draft = useSharedPlanStore.getState().drafts[key];
     if (!draft) return true;
@@ -229,7 +237,7 @@ export function flushPlan(key: string): Promise<boolean> {
       // getProjects answers [] on an error too; creating then could make a second plan.
       if (!projects.length && (known.cloudProjects.length || known.cloudProjectId)) throw new Error('Project list unavailable');
       if (draft.squad) {
-        await saveSquadPlan(key, draft, draft.squad, projects);
+        refreshId = await saveSquadPlan(key, draft, draft.squad, projects);
         return true;
       }
       const target = draft.id ? projects.find(project => project.id === draft.id) : findPlan(projects, key);
@@ -280,6 +288,12 @@ export function flushPlan(key: string): Promise<boolean> {
       useUIStore.getState().showSaveFailureToast();
       return false;
     }
+  }).then(async (saved) => {
+    // The session is open as the board: show what is saved there now, once this write has left the queue.
+    if (saved && refreshId && refreshId === useBoardStore.getState().cloudProjectId) {
+      await useBoardStore.getState().refreshFromCloud();
+    }
+    return saved;
   });
 }
 
