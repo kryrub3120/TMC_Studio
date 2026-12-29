@@ -135,7 +135,7 @@ let authUnsubscribe: (() => void) | null = null;
  * and merges them into useUIStore. Must be called from any auth path that
  * establishes a session (init, restore, Google popup, fallback).
  */
-async function applyCloudPreferences(cloudPrefs: any, userId: string): Promise<void> {
+export async function applyCloudPreferences(cloudPrefs: any, userId: string): Promise<void> {
   const { useUIStore } = await import('./useUIStore');
   // Signed out or switched while they were on the way: they are not for this account.
   if (useAuthStore.getState().user?.id !== userId) return;
@@ -215,22 +215,42 @@ async function applyCloudPreferences(cloudPrefs: any, userId: string): Promise<v
   if (cloudPrefs.shortcutOverrides) useUIStore.setState({ shortcutOverrides: cloudPrefs.shortcutOverrides });
   if (cloudPrefs.coachingProfile) {
     const currentProfile = useUIStore.getState().coachingProfile;
+    const { hasRememberedSquad } = await import('./squadSync');
+    if (useAuthStore.getState().user?.id !== userId) return;
+    const incoming = cloudPrefs.coachingProfile;
+    // The team lives in the squads tables: settings copy must not overwrite it or pass for an unsent edit.
+    const keepTeam = hasRememberedSquad(userId);
+    const sessionDefaults = {
+      dateOffsetDays: 1,
+      nameTemplate: '',
+      venue: '',
+      startTime: '',
+      microcycleDay: '',
+      ...currentProfile.sessionDefaults,
+      ...incoming.sessionDefaults,
+    };
     useUIStore.setState({
       coachingProfile: {
         ...currentProfile,
-        ...cloudPrefs.coachingProfile,
-        staff: cloudPrefs.coachingProfile.staff ?? currentProfile.staff,
-        squad: cloudPrefs.coachingProfile.squad ?? currentProfile.squad ?? [],
-        positionGroups: cloudPrefs.coachingProfile.positionGroups ?? currentProfile.positionGroups ?? [],
-        sessionDefaults: {
-          dateOffsetDays: 1,
-          nameTemplate: '',
-          venue: '',
-          startTime: '',
-          microcycleDay: '',
-          ...currentProfile.sessionDefaults,
-          ...cloudPrefs.coachingProfile.sessionDefaults,
-        },
+        ...incoming,
+        ...(keepTeam ? {
+          teamName: currentProfile.teamName,
+          lineupNames: currentProfile.lineupNames,
+          staff: currentProfile.staff,
+          squad: currentProfile.squad ?? [],
+          positionGroups: currentProfile.positionGroups ?? [],
+          sessionDefaults: {
+            ...sessionDefaults,
+            venue: currentProfile.sessionDefaults?.venue ?? '',
+            startTime: currentProfile.sessionDefaults?.startTime ?? '',
+            microcycleDay: currentProfile.sessionDefaults?.microcycleDay ?? '',
+          },
+        } : {
+          staff: incoming.staff ?? currentProfile.staff,
+          squad: incoming.squad ?? currentProfile.squad ?? [],
+          positionGroups: incoming.positionGroups ?? currentProfile.positionGroups ?? [],
+          sessionDefaults,
+        }),
       },
     });
   }
