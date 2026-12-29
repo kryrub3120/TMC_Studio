@@ -17,7 +17,6 @@ import * as devCloud from './devCloud';
 import type { CloudSquad, SquadFields, SquadRow } from './squadData';
 import type { PlanChanges } from './documentMerge';
 import { buildLocalizedAuthUrl, getAuthEmailLocale } from '../auth/authEmailLocale';
-import { rememberEntryBeforeProvider } from './oauthHistory';
 
 // Environment variables (Vite)
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -264,7 +263,6 @@ export async function signIn(email: string, password: string) {
 /** Sign in with Apple: full-page redirect. Needs the Apple provider switched on in Supabase. */
 export async function signInWithApple(redirectTo: string) {
   if (!supabase) throw new Error('Supabase not configured');
-  rememberEntryBeforeProvider();
   const { error } = await supabase.auth.signInWithOAuth({ provider: 'apple', options: { redirectTo } });
   if (error) throw error;
 }
@@ -505,7 +503,6 @@ export async function signInWithGoogle(options?: {
 }) {
   if (!supabase) throw new Error('Supabase not configured');
   
-  if (!options?.skipBrowserRedirect) rememberEntryBeforeProvider();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {

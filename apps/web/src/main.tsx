@@ -11,7 +11,6 @@ import { getPublicRoute, localizePublicPath } from "./seo/publicSeo";
 import { dropBoardLanguageFromUrl, rememberLanguageFromUrl } from "./lib/languageFromUrl";
 import { rememberContentSiteReturn } from "./lib/contentSiteReturn";
 import { rememberSocialSource } from "./lib/socialSource";
-import { returnFromProvider } from "./lib/oauthHistory";
 import "@fontsource-variable/inter";
 import "@fontsource/barlow-condensed/600.css";
 import "@fontsource/barlow-condensed/700.css";
@@ -63,14 +62,10 @@ const localizedPath = publicRoute && urlLanguage && urlLanguage !== publicRoute.
 guardGhostTaps();
 
 const root = document.getElementById("root")!;
-function start() {
-  if (localizedPath && localizedPath !== window.location.pathname) {
-    window.location.replace(localizedPath + window.location.search + window.location.hash);
-  } else if (publicRoute && root.hasChildNodes()) {
-    hydrateRoot(root, tree);
-  } else {
-    createRoot(root).render(tree);
-  }
+if (localizedPath && localizedPath !== window.location.pathname) {
+  window.location.replace(localizedPath + window.location.search + window.location.hash);
+} else if (publicRoute && root.hasChildNodes()) {
+  hydrateRoot(root, tree);
+} else {
+  createRoot(root).render(tree);
 }
-// Back from Google: first step back over its pages, then sign in (see oauthHistory).
-if (isTauri || !returnFromProvider(start)) start();

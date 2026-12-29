@@ -9,7 +9,6 @@ import { useClubStore } from './useClubStore';
 import { BOARD_OWNER_KEY, changeAccount, checkAccountData } from './accountData';
 import { claimSocialSource } from '../lib/socialSource';
 import { logger } from '../lib/logger';
-import { forgetEntryBeforeProvider } from '../lib/oauthHistory';
 import { authErrorKey } from '../lib/authErrors';
 import { accessFromUser } from '../lib/entitlements';
 // DEV-ONLY: see ../lib/devCloud.ts
@@ -798,7 +797,6 @@ export const useAuthStore = create<AuthState>()(
 
       cancelOAuth: (interrupted) => {
         window.stop();
-        forgetEntryBeforeProvider();
         set({ isOAuthInProgress: false, oauthInterrupted: interrupted, authFlow: idleAuthFlow });
       },
 

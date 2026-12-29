@@ -9,7 +9,14 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: 1,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:3010' },
+  use: {
+    baseURL: 'http://localhost:3010',
+    // Playwright switches off the memory of left pages that every coach's browser has. A sign-in
+    // that stepped back in history passed here and failed in real Chrome (28 December 2026).
+    // The full browser (`channel`) is needed: the light headless one has no such memory.
+    channel: 'chromium',
+    launchOptions: { ignoreDefaultArgs: ['--disable-back-forward-cache'] },
+  },
   projects: [
     { name: 'computer', use: { ...devices['Desktop Chrome'] } },
     { name: 'ipad', use: { ...devices['Desktop Chrome'], viewport: { width: 1180, height: 820 }, hasTouch: true } },
