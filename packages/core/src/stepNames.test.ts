@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDocument } from './serialization.js';
-import { localizeBoardSteps } from './stepNames.js';
+import { localizeBoardSteps, setStepTranslation } from './stepNames.js';
 
 function board() {
   const doc = createDocument('Test');
@@ -62,5 +62,19 @@ describe('localizeBoardSteps', () => {
       expect(result.steps.map((step) => step.name)).toEqual(['Ustawienie', 'Odbiór', 'Podanie i ruch', 'Wycofanie i blok strzału']);
       expect(result.steps.every((step) => !('names' in step))).toBe(true);
     }
+  });
+});
+
+describe('setStepTranslation', () => {
+  it('sets and removes one translation without touching the source', () => {
+    const source = createDocument('Test');
+    const id = source.steps[0]!.id;
+    const both = setStepTranslation(setStepTranslation(source, id, 'en', 'Win it'), id, 'es', 'Robo');
+    expect(both.steps[0]!.names).toEqual({ en: 'Win it', es: 'Robo' });
+    expect(source.steps[0]).not.toHaveProperty('names');
+    const onlyEs = setStepTranslation(both, id, 'en', '');
+    expect(onlyEs.steps[0]!.names).toEqual({ es: 'Robo' });
+    expect(setStepTranslation(onlyEs, id, 'es', '').steps[0]).not.toHaveProperty('names');
+    expect(setStepTranslation(source, 'other', 'en', 'x').steps).toEqual(source.steps);
   });
 });

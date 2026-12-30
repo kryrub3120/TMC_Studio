@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { connected, visitors } from "./stats";
+import { connected, visitors } from "./statsData";
 
 describe("statistics screen", () => {
   it("never shows zero for a source that is not connected", () => {

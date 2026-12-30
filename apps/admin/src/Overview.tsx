@@ -8,7 +8,7 @@ import { SocialPage } from "./Social";
 import { StatsPage } from "./Stats";
 import { Billing } from "./Billing";
 import { Offers } from "./Offers";
-import { visitors, type Stats } from "./stats";
+import { visitors, type Stats } from "./statsData";
 import { STATS_COPY } from "./statsCopy";
 import { ClubsPage, expiringClubs, GrantSection, type Club } from "./Clubs";
 import { CLUBS_COPY } from "./clubsCopy";

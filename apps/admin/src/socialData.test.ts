@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sectionsFor } from "./roles";
-import { fromLocalInput, isCode, isTarget, statusOf, suggestCode, toLocalInput, weekOf } from "./social";
+import { fromLocalInput, isCode, isTarget, statusOf, suggestCode, toLocalInput, weekOf } from "./socialData";
 
 describe("social media", () => {
   it("suggests a readable code that is free", () => {

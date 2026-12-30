@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { isDefaultStepName, setStepTranslation } from '@tmc/core';
 import type { Draft, Lang } from './types';
 import { CHOICES, missingFields, type MissingKey } from './fields';
 import './editor.css';
@@ -31,6 +32,8 @@ interface Copy {
   emptyList: string;
   itemLabel: (index: number) => string;
   stepLabel: (index: number) => string;
+  stepNames: string;
+  stepNamesHint: string;
 }
 
 const COPY: Record<Lang, Copy> = {
@@ -77,6 +80,8 @@ const COPY: Record<Lang, Copy> = {
     emptyList: 'Brak pozycji.',
     itemLabel: (index) => `Pozycja ${index}`,
     stepLabel: (index) => `Krok ${index}`,
+    stepNames: 'Nazwy kroków na rysunku',
+    stepNamesHint: 'Trenerzy, którzy używają TMC po angielsku lub hiszpańsku, zobaczą te nazwy. Puste pole zostawia polską nazwę.',
   },
   en: {
     ariaLabel: 'Exercise content editor',
@@ -121,6 +126,8 @@ const COPY: Record<Lang, Copy> = {
     emptyList: 'No items yet.',
     itemLabel: (index) => `Item ${index}`,
     stepLabel: (index) => `Step ${index}`,
+    stepNames: 'Step names on the drawing',
+    stepNamesHint: 'Coaches who use TMC in English or Spanish see these names. An empty field keeps the Polish name.',
   },
   es: {
     ariaLabel: 'Editor de contenido del ejercicio',
@@ -165,6 +172,8 @@ const COPY: Record<Lang, Copy> = {
     emptyList: 'Sin elementos.',
     itemLabel: (index) => `Elemento ${index}`,
     stepLabel: (index) => `Paso ${index}`,
+    stepNames: 'Nombres de los pasos del dibujo',
+    stepNamesHint: 'Los entrenadores que usan TMC en inglés o español ven estos nombres. Un campo vacío deja el nombre en polaco.',
   },
 };
 
@@ -387,6 +396,40 @@ function ListEditor({
   );
 }
 
+/** English and Spanish names of the named steps on the drawing. Optional, so it never blocks publishing. */
+function StepNames({ draft, copy, id, onChange }: { draft: Draft; copy: Copy; id: string; onChange: (next: Draft) => void }) {
+  const board = draft.board;
+  // Unnamed steps ("Krok 2") are translated by the app itself.
+  const named = board?.steps.filter((step) => !isDefaultStepName(step.name)) ?? [];
+  if (!board || !named.length) return null;
+  return (
+    <div className="adm-editor__field adm-editor__group" role="group" aria-labelledby={`${id}-label`} aria-describedby={`${id}-hint`}>
+      <span className="adm-editor__label" id={`${id}-label`}>{copy.stepNames}</span>
+      <p className="adm-editor__hint" id={`${id}-hint`}>{copy.stepNamesHint}</p>
+      <ol className="adm-editor__list">
+        {named.map((step) => (
+          <li className="adm-editor__names" key={step.id}>
+            <strong>{step.name}</strong>
+            {(['en', 'es'] as const).map((language) => (
+              <input
+                key={language}
+                type="text"
+                className="adm-editor__input"
+                lang={language}
+                maxLength={200}
+                value={step.names?.[language] ?? ''}
+                placeholder={language.toUpperCase()}
+                aria-label={`${step.name}, ${language.toUpperCase()}`}
+                onChange={(event) => onChange({ ...draft, board: setStepTranslation(board, step.id, language, event.target.value) })}
+              />
+            ))}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export const fieldLabel = (key: MissingKey, kind: Draft['kind'], lang: Lang) =>
   COPY[lang].fields[key === 'zone' && kind !== 'throwin' ? 'area' : key];
 
@@ -553,6 +596,8 @@ export function Editor({ draft, lang, onChange }: EditorProps) {
         invalid={isMissing('steps')}
         multiline
       />
+
+      <StepNames draft={draft} copy={copy} id={`${baseId}-step-names`} onChange={onChange} />
 
       <div className="adm-editor__cols">
         <ListEditor
