@@ -156,3 +156,37 @@ test('project Delete stays clickable at the production smoke viewport', async ({
   await remove.click();
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Usuń', exact: true })).toBeVisible();
 });
+
+test('the folder menu works from the keyboard, and signing out takes the folder names away', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await useCloudUser(page, USER_ID);
+  await seedProjects(page);
+  await openBoard(page);
+  const panel = await openLibrary(page);
+  await panel.getByRole('button', { name: 'Nowy folder' }).click();
+  await page.getByPlaceholder('np. Taktyka, Treningi…').fill('Taktyka');
+  await page.getByRole('button', { name: 'Utwórz folder' }).click();
+  const folder = panel.getByRole('button', { name: /Taktyka/ }).first();
+  await expect(folder).toBeVisible();
+
+  await folder.click({ button: 'right' });
+  await expect(page.getByRole('menu')).toBeVisible();
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem').nth(1)).toBeFocused();
+  // Escape closes the menu alone, not the library behind it.
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(panel).toBeVisible();
+  expect(errors.filter((text) => /invalid hook|#321/i.test(text))).toEqual([]);
+
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await page.getByTestId('topbar-user-button').click();
+  await page.locator('[data-tour="settings-modal"]').getByRole('button', { name: 'Wyloguj' }).click();
+  await expect(page.getByRole('button', { name: 'Zaloguj się' }).first()).toBeVisible();
+  const guest = await openLibrary(page);
+  await expect(guest.getByText('Taktyka')).toHaveCount(0);
+});

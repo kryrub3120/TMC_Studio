@@ -150,7 +150,7 @@ export default function SharedAnimationPage() {
         <a className="tmc-show-main" data-testid="shared-make" href="/">{t('sharedPage.make')}</a>
         <a className="tmc-shared-report" data-testid="shared-report" href={`mailto:legal@tacticsmadeclear.store?subject=${encodeURIComponent(`${t('sharedPage.report')}: /a/${id}`)}`}>{t('sharedPage.report')}</a>
       </footer>
-      {show && <StageSource ref={assets} steps={show.steps} pitchConfig={show.pitchConfig} pitchSettings={show.pitchSettings} />}
+      {show && <StageSource ref={assets} steps={show.steps} pitchConfig={show.pitchConfig} pitchSettings={show.pitchSettings} captionStyle={show.captionStyle} />}
     </main>
   );
 }

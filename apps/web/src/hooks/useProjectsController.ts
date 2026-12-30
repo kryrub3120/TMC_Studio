@@ -110,6 +110,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   // Store selectors
   const authIsAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const authIsPro = useAuthStore((s) => s.isPro);
+  const userId = useAuthStore((s) => s.user?.id);
   const cloudProjects = useBoardStore((s) => s.cloudProjects);
   const cloudProjectId = useBoardStore((s) => s.cloudProjectId);
   const boardDoc = useBoardStore((s) => s.document);
@@ -135,12 +136,16 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     if (!authIsAuthenticated) return;
     try {
       const data = await getFolders();
-      setFolders(data);
+      // Signed out while the list was on its way.
+      if (useAuthStore.getState().user?.id === userId) setFolders(data);
     } catch (error) {
       logger.error('Error fetching folders:', error);
     }
-  }, [authIsAuthenticated]);
+  }, [authIsAuthenticated, userId]);
   
+  // Folder names belong to the account: gone after signing out or changing it.
+  useEffect(() => setFolders([]), [userId]);
+
   /**
    * Fetch projects when drawer opens
    */

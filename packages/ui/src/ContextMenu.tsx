@@ -69,9 +69,9 @@ function MenuIcon({ name }: { name?: string }) {
 
 export function ContextMenu({ x, y, items, onClose, header }: ContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
+  useLayer(true, onClose);
 
   const focusMenuItem = (direction: 'first' | 'last' | 'next' | 'prev') => {
-  useLayer(true, onClose);
     const buttons = Array.from(
       menuRef.current?.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]:not(:disabled)') ?? []
     );

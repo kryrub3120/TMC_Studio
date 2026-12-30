@@ -170,6 +170,12 @@ export function BoardPage(props: BoardPageProps) {
     marqueeStart: state.canvasEventsController.marqueeStart,
     // ✅ ETAP 1: Stable getter for viewport transform (no re-render on pan/zoom)
     getViewportTransform: () => viewportTransformRef.current,
+    openProperties: () => {
+      if (focusMode) return;
+      // The panel has no room beside a wide panel on the left.
+      setPanel(null);
+      state.setInspectorOpen(true);
+    },
   });
 
   // Context menu handler

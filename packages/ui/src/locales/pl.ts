@@ -234,11 +234,11 @@ export const pl: Dictionary = {
         "graphicTitle": "1. Grafika",
         "graphicDesc": "Narysuj ustawienie, ruch i kluczowe strefy na szybkiej tablicy taktycznej.",
         "exerciseTitle": "2. Ćwiczenie",
-        "exerciseDesc": "Dodaj cel, organizację, czas, liczbę zawodników, coaching points i progresję.",
+        "exerciseDesc": "Dodaj cel, organizację, czas, liczbę zawodników, wskazówki trenerskie i progresję.",
         "sessionTitle": "3. Konspekt",
         "sessionDesc": "Ułóż kolejność ćwiczeń, zadania sztabu i kadrę, a potem pobierz PDF lub wydrukuj.",
         "presetTitle": "4. Presety składu",
-        "presetDesc": "Zapisuj Low block, Mid block i pressing. Wczytuj je w Składzie jednym wyborem lub skrótem Option/Alt+1–9.",
+        "presetDesc": "Zapisuj niski blok, średni blok i pressing. Wczytuj je w Składzie jednym wyborem lub skrótem Option/Alt+1–9.",
         "cta": "Zacznij tworzyć trening"
     },
     "pricingTeaser": {
@@ -263,7 +263,7 @@ export const pl: Dictionary = {
         "q6": "Czy cały sztab może używać Team?",
         "a6": "Tak. Team daje 5 miejsc z indywidualnymi obszarami roboczymi i wspólnym billingiem. Każdy trener zarządza własnymi tablicami, a Ty dostajesz jedną fakturę. 99 zł miesięcznie.",
         "q7": "Czy mogę zapisać kilka ustawień drużyny?",
-        "a7": "Tak. Zapisz do 50 nazwanych presetów, np. Low block lub Pressing 4-3-3. Wczytasz je w Składzie jednym wyborem albo skrótem Option/Alt+1–9 i od razu edytujesz na boisku.",
+        "a7": "Tak. Zapisz do 50 nazwanych presetów, np. Niski blok lub Pressing 4-3-3. Wczytasz je w Składzie jednym wyborem albo skrótem Option/Alt+1–9 i od razu edytujesz na boisku.",
         "q8": "Czy TMC Studio tworzy całe konspekty treningowe?",
         "a8": "Tak. Połącz grafikę z opisem ćwiczenia, seriami i przerwami, a następnie ułóż jednostkę z kadrą, sztabem i kolejnością ćwiczeń. Gotowy konspekt wydrukujesz lub pobierzesz jako PDF."
     },
@@ -921,7 +921,7 @@ export const pl: Dictionary = {
     success: { profile: 'Profil zaktualizowany!', password: 'Hasło zmienione!', avatar: 'Avatar zaktualizowany!' },
     shortcutGroups: { create: 'Tworzenie elementów', players: 'Zawodnicy i orientacja', selection: 'Zaznaczenie', workflow: 'Workflow' },
     shortcutItems: { players: 'Dodaj zawodnika gospodarzy / gości', playersHome: 'Dodaj zawodnika gospodarzy', playersAway: 'Dodaj zawodnika gości', ball: 'Dodaj piłkę', arrows: 'Strzałka podania / biegu / strzału / dryblingu', passArrow: 'Strzałka podania', runArrow: 'Strzałka biegu', shootArrow: 'Strzałka strzału', dribbleArrow: 'Strzałka dryblingu', zones: 'Strefa prostokątna / elipsa', zoneRect: 'Strefa prostokątna', zoneEllipse: 'Strefa elipsa', text: 'Etykieta tekstowa', equipment: 'Pachołek / obręcz', cone: 'Pachołek', hoop: 'Obręcz', goalkeeper: 'Ustaw bramkarza / cykl koloru GK', vision: 'Włącz lub wyłącz Wzrok', orientationHandles: 'Przełącz rączki orientacji zawodników', resetOrientation: 'Wyzeruj orientację zaznaczonych', formations: 'Zastosuj formację gospodarzy / gości', focus: 'Tryb skupienia', fullShortcuts: 'Otwórz pełne skróty', resizeUp: 'Powiększ zaznaczone elementy', resizeDown: 'Zmniejsz zaznaczone elementy' },
-    savedLineups: 'Biblioteka ustawień taktycznych', savedLineupsHint: 'Ustaw zawodników na boisku, nazwij organizację i przypisz wybranym ustawieniom skróty {{shortcuts}}.', lineupNamePlaceholder: 'np. Low block, Mid block, Pressing 4-3-3', lineupTeam: 'Drużyna ustawienia', saveCurrentLineup: 'Zapisz aktualne pozycje', noSavedLineups: 'Nie masz jeszcze zapisanych ustawień. Ustaw zawodników na boisku i zapisz pierwszy wariant.', lineupPlayersCount: '{{count}} zawodników', lineupShortcut: 'Skrót dla {{name}}', noLineupShortcut: 'Bez skrótu', saveName: 'Zapisz', editOnBoard: 'Edytuj na boisku', overwriteLineup: 'Nadpisz pozycje', renameLineup: 'Zmień nazwę', removeLineup: 'Usuń', editingLineup: 'Edytujesz ustawienie', editingLineupHint: 'Przesuń zawodników na boisku, a następnie zapisz zmiany.', saveLineupChanges: 'Zapisz zmiany', cancelLineupEdit: 'Anuluj', lineupChangesSaved: 'Zapisano zmiany ustawienia {{name}}.', lineupEditCancelled: 'Anulowano edycję ustawienia.', emptySlot: 'Pusty slot', saveTeam1: 'Zapisz D1', saveTeam2: 'Zapisz D2', applyLineup: 'Wczytaj', lineupSaved: 'Zapisano ustawienie {{slot}}.', lineupApplied: 'Wczytano ustawienie {{slot}}.', lineupNeedsPlayers: 'Najpierw ustaw zawodników wybranej drużyny na boisku.', lineupEmpty: 'To ustawienie jest puste.',
+    savedLineups: 'Biblioteka ustawień taktycznych', savedLineupsHint: 'Ustaw zawodników na boisku, nazwij organizację i przypisz wybranym ustawieniom skróty {{shortcuts}}.', lineupNamePlaceholder: 'np. Niski blok, Średni blok, Pressing 4-3-3', lineupTeam: 'Drużyna ustawienia', saveCurrentLineup: 'Zapisz aktualne pozycje', noSavedLineups: 'Nie masz jeszcze zapisanych ustawień. Ustaw zawodników na boisku i zapisz pierwszy wariant.', lineupPlayersCount: '{{count}} zawodników', lineupShortcut: 'Skrót dla {{name}}', noLineupShortcut: 'Bez skrótu', saveName: 'Zapisz', editOnBoard: 'Edytuj na boisku', overwriteLineup: 'Nadpisz pozycje', renameLineup: 'Zmień nazwę', removeLineup: 'Usuń', editingLineup: 'Edytujesz ustawienie', editingLineupHint: 'Przesuń zawodników na boisku, a następnie zapisz zmiany.', saveLineupChanges: 'Zapisz zmiany', cancelLineupEdit: 'Anuluj', lineupChangesSaved: 'Zapisano zmiany ustawienia {{name}}.', lineupEditCancelled: 'Anulowano edycję ustawienia.', emptySlot: 'Pusty slot', saveTeam1: 'Zapisz D1', saveTeam2: 'Zapisz D2', applyLineup: 'Wczytaj', lineupSaved: 'Zapisano ustawienie {{slot}}.', lineupApplied: 'Wczytano ustawienie {{slot}}.', lineupNeedsPlayers: 'Najpierw ustaw zawodników wybranej drużyny na boisku.', lineupEmpty: 'To ustawienie jest puste.',
   },
   emptyState: {
     title: 'Zacznij grafikę',
@@ -1323,7 +1323,7 @@ export const pl: Dictionary = {
       help: 'Jak to działa?', open: 'Tutorial biblioteki', close: 'Zamknij tutorial', step: 'Krok {{current}} z 3', back: 'Wstecz', next: 'Dalej', done: 'Gotowe',
       items: {
         0: { title: '1. Narysuj grafikę', body: 'Zapisz ustawienie na tablicy jako Grafikę. To będzie wizualna baza ćwiczenia.' },
-        1: { title: '2. Zbuduj ćwiczenie', body: 'Utwórz ćwiczenie z aktualnej grafiki albo wybierz inną z biblioteki. Dodaj czas, liczbę zawodników, organizację i coaching points.' },
+        1: { title: '2. Zbuduj ćwiczenie', body: 'Utwórz ćwiczenie z aktualnej grafiki albo wybierz inną z biblioteki. Dodaj czas, liczbę zawodników, organizację i wskazówki trenerskie.' },
         2: { title: '3. Ułóż sesję', body: 'Dodaj gotowe ćwiczenia do sesji, ustaw kolejność, czas i notatki. Łączny czas liczy się automatycznie.' },
       },
     },

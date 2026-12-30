@@ -58,6 +58,18 @@ describe('shared plan', () => {
     expect(api.patchSession.mock.calls).toEqual([['plan', { set: { venue: 'Orlik' }, lists: { exercises: { put: [item('mac')], del: [] } } }]]);
   });
 
+  it('removes an exercise added a moment ago when the session itself is the open board', async () => {
+    // The list still has the session from before the exercises were added.
+    const listed = project('plan', details({}));
+    api.getProjects.mockResolvedValue([listed]);
+    const board = { ...listed.document, sessionPlanDetails: details({ exercises: [item('a'), item('b')] }) };
+    useBoardStore.setState({ cloudProjects: [listed], cloudProjectId: 'plan', document: board });
+    changePlan(DAY, { id: 'plan', name: 'Trening', details: details({ exercises: [item('a')] }) });
+    expect(await flushPlan(DAY)).toBe(true);
+    expect(useBoardStore.getState().document.sessionPlanDetails?.exercises.map(e => e.id)).toEqual(['a']);
+    useBoardStore.getState().clearAutoSaveTimer();
+  });
+
   it('keeps the draft when the save fails', async () => {
     api.createProject.mockRejectedValue(new Error('offline'));
     changePlan(DAY, { id: null, name: 'Trening', details: details({ exercises: [item('a')] }) });

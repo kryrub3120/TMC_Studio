@@ -945,8 +945,16 @@ export const createDocumentSlice: StateCreator<
       if (!isSupabaseEnabled()) return false;
 
       try {
-        const project = await getProject(projectId);
+        const { cloudProjectId: leaving, changeSeq } = get();
+        let project = await getProject(projectId);
         if (!project) return false;
+
+        // Changed while the other project was on its way: save it where it was made, before it leaves the board.
+        if (leaving && get().cloudProjectId === leaving && get().isDirty && get().changeSeq !== changeSeq) {
+          if (!await get().saveToCloud()) return false;
+          if (leaving === projectId) project = await getProject(projectId);
+          if (!project) return false;
+        }
 
         const doc = {
           ...project.document,

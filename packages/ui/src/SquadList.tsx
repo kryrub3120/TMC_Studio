@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Button } from './Button.js';
 import { useTranslation } from './i18n.js';
-import { parseSquadList } from './squadList.js';
+import { parseSquadList } from './parseSquadList.js';
 
 interface SquadListProps {
   squads: { id: string; name: string; staff: string[] }[];
