@@ -1,5 +1,5 @@
 import type { BoardDocument } from '@tmc/core';
-import { renderBoardSvg } from '@tmc/board-svg';
+import { pitchColor, renderBoardSvg } from '@tmc/board-svg';
 
 /**
  * Half-pitch and penalty-area boards are already framed by the coach (throw-ins from
@@ -41,13 +41,13 @@ export function boardPdfImage(board: BoardDocument, economy = false, mono = fals
   const svg = renderBoardSvg(board, { stepIndex, teamColors: 'document', economy, mono, fitToElements: fitPreviewToElements(board) });
   const [, x, y, width, height] = /viewBox="(\S+) (\S+) (\S+) (\S+)"/.exec(svg)!.map(Number);
   const ratio = Math.min(1.75, Math.max(1.2, width / height));
-  // Widen the window on the board to the shape of the picture and let the grass cover it.
+  // Widen the window on the board to the shape of the picture and let its surface cover it.
   const wide = Math.max(width, height * ratio);
   const high = wide / ratio;
   const box = [x - (wide - width) / 2, y - (high - height) / 2, wide, high];
-  const grass = economy || mono ? '#ffffff' : '#2d8a3e';
+  const surface = economy || mono ? '#ffffff' : pitchColor(board);
   const framed = svg.replace(/viewBox="[^"]*"([^>]*)>/, (_, attributes: string) =>
-    `viewBox="${box.join(' ')}"${attributes}><rect x="${box[0]}" y="${box[1]}" width="${wide}" height="${high}" fill="${grass}"/>`);
+    `viewBox="${box.join(' ')}"${attributes}><rect x="${box[0]}" y="${box[1]}" width="${wide}" height="${high}" fill="${surface}"/>`);
   return {
     src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(framed.replace('<svg ', `<svg width="1200" height="${Math.round(1200 / ratio)}" `))}`,
     ratio,
