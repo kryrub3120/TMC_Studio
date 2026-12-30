@@ -3,10 +3,10 @@
  * It follows the labels the libraries already show (public.dictionary_terms). "/" separates choices.
  */
 const TERMS = `
-strzelać, uderzać na bramkę | shoot | chutar / tirar a portería (marcar only when a goal is scored)
+strzelać, uderzać na bramkę | shoot (score only when a goal is scored) | chutar / tirar a portería (marcar only when a goal is scored)
 strzelić gola | score | marcar
 uderzenie z pierwszej piłki | first-time shot | remate de primeras
-uderzenie głową | header | remate de cabeza
+strzelać głową, uderzenie głową | head at goal, header (score only when a goal is scored) | rematar de cabeza, remate de cabeza
 wykończenie | finishing | finalización
 podanie, podać | pass | pase, pasar
 podanie prostopadłe | through ball | pase al hueco
