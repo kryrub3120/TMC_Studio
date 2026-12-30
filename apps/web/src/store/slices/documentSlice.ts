@@ -139,6 +139,29 @@ export function restoreCloudProjectId(doc: BoardDocument | null): string | null 
   return null;
 }
 
+/**
+ * The project whose local copy holds changes the cloud has not taken yet. It outlives
+ * a reload, so that the changes are sent then instead of being shown as saved.
+ */
+export const UNSENT_PROJECT_STORAGE_KEY = "tmc-studio-unsent-project";
+
+function noteUnsent(projectId: string | null): void {
+  try {
+    if (projectId) localStorage.setItem(UNSENT_PROJECT_STORAGE_KEY, projectId);
+    else localStorage.removeItem(UNSENT_PROJECT_STORAGE_KEY);
+  } catch {
+    // As with the project id: only the recovery after a reload is lost.
+  }
+}
+
+function hasUnsentChanges(projectId: string): boolean {
+  try {
+    return localStorage.getItem(UNSENT_PROJECT_STORAGE_KEY) === projectId;
+  } catch {
+    return false;
+  }
+}
+
 function sawProject(project: Project, documentCreatedAt: string): void {
   if (typeof project.version !== "number") return;
   seen = { projectId: project.id, version: project.version, document: structuredClone(project.document), shared: Boolean(project.organization_id) };
@@ -372,6 +395,7 @@ export const createDocumentSlice: StateCreator<
         ? { ...updatedDoc, guestImportSeq }
         : updatedDoc;
       saveToLocalStorage(local);
+      if (cloudProjectId && get().isDirty) noteUnsent(cloudProjectId);
       set({ document: updatedDoc });
     },
 
@@ -979,6 +1003,7 @@ export const createDocumentSlice: StateCreator<
         // Keep the local copy in sync with the opened project so a reload
         // restores this project, not the previously edited one.
         saveToLocalStorage(doc);
+        noteUnsent(null);
 
         // Record lastOpenedAt through the write queue so it can never land
         // after (and overwrite) a newer autosave of the same project.
@@ -1018,6 +1043,7 @@ export const createDocumentSlice: StateCreator<
         isDirty: false,
       });
       saveToLocalStorage(doc);
+      noteUnsent(null);
     }).catch((error) => logger.warn("Cloud refresh error:", error)),
 
     renameCloudProject: async (projectId, name) => {
@@ -1089,6 +1115,12 @@ export const createDocumentSlice: StateCreator<
     },
 
     adoptLocalDocument: () => {
+      const { cloudProjectId } = get();
+      // The last visit ended before the cloud took the changes: send them now.
+      if (cloudProjectId && isSupabaseEnabled() && hasLocalStorageDocument() && hasUnsentChanges(cloudProjectId)) {
+        get().markDirty();
+        return true;
+      }
       // Only a board that was edited is stored locally; the untouched demo
       // board is not, so it never turns into a project on its own.
       if (get().cloudProjectId || !isSupabaseEnabled() || !hasLocalStorageDocument()) {
@@ -1142,7 +1174,8 @@ export const createDocumentSlice: StateCreator<
 
       let cloudSuccess = true;
       const { useAuthStore } = await import("../useAuthStore");
-      if (isSupabaseEnabled() && useAuthStore.getState().isAuthenticated) {
+      const inCloud = isSupabaseEnabled() && useAuthStore.getState().isAuthenticated;
+      if (inCloud) {
         try {
           const ok = await state.saveToCloud("autosave");
           if (!ok) {
@@ -1173,6 +1206,7 @@ export const createDocumentSlice: StateCreator<
         // (Comparing updatedAt was always true because saveToCloud stamps a
         // fresh updatedAt, which left the badge stuck on "Unsaved".)
         const hasNewerChanges = get().changeSeq !== seqAtSave;
+        if (inCloud && !hasNewerChanges) noteUnsent(null);
         set({
           isDirty: hasNewerChanges,
           lastSavedAt: new Date().toISOString(),
@@ -1186,10 +1220,8 @@ export const createDocumentSlice: StateCreator<
           })
           .catch(() => {});
       } else {
-        // Keep isDirty = true so autosave retries on next timer cycle.
-        // Don't regenerate timer here — the existing markDirty/scheduleAutoSave
-        // from the original user action will re-trigger via the 2s debounce.
-        // Only log and notify.
+        // Keep isDirty = true: the next change, the return of the network
+        // (store/index.ts) or the next visit (adoptLocalDocument) sends it.
         logger.warn("[Autosave] Cloud save failed — will retry");
 
         import("../useUIStore")
@@ -1217,7 +1249,8 @@ export const createDocumentSlice: StateCreator<
 
       let cloudSuccess = true;
       const { useAuthStore } = await import("../useAuthStore");
-      if (isSupabaseEnabled() && useAuthStore.getState().isAuthenticated) {
+      const inCloud = isSupabaseEnabled() && useAuthStore.getState().isAuthenticated;
+      if (inCloud) {
         try {
           const ok = await state.saveToCloud("manual");
           if (!ok) {
@@ -1244,6 +1277,7 @@ export const createDocumentSlice: StateCreator<
       // during the save also keep the document dirty.
       const hasNewerChanges = get().changeSeq !== seqAtSave;
       const stillDirty = !cloudSuccess || hasNewerChanges;
+      if (inCloud && !stillDirty) noteUnsent(null);
       set({
         isDirty: stillDirty,
         ...(cloudSuccess ? { lastSavedAt: new Date().toISOString() } : {}),

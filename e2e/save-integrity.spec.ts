@@ -241,6 +241,32 @@ test.describe('Cloud save integrity', () => {
     expect(projects.some((project) => project.document.projectType === 'session')).toBe(false);
   });
 
+  test('edits made offline go to the cloud by themselves when the network returns', async ({ page }) => {
+    const userId = 'dev-e2e-offline-back';
+    const created = await savedGraphic(page, userId);
+    await page.context().setOffline(true);
+    await expect(saveStatus(page)).toHaveAttribute('data-status', 'offline');
+    await pressAndExpectCount(page, 'p', 2);
+    // Long enough for the autosave to have tried and given up.
+    await page.waitForTimeout(3000);
+    await page.context().setOffline(false);
+    await expect(saveStatus(page)).toHaveAttribute('data-status', 'saved', { timeout: 15_000 });
+    const saved = await rows(page, userId);
+    expect(saved.map((row) => [row.id, row.document.steps[0].elements.length])).toEqual([[created.id, 2]]);
+  });
+
+  test('edits left unsent by a reload go to the cloud on the next visit, without a copy', async ({ page }) => {
+    const userId = 'dev-e2e-unsent-reload';
+    const created = await savedGraphic(page, userId);
+    await pressAndExpectCount(page, 'p', 2);
+    // Within the 2 s before the autosave.
+    await page.reload();
+    await expect(boardViewport(page)).toHaveAttribute('data-element-count', '2');
+    await expect.poll(async () => (await rows(page, userId)).map((row) => [row.id, row.document.steps[0].elements.length]), { timeout: 15_000 })
+      .toEqual([[created.id, 2]]);
+    await expect(saveStatus(page)).toHaveAttribute('data-status', 'saved');
+  });
+
   test('a session created offline uploads after the network returns and one edit keeps one session and one graphic', async ({ page }) => {
     const userId = 'dev-e2e-offline-session-network-back';
     const graphic = await savedGraphic(page, userId);
