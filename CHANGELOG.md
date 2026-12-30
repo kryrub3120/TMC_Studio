@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Zmiana zrobiona po zamknięciu karty albo przerwaniu sieci w trakcie zapisu nie tworzy już kopii projektu „(z tego urządzenia)”.
 - Cennik jest też w stopce stron publicznych, więc na telefonie można do niego dojść z każdej z nich.
 - TMC Admin: przy ćwiczeniu z rysunkiem można wpisać nazwy kroków po angielsku i hiszpańsku. Publikacja zapisuje je razem z rysunkiem.
 - Kilka elementów zaznaczonych z Shiftem przesuwa się razem także wtedy, gdy chwycisz piłkę albo napis; zablokowana piłka i napis od razu przestają się przesuwać.

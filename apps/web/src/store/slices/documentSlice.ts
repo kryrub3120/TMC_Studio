@@ -162,8 +162,38 @@ function hasUnsentChanges(projectId: string): boolean {
   }
 }
 
+const SENT_STORAGE_KEY = "tmc-studio-sent-saves";
+const SENT_LIMIT = 20;
+
+/**
+ * `updatedAt` of the saves sent since the last answer. A save can reach the cloud while its
+ * answer is lost (closed tab, broken network); the project there is then ours, not another device's.
+ */
+function sentSaves(projectId: string): string[] {
+  try {
+    const sent = JSON.parse(localStorage.getItem(SENT_STORAGE_KEY) ?? "null") as { projectId?: string; stamps?: string[] } | null;
+    return sent?.projectId === projectId && Array.isArray(sent.stamps) ? sent.stamps : [];
+  } catch {
+    return [];
+  }
+}
+
+function noteSent(projectId: string, stamp: string): void {
+  try {
+    const stamps = [...sentSaves(projectId), stamp].slice(-SENT_LIMIT);
+    localStorage.setItem(SENT_STORAGE_KEY, JSON.stringify({ projectId, stamps }));
+  } catch {
+    // Only the recognition of our own save after a lost answer is lost.
+  }
+}
+
 function sawProject(project: Project, documentCreatedAt: string): void {
   if (typeof project.version !== "number") return;
+  try {
+    localStorage.removeItem(SENT_STORAGE_KEY);
+  } catch {
+    // Nothing was stored either.
+  }
   seen = { projectId: project.id, version: project.version, document: structuredClone(project.document), shared: Boolean(project.organization_id) };
   persistCloudProjectId(project.id, documentCreatedAt);
 }
@@ -853,6 +883,7 @@ export const createDocumentSlice: StateCreator<
                   : version === undefined
                     ? updateProject(targetProjectId!, next)
                     : updateProject(targetProjectId!, next, version);
+              noteSent(targetProjectId, updatedDoc.updatedAt);
               try {
                 const project = await write(changes, known?.version, known?.document);
                 if (!project) throw new Error("Failed to update project");
@@ -865,6 +896,9 @@ export const createDocumentSlice: StateCreator<
                 merged = known.document
                   ? mergeDocuments(known.document, updatedDoc, server.document)
                   : same(updatedDoc.steps, server.document.steps) ? updatedDoc : null;
+                // Or that was us, and only the answer got lost: what is on the board is newer.
+                if (!merged && !known.shared && !server.organization_id
+                  && sentSaves(targetProjectId).includes(server.document.updatedAt)) merged = updatedDoc;
                 if (merged) {
                   const project = await write(
                     { name: merged.name, description: merged.description ?? null, document: merged }, server.version, server.document);

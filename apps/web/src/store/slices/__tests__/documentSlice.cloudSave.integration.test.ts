@@ -175,6 +175,46 @@ describe('two devices', () => {
     expect((cloud.rows.get(store.getState().cloudProjectId!) as { name: string }).name).toContain('Mac version');
   });
 
+  /** The cloud takes the save, but its answer never comes back. */
+  const loseAnswer = async (store: ReturnType<typeof createTestStore>, id: string) => {
+    // Opening writes only `lastOpenedAt`, which gives no new version in the database.
+    cloud.versions.set(id, 1);
+    const put = cloud.updateProject.getMockImplementation()!;
+    cloud.updateProject.mockImplementationOnce(async (...args) => {
+      await put(...args);
+      throw new TypeError('Failed to fetch');
+    });
+    store.setState({ elements: [marker('first')] });
+    store.getState().markDirty();
+    await runAutosave(store);
+    expect(cloud.versions.get(id)).toBe(2);
+  };
+  const drawnIn = (id: string) => (cloud.rows.get(id) as { steps: { elements: { id: string }[] }[] }).steps[0]!.elements.map((e) => e.id);
+
+  it.each([false, true])('makes no copy when only the answer to its own save was lost (reload: %s)', async (reload) => {
+    const { store, id } = await savedOnce();
+    await loseAnswer(store, id);
+    const board = reload ? createTestStore() : store;
+    expect(board.getState().cloudProjectId).toBe(id);
+    board.setState({ elements: [marker('first'), marker('second')] });
+    board.getState().markDirty();
+    await runAutosave(board);
+    expect(board.getState().cloudProjectId).toBe(id);
+    expect(cloud.rows.size).toBe(1);
+    expect(drawnIn(id)).toEqual(['first', 'second']);
+  });
+
+  it('still keeps a copy when the other device saved after the lost answer', async () => {
+    const { store, id } = await savedOnce();
+    await loseAnswer(store, id);
+    there(id, { name: 'Phone version', updatedAt: '2030-01-01T00:00:00.000Z' });
+    store.setState({ elements: [marker('second')] });
+    store.getState().markDirty();
+    await runAutosave(store);
+    expect(store.getState().cloudProjectId).not.toBe(id);
+    expect(drawnIn(id)).toEqual(['first']);
+  });
+
   it('merges the plan added there with the drawing made here', async () => {
     const { store, id } = await savedOnce();
     there(id, { sessionPlanDetails: { date: '2026-12-28', objectives: 'From the phone', exercises: [] } });
