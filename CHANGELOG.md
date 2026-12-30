@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 - Zmiany zrobione bez internetu wysyłają się same po powrocie połączenia, także po odświeżeniu lub ponownym otwarciu strony; wcześniej czekały na następną zmianę, choć pasek mógł pokazywać „Zapisano”.
+- Ćwiczenie utworzone z grafiki albo z podłączoną grafiką zachowuje kolory, tło i rozmiar napisów z tej grafiki.
 - Shift (albo ⌘/Ctrl) i klik dodaje do zaznaczenia kolejny element, także zawodnika; wcześniej poprzednie zaznaczenie znikało.
 - Dwa kliknięcia w środek lub koniec strzałki też otwierają jej ustawienia.
 - Kolejność ćwiczeń w sesji zmienia Alt i dowolna strzałka, a lista skrótów pokazuje właściwe klawisze (⌥↑/↓). Skrót nie zmienia już przy tym grubości linii na tablicy.
