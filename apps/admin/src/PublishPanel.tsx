@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { boardOgSvg } from "@tmc/board-svg";
 import { needsTranslation, translateMissing } from "./autoTranslate";
 import { isCloudError, type CloudSession, type Publication } from "./cloud";
+import { arrowsWithoutStep, drawnPlayers } from "./drawingHints";
 import { fieldLabel } from "./Editor";
 import { missingFields } from "./fields";
 import { DRILL_URLS, type Draft, type Lang } from "./types";
@@ -14,6 +15,7 @@ export const PUBLISH_COPY: Record<Lang, {
   chip: string; publish: string; publishChanges: string; publishAgain: string; takeDown: string; confirm: string;
   open: string; missing: string; notPublished: string; hidden: string; changed: string; live: string;
   checking: string; translate: string; translating: string; translated: string; untranslated: string; publishing: string; takingDown: string; building: string; removing: string; slow: string; notBuilt: string;
+  arrows: (numbers: string) => string; noNumber: string; players: (drawn: number, typed: string) => string;
   failed: string; errors: Record<"conflict" | "title-taken" | "incomplete" | "no-access" | "session-expired" | "network" | "not-configured", string>;
 }> = {
   pl: {
@@ -29,6 +31,9 @@ export const PUBLISH_COPY: Record<Lang, {
     removing: "Zdjęte. Strona się odświeża, zwykle trwa to kilka minut.",
     slow: "Strona odświeża się dłużej niż zwykle. Spróbuj ponownie za chwilę.",
     notBuilt: "Zapisane, ale strona nie zaczęła się odświeżać. Kliknij jeszcze raz.",
+    arrows: (numbers) => `Strzałki bez opisu kroku: ${numbers}. Na stronie zostaną blade. Dodaj krok o tym numerze albo daj strzałce numer istniejącego kroku.`,
+    noNumber: "bez numeru",
+    players: (drawn, typed) => `Zawodnicy: na rysunku ${drawn}, w formularzu ${typed}.`,
     failed: "Nie udało się. Spróbuj ponownie.",
     errors: {
       conflict: "Szkic zmienił się w innym oknie. Odśwież panel i spróbuj ponownie.",
@@ -53,6 +58,9 @@ export const PUBLISH_COPY: Record<Lang, {
     removing: "Taken down. The site is refreshing, usually within a few minutes.",
     slow: "The site is taking longer than usual to refresh. Try again in a moment.",
     notBuilt: "Saved, but the site did not start refreshing. Click once more.",
+    arrows: (numbers) => `Arrows without a step: ${numbers}. They will stay pale on the site. Add a step with that number or give the arrow the number of an existing step.`,
+    noNumber: "no number",
+    players: (drawn, typed) => `Players: ${drawn} on the drawing, ${typed} in the form.`,
     failed: "That did not work. Try again.",
     errors: {
       conflict: "The draft changed in another window. Reload the panel and try again.",
@@ -77,6 +85,9 @@ export const PUBLISH_COPY: Record<Lang, {
     removing: "Retirado. La web se está actualizando, suele tardar unos minutos.",
     slow: "La web tarda más de lo normal en actualizarse. Inténtalo de nuevo en un momento.",
     notBuilt: "Guardado, pero la web no empezó a actualizarse. Haz clic otra vez.",
+    arrows: (numbers) => `Flechas sin paso: ${numbers}. En la web se verán tenues. Añade un paso con ese número o pon a la flecha el número de un paso existente.`,
+    noNumber: "sin número",
+    players: (drawn, typed) => `Jugadores: ${drawn} en el dibujo, ${typed} en el formulario.`,
     failed: "No se pudo completar. Inténtalo de nuevo.",
     errors: {
       conflict: "El borrador cambió en otra ventana. Recarga el panel e inténtalo de nuevo.",
@@ -147,6 +158,8 @@ export function PublishPanel({ draft, lang, session, saved, publications, save, 
   const publication = publications.items.find((item) => item.draftId === draft.id);
   const status = publication?.status ?? "reserved";
   const missing = missingFields(draft);
+  const arrows = arrowsWithoutStep(draft);
+  const drawn = drawnPlayers(draft);
   const upToDate = status === "published" && saved && publication?.revision === draft.revision;
 
   // Ask the server until the rebuilt site shows the last change. Also resumes after a page reload.
@@ -261,6 +274,8 @@ export function PublishPanel({ draft, lang, session, saved, publications, save, 
             {t.missing}{missing.map((key) => fieldLabel(key, draft.kind, lang)).join(", ")}
           </p>
         )}
+        {arrows.length > 0 && <p className="adm-publish__missing">{t.arrows(arrows.map((number) => number || t.noNumber).join(", "))}</p>}
+        {drawn !== null && <p className="adm-publish__missing">{t.players(drawn, draft.players.trim())}</p>}
         {(problem || publications.error !== null) && (
           <p className="adm-publish__problem" role="alert">{problem ?? t.failed}</p>
         )}
