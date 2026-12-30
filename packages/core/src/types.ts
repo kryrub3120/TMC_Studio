@@ -533,12 +533,13 @@ export type CaptionSize = 'small' | 'medium' | 'large';
 /** A look of one caption that differs from the rest of the project. */
 export type CaptionLookOverride = Pick<CaptionStyle, 'color' | 'background' | 'size'>;
 
-/** A single step in the animation */
+/** The name of a library drill's step in the other languages. */
 export interface StepNames {
   en?: string;
   es?: string;
 }
 
+/** A single step in the animation */
 export interface Step {
   id: string;
   /** Polish step name; translations live in `names`. */
