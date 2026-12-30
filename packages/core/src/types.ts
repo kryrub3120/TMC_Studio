@@ -534,9 +534,17 @@ export type CaptionSize = 'small' | 'medium' | 'large';
 export type CaptionLookOverride = Pick<CaptionStyle, 'color' | 'background' | 'size'>;
 
 /** A single step in the animation */
+export interface StepNames {
+  en?: string;
+  es?: string;
+}
+
 export interface Step {
   id: string;
+  /** Polish step name; translations live in `names`. */
   name: string;
+  /** Optional step name translations. */
+  names?: StepNames;
   elements: BoardElement[];
   duration: number; // milliseconds
   /** Players joined by an outline that shows the shape of the team in this step. */

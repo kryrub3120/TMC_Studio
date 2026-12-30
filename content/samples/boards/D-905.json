@@ -8,6 +8,10 @@
     {
       "id": "D-905-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "h2",
@@ -210,6 +214,10 @@
     {
       "id": "D-905-step-2",
       "name": "Rywal gra do tyłu",
+      "names": {
+        "en": "Opponent plays back",
+        "es": "El rival juega atrás"
+      },
       "elements": [
         {
           "id": "h2",
@@ -457,6 +465,10 @@
     {
       "id": "D-905-step-3",
       "name": "Linie wychodzą razem",
+      "names": {
+        "en": "Lines step up together",
+        "es": "Las líneas salen juntas"
+      },
       "elements": [
         {
           "id": "h2",
@@ -779,6 +791,10 @@
     {
       "id": "D-905-step-4",
       "name": "Nacisk na przyjmującego",
+      "names": {
+        "en": "Press the receiver",
+        "es": "Presión al receptor"
+      },
       "elements": [
         {
           "id": "h2",

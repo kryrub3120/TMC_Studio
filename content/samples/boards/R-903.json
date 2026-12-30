@@ -8,6 +8,10 @@
     {
       "id": "R-903-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "z",
@@ -230,6 +234,10 @@
     {
       "id": "R-903-step-2",
       "name": "Wyjście spod pressingu",
+      "names": {
+        "en": "Playing out of pressure",
+        "es": "Salida de la presión"
+      },
       "elements": [
         {
           "id": "z",

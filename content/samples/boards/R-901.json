@@ -8,6 +8,10 @@
     {
       "id": "R-901-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "z",
@@ -152,6 +156,10 @@
     {
       "id": "R-901-step-2",
       "name": "Podanie i ruch",
+      "names": {
+        "en": "Pass and move",
+        "es": "Pase y movimiento"
+      },
       "elements": [
         {
           "id": "z",

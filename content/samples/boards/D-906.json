@@ -8,6 +8,10 @@
     {
       "id": "D-906-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "h2",
@@ -223,6 +227,10 @@
     {
       "id": "D-906-step-2",
       "name": "Doskok do zawodnika z piłką",
+      "names": {
+        "en": "Close down the ball carrier",
+        "es": "Achique al poseedor"
+      },
       "elements": [
         {
           "id": "h2",
@@ -498,6 +506,10 @@
     {
       "id": "D-906-step-3",
       "name": "Przesunięcie do boku",
+      "names": {
+        "en": "Shift towards the ball",
+        "es": "Basculación hacia el balón"
+      },
       "elements": [
         {
           "id": "h2",
@@ -848,6 +860,10 @@
     {
       "id": "D-906-step-4",
       "name": "Zablokowane podanie do środka",
+      "names": {
+        "en": "Inside pass blocked",
+        "es": "Pase interior bloqueado"
+      },
       "elements": [
         {
           "id": "h2",

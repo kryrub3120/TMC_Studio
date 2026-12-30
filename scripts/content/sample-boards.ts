@@ -20,6 +20,7 @@ import {
   type PitchConfig,
   type PlayerOrientationSettings,
   type PitchSettings,
+  type StepNames,
   type Team,
 } from '@tmc/core';
 
@@ -27,6 +28,48 @@ const DATE = '2026-12-19T00:00:00.000Z';
 
 type Point = readonly [number, number];
 type StepSpec = { name: string; elements: BoardElement[] };
+
+/** English and Spanish step names for every Polish name used in the sample boards. */
+const STEP_NAMES = {
+  'Ustawienie': { en: 'Setup', es: 'Colocación' },
+  'Podanie i ruch': { en: 'Pass and move', es: 'Pase y movimiento' },
+  'Podanie przez środek': { en: 'Pass through the middle', es: 'Pase por el centro' },
+  'Wyjście spod pressingu': { en: 'Playing out of pressure', es: 'Salida de la presión' },
+  'Odbiór i przejście': { en: 'Win the ball and switch', es: 'Recuperar y cambiar' },
+  'Wrzut do tyłu i wyjście': { en: 'Backward throw-in and play out', es: 'Saque atrás y salida' },
+  'Ściana z „8” i bieg wzdłuż linii': { en: 'Wall pass with 8 and run down the line', es: 'Pared con el 8 y carrera por la banda' },
+  'Do „6”, przez „4” na drugą stronę': { en: 'To 6, via 4, switch sides', es: 'Al 6, por el 4, cambio de lado' },
+  'Długi wrzut, przedłużenie, strzał': { en: 'Long throw, flick-on, shot', es: 'Saque largo, prolongación, disparo' },
+  '9 odcina drugą stronę': { en: '9 cuts off the switch', es: 'El 9 corta el cambio de lado' },
+  'Zamknięta linia boczna': { en: 'Touchline closed', es: 'Banda cerrada' },
+  'Odbiór': { en: 'Win the ball', es: 'Recuperar' },
+  'Podanie w poprzek to sygnał': { en: 'Square pass is the trigger', es: 'El pase horizontal es la señal' },
+  '7 naciska na bocznego': { en: '7 presses the wide player', es: 'El 7 presiona al lateral' },
+  'Odbiór i podanie do 9': { en: 'Win the ball and find 9', es: 'Recuperar y pasar al 9' },
+  'Podanie do tyłu: sygnał': { en: 'Back pass: the trigger', es: 'Pase atrás: la señal' },
+  'Cała drużyna rusza wyżej': { en: 'Whole team pushes up', es: 'Todo el equipo sube' },
+  'Odbiór przy linii': { en: 'Win the ball by the touchline', es: 'Recuperar en la banda' },
+  'Przesunięcie za piłką': { en: 'Shift with the ball', es: 'Basculación tras el balón' },
+  'Nacisk na bocznego': { en: 'Press the wide player', es: 'Presión al lateral' },
+  'Podanie do tyłu, linie wyżej': { en: 'Back pass, lines push up', es: 'Pase atrás, líneas arriba' },
+  'Rywal gra do tyłu': { en: 'Opponent plays back', es: 'El rival juega atrás' },
+  'Linie wychodzą razem': { en: 'Lines step up together', es: 'Las líneas salen juntas' },
+  'Nacisk na przyjmującego': { en: 'Press the receiver', es: 'Presión al receptor' },
+  'Doskok do zawodnika z piłką': { en: 'Close down the ball carrier', es: 'Achique al poseedor' },
+  'Przesunięcie do boku': { en: 'Shift towards the ball', es: 'Basculación hacia el balón' },
+  'Zablokowane podanie do środka': { en: 'Inside pass blocked', es: 'Pase interior bloqueado' },
+  'Skrzydłowy idzie do linii': { en: 'Winger attacks the line', es: 'El extremo ataca la línea' },
+  'Wycofanie i blok strzału': { en: 'Drop back and block the shot', es: 'Repliegue y bloqueo del disparo' },
+  'Wybicie i wyjście linii': { en: 'Clearance and line pushes out', es: 'Despeje y salida de la línea' },
+  'Najbliższy opóźnia atak': { en: 'Nearest player delays', es: 'El más cercano retrasa' },
+  'Powrót do środka': { en: 'Recover to the middle', es: 'Vuelta al centro' },
+  'Zamknięty środek, gra do boku': { en: 'Middle closed, play wide', es: 'Centro cerrado, juego a banda' },
+  'Dojście w czasie podania': { en: 'Close down as the ball travels', es: 'Achique mientras viaja el balón' },
+  'Hamowanie i ustawienie bokiem': { en: 'Brake and stand side-on', es: 'Frenar y colocarse de lado' },
+  'Linia się cofa, bramkarz schodzi niżej': { en: 'Line drops, keeper drops deeper', es: 'La línea retrocede, el portero baja' },
+  'Podanie za plecy: decyzja bramkarza': { en: 'Ball in behind: keeper decides', es: 'Pase a la espalda: decide el portero' },
+  'Wznowienie do boku': { en: 'Restart out wide', es: 'Reanudación a banda' },
+} satisfies Record<string, StepNames>;
 
 // isGoalkeeper is explicit: the editor otherwise paints every number 1 in goalkeeper colours.
 const player = (id: string, team: Team, number: number, [x, y]: Point, extra: Partial<BoardElement> = {}): BoardElement =>
@@ -101,7 +144,11 @@ function board(code: string, name: string, pitchConfig: PitchConfig, pitchSettin
     createdAt: DATE,
     updatedAt: DATE,
     currentStepIndex: 0,
-    steps: steps.map((step, index) => ({ id: `${code}-step-${index + 1}`, name: step.name, elements: step.elements, duration: 0.8 })),
+    steps: steps.map((step, index) => {
+      const names = (STEP_NAMES as Record<string, StepNames>)[step.name];
+      if (!names) throw new Error(`${code}: missing translations for step "${step.name}"`);
+      return { id: `${code}-step-${index + 1}`, name: step.name, names: { ...names }, elements: step.elements, duration: 0.8 };
+    }),
     pitchConfig,
     pitchSettings,
     teamSettings: DEFAULT_TEAM_SETTINGS,

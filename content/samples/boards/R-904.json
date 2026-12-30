@@ -8,6 +8,10 @@
     {
       "id": "R-904-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "zl",
@@ -260,6 +264,10 @@
     {
       "id": "R-904-step-2",
       "name": "Odbiór i przejście",
+      "names": {
+        "en": "Win the ball and switch",
+        "es": "Recuperar y cambiar"
+      },
       "elements": [
         {
           "id": "zl",

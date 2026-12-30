@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Ćwiczenie otwarte z biblioteki (Rondopedia, Throwinpedia, Defensopedia) ma nazwy kroków w języku trenera: po angielsku i hiszpańsku zamiast po polsku; działa też dla ćwiczeń dodanych do planu treningowego.
 - Ćwiczenie dodane do otwartej sesji przed chwilą można od razu z niej usunąć: usunięcie się zapisuje i po odświeżeniu nie wraca.
 - Zmiana zrobiona w chwili, gdy otwiera się inny projekt, zapisuje się tam, gdzie powstała.
 - Strona z linkiem do animacji pokazuje napisy w kolorach i rozmiarze wybranych przez trenera.

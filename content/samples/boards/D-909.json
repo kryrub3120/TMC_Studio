@@ -8,6 +8,10 @@
     {
       "id": "D-909-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "h2",
@@ -61,6 +65,10 @@
     {
       "id": "D-909-step-2",
       "name": "Dojście w czasie podania",
+      "names": {
+        "en": "Close down as the ball travels",
+        "es": "Achique mientras viaja el balón"
+      },
       "elements": [
         {
           "id": "h2",
@@ -144,6 +152,10 @@
     {
       "id": "D-909-step-3",
       "name": "Hamowanie i ustawienie bokiem",
+      "names": {
+        "en": "Brake and stand side-on",
+        "es": "Frenar y colocarse de lado"
+      },
       "elements": [
         {
           "id": "h2",
@@ -242,6 +254,10 @@
     {
       "id": "D-909-step-4",
       "name": "Odbiór przy linii",
+      "names": {
+        "en": "Win the ball by the touchline",
+        "es": "Recuperar en la banda"
+      },
       "elements": [
         {
           "id": "h2",

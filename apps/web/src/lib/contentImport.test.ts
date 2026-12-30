@@ -48,6 +48,15 @@ function rondo(overrides: Partial<DrillImportData> = {}): DrillImportData {
   };
 }
 
+function boardWithStepNames() {
+  const board = createDocument('R-001');
+  board.steps = [
+    { id: 's1', name: 'Ustawienie', names: { en: 'Setup', es: 'Colocación' }, elements: [], duration: 1000 },
+    { id: 's2', name: 'Odbiór', names: { en: 'Win the ball' }, elements: [], duration: 1000 },
+  ];
+  return board;
+}
+
 describe('parseContentImportPath', () => {
   it('reads the drill code and the language', () => {
     expect(parseContentImportPath('/import/drill/r-001', '?lang=pl&utm_source=rondopedia'))
@@ -244,6 +253,49 @@ describe('buildExerciseSeed', () => {
   });
 });
 
+describe('buildExerciseSeed step names', () => {
+  it('translates step names for en and es and keeps Polish for pl, without names left on the project board', () => {
+    const board = boardWithStepNames();
+    const source = boardWithStepNames();
+    const seed = (language: 'pl' | 'en' | 'es') => {
+      const result = buildExerciseSeed(rondo({ board, translation: { ...rondo().translation, locale: language } }), labels);
+      if (result.status !== 'ok' || result.seed.type !== 'exercise') throw new Error(result.status);
+      return result.seed.board;
+    };
+    const en = seed('en');
+    const es = seed('es');
+    const pl = seed('pl');
+    expect(en?.steps.map((step) => step.name)).toEqual(['Setup', 'Win the ball']);
+    expect(es?.steps.map((step) => step.name)).toEqual(['Colocación', 'Odbiór']);
+    expect(pl?.steps.map((step) => step.name)).toEqual(['Ustawienie', 'Odbiór']);
+    for (const result of [en, es, pl]) {
+      expect(result?.steps.every((step) => !('names' in step))).toBe(true);
+      expect(JSON.stringify(result)).not.toContain('"names"');
+    }
+    // The shared diagram is untouched.
+    expect(source.steps[0].names).toEqual({ en: 'Setup', es: 'Colocación' });
+    expect(JSON.stringify(board)).toBe(JSON.stringify(source));
+  });
+
+  it('keeps Polish names when names are missing or malformed and still imports the diagram', () => {
+    const board = createDocument('R-001');
+    board.steps = [
+      { id: 's1', name: 'Ustawienie', elements: [], duration: 1000 },
+      { id: 's2', name: 'Odbiór', elements: [], duration: 1000 },
+      { id: 's3', name: 'Podanie i ruch', elements: [], duration: 1000 },
+      { id: 's4', name: 'Odbiór przy linii', elements: [], duration: 1000 },
+    ];
+    (board.steps[0] as unknown as { names: unknown }).names = 'Setup';
+    (board.steps[1] as unknown as { names: unknown }).names = null;
+    (board.steps[2] as unknown as { names: unknown }).names = { en: 42, es: { text: 'Pase y movimiento' } };
+    (board.steps[3] as unknown as { names: unknown }).names = ['Win it'];
+    const result = buildExerciseSeed(rondo({ board, translation: { ...rondo().translation, locale: 'en' } }), labels);
+    if (result.status !== 'ok' || result.seed.type !== 'exercise') throw new Error(result.status);
+    expect(result.seed.board?.steps.map((step) => step.name)).toEqual(['Ustawienie', 'Odbiór', 'Podanie i ruch', 'Odbiór przy linii']);
+    expect(result.seed.board?.steps.every((step) => !('names' in step))).toBe(true);
+  });
+});
+
 describe('contentImportSource', () => {
   it('names the library of the drill and where its Premium is sold', () => {
     const source = (code: string) => contentImportSource({ kind: 'drill', code, language: 'pl' }, null);
@@ -296,6 +348,34 @@ describe('importContent', () => {
     const contentCall = calls.find((call) => call.table === 'drill_contents');
     expect(contentCall?.filters).toContainEqual(['locale', 'en']);
   });
+
+  it('uses the requested language for step names of an imported drill', async () => {
+    const data = rondo();
+    const board = boardWithStepNames();
+    const { client } = fakeClient({
+      drills: data.drill,
+      drill_translations: [
+        data.translation,
+        { ...data.translation, locale: 'en', title: 'Grandpa 4v2' },
+        { ...data.translation, locale: 'es', title: 'Abuelo 4v2' },
+      ],
+      drill_contents: data.content,
+      drill_assets: { board_document: board },
+      dictionary_terms: terms,
+    });
+    const expected = {
+      pl: ['Ustawienie', 'Odbiór'],
+      en: ['Setup', 'Win the ball'],
+      es: ['Colocación', 'Odbiór'],
+    } as const;
+    for (const language of ['pl', 'en', 'es'] as const) {
+      const result = await importContent(client, { kind: 'drill', code: 'R-001', language }, labels, false);
+      if (result.status !== 'ok' || result.seed.type !== 'exercise') throw new Error(result.status);
+      expect(result.seed.board?.steps.map((step) => step.name)).toEqual(expected[language]);
+      expect(result.seed.board?.steps.every((step) => !('names' in step))).toBe(true);
+    }
+    expect(board.steps[0].names).toEqual({ en: 'Setup', es: 'Colocación' });
+  });
 });
 
 describe('training plans', () => {
@@ -332,6 +412,27 @@ describe('training plans', () => {
     ]);
     expect(items[0].previewDocument?.name).toBe('R-001');
     expect(items[1].previewDocument).toBeUndefined();
+  });
+
+  it('translates step names in a plan diagram and removes names', () => {
+    const board = boardWithStepNames();
+    for (const [language, names] of [
+      ['pl', ['Ustawienie', 'Odbiór']],
+      ['en', ['Setup', 'Win the ball']],
+      ['es', ['Colocación', 'Odbiór']],
+    ] as const) {
+      const data = {
+        ...plan,
+        language,
+        drills: [{ ...plan.drills[0], drill_assets: { board_document: board } }],
+      };
+      const result = buildSessionSeed(data);
+      if (result.status !== 'ok' || result.seed.type !== 'session') throw new Error(result.status);
+      const preview = result.seed.sessionPlanDetails.exercises?.[0].previewDocument;
+      expect(preview?.steps.map((step) => step.name)).toEqual(names);
+      expect(preview?.steps.every((step) => !('names' in step))).toBe(true);
+    }
+    expect(board.steps[0].names).toEqual({ en: 'Setup', es: 'Colocación' });
   });
 
   it('keeps the default session date when the plan has none', () => {

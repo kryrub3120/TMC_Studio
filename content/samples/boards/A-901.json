@@ -8,6 +8,10 @@
     {
       "id": "A-901-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "gk",
@@ -122,6 +126,10 @@
     {
       "id": "A-901-step-2",
       "name": "Wrzut do tyłu i wyjście",
+      "names": {
+        "en": "Backward throw-in and play out",
+        "es": "Saque atrás y salida"
+      },
       "elements": [
         {
           "id": "gk",

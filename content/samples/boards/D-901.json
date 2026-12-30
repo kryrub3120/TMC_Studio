@@ -8,6 +8,10 @@
     {
       "id": "D-901-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "h1",
@@ -298,6 +302,10 @@
     {
       "id": "D-901-step-2",
       "name": "9 odcina drugą stronę",
+      "names": {
+        "en": "9 cuts off the switch",
+        "es": "El 9 corta el cambio de lado"
+      },
       "elements": [
         {
           "id": "h1",
@@ -658,6 +666,10 @@
     {
       "id": "D-901-step-3",
       "name": "Zamknięta linia boczna",
+      "names": {
+        "en": "Touchline closed",
+        "es": "Banda cerrada"
+      },
       "elements": [
         {
           "id": "h1",
@@ -1038,6 +1050,10 @@
     {
       "id": "D-901-step-4",
       "name": "Odbiór",
+      "names": {
+        "en": "Win the ball",
+        "es": "Recuperar"
+      },
       "elements": [
         {
           "id": "h1",

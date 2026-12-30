@@ -12,6 +12,7 @@
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import {
+  localizeBoardSteps,
   validateBoardDocument,
   type BoardDocument,
   type ExerciseDetails,
@@ -362,7 +363,9 @@ export function buildExerciseSeed(data: DrillImportData, labels: ContentImportLa
     content.setup ? `${labels.setup}: ${content.setup}` : '',
   ].filter(Boolean).join('\n\n');
 
-  const board = data.board && validateBoardDocument(data.board).ok ? (data.board as BoardDocument) : null;
+  const board = data.board && validateBoardDocument(data.board).ok
+    ? localizeBoardSteps(data.board as BoardDocument, language)
+    : null;
 
   return {
     status: 'ok',
@@ -478,7 +481,9 @@ export function buildSessionSeed(data: PlanImportData, makeId: () => string = ()
         name,
         durationMinutes: item.minutes ?? 10,
         notes: item.notes ?? '',
-        ...(board && validateBoardDocument(board).ok ? { previewDocument: board as BoardDocument } : {}),
+        ...(board && validateBoardDocument(board).ok
+          ? { previewDocument: localizeBoardSteps(board as BoardDocument, language) }
+          : {}),
       };
     })
     .filter((item) => item.name);

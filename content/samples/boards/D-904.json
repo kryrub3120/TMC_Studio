@@ -8,6 +8,10 @@
     {
       "id": "D-904-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "h2",
@@ -223,6 +227,10 @@
     {
       "id": "D-904-step-2",
       "name": "Przesunięcie za piłką",
+      "names": {
+        "en": "Shift with the ball",
+        "es": "Basculación tras el balón"
+      },
       "elements": [
         {
           "id": "h2",
@@ -573,6 +581,10 @@
     {
       "id": "D-904-step-3",
       "name": "Nacisk na bocznego",
+      "names": {
+        "en": "Press the wide player",
+        "es": "Presión al lateral"
+      },
       "elements": [
         {
           "id": "h2",
@@ -923,6 +935,10 @@
     {
       "id": "D-904-step-4",
       "name": "Podanie do tyłu, linie wyżej",
+      "names": {
+        "en": "Back pass, lines push up",
+        "es": "Pase atrás, líneas arriba"
+      },
       "elements": [
         {
           "id": "h2",

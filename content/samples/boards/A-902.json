@@ -8,6 +8,10 @@
     {
       "id": "A-902-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "h3",
@@ -110,6 +114,10 @@
     {
       "id": "A-902-step-2",
       "name": "Ściana z „8” i bieg wzdłuż linii",
+      "names": {
+        "en": "Wall pass with 8 and run down the line",
+        "es": "Pared con el 8 y carrera por la banda"
+      },
       "elements": [
         {
           "id": "h3",
