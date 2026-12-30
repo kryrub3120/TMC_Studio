@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import type { CloudSession } from "./cloud";
 import { useLoad } from "./Ops";
 import { OVERVIEW_COPY } from "./overviewCopy";
-import { connected, visitors, type Stats } from "./stats";
+import { connected, visitors, type Stats } from "./statsData";
 import { STATS_COPY, type StatsCopy } from "./statsCopy";
 import type { Lang } from "./types";
 

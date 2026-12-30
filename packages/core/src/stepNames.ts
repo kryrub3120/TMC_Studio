@@ -28,3 +28,19 @@ export function localizeBoardSteps(document: BoardDocument, language: StepNameLa
     }),
   };
 }
+
+/** Returns a copy of the document with one step name set in `language`. Empty text removes the translation. */
+export function setStepTranslation(
+  document: BoardDocument, stepId: string, language: 'en' | 'es', value: string,
+): BoardDocument {
+  return {
+    ...document,
+    steps: document.steps.map((step) => {
+      if (step.id !== stepId) return step;
+      const { names, ...rest } = step;
+      const next = { ...names, [language]: value };
+      if (!value) delete next[language];
+      return Object.keys(next).length ? { ...rest, names: next } : rest;
+    }),
+  };
+}

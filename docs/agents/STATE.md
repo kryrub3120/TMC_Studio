@@ -27,7 +27,7 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
 - **Klucze panelu TMC Admin** są w Supabase Vault (`panel_*`), nie w Netlify: funkcje mają limit 4 KB zmiennych.
 - **Migracje na prod:** workflow „Deploy DB migrations” (środowisko GitHub `production`).
 - **Import treści:** workflow „Content import” (var `SUPABASE_URL`, sekrety service role i build hooki Netlify w repo).
-  W przebiegach z 22.12 `NETLIFY_BUILD_HOOK_DEFENSO` był pusty, więc import nie przebudował sam Defensopedii.
+  Hooki wszystkich trzech bibliotek są ustawione (`NETLIFY_BUILD_HOOK_DEFENSO` od 30.12), w GitHub i w Netlify.
 - **Publikowanie z Admina:** potrzebuje trzech build hooków w env Netlify TMC Studio (`apps/admin/README.md`);
   ich ustawienie nie jest potwierdzone.
 - **Stripe** (jedno konto): sprzedaż **LIVE włączona** (PR #85). 3 produkty treści × 2 ceny (mies./rok):

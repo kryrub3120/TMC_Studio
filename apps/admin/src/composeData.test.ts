@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { caption, drillPage } from "./compose";
-import { isTarget, maxLength, type SocialDrill } from "./social";
+import { caption, drillPage } from "./composeData";
+import { isTarget, maxLength, type SocialDrill } from "./socialData";
 
 const drill: SocialDrill = {
   id: "d1", kind: "rondo", title: "Rondo 4v2", access: "free", code: "R-001", slug: "rondo-4v2", changedAt: "2027-01-01",

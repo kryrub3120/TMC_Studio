@@ -1,5 +1,5 @@
 import type { Lang } from "./types";
-import type { PostStatus } from "./social";
+import type { PostStatus } from "./socialData";
 
 export interface SocialCopy {
   add: string;
