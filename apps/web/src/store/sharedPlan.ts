@@ -113,13 +113,22 @@ const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const markFailed = (date: string, failed: boolean) =>
   useSharedPlanStore.setState(state => ({ failed: { ...state.failed, [date]: failed } }));
 
+/** The plan as the coach saw it before this change. While it is the open board, the list is behind it. */
+function shownPlan(id: string | null): SessionPlanDetails | undefined {
+  const { cloudProjectId, document, cloudProjects } = useBoardStore.getState();
+  if (!id) return undefined;
+  if (id === cloudProjectId && document.sessionPlanDetails) return { ...DEFAULT_SESSION_PLAN_DETAILS, ...document.sessionPlanDetails };
+  const listed = cloudProjects.find(project => project.id === id);
+  return listed && planDetails(listed);
+}
+
 export function changePlan(date: string, draft: PlanDraft, at?: string) {
   const key = at ?? planKey(date, draft.squad);
   markFailed(key, false);
-  const shown = draft.id ? useBoardStore.getState().cloudProjects.find(project => project.id === draft.id) : undefined;
+  const shown = shownPlan(draft.id);
   useSharedPlanStore.setState(state => {
     const before = state.drafts[key];
-    const base = before ? before.base : shown && planDetails(shown);
+    const base = before ? before.base : shown;
     return { drafts: { ...state.drafts, [key]: { ...draft, base, key: draft.key ?? before?.key ?? crypto.randomUUID() } } };
   });
   clearTimeout(timers.get(key));
@@ -133,8 +142,7 @@ export function movePlan(from: string, to: string, draft: PlanDraft, today: stri
   useSharedPlanStore.setState(state => {
     const drafts = { ...state.drafts };
     delete drafts[source];
-    const shown = draft.id ? useBoardStore.getState().cloudProjects.find(project => project.id === draft.id) : undefined;
-    const base = state.drafts[source]?.base ?? (shown && planDetails(shown));
+    const base = state.drafts[source]?.base ?? shownPlan(draft.id);
     drafts[target] = { ...draft, base, key: draft.key ?? crypto.randomUUID(), details: { ...draft.details, date: to } };
     return { drafts, picked: { date: to, on: today }, failed: { ...state.failed, [source]: false, [target]: false } };
   });

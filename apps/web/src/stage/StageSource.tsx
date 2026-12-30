@@ -71,8 +71,8 @@ interface StageSourceProps {
   steps: readonly { elements: readonly BoardElement[] }[];
   pitchConfig: PitchConfig;
   pitchSettings: PitchSettings;
-  /** What the coach chose for the project's words. */
-  captionStyle?: CaptionStyle;
+  /** What the coach chose for the project's words. Required, so that no page can forget it. */
+  captionStyle: CaptionStyle | undefined;
 }
 
 export const StageSource = forwardRef<StageAssets, StageSourceProps>(function StageSource(

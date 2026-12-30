@@ -705,3 +705,35 @@ describe('rename of a cloud project', () => {
   });
 
 });
+
+describe('a change made while another project is being opened', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    localStorage.clear();
+    cloud.reset();
+    useUIStore.setState({ isOnline: true });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('is saved in the project it was made in before that one leaves the board', async () => {
+    const store = createTestStore();
+    cloud.rows.set('left', store.getState().document);
+    cloud.rows.set('next', createDocument('Next'));
+    store.setState({ cloudProjectId: 'left' });
+
+    const opened = store.getState().loadFromCloud('next');
+    store.setState((state) => ({ document: { ...state.document, name: 'Changed meanwhile' } }));
+    store.getState().markDirty();
+    let done = false;
+    void opened.finally(() => { done = true; });
+    await vi.waitFor(() => expect(done).toBe(true));
+
+    await expect(opened).resolves.toBe(true);
+    expect((cloud.rows.get('left') as { name: string }).name).toBe('Changed meanwhile');
+    expect(store.getState().cloudProjectId).toBe('next');
+    expect(store.getState().document.name).toBe('Next');
+    store.getState().clearAutoSaveTimer();
+  });
+});
