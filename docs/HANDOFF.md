@@ -293,7 +293,9 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 - **Animacja na start i wprowadzenie:** makieta gotowa (31.12, `docs/projekt/opisy/wprowadzenie.md`), czeka na akceptację
   Krystiana. Następny krok: kod według opisu, osobny wątek na Sonnecie. Nie ma jeszcze nic do testowania.
 - Na później: jeden styl pozostałych okien, osobny czas każdego
-  kroku, numer i nazwisko na górze właściwości zawodnika.
+  kroku.
+- Numer i nazwisko na górze właściwości zawodnika: zrobione w PR 486, czeka na test Krystiana (nie sprawdzone na
+  prawdziwym iPadzie i telefonie).
 
 ## 8. Uwagi z testów
 
