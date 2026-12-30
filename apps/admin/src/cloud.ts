@@ -69,6 +69,8 @@ export type CloudSession = {
   kinds: Draft["kind"][];
   list: () => Promise<Draft[]>;
   save: (draft: Draft) => Promise<Draft>;
+  /** Deletes a saved draft that is not on a site. */
+  remove: (draft: Draft) => Promise<void>;
   publications: () => Promise<Publication[]>;
   publish: (request: PublishRequest) => Promise<PublishResult>;
   /** Read-only admin RPCs (dashboard, users). The server decides who may call them. */
@@ -118,6 +120,8 @@ export type CloudErrorCode =
   | "network"
   | "title-taken"
   | "incomplete"
+  | "still-published"
+  | "drill-in-use"
   | "unavailable";
 
 /** Safe, value-free error. Messages are stable codes, never provider text. */
@@ -540,6 +544,21 @@ export async function createCloudSession(
     return saved;
   };
 
+  const remove = async (draft: Draft): Promise<void> => {
+    await requireActiveSession(client, userId);
+    let result: { error: unknown };
+    try {
+      result = await client.rpc("admin_delete_draft", { p_id: draft.id, p_revision: draft.revision });
+    } catch (error) {
+      throw toCloudError(error);
+    }
+    if (!result.error) return;
+    const { message } = providerErrorFields(result.error);
+    if (message === "still_published") throw new CloudError("still-published");
+    if (message === "drill_in_use") throw new CloudError("drill-in-use");
+    throw toCloudError(result.error);
+  };
+
   const publications = async (): Promise<Publication[]> => {
     await requireActiveSession(client, userId);
     const { data, error } = await client.rpc("admin_list_publications");
@@ -646,6 +665,7 @@ export async function createCloudSession(
     kinds: access.kinds,
     list,
     save,
+    remove,
     publications,
     publish,
     read,

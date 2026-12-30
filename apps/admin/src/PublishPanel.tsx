@@ -118,6 +118,7 @@ async function previewImage(draft: Draft): Promise<string> {
 export function usePublications(session: CloudSession) {
   const [items, setItems] = useState<Publication[]>([]);
   const [error, setError] = useState<unknown>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const reload = useCallback(async () => {
     if (!session.owner) return;
     try {
@@ -134,7 +135,7 @@ export function usePublications(session: CloudSession) {
     () => new Set(items.filter((item) => item.status === "published").map((item) => item.draftId)),
     [items],
   );
-  return { items, error, publishedIds, reload };
+  return { items, error, publishedIds, reload, busyId, setBusyId };
 }
 
 export function PublishPanel({ draft, lang, session, saved, publications, save, onChange }: {
@@ -222,6 +223,7 @@ export function PublishPanel({ draft, lang, session, saved, publications, save, 
   const run = async (action: "publish" | "unpublish") => {
     if (busy || (action === "unpublish" && !window.confirm(t.confirm))) return;
     setBusy(action);
+    publications.setBusyId(draft.id);
     setProblem(null);
     setTranslated(false);
     try {
@@ -247,6 +249,7 @@ export function PublishPanel({ draft, lang, session, saved, publications, save, 
       await publications.reload();
       setRound((value) => value + 1);
       setBusy(null);
+      publications.setBusyId(null);
     }
   };
 

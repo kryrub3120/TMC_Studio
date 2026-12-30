@@ -25,6 +25,9 @@ export interface ShellCopy {
     searchPlaceholder: string;
     newButton: string;
     duplicateButton: string;
+    deleteButton: string;
+    deleteBlocked: string;
+    deleteConfirm: (title: string) => string;
     empty: string;
     emptyHint: string;
     noResults: string;
@@ -61,6 +64,9 @@ export const COPY: Record<Lang, ShellCopy> = {
       searchPlaceholder: 'Tytuł, opis, liczba graczy, strefa…',
       newButton: 'Nowy szkic',
       duplicateButton: 'Duplikuj',
+      deleteButton: 'Usuń szkic',
+      deleteBlocked: 'To ćwiczenie jest na stronie. Najpierw zdejmij je ze strony.',
+      deleteConfirm: (title) => `Usunąć szkic „${title}”? Tego nie można cofnąć.`,
       empty: 'Brak szkiców',
       emptyHint: 'Utwórz pierwszy szkic, aby zacząć pracę.',
       noResults: 'Brak wyników',
@@ -109,6 +115,9 @@ export const COPY: Record<Lang, ShellCopy> = {
       searchPlaceholder: 'Title, description, players, zone…',
       newButton: 'New draft',
       duplicateButton: 'Duplicate',
+      deleteButton: 'Delete draft',
+      deleteBlocked: 'This drill is on the site. Take it off the site first.',
+      deleteConfirm: (title) => `Delete the draft “${title}”? This cannot be undone.`,
       empty: 'No drafts',
       emptyHint: 'Create your first draft to get started.',
       noResults: 'No results',
@@ -157,6 +166,9 @@ export const COPY: Record<Lang, ShellCopy> = {
       searchPlaceholder: 'Título, descripción, jugadores, zona…',
       newButton: 'Nuevo borrador',
       duplicateButton: 'Duplicar',
+      deleteButton: 'Eliminar borrador',
+      deleteBlocked: 'Este ejercicio está en el sitio. Retíralo primero.',
+      deleteConfirm: (title) => `¿Eliminar el borrador «${title}»? No se puede deshacer.`,
       empty: 'No hay borradores',
       emptyHint: 'Crea tu primer borrador para empezar.',
       noResults: 'Sin resultados',
