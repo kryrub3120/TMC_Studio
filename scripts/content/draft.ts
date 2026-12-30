@@ -1,7 +1,7 @@
 import type { BoardDocument } from '@tmc/core';
 import { validateBoardDocument } from '@tmc/core';
-import { createSlug, type ParsedDrillRow } from '@tmc/content';
-import type { Draft } from '../../apps/admin/src/types.ts';
+import { createSlug, TRANSLATION_LOCALES, type DrillTranslationFile, type ParsedDrillRow } from '@tmc/content';
+import type { Draft, TranslatedList } from '../../apps/admin/src/types.ts';
 
 const THROWIN_ZONES = ['ultra_low', 'low', 'middle', 'high', 'several'];
 
@@ -78,4 +78,31 @@ export function draftToRow(draft: Draft, code: string):
     },
   } as ParsedDrillRow;
   return { row, board, missing: [] };
+}
+
+/**
+ * English and Spanish texts of a draft, in the shape of the translation files. A list with a missing
+ * item comes out shorter than the Polish one, so the importer marks that language incomplete.
+ */
+export function draftTranslations(draft: Draft, code: string): Map<string, DrillTranslationFile> {
+  const files = new Map<string, DrillTranslationFile>();
+  for (const locale of TRANSLATION_LOCALES) {
+    const texts = draft.translations?.[locale];
+    const title = texts?.title?.trim();
+    if (!texts || !title || !createSlug(title)) continue;
+    const list = (field: TranslatedList) => draft[field].flatMap((polish, index) => {
+      const text = polish.trim() && texts[field]?.[index]?.trim();
+      return text ? [text] : [];
+    });
+    const area = draft.kind === 'throwin' ? '' : texts.zone?.trim();
+    files.set(`${code}.${locale}`, {
+      code, locale, title,
+      ...(texts.description?.trim() ? { description: texts.description.trim() } : {}),
+      ...(area ? { area } : {}),
+      steps: list('steps').map((body, index) => ({ n: index + 1, body })),
+      coaching_points: list('coaching'), mistakes: list('mistakes'),
+      easier: list('easier'), harder: list('harder'), variants: list('variants'),
+    });
+  }
+  return files;
 }

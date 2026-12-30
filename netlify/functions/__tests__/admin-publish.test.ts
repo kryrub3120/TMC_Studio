@@ -89,6 +89,19 @@ describe('admin-publish', () => {
     expect(writes.at(-1)).toMatchObject({ target: 'admin_publications', body: { status: 'published', revision: 3 } });
   });
 
+  it('publishes a finished translation and keeps an unfinished one off the site', async () => {
+    const en = { title: 'Rondo 4v2 EN', description: 'Secret text', zone: '10 × 10 m', steps: ['Step'], coaching: ['a'], mistakes: ['b'], easier: ['c'], harder: ['d'] };
+    begin = () => Response.json({ code: 'R-501', draft: { ...draft, translations: { en, es: { ...en, title: 'Rondo ES', coaching: [''] } } } });
+    expect((await call({ action: 'publish', draftId: 'draft', revision: 3, image })).status).toBe(200);
+    const texts = writes.filter((write) => write.target === 'drill_translations').map((write) => write.body);
+    expect(texts.map((text) => [text.locale, text.title, text.is_complete])).toEqual([
+      ['pl', 'Rondo 4v2', true], ['en', 'Rondo 4v2 EN', true], ['es', 'Rondo ES', false],
+    ]);
+    expect(JSON.stringify(texts)).not.toContain('Secret text');
+    expect(writes.find((write) => write.target === 'drill_contents' && write.body.locale === 'en')!.body)
+      .toMatchObject({ description: 'Secret text', steps: [{ n: 1, body: 'Step' }], coaching_points: ['a'] });
+  });
+
   it('writes nothing for a stranger, a stale draft or an incomplete one', async () => {
     expect((await call({ action: 'publish', draftId: 'draft', revision: 3, image }, {})).status).toBe(401);
     begin = () => Response.json({ code: '42501', message: '' }, { status: 403 });

@@ -171,6 +171,7 @@ function serializeDraft(draft: Draft, revision: number): string {
     access: draft.access,
     projectId: draft.projectId,
     board: draft.board,
+    ...(draft.translations ? { translations: draft.translations } : {}),
   };
   try {
     return JSON.stringify(payload);

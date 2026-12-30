@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { isDefaultStepName, setStepTranslation } from '@tmc/core';
-import type { Draft, Lang } from './types';
+import type { Draft, Lang, TranslatedList, TranslationLang } from './types';
+import { arrangeList, missingTranslation, setListTranslation, setTranslation, translatable } from './translations';
 import { CHOICES, missingFields, type MissingKey } from './fields';
 import './editor.css';
 
@@ -34,6 +35,8 @@ interface Copy {
   stepLabel: (index: number) => string;
   stepNames: string;
   stepNamesHint: string;
+  languages: Record<TranslationLang, string>;
+  translationHint: string;
 }
 
 const COPY: Record<Lang, Copy> = {
@@ -81,7 +84,9 @@ const COPY: Record<Lang, Copy> = {
     itemLabel: (index) => `Pozycja ${index}`,
     stepLabel: (index) => `Krok ${index}`,
     stepNames: 'Nazwy kroków na rysunku',
-    stepNamesHint: 'Trenerzy, którzy używają TMC po angielsku lub hiszpańsku, zobaczą te nazwy. Puste pole zostawia polską nazwę.',
+    stepNamesHint: 'Puste pole zostawia polską nazwę.',
+    languages: { en: 'Wersja angielska', es: 'Wersja hiszpańska' },
+    translationHint: 'Ta wersja pojawi się na stronie po publikacji, gdy nic już w niej nie brakuje.',
   },
   en: {
     ariaLabel: 'Exercise content editor',
@@ -127,7 +132,9 @@ const COPY: Record<Lang, Copy> = {
     itemLabel: (index) => `Item ${index}`,
     stepLabel: (index) => `Step ${index}`,
     stepNames: 'Step names on the drawing',
-    stepNamesHint: 'Coaches who use TMC in English or Spanish see these names. An empty field keeps the Polish name.',
+    stepNamesHint: 'An empty field keeps the Polish name.',
+    languages: { en: 'English version', es: 'Spanish version' },
+    translationHint: 'This version appears on the site after publishing, once nothing is missing in it.',
   },
   es: {
     ariaLabel: 'Editor de contenido del ejercicio',
@@ -173,7 +180,9 @@ const COPY: Record<Lang, Copy> = {
     itemLabel: (index) => `Elemento ${index}`,
     stepLabel: (index) => `Paso ${index}`,
     stepNames: 'Nombres de los pasos del dibujo',
-    stepNamesHint: 'Los entrenadores que usan TMC en inglés o español ven estos nombres. Un campo vacío deja el nombre en polaco.',
+    stepNamesHint: 'Un campo vacío deja el nombre en polaco.',
+    languages: { en: 'Versión en inglés', es: 'Versión en español' },
+    translationHint: 'Esta versión aparece en la web al publicar, cuando ya no le falta nada.',
   },
 };
 
@@ -273,6 +282,8 @@ interface ListEditorProps {
   label: string;
   items: string[];
   onChange: (items: string[]) => void;
+  /** Moves or removes an item, also in the translations. */
+  onArrange: (arrange: (items: string[]) => string[]) => void;
   copy: Copy;
   placeholder: string;
   addLabel: string;
@@ -286,6 +297,7 @@ function ListEditor({
   label,
   items,
   onChange,
+  onArrange,
   copy,
   placeholder,
   addLabel,
@@ -352,7 +364,7 @@ function ListEditor({
                   <button
                     type="button"
                     className="adm-editor__icon-btn"
-                    onClick={() => onChange(moveItem(items, index, index - 1))}
+                    onClick={() => onArrange((list) => moveItem(list, index, index - 1))}
                     disabled={index === 0}
                     aria-label={`${copy.moveUp}: ${itemName}`}
                     title={copy.moveUp}
@@ -362,7 +374,7 @@ function ListEditor({
                   <button
                     type="button"
                     className="adm-editor__icon-btn"
-                    onClick={() => onChange(moveItem(items, index, index + 1))}
+                    onClick={() => onArrange((list) => moveItem(list, index, index + 1))}
                     disabled={index === items.length - 1}
                     aria-label={`${copy.moveDown}: ${itemName}`}
                     title={copy.moveDown}
@@ -372,7 +384,7 @@ function ListEditor({
                   <button
                     type="button"
                     className="adm-editor__icon-btn adm-editor__icon-btn--danger"
-                    onClick={() => onChange(removeItem(items, index))}
+                    onClick={() => onArrange((list) => removeItem(list, index))}
                     aria-label={`${copy.remove}: ${itemName}`}
                     title={copy.remove}
                   >
@@ -396,37 +408,62 @@ function ListEditor({
   );
 }
 
-/** English and Spanish names of the named steps on the drawing. Optional, so it never blocks publishing. */
-function StepNames({ draft, copy, id, onChange }: { draft: Draft; copy: Copy; id: string; onChange: (next: Draft) => void }) {
+/** One language of the drill: a field for every Polish text. Optional, so it never blocks publishing. */
+function Translation({ draft, language, copy, lang, id, onChange }: {
+  draft: Draft; language: TranslationLang; copy: Copy; lang: Lang; id: string; onChange: (next: Draft) => void;
+}) {
   const board = draft.board;
+  const texts = draft.translations?.[language];
+  const fields = translatable(draft);
+  const missing = missingTranslation(draft, language);
   // Unnamed steps ("Krok 2") are translated by the app itself.
   const named = board?.steps.filter((step) => !isDefaultStepName(step.name)) ?? [];
-  if (!board || !named.length) return null;
+  if (!fields.length && !named.length) return null;
+
+  const field = (key: string, polish: string, value: string, change: (value: string) => void, long = false) => {
+    const props = {
+      id: `${id}-${key}`, className: `adm-editor__input${long ? ' adm-editor__input--area' : ''}`, lang: language, value,
+      onChange: (event: { target: { value: string } }) => change(event.target.value),
+    };
+    return (
+      <div className="adm-editor__pair" key={key}>
+        <label htmlFor={props.id} lang="pl">{polish}</label>
+        {long ? <textarea {...props} rows={3} /> : <input {...props} type="text" />}
+      </div>
+    );
+  };
+
   return (
-    <div className="adm-editor__field adm-editor__group" role="group" aria-labelledby={`${id}-label`} aria-describedby={`${id}-hint`}>
-      <span className="adm-editor__label" id={`${id}-label`}>{copy.stepNames}</span>
-      <p className="adm-editor__hint" id={`${id}-hint`}>{copy.stepNamesHint}</p>
-      <ol className="adm-editor__list">
-        {named.map((step) => (
-          <li className="adm-editor__names" key={step.id}>
-            <strong>{step.name}</strong>
-            {(['en', 'es'] as const).map((language) => (
-              <input
-                key={language}
-                type="text"
-                className="adm-editor__input"
-                lang={language}
-                maxLength={200}
-                value={step.names?.[language] ?? ''}
-                placeholder={language.toUpperCase()}
-                aria-label={`${step.name}, ${language.toUpperCase()}`}
-                onChange={(event) => onChange({ ...draft, board: setStepTranslation(board, step.id, language, event.target.value) })}
-              />
-            ))}
-          </li>
-        ))}
-      </ol>
-    </div>
+    <details className="adm-editor__translation">
+      <summary>
+        <strong>{copy.languages[language]}</strong>
+        <span className={`adm-editor__status adm-editor__status--${missing.length ? 'missing' : 'ok'}`}>
+          {missing.length ? copy.statusMissing(missing.length) : copy.statusComplete}
+        </span>
+      </summary>
+      <p className="adm-editor__hint">{copy.translationHint}</p>
+      {fields.map((key) => {
+        const polish = draft[key];
+        return (
+          <fieldset className="adm-editor__pairs" key={key}>
+            <legend className="adm-editor__label">{fieldLabel(key, draft.kind, lang)}</legend>
+            {typeof polish === 'string'
+              ? field(key, polish, (texts?.[key] as string | undefined) ?? '',
+                (value) => onChange(setTranslation(draft, language, { [key]: value })), key === 'description')
+              : polish.map((item, index) => item.trim() && field(`${key}-${index}`, item, texts?.[key]?.[index] ?? '',
+                (value) => onChange(setListTranslation(draft, language, key as TranslatedList, index, value)), key === 'steps'))}
+          </fieldset>
+        );
+      })}
+      {board && named.length > 0 && (
+        <fieldset className="adm-editor__pairs">
+          <legend className="adm-editor__label">{copy.stepNames}</legend>
+          <p className="adm-editor__hint">{copy.stepNamesHint}</p>
+          {named.map((step) => field(`name-${step.id}`, step.name, step.names?.[language] ?? '',
+            (value) => onChange({ ...draft, board: setStepTranslation(board, step.id, language, value) })))}
+        </fieldset>
+      )}
+    </details>
   );
 }
 
@@ -589,6 +626,7 @@ export function Editor({ draft, lang, onChange }: EditorProps) {
         label={copy.fields.steps}
         items={draft.steps}
         onChange={(items) => update({ steps: items })}
+        onArrange={(arrange) => onChange(arrangeList(draft, 'steps', arrange))}
         copy={copy}
         placeholder={copy.placeholders.step}
         addLabel={copy.addStep}
@@ -597,14 +635,13 @@ export function Editor({ draft, lang, onChange }: EditorProps) {
         multiline
       />
 
-      <StepNames draft={draft} copy={copy} id={`${baseId}-step-names`} onChange={onChange} />
-
       <div className="adm-editor__cols">
         <ListEditor
           id={`${baseId}-coaching`}
           label={copy.fields.coaching}
           items={draft.coaching}
           onChange={(items) => update({ coaching: items })}
+          onArrange={(arrange) => onChange(arrangeList(draft, 'coaching', arrange))}
           copy={copy}
           placeholder={copy.placeholders.item}
           addLabel={copy.addItem}
@@ -616,6 +653,7 @@ export function Editor({ draft, lang, onChange }: EditorProps) {
           label={copy.fields.mistakes}
           items={draft.mistakes}
           onChange={(items) => update({ mistakes: items })}
+          onArrange={(arrange) => onChange(arrangeList(draft, 'mistakes', arrange))}
           copy={copy}
           placeholder={copy.placeholders.item}
           addLabel={copy.addItem}
@@ -631,6 +669,7 @@ export function Editor({ draft, lang, onChange }: EditorProps) {
             label={copy.fields.easier}
             items={draft.easier}
             onChange={(items) => update({ easier: items })}
+            onArrange={(arrange) => onChange(arrangeList(draft, 'easier', arrange))}
             copy={copy}
             placeholder={copy.placeholders.item}
             addLabel={copy.addItem}
@@ -642,6 +681,7 @@ export function Editor({ draft, lang, onChange }: EditorProps) {
             label={copy.fields.harder}
             items={draft.harder}
             onChange={(items) => update({ harder: items })}
+            onArrange={(arrange) => onChange(arrangeList(draft, 'harder', arrange))}
             copy={copy}
             placeholder={copy.placeholders.item}
             addLabel={copy.addItem}
@@ -657,6 +697,7 @@ export function Editor({ draft, lang, onChange }: EditorProps) {
           label={copy.fields.variants}
           items={draft.variants}
           onChange={(items) => update({ variants: items })}
+          onArrange={(arrange) => onChange(arrangeList(draft, 'variants', arrange))}
           copy={copy}
           placeholder={copy.placeholders.item}
           addLabel={copy.addItem}
@@ -664,6 +705,11 @@ export function Editor({ draft, lang, onChange }: EditorProps) {
           invalid={isMissing('variants')}
         />
       )}
+
+      {(['en', 'es'] as const).map((language) => (
+        <Translation key={`${draft.id}-${language}`} draft={draft} language={language} copy={copy} lang={lang}
+          id={`${baseId}-${language}`} onChange={onChange} />
+      ))}
     </form>
   );
 }
