@@ -240,3 +240,19 @@ describe('turnShow', () => {
     expect(turnShow(show, 'landscape')).toBe(show);
   });
 });
+
+describe('own time of a step', () => {
+  const step = (moveSeconds?: number) => ({ elements: [], emphasized: false, moveSeconds });
+
+  it('lasts that long, and the other moves keep the common time', () => {
+    const common = buildTimeline([step(), step(), step()], 1);
+    const timed = buildTimeline([step(), step(3), step()], 1);
+    expect(timed.duration - common.duration).toBe(2000);
+    expect(timed.restAt(1) - common.restAt(1)).toBe(2000);
+  });
+
+  it('is set on the step the move leads into', () => {
+    // Nothing moves into the first step, so its value changes nothing.
+    expect(buildTimeline([step(3), step()], 1).duration).toBe(buildTimeline([step(), step()], 1).duration);
+  });
+});

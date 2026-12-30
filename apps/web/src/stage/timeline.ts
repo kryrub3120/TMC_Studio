@@ -1,6 +1,6 @@
 /** Timing of the show: how long each move takes and when phase titles appear. */
 
-import { hasPosition, isPlayerElement, turnLength, type BoardElement } from '@tmc/core';
+import { hasPosition, isPlayerElement, stepSeconds, turnLength, type BoardElement } from '@tmc/core';
 import { easeInOutCubic } from '../hooks/useAnimationPlayback';
 
 /** The camera tilts from the flat board during the first moments. */
@@ -19,6 +19,8 @@ export interface TimelineStep {
   emphasized: boolean;
   /** Letters in the bubbles of this step, which need time to be read. */
   letters?: number;
+  /** Own time (s) of the move into this step. */
+  moveSeconds?: number;
 }
 
 export interface Moment {
@@ -71,7 +73,7 @@ export function buildTimeline(steps: readonly TimelineStep[], stepDuration: numb
     const hold = i === last
       ? Math.max(FINAL_HOLD_MS, reading)
       : (i === 0 ? INTRO_MS : 0) + Math.max(step.emphasized ? TITLED_HOLD_MS : PLAIN_HOLD_MS, reading);
-    const move = i === last ? 0 : moveDuration(step.elements, steps[i + 1].elements, stepDuration);
+    const move = i === last ? 0 : moveDuration(step.elements, steps[i + 1].elements, stepSeconds(steps[i + 1], stepDuration));
     segments.push({ start: duration, hold, move });
     duration += hold + move;
   });

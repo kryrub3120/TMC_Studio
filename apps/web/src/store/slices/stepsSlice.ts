@@ -3,7 +3,7 @@
  */
 
 import type { StateCreator } from 'zustand';
-import { belongsToOneStep, generateId, isDefaultStepName } from '@tmc/core';
+import { belongsToOneStep, generateId, isDefaultStepName, MIN_MOVE_SECONDS, MAX_MOVE_SECONDS } from '@tmc/core';
 import type { BoardElement, PlayerElement, PlayerOutline, Step } from '@tmc/core';
 import type { AppState } from '../types';
 import { withCurrentStepElements } from './documentSlice';
@@ -27,6 +27,8 @@ export interface StepsSlice {
   /** Move the step at `from` to position `to`; the coach stays on the step they are editing. */
   moveStep: (from: number, to: number) => void;
   renameStep: (index: number, newName: string) => void;
+  /** Own time of the move into a step; undefined goes back to the common time. */
+  setStepMoveSeconds: (index: number, seconds: number | undefined) => void;
   /** Players joined by the team shape in the current step; empty = no shape. */
   setStepOutline: (ids: string[]) => void;
   /** Shapes between chosen players in the current step. */
@@ -199,6 +201,20 @@ export const createStepsSlice: StateCreator<
     get().markDirty();
   },
   
+  setStepMoveSeconds: (index, seconds) => {
+    const { document } = get();
+    // The first step is the set-up: nothing moves into it.
+    if (index <= 0 || index >= document.steps.length) return;
+    const steps = document.steps.map((step, i) => {
+      if (i !== index) return step;
+      const { moveSeconds: _old, ...rest } = step;
+      return seconds === undefined ? rest
+        : { ...rest, moveSeconds: Math.max(MIN_MOVE_SECONDS, Math.min(MAX_MOVE_SECONDS, seconds)) };
+    });
+    set({ document: { ...document, steps, updatedAt: new Date().toISOString() } });
+    get().markDirty();
+  },
+
   setStepOutline: (ids) => {
     keepForUndo();
     const { document, currentStepIndex } = get();

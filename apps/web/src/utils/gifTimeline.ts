@@ -24,7 +24,8 @@ function roundDelay(ms: number): number {
 
 export function buildGifTimeline(
   stepsCount: number,
-  stepDurationSec: number,
+  /** Seconds of every move, or of each one in turn. */
+  stepDurationSec: number | readonly number[],
   { fps = 12, holdMs = 600 }: BuildGifTimelineOptions = {}
 ): GifTimelineFrame[] {
   if (stepsCount <= 0) return [];
@@ -32,20 +33,21 @@ export function buildGifTimeline(
   const transitionCount = stepsCount - 1;
   const safeHoldMs = roundDelay(holdMs);
   const requestedFps = fps > 0 ? fps : 12;
-  const durationSec = Math.max(0, stepDurationSec);
+  const seconds = Array.from({ length: transitionCount }, (_, i) =>
+    Math.max(0, typeof stepDurationSec === 'number' ? stepDurationSec : stepDurationSec[i]));
+  const averageSec = seconds.reduce((sum, value) => sum + value, 0) / Math.max(1, transitionCount);
 
   // Frame budget: every step keeps its hold frame, the rest goes to transitions.
   let effectiveFps = requestedFps;
   if (transitionCount > 0) {
     const transitionBudget = MAX_GIF_FRAMES - stepsCount;
     const maxTransitionFrames = Math.max(1, Math.floor(transitionBudget / transitionCount));
-    effectiveFps = durationSec > 0
-      ? Math.min(requestedFps, maxTransitionFrames / durationSec)
+    effectiveFps = averageSec > 0
+      ? Math.min(requestedFps, maxTransitionFrames / averageSec)
       : requestedFps;
   }
 
   const frameIntervalMs = 1000 / effectiveFps;
-  const transitionFrames = Math.max(1, Math.round((durationSec * 1000) / frameIntervalMs));
   const transitionDelayMs = roundDelay(frameIntervalMs);
 
   const frames: GifTimelineFrame[] = [];
@@ -55,6 +57,7 @@ export function buildGifTimeline(
     frames.push({ stepIndex, progress: 0, delayMs: safeHoldMs });
 
     if (stepIndex < transitionCount) {
+      const transitionFrames = Math.max(1, Math.round((seconds[stepIndex] * 1000) / frameIntervalMs));
       for (let frame = 1; frame <= transitionFrames; frame++) {
         const rawProgress = frame / transitionFrames;
         frames.push({
