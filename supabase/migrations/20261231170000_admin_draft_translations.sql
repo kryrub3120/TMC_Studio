@@ -27,7 +27,7 @@ BEGIN
     FOR v_field, v_value IN SELECT * FROM jsonb_each(v_texts) LOOP
       IF v_field IN ('title', 'description', 'zone') THEN
         IF jsonb_typeof(v_value) <> 'string' OR char_length(v_value #>> '{}') >
-          CASE v_field WHEN 'title' THEN 500 WHEN 'zone' THEN 1000 ELSE 20000 END THEN
+          (CASE v_field WHEN 'title' THEN 500 WHEN 'zone' THEN 1000 ELSE 20000 END) THEN
           RAISE EXCEPTION 'invalid_draft_field' USING ERRCODE = '22023';
         END IF;
       ELSIF v_field IN ('steps', 'coaching', 'mistakes', 'easier', 'harder', 'variants') THEN
