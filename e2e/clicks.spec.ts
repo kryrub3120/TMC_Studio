@@ -51,6 +51,8 @@ test('two clicks on an arrow open its settings and keep it chosen', async ({ pag
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(boardViewport(page)).toHaveAttribute('data-selected-count', '0');
+  // The canvas answers clicks on the arrow only after it has painted it.
+  await nextFrame(page);
 
   const opener = page.getByRole('button', { name: 'Otwórz panel inspektora' });
   await page.mouse.click(440, 412);
