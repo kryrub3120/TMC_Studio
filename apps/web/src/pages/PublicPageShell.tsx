@@ -184,6 +184,7 @@ export function PublicFooter() {
           <p className="mt-2 max-w-xs text-base text-muted">{t('landing.footer.tagline')}</p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label={t('footer.label')}>
+          <Link to="/pricing" className="text-base text-muted hover:text-text">{t('landing.nav.pricing')}</Link>
           <Link to="/privacy" className="text-base text-muted hover:text-text">{t('footer.privacy')}</Link>
           <Link to="/terms" className="text-base text-muted hover:text-text">{t('footer.terms')}</Link>
           <Link to="/cookies" className="text-base text-muted hover:text-text">{t('footer.cookies')}</Link>
