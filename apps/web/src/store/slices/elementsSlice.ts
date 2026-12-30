@@ -3,6 +3,7 @@
  */
 
 import type { StateCreator } from 'zustand';
+import { translate } from '@tmc/ui';
 import type {
   BoardElement,
   BubbleKind,
@@ -457,7 +458,7 @@ export const createElementsSlice: StateCreator<
   addTextAtCursor: () => {
     const { cursorPosition, document, elements } = get();
     const position = cursorPosition ?? getBoardCenter(document);
-    const text = createText(snapToGrid(position, getGridSize()), 'Text', useUIStore.getState().textDefaults);
+    const text = createText(snapToGrid(position, getGridSize()), translate('effects.text'), useUIStore.getState().textDefaults);
     get().addElement({ ...text, position: freeTextPlace(text, elements, boardSize(document)) });
   },
   

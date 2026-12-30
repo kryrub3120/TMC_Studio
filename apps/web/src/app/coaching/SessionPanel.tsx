@@ -504,7 +504,7 @@ export function SessionPanel({ project, projects, update, rename, createPlan, sa
     return (
       <button type="button" data-testid="plan-item" data-minutes={item.durationMinutes} data-plan-entry aria-current={on}
         aria-label={`${index + 1}. ${item.name}, ${item.durationMinutes} min`}
-        onKeyDown={event => itemKey(event, index, items.length, actions, true)}
+        onKeyDown={event => itemKey(event, index, items.length, actions)}
         onClick={() => select(item)}
         className={`flex w-full items-center gap-3 rounded-2xl px-1.5 py-1 text-left ${phone && !lying ? 'min-h-[72px]' : 'min-h-[60px]'}`}>
         {number}{picture}
@@ -727,7 +727,7 @@ export function SessionPanel({ project, projects, update, rename, createPlan, sa
         {items.map((item, index) => (
           <button key={item.id} type="button" data-testid="plan-item" data-plan-entry data-minutes={item.durationMinutes} aria-current={selected?.id === item.id}
             aria-label={`${index + 1}. ${item.name}, ${item.durationMinutes} min`} title={item.name}
-            onKeyDown={event => itemKey(event, index, items.length, actions, true)} onClick={() => select(item)}
+            onKeyDown={event => itemKey(event, index, items.length, actions)} onClick={() => select(item)}
             className={`${soft} flex h-[60px] w-[60px] flex-col items-center justify-center border-2 ${selected?.id === item.id ? 'border-accent text-accent' : 'border-transparent'}`}>
             <b className="text-lg">{index + 1}</b><span className="text-[11px] font-medium text-muted">{item.durationMinutes} min</span>
           </button>

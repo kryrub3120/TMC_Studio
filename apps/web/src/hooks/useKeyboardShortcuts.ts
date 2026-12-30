@@ -1038,7 +1038,7 @@ export function useKeyboardShortcuts(params: UseKeyboardShortcutsParams): void {
         e.preventDefault();
         const team = e.shiftKey ? 'away' : 'home';
         applyFormation(formations[idx].id, team);
-        showTranslatedToast('formationApplied', { formation: formations[idx].shortName, team });
+        showTranslatedToast(team === 'home' ? 'formationHome' : 'formationAway', { formation: formations[idx].shortName });
       }
     }
   }, [

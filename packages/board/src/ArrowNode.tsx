@@ -36,6 +36,9 @@ const ARROW_COLORS = {
   dribble: '#1d4ed8', // Tactical blue
 };
 
+/** The longest pause between two clicks of a double click (as in Konva). */
+const DOUBLE_CLICK_MS = 400;
+
 /** Accent color for the bend handle */
 const BEND_ACCENT = '#2563eb';
 
@@ -323,6 +326,14 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
 }) => {
   const groupRef = useRef<Konva.Group>(null);
   const [multiDragActive, setMultiDragActive] = useState(false);
+  // The handles wait until a double click is over: its second click must land on
+  // the same line as the first, not on a handle that has just appeared under it.
+  const [justChosen, setJustChosen] = useState(false);
+  useEffect(() => {
+    if (!justChosen) return;
+    const timer = window.setTimeout(() => setJustChosen(false), DOUBLE_CLICK_MS);
+    return () => window.clearTimeout(timer);
+  }, [justChosen]);
 
   // Endpoint/control drag state
   const [draggingEndpoint, setDraggingEndpoint] = useState<DraggingEndpoint>(null);
@@ -441,9 +452,10 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
       e.cancelBubble = true;
       // A right click only opens the wheel; it must not narrow a chosen group to one.
       if (e.evt?.button === 2) return;
+      if (!isSelected && e.type === 'click') setJustChosen(true);
       onSelect(arrow.id, e.evt.shiftKey || e.evt.metaKey || e.evt.ctrlKey);
     },
-    [arrow.id, onSelect]
+    [arrow.id, isSelected, onSelect]
   );
 
   const handleMouseDown = useCallback(
@@ -540,9 +552,10 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
       }
     : undefined;
 
-  // Double-click the bend handle to straighten the arrow.
+  // Double-click the bend handle to straighten the arrow. A straight one opens its settings.
   const handleControlDblClick = useCallback(
     (e: Konva.KonvaEventObject<MouseEvent>) => {
+      if (!arrow.curveControl) return;
       e.cancelBubble = true;
       if (onEndpointDrag) {
         const cX = (arrow.startPoint.x + arrow.endPoint.x) / 2;
@@ -550,7 +563,7 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
         onEndpointDrag(arrow.id, 'control', { x: cX, y: cY });
       }
     },
-    [arrow.id, arrow.startPoint, arrow.endPoint, onEndpointDrag]
+    [arrow.id, arrow.startPoint, arrow.endPoint, arrow.curveControl, onEndpointDrag]
   );
 
   return (
@@ -647,6 +660,7 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
             fill="#fff"
             stroke={effectiveColor}
             strokeWidth={2}
+            listening={!justChosen}
             hitFunc={handleHit}
             onMouseDown={(e) => beginHandle('start', e)}
             onTouchStart={(e) => beginHandle('start', e)}
@@ -668,6 +682,7 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
             fill="#fff"
             stroke={effectiveColor}
             strokeWidth={2}
+            listening={!justChosen}
             hitFunc={handleHit}
             onMouseDown={(e) => beginHandle('end', e)}
             onTouchStart={(e) => beginHandle('end', e)}
@@ -692,6 +707,7 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
             shadowColor="#000000"
             shadowBlur={hasCurve ? 4 : 0}
             shadowOpacity={0.25}
+            listening={!justChosen}
             hitFunc={handleHit}
             onMouseDown={(e) => beginHandle('control', e)}
             onTouchStart={(e) => beginHandle('control', e)}

@@ -21,6 +21,12 @@ test('the whole plan edits exercises from the keyboard without touching the boar
   await expect(items.first()).toHaveAttribute('data-minutes', '20');
   await page.keyboard.press('Alt+ArrowDown');
   await expect(items.nth(1)).toHaveAttribute('data-minutes', '20');
+  await items.nth(1).focus();
+  await page.keyboard.press('Alt+ArrowLeft');
+  await expect(items.first()).toHaveAttribute('data-minutes', '20');
+  await items.first().focus();
+  await page.keyboard.press('Alt+ArrowRight');
+  await expect(items.nth(1)).toHaveAttribute('data-minutes', '20');
 
   await page.keyboard.press('Shift+F');
   const sheet = page.getByTestId('plan-sheet');
