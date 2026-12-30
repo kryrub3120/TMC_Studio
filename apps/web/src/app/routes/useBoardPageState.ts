@@ -389,8 +389,6 @@ export function useBoardPageState(props: BoardPageProps) {
 
   // Canvas events controller
   const canvasEventsController = useCanvasEventsController({
-    elements,
-    selectedIds,
     activeTool,
     isPlaying,
     isElementLocked,

@@ -422,6 +422,7 @@ export const TextNode = memo(TextNodeComponent, (prevProps, nextProps) => {
     prevProps.text.boxWidth === nextProps.text.boxWidth &&
     prevProps.isPrintMode === nextProps.isPrintMode && // Print mode affects rendering
     prevProps.isSelected === nextProps.isSelected &&
+    prevProps.isLocked === nextProps.isLocked &&
     prevProps.snapEnabled === nextProps.snapEnabled &&
     prevProps.text.bubble === nextProps.text.bubble &&
     prevProps.anchor?.x === nextProps.anchor?.x &&

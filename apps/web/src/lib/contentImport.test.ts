@@ -50,6 +50,8 @@ function rondo(overrides: Partial<DrillImportData> = {}): DrillImportData {
 
 function boardWithStepNames() {
   const board = createDocument('R-001');
+  // Two boards made a millisecond apart must still be equal.
+  board.createdAt = board.updatedAt = '2026-12-30T12:00:00.000Z';
   board.steps = [
     { id: 's1', name: 'Ustawienie', names: { en: 'Setup', es: 'Colocación' }, elements: [], duration: 1000 },
     { id: 's2', name: 'Odbiór', names: { en: 'Win the ball' }, elements: [], duration: 1000 },
