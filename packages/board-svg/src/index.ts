@@ -33,15 +33,29 @@ export interface BoardSvgOptions {
   title?: string;
 }
 
+const GRASS = '#2d8a3e';
+
+/** The surface colour of the board, as TMC Studio draws it. */
+export function pitchColor(board: Pick<BoardDocument, 'pitchSettings'>): string {
+  return paint(board.pitchSettings?.primaryColor, GRASS);
+}
+
 function pitch(board: BoardDocument, economy: boolean): string {
   const width = finite(board.pitchConfig.width, 1050);
   const height = finite(board.pitchConfig.height, 680);
   const padding = finite(board.pitchConfig.padding, 40);
   const settings = board.pitchSettings;
-  const markingColor = economy ? '#737373' : '#ffffff';
-  const stripes = economy ? '<rect width="100%" height="100%" fill="#ffffff"/>' : Array.from({ length: 5 }, (_, index) =>
-    `<rect x="0" y="${index * (height + 2 * padding) / 5}" width="100%" height="20%" fill="${index % 2 ? '#288334' : '#2d8a3e'}"/>`,
-  ).join('');
+  const surface = pitchColor(board);
+  const lineColor = paint(settings?.lineColor, '#ffffff');
+  // The preset white lines are see-through; `stroke-opacity` below already does that here.
+  const markingColor = economy ? '#737373' : /^rgba\(255,\s*255,\s*255,/.test(lineColor) ? '#ffffff' : lineColor;
+  // Published diagrams keep their slightly softer grass stripe.
+  const stripe = surface.toLowerCase() === GRASS ? '#288334' : paint(settings?.stripeColor, surface);
+  const stripes = economy || settings?.showStripes === false
+    ? `<rect width="100%" height="100%" fill="${economy ? '#ffffff' : surface}"/>`
+    : Array.from({ length: 5 }, (_, index) =>
+      `<rect x="0" y="${index * (height + 2 * padding) / 5}" width="100%" height="20%" fill="${index % 2 ? stripe : surface}"/>`,
+    ).join('');
   if (settings?.view === 'plain') return stripes;
 
   const lines = settings?.lines ?? DEFAULT_LINE_SETTINGS;
@@ -161,5 +175,5 @@ export function renderBoardSvg(board: BoardDocument, options: BoardSvgOptions = 
 /** The page diagram centered on a 1200×630 canvas for social previews. Also rasterized in TMC Admin. */
 export function boardOgSvg(board: BoardDocument, options?: BoardSvgOptions): string {
   const svg = renderBoardSvg(board, options).replace('<svg ', '<svg x="0" y="0" width="1200" height="630" ');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#2d8a3e"/>${svg}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="${options?.economy || options?.mono ? '#ffffff' : pitchColor(board)}"/>${svg}</svg>`;
 }
