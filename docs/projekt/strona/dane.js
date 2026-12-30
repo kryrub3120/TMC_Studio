@@ -2,9 +2,16 @@
 // stan: 'strona' = na tmcstudio.app, 'robota' = zaakceptowane, wdrażane albo czeka w kolejce, 'propozycja' = czeka na akceptację Krystiana.
 // dzis / cel: pliki z img/ bez .webp. Końcówka -pc, -ipad, -tel mówi, jakie to urządzenie. cel = makieta.
 window.PROJEKT = {
-  stanNa: '27 grudnia 2026, 23:55',
+  stanNa: '31 grudnia 2026, 00:45',
   repo: 'https://github.com/kryrub3120/TMC_Studio/pull/',
   grupy: [
+    { id: 'start', nazwa: 'Pierwsze wejście', opis: 'Nowy trener od razu widzi ruch na boisku i w kilkanaście sekund kończy pierwszą animację. Kto ma już projekty, tego nie ogląda.', ekrany: [
+      { id: 'start-animacja', nazwa: 'Animacja na start', stan: 'propozycja', pr: [], opis: 'Zamiast dwóch nieruchomych jedenastek jest akcja w trzech krokach, która raz odtwarza się sama i zatrzymuje przed strzałem. Trener dokańcza ją: dodaje ruch, przeciąga piłkę do bramki, odtwarza. Obrazy „Docelowo” się ruszają i pokazują całość.', brak: 'Nagrane na działającej aplikacji. Pasek z podpowiedzią i żółte wskazanie to makieta, nie ma ich jeszcze w kodzie.', dzis: ['start-pc', 'start-ipad', 'start-tel'], cel: ['c-start-pc', 'c-start-tel'] },
+      { id: 'start-ruch', nazwa: 'Wprowadzenie 1 z 3: dodaj ruch', stan: 'propozycja', pr: [], opis: 'Jedno zdanie na dolnym pasku, w miejscu efektów i narzędzi, a żółta obwódka pokazuje przycisk. Boisko zostaje całe i się nie przesuwa. X kończy wprowadzenie na zawsze.', cel: ['c-wprowadzenie-ruch-pc', 'c-wprowadzenie-ruch-tel'] },
+      { id: 'start-pilka', nazwa: 'Wprowadzenie 2 z 3: przeciągnij piłkę', stan: 'propozycja', pr: [], opis: 'Następne zdanie pojawia się samo, gdy trener doda ruch. Na boisku widać tylko, co złapać i dokąd przeciągnąć.', cel: ['c-wprowadzenie-pilka-pc', 'c-wprowadzenie-pilka-ipad', 'c-wprowadzenie-pilka-tel'] },
+      { id: 'start-odtworz', nazwa: 'Wprowadzenie 3 z 3: odtwórz', stan: 'propozycja', pr: [], opis: 'Trener odtwarza całą akcję razem ze swoim golem.', cel: ['c-wprowadzenie-odtworz-pc', 'c-wprowadzenie-odtworz-tel'] },
+      { id: 'start-koniec', nazwa: 'Po golu: 2,5D albo własna tablica', stan: 'propozycja', pr: [], opis: '„Zobacz w 2,5D” pokazuje jego animację tak, jak zobaczą ją zawodnicy. „Zacznij własną” otwiera zwykłą tablicę z dwiema jedenastkami, taką jak dziś.', cel: ['c-wprowadzenie-koniec-pc', 'c-wprowadzenie-koniec-tel'] }
+    ] },
     { id: 'tablica', nazwa: 'Tablica', opis: 'Boisko jest najważniejsze. Lewe menu, górny pasek i dół mają zawsze to samo miejsce.', ekrany: [
       { id: 'tablica-2d', nazwa: 'Tablica 2D', stan: 'robota', pr: [395], opis: 'Zostaje układ, zmienia się górny pasek. Na komputerze „Eksport” zastąpią dwa przyciski: „Obraz / PDF” i „Film”. Telefon dostaje jeden rząd z menu i boisko od krawędzi do krawędzi.', brak: 'Przyciski zapisu na komputerze nie mają jeszcze PR.', dzis: ['tablica-pc', 'tablica-ipad', 'tablica-tel'], cel: ['c-tablica-pc', 'c-tablica-tel'], makieta: 'NbJ3hGJRMwdhL2ZYR58okZ' },
       { id: 'telefon-menu', nazwa: 'Menu na telefonie', stan: 'robota', pr: [395], opis: 'Trzy kreski otwierają wszystko, co na komputerze jest z boku i u góry. „Wróć do Rondopedii” ma ikonę drzwi i widzi je tylko ten, kto stamtąd przyszedł.', brak: '„Dodaj do konspektu” dojdzie razem z konspektem na telefonie.', cel: ['c-menu-tel'], makieta: 'ML5En2qKtGupPeSBjkzoyi' },
