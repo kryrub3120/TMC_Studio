@@ -2,7 +2,17 @@
 
 > Plik robi `node docs/projekt/generuj.mjs` z `strona/dane.js`. Nie zmieniaj go ręcznie.
 
-Stan na 27 grudnia 2026, 23:55.
+Stan na 31 grudnia 2026, 00:45.
+
+## Pierwsze wejście
+
+| Ekran | Stan | PR | Ustalenie |
+| --- | --- | --- | --- |
+| Animacja na start | propozycja | – | Zamiast dwóch nieruchomych jedenastek jest akcja w trzech krokach, która raz odtwarza się sama i zatrzymuje przed strzałem. Trener dokańcza ją: dodaje ruch, przeciąga piłkę do bramki, odtwarza. Obrazy „Docelowo” się ruszają i pokazują całość. Nagrane na działającej aplikacji. Pasek z podpowiedzią i żółte wskazanie to makieta, nie ma ich jeszcze w kodzie. |
+| Wprowadzenie 1 z 3: dodaj ruch | propozycja | – | Jedno zdanie na dolnym pasku, w miejscu efektów i narzędzi, a żółta obwódka pokazuje przycisk. Boisko zostaje całe i się nie przesuwa. X kończy wprowadzenie na zawsze. |
+| Wprowadzenie 2 z 3: przeciągnij piłkę | propozycja | – | Następne zdanie pojawia się samo, gdy trener doda ruch. Na boisku widać tylko, co złapać i dokąd przeciągnąć. |
+| Wprowadzenie 3 z 3: odtwórz | propozycja | – | Trener odtwarza całą akcję razem ze swoim golem. |
+| Po golu: 2,5D albo własna tablica | propozycja | – | „Zobacz w 2,5D” pokazuje jego animację tak, jak zobaczą ją zawodnicy. „Zacznij własną” otwiera zwykłą tablicę z dwiema jedenastkami, taką jak dziś. |
 
 ## Tablica
 
