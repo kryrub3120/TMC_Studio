@@ -126,6 +126,7 @@ class FakeCloud {
       billing: async <T,>() => ({}) as T,
       offers: async <T,>() => ({}) as T,
       buffer: async <T,>() => ({}) as T,
+      translate: async () => [],
       kinds: this.kinds,
       list: this.list,
       save: this.save,

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { boardOgSvg } from "@tmc/board-svg";
+import { needsTranslation, translateMissing } from "./autoTranslate";
 import { isCloudError, type CloudSession, type Publication } from "./cloud";
 import { fieldLabel } from "./Editor";
 import { missingFields } from "./fields";
@@ -12,8 +13,8 @@ const POLL_LIMIT = 40;
 export const PUBLISH_COPY: Record<Lang, {
   chip: string; publish: string; publishChanges: string; publishAgain: string; takeDown: string; confirm: string;
   open: string; missing: string; notPublished: string; hidden: string; changed: string; live: string;
-  checking: string; publishing: string; takingDown: string; building: string; removing: string; slow: string; notBuilt: string;
-  failed: string; errors: Record<"conflict" | "title-taken" | "incomplete" | "no-access" | "session-expired" | "network", string>;
+  checking: string; translate: string; translating: string; translated: string; untranslated: string; publishing: string; takingDown: string; building: string; removing: string; slow: string; notBuilt: string;
+  failed: string; errors: Record<"conflict" | "title-taken" | "incomplete" | "no-access" | "session-expired" | "network" | "not-configured", string>;
 }> = {
   pl: {
     chip: "Na stronie", publish: "Opublikuj", publishChanges: "Opublikuj zmiany", publishAgain: "Opublikuj ponownie",
@@ -21,7 +22,9 @@ export const PUBLISH_COPY: Record<Lang, {
     open: "Zobacz na stronie", missing: "Do publikacji brakuje: ",
     notPublished: "Tego ćwiczenia nie ma jeszcze na stronie.", hidden: "Ćwiczenie jest zdjęte ze strony.",
     changed: "Na stronie jest wcześniejsza wersja.", live: "Ta wersja jest na stronie.",
-    checking: "Sprawdzam stronę…", publishing: "Publikuję…", takingDown: "Zdejmuję ze strony…",
+    checking: "Sprawdzam stronę…", translate: "Przetłumacz na EN i ES", translating: "Tłumaczę na angielski i hiszpański…",
+    translated: "Przetłumaczone. Teksty są na dole formularza.",
+    untranslated: "Tłumaczenie się nie udało. Opublikować tylko po polsku?", publishing: "Publikuję…", takingDown: "Zdejmuję ze strony…",
     building: "Opublikowane. Strona się odświeża, zwykle trwa to kilka minut.",
     removing: "Zdjęte. Strona się odświeża, zwykle trwa to kilka minut.",
     slow: "Strona odświeża się dłużej niż zwykle. Spróbuj ponownie za chwilę.",
@@ -34,6 +37,7 @@ export const PUBLISH_COPY: Record<Lang, {
       "no-access": "Publikować może tylko właściciel panelu.",
       "session-expired": "Sesja wygasła. Zaloguj się ponownie.",
       network: "Brak połączenia. Spróbuj ponownie.",
+      "not-configured": "Tłumacz nie jest jeszcze podłączony: brakuje klucza OpenRouter.",
     },
   },
   en: {
@@ -42,7 +46,9 @@ export const PUBLISH_COPY: Record<Lang, {
     open: "View on the site", missing: "Needed before publishing: ",
     notPublished: "This drill is not on the site yet.", hidden: "This drill has been taken down.",
     changed: "The site shows an earlier version.", live: "This version is on the site.",
-    checking: "Checking the site…", publishing: "Publishing…", takingDown: "Taking down…",
+    checking: "Checking the site…", translate: "Translate to EN and ES", translating: "Translating to English and Spanish…",
+    translated: "Translated. The texts are at the bottom of the form.",
+    untranslated: "The translation failed. Publish only in Polish?", publishing: "Publishing…", takingDown: "Taking down…",
     building: "Published. The site is refreshing, usually within a few minutes.",
     removing: "Taken down. The site is refreshing, usually within a few minutes.",
     slow: "The site is taking longer than usual to refresh. Try again in a moment.",
@@ -55,6 +61,7 @@ export const PUBLISH_COPY: Record<Lang, {
       "no-access": "Only the panel owner can publish.",
       "session-expired": "Your session has expired. Sign in again.",
       network: "No connection. Try again.",
+      "not-configured": "The translator is not connected yet: the OpenRouter key is missing.",
     },
   },
   es: {
@@ -63,7 +70,9 @@ export const PUBLISH_COPY: Record<Lang, {
     open: "Ver en la web", missing: "Falta para publicar: ",
     notPublished: "Este ejercicio aún no está en la web.", hidden: "El ejercicio está retirado de la web.",
     changed: "En la web hay una versión anterior.", live: "Esta versión está en la web.",
-    checking: "Comprobando la web…", publishing: "Publicando…", takingDown: "Retirando…",
+    checking: "Comprobando la web…", translate: "Traducir a EN y ES", translating: "Traduciendo al inglés y al español…",
+    translated: "Traducido. Los textos están al final del formulario.",
+    untranslated: "La traducción ha fallado. ¿Publicar solo en polaco?", publishing: "Publicando…", takingDown: "Retirando…",
     building: "Publicado. La web se está actualizando, suele tardar unos minutos.",
     removing: "Retirado. La web se está actualizando, suele tardar unos minutos.",
     slow: "La web tarda más de lo normal en actualizarse. Inténtalo de nuevo en un momento.",
@@ -76,6 +85,7 @@ export const PUBLISH_COPY: Record<Lang, {
       "no-access": "Solo el propietario del panel puede publicar.",
       "session-expired": "La sesión ha caducado. Inicia sesión de nuevo.",
       network: "Sin conexión. Inténtalo de nuevo.",
+      "not-configured": "El traductor aún no está conectado: falta la clave de OpenRouter.",
     },
   },
 };
@@ -116,16 +126,20 @@ export function usePublications(session: CloudSession) {
   return { items, error, publishedIds, reload };
 }
 
-export function PublishPanel({ draft, lang, session, saved, publications, save }: {
+export function PublishPanel({ draft, lang, session, saved, publications, save, onChange }: {
   draft: Draft;
   lang: Lang;
   session: CloudSession;
   saved: boolean;
   publications: ReturnType<typeof usePublications>;
   save: () => Promise<Draft | null>;
+  onChange: (next: Draft) => void;
 }) {
   const t = PUBLISH_COPY[lang];
-  const [busy, setBusy] = useState<"publish" | "unpublish" | null>(null);
+  const [busy, setBusy] = useState<"translate" | "publish" | "unpublish" | null>(null);
+  const [translated, setTranslated] = useState(false);
+  const latest = useRef(draft);
+  latest.current = draft;
   const [problem, setProblem] = useState<string | null>(null);
   const [site, setSite] = useState<"checking" | "waiting" | "current" | "slow">("checking");
   const [round, setRound] = useState(0);
@@ -165,13 +179,47 @@ export function PublishPanel({ draft, lang, session, saved, publications, save }
     };
   }, [status, round, draft.id, session]);
 
+  const explain = (error: unknown) => {
+    const code = isCloudError(error) ? error.code : null;
+    return code && code in t.errors ? t.errors[code as keyof typeof t.errors] : t.failed;
+  };
+
+  /** Fills in missing English and Spanish texts. The caller saves the draft. */
+  const translateDraft = async () => {
+    if (!needsTranslation(latest.current)) return;
+    setBusy("translate");
+    const apply = await translateMissing(latest.current, session.translate);
+    onChange(apply(latest.current));
+  };
+
+  const translateOnly = async () => {
+    if (busy) return;
+    setProblem(null);
+    setTranslated(false);
+    try {
+      await translateDraft();
+      setTranslated(true);
+    } catch (error) {
+      setProblem(explain(error));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const run = async (action: "publish" | "unpublish") => {
     if (busy || (action === "unpublish" && !window.confirm(t.confirm))) return;
     setBusy(action);
     setProblem(null);
+    setTranslated(false);
     try {
       let result;
       if (action === "publish") {
+        try {
+          await translateDraft();
+        } catch (error) {
+          if (!window.confirm(`${explain(error)}\n\n${t.untranslated}`)) return;
+        }
+        setBusy("publish");
         const current = await save();
         if (!current) return; // The save bar already explains why.
         const image = await previewImage(current);
@@ -181,8 +229,7 @@ export function PublishPanel({ draft, lang, session, saved, publications, save }
       }
       if (!result.building) setProblem(t.notBuilt);
     } catch (error) {
-      const code = isCloudError(error) ? error.code : null;
-      setProblem(code && code in t.errors ? t.errors[code as keyof typeof t.errors] : t.failed);
+      setProblem(explain(error));
     } finally {
       await publications.reload();
       setRound((value) => value + 1);
@@ -191,7 +238,8 @@ export function PublishPanel({ draft, lang, session, saved, publications, save }
   };
 
   let message = t.notPublished;
-  if (busy) message = busy === "publish" ? t.publishing : t.takingDown;
+  if (busy) message = { translate: t.translating, publish: t.publishing, unpublish: t.takingDown }[busy];
+  else if (translated) message = t.translated;
   else if (status !== "reserved" && site === "checking") message = t.checking;
   else if (status !== "reserved" && site === "waiting") message = status === "hidden" ? t.removing : t.building;
   else if (status !== "reserved" && site === "slow") message = t.slow;
@@ -221,6 +269,11 @@ export function PublishPanel({ draft, lang, session, saved, publications, save }
         {status === "published" && (
           <button type="button" className="adm-btn" disabled={busy !== null} onClick={() => void run("unpublish")}>
             {t.takeDown}
+          </button>
+        )}
+        {needsTranslation(draft) && (
+          <button type="button" className="adm-btn" disabled={busy !== null} onClick={() => void translateOnly()}>
+            {t.translate}
           </button>
         )}
         <button

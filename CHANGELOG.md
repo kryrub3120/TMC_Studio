@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- TMC Admin: ćwiczenie wpisane po polsku samo tłumaczy się na angielski i hiszpański przy publikacji; teksty można sprawdzić i poprawić w panelu.
 - Zmiana zrobiona po zamknięciu karty albo przerwaniu sieci w trakcie zapisu nie tworzy już kopii projektu „(z tego urządzenia)”.
 - Cennik jest też w stopce stron publicznych, więc na telefonie można do niego dojść z każdej z nich.
 - TMC Admin: całe ćwiczenie (tytuł, opis, kroki, wskazówki i nazwy kroków na rysunku) można wpisać też po angielsku i hiszpańsku. Gotowy język pojawia się na stronie po publikacji.

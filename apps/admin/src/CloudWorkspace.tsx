@@ -493,6 +493,7 @@ export function CloudWorkspace({
                   saved={cloud.status.state === "idle" || cloud.status.state === "saved"}
                   publications={publishing}
                   save={cloud.saveForPublish}
+                  onChange={cloud.updateDraft}
                 />
               )}
             </>
