@@ -2,7 +2,7 @@
 
 > Plik robi `node docs/projekt/generuj.mjs` z `strona/dane.js`. Nie zmieniaj go ręcznie.
 
-Stan na 27 grudnia 2026, 23:55.
+Stan na 31 grudnia 2026, 01:00.
 
 ## Tablica
 
@@ -60,6 +60,30 @@ Stan na 27 grudnia 2026, 23:55.
 | Cennik i limity | w robocie | #401 | Treść bez zmian. X przechodzi z karty w róg ekranu, jak wszędzie. |
 | Komunikaty | w robocie | #402 | Jeden mały komunikat na dole zamiast fajerwerków. Błąd zostaje, aż go zamkniesz. Wersja z przyciskiem, np. „Otwórz”, dojdzie z nowym oknem zapisu. |
 | Logowanie i rejestracja | w robocie | – | Jedno okno: Google na górze (jeden klik), pod nim mail i hasło. „Załóż konto” ma dwa pola. Po wysłaniu linku „Sprawdź skrzynkę”. Apple jest w kodzie, ale ukryte do stycznia. Czeka na scalenie i sprawdzenie na tmcstudio.app. |
+
+## Okna w jednym stylu
+
+| Ekran | Stan | PR | Ustalenie |
+| --- | --- | --- | --- |
+| Usuwanie i inne pytania | propozycja | – | Czerwony przycisk kasuje, obok zawsze „Anuluj”. Pytanie jest w tytule, więc nie trzeba czytać opisu. Dziś okno ma własny fioletowy kolor, inny niż reszta aplikacji. |
+| Pytanie bez kasowania | propozycja | – | Główny przycisk jest zielony jak wszędzie. Dziś tylko tutaj jest niebieski. |
+| To samo pytanie w jasnym motywie | propozycja | – | Okno jest jasne razem z aplikacją. Dziś zostaje ciemne. |
+| Wyłączenie linku | propozycja | – | To samo pytanie w panelu konta i w sesji. Dziś w sesji wygląda inaczej. |
+| Wyjście z TMC Studio | propozycja | – | Zmienia się tylko wygląd. „Zostań” dalej jest pierwsze i zielone, ale napis na nim jest czytelny. |
+| Dwóch trenerów zmieniło to samo pole | propozycja | – | „Zostaw obie” jest na górze, bo nic wtedy nie ginie. Na telefonie to okno chowa się dziś pod sesją i nie widać go wcale. To błąd, naprawi go wdrożenie. |
+| Gość: zastąpienie obecnej grafiki | propozycja | – | Dziś pyta o to szare okienko przeglądarki. Będzie takie samo pytanie jak wszędzie. Okienka przeglądarki nie da się pokazać na zrzucie. |
+| Nowy folder i opcje folderu | propozycja | – | X w rogu, duże pole i kolory jako kółka. Oba okna wyglądają tak samo. Na telefonie nie ma dziś przycisku nowego folderu, więc tam to okno się nie otwiera. |
+| Folder i tagi projektu | propozycja | – | Na telefonie okno stoi u góry, żeby klawiatura go nie zasłoniła. |
+| Nowa sesja: który dzień | propozycja | – | X przechodzi z okna w róg ekranu, a dni w kalendarzu się nie zmieniają. |
+| Szybki start ćwiczenia | propozycja | – | Zaokrąglone rogi i duży przycisk na całą szerokość. Zostaje jeden tytuł zamiast dwóch. |
+| Jak działa biblioteka | propozycja | – | Zamiast „Zamknij tutorial” jest X w rogu, jak wszędzie. |
+| Szukanie poleceń | propozycja | – | Lista bez zmian. Dochodzi X, bo dziś na iPadzie i telefonie nie widać, jak zamknąć to okno. Na telefonie znikają skróty klawiszy, bo nie ma tam klawiatury. |
+| PDF sesji | propozycja | – | Na komputerze X przechodzi z okna w róg ekranu. Na telefonie zmieniają się tylko przyciski. |
+| Limit konta | propozycja | – | Treść jest krótsza i wyrównana do lewej, jak w logowaniu. |
+| Po zakupie | propozycja | – | Ten sam układ co limit: tytuł, lista, jeden zielony przycisk. |
+| Cennik | propozycja | – | Na telefonie zajmuje cały ekran, więc X nie zasłania już tytułu. Ceny i plany bez zmian. |
+| Pass i Team razem | propozycja | – | Zmieniają się tylko rogi, tytuł i wysokość przycisków. |
+| Nowa wersja programu na komputer | propozycja | – | Zostaje w rogu ekranu, bo nie przerywa pracy. Dostaje polski i hiszpański, dziś jest tylko po angielsku. |
 
 ## Rondopedia i Throwinpedia
 

@@ -290,7 +290,10 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
   konta wyłączony do potwierdzenia z prawnikiem (`docs/projekt/opisy/social-media.md`).
 - Język interfejsu jest pamiętany w przeglądarce, nie na koncie.
 - Newsletter: wysyłka wyłączona (brak strumienia Broadcast w Postmarku).
-- Na później: gotowa animacja na start i krótkie wprowadzenie, jeden styl pozostałych okien, osobny czas każdego
+- **Okna w jednym stylu:** makieta gotowa (31.12, `docs/projekt/opisy/okna.md`), czeka na akceptację Krystiana. Następny
+  krok: kod według opisu, osobny wątek na Sonnecie. Nie ma jeszcze nic do testowania. Znaleziony błąd: na telefonie pytanie
+  o konflikt pola w sesji Klubu chowa się pod sesją (`ClashDialog`, `z-[100]`), poprawka jest w tym opisie.
+- Na później: gotowa animacja na start i krótkie wprowadzenie, osobny czas każdego
   kroku, numer i nazwisko na górze właściwości zawodnika.
 
 ## 8. Uwagi z testów
