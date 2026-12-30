@@ -1,13 +1,13 @@
 import React from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter, HashRouter } from "react-router-dom";
-import { LanguageProvider, type Language } from "@tmc/ui";
+import { LanguageProvider, openPage, type Language } from "@tmc/ui";
 import { WebApp } from "./app/WebApp";
 import { guardGhostTaps } from "./utils/ghostTap";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { UpdatePrompt } from "./components/UpdatePrompt";
 import { initializeMonitoring } from "./lib/monitoring";
-import { getPublicRoute, localizePublicPath } from "./seo/publicSeo";
+import { getPublicRoute, languageOfPath, localizePublicPath } from "./seo/publicSeo";
 import { dropBoardLanguageFromUrl, rememberLanguageFromUrl } from "./lib/languageFromUrl";
 import { rememberContentSiteReturn } from "./lib/contentSiteReturn";
 import { rememberSocialSource } from "./lib/socialSource";
@@ -20,6 +20,8 @@ const isTauri =
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const Router = isTauri ? HashRouter : BrowserRouter;
 const publicRoute = isTauri ? null : getPublicRoute(window.location.pathname);
+// A missing page under /pl/ or /es/ has no route, but its address still says the language.
+const pathLanguage = isTauri ? null : languageOfPath(window.location.pathname);
 // Links from the content sites carry ?lang=; a localized public path (/pl/...) still wins.
 const urlLanguage = isTauri ? null : rememberLanguageFromUrl(window.location.search);
 if (!isTauri) rememberContentSiteReturn(window.location.search, document.referrer, urlLanguage);
@@ -35,14 +37,14 @@ function handleLanguageChange(language: Language) {
   const currentPublicRoute = getPublicRoute(window.location.pathname);
   if (!currentPublicRoute) return;
   const nextPath = localizePublicPath(currentPublicRoute.basePath, language);
-  if (nextPath !== window.location.pathname) window.location.assign(nextPath);
+  if (nextPath !== window.location.pathname) openPage(nextPath);
 }
 
 const tree = (
   <React.StrictMode>
     <AppErrorBoundary>
       <LanguageProvider
-        initialLanguage={publicRoute?.language ?? urlLanguage ?? undefined}
+        initialLanguage={publicRoute?.language ?? urlLanguage ?? pathLanguage ?? undefined}
         onLanguageChange={isTauri ? undefined : handleLanguageChange}
       >
         <Router>

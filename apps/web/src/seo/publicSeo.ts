@@ -74,14 +74,19 @@ export function localizePublicPath(path: string, language: Language): string {
   return `${withTrailingSlash}${url.search}${url.hash}`;
 }
 
+/** The language an address asks for; none without a prefix. */
+export function languageOfPath(pathname: string): Language | null {
+  return (pathname.match(/^\/(pl|es)(?=\/|$)/)?.[1] as Language | undefined) ?? null;
+}
+
 export function getPublicRoute(
   pathname: string,
 ): { language: Language; basePath: PublicBasePath } | null {
   const normalized = normalizePath(pathname);
-  const match = normalized.match(/^\/(pl|es)(?=\/|$)/);
-  const language = (match?.[1] as Language | undefined) ?? "en";
-  const basePath = match
-    ? normalizePath(normalized.slice(match[0].length))
+  const prefix = languageOfPath(normalized);
+  const language = prefix ?? "en";
+  const basePath = prefix
+    ? normalizePath(normalized.slice(prefix.length + 1))
     : normalized;
 
   if (!PUBLIC_BASE_PATHS.includes(basePath as PublicBasePath)) return null;
