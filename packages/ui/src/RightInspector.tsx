@@ -331,6 +331,39 @@ const PropsTab: React.FC<{
       </div>
 
       <div className="px-4">
+        {/* Number and name come first: they are what a coach opens this panel for. */}
+        {el.type === 'player' && (
+          <Section title={t('inspector.identity')} collapsible={false}>
+            <div className="flex gap-2.5">
+              <Field label={t('inspector.number')} className="w-20">
+                <input
+                  type="number" min={1} max={99}
+                  value={el.number ?? ''}
+                  onChange={(e) => {
+                    const v = e.target.value.trim();
+                    if (v === '') { onUpdateElement?.({ number: undefined }); return; }
+                    const n = parseInt(v); if (!isNaN(n) && n >= 1 && n <= 99) onUpdateElement?.({ number: n });
+                  }}
+                  placeholder="—" className={inputClass}
+                />
+              </Field>
+              <Field label={t('inspector.label')} className="flex-1">
+                <input
+                  ref={labelInputRef} type="text"
+                  value={el.label ?? ''}
+                  onChange={(e) => onUpdateElement?.({ label: e.target.value })}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); (e.target as HTMLInputElement).blur(); } }}
+                  placeholder={t('inspector.playerLabelPlaceholder')} aria-label={t('inspector.playerLabelAria')} className={inputClass}
+                />
+              </Field>
+            </div>
+            <SettingRow
+              label={t('inspector.showLabelBelow')}
+              control={<Toggle checked={!!el.showLabel} onChange={() => onUpdateElement?.({ showLabel: !el.showLabel })} ariaLabel={t('inspector.showLabelBelowAria')} />}
+            />
+          </Section>
+        )}
+
         <Section title={t('inspector.locked')} collapsible={false}>
           <SettingRow
             label={t('inspector.lockToggle')}
@@ -342,36 +375,6 @@ const PropsTab: React.FC<{
         {/* ── Player ── */}
         {el.type === 'player' && (
           <>
-            <Section title={t('inspector.identity')} collapsible={false}>
-              <div className="flex gap-2.5">
-                <Field label={t('inspector.number')} className="w-20">
-                  <input
-                    type="number" min={1} max={99}
-                    value={el.number ?? ''}
-                    onChange={(e) => {
-                      const v = e.target.value.trim();
-                      if (v === '') { onUpdateElement?.({ number: undefined }); return; }
-                      const n = parseInt(v); if (!isNaN(n) && n >= 1 && n <= 99) onUpdateElement?.({ number: n });
-                    }}
-                    placeholder="—" className={inputClass}
-                  />
-                </Field>
-                <Field label={t('inspector.label')} className="flex-1">
-                  <input
-                    ref={labelInputRef} type="text"
-                    value={el.label ?? ''}
-                    onChange={(e) => onUpdateElement?.({ label: e.target.value })}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); (e.target as HTMLInputElement).blur(); } }}
-                    placeholder={t('inspector.playerLabelPlaceholder')} aria-label={t('inspector.playerLabelAria')} className={inputClass}
-                  />
-                </Field>
-              </div>
-              <SettingRow
-                label={t('inspector.showLabelBelow')}
-                control={<Toggle checked={!!el.showLabel} onChange={() => onUpdateElement?.({ showLabel: !el.showLabel })} ariaLabel={t('inspector.showLabelBelowAria')} />}
-              />
-            </Section>
-
             <Section title={t('inspector.appearance')} collapsible={false}>
               <Slider label={t('inspector.labelSize')} value={el.fontSize ?? 14} min={8} max={20} format={(v) => `${v}px`} onChange={(v) => onUpdateElement?.({ fontSize: v })} />
               <div className="mt-3">

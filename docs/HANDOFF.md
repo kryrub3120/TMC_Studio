@@ -291,7 +291,8 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 - Język interfejsu jest pamiętany w przeglądarce, nie na koncie.
 - Newsletter: wysyłka wyłączona (brak strumienia Broadcast w Postmarku).
 - Na później: gotowa animacja na start i krótkie wprowadzenie, jeden styl pozostałych okien, osobny czas każdego
-  kroku, numer i nazwisko na górze właściwości zawodnika.
+  kroku. Numer i nazwisko na górze właściwości zawodnika: w PR z gałęzi `claude/project-thread-dj6630`, czeka na
+  zrzuty przed/po i „scal” Krystiana (nie sprawdzone na prawdziwym iPadzie i telefonie).
 
 ## 8. Uwagi z testów
 
