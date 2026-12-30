@@ -16,7 +16,7 @@
  */
 
 import { useState, useCallback, useRef, useEffect } from 'react';
-import type { Position, BoardElement } from '@tmc/core';
+import type { Position } from '@tmc/core';
 import { isArrowElement, hasPosition, snapToGrid, DEFAULT_PITCH_CONFIG } from '@tmc/core';
 import type { ActiveTool } from '../store/useUIStore';
 import { useUIStore } from '../store/useUIStore';
@@ -28,8 +28,6 @@ const CLICK_SLACK = 4;
 
 interface UseCanvasEventsOptions {
   // Dependencies from stores
-  elements: BoardElement[];
-  selectedIds: string[];
   activeTool: ActiveTool;
   isPlaying: boolean;
   isElementLocked?: (id: string) => boolean;
@@ -79,8 +77,6 @@ interface CanvasEventsController {
  */
 export function useCanvasEventsController(options: UseCanvasEventsOptions): CanvasEventsController {
   const {
-    elements,
-    selectedIds,
     activeTool,
     isElementLocked = () => false,
     updateArrowEndpoint,
@@ -112,8 +108,10 @@ export function useCanvasEventsController(options: UseCanvasEventsOptions): Canv
    * Returns true if multi-drag started, false otherwise
    */
   const startMultiDrag = useCallback((draggedId: string, mouseX: number, mouseY: number): boolean => {
+    // Read now, not from the last render: a ball or a text is drawn again only when it
+    // changes itself, so it would still hold the choice from before Shift added the others.
+    const { selectedIds, elements, groups } = useBoardStore.getState();
     const selectedSet = new Set(selectedIds);
-    const groups = useBoardStore.getState().groups;
     const draggedGroups = groups.filter((group) => group.memberIds.includes(draggedId));
     const groupMemberIds = draggedGroups.flatMap((group) => group.memberIds);
     const shouldDragSelected = selectedSet.size > 1 && selectedSet.has(draggedId);
@@ -164,7 +162,7 @@ export function useCanvasEventsController(options: UseCanvasEventsOptions): Canv
     };
     setIsMultiDragging(true);
     return true;
-  }, [selectedIds, elements, isElementLocked]);
+  }, [isElementLocked]);
 
   /**
    * The group follows the mouse, a finger or a pencil; one undo step for the whole drag.

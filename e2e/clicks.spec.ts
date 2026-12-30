@@ -120,6 +120,63 @@ test('Shift and a click add to the chosen elements and take away', async ({ page
   await expect(board).toHaveAttribute('data-selected-count', '0');
 });
 
+test('elements added with Shift move together whichever is dragged, and a locked ball stays', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await useCloudUser(page, 'dev-e2e-click-group');
+  await openBoard(page);
+  await clearBoard(page);
+  const places = [['b', 500], ['k', 650], ['t', 800], ['p', 950]] as const;
+  for (const [key, x] of places) {
+    await page.mouse.move(x, 450);
+    await page.keyboard.press(key);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+  }
+  const board = boardViewport(page);
+  await expect(board).toHaveAttribute('data-element-count', '4');
+  await nextFrame(page);
+  const positions = () => page.evaluate(() => {
+    window.dispatchEvent(new Event('pagehide'));
+    const saved = JSON.parse(localStorage.getItem('tmc-studio-board')!) as { steps: { elements: { position: { x: number; y: number } }[] }[] };
+    return saved.steps[0].elements.map(({ position }) => position);
+  });
+  const drag = async (x: number, y: number, dy: number) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + dy, { steps: 8 });
+    await page.mouse.up();
+    await nextFrame(page);
+  };
+
+  await page.keyboard.down('Shift');
+  for (const [i, [, x]] of places.entries()) {
+    await page.mouse.click(x + (i === 2 ? 5 : 0), 450);
+    await expect(board).toHaveAttribute('data-selected-count', String(i + 1));
+  }
+  await page.keyboard.up('Shift');
+  const start = await positions();
+  await drag(500, 450, 100);
+  const down = await positions();
+  expect(down.map((at, i) => at.y - start[i].y).every((by) => by > 50)).toBe(true);
+  await expect(board).toHaveAttribute('data-selected-count', '4');
+  await drag(805, 550, -100);
+  const up = await positions();
+  expect(up.map((at, i) => down[i].y - at.y).every((by) => by > 50)).toBe(true);
+  await page.keyboard.press('Control+z');
+  expect(await positions()).toEqual(down);
+  await page.keyboard.press('Control+z');
+  expect(await positions()).toEqual(start);
+
+  await page.keyboard.press('Escape');
+  await nextFrame(page);
+  await page.mouse.click(500, 450);
+  await expect(board).toHaveAttribute('data-selected-count', '1');
+  await page.keyboard.press('Shift+L');
+  await nextFrame(page);
+  await drag(500, 450, 100);
+  expect(await positions()).toEqual(start);
+});
+
 test.describe('on a phone', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 750 } });
 

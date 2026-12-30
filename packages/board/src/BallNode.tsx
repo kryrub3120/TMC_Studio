@@ -231,6 +231,7 @@ export const BallNode = memo(BallNodeComponent, (prevProps, nextProps) => {
     prevProps.ball.radius === nextProps.ball.radius &&
     prevProps.ball.variant === nextProps.ball.variant &&
     prevProps.isSelected === nextProps.isSelected &&
+    prevProps.isLocked === nextProps.isLocked &&
     prevProps.snapEnabled === nextProps.snapEnabled
   );
 });
