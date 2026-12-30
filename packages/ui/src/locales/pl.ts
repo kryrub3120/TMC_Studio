@@ -1439,7 +1439,7 @@ export const pl: Dictionary = {
     speed: 'Tempo odtwarzania {{speed}}×',
     auto: 'Auto',
     autoHint: 'Biegi trwają tyle, ile potrzeba, by wyglądały naturalnie',
-    ownTime: 'Własny czas',
+    ownTime: 'Dokładnie',
     seconds: '{{value}} s',
     earlier: 'Wcześniejsze kroki',
     later: 'Dalsze kroki',

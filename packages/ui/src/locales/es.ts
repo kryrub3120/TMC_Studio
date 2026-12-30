@@ -1439,7 +1439,7 @@ export const es: Dictionary = {
     speed: 'Velocidad de reproducción {{speed}}×',
     auto: 'Auto',
     autoHint: 'Las carreras duran lo necesario para verse naturales',
-    ownTime: 'Tu propio tiempo',
+    ownTime: 'Exacto',
     seconds: '{{value}} s',
     earlier: 'Pasos anteriores',
     later: 'Pasos siguientes',

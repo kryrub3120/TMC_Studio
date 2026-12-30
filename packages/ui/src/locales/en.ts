@@ -1633,7 +1633,7 @@ export const en = {
     speed: 'Playback speed {{speed}}×',
     auto: 'Auto',
     autoHint: 'Runs last as long as they need to look natural',
-    ownTime: 'Your own time',
+    ownTime: 'Exact',
     seconds: '{{value}} s',
     earlier: 'Earlier steps',
     later: 'Later steps',
