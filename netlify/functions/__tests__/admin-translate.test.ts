@@ -7,6 +7,7 @@ vi.mock('../_adminAuth', () => ({
   },
 }));
 
+import { footballTerms } from '../_footballTerms';
 import { handler } from '../admin-translate';
 
 const call = async (body: object) => {
@@ -30,6 +31,17 @@ describe('translating a drill', () => {
     expect(await call({ language: 'en', items })).toEqual({ status: 200, body: { texts: ['Title', 'Pass'] } });
     expect(sent().provider.data_collection).toBe('deny');
     expect(sent().messages[0].content).toContain('Translate the "text"');
+  });
+
+  it('gives the model the football vocabulary of the one language', async () => {
+    await call({ language: 'es', items });
+    expect(sent().messages[0].content).toContain('chutar / tirar a portería');
+    expect(sent().messages[0].content).not.toContain('first-time shot');
+    for (const language of ['en', 'es'] as const) {
+      const terms = footballTerms(language).split('\n');
+      expect(terms.length).toBeGreaterThan(80);
+      expect(terms.filter((term) => !/^.+ = \S.*$/.test(term) || /undefined|\|/.test(term))).toEqual([]);
+    }
   });
 
   it('checks an existing translation', async () => {
