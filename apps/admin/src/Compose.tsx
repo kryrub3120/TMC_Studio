@@ -2,8 +2,8 @@
 import { useState } from "react";
 import type { CloudSession } from "./cloud";
 import { CHANNELS_COPY } from "./channelsCopy";
-import { caption, drillPage } from "./compose";
-import { accountName, fromLocalInput, maxLength, suggestCode, type SocialOverview } from "./social";
+import { caption, drillPage } from "./composeData";
+import { accountName, fromLocalInput, maxLength, suggestCode, type SocialOverview } from "./socialData";
 import { SOCIAL_COPY } from "./socialCopy";
 import type { Lang } from "./types";
 

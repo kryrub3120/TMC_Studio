@@ -10,7 +10,7 @@ import { OVERVIEW_COPY } from "./overviewCopy";
 import {
   CHANNELS, CHANNEL_NAMES, SITE, accountName, maxLength, fromLocalInput, isCode, isTarget, sameDay, statusOf, suggestCode, toLocalInput, weekOf,
   type Channel, type SocialOverview, type SocialPost,
-} from "./social";
+} from "./socialData";
 import { SOCIAL_COPY, type SocialCopy } from "./socialCopy";
 import type { Lang } from "./types";
 import "./social.css";

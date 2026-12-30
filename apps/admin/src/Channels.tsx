@@ -3,7 +3,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { BUFFER_COPY, bufferProblem } from "./bufferCopy";
 import type { CloudSession } from "./cloud";
 import { CHANNELS_COPY } from "./channelsCopy";
-import { BRANDS, CHANNEL_NAMES, NETWORKS, accountName, type Brand, type Network, type SocialAccount } from "./social";
+import { BRANDS, CHANNEL_NAMES, NETWORKS, accountName, type Brand, type Network, type SocialAccount } from "./socialData";
 import type { Lang } from "./types";
 
 export function Channels({ lang, session, accounts, owner, tabs, onSaved }: {

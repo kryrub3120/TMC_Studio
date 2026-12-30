@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- TMC Admin: przy ćwiczeniu z rysunkiem można wpisać nazwy kroków po angielsku i hiszpańsku. Publikacja zapisuje je razem z rysunkiem.
 - Kilka elementów zaznaczonych z Shiftem przesuwa się razem także wtedy, gdy chwycisz piłkę albo napis; zablokowana piłka i napis od razu przestają się przesuwać.
 - Zmiany zrobione bez internetu wysyłają się same po powrocie połączenia, także po odświeżeniu lub ponownym otwarciu strony; wcześniej czekały na następną zmianę, choć pasek mógł pokazywać „Zapisano”.
 - Ćwiczenie utworzone z grafiki albo z podłączoną grafiką zachowuje kolory, tło i rozmiar napisów z tej grafiki.

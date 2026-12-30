@@ -1,6 +1,6 @@
 /** Ready texts of a post made from a published drill. Templates only: nothing is translated by guessing. */
 import { CHOICES, choiceLabel } from "./fields";
-import type { Channel, SocialDrill } from "./social";
+import type { Channel, SocialDrill } from "./socialData";
 import { DRILL_URLS, type Draft, type Lang } from "./types";
 
 const WORDS: Record<Lang, { bio: string; tags: string; more: string; players: (n: string) => string }> = {

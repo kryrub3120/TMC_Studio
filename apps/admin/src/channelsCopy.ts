@@ -1,4 +1,4 @@
-import type { Brand } from "./social";
+import type { Brand } from "./socialData";
 import type { Lang } from "./types";
 
 export interface ChannelsCopy {
