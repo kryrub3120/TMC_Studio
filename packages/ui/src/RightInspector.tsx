@@ -453,7 +453,7 @@ const PropsTab: React.FC<{
               <Section title={t('inspector.sequence')} collapsible={false}>
                 {onToggleAutoNumbering !== undefined && (
                   <SettingRow
-                    label={t('inspector.autoNumber')}
+                    label={<>{t('inspector.autoNumber')} <kbd className="ml-1 whitespace-nowrap px-1.5 py-0.5 rounded bg-surface2 border border-border text-xs text-muted font-mono [@media(pointer:coarse)]:hidden">Shift+N</kbd></>}
                     control={<Toggle checked={!!isAutoNumbering} onChange={onToggleAutoNumbering} ariaLabel={t('inspector.autoNumberAria')} />}
                   />
                 )}
