@@ -8,6 +8,10 @@
     {
       "id": "D-910-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "h1",
@@ -110,6 +114,10 @@
     {
       "id": "D-910-step-2",
       "name": "Linia się cofa, bramkarz schodzi niżej",
+      "names": {
+        "en": "Line drops, keeper drops deeper",
+        "es": "La línea retrocede, el portero baja"
+      },
       "elements": [
         {
           "id": "h1",
@@ -317,6 +325,10 @@
     {
       "id": "D-910-step-3",
       "name": "Podanie za plecy: decyzja bramkarza",
+      "names": {
+        "en": "Ball in behind: keeper decides",
+        "es": "Pase a la espalda: decide el portero"
+      },
       "elements": [
         {
           "id": "h1",
@@ -479,6 +491,10 @@
     {
       "id": "D-910-step-4",
       "name": "Wznowienie do boku",
+      "names": {
+        "en": "Restart out wide",
+        "es": "Reanudación a banda"
+      },
       "elements": [
         {
           "id": "h1",

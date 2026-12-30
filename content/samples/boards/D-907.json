@@ -8,6 +8,10 @@
     {
       "id": "D-907-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "h1",
@@ -160,6 +164,10 @@
     {
       "id": "D-907-step-2",
       "name": "Skrzydłowy idzie do linii",
+      "names": {
+        "en": "Winger attacks the line",
+        "es": "El extremo ataca la línea"
+      },
       "elements": [
         {
           "id": "h1",
@@ -432,6 +440,10 @@
     {
       "id": "D-907-step-3",
       "name": "Wycofanie i blok strzału",
+      "names": {
+        "en": "Drop back and block the shot",
+        "es": "Repliegue y bloqueo del disparo"
+      },
       "elements": [
         {
           "id": "h1",
@@ -629,6 +641,10 @@
     {
       "id": "D-907-step-4",
       "name": "Wybicie i wyjście linii",
+      "names": {
+        "en": "Clearance and line pushes out",
+        "es": "Despeje y salida de la línea"
+      },
       "elements": [
         {
           "id": "h1",

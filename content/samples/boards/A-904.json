@@ -8,6 +8,10 @@
     {
       "id": "A-904-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "h2",
@@ -160,6 +164,10 @@
     {
       "id": "A-904-step-2",
       "name": "Długi wrzut, przedłużenie, strzał",
+      "names": {
+        "en": "Long throw, flick-on, shot",
+        "es": "Saque largo, prolongación, disparo"
+      },
       "elements": [
         {
           "id": "h2",

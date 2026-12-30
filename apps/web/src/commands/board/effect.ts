@@ -20,6 +20,7 @@ import {
 } from '@tmc/core';
 import type { BoardElement, EquipmentType, Position } from '@tmc/core';
 import type { CanvasCommands, SelectionCommands, HistoryCommands } from '../types';
+import { translate } from '@tmc/ui';
 import { useBoardStore } from '../../store';
 import { useUIStore } from '../../store/useUIStore';
 
@@ -113,7 +114,7 @@ export function createCanvasEffectCommands(): Pick<
 
       const text = createText(
         snapToGrid(position ?? getDefaultPosition(), getGridSize()),
-        content ?? 'Text'
+        content ?? translate('effects.text')
       );
       commitElement(text);
     },

@@ -10,6 +10,7 @@ export * from './board.js';
 
 // Step management
 export * from './step.js';
+export * from './stepNames.js';
 
 // Motion paths between steps
 export * from './motionPath.js';

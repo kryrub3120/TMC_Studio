@@ -8,6 +8,10 @@
     {
       "id": "D-908-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "h1",
@@ -172,6 +176,10 @@
     {
       "id": "D-908-step-2",
       "name": "Najbliższy opóźnia atak",
+      "names": {
+        "en": "Nearest player delays",
+        "es": "El más cercano retrasa"
+      },
       "elements": [
         {
           "id": "h1",
@@ -426,6 +434,10 @@
     {
       "id": "D-908-step-3",
       "name": "Powrót do środka",
+      "names": {
+        "en": "Recover to the middle",
+        "es": "Vuelta al centro"
+      },
       "elements": [
         {
           "id": "h1",
@@ -755,6 +767,10 @@
     {
       "id": "D-908-step-4",
       "name": "Zamknięty środek, gra do boku",
+      "names": {
+        "en": "Middle closed, play wide",
+        "es": "Centro cerrado, juego a banda"
+      },
       "elements": [
         {
           "id": "h1",

@@ -116,7 +116,7 @@ export interface BoardCanvasSectionProps {
   onStageClick: (e: Konva.KonvaEventObject<MouseEvent>) => void;
   onStageMouseDown: (e: any) => void;
   onStageMouseMove: (e: any) => void;
-  onStageMouseUp: () => void;
+  onStageMouseUp: (e: any) => void;
   onViewportPanStart?: () => void;
   onStageDblClick?: (e: any) => void;
   onStageDragStart?: CanvasAdapterProps['onStageDragStart'];

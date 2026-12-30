@@ -67,6 +67,11 @@ if (typeof window !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flushLocalSave();
   });
+  // What could not be sent without the network goes as soon as it is back.
+  window.addEventListener('online', () => {
+    const { isDirty, scheduleAutoSave } = useBoardStore.getState();
+    if (isDirty) scheduleAutoSave();
+  });
 }
 
 // Re-export for backward compatibility

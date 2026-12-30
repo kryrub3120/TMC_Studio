@@ -8,6 +8,10 @@
     {
       "id": "A-903-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "h2",
@@ -122,6 +126,10 @@
     {
       "id": "A-903-step-2",
       "name": "Do „6”, przez „4” na drugą stronę",
+      "names": {
+        "en": "To 6, via 4, switch sides",
+        "es": "Al 6, por el 4, cambio de lado"
+      },
       "elements": [
         {
           "id": "h2",

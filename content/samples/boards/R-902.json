@@ -8,6 +8,10 @@
     {
       "id": "R-902-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "z",
@@ -178,6 +182,10 @@
     {
       "id": "R-902-step-2",
       "name": "Podanie przez środek",
+      "names": {
+        "en": "Pass through the middle",
+        "es": "Pase por el centro"
+      },
       "elements": [
         {
           "id": "z",

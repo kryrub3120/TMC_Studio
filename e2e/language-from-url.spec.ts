@@ -24,3 +24,28 @@ test('the board opened with ?lang=pl is in Polish', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
   await expect(page.getByRole('button', { name: 'Zaloguj' }).first()).toBeVisible();
 });
+
+for (const [from, option, to, lang] of [
+  ['/', 'Polski', '/pl/', 'pl'],
+  ['/pl/pricing/', 'Español', '/es/pricing/', 'es'],
+  ['/es/', 'English', '/', 'en'],
+]) {
+  test(`choosing ${option} on ${from} opens ${to} and a reload keeps it`, async ({ page }) => {
+    await page.goto(from);
+    await page.locator('[aria-haspopup="listbox"]').first().click();
+    await page.getByRole('option', { name: option }).click();
+    await expect(page).toHaveURL(new RegExp(`:\\d+${to}$`));
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await page.reload();
+    await expect(page).toHaveURL(new RegExp(`:\\d+${to}$`));
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`:\\d+${from}$`));
+  });
+}
+
+test('a missing page speaks the language of its address', async ({ page }) => {
+  await page.goto('/es/no-such-page');
+  await expect(page.getByRole('heading', { name: 'Página no encontrada' })).toBeVisible();
+  await expect(page).toHaveTitle('Página no encontrada | TMC Studio');
+});

@@ -27,6 +27,8 @@ let armed = false;
 let pageBehind = false;
 /** True while our own history.go() is on its way. */
 let travelling: ReturnType<typeof setTimeout> | null = null;
+/** True once another page is on its way: a step in the history now would cancel it. */
+let leaving = false;
 /** Our entries that still exist in front of the current one. */
 let ahead = 0;
 let scheduled = false;
@@ -38,7 +40,7 @@ const wanted = () => layers.length + (armed ? 1 : 0);
 
 function sync() {
   scheduled = false;
-  if (travelling !== null) return;
+  if (travelling !== null || leaving) return;
   const current = level();
   seen = current;
   const target = wanted();
@@ -120,6 +122,8 @@ function start() {
   // A reload keeps the entry we were on: its extra entry is still there.
   armed = seen > 0;
   window.addEventListener('popstate', onPopState);
+  // The page came back from the browser's memory just as it was left.
+  window.addEventListener('pageshow', () => { leaving = false; });
   window.addEventListener('pointerup', onGesture, true);
   window.addEventListener('keydown', onGesture, true);
 }
@@ -190,6 +194,14 @@ export function hasPageBehind() {
   return pageBehind;
 }
 
+/** Opens another page from inside an open layer (a menu), whose own entry gives way to it. */
+export function openPage(href: string) {
+  start();
+  leaving = true;
+  if (level() > 0) window.location.replace(href);
+  else window.location.assign(href);
+}
+
 /** Tests only. */
 export function resetBackStack() {
   layers.length = 0;
@@ -200,6 +212,7 @@ export function resetBackStack() {
   ahead = 0;
   seen = 0;
   scheduled = false;
+  leaving = false;
   if (travelling !== null) clearTimeout(travelling);
   travelling = null;
 }

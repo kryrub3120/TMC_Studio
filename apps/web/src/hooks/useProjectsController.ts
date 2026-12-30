@@ -325,7 +325,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
           teamSettings: structuredClone(sourceBoard.teamSettings),
           pitchSettings: structuredClone(sourceBoard.pitchSettings),
           playerOrientationSettings: structuredClone(sourceBoard.playerOrientationSettings),
-          ...(seed?.type === 'graphic' ? { captionStyle: structuredClone(sourceBoard.captionStyle) } : {}),
+          ...(sourceGraphic || seed?.type === 'graphic' ? { captionStyle: structuredClone(sourceBoard.captionStyle) } : {}),
         } : {}),
         projectType: type,
         description: seed?.description ?? '',
@@ -465,6 +465,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
         teamSettings: structuredClone(source.document.teamSettings),
         pitchSettings: structuredClone(source.document.pitchSettings),
         playerOrientationSettings: structuredClone(source.document.playerOrientationSettings),
+        captionStyle: structuredClone(source.document.captionStyle),
         exerciseDetails: {
           ...(current.document.exerciseDetails ?? DEFAULT_EXERCISE_DETAILS),
           sourceGraphicProjectId: source.id,

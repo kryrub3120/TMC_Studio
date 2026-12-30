@@ -140,7 +140,7 @@ export const SHORTCUT_MAP: ShortcutEntry[] = [
   { id: 'plan-add', key: 'Shift+E', description: 'Add Exercise To Plan', category: 'view', context: 'plan' },
   { id: 'plan-more', key: 'Shift+I', description: 'More About The Training', category: 'view', context: 'plan' },
   { id: 'plan-full', key: 'Shift+F', description: 'Whole Plan', category: 'view', context: 'plan' },
-  { id: 'plan-order', key: '⌥←/→', description: 'Move Exercise In Plan', category: 'view', context: 'plan' },
+  { id: 'plan-order', key: '⌥↑/↓', description: 'Move Exercise In Plan', category: 'view', context: 'plan' },
   { id: 'plan-minutes', key: '−/+', description: 'Exercise Minutes In Plan', category: 'view', context: 'plan' },
   { id: 'plan-remove', key: 'Del', description: 'Remove Exercise From Plan', category: 'view', context: 'plan' },
 

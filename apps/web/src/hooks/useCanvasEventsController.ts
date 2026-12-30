@@ -23,6 +23,9 @@ import { useUIStore } from '../store/useUIStore';
 import { useBoardStore } from '../store';
 import { useCommandRegistry } from './useCommandRegistry';
 
+/** A press that moves less than this is a click, not a selection frame. */
+const CLICK_SLACK = 4;
+
 interface UseCanvasEventsOptions {
   // Dependencies from stores
   elements: BoardElement[];
@@ -59,7 +62,7 @@ interface CanvasEventsController {
   // Stage event handlers
   handleStageMouseDown: (pos: Position, clickedOnInteractive: boolean) => void;
   handleStageMouseMove: (pos: Position) => void;
-  handleStageMouseUp: () => void;
+  handleStageMouseUp: (adding?: boolean) => void;
   cancelMarquee: () => void;
 }
 
@@ -325,13 +328,16 @@ export function useCanvasEventsController(options: UseCanvasEventsOptions): Canv
    * Handle stage mouse up
    * Finishes marquee selection
    * ✅ Uses cmd.board.selection.selectInRect instead of store action
+   * @param adding Shift, ⌘ or Ctrl is held: a click without a frame keeps what is chosen,
+   *   so that the element under it can join.
    */
   const handleStageMouseUp = useCallback(
-    () => {
+    (adding = false) => {
       // Finish marquee selection
       const start = marqueeStartRef.current;
       const end = marqueeEndRef.current;
-      if (start && end) {
+      const framed = start && end && Math.hypot(end.x - start.x, end.y - start.y) > CLICK_SLACK;
+      if (start && end && (framed || !adding)) {
         cmdRegistry.board.selection.selectInRect(start, end);
       }
       cancelMarquee();

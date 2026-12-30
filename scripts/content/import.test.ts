@@ -118,6 +118,16 @@ describe('content import', () => {
     expect(storage).toHaveLength(2);
   });
 
+  it('gives every sample step an English and Spanish name', () => {
+    const boards = sampleBoards();
+    for (const [code, document] of Object.entries(boards)) {
+      for (const step of document.steps) {
+        expect(step.names?.en?.trim(), `${code}: ${step.name} EN`).toBeTruthy();
+        expect(step.names?.es?.trim(), `${code}: ${step.name} ES`).toBeTruthy();
+      }
+    }
+  });
+
   it('reads sample drill boards from the repository and keeps them in sync with the generator', async () => {
     const root = fileURLToPath(new URL('../../', import.meta.url));
     expect(boardFilePath('content/samples/boards/R-901.json', root)).toBe(join(root, 'content/samples/boards/R-901.json'));

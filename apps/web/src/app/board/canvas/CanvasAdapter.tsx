@@ -83,7 +83,7 @@ export interface CanvasAdapterProps {
   onStageClick: (e: Konva.KonvaEventObject<MouseEvent>) => void;
   onStageMouseDown: (e: any) => void;
   onStageMouseMove: (e: any) => void;
-  onStageMouseUp: () => void;
+  onStageMouseUp: (e: any) => void;
   onStageDblClick?: (e: any) => void;
   onContextMenu: (e: Konva.KonvaEventObject<PointerEvent>) => void;
   /** Element drags as they bubble to the stage (mouse, finger or pencil). */

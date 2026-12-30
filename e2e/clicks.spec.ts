@@ -65,6 +65,61 @@ test('two clicks on an arrow open its settings and keep it chosen', async ({ pag
   await expect(boardViewport(page)).toHaveAttribute('data-selected-count', '1');
 });
 
+test('two clicks in the middle or at the end of an arrow open its settings', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await useCloudUser(page, 'dev-e2e-click-arrow-middle');
+  await openBoard(page);
+  await clearBoard(page);
+  await page.keyboard.press('a');
+  await page.mouse.move(400, 400);
+  await page.mouse.down();
+  await page.mouse.move(600, 460, { steps: 6 });
+  await page.mouse.up();
+  const opener = page.getByRole('button', { name: 'Otwórz panel inspektora' });
+  for (const [x, y] of [[500, 430], [403, 401]]) {
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(boardViewport(page)).toHaveAttribute('data-selected-count', '0');
+    await nextFrame(page);
+    await page.mouse.dblclick(x, y);
+    await expect(opener).toHaveCount(0);
+    await expect(boardViewport(page)).toHaveAttribute('data-selected-count', '1');
+    await page.keyboard.press('i');
+    await expect(opener).toBeVisible();
+    await page.waitForTimeout(500);
+  }
+  // Already chosen, with the handles in view.
+  await page.mouse.dblclick(500, 430);
+  await expect(opener).toHaveCount(0);
+});
+
+test('Shift and a click add to the chosen elements and take away', async ({ page }) => {
+  await playerOnLaptop(page, 'dev-e2e-click-shift', false);
+  const board = boardViewport(page);
+  await page.mouse.move(600, 400);
+  await page.keyboard.press('p');
+  await page.mouse.move(800, 400);
+  await page.keyboard.press('k');
+  await page.keyboard.press('Escape');
+  await expect(board).toHaveAttribute('data-element-count', '3');
+  await nextFrame(page);
+
+  await page.mouse.click(400, 400);
+  await expect(board).toHaveAttribute('data-selected-count', '1');
+  await page.keyboard.down('Shift');
+  await page.mouse.click(600, 400);
+  await expect(board).toHaveAttribute('data-selected-count', '2');
+  await page.mouse.click(800, 400);
+  await expect(board).toHaveAttribute('data-selected-count', '3');
+  await page.mouse.click(600, 400);
+  await expect(board).toHaveAttribute('data-selected-count', '2');
+  await page.mouse.click(700, 600);
+  await expect(board).toHaveAttribute('data-selected-count', '2');
+  await page.keyboard.up('Shift');
+  await page.mouse.click(700, 600);
+  await expect(board).toHaveAttribute('data-selected-count', '0');
+});
+
 test.describe('on a phone', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 750 } });
 

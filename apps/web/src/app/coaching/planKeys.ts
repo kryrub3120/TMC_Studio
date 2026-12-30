@@ -11,11 +11,10 @@ export interface ItemActions {
  * Arrows walk between exercises, Alt+arrows move one, − and + change 5 minutes,
  * Delete removes. Handled keys stop here, or they would reach the board.
  */
-export function itemKey(event: KeyboardEvent<HTMLElement>, index: number, count: number, actions: ItemActions, vertical = false) {
+export function itemKey(event: KeyboardEvent<HTMLElement>, index: number, count: number, actions: ItemActions) {
   // A field inside the row keeps its own keys.
   if ((event.target as HTMLElement).closest('input, textarea, select')) return;
-  const [back, forward] = vertical ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
-  const by = event.key === back ? -1 : event.key === forward ? 1 : 0;
+  const by = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
   if (by) {
     const to = index + by;
     if (event.altKey) {

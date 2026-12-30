@@ -8,6 +8,10 @@
     {
       "id": "D-903-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "h1",
@@ -298,6 +302,10 @@
     {
       "id": "D-903-step-2",
       "name": "Podanie do tyłu: sygnał",
+      "names": {
+        "en": "Back pass: the trigger",
+        "es": "Pase atrás: la señal"
+      },
       "elements": [
         {
           "id": "h1",
@@ -633,6 +641,10 @@
     {
       "id": "D-903-step-3",
       "name": "Cała drużyna rusza wyżej",
+      "names": {
+        "en": "Whole team pushes up",
+        "es": "Todo el equipo sube"
+      },
       "elements": [
         {
           "id": "h1",
@@ -1073,6 +1085,10 @@
     {
       "id": "D-903-step-4",
       "name": "Odbiór przy linii",
+      "names": {
+        "en": "Win the ball by the touchline",
+        "es": "Recuperar en la banda"
+      },
       "elements": [
         {
           "id": "h1",

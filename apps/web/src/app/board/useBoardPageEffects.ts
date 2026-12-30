@@ -71,7 +71,7 @@ export interface StageEventHandlersInput {
   canvasEventsController: {
     handleStageMouseDown: (pos: Position, clickedOnInteractive: boolean) => void;
     handleStageMouseMove: (pos: Position) => void;
-    handleStageMouseUp: () => void;
+    handleStageMouseUp: (adding?: boolean) => void;
     cancelMarquee: () => void;
   };
   activeTool: string | null;
@@ -150,12 +150,13 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
   );
 
   const handleStageMouseUp = useCallback(
-    () => {
+    (e?: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
       if (navigating.current || useUIStore.getState().isPlaying) return;
       const handled = drawingController.handleDrawingMouseUp();
       if (handled) return;
       
-      canvasEventsController.handleStageMouseUp();
+      const keys = e?.evt;
+      canvasEventsController.handleStageMouseUp(!!(keys?.shiftKey || keys?.metaKey || keys?.ctrlKey));
     },
     [drawingController, canvasEventsController]
   );

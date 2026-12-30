@@ -8,6 +8,10 @@
     {
       "id": "D-902-step-1",
       "name": "Ustawienie",
+      "names": {
+        "en": "Setup",
+        "es": "Colocación"
+      },
       "elements": [
         {
           "id": "h9",
@@ -173,6 +177,10 @@
     {
       "id": "D-902-step-2",
       "name": "Podanie w poprzek to sygnał",
+      "names": {
+        "en": "Square pass is the trigger",
+        "es": "El pase horizontal es la señal"
+      },
       "elements": [
         {
           "id": "h9",
@@ -398,6 +406,10 @@
     {
       "id": "D-902-step-3",
       "name": "7 naciska na bocznego",
+      "names": {
+        "en": "7 presses the wide player",
+        "es": "El 7 presiona al lateral"
+      },
       "elements": [
         {
           "id": "h9",
@@ -638,6 +650,10 @@
     {
       "id": "D-902-step-4",
       "name": "Odbiór i podanie do 9",
+      "names": {
+        "en": "Win the ball and find 9",
+        "es": "Recuperar y pasar al 9"
+      },
       "elements": [
         {
           "id": "h9",

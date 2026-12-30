@@ -44,7 +44,7 @@ export function PlanSheet({ host, name, subtitle, plan, squad, presets, times, s
               {items.map((item, index) => (
                 <li key={item.id} data-testid="plan-row" data-plan-entry tabIndex={0}
                   aria-label={`${index + 1}. ${item.name}, ${item.durationMinutes} min`}
-                  onKeyDown={(event) => itemKey(event, index, items.length, actions, true)}
+                  onKeyDown={(event) => itemKey(event, index, items.length, actions)}
                   className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface p-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
                   <span className="w-11 shrink-0 text-sm font-bold text-accent">{times[index] || index + 1}</span>
                   <Thumb item={item} large />

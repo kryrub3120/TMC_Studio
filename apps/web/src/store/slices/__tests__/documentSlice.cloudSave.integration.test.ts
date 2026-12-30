@@ -327,6 +327,27 @@ describe('cloud save integrity', () => {
     expect([...cloud.rows.keys()]).toEqual(['project-1']);
   });
 
+  it('sends after a reload what the cloud has not taken, and only then', async () => {
+    const store = createTestStore();
+    store.getState().markDirty();
+    await runAutosave(store);
+    expect(createTestStore().getState().adoptLocalDocument()).toBe(false);
+
+    useUIStore.setState({ isOnline: false });
+    store.setState({ elements: [marker('offline')] });
+    store.getState().markDirty();
+    await runAutosave(store);
+    expect(store.getState().isDirty).toBe(true);
+
+    useUIStore.setState({ isOnline: true });
+    const reloaded = createTestStore();
+    expect(reloaded.getState().adoptLocalDocument()).toBe(true);
+    await runAutosave(reloaded);
+    expect(cloud.createProject).toHaveBeenCalledTimes(1);
+    expect(cloud.updateProject.mock.calls.at(-1)).toEqual(['project-1', expect.objectContaining({ document: expect.objectContaining({ steps: [expect.objectContaining({ elements: [marker('offline')] })] }) })]);
+    expect(createTestStore().getState().adoptLocalDocument()).toBe(false);
+  });
+
   it('reports "saved" after a successful autosave', async () => {
     const store = createTestStore();
     store.getState().markDirty();
