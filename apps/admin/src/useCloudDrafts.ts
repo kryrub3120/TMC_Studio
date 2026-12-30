@@ -17,6 +17,7 @@ import { isDraftKind, type Draft } from "./types";
 
 export const FORBIDDEN_ACTION_ERROR = "forbidden";
 export const CONFLICT_NOT_FOUND_ERROR = "conflict-not-found";
+export const DELETE_CONFLICT_ERROR = "delete-conflict";
 
 /** Keeps only known library kinds and removes duplicates. */
 export function normalizeKinds(kinds: readonly unknown[]): Draft["kind"][] {
@@ -158,6 +159,8 @@ export class CloudDraftController {
     string,
     Array<(outcome: CloudSaveOutcome) => void>
   >();
+  private deletingId: string | null = null;
+  private saving: Promise<void> = Promise.resolve();
   private generation = 0;
   private disposed = false;
   private snapshot: CloudDraftsSnapshot;
@@ -320,8 +323,45 @@ export class CloudDraftController {
     void this.pump();
   }
 
+  /** Deletes the selected draft on the server first, so a failure leaves it in the list. */
+  async deleteSelected(): Promise<boolean> {
+    const id = this.selectedId;
+    const record = id ? this.records.get(id) : undefined;
+    if (this.disposed || !id || !record || this.deletingId || this.resolvingId) return false;
+    this.deletingId = id;
+    this.actionError = null;
+    this.clearTimer(id);
+    this.emit();
+    try {
+      // Unsaved text goes with the draft. A save already on its way must finish, as it moves the revision.
+      await this.saving;
+      if (this.disposed) return false;
+      if (record.persisted) await this.session.remove(record.base);
+      if (this.disposed) return false;
+      const index = this.order.indexOf(id);
+      this.order = this.order.filter((item) => item !== id);
+      this.queue = this.queue.filter((item) => item !== id);
+      this.records.delete(id);
+      this.clearTimer(id);
+      // A failed save of this draft no longer holds back the others.
+      if (record.status === "error") this.paused = false;
+      this.settleWaiters(id, "error");
+      if (this.selectedId === id) this.selectedId = this.order[index] ?? this.order[index - 1] ?? null;
+      return true;
+    } catch (error) {
+      if (this.disposed) return false;
+      this.actionError = isConflictError(error) ? DELETE_CONFLICT_ERROR : describeError(error);
+      if (record.dirty && record.status !== "conflict") this.scheduleAutosave(id);
+      return false;
+    } finally {
+      this.deletingId = null;
+      this.emit();
+      void this.pump();
+    }
+  }
+
   updateDraft(next: Draft): void {
-    if (this.disposed) return;
+    if (this.disposed || next.id === this.deletingId) return;
     const record = this.records.get(next.id);
     if (!record) return;
     record.current = { ...next, revision: record.base.revision };
@@ -395,6 +435,8 @@ export class CloudDraftController {
       while (!this.disposed && !this.paused) {
         const id = this.queue.shift();
         if (id === undefined) break;
+        // An edit made during a save would otherwise be written again while the draft is being deleted.
+        if (id === this.deletingId) continue;
         const record = this.records.get(id);
         if (!record) {
           this.settleWaiters(id, "error");
@@ -419,7 +461,9 @@ export class CloudDraftController {
 
         let saved: Draft | undefined;
         try {
-          saved = await this.session.save(cloneDraft(payload));
+          const request = this.session.save(cloneDraft(payload));
+          this.saving = request.then(() => undefined, () => undefined);
+          saved = await request;
         } catch (error) {
           if (this.disposed) return;
           if (isConflictError(error)) {
@@ -687,6 +731,7 @@ export interface CloudDraftsHookResult extends CloudDraftsSnapshot {
   createDraft: (kind: Draft["kind"]) => void;
   duplicateSelected: (copySuffix: string, untitled: string) => void;
   updateDraft: (next: Draft) => void;
+  deleteSelected: () => Promise<boolean>;
   saveNow: () => void;
   saveSelected: () => Promise<CloudSaveOutcome>;
   /** Saves the selected draft and returns it as the server has it, or null when that failed. */
@@ -765,6 +810,7 @@ export function useCloudDrafts(
       duplicateSelected: (copySuffix: string, untitled: string) =>
         activeController?.duplicateSelected(copySuffix, untitled),
       updateDraft: (next: Draft) => activeController?.updateDraft(next),
+      deleteSelected: async () => (await activeController?.deleteSelected()) ?? false,
       saveNow: () => activeController?.saveNow(),
       saveSelected: () =>
         activeController

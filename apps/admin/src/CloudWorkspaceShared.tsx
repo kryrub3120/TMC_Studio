@@ -100,6 +100,9 @@ export interface WorkspaceLayoutProps {
   onSelect: (id: string) => void;
   onCreate: (kind: Draft["kind"]) => void;
   onDuplicate: () => void;
+  /** Only the cloud workspace deletes drafts. */
+  onDelete?: () => void;
+  deleteDisabled?: boolean;
   allowedKinds: readonly Draft["kind"][];
   onDraftChange: (next: Draft) => void;
   onManualSave: () => void;
@@ -139,6 +142,8 @@ export function WorkspaceLayout({
   onSelect,
   onCreate,
   onDuplicate,
+  onDelete,
+  deleteDisabled,
   allowedKinds,
   onDraftChange,
   onManualSave,
@@ -202,6 +207,17 @@ export function WorkspaceLayout({
             >
               {copy.list.duplicateButton}
             </button>
+            {onDelete && (
+              <button
+                type="button"
+                className="adm-btn"
+                onClick={onDelete}
+                disabled={!draft || deleteDisabled || publishedIds?.has(draft.id)}
+                title={draft && publishedIds?.has(draft.id) ? copy.list.deleteBlocked : undefined}
+              >
+                {copy.list.deleteButton}
+              </button>
+            )}
           </div>
         </div>
         <div className="adm-list">

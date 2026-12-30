@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- TMC Admin: przycisk „Usuń szkic” usuwa po potwierdzeniu szkic, którego nie ma na stronie. Ćwiczenie zapisane przez trenera zostaje.
 - TMC Admin ostrzega przed publikacją, gdy strzałka nie ma opisu kroku o swoim numerze albo liczba zawodników nie zgadza się z rysunkiem.
 - TMC Admin: tłumaczenie ćwiczeń korzysta ze słownika ponad 90 pojęć piłkarskich po angielsku i hiszpańsku.
 - TMC Admin: ćwiczenie wpisane po polsku samo tłumaczy się na angielski i hiszpański przy publikacji; teksty można sprawdzić i poprawić w panelu.

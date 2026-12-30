@@ -72,6 +72,7 @@ Właściciel klika „Opublikuj” pod paskiem zapisu. Szkic bez tego kliknięci
 2. „Opublikuj” zapisuje szkic i wysyła go do funkcji `netlify/functions/admin-publish.ts` na tmcstudio.app. Baza sprawdza właściciela i rewizję (`admin_begin_publish`) i nadaje stały kod od 501 (`R-501`, `A-501`, `D-501`). Niższe kody należą do arkuszy, a 9xx do przykładów.
 3. Funkcja zapisuje ćwiczenie tym samym kodem co importer (`scripts/content/database.ts`) i uruchamia przebudowę jednej strony. Panel sprawdza mapę strony i pokazuje link, gdy nowa wersja jest widoczna.
 4. „Opublikuj zmiany” podmienia wersję na stronie, adres zostaje ten sam. „Zdejmij ze strony” ukrywa ćwiczenie, a szkic i kod zostają.
+5. „Usuń szkic” (`admin_delete_draft`) usuwa szkic, którego nie ma na stronie, razem z ukrytym ćwiczeniem. Baza odmawia, gdy ćwiczenie jest na stronie, zapisał je trener albo jest w planie lub kolekcji.
 
 Funkcja wymaga w projekcie Netlify TMC Studio zmiennych `NETLIFY_BUILD_HOOK_RONDO`, `NETLIFY_BUILD_HOOK_AUTY` i `NETLIFY_BUILD_HOOK_DEFENSO`. Bez nich treść się zapisze, ale strona się nie odświeży i panel to pokaże.
 

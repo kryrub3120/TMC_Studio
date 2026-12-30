@@ -5,6 +5,7 @@ import type { BoardDocument } from "@tmc/core";
 import type { Draft } from "./types";
 import {
   CloudDraftController,
+  DELETE_CONFLICT_ERROR,
   normalizeKinds,
   type CloudDraftControllerOptions,
 } from "./useCloudDrafts";
@@ -85,6 +86,8 @@ class FakeCloud {
   signOutCalls = 0;
   listImpl: (() => Promise<Draft[]>) | null = null;
   saveImpl: ((draft: Draft) => Promise<Draft>) | null = null;
+  removeCalls: Draft[] = [];
+  removeError: Error | null = null;
 
   seed(draft: Draft): void {
     this.server.set(draft.id, clone(draft));
@@ -100,6 +103,13 @@ class FakeCloud {
     this.saveCalls.push(clone(draft));
     if (this.saveImpl) return this.saveImpl(draft);
     return this.defaultSave(draft);
+  };
+
+  remove = async (draft: Draft): Promise<void> => {
+    this.removeCalls.push(clone(draft));
+    if (this.removeError) throw this.removeError;
+    if (this.server.get(draft.id)?.revision !== draft.revision) throw new Error("conflict");
+    this.server.delete(draft.id);
   };
 
   defaultSave(draft: Draft): Draft {
@@ -130,6 +140,7 @@ class FakeCloud {
       kinds: this.kinds,
       list: this.list,
       save: this.save,
+      remove: this.remove,
       publications: async () => [],
       publish: async () => ({}),
       read: async () => ({}),
@@ -205,6 +216,82 @@ describe("CloudDraftController loading", () => {
     const snap = controller.getSnapshot();
     expect(snap.loadError).toBeNull();
     expect(snap.selectedId).toBe("a");
+    controller.dispose();
+  });
+});
+
+describe("CloudDraftController deletes drafts", () => {
+  const two = async () => {
+    const cloud = new FakeCloud();
+    cloud.seed(makeDraft({ id: "a", revision: 2 }));
+    cloud.seed(makeDraft({ id: "b", revision: 4 }));
+    const controller = makeController(cloud);
+    await controller.start();
+    return { cloud, controller };
+  };
+
+  it("removes the selected draft and opens the next one", async () => {
+    const { cloud, controller } = await two();
+    expect(await controller.deleteSelected()).toBe(true);
+    expect(cloud.removeCalls.map(({ id, revision }) => [id, revision])).toEqual([["a", 2]]);
+    expect(controller.getSnapshot().selectedId).toBe("b");
+    expect(await controller.deleteSelected()).toBe(true);
+    expect(controller.getSnapshot().selectedId).toBeNull();
+    expect(cloud.server.size).toBe(0);
+    controller.dispose();
+  });
+
+  it("keeps the draft and its unsaved text when the server refuses", async () => {
+    const { cloud, controller } = await two();
+    cloud.removeError = new Error("drill-in-use");
+    controller.updateDraft({ ...controller.getSnapshot().draft!, title: "Edited" });
+    expect(await controller.deleteSelected()).toBe(false);
+    expect(controller.getSnapshot().actionError).toBe("drill-in-use");
+    expect(controller.getSnapshot().draft?.title).toBe("Edited");
+    controller.saveNow();
+    await settle(() => cloud.server.get("a")?.title === "Edited");
+    controller.dispose();
+  });
+
+  it("does not delete a version changed elsewhere", async () => {
+    const { cloud, controller } = await two();
+    cloud.seed(makeDraft({ id: "a", revision: 3 }));
+    expect(await controller.deleteSelected()).toBe(false);
+    expect(controller.getSnapshot().actionError).toBe(DELETE_CONFLICT_ERROR);
+    expect(cloud.server.has("a")).toBe(true);
+    controller.dispose();
+  });
+
+  it("waits for a save in flight, then deletes the saved revision without saving again", async () => {
+    const { cloud, controller } = await two();
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    cloud.saveImpl = async (draft) => { await gate; return cloud.defaultSave(draft); };
+    controller.updateDraft({ ...controller.getSnapshot().draft!, title: "One" });
+    controller.saveNow();
+    controller.updateDraft({ ...controller.getSnapshot().draft!, title: "Two" });
+    const deleting = controller.deleteSelected();
+    await flush();
+    expect(cloud.removeCalls).toHaveLength(0);
+    release();
+    expect(await deleting).toBe(true);
+    expect(cloud.saveCalls).toHaveLength(1);
+    expect(cloud.removeCalls[0].revision).toBe(3);
+    expect(cloud.server.has("a")).toBe(false);
+    controller.dispose();
+  });
+
+  it("drops a draft that never reached the server and lets the others save", async () => {
+    const { cloud, controller } = await two();
+    cloud.saveImpl = async () => { throw new Error("offline"); };
+    controller.createDraft("rondo");
+    await settle(() => controller.getSnapshot().status.state === "error");
+    cloud.saveImpl = null;
+    expect(await controller.deleteSelected()).toBe(true);
+    expect(cloud.removeCalls).toHaveLength(0);
+    controller.updateDraft({ ...controller.getSnapshot().draft!, title: "Next" });
+    await controller.saveSelected();
+    expect(Array.from(cloud.server.values()).some((draft) => draft.title === "Next")).toBe(true);
     controller.dispose();
   });
 });

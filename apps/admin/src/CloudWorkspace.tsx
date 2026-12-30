@@ -10,6 +10,7 @@ import {
 } from "./CloudWorkspaceShared";
 import {
   CONFLICT_NOT_FOUND_ERROR,
+  DELETE_CONFLICT_ERROR,
   FORBIDDEN_ACTION_ERROR,
   useCloudDrafts,
   type CloudSaveState,
@@ -51,6 +52,9 @@ export interface CloudCopy {
   conflictUseServer: string;
   conflictNotFound: string;
   kindNotAllowed: string;
+  deleteConflict: string;
+  deletePublished: string;
+  deleteInUse: string;
   loadErrorPrefix: string;
   retryLoad: string;
   boardNote: string;
@@ -88,6 +92,9 @@ export const CLOUD_COPY: Record<Lang, CloudCopy> = {
     conflictUseServer: "Wczytaj wersję z chmury",
     conflictNotFound:
       "Nie znaleziono szkicu w chmurze. Odśwież listę i spróbuj ponownie.",
+    deleteConflict: "Szkic zmienił się w chmurze, więc nie został usunięty. Odśwież stronę i sprawdź go przed usunięciem.",
+    deletePublished: "To ćwiczenie jest na stronie. Najpierw zdejmij je ze strony.",
+    deleteInUse: "Nie można usunąć: trener zapisał to ćwiczenie albo jest ono w planie lub kolekcji. Zostaje ukryte.",
     kindNotAllowed: "To konto nie ma dostępu do tej biblioteki.",
     loadErrorPrefix: "Nie udało się wczytać szkiców z chmury: ",
     retryLoad: "Wczytaj ponownie",
@@ -124,6 +131,9 @@ export const CLOUD_COPY: Record<Lang, CloudCopy> = {
     conflictUseServer: "Load cloud version",
     conflictNotFound:
       "The draft was not found in the cloud. Refresh the list and try again.",
+    deleteConflict: "The draft changed in the cloud, so it was not deleted. Refresh the page and check it first.",
+    deletePublished: "This drill is on the site. Take it off the site first.",
+    deleteInUse: "Cannot delete: a coach saved this drill, or it is in a plan or collection. It stays hidden.",
     kindNotAllowed: "This account has no access to this library.",
     loadErrorPrefix: "Could not load drafts from the cloud: ",
     retryLoad: "Reload",
@@ -160,6 +170,9 @@ export const CLOUD_COPY: Record<Lang, CloudCopy> = {
     conflictUseServer: "Cargar versión de la nube",
     conflictNotFound:
       "No se encontró el borrador en la nube. Actualiza la lista e inténtalo de nuevo.",
+    deleteConflict: "El borrador cambió en la nube y no se eliminó. Actualiza la página y revísalo antes.",
+    deletePublished: "Este ejercicio está en el sitio. Retíralo primero.",
+    deleteInUse: "No se puede eliminar: un entrenador lo guardó o está en un plan o una colección. Sigue oculto.",
     kindNotAllowed: "Esta cuenta no tiene acceso a esta biblioteca.",
     loadErrorPrefix: "No se pudieron cargar los borradores de la nube: ",
     retryLoad: "Cargar de nuevo",
@@ -195,6 +208,9 @@ function translateActionError(
   if (!code) return null;
   if (code === FORBIDDEN_ACTION_ERROR) return copy.kindNotAllowed;
   if (code === CONFLICT_NOT_FOUND_ERROR) return copy.conflictNotFound;
+  if (code === DELETE_CONFLICT_ERROR) return copy.deleteConflict;
+  if (code === "still-published") return copy.deletePublished;
+  if (code === "drill-in-use") return copy.deleteInUse;
   return code;
 }
 
@@ -451,6 +467,12 @@ export function CloudWorkspace({
         onDuplicate={() =>
           cloud.duplicateSelected(copy.list.copySuffix, copy.list.untitled)
         }
+        onDelete={() => {
+          const title = cloud.draft?.title.trim() || copy.list.untitled;
+          if (!window.confirm(copy.list.deleteConfirm(title))) return;
+          void cloud.deleteSelected().then(() => publishing.reload());
+        }}
+        deleteDisabled={publishing.busyId !== null && publishing.busyId === cloud.selectedId}
         allowedKinds={
           cloud.loading || cloud.loadError ? [] : cloud.allowedKinds
         }
