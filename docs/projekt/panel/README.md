@@ -18,6 +18,8 @@ ustawiono `PANEL_VAULT=on` (tylko Production, więc podglądy PR nie mają klucz
 samej nazwie ma pierwszeństwo. Nowy klucz: dodać w Vault i odczytać `panelSecret(db, 'NAZWA')`,
 bez migracji. Wartości wpisuje właściciel, nigdy w repo ani w rozmowie.
 
+Tłumaczenie ćwiczeń (`admin-translate`) potrzebuje `panel_openrouter_api_key` (Vault): klucza z openrouter.ai z limitem wydatków.
+
 Nocna funkcja `stats-refresh` potrzebuje:
 
 | Nazwa | Co to |

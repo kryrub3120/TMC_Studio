@@ -4,6 +4,7 @@ import {
   type Session,
   type SupabaseClient,
 } from "@supabase/supabase-js";
+import type { Translate } from "./autoTranslate";
 import { isDraftKind, type Draft, type Lang } from "./types";
 import { draftValidationProblem } from "./storage";
 
@@ -81,6 +82,8 @@ export type CloudSession = {
   offers: <T>(payload: Record<string, unknown>) => Promise<T>;
   /** Publishing through Buffer. Main admin only. */
   buffer: <T>(payload: Record<string, unknown>) => Promise<T>;
+  /** English or Spanish texts for the Polish ones, in the same order. */
+  translate: Translate;
   invite: (email: string, roles: readonly TeamRole[], lang: string) => Promise<{ link: string; sent: boolean }>;
   /** Creates a club or invites a person to one; `link` is null when nothing had to be sent. */
   clubAction: (payload: Record<string, unknown>) => Promise<{ link: string | null; sent: boolean }>;
@@ -617,6 +620,14 @@ export async function createCloudSession(
   const offers = async <T,>(payload: Record<string, unknown>) => (await call("admin-offers", payload)) as unknown as T;
   const buffer = async <T,>(payload: Record<string, unknown>) => (await call("admin-buffer", payload)) as unknown as T;
 
+  const translate: Translate = async (language, items) => {
+    const { texts } = await call("admin-translate", { language, items });
+    if (!Array.isArray(texts) || texts.length !== items.length || texts.some((text) => typeof text !== "string")) {
+      throw new CloudError("unavailable");
+    }
+    return texts as string[];
+  };
+
   const signOut = async (): Promise<void> => {
     try {
       const { error } = await client.auth.signOut({ scope: "local" });
@@ -646,6 +657,7 @@ export async function createCloudSession(
     billing,
     offers,
     buffer,
+    translate,
     signOut,
   };
 }

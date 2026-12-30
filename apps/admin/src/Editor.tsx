@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { isDefaultStepName, setStepTranslation } from '@tmc/core';
 import type { Draft, Lang, TranslatedList, TranslationLang } from './types';
+import { clearOutdated } from './autoTranslate';
 import { arrangeList, missingTranslation, setListTranslation, setTranslation, translatable } from './translations';
 import { CHOICES, missingFields, type MissingKey } from './fields';
 import './editor.css';
@@ -86,7 +87,7 @@ const COPY: Record<Lang, Copy> = {
     stepNames: 'Nazwy kroków na rysunku',
     stepNamesHint: 'Puste pole zostawia polską nazwę.',
     languages: { en: 'Wersja angielska', es: 'Wersja hiszpańska' },
-    translationHint: 'Ta wersja pojawi się na stronie po publikacji, gdy nic już w niej nie brakuje.',
+    translationHint: 'Tłumaczy się sama przy publikacji. Możesz tu coś poprawić. Gdy zmienisz polski tekst, jego tłumaczenie powstanie od nowa.',
   },
   en: {
     ariaLabel: 'Exercise content editor',
@@ -134,7 +135,7 @@ const COPY: Record<Lang, Copy> = {
     stepNames: 'Step names on the drawing',
     stepNamesHint: 'An empty field keeps the Polish name.',
     languages: { en: 'English version', es: 'Spanish version' },
-    translationHint: 'This version appears on the site after publishing, once nothing is missing in it.',
+    translationHint: 'Translated automatically when you publish. You can correct it here. When a Polish text changes, its translation is made again.',
   },
   es: {
     ariaLabel: 'Editor de contenido del ejercicio',
@@ -182,7 +183,7 @@ const COPY: Record<Lang, Copy> = {
     stepNames: 'Nombres de los pasos del dibujo',
     stepNamesHint: 'Un campo vacío deja el nombre en polaco.',
     languages: { en: 'Versión en inglés', es: 'Versión en español' },
-    translationHint: 'Esta versión aparece en la web al publicar, cuando ya no le falta nada.',
+    translationHint: 'Se traduce sola al publicar. Aquí puedes corregirla. Si cambia un texto en polaco, su traducción se hace de nuevo.',
   },
 };
 
@@ -483,7 +484,7 @@ export function Editor({ draft, lang, onChange }: EditorProps) {
   const baseId = `adm-editor-${safeIdPart(draft.id)}`;
 
   const update = (changes: Partial<Draft>) => {
-    onChange({ ...draft, ...changes });
+    onChange(clearOutdated(draft, { ...draft, ...changes }));
   };
 
   return (
