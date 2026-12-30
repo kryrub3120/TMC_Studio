@@ -31,6 +31,13 @@ describe('sharedShow', () => {
     expect(JSON.stringify(sharedShow(show, true))).toContain('Kowalski');
   });
 
+  it('keeps the own time of a step, in the link and in the board made of it', () => {
+    const timed = { ...show, steps: [show.steps[0], { ...show.steps[0], moveSeconds: 3 }] } as Show;
+    const copy = sharedShow(timed, false);
+    expect(copy.steps.map((step) => step.moveSeconds)).toEqual([undefined, 3]);
+    expect(sharedBoard('Kopia', copy)?.steps[1].moveSeconds).toBe(3);
+  });
+
   it('turns a copy into a board, and refuses a broken one', () => {
     const copy = sharedShow(show, false);
     expect(sharedBoard('Kopia', copy)?.steps[0].elements).toHaveLength(1);

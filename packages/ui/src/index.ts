@@ -156,7 +156,7 @@ export { SHARED_COLORS, getColorsForMode, sanitizeColorForPrint, TEAM_KIT_PRESET
 export { createCheckoutUrl } from './checkout.js';
 export { parseSquadRoster } from './squadRoster.js';
 export { scrollHorizontalStrip } from './horizontalWheel.js';
-export { StepDuration } from './StepDuration.js';
+export { StepDuration, StepDurationFields } from './StepDuration.js';
 export { PhoneTopBar, type PhoneTopBarProps, type PhoneMenuItem } from './PhoneTopBar.js';
 export { readClubLogo } from './readClubLogo.js';
 export type { LogoProblem } from './readClubLogo.js';

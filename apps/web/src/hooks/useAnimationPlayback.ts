@@ -20,6 +20,8 @@ export interface UseAnimationPlaybackOptions {
   isPlaying: boolean;
   isLooping: boolean;
   stepDurationSec: number;
+  /** Own time of the move out of the current step; undefined keeps the common one. */
+  getStepDurationSec?: () => number | undefined;
   getCurrentStepIndex: () => number;
   getStepsCount: () => number;
   onSetProgress: (progress01: number) => void;
@@ -33,6 +35,7 @@ export function useAnimationPlayback(opts: UseAnimationPlaybackOptions): void {
     isPlaying,
     isLooping,
     stepDurationSec,
+    getStepDurationSec,
     getCurrentStepIndex,
     getStepsCount,
     onSetProgress,
@@ -81,7 +84,7 @@ export function useAnimationPlayback(opts: UseAnimationPlaybackOptions): void {
       if (!startTime) startTime = timestamp;
       
       const elapsed = timestamp - startTime;
-      const durationMs = stepDurationSec * 1000;
+      const durationMs = (getStepDurationSec?.() ?? stepDurationSec) * 1000;
       const progress = Math.min(elapsed / durationMs, 1);
       
       // Apply ease-in-out cubic easing
@@ -127,6 +130,7 @@ export function useAnimationPlayback(opts: UseAnimationPlaybackOptions): void {
     isPlaying,
     isLooping,
     stepDurationSec,
+    getStepDurationSec,
     getCurrentStepIndex,
     getStepsCount,
     onSetProgress,

@@ -19,6 +19,7 @@ import { openCaptionEditor } from './captionEditor';
 import { useEffectPanel } from './effectPanel';
 import { confirmRemoveMove } from './removeMove';
 import { confirmClearStep } from './clearStep';
+import { useStepTime } from './useStepTime';
 import './phoneBar.css';
 
 const ICONS = {
@@ -87,7 +88,7 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
   const canRedo = useBoardStore((s) => s.historyIndex < s.history.length - 1);
   const isPlaying = useUIStore((s) => s.isPlaying);
   const isLooping = useUIStore((s) => s.isLooping);
-  const duration = useUIStore((s) => s.stepDuration);
+  const stepTime = useStepTime();
   const speed = usePlaybackStore((s) => s.speed);
   const hidden = useUIStore((s) => Object.values(s.layerVisibility).includes(false));
   const effectsOpen = useEffectPanel((s) => s.isBarOpen);
@@ -220,7 +221,7 @@ export function PhoneBar({ onSelectBoard, onRotatePitch, onTogglePrint, isPrintM
           <Tool icon="caption" label={t('motionBar.caption')} data-testid="motion-caption" aria-pressed={caption !== ''}
             onClick={still(() => openCaptionEditor(() => setDraft(caption), captionInput))} />
           <div className="phone-tool phone-time">
-            <StepDuration value={duration} onChange={(seconds) => useUIStore.getState().setStepDuration(seconds)} />
+            <StepDuration {...stepTime} />
             <span>{t('phoneBar.time')}</span>
           </div>
           <Tool icon="speed" label={`${speed}×`} data-testid="playback-speed" aria-label={t('bottomSteps.speed', { speed })}

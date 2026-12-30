@@ -80,6 +80,8 @@ export interface ShowStep {
   outline?: readonly string[];
   outlines?: readonly PlayerOutline[];
   titleLook?: CaptionLookOverride;
+  /** Own time (s) of the move into this step. */
+  moveSeconds?: number;
 }
 
 export interface Show {

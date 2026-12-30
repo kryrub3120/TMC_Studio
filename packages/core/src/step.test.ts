@@ -125,6 +125,7 @@ describe('findStepIndexById', () => {
  */
 import { describe, it, expect } from 'vitest';
 import {
+  stepSeconds,
   createStep,
   updateStepElements,
   updateStepName,
@@ -312,5 +313,16 @@ describe('insertStepAt', () => {
     expect(result[2]).toBe(steps[1]);
     // Verify no mutation
     expect(steps).toHaveLength(2);
+  });
+});
+describe('stepSeconds', () => {
+  it('uses the own time of the step, else the common one', () => {
+    expect(stepSeconds({ moveSeconds: 2 }, 1)).toBe(2);
+    expect(stepSeconds({}, 1)).toBe(1);
+    expect(stepSeconds(undefined, 1)).toBe(1);
+  });
+
+  it('ignores a broken value from a copy', () => {
+    for (const moveSeconds of [0, -1, 100, NaN, '3' as unknown as number]) expect(stepSeconds({ moveSeconds }, 1)).toBe(1);
   });
 });

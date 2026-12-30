@@ -250,6 +250,47 @@ test.describe('Step operations', () => {
     await expect(page.getByTestId('step-duration')).toHaveText('1,2 s');
   });
 
+  test('one step can have a time of its own', async ({ page }) => {
+    await boardWithOnePlayer(page, 'dev-e2e-steps-own-time');
+    await page.keyboard.press('n');
+    await expectSteps(page, 2, 1);
+    const options = page.getByTestId('step-options');
+    const duration = page.getByTestId('step-duration');
+
+    await options.click();
+    await duration.click();
+    await page.getByTestId('step-duration-own').click();
+    await page.getByTestId('step-duration-panel').getByRole('button', { name: '3 s' }).click();
+    await expect(duration).toHaveText('3 s');
+    await page.keyboard.press('Escape');
+    await options.click();
+
+    // The first step is the set-up: only the common time there, and it did not change.
+    await page.keyboard.press('ArrowLeft');
+    await expectSteps(page, 2, 0);
+    await options.click();
+    await expect(duration).toHaveText('Auto');
+    await duration.click();
+    await expect(page.getByTestId('step-duration-own')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await options.click();
+
+    const viewport = boardViewport(page);
+    await page.locator('[data-tip="Odtwórz"]').click();
+    const start = Date.now();
+    await expect(viewport).toHaveAttribute('data-step-index', '1', { timeout: 8000 });
+    expect(Date.now() - start).toBeGreaterThan(2500);
+
+    await page.reload();
+    await expect(viewport).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await options.click();
+    await expect(duration).toHaveText('3 s');
+    await duration.click();
+    await page.getByTestId('step-duration-reset').click();
+    await expect(duration).toHaveText('Auto');
+  });
+
   test('every one of twelve steps can be reached with the mouse', async ({ page }) => {
     await boardWithOnePlayer(page, 'dev-e2e-steps-many');
     for (let i = 2; i <= 12; i += 1) {

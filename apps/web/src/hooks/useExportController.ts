@@ -13,7 +13,7 @@ import { trackExport } from '../lib/analytics';
 import type { PdfChoice } from '../stage/AnimationShow';
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import type Konva from 'konva';
-import { isDefaultStepName } from '@tmc/core';
+import { isDefaultStepName, stepSeconds } from '@tmc/core';
 import { useTranslation } from '@tmc/ui';
 import { useBoardStore } from '../store';
 import { useUIStore } from '../store/useUIStore';
@@ -170,7 +170,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
     }
 
     const originalStep = currentStepIndex;
-    const timeline = buildGifTimeline(boardDoc.steps.length, stepDuration);
+    const timeline = buildGifTimeline(boardDoc.steps.length, boardDoc.steps.slice(1).map((step) => stepSeconds(step, stepDuration)));
     showToast(t('exportToast.gifCreating'), undefined, 'info');
 
     // Dozens of frames: sharp enough for a phone, small enough to send.
@@ -211,7 +211,7 @@ export function useExportController(params: UseExportControllerParams): ExportCo
       usePlaybackStore.getState().setIsExporting(false);
       goToStep(originalStep);
     }
-  }, [can, onOpenAuthModal, stageRef, boardDoc.name, boardDoc.steps.length, currentStepIndex, goToStep, stepDuration, showToast, showError, board, pitchColor, t]);
+  }, [can, onOpenAuthModal, stageRef, boardDoc.name, boardDoc.steps, currentStepIndex, goToStep, stepDuration, showToast, showError, board, pitchColor, t]);
 
   /**
    * Export multi-page PDF (Pro feature)
