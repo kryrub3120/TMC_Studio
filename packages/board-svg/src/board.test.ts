@@ -4,9 +4,10 @@ import {
   DEFAULT_LINE_SETTINGS,
   DEFAULT_PITCH_SETTINGS,
   DEFAULT_TEAM_SETTINGS,
+  PITCH_THEMES,
   type BoardElement,
 } from '@tmc/core';
-import { renderBoardSvg } from './index.js';
+import { boardOgSvg, renderBoardSvg } from './index.js';
 import { renderBoardOgPng } from './node.js';
 
 const rondo: BoardElement[] = [
@@ -43,6 +44,26 @@ function diagram(view: 'plain' | 'half' | 'penalty-area', elements: BoardElement
 }
 
 describe('DOM-free board rendering', () => {
+  it.each(['indoor', 'chalk', 'futsal'] as const)('draws the %s surface of the board, not grass', (theme) => {
+    const board = diagram('half', rondo);
+    board.pitchSettings = { ...board.pitchSettings!, ...PITCH_THEMES[theme], theme, view: 'half', orientation: 'portrait' };
+    for (const svg of [renderBoardSvg(board), boardOgSvg(board)]) {
+      expect(svg).toContain(`fill="${PITCH_THEMES[theme].primaryColor}"`);
+      expect(svg).not.toMatch(/#2d8a3e|#288334/);
+      expect(svg.includes(PITCH_THEMES[theme].stripeColor)).toBe(PITCH_THEMES[theme].showStripes);
+    }
+    expect(renderBoardSvg(board, { mono: true })).not.toContain(PITCH_THEMES[theme].primaryColor);
+  });
+
+  it('follows the stripes switch and own line colour', () => {
+    const board = diagram('plain', rondo);
+    expect(renderBoardSvg(board)).toContain('#288334');
+    board.pitchSettings!.showStripes = false;
+    expect(renderBoardSvg(board)).not.toContain('#288334');
+    board.pitchSettings = { ...board.pitchSettings!, view: 'full', primaryColor: '#ffffff', lineColor: '#000000' };
+    expect(renderBoardSvg(board)).toContain('stroke="#000000" stroke-opacity');
+  });
+
   it('uses document team colors on request and keeps brand colors by default', () => {
     const board = diagram('plain', rondo);
     board.teamSettings = {
