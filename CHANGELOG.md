@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- TMC Admin: tłumaczenie ćwiczeń korzysta ze słownika ponad 90 pojęć piłkarskich po angielsku i hiszpańsku.
 - TMC Admin: ćwiczenie wpisane po polsku samo tłumaczy się na angielski i hiszpański przy publikacji; teksty można sprawdzić i poprawić w panelu.
 - Panel strzałki pokazuje skrót `Shift+N` przy numerowaniu kolejnych strzałek.
 - Zmiana zrobiona po zamknięciu karty albo przerwaniu sieci w trakcie zapisu nie tworzy już kopii projektu „(z tego urządzenia)”.
