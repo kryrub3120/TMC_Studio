@@ -11,7 +11,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { DRILL_URLS, type Draft } from '../../apps/admin/src/types';
 import { BUILD_HOOKS, triggerBuild } from '../../scripts/content/builds';
 import { applyRow, planRow, SlugConflictError, verifySlugs } from '../../scripts/content/database';
-import { draftToRow } from '../../scripts/content/draft';
+import { draftToRow, draftTranslations } from '../../scripts/content/draft';
 import { getCorsHeaders, handlePreflight } from './_cors';
 import { checkRateLimit } from './_rateLimit';
 
@@ -106,7 +106,7 @@ export const handler: Handler = async (event: HandlerEvent) => {
       if (!row) throw new PublishError('incomplete', 422, missing);
 
       const db = service as unknown as Parameters<typeof planRow>[0];
-      const plan = await planRow(db, row, {}, null, new Map(), false, board);
+      const plan = await planRow(db, row, {}, null, draftTranslations(draft, code), false, board);
       await verifySlugs(db, [plan]);
       await applyRow(db, plan, () => image);
       const slug = plan.localized.find((item) => item.publicText.locale === 'pl')?.publicText.slug;

@@ -6,6 +6,14 @@ export function isDraftKind(value: unknown): value is Draft['kind'] {
   return KINDS.some(kind => kind === value);
 }
 
+/** Lists follow the order of the Polish ones; a missing text is an empty string. */
+export const TRANSLATED_TEXTS = ['title', 'description', 'zone'] as const;
+export const TRANSLATED_LISTS = ['steps', 'coaching', 'mistakes', 'easier', 'harder', 'variants'] as const;
+export type TranslatedText = typeof TRANSLATED_TEXTS[number];
+export type TranslatedList = typeof TRANSLATED_LISTS[number];
+export type TranslationLang = Exclude<Lang, 'pl'>;
+export type DraftTranslation = Partial<Record<TranslatedText, string> & Record<TranslatedList, string[]>>;
+
 export type Draft = {
   id: string;
   kind: typeof KINDS[number];
@@ -35,9 +43,10 @@ export type Draft = {
   access: 'free' | 'premium';
   projectId: string | null;
   board: import('@tmc/core').BoardDocument | null;
+  translations?: Partial<Record<TranslationLang, DraftTranslation>>;
 };
 
-/** Where a published drill lives. The panel publishes the Polish version. */
+/** Where the Polish version of a published drill lives. */
 export const DRILL_URLS: Record<Draft['kind'], string> = {
   rondo: 'https://rondopedia.com/pl/ronda/',
   throwin: 'https://throwinpedia.com/pl/auty/',

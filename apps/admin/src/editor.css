@@ -388,13 +388,43 @@
   }
 }
 
-.adm-editor__names {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 6px;
+.adm-editor__translation {
+  min-width: 0;
+  border: 1px solid var(--color-border, #d7dfea);
+  border-radius: 8px;
+  padding: 0 12px;
 }
 
-.adm-editor__names strong {
-  grid-column: 1 / -1;
+.adm-editor__translation[open] {
+  padding-bottom: 12px;
+}
+
+.adm-editor__translation summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.adm-editor__pairs {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.adm-editor__pair {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.adm-editor__pair label {
+  color: var(--color-muted, #516079);
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }

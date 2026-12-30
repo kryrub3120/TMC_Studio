@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(118);
+select plan(124);
 select set_config('admin_test.drills_before', (select count(*)::text from public.drills), true);
 
 -- ---------------------------------------------------------------------------
@@ -71,6 +71,8 @@ select ok(has_function_privilege('authenticated', 'public.admin_save_draft(jsonb
   'authenticated can execute admin_save_draft');
 select ok(not has_function_privilege('authenticated', 'public.admin_validate_draft(jsonb)', 'execute'),
   'clients cannot execute admin_validate_draft');
+select ok(not has_function_privilege('authenticated', 'public.admin_validate_translations(jsonb)', 'execute'),
+  'clients cannot execute admin_validate_translations');
 select ok(not has_function_privilege('authenticated', 'public.admin_validate_board(jsonb)', 'execute'),
   'clients cannot execute admin_validate_board');
 select ok(not has_function_privilege('authenticated', 'public.admin_is_owner()', 'execute'),
@@ -561,6 +563,17 @@ select throws_ok($$ select public.admin_save_draft(current_setting('admin_test.f
 select is(public.admin_save_draft(current_setting('admin_test.draft')::jsonb ||
   '{"id":"publish-throwin","kind":"throwin","zone":"high","side":"left","solutionType":"overload","throwDirection":"forward","goal":"territory"}')->>'solutionType',
   'overload', 'throw-in fields are saved');
+select is(public.admin_save_draft(current_setting('admin_test.draft')::jsonb ||
+  '{"id":"translated","translations":{"en":{"title":"Square","steps":["Pass"]},"es":{"title":"Cuadrado"}}}')->'translations',
+  '{"en":{"title":"Square","steps":["Pass"]},"es":{"title":"Cuadrado"}}'::jsonb, 'translations are saved and returned');
+select ok(not (public.admin_save_draft(current_setting('admin_test.draft')::jsonb ||
+  '{"id":"translated","revision":1,"translations":{}}') ? 'translations'), 'empty translations are left out');
+select throws_ok($$ select public.admin_save_draft(current_setting('admin_test.draft')::jsonb || '{"id":"bad","translations":{"de":{}}}') $$,
+  '22023', null, 'an unknown language is rejected');
+select throws_ok($$ select public.admin_save_draft(current_setting('admin_test.draft')::jsonb || '{"id":"bad","translations":{"en":{"slug":"x"}}}') $$,
+  '22023', null, 'an unknown field is rejected');
+select throws_ok($$ select public.admin_save_draft(current_setting('admin_test.draft')::jsonb || '{"id":"bad","translations":{"en":{"steps":[1]}}}') $$,
+  '22023', null, 'a list holds only texts');
 select throws_ok($$ select public.admin_begin_publish('publish-rondo', 0) $$, '40001', 'conflict', 'a stale revision is not published');
 select throws_ok($$ select public.admin_begin_publish('missing', 1) $$, 'P0002', null, 'a missing draft is not published');
 select is(public.admin_list_publications(), '[]'::jsonb, 'failed attempts reserve no code');

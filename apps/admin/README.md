@@ -75,4 +75,4 @@ Właściciel klika „Opublikuj” pod paskiem zapisu. Szkic bez tego kliknięci
 
 Funkcja wymaga w projekcie Netlify TMC Studio zmiennych `NETLIFY_BUILD_HOOK_RONDO`, `NETLIFY_BUILD_HOOK_AUTY` i `NETLIFY_BUILD_HOOK_DEFENSO`. Bez nich treść się zapisze, ale strona się nie odświeży i panel to pokaże.
 
-Panel publikuje wersję polską. Wersje EN i ES powstają po dodaniu tłumaczeń przez [importer](../../scripts/content/README.md).
+Wersję angielską i hiszpańską wpisujesz na dole formularza. Są nieobowiązkowe. Język pojawia się na stronie, gdy ma wszystko, co jest po polsku; dopóki czegoś brakuje, strony w tym języku nie ma. Wyczyszczenie tytułu w opublikowanym języku nie usuwa go ze strony. Tłumaczenia można też dodać przez [importer](../../scripts/content/README.md).
