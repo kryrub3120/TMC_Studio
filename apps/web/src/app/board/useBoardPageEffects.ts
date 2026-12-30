@@ -85,10 +85,12 @@ export interface StageEventHandlersInput {
    * Returns { panX, panY, zoom } where zoom = effectiveZoom (userZoom * fitZoom).
    */
   getViewportTransform: () => ViewportTransform;
+  /** Shows the settings of the chosen element (the panel on the right). */
+  openProperties: () => void;
 }
 
 export function useStageEventHandlers(input: StageEventHandlersInput) {
-  const { drawingController, canvasEventsController, activeTool, clearSelection, marqueeStart, getViewportTransform } = input;
+  const { drawingController, canvasEventsController, activeTool, clearSelection, marqueeStart, getViewportTransform, openProperties } = input;
 
   // A second finger changes the gesture from selection to navigation. Keep
   // suppressing stage taps until the next press, including when zoom is locked.
@@ -176,7 +178,7 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
     [clearSelection, activeTool, marqueeStart]
   );
 
-  // Double-click: finish polygon on empty space, or switch inspector to Properties tab on element
+  // Double-click: finish polygon on empty space, or open the settings of the element
   const handleStageDblClick = useCallback(
     (e: any) => {
       if (navigating.current || useUIStore.getState().isPlaying) return;
@@ -187,14 +189,19 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
       const isBackground = target.name()?.startsWith('pitch') || !target.name();
       const isEmpty = isStage || isLayer || isBackground;
       
-      if (isEmpty) {
-        // Empty space double-click: finish in-progress polygon zone
-        drawingController.finishPolygon();
-      } else {
-        // A8: element double-click → switch inspector to Properties tab
-      }
+      // Empty space double-click: finish in-progress polygon zone
+      if (isEmpty) drawingController.finishPolygon();
+      if (activeTool) return;
+
+      // A player opens its number and a text its words. Touch has its own menu.
+      const source = e.evt as MouseEvent & { sourceCapabilities?: { firesTouchEvents: boolean } };
+      if (e.type !== 'dblclick' || e.evt.button !== 0 || source.sourceCapabilities?.firesTouchEvents) return;
+      const { elements, selectedIds } = useBoardStore.getState();
+      const chosen = selectedIds.length === 1 ? elements.find((el) => el.id === selectedIds[0]) : undefined;
+      if (!chosen || chosen.type === 'player' || chosen.type === 'text') return;
+      if (target.findAncestor((node: Konva.Node) => node.id() === chosen.id, true)) openProperties();
     },
-    [drawingController]
+    [drawingController, activeTool, openProperties]
   );
 
   return {

@@ -38,6 +38,31 @@ for (const view of ['normal', 'focus'] as const) {
   });
 }
 
+test('two clicks on an arrow open its settings and keep it chosen', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await useCloudUser(page, 'dev-e2e-click-arrow');
+  await openBoard(page);
+  await clearBoard(page);
+  await page.keyboard.press('a');
+  await page.mouse.move(400, 400);
+  await page.mouse.down();
+  await page.mouse.move(600, 460, { steps: 6 });
+  await page.mouse.up();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(boardViewport(page)).toHaveAttribute('data-selected-count', '0');
+
+  const opener = page.getByRole('button', { name: 'Otwórz panel inspektora' });
+  await page.mouse.click(440, 412);
+  await expect(boardViewport(page)).toHaveAttribute('data-selected-count', '1');
+  await page.waitForTimeout(600);
+  await expect(opener).toBeVisible();
+
+  await page.mouse.dblclick(440, 412);
+  await expect(opener).toHaveCount(0);
+  await expect(boardViewport(page)).toHaveAttribute('data-selected-count', '1');
+});
+
 test.describe('on a phone', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 750 } });
 

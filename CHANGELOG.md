@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Dwa kliknięcia w strzałkę, strefę, piłkę lub sprzęt otwierają panel z ustawieniami elementu.
+- Menu folderu i projektu w bibliotece działa z klawiatury i nie zgłasza błędu; Esc i „wstecz” zamykają samo menu.
+- Po wylogowaniu biblioteka nie pokazuje już nazw folderów poprzedniego konta.
 - Niewysłane zmiany drużyny są zapisane jawnie z jej ID i osobno dla każdej karty; najnowsza zmiana zastępuje poprzednią, prywatna drużyna z innej karty nie trafia już do drużyny klubu, a zmiany z kilku kart łączą się bez przywracania wysłanych. Praca gościa wraca do drużyny konta jako niewysłana zmiana. Drużyna klubu nie jest wysyłana do ustawień konta.
 - Drużyna klubu nie jest już nadpisywana prywatną drużyną z ustawień konta ani zamieniana w prywatną po odejściu z klubu.
 - Zapis planu klubu nie wiesza już kolejki zapisów: szkic znika, a zapis planu z tablicy i kolejne zapisy dochodzą do końca.

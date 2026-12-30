@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSquadList } from './squadList';
+import { parseSquadList } from './parseSquadList';
 
 describe('a pasted list of teams', () => {
   it('takes one name a line and skips what is there already or twice', () => {
