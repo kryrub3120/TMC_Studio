@@ -46,6 +46,19 @@ export function updateStepDuration(step: Step, duration: number): Step {
   };
 }
 
+/** Limits of an own step time, in seconds. */
+export const MIN_MOVE_SECONDS = 0.1;
+export const MAX_MOVE_SECONDS = 4;
+
+/**
+ * Seconds of the move into a step: its own time, else the common one. A value out of
+ * range (a shared copy comes over the network) counts as none.
+ */
+export function stepSeconds(into: Pick<Step, 'moveSeconds'> | undefined, common: number): number {
+  const own = into?.moveSeconds;
+  return typeof own === 'number' && own >= MIN_MOVE_SECONDS && own <= MAX_MOVE_SECONDS ? own : common;
+}
+
 /** Duplicate a step */
 export function duplicateStep(step: Step, nameSuffix: string = ' (copy)'): Step {
   return {
