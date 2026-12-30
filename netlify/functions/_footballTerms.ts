@@ -70,7 +70,8 @@ odległości między formacjami | distances between the lines | distancia entre 
 zwartość | compactness | equipo compacto, juntar líneas
 wyjście linii obrony do przodu | step up / push up | adelantar la línea, achicar
 cofnięcie linii | drop off | hundirse, replegar
-powrót za piłkę | recovery run, get behind the ball | repliegue, repliegue tras balón
+wracać za linię piłki, za piłkę | get back behind the ball | replegar por detrás del balón (never "volver a por el balón", which means to fetch it)
+powrót do obrony | recovery run | repliegue
 zabezpieczenie ataku | rest defence | vigilancias
 obrona wysoka, średnia, niska | high press, mid block, low block | presión alta, bloque medio, bloque bajo
 przejście z ataku do obrony | attack-to-defence transition | transición ataque-defensa
