@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Polska strona główna i podpowiedzi nie mają już angielskich wtrąceń („coaching points”, „Low block”), a karta strony 404 ma tytuł w języku strony.
 - Dwa kliknięcia w strzałkę, strefę, piłkę lub sprzęt otwierają panel z ustawieniami elementu.
 - Menu folderu i projektu w bibliotece działa z klawiatury i nie zgłasza błędu; Esc i „wstecz” zamykają samo menu.
 - Po wylogowaniu biblioteka nie pokazuje już nazw folderów poprzedniego konta.
