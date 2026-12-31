@@ -42,7 +42,7 @@ Wszystko z `main`, auto-deploy. Strony: EN pod `/`, PL `/pl/`, ES `/es/`, preren
   z `support@` trafiła w Gmailu do spamu mimo SPF/DKIM/DMARC). Do sprawdzenia: mail o wygaśnięciu certyfikatu
   Commercial SSL dla tacticsmadeclear.store. Maile automatyczne: Postmark z tej domeny.
 - **DNS:** Netlify (wszystkie 4 domeny). Rekordy TXT `google-site-verification` — nie usuwać.
-- **Search Console:** 4 domeny zweryfikowane, sitemapy przesłane 19.12.
+- **Search Console:** 5 domen zweryfikowanych; sitemapy 4 przesłane 19.12, `defensopedia.com` dodana 31.12.
 - **Analityka:** Google Analytics 4 na wszystkich stronach, tylko po zgodzie z banera (`VITE_GA_ID` w Netlify).
   Zastąpiła Umami i Plausible 27.12. Konto i dane w Umami zostają, nic tam nie kasować.
 - **Sentry:** błędy + uptime tmcstudio.app; zdarzenia zapisu `module:save`.
