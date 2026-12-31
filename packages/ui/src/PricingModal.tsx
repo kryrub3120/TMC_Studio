@@ -320,7 +320,8 @@ export function PricingModal({
                     ))}
                   </ul>
 
-                  <div>
+                  {/* Someone who pays has nothing to choose on Free: no second "current plan". */}
+                  <div hidden={plan.id === 'free' && (currentPlan === 'pro' || currentPlan === 'team')}>
                     <button
                       onClick={() => handleSelectPlan(plan)}
                       disabled={buttonDisabled}

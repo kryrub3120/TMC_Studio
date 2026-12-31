@@ -311,19 +311,19 @@ function ProjectTagEditor({ tags, onChange }: { tags: string[]; onChange: (tags:
   };
 
   return (
-    <div className="space-y-1" data-testid="project-tags">
-      <label htmlFor="project-tag-input" className="text-xs font-medium text-muted">
+    <div className={LABEL} data-testid="project-tags">
+      <label htmlFor="project-tag-input">
         {t("projects.tags")}
       </label>
-      <div className="flex flex-wrap items-center gap-1 rounded-md border border-border bg-surface2 px-2 py-1.5">
+      <div className="flex min-h-[52px] flex-wrap items-center gap-2 rounded-xl border border-border bg-surface2 px-3 py-1.5 font-normal focus-within:border-transparent focus-within:ring-2 focus-within:ring-accent">
         {tags.map((tag) => (
-          <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-xs text-text">
+          <span key={tag} className="inline-flex items-center rounded-full bg-accent/15 pl-3 text-sm text-text">
             {tag}
             <button
               type="button"
               onClick={() => onChange(tags.filter((existing) => existing !== tag))}
               aria-label={t("projects.removeTag", { tag })}
-              className="text-muted hover:text-red-400"
+              className="h-9 w-9 text-lg leading-none text-muted hover:text-red-400"
             >
               ×
             </button>
@@ -345,7 +345,7 @@ function ProjectTagEditor({ tags, onChange }: { tags: string[]; onChange: (tags:
             onBlur={addDraft}
             maxLength={MAX_TAG_LENGTH}
             placeholder={t("projects.addTag")}
-            className="min-w-[8rem] flex-1 bg-transparent text-xs text-text placeholder:text-muted focus:outline-none"
+            className="h-9 min-w-[8rem] flex-1 bg-transparent text-base text-text placeholder:text-muted/60 focus:outline-none"
           />
         )}
       </div>
@@ -2761,6 +2761,7 @@ export function ProjectsDrawer({
               <label className={LABEL}>
                 {t("projects.folder")}
                 <select
+                  aria-label={t("projects.folder")}
                   value={project.folderId ?? ""}
                   onChange={(event) => onMoveToFolder(project.id, event.target.value || null)}
                   className={`${INPUT} font-normal`}

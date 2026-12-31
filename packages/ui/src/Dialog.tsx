@@ -64,7 +64,7 @@ export function Dialog({
         aria-describedby={description ? `${id}-text` : undefined}
         aria-busy={busy}
         data-testid={testId}
-        className={`relative flex max-h-full w-full flex-col gap-5 overflow-y-auto overscroll-contain rounded-[20px] border border-border bg-surface p-7 text-left shadow-2xl outline-none max-sm:px-5 max-sm:py-6 [&>*]:shrink-0 ${SIZES[size]} ${
+        className={`relative flex max-h-full w-full flex-col gap-5 overflow-y-auto overscroll-contain rounded-[20px] border border-border bg-surface p-7 text-left text-text shadow-2xl outline-none max-sm:px-5 max-sm:py-6 [&>*]:shrink-0 ${SIZES[size]} ${
           // The X lies in the corner of the screen: a tall card must not reach under it.
           !question && onClose && !hasInput ? 'max-sm:max-h-[calc(100%-6rem)]' : ''}`}
       >

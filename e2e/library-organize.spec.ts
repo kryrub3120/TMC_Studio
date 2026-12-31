@@ -154,7 +154,7 @@ test('project Delete stays clickable at the production smoke viewport', async ({
   const remove = page.getByRole('menuitem', { name: /Usuń/ });
   await expect(remove).toBeInViewport({ ratio: 1 });
   await remove.click();
-  await expect(page.getByRole('dialog').getByRole('button', { name: 'Usuń', exact: true })).toBeVisible();
+  await expect(page.getByRole('alertdialog').getByRole('button', { name: 'Usuń', exact: true })).toBeVisible();
 });
 
 test('the folder menu works from the keyboard, and signing out takes the folder names away', async ({ page }) => {

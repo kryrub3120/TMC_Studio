@@ -63,12 +63,13 @@ test('a guest never loses their own board without saying yes', async ({ page }) 
   await expect(limit(page)).toBeVisible();
   await expect(limit(page).getByRole('button', { name: 'Załóż darmowe konto i zachowaj obie' })).toBeVisible();
 
-  page.once('dialog', (dialog) => void dialog.dismiss());
+  const question = page.getByRole('alertdialog', { name: 'Zastąpić obecną grafikę?' });
   await limit(page).getByRole('button', { name: 'Zastąp ją nową' }).click();
+  await question.getByRole('button', { name: 'Anuluj' }).click();
   expect(await stored(page)).toBe(before);
 
-  page.once('dialog', (dialog) => void dialog.accept());
   await limit(page).getByRole('button', { name: 'Zastąp ją nową' }).click();
+  await question.getByRole('button', { name: 'Zastąp', exact: true }).click();
   // Replaced, and what was asked for on the home page follows.
   await expect(page.getByTestId('show')).toHaveAttribute('data-sheet', 'export');
   expect(JSON.parse((await stored(page))!).steps).toHaveLength(9);
