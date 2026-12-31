@@ -5,7 +5,7 @@
  *
  *   pnpm turbo run build --filter=@tmc/web
  *   pnpm --filter @tmc/web preview --host 127.0.0.1 --port 3000
- *   node scripts/landing/media.mjs [show|phone|touch|details] [pl|en|es]
+ *   node scripts/landing/media.mjs [show|phone|touch|details] [pl|en|es] [match|rondo|throwin]
  *
  * Needs ffmpeg. CHROMIUM_PATH picks another browser. Run it again when the show
  * or the Focus bar changes its look.
@@ -21,8 +21,9 @@ import { match, rondo, throwin, touch } from './scenes.mjs';
 
 const run = promisify(execFile);
 const BASE = process.env.BASE_URL ?? 'http://localhost:3000';
-const OUT = resolve(fileURLToPath(import.meta.url), '../../../apps/web/public/landing');
-const [only, onlyLang] = process.argv.slice(2);
+/** OUT_DIR keeps films to look at away from the home page. */
+const OUT = process.env.OUT_DIR ?? resolve(fileURLToPath(import.meta.url), '../../../apps/web/public/landing');
+const [only, onlyLang, onlyScene] = process.argv.slice(2);
 const LANGS = ['en', 'pl', 'es'].filter((lang) => !onlyLang || lang === onlyLang);
 const SCENES = { match, rondo, throwin };
 
@@ -65,8 +66,13 @@ async function show(lang, name, portrait) {
   const play = page.getByTestId('open-show').or(page.getByTestId('motion-play')).first();
   await play.click();
   await page.locator('[data-testid=show][data-state=playing]').waitFor();
-  const saved = page.waitForEvent('download', { timeout: 300_000 });
+  // Close to the action: the film is watched in a small card.
+  const closeUp = page.getByTestId('show-closeup');
+  if (await closeUp.isVisible()) await closeUp.click();
   await page.getByTestId('show-save').click();
+  await page.getByTestId('show-format-film25').click();
+  const saved = page.waitForEvent('download', { timeout: 300_000 });
+  await page.getByTestId('show-do-save').click();
   const file = join(work, `${name}-${lang}-${portrait}`);
   await (await saved).saveAs(file);
   await page.context().close();
@@ -189,7 +195,7 @@ async function details() {
 
 const jobs = [];
 for (const lang of LANGS) {
-  if (!only || only === 'show') for (const name of Object.keys(SCENES)) jobs.push(() => show(lang, name, false));
+  if (!only || only === 'show') for (const name of Object.keys(SCENES)) if (!onlyScene || name === onlyScene) jobs.push(() => show(lang, name, false));
   if (!only || only === 'phone') jobs.push(() => show(lang, 'match', true));
   if (!only || only === 'touch') jobs.push(() => ipad(lang));
 }

@@ -16,11 +16,12 @@ function board({ name, view = 'full', start, ball, steps, title, still = [], see
   const orientation = portrait ? 'portrait' : 'landscape';
   let places = start;
   const plain = view === 'plain';
-  const step = (index, label, ballAt, via = {}, line) => ({
+  const step = (index, label, ballAt, via = {}, line, seconds) => ({
     id: `step-${index}`,
     // A default name is not shown as a caption.
     name: label || `Step ${index + 1}`,
     duration: 0.8,
+    ...(seconds ? { moveSeconds: seconds } : {}),
     ...(line ? { outline: line } : {}),
     elements: [
       ...still,
@@ -36,7 +37,7 @@ function board({ name, view = 'full', start, ball, steps, title, still = [], see
   const all = [step(0, title, ball, {}, outline)];
   steps.forEach((s, i) => {
     places = { ...places, ...s.move };
-    all.push(step(i + 1, s.title, s.ball, s.via, s.outline));
+    all.push(step(i + 1, s.title, s.ball, s.via, s.outline, s.seconds));
   });
   return {
     version: '1.0.0', name, createdAt: DATE, updatedAt: DATE, currentStepIndex: 0, steps: all,
@@ -49,13 +50,13 @@ function board({ name, view = 'full', start, ball, steps, title, still = [], see
 }
 
 const TEXT = {
-  en: { match: ['4-3-3 attack', 'Find the third man', 'Run in behind', 'Goal'], rondo: ['Rondo 4v2', 'Split the two', 'Support again'], throwin: ['Attacking throw-in', 'Open the space', 'Attack the near post'] },
-  pl: { match: ['Atak 4-3-3', 'Szukaj trzeciego', 'Bieg za plecy', 'Gol'], rondo: ['Rondo 4 na 2', 'Podanie między dwoma', 'Pokaż się znowu'], throwin: ['Aut w ataku', 'Zrób miejsce', 'Atak na bliższy słupek'] },
-  es: { match: ['Ataque 4-3-3', 'Busca al tercero', 'A la espalda', 'Gol'], rondo: ['Rondo 4 contra 2', 'Pase entre los dos', 'Apoya otra vez'], throwin: ['Saque de banda', 'Abre el espacio', 'Ataca el primer palo'] },
+  en: { match: ['4-3-3 attack', 'Find the third man', 'Run in behind', 'Far post', 'Goal'], rondo: ['Rondo 4v2', 'Split the two', 'Support again'], throwin: ['Attacking throw-in', 'Open the space', 'Attack the near post'] },
+  pl: { match: ['Atak 4-3-3', 'Szukaj trzeciego', 'Bieg za plecy', 'Daleki słupek', 'Gol'], rondo: ['Rondo 4 na 2', 'Podanie między dwoma', 'Pokaż się znowu'], throwin: ['Aut w ataku', 'Zrób miejsce', 'Atak na bliższy słupek'] },
+  es: { match: ['Ataque 4-3-3', 'Busca al tercero', 'A la espalda', 'Segundo palo', 'Gol'], rondo: ['Rondo 4 contra 2', 'Pase entre los dos', 'Apoya otra vez'], throwin: ['Saque de banda', 'Abre el espacio', 'Ataca el primer palo'] },
 };
 
 export function match(lang, portrait) {
-  const [a, b, c, d] = TEXT[lang].match;
+  const [a, b, c, d, e] = TEXT[lang].match;
   return board({
     name: a, title: a, portrait, goalkeepers: ['o1'], sees: ['h10'],
     outline: ['o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8', 'o11'],
@@ -69,7 +70,9 @@ export function match(lang, portrait) {
       { title: b, ball: [73.6, 34.8], move: { h9: [75, 34], h10: [71, 47.6], h7: [82, 62], o4: [82, 36.5], o8: [69.4, 38.6], o6: [70, 28.5], o11: [74, 54], h8: [66, 20] } },
       { ball: [73, 48.4], move: { h10: [71.4, 47.6], h7: [86, 60.5], o3: [88, 53], o11: [75, 53], h11: [83, 8], o8: [70, 41] } },
       { title: c, ball: [97, 54.8], via: { h7: [[92, 61]] }, move: { h7: [95.4, 54.4], h11: [92, 15], h9: [86, 33], h10: [79, 46], h8: [80, 23], h6: [64, 35], o3: [91, 50], o4: [91, 41], o5: [92, 31], o2: [93, 20], o1: [103, 36.5], o8: [77, 40], o6: [78, 29] } },
-      { title: d, ball: [106.6, 31.6], via: { h11: [[96, 20]] }, move: { h11: [100.6, 26.6], h9: [97, 37], o5: [96, 31], o4: [94.5, 42], o2: [95.5, 22], o1: [103.4, 35.5], h10: [86, 45] } },
+      // The nine takes the centre-backs to the near post, the eleven comes in behind them.
+      { title: d, ball: [100.8, 28.4], via: { h11: [[96, 18]] }, move: { h11: [99.6, 27.6], h9: [97.6, 38], h10: [87, 45], h8: [86, 26], o5: [96.4, 34], o4: [95, 41], o3: [94, 52], o2: [95.4, 22], o1: [103.4, 36] } },
+      { title: e, seconds: 0.7, ball: [106.6, 32], move: { h11: [101, 28.4], o1: [103.6, 34.2], o5: [97.4, 33] } },
     ],
   });
 }
