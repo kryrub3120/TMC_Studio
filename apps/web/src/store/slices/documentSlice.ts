@@ -80,6 +80,8 @@ import type { AppState } from "../types";
 
 /** Module-level callback for thumbnail generation — set by BoardPage on mount */
 let thumbnailGenerator: (() => Promise<Blob | null>) | null = null;
+/** At most one library picture per this time while the coach draws. */
+const THUMBNAIL_THROTTLE_MS = 30000;
 let cloudSaveQueue: Promise<void> = Promise.resolve();
 
 /**
@@ -393,6 +395,20 @@ export const createDocumentSlice: StateCreator<
   const keptLook = savedDoc ? undefined : useUIStore.getState?.().coachingProfile?.captionStyle;
   if (keptLook) initialDoc.captionStyle = { ...keptLook };
 
+  /** The last change the library picture shows, and the wait for the next picture. */
+  let pictureSeq = 0;
+  let pictureTimer: ReturnType<typeof setTimeout> | null = null;
+  const stopPictureTimer = () => {
+    if (pictureTimer) clearTimeout(pictureTimer);
+    pictureTimer = null;
+  };
+  /** The board leaves the pitch: take the picture its last changes were still waiting for. */
+  const pictureBeforeLeaving = () => {
+    stopPictureTimer();
+    if (get().cloudProjectId && pictureSeq !== get().changeSeq) void get().generateThumbnail().catch(() => {});
+    pictureSeq = get().changeSeq;
+  };
+
   return {
     document: initialDoc,
     cloudProjectId: restoreCloudProjectId(savedDoc),
@@ -480,6 +496,9 @@ export const createDocumentSlice: StateCreator<
     },
 
     newDocument: (blankForSameTeams = false, options?: { keepCloudProjectLink?: boolean }) => {
+      // Only while signed in: signing out also clears the board.
+      if (options?.keepCloudProjectLink) pictureBeforeLeaving();
+      stopPictureTimer();
       const doc = createDocument(translate("common.untitledBoard"));
       // A new project starts with the look the coach keeps; saved ones keep their own.
       const kept = useUIStore.getState().coachingProfile.captionStyle;
@@ -1020,6 +1039,7 @@ export const createDocumentSlice: StateCreator<
         };
         const elements = doc.steps[0]?.elements ?? [];
 
+        pictureBeforeLeaving();
         sawProject(project, doc.createdAt);
         set({
           document: doc,
@@ -1225,16 +1245,18 @@ export const createDocumentSlice: StateCreator<
       }
 
       if (cloudSuccess) {
-        // Generate thumbnail if throttled (max once per 30s)
-        const THUMBNAIL_THROTTLE_MS = 30000;
-        const now = Date.now();
-        if (now - state.lastThumbnailTs >= THUMBNAIL_THROTTLE_MS) {
-          set({ lastThumbnailTs: now });
+        // The first change is pictured at once, the last one when the wait is over.
+        const takePicture = () => {
+          stopPictureTimer();
+          set({ lastThumbnailTs: Date.now() });
           // Fire-and-forget
           get()
             .generateThumbnail()
             .catch(() => {});
-        }
+        };
+        const wait = get().lastThumbnailTs + THUMBNAIL_THROTTLE_MS - Date.now();
+        if (wait <= 0) takePicture();
+        else pictureTimer ??= setTimeout(takePicture, wait);
 
         // Only edits made while the save was in flight keep the doc dirty.
         // (Comparing updatedAt was always true because saveToCloud stamps a
@@ -1301,6 +1323,7 @@ export const createDocumentSlice: StateCreator<
 
       // Always generate thumbnail on manual save (only if cloud success)
       if (cloudSuccess) {
+        stopPictureTimer();
         set({ lastThumbnailTs: Date.now() });
         await get()
           .generateThumbnail()
@@ -1334,12 +1357,12 @@ export const createDocumentSlice: StateCreator<
 
     /** Generate and upload thumbnail using registered generator */
     generateThumbnail: async () => {
-      if (!thumbnailGenerator) return;
+      // The project is the one on the board now: another may be there when the picture is ready.
+      const { cloudProjectId, changeSeq } = get();
+      if (!thumbnailGenerator || !cloudProjectId) return;
       const blob = await thumbnailGenerator();
       if (!blob) return;
-
-      const { cloudProjectId } = get();
-      if (!cloudProjectId) return;
+      pictureSeq = Math.max(pictureSeq, changeSeq);
 
       // Upload then persist the resulting URL onto the project so cards
       // in the drawer actually show a preview (works on Supabase + devCloud).
@@ -1347,6 +1370,10 @@ export const createDocumentSlice: StateCreator<
       if (thumbnailUrl) {
         try {
           await updateProject(cloudProjectId, { thumbnail_url: thumbnailUrl });
+          set((state) => ({
+            cloudProjects: state.cloudProjects.map((item) =>
+              item.id === cloudProjectId ? { ...item, thumbnail_url: thumbnailUrl } : item),
+          }));
         } catch (err) {
           logger.error("Failed to persist thumbnail_url:", err);
         }
@@ -1354,6 +1381,7 @@ export const createDocumentSlice: StateCreator<
     },
 
     clearAutoSaveTimer: () => {
+      stopPictureTimer();
       const timer = get().autoSaveTimer;
       if (timer) {
         clearTimeout(timer);

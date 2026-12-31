@@ -1148,7 +1148,8 @@ export async function uploadThumbnail(projectId: string, file: Blob): Promise<st
     .from('thumbnails')
     .getPublicUrl(fileName);
   
-  return data.publicUrl;
+  // The file keeps its name, so a new address makes the browser load the new picture.
+  return `${data.publicUrl}?v=${Date.now()}`;
 }
 
 /** Upload user avatar */
