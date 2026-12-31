@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
 import { match, rondo, throwin, touch } from './scenes.mjs';
+import { CONCEPTS } from './concepts.mjs';
 import { NIGHT, TACTICS } from './tactics.mjs';
 
 const run = promisify(execFile);
@@ -27,7 +28,7 @@ const OUT = process.env.OUT_DIR ?? resolve(fileURLToPath(import.meta.url), '../.
 const [only, onlyLang, onlyScene] = process.argv.slice(2);
 const LANGS = ['en', 'pl', 'es'].filter((lang) => !onlyLang || lang === onlyLang);
 /** A film may have several shots, each seen from close. */
-const SCENES = { match, rondo, throwin, ...TACTICS };
+const SCENES = { match, rondo, throwin, ...TACTICS, ...CONCEPTS };
 
 const work = await mkdtemp(join(tmpdir(), 'tmc-landing-'));
 await mkdir(OUT, { recursive: true });
@@ -144,12 +145,12 @@ async function joinFilms(parts, file) {
     '-map', `[x${parts.length - 1}]`, '-c:v', 'libx264', '-crf', '12', '-preset', 'veryfast', '-f', 'mp4', file]);
 }
 
-/** Between two shots of one film: without the camera's first tilt and the long last look. */
+/** Between two shots of one film: without the camera's first tilt. */
 async function shot(part, first, last) {
   const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', part]);
   const from = first ? 0 : 0.95;
   const file = `${part}-shot`;
-  await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(from), '-i', part, '-t', String(Number(stdout) - from - (last ? 0 : 1.2)),
+  await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(from), '-i', part, '-t', String(Number(stdout) - from - (last ? 0 : 0.2)),
     '-an', '-c:v', 'libx264', '-crf', '12', '-preset', 'veryfast', '-f', 'mp4', file]);
   return file;
 }
@@ -285,7 +286,7 @@ async function details() {
 
 const jobs = [];
 for (const lang of LANGS) {
-  if (!only || only === 'show') for (const name of Object.keys(SCENES)) if (onlyScene ? onlyScene.split(',').includes(name) : name === 'attract' || !(name in TACTICS)) jobs.push(() => show(lang, name, false));
+  if (!only || only === 'show') for (const name of Object.keys(SCENES)) if (onlyScene ? onlyScene.split(',').includes(name) : name === 'attract' || !SCENES[name].title) jobs.push(() => show(lang, name, false));
   if (!only || only === 'phone') jobs.push(() => show(lang, 'match', true));
   if (!only || only === 'touch') jobs.push(() => ipad(lang));
 }
