@@ -15,7 +15,9 @@ import { useTranslation } from "./i18n.js";
 import { scrollHorizontalStrip } from "./horizontalWheel.js";
 import {
   DEFAULT_EXERCISE_DETAILS,
+  DEFAULT_PITCH_SETTINGS,
   DEFAULT_SESSION_PLAN_DETAILS,
+  hasDrawing,
   type ExerciseDetails,
   type ProjectType,
   type SessionPlanDetails,
@@ -50,7 +52,7 @@ export interface ProjectItem {
 }
 
 export function ProjectPreview({ project, projects = [], className = "" }: { project: ProjectItem; projects?: ProjectItem[]; className?: string }) {
-  const sourceProject = project.projectType === "exercise" && project.exerciseDetails?.sourceGraphicProjectId
+  const sourceProject = project.projectType === "exercise" && project.exerciseDetails?.sourceGraphicProjectId && !hasDrawing(project.document)
     ? projects.find((item) => item.id === project.exerciseDetails?.sourceGraphicProjectId)
     : undefined;
   const previewProject = sourceProject ?? project;
@@ -114,14 +116,16 @@ export function ProjectPreview({ project, projects = [], className = "" }: { pro
   const elements = document?.steps?.[0]?.elements ?? [];
   const width = document?.pitchConfig?.width ?? 1050;
   const height = document?.pitchConfig?.height ?? 680;
+  const pitch = document?.pitchSettings ?? DEFAULT_PITCH_SETTINGS;
 
   return (
-    <div className={`relative h-full w-full overflow-hidden bg-[#218b45] ${className}`} aria-hidden="true">
-      <div className="absolute inset-[7%] border border-white/75" />
-      <div className="absolute bottom-[7%] left-1/2 top-[7%] w-px bg-white/70" />
-      <div className="absolute left-1/2 top-1/2 aspect-square w-[15%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70" />
-      <div className="absolute bottom-[24%] left-[7%] top-[24%] w-[15%] border border-l-0 border-white/70" />
-      <div className="absolute bottom-[24%] right-[7%] top-[24%] w-[15%] border border-r-0 border-white/70" />
+    <div className={`relative h-full w-full overflow-hidden ${className}`} aria-hidden="true" data-testid="mini-pitch"
+      style={{ backgroundColor: pitch.primaryColor, color: pitch.lineColor }}>
+      <div className="absolute inset-[7%] border border-current" />
+      <div className="absolute bottom-[7%] left-1/2 top-[7%] w-px bg-current" />
+      <div className="absolute left-1/2 top-1/2 aspect-square w-[15%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-current" />
+      <div className="absolute bottom-[24%] left-[7%] top-[24%] w-[15%] border border-l-0 border-current" />
+      <div className="absolute bottom-[24%] right-[7%] top-[24%] w-[15%] border border-r-0 border-current" />
       {elements.slice(0, 36).map((element) => {
         const item = element as typeof element & { position?: { x: number; y: number }; startPoint?: { x: number; y: number }; team?: string; fill?: string; color?: string };
         const position = item.position ?? item.startPoint;
