@@ -2053,9 +2053,8 @@ export const pl: Dictionary = {
       transferNote: 'Subskrypcja Team nie przechodzi razem z klubem. Jeśli klub korzysta z Twojego planu, członkowie stracą dostęp Team, dopóki nowy właściciel nie będzie miał własnego.',
       cancel: 'Anuluj',
       deleteClub: 'Usuń klub',
-      deleteClubConfirm: 'Usunąć ten klub na zawsze? Tej operacji nie można odwrócić.',
-      deleteClubConfirmCta: 'Tak, usuń',
-      deleting: 'Usuwanie…',
+      deleteTitle: "Usunąć klub „{{club}}”?",
+      deleteText: "Tej operacji nie można odwrócić.",
     },
     invite: {
       role: "Rola",

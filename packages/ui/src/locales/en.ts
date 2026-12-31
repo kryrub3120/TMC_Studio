@@ -2247,9 +2247,8 @@ export const en = {
       transferNote: 'The Team subscription does not move with the club. If the club uses your plan, members lose Team access until the new owner has their own.',
       cancel: 'Cancel',
       deleteClub: 'Delete club',
-      deleteClubConfirm: 'Delete this club permanently? This cannot be undone.',
-      deleteClubConfirmCta: 'Yes, delete',
-      deleting: 'Deleting…',
+      deleteTitle: "Delete the club “{{club}}”?",
+      deleteText: "This cannot be undone.",
     },
     invite: {
       role: "Role",

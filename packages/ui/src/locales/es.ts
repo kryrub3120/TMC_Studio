@@ -2053,9 +2053,8 @@ export const es: Dictionary = {
       transferNote: 'La suscripción Team no se transfiere con el club. Si el club usa tu plan, los miembros perderán el acceso Team hasta que el nuevo propietario tenga el suyo.',
       cancel: 'Cancelar',
       deleteClub: 'Eliminar club',
-      deleteClubConfirm: '¿Eliminar este club de forma permanente? Esta acción no se puede deshacer.',
-      deleteClubConfirmCta: 'Sí, eliminar',
-      deleting: 'Eliminando…',
+      deleteTitle: "¿Eliminar el club «{{club}}»?",
+      deleteText: "Esta acción no se puede deshacer.",
     },
     invite: {
       role: "Función",
