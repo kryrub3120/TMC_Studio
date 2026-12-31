@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '31 grudnia 2026, 02:35',
+  data: '31 grudnia 2026, 04:58',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'Weszły strona główna i poprawka linku sesji.',
+  zmiana: 'Weszły nowe filmy i boisko na stronie głównej.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -88,16 +88,17 @@ const STAN = {
       ['brak', 'Próbny zakup i zwrot'],
       ['brak', 'Księgowa: VAT za granicą, KSeF'],
       ['brak', 'Płatny plan bazy danych'],
-      ['test', 'Nowa strona główna', 'telefon i iPad'],
-      ['brak', 'Filmy pod sprzedaż'],
+      ['test', 'Nowa strona główna'],
+      ['test', 'Filmy i boisko na stronie'],
+      ['trwa', 'Filmy z konceptami'],
     ]},
   ],
   klikaj: [
-    'Telefon: strona główna, link sesji',
+    'Telefon: strona, filmy, link',
     'Nowe: N486–N488 (panel, czas kroku, PDF)',
     'iPhone: film 2,5D i „Wstecz”; gładzik i język',
-    'Nowe konto przez Google: przychodzi mail „Witamy”',
-    'Wylogowanie i drugie konto w jednym Chrome (D1)',
+    'Nowe konto Google: mail „Witamy”',
+    'Drugie konto w tym samym Chrome (D1)',
     'Link sesji: S11; iPhone: L2',
     'iPhone i iPad: sesja (S1–S11)',
   ],
@@ -106,7 +107,7 @@ const STAN = {
     'Okna i animacja na start (to makiety)',
   ],
   krystian: [
-    'Wybrać: styl okien i animację na start',
+    'Wybrać okna i start, ocenić filmy',
     'Narysować ćwiczenia: 30 rond i 20 autów',
     'Prawnik: cały regulamin czy tylko zgody, i publiczne linki',
     'Księgowa: VAT i KSeF (firmy, od 1 stycznia)',
