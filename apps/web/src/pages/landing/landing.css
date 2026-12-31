@@ -22,7 +22,7 @@
   .tmc-home .tmc-btn:focus-visible, .tmc-home button:focus-visible, .tmc-home a:focus-visible { outline: 3px solid #ffd60a; outline-offset: 2px; }
 
   /* Hero: the pitch */
-  .tmc-home .tmc-grass { padding: 0; background: #2c8a37; color: #fff; --cta: var(--lime); --cta-ink: var(--ink); }
+  .tmc-home .tmc-grass { padding: 0; background: #297f33; color: #fff; --cta: var(--lime); --cta-ink: var(--ink); }
   .tmc-public.tmc-home .tmc-header { background: transparent; }
   .tmc-home .tmc-top { display: flex; align-items: center; gap: 20px; padding: 14px max(20px, 5vw); }
   .tmc-home .tmc-top nav { display: flex; gap: 26px; margin-inline: auto; font-size: 15px; font-weight: 600; }
@@ -103,7 +103,7 @@
   .tmc-home summary::after { content: '+'; position: absolute; right: 6px; top: 12px; font-size: 27px; font-weight: 400; }
   .tmc-home details[open] summary::after { content: '–'; }
   .tmc-home details p { max-width: 68ch; padding-bottom: 20px; }
-  .tmc-home .tmc-end { background: #2c8a37; color: #fff; text-align: center; --cta: var(--lime); --cta-ink: var(--ink); }
+  .tmc-home .tmc-end { background: #297f33; color: #fff; text-align: center; --cta: var(--lime); --cta-ink: var(--ink); }
   .tmc-home .tmc-end h2 { margin-bottom: 26px; }
   .tmc-home footer { background: var(--color-bg); color: var(--color-text); }
   .tmc-home .tmc-top .tmc-open-board { white-space: nowrap; }
