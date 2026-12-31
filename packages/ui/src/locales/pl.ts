@@ -127,7 +127,7 @@ export const pl: Dictionary = {
     hero: {
       title: 'Ściągnij dziesiątkę. Zobacz, co się stanie',
       lead: 'To mała wersja TMC Studio. Cała tablica otwiera się tak samo: bez konta i bez instalacji.',
-      step1: 'Przeciągnij dziesiątkę w dół, w pusty środek',
+      step1: 'Przeciągnij dziesiątkę w dół, między linie',
       step2: 'Cała akcja odtwarza się sama',
       step3: 'Obejrzyj ją w 2,5D',
       openFull: 'Otwórz całą tablicę',
@@ -206,13 +206,13 @@ export const pl: Dictionary = {
     },
     demo: {
       name: 'Budowanie 1-4-2-4',
-      draw: 'Szeroka czwórka przyciąga',
-      gap: 'Środek jest pusty',
+      draw: 'Przyciągnij krótko',
+      gap: 'Zejdź między linie',
       press: 'Zagraj przez pressing',
-      four: 'Czterech na czterech',
-      behind: 'Atakuj za plecy',
-      box: 'Wejdź w pole karne',
-      cross: 'Wycofaj',
+      four: 'Zerwij krycie',
+      behind: 'Atakuj plecy',
+      box: 'Uzupełnij pole karne',
+      cross: 'Dograj',
       goal: 'Gol',
     },
     "film": {

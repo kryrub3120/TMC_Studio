@@ -44,14 +44,22 @@ const TITLES = {
     lose: ['Skrzydłowy', 'Zerwanie krycia', 'Koncept: ruch do piłki i od piłki'],
     inside: ['Skrzydłowy', 'Zejście do środka', 'Koncept: obieg robi miejsce'],
     target: ['Otwarcie pod presją', 'Target man', 'Koncept: długa piłka, zgranie, atak przestrzeni'],
+    attract: ['Budowanie 1-4-2-4', 'Przyciągnij i zaatakuj', 'Krótko, między linie, za plecy, pole karne'],
     wide: ['Otwarcie od bramki', 'Budowanie 1-4-2-4', 'Koncept: szeroka czwórka przyciąga rywala'],
   },
   // Only the film on the home page is in three languages.
-  en: { wide: ['Playing out from goal', '1-4-2-4 build-up', 'Concept: a wide back four draws them in'] },
-  es: { wide: ['Saque de puerta', 'Salida en 1-4-2-4', 'Concepto: cuatro abiertos atraen al rival'] },
+  en: {
+    attract: ['1-4-2-4 build-up', 'Attract and attack', 'Short, between the lines, in behind, the box'],
+    wide: ['Playing out from goal', '1-4-2-4 build-up', 'Concept: a wide back four draws them in'],
+  },
+  es: {
+    attract: ['Salida en 1-4-2-4', 'Atraer para atacar', 'En corto, entre líneas, a la espalda, al área'],
+    wide: ['Saque de puerta', 'Salida en 1-4-2-4', 'Concepto: cuatro abiertos atraen al rival'],
+  },
 };
 const WORDS = {
   pl: {
+    attract: { shape: 'Ustawienie 1-4-2-4', short: '1. Przyciągnij krótko', wait: 'Czekaj,\naż podejdą', six: 'Sześciu poszło w pressing', between: '2. Zejdź między linie', drop: 'Nikt za mną\nnie idzie', through: 'Zagraj przez pressing', come: '3. Zerwij krycie', pull: 'Do piłki:\nwyciągam obrońcę', behind: 'Atakuj plecy', box: '4. Uzupełnij pole karne', fill: 'Wbiegam przed\nstopera', cut: 'Dograj', goal: 'Gol' },
     high: ['Wysoki blok', 'Przyciągnij pressing', 'Znajdź trzeciego', 'Zagraj między linie'],
     low: ['Niski blok', 'Przestrzeń między liniami', 'Przeciąż jedną stronę', 'Skanuj przed przyjęciem', 'Zmień stronę', 'Wejdź w półprzestrzeń', 'Wycofaj', 'Gol', 'Pozycjonuj się\nmiędzy liniami', 'Daleka strona\njest wolna'],
     striker: ['Piłka zamknięta', 'Piłka otwarta', 'Atakuj plecy', 'Gol', 'Podający pod presją:\nzostaję', 'Ma czas i widzi:\nruszam'],
@@ -60,8 +68,14 @@ const WORDS = {
     target: ['Nie da się otworzyć', 'Krótko do obrońcy', 'Długa na napastnika', 'Zgranie', 'Atakuj przestrzeń', 'Jest presja:\ngram długą'],
     wide: ['Ustawienie 1-4-2-4', 'Szeroka czwórka przyciąga', 'Środek jest pusty', 'Zagraj przez pressing', 'Czterech na czterech', 'Atakuj za plecy', 'Czekaj,\naż podejdą'],
   },
-  en: { wide: ['1-4-2-4 shape', 'The wide four draws them in', 'The middle is empty', 'Play through the press', 'Four against four', 'Attack the space behind', 'Wait until\nthey come'] },
-  es: { wide: ['Dibujo 1-4-2-4', 'Cuatro abiertos atraen', 'El centro queda libre', 'Supera la presión', 'Cuatro contra cuatro', 'Ataca la espalda', 'Espera a\nque vengan'] },
+  en: {
+    attract: { shape: '1-4-2-4 shape', short: '1. Play short to attract', wait: 'Wait until\nthey come', six: 'Six have gone to press', between: '2. Drop between the lines', drop: 'Nobody\nfollows me', through: 'Play through the press', come: '3. Lose your marker', pull: 'To the ball:\nI pull him out', behind: 'Attack the space behind', box: '4. Fill the box', fill: 'In front of\nthe centre-back', cut: 'Cut it back', goal: 'Goal' },
+    wide: ['1-4-2-4 shape', 'The wide four draws them in', 'The middle is empty', 'Play through the press', 'Four against four', 'Attack the space behind', 'Wait until\nthey come'],
+  },
+  es: {
+    attract: { shape: 'Dibujo 1-4-2-4', short: '1. Juega en corto para atraer', wait: 'Espera a\nque vengan', six: 'Seis han saltado a presionar', between: '2. Baja entre líneas', drop: 'Nadie\nme sigue', through: 'Supera la presión', come: '3. Desmárcate', pull: 'Al balón:\narrastro al defensa', behind: 'Ataca la espalda', box: '4. Llena el área', fill: 'Por delante\ndel central', cut: 'Pase atrás', goal: 'Gol' },
+    wide: ['Dibujo 1-4-2-4', 'Cuatro abiertos atraen', 'El centro queda libre', 'Supera la presión', 'Cuatro contra cuatro', 'Ataca la espalda', 'Espera a\nque vengan'],
+  },
 };
 
 /** Building up against a high press: the goalkeeper's pass, the bait, the third man, between the lines. */
@@ -206,6 +220,50 @@ function wide(lang) {
   });
 }
 
-const FILMS = { high, low, striker, lose, inside, target, wide };
+/**
+ * The film of the home page, in four phases and three shots: play short to draw them in, the ten between
+ * the lines, the seven loses the marker and runs in behind, the nine fills the box.
+ */
+function attract(lang) {
+  const t = WORDS[lang].attract;
+  const four = ['h3', 'h4', 'h5', 'h2'];
+  const front = ['h11', 'h9', 'h10', 'h7'];
+  // Where a shot ends, the next one begins, nearer to the ball.
+  const received = { h10: [43.8, 36.2], h6: [28, 25], h8: [28, 46.6], h11: [56, 11], h9: [57, 25.6], h7: [57, 59.4], o6: [31, 42], o8: [31, 30], o4: [54, 38.4], o5: [59.6, 29], o2: [59.6, 13.6], o3: [60, 56] };
+  const behind = { h7: [78, 54], h10: [57, 36], h9: [71, 26.4], h11: [70, 13], o3: [73.6, 52.6], o4: [69, 41], o5: [70, 31], o2: [69, 18.6] };
+  return [
+    board({
+      name: t.shape, title: t.shape, look: NIGHT, goalkeepers: ['h1'],
+      first: { outlines: joined(FREE, four, ['h6', 'h8'], front) },
+      start: { h1: [7, 34], h4: [11, 21], h5: [11, 47], h3: [20, 9], h2: [20, 61], h6: [25, 27], h8: [25, 41], h11: [53, 10], h9: [55, 28], h10: [55, 40], h7: [53, 60], o9: [21, 30], o10: [21, 39], o7: [31, 15], o8: [33, 28.6], o6: [33, 39.4], o11: [31, 55], o2: [58, 13], o5: [59, 28.6], o4: [59, 39.4], o3: [58, 57] },
+      ball: [8.6, 34.6],
+      steps: [
+        { title: t.short, ball: [12.4, 47.6], outlines: joined(FREE, four), add: [say('wait', 'h5', t.wait, [6, 54])], move: { h5: [11, 47.4], h1: [7, 36], o10: [15.6, 44.2], o9: [16.6, 32], o11: [23, 57], o6: [28, 44], o8: [28.6, 30], o7: [26, 16], h8: [25, 46.6], h2: [21, 61.6] } },
+        { title: t.six, ball: [8.8, 36.6], outlines: lines(['o7', 'o9', 'o10', 'o11'], ['o8', 'o6']), move: { h1: [7.4, 36], o10: [13.8, 41], o9: [14.6, 31], o11: [22.4, 57.4], o7: [23, 13.4], o8: [26.6, 28.4], h6: [25, 25] } },
+        { title: t.between, ball: [8.8, 36.6], sees: ['h10'], add: [light('gap', [31, 21], [55, 50], true), say('drop', 'h10', t.drop, [36, 42.4], 'thought')], move: { h10: [47, 37], o4: [57.4, 39], o5: [59, 29], h9: [56.6, 25] } },
+        { title: t.through, ball: [42.6, 36.4], sees: ['h10'], move: { ...received, o10: [15, 40.6], o9: [15.4, 31] } },
+      ],
+    }),
+    board({
+      name: t.shape, look: NIGHT, sees: ['h10'],
+      start: received, ball: [42.6, 36.4],
+      steps: [
+        { title: t.come, ball: [52.6, 35], add: [say('pull', 'h7', t.pull, [47, 57.6])], move: { h10: [51, 34.6], h7: [56, 52.6], o3: [60, 53.6], o4: [58.4, 37.4], o5: [62, 29.4], o2: [62, 15], h9: [61, 24.6], h11: [60, 11.6], h8: [36, 45], h6: [36, 26], o6: [39, 41], o8: [39, 30] } },
+        { title: t.behind, seconds: 1.7, ball: [79.4, 54.4], add: [light('behind', [64, 43], [81, 62], true)], via: { h7: [[57.4, 57.4], [64, 60.4]] }, move: { ...behind, h6: [44, 28], h8: [44, 45], o6: [47, 41], o8: [47, 31] } },
+      ],
+    }),
+    board({
+      name: t.shape, look: NIGHT, goalkeepers: ['o1'],
+      start: { ...behind, o1: [101, 35.4] }, ball: [79.4, 54.4],
+      steps: [
+        { title: t.box, seconds: 1.5, ball: [92, 52], add: [light('box', [93, 26], [103, 42], true), say('fill', 'h9', t.fill, [70, 23], 'thought')], move: { h7: [90.6, 51.6], o3: [86.6, 50], h9: [88, 32], h11: [87, 17], h10: [76, 38], o4: [87.6, 41], o5: [91.6, 29.6], o2: [88.6, 20.6], o1: [102.4, 37] } },
+        { title: t.cut, ball: [97, 36.6], add: [light('box', [93, 26], [103, 42], true)], move: { h9: [95.6, 36], h7: [91.4, 51.6], o5: [95.6, 31.6], o4: [91.6, 40.4], h11: [95, 22], o2: [93, 20], h10: [85, 39], o3: [88, 49], o1: [103.2, 36.2] } },
+        { title: t.goal, seconds: 0.7, ball: [106.6, 32], move: { h9: [97, 35.6], o1: [103.4, 35] } },
+      ],
+    }),
+  ];
+}
+
+const FILMS = { attract, high, low, striker, lose, inside, target, wide };
 /** Each film: the board and its title slide. */
 export const TACTICS = Object.fromEntries(Object.keys(FILMS).map((name) => [name, { scene: FILMS[name], title: (lang) => TITLES[lang][name] }]));

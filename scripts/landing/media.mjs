@@ -26,7 +26,7 @@ const BASE = process.env.BASE_URL ?? 'http://localhost:3000';
 const OUT = process.env.OUT_DIR ?? resolve(fileURLToPath(import.meta.url), '../../../apps/web/public/landing');
 const [only, onlyLang, onlyScene] = process.argv.slice(2);
 const LANGS = ['en', 'pl', 'es'].filter((lang) => !onlyLang || lang === onlyLang);
-/** A film of several boards is one after another, each seen from close. */
+/** A film may have several shots, each seen from close. */
 const SCENES = { match, rondo, throwin, ...TACTICS };
 
 const work = await mkdtemp(join(tmpdir(), 'tmc-landing-'));
@@ -64,7 +64,7 @@ async function encode(input, name, scale, { inputOptions = [], poster = 0, crf =
 
 async function save(lang, scene, file, portrait) {
   const viewport = portrait ? { width: 540, height: 960 } : { width: 1280, height: 720 };
-  const page = await openBoard(lang, scene(lang, portrait), { viewport, acceptDownloads: true });
+  const page = await openBoard(lang, scene, { viewport, acceptDownloads: true });
   const play = page.getByTestId('open-show').or(page.getByTestId('motion-play')).first();
   await play.click();
   await page.locator('[data-testid=show][data-state=playing]').waitFor();
@@ -144,18 +144,29 @@ async function joinFilms(parts, file) {
     '-map', `[x${parts.length - 1}]`, '-c:v', 'libx264', '-crf', '12', '-preset', 'veryfast', '-f', 'mp4', file]);
 }
 
+/** Between two shots of one film: without the camera's first tilt and the long last look. */
+async function shot(part, first, last) {
+  const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', part]);
+  const from = first ? 0 : 0.95;
+  const file = `${part}-shot`;
+  await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(from), '-i', part, '-t', String(Number(stdout) - from - (last ? 0 : 1.2)),
+    '-an', '-c:v', 'libx264', '-crf', '12', '-preset', 'veryfast', '-f', 'mp4', file]);
+  return file;
+}
+
 async function show(lang, name, portrait) {
   const file = join(work, `${name}-${lang}-${portrait}`);
-  const films = [SCENES[name]].flat();
-  const scenes = films.map((film) => film.scene ?? film);
-  const parts = scenes.map((_, i) => `${file}-${i}`);
-  await Promise.all(scenes.map((scene, i) => save(lang, scene, parts[i], portrait)));
-  const titled = !!films[0].title;
-  if (titled) {
-    const titles = await Promise.all(parts.map((part, i) => title(part, films[i].title(lang))));
-    await joinFilms(parts.flatMap((part, i) => [titles[i], part]), file);
+  const film = SCENES[name];
+  const shots = [(film.scene ?? film)(lang, portrait)].flat();
+  const parts = shots.map((_, i) => `${file}-${i}`);
+  await Promise.all(shots.map((board, i) => save(lang, board, parts[i], portrait)));
+  if (film.title) {
+    const slide = await title(parts[0], film.title(lang));
+    const cut = await Promise.all(parts.map((part, i) => shot(part, i === 0, i === parts.length - 1)));
+    await joinFilms([slide, ...cut], file);
   }
-  await encode(titled ? file : parts[0], `${portrait ? 'phone' : 'show'}-${name}-${lang}`, portrait ? '540:-2' : '1280:-2', { poster: 1.6, crf: titled ? 29 : 27 });
+  const size = portrait ? '540:-2' : film.title ? '1600:-2' : '1280:-2';
+  await encode(film.title ? file : parts[0], `${portrait ? 'phone' : 'show'}-${name}-${lang}`, size, { poster: 1.6, crf: film.title ? 28 : 27 });
 }
 
 /** The board on an iPad: add a move, lead two players and the ball with a finger, play. */
@@ -274,7 +285,7 @@ async function details() {
 
 const jobs = [];
 for (const lang of LANGS) {
-  if (!only || only === 'show') for (const name of Object.keys(SCENES)) if (onlyScene ? onlyScene.split(',').includes(name) : name === 'wide' || !(name in TACTICS)) jobs.push(() => show(lang, name, false));
+  if (!only || only === 'show') for (const name of Object.keys(SCENES)) if (onlyScene ? onlyScene.split(',').includes(name) : name === 'attract' || !(name in TACTICS)) jobs.push(() => show(lang, name, false));
   if (!only || only === 'phone') jobs.push(() => show(lang, 'match', true));
   if (!only || only === 'touch') jobs.push(() => ipad(lang));
 }

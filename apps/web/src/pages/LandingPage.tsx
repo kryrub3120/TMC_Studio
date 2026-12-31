@@ -126,7 +126,7 @@ export function LandingPage() {
             <div className="tmc-results">
               <figure className="is-film">
                 <div className="tmc-shot">
-                  <Film name={`show-wide-${language}`} width={1280} height={720} label={t('landing.results.filmAlt')} className="h-full w-full" />
+                  <Film name={`show-attract-${language}`} width={1280} height={720} label={t('landing.results.filmAlt')} className="h-full w-full" />
                 </div>
                 <figcaption><h3>{t('landing.results.filmTitle')}</h3><p>{t('landing.results.filmDesc')}</p></figcaption>
               </figure>

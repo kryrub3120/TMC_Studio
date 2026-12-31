@@ -1,7 +1,7 @@
 /**
  * The move on the home page pitch, and the same move as a TMC Studio board, so
  * "open the full board" shows exactly what the visitor arranged. It is the
- * 1-4-2-4 build-up of the film below it (`wide` in scripts/landing/tactics.mjs),
+ * 1-4-2-4 build-up of the film below it (`attract` in scripts/landing/tactics.mjs),
  * played on to a goal. Moves are written in metres (from the left goal line,
  * across the pitch); every place handed out is in board units, 10 to a metre.
  */
@@ -52,8 +52,8 @@ export const clampTarget = ([x, y]: Point): Point => [
   Math.round(Math.max(200, Math.min(580, y))),
 ];
 
-/** The run of the seven in behind: from, bend, to. */
-const RUN_BEHIND: Point[] = [[61, 58], [67, 58.4], [71, 53.6]].map((place) => px(place as Point));
+/** The seven has come to the ball with its marker; the run in behind: from, bend, to. */
+const RUN_BEHIND: Point[] = [[56, 53], [62, 63.6], [71, 53.6]].map((place) => px(place as Point));
 
 interface Move {
   /** Seconds of the start and the end. */
@@ -65,7 +65,7 @@ interface Move {
 /** The ten drops by itself, over two moves, to where the visitor put it. */
 const DROP: [number, number] = [2.1, 4.2];
 
-/** The film's five moves, then into the box, the cut-back and the goal. */
+/** Short to draw them in, the ten between the lines, the seven in behind, the nine into the box. */
 function moves(target: Point): Move[] {
   const [d, w]: Point = [(target[0] - 40) / 10, (target[1] - 40) / 10];
   const wing = 51.8;
@@ -75,7 +75,7 @@ function moves(target: Point): Move[] {
     { time: [0.6, 1.6], ball: [12.4, 47.6], players: { h5: [11, 47.4], h1: [7, 36], o10: [15.4, 44.4], o9: [16, 31], o11: [23, 57], o6: [28, 44], o8: [28, 29], o7: [25, 17], h8: [25, 46.6], h2: [21, 61.6] } },
     { time: [2.1, 2.9], ball: [8.8, 36.6], players: { h1: [7.4, 36], o10: [13.8, 41], o9: [15, 30.6], o4: [57.4, 39], o5: [59, 29], h9: [56.6, 24.4], h6: [25, 25] } },
     { time: [3.4, 4.4], ball: [d - 1.2, w + 0.2], players: { o4: [Math.max(54, d + 4.5), 38], o10: [15, lane(15) + 3.5], o9: [15, lane(15) - 6], o6: [31, lane(31) + 6.5], o8: [31, lane(31) - 6.5] } },
-    { time: [4.6, 5.5], ball: [54.6, 35], players: { h10: [53, 34.6], h11: [60, 12], h9: [61.4, 25], h7: [61, 58], o4: [60.4, 36], o5: [64, 29], o2: [63, 15], o3: [63, 53], o6: [42, 40], o8: [42, 31], h8: [36, 45], h6: [36, 25] } },
+    { time: [4.6, 5.5], ball: [54.6, 35], players: { h10: [53, 34.6], h11: [60, 12], h9: [61.4, 25], h7: [56, 53], o4: [60.4, 36], o5: [64, 29], o2: [63, 15], o3: [60, 54], o6: [42, 40], o8: [42, 31], h8: [36, 45], h6: [36, 25] } },
     { time: [5.7, 7.1], ball: [72.6, 54], players: { h7: [71, 53.6], o3: [67.2, 52.6], o4: [66, 39.6], o5: [69, 30], o2: [67, 18], h9: [70, 25], h11: [69, 13], h10: [57, 35], o1: [101, 35.4] } },
     { time: [7.2, 8.4], ball: [91.6, wing], players: { h7: [90, wing - 0.4], o3: [85.6, wing - 2.4], o4: [87, 39], o5: [91, 28], o2: [86, 20], h9: [87, 27.6], h11: [86, 15], h10: [73, 38], h8: [54, 45], h6: [52, 27], o6: [62, 42], o8: [60, 31], o1: [102.6, 37.4] } },
     { time: [8.5, 9.2], ball: [95.8, 34.4], players: { h7: [90.6, wing], h9: [94.4, 33.6], o3: [88, wing - 2.6], o4: [90.6, 38], o5: [97, 29.6], o2: [92, 20.6], h11: [94, 18], h10: [82, 38], o1: [103, 35.8] } },
