@@ -67,7 +67,7 @@ import { bodyOutline, flatOutline } from './bodyOutline';
 import { bestTilt, createCamera, DEFAULT_MARGIN, isTurned, type Camera, type Frame, type ScreenPoint } from './camera';
 import { drawArrow } from './drawArrow';
 import { drawEquipment, drawGoal } from './drawEquipment';
-import { drawMark, markSize, markWidth } from './drawMark';
+import { drawMark, MARK_LENGTH, markSize, markWidth } from './drawMark';
 import { fillTall, frameOf, hullOf, wholeFrame } from './framing';
 import { shade } from './shade';
 import type { StageAssets } from './StageSource';
@@ -316,10 +316,15 @@ export class ShowRenderer {
     return height > width;
   }
 
+  /** A small screen: the mark takes so much of the width that a caption has no room beside it. */
+  private markCrowds(): boolean {
+    return markSize(this.width, this.height) * (MARK_LENGTH + 1.6) > this.width * 0.35;
+  }
+
   /** Under the letters: the lower left corner belongs to the mark, and a narrow screen has no room beside it. */
   private captionLift(): number {
     const mark = markSize(this.width, this.height);
-    return this.show.mark && (!this.isWide() || this.captionStyle?.align === 'left') ? mark * 2.9 : mark;
+    return this.show.mark && (!this.isWide() || this.captionStyle?.align === 'left' || this.markCrowds()) ? mark * 2.9 : mark;
   }
 
   private isWide(): boolean {
@@ -1137,8 +1142,8 @@ export class ShowRenderer {
     const wide = this.isWide();
     const align = band?.align ?? chosen ?? 'center';
     // Beside each other on a wide screen: a plate in the middle must end before the mark.
-    const beside = wide && align === 'center' && this.show.mark;
-    const room = band?.maxWidth ?? (wide
+    const beside = wide && align === 'center' && this.show.mark && !this.markCrowds();
+    const room = band?.maxWidth ?? (wide && !(this.show.mark && this.markCrowds())
       ? Math.min(width * 0.56, beside ? width - 2 * (markWidth(ctx, markSize(width, height)) + markSize(width, height) * 1.6) : width)
       : width - 32);
     const { printed } = this;
