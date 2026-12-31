@@ -143,7 +143,7 @@ export function InvitePage() {
             </p>
             <Link
               to="/board"
-              className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-accent text-white text-sm font-medium hover:opacity-90 transition-opacity"
+              className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-accent text-[#062016] text-sm font-medium hover:opacity-90 transition-opacity"
             >
               {t('invitePage.goToApp')}
             </Link>
@@ -181,7 +181,7 @@ export function InvitePage() {
                 <p className="text-sm text-muted">{t('invitePage.ready.signInPrompt', { email: invitation.email })}</p>
                 <Link
                   to="/board"
-                  className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-accent text-white text-sm font-medium hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-accent text-[#062016] text-sm font-medium hover:opacity-90 transition-opacity"
                 >
                   {t('invitePage.ready.signIn')}
                 </Link>
@@ -199,7 +199,7 @@ export function InvitePage() {
                 <button
                   onClick={handleAccept}
                   disabled={isAccepting || isDeclining}
-                  className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-accent text-white text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+                  className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-accent text-[#062016] text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
                 >
                   {isAccepting ? t('invitePage.ready.accepting') : t('invitePage.ready.accept')}
                 </button>

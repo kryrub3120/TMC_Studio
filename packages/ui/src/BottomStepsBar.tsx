@@ -164,7 +164,7 @@ export const BottomStepsBar: React.FC<BottomStepsBarProps> = ({
         <button
           data-testid="play-button"
           onClick={isPlaying ? onPause : onPlay}
-          className="p-2 rounded-md bg-accent text-white hover:bg-accent-hover transition-colors"
+          className="p-2 rounded-md bg-accent text-[#062016] hover:bg-accent-hover transition-colors"
           title={isPlaying ? t('bottomSteps.pause') : t('bottomSteps.play')}
         >
           {isPlaying ? (
@@ -266,7 +266,7 @@ export const BottomStepsBar: React.FC<BottomStepsBarProps> = ({
                   px-3 py-1.5 rounded-full text-xs font-medium
                   transition-all duration-fast pr-6 group-hover:pr-7
                   ${index === currentStepIndex
-                    ? 'bg-accent text-white shadow-sm'
+                    ? 'bg-accent text-[#062016] shadow-sm'
                     : 'bg-surface2 text-muted hover:text-text hover:bg-border'}
                 `}
                 title={onRenameStep ? t('bottomSteps.rename') : undefined}

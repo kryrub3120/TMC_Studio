@@ -1107,7 +1107,9 @@ export const pl: Dictionary = {
   },
   limits: {
     replaceBoard: 'Zastąp ją nową',
-    replaceConfirm: 'Obecna praca zniknie bezpowrotnie. Zastąpić ją nową?',
+    replaceTitle: 'Zastąpić obecną grafikę?',
+    replaceText: 'Obecna praca zniknie bezpowrotnie.',
+    replace: 'Zastąp',
     guestTitle: 'Masz już akcję na tablicy',
     freeTitle: 'Osiągnięto limit planu Free',
     freeOne: 'Masz już {{count}} {{resource}} — plan Free pozwala na {{max}}.',
@@ -1127,7 +1129,9 @@ export const pl: Dictionary = {
     projects: 'projekty',
     project: 'projekt',
   },
+  update: { title: 'Nowa wersja {{version}}', text: 'Zainstalujemy ją i otworzymy TMC Studio ponownie.', install: 'Zainstaluj', later: 'Później', retry: 'Spróbuj ponownie', downloading: 'Pobieranie… {{percent}}%', failedTitle: 'Aktualizacja się nie udała', failedText: 'Spróbuj ponownie albo wróć do tego później.' },
   folders: {
+    colors: { red: 'Czerwony', orange: 'Pomarańczowy', yellow: 'Żółty', green: 'Zielony', blue: 'Niebieski', purple: 'Fioletowy', gray: 'Szary' },
     createTitle: 'Utwórz folder',
     optionsTitle: 'Opcje folderu',
     name: 'Nazwa folderu',
@@ -1138,10 +1142,10 @@ export const pl: Dictionary = {
     save: 'Zapisz',
   },
   coaching: {
-    library: 'Biblioteka', projectName: 'Nazwa projektu', saving: 'Zapisywanie…', saved: 'Zapisano', saveError: 'Błąd zapisu', help: 'Szybki przewodnik', quickStart: 'Szybki start', start: 'Zaczynamy', backToBoard: 'Wróć do tablicy',
+    library: 'Biblioteka', projectName: 'Nazwa projektu', saving: 'Zapisywanie…', saved: 'Zapisano', saveError: 'Błąd zapisu', help: 'Szybki przewodnik', start: 'Zaczynamy', backToBoard: 'Wróć do tablicy',
     exercise: {
       workspaceTitle: 'Edytor ćwiczenia', nameLabel: 'Nazwa ćwiczenia', graphic: 'Grafika taktyczna', editGraphic: 'Edytuj grafikę na tablicy', editGraphicShort: 'Edytuj', drawOnBoard: 'Rysuj na tablicy', changeGraphic: 'Zmień grafikę', backToExercise: 'Zakończ edycję grafiki', noGraphic: 'Wybierz zapisaną grafikę albo otwórz tablicę i narysuj nową.', chooseGraphic: 'Wybierz grafikę z biblioteki', downloadPdf: 'Pobierz PDF', print: 'Drukuj', pdfError: 'Nie udało się utworzyć PDF. Spróbuj ponownie.', duration: 'Czas łącznie (min)', players: 'Liczba zawodników', intervals: 'Serie i przerwy', intervalsHint: 'Opcjonalnie zaplanuj np. 2 × 7 min z minutą przerwy.', clearIntervals: 'Wyczyść', sets: 'Serie', workMinutes: 'Praca (min)', restMinutes: 'Przerwa (min)', category: 'Kategoria / faza', categoryPlaceholder: 'np. rozgrzewka, pressing, budowanie', objective: 'Cel treningowy', objectivePlaceholder: 'Czego mają nauczyć się zawodnicy?', description: 'Treść ćwiczenia', descriptionPlaceholder: 'Opisz zasady i przebieg ćwiczenia.', organization: 'Organizacja', coachingPoints: 'Kluczowe wskazówki', progression: 'Progresja / regresja', equipment: 'Sprzęt',
-      guide: { title: 'Stwórz kompletne ćwiczenie', 1: { title: 'Dodaj grafikę', body: 'Wybierz istniejący rysunek albo wejdź do edytora tablicy i przygotuj nowe ustawienie.' }, 2: { title: 'Opisz pracę', body: 'Ustal cel, organizację, czas, liczbę zawodników i potrzebny sprzęt.' }, 3: { title: 'Zapisz i wykorzystaj', body: 'Ćwiczenie zapisuje się automatycznie i jest dostępne w każdym konspekcie.' } },
+      guide: { title: 'Stwórz kompletne ćwiczenie', 1: { title: 'Dodaj grafikę', body: 'Wybierz istniejący rysunek albo wejdź do edytora tablicy i przygotuj nowe ustawienie.' }, 2: { title: 'Opisz pracę', body: 'Ustal cel, organizację, czas, liczbę zawodników i potrzebny sprzęt.' }, 3: { title: 'Zapisz i wykorzystaj', body: 'Ćwiczenie zapisuje się automatycznie i jest dostępne w każdej sesji.' } },
     },
     print: {
       title: 'PDF sesji',
@@ -1180,6 +1184,7 @@ export const pl: Dictionary = {
     },
     card: { time: 'Czas', players: 'Zawodnicy', rest: 'Przerwa' },
     session: {
+      totalDistance: 'Dystans całkowity (TD)', highSpeedDistance: 'Szybki bieg (HSD)', sprintDistance: 'Dystans sprintem',
       cardPlayers: 'Zawodnicy',
       loadPresetGroups: 'Wczytaj grupy',
       exportPdf: 'Pobierz PDF', nameLabel: 'Nazwa sesji', downloadPdf: 'Pobierz PDF', downloadingPdf: 'Tworzenie PDF…', print: 'Drukuj', pdfError: 'Nie udało się utworzyć PDF. Spróbuj ponownie.', eyebrow: 'Sesja treningowa', totalTime: 'Łączny czas', date: 'Data', microcycleDay: 'Dzień mikrocyklu', venue: 'Miejsce', startTime: 'Godzina', staff: 'Sztab', objectives: 'Cele sesji', microcycle: 'Mikrocykl', mesocycle: 'Mezocykl', playerCount: 'Liczba', exerciseLibrary: 'Biblioteka ćwiczeń', exerciseLibraryHint: 'Dodawaj zapisane ćwiczenia bezpośrednio do sesji.', searchExercises: 'Szukaj ćwiczeń…', noExercises: 'Brak pasujących ćwiczeń.', trainingContent: 'Środki i treści treningowe', emptyPlan: 'Dodaj pierwsze ćwiczenie z biblioteki po lewej.', exerciseNotes: 'Treść, zasady, warianty i wskazówki…', squad: 'Kadra', newGroup: 'Nowa grupa', addGroup: 'Dodaj grupę pozycyjną', playersPlaceholder: 'Jeden zawodnik w wierszu', workOrganization: 'Organizacja pracy sztabu', addStaff: 'Dodaj członka sztabu', coach: 'Trener', beforeTraining: 'Przed treningiem', exerciseShort: 'Śr.', organizationNotes: 'Organizacja środków / przestrzeni', equipmentNotes: 'Sprzęt i przygotowanie', lineupNotes: 'Składy i dodatkowe notatki',
@@ -1358,9 +1363,8 @@ export const pl: Dictionary = {
     dragReorder: 'Przeciągnij, aby zmienić kolejność',
     expand: 'Rozwiń',
     collapse: 'Zwiń',
-    deleteTitle: 'Usuń projekt',
-    deleteDescription: 'Usunąć „{{name}}”? Możesz go przywrócić przez 7 dni.',
-    deleteFallback: 'Czy na pewno usunąć ten projekt?',
+    deleteTitle: 'Usunąć „{{name}}”?',
+    deleteDescription: 'Możesz przywrócić projekt przez 7 dni.',
     sort: {
       recent: 'Ostatnie',
       nameAsc: 'Nazwa (A-Z)',

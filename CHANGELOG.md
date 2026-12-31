@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Wszystkie okna mają jeden wygląd na komputerze, tablecie i telefonie: X zawsze w rogu ekranu, duże przyciski, Esc i „wstecz” zamykają po jednym oknie. Pytania („Usunąć „Rozgrzewka”?”) mówią, czego dotyczą.
+- Zastąpienie grafiki przez gościa pyta w oknie aplikacji zamiast w okienku przeglądarki.
+- Pytanie o dwie wersje tego samego pola w planie pokazuje obie i na telefonie nie chowa się już pod sesją.
+- Cennik nie pokazuje już „Aktualny plan” przy Free komuś, kto ma Pro albo Team.
 - „Zapisz film” na stronie głównej otwiera zapis z wybranym formatem, a sama akcja z tej strony nie zajmuje miejsca na tablicy bez konta, dopóki jej nie zmienisz.
 - Pro i Team kupuje się w jednym oknie: cena, konto i płatność. Cennik pokazuje to, co dostajesz w każdym planie.
 - Bez konta i w planie darmowym animacja ma do 10 kroków; dłuższe istniejące projekty działają jak dotąd.

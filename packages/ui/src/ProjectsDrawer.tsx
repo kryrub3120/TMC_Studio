@@ -8,6 +8,8 @@ import { CloseButton } from "./CloseButton.js";
 import { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { ContextMenu, ContextMenuItem } from "./ContextMenu";
 import { ConfirmModal } from "./ConfirmModal";
+import { Dialog } from "./Dialog";
+import { INPUT, LABEL, PRIMARY, QUIET } from "./dialogStyles";
 import { TrashView } from "./TrashView";
 import { useTranslation } from "./i18n.js";
 import { scrollHorizontalStrip } from "./horizontalWheel.js";
@@ -309,19 +311,19 @@ function ProjectTagEditor({ tags, onChange }: { tags: string[]; onChange: (tags:
   };
 
   return (
-    <div className="space-y-1" data-testid="project-tags">
-      <label htmlFor="project-tag-input" className="text-xs font-medium text-muted">
+    <div className={LABEL} data-testid="project-tags">
+      <label htmlFor="project-tag-input">
         {t("projects.tags")}
       </label>
-      <div className="flex flex-wrap items-center gap-1 rounded-md border border-border bg-surface2 px-2 py-1.5">
+      <div className="flex min-h-[52px] flex-wrap items-center gap-2 rounded-xl border border-border bg-surface2 px-3 py-1.5 font-normal focus-within:border-transparent focus-within:ring-2 focus-within:ring-accent">
         {tags.map((tag) => (
-          <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-xs text-text">
+          <span key={tag} className="inline-flex items-center rounded-full bg-accent/15 pl-3 text-sm text-text">
             {tag}
             <button
               type="button"
               onClick={() => onChange(tags.filter((existing) => existing !== tag))}
               aria-label={t("projects.removeTag", { tag })}
-              className="text-muted hover:text-red-400"
+              className="h-9 w-9 text-lg leading-none text-muted hover:text-red-400"
             >
               ×
             </button>
@@ -343,7 +345,7 @@ function ProjectTagEditor({ tags, onChange }: { tags: string[]; onChange: (tags:
             onBlur={addDraft}
             maxLength={MAX_TAG_LENGTH}
             placeholder={t("projects.addTag")}
-            className="min-w-[8rem] flex-1 bg-transparent text-xs text-text placeholder:text-muted focus:outline-none"
+            className="h-9 min-w-[8rem] flex-1 bg-transparent text-base text-text placeholder:text-muted/60 focus:outline-none"
           />
         )}
       </div>
@@ -1208,7 +1210,7 @@ export function ProjectsDrawer({
         </div>
         {/* Current badge */}
         {isCurrent && (
-          <span className="text-[10px] bg-accent text-white px-1.5 py-0.5 rounded-full flex-shrink-0">
+          <span className="text-[10px] bg-accent text-[#062016] px-1.5 py-0.5 rounded-full flex-shrink-0">
             {t("projects.current")}
           </span>
         )}
@@ -1582,7 +1584,7 @@ export function ProjectsDrawer({
                       ? setLibraryTutorialStep(null)
                       : setLibraryTutorialStep(libraryTutorialStep + 1)
                   }
-                  className="px-3 py-1.5 rounded-md bg-accent text-white text-xs font-semibold"
+                  className="px-3 py-1.5 rounded-md bg-accent text-[#062016] text-xs font-semibold"
                 >
                   {libraryTutorialStep === 2
                     ? t("projects.tutorial.done")
@@ -1706,7 +1708,7 @@ export function ProjectsDrawer({
                     onClick={() =>
                       onCreateProject("exercise", currentProject.id)
                     }
-                    className="w-full px-3 py-2 rounded-md bg-accent text-white text-sm font-semibold hover:bg-accent/90"
+                    className="w-full px-3 py-2 rounded-md bg-accent text-[#062016] text-sm font-semibold hover:bg-accent/90"
                     data-testid="create-exercise-from-graphic"
                   >
                     {t("projects.exercise.createFromThisGraphic")}
@@ -1906,7 +1908,7 @@ export function ProjectsDrawer({
                             type="button"
                             disabled={!selectedExerciseId}
                             onClick={addExerciseToSession}
-                            className="px-3 py-2 rounded-md bg-accent text-white text-xs font-semibold disabled:opacity-40"
+                            className="px-3 py-2 rounded-md bg-accent text-[#062016] text-xs font-semibold disabled:opacity-40"
                             data-testid="add-exercise-to-session"
                           >
                             {t("projects.session.add")}
@@ -2020,7 +2022,7 @@ export function ProjectsDrawer({
                       key={type}
                       type="button"
                       onClick={() => setTypeFilter(type)}
-                      className={`px-1.5 py-1.5 rounded-md text-[11px] font-medium ${typeFilter === type ? "bg-accent text-white" : "bg-surface2 text-muted hover:text-text"}`}
+                      className={`px-1.5 py-1.5 rounded-md text-[11px] font-medium ${typeFilter === type ? "bg-accent text-[#062016]" : "bg-surface2 text-muted hover:text-text"}`}
                     >
                       {type === "all"
                         ? t("projects.type.all")
@@ -2291,7 +2293,7 @@ export function ProjectsDrawer({
                 </p>
                 <button
                   onClick={onSignIn}
-                  className="mt-4 px-4 py-2 bg-accent hover:bg-accent/90 text-white text-sm font-medium rounded-lg transition-colors"
+                  className="mt-4 px-4 py-2 bg-accent hover:bg-accent/90 text-[#062016] text-sm font-medium rounded-lg transition-colors"
                 >
                   {t("projects.signIn")}
                 </button>
@@ -2387,14 +2389,8 @@ export function ProjectsDrawer({
           return (
             <ConfirmModal
               isOpen={true}
-              title={t("projects.deleteTitle")}
-              description={
-                projectToDelete
-                  ? t("projects.deleteDescription", {
-                      name: projectToDelete.name,
-                    })
-                  : t("projects.deleteFallback")
-              }
+              title={t("projects.deleteTitle", { name: projectToDelete?.name ?? "" })}
+              description={t("projects.deleteDescription")}
               confirmLabel={t("projects.delete")}
               cancelLabel={t("confirm.cancel")}
               danger={true}
@@ -2741,22 +2737,16 @@ export function ProjectsDrawer({
         </div>
 
         {libraryTutorialStep !== null && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/65 p-4" data-testid="library-tutorial">
-            <div className="w-full max-w-md rounded-md border border-border bg-surface shadow-2xl">
-              <div className="border-b border-border p-5">
-                <p className="text-xs font-semibold uppercase text-accent">{t("projects.tutorial.step", { current: libraryTutorialStep + 1 })}</p>
-                <h3 className="mt-2 text-xl font-semibold text-text">{t(`projects.tutorial.items.${libraryTutorialStep}.title`)}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted">{t(`projects.tutorial.items.${libraryTutorialStep}.body`)}</p>
-              </div>
-              <div className="flex justify-between p-4">
-                <button type="button" onClick={() => setLibraryTutorialStep(null)} className="px-3 py-2 text-sm text-muted">{t("projects.tutorial.close")}</button>
-                <div className="flex gap-2">
-                  {libraryTutorialStep > 0 && <button type="button" onClick={() => setLibraryTutorialStep((step) => Math.max(0, (step ?? 0) - 1))} className="rounded-md border border-border px-3 py-2 text-sm text-text">{t("projects.tutorial.back")}</button>}
-                  <button type="button" onClick={() => libraryTutorialStep === 2 ? setLibraryTutorialStep(null) : setLibraryTutorialStep((step) => Math.min(2, (step ?? 0) + 1))} className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-bg">{libraryTutorialStep === 2 ? t("projects.tutorial.done") : t("projects.tutorial.next")}</button>
-                </div>
-              </div>
+          <Dialog testId="library-tutorial" onClose={() => setLibraryTutorialStep(null)}
+            title={t(`projects.tutorial.items.${libraryTutorialStep}.title`)} description={t(`projects.tutorial.items.${libraryTutorialStep}.body`)}>
+            <p className="text-sm text-muted">{t("projects.tutorial.step", { current: libraryTutorialStep + 1 })}</p>
+            <div className="flex gap-3">
+              {libraryTutorialStep > 0 && <button type="button" onClick={() => setLibraryTutorialStep(libraryTutorialStep - 1)} className={QUIET}>{t("projects.tutorial.back")}</button>}
+              <button type="button" data-autofocus="" onClick={() => setLibraryTutorialStep(libraryTutorialStep === 2 ? null : libraryTutorialStep + 1)} className={PRIMARY}>
+                {t(libraryTutorialStep === 2 ? "projects.tutorial.done" : "projects.tutorial.next")}
+              </button>
             </div>
-          </div>
+          </Dialog>
         )}
       </div>
 
@@ -2765,70 +2755,44 @@ export function ProjectsDrawer({
         const project = projects.find((item) => item.id === organizeProjectId);
         if (!project) return null;
         return (
-          <div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
-            onClick={() => setOrganizeProjectId(null)}
-          >
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="organize-project-title"
-              data-testid="organize-project-dialog"
-              className="w-full max-w-sm space-y-4 rounded-lg border border-border bg-surface p-5 shadow-2xl"
-              onClick={(event) => event.stopPropagation()}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") setOrganizeProjectId(null);
-              }}
-            >
-              <h2 id="organize-project-title" className="truncate text-base font-semibold text-text">
-                {t("projects.organizeTitle", { name: project.name })}
-              </h2>
-              {onMoveToFolder && (
-                <div className="space-y-1">
-                  <label htmlFor="organize-project-folder" className="text-xs font-medium text-muted">
-                    {t("projects.folder")}
-                  </label>
-                  <select
-                    id="organize-project-folder"
-                    value={project.folderId ?? ""}
-                    onChange={(event) => onMoveToFolder(project.id, event.target.value || null)}
-                    className="w-full rounded-md border border-border bg-surface2 px-2 py-1.5 text-sm text-text"
-                  >
-                    <option value="">{t("projects.noFolder")}</option>
-                    {flattenFolders(folders).map(({ folder, depth }) => (
-                      <option key={folder.id} value={folder.id}>
-                        {"\u00a0\u00a0".repeat(depth)}
-                        {folder.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              {onUpdateProjectTags && (
-                <ProjectTagEditor
-                  tags={project.tags ?? []}
-                  onChange={(tags) => onUpdateProjectTags(project.id, tags)}
-                />
-              )}
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  autoFocus
-                  onClick={() => setOrganizeProjectId(null)}
-                  className="rounded-md bg-accent px-4 py-1.5 text-sm font-semibold text-white hover:bg-accent/90"
+          <Dialog testId="organize-project-dialog" hasInput title={t("projects.organize")} description={project.name}
+            onClose={() => setOrganizeProjectId(null)}>
+            {onMoveToFolder && (
+              <label className={LABEL}>
+                {t("projects.folder")}
+                <select
+                  aria-label={t("projects.folder")}
+                  value={project.folderId ?? ""}
+                  onChange={(event) => onMoveToFolder(project.id, event.target.value || null)}
+                  className={`${INPUT} font-normal`}
                 >
-                  {t("projects.done")}
-                </button>
-              </div>
-            </div>
-          </div>
+                  <option value="">{t("projects.noFolder")}</option>
+                  {flattenFolders(folders).map(({ folder, depth }) => (
+                    <option key={folder.id} value={folder.id}>
+                      {"\u00a0\u00a0".repeat(depth)}
+                      {folder.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {onUpdateProjectTags && (
+              <ProjectTagEditor
+                tags={project.tags ?? []}
+                onChange={(tags) => onUpdateProjectTags(project.id, tags)}
+              />
+            )}
+            <button type="button" data-autofocus="" onClick={() => setOrganizeProjectId(null)} className={PRIMARY}>
+              {t("projects.done")}
+            </button>
+          </Dialog>
         );
       })()}
       {deleteConfirmId && (
         <ConfirmModal
           isOpen
-          title={t("projects.deleteTitle")}
-          description={t("projects.deleteDescription", { name: projects.find((project) => project.id === deleteConfirmId)?.name ?? "" })}
+          title={t("projects.deleteTitle", { name: projects.find((project) => project.id === deleteConfirmId)?.name ?? "" })}
+          description={t("projects.deleteDescription")}
           confirmLabel={t("projects.delete")}
           cancelLabel={t("confirm.cancel")}
           danger

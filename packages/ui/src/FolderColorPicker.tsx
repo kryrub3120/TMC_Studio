@@ -1,6 +1,4 @@
-/**
- * Folder Color Picker - Select folder color
- */
+import { useTranslation } from './i18n.js';
 
 interface FolderColorPickerProps {
   currentColor: string;
@@ -8,30 +6,24 @@ interface FolderColorPickerProps {
 }
 
 const FOLDER_COLORS = [
-  { name: 'Red', value: '#ef4444', icon: '🔴' },
-  { name: 'Orange', value: '#f97316', icon: '🟠' },
-  { name: 'Yellow', value: '#eab308', icon: '🟡' },
-  { name: 'Green', value: '#22c55e', icon: '🟢' },
-  { name: 'Blue', value: '#3b82f6', icon: '🔵' },
-  { name: 'Purple', value: '#a855f7', icon: '🟣' },
-  { name: 'Gray', value: '#6b7280', icon: '⚪' },
-];
+  ['red', '#ef4444'],
+  ['orange', '#f97316'],
+  ['yellow', '#eab308'],
+  ['green', '#22c55e'],
+  ['blue', '#3b82f6'],
+  ['purple', '#a855f7'],
+  ['gray', '#6b7280'],
+] as const;
 
 export function FolderColorPicker({ currentColor, onSelectColor }: FolderColorPickerProps) {
+  const { t } = useTranslation();
   return (
-    <div className="grid grid-cols-4 gap-2 p-2">
-      {FOLDER_COLORS.map((color) => (
-        <button
-          key={color.value}
-          onClick={() => onSelectColor(color.value)}
-          className={`p-2 rounded-lg transition-all ${
-            currentColor === color.value
-              ? 'bg-accent/20 ring-2 ring-accent'
-              : 'hover:bg-surface2'
-          }`}
-          title={color.name}
-        >
-          <span className="text-2xl">{color.icon}</span>
+    <div className="grid grid-cols-7 justify-items-center">
+      {FOLDER_COLORS.map(([name, value]) => (
+        <button key={value} type="button" aria-label={t(`folders.colors.${name}`)} title={t(`folders.colors.${name}`)}
+          aria-pressed={currentColor === value} onClick={() => onSelectColor(value)}
+          className="flex aspect-square w-full max-w-11 items-center justify-center rounded-full">
+          <span className={`h-[82%] w-[82%] rounded-full ${currentColor === value ? 'ring-[2.5px] ring-text ring-offset-2 ring-offset-surface' : ''}`} style={{ background: value }} />
         </button>
       ))}
     </div>

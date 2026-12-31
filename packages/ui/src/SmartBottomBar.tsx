@@ -206,7 +206,7 @@ const QuickActionBtn: React.FC<{
       flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium
       transition-all duration-fast active:scale-95
       ${accent
-        ? 'bg-accent text-white hover:bg-accent-hover shadow-sm shadow-accent/20'
+        ? 'bg-accent text-[#062016] hover:bg-accent-hover shadow-sm shadow-accent/20'
         : 'bg-surface2 text-muted hover:text-text hover:bg-border border border-border'
       }
     `}

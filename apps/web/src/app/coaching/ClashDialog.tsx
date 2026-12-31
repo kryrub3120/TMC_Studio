@@ -1,31 +1,41 @@
-import { useTranslation } from '@tmc/ui';
+import { Dialog, PRIMARY, QUIET, useTranslation } from '@tmc/ui';
+import { useState } from 'react';
 import { resolveClash, useSharedPlanStore } from '../../store/sharedPlan';
 
-/** The same text changed by me and by someone else: I choose what stays. */
+/** The same text changed by me and by someone else: I choose what stays, so there is no way to just close it. */
 export function ClashDialog() {
   const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
   const clash = useSharedPlanStore((s) => s.clashes?.[0]);
   if (!clash) return null;
   const versions = [['mine', clash.mine], ['theirs', clash.theirs]] as const;
+  const keep = async (which: 'mine' | 'theirs' | 'both') => {
+    setBusy(true);
+    try {
+      await resolveClash(clash, which);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
-      <div role="alertdialog" aria-labelledby="clash-title" className="flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto rounded-3xl border border-border bg-surface p-5 text-text">
-        <h2 id="clash-title" className="text-lg font-bold">{t('club.clash.title')}</h2>
-        <p className="text-sm text-muted">{t('club.clash.text', { field: t(`coaching.session.${clash.field}`) })}</p>
+    <Dialog size="question" role="alertdialog" history={false} busy={busy} testId="clash" title={t('club.clash.title')}
+      description={t('club.clash.text', { field: t(`coaching.session.${clash.field}`) })}>
+      <div className="flex flex-col gap-3">
         {versions.map(([who, text]) => (
-          <div key={who} className="rounded-2xl bg-surface2 p-3 text-sm">
+          <div key={who} className="rounded-xl border border-border bg-surface2 p-4 text-[15px] leading-[22px] text-text">
             <b className="mb-1 block">{t(`club.clash.${who}Label`)}</b>
-            <span className="whitespace-pre-wrap">{text}</span>
+            <span className="whitespace-pre-wrap break-words">{text}</span>
           </div>
         ))}
-        <div className="flex flex-wrap justify-end gap-2">
-          {(['mine', 'theirs', 'both'] as const).map((keep) => (
-            <button key={keep} type="button" onClick={() => void resolveClash(clash, keep)}
-              className="min-h-11 rounded-2xl bg-surface2 px-4 text-sm font-semibold">{t(`club.clash.${keep}`)}</button>
-          ))}
+      </div>
+      <div className="flex flex-col gap-3">
+        <button type="button" data-autofocus="" className={PRIMARY} disabled={busy} onClick={() => void keep('both')}>{t('club.clash.both')}</button>
+        <div className="flex gap-3">
+          <button type="button" className={QUIET} disabled={busy} onClick={() => void keep('mine')}>{t('club.clash.mine')}</button>
+          <button type="button" className={QUIET} disabled={busy} onClick={() => void keep('theirs')}>{t('club.clash.theirs')}</button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

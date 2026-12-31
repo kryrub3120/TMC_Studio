@@ -27,7 +27,7 @@ async function openLibrary(page: Page) {
 async function deleteProject(page: Page, name: string) {
   await library(page).getByRole('button', { name: `Project actions for ${name}`, exact: true }).first().click();
   await page.getByRole('menuitem', { name: /Delete/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(library(page).getByRole('button', { name: `Project actions for ${name}`, exact: true })).toHaveCount(0);
 }
 

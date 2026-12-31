@@ -121,8 +121,6 @@ export type { ContextMenuItem } from './ContextMenu.js';
 export { FolderColorPicker } from './FolderColorPicker.js';
 
 // Club Premium Onboarding (Sprint H3)
-export { ClubWelcomeModal } from './ClubWelcomeModal.js';
-export type { ClubWelcomeModalProps } from './ClubWelcomeModal.js';
 export { FolderOptionsModal } from './FolderOptionsModal.js';
 export { CreateFolderModal } from './CreateFolderModal.js';
 export { SettingsModal, SETTINGS_PANEL_SPACE } from './SettingsModal.js';
@@ -133,6 +131,8 @@ export { LimitReachedModal } from './LimitReachedModal.js';
 export { isDialogOpen, useDialog } from './useDialog.js';
 export { useLayer, setEscapeGuard, setExitPrompt, setExitPromptOpen, askToLeave, hasPageBehind, openPage } from './backStack.js';
 export { CloseButton } from './CloseButton.js';
+export { Dialog, Question, type DialogProps, type QuestionProps } from './Dialog.js';
+export { DANGER, INPUT, LABEL, LINK, PRIMARY, QUIET } from './dialogStyles.js';
 export { ConfirmModal } from './ConfirmModal.js';
 export type { ConfirmModalProps } from './ConfirmModal.js';
 export { Footer } from './Footer.js';

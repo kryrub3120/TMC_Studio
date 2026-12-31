@@ -3,10 +3,10 @@
  * TMC Studio - Product-Led Growth UX
  */
 
-import { useMemo } from 'react';
+import { useState } from 'react';
 import { useTranslation } from './i18n.js';
-import { CloseButton } from './CloseButton.js';
-import { useDialog } from './useDialog.js';
+import { Benefits, Dialog, Question } from './Dialog.js';
+import { LINK, PRIMARY, QUIET } from './dialogStyles.js';
 
 type LimitType =
   | 'guest-step'
@@ -41,136 +41,46 @@ export function LimitReachedModal({
   onSeePlans,
 }: LimitReachedModalProps) {
   const { t } = useTranslation();
-  const dialogRef = useDialog(isOpen, onClose);
-  const content = useMemo(() => {
-    // A guest only meets this about projects: the step limit opens the Pro window.
-    if (type === 'guest-project') {
-      return {
-        title: t('limits.guestTitle'),
-        context: null,
-        description: t('limits.guestDescription'),
-        benefits: t('limits.guestBenefits').split('|'),
-        primaryCTA: t('limits.keepBoth'),
-        primaryAction: () => { onKeepBoth(); onSignup(); },
-        progressLabel: null,
-      };
-    }
-    const isStep = type === 'free-step';
-    const resourceName = t(`limits.${isStep ? 'steps' : 'projects'}`);
-    const resourceNameSingular = t(`limits.${isStep ? 'step' : 'project'}`);
-    return {
-      title: t('limits.freeTitle'),
-      context: currentCount === 1
-        ? t('limits.freeOne', { count: currentCount, resource: resourceNameSingular, max: maxCount })
-        : t('limits.freeMany', { count: currentCount, resource: resourceName }),
-      description: t('limits.freeDescription'),
-      benefits: t('limits.proBenefits').split('|'),
-      primaryCTA: t('limits.upgradePro'),
-      primaryAction: onUpgrade,
-      progressLabel: t('limits.freePlan'),
-    };
-  }, [type, currentCount, maxCount, onSignup, onKeepBoth, onUpgrade, t]);
-
+  const [replacing, setReplacing] = useState(false);
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-modal flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div 
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-        onClick={onClose}
-      />
-      
-      {/* Modal */}
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="limit-modal-title"
-        className="relative max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface shadow-2xl outline-none"
-      >
-        {/* Close button */}
-        <CloseButton corner onClick={onClose} />
+  // A guest only meets this about projects: the step limit opens the Pro window.
+  const guest = type === 'guest-project';
+  const isStep = type === 'free-step';
+  const used = currentCount === 1
+    ? t('limits.freeOne', { count: currentCount, resource: t(`limits.${isStep ? 'step' : 'project'}`), max: maxCount })
+    : t('limits.freeMany', { count: currentCount, resource: t(`limits.${isStep ? 'steps' : 'projects'}`) });
 
-        {/* Content */}
-        <div className="p-6 text-center sm:p-8">
-          {/* Title */}
-          <h2 id="limit-modal-title" className="mb-3 px-8 text-2xl font-bold text-text">
-            {content.title}
-          </h2>
-          
-          {content.context && (
-            <>
-              <p className="text-text text-sm mb-4 font-medium">{content.context}</p>
-              <div className="mb-6 px-4">
-                <div className="flex items-center justify-between text-xs text-muted mb-1.5">
-                  <span>{content.progressLabel}</span>
-                  <span className="font-mono font-semibold">{currentCount} / {maxCount}</span>
-                </div>
-                <div className="h-2 bg-surface2 rounded-full overflow-hidden">
-                  <div className="h-full bg-accent transition-all duration-300 rounded-full" style={{ width: `${(currentCount / maxCount) * 100}%` }} />
-                </div>
-              </div>
-            </>
+  return (
+    <>
+      <Dialog title={t(guest ? 'limits.guestTitle' : 'limits.freeTitle')}
+        description={guest ? t('limits.guestDescription') : used} onClose={onClose}>
+        {!guest && (
+          <div className="flex items-center gap-3 text-sm text-text">
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface2">
+              <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, (currentCount / maxCount) * 100)}%` }} />
+            </div>
+            <span className="font-semibold">{currentCount} / {maxCount}</span>
+          </div>
+        )}
+        <Benefits title={t('limits.whatYouGet')} items={t(guest ? 'limits.guestBenefits' : 'limits.proBenefits').split('|')} />
+        <div className="flex flex-col gap-3">
+          <button type="button" className={PRIMARY} onClick={guest ? () => { onKeepBoth(); onSignup(); } : onUpgrade}>
+            {t(guest ? 'limits.keepBoth' : 'limits.upgradePro')}
+          </button>
+          {guest && onReplaceGuestBoard && (
+            <button type="button" className={QUIET} onClick={() => setReplacing(true)}>{t('limits.replaceBoard')}</button>
           )}
-          
-          {/* Description */}
-          <p className="text-muted text-sm mb-6 leading-relaxed">
-            {content.description}
-          </p>
-          
-          {/* Benefits */}
-          <div className="bg-surface2 border border-border rounded-xl p-4 mb-6 text-left">
-            <p className="text-xs font-semibold text-muted uppercase tracking-wide mb-3">
-              {t('limits.whatYouGet')}
-            </p>
-            <ul className="space-y-2">
-              {content.benefits.map((benefit, index) => (
-                <li key={index} className="flex items-center gap-2 text-text text-sm">
-                  <svg className="w-5 h-5 text-accent flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span>{benefit}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          
-          {/* CTAs */}
-          <div className="space-y-3">
-            {/* Primary CTA */}
-            <button
-              onClick={content.primaryAction}
-              className="w-full px-6 py-3 bg-accent hover:bg-accent-hover text-[#062016] font-semibold rounded-lg transition-colors"
-            >
-              {content.primaryCTA}
-            </button>
-            
-            {type === 'guest-project' && onReplaceGuestBoard && (
-              <button
-                onClick={() => {
-                  if (window.confirm(t('limits.replaceConfirm'))) onReplaceGuestBoard();
-                }}
-                className="w-full px-4 py-3 text-sm text-text border border-border rounded-lg hover:bg-surface2"
-              >
-                {t('limits.replaceBoard')}
-              </button>
-            )}
-            <button
-              onClick={onSeePlans}
-              className="w-full min-h-11 px-6 py-2 text-sm text-muted hover:text-text transition-colors"
-            >
-              {t('limits.comparePlans')}
-            </button>
-            
-            {/* Microcopy - reassuring */}
-            <p className="text-xs text-muted text-center pt-1">
-              {t('limits.reassurance')}
-            </p>
-          </div>
+          <button type="button" className={`${LINK} self-center`} onClick={onSeePlans}>{t('limits.comparePlans')}</button>
         </div>
-      </div>
-    </div>
+        <p className="text-sm text-muted">{t('limits.reassurance')}</p>
+      </Dialog>
+      {replacing && onReplaceGuestBoard && (
+        <Question danger title={t('limits.replaceTitle')} description={t('limits.replaceText')}
+          confirmLabel={t('limits.replace')} cancelLabel={t('confirm.cancel')}
+          onCancel={() => setReplacing(false)}
+          onConfirm={() => { setReplacing(false); onReplaceGuestBoard(); }} />
+      )}
+    </>
   );
 }

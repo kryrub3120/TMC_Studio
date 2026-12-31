@@ -808,7 +808,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         {!isOpen && (
           <button
             onClick={onToggle}
-            className="absolute -left-12 top-3 z-canvas w-10 h-10 rounded-l-md bg-accent shadow-lg flex items-center justify-center text-white hover:bg-accent-hover transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+            className="absolute -left-12 top-3 z-canvas w-10 h-10 rounded-l-md bg-accent shadow-lg flex items-center justify-center text-[#062016] hover:bg-accent-hover transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             title={t('inspector.openInspector')}
             aria-label={t('inspector.openInspectorPanelAria')}
           >
@@ -825,7 +825,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         {!isOpen && (!phone || selectedCount > 0) && (
           <button
             onClick={() => setIsSheetOpen(true)}
-            className={`fixed ${phone ? 'bottom-36' : 'bottom-20'} right-4 z-30 w-10 h-10 rounded-full bg-accent shadow-lg flex items-center justify-center text-white hover:bg-accent-hover active:scale-95 transition-all duration-fast [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11`}
+            className={`fixed ${phone ? 'bottom-36' : 'bottom-20'} right-4 z-30 w-10 h-10 rounded-full bg-accent shadow-lg flex items-center justify-center text-[#062016] hover:bg-accent-hover active:scale-95 transition-all duration-fast [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11`}
             aria-label={t('inspector.openInspectorPanelAria')}
             title={t('inspector.inspectorTitle')}
           >

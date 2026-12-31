@@ -1107,7 +1107,9 @@ export const es: Dictionary = {
   },
   limits: {
     replaceBoard: 'Sustituirla por la nueva',
-    replaceConfirm: 'Se perderá el trabajo actual de forma permanente. ¿Quieres sustituirlo por lo nuevo?',
+    replaceTitle: '¿Reemplazar el gráfico actual?',
+    replaceText: 'El trabajo actual se perderá para siempre.',
+    replace: 'Reemplazar',
     guestTitle: 'Ya tienes una jugada en la pizarra',
     freeTitle: 'Límite del plan Free alcanzado',
     freeOne: 'Ya tienes {{count}} {{resource}} — el plan Free permite {{max}}.',
@@ -1127,7 +1129,9 @@ export const es: Dictionary = {
     projects: 'proyectos',
     project: 'proyecto',
   },
+  update: { title: 'Nueva versión {{version}}', text: 'La instalaremos y volveremos a abrir TMC Studio.', install: 'Instalar', later: 'Más tarde', retry: 'Reintentar', downloading: 'Descargando… {{percent}}%', failedTitle: 'No se pudo actualizar', failedText: 'Inténtalo de nuevo o hazlo más tarde.' },
   folders: {
+    colors: { red: 'Rojo', orange: 'Naranja', yellow: 'Amarillo', green: 'Verde', blue: 'Azul', purple: 'Morado', gray: 'Gris' },
     createTitle: 'Crear carpeta',
     optionsTitle: 'Opciones de carpeta',
     name: 'Nombre de carpeta',
@@ -1138,7 +1142,7 @@ export const es: Dictionary = {
     save: 'Guardar',
   },
   coaching: {
-    library: 'Biblioteca', projectName: 'Nombre del proyecto', saving: 'Guardando…', saved: 'Guardado', saveError: 'Error al guardar', help: 'Guía rápida', quickStart: 'Inicio rápido', start: 'Empezar', backToBoard: 'Volver a la pizarra',
+    library: 'Biblioteca', projectName: 'Nombre del proyecto', saving: 'Guardando…', saved: 'Guardado', saveError: 'Error al guardar', help: 'Guía rápida', start: 'Empezar', backToBoard: 'Volver a la pizarra',
     exercise: {
       workspaceTitle: 'Editor de ejercicio', nameLabel: 'Nombre del ejercicio', graphic: 'Gráfico táctico', editGraphic: 'Editar gráfico en la pizarra', editGraphicShort: 'Editar', drawOnBoard: 'Dibujar en la pizarra', changeGraphic: 'Cambiar gráfico', backToExercise: 'Terminar edición del gráfico', noGraphic: 'Elige un gráfico guardado o abre la pizarra para crear uno.', chooseGraphic: 'Elegir gráfico de la biblioteca', downloadPdf: 'Descargar PDF', print: 'Imprimir', pdfError: 'No se pudo crear el PDF. Inténtalo de nuevo.', duration: 'Duración total (min)', players: 'Jugadores', intervals: 'Series y pausas', intervalsHint: 'Planifica, por ejemplo, 2 × 7 min con un minuto de pausa.', clearIntervals: 'Limpiar', sets: 'Series', workMinutes: 'Trabajo (min)', restMinutes: 'Pausa (min)', category: 'Categoría / fase', categoryPlaceholder: 'p. ej. calentamiento, presión, salida', objective: 'Objetivo', objectivePlaceholder: '¿Qué deben aprender los jugadores?', description: 'Contenido del ejercicio', descriptionPlaceholder: 'Describe las reglas y el desarrollo.', organization: 'Organización', coachingPoints: 'Puntos clave', progression: 'Progresión / regresión', equipment: 'Material',
       guide: { title: 'Crea un ejercicio completo', 1: { title: 'Añade el gráfico', body: 'Elige un dibujo existente o prepara uno nuevo en el editor de pizarra.' }, 2: { title: 'Describe el trabajo', body: 'Define objetivo, organización, duración, jugadores y material.' }, 3: { title: 'Guarda y reutiliza', body: 'El ejercicio se guarda automáticamente y queda disponible en cada sesión.' } },
@@ -1180,6 +1184,7 @@ export const es: Dictionary = {
     },
     card: { time: 'Tiempo', players: 'Jugadores', rest: 'Descanso' },
     session: {
+      totalDistance: 'Distancia total (TD)', highSpeedDistance: 'Distancia a alta velocidad (HSD)', sprintDistance: 'Distancia en sprint',
       cardPlayers: 'Jugadores',
       loadPresetGroups: 'Cargar grupos',
       exportPdf: 'Descargar PDF', nameLabel: 'Nombre de la sesión', downloadPdf: 'Descargar PDF', downloadingPdf: 'Creando PDF…', print: 'Imprimir', pdfError: 'No se pudo crear el PDF. Inténtalo de nuevo.', eyebrow: 'Sesión de entrenamiento', totalTime: 'Duración total', date: 'Fecha', microcycleDay: 'Día del microciclo', venue: 'Lugar', startTime: 'Hora', staff: 'Cuerpo técnico', objectives: 'Objetivos de la sesión', microcycle: 'Microciclo', mesocycle: 'Mesociclo', playerCount: 'Jugadores', exerciseLibrary: 'Biblioteca de ejercicios', exerciseLibraryHint: 'Añade ejercicios guardados directamente a la sesión.', searchExercises: 'Buscar ejercicios…', noExercises: 'No hay ejercicios coincidentes.', trainingContent: 'Contenido del entrenamiento', emptyPlan: 'Añade el primer ejercicio desde la biblioteca.', exerciseNotes: 'Contenido, reglas, variantes y notas…', squad: 'Plantilla', newGroup: 'Nuevo grupo', addGroup: 'Añadir grupo de posición', playersPlaceholder: 'Un jugador por línea', workOrganization: 'Organización del cuerpo técnico', addStaff: 'Añadir técnico', coach: 'Técnico', beforeTraining: 'Antes del entrenamiento', exerciseShort: 'Ej.', organizationNotes: 'Organización de espacios / material', equipmentNotes: 'Material y preparación', lineupNotes: 'Alineaciones y notas adicionales',
@@ -1358,9 +1363,8 @@ export const es: Dictionary = {
     dragReorder: 'Arrastra para reordenar',
     expand: 'Expandir',
     collapse: 'Contraer',
-    deleteTitle: 'Eliminar proyecto',
-    deleteDescription: '¿Eliminar «{{name}}»? Puedes restaurarlo durante 7 días.',
-    deleteFallback: '¿Seguro que quieres eliminar este proyecto?',
+    deleteTitle: '¿Eliminar «{{name}}»?',
+    deleteDescription: 'Puedes restaurar el proyecto durante 7 días.',
     sort: {
       recent: 'Recientes',
       nameAsc: 'Nombre (A-Z)',

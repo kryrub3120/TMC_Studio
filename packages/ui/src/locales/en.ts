@@ -1301,7 +1301,9 @@ export const en = {
   },
   limits: {
     replaceBoard: 'Replace it with the new one',
-    replaceConfirm: 'Your current work will be permanently lost. Replace it with the new one?',
+    replaceTitle: 'Replace the current graphic?',
+    replaceText: 'Your current work will be gone for good.',
+    replace: 'Replace',
     guestTitle: 'You already have a move on the board',
     freeTitle: 'Free plan limit reached',
     freeOne: 'You already have {{count}} {{resource}} — Free plan allows {{max}}.',
@@ -1321,7 +1323,9 @@ export const en = {
     projects: 'projects',
     project: 'project',
   },
+  update: { title: 'New version {{version}}', text: 'We will install it and reopen TMC Studio.', install: 'Install', later: 'Later', retry: 'Try again', downloading: 'Downloading… {{percent}}%', failedTitle: 'The update did not work', failedText: 'Try again, or come back to it later.' },
   folders: {
+    colors: { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', blue: 'Blue', purple: 'Purple', gray: 'Gray' },
     createTitle: 'Create Folder',
     optionsTitle: 'Folder Options',
     name: 'Folder Name',
@@ -1332,7 +1336,7 @@ export const en = {
     save: 'Save',
   },
   coaching: {
-    library: 'Library', projectName: 'Project name', saving: 'Saving…', saved: 'Saved', saveError: 'Save error', help: 'Quick guide', quickStart: 'Quick start', start: 'Start working', backToBoard: 'Back to board',
+    library: 'Library', projectName: 'Project name', saving: 'Saving…', saved: 'Saved', saveError: 'Save error', help: 'Quick guide', start: 'Start working', backToBoard: 'Back to board',
     exercise: {
       workspaceTitle: 'Drill editor', nameLabel: 'Drill name', graphic: 'Tactical graphic', editGraphic: 'Edit graphic on board', editGraphicShort: 'Edit', drawOnBoard: 'Draw on board', changeGraphic: 'Change graphic', backToExercise: 'Finish graphic editing', noGraphic: 'Choose a saved graphic or open the board editor to draw one.', chooseGraphic: 'Choose graphic from library', downloadPdf: 'Download PDF', print: 'Print', pdfError: 'We could not create the PDF. Please try again.', duration: 'Total duration (min)', players: 'Players', intervals: 'Sets and rest', intervalsHint: 'Optionally plan e.g. 2 × 7 min with a one-minute break.', clearIntervals: 'Clear', sets: 'Sets', workMinutes: 'Work (min)', restMinutes: 'Rest (min)', category: 'Category / phase', categoryPlaceholder: 'e.g. warm-up, pressing, build-up', objective: 'Training objective', objectivePlaceholder: 'What should the players learn?', description: 'Drill content', descriptionPlaceholder: 'Describe the rules and flow of the drill.', organization: 'Organization', coachingPoints: 'Coaching points', progression: 'Progression / regressions', equipment: 'Equipment',
       guide: { title: 'Create a complete drill', 1: { title: 'Add the graphic', body: 'Choose an existing drawing or enter the board editor and prepare a new setup.' }, 2: { title: 'Describe the work', body: 'Set the objective, organization, duration, number of players and equipment.' }, 3: { title: 'Save and reuse', body: 'The drill is saved automatically and becomes available in every session.' } },
@@ -1374,6 +1378,7 @@ export const en = {
     },
     card: { time: 'Time', players: 'Players', rest: 'Rest' },
     session: {
+      totalDistance: 'Total distance (TD)', highSpeedDistance: 'High-speed distance (HSD)', sprintDistance: 'Sprint distance',
       cardPlayers: 'Players',
       loadPresetGroups: 'Load groups',
       exportPdf: 'Download PDF', nameLabel: 'Session name', downloadPdf: 'Download PDF', downloadingPdf: 'Creating PDF…', print: 'Print', pdfError: 'We could not create the PDF. Please try again.', eyebrow: 'Training session', totalTime: 'Total duration', date: 'Date', microcycleDay: 'Microcycle day', venue: 'Venue', startTime: 'Start time', staff: 'Staff', objectives: 'Session objectives', microcycle: 'Microcycle', mesocycle: 'Mesocycle', playerCount: 'Players', exerciseLibrary: 'Drill library', exerciseLibraryHint: 'Add saved drills directly to the session.', searchExercises: 'Search drills…', noExercises: 'No matching drills.', trainingContent: 'Training content', emptyPlan: 'Add the first drill from the library on the left.', exerciseNotes: 'Content, rules, variants and coaching notes…', squad: 'Squad', newGroup: 'New group', addGroup: 'Add position group', playersPlaceholder: 'One player per line', workOrganization: 'Staff organization', addStaff: 'Add staff member', coach: 'Coach', beforeTraining: 'Before training', exerciseShort: 'Ex.', organizationNotes: 'Organization of equipment / spaces', equipmentNotes: 'Equipment and preparation', lineupNotes: 'Lineups and additional notes',
@@ -1552,9 +1557,8 @@ export const en = {
     dragReorder: 'Drag to reorder',
     expand: 'Expand',
     collapse: 'Collapse',
-    deleteTitle: 'Delete Project',
-    deleteDescription: 'Delete "{{name}}"? You can restore it for 7 days.',
-    deleteFallback: 'Are you sure you want to delete this project?',
+    deleteTitle: 'Delete “{{name}}”?',
+    deleteDescription: 'You can restore the project for 7 days.',
     sort: {
       recent: 'Recent',
       nameAsc: 'Name (A-Z)',

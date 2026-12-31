@@ -102,7 +102,7 @@ test('radial menu renames, copies nothing by accident and deletes after a confir
 
   await strip.getByRole('button', { name: 'Akcje projektu Pressing wysoki' }).click();
   await wheel.getByRole('menuitem', { name: 'Usuń' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Usuń', exact: true }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Usuń', exact: true }).click();
   await expect(strip.getByText('Pressing wysoki')).toHaveCount(0);
 });
 
@@ -193,9 +193,9 @@ test('the picked project has a red trash on its picture, which asks first', asyn
   await expect(strip.getByTestId('library-trash')).toHaveCount(0);
   await strip.getByText('Pressing wysoki').click();
   await strip.getByTestId('library-trash').click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Anuluj' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Anuluj' }).click();
   await expect(strip.getByText('Pressing wysoki')).toBeVisible();
   await strip.getByTestId('library-trash').click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Usuń', exact: true }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Usuń', exact: true }).click();
   await expect(strip.getByText('Pressing wysoki')).toHaveCount(0);
 });

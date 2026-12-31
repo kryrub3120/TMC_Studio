@@ -234,12 +234,14 @@ test('guest can cancel and then replace the existing board with a second exercis
   await expect(replace).toBeVisible();
   const pending = () => page.evaluate(() => localStorage.getItem('tmc-content-import'));
   expect(await pending()).toContain('R-001');
-  page.once('dialog', (dialog) => dialog.dismiss());
+  const question = page.getByRole('alertdialog', { name: 'Zastąpić obecną grafikę?' });
   await replace.click();
+  await question.getByRole('button', { name: 'Anuluj' }).click();
+  await expect(question).toHaveCount(0);
   await expect(replace).toBeVisible();
   expect(await localDocument(page)).toEqual(before);
-  page.once('dialog', (dialog) => dialog.accept());
   await replace.click();
+  await question.getByRole('button', { name: 'Zastąp', exact: true }).click();
   await expect(replace).toBeHidden();
   await expect(page.getByLabel('Treść ćwiczenia')).toHaveValue('R-001\n\nG1');
   await expect(page.getByLabel('Liczba zawodników')).toHaveValue('4v2 (zawodnicy: 6)');

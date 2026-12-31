@@ -15,7 +15,7 @@ test('tablet starts in Focus, shows help and clears the current step with undo a
     await expect(board).toHaveAttribute('data-element-count', count);
     await fromRail(page, 'formations', async () => {
       await page.getByTestId('focus-clear').tap();
-      await page.getByRole('dialog').getByRole('button', { name: action }).tap();
+      await page.getByRole('alertdialog').getByRole('button', { name: action }).tap();
     });
   }
   await expect(board).toHaveAttribute('data-element-count', '0');
@@ -64,7 +64,7 @@ test('after clearing in portrait the middle of the pitch accepts a double tap', 
   const board = boardViewport(page);
   await fromRail(page, 'formations', async () => {
     await page.getByTestId('focus-clear').tap();
-    await page.getByRole('dialog').getByRole('button', { name: 'Wyczyść tablicę' }).tap();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Wyczyść tablicę' }).tap();
   });
   await expect(board).toHaveAttribute('data-element-count', '0');
   await expect(page.getByText('Zacznij grafikę', { exact: true })).toBeHidden();
