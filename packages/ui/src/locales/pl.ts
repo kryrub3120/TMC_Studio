@@ -252,6 +252,24 @@ export const pl: Dictionary = {
     }
   },
   changelog: { title: 'Co nowego', description: 'Czytelna historia tego, jak rozwijamy TMC Studio razem ze społecznością trenerów.', current: 'Aktualna wersja produktu: {{version}}', latest: 'Najnowsza', sections: { new: 'Nowości', improved: 'Usprawnienia', fixed: 'Naprawione' }, releases: {
+    v026: {
+      title: 'Link do sesji i jeden wygląd okien',
+      summary: 'Całą sesję treningową wyślesz jednym linkiem, każdy krok animacji może trwać inaczej, a wszystkie okna wyglądają i zamykają się tak samo.',
+      sessionLink: 'Link do sesji treningowej: ćwiczenia, minuty, rysunki i animacje na jednej stronie. Nazwisk w nim nie ma, chyba że je włączysz.',
+      stepTime: 'Każdy krok animacji może mieć własny czas, także w 2,5D, filmie i linku.',
+      home: 'Nowa strona główna: przesuń zawodnika na boisku i otwórz akcję w edytorze bez konta.',
+      libraries: 'Ćwiczenia z naszych bibliotek mają nazwy kroków w Twoim języku.',
+      windows: 'Wszystkie okna mają jeden wygląd, duże przyciski i X zawsze w rogu ekranu. „Wstecz” zamyka jedno okno naraz.',
+      buy: 'Pro i Team kupisz w jednym oknie, a przejście z Pro na Team zmienia obecną subskrypcję zamiast zakładać drugą.',
+      steps: 'Bez konta i w darmowym planie animacja ma do 10 kroków. Dłuższe istniejące projekty działają jak dotąd.',
+      player: 'Numer i nazwisko zawodnika są na samej górze jego panelu.',
+      surface: 'Miniatury i PDF sesji pokazują nawierzchnię Twojej tablicy, także halę i futsal.',
+      data: 'W ustawieniach konta pobierzesz plik ze swoimi danymi i projektami.',
+      offline: 'Zmiany zrobione bez internetu wysyłają się same po powrocie połączenia.',
+      copies: 'Odświeżenie strony lub przerwana sieć nie tworzą już zbędnych kopii projektu.',
+      logout: 'Po wylogowaniu skład, sztab i foldery nie zostają dla następnej osoby na tym komputerze.',
+      select: 'Shift i kliknięcie dodaje zawodnika do zaznaczenia, a cała grupa przesuwa się razem.',
+    },
     v025: {
       title: 'Drużyny, Team i Klub',
       summary: 'Zapisujesz swoją drużynę i pracujesz ze sztabem. Do tego nowy wydruk sesji, kosz, prostsze logowanie i wygodniejszy telefon.',

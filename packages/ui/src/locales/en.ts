@@ -250,6 +250,24 @@ export const en = {
     }
   },
   changelog: { title: 'What’s new', description: 'A clear history of how we improve TMC Studio together with the coaching community.', current: 'Current product version: {{version}}', latest: 'Latest', sections: { new: 'New', improved: 'Improved', fixed: 'Fixed' }, releases: {
+    v026: {
+      title: 'Session links and one look for every window',
+      summary: 'Send a whole training session as one link, give each animation step its own time, and find every window looking and closing the same way.',
+      sessionLink: 'A link to a training session: drills, minutes, drawings and animations on one page. No names in it unless you turn them on.',
+      stepTime: 'Each animation step can have its own time, also in 2.5D, videos and links.',
+      home: 'New home page: move a player on the pitch and open the move in the editor without an account.',
+      libraries: 'Drills from our libraries have step names in your language.',
+      windows: 'Every window has one look, large buttons and the X always in the corner of the screen. Back closes one window at a time.',
+      buy: 'Buy Pro or Team in one window. Moving from Pro to Team changes your current subscription instead of starting a second one.',
+      steps: 'Without an account and on the free plan an animation has up to 10 steps. Longer existing projects work as before.',
+      player: 'A player’s number and name are at the very top of the panel.',
+      surface: 'Session thumbnails and PDFs show your board’s own surface, including indoor and futsal.',
+      data: 'In your account settings you can download a file with your data and projects.',
+      offline: 'Changes made offline are sent on their own once the connection is back.',
+      copies: 'Refreshing the page or losing the network no longer makes extra copies of a project.',
+      logout: 'After you sign out, your squad, staff and folders do not stay for the next person on that computer.',
+      select: 'Shift and click adds a player to the selection, and the whole group moves together.',
+    },
     v025: {
       title: 'Squads, Team and Club',
       summary: 'Save your squad and work with your staff. Plus new session printing, a trash, simpler sign-in and a more comfortable phone.',

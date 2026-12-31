@@ -252,6 +252,24 @@ export const es: Dictionary = {
     }
   },
   changelog: { title: 'Novedades', description: 'Una historia clara de cómo mejoramos TMC Studio junto con la comunidad de entrenadores.', current: 'Versión actual del producto: {{version}}', latest: 'Última', sections: { new: 'Novedades', improved: 'Mejoras', fixed: 'Corregido' }, releases: {
+    v026: {
+      title: 'Enlace a la sesión y un solo estilo de ventanas',
+      summary: 'Envía una sesión de entrenamiento completa con un enlace, da a cada paso de la animación su propio tiempo y encuentra todas las ventanas con el mismo aspecto.',
+      sessionLink: 'Enlace a la sesión de entrenamiento: ejercicios, minutos, dibujos y animaciones en una página. Sin nombres, salvo que los actives.',
+      stepTime: 'Cada paso de la animación puede tener su propio tiempo, también en 2,5D, vídeos y enlaces.',
+      home: 'Nueva página de inicio: mueve a un jugador en el campo y abre la jugada en el editor sin cuenta.',
+      libraries: 'Los ejercicios de nuestras bibliotecas tienen los nombres de los pasos en tu idioma.',
+      windows: 'Todas las ventanas tienen el mismo aspecto, botones grandes y la X siempre en la esquina de la pantalla. «Atrás» cierra una ventana cada vez.',
+      buy: 'Compra Pro o Team en una sola ventana. Pasar de Pro a Team cambia tu suscripción actual en lugar de crear otra.',
+      steps: 'Sin cuenta y en el plan gratuito, una animación tiene hasta 10 pasos. Los proyectos más largos que ya existen funcionan como antes.',
+      player: 'El número y el nombre del jugador están arriba del todo en su panel.',
+      surface: 'Las miniaturas y el PDF de la sesión muestran la superficie de tu pizarra, también pabellón y fútbol sala.',
+      data: 'En los ajustes de la cuenta puedes descargar un archivo con tus datos y proyectos.',
+      offline: 'Los cambios hechos sin conexión se envían solos cuando vuelve internet.',
+      copies: 'Recargar la página o perder la red ya no crea copias de más de un proyecto.',
+      logout: 'Al cerrar sesión, tu plantilla, cuerpo técnico y carpetas no quedan para la siguiente persona en ese ordenador.',
+      select: 'Mayús y clic añade un jugador a la selección, y todo el grupo se mueve junto.',
+    },
     v025: {
       title: 'Equipos, Team y Club',
       summary: 'Guarda tu equipo y trabaja con tu cuerpo técnico. Además: nueva impresión de sesiones, papelera, acceso más sencillo y un móvil más cómodo.',
