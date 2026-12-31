@@ -85,8 +85,10 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   buduj z nich, a pytanie ma rolę `alertdialog`. Makieta i opis: #490 (sama dokumentacja, przyjęta; konfliktuje z `main`, do scalenia).
   **Do testu:** prawdziwy iPhone i iPad.
 - **Animacja na start i wprowadzenie: po starcie sprzedaży** (Krystian, 31.12). Nie kodować teraz.
-- **Wydanie 0.26.0 z „Co nowego”: #501,** czeka na „tak”. Potem jedno zlecenie testów dla OpenCode (osobno Pro, Free, Team,
-  bez logowania) i krótka lista na iPhone'a i iPada dla Krystiana, na końcu próbny zakup ze zwrotem.
+- **Wydanie 0.26.0 (#501) jest na stronie (31.12).** Runda 9 OpenCode na Macu: bez logowania C1–C8 ok, Free B0–B7 ok,
+  Pro 8 z 10 ok. Dwa błędy z Pro (Esc przy pytaniu zamykał pasek biblioteki; zielone miniatury i PDF sesji przy hali) poprawił **#504** (na stronie od 31.12, main `f09d7b4`).
+  **Reguła:** ćwiczenie pokazuje własny rysunek, a grafikę źródłową tylko, gdy samo jest puste (`hasDrawing` w `packages/core`).
+  Następny krok: krótka powtórka tych punktów na Pro i Free (zlecona 31.12), potem Team na dwóch kontach. Krystian ma krótką listę na iPhone'a i iPada, na końcu próbny zakup ze zwrotem.
 - **Na stronie (main `bdce26d`):** #486 (numer i nazwisko na górze właściwości zawodnika), #487 (osobny czas każdego
   kroku animacji), #488 (nawierzchnia boiska w miniaturach sesji i PDF). Nie sprawdzone na prawdziwym iPhonie i iPadzie.
 - **29–30.12:** #464–#485 weszły (opisy w `CHANGELOG.md`, „Unreleased”, i w PR-ach): kopie tablic, „Pobierz moje dane”,
