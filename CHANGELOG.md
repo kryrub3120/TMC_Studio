@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Małe obrazki w bibliotece i w panelu sesji mają nawierzchnię swojej tablicy (np. hala), a nie zawsze zieloną.
 - PDF sesji i ćwiczenia pokazuje rysunek ćwiczenia tak, jak go zostawiłeś. Grafikę, z której powstało, bierze tylko wtedy, gdy ćwiczenie jest puste.
 - Obrazek projektu w bibliotece pokazuje ostatnią zmianę, także zrobioną tuż przed wyjściem z projektu.
+- „Opuść klub” i usunięcie trenera z klubu najpierw pytają, czy na pewno.
 
 ## [0.26.0] - 2026-12-31
 
