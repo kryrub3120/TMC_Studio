@@ -133,6 +133,8 @@ for (const plan of ['guest', 'free'] as const) {
     for (const add of [() => page.keyboard.press('n'), () => page.getByTestId('motion-add').click()]) {
       await add();
       await expect(refused()).toBeVisible();
+    // The word must fit any number: not "10 kroki".
+    if (plan === 'free') await expect(refused()).toContainText('Utworzone kroki: 10.');
       await expect(boardViewport(page)).toHaveAttribute('data-step-count', '10');
       await page.keyboard.press('Escape');
       await expect(refused()).toHaveCount(0);

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Okno limitu planu Free pisze poprawnie „Utworzone kroki: 10” zamiast „Utworzono 10 kroki”.
+
 ## [0.26.0] - 2026-12-31
 
 - Każdy krok animacji może mieć własny czas: „Czas kroku” → „Krok N”. Działa w odtwarzaniu, 2,5D, filmie, GIF-ie i linkach.

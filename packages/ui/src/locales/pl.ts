@@ -1131,7 +1131,7 @@ export const pl: Dictionary = {
     guestTitle: 'Masz już akcję na tablicy',
     freeTitle: 'Osiągnięto limit planu Free',
     freeOne: 'Masz już {{count}} {{resource}} — plan Free pozwala na {{max}}.',
-    freeMany: 'Utworzono {{count}} {{resource}} — to limit planu Free.',
+    freeMany: 'Utworzone {{resource}}: {{count}}. To limit planu Free.',
     guestDescription: 'Bez konta mieści się jedna. Z darmowym kontem zachowasz obie.',
     freeDescription: 'Osiągnięto limit planu Free. Przejdź na Pro, aby pracować bez ograniczeń.',
     guestBenefits: 'Po 3 grafiki, ćwiczenia i sesje|Film z góry: MP4 i GIF|Link dla zawodników',
