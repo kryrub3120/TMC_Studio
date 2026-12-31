@@ -23,6 +23,9 @@ const ON_LIGHT = { ink: '#0b1425', strokes: ['#17803f', '#0e8f86', '#0e8f86'], h
 export const markSize = (width: number, height: number) =>
   Math.max(15, (Math.min(width, height) * 0.052) / FIGURE);
 
+/** About how long the whole mark is, in mark sizes, for a layout made before the letters are measured. */
+export const MARK_LENGTH = 12;
+
 const unitOf = (size: number) => (size * 0.74) / 716;
 const addressFont = (size: number) => `600 ${size * ADDRESS}px Inter, system-ui, sans-serif`;
 
