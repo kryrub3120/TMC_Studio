@@ -8,6 +8,7 @@
  * that returns the current { panX, panY, zoom } without causing re-renders.
  */
 
+import { stepSeconds } from '@tmc/core';
 import { outlineUnder } from './outlineHit';
 import { useEffectPanel } from './effectPanel';
 import { useCallback, useRef } from 'react';
@@ -24,6 +25,8 @@ export interface AnimationPlaybackInput {
   isPlaying: boolean;
   isLooping: boolean;
   stepDuration: number;
+  /** Playback speed; `stepDuration` already has it, own times of steps do not. */
+  speed: number;
   stepsCount: number;
   pause: () => void;
   goToStep: (index: number) => void;
@@ -32,7 +35,7 @@ export interface AnimationPlaybackInput {
 }
 
 export function useAnimationPlayback(input: AnimationPlaybackInput) {
-  const { isPlaying, isLooping, stepDuration, pause, goToStep, nextStep, setAnimationProgress } = input;
+  const { isPlaying, isLooping, stepDuration, speed, pause, goToStep, nextStep, setAnimationProgress } = input;
 
   // Stabilne gettery — czytają najnowszy stan przez useBoardStore.getState(),
   // więc pusta tablica zależności jest poprawna. Dzięki temu pętla RAF
@@ -46,11 +49,18 @@ export function useAnimationPlayback(input: AnimationPlaybackInput) {
     []
   );
 
+  const getStepDurationSec = useCallback(() => {
+    const { document, currentStepIndex } = useBoardStore.getState();
+    const own = stepSeconds(document.steps[currentStepIndex + 1], 0);
+    return own ? own / speed : undefined;
+  }, [speed]);
+
   // Use the core hook with getters pattern to avoid stale closures
   useAnimationPlaybackCore({
     isPlaying,
     isLooping,
     stepDurationSec: stepDuration,
+    getStepDurationSec,
     getCurrentStepIndex,
     getStepsCount,
     onSetProgress: setAnimationProgress,

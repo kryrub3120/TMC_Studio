@@ -116,3 +116,18 @@ describe('exportGIF', () => {
     expect(gifMocks.finish).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('buildGifTimeline with a time for every move', () => {
+  const moveMs = (frames: ReturnType<typeof buildGifTimeline>, stepIndex: number) =>
+    frames.filter((f) => f.stepIndex === stepIndex && f.progress > 0).reduce((sum, f) => sum + f.delayMs, 0);
+
+  it('gives each move its own length', () => {
+    const frames = buildGifTimeline(3, [0.5, 2]);
+    expect(moveMs(frames, 0)).toBeCloseTo(480, -2);
+    expect(moveMs(frames, 1)).toBeCloseTo(1920, -2);
+  });
+
+  it('is the same as one common time when all are equal', () => {
+    expect(buildGifTimeline(4, [1.2, 1.2, 1.2])).toEqual(buildGifTimeline(4, 1.2));
+  });
+});

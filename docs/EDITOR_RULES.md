@@ -12,6 +12,7 @@ Nowa decyzja = dopisz tutaj w tym samym PR.
 - Jeśli skład to kafelki z koszulkami, układają się poziomo, nie pionowo.
 - Kółko myszy i dwa palce na gładziku przybliżają i oddalają, płynnie i do kursora (potwierdzone 27.12); boisko
   przesuwa się, przeciągając puste miejsce. Po oddaleniu boisko zostaje na środku.
+- Czas kroku: wspólny dla wszystkich albo własny jednego kroku (czas ruchu, który do niego prowadzi; pierwszy krok go nie ma). Obowiązuje w odtwarzaniu, filmie, GIF-ie i w linku; „Jak wszystkie” go zdejmuje. Zmiana czasu nie wchodzi w „Cofnij”, tak jak wspólny czas.
 - 2,5D: jedna klatka = grafika (bez „Play again”), animacja od dwóch klatek.
 - 2,5D pokazuje całe wybrane boisko; kamera nie robi sama zbliżenia bez możliwości oddalenia.
 - Nazwa zawodnika jest zawsze nad pionkami; gdy miejsce pod nim jest zajęte, przechodzi na bok, potem nad (2D i 2,5D).
