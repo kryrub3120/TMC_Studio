@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '31 grudnia 2026, 05:25',
+  data: '31 grudnia 2026, 06:36',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'Poprawiony film główny na stronie; filmy z konceptami nagrane.',
+  zmiana: 'Poprawki drogi do zakupu i limit 10 kroków bez konta i we Free.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -57,6 +57,7 @@ const STAN = {
       ['test', 'Dane poprzedniego konta po wylogowaniu', 'weszło 00:07'],
       ['test', 'Regulamin przy koncie i mail powitalny', 'weszło 00:20'],
       ['test', 'Kupowanie Pro i przejście na Team', 'próbny zakup razem'],
+      ['test', 'Droga do zakupu, limit 10 kroków'],
       ['brak', 'Logowanie Apple', 'ok. 10 stycznia'],
     ]},
     { n: 'Team i Klub', p: [
@@ -94,7 +95,7 @@ const STAN = {
     ]},
   ],
   klikaj: [
-    'Telefon: strona, filmy, link',
+    'Telefon: strona, zakup, filmy, link',
     'Nowe: N486–N488 (panel, czas kroku, PDF)',
     'iPhone: film 2,5D i „Wstecz”; gładzik i język',
     'Nowe konto Google: mail „Witamy”',
