@@ -87,7 +87,11 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
 - **29–30.12:** #464–#485 weszły (opisy w `CHANGELOG.md`, „Unreleased”, i w PR-ach): kopie tablic, „Pobierz moje dane”,
   logowanie Google, klub i drużyna, poprawki z rund testów, angielskie i hiszpańskie ćwiczenia w Adminie.
 - **Czeka na wybór Krystiana:** jeden styl okien (#490), animacja na start i wprowadzenie
-  (`docs/projekt/opisy/wprowadzenie.md`, #489 to sama makieta), strona główna w 5 wersjach (#491). Kod po wyborze.
+  (`docs/projekt/opisy/wprowadzenie.md`, #489 to sama makieta). Kod po wyborze.
+- **Nowa strona główna (#494, wersja B z #491, Krystian „scal” 31.12):** boisko do przeciągania, „Otwórz całą tablicę”
+  przenosi akcję do edytora (`/import/demo/x-y`), plany, autor, pytania. **Do testu na telefonie i iPadzie:**
+  przeciągnięcie siódemki palcem i przewijanie strony, 2,5D, otwarcie akcji w edytorze, `/pl/` i `/es/`.
+  Następny krok: nowe filmy w miejsce tych z `apps/web/public/landing`; wersja E pod reklamy później.
 - **Po wejściu całego kodu:** wydanie 0.26.0 z „Co nowego” i jedno zlecenie testów dla OpenCode.
 - **Statystyki Google:** dostęp dla panelu nadany 31.12; czy dane się wczytują, nie sprawdzono (`stats_runs`).
 - **W toku (#492):** na telefonie na stronie linku sesji (`/s/…`) podpis ćwiczenia nachodził na znak TMC Studio i był

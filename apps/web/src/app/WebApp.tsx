@@ -57,6 +57,7 @@ export function WebApp() {
         <Route path="/import/drill/:code" element={<Editor />} />
         <Route path="/import/plan/:id" element={<Editor />} />
         <Route path="/import/shared/:id" element={<Editor />} />
+        <Route path="/import/demo/:id" element={<Editor />} />
         <Route path="/a/:id" element={<Suspense fallback={null}><SharedAnimationPage /></Suspense>} />
         <Route path="/s/:id" element={<Suspense fallback={null}><SharedSessionPage /></Suspense>} />
         <Route path="/app" element={<LegacyAppRedirect />} />

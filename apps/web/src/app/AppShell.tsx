@@ -29,6 +29,7 @@ import {
   type ContentImportRequest,
   contentImportSource,
   importShared,
+  importDemo,
 } from '../lib/contentImport';
 import { readContentSiteReturn } from '../lib/contentSiteReturn';
 import { takeImportForSession, type ProjectImport } from '../lib/projectImport';
@@ -610,6 +611,25 @@ export function AppShell() {
       savePendingContentImport(request);
       showToast(t('contentImport.signInPlan'), undefined, 'info');
       setAuthModalOpen(true);
+      return;
+    }
+    if (request.kind === 'demo') {
+      void (async () => {
+        try {
+          if (authIsAuthenticated) await useBoardStore.getState().fetchCloudProjects();
+          const result = importDemo(request, {
+            name: t('landing.demo.name'),
+            pass: t('landing.demo.pass'),
+            run: t('landing.demo.run'),
+            cross: t('landing.demo.cross'),
+            goal: t('landing.demo.goal'),
+          });
+          if (result.status === 'ok') setPendingContentSeed({ request, seed: result.seed });
+        } catch (error) {
+          logger.error('[demoImport] failed', error);
+          showError(t('contentImport.failed'));
+        }
+      })();
       return;
     }
     if (request.kind === 'shared') {
