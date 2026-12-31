@@ -100,9 +100,12 @@ test('signed in with a chosen plan, the payment starts once', async ({ page }) =
     asked.push(route.request().postDataJSON().priceId);
     await route.fulfill({ json: { url: '/board?checkout=cancelled' } });
   });
+  // The way back from Stripe is a page load of its own: reloading during it would be aborted.
+  const back = page.waitForEvent('framenavigated', (frame) => frame.url().endsWith('checkout=cancelled'));
   await page.goto('/board');
-  await expect(page).toHaveURL(/\/board$/);
   await expect.poll(() => asked).toEqual(['price_1U3JblANogcZdSR3PsBkwsqJ']);
+  await back;
+  await expect(boardViewport(page)).toBeVisible();
   await page.reload();
   await expect(boardViewport(page)).toBeVisible();
   expect(asked).toHaveLength(1);
