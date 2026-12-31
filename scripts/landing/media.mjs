@@ -5,7 +5,7 @@
  *
  *   pnpm turbo run build --filter=@tmc/web
  *   pnpm --filter @tmc/web preview --host 127.0.0.1 --port 3000
- *   node scripts/landing/media.mjs [show|phone|touch|details] [pl|en|es] [match|rondo|throwin]
+ *   node scripts/landing/media.mjs [show|phone|touch|details] [pl|en|es] [match|rondo|throwin|blocks]
  *
  * Needs ffmpeg. CHROMIUM_PATH picks another browser. Run it again when the show
  * or the Focus bar changes its look.
@@ -17,7 +17,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
-import { match, rondo, throwin, touch } from './scenes.mjs';
+import { highBlock, lowBlock, match, rondo, throwin, touch } from './scenes.mjs';
 
 const run = promisify(execFile);
 const BASE = process.env.BASE_URL ?? 'http://localhost:3000';
@@ -25,7 +25,8 @@ const BASE = process.env.BASE_URL ?? 'http://localhost:3000';
 const OUT = process.env.OUT_DIR ?? resolve(fileURLToPath(import.meta.url), '../../../apps/web/public/landing');
 const [only, onlyLang, onlyScene] = process.argv.slice(2);
 const LANGS = ['en', 'pl', 'es'].filter((lang) => !onlyLang || lang === onlyLang);
-const SCENES = { match, rondo, throwin };
+/** A film of several boards is one after another, each seen from close. */
+const SCENES = { match, rondo, throwin, blocks: [highBlock, lowBlock] };
 
 const work = await mkdtemp(join(tmpdir(), 'tmc-landing-'));
 await mkdir(OUT, { recursive: true });
@@ -60,9 +61,9 @@ async function encode(input, name, scale, { inputOptions = [], poster = 0, crf =
   console.log(name);
 }
 
-async function show(lang, name, portrait) {
+async function save(lang, scene, file, portrait) {
   const viewport = portrait ? { width: 540, height: 960 } : { width: 1280, height: 720 };
-  const page = await openBoard(lang, SCENES[name](lang, portrait), { viewport, acceptDownloads: true });
+  const page = await openBoard(lang, scene(lang, portrait), { viewport, acceptDownloads: true });
   const play = page.getByTestId('open-show').or(page.getByTestId('motion-play')).first();
   await play.click();
   await page.locator('[data-testid=show][data-state=playing]').waitFor();
@@ -73,10 +74,22 @@ async function show(lang, name, portrait) {
   await page.getByTestId('show-format-film25').click();
   const saved = page.waitForEvent('download', { timeout: 300_000 });
   await page.getByTestId('show-do-save').click();
-  const file = join(work, `${name}-${lang}-${portrait}`);
   await (await saved).saveAs(file);
   await page.context().close();
-  await encode(file, `${portrait ? 'phone' : 'show'}-${name}-${lang}`, portrait ? '540:-2' : '1280:-2', { poster: 1.4 });
+}
+
+async function show(lang, name, portrait) {
+  const file = join(work, `${name}-${lang}-${portrait}`);
+  const scenes = [SCENES[name]].flat();
+  const parts = scenes.map((_, i) => `${file}-${i}`);
+  await Promise.all(scenes.map((scene, i) => save(lang, scene, parts[i], portrait)));
+  if (parts.length > 1) {
+    const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', parts[0]]);
+    await run('ffmpeg', ['-y', '-loglevel', 'error', ...parts.flatMap((part) => ['-i', part]), '-filter_complex',
+      `[0]settb=AVTB,fps=30[a];[1]settb=AVTB,fps=30[b];[a][b]xfade=transition=fade:duration=0.5:offset=${Number(stdout) - 0.5}`,
+      '-c:v', 'libx264', '-crf', '12', '-preset', 'veryfast', '-f', 'mp4', file]);
+  }
+  await encode(parts.length > 1 ? file : parts[0], `${portrait ? 'phone' : 'show'}-${name}-${lang}`, portrait ? '540:-2' : '1280:-2', { poster: 1.6, crf: parts.length > 1 ? 29 : 27 });
 }
 
 /** The board on an iPad: add a move, lead two players and the ball with a finger, play. */
