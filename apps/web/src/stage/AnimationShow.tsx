@@ -6,7 +6,7 @@
 import { fetchDrillPage, type DrillPage } from '../lib/drillPage';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { CloseButton, isDialogOpen, useTranslation, type Cycle, useLayer } from '@tmc/ui';
+import { CloseButton, isDialogOpen, useTranslation, type Cycle, useLayer, getDisplayPrices } from '@tmc/ui';
 import { CaptionStylePicker } from '../app/board/CaptionStylePicker';
 import { ViewSwitch } from '../app/board/ViewSwitch';
 import { ViewTurnButtons } from '../app/board/ViewTurnButtons';
@@ -91,11 +91,13 @@ interface AnimationShowProps {
   resume: ShowResume | null;
   /** Opened from "save" or "share": the strip is there from the start. */
   opensWith: ShowStrip | null;
+  /** The file chosen before the show opened. */
+  wanted?: SaveFormat | null;
   /** See ShowHost: the bars of the board stay around the pitch. */
   area?: HTMLElement | null;
 }
 
-export default function AnimationShow({ show, name, loop, still, onClose, canSave, canSave25D, canSavePdf, onSavePdf, onComparePlans, step, resume, opensWith, area }: AnimationShowProps) {
+export default function AnimationShow({ show, name, loop, still, onClose, canSave, canSave25D, canSavePdf, onSavePdf, onComparePlans, step, resume, opensWith, wanted, area }: AnimationShowProps) {
   const { t, language } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const assets = useRef<StageAssets>(null);
@@ -109,6 +111,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const dialog = useRef<HTMLDivElement>(null);
   /** Seen from straight above, as on the board; also in the files. */
   const [flat, setFlat] = useState(resume ? resume.flat
+    : wanted ? wanted === 'film2d' && show.steps.length > 1
     : opensWith === 'share' ? !canSave25D
     : still !== undefined || (opensWith === 'save' && show.steps.length < 2 && !canSave25D));
   /** The whole pitch unless the coach asks to come closer to the action. */
@@ -119,7 +122,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const [action, setAction] = useState<ShowStrip>(resume?.action ?? opensWith ?? 'save');
   const [sheet, setSheet] = useState<Sheet>(() => (!resume ? (opensWith === 'save' ? 'export' : opensWith === 'share' ? 'share' : 'none')
     : resume.status === 'cancelled' ? 'pro' : resume.status === 'login' ? 'account' : 'activating'));
-  const [format, setFormat] = useState<SaveFormat>(resume?.format ?? (still !== undefined || single ? 'image' : 'film25'));
+  const [format, setFormat] = useState<SaveFormat>(resume?.format ?? (wanted && show.steps.length > 1 ? wanted : null) ?? (still !== undefined || single ? 'image' : 'film25'));
   const [scope, setScope] = useState<SaveScope>(resume?.scope ?? (still !== undefined && !single ? 'step' : 'film'));
   /** The step chosen for saving. */
   const [scene, setScene] = useState(resume?.scene ?? still ?? step);
@@ -822,6 +825,7 @@ export default function AnimationShow({ show, name, loop, still, onClose, canSav
   const saveLabel = saving.step === 'busy' ? t('show.saving', { percent: saving.percent })
     : saving.step === 'ready' ? t('show.saveToGallery')
     : saving.step === 'downloaded' ? `${t('show.downloaded')} ✓`
+    : need === 'account' && format !== 'film2d' && format !== 'gif' ? t('showSheet.nextProPrice', { price: getDisplayPrices(language).pro[cycle] })
     : need === 'account' ? t('showSheet.nextAccount')
     : need === 'pro' ? t('showSheet.nextPro')
     : format === 'pdf' && !single ? (scopeFor(format, scope) === 'step' ? t('showSheet.savePdfStep', { number: scene + 1 }) : t('showSheet.savePdfPages', { count: show.steps.length }))

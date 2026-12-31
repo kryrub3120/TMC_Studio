@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useTranslation } from '@tmc/ui';
 import { LocalizedLink as Link } from '../../components/LocalizedLink';
+import { track, EVENTS } from '../../lib/analytics';
 import {
   clampTarget, DEFAULT_TARGET, DEMO_END, DEMO_WORDS, demoPath, FOUR, frameAt, GAP, LOOK, START, VIEW, type DemoId, type Point,
 } from '../../lib/pitchDemo';
@@ -140,9 +141,18 @@ export function PitchHero({ header }: { header: ReactNode }) {
 
   const [dragPoint, setDragPoint] = useState<Point | null>(null);
 
+  /** Counted once a visit. */
+  const moved = useRef(false);
+  const noteMove = () => {
+    if (moved.current) return;
+    moved.current = true;
+    track(EVENTS.DEMO_MOVED);
+  };
+
   const release = () => {
     if (!dragging.current) return;
     dragging.current = false;
+    noteMove();
     setDragPoint(null);
     play();
   };
@@ -178,6 +188,11 @@ export function PitchHero({ header }: { header: ReactNode }) {
           <div className="tmc-hero-cta">
             <Link to={openPath} className="tmc-btn">{t('landing.hero.openFull')}</Link>
           </div>
+          <p className="tmc-free">{t('landing.hero.free')}</p>
+          <a href="#author" className="tmc-by">
+            <img src="/landing/krystian.webp" width={44} height={44} alt="" />
+            <span>{t('landing.hero.author')}</span>
+          </a>
         </div>
 
         <div className={`tmc-pitch${tilted ? ' is-tilted' : ''}`} data-testid="hero-pitch" data-ten={`${target[0]},${target[1]}`}>
@@ -235,6 +250,7 @@ export function PitchHero({ header }: { header: ReactNode }) {
                         event.preventDefault();
                         reset();
                         setTouched(true);
+                        noteMove();
                         setTarget(([tx, ty]) => clampTarget([tx + move[0], ty + move[1]]));
                       } else if (event.key === 'Enter' || event.key === ' ') {
                         event.preventDefault();
@@ -262,7 +278,7 @@ export function PitchHero({ header }: { header: ReactNode }) {
             <button type="button" onClick={() => (playing ? reset() : play())}>{t(playing ? 'landing.hero.stop' : 'landing.hero.play')}</button>
             <button type="button" aria-pressed={!tilted} onClick={() => setTilted(false)}>{t('landing.hero.top')}</button>
             <button type="button" aria-pressed={tilted} onClick={() => { setTilted(true); play(3); }}>{t('landing.hero.tilt')}</button>
-            <button ref={saveButton} type="button" className="is-save" aria-haspopup="dialog" onClick={() => { stop(); setSaving(true); }}>{t('landing.hero.save')}</button>
+            <button ref={saveButton} type="button" className="is-save" aria-haspopup="dialog" onClick={() => { stop(); setSaving(true); track(EVENTS.DEMO_SAVE_OPENED); }}>{t('landing.hero.save')}</button>
           </div>
           {saving && (
             <div ref={save} className="tmc-save" role="dialog" aria-label={t('landing.save.title')}
@@ -271,8 +287,8 @@ export function PitchHero({ header }: { header: ReactNode }) {
               <b>{t('landing.save.title')}</b>
               <span>{t('landing.save.body')}</span>
               <div>
-                <Link to={demoPath(target, language)} className="tmc-btn">{t('landing.save.free')}</Link>
-                <Link to={`${demoPath(target, language)}&upgrade=pro`} className="tmc-btn is-ghost">{t('landing.save.pro')}</Link>
+                <Link to={`${demoPath(target, language)}&save=film2d`} className="tmc-btn" onClick={() => track(EVENTS.DEMO_SAVE_CHOSEN, { format: 'film2d' })}>{t('landing.save.free')}</Link>
+                <Link to={`${demoPath(target, language)}&save=film25`} className="tmc-btn is-ghost" onClick={() => track(EVENTS.DEMO_SAVE_CHOSEN, { format: 'film25' })}>{t('landing.save.pro')}</Link>
               </div>
             </div>
           )}

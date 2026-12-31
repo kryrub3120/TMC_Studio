@@ -32,6 +32,9 @@
   .tmc-home .tmc-top .tmc-open-board { min-height: 44px; padding: 8px 18px; font-size: 15px; }
   .tmc-home .tmc-hero { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.45fr); gap: 36px; align-items: center; padding: 26px max(20px, 5vw) 40px; }
   .tmc-home .tmc-lead { max-width: 34ch; margin: 18px 0 26px; font-size: 20px; }
+  .tmc-home .tmc-free { margin-top: 14px; font-size: 15px; font-weight: 600; }
+  .tmc-home .tmc-by { display: inline-flex; align-items: center; gap: 12px; margin-top: 18px; min-height: 44px; font-size: 15px; line-height: 1.35; text-decoration: underline; text-underline-offset: 3px; }
+  .tmc-home .tmc-by img { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; }
   .tmc-home .tmc-steps { display: grid; gap: 10px; margin: 0 0 26px; }
   .tmc-home .tmc-steps li { display: flex; gap: 12px; align-items: center; font-weight: 600; }
   .tmc-home .tmc-steps i { flex: none; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 2px #fff; font: 400 18px/30px 'Anton', sans-serif; text-align: center; }
@@ -119,6 +122,10 @@
   .tmc-home .tmc-libraries p { margin-top: 20px; color: #b6c5cc; }
 }
 
+@media screen and (min-width: 901px) {
+  .tmc-home h1 { font-size: clamp(40px, 3.75vw, 60px); }
+}
+
 @media screen and (max-width: 900px) {
   .tmc-home .tmc-top nav { display: none; }
   .tmc-home .tmc-top-end { margin-left: auto; }
@@ -139,6 +146,18 @@
 /* A tablet held upright keeps the steps and the button above the pitch. */
 @media screen and (min-width: 600px) and (max-width: 900px) {
   .tmc-home .tmc-hero-cta { display: block; }
+}
+
+/* A phone: the pitch comes right after the title. */
+@media screen and (max-width: 599px) {
+  .tmc-home .tmc-hero > div:first-child { display: contents; }
+  .tmc-home .tmc-hero h1 { order: 1; }
+  .tmc-home .tmc-hero .tmc-pitch { order: 2; }
+  .tmc-home .tmc-lead { order: 3; margin: 0; }
+  .tmc-home .tmc-free { order: 4; margin: 0; }
+  .tmc-home .tmc-by { order: 5; margin: 0; justify-self: start; }
+  .tmc-home .tmc-pitch-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tmc-home .tmc-pitch-bar .is-save { grid-column: 1 / -1; }
 }
 
 @media screen and (max-width: 480px) {

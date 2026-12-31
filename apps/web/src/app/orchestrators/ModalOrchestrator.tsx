@@ -10,6 +10,7 @@ import { useBoardStore } from '../../store';
 import {
   AuthModal,
   PricingModal,
+  PlanModal,
   ProjectsDrawer,
   SettingsModal,
   UpgradeSuccessModal,
@@ -22,7 +23,9 @@ import {
   type OrganizationPanelProps,
   type SettingsTab,
 } from '@tmc/ui';
-import { type ProjectFolder, type User } from '../../lib/supabase';
+import { supabase, type ProjectFolder, type User } from '../../lib/supabase';
+import type { PlanIntent } from '../../lib/planIntent';
+import { useAuthStore } from '../../store/useAuthStore';
 import type { ArrowType, ArrowDefaults, ZoneDefaults, TeamSettings, TeamSetting, PitchSettings, Team, PitchBoardPreset, SquadPlayer, ProjectType, LineupPreset, ExerciseDetails, SessionPlanDetails, CoachingProfile } from '@tmc/core';
 import { useUIStore } from '../../store/useUIStore';
 import { usePlaybackStore } from '../../store/usePlaybackStore';
@@ -74,6 +77,15 @@ interface ModalOrchestratorProps {
   limitCountCurrent: number;
   limitCountMax: number;
   onReplaceGuestBoard?: () => void;
+  onKeepBoth: () => void;
+
+  // Plan window
+  planWindow: (PlanIntent & { autoPay?: boolean }) | null;
+  onClosePlanWindow: () => void;
+  onComparePlans: (cycle: 'monthly' | 'yearly') => void;
+  onPlanGoogle: (intent: PlanIntent) => Promise<void>;
+  onPlanSendLink: (email: string, intent: PlanIntent) => Promise<void>;
+  onPlanPassword: (intent: PlanIntent) => void;
   onCloseLimitReachedModal: () => void;
   onOpenPricingModal: () => void;
   
@@ -207,6 +219,8 @@ interface ModalOrchestratorProps {
 export function ModalOrchestrator(props: ModalOrchestratorProps) {
   const lineups = useLineups();
   const paidLinks = useEntitlements().can('export25D') === true;
+  const isTeam = useAuthStore((s) => s.isTeam);
+  const planPending = useAuthStore((s) => s.user?.planPending === true);
   const animated = useBoardStore((s) => s.document.steps.length > 1);
   // Get confirm modal state from UI store
   const confirmModal = useUIStore((s) => s.confirmModal);
@@ -256,6 +270,32 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
         onCheckoutFailed={props.onCheckoutFailed}
       />
       
+      {/* The window of one plan. The sign-in window opens over it. */}
+      {props.planWindow && (() => {
+        const { plan, autoPay } = props.planWindow;
+        return (
+          <PlanModal
+            key={`${plan}-${props.planWindow.cycle}-${autoPay ? 'pay' : 'look'}`}
+            plan={plan}
+            initialCycle={props.planWindow.cycle}
+            autoPay={autoPay === true}
+            isAuthenticated={props.authIsAuthenticated}
+            planPending={planPending}
+            currentPlan={!props.authIsAuthenticated ? 'guest' : isTeam ? 'team' : props.authIsPro ? 'pro' : 'free'}
+            getAccessToken={async () => (supabase ? (await supabase.auth.getSession()).data.session?.access_token : props.authAccessToken)}
+            onClose={props.onClosePlanWindow}
+            onComparePlans={props.onComparePlans}
+            onGoogle={(cycle) => props.onPlanGoogle({ plan, cycle })}
+            onSendLink={(email, cycle) => props.onPlanSendLink(email, { plan, cycle })}
+            onPassword={(cycle) => props.onPlanPassword({ plan, cycle })}
+            onBeforeCheckout={async () => { if (useBoardStore.getState().isDirty) await useBoardStore.getState().saveToCloud(); }}
+            onPlanSelected={(cycle) => props.onPlanSelected?.(plan, cycle, true)}
+            onCheckoutStarted={(cycle) => props.onCheckoutStarted?.(plan, cycle)}
+            onCheckoutFailed={(cycle) => props.onCheckoutFailed?.(plan, cycle)}
+          />
+        );
+      })()}
+
       {/* Limit Reached Modal */}
       <LimitReachedModal
         isOpen={props.limitReachedModalOpen}
@@ -271,6 +311,7 @@ export function ModalOrchestrator(props: ModalOrchestratorProps) {
           props.onOpenPricingModal();
         }}
         onReplaceGuestBoard={props.onReplaceGuestBoard}
+        onKeepBoth={props.onKeepBoth}
         onClose={props.onCloseLimitReachedModal}
         onSeePlans={() => {
           props.onCloseLimitReachedModal();

@@ -114,7 +114,7 @@ export function LandingPage() {
     <div className="tmc-public tmc-home min-h-screen font-sans">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-modal focus:rounded focus:bg-surface focus:px-3 focus:py-2 focus:text-text">
-        {t('landing.hero.openFull')}
+        {t('landing.hero.skip')}
       </a>
 
       <main id="main">
@@ -155,6 +155,17 @@ export function LandingPage() {
                 </ul>
                 <Link to="/board" className="tmc-btn">{t('landing.devices.cta')}</Link>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="author">
+          <div className="tmc-author">
+            <img src="/landing/krystian.webp" width={640} height={800} loading="lazy" alt="Krystian Rubajczyk" />
+            <div>
+              <h2 className="tmc-display">{t('landing.author.title')}</h2>
+              <p>{t('landing.author.body')}</p>
+              <p className="is-credit">{t('landing.author.credit')}</p>
             </div>
           </div>
         </section>
@@ -215,17 +226,6 @@ export function LandingPage() {
             </div>
 
             <Link to="/pricing" className="tmc-compare">{t('landing.plans.compare')}</Link>
-          </div>
-        </section>
-
-        <section>
-          <div className="tmc-author">
-            <img src="/landing/krystian.webp" width={640} height={800} loading="lazy" alt="Krystian Rubajczyk" />
-            <div>
-              <h2 className="tmc-display">{t('landing.author.title')}</h2>
-              <p>{t('landing.author.body')}</p>
-              <p className="is-credit">{t('landing.author.credit')}</p>
-            </div>
           </div>
         </section>
 

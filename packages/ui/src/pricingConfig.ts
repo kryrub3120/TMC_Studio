@@ -48,8 +48,8 @@ export const DISPLAY_PRICES: Record<'pro' | 'team', Record<Cycle, string>> = {
 };
 
 export const DISPLAY_PRICES_PLN: Record<'pro' | 'team', Record<Cycle, string>> = {
-  pro: { monthly: '29 PLN', yearly: '290 PLN' },
-  team: { monthly: '99 PLN', yearly: '990 PLN' },
+  pro: { monthly: '29 zł', yearly: '290 zł' },
+  team: { monthly: '99 zł', yearly: '990 zł' },
 };
 
 export const DISPLAY_PRICES_ES: Record<'pro' | 'team', Record<Cycle, string>> = {

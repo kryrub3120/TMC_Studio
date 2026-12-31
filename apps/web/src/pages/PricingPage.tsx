@@ -17,7 +17,10 @@ import { ENTITLEMENTS_BY_PLAN, type Plan } from '../lib/entitlements';
 import { usePublicDarkTheme, PublicBrand, PublicFooter } from './PublicPageShell';
 import { ClubOffer } from './ClubOffer';
 
-const PLANS: Plan[] = ['guest', 'free', 'pro', 'team'];
+type PaidOrFree = Exclude<Plan, 'guest'>;
+const PLANS: PaidOrFree[] = ['free', 'pro', 'team'];
+/** Below the width of three columns in a row, Pro comes first. */
+const NARROW = '(max-width: 1023px)';
 
 /** Link to the Pass page on the store site, tagged for attribution on tmcstudio.app. */
 export function passStoreUrl(lang: Language, medium: 'pricing' | 'landing' = 'pricing'): string {
@@ -42,10 +45,21 @@ export function PricingPage() {
   };
 
   const [cycle, setCycle] = useState<Cycle>('monthly');
+  // Read after mounting: the prerendered page has the wide order.
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia?.(NARROW);
+    if (!query) return;
+    const update = () => setNarrow(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  const cards: PaidOrFree[] = narrow ? ['pro', 'free', 'team'] : PLANS;
   const displayPrices = getDisplayPrices(language);
   // Five Pro subscriptions, and what Team saves next to them, in the currency shown.
   const [fiveProPrice, teamSavings] = {
-    pl: { monthly: ['145 PLN', '46 PLN'], yearly: ['1450 PLN', '460 PLN'] },
+    pl: { monthly: ['145 zł', '46 zł'], yearly: ['1450 zł', '460 zł'] },
     es: { monthly: ['45 €', '16 €'], yearly: ['450 €', '160 €'] },
     en: { monthly: ['$45', '$16'], yearly: ['$450', '$160'] },
   }[language === 'pl' || language === 'es' ? language : 'en'][cycle];
@@ -68,8 +82,7 @@ export function PricingPage() {
     { label: t('pricingPage.matrix.invite'), render: (p) => bool(ENTITLEMENTS_BY_PLAN[p].canInviteMembers) },
   ];
 
-  const planMeta: Record<Plan, { name: string; tagline: string; price: string; period: string; cta: string }> = {
-    guest: { name: t('pricingPage.plans.guestName'), tagline: t('pricingPage.plans.guestTagline'), price: t('pricingPage.plans.free'), period: '', cta: t('pricingPage.plans.guestCta') },
+  const planMeta: Record<PaidOrFree, { name: string; tagline: string; price: string; period: string; cta: string }> = {
     free: { name: t('pricingPage.plans.freeName'), tagline: t('pricingPage.plans.freeTagline'), price: t('pricingPage.plans.free'), period: '', cta: t('pricingPage.plans.freeCta') },
     pro: { name: t('pricingPage.plans.proName'), tagline: t('pricingPage.plans.proTagline'), price: displayPrices.pro[cycle], period: cycle === 'monthly' ? t('pricingPage.plans.perMonth') : t('pricingPage.plans.perYear'), cta: t('pricingPage.plans.proCta') },
     team: { name: t('pricingPage.plans.teamName'), tagline: t('pricingPage.plans.teamTagline'), price: displayPrices.team[cycle], period: cycle === 'monthly' ? t('pricingPage.plans.perMonth') : t('pricingPage.plans.perYear'), cta: t('pricingPage.plans.teamCta') },
@@ -120,14 +133,14 @@ export function PricingPage() {
           )}
         </div>
 
-        {/* Plan cards */}
-        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {PLANS.map((p) => {
+        {/* Plan cards: the lists are the ones of the home page. */}
+        <div className="mt-10 grid gap-5 lg:grid-cols-3">
+          {cards.map((p) => {
             const m = planMeta[p];
             const highlight = p === 'pro';
-            const upgradeHref = p === 'pro' || p === 'team' ? `/board?upgrade=${p}&cycle=${cycle}` : '/board';
+            const upgradeHref = p === 'free' ? '/board' : `/board?upgrade=${p}&cycle=${cycle}`;
             return (
-              <div key={p} className={`relative flex flex-col rounded-xl border p-6 ${highlight ? 'border-accent bg-surface ring-1 ring-accent' : 'border-border bg-surface'}`}>
+              <div key={p} data-testid={`pricing-card-${p}`} className={`relative flex flex-col rounded-xl border p-6 ${highlight ? 'border-accent bg-surface ring-1 ring-accent' : 'border-border bg-surface'}`}>
                 {highlight && (
                   <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-bg">
                     {t('pricing.mostPopular')}
@@ -139,36 +152,43 @@ export function PricingPage() {
                   <span className="text-3xl font-bold">{m.price}</span>
                   {m.period && <span className="pb-1 text-base text-muted">{m.period}</span>}
                 </div>
+                <ul className="mt-5 flex-1 space-y-2" role="list">
+                  {String(t(`landing.plans.${p}List`)).split('|').map((item) => (
+                    <li key={item} className="flex gap-2 text-sm"><span aria-hidden="true" className="text-accent">✓</span><span>{item}</span></li>
+                  ))}
+                </ul>
                 <Link
                   to={upgradeHref}
                   className={`mt-6 inline-flex items-center justify-center rounded-md px-4 py-2.5 text-base font-medium transition-colors ${highlight ? 'bg-accent text-bg hover:bg-accent-hover' : 'border border-border text-text hover:bg-surface2'}`}
                 >
                   {m.cta}
                 </Link>
+                {highlight && <p className="mt-3 text-center text-xs text-muted">{t('planWindow.cancel', { plan: 'Pro' })}</p>}
               </div>
             );
           })}
         </div>
-
-        <ClubOffer />
+        <p className="mt-6 text-center text-base text-muted">
+          <Link to="/board" className="underline underline-offset-4 hover:text-text">{t('pricingPage.guestNote')}</Link>
+        </p>
 
         {/* Comparison matrix */}
-        <div className="mt-14 overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-base">
+        <div className="mt-14 sm:overflow-x-auto">
+          <table className="w-full table-fixed border-collapse text-sm sm:table-auto sm:text-base">
             <thead>
               <tr className="border-b border-border">
-                <th scope="col" className="px-3 py-3 text-left font-semibold">{t('pricingPage.matrix.feature')}</th>
+                <th scope="col" className="w-[34%] px-1 py-3 text-left font-semibold sm:w-auto sm:px-3">{t('pricingPage.matrix.feature')}</th>
                 {PLANS.map((p) => (
-                  <th key={p} scope="col" className="px-3 py-3 text-center font-semibold">{planMeta[p].name}</th>
+                  <th key={p} scope="col" className="px-1 py-3 text-center font-semibold sm:px-3">{planMeta[p].name}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.label} className="border-b border-border">
-                  <th scope="row" className="px-3 py-3 text-left font-normal text-muted">{r.label}</th>
+                  <th scope="row" className="px-1 py-3 text-left font-normal text-muted sm:px-3">{r.label}</th>
                   {PLANS.map((p) => (
-                    <td key={p} className="px-3 py-3 text-center">{r.render(p)}</td>
+                    <td key={p} className="px-1 py-3 text-center sm:px-3">{r.render(p)}</td>
                   ))}
                 </tr>
               ))}
@@ -177,6 +197,10 @@ export function PricingPage() {
         </div>
 
         <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted">{t('pricingPage.vatNote')}</p>
+        {/* Same rule as netlify/functions/_ukBlock.ts; both go together. */}
+        {language === 'en' && <p className="mx-auto mt-2 max-w-2xl text-center text-sm text-muted">{t('pricingPage.ukNote')}</p>}
+
+        <ClubOffer />
 
         {/* FAQ */}
         <section className="mx-auto mt-16 max-w-3xl">
@@ -191,7 +215,6 @@ export function PricingPage() {
           </dl>
         </section>
 
-        {/* Team value calculator */}
         {/* Team value calculator */}
         <section className="mx-auto mt-16 max-w-3xl rounded-xl border border-border bg-surface p-8">
           <h2 className="tmc-display text-center text-2xl font-bold tracking-tight">{t('pricingPage.teamCalc.title')}</h2>

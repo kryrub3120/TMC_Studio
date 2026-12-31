@@ -5,7 +5,13 @@ import { can, type Plan } from './entitlements';
 export interface ProjectImport {
   request: ContentImportRequest;
   seed: ProjectSeed;
-  replaceGuestBoard?: boolean;
+}
+
+type BoardState = Pick<DocumentSlice, 'document' | 'cloudProjectId' | 'guestImportSeq' | 'changeSeq'>;
+
+/** The home page move nobody has changed since it opened: it does not take the guest's one place. */
+export function isUntouchedDemo({ document, cloudProjectId, guestImportSeq, changeSeq }: BoardState): boolean {
+  return !cloudProjectId && (document.projectType ?? 'graphic') === 'graphic' && guestImportSeq === changeSeq;
 }
 
 /** Claim before the first await so rerenders cannot start another import. */
@@ -28,12 +34,14 @@ export function checkProjectCreation(
   plan: Plan,
   projectCount: number,
   content?: ProjectImport,
-  current?: Pick<DocumentSlice, 'document' | 'cloudProjectId' | 'guestImportSeq' | 'changeSeq'>,
+  current?: BoardState,
+  replace = false,
 ) {
-  if (content?.replaceGuestBoard) {
-    // Only the confirmed guest action may consume the waiting drill and bypass 1/1.
-    if (plan !== 'guest' || content.seed.type !== 'exercise' || content.request.kind !== 'drill') return 'cancel';
-    return takePendingContentImport(undefined, undefined, content.request) ? true : 'cancel';
+  if (replace) {
+    // Only the confirmed guest action may replace the board and bypass 1/1.
+    if (plan !== 'guest') return 'cancel';
+    // The waiting content is used once.
+    return !content || takePendingContentImport(undefined, undefined, content.request) ? true : 'cancel';
   }
   if (
     plan === 'guest' && content?.request.kind === 'drill' && content.seed.type === 'exercise' &&
