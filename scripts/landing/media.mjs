@@ -5,26 +5,29 @@
  *
  *   pnpm turbo run build --filter=@tmc/web
  *   pnpm --filter @tmc/web preview --host 127.0.0.1 --port 3000
- *   node scripts/landing/media.mjs [show|phone|touch|details] [pl|en|es]
+ *   node scripts/landing/media.mjs [show|phone|touch|details] [pl|en|es] [name of the film]
  *
  * Needs ffmpeg. CHROMIUM_PATH picks another browser. Run it again when the show
  * or the Focus bar changes its look.
  */
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
 import { match, rondo, throwin, touch } from './scenes.mjs';
+import { NIGHT, TACTICS } from './tactics.mjs';
 
 const run = promisify(execFile);
 const BASE = process.env.BASE_URL ?? 'http://localhost:3000';
-const OUT = resolve(fileURLToPath(import.meta.url), '../../../apps/web/public/landing');
-const [only, onlyLang] = process.argv.slice(2);
+/** OUT_DIR keeps films to look at away from the home page. */
+const OUT = process.env.OUT_DIR ?? resolve(fileURLToPath(import.meta.url), '../../../apps/web/public/landing');
+const [only, onlyLang, onlyScene] = process.argv.slice(2);
 const LANGS = ['en', 'pl', 'es'].filter((lang) => !onlyLang || lang === onlyLang);
-const SCENES = { match, rondo, throwin };
+/** A film may have several shots, each seen from close. */
+const SCENES = { match, rondo, throwin, ...TACTICS };
 
 const work = await mkdtemp(join(tmpdir(), 'tmc-landing-'));
 await mkdir(OUT, { recursive: true });
@@ -59,24 +62,117 @@ async function encode(input, name, scale, { inputOptions = [], poster = 0, crf =
   console.log(name);
 }
 
-async function show(lang, name, portrait) {
+async function save(lang, scene, file, portrait) {
   const viewport = portrait ? { width: 540, height: 960 } : { width: 1280, height: 720 };
-  const page = await openBoard(lang, SCENES[name](lang, portrait), { viewport, acceptDownloads: true });
+  const page = await openBoard(lang, scene, { viewport, acceptDownloads: true });
   const play = page.getByTestId('open-show').or(page.getByTestId('motion-play')).first();
   await play.click();
   await page.locator('[data-testid=show][data-state=playing]').waitFor();
-  const saved = page.waitForEvent('download', { timeout: 300_000 });
+  // Close to the action: the film is watched in a small card.
+  const closeUp = page.getByTestId('show-closeup');
+  if (await closeUp.isVisible()) await closeUp.click();
   await page.getByTestId('show-save').click();
-  const file = join(work, `${name}-${lang}-${portrait}`);
+  await page.getByTestId('show-format-film25').click();
+  const saved = page.waitForEvent('download', { timeout: 300_000 });
+  await page.getByTestId('show-do-save').click();
   await (await saved).saveAs(file);
   await page.context().close();
-  await encode(file, `${portrait ? 'phone' : 'show'}-${name}-${lang}`, portrait ? '540:-2' : '1280:-2', { poster: 1.4 });
+}
+
+/** A title slide over the first picture of a part. The app has no such slide: it is added only to our films. */
+const TITLE_SECONDS = 2.2;
+async function title(part, [first, second, concept]) {
+  const frame = `${part}.jpg`;
+  await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '0.9', '-i', part, '-frames:v', '1', '-vf', 'scale=1280:-2', '-f', 'image2', '-c:v', 'mjpeg', frame]);
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 });
+  // Any page of the app: it brings the fonts.
+  await page.goto(`${BASE}/board`);
+  const mark = await readFile(resolve(fileURLToPath(import.meta.url), '../../../brand/zryw-wordmarks/tmc-studio-on-dark.svg'), 'base64');
+  await page.evaluate(async ({ first, second, concept, picture, mark }) => {
+    document.body.innerHTML = `<style>
+      #slide{position:fixed;inset:0;z-index:2147483647;overflow:hidden;background:#071512;color:#fff}
+      #slide .pic{position:absolute;inset:-30px;background:url(data:image/jpeg;base64,${picture}) center/cover;filter:blur(9px) brightness(.42) saturate(.8)}
+      #slide .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,14,12,.88),rgba(4,14,12,.2))}
+      #slide .bar{position:absolute;left:84px;top:214px;width:14px;height:264px;background:#facc15;transform:skewX(-9deg);transform-origin:bottom left}
+      #slide .words{position:absolute;left:154px;top:200px;right:60px;text-transform:uppercase;font-family:Anton}
+      #slide .row{overflow:hidden}
+      #slide .a{font-size:64px;line-height:1.3;color:#cbd5d1}
+      #slide .b{font-size:112px;line-height:1.28}
+      #slide .c{font:600 34px/1.6 'Barlow Condensed';color:#facc15;text-transform:none}
+      #slide img{position:absolute;left:154px;bottom:64px;height:40px}
+    </style><div id="slide"><div class="pic"></div><div class="shade"></div><div class="bar"></div>
+      <div class="words"><div class="row"><div class="a"></div></div><div class="row"><div class="b"></div></div><div class="row"><div class="c"></div></div></div>
+      <img src="data:image/svg+xml;base64,${mark}"></div>`;
+    [['.a', first], ['.b', second], ['.c', concept]].forEach(([css, text]) => { document.querySelector(css).textContent = text; });
+    // Longer words get smaller letters instead of a second line.
+    const big = document.querySelector('.b');
+    big.style.whiteSpace = 'nowrap';
+    await Promise.all([document.fonts.load('400 112px Anton', first + second), document.fonts.load("600 34px 'Barlow Condensed'", concept), document.querySelector('#slide img').decode()]);
+    for (let size = 112; big.scrollWidth > big.clientWidth && size > 60; size -= 4) big.style.fontSize = `${size}px`;
+  }, { first, second, concept, picture: await readFile(frame, 'base64'), mark });
+  const frames = `${part}-title`;
+  await mkdir(frames);
+  const moving = 24;
+  for (let i = 0; i <= moving; i += 1) {
+    await page.evaluate((t) => {
+      const ease = (from) => 1 - (1 - Math.max(0, Math.min(1, (t - from) / 0.6))) ** 3;
+      document.querySelector('.bar').style.transform = `skewX(-9deg) scaleY(${ease(0)})`;
+      ['.a', '.b', '.c'].forEach((css, i) => { document.querySelector(css).style.transform = `translateY(${(1 - ease(0.1 + i * 0.13)) * 105}%)`; });
+      document.querySelector('#slide img').style.opacity = ease(0.4);
+    }, i / moving);
+    await page.screenshot({ path: join(frames, `${String(i).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 95 });
+  }
+  await page.close();
+  const film = `${part}-title.mp4`;
+  await run('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', join(frames, '%03d.jpg'), '-vf', `tpad=stop_mode=clone:stop_duration=${TITLE_SECONDS}`,
+    '-t', String(TITLE_SECONDS), '-c:v', 'libx264', '-crf', '10', '-pix_fmt', 'yuv420p', film]);
+  return film;
+}
+
+/** Films one after another, each fading into the next. */
+async function joinFilms(parts, file) {
+  const FADE = 0.4;
+  let at = 0;
+  const steps = [];
+  for (const [i, part] of parts.entries()) {
+    steps.push(`[${i}]settb=AVTB,fps=30,scale=1920:1080,format=yuv420p[p${i}]`);
+    if (i) steps.push(`[${i > 1 ? `x${i - 1}` : 'p0'}][p${i}]xfade=transition=fade:duration=${FADE}:offset=${at.toFixed(3)}[x${i}]`);
+    const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', part]);
+    at += Number(stdout) - FADE;
+  }
+  await run('ffmpeg', ['-y', '-loglevel', 'error', ...parts.flatMap((part) => ['-i', part]), '-filter_complex', steps.join(';'),
+    '-map', `[x${parts.length - 1}]`, '-c:v', 'libx264', '-crf', '12', '-preset', 'veryfast', '-f', 'mp4', file]);
+}
+
+/** Between two shots of one film: without the camera's first tilt and the long last look. */
+async function shot(part, first, last) {
+  const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', part]);
+  const from = first ? 0 : 0.95;
+  const file = `${part}-shot`;
+  await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(from), '-i', part, '-t', String(Number(stdout) - from - (last ? 0 : 1.2)),
+    '-an', '-c:v', 'libx264', '-crf', '12', '-preset', 'veryfast', '-f', 'mp4', file]);
+  return file;
+}
+
+async function show(lang, name, portrait) {
+  const file = join(work, `${name}-${lang}-${portrait}`);
+  const film = SCENES[name];
+  const shots = [(film.scene ?? film)(lang, portrait)].flat();
+  const parts = shots.map((_, i) => `${file}-${i}`);
+  await Promise.all(shots.map((board, i) => save(lang, board, parts[i], portrait)));
+  if (film.title) {
+    const slide = await title(parts[0], film.title(lang));
+    const cut = await Promise.all(parts.map((part, i) => shot(part, i === 0, i === parts.length - 1)));
+    await joinFilms([slide, ...cut], file);
+  }
+  const size = portrait ? '540:-2' : film.title ? '1600:-2' : '1280:-2';
+  await encode(film.title ? file : parts[0], `${portrait ? 'phone' : 'show'}-${name}-${lang}`, size, { poster: 1.6, crf: film.title ? 28 : 27 });
 }
 
 /** The board on an iPad: add a move, lead two players and the ball with a finger, play. */
 async function ipad(lang) {
   const size = { width: 1194, height: 834 };
-  const page = await openBoard(lang, touch(), { viewport: size, hasTouch: true });
+  const page = await openBoard(lang, touch(NIGHT), { viewport: size, hasTouch: true });
   if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
   await page.getByTestId('focus-motion').waitFor();
   await page.waitForTimeout(800);
@@ -189,7 +285,7 @@ async function details() {
 
 const jobs = [];
 for (const lang of LANGS) {
-  if (!only || only === 'show') for (const name of Object.keys(SCENES)) jobs.push(() => show(lang, name, false));
+  if (!only || only === 'show') for (const name of Object.keys(SCENES)) if (onlyScene ? onlyScene.split(',').includes(name) : name === 'attract' || !(name in TACTICS)) jobs.push(() => show(lang, name, false));
   if (!only || only === 'phone') jobs.push(() => show(lang, 'match', true));
   if (!only || only === 'touch') jobs.push(() => ipad(lang));
 }
