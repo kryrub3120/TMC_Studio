@@ -3,6 +3,8 @@
  * Extracted from App.tsx for modularity
  */
 
+import { setStepGate } from '../../store/slices/stepsSlice';
+import { ENTITLEMENTS_BY_PLAN } from '../../lib/entitlements';
 import type { LibrarySection } from '../board/BoardRail';
 import type { ReactNode } from 'react';
 import { useCallback, useRef, useMemo, useEffect } from 'react';
@@ -153,7 +155,7 @@ export function useBoardPageState(props: BoardPageProps) {
   const cloudProjectId = useBoardStore((s) => s.cloudProjectId);
   const isSaving = useBoardStore((s) => s.isSaving);
   const currentStepIndex = useBoardStore((s) => s.currentStepIndex);
-  const addStepRaw = useBoardStore((s) => s.addStep);
+  const addStep = useBoardStore((s) => s.addStep);
   const removeStep = useBoardStore((s) => s.removeStep);
   const duplicateStep = useBoardStore((s) => s.duplicateStep);
   const moveStep = useBoardStore((s) => s.moveStep);
@@ -282,27 +284,21 @@ export function useBoardPageState(props: BoardPageProps) {
     }));
   }, [boardDoc.steps]);
 
-  // Gated step addition
-  const addStep = useCallback(() => {
-    const stepCount = boardDoc.steps.length;
-    const canAddStep = can('addStep', { stepCount });
-
-    if (!authIsAuthenticated && canAddStep === 'hard-block') {
-      onOpenLimitModal('guest-step', stepCount, 5);
-      return;
-    }
-
-    if (authIsAuthenticated && !authIsPro && canAddStep === 'hard-block') {
-      onOpenLimitModal('free-step', stepCount, 10);
-      return;
-    }
-
-    if (authIsAuthenticated && !authIsPro && canAddStep === 'soft-prompt') {
-      showToast(t('commands.toast.stepLimitFree', { count: stepCount }));
-    }
-
-    addStepRaw();
-  }, [can, authIsAuthenticated, authIsPro, boardDoc.steps.length, addStepRaw, showToast, onOpenLimitModal, t]);
+  // The plan's step limit, checked in the store so that every way of adding a step meets it.
+  useEffect(() => {
+    setStepGate((stepCount) => {
+      const canAddStep = can('addStep', { stepCount });
+      if (canAddStep === 'hard-block') {
+        onOpenLimitModal(authIsAuthenticated ? 'free-step' : 'guest-step', stepCount, ENTITLEMENTS_BY_PLAN.free.maxStepsPerProject as number);
+        return false;
+      }
+      if (authIsAuthenticated && !authIsPro && canAddStep === 'soft-prompt') {
+        showToast(t('commands.toast.stepLimitFree', { count: stepCount }));
+      }
+      return true;
+    });
+    return () => setStepGate(null);
+  }, [can, authIsAuthenticated, authIsPro, showToast, onOpenLimitModal, t]);
 
   // Inspector element
   const inspectorElement: InspectorElement | undefined = useMemo(() => {

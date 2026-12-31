@@ -15,7 +15,8 @@ import { openSession } from '../lib/supabase';
 import { activeSquad } from '../store/useClubStore';
 import { logger } from '../lib/logger';
 import { savePendingContentImport } from '../lib/contentImport';
-import { checkProjectCreation, type ProjectImport } from '../lib/projectImport';
+import { checkProjectCreation, isUntouchedDemo, type ProjectImport } from '../lib/projectImport';
+import { usePlaybackStore } from '../store/usePlaybackStore';
 import { useCallback, useState, useEffect, useRef } from 'react';
 import { useTranslation } from '@tmc/ui';
 import {
@@ -51,7 +52,7 @@ import {
 
 export interface UseProjectsControllerParams {
   isDrawerOpen: boolean;
-  onOpenLimitModal: (type: 'guest-project' | 'free-project', current: number, max: number, content?: ProjectImport) => void;
+  onOpenLimitModal: (type: 'guest-project' | 'free-project', current: number, max: number, content?: ProjectImport, replace?: () => void) => void;
   onCloseDrawer: () => void;
   onDrillBoardReady: () => void;
 }
@@ -196,7 +197,7 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   
   const countProjects = useCallback((type: ProjectType) => {
     // An untouched demo board does not use the guest slot.
-    if (!authIsAuthenticated) return hasLocalStorageDocument() || isDirty ? 1 : 0;
+    if (!authIsAuthenticated) return !isUntouchedDemo(useBoardStore.getState()) && (hasLocalStorageDocument() || isDirty) ? 1 : 0;
     const saved = cloudProjects.filter((project) => isPrivate(project) && (project.document.projectType ?? 'graphic') === type).length;
     return saved + Number(!cloudProjectId && (boardDoc.projectType ?? 'graphic') === type);
   }, [authIsAuthenticated, isDirty, cloudProjects, cloudProjectId, boardDoc.projectType]);
@@ -204,18 +205,19 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
   const hasProjectSpace = (type: ProjectType) =>
     can('createProject', { projectCount: countProjects(type) }) !== 'hard-block';
 
-  const startProject = useCallback(async (type: ProjectType, sourceGraphicProjectId?: string, content?: ProjectImport, animation = false, sessionDay?: string) => {
+  const startProject = useCallback(async function start(type: ProjectType, sourceGraphicProjectId?: string, content?: ProjectImport, animation = false, sessionDay?: string, replace = false) {
     const seed = content?.seed;
     const projectCount = countProjects(type);
     // AppShell defers creation to a timer. Check edits made since the render.
-    const canCreate = checkProjectCreation(plan, projectCount, content, useBoardStore.getState());
+    const canCreate = checkProjectCreation(plan, projectCount, content, useBoardStore.getState(), replace);
     if (canCreate === 'cancel') {
       showError(t('contentImport.failed'));
       return;
     }
     if (canCreate === 'hard-block') {
       onCloseDrawer();
-      onOpenLimitModal(authIsAuthenticated ? 'free-project' : 'guest-project', projectCount, authIsAuthenticated ? 3 : 1, content);
+      onOpenLimitModal(authIsAuthenticated ? 'free-project' : 'guest-project', projectCount, authIsAuthenticated ? 3 : 1, content,
+        () => void start(type, sourceGraphicProjectId, content, animation, sessionDay, true));
       return;
     }
 
@@ -384,11 +386,13 @@ export function useProjectsController(params: UseProjectsControllerParams): Proj
     } else {
       // The guest's one local project: store it so a refresh keeps it.
       markDirty();
-      if (content?.request.kind === 'drill' && seed?.type === 'exercise') {
+      if ((content?.request.kind === 'drill' && seed?.type === 'exercise') || content?.request.kind === 'demo') {
         useBoardStore.setState(({ changeSeq }) => ({ guestImportSeq: changeSeq }));
         useBoardStore.getState().saveDocument();
       }
     }
+    // "Save video" on the home page: go on to what was asked for.
+    if (content?.request.kind === 'demo' && content.request.save) usePlaybackStore.getState().openSave(content.request.save);
     // Keep the library in front until the new cloud project has its own id.
     // Otherwise fast typing can race the initial create request and a second
     // project may accidentally reuse the previous id.

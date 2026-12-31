@@ -41,6 +41,8 @@ import { useAuthStore } from '../store/useAuthStore';
 import { useUIStore } from '../store/useUIStore';
 import { useBoardStore } from '../store';
 import { openResume } from '../stage/openResume';
+import { clearPlanIntent, savePlanIntent, takePlanIntent, type PlanIntent } from '../lib/planIntent';
+import { clearNewAfterSignIn, saveNewAfterSignIn, takeNewAfterSignIn } from '../lib/newAfterSignIn';
 import { startBoardSession, track, EVENTS } from '../lib/analytics';
 import { useBillingController, useProjectsController, useSettingsController, usePaymentReturn, useOrganization } from '../hooks';
 import { createOrganization as createOrganizationApi } from '../lib/organizations';
@@ -59,13 +61,6 @@ import { getFormationIds } from '@tmc/presets';
 const shownName = (name: string, board: BoardDocument) =>
   board.projectType === 'session' ? planDisplayName(name, board.sessionPlanDetails?.date) : name;
 
-const PENDING_UPGRADE_KEY = 'tmc-pending-upgrade';
-
-type PendingUpgrade = {
-  plan: 'pro' | 'team';
-  cycle: 'monthly' | 'yearly';
-};
-
 type LineupEditSession = {
   slot: number;
   name: string;
@@ -74,33 +69,6 @@ type LineupEditSession = {
   originalSelectedIds: string[];
   originalIsDirty: boolean;
 };
-
-function savePendingUpgrade(pending: PendingUpgrade): void {
-  sessionStorage.setItem(PENDING_UPGRADE_KEY, JSON.stringify(pending));
-}
-
-function takePendingUpgrade(): PendingUpgrade | null {
-  const raw = sessionStorage.getItem(PENDING_UPGRADE_KEY);
-  if (!raw) return null;
-
-  sessionStorage.removeItem(PENDING_UPGRADE_KEY);
-  try {
-    const parsed = JSON.parse(raw) as Partial<PendingUpgrade>;
-    if (
-      (parsed.plan === 'pro' || parsed.plan === 'team') &&
-      (parsed.cycle === 'monthly' || parsed.cycle === 'yearly')
-    ) {
-      return parsed as PendingUpgrade;
-    }
-  } catch {
-    // Ignore stale or malformed session data.
-  }
-  return null;
-}
-
-function clearPendingUpgrade(): void {
-  sessionStorage.removeItem(PENDING_UPGRADE_KEY);
-}
 
 function GoogleAuthStatus({ title, description }: { title: string; description: string }) {
   return (
@@ -127,6 +95,14 @@ export function AppShell() {
   const [authModal, setAuthModalOpen] = useState<boolean | { library: string; href: string }>(false);
   const authModalOpen = Boolean(authModal);
   const [limitReachedModalOpen, setLimitReachedModalOpen] = useState(false);
+  /** The window of one plan: price, account and payment together. */
+  const [planWindow, setPlanWindow] = useState<(PlanIntent & { autoPay?: boolean }) | null>(null);
+  const openPlanWindow = useCallback((plan: PlanIntent['plan'], cycle: PlanIntent['cycle'], from: string) => {
+    track(EVENTS.PLAN_WINDOW_VIEWED, { plan, cycle, from });
+    setPlanWindow({ plan, cycle });
+  }, []);
+  /** "Replace it with the new one" for the guest's board. */
+  const [replaceGuest, setReplaceGuest] = useState<{ run: () => void; animation: boolean | null } | null>(null);
   const [limitReachedType, setLimitReachedType] = useState<'guest-step' | 'guest-project' | 'free-step' | 'free-project'>('guest-step');
   const [limitCountCurrent, setLimitCountCurrent] = useState(0);
   const [limitCountMax, setLimitCountMax] = useState(0);
@@ -278,7 +254,6 @@ export function AppShell() {
 
   // Controllers
   const billingController = useBillingController();
-  const { openPricingModal } = billingController;
 
   useEffect(() => {
     if (!authIsAuthenticated) return;
@@ -286,17 +261,13 @@ export function AppShell() {
     // Signed in from the show, maybe in a new tab from the link in the e-mail.
     if (openResume('login')) return;
 
-    const pending = takePendingUpgrade();
+    const pending = takePlanIntent();
     if (!pending) return;
 
-    openPricingModal(pending.cycle);
-    track(EVENTS.PLAN_SELECTED, {
-      plan: pending.plan,
-      cycle: pending.cycle,
-      isAuthenticated: true,
-      resumedAfterAuth: true,
-    });
-  }, [authIsAuthenticated, openPricingModal]);
+    track(EVENTS.PLAN_SELECTED, { ...pending, isAuthenticated: true, resumedAfterAuth: true });
+    track(EVENTS.PLAN_WINDOW_VIEWED, { ...pending, from: 'auth' });
+    setPlanWindow({ ...pending, autoPay: true });
+  }, [authIsAuthenticated]);
 
   // S6: editor mount — start time-to-first-export timer + funnel event.
   useEffect(() => {
@@ -306,16 +277,22 @@ export function AppShell() {
 
   const [blockedImport, setBlockedImport] = useState<ProjectImport | null>(null);
   const openImportedBoard = useCallback(() => setBoardEditorOverride(true), []);
+  const showLimit = useCallback((type: typeof limitReachedType, current: number, max: number) => {
+    track(EVENTS.LIMIT_HIT, { type, current, max });
+    // A free account gives no more steps, so a guest is shown Pro at once.
+    if (type === 'guest-step') return openPlanWindow('pro', 'monthly', 'limit');
+    setLimitReachedType(type);
+    setLimitCountCurrent(current);
+    setLimitCountMax(max);
+    setLimitReachedModalOpen(true);
+  }, [openPlanWindow]);
   const projectsController = useProjectsController({
     onDrillBoardReady: openImportedBoard,
     isDrawerOpen: projectsDrawerOpen,
-    onOpenLimitModal: (type, current, max, content) => {
+    onOpenLimitModal: (type, current, max, content, replace) => {
       if (content || type === 'guest-project') setBlockedImport(content ?? null);
-      track(EVENTS.LIMIT_HIT, { type, current, max });
-      setLimitReachedType(type);
-      setLimitCountCurrent(current);
-      setLimitCountMax(max);
-      setLimitReachedModalOpen(true);
+      if (type === 'guest-project' && replace) setReplaceGuest({ run: replace, animation: content ? null : newIsAnimation.current });
+      showLimit(type, current, max);
     },
     onCloseDrawer: () => setProjectsDrawerOpen(false),
   });
@@ -395,7 +372,7 @@ export function AppShell() {
     }
 
     if (upgrade === 'pro' || upgrade === 'team') {
-      billingController.openPricingModal(cycle === 'yearly' ? 'yearly' : 'monthly');
+      openPlanWindow(upgrade, cycle === 'yearly' ? 'yearly' : 'monthly', 'link');
       params.delete('upgrade');
       params.delete('cycle');
     }
@@ -408,6 +385,8 @@ export function AppShell() {
   }, []);
 
   // Projects drawer handlers
+  /** What the last "new" asked for, to make it after signing in. */
+  const newIsAnimation = useRef(false);
   const [librarySection, setLibrarySection] = useState<LibrarySection>('all');
   const handleOpenProjectsDrawer = useCallback((section?: LibrarySection) => {
     // Existing buttons can also pass a click event. Only the left menu asks for a list.
@@ -552,6 +531,7 @@ export function AppShell() {
   const handleCreateProject = useCallback(async (type?: 'graphic' | 'exercise' | 'session', sourceGraphicProjectId?: string) => {
     const create = async (day?: string) => {
       setBoardEditorOverride(false);
+      newIsAnimation.current = false;
       await createProject(type, sourceGraphicProjectId, undefined, day);
     };
     if (type === 'session') return setPlanDayFor(() => (day: string) => void create(day));
@@ -679,6 +659,22 @@ export function AppShell() {
       }
     })();
   }, [authIsAuthenticated, authIsLoading, blockedImport, readyImport, showToast, showError, t]);
+  // "Keep both": the guest's board is already on its way to the account; now the new one.
+  const [newBoard, setNewBoard] = useState<{ animation: boolean } | null>(null);
+  useEffect(() => {
+    if (!authIsAuthenticated || authIsLoading) return;
+    const wantedNew = takeNewAfterSignIn();
+    if (!wantedNew) return;
+    void useBoardStore.getState().fetchCloudProjects().then(() => setNewBoard(wantedNew));
+  }, [authIsAuthenticated, authIsLoading]);
+  const createAnimation = projectsController.createAnimation;
+  const startedNewBoard = useRef<{ animation: boolean } | null>(null);
+  useEffect(() => {
+    if (!takeOnce(startedNewBoard, newBoard)) return;
+    setNewBoard(null);
+    setBoardEditorOverride(false);
+    window.setTimeout(() => { void (newBoard.animation ? createAnimation() : createProject('graphic')); }, 0);
+  }, [newBoard, createAnimation, createProject]);
   const startedContentSeed = useRef<ProjectImport | null>(null);
   useEffect(() => {
     if (!takeOnce(startedContentSeed, pendingContentSeed)) return;
@@ -1030,22 +1026,16 @@ export function AppShell() {
         // Not settings or the library: the tour opens those itself.
         tutorialModalOpen={
           authModalOpen || limitReachedModalOpen
-          || billingController.pricingModalOpen || billingController.upgradeSuccessModalOpen
+          || planWindow !== null || billingController.pricingModalOpen || billingController.upgradeSuccessModalOpen
         }
         startedFromContentImport={startedFromContentImport || importedDrill}
         settingsOpen={settingsModalOpen}
         onOpenSettingsModal={openSettings}
         onCloseSettingsModal={() => setSettingsModalOpen(false)}
         onOpenPricingModal={() => billingController.openPricingModal()}
-        onOpenLimitModal={(type, current, max) => {
-          track(EVENTS.LIMIT_HIT, { type, current, max });
-          setLimitReachedType(type);
-          setLimitCountCurrent(current);
-          setLimitCountMax(max);
-          setLimitReachedModalOpen(true);
-        }}
+        onOpenLimitModal={showLimit}
         onRenameProject={handleRenameProject}
-        onNewAnimation={() => void projectsController.createAnimation()}
+        onNewAnimation={() => { newIsAnimation.current = true; void projectsController.createAnimation(); }}
         lineupEdit={lineupEditSession ? {
           name: lineupEditSession.name,
           onSave: () => {
@@ -1112,7 +1102,11 @@ export function AppShell() {
         onCloseAuthModal={() => {
           if (useAuthStore.getState().isOAuthInProgress) useAuthStore.getState().cancelOAuth(false);
           setAuthModalOpen(false);
-          clearPendingUpgrade();
+          // Closed without signing in: nothing waits for a later visit.
+          if (!useAuthStore.getState().isAuthenticated) {
+            clearPlanIntent();
+            clearNewAfterSignIn();
+          }
           clearAuthError();
         }}
         onSignIn={async (email, password) => {
@@ -1158,11 +1152,8 @@ export function AppShell() {
         onClosePricingModal={() => billingController.closePricingModal()}
         onOpenAuthModal={() => setAuthModalOpen(true)}
         onAuthRequiredForPlan={(plan, cycle) => {
-          if (plan === 'pro' || plan === 'team') {
-            savePendingUpgrade({ plan, cycle });
-          } else {
-            clearPendingUpgrade();
-          }
+          if (plan === 'pro' || plan === 'team') return openPlanWindow(plan, cycle, 'pricing');
+          clearPlanIntent();
           setAuthModalOpen(true);
         }}
         authIsPro={authIsPro}
@@ -1186,12 +1177,25 @@ export function AppShell() {
         limitCountCurrent={limitCountCurrent}
         limitCountMax={limitCountMax}
         onCloseLimitReachedModal={() => setLimitReachedModalOpen(false)}
-        onReplaceGuestBoard={!authIsAuthenticated && blockedImport?.seed.type === 'exercise' ? () => {
+        onReplaceGuestBoard={!authIsAuthenticated && replaceGuest ? () => {
           setLimitReachedModalOpen(false);
           setBlockedImport(null);
+          setReplaceGuest(null);
           setBoardEditorOverride(false);
-          void createProject('exercise', undefined, { ...blockedImport, replaceGuestBoard: true });
+          replaceGuest.run();
         } : undefined}
+        onKeepBoth={() => {
+          // Waiting content is saved already; a blank new board has to be remembered.
+          if (replaceGuest && replaceGuest.animation !== null) saveNewAfterSignIn(replaceGuest.animation);
+        }}
+
+        // Plan window
+        planWindow={planWindow}
+        onClosePlanWindow={() => { clearPlanIntent(); setPlanWindow(null); }}
+        onComparePlans={(cycle) => { clearPlanIntent(); setPlanWindow(null); billingController.openPricingModal(cycle); }}
+        onPlanGoogle={async (intent) => { savePlanIntent(intent); await signInWithGoogle(); }}
+        onPlanSendLink={async (email, intent) => { savePlanIntent(intent); await sendSignInLink(email); }}
+        onPlanPassword={(intent) => { savePlanIntent(intent); setAuthModalOpen(true); }}
         onOpenPricingModal={() => billingController.openPricingModal()}
 
         // Projects Drawer

@@ -30,6 +30,10 @@ export const EVENTS = {
   BILLING_PORTAL_OPENED: 'billing_portal_opened',
   BILLING_PORTAL_FAILED: 'billing_portal_failed',
   UPGRADE: 'upgrade',
+  DEMO_MOVED: 'demo_moved',
+  DEMO_SAVE_OPENED: 'demo_save_opened',
+  DEMO_SAVE_CHOSEN: 'demo_save_chosen',
+  PLAN_WINDOW_VIEWED: 'plan_window_viewed',
   CONTENT_VIEW: 'content_view',
   CONTENT_OPEN_BOARD: 'content_open_board',
 } as const;

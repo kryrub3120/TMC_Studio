@@ -18,6 +18,12 @@ async function newVisitor(page: Page, language: Language = 'pl', tutorialComplet
   }, { language, tutorialCompleted });
 }
 
+/** The list of all plans stands behind the window of one plan. */
+async function openPriceList(page: Page, plan: 'pro' | 'team' = 'pro') {
+  await page.goto(`/board?upgrade=${plan}`);
+  await page.getByTestId('plan-window').getByRole('button', { name: /^(Porównaj plany|Comparar planes)$/ }).click();
+}
+
 /** The point in the middle of the element belongs to it, so nothing covers it. */
 async function expectOnTop(locator: Locator) {
   await expect.poll(() => locator.evaluate((el) => {
@@ -31,7 +37,7 @@ for (const [width, height] of [[390, 844], [844, 390], [834, 1194], [1366, 768]]
   test(`the price list scrolls and closes at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await newVisitor(page, 'pl', true);
-    await page.goto('/board?upgrade=pro');
+    await openPriceList(page);
     const dialog = page.getByRole('dialog', { name: 'Wybierz, jak chcesz używać TMC Studio' });
     const close = dialog.getByRole('button', { name: 'Zamknij' });
     await expect(close).toBeInViewport({ ratio: 1 });
@@ -53,7 +59,7 @@ test('no tour opens over or after the price list', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await newVisitor(page);
   await page.goto('/board?upgrade=pro');
-  const buy = page.getByRole('button', { name: 'Przejdź na Pro', exact: true });
+  const buy = page.getByRole('button', { name: 'Wyślij link', exact: true });
   await expect(buy).toBeVisible();
   await expect(page.getByTestId('tutorial-skip')).toHaveCount(0);
   await expectOnTop(buy);
@@ -88,7 +94,7 @@ test('Escape closes the dialog and keeps the selection on the board', async ({ p
 test('a guest at the step limit can close the window with Escape', async ({ page }) => {
   await newVisitor(page, 'pl', true);
   await openBoard(page);
-  const dialog = page.getByRole('dialog', { name: 'Osiągnięto limit bez konta' });
+  const dialog = page.getByRole('dialog', { name: 'TMC Studio Pro' });
   await expect(async () => {
     await page.keyboard.press('n');
     await expect(dialog).toBeVisible({ timeout: 300 });
@@ -136,7 +142,7 @@ for (const [width, height] of [[390, 844], [1366, 768]] as const) {
         ? route.fulfill({ json: { url: '/board?checkout=cancelled' } })
         : route.fulfill({ status: 409, json: { error: 'x', code: 'pass_held', currency: 'eur', passCycle: 'monthly' } });
     });
-    await page.goto('/board?upgrade=team');
+    await openPriceList(page, 'team');
     const team = page.getByTestId('plan-team');
     await expect(team).toContainText('29 €');
     const warning = page.getByTestId('pass-team-warning');

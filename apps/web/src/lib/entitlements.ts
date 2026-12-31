@@ -53,7 +53,7 @@ export type CanResult = boolean | 'soft-prompt' | 'hard-block';
 export const ENTITLEMENTS_BY_PLAN: Record<Plan, Entitlements> = {
   guest: {
     maxProjects: 1,
-    maxStepsPerProject: 5,
+    maxStepsPerProject: 10,
     maxFolders: 0,
     cloudSync: false,
     canExportPNG: true,

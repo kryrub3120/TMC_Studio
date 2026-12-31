@@ -21,6 +21,8 @@ interface LimitReachedModalProps {
   maxCount: number;
   onReplaceGuestBoard?: () => void;
   onSignup: () => void;
+  /** Guest with a board: create an account and keep it next to the new one. */
+  onKeepBoth: () => void;
   onUpgrade: () => void;
   onClose: () => void;
   onSeePlans: () => void;
@@ -33,6 +35,7 @@ export function LimitReachedModal({
   maxCount,
   onReplaceGuestBoard,
   onSignup,
+  onKeepBoth,
   onUpgrade,
   onClose,
   onSeePlans,
@@ -40,42 +43,33 @@ export function LimitReachedModal({
   const { t } = useTranslation();
   const dialogRef = useDialog(isOpen, onClose);
   const content = useMemo(() => {
-    const isGuest = type.startsWith('guest');
-    const isStep = type.includes('step');
-    const resourceName = t(`limits.${isStep ? 'steps' : 'projects'}`);
-    const resourceNameSingular = t(`limits.${isStep ? 'step' : 'project'}`);
-    
-    // Mikro-kontekst: co dokładnie user zrobił
-    const context = currentCount === 1 
-      ? t('limits.guestOne', { count: currentCount, resource: resourceNameSingular })
-      : t('limits.guestMany', { count: currentCount, resource: resourceName });
-    
-    const freeContext = currentCount === 1
-      ? t('limits.freeOne', { count: currentCount, resource: resourceNameSingular, max: maxCount })
-      : t('limits.freeMany', { count: currentCount, resource: resourceName });
-    
-    if (isGuest) {
+    // A guest only meets this about projects: the step limit opens the Pro window.
+    if (type === 'guest-project') {
       return {
         title: t('limits.guestTitle'),
-        context,
+        context: null,
         description: t('limits.guestDescription'),
         benefits: t('limits.guestBenefits').split('|'),
-        primaryCTA: t('limits.continueFree'),
-        primaryAction: onSignup,
-        progressLabel: t('limits.guestUsage'),
-      };
-    } else {
-      return {
-        title: t('limits.freeTitle'),
-        context: freeContext,
-        description: t('limits.freeDescription'),
-        benefits: t('limits.proBenefits').split('|'),
-        primaryCTA: t('limits.upgradePro'),
-        primaryAction: onUpgrade,
-        progressLabel: t('limits.freePlan'),
+        primaryCTA: t('limits.keepBoth'),
+        primaryAction: () => { onKeepBoth(); onSignup(); },
+        progressLabel: null,
       };
     }
-  }, [type, currentCount, maxCount, onSignup, onUpgrade, t]);
+    const isStep = type === 'free-step';
+    const resourceName = t(`limits.${isStep ? 'steps' : 'projects'}`);
+    const resourceNameSingular = t(`limits.${isStep ? 'step' : 'project'}`);
+    return {
+      title: t('limits.freeTitle'),
+      context: currentCount === 1
+        ? t('limits.freeOne', { count: currentCount, resource: resourceNameSingular, max: maxCount })
+        : t('limits.freeMany', { count: currentCount, resource: resourceName }),
+      description: t('limits.freeDescription'),
+      benefits: t('limits.proBenefits').split('|'),
+      primaryCTA: t('limits.upgradePro'),
+      primaryAction: onUpgrade,
+      progressLabel: t('limits.freePlan'),
+    };
+  }, [type, currentCount, maxCount, onSignup, onKeepBoth, onUpgrade, t]);
 
   if (!isOpen) return null;
 
@@ -106,24 +100,20 @@ export function LimitReachedModal({
             {content.title}
           </h2>
           
-          {/* Mikro-kontekst: co user zrobił */}
-          <p className="text-text text-sm mb-4 font-medium">
-            {content.context}
-          </p>
-          
-          {/* Progress indicator */}
-          <div className="mb-6 px-4">
-            <div className="flex items-center justify-between text-xs text-muted mb-1.5">
-              <span>{content.progressLabel}</span>
-              <span className="font-mono font-semibold">{currentCount} / {maxCount}</span>
-            </div>
-            <div className="h-2 bg-surface2 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-accent transition-all duration-300 rounded-full"
-                style={{ width: `${(currentCount / maxCount) * 100}%` }}
-              />
-            </div>
-          </div>
+          {content.context && (
+            <>
+              <p className="text-text text-sm mb-4 font-medium">{content.context}</p>
+              <div className="mb-6 px-4">
+                <div className="flex items-center justify-between text-xs text-muted mb-1.5">
+                  <span>{content.progressLabel}</span>
+                  <span className="font-mono font-semibold">{currentCount} / {maxCount}</span>
+                </div>
+                <div className="h-2 bg-surface2 rounded-full overflow-hidden">
+                  <div className="h-full bg-accent transition-all duration-300 rounded-full" style={{ width: `${(currentCount / maxCount) * 100}%` }} />
+                </div>
+              </div>
+            </>
+          )}
           
           {/* Description */}
           <p className="text-muted text-sm mb-6 leading-relaxed">

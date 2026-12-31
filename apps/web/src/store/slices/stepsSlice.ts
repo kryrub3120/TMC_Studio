@@ -16,6 +16,12 @@ const cloneWithoutMotion = (elements: BoardElement[]): BoardElement[] =>
     return rest as BoardElement;
   });
 
+/** Set by the editor. False stops a new step: the plan's limit, wherever the request came from. */
+let stepGate: ((count: number) => boolean) | null = null;
+export function setStepGate(gate: typeof stepGate): void {
+  stepGate = gate;
+}
+
 export interface StepsSlice {
   // State
   currentStepIndex: number;
@@ -55,6 +61,7 @@ export const createStepsSlice: StateCreator<
   
   addStep: () => {
     const { document, currentStepIndex, elements } = get();
+    if (stepGate && !stepGate(document.steps.length)) return;
     
     // Deep clone helper
     const cloneElements = (els: BoardElement[]) => structuredClone(els);
@@ -136,6 +143,7 @@ export const createStepsSlice: StateCreator<
   duplicateStep: (index) => {
     const { document, currentStepIndex, elements } = get();
     if (index < 0 || index >= document.steps.length) return;
+    if (stepGate && !stepGate(document.steps.length)) return;
 
     const synced = withCurrentStepElements(document.steps, currentStepIndex, elements);
     const source = synced[index];

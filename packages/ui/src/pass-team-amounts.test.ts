@@ -24,7 +24,7 @@ describe('amounts in the Pass + Team warning', () => {
   });
 
   it('writes the sums', () => {
-    expect(formatAmount(99 + 49, 'pln', 'pl')).toBe('148 PLN');
+    expect(formatAmount(99 + 49, 'pln', 'pl')).toBe('148 zł');
     expect(formatAmount(29 + 11.99, 'usd', 'en')).toBe('$40.99');
     expect(formatAmount(29 + 11.99, 'eur', 'es')).toBe('40,99 €');
     expect(formatAmount(290 + 119, 'eur', 'en')).toBe('€409');

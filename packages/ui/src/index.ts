@@ -94,6 +94,7 @@ export { AccountTerms } from './AccountTerms.js';
 export { welcomeNewAccount } from './welcome-account.js';
 export { UserMenu } from './UserMenu.js';
 export { PricingModal } from './PricingModal.js';
+export { PlanModal, type PlanModalProps } from './PlanModal.js';
 
 // Pricing config (shared source of truth)
 export {
