@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '31 grudnia 2026, 01:15',
+  data: '31 grudnia 2026, 02:35',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'Numer na górze panelu, czas kroku, nawierzchnia w PDF; dostęp do statystyk.',
+  zmiana: 'Weszły strona główna i poprawka linku sesji.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -38,7 +38,7 @@ const STAN = {
       ['test', 'Karta ćwiczenia i jej PDF', 'Mac: OpenCode ok'],
       ['test', 'Wydruk sesji w 4 układach', 'Mac: OpenCode ok'],
       ['test', 'Przeglądanie sesji i usuwanie ćwiczeń', 'Mac: OpenCode ok'],
-      ['test', 'Link do sesji', 'Mac: OpenCode ok'],
+      ['test', 'Link do sesji', 'poprawka 31.12'],
     ]},
     { n: 'Telefon i tablet', p: [
       ['ok', 'iPhone: przybliżanie i przesuwanie'],
@@ -88,10 +88,12 @@ const STAN = {
       ['brak', 'Próbny zakup i zwrot'],
       ['brak', 'Księgowa: VAT za granicą, KSeF'],
       ['brak', 'Płatny plan bazy danych'],
-      ['brak', 'Nowa strona główna i filmy', '5 do wyboru'],
+      ['test', 'Nowa strona główna', 'telefon i iPad'],
+      ['brak', 'Filmy pod sprzedaż'],
     ]},
   ],
   klikaj: [
+    'Telefon: strona główna, link sesji',
     'Nowe: N486–N488 (panel, czas kroku, PDF)',
     'iPhone: film 2,5D i „Wstecz”; gładzik i język',
     'Nowe konto przez Google: przychodzi mail „Witamy”',
@@ -101,10 +103,10 @@ const STAN = {
   ],
   nieKlikaj: [
     'Kupowanie Pro (próbny zakup zrobimy razem)',
-    'Okna, start i strona główna (to makiety)',
+    'Okna i animacja na start (to makiety)',
   ],
   krystian: [
-    'Wybrać: okna, start, stronę główną',
+    'Wybrać: styl okien i animację na start',
     'Narysować ćwiczenia: 30 rond i 20 autów',
     'Prawnik: cały regulamin czy tylko zgody, i publiczne linki',
     'Księgowa: VAT i KSeF (firmy, od 1 stycznia)',
