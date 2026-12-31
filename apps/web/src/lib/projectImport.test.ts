@@ -67,17 +67,18 @@ describe('project imports at the limit', () => {
 
   it('allows only one confirmed guest replacement and no Free bypass', () => {
     checkProjectCreation('guest', 1, drill);
-    const replace = { ...drill, replaceGuestBoard: true };
-    expect(checkProjectCreation('free', 3, replace)).toBe('cancel');
-    expect(checkProjectCreation('guest', 1, replace)).toBe(true);
-    expect(checkProjectCreation('guest', 1, replace)).toBe('cancel');
+    expect(checkProjectCreation('free', 3, drill, undefined, true)).toBe('cancel');
+    expect(checkProjectCreation('guest', 1, drill, undefined, true)).toBe(true);
+    expect(checkProjectCreation('guest', 1, drill, undefined, true)).toBe('cancel');
     expect(takePendingContentImport()).toBeNull();
+    // A new blank board has nothing waiting.
+    expect(checkProjectCreation('guest', 1, undefined, undefined, true)).toBe(true);
   });
 
   it('does not consume another tab’s newer plan or overwrite it on ordinary creation', () => {
     savePendingContentImport(session.request);
     expect(checkProjectCreation('guest', 1)).toBe('hard-block');
-    expect(checkProjectCreation('guest', 1, { ...drill, replaceGuestBoard: true })).toBe('cancel');
+    expect(checkProjectCreation('guest', 1, drill, undefined, true)).toBe('cancel');
     expect(takePendingContentImport()).toEqual(session.request);
   });
 });

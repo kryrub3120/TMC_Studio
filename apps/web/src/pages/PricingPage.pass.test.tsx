@@ -54,7 +54,7 @@ describe('PricingPage Pass section', () => {
 
   it('shows the amount in the "5 × Pro" line of the Team calculator', () => {
     expect(renderPricing('en')).toContain('5 × $9/mo');
-    expect(renderPricing('pl')).toContain('5 × 29 PLN/mies.');
+    expect(renderPricing('pl')).toContain('5 × 29 zł/mies.');
     expect(renderPricing('es')).toMatch(/5 × 9[\u00A0 ]€\/mes/);
   });
 

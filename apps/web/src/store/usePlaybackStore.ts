@@ -4,7 +4,7 @@
  */
 
 import { create } from 'zustand';
-import type { ShowResume } from '../stage/showIntent';
+import type { SaveFormat, ShowResume } from '../stage/showIntent';
 
 export type ShowStrip = 'save' | 'share';
 
@@ -27,6 +27,9 @@ interface PlaybackState {
   setDock: (dock: HTMLElement | null) => void;
   /** Set when the show is opened again after signing in or paying. */
   resume: ShowResume | null;
+  /** The file asked for before the editor opened (home page). */
+  wanted: SaveFormat | null;
+  openSave: (format: SaveFormat) => void;
   setResume: (resume: ShowResume | null) => void;
   /** How many times faster the animation plays, on the board and in the show. */
   speed: number;
@@ -52,7 +55,9 @@ export const usePlaybackStore = create<PlaybackState>()((set, get) => ({
   isShowOpen: false,
   isStill: false,
   strip: null,
-  setShowOpen: (isShowOpen, isStill = false, strip = isStill ? 'save' : null) => set(isShowOpen ? { isShowOpen, isStill, strip } : { isShowOpen, isStill, strip, resume: null }),
+  setShowOpen: (isShowOpen, isStill = false, strip = isStill ? 'save' : null) => set(isShowOpen ? { isShowOpen, isStill, strip } : { isShowOpen, isStill, strip, resume: null, wanted: null }),
+  wanted: null,
+  openSave: (wanted) => set({ isShowOpen: true, isStill: false, strip: 'save', resume: null, wanted }),
   dock: null,
   setDock: (dock) => set({ dock }),
   resume: null,

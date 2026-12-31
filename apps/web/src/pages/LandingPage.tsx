@@ -114,7 +114,7 @@ export function LandingPage() {
     <div className="tmc-public tmc-home min-h-screen font-sans">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-modal focus:rounded focus:bg-surface focus:px-3 focus:py-2 focus:text-text">
-        {t('landing.hero.openFull')}
+        {t('landing.hero.skip')}
       </a>
 
       <main id="main">
@@ -159,6 +159,17 @@ export function LandingPage() {
           </div>
         </section>
 
+        <section id="author">
+          <div className="tmc-author">
+            <img src="/landing/krystian.webp" width={640} height={800} loading="lazy" alt="Krystian Rubajczyk" />
+            <div>
+              <h2 className="tmc-display">{t('landing.author.title')}</h2>
+              <p>{t('landing.author.body')}</p>
+              <p className="is-credit">{t('landing.author.credit')}</p>
+            </div>
+          </div>
+        </section>
+
         <section id="plans" className="tmc-plans">
           <div className="tmc-wrap">
             <h2 className="tmc-display">{t('landing.plans.title')}</h2>
@@ -177,10 +188,10 @@ export function LandingPage() {
               </div>
               <div className="is-lime">
                 <h3>{t('pricingPage.plans.proName')}</h3>
-                <span className="tmc-price">{share(displayPrices.pro.yearly, 1, language)} <small>{t('landing.plans.perYear')}</small></span>
-                <p>{t('landing.plans.proNote', { month: share(displayPrices.pro.yearly, 12, language), monthly: share(displayPrices.pro.monthly, 1, language) })}</p>
+                <span className="tmc-price">{share(displayPrices.pro.monthly, 1, language)} <small>{t('landing.plans.perMonth')}</small></span>
+                <p>{t('landing.plans.proNote', { yearly: share(displayPrices.pro.yearly, 1, language), month: share(displayPrices.pro.yearly, 12, language) })}</p>
                 {list('landing.plans.proList')}
-                <Link to="/board?upgrade=pro&cycle=yearly" className="tmc-btn">{t('landing.plans.proCta')}</Link>
+                <Link to="/board?upgrade=pro" className="tmc-btn">{t('landing.plans.proCta')}</Link>
               </div>
             </div>
 
@@ -215,17 +226,6 @@ export function LandingPage() {
             </div>
 
             <Link to="/pricing" className="tmc-compare">{t('landing.plans.compare')}</Link>
-          </div>
-        </section>
-
-        <section>
-          <div className="tmc-author">
-            <img src="/landing/krystian.webp" width={640} height={800} loading="lazy" alt="Krystian Rubajczyk" />
-            <div>
-              <h2 className="tmc-display">{t('landing.author.title')}</h2>
-              <p>{t('landing.author.body')}</p>
-              <p className="is-credit">{t('landing.author.credit')}</p>
-            </div>
           </div>
         </section>
 

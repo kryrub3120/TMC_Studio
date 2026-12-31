@@ -32,7 +32,8 @@ export type ContentImportRequest =
   /** "Open and change" on the public page of an animation. */
   | { kind: 'shared'; id: string; language: ContentLanguage }
   /** The move arranged on the home page pitch; `id` is the place of the ten, `x-y`. */
-  | { kind: 'demo'; id: string; language: ContentLanguage };
+  /** `save`: the film the visitor asked for on the home page. */
+  | { kind: 'demo'; id: string; language: ContentLanguage; save?: 'film2d' | 'film25' };
 
 /** A ready-to-create project: an exercise from a drill or a session from a training plan. */
 export type ProjectSeed =
@@ -107,7 +108,11 @@ export function parseContentImportPath(pathname: string, search: string): Conten
   const lang = new URLSearchParams(search).get('lang');
   const language = LANGUAGES.includes(lang as ContentLanguage) ? (lang as ContentLanguage) : 'en';
   if (match[1] === 'shared') return SHARE_ID.test(value) ? { kind: 'shared', id: value, language } : null;
-  if (match[1] === 'demo') return DEMO_ID.test(value) ? { kind: 'demo', id: value, language } : null;
+  if (match[1] === 'demo') {
+    if (!DEMO_ID.test(value)) return null;
+    const save = new URLSearchParams(search).get('save');
+    return { kind: 'demo', id: value, language, ...(save === 'film2d' || save === 'film25' ? { save } : {}) };
+  }
   if (match[1] === 'plan') return UUID.test(value) ? { kind: 'plan', id: value.toLowerCase(), language } : null;
   return DRILL_CODE.test(value) ? { kind: 'drill', code: value.toUpperCase(), language } : null;
 }
@@ -161,7 +166,8 @@ export function takePendingContentImport(
     storage?.removeItem(PENDING_KEY);
     if (typeof value.savedAt !== 'number' || now - value.savedAt > PENDING_CONTENT_IMPORT_TTL_MS || value.savedAt > now) return null;
     const path = value.kind === 'drill' ? `/import/drill/${value.code}` : `/import/${value.kind}/${value.id}`;
-    return parseContentImportPath(path, `?lang=${value.language}`);
+    const save = value.kind === 'demo' && value.save ? `&save=${value.save}` : '';
+    return parseContentImportPath(path, `?lang=${value.language}${save}`);
   } catch {
     return null;
   }

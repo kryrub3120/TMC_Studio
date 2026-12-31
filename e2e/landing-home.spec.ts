@@ -51,6 +51,11 @@ test('the arranged move opens in the editor, without an account', async ({ page 
 test('a board the visitor already has is not replaced', async ({ page }) => {
   await page.goto('/import/demo/500-300?lang=en');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('tmc-studio-board') !== null)).toBe(true);
+  // Changed, so it is theirs: an untouched demo would simply give way.
+  await expect(page.locator('canvas').first()).toBeVisible();
+  const first = await page.evaluate(() => localStorage.getItem('tmc-studio-board'));
+  await page.keyboard.press('p');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('tmc-studio-board'))).not.toBe(first);
   const before = await page.evaluate(() => localStorage.getItem('tmc-studio-board'));
   await page.goto('/import/demo/450-420?lang=en');
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -89,7 +94,8 @@ test('the ten also moves with the keyboard, and reduced motion shows the end at 
 
 test('the three offers and their links', async ({ page }) => {
   await page.goto('/pl/');
-  await expect(page.getByRole('link', { name: 'Wybierz Pro' })).toHaveAttribute('href', '/board?upgrade=pro&cycle=yearly');
+  await expect(page.getByRole('link', { name: 'Wybierz Pro' })).toHaveAttribute('href', '/board?upgrade=pro');
+  await expect(page.locator('.tmc-price').filter({ visible: true }).nth(1)).toHaveText(/^29\szł miesięcznie$/);
   await page.getByRole('button', { name: 'Drużynę ze sztabem' }).click();
   await expect(page.getByRole('link', { name: 'Wybierz Team' })).toHaveAttribute('href', '/board?upgrade=team');
   await page.getByRole('button', { name: 'Mamy wiele drużyn' }).click();
