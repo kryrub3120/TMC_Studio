@@ -59,7 +59,7 @@ for (const [prefix, updated, registered] of [
 ] as const) {
   test('localized landing films and dates ' + (prefix || 'en'), async ({ page }) => {
     await page.goto(prefix + '/');
-    await expect(page.locator('video').first()).toHaveAttribute('poster', `/landing/show-match-${prefix.slice(1) || 'en'}.webp`);
+    await expect(page.locator('video').first()).toHaveAttribute('poster', `/landing/show-attract-${prefix.slice(1) || 'en'}.webp`);
     await page.goto(prefix + '/privacy');
     await expect(page.locator('main')).toContainText(updated);
     await page.goto(prefix + '/legal');

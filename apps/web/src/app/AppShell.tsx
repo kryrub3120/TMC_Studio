@@ -31,6 +31,7 @@ import {
   importShared,
   importDemo,
 } from '../lib/contentImport';
+import { DEMO_WORDS, type DemoNames } from '../lib/pitchDemo';
 import { readContentSiteReturn } from '../lib/contentSiteReturn';
 import { takeImportForSession, type ProjectImport } from '../lib/projectImport';
 import { takeOnce } from '../lib/takeOnce';
@@ -617,13 +618,8 @@ export function AppShell() {
       void (async () => {
         try {
           if (authIsAuthenticated) await useBoardStore.getState().fetchCloudProjects();
-          const result = importDemo(request, {
-            name: t('landing.demo.name'),
-            pass: t('landing.demo.pass'),
-            run: t('landing.demo.run'),
-            cross: t('landing.demo.cross'),
-            goal: t('landing.demo.goal'),
-          });
+          const names = Object.fromEntries(DEMO_WORDS.map((word) => [word, t(`landing.demo.${word}`)])) as DemoNames;
+          const result = importDemo(request, names);
           if (result.status === 'ok') setPendingContentSeed({ request, seed: result.seed });
         } catch (error) {
           logger.error('[demoImport] failed', error);

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test.describe('Public release pages', () => {
   test('guest sees the complete coaching workflow and public release links', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /Move the seven|Przesuń siódemkę/i }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Drop the ten|Ściągnij dziesiątkę/i }).first()).toBeVisible();
     await expect(page.getByRole('contentinfo').getByRole('link', { name: /Co nowego|What’s new|Novedades/i })).toBeVisible();
     await page.goto('/changelog');
     await expect(page.getByText('v0.13.0', { exact: true })).toBeVisible();

@@ -31,7 +31,7 @@ export type ContentImportRequest =
   | { kind: 'plan'; id: string; language: ContentLanguage }
   /** "Open and change" on the public page of an animation. */
   | { kind: 'shared'; id: string; language: ContentLanguage }
-  /** The move arranged on the home page pitch; `id` is the place of the seven, `x-y`. */
+  /** The move arranged on the home page pitch; `id` is the place of the ten, `x-y`. */
   | { kind: 'demo'; id: string; language: ContentLanguage };
 
 /** A ready-to-create project: an exercise from a drill or a session from a training plan. */
