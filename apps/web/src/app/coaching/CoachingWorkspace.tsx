@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DEFAULT_EXERCISE_DETAILS,
   DEFAULT_SESSION_PLAN_DETAILS,
+  hasDrawing,
   type ExerciseDetails,
   type SessionPlanDetails,
   type CoachingProfile,
@@ -357,8 +358,8 @@ export function ExerciseWorkspace({
   const graphics = useMemo(() => projects.filter((item) => (item.projectType ?? "graphic") === "graphic"), [projects]);
   const details = { ...DEFAULT_EXERCISE_DETAILS, ...project.exerciseDetails };
   const source = graphics.find((item) => item.id === details.sourceGraphicProjectId);
-  const preview = source ?? project;
-  const hasDiagram = Boolean(preview.thumbnailUrl || preview.document?.steps.some((step) => step.elements.length));
+  const preview = source && !hasDrawing(project.document) ? source : project;
+  const hasDiagram = Boolean(preview.thumbnailUrl || hasDrawing(preview.document));
   const [choosingGraphic, setChoosingGraphic] = useState(Boolean(source));
   const showPicker = !hasDiagram || choosingGraphic;
   useLayer(hasDiagram && choosingGraphic, () => setChoosingGraphic(false), { escape: true });

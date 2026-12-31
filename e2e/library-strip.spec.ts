@@ -8,7 +8,7 @@ import { openBoard, useCloudUser } from './cloud-board';
 
 const USER_ID = 'dev-e2e-library-strip';
 
-function project(id: string, name: string, x: number) {
+function project(id: string, name: string, x: number, pitchSettings?: { primaryColor: string; lineColor: string }) {
   const now = new Date().toISOString();
   return {
     id, user_id: USER_ID, name, description: null,
@@ -18,18 +18,21 @@ function project(id: string, name: string, x: number) {
         { id: `${id}-p`, type: 'player', team: 'home', number: 1, position: { x, y: 300 } },
       ] }],
       pitchConfig: { width: 1050, height: 680, padding: 40, gridSize: 10 },
+      ...(pitchSettings && { pitchSettings }),
     },
     thumbnail_url: null, is_public: false, is_template: false, version: 1,
     created_at: now, updated_at: now, folder_id: null, tags: [], is_favorite: false, is_pinned: false, position: 0,
   };
 }
 
+const HALL = { primaryColor: '#c98f55', lineColor: '#ffffff' };
+
 async function start(page: Page) {
   await useCloudUser(page, USER_ID);
   await page.addInitScript(({ id, projects }) => {
     const key = `tmc-studio-dev-cloud-projects-${id}`;
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(projects));
-  }, { id: USER_ID, projects: [project('p-press', 'Pressing wysoki', 200), project('p-warm', 'Rozgrzewka', 700)] });
+  }, { id: USER_ID, projects: [project('p-press', 'Pressing wysoki', 200), project('p-warm', 'Rozgrzewka', 700, HALL)] });
   await openBoard(page);
   await page.getByRole('button', { name: 'Otwórz projekty' }).click();
   await expect(page.getByTestId('library-strip')).toBeVisible();
@@ -69,6 +72,26 @@ test('Escape closes the strip, but not while its menu is open', async ({ page })
   await expect(strip).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(strip).toBeHidden();
+});
+
+test('Escape in the delete question closes the question, not the strip', async ({ page }) => {
+  await start(page);
+  const strip = page.getByTestId('library-strip');
+  await strip.getByRole('button', { name: 'Akcje projektu Rozgrzewka' }).click();
+  await page.getByTestId('library-wheel').getByRole('menuitem', { name: 'Usuń' }).click();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alertdialog')).toBeHidden();
+  await expect(strip).toBeVisible();
+  await expect(strip.getByText('Rozgrzewka')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(strip).toBeHidden();
+});
+
+test('a small picture has the surface of its board', async ({ page }) => {
+  await start(page);
+  const picture = page.getByTestId('library-card').filter({ hasText: 'Rozgrzewka' }).getByTestId('mini-pitch');
+  await expect(picture).toHaveCSS('background-color', 'rgb(201, 143, 85)');
 });
 
 test('a phone lying down gets the full library, not the strip', async ({ page }) => {

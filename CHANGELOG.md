@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Okno limitu planu Free pisze poprawnie „Utworzone kroki: 10” zamiast „Utworzono 10 kroki”.
+- Esc przy pytaniu „Usunąć?” zamyka tylko pytanie, a pasek biblioteki pod boiskiem zostaje otwarty.
+- Małe obrazki w bibliotece i w panelu sesji mają nawierzchnię swojej tablicy (np. hala), a nie zawsze zieloną.
+- PDF sesji i ćwiczenia pokazuje rysunek ćwiczenia tak, jak go zostawiłeś. Grafikę, z której powstało, bierze tylko wtedy, gdy ćwiczenie jest puste.
+
 ## [0.26.0] - 2026-12-31
 
 - Każdy krok animacji może mieć własny czas: „Czas kroku” → „Krok N”. Działa w odtwarzaniu, 2,5D, filmie, GIF-ie i linkach.

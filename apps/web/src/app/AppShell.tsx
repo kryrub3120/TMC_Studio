@@ -884,7 +884,7 @@ export function AppShell() {
     if (!showLibraryStrip) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || useBoardStore.getState().selectedIds.length > 0) return;
-      if (window.document.querySelector('[role="dialog"], [role="menu"]')) return;
+      if (isDialogOpen() || window.document.querySelector('[role="dialog"], [role="menu"]')) return;
       if ((event.target as HTMLElement).closest?.('input, textarea, select')) return;
       setProjectsDrawerOpen(false);
     };
