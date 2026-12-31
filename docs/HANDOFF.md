@@ -96,8 +96,11 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   dziesiątka między linie, siódemka za plecy, dziewiątka w pole karne) gra na górze strony i czeka na ściągnięcie dziesiątki w dół; niżej duży film 2,5D i film z iPada
   w tym samym ciemnym wyglądzie. Filmy nagrywa `scripts/landing/media.mjs`, akcje taktyczne są w `tactics.mjs`
   (film strony to `attract`, pozostałe tylko po polsku). **Do testu:** przeciągnięcie dziesiątki palcem na iPhonie i iPadzie, 2,5D,
-  „Otwórz całą tablicę”, płynność filmu. Następny krok: 4-5 filmów z konceptami
-  w stylu hiszpańskiej szkoły, tymi filmami Krystian chce się promować.
+  „Otwórz całą tablicę”, płynność filmu. Scalone 31.12, na tmcstudio.app.
+- **Pięć filmów z konceptami do promocji (31.12):** `scripts/landing/concepts.mjs`, na razie po polsku i nie na stronie:
+  prowadzenie, które przyciąga (`carry`), trzeci zawodnik (`third`), zwiąż i podaj (`fix`), fałszywa dziewiątka (`nine`),
+  odbiór w pięć sekund (`regain`). Nagranie: `node scripts/landing/media.mjs show pl carry,third`. W filmie głównym
+  podpis fazy zostaje teraz na ekranie do końca ujęcia. **Czeka na:** opinię Krystiana o filmach; potem wersje EN i ES.
 - **Po wejściu całego kodu:** wydanie 0.26.0 z „Co nowego” i jedno zlecenie testów dla OpenCode.
 - **Statystyki Google:** dostęp dla panelu nadany 31.12; czy dane się wczytują, nie sprawdzono (`stats_runs`).
 - **W toku (#492):** na telefonie na stronie linku sesji (`/s/…`) podpis ćwiczenia nachodził na znak TMC Studio i był

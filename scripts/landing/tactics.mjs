@@ -16,18 +16,18 @@ export const NIGHT = {
   // The ten looks over the shoulder while the body stays open.
   separateVision: true,
 };
-const PRESS = '#fb7185';
-const FREE = '#facc15';
+export const PRESS = '#fb7185';
+export const FREE = '#facc15';
 /** A bright area to look at, from one corner to the other. */
-const light = (id, [d1, w1], [d2, w2], noDim = false) => ({
+export const light = (id, [d1, w1], [d2, w2], noDim = false) => ({
   id, type: 'zone', shape: 'rect', position: at([d1, w1]), width: (d2 - d1) * 10, height: (w2 - w1) * 10,
   fillColor: FREE, opacity: 0.2, borderStyle: 'dashed', borderColor: FREE, borderWidth: 2, spotlight: true, noDim,
 });
 /** One line from player to player, not a shape around them. */
-const joined = (color, ...groups) => groups.flatMap((players) => players.slice(1).map((id, i) => ({ players: [players[i], id], color })));
-const lines = (...groups) => joined(PRESS, ...groups);
+export const joined = (color, ...groups) => groups.flatMap((players) => players.slice(1).map((id, i) => ({ players: [players[i], id], color })));
+export const lines = (...groups) => joined(PRESS, ...groups);
 /** Words of the coach beside a player; `thought` is what the player sees. */
-const say = (id, anchorId, content, place, bubble = 'speech') => ({
+export const say = (id, anchorId, content, place, bubble = 'speech') => ({
   id, type: 'text', content, position: at(place), anchorId, bubble, fontSize: 18, fontFamily: 'Inter', color: '#ffffff', bold: true, italic: false, ...PLATE[bubble],
   // The camera frames this width too; without it the app guesses one line and shows the whole pitch.
   boxWidth: Math.max(...content.split('\n').map((line) => line.length)) * 10,
