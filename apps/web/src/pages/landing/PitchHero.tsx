@@ -190,7 +190,7 @@ export function PitchHero({ header }: { header: ReactNode }) {
           </div>
           <p className="tmc-free">{t('landing.hero.free')}</p>
           <a href="#author" className="tmc-by">
-            <img src="/landing/krystian.webp" width={44} height={44} alt="" />
+            <i aria-hidden="true" />
             <span>{t('landing.hero.author')}</span>
           </a>
         </div>

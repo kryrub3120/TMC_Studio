@@ -51,6 +51,11 @@ test('the arranged move opens in the editor, without an account', async ({ page 
 test('a board the visitor already has is not replaced', async ({ page }) => {
   await page.goto('/import/demo/500-300?lang=en');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('tmc-studio-board') !== null)).toBe(true);
+  // Changed, so it is theirs: an untouched demo would simply give way.
+  await expect(page.locator('canvas').first()).toBeVisible();
+  const first = await page.evaluate(() => localStorage.getItem('tmc-studio-board'));
+  await page.keyboard.press('p');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('tmc-studio-board'))).not.toBe(first);
   const before = await page.evaluate(() => localStorage.getItem('tmc-studio-board'));
   await page.goto('/import/demo/450-420?lang=en');
   await expect(page.getByRole('dialog')).toBeVisible();

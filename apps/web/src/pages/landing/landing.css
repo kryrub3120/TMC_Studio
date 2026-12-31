@@ -34,7 +34,7 @@
   .tmc-home .tmc-lead { max-width: 34ch; margin: 18px 0 26px; font-size: 20px; }
   .tmc-home .tmc-free { margin-top: 14px; font-size: 15px; font-weight: 600; }
   .tmc-home .tmc-by { display: inline-flex; align-items: center; gap: 12px; margin-top: 18px; min-height: 44px; font-size: 15px; line-height: 1.35; text-decoration: underline; text-underline-offset: 3px; }
-  .tmc-home .tmc-by img { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; }
+  .tmc-home .tmc-by i { flex: none; width: 44px; height: 44px; border-radius: 50%; background: url('/landing/krystian.webp') -17px -16px / 128px auto; }
   .tmc-home .tmc-steps { display: grid; gap: 10px; margin: 0 0 26px; }
   .tmc-home .tmc-steps li { display: flex; gap: 12px; align-items: center; font-weight: 600; }
   .tmc-home .tmc-steps i { flex: none; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 2px #fff; font: 400 18px/30px 'Anton', sans-serif; text-align: center; }

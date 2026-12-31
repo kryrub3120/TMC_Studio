@@ -88,7 +88,11 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   logowanie Google, klub i drużyna, poprawki z rund testów, angielskie i hiszpańskie ćwiczenia w Adminie.
 - **Czeka na wybór Krystiana:** jeden styl okien (#490), animacja na start i wprowadzenie
   (`docs/projekt/opisy/wprowadzenie.md`, #489 to sama makieta). Kod po wyborze.
-- **Cena Pro na stronie głównej** (Krystian, 31.12): najpierw miesięczna, roczna jako tańsza. Czeka na „scal” i na jego test.
+- **Cena Pro na stronie głównej (#498) i droga do zakupu (#499), 31.12:** przy Pro pierwsza cena miesięczna; „Zapisz film”
+  otwiera zapis z wybranym formatem; nietknięte demo nie zajmuje miejsca gościa, a okno limitu ma „zachowaj obie” i „zastąp”;
+  zakup Pro i Team w jednym oknie; cennik i strona główna z nowymi tekstami; limit 10 kroków. **Do testu:** prawdziwe logowanie
+  Google i link z maila z wybranym planem aż do strony Stripe (lokalnie tylko na atrapie), prawdziwy iPhone i iPad.
+  Następny krok: test Krystiana na żywej stronie.
 - **Nowa strona główna (#494, wersja B z #491, Krystian „scal” 31.12):** boisko do przeciągania, „Otwórz całą tablicę”
   przenosi akcję do edytora (`/import/demo/x-y`), plany, autor, pytania. **Do testu na telefonie i iPadzie:**
   przeciągnięcie zawodnika palcem i przewijanie strony, 2,5D, otwarcie akcji w edytorze, `/pl/` i `/es/`.
@@ -264,6 +268,7 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 - **Gładzik:** dwa palce przybliżają i oddalają (nie przesuwają).
 - **TMC Admin:** najpierw proste zarządzanie przez Krystiana; agenci i kampanie później. Oferty na razie zostają.
 - **Zakupy z UK:** wstrzymane do rejestracji VAT.
+- **Limit kroków (31.12):** 10 bez konta i 10 we Free, pilnowany przy każdym dodaniu i powielaniu kroku.
 - Boisko jest najważniejsze. Każdą zmianę sprawdzaj na komputerze, iPadzie, telefonie i w druku.
 
 ## 6. Czeka na Krystiana

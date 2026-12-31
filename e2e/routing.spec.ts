@@ -27,7 +27,7 @@ test.describe("Public routing", () => {
 
     await expect(page).toHaveURL(/\/board/);
     await expect(
-      page.getByRole("dialog", { name: /choose|wybierz/i }),
+      page.getByTestId("plan-window"),
     ).toContainText("$290");
   });
 

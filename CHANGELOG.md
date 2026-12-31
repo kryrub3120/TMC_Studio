@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- „Zapisz film” na stronie głównej otwiera zapis z wybranym formatem, a sama akcja z tej strony nie zajmuje miejsca na tablicy bez konta, dopóki jej nie zmienisz.
+- Pro i Team kupuje się w jednym oknie: cena, konto i płatność. Cennik pokazuje to, co dostajesz w każdym planie.
+- Bez konta i w planie darmowym animacja ma do 10 kroków; dłuższe istniejące projekty działają jak dotąd.
 - Strona główna: przy planie Pro najpierw cena miesięczna, a roczna obok jako tańsza.
 
 - Strona główna pokazuje budowanie 1-4-2-4 od bramki: akcja gra sama na górnym boisku i można w niej ściągnąć dziesiątkę w dół, a pod spodem jest duży film 2,5D z tą samą akcją i nowy film z iPada.
