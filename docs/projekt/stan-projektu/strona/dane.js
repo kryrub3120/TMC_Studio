@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '31 grudnia 2026, 01:15',
+  data: '31 grudnia 2026, 14:15',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'Numer na górze panelu, czas kroku, nawierzchnia w PDF; dostęp do statystyk.',
+  zmiana: 'Nowe okna są na stronie (31.12, 14:13): jeden wygląd, X zawsze w rogu.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -22,7 +22,8 @@ const STAN = {
       ['test', 'Przybliżanie gładzikiem', 'weszło 00:35'],
       ['test', 'Zmiana języka po zalogowaniu', 'weszło 00:35'],
       ['test', 'Numer na górze panelu, czas kroku'],
-      ['brak', 'Okna i animacja na start', 'do wyboru'],
+      ['test', 'Okna w jednym stylu', 'nowe 31.12'],
+      ['brak', 'Animacja na start', 'po starcie sprzedaży'],
     ]},
     { n: 'Zapis i udostępnianie', p: [
       ['ok', 'GIF w kształcie boiska'],
@@ -38,7 +39,7 @@ const STAN = {
       ['test', 'Karta ćwiczenia i jej PDF', 'Mac: OpenCode ok'],
       ['test', 'Wydruk sesji w 4 układach', 'Mac: OpenCode ok'],
       ['test', 'Przeglądanie sesji i usuwanie ćwiczeń', 'Mac: OpenCode ok'],
-      ['test', 'Link do sesji', 'Mac: OpenCode ok'],
+      ['test', 'Link do sesji', 'poprawka 31.12'],
     ]},
     { n: 'Telefon i tablet', p: [
       ['ok', 'iPhone: przybliżanie i przesuwanie'],
@@ -57,6 +58,7 @@ const STAN = {
       ['test', 'Dane poprzedniego konta po wylogowaniu', 'weszło 00:07'],
       ['test', 'Regulamin przy koncie i mail powitalny', 'weszło 00:20'],
       ['test', 'Kupowanie Pro i przejście na Team', 'próbny zakup razem'],
+      ['test', 'Droga do zakupu, limit 10 kroków'],
       ['brak', 'Logowanie Apple', 'ok. 10 stycznia'],
     ]},
     { n: 'Team i Klub', p: [
@@ -80,7 +82,7 @@ const STAN = {
       ['test', 'Kody rabatowe i zwroty'],
       ['test', 'Oferty PDF', 'podgląd: OpenCode ok'],
       ['test', 'Social Media', 'Instagram, TikTok, X w Bufferze'],
-      ['trwa', 'Statystyki Google', 'dostęp 31.12, dane niesprawdzone'],
+      ['test', 'Statystyki Google', 'pobierają się od 31.12'],
       ['test', 'Wysyłka newslettera', 'panel gotowy, nic nie wysłano'],
     ]},
     { n: 'Start sprzedaży', p: [
@@ -88,23 +90,27 @@ const STAN = {
       ['brak', 'Próbny zakup i zwrot'],
       ['brak', 'Księgowa: VAT za granicą, KSeF'],
       ['brak', 'Płatny plan bazy danych'],
-      ['brak', 'Nowa strona główna i filmy', '5 do wyboru'],
+      ['test', 'Nowa strona główna'],
+      ['test', 'Filmy i boisko na stronie'],
+      ['trwa', 'Filmy z konceptami', 'nagrane'],
     ]},
   ],
   klikaj: [
+    'Telefon: strona, zakup, filmy, link',
+    'Nowe okna: usuwanie, folder, dzień sesji, cennik',
     'Nowe: N486–N488 (panel, czas kroku, PDF)',
     'iPhone: film 2,5D i „Wstecz”; gładzik i język',
-    'Nowe konto przez Google: przychodzi mail „Witamy”',
-    'Wylogowanie i drugie konto w jednym Chrome (D1)',
+    'Nowe konto Google: mail „Witamy”',
+    'Drugie konto w tym samym Chrome (D1)',
     'Link sesji: S11; iPhone: L2',
     'iPhone i iPad: sesja (S1–S11)',
   ],
   nieKlikaj: [
     'Kupowanie Pro (próbny zakup zrobimy razem)',
-    'Okna, start i strona główna (to makiety)',
+    'Animacja na start (to makieta)',
   ],
   krystian: [
-    'Wybrać: okna, start, stronę główną',
+    'Zatwierdzić wydanie 0.26.0',
     'Narysować ćwiczenia: 30 rond i 20 autów',
     'Prawnik: cały regulamin czy tylko zgody, i publiczne linki',
     'Księgowa: VAT i KSeF (firmy, od 1 stycznia)',

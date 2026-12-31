@@ -79,15 +79,18 @@ z krótkim podsumowaniem** (jego prośba, 28.12). Źródło i kroki:
 [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md). Link z innego konta nie zadziała:
 opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego jednego.
 
-## 4. Stan po 31.12.2026, 01:00
+## 4. Stan po 31.12.2026, 14:15
 
+- **Okna w jednym stylu (#500, „tak” Krystiana 31.12) są na stronie.** Wspólne `Dialog` i `Question` w `packages/ui`: nowe okno
+  buduj z nich, a pytanie ma rolę `alertdialog`. Makieta i opis: #490 (sama dokumentacja, przyjęta; konfliktuje z `main`, do scalenia).
+  **Do testu:** prawdziwy iPhone i iPad.
+- **Animacja na start i wprowadzenie: po starcie sprzedaży** (Krystian, 31.12). Nie kodować teraz.
+- **Wydanie 0.26.0 z „Co nowego”: #501,** czeka na „tak”. Potem jedno zlecenie testów dla OpenCode (osobno Pro, Free, Team,
+  bez logowania) i krótka lista na iPhone'a i iPada dla Krystiana, na końcu próbny zakup ze zwrotem.
 - **Na stronie (main `bdce26d`):** #486 (numer i nazwisko na górze właściwości zawodnika), #487 (osobny czas każdego
   kroku animacji), #488 (nawierzchnia boiska w miniaturach sesji i PDF). Nie sprawdzone na prawdziwym iPhonie i iPadzie.
-  Brakuje ich jeszcze w `CHANGELOG.md`.
 - **29–30.12:** #464–#485 weszły (opisy w `CHANGELOG.md`, „Unreleased”, i w PR-ach): kopie tablic, „Pobierz moje dane”,
   logowanie Google, klub i drużyna, poprawki z rund testów, angielskie i hiszpańskie ćwiczenia w Adminie.
-- **Czeka na wybór Krystiana:** jeden styl okien (#490), animacja na start i wprowadzenie
-  (`docs/projekt/opisy/wprowadzenie.md`, #489 to sama makieta). Kod po wyborze.
 - **Cena Pro na stronie głównej (#498) i droga do zakupu (#499), 31.12:** przy Pro pierwsza cena miesięczna; „Zapisz film”
   otwiera zapis z wybranym formatem; nietknięte demo nie zajmuje miejsca gościa, a okno limitu ma „zachowaj obie” i „zastąp”;
   zakup Pro i Team w jednym oknie; cennik i strona główna z nowymi tekstami; limit 10 kroków. **Do testu:** prawdziwe logowanie
@@ -106,8 +109,7 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   prowadzenie, które przyciąga (`carry`), trzeci zawodnik (`third`), zwiąż i podaj (`fix`), fałszywa dziewiątka (`nine`),
   odbiór w pięć sekund (`regain`). Nagranie: `node scripts/landing/media.mjs show pl carry,third`. W filmie głównym
   podpis fazy zostaje teraz na ekranie do końca ujęcia. **Czeka na:** opinię Krystiana o filmach; potem wersje EN i ES.
-- **Po wejściu całego kodu:** wydanie 0.26.0 z „Co nowego” i jedno zlecenie testów dla OpenCode.
-- **Statystyki Google:** dostęp dla panelu nadany 31.12; czy dane się wczytują, nie sprawdzono (`stats_runs`).
+- **Statystyki Google:** działają; w `stats_runs` wszystkie źródła `ok` (31.12, 4:01). defensopedia.com nie ma jeszcze danych w Google.
 - **W toku (#492):** na telefonie na stronie linku sesji (`/s/…`) podpis ćwiczenia nachodził na znak TMC Studio i był
   ucięty u dołu; po scaleniu do sprawdzenia na telefonie.
 
@@ -294,7 +296,7 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 - **Oddalanie boiska:** najmniejszy zoom to 1 (dopasowanie do okna); 0.25 tylko w Focusie na dotyku bez paska pod
   boiskiem (`minZoom` w `useUIStore`). Zawodnika wyciągniętego poza planszę (na margines szerokiego ekranu) na
   węższym ekranie widać dopiero po przybliżeniu i przesunięciu.
-- **TMC Admin:** statystyki Google mają od 31.12 uprawnienia (§4), dane niesprawdzone; kody, zwroty i Buffer nie
+- **TMC Admin:** statystyki Google działają (§4); kody, zwroty i Buffer nie
   sprawdzone na prawdziwych usługach.
 - **Team i Klub:** lista projektów przy pierwszym wczytaniu pobiera wszystkie tablice (odłożone).
 - **Testy w chmurze:** bez locale UTF-8 Chromium nazywał pobrany PDF z polskimi literami „download”; config E2E
