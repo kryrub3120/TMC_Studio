@@ -88,7 +88,10 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
 - **Wydanie 0.26.0 (#501) jest na stronie (31.12).** Runda 9 OpenCode na Macu: bez logowania C1–C8 ok, Free B0–B7 ok,
   Pro 8 z 10 ok. Dwa błędy z Pro (Esc przy pytaniu zamykał pasek biblioteki; zielone miniatury i PDF sesji przy hali) poprawił **#504** (na stronie od 31.12, main `f09d7b4`).
   **Reguła:** ćwiczenie pokazuje własny rysunek, a grafikę źródłową tylko, gdy samo jest puste (`hasDrawing` w `packages/core`).
-  Następny krok: krótka powtórka tych punktów na Pro i Free (zlecona 31.12), potem Team na dwóch kontach. Krystian ma krótką listę na iPhone'a i iPada, na końcu próbny zakup ze zwrotem.
+  Runda 10 (powtórka po #504): Pro 7/7 i Free 4/4 ok. Runda 11 (Team, dwa konta): 9 z 10 ok, w tym K3–K5 i okno konfliktu.
+  **#505** (na stronie od 31.12, main `fd02a76`): obrazek w bibliotece pokazuje ostatnią zmianę, a „Opuść klub” i „Usuń” przy trenerze najpierw pytają.
+  Do obserwacji: raz wpis w planie nie dotarł do drugiej osoby w 4,5 s (po odświeżeniu był, powtórka ok).
+  Następny krok: krótka powtórka #505 na Pro i Team, lista Krystiana na iPhone'a i iPada, na końcu próbny zakup ze zwrotem.
 - **Na stronie (main `bdce26d`):** #486 (numer i nazwisko na górze właściwości zawodnika), #487 (osobny czas każdego
   kroku animacji), #488 (nawierzchnia boiska w miniaturach sesji i PDF). Nie sprawdzone na prawdziwym iPhonie i iPadzie.
 - **29–30.12:** #464–#485 weszły (opisy w `CHANGELOG.md`, „Unreleased”, i w PR-ach): kopie tablic, „Pobierz moje dane”,
