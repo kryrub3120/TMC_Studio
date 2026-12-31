@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '31 grudnia 2026, 06:36',
+  data: '31 grudnia 2026, 07:01',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'Poprawki drogi do zakupu i limit 10 kroków bez konta i we Free.',
+  zmiana: 'Statystyki Google w panelu się pobierają (31.12, 4:01).',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -81,7 +81,7 @@ const STAN = {
       ['test', 'Kody rabatowe i zwroty'],
       ['test', 'Oferty PDF', 'podgląd: OpenCode ok'],
       ['test', 'Social Media', 'Instagram, TikTok, X w Bufferze'],
-      ['trwa', 'Statystyki Google', 'dostęp 31.12, dane niesprawdzone'],
+      ['test', 'Statystyki Google', 'pobierają się od 31.12'],
       ['test', 'Wysyłka newslettera', 'panel gotowy, nic nie wysłano'],
     ]},
     { n: 'Start sprzedaży', p: [
