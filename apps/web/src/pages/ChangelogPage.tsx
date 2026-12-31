@@ -13,6 +13,7 @@ type Release = {
 
 /** Newest first. The first version must match apps/web/package.json. */
 export const RELEASES: readonly Release[] = [
+  { version: '0.26.0', translationKey: 'v026', date: '2026-12-31', sections: { new: ['sessionLink', 'stepTime', 'home', 'libraries'], improved: ['windows', 'buy', 'steps', 'player', 'surface', 'data'], fixed: ['offline', 'copies', 'logout', 'select'] } },
   { version: '0.25.0', translationKey: 'v025', date: '2026-12-27', sections: { new: ['team', 'squad', 'print', 'trash', 'login', 'turn'], improved: ['devices', 'touch', 'names', 'files', 'free'], fixed: ['google', 'zoom', 'sync', 'area'] } },
   { version: '0.24.0', translationKey: 'v024', date: '2026-12-26', sections: { new: ['link', 'plan', 'save', 'labels', 'look', 'outfit'], improved: ['phone', 'shape', 'back', 'view25', 'pdf'], fixed: ['clicks', 'club', 'keys', 'overlap', 'printBack'] } },
   { version: '0.23.0', translationKey: 'v023', date: '2026-12-23', sections: { new: ['bar', 'wheel', 'squad', 'session', 'library', 'view', 'share', 'account'], improved: ['pro', 'shortcuts', 'zoom', 'dialogs'], fixed: ['export', 'print', 'show', 'phone', 'name'] } },

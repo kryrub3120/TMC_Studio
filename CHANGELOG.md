@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-31
+
+- Każdy krok animacji może mieć własny czas: „Czas kroku” → „Krok N”. Działa w odtwarzaniu, 2,5D, filmie, GIF-ie i linkach.
+- Numer i nazwisko zawodnika są na samej górze jego panelu.
+- Miniatury ćwiczeń w sesji i PDF mają tę samą nawierzchnię co tablica (hala, tablica, futsal), a nie zawsze zieloną.
 - Wszystkie okna mają jeden wygląd na komputerze, tablecie i telefonie: X zawsze w rogu ekranu, duże przyciski, Esc i „wstecz” zamykają po jednym oknie. Pytania („Usunąć „Rozgrzewka”?”) mówią, czego dotyczą.
 - Zastąpienie grafiki przez gościa pyta w oknie aplikacji zamiast w okienku przeglądarki.
 - Pytanie o dwie wersje tego samego pola w planie pokazuje obie i na telefonie nie chowa się już pod sesją.
