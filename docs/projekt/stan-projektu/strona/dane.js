@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '31 grudnia 2026, 04:58',
+  data: '31 grudnia 2026, 05:25',
   wersja: 'TMC Studio 0.25.0',
-  zmiana: 'Weszły nowe filmy i boisko na stronie głównej.',
+  zmiana: 'Poprawiony film główny na stronie; filmy z konceptami nagrane.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -90,7 +90,7 @@ const STAN = {
       ['brak', 'Płatny plan bazy danych'],
       ['test', 'Nowa strona główna'],
       ['test', 'Filmy i boisko na stronie'],
-      ['trwa', 'Filmy z konceptami'],
+      ['trwa', 'Filmy z konceptami', 'nagrane'],
     ]},
   ],
   klikaj: [
@@ -107,7 +107,7 @@ const STAN = {
     'Okna i animacja na start (to makiety)',
   ],
   krystian: [
-    'Wybrać okna i start, ocenić filmy',
+    'Wybrać okna i start',
     'Narysować ćwiczenia: 30 rond i 20 autów',
     'Prawnik: cały regulamin czy tylko zgody, i publiczne linki',
     'Księgowa: VAT i KSeF (firmy, od 1 stycznia)',
