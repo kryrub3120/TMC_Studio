@@ -240,7 +240,7 @@ test.describe("Coaching library workflow", () => {
     await projectCards.nth(1).getByRole("button", { name: /Zaznacz / }).click();
     await expect(page.getByTestId("bulk-project-actions")).toContainText("Zaznaczono: 2");
     await page.getByRole("button", { name: "Usuń zaznaczone" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Usuń zaznaczone" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Usuń zaznaczone" }).click();
     await expect(projectCards).toHaveCount(beforeBulkDelete - 2);
   });
 });

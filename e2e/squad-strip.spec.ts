@@ -38,7 +38,7 @@ test('the squad strip takes the bottom bar’s place without resizing the board'
 
   await page.getByTestId('rail-formations').click();
   await page.getByTestId('focus-formation-4-3-3').click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Zastosuj' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Zastosuj' }).click();
   await expect(board).toHaveAttribute('data-selected-count', '0');
   expect(await size(page)).toEqual(before);
 
@@ -69,7 +69,7 @@ test('print mode keeps the rail, and the strip works there without resizing the 
   await page.getByTestId('rail-formations').click();
   await expect(page.getByTestId('squad-strip')).toBeVisible();
   await page.getByTestId('focus-formation-4-4-2').click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Zastosuj' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Zastosuj' }).click();
   await expect(board).toHaveAttribute('data-selected-count', '0');
   expect(await size(page)).toEqual(before);
   await page.keyboard.press('f');

@@ -66,7 +66,7 @@ test.describe('Step operations', () => {
     await expectSteps(page, 3, 1);
     await page.getByTestId('motion-remove').click();
     // Nothing is lost by a slip of the hand: the board asks first.
-    const question = page.getByRole('dialog', { name: 'Usuń krok' });
+    const question = page.getByRole('alertdialog', { name: 'Usuń krok' });
     await question.getByRole('button', { name: 'Anuluj' }).click();
     await expectSteps(page, 3, 1);
     await page.keyboard.press('x');
