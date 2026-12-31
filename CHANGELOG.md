@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Strona główna: przy planie Pro najpierw cena miesięczna, a roczna obok jako tańsza.
+
 - Strona główna pokazuje budowanie 1-4-2-4 od bramki: akcja gra sama na górnym boisku i można w niej ściągnąć dziesiątkę w dół, a pod spodem jest duży film 2,5D z tą samą akcją i nowy film z iPada.
 - Nowa strona główna „Boisko na wejściu”: na górze można przeciągnąć zawodnika, obejrzeć akcję (także w 2,5D) i otworzyć ją w edytorze bez konta. Niżej efekty pracy, iPad, plany według tego, kogo trenujesz, autor i pytania.
 

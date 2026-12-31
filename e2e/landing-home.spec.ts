@@ -89,7 +89,8 @@ test('the ten also moves with the keyboard, and reduced motion shows the end at 
 
 test('the three offers and their links', async ({ page }) => {
   await page.goto('/pl/');
-  await expect(page.getByRole('link', { name: 'Wybierz Pro' })).toHaveAttribute('href', '/board?upgrade=pro&cycle=yearly');
+  await expect(page.getByRole('link', { name: 'Wybierz Pro' })).toHaveAttribute('href', '/board?upgrade=pro');
+  await expect(page.locator('.tmc-price').filter({ visible: true }).nth(1)).toHaveText(/^29\szł miesięcznie$/);
   await page.getByRole('button', { name: 'Drużynę ze sztabem' }).click();
   await expect(page.getByRole('link', { name: 'Wybierz Team' })).toHaveAttribute('href', '/board?upgrade=team');
   await page.getByRole('button', { name: 'Mamy wiele drużyn' }).click();

@@ -177,10 +177,10 @@ export function LandingPage() {
               </div>
               <div className="is-lime">
                 <h3>{t('pricingPage.plans.proName')}</h3>
-                <span className="tmc-price">{share(displayPrices.pro.yearly, 1, language)} <small>{t('landing.plans.perYear')}</small></span>
-                <p>{t('landing.plans.proNote', { month: share(displayPrices.pro.yearly, 12, language), monthly: share(displayPrices.pro.monthly, 1, language) })}</p>
+                <span className="tmc-price">{share(displayPrices.pro.monthly, 1, language)} <small>{t('landing.plans.perMonth')}</small></span>
+                <p>{t('landing.plans.proNote', { yearly: share(displayPrices.pro.yearly, 1, language), month: share(displayPrices.pro.yearly, 12, language) })}</p>
                 {list('landing.plans.proList')}
-                <Link to="/board?upgrade=pro&cycle=yearly" className="tmc-btn">{t('landing.plans.proCta')}</Link>
+                <Link to="/board?upgrade=pro" className="tmc-btn">{t('landing.plans.proCta')}</Link>
               </div>
             </div>
 

@@ -88,6 +88,7 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   logowanie Google, klub i drużyna, poprawki z rund testów, angielskie i hiszpańskie ćwiczenia w Adminie.
 - **Czeka na wybór Krystiana:** jeden styl okien (#490), animacja na start i wprowadzenie
   (`docs/projekt/opisy/wprowadzenie.md`, #489 to sama makieta). Kod po wyborze.
+- **Cena Pro na stronie głównej** (Krystian, 31.12): najpierw miesięczna, roczna jako tańsza. Czeka na „scal” i na jego test.
 - **Nowa strona główna (#494, wersja B z #491, Krystian „scal” 31.12):** boisko do przeciągania, „Otwórz całą tablicę”
   przenosi akcję do edytora (`/import/demo/x-y`), plany, autor, pytania. **Do testu na telefonie i iPadzie:**
   przeciągnięcie zawodnika palcem i przewijanie strony, 2,5D, otwarcie akcji w edytorze, `/pl/` i `/es/`.
