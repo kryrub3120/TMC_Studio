@@ -1,25 +1,25 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const pitch = (page: Page) => page.getByTestId('hero-pitch');
-const seven = (page: Page) => page.getByRole('button', { name: /^(Zawodnik|Player|Jugador) 7/ });
+const ten = (page: Page) => page.getByRole('button', { name: /^(Zawodnik|Player|Jugador) 10/ });
 
-async function dragSeven(page: Page) {
-  const from = (await seven(page).locator('circle[fill="transparent"]').boundingBox())!;
+async function dragTen(page: Page) {
+  const from = (await ten(page).locator('circle[fill="transparent"]').boundingBox())!;
   const x = from.x + from.width / 2;
   const y = from.y + from.height / 2;
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x + 60, y - 90, { steps: 6 });
+  await page.mouse.move(x - 60, y + 60, { steps: 6 });
   await page.mouse.up();
 }
 
 test.beforeEach(async ({ page }) => {
-  // The seven stands still from the start.
+  // The ten stands still from the start.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' })));
 });
 
-test('the move is shown once by itself, then the seven waits', async ({ page }) => {
+test('the move is shown once by itself, then the ten waits', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/pl/');
   await expect(page.getByRole('button', { name: 'Zatrzymaj' })).toBeVisible();
@@ -33,10 +33,10 @@ test('the move is shown once by itself, then the seven waits', async ({ page }) 
 
 test('the arranged move opens in the editor, without an account', async ({ page }) => {
   await page.goto('/pl/');
-  await expect(pitch(page)).toHaveAttribute('data-seven', '750,576');
-  await dragSeven(page);
-  await expect(pitch(page)).not.toHaveAttribute('data-seven', '750,576');
-  const arranged = (await pitch(page).getAttribute('data-seven'))!.replace(',', '-');
+  await expect(pitch(page)).toHaveAttribute('data-ten', '478,402');
+  await dragTen(page);
+  await expect(pitch(page)).not.toHaveAttribute('data-ten', '478,402');
+  const arranged = (await pitch(page).getAttribute('data-ten'))!.replace(',', '-');
 
   const open = page.getByRole('link', { name: 'Otwórz całą tablicę' }).last();
   await expect(open).toHaveAttribute('href', `/import/demo/${arranged}?lang=pl`);
@@ -49,10 +49,10 @@ test('the arranged move opens in the editor, without an account', async ({ page 
 });
 
 test('a board the visitor already has is not replaced', async ({ page }) => {
-  await page.goto('/import/demo/600-200?lang=en');
+  await page.goto('/import/demo/500-300?lang=en');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('tmc-studio-board') !== null)).toBe(true);
   const before = await page.evaluate(() => localStorage.getItem('tmc-studio-board'));
-  await page.goto('/import/demo/500-300?lang=en');
+  await page.goto('/import/demo/450-420?lang=en');
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('tmc-studio-board'))).toBe(before);
 });
@@ -65,7 +65,7 @@ test('trying the pitch loads no editor and saves nothing', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   const before = [...scripts];
-  await dragSeven(page);
+  await dragTen(page);
   await pitch(page).getByRole('button', { name: '2.5D' }).click();
   await page.getByRole('button', { name: 'Save video' }).click();
   await expect(page.getByRole('dialog', { name: 'Save this move' })).toBeVisible();
@@ -76,12 +76,12 @@ test('trying the pitch loads no editor and saves nothing', async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem('tmc-studio-board'))).toBeNull();
 });
 
-test('the seven also moves with the keyboard, and reduced motion shows the end at once', async ({ page }) => {
+test('the ten also moves with the keyboard, and reduced motion shows the end at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/es/');
-  await seven(page).focus();
+  await ten(page).focus();
   await page.keyboard.press('ArrowLeft');
-  await expect(pitch(page)).toHaveAttribute('data-seven', '730,576');
+  await expect(pitch(page)).toHaveAttribute('data-ten', '458,402');
   await page.keyboard.press('Enter');
   await expect(pitch(page).locator('.tmc-pitch-goal')).toHaveAttribute('opacity', '1');
   expect(await page.locator('video').first().evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
@@ -115,7 +115,7 @@ test('every picture and film on the page exists', async ({ page, request }) => {
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test('a finger moves the seven, and elsewhere on the pitch scrolls the page', async ({ page }) => {
+  test('a finger moves the ten, and elsewhere on the pitch scrolls the page', async ({ page }) => {
     await page.goto('/pl/');
     const cdp = await page.context().newCDPSession(page);
     const swipe = async (x: number, y: number, dx: number, dy: number) => {
@@ -125,9 +125,9 @@ test.describe('phone', () => {
       }
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     };
-    const box = (await seven(page).locator('circle[fill="transparent"]').boundingBox())!;
+    const box = (await ten(page).locator('circle[fill="transparent"]').boundingBox())!;
     await swipe(box.x + box.width / 2, box.y + box.height / 2, -60, -40);
-    await expect(pitch(page)).not.toHaveAttribute('data-seven', '750,576');
+    await expect(pitch(page)).not.toHaveAttribute('data-ten', '478,402');
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
     const field = (await pitch(page).locator('svg').boundingBox())!;

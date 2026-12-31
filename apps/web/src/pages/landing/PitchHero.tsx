@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, 
 import { useTranslation } from '@tmc/ui';
 import { LocalizedLink as Link } from '../../components/LocalizedLink';
 import {
-  clampTarget, DEFAULT_TARGET, DEMO_END, DEMO_WORDS, demoPath, FOUR, frameAt, GAP, LOOK, runBend, START, VIEW, type DemoId, type Point,
+  clampTarget, DEFAULT_TARGET, DEMO_END, DEMO_WORDS, demoPath, FOUR, frameAt, GAP, LOOK, START, VIEW, type DemoId, type Point,
 } from '../../lib/pitchDemo';
 
 /** The fill, the side seen in 2.5D and the number. */
@@ -16,7 +16,7 @@ const COLORS = {
   h1: [LOOK.homeKeeper, '#a16207', LOOK.homeInk],
   o1: [LOOK.awayKeeper, '#46158f', LOOK.awayInk],
 } as const;
-/** The film plays once by itself, then the seven waits for the visitor. */
+/** The film plays once by itself, then the ten waits for the visitor. */
 const INTRO_AFTER = 1200;
 const INTRO_REST = 1600;
 
@@ -44,7 +44,7 @@ const turnTo = ([x, y]: Point, [bx, by]: Point) => Math.round((Math.atan2(by - y
 export function PitchHero({ header }: { header: ReactNode }) {
   const { t, language } = useTranslation();
   const svg = useRef<SVGSVGElement>(null);
-  const seven = useRef<SVGGElement>(null);
+  const ten = useRef<SVGGElement>(null);
   const frameRequest = useRef(0);
   const dragging = useRef(false);
   const [target, setTarget] = useState<Point>(DEFAULT_TARGET);
@@ -52,7 +52,7 @@ export function PitchHero({ header }: { header: ReactNode }) {
   const [idle, setIdle] = useState(true);
   const [tilted, setTilted] = useState(false);
   const [playing, setPlaying] = useState(false);
-  /** 0 = drag the seven, 1 = the move plays, 2 = watch it in 2.5D, 3 = all done. */
+  /** 0 = drag the ten, 1 = the move plays, 2 = watch it in 2.5D, 3 = all done. */
   const [step, setStep] = useState(0);
   const [touched, setTouched] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -120,10 +120,10 @@ export function PitchHero({ header }: { header: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
   }, []);
 
-  // A finger on the seven moves it; anywhere else it scrolls the page. Some
+  // A finger on the ten moves it; anywhere else it scrolls the page. Some
   // browsers ignore touch-action inside an SVG, so the scroll is stopped here.
   useEffect(() => {
-    const node = seven.current;
+    const node = ten.current;
     if (!node) return;
     const block = (event: TouchEvent) => event.preventDefault();
     node.addEventListener('touchstart', block, { passive: false });
@@ -148,8 +148,7 @@ export function PitchHero({ header }: { header: ReactNode }) {
   };
 
   const frame = frameAt(seconds, target);
-  const places: Record<DemoId, Point> = dragPoint ? { ...frame.players, h7: dragPoint } : frame.players;
-  const bend = runBend(START.h7, target);
+  const places: Record<DemoId, Point> = dragPoint ? { ...frame.players, h10: dragPoint } : frame.players;
   const openPath = touched ? demoPath(target, language) : '/board';
 
   const closeSave = () => {
@@ -181,7 +180,7 @@ export function PitchHero({ header }: { header: ReactNode }) {
           </div>
         </div>
 
-        <div className={`tmc-pitch${tilted ? ' is-tilted' : ''}`} data-testid="hero-pitch" data-seven={`${target[0]},${target[1]}`}>
+        <div className={`tmc-pitch${tilted ? ' is-tilted' : ''}`} data-testid="hero-pitch" data-ten={`${target[0]},${target[1]}`}>
           <svg ref={svg} viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} role="group" aria-label={t('landing.hero.boardLabel')}>
             <defs><clipPath id="tmc-grass-clip"><rect width={VIEW.width} height={VIEW.height} rx="10" /></clipPath></defs>
             <g clipPath="url(#tmc-grass-clip)">
@@ -194,27 +193,27 @@ export function PitchHero({ header }: { header: ReactNode }) {
               <path d="M40 178H205V582H40M40 288H95V472H40M205 307a91.5 91.5 0 0 1 0 146M1090 178H925V582H1090M1090 288H1035V472H1090M925 307a91.5 91.5 0 0 0 0 146" />
               <path d="M40 343H18V417H40M1090 343H1112V417H1090" strokeWidth="4" />
             </g>
-            <rect x={GAP[0]} y={GAP[1]} width={GAP[2]} height={GAP[3]} fill={LOOK.light} fillOpacity="0.2" stroke={LOOK.light} strokeWidth="3" strokeDasharray="10 8" opacity={frame.gap} />
+            <rect x={GAP[0]} y={GAP[1]} width={GAP[2]} height={GAP[3]} fill={LOOK.light} fillOpacity="0.2" stroke={LOOK.light} strokeWidth="3" strokeDasharray="10 8" opacity={idle ? 0.7 : frame.gap} />
             <polyline points={FOUR.map((id) => places[id].join()).join(' ')} fill="none" stroke={LOOK.light} strokeWidth="4" opacity={frame.four} />
             {idle && (
               <g fill="none" stroke={LOOK.light} aria-hidden="true">
-                <path d={`M${START.h7[0]} ${START.h7[1]}Q${bend[0]} ${bend[1]} ${target[0]} ${target[1]}`} strokeWidth="5" strokeDasharray="11 9" />
+                <path d={`M${START.h10[0]} ${START.h10[1]}L${target[0]} ${target[1]}`} strokeWidth="5" strokeDasharray="11 9" />
                 <circle cx={target[0]} cy={target[1]} r="20" strokeWidth="4" strokeDasharray="8 6" />
               </g>
             )}
             {(Object.keys(START) as DemoId[]).map((id) => {
               const [x, y] = places[id];
-              const own = id === 'h7';
+              const own = id === 'h10';
               return (
                 <g
                   key={id}
-                  ref={own ? seven : undefined}
+                  ref={own ? ten : undefined}
                   transform={`translate(${x} ${y})`}
                   {...(own ? {
                     className: 'tmc-pitch-grab',
                     tabIndex: 0,
                     role: 'button',
-                    'aria-label': t('landing.hero.sevenLabel'),
+                    'aria-label': t('landing.hero.tenLabel'),
                     onPointerDown: (event: ReactPointerEvent<SVGGElement>) => {
                       event.preventDefault();
                       reset();

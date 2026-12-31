@@ -44,18 +44,16 @@ export const FOUR: DemoId[] = ['h3', 'h4', 'h5', 'h2'];
 /** The empty middle, as x, y, width, height. */
 export const GAP = [350, 250, 240, 290] as const;
 
-/** Where the seven runs to when the visitor has not moved it. */
-export const DEFAULT_TARGET: Point = [750, 576];
+/** Where the ten drops to when the visitor has not moved it: the empty middle. */
+export const DEFAULT_TARGET: Point = [478, 402];
 
 export const clampTarget = ([x, y]: Point): Point => [
-  Math.round(Math.max(420, Math.min(780, x))),
-  Math.round(Math.max(90, Math.min(670, y))),
+  Math.round(Math.max(400, Math.min(560, x))),
+  Math.round(Math.max(200, Math.min(580, y))),
 ];
 
-/** The seven just before its run in behind. */
-const READY: Point = px([61, 58]);
-/** The bend of the run, a little outside the straight line. */
-export const runBend = (from: Point, to: Point): Point => [(from[0] + to[0]) / 2 + 10, (from[1] + to[1]) / 2 + 26];
+/** The run of the seven in behind: from, bend, to. */
+const RUN_BEHIND: Point[] = [[61, 58], [67, 58.4], [71, 53.6]].map((place) => px(place as Point));
 
 interface Move {
   /** Seconds of the start and the end. */
@@ -64,16 +62,21 @@ interface Move {
   players: Partial<Record<DemoId, Point>>;
 }
 
+/** The ten drops by itself, over two moves, to where the visitor put it. */
+const DROP: [number, number] = [2.1, 4.2];
+
 /** The film's five moves, then into the box, the cut-back and the goal. */
 function moves(target: Point): Move[] {
   const [d, w]: Point = [(target[0] - 40) / 10, (target[1] - 40) / 10];
-  const wing = 45 + Math.max(0, Math.min(10, (w - 40) / 2));
+  const wing = 51.8;
+  // The keeper's pass goes between the pressing pairs, wherever the ten waits.
+  const lane = (at: number) => 36.6 + (w - 36.6) * ((at - 8.8) / (d - 8.8));
   return [
     { time: [0.6, 1.6], ball: [12.4, 47.6], players: { h5: [11, 47.4], h1: [7, 36], o10: [15.4, 44.4], o9: [16, 31], o11: [23, 57], o6: [28, 44], o8: [28, 29], o7: [25, 17], h8: [25, 46.6], h2: [21, 61.6] } },
-    { time: [2.1, 2.9], ball: [8.8, 36.6], players: { h1: [7.4, 36], o10: [13.8, 41], o9: [15, 30.6], h10: [47, 38], o4: [57.4, 39], o5: [59, 29], h9: [56.6, 24.4], h6: [25, 25] } },
-    { time: [3.4, 4.4], ball: [42.6, 36.4], players: { h10: [43.8, 36.2], o4: [54, 38], o10: [15, 40], o6: [31, 43], o8: [31, 30] } },
+    { time: [2.1, 2.9], ball: [8.8, 36.6], players: { h1: [7.4, 36], o10: [13.8, 41], o9: [15, 30.6], o4: [57.4, 39], o5: [59, 29], h9: [56.6, 24.4], h6: [25, 25] } },
+    { time: [3.4, 4.4], ball: [d - 1.2, w + 0.2], players: { o4: [Math.max(54, d + 4.5), 38], o10: [15, lane(15) + 3.5], o9: [15, lane(15) - 6], o6: [31, lane(31) + 6.5], o8: [31, lane(31) - 6.5] } },
     { time: [4.6, 5.5], ball: [54.6, 35], players: { h10: [53, 34.6], h11: [60, 12], h9: [61.4, 25], h7: [61, 58], o4: [60.4, 36], o5: [64, 29], o2: [63, 15], o3: [63, 53], o6: [42, 40], o8: [42, 31], h8: [36, 45], h6: [36, 25] } },
-    { time: [5.7, 7.1], ball: [d + 1.6, w + 0.4], players: { h7: [d, w], o3: [d - 3.8, w - 1], o4: [66, 39.6], o5: [69, 30], o2: [67, 18], h9: [70, 25], h11: [69, 13], h10: [57, 35], o1: [101, 35.4] } },
+    { time: [5.7, 7.1], ball: [72.6, 54], players: { h7: [71, 53.6], o3: [67.2, 52.6], o4: [66, 39.6], o5: [69, 30], o2: [67, 18], h9: [70, 25], h11: [69, 13], h10: [57, 35], o1: [101, 35.4] } },
     { time: [7.2, 8.4], ball: [91.6, wing], players: { h7: [90, wing - 0.4], o3: [85.6, wing - 2.4], o4: [87, 39], o5: [91, 28], o2: [86, 20], h9: [87, 27.6], h11: [86, 15], h10: [73, 38], h8: [54, 45], h6: [52, 27], o6: [62, 42], o8: [60, 31], o1: [102.6, 37.4] } },
     { time: [8.5, 9.2], ball: [95.8, 34.4], players: { h7: [90.6, wing], h9: [94.4, 33.6], o3: [88, wing - 2.6], o4: [90.6, 38], o5: [97, 29.6], o2: [92, 20.6], h11: [94, 18], h10: [82, 38], o1: [103, 35.8] } },
     { time: [9.3, 9.8], ball: [106.4, 31.4], players: { h9: [96, 33.4], o1: [103.2, 34.8] } },
@@ -85,7 +88,7 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
 const part = (t: number) => Math.max(0, Math.min(1, t));
 
 export const DEMO_END = 10.8;
-/** The run of the seven: the move that follows the visitor's choice. */
+/** The move with the run of the seven. */
 const RUN = 4;
 
 export interface Frame {
@@ -103,7 +106,7 @@ export interface Frame {
 
 /** The pitch `seconds` after the start. */
 export function frameAt(seconds: number, target: Point): Frame {
-  const players = { ...START };
+  const players = { ...START, h10: mix(START.h10, target, ease(part((seconds - DROP[0]) / (DROP[1] - DROP[0])))) };
   let ball = px([8.6, 34.6]);
   let step = 0;
   const all = moves(target);
@@ -114,8 +117,8 @@ export function frameAt(seconds: number, target: Point): Frame {
     for (const [id, place] of Object.entries(next) as [DemoId, Point][]) {
       const end = px(place);
       if (id === 'h7' && index === RUN) {
-        const bend = runBend(READY, target);
-        players.h7 = mix(mix(READY, bend, t), mix(bend, target, t), t);
+        const [ready, bend, behind] = RUN_BEHIND;
+        players.h7 = mix(mix(ready, bend, t), mix(bend, behind, t), t);
       } else players[id] = mix(players[id], end, t);
     }
     ball = mix(ball, px(ballTo), t);
@@ -138,7 +141,7 @@ const point = ([x, y]: Point) => ({ x: Math.round(x), y: Math.round(y) });
 
 export function demoBoard(target: Point, names: DemoNames): BoardDocument {
   const empty = createDocument(names.name, getPitchDimensions('landscape', 'full'));
-  const bend = runBend(READY, target);
+  const [ready, bend, behind] = RUN_BEHIND;
   // Each finished move is one step of the board.
   const times = [0, ...moves(target).map(({ time }) => time[1])];
   return {
@@ -160,7 +163,7 @@ export function demoBoard(target: Point, names: DemoNames): BoardDocument {
         position: point(frame.players[id]),
         radius: 15,
         isGoalkeeper: id === 'h1' || id === 'o1',
-        ...(id === 'h7' && index === RUN + 1 ? { motionPath: [point(mix(mix(READY, bend, 0.5), mix(bend, target, 0.5), 0.5))] } : {}),
+        ...(id === 'h7' && index === RUN + 1 ? { motionPath: [point(mix(mix(ready, bend, 0.5), mix(bend, behind, 0.5), 0.5))] } : {}),
       }));
       const gap: BoardElement[] = index === 2 ? [{
         id: 'gap', type: 'zone', shape: 'rect', position: { x: GAP[0], y: GAP[1] }, width: GAP[2], height: GAP[3],
@@ -177,6 +180,6 @@ export function demoBoard(target: Point, names: DemoNames): BoardDocument {
   };
 }
 
-/** `/import/demo/750-576`: the board address that carries the arranged move. */
+/** `/import/demo/478-402`: the board address that carries the arranged move. */
 export const demoPath = (target: Point, language: string): string =>
   `/import/demo/${target[0]}-${target[1]}?lang=${language}`;
