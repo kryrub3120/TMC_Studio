@@ -90,8 +90,8 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   (`docs/projekt/opisy/wprowadzenie.md`, #489 to sama makieta), strona główna w 5 wersjach (#491). Kod po wyborze.
 - **Po wejściu całego kodu:** wydanie 0.26.0 z „Co nowego” i jedno zlecenie testów dla OpenCode.
 - **Statystyki Google:** dostęp dla panelu nadany 31.12; czy dane się wczytują, nie sprawdzono (`stats_runs`).
-- **Znalezione, do naprawy:** na telefonie na stronie linku sesji (`/s/…`) podpis ćwiczenia nachodzi na znak TMC Studio
-  i jest ucięty u dołu.
+- **W toku (#492):** na telefonie na stronie linku sesji (`/s/…`) podpis ćwiczenia nachodził na znak TMC Studio i był
+  ucięty u dołu; po scaleniu do sprawdzenia na telefonie.
 
 - **Na stronie od 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po
   wylogowaniu), #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu, język w górnym
