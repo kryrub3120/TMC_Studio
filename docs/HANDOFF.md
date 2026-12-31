@@ -85,8 +85,8 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   buduj z nich, a pytanie ma rolę `alertdialog`. Makieta i opis: #490 (sama dokumentacja, przyjęta; konfliktuje z `main`, do scalenia).
   **Do testu:** prawdziwy iPhone i iPad.
 - **Animacja na start i wprowadzenie: po starcie sprzedaży** (Krystian, 31.12). Nie kodować teraz.
-- **Wydanie 0.26.0 z „Co nowego”: #501,** czeka na „tak”. Potem jedno zlecenie testów dla OpenCode (osobno Pro, Free, Team,
-  bez logowania) i krótka lista na iPhone'a i iPada dla Krystiana, na końcu próbny zakup ze zwrotem.
+- **Wydanie 0.26.0 (#501) jest na stronie (31.12).** Zlecenia testów dla OpenCode (Pro, Free, bez logowania) wydane 31.12 po południu;
+  Team po nich. Krystian ma krótką listę na iPhone'a i iPada, na końcu próbny zakup ze zwrotem.
 - **Na stronie (main `bdce26d`):** #486 (numer i nazwisko na górze właściwości zawodnika), #487 (osobny czas każdego
   kroku animacji), #488 (nawierzchnia boiska w miniaturach sesji i PDF). Nie sprawdzone na prawdziwym iPhonie i iPadzie.
 - **29–30.12:** #464–#485 weszły (opisy w `CHANGELOG.md`, „Unreleased”, i w PR-ach): kopie tablic, „Pobierz moje dane”,

@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '31 grudnia 2026, 14:15',
-  wersja: 'TMC Studio 0.25.0',
-  zmiana: 'Nowe okna są na stronie (31.12, 14:13): jeden wygląd, X zawsze w rogu.',
+  data: '31 grudnia 2026, 14:47',
+  wersja: 'TMC Studio 0.26.0',
+  zmiana: 'Wydanie 0.26.0 jest na stronie (31.12), z nowymi oknami i „Co nowego”.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -110,7 +110,7 @@ const STAN = {
     'Animacja na start (to makieta)',
   ],
   krystian: [
-    'Zatwierdzić wydanie 0.26.0',
+    'Sprawdzić 6 rzeczy na iPhonie i iPadzie',
     'Narysować ćwiczenia: 30 rond i 20 autów',
     'Prawnik: cały regulamin czy tylko zgody, i publiczne linki',
     'Księgowa: VAT i KSeF (firmy, od 1 stycznia)',
