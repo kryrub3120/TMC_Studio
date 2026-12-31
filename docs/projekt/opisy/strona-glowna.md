@@ -1,6 +1,6 @@
-# Strona główna: 5 wersji do wyboru
+# Strona główna: wybrana wersja B
 
-Stan: propozycja, Krystian wybiera. Kod zaczyna się po wyborze, w osobnym wątku na Sonnecie.
+Stan: w robocie. Krystian wybrał B 31.12.2026. Kod robi osobny wątek na Sonnecie. E zostaje na później pod reklamy, A, C i D odpadły.
 
 - Całe strony, komputer i telefon, na żywo: https://claude.ai/artifact/TYGBBj4BjCCxSRUjEfqiL5 (konto B).
 - Źródła: `docs/handoff/makiety/strona-glowna/` (`node gen.mjs` robi `strona/a.html` do `e.html`). Obrazy i filmy (`strona/m/`) są poza
@@ -9,7 +9,7 @@ Stan: propozycja, Krystian wybiera. Kod zaczyna się po wyborze, w osobnym wątk
 | Wersja | Pomysł |
 | --- | --- |
 | A. Film | Gotowy efekt od pierwszej sekundy, duży film, potem trzy akcje. |
-| **B. Boisko na wejściu (polecana)** | Odwiedzający przesuwa zawodnika na stronie, akcja biega, potem 2,5D i „Zapisz film”. |
+| **B. Boisko na wejściu** | Odwiedzający przesuwa zawodnika na stronie, akcja biega, potem 2,5D i „Zapisz film”. |
 | C. Tydzień trenera | Od pomysłu w niedzielę do treningu i odprawy, na osi czasu. |
 | D. Trener, sztab, klub | Trzy wejścia, każde z własnym filmem i ceną. |
 | E. Krótka | Kilka ekranów pod telefon, reklamy i rolki. |
@@ -24,7 +24,7 @@ Stan: propozycja, Krystian wybiera. Kod zaczyna się po wyborze, w osobnym wątk
 - Zdanie o Team: wspólna drużyna, sesje i baza, praca na żywo.
 - Teksty trafiają do `packages/ui/src/locales/{en,pl,es}.ts`.
 
-## Wersja B, gdy zostanie wybrana
+## Wdrożenie wersji B
 
 - Boisko na stronie nie ładuje edytora. To mały osobny rysunek (SVG), edytor otwiera się dopiero po kliknięciu.
 - Przeciągnięcie działa myszą, palcem i klawiaturą, a strona dalej się przewija poza zawodnikiem.

@@ -82,15 +82,12 @@ Stan na 31 grudnia 2026, 00:45.
 | 3. Powrót do pedii | na stronie | #381 | „Wstecz” na samej tablicy najpierw pyta. „Wyjdź” prowadzi na stronę tego ćwiczenia, nie na stronę główną. Przycisk z drzwiami wychodzi dziś bez pytania. Ma pytać tak samo, PR jeszcze nie ma. |
 | Strona główna TMC Studio | na stronie | – | Wejście dla nowych osób, z animacją i przyciskiem do tablicy bez konta. |
 
-## Strona główna: 5 wersji do wyboru
+## Nowa strona główna
 
 | Ekran | Stan | PR | Ustalenie |
 | --- | --- | --- | --- |
-| A. Film | propozycja | – | Gotowy efekt od pierwszej sekundy: duży film, potem mecz, rondo i aut. |
-| B. Boisko na wejściu (polecana) | propozycja | – | Odwiedzający przesuwa siódemkę i od razu widzi gola. Dopiero potem strona pyta, czy zapisać film. |
-| C. Tydzień trenera | propozycja | – | Od pomysłu w niedzielę wieczorem do treningu i odprawy. |
-| D. Trener, sztab, klub | propozycja | – | Trzy wejścia, każde ze swoim filmem, ceną i przyciskiem. |
-| E. Krótka | propozycja | – | Kartka ze strzałkami obok filmu. Kilka ekranów, najlepsza pod reklamy i rolki. |
+| B. Boisko na wejściu | w robocie | – | Odwiedzający przesuwa siódemkę i od razu widzi gola. Dopiero potem strona pyta, czy zapisać film. |
+| E. Krótka, na później pod reklamy | propozycja | – | Kartka ze strzałkami obok filmu. Kilka ekranów, najlepsza pod reklamy i rolki. |
 
 ## Panel administratora
 
