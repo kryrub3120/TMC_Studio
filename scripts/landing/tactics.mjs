@@ -6,7 +6,7 @@
 import { at, board } from './scenes.mjs';
 
 /** A calm, darker look for the tactical film; every colour can be chosen in the app. */
-const NIGHT = {
+export const NIGHT = {
   pitch: { theme: 'custom', primaryColor: '#1f4a38', stripeColor: '#1b4232', lineColor: 'rgba(255, 255, 255, 0.55)' },
   teams: {
     home: { name: 'A', primaryColor: '#f8fafc', secondaryColor: '#0b1220', goalkeeperColor: '#facc15' },
@@ -46,6 +46,9 @@ const TITLES = {
     target: ['Otwarcie pod presją', 'Target man', 'Koncept: długa piłka, zgranie, atak przestrzeni'],
     wide: ['Otwarcie od bramki', 'Budowanie 1-4-2-4', 'Koncept: szeroka czwórka przyciąga rywala'],
   },
+  // Only the film on the home page is in three languages.
+  en: { wide: ['Playing out from goal', '1-4-2-4 build-up', 'Concept: a wide back four draws them in'] },
+  es: { wide: ['Saque de puerta', 'Salida en 1-4-2-4', 'Concepto: cuatro abiertos atraen al rival'] },
 };
 const WORDS = {
   pl: {
@@ -57,6 +60,8 @@ const WORDS = {
     target: ['Nie da się otworzyć', 'Krótko do obrońcy', 'Długa na napastnika', 'Zgranie', 'Atakuj przestrzeń', 'Jest presja:\ngram długą'],
     wide: ['Ustawienie 1-4-2-4', 'Szeroka czwórka przyciąga', 'Środek jest pusty', 'Zagraj przez pressing', 'Czterech na czterech', 'Atakuj za plecy', 'Czekaj,\naż podejdą'],
   },
+  en: { wide: ['1-4-2-4 shape', 'The wide four draws them in', 'The middle is empty', 'Play through the press', 'Four against four', 'Attack the space behind', 'Wait until\nthey come'] },
+  es: { wide: ['Dibujo 1-4-2-4', 'Cuatro abiertos atraen', 'El centro queda libre', 'Supera la presión', 'Cuatro contra cuatro', 'Ataca la espalda', 'Espera a\nque vengan'] },
 };
 
 /** Building up against a high press: the goalkeeper's pass, the bait, the third man, between the lines. */

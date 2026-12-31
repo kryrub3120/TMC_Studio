@@ -120,9 +120,9 @@ export function throwin(lang) {
 }
 
 /** The board in the hands of a coach: a small attack before anyone has moved. */
-export function touch() {
+export function touch(look) {
   return board({
-    name: 'TMC Studio', goalkeepers: ['o1'],
+    name: 'TMC Studio', look, goalkeepers: ['o1'],
     start: { h6: [45, 32], h8: [57, 20], h10: [60, 44], h11: [74, 10], h9: [73, 33], h7: [72, 57], o1: [101, 34], o2: [84, 14], o5: [83, 27], o4: [83, 40], o3: [84, 52], o6: [66, 28], o8: [68, 42] },
     ball: [62, 44.8],
     steps: [],

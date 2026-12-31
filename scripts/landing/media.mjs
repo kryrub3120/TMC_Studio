@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
 import { match, rondo, throwin, touch } from './scenes.mjs';
-import { TACTICS } from './tactics.mjs';
+import { NIGHT, TACTICS } from './tactics.mjs';
 
 const run = promisify(execFile);
 const BASE = process.env.BASE_URL ?? 'http://localhost:3000';
@@ -161,7 +161,7 @@ async function show(lang, name, portrait) {
 /** The board on an iPad: add a move, lead two players and the ball with a finger, play. */
 async function ipad(lang) {
   const size = { width: 1194, height: 834 };
-  const page = await openBoard(lang, touch(), { viewport: size, hasTouch: true });
+  const page = await openBoard(lang, touch(NIGHT), { viewport: size, hasTouch: true });
   if (await page.getByTestId('focus-motion').isHidden()) await page.keyboard.press('f');
   await page.getByTestId('focus-motion').waitFor();
   await page.waitForTimeout(800);
@@ -274,7 +274,7 @@ async function details() {
 
 const jobs = [];
 for (const lang of LANGS) {
-  if (!only || only === 'show') for (const name of Object.keys(SCENES)) if (onlyScene ? onlyScene.split(',').includes(name) : !(name in TACTICS)) jobs.push(() => show(lang, name, false));
+  if (!only || only === 'show') for (const name of Object.keys(SCENES)) if (onlyScene ? onlyScene.split(',').includes(name) : name === 'wide' || !(name in TACTICS)) jobs.push(() => show(lang, name, false));
   if (!only || only === 'phone') jobs.push(() => show(lang, 'match', true));
   if (!only || only === 'touch') jobs.push(() => ipad(lang));
 }

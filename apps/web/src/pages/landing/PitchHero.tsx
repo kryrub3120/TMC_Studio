@@ -6,32 +6,40 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, 
 import { useTranslation } from '@tmc/ui';
 import { LocalizedLink as Link } from '../../components/LocalizedLink';
 import {
-  clampTarget, DEFAULT_TARGET, DEMO_END, demoPath, frameAt, runBend, START, type DemoId, type Point,
+  clampTarget, DEFAULT_TARGET, DEMO_END, DEMO_WORDS, demoPath, FOUR, frameAt, GAP, LOOK, runBend, START, VIEW, type DemoId, type Point,
 } from '../../lib/pitchDemo';
 
+/** The fill, the side seen in 2.5D and the number. */
 const COLORS = {
-  h: ['#e23140', '#8f1822'],
-  a: ['#3f7cf0', '#1f489c'],
-  g: ['#f47a1c', '#a34a08'],
+  h: [LOOK.home, '#94a3b8', LOOK.homeInk],
+  o: [LOOK.away, '#6b0a24', LOOK.awayInk],
+  h1: [LOOK.homeKeeper, '#a16207', LOOK.homeInk],
+  o1: [LOOK.awayKeeper, '#46158f', LOOK.awayInk],
 } as const;
+/** The film plays once by itself, then the seven waits for the visitor. */
+const INTRO_AFTER = 1200;
+const INTRO_REST = 1600;
 
 const stillPreferred = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function Player({ id }: { id: DemoId }) {
-  const [fill, dark] = COLORS[id[0] as keyof typeof COLORS];
+/** `turn` = degrees; the player looks at the ball. */
+function Player({ id, turn }: { id: DemoId; turn: number }) {
+  const [fill, dark, ink] = COLORS[id === 'h1' || id === 'o1' ? id : id[0] as 'h' | 'o'];
   return (
     <>
-      <g strokeLinecap="round" fill="none">
-        <path d="M-16-6Q-30-8-27-25M16-6Q30-8 27-25" stroke={dark} strokeWidth="8" />
-        <circle cx="-27" cy="-26" r="4.5" fill="#fff" />
-        <circle cx="27" cy="-26" r="4.5" fill="#fff" />
+      <g strokeLinecap="round" fill="none" transform={`rotate(${turn})`}>
+        <path d="M-14-5Q-25-7-22-21M14-5Q25-7 22-21" stroke={fill} strokeWidth="7" />
+        <circle cx="-22" cy="-22" r="4" fill="#fff" />
+        <circle cx="22" cy="-22" r="4" fill="#fff" />
       </g>
-      <circle className="tmc-pitch-side" cy="8" r="20" fill={dark} />
-      <circle r="20" fill={fill} stroke="#fff" strokeWidth="2.5" />
-      <text y="7.5" textAnchor="middle" className="tmc-pitch-number">{Number(id.slice(1))}</text>
+      <circle className="tmc-pitch-side" cy="7" r="18" fill={dark} />
+      <circle r="18" fill={fill} stroke={id[0] === 'h' ? '#94a3b8' : '#fff'} strokeWidth="2" />
+      <text y="7.5" textAnchor="middle" className="tmc-pitch-number" fill={ink}>{Number(id.slice(1))}</text>
     </>
   );
 }
+
+const turnTo = ([x, y]: Point, [bx, by]: Point) => Math.round((Math.atan2(by - y, bx - x) * 180) / Math.PI + 90);
 
 export function PitchHero({ header }: { header: ReactNode }) {
   const { t, language } = useTranslation();
@@ -43,6 +51,7 @@ export function PitchHero({ header }: { header: ReactNode }) {
   const [seconds, setSeconds] = useState(0);
   const [idle, setIdle] = useState(true);
   const [tilted, setTilted] = useState(false);
+  const [playing, setPlaying] = useState(false);
   /** 0 = drag the seven, 1 = the move plays, 2 = watch it in 2.5D, 3 = all done. */
   const [step, setStep] = useState(0);
   const [touched, setTouched] = useState(false);
@@ -50,27 +59,42 @@ export function PitchHero({ header }: { header: ReactNode }) {
   const save = useRef<HTMLDivElement>(null);
   const saveButton = useRef<HTMLButtonElement>(null);
 
-  const stop = () => cancelAnimationFrame(frameRequest.current);
-  useEffect(() => () => cancelAnimationFrame(frameRequest.current), []);
+  const intro = useRef(0);
+
+  const stop = () => {
+    window.clearTimeout(intro.current);
+    cancelAnimationFrame(frameRequest.current);
+    setPlaying(false);
+  };
+
+  /** The whole move from the start; `ended` runs after the goal. */
+  const run = (ended: () => void) => {
+    setIdle(false);
+    setPlaying(true);
+    const began = performance.now();
+    const tick = (now: number) => {
+      const passed = Math.max(0, Math.min(DEMO_END, (now - began) / 1000));
+      setSeconds(passed);
+      if (passed < DEMO_END) frameRequest.current = requestAnimationFrame(tick);
+      else {
+        setPlaying(false);
+        ended();
+      }
+    };
+    frameRequest.current = requestAnimationFrame(tick);
+  };
 
   const play = (reached = 2) => {
     stop();
-    setIdle(false);
     setTouched(true);
     if (stillPreferred()) {
+      setIdle(false);
       setSeconds(DEMO_END);
       setStep(reached);
       return;
     }
     setStep((previous) => Math.max(previous, 1));
-    const began = performance.now();
-    const tick = (now: number) => {
-      const passed = Math.min(DEMO_END, (now - began) / 1000);
-      setSeconds(passed);
-      if (passed < DEMO_END) frameRequest.current = requestAnimationFrame(tick);
-      else setStep(reached);
-    };
-    frameRequest.current = requestAnimationFrame(tick);
+    run(() => setStep(reached));
   };
 
   const reset = () => {
@@ -78,6 +102,23 @@ export function PitchHero({ header }: { header: ReactNode }) {
     setSeconds(0);
     setIdle(true);
   };
+
+  // The move is shown once, in 2.5D, before anyone touches the pitch.
+  useEffect(() => {
+    if (!stillPreferred()) {
+      intro.current = window.setTimeout(() => {
+        setTilted(true);
+        run(() => {
+          intro.current = window.setTimeout(() => {
+            setTilted(false);
+            reset();
+          }, INTRO_REST);
+        });
+      }, INTRO_AFTER);
+    }
+    return stop;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
+  }, []);
 
   // A finger on the seven moves it; anywhere else it scrolls the page. Some
   // browsers ignore touch-action inside an SVG, so the scroll is stopped here.
@@ -92,8 +133,8 @@ export function PitchHero({ header }: { header: ReactNode }) {
   const pointOf = (event: ReactPointerEvent): Point => {
     const box = svg.current!.getBoundingClientRect();
     return clampTarget([
-      ((event.clientX - box.left) / box.width) * 680,
-      ((event.clientY - box.top) / box.height) * 540,
+      VIEW.x + ((event.clientX - box.left) / box.width) * VIEW.width,
+      VIEW.y + ((event.clientY - box.top) / box.height) * VIEW.height,
     ]);
   };
 
@@ -141,20 +182,23 @@ export function PitchHero({ header }: { header: ReactNode }) {
         </div>
 
         <div className={`tmc-pitch${tilted ? ' is-tilted' : ''}`} data-testid="hero-pitch" data-seven={`${target[0]},${target[1]}`}>
-          <svg ref={svg} viewBox="0 0 680 540" role="group" aria-label={t('landing.hero.boardLabel')}>
-            <defs><clipPath id="tmc-grass-clip"><rect width="680" height="540" rx="10" /></clipPath></defs>
+          <svg ref={svg} viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} role="group" aria-label={t('landing.hero.boardLabel')}>
+            <defs><clipPath id="tmc-grass-clip"><rect width={VIEW.width} height={VIEW.height} rx="10" /></clipPath></defs>
             <g clipPath="url(#tmc-grass-clip)">
-              {[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} y={i * 90} width="680" height="90" fill={i % 2 ? '#349942' : '#2f913c'} />)}
+            <g transform={`translate(${-frame.view} ${-VIEW.y})`}>
+            <rect width="1130" height="760" fill={LOOK.grass} />
+            {Array.from({ length: 7 }, (_, i) => <rect key={i} x={40 + i * 150} width="75" height="760" fill={LOOK.stripe} />)}
+            <g fill="none" stroke="#fff" strokeWidth="2.5" opacity="0.6">
+              <path d="M40 40H1090V720H40ZM565 40V720" />
+              <circle cx="565" cy="380" r="91.5" />
+              <path d="M40 178H205V582H40M40 288H95V472H40M205 307a91.5 91.5 0 0 1 0 146M1090 178H925V582H1090M1090 288H1035V472H1090M925 307a91.5 91.5 0 0 0 0 146" />
+              <path d="M40 343H18V417H40M1090 343H1112V417H1090" strokeWidth="4" />
             </g>
-            <g fill="none" stroke="#fff" strokeWidth="3" opacity="0.9">
-              <path d="M8 540V40H672V540" />
-              <path d="M138 40V205H542V40M248 40V95H432V40M268 205a80 80 0 0 0 144 0" />
-              <circle cx="340" cy="150" r="2" fill="#fff" />
-              <path d="M303 40V14H377V40" strokeWidth="5" />
-            </g>
+            <rect x={GAP[0]} y={GAP[1]} width={GAP[2]} height={GAP[3]} fill={LOOK.light} fillOpacity="0.2" stroke={LOOK.light} strokeWidth="3" strokeDasharray="10 8" opacity={frame.gap} />
+            <polyline points={FOUR.map((id) => places[id].join()).join(' ')} fill="none" stroke={LOOK.light} strokeWidth="4" opacity={frame.four} />
             {idle && (
-              <g fill="none" stroke="#ffd60a" aria-hidden="true">
-                <path d={`M${START.h7[0]} ${START.h7[1] - 24}Q${bend[0]} ${bend[1]} ${target[0] + 2} ${target[1] + 14}`} strokeWidth="5" strokeDasharray="11 9" />
+              <g fill="none" stroke={LOOK.light} aria-hidden="true">
+                <path d={`M${START.h7[0]} ${START.h7[1]}Q${bend[0]} ${bend[1]} ${target[0]} ${target[1]}`} strokeWidth="5" strokeDasharray="11 9" />
                 <circle cx={target[0]} cy={target[1]} r="20" strokeWidth="4" strokeDasharray="8 6" />
               </g>
             )}
@@ -200,9 +244,9 @@ export function PitchHero({ header }: { header: ReactNode }) {
                     },
                   } : {})}
                 >
-                  {own && idle && <circle r="34" fill="none" stroke="#ffd60a" strokeWidth="4" />}
-                  {own && <circle r="44" fill="transparent" />}
-                  <Player id={id} />
+                  {own && idle && <circle className="tmc-pitch-call" r="34" fill="none" stroke={LOOK.light} strokeWidth="4" />}
+                  {own && <circle r="52" fill="transparent" />}
+                  <Player id={id} turn={turnTo([x, y], frame.ball)} />
                 </g>
               );
             })}
@@ -210,13 +254,16 @@ export function PitchHero({ header }: { header: ReactNode }) {
               <circle r="9" fill="#fff" stroke="#101d26" strokeWidth="2" />
               <circle r="3.5" fill="#101d26" />
             </g>
-            <text x="340" y="300" textAnchor="middle" className="tmc-pitch-goal" opacity={frame.goal} aria-hidden="true">{t('landing.hero.goal')}</text>
+            </g>
+            </g>
+            <text x="390" y="340" textAnchor="middle" className="tmc-pitch-goal" opacity={frame.goal} aria-hidden="true">{t('landing.hero.goal')}</text>
           </svg>
+          <p className="tmc-pitch-caption" aria-hidden="true"><span>{t(`landing.demo.${DEMO_WORDS[frame.step]}`)}</span></p>
           <div className="tmc-pitch-bar">
-            <button type="button" onClick={() => play()}>{t('landing.hero.play')}</button>
+            <button type="button" onClick={() => (playing ? reset() : play())}>{t(playing ? 'landing.hero.stop' : 'landing.hero.play')}</button>
             <button type="button" aria-pressed={!tilted} onClick={() => setTilted(false)}>{t('landing.hero.top')}</button>
             <button type="button" aria-pressed={tilted} onClick={() => { setTilted(true); play(3); }}>{t('landing.hero.tilt')}</button>
-            <button ref={saveButton} type="button" className="is-save" aria-haspopup="dialog" onClick={() => setSaving(true)}>{t('landing.hero.save')}</button>
+            <button ref={saveButton} type="button" className="is-save" aria-haspopup="dialog" onClick={() => { stop(); setSaving(true); }}>{t('landing.hero.save')}</button>
           </div>
           {saving && (
             <div ref={save} className="tmc-save" role="dialog" aria-label={t('landing.save.title')}

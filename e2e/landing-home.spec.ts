@@ -9,19 +9,33 @@ async function dragSeven(page: Page) {
   const y = from.y + from.height / 2;
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x - 160, y - 90, { steps: 6 });
+  await page.mouse.move(x + 60, y - 90, { steps: 6 });
   await page.mouse.up();
 }
 
 test.beforeEach(async ({ page }) => {
+  // The seven stands still from the start.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' })));
+});
+
+test('the move is shown once by itself, then the seven waits', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/pl/');
+  await expect(page.getByRole('button', { name: 'Zatrzymaj' })).toBeVisible();
+  await expect(pitch(page)).toHaveClass(/is-tilted/);
+  await expect(page.locator('.tmc-pitch-caption')).toHaveText('Gol', { timeout: 20_000 });
+  await expect(page.locator('.tmc-pitch-caption')).toHaveText('Budowanie 1-4-2-4');
+  await expect(pitch(page)).not.toHaveClass(/is-tilted/);
+  // Nobody has arranged anything yet.
+  await expect(page.getByRole('link', { name: 'Otwórz całą tablicę' }).last()).toHaveAttribute('href', /\/board$/);
 });
 
 test('the arranged move opens in the editor, without an account', async ({ page }) => {
   await page.goto('/pl/');
-  await expect(pitch(page)).toHaveAttribute('data-seven', '568,158');
+  await expect(pitch(page)).toHaveAttribute('data-seven', '750,576');
   await dragSeven(page);
-  await expect(pitch(page)).not.toHaveAttribute('data-seven', '568,158');
+  await expect(pitch(page)).not.toHaveAttribute('data-seven', '750,576');
   const arranged = (await pitch(page).getAttribute('data-seven'))!.replace(',', '-');
 
   const open = page.getByRole('link', { name: 'Otwórz całą tablicę' }).last();
@@ -31,11 +45,11 @@ test('the arranged move opens in the editor, without an account', async ({ page 
   await expect.poll(() => page.evaluate(() => {
     const saved = JSON.parse(localStorage.getItem('tmc-studio-board') ?? 'null');
     return saved && [saved.name, saved.steps.length];
-  })).toEqual(['Akcja na skrzydle', 5]);
+  })).toEqual(['Budowanie 1-4-2-4', 9]);
 });
 
 test('a board the visitor already has is not replaced', async ({ page }) => {
-  await page.goto('/import/demo/300-200?lang=en');
+  await page.goto('/import/demo/600-200?lang=en');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('tmc-studio-board') !== null)).toBe(true);
   const before = await page.evaluate(() => localStorage.getItem('tmc-studio-board'));
   await page.goto('/import/demo/500-300?lang=en');
@@ -67,7 +81,7 @@ test('the seven also moves with the keyboard, and reduced motion shows the end a
   await page.goto('/es/');
   await seven(page).focus();
   await page.keyboard.press('ArrowLeft');
-  await expect(pitch(page)).toHaveAttribute('data-seven', '548,158');
+  await expect(pitch(page)).toHaveAttribute('data-seven', '730,576');
   await page.keyboard.press('Enter');
   await expect(pitch(page).locator('.tmc-pitch-goal')).toHaveAttribute('opacity', '1');
   expect(await page.locator('video').first().evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
@@ -113,7 +127,7 @@ test.describe('phone', () => {
     };
     const box = (await seven(page).locator('circle[fill="transparent"]').boundingBox())!;
     await swipe(box.x + box.width / 2, box.y + box.height / 2, -60, -40);
-    await expect(pitch(page)).not.toHaveAttribute('data-seven', '568,158');
+    await expect(pitch(page)).not.toHaveAttribute('data-seven', '750,576');
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
     const field = (await pitch(page).locator('svg').boundingBox())!;

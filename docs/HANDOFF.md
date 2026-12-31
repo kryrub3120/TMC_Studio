@@ -91,7 +91,12 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
 - **Nowa strona główna (#494, wersja B z #491, Krystian „scal” 31.12):** boisko do przeciągania, „Otwórz całą tablicę”
   przenosi akcję do edytora (`/import/demo/x-y`), plany, autor, pytania. **Do testu na telefonie i iPadzie:**
   przeciągnięcie siódemki palcem i przewijanie strony, 2,5D, otwarcie akcji w edytorze, `/pl/` i `/es/`.
-  Następny krok: nowe filmy w miejsce tych z `apps/web/public/landing`; wersja E pod reklamy później.
+  Wersja E pod reklamy później.
+- **Film 1-4-2-4 na stronie głównej (#495, wybór Krystiana 31.12):** ta sama akcja (budowanie od bramki, na boisku
+  zakończona golem) gra na górze strony i czeka na przeciągnięcie siódemki; niżej duży film 2,5D i film z iPada
+  w tym samym ciemnym wyglądzie. Filmy nagrywa `scripts/landing/media.mjs`, akcje taktyczne są w `tactics.mjs`
+  (sześć pozostałych tylko po polsku). **Do testu:** przeciągnięcie siódemki palcem na iPhonie i iPadzie, 2,5D,
+  „Otwórz całą tablicę”, płynność filmu. Następny krok: pozostałe filmy z planu, po wyborze Krystiana.
 - **Po wejściu całego kodu:** wydanie 0.26.0 z „Co nowego” i jedno zlecenie testów dla OpenCode.
 - **Statystyki Google:** dostęp dla panelu nadany 31.12; czy dane się wczytują, nie sprawdzono (`stats_runs`).
 - **W toku (#492):** na telefonie na stronie linku sesji (`/s/…`) podpis ćwiczenia nachodził na znak TMC Studio i był
