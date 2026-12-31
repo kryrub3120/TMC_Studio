@@ -1,0 +1,147 @@
+/* The home page (version B, "the pitch first"). Everything sits under .tmc-home. */
+@media screen {
+  .tmc-public.tmc-home {
+    --ink: #101d26;
+    --lime: #acfa68;
+    background: #fff;
+    color: var(--ink);
+    overflow-x: clip;
+  }
+  .tmc-home section { padding: clamp(56px, 8vw, 112px) max(20px, 5vw); scroll-margin-top: 16px; }
+  .tmc-home .tmc-wrap { max-width: 1240px; margin-inline: auto; }
+  .tmc-public.tmc-home .tmc-display { text-transform: none; overflow-wrap: break-word; }
+  .tmc-home h1 { font-size: clamp(40px, 5vw, 76px); }
+  .tmc-home h2 { font-size: clamp(32px, 4.2vw, 58px); }
+  .tmc-home h3 { font-size: 22px; font-weight: 700; line-height: 1.25; margin: 0 0 6px; }
+
+  .tmc-home .tmc-btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 12px 26px;
+    border-radius: 12px; background: var(--cta, var(--ink)); color: var(--cta-ink, #fff); font-weight: 700; text-align: center;
+  }
+  .tmc-home .tmc-btn.is-ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+  .tmc-home .tmc-btn:focus-visible, .tmc-home button:focus-visible, .tmc-home a:focus-visible { outline: 3px solid #ffd60a; outline-offset: 2px; }
+
+  /* Hero: the pitch */
+  .tmc-home .tmc-grass { padding: 0; background: #2c8a37; color: #fff; --cta: var(--lime); --cta-ink: var(--ink); }
+  .tmc-public.tmc-home .tmc-header { background: transparent; }
+  .tmc-home .tmc-top { display: flex; align-items: center; gap: 20px; padding: 14px max(20px, 5vw); }
+  .tmc-home .tmc-top nav { display: flex; gap: 26px; margin-inline: auto; font-size: 15px; font-weight: 600; }
+  .tmc-home .tmc-top-end { display: flex; align-items: center; gap: 8px; }
+  .tmc-home .tmc-top-end button { color: #fff; }
+  .tmc-home .tmc-top-end [role='menu'] button, .tmc-home .tmc-top-end [role='listbox'] button { color: inherit; }
+  .tmc-home .tmc-top .tmc-open-board { min-height: 44px; padding: 8px 18px; font-size: 15px; }
+  .tmc-home .tmc-hero { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.45fr); gap: 36px; align-items: center; padding: 26px max(20px, 5vw) 40px; }
+  .tmc-home .tmc-lead { max-width: 34ch; margin: 18px 0 26px; font-size: 20px; }
+  .tmc-home .tmc-steps { display: grid; gap: 10px; margin: 0 0 26px; }
+  .tmc-home .tmc-steps li { display: flex; gap: 12px; align-items: center; font-weight: 600; }
+  .tmc-home .tmc-steps i { flex: none; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 2px #fff; font: 400 18px/30px 'Anton', sans-serif; text-align: center; }
+  .tmc-home .tmc-steps li.is-on i { background: #ffd60a; color: var(--ink); box-shadow: none; }
+  .tmc-home .tmc-steps li.is-done i { background: var(--lime); color: var(--ink); box-shadow: none; }
+  .tmc-home .tmc-pitch { position: relative; perspective: 1300px; }
+  .tmc-home .tmc-pitch svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none; transform-origin: 50% 60%; transition: transform 0.9s cubic-bezier(0.3, 0.8, 0.3, 1); }
+  .tmc-home .tmc-pitch.is-tilted svg { transform: rotateX(40deg) scale(1.06) translateY(-3%); }
+  .tmc-home .tmc-pitch-grab { cursor: grab; touch-action: none; }
+  .tmc-home .tmc-pitch-grab:focus { outline: none; }
+  .tmc-home .tmc-pitch-grab:focus-visible circle[fill='transparent'] { stroke: #fff; stroke-width: 4px; }
+  .tmc-home .tmc-pitch-side { opacity: 0; transition: opacity 0.5s; }
+  .tmc-home .is-tilted .tmc-pitch-side { opacity: 1; }
+  .tmc-home .tmc-pitch-number { fill: #fff; font: 700 23px 'Barlow Condensed', sans-serif; }
+  .tmc-home .tmc-pitch-goal { fill: #fff; stroke: var(--ink); stroke-width: 10px; paint-order: stroke; font: 400 110px 'Anton', sans-serif; pointer-events: none; }
+  .tmc-home .tmc-pitch-bar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+  .tmc-home .tmc-pitch-bar button { min-height: 48px; padding: 0 20px; border-radius: 12px; background: #0e3a17; color: #fff; font-weight: 700; }
+  .tmc-home .tmc-pitch-bar button[aria-pressed='true'] { background: #fff; color: var(--ink); }
+  .tmc-home .tmc-pitch-bar .is-save { background: var(--lime); color: var(--ink); }
+  .tmc-home .tmc-save { position: absolute; inset: auto 0 0; z-index: 4; display: grid; gap: 14px; max-width: 460px; margin: auto; padding: 22px; border-radius: 18px; background: var(--ink); box-shadow: 0 20px 60px #0008; }
+  .tmc-home .tmc-save b { font-size: 20px; }
+  .tmc-home .tmc-save > div { display: flex; flex-wrap: wrap; gap: 10px; }
+  .tmc-home .tmc-save .tmc-btn { flex: 1 1 190px; }
+  .tmc-home .tmc-save-close { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; font-size: 26px; }
+
+  /* Four results */
+  .tmc-home .tmc-results { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; margin-top: 46px; }
+  .tmc-home .tmc-shot { position: relative; display: grid; place-items: center; height: 330px; overflow: hidden; border-radius: 16px; background: #e4efdf; }
+  .tmc-home .tmc-shot > div { width: 100%; height: 100%; }
+  .tmc-home .tmc-shot video { width: 100%; height: 100%; object-fit: cover; }
+  .tmc-home .tmc-shot img.is-sheet { width: auto; height: 300px; box-shadow: 0 12px 30px #0003; }
+  .tmc-home .tmc-shot img.is-screen { width: 100%; height: 100%; object-fit: cover; object-position: 100% 0; }
+  .tmc-home .tmc-shot img.is-phone { width: auto; height: 310px; margin-top: 40px; border-radius: 18px; }
+  .tmc-home figcaption { margin-top: 16px; }
+
+  /* iPad */
+  .tmc-home .tmc-dark { background: var(--ink); color: #f8faf8; --cta: var(--lime); --cta-ink: var(--ink); }
+  .tmc-home .tmc-dark .tmc-split { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 52px; align-items: center; margin-top: 40px; }
+  .tmc-home .tmc-device { overflow: hidden; border: 11px solid #000; border-radius: 20px; }
+  .tmc-home .tmc-ok { display: grid; gap: 10px; }
+  .tmc-home .tmc-ok li { position: relative; padding-left: 30px; }
+  .tmc-home .tmc-ok li::before { content: ''; position: absolute; left: 3px; top: 5px; width: 8px; height: 14px; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(42deg); }
+
+  /* Plans */
+  .tmc-home .tmc-plans { background: #eef6ea; }
+  .tmc-home .tmc-choice { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 36px; }
+  .tmc-home .tmc-choice button { min-height: 52px; padding: 0 24px; border: 2px solid var(--ink); border-radius: 12px; font-weight: 700; }
+  .tmc-home .tmc-choice button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+  .tmc-home .tmc-offer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); overflow: hidden; border-radius: 22px; background: #fff; }
+  .tmc-home .tmc-offer[hidden] { display: none; }
+  .tmc-home .tmc-offer > div { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding: clamp(24px, 4vw, 48px); }
+  .tmc-home .tmc-offer > .is-lime { background: var(--lime); }
+  .tmc-home .tmc-offer > .is-picture { padding: 0; }
+  .tmc-home .tmc-offer > .is-picture img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .tmc-home .tmc-price { font: 400 clamp(48px, 5.4vw, 76px)/1.12 'Anton', 'Anton Fallback', sans-serif; }
+  .tmc-home .tmc-price small { font-size: 0.4em; }
+  .tmc-home .tmc-compare { display: inline-block; margin-top: 24px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Author, libraries, questions, end */
+  .tmc-home .tmc-author { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: center; max-width: 1180px; margin-inline: auto; }
+  .tmc-home .tmc-author img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18px; }
+  .tmc-home .tmc-author p { max-width: 58ch; margin-top: 18px; font-size: 19px; }
+  .tmc-home .tmc-author .is-credit { font-size: 13px; opacity: 0.75; }
+  .tmc-home .tmc-faq > * { max-width: 900px; margin-inline: auto; }
+  .tmc-home .tmc-faq h2 { margin-bottom: 28px; }
+  .tmc-home details { border-top: 1px solid #101d2640; }
+  .tmc-home summary { position: relative; padding: 18px 34px 18px 0; cursor: pointer; font-size: 19px; font-weight: 700; list-style: none; }
+  .tmc-home summary::-webkit-details-marker { display: none; }
+  .tmc-home summary::after { content: '+'; position: absolute; right: 6px; top: 12px; font-size: 27px; font-weight: 400; }
+  .tmc-home details[open] summary::after { content: '–'; }
+  .tmc-home details p { max-width: 68ch; padding-bottom: 20px; }
+  .tmc-home .tmc-end { background: #2c8a37; color: #fff; text-align: center; --cta: var(--lime); --cta-ink: var(--ink); }
+  .tmc-home .tmc-end h2 { margin-bottom: 26px; }
+  .tmc-home footer { background: var(--color-bg); color: var(--color-text); }
+  .tmc-home .tmc-top .tmc-open-board { white-space: nowrap; }
+  .tmc-home section.tmc-libraries { padding-block: 40px; background: var(--ink); color: #f8faf8; }
+  .tmc-home .tmc-libraries ul { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 36px; }
+  .tmc-home .tmc-libraries img { height: 28px; width: auto; }
+  .tmc-home .tmc-libraries p { margin-top: 20px; color: #b6c5cc; }
+}
+
+@media screen and (max-width: 900px) {
+  .tmc-home .tmc-top nav { display: none; }
+  .tmc-home .tmc-top-end { margin-left: auto; }
+  .tmc-home .tmc-hero, .tmc-home .tmc-dark .tmc-split, .tmc-home .tmc-offer { grid-template-columns: minmax(0, 1fr); }
+  .tmc-home .tmc-hero { gap: 16px; padding-top: 12px; }
+  .tmc-home .tmc-lead { margin: 12px 0 16px; font-size: 18px; }
+  .tmc-home .tmc-steps, .tmc-home .tmc-hero-cta { display: none; }
+  .tmc-home .tmc-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tmc-home .tmc-shot { height: 250px; }
+  .tmc-home .tmc-shot img.is-sheet { height: 225px; }
+  .tmc-home .tmc-device { border-width: 7px; }
+  .tmc-home .tmc-pitch-bar button { padding: 0 14px; }
+  .tmc-home .tmc-offer > .is-picture { max-height: 280px; }
+  .tmc-home .tmc-author { grid-template-columns: minmax(0, 1fr); }
+  .tmc-home .tmc-author img { max-width: 240px; }
+}
+
+/* A tablet held upright keeps the steps and the button above the pitch. */
+@media screen and (min-width: 600px) and (max-width: 900px) {
+  .tmc-home .tmc-hero-cta { display: block; }
+}
+
+@media screen and (max-width: 480px) {
+  .tmc-home .tmc-top { gap: 8px; padding-inline: 14px; }
+  .tmc-home .tmc-top .tmc-open-board { padding: 8px 12px; font-size: 14px; }
+  .tmc-home .tmc-results { grid-template-columns: minmax(0, 1fr); }
+  .tmc-home .tmc-shot { height: 280px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tmc-home .tmc-pitch svg, .tmc-home .tmc-pitch-side { transition: none; }
+}

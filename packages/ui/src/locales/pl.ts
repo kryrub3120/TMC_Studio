@@ -5,8 +5,8 @@ import type { Dictionary } from './en.js';
 export const pl: Dictionary = {
   seo: {
     "landing": {
-        "title": "TMC Studio — tablica taktyczna z animacją 3D na iPada i komputer",
-        "description": "Ustaw zawodników, poprowadź ich palcem i pokaż akcję w perspektywie 3D. Tablica taktyczna dla trenerów: wideo MP4, ćwiczenia i konspekty. Za darmo, w przeglądarce."
+        "title": "TMC Studio — tablica taktyczna z animacją 2,5D na iPada i komputer",
+        "description": "Ustaw zawodników, poprowadź ich palcem i pokaż akcję w 2,5D. Tablica taktyczna dla trenerów: wideo MP4, ćwiczenia i sesje treningowe. Za darmo, w przeglądarce."
     },
     "pricing": {
         "title": "Cennik — TMC Studio",
@@ -118,138 +118,104 @@ export const pl: Dictionary = {
     }
 },
   landing: {
-    "nav": {
-        "features": "Funkcje",
-        "pricing": "Cennik",
-        "download": "Pobierz",
-        "openBoard": "Otwórz tablicę"
+    nav: {
+      features: 'Co potrafi',
+      pricing: 'Cennik',
+      club: 'Dla klubu',
+      openBoard: 'Otwórz tablicę',
     },
-    "hero": {
-        "badge": "Nowość: animacja w perspektywie 3D",
-        "titlePre": "Twoja taktyka. ",
-        "titleHighlight": "W ruchu.",
-        "subtitle": "Ustaw zawodników, poprowadź ich palcem i pokaż drużynie całą akcję w perspektywie 3D. Gotowe wideo wyślesz prosto do zawodników.",
-        "trustLine": "Bez konta · Za darmo · iPad, komputer i telefon",
-        "ctaPrimary": "Zrób swoją animację",
-        "ctaSecondary": "Zobacz plany",
-        "filmsLabel": "Przykłady animacji",
-        "filmMatch": "Mecz",
-        "filmRondo": "Rondo",
-        "filmThrowin": "Aut",
-        "altMatch": "Animacja meczu: podanie do trzeciego zawodnika, bieg za plecy obrony i gol",
-        "altRondo": "Animacja ronda 4 na 2: podanie między dwoma broniącymi",
-        "altThrowin": "Animacja autu w ataku: zejście z linii, dośrodkowanie i strzał przy bliższym słupku",
-        "madeIn": "Każdy z tych filmów to prawdziwy zapis z TMC Studio."
+    hero: {
+      title: 'Przesuń siódemkę. Zobacz, co się stanie',
+      lead: 'To mała wersja TMC Studio. Cała tablica otwiera się tak samo: bez konta i bez instalacji.',
+      step1: 'Przeciągnij czerwoną 7',
+      step2: 'Akcja odtwarza się sama',
+      step3: 'Obejrzyj ją w 2,5D',
+      openFull: 'Otwórz całą tablicę',
+      boardLabel: 'Boisko do wypróbowania z akcją na skrzydle',
+      sevenLabel: 'Zawodnik 7. Przeciągnij go albo przesuń strzałkami, Enter odtwarza akcję.',
+      play: 'Odtwórz',
+      top: 'Z góry',
+      tilt: '2,5D',
+      save: 'Zapisz film',
+      goal: 'GOL!',
+    },
+    save: {
+      title: 'Zapisz tę akcję',
+      body: 'Otworzy się w TMC Studio tak, jak ją ustawiłeś.',
+      free: 'Film z góry z darmowym kontem',
+      pro: 'Film 2,5D w Pro',
+      close: 'Zamknij',
+    },
+    results: {
+      title: 'Jedna akcja, cztery gotowe rzeczy',
+      filmTitle: 'Film',
+      filmDesc: 'Pionowo na telefon, poziomo na odprawę. Full HD.',
+      filmAlt: 'Animacja meczu zakończona golem, widok w 2,5D',
+      linkTitle: 'Link dla zawodników',
+      linkDesc: 'Otwierają w telefonie, bez konta. Wyłączasz, kiedy chcesz.',
+      linkAlt: 'Sesja treningowa otwarta z linku na telefonie',
+      sessionTitle: 'Sesja treningowa',
+      sessionDesc: 'Ćwiczenia, minuty i godziny. Suma liczy się sama.',
+      sessionAlt: 'Plan sesji treningowej obok boiska',
+      pdfTitle: 'Kartka na boisko',
+      pdfDesc: 'PDF A4 w czterech układach, także czarno-biały.',
+      pdfAlt: 'Strona PDF z planem treningu',
+    },
+    devices: {
+      title: 'Na iPadzie, telefonie i komputerze',
+      p1: 'Prowadzisz palcem, a zakrzywiony bieg zostaje zakrzywiony',
+      p2: 'Ręce i pole widzenia pokazują ustawienie ciała',
+      p3: 'Formacje, stroje i Twój skład pod ręką',
+      p4: 'Na komputerze wszystko ma swój klawisz',
+      filmAlt: 'Nagranie tablicy TMC Studio na iPadzie',
+      cta: 'Otwórz tablicę',
+    },
+    plans: {
+      title: 'Kogo trenujesz?',
+      own: 'Swoją drużynę',
+      staff: 'Drużynę ze sztabem',
+      club: 'Mamy wiele drużyn',
+      perYear: 'na rok',
+      proNote: 'Około {{month}} miesięcznie. Albo {{monthly}} co miesiąc.',
+      freeList: 'Po 3 grafiki, ćwiczenia i sesje w chmurze|Film z góry: MP4 i GIF|Podgląd każdej akcji w 2,5D|PDF ćwiczenia i sesji|Skład do 11 zawodników',
+      proList: 'Film i obraz w 2,5D|Grafiki, ćwiczenia i sesje bez limitu|Dowolnie długie animacje|PDF grafiki do druku|2 składy po 35 zawodników',
+      freeCta: 'Zacznij za darmo',
+      proCta: 'Wybierz Pro',
+      teamUnit: 'miesięcznie za sztab',
+      teamNote: 'Przy 5 trenerach to {{person}} na osobę. Rocznie {{yearly}}.',
+      teamList: 'Do 5 trenerów, każdy ma całe Pro|Jedna drużyna i wspólna baza ćwiczeń|Sesję piszecie razem, na żywo|Każdy zachowuje swoją prywatną bazę',
+      teamCta: 'Wybierz Team',
+      teamAlt: 'Wspólny plan sesji treningowej',
+      clubAlt: 'Biblioteka ćwiczeń w TMC Studio',
+      compare: 'Porównaj wszystkie plany',
+    },
+    author: {
+      title: 'Zrobił to trener, bo sam tego potrzebował',
+      body: 'Krystian Rubajczyk. Licencja UEFA A, doktor AWF Wrocław, wykładowca kursu Trener Analityk w Szkole Trenerów PZPN. W sezonie 2025/26 trener analityk pierwszej drużyny Śląska Wrocław.',
+      credit: 'Zdjęcie: fot. Śląsk Wrocław',
+    },
+    libraries: {
+      label: 'Biblioteki ćwiczeń',
+      pass: 'Jeden Pass obejmuje TMC Studio Pro i trzy biblioteki',
+      passCta: 'Zobacz Pass',
+    },
+    final: {
+      title: 'Teraz ustaw swoją akcję',
+      cta: 'Otwórz tablicę',
+    },
+    demo: {
+      name: 'Akcja na skrzydle',
+      pass: 'Podanie',
+      run: 'Bieg siódemki',
+      cross: 'Dośrodkowanie',
+      goal: 'Gol',
     },
     "film": {
         "play": "Odtwórz film",
         "pause": "Zatrzymaj film"
     },
-    "facts": {
-        "title": "Co dostajesz",
-        "f1Title": "Animacja 3D",
-        "f1Desc": "Płynne biegi, podania w powietrzu i podpisy na boisku w perspektywie.",
-        "f2Title": "iPad i dotyk",
-        "f2Desc": "Duże przyciski, gesty i rysowanie palcem albo rysikiem.",
-        "f3Title": "Klawiatura",
-        "f3Desc": "Formacja, podanie i strefa pod jednym klawiszem.",
-        "f4Title": "Wideo Full HD",
-        "f4Desc": "Plik MP4 gotowy do wysłania: 2D z darmowym kontem, 2,5D w planie Pro."
-    },
-    "touch": {
-        "eyebrow": "iPad i dotyk",
-        "title": "Poprowadź zawodnika palcem. Bieg nagra się sam.",
-        "desc": "Dodaj ruch, przeciągnij zawodników i piłkę, naciśnij odtwarzanie. Zakrzywiony bieg zostaje zakrzywiony.",
-        "filmAlt": "Nagranie tablicy TMC Studio: palec prowadzi zawodników i piłkę, a potem akcja odtwarza się w 3D",
-        "note": "Prawdziwa tablica TMC Studio. Jasne kółko pokazuje palec.",
-        "p1Title": "Całe boisko dla ciebie",
-        "p1Desc": "Tryb Focus chowa panele. Skład, formacje, ruch i odtwarzanie masz pod kciukiem.",
-        "p2Title": "Menu przy zawodniku",
-        "p2Desc": "Stuknij zawodnika i wybierz podanie, bieg albo prowadzenie piłki.",
-        "p3Title": "Gesty na boisku",
-        "p3Desc": "Dwa palce cofają, trzy ponawiają, a podwójne stuknięcie boiska dodaje piłkę, strefę albo sprzęt.",
-        "p4Title": "Palec albo rysik",
-        "p4Desc": "Rysuj odręcznie i zaznaczaj markerem. W trybie rysika palec nie zostawia kresek.",
-        "cta": "Otwórz na swoim iPadzie"
-    },
-    "keys": {
-        "eyebrow": "Klawiatura",
-        "title": "Na komputerze wystarczy jeden klawisz",
-        "desc": "Wypróbuj tutaj: kliknij boisko i naciśnij klawisz albo wybierz go poniżej. Te same skróty działają w TMC Studio.",
-        "boardLabel": "Boisko do wypróbowania skrótów. Naciśnij klawisz od 1 do 6, B, A, R albo Z.",
-        "formations": "Formacja",
-        "ball": "Piłka",
-        "pass": "Podanie",
-        "run": "Bieg",
-        "zone": "Strefa",
-        "undo": "Cofnij",
-        "didFormation": "Ustawienie {{name}}",
-        "didBall": "Piłka na boisku",
-        "didPass": "Strzałka podania",
-        "didRun": "Strzałka biegu",
-        "didZone": "Strefa",
-        "didUndo": "Cofnięto",
-        "morePalette": "wszystkie polecenia w jednym polu",
-        "moreStep": "kolejny krok animacji",
-        "moreHelp": "pełna lista skrótów"
-    },
-    "video": {
-        "eyebrow": "Dla zawodników",
-        "title": "Wyślij wideo, które od razu rozumieją",
-        "desc": "Jeden przycisk zapisuje całą akcję jako MP4 w Full HD. Z iPada i telefonu udostępnisz ją od razu, na przykład na grupie drużyny.",
-        "alt": "Pionowe wideo z akcją zakończoną golem na ekranie telefonu",
-        "p1": "Pionowo na telefon, poziomo na odprawę",
-        "p2": "Widok z góry (2D) zapiszesz z darmowym kontem",
-        "p3": "Widok w perspektywie (2,5D) zapiszesz w planie Pro",
-        "p4": "Do druku i prezentacji także PNG, GIF i PDF",
-        "cta": "Zrób pierwsze wideo"
-    },
-    "details": {
-        "eyebrow": "Szczegóły",
-        "title": "Pokaż dokładnie to, o czym mówisz",
-        "armsTitle": "Ustawienie ciała",
-        "armsDesc": "Ręce pokazują, w którą stronę zawodnik jest otwarty.",
-        "visionTitle": "Pole widzenia",
-        "visionDesc": "Widać, co zawodnik ma przed sobą, zanim przyjmie piłkę.",
-        "outlineTitle": "Kształt drużyny",
-        "outlineDesc": "Obrys pokazuje blok i odległości między liniami.",
-        "captionTitle": "Podpis akcji",
-        "captionDesc": "Jedno hasło na ruch, które drużyna zapamięta."
-    },
-    "libraries": {
-        "eyebrow": "Biblioteki ćwiczeń",
-        "title": "Otwórz ćwiczenie i zmień je po swojemu",
-        "desc": "Ćwiczenia z trzech bibliotek otwierasz prosto na tablicy TMC Studio, a potem poprawiasz, animujesz i dodajesz do konspektu.",
-        "rondo": "Ronda i gry na utrzymanie piłki",
-        "throwin": "Auty w każdej strefie boiska",
-        "defence": "Obrona, od pressingu po pole karne",
-        "visit": "Zobacz bibliotekę",
-        "pass": "Jeden Pass obejmuje TMC Studio Pro i trzy biblioteki",
-        "passCta": "Zobacz Pass"
-    },
-    "workflow": {
-        "eyebrow": "Jedna biblioteka trenera",
-        "title": "Od pomysłu na boisku do gotowego konspektu",
-        "desc": "Nie kończ na obrazku. Zachowaj grafikę, opisz z niej ćwiczenie i dodaj je do kompletnej jednostki treningowej z czasem, kadrą, sztabem oraz materiałami.",
-        "graphicTitle": "1. Grafika",
-        "graphicDesc": "Narysuj ustawienie, ruch i kluczowe strefy na szybkiej tablicy taktycznej.",
-        "exerciseTitle": "2. Ćwiczenie",
-        "exerciseDesc": "Dodaj cel, organizację, czas, liczbę zawodników, wskazówki trenerskie i progresję.",
-        "sessionTitle": "3. Konspekt",
-        "sessionDesc": "Ułóż kolejność ćwiczeń, zadania sztabu i kadrę, a potem pobierz PDF lub wydrukuj.",
-        "presetTitle": "4. Presety składu",
-        "presetDesc": "Zapisuj niski blok, średni blok i pressing. Wczytuj je w Składzie jednym wyborem lub skrótem Option/Alt+1–9.",
-        "cta": "Zacznij tworzyć trening"
-    },
-    "pricingTeaser": {
-        "title": "Darmowy zostaje darmowy na zawsze",
-        "desc": "Zacznij za darmo, bez konta. Przejdź na Pro, gdy potrzebujesz nielimitowanych projektów, zapisu animacji w 2,5D i eksportu PDF tablicy.",
-        "cta": "Porównaj plany",
-        "free": "Darmowy",
-        "pro": "Pro"
-    },
     "faq": {
-        "title": "Najczęściej zadawane pytania",
+        "title": "Zanim zapytasz",
         "q1": "Czy to naprawdę darmowe?",
         "a1": "Tak. Tryb Gość nie wymaga konta ani karty kredytowej. Darmowe konto daje po 3 grafiki, ćwiczenia i konspekty z synchronizacją w chmurze — bez okresu próbnego.",
         "q2": "Co mogę zrobić jako Gość?",
@@ -267,11 +233,6 @@ export const pl: Dictionary = {
         "q8": "Czy TMC Studio tworzy całe konspekty treningowe?",
         "a8": "Tak. Połącz grafikę z opisem ćwiczenia, seriami i przerwami, a następnie ułóż jednostkę z kadrą, sztabem i kolejnością ćwiczeń. Gotowy konspekt wydrukujesz lub pobierzesz jako PDF."
     },
-    "finalCta": {
-        "title": "Twoja następna odprawa może się ruszać.",
-        "desc": "Otwórz tablicę i zrób pierwszą animację. Bez konta, pobierania i karty.",
-        "cta": "Zrób swoją animację"
-    },
     "footer": {
         "tagline": "Szybka, profesjonalna tablica taktyczna.",
         "rights": "Wszelkie prawa zastrzeżone.",
@@ -279,7 +240,7 @@ export const pl: Dictionary = {
         "refunds": "Zwroty",
         "accessibility": "Dostępność"
     }
-},
+  },
   changelog: { title: 'Co nowego', description: 'Czytelna historia tego, jak rozwijamy TMC Studio razem ze społecznością trenerów.', current: 'Aktualna wersja produktu: {{version}}', latest: 'Najnowsza', sections: { new: 'Nowości', improved: 'Usprawnienia', fixed: 'Naprawione' }, releases: {
     v025: {
       title: 'Drużyny, Team i Klub',

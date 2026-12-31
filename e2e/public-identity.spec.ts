@@ -52,15 +52,14 @@ test('language switcher code stays on one line at 320px in Spanish', async ({ pa
   }
 });
 
-for (const [prefix, demo, updated, registered] of [
-  ['', ['Rondo', 'Throw-in', 'Match'], 'December 27, 2026', 'January 10, 2022'],
-  ['/pl', ['Rondo', 'Aut', 'Mecz'], '27 grudnia 2026', '10 stycznia 2022'],
-  ['/es', ['Rondo', 'Saque de banda', 'Partido'], '27 de diciembre de 2026', '10 de enero de 2022'],
+for (const [prefix, updated, registered] of [
+  ['', 'December 27, 2026', 'January 10, 2022'],
+  ['/pl', '27 grudnia 2026', '10 stycznia 2022'],
+  ['/es', '27 de diciembre de 2026', '10 de enero de 2022'],
 ] as const) {
   test('localized landing films and dates ' + (prefix || 'en'), async ({ page }) => {
     await page.goto(prefix + '/');
-    await expect(page.getByTestId('hero-films').getByRole('group').getByRole('button')).toHaveText([...demo]);
-    await expect(page.locator('video').first()).toHaveAttribute('poster', `/landing/show-rondo-${prefix.slice(1) || 'en'}.webp`);
+    await expect(page.locator('video').first()).toHaveAttribute('poster', `/landing/show-match-${prefix.slice(1) || 'en'}.webp`);
     await page.goto(prefix + '/privacy');
     await expect(page.locator('main')).toContainText(updated);
     await page.goto(prefix + '/legal');
