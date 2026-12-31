@@ -516,8 +516,8 @@ export function ProjectLibraryStrip({
       {deleteId && (
         <ConfirmModal
           isOpen
-          title={t("projects.deleteTitle")}
-          description={t("projects.deleteDescription", { name: projects.find((project) => project.id === deleteId)?.name ?? "" })}
+          title={t("projects.deleteTitle", { name: projects.find((project) => project.id === deleteId)?.name ?? "" })}
+          description={t("projects.deleteDescription")}
           confirmLabel={t("projects.delete")}
           cancelLabel={t("confirm.cancel")}
           danger

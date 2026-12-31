@@ -15,7 +15,7 @@ import { isPrivate } from '../lib/banks';
 import { selectPitchBoard } from './board/selectPitchBoard';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ProjectLibraryStrip, isDialogOpen, setEscapeGuard, useTranslation, type ProjectItem, type SettingsTab, ClubWelcomeModal, useLayer } from '@tmc/ui';
+import { ProjectLibraryStrip, isDialogOpen, setEscapeGuard, useTranslation, type ProjectItem, type SettingsTab, useLayer } from '@tmc/ui';
 import { DEFAULT_TEAM_SETTINGS, DEFAULT_PITCH_SETTINGS, planDisplayName } from '@tmc/core';
 import type { BoardDocument, BoardElement, PitchBoardPreset, Team } from '@tmc/core';
 import { type ProjectFolder } from '../lib/supabase';
@@ -45,7 +45,6 @@ import { clearPlanIntent, savePlanIntent, takePlanIntent, type PlanIntent } from
 import { clearNewAfterSignIn, saveNewAfterSignIn, takeNewAfterSignIn } from '../lib/newAfterSignIn';
 import { startBoardSession, track, EVENTS } from '../lib/analytics';
 import { useBillingController, useProjectsController, useSettingsController, usePaymentReturn, useOrganization } from '../hooks';
-import { createOrganization as createOrganizationApi } from '../lib/organizations';
 import { BoardPage } from './board/BoardPage';
 import { ExerciseWorkspace, SessionWorkspace } from './coaching/CoachingWorkspace';
 import { NewPlanDay } from './coaching/NewPlanDay';
@@ -137,7 +136,6 @@ export function AppShell() {
   const [createFolderParentId, setCreateFolderParentId] = useState<string | null>(null);
   const [folderOptionsModalOpen, setFolderOptionsModalOpen] = useState(false);
   const [editingFolder, setEditingFolder] = useState<ProjectFolder | null>(null);
-  const [clubWelcomeModalOpen, setClubWelcomeModalOpen] = useState(false);
   // A pitch opened from the library stays the view after a reload of the tab.
   const [boardEditorOverride, setBoardEditorOverride] = useState(() => sessionStorage.getItem('tmc-on-pitch') === '1');
   useEffect(() => {
@@ -177,7 +175,6 @@ export function AppShell() {
   const oauthInterrupted = useAuthStore((s) => s.oauthInterrupted);
   // DEV-ONLY: see useAuthStore.devLogin
   const devLogin = useAuthStore((s) => s.devLogin);
-  const teamId = useAuthStore((s) => s.teamId);
   // Back from Google without signing in: the sign-in window says so and offers another try.
   useEffect(() => {
     if (oauthInterrupted) setAuthModalOpen((open) => open || true);
@@ -208,8 +205,6 @@ export function AppShell() {
   // UI store actions
   const showToast = useUIStore((s) => s.showToast);
   const showError = useUIStore((s) => s.showError);
-  const clubWelcomeSeen = useUIStore((s) => s.clubWelcomeSeen);
-  const setClubWelcomeSeen = useUIStore((s) => s.setClubWelcomeSeen);
 
   // Board store - minimal global state
   const cloudProjects = useBoardStore((s) => s.cloudProjects);
@@ -848,35 +843,6 @@ export function AppShell() {
     return applied;
   };
 
-  // Club Welcome Modal trigger: show once for first-time Club Premium admins
-  // that haven't seen the welcome flow yet AND have a team
-  useEffect(() => {
-    // Club Premium welcome is disabled — every plan now gets the same unified
-    // in-app tutorial (its final step covers Settings/club management).
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    void teamId; void clubWelcomeSeen;
-  }, [teamId, clubWelcomeSeen]);
-
-  const handleClubWelcomeComplete = useCallback(() => {
-    setClubWelcomeSeen(true);
-    setClubWelcomeModalOpen(false);
-  }, [setClubWelcomeSeen]);
-
-  const handleClubWelcomeSkip = useCallback(() => {
-    setClubWelcomeSeen(true);
-    setClubWelcomeModalOpen(false);
-  }, [setClubWelcomeSeen]);
-
-  const handleSaveTeamName = useCallback(async (name: string) => {
-    try {
-      await createOrganizationApi(name);
-      showToast(t('appToast.clubCreated'));
-    } catch {
-      showError(t('organizationPanel.errors.createFailed'));
-      throw new Error('Failed to create club');
-    }
-  }, [showToast, showError, t]);
-
   const folderItems = projectsController.folders.map(f => ({
     id: f.id,
     name: f.name,
@@ -1375,19 +1341,6 @@ export function AppShell() {
           description={t('auth.googlePopupDescription')}
         />
       )}
-
-      {/* Club Premium Welcome Modal (Sprint H3) */}
-      <ClubWelcomeModal
-        isOpen={clubWelcomeModalOpen}
-        onClose={handleClubWelcomeSkip}
-        onComplete={handleClubWelcomeComplete}
-        onSaveTeamName={handleSaveTeamName}
-        onOpenTeamPanel={() => {
-          setClubWelcomeModalOpen(false);
-          openSettings('club');
-        }}
-        currentTeamName={document.name}
-      />
     </>
   );
 }

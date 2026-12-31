@@ -8,7 +8,7 @@ import {
   type CoachingProfile,
   type SquadPlayer,
 } from "@tmc/core";
-import { CloseButton, Avatar, ProjectPreview, useTranslation, type ProjectItem, useLayer, useDialog } from "@tmc/ui";
+import { Avatar, CloseButton, Dialog, PRIMARY, ProjectPreview, useTranslation, type ProjectItem, useLayer } from "@tmc/ui";
 import { ContentSiteReturnLink } from "../../components/ContentSiteReturnLink";
 import { boardPreviewImage } from "../../lib/exercisePreview";
 import { downloadExercisePdf } from "../../utils/sessionPdf";
@@ -134,48 +134,23 @@ function WorkspaceGuide({ kind, onClose }: { kind: "exercise" | "session"; onClo
     body: t(`coaching.${kind}.guide.${step}.body`),
   }));
 
-  const dialogRef = useDialog(true, onClose);
-
   return (
-    <div
-      ref={dialogRef}
-      tabIndex={-1}
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 print:hidden"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div className="w-full max-w-lg rounded-md border border-border bg-surface shadow-2xl">
-        <div className="flex items-start justify-between border-b border-border p-5">
-          <div>
-            <p className="text-xs font-semibold uppercase text-accent">{t("coaching.quickStart")}</p>
-            <h2 className="mt-1 text-xl font-semibold text-text">{t(`coaching.${kind}.guide.title`)}</h2>
-          </div>
-          <CloseButton corner onClick={onClose} />
-        </div>
-        <ol className="space-y-4 p-5">
-          {steps.map((step, index) => (
-            <li key={step.title} className="flex gap-4">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-bg">
-                {index + 1}
-              </span>
-              <div>
-                <h3 className="font-semibold text-text">{step.title}</h3>
-                <p className="mt-1 text-sm leading-6 text-muted">{step.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <div className="flex justify-end border-t border-border p-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-bg"
-          >
-            {t("coaching.start")}
-          </button>
-        </div>
-      </div>
-    </div>
+    <Dialog size="steps" title={t(`coaching.${kind}.guide.title`)} onClose={onClose}>
+      <ol className="space-y-5">
+        {steps.map((step, index) => (
+          <li key={step.title} className="flex gap-3.5">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-[#062016]">
+              {index + 1}
+            </span>
+            <div>
+              <h3 className="text-base font-bold leading-7 text-text">{step.title}</h3>
+              <p className="text-[15px] leading-[22px] text-muted">{step.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <button type="button" data-autofocus="" onClick={onClose} className={PRIMARY}>{t("coaching.start")}</button>
+    </Dialog>
   );
 }
 

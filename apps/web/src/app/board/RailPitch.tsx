@@ -28,7 +28,7 @@ export function RailPitch(props: PitchPanelProps & { onRotatePitch: () => void }
           data-tip={t('settings.showGrid')} data-tip-keys="toggle-grid"
           onClick={toggleGrid}
           className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-            gridVisible ? 'bg-accent text-white hover:bg-accent/90' : 'bg-surface2 text-text hover:bg-surface2/80'
+            gridVisible ? 'bg-accent text-[#062016] hover:bg-accent/90' : 'bg-surface2 text-text hover:bg-surface2/80'
           }`}
         >
           <svg

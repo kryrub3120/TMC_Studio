@@ -3,7 +3,9 @@
  * VS Code-style command launcher with action search and keyboard shortcuts
  */
 
-import { useLayer } from './backStack.js';
+import { CloseButton } from './CloseButton.js';
+import { INPUT } from './dialogStyles.js';
+import { useDialog } from './useDialog.js';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 
 /** Command category types */
@@ -112,7 +114,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   onClose,
   actions,
 }) => {
-  useLayer(isOpen, onClose);
+  const dialogRef = useDialog(isOpen, onClose);
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -221,15 +223,18 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/30 z-palette animate-fade-in"
+        className="fixed inset-0 bg-black/60 z-palette animate-fade-in"
         onClick={onClose}
       />
       
       {/* Modal */}
-      <div className="fixed inset-x-4 top-[15%] max-w-xl mx-auto z-palette animate-slide-down">
-        <div className="bg-surface rounded-xl shadow-lg border border-border overflow-hidden">
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('palette.placeholder')} data-testid="command-palette"
+        className="fixed inset-x-4 top-[calc(64px+env(safe-area-inset-top))] mx-auto max-w-xl outline-none sm:top-[12%] z-palette">
+        {/* No slide-in: a moving box would carry the X that is pinned to the screen. */}
+        <CloseButton corner onClick={onClose} />
+        <div className="bg-surface rounded-[20px] shadow-2xl border border-border overflow-hidden">
           {/* Search Input */}
-          <div className="p-3 border-b border-border">
+          <div className="p-4 border-b border-border">
             <input
               ref={inputRef}
               type="text"
@@ -237,19 +242,12 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
               onChange={e => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={t('palette.placeholder')}
-              className="
-                w-full px-3 py-2 rounded-lg
-                bg-surface2 border border-border
-                text-text placeholder-muted
-                text-sm
-                focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent
-                transition-all duration-fast
-              "
+              className={INPUT}
             />
           </div>
 
           {/* Actions List */}
-          <div ref={listRef} className="max-h-[400px] overflow-y-auto py-2">
+          <div ref={listRef} className="max-h-[min(400px,calc(100dvh-230px))] overflow-y-auto overscroll-contain py-2">
             {flatList.length === 0 ? (
               <div className="px-4 py-8 text-center text-muted text-sm">
                 {t('palette.noResults')}
@@ -278,8 +276,8 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                           onClick={() => handleActionClick(action)}
                           onMouseEnter={() => setSelectedIndex(globalIndex)}
                           className={`
-                            w-full px-4 py-2 flex items-center justify-between
-                            text-left text-sm
+                            w-full min-h-11 px-4 py-2 flex items-center justify-between
+                            text-left text-[15px]
                             transition-colors duration-fast
                             ${isSelected ? 'bg-accent/10 text-text' : 'text-text hover:bg-surface2'}
                           `}
@@ -300,7 +298,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                           
                           {action.shortcut && (
                             <kbd className="
-                              px-1.5 py-0.5 rounded
+                              [@media(pointer:coarse)]:hidden px-1.5 py-0.5 rounded
                               bg-surface2 border border-border
                               text-xs text-muted font-mono
                             ">
@@ -317,7 +315,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           </div>
 
           {/* Footer hint */}
-          <div className="px-4 py-2 border-t border-border bg-surface2/50 text-xs text-muted flex items-center gap-4">
+          <div className="px-4 py-2 border-t border-border bg-surface2/50 text-xs text-muted flex items-center gap-4 [@media(pointer:coarse)]:hidden">
             <span className="flex items-center gap-1">
               <kbd className="px-1 py-0.5 rounded bg-surface border border-border text-xs">↑↓</kbd>
               {t('palette.navigate')}
