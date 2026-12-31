@@ -90,11 +90,15 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   **Reguła:** ćwiczenie pokazuje własny rysunek, a grafikę źródłową tylko, gdy samo jest puste (`hasDrawing` w `packages/core`).
   Runda 10 (powtórka po #504): Pro 7/7 i Free 4/4 ok. Runda 11 (Team, dwa konta): 9 z 10 ok, w tym K3–K5 i okno konfliktu.
   **#505** (na stronie od 31.12, main `fd02a76`): obrazek w bibliotece pokazuje ostatnią zmianę, a „Opuść klub” i „Usuń” przy trenerze najpierw pytają.
-  Do obserwacji: raz wpis w planie nie dotarł do drugiej osoby w 4,5 s (po odświeżeniu był, powtórka ok).
-  Runda 12 Pro (obrazki po #505): 4/4 ok; część o klubie czeka na zalogowanie panelu TMC Admin.
+  Do obserwacji: raz wpis w planie nie dotarł do drugiej osoby w 4,5 s (po odświeżeniu był, powtórka ok); przyczyna niżej, przy rundzie 14.
+  Runda 12 Pro (obrazki po #505): 4/4 ok. Runda 14 (Team, dwa konta): pytania w klubie i usuwanie trenera ok, wspólny plan źle:
+  w 2 z 5 rund wpis nie dotarł na żywo do drugiej osoby (po odświeżeniu był, nic nie zginęło).
+  **Przyczyna:** Supabase przyjmuje 5 sygnałów obecności (`track`/`untrack`) na osobę w 30 s, potem zamyka kanał, a biblioteka
+  po `CLOSED` sama nie wraca. **#507** (czeka na „tak”) trzyma się limitu, otwiera zamknięty kanał i dociąga zmiany;
+  „Usuń klub” pyta wspólnym oknem. Nowy kanał na żywo buduj przez `openLive` z `apps/web/src/lib/liveChannel.ts`.
   **Kolejność logowania:** kod z telefonu w TMC Admin kończy sesję tego samego konta w Studio (tak działa Supabase, widać w logach 31.12),
   więc najpierw panel, potem Studio. Klientów to nie dotyczy.
-  Następny krok: ta część na dwóch kontach, lista Krystiana na iPhone'a i iPada, na końcu próbny zakup ze zwrotem.
+  Następny krok: po #507 powtórka wspólnego planu na dwóch kontach, lista Krystiana na iPhone'a i iPada, na końcu próbny zakup ze zwrotem.
 - **Na stronie (main `bdce26d`):** #486 (numer i nazwisko na górze właściwości zawodnika), #487 (osobny czas każdego
   kroku animacji), #488 (nawierzchnia boiska w miniaturach sesji i PDF). Nie sprawdzone na prawdziwym iPhonie i iPadzie.
 - **29–30.12:** #464–#485 weszły (opisy w `CHANGELOG.md`, „Unreleased”, i w PR-ach): kopie tablic, „Pobierz moje dane”,
