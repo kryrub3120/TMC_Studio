@@ -6,39 +6,56 @@ beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
 
 describe('who is writing where', () => {
+  const start = () => {
+    const calls: { at: number; field: string | null }[] = [];
+    const me = fieldAnnouncer((field) => calls.push({ at: Date.now(), field }));
+    return { me, calls, held: () => calls.at(-1)?.field ?? null };
+  };
+  const withinLimit = (calls: { at: number }[]) =>
+    calls.forEach(({ at }) => expect(calls.filter((c) => c.at >= at && c.at < at + 30_000).length).toBeLessThan(5));
+
   it('goes from field to field in one call and is free after the last one', () => {
-    const sent: (string | null)[] = [];
-    const me = fieldAnnouncer((field) => sent.push(field));
+    const { me, calls } = start();
     me.want('goal');
     vi.advanceTimersByTime(400);
     me.want(null);
     me.want('load');
-    vi.advanceTimersByTime(400);
+    vi.advanceTimersByTime(3000);
     me.want(null);
     vi.advanceTimersByTime(400);
-    expect(sent).toEqual(['goal', 'load', null]);
+    expect(calls.map((c) => c.field)).toEqual(['goal', 'load', null]);
   });
 
-  it('never makes 5 calls in 30 s, never keeps a field I left, and ends where I am', () => {
-    const at: number[] = [];
-    let held: string | null = null;
-    const me = fieldAnnouncer((field) => {
-      at.push(Date.now());
-      held = field;
-    });
-    for (let i = 0; i < 60; i += 1) {
+  it('shows where I stay, also right after running through many fields', () => {
+    const { me, calls, held } = start();
+    for (let i = 0; i < 24; i += 1) {
       me.want(`field-${i}`);
       vi.advanceTimersByTime(2000);
-      expect([null, `field-${i}`]).toContain(held);
       me.want(null);
     }
     me.want('last');
-    vi.advanceTimersByTime(32_000);
-    expect(held).toBe('last');
-    at.forEach((from) => expect(at.filter((time) => time >= from && time < from + 30_000).length).toBeLessThan(5));
+    vi.advanceTimersByTime(3000);
+    expect(held()).toBe('last');
     me.want(null);
     vi.advanceTimersByTime(400);
-    expect(held).toBeNull();
+    expect(held()).toBeNull();
+    withinLimit(calls);
+  });
+
+  it('never makes 5 calls in 30 s and never keeps a field I left, at any pace', () => {
+    for (const pace of [200, 1000, 2000, 2600, 4000, 7000, 10_000]) {
+      const { me, calls, held } = start();
+      for (let i = 0; i < 60; i += 1) {
+        me.want(`field-${i}`);
+        vi.advanceTimersByTime(pace);
+        // The field before may still be held, but no longer than STAY_MS.
+        if (pace > 2500) expect([null, `field-${i}`]).toContain(held());
+        me.want(null);
+      }
+      vi.advanceTimersByTime(32_000);
+      expect(held()).toBeNull();
+      withinLimit(calls);
+    }
   });
 });
 

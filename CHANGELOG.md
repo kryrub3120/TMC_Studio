@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Obrazek projektu w bibliotece pokazuje ostatnią zmianę, także zrobioną tuż przed wyjściem z projektu.
 - „Opuść klub” i usunięcie trenera z klubu najpierw pytają, czy na pewno.
 - Wspólny plan sesji: wpisy drugiej osoby pojawiają się od razu także wtedy, gdy szybko wypełniasz wiele pól, i po powrocie internetu.
+- Wspólny plan sesji: oznaczenie „kto tu pisze” pokazuje się także po szybkim przejściu przez wiele pól.
 - „Usuń klub” pyta w tym samym oknie co reszta aplikacji.
 
 ## [0.26.0] - 2026-12-31

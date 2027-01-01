@@ -6,16 +6,20 @@ const CALLS = 4;
 const WINDOW_MS = 31_000;
 /** Leaving one field and entering the next is one call, not two. */
 const SETTLE_MS = 300;
+/** After the first call, a field counts once I stay in it: passing through costs nothing. */
+const STAY_MS = 2_500;
 const REOPEN_MS = 2_000;
 
 /**
- * Tells the others which field I am in. The last call of the window is kept for
- * leaving, so a field never stays taken after I left it; with many fields in a
- * short time the later ones are simply not announced until calls are free again.
+ * Tells the others which field I am in. Moving on is one call, made when I stay in
+ * the new field; until then the old one is taken for at most `STAY_MS`. The last call
+ * of the window is kept for leaving, so a field never stays taken after I left it.
  */
 export function fieldAnnouncer(send: (field: string | null) => void) {
   let wanted: string | null = null;
   let sent: string | null = null;
+  let since = 0;
+  let left = 0;
   let calls: number[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   const say = (field: string | null) => {
@@ -23,26 +27,33 @@ export function fieldAnnouncer(send: (field: string | null) => void) {
     calls.push(Date.now());
     send(field);
   };
+  /** When at most `max` calls are left in the window. */
+  const free = (max: number) => calls.length > max ? calls[calls.length - max - 1] + WINDOW_MS : 0;
   const run = () => {
     clearTimeout(timer);
-    calls = calls.filter((at) => Date.now() - at < WINDOW_MS);
+    const now = Date.now();
+    calls = calls.filter((at) => now - at < WINDOW_MS);
     if (wanted === sent) return;
-    if (wanted && calls.length <= CALLS - 2) say(wanted);
-    else if (sent && calls.length < CALLS) say(null);
-    if (wanted === sent) return;
-    const free = calls.length - (wanted ? CALLS - 2 : CALLS - 1);
-    timer = setTimeout(run, Math.max(0, calls[free - 1] + WINDOW_MS - Date.now()));
+    const enter = wanted ? Math.max(since + (calls.length ? STAY_MS : SETTLE_MS), free(CALLS - 2)) : Infinity;
+    const leave = sent ? Math.max(left + (wanted ? STAY_MS : SETTLE_MS), free(CALLS - 1)) : Infinity;
+    if (enter <= now) say(wanted);
+    else if (leave <= now) {
+      say(null);
+      run();
+    } else timer = setTimeout(run, Math.min(enter, leave) - now);
   };
   return {
     want(field: string | null) {
+      if (field === wanted) return;
+      if (wanted === sent) left = Date.now();
       wanted = field;
-      clearTimeout(timer);
-      timer = setTimeout(run, SETTLE_MS);
+      since = Date.now();
+      run();
     },
     /** A new connection knows nothing about me yet. */
     forget() {
       sent = null;
-      if (wanted) this.want(wanted);
+      run();
     },
     stop: () => clearTimeout(timer),
   };
