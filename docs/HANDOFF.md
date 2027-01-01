@@ -98,7 +98,7 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   „Usuń klub” pyta wspólnym oknem. Nowy kanał na żywo buduj przez `openLive` z `apps/web/src/lib/liveChannel.ts`.
   Runda 15 (Team, dwa konta, 1.01): wspólny plan ok, 28 z 28 wpisów dotarło w 0,9–1,5 s, kanał ani razu nie został zamknięty,
   po 20 s bez sieci zmiany doszły same. Jeden błąd: po szybkim przejściu przez wiele pól nie było widać „kto tu pisze”;
-  poprawka **#508** czeka na „tak”. „Usuń klub” jest widoczne dopiero, gdy właściciel jest w klubie sam (tak ma być).
+  poprawka **#509** czeka na „tak”. „Usuń klub” jest widoczne dopiero, gdy właściciel jest w klubie sam (tak ma być).
   **Kolejność logowania:** kod z telefonu w TMC Admin kończy sesję tego samego konta w Studio (tak działa Supabase, widać w logach 31.12),
   więc najpierw panel, potem Studio. Klientów to nie dotyczy.
   Następny krok: lista Krystiana na iPhone'a i iPada, na końcu próbny zakup ze zwrotem.
