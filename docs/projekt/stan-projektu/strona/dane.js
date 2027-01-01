@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '31 grudnia 2026, 16:27',
+  data: '31 grudnia 2026, 22:53',
   wersja: 'TMC Studio 0.26.0',
-  zmiana: 'Poprawki po testach 0.26.0 są na stronie: Esc przy usuwaniu, nawierzchnia w obrazkach i PDF.',
+  zmiana: 'Obrazek w bibliotece pokazuje ostatnią zmianę, a klub pyta, zanim ktoś odejdzie.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -22,7 +22,7 @@ const STAN = {
       ['test', 'Przybliżanie gładzikiem', 'weszło 00:35'],
       ['test', 'Zmiana języka po zalogowaniu', 'weszło 00:35'],
       ['test', 'Numer na górze panelu, czas kroku', 'Mac: OpenCode ok'],
-      ['test', 'Okna w jednym stylu', 'Mac: OpenCode ok, Esc poprawiony 31.12'],
+      ['test', 'Okna w jednym stylu', 'Mac: OpenCode ok'],
       ['brak', 'Animacja na start', 'po starcie sprzedaży'],
     ]},
     { n: 'Zapis i udostępnianie', p: [
@@ -36,7 +36,7 @@ const STAN = {
     ]},
     { n: 'Sesje treningowe', p: [
       ['test', 'Tworzenie sesji, data, kalendarz', 'Mac: OpenCode ok'],
-      ['test', 'Karta ćwiczenia i jej PDF', 'rysunek w PDF poprawiony 31.12'],
+      ['test', 'Karta ćwiczenia i jej PDF', 'Mac: OpenCode ok'],
       ['test', 'Wydruk sesji w 4 układach', 'Mac: OpenCode ok'],
       ['test', 'Przeglądanie sesji i usuwanie ćwiczeń', 'Mac: OpenCode ok'],
       ['test', 'Link do sesji', 'poprawka 31.12'],
@@ -62,9 +62,9 @@ const STAN = {
       ['brak', 'Logowanie Apple', 'ok. 10 stycznia'],
     ]},
     { n: 'Team i Klub', p: [
-      ['test', 'Team: do 5 trenerów, wspólna baza'],
+      ['test', 'Team: do 5 trenerów, wspólna baza', 'dwa konta: OpenCode ok'],
       ['test', 'Klub: drużyny, sztaby, zaproszenia', 'dwa konta: OpenCode ok'],
-      ['test', 'Wspólna praca na żywo', 'dwa konta: OpenCode ok'],
+      ['trwa', 'Wspólna praca na żywo', 'poprawka gotowa, czeka na zgodę'],
     ]},
     { n: 'Biblioteki ćwiczeń i sklep', p: [
       ['ok', 'Ćwiczenie z biblioteki na tablicę'],
