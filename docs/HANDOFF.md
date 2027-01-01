@@ -94,11 +94,14 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   Runda 12 Pro (obrazki po #505): 4/4 ok. Runda 14 (Team, dwa konta): pytania w klubie i usuwanie trenera ok, wspólny plan źle:
   w 2 z 5 rund wpis nie dotarł na żywo do drugiej osoby (po odświeżeniu był, nic nie zginęło).
   **Przyczyna:** Supabase przyjmuje 5 sygnałów obecności (`track`/`untrack`) na osobę w 30 s, potem zamyka kanał, a biblioteka
-  po `CLOSED` sama nie wraca. **#507** (czeka na „tak”) trzyma się limitu, otwiera zamknięty kanał i dociąga zmiany;
+  po `CLOSED` sama nie wraca. **#507** (na stronie od 1.01, main `de4f9c8`) trzyma się limitu, otwiera zamknięty kanał i dociąga zmiany;
   „Usuń klub” pyta wspólnym oknem. Nowy kanał na żywo buduj przez `openLive` z `apps/web/src/lib/liveChannel.ts`.
+  Runda 15 (Team, dwa konta, 1.01): wspólny plan ok, 28 z 28 wpisów dotarło w 0,9–1,5 s, kanał ani razu nie został zamknięty,
+  po 20 s bez sieci zmiany doszły same. Jeden błąd: po szybkim przejściu przez wiele pól nie było widać „kto tu pisze”;
+  poprawka **#508** czeka na „tak”. „Usuń klub” jest widoczne dopiero, gdy właściciel jest w klubie sam (tak ma być).
   **Kolejność logowania:** kod z telefonu w TMC Admin kończy sesję tego samego konta w Studio (tak działa Supabase, widać w logach 31.12),
   więc najpierw panel, potem Studio. Klientów to nie dotyczy.
-  Następny krok: po #507 powtórka wspólnego planu na dwóch kontach, lista Krystiana na iPhone'a i iPada, na końcu próbny zakup ze zwrotem.
+  Następny krok: lista Krystiana na iPhone'a i iPada, na końcu próbny zakup ze zwrotem.
 - **Na stronie (main `bdce26d`):** #486 (numer i nazwisko na górze właściwości zawodnika), #487 (osobny czas każdego
   kroku animacji), #488 (nawierzchnia boiska w miniaturach sesji i PDF). Nie sprawdzone na prawdziwym iPhonie i iPadzie.
 - **29–30.12:** #464–#485 weszły (opisy w `CHANGELOG.md`, „Unreleased”, i w PR-ach): kopie tablic, „Pobierz moje dane”,
