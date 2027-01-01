@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PDF sesji i ćwiczenia pokazuje rysunek ćwiczenia tak, jak go zostawiłeś. Grafikę, z której powstało, bierze tylko wtedy, gdy ćwiczenie jest puste.
 - Obrazek projektu w bibliotece pokazuje ostatnią zmianę, także zrobioną tuż przed wyjściem z projektu.
 - „Opuść klub” i usunięcie trenera z klubu najpierw pytają, czy na pewno.
+- Wspólny plan sesji: wpisy drugiej osoby pojawiają się od razu także wtedy, gdy szybko wypełniasz wiele pól, i po powrocie internetu.
+- „Usuń klub” pyta w tym samym oknie co reszta aplikacji.
 
 ## [0.26.0] - 2026-12-31
 

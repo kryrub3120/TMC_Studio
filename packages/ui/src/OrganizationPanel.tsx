@@ -124,7 +124,7 @@ export function OrganizationPanel({
   const [isTransferring, setIsTransferring] = useState(false);
   const [showTransferPicker, setShowTransferPicker] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
   /** Whose place in the club ends after a yes: mine or another coach's. */
   const [removing, setRemoving] = useState<OrganizationMemberView | null>(null);
   const [removeFailed, setRemoveFailed] = useState(false);
@@ -317,13 +317,12 @@ export function OrganizationPanel({
   };
 
   const handleDeleteClub = async () => {
-    setLocalError(null);
-    setIsDeleting(true);
+    setDeleteFailed(false);
     try {
       await onDeleteOrganization();
-    } catch (err) {
-      setLocalError(err instanceof Error ? err.message : t('organizationPanel.errors.deleteFailed'));
-      setIsDeleting(false);
+      setShowDeleteConfirm(false);
+    } catch {
+      setDeleteFailed(true);
     }
   };
 
@@ -515,26 +514,9 @@ export function OrganizationPanel({
                 {t('organizationPanel.members.transferOwnership')}
               </button>
             )
-          ) : showDeleteConfirm ? (
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted">{t('organizationPanel.members.deleteClubConfirm')}</span>
-              <button
-                onClick={handleDeleteClub}
-                disabled={isDeleting}
-                className="text-xs text-red-400 hover:text-red-300 px-2 py-1 rounded-md hover:bg-red-500/10 transition-colors font-medium"
-              >
-                {isDeleting ? t('organizationPanel.members.deleting') : t('organizationPanel.members.deleteClubConfirmCta')}
-              </button>
-              <button
-                onClick={() => setShowDeleteConfirm(false)}
-                className="text-xs text-muted hover:text-text px-2 py-1"
-              >
-                {t('organizationPanel.members.cancel')}
-              </button>
-            </div>
           ) : (
             <button
-              onClick={() => setShowDeleteConfirm(true)}
+              onClick={() => { setDeleteFailed(false); setShowDeleteConfirm(true); }}
               className="text-xs text-red-400 hover:text-red-300 px-2 py-1 rounded-md hover:bg-red-500/10 transition-colors"
             >
               {t('organizationPanel.members.deleteClub')}
@@ -638,6 +620,16 @@ export function OrganizationPanel({
 
       {isLoading && <p className="text-xs text-muted">{t('common.loading')}</p>}
       {removeQuestion}
+      {showDeleteConfirm && (
+        <Question danger
+          title={t('organizationPanel.members.deleteTitle', { club: organization.name })}
+          description={t('organizationPanel.members.deleteText')}
+          error={deleteFailed ? t('organizationPanel.errors.deleteFailed') : undefined}
+          cancelLabel={t('organizationPanel.members.cancel')}
+          confirmLabel={t('organizationPanel.members.deleteClub')}
+          onCancel={() => setShowDeleteConfirm(false)}
+          onConfirm={handleDeleteClub} />
+      )}
     </div>
   );
 }

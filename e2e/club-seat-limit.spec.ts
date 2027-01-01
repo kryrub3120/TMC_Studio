@@ -104,3 +104,21 @@ test('leaving the club asks first, and Escape keeps the coach in it', async ({ p
   await expect(question).toBeHidden();
   await expect(leave).toBeHidden();
 });
+
+test('deleting the club asks in the common window', async ({ page }) => {
+  await useCloudUser(page, 'dev-e2e-club-delete', 'team');
+  await openBoard(page);
+  const dialog = await openClubSettings(page);
+  await dialog.getByPlaceholder(/Akademia Młodzieżowa/).fill('Old Club');
+  await dialog.getByRole('button', { name: 'Utwórz klub' }).click();
+  const remove = dialog.getByRole('button', { name: 'Usuń klub' });
+  const question = page.getByRole('alertdialog', { name: 'Usunąć klub „Old Club”?' });
+  await remove.click();
+  await page.keyboard.press('Escape');
+  await expect(question).toBeHidden();
+  await expect(remove).toBeVisible();
+  await remove.click();
+  await question.getByRole('button', { name: 'Usuń klub' }).click();
+  await expect(question).toBeHidden();
+  await expect(dialog.getByPlaceholder(/Akademia Młodzieżowa/)).toBeVisible();
+});

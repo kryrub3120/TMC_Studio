@@ -5,6 +5,7 @@
 import { useEffect } from 'react';
 import { isSupabaseEnabled, supabase } from '../../lib/supabase';
 import { takeEditing } from '../../lib/club';
+import { fieldAnnouncer, openLive } from '../../lib/liveChannel';
 import { deviceId } from '../../lib/sharedProject';
 import { useBoardStore } from '../../store';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -41,29 +42,43 @@ export function useLive() {
     const squad = ({ payload }: { payload: { by: string | null } }) => {
       if (payload.by !== userId) void reloadSquad();
     };
-    const channels = [`org:${orgId}`, ...(squadId ? [`squad:${squadId}`] : [])].map((topic) =>
+    const listen = (topic: string) =>
       client.channel(topic, { config: { private: true, presence: { key: deviceId() } } })
         .on('broadcast', { event: 'project' }, project)
         .on('broadcast', { event: 'editing' }, editing)
-        .on('broadcast', { event: 'squad' }, squad));
+        .on('broadcast', { event: 'squad' }, squad);
+    // Back after a break: what changed meanwhile was announced to nobody here.
+    const catchUp = () => {
+      void useBoardStore.getState().refreshFromCloud();
+      void useBoardStore.getState().fetchCloudProjects();
+    };
+    const org = openLive(client, () => listen(`org:${orgId}`), catchUp);
     // Who is writing where: the field is theirs until they leave it.
-    const staff = squadId ? channels[1] : undefined;
-    staff?.on('presence', { event: 'sync' }, () => {
-      const busy: Record<string, string> = {};
-      for (const [device, entries] of Object.entries(staff.presenceState<{ field: string; user: string }>())) {
-        const last = entries[entries.length - 1];
-        if (device !== deviceId() && last?.field) busy[last.field] = last.user;
-      }
-      useLiveStore.setState({ busy });
-    });
-    channels.forEach((channel) => channel.subscribe());
+    const staff = squadId ? openLive(client, () => {
+      const channel = listen(`squad:${squadId}`);
+      return channel.on('presence', { event: 'sync' }, () => {
+        const busy: Record<string, string> = {};
+        for (const [device, entries] of Object.entries(channel.presenceState<{ field: string; user: string }>())) {
+          const last = entries[entries.length - 1];
+          if (device !== deviceId() && last?.field) busy[last.field] = last.user;
+        }
+        useLiveStore.setState({ busy });
+      });
+    }, () => {
+      writing.forget();
+      catchUp();
+      void reloadSquad();
+    }) : undefined;
+    const writing = fieldAnnouncer((name) => void (name
+      ? staff?.current()?.track({ field: name, user: userId })
+      : staff?.current()?.untrack()));
     const field = (event: Event) => (event.target as HTMLElement).dataset?.planField;
     const enter = (event: FocusEvent) => {
       const name = field(event);
-      if (name) void staff?.track({ field: name, user: userId });
+      if (name) writing.want(name);
     };
     const leave = (event: FocusEvent) => {
-      if (field(event)) void staff?.untrack();
+      if (field(event)) writing.want(null);
     };
     document.addEventListener('focusin', enter);
     document.addEventListener('focusout', leave);
@@ -72,7 +87,9 @@ export function useLive() {
       document.removeEventListener('focusin', enter);
       document.removeEventListener('focusout', leave);
       useLiveStore.setState({ busy: {} });
-      channels.forEach((channel) => void client.removeChannel(channel));
+      writing.stop();
+      org.close();
+      staff?.close();
     };
   }, [userId, orgId, squadId]);
 
