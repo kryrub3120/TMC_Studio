@@ -3,9 +3,9 @@
 //         trwa = błąd w naprawie albo w budowie   brak = niezrobione
 // u = krótki dopisek (nie musi być). Procenty i liczby liczą się same.
 const STAN = {
-  data: '31 grudnia 2026, 22:53',
+  data: '1 stycznia 2027, 20:28',
   wersja: 'TMC Studio 0.26.0',
-  zmiana: 'Obrazek w bibliotece pokazuje ostatnią zmianę, a klub pyta, zanim ktoś odejdzie.',
+  zmiana: 'Wspólny plan na żywo nie gubi już wpisów przy szybkim pisaniu.',
   dzialy: [
     { n: 'Tablica i animacja', p: [
       ['ok', 'Dodawanie zawodników, cofnij i ponów'],
@@ -64,7 +64,7 @@ const STAN = {
     { n: 'Team i Klub', p: [
       ['test', 'Team: do 5 trenerów, wspólna baza', 'dwa konta: OpenCode ok'],
       ['test', 'Klub: drużyny, sztaby, zaproszenia', 'dwa konta: OpenCode ok'],
-      ['trwa', 'Wspólna praca na żywo', 'poprawka gotowa, czeka na zgodę'],
+      ['test', 'Wspólna praca na żywo', 'dwa konta: OpenCode ok 1.01'],
     ]},
     { n: 'Biblioteki ćwiczeń i sklep', p: [
       ['ok', 'Ćwiczenie z biblioteki na tablicę'],
