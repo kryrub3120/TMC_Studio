@@ -111,7 +111,7 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
   const [touchPosition, setTouchPosition] = useState<Position | null>(null);
   /** Swallow the tap/click Konva would send after a finished finger drag. */
   const suppressTapRef = useRef(false);
-  const suppressTapTimerRef = useRef<number>();
+  const suppressTapTimerRef = useRef<number | undefined>(undefined);
 
   // Display values
   const displayX = touchPosition?.x ?? previewBounds?.x ?? zone.position.x;
@@ -206,7 +206,8 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
     };
     const listeners = new AbortController();
     const options = { signal: listeners.signal, capture: true };
-    window.addEventListener('blur', cancel, options);
+    // Not captured: a button losing focus is not the window losing it.
+    window.addEventListener('blur', cancel, { signal: options.signal });
     if (drag.touchId === undefined) {
       window.addEventListener('mousemove', move, options);
       window.addEventListener('mouseup', () => finish(true), options);
@@ -225,11 +226,11 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
   }, [activeHandle, calculateBounds, isSelected, isLocked, zone.id, onResize]);
 
   const handleClick = useCallback(
-    (e: Konva.KonvaEventObject<MouseEvent>) => {
+    (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
       e.cancelBubble = true;
       if (suppressTapRef.current) return;
       // A right click only opens the wheel; it must not narrow a chosen group to one.
-      if (e.evt?.button === 2) return;
+      if ((e.evt as MouseEvent | undefined)?.button === 2) return;
       onSelect(zone.id, e.evt.shiftKey || e.evt.metaKey || e.evt.ctrlKey);
     },
     [zone.id, onSelect]
@@ -260,7 +261,8 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
       }
     };
     const cancel = () => finish(false);
-    window.addEventListener('blur', cancel, options);
+    // Not captured: a button losing focus is not the window losing it.
+    window.addEventListener('blur', cancel, { signal: options.signal });
     window.addEventListener('touchstart', cancel, options);
     window.addEventListener('touchcancel', cancel, options);
     window.addEventListener('touchmove', (event) => {
@@ -437,7 +439,7 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
 
   // Add a vertex on double-click of an edge (insert at nearest segment)
   const handlePolygonDblClick = useCallback(
-    (e: Konva.KonvaEventObject<MouseEvent>) => {
+    (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
       e.cancelBubble = true;
       const group = groupRef.current;
       if (!group || !onUpdatePoints) return;

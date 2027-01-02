@@ -434,7 +434,8 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
     const mouseUp = () => finish(true);
     const listeners = new AbortController();
     const options = { signal: listeners.signal, capture: true };
-    window.addEventListener('blur', cancel, options);
+    // Not captured: a button losing focus is not the window losing it.
+    window.addEventListener('blur', cancel, { signal: options.signal });
     if (drag.touchId === undefined) {
       window.addEventListener('mousemove', move, options);
       window.addEventListener('mouseup', mouseUp, options);
@@ -448,10 +449,10 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
   }, [draggingEndpoint, centerX, centerY, arrow.id, onEndpointDrag, isSelected, isLocked]);
 
   const handleClick = useCallback(
-    (e: Konva.KonvaEventObject<MouseEvent>) => {
+    (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
       e.cancelBubble = true;
       // A right click only opens the wheel; it must not narrow a chosen group to one.
-      if (e.evt?.button === 2) return;
+      if ((e.evt as MouseEvent | undefined)?.button === 2) return;
       if (!isSelected && e.type === 'click') setJustChosen(true);
       onSelect(arrow.id, e.evt.shiftKey || e.evt.metaKey || e.evt.ctrlKey);
     },

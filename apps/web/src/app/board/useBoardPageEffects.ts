@@ -116,7 +116,7 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
         return;
       }
       // The right button belongs to the wheel: no marquee, and a chosen group stays.
-      if (e.evt.button === 2) return;
+      if ((e.evt as MouseEvent).button === 2) return;
       const stage = e.target.getStage();
       // ✅ ETAP 1: Convert Stage screen coords → world coords via True Virtual Canvas formula.
       // Stage has scale=1, x=0, y=0. Zoom/pan live on the root Group.
@@ -172,9 +172,9 @@ export function useStageEventHandlers(input: StageEventHandlersInput) {
   );
 
   const handleStageClick = useCallback(
-    (e: Konva.KonvaEventObject<MouseEvent>) => {
+    (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
       if (navigating.current || activeTool || useUIStore.getState().isPlaying) return;
-      if (e.evt.button === 2) return;
+      if ((e.evt as MouseEvent).button === 2) return;
       
       const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform);
       const isMultiModifier = isMac ? e.evt.metaKey : e.evt.ctrlKey;

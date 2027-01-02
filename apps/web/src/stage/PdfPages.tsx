@@ -17,7 +17,7 @@ interface PdfPagesProps {
   source: Show;
   shape: keyof typeof FRAMES;
   draw: (assets: StageAssets) => ShowRenderer;
-  assets: RefObject<StageAssets>;
+  assets: RefObject<StageAssets | null>;
 }
 
 /** A thumbnail needs a fraction of the pixels of the file. */

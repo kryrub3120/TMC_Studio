@@ -39,7 +39,7 @@ const EXPORT_PIXEL_RATIO = 2;
 const GIF_MAX_WIDTH = 1000;
 
 export interface UseExportControllerParams {
-  stageRef: RefObject<Konva.Stage>;
+  stageRef: RefObject<Konva.Stage | null>;
   canvasWidth: number;
   canvasHeight: number;
   onOpenPricingModal: () => void;

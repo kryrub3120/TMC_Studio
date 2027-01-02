@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 
-const envDir = path.resolve(__dirname, '../../');
+const envDir = path.resolve(import.meta.dirname, '../../');
 
 const spaPreviewRoutes = ['/app', '/board', '/invite', '/auth/callback', '/auth/reset-password'];
 
@@ -47,17 +47,19 @@ export default defineConfig(({ isSsrBuild }) => ({
   },
   build: {
     outDir: 'dist',
+    // Vite 8 would drop iPhones and iPads below iOS 16.4; keep the browsers we support.
+    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
     sourcemap: true,
-    rollupOptions: isSsrBuild ? undefined : {
+    rolldownOptions: isSsrBuild ? undefined : {
       output: {
-        manualChunks: {
-          // Split React into separate vendor chunk
-          'vendor-react': ['react', 'react-dom'],
-          // Split Konva canvas into separate chunk  
-          'vendor-konva': ['konva', 'react-konva'],
-          // Split Zustand state management
-          'vendor-zustand': ['zustand'],
+        codeSplitting: {
+          // React and the canvas change rarely, so they are cached apart from the app.
           // PDF and GIF stay lazy through their dynamic editor imports.
+          groups: [
+            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'vendor-konva', test: /node_modules[\\/](konva|react-konva|react-reconciler|its-fine)[\\/]/ },
+            { name: 'vendor-zustand', test: /node_modules[\\/]zustand[\\/]/ },
+          ],
         },
       },
     },

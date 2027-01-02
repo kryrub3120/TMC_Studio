@@ -32,7 +32,7 @@ import type { Turn } from '../../../utils/boardView';
 
 export interface CanvasAdapterProps {
   // Canvas config
-  stageRef: React.RefObject<Konva.Stage>;
+  stageRef: React.RefObject<Konva.Stage | null>;
   canvasWidth: number;   // world/pitch width (unchanged, for pitch rendering)
   canvasHeight: number;  // world/pitch height
   containerWidth: number;  // Stage physical width = container width
@@ -80,7 +80,7 @@ export interface CanvasAdapterProps {
   polygonCursor: Position | null;
   
   // Stage event handlers
-  onStageClick: (e: Konva.KonvaEventObject<MouseEvent>) => void;
+  onStageClick: (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => void;
   onStageMouseDown: (e: any) => void;
   onStageMouseMove: (e: any) => void;
   onStageMouseUp: (e: any) => void;

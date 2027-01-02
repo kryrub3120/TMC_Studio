@@ -3,7 +3,7 @@ import type Konva from 'konva';
 
 /** Track one finger outside the hit area. Only a completed drag is committed. */
 export function useHandleTouch<T>(enabled: boolean) {
-  const active = useRef<AbortController>();
+  const active = useRef<AbortController | undefined>(undefined);
   useEffect(() => () => active.current?.abort(), []);
   useEffect(() => {
     if (!enabled) active.current?.abort();
@@ -24,7 +24,8 @@ export function useHandleTouch<T>(enabled: boolean) {
       active.current = undefined;
       preview(null);
     });
-    window.addEventListener('blur', cancel, options);
+    // Not captured: a button losing focus is not the window losing it.
+    window.addEventListener('blur', cancel, { signal: options.signal });
     window.addEventListener('touchstart', cancel, options);
     window.addEventListener('touchcancel', cancel, options);
     window.addEventListener('touchmove', (event) => {

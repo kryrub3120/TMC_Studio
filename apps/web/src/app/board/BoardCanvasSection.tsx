@@ -55,7 +55,7 @@ export interface BoardCanvasSectionProps {
   coachPro: boolean;
   onManageSquad: () => void;
   // Canvas config
-  stageRef: React.RefObject<Konva.Stage>;
+  stageRef: React.RefObject<Konva.Stage | null>;
   canvasWidth: number;
   canvasHeight: number;
   pitchConfig: ReturnType<typeof import('@tmc/core').getPitchDimensions>;
@@ -113,7 +113,7 @@ export interface BoardCanvasSectionProps {
   emptyStateOverlay: ReactNode;
   
   // Event handlers
-  onStageClick: (e: Konva.KonvaEventObject<MouseEvent>) => void;
+  onStageClick: (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => void;
   onStageMouseDown: (e: any) => void;
   onStageMouseMove: (e: any) => void;
   onStageMouseUp: (e: any) => void;
@@ -764,8 +764,8 @@ export function BoardCanvasSection(props: BoardCanvasSectionProps) {
   const [touchDragging, setTouchDragging] = useState(false);
   const [extended, setExtended] = useState(false);
   const [heldAt, setHeldAt] = useState<Position>();
-  const tap = useRef<{ pointerId: number; x: number; y: number; time: number; id?: string }>();
-  const previousTap = useRef<Position & { time: number; id?: string }>();
+  const tap = useRef<{ pointerId: number; x: number; y: number; time: number; id?: string } | undefined>(undefined);
+  const previousTap = useRef<Position & { time: number; id?: string } | undefined>(undefined);
   const editable = !isPlaying && (!activeTool || activeTool === 'select');
   useEffect(() => {
     tap.current = undefined;

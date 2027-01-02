@@ -16,6 +16,7 @@ export default defineConfig(({ command, mode }) => {
     publicDir: board ? ".board" : false,
     plugins: [react()],
     server: { port: 3100 },
-    build: { outDir: "dist" },
+    // Vite 8 would drop iPhones and iPads below iOS 16.4; keep the browsers we support.
+    build: { outDir: "dist", target: ["es2020", "edge88", "firefox78", "chrome87", "safari14"] },
   };
 });

@@ -24,8 +24,9 @@ function jsonLd(html) {
 }
 
 async function buildPages(app, folder, domain, options) {
-  await run('pnpm', ['exec', 'vite', 'build', '--outDir', join(folder, 'dist')], { cwd: app });
-  await run('pnpm', ['exec', 'vite', 'build', '--ssr', 'src/entry-server.tsx', '--outDir', join(folder, 'dist-ssr')], { cwd: app });
+  // Every build has its own output folder, so it may run next to another one.
+  await run('pnpm', ['exec', 'vite', 'build', '--bypass-lock', '--outDir', join(folder, 'dist')], { cwd: app });
+  await run('pnpm', ['exec', 'vite', 'build', '--bypass-lock', '--ssr', 'src/entry-server.tsx', '--outDir', join(folder, 'dist-ssr')], { cwd: app });
   await prerender(pathToFileURL(folder + '/'), options);
   const dist = join(folder, 'dist');
   const png = await readFile(join(dist, 'og.png'));

@@ -27,7 +27,7 @@ export function BoardDialog({
   note?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const read = useRef<() => BoardDocument>();
+  const read = useRef<(() => BoardDocument) | undefined>(undefined);
   const savingRef = useRef(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);

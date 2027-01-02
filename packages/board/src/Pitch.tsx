@@ -30,7 +30,7 @@ function renderGoalOverlay(params: {
   lineColor: string;
   /** A plain box, for black lines on white paper where depth and net only clutter. */
   plain?: boolean;
-}): JSX.Element {
+}): React.JSX.Element {
   const { orientation, side, centerX, centerY, goalMouthWidth, lineColor, plain } = params;
   if (plain) {
     const half = goalMouthWidth / 2;
@@ -336,7 +336,7 @@ function renderFlatGoal(params: {
   goalMouthWidth: number;
   goalDepth: number;
   lineColor: string;
-}): JSX.Element {
+}): React.JSX.Element {
   const { side, center, goalLine, goalMouthWidth, goalDepth, lineColor } = params;
   const half = goalMouthWidth / 2;
   const framePoints = side === 'top'
@@ -387,7 +387,7 @@ function renderRegionFlat(params: {
   height: number;
   lines: PitchLineSettings;
   lineColor: string;
-}): JSX.Element {
+}): React.JSX.Element {
   const { kind, isPortrait, width, height, lines, lineColor } = params;
   const frame = getRegionFrame(kind, width, height, isPortrait);
   const lineWidth = 2;
@@ -536,7 +536,7 @@ function renderPitchMarkings(
   lines: PitchLineSettings,
   lineColor: string,
   opts: { isHalfPitch?: boolean; showLeftGoalOnly?: boolean; showRightGoalOnly?: boolean; plainGoals?: boolean } = {},
-): JSX.Element {
+): React.JSX.Element {
   const lineWidth = 2;
   const cornerRadius = 8;
   const isHalfPitch = opts.isHalfPitch ?? false;

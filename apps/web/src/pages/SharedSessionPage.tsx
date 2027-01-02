@@ -19,7 +19,7 @@ function Drawing({ show, name }: { show: SharedShow; name: string }) {
   const { t } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const assets = useRef<StageAssets>(null);
-  const clock = useRef<number>();
+  const clock = useRef<number | undefined>(undefined);
   const [ready, setReady] = useState<ShowRenderer>();
   const [playing, setPlaying] = useState(false);
   const full = useMemo(() => ({ ...show, mark: true }), [show]);

@@ -68,7 +68,7 @@ export interface RightInspectorProps {
   onSetElementDefault?: () => void;
   onToggleSelectedLock?: () => void;
   /** Ref forwarded to the player label input for Enter→focus from keyboard */
-  labelInputRef?: React.RefObject<HTMLInputElement>;
+  labelInputRef?: React.RefObject<HTMLInputElement | null>;
   onQuickAction?: (action: string) => void;
   playerOrientationSettings?: { followBall?: boolean; enabled: boolean; showArms: boolean; showVision: boolean; separateVision?: boolean; zoomThreshold: number };
   onUpdatePlayerOrientation?: (settings: { followBall?: boolean; enabled?: boolean; showArms?: boolean; showVision?: boolean; separateVision?: boolean; zoomThreshold?: number }) => void;
@@ -241,7 +241,7 @@ const PropsTab: React.FC<{
   /** Batch update for multi-select (opacity / show label). */
   onUpdateSelectedElements?: (updates: { opacity?: number; showLabel?: boolean }) => void;
   /** Ref for label input (Sprint A — Enter→focus) */
-  labelInputRef?: React.RefObject<HTMLInputElement>;
+  labelInputRef?: React.RefObject<HTMLInputElement | null>;
 }> = ({ selectedCount, selectedElement, onUpdateElement, onToggleSelectedLock, onQuickAction, playerOrientationSettings, onUpdatePlayerOrientation, onToggleAutoNumbering, isAutoNumbering, onRenumberArrows, onUpdateSelectedElements, labelInputRef, onSetArrowDefault, onSetZoneDefault, onSetElementDefault }) => {
   const [multiOpacity, setMultiOpacity] = useState(100);
   const [showCoordinates, setShowCoordinates] = useState(() => {
