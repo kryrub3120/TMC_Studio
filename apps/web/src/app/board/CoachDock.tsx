@@ -68,7 +68,7 @@ export function CoachDock({ pan, scale, width, height, pro, manage, dismissTools
   const sheet = useRef<HTMLDialogElement>(null);
   useLayer(panel !== undefined, () => setPanel(undefined));
   useLayer(placing !== undefined, () => setPlacing(undefined));
-  const startY = useRef<number>();
+  const startY = useRef<number | undefined>(undefined);
   const canUndo = useBoardStore(s => s.historyIndex > 0);
   const canRedo = useBoardStore(s => s.historyIndex < s.history.length - 1);
   const document = useBoardStore(s => s.document);

@@ -170,7 +170,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
     [isPlaying, elements, nextStepElements],
   );
   const renderedElements = appearingElements.length > 0 ? [...elements, ...appearingElements] : elements;
-  const moving = (element: BoardElement, node: JSX.Element): JSX.Element =>
+  const moving = (element: BoardElement, node: React.JSX.Element): React.JSX.Element =>
     isPlaying ? (
       <MovingGroup key={element.id} element={element} current={elements} next={nextStepElements} autoFacing={autoFacing}
         orientation={playerOrientationSettings}>
@@ -186,7 +186,7 @@ export const CanvasElements = React.memo(function CanvasElements(props: CanvasEl
   };
 
   /** An element that only moves is drawn once; one that grows or turns, on every frame. */
-  const resizing = <T extends BoardElement>(element: T, draw: (element: T) => JSX.Element): JSX.Element =>
+  const resizing = <T extends BoardElement>(element: T, draw: (element: T) => React.JSX.Element): React.JSX.Element =>
     isPlaying && changesLook(element, nextStepElements)
       ? moving(element, <WithProgress active>{(t) => draw(interpolateLook(element, nextStepElements, t))}</WithProgress>)
       : moving(element, draw(element));

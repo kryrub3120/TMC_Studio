@@ -6,7 +6,7 @@ import { trashPlacement } from './trashPlacement';
 
 /** What can be done with the selection besides moving it. */
 type Props = {
-  stageRef: RefObject<Konva.Stage>;
+  stageRef: RefObject<Konva.Stage | null>;
   ids: string[];
   count: number;
   /** The selection is one ball that the players can look at. */

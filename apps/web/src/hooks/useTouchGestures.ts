@@ -61,7 +61,7 @@ export function useTouchGestures(options: TouchGesturesOptions) {
     releasing: boolean;
     historyIndex: number;
     step: number;
-  }>();
+  } | undefined>(undefined);
 
   // ─── Main touch handler effect ──────────────────────────────────────
   useEffect(() => {

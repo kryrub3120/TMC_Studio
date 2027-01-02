@@ -8,7 +8,7 @@ type At = Position & { label: string; color: string; ink: string };
 
 export function useDragLoupe(enabled: boolean, elements: readonly BoardElement[], onScreen: (point: Position) => Position, teams: TeamSettings) {
   const [at, setAt] = useState<At | null>(null);
-  const drag = useRef<{ pointerId: number; dx: number; dy: number; label: string; color: string; ink: string }>();
+  const drag = useRef<{ pointerId: number; dx: number; dy: number; label: string; color: string; ink: string } | undefined>(undefined);
   const place = (event: PointerEvent) => {
     const held = drag.current;
     if (!held || held.pointerId !== event.pointerId) return;

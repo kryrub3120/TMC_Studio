@@ -32,8 +32,8 @@ export function TouchInk({ pan, scale, width, height, close, selectInkAt }: Prop
   const words = copy[language];
   const [penOnly, setPenOnly] = useState(false);
   const [marker, setMarker] = useState(false);
-  const toolbarTap = useRef<number>();
-  const stroke = useRef<Stroke>();
+  const toolbarTap = useRef<number | undefined>(undefined);
+  const stroke = useRef<Stroke | undefined>(undefined);
   // Resizing clears the native canvas. Drop only the interrupted stroke,
   // preserving the input filter and marker across rotations.
   useLayoutEffect(() => {

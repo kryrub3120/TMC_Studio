@@ -3,7 +3,7 @@ import type Konva from 'konva';
 
 /** Track one finger outside the hit area. Only a completed drag is committed. */
 export function useHandleTouch<T>(enabled: boolean) {
-  const active = useRef<AbortController>();
+  const active = useRef<AbortController | undefined>(undefined);
   useEffect(() => () => active.current?.abort(), []);
   useEffect(() => {
     if (!enabled) active.current?.abort();

@@ -40,9 +40,9 @@ export function PlayerTransform({
   close: () => void;
 }) {
   const { language } = useTranslation();
-  const initial = useRef<Pair>();
+  const initial = useRef<Pair | undefined>(undefined);
   const blocked = useRef(false);
-  const recorder = useRef<TurnRecorder>();
+  const recorder = useRef<TurnRecorder | undefined>(undefined);
   const draft = useRef<Partial<Pick<PlayerElement, "orientation" | "radius">>>(
     {},
   );

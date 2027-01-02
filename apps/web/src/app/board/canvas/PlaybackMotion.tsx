@@ -60,7 +60,7 @@ export function MovingGroup({ element, current, next, autoFacing, orientation, c
 }
 
 /** Renders its content on every frame while `active`; otherwise once, at 0. */
-export function WithProgress({ active, children }: { active: boolean; children: (progress: number) => JSX.Element }) {
+export function WithProgress({ active, children }: { active: boolean; children: (progress: number) => React.JSX.Element }) {
   const progress = usePlaybackStore((state) => (active ? state.animationProgress : 0));
   return children(progress);
 }

@@ -195,7 +195,7 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   const startOrientationRef = useRef(0);
   const lastPointerAngleRef = useRef(0);
   const pointerTurnRef = useRef(0);
-  const recorderRef = useRef<TurnRecorder>();
+  const recorderRef = useRef<TurnRecorder | undefined>(undefined);
   const turnsGazeRef = useRef(false);
   const lastAppliedAngleRef = useRef(0);
   const wasDraggableRef = useRef(true);
@@ -278,15 +278,15 @@ const PlayerNodeComponent: React.FC<PlayerNodeProps> = ({
   // niezależnie od orientacji/ustawień ciała.
   const textRotation = -viewTurn;
 
-  const handleClick = (e: Konva.KonvaEventObject<MouseEvent>) => {
+  const handleClick = (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
     e.cancelBubble = true;
     // A right click only opens the wheel; it must not narrow a chosen group to one.
-    if (e.evt?.button === 2) return;
+    if ((e.evt as MouseEvent | undefined)?.button === 2) return;
     const addToSelection = e.evt.shiftKey || e.evt.metaKey || e.evt.ctrlKey;
     onSelect(player.id, addToSelection);
   };
 
-  const handleDblClick = (event: Konva.KonvaEventObject<MouseEvent>) => {
+  const handleDblClick = (event: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
     // Touch edits are explicit in the player menu. Ignore compatibility clicks.
     const source = event.evt as MouseEvent & { sourceCapabilities?: { firesTouchEvents: boolean } };
     if (isLocked || source.sourceCapabilities?.firesTouchEvents) return;

@@ -840,7 +840,7 @@ export function BoardPage(props: BoardPageProps) {
       {/* The library strip takes the place of the bench and playback bar. */}
       {!props.library && <div className="relative shrink-0" data-testid="board-bottom">
       {/* The strip lies on the hidden bar, so the board keeps its size. */}
-      <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: '' } : {})}>
+      <div className={stripShown || shortcutsOpen ? 'invisible' : 'contents'} {...(stripShown || shortcutsOpen ? { inert: true } : {})}>
       {!bare && <>
       {exerciseBar && props.coaching && (
         <RailCoaching {...props.coaching} layout={coachLayout} panelHost={coachLayout === 'wide' ? coachPanelHost : coachLayout === 'portrait' ? portraitHost : document.body}
