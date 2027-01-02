@@ -106,6 +106,13 @@ Stan na 2 stycznia 2027.
 | 3. Powrót do pedii | na stronie | #381 | „Wstecz” na samej tablicy najpierw pyta. „Wyjdź” prowadzi na stronę tego ćwiczenia, nie na stronę główną. Przycisk z drzwiami wychodzi dziś bez pytania. Ma pytać tak samo, PR jeszcze nie ma. |
 | Strona główna TMC Studio | na stronie | – | Wejście dla nowych osób, z animacją i przyciskiem do tablicy bez konta. |
 
+## Nowa strona główna
+
+| Ekran | Stan | PR | Ustalenie |
+| --- | --- | --- | --- |
+| B. Boisko na wejściu | na stronie | #494, #495 | Odwiedzający przesuwa zawodnika i od razu widzi gola. Dopiero potem strona pyta, czy zapisać film. |
+| E. Krótka, na później pod reklamy | propozycja | – | Kartka ze strzałkami obok filmu. Kilka ekranów, najlepsza pod reklamy i rolki. |
+
 ## Panel administratora
 
 | Ekran | Stan | PR | Ustalenie |

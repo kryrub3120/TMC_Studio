@@ -120,10 +120,11 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   w tym samym ciemnym wyglądzie. Filmy nagrywa `scripts/landing/media.mjs`, akcje taktyczne są w `tactics.mjs`
   (film strony to `attract`, pozostałe tylko po polsku). **Do testu:** przeciągnięcie dziesiątki palcem na iPhonie i iPadzie, 2,5D,
   „Otwórz całą tablicę”, płynność filmu. Scalone 31.12, na tmcstudio.app.
-- **Pięć filmów z konceptami do promocji (31.12):** `scripts/landing/concepts.mjs`, na razie po polsku i nie na stronie:
+- **Pięć filmów z konceptami do promocji (31.12):** `scripts/landing/concepts.mjs`, po polsku, angielsku i hiszpańsku, nie na stronie:
   prowadzenie, które przyciąga (`carry`), trzeci zawodnik (`third`), zwiąż i podaj (`fix`), fałszywa dziewiątka (`nine`),
   odbiór w pięć sekund (`regain`). Nagranie: `node scripts/landing/media.mjs show pl carry,third`. W filmie głównym
-  podpis fazy zostaje teraz na ekranie do końca ujęcia. **Czeka na:** opinię Krystiana o filmach; potem wersje EN i ES.
+  podpis fazy zostaje teraz na ekranie do końca ujęcia. **Czeka na:** opinię Krystiana
+  o filmach i plan publikacji. Tekstów EN i ES nie czytał native speaker.
 - **Statystyki Google:** działają; w `stats_runs` wszystkie źródła `ok` (31.12, 4:01). defensopedia.com nie ma jeszcze danych w Google.
 - **W toku (#492):** na telefonie na stronie linku sesji (`/s/…`) podpis ćwiczenia nachodził na znak TMC Studio i był
   ucięty u dołu; po scaleniu do sprawdzenia na telefonie.

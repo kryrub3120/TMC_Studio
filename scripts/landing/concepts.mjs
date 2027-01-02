@@ -16,6 +16,20 @@ const TITLES = {
     nine: ['Fałszywa dziewiątka', 'Stoper ma problem', 'Jedno zejście, dwa rozwiązania'],
     regain: ['Po stracie', 'Odbierz w pięć sekund', 'Najbliżsi do piłki, reszta zamyka podania'],
   },
+  en: {
+    carry: ['Centre-back on the ball', 'Carry it to attract', 'Whoever jumps leaves a man free'],
+    third: ['Playing inside', 'The third man', 'Play to the far one to find the near one'],
+    fix: ['Two against one', 'Fix and release', 'Pass only once the defender commits'],
+    nine: ['False nine', 'The centre-back’s dilemma', 'One drop, two answers'],
+    regain: ['After losing it', 'Win it back in five seconds', 'The nearest press, the rest close the passes'],
+  },
+  es: {
+    carry: ['Central con balón', 'Conducir para atraer', 'Quien salta deja a uno libre'],
+    third: ['Juego interior', 'El tercer hombre', 'Juega con el lejano para encontrar al cercano'],
+    fix: ['Dos contra uno', 'Fijar y pasar', 'El pase, solo cuando el defensor se decide'],
+    nine: ['Falso nueve', 'El dilema del central', 'Un apoyo, dos soluciones'],
+    regain: ['Tras pérdida', 'Recupera en cinco segundos', 'Los cercanos al balón, el resto cierra pases'],
+  },
 };
 const WORDS = {
   pl: {
@@ -24,6 +38,20 @@ const WORDS = {
     fix: ['Boczny czeka', '1. Prowadź na obrońcę', 'Jeszcze nie\npodaję', '2. Związany: jest luka', '3. Podaj w lukę', '4. Wycofaj do wbiegającego', 'Gol'],
     nine: ['Zejdź między linie', 'Idzie za mną?', 'Został: odwróć się', 'Prowadź na obronę', 'Ta sama akcja', 'Teraz idzie', 'Idzie: atakuj jego miejsce', 'Gol'],
     regain: ['Atak przed polem karnym', 'Strata', '1. Najbliżsi do piłki', 'Pięć sekund!', '2. Reszta zamyka podania', '3. Odbierz', '4. Atakuj, zanim się ustawią', 'Gol'],
+  },
+  en: {
+    carry: ['The centre-back has time', '1. Carry into free space', 'Who will\njump to me?', '2. He jumped: who is free?', '3. Play in behind him', '4. Centre-back out: attack the gap', 'Goal'],
+    third: ['The eight is hidden', 'I can’t see\nthe eight', '1. Play to the far one', '2. Lay it off to the third', 'I get it\nfacing goal', '3. Attack where he left', 'Goal'],
+    fix: ['The full-back waits', '1. Drive at the defender', 'Not passing\nyet', '2. Fixed: there is a gap', '3. Pass into the gap', '4. Cut back to the runner', 'Goal'],
+    nine: ['Drop between the lines', 'Is he coming?', 'He stayed: turn', 'Drive at the defence', 'Same move again', 'Now he comes', 'He came: attack his space', 'Goal'],
+    regain: ['Attack outside the box', 'Ball lost', '1. The nearest press', 'Five seconds!', '2. The rest close passes', '3. Win it', '4. Attack before they set up', 'Goal'],
+  },
+  es: {
+    carry: ['El central tiene tiempo', '1. Conduce al espacio libre', '¿Quién me\nsalta?', '2. Ha saltado: ¿quién queda libre?', '3. Juega a su espalda', '4. Salió el central: ataca el hueco', 'Gol'],
+    third: ['El ocho está tapado', 'No veo\nal ocho', '1. Juega con el lejano', '2. Descarga al tercero', 'La recibo\nde cara', '3. Ataca el hueco del central', 'Gol'],
+    fix: ['El lateral espera', '1. Conduce hacia el defensor', 'Todavía no\nla paso', '2. Fijado: hay hueco', '3. Pasa al hueco', '4. Pase atrás al que llega', 'Gol'],
+    nine: ['Baja entre líneas', '¿Viene conmigo?', 'Se quedó: gírate', 'Conduce hacia la defensa', 'La misma jugada', 'Ahora viene', 'Viene: ataca su espacio', 'Gol'],
+    regain: ['Ataque en la frontal', 'Pérdida', '1. Los cercanos al balón', '¡Cinco segundos!', '2. El resto cierra pases', '3. Recupera', '4. Ataca antes de que se ordenen', 'Gol'],
   },
 };
 
