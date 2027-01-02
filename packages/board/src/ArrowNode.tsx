@@ -434,7 +434,8 @@ export const ArrowNode: React.FC<ArrowNodeProps> = ({
     const mouseUp = () => finish(true);
     const listeners = new AbortController();
     const options = { signal: listeners.signal, capture: true };
-    window.addEventListener('blur', cancel, options);
+    // Not captured: a button losing focus is not the window losing it.
+    window.addEventListener('blur', cancel, { signal: options.signal });
     if (drag.touchId === undefined) {
       window.addEventListener('mousemove', move, options);
       window.addEventListener('mouseup', mouseUp, options);

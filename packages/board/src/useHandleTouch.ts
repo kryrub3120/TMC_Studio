@@ -24,7 +24,8 @@ export function useHandleTouch<T>(enabled: boolean) {
       active.current = undefined;
       preview(null);
     });
-    window.addEventListener('blur', cancel, options);
+    // Not captured: a button losing focus is not the window losing it.
+    window.addEventListener('blur', cancel, { signal: options.signal });
     window.addEventListener('touchstart', cancel, options);
     window.addEventListener('touchcancel', cancel, options);
     window.addEventListener('touchmove', (event) => {

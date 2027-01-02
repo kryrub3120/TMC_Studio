@@ -206,7 +206,8 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
     };
     const listeners = new AbortController();
     const options = { signal: listeners.signal, capture: true };
-    window.addEventListener('blur', cancel, options);
+    // Not captured: a button losing focus is not the window losing it.
+    window.addEventListener('blur', cancel, { signal: options.signal });
     if (drag.touchId === undefined) {
       window.addEventListener('mousemove', move, options);
       window.addEventListener('mouseup', () => finish(true), options);
@@ -260,7 +261,8 @@ export const ZoneNode: React.FC<ZoneNodeProps> = ({
       }
     };
     const cancel = () => finish(false);
-    window.addEventListener('blur', cancel, options);
+    // Not captured: a button losing focus is not the window losing it.
+    window.addEventListener('blur', cancel, { signal: options.signal });
     window.addEventListener('touchstart', cancel, options);
     window.addEventListener('touchcancel', cancel, options);
     window.addEventListener('touchmove', (event) => {
