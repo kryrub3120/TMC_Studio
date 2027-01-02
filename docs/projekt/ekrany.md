@@ -2,7 +2,7 @@
 
 > Plik robi `node docs/projekt/generuj.mjs` z `strona/dane.js`. Nie zmieniaj go ręcznie.
 
-Stan na 31 grudnia 2026, 00:45.
+Stan na 2 stycznia 2027.
 
 ## Pierwsze wejście
 
@@ -70,6 +70,30 @@ Stan na 31 grudnia 2026, 00:45.
 | Cennik i limity | w robocie | #401 | Treść bez zmian. X przechodzi z karty w róg ekranu, jak wszędzie. |
 | Komunikaty | w robocie | #402 | Jeden mały komunikat na dole zamiast fajerwerków. Błąd zostaje, aż go zamkniesz. Wersja z przyciskiem, np. „Otwórz”, dojdzie z nowym oknem zapisu. |
 | Logowanie i rejestracja | w robocie | – | Jedno okno: Google na górze (jeden klik), pod nim mail i hasło. „Załóż konto” ma dwa pola. Po wysłaniu linku „Sprawdź skrzynkę”. Apple jest w kodzie, ale ukryte do stycznia. Czeka na scalenie i sprawdzenie na tmcstudio.app. |
+
+## Okna w jednym stylu
+
+| Ekran | Stan | PR | Ustalenie |
+| --- | --- | --- | --- |
+| Usuwanie i inne pytania | na stronie | #500 | Czerwony przycisk kasuje, obok zawsze „Anuluj”. Pytanie jest w tytule, więc nie trzeba czytać opisu. Wcześniej okno miało własny fioletowy kolor, inny niż reszta aplikacji. |
+| Pytanie bez kasowania | na stronie | #500 | Główny przycisk jest zielony jak wszędzie. Wcześniej tylko tutaj był niebieski. |
+| To samo pytanie w jasnym motywie | na stronie | #500 | Okno jest jasne razem z aplikacją. Wcześniej zostawało ciemne. |
+| Wyłączenie linku | na stronie | #500 | To samo pytanie w panelu konta i w sesji. Wcześniej w sesji wyglądało inaczej. |
+| Wyjście z TMC Studio | na stronie | #500 | Zmienia się tylko wygląd. „Zostań” dalej jest pierwsze i zielone, ale napis na nim jest czytelny. |
+| Dwóch trenerów zmieniło to samo pole | na stronie | #500 | „Zostaw obie” jest na górze, bo nic wtedy nie ginie. Na telefonie to okno chowało się wcześniej pod sesją i nie było go widać. Naprawione. |
+| Gość: zastąpienie obecnej grafiki | na stronie | #500 | Takie samo pytanie jak wszędzie. Wcześniej pytało o to szare okienko przeglądarki. Okienka przeglądarki nie da się pokazać na zrzucie. |
+| Nowy folder i opcje folderu | na stronie | #500 | X w rogu, duże pole i kolory jako kółka. Oba okna wyglądają tak samo. Na telefonie nie ma dziś przycisku nowego folderu, więc tam to okno się nie otwiera. |
+| Folder i tagi projektu | na stronie | #500 | Na telefonie okno stoi u góry, żeby klawiatura go nie zasłoniła. |
+| Nowa sesja: który dzień | na stronie | #500 | X przechodzi z okna w róg ekranu, a dni w kalendarzu się nie zmieniają. |
+| Szybki start ćwiczenia | na stronie | #500 | Zaokrąglone rogi i duży przycisk na całą szerokość. Zostaje jeden tytuł zamiast dwóch. |
+| Jak działa biblioteka | na stronie | #500 | Zamiast „Zamknij tutorial” jest X w rogu, jak wszędzie. |
+| Szukanie poleceń | na stronie | #500 | Lista bez zmian. Dochodzi X, bo na iPadzie i telefonie nie było widać, jak zamknąć to okno. Na telefonie znikają skróty klawiszy, bo nie ma tam klawiatury. |
+| PDF sesji | na stronie | #500 | Na komputerze X przechodzi z okna w róg ekranu. Na telefonie zmieniają się tylko przyciski. |
+| Limit konta | na stronie | #500 | Treść jest krótsza i wyrównana do lewej, jak w logowaniu. |
+| Po zakupie | na stronie | #500 | Ten sam układ co limit: tytuł, lista, jeden zielony przycisk. |
+| Cennik | na stronie | #500 | Na telefonie zajmuje cały ekran, więc X nie zasłania już tytułu. Ceny i plany bez zmian. |
+| Pass i Team razem | na stronie | #500 | Zmieniają się tylko rogi, tytuł i wysokość przycisków. |
+| Nowa wersja programu na komputer | na stronie | #500 | Zostaje w rogu ekranu, bo nie przerywa pracy. Dostaje polski i hiszpański, wcześniej było tylko po angielsku. |
 
 ## Rondopedia i Throwinpedia
 
