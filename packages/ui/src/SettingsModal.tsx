@@ -1388,7 +1388,7 @@ export function SettingsModal({
                   </p>
                   <button
                     onClick={onUpgrade}
-                    className="mt-3 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-medium rounded-md transition-colors"
+                    className="mt-3 px-3 py-1.5 bg-accent hover:bg-accent-hover text-[#062016] text-xs font-medium rounded-md transition-colors"
                   >
                     {t('settings.upgradeProArrow')}
                   </button>
@@ -1571,7 +1571,7 @@ export function SettingsModal({
                     <button
                       type="submit"
                       disabled={!canAddToSelectedTeam || !squadName.trim() || !squadNumber || Number(squadNumber) < 1 || Number(squadNumber) > 99}
-                      className="px-3 py-2 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg transition-colors shrink-0"
+                      className="px-3 py-2 bg-accent hover:bg-accent-hover text-[#062016] text-sm font-medium rounded-lg transition-colors shrink-0"
                       data-testid="squad-add-player"
                     >
                       {t('settings.add')}
@@ -1612,7 +1612,7 @@ export function SettingsModal({
                           type="button"
                           onClick={addBulkSquadPlayers}
                           disabled={!canAddToSelectedTeam || !bulkSquad.trim()}
-                          className="px-3 py-2 bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-sm font-medium rounded-lg shrink-0"
+                          className="px-3 py-2 bg-accent hover:bg-accent-hover disabled:opacity-50 text-[#062016] text-sm font-medium rounded-lg shrink-0"
                           data-testid="squad-bulk-add"
                         >
                           {t('settings.addPlayers')}

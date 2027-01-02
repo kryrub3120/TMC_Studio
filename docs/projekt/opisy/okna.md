@@ -1,6 +1,7 @@
-# Okna w jednym stylu: wdrożenie (Sonnet)
+# Okna w jednym stylu
 
-Status: **propozycja z 31.12.2026, czeka na „ok” Krystiana.** Bez jego zgody nie zaczynać kodu.
+Status: **na stronie od 31.12.2026 (#500).** Wzór poniżej obowiązuje przy każdym nowym oknie. Lista plików, teksty i testy to plan
+sprzed wdrożenia, a stan kodu jest w `packages/ui/src/Dialog.tsx` i `dialogStyles.ts`. Prawdziwy iPhone i iPad jeszcze niesprawdzone.
 Obrazy przed i po: grupa „Okna” w [`ekrany.md`](../ekrany.md) i na stronie projektu (`#okna`). Style i treści makiet:
 [`docs/handoff/makiety/okna/makieta.cjs`](../../handoff/makiety/okna/makieta.cjs) (stała `CSS`), otwieranie okien: `ekrany.cjs`.
 Sprawdzone na `main` 53e18fa, Chromium, 1440×820 i 390×844. iPad i Safari niesprawdzone.

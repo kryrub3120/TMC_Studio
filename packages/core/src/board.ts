@@ -529,3 +529,8 @@ export function createInitialBoard(
   const awayTeam = createTeamLineup('away', pitchConfig);
   return [...homeTeam, ...awayTeam];
 }
+
+/** True when anything is drawn on the board. A drill with its own drawing shows that, not the graphic it was made from. */
+export function hasDrawing(board: { steps?: Array<{ elements: unknown[] }> } | undefined): boolean {
+  return Boolean(board?.steps?.some((step) => step.elements.length > 0));
+}

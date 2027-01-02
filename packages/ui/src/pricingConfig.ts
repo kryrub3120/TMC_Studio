@@ -48,8 +48,8 @@ export const DISPLAY_PRICES: Record<'pro' | 'team', Record<Cycle, string>> = {
 };
 
 export const DISPLAY_PRICES_PLN: Record<'pro' | 'team', Record<Cycle, string>> = {
-  pro: { monthly: '29 PLN', yearly: '290 PLN' },
-  team: { monthly: '99 PLN', yearly: '990 PLN' },
+  pro: { monthly: '29 zł', yearly: '290 zł' },
+  team: { monthly: '99 zł', yearly: '990 zł' },
 };
 
 export const DISPLAY_PRICES_ES: Record<'pro' | 'team', Record<Cycle, string>> = {
@@ -77,11 +77,11 @@ export const TEAM_AMOUNTS: Record<Currency, Record<Cycle, number>> = {
   usd: { monthly: 29, yearly: 290 },
 };
 
-/** `148 PLN`, `$40.99`, `40,99 €`: in the currency being charged, written for `language`. */
+/** `148 zł`, `$40.99`, `40,99 €`: in the currency being charged, written for `language`. */
 export function formatAmount(amount: number, currency: Currency, language: string): string {
   const fixed = Number.isInteger(Math.round(amount * 100) / 100) ? String(Math.round(amount)) : amount.toFixed(2);
   const value = language === 'en' ? fixed : fixed.replace('.', ',');
-  if (currency === 'pln') return `${value} PLN`;
+  if (currency === 'pln') return `${value} zł`;
   if (currency === 'usd') return `$${value}`;
   return language === 'en' ? `€${value}` : `${value} €`;
 }

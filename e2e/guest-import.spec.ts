@@ -101,9 +101,8 @@ async function serveDrill(page: Page, library: string, code: string, premium: bo
 }
 
 async function dismissLimit(page: Page) {
-  const limit = page.getByRole('heading', { name: 'Osiągnięto limit bez konta' });
+  const limit = page.getByRole('heading', { name: 'Masz już akcję na tablicy' });
   await expect(limit).toBeVisible();
-  await expect(page.getByText('1 / 1', { exact: true })).toBeVisible();
   // The modal's X has no accessible name.
   await limit.locator('../..').getByRole('button').first().click();
   await expect(limit).toBeHidden();
@@ -127,7 +126,7 @@ for (const { domain, library, prefix } of sources) {
         const before = JSON.parse(raw?.value ?? 'null');
         await page.goto(`/import/drill/${code.toLowerCase()}?lang=pl&utm_source=${domain}`);
         await expect(page).toHaveURL(/\/board$/);
-        const limit = page.getByRole('heading', { name: 'Osiągnięto limit bez konta' });
+        const limit = page.getByRole('heading', { name: 'Masz już akcję na tablicy' });
         const exercise = page.getByLabel('Treść ćwiczenia');
         const freshImport = !premium && profile === 'fresh guest';
         let imported = false;
@@ -231,16 +230,18 @@ test('guest can cancel and then replace the existing board with a second exercis
   await serveDrill(page, 'rondo', 'R-001', false);
   const before = await guestWork(page);
   await page.goto('/import/drill/r-001?lang=pl&utm_source=rondopedia.com');
-  const replace = page.getByRole('button', { name: 'Zastąp obecną grafikę tym ćwiczeniem' });
+  const replace = page.getByRole('button', { name: 'Zastąp ją nową' });
   await expect(replace).toBeVisible();
   const pending = () => page.evaluate(() => localStorage.getItem('tmc-content-import'));
   expect(await pending()).toContain('R-001');
-  page.once('dialog', (dialog) => dialog.dismiss());
+  const question = page.getByRole('alertdialog', { name: 'Zastąpić obecną grafikę?' });
   await replace.click();
+  await question.getByRole('button', { name: 'Anuluj' }).click();
+  await expect(question).toHaveCount(0);
   await expect(replace).toBeVisible();
   expect(await localDocument(page)).toEqual(before);
-  page.once('dialog', (dialog) => dialog.accept());
   await replace.click();
+  await question.getByRole('button', { name: 'Zastąp', exact: true }).click();
   await expect(replace).toBeHidden();
   await expect(page.getByLabel('Treść ćwiczenia')).toHaveValue('R-001\n\nG1');
   await expect(page.getByLabel('Liczba zawodników')).toHaveValue('4v2 (zawodnicy: 6)');
@@ -265,7 +266,7 @@ for (const edited of [false, true]) {
       expect((await localDocument(page)).exerciseDetails.sourceDrillCode).toBe('R-001');
     } else {
       await expect(exercise).toHaveValue('A-001\n\nG1');
-      await expect(page.getByRole('heading', { name: 'Osiągnięto limit bez konta' })).toBeHidden();
+      await expect(page.getByRole('heading', { name: 'Masz już akcję na tablicy' })).toBeHidden();
       expect((await localDocument(page)).exerciseDetails.sourceDrillCode).toBe('A-001');
     }
   });

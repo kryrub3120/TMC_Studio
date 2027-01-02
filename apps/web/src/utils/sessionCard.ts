@@ -2,7 +2,7 @@
  * What goes on the training card (the session PDF). Only filled fields make it
  * onto the card; the plan is laid out in sessionLayout.ts, one exercise is drawn in sessionPdf.ts.
  */
-import { planDisplayName } from '@tmc/core';
+import { hasDrawing, planDisplayName } from '@tmc/core';
 import type { BoardDocument, CoachingProfile, ExerciseDetails, SessionExerciseItem, SessionPlanDetails } from '@tmc/core';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
@@ -134,6 +134,8 @@ export function buildSessionCard({ name, details, profile, projects, language, t
       ? `${item.intervalSets} × ${item.intervalWorkMinutes ?? 0} min, ${card('rest').toLowerCase()} ${item.intervalRestMinutes ?? 0} min`
       : '';
     const count = filled(own?.players);
+    // Its own drawing first, as on the board; the graphic it came from only when the drill itself is empty.
+    const drawings = source ? [source.document, graphic?.document, item.previewDocument] : [item.previewDocument, graphic?.document];
     return {
       name: item.name,
       time,
@@ -148,7 +150,7 @@ export function buildSessionCard({ name, details, profile, projects, language, t
       progression: bulletLines(own?.progression).join(' · '),
       equipment: filled(own?.equipment),
       staffTasks: tasks((row) => row.exerciseResponsibilities[index]),
-      board: graphic?.document ?? source?.document ?? item.previewDocument,
+      board: drawings.find(hasDrawing) ?? source?.document ?? item.previewDocument,
     };
   });
 

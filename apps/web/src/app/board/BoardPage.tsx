@@ -154,6 +154,7 @@ export function BoardPage(props: BoardPageProps) {
     isPlaying: state.isPlaying && !isExportingAnimation,
     isLooping: state.isLooping,
     stepDuration: state.stepDuration / speed,
+    speed,
     stepsCount: state.stepsData.length,
     pause: state.pause,
     goToStep: state.goToStep,

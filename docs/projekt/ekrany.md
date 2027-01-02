@@ -2,7 +2,17 @@
 
 > Plik robi `node docs/projekt/generuj.mjs` z `strona/dane.js`. Nie zmieniaj go ręcznie.
 
-Stan na 31 grudnia 2026, 01:00.
+Stan na 2 stycznia 2027.
+
+## Pierwsze wejście
+
+| Ekran | Stan | PR | Ustalenie |
+| --- | --- | --- | --- |
+| Animacja na start | propozycja | – | Zamiast dwóch nieruchomych jedenastek jest akcja w trzech krokach, która raz odtwarza się sama i zatrzymuje przed strzałem. Trener dokańcza ją: dodaje ruch, przeciąga piłkę do bramki, odtwarza. Obrazy „Docelowo” się ruszają i pokazują całość. Nagrane na działającej aplikacji. Pasek z podpowiedzią i żółte wskazanie to makieta, nie ma ich jeszcze w kodzie. |
+| Wprowadzenie 1 z 3: dodaj ruch | propozycja | – | Jedno zdanie na dolnym pasku, w miejscu efektów i narzędzi, a żółta obwódka pokazuje przycisk. Boisko zostaje całe i się nie przesuwa. X kończy wprowadzenie na zawsze. |
+| Wprowadzenie 2 z 3: przeciągnij piłkę | propozycja | – | Następne zdanie pojawia się samo, gdy trener doda ruch. Na boisku widać tylko, co złapać i dokąd przeciągnąć. |
+| Wprowadzenie 3 z 3: odtwórz | propozycja | – | Trener odtwarza całą akcję razem ze swoim golem. |
+| Po golu: 2,5D albo własna tablica | propozycja | – | „Zobacz w 2,5D” pokazuje jego animację tak, jak zobaczą ją zawodnicy. „Zacznij własną” otwiera zwykłą tablicę z dwiema jedenastkami, taką jak dziś. |
 
 ## Tablica
 
@@ -65,25 +75,25 @@ Stan na 31 grudnia 2026, 01:00.
 
 | Ekran | Stan | PR | Ustalenie |
 | --- | --- | --- | --- |
-| Usuwanie i inne pytania | propozycja | – | Czerwony przycisk kasuje, obok zawsze „Anuluj”. Pytanie jest w tytule, więc nie trzeba czytać opisu. Dziś okno ma własny fioletowy kolor, inny niż reszta aplikacji. |
-| Pytanie bez kasowania | propozycja | – | Główny przycisk jest zielony jak wszędzie. Dziś tylko tutaj jest niebieski. |
-| To samo pytanie w jasnym motywie | propozycja | – | Okno jest jasne razem z aplikacją. Dziś zostaje ciemne. |
-| Wyłączenie linku | propozycja | – | To samo pytanie w panelu konta i w sesji. Dziś w sesji wygląda inaczej. |
-| Wyjście z TMC Studio | propozycja | – | Zmienia się tylko wygląd. „Zostań” dalej jest pierwsze i zielone, ale napis na nim jest czytelny. |
-| Dwóch trenerów zmieniło to samo pole | propozycja | – | „Zostaw obie” jest na górze, bo nic wtedy nie ginie. Na telefonie to okno chowa się dziś pod sesją i nie widać go wcale. To błąd, naprawi go wdrożenie. |
-| Gość: zastąpienie obecnej grafiki | propozycja | – | Dziś pyta o to szare okienko przeglądarki. Będzie takie samo pytanie jak wszędzie. Okienka przeglądarki nie da się pokazać na zrzucie. |
-| Nowy folder i opcje folderu | propozycja | – | X w rogu, duże pole i kolory jako kółka. Oba okna wyglądają tak samo. Na telefonie nie ma dziś przycisku nowego folderu, więc tam to okno się nie otwiera. |
-| Folder i tagi projektu | propozycja | – | Na telefonie okno stoi u góry, żeby klawiatura go nie zasłoniła. |
-| Nowa sesja: który dzień | propozycja | – | X przechodzi z okna w róg ekranu, a dni w kalendarzu się nie zmieniają. |
-| Szybki start ćwiczenia | propozycja | – | Zaokrąglone rogi i duży przycisk na całą szerokość. Zostaje jeden tytuł zamiast dwóch. |
-| Jak działa biblioteka | propozycja | – | Zamiast „Zamknij tutorial” jest X w rogu, jak wszędzie. |
-| Szukanie poleceń | propozycja | – | Lista bez zmian. Dochodzi X, bo dziś na iPadzie i telefonie nie widać, jak zamknąć to okno. Na telefonie znikają skróty klawiszy, bo nie ma tam klawiatury. |
-| PDF sesji | propozycja | – | Na komputerze X przechodzi z okna w róg ekranu. Na telefonie zmieniają się tylko przyciski. |
-| Limit konta | propozycja | – | Treść jest krótsza i wyrównana do lewej, jak w logowaniu. |
-| Po zakupie | propozycja | – | Ten sam układ co limit: tytuł, lista, jeden zielony przycisk. |
-| Cennik | propozycja | – | Na telefonie zajmuje cały ekran, więc X nie zasłania już tytułu. Ceny i plany bez zmian. |
-| Pass i Team razem | propozycja | – | Zmieniają się tylko rogi, tytuł i wysokość przycisków. |
-| Nowa wersja programu na komputer | propozycja | – | Zostaje w rogu ekranu, bo nie przerywa pracy. Dostaje polski i hiszpański, dziś jest tylko po angielsku. |
+| Usuwanie i inne pytania | na stronie | #500 | Czerwony przycisk kasuje, obok zawsze „Anuluj”. Pytanie jest w tytule, więc nie trzeba czytać opisu. Wcześniej okno miało własny fioletowy kolor, inny niż reszta aplikacji. |
+| Pytanie bez kasowania | na stronie | #500 | Główny przycisk jest zielony jak wszędzie. Wcześniej tylko tutaj był niebieski. |
+| To samo pytanie w jasnym motywie | na stronie | #500 | Okno jest jasne razem z aplikacją. Wcześniej zostawało ciemne. |
+| Wyłączenie linku | na stronie | #500 | To samo pytanie w panelu konta i w sesji. Wcześniej w sesji wyglądało inaczej. |
+| Wyjście z TMC Studio | na stronie | #500 | Zmienia się tylko wygląd. „Zostań” dalej jest pierwsze i zielone, ale napis na nim jest czytelny. |
+| Dwóch trenerów zmieniło to samo pole | na stronie | #500 | „Zostaw obie” jest na górze, bo nic wtedy nie ginie. Na telefonie to okno chowało się wcześniej pod sesją i nie było go widać. Naprawione. |
+| Gość: zastąpienie obecnej grafiki | na stronie | #500 | Takie samo pytanie jak wszędzie. Wcześniej pytało o to szare okienko przeglądarki. Okienka przeglądarki nie da się pokazać na zrzucie. |
+| Nowy folder i opcje folderu | na stronie | #500 | X w rogu, duże pole i kolory jako kółka. Oba okna wyglądają tak samo. Na telefonie nie ma dziś przycisku nowego folderu, więc tam to okno się nie otwiera. |
+| Folder i tagi projektu | na stronie | #500 | Na telefonie okno stoi u góry, żeby klawiatura go nie zasłoniła. |
+| Nowa sesja: który dzień | na stronie | #500 | X przechodzi z okna w róg ekranu, a dni w kalendarzu się nie zmieniają. |
+| Szybki start ćwiczenia | na stronie | #500 | Zaokrąglone rogi i duży przycisk na całą szerokość. Zostaje jeden tytuł zamiast dwóch. |
+| Jak działa biblioteka | na stronie | #500 | Zamiast „Zamknij tutorial” jest X w rogu, jak wszędzie. |
+| Szukanie poleceń | na stronie | #500 | Lista bez zmian. Dochodzi X, bo na iPadzie i telefonie nie było widać, jak zamknąć to okno. Na telefonie znikają skróty klawiszy, bo nie ma tam klawiatury. |
+| PDF sesji | na stronie | #500 | Na komputerze X przechodzi z okna w róg ekranu. Na telefonie zmieniają się tylko przyciski. |
+| Limit konta | na stronie | #500 | Treść jest krótsza i wyrównana do lewej, jak w logowaniu. |
+| Po zakupie | na stronie | #500 | Ten sam układ co limit: tytuł, lista, jeden zielony przycisk. |
+| Cennik | na stronie | #500 | Na telefonie zajmuje cały ekran, więc X nie zasłania już tytułu. Ceny i plany bez zmian. |
+| Pass i Team razem | na stronie | #500 | Zmieniają się tylko rogi, tytuł i wysokość przycisków. |
+| Nowa wersja programu na komputer | na stronie | #500 | Zostaje w rogu ekranu, bo nie przerywa pracy. Dostaje polski i hiszpański, wcześniej było tylko po angielsku. |
 
 ## Rondopedia i Throwinpedia
 

@@ -46,8 +46,12 @@ Aktualizuj po scaleniu, po nowej decyzji Krystiana i przed końcem sesji. Nieakt
 ## 3. Kto koordynuje
 
 **Od 28.12.2026, 16:37, całość koordynuje sesja Claude Code „Koordynator TMC 2” na Macu Krystiana (konto B).**
-Zastąpiła projekt „INTEGRATOR TMC 2”; tam nic nowego nie zlecamy. Kto przejmuje („przejmij koordynację”), wpisuje się
+Zastąpiła projekt „INTEGRATOR TMC 2”. Kto przejmuje („przejmij koordynację”), wpisuje się
 tutaj.
+
+**Od 31.12.2026, 00:30, na prośbę Krystiana kodowanie idzie też z projektu „INTEGRATOR TMC 2”.** Temat zajmuj szkicem
+PR (§2). Kolejność Krystiana (31.12): najpierw cały kod, potem testy, potem strona główna i filmy. Testów nie proponuj,
+dopóki jest coś do kodowania.
 
 ### Praca z OpenCode (od 28.12)
 
@@ -75,7 +79,54 @@ z krótkim podsumowaniem** (jego prośba, 28.12). Źródło i kroki:
 [`docs/projekt/stan-projektu`](projekt/stan-projektu/JAK-AKTUALIZOWAC.md). Link z innego konta nie zadziała:
 opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego jednego.
 
-## 4. Stan po 28.12.2026, 19:00
+## 4. Stan po 31.12.2026, 14:15
+
+- **Okna w jednym stylu (#500, „tak” Krystiana 31.12) są na stronie.** Wspólne `Dialog` i `Question` w `packages/ui`: nowe okno
+  buduj z nich, a pytanie ma rolę `alertdialog`. Wzór, rozmiary i makiety: `docs/projekt/opisy/okna.md`.
+  **Do testu:** prawdziwy iPhone i iPad.
+- **Animacja na start i wprowadzenie: po starcie sprzedaży** (Krystian, 31.12). Nie kodować teraz.
+- **Wydanie 0.26.0 (#501) jest na stronie (31.12).** Runda 9 OpenCode na Macu: bez logowania C1–C8 ok, Free B0–B7 ok,
+  Pro 8 z 10 ok. Dwa błędy z Pro (Esc przy pytaniu zamykał pasek biblioteki; zielone miniatury i PDF sesji przy hali) poprawił **#504** (na stronie od 31.12, main `f09d7b4`).
+  **Reguła:** ćwiczenie pokazuje własny rysunek, a grafikę źródłową tylko, gdy samo jest puste (`hasDrawing` w `packages/core`).
+  Runda 10 (powtórka po #504): Pro 7/7 i Free 4/4 ok. Runda 11 (Team, dwa konta): 9 z 10 ok, w tym K3–K5 i okno konfliktu.
+  **#505** (na stronie od 31.12, main `fd02a76`): obrazek w bibliotece pokazuje ostatnią zmianę, a „Opuść klub” i „Usuń” przy trenerze najpierw pytają.
+  Do obserwacji: raz wpis w planie nie dotarł do drugiej osoby w 4,5 s (po odświeżeniu był, powtórka ok); przyczyna niżej, przy rundzie 14.
+  Runda 12 Pro (obrazki po #505): 4/4 ok. Runda 14 (Team, dwa konta): pytania w klubie i usuwanie trenera ok, wspólny plan źle:
+  w 2 z 5 rund wpis nie dotarł na żywo do drugiej osoby (po odświeżeniu był, nic nie zginęło).
+  **Przyczyna:** Supabase przyjmuje 5 sygnałów obecności (`track`/`untrack`) na osobę w 30 s, potem zamyka kanał, a biblioteka
+  po `CLOSED` sama nie wraca. **#507** (na stronie od 1.01, main `de4f9c8`) trzyma się limitu, otwiera zamknięty kanał i dociąga zmiany;
+  „Usuń klub” pyta wspólnym oknem. Nowy kanał na żywo buduj przez `openLive` z `apps/web/src/lib/liveChannel.ts`.
+  Runda 15 (Team, dwa konta, 1.01): wspólny plan ok, 28 z 28 wpisów dotarło w 0,9–1,5 s, kanał ani razu nie został zamknięty,
+  po 20 s bez sieci zmiany doszły same. Jeden błąd: po szybkim przejściu przez wiele pól nie było widać „kto tu pisze”;
+  poprawił to **#509** (na stronie od 2.01, main `9ffab42`), do sprawdzenia przy następnym teście Team. „Usuń klub” jest widoczne dopiero, gdy właściciel jest w klubie sam (tak ma być).
+  **Kolejność logowania:** kod z telefonu w TMC Admin kończy sesję tego samego konta w Studio (tak działa Supabase, widać w logach 31.12),
+  więc najpierw panel, potem Studio. Klientów to nie dotyczy.
+  Następny krok: lista Krystiana na iPhone'a i iPada, na końcu próbny zakup ze zwrotem.
+- **Na stronie (main `bdce26d`):** #486 (numer i nazwisko na górze właściwości zawodnika), #487 (osobny czas każdego
+  kroku animacji), #488 (nawierzchnia boiska w miniaturach sesji i PDF). Nie sprawdzone na prawdziwym iPhonie i iPadzie.
+- **29–30.12:** #464–#485 weszły (opisy w `CHANGELOG.md`, „Unreleased”, i w PR-ach): kopie tablic, „Pobierz moje dane”,
+  logowanie Google, klub i drużyna, poprawki z rund testów, angielskie i hiszpańskie ćwiczenia w Adminie.
+- **Cena Pro na stronie głównej (#498) i droga do zakupu (#499), 31.12:** przy Pro pierwsza cena miesięczna; „Zapisz film”
+  otwiera zapis z wybranym formatem; nietknięte demo nie zajmuje miejsca gościa, a okno limitu ma „zachowaj obie” i „zastąp”;
+  zakup Pro i Team w jednym oknie; cennik i strona główna z nowymi tekstami; limit 10 kroków. **Do testu:** prawdziwe logowanie
+  Google i link z maila z wybranym planem aż do strony Stripe (lokalnie tylko na atrapie), prawdziwy iPhone i iPad.
+  Następny krok: test Krystiana na żywej stronie.
+- **Nowa strona główna (#494, wersja B z #491, Krystian „scal” 31.12):** boisko do przeciągania, „Otwórz całą tablicę”
+  przenosi akcję do edytora (`/import/demo/x-y`), plany, autor, pytania. **Do testu na telefonie i iPadzie:**
+  przeciągnięcie zawodnika palcem i przewijanie strony, 2,5D, otwarcie akcji w edytorze, `/pl/` i `/es/`.
+  Wersja E pod reklamy później.
+- **Film 1-4-2-4 na stronie głównej (#495, wybór Krystiana 31.12):** ta sama akcja w czterech fazach (przyciągnij krótko,
+  dziesiątka między linie, siódemka za plecy, dziewiątka w pole karne) gra na górze strony i czeka na ściągnięcie dziesiątki w dół; niżej duży film 2,5D i film z iPada
+  w tym samym ciemnym wyglądzie. Filmy nagrywa `scripts/landing/media.mjs`, akcje taktyczne są w `tactics.mjs`
+  (film strony to `attract`, pozostałe tylko po polsku). **Do testu:** przeciągnięcie dziesiątki palcem na iPhonie i iPadzie, 2,5D,
+  „Otwórz całą tablicę”, płynność filmu. Scalone 31.12, na tmcstudio.app.
+- **Pięć filmów z konceptami do promocji (31.12):** `scripts/landing/concepts.mjs`, na razie po polsku i nie na stronie:
+  prowadzenie, które przyciąga (`carry`), trzeci zawodnik (`third`), zwiąż i podaj (`fix`), fałszywa dziewiątka (`nine`),
+  odbiór w pięć sekund (`regain`). Nagranie: `node scripts/landing/media.mjs show pl carry,third`. W filmie głównym
+  podpis fazy zostaje teraz na ekranie do końca ujęcia. **Czeka na:** opinię Krystiana o filmach; potem wersje EN i ES.
+- **Statystyki Google:** działają; w `stats_runs` wszystkie źródła `ok` (31.12, 4:01). defensopedia.com nie ma jeszcze danych w Google.
+- **W toku (#492):** na telefonie na stronie linku sesji (`/s/…`) podpis ćwiczenia nachodził na znak TMC Studio i był
+  ucięty u dołu; po scaleniu do sprawdzenia na telefonie.
 
 - **Na stronie od 27.12 po wydaniu 0.25.0:** #434 (poprawki po 0.25.0), #438 (dane poprzedniego konta po
   wylogowaniu), #437 (regulamin przy zakładaniu konta i mail powitalny), #439 (gładzik na Macu, język w górnym
@@ -90,7 +141,7 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
   #458 (pełny skład: „+ Zawodnik” i „Wklej listę” pokazują dymek z limitem Free 11 albo Pro i Team 35;
   smoke zielony, na produkcji nie sprawdzone ręcznie),
   #461 („Wstecz” po logowaniu Google nie prowadzi na strony Google; scalony i na żywo, czeka na test na prawdziwym
-  iPhonie). Bazy migracje po `20261231150000`.
+  iPhonie). Ostatnia migracja: `20261231190000`.
 - **Sprawdzone na Macu (OpenCode, nie Krystian):** M2–M6, M8, S1–S4, S6, S8–S10. Zostają: S5, S11 oraz
   iPhone i iPad.
 - **Sprawdzone na koncie Pro (OpenCode, 28.12):** M5 z logo klubu, M7, M9 (link i film), M10 (granice boiska),
@@ -101,12 +152,8 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
 - **Sprawdzone na koncie Free, druga runda (OpenCode, 28.12):** G4 na Macu, napisy, cofanie, kliknięcia, PNG i JPG,
   link i lista linków, sesja z kalendarzem, karta ćwiczenia z PDF, zmiana języka. PDF tablicy (jest w Pro) czeka na test
   na koncie Pro.
-- **Kopia tablicy w bibliotece:** zamknięcie karty w trakcie tworzenia projektu dodawało kopię poprzedniej tablicy.
-  Poprawka w #464; po wdrożeniu powtórzyć test na Free.
-- **„Pobierz moje dane”** jest na stronach bibliotek i w sklepie, brakuje go w ustawieniach TMC Studio. Krystian zgodził
-  się dodać przycisk w Ustawienia → Konto (28.12).
-- **Newsletter:** kod i panel są gotowe (#360). Brakuje tylko `POSTMARK_BROADCAST_STREAM` w Netlify; Krystian zgodził się
-  na ustawienie (28.12).
+- **Kopia tablicy w bibliotece:** poprawka #464 na stronie; powtórka testu na Free niepotwierdzona.
+- **Newsletter:** kod i panel gotowe (#360); 29.12 panel pokazywał wysyłkę jako gotową. Nic nie wysłano.
 - **Przegląd pięciu stron (zadanie 5, 28.12):** 7 błędów poprawionych w jednym PR (kwota przy „5 ×” w cenniku,
   łamane wyrazy w strefach Throwinpedii, tabeli Passa i dolnym menu bibliotek na telefonie, literówka w blogu);
   sprawdzone na stronie w szerokości telefonu, zostaje prawdziwy telefon. USD obok EUR po hiszpańsku załatwił #454.
@@ -116,11 +163,11 @@ opublikuj stronę z repo pod własnym linkiem, wpisz go tam i dalej używaj tego
 - **Drobne braki przed testami (na Macu OpenCode ok, 28.12):** boiska nie da się oddalić poniżej widoku całego
   boiska (wyjątek: Focus na telefonie, gdzie przyciski leżą na boisku); eksport danych konta zawiera wersję
   i godzinę akceptacji regulaminu.
-- **Od testera czekamy:** wyniki zadań 4, 7, 8, 12 i 13 (`docs/agents/TESTER.md`). Newsletter (12) i statystyki
-  Google w Adminie (13) przeklikuje OpenCode; próbny zakup zostaje na koniec (decyzja Krystiana, 28.12).
+- **Wyniki OpenCode:** rejestr na Macu Krystiana (`wyniki-testu-tmcstudio/REJESTR.md`), bywa nowszy niż listy tutaj
+  i w `docs/agents/TESTER.md`.
 - **Testy Krystiana przy ok. 90%** (jego decyzja, 28.12): najpierw wdrażamy jak najwięcej, potem JEDNA lista,
   najpierw Mac, potem iPhone (niżej; dopisuj punkty po każdym scaleniu).
-- **Otwarte poza tym:** Dependabot (#115, #117, #311–#313, #392; po starcie). #121–#124 nie scalać.
+- **Otwarte poza tym:** Dependabot (#117, #312, #313; po starcie). #121–#124 nie scalać.
 
 ### Lista testów po wejściu iPhone'a i sesji (dać Krystianowi jako jedną)
 
@@ -167,6 +214,11 @@ iPhone (#436): testy I1–I6 z [opisu #436](https://github.com/kryrub3120/TMC_St
   z pamięcią cofania gubiła kod logowania. Testy przeglądarkowe miały tę pamięć wyłączoną.
 - I6. Film → „Zapisz do galerii”.
 - L2. Wyloguj się, kliknij „Google” i wróć „wstecz” bez logowania: okno wraca z komunikatem.
+
+Nowe od 31.12 (Mac, potem iPhone i iPad):
+- N486. Kliknij zawodnika: numer i nazwisko są na samej górze panelu.
+- N487. „Czas kroku” → „Krok N”: inny czas jednego kroku; widać go w odtwarzaniu, 2,5D, filmie, GIF-ie i linku.
+- N488. Boisko halowe, tablica albo futsal: miniatura w sesji i PDF mają tę samą nawierzchnię co tablica.
 
 ### Czego Krystian jeszcze nie sprawdził (tmcstudio.app)
 
@@ -233,6 +285,7 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 - **Gładzik:** dwa palce przybliżają i oddalają (nie przesuwają).
 - **TMC Admin:** najpierw proste zarządzanie przez Krystiana; agenci i kampanie później. Oferty na razie zostają.
 - **Zakupy z UK:** wstrzymane do rejestracji VAT.
+- **Limit kroków (31.12):** 10 bez konta i 10 we Free, pilnowany przy każdym dodaniu i powielaniu kroku.
 - Boisko jest najważniejsze. Każdą zmianę sprawdzaj na komputerze, iPadzie, telefonie i w druku.
 
 ## 6. Czeka na Krystiana
@@ -246,7 +299,7 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 - Rysunki prawdziwych ćwiczeń (w bazie tylko przykłady; import robi koordynator).
 - Prawnik (teksty z #376, publiczne linki; przed pierwszym Klubem umowa powierzenia danych dzieci).
 - Supabase Pro (przed pierwszym Klubem), zakup LIVE ze zwrotem, sprawy księgowe (poza repo).
-- TMC Admin: dostęp konta usługi Google do statystyk, drugie urządzenie z kodem, później klucz Buffera.
+- TMC Admin: drugie urządzenie z kodem, później klucz Buffera.
 - Testy na fizycznym iPadzie (#250, `docs/agents/IPAD_TESTY_25-12.md`).
 - Start sprzedaży: `TASKS.md`, „Blokuje start sprzedaży”. Lista „tylko Krystian”: `docs/agents/COORDINATOR.md` §7.
 
@@ -254,12 +307,12 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
 
 - **Klucze panelu** (Google, Stripe do zmian, Buffer) tylko w Supabase Vault (`panel_google_service_account_key`,
   `panel_stripe_admin_write_key`, `panel_buffer_api_key`), wkleja je Krystian. Jako zmienne Netlify przekraczają
-  limit 4 KB funkcji i wywracają wdrożenie. Nowa migracja: numer po `20261231110000`.
+  limit 4 KB funkcji i wywracają wdrożenie. Nowa migracja: numer po `20261231190000`.
 - **Oddalanie boiska:** najmniejszy zoom to 1 (dopasowanie do okna); 0.25 tylko w Focusie na dotyku bez paska pod
   boiskiem (`minZoom` w `useUIStore`). Zawodnika wyciągniętego poza planszę (na margines szerokiego ekranu) na
   węższym ekranie widać dopiero po przybliżeniu i przesunięciu.
-- **TMC Admin:** statystyki Google pokazują brak dostępu (28.12: klucz konta usługi jest w Vault, wszystkie źródła
-  Google mają status „denied”, więc brakuje uprawnień, nie klucza; Stripe „ok”); kody, zwroty i Buffer nie sprawdzone na prawdziwych usługach.
+- **TMC Admin:** statystyki Google działają (§4); kody, zwroty i Buffer nie
+  sprawdzone na prawdziwych usługach.
 - **Team i Klub:** lista projektów przy pierwszym wczytaniu pobiera wszystkie tablice (odłożone).
 - **Testy w chmurze:** bez locale UTF-8 Chromium nazywał pobrany PDF z polskimi literami „download”; config E2E
   ustawia teraz `LANG=C.UTF-8`, gdy brak. Wersja przeglądarki w chmurze bywa starsza niż w repo: `executablePath`
@@ -284,17 +337,9 @@ nowe podpisy w `docs/projekt` (zrzuty po potwierdzeniu), prawdziwy Safari.
   Szczegóły i koszty po zmianie repo na prywatne: `docs/agents/CI.md`. `touch-ink` „rotation” bywa czerwony także
   na `main`. Silnik Safari: `webkit2gtk-driver` + `xvfb`, albo WebKit Playwright z obrazu
   `mcr.microsoft.com/playwright` (bez dotyku w WebKitGTK).
-- **Sesje:** klik w ćwiczenie nie zmienia dziś boiska; otwarty panel z prawej chowa ustawienia zawodnika; Delete po
-  kliknięciu wiersza mógłby skasować ćwiczenie zamiast zawodnika; plan jest szukany po dacie, nie po id.
 - **Panel Social Media** wysyła przez Buffera tylko Instagram, Facebook i X; TikTok ręcznie w Bufferze. Zapis źródła
   konta wyłączony do potwierdzenia z prawnikiem (`docs/projekt/opisy/social-media.md`).
 - Język interfejsu jest pamiętany w przeglądarce, nie na koncie.
-- Newsletter: wysyłka wyłączona (brak strumienia Broadcast w Postmarku).
-- **Okna w jednym stylu:** makieta gotowa (31.12, `docs/projekt/opisy/okna.md`), czeka na akceptację Krystiana. Następny
-  krok: kod według opisu, osobny wątek na Sonnecie. Nie ma jeszcze nic do testowania. Znaleziony błąd: na telefonie pytanie
-  o konflikt pola w sesji Klubu chowa się pod sesją (`ClashDialog`, `z-[100]`), poprawka jest w tym opisie.
-- Na później: gotowa animacja na start i krótkie wprowadzenie, osobny czas każdego
-  kroku, numer i nazwisko na górze właściwości zawodnika.
 
 ## 8. Uwagi z testów
 

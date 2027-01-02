@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PRIMARY, QUIET, useTranslation } from '@tmc/ui';
 
 const isTauri =
   typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
@@ -12,9 +13,9 @@ type Phase = 'hidden' | 'available' | 'downloading' | 'error';
  * downloads, applies the update and relaunches.
  */
 export function UpdatePrompt() {
+  const { t } = useTranslation();
   const [phase, setPhase] = useState<Phase>('hidden');
   const [version, setVersion] = useState<string | null>(null);
-  const [notes, setNotes] = useState<string>('');
   const [pct, setPct] = useState(0);
   // The Tauri Update object (typed at runtime; package present only in desktop build).
   // Tauri Update object (typed loosely; only present in the desktop build).
@@ -30,7 +31,6 @@ export function UpdatePrompt() {
         if (found && !cancelled) {
           setUpdate(found);
           setVersion(found.version);
-          setNotes((found.body ?? '').trim());
           setPhase('available');
         }
       } catch {
@@ -64,66 +64,31 @@ export function UpdatePrompt() {
 
   if (phase === 'hidden') return null;
 
+  const failed = phase === 'error';
   return (
     <div
       role="dialog"
-      aria-live="polite"
-      className="fixed bottom-5 right-5 z-[9999] w-[340px] max-w-[calc(100vw-2.5rem)] rounded-2xl border border-border bg-surface p-4 text-text shadow-2xl"
+      aria-labelledby="update-title"
+      className="fixed bottom-5 right-5 z-[9999] flex w-[400px] max-w-[calc(100vw-2.5rem)] flex-col gap-4 rounded-[20px] border border-border bg-surface p-5 text-text shadow-2xl"
       style={{ animation: 'tmc-up-rise .35s cubic-bezier(.22,.61,.36,1) both' }}
     >
       <style>{`@keyframes tmc-up-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}`}</style>
-
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" />
-          </svg>
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">
-            {phase === 'error'
-              ? 'Update failed'
-              : `New version available${version ? ` · ${version}` : ''}`}
-          </p>
-          <p className="mt-0.5 text-xs leading-relaxed text-muted">
-            {phase === 'error'
-              ? 'Could not install the update. Please try again later.'
-              : phase === 'downloading'
-                ? `Downloading… ${pct}%`
-                : notes
-                  ? notes.length > 120
-                    ? `${notes.slice(0, 120)}…`
-                    : notes
-                  : 'A newer version of TMC Studio is ready to install.'}
-          </p>
-
-          {phase === 'downloading' && (
-            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface2">
-              <div
-                className="h-full rounded-full bg-accent transition-[width] duration-200"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-          )}
-
-          {phase !== 'downloading' && (
-            <div className="mt-3 flex items-center gap-2">
-              <button
-                onClick={install}
-                className="inline-flex items-center justify-center rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-[#06231b] transition-colors hover:bg-accent-hover"
-              >
-                {phase === 'error' ? 'Retry' : 'Install & restart'}
-              </button>
-              <button
-                onClick={() => setPhase('hidden')}
-                className="inline-flex items-center justify-center rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:text-text"
-              >
-                Later
-              </button>
-            </div>
-          )}
-        </div>
+      <div className="space-y-1" aria-live="polite">
+        <p id="update-title" className="text-lg font-bold">{t(failed ? 'update.failedTitle' : 'update.title', { version: version ?? '' })}</p>
+        <p className="text-[15px] leading-[22px] text-muted">
+          {phase === 'downloading' ? t('update.downloading', { percent: pct }) : t(failed ? 'update.failedText' : 'update.text')}
+        </p>
       </div>
+      {phase === 'downloading' ? (
+        <div className="h-2 w-full overflow-hidden rounded-full bg-surface2">
+          <div className="h-full rounded-full bg-accent transition-[width] duration-200" style={{ width: `${pct}%` }} />
+        </div>
+      ) : (
+        <div className="flex gap-3">
+          <button type="button" onClick={() => setPhase('hidden')} className={QUIET}>{t('update.later')}</button>
+          <button type="button" onClick={install} className={PRIMARY}>{t(failed ? 'update.retry' : 'update.install')}</button>
+        </div>
+      )}
     </div>
   );
 }

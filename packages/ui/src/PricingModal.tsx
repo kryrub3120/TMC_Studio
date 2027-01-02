@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from './i18n.js';
 import { CloseButton } from './CloseButton.js';
 import { useDialog } from './useDialog.js';
+import { BACKDROP, TEXT, TITLE } from './dialogStyles.js';
 import { createCheckoutUrl, passHeld, type PassHeld } from './checkout.js';
 import { PassTeamWarning } from './PassTeamWarning.js';
 import { STRIPE_PRICES, SAVE_PERCENT, getDisplayPrices } from './pricingConfig.js';
@@ -166,10 +167,10 @@ export function PricingModal({
   };
 
   return (
-    <div data-pricing-layer="" className="fixed inset-0 z-modal flex items-center justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+    <div data-pricing-layer="" className="fixed inset-0 z-modal flex items-center justify-center min-[1032px]:p-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className={BACKDROP}
         onClick={onClose}
       />
 
@@ -177,16 +178,16 @@ export function PricingModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="relative flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl outline-none"
+        className="relative flex h-full w-full flex-col overflow-hidden bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl outline-none min-[1032px]:h-auto min-[1032px]:max-h-full min-[1032px]:max-w-4xl min-[1032px]:rounded-[20px] min-[1032px]:border min-[1032px]:border-border"
         role="dialog"
         aria-modal="true"
         aria-labelledby="pricing-modal-title"
       >
         {/* Header: stays in place, the rest scrolls */}
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-4 py-3 sm:px-6 lg:py-5">
+        <div className="shrink-0 border-b border-border px-5 pb-4 pt-[calc(64px+env(safe-area-inset-top))] sm:pl-7 sm:pr-16 sm:pt-[calc(16px+env(safe-area-inset-top))] min-[1032px]:py-5">
           <div>
-            <h2 id="pricing-modal-title" className="text-lg font-bold text-text sm:text-2xl">{t('pricing.title')}</h2>
-            <p className="mt-1 text-sm text-muted sm:text-base">
+            <h2 id="pricing-modal-title" className={TITLE}>{t('pricing.title')}</h2>
+            <p className={`mt-1 ${TEXT}`}>
               {t('pricing.subtitle')}
             </p>
           </div>
@@ -319,11 +320,12 @@ export function PricingModal({
                     ))}
                   </ul>
 
-                  <div>
+                  {/* Someone who pays has nothing to choose on Free: no second "current plan". */}
+                  <div hidden={plan.id === 'free' && (currentPlan === 'pro' || currentPlan === 'team')}>
                     <button
                       onClick={() => handleSelectPlan(plan)}
                       disabled={buttonDisabled}
-                      className={`w-full py-3 px-4 rounded-lg font-medium transition-all ${
+                      className={`min-h-[52px] w-full rounded-xl px-4 text-base font-bold transition-all ${
                         buttonDisabled
                           ? 'bg-surface border border-border text-muted cursor-default'
                           : isHighlighted

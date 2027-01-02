@@ -331,6 +331,39 @@ const PropsTab: React.FC<{
       </div>
 
       <div className="px-4">
+        {/* Number and name come first: they are what a coach opens this panel for. */}
+        {el.type === 'player' && (
+          <Section title={t('inspector.identity')} collapsible={false}>
+            <div className="flex gap-2.5">
+              <Field label={t('inspector.number')} className="w-20">
+                <input
+                  type="number" min={1} max={99}
+                  value={el.number ?? ''}
+                  onChange={(e) => {
+                    const v = e.target.value.trim();
+                    if (v === '') { onUpdateElement?.({ number: undefined }); return; }
+                    const n = parseInt(v); if (!isNaN(n) && n >= 1 && n <= 99) onUpdateElement?.({ number: n });
+                  }}
+                  placeholder="—" className={inputClass}
+                />
+              </Field>
+              <Field label={t('inspector.label')} className="flex-1">
+                <input
+                  ref={labelInputRef} type="text"
+                  value={el.label ?? ''}
+                  onChange={(e) => onUpdateElement?.({ label: e.target.value })}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); (e.target as HTMLInputElement).blur(); } }}
+                  placeholder={t('inspector.playerLabelPlaceholder')} aria-label={t('inspector.playerLabelAria')} className={inputClass}
+                />
+              </Field>
+            </div>
+            <SettingRow
+              label={t('inspector.showLabelBelow')}
+              control={<Toggle checked={!!el.showLabel} onChange={() => onUpdateElement?.({ showLabel: !el.showLabel })} ariaLabel={t('inspector.showLabelBelowAria')} />}
+            />
+          </Section>
+        )}
+
         <Section title={t('inspector.locked')} collapsible={false}>
           <SettingRow
             label={t('inspector.lockToggle')}
@@ -342,36 +375,6 @@ const PropsTab: React.FC<{
         {/* ── Player ── */}
         {el.type === 'player' && (
           <>
-            <Section title={t('inspector.identity')} collapsible={false}>
-              <div className="flex gap-2.5">
-                <Field label={t('inspector.number')} className="w-20">
-                  <input
-                    type="number" min={1} max={99}
-                    value={el.number ?? ''}
-                    onChange={(e) => {
-                      const v = e.target.value.trim();
-                      if (v === '') { onUpdateElement?.({ number: undefined }); return; }
-                      const n = parseInt(v); if (!isNaN(n) && n >= 1 && n <= 99) onUpdateElement?.({ number: n });
-                    }}
-                    placeholder="—" className={inputClass}
-                  />
-                </Field>
-                <Field label={t('inspector.label')} className="flex-1">
-                  <input
-                    ref={labelInputRef} type="text"
-                    value={el.label ?? ''}
-                    onChange={(e) => onUpdateElement?.({ label: e.target.value })}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); (e.target as HTMLInputElement).blur(); } }}
-                    placeholder={t('inspector.playerLabelPlaceholder')} aria-label={t('inspector.playerLabelAria')} className={inputClass}
-                  />
-                </Field>
-              </div>
-              <SettingRow
-                label={t('inspector.showLabelBelow')}
-                control={<Toggle checked={!!el.showLabel} onChange={() => onUpdateElement?.({ showLabel: !el.showLabel })} ariaLabel={t('inspector.showLabelBelowAria')} />}
-              />
-            </Section>
-
             <Section title={t('inspector.appearance')} collapsible={false}>
               <Slider label={t('inspector.labelSize')} value={el.fontSize ?? 14} min={8} max={20} format={(v) => `${v}px`} onChange={(v) => onUpdateElement?.({ fontSize: v })} />
               <div className="mt-3">
@@ -805,7 +808,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         {!isOpen && (
           <button
             onClick={onToggle}
-            className="absolute -left-12 top-3 z-canvas w-10 h-10 rounded-l-md bg-accent shadow-lg flex items-center justify-center text-white hover:bg-accent-hover transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+            className="absolute -left-12 top-3 z-canvas w-10 h-10 rounded-l-md bg-accent shadow-lg flex items-center justify-center text-[#062016] hover:bg-accent-hover transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             title={t('inspector.openInspector')}
             aria-label={t('inspector.openInspectorPanelAria')}
           >
@@ -822,7 +825,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         {!isOpen && (!phone || selectedCount > 0) && (
           <button
             onClick={() => setIsSheetOpen(true)}
-            className={`fixed ${phone ? 'bottom-36' : 'bottom-20'} right-4 z-30 w-10 h-10 rounded-full bg-accent shadow-lg flex items-center justify-center text-white hover:bg-accent-hover active:scale-95 transition-all duration-fast [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11`}
+            className={`fixed ${phone ? 'bottom-36' : 'bottom-20'} right-4 z-30 w-10 h-10 rounded-full bg-accent shadow-lg flex items-center justify-center text-[#062016] hover:bg-accent-hover active:scale-95 transition-all duration-fast [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11`}
             aria-label={t('inspector.openInspectorPanelAria')}
             title={t('inspector.inspectorTitle')}
           >

@@ -20,6 +20,7 @@ import {
   type SessionPlanDetails,
 } from '@tmc/core';
 import { isDevCloudActive } from './devCloud';
+import { clampTarget, demoBoard, type DemoNames } from './pitchDemo';
 import { getSharedAnimation, SHARE_ID, sharedBoard } from './sharedAnimations';
 import { supabase } from './supabase';
 
@@ -29,7 +30,10 @@ export type ContentImportRequest =
   | { kind: 'drill'; code: string; language: ContentLanguage }
   | { kind: 'plan'; id: string; language: ContentLanguage }
   /** "Open and change" on the public page of an animation. */
-  | { kind: 'shared'; id: string; language: ContentLanguage };
+  | { kind: 'shared'; id: string; language: ContentLanguage }
+  /** The move arranged on the home page pitch; `id` is the place of the ten, `x-y`. */
+  /** `save`: the film the visitor asked for on the home page. */
+  | { kind: 'demo'; id: string; language: ContentLanguage; save?: 'film2d' | 'film25' };
 
 /** A ready-to-create project: an exercise from a drill or a session from a training plan. */
 export type ProjectSeed =
@@ -74,6 +78,7 @@ export interface ContentImportLabels {
 const LANGUAGES: readonly ContentLanguage[] = ['pl', 'en', 'es'];
 const DRILL_CODE = /^[rad]-\d{3,4}$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DEMO_ID = /^\d{2,3}-\d{2,3}$/;
 const PENDING_KEY = 'tmc-content-import';
 
 /** Local Supabase address used only by the dev test login (E2E), where the build has no Supabase env. */
@@ -92,7 +97,7 @@ export function contentClient(): SupabaseClient | null {
 }
 
 export function parseContentImportPath(pathname: string, search: string): ContentImportRequest | null {
-  const match = /^\/import\/(drill|plan|shared)\/([^/]+)\/?$/.exec(pathname);
+  const match = /^\/import\/(drill|plan|shared|demo)\/([^/]+)\/?$/.exec(pathname);
   if (!match) return null;
   let value: string;
   try {
@@ -103,6 +108,11 @@ export function parseContentImportPath(pathname: string, search: string): Conten
   const lang = new URLSearchParams(search).get('lang');
   const language = LANGUAGES.includes(lang as ContentLanguage) ? (lang as ContentLanguage) : 'en';
   if (match[1] === 'shared') return SHARE_ID.test(value) ? { kind: 'shared', id: value, language } : null;
+  if (match[1] === 'demo') {
+    if (!DEMO_ID.test(value)) return null;
+    const save = new URLSearchParams(search).get('save');
+    return { kind: 'demo', id: value, language, ...(save === 'film2d' || save === 'film25' ? { save } : {}) };
+  }
   if (match[1] === 'plan') return UUID.test(value) ? { kind: 'plan', id: value.toLowerCase(), language } : null;
   return DRILL_CODE.test(value) ? { kind: 'drill', code: value.toUpperCase(), language } : null;
 }
@@ -113,7 +123,7 @@ export function contentImportSource(request: ContentImportRequest, returnSite: s
   const rondo = { name: 'Rondopedia', premiumHref: `https://rondopedia.com${prefix}/premium/` };
   const throwin = { name: 'Throwinpedia', premiumHref: `https://throwinpedia.com${prefix}/premium/` };
   const defence = { name: 'Defensopedia', premiumHref: `https://defensopedia.com${prefix}/premium/` };
-  if (request.kind === 'shared') return rondo;
+  if (request.kind === 'shared' || request.kind === 'demo') return rondo;
   if (request.kind === 'plan') return returnSite === defence.name ? defence : rondo;
   return { R: rondo, A: throwin, D: defence }[request.code[0]] ?? rondo;
 }
@@ -156,7 +166,8 @@ export function takePendingContentImport(
     storage?.removeItem(PENDING_KEY);
     if (typeof value.savedAt !== 'number' || now - value.savedAt > PENDING_CONTENT_IMPORT_TTL_MS || value.savedAt > now) return null;
     const path = value.kind === 'drill' ? `/import/drill/${value.code}` : `/import/${value.kind}/${value.id}`;
-    return parseContentImportPath(path, `?lang=${value.language}`);
+    const save = value.kind === 'demo' && value.save ? `&save=${value.save}` : '';
+    return parseContentImportPath(path, `?lang=${value.language}${save}`);
   } catch {
     return null;
   }
@@ -508,7 +519,7 @@ export function buildSessionSeed(data: PlanImportData, makeId: () => string = ()
 
 export async function importContent(
   client: SupabaseClient,
-  request: Exclude<ContentImportRequest, { kind: 'shared' }>,
+  request: Exclude<ContentImportRequest, { kind: 'shared' | 'demo' }>,
   labels: ContentImportLabels,
   isSignedIn: boolean,
 ): Promise<ContentImportResult> {
@@ -522,6 +533,16 @@ export async function importContent(
   if (!data) return { status: 'not_found' };
   const result = buildExerciseSeed(data, labels);
   return result.status === 'locked' && !isSignedIn ? { status: 'sign_in' } : result;
+}
+
+/** The home page move as a board of the visitor's own. No account is needed. */
+export function importDemo(
+  request: Extract<ContentImportRequest, { kind: 'demo' }>,
+  names: DemoNames,
+): ContentImportResult {
+  const [x, y] = request.id.split('-').map(Number);
+  const board = demoBoard(clampTarget([x, y]), names);
+  return { status: 'ok', seed: { type: 'graphic', name: names.name, description: '', board } };
 }
 
 /** The copy behind a shared animation, opened as a board of the visitor's own. No account is needed. */

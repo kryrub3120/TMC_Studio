@@ -30,15 +30,15 @@ test.describe('Pricing & Checkout Flow', () => {
   test('Polish pricing page presents the agreed PLN prices', async ({ page }) => {
     await page.goto('/pl/pricing');
 
-    await expect(page.getByText('29 PLN', { exact: true })).toBeVisible();
-    await expect(page.getByText('99 PLN', { exact: true })).toBeVisible();
-    await expect(page.getByText('145 PLN', { exact: false })).toBeVisible();
-    await expect(page.getByText('Oszczędzasz 46 PLN/mies.')).toBeVisible();
+    await expect(page.getByText('29 zł', { exact: true })).toBeVisible();
+    await expect(page.getByText('99 zł', { exact: true })).toBeVisible();
+    await expect(page.getByText('145 zł', { exact: false })).toBeVisible();
+    await expect(page.getByText('Oszczędzasz 46 zł/mies.')).toBeVisible();
 
     await page.getByRole('button', { name: /Rocznie/ }).click();
-    await expect(page.getByText('290 PLN', { exact: true })).toBeVisible();
-    await expect(page.getByText('990 PLN', { exact: true })).toBeVisible();
-    await expect(page.getByText('Oszczędzasz 460 PLN/rok')).toBeVisible();
+    await expect(page.getByText('290 zł', { exact: true })).toBeVisible();
+    await expect(page.getByText('990 zł', { exact: true })).toBeVisible();
+    await expect(page.getByText('Oszczędzasz 460 zł/rok')).toBeVisible();
   });
 
   test('pricing page has paid CTA that preserves plan and billing cycle', async ({ page }) => {
@@ -89,32 +89,16 @@ test.describe('Pricing & Checkout Flow', () => {
   });
 
   test('/board?upgrade=pro&cycle=yearly opens pricing modal with yearly price', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('tmc-cookie-consent', JSON.stringify({ analytics: false, ts: 'e2e' })));
     await page.goto('/board?upgrade=pro&cycle=yearly');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
-
-    // Dismiss cookie banner (English in headless: "Accept all")
-    const acceptBtn = page.locator('button:has-text("Accept")').first();
-    if (await acceptBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await acceptBtn.click({ force: true }).catch(() => {});
-      await page.waitForTimeout(500);
-    }
-
-    // Dismiss tutorial overlay ("Skip" in English, "Pomiń" in PL)
-    const skipBtn = page.locator('button:has-text("Pomiń"), button:has-text("Skip")').first();
-    if (await skipBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await skipBtn.click({ force: true }).catch(() => {});
-      await page.waitForTimeout(500);
-    }
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible({ timeout: 10000 });
     await expect(dialog).toContainText('$90');
-    await expect(dialog).toContainText(/\/yr|\/rok/i);
+    await expect(dialog.getByRole('button', { name: /\$90/ })).toHaveAttribute('aria-pressed', 'true');
 
-    await dialog.getByRole('button', { name: /Upgrade to Pro|Przejdź na Pro|Mejorar a Pro/i }).click();
+    await dialog.getByRole('button', { name: 'I have a password account' }).click();
     await expect(page.getByRole('heading', { name: /Sign in|Zaloguj się|Iniciar sesión/i })).toBeVisible();
-    await expect.poll(async () => page.evaluate(() => sessionStorage.getItem('tmc-pending-upgrade'))).toContain('"plan":"pro"');
-    await expect.poll(async () => page.evaluate(() => sessionStorage.getItem('tmc-pending-upgrade'))).toContain('"cycle":"yearly"');
+    await expect.poll(async () => page.evaluate(() => localStorage.getItem('tmc-plan-intent'))).toContain('"plan":"pro","cycle":"yearly"');
 
     // Close auth and return to the board.
     await page.keyboard.press('Escape');

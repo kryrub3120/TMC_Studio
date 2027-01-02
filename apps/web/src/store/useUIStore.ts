@@ -187,9 +187,6 @@ interface UIState {
   tutorialCompleted: boolean;
   showTutorial: boolean;
   tutorialForceVisible: boolean;
-  
-  // Club Premium Welcome (Sprint H3)
-  clubWelcomeSeen: boolean;
 
   // User-customized keyboard shortcuts (stable shortcut id -> combo label).
   shortcutOverrides: ShortcutOverrides;
@@ -310,7 +307,6 @@ interface UIState {
   replayTutorial: () => void;
   
   // Actions - Club Welcome (Sprint H3)
-  setClubWelcomeSeen: (seen: boolean) => void;
   
   // Actions - Squad Bench visibility
   setCoachingProfile: (profile: CoachingProfile) => void;
@@ -522,7 +518,6 @@ export const useUIStore = create<UIState>()(
       tutorialCompleted: false,
       showTutorial: false,
       tutorialForceVisible: false,
-      clubWelcomeSeen: false,
       shortcutOverrides: {},
       bottomStrip: null,
       planFull: keptPlanFull(),
@@ -862,7 +857,6 @@ export const useUIStore = create<UIState>()(
       setTutorialCompleted: (completed) => set({ tutorialCompleted: completed }),
       setShowTutorial: (show) => set({ showTutorial: show, tutorialForceVisible: show ? get().tutorialForceVisible : false }),
       replayTutorial: () => set({ tutorialCompleted: false, showTutorial: true, tutorialForceVisible: true }),
-      setClubWelcomeSeen: (seen) => set({ clubWelcomeSeen: seen }),
     }),
     {
       name: 'tmc-ui-settings',
@@ -893,7 +887,6 @@ export const useUIStore = create<UIState>()(
         inspectorOpen: state.inspectorOpen,
         viewportLocked: state.viewportLocked, // PR-UX-3 ETAP 4
         tutorialCompleted: state.tutorialCompleted, // Sprint F
-        clubWelcomeSeen: state.clubWelcomeSeen, // Sprint H3
         coachingProfile: state.coachingProfile,
         shortcutOverrides: state.shortcutOverrides,
         bottomBarHeight: state.bottomBarHeight,

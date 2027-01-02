@@ -1,7 +1,7 @@
 /** "Link to the session", in the session panel: what the page shows, the address and switching it off. */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from '@tmc/ui';
+import { Question, useTranslation } from '@tmc/ui';
 import { logger } from '../../lib/logger';
 import { track, EVENTS } from '../../lib/analytics';
 import {
@@ -191,21 +191,17 @@ export function SessionLinkView({ projectId, title, source, signedIn, readOnly, 
       <p className="text-xs text-muted">
         {t('sessionLink.never')}{fromLibrary.length > 0 && ` ${t('sessionLink.library', { names: fromLibrary.join(', ') })}`}
       </p>
-      {asking ? (
-        <div role="alertdialog" aria-label={t('sharedLinks.off')} className="mt-auto flex flex-col gap-2 rounded-2xl border border-border p-3">
-          <p className="text-sm">{t('sessionLink.offAsk')}</p>
-          <div className="flex gap-2">
-            <button type="button" className={`${soft} min-h-11 flex-1`} disabled={busy} onClick={() => setAsking(false)}>{t('sharedLinks.cancel')}</button>
-            <button type="button" data-testid="session-link-off-confirm" className={`${soft} min-h-11 flex-1 text-red-400`} disabled={busy} onClick={() => void revoke()}>{t('sharedLinks.off')}</button>
-          </div>
-        </div>
-      ) : (
-        <div className="mt-auto flex gap-2">
-          <button type="button" className={`${soft} min-h-11 flex-1`} onClick={onAllLinks}>
-            {t('sharedLinks.all')}{count ? ` (${count})` : ''}
-          </button>
-          {link && !readOnly && <button type="button" data-testid="session-link-off" className={`${soft} min-h-11 flex-1 text-red-400`} onClick={() => setAsking(true)}>{t('sharedLinks.off')}</button>}
-        </div>
+      <div className="mt-auto flex gap-2">
+        <button type="button" className={`${soft} min-h-11 flex-1`} onClick={onAllLinks}>
+          {t('sharedLinks.all')}{count ? ` (${count})` : ''}
+        </button>
+        {link && !readOnly && <button type="button" data-testid="session-link-off" className={`${soft} min-h-11 flex-1 text-red-400`} onClick={() => setAsking(true)}>{t('sharedLinks.off')}</button>}
+      </div>
+      {asking && (
+        <Question danger confirmTestId="session-link-off-confirm" title={t('sharedLinks.askTitle', { title })} description={t('sessionLink.offAsk')}
+          error={error === 'failed' ? t('sharedLinks.offFailed') : undefined}
+          cancelLabel={t('sharedLinks.cancel')} confirmLabel={t('sharedLinks.off')}
+          onCancel={() => setAsking(false)} onConfirm={revoke} />
       )}
       {steps && first && <StageSource ref={assets} steps={steps} pitchConfig={first.pitchConfig} pitchSettings={first.pitchSettings} captionStyle={first.captionStyle} />}
     </div>

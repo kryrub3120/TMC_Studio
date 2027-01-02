@@ -37,13 +37,14 @@ function OpenShow({ hiddenIds, onComparePlans, onSavePdf, area }: ShowHostProps)
   // For a picture the show waits at the step the coach is looking at.
   const [still] = useState(() => (usePlaybackStore.getState().isStill ? useBoardStore.getState().currentStepIndex : undefined));
   const [opensWith] = useState(() => usePlaybackStore.getState().strip);
+  const [wanted] = useState(() => usePlaybackStore.getState().wanted);
   const [loop] = useState(() => useUIStore.getState().isLooping);
   const close = useCallback(() => usePlaybackStore.getState().setShowOpen(false), []);
   return (
     <Suspense fallback={null}>
       <AnimationShow show={show} name={name} loop={loop} still={still} onClose={close}
         canSave={can('exportAnimation') === true} canSave25D={can('export25D') === true} canSavePdf={can('exportPDF') === true}
-        onSavePdf={onSavePdf} onComparePlans={onComparePlans} step={step} resume={resume} opensWith={opensWith} area={area} />
+        onSavePdf={onSavePdf} onComparePlans={onComparePlans} step={step} resume={resume} opensWith={opensWith} wanted={wanted} area={area} />
     </Suspense>
   );
 }

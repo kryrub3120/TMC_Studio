@@ -8,6 +8,7 @@ import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useUIStore } from '../../store/useUIStore';
 import { hasCoarsePointer } from './tutorialVisibility';
 import { confirmClearStep } from './clearStep';
+import { useStepTime } from './useStepTime';
 
 export function StepOptions({ dismissTools }: { dismissTools: () => void }) {
   const { t } = useTranslation();
@@ -16,7 +17,7 @@ export function StepOptions({ dismissTools }: { dismissTools: () => void }) {
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const isLooping = useUIStore((s) => s.isLooping);
-  const duration = useUIStore((s) => s.stepDuration);
+  const stepTime = useStepTime();
   // On a tablet what "Directing" of Focus did lives here too.
   const follow = useBoardStore((s) => !!s.document.playerOrientationSettings?.followBall);
   const speed = usePlaybackStore((s) => s.speed);
@@ -84,7 +85,7 @@ export function StepOptions({ dismissTools }: { dismissTools: () => void }) {
           </button>
           <div className="flex items-center justify-between gap-2 px-1">
             <span className="text-muted">{t('bottomSteps.duration')}</span>
-            <StepDuration value={duration} onChange={(seconds) => useUIStore.getState().setStepDuration(seconds)} />
+            <StepDuration {...stepTime} />
           </div>
           <button type="button" className={`${row} tabular-nums`} data-testid="playback-speed"
             onClick={() => usePlaybackStore.getState().nextSpeed()}>

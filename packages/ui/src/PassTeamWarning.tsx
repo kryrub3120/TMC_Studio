@@ -4,6 +4,7 @@
 
 import { useTranslation } from './i18n.js';
 import { useDialog } from './useDialog.js';
+import { BACKDROP, PRIMARY, QUIET, TEXT } from './dialogStyles.js';
 import { PASS_AMOUNTS, TEAM_AMOUNTS, formatAmount } from './pricingConfig.js';
 import type { Cycle } from './pricingConfig.js';
 import type { PassHeld } from './checkout.js';
@@ -46,7 +47,7 @@ export function PassTeamWarning({ currency, passCycle, teamCycle, busy, onStay, 
 
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onStay} />
+      <div className={BACKDROP} onClick={onStay} />
       <div
         ref={dialogRef}
         tabIndex={-1}
@@ -54,10 +55,10 @@ export function PassTeamWarning({ currency, passCycle, teamCycle, busy, onStay, 
         aria-modal="true"
         aria-labelledby="pass-team-title"
         data-testid="pass-team-warning"
-        className="relative max-h-full w-full max-w-[480px] overflow-y-auto rounded-2xl border border-border bg-surface p-5 shadow-2xl outline-none sm:p-6"
+        className="relative max-h-full w-full max-w-[480px] overflow-y-auto rounded-[20px] border border-border bg-surface p-7 shadow-2xl outline-none max-sm:px-5 max-sm:py-6"
       >
-        <h2 id="pass-team-title" className="text-lg font-bold text-text sm:text-xl">{t('pricing.passWarning.title')}</h2>
-        <p className="mt-1.5 text-sm text-muted">{t('pricing.passWarning.lead')}</p>
+        <h2 id="pass-team-title" className="text-xl font-bold leading-[26px] text-text">{t('pricing.passWarning.title')}</h2>
+        <p className={`mt-2 ${TEXT}`}>{t('pricing.passWarning.lead')}</p>
 
         <div className="mt-4 overflow-hidden rounded-xl border border-border bg-surface2">
           {row(t('pricing.passWarning.have'), 'Tactics Made Clear Pass', pass, passCycle)}
@@ -89,10 +90,10 @@ export function PassTeamWarning({ currency, passCycle, teamCycle, busy, onStay, 
         <p className="mt-3 text-[13px] leading-5 text-muted">{t('pricing.passWarning.stop')}</p>
 
         <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row">
-          <button type="button" onClick={onStay} className="min-h-12 flex-1 rounded-xl border border-border bg-surface2 px-4 py-2.5 text-sm font-semibold text-text">
+          <button type="button" onClick={onStay} className={`${QUIET} sm:flex-1`}>
             {t('pricing.passWarning.stay')}
           </button>
-          <button type="button" onClick={onAddTeam} disabled={busy} className="min-h-12 flex-1 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-[#062016] hover:bg-accent-hover disabled:opacity-50">
+          <button type="button" onClick={onAddTeam} disabled={busy} className={`${PRIMARY} sm:flex-1`}>
             {busy ? t('pricing.processing') : t('pricing.passWarning.add')}
           </button>
         </div>

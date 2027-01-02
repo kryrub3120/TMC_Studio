@@ -548,6 +548,8 @@ export interface Step {
   names?: StepNames;
   elements: BoardElement[];
   duration: number; // milliseconds
+  /** The coach's own time (seconds) of the move into this step; without it the common time is used. */
+  moveSeconds?: number;
   /** Players joined by an outline that shows the shape of the team in this step. */
   outline?: ElementId[];
   /** Shapes between players the coach has chosen, each in its own colour. */

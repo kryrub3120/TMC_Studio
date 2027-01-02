@@ -387,7 +387,7 @@ export function PitchPanel({
             onClick={() => onUpdatePitch({ orientation: 'landscape' })}
             className={`flex-1 px-3 py-2 text-xs rounded-lg transition-colors ${
               pitchSettings.orientation === 'landscape'
-                ? 'bg-accent text-white'
+                ? 'bg-accent text-[#062016]'
                 : 'bg-surface2 text-text hover:bg-surface2/80'
             }`}
           >
@@ -399,7 +399,7 @@ export function PitchPanel({
             onClick={() => onUpdatePitch({ orientation: 'portrait' })}
             className={`flex-1 px-3 py-2 text-xs rounded-lg transition-colors ${
               pitchSettings.orientation === 'portrait'
-                ? 'bg-accent text-white'
+                ? 'bg-accent text-[#062016]'
                 : 'bg-surface2 text-text hover:bg-surface2/80'
             }`}
           >

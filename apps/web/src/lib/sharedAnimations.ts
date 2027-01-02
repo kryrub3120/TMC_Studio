@@ -45,7 +45,8 @@ function colorsOnly(settings?: TeamSettings): TeamSettings | undefined {
 export function sharedShow(show: Show, names: boolean): SharedShow {
   const { steps } = names ? show : withoutNames(show);
   return {
-    steps: steps.map(({ elements, title, outline, outlines, titleLook }) => ({ elements, title, outline, outlines, titleLook })),
+    steps: steps.map(({ elements, title, outline, outlines, titleLook, moveSeconds }) =>
+      ({ elements, title, outline, outlines, titleLook, moveSeconds })),
     pitchConfig: show.pitchConfig,
     pitchSettings: show.pitchSettings,
     teamSettings: colorsOnly(show.teamSettings),
@@ -73,6 +74,7 @@ export function sharedBoard(title: string, show: SharedShow): BoardDocument | nu
         outline: step.outline ? [...step.outline] : undefined,
         outlines: step.outlines ? [...step.outlines] : undefined,
         titleLook: step.titleLook,
+        moveSeconds: step.moveSeconds,
       })),
       pitchConfig: show.pitchConfig,
       pitchSettings: show.pitchSettings,

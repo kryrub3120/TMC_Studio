@@ -1,4 +1,4 @@
-.tmc-links, .tmc-links-ask { --links-text: var(--color-text); --links-sub: var(--color-muted); --links-card: var(--color-surface2); --links-line: var(--color-border); --links-bg: var(--color-surface); }
+.tmc-links { --links-text: var(--color-text); --links-sub: var(--color-muted); --links-card: var(--color-surface2); --links-line: var(--color-border); --links-bg: var(--color-surface); }
 /* The column of "Share" is dark in every theme. */
 .tmc-show .tmc-links { --links-text: #f8fafc; --links-sub: #b8c4da; --links-card: #16233d; --links-line: #42557a; }
 .tmc-links { display: grid; gap: 10px; color: var(--links-text); font-size: 14px; }
@@ -20,17 +20,11 @@
 .tmc-links-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .tmc-links-actions { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; }
 .tmc-links output { overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
-.tmc-links .tmc-links-btn, .tmc-links-ask .tmc-links-btn { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; padding: 4px 10px; border: 1px solid var(--links-line); border-radius: 12px; background: transparent; color: var(--links-text); font: 700 14px/1.2 Inter, system-ui, sans-serif; text-align: center; text-decoration: none; white-space: normal; cursor: pointer; }
+.tmc-links .tmc-links-btn { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; padding: 4px 10px; border: 1px solid var(--links-line); border-radius: 12px; background: transparent; color: var(--links-text); font: 700 14px/1.2 Inter, system-ui, sans-serif; text-align: center; text-decoration: none; white-space: normal; cursor: pointer; }
 .tmc-links .tmc-links-copy { background: var(--links-text); border-color: var(--links-text); color: var(--links-bg); }
 .tmc-show .tmc-links .tmc-links-copy { color: #0b1425; }
 .tmc-links .tmc-links-main { justify-self: start; background: #75efd0; border-color: #75efd0; color: #092d28; }
-.tmc-links .tmc-links-danger, .tmc-links-ask .tmc-links-danger { color: #e5484d; }
+.tmc-links .tmc-links-danger { color: #e5484d; }
 .tmc-links-full { display: grid; gap: 6px; padding: 12px; border: 1px solid #eab308; border-radius: 14px; }
 .tmc-links-empty { display: grid; gap: 8px; justify-items: center; padding: 16px 8px; text-align: center; }
 .tmc-links .tmc-links-empty .tmc-links-main { justify-self: center; }
-.tmc-links-error { color: #e5484d; }
-.tmc-links-ask { position: fixed; inset: 0; z-index: calc(var(--z-modal, 1000) + 10); display: grid; place-items: center; padding: 16px; background: #000000a6; }
-.tmc-links-ask > div { display: grid; gap: 12px; width: min(360px, 100%); box-sizing: border-box; padding: 18px; border: 1px solid var(--links-line); border-radius: 18px; background: var(--links-bg); color: var(--links-text); outline: none; }
-.tmc-links-ask h3, .tmc-links-ask p { margin: 0; overflow-wrap: anywhere; }
-.tmc-links-ask h3 { font-size: 17px; font-weight: 800; }
-.tmc-links-ask > div > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

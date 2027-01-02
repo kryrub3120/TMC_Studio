@@ -94,6 +94,7 @@ export { AccountTerms } from './AccountTerms.js';
 export { welcomeNewAccount } from './welcome-account.js';
 export { UserMenu } from './UserMenu.js';
 export { PricingModal } from './PricingModal.js';
+export { PlanModal, type PlanModalProps } from './PlanModal.js';
 
 // Pricing config (shared source of truth)
 export {
@@ -120,8 +121,6 @@ export type { ContextMenuItem } from './ContextMenu.js';
 export { FolderColorPicker } from './FolderColorPicker.js';
 
 // Club Premium Onboarding (Sprint H3)
-export { ClubWelcomeModal } from './ClubWelcomeModal.js';
-export type { ClubWelcomeModalProps } from './ClubWelcomeModal.js';
 export { FolderOptionsModal } from './FolderOptionsModal.js';
 export { CreateFolderModal } from './CreateFolderModal.js';
 export { SettingsModal, SETTINGS_PANEL_SPACE } from './SettingsModal.js';
@@ -132,6 +131,8 @@ export { LimitReachedModal } from './LimitReachedModal.js';
 export { isDialogOpen, useDialog } from './useDialog.js';
 export { useLayer, setEscapeGuard, setExitPrompt, setExitPromptOpen, askToLeave, hasPageBehind, openPage } from './backStack.js';
 export { CloseButton } from './CloseButton.js';
+export { Dialog, Question, type DialogProps, type QuestionProps } from './Dialog.js';
+export { DANGER, INPUT, LABEL, LINK, PRIMARY, QUIET } from './dialogStyles.js';
 export { ConfirmModal } from './ConfirmModal.js';
 export type { ConfirmModalProps } from './ConfirmModal.js';
 export { Footer } from './Footer.js';
@@ -156,7 +157,7 @@ export { SHARED_COLORS, getColorsForMode, sanitizeColorForPrint, TEAM_KIT_PRESET
 export { createCheckoutUrl } from './checkout.js';
 export { parseSquadRoster } from './squadRoster.js';
 export { scrollHorizontalStrip } from './horizontalWheel.js';
-export { StepDuration } from './StepDuration.js';
+export { StepDuration, StepDurationFields } from './StepDuration.js';
 export { PhoneTopBar, type PhoneTopBarProps, type PhoneMenuItem } from './PhoneTopBar.js';
 export { readClubLogo } from './readClubLogo.js';
 export type { LogoProblem } from './readClubLogo.js';

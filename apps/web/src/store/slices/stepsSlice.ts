@@ -3,7 +3,7 @@
  */
 
 import type { StateCreator } from 'zustand';
-import { belongsToOneStep, generateId, isDefaultStepName } from '@tmc/core';
+import { belongsToOneStep, generateId, isDefaultStepName, MIN_MOVE_SECONDS, MAX_MOVE_SECONDS } from '@tmc/core';
 import type { BoardElement, PlayerElement, PlayerOutline, Step } from '@tmc/core';
 import type { AppState } from '../types';
 import { withCurrentStepElements } from './documentSlice';
@@ -16,6 +16,12 @@ const cloneWithoutMotion = (elements: BoardElement[]): BoardElement[] =>
     return rest as BoardElement;
   });
 
+/** Set by the editor. False stops a new step: the plan's limit, wherever the request came from. */
+let stepGate: ((count: number) => boolean) | null = null;
+export function setStepGate(gate: typeof stepGate): void {
+  stepGate = gate;
+}
+
 export interface StepsSlice {
   // State
   currentStepIndex: number;
@@ -27,6 +33,8 @@ export interface StepsSlice {
   /** Move the step at `from` to position `to`; the coach stays on the step they are editing. */
   moveStep: (from: number, to: number) => void;
   renameStep: (index: number, newName: string) => void;
+  /** Own time of the move into a step; undefined goes back to the common time. */
+  setStepMoveSeconds: (index: number, seconds: number | undefined) => void;
   /** Players joined by the team shape in the current step; empty = no shape. */
   setStepOutline: (ids: string[]) => void;
   /** Shapes between chosen players in the current step. */
@@ -53,6 +61,7 @@ export const createStepsSlice: StateCreator<
   
   addStep: () => {
     const { document, currentStepIndex, elements } = get();
+    if (stepGate && !stepGate(document.steps.length)) return;
     
     // Deep clone helper
     const cloneElements = (els: BoardElement[]) => structuredClone(els);
@@ -134,6 +143,7 @@ export const createStepsSlice: StateCreator<
   duplicateStep: (index) => {
     const { document, currentStepIndex, elements } = get();
     if (index < 0 || index >= document.steps.length) return;
+    if (stepGate && !stepGate(document.steps.length)) return;
 
     const synced = withCurrentStepElements(document.steps, currentStepIndex, elements);
     const source = synced[index];
@@ -199,6 +209,20 @@ export const createStepsSlice: StateCreator<
     get().markDirty();
   },
   
+  setStepMoveSeconds: (index, seconds) => {
+    const { document } = get();
+    // The first step is the set-up: nothing moves into it.
+    if (index <= 0 || index >= document.steps.length) return;
+    const steps = document.steps.map((step, i) => {
+      if (i !== index) return step;
+      const { moveSeconds: _old, ...rest } = step;
+      return seconds === undefined ? rest
+        : { ...rest, moveSeconds: Math.max(MIN_MOVE_SECONDS, Math.min(MAX_MOVE_SECONDS, seconds)) };
+    });
+    set({ document: { ...document, steps, updatedAt: new Date().toISOString() } });
+    get().markDirty();
+  },
+
   setStepOutline: (ids) => {
     keepForUndo();
     const { document, currentStepIndex } = get();

@@ -75,3 +75,50 @@ test.describe('Club seat limit', () => {
     expect(invitations.map((inv: { email: string }) => inv.email)).not.toContain('one-too-many@test.local');
   });
 });
+
+test('leaving the club asks first, and Escape keeps the coach in it', async ({ page }) => {
+  await useCloudUser(page, 'dev-e2e-club-member', 'team');
+  await openBoard(page);
+  let dialog = await openClubSettings(page);
+  await dialog.getByPlaceholder(/Akademia Młodzieżowa/).fill('Member Club');
+  await dialog.getByRole('button', { name: 'Utwórz klub' }).click();
+  await expect(dialog.getByText('Wykorzystane miejsca: 1 / 5')).toBeVisible();
+  // The mock knows one person only: make them a plain member of this club.
+  await page.evaluate(() => {
+    const key = 'tmc-studio-dev-cloud-members-dev-e2e-club-member';
+    localStorage.setItem(key, localStorage.getItem(key)!.replace('"owner"', '"member"'));
+  });
+  await openBoard(page);
+  dialog = await openClubSettings(page);
+
+  const leave = dialog.getByRole('button', { name: 'Opuść klub' });
+  const question = page.getByRole('alertdialog', { name: 'Opuścić klub „Member Club”?' });
+  await leave.click();
+  await expect(question).toContainText('potrzebujesz nowego zaproszenia');
+  await page.keyboard.press('Escape');
+  await expect(question).toBeHidden();
+  await expect(leave).toBeVisible();
+
+  await leave.click();
+  await question.getByRole('button', { name: 'Opuść klub' }).click();
+  await expect(question).toBeHidden();
+  await expect(leave).toBeHidden();
+});
+
+test('deleting the club asks in the common window', async ({ page }) => {
+  await useCloudUser(page, 'dev-e2e-club-delete', 'team');
+  await openBoard(page);
+  const dialog = await openClubSettings(page);
+  await dialog.getByPlaceholder(/Akademia Młodzieżowa/).fill('Old Club');
+  await dialog.getByRole('button', { name: 'Utwórz klub' }).click();
+  const remove = dialog.getByRole('button', { name: 'Usuń klub' });
+  const question = page.getByRole('alertdialog', { name: 'Usunąć klub „Old Club”?' });
+  await remove.click();
+  await page.keyboard.press('Escape');
+  await expect(question).toBeHidden();
+  await expect(remove).toBeVisible();
+  await remove.click();
+  await question.getByRole('button', { name: 'Usuń klub' }).click();
+  await expect(question).toBeHidden();
+  await expect(dialog.getByPlaceholder(/Akademia Młodzieżowa/)).toBeVisible();
+});

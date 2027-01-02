@@ -2,7 +2,7 @@
 
 **Version:** 1.2.0 (of this document)  
 **Created:** 2026-06-13  
-**Updated:** 2026-12-27 (0.25.0 release)
+**Updated:** 2026-12-31 (0.26.0 release)
 **Status:** Active Policy  
 **Applies to:** Web, Mobile (iOS/Android), Desktop (macOS/Windows/Linux)
 
@@ -42,7 +42,8 @@ MAJOR.MINOR.PATCH+PRE_RELEASE
 | `0.2.0` | Feature expansion | Animation system, export |
 | `0.3.0` | New capabilities | Cloud sync, auth |
 | `0.4.0` | Polish + onboarding | Tutorial, help sidebar |
-| `0.25.0` | Current version | Coach squads, Team and Club, session print layouts, Trash, new sign-in, phone and tablet menus |
+| `0.26.0` | Current version | Session links, own time per step, one style for every window, new home page, purchase in one window |
+| `0.25.0` | Feature release | Coach squads, Team and Club, session print layouts, Trash, new sign-in, phone and tablet menus |
 | `0.24.0` | Feature release | Player links, rebuilt session plan and file saving, upright-phone layout, click and Back rules |
 | `0.23.0` | Feature release | New editor: one bottom bar, radial menu, squad, library and session strips under the pitch, sharing |
 | `0.22.0` | Feature release | Desktop side menu, drill and session plan beside the pitch |
@@ -162,13 +163,13 @@ All TMC Studio packages **share the same product version** (SemVer `0.x.y`), loc
 
 | Package | Current Version | Policy |
 |---------|----------------|--------|
-| `@tmc/web` | `0.25.0` | Leading version — source of truth |
-| `@tmc/core` | `0.25.0` | Locked to web version |
-| `@tmc/ui` | `0.25.0` | Locked to web version |
-| `@tmc/board` | `0.25.0` | Locked to web version |
-| `@tmc/presets` | `0.25.0` | Locked to web version |
+| `@tmc/web` | `0.26.0` | Leading version — source of truth |
+| `@tmc/core` | `0.26.0` | Locked to web version |
+| `@tmc/ui` | `0.26.0` | Locked to web version |
+| `@tmc/board` | `0.26.0` | Locked to web version |
+| `@tmc/presets` | `0.26.0` | Locked to web version |
 | `@tmc/board-svg` | `0.1.0` | Private, not bumped (server-side SVG export, released with the app that uses it) |
-| `tmc-studio` (root) | `0.25.0` | Workspace metadata only |
+| `tmc-studio` (root) | `0.26.0` | Workspace metadata only |
 
 **Exception:** If a package is publicly published to npm, it needs independent SemVer. Currently all packages are `"private": true`.
 

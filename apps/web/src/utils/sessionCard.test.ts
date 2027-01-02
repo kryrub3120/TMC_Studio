@@ -42,6 +42,19 @@ const everything = (count: number, long = 1) => plan({
 });
 
 describe('training card', () => {
+  it('draws the drill as the coach left it, and its source graphic only when the drill is empty', () => {
+    const board = (name: string, elements: unknown[]) => ({ name, steps: [{ elements }] });
+    const drawn = (own: unknown[]) => buildSessionCard({
+      name: 'Plan', language: 'pl', t, details: plan({ exercises: [item('drill', 'Rondo', 20)] }),
+      projects: [
+        { id: 'drill', document: board('own', own), exerciseDetails: { sourceGraphicProjectId: 'graphic' } },
+        { id: 'graphic', document: board('graphic', [{}]) },
+      ] as never[],
+    }).exercises[0].board;
+    expect(drawn([{}])).toMatchObject({ name: 'own' });
+    expect(drawn([])).toMatchObject({ name: 'graphic' });
+  });
+
   it('leaves empty fields off the card', () => {
     const empty = card(plan({ exercises: [item('a', 'Rondo', 20)], squadGroups: [{ id: 'g', label: 'Obrona', players: '' }] }));
     expect(empty).toMatchObject({ when: '', goal: '', load: '', staff: '', squad: [], notes: [], facts: ['20 min'] });

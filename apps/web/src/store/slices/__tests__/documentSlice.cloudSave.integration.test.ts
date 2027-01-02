@@ -23,6 +23,7 @@ const cloud = vi.hoisted(() => {
       rows.clear();
       versions.clear();
     },
+    uploadThumbnail: vi.fn(async (_id: string, _file: Blob): Promise<string | null> => null),
     createProject: vi.fn(async (p: { document: unknown }) => {
       await new Promise((r) => setTimeout(r, 5));
       const id = `project-${++seq}`;
@@ -54,7 +55,7 @@ vi.mock('../../../lib/supabase', () => ({
   getProjects: vi.fn(async () => []),
   getFolders: vi.fn(async () => []),
   createFolder: vi.fn(async () => null),
-  uploadThumbnail: vi.fn(async () => null),
+  uploadThumbnail: cloud.uploadThumbnail,
 }));
 
 vi.mock('../../useAuthStore', () => ({
@@ -91,7 +92,7 @@ import {
   createSelectionSlice,
   createStepsSlice,
 } from '../index';
-import { CLOUD_PROJECT_STORAGE_KEY, persistCloudProjectId } from '../documentSlice';
+import { CLOUD_PROJECT_STORAGE_KEY, persistCloudProjectId, setThumbnailGenerator } from '../documentSlice';
 import { useUIStore } from '../../useUIStore';
 
 function createTestStore() {
@@ -796,5 +797,65 @@ describe('a change made while another project is being opened', () => {
     expect(store.getState().cloudProjectId).toBe('next');
     expect(store.getState().document.name).toBe('Next');
     store.getState().clearAutoSaveTimer();
+  });
+});
+
+describe('the picture in the library', () => {
+  /** The board as each picture was taken, by project. */
+  let pictures: [string, string][];
+  let store: ReturnType<typeof createTestStore>;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    localStorage.clear();
+    cloud.reset();
+    useUIStore.setState({ isOnline: true });
+    pictures = [];
+    store = createTestStore();
+    cloud.rows.set('mine', store.getState().document);
+    cloud.rows.set('next', createDocument('Next'));
+    store.setState({ cloudProjectId: 'mine', cloudProjects: [{ id: 'mine', thumbnail_url: 'old' }] as never });
+    setThumbnailGenerator(async () => store.getState().document.name as unknown as Blob);
+    cloud.uploadThumbnail.mockImplementation(async (id: string, picture: Blob) => {
+      pictures.push([id, picture as unknown as string]);
+      return `${id}-${pictures.length}`;
+    });
+  });
+  afterEach(() => {
+    store.getState().clearAutoSaveTimer();
+    setThumbnailGenerator(null);
+    cloud.uploadThumbnail.mockImplementation(async () => null);
+    vi.useRealTimers();
+  });
+  const change = async (name: string) => {
+    store.setState((state) => ({ document: { ...state.document, name } }));
+    store.getState().markDirty();
+    await runAutosave(store);
+  };
+
+  it('follows the last change, also one made right after the previous picture', async () => {
+    await change('Grass');
+    await change('Futsal');
+    await change('Hall');
+    expect(pictures).toEqual([['mine', 'Grass']]);
+    await vi.advanceTimersByTimeAsync(31000);
+    expect(pictures).toEqual([['mine', 'Grass'], ['mine', 'Hall']]);
+    expect(store.getState().cloudProjects[0]!.thumbnail_url).toBe('mine-2');
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(pictures).toHaveLength(2);
+  });
+
+  it('is taken before another project comes to the board, and only when something changed', async () => {
+    await change('Grass');
+    await change('Hall');
+    const open = async (id: string) => {
+      const opened = store.getState().loadFromCloud(id);
+      await vi.advanceTimersByTimeAsync(50);
+      await opened;
+    };
+    await open('next');
+    expect(pictures).toEqual([['mine', 'Grass'], ['mine', 'Hall']]);
+    await open('mine');
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(pictures).toHaveLength(2);
   });
 });

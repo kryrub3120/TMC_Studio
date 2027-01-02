@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isDefaultStepName } from '@tmc/core';
-import { PitchPanel, useLayer, useTranslation, type PitchPanelProps } from '@tmc/ui';
+import { PitchPanel, useLayer, useTranslation, type PitchPanelProps, StepDurationFields } from '@tmc/ui';
 import { PitchQuick } from './PitchQuick';
 import { CaptionForm } from './CaptionForm';
 import { openCaptionEditor, stepCaption } from './captionEditor';
@@ -10,6 +10,7 @@ import { useBoardStore } from '../../store';
 import { usePlaybackStore } from '../../store/usePlaybackStore';
 import { useUIStore } from '../../store/useUIStore';
 import { QUICK_ANIMATION_ENABLED } from '../../config/featureFlags';
+import { useStepTime } from './useStepTime';
 
 type SaveState = 'saved' | 'saving' | 'unsaved' | 'offline';
 type Props = PitchPanelProps & Required<Pick<PitchPanelProps, 'onSelectBoard'>> & {
@@ -67,7 +68,7 @@ function FilePanel({ saveState, onRename, onOpenProjects, onOpenHelp, onClose }:
 }
 
 export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProjects, onShare, saveState, ...props }: Props) {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<'pitch' | 'motion'>('pitch');
   const [quick, setQuick] = useState(false);
@@ -84,7 +85,7 @@ export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProj
   const index = useBoardStore(s => s.currentStepIndex);
   const steps = useBoardStore(s => s.document.steps);
   const follow = useBoardStore(s => !!s.document.playerOrientationSettings?.followBall);
-  const duration = useUIStore(s => s.stepDuration);
+  const stepTime = useStepTime();
   const loop = useUIStore(s => s.isLooping);
   const ui = useUIStore.getState();
   const board = useBoardStore.getState();
@@ -218,19 +219,8 @@ export function FocusSettings({ onOpenHelp, onNewAnimation, onRename, onOpenProj
               <button type="button" data-testid="motion-delete" disabled={steps.length < 2} onClick={remove}
                 className="text-red-500 disabled:opacity-40">{t('focusSettings.remove')}</button>
             </div>
-            <label className="grid gap-2">{t('bottomSteps.duration')}
-              <span className="flex items-center gap-3">
-                <input type="range" min="0.5" max="4" step="0.1" value={duration} data-testid="motion-duration"
-                  className="h-11 min-w-0 flex-1" onChange={e => ui.setStepDuration(e.currentTarget.valueAsNumber)} />
-                <output className="tabular-nums">{duration === 0.8 ? t('bottomSteps.auto') : `${duration.toFixed(1)} s`}</output>
-              </span>
-            </label>
-            <div className="grid grid-cols-5 gap-2">
-              {[0.8, 1, 1.5, 2, 4].map(seconds => (
-                <button key={seconds} type="button" aria-pressed={duration === seconds} onClick={() => ui.setStepDuration(seconds)}>
-                  {seconds === 0.8 ? t('bottomSteps.auto') : `${seconds.toLocaleString(language)} s`}
-                </button>
-              ))}
+            <div className="grid gap-2">{t('bottomSteps.duration')}
+              <div><StepDurationFields key={index} {...stepTime} rangeTestId="motion-duration" /></div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" aria-pressed={loop} onClick={ui.toggleLoop}>{t('bottomSteps.loop')}</button>

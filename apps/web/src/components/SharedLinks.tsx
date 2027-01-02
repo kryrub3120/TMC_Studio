@@ -4,8 +4,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { useDialog, useTranslation } from '@tmc/ui';
+import { Question, useTranslation } from '@tmc/ui';
 import { SHARE_LIMITS, shareUrl } from '../lib/sharedAnimations';
 import { linkPreview, listSharedLinks, revokeLink, sessionUrl, type OwnLink } from '../lib/sharedSessions';
 import { logger } from '../lib/logger';
@@ -53,33 +52,23 @@ function Preview({ link }: { link: OwnLink }) {
 
 function Confirm({ link, onCancel, onDone }: { link: OwnLink; onCancel: () => void; onDone: () => void }) {
   const { t } = useTranslation();
-  const [state, setState] = useState<'ask' | 'busy' | 'failed'>('ask');
-  const dialog = useDialog(true, state === 'busy' ? undefined : onCancel);
+  const [failed, setFailed] = useState(false);
   const turnOff = async () => {
-    setState('busy');
+    setFailed(false);
     try {
       await revokeLink(link);
       onDone();
     } catch (error) {
       logger.error('Share link revoke error:', error);
-      setState('failed');
+      setFailed(true);
     }
   };
-  return createPortal(
-    <div className="tmc-links-ask" data-touch-layer="" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
-      <div role="alertdialog" aria-modal="true" aria-labelledby="tmc-links-ask-title" tabIndex={-1} ref={dialog} data-testid="links-confirm">
-        <h3 id="tmc-links-ask-title">{t('sharedLinks.askTitle', { title: link.title })}</h3>
-        <p>{t('sharedLinks.askText')}</p>
-        {state === 'failed' && <p role="alert" className="tmc-links-error">{t('sharedLinks.offFailed')}</p>}
-        <div>
-          <button type="button" className="tmc-links-btn" data-testid="links-cancel" disabled={state === 'busy'} onClick={onCancel}>{t('sharedLinks.cancel')}</button>
-          <button type="button" className="tmc-links-btn tmc-links-danger" data-testid="links-confirm-off" disabled={state === 'busy'} onClick={() => void turnOff()}>
-            {t(state === 'failed' ? 'sharedLinks.retry' : 'sharedLinks.off')}
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Question danger testId="links-confirm" cancelTestId="links-cancel" confirmTestId="links-confirm-off"
+      title={t('sharedLinks.askTitle', { title: link.title })} description={t('sharedLinks.askText')}
+      error={failed ? t('sharedLinks.offFailed') : undefined}
+      cancelLabel={t('sharedLinks.cancel')} confirmLabel={t(failed ? 'sharedLinks.retry' : 'sharedLinks.off')}
+      onCancel={onCancel} onConfirm={turnOff} />
   );
 }
 

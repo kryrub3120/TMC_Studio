@@ -8,6 +8,7 @@ import { useTranslation } from './i18n.js';
 import { CloseButton } from './CloseButton.js';
 import { useDialog } from './useDialog.js';
 import { AccountTerms } from './AccountTerms.js';
+import { BACKDROP, ERROR, INPUT, LINK, PRIMARY, TEXT, TITLE } from './dialogStyles.js';
 
 /** Apple sign-in is ready but hidden until the Apple developer account exists
  *  (and the provider is switched on in Supabase). This is the only switch. */
@@ -55,13 +56,7 @@ interface AuthModalProps {
   onDevLogin?: (tier: 'free' | 'pro' | 'team') => void;
 }
 
-const LINK = 'min-h-11 px-1 text-[15px] font-medium text-text underline decoration-accent decoration-2 underline-offset-[5px] hover:decoration-accent-hover disabled:opacity-50';
-const PRIMARY = 'w-full min-h-[52px] rounded-xl bg-accent px-4 text-base font-bold text-[#062016] transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50';
 const PROVIDER = 'flex w-full min-h-[60px] items-center justify-center gap-3 rounded-xl border border-border bg-white px-4 text-base font-semibold text-[#0b1220] transition-colors hover:bg-gray-100 disabled:opacity-50';
-const INPUT = 'w-full min-h-[52px] rounded-xl border border-border bg-surface2 px-4 text-base text-text placeholder:text-muted/60 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-accent';
-const ERROR = 'rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-3 text-sm text-red-700 dark:text-red-300';
-const TITLE = 'text-2xl font-bold leading-tight text-text';
-const TEXT = 'text-[15px] leading-6 text-muted';
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
@@ -408,7 +403,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   return (
     <div className="fixed inset-0 z-modal flex items-center justify-center p-4 max-sm:p-0">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className={BACKDROP} onClick={onClose} />
 
       {/* On a phone the window is the whole screen, with the close button above the title. */}
       <div

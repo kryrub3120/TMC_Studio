@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Okno limitu planu Free pisze poprawnie „Utworzone kroki: 10” zamiast „Utworzono 10 kroki”.
+- Esc przy pytaniu „Usunąć?” zamyka tylko pytanie, a pasek biblioteki pod boiskiem zostaje otwarty.
+- Małe obrazki w bibliotece i w panelu sesji mają nawierzchnię swojej tablicy (np. hala), a nie zawsze zieloną.
+- PDF sesji i ćwiczenia pokazuje rysunek ćwiczenia tak, jak go zostawiłeś. Grafikę, z której powstało, bierze tylko wtedy, gdy ćwiczenie jest puste.
+- Obrazek projektu w bibliotece pokazuje ostatnią zmianę, także zrobioną tuż przed wyjściem z projektu.
+- „Opuść klub” i usunięcie trenera z klubu najpierw pytają, czy na pewno.
+- Wspólny plan sesji: wpisy drugiej osoby pojawiają się od razu także wtedy, gdy szybko wypełniasz wiele pól, i po powrocie internetu.
+- Wspólny plan sesji: oznaczenie „kto tu pisze” pokazuje się także po szybkim przejściu przez wiele pól.
+- „Usuń klub” pyta w tym samym oknie co reszta aplikacji.
+
+## [0.26.0] - 2026-12-31
+
+- Każdy krok animacji może mieć własny czas: „Czas kroku” → „Krok N”. Działa w odtwarzaniu, 2,5D, filmie, GIF-ie i linkach.
+- Numer i nazwisko zawodnika są na samej górze jego panelu.
+- Miniatury ćwiczeń w sesji i PDF mają tę samą nawierzchnię co tablica (hala, tablica, futsal), a nie zawsze zieloną.
+- Wszystkie okna mają jeden wygląd na komputerze, tablecie i telefonie: X zawsze w rogu ekranu, duże przyciski, Esc i „wstecz” zamykają po jednym oknie. Pytania („Usunąć „Rozgrzewka”?”) mówią, czego dotyczą.
+- Zastąpienie grafiki przez gościa pyta w oknie aplikacji zamiast w okienku przeglądarki.
+- Pytanie o dwie wersje tego samego pola w planie pokazuje obie i na telefonie nie chowa się już pod sesją.
+- Cennik nie pokazuje już „Aktualny plan” przy Free komuś, kto ma Pro albo Team.
+- „Zapisz film” na stronie głównej otwiera zapis z wybranym formatem, a sama akcja z tej strony nie zajmuje miejsca na tablicy bez konta, dopóki jej nie zmienisz.
+- Pro i Team kupuje się w jednym oknie: cena, konto i płatność. Cennik pokazuje to, co dostajesz w każdym planie.
+- Bez konta i w planie darmowym animacja ma do 10 kroków; dłuższe istniejące projekty działają jak dotąd.
+- Strona główna: przy planie Pro najpierw cena miesięczna, a roczna obok jako tańsza.
+
+- Strona główna pokazuje budowanie 1-4-2-4 od bramki: akcja gra sama na górnym boisku i można w niej ściągnąć dziesiątkę w dół, a pod spodem jest duży film 2,5D z tą samą akcją i nowy film z iPada.
+- Nowa strona główna „Boisko na wejściu”: na górze można przeciągnąć zawodnika, obejrzeć akcję (także w 2,5D) i otworzyć ją w edytorze bez konta. Niżej efekty pracy, iPad, plany według tego, kogo trenujesz, autor i pytania.
+
+- Link do sesji i do tablicy: na małym ekranie podpis kroku nie leży już na znaku TMC Studio.
 - TMC Admin: przycisk „Usuń szkic” usuwa po potwierdzeniu szkic, którego nie ma na stronie. Ćwiczenie zapisane przez trenera zostaje.
 - TMC Admin ostrzega przed publikacją, gdy strzałka nie ma opisu kroku o swoim numerze albo liczba zawodników nie zgadza się z rysunkiem.
 - TMC Admin: tłumaczenie ćwiczeń korzysta ze słownika ponad 90 pojęć piłkarskich po angielsku i hiszpańsku.

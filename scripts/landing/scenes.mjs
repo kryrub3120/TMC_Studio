@@ -5,57 +5,60 @@
 import { DEFAULT_PITCH_SETTINGS, DEFAULT_PLAYER_DEFAULTS, DEFAULT_TEAM_SETTINGS, PLAIN_PITCH_LINES, getPitchDimensions } from '../../packages/core/dist/index.js';
 
 const DATE = '2026-12-22T00:00:00.000Z';
-const at = ([d, w]) => ({ x: Math.round(40 + d * 10), y: Math.round(40 + w * 10) });
+export const at = ([d, w]) => ({ x: Math.round(40 + d * 10), y: Math.round(40 + w * 10) });
 /** `h7` = our 7, `o9` = their 9, `j10` = a neutral player. */
 const TEAMS = { h: 'home', o: 'away', j: 'team3' };
 
 /** Every step keeps the same players; `move` holds the new places, `via` the bends of the runs. */
-function board({ name, view = 'full', start, ball, steps, title, still = [], sees = [], goalkeepers = [], outline, turn = {}, portrait = false }) {
+export function board({ name, view = 'full', start, ball, steps, title, still = [], sees = [], goalkeepers = [], outline, turn = {}, portrait = false, look = {}, first = {} }) {
   // Standing pitch: the attack goes up.
   const put = portrait ? ([d, w]) => at([w, 105 - d]) : at;
   const orientation = portrait ? 'portrait' : 'landscape';
   let places = start;
   const plain = view === 'plain';
-  const step = (index, label, ballAt, via = {}, line) => ({
+  const step = (index, label, ballAt, via = {}, line, { seconds, outlines, add = [], sees: seen = sees, looks = {} } = {}) => ({
     id: `step-${index}`,
     // A default name is not shown as a caption.
     name: label || `Step ${index + 1}`,
     duration: 0.8,
+    ...(seconds ? { moveSeconds: seconds } : {}),
     ...(line ? { outline: line } : {}),
+    ...(outlines ? { outlines } : {}),
     elements: [
       ...still,
+      ...add,
       ...Object.entries(places).map(([id, place]) => ({
-        id, type: 'player', team: TEAMS[id[0]], number: Number(id.slice(1)), position: put(place),
-        isGoalkeeper: goalkeepers.includes(id), showVision: sees.includes(id),
+        id, type: 'player', team: TEAMS[id[0]], number: Number(id.slice(1)), position: put(place), ...look.player,
+        isGoalkeeper: goalkeepers.includes(id), showVision: seen.includes(id), ...looks[id],
         ...(turn[id] === undefined ? {} : { orientation: turn[id], directionSet: true }),
         ...(via[id] ? { motionPath: via[id].map(put) } : {}),
       })),
       { id: 'ball', type: 'ball', position: put(ballAt) },
     ],
   });
-  const all = [step(0, title, ball, {}, outline)];
+  const all = [step(0, title, ball, {}, outline, first)];
   steps.forEach((s, i) => {
     places = { ...places, ...s.move };
-    all.push(step(i + 1, s.title, s.ball, s.via, s.outline));
+    all.push(step(i + 1, s.title, s.ball, s.via, s.outline, s));
   });
   return {
     version: '1.0.0', name, createdAt: DATE, updatedAt: DATE, currentStepIndex: 0, steps: all,
     pitchConfig: getPitchDimensions(orientation, view),
-    pitchSettings: { ...DEFAULT_PITCH_SETTINGS, orientation, view, projection: 'flat', ...(plain ? { lines: PLAIN_PITCH_LINES } : {}) },
-    teamSettings: DEFAULT_TEAM_SETTINGS,
+    pitchSettings: { ...DEFAULT_PITCH_SETTINGS, orientation, view, projection: 'flat', ...look.pitch, ...(plain ? { lines: PLAIN_PITCH_LINES } : {}) },
+    teamSettings: { ...DEFAULT_TEAM_SETTINGS, ...look.teams },
     playerDefaults: DEFAULT_PLAYER_DEFAULTS,
-    playerOrientationSettings: { enabled: true, showArms: true, showVision: true, followBall: true, zoomThreshold: 40 },
+    playerOrientationSettings: { enabled: true, showArms: look.arms ?? true, showVision: true, followBall: true, separateVision: look.separateVision ?? false, zoomThreshold: 40 },
   };
 }
 
 const TEXT = {
-  en: { match: ['4-3-3 attack', 'Find the third man', 'Run in behind', 'Goal'], rondo: ['Rondo 4v2', 'Split the two', 'Support again'], throwin: ['Attacking throw-in', 'Open the space', 'Attack the near post'] },
-  pl: { match: ['Atak 4-3-3', 'Szukaj trzeciego', 'Bieg za plecy', 'Gol'], rondo: ['Rondo 4 na 2', 'Podanie między dwoma', 'Pokaż się znowu'], throwin: ['Aut w ataku', 'Zrób miejsce', 'Atak na bliższy słupek'] },
-  es: { match: ['Ataque 4-3-3', 'Busca al tercero', 'A la espalda', 'Gol'], rondo: ['Rondo 4 contra 2', 'Pase entre los dos', 'Apoya otra vez'], throwin: ['Saque de banda', 'Abre el espacio', 'Ataca el primer palo'] },
+  en: { match: ['4-3-3 attack', 'Find the third man', 'Run in behind', 'Far post', 'Goal'], rondo: ['Rondo 4v2', 'Split the two', 'Support again'], throwin: ['Attacking throw-in', 'Open the space', 'Attack the near post'] },
+  pl: { match: ['Atak 4-3-3', 'Szukaj trzeciego', 'Bieg za plecy', 'Daleki słupek', 'Gol'], rondo: ['Rondo 4 na 2', 'Podanie między dwoma', 'Pokaż się znowu'], throwin: ['Aut w ataku', 'Zrób miejsce', 'Atak na bliższy słupek'] },
+  es: { match: ['Ataque 4-3-3', 'Busca al tercero', 'A la espalda', 'Segundo palo', 'Gol'], rondo: ['Rondo 4 contra 2', 'Pase entre los dos', 'Apoya otra vez'], throwin: ['Saque de banda', 'Abre el espacio', 'Ataca el primer palo'] },
 };
 
 export function match(lang, portrait) {
-  const [a, b, c, d] = TEXT[lang].match;
+  const [a, b, c, d, e] = TEXT[lang].match;
   return board({
     name: a, title: a, portrait, goalkeepers: ['o1'], sees: ['h10'],
     outline: ['o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8', 'o11'],
@@ -65,11 +68,13 @@ export function match(lang, portrait) {
     },
     ball: [49, 44.5],
     steps: [
-      { ball: [57, 35.4], move: { h6: [55.6, 34.4], h10: [66, 49.5], h2: [62, 62], o9: [56, 28.5], o8: [68, 40], o11: [72, 54.5] } },
+      { ball: [57, 35.4], move: { h6: [55.6, 34.4], h10: [66, 49.5], h2: [62, 62], o9: [57, 27], o8: [68, 40], o11: [72, 54.5] } },
       { title: b, ball: [73.6, 34.8], move: { h9: [75, 34], h10: [71, 47.6], h7: [82, 62], o4: [82, 36.5], o8: [69.4, 38.6], o6: [70, 28.5], o11: [74, 54], h8: [66, 20] } },
       { ball: [73, 48.4], move: { h10: [71.4, 47.6], h7: [86, 60.5], o3: [88, 53], o11: [75, 53], h11: [83, 8], o8: [70, 41] } },
       { title: c, ball: [97, 54.8], via: { h7: [[92, 61]] }, move: { h7: [95.4, 54.4], h11: [92, 15], h9: [86, 33], h10: [79, 46], h8: [80, 23], h6: [64, 35], o3: [91, 50], o4: [91, 41], o5: [92, 31], o2: [93, 20], o1: [103, 36.5], o8: [77, 40], o6: [78, 29] } },
-      { title: d, ball: [106.6, 31.6], via: { h11: [[96, 20]] }, move: { h11: [100.6, 26.6], h9: [97, 37], o5: [96, 31], o4: [94.5, 42], o2: [95.5, 22], o1: [103.4, 35.5], h10: [86, 45] } },
+      // The nine takes the centre-backs to the near post, the eleven comes in behind them.
+      { title: d, ball: [100.8, 27.2], via: { h11: [[95, 17.5]] }, move: { h7: [95.6, 55.4], h11: [99.6, 26.4], h9: [96.6, 39.4], h10: [84, 48], h8: [84, 24], o5: [94.6, 33], o4: [91.6, 44], o3: [89.4, 51], o2: [93, 20.4], o1: [103, 37.6] } },
+      { title: e, seconds: 0.7, ball: [106.6, 31.6], move: { h11: [101, 27.2], o1: [102.6, 36.8] } },
     ],
   });
 }
@@ -115,9 +120,9 @@ export function throwin(lang) {
 }
 
 /** The board in the hands of a coach: a small attack before anyone has moved. */
-export function touch() {
+export function touch(look) {
   return board({
-    name: 'TMC Studio', goalkeepers: ['o1'],
+    name: 'TMC Studio', look, goalkeepers: ['o1'],
     start: { h6: [45, 32], h8: [57, 20], h10: [60, 44], h11: [74, 10], h9: [73, 33], h7: [72, 57], o1: [101, 34], o2: [84, 14], o5: [83, 27], o4: [83, 40], o3: [84, 52], o6: [66, 28], o8: [68, 42] },
     ball: [62, 44.8],
     steps: [],

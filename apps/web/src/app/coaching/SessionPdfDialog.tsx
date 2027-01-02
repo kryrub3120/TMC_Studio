@@ -77,7 +77,7 @@ function Page({ ops, assets, number, pages }: { ops: Op[]; assets: PrintAssets; 
 }
 
 const chip = (on: boolean) => `min-h-11 shrink-0 rounded-full px-3.5 text-sm font-semibold ${on ? 'bg-accent/25 text-text ring-1 ring-inset ring-accent' : 'bg-surface2 text-muted'}`;
-const quiet = 'min-h-12 rounded-2xl bg-surface2 px-4 text-sm font-semibold disabled:opacity-40';
+const quiet = 'min-h-[52px] rounded-xl border border-border bg-surface2 px-4 text-base font-bold disabled:opacity-40 max-sm:px-3 max-sm:text-[15px]';
 
 export function SessionPdfDialog({ request, onClose }: { request: SessionPrintRequest; onClose: () => void }) {
   const { t, language } = useTranslation();
@@ -184,12 +184,12 @@ export function SessionPdfDialog({ request, onClose }: { request: SessionPrintRe
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[400] flex items-center justify-center bg-black/70 sm:p-4" onKeyDown={(event) => event.stopPropagation()}>
+    <div className="fixed inset-0 z-[400] flex items-center justify-center bg-black/60 min-[1336px]:p-4" onKeyDown={(event) => event.stopPropagation()}>
       <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('coaching.print.title')} data-testid="session-pdf"
-        className="flex h-dvh w-full max-w-[1200px] flex-col overflow-hidden bg-surface text-text outline-none sm:h-[92dvh] sm:rounded-3xl sm:border sm:border-border">
-        <div className="flex shrink-0 items-center gap-2 border-b border-border py-2 pl-4 pr-2 pt-[max(8px,env(safe-area-inset-top))]">
-          <h2 className="min-w-0 flex-1 truncate text-lg font-extrabold">{t('coaching.print.title')}</h2>
-          <CloseButton aria-label={t('boardRail.close')} onClick={onClose} />
+        className="flex h-dvh w-full max-w-[1200px] flex-col overflow-hidden bg-surface text-text outline-none min-[1336px]:h-[92dvh] min-[1336px]:rounded-[20px] min-[1336px]:border min-[1336px]:border-border">
+        <div className="flex shrink-0 items-center border-b border-border pb-3 pl-4 pr-16 pt-[calc(13px+env(safe-area-inset-top))] sm:pl-7 min-[1336px]:py-4">
+          <h2 className="min-w-0 flex-1 truncate text-2xl font-bold leading-[30px]">{t('coaching.print.title')}</h2>
+          <CloseButton corner aria-label={t('boardRail.close')} onClick={onClose} />
         </div>
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
           <div className="flex shrink-0 flex-col gap-3 py-3 md:w-[320px] md:overflow-y-auto md:px-3">
@@ -240,7 +240,7 @@ export function SessionPdfDialog({ request, onClose }: { request: SessionPrintRe
         <div className="flex shrink-0 gap-2 border-t border-border px-3 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
           <button type="button" className={quiet} onClick={() => setZoom(!zoom)}>{t(zoom ? 'coaching.print.wholePage' : 'coaching.print.zoom')}</button>
           <button type="button" data-testid="pdf-print" className={`${quiet} ml-auto`} disabled={!ready || busy} onClick={() => void save(true)}>{t('coaching.print.printIt')}</button>
-          <button type="button" data-testid="pdf-save" className="min-h-12 rounded-2xl bg-accent px-5 text-sm font-bold text-bg disabled:opacity-50" disabled={!ready || busy} onClick={() => void save(false)}>
+          <button type="button" data-testid="pdf-save" className="min-h-[52px] rounded-xl bg-accent px-5 text-base font-bold text-[#062016] disabled:opacity-50" disabled={!ready || busy} onClick={() => void save(false)}>
             {busy ? '…' : t('coaching.print.save')}
           </button>
         </div>
