@@ -11,7 +11,8 @@ tutaj, dopiero potem do kodu.
   [X i cofanie](opisy/cofanie.md), [PDF i znak](opisy/pdf-znak.md), [telefon](opisy/telefon.md),
   [kliknięcia](opisy/klikniecia.md), [Social Media w adminie](opisy/social-media.md), [wydruk sesji, kosz i ikonki](opisy/wydruk-kosz.md),
   [drużyny, Team i Klub](opisy/druzyny.md), [przeglądanie sesji i linki](opisy/sesja.md),
-  [okna w jednym stylu](opisy/okna.md), [animacja na start i wprowadzenie](opisy/wprowadzenie.md).
+  [strona główna](opisy/strona-glowna.md), [okna w jednym stylu](opisy/okna.md),
+  [animacja na start i wprowadzenie](opisy/wprowadzenie.md).
   „Save image / PDF”, Udostępnij i lista linków: `docs/handoff/makiety/zapis-pdf/` (PR #399).
 
 ## Zasady
